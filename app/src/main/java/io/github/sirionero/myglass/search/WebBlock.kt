@@ -117,13 +117,16 @@ internal fun FromWebRow(searching: Searching, one: Found.FromWeb, sight: InSight
     }
 }
 
-/** As the title of the other groups, with at the other end of the line where it comes from. */
+/**
+ * As the title of the other groups, with at the other end of the line where it comes from. Who answers is never cut: with the
+ * largest letters it goes under the title, and on two lines if it has to, as DuckDuckGo asks to be named.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun WebHeading() = FlowRow(Modifier.fillMaxWidth().padding(start = ROW_SIDE, end = ROW_SIDE, bottom = 8.dp), Arrangement.SpaceBetween) {
     val soft = LocalTheme.current.soft
     Say(stringResource(R.string.find_from_web), Type.Small.copy(fontWeight = FontWeight.Medium), soft, Modifier.padding(end = 10.dp).semantics { heading() }, lines = 2)
-    Say(stringResource(R.string.find_web_sources), Type.Small, soft, lines = 1)
+    Say(stringResource(R.string.find_web_sources), Type.Small, soft, lines = 2)
 }
 
 /**
@@ -173,7 +176,8 @@ private fun Shown(searching: Searching, found: WebFound, words: String, calm: Ca
                     Say(card.title, if (card.answer) Type.Section else Type.Head, lines = if (card.answer) 2 else 1)
                     card.description?.let { Say(it, Type.Small, LocalTheme.current.soft, lines = 1) }
                     card.extract?.let { Say(it, Type.Small, lines = 3) }
-                    Say(card.source, Type.Label, LocalTheme.current.soft, Modifier.padding(top = 3.dp), lines = 1)
+                    // Who says it, whole, as DuckDuckGo asks: on two lines with the largest letters.
+                    Say(card.source, Type.Label, LocalTheme.current.soft, Modifier.padding(top = 3.dp), lines = 2)
                 }
             }
         }
