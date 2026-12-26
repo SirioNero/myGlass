@@ -66,6 +66,8 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, clo
     Page(stringResource(R.string.search_options), close) {
         Block(stringResource(R.string.search_finds), opens = true) {
             Say(stringResource(R.string.search_finds_detail), Type.Small, theme.soft)
+            // The same helps with all of them: it is there once, under the one that somebody is here for, or else the first.
+            val helped = about?.takeIf(sources::stuck) ?: switches.firstOrNull { sources.stuck(it.first) }?.first
             Rows {
                 for ((group, title, detail) in switches) {
                     if (group != switches.first().first) Hairline()
@@ -79,7 +81,7 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, clo
                     val sight = remember { BringIntoViewRequester() }
                     Column(Modifier.bringIntoViewRequester(sight)) {
                         SwitchLine(stringResource(title), said, group in sources.on) { sources.turn(group, it) }
-                        if (sources.stuck(group)) Stuck(sources)
+                        if (group == helped) Stuck(sources)
                     }
                     if (group == about) LaunchedEffect(sight) {
                         // It is laid out first.

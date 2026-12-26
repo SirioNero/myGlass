@@ -144,7 +144,7 @@
     <string name="search_notices_detail">The messages of every app as long as their notification is there, read only while you search</string>
     <string name="search_files_detail">By name and folder</string>
     <string name="search_refused">Android does not allow it yet: turn it on to ask again</string>
-    <string name="search_stuck">If Android says that the setting is restricted: on the page of the app tap the three dots at the top, then “Allow restricted settings”, and try again.</string>
+    <string name="search_stuck">If Android said no without asking you: on the page of the app tap the three dots at the top, then “Allow restricted settings”, and try again.</string>
     <string name="search_downloads">Apps to download</string>
     <string name="search_downloads_detail">Those of F-Droid that you don’t have, from a list inside myGlass</string>
     <string name="search_web_detail">Your browser opens only when you choose that result</string>
