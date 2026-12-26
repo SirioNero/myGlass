@@ -4,7 +4,10 @@
 # to let in the myGlass that this run signs.
 set -euo pipefail
 door="$RUNNER_TEMP/door"
-git clone -q --depth 1 --branch feature/myglass-door https://github.com/SirioNero/home-assistant-on-gearslip "$door"
+# Only the two folders of the door: the rest of Plancia is not fetched.
+git clone -q --depth 1 --filter=blob:none --no-checkout --branch feature/myglass-door https://github.com/SirioNero/home-assistant-on-gearslip "$door"
+git -C "$door" sparse-checkout set --no-cone /app/src/main/java/it/plancia/ha/door/ /app/src/test/java/it/plancia/ha/door/
+git -C "$door" checkout -q
 echo "=== The door of Plancia is that of $(git -C "$door" rev-parse --short HEAD)" | tee -a build.log
 from="$door/app/src"
 to=tools/friend/src/main/java/it/plancia/ha/door
