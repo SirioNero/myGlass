@@ -9,7 +9,7 @@ main=$app/io.github.sirionero.myglass.MainActivity
 out=previews
 # Each is the function with its name. A group is meant to take 17 minutes at most (see the end): one more costs an
 # emulator, not time.
-groups="trip trips"
+groups="themes library look turned veiled phone"
 # The groups with these names, or all of them, as the workflow wants them. A name that none has stops the run there.
 asked() {
   local name chosen=""
@@ -618,86 +618,6 @@ phone() {
     adb shell am force-stop com.android.settings
     adb shell input keyevent KEYCODE_HOME; sleep 1
   done
-}
-
-# Only for looking at the way of the search: under a finger that stands still, so many dp after the 8 that make it a stroke.
-up() { local name=$1 far points=(); shift; for far in "$@"; do points+=("540,$(python3 -c "print(900 + 21 + round($far * 2.625))")"); done; carry $name-up 540,900 "${points[@]}"; }
-down() { local name=$1 far points=(); shift; for far in "$@"; do points+=("540,$(python3 -c "print(231 + 21 + round($far * 2.625))")"); done; carry $name-down 540,231 "${points[@]}"; }
-way() {
-  local name=$1 ups=$2 downs=$3
-  shot $name-home 3
-  up $name $ups; shot $name-open 2.5
-  [ -n "$downs" ] && down $name $downs
-  sleep 1; adb shell input keyevent KEYCODE_HOME; shot $name-back 2.5
-}
-# By itself, forty times slower than on a phone: touched, and then closed with the Home button.
-alone() {
-  local part
-  adb shell settings put global animator_duration_scale 40; sleep 2
-  adb shell input tap 540 2036
-  for part in $(seq 9); do adb exec-out screencap -p > $out/$1-alone-open-$part.png; done
-  sleep 8; adb shell input keyevent KEYCODE_HOME
-  for part in $(seq 9); do adb exec-out screencap -p > $out/$1-alone-close-$part.png; done
-  adb shell settings put global animator_duration_scale 0; sleep 8
-}
-trip() {
-  local before
-  before=$(adb shell cat $settings)
-  opened "$before"
-  one_photo
-  chosen '{"photos": {"light": "one.png"}, "lays": {}}'
-  show --es theme light; sleep 4
-  way photo "0.4 6 12 18 25 37 50 75 100 125 150 175 199.6" "0.4 50 104 200 350 520 560 600 640 670 693"
-  alone photo
-  # A row that is held and is not the one that Go opens, and the way back with something written.
-  pull held 540 900 540 1700 1500
-  adb shell input text "oro"; sleep 3
-  swipe 540 1450 540 1250 700; sleep 2; shot held-open 1
-  ui hold "Sveglia, orologio, timer e cronometro"; shot held-menu 1.5
-  adb shell input keyevent KEYCODE_BACK; shot held-back 1.5
-  adb shell input keyevent KEYCODE_HOME; sleep 2
-  chosen '{"photos": {}}'
-  show --es theme light; sleep 3
-  way light "0.4 12 25 50 100 150 175 199.6" "0.4 50 350 520 600 670 693"
-}
-trips() {
-  local before theme
-  before=$(adb shell cat $settings)
-  opened "$before"
-  chosen '{}'
-  for theme in dark paper; do
-    show --es theme $theme; sleep 3
-    way $theme "0.4 12 25 50 100 150 175 199.6" "0.4 50 350 520 600 670 693"
-  done
-  # In the evening over that photo: the button and the field are of the veil that the Home has there.
-  one_photo
-  chosen '{"photos": {"dark": "one.png"}, "lays": {}}'
-  show --es theme dark; sleep 4
-  way evening "0.4 12 25 50 100 150 175 199.6" "0.4 50 350 520 600 670 693"
-  chosen '{"photos": {}}'
-  # With something written, which gives way to the button.
-  show --es theme light; sleep 3
-  swipe 540 900 540 1700 1500; sleep 2.5; adb shell input text "oro"; shot typed-open 2
-  down typed 50 350 520 560 580 600 620 640 670 693; shot typed-back 2.5
-  adb shell input keyevent KEYCODE_HOME; sleep 2
-  chosen "$(python3 -c '
-import json, sys
-saved = json.loads(sys.argv[1])
-home = saved["home"]
-app = next(tile for tile in home["tiles"] if tile.get("app"))
-home["tiles"] += [dict(app, id="two", page=1, col=0, row=0), dict(app, id="three", page=2, col=0, row=0)]
-print(json.dumps({"home": home}))' "$before")"
-  show --es theme light; sleep 3
-  way pages "1 6 12 18 25 37 50 199"
-  chosen "$before"
-  adb shell cmd locale set-app-locales $app --user 0 --locales iw-IL; sleep 3
-  show --es theme light; sleep 3
-  way mirrored "1 12 25 37 50 100 125 150 199"
-  adb shell cmd locale set-app-locales $app --user 0 --locales it-IT; sleep 3
-  adb shell "settings put system font_scale 2.0"; sleep 3
-  show --es theme light; sleep 4
-  way large "1 12 18 25 37 50 100 125 150 199"
-  adb shell "settings put system font_scale 1.0"; sleep 2
 }
 
 $group
