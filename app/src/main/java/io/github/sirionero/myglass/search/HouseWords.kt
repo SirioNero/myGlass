@@ -1,0 +1,165 @@
+package io.github.sirionero.myglass.search
+
+import io.github.sirionero.myglass.R
+import java.math.BigDecimal
+
+/*
+ * What myGlass says of the things of a house. In Italian a lamp is "accesa" and a fan "acceso": how something is said to be
+ * depends on what it is, and it is written here for every kind and every state, also for those that never go together.
+ */
+
+/** What this kind of thing is called, for one that says neither where it is nor how. */
+internal val ThingKind.title: Int
+    get() = when (this) {
+        ThingKind.Light -> R.string.house_light
+        ThingKind.Fan -> R.string.house_fan
+        ThingKind.Blind -> R.string.house_blind
+        ThingKind.Media -> R.string.house_media
+        ThingKind.Vacuum -> R.string.house_vacuum
+        ThingKind.Switch -> R.string.house_switch
+        ThingKind.Climate -> R.string.house_climate
+        ThingKind.Scene -> R.string.house_scene
+        ThingKind.Script -> R.string.house_script
+        ThingKind.Button -> R.string.house_press
+        ThingKind.Door -> R.string.house_door
+        ThingKind.Gate -> R.string.house_gate
+        ThingKind.Garage -> R.string.house_garage
+        ThingKind.Lock -> R.string.house_lock
+        ThingKind.Alarm -> R.string.house_alarm
+        ThingKind.Sensor -> R.string.house_sensor
+        ThingKind.Other -> R.string.house_other
+    }
+
+/** Those that are "she" in Italian, as a lamp is and a gate is not. */
+private val ThingKind.she: Boolean
+    get() = this == ThingKind.Light || this == ThingKind.Blind || this == ThingKind.Door || this == ThingKind.Lock || this == ThingKind.Scene
+
+/** How a thing of this kind is said to be when it is [how]. */
+internal fun ThingKind.says(how: How): Int {
+    fun one(he: Int, she: Int) = if (this.she) she else he
+    return when (how) {
+        How.On -> when (this) {
+            // Of what is only seen on is no light: somebody has moved, or there is water.
+            ThingKind.Sensor -> R.string.house_on_sensor
+            ThingKind.Script, ThingKind.Button -> R.string.house_on_script
+            else -> one(R.string.house_on, R.string.house_on_she)
+        }
+        How.Off -> when (this) {
+            ThingKind.Sensor -> R.string.house_off_sensor
+            ThingKind.Script, ThingKind.Button -> R.string.house_idle
+            else -> one(R.string.house_off, R.string.house_off_she)
+        }
+        How.Open -> one(R.string.house_open, R.string.house_open_she)
+        How.Closed -> one(R.string.house_closed, R.string.house_closed_she)
+        How.Opening, How.Unlocking -> R.string.house_opening
+        How.Closing, How.Locking -> R.string.house_closing
+        How.Locked -> one(R.string.house_locked, R.string.house_locked_she)
+        How.Unlocked -> one(R.string.house_unlocked, R.string.house_unlocked_she)
+        How.Jammed -> one(R.string.house_jammed, R.string.house_jammed_she)
+        How.Playing -> R.string.house_playing
+        How.Paused -> R.string.house_paused
+        How.Idle -> one(R.string.house_idle, R.string.house_idle_she)
+        How.Home -> R.string.house_home
+        How.Away -> R.string.house_away
+        How.Cleaning -> R.string.house_cleaning
+        How.Docked -> R.string.house_docked
+        How.Returning -> R.string.house_returning
+        How.Disarmed -> R.string.house_disarmed
+        How.Arming -> R.string.house_arming
+        How.Armed -> R.string.house_armed
+        How.ArmedHome -> R.string.house_armed_home
+        How.ArmedAway -> R.string.house_armed_away
+        How.ArmedNight -> R.string.house_armed_night
+        How.Pending -> R.string.house_pending
+        How.Disarming -> R.string.house_disarming
+        How.Triggered -> R.string.house_triggered
+        How.Unavailable -> R.string.house_unavailable
+    }
+}
+
+/** What is written on the button that does it. */
+internal val Verb.word: Int
+    get() = when (this) {
+        Verb.On -> R.string.house_verb_on
+        Verb.Off -> R.string.house_verb_off
+        Verb.Open -> R.string.house_verb_open
+        Verb.Close -> R.string.house_verb_close
+        Verb.Stop -> R.string.house_verb_stop
+        Verb.Start -> R.string.house_verb_start
+        Verb.Dock -> R.string.house_verb_dock
+        Verb.Play -> R.string.house_verb_play
+        Verb.Pause -> R.string.house_verb_pause
+        Verb.Press -> R.string.house_verb_press
+        Verb.Run -> R.string.house_verb_run
+    }
+
+/** What the row says while it is done. */
+internal val Verb.doing: Int
+    get() = when (this) {
+        Verb.On -> R.string.house_doing_on
+        Verb.Off -> R.string.house_doing_off
+        Verb.Open -> R.string.house_doing_open
+        Verb.Close -> R.string.house_doing_close
+        Verb.Stop -> R.string.house_doing_stop
+        Verb.Start, Verb.Play, Verb.Run -> R.string.house_doing_start
+        Verb.Dock -> R.string.house_doing_dock
+        Verb.Pause -> R.string.house_doing_pause
+        Verb.Press -> R.string.house_doing_press
+    }
+
+/** How something ended, in a word or in a few: it may have the name of the source in it. "Done" is only what the source has seen. */
+internal val Outcome.word: Int
+    get() = when (this) {
+        Outcome.Done -> R.string.house_done
+        Outcome.Sent -> R.string.house_sent
+        Outcome.Unavailable -> R.string.house_unavailable
+        Outcome.NotAllowed -> R.string.house_not_allowed
+        Outcome.Changed -> R.string.house_changed
+        Outcome.Busy -> R.string.house_busy
+        Outcome.NoNetwork -> R.string.house_no_network
+        Outcome.NoAnswer -> R.string.house_no_answer
+        Outcome.Refused -> R.string.house_refused
+        Outcome.Silent -> R.string.house_silent
+        // The first is for a refresh, and with the next two there is nothing left to say it of.
+        Outcome.Ok, Outcome.NotSetUp, Outcome.Off, Outcome.Unknown -> R.string.house_failed
+    }
+
+/** Why the states are not of now, in as few words as there is room for, and where there is something to say of it: a source that only wants a moment has none. */
+internal val Outcome.why: Int?
+    get() = when (this) {
+        Outcome.NoNetwork -> R.string.house_why_network
+        Outcome.NoAnswer -> R.string.house_no_answer
+        Outcome.Refused -> R.string.house_why_refused
+        Outcome.Silent -> R.string.house_silent
+        else -> null
+    }
+
+/** How many digits of a number are worth a look. */
+private const val DIGITS = 6
+
+/** The state of a thing, all that its source says of it: "Accesa", "21,5 °C", "Aperta · Non si comanda da qui". */
+internal fun Thing.states(numbers: Numbers, text: (Int) -> String): List<String> = listOfNotNull(
+    how?.let { text(kind.says(it)) },
+    number?.let { number ->
+        val written = numbers.write(BigDecimal.valueOf(number), DIGITS)
+        // As they are written by hand: "45%" and "30°", but "21,5 °C".
+        if (unit == null) written else if (unit == "%" || unit == "°") written + unit else "$written $unit"
+    },
+    value,
+)
+
+/**
+ * What the row of a [thing] says under its name: where it is and how, or what is being done with it, or how that ended. The
+ * [source] is the app that has it, as Android calls it.
+ */
+internal fun Housed.line(thing: Thing, source: String, numbers: Numbers, text: (Int) -> String): String {
+    val verb = doing[thing.id]
+    val after = after[thing.id]?.first
+    val parts = when {
+        verb != null -> listOfNotNull(thing.place, text(verb.doing))
+        // When it is done how it is now says so by itself, if it says anything.
+        after != null && (after != Outcome.Done || !thing.says) -> listOf(text(after.word).format(source))
+        else -> listOfNotNull(thing.place) + thing.states(numbers, text)
+    }
+    return parts.ifEmpty { listOf(text(thing.kind.title)) }.joinToString(" · ")
+}
