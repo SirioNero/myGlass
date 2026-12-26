@@ -176,8 +176,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     della Home appena partita 5 KB, e tutti i livelli della finestra insieme sono 15 KB di comandi (`render nodes`).
     Diventa un'immagine grande quanto lui quando va disegnato a parte: un'`alpha`, un effetto, un modo di fusione
     (vedi sopra `fades`). myGlass i livelli non li conta: si vedono lì, nell'emulatore.
-  - Lasciati così: le schede dei temi in Aspetto hanno ognuna il suo sfondo in piccolo (5 MB nell'emulatore, finché
-    Aspetto è aperto); la finestra della Home ha tre buffer grandi quanto lo schermo, che sono di Android. I due
+  - Lasciati così: le schede dei temi in Aspetto hanno ognuna il suo sfondo in piccolo, e solo il pezzo che mostrano
+    (`Backdrop.part`; quanto è chiaro lo dice tutto lo sfondo, come sulla Home): 5 MB nell'emulatore, finché
+    Aspetto è aperto; la finestra della Home ha tre buffer grandi quanto lo schermo, che sono di Android. I due
     sfondi della Home (quello nitido e la copia piccola) restano anche con un'altra app davanti: rifarli al ritorno
     vorrebbe un fotogramma senza niente dietro. Le immagini delle cartelle chiuse sono al più 12, contate tra le icone.
     Le immagini piccole della ricerca (`search/Files.kt`, `People.kt`, `Shortcuts.kt`: fino a 80 tra miniature dei file e
@@ -215,10 +216,7 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
 - La riga dei temi in Aspetto (`ui/ThemeRow.kt`, pura, con test): le schede sono larghe quanto serve perché quella
   dopo l'ultima intera spunti tagliata dal bordo dello schermo (tre intere da 355 a 494 dp), e la riga si apre sulla
   scheda del tema in uso. Esce dal margine della pagina, che è scritto anche lì (`PageSide`, da `pageSide` di
-  `ui/Page.kt`). Una scheda è l'inizio della Home di quel tema: l'ora è quella di quando la pagina si è aperta, e la data ha
-  la tinta che avrebbe lì, quella dell'accento solo se ci si legge anche il giorno di Oggi (`clockOn`). Lo si legge sulla
-  scheda, che è piccola, e in due temi su nove non torna con la Home, che la scrive nel colore del testo: Laguna, e Monokai
-  dove la scheda è stretta (`estetica.md`, «Dopo la 0.5.0»).
+  `ui/Page.kt`).
 - Le pagine (Aspetto, Ricerca, Misure, Licenze, Widget, Pagine e griglia) non hanno vetri: stanno su un piano, un colore
   del tema al 92% (`GlassLook.PLANE`) sopra lo sfondo sfocato. È il colore del vetro, o quasi nero o bianco se su quello le
   scritte del tema non si leggono (`GlassTheme.sheet`: un tema importato scuro che non dice il suo `tint` ha il vetro
@@ -226,7 +224,7 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   Ambra che è già nera: il loro vetro deve staccarsi da una Home quasi nera, e grande quanto lo schermo era un grigio
   slavato. Quello che galleggia per poco (menu, domande, cartella aperta, campo e risultati della ricerca, la scheda di
   "Regola", il pannello di un'app che chiede) ha un colore a metà tra il piano e il vetro (`readable`, `GlassTheme.floating`):
-  lo stesso dove i due sono uno, cioè in ogni tema chiaro, in Ambra e su una Home girata. Il piano lo disegna chi ospita la
+  lo stesso dove i due sono uno, cioè in ogni tema chiaro, in Ambra e dove la Home ha un velo. Il piano lo disegna chi ospita la
   pagina (`Plane` in `ui/Plane.kt`: in `Root` e in `SearchPages`) e non la pagina, che arrivando scivola: il piano si
   dissolve soltanto, e tra due pagine resta fermo. Un punto solo dice se le pagine hanno il piano, `PageGround`: lo seguono
   il fondo, i gruppi, i margini (`pageSide`: 24 dp, e tutto comincia e finisce su una linea sola, anche la X), il colore
@@ -235,7 +233,10 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - L'editor di un widget è metà e metà (`widget/Editor.kt`). Sopra c'è la Home: il suo sfondo nitido, il widget com'è lì, i
     tasti in una capsula di vetro e «Salva». Sotto c'è il banco (`Bench`), un piano pieno: niente di nitido deve passare
     dietro quello che si sceglie. Vetri ce ne sono due, il widget e la capsula. La barra di Android in basso segue il banco
-    (`Planes.low`).
+    (`Planes.low`). La cornice della parte scelta è quella di un widget sulla Home, lo stesso filo e lo stesso punto
+    (`FRAME_LINE` e `drawDot` in `home/SizeFrame.kt`), 4 dp più fuori della parte per non toccarne le lettere, e la presa è sul
+    punto. Il filo è nell'accento o, dove su quello che ha dietro si perde, nel colore dei nomi all'85% (`lineOver`): su una
+    lastra del widget, che appena la si vuole di un colore è d'accento anche lei, conta la lastra (`lineOn` in `glass/Cover.kt`).
   - Nella pagina Widget l'unico vetro è quello dei widget (`widget/Gallery.kt`): ognuno è com'è sulla Home in quel punto dello
     schermo, sul suo vetro se lì ne ha bisogno, senza ombra (`lifted`: su un piano niente galleggia), se no nudo in una
     `Window` grande quanto lui. Lo si chiede una volta
@@ -269,9 +270,15 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   schermo (`LocalTheme`) arriva dopo le impostazioni, con il
   suo sfondo, e può aggiungere righe: una risposta che viene insieme a un altro tema si dice quando quel tema c'è
   (`Settings.shows`), se no quelle righe la spingono fuori dallo schermo.
-  - La scheda di un tema (`ThemeCard`) è la sua Home com'è, con lo sfondo e le scelte che ha qui: il vetro c'è dove c'è sulla
-    Home, dock e «Cerca» (e le icone dei temi che le hanno di vetro), l'orologio è nudo dove si legge, con la stessa regola
-    dei widget (`clockOn`), e sopra una foto dell'altra parte c'è il velo (sotto).
+  - La scheda di un tema (`ThemeCard`) è la prima Home di myGlass (`atFirst`) sotto quel tema, con lo sfondo e le scelte che ha
+    qui: il vetro c'è dove c'è sulla Home, dock e «Cerca» (e le icone dei temi che le hanno di vetro), e dove la foto lo vuole
+    c'è il velo (sotto). In mezzo ci sono l'ora, l'anello della batteria e il giorno, di quando la pagina si è aperta. È un
+    disegno, più fitto della Home; ma come stanno i suoi tre widget, la lastra e le tinte, non lo decide lei: lo sfondo è steso
+    come su questo schermo, in piccolo (la scheda ne ha il mezzo), e lì si chiede a `standing`, la regola della Home, coi widget
+    nei loro posti veri (`FirstHome` in `ui/FirstHome.kt`, pura, con test). È anche sfocato quanto lei: di più, i nastri di
+    Monokai dietro al giorno sbiadivano, e la sua data era verde dove la Home la scrive bianca. Torna con la Home in otto temi
+    su nove, a ogni larghezza di una scheda; in Laguna la cresta chiara dell'onda in piccolo si perde, e su certi schermi la data
+    è nell'accento dove la Home la scrive nel colore del testo.
 - Cartelle (`home/`): una cartella è un `Tile` con `folder`, sulle pagine come nel dock. Le regole sono pure, con test, e
   stanno in tre punti soli:
   - `HomeLayout.kt` con `Folder.kt`: tutto quello che ne cambia una. Con un'app sola è quell'app, allo stesso posto, e con
@@ -398,10 +405,12 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     rimpicciolita più di due volte un'icona della ricerca o un distintivo escono seghettati.
   - Una adattiva tiene i suoi colori fino al bordo. Una vecchia, un disegno con un contorno suo, è a 0,72 del lato su una
     placca (`theme/Plates.kt`, pura, con test): bianca in un tema chiaro, una tinta scura del suo vetro in uno scuro, che
-    il file può dire (`plate`, `docs/THEMES.md`) e che si distingue dal pannello di una cartella aperta, un'altra ancora su
-    una Home girata, più chiara del dock che c'è lì. Dove meno di un quarto del disegno stacca, e dalla parte giusta (il nero
-    sta a quasi 2:1 da un grigio scuro, e lì si perde), la placca è quella opposta. Da una bianca stacca chi è a 1,5:1, da
-    una scura chi è a 2:1: un blu o un rosso su cui si legge il bianco lì non si perde, ma è spento.
+    il file può dire (`plate`, `docs/THEMES.md`) e che si distingue dal pannello di una cartella aperta. Sopra una foto quella
+    scura è un'altra, quasi grigia e più chiara del dock che c'è lì (`photoPlate`, e `turnedPlates` su una Home girata):
+    l'ardesia di Scuro è scelta accanto al suo sfondo, e su un tramonto erano riquadri blu. Scuro e Chiaro lì hanno la stessa, e
+    dal giorno alla sera le icone vecchie sono le stesse immagini. Dove meno di un quarto del disegno stacca, e dalla parte
+    giusta (il nero sta a quasi 2:1 da un grigio scuro, e lì si perde), la placca è quella opposta. Da una bianca stacca chi è a 1,5:1,
+    da una scura chi è a 2:1: un blu o un rosso su cui si legge il bianco lì non si perde, ma è spento.
     Cambiato il tema resta com'era finché non è pronta sulla placca nuova, sulla Home e nei widget: non se ne va e torna.
   - Una vecchia che è già una tessera o un disco di un colore solo non ha placca: il suo colore arriva fino al bordo, e il
     disegno è un quinto più grande (`ownTile` in `apps/Ground.kt`, pura, con test). Non se ha un buco (`noHoles`): un anello, o
@@ -593,40 +602,56 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   quando il dito si alza. Le icone che lì stanno sulla foto sono come le avrà la Home, anche girata: quanto è chiara la foto
   sotto il dito lo dice una sua copia piccola (`PhotoLights`), a ventesimi, o si ridisegnerebbero a ogni punto.
 - Un tema è disegnato per il suo sfondo, e lì il vetro è esattamente quello del suo file. Sopra una foto, o quello sfondo
-  scurito, è una cosa o l'altra, senza passi in mezzo (`clearOver` in `glass/Cover.kt`, pura, con test; la chiede
-  `Settings.readable`, che sa se c'è una foto, con quanto è scuro e quanto è chiaro lo sfondo, `Backdrop.lights`). Resta
-  il vetro del file finché, dove la foto è più lontana dal suo colore, scritte (4.5:1) e accento (2.1:1) si leggono e il
-  riquadro è ancora del suo colore: uno chiaro, con le scritte scure, ha almeno 0,85 della luce del suo colore dove
-  la foto è più scura, uno scuro lo stesso allo specchio. Se no è un foglio: il colore del vetro al 92%
-  (`GlassLook.PLANE`, lo stesso del piano delle pagine), che è anche dove finisce il cursore "Trasparenza". Un vetro che
-  copre quanto basta per leggere è un grigio a metà: per questo non c'è.
-  Il conto si fa quando cambiano tema o sfondo, mai a ogni fotogramma. Chi ha mosso "Trasparenza"
-  decide lui; finché non la tocca, in Aspetto il cursore sta dove il vetro è davvero, e sotto c'è scritto perché.
-  Anche l'ombra è disegnata per il suo sfondo: lì è del colore che dice il tema, sopra una foto è nera, profonda com'era, per
-  chiunque. Quella blu di Chiaro sopra una foto scura è un alone attorno a ogni vetro. La regola è una, in
-  `Settings.readable`: anche il velo di una Home girata (qui sotto) prende da lì il colore dell'ombra.
-- Quello che sta appoggiato sulla Home ha l'inchiostro della Home; quello che la copre ha quello del tema. Sopra una foto
-  dell'altra parte (scura sotto un tema chiaro, o chiara sotto uno scuro) la Home è girata: i nomi delle app hanno l'altra
-  tinta, e il vetro del tema con le sue scritte sarebbe un foglio al 92%, la cosa più chiara di una Home scura. Lì dock,
-  «Cerca» coi punti delle pagine, la barra di "Modifica Home", cartelle chiuse, grandi e aperte, campo e riquadro della
-  ricerca sono un velo solo: vetro del colore del testo del tema, con sopra la tinta dei nomi. Copre dal 30% in su, il
-  meno che lascia leggere quelle scritte sulla foto dove è più scura e dove è più chiara
-  (`veilOver` e `veiled` in `glass/Cover.kt`, pure, con test), e il cursore "Trasparenza" muove lui. Della foto lì si lascia
-  fuori un centesimo per capo (`Backdrop.gleams`) e non il decimo di `Backdrop.lights`: una lampada in una foto scura non è la
-  foto, ma può stare proprio dietro «Cerca», e la scritta bianca ci restava a 2,2:1. Sopra una luce più piccola di quel
-  centesimo si legge ancora un po' meno di quanto dovrebbe. Quello che lascia passare è tutto sfocato (`frost` 1, da cui
-  parte il cursore "Sfocatura"), o le linee della foto passerebbero sotto le scritte.
-  Menu, domande, schede che galleggiano e pagine restano del tema; «Fine» e «Salva» restano nell'accento. Un'icona di vetro disegnata nella tinta delle scritte va
+  scurito, resta finché ci si legge (`clearOver` in `glass/Cover.kt`, pura, con test): dove la foto è più lontana dal suo
+  colore, scritte (4.5:1) e accento (2.1:1) si leggono e il riquadro è ancora del suo colore: uno chiaro, con le scritte
+  scure, ha almeno 0,85 della luce del suo colore dove la foto è più scura, uno scuro lo stesso allo specchio. Se no quello
+  che sta sulla Home è un velo (qui sotto), e quello che la copre un foglio: il colore del vetro al 92% (`GlassLook.PLANE`, lo
+  stesso del piano delle pagine), che è anche dove finisce il cursore "Trasparenza". Il foglio lo dice `Settings.readable`,
+  che sa se c'è una foto, con quanto è scuro e quanto è chiaro lo sfondo (`Backdrop.lights`). Un vetro che copre quanto basta
+  per leggere, nel colore del vetro, è un grigio a metà: per questo non c'è.
+  Il conto si fa quando cambiano tema o sfondo, mai a ogni fotogramma. Chi ha mosso "Trasparenza" decide lui.
+  Anche l'ombra è disegnata per il suo sfondo, e lì è com'è nel file. Sopra una foto è nera, e in nessun tema più di 0,12, che
+  è quella di Chiaro. Una blu sopra una foto scura è un alone attorno a ogni vetro; e quella di Scuro, 0,30 perché si veda sul suo
+  sfondo quasi nero, sopra un tramonto era un riquadro scuro attorno a ogni vetro, la sera, che di giorno non c'era. Lo dice un
+  punto solo, `overPhoto` in `glass/Cover.kt`, a `Settings.readable` e a "Regola": anche il velo (qui sotto) prende da lì
+  l'ombra.
+- Quello che sta appoggiato sulla Home ha l'inchiostro e il vetro della Home; quello che la copre ha quelli del tema. Sopra
+  una foto su cui il vetro del tema non può stare c'è un velo solo, con sopra la tinta dei nomi delle app: dock, «Cerca» coi
+  punti delle pagine, la barra di "Modifica Home", cartelle chiuse, grandi e aperte, campo e riquadro della ricerca, e la
+  lastra che arriva sotto un widget. Di che colore è, e quanto copre, lo dice un punto solo, `veilOver` in `glass/Cover.kt`
+  (pura, con test; `Veil`, e `veiled` per il tema che se ne fa). I casi sono due:
+  - La foto è dell'altra parte (scura sotto un tema chiaro, o chiara sotto uno scuro): la Home è girata. I nomi hanno l'altra
+    tinta, e il vetro del tema con le sue scritte sarebbe un foglio, la cosa più chiara di una Home scura. Il velo è del colore
+    del testo del tema. Lì l'accento di un tema chiaro si perde, e tutto sarebbe bianco: un tema può averne un altro per quella
+    Home (`turnedAccent`), che prendono l'anello della batteria e, dove stacca 4,5 a 1 in tutta la Home, il giorno e la data.
+    L'hanno i quattro chiari di serie: la tinta del loro accento (in Chiaro un azzurro) schiarita quanto basta perché sul velo
+    stacchi 3 a 1 sopra qualunque foto. Un accento scelto dall'utente resta il suo.
+  - È della stessa parte, ma il vetro del tema non ci si legge dappertutto: Scuro sopra un tramonto. Il velo è del colore
+    delle pagine del tema (`GlassTheme.page`), tra quelli che ha il più lontano dalle sue scritte, e quindi quello che copre
+    meno: il 45% di `#12161C` dove prima c'erano fogli di ardesia al 92%. È lo stesso allo specchio, con un tema chiaro sopra
+    una foto chiara che ha dentro un bosco scuro. Del tema resta tutto il resto, come l'accento dove si vede, e il velo non copre
+    mai meno del suo vetro (Carta resta carta).
+
+  Copre dal 30% in su, a passi di 5, il meno che lascia leggere quelle scritte sulla foto dove è più scura e dove è più chiara, e
+  il cursore "Trasparenza" muove lui: se c'è un velo si chiede sempre al vetro del file (`Theme.drawn`, `coverOf`), dovunque
+  sia il cursore. Della foto lì si lascia fuori un centesimo per capo (`Backdrop.gleams`) e non il decimo di
+  `Backdrop.lights`: una lampada in una foto scura non è la foto, ma può stare proprio dietro «Cerca», e la scritta bianca ci
+  restava a 2,2:1. Sopra una luce più piccola di quel centesimo si legge ancora un po' meno di quanto dovrebbe. Quello che
+  lascia passare è tutto sfocato (`frost` 1, da cui parte il cursore "Sfocatura"), o le linee della foto passerebbero sotto le
+  scritte.
+  Menu, domande, schede che galleggiano e pagine restano del tema; «Fine» e «Salva» restano nell'accento. Un'icona di vetro va
   con la Home, vetro e disegno (`Theme.icons`; dentro un widget, `Stand.ofHome`): col vetro del tema sarebbe la cosa più
-  accesa dello schermo. Una nell'accento o nei colori della tavolozza tiene il vetro del tema, per cui quei colori sono scelti
-  (sul velo, `Theme.tile`). Su una Home girata chiara le ombre sono quelle leggere di un tema chiaro (`BY_DAY`). Su una scura
-  il filo di luce è tutto intorno almeno il 30% (`LINED`): dove la foto è quasi nera il velo ha la sua stessa luce, e una
-  cartella chiusa si riconosce solo dal filo.
+  accesa dello schermo. Solo su una Home girata una nell'accento o nei colori della tavolozza tiene il vetro del tema, per cui
+  quei colori sono scelti (sul velo, `Theme.tile`). Su una Home chiara col velo le ombre sono ancora più leggere
+  (`BY_DAY`). Su una scura il filo di luce è tutto intorno almeno il 30% (`LINED`), e di più in un tema che ha il filo più debole
+  (`rim`), così se ne vede quanto in Chiaro (`LINE_SEEN`; in Scuro è il 51%): dove la foto è quasi nera il velo ha la sua stessa
+  luce, e una cartella chiusa si riconosce solo dal filo.
   - È un tema come gli altri, `Theme.home` (`ui/Theme.kt`), calcolato una volta per un tema e il suo sfondo, mai a ogni
     fotogramma; da lui si torna con `Theme.own`. Chi disegna non chiede niente: `OnHome { }` e `OverHome { }` dicono quale
     dei due è `LocalTheme`. Una cartella che si apre è della Home fino in fondo, e non cambia colore a metà strada. Una
-    Home che non è girata si disegna con lo stesso oggetto di sempre: non un pixel in più (`PlaneTest`).
-  - Le foto `turned-*` del debug (gruppo `turned`) sono quella Home sotto Chiaro, Carta e Scuro.
+    Home senza velo si disegna con lo stesso oggetto di sempre: non un pixel in più (`PlaneTest`).
+  - Le foto del debug: `turned-*` è la Home girata, sotto Chiaro, Carta e Scuro (gruppo `turned`); `veil-*` quella dell'altro caso,
+    sotto Scuro, Monokai e Chiaro (gruppo `veiled`).
 - Un widget di myGlass sulla Home sta come dice `stands` (`widget/Stand.kt`, pura, con test), che `home/Stands.kt` chiede
   fuori dal main thread quando cambiano tema, sfondo, un widget o il suo posto, mai mentre si disegna: l'esito è in
   `HomeState.stands`. Mentre si tiene qualcosa in mano, un riquadro o il lato di un widget, tutti restano com'erano, e
@@ -634,8 +659,10 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   momento (`RESTS`). Finché l'esito
   non c'è (un momento, all'avvio) il widget non si vede: cambierebbe colori e misura sotto gli occhi. L'esito vale per il
   tema e lo sfondo per cui è stato detto (`Scenery`): nel fotogramma in cui ne arrivano altri la lastra resta dov'è e i
-  colori sono quelli del tema nuovo, mai quelli di prima (`Standing.on`). Il widget arriva, e la lastra viene e va, con una
-  dissolvenza (`Motion.STAND`): sulla lastra le parti stanno più dentro, e si vedrebbero saltare.
+  colori sono quelli del tema nuovo, mai quelli di prima (`Standing.on`). Se la Home che arriva ha un velo la lastra è già
+  quello, o la sera, quando sopra la stessa foto arriva il tema della notte, sarebbe per un momento un foglio. Il widget
+  arriva, e la lastra viene e va, con una dissolvenza (`Motion.STAND`): sulla lastra le parti stanno più dentro, e si
+  vedrebbero saltare.
   - Il vetro mette in rilievo una cosa, dove serve: non è la cornice di ogni riquadro. `base.ground` può essere `auto`,
     il vetro solo dove senza non si legge, e lo è in tutti i widget di serie tranne la Torcia, che è un tasto
     (`StockTest`). Lo decide `bare` in `glass/Cover.kt` (pura, con test): sotto quello che ogni parte disegna (di una
@@ -648,24 +675,20 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     sopra una forma, una foto o un vetro del widget stesso (`beds`) non chiede niente allo sfondo: tiene il colore del suo
     file, e così la forma che ha sotto, o prenderebbero la stessa tinta tutti e due. Con `none` tiene il suo colore tutto
     quello che ne ha uno, e la tinta che si legge è solo quella del testo (`marks`, da cui passa ogni parte). Se tutto si
-    legge il widget è nudo; se no arriva la lastra del tema, che copre almeno quanto quella degli altri widget e quanto
-    `clearOver` dice per le luci di quel riquadro, anche se l'utente ha mosso "Trasparenza". Conta solo
+    legge il widget è nudo; se no arriva la lastra: il velo della Home, se ce n'è uno, o il vetro del tema, che copre almeno
+    quanto quello degli altri widget e quanto `clearOver` dice per le luci di quel riquadro, anche se l'utente ha mosso
+    "Trasparenza". Conta solo
     cosa c'è adesso (tema, sfondo, posto), mai cosa aveva prima: la stessa Home è la stessa dopo un tema provato e tolto, e
     dopo un riavvio.
-  - Sopra una foto dell'altra parte (scura sotto un tema chiaro, o il contrario) le scritte nude hanno l'altra tinta, e la
-    lastra che arriva la segue: è del colore del testo del tema (`Stand.inked`), con quelle stesse scritte sopra. Il foglio
-    bianco di un tema chiaro sotto un widget bianco sarebbe la cosa più chiara della Home, con le scritte capovolte. Copre
-    il meno che basta perché ogni parte passi la sua soglia di un decimo (`inked` in `glass/Cover.kt`), e non quanto il
-    vetro del tema: su una Home girata comincia dal velo del dock, che è lo stesso, e ce l'ha anche un widget il cui file
-    vuole il vetro e non dice né di che colore né quanto copre (la Torcia, `Asked.plain`). È una sola per una fila, nella
-    tinta in cui la peggiore delle scritte si legge meglio. Ma
-    dove non si legge nessuna delle due le scritte non si voltano contro i nomi delle app per un soffio: solo se la lastra
-    che andrebbe con loro si vedrebbe molto più dell'altra (`MUCH` in `Stand.kt`; `Mark.shift`, quanto una lastra sposta la
-    luce della foto). Se no su una foto a mezza luce, con la Home scritta in bianco, arrivano fogli bianchi sotto un tema
-    chiaro e veli bianchi sotto uno scuro (foto `laid-home-light-dark.png` e `laid-home-dark-dark.png` del debug). Questo
-    conto si fa solo dove la Home non è girata: su una girata la lastra che arriva è sempre il velo. Se una
-    parte che deve tenere il suo colore (gli anelli) lì non si legge arriva il vetro del tema, per cui quei colori sono
-    disegnati. Non vale sullo sfondo del tema com'è disegnato (`Theme.onItsOwn`), né per un widget con un colore suo.
+  - Sopra una foto la Home ha una tinta sola, quella dei nomi delle app: un widget è nudo solo se si legge in quella, e se no
+    ha la lastra anche dove nell'altra si leggerebbe. Con le due tinte, sopra una foto a mezza luce c'erano un orologio bianco e
+    una Batteria scritta in scuro (`laid-home-light.png` del debug). Sullo sfondo del tema com'è disegnato (`Theme.onItsOwn`)
+    valgono tutte e due, e così dove la lastra l'ha tolta il menu o non la vuole il file (`none`): lì basta leggere.
+  - Dove la Home ha un velo la lastra che arriva è lui, con quelle stesse scritte sopra (`Stand.inked`): comincia da quanto
+    copre sotto il dock, e copre di più solo se serve perché ogni parte passi la sua soglia di un decimo (`inked` in
+    `glass/Cover.kt`). È una sola per una fila. Ce l'ha anche un widget il cui file vuole il vetro e non dice né di che colore né
+    quanto copre (la Torcia, `Base.plain`). Se una parte che deve tenere il suo colore (gli anelli) lì non si legge arriva il
+    vetro del tema, per cui quei colori sono disegnati. Non vale per un widget con un colore suo.
   - Due riquadri alti uguale, affiancati nelle stesse righe, non si spaiano (`Spot.beside`): se uno ha bisogno della lastra
     ce l'hanno tutti e due, e copre uguale, e così una fila di tre. Chi l'ha scelta dal menu fa per sé, e agli altri non
     chiede niente.
@@ -679,9 +702,11 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     uguale a quello che la Home fa da sola torna "da sola"), tranne su un fondo `colour`. Senza lastra le scritte hanno
     la tinta che lì si legge. Uno sfondo scelto dopo nell'editor conta più della scelta del menu, che torna "da sola"
     (`HomeLayout.replace`), e così un ritocco al vetro che il menu aveva tolto.
-  - Nell'editor un `auto` è sempre nudo, coi colori che la Home gli darebbe lì; la parte scelta è nel colore che le si sta
-    scegliendo, anche se non si legge. Nella pagina Widget è come sulla Home in quel punto dello schermo. Un'icona di vetro
-    e un vetro interno (`pane`) in un widget che ha una lastra sono piatti (`Base.tileOn` in `widget/WidgetView.kt`).
+  - Nell'editor un `auto` è sempre nudo, nella tinta che lì si legge. Sopra una foto a mezza luce può non essere quella che avrà
+    sulla Home, dove sotto gli arriva il velo: nella tinta dei nomi, senza velo, chi lo sta facendo non lo leggerebbe. La parte
+    scelta è nel colore che le si sta scegliendo, anche se non si legge. Nella pagina Widget è come sulla Home in quel punto
+    dello schermo. Un'icona di vetro e un vetro interno (`pane`) in un widget che ha una lastra sono piatti (`Base.tileOn` in
+    `widget/WidgetView.kt`).
 - I widget di serie che la versione pubblicata aveva diversi restano nell'APK come dati (`assets/widgets/before/`, presi
   dal tag della Release): una Home che ne ha una copia mai modificata prende il widget di adesso con lo stesso nome di
   file (`renewed` in `widget/Stock.kt`, pura, con test); posto, celle e scelta della lastra restano, una copia modificata
@@ -796,8 +821,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Ci si arriva in due modi, e sono due schermate (`home/Library.kt`). Toccando "Cerca", o tirando giù la Home, è in
     focus (`Sheet.focus`): il campo col cursore e la tastiera, "Più usate" (quelle che ci sono, al più una riga), e
     dietro lo sfondo sfocato e scurito (`Veil`). Quanto lo dice `darkBehind` (`glass/Cover.kt`, pura, con test): 8% di nero
-    dove sullo sfondo si scrive in scuro, che di più sarebbe solo grigio; 34% dove si scrive in bianco; ma 12% dove il velo di
-    una Home girata toglie alla foto quasi un quarto della sua luce o di più, come sopra un tramonto: lì, col 34%, vetro e
+    dove sullo sfondo si scrive in scuro, che di più sarebbe solo grigio; 34% dove si scrive in bianco; ma 12% dove il velo
+    della Home toglie alla foto quasi un quarto della sua luce o di più, come sopra un tramonto: lì, col 34%, vetro e
     sfondo sarebbero della stessa tinta. Conta com'è metà della foto (`Backdrop.half`) e non quanto copre il velo: una lampada
     in una notte lo vuole spesso, ma la foto è quasi nera, e lì il vetro si vede perché è lei a scurirsi. Nessun'altra app, né
     da vedere né per TalkBack. Tirando su la Home c'è l'elenco, col campo in cima: lì niente tastiera finché non si tocca il
@@ -824,9 +849,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Quello che apre il tasto Vai ha sotto un fondo dell'inchiostro, e nessun colore: il 10% dove quello che ha sotto è scuro,
     il 6% dove è chiaro, che di più è una scatola grigia (`Theme.marked`; per un'app, che sta sullo sfondo e non sul vetro,
     `markedApp`). Il segno di quella riga non ha la sua tessera: sarebbe una scatola nella scatola. Lì la scritta piccola ha
-    l'86% dell'inchiostro, e tutto quanto sul velo di una Home girata, dove con l'86% starebbe a 4,1:1 (`Theme.softMarked`,
+    l'86% dell'inchiostro, e tutto quanto su un velo, dove con l'86% starebbe a 4,1:1 (`Theme.softMarked`,
     con test).
-  - Campo e riquadro sono lo stesso vetro, quello su cui si legge (`readable`): del tema, o il velo di una Home girata. Dentro
+  - Campo e riquadro sono lo stesso vetro, quello su cui si legge (`readable`): del tema, o il velo della Home. Dentro
     non c'è altro vetro: l'icona di un'app, nella riga di una sua azione, lì è piatta.
   - In fondo al campo (`signs` di `Field`) c'è il segno che apre la pagina "Ricerca" e, quando c'è scritto qualcosa, una X
     che lo cancella: cursore e tastiera restano, o tornano. La X non chiude. Dove coi caratteri grandi "Cerca app e altro"
@@ -1006,7 +1031,7 @@ Difetti noti:
     i controlli sull'APK della release si aggiunge `-f 'inputs[variant]=release'`, e per un gruppo solo anche
     `-f 'inputs[only]=guests'` (più di uno: `'inputs[only]=start phone'`; senza `only`, tutti). Un nome che non c'è ferma la
     corsa subito, e dice quali ci sono.
-  - Le foto del debug sono in cinque gruppi, che `only` prende allo stesso modo (`look` e `phone` ci sono anche nella
+  - Le foto del debug sono in sei gruppi, che `only` prende allo stesso modo (`look` e `phone` ci sono anche nella
     release: senza `variant` sono le foto). Ognuno comincia da myGlass appena installata:
     - `themes`: la pagina della prima volta, la Home di ogni tema e, di quelli dopo i primi tre, elenco, ricerca (di Carta è
       in `library`) e Aspetto con la riga dei temi.
@@ -1014,23 +1039,28 @@ Difetti noti:
       Misure, e la ricerca in focus, vuota, con due risultati e con tanti, sotto Chiaro, Scuro, Carta e Monokai, e sopra una
       foto di tono opposto, poi col menu di un'app e coi caratteri e lo schermo più grandi che ci siano: `focus-*.png`.
     - `look`: le scelte di Aspetto sotto Carta, Scuro e Ambra, con le foto che disegna `.github/photo.py`; la Home di
-      Chiaro sopra quella foto, com'è e scurita, dove la lastra che arriva è il velo con le scritte bianche, e quella di
-      Scuro sopra la foto scurita, dove è il suo vetro; "Regola" con Chiaro sopra la foto scura, `laid-light-dark.png`; la
+      Chiaro sopra quella foto, com'è e scurita, e quella di Scuro sopra la foto scurita, dove la lastra che arriva è il velo
+      con le scritte bianche; con "Segui il telefono" e quella stessa foto, tre foto subito dopo che Android va scuro e tre dopo
+      che torna chiaro, `follow-*`, solo da guardare; "Regola" con Chiaro sopra la foto scura, `laid-light-dark.png`; la
       forma scelta per le icone anche nella ricerca; "Regola", la Home in modifica e Aspetto coi caratteri più grandi che ci
-      siano: `laid-large.png`, `edit-large.png`, `look-large.png`. Le Home girate, che fino al 26 dicembre 2026 faceva lui,
-      sono in `turned`: chi le vuole chiede `look turned`.
+      siano: `laid-large.png`, `edit-large.png`, `look-large.png`, e il gruppo "Sfondo", `look-large-wallpaper.png`. Le Home
+      sopra una foto con le cartelle, che fino al 26 dicembre 2026 faceva lui, sono in `turned` e `veiled`: chi le vuole tutte
+      chiede `look turned veiled`.
     - `turned`: le Home girate `turned-*`, sotto Chiaro, Carta e Scuro: com'è, una cartella aperta, l'elenco, i risultati, la
       ricerca in focus, vuota e con qualcosa di trovato (`-focus` e `-focus-found`), e sotto Chiaro col menu di un'app
       (`-focus-menu`), la modifica, la pagina Widget e l'editor, e in `turned-lamp*` una notte con una lampada accesa proprio
-      dietro «Cerca»; la pagina Widget e l'editor anche sullo sfondo di Scuro e di Carta, `gallery-*` e `editor-*`.
+      dietro «Cerca»; la pagina Widget e l'editor anche sullo sfondo di Scuro e di Carta, `gallery-*` e `editor-*`, e con l'ora
+      scelta, `*-editor-part.png` e `editor-part-*.png`.
+    - `veiled`: quelle col velo delle pagine, `veil-*`, Scuro e Monokai sopra la foto scura e Chiaro sopra una chiara con dentro
+      un bosco scuro, `photo.py day`: com'è, una cartella aperta, l'elenco, i risultati, la ricerca in focus, la modifica.
     - `phone`: sotto Monokai la ricerca, il menu di un'app e la Home in modifica; Aspetto dei primi tre temi, la pagina
       Widget e l'editor, un'icona trascinata; e quello che ogni tema dà al telefono: blocco schermo, impostazioni rapide,
       Impostazioni.
   - Nei risultati del debug le foto dei gruppi stanno tutte insieme (due con lo stesso nome fanno una corsa rossa), e i testi
     sono uno per nome, con la parte di ogni gruppo sotto il suo: `crash.txt`, vuoto se ogni gruppo è arrivato in fondo
     e myGlass non è mai caduta, `log.txt`,
-    `memory.txt`… In `timings.txt` c'è quanto è durato ognuno: il 26 dicembre 2026 `turned` 10 minuti e mezzo, gli altri da
-    5 a 9, e la corsa intera 13 (con un emulatore solo erano 40). Un gruppo è pensato per 17 minuti al massimo, e oltre la
+    `memory.txt`… In `timings.txt` c'è quanto è durato ognuno: il 26 dicembre 2026 `turned` da 10 a 11 minuti, gli altri da
+    5 a 9, e la corsa intera da 13 a 15 (con un emulatore solo erano 40). Un gruppo è pensato per 17 minuti al massimo, e oltre la
     corsa avvisa: le foto che vengono dopo vanno in uno nuovo, una funzione di `preview.sh` col suo nome in `groups`.
   - Una Preview per ramo: una nuova ferma solo quella in corso dello stesso ramo. I risultati vanno su
     `ci/preview-<ramo>`, riscritto a ogni corsa, anche da quella di un gruppo solo; nel nome del ramo ogni carattere

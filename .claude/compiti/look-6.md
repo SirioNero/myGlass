@@ -230,6 +230,14 @@ Prima delle ultime corse si unisce `origin/main` (ha già le fonti della ricerca
 `README.md` si tiene quello di `main`. Le prove larghe si fanno una volta sola quando i tre rami sono uniti: qui bastano la Build, i gruppi che
 il codice tocca con Android 15 (`resize folders pins pins-actions shape home guests`) e, con Android 17, quello di `edit-undo` e `resize-seen`.
 
+**Dal coordinatore, 26 dicembre, 03:55 UTC: `resize-seen` rosso nella corsa 51888432620, sopra la foto chiara.** Non è l'app: nella foto i tre archi ci
+sono, negli stessi punti e nello stesso colore di quella sotto Chiaro, che è passata (666, 667 e 669 punti, identici). Sono le scatole: lo script le ha
+lette alle 03:21:14.895, meno di due secondi dopo l'avvio, quando la Home non sapeva ancora quanto è alta la barra di stato. L'orologio era
+`Rect(65, 44 - 1014, 663)` e un attimo dopo `Rect(65, 180 - 1014, 748)` (righe `AccessibilityNodeInfoDumper` di `resize-seen/log.txt`). È successo anche in
+`shape-seen` su `feature/small-looks-try`, senza danno. Quindi: dove un controllo legge le scatole subito dopo `start_with` e poi misura punti dello
+schermo, le prende solo quando la prima riga della pagina sta sotto la barra (quanto è alta lo sa già `cutout` in `ui.py`), o quando due letture di fila
+sono uguali. In un punto solo, senza aggiungere tre secondi a ogni avvio. E una riga in CLAUDE.md, tra le cose dell'emulatore.
+
 ## Per chi corregge «Gli occhi» (`feature/small-looks`)
 
 **Dal coordinatore, 26 dicembre, 00:35 UTC.** Il direttore artistico ha guardato il ramo a 74319894: niente che blocchi. Ho visto le sue
@@ -283,7 +291,7 @@ vanno guardati, non copiati a occhi chiusi, perché i rami sono andati avanti.
   Preview `along(box, inside, bend)`: i punti sono `along(box, 7 - APART, drawn_in + APART)` (`APART` è 4 dopo le correzioni di `undo`), gli archi
   `along(box, 5, drawn_in + 2)`. **Git non lo
   segnala**: in `home/TileMenu.kt` il buco nell'ombra attorno al widget di un'altra app (`lit`) deve prendere `guestRound`, e non 30 dp.
-- **Con `dark-veil`** (che allora è in `main`): `SizeFrame.kt`, le costanti (`APART` è quello di `undo`; il filo lì si chiama `FRAME_LINE`) e gli
+- **Con `dark-veil`** (in `main` dal 26 dicembre, e1594ca9): `SizeFrame.kt`, le costanti (`APART` è quello di `undo`; il filo lì si chiama `FRAME_LINE`) e gli
   import; `ui/LookScreen.kt`, gli import; tre punti di `home/GuestTile.kt`: la lastra dietro un widget nasce dal `Veil`, col raggio di
   `guestRound` e con la fascia che si perde (`Tone.lost`).
 - **Con la ricerca** (che è in `main`): `CLAUDE.md` e `preview.yml`; con le fonti, se ci sono già, anche `preview-release.py`. L'alone dei
@@ -297,6 +305,12 @@ vanno guardati, non copiati a occhi chiusi, perché i rami sono andati avanti.
   tessera bianca della riga (`home-dark.png` e `turned-light-dark.png` del debug). Se stona: un anello sottile, grigio, bianco o nero, attorno
   a un disco di un altro colore resta sulla placca del tema, ma più grande di adesso (attorno a 0,86 del lato, e non 0,72), e si guarda
   cosa cambia nelle 285 icone vere. Se non stona, resta com'è.
+- **Il quadrante e il mese sulla Home girata** (è il telefono dell'utente: Chiaro sopra una foto scura). Restano nel blu scuro del tema,
+  dove l'anello della batteria e le scritte hanno l'accento della Home (`turnedAccent`): il centro e la lancetta dei secondi (`drawDial`) e
+  il disco di oggi (`drawMonth`, in `widget/WidgetView.kt`). Prendono quello della Home dove il widget è della Home
+  (`stand.ofHome(spec.base)`, come fanno già lì le parti in accento e le icone di vetro), e il numero sul disco la scritta che su quel
+  colore si legge (`onAccent` della Home). Su una Home che non è girata non cambia un punto. Una foto del gruppo `turned` con un quadrante
+  coi secondi e il mese, prima e dopo. È il punto 27 di `estetica.md`.
 - In `CLAUDE.md` e in `estetica.md` si tengono le due parti, e si rileggono: due frasi che dicono la stessa cosa diventano una.
 - **Prove, una volta sola, sul codice unito**: Build; tutta la release con Android 15 e con Android 17; i gruppi `apps apps-menus
   apps-widgets apps-sizes apps-offers` con tutti e due; tutto il debug. Fogli in `scratchpad/small-things/fogli/`: il menu di un'icona e di un

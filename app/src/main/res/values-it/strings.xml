@@ -333,7 +333,6 @@
     <string name="ground_auto">Solo se serve</string>
     <string name="ground_auto_detail">Il vetro arriva solo dove lo sfondo non lascia leggere. Un colore che lì si legge male diventa quello del testo.</string>
     <string name="transparency">Trasparenza</string>
-    <string name="transparency_wallpaper">Con questo sfondo il vetro diventa da solo un foglio quasi pieno, così le scritte si leggono. Muovi il cursore per decidere tu.</string>
     <string name="corners">Angoli</string>
     <string name="relief">Rilievo</string>
     <string name="text_hint">Scrivi qui</string>

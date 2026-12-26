@@ -995,9 +995,31 @@ dieci fogli e controllato le corse: il viaggio è quello chiesto, e da parte mia
   `TileMenu.kt` vince la `MenuCard` di `feature/undo`, con `from` in tutte e due le versioni; in `OpenFolder.kt` sono solo import; in `Results.kt` il
   blocco è quello di Casa, con `lit` al posto di `pressed`.
 
+**Dal coordinatore, 26 dicembre, 03:35 UTC: dopo il direttore artistico, sempre per chi corregge la tappa 2.** Ha guardato la strada un passo alla
+volta, in su e in giù, in cinque temi, al 200% e da destra a sinistra: ai due capi è identica al fermo, e niente blocca. Ho visto i suoi confronti
+(`/tmp/claude-0/s/152947695241/scratchpad/art-travel/out/`: `swap.png`, `word-zoom.png`, `home-square.png`, `held-zoom.png`); le quattro voci si fanno
+tutte, come le propone.
+
+- **A1, la parola che si spegne e si riaccende**: è la più importante, succede a ogni apertura e a ogni chiusura. Prima si riempie la scritta che
+  arriva, poi sbiadisce quella che va, e «app e altro» comincia quando c'è posto (in `swap.png` la colonna di destra). Per la stessa parola e la stessa
+  lente, con `t` = `(turned − 0,3) / 0,7` tenuto tra 0 e 1: chi arriva `min(1, 2t)`, chi va `min(1, 2 − 2t)`. La lente ha una misura sua, da 16 a 19 dp,
+  e non quella delle lettere; la parola del tasto si stringe dell'1% mentre gira. Nel test non è più la somma a fare 1, ma il più grande dei due.
+  Al 200% la lente non si vede più doppia: una foto.
+- **A2, il segno in fondo al campo tagliato a metà dal bordo**: ha un livello suo come la lente, sta appeso alla fine del vetro e arriva sbiadendo,
+  intero, da 0,55 a 0,85 della strada; al contrario dove si legge da destra. `cutTo` resta per le parole.
+- **A3, una riga accesa è una sola**: quella del tasto Vai e quella tenuta dal menu hanno lo stesso disegno, senza il filo sopra e sotto e senza la
+  tessera del segno. La regola è una, e chi unisce Casa la dà anche alle sue righe.
+- **A4, la Home che se ne va**: solo per la ricerca la sua opacità è al quadrato. L'elenco resta com'è. Si guardano `focus-moves` e i conti di
+  `focus-still`: niente lavoro in più.
+- **La molla, solo per la ricerca: 1 e 300** al posto di 0,9 e 320 (quella resta per l'elenco e per il pannello di chi chiede). Il campo si ferma al suo
+  posto e non lo passa mai, quindi il rimbalzo della molla lì si vede solo come una fermata secca: con 1 arriva piano. Un nome suo in `ui/Motion.kt`.
+  `SearchWay` e la curva della larghezza non si toccano: li dice il telefono (240 dp se il tasto scappa; mai meno di 200).
+- Le altre cose che lascia per dopo restano per dopo: si scrivono in `estetica.md`, in un gruppo suo, con le foto che le mostrano.
+- Una sola corsa di foto prima e una dopo, con gli stessi passi; e le stesse prove della consegna sull'ultimo commit.
+
 **Da provare sul telefono, tappa 2** (dalla consegna; tra parentesi il numero che la cambia, per chi sviluppa):
 1. «Cerca» toccata più volte: il tasto si vede salire, o sembra una fila di tasti fermi? (`Motion.Settle`: fino a 41 dp per fotogramma a 120
-   Hz; una molla sua, 0,9/220, ne farebbe 34.)
+   Hz; adesso ha una molla sua, 1/300, che ne fa 37; con 1/260 ne farebbe 34.)
 2. La Home tirata giù piano: il tasto sale mentre il dito scende, tre volte e mezzo più svelto. Piace, o scappa? (`Motion.SearchWay`, 200 dp;
    con 260 sarebbe 2,7 volte.)
 3. Il momento in cui si alza il dito da «Cerca»: si vede un saltino? (Il 94% di `press`, circa 3 dp per lato.)
