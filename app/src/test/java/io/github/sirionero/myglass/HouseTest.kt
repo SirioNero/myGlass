@@ -851,6 +851,15 @@ class HouseTest {
                 if (now.said.gives.not()) assertNull("seed $seed", now.things)
             }
             watch?.cancel()
+            // Then nobody looks any more, and nothing of it stays, whatever was still to come.
+            time.go(11 * MINUTE)
+            assertNull("seed $seed", now.things)
+            // When the source is well who looks next has all of it, whatever there was before.
+            source.before.clear()
+            source.state = "ready"
+            source.result = "ok"
+            house.hurry()
+            assertEquals("seed $seed", 6, house.things()?.by?.size)
         }
     }
 }
