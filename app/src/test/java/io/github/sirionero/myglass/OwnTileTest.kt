@@ -187,6 +187,8 @@ class OwnTileTest {
         val photo = fullTile(icon { x, y -> 0xFF000000 or ((x + 90).toLong() shl 16) or (y + 90).toLong() }, side)!!
         assertEquals("a photo that fills its icon", listOf(0f, 0f, 1f, 1f), listOf(photo.left, photo.top, photo.right, photo.bottom))
         assertNotNull("one with corners of a third of it", fullTile(icon { x, y -> if (hypot(maxOf(abs(x) - 25, 0f), maxOf(abs(y) - 25, 0f)) < 50) 0xFF400000 or ((y + 90).toLong() shl 8) else 0 }, side))
+        val above = icon { x, y -> if (maxOf(abs(x), abs(y)) < 75 && (y > -55 || hypot(maxOf(abs(x) - 55, 0f), y + 55) < 20)) 0xFF400000 or ((y + 90).toLong() shl 8) else 0 }
+        assertNotNull("one with only its upper corners round, and not by much", fullTile(above, side))
         // What there is most of along its edge, a little in from the line that it has there.
         val framed = shadowed { x, y -> if (tile(x, y) < 3) 0xFF000000 else if (x < 0 && abs(y) < 20) 0xFF2E7D32 else 0xFFFFC107 }
         assertEquals(0xFFFFC107.toInt(), fullTile(framed, side)!!.colour)
@@ -208,6 +210,7 @@ class OwnTileTest {
         assertNull("the frame of a photo", fullTile(shadowed { x, y -> if (maxOf(abs(x), abs(y)) < 40) 0 else shade(y) }, side))
         assertNull("a house, with its roof", fullTile(icon { x, y -> if (abs(y) < 75 && abs(x) < minOf(75f, y + 80)) shade(y) else 0 }, side))
         assertNull("a sheet with a tab, that is not there along all of its top", fullTile(icon { x, y -> if (maxOf(abs(x), abs(y)) < 75 && (y > -55 || x < 10)) shade(y) else 0 }, side))
+        assertNull("two sheets, one a little past the other", fullTile(icon { x, y -> if (maxOf(abs(x + 7), abs(y + 7)) < 68 || maxOf(abs(x - 7), abs(y - 7)) < 68) shade(y) else 0 }, side))
         // A line that goes past a tile is no part of its box, or that would be no square.
         val past = shadowed { _, y -> shade(y) }.also { for (x in 0 until side) for (y in 80..81) it[y * side + x] = 0xFFFFFFFF.toInt() }
         assertEquals(13 to 155, fullTile(past, side)!!.let { (it.left * side).roundToInt() to (it.right * side).roundToInt() })

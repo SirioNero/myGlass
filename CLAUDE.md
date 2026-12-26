@@ -421,10 +421,11 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     piccolo, come la tacca di un biglietto, prende il colore che ha accanto (`closed`).
   - Un disco con l'orlo di un colore solo riempie la forma anche lui (`discOf`, lì accanto; `lay` in `IconArt`): il colore
     va avanti, e la riga e l'ombra che ha attorno no. Uno con l'orlo di tanti colori, come una foto tonda, lo fa solo dove
-    la forma è un cerchio. Una figura, un foglio, una cornice vuota hanno un contorno loro, e stanno sulla placca.
+    la forma è un cerchio. Una figura, un foglio, una pila di fogli (i quattro angoli non sono uguali), una cornice vuota
+    hanno un contorno loro, e stanno sulla placca.
   - Cos'è un'icona, su che placca sta e cosa c'è disegnato si guarda sempre in una grandezza sola (`LOOKED`), o sarebbe una
     tessera sulla Home e una figura nella ricerca. Di 285 vecchie di app di F-Droid (25 dicembre 2026) 76 sono tessere di un
-    colore, 61 di più colori, 21 dischi (31 con le icone tonde), e 127 stanno su una placca; di quelle dell'emulatore
+    colore, 60 di più colori, 21 dischi (31 con le icone tonde), e 128 stanno su una placca; di quelle dell'emulatore
     l'Orologio è un disco, e tessere non ce n'è. Una regola nuova si guarda su tutte, prima e dopo, in ogni forma: quasi
     ognuna ne sistema molte e ne rovina una o due.
   - Di vetro è il disegno solo: lo strato monocromatico, o quello che si stacca dal fondo dell'icona (`cutOut`, con test),
