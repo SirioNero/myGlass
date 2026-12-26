@@ -285,6 +285,14 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   schermo (`LocalTheme`) arriva dopo le impostazioni, con il
   suo sfondo, e può aggiungere righe: una risposta che viene insieme a un altro tema si dice quando quel tema c'è
   (`Settings.shows`), se no quelle righe la spingono fuori dallo schermo.
+  - L'ultima riga di "Altro" è «Offri un liquore a Binks» (`BinksFold` in `ui/Binks.kt`; richiesta dell'utente, la stessa
+    parte in myCar, Xonos e Plancia, con le stesse parole): una frase, Bitcoin o Lightning (`Chip` di scelta coi segni
+    `Bottle` e `Bolt`), l'indirizzo o l'offerta BOLT12 per intero e selezionabile, «Apri nel portafoglio» (`bitcoin:` o
+    `lightning:`; se nessuna app lo apre lo copia e lo dice) e «Copia». L'offerta (392 caratteri) si prende sempre da un
+    file, mai a mano: `BinksTest` confronta l'impronta SHA-256 dei due, ne controlla la forma (checksum bech32, i record
+    dell'offerta) e che il README li abbia uguali in tutte e due le lingue. Il biglietto del README coi due QR,
+    `docs/pour-binks-a-sake.svg`, è quello di myCar (`docs/readme/make_binks.py` là): dopo ogni modifica i due codici si
+    decodificano (es. `zxing-cpp`) e si confrontano con le stringhe.
   - La scheda di un tema (`ThemeCard`) è la prima Home di myGlass (`atFirst`) sotto quel tema, con lo sfondo e le scelte che ha
     qui: il vetro c'è dove c'è sulla Home, dock e «Cerca» (e le icone dei temi che le hanno di vetro), e dove la foto lo vuole
     c'è il velo (sotto). In mezzo ci sono l'ora, l'anello della batteria e il giorno, di quando la pagina si è aperta. È un
@@ -1288,7 +1296,8 @@ Difetti noti:
       con le scritte bianche; con "Segui il telefono" e quella stessa foto, tre foto subito dopo che Android va scuro e tre dopo
       che torna chiaro, `follow-*`, solo da guardare; "Regola" con Chiaro sopra la foto scura, `laid-light-dark.png`; la
       forma scelta per le icone anche nella ricerca; "Regola", la Home in modifica e Aspetto coi caratteri più grandi che ci
-      siano: `laid-large.png`, `edit-large.png`, `look-large.png`, e il gruppo "Sfondo", `look-large-wallpaper.png`. Le Home
+      siano: `laid-large.png`, `edit-large.png`, `look-large.png`, e il gruppo "Sfondo", `look-large-wallpaper.png`. «Offri un
+      liquore a Binks» aperto sotto Carta, con Lightning e senza un portafoglio, e con Lightning sotto Scuro: `look-binks*`. Le Home
       sopra una foto con le cartelle, che fino al 26 dicembre 2026 faceva lui, sono in `turned` e `veiled`: chi le vuole tutte
       chiede `look turned veiled`.
     - `turned`: le Home girate `turned-*`, sotto Chiaro, Carta e Scuro: com'è, una cartella aperta, l'elenco, i risultati, la

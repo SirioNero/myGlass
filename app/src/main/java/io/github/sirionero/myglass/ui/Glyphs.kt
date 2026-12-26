@@ -74,6 +74,12 @@ enum class Glyph(val path: String) {
 
     /** Away from where it is, but not from the phone: that is [Trash]. */
     Remove("M12 4A8 8 0 1 0 12 20A8 8 0 1 0 12 4M8.5 12H15.5"),
+
+    /** A bottle with sake in it, for Binks: the way to pour one in Bitcoin. */
+    Bottle("M10.25 3.75H13.75M11 3.75V7.25C11 8.25 7.25 9.5 7.25 12.75V18.25A2 2 0 0 0 9.25 20.25H14.75A2 2 0 0 0 16.75 18.25V12.75C16.75 9.5 13 8.25 13 7.25V3.75M7.25 13.75H16.75"),
+
+    /** And the way with Lightning. */
+    Bolt("M13.25 3.75L6.75 13H11.75L10.75 20.25L17.25 11H12.25Z"),
 }
 
 /**
