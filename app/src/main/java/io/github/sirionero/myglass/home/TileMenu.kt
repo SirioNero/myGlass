@@ -317,7 +317,7 @@ private fun lit(menu: Menu, hands: Hands): Lit? {
     val shape = Shaped.shape(LocalContext.current, theme.look.icons)
     val corner = theme.look.glass.corner
     val round = with(LocalDensity.current) { tile?.round?.toPx() ?: 0f }
-    val within = hands.opened?.view?.takeIf { menu.from is Origin.In } ?: picture.under(menu.field)
+    val within = hands.opened?.view?.takeIf { menu.from is Origin.In } ?: picture
     return remember(menu, within, glass, shape, corner, round) {
         if (tile?.isWidget == true) return@remember Lit(picture, emptyList())
         val points = when {
