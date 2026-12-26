@@ -494,8 +494,12 @@ private fun lifted(menu: Menu, hands: Hands): Lift? {
         return Lift(picture, if (held) asMuch(Motion.ICON_GIVES, face.width / icon) else 1f, shape.onGlass, cut) { FolderIcon(apps, face, icon, tile.large, flat = flat) }
     }
     val app = menu.app ?: return null
-    val flat = from == Origin.Dock || from is Origin.In
-    return Lift(picture, if (held) Motion.ICON_GIVES else 1f, shape, cut) { AppIcon(app, icon, flat = flat) }
+    // An app of the private space is on its glass, at the end of the list, flat and with no badge: the glass says whose it is.
+    // It was held there if the list said where its field ends: the apps found, and those opened more, stay under it, and say
+    // nothing. There an app of the space has its badge.
+    val spaced = app.secret && tile == null && menu.field > 0f
+    val flat = from == Origin.Dock || from is Origin.In || spaced
+    return Lift(picture, if (held) Motion.ICON_GIVES else 1f, shape, cut) { AppIcon(app, icon, badge = !spaced, flat = flat) }
 }
 
 /**
