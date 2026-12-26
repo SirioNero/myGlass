@@ -310,6 +310,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
         if (state.editing) return@LaunchedEffect
         undo.forget()
         state.taken = null
+        state.undone = 0
     }
     LifecycleStartEffect(undo) {
         if (!state.editing) undo.forget()
@@ -522,12 +523,18 @@ private fun RowScope.BarSign(glyph: Glyph, label: String, on: Boolean = true, on
 ) { GlyphIcon(glyph, LocalTheme.current.ink.let { if (on) it else it.copy(alpha = BAR_OFF) }) }
 
 /**
- * Says to who can't see it what has just been taken away. It is there for as long as the Home is changed, with nothing in it to
- * be found: what a screen reader says by itself are the words that come to something it knew already.
+ * Says to who can't see it what has just been taken away, or that something was undone. It is there for as long as the Home is
+ * changed, with nothing in it to be found: what a screen reader says by itself are the words that come to something it knew
+ * already, and only if they are others. So two things undone one after the other are said in two ways.
  */
 @Composable
 private fun Taken(state: HomeState) {
-    val said = state.taken?.let { stringResource(R.string.taken_away, it) }
+    val taken = state.taken
+    val said = when {
+        taken != null -> stringResource(R.string.taken_away, taken)
+        state.undone == 0 -> null
+        else -> stringResource(if (state.undone % 2 == 1) R.string.undone else R.string.undone_more)
+    }
     Spacer(
         Modifier.size(1.dp).semantics {
             liveRegion = LiveRegionMode.Polite

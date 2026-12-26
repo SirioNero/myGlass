@@ -76,6 +76,9 @@ class HomeState {
     /** What was last taken away from a Home that is being changed, by its name: it is said to who doesn't see it go. */
     var taken by mutableStateOf<String?>(null)
 
+    /** How many things were undone on it so far: that is said to them too. */
+    var undone by mutableIntStateOf(0)
+
     /** The folder that the user wants to take away with all that is in it, and where it is from: they are asked first. */
     var leaving by mutableStateOf<Pair<Tile, Origin>?>(null)
     var carried by mutableStateOf<Carried?>(null)

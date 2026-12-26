@@ -198,6 +198,7 @@ class Hands(
         // Saved now, and not in a moment with all the rest: if myGlass ended before, the file would be the one without it.
         Thread { store.flush() }.start()
         state.taken = null
+        state.undone++
         if (undone.page != page()) state.follow = undone.page
     }
 
