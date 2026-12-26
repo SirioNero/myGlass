@@ -5793,14 +5793,14 @@ def keyboard_gone(how, do, *texts, field=None):
     search_there(how, *texts, keyboard=False)
 
 
-def two_touches(at):
+def two_touches(at, apart=0):
     """Two touches on the same point, from one command: between two commands there is more time than Android gives to who
-    touches twice. Android has the second one come as soon as the app is done with the first: how much later, in
-    milliseconds, as Android counts them."""
+    touches twice. Android has the second one come as soon as the app is done with the first, or so many seconds [apart]:
+    how much later, in milliseconds, as Android counts them."""
     global seen
     seen = None
     x, y = at
-    said = adb("shell", f"input tap {x} {y}; cat /proc/uptime; input tap {x} {y}; dumpsys input")
+    said = adb("shell", f"input tap {x} {y}; cat /proc/uptime; {f'sleep {apart}; ' if apart else ''}input tap {x} {y}; dumpsys input")
     downs = [int(when) / 1e6 for when in re.findall(r"MotionEvent\([^\n]*?eventTime=(\d+)[^\n]*?action=DOWN", said)]
     if not downs or not re.match(r"[\d.]+ ", said):
         raise Unseen(f"Android does not say when the two touches came: {said[:200]}")
@@ -6831,6 +6831,34 @@ def house_act():
     if running() != process:
         raise Wrong(f"the process of myGlass was {process}, and is {running()}")
     return "; ".join(said)
+
+
+def house_over():
+    """The menu of another row is over all of them, and a touch right where a lamp has its button sends it away. A second one
+    that comes at once is still for that menu, and does nothing to the lamp that it falls on; a later one does."""
+    look_for("luce", IN_HOUSE, LAMP, "Da scaricare")
+    word, box = push_of(LAMP) or (None, None)
+    if word not in ("Accendi", "Spegni"):
+        raise Wrong(f"the button of {LAMP} says {word}. On the screen: {words()}")
+    at, told, title = centre(box), told_to_do(), find("Da scaricare")
+    # What is under that title is an app that is not here, and held it says where it can be opened.
+    go(lambda: touch("swipe", *(title[0] + dp(90), title[3] + dp(38)) * 2, 900), "Apri nel browser")
+    menu = find("Apri nel browser")
+    if menu[1] - dp(24) < at[1] < menu[3] + dp(24):
+        raise Unseen(f"the menu lies on the button, at {menu} and {at}")
+    # The menu has to be off the screen by then.
+    gap = two_touches(at, apart=0.2)
+    if not on_screen(lambda: not find("Apri nel browser")):
+        raise Unseen(f"the menu is still there. On the screen: {words()}")
+    time.sleep(3)
+    if told_to_do() != told:
+        if gap > 450:
+            raise Unseen(f"the second touch came {gap} ms after the first was over: too late to be one of two")
+        raise Wrong(f"a touch has sent a menu away, and the next one, {gap} ms after it, has told the friend to do something")
+    touch("tap", *at)
+    if not until(lambda: told_to_do() > told, 10):
+        raise Wrong(f"the button of a lamp was touched long after the menu over it was gone, and the friend was not told. On the screen: {words()}")
+    return f"the second of two touches came {gap} ms after the first had sent a menu away"
 
 
 def as_it_comes(name, after):
@@ -9588,6 +9616,7 @@ STEPS = [
     group("house", OPENED),
     ("house-on", "the things of a house are offered once there is an app that has them, are there when that has let myGlass in, and are kept up to date while they are looked at", house_on),
     ("house-act", "a touch on the button of a lamp turns it on, a plug wants two, and what may open the house has none; two quick touches, a finger that scrolls and Go on the keyboard do nothing more", house_act),
+    ("house-over", "of two quick touches the first sends a menu away, and the second does nothing to the lamp that was under it", house_over),
     ("house-hand", "a button that says something else while a finger is on it does what it said when the finger came down", house_hand),
     # The last one: it is about all that was typed and found before it.
     ("house-quiet", "nothing of the house is in what myGlass wrote in the log, nor in its files", house_quiet),
