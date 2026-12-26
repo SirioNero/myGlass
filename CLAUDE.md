@@ -1234,13 +1234,14 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
       in fondo, con le cose di casa (`Search.aside`), e non spostano quello che c'è.
     - Un contatto ha un volto del suo colore (`Faces.kt`, `FaceTint.kt`: lo stesso nome ha sempre lo stesso colore) e, sotto, il
       tipo del numero come lo scrive Android («Cellulare · 055 123456», `People.kt`).
-    - Da Plancia (dalla versione con la porta per myGlass) passano le stanze (le aree di Home Assistant, o quella del
-      dispositivo), la luminosità e il volume di quello che myGlass può comandare, brano e artista di un lettore, e delle
-      persone il nome; solo col suo interruttore «dove» anche se sono a casa o fuori, la zona, da quando e dove si trovano. Non
-      passano: una pagina per una cosa o per una stanza (`opens` e `room_opens` sono sempre 0, quindi con Plancia Vai su una
-      plancia non apre niente, e un tocco su una persona senza contatto nemmeno), le foto delle persone, le copertine. La
-      Plancia pubblicata fino alla 0.1.38 non ha la porta: la pagina "Ricerca" dice «Casa: aggiorna Plancia» e la ricerca resta
-      com'è.
+    - Da Plancia, dalla prima versione dopo la 0.1.38 (la seconda della porta), passano le stanze (le aree di Home Assistant,
+      o quella del dispositivo), la luminosità e il volume di quello che myGlass può comandare, brano e artista di un lettore, e
+      delle persone il nome; solo col suo interruttore «dove» anche se sono a casa o fuori, la zona, da quando e dove si trovano.
+      Non passano: una pagina per una cosa o per una stanza (`opens` e `room_opens` sono sempre 0, quindi con Plancia Vai su una
+      plancia non apre niente, e un tocco su una persona senza contatto nemmeno), le foto delle persone, le copertine. Con la
+      Plancia 0.1.38, che ha la porta di prima, senza stanze né persone, la ricerca resta com'era: una riga per ogni cosa, nessuna
+      plancia, nessuno di casa (lo prova `house-before`, con l'amica fatta come lei). Una Plancia più vecchia non ha la porta, e
+      la pagina "Ricerca" dice «Casa: aggiorna Plancia».
   - Quello che un'altra app, o un file, dice di sé passa da `told` (`Told.kt`): solo testo, una riga, 160 segni al più.
   - Quello che le persone scrivono lo si trova in due posti, spenti finché qualcuno non li accende: gli SMS
     (`TextMessages.kt`, `READ_SMS`; le regole in `Messages.kt`, pura, con test) e "Tra le notifiche" (`Noticed.kt` e
