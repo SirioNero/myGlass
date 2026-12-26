@@ -1,0 +1,5 @@
+     59 s  themes, 3 pictures, after 88 s for the emulator to be made and started
+The group library did not get to its end. Its pictures: 0
+The group look did not get to its end. Its pictures: 37
+
+   1548 s  the whole run, from the start of the build to the publishing of this
