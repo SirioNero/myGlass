@@ -161,14 +161,14 @@ def made(entry):
 def icons(day, firsts):
     """The icons of the [firsts] apps: the file with them, the lines that say whose each one is, and what is left out. As
     many as there are wanted, the MB that it would be with fewer of them."""
-    left = dict.fromkeys(("no icon", "assets that are not free", "not downloaded", "not a picture"), 0)
+    left = {why: [] for why in ("no icon", "assets that are not free", "not downloaded", "not a picture")}
     asked = []
     for package, about, free in firsts:
         entry = icon_of(about)
         if not free:
-            left["assets that are not free"] += 1
+            left["assets that are not free"].append(package)
         elif entry is None:
-            left["no icon"] += 1
+            left["no icon"].append(package)
         else:
             asked.append((package, about, entry))
     with concurrent.futures.ThreadPoolExecutor(TOGETHER) as pool:
@@ -176,7 +176,7 @@ def icons(day, firsts):
     lines, owners, data, sizes = [], [], [], {}
     for (package, about, entry), (why, small) in zip(asked, pictures):
         if why:
-            left[why] += 1
+            left[why].append(package)
             continue
         licensed = clean(about.get("license") or "", 60) or "unknown"
         lines.append((package, str(len(small)), licensed))
@@ -271,10 +271,19 @@ def main():
     packed.write_bytes(pack)
     owned.write_text("".join("\t".join(line) + "\n" for line in [("package", "license", "source", "icon"), *owners]), encoding="utf-8", newline="\n")
     print(f"{owned}: whose each icon is")
-    print(f"{packed}: {len(owners)} icons of the first {len(weights)} apps. Left out: " + ", ".join(f"{count} {why}" for why, count in left.items()))
+    print(f"{packed}: {len(owners)} icons of the first {len(weights)} apps. Left out: " + ", ".join(f"{len(some)} {why}" for why, some in left.items()))
+    for why, some in left.items():
+        if some:
+            print(f"  {why}: " + ", ".join(some[:20]) + (", …" if len(some) > 20 else ""))
+    if os.environ.get("ICONS"):
+        # Only when measuring: what the index has of the first apps without an icon.
+        for package in left["no icon"][:5]:
+            app = data["packages"][package]
+            print(f"  {package}: " + json.dumps({key: value for key, value in app["metadata"].items() if key not in ("description", "name", "summary", "screenshots")})[:600])
+            print(f"    a version: " + json.dumps(next(iter(app["versions"].values())))[:600])
     for count in sorted({*range(250, len(weights), 250), len(weights)} - {0}):
         print(f"  with the first {count} apps the icons would be {weights[count - 1] / 1e6:.2f} MB")
-    if left["not downloaded"] > len(weights) // 20:
+    if len(left["not downloaded"]) > len(weights) // 20:
         sys.exit("Too many icons did not come: try again later")
     print(f"The icons are {len(pack) / 1e6:.2f} MB ({len(pack)} bytes), {SIDE} pixels wide")
 
