@@ -3,6 +3,7 @@ package io.github.sirionero.myglass
 import io.github.sirionero.myglass.search.Door
 import io.github.sirionero.myglass.search.House
 import io.github.sirionero.myglass.search.How
+import io.github.sirionero.myglass.search.OneCall
 import io.github.sirionero.myglass.search.Outcome
 import io.github.sirionero.myglass.search.Said
 import io.github.sirionero.myglass.search.Thing
@@ -14,9 +15,11 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -24,10 +27,23 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Collections
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
 import kotlin.random.Random
 
 private const val SECOND = 1_000L
 private const val MINUTE = 60 * SECOND
+
+/** Until this is so, in the time of the world, for what goes on on a thread of its own: ten seconds at the most. */
+private suspend fun until(what: () -> Boolean) {
+    val end = System.nanoTime() + 10_000_000_000L
+    while (!what()) {
+        assertTrue("ten seconds went by", System.nanoTime() < end)
+        Thread.sleep(1)
+        repeat(40) { yield() }
+    }
+}
 
 /** When a source is asked, what for, and what comes of it. The time goes on only when a test says so, and the source answers when it is told to. */
 class HouseTest {
@@ -126,6 +142,36 @@ class HouseTest {
         override suspend fun act(id: String, verb: Verb): Map<String, Any?>? = call("act $id ${verb.code}") { act.invoke(id, verb) }
 
         fun took(): String = asked.joinToString(", ").also { asked.clear() }
+    }
+
+    /**
+     * The same house, as it is asked in another app: its actions go on a thread of their own, as a [OneCall], as they do through
+     * the door to another app. The first one comes back only when it is [let] go.
+     */
+    private class Far(private val near: Source) : Door by near {
+        private val thread = Executors.newSingleThreadExecutor { Thread(it, "far").apply { isDaemon = true } }.asCoroutineDispatcher()
+        private val acting = OneCall()
+        private val held = CountDownLatch(1)
+
+        /** What was done there, by its ids. */
+        val done: MutableList<String> = Collections.synchronizedList(ArrayList())
+
+        override val busy get() = acting.busy
+
+        override suspend fun act(id: String, verb: Verb) = acting.make(mapOf("result" to "busy")) {
+            withContext(thread) {
+                done += id
+                if (done.size == 1) held.await()
+                near.answer("done", "on")
+            }
+        }
+
+        fun let() = held.countDown()
+
+        fun close() {
+            let()
+            thread.close()
+        }
     }
 
     private class Trial(val time: Hand, val source: Source, val house: House, val scope: CoroutineScope) {
@@ -559,6 +605,77 @@ class HouseTest {
         settle()
         assertEquals("act lamp on", source.took())
         assertEquals(How.On, lamp()!!.how)
+    }
+
+    @Test
+    fun `while a call is out there the next one is busy at once, and is not made after it either`() = runBlocking {
+        val calls = OneCall()
+        val thread = Executors.newSingleThreadExecutor { Thread(it).apply { isDaemon = true } }.asCoroutineDispatcher()
+        val held = CountDownLatch(1)
+        val made: MutableList<Int> = Collections.synchronizedList(ArrayList())
+        fun make(number: Int) = async {
+            calls.make(0) {
+                withContext(thread) {
+                    made += number
+                    if (number == 1) held.await()
+                    number
+                }
+            }
+        }
+        try {
+            val first = make(1)
+            until { made.isNotEmpty() }
+            assertTrue(calls.busy)
+            assertEquals(0, make(2).await())
+            // Nobody waits for it any more: it is out there all the same, until it has come back.
+            first.cancel()
+            repeat(40) { yield() }
+            assertTrue(calls.busy)
+            assertEquals(0, make(3).await())
+            held.countDown()
+            until { !calls.busy }
+            assertEquals(listOf(1), made)
+            assertEquals(4, make(4).await())
+            assertEquals(listOf(1, 4), made)
+            assertFalse(calls.busy)
+        } finally {
+            held.countDown()
+            thread.close()
+        }
+    }
+
+    @Test
+    fun `an action that is still out there is the only one, also once the house is turned off and on, and none goes off after it`() = test {
+        val far = Far(source)
+        try {
+            house.open(far)
+            house.things()
+            touch("lamp")
+            until { far.done.size == 1 }
+            time.go(12 * SECOND)
+            assertEquals(Outcome.Silent, after("lamp"))
+            // Somebody turns the house off and on again, and touches the lamp once more.
+            house.open(null)
+            house.open(far)
+            house.things()
+            touch("lamp")
+            settle()
+            assertEquals("it is said at once", Outcome.Busy, after("lamp"))
+            assertEquals(emptyMap<String, Verb>(), now.doing)
+            // Hours later the first one comes back, and nothing goes off after it.
+            time.sleep(3 * 60 * MINUTE)
+            far.let()
+            until { !far.busy }
+            time.go(MINUTE)
+            assertEquals(listOf("lamp"), far.done)
+            // From then on an action goes as always, once there are rows to touch: after all that time they had been forgotten.
+            house.things()
+            touch("lamp")
+            until { after("lamp") == Outcome.Done }
+            assertEquals(listOf("lamp", "lamp"), far.done)
+        } finally {
+            far.close()
+        }
     }
 
     @Test

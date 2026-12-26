@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.ContinuationInterceptor
 
 /** How long the source has for a hello or its list, for bringing that up to date, and for an action. */
@@ -41,10 +42,34 @@ private const val READ = 5_000L
  * can't be taken back. What comes back is by its keys, or null when there is nothing.
  */
 internal interface Door {
+    /** Whether an action asked through here is still out there, also one that nobody waits for any more: until it is over, there is no other. */
+    val busy: Boolean get() = false
+
     suspend fun hello(): Map<String, Any?>?
     suspend fun things(): Things?
     suspend fun refresh(): Map<String, Any?>?
     suspend fun act(id: String, verb: Verb): Map<String, Any?>?
+}
+
+/**
+ * Calls that go one at a time, whoever makes them: while one is still out there, however long ago it was made and whether or not
+ * anybody still waits for it, the next one is not made, nor does it wait to be made after that. It is [busy] at once.
+ */
+internal class OneCall {
+    private val out = AtomicBoolean()
+
+    val busy: Boolean get() = out.get()
+
+    /** What [call] gives; or, while another one is out there, [busy], and nothing is called. */
+    suspend fun <T> make(busy: T, call: suspend () -> T): T {
+        if (!out.compareAndSet(false, true)) return busy
+        try {
+            return call()
+        } finally {
+            // Not before: one that runs on a thread of its own is over for who made it only when it has come back, cancelled or not.
+            out.set(false)
+        }
+    }
 }
 
 /** What time it is: [now] on a clock that only goes on, also while the phone sleeps, and [day] on that of the phone. */
@@ -220,6 +245,9 @@ internal class House(private val scope: CoroutineScope, private val time: Time) 
         if (!known.may(id, kind, verb) || id in known.doing) return
         when {
             late -> ended(id, Outcome.Silent)
+            // One asked before the house was turned off and on again may still be out there: after it this one would go off
+            // whenever that is over, maybe hours later.
+            door.busy -> ended(id, Outcome.Busy)
             !turns.take(Turn(id, kind, verb, time.now)) -> ended(id, Outcome.Busy)
             else -> {
                 state.update { it.copy(doing = it.doing + (id to verb), after = it.after - id) }

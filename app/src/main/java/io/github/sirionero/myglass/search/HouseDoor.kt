@@ -24,6 +24,9 @@ private val KEYS = listOf("version", "state", "what", "count", "stamp", "result"
 /** After so many seconds with nothing to do a thread is given back. */
 private const val IDLE = 30L
 
+/** What an action says, without having been asked, while another one is still out there. */
+private val BUSY: Map<String, Any?> = mapOf("result" to Outcome.Busy.code)
+
 internal object Clock : Time {
     override val now get() = SystemClock.elapsedRealtime()
     override val day get() = System.currentTimeMillis()
@@ -36,7 +39,8 @@ internal fun PackageManager.signs(app: Signed): Boolean = hasSigningCertificate(
 /**
  * The source that the [app] has under this [authority], asked as docs/SOURCES.md says. A call to another app can't be taken
  * back, and may never end: it holds the thread that made it, and nothing else of myGlass. There are two of them, one to read
- * and one for the actions, and on each a call waits for the one before it.
+ * and one for the actions. On the first a call waits for the one before it; on the other one never does: while an action is
+ * still out there, also one asked before the house was turned off and on again, the next is [busy] and is not asked at all.
  *
  * What comes back is read there and then, by the names that are known, and handed on as plain numbers and texts; what goes
  * wrong is thrown, and only the kind of it is written in the log. When the authority is not of that app any more, or of none,
@@ -45,7 +49,10 @@ internal fun PackageManager.signs(app: Signed): Boolean = hasSigningCertificate(
 internal class SourceDoor(private val context: Context, private val app: Signed, private val authority: String, private val gone: () -> Unit) : Door {
     private val reads = thread("house reads")
     private val acts = thread("house acts")
+    private val acting = OneCall()
     private val list = Uri.Builder().scheme(ContentResolver.SCHEME_CONTENT).authority(authority).appendPath("things").build()
+
+    override val busy get() = acting.busy
 
     override suspend fun hello() = ask(reads) { it.call("hello", null, Bundle().apply { putInt("version", PACT) })?.known() }
 
@@ -53,7 +60,8 @@ internal class SourceDoor(private val context: Context, private val app: Signed,
 
     override suspend fun refresh() = ask(reads) { it.call("refresh", null, null)?.known() }
 
-    override suspend fun act(id: String, verb: Verb) = ask(acts) { it.call("act", id, Bundle().apply { putString("verb", verb.code) })?.known() }
+    override suspend fun act(id: String, verb: Verb) =
+        acting.make(BUSY) { ask(acts) { it.call("act", id, Bundle().apply { putString("verb", verb.code) })?.known() } }
 
     private suspend fun <T> ask(on: CoroutineDispatcher, what: (ContentProviderClient) -> T?): T? = withContext(on) {
         try {
