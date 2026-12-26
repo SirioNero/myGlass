@@ -7485,6 +7485,10 @@ LAMP, WARM, BLIND = "Luce veranda", "Temperatura veranda", "Tapparella veranda"
 SLOW_LAMP, PLUG = "Faretto bacheca", "Presa acquario"
 OUTSIDE = "Cancello vialetto", "Basculante rimessa", "Serratura portone"
 LET_IN, NO_ANSWER, NOT_SEEN = "Let myGlass in", "Friend non risponde", "Inviato, nessuna conferma"
+# In its kitchen a lamp that dims and one that does not, a player that plays something, and how warm it is; and two people who
+# live in the house, of whom it says where one is. The search never shows them as things.
+KITCHEN, ISLAND, SHELF, SPEAKER, THERMOMETER = "Cucina", "Lampada isola", "Pensile", "Altoparlante", "Termometro"
+TUNE, LIVING, GYM, WHERE = "Maree di vetro · Banda Nebbiolina", ("Ginevra", "Ottavio"), "Palestra", ("45.070312", "7.686856")
 # Which app may be asked for a house was said with a finger here, and is kept where no copy goes.
 GRANTED = f"/data/user/0/{APP}/no_backup/granted.json"
 
@@ -7721,6 +7725,24 @@ def read_and_pushed(name):
         adb("shell", "settings delete secure enabled_accessibility_services; settings put secure accessibility_enabled 0")
 
 
+def house_rooms():
+    """The things of a room are found by its name, each where it is and how, and a player with what it plays. Who lives in the
+    house is never one of its things, whatever is typed."""
+    look_for("cucina", IN_HOUSE, ISLAND, f"{KITCHEN} · Accesa", SHELF, f"{KITCHEN} · Spenta")
+    picture("house-rooms-kitchen")
+    word = (push_of(ISLAND) or [None])[0]
+    if word != "Spegni":
+        raise Wrong(f"{ISLAND}, which is on, has a button that says {word}. On the screen: {words()}")
+    look_for("altoparlante", IN_HOUSE, SPEAKER, f"{KITCHEN} · In riproduzione · {TUNE}")
+    picture("house-rooms-player")
+    for name in (*LIVING, "persona"):
+        look_for(name.lower())
+        if on_screen(lambda: find(IN_HOUSE) or any(GYM in n or n.startswith("Persona") for names, _ in screen() for n in names), 8):
+            raise Wrong(f"somebody of the house is found as a thing, for {name}. On the screen: {words()}")
+    picture("house-rooms-people")
+    return f"{ISLAND} and {SHELF} for the room, {SPEAKER} with what it plays, and nobody for {', '.join(LIVING)}"
+
+
 def house_hand():
     """Somebody at home uses the switch of a lamp while a finger is on its button here, and the button says something else
     before the finger leaves. What is done is what was written there when the finger came down, and never the opposite."""
@@ -7849,9 +7871,10 @@ def house_refuses():
 
 
 def house_quiet():
-    """Nothing of the house is anywhere: none of its names and rooms, nor what was typed for them, is in what myGlass has
-    written in the log, or in any of its files."""
-    secret = {word for name in (VERANDA, LOFT, LAMP, WARM, BLIND, SLOW_LAMP, PLUG, *OUTSIDE, "giardino", "perimetro", "zenzero") for word in name.split()[-1:]}
+    """Nothing of the house is anywhere: none of its names and rooms, of what plays there, of who lives there and where they
+    are, nor what was typed for them, is in what myGlass has written in the log, or in any of its files."""
+    house = (VERANDA, LOFT, LAMP, WARM, BLIND, SLOW_LAMP, PLUG, *OUTSIDE, "giardino", "perimetro", "zenzero")
+    secret = {word for name in (*house, KITCHEN, ISLAND, SHELF, SPEAKER, THERMOMETER, TUNE, *LIVING, GYM, *WHERE) for word in name.split()[-1:]}
     said, files = nothing_told(secret), kept_by(APP)
     if f"data/user/0/{APP}/files/search.json" not in files:
         raise Unseen(f"of the files of myGlass only these were read: {sorted(files)[:20]}")
@@ -12160,6 +12183,7 @@ STEPS = [
     ("house-on", "the things of a house are offered once there is an app that has them, are there when that has let myGlass in, and are kept up to date while they are looked at", house_on),
     ("house-act", "a touch on the button of a lamp turns it on, a plug wants two, and what may open the house has none; two quick touches, a finger that scrolls and Go on the keyboard do nothing more", house_act),
     ("house-over", "of two quick touches the first sends a menu away, and the second does nothing to the lamp that was under it", house_over),
+    ("house-rooms", "the things of a room are found by its name, a player says what it plays, and who lives in the house is never a thing", house_rooms),
     ("house-hand", "a button that says something else while a finger is on it does what it said when the finger came down", house_hand),
     # The last one: it is about all that was typed and found before it.
     ("house-quiet", "nothing of the house is in what myGlass wrote in the log, nor in its files", house_quiet),
