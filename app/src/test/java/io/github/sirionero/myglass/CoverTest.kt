@@ -739,7 +739,9 @@ class CoverTest {
     @Test
     fun `the accent that a theme has for a turned Home is seen on its veil, whatever the photo, and is only of that Home`() {
         val some = themes.filter { it.turnedAccent != null }
-        assertEquals(listOf("light"), some.map { it.id })
+        assertEquals("every light theme of myGlass has one", themes.filter { !it.dark }.map { it.id }, some.map { it.id })
+        val azure = brightness(hexToArgb(theme("light").turnedAccent!!)!!)
+        for (theme in some) assertEquals("${theme.id}: as light as that of the others", azure, brightness(hexToArgb(theme.turnedAccent!!)!!), 0.005f)
         for (theme in some) for (picture in pictures) {
             val names = theme.turned()
             val veil = theme.veilOver(picture, names)!!

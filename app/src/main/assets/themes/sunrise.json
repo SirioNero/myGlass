@@ -5,6 +5,7 @@
     "wallpaper": "sunrise.webp",
     "ink": "#26163A",
     "accent": "#A7215C",
+    "turnedAccent": "#FF93BC",
     "palette": ["#A7215C", "#7B4FD6", "#F2752E", "#1E9BB8", "#C98A0C", "#3FA66B"],
     "system": ["#E046AA", "#8E6BD9", "#FFB36B"],
     "icons": "colour",
