@@ -19,9 +19,9 @@ versione non si ferma per un pezzo solo.
 - **La foto di `widget-bare`** ha lo stesso nome di quella che lo script fa alla fine di ogni controllo, che le va sopra: basta darle un altro
   nome (`picture("widget-bare")` in `preview-release.py`; è il solo controllo con questo difetto). E `twice`, lì accanto, può accorgersene da
   sé: una foto col nome di un controllo ferma la corsa prima che cominci.
-- **`among` e il parametro `seen` di `gather`** (`search/Groups.kt`): col viaggio di «Cerca» la ricerca non si apre più dietro la pagina
-  delle sue opzioni con qualcosa di scritto, e nessuno li raggiunge più. Se in `main` ci sono sia il viaggio sia Casa si tolgono, coi loro
-  test, dopo aver controllato che sia ancora vero.
+- **`among` e il parametro `seen` di `gather`** (`search/Groups.kt`) restano: dopo un no di Android, la riga che propone SMS o notifiche
+  apre la pagina «Ricerca» con le lettere ancora nel campo, e le risposte lente di una fonte accesa lì arrivano sotto la pagina
+  (controllato in `chore/before-0.6.0`; `CLAUDE.md` lo dice).
 - **`CLAUDE.md`**: riletto da cima a fondo una volta, con gli occhi di chi arriva adesso. Quello che non è più vero se ne va; due frasi
   che dicono la stessa cosa diventano una; i tempi dei gruppi sono quelli delle ultime corse.
 

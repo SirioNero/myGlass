@@ -25,6 +25,14 @@ il viaggio. Su `among`/`seen`: l'agente del viaggio dice che coi messaggi la pag
 scritto (dalla riga di una fonte bloccata), quindi forse servono ancora: `chore/before-0.6.0` lo controlla prima di toglierli.
 Da provare sul telefono dopo l'uscita: gli 11 punti della tappa 2 di `focus.md`. Restano sul remoto `try/travel-unmoved` e
 `try/travel-unmoved-17` (prove, da non unire): solo l'utente può cancellare rami.
+**15:45 UTC**: `chore/before-0.6.0` è in `main` (14f4801d): il gruppo `browser` (Cromite, provato con 15 e 17), una caduta nel
+debug fa rosso il gruppo, `widget-bare` e `twice`, i file salvati della 0.5.0 (rifatti, identici a quelli di `test/saved-0.5.0`,
+con `0.5.0-home.json`), «Sul web» col titolo sotto altri risultati (dal direttore artistico), il tasto della casa su `Theme.hint` e tre
+controlli negativi che aspettano prima una riga (dalla revisione del viaggio), `CLAUDE.md` riletto. `among`/`seen` restano. Le note e il
+README sono su `docs/notes-0.6.0` (fase 1; le foto dopo le corse finali). Il direttore artistico: niente che fermi; l'Orologio
+dell'emulatore che diventa una tessera bianca resta com'è, per dopo (`estetica.md`, 47). Da decidere dopo la 0.6.0: con Android 15
+`sources-seen` (743 s) e `house-trust` (728 s) passano i 12 minuti di `ROOM`; i gemelli `chore/before-0.6.0-b17` e quelli del viaggio
+si possono cancellare (solo l'utente).
 
 L'utente lavora "in ultracode": più agenti insieme (strumento Workflow), ogni lavoro riletto da chi non l'ha scritto prima di
 entrare in `main`. A ogni agente si danno `.claude/compiti/comune.md` e il suo compito; le righe di attribuzione dei commit
