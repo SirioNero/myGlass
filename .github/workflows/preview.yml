@@ -196,7 +196,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     # Some ten minutes go around the step of the emulator, whose own limit is below.
-    timeout-minutes: ${{ inputs.variant == 'release' && 45 || 60 }}
+    timeout-minutes: ${{ inputs.variant == 'release' && 45 || 35 }}
     permissions:
       contents: read
     strategy:
@@ -262,10 +262,10 @@ jobs:
         id: emulator
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         # The net under a hang of another kind: the step stops here, and what there is gets published. Longer than
-        # the longest script (the pictures of every theme may take 35 minutes; a group of checks of a release starts
+        # the longest script (a group of pictures is meant to take 17 minutes at most; one of checks of a release starts
         # none after 20, LIMIT in preview-release.py, and the longest check takes 8), and short enough for what is
         # around it to fit in the job.
-        timeout-minutes: ${{ inputs.variant == 'release' && 35 || 45 }}
+        timeout-minutes: ${{ inputs.variant == 'release' && 35 || 25 }}
         # The limit does not choose the colour of the run: the next step does, from how the script ended.
         continue-on-error: true
         env:

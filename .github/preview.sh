@@ -7,7 +7,8 @@
 app=io.github.sirionero.myglass.dev
 main=$app/io.github.sirionero.myglass.MainActivity
 out=previews
-# Each is the function with its name. One more costs an emulator, not time.
+# Each is the function with its name. A group is meant to take 17 minutes at most (see the end): one more costs an
+# emulator, not time.
 groups="themes library look turned phone"
 # The groups with these names, or all of them, as the workflow wants them. A name that none has stops the run there.
 asked() {
@@ -597,6 +598,9 @@ adb shell pidof $app > $out/alive.txt || echo "myGlass is not running" > $out/al
   [ -n "$BEGUN" ] && printf ', after %d s for the emulator to be made and started' $(($(date +%s) - BEGUN - SECONDS))
   echo
 } | tee $out/timings.txt
+if [ $SECONDS -gt 1020 ]; then
+  echo "::warning title=$group::It took $((SECONDS / 60)) minutes, and a group is meant to take 17 at most: its next pictures are for another"
+fi
 # An emulator that has stopped answering leaves the pictures empty, one after the other.
 empty=$(find $out -name '*.png' -size 0 | wc -l)
 [ $empty = 0 ] || echo "::error title=$group::The emulator stopped answering: $empty of its pictures are empty"
