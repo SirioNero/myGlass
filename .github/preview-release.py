@@ -11102,8 +11102,9 @@ def edit_undo():
             f"left without the first two, Android keeps neither; {named} let go after a force-stop")
 
 
-# What the menus are looked at on: a name for the pictures, and the photo behind the light theme, or none.
-MENUS = (("light", None), ("on-a-dark-photo", "night.png"))
+# What the menus are looked at on: a name for the pictures, the photo behind the light theme, or none, and what else of the
+# settings. The dark photo turns the Home; with icons of glass a copy of one is a pane more.
+MENUS = (("light", None, {}), ("on-a-dark-photo", "night.png", {}), ("glass", "night.png", {"icons": "glass"}))
 # How much larger the copy of what a menu is of is than that, over the slab: Motion.HELD, as large as what is carried.
 LIFTED = 1.07
 
@@ -11152,8 +11153,8 @@ def steps(rows):
 
 def menu_seen():
     """Pictures of the menu of a thing of the Home, for whoever looks at them: of an app on the page, with its actions, of one
-    in the dock, of one in an open folder, and of a widget; under the light theme, and with a dark photo behind it. What is
-    counted is that the menu says whose it is: that icon is lifted over the slab, as it was and as much larger as what is
+    in the dock, of one in an open folder, and of a widget; under the light theme, and with a dark photo behind it, also with
+    icons of glass. What is counted is that the menu says whose it is: that icon is lifted over the slab, as it was and as much larger as what is
     carried, while the one beside it has gone under the slab, the wallpaper blurred, where nothing is sharp; what the widget
     shows stays as it was, over the slab that is behind it too; and no row of the menu lies over it."""
     home()
@@ -11186,8 +11187,8 @@ def menu_seen():
         return (x, y), box, pixels(box)
 
     try:
-        for ground, behind in MENUS:
-            start_with({**first, "theme": "light", "photo": behind, "home": {"tiles": tiles, "dock": dock}})
+        for ground, behind, more in MENUS:
+            start_with({**first, "theme": "light", "photo": behind, **more, "home": {"tiles": tiles, "dock": dock}})
             home()
             placed(*(name for name, *_ in menus.values()))
             for what, (name, beside, row) in menus.items():
@@ -12365,7 +12366,7 @@ STEPS = [
     ("folder-moves", "it opens and closes over a Home that is not worked out again for it; and pictures of it on its way", folder_moves),
     ("folder-themes", "pictures of folders closed, open and about to be made, light, dark, on white panels and of glass", folder_themes),
     # Here because there is room for it.
-    ("menu-seen", "pictures of the menu of an app, on the page, in the dock and in a folder, and of a widget, also over a dark photo: what it is of is lifted over the slab, or stays as it was in a hole of it", menu_seen),
+    ("menu-seen", "pictures of the menu of an app, on the page, in the dock and in a folder, and of a widget, also over a dark photo and with icons of glass: what it is of is lifted over the slab, or stays as it was in a hole of it", menu_seen),
     group("resize", OPENED),
     # Before the others, which have a Home of their own: this begins from that of a new phone, and leaves it as it was.
     ("edit-minus", "a touch a little beside the button of a tile takes it away, one that goes on from there carries it, and in the densest Home each thing can still be taken", edit_minus),
