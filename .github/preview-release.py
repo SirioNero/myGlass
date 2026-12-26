@@ -11104,13 +11104,58 @@ def edit_undo():
 
 # What the menus are looked at on: a name for the pictures, and the photo behind the light theme, or none.
 MENUS = (("light", None), ("on-a-dark-photo", "night.png"))
+# How much larger the copy of what a menu is of is than that, over the slab: Motion.HELD, as large as what is carried.
+LIFTED = 1.07
+
+
+def unlike(was, was_box, now, now_box, middles, shift=(0, 0), by=LIFTED):
+    """How much of [now], the [pixels] of [now_box], is not [was], those of [was_box] on a picture of before, grown [by] around
+    one of these [middles]: the one where it is least. A point of now was [shift] further on, and nearer that middle by as
+    much as it has grown; what has no point of before to come from is not counted, and one point in four is looked at. Two
+    colours are the same when no part of them is more than 24 apart, as in [quarters]."""
+    high, wide = len(was), len(was[0]) // 4
+    least = 1.0
+    for mx, my in middles:
+        other = many = 0
+        for y in range(0, len(now), 2):
+            row = now[y]
+            # Where it comes from on the picture of before, in its pixels, whose middles are half a pixel in.
+            sy = my + (now_box[1] + y + 0.5 - my) / by + shift[1] - was_box[1] - 0.5
+            if not 0 <= sy <= high - 1:
+                continue
+            y0 = min(int(sy), high - 2)
+            fy = sy - y0
+            above, below = was[y0], was[y0 + 1]
+            for x in range(0, len(row) // 4, 2):
+                sx = mx + (now_box[0] + x + 0.5 - mx) / by + shift[0] - was_box[0] - 0.5
+                if not 0 <= sx <= wide - 1:
+                    continue
+                x0 = min(int(sx), wide - 2)
+                fx = sx - x0
+                many += 1
+                for i in range(3):
+                    a = above[x0 * 4 + i] * (1 - fx) + above[x0 * 4 + 4 + i] * fx
+                    b = below[x0 * 4 + i] * (1 - fx) + below[x0 * 4 + 4 + i] * fx
+                    if abs(a * (1 - fy) + b * fy - row[x * 4 + i]) > 24:
+                        other += 1
+                        break
+        if many:
+            least = min(least, other / many)
+    return least
+
+
+def steps(rows):
+    """How sharp what these [pixels] show is: the largest step of light between two points side by side in a row, in the row
+    where it is the middle one. The slab of a menu, a small picture stretched over the screen, has none."""
+    return sorted(max(abs(light_of(row, x) - light_of(row, x + 1)) for x in range(len(row) // 4 - 1)) for row in rows)[len(rows) // 2]
 
 
 def menu_seen():
     """Pictures of the menu of a thing of the Home, for whoever looks at them: of an app on the page, with its actions, of one
     in the dock, of one in an open folder, and of a widget; under the light theme, and with a dark photo behind it. What is
-    counted is that the menu says whose it is: that icon is as it was, to the point, while the one beside it has got darker,
-    and so is what the widget shows, over a wallpaper that has got darker behind it; and that no row of the menu lies over it."""
+    counted is that the menu says whose it is: that icon is lifted over the slab, as it was and as much larger as what is
+    carried, while the one beside it has gone under the slab, the wallpaper blurred, where nothing is sharp; what the widget
+    shows stays as it was, over the slab that is behind it too; and no row of the menu lies over it."""
     home()
     first = settings()
     clock, battery = named_tile(BIG_CLOCK, first), named_tile(BATTERY, first)
@@ -11135,10 +11180,10 @@ def menu_seen():
     said_so, faults = [], []
 
     def middle(name):
-        """The middle of an icon as it is on the screen now, and how light it is there, from 0 to 255."""
+        """The middle of an icon as it is on the screen now, a box around it, and what is there."""
         x, y = icon_in(boxes[name])
-        rows = pixels((x - dp(14), y - dp(14), x + dp(14), y + dp(14)))
-        return rows, sum(sum(row[of::4]) for row in rows for of in range(3)) / (3 * len(rows) * len(rows[0]) / 4)
+        box = (x - dp(14), y - dp(14), x + dp(14), y + dp(14))
+        return (x, y), box, pixels(box)
 
     try:
         for ground, behind in MENUS:
@@ -11160,12 +11205,18 @@ def menu_seen():
                 if over:
                     faults.append(f"{ground}, {what}: the menu of {name} lies over it: {', '.join(over)}")
                 if beside:
-                    now = {one: middle(one) for one in boxes}
-                    changed = max(quarters(was[name][0], now[name][0]))
-                    darker = now[beside][1] / was[beside][1]
-                    said_so.append(f"{ground}, {what}: {changed:.1%} of it changed, and {beside} is {darker:.2f} as light")
-                    # A fifth of its light at the least: with less of it gone, on a light Home, nobody saw which of the two it was.
-                    right = changed <= 0.02 and darker < 0.83
+                    (x, y), box, before = was[name]
+                    # Where the picture of the icon has its middle, which is where it grows from, within a few points.
+                    near = [(x + across, y + down) for across in range(-dp(3), dp(3) + 1, 2) for down in range(-dp(3), dp(3) + 1, 2)]
+                    now = pixels(box)
+                    lifted, still = unlike(before, box, now, box, near), unlike(before, box, now, box, [(x, y)], by=1)
+                    gone = sum(quarters(was[beside][2], pixels(was[beside][1]))) / 4
+                    sharp = steps(pixels(was[beside][1]))
+                    said_so.append(f"{ground}, {what}: {lifted:.1%} of it is not as it was, {LIFTED} times as large, and {still:.1%} not as "
+                                   f"large as it was; {beside} is {gone:.0%} changed, and {sharp:.3f} sharp")
+                    # As it was, but for what the graphics card does with a larger picture of it, and larger: an icon with nothing
+                    # sharp in the middle may look the same both ways. And nothing sharp of what is under the slab.
+                    right = lifted <= 0.05 and lifted <= still and gone >= 0.5 and sharp < 0.03
                 else:
                     # Where the names of the apps are dark it has a thread around it too: that it stays as it was is hardly seen there.
                     right, seen_ = says_whose(place, was, thread=not behind)
@@ -11186,9 +11237,10 @@ def menu_seen():
 
 
 def menu_listed():
-    """The menu of an app in the list of all of them that has gone half up behind the field, under which that scrolls. What is
-    seen of its icon stays as it was; and the field gets darker with all the rest, also where the icon goes on behind it. There
-    are few apps here: the list is longer than the screen with three of them to a row, large, and all of the screen larger."""
+    """The menu of an app in the list of all of them that has gone half up behind the field, under which that scrolls. The
+    slab covers all of it, the field too, whose edge is not seen any more; and the copy of its icon is whole, what was behind
+    the field too, as it was before the list moved and as much larger as what is carried. There are few apps here: the list
+    is longer than the screen with three of them to a row, large, and all of the screen larger."""
     home()
     first = settings()
     name = CONTACTS[0]
@@ -11200,34 +11252,44 @@ def menu_listed():
         if not field or not box:
             raise Unseen(f"the list of the apps has not its field and {name}. On the screen: {words()}")
         end = field[3]
-        # The icon is at the top of its place. The first 8 dp of a finger only say that it moves.
+        middle = (box[0] + box[2]) // 2
+        # The icon, whole, which is at the top of its place, and over its name, which is 25 dp high with what there is before it.
+        icon_box = (middle - dp(16), box[1], middle + dp(16), box[3] - dp(26))
+        icon = pixels(icon_box)
+        # The first 8 dp of a finger only say that it moves.
         with no_hold():
             drag((540, 1600), (540, 1600 - (box[1] - end + dp(22)) - dp(8)))
         now = settled(lambda: find(name))
-        behind = end - box[1] + box[3] - now[3] if now else 0
+        up = box[3] - now[3] if now else 0
+        behind = end - box[1] + up
         if not dp(14) < behind < dp(34):
             raise Unseen(f"the list did not take {name} half up behind its field, but {behind} px. On the screen: {words()}")
-        middle, side, foot = (now[0] + now[2]) // 2, now[2], now[3]
-        looks = {
-            "the field over it": (middle - dp(14), end - dp(10), middle + dp(14), end - dp(2)),
-            "the field beside it": (side - dp(4), end - dp(10), side + dp(4), end - dp(2)),
-            # Over its name, which is 25 dp high with what there is before it.
-            "its icon": (middle - dp(14), foot - dp(42), middle + dp(14), foot - dp(30)),
-        }
+        # The edge of the field, as far from the icon as it goes: the copy and its shadows are not there.
+        side = field[0] + dp(28) if middle > (field[0] + field[2]) // 2 else field[2] - dp(32)
+        edge = (side, end - dp(8), side + dp(4), end + dp(8))
 
-        def light(box):
-            rows = pixels(box)
-            return sum(light_of(row, x) for row in rows for x in range(len(row) // 4)) / (len(rows) * len(rows[0]) // 4)
+        def across():
+            """How sharp it is there from the top down: the [steps] of its columns."""
+            rows = pixels(edge)
+            return steps([b"".join(row[x * 4:x * 4 + 4] for row in rows) for x in range(len(rows[0]) // 4)])
 
-        was = {what: light(box) for what, box in looks.items()}
+        before = across()
         held_menu(name, "Informazioni app")
         picture("menu-list-held")
-        over, beside, icon = (light(box) / was[what] for what, box in looks.items())
-        seen_ = f"{name} is {behind} px up behind the field, which is {over:.2f} as light over it and {beside:.2f} beside it; what is seen of its icon {icon:.2f}"
-        if over > 0.83 or abs(over - beside) > 0.03:
-            raise Wrong(f"the field does not get darker where the icon of the menu goes on behind it. {seen_}")
-        if icon < 0.97:
-            raise Wrong(f"the menu does not say whose it is. {seen_}")
+        after = across()
+        # What of the icon was behind the field, and some of what was seen of it: of the copy, where the icon was, moved up.
+        top = box[1] - up
+        seen_box = (middle - dp(12), top + dp(6), middle + dp(12), now[3] - dp(30))
+        # Its middle is in the middle of its place, as far down as half of how large the icon is, which is not known here.
+        near = [(middle + x, top + y) for x in range(-dp(2), dp(2) + 1, 2) for y in range(dp(22), dp(50), 3)]
+        copy = pixels(seen_box)
+        whole, still = unlike(icon, icon_box, copy, seen_box, near, shift=(0, up)), unlike(icon, icon_box, copy, seen_box, near[:1], shift=(0, up), by=1)
+        seen_ = (f"{name} is {behind} px up behind the field, whose edge is {before:.3f} sharp before and {after:.3f} with the menu; "
+                 f"of the copy, {whole:.1%} is not the icon, {LIFTED} times as large, and {still:.1%} not as large as it was")
+        if after > 0.02:
+            raise Wrong(f"the slab does not cover the field of the list. {seen_}")
+        if whole > 0.05 or whole > still:
+            raise Wrong(f"the menu does not say whose it is: the copy of the icon is not whole, or not lifted. {seen_}")
         return seen_
     finally:
         adb("shell", "wm density reset")
@@ -12176,7 +12238,7 @@ STEPS = [
     ("shape-seen", "pictures of a full Home of 3 by 4, 3 by 8, 5 by 7 and 6 by 8, light, dark and on white panels, with icons large and small, and of its drawing in Aspetto", shape_seen),
     ("shape-looks", "pictures of the Home being changed, of its pages and of its lock, light, on white panels and with letters twice as large", shape_looks),
     # Here because there is room for it.
-    ("menu-list", "the menu of an app that the list has taken half up behind its field: what is seen of it stays as light as it was, and nothing of the field does", menu_listed),
+    ("menu-list", "the menu of an app that the list has taken half up behind its field: the slab covers the field, and the copy of its icon is whole", menu_listed),
     # In a group of its own: with the pictures above it took longer than a group is meant to.
     group("shape-panes", OPENED),
     ("shape-wide", "a finger makes a widget of myGlass as wide as a page of six columns, and no wider than one of three", shape_wide),
@@ -12303,7 +12365,7 @@ STEPS = [
     ("folder-moves", "it opens and closes over a Home that is not worked out again for it; and pictures of it on its way", folder_moves),
     ("folder-themes", "pictures of folders closed, open and about to be made, light, dark, on white panels and of glass", folder_themes),
     # Here because there is room for it.
-    ("menu-seen", "pictures of the menu of an app, on the page, in the dock and in a folder, and of a widget, also over a dark photo: what it is of stays as light as it was", menu_seen),
+    ("menu-seen", "pictures of the menu of an app, on the page, in the dock and in a folder, and of a widget, also over a dark photo: what it is of is lifted over the slab, or stays as it was in a hole of it", menu_seen),
     group("resize", OPENED),
     # Before the others, which have a Home of their own: this begins from that of a new phone, and leaves it as it was.
     ("edit-minus", "a touch a little beside the button of a tile takes it away, one that goes on from there carries it, and in the densest Home each thing can still be taken", edit_minus),
