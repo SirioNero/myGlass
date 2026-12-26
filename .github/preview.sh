@@ -30,7 +30,7 @@ together() {
   : > "$1/crash.txt"
   for name in $2; do
     if [ ! -f "$1/$name/timings.txt" ]; then
-      said="The group $name did not get to its end. Its pictures: $(find "$1/$name" -name '*.png' 2> /dev/null | wc -l)"
+      said="The group $name did not get to its end. Its pictures: $(find "$1/$name" -name '*.png' -size +0 2> /dev/null | wc -l)"
       echo "::error title=$name::$said"
       echo "$said" | tee -a "$1/crash.txt" >> "$1/timings.txt"
       whole=no
@@ -81,6 +81,9 @@ still() {
   adb shell "date 122309412026.00; $demo clock -e hhmm 0941; $demo battery -e level 78 -e plugged true;
     $demo network -e wifi show -e level 4 -e fully true; $demo network -e mobile hide; $demo notifications -e visible false" > /dev/null
 }
+# With the emulator gone the group ends here, red. The pictures after would all be empty, and adb logcat, which the end of
+# this asks for what Android wrote, waits for a device until the workflow stops it.
+emulator_there() { timeout 60 adb wait-for-device shell true || { echo "::error title=$group::The emulator is gone"; exit 1; }; }
 # Without a graphics card the emulator draws a frame a second: a picture is taken when two in a row are the same.
 shot() {
   local file="$out/$1.png" last="" now try
@@ -93,6 +96,7 @@ shot() {
     sleep 1
   done
   echo "shot $1 after $try"
+  [ -s "$file" ] || emulator_there
 }
 show() { adb shell am start -W -n $main "$@" > /dev/null; }
 # What myGlass holds at this point, in memory.txt: what Android says of the process, and what the library that draws for
@@ -579,6 +583,7 @@ phone() {
 }
 
 $group
+emulator_there
 
 # Empty if myGlass never crashed. An app of the emulator that did is in crash-others.txt.
 adb logcat -d -b crash > $out/crash-others.txt
@@ -601,7 +606,7 @@ adb shell pidof $app > $out/alive.txt || echo "myGlass is not running" > $out/al
 if [ $SECONDS -gt 1020 ]; then
   echo "::warning title=$group::It took $((SECONDS / 60)) minutes, and a group is meant to take 17 at most: its next pictures are for another"
 fi
-# An emulator that has stopped answering leaves the pictures empty, one after the other.
+# One that stopped answering for a while leaves some pictures empty.
 empty=$(find $out -name '*.png' -size 0 | wc -l)
-[ $empty = 0 ] || echo "::error title=$group::The emulator stopped answering: $empty of its pictures are empty"
+[ $empty = 0 ] || echo "::error title=$group::The emulator stopped answering for a while: $empty of its pictures are empty"
 [ $empty = 0 ]
