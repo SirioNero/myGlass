@@ -11376,9 +11376,10 @@ def space_hidden():
 
 def space_kept():
     """Nothing of the private space is kept once its clock was opened from the list and found by the search: no key of its
-    apps in opened.json, settings.json or search.json, nor in the copy of everything, nor in what myGlass writes in the log.
-    The clock of the phone, opened from the Home, is counted as ever."""
-    key = re.compile(rf"#{space_said()[2]}(?![0-9A-Fa-f])")
+    apps in opened.json, settings.json or search.json, nor in what myGlass writes in the log, nor in the copy of everything,
+    made at the end. The clock of the phone, opened from the Home, is counted as ever."""
+    serial = space_said()[2]
+    key = re.compile(rf"#{serial}(?![0-9A-Fa-f])")
     home()
     tap(CLOCK[0])
     if not until(lambda: opened_in(CLOCK[1], 0), 20):
@@ -11389,10 +11390,13 @@ def space_kept():
     found = [path.rpartition("/")[2] for path in (COUNTED, SETTINGS, LOOKS) if key.search(adb("shell", "cat", path))]
     found += [f"the log: {line[:200]}" for line in adb("logcat", "-d", "-s", "myGlass").splitlines() if key.search(line)]
     if found:
-        raise Wrong(f"something of the private space is kept, with #{space_said()[2]}: {'; '.join(found)}")
-    # The copy with the space locked: open, Android's picker in the emulator opened on the recent files, and saved nothing
-    # in the downloads either (Android 15 showed the two profiles apart there, the first with no name).
-    lock_space()
+        raise Wrong(f"something of the private space is kept, with #{serial}: {'; '.join(found)}")
+    # The copy is made of settings.json and search.json, looked at above, and is made once the space is gone: with one on the
+    # phone Android's picker in the emulator opens on the recent files, and in the downloads it saves nothing, with the space
+    # open or locked (seen with Android 15 and 17; with it open, Android 15 shows the two profiles apart there).
+    adb("shell", f"pm remove-user {space_user}")
+    if not until(lambda: f"UserInfo{{{space_user}:" not in adb("shell", "dumpsys", "user"), 30):
+        raise Unseen(f"opened.json, settings.json, search.json and the log have nothing of it; the space did not go, for the copy")
     home()
     look()
     unfold(COPY, "Esporta")
@@ -11415,8 +11419,8 @@ def space_kept():
         found += [f"the copy, {name}" for name in inside.namelist() if key.search(inside.read(name).decode("utf-8", "replace"))]
     home()
     if found:
-        raise Wrong(f"something of the private space is in the copy, with #{space_said()[2]}: {'; '.join(found)}")
-    return "Neither the files, nor the copy, nor the log"
+        raise Wrong(f"something of the private space is in the copy, with #{serial}: {'; '.join(found)}")
+    return "Neither the files, nor the log, nor the copy made once the space was gone"
 
 
 # The Home with real apps, from F-Droid: real_apps.py says which, and what each is for. The apps of the emulator have no icon
