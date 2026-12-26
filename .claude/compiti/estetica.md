@@ -626,3 +626,11 @@ Il resto è qui:
 50. **Da guardare sul telefono**: il cambio di tema di «Segui il telefono» (in `follow-evening-1` c'è ancora quello del giorno: se
     arriva tardi o con un lampo), «Cerca» che diventa campo a metà strada, la lampada dietro «Cerca» con la luminosità vera, il
     quadrante scuro a 0,80 sui temi chiari.
+51. **Le proposte sotto «Sul web»** (`house-themes-light-asks`, `search-people-found`, `apps-search-meteo`, release con Android 15):
+    da quando il web ha il titolo sotto altri risultati, «Cerca anche nei contatti», «tra file e musica», «negli SMS» stanno
+    sotto di lui e sembrano del web. Tra l'icona del web e quella della prima proposta ci sono 30 dp, dentro un gruppo 19.
+    Proposta: quando il web ha il titolo, le proposte hanno sopra lo stacco di una sezione, 20 dp invece di 12.
+52. **Il tasto di una cosa di casa su `Theme.hint`, nei temi chiari** (foglio `g-1`, `g-9`): è come i tasti di un contatto, ma
+    stacca dal fondo 9 livelli (#EEF1F4 su #F7F9FB), e 7 sulla riga accesa; prima 19-21. La parola si legge, la pastiglia quasi
+    no. Da guardare sul telefono, al sole, con il 50: se sparisce si alza il fondo di tutti i tasti di una riga, casa e
+    contatti insieme.
