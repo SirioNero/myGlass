@@ -1834,13 +1834,14 @@ Difetti noti:
       Riproduci; la lampada dell'isola tenuta premuta ha la sua barra; la memoria con la plancia e con quella barra aperta),
       `house-board-quiet` (come `house-quiet`, dopo la plancia).
     - `house-people`, con la casa già accesa e l'amica lenta (`house-slow`): `house-people` (finché l'elenco della casa non è in
-      memoria chi vive in casa arriva dopo, in fondo, con le cose di casa, sotto il contatto; con l'elenco in memoria è il primo
+      memoria chi vive in casa arriva dopo, in fondo, con le cose di casa, sotto il contatto e sotto il web, al bordo dello schermo
+      col nome e la freccia in vista e dov'è no: il controllo la porta in vista (`bring`); con l'elenco in memoria è il primo
       tra le persone, con dov'è e da quando; il contatto dice il tipo del suo numero; la freccia dice dove porta e apre la mappa,
       che qui è l'amica; Vai apre il contatto; chi è in casa, e di cui l'amica non dà la posizione, non ha freccia; con l'amica
       che non dice dove sono (`house-untold`) la riga lo dice, senza freccia; la memoria con le persone), `house-before`
       (l'amica come le fonti prima delle stanze e delle persone, come la Plancia pubblicata: le colonne di allora e nessuno che
       ci vive. La ricerca è com'era: la cucina è una riga per ogni cosa, col suo tasto, e niente plancia; Ginevra è solo un
-      contatto; mai una chiamata `lights`), `house-people-quiet` (come `house-quiet`, dopo le persone, e nemmeno dov'è una di
+      contatto, e la casa non c'è fino in fondo alla pagina (`somewhere`); mai una chiamata `lights`), `house-people-quiet` (come `house-quiet`, dopo le persone, e nemmeno dov'è una di
       loro).
     - `phone`, che comincia con un widget di un'altra app sulla Home: `system-colours` (lo sfondo di myGlass impostato
       dalla scheda di Aspetto, poi un tema, un accento e una foto: cosa riceve Android e cosa ne dice la scheda; per
