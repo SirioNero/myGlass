@@ -12154,12 +12154,10 @@ def collection_menu():
         open_shelf(TALK)
         if not on_screen(lambda: views(text=app), 10):
             raise Wrong(f"{TALK} is open, and has not {app} with its name. On the screen: {words()}")
-        places = views(text=app)
-        box = max(places, key=lambda box: box[3] - box[1])
+        # What has its words is the line of its name, under its icon: uiautomator has the app with all of its place, and
+        # inside it, one for each, the words, the name for who reads the screen, and what it is. Or else all of its place.
+        box = max(views(text=app), key=lambda box: box[3] - box[1])
         middle = (box[0] + box[2]) // 2
-        # Who reads the screen is told of it only where nothing is over it: all of its place, or only its name, under its
-        # icon, as in the run of 26 December, read at the name alone. In the file, all that was read there.
-        (OUT / "collection-menu-nodes.txt").write_text("".join(f"{node.get('bounds')} {node.get('class')} text={node.get('text')!r} desc={node.get('content-desc')!r} clickable={node.get('clickable')}\n" for node in ui.dump()))
         if box[3] - box[1] > dp(50):
             seen_box = (middle - dp(12), box[1] + dp(6), middle + dp(18), box[1] + dp(36))
             near = [(middle + x, box[1] + y) for x in range(-dp(2), dp(2) + 1, 2) for y in range(dp(22), dp(50), 3)]
@@ -12170,7 +12168,7 @@ def collection_menu():
         # Held on its icon, and not on its name.
         lifted, still = lifted_from(app, seen_box, seen_box, near, "collection-menu-in")
         added = find("Aggiungi alla Home")
-        inside = f"of the copy of {app} in {TALK} open, {lifted:.1%} is not as it was there, and {still:.1%} not as large as it was (read at {places})"
+        inside = f"of the copy of {app} in {TALK} open, {lifted:.1%} is not as it was there, and {still:.1%} not as large as it was"
         back()
         if not on_screen(lambda: not find("Informazioni app") and views(text=app), 10):
             raise Wrong(f"the way back did not close the menu of {app}, or closed {TALK} with it. On the screen: {words()}")
