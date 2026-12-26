@@ -279,7 +279,7 @@ fun MenuOf(
 ) = MenuCard(menu.anchor, choices, screen, hands.takeIf { carries }, Around(floor, hands.columns(menu), lit(menu, hands)), menu.growth, close)
 
 /** What gets darker behind a menu or a question. More where it is dark there already, under a light theme too: on a dark photo a little of it is not seen. */
-private val Theme.dimmed: Color get() = Color.Black.copy(alpha = if (look.dark || !wallpaperIsLight) 0.34f else 0.14f)
+private val Theme.dimmed: Color get() = Color.Black.copy(alpha = if (look.dark || !wallpaperIsLight) 0.34f else 0.20f)
 
 /** What a menu of the Home keeps to: the [floor] that it doesn't lie across, the [columns] on whose lines it has its sides, and what stays [lit] behind it. */
 private class Around(val floor: Float?, val columns: Columns, val lit: Lit?)
