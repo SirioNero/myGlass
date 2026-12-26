@@ -229,7 +229,9 @@ private fun paneBehind(guest: Guest, guests: Guests, place: Rect, round: Dp): Be
     val ground = remember(backdrop, place) { backdrop.lightUnder(place) }
     val tone = guests.tones[guest.id]
     val was = guests.behind[guest.id]
-    val lost = tone?.lostOver(ground, has = was?.pane != null) == true
+    // One that came by itself stays for longer. One that was put by hand says nothing of what the Home would do without it, which is
+    // what taking it away goes back to.
+    val lost = tone?.lostOver(ground, has = was?.pane != null && was.lost) == true
     val pane = if (guest.panel.shows(lost)) {
         val made = backing(tone, ground, luminance(hexToArgb(glass.tint) ?: 0), luminance(theme.ink.toArgb()), glass.cover, theme.veils)
         Pane.Card.copy(radius = round, tint = if (made.inked) theme.ink else null, cover = made.cover)

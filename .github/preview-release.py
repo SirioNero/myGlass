@@ -8483,8 +8483,8 @@ def real_glass():
         picture("apps-glass-one-cell")
         if menu(battery, "-paned") != [NO_GLASS]:
             raise Wrong(f"there is a pane behind the battery, and its menu has no {NO_GLASS}: {words()}")
-        # Its white disc is lines to who looks for them, and one that has a pane keeps it for longer: what is saved is that it has none.
-        saves(lambda: tap(NO_GLASS), lambda saved: chosen(battery) != "on", f"the battery after {NO_GLASS}")
+        # The Home would have none by itself: the choice is again to leave it to the Home, on this wallpaper and on the next.
+        saves(lambda: tap(NO_GLASS), lambda saved: chosen(battery) == "auto", f"the battery after {NO_GLASS}")
         if not until(lambda: abs(darker(battery)) < 0.1, 20):
             raise Wrong(f"after {NO_GLASS} there is still a pane behind the battery: its edge is {darker(battery):.2f} darker than what is beside it")
     finally:
