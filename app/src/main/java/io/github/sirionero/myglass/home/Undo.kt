@@ -116,7 +116,7 @@ class Undo(private val home: () -> HomeLayout, private val change: ((HomeLayout)
         return undone
     }
 
-    /** Nothing can be put back any more: the Home is no longer being changed, or has left the screen. */
+    /** Nothing can be put back any more: the Home is no longer being changed. */
     @Synchronized
     fun forget() {
         kept.value = Steps()

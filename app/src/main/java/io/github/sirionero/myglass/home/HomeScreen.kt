@@ -302,7 +302,9 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
             state.filing = null
         }
     }
-    // What a hand has done can be undone for as long as it goes on changing the Home, and has it before its eyes.
+    // What a hand has done can be undone for as long as the Home is being changed, also after it was out of sight: a screen
+    // that goes off by itself, or a call, ends nothing. A Home that isn't being changed, as that of another MainActivity is
+    // when it comes in front, leaves nothing to undo.
     val undo = context.myGlass.undo
     LaunchedEffect(state.editing) {
         if (state.editing) return@LaunchedEffect
@@ -310,8 +312,8 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
         state.taken = null
     }
     LifecycleStartEffect(undo) {
-        undo.forget()
-        onStopOrDispose { undo.forget() }
+        if (!state.editing) undo.forget()
+        onStopOrDispose { if (!state.editing) undo.forget() }
     }
     // What it is asked about has gone meanwhile, and with it the question.
     LaunchedEffect(looks) { if (state.leaving?.let { it.first.id !in looks } == true) state.leaving = null }
