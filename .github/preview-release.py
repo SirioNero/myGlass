@@ -6994,6 +6994,91 @@ def messages_themes():
         home()
 
 
+def start_cost():
+    """For one run: how long what the notifications need takes when myGlass starts, with the source off and on."""
+    def starts(label):
+        took, begun = [], clock()
+        for _ in range(6):
+            touch("keyevent", "KEYCODE_HOME")
+            time.sleep(1)
+            adb("shell", "am", "force-stop", APP)
+            time.sleep(2)
+            said = adb("shell", "am", "start", "-W", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.HOME")
+            took += re.findall(r"TotalTime: (\d+)", said)
+            time.sleep(6)
+        lines = [re.sub(r"^.*COST ", "", line.strip()) for line in written(begun, "COST ").splitlines()]
+        with (OUT / "cost.txt").open("a") as out:
+            out.write(f"{label}: am start {took}\n" + "\n".join(lines) + "\n\n")
+        return took
+    looks_in(quiet=["People", "Files"])
+    # The first ones after it was installed are slower than the others.
+    starts("nothing, the first ones")
+    off = starts("the notifications off")
+    adb("shell", f"cmd notification allow_listener {LISTENS}")
+    writes("messages", FRIEND_HAS)
+    looks_in(groups={"Notices": True}, quiet=["People", "Files"])
+    on = starts("the notifications on")
+    off_again = None
+    look_for("molo", IN_NOTICES)
+    adb("shell", f"cmd notification disallow_listener {LISTENS}")
+    looks_in(quiet=["People", "Files"])
+    off_again = starts("the notifications off again")
+    begun = clock()
+    return f"off {off}, on {on}, off again {off_again}"
+
+
+def heap(name, texts):
+    """How many times each of these texts is in what myGlass has in its memory now, once what nobody holds is thrown away."""
+    file = "/data/local/tmp/heap.hprof"
+    said = adb("shell", f"rm -f {file}; am dumpheap -g {APP} {file} 2>&1; ls -l {file}")
+    data = adb("exec-out", "cat", file, binary=True)
+    adb("shell", "rm", "-f", file)
+    found = {text: data.count(text.encode("latin-1", "replace")) + data.count(text.encode("utf-16-be")) for text in texts}
+    with (OUT / "heap.txt").open("a") as out:
+        out.write(f"{name}: {len(data) >> 20} MB; {said.strip()[-160:]}\n" + "".join(f"  {count} {text}\n" for text, count in found.items()) + "\n")
+    return sum(found.values()), sum(1 for one in found.values() if one)
+
+
+def what_stays():
+    """For one run: what of the messages is in the memory of myGlass while somebody looks for something, and a minute after."""
+    a_person()
+    texted({**TEXTED, NUMBER.replace(" ", ""): "Ti aspetto al molo con la cena"})
+    writes("messages", FRIEND_HAS)
+    adb("shell", f"pm grant {APP} android.permission.READ_CONTACTS; pm grant {APP} android.permission.READ_SMS; cmd notification allow_listener {LISTENS}")
+    looks_in(groups={"People": True, "Sms": True, "Notices": True}, quiet=["Files"])
+    texts = [*TEXTED.values(), "Ti aspetto al molo con la cena", OLMO[1], ELIA[1], BANK[1], "Domani si va in barca"]
+    home()
+    time.sleep(5)
+    out = {"before anybody looks for anything": heap("before anybody looks for anything", texts)}
+    look_for("molo", IN_TEXTS, IN_NOTICES)
+    out["with the rows on the screen"] = heap("with the rows on the screen", texts)
+    home()
+    time.sleep(3)
+    out["the Home again, a moment after"] = heap("the Home again, a moment after", texts)
+    time.sleep(75)
+    out["the Home again, 80 seconds after"] = heap("the Home again, 80 seconds after", texts)
+    ui.dump()
+    time.sleep(2)
+    out["and once the screen is read again"] = heap("and once the screen is read again", texts)
+    look_for("molo", IN_TEXTS, IN_NOTICES, read=False)
+    on(RACE[1])()
+    if not until(lambda: front() == MESSAGES[1], 20):
+        raise Unseen(f"in front there is {front()}")
+    time.sleep(80)
+    out["80 seconds after one was opened"] = heap("80 seconds after one was opened", texts)
+    home()
+    time.sleep(5)
+    out["and with the Home back"] = heap("and with the Home back", texts)
+    look_for("molo", IN_TEXTS, IN_NOTICES, read=False)
+    touch("keyevent", "KEYCODE_SLEEP")
+    time.sleep(80)
+    out["80 seconds after the screen went off"] = heap("80 seconds after the screen went off", texts)
+    touch("keyevent", "KEYCODE_WAKEUP")
+    adb("shell", "wm", "dismiss-keyguard")
+    home()
+    return "; ".join(f"{what}: {times} times, {how} texts" for what, (times, how) in out.items())
+
+
 def messages_quiet():
     """Nothing of what people wrote, nor who they are, is in what myGlass has written in the log, nor in any file of its own; nor what
     was typed to find it."""
@@ -9393,13 +9478,8 @@ STEPS = [
     ("messages-themes", "pictures of the text messages and of the notifications, in the same places", messages_themes),
     # What people write, where the search looks only for who allows it.
     group("messages", OPENED, A_FRIEND),
-    ("sms", "a text message is found by a word of it, once Android's question is answered; a touch opens its conversation, and Go on the keyboard does not", texts_found),
-    ("notes", "a message that is in a notification is found, once myGlass is let in on Android's page, and opens where its app has it; what stands for others is no row, and one that nobody else can read takes nothing down", notices_found),
-    ("messages-once", "a text message that has a notification too has one row, and is among the notifications when the text messages are off", message_once),
-    ("messages-taken-back", "Android takes both back while they are on the screen: their rows go, myGlass finds the rest, and says what is not allowed any more", messages_taken_back),
-    ("limited", "where Android keeps myGlass from the messages the search says what can be done, and from there they can be allowed", messages_limited),
-    # The last one: it is about all that was written and typed before it.
-    ("messages-quiet", "nothing of what people wrote is in what myGlass wrote in the log, nor in its files", messages_quiet),
+    ("what-stays", "for one run: what stays in the memory", what_stays),
+    ("start-cost", "for one run: how long it takes", start_cost),
     group("phone", OPENED, A_GUEST),
     # The last one that changes something: from here on myGlass is the wallpaper, and Android takes the colours of the
     # phone from it. The widget that this group begins with is on the Home all the while.

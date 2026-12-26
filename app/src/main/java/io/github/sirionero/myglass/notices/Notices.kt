@@ -65,7 +65,7 @@ class Notices private constructor(private val context: Context) : Memory {
     val lost: StateFlow<Int> get() = stops
 
     /** Whether the person has allowed it. It stays so when nobody wants them. */
-    val allowed: Boolean get() = manager.isNotificationListenerAccessGranted(listener)
+    val allowed: Boolean get() = cost("allowed") { manager.isNotificationListenerAccessGranted(listener) }
 
     /** Says whether they are wanted for something from now on. Until somebody has said it nothing is read. */
     fun want(use: Use, yes: Boolean) {
@@ -93,7 +93,7 @@ class Notices private constructor(private val context: Context) : Memory {
         }
     }
 
-    internal fun connected(by: Listener) {
+    internal fun connected(by: Listener) = cost("connected") {
         kept.begin(by)
         lane.launch {
             // Android may have started the process only for this. It is the search that says whether it wants them, once it has read its file.
@@ -109,9 +109,9 @@ class Notices private constructor(private val context: Context) : Memory {
         stops.update { it + 1 }
     }
 
-    internal fun posted(by: Listener, one: StatusBarNotification, ranking: RankingMap) {
+    internal fun posted(by: Listener, one: StatusBarNotification, ranking: RankingMap) = cost("posted") {
         // Before it is known whether somebody does they are not read: then all of them are.
-        if (kept.wanted != true) return
+        if (kept.wanted != true) return@cost
         lane.launch { kept.put(by, one.key, listOf(one).readEach(::failed) { note(it, ranking) }.firstOrNull()) }
     }
 
@@ -122,7 +122,7 @@ class Notices private constructor(private val context: Context) : Memory {
     private fun readAll(by: Listener) {
         val ranking = by.currentRanking ?: return
         profiles.clear()
-        kept.all(by, by.those(ranking.orderedKeys.take(KNOWN)) { note(it, ranking) })
+        cost("readAll of ${ranking.orderedKeys.size}") { kept.all(by, by.those(ranking.orderedKeys.take(KNOWN)) { note(it, ranking) }) }
     }
 
     /**
@@ -170,7 +170,9 @@ class Notices private constructor(private val context: Context) : Memory {
         return all.fresh()
     }
 
-    private fun read(): List<Written> {
+    private fun read(): List<Written> = cost("read of the messages") { readThem() }
+
+    private fun readThem(): List<Written> {
         val from = kept.from ?: return emptyList()
         val messages = kept.messages(READ).associateBy { it.key }
         return from.those(messages.keys.toList()) { one -> messages[one.key]?.let { written(it, one.notification) } }.sortedByDescending { it.note.time }
@@ -224,6 +226,12 @@ class Notices private constructor(private val context: Context) : Memory {
 
         @Volatile private var only: Notices? = null
 
-        fun of(context: Context): Notices = only ?: synchronized(this) { only ?: Notices(context.applicationContext).also { only = it } }
+        fun of(context: Context): Notices = only ?: synchronized(this) { only ?: cost("made") { Notices(context.applicationContext) }.also { only = it } }
     }
+}
+
+/** For one run: how long each takes, and on which thread. */
+internal inline fun <T> cost(what: String, work: () -> T): T {
+    val start = System.nanoTime()
+    return work().also { Log.i("myGlass", "COST $what: ${(System.nanoTime() - start) / 1000} us on ${Thread.currentThread().name}") }
 }

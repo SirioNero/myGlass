@@ -357,7 +357,7 @@ class Search private constructor(private val context: Context) {
         @Volatile private var only: Search? = null
 
         /** One for the whole app, also with two of our Homes open. It is made with the list of the apps, and gets ready when that is opened. */
-        fun of(context: Context): Search = only ?: synchronized(this) { only ?: Search(context.applicationContext).also { only = it } }
+        fun of(context: Context): Search = only ?: synchronized(this) { only ?: io.github.sirionero.myglass.notices.cost("the search made") { Search(context.applicationContext) }.also { only = it } }
     }
 }
 

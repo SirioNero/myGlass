@@ -82,9 +82,10 @@ class SaidIn(val message: Message, val person: Person?, val said: Said)
  * The first [most] of these messages that have what is [wanted], in the order they are in, which is from the newest: each of the
  * words that were typed begins one of what is written, or of the name or the number of who wrote it; or what was typed is a piece
  * of that number. No letter may be wrong: among ten thousand messages there is always one with something like it. The little words
- * don't count. [goOn] is called now and then, and stops the search by throwing.
+ * don't count. A number without a name is [shown] as it is written here. [goOn] is called now and then, and stops the search by
+ * throwing.
  */
-internal fun List<Message>.find(wanted: Wanted, most: Int, people: ByNumber? = null, goOn: () -> Unit = {}): List<SaidIn> {
+internal fun List<Message>.find(wanted: Wanted, most: Int, people: ByNumber? = null, shown: (String) -> String = { it }, goOn: () -> Unit = {}): List<SaidIn> {
     val looked = InMessages(wanted)
     if (!looked.enough) return emptyList()
     val number = numberIn(wanted.typed)?.let(::digitsOf)?.takeIf { it.length >= PIECE_OF_NUMBER }
@@ -101,7 +102,7 @@ internal fun List<Message>.find(wanted: Wanted, most: Int, people: ByNumber? = n
         }
         if (!rest.all { looked.has(one.words, it) }) continue
         val person = people?.get(one.who)?.it
-        found += SaidIn(one, person, Said(person?.name ?: one.who.number, pieceOf(one.said, looked), one.mine, one.time, byWho = rest.isEmpty()))
+        found += SaidIn(one, person, Said(person?.name ?: shown(one.who.number), pieceOf(one.said, looked), one.mine, one.time, byWho = rest.isEmpty()))
     }
     return found
 }
