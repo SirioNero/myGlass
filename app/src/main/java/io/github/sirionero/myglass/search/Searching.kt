@@ -122,6 +122,7 @@ class Searching internal constructor(
             is Found.Action -> context.myGlass.apps.start(found.shortcut)
             is Found.Chat -> context.myGlass.apps.start(found.shortcut)
             is Found.Page -> start(Intent(found.page.action).alone())
+            Found.Space -> context.myGlass.apps.askForSpace()
             is Found.Call -> start(People.call(found.number))
             is Found.Human -> start(search.people.open(found.person))
             is Found.OfHouse -> search.keeper.open(found.thing.id)?.let(::start)

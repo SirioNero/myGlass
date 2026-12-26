@@ -29,26 +29,32 @@ Dopo, la stessa sera:
    risultati, con tanto di icone o immagini se ci sono, non sembrare tutto spento.»
 9. Sul giallo: «Il giallo è sparito, non so... lavora sul resto, e tienilo lì come segnalazione da sistemare se ti capita nei
    futuri test.»
+10. Sulle 5 cose del direttore artistico (in fondo a `design-0.7.md`): «Procedi con la 1 e la 5, il resto poi, continua! Quando
+    possiamo rilasciare la prossima?»
 
 ## Compiti
 
 | # | Compito | Ramo | Chi | Quando |
 |---|---|---|---|---|
-| 6 | il giallo sul vetro | `fix/guest-glass-yellow` | sviluppo «vetro» | sparito anche all'utente: si corregge solo se una corsa lo riproduce, se no va nei difetti noti; niente 0.6.1 |
+| 6 | il giallo sul vetro | `fix/guest-glass-yellow` | sviluppo «vetro» | fatto: nei difetti noti (2f5c8449); niente 0.6.1. Da aggiungere alle app vere della Preview (`apps`): il widget di Fossify Calendar col vetro dal menu, in un tema chiaro e in uno scuro |
 | 7 | Binks: Bitcoin e Lightning | myGlass `feature/binks`; README di myCar e Xonos su `claude/brave-tesla-taavr9`; Plancia sul ramo della porta | sviluppo «Binks» | subito; myGlass con la 0.7.0, i README con un link all'utente, Plancia con la porta |
-| 8 | i primi risultati del web | — | da dare | dopo il sì dell'utente (internet) e col disegno |
-| — | i file salvati della 0.6.0 per i test | `chore/saved-0.6.0` | sviluppo «vetro» | dopo `published` su `main` |
+| 8 | i primi risultati del web, e l'icona del browser | `feature/web-results` | sviluppo «web» | l'utente ha detto sì il 26 dicembre; disegno, punto 6 |
+| — | i file salvati della 0.6.0 per i test | `chore/saved-0.6.0` | sviluppo «vetro» | fatto (8b73b2db) |
 | 1 | spazio privato | `feature/private-space` | sviluppo «profili» | subito |
 | 2 | l'elenco delle app a raccolte | `feature/app-library` | sviluppo «profili» | dopo l'1 e col disegno |
 | 4, 5 | la porta di Plancia, seconda versione | Plancia `claude/brave-tesla-taavr9`, myGlass `feature/house-rooms` | sviluppo «casa» | subito |
 | 4, 5 | stanza e persona nella ricerca, i contatti | `feature/house-rooms` | sviluppo «casa» | dopo la porta e col disegno |
-| 3 | le icone delle app da scaricare | `feature/store-icons` | da dare | dopo il sì dell'utente |
-| 2-5 | il disegno | — | estetica | subito; va in `design-0.7.md` |
+| 3 | le icone delle app da scaricare | `feature/store-icons` | sviluppo «vetro» | l'utente ha detto sì il 26 dicembre; disegno, punto 5 |
+| 2-6 | il disegno | — | estetica | fatto: `design-0.7.md` |
+| 5 cose, 1 | le icone vecchie su un fondo del loro colore | `feature/icon-plates` | sviluppo «icone» | subito; disegno in `design-1-5.md` |
+| 5 cose, 5 | l'app tenuta premuta: icona sollevata, sfondo sfocato | `feature/lifted-menu` | sviluppo «menu» | subito; disegno in `design-1-5.md` |
 
 Le stesse cartelle non hanno due agenti insieme:
 - «vetro» lavora in `glass/` e `guest/`;
 - «profili» in `apps/`, nell'elenco delle app e nel manifest;
-- «casa» in `search/House*`, `Pact`, `Things`, `Press`, `Trust`, `Waits` e in `docs/SOURCES.md`.
+- «casa» in `search/House*`, `Pact`, `Things`, `Press`, `Trust`, `Waits` e in `docs/SOURCES.md`, poi (fase 2) in `lamp` e
+  `onLamp` del tema;
+- «web» in `search/Web*`; «vetro» in `tools/fdroid/` e nelle icone delle app da scaricare.
 
 `Results.kt` e `Found.kt` li tocca uno alla volta, chi lo chiede al coordinatore. `.github/preview-release.py`, i testi e
 `CLAUDE.md` li toccano tutti: ognuno scrive vicino al suo gruppo o al suo argomento, senza riformattare il resto.
@@ -63,20 +69,37 @@ Le stesse cartelle non hanno due agenti insieme:
   pulsanti vogliono due tocchi. Si comanda una cosa alla volta, e un tocco o una barra valgono solo se li muove una mano.
 - **Luminosità e volume**: la barra manda il valore quando il dito si alza, non a ogni passo. Uno scorrimento in verticale
   muove l'elenco e non la barra. Una barra arrivata o cambiata da meno di mezzo secondo non prende il dito.
-- **Persone**: Plancia dà la posizione di una persona solo se lì è acceso un interruttore nuovo, spento finché la persona non
-  lo accende. myGlass non scrive posizioni su disco né nel log: le tiene in memoria come il resto dell'elenco (al più dieci
-  minuti). La freccia apre la mappa del telefono. Non è un comando di casa: è un'app che si apre.
-- **Icone delle app da scaricare**: myGlass non ha `INTERNET`, quindi andrebbero dentro l'APK, ognuna con la licenza della sua
-  app. È un file con licenza propria, e l'APK cresce: serve il sì dell'utente, con quanti MB costa.
+- **Persone**: Plancia dice dove è una persona (a casa o fuori, la zona, da quando, la posizione) solo se lì è acceso un
+  interruttore nuovo, spento finché la persona non lo accende. Spento, di una persona passa solo il nome, e myGlass scrive
+  «Plancia non dice dove si trova», senza freccia (scelta del coordinatore del 26 dicembre, la più stretta). myGlass non scrive posizioni su disco né nel log: le tiene in memoria come il resto dell'elenco (al più dieci
+  minuti). La freccia apre la mappa del telefono. Non è un comando di casa: è un'app che si apre. Plancia nella sua copia su
+  disco (`cacheDir`, per rispondere entro un secondo senza rete) tiene di una persona solo se è a casa o fuori: la zona e da
+  quando (`since`) stanno solo in memoria, latitudine e longitudine mai (deciso dal coordinatore il 26 dicembre: la scelta
+  più stretta, detta all'utente).
+- **Icone delle app da scaricare**: dentro l'APK, ognuna con la licenza della sua app. Il 26 dicembre gli è stato chiesto in
+  chiaro: «Posso mettere dentro myGlass le icone delle app da scaricare da F-Droid? Sono i disegni di quelle app, ognuno con la
+  sua licenza, e myGlass diventerebbe più pesante di qualche MB.» Ha risposto «Sì, procedi». Quelle delle app più conosciute,
+  entro circa 8 MB: le prime 3500 app, 3191 icone, 6,8 MB (myGlass da 5 a circa 12 MB). Il 26 dicembre ha chiesto se non si
+  potessero scaricare durante la ricerca; gli è stato detto che F-Droid vedrebbe allora quali app cerca, e ha risposto «Si
+  ma allora f droid vedrebbe tutte le ricerche praticamente»: restano nell'APK, come il suo primo sì, e non ha obiettato.
 - **Raccolte**: somiglianza di stile, disegni e nomi nostri. Il nome della funzione di Apple non va nell'app.
 - **Binks**: la stessa parte in ogni app e in ogni README: «Offri un liquore a Binks» in ogni lingua, poi Bitcoin e Lightning.
   L'offerta Lightning (BOLT12, 392 caratteri) si copia sempre da un file, mai a mano, e alla fine si confronta byte per byte.
   myCar e Xonos per ora cambiano solo il README, senza versioni nuove; nelle loro app arriva con le prossime versioni.
-- **Risultati del web**: myGlass non ha `INTERNET`, quindi oggi apre solo il browser. Per i primi risultati con le immagini
-  servirebbe, e solo quando chi cerca li chiede con un tocco. L'utente ha risposto «procedi» a «finché non mi rispondi, vado
-  avanti senza», che vale in tutti e due i sensi: gli è stato chiesto di nuovo, in chiaro. Lo stesso per le icone delle app da
-  scaricare.
-- **Versioni**:
+- **Risultati del web**: il 26 dicembre gli è stato chiesto in chiaro (il primo «procedi» valeva in tutti e due i sensi):
+  «Posso dare a myGlass il permesso di usare internet solo per mostrarti i primi risultati del web, quando tocchi "Mostra
+  risultati dal web"? Quello che hai scritto andrebbe a DuckDuckGo e a Wikipedia.» Ha risposto «Sì, procedi». Quindi
+  `INTERNET` solo per quella riga, in un punto solo del codice, e solo dopo il tocco; la fonte è accesa di partenza, perché la
+  riga da sola non manda niente. F-Droid potrebbe segnare myGlass con NonFreeNet per DuckDuckGo: è stato detto all'utente.
+- **Disegno** (`design-0.7.md`): le tre domande del direttore artistico le ha decise il coordinatore, e l'utente lo sa: le
+  luci accese sono oro (`lamp`); le icone delle app da scaricare stanno entro circa 8 MB; lo spazio privato che Android nasconde
+  si apre scrivendo «spazio privato» nella ricerca, come in Launcher3.
+- **Versioni** (proposta all'utente il 26 dicembre, sera, perché chiede quando esce la prossima; se preferisce tutto insieme
+  lo dice):
   - 0.6.1: non c'è, il giallo è sparito.
-  - 0.7.0: il resto, Binks compreso, con Plancia ≥ 0.1.39 per stanze e persone. Con una Plancia più vecchia la ricerca resta
-    com'è.
+  - 0.7.0, appena pronti e provati: spazio privato, risultati del web e icona del browser, icone delle app da scaricare, Binks
+    in myGlass, le icone vecchie su un fondo del loro colore, l'app tenuta premuta.
+  - 0.8.0: raccolte, stanza, persona e contatti, con Plancia ≥ 0.1.39 (porta v2 e Binks in Plancia). Con una Plancia più
+    vecchia la ricerca resta com'è.
+  - Il ramo `release/v0.7.0` si taglia da `main` quando i sei della 0.7.0 sono uniti; il lavoro della 0.8.0 intanto va avanti
+    nei suoi rami e si unisce in `main` dopo il taglio.

@@ -156,7 +156,10 @@ fun AppWithName(
     icon: Modifier = Modifier,
     seen: (() -> Float)? = null,
     lettering: Float = 1f,
-) = Named(app.label, names, modifier, onGlass, seen, lettering = lettering) { AppIcon(app, size, icon, flat = onGlass || LocalUnder.current != Under.Wallpaper, seen = seen) }
+    badge: Boolean = true,
+) = Named(app.label, names, modifier, onGlass, seen, lettering = lettering) {
+    AppIcon(app, size, icon, badge, flat = onGlass || LocalUnder.current != Under.Wallpaper, seen = seen)
+}
 
 /**
  * A [picture] with its [name] under it, as an app and a folder are on the Home. [seen] says how much of the name there is
@@ -242,6 +245,11 @@ object Shaped {
     /** As [apps] does for the icons it keeps: off the screen, those that the Home doesn't have as it is go. */
     fun spare(apps: Apps, looks: Set<IconLook>, plates: Set<Plates>) {
         apps.unused(icons.snapshot().keys, looks, plates).forEach { icons.remove(it) }
+    }
+
+    /** Those whose names begin with one of these go: the icons of the private space, once it is closed. */
+    internal fun forget(names: Collection<String>) {
+        icons.snapshot().keys.filter { name -> names.any(name::startsWith) }.forEach { icons.remove(it) }
     }
 
     /** As Apps does for the icons it keeps: an app that changes takes its own with it. */

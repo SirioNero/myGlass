@@ -16,6 +16,10 @@
     <uses-permission android:name="android.permission.READ_CONTACTS" />
     <uses-permission android:name="android.permission.READ_SMS" />
 
+    <!-- The private space, from Android 15: Android shows it only to the default Home that has this, and asks nothing. Of
+         it nothing is kept: see apps/PrivateSpace.kt. -->
+    <uses-permission android:name="android.permission.ACCESS_HIDDEN_PROFILES" />
+
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.software.live_wallpaper" android:required="false" />
 

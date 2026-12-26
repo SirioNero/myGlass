@@ -399,6 +399,9 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
                 search.settings?.let { AppMark(it, bare) } ?: MarkTile(Mark.Gear, bare)
             }
         }
+        Found.Space -> Touched(searching, one, best, stringResource(R.string.private_space_search), "", stringResource(R.string.private_space_open_said)) {
+            MarkTile(Mark.Lock, bare)
+        }
         is Found.Call -> {
             val opens = stringResource(R.string.find_call_detail)
             Touched(searching, one, best, stringResource(R.string.find_call_number, one.number), opens, opens) { MarkTile(Mark.Call, bare) }

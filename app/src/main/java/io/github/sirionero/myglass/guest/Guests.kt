@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.SettingsStore
+import io.github.sirionero.myglass.apps.isPrivate
 import io.github.sirionero.myglass.apps.plainText
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.home.Tile
@@ -366,9 +367,11 @@ class Guests(private val context: Context, private val store: SettingsStore, pri
         all.sortedWith(compareBy({ plainText(it.app) }, { it.group }, { plainText(it.label) }))
     }
 
-    /** The profiles whose apps can be asked now, each with the number that is saved for it. */
+    /** The profiles whose apps can be asked now, each with the number that is saved for it. Never the private space: nothing of it goes on the Home. */
     private fun profiles(): List<Pair<UserHandle, Long>> = runCatching {
-        launcher?.profiles.orEmpty().filter { users?.isUserUnlocked(it) == true && users.isQuietModeEnabled(it) == false }.map { it to serial(it) }
+        launcher?.profiles.orEmpty()
+            .filter { users?.isUserUnlocked(it) == true && users.isQuietModeEnabled(it) == false && launcher?.isPrivate(it) == false }
+            .map { it to serial(it) }
     }.getOrElse { emptyList() }
 
     private fun serial(profile: UserHandle): Long = synchronized(serials) { serials.getOrPut(profile) { users?.getSerialNumberForUser(profile) ?: 0L } }

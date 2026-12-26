@@ -38,6 +38,17 @@
     <string name="add_home">Aggiungi alla Home</string>
     <string name="app_info">Informazioni app</string>
     <string name="uninstall">Disinstalla</string>
+    <!-- The private space of Android, at the end of the list of the apps: with the names that Android gives it and its buttons. -->
+    <string name="private_space">Spazio privato</string>
+    <string name="private_space_locked_said">Spazio privato, bloccato</string>
+    <string name="private_space_unlocked_said">Spazio privato, sbloccato</string>
+    <string name="private_space_open">Sblocca</string>
+    <string name="private_space_open_said">Sblocca lo spazio privato</string>
+    <string name="private_space_close">Blocca</string>
+    <string name="private_space_close_said">Blocca lo spazio privato</string>
+    <string name="private_space_settings">Impostazioni dello spazio privato</string>
+    <string name="private_space_empty">Ancora nessuna app qui</string>
+    <string name="private_space_search">Apri lo spazio privato</string>
     <!-- What an app asks to have on the Home, a site or a contact, and the actions of an app carried there from its menu. -->
     <string name="pin_from">Da %1$s</string>
     <string name="pin_widget">Widget, %1$d × %2$d</string>
@@ -591,5 +602,14 @@
     <string name="license_app">myGlass, Copyright (C) 2026 SirioNero, e il suo elenco delle app da scaricare, di chi contribuisce a F-Droid: GNU Affero General Public License, versione 3.</string>
     <string name="license_typeface">Il carattere Inter, di The Inter Project Authors: SIL Open Font License, versione 1.1.</string>
     <string name="license_libraries">AndroidX e Compose, di The Android Open Source Project; Kotlin, le sue coroutine e la sua serializzazione, di JetBrains: Apache License, versione 2.0.</string>
+    <!-- Pour Binks a sake, the last row of More: the same words as in the other apps of the same author, and in the README. -->
+    <string name="binks">Offri un liquore a Binks</string>
+    <string name="binks_detail">myGlass è un’app gratuita, senza pubblicità e senza tracciamento. Offri un liquore a Binks per sostenere il progetto.</string>
+    <string name="binks_bitcoin">Manda quanto vuoi a questo indirizzo dal tuo portafoglio Bitcoin.</string>
+    <string name="binks_lightning">Manda quanto vuoi a questa offerta da un portafoglio Lightning che legge le offerte BOLT12. La stessa offerta vale ogni volta.</string>
+    <string name="binks_open">Apri nel portafoglio</string>
+    <string name="binks_copy">Copia</string>
+    <string name="binks_no_wallet_bitcoin">Nessuna app di portafoglio trovata. L’indirizzo è copiato.</string>
+    <string name="binks_no_wallet_lightning">Nessuna app di portafoglio trovata. L’offerta è copiata.</string>
     <string name="wallpaper_description">Lo sfondo del tema. I suoi colori diventano quelli del telefono.</string>
 </resources>

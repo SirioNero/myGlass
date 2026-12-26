@@ -1,6 +1,7 @@
 package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.apps.IconShape
+import io.github.sirionero.myglass.apps.forTheHome
 import io.github.sirionero.myglass.apps.isPin
 import io.github.sirionero.myglass.apps.pinKey
 import io.github.sirionero.myglass.glass.Lay
@@ -444,6 +445,21 @@ class BackupTest {
         val silent = read(written(Settings(home = home), profile = ""))
         assertEquals(home, silent.home(work))
         assertEquals(alone, silent.home(here("a/b#0", "work/w#0")))
+    }
+
+    @Test
+    fun `the apps of a profile that is the private space here never come back on the Home`() {
+        // Made on another phone, where 11 was the work profile; here 11 is the private space, which isn't among the profiles.
+        val home = HomeLayout(listOf(Tile("1", app = "a/b#0"), Tile("2", app = "work/w#11", row = 1), Tile("3", guest = Guest(4, "work/x#11"), row = 2)), listOf("work/w#11"))
+        val copy = read(written(Settings(home = home)))
+        val spaceHere = here("a/b#0", "work/w#0", profiles = forTheHome(mapOf("0" to false, "11" to true)) + "0")
+        val back = copy.home(spaceHere)
+        assertEquals("they are those of the own profile", listOf("a/b#0", "work/w#0", null), back.tiles.map { it.app })
+        assertEquals(Guest(0, "work/x#0"), back.tiles.last().guest)
+        assertEquals(listOf("work/w#0"), back.dock)
+        // Where 11 is a work profile they stay in it.
+        val work = here("a/b#0", "work/w#11", widgets = setOf("work/x#11"), profiles = forTheHome(mapOf("0" to false, "11" to false)))
+        assertEquals(home, copy.home(work))
     }
 
     @Test

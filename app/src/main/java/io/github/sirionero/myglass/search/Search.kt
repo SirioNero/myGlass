@@ -11,6 +11,8 @@ import android.provider.Telephony
 import android.util.Log
 import androidx.compose.ui.graphics.ImageBitmap
 import io.github.sirionero.myglass.apps.AppEntry
+import io.github.sirionero.myglass.apps.PrivateSpace
+import io.github.sirionero.myglass.apps.asksForSpace
 import io.github.sirionero.myglass.apps.owner
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.notices.Notices
@@ -86,6 +88,9 @@ class Search private constructor(private val context: Context) {
     /** What the apps put on the Home, a site or a contact, as it is found: by its name, and with that of its app. */
     @Volatile private var pinned = Known(emptyList(), emptyList())
 
+    /** The apps of the private space while it is open, by their names only: nothing more of them is read, and they go when it closes. */
+    @Volatile private var secret = Known(emptyList(), emptyList())
+
     /** The names in English, by where an app is installed, which is another place for every version. */
     private val english = HashMap<String, String?>()
 
@@ -135,6 +140,13 @@ class Search private constructor(private val context: Context) {
         }
         // Whoever has them on the screen when Android stops has to look again.
         scope.launch { notices.lost.collect { lost -> if (lost > 0) state.update { if (it == 0) 0 else it + 1 } } }
+        // And so whoever has them when the private space opens or closes: what of it was found goes at once.
+        scope.launch {
+            apps.privateSpace.collect { space ->
+                if (space !is PrivateSpace.Open) secret = Known(emptyList(), emptyList())
+                state.update { if (it == 0) 0 else it + 1 }
+            }
+        }
     }
 
     /**
@@ -247,12 +259,25 @@ class Search private constructor(private val context: Context) {
         val home = apps.pins.onHome.value
         val shortcuts = pinned.takeIf { it.of === home }
             ?: Known(home, home.map { Named(Found.App(it), it.label, listOfNotNull(it.pin?.name?.takeIf { long -> long != it.label }), inside = it.pin?.from) }).also { pinned = it }
+        // The apps of the private space only while it is open. Who writes its name, whole, has all of them, or what opens it.
+        val space = apps.privateSpace.value
+        val inSpace = (space as? PrivateSpace.Open)?.apps.orEmpty()
+        val secrets = secret.takeIf { it.of === inSpace } ?: Known(inSpace, inSpace.map { Named(Found.App(it), it.label) }).also { secret = it }
+        val asked = when (space) {
+            is PrivateSpace.Open -> asksForSpace(typed, space.names)
+            is PrivateSpace.Closed -> asksForSpace(typed, space.names)
+            PrivateSpace.None -> false
+        }
         return buildList {
             if (Group.Sums in on) add(Section(Group.Sums, listOfNotNull(amount(typed))))
-            add(Section(Group.Apps, (if (home.isEmpty()) names.names else names.names + shortcuts.names).find(wanted, guess = true) { much(it.app) }))
+            val found = (if (home.isEmpty()) names.names else names.names + shortcuts.names) + secrets.names
+            val all = if (asked) secrets.names.map { it.it } else emptyList()
+            add(Section(Group.Apps, (found.find(wanted, guess = true) { much(it.app) } + all).distinct()))
             if (Group.Actions in on && longer) add(Section(Group.Actions, quick.actions.all.find(wanted) { much(it.app) }.take(MOST)))
             if (Group.Chats in on && longer) add(Section(Group.Chats, quick.chats.all.find(wanted) { much(it.app) }.take(MOST)))
-            if (Group.Pages in on && longer) add(Section(Group.Pages, pages.find(wanted).take(MOST)))
+            // Among Android's settings, whose name it is: first, and there also where those are not looked for.
+            val door = if (asked && space is PrivateSpace.Closed) listOf(Found.Space) else emptyList()
+            add(Section(Group.Pages, door + if (Group.Pages in on && longer) pages.find(wanted).take(MOST) else emptyList()))
         }.filter { it.rows.isNotEmpty() }
     }
 

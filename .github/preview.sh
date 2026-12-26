@@ -401,6 +401,15 @@ cards() {
   unfold "A modo tuo" Trasparenza; shot look-glass 3
   unfold "Tutto in un file" Esporta; shot look-copy 3
   unfold "Scambia temi" Condividi; shot look-exchange 3
+  # The last of them, Binks: Bitcoin, Lightning, and no wallet to open it, which this emulator hasn't got. Of what is
+  # copied then Android shows a preview for some seconds: gone before the next picture. Then Lightning on a dark page.
+  unfold "Offri un liquore a Binks" Bitcoin; shot look-binks 3
+  ui tap Lightning; shot look-binks-lightning 3
+  ui tap "Apri nel portafoglio"; shot look-binks-no-wallet 2; sleep 6
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+  show --es theme dark --es screen look; sleep 2
+  for try in $(seq 10); do ui has "Offri un liquore a Binks" > /dev/null && break; swipe 540 2000 540 700 1500; sleep 1; done
+  unfold "Offri un liquore a Binks" Bitcoin; ui tap Lightning; shot look-binks-lightning-dark 3
   adb shell input keyevent KEYCODE_HOME; sleep 1
   show --es theme light; shot shape-light 3
   # The icons in a widget have the same shape: for two pictures the first widget of the Home has the apps of the dock in it.
@@ -493,6 +502,29 @@ themes() {
   weigh "after the Home, the list of the apps, the search and Aspetto of every other theme"
 }
 
+# The private space of Android at the end of the list of the apps: made from the shell as Settings makes it, with the clock
+# of the emulator in it, then open, locked and open again, under Scuro and Chiaro, and its clock found by the search beside
+# that of the phone. Then it goes, for the pictures after.
+private_space() {
+  local user theme
+  user=$(adb shell pm create-user --profileOf 0 --user-type android.os.usertype.profile.PRIVATE Privato | sed -n 's/.*created user id \([0-9]*\).*/\1/p')
+  if [ -z "$user" ]; then echo "private_space: the emulator makes no private space"; return; fi
+  adb shell pm install-existing --user $user com.android.deskclock > /dev/null
+  adb shell am start-user -w $user > /dev/null
+  ui settle 60
+  for theme in dark light; do
+    show --es theme $theme; sleep 3
+    swipe 540 1500 540 500 1500; sleep 2
+    swipe 540 1900 540 600 800; sleep 1; swipe 540 1900 540 600 800; shot space-open-$theme 2.5
+    ui tap "Blocca lo spazio privato" "Lock the private space"; shot space-locked-$theme 3
+    ui tap "Sblocca lo spazio privato" "Unlock the private space"; sleep 5; shot space-unlocked-$theme 2.5
+    adb shell input keyevent KEYCODE_HOME; sleep 1.5
+  done
+  swipe 540 900 540 1700 1500; sleep 2.5; adb shell input text "oro"; shot space-found 2
+  adb shell input keyevent KEYCODE_HOME; sleep 1.5
+  adb shell pm remove-user $user > /dev/null; sleep 3
+}
+
 # The list of the apps, the pages and the search, also half way under a finger; the measures; the search alone.
 library() {
   local try
@@ -540,6 +572,7 @@ library() {
   shot measured 2
   weigh "on the page of the measures"
   adb shell input keyevent KEYCODE_HOME; sleep 1.5
+  private_space
   focuses
 }
 
