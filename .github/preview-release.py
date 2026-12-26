@@ -8043,6 +8043,36 @@ def house_people():
     return f"{LIVING[0]} over {CONTACT}, with the arrow to the friend as the map, {card:.1f} MB on the graphics card; {LIVING[1]} without one; and {UNTOLD!r}"
 
 
+def house_before():
+    """A house as the sources had them before rooms and people, as the Plancia that is published: the columns of then, and
+    nobody who lives there. The search is as it was: a room that is typed is a row for each thing in it, with its button, and
+    no board; nobody of the house is found; and the lights of a room are never asked for at once."""
+    things, lights = asked_house().count("things"), asked_house().count("lights")
+    house_is("house-before")
+    try:
+        # myGlass reads the list again when the house says that it has changed: at the latest when it asks how what it shows is,
+        # half a minute after it was last.
+        look_for("cucina", IN_HOUSE)
+        if not until(lambda: asked_house().count("things") > things, 60):
+            raise Unseen(f"for a minute myGlass has not read again the list of a house that has changed: {asked_house()[-6:]}")
+        rows = (ISLAND, f"{KITCHEN} · Accesa", SHELF, f"{KITCHEN} · Spenta", SPEAKER, f"{KITCHEN} · In riproduzione")
+        look_for("cucina", IN_HOUSE, *rows)
+        if heading_of(KITCHEN) or any(map(find, (LIGHTS_OFF, LIGHTS_ON, BRIGHTNESS, VOLUME))):
+            raise Wrong(f"a house of before rooms has no board, and there is one of {KITCHEN}. On the screen: {words()}")
+        pushed = {thing: (push_of(thing) or [None])[0] for thing in (ISLAND, SHELF, SPEAKER)}
+        if pushed != {ISLAND: "Spegni", SHELF: "Accendi", SPEAKER: "Pausa"}:
+            raise Wrong(f"in a house of before rooms the buttons of the rows say {pushed}. On the screen: {words()}")
+        picture("house-before-rows")
+        look_for("ginevra", CONTACT)
+        if find(IN_HOUSE) or find(AT_GYM) or way_to(LIVING[0]):
+            raise Wrong(f"nobody lives in a house of before people, and {LIVING[0]} is found in it. On the screen: {words()}")
+        if asked_house().count("lights") != lights:
+            raise Wrong(f"a house of before rooms was asked for all the lights of a room at once: {asked_house()[-6:]}")
+    finally:
+        house_is("house-open")
+    return f"{KITCHEN} is a row for each of {ISLAND}, {SHELF} and {SPEAKER}, with its button, and {LIVING[0]} is only a contact"
+
+
 def house_hand():
     """Somebody at home uses the switch of a lamp while a finger is on its button here, and the button says something else
     before the finger leaves. What is done is what was written there when the finger came down, and never the opposite."""
@@ -12869,6 +12899,7 @@ STEPS = [
     ("house-board-quiet", "nor is anything of the house there after its board", house_quiet),
     group("house-people", OPENED, A_HOUSE),
     ("house-people", "somebody of the house is with its things while its list is not here, and then over the contacts, with where they are and an arrow that opens the map there; their contact says the kind of its number, Go opens it, and where the house does not tell, the row says so", house_people),
+    ("house-before", "with a house as the sources were before rooms and people, as the Plancia that is published, the search is as it was: a row for each thing of a room, and nobody of the house", house_before),
     ("house-people-quiet", "nor is anything of the house there after its people, nor where one of them is", house_quiet),
     group("phone", OPENED, A_GUEST),
     # The last one that changes something: from here on myGlass is the wallpaper, and Android takes the colours of the

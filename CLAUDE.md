@@ -1462,7 +1462,9 @@ Difetti noti:
     cose o nomi di un milione di lettere, e conoscere un'altra myGlass e non far entrare nessuno. `Reader.kt` preme un tasto come TalkBack, senza un dito.
     La sua casa ha anche stanze, con le luci, una cassa che suona e un termometro, e chi ci vive: chi in casa, chi in palestra
     con la sua posizione, e con `house-untold` nessuno dice dove si trova. Con `house-slow` risponde quasi quanto myGlass
-    aspetta e non ha niente finché non le si chiede di guardare: così l'elenco arriva dopo le altre righe. E apre `geo:`:
+    aspetta e non ha niente finché non le si chiede di guardare: così l'elenco arriva dopo le altre righe. Con `house-before`
+    è come le fonti prima delle stanze e delle persone, la Plancia pubblicata: le colonne di allora, nessuno che ci vive,
+    niente `where`, e nessuna risposta a `lights`. E apre `geo:`:
     negli emulatori non c'è una mappa, e la freccia di una persona ne vuole una. Per questo, dove è installata, myGlass la conta
     tra le mappe (`AppKind.Maps`), e così l'estranea e l'impostora.
   - Per i gruppi della casa `build` la compila altre due volte, con un'altra chiave: "l'estranea", che ha un nome suo, e
@@ -1765,8 +1767,11 @@ Difetti noti:
       memoria chi vive in casa arriva dopo, in fondo, con le cose di casa, sotto il contatto; con l'elenco in memoria è il primo
       tra le persone, con dov'è e da quando; il contatto dice il tipo del suo numero; la freccia dice dove porta e apre la mappa,
       che qui è l'amica; Vai apre il contatto; chi è in casa, e di cui l'amica non dà la posizione, non ha freccia; con l'amica
-      che non dice dove sono (`house-untold`) la riga lo dice, senza freccia; la memoria con le persone),
-      `house-people-quiet` (come `house-quiet`, dopo le persone, e nemmeno dov'è una di loro).
+      che non dice dove sono (`house-untold`) la riga lo dice, senza freccia; la memoria con le persone), `house-before`
+      (l'amica come le fonti prima delle stanze e delle persone, come la Plancia pubblicata: le colonne di allora e nessuno che
+      ci vive. La ricerca è com'era: la cucina è una riga per ogni cosa, col suo tasto, e niente plancia; Ginevra è solo un
+      contatto; mai una chiamata `lights`), `house-people-quiet` (come `house-quiet`, dopo le persone, e nemmeno dov'è una di
+      loro).
     - `phone`, che comincia con un widget di un'altra app sulla Home: `system-colours` (lo sfondo di myGlass impostato
       dalla scheda di Aspetto, poi un tema, un accento e una foto: cosa riceve Android e cosa ne dice la scheda; per
       nessuno di quei colori Android rifà la Home. La scheda è aperta da sola con «1 cosa da fare», resta aperta quando è

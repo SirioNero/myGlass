@@ -43,6 +43,9 @@ private const val UNTOLD = "house-untold"
 /** takes nearly as long as myGlass waits over each answer, and has nothing until it is asked to look, as a big house may, */
 private const val SLOW = "house-slow"
 
+/** is as the sources were before rooms and people, as the Plancia that is published: the columns of then, and nobody who lives there, */
+private const val BEFORE = "house-before"
+
 /** or knows another myGlass, and lets nobody else in, whatever it is asked. */
 private const val REFUSES = "house-refuses"
 
@@ -69,14 +72,18 @@ class House : ContentProvider() {
             "hello" -> hello()
             "refresh" -> refresh()
             "act" -> act(arg, extras?.getString("verb"), extras?.level)
-            "lights" -> lights(arg, extras?.getString("verb"), extras?.level)
+            "lights" -> if (context!!.houseIs == BEFORE) Bundle() else lights(arg, extras?.getString("verb"), extras?.level)
             else -> Bundle()
         }
     }
 
     override fun query(uri: Uri, projection: Array<String>?, selection: String?, arguments: Array<String>?, order: String?): Cursor {
         asked("things")
-        return MatrixCursor(COLUMNS).also { rows -> if (context!!.letsIn) for (one in things()) rows.addRow(one.row(told = context!!.houseIs != UNTOLD)) }
+        // A source of before rooms has only the first columns: those of then.
+        val then = context!!.houseIs == BEFORE
+        return MatrixCursor(if (then) COLUMNS.copyOfRange(0, THEN) else COLUMNS).also { rows ->
+            if (context!!.letsIn) for (one in things()) rows.addRow(one.row(told = context!!.houseIs != UNTOLD).let { if (then) it.copyOfRange(0, THEN) else it })
+        }
     }
 
     /** Somebody asks, and is answered or not. */
@@ -105,8 +112,8 @@ class House : ContentProvider() {
         putString("what", "home")
         putInt("count", if (here.letsIn) things().size else 0)
         putLong("stamp", stamp)
-        // Its switch for where the people are is on, unless it is one that does not tell.
-        putInt("where", if (here.houseIs == UNTOLD) 0 else 1)
+        // Its switch for where the people are is on, unless it is one that does not tell, or one of before people.
+        if (here.houseIs != BEFORE) putInt("where", if (here.houseIs == UNTOLD) 0 else 1)
     }
 
     /** One that has just let myGlass in has nothing until this. */
@@ -157,6 +164,7 @@ class House : ContentProvider() {
     /** What it has, by what it is like. */
     private fun things(): List<Something> = when {
         !looked && context!!.houseIs in setOf(HOUSE, SLOW) -> emptyList()
+        context!!.houseIs == BEFORE -> HOME.filter { it.kind != "person" }
         context!!.houseIs == MANY -> List(3000) { Something("many.$it", "Luce ${it + 1}", "Corridoio", "light", "off") }
         context!!.houseIs == LONG -> "a".repeat(1_000_000).let { long ->
             listOf(
@@ -210,11 +218,14 @@ private const val FRIEND = "io.github.sirionero.myglass.friend"
 private const val MINUTE = 60_000L
 private const val HOUR = 60 * MINUTE
 
-/** The last one is none that myGlass has ever heard of. */
+/** The last one is none that myGlass has ever heard of. Those before "room" are all that the sources had before rooms ([THEN]). */
 private val COLUMNS = arrayOf(
     "id", "title", "place", "words", "kind", "state", "number", "unit", "value", "verb", "opens", "at",
     "room", "room_id", "room_opens", "level", "detail", "since", "lat", "lon", "updated", "colour",
 )
+
+/** How many of the columns the sources had before rooms and people: up to "at". */
+private val THEN = COLUMNS.indexOf("room")
 
 /** A level, as myGlass sends it: only a whole number. */
 @Suppress("DEPRECATION")
