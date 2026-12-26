@@ -87,7 +87,7 @@ private object AtBothEnds : Arrangement.Horizontal {
 }
 
 /** How far past its sides what is in a card may be drawn. */
-private val ASIDE = 18.dp
+internal val ASIDE = 18.dp
 
 /**
  * A group with its title, how things are [now], and the rest only when it is touched: for what is chosen once, or never,

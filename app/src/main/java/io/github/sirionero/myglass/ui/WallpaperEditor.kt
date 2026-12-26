@@ -40,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -270,8 +271,15 @@ fun WallpaperEditor(settings: Settings, open: Boolean, done: () -> Unit) {
                             .pointerInput(Unit) { detectTapGestures { } },
                     ) {
                         // With letters as large as Android makes them it can be taller than what there is under the title: then
-                        // what is chosen scrolls, and the button that takes it all back stays under it, whole.
-                        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        // what is chosen scrolls, fading out where it goes on, and the button that takes it all back stays under it, whole.
+                        val scroll = rememberScrollState()
+                        Column(
+                            Modifier.weight(1f, fill = false).drawWithContent {
+                                val most = 24.dp.toPx()
+                                fadingOut(minOf(scroll.value.toFloat(), most), minOf((scroll.maxValue - scroll.value).toFloat(), most), aside = ASIDE.toPx())
+                            }.verticalScroll(scroll),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
                             Say(stringResource(R.string.adjust_detail), Type.Small, theme.soft)
                             Slider(stringResource(R.string.enlarge), lay.zoom, 1f, Lay.CLOSEST) { zoom ->
                                 val picture = sheet?.size
