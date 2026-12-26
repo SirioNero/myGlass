@@ -1404,7 +1404,8 @@ Difetti noti:
       Scuro e Carta, sopra una foto chiara e una scura, e con Chiaro sopra quella scura, dove il filo è chiaro e non blu.
       Sotto Chiaro e Carta il widget dell'altra app ha una lastra, e un dito gli tiene l'angolo prima e dopo mezza cella
       (`…-app-held-1.png` e `-2.png`): lo script guarda che la lastra finisca 4 dp dentro il filo (`goes_along`). Guarda anche
-      che il bordo dei punti sia lontano dal loro colore (`ringed`, almeno 4 a 1: in ogni tema l'accento è a 4,6 o più da
+      che i punti arrivino a 4,5 dp dal loro centro, o coprirebbero il tasto di chi sta accanto, e che il loro bordo sia lontano
+      dal loro colore (`ringed`, almeno 4 a 1: in ogni tema l'accento è a 4,6 o più da
       quello su cui si legge, e mai oltre 3,7 da quello delle scritte). `edit-seen`: foto della Home in modifica com'è su un
       telefono nuovo, sotto Chiaro, Scuro, Carta e Monokai, con Chiaro sopra la foto scura, lì anche col menu di un'app
       (`edit-seen-menu-on-a-dark-photo.png`), su uno schermo di 360 dp, e coi caratteri al 200% su uno di 411, su uno di 360,
@@ -1460,8 +1461,8 @@ Difetti noti:
     minuti, 24. `look` fino
     a 12 e mezzo, su una macchina lenta (la corsa ha avvisato; di solito 10), `search` fino a 12 (e mezzo, quando
     `search-top` riscrive le lettere), `memory-long` e `home` fino a 11, `pins`, `pins-actions`, `guests` e `shape-seen`
-    fino a 10, e così `resize-seen`, `folders-seen`, con `menu-seen`, e `pins-seen`, con `edit-undo` (il 25 dicembre 2026
-    questi due 8 e mezzo e 7 e mezzo), `focus`, `shape`, `phone` e `resize` fino a 9 e mezzo (`focus` con Android 17 fino a 10 e
+    fino a 10, e così `resize-seen`, `folders-seen`, con `menu-seen`, e `pins-seen`, con `edit-undo`; `focus`, `shape`, `phone`
+    e `resize` fino a 9 e mezzo (`focus` con Android 17 fino a 10 e
     mezzo), `shape-panes` di solito 8 e mezzo con `edit-panes`,
     che ci è appena arrivato (su una macchina lenta, a conti fatti, 11), `memory` fino a
     9, `start` fino a 8 e mezzo, `folders` e `shape-pages` fino a 8, `sources` fino a 7 e mezzo,
