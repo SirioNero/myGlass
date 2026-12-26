@@ -1484,16 +1484,17 @@ Difetti noti:
     minuti e mezzo, e 20 e mezzo quando dieci hanno aspettato una macchina; il 24, quando dieci l'hanno aspettata fino a 9
     minuti, 24. `look` fino
     a 12 e mezzo, su una macchina lenta (la corsa ha avvisato; di solito 10), `search` fino a 12 (e mezzo, quando
-    `search-top` riscrive le lettere), `memory-long` e `home` fino a 11, `pins`, `pins-actions`, `guests` e `shape-seen`
+    `search-top` riscrive le lettere), `messages` fino a 11 e mezzo,
+    `memory-long` e `home` fino a 11, `pins`, `pins-actions`, `guests` e `shape-seen`
     fino a 10, `focus`, `shape`, `phone`, `resize` e `resize-seen` fino a 9 e mezzo (`focus` con Android 17 fino a 10 e
     mezzo), `shape-panes` di solito 8 e mezzo con `edit-panes`,
     che ci è appena arrivato (su una macchina lenta, a conti fatti, 11), `folders-seen` e `memory` fino a
     9, `start` fino a 8 e mezzo, `folders`, `pins-seen` e `shape-pages` fino a 8, `sources` fino a 7 e mezzo,
-    `sources-seen` fino a 6 e mezzo, `published-photo` 5, `published` 3 (4 se la versione pubblicata conosce i widget delle
+    `sources-seen` fino a 8, `published-photo` 5, `published` 3 (4 se la versione pubblicata conosce i widget delle
     altre app). Uno dopo l'altro gli stessi controlli vorrebbero tre ore.
-    Con `focus`, `sources`, `sources-seen` e `published-photo` i gruppi sono ventiquattro, e GitHub dà venti macchine alla
-    volta: in una corsa intera almeno quattro aspettano che altri finiscano. Il 26 dicembre, con altre corse accanto, hanno
-    aspettato in nove, fino a 8 minuti, e la corsa è durata 23 e mezzo.
+    Con `focus`, `sources`, `sources-seen`, `messages` e `published-photo` i gruppi sono venticinque, e GitHub dà venti macchine
+    alla volta: in una corsa intera almeno cinque aspettano che altri finiscano. Il 26 dicembre, quando erano ventiquattro e
+    c'erano altre corse accanto, hanno aspettato in nove, fino a 8 minuti, e la corsa è durata 23 e mezzo.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è
