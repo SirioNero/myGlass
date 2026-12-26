@@ -9,7 +9,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** What is found, by what it is: in this order on the screen. */
-enum class Group { Sums, Apps, Actions, Chats, Pages, People, Music, Files, Downloads, Web, Stores }
+enum class Group { Sums, Apps, Actions, Chats, Pages, People, Music, Sms, Files, Downloads, Web, Stores }
 
 /** The rows of a [group], the best first. */
 class Section<out T>(val group: Group, val rows: List<T>)
@@ -24,13 +24,22 @@ fun <T> List<Section<T>>.then(arrived: List<Section<T>>): List<Section<T>> =
 /** How many rows of a group are there before somebody asks for the others. */
 private const val FEW = 3
 
+/** What somebody else wrote to the person. There is always some of it with a word: beside anything else it is not to fill the screen. */
+internal val MESSAGES = setOf(Group.Sms)
+private const val FEW_MESSAGES = 2
+
 /**
- * How many rows [of] a group are there before somebody asks for the others, with these groups on the screen from the top down.
+ * How many rows [of] a group are there before somebody asks for the others, with these groups on the screen from the top down,
+ * of which the first came [together].
  * What the phone has comes before what could be installed: under something that it has found itself, an app or a page or a
  * file, there is one app to download, and there are three only where nothing like that is. A group that came in late, under
  * them, doesn't count: with fewer rows here it would move, maybe under a finger.
  */
-fun List<Group>.few(of: Group): Int = if (of == Group.Downloads && takeWhile { it != of }.any { it < of }) 1 else FEW
+fun List<Group>.few(of: Group, together: Int = size): Int = when (of) {
+    Group.Downloads -> if (takeWhile { it != of }.any { it < of }) 1 else FEW
+    in MESSAGES -> if (first() != of || take(together).any { it != of }) FEW_MESSAGES else FEW
+    else -> FEW
+}
 
 /**
  * What the slow sources have found until now. The [first] of it was shown all together, with the rows that are always
@@ -72,7 +81,7 @@ fun <T> pieces(now: List<Section<T>>, found: Answers<T>, offers: List<Group>): L
 }
 
 /** The places that are offered, in this order, and how many of them at the same time. */
-private val OFFERED = listOf(Group.People, Group.Files)
+private val OFFERED = listOf(Group.People, Group.Files, Group.Sms)
 private const val OFFERS = 2
 
 /** What is offered at the end of what was found for [typed], of what [may] still be: nothing before there are three letters. */

@@ -69,6 +69,9 @@ class Wanted(val typed: String) {
         if (rest.size == words.size || rest.all { it in LITTLE }) this else Wanted(rest.joinToString(" "))
     }
 
+    /** Whether there is nothing but little words, of which the last may still be on its way to be another. */
+    internal val little: Boolean get() = words.all { it in LITTLE }
+
     /** The same without [these] words, if any other is left. */
     fun without(these: Set<String>): Wanted {
         val rest = words.filter { it !in these }

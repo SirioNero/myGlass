@@ -21,11 +21,11 @@ import kotlinx.coroutines.withContext
 /** The address book of the phone. */
 class People(private val context: Context, scope: CoroutineScope) {
     private val faces = LruCache<Long, Bitmap>(40)
-    internal val all = Shelf(scope, { Any() }, emptyList(), faces::evictAll, ::read)
+    internal val all = Shelf(scope, { Any() }, Book(emptyList()), faces::evictAll, ::read)
 
     val allowed: Boolean get() = context.checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED
 
-    suspend fun find(wanted: Wanted, most: Int): List<Person> = all.now().people(wanted, most)
+    suspend fun find(wanted: Wanted, most: Int): List<Person> = all.now().people.people(wanted, most)
 
     private class Card(val key: String, val name: String, val photo: String?) {
         var nick: String? = null
@@ -33,7 +33,7 @@ class People(private val context: Context, scope: CoroutineScope) {
         val numbers = ArrayList<String>()
     }
 
-    private fun read(): List<Named<Person>> {
+    private fun read(): Book {
         val columns = arrayOf(Data.CONTACT_ID, Data.LOOKUP_KEY, Data.DISPLAY_NAME_PRIMARY, Data.MIMETYPE, Data.DATA1, Data.IS_SUPER_PRIMARY, Data.PHOTO_THUMBNAIL_URI)
         val kinds = arrayOf(StructuredName.CONTENT_ITEM_TYPE, Phone.CONTENT_ITEM_TYPE, Nickname.CONTENT_ITEM_TYPE, Organization.CONTENT_ITEM_TYPE)
         val cards = LinkedHashMap<Long, Card>()
@@ -53,7 +53,7 @@ class People(private val context: Context, scope: CoroutineScope) {
                 }
             }
         }
-        return cards.map { (id, card) -> Person(id, card.key, card.name, card.nick, card.work, card.numbers, card.photo) }.named()
+        return Book(cards.map { (id, card) -> Person(id, card.key, card.name, card.nick, card.work, card.numbers, card.photo) }.named())
     }
 
     suspend fun face(person: Person): Bitmap? {

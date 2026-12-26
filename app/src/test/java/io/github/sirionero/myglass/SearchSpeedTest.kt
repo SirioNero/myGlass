@@ -1,15 +1,20 @@
 package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.search.AppKind
+import io.github.sirionero.myglass.search.ByNumber
 import io.github.sirionero.myglass.search.Filed
 import io.github.sirionero.myglass.search.Folder
+import io.github.sirionero.myglass.search.Message
 import io.github.sirionero.myglass.search.Named
 import io.github.sirionero.myglass.search.Numbers
+import io.github.sirionero.myglass.search.Person
 import io.github.sirionero.myglass.search.Songs
 import io.github.sirionero.myglass.search.Tags
 import io.github.sirionero.myglass.search.Wanted
+import io.github.sirionero.myglass.search.Writer
 import io.github.sirionero.myglass.search.downloads
 import io.github.sirionero.myglass.search.find
+import io.github.sirionero.myglass.search.named
 import io.github.sirionero.myglass.search.readListed
 import io.github.sirionero.myglass.search.sum
 import io.github.sirionero.myglass.search.turned
@@ -94,6 +99,20 @@ class SearchSpeedTest {
         val letters = typed + artists.first().let { who -> who.indices.map { who.take(it + 1) } }
         val (_, most) = time("20000 files of which 5000 songs, one letter", letters) { wanted -> apart.findNearly(wanted, 20) { files } to files.find(wanted, 20, apart) }
         assertTrue("$most", most < 100)
+    }
+
+    @Test
+    fun `ten thousand text messages are looked through between a letter and the next`() {
+        // As long as people write them: a few words, or a few lines.
+        val from = List(200) { Writer("+39333" + "%07d".format(random.nextInt(9_999_999))) }
+        val people = ByNumber(List(500) { Person(it.toLong(), "$it", name(2), null, null, listOf(from.getOrNull(it)?.number ?: "$it"), null) }.named())
+        val messages = List(10_000) { Message(it.toLong(), from[random.nextInt(from.size)], name(random.nextInt(2, 30)), it.toLong(), mine = it % 3 == 0) }
+        val (_, most) = time("10000 text messages, one letter") { wanted -> messages.find(wanted, 20, people) }
+        assertTrue("$most", most < 100)
+        // Made to be looked through once, when they are read.
+        val start = System.nanoTime()
+        val again = messages.map { Message(it.id, it.who, it.said, it.time, it.mine) }
+        println("search: ${again.size} text messages made ready in %.0f ms".format(Locale.ROOT, (System.nanoTime() - start) / 1e6))
     }
 
     @Test

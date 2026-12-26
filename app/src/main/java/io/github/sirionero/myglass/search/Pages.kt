@@ -57,7 +57,7 @@ fun SearchOptions(searching: Searching) {
     val quiet = keyboardAway()
     val open = {
         quiet()
-        searching.options = true
+        searching.show()
     }
     FieldSign(stringResource(R.string.search_options_open), open) { MarkIcon(Mark.Tune, it, size = 20.dp) }
 }
@@ -83,7 +83,7 @@ fun SearchPages(searching: Searching, there: () -> Boolean) = OverHome {
         searching.options && there(),
         enter = slideInVertically(tween(260)) { it / 14 },
         exit = ExitTransition.None,
-    ) { Box(fades().fillMaxSize().keepsDrags()) { SearchScreen(searching.sources) { searching.options = false } } }
+    ) { Box(fades().fillMaxSize().keepsDrags()) { SearchScreen(searching.sources, searching.about) { searching.options = false } } }
     val held = searching.held
     if (held != null && there()) {
         BackHandler { searching.held = null }

@@ -56,6 +56,12 @@ class Shelf<T : Any>(
         start()
     }.await()
 
+    /** The list as it is at this moment: where it has changed since it was read, once it is read again. */
+    suspend fun fresh(): T = synchronized(this) {
+        if (!on) return nothing
+        start()
+    }.await()
+
     @Synchronized
     override fun drop() {
         reading?.cancel()

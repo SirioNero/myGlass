@@ -8927,8 +8927,8 @@ def probe():
             touch("swipe", *centre(switch[0]) * 2, 60)
             time.sleep(3)
             page("probe-access-asked")
-            yes = views(resource_id="android:id/button1")
-            say(f"  button1: {yes}")
+            yes = views(resource_id="com.android.settings:id/allow_button")
+            say(f"  allow: {yes}")
             if yes:
                 touch("swipe", *centre(yes[0]) * 2, 60)
                 time.sleep(3)
@@ -8947,7 +8947,7 @@ def probe():
         picture("probe-shade")
         adb("shell", "cmd", "statusbar", "collapse")
         (OUT / "probe-friend.txt").write_text(written(since, r"BadParcel|OnlyHere|defus|SystemUI|NotificationService|InflationTask|RowInflater"))
-        told(act("--es", "do", "again"))
+        told(act("--es", "do", "again", "--es", "only", "friend"))
 
     def sends():
         for mode in (-1, 1, 3, 4):
@@ -8984,6 +8984,7 @@ def probe():
         emulator("sms", "send", "5550102", "Il tuo codice: 482913")
         time.sleep(12)
         told(since)
+        told(act("--es", "do", "again", "--es", "only", "messaging"))
         say(adb("shell", "content query --uri content://sms --projection _id:thread_id:address:date:type:body"))
         since = act("--es", "do", "sms")
         time.sleep(3)
@@ -8994,6 +8995,10 @@ def probe():
             time.sleep(3)
         told(since)
         told(act("--es", "do", "read"))
+        # Another of the same person, and one from somebody that the contacts have.
+        emulator("sms", "send", "5550101", "Porto anche il pane")
+        time.sleep(8)
+        told(act("--es", "do", "again", "--es", "only", "messaging"))
 
     def limited():
         adb("shell", "cmd", "notification", "disallow_listener", listener)

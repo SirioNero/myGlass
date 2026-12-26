@@ -40,14 +40,14 @@ class Probe : NotificationListenerService() {
 
     fun later(what: () -> Unit) = lane.execute { runCatching(what).onFailure { say("a task threw ${it.javaClass.name}") } }
 
-    fun again(why: String) {
+    fun again(why: String, only: String? = null) {
         val start = SystemClock.uptimeMillis()
         val all = runCatching { activeNotifications.orEmpty() }.getOrElse { return say("$why: reading all threw ${it.javaClass.name}") }
         val middle = SystemClock.uptimeMillis()
         val keys = all.map { it.key }
         val by = runCatching { getActiveNotifications((keys.reversed() + "0|nobody|1|null|10000").toTypedArray()).orEmpty() }.getOrElse { return say("$why: reading by key threw ${it.javaClass.name}") }
         say("$why: on ${Thread.currentThread().name} all ${all.size} in ${middle - start} ms, by key ${by.size} in ${SystemClock.uptimeMillis() - middle} ms, the same keys ${by.map { it.key }.toSet() == keys.toSet()}, in the order asked ${by.map { it.key } == keys.reversed()}")
-        for (one in by) one(why, one, currentRanking)
+        for (one in by) if (only != null && only in one.packageName) one(why, one, currentRanking)
     }
 
     private fun one(why: String, sbn: StatusBarNotification, rankings: RankingMap) {
@@ -110,7 +110,7 @@ class ProbeActivity : Activity() {
             "page" -> startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, listener.flattenToString()))
             "sms" -> requestPermissions(arrayOf(Manifest.permission.READ_SMS), (SystemClock.uptimeMillis() and 0xffff).toInt())
             "read" -> read()
-            "again" -> Probe.now?.run { later { again("again") } }
+            "again" -> Probe.now?.run { later { again("again", intent.getStringExtra("only")) } }
             "unbind" -> Probe.now?.requestUnbind()
             "rebind" -> NotificationListenerService.requestRebind(listener)
             "send" -> Probe.now?.run { later { send(intent.getIntExtra("id", 0), intent.getIntExtra("mode", -1)) } }
