@@ -11688,8 +11688,9 @@ MAKE_ACTIONS = "org.fossify.notes", "org.oxycblt.auxio", "com.beemdevelopment.ae
 # Of the drawing of an icon, less than this of its middle is of another colour than the rest: nothing is seen in it.
 HARDLY_DRAWN = 0.03
 # Old icons that are a tile or a disc already, and the colour that they have along their edge, which goes from a light red to a
-# dark one in the fourth: in place of a plate it goes on to the edge of the shape.
-FILL = {"de.schildbach.oeffi": (64, 163, 63), "com.thirtydegreesray.openhub": (0, 149, 135), "fr.gaulupeau.apps.InThePoche": (255, 255, 255), "com.utyf.pmetro": (204, 10, 10),
+# dark one in the fourth: in place of a plate it goes on to the edge of the shape. A white one is a stamp instead, and there it is
+# its pale plate: grey for wallabag, whose drawing has no colour.
+FILL = {"de.schildbach.oeffi": (64, 163, 63), "com.thirtydegreesray.openhub": (0, 149, 135), "fr.gaulupeau.apps.InThePoche": (237, 237, 237), "com.utyf.pmetro": (204, 10, 10),
         "org.droidtr.termbin": (51, 51, 51), "com.dosse.speedtest": (35, 31, 32), "ch.gassenarbeit.bern.your.rights": (255, 253, 253)}
 # So many of them can be missing, when F-Droid doesn't answer, before there is nothing to try.
 FEW = 6
