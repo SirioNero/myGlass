@@ -6179,10 +6179,10 @@ SCROLLED = 9
 STEPS_SEEN = 5
 # And for each frame while it is on its way between its button and its field: one, the glass that goes, and none while nothing
 # moves. Opened with a touch there are two for some ten frames on a phone: the button too, which nobody sees any more, as it
-# goes back to the size that it has without a finger. On 26 December 2026 that made, touched and under a finger, 0.78 and 0.81
-# in all with Android 15, and 0.71 and 0.72 with 17. With one more that is drawn again at each step, the pane of the dock, it
-# was 1.32 and 1.36, and 1.41 and 1.38.
-ON_ITS_WAY = 1.05
+# goes back to the size that it has without a finger. On 26 December 2026 that made from 0.59 to 0.84 in all, in eight counts,
+# touched and under a finger, with Android 15 and with 17. With one more that is drawn again at each step, the pane of the
+# dock, it was from 1.32 to 1.41. This is half way between the two.
+ON_ITS_WAY = 1.08
 # And with the search closed, while the light goes after a phone that turns: the two of the Home, its dock and the button, and
 # two or three more as the recording begins. One of the search too would make three.
 CLOSED = 2.5
@@ -6480,7 +6480,7 @@ def meanwhile(line, more):
     global seen
     seen = None
     one, done = "/data/local/tmp/meanwhile", "/data/local/tmp/meanwhile-done"
-    taken = adb("shell", f"rm -f {one}-*; ({line}; touch {done}) & all=0; left={more}; while [ $left -gt 0 ] && [ $all -lt 40 ]; do"
+    taken = adb("shell", f"rm -f {one}-*; (sleep 0.5; {line}; touch {done}) & all=0; left={more}; while [ $left -gt 0 ] && [ $all -lt 40 ]; do"
                          f" all=$((all + 1)); screencap {one}-$all; [ -e {done} ] && left=$((left - 1)); done; wait; echo $all")
     pictures = [adb("exec-out", "cat", f"{one}-{number}", binary=True) for number in range(1, int(taken.split()[-1]) + 1)]
     adb("shell", f"rm -f {one}-*")
