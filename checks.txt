@@ -1,0 +1,39 @@
+ok        install: the release is as .github/apk_guard.txt says, and installs. versionCode=500, versionName=0.5.0
+ok        first-run: a clean install opens Aspetto with the three themes, then the Home with its widgets
+ok        first-run-home: until it is closed Aspetto is in every Home that Android opens, and after that in none. From the icon it was in task 11 (standard), with the Home button in 12 (home)
+ok        search-themes: pictures of the results and of that page, light, dark and on white panels
+ok        added-widget: with the page in view full, a widget from the page of the widgets goes on the next one, and so does the Home
+ok        added-icon: so does an app put on the Home from the list of them
+ok        chosen-later: what is chosen in Android's selector of files arrives also when Android has ended myGlass meanwhile: a copy, a theme, and a copy on the page of the first time. a copy of 1 KB, the theme prova, and that copy read from the page of the first time
+ok        search-typo: an app is found with a wrong letter, and opens with Go on the keyboard
+ok        search-page: a page of Android's settings is found by what it is about, and opens
+ok        search-sum: a sum has its result, and a touch copies it
+ok        search-web: what nothing on the phone is called is looked for on the web, in the browser
+ok        search-downloads: an app of F-Droid that is not here is found, and opens on its page
+ok        search-top: what comes in later over the others is in sight under the field, with the keyboard there
+ok        search-people: somebody of the address book is found once Android was asked, from the results; a touch opens the card, another the phone
+ok        search-files: a file is found once Android's page allowed it, where the search was left; it opens, and shows its folder. The text opened in com.android.htmlviewer, and the photo that Android has only among the files in com.android.gallery3d
+ok        search-options: the page that opens from the field turns a source off and on, and the results follow
+ok        search-taken-back: Android takes back the files and the contacts while some are found: myGlass is there again, finds the rest, and offers to look there too
+ok        search-most: the search opens with the apps opened more, also when they are only two, and nothing else; the list pulled up has none over it
+ok        music-files: a song is found by who made it, and opens in the player; what only sounds is among the files; with a song at the top Go on the keyboard opens nothing. A song opens in com.android.music
+ok        chats: the conversations that an app tells Android about are found under their own name, each of them once; a touch opens one, and so does Go. Who has written in an app like Telegram is there too, and nobody when that has a passcode
+ok        sources-off: a source turned off on the page that says where to look has its rows gone at once, and turned on again they are back
+ok        chats-home: a conversation of which its app gives only the address of a picture is on the Home, and in the menu of that app, without asking for it
+ok        quiet-log: nothing of what was typed, or found, is in what myGlass wrote in the log. 810 lines of myGlass, and none has any of 12 words
+ok        house-on: the things of a house are offered once there is an app that has them, are there when that has let myGlass in, and are kept up to date while they are looked at. it said 23.0 °C, and 23.5 °C 29 s later
+ok        house-act: a touch on the button of a lamp turns it on, a plug wants two, and what may open the house has none; two quick touches, a finger that scrolls and Go on the keyboard do nothing more. two touches 12 ms apart were one; who reads the screen was heard 1 s after it was there
+ok        house-over: of two quick touches the first sends a menu away, and the second does nothing to the lamp that was under it. the second of two touches came 234 ms after the first had sent a menu away
+ok        house-hand: a button that says something else while a finger is on it does what it said when the finger came down. it came down on Spegni, and left when there was Accendi: off
+ok        house-quiet: nothing of the house is in what myGlass wrote in the log, nor in its files. 1231 lines of myGlass, and none has any of 11 words; nor any of its 6 files
+ok        house-copy: a copy made with the house on is put back: the house is off until somebody turns it on here
+ok        house-fails: an app that never answers, dies, throws something or has far too much is said not to answer, or cut, and myGlass is there all the time
+ok        house-refuses: of an app that lets nobody in the page says so, and its switch turns the house off: nothing is allowed, and the app is not asked any more
+ok        house-strangers: two apps of somebody else that say they have a house, one with the name of a known one, are never offered nor asked; and the friend answers to nobody but myGlass
+ok        house-real: the Plancia that is published is known by its signature, and the page says what is with it. v0.1.20, without a door
+ok        house-trust-quiet: nor is anything of the house there after an app that failed, a copy and two that nobody trusts. 1772 lines of myGlass, and none has any of 11 words; nor any of its 6 files
+ok        house-themes: pictures of the things of a house, light, dark, on white panels and over a dark photo, there with letters twice as large too
+ok        published-home: this version put over the published one opens on the same Home, with nothing of the first time. From v0.5.0 (versionCode=500, versionName=0.5.0) to versionCode=500, versionName=0.5.0; page 1 has its 11 things where they were and looks 0.1 apart; page 2 has its 10 things where they were and looks 0.1 apart; the widget of another app shows what it did
+ok        published-settings: all that the published version had saved is there with the same values once this one has written it again. day, dockNames, faintRead, follow, home, iconInk, iconShape, iconSize, icons, imported, lays, lettering, locked, names, night, photo, photos, ready, theme, tilt, tunings: as they were
+ok        published-wallpaper: the wallpaper is still myGlass's, and the palette of the phone is built from the same colour. Android has ffc3a6ff ffffca20 ffb7860b, and builds from ffc3a6ff as before
+ok        published-new: the page of the widgets opens there, on those of the other apps. the Home was still locked, and its menu unlocked it

@@ -1,0 +1,11 @@
+house
+     77 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     18 s  before its checks, myGlass is started for the first time, and Aspetto closed
+    142 s  house-on
+    222 s  house-act
+     23 s  house-over
+     64 s  house-hand
+      3 s  house-quiet
+      3 s  the logs, at the end
+    501 s  all of house: 699 s before the 1200 s after which no other check starts

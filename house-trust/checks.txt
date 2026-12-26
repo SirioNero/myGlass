@@ -1,0 +1,6 @@
+ok        house-copy: a copy made with the house on is put back: the house is off until somebody turns it on here
+ok        house-fails: an app that never answers, dies, throws something or has far too much is said not to answer, or cut, and myGlass is there all the time
+ok        house-refuses: of an app that lets nobody in the page says so, and its switch turns the house off: nothing is allowed, and the app is not asked any more
+ok        house-strangers: two apps of somebody else that say they have a house, one with the name of a known one, are never offered nor asked; and the friend answers to nobody but myGlass
+ok        house-real: the Plancia that is published is known by its signature, and the page says what is with it. v0.1.20, without a door
+ok        house-trust-quiet: nor is anything of the house there after an app that failed, a copy and two that nobody trusts. 1772 lines of myGlass, and none has any of 11 words; nor any of its 6 files

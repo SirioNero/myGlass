@@ -1,0 +1,5 @@
+ok        house-on: the things of a house are offered once there is an app that has them, are there when that has let myGlass in, and are kept up to date while they are looked at. it said 23.0 °C, and 23.5 °C 29 s later
+ok        house-act: a touch on the button of a lamp turns it on, a plug wants two, and what may open the house has none; two quick touches, a finger that scrolls and Go on the keyboard do nothing more. two touches 12 ms apart were one; who reads the screen was heard 1 s after it was there
+ok        house-over: of two quick touches the first sends a menu away, and the second does nothing to the lamp that was under it. the second of two touches came 234 ms after the first had sent a menu away
+ok        house-hand: a button that says something else while a finger is on it does what it said when the finger came down. it came down on Spegni, and left when there was Accendi: off
+ok        house-quiet: nothing of the house is in what myGlass wrote in the log, nor in its files. 1231 lines of myGlass, and none has any of 11 words; nor any of its 6 files

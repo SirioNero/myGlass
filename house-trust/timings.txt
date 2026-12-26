@@ -1,0 +1,13 @@
+house-trust
+     79 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     15 s  before its checks, myGlass is started for the first time, and Aspetto closed
+      3 s  before its checks, the friend is installed with a house, which is on
+    139 s  house-copy
+    215 s  house-fails
+     66 s  house-refuses
+     79 s  house-strangers
+     31 s  house-real
+      4 s  house-trust-quiet
+      4 s  the logs, at the end
+    580 s  all of house-trust: 620 s before the 1200 s after which no other check starts
