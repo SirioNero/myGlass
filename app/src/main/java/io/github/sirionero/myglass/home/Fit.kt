@@ -19,6 +19,12 @@ enum class Lettering(val times: Float) {
     @SerialName("large") Large(1.16f),
 }
 
+/** How far the names under the icons follow the letters of the phone, which all the rest follows to the end: larger, four or five letters fill a cell, and nearly every name is cut. */
+const val NAMES_GROW = 1.3f
+
+/** How large the names under the icons are, of the usual ones: as large as the [phone] has its letters, up to [NAMES_GROW], times what is [chosen] for them. */
+fun nameScale(phone: Float, chosen: Float = 1f): Float = minOf(phone, NAMES_GROW) * chosen
+
 /** The room at the sides of the pages, the dock as high as it always was, and the largest icon myGlass chooses: in dp, as all here. */
 const val PAGE_SIDE = 18f
 private const val DOCK_HIGH = 92f

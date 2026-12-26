@@ -13,8 +13,10 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -69,7 +71,9 @@ import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.guest.Behind
 import io.github.sirionero.myglass.guest.Guest
 import io.github.sirionero.myglass.guest.Guests
+import io.github.sirionero.myglass.guest.Tone
 import io.github.sirionero.myglass.guest.backing
+import io.github.sirionero.myglass.guest.guestRound
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.system.Phone
 import io.github.sirionero.myglass.theme.hexToArgb
@@ -80,7 +84,7 @@ import io.github.sirionero.myglass.ui.Type
 import java.util.Objects
 import kotlin.math.ceil
 
-/** The room that a widget of another app leaves around it on the pane behind it, when it has one. */
+/** The room that a widget of another app leaves around it on the pane behind it, when it has one and is not a card by itself. */
 private val PANE_EDGE = 8.dp
 
 /**
@@ -117,9 +121,14 @@ fun GuestTile(
     // While a size is tried its pane is the one it had, as those of the other widgets are: none comes or goes under the finger.
     val trying by remember { derivedStateOf { state.trial != null } }
     var place by remember { mutableStateOf(cells) }
-    if (!trying) place = cells
+    var tone by remember(guest.id) { mutableStateOf(guests.tones[guest.id]) }
+    if (!trying) {
+        place = cells
+        tone = guests.tones[guest.id]
+    }
     val glide = rememberGlide(tile.id, cells, frame, framed)
     val sizes = sizeActions(tile, frame)
+    val round = guestRound(size.width.value - WIDGET_ROOM.value * 2, size.height.value - WIDGET_ROOM.value * 2).dp
     val said = stringResource(R.string.size_said, tile.w, tile.h)
     val all = touch { bounds }
     val now by rememberUpdatedState(
@@ -187,19 +196,20 @@ fun GuestTile(
         ) {
             val inside = Modifier.size(size).padding(WIDGET_ROOM)
             if (there) {
-                val pane = paneBehind(guest, guests, place)
+                val behind = paneBehind(guest, guests, place, tone, round)
+                val pane = behind.pane
                 if (pane != null) Box(inside.glass(pane, theme.under(pane)))
-                Spacer(inside.graphicsLayer { }.thread(tile.round, state.editing && !framed && pane == null))
+                Spacer(inside.graphicsLayer { }.thread(round, state.editing && !framed && pane == null))
                 val told = if (framed) frame.told?.takeIf { it.w != tile.w || it.h != tile.h } else null
-                GuestBox(guest.id, guests, state, inside, if (pane != null) PANE_EDGE else 0.dp, told)
+                GuestBox(guest.id, guests, state, inside, round, behind.edge, told)
             } else {
-                Column(inside.glass(Pane.Card).padding(8.dp), Arrangement.Center, Alignment.CenterHorizontally) {
+                Column(inside.glass(Pane.Card.copy(radius = round)).padding(8.dp), Arrangement.Center, Alignment.CenterHorizontally) {
                     Say(label, Type.Label, theme.ink, lines = 2, align = TextAlign.Center)
                     if (lost) Say(putBack, Type.Label, theme.soft, lines = 2, align = TextAlign.Center)
                 }
             }
         }
-        if (arc != null && !framed) Arc(tile.round, arc)
+        if (arc != null && !framed) Arc(round, arc)
         if (state.editing && !framed) MinusButton(label, remove = remove)
     }
 }
@@ -212,26 +222,30 @@ tailrec fun Context.activity(): Activity? = when (this) {
 }
 
 /**
- * The pane of glass behind a widget of another app, or null for none: what the user chose for it or, left to the Home,
- * one where the widget would be lost on the wallpaper under it. Worked out when the theme, the wallpaper, the place or
- * what the widget looks like change, and never while something is drawn.
+ * The pane of glass behind a widget of another app, if there is one: what the user chose for it or, left to the Home,
+ * one where the widget would be lost on the wallpaper under it; and how far in from its edge the widget lies. Worked out
+ * when the theme, the wallpaper, the place or what the widget looks like change, and never while something is drawn.
  */
 @Composable
-private fun paneBehind(guest: Guest, guests: Guests, place: Rect): Pane? {
+private fun paneBehind(guest: Guest, guests: Guests, place: Rect, tone: Tone?, round: Dp): Behind {
     val theme = LocalTheme.current.own
     val glass = theme.under(Pane.Card)
-    val backdrop = LocalBackdrop.current ?: return null
+    val backdrop = LocalBackdrop.current ?: return Behind(lost = false, pane = null)
     val ground = remember(backdrop, place) { backdrop.lightUnder(place) }
-    val tone = guests.tones[guest.id]
-    val lost = tone?.lostOver(ground, has = guests.behind[guest.id]?.pane != null) == true
+    val was = guests.behind[guest.id]
+    // One that came by itself stays for longer. One that was put by hand says nothing of what the Home would do without it, which is
+    // what taking it away goes back to.
+    val lost = tone?.lostOver(ground, has = was?.pane != null && was.lost) == true
     val pane = if (guest.panel.shows(lost)) {
         val made = backing(tone, ground, luminance(hexToArgb(glass.tint) ?: 0), luminance(theme.ink.toArgb()), glass.cover, theme.veils?.takeIf { it.turned }?.cover)
-        Pane.Card.copy(tint = if (made.inked) theme.ink else null, cover = made.cover)
+        Pane.Card.copy(radius = round, tint = if (made.inked) theme.ink else null, cover = made.cover)
     } else {
         null
     }
-    SideEffect { guests.behind[guest.id] = Behind(lost, pane) }
-    return pane
+    val edge = if (pane == null || tone?.card(isOne = was?.pane != null && was.edge == 0.dp) == true) 0.dp else PANE_EDGE
+    val behind = Behind(lost, pane, edge)
+    SideEffect { guests.behind[guest.id] = behind }
+    return behind
 }
 
 /** How light the wallpaper is, from 0 for black to 1 for white, under a [place] on the screen, or all of it for none. */
@@ -250,14 +264,14 @@ internal fun Backdrop.lightUnder(place: Rect): Float {
 }
 
 /**
- * The view that Android fills, [edge] in from that of its tile and cut to the corners of one. While the widget has been
+ * The view that Android fills, [edge] in from that of its tile and cut to the corners of one so [round]. While the widget has been
  * [told] of other cells than those it is given it stays as large as those are, and what it shows is stretched as it is
  * drawn: to hear of every size that a finger only passes by would cost it more than all the rest.
  */
 @Composable
-private fun GuestBox(id: Int, guests: Guests, state: HomeState, modifier: Modifier, edge: Dp, told: Place?) {
+private fun GuestBox(id: Int, guests: Guests, state: HomeState, modifier: Modifier, round: Dp, edge: Dp, told: Place?) {
     val corner = LocalTheme.current.look.glass.corner
-    val shape = remember(corner, edge) { Squircle(Pane.Card.radius - edge, corner) }
+    val shape = remember(corner, round, edge) { Squircle(round - edge, corner) }
     val density = LocalDensity.current.density
     val configuration = LocalConfiguration.current
     // What a widget draws depends on these: when one changes, Android is asked for the widget again.
@@ -298,17 +312,19 @@ private fun GuestBox(id: Int, guests: Guests, state: HomeState, modifier: Modifi
 
 /** A widget of another app as it looked when its tile was lifted: the real one stays in its place, unseen. */
 @Composable
-fun GuestLook(guest: Guest, modifier: Modifier) {
+fun GuestLook(guest: Guest, modifier: Modifier) = BoxWithConstraints(modifier) {
     val guests = LocalContext.current.myGlass.guests
     val corner = LocalTheme.current.look.glass.corner
     val picture = remember(guest.id) { guests.picture(guest.id) }
-    val pane = remember(guest.id) { guests.behind[guest.id]?.pane }
+    val under = remember(guest.id) { guests.behind[guest.id] }
+    val pane = under?.pane
+    val round = guestRound(maxWidth.value, maxHeight.value).dp
     if (picture == null) {
-        Box(modifier.glass(Pane.Card))
+        Box(Modifier.fillMaxSize().glass(Pane.Card.copy(radius = round)))
     } else {
-        val edge = if (pane != null) PANE_EDGE else 0.dp
-        val behind = if (pane != null) Modifier.glass(pane, LocalTheme.current.under(pane)).padding(edge) else Modifier.thread(Pane.Card.radius, true)
-        Box(modifier.then(behind).clip(remember(corner) { Squircle(Pane.Card.radius - edge, corner) }).drawBehind { drawIntoCanvas { it.nativeCanvas.drawPicture(picture) } })
+        val edge = under?.edge ?: 0.dp
+        val behind = if (pane != null) Modifier.glass(pane, LocalTheme.current.under(pane)).padding(edge) else Modifier.thread(round, true)
+        Box(Modifier.fillMaxSize().then(behind).clip(remember(corner) { Squircle(round - edge, corner) }).drawBehind { drawIntoCanvas { it.nativeCanvas.drawPicture(picture) } })
     }
 }
 

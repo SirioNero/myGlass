@@ -13,7 +13,6 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -42,12 +41,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.asImageBitmap
@@ -58,6 +59,7 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -276,24 +278,30 @@ fun WallpaperEditor(settings: Settings, open: Boolean, done: () -> Unit) {
                     Say(stringResource(R.string.wallpaper), Type.Title, theme.onWallpaper, Modifier.weight(1f), lines = 1)
                     PillButton(stringResource(R.string.done), main = true, onClick = ::leave)
                 }
-                Box(Modifier.fillMaxWidth().weight(1f)) {
+                val there by animateFloatAsState(if (moving) 0f else 1f, tween(180), label = "there")
+                UnderIcons(Modifier.fillMaxWidth().weight(1f), { there }) {
                     OnHome {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
                             for (one in apps) AppWithName(one, 58.dp, names, Modifier.weight(1f))
                         }
                     }
-                    val there by animateFloatAsState(if (moving) 0f else 1f, tween(180), label = "there")
                     Card(
                         Modifier
-                            .align(Alignment.BottomCenter)
                             .padding(horizontal = 16.dp, vertical = 12.dp)
                             .graphicsLayer { alpha = there }
                             // What it leaves empty is not the picture under it.
                             .pointerInput(Unit) { detectTapGestures { } },
                     ) {
                         // With letters as large as Android makes them it can be taller than what there is under the title: then
-                        // what is chosen scrolls, and the button that takes it all back stays under it, whole.
-                        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        // what is chosen scrolls, fading out where it goes on, and the button that takes it all back stays under it, whole.
+                        val scroll = rememberScrollState()
+                        Column(
+                            Modifier.weight(1f, fill = false).drawWithContent {
+                                val most = 24.dp.toPx()
+                                fadingOut(minOf(scroll.value.toFloat(), most), minOf((scroll.maxValue - scroll.value).toFloat(), most), aside = ASIDE.toPx())
+                            }.verticalScroll(scroll),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
                             Say(stringResource(R.string.adjust_detail), Type.Small, theme.soft)
                             Slider(stringResource(R.string.enlarge), lay.zoom, 1f, Lay.CLOSEST) { zoom ->
                                 val picture = sheet?.size
@@ -311,6 +319,25 @@ fun WallpaperEditor(settings: Settings, open: Boolean, done: () -> Unit) {
                 }
             }
         }
+    }
+}
+
+/**
+ * Some icons, and a panel at the end of the room there is. With large letters the panel comes up to the icons and over them:
+ * then they aren't drawn, or there would be a strip of them along its top, but for as much as the panel isn't [there].
+ */
+@Composable
+private fun UnderIcons(modifier: Modifier, there: () -> Float, content: @Composable () -> Unit) = Layout(content, modifier) { (icons, panel), limits ->
+    val free = limits.copy(minWidth = 0, minHeight = 0)
+    val under = panel.measure(free)
+    val over = icons.measure(free)
+    val top = limits.maxHeight - under.height
+    layout(limits.maxWidth, limits.maxHeight) {
+        over.placeWithLayer(0, 0) {
+            alpha = if (over.height <= top) 1f else 1f - there()
+            compositingStrategy = CompositingStrategy.ModulateAlpha
+        }
+        under.place((limits.maxWidth - under.width) / 2, top)
     }
 }
 

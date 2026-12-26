@@ -69,6 +69,7 @@ import io.github.sirionero.myglass.glass.lineOn
 import io.github.sirionero.myglass.glass.paneRadius
 import io.github.sirionero.myglass.glass.squirclePoints
 import io.github.sirionero.myglass.guest.CellGrid
+import io.github.sirionero.myglass.guest.guestRound
 import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.ui.LocalTheme
@@ -112,6 +113,9 @@ private const val RESTS = 330L
 
 /** How round the corners of a widget are, whatever is in it. */
 internal val Tile.round: Dp get() = widget?.base?.radius?.dp ?: Pane.Card.radius
+
+/** The same where the tile has this much room, in dp: that of another app is as round as its size says. */
+internal fun Tile.roundIn(w: Float, h: Float): Dp = if (guest != null) guestRound(w, h).dp else round
 
 private operator fun Rect.plus(other: Rect) = Rect(left + other.left, top + other.top, right + other.right, bottom + other.bottom)
 private operator fun Rect.minus(other: Rect) = Rect(left - other.left, top - other.top, right - other.right, bottom - other.bottom)
@@ -347,7 +351,8 @@ class SizeFrame(
     private var around: String? = null
     private var on by mutableStateOf(-1)
     private var box by mutableStateOf(Rect.Zero)
-    private var round = 0f
+    internal var round = 0f
+        private set
     private var pulled by mutableStateOf(Rect.Zero)
     private val glide = Glide(scope, clock)
     private val line = Shade(scope, clock)
@@ -412,12 +417,18 @@ class SizeFrame(
 
     private fun boxOf(tile: Tile) = lineOf(grid.cells(tile))
 
+    /** How round a line is so far [apart] from what is in a [tile]: as much more than that. */
+    private fun roundOf(tile: Tile, apart: Dp = APART): Float {
+        val room = grid.cells(tile).deflate(grid.room)
+        return (tile.roundIn(room.width / unit, room.height / unit) + apart).value * unit
+    }
+
     /** The frame comes, where there was none or around something else. */
     private fun begin(tile: Tile) {
         around = tile.id
         on = tile.page
         box = boxOf(tile)
-        round = (tile.round + APART).value * unit
+        round = roundOf(tile)
         pulled = Rect.Zero
         glide.rest()
         line.gone()
@@ -428,7 +439,7 @@ class SizeFrame(
     /** The frame goes from where it is seen to the cells of [tile]; as fast as the finger that [leaves] it. */
     private fun settle(tile: Tile, leaves: Rect? = null) {
         val to = boxOf(tile)
-        round = (tile.round + APART).value * unit
+        round = roundOf(tile)
         if (to == box && pulled == Rect.Zero) return
         val from = box + pulled
         box = to
@@ -441,7 +452,7 @@ class SizeFrame(
         for (tile in home.tiles) if (tile.page == page) {
             val grips = if (tile.id == framed) sizesOf(tile)?.let { home.grips(tile, it) } else arcs[tile.id]?.let(::setOf)
             val apart = if (tile.id == framed) APART else ARC_APART
-            for (grip in grips.orEmpty()) put(tile to grip, dotAt(lineOf(grid.cells(tile), apart), grip, (tile.round + apart).value * unit, corner))
+            for (grip in grips.orEmpty()) put(tile to grip, dotAt(lineOf(grid.cells(tile), apart), grip, roundOf(tile, apart), corner))
         }
     }
 
@@ -520,6 +531,7 @@ class SizeFrame(
         val step = held.stretch.follow(way.x, way.y, held.step)
         if (step != held.step) {
             held.step = step
+            round = roundOf(held.tile.at(held.stretch.place(step)))
             state.trial = held.stretch.home(step)
             tick()
             resting?.cancel()

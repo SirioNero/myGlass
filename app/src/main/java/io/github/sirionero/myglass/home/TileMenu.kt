@@ -158,7 +158,7 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
         if (held != null && hands.frame.stretches(held)) change(Choice(stringResource(R.string.resize), Glyph.Larger) { hands.frame.choose(held) })
         if (held != null && guest != null && info != null) {
             val behind = app.guests.behind[guest.id]
-            if (behind != null) {
+            if (behind != null && guest.panel.offered(behind.lost, app.guests.tones[guest.id])) {
                 change(
                     Choice(stringResource(if (behind.pane == null) R.string.add_glass else R.string.remove_glass), Glyph.Look) {
                         hands.change(held.id) { it.panelled(held.id, guest.panel.turned(behind.lost)) }
@@ -340,9 +340,6 @@ private fun Modifier.shade(growth: Growth, drawn: DrawScope.() -> Unit): Modifie
     }
     .drawBehind(drawn)
 
-/** A widget of another app that covers as much of its place has a ground of its own, with a pane behind it or without. */
-private const val GROUNDED = 0.65f
-
 /** How much there is of the thread around a widget of which there is a menu: twice what a Home has that is being changed. */
 private const val ASKED_OF = 0.45f
 
@@ -364,11 +361,11 @@ internal fun UnderMenu(state: HomeState) {
     val guest = tile.guest
     val bare = when {
         spec != null -> state.stands.all[tile.id]?.paned(spec.base) != true
-        guest != null -> guest.id in guests.live && guests.behind[guest.id]?.pane == null && (guests.tones[guest.id]?.cover ?: 0f) < GROUNDED
+        guest != null -> guest.id in guests.live && guests.behind[guest.id]?.pane == null && guests.tones[guest.id]?.bare != false
         else -> false
     }
     val dimmed = theme.dimmed
-    val edge = Squircle(tile.round, theme.look.glass.corner)
+    val edge = Squircle(with(LocalDensity.current) { tile.roundIn(picture.width.toDp().value, picture.height.toDp().value) }, theme.look.glass.corner)
     Box(
         Modifier.fillMaxSize().shade(menu.growth) {
             drawRect(dimmed, picture.topLeft, picture.size)

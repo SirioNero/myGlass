@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
@@ -66,6 +67,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFontFamilyResolver
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.collapse
@@ -106,8 +108,11 @@ import io.github.sirionero.myglass.system.GlassWallpaper
 import io.github.sirionero.myglass.system.Phone
 import io.github.sirionero.myglass.system.Place
 import io.github.sirionero.myglass.system.Reach
+import io.github.sirionero.myglass.system.allSet
 import io.github.sirionero.myglass.system.faint
 import io.github.sirionero.myglass.system.reach
+import io.github.sirionero.myglass.system.toDo
+import io.github.sirionero.myglass.system.toSee
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.GlassTheme
@@ -176,6 +181,7 @@ private fun LookPage(settings: Settings, dark: Boolean, front: Front, licenses: 
     val id = theme.look.id
     val tuning = settings.tunings[id] ?: Tuning()
     val language = LocalConfiguration.current.locales[0].language
+    HoldColours()
 
     fun changeThis(how: (Settings) -> Settings) = store.change { it.changed(id, app.themes(it), how) }
 
@@ -369,24 +375,13 @@ private fun ExchangeFold(settings: Settings, themes: List<GlassTheme>, dark: Boo
 }
 
 /**
- * How far the theme reaches outside myGlass, read from the phone every time myGlass comes back to the screen: the
- * two things only the user can allow, being the Home and being the wallpaper, and what Android does with the
- * colours the wallpaper gives it. What can't be read isn't said.
- *
- * @param phoneDark the phone is in dark mode, which is not the theme's to choose
+ * Android gets the colours the user stops at, once they leave this page, and not one at every touch: the whole phone would
+ * change each time, with every app that is open. A picker opened from here, for a photo or a file, is still this page: what is
+ * picked there comes back to it. It is the page that says so, and nothing in it that may be closed.
  */
 @Composable
-fun WholePhoneCard(phoneDark: Boolean, settings: Settings, follow: () -> Unit) = Block(stringResource(R.string.whole_phone)) {
+private fun HoldColours() {
     val context = LocalContext.current
-    val theme = LocalTheme.current
-    var looked by remember { mutableIntStateOf(0) }
-    LifecycleResumeEffect(Unit) {
-        looked++
-        onPauseOrDispose { }
-    }
-    // Android gets the colours the user stops at, once they leave this screen, and not one at every touch: the whole
-    // phone would change each time, with every app that is open. A picker opened from here, for a photo or a file, is
-    // still this screen: what is picked there comes back to it.
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle) {
         var holding = false
@@ -404,6 +399,27 @@ fun WholePhoneCard(phoneDark: Boolean, settings: Settings, follow: () -> Unit) =
             hold(false)
         }
     }
+}
+
+/**
+ * How far the theme reaches outside myGlass, read from the phone every time myGlass comes back to the screen: the
+ * two things only the user can allow, being the Home and being the wallpaper, and what Android does with the
+ * colours the wallpaper gives it. What can't be read isn't said.
+ *
+ * It is open when the page opens with something in it to see to, and then only a touch closes it: not the last of those
+ * things, under the eyes of who has just done it. With nothing left it is a row that says so, if the phone has answered.
+ *
+ * @param phoneDark the phone is in dark mode, which is not the theme's to choose
+ */
+@Composable
+fun WholePhoneCard(phoneDark: Boolean, settings: Settings, follow: () -> Unit) {
+    val context = LocalContext.current
+    val theme = LocalTheme.current
+    var looked by remember { mutableIntStateOf(0) }
+    LifecycleResumeEffect(Unit) {
+        looked++
+        onPauseOrDispose { }
+    }
     // Read again each time myGlass comes back to the screen, and when Android changes something under it, its colours too.
     val changed = LocalConfiguration.current
     val isHome = remember(looked, changed) { Phone.isHome(context) }
@@ -416,43 +432,51 @@ fun WholePhoneCard(phoneDark: Boolean, settings: Settings, follow: () -> Unit) =
     val askWallpaper: () -> Unit = { runCatching { ask.launch(Phone.askWallpaper(context)) } }
     val openStyle: () -> Unit = { Phone.openStyle(context) }
 
-    Say(stringResource(R.string.whole_phone_detail), Type.Small, theme.soft)
-    Step(stringResource(R.string.be_home), stringResource(R.string.be_home_detail).takeUnless { isHome }, isHome) {
-        runCatching { ask.launch(Phone.askHome(context)) }
+    val left = toDo(isHome, place, reached)
+    val now = when {
+        left > 0 -> pluralStringResource(R.plurals.to_do, left, left)
+        allSet(isHome, place, reached) -> stringResource(R.string.all_set)
+        else -> null
     }
-    val where = when (place) {
-        Place.Both -> R.string.wallpaper_both
-        Place.Home -> R.string.wallpaper_home
-        Place.Lock -> R.string.wallpaper_lock
-        Place.None -> R.string.be_wallpaper_detail
-    }
-    // One thing to do at a time is the thing to do: the first of these that isn't done.
-    val behind = place == Place.Both || place == Place.Home
-    Step(stringResource(R.string.be_wallpaper), stringResource(where), behind, main = isHome, run = askWallpaper)
-    val colours = stringResource(R.string.system_colours)
-    when (reached) {
-        Reach.InUse -> Step(colours, stringResource(R.string.colours_in_use), true)
-        Reach.AlmostStock -> Step(colours, stringResource(R.string.colours_almost_stock), true)
-        Reach.Arriving -> Step(colours, stringResource(R.string.colours_arriving), false)
-        Reach.Unsure -> Step(colours, stringResource(R.string.colours_unsure), false, R.string.open, main = false, run = openStyle)
-        Reach.Other -> Step(colours, stringResource(R.string.colours_other), false, R.string.open, main = isHome && behind, run = openStyle)
-        Reach.FromLock -> Step(colours, stringResource(R.string.colours_from_lock), false, main = isHome && behind, run = askWallpaper)
-        Reach.Grey -> Step(colours, stringResource(R.string.colours_grey), false)
-        null -> Unit
-    }
-    // Advice, and not something that is wrong: once it is read there is no more to do here.
-    if (!settings.faintRead && faint(place, style, reached)) {
-        Line(stringResource(R.string.colours_faint), stringResource(R.string.colours_faint_detail))
-        Chips {
-            Chip(stringResource(R.string.open), false, onClick = openStyle)
-            Chip(stringResource(R.string.got_it), false) { context.myGlass.store.change { it.copy(faintRead = true) } }
+    Fold(stringResource(R.string.whole_phone), now, opened = toSee(isHome, place, reached)) {
+        Say(stringResource(R.string.whole_phone_detail), Type.Small, theme.soft)
+        Step(stringResource(R.string.be_home), stringResource(R.string.be_home_detail).takeUnless { isHome }, isHome) {
+            runCatching { ask.launch(Phone.askHome(context)) }
         }
-    }
-    if (phoneDark != theme.look.dark) {
-        Line(stringResource(if (theme.look.dark) R.string.mode_dark_theme else R.string.mode_light_theme), stringResource(R.string.mode_detail))
-        Chips {
-            if (!settings.follow) Chip(stringResource(R.string.follow), false, onClick = follow)
-            Chip(stringResource(R.string.open_display), false) { Phone.openDisplay(context) }
+        val where = when (place) {
+            Place.Both -> R.string.wallpaper_both
+            Place.Home -> R.string.wallpaper_home
+            Place.Lock -> R.string.wallpaper_lock
+            Place.None -> R.string.be_wallpaper_detail
+        }
+        // One thing to do at a time is the thing to do: the first of these that isn't done.
+        val behind = place == Place.Both || place == Place.Home
+        Step(stringResource(R.string.be_wallpaper), stringResource(where), behind, main = isHome, run = askWallpaper)
+        val colours = stringResource(R.string.system_colours)
+        when (reached) {
+            Reach.InUse -> Step(colours, stringResource(R.string.colours_in_use), true)
+            Reach.AlmostStock -> Step(colours, stringResource(R.string.colours_almost_stock), true)
+            Reach.Arriving -> Step(colours, stringResource(R.string.colours_arriving), false)
+            Reach.Unsure -> Step(colours, stringResource(R.string.colours_unsure), false, R.string.open, main = false, run = openStyle)
+            Reach.Other -> Step(colours, stringResource(R.string.colours_other), false, R.string.open, main = isHome && behind, run = openStyle)
+            Reach.FromLock -> Step(colours, stringResource(R.string.colours_from_lock), false, main = isHome && behind, run = askWallpaper)
+            Reach.Grey -> Step(colours, stringResource(R.string.colours_grey), false)
+            null -> Unit
+        }
+        // Advice, and not something that is wrong: once it is read there is no more to do here.
+        if (!settings.faintRead && faint(place, style, reached)) {
+            Line(stringResource(R.string.colours_faint), stringResource(R.string.colours_faint_detail))
+            Chips {
+                Chip(stringResource(R.string.open), false, onClick = openStyle)
+                Chip(stringResource(R.string.got_it), false) { context.myGlass.store.change { it.copy(faintRead = true) } }
+            }
+        }
+        if (phoneDark != theme.look.dark) {
+            Line(stringResource(if (theme.look.dark) R.string.mode_dark_theme else R.string.mode_light_theme), stringResource(R.string.mode_detail))
+            Chips {
+                if (!settings.follow) Chip(stringResource(R.string.follow), false, onClick = follow)
+                Chip(stringResource(R.string.open_display), false) { Phone.openDisplay(context) }
+            }
         }
     }
 }
@@ -462,7 +486,8 @@ fun WholePhoneCard(phoneDark: Boolean, settings: Settings, follow: () -> Unit) =
 private fun Step(title: String, detail: String?, done: Boolean, button: Int = R.string.set, main: Boolean = true, run: (() -> Unit)? = null) =
     Line(title, detail) {
         when {
-            done -> GlyphIcon(Glyph.Check, LocalTheme.current.accent, line = BOLD_LINE)
+            // It ends where the button of the next step does, and not the square it is drawn in.
+            done -> GlyphIcon(Glyph.Check, LocalTheme.current.accent, Modifier.offset(x = 3.dp), line = BOLD_LINE)
             run != null -> PillButton(stringResource(button), main = main, onClick = run)
         }
     }

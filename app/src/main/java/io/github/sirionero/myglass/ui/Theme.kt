@@ -4,12 +4,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.glass.PALER
@@ -182,6 +186,16 @@ class Theme private constructor(
 
     /** The same for what says less: as much lighter as [soft] is. */
     fun softOn(under: Under): Color = on(under).copy(alpha = soft.alpha)
+
+    /**
+     * What is around the name under an icon, where a photo may have any colour right behind it: darkness around light letters,
+     * light around dark ones. Dark letters need less of it, and with as much as the others there would be a mist around every
+     * name of a light Home: theirs is fainter, and nearer. In dp: the same on every screen.
+     */
+    fun halo(density: Density, colour: Color = onWallpaper): Shadow = with(density) {
+        val drop = Offset(0f, 0.4.dp.toPx())
+        if (colour.red > 0.5f) Shadow(Color.Black.copy(alpha = 0.55f), drop, 2.7.dp.toPx()) else Shadow(Color.White.copy(alpha = 0.3f), drop, 1.5.dp.toPx())
+    }
 
     /** "ink", "accent", "p1" or "#RRGGBB", as themes and widgets write them. */
     fun named(name: String): Color = when {
