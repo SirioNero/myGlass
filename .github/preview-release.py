@@ -9196,6 +9196,56 @@ def menu_seen():
     return "; ".join(said_so)
 
 
+def menu_listed():
+    """The menu of an app in the list of all of them that has gone half up behind the field, under which that scrolls. What is
+    seen of its icon stays as it was; and the field gets darker with all the rest, also where the icon goes on behind it. There
+    are few apps here: the list is longer than the screen with three of them to a row, large, and all of the screen larger."""
+    home()
+    first = settings()
+    name = CONTACTS[0]
+    try:
+        start_with(first | {"theme": "light", "icons": "colour", "iconSize": 1.3, "lettering": "large", "names": True, "home": seen_home(first, 3, 4, 3)})
+        adb("shell", "wm density 540")
+        app_list()
+        field, box = settled(lambda: (find(FIELD), find(name)))
+        if not field or not box:
+            raise Unseen(f"the list of the apps has not its field and {name}. On the screen: {words()}")
+        end = field[3]
+        # The icon is at the top of its place. The first 8 dp of a finger only say that it moves.
+        with no_hold():
+            drag((540, 1600), (540, 1600 - (box[1] - end + dp(22)) - dp(8)))
+        now = settled(lambda: find(name))
+        behind = end - box[1] + box[3] - now[3] if now else 0
+        if not dp(14) < behind < dp(34):
+            raise Unseen(f"the list did not take {name} half up behind its field, but {behind} px. On the screen: {words()}")
+        middle, side, foot = (now[0] + now[2]) // 2, now[2], now[3]
+        looks = {
+            "the field over it": (middle - dp(14), end - dp(10), middle + dp(14), end - dp(2)),
+            "the field beside it": (side - dp(4), end - dp(10), side + dp(4), end - dp(2)),
+            # Over its name, which is 25 dp high with what there is before it.
+            "its icon": (middle - dp(14), foot - dp(42), middle + dp(14), foot - dp(30)),
+        }
+
+        def light(box):
+            rows = pixels(box)
+            return sum(light_of(row, x) for row in rows for x in range(len(row) // 4)) / (len(rows) * len(rows[0]) // 4)
+
+        was = {what: light(box) for what, box in looks.items()}
+        held_menu(name, "Informazioni app")
+        picture("menu-list")
+        over, beside, icon = (light(box) / was[what] for what, box in looks.items())
+        seen_ = f"{name} is {behind} px up behind the field, which is {over:.2f} as light over it and {beside:.2f} beside it; what is seen of its icon {icon:.2f}"
+        if over > 0.83 or abs(over - beside) > 0.03:
+            raise Wrong(f"the field does not get darker where the icon of the menu goes on behind it. {seen_}")
+        if icon < 0.97:
+            raise Wrong(f"the menu does not say whose it is. {seen_}")
+        return seen_
+    finally:
+        adb("shell", "wm density reset")
+        start_with(first)
+        home()
+
+
 def group(name, *ready):
     """Where a group begins in STEPS: its name, and what gets a newly installed myGlass ready for its checks."""
     return name, ready
@@ -9290,6 +9340,8 @@ STEPS = [
     group("shape-seen", OPENED),
     ("shape-seen", "pictures of a full Home of 3 by 4, 3 by 8, 5 by 7 and 6 by 8, light, dark and on white panels, with icons large and small, and of its drawing in Aspetto", shape_seen),
     ("shape-looks", "pictures of the Home being changed, of its pages and of its lock, light, on white panels and with letters twice as large", shape_looks),
+    # Here because there is room for it.
+    ("menu-list", "the menu of an app that the list has taken half up behind its field: what is seen of it stays as light as it was, and nothing of the field does", menu_listed),
     # In a group of its own: with the pictures above it took longer than a group is meant to.
     group("shape-panes", OPENED),
     ("shape-wide", "a finger makes a widget of myGlass as wide as a page of six columns, and no wider than one of three", shape_wide),
