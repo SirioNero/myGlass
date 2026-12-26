@@ -11,7 +11,8 @@ import android.widget.TextView
  * people give it: what they do well, and what they may do wrong. The Preview compiles it, and signs it with the same key
  * as the myGlass that it tries, one that is thrown away after.
  *
- * On its only screen there is written what it was opened for.
+ * On its only screen there is written what it was opened for. When it has a house and has not let myGlass in yet, that is
+ * where somebody does so, with a touch.
  */
 class FriendActivity : Activity() {
     private lateinit var says: TextView
@@ -21,21 +22,36 @@ class FriendActivity : Activity() {
         says = TextView(this).apply {
             textSize = 24f
             gravity = Gravity.CENTER
+            setOnClickListener {
+                if (!letsIn) letIn()
+                say()
+            }
         }
         setContentView(says)
         take(intent, new = saved == null)
     }
 
+    override fun onResume() {
+        super.onResume()
+        say()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        setIntent(intent)
         take(intent, new = true)
     }
 
     private fun take(intent: Intent, new: Boolean) {
-        val what = intent.getStringExtra(OPENS)
         // As an app of messages does each time that it is opened.
-        if (new && what == null) publishChats(intent.getStringExtra(LIKE))
-        says.text = what ?: "Friend"
+        if (new && opened == null && !hasHouse(intent.getStringExtra(LIKE)) && houseIs == null) publishChats(intent.getStringExtra(LIKE))
+    }
+
+    /** What it was opened for: by one of its shortcuts, or as the source of a thing that myGlass has found. */
+    private val opened: String? get() = intent.getStringExtra(OPENS) ?: intent.getStringExtra("id")?.let { "In the house: $it" }
+
+    private fun say() {
+        says.text = opened ?: if (letsIn) "Friend" else "Let myGlass in"
     }
 }
 

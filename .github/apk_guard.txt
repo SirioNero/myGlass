@@ -34,3 +34,4 @@ queries action=android.intent.action.WEB_SEARCH # myGlass: who looks for words o
 queries action=android.settings.SYSTEM_UPDATE_SETTINGS # myGlass: a page of Android's settings that is in an app of its own, for the search
 queries action=android.settings.MANAGE_DEFAULT_APPS_SETTINGS # myGlass: another of those pages
 queries action=android.settings.EMERGENCY_SETTINGS # myGlass: another of those pages
+queries action=io.github.sirionero.myglass.SOURCE # myGlass: an app that has the things of a house, for the search. Any app can say that it does: which one is asked is in Trust.kt, by its signature

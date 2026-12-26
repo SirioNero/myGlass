@@ -44,7 +44,7 @@ internal fun Context.publishChats(like: String?) {
         chat("zoe-again", "Zoe Prova", "Zoe Prova", zoe, null),
         // And once more, by another name.
         chat("zoe-too", "Zoe P.", "Zoe P.", zoe, LocusId("zoe")),
-        chat("olmo", "Olmo", "Olmo Prova", Icon.createWithContentUri(Pictures.blank(HUGE)), LocusId("olmo")),
+        chat("olmo", "Olmo", "Olmo Prova", Icon.createWithContentUri(Pictures.blank(this, HUGE)), LocusId("olmo")),
         chat("ines", "Ines", "Ines Prova", face(Color.rgb(74, 122, 196)), LocusId("ines")),
         note,
     )

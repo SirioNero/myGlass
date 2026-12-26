@@ -1,6 +1,6 @@
 # Sources: how an app gives results to the search of myGlass
 
-Version 1. Nothing of it is built yet: until both sides are published this page may still change without a new number.
+Version 1. myGlass has its side of it. Until both sides are published this page may still change without a new number.
 
 myGlass is a Home screen. A *source* is another app on the phone that has things with names — the lights and the blinds of a
 house, say — and lets the search of myGlass find them, show how they are, and run one action on each.
@@ -110,7 +110,7 @@ are null: ignore them. While the source is not `ready`, an empty cursor.
 
 | Column | Type | Limit | |
 |---|---|---|---|
-| `id` | TEXT | 200 | of the source, unique, the same from one day to the next. myGlass does not read into it |
+| `id` | TEXT | 200 | of the source, unique, the same from one day to the next. myGlass does not read into it. A longer one is not cut: its row is left out |
 | `title` | TEXT | 100 | the name people call it by. Shown, and searched |
 | `place` | TEXT, may be null | 60 | where it is, or what it belongs to: a room, a device. Shown, and searched |
 | `words` | TEXT, may be null | 200 | other words to find it by. Not shown |
@@ -118,7 +118,7 @@ are null: ignore them. While the source is not `ready`, an empty cursor.
 | `state` | TEXT, may be null | 20 | how it is, as a code from the table below |
 | `number` | REAL, may be null | | how it is, when that is a number: `21.5`. myGlass writes it the way the phone writes numbers |
 | `unit` | TEXT, may be null | 12 | the unit of `number`: `°C` |
-| `value` | TEXT, may be null | 24 | how it is, in words of the source, shown as they are. For what neither a code nor a number says |
+| `value` | TEXT, may be null | 24 | how it is, in words of the source, shown as they are. For what neither a code nor a number says, also next to one: a row that has a state, a number and a value shows all of them, in this order |
 | `verb` | TEXT, may be null | 10 | the action a touch would run now, from the table below. Null: none |
 | `opens` | INTEGER | 0 or 1 | whether the source has something to show for it (see "Opening") |
 | `at` | INTEGER | | when the state was read, in milliseconds since 1970 |
@@ -130,9 +130,18 @@ are found equally well.
 Kinds of `home`: `light`, `switch`, `fan`, `blind`, `door`, `gate`, `garage`, `lock`, `alarm`, `climate`, `sensor`, `media`,
 `vacuum`, `scene`, `script`, `button`, `other`. A kind myGlass does not know is `other`.
 
-States: `on`, `off`, `open`, `closed`, `opening`, `closing`, `locked`, `unlocked`, `playing`, `paused`, `idle`, `home`, `away`,
-`cleaning`, `docked`, `returning`, `unavailable`. myGlass writes them in the language of the phone, with words of its own for
-each pair of kind and state, so that they agree with the thing. One it does not know is not shown.
+States: `on`, `off`, `open`, `closed`, `opening`, `closing`, `locked`, `unlocked`, `locking`, `unlocking`, `jammed`, `playing`,
+`paused`, `idle`, `home`, `away`, `cleaning`, `docked`, `returning`, `disarmed`, `arming`, `armed`, `armed_home`, `armed_away`,
+`armed_night`, `pending`, `disarming`, `triggered`, `error`, `unavailable`. myGlass writes them in the language of the phone,
+with words of its own for each pair of kind and state, so that they agree with the thing: a player and a vacuum can both be
+`paused`. One it does not know is not shown.
+
+- A lock is `locked`, `unlocked`, on its way to one of them (`locking`, `unlocking`), or `jammed`. One that opens the door as
+  well can also be `open`, or `opening`.
+- An alarm is `disarmed`; `arming`, on its way to be armed; `armed_home`, `armed_away` or `armed_night`, or only `armed` when
+  none of these says it; `pending`, about to go off unless somebody stops it; `triggered`, going off; or `disarming`.
+- `error` is a thing that has stopped and waits for somebody: a vacuum that is stuck, or whose tank is full.
+- How a thing is goes in `state` whenever there is a code for it, never in `value` in the language of the source.
 
 Verbs: `on`, `off`, `open`, `close`, `stop`, `start`, `dock`, `play`, `pause`, `press`, `run`. myGlass writes them on the
 button ("Turn on"). One it does not know gives no button.
@@ -173,6 +182,10 @@ than every 30 seconds. After a failure it waits 30 seconds, then 5 minutes, then
 `stamp` has changed, reads the list again. A source may keep a shortest time of its own between two refreshes, and answer the
 last result without doing anything.
 
+There is one case in which it asks for it with nothing on the screen: a source that says `ready` with a `count` of 0. One that
+the person has allowed a moment ago has no list yet, and may not get one by itself in a `hello`. Then myGlass asks for a
+`refresh` once, says `hello` again, and reads what there is; if that failed, again after the same waits, when somebody types.
+
 Out: `result` (String): `ok`, or one of the failures below.
 
 ### `call("act", arg = id, extras = { "verb": … })`
@@ -192,7 +205,8 @@ One action at a time: a second one while the first is running is `busy`. myGlass
 turn, and refuses the fourth.
 
 Out: `result` (String), and how the thing is now, to draw the row again without another list: `state`, `number`, `unit`,
-`value`, `verb`, `at`.
+`value`, `verb`, `at`. A key that is missing is empty, as a column would be. When `at` is missing the source does not know how
+the thing is, and the row stays as it was.
 
 | `result` | | What myGlass says |
 |---|---|---|
@@ -204,7 +218,7 @@ Out: `result` (String), and how the thing is now, to draw the row again without 
 | `busy` | another action is still running, or too many in a minute | "One moment" |
 | `no_network` | the phone has no network the source may use | "No network for the house" |
 | `no_answer` | what the source talks to did not answer | "Home does not answer" |
-| `refused` | what the source talks to refused the source's own credentials. The source does not try them again there for a while | "<source> has to connect again", and opens the source |
+| `refused` | what the source talks to refused the source's own credentials. The source does not try them again there for a while | "<source> has to connect again", and a touch on the row opens the source |
 | `not_set_up`, `off` | as in `hello` | as in `hello`; the list myGlass had is forgotten |
 
 Never `done` for what was not seen.
@@ -242,7 +256,9 @@ The Go key opens a row that opens, and nothing else of a source.
 | `act` | 10 s | waits 12 s |
 
 After its wait myGlass stops listening: the rows it had stay, with the time they were true at. A call cannot be taken back, so
-no other call of that kind is made to that source until the late one has returned.
+no other call of that kind is made to that source until the late one has returned. An action touched in the meantime, also
+after the source has been turned off and on again, is never sent, not even when the late one returns: its row says "One
+moment", as for `busy`. A touch is for the moment in which it was made.
 
 ## Errors
 
@@ -266,18 +282,37 @@ not speak, it is not used, and the settings of the search say which of the two a
 
 - myGlass keeps a list in memory, for up to ten minutes after the last search that used it. It writes none of it to disk, to a
   backup or to the log.
-- Whether the person has turned a source on in myGlass is not carried by a backup or by a copy of the settings: on another
-  phone the person turns it on again. It is remembered with the certificate of the source, and forgotten if the source goes
-  away or comes back signed by somebody else.
+- What the person has allowed in myGlass is not carried by a backup or by a copy of the settings: on another phone the person
+  turns the source on again, also where a copy says that it was on. It is remembered with the certificate of the source, and
+  forgotten if the source goes away or comes back signed by somebody else.
 - A source keeps its own copy where it likes; a cache is the right place. It deletes the copy when the person turns the source
   off, or changes what it talks to. Its own switch should not travel in a backup either.
 
-## Trying a source (coming)
+## Trying a source
 
-Not there yet: it comes with the first version of myGlass that reads sources. `tools/friend` in this repository will be a whole
-source in one file, built by the Preview and signed with the key of the myGlass it is tried with. With `variant: release` and
-`only: house`, the Preview will install it, turn it on, find its rows and run its actions; and it will install the same app
-signed with another key, and one that takes the package name of a known source with another key, which must both stay unseen.
+`tools/friend` in this repository is an app that only the emulators of the Preview have, and `House.kt` in it a whole source in
+one file: a lamp, a blind, a sensor, a plug that wants two touches, a lamp that says `sent`; and a gate, a garage and a lock for
+which it offers a verb all the same, as myGlass must not have a button for them. It has that door once it was opened to be like
+an app with a house, and it writes in the log who asks it, and for what:
+
+```
+adb shell am start -n io.github.sirionero.myglass.friend/.FriendActivity --es like house
+adb logcat -s Friend
+```
+
+With `house` the person still has to let myGlass in there, and with `house-open` somebody already has. With `house-silent`,
+`house-throws`, `house-dies`, `house-many` and `house-long` it never answers, throws, dies in the middle of an action, has three
+thousand things, or texts of a million letters. With `house-lived` its lamps are the other way round after each `refresh`, as if
+somebody there had used the switches.
+
+The Preview does that by itself with `variant: release` and `only: house house-trust house-seen`: it installs the friend,
+signed with the key of the myGlass it is tried with, lets myGlass in, finds its things and runs their actions. And it installs
+the same app signed with another key, once with a name of its own and once with that of a known source: both must stay unseen.
+The Plancia that is published stands beside them, as it is, and must let in neither the myGlass of an emulator nor `adb shell
+content call`.
+
+A myGlass that you build yourself knows your source when both are signed with the same key of yours, and it is a release build:
+the `.dev` builds look only at the list above. A source that answers it has to know that key too.
 
 ## A source in forty lines
 

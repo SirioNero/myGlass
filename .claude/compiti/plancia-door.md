@@ -159,9 +159,12 @@ nell'elenco.
   allarme costa un tasto in meno, un buco costa un cancello aperto.
 - **Stesso dispositivo.** Una cosa non ha verbo se il suo dispositivo ha anche una serratura, un allarme o una `cover` di
   classe `garage`, `gate` o `door`.
-- `unavailable` e `unknown`: `state` = `unavailable`, nessun verbo.
-- **Stati**: `on`/`off`; per `cover` `open`, `closed`, `opening`, `closing`; `lock` `locked`/`unlocked`; `media_player`
-  `playing`/`paused`/`idle`; `vacuum` `cleaning`/`docked`/`returning`/`idle`; un `binary_sensor` di porta, finestra o apertura
+- `unavailable` e `unknown`: `state` = `unavailable`, nessun verbo. Ma `unknown` di una scena o di un pulsante (`scene`, `button`,
+  `input_button`) è solo l'ora che non c'è ancora: il verbo resta, `state` niente.
+- **Stati**: `on`/`off`; per `cover` `open`, `closed`, `opening`, `closing`; `lock` `locked`, `unlocked`, `locking`, `unlocking`,
+  `jammed`, `open`, `opening`; `media_player` `playing`/`paused`/`idle` (`standby` è `off`); `vacuum`
+  `cleaning`/`docked`/`returning`/`idle`/`paused`/`error`; `alarm_control_panel` com'è (`disarmed`, `arming`, `armed_home`,
+  `armed_away`, `armed_night`, `pending`, `disarming`, `triggered`), e ogni altro `armed_…` è `armed`; un `binary_sensor` di porta, finestra o apertura
   `open`/`closed`. Per un sensore con un numero: `state` nullo, `number` il numero e `unit` la sua unità; per quello che non
   ha né un codice né un numero, `value` = lo stato com'è.
 - **Cosa resta fuori**: le cose nascoste (`hb` nel registro) e quelle con una categoria (`ec`). Quelle disattivate non ci sono
@@ -271,3 +274,46 @@ Ramo e commit; cosa è cambiato, file per file in una riga; le corse di Actions 
 deve fare l'utente (aggiornare Plancia, accendere gli interruttori); cosa va provato sul suo telefono con la myGlass
 pubblicata: a casa e fuori casa, una luce, una tapparella, una cosa non disponibile, il token sbagliato, l'interruttore
 spento, e col secondo interruttore una presa e una scena.
+
+## Da fare in Plancia prima di pubblicare la porta
+
+**Fatto il 26 dicembre 2026**, sul ramo `claude/brave-tesla-taavr9` di Plancia (7869956, sopra `cb0af54`), un commit per punto, ognuno
+col suo test: «Compila Plancia» verde (51947670913), e i 146 test della porta verdi su un banco nella scratchpad (JUnit in Plancia non
+è approvato: lì non girano). Per il punto 5 letti i sorgenti del core 2026.12.3: una scena o un pulsante mai usati sono davvero
+`unknown`. Non provato con un Home Assistant vero. Si pubblica unendo quel ramo nel `main` di Plancia, insieme alla 0.6.0 di myGlass:
+il link all'utente è `https://github.com/SirioNero/Home-Assistant-on-Gearslip/compare/main...claude/brave-tesla-taavr9`. Sotto, com'era
+prima.
+
+
+Letto il 26 dicembre 2026 sul ramo `feature/myglass-door` a `cb0af54` (solo letto, niente toccato). Il patto ha già le righe
+nuove (`docs/SOURCES.md`: "States", `refresh`), e myGlass le segue, coi test: con `ready` e `count` 0 chiede `refresh` una
+volta; mostra `value` anche accanto a uno `state` («Aperta · Non si comanda da qui»); conosce `paused` anche per
+l'aspirapolvere, i codici dell'allarme e quelli di una serratura in movimento, inceppata o aperta. Quello che resta è in
+Plancia, quasi tutto in `door/Table.kt` (`nowOf`, r. 217-235), e cambia la riga **Stati** delle regole qui sopra. Una prova per
+ognuno in `TableTest.kt`.
+
+1. **Serratura** (r. 223). Oggi solo `locked` e `unlocked`: gli altri stati di Home Assistant vanno in `value` come lui li
+   scrive, in inglese ("jammed"). Vanno in `state` così come sono: `locking`, `unlocking`, `jammed`, e `open`, `opening` di
+   una serratura che apre anche la porta. myGlass li scrive per una serratura («Inceppata», «Aperta», «Si sta aprendo»).
+2. **Allarme** (r. 227, `Kind.ALARM -> null`). Oggi lo stato di Home Assistant va intero in `value` ("armed_away"). Vanno in
+   `state` così come sono `disarmed`, `arming`, `armed_home`, `armed_away`, `armed_night`, `pending`, `disarming`, `triggered`;
+   `armed_vacation` e `armed_custom_bypass` diventano `armed`. Mai in `value`.
+3. **Aspirapolvere** (r. 225). `paused` c'è già. Manca `error`, che è un codice del patto (fermo, aspetta qualcuno): oggi va
+   in `value` come "error".
+4. **Lettore** (r. 224), facoltativo: `standby` oggi va in `value` com'è; per chi guarda è spento, `off`.
+5. **Scene e pulsanti mai usati** (trovato leggendo, non è tra i punti del patto). In Home Assistant lo stato di una scena è
+   l'ora in cui è stata attivata l'ultima volta, e quello di un pulsante l'ora dell'ultima pressione: finché non è mai
+   successo è `unknown` (dai sorgenti del core: `BaseScene.state` e `ButtonEntity.state` danno `None` fino ad allora; da
+   ricontrollare con una scena appena fatta). Per Plancia `unknown` è `lost` (`Raw.lost`, r. 117, come chiede qui sopra la
+   riga «`unavailable` e `unknown`»): una scena nuova in myGlass è «Non disponibile», senza tasto (`offered`, r. 153), e un
+   `act` risponde `unavailable` (`Talk.kt`, r. 316) finché qualcuno non la lancia da un'altra parte. Per `scene`, `button` e
+   `input_button` `unknown` va trattato come un'ora: il verbo resta, `state` niente; `done` quando l'ora cambia lo dà già
+   `ranSince` (r. 207).
+
+Già a posto, niente da cambiare:
+
+- `count` 0: `hello` dà 0 finché non c'è una copia (`House.kt`, r. 156), `refresh` legge (r. 177; al più ogni 20 secondi,
+  `Times.apart`, e chi chiede durante una lettura ne aspetta l'esito), e la scheda di Plancia legge da sé quando la porta si
+  accende (`DoorCard.kt`, r. 37-40): dopo il `refresh` di myGlass il secondo `hello` ha il conto e lo `stamp`.
+- `value` accanto a uno `state`: Plancia lo manda già, «non si comanda da qui» per le cose che lì non hanno il tasto
+  (`Listing.kt`, r. 100), e adesso myGlass lo mostra. Nelle nove lingue sta nei 24 segni di `value`.

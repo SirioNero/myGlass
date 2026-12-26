@@ -9,7 +9,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** What is found, by what it is: in this order on the screen. */
-enum class Group { Sums, Apps, Actions, Chats, Pages, People, Music, Files, Downloads, Web, Stores }
+enum class Group { Sums, Apps, Actions, Chats, Pages, People, House, Music, Files, Downloads, Web, Stores }
 
 /** The rows of a [group], the best first. */
 class Section<out T>(val group: Group, val rows: List<T>)
@@ -38,6 +38,12 @@ fun List<Group>.few(of: Group): Int = if (of == Group.Downloads && takeWhile { i
  */
 class Answers<out T>(val first: List<Section<T>>, val late: List<Section<T>> = emptyList()) {
     val all: List<Section<T>> get() = first + late
+
+    /**
+     * What "Go" opens the best of. Nobody waits for the things of a house, which another app has to send: when they come under
+     * the rest, what was marked for that key stays so, or it would open something else than a moment before.
+     */
+    val waited: List<Section<T>> get() = first + late.filter { it.group != Group.House }
 }
 
 /** What arrives now is late, and goes under what was late before it. */
@@ -72,7 +78,7 @@ fun <T> pieces(now: List<Section<T>>, found: Answers<T>, offers: List<Group>): L
 }
 
 /** The places that are offered, in this order, and how many of them at the same time. */
-private val OFFERED = listOf(Group.People, Group.Files)
+private val OFFERED = listOf(Group.House, Group.People, Group.Files)
 private const val OFFERS = 2
 
 /** What is offered at the end of what was found for [typed], of what [may] still be: nothing before there are three letters. */
@@ -134,15 +140,20 @@ class Go<T : Any>(private val typed: () -> String, private val open: (T) -> Unit
  * Asks the slow sources all at once, and shows what they found together with the [last] rows, which are always
  * there. Who has not answered within [patience] is not waited for: what it finds goes under the rest when it comes, or to
  * its place if the rows are not [seen] then. Each time [show] has all there is until then. One that fails has found nothing.
+ *
+ * Those that are asked [aside] may take as long as they like, or never answer: they are not waited for at all, neither with
+ * patience nor to say that [all] have answered.
  */
 suspend fun <T> gather(
     asked: List<suspend () -> Section<T>>,
     last: List<Section<T>>,
     patience: Long,
+    aside: List<suspend () -> Section<T>> = emptyList(),
     seen: () -> Boolean = { true },
+    all: () -> Unit = {},
     show: (Answers<T>) -> Unit,
 ) = coroutineScope {
-    val answers = asked.map { ask ->
+    val answers = (asked + aside).map { ask ->
         async {
             try {
                 ask()
@@ -153,17 +164,22 @@ suspend fun <T> gather(
             }
         }
     }
-    withTimeoutOrNull(patience) { answers.awaitAll() }
+    val waited = answers.take(asked.size)
+    withTimeoutOrNull(patience) { waited.awaitAll() }
     val (early, late) = answers.partition { it.isCompleted }
     var shown = Answers(emptyList<Section<T>>().then(early.mapNotNull { it.await() } + last))
     show(shown)
-    for (answer in late) launch {
-        // Before what is shown is looked at: meanwhile another one may have come late too.
-        val came = listOfNotNull(answer.await())
-        val more = if (seen()) shown.then(came) else shown.among(came)
-        if (more.all.size > shown.all.size) {
-            shown = more
-            show(shown)
+    val coming = late.associateWith { answer ->
+        launch {
+            // Before what is shown is looked at: meanwhile another one may have come late too.
+            val came = listOfNotNull(answer.await())
+            val more = if (seen()) shown.then(came) else shown.among(came)
+            if (more.all.size > shown.all.size) {
+                shown = more
+                show(shown)
+            }
         }
     }
+    for (answer in waited) coming[answer]?.join()
+    all()
 }

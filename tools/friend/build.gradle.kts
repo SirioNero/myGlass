@@ -14,6 +14,21 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "1"
+        manifestPlaceholders["label"] = "Friend"
+    }
+
+    // The same app as two that myGlass must not believe, which the Preview signs with a key of their own: one that nobody
+    // knows, and one that has the name of a source that myGlass knows.
+    buildTypes {
+        create("stranger") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".stranger"
+            manifestPlaceholders["label"] = "Stranger"
+        }
+        create("impostor") {
+            initWith(getByName("release"))
+            manifestPlaceholders["label"] = "Impostor"
+        }
     }
 
     compileOptions {
@@ -24,4 +39,8 @@ android {
     lint {
         checkReleaseBuilds = false
     }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("impostor")) { it.applicationId = "it.plancia.ha" }
 }
