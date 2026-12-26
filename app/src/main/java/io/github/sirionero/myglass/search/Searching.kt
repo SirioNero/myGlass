@@ -122,6 +122,9 @@ class Searching internal constructor(
             is Found.Call -> start(People.call(found.number))
             is Found.Human -> start(search.people.open(found.person))
             is Found.OfHouse -> search.keeper.open(found.thing.id)?.let(::start)
+            is Found.Board -> search.keeper.openRoom(found.rooms.first().id)?.let(::start)
+            // "Go" comes here only with a contact, which it opens: somebody is opened in the source only by a finger.
+            is Found.Somebody -> found.contact?.let { start(search.people.open(it)) } ?: search.keeper.open(found.thing.id)?.let(::start)
             is Found.Text -> start(People.write(found.sms.message.who.number))
             is Found.Notice -> open(found, touched)
             is Found.Document -> start(if (found.file.isApp) search.files.folder(found.file) else search.files.open(found.file))

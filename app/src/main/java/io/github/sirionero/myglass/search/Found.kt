@@ -47,6 +47,16 @@ sealed interface Found {
         override val id get() = thing.id
     }
 
+    /** The [rooms] of a house that were typed, the best first: its board, with the others under it, to bring it to one of them. */
+    data class Board(val rooms: List<HouseRoom>) : Found {
+        override val id get() = "room ${rooms.first().id}"
+    }
+
+    /** Somebody who lives in the house, as its source says them ([thing]), and the [contact] that is them, if there is one alone. */
+    data class Somebody(val thing: Thing, val contact: Person?) : Found {
+        override val id get() = "somebody ${thing.id}"
+    }
+
     data class Text(val sms: SaidIn) : Found {
         override val id get() = "${sms.message.id}"
     }
@@ -97,6 +107,9 @@ internal val Found.byGo: Boolean
         is Found.Document -> !file.plays
         is Found.Tune -> false
         is Found.OfHouse -> thing.opens
+        // A room opens where its source shows it, and is never marked. Somebody opens only as a contact: in the source a finger does.
+        is Found.Board -> rooms.first().opens
+        is Found.Somebody -> contact != null
         is Found.Text -> sms.said.byWho
         is Found.Notice -> found.byGo
         is Found.Sum, is Found.App, is Found.Action, is Found.Chat, is Found.Page, is Found.Call, is Found.Human, is Found.Download, is Found.Web,

@@ -159,7 +159,8 @@ fun SearchResults(
     val answered = tail.of == typed && tail.whole
     val best = firstOf(now, under.waited, all = answered) { it.byGo }
     val sight = remember { InSight() }
-    if (under.all.any { it.group == Group.House }) {
+    // Who lives in the house is kept up to date as its things are, also among the people.
+    if (under.all.any { it.group == Group.House || it.rows.any { one -> one is Found.Somebody } }) {
         KeptUp(searching) { sight.within(extent) }
         Around(searching, sight)
     }
@@ -209,12 +210,14 @@ fun SearchResults(
                 val more = others(section)
                 val some = if (more) section.rows.take(few(section.group)) else section.rows
                 if (section.group == Group.House) {
-                    HouseHeading(searching, some.map { it.id }, Modifier.padding(start = ROW_SIDE, end = ROW_SIDE, bottom = 8.dp))
+                    HouseHeading(searching, some.flatMap { it.houseIds }, Modifier.padding(start = ROW_SIDE, end = ROW_SIDE, bottom = 8.dp))
                 } else if (title != null) {
                     Heading(section.group, title, home)
                 }
                 for ((number, one) in some.withIndex()) key(one.id) {
-                    if (number > 0) Hair(seen = !lit(one) && !lit(some[number - 1]))
+                    // Under the board of a room what else was found is further down, and not one more of its rows.
+                    if (number > 0 && some[number - 1] is Found.Board) Spacer(Modifier.height(20.dp))
+                    else if (number > 0) Hair(seen = !lit(one) && !lit(some[number - 1]))
                     FoundRow(searching, one, one == best, home, typed, sight)
                 }
                 if (more) {
@@ -424,6 +427,8 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
             MessageRow(searching, one, best, one.found.said, does, one.found.said.who.ifEmpty { one.app.label }) { AppMark(one.app, bare) }
         }
         is Found.OfHouse -> HouseRow(searching, one, best, typed, sight)
+        is Found.Board -> RoomBoard(searching, one.rooms, typed, sight)
+        is Found.Somebody -> PersonRow(searching, one, best, one.thing, one.contact, sight)
         is Found.Document -> {
             val file = one.file
             val day = remember(file) {
