@@ -6678,6 +6678,11 @@ def told_to_do():
     return asked_house().count("act")
 
 
+def told_last():
+    """What the friend was last told to do there."""
+    return (re.findall(r"The house is told: (\w+)", adb("shell", "logcat", "-d", "-s", "Friend")) or [None])[-1]
+
+
 def house_page():
     """The page that says where to look, from the search. The sign for it may be there only while nothing is written."""
     if not find(OPTIONS):
@@ -6850,6 +6855,40 @@ def read_and_pushed(name):
         raise Unseen(f"the reader found nothing that is called {name}, or was never there: {said()}")
     finally:
         adb("shell", "settings delete secure enabled_accessibility_services; settings put secure accessibility_enabled 0")
+
+
+def house_hand():
+    """Somebody at home uses the switch of a lamp while a finger is on its button here, and the button says something else
+    before the finger leaves. What is done is what was written there when the finger came down, and never the opposite."""
+    house_is("house-lived")
+    look_for("luce veranda", IN_HOUSE, LAMP)
+    verbs, looked = {"Accendi": "on", "Spegni": "off"}, lambda: asked_house().count("refresh")
+    for _ in range(2):
+        before, word, at = looked(), *(push_of(LAMP) or (None, None))
+        if word not in verbs:
+            raise Wrong(f"the button of {LAMP} says {word}. On the screen: {words()}")
+        at = centre(at)
+        touch("motionevent", "DOWN", *at)
+        if looked() == before:
+            break
+        # It may be another by the time that the finger is there.
+        touch("motionevent", "CANCEL", *at)
+    else:
+        raise Unseen(f"each time that a finger came down on the button of {LAMP} the house was looked at: {asked_house()[-6:]}")
+    try:
+        other, told = next(one for one in verbs if one != word), told_to_do()
+        if not until(lambda: looked() > before, 60):
+            raise Unseen(f"for a minute nobody has asked how the house is: {asked_house()[-4:]}")
+        need_push(LAMP, other)
+        time.sleep(1)
+    finally:
+        touch("motionevent", "UP", *at)
+    if not until(lambda: told_to_do() > told, 10) or told_last() != verbs[word]:
+        raise Wrong(f"a finger came down on {word} and left when there was {other}, and the friend was told {told_last() if told_to_do() > told else 'nothing'}")
+    time.sleep(3)
+    if told_to_do() != told + 1:
+        raise Wrong(f"one finger on the button of a lamp has told the friend {told_to_do() - told} things")
+    return f"it came down on {word}, and left when there was {other}: {told_last()}"
 
 
 def house_fails():
@@ -9523,6 +9562,7 @@ STEPS = [
     group("house", OPENED),
     ("house-on", "the things of a house are offered once there is an app that has them, are there when that has let myGlass in, and are kept up to date while they are looked at", house_on),
     ("house-act", "a touch on the button of a lamp turns it on, a plug wants two, and what may open the house has none; two quick touches, a finger that scrolls and Go on the keyboard do nothing more", house_act),
+    ("house-hand", "a button that says something else while a finger is on it does what it said when the finger came down", house_hand),
     ("house-fails", "an app that never answers, dies, throws something or has far too much is said not to answer, or cut, and myGlass is there all the time", house_fails),
     # The last one: it is about all that was typed and found before it.
     ("house-quiet", "nothing of the house is in what myGlass wrote in the log, nor in its files", house_quiet),

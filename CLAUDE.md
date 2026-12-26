@@ -1283,6 +1283,8 @@ Difetti noti:
       scorre nessuno; cancello, garage e serratura non hanno un tasto, e un tocco lì non fa niente; la presa vuole il secondo
       tocco, e del primo si dimentica; il tasto Vai apre quella che la sua app mostra, e non ne comanda nessuna; di una luce
       che non risponde si legge «Inviato, nessuna conferma»; chi legge lo schermo preme il tasto senza un dito),
+      `house-hand` (qualcuno in casa usa l'interruttore mentre un dito è sul tasto: la parola cambia sotto il dito, e quello che
+      si fa è quello che c'era scritto quando è sceso),
       `house-fails` (l'amica che non risponde mai, che muore mentre accende, che lancia errori: la riga dice «Friend non
       risponde», e myGlass è lo stesso processo; poi tremila cose, di cui se ne guardano duemila, e la ricerca lo dice, e un
       nome di un milione di lettere), `house-quiet` (nel log di myGlass e nei suoi file non c'è nessuno di quei nomi e di
