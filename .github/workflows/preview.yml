@@ -29,7 +29,7 @@ on:
         description: "Android API level of the emulator"
         default: "35"
       only:
-        description: "release: only these groups of checks, with spaces between (start home memory memory-long guests look shape shape-pages shape-seen shape-panes search focus phone pins pins-actions pins-seen folders folders-seen resize resize-seen published published-photo). debug: only the pictures of these (themes library look turned phone)"
+        description: "release: only these groups of checks, with spaces between (start home memory memory-long guests look shape shape-pages shape-seen shape-panes search focus sources sources-seen phone pins pins-actions pins-seen folders folders-seen resize resize-seen published published-photo). debug: only the pictures of these (themes library look turned phone)"
         default: ""
 
 # Each job has what it needs, and only publish writes to the repository.
@@ -51,6 +51,7 @@ jobs:
       begun: ${{ steps.groups.outputs.begun }}
       sha256: ${{ steps.built.outputs.sha256 }}
       published: ${{ steps.built.outputs.published }}
+      friend: ${{ steps.built.outputs.friend }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -75,6 +76,13 @@ jobs:
       - uses: ./.github/actions/apk
         with:
           variant: ${{ inputs.variant || 'debug' }}
+
+      # The friend: an app that gives the search what the apps of other people give it, for the emulators and for nobody
+      # else. It is a project of its own (tools/friend), and needs nothing that has not just come for myGlass.
+      - name: Compile the friend
+        if: inputs.variant == 'release'
+        shell: bash
+        run: ./gradlew -p tools/friend assembleRelease --stacktrace 2>&1 | tee -a build.log
 
       # The version that the phones have when this one comes to them: the newest Release with the APK, as
       # .github/release.sh finds the one before. The build goes on also without it: then published.txt says why, and
@@ -138,7 +146,7 @@ jobs:
 
       # Android installs nothing without a signature. This key is made here and goes away with the runner; the
       # signature is of the same kind as in .github/release.sh. The published version gets it in place of its own, and
-      # stays as it is for the rest: Android puts one over the other only when the key is the same.
+      # stays as it is for the rest: Android puts one over the other only when the key is the same. The friend has it too.
       - name: Sign the release with a throwaway key
         if: inputs.variant == 'release'
         env:
@@ -154,6 +162,8 @@ jobs:
           }
           "$tools/zipalign" -f -P 16 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
           sign "$RUNNER_TEMP/aligned.apk" app/build/outputs/apk/release/app-release.apk
+          "$tools/zipalign" -f -P 16 4 tools/friend/build/outputs/apk/release/friend-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          sign "$RUNNER_TEMP/aligned.apk" "$RUNNER_TEMP/friend.apk"
           published="$RUNNER_TEMP/published"
           if [ -f "$published/myGlass.apk" ] && ! sign "$published/myGlass.apk" "$published/published.apk"; then
             rm -f "$published/published.apk"
@@ -177,6 +187,10 @@ jobs:
           if [ "$VARIANT" = release ]; then
             # The map of R8 gives the names back to the traces.
             cp app/build/outputs/mapping/release/mapping.txt "$RUNNER_TEMP/built/" || true
+            if [ -f "$RUNNER_TEMP/friend.apk" ]; then
+              cp "$RUNNER_TEMP/friend.apk" "$RUNNER_TEMP/built/"
+              echo "friend=$(sha256sum < "$RUNNER_TEMP/friend.apk" | cut -d' ' -f1)" | tee -a "$GITHUB_OUTPUT"
+            fi
             if [ -f "$RUNNER_TEMP/published/published.txt" ]; then cp "$RUNNER_TEMP/published/published.txt" "$RUNNER_TEMP/built/"; fi
             if [ -f "$RUNNER_TEMP/published/published.apk" ]; then
               cp "$RUNNER_TEMP/published/published.apk" "$RUNNER_TEMP/built/"
@@ -214,6 +228,7 @@ jobs:
             echo "BEGUN=$(date +%s)"
             echo "APK=$RUNNER_TEMP/built/app-$VARIANT.apk"
             echo "PUBLISHED=$RUNNER_TEMP/built/published.apk"
+            echo "FRIEND=$RUNNER_TEMP/built/friend.apk"
           } >> "$GITHUB_ENV"
 
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -235,6 +250,7 @@ jobs:
         env:
           SHA256: ${{ needs.build.outputs.sha256 }}
           PUBLISHED_SHA256: ${{ needs.build.outputs.published }}
+          FRIEND_SHA256: ${{ needs.build.outputs.friend }}
         run: |
           same() {
             local found
@@ -247,6 +263,7 @@ jobs:
           }
           same "$APK" "$SHA256"
           if [ -f "$PUBLISHED" ] || [ -n "$PUBLISHED_SHA256" ]; then same "$PUBLISHED" "$PUBLISHED_SHA256"; fi
+          if [ -f "$FRIEND" ] || [ -n "$FRIEND_SHA256" ]; then same "$FRIEND" "$FRIEND_SHA256"; fi
 
       - name: Enable KVM
         run: |

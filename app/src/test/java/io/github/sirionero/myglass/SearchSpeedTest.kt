@@ -5,6 +5,8 @@ import io.github.sirionero.myglass.search.Filed
 import io.github.sirionero.myglass.search.Folder
 import io.github.sirionero.myglass.search.Named
 import io.github.sirionero.myglass.search.Numbers
+import io.github.sirionero.myglass.search.Songs
+import io.github.sirionero.myglass.search.Tags
 import io.github.sirionero.myglass.search.Wanted
 import io.github.sirionero.myglass.search.downloads
 import io.github.sirionero.myglass.search.find
@@ -51,11 +53,13 @@ class SearchSpeedTest {
         val kinds = AppKind.entries
         val apps = List(300) { Named(it, name(random.nextInt(1, 4)), listOf(name(2)), kinds[it % kinds.size].words, about = name(10)) }
         val actions = List(1200) { Named(it, name(random.nextInt(1, 5)), inside = name(2)) }
+        // An app may publish fifteen, and Android keeps some more for its notifications.
+        val chats = List(600) { Named(it, name(random.nextInt(2, 4)), listOf(name(1)), inside = name(1)) }
         val numbers = Numbers(Locale.ITALY)
         val now = { wanted: Wanted ->
-            listOf(sum(wanted.typed, numbers), turned(wanted.typed, numbers), apps.find(wanted, guess = true) { it / 300.0 }, actions.find(wanted))
+            listOf(sum(wanted.typed, numbers), turned(wanted.typed, numbers), apps.find(wanted, guess = true) { it / 300.0 }, actions.find(wanted), chats.find(wanted))
         }
-        val (_, most) = time("300 apps, 1200 actions, sums, one letter", search = now)
+        val (_, most) = time("300 apps, 1200 actions, 600 chats, sums, one letter", search = now)
         assertTrue("$most", most < 25)
         val (_, pasted) = time("the same, 5000 words pasted", listOf(name(5000)), now)
         assertTrue("$pasted", pasted < 25)
@@ -66,6 +70,29 @@ class SearchSpeedTest {
         val folders = List(400) { Folder("external_primary", name(3).replace(' ', '/') + "/") }
         val files = List(20_000) { Filed(it.toLong(), "${name(random.nextInt(1, 4))} ${random.nextInt(9999)}.jpg", folders[random.nextInt(folders.size)], "image/jpeg", 0) }
         val (_, most) = time("20000 files, one letter") { wanted -> files.find(wanted, 20) }
+        assertTrue("$most", most < 100)
+    }
+
+    @Test
+    fun `five thousand songs among them are looked through as well`() {
+        val folders = List(400) { Folder("external_primary", name(3).replace(' ', '/') + "/") }
+        val artists = List(300) { name(random.nextInt(1, 4)) }
+        val records = List(600) { name(random.nextInt(1, 5)) }
+        val tags = Tags()
+        // As Android has them: a song is also among the files, where it says nothing of itself.
+        val songs = List(5000) {
+            val folder = folders[random.nextInt(folders.size)]
+            val file = "%02d - %s.mp3".format(random.nextInt(1, 20), name(random.nextInt(1, 5)))
+            val song = tags.song(file, folder, name(random.nextInt(1, 6)), artists[random.nextInt(artists.size)], records[random.nextInt(records.size)])
+            Filed(it.toLong(), file, folder, "audio/mpeg", 0, 2, song)
+        }
+        val files = List(20_000) {
+            songs.getOrNull(it)?.let { song -> Filed(song.id, song.name, song.folder, song.type, 0, 2) }
+                ?: Filed(it.toLong(), "${name(random.nextInt(1, 4))} ${random.nextInt(9999)}.jpg", folders[random.nextInt(folders.size)], "image/jpeg", 0)
+        }
+        val apart = Songs(songs)
+        val letters = typed + artists.first().let { who -> who.indices.map { who.take(it + 1) } }
+        val (_, most) = time("20000 files of which 5000 songs, one letter", letters) { wanted -> apart.findNearly(wanted, 20) { files } to files.find(wanted, 20, apart) }
         assertTrue("$most", most < 100)
     }
 

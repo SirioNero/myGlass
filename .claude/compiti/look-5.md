@@ -29,6 +29,19 @@
 >   luce resta scritto in `estetica.md`. Il resto no.
 > - Dopo le correzioni si rifanno le foto della sera (`look` di debug) e si guardano accanto a quelle del giorno, con gli stessi punti che
 >   ha misurato lui: tra i due widget, sotto Batteria e sotto «Cerca» la luce della sera deve stare entro il 5% di quella del giorno.
+>
+> **00:47 UTC, dopo il revisore del codice.** Niente che blocchi. Delle sue quattro:
+> - **R1 si corregge, con A1-A3**: è proprio la sera dell'utente («Segui il telefono»), e il foglio che lampeggia è quello che si voleva
+>   togliere. Come propone lui: `Standing.on` sa se il tema nuovo ha un velo, e la lastra che c'è già resta un velo finché non arriva il
+>   conto nuovo. Test in `StandTest` da Chiaro a Scuro **e ritorno** sulla stessa foto, che senza la correzione cade. Se costa poco, nel
+>   debug anche due o tre foto prese subito dopo `cmd uimode night yes` (e `no`) con «Segui il telefono» sopra una foto: solo da guardare.
+> - **R2 si fa** (una lista sola in `inkOver`, i due commenti).
+> - **R3 si fa se la foto è più bella**: la tessera piena sotto un'icona di vetro colorata vale su ogni velo e non solo sulla Home girata, che
+>   è anche una regola più semplice da dire. Prima e dopo di `veil-monokai-folder.png`; `PlaneTest` chiede 2,1 anche lì.
+> - **R4 resta scritta** in `estetica.md` coi suoi numeri: riguarda foto molto accese, e il conto cambierebbe anche le Home girate, che
+>   sono già giuste.
+> - Le novità in `docs/releases/v0.6.0.md` le scrive chi unisce le cose piccole: qui no.
+> - Cambiando le placche si rifanno anche `memory` e `memory-long`. Prima delle ultime corse si unisce `origin/main`.
 
 Sei lo sviluppatore di myGlass. Leggi prima `.claude/compiti/comune.md`, `CLAUDE.md` (il vetro sopra una foto, `clearOver`, la Home
 girata, come sta un widget sulla Home) e `.claude/compiti/estetica.md`, capitoli 1, 2 e 9.
