@@ -992,9 +992,10 @@ Difetti noti:
       Widget e l'editor, un'icona trascinata; e quello che ogni tema dà al telefono: blocco schermo, impostazioni rapide,
       Impostazioni.
   - Nei risultati del debug le foto dei gruppi stanno tutte insieme (due con lo stesso nome fanno una corsa rossa), e i testi
-    sono uno per nome, con la parte di ogni gruppo sotto il suo: `crash.txt`, vuoto se myGlass non è mai caduta, `log.txt`,
+    sono uno per nome, con la parte di ogni gruppo sotto il suo: `crash.txt`, vuoto se ogni gruppo è arrivato in fondo
+    e myGlass non è mai caduta, `log.txt`,
     `memory.txt`… In `timings.txt` c'è quanto è durato ognuno: il 26 dicembre 2026 `turned` 10 minuti e mezzo, gli altri da
-    5 a 9, e la corsa intera 13 (con un emulatore solo erano 41). Un gruppo è pensato per 17 minuti al massimo, e oltre la
+    5 a 9, e la corsa intera 13 (con un emulatore solo erano 40). Un gruppo è pensato per 17 minuti al massimo, e oltre la
     corsa avvisa: le foto che vengono dopo vanno in uno nuovo, una funzione di `preview.sh` col suo nome in `groups`.
   - Una Preview per ramo: una nuova ferma solo quella in corso dello stesso ramo. I risultati vanno su
     `ci/preview-<ramo>`, riscritto a ogni corsa, anche da quella di un gruppo solo; nel nome del ramo ogni carattere
@@ -1375,7 +1376,8 @@ Difetti noti:
       era aperto e se ne fa un altro, una volta sola, e l'esito lo dice: due di fila no, o un posto che ne vuole due
       passerebbe. Senza la cartella o il widget dell'altra app è `not seen`).
   - Nei risultati della release `checks.txt`, `crash.txt` (vuoto se myGlass non è mai caduta) e `timings.txt` sono di
-    tutti i gruppi, con le foto accanto. Nella cartella di ogni gruppo ci sono i file che ogni emulatore ha per sé:
+    tutti i gruppi, con le foto accanto. In `crash.txt` c'è qualcosa anche quando un gruppo non è arrivato in fondo, o myGlass
+    si è bloccata. Nella cartella di ogni gruppo ci sono i file che ogni emulatore ha per sé:
     `log.txt`, quello che Android ha scritto di myGlass, e quello che scrive chi disegna per le app (etichetta `HWUI`,
     tranne i fotogrammi in ritardo: con Android 15 Skia dice lì quello che non gli riesce; visto per una foto che non
     si legge, non per uno shader che la scheda grafica rifiuta. Una quarantina di righe per gruppo sono le due che ogni
