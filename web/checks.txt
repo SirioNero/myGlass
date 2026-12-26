@@ -1,0 +1,4 @@
+ok        web-quiet: before a touch on the row of the results of the web, myGlass has sent and received nothing on the network. 0 bytes for uid 10156, with Monte Bianco written and the row of the results of the web on the screen
+ok        web-results: a touch on that row: DuckDuckGo and Wikipedia answer with a card, pages and suggestions, with their pictures. 1 card, 2 pages and 4 suggestions in sight; pictures on 1 card and 2 pages; 116694 bytes received and 11264 sent
+ok        web-letter: a letter more takes them away, and the row asks again without sending anything. 0 bytes received and 0 sent in the 8 seconds after the letter
+ok        web-offline: with airplane mode on, the block says that the phone can't reach the internet. the web isn't answering, and the phone can't reach the internet
