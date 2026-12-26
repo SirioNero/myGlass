@@ -1,5 +1,18 @@
 # Compito: un tema scuro sopra una foto, e gli ultimi disordini
 
+> **Dal coordinatore, 26 dicembre, 00:25 UTC, per chi corregge `feature/dark-veil`.** Ho letto tutto il codice fino a 5137526a e guardato gli
+> otto fogli: la sera è molto più pulita, la regola in un punto solo (`veilOver`) va bene così.
+> - **La ricerca a tutto schermo adesso è in `main`** (a91bd228). Unendolo, i cinque file che si toccano sono già risolti in
+>   `/tmp/claude-0/s/152947695241/scratchpad/dark-veil/focus-next/` (`CLAUDE.md`, `CoverTest.kt`, `PlaneTest.kt`, `Theme.kt`, `preview.sh`):
+>   si guardano, non si copiano a occhi chiusi, perché tutti e due i rami possono essere andati avanti. In `home/Library.kt` chi chiama
+>   `darkBehind` legge `cover` e `tint` dal `Veil`. Del `README.md` si tiene quello di `main`. Dopo l'unione vanno riguardate le foto
+>   della ricerca di sera (`turned-*-focus*`, `focus-dark*`), che nessuno ha ancora visto col velo nuovo.
+> - **Azzurro o bianco** (il tema Chiaro sopra una foto scura, 497e81f9): **resta l'azzurro**. Col bianco, nella notte con la lampada,
+>   l'anello della batteria restava blu scuro e non si leggeva; e una Home dove tutto è bianco è più spenta di quella che l'utente
+>   ha scelto. Si torna al bianco solo se il direttore artistico porta una foto in cui l'azzurro è peggio, e allora si scrive qui sotto.
+> - `feature/undo` e `feature/small-looks` toccano `home/SizeFrame.kt`, `home/GuestTile.kt` e `ui/LookScreen.kt`: a unirli pensa chi fa
+>   `feature/small-things`, dopo. Qui non serve fare niente.
+
 Sei lo sviluppatore di myGlass. Leggi prima `.claude/compiti/comune.md`, `CLAUDE.md` (il vetro sopra una foto, `clearOver`, la Home
 girata, come sta un widget sulla Home) e `.claude/compiti/estetica.md`, capitoli 1, 2 e 9.
 

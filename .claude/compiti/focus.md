@@ -944,7 +944,8 @@ va bene così.
 - **Il buco noto da chiudere**: tirando di nuovo giù la Home entro circa 350 ms dalla chiusura la ricerca arriva senza tastiera. È il dito che
   aspetta, descritto nel motore: il controllo lo prova, due volte di fila.
 - Quanto è scura la Home dietro la ricerca non è più un numero di `Motion` (`VEIL` e `VEIL_LIGHT` non ci sono più): lo dice `darkBehind` in
-  `glass/Cover.kt` (8% su uno sfondo chiaro; 34% su uno scuro, o 12% dove il vetro della Home copre dal 40% in su). Il viaggio lo porta da 0 a
+  `glass/Cover.kt` (8% su uno sfondo chiaro; su uno scuro 34%, o 12% dove il velo della Home toglie quasi un quarto della luce che ha metà della foto,
+  `Backdrop.half`: non quanto copre). Il viaggio lo porta da 0 a
   quello, qualunque sia. `FIELD_THERE`, `Sheet.pulled` e i pezzi di `fieldComes` e di `UnderField` per `From.Above` se ne vanno come scritto;
   `strayTouches`, `twice`, `untaken`, `KeyboardGone` ed `Extent` restano.
 - **Altri rami toccano gli stessi file**: `feature/undo` ha la barra della Home in modifica (`EditBar`, in `HomeScreen.kt`) e
@@ -961,7 +962,8 @@ mano (`scratchpad/art-focus/out/`): A1–A7 si correggono come dice lui. Le scel
 - Insieme ad A1 e A5, perché è la stessa intestazione: **il titolo «Sul web» se ne va** (sotto c'è una riga sola, che lo dice già), e sopra il
   gruppo che segue «Mostra altri» ci sono 8 dp invece di 20. Se nello script costa troppo, resta alla tappa 2, e lo si scrive.
 - **A2**: prima la foto che manca (Chiaro sopra il tramonto, aperta da «Cerca», con qualcosa di scritto e col menu di un'app), poi la regola:
-  8% su uno sfondo chiaro; su uno scuro 34%, o 12% dove il vetro della Home copre dal 40% in su. `Theme.veils` in `feature/dark-veil` diventa un
+  8% su uno sfondo chiaro; su uno scuro 34%, o 12% dove il vetro della Home copre dal 40% in su (poi, in 9377c123: dove toglie quasi un quarto
+  della luce di metà della foto, perché una lampada nella notte vuole un velo spesso sopra una foto quasi nera). `Theme.veils` in `feature/dark-veil` diventa un
   `Veil?`: chi unisce legge `cover`.
 - **A3**: l'icona dell'app Impostazioni del telefono, piatta, e un ingranaggio nostro dove non c'è.
 - **A4**: il velo della riga in evidenza è il 6% dove il fondo è chiaro e il 10% dove è scuro, e cambia per questo quello che era scritto qui alle

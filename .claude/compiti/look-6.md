@@ -185,3 +185,25 @@ Il direttore artistico ha guardato le 285 icone vecchie vere di F-Droid disegnat
   tutte e cinque le forme e in tre grandezze: il foglio prima e dopo è la sua prova. Le 285 icone e il banco che le disegna col codice
   vero sono in `scratchpad/apps-fix/tools/`, `scratchpad/art-apps/tools/` e `scratchpad/review/apps-work/`.
 - Le prove con le app vere sono i gruppi `apps…` del ramo `try/real-apps` (o di `main`, quando ci saranno).
+
+## Riunire i tre rami (`feature/small-things`)
+
+Si fa quando `feature/undo`, `feature/small-looks` e `feature/real-apps-fixes` sono corretti e il velo di sera (`feature/dark-veil`) è in
+`main`. Lo fa uno sviluppatore solo; poi lo rileggono un revisore e il direttore artistico. Il ramo nasce da `origin/main`, e i tre si
+uniscono in quest'ordine: `undo`, `small-looks` (porta anche le prove con le app vere), `real-apps-fixes`. Gli stessi file sono già stati
+uniti per prova: i risultati sono in `/tmp/claude-0/s/152947695241/scratchpad/small-looks/join/resolved/` (`undo/`, `dark-veil/`), e
+vanno guardati, non copiati a occhi chiusi, perché i rami sono andati avanti.
+
+- **`undo` con `small-looks`.** `home/SizeFrame.kt`: resta la riga di `undo`, con `roundOf(tile, apart)`, e la loro `roundOf` riceve quanto
+  sta fuori la cornice (`APART`, o `ARC_APART` per gli archi): un widget di un'altra app ha il raggio di `guestRound`. Nello script della
+  Preview `along(box, inside, bend)`: i punti sono `along(box, 2, drawn_in + 5)`, gli archi `along(box, 5, drawn_in + 2)`. **Git non lo
+  segnala**: in `home/TileMenu.kt` il buco nell'ombra attorno al widget di un'altra app (`lit`) deve prendere `guestRound`, e non 30 dp.
+- **Con `dark-veil`** (che allora è in `main`): `SizeFrame.kt`, le costanti (`APART` è 5, da `undo`; il filo lì si chiama `FRAME_LINE`) e gli
+  import; `ui/LookScreen.kt`, gli import; tre punti di `home/GuestTile.kt`: la lastra dietro un widget nasce dal `Veil`, col raggio di
+  `guestRound` e con la fascia che si perde (`Tone.lost`).
+- **Con la ricerca** (che è in `main`): `CLAUDE.md` e `preview.yml`; con le fonti, se ci sono già, anche `preview-release.py`. L'alone dei
+  nomi è `Theme.halo` anche nella ricerca (`search/Results.kt`), che nessuno dei tre poteva toccare: qui sì.
+- In `CLAUDE.md` e in `estetica.md` si tengono le due parti, e si rileggono: due frasi che dicono la stessa cosa diventano una.
+- **Prove, una volta sola, sul codice unito**: Build; tutta la release con Android 15 e con Android 17; i gruppi `apps apps-menus
+  apps-widgets apps-sizes apps-offers` con tutti e due; tutto il debug. Fogli in `scratchpad/small-things/fogli/`: il menu di un'icona e di un
+  widget di un'altra app, la cornice attorno a tutti e due, la Home di sera, la ricerca. Le novità vanno in `docs/releases/v0.6.0.md`.
