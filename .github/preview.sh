@@ -174,345 +174,47 @@ focuses() {
   adb shell "run-as $app rm no_backup/opened.json"
   chosen "$before"
 }
-looks() {
-  local theme try
-  python3 .github/photo.py > photo.png
-  adb shell "run-as $app sh -c 'mkdir -p files/photos; cat > files/photos/one.png'" < photo.png
-  adb shell "run-as $app sh -c 'cd files/photos; cp one.png two.png'"
-  # Not from the standard input, which adb would read.
-  while read -r -u 3 theme what; do
-    chosen "$what"
-    show --es theme $theme; shot laid-home-$theme 4
-    show --es theme $theme --es screen look; sleep 2
-    swipe 540 1900 540 500 1500; shot look-more-$theme 2
-    reach Regola; shot laid-$theme 4
-    ui tap Fine; sleep 2
-    swipe 540 1900 540 500 1500; shot look-end-$theme 2
-    adb shell input keyevent KEYCODE_HOME; sleep 1
-  done 3<<'CHOSEN'
-paper {"photos": {"paper": "one.png"}, "lays": {"one.png": {"x": 0.7, "zoom": 1.2, "blur": 0.35, "dark": 0.55}}, "iconShape": "circle"}
-dark {"photos": {}, "lays": {"dark": {"x": 0.3, "y": 0.35, "zoom": 1.8}}, "iconShape": "drop"}
-amber {"photos": {"amber": "two.png"}, "lays": {"two.png": {"x": 0.28, "blur": 0.7}}, "iconShape": "hexagon"}
-CHOSEN
-  # The light theme over the same photo, as it is and then made dark: there the pane that a widget needs is a veil with the
-  # white writing of that Home on it, and not a white sheet, which would be the brightest thing there. And a dark theme
-  # over the dark one: its own glass, written on in white too, and not a white veil.
-  chosen '{"photos": {"light": "one.png", "dark": "one.png"}, "lays": {}, "iconShape": "squircle"}'
-  show --es theme light; shot laid-home-light 4
-  chosen '{"lays": {"one.png": {"dark": 0.3}}}'
-  show --es theme light; shot laid-home-light-dark 4
-  # And the page where that photo is laid: the icons on it are those of the Home that it has turned, on the plate they have there.
-  show --es theme light --es screen look; sleep 2
-  reach Regola; shot laid-light-dark 4
-  ui tap Fine; sleep 2; adb shell input keyevent KEYCODE_HOME; sleep 1
-  show --es theme dark; shot laid-home-dark-dark 4
-  # A Home that the photo behind it has turned, a light theme over a dark one or a dark theme over a light one: what lies
-  # on it is written as the names of the apps are, and what covers it as the theme is. With a folder, a large one and one
-  # in the dock, and a widget whose file wants glass whatever the wallpaper: as it is, with a folder open, the list of the
-  # apps, what is found there, and the Home being changed. Then the page of the widgets and the editor of one, where a
-  # widget is seen as it is on that Home, on the plane of the theme and over that wallpaper.
-  local first name with
-  first=$(adb shell cat $settings)
-  adb shell "run-as $app sh -c 'cat > files/photos/light.webp'" < app/src/main/assets/wallpapers/light.webp
-  # In the last all is dark but for a lamp right behind the way into search, which has to be read over it as well.
-  python3 .github/photo.py lamp > lamp.png
-  adb shell "run-as $app sh -c 'cat > files/photos/lamp.png'" < lamp.png
-  while read -r -u 3 name theme with; do
-    chosen "$(python3 -c '
+
+# Only for looking at the way of the search: under a finger that stands still, so many dp after the 8 that make it a stroke.
+up() { local name=$1 far points=(); shift; for far in "$@"; do points+=("540,$(python3 -c "print(900 + 21 + round($far * 2.625))")"); done; carry $name-up 540,900 "${points[@]}"; }
+down() { local name=$1 far points=(); shift; for far in "$@"; do points+=("540,$(python3 -c "print(231 + 21 + round($far * 2.625))")"); done; carry $name-down 540,231 "${points[@]}"; }
+way() {
+  local name=$1 ups=$2 downs=$3
+  shot $name-home 3
+  up $name $ups; shot $name-open 2.5
+  [ -n "$downs" ] && down $name $downs
+  sleep 1; adb shell input keyevent KEYCODE_HOME; shot $name-back 2.5
+}
+before=$(adb shell cat $settings)
+opened "$before"
+python3 .github/photo.py > photo.png
+adb shell "run-as $app sh -c 'mkdir -p files/photos; cat > files/photos/one.png'" < photo.png
+chosen '{"photos": {"light": "one.png"}, "lays": {}}'
+show --es theme light; sleep 4
+way photo "1 6 12 18 25 37 50 75 100 125 150 175 199" "1 50 104 200 350 520 560 600 640 670 690"
+chosen '{"photos": {}}'
+for theme in light dark paper; do
+  show --es theme $theme; sleep 3
+  way $theme "1 12 25 50 100 150 175 199" "1 50 350 520 600 670 690"
+done
+chosen "$(python3 -c '
 import json, sys
-home = json.loads(sys.argv[1])["home"]
-widgets = [tile for tile in home["tiles"] if tile.get("widget")]
-apps = [tile["app"] for tile in home["tiles"] if tile.get("app")]
-widgets[1]["widget"]["base"] = {"ground": "glass"}
-home["tiles"] = widgets + [
-    {"id": "small", "folder": {"apps": apps[:5], "name": "Insieme"}, "row": 4},
-    {"id": "large", "folder": {"apps": apps, "name": "Grande"}, "col": 2, "row": 4, "w": 2, "h": 2},
-] + [{"id": f"app-{at}", "app": app, "col": col, "row": row} for at, (app, col, row) in enumerate(zip(apps[5:], (1, 0, 1), (4, 5, 5)))]
-home["dockFolders"] = {"docked": {"apps": [home["dock"][1], *apps[:3]]}}
-home["dock"][1] = "folder:docked"
-print(json.dumps(json.loads(sys.argv[2]) | {"home": home}))' "$first" "$with")"
-    show --es theme $theme; shot turned-$name 4
-    ui tap Insieme; shot turned-$name-folder 3
-    adb shell input keyevent KEYCODE_HOME; sleep 2
-    pull turned-$name-list 540 1500 540 500 1500
-    ui tap "Cerca app e altro"; sleep 1.5; adb shell input text "ca"; shot turned-$name-found 2
-    adb shell input keyevent KEYCODE_HOME; sleep 2
-    # The search alone, which is the only one that darkens the wallpaper, behind its glass and behind the names of the apps.
-    pull turned-$name-focus 540 900 540 1700 1500
-    adb shell input text "ca"; shot turned-$name-focus-found 2
-    if [[ $name = light* ]]; then
-      # With the menu of the first app that it has found over it.
-      swipe 170 546 170 546 4000; shot turned-$name-focus-menu 1.5
-      adb shell input keyevent KEYCODE_BACK; sleep 1
-    fi
-    adb shell input keyevent KEYCODE_HOME; sleep 2
-    show --es theme $theme --es screen edit; shot turned-$name-edit 3
-    adb shell input keyevent KEYCODE_HOME; sleep 1
-    show --es theme $theme --es screen gallery; shot turned-$name-gallery 4
-    adb shell input keyevent KEYCODE_HOME; sleep 1
-    show --es theme $theme --es screen editor; shot turned-$name-editor 4
-    adb shell input keyevent KEYCODE_HOME; sleep 1
-  done 3<<'TURNED'
-light light {"photos": {"light": "one.png"}, "lays": {}}
-light-dark light {"photos": {"light": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}
-paper paper {"photos": {"paper": "one.png"}, "lays": {}}
-paper-dark paper {"photos": {"paper": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}
-dark dark {"photos": {"dark": "light.webp"}, "lays": {}}
-lamp light {"photos": {"light": "lamp.png"}, "lays": {}}
-TURNED
-  chosen "$(python3 -c 'import json, sys; print(json.dumps({"home": json.loads(sys.argv[1])["home"], "photos": {}, "lays": {}}))' "$first")"
-  # The same two over the wallpaper of the theme, with the widgets of the other apps and the choice of an app for a widget.
-  for theme in dark paper; do
-    show --es theme $theme --es screen gallery; shot gallery-$theme 4
-    ui tap "Dalle tue app"; shot gallery-apps-$theme 3
-    adb shell input keyevent KEYCODE_HOME; sleep 1
-    show --es theme $theme --es screen editor; shot editor-$theme 4
-    ui tap App; shot editor-apps-$theme 3
-    adb shell input keyevent KEYCODE_HOME; sleep 1
-  done
-  # The cards that are closed until they are touched, where white knobs are on white panels. With its sliders moved the
-  # card of the glass says so, and is told by that from the icons of glass, which have its name.
-  chosen '{"photos": {}, "lays": {}, "iconShape": "square", "tunings": {"paper": {"frost": 0.7}}}'
-  show --es theme paper --es screen look; sleep 2
-  unfold "A modo tuo" Trasparenza; shot look-glass 3
-  unfold "Tutto in un file" Esporta; shot look-copy 3
-  unfold "Scambia temi" Condividi; shot look-exchange 3
-  adb shell input keyevent KEYCODE_HOME; sleep 1
-  show --es theme light; shot shape-light 3
-  # The icons in a widget have the same shape: for two pictures the first widget of the Home has the apps of the dock in it.
-  local before
-  before=$(adb shell cat $settings)
-  chosen "$(python3 -c '
-import json, sys
-home = json.loads(sys.argv[1])["home"]
-widget = next(tile["widget"] for tile in home["tiles"] if tile.get("widget"))
-widget["parts"] = [{"kind": "app", "app": app, "x": 0.1 + at % 2 * 0.45, "y": 0.1 + at // 2 * 0.45, "w": 0.35, "h": 0.35} for at, app in enumerate(home["dock"])]
-print(json.dumps({"home": home, "iconShape": "drop"}))' "$before")"
-  show --es theme light; shot shape-widget-light 3
-  show --es theme paper; shot shape-widget-paper 3
-  # On a Home that a photo has turned they go with it, as the icons beside the widget do.
-  chosen '{"photos": {"paper": "one.png"}}'
-  show --es theme paper; shot shape-widget-paper-dark 4
-  # And so have the apps that the search finds, and those opened more, which are there before anything is written.
-  opened "$before"
-  chosen "$(python3 -c 'import json, sys; print(json.dumps(json.loads(sys.argv[1]) | {"iconShape": "drop", "photos": {}}))' "$before")"
-  show --es theme light; sleep 2
-  pull shape-most 540 900 540 1700 1500
-  adb shell input text "ca"; shot shape-found 2
-  adb shell input keyevent KEYCODE_HOME; sleep 1.5
-  chosen "$before"
-  # A light theme over a dark picture and a dark one over a bright picture: each over the wallpaper of the other, as a
-  # photo. With its slider moved by nothing that is seen the glass covers as the theme says, which is the picture
-  # before; by itself, as much as it takes to read. The frost makes the card say that it was changed (see above).
-  local other
-  while read -r -u 3 theme other; do
-    as_photo $other
-    chosen '{"photos": {"'$theme'": "'$other.webp'"}, "iconShape": "squircle", "tunings": {"'$theme'": {"clear": 0.501}}}'
-    show --es theme $theme; shot read-$theme-before 4
-    chosen '{"tunings": {"'$theme'": {"frost": 0.51}}}'
-    show --es theme $theme; shot read-$theme-after 4
-    show --es theme $theme --es screen look; shot read-$theme-cards 3
-    unfold "A modo tuo" Trasparenza; shot read-$theme-look 3
-    adb shell input keyevent KEYCODE_HOME; sleep 1
-  done 3<<< $'light dark\ndark light'
-  # With letters and display as large as Android makes them: the bar of the Home that is being changed, whole on a screen
-  # that is 320 dp wide now, and the top of Look.
-  adb shell "settings put system font_scale 2.0; wm density 540"; sleep 3
-  show --es theme dark --es screen edit; shot edit-large 4
-  adb shell input keyevent KEYCODE_HOME; sleep 2
-  show --es theme dark --es screen look; shot look-large 4
-  # There the card that lays the wallpaper is taller than its place: what is chosen scrolls, and the button that takes it
-  # back is always in sight under it, whole, as is the one that ends over it.
-  # The page is much longer, too: the card of the wallpaper is some screens down.
-  for try in $(seq 8); do ui has Regola > /dev/null && break; swipe 540 2000 540 700 1500; sleep 1; done
-  reach Regola; shot laid-large 4
-  # Beside the name of a slider, which is among what scrolls: the button isn't.
-  swipe 900 1590 900 700 1500; swipe 900 1590 900 700 1500; shot laid-large-end 2
-  adb shell input keyevent KEYCODE_HOME; sleep 1
-  adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
-  chosen '{"photos": {}, "tunings": {}}'
-}
-if [ "$ONLY" = look ]; then
-  looks
-  adb logcat -d -b crash > $out/crash.txt
-  # Not what AppsFilter says: 260 lines with the name of myGlass each time it starts, and the last 300 were those. Nor
-  # what Android says of the APKs of other apps that it has done with, a line for each: a fifth of what was left.
-  # Of AndroidRuntime only what went wrong: each command of adb writes five lines with that tag, a third of the 300.
-  # HWUI is the tag of what draws for an app, and of what Skia says through it when it can't do something (not its I:
-  # the frames that came late).
-  adb logcat -d | grep -E "myGlass|myglass| E AndroidRuntime| F AndroidRuntime|RuntimeShader| D HWUI *:| W HWUI *:| E HWUI *:" | grep -vE "AppsFilter|ApkAssets:" | tail -300 > $out/log.txt
-  adb shell pidof $app > $out/alive.txt
-  exit 0
-fi
-for theme in light dark monokai; do
-  show --es theme $theme
-  shot home-$theme 4
-done
-weigh "the Home, after three themes"
-
-# The themes after the first three: the Home, the list of apps, the search and Look of each, and no more, so that one
-# added tomorrow is in the pictures without making them much longer. ONLY=themes stops here.
-others=$(ls app/src/main/assets/themes | sed -n 's/\.json$//p' | grep -vxE 'light|dark|monokai')
-for theme in $others; do
-  show --es theme $theme; shot home-$theme 4
-  pull library-$theme 540 1500 540 500 1500
-  adb shell input keyevent KEYCODE_HOME; sleep 2
-  found focus-$theme
-  show --es theme $theme --es screen look; shot look-$theme 3
-  adb shell input keyevent KEYCODE_HOME; sleep 1
-done
-# Their cards in Look are to the right of the first three: the row, a screen at a time, with the first of them
-# chosen; then the last one is chosen with a finger, by its name, as a person would.
-row=($others)
-if [ ${#row[@]} -gt 0 ]; then
-  show --es theme ${row[0]} --es screen look; sleep 3
-  for part in $(seq 2 $(( (${#row[@]} + 1) / 2 + 1 ))); do swipe 1000 650 80 650 1500; shot look-row-$part 2; done
-  ui tap "$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["name"]["it"])' app/src/main/assets/themes/${row[-1]}.json)"
-  shot look-row-chosen 3
-  adb shell input keyevent KEYCODE_HOME; sleep 1
-fi
-weigh "after the Home, the list of the apps, the search and Aspetto of every other theme"
-if [ "$ONLY" = themes ]; then
-  adb logcat -d -b crash > $out/crash.txt
-  adb shell pidof $app > $out/alive.txt
-  exit 0
-fi
-
-show --es theme dark
-pull library 540 1500 540 500 1500
-adb shell input keyevent KEYCODE_HOME; shot home-back 2
-pull library-long 540 1900 540 300 2500
-adb shell input keyevent KEYCODE_HOME; sleep 3
-# Quick, and once: a stroke that the phone tells late, all in one event, opens the list like any other.
-swipe 540 1500 540 900 400; shot library-short 2.5
-ui tap "Cerca app e altro" "Search apps and more"; sleep 1.5; adb shell input text "se"; shot library-typed 1.5
-adb shell input keyevent KEYCODE_HOME; shot home-back 2
-sleep 1.5
-# What a finger has in its hand, half way: the list goes with it for 840 pixels, after the 21 that make a touch a
-# scroll. Left past the middle it goes on alone, pulled away by its apps and left near the Home it goes. The search
-# comes down in 525. The second stop is where the Home has gone and the list has not come yet.
-carry library-pull 540,1500 540,1350 540,1269 540,1180 540,850; shot library-pulled 2.5
-carry library-away 540,900 540,1130 540,1630; shot library-gone 2.5
-# While the Home is edited it has one page more. From beside its buttons, where there is nothing to carry away, and not
-# from the edge of the screen, where Android's way back is. And before the search is pulled down, not after it: this
-# finger is where the keyboard of the search was, and here Android takes the window of the keyboard away from two to
-# four seconds after it stops drawing it. A finger that comes down there meanwhile is the keyboard's: myGlass never
-# hears of it, the page stays where it is, and only Android's log says why ("Touched window was removed: ...
-# InputMethod").
-show --es theme dark --es screen edit
-carry page-turn 985,2026 700,2026 400,2026; shot page-turned 2.5
-adb shell input keyevent KEYCODE_HOME; sleep 3
-carry search-pull 540,900 540,1000 540,1200; shot search-pulled 2.5
-adb shell input keyevent KEYCODE_HOME; sleep 1.5
-weigh "after the list of the apps, a page turned while the Home is edited, and the search, opened and closed"
-# Ten seconds of the Home measured: the word that says so, the list opened and closed meanwhile, and the numbers once
-# the page is back by itself. At a frame a second they say nothing of how fluid it is, but the work is that of a phone.
-# The emulator has no graphics card, and Android counts no memory of pictures there: the page is told a number, as large
-# as one that a phone has shown, so that the line of what myGlass does not keep is in the picture too. The theme comes
-# first: the page counts as it opens, and the wallpaper of the theme before would be counted with this one.
-show --es theme monokai; sleep 3
-show --es screen measures --ei graphics 582; shot measures 3
-ui tap "Registra 10 secondi" "Record 10 seconds"; shot measuring 2
-swipe 540 1500 540 700 800; sleep 1; adb shell input keyevent KEYCODE_HOME
-for try in $(seq 10); do ui has "Registra 10 secondi" "Record 10 seconds" > /dev/null && break; sleep 1; done
-shot measured 2
-weigh "on the page of the measures"
-adb shell input keyevent KEYCODE_HOME; sleep 1.5
-focuses
-if [ "$ONLY" = library ]; then
-  adb logcat -d -b crash > $out/crash.txt
-  exit 0
-fi
-pull search-open 540 900 540 1700 1500; adb shell input text "ca"; shot search 2
-adb shell input keyevent KEYCODE_HOME; sleep 1.5
-ui hold Impostazioni Settings; shot menu 1.5
-adb shell input keyevent KEYCODE_BACK; sleep 1
-show --es theme monokai --es screen edit; shot edit 2
-adb shell input keyevent KEYCODE_HOME; sleep 1
-
-for theme in light dark monokai; do
-  show --es theme $theme --es screen look; shot look-$theme 3
-  adb shell input keyevent KEYCODE_HOME; sleep 0.6
-done
-looks
-
-show --es theme light --es screen gallery; shot gallery 3
-# The page stops at the same point in every run, with no name cut by its edges: it is one of the pictures of the README.
-carry gallery-more 540,1900 540,1200 540,579; shot gallery-more 2
-adb shell input keyevent KEYCODE_HOME; sleep 1
-
-# The editor: a part touched, dragged, a new one added, saved on the Home.
-show --es theme monokai --es screen editor; shot editor 3
-adb shell input tap 420 560; shot editor-part 1.5
-swipe 420 560 560 640 600; shot editor-dragged 1.2
-adb shell input keyevent KEYCODE_BACK; sleep 1
-ui tap Anello Ring; shot editor-ring 1.5
-ui tap Salva Save; shot editor-saved 2.5
-
-# Dragging on the Home: the first icon to another place, after holding it. The finger is one event at a time: down,
-# and still for longer than a long press takes even at a frame a second; then on its way in steps, there for a
-# moment, and up. An icon that was dropped leaves the Home being edited, with its buttons. If it is not so the finger
-# tries once more, and if not even then there is no picture of a Home on which nothing moved: dragged.txt says what
-# was on the screen instead. It has a line also for a first try that failed.
-drag() {
-  local steps=8 step events="input motionevent DOWN $1 $2; sleep 4"
-  for step in $(seq $steps); do
-    events="$events; input motionevent MOVE $(($1 + ($3 - $1) * step / steps)) $(($2 + ($4 - $2) * step / steps))"
-  done
-  adb shell "$events; input motionevent MOVE $3 $4; sleep 0.5; input motionevent UP $3 $4"
-}
-for try in 1 2; do
-  show --es theme light
-  adb shell input keyevent KEYCODE_HOME; sleep 1
-  drag 160 1480 900 1980; sleep 2
-  if said=$(ui has Fine Done); then
-    shot dragged 1
-    break
-  fi
-  echo "dragged, try $try: the Home is not being edited after the icon was held, moved and dropped. On the screen: $said" | tee -a $out/dragged.txt
-done
-adb shell input keyevent KEYCODE_HOME; sleep 1
-
-# The whole phone: the wallpaper given to Android, then its colours outside myGlass.
-wall() {
-  adb shell am start -W -a android.service.wallpaper.CHANGE_LIVE_WALLPAPER --ecn android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT $app/io.github.sirionero.myglass.system.GlassWallpaper
-  shot wallpaper-ask 5
-  ui tap "Set wallpaper" "Apply" "Imposta sfondo"; sleep 2; shot wallpaper-where 1
-  ui tap "Home and lock screens" "Home screen and lock screen" "Home & lock screens" "Set"; sleep 1
-  ui tap "Set" "Apply"; sleep 3
-}
-wall
-adb shell locksettings set-disabled false
-adb shell dumpsys wallpaper | head -60 > $out/wallpaper.txt
-for theme in light dark monokai; do
-  adb shell cmd uimode night $([ $theme = light ] && echo no || echo yes) > /dev/null
-  show --es theme $theme; shot home-again-$theme 5
-  # Android takes the new colours when the screen goes off.
-  adb shell input keyevent KEYCODE_SLEEP; sleep 6; adb shell input keyevent KEYCODE_WAKEUP; shot system-lock-$theme 6
-  adb shell wm dismiss-keyguard; sleep 3
-  adb shell cmd statusbar expand-settings; shot system-quick-$theme 3
-  adb shell cmd statusbar collapse; sleep 1
-  adb shell am start -W -a android.settings.SETTINGS > /dev/null; shot system-settings-$theme 4
-  adb shell am force-stop com.android.settings
-  adb shell input keyevent KEYCODE_HOME; sleep 1
-done
-# What each of the other themes gives the phone: its wallpaper on the lock screen, its colours in the quick settings
-# and in Settings. Android paints only the hue of the first colour, and pale: two themes can look alike here that
-# don't on the Home.
-for theme in $others; do
-  adb shell cmd uimode night $(grep -q '"dark": *true' app/src/main/assets/themes/$theme.json && echo yes || echo no) > /dev/null
-  show --es theme $theme; sleep 5
-  adb shell input keyevent KEYCODE_SLEEP; sleep 6; adb shell input keyevent KEYCODE_WAKEUP; shot system-lock-$theme 6
-  adb shell wm dismiss-keyguard; sleep 3
-  adb shell cmd statusbar expand-settings; shot system-quick-$theme 3
-  adb shell cmd statusbar collapse; sleep 1
-  adb shell am start -W -a android.settings.SETTINGS > /dev/null; shot system-settings-$theme 4
-  adb shell am force-stop com.android.settings
-  adb shell input keyevent KEYCODE_HOME; sleep 1
-done
-
+saved = json.loads(sys.argv[1])
+home = saved["home"]
+app = next(tile for tile in home["tiles"] if tile.get("app"))
+home["tiles"] += [dict(app, id="two", page=1, col=0, row=0), dict(app, id="three", page=2, col=0, row=0)]
+print(json.dumps({"home": home}))' "$before")"
+show --es theme light; sleep 3
+way pages "1 6 12 25 50 199"
+chosen "$before"
+adb shell cmd locale set-app-locales $app --user 0 --locales iw-IL; sleep 3
+show --es theme light; sleep 3
+way mirrored "1 12 25 50 100 199"
+adb shell cmd locale set-app-locales $app --user 0 --locales it-IT; sleep 3
+adb shell "settings put system font_scale 2.0"; sleep 3
+show --es theme light; sleep 4
+way large "1 12 25 50 100 199"
+adb shell "settings put system font_scale 1.0"; sleep 2
 adb logcat -d -b crash > $out/crash.txt
-adb logcat -d | grep -E "myGlass|myglass| E AndroidRuntime| F AndroidRuntime|RuntimeShader| D HWUI *:| W HWUI *:| E HWUI *:" | grep -vE "AppsFilter|ApkAssets:" | tail -300 > $out/log.txt
-adb shell dumpsys gfxinfo $app | head -40 > $out/gfx.txt
-adb shell pidof $app > $out/alive.txt
+adb logcat -d | grep -E "myGlass|myglass| E AndroidRuntime| F AndroidRuntime|RuntimeShader" | grep -vE "AppsFilter|ApkAssets:" | tail -300 > $out/log.txt
 exit 0
