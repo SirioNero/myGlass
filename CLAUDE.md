@@ -1286,9 +1286,10 @@ Difetti noti:
       17 dice di avere una tastiera fisica, e quella di Android lì è solo una striscia: questo gruppo la chiede intera
       (`show_ime_with_hard_keyboard`).
     - `focus-seen`, la strada tra «Cerca» e il campo: `focus-moves` (la pagina Misure registra mentre la ricerca si apre e si
-      chiude, prima con un tocco e poi sotto un dito: la Home non si ricompone, non nasce nessuno shader, e si disegna al più
-      un vetro per fotogramma, quello che va, `ON_ITS_WAY`; poi le foto, con Android venti volte più lento:
-      `focus-moves-opens-1…9.png`, `focus-moves-closes-1…5.png` e, toccata di nuovo mentre torna,
+      chiude, prima con un tocco e poi sotto un dito: la Home non si ricompone, non nasce nessuno shader, e a ogni passo si
+      disegna un vetro solo, quello che va, `ON_ITS_WAY`. Aperta con un tocco, per una decina di fotogrammi sono due: anche il
+      tasto, che non si vede già più, mentre torna alla misura che ha senza un dito sopra. Poi le foto, con Android venti volte
+      più lento: `focus-moves-opens-1…9.png`, `focus-moves-closes-1…5.png` e, toccata di nuovo mentre torna,
       `focus-moves-again-1…6.png`), `focus-early` (un dito che arriva mentre la ricerca se ne sta andando: se va in su c'è
       l'elenco, se va in giù la ricerca con la sua tastiera, due volte di fila. Con Android sei volte più lento, o il dito
       dell'emulatore arriva tardi; e scende dove non c'era la tastiera, vedi sotto), `focus-closed` (a ricerca chiusa si
