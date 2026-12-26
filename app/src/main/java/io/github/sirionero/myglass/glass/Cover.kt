@@ -5,6 +5,7 @@ import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.Tuning
 import io.github.sirionero.myglass.theme.argbToHex
 import io.github.sirionero.myglass.theme.hexToArgb
+import io.github.sirionero.myglass.theme.photoPlate
 import io.github.sirionero.myglass.theme.tuned
 import io.github.sirionero.myglass.theme.turnedPlates
 import kotlin.math.max
@@ -311,9 +312,11 @@ private const val OVER_PHOTO = 0.12f
  * This theme over a picture that it wasn't drawn for, a photo or its own wallpaper made darker, before anybody asks how much
  * of its glass is read there. Its shadow is black: one of the blue that a light theme casts on its light wallpaper would be a
  * glow on a dark photo. And it is no deeper than [OVER_PHOTO]: a dark theme has one that is seen on its nearly black
- * wallpaper, and around every pane on a photo with some light in it nearly a third of that light would be gone.
+ * wallpaper, and around every pane on a photo with some light in it nearly a third of that light would be gone. What its old
+ * icons lie on is no longer of the colour of that wallpaper either ([photoPlate]).
  */
-fun GlassTheme.overPhoto(): GlassTheme = copy(glass = glass.copy(shadow = "#000000", shade = min(glass.shade, OVER_PHOTO)))
+fun GlassTheme.overPhoto(): GlassTheme =
+    copy(iconPlate = photoPlate, glass = glass.copy(shadow = "#000000", shade = min(glass.shade, OVER_PHOTO)))
 
 /** How much shadow there is at the most on a Home that has a veil and is light. */
 private const val BY_DAY = 0.08f

@@ -123,7 +123,7 @@ class Theme private constructor(
      */
     val tile = if (veil == null || !veil.by.turned || look.iconInk == IconInk.Ink) hint else veil.own.plate
 
-    /** What the old icons lie on: on a Home that isn't turned what they have in the theme, whatever its glass is. */
+    /** What the old icons lie on: on a Home that isn't turned what they have on the pages of this theme too, whatever its glass is. */
     val iconPlates = (if (veil == null || veil.by.turned) look else veil.own.look).iconPlates
 
     /** The glass of a pane as small as an icon, with a lighter shadow ([GlassLook.SMALL]). Worked out once for the theme, and not at every draw. */

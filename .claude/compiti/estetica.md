@@ -208,7 +208,7 @@ Tutte le altezze sono minime: crescono coi caratteri.
 | Cosa | Numeri |
 |---|---|
 | Misura | `minOf(cellW × 0.68, cellH × 0.66, 66 dp)`: 64 dp su uno schermo largo 411; la forma è quella scelta in Aspetto |
-| A colori | un filo di luce solo (2.4% del lato, alfa 96); ombra `shade × 0.35`, sfocata 10 dp, 3 dp più giù; la placca delle icone vecchie è del colore del tema (E10) |
+| A colori | un filo di luce solo (2.4% del lato, alfa 96); ombra `shade × 0.35`, sfocata 10 dp, 3 dp più giù; la placca delle icone vecchie è del colore del tema (E10), e sopra una foto, sotto un tema scuro, quasi grigia come su una Home girata |
 | Di vetro | sullo sfondo un vetro `Pane.Icon` (bordo 3–4 dp, `lift` 12, `drop` 4); su un vetro o su un piano una tessera piatta `ink` 9%, 6% nei temi chiari (E12); il disegno di un'icona vecchia al 64% del lato, in due livelli (E11) |
 | Nome | `Label` 12 Medium, una riga, a 6 dp dall'icona; l'alone in E30 |
 | Cartella chiusa | un vetro e nove mini, senza placchette (E26) |

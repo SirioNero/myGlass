@@ -109,11 +109,11 @@ data class Settings(
     fun frost(theme: String): Float = (tunings[theme] ?: Tuning()).frost
 
     /**
-     * Whether the theme on screen, with a glass that covers more to be [readable] or as it is, is the one to show now.
+     * Whether the theme on screen, as it is over its wallpaper or as a photo makes it ([readable]), is the one to show now.
      * After a change it is still the one before, until the wallpaper of the next is ready.
      */
     fun shows(onScreen: GlassTheme, themes: List<GlassTheme>, dark: Boolean): Boolean =
-        current(themes, dark).copy(glass = onScreen.glass) == onScreen
+        current(themes, dark).copy(glass = onScreen.glass, iconPlate = onScreen.iconPlate) == onScreen
 
     /** The user's picture behind a theme: a file in the app's folder, or null for the theme's own wallpaper. */
     fun photo(theme: String): String? = shared ?: photoOf[theme]

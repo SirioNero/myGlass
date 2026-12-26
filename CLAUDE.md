@@ -396,10 +396,12 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     rimpicciolita più di due volte un'icona della ricerca o un distintivo escono seghettati.
   - Una adattiva tiene i suoi colori fino al bordo. Una vecchia, un disegno con un contorno suo, è a 0,72 del lato su una
     placca (`theme/Plates.kt`, pura, con test): bianca in un tema chiaro, una tinta scura del suo vetro in uno scuro, che
-    il file può dire (`plate`, `docs/THEMES.md`) e che si distingue dal pannello di una cartella aperta, un'altra ancora su
-    una Home girata, più chiara del dock che c'è lì. Dove meno di un quarto del disegno stacca, e dalla parte giusta (il nero
-    sta a quasi 2:1 da un grigio scuro, e lì si perde), la placca è quella opposta. Da una bianca stacca chi è a 1,5:1, da
-    una scura chi è a 2:1: un blu o un rosso su cui si legge il bianco lì non si perde, ma è spento.
+    il file può dire (`plate`, `docs/THEMES.md`) e che si distingue dal pannello di una cartella aperta. Sopra una foto quella
+    scura è un'altra, quasi grigia e più chiara del dock che c'è lì (`photoPlate`, e `turnedPlates` su una Home girata):
+    l'ardesia di Scuro è scelta accanto al suo sfondo, e su un tramonto erano riquadri blu. Scuro e Chiaro lì hanno la stessa, e
+    dal giorno alla sera le icone vecchie sono le stesse immagini. Dove meno di un quarto del disegno stacca, e dalla parte
+    giusta (il nero sta a quasi 2:1 da un grigio scuro, e lì si perde), la placca è quella opposta. Da una bianca stacca chi è a 1,5:1,
+    da una scura chi è a 2:1: un blu o un rosso su cui si legge il bianco lì non si perde, ma è spento.
     Cambiato il tema resta com'era finché non è pronta sulla placca nuova, sulla Home e nei widget: non se ne va e torna.
   - Una vecchia che è già una tessera o un disco di un colore solo non ha placca: il suo colore arriva fino al bordo, e il
     disegno è un quinto più grande (`ownTile` in `apps/Ground.kt`, pura, con test). Non se ha un buco (`noHoles`): un anello, o

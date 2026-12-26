@@ -29,6 +29,7 @@ import io.github.sirionero.myglass.theme.Tuning
 import io.github.sirionero.myglass.theme.argbToHex
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.theme.iconPlates
+import io.github.sirionero.myglass.theme.photoPlate
 import io.github.sirionero.myglass.theme.tuned
 import io.github.sirionero.myglass.theme.turnedPlates
 import io.github.sirionero.myglass.theme.writingOn
@@ -98,8 +99,8 @@ class CoverTest {
     private fun GlassTheme.colourOver(behind: Float): String =
         channels(glass.tint).joinToString("", "#") { "%02X".format(((behind + (it - behind) * glass.cover) * 255).roundToInt()) }
 
-    /** This theme as it was drawn, over a picture that isn't its own: with nothing else to change, its shadow is black there, and faint. */
-    private fun GlassTheme.onPhoto() = copy(glass = glass.copy(shadow = "#000000", shade = min(glass.shade, 0.12f)))
+    /** This theme as it was drawn, over a picture that isn't its own: with nothing else to change, its shadow is black there, and faint, and its old icons are on another plate. */
+    private fun GlassTheme.onPhoto() = copy(iconPlate = photoPlate, glass = glass.copy(shadow = "#000000", shade = min(glass.shade, 0.12f)))
 
     /** How many levels apart two colours are, where they are most. */
     private fun apart(one: String, other: String) = channels(one).zip(channels(other)).maxOf { (a, b) -> kotlin.math.abs(a - b) * 255 }

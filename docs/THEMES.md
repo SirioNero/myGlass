@@ -34,7 +34,7 @@ somebody: **Look > Swap themes** opens it from a file or the clipboard, no build
 | `system` | Up to three colours for the rest of the phone: Android builds its palette from the first (see below) |
 | `icons` | `colour` (the app's own icon) or `glass` (its drawing on a pane) |
 | `iconInk` | What glass icons are drawn with: `ink`, `accent` or `palette` |
-| `plate` | What the old icons lie on where icons have their own colours. Without it, a colour that goes with the glass (see below) |
+| `plate` | What the old icons lie on where icons have their own colours, on the wallpaper of the theme. Without it, a colour that goes with the glass (see below) |
 
 Outside myGlass, Android builds the palette of the whole phone from one colour, the first that myGlass's
 wallpaper gives it. That is, in this order: the accent the user picked by hand; else the most present colour
@@ -81,8 +81,10 @@ the others: with `colour` icons it is drawn at 0.72 of its size on a plate of th
 at the most (as HSL counts them). A step lighter than the dock is right: seen as a tile, and not the brightest thing of the
 Home. Where less than a quarter of a drawing stands out from its plate, by 2 to 1 and lighter than a dark one, by 1.5 to 1
 and darker than a light one, the drawing goes on the other plate: white in a dark theme, the dark one just said in a light
-theme. Over a photo that turns the Home around, a light theme has a plate that is nearly grey there, of a lightness of 0.28,
-and a dark theme a white one. The rules are in `theme/Plates.kt`. One that is a tile or a disc of one colour already, with no
+theme. Over a photo `plate` is left aside, for it was chosen beside the wallpaper of the theme: a dark theme has one that is
+nearly grey there, the hue of `tint` with a lightness of 0.28 and a saturation of 0.06 at the most. So has a light theme where
+the photo turns the Home around, from the hue of `ink`, and a dark one has a white one there. The rules are in
+`theme/Plates.kt`. One that is a tile or a disc of one colour already, with no
 hole in it, has no plate: that colour goes on to the edge. Nor has a tile that shades, has a frame or is a picture: it is made
 as large as the shape (`apps/Ground.kt`).
 
