@@ -1420,9 +1420,8 @@ Difetti noti:
       su un ramo di prova: con uno sfondo tenuto apposta `memory-second` dice 4 immagini e 20,1 MB dove erano 2 e 10,0;
       senza `onDispose` in `AppIcon`, e con le icone della notte tolte apposta, `memory-away` 41 icone dove erano 27 prima
       di provare il tema, e `memory-follow` 38 dove erano 43 (la riga `myGlass keeps` conta le immagini vive); e
-      `memory-follow` con una Home che resta di giorno. `memory` dura da 7 a 9 minuti e `memory-long` da 8 a 11. In una
-      corsa intera `memory.txt` è uno solo: le righe di `memory`, poi quelle di `memory-long`, di `shape-pages` e di
-      `pins`.
+      `memory-follow` con una Home che resta di giorno. In una corsa intera `memory.txt` è uno solo: le righe di `memory`,
+      poi quelle di `memory-long`, di `shape-pages` e di `pins`.
     - `guests`: `host-add` (un widget dell'orologio dell'emulatore dalla pagina Widget alla Home, passando per la
       domanda di Android; sotto il tema Carta, messo da `settings.json`: la foto `host-offers.png` è l'elenco dei
       widget lì, dove quelli disegnati in bianco si vedono solo sul loro fondo), `host-glass` (ancora sotto Carta: dietro
@@ -1690,9 +1689,7 @@ Difetti noti:
       nessuna app: lo chiede una vera, in `apps-asks`. Di browser l'emulatore ha solo quello di prova di WebView: un sito lo
       chiede un browser vero, nel gruppo `browser`. La scheda di un contatto lascia vedere
       la finestra che ha dietro e sta come lei: in orizzontale ci va solo con l'elenco della rubrica dietro, mai sopra
-      la Home. `pins` dura fino a 10 minuti, `pins-actions` fino a 10 con Android 15 e 10 e mezzo con Android 17,
-      dove di posto gliene resta per un minuto e mezzo, `pins-seen` fino a 10 (24 e 25 dicembre 2026; `pins` e
-      `pins-seen` anche con Android 17).
+      la Home.
     - `folders`, le cartelle: `folder-born` (un'app portata su un'altra, non proprio al centro, e lasciata lì: una cartella al
       posto della seconda, col nome giusto; foto della lastra sotto un dito fermo, di quando se ne va e di quando torna),
       `folder-open` (si apre; Indietro, il tasto Home e un tocco fuori la chiudono; un'app si apre da dentro, e al ritorno è
@@ -1805,13 +1802,14 @@ Difetti noti:
         offre widget è `FAIL`), `apps-asks` (WiFi Widget chiede di mettere sulla
         Home il suo widget, Fossify Notes una scorciatoia a una nota: il pannello, "Aggiungi", e sono lì).
 
-      Il 25 dicembre 2026 `apps` e `apps-menus` duravano da 8 e mezzo a 11 minuti e mezzo, `apps-offers` 7 e mezzo al più,
-      `apps-widgets` e `apps-sizes`, contati com'è adesso, da 15 a 18: due passano i 12 di `ROOM`, e la corsa lo dice, ma non
-      allungano quelle senza di loro. Con Android 15 e 17 gli esiti erano gli stessi. Quel giorno due controlli sono caduti per un
-      difetto vero, corretto prima della 0.5.0: `apps-looks` (di vetro pMetro e Notally erano un quadrato pieno) e
-      `apps-sizes` (Auxio dice di poter essere alto una cella, e ne restava due). Gli altri difetti li hanno trovati le foto:
-      dopo una correzione delle icone si confrontano una per una quelle di prima e di dopo (`apps-where.json`, nei risultati,
-      dice dove sta ognuna), perché una ne sposta altre: chieste ad Android più nitide, una era finita sull'altra placca.
+      Il 26 dicembre 2026 `apps` e `apps-menus` duravano da 10 a 11 minuti e mezzo, `apps-offers` 7 al più, `apps-sizes` da 14
+      a 18 e `apps-widgets` da 17 a 19, con Android 15 a un minuto dai 20 di `LIMIT`: due passano i 12 di `ROOM`, e la corsa lo
+      dice, ma non allungano quelle senza di loro. Con Android 15 e 17 gli esiti sono gli stessi. Il 25 dicembre due
+      controlli sono caduti per un difetto vero, corretto prima della 0.5.0: `apps-looks` (di vetro pMetro e Notally erano un
+      quadrato pieno) e `apps-sizes` (Auxio dice di poter essere alto una cella, e ne restava due). Gli altri difetti li hanno
+      trovati le foto: dopo una correzione delle icone si confrontano una per una quelle di prima e di dopo
+      (`apps-where.json`, nei risultati, dice dove sta ognuna), perché una ne sposta altre: chieste ad Android più nitide,
+      una era finita sull'altra placca.
     - `browser`, che una corsa intera lascia fuori: un browser vero della famiglia di Vanadium, Cromite per x86_64, scaricato
       ogni volta nell'ultima versione (350 MB), chiede di mettere sulla Home un sito e una web app. Le due pagine sono nostre
       (`.github/sites.py`): le dà la macchina della corsa, e il telefono le vede come `http://localhost` (`adb reverse`), che
@@ -1827,7 +1825,7 @@ Difetti noti:
       schermo, anche quelle che non conosce. Quello che non riesce al browser è `not seen` col motivo, e si capisce da tre
       file: `browser-screens.txt` (cosa c'era sullo schermo a ogni passo), `browser-*-browser.txt` (cosa ha chiesto alle
       pagine, e cosa ne ha scritto Android), `browser-*-given.png` (il disegno che ha dato). In Chromium 153 la voce del menu
-      è "Install and create shortcut", non più "Add to Home screen". Provato il 25 dicembre 2026 con Android 15 e 17.
+      è "Install and create shortcut", non più "Add to Home screen". Provato il 25 e il 26 dicembre 2026 con Android 15 e 17.
   - Nei risultati della release `checks.txt`, `crash.txt` (vuoto se myGlass non è mai caduta) e `timings.txt` sono di
     tutti i gruppi, con le foto accanto. In `crash.txt` c'è qualcosa anche quando un gruppo non è arrivato in fondo, o myGlass
     si è bloccata. Nella cartella di ogni gruppo ci sono i file che ogni emulatore ha per sé:
@@ -1842,24 +1840,20 @@ Difetti noti:
     controlli di un gruppo (l'installazione, il primo avvio) c'è una riga in più col nome del gruppo, e la foto
     `<gruppo>-not-ready.png`.
   - Quanto dura è in `timings.txt`: ogni controllo, ogni gruppo, tutta la corsa. Una corsa dura quanto il suo gruppo più
-    lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore. Il 25 dicembre 2026, con venti gruppi, 16
-    minuti e mezzo, e 20 e mezzo quando dieci hanno aspettato una macchina; il 24, quando dieci l'hanno aspettata fino a 9
-    minuti, 24. `look` fino
-    a 12 e mezzo, su una macchina lenta (la corsa ha avvisato; di solito 10), `search` fino a 12 (e mezzo, quando
-    `search-top` riscrive le lettere), `messages` fino a 12, su una macchina lenta (la corsa ha avvisato; di solito da 10
-    a 11), `memory-long` e `home` fino a 11, `pins`,
-    `pins-actions`, `guests` e `shape-seen` fino a 10, e così `resize-seen`, `folders-seen`, con `menu-seen`, e `pins-seen`,
-    con `edit-undo`; `focus`, `shape`, `phone` e `resize` fino a 9 e mezzo (`focus` con Android 17 fino a 10 e
-    mezzo), `shape-panes` di solito 8 e mezzo con `edit-panes`,
-    che ci è appena arrivato (su una macchina lenta, a conti fatti, 11), `memory` fino a
-    9, `start` fino a 8 e mezzo, `folders`, `shape-pages` e `browser` fino a 8, `sources` fino a 7 e mezzo,
-    `sources-seen` fino a 8 e mezzo (con Android 17 fino a 11 e mezzo), `house` fino a 9, `house-trust` e `house-seen` fino
-    a 7 e mezzo, `published-photo` 5, `published` 3 (4 se la versione pubblicata conosce i widget delle altre app). Uno dopo
-    l'altro gli stessi controlli vorrebbero più di tre ore.
-    Con `focus`, `focus-seen` (fino a 7), `sources`, `sources-seen`, `messages`, i tre della casa e `published-photo` i gruppi
-    sono ventinove, e GitHub dà venti macchine alla volta: in una corsa intera almeno nove aspettano che altri finiscano. Il 26
-    dicembre, quando erano ventiquattro e c'erano altre corse accanto, hanno aspettato in nove, fino a 8 minuti, e la corsa è
-    durata 23 e mezzo.
+    lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore, se nessun gruppo aspetta una macchina. Nelle corse intere
+    del 26 dicembre 2026, una con Android 15 e una con la 17, lanciate insieme a una del debug: `sources-seen` e
+    `house-trust` poco più di 12 minuti con Android 15 (743 e 728 s: passano i 12 di `ROOM`, e la corsa l'ha detto), 8 e
+    mezzo e 10 con la 17; `messages` fino a 11 e mezzo, `search` e `resize-seen` fino a 10 e mezzo, `house` e
+    `pins-actions` fino a 9 e mezzo, `focus` e `home` fino a 9, `look`, `start`, `folders-seen`, `shape-panes`, `pins` e
+    `pins-seen` fino a 8 e mezzo, `phone`, `memory`, `memory-long`, `guests` e `resize` fino a 8, `house-seen` fino a 7 e
+    mezzo, `folders` e `shape` fino a 7, `shape-seen` e `focus-seen` fino a 6 e mezzo, `sources` fino a 6, `shape-pages`
+    fino a 5 e mezzo, `published-photo` 5, `published` 3 (4 se la versione pubblicata conosce i widget delle altre app);
+    `browser`, lanciato a parte, 7 e mezzo. Su una macchina lenta un gruppo dura anche un quarto di più (una volta `look`
+    12 minuti e mezzo, dove ne voleva 10). Uno dopo l'altro gli stessi controlli vorrebbero quasi quattro ore.
+    I gruppi sono ventinove, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
+    volta, anche a più corse insieme: in una corsa intera almeno nove aspettano che altri finiscano. Quel giorno con
+    Android 15 hanno aspettato in undici, fino a 11 minuti, e la corsa è durata 29; con la 17, pronta un minuto dopo, hanno
+    aspettato tutti, da 6 a 23 minuti, e la corsa è durata 38.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è
@@ -1979,8 +1973,8 @@ Difetti noti:
   di un ramo o di `main`, e scade dopo 7 giorni senza corse: allora la build nuova non si installa sopra la vecchia.
   Il repository è pubblico: quella chiave è di tutti.
 - Le azioni di GitHub si fissano allo SHA del commit, con la versione in un commento.
-- In `.claude/agents/` ci sono gli agenti (sviluppo, prove, rilascio, revisione); il coordinatore si avvia con
-  `claude --agent coordinatore`.
+- In `.claude/agents/` ci sono gli agenti (sviluppo, prove, rilascio, revisione, ed estetica, il direttore artistico, che
+  guarda le foto e non cambia il codice); il coordinatore si avvia con `claude --agent coordinatore`.
 - Sfondi: `python3 tools/wallpapers/make_wallpapers.py` (serve `skia-python`, che su una macchina senza schermo vuole anche
   `libEGL.so.1`, dal pacchetto `libegl1`) li ridisegna tutti, da `bands.sksl`
   (Chiaro, Scuro, Monokai) e da `sheets.sksl` (Ambra, Duna, Laguna, Carta, Alba, Velluto): quelli che ci sono già
