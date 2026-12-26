@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Makes the list of the apps of F-Droid that the search offers to download: python3 make_list.py [file] [index]
+"""Makes the list of the apps of F-Droid that the search offers to download, and the icons of the first of them:
+python3 make_list.py [folder] [index]
 
-The search has no way to the network, so the list is inside the APK: app/src/main/assets/fdroid.tsv. The workflow
-"F-Droid list" runs this and leaves the file on the branch ci/fdroid-list. With [index], an index-v2.json already
-here, nothing is downloaded.
+The search has no way to the network, so they are inside the APK: app/src/main/assets/fdroid.tsv and fdroid-icons.pack.
+Whose each icon is, and under which license, is in licenses/F-Droid-icons.tsv. The workflow "F-Droid list" runs this and
+leaves the three files on the branch ci/fdroid-list. With [folder] all three are written there, and without it where they
+are in the repository. With [index], an index-v2.json already here, the index is not downloaded; the icons are.
 
-Each line is made of fields with a tab between them, those that are empty at its end left out:
+Each line of the list is made of fields with a tab between them, those that are empty at its end left out:
   F-Droid   the day of the index
   a line for each category: its name, and its name in Italian if it has another one
   an empty line
@@ -13,11 +15,23 @@ Each line is made of fields with a tab between them, those that are empty at its
   above, from 0, with a comma), the first Android it runs on, if that is after the first of myGlass
 What is in Italian is there only when it is not the same. First come the apps that more people know, as far as the
 index can tell: see known(). The same index always gives the same file.
+
+The icons are those of the first ICONS apps of the list, for those that have one: WebP pictures SIDE pixels wide, with
+their transparency, one after the other. Before them there is an index in text, made in the same way as the list:
+  F-Droid icons   the day of the index, how many pixels wide they are
+  a line for each icon, in the order of the pictures: package, how many bytes its picture takes, the license of its app
+  an empty line
+An icon is of its app, under the license of its app: one whose app has assets that are not free (NonFreeAssets) is left
+out, and the app keeps its letter. Making the pictures takes Pillow, as requirements.txt has it. How many MB they are
+comes at the end, also for fewer of them, so that ICONS can be chosen.
 """
+import concurrent.futures
 import datetime
 import hashlib
 import http.client
+import io
 import json
+import os
 import pathlib
 import re
 import sys
@@ -29,7 +43,8 @@ REPO = "https://f-droid.org/repo"
 # Mirrors that F-Droid's own app has: the index is too much for f-droid.org on some days. Whoever sends it, it has to be
 # the one that entry.json declares, and that comes from f-droid.org.
 MIRRORS = ["https://ftp.fau.de/fdroid/repo", "https://plug-mirror.rcac.purdue.edu/fdroid/repo", "https://mirror.fcix.net/fdroid/repo"]
-OUT = pathlib.Path(__file__).parent / "../../app/src/main/assets/fdroid.tsv"
+ASSETS = pathlib.Path(__file__).parent / "../../app/src/main/assets"
+LICENSES = pathlib.Path(__file__).parent / "../../licenses"
 # The seconds that one of them has.
 PATIENCE = 120
 # The first Android of myGlass (minSdk in app/build.gradle.kts), and the oldest one an app can be made for and still be
@@ -42,6 +57,17 @@ LINKS = ("webSite",), ("changelog",), ("donate", "liberapay", "openCollective")
 # An app beside another, for who wants to try what comes next.
 TRIAL = re.compile(r"\.(alpha|beta|debug|dev|nightly)")
 PACKAGE = re.compile(r"[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+")
+# The apps that carry their icon, from the first of the list: nearly every search ends among them, and the others keep
+# their letter. With ICONS in the environment they are as many as it says, only to measure what they weigh.
+ICONS = 1500
+# 40 dp, as large as a row of the search draws an icon, on a phone of 2.8 pixels a dp; and how fine the WebP is.
+SIDE, QUALITY = 112, 80
+# A picture that is larger, in pixels on a side or in bytes, is no icon: it is not opened.
+LARGEST, HEAVIEST = 4096, 8 << 20
+# How many icons come at the same time, each from the first that has it.
+TOGETHER = 8
+# A file of the repository, as the index names it: no other place, and no way out of it.
+FILE = re.compile(r"[A-Za-z0-9_=+-][A-Za-z0-9._=+-]*(/[A-Za-z0-9_=+-][A-Za-z0-9._=+-]*)*")
 
 
 def download(repo, name, most):
@@ -75,6 +101,96 @@ def index():
             return json.loads(data)
         print(f"{repo}: another {name}, {len(data)} bytes", flush=True)
     sys.exit("Nobody has the index")
+
+
+def fetch(entry):
+    """A file that the index declares, from the first that has that very one; None if nobody does."""
+    name = str(entry["name"]).lstrip("/")
+    if not FILE.fullmatch(name) or entry["size"] > HEAVIEST:
+        return None
+    for repo in [REPO, *MIRRORS]:
+        try:
+            data = download(repo, name, entry["size"])
+        except (OSError, http.client.HTTPException):
+            continue
+        if hashlib.sha256(data).hexdigest() == entry["sha256"]:
+            return data
+    return None
+
+
+def picture(data):
+    """An icon as the search draws it: as large as it fits in a square of SIDE pixels, in the middle, as a WebP with its
+    transparency. None if it is not a picture: what comes from the network may be anything."""
+    from PIL import Image
+    try:
+        with Image.open(io.BytesIO(data)) as image:
+            if not 0 < image.width * image.height <= LARGEST * LARGEST:
+                return None
+            image = image.convert("RGBA")
+        k = SIDE / max(image.size)
+        small = image.resize((max(1, round(image.width * k)), max(1, round(image.height * k))), Image.Resampling.LANCZOS)
+        square = Image.new("RGBA", (SIDE, SIDE))
+        square.paste(small, ((SIDE - small.width) // 2, (SIDE - small.height) // 2))
+        out = io.BytesIO()
+        square.save(out, "WEBP", quality=QUALITY, method=6)
+        return out.getvalue()
+    except Exception:
+        return None
+
+
+def icon_of(about):
+    """The file of the icon of an app, as the index declares it: in English, or in the first language that has one."""
+    icons = about.get("icon") or {}
+    for language in ("en-US", "en", *sorted(icons)):
+        entry = icons.get(language)
+        if isinstance(entry, dict) and isinstance(entry.get("name"), str) and isinstance(entry.get("sha256"), str) \
+                and isinstance(entry.get("size"), int):
+            return entry
+    return None
+
+
+def made(entry):
+    """The picture of an icon, or why there is none."""
+    data = fetch(entry)
+    if data is None:
+        return "not downloaded", None
+    small = picture(data)
+    return ("not a picture", None) if small is None else ("", small)
+
+
+def icons(day, firsts):
+    """The icons of the [firsts] apps: the file with them, the lines that say whose each one is, and what is left out. As
+    many as there are wanted, the MB that it would be with fewer of them."""
+    left = dict.fromkeys(("no icon", "assets that are not free", "not downloaded", "not a picture"), 0)
+    asked = []
+    for package, about, free in firsts:
+        entry = icon_of(about)
+        if not free:
+            left["assets that are not free"] += 1
+        elif entry is None:
+            left["no icon"] += 1
+        else:
+            asked.append((package, about, entry))
+    with concurrent.futures.ThreadPoolExecutor(TOGETHER) as pool:
+        pictures = list(pool.map(lambda one: made(one[2]), asked))
+    lines, owners, data, sizes = [], [], [], {}
+    for (package, about, entry), (why, small) in zip(asked, pictures):
+        if why:
+            left[why] += 1
+            continue
+        licensed = clean(about.get("license") or "", 60) or "unknown"
+        lines.append((package, str(len(small)), licensed))
+        owners.append((package, licensed, clean(about.get("sourceCode") or "", 300), REPO + "/" + entry["name"].lstrip("/")))
+        data.append(small)
+        sizes[package] = len("\t".join(lines[-1]).encode()) + 1 + len(small)
+    head = f"F-Droid icons\t{day}\t{SIDE}\n" + "".join("\t".join(line) + "\n" for line in lines) + "\n"
+    pack = head.encode() + b"".join(data)
+    # What the file would weigh with only the first so many apps: an app more at each step.
+    weights, weight = [], len(f"F-Droid icons\t{day}\t{SIDE}\n\n".encode())
+    for package, _, _ in firsts:
+        weight += sizes.get(package, 0)
+        weights.append(weight)
+    return pack, owners, left, weights
 
 
 def clean(text, most):
@@ -114,13 +230,14 @@ def known(package, app, now):
 
 
 def main():
-    out = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else OUT
+    folder = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
+    out, packed, owned = (folder or ASSETS) / "fdroid.tsv", (folder or ASSETS) / "fdroid-icons.pack", (folder or LICENSES) / "F-Droid-icons.tsv"
     data = json.loads(pathlib.Path(sys.argv[2]).read_bytes()) if len(sys.argv) > 2 else index()
     day = datetime.datetime.fromtimestamp(data["repo"]["timestamp"] / 1000, datetime.timezone.utc).date()
 
     names = {id: said((of or {}).get("name") or {"en-US": id}, 40) for id, of in data["repo"].get("categories", {}).items()}
     order = {id: at for at, id in enumerate(sorted(names))}
-    apps, left = [], dict.fromkeys(("no name", "not for these phones", "not safe for work"), 0)
+    apps, firsts, left = [], [], dict.fromkeys(("no name", "not for these phones", "not safe for work"), 0)
     for package, app in sorted(data["packages"].items(), key=lambda one: (-known(*one, data["repo"]["timestamp"]), one[0])):
         about = app.get("metadata") or {}
         name, name_it = said(about.get("name"), 50)
@@ -137,6 +254,7 @@ def main():
             kinds = ",".join(str(at) for at in sorted(order[id] for id in about.get("categories") or [] if id in order))
             first = min((version["manifest"]["usesSdk"].get("minSdkVersion", 1) for version in good))
             apps.append((package, name, name_it, line, line_it, kinds, str(first) if first > FIRST else ""))
+            firsts.append((package, about, not any("NonFreeAssets" in (version.get("antiFeatures") or {}) for version in good)))
 
     lines = [("F-Droid", day.isoformat()), *(names[id] for id in sorted(names)), ("",), *apps]
     text = "".join("\t".join(fields).rstrip("\t") + "\n" for fields in lines)
@@ -147,6 +265,18 @@ def main():
     print("The first: " + ", ".join(app[1] for app in apps[:60]))
     if len(apps) < 2000:
         sys.exit("Too few apps: is the index still made the same way?")
+
+    wanted = int(os.environ.get("ICONS") or ICONS)
+    pack, owners, left, weights = icons(day, firsts[:wanted])
+    packed.write_bytes(pack)
+    owned.write_text("".join("\t".join(line) + "\n" for line in [("package", "license", "source", "icon"), *owners]), encoding="utf-8", newline="\n")
+    print(f"{owned}: whose each icon is")
+    print(f"{packed}: {len(owners)} icons of the first {len(weights)} apps. Left out: " + ", ".join(f"{count} {why}" for why, count in left.items()))
+    for count in sorted({*range(250, len(weights), 250), len(weights)} - {0}):
+        print(f"  with the first {count} apps the icons would be {weights[count - 1] / 1e6:.2f} MB")
+    if left["not downloaded"] > len(weights) // 20:
+        sys.exit("Too many icons did not come: try again later")
+    print(f"The icons are {len(pack) / 1e6:.2f} MB ({len(pack)} bytes), {SIDE} pixels wide")
 
 
 if __name__ == "__main__":
