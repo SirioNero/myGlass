@@ -288,6 +288,15 @@ vanno guardati, non copiati a occhi chiusi, perché i rami sono andati avanti.
   `guestRound` e con la fascia che si perde (`Tone.lost`).
 - **Con la ricerca** (che è in `main`): `CLAUDE.md` e `preview.yml`; con le fonti, se ci sono già, anche `preview-release.py`. L'alone dei
   nomi è `Theme.halo` anche nella ricerca (`search/Results.kt`), che nessuno dei tre poteva toccare: qui sì.
+- **`real-apps-fixes`** è finito, a 43ef82a6, riletto e verde. Si scontra con `small-looks` in `estetica.md` (voci 20-24: i «Fatto» di tutti e
+  due) e negli import di `GuestTest.kt`; con `undo` in `CLAUDE.md`; con `dark-veil` in `estetica.md`, `CLAUDE.md` e `docs/THEMES.md` (il
+  paragrafo delle placche: valgono tutte e due le cose). **Il controllo che una tessera riempie la forma** (`not_filled` in
+  `preview-release.py`, 73352cc3) sta su `try/real-apps-fixed`: si prende da lì dopo `small-looks`, che porta le prove con le app vere.
+- **Da far giudicare al direttore artistico: l'Orologio sotto un tema scuro**, e sulla Home girata. È un disco scuro con un anello chiaro e
+  sottile: con la regola dei dischi l'anello va avanti fino al bordo, e tra le placche scure delle altre icone vecchie diventa l'unica
+  tessera bianca della riga (`home-dark.png` e `turned-light-dark.png` del debug). Se stona: un anello sottile, grigio, bianco o nero, attorno
+  a un disco di un altro colore resta sulla placca del tema, ma più grande di adesso (attorno a 0,86 del lato, e non 0,72), e si guarda
+  cosa cambia nelle 285 icone vere. Se non stona, resta com'è.
 - In `CLAUDE.md` e in `estetica.md` si tengono le due parti, e si rileggono: due frasi che dicono la stessa cosa diventano una.
 - **Prove, una volta sola, sul codice unito**: Build; tutta la release con Android 15 e con Android 17; i gruppi `apps apps-menus
   apps-widgets apps-sizes apps-offers` con tutti e due; tutto il debug. Fogli in `scratchpad/small-things/fogli/`: il menu di un'icona e di un
