@@ -41,6 +41,9 @@ class Searching internal constructor(
 
     internal var held by mutableStateOf<Held?>(null)
 
+    /** Whether it is this row, also when what is found has been looked for again meanwhile. */
+    internal fun holds(found: Found): Boolean = held?.found?.let { it.javaClass == found.javaClass && it.id == found.id } == true
+
     /** Whether the page that says where to look is open, over the list. */
     internal var options by mutableStateOf(false)
 

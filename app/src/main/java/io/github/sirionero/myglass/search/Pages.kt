@@ -11,6 +11,7 @@ import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -21,6 +22,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.InterceptPlatformTextInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.PlatformTextInputInterceptor
 import androidx.compose.ui.res.stringResource
@@ -30,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.home.Choice
+import io.github.sirionero.myglass.home.FIELD_SIDE
 import io.github.sirionero.myglass.home.MenuCard
 import io.github.sirionero.myglass.ui.FieldSign
 import io.github.sirionero.myglass.ui.Glyph
@@ -62,17 +65,19 @@ fun SearchOptions(searching: Searching) {
     FieldSign(stringResource(R.string.search_options_open), open) { MarkIcon(Mark.Tune, it, size = 20.dp) }
 }
 
-/** On the list and its field: both give way to the page that comes over them, and nothing touches or reads them there. */
+/** How far the list and its field are behind the page that comes over them, from 0 to 1. */
 @Composable
-fun Modifier.underPages(searching: Searching): Modifier {
-    val open = searching.options
-    val away = animateFloatAsState(if (open) 1f else 0f, tween(220), label = "away")
-    return graphicsLayer {
+fun behindPages(searching: Searching): State<Float> = animateFloatAsState(if (searching.options) 1f else 0f, tween(220), label = "away")
+
+/** On the list and its field, so far [away]: both give way to the page that comes over them, and nothing touches or reads them there. */
+@Composable
+fun Modifier.underPages(searching: Searching, away: State<Float>): Modifier = this
+    .graphicsLayer {
         alpha = 1f - away.value
         compositingStrategy = CompositingStrategy.ModulateAlpha
         if (alpha <= 0f) translationY = size.height * 2
-    }.then(if (open) Modifier.clearAndSetSemantics { } else Modifier)
-}
+    }
+    .then(if (searching.options) Modifier.clearAndSetSemantics { } else Modifier)
 
 /** What comes over the list, as long as the list is [there]: the page that says where to look, and the menu of what is held. */
 @Composable
@@ -87,8 +92,10 @@ fun SearchPages(searching: Searching, there: () -> Boolean) = OverHome {
     val held = searching.held
     if (held != null && there()) {
         BackHandler { searching.held = null }
+        // From where the pane begins that the row is on: in the middle it would leave half of the words beside it.
+        val side = with(LocalDensity.current) { FIELD_SIDE.roundToPx() }
         Box(Modifier.fillMaxSize().keepsDrags()) {
-            MenuCard(held.at, choices(searching, held.found), LocalWindowInfo.current.containerSize.toSize()) { searching.held = null }
+            MenuCard(held.at, choices(searching, held.found), LocalWindowInfo.current.containerSize.toSize(), null, null, side) { searching.held = null }
         }
     }
 }

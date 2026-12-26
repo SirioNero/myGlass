@@ -63,6 +63,13 @@ fun opens(at: Pulled, speed: Float, flick: Float): Boolean {
 }
 
 /**
+ * How much of the search there still is for a finger that pulls it away. From the field down to its button there are [away]
+ * pixels, many more than a finger has to go: what decides is the way of the finger, [down] pixels as when it opened it, and
+ * not how near to its button the field has got.
+ */
+fun felt(open: Float, away: Float, down: Float): Float = maxOf(0f, 1f - (1f - open) * away / down)
+
+/**
  * What is seen of a spring that arrives with a rush: a little past its place it goes on as it is, and never farther
  * than [most], however fast the finger was.
  */
@@ -100,9 +107,28 @@ class Sheet(
     var focus by mutableStateOf(false)
         private set
 
-    /** When the search was last asked to open or to close without a finger, in the time of the touches. */
+    /** How much there is to see of a list that comes up from below, and how far under its place it is, in pixels. */
+    val listed: Float get() = ((open - Motion.HOME_GONE) / (Motion.LIST_THERE - Motion.HOME_GONE)).coerceIn(0f, 1f)
+    val below: Float get() = (1f - open) * up
+
+    /** How much of the search there is, from 0 to 1 and never past it, when that is what is out. */
+    val searched: Float get() = if (focus) open.coerceAtMost(1f) else 0f
+
+    /** There is some of it: its button is not on the Home, but on its way to be the field, or there. Never the two of them. */
+    val travels: Boolean get() = focus && open > 0f
+
+    /** And it is on its way back by itself, with the Home in front of it already. */
+    val returns: Boolean get() = focus && out && !held && !wanted
+
+    /** When the search was last asked to open or to close without a finger, in the time of the touches; or something in it [gaveWay]. */
     var asked = 0L
         private set
+
+    /**
+     * How far the search has to go down to become its button again, in pixels: how far a finger takes it that pulls it away.
+     * The Home says it, which knows where the two are. Said while something is out, it counts from the next time.
+     */
+    var away = up
 
     /** Some of it is on the screen, even a little. */
     var out by mutableStateOf(false)
@@ -142,20 +168,40 @@ class Sheet(
     private var told = false
 
     /**
+     * A finger has come while the search was going away by itself, and has the closed Home as soon as that is back. The spring
+     * gives it when it arrives: whatever stops that spring ends the wait with it.
+     */
+    private var waits = false
+
+    /** [away] as it was when what is out came out, and how long its line from below is: the search has a way of its own. */
+    private var far = up
+    private val rise: Float get() = if (focus) far else up
+
+    /** What decides, if it is let go here. */
+    private val left: Float get() = if (focus && from == From.Below) felt(open, far, down) else open
+
+    /**
      * A finger takes hold of it, wherever it is, moving or not.
+     *
+     * Not of the search that goes away by itself: who closes it and goes on at once wants the Home, and what a finger brings
+     * from there, and would find the search in its hands, on its way back and with no keyboard. That finger waits for it to be
+     * gone, and has the closed Home then, without having to be lifted.
      *
      * On the closed Home the finger brings the list if it goes up and the search if it goes down. This is the one place
      * that says what pulling the Home down does: with [From.Below] here in the place of null, that way of the finger
      * brings nothing, and is free for something else, such as the notifications.
      */
-    fun take() {
+    fun take() = take(false)
+
+    private fun take(scrolls: Boolean) {
+        scrolled = scrolls
+        waits = focus && !wanted && from == From.Below && open > 0f
+        if (waits) return
         moving?.cancel()
         speed = 0f
         held = true
-        scrolled = false
-        // The search all but in its place is in its place, and from there the list is pulled away as always, down.
-        if (from == From.Above && wanted && open > THERE) place(1f)
         only = if (open <= 0f) null else from
+        if (only == null) far = away
         told = wanted
     }
 
@@ -164,32 +210,38 @@ class Sheet(
         // Sent away from under the finger, by the Home button: that finger has nothing any more.
         if (!held) return 0f
         val before = Pulled(open, from)
-        val to = dragged(before, by, up, down, only)
+        // From the closed Home it is the list that comes from below, also under a finger that has just brought the search.
+        val rise = if (only == null) up else rise
+        val to = dragged(before, by, rise, down, only)
         open = to.open
         from = to.from
         // From the closed Home, where it can still change its mind.
         if (only == null) focus = open > 0f && from == From.Above
         out = out || open > 0f
-        tell(open > 0.5f)
-        return along(to) - along(before)
+        tell(left > 0.5f)
+        return along(to, rise) - along(before, rise)
     }
 
     /** The finger is gone, at [speed] pixels a second, downwards if more than zero. */
     fun letGo(speed: Float) {
+        waits = false
         if (!held) return
-        val to = opens(Pulled(open, from), speed, flick)
+        val to = opens(Pulled(left, from), speed, flick)
         tell(to)
-        if (to && from == From.Above) {
-            typing = true
-            focus = true
-        }
         // In its place the search has nothing under that finger that could go on by itself, as the apps of the list do, and
         // no more has the list once something is written in it: thrown up from there it would all jump.
         val still = to && open >= 1f && (focus || found)
-        go(to, if (still) 0f else if (from == From.Below) -speed / up else speed / down)
+        val at = if (still) 0f else if (from == From.Below) -speed / rise else speed / down
+        if (to && from == From.Above) {
+            typing = true
+            focus = true
+            // From here on it is one search, whoever has opened it: the next finger has it on the way it is pulled away.
+            from = From.Below
+        }
+        go(to, at)
     }
 
-    /** Opens it without a finger; to [search], as if it had been pulled down, and to [type] with the keyboard. */
+    /** Opens it without a finger; to [search], and to [type] with the keyboard. */
     fun open(search: Boolean, type: Boolean = search) {
         val does = held || !wanted
         // The other one is still going away, and is let go there: this one comes from the closed Home, as it always does.
@@ -199,12 +251,18 @@ class Sheet(
             place(0f)
         }
         if (open <= 0f) {
-            from = if (search) From.Above else From.Below
             focus = search
+            far = away
         }
+        from = From.Below
         if (type) typing = true
         if (does && search && focus) asked = clock() / 1_000_000
         go(true, speed)
+    }
+
+    /** What was touched in it is gone, and there is something else in its place, which a second touch is not for: see [twice]. */
+    fun gaveWay() {
+        asked = clock() / 1_000_000
     }
 
     fun close() {
@@ -223,6 +281,7 @@ class Sheet(
         wanted = true
         typing = type
         focus = search
+        far = away
         place(1f)
     }
 
@@ -235,8 +294,8 @@ class Sheet(
         place(0f)
     }
 
-    /** Where the finger would be on its line: see [dragged]. */
-    private fun along(at: Pulled) = if (at.from == From.Below) -at.open * up else at.open * down
+    /** Where the finger would be on its line, which is so long from below: see [dragged]. */
+    private fun along(at: Pulled, rise: Float) = if (at.from == From.Below) -at.open * rise else at.open * down
 
     private fun tell(will: Boolean) {
         if (will == told) return
@@ -257,6 +316,7 @@ class Sheet(
         moving?.cancel()
         stir()
         held = false
+        waits = false
         wanted = to
         out = true
         if (!to) typing = false
@@ -269,6 +329,7 @@ class Sheet(
                 if (!to && value <= 0f) cancelAnimation()
             }
             place(if (to) 1f else 0f)
+            if (waits) take(scrolled)
         }
     }
 
@@ -282,8 +343,7 @@ class Sheet(
             if (!finger || source != NestedScrollSource.UserInput || available.y == 0f) return Offset.Zero
             if (!held) {
                 if (open > THERE) return Offset.Zero
-                take()
-                scrolled = true
+                take(true)
             }
             if (open >= 1f) return Offset.Zero
             val taken = drag(available.y)
@@ -293,19 +353,17 @@ class Sheet(
 
         override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
             if (!finger || source != NestedScrollSource.UserInput || available.y <= 0f) return Offset.Zero
-            if (!held) {
-                take()
-                scrolled = true
-            }
+            if (!held) take(true)
             drag(available.y)
             return Offset(0f, available.y)
         }
 
         override suspend fun onPreFling(available: Velocity): Velocity {
+            waits = false
             if (!held) return Velocity.Zero
             // It was held and is back in its place: the speed is for the apps.
             if (open >= 1f) {
-                go(true, 0f)
+                letGo(0f)
                 return Velocity.Zero
             }
             letGo(available.y)

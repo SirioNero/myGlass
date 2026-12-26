@@ -210,6 +210,51 @@ class CutTest {
     }
 
     @Test
+    fun `a pane on its way to another is each of the two at its end, to the last bit, and jumps nowhere between them`() {
+        fun numbers(look: GlassLook, pane: Pane) = Told().also { cutOf(phone, look, pane, 296f, 94f).send(it, null) }.holds
+        // The button of the Home that becomes the field of the search, and a closed folder that opens.
+        for ((from, large) in listOf(Pane.Pill.copy(radius = 17.dp) to Pane.Pill.copy(radius = 100.dp), Pane.Icon to Pane.Card.copy(radius = 34.dp))) {
+            // The colour of what is there to be read is that of the glass, or another where its text isn't read on that.
+            for (look in listOf(glass, night)) for (tint in listOf(Color(hexToArgb(look.tint)!!), Color(0xFF3B4048))) {
+                val to = large.toRead(look.cover).copy(tint = tint)
+                assertEquals(numbers(look, from), numbers(look, from.towards(to, 0f, look)))
+                assertEquals(numbers(look, to), numbers(look, from.towards(to, 1f, look)))
+                var before = numbers(look, from)
+                for (step in 1..200) {
+                    val now = numbers(look, from.towards(to, step / 200f, look))
+                    for ((name, bits) in now) for ((i, bit) in bits.withIndex()) {
+                        val was = before.getValue(name)[i]
+                        if (name == "tint") {
+                            for (shift in listOf(0, 8, 16, 24)) assertEquals("$name at $step", (was ushr shift and 255).toFloat(), (bit ushr shift and 255).toFloat(), 3f)
+                        } else {
+                            // As round as it is high all the way: the 17 dp of the button are a quarter of a pixel less than half of it.
+                            val whole = abs(Float.fromBits(numbers(look, to).getValue(name)[i]) - Float.fromBits(numbers(look, from).getValue(name)[i]))
+                            assertEquals("$name at $step", Float.fromBits(was), Float.fromBits(bit), if (name == "radius") 0.25f else whole / 100f + 0.001f)
+                        }
+                    }
+                    before = now
+                }
+                // A spring takes it a little past its end: its shape goes on with it, and its glass is that of the other.
+                val past = from.towards(to, 1.03f, look)
+                assertTrue(past.radius > to.radius)
+                assertEquals(listOf(to.cover, to.frost, to.vivid, to.tint), listOf(past.cover, past.frost, past.vivid, past.tint))
+            }
+        }
+    }
+
+    @Test
+    fun `the button of the search is a capsule all the way to its field, however high it gets`() {
+        val field = Pane.Pill.copy(radius = 100.dp).toRead(night.cover)
+        for (high in listOf(127f, 190f)) for (step in 0..100) {
+            val now = 94f + (high - 94f) * step / 100
+            val told = Told().also { cutOf(phone, night, Pane.Pill.copy(radius = 17.dp).towards(field, step / 100f, night), 600f, now).send(it, null) }.holds
+            // The 17 dp of the button are a quarter of a pixel less than half of what it is drawn high.
+            assertEquals("$step", now / 2, Float.fromBits(told.getValue("radius").single()), 0.251f)
+            assertEquals("$step", listOf(2f.toRawBits()), told["corner"])
+        }
+    }
+
+    @Test
     fun `after another cut only what differs is told`() {
         val card = cutOf(phone, glass, Pane.Card, 300f, 200f)
         val shader = Told().also { card.send(it, null) }

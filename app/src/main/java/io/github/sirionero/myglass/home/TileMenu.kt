@@ -48,6 +48,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -56,6 +57,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
@@ -245,14 +247,15 @@ fun aboutApp(entry: AppEntry): List<Choice> {
 
 /** A menu from which nothing is carried away. */
 @Composable
-fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, close: () -> Unit) = MenuCard(anchor, choices, screen, null, null, close)
+fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, close: () -> Unit) = MenuCard(anchor, choices, screen, null, null, null, close)
 
 /**
  * The menu grows out of what was held, on the side where there is room before the [floor], if there is one ([beside]). One
- * that is longer than the screen scrolls. With the [hands] of the Home, the actions in it can be carried there.
+ * that is longer than the screen scrolls. With the [hands] of the Home, the actions in it can be carried there. The menu of
+ * something as wide as the screen can begin so far [from] the side where one begins to read.
  */
 @Composable
-fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: Hands?, floor: Float?, close: () -> Unit) {
+fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: Hands?, floor: Float?, from: Int? = null, close: () -> Unit) {
     val theme = LocalTheme.current
     val density = LocalDensity.current
     val open = remember { Animatable(0f) }
@@ -263,7 +266,11 @@ fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: Hands?, f
     val apart = with(density) { MENU_APART.dp.toPx() }
     // Wider for larger letters, as far as there is screen.
     val width = with(density) { (WIDE * fontScale).coerceAtMost(WIDEST).toPx() }.coerceAtMost(screen.width - gap * 2.8f)
-    val x = (anchor.center.x - width / 2).coerceIn(gap * 1.4f, (screen.width - width - gap * 1.4f).coerceAtLeast(gap * 1.4f))
+    val x = when {
+        from == null -> (anchor.center.x - width / 2).coerceIn(gap * 1.4f, (screen.width - width - gap * 1.4f).coerceAtLeast(gap * 1.4f))
+        LocalLayoutDirection.current == LayoutDirection.Rtl -> screen.width - width - from
+        else -> from.toFloat()
+    }
     var below by remember { mutableStateOf(true) }
     val beside = besideWords()
     Box(

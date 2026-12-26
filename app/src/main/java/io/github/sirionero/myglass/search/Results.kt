@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
@@ -86,7 +85,7 @@ private const val READING = 500L
 private const val APP_ROWS = 2
 
 /** In a row of the pane: what is before the first thing in it, and where its text begins, which is where the lines between two rows do. */
-private val ROW_SIDE = 10.dp
+private val ROW_SIDE = 16.dp
 private val ROW_GAP = 12.dp
 private val ROW_TEXT = ROW_SIDE + MARK + ROW_GAP
 
@@ -266,7 +265,7 @@ private fun OnWallpaper(title: String, rows: List<Found>, cols: Int, best: Found
         val halo = Shadow((if (colour.red > 0.5f) Color.Black else Color.White).copy(alpha = 0.55f), Offset(0f, 1f), 7f)
         val style = Type.Small.copy(fontWeight = FontWeight.Medium, shadow = halo)
         // In line with the names of the groups on the pane.
-        Say(title, style, colour, Modifier.padding(horizontal = EDGE + ROW_SIDE).semantics { heading() }, lines = 1)
+        Say(title, style, colour, Modifier.padding(horizontal = ROW_SIDE).semantics { heading() }, lines = 1)
         Icons(rows, cols, best, app)
     }
 
@@ -454,8 +453,10 @@ private fun Touched(
     val quiet = keyboardAway()
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
+    // As under the finger for as long as its menu is there, or nobody could say of which of them it is.
+    val lit = pressed || searching.holds(one)
     var bounds by remember { mutableStateOf(Rect.Zero) }
-    val ground = if (pressed) theme.ink.copy(alpha = 0.14f) else if (best) theme.marked else Color.Transparent
+    val ground = if (lit) theme.ink.copy(alpha = 0.14f) else if (best) theme.marked else Color.Transparent
     // As with an app that is held: the keyboard goes, or the menu could open behind it.
     val ask = {
         quiet()
@@ -478,7 +479,7 @@ private fun Touched(
         sign()
         Column(Modifier.weight(1f), Arrangement.spacedBy(1.dp)) {
             Say(title, if (large) Type.Section else Type.Body, lines = if (one is Found.Web || one is Found.InStore) 2 else 1)
-            if (detail.isNotEmpty()) Say(detail, Type.Small, if (best || pressed) theme.softMarked else theme.soft, lines = if (one is Found.InStore) 2 else 1)
+            if (detail.isNotEmpty()) Say(detail, Type.Small, if (best || lit) theme.softMarked else theme.soft, lines = if (one is Found.InStore) 2 else 1)
         }
         trailing()
     }
@@ -492,7 +493,7 @@ private fun Do(mark: Mark, label: String, run: () -> Unit) {
         Modifier
             .finger(Modifier.press(onClick = run).semantics { contentDescription = label })
             .size(ButtonHeight)
-            .background(theme.ink.copy(alpha = 0.08f), CircleShape),
+            .background(theme.hint, CircleShape),
         Alignment.Center,
     ) { MarkIcon(mark, theme.ink, size = 20.dp) }
 }
@@ -516,6 +517,6 @@ private fun Offer(group: Group, sources: Sources) = Row(Modifier.fillMaxWidth().
         }
     }
     val no = stringResource(R.string.find_no_offer)
-    // As far as the edge of the pane, so that its sign is right under the one at the end of the field.
-    Box(Modifier.offset(x = EDGE).press { sources.quiet(group) }.semantics { contentDescription = no }.size(48.dp), Alignment.Center) { GlyphIcon(Glyph.Close, theme.soft, size = 18.dp) }
+    // As far as the edge of the row, so that its sign is right under the one at the end of the field.
+    Box(Modifier.press { sources.quiet(group) }.semantics { contentDescription = no }.size(48.dp), Alignment.Center) { GlyphIcon(Glyph.Close, theme.soft, size = 18.dp) }
 }

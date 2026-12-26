@@ -1,15 +1,19 @@
 package io.github.sirionero.myglass
 
+import androidx.compose.ui.geometry.Rect
 import io.github.sirionero.myglass.home.KeyboardGone
+import io.github.sirionero.myglass.home.Passage
+import io.github.sirionero.myglass.home.Rest
 import io.github.sirionero.myglass.home.Untaken
 import io.github.sirionero.myglass.home.twice
 import io.github.sirionero.myglass.home.untaken
+import io.github.sirionero.myglass.ui.Motion
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** What closes the search alone, and what must not. */
+/** How the search alone comes and goes: what it is on its way, what closes it, and what must not. */
 class FocusTest {
     /** The keyboard that Android has. */
     private var keyboard: String? = "one"
@@ -146,5 +150,124 @@ class FocusTest {
         assertTrue("told of late, it came before", twice(down = 990, asked = 1_000, within = 300))
         assertFalse(twice(down = 1_300, asked = 1_000, within = 300))
         assertFalse("nothing was asked for yet", twice(down = 90_000, asked = 0, within = 300))
+    }
+
+    // In dp, on a screen as that of the emulator: the field, and its button with the lens or with so many pages.
+    private val field = Rest(Rect(18f, 65f, 393f, 111f), sign = 14f, word = 45f, large = 16f)
+
+    private fun button(pages: Int = 1, search: Float = 45f, top: Float = 759f): Rest {
+        val signs = if (pages > 1) pages * 14f else 16f
+        val wide = 16f + signs + 6f + search + 16f
+        return Rest(Rect(205.5f - wide / 2, top, 205.5f + wide / 2, top + 34f), sign = 16f, word = 16f + signs + 6f, large = 13.5f, lens = pages == 1)
+    }
+
+    private val steps = (0..200).map { it / 200f }
+
+    @Test
+    fun `at its two ends the search is its button and its field, and it goes past neither`() {
+        for (pages in listOf(1, 2, 5)) {
+            val button = button(pages)
+            for (open in listOf(-0.1f, 0f)) assertEquals(button.glass, Passage(button, field, open).glass)
+            for (open in listOf(1f, 1.0004f, 1.03f)) with(Passage(button, field, open)) {
+                assertEquals(field.glass, glass)
+                assertEquals("all that is written is where it always is, not near it", listOf(0f, 1f, 0f, 0f), listOf(across, smaller, lens, lower))
+                assertEquals(1f, turned, 0f)
+                assertEquals(1f, under, 0f)
+            }
+            with(Passage(button, field, 0f)) {
+                assertEquals(listOf(0f, button.word, button.sign, 1f), listOf(turned, word, sign, larger))
+                assertEquals(0f, under, 0f)
+            }
+        }
+        // A page more while the search was open, and the way back ends where the button is by then.
+        assertEquals(button(6, top = 700f).glass, Passage(button(6, top = 700f), field, 0f).glass)
+    }
+
+    @Test
+    fun `a finger that pulls the field down has it point by point`() {
+        val way = 759f - 65f
+        for (far in listOf(0.5f, 50f, 100f, 350f, 690f)) with(Passage(button(), field, 1f - far / way)) {
+            assertEquals(65f + far, glass.top, 1e-3f)
+            assertEquals("and with it all that hangs from it", far, lower, 1e-3f)
+        }
+    }
+
+    @Test
+    fun `on its way it only gets wider and higher, early and then softly, and never more than the field`() {
+        // Also with letters twice as large, and with more pages than anybody has.
+        for (button in listOf(button(), button(2), button(5), button(5, search = 90f), button(15, search = 90f))) {
+            var before = button.glass
+            for (open in steps) {
+                val now = Passage(button, field, open).glass
+                assertTrue("$open: $before $now", now.width >= before.width - 1e-3f && now.height >= before.height - 1e-3f && now.top <= before.top + 1e-3f)
+                assertTrue("$open: $now", now.left >= field.glass.left - 1e-3f && now.right <= field.glass.right + 1e-3f && now.height <= 46.001f)
+                before = now
+            }
+            assertTrue("half of the way, three quarters of the width", Passage(button, field, 0.5f).glass.width >= button.glass.width + 0.74f * (375f - button.glass.width))
+        }
+    }
+
+    @Test
+    fun `its word is one, that goes from the place it has on the button to the one in the field while the Home goes`() {
+        for (pages in listOf(1, 2, 5)) for (search in listOf(45f, 90f)) {
+            val button = button(pages, search)
+            for (open in steps) with(Passage(button, field, open)) {
+                val part = (open / Motion.HOME_GONE).coerceAtMost(1f)
+                assertEquals("$open", part, turned, 1e-5f)
+                assertEquals("along a line", button.word + (45f - button.word) * part, word, 1e-3f)
+                assertTrue("in the glass, all of it: $pages at $open", word >= 0f && (turned == 1f || word + search * larger <= glass.width))
+                // The first letter of what is in the field is right there too, and as large.
+                assertEquals(glass.left + word, 18f + 45f + across, 1e-3f)
+                assertEquals(13.5f * larger, 16f * smaller, 1e-3f)
+                if (pages == 1) {
+                    assertEquals("the lens is one as well", glass.left + sign, 18f + 45f + across + (14f + lens - 45f) * smaller, 1e-3f)
+                    assertTrue(sign in 13.99f..16.01f)
+                } else {
+                    assertEquals("the pages go with the word", (button.word - 16f) * larger, word - sign, 1e-3f)
+                    assertEquals(0f, lens, 0f)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `what is the same turns into the other, and of two different things only one is seen`() {
+        for (pages in listOf(1, 3)) for (mirrored in listOf(false, true)) for (written in listOf(false, true)) {
+            var before = Passage(button(pages), field, 0f, mirrored, written)
+            assertEquals(listOf(1f, 1f, 0f), listOf(before.leaves, before.signLeaves, before.comes))
+            for (open in steps) with(Passage(button(pages), field, open, mirrored, written)) {
+                val lens = comes * lensComes
+                assertTrue("$open: never a glass with nothing on it", leaves + comes >= 0.3f)
+                if (!mirrored && !written) assertEquals("the word is all there all the time", 1f, leaves + comes, 1e-5f)
+                else assertTrue("$open: $leaves and $comes, one over the other", minOf(leaves, comes) <= 0.2f)
+                if (pages == 1 && !mirrored) assertEquals("and so is the lens, whatever is written beside it", 1f, signLeaves + lens, 1e-5f)
+                else assertTrue("$open: $signLeaves and $lens, one over the other", minOf(signLeaves, lens) <= 0.2f)
+                assertTrue("neither comes back", leaves <= before.leaves && signLeaves <= before.signLeaves && comes >= before.comes && lens >= before.comes * before.lensComes - 1e-6f)
+                before = this
+            }
+            assertEquals("in its place nothing of the button is left", listOf(0f, 0f, 1f, 1f), listOf(before.leaves, before.signLeaves, before.comes, before.lensComes))
+        }
+    }
+
+    @Test
+    fun `where one reads from the right the two stay each at its own end of the glass`() {
+        val button = button(2)
+        for (open in steps) with(Passage(button, field, open, mirrored = true)) {
+            assertEquals(listOf(button.word, button.sign, 1f), listOf(word, sign, larger))
+            assertEquals(glass.right, field.glass.right + across, 1e-3f)
+            assertEquals(listOf(1f, 0f), listOf(smaller, lens))
+        }
+        assertEquals(0f, Passage(button, field, 1f, mirrored = true).across, 0f)
+    }
+
+    @Test
+    fun `what is under the field is seen once that is nearly there`() {
+        var before = 0f
+        for (open in steps) {
+            val now = Passage(button(), field, open).under
+            if (open <= 0.85f) assertEquals("$open", 0f, now, 1e-5f) else assertTrue("$open", now > before)
+            before = now
+        }
+        assertEquals(1f, before, 0f)
     }
 }

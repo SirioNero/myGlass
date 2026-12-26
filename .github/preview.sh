@@ -201,10 +201,11 @@ one_photo() {
   python3 .github/photo.py > photo.png
   adb shell "run-as $app sh -c 'mkdir -p files/photos; cat > files/photos/one.png'" < photo.png
 }
-# The search pulled down, with nothing else on the screen: as it opens, and with what some letters find. Where two others
-# are given, there are these first, for something that has only two rows.
+# The search pulled down, with nothing else on the screen: in the hand of the finger, where its button begins to be its
+# field, half way and nearly there; then as it opens, and with what some letters find. Where two others are given, there are
+# these first, for something that has only two rows.
 found() {
-  pull $1 540 900 540 1700 1500
+  carry $1-half 540,900 540,987 540,1184 540,1400; shot $1 2.5
   if [ -n "$2" ]; then adb shell input text "$2"; shot $1-few 2; adb shell input keyevent KEYCODE_DEL KEYCODE_DEL; fi
   adb shell input text "oro"; shot $1-found 2
   adb shell input keyevent KEYCODE_HOME; sleep 1.5
@@ -457,8 +458,10 @@ library() {
   adb shell input keyevent KEYCODE_HOME; shot home-back 2
   sleep 1.5
   # What a finger has in its hand, half way: the list goes with it for 840 pixels, after the 21 that make a touch a
-  # scroll. Left past the middle it goes on alone, pulled away by its apps and left near the Home it goes. The search
-  # comes down in 525. The second stop is where the Home has gone and the list has not come yet.
+  # scroll. Left past the middle it goes on alone, pulled away by its apps and left near the Home it goes. The second stop
+  # is where the Home has gone and the list has not come yet. The button of the search becomes its field in 525 pixels, here
+  # after an eighth of them, a quarter, the half and three quarters; and the field goes with the finger all the way back,
+  # 1822 of them, with what was found under it at first, and near the end what is written in it gives way to its button.
   carry library-pull 540,1500 540,1350 540,1269 540,1180 540,850; shot library-pulled 2.5
   carry library-away 540,900 540,1130 540,1630; shot library-gone 2.5
   # While the Home is edited it has one page more. From beside its buttons, where there is nothing to carry away, and not
@@ -470,7 +473,9 @@ library() {
   show --es theme dark --es screen edit
   carry page-turn 985,2026 700,2026 400,2026; shot page-turned 2.5
   adb shell input keyevent KEYCODE_HOME; sleep 3
-  carry search-pull 540,900 540,1000 540,1200; shot search-pulled 2.5
+  carry search-pull 540,900 540,987 540,1052 540,1184 540,1315; shot search-pulled 2.5
+  adb shell input text "oro"; sleep 2
+  carry search-away 540,231 540,383 540,646 540,1302 540,1827; shot search-gone 2.5
   adb shell input keyevent KEYCODE_HOME; sleep 1.5
   weigh "after the list of the apps, a page turned while the Home is edited, and the search, opened and closed"
   # Ten seconds of the Home measured: the word that says so, the list opened and closed meanwhile, and the numbers once
