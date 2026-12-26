@@ -48,8 +48,8 @@ that carries the theme's colours to the rest of the phone. **No root, no ADB, no
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/photo.webp" alt="The light theme over a dark photo, with folders on the Home and in the dock" width="30%">
-  <img src="docs/screenshots/search.webp" alt="One search finds apps, contacts, files and apps to download" width="30%">
+  <img src="docs/screenshots/photo.webp" alt="The light theme over a dark photo, with the battery ring in azure and folders on the Home and in the dock" width="30%">
+  <img src="docs/screenshots/search.webp" alt="One search finds chats, contacts, songs, files and apps to download" width="30%">
   <img src="docs/screenshots/lock-screen.webp" alt="Android's lock screen with the wallpaper of the Lagoon theme, and the clock in its colour" width="30%">
 </p>
 
