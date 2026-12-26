@@ -15,7 +15,7 @@ private const val LEAST = 3
  * they are shown: what has to be seen first, as a door that is open, then the lights, what plays, what is commanded, and what
  * is only looked at.
  */
-internal class HouseRoom(val id: String, val name: String, val things: List<Thing>) {
+class HouseRoom(val id: String, val name: String, val things: List<Thing>) {
     /** Whether the source has something to show for it. */
     val opens: Boolean get() = things.any { it.roomOpens }
 

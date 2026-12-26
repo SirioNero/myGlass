@@ -48,7 +48,7 @@ sealed interface Found {
     }
 
     /** The [rooms] of a house that were typed, the best first: its board, with the others under it, to bring it to one of them. */
-    internal data class Board(val rooms: List<HouseRoom>) : Found {
+    data class Board(val rooms: List<HouseRoom>) : Found {
         override val id get() = "room ${rooms.first().id}"
     }
 
