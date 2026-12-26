@@ -71,8 +71,8 @@ the colour of the glass. In a dark one the glass has to be seen on a dark Home, 
 around it, and a whole screen of it is a washed out grey: there `plane` says a colour of its own, nearly black and
 of the hue of the wallpaper's darkest part. It covers 0.92 of the wallpaper too, which no slider moves, and the
 icons of Android's bars go dark or light with it. One that `ink` doesn't stand out from by 4.5 to 1 is left aside,
-and the page has the colour of the glass (`GlassTheme.page`). Menus, questions, an open folder and what the search
-finds float: they are half way between that colour and that of the glass (`GlassTheme.floating`).
+and the page has the colour of the glass (`GlassTheme.page`). Menus, questions, an open folder, the field of the search
+and what it finds float: they are half way between that colour and that of the glass (`GlassTheme.floating`).
 
 An icon from before Android's adaptive icons is a picture with an outline of its own, which can't be cut to the shape of
 the others: with `colour` icons it is drawn at 0.72 of its size on a plate of that shape. The plate is one opaque colour:

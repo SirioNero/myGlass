@@ -12,16 +12,19 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -34,6 +37,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -48,7 +52,6 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInWindow
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -58,30 +61,32 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.AppIcon
-import io.github.sirionero.myglass.glass.Pane
-import io.github.sirionero.myglass.glass.glass
-import io.github.sirionero.myglass.home.scrollsAlone
+import io.github.sirionero.myglass.ui.ButtonHeight
 import io.github.sirionero.myglass.ui.Glyph
 import io.github.sirionero.myglass.ui.GlyphIcon
 import io.github.sirionero.myglass.ui.LocalTheme
+import io.github.sirionero.myglass.ui.RowHeight
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
+import io.github.sirionero.myglass.ui.finger
 import io.github.sirionero.myglass.ui.press
-import io.github.sirionero.myglass.ui.readable
-import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 
 /** The slow sources are shown together: this is how long the first of them wait for the others. */
 private const val PATIENCE = 150L
 
-/** How many rows of a group are there before somebody asks for the others. */
-private const val FEW = 3
+/** How many rows of apps there are at the most: of those there are no others to ask for. */
+private const val APP_ROWS = 2
+
+/** In a row of the pane: what is before the first thing in it, and where its text begins, which is where the lines between two rows do. */
+private val ROW_SIDE = 10.dp
+private val ROW_GAP = 12.dp
+private val ROW_TEXT = ROW_SIDE + MARK + ROW_GAP
 
 /** What the slow sources found for the words [of]; it is [whole] when all of them have answered, and [Search.ready] was true. */
 private class Tail(val of: String, val sections: List<Section<Found>>, val whole: Boolean)
@@ -90,12 +95,26 @@ private class Tail(val of: String, val sections: List<Section<Found>>, val whole
 private class Shown(var typed: String, var first: Group?)
 
 /**
- * What is found for [typed], in groups: the apps and what the phone can do at once, in the same frame as the letter,
- * and under them what takes longer. [padding] is the room that the field and the keyboard take; an [app] is drawn, and
- * answers the finger, as in the list of all of them.
+ * What is found for [typed]. The apps are icons on the wallpaper, where those opened more were, and stay there. All the
+ * rest is one list on one pane of glass under them, in groups: what the phone can do at once, in the same frame as the
+ * letter, and then what takes longer. On the screen the apps are over a sum too, which comes before them in the order of
+ * the groups, and which "Go" opens.
+ *
+ * [padding] is the room around all this, which the field and the keyboard take, and [field] says where the field ends.
+ * [extent] is told where it all is; an [app] is drawn, and answers the finger, as in the list of all of them.
  */
 @Composable
-fun SearchResults(searching: Searching, typed: String, apps: List<AppEntry>, cols: Int, list: LazyListState, padding: PaddingValues, app: @Composable (AppEntry) -> Unit) {
+fun SearchResults(
+    searching: Searching,
+    typed: String,
+    apps: List<AppEntry>,
+    cols: Int,
+    list: LazyListState,
+    padding: PaddingValues,
+    field: () -> Int,
+    extent: Extent,
+    app: @Composable (AppEntry) -> Unit,
+) {
     val search = searching.search
     val sources = searching.sources
     val ready by search.ready.collectAsStateWithLifecycle()
@@ -120,7 +139,10 @@ fun SearchResults(searching: Searching, typed: String, apps: List<AppEntry>, col
         list.requestScrollToItem(0)
         onDispose { searching.onGo.forget() }
     }
-    val first = (now.firstOrNull() ?: under.firstOrNull())?.group
+    val icons = now.firstOrNull { it.group == Group.Apps }?.rows.orEmpty().take(APP_ROWS * cols)
+    val rest = (now + under).filter { it.group != Group.Apps }
+    val shown = (now + under).map { it.group }
+    val first = rest.firstOrNull()?.group
     val before = remember { Shown(typed, first) }
     SideEffect {
         // Another letter is looked at from the top, in the same frame. And so is a group that comes in over the others while
@@ -135,104 +157,142 @@ fun SearchResults(searching: Searching, typed: String, apps: List<AppEntry>, col
     }
     KeyboardLeaves(list.interactionSource)
 
-    LazyColumn(Modifier.fillMaxSize().scrollsAlone(list), list, padding, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        for (section in now + under) item(key = section.group, contentType = if (section.group == Group.Apps) 1 else 2) {
+    val offered = if (typed.trim().length < 3 || !tail.whole) emptyList() else listOf(Group.People, Group.Files).filter { sources.offers(it) }
+    // Whether there are more of its rows, for who asks for them.
+    fun others(section: Section<Found>) = section.group != Group.Stores && section.group !in all && section.rows.size > shown.few(section.group)
+    val rows: LazyListScope.() -> Unit = {
+        for ((at, section) in rest.withIndex()) item(key = section.group, contentType = "group") {
             val slow = section.group > Group.Pages
-            Column(if (slow) Modifier.animateItem(tween(160), null, null) else Modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                val few = if (section.group == Group.Apps) 2 * cols else if (section.group == Group.Stores) section.rows.size else FEW
-                val open = section.group in all
-                Heading(section.group, home, more = if (!open && section.rows.size > few) ({ all += section.group }) else null)
-                val rows = if (open) section.rows else section.rows.take(few)
-                if (section.group == Group.Apps) {
-                    Icons(rows, cols, best, app)
-                } else {
-                    Ground { for (one in rows) key(one.id) { FoundRow(searching, one, one == best, home) } }
+            val title = section.group.title
+            val over = when {
+                // From the outline of the pane a title is as far as the others from what is over them, and a row as far as at its sides.
+                at == 0 -> if (title == null) 0.dp else 20.dp - EDGE
+                // The row that shows the others is a word, with room of its own under it.
+                others(rest[at - 1]) -> 8.dp
+                else -> 20.dp
+            }
+            Column((if (slow) Modifier.animateItem(tween(160), null, null) else Modifier).padding(top = over)) {
+                if (title != null) Heading(section.group, title, home)
+                val more = others(section)
+                val some = if (more) section.rows.take(shown.few(section.group)) else section.rows
+                for ((number, one) in some.withIndex()) key(one.id) {
+                    if (number > 0) Hair(seen = one != best && some[number - 1] != best)
+                    FoundRow(searching, one, one == best, home)
+                }
+                if (more) {
+                    Hair(seen = some.last() != best)
+                    More { all += section.group }
                 }
             }
         }
-        val offered = if (typed.trim().length < 3 || !tail.whole) emptyList() else listOf(Group.People, Group.Files).filter { sources.offers(it) }
         if (offered.isNotEmpty()) item(key = "offers") {
-            Ground(Modifier.animateItem(tween(160), null, null)) { for (group in offered) key(group) { Offer(group, sources) } }
+            Column(Modifier.animateItem(tween(160), null, null).padding(top = if (rest.isEmpty()) 0.dp else 12.dp)) {
+                for ((number, group) in offered.withIndex()) key(group) {
+                    if (number > 0) Hair()
+                    Offer(group, sources)
+                }
+            }
         }
         if (now.isEmpty() && under.isEmpty() && answered) item(key = "none") {
-            Say(stringResource(R.string.find_none), Type.Body, LocalTheme.current.onWallpaper, Modifier.padding(horizontal = 12.dp, vertical = 20.dp))
+            Say(stringResource(R.string.find_none), modifier = Modifier.padding(horizontal = ROW_SIDE, vertical = 14.dp))
         }
+    }
+    AppsOverPane(
+        list,
+        extent,
+        padding,
+        field,
+        apps = { if (icons.isNotEmpty()) OnWallpaper(stringResource(R.string.find_apps), icons, cols, best, app = app) },
+        rows = rows,
+    )
+}
+
+/**
+ * What sends the keyboard away when it is myGlass that has no more use for it. The caret goes first: a search that sees
+ * only the keyboard go, with the caret still there, takes it for somebody who wants to leave.
+ */
+@Composable
+fun keyboardAway(): () -> Unit {
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focuses = LocalFocusManager.current
+    return {
+        focuses.clearFocus()
+        keyboard?.hide()
     }
 }
 
 /**
- * Who scrolls a list is looking, and no longer typing: the keyboard makes room, and with it goes the caret, for which
- * all the glass of the screen is drawn again each time it blinks. [scrolled] is what the list says of the finger.
+ * Who scrolls a list is looking, and no longer typing: the keyboard makes room, and with it goes the caret, which draws a
+ * frame each time it blinks. [scrolled] is what the list says of the finger.
  */
 @Composable
 fun KeyboardLeaves(scrolled: InteractionSource) {
-    val keyboard = LocalSoftwareKeyboardController.current
-    val focuses = LocalFocusManager.current
-    LaunchedEffect(scrolled) {
-        scrolled.interactions.collect {
-            if (it is DragInteraction.Start) {
-                focuses.clearFocus()
-                keyboard?.hide()
-            }
-        }
-    }
+    val quiet by rememberUpdatedState(keyboardAway())
+    LaunchedEffect(scrolled) { scrolled.interactions.collect { if (it is DragInteraction.Start) quiet() } }
 }
 
 /**
- * The apps opened more, a row of them over all the others, for whom is [looking] for one; until there are enough, none.
- * The row is there all the time, with no height while nobody looks for anything, and only then it changes: it comes in
- * with the list, and nothing is composed for it. [gap] is the room between it and what is over it.
+ * The apps opened more, for whom opens the search before anything is written: a row of them at most, from the first column
+ * on, and none before one was opened. Who shows them has them there all the time, and as a rule they change only while
+ * nobody is [looking] for anything ([mostShown]): they come in with the search, and nothing is composed for it.
  */
 @Composable
-fun MostUsed(searching: Searching, apps: List<AppEntry>, cols: Int, looking: () -> Boolean, gap: Dp, app: @Composable (AppEntry) -> Unit) {
+fun MostUsed(searching: Searching, apps: List<AppEntry>, cols: Int, looking: () -> Boolean, modifier: Modifier = Modifier, app: @Composable (AppEntry) -> Unit) {
     var most by remember { mutableStateOf(emptyList<AppEntry>()) }
     LaunchedEffect(searching, apps, cols) {
-        snapshotFlow(looking).collectLatest { now -> if (!now) searching.search.most(cols, apps).collect { most = it } }
+        val there = apps.mapTo(HashSet()) { it.key }
+        combine(snapshotFlow(looking), searching.search.most(cols, apps)) { now, all -> mostShown(most, all, now) { it.key in there } }.collect { most = it }
     }
-    Column(
-        Modifier.layout { measurable, constraints ->
-            val row = measurable.measure(constraints)
-            val shown = row.height > 0 && looking()
-            layout(row.width, if (shown) gap.roundToPx() + row.height else 0) { if (shown) row.place(0, gap.roundToPx()) }
-        },
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        if (most.size == cols) {
-            Title(stringResource(R.string.find_most), Modifier.padding(horizontal = 12.dp))
-            Icons(most.map { Found.App(it) }, cols, null, app)
-        }
-    }
+    Box(modifier) { if (most.isNotEmpty()) OnWallpaper(stringResource(R.string.find_most), most.map { Found.App(it) }, cols, null, app) }
 }
 
+/**
+ * Apps right on the wallpaper, with what they are over them: those opened more, and in the same place those that are found,
+ * in the same columns as in the list of all of them. The [best] is the one that "Go" opens.
+ */
 @Composable
-private fun Title(text: String, modifier: Modifier = Modifier) {
-    val colour = LocalTheme.current.onWallpaper
-    Say(text, Type.Small.copy(fontWeight = FontWeight.SemiBold, shadow = halo(colour)), colour, modifier.semantics { heading() }, lines = 1)
-}
+private fun OnWallpaper(title: String, rows: List<Found>, cols: Int, best: Found?, app: @Composable (AppEntry) -> Unit) =
+    Column(Modifier.readAhead(by = 1), Arrangement.spacedBy(8.dp)) {
+        val colour = LocalTheme.current.onWallpaper
+        // As under the names of the apps: a photo may have any colour behind it.
+        val halo = Shadow((if (colour.red > 0.5f) Color.Black else Color.White).copy(alpha = 0.55f), Offset(0f, 1f), 7f)
+        val style = Type.Small.copy(fontWeight = FontWeight.Medium, shadow = halo)
+        // In line with the names of the groups on the pane.
+        Say(title, style, colour, Modifier.padding(horizontal = EDGE + ROW_SIDE).semantics { heading() }, lines = 1)
+        Icons(rows, cols, best, app)
+    }
 
-/** As under the names of the apps: a photo may have any colour behind them. */
-private fun halo(colour: Color) = Shadow((if (colour.red > 0.5f) Color.Black else Color.White).copy(alpha = 0.55f), Offset(0f, 1f), 7f)
-
-/** What the rows under it are, and [home], the store where those to download open. */
+/**
+ * What the rows under it are, and for those to download the store that they open in, [home], or the site: at the other end of
+ * the line, where the lines between the rows end, or under it where large letters leave no room for that.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Heading(group: Group, home: Store?, more: (() -> Unit)?) {
-    val theme = LocalTheme.current
-    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp).heightIn(min = 24.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
-        Title(stringResource(group.title))
+private fun Heading(group: Group, title: Int, home: Store?) =
+    FlowRow(Modifier.fillMaxWidth().padding(start = ROW_SIDE, end = ROW_SIDE, bottom = 8.dp), Arrangement.SpaceBetween) {
+        val soft = LocalTheme.current.soft
+        Say(stringResource(title), Type.Small.copy(fontWeight = FontWeight.Medium), soft, Modifier.padding(end = 10.dp).semantics { heading() }, lines = 2)
         if (group == Group.Downloads) {
-            val opens = stringResource(R.string.find_opens, home?.name ?: "f-droid.org")
-            Say(opens, Type.Small.copy(shadow = halo(theme.onWallpaper)), theme.onWallpaper.copy(alpha = 0.8f), Modifier.weight(1f), lines = 1)
-        } else {
-            Spacer(Modifier.weight(1f))
-        }
-        if (more != null) {
-            val style = Type.Small.copy(fontWeight = FontWeight.SemiBold, shadow = halo(theme.onWallpaper))
-            Say(stringResource(R.string.find_more), style, theme.onWallpaper, Modifier.press(onClick = more).padding(start = 12.dp, top = 10.dp, bottom = 10.dp), lines = 1)
+            val store = home?.name ?: "f-droid.org"
+            val opens = stringResource(R.string.find_opens, store)
+            Say(store, Type.Small, soft, Modifier.semantics { contentDescription = opens }, lines = 1)
         }
     }
-}
 
-private val Group.title: Int
+/** Between two rows of the same group, as far as their text goes. Beside the best one, whose ground ends there, it only has its place. */
+@Composable
+private fun Hair(seen: Boolean = true) =
+    Box(Modifier.padding(start = ROW_TEXT, end = ROW_SIDE).fillMaxWidth().height(1.dp).background(LocalTheme.current.ink.copy(alpha = if (seen) 0.12f else 0f)))
+
+/** The last row of a group that has others. */
+@Composable
+private fun More(show: () -> Unit) = Box(
+    Modifier.fillMaxWidth().press(onClick = show).heightIn(min = RowHeight).padding(start = ROW_TEXT, end = ROW_SIDE),
+    Alignment.CenterStart,
+) { Say(stringResource(R.string.find_more), Type.Small.copy(fontWeight = FontWeight.Medium), lines = 1) }
+
+/** What is said over the rows of a group. Not over that of the web, which is one and says it itself. */
+private val Group.title: Int?
     get() = when (this) {
         Group.Sums -> R.string.find_sums
         Group.Apps -> R.string.find_apps
@@ -241,19 +301,13 @@ private val Group.title: Int
         Group.People -> R.string.find_people
         Group.Files -> R.string.find_files
         Group.Downloads -> R.string.find_downloads
-        Group.Web -> R.string.find_web
+        Group.Web -> null
         Group.Stores -> R.string.find_stores
     }
 
-/** One pane for all the rows of a group. */
-@Composable
-private fun Ground(modifier: Modifier = Modifier, rows: @Composable () -> Unit) =
-    Column(modifier.fillMaxWidth().glass(readable(Pane.Card.copy(radius = 24.dp))).padding(6.dp)) { rows() }
-
-/** Apps in the same columns as in the list of all of them. The [best] is the one that "Go" opens. */
 @Composable
 private fun Icons(rows: List<Found>, cols: Int, best: Found?, app: @Composable (AppEntry) -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-    val marked = Modifier.background(LocalTheme.current.onWallpaper.copy(alpha = 0.13f), RoundedCornerShape(22.dp))
+    val marked = Modifier.background(LocalTheme.current.markedApp, RoundedCornerShape(ROUND - EDGE))
     for (line in rows.filterIsInstance<Found.App>().chunked(cols)) Row(Modifier.fillMaxWidth()) {
         for (one in line) key(one.id) { Box(Modifier.weight(1f).then(if (one == best) marked else Modifier).padding(vertical = 8.dp)) { app(one.app) } }
         if (line.size < cols) Spacer(Modifier.weight((cols - line.size).toFloat()))
@@ -267,19 +321,21 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
         is Found.App -> {}
         is Found.Sum -> {
             val copy = stringResource(R.string.find_copy)
-            Touched(searching, one, best, one.result, "${one.said} · $copy", copy, large = true) { MarkTile(Mark.Equals) }
+            Touched(searching, one, best, one.result, "${one.said} · $copy", copy, large = true) { MarkTile(Mark.Equals, best) }
         }
         is Found.Action -> {
             val inside = stringResource(R.string.find_action_in, one.app.label)
-            Touched(searching, one, best, one.name, inside, inside) { AppIcon(one.app, MARK, flat = true) }
+            Touched(searching, one, best, one.name, inside, inside) { AppMark(one.app, best) }
         }
         is Found.Page -> {
-            val opens = stringResource(R.string.find_page_detail)
-            Touched(searching, one, best, stringResource(one.page.title), opens, opens) { MarkTile(Mark.Tune) }
+            // What it opens the name of its group has said already: here only who can't see it hears it.
+            Touched(searching, one, best, stringResource(one.page.title), "", stringResource(R.string.find_page_detail)) {
+                search.settings?.let { AppMark(it, best) } ?: MarkTile(Mark.Gear, best)
+            }
         }
         is Found.Call -> {
             val opens = stringResource(R.string.find_call_detail)
-            Touched(searching, one, best, stringResource(R.string.find_call_number, one.number), opens, opens) { MarkTile(Mark.Call) }
+            Touched(searching, one, best, stringResource(R.string.find_call_number, one.number), opens, opens) { MarkTile(Mark.Call, best) }
         }
         is Found.Human -> {
             val person = one.person
@@ -311,24 +367,31 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
                 val picture by produceState(search.files.pictureNow(file)?.asImageBitmap(), file) {
                     if (value == null && file.hasPicture) value = search.files.picture(file, side)?.asImageBitmap()
                 }
-                picture?.let { Picture(it, RoundedCornerShape(12.dp)) } ?: MarkTile(file.mark)
+                picture?.let { Picture(it, RoundedCornerShape(12.dp)) } ?: MarkTile(file.mark, best)
             }
         }
         is Found.Download -> {
             val opens = if (home == null) stringResource(R.string.find_open_browser) else stringResource(R.string.find_open_in, home.name)
-            Touched(searching, one, best, one.app.name, one.app.about.ifEmpty { opens }, opens, hold = true) { ToFetch(one.app.name) }
+            Touched(searching, one, best, one.app.name, one.app.about.ifEmpty { opens }, opens, hold = true) { ToFetch(one.app.name, best) }
         }
         is Found.Web -> {
-            val web = search.web
-            val opens = if (web == null || !web.asks) stringResource(R.string.find_on_web_page) else stringResource(R.string.find_opens, web.name)
-            Touched(searching, one, best, stringResource(R.string.find_on_web, one.typed.short()), opens, opens) { MarkTile(Mark.Globe) }
+            val web = search.web?.takeIf { it.asks }
+            val opens = if (web == null) stringResource(R.string.find_open_browser) else stringResource(R.string.find_opens, web.name)
+            val where = if (web == null) stringResource(R.string.find_on_web_page) else opens
+            Touched(searching, one, best, stringResource(R.string.find_on_web, one.typed.short()), where, opens) { MarkTile(Mark.Globe, best) }
         }
         is Found.InStore -> {
             val opens = stringResource(if (one.store.asks == Asks.Empty) R.string.find_in_store_empty else R.string.find_in_store_detail)
-            Touched(searching, one, best, stringResource(R.string.find_in_store, one.typed.short(), one.store.name), opens, opens) { MarkTile(Mark.Bag) }
+            Touched(searching, one, best, stringResource(R.string.find_in_store, one.typed.short(), one.store.name), opens, opens) { MarkTile(Mark.Bag, best) }
         }
     }
 }
+
+/** The icon of an [app] at the start of a row. One of glass has a tile there, as a mark has, and none where a mark is [bare]. */
+@Composable
+private fun AppMark(app: AppEntry, bare: Boolean) = AppIcon(app, MARK, flat = true, seen = NoTile.takeIf { bare })
+
+private val NoTile = { 0f }
 
 /** So that the name of who looks for it is still seen after it. */
 private fun String.short(): String = if (length <= 24) this else take(23).trimEnd() + "…"
@@ -362,33 +425,34 @@ private fun Touched(
     sign: @Composable () -> Unit,
 ) {
     val theme = LocalTheme.current
-    val keyboard = LocalSoftwareKeyboardController.current
+    val quiet = keyboardAway()
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     var bounds by remember { mutableStateOf(Rect.Zero) }
-    val ground = when {
-        pressed -> theme.ink.copy(alpha = 0.12f)
-        best -> theme.marked
-        else -> Color.Transparent
+    val ground = if (pressed) theme.ink.copy(alpha = 0.14f) else if (best) theme.marked else Color.Transparent
+    // As with an app that is held: the keyboard goes, or the menu could open behind it.
+    val ask = {
+        quiet()
+        searching.held = Searching.Held(one, bounds)
     }
     Row(
         Modifier
             .fillMaxWidth()
             .onGloballyPositioned { bounds = it.boundsInWindow() }
-            .background(ground, RoundedCornerShape(18.dp))
-            .combinedClickable(source, indication = null, onClickLabel = does, onLongClick = if (hold) ({ searching.held = Searching.Held(one, bounds) }) else null) {
-                if (one !is Found.Sum) keyboard?.hide()
+            .background(ground, RoundedCornerShape(ROUND - EDGE))
+            .combinedClickable(source, indication = null, onClickLabel = does, onLongClick = if (hold) ask else null) {
+                if (one !is Found.Sum) quiet()
                 searching.run(one)
             }
             .heightIn(min = 58.dp)
-            .padding(horizontal = 10.dp, vertical = 8.dp),
-        Arrangement.spacedBy(12.dp),
+            .padding(horizontal = ROW_SIDE, vertical = 8.dp),
+        Arrangement.spacedBy(ROW_GAP),
         Alignment.CenterVertically,
     ) {
         sign()
         Column(Modifier.weight(1f), Arrangement.spacedBy(1.dp)) {
-            Say(title, if (large) Type.Head.copy(fontSize = 24.sp) else Type.Body, lines = if (one is Found.Web || one is Found.InStore) 2 else 1)
-            if (detail.isNotEmpty()) Say(detail, Type.Small, if (best) theme.softMarked else theme.soft, lines = if (one is Found.InStore) 2 else 1)
+            Say(title, if (large) Type.Section else Type.Body, lines = if (one is Found.Web || one is Found.InStore) 2 else 1)
+            if (detail.isNotEmpty()) Say(detail, Type.Small, if (best || pressed) theme.softMarked else theme.soft, lines = if (one is Found.InStore) 2 else 1)
         }
         trailing()
     }
@@ -399,19 +463,22 @@ private fun Touched(
 private fun Do(mark: Mark, label: String, run: () -> Unit) {
     val theme = LocalTheme.current
     Box(
-        Modifier.press(onClick = run).semantics { contentDescription = label }.size(42.dp).background(theme.ink.copy(alpha = 0.08f), CircleShape),
+        Modifier
+            .finger(Modifier.press(onClick = run).semantics { contentDescription = label })
+            .size(ButtonHeight)
+            .background(theme.ink.copy(alpha = 0.08f), CircleShape),
         Alignment.Center,
     ) { MarkIcon(mark, theme.ink, size = 20.dp) }
 }
 
 /** A place where the search does not look yet: Android has to allow it, and it can be told not to ask again. */
 @Composable
-private fun Offer(group: Group, sources: Sources) = Row(Modifier.fillMaxWidth().padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun Offer(group: Group, sources: Sources) = Row(Modifier.fillMaxWidth().padding(start = ROW_SIDE), verticalAlignment = Alignment.CenterVertically) {
     val theme = LocalTheme.current
     val files = group == Group.Files
     Row(
         Modifier.weight(1f).press { sources.turn(group, true) }.heightIn(min = 58.dp).padding(vertical = 8.dp),
-        Arrangement.spacedBy(12.dp),
+        Arrangement.spacedBy(ROW_GAP),
         Alignment.CenterVertically,
     ) {
         MarkTile(if (files) Mark.Folder else Mark.Person)
@@ -421,5 +488,6 @@ private fun Offer(group: Group, sources: Sources) = Row(Modifier.fillMaxWidth().
         }
     }
     val no = stringResource(R.string.find_no_offer)
-    Box(Modifier.press { sources.quiet(group) }.semantics { contentDescription = no }.size(48.dp), Alignment.Center) { GlyphIcon(Glyph.Close, theme.soft, size = 18.dp) }
+    // As far as the edge of the pane, so that its sign is right under the one at the end of the field.
+    Box(Modifier.offset(x = EDGE).press { sources.quiet(group) }.semantics { contentDescription = no }.size(48.dp), Alignment.Center) { GlyphIcon(Glyph.Close, theme.soft, size = 18.dp) }
 }

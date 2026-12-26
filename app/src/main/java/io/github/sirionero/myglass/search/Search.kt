@@ -65,6 +65,11 @@ class Search private constructor(private val context: Context) {
     var web: WebSearch? = null
         private set
 
+    /** The app of Android's settings, whose icon the rows of their pages have. Null on a phone where it has none. */
+    @Volatile
+    var settings: AppEntry? = null
+        private set
+
     /** What the names were last made for: the apps, and the language. */
     private var named: Any? = null
     private var warming: Job? = null
@@ -90,7 +95,10 @@ class Search private constructor(private val context: Context) {
                     part { actions = everyAction(list) }
                     part { web = context.webSearch() }
                     if (now != named) {
-                        part { pages = context.phonePages() }
+                        part {
+                            settings = context.settingsAmong(list)
+                            pages = context.phonePages()
+                        }
                         part { stores.refresh() }
                         part { name(list) }
                     }

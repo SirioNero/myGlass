@@ -322,6 +322,33 @@ fun GlassTheme.veiled(picture: ClosedFloatingPointRange<Float>, names: Int, cove
     )
 }
 
+/** How dark it gets behind the search alone, for what is there to stand out: over a wallpaper that is written on in white, */
+private const val BEHIND = 0.34f
+
+/** over a light one, which with more than this would only be grey, */
+private const val BEHIND_BY_DAY = 0.08f
+
+/** and over one that the veil of a turned Home takes a good part of the light from already. */
+private const val BEHIND_A_LITTLE = 0.12f
+
+/**
+ * How dark it gets behind the search alone, once it is open. The wallpaper says it and not the theme, which can have a photo
+ * of the other kind behind it: whether it is a [light] one. And where the Home is turned so does the veil that the search lies
+ * on, which covers this much of the photo ([veil], null where that is glass of the theme) and is as bright as its [tint].
+ * Veil and black both take from the light of the photo, and where the one takes as much as the other they are one tone, and
+ * nothing is seen of the search but its thread of light. Of a photo that is nearly black a veil takes hardly any: it is seen
+ * there because the photo gets darker than it. Of a dusk it takes a third or more, and is seen as the darker of the two, with
+ * only a little black behind it. Nothing between the two: a fifth of black is too little for the one, and too much for the other.
+ *
+ * It is what most of the photo is like that counts, the grey that [half] of it is darker than. How much the veil covers doesn't
+ * say it: a night with a lamp in it has a thick one, for what is written right on the lamp, and is nearly black all the same.
+ */
+fun darkBehind(light: Boolean, half: Float, veil: Float?, tint: Float): Float = when {
+    light -> BEHIND_BY_DAY
+    veil != null && veil * (half - tint) > half * (BEHIND + BEHIND_A_LITTLE) / 2 -> BEHIND_A_LITTLE
+    else -> BEHIND
+}
+
 /**
  * Whether what a widget writes in the accent is read as such: on the wallpaper alone with [cover] null, or on a pane of
  * a colour as bright as [tint] that covers this much, counted as [clearOver] counts the glass of a theme.
