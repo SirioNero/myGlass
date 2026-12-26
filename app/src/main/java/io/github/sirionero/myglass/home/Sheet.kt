@@ -111,6 +111,16 @@ class Sheet(
     val listed: Float get() = ((open - Motion.HOME_GONE) / (Motion.LIST_THERE - Motion.HOME_GONE)).coerceIn(0f, 1f)
     val below: Float get() = (1f - open) * up
 
+    /**
+     * How much there is to see of the Home behind it, that is gone as the list begins to be seen. The search sets off from the
+     * middle of that Home and goes up over its icons: for it they give way sooner, most of them in its first steps.
+     */
+    val behind: Float
+        get() {
+            val left = (1f - open / Motion.HOME_GONE).coerceIn(0f, 1f)
+            return if (focus) left * left else left
+        }
+
     /** How much of the search there is, from 0 to 1 and never past it, when that is what is out. */
     val searched: Float get() = if (focus) open.coerceAtMost(1f) else 0f
 
@@ -140,6 +150,13 @@ class Sheet(
 
     /** In the finger's hands. */
     var held by mutableStateOf(false)
+        private set
+
+    /**
+     * That finger has brought it down, even a little: it is taking it away. One that goes up is not, also with a search that has
+     * not quite arrived, the last of whose way nobody sees.
+     */
+    var lowered by mutableStateOf(false)
         private set
 
     /** Opened to search: the keyboard comes with it. */
@@ -200,6 +217,7 @@ class Sheet(
         moving?.cancel()
         speed = 0f
         held = true
+        lowered = false
         only = if (open <= 0f) null else from
         if (only == null) far = away
         told = wanted
@@ -218,6 +236,7 @@ class Sheet(
         // From the closed Home, where it can still change its mind.
         if (only == null) focus = open > 0f && from == From.Above
         out = out || open > 0f
+        if (from == From.Below && open < before.open) lowered = true
         tell(left > 0.5f)
         return along(to, rise) - along(before, rise)
     }
@@ -322,7 +341,7 @@ class Sheet(
         if (!to) typing = false
         // At once, as far as the first wait for a frame: the list is never seen between the finger and the spring.
         moving = scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            springTo(open, if (to) 1f else 0f, Motion.Settle, at, clock()) {
+            springTo(open, if (to) 1f else 0f, if (to && focus) Motion.SearchSettle else Motion.Settle, at, clock()) {
                 open = eased(value)
                 speed = velocity
                 // Closed is closed: the spring doesn't swing back from there.

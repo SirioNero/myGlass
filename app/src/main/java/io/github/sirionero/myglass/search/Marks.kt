@@ -62,7 +62,7 @@ fun MarkIcon(mark: Mark, colour: Color, modifier: Modifier = Modifier, size: Dp 
 /** How large is what stands at the start of a row. */
 internal val MARK = 40.dp
 
-/** The quiet ground of that. None where it is [bare], on the row that Go opens: that lies on one itself, and it would be a box in a box. */
+/** The quiet ground of that. None where it is [bare], on a row that is lit: that lies on one itself, and it would be a box in a box. */
 @Composable
 private fun Modifier.tile(bare: Boolean): Modifier = if (bare) this else background(LocalTheme.current.hint, RoundedCornerShape(12.dp))
 

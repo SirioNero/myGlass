@@ -809,13 +809,22 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     - Il vetro è uno, disegnato nel posto di quel fotogramma (`FieldGlass`), come il pannello di una cartella che si apre; ai
       due capi è proprio quello che lì sta fermo. Se la ricerca è per strada lo dice un sì solo, `Travel.on`: con lui il
       tasto della Home non si vede più e si vede questo, o per un fotogramma ce ne sarebbero due, o nessuno.
-    - Nel primo quarto di strada la Home scende e svanisce, e le scritte del tasto diventano quelle del campo. Quello che è
-      uguale ai due capi, la parola e la lente, è una cosa sola che cresce. Di quello che non lo è, i puntini delle pagine e
-      la lente, o quello che uno ha scritto e la parola del tasto (`Travel.written`), uno se n'è quasi andato prima che venga
-      l'altro (`leaves`, `comes`), o si leggerebbero uno sull'altro. Prima del fondo del vetro le lettere sfumano, invece di
-      essere tagliate. Sotto il campo non c'è niente finché non è quasi arrivato (`Motion.FIELD_NEAR`).
+    - Nel primo quarto di strada la Home scende e svanisce, prima che dietro l'elenco perché la ricerca le passa sopra le icone
+      (`Sheet.behind`), e le scritte del tasto diventano quelle del campo. Quello che è uguale ai due capi, la parola e la
+      lente, è una cosa sola che cresce, ognuna quanto le serve (coi caratteri grandi la lente più delle lettere), e non è mai
+      più chiara che nel campo: quella del campo viene sopra quella del tasto, che solo dopo se ne va. Di quello che non lo è, i
+      puntini delle pagine e la lente, o quello che uno ha scritto e la parola del tasto (`Travel.written`), uno se n'è quasi
+      andato prima che venga l'altro (`leaves`, `comes`), o si leggerebbero uno sull'altro. Prima del fondo del vetro le lettere
+      sfumano, invece di essere tagliate. Il segno in fondo al campo va con quel capo del vetro, e viene quando lì c'è posto per
+      lui intero (`Motion.FIELD_WIDE`). Sotto il campo non c'è niente finché non è quasi arrivato (`Motion.FIELD_NEAR`).
+    - Sale con una molla sua, `Motion.SearchSettle`, che non passa mai il suo posto: con una che ci va, lì il vetro si vedrebbe
+      fermarsi di colpo. Torna con quella dell'elenco, `Motion.Settle`: con la sua ci metterebbe di più, e c'è chi l'aspetta (un
+      dito, vedi sotto). L'ultimo dp di quando sale non lo vede e non lo aspetta nessuno: la tastiera se ne va col dito che
+      porta giù la ricerca (`Sheet.lowered`), e non con uno che arriva un momento prima di lei.
     - Mentre torna da sola la ricerca è già dietro la Home, per chi tocca, ma le si vede passare davanti: quello che
-      `SearchField` disegna lo mostra un altro nodo, sopra (`showsFront`), come fa `Whole` per una cartella.
+      `SearchField` disegna lo mostra un altro nodo, sopra (`showsFront`), come fa `Whole` per una cartella. Niente di tutto
+      questo è un'immagine grande quanto lo schermo: contato nell'emulatore a ogni passo, sulla scheda grafica ci sono al più
+      0,4 MB più che da ferma, e a parte si disegna solo la striscia dove le lettere sfumano, 20 KB.
     - Un dito che tira giù il campo lo ha in mano punto per punto fino al tasto, quasi 700 dp (`Sheet.away`); ma se si
       chiude lo decide quanta strada ha fatto lui, la stessa che gli serve per aprire (`felt`, 100 dp). Uno che arriva mentre
       la ricerca se ne sta andando da sola non la riprende: aspetta che non ci sia più, e ha in mano la Home chiusa
@@ -843,7 +852,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     (`Search.settings`), e un ingranaggio nostro dove non c'è: i due cursori sono il segno in fondo al campo.
   - Quello che apre il tasto Vai ha sotto un fondo dell'inchiostro, e nessun colore: il 10% dove quello che ha sotto è scuro,
     il 6% dove è chiaro, che di più è una scatola grigia (`Theme.marked`; per un'app, che sta sullo sfondo e non sul vetro,
-    `markedApp`). Il segno di quella riga non ha la sua tessera: sarebbe una scatola nella scatola. Lì la scritta piccola ha
+    `markedApp`). Quella riga non ha il filo sopra né sotto, e il suo segno non ha la sua tessera: sarebbe una scatola nella
+    scatola. Vale per ogni riga accesa, anche quella tenuta dal suo menu (`Searching.lights`). Lì la scritta piccola ha
     l'86% dell'inchiostro, e tutto quanto sul velo di una Home girata, dove con l'86% starebbe a 4,1:1 (`Theme.softMarked`,
     con test).
   - Campo e riquadro sono lo stesso vetro, quello su cui si legge (`readable`): del tema, o il velo di una Home girata. Sono
@@ -1006,7 +1016,8 @@ Difetti noti:
     - `library`: l'elenco delle app, la ricerca, il cambio di pagina, anche a metà strada sotto un dito fermo, la pagina
       Misure, e la ricerca in focus, vuota, con due risultati e con tanti, sotto Chiaro, Scuro, Carta e Monokai, e sopra una
       foto di tono opposto, poi col menu di un'app e coi caratteri e lo schermo più grandi che ci siano: `focus-*.png`. Di
-      ognuna anche la strada, sotto un dito fermo (`focus-*-half-1…3.png`), e quella in giù (`search-away-*.png`).
+      ognuna anche la strada, sotto un dito fermo (`focus-*-half-1…3.png`); quella in giù è con qualcosa di scritto
+      (`search-away-*.png`).
     - `look`: le scelte di Aspetto sotto Carta, Scuro e Ambra, con le foto che disegna `.github/photo.py`; la Home di
       Chiaro sopra quella foto, com'è e scurita, dove la lastra che arriva è il velo con le scritte bianche, e quella di
       Scuro sopra la foto scurita, dove è il suo vetro; "Regola" con Chiaro sopra la foto scura, `laid-light-dark.png`; la
@@ -1437,10 +1448,10 @@ Difetti noti:
     9, `start` fino a 8 e mezzo, `folders`, `pins-seen` e `shape-pages` fino a 8, `sources` fino a 7 e mezzo,
     `sources-seen` fino a 6 e mezzo, `published-photo` 5, `published` 3 (4 se la versione pubblicata conosce i widget delle
     altre app). Uno dopo l'altro gli stessi controlli vorrebbero tre ore.
-    Con `focus`, `focus-seen` (fino a 5), `sources`, `sources-seen` e `published-photo` i gruppi sono venticinque, e GitHub dà
-    venti macchine alla volta: in una corsa intera almeno cinque aspettano che altri finiscano. Il 26 dicembre, quando erano
-    ventiquattro e c'erano altre corse accanto, hanno
-    aspettato in nove, fino a 8 minuti, e la corsa è durata 23 e mezzo.
+    Con `focus`, `focus-seen` (fino a 6 e mezzo), `sources`, `sources-seen` e `published-photo` i gruppi sono venticinque, e
+    GitHub dà venti macchine alla volta: in una corsa intera almeno cinque aspettano che altri finiscano. Il 26 dicembre,
+    quando erano ventiquattro e c'erano altre corse accanto, hanno aspettato in nove, fino a 8 minuti, e la corsa è durata 23
+    e mezzo.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è

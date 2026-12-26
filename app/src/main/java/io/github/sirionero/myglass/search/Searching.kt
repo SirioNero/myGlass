@@ -44,6 +44,12 @@ class Searching internal constructor(
     /** Whether it is this row, also when what is found has been looked for again meanwhile. */
     internal fun holds(found: Found): Boolean = held?.found?.let { it.javaClass == found.javaClass && it.id == found.id } == true
 
+    /**
+     * Whether its row lies on a ground of its own from side to side: the [best] one, and one that is held for as long as its
+     * menu is there. A row so lit has no line over it nor under it, and its sign has no tile.
+     */
+    internal fun lights(found: Found, best: Boolean): Boolean = best || holds(found)
+
     /** Whether the page that says where to look is open, over the list. */
     internal var options by mutableStateOf(false)
 
