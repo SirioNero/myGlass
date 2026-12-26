@@ -40,8 +40,17 @@ private const val LONG = "house-long"
 /** has its switch for where the people are turned off, and of each of them gives only the name, */
 private const val UNTOLD = "house-untold"
 
+/** takes nearly as long as myGlass waits over each answer, and has nothing until it is asked to look, as a big house may, */
+private const val SLOW = "house-slow"
+
 /** or knows another myGlass, and lets nobody else in, whatever it is asked. */
 private const val REFUSES = "house-refuses"
+
+/**
+ * How long a slow one takes, by what it is asked: under the five seconds that myGlass waits for a hello or a list, and the eight
+ * for a look.
+ */
+private val SLOWLY = mapOf("hello" to 3_500L, "things" to 3_500L, "refresh" to 6_500L)
 
 /**
  * A whole source for the search of myGlass: a house that is only in here. Not all that it offers may be taken: it has a verb
@@ -77,6 +86,7 @@ class House : ContentProvider() {
         if (context.packageName == FRIEND) onlyMyGlass()
         when (context.houseIs) {
             SILENT -> Thread.sleep(Long.MAX_VALUE)
+            SLOW -> Thread.sleep(SLOWLY[what] ?: 0L)
             THROWS -> error("The house is not in the mood")
             REFUSES -> throw SecurityException()
         }
@@ -146,7 +156,7 @@ class House : ContentProvider() {
 
     /** What it has, by what it is like. */
     private fun things(): List<Something> = when {
-        !looked && context!!.houseIs == HOUSE -> emptyList()
+        !looked && context!!.houseIs in setOf(HOUSE, SLOW) -> emptyList()
         context!!.houseIs == MANY -> List(3000) { Something("many.$it", "Luce ${it + 1}", "Corridoio", "light", "off") }
         context!!.houseIs == LONG -> "a".repeat(1_000_000).let { long ->
             listOf(
