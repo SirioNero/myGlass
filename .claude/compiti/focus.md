@@ -978,3 +978,85 @@ mano (`scratchpad/art-focus/out/`): A1–A7 si correggono come dice lui. Le scel
 - il menu di un file o di un contatto trovato: allineato al riquadro, e la riga tenuta resta accesa;
 - non si fanno: una riga sola per le due proposte (se ne vanno appena uno risponde) e un altro ordine tra «Da scaricare» e «Sul web» (si guarda sul
   telefono se cambiano posto).
+
+**Dal coordinatore, 26 dicembre, 03:12 UTC: per chi corregge la tappa 2 (`feature/focus-travel`, 9f26bf8a).** Ho riletto tutto il codice, guardato i
+dieci fogli e controllato le corse: il viaggio è quello chiesto, e da parte mia non c'è niente da cambiare in come si muove. Le scelte:
+
+- **Restano**: il campo che, tirato giù, ne chiede 100 dp per chiudersi; il dito che arriva mentre la ricerca torna e aspetta la Home ferma; «Cerca»
+  premuta al 94% che riparte dalla misura intera (cresce nello stesso verso del viaggio: se si vede lo dice il telefono); 200 dp di `SearchWay`; il
+  fondo dell'app in evidenza 6 dp dentro il riquadro, in fila con quello di una riga. Sono tutti numeri che si cambiano in un punto solo, dopo il
+  telefono dell'utente.
+- **Un controllo mai visto cadere non si sa se guarda.** `focus-early` è caduto sull'app di prima. `focus-moves`, `focus-unmoved` e `focus-closed` no:
+  una corsa sola su un ramo di prova (`try/travel-mutant`, gruppo `focus-seen`), con dentro un difetto per ognuno, che nessuno dei tre può
+  scambiare per quello di un altro. Se uno non cade si corregge il controllo.
+- **`among` e `seen` di `gather`**, che nessuno raggiunge più: non qui. `feature/search-house` riscrive proprio quella parte; si tolgono quando i due
+  sono insieme in `main` (è in `release-0.6.md`).
+- **Con gli altri rami**: chi trova già in `main` `feature/dark-veil`, o le cose piccole, ci si unisce e risolve lui, come è scritto nella consegna: in
+  `TileMenu.kt` vince la `MenuCard` di `feature/undo`, con `from` in tutte e due le versioni; in `OpenFolder.kt` sono solo import; in `Results.kt` il
+  blocco è quello di Casa, con `lit` al posto di `pressed`.
+
+**Dal coordinatore, 26 dicembre, 03:35 UTC: dopo il direttore artistico, sempre per chi corregge la tappa 2.** Ha guardato la strada un passo alla
+volta, in su e in giù, in cinque temi, al 200% e da destra a sinistra: ai due capi è identica al fermo, e niente blocca. Ho visto i suoi confronti
+(`/tmp/claude-0/s/152947695241/scratchpad/art-travel/out/`: `swap.png`, `word-zoom.png`, `home-square.png`, `held-zoom.png`); le quattro voci si fanno
+tutte, come le propone.
+
+- **A1, la parola che si spegne e si riaccende**: è la più importante, succede a ogni apertura e a ogni chiusura. Prima si riempie la scritta che
+  arriva, poi sbiadisce quella che va, e «app e altro» comincia quando c'è posto (in `swap.png` la colonna di destra). Per la stessa parola e la stessa
+  lente, con `t` = `(turned − 0,3) / 0,7` tenuto tra 0 e 1: chi arriva `min(1, 2t)`, chi va `min(1, 2 − 2t)`. La lente ha una misura sua, da 16 a 19 dp,
+  e non quella delle lettere; la parola del tasto si stringe dell'1% mentre gira. Nel test non è più la somma a fare 1, ma il più grande dei due.
+  Al 200% la lente non si vede più doppia: una foto.
+- **A2, il segno in fondo al campo tagliato a metà dal bordo**: ha un livello suo come la lente, sta appeso alla fine del vetro e arriva sbiadendo,
+  intero, da 0,55 a 0,85 della strada; al contrario dove si legge da destra. `cutTo` resta per le parole.
+- **A3, una riga accesa è una sola**: quella del tasto Vai e quella tenuta dal menu hanno lo stesso disegno, senza il filo sopra e sotto e senza la
+  tessera del segno. La regola è una, e chi unisce Casa la dà anche alle sue righe.
+- **A4, la Home che se ne va**: solo per la ricerca la sua opacità è al quadrato. L'elenco resta com'è. Si guardano `focus-moves` e i conti di
+  `focus-still`: niente lavoro in più.
+- **La molla, solo per la ricerca: 1 e 300** al posto di 0,9 e 320 (quella resta per l'elenco e per il pannello di chi chiede). Il campo si ferma al suo
+  posto e non lo passa mai, quindi il rimbalzo della molla lì si vede solo come una fermata secca: con 1 arriva piano. Un nome suo in `ui/Motion.kt`.
+  `SearchWay` e la curva della larghezza non si toccano: li dice il telefono (240 dp se il tasto scappa; mai meno di 200).
+- Le altre cose che lascia per dopo restano per dopo: si scrivono in `estetica.md`, in un gruppo suo, con le foto che le mostrano.
+- Una sola corsa di foto prima e una dopo, con gli stessi passi; e le stesse prove della consegna sull'ultimo commit.
+
+**Dal coordinatore, 26 dicembre, 04:40 UTC: dopo il revisore, sempre per chi corregge la tappa 2.** In più di 1.500 sequenze a caso sulle schermate vere e
+420.000 sul motore non l'ha bloccata, e niente ferma il ramo. Si fanno tutte e tre le sue voci, con queste scelte:
+
+- **La molla 1/300 solo per aprire**; per tornare resta `Motion.Settle` (0,9 e 320). Vale più di quello che è scritto qui sopra: usata nei due versi il
+  ritorno passerebbe da 350 a 583 ms, e un gesto svelto subito dopo aver chiuso non porterebbe niente per il doppio del tempo. In `home/Sheet.kt` la molla
+  dipende da dove si va, e lo dice un test. Con 1 anche l'arrivo ha una coda: si guarda che niente la aspetti (la tastiera, un tocco sui risultati, un dito
+  che chiude). Se qualcosa la aspetta, è arrivata quando manca meno di 1 dp.
+- **R1**: il limite di `focus-moves` si sceglie sui conti delle corse nuove, dopo A1-A4 e la molla: sopra il più alto di quelle sane, e sotto quello che
+  darebbe un vetro solo in più a ogni passo, con Android 15 e con la 17 (adesso sarebbe 0,85). Il commento dice quei numeri. Su `try/travel-mutant` il
+  difetto per `focus-moves` è un vetro solo in più a ogni passo (per esempio il dock ridisegnato), non tutta la Home.
+- **R2**: la frase in `CLAUDE.md` e il commento dicono com'è: aperta con un tocco, per una decina di fotogrammi i vetri sono due, quello che viaggia e il
+  tasto che torna alla sua misura, già invisibile. Il codice resta. **R3**: `[showsFront]`.
+- Dopo le correzioni si rifanno le sue prove, che sono in `/tmp/claude-0/s/152947695241/scratchpad/review/ft-work/`: un «Cerca» solo in ogni fotogramma, zero
+  ricomposizioni sotto il dito.
+
+**Come si unisce la tappa 2 agli altri rami** (provato con `git merge-tree`, 26 dicembre, 04:45 UTC). Con `main`, «Gli occhi» e «Le icone» quasi niente; il
+resto lo fa chi arriva per secondo:
+
+- **`feature/undo`, o `feature/small-things` che lo porta.** `home/Library.kt`: resta `UnderField(sheet, travel, …)`, e il campo dietro cui sale l'elenco lo dice
+  il viaggio: `AllApps(sheet, apps, grid, iconSize, cols, hands, travel::end)`, e così `field` in `ListedApp`. `home/OpenFolder.kt`: solo gli import, resta
+  `myGlass` e vanno via `GlassLook` e `hexToArgb`. `home/TileMenu.kt`: vince il `MenuCard` di `undo`, con in più `from: Int? = null` nelle due versioni: dove
+  un menu non è di qualcosa della Home (`around` nullo) e `from` c'è, comincia lì, o a `screen.width - wide - from` dove si legge da destra.
+- **`feature/search-house`**: `CLAUDE.md`, e in `search/Results.kt` il blocco della casa con `lit` al posto di `pressed`. Le righe della casa prendono la
+  regola unica della riga accesa (A3).
+- **`feature/search-messages`**: `search/Results.kt`, lo stesso `lit`. Lo stato dell'elenco di quello che si trova ora è di `SearchResults`: il parametro
+  `kept` e il `found` di `Library.kt` se ne vanno. Nei suoi controlli la pagina «Ricerca» si apre con `where_to_look()`, perché con qualcosa di scritto il segno
+  in fondo al campo non c'è.
+
+**Da provare sul telefono, tappa 2** (dalla consegna; tra parentesi il numero che la cambia, per chi sviluppa):
+1. «Cerca» toccata più volte: il tasto si vede salire, o sembra una fila di tasti fermi? (`Motion.Settle`: fino a 41 dp per fotogramma a 120
+   Hz; adesso ha una molla sua, 1/300, che ne fa 37; con 1/260 ne farebbe 34.)
+2. La Home tirata giù piano: il tasto sale mentre il dito scende, tre volte e mezzo più svelto. Piace, o scappa? (`Motion.SearchWay`, 200 dp;
+   con 260 sarebbe 2,7 volte.)
+3. Il momento in cui si alza il dito da «Cerca»: si vede un saltino? (Il 94% di `press`, circa 3 dp per lato.)
+4. Tastiera e campo arrivano insieme? (`Sheet.typing`, quando la si chiede.)
+5. Chiusa la ricerca e tirato subito su: l'elenco al primo colpo; tirato subito giù: la ricerca con la tastiera. Un colpo finito entro un terzo
+   di secondo dalla chiusura non porta niente: capita? (L'attesa in `Sheet.take`.)
+6. Tirata giù, lasciata, e ripreso il campo mentre sale: resta sotto il dito?
+7. Chiusa tirando giù il campo: basta un gesto corto? (100 dp, metà di `SearchWay`; per un colpo svelto `Motion.Flick`.)
+8. Chiusa toccando fuori: si vede il campo tornare tasto, o lo copre la tastiera che scende?
+9. Sopra la sua foto, mentre la Home scende, dock e widget portano con sé per un attimo il loro pezzo di sfondo: si nota?
+10. La pagina Misure: dieci secondi con la Home ferma muovendo il telefono, poi dieci aprendo e chiudendo la ricerca: le due foto.
+11. La Home tirata giù due volte di fila, in fretta: la seconda tirata chiude quello che la prima ha aperto. Dà fastidio?

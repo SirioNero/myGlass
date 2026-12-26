@@ -9,6 +9,9 @@ import io.github.sirionero.myglass.home.HomeLayout
  */
 const val RENEWS = true
 
+/** Those of the ready-made widgets that a new Home begins with: the time, the battery and the day. The cards of the themes are drawings of that Home. */
+fun List<WidgetSpec>.atFirst(): List<WidgetSpec> = take(3)
+
 /** A ready-made widget that is no longer as it was published: as it [was], kept in assets/widgets/before, and as the file of that name is [now]. */
 class Renewed(val was: WidgetSpec, val now: WidgetSpec) {
     /**

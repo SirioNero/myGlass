@@ -58,7 +58,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
@@ -75,6 +74,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -82,9 +82,15 @@ import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.AppIcon
 import io.github.sirionero.myglass.apps.matching
+import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.guest.Panel
+import io.github.sirionero.myglass.home.FRAME_LINE
+import io.github.sirionero.myglass.home.Grip
+import io.github.sirionero.myglass.home.dotAt
+import io.github.sirionero.myglass.home.drawDot
+import io.github.sirionero.myglass.home.lineOver
 import io.github.sirionero.myglass.home.standIn
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.GlassJson
@@ -332,9 +338,9 @@ private fun Stage(
     // Kept away from the edges, so a small widget has room for the finger around it.
     val around = 24.dp
     // Here a widget is shown with nothing under it that its file doesn't give it: on no pane that came, which would lay its parts
-    // further in. One that says so of itself is in the colours that are read there, as on the Home. And a glass that it has is on a
-    // turned Home the veil that all glass is there, with what is on it in the ink of that Home. How it stands is not asked again for
-    // a part that only moves.
+    // further in. One that says so of itself is in the colours that are read there: those of the Home, but where that has a veil for
+    // it over a photo, as the ink of the Home isn't read there without. And a glass that it has is on a turned Home the veil that all
+    // glass is there, with what is on it in the ink of that Home. How it stands is not asked again for a part that only moves.
     var box by remember(w, h, scale) { mutableStateOf<Rect?>(null) }
     val auto = spec.base.ground == Ground.Auto
     val asks = auto || theme.veils != null && spec.base.ground == Ground.Glass
@@ -344,6 +350,10 @@ private fun Stage(
     val own = spec.parts.getOrNull(chosen)?.colour != "ink"
     val shown = said.copy(colours = said.colours.mapIndexed { at, colour -> colour.takeUnless { own && at == chosen } })
     val inset = spec.base.inset(shown.came).dp * scale
+    // The line around that part is seen on what is behind it: the wallpaper where the widget is, or the pane that it has.
+    val backdrop = LocalBackdrop.current
+    val pane = spec.base.pane(theme.own, shown)
+    val line = remember(theme, backdrop, box, pane, shown.inked) { theme.own.lineOver(backdrop, box ?: Rect.Zero, pane, theme.under(shown.inked)) }
     Box(
         Modifier
             .requiredSize(w * scale + around * 2, h * scale + around * 2)
@@ -358,7 +368,7 @@ private fun Stage(
                     first.consume()
                     val at = (first.position - Offset(border, border))
                     val old = now.parts.getOrNull(selected)
-                    val corner = old?.let { Offset((it.x + it.w) * across, (it.y + it.h) * down) }
+                    val corner = old?.let { dotOf(frameOf(it, Offset.Zero, Size(across, down))) }
                     val stretch = corner != null && (at - corner).getDistance() < grab
                     val hit = now.partAt(at.x / across, at.y / down)
                     // A part that is already selected can be dragged even from under another one.
@@ -416,19 +426,25 @@ private fun Stage(
             val down = size.height - border * 2
             val thin = 1.dp.toPx()
             val part = spec.parts.getOrNull(chosen) ?: return@Canvas
-            if (middle.first) drawLine(theme.accent, Offset(size.width / 2, border), Offset(size.width / 2, size.height - border), thin)
-            if (middle.second) drawLine(theme.accent, Offset(border, size.height / 2), Offset(size.width - border, size.height / 2), thin)
-            val at = Offset(border + part.x * across, border + part.y * down)
-            val box = Size(part.w * across, part.h * down)
-            drawRoundRect(Color.Black.copy(alpha = 0.25f), at, box, CornerRadius(6.dp.toPx()), Stroke(3.4.dp.toPx()))
-            drawRoundRect(theme.accent, at, box, CornerRadius(6.dp.toPx()), Stroke(1.8.dp.toPx()))
-            val corner = at + Offset(box.width, box.height)
-            drawCircle(Color.Black.copy(alpha = 0.3f), 9.6.dp.toPx(), corner)
-            drawCircle(Color.White, 8.6.dp.toPx(), corner)
-            drawCircle(theme.accent, 5.6.dp.toPx(), corner)
+            if (middle.first) drawLine(line, Offset(size.width / 2, border), Offset(size.width / 2, size.height - border), thin)
+            if (middle.second) drawLine(line, Offset(border, size.height / 2), Offset(size.width - border, size.height / 2), thin)
+            val frame = frameOf(part, Offset(border, border), Size(across, down))
+            drawRoundRect(line, frame.topLeft, frame.size, CornerRadius(Round.toPx()), Stroke(FRAME_LINE.toPx()))
+            drawDot(dotOf(frame), theme.own.accent, theme.own.sheet)
         }
     }
 }
+
+/** How far out of the part that is chosen the line around it is, not to touch what is written there; and how round its corners are. */
+private val Out = 4.dp
+private val Round = 6.dp
+
+/** That line, around a [part] of a widget whose parts have so much [room], from [at] on. */
+private fun Density.frameOf(part: Part, at: Offset, room: Size): Rect =
+    Rect(at + Offset(part.x * room.width, part.y * room.height), Size(part.w * room.width, part.h * room.height)).inflate(Out.toPx())
+
+/** And where the dot on it is, which a finger pulls: on the curve of its last corner, as on the frame of a widget on the Home. */
+private fun Density.dotOf(frame: Rect): Offset = dotAt(frame, Grip.BottomRight, Round.toPx(), 2f)
 
 private fun snap(value: Float, step: Float): Float = (value / step).roundToInt() * step
 

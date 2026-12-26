@@ -60,15 +60,20 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.R
+import io.github.sirionero.myglass.glass.Backdrop
 import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.Squircle
 import io.github.sirionero.myglass.glass.accentLines
+import io.github.sirionero.myglass.glass.lineOn
 import io.github.sirionero.myglass.glass.paneRadius
 import io.github.sirionero.myglass.glass.squirclePoints
 import io.github.sirionero.myglass.guest.CellGrid
+import io.github.sirionero.myglass.theme.GlassLook
+import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Motion
+import io.github.sirionero.myglass.ui.Theme
 import io.github.sirionero.myglass.ui.springTo
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -88,7 +93,7 @@ private const val TWICE = 300_000_000L
 
 /** How far out of the widget the line of its frame lies, how thick it is, how large a dot is from its middle, and its rim. */
 private val APART = 2.dp
-private val LINE = 1.5.dp
+internal val FRAME_LINE = 1.5.dp
 private val DOT = 5.dp
 private val RIM = 2.dp
 
@@ -644,17 +649,18 @@ class SizeFrame(
         path.moveTo(at.left + points[0], at.top + points[1])
         for (i in 2 until points.size step 2) path.lineTo(at.left + points[i], at.top + points[i + 1])
         path.close()
-        drawPath(path, colour, there, Stroke(LINE.toPx(), join = StrokeJoin.Round))
+        drawPath(path, colour, there, Stroke(FRAME_LINE.toPx(), join = StrokeJoin.Round))
         for ((grip, dot) in dots) {
             val large = there * dot.seen * if (grip == grasped) 1f + 0.35f * firm.seen else 1f
-            if (large > 0f) drawDot(dotAt(at, grip, round, corner), large, accent, rim)
+            if (large > 0f) drawDot(dotAt(at, grip, round, corner), accent, rim, large)
         }
     }
+}
 
-    private fun DrawScope.drawDot(at: Offset, large: Float, accent: Color, rim: Color) {
-        drawCircle(rim, (DOT + RIM).toPx() * large, at)
-        drawCircle(accent, DOT.toPx() * large, at)
-    }
+/** A dot that a finger takes, on the frame of a widget and on that of a part of one in the editor. */
+internal fun DrawScope.drawDot(at: Offset, accent: Color, rim: Color, large: Float = 1f) {
+    drawCircle(rim, (DOT + RIM).toPx() * large, at)
+    drawCircle(accent, DOT.toPx() * large, at)
 }
 
 /** In how many steps a corner is drawn: a thin line shows the steps that the edge of a pane doesn't. */
@@ -681,10 +687,7 @@ internal fun FrameOn(frame: SizeFrame, framed: String?, cells: Rect?, turned: (I
     val backdrop = LocalBackdrop.current
     var line by remember { mutableStateOf(theme.accent) }
     DisposableEffect(framed, theme, backdrop) {
-        if (cells != null) {
-            val accent = theme.onItsOwn || backdrop == null || accentLines(theme.accent.toArgb(), theme.onWallpaper.toArgb(), backdrop.light, backdrop.lightUnder(cells))
-            line = if (accent) theme.accent else theme.onWallpaper.copy(alpha = PALE)
-        }
+        if (cells != null) line = theme.lineOver(backdrop, cells)
         onDispose { }
     }
     Spacer(
@@ -697,6 +700,22 @@ internal fun FrameOn(frame: SizeFrame, framed: String?, cells: Rect?, turned: (I
             .graphicsLayer { }
             .drawBehind { frame.draw(this, line, theme.accent, theme.sheet, turned) },
     )
+}
+
+/**
+ * The colour of a thin line around what is in this [box] of the screen: the accent, or where a photo hides that the colour of
+ * the names of the apps ([accentLines]). Around what lies on a [pane], of this [glass] where it says nothing else, it is told
+ * by what that is there ([lineOn]).
+ */
+internal fun Theme.lineOver(backdrop: Backdrop?, box: Rect, pane: Pane? = null, glass: GlassLook = look.glass): Color {
+    if (backdrop == null || pane == null && onItsOwn) return accent
+    val under = backdrop.lightUnder(box)
+    val other = when {
+        pane != null -> lineOn(pane.tint?.toArgb() ?: hexToArgb(glass.tint) ?: 0, pane.cover ?: glass.cover, under, accent.toArgb())
+        accentLines(accent.toArgb(), onWallpaper.toArgb(), backdrop.light, under) -> null
+        else -> onWallpaper.toArgb()
+    }
+    return other?.let { Color(it).copy(alpha = PALE) } ?: accent
 }
 
 /**
