@@ -801,6 +801,26 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     in una notte lo vuole spesso, ma la foto è quasi nera, e lì il vetro si vede perché è lei a scurirsi. Nessun'altra app, né
     da vedere né per TalkBack. Tirando su la Home c'è l'elenco, col campo in cima: lì niente tastiera finché non si tocca il
     campo, niente "Più usate" e niente velo. Passando da una porta all'altra quello che era scritto se ne va.
+  - «Cerca» diventa il campo, e il campo «Cerca»: è una cosa sola che sale o scende (`home/Travel.kt`), sotto un dito o da
+    sola. Tutto quello che si vede è funzione di `Sheet.open`: dov'è il vetro, quanto si vede di ogni scritta, quanto è scesa
+    la Home, da dove compare quello che sta sotto il campo. Lo dice `Passage` (`home/Focus.kt`, pura, con test) dai due capi
+    fermi (`Rest`), che ognuno dice quando viene impaginato: con più pagine, con caratteri più grandi o in un'altra griglia
+    la strada è già quella giusta.
+    - Il vetro è uno, disegnato nel posto di quel fotogramma (`FieldGlass`), come il pannello di una cartella che si apre; ai
+      due capi è proprio quello che lì sta fermo. Se la ricerca è per strada lo dice un sì solo, `Travel.on`: con lui il
+      tasto della Home non si vede più e si vede questo, o per un fotogramma ce ne sarebbero due, o nessuno.
+    - Nel primo quarto di strada la Home scende e svanisce, e le scritte del tasto diventano quelle del campo. Quello che è
+      uguale ai due capi, la parola e la lente, è una cosa sola che cresce; i puntini delle pagine e la lente no, e uno se
+      n'è quasi andato prima che venga l'altra (`leaves`, `comes`). Prima del fondo del vetro le lettere sfumano, invece di
+      essere tagliate. Sotto il campo non c'è niente finché non è quasi arrivato (`Motion.FIELD_NEAR`).
+    - Mentre torna da sola la ricerca è già dietro la Home, per chi tocca, ma le si vede passare davanti: quello che
+      `SearchField` disegna lo mostra un altro nodo, sopra (`showsFront`), come fa `Whole` per una cartella.
+    - Un dito che tira giù il campo lo ha in mano punto per punto fino al tasto, quasi 700 dp (`Sheet.away`); ma se si
+      chiude lo decide quanta strada ha fatto lui, la stessa che gli serve per aprire (`felt`, 100 dp). Uno che arriva mentre
+      la ricerca se ne sta andando da sola non la riprende: aspetta che non ci sia più, e ha in mano la Home chiusa
+      (`Sheet.take`), da cui viene l'elenco se va in su e la ricerca, con la tastiera, se va in giù.
+    - La tastiera si chiede in due momenti soli: al tocco, e quando lascia il dito che ha aperto. Con "Rimuovi animazioni"
+      di Android non c'è nessuna strada: c'è il tasto o c'è il campo.
   - Mentre qualcuno la guarda, la riga "Più usate" non cambia ordine e non ne prende altre: perde solo le app che il
     telefono non ha più, e tutte se le si fa dimenticare. Se era vuota, come per chi apre la ricerca appena myGlass è
     partita, le prende quando si sanno (`mostShown` in `search/Often.kt`, con test).
@@ -825,10 +845,15 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     `markedApp`). Il segno di quella riga non ha la sua tessera: sarebbe una scatola nella scatola. Lì la scritta piccola ha
     l'86% dell'inchiostro, e tutto quanto sul velo di una Home girata, dove con l'86% starebbe a 4,1:1 (`Theme.softMarked`,
     con test).
-  - Campo e riquadro sono lo stesso vetro, quello su cui si legge (`readable`): del tema, o il velo di una Home girata. Dentro
-    non c'è altro vetro: l'icona di un'app, nella riga di una sua azione, lì è piatta.
-  - In fondo al campo (`signs` di `Field`) c'è il segno che apre la pagina "Ricerca" e, quando c'è scritto qualcosa, una X
-    che lo cancella: cursore e tastiera restano, o tornano. La X non chiude. Dove coi caratteri grandi "Cerca app e altro"
+  - Campo e riquadro sono lo stesso vetro, quello su cui si legge (`readable`): del tema, o il velo di una Home girata. Sono
+    larghi quanto il dock (`FIELD_SIDE`), e quello che hanno dentro comincia dove cominciano le icone. Dentro non c'è altro
+    vetro: l'icona di un'app, nella riga di una sua azione, lì è piatta. Quello che sta su una tessera (i segni, le iniziali,
+    i tasti di una riga) ce l'ha del grigio del tema, `Theme.hint`.
+  - Il menu di un contatto, di un file o di un'app da scaricare comincia dove comincia il riquadro, e la riga tenuta resta
+    accesa finché il menu c'è (`Searching.holds`).
+  - In fondo al campo (`signs` di `Field`) c'è un segno alla volta: a campo vuoto quello che apre la pagina "Ricerca", e
+    appena c'è scritto qualcosa, nello stesso posto, una X che lo cancella: cursore e tastiera restano, o tornano. La X non
+    chiude. Chi cambia dove cercare riscrive quello che cercava. Dove coi caratteri grandi "Cerca app e altro"
     non ci sta il campo dice "Cerca" (`brief`), ma per chi non vede, e per i controlli, si chiama ancora con tutto il nome:
     "Cerca" e basta è il tasto della Home.
   - In focus si chiude in quattro modi: tasto Home, Indietro, un tocco dove non c'è niente, tirando giù. Con qualcosa di
@@ -845,15 +870,17 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     cosa nuova che copre la ricerca si aggiunge lì. Aspetta un ottavo di secondo (`Motion.KEYBOARD_BACK`): quel che si è
     toccato può stare aprendo un'altra app, e la tastiera si vedrebbe andare e venire.
   - Due tocchi non sono per quello che hanno sotto (`strayTouches` in `home/Stage.kt`): il secondo di due svelti, che
-    aprirebbe un'app della Home che sta tornando, e quello di un altro dito mentre il primo ha in mano la ricerca, che
-    con la X le toglierebbe quello che sta scorrendo e la lascerebbe a metà strada.
+    aprirebbe un'app della Home che sta tornando, o dopo la X la pagina "Ricerca", il cui segno è venuto lì (`gaveWay`); e
+    quello di un altro dito mentre il primo ha in mano la ricerca, che con la X le toglierebbe quello che sta scorrendo e la
+    lascerebbe a metà strada.
   - Una lettera ha due tempi. `Search.now` risponde nello stesso fotogramma: conti, app, azioni, conversazioni, pagine.
     `Search.slow` (contatti, musica, file, app da scaricare) lavora su altri thread e si ferma alla lettera dopo: chi
     risponde entro 150 ms, o entro mezzo secondo dove un elenco è ancora da leggere (la prima ricerca, quella dopo un minuto
     di riposo, una fonte appena accesa: `Search.hasRead`), sta al suo posto, nell'ordine di `Group`; chi tarda va in fondo a
     tutto, anche sotto le proposte, nell'ordine in cui arriva (`gather`, `Answers` e `pieces` in `Groups.kt`). Niente di
     quello che è sullo schermo si sposta sotto il dito, e nessuna riga dice di aspettare. Sotto la pagina "Ricerca", dove
-    nessuno vede le righe, va al suo posto anche chi tarda (`among`).
+    nessuno vede le righe, va al suo posto anche chi tarda (`among`): oggi quella pagina si apre solo a campo vuoto, e non
+    succede.
   - Il tasto Vai apre il risultato evidenziato, il primo nell'ordine di `Group`: se subito non c'è niente aspetta che
     abbiano risposto tutti (`firstOf` e `Go`), o al nome di un contatto risponderebbe la riga del web, che c'è sempre. Una
     riga che suona, una canzone o una registrazione, non la apre e non la evidenzia mai: se è la prima Vai abbassa la
@@ -977,7 +1004,8 @@ Difetti noti:
       in `library`) e Aspetto con la riga dei temi.
     - `library`: l'elenco delle app, la ricerca, il cambio di pagina, anche a metà strada sotto un dito fermo, la pagina
       Misure, e la ricerca in focus, vuota, con due risultati e con tanti, sotto Chiaro, Scuro, Carta e Monokai, e sopra una
-      foto di tono opposto, poi col menu di un'app e coi caratteri e lo schermo più grandi che ci siano: `focus-*.png`.
+      foto di tono opposto, poi col menu di un'app e coi caratteri e lo schermo più grandi che ci siano: `focus-*.png`. Di
+      ognuna anche la strada, sotto un dito fermo (`focus-*-half-1…3.png`), e quella in giù (`search-away-*.png`).
     - `look`: le scelte di Aspetto sotto Carta, Scuro e Ambra, con le foto che disegna `.github/photo.py`; la Home di
       Chiaro sopra quella foto, com'è e scurita, dove la lastra che arriva è il velo con le scritte bianche, e quella di
       Scuro sopra la foto scurita, dove è il suo vetro; "Regola" con Chiaro sopra la foto scura, `laid-light-dark.png`; la
@@ -1214,6 +1242,14 @@ Difetti noti:
       sono a passi (`stroke`): di uno `swipe` l'emulatore ogni tanto dice all'app solo la fine. L'emulatore con Android
       17 dice di avere una tastiera fisica, e quella di Android lì è solo una striscia: questo gruppo la chiede intera
       (`show_ime_with_hard_keyboard`).
+    - `focus-seen`, la strada tra «Cerca» e il campo: `focus-moves` (la pagina Misure registra mentre la ricerca si apre e si
+      chiude, prima con un tocco e poi sotto un dito: la Home non si ricompone, non nasce nessuno shader, e si disegna al più
+      un vetro per fotogramma, quello che va, `ON_ITS_WAY`; poi le foto, con Android venti volte più lento:
+      `focus-moves-opens-1…9.png`, `focus-moves-closes-1…5.png` e, toccata di nuovo mentre torna,
+      `focus-moves-again-1…6.png`), `focus-early` (un dito che arriva mentre la ricerca se ne sta andando: se va in su c'è
+      l'elenco, se va in giù la ricerca con la sua tastiera, due volte di fila. Con Android sei volte più lento, o il dito
+      dell'emulatore arriva tardi; e scende dove non c'era la tastiera, vedi sotto), `focus-unmoved` (con "Rimuovi
+      animazioni", com'è l'emulatore, in ogni foto c'è il tasto o c'è il campo, e niente tra i due).
     - `sources`, quello che la ricerca trova delle altre app, con l'amica: `music-files` (la musica accesa da sola nella
       pagina "Ricerca", che dice del permesso solo finché manca, `music-files-page.png`, passando dalla pagina di Android: una
       canzone scritta dallo script si trova da chi l'ha fatta, con la copertina, sta sopra la riga del web anche se il suo
@@ -1398,8 +1434,9 @@ Difetti noti:
     9, `start` fino a 8 e mezzo, `folders`, `pins-seen` e `shape-pages` fino a 8, `sources` fino a 7 e mezzo,
     `sources-seen` fino a 6 e mezzo, `published-photo` 5, `published` 3 (4 se la versione pubblicata conosce i widget delle
     altre app). Uno dopo l'altro gli stessi controlli vorrebbero tre ore.
-    Con `focus`, `sources`, `sources-seen` e `published-photo` i gruppi sono ventiquattro, e GitHub dà venti macchine alla
-    volta: in una corsa intera almeno quattro aspettano che altri finiscano. Il 26 dicembre, con altre corse accanto, hanno
+    Con `focus`, `focus-seen` (fino a 5), `sources`, `sources-seen` e `published-photo` i gruppi sono venticinque, e GitHub dà
+    venti macchine alla volta: in una corsa intera almeno cinque aspettano che altri finiscano. Il 26 dicembre, quando erano
+    ventiquattro e c'erano altre corse accanto, hanno
     aspettato in nove, fino a 8 minuti, e la corsa è durata 23 e mezzo.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
