@@ -205,6 +205,12 @@ Dal coordinatore, 26 dicembre, 00:48 UTC, dopo il direttore artistico. Ho guarda
 - **A4**: 0,20 su una Home chiara.
 - **A5**: il menu che arriverebbe a toccare il dock finisce 4 dp prima, con la sua riga in `BesideTest`. «Apri» resta.
 - Di quello che lascia per dopo, niente adesso: va in `estetica.md` con le sue misure.
+- **Mia, rileggendo il codice: anche un widget messo o ritoccato è un passo.** Oggi, con la Home in modifica, uno aggiunto dalla pagina
+  Widget e uno salvato dall'editor passano da `changeHome` (`Root` in `MainActivity.kt`), come se li avesse fatti un altro: «Annulla» si
+  spegne, e con lui se ne va tutto quello che si era tolto prima. Ma li ha fatti una mano, e chi ha appena rovinato il suo orologio
+  nell'editor è proprio chi lo cerca. Passano da `byHand`: tolto l'aggiunto, o rimesso il widget com'era. Quello di un'altra app resta com'è
+  adesso (di solito apre una finestra sua, e la Home lascia lo schermo), e così la griglia e le pagine. Un test in `UndoTest`, due righe in
+  `edit-undo` se ci stanno nel tempo del gruppo, e la frase in `CLAUDE.md` che dice il contrario si corregge.
 
 Di quello che trova chi cerca di perdere qualcosa: ogni strada in cui «Annulla» toglie o raddoppia qualcosa si corregge, con un test che
 senza la correzione cade; il resto con la regola di sempre (piccolo e provabile sì, se no nei difetti noti). Prima delle ultime corse si
