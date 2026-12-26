@@ -18,8 +18,11 @@ import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 
 /** All that is read of the list of a source, and of what it answers to a call: whatever else is in there stays there. */
-private val COLUMNS = listOf("id", "title", "place", "words", "kind", "state", "number", "unit", "value", "verb", "opens", "at")
-private val KEYS = listOf("version", "state", "what", "count", "stamp", "result", "number", "unit", "value", "verb", "at")
+private val COLUMNS = listOf(
+    "id", "title", "place", "words", "kind", "state", "number", "unit", "value", "verb", "opens", "at",
+    "room", "room_id", "room_opens", "level", "detail", "since", "lat", "lon", "updated",
+)
+private val KEYS = listOf("version", "state", "what", "count", "stamp", "where", "result", "number", "unit", "value", "verb", "level", "detail", "at")
 
 /** After so many seconds with nothing to do a thread is given back. */
 private const val IDLE = 30L
@@ -60,8 +63,18 @@ internal class SourceDoor(private val context: Context, private val app: Signed,
 
     override suspend fun refresh() = ask(reads) { it.call("refresh", null, null)?.known() }
 
-    override suspend fun act(id: String, verb: Verb) =
-        acting.make(BUSY) { ask(acts) { it.call("act", id, Bundle().apply { putString("verb", verb.code) })?.known() } }
+    override suspend fun act(id: String, verb: Verb, level: Int?) = run("act", id, verb, level)
+
+    override suspend fun lights(room: String, verb: Verb, level: Int?) = run("lights", room, verb, level)
+
+    private suspend fun run(method: String, id: String, verb: Verb, level: Int?) = acting.make(BUSY) {
+        ask(acts) { source ->
+            source.call(method, id, Bundle().apply {
+                putString("verb", verb.code)
+                if (level != null) putInt("level", level)
+            })?.known()
+        }
+    }
 
     private suspend fun <T> ask(on: CoroutineDispatcher, what: (ContentProviderClient) -> T?): T? = withContext(on) {
         try {

@@ -4,12 +4,14 @@ import io.github.sirionero.myglass.search.How
 import io.github.sirionero.myglass.search.MOST_THINGS
 import io.github.sirionero.myglass.search.Outcome
 import io.github.sirionero.myglass.search.PACT
+import io.github.sirionero.myglass.search.Position
 import io.github.sirionero.myglass.search.Said
 import io.github.sirionero.myglass.search.Thing
 import io.github.sirionero.myglass.search.ThingKind
 import io.github.sirionero.myglass.search.Verb
 import io.github.sirionero.myglass.search.greeting
 import io.github.sirionero.myglass.search.now
+import io.github.sirionero.myglass.search.reached
 import io.github.sirionero.myglass.search.thingOf
 import io.github.sirionero.myglass.search.thingsOf
 import org.junit.Assert.assertEquals
@@ -42,7 +44,9 @@ class HousePactTest {
     @Test
     fun `a row without what it is known by is left out`() {
         for (one in listOf("id", "title", "kind")) for (none in listOf(null, "", " \n\t ")) assertNull("$one is '$none'", row(one to none))
-        for (one in listOf("place", "words", "state", "number", "unit", "value", "verb", "opens", "at")) assertNotNull(one, row(one to null))
+        for (one in listOf("place", "words", "state", "number", "unit", "value", "verb", "opens", "at", "room", "room_id", "room_opens", "level", "detail", "since", "lat", "lon", "updated")) {
+            assertNotNull(one, row(one to null))
+        }
     }
 
     @Test
@@ -50,6 +54,8 @@ class HousePactTest {
         val long = "x".repeat(1_000_000)
         val thing = row("title" to long, "place" to long, "words" to long, "unit" to long, "value" to long)!!
         assertEquals(listOf(100, 60, 200, 12, 24), listOf(thing.title, thing.place!!, thing.words!!, thing.unit!!, thing.value!!).map { it.length })
+        val more = row("room" to long, "room_id" to "kitchen", "kind" to "media", "detail" to long)!!
+        assertEquals(listOf(60, 100), listOf(more.room!!, more.detail!!).map { it.length })
         assertEquals("Kitchen light", row("title" to "  Kitchen \n\t light ")!!.title)
         // Never half of a sign that takes two places.
         val signs = row("value" to "x" + "\uD83D\uDCA1".repeat(20))!!.value!!
@@ -69,7 +75,9 @@ class HousePactTest {
         assertNull(row("verb" to "toggle")!!.verb)
         // Not the kind of value that was asked for, wherever it is.
         val strange = listOf<Any?>(byteArrayOf(1), listOf("a"), 1.5, Long.MIN_VALUE, Double.NaN, Double.POSITIVE_INFINITY, true, StringBuilder("text"), "", "off", null)
-        for (key in light.keys + listOf("number", "unit", "value")) for (one in strange) row(key to one)
+        for (key in light.keys + listOf("number", "unit", "value", "room", "room_id", "room_opens", "level", "detail", "since", "lat", "lon", "updated")) {
+            for (one in strange) row(key to one)
+        }
         for (one in listOf(Double.NaN, Double.POSITIVE_INFINITY, "21.5", null)) assertNull("$one", row("number" to one)!!.number)
         for (one in listOf(0L, 2L, "1", null, true)) assertFalse("$one", row("opens" to one)!!.opens)
     }
@@ -129,6 +137,92 @@ class HousePactTest {
         assertEquals("| `it.plancia.ha` |", text.lines().first { it.startsWith("| `it.") }.take(19))
     }
 
+    /** A person, as a source gives one with the switch for where they are turned on. */
+    private val anna = mapOf(
+        "id" to "person.anna", "title" to "Anna", "kind" to "person", "state" to "away", "value" to "Palestra", "since" to 5_000L,
+        "lat" to 45.464203, "lon" to 9.189982, "updated" to 8_000L, "opens" to 0L, "at" to 9_000L,
+    )
+
+    private fun person(vararg cells: Pair<String, Any?>) = thingOf((anna + cells)::get)!!
+
+    @Test
+    fun `a thing is in its room, by the id and the name of the room, or in none`() {
+        val thing = row("room" to "  Cucina \n", "room_id" to "kitchen", "room_opens" to 1L)!!
+        assertEquals(listOf("Cucina", "kitchen", true), listOf(thing.room, thing.roomId, thing.roomOpens))
+        assertEquals(60, row("room" to "x".repeat(1_000), "room_id" to "kitchen")!!.room!!.length)
+        // The two go together, and an id is never cut.
+        for (half in listOf("room" to "Cucina", "room_id" to "kitchen")) assertEquals(listOf(null, null, false), row(half, "room_opens" to 1L)!!.let { listOf(it.room, it.roomId, it.roomOpens) })
+        for (id in listOf(" ", "", "k".repeat(201), 7L)) assertNull("$id", row("room" to "Cucina", "room_id" to id)!!.room)
+        assertEquals("k".repeat(200), row("room" to "Cucina", "room_id" to "k".repeat(200))!!.roomId)
+        // A person is in no room.
+        assertNull(person("room" to "Cucina", "room_id" to "kitchen").room)
+        // The row says where it is, or else its room.
+        assertEquals("Kitchen", row("room" to "Cucina", "room_id" to "kitchen")!!.where)
+        assertEquals("Cucina", row("place" to null, "room" to "Cucina", "room_id" to "kitchen")!!.where)
+    }
+
+    @Test
+    fun `only a light and a player have a bar, from none to all, and only a player says what it has on`() {
+        val text = File("../docs/SOURCES.md").readText()
+        val rule = text.substringAfter("**Which rows get a bar.**").substringBefore(" with a `level`")
+        assertEquals(Regex("`([a-z_]+)`").findAll(rule).map { it.groupValues[1] }.toSet(), ThingKind.entries.filter { it.levels }.map { it.code }.toSet())
+        for (kind in ThingKind.entries) {
+            val thing = row("kind" to kind.code, "level" to 40L, "detail" to "Song · Singer")!!
+            assertEquals(kind.code, if (kind.levels) 40 else null, thing.level)
+            assertEquals(kind.code, if (kind == ThingKind.Media) "Song · Singer" else null, thing.detail)
+        }
+        // A level is a whole number from 0 to 100: nothing else is one.
+        for (one in listOf(0L, 100L, 7, 7.toShort())) assertNotNull("$one", row("level" to one)!!.level)
+        for (one in listOf(-1L, 101L, 50.5, Double.NaN, "50", true, Long.MAX_VALUE, null)) assertNull("$one", row("level" to one)!!.level)
+        assertEquals(100, thingOf((light + ("kind" to "media") + ("detail" to "x".repeat(1_000)))::get)!!.detail!!.length)
+        // The bar has no button of its own.
+        assertNull(row("verb" to "level", "level" to 40L)!!.verb)
+        // After an action, as a row.
+        val dims = row("level" to 0L)!!
+        val on = dims.now(mapOf("result" to "done", "state" to "on", "verb" to "off", "level" to 60L, "at" to 2_000L)::get)
+        assertEquals(listOf(How.On, Verb.Off, 60), listOf(on.how, on.verb, on.level))
+    }
+
+    @Test
+    fun `a light is where the lights of its room were brought, as far as that is known`() {
+        val answer = mapOf("result" to "done", "at" to 2_000L)::get
+        val dims = row("level" to 0L)!!
+        val plain = row()!!
+        assertEquals(listOf(How.On, Verb.Off, 0, 2_000L), dims.reached(Verb.On, null, answer).let { listOf(it.how, it.verb, it.level, it.at) })
+        assertEquals(listOf(How.On, Verb.Off, 30), dims.reached(Verb.Level, 30, answer).let { listOf(it.how, it.verb, it.level) })
+        assertEquals(listOf(How.On, Verb.Off, null), plain.reached(Verb.Level, 30, answer).let { listOf(it.how, it.verb, it.level) })
+        val on = dims.reached(Verb.Level, 30, answer)
+        assertEquals(listOf(How.Off, Verb.On, 0), on.reached(Verb.Off, null, answer).let { listOf(it.how, it.verb, it.level) })
+        assertEquals(listOf(How.Off, Verb.On, 0), on.reached(Verb.Level, 0, answer).let { listOf(it.how, it.verb, it.level) })
+        assertEquals("one that came on is as bright as it was", 30, on.reached(Verb.On, null, answer).level)
+        // One without a button keeps having none; and without the time nothing is known.
+        assertNull(row("verb" to null)!!.reached(Verb.On, null, answer).verb)
+        assertEquals(dims, dims.reached(Verb.On, null, mapOf("result" to "done")::get))
+    }
+
+    @Test
+    fun `where a person is is read only of a person, both numbers or neither, in degrees`() {
+        val one = person()
+        assertEquals(listOf(How.Away, "Palestra", 5_000L), listOf(one.how, one.value, one.since))
+        assertEquals(Position(45.464203, 9.189982, 8_000L), one.position)
+        assertEquals(listOf(null, null, null), listOf(one.verb, one.level, one.room))
+        for (half in listOf("lat", "lon")) for (none in listOf(null, Double.NaN, Double.POSITIVE_INFINITY, "45.46", true)) {
+            assertNull("$half $none", person(half to none).position)
+        }
+        assertNull(person("lat" to 90.5).position)
+        assertNull(person("lon" to -180.5).position)
+        assertEquals(Position(-90.0, 180.0, 8_000L), person("lat" to -90, "lon" to 180L).position)
+        assertNull("when it was heard, only if it says", person("updated" to null).position!!.at)
+        for (none in listOf(0L, -5L, Double.NaN, "5000", null)) assertNull("$none", person("since" to none).since)
+        // Nothing of it for what is not a person.
+        val lamp = row("lat" to 45.46, "lon" to 9.19, "since" to 5_000L, "updated" to 8_000L)!!
+        assertEquals(listOf(null, null), listOf(lamp.position, lamp.since))
+        // Nor a verb, a level or a room for a person, whatever the source says.
+        assertEquals(listOf(null, null, null), person("verb" to "on", "level" to 40L, "room" to "Cucina", "room_id" to "k").let { listOf(it.verb, it.level, it.room) })
+        assertEquals(0, person("verb" to "on").touches)
+        assertEquals(How.Home, person("state" to "home").how)
+    }
+
     @Test
     fun `how a thing is after an action is read as a row is, and only what the source knows`() {
         val off = row("number" to 3.0, "value" to "old")!!
@@ -164,6 +258,8 @@ class HousePactTest {
         for (count in listOf(null, "38", -3)) assertEquals("$count", 0, said("count" to count)!!.count)
         assertEquals(Int.MAX_VALUE, said("count" to Long.MAX_VALUE)!!.count)
         assertNull(said("stamp" to "seven")!!.stamp)
+        // Whether it says where the people are: only by a 1.
+        assertEquals(listOf(true, false, false, false), listOf(1, 0, "1", null).map { said("where" to it)!!.where })
     }
 
     @Test

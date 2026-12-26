@@ -108,6 +108,16 @@ class Theme private constructor(
     /** And of what comes over a page or over the Home, is read there and goes, which over a night is darker ([GlassTheme.floating]). */
     val floating = Color(look.floating)
 
+    /**
+     * The colour of a light that is on, in the things of a house that are found: the gold that the file of the theme says
+     * ([GlassTheme.lamp]), or that of its colours nearest to gold, made to stand out from the ground of a bar on what comes over
+     * the Home ([floating]), which is the glass of the theme, or the veil of a Home (ui/Lamp.kt).
+     */
+    val lamp = Color(lampOf(look.lamp?.let(::hexToArgb), palette.map { it.toArgb() }, accent.toArgb(), ink.toArgb(), floating.toArgb()))
+
+    /** What is written over it: the ink, or the colour of that pane, the one of the two that stands out from it more. */
+    val onLamp = Color(onLampOf(lamp.toArgb(), ink.toArgb(), floating.toArgb()))
+
     /** The ground of a page: its colour ([GlassTheme.page]), with all but a hint of the blurred wallpaper hidden under it. */
     val plane = Color(look.page).copy(alpha = GlassLook.PLANE)
 

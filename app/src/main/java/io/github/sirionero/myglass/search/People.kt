@@ -31,10 +31,16 @@ class People(private val context: Context, scope: CoroutineScope) {
         var nick: String? = null
         var work: String? = null
         val numbers = ArrayList<String>()
+
+        /** Of each number, at the same place, what kind it is and its label. */
+        val kinds = ArrayList<Pair<Int?, String?>>()
     }
 
     private fun read(): Book {
-        val columns = arrayOf(Data.CONTACT_ID, Data.LOOKUP_KEY, Data.DISPLAY_NAME_PRIMARY, Data.MIMETYPE, Data.DATA1, Data.IS_SUPER_PRIMARY, Data.PHOTO_THUMBNAIL_URI)
+        val columns = arrayOf(
+            Data.CONTACT_ID, Data.LOOKUP_KEY, Data.DISPLAY_NAME_PRIMARY, Data.MIMETYPE, Data.DATA1, Data.IS_SUPER_PRIMARY, Data.PHOTO_THUMBNAIL_URI,
+            Phone.TYPE, Phone.LABEL,
+        )
         val kinds = arrayOf(StructuredName.CONTENT_ITEM_TYPE, Phone.CONTENT_ITEM_TYPE, Nickname.CONTENT_ITEM_TYPE, Organization.CONTENT_ITEM_TYPE)
         val cards = LinkedHashMap<Long, Card>()
         context.contentResolver.query(
@@ -47,13 +53,22 @@ class People(private val context: Context, scope: CoroutineScope) {
                 if (value.isEmpty()) continue
                 when (rows.getString(3)) {
                     // The number that was chosen for this person, before the others.
-                    Phone.CONTENT_ITEM_TYPE -> if (value !in card.numbers) card.numbers.add(if (rows.getInt(5) != 0) 0 else card.numbers.size, value)
+                    Phone.CONTENT_ITEM_TYPE -> if (value !in card.numbers) {
+                        val at = if (rows.getInt(5) != 0) 0 else card.numbers.size
+                        card.numbers.add(at, value)
+                        card.kinds.add(at, (if (rows.isNull(7)) null else rows.getInt(7)) to rows.getString(8))
+                    }
                     Nickname.CONTENT_ITEM_TYPE -> card.nick = value
                     Organization.CONTENT_ITEM_TYPE -> card.work = value
                 }
             }
         }
-        return Book(cards.map { (id, card) -> Person(id, card.key, card.name, card.nick, card.work, card.numbers, card.photo) }.named())
+        return Book(
+            cards.map { (id, card) ->
+                val (kind, label) = card.kinds.firstOrNull() ?: (null to null)
+                Person(id, card.key, card.name, card.nick, card.work, card.numbers, card.photo, kind, label)
+            }.named(),
+        )
     }
 
     suspend fun face(person: Person): Bitmap? {
@@ -65,6 +80,14 @@ class People(private val context: Context, scope: CoroutineScope) {
     }
 
     fun faceNow(person: Person): Bitmap? = faces.get(person.id)
+
+    /** What kind of number the first of somebody is, as Android says it in its language: "Mobile", "Casa"; null if it does not know. */
+    fun kind(person: Person): String? {
+        val kind = person.kind ?: return null
+        // One of its own that has no name is none.
+        if (kind == Phone.TYPE_CUSTOM && person.label.isNullOrBlank()) return null
+        return Phone.getTypeLabel(context.resources, kind, person.label)?.toString()?.takeIf { it.isNotBlank() }
+    }
 
     fun open(person: Person): Intent = Intent(Intent.ACTION_VIEW, ContactsContract.Contacts.getLookupUri(person.id, person.key))
 

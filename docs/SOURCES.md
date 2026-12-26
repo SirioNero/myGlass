@@ -1,6 +1,7 @@
 # Sources: how an app gives results to the search of myGlass
 
-Version 1. myGlass has its side of it. Until both sides are published this page may still change without a new number.
+Version 1. myGlass has its side of it. Rooms, bars and people came later, in the same version (see "Versions"): myGlass has
+their side from 0.7.0. Until both sides are published this page may still change without a new number.
 
 myGlass is a Home screen. A *source* is another app on the phone that has things with names — the lights and the blinds of a
 house, say — and lets the search of myGlass find them, show how they are, and run one action on each.
@@ -14,7 +15,8 @@ Plancia (`it.plancia.ha`), which talks to Home Assistant, is the first source. T
 - **myGlass doesn't reach the house.** The source talks to whatever it talks to. myGlass uses the network only for web results
   asked with a touch, never for the house, and no address, token or password crosses this door: there is no field for them.
 - **A row cannot make myGlass do anything outside the source.** A row is opened by an activity of the source, an action is
-  run by the source. There is no way to hand myGlass an Intent, a URL or a command.
+  run by the source. There is no way to hand myGlass an Intent, a URL or a command. The one way out is the arrow of a person:
+  myGlass makes it of two numbers, and opens with it the map of the phone, on a touch (see "People").
 - **Each side checks who the other is**, by package name and signing certificate, in its code. The two apps may be signed with
   different keys, so no manifest permission can do it.
 - **An action is safe to run with one touch, asks for a second touch, or is not offered.** The source decides, and myGlass
@@ -99,6 +101,7 @@ Out:
 | `what` | String | what the things are. Version 1 knows `home`: the things of a house |
 | `count` | Int | how many things the source has in all. It may be more than the rows it gives |
 | `stamp` | Long | a number that changes whenever the list changes. myGlass reads the list again only when it differs from the one it has |
+| `where` | Int | 1 when the rows say where the people are (see "People"), and 0 or nothing when a person's row has only the name |
 
 On `off` and `not_set_up` myGlass says so in its settings, forgets the list it had, and offers to open the source: its launcher
 activity. That is where the person allows it. A source is off until the person turns it on there.
@@ -122,13 +125,21 @@ are null: ignore them. While the source is not `ready`, an empty cursor.
 | `verb` | TEXT, may be null | 10 | the action a touch would run now, from the table below. Null: none |
 | `opens` | INTEGER | 0 or 1 | whether the source has something to show for it (see "Opening") |
 | `at` | INTEGER | | when the state was read, in milliseconds since 1970 |
+| `room` | TEXT, may be null | 60 | the room it is in, as people call it: "Kitchen". Shown, and searched: a room is found by its name, with what is in it |
+| `room_id` | TEXT, may be null | 200 | of the source, the same from one day to the next, for that room: rows with the same `room_id` are in one room. With `room`, or neither: a row that has only one of the two is in no room. A longer one is not cut: the row is in no room |
+| `room_opens` | INTEGER | 0 or 1 | whether the source has something to show for the room of this row (see "Opening"). A room opens when one of its rows says so |
+| `level` | INTEGER, may be null | 0 to 100 | how far a `light` or a `media` player is turned up: the brightness of a light that dims, 0 while it is off; the volume of a player. Only for one that myGlass may set to a level now (see "Which rows get a bar"). myGlass reads it of no other kind |
+| `detail` | TEXT, may be null | 100 | what a `media` player has on: "Title · Artist". Shown, not searched |
+| `since` | INTEGER, may be null | | since when it is how `state` says, in milliseconds since 1970. myGlass reads it for a `person` |
+| `lat`, `lon` | REAL, may be null | | where a `person` is, in degrees: both or neither, and only as "People" says |
+| `updated` | INTEGER, may be null | | when the source last heard where that `person` is, in milliseconds since 1970: only with `lat` and `lon` |
 
 Columns that myGlass does not know are ignored; a missing optional column is null. At most 2000 rows are read; when `count`
 says there are more, myGlass says so. Text longer than its limit is cut. The order of the rows is the order among rows that
 are found equally well.
 
 Kinds of `home`: `light`, `switch`, `fan`, `blind`, `door`, `gate`, `garage`, `lock`, `alarm`, `climate`, `sensor`, `media`,
-`vacuum`, `scene`, `script`, `button`, `other`. A kind myGlass does not know is `other`.
+`vacuum`, `scene`, `script`, `button`, `person`, `other`. A kind myGlass does not know is `other`.
 
 States: `on`, `off`, `open`, `closed`, `opening`, `closing`, `locked`, `unlocked`, `locking`, `unlocking`, `jammed`, `playing`,
 `paused`, `idle`, `home`, `away`, `cleaning`, `docked`, `returning`, `disarmed`, `arming`, `armed`, `armed_home`, `armed_away`,
@@ -143,8 +154,8 @@ with words of its own for each pair of kind and state, so that they agree with t
 - `error` is a thing that has stopped and waits for somebody: a vacuum that is stuck, or whose tank is full.
 - How a thing is goes in `state` whenever there is a code for it, never in `value` in the language of the source.
 
-Verbs: `on`, `off`, `open`, `close`, `stop`, `start`, `dock`, `play`, `pause`, `press`, `run`. myGlass writes them on the
-button ("Turn on"). One it does not know gives no button.
+Verbs: `on`, `off`, `open`, `close`, `stop`, `start`, `dock`, `play`, `pause`, `press`, `run`, `level`. myGlass writes them
+on the button ("Turn on"), but for `level`, which is a bar. One it does not know gives no button.
 
 **Which rows get a button.** Only these, whatever the source says:
 
@@ -158,7 +169,7 @@ button ("Turn on"). One it does not know gives no button.
 | `scene`, `script` | `run` | two |
 | `button` | `press` | two |
 
-`door`, `gate`, `garage`, `lock`, `alarm`, `sensor`, `other`: never.
+`door`, `gate`, `garage`, `lock`, `alarm`, `sensor`, `person`, `other`: never.
 
 - **Two touches**: the first turns the button into "Confirm"; only a second touch on it, within three seconds, runs the verb.
   Nobody can tell what a switch, a scene, a script or a button does. A source should offer no verb for these kinds until the
@@ -171,6 +182,52 @@ button ("Turn on"). One it does not know gives no button.
 
 **A verb says where the thing goes**, not "the other way". myGlass never asks to toggle: it sends the verb that was written on
 the button when the finger came down.
+
+**Which rows get a bar.** A `light` or a `media` player with a `level`, and no other kind, whatever the source says. A bar goes
+from 0 to 100 and runs the verb `level` with the value that it is left at, with one touch, as `on` and `off` do: for a light it
+is how bright, and 0 is off; for a player, how loud. The source gives `level` only for what myGlass may set now: a light that
+dims, a player whose volume can be set, and only when the person allows the buttons of that kind. A light that is on keeps its
+`verb`, `off`, beside the bar.
+
+- The value goes when the finger is lifted, and only that one: nothing while the finger moves.
+- The bar goes as far as the finger goes, from where it was: a finger that comes down does not move it there. Brought to the
+  start it is 0; a little way from there, 1.
+- A finger that goes more up or down than sideways scrolls the list, and leaves the bar as it was.
+- A bar that came, or whose value changed, less than half a second before does not take the finger.
+- Who has the screen read hears how far it is turned up, and turns it up or down by 5; the value goes when they have stopped
+  for a moment, and only that one.
+- While a value is on its way the bar shows that one; then the one that the source says.
+
+### Rooms
+
+A room has a name, `room`, as the person calls it, and an id, `room_id`: for Plancia an area of Home Assistant, the one that
+the thing is in, or else that of the device it belongs to. It is not the device: what a thing belongs to stays in `place` or
+`words`, as it was. Rows with the same `room_id` are in one room, and its name is the one that most of them write; a row
+without one is in none, and so is a person.
+
+When what is typed is the name of a room, myGlass shows that room: what is in it, and how. Each of its things keeps its button
+or its bar, by the rules above. Its lights have one bar more, for all of them: it runs `lights` (below), one action for the
+whole room, and only for the lights that myGlass may command one by one.
+
+### People
+
+A `person` is somebody who lives in the house, as the source knows them. myGlass finds them by their name among the people,
+never among the things of the house. A person never has a `verb`, a `level` or a `room`, and myGlass would ignore them. A
+person may have `opens`, as any row.
+
+Where they are, a source says only when the person who uses the phone has allowed it there, with a switch of its own that is
+off until they turn it on and that says what it gives: where each person of the house is, to myGlass, on this phone. With the
+switch off `where` is 0 in `hello`, and the row of a person has only its name: `id`, `title` and `kind`, with `opens` and `at`,
+and every other column null. myGlass then says that the source does not tell where they are, and draws no arrow.
+
+With the switch on `where` is 1, and the row says more. `state` is `home` or `away`, or `unavailable` when the source does not
+know; when they are away in a place that the source has a name for, the name is in `value`. `since` is when they came or went.
+`lat` and `lon` say where they are, and `updated` when the source last heard it: a person without them is somebody whose place
+the source does not know now, as before it has read it again. When `where` changes, so does `stamp`.
+
+On a person with `lat` and `lon` myGlass draws an arrow. A touch on it opens the map of the phone, with an intent that myGlass
+makes of the two numbers and the `title`: `geo:` with them, or the way there, where the app that opens `geo:` takes that. No
+other column goes into it, and nothing else can be handed to myGlass to open.
 
 ### `call("refresh")`
 
@@ -188,9 +245,10 @@ the person has allowed a moment ago has no list yet, and may not get one by itse
 
 Out: `result` (String): `ok`, or one of the failures below.
 
-### `call("act", arg = id, extras = { "verb": … })`
+### `call("act", arg = id, extras = { "verb": …, "level": … })`
 
-Runs the verb on that thing, and returns when the source has seen it change, or cannot. No more than 10 seconds.
+Runs the verb on that thing, and returns when the source has seen it change, or cannot. No more than 10 seconds. `level`
+(Int, from 0 to 100) goes only with the verb `level`, and says where the thing is to go.
 
 Before sending anything the source
 
@@ -198,15 +256,20 @@ Before sending anything the source
 2. reads the thing again, from where it lives, and checks that it is still what the list said: the same name and the same
    kind. If not, `changed`, and nothing is sent;
 3. checks, on what it has just read, that the verb is in its closed table for that kind and that the person allows it. **Any
-   verb of the table for that kind is accepted, not only the one offered now.** If not, `not_allowed`, and nothing is sent;
-4. if the thing is already where the verb would bring it, answers `done` with its state, and sends nothing.
+   verb of the table for that kind is accepted, not only the one offered now.** For `level`, also that the thing can be set to
+   a level now, and that the value is there and between 0 and 100. If not, `not_allowed`, and nothing is sent;
+4. if the thing is already where the verb would bring it, answers `done` with its state, and sends nothing. A light is where a
+   `level` brings it when it is off for 0, or on at that brightness, give or take one; a player when it has that volume, give or
+   take one.
 
-One action at a time: a second one while the first is running is `busy`. myGlass keeps up to three touches waiting for their
-turn, and refuses the fourth.
+A verb that the source does not know is `not_allowed` too: so a source made before the bars answers `level`.
+
+One action at a time, with `lights` too: a second one while the first is running is `busy`. myGlass keeps up to three touches
+waiting for their turn, and refuses the fourth.
 
 Out: `result` (String), and how the thing is now, to draw the row again without another list: `state`, `number`, `unit`,
-`value`, `verb`, `at`. A key that is missing is empty, as a column would be. When `at` is missing the source does not know how
-the thing is, and the row stays as it was.
+`value`, `verb`, `level`, `detail`, `at`. A key that is missing is empty, as a column would be. When `at` is missing the source
+does not know how the thing is, and the row stays as it was.
 
 | `result` | | What myGlass says |
 |---|---|---|
@@ -223,6 +286,21 @@ the thing is, and the row stays as it was.
 
 Never `done` for what was not seen.
 
+### `call("lights", arg = room_id, extras = { "verb": …, "level": … })`
+
+Runs the verb on all the lights of that room at once, as one action: `on`, `off`, or `level` with `level` (Int, from 0 to 100).
+For `level` a light that dims goes to that brightness, and 0 is off; one that does not dim is turned on for anything above 0,
+and off for 0. It returns when the source has seen all of them get there, or cannot. No more than 10 seconds.
+
+The lights are the rows of kind `light` with that `room_id` that the source would let myGlass command one by one, with `act`:
+those that have a `verb` or a `level` now. The others, and anything that is not a light, are left as they are. Before sending
+anything the source reads them again, as for `act`; if there is none left, `changed` when the room has none, and `not_allowed`
+when the person allows none of them, or the verb is not one of these three. Those that are already there are left alone; when
+all of them are, `done`, and nothing is sent.
+
+Out: `result`, as for `act`, and `at`. myGlass then draws those lights as the verb has left them, and reads the list again.
+A source made before rooms gives no `room_id`, and is never asked.
+
 ### Opening
 
 For a row with `opens` = 1, a touch on the row starts
@@ -230,6 +308,8 @@ For a row with `opens` = 1, a touch on the row starts
 ```
 Intent("io.github.sirionero.myglass.source.OPEN").setPackage(<the package of the source>).putExtra("id", id)
 ```
+
+For a room that opens, a touch on the room starts the same, with `putExtra("room", room_id)` instead of `id`.
 
 It can only reach an activity of the source, which declares it:
 
@@ -242,10 +322,11 @@ It can only reach an activity of the source, which declares it:
 </activity>
 ```
 
-Any app can start an exported activity: it shows, and does nothing else, whatever `id` it is given. A source with nothing to
-show leaves `opens` at 0 and declares no such activity: its rows are read, and used by their button.
+Any app can start an exported activity: it shows, and does nothing else, whatever `id` or `room` it is given. A source with
+nothing to show leaves `opens` and `room_opens` at 0 and declares no such activity: its rows are read, and used by their
+button.
 
-The Go key opens a row that opens, and nothing else of a source.
+The Go key opens a row that opens, or a room that opens, and nothing else of a source: never a person, nor the map.
 
 ## Times
 
@@ -253,7 +334,7 @@ The Go key opens a row that opens, and nothing else of a source.
 |---|---|---|
 | `hello`, the list | 1 s | does not wait for them to show the rest. A list that comes late is used when it comes, and its rows go under what is on the screen. After 5 s without an answer the settings say the source is not answering |
 | `refresh` | 6 s | waits 8 s |
-| `act` | 10 s | waits 12 s |
+| `act`, `lights` | 10 s | waits 12 s |
 
 After its wait myGlass stops listening: the rows it had stay, with the time they were true at. A call cannot be taken back, so
 no other call of that kind is made to that source until the late one has returned. An action touched in the meantime, also
@@ -278,21 +359,31 @@ A number, agreed in `hello`. New columns, keys, kinds, states, verbs and results
 does not know, as said above. A change in what something means is a new version. If a source answers a version myGlass does
 not speak, it is not used, and the settings of the search say which of the two apps to update.
 
+So rooms, bars and people are still version 1, and each of the two apps can be older than the other. A myGlass that does not
+know them reads none of their columns, and shows a person as something of the house, with how they are where the row says it,
+and nothing more: no arrow. A source that does not know them gives none of them, and myGlass shows no rooms, bars or people, and never calls
+`lights`; a `level` that reached it would be `not_allowed`.
+
 ## What stays where
 
 - myGlass keeps a list in memory, for up to ten minutes after the last search that used it. It writes none of it to disk, to a
-  backup or to the log.
+  backup or to the log. So also where the people are: the map that the arrow opens is the only app it hands that to, on a
+  touch.
 - What the person has allowed in myGlass is not carried by a backup or by a copy of the settings: on another phone the person
   turns the source on again, also where a copy says that it was on. It is remembered with the certificate of the source, and
   forgotten if the source goes away or comes back signed by somebody else.
 - A source keeps its own copy where it likes; a cache is the right place. It deletes the copy when the person turns the source
   off, or changes what it talks to. Its own switch should not travel in a backup either.
+- Where the people are is not in that copy. Of a person it may keep only whether they are at home or away; their zone and since
+  when, and `lat`, `lon` and `updated`, only in memory, and it gives none of them until it has read them again. It forgets the
+  position when the person turns their switch off, and from then on gives of a person only the name.
 
 ## Trying a source
 
 `tools/friend` in this repository is an app that only the emulators of the Preview have, and `House.kt` in it a whole source in
-one file: a lamp, a blind, a sensor, a plug that wants two touches, a lamp that says `sent`; and a gate, a garage and a lock for
-which it offers a verb all the same, as myGlass must not have a button for them. It has that door once it was opened to be like
+one file: a lamp, a blind, a sensor, a plug that wants two touches, a lamp that says `sent`; a kitchen with a lamp that dims,
+one that does not, a speaker that plays and a thermometer; two people, one away at the gym with where she is and one at home;
+and a gate, a garage and a lock for which it offers a verb all the same, as myGlass must not have a button for them. It has that door once it was opened to be like
 an app with a house, and it writes in the log who asks it, and for what:
 
 ```
@@ -306,7 +397,8 @@ thousand things, or texts of a million letters. With `house-lived` its lamps are
 somebody there had used the switches.
 
 The Preview does that by itself with `variant: release` and `only: house house-trust house-seen`: it installs the friend,
-signed with the key of the myGlass it is tried with, lets myGlass in, finds its things and runs their actions. And it installs
+signed with the key of the myGlass it is tried with, lets myGlass in, finds its things and runs their actions, finds what is in
+the kitchen and what its speaker plays, and does not find the people among the things. And it installs
 the same app signed with another key, once with a name of its own and once with that of a known source: both must stay unseen.
 The Plancia that is published stands beside them, as it is, and must let in neither the myGlass of an emulator nor `adb shell
 content call`.
