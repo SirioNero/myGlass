@@ -11,6 +11,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Process
 import android.util.Log
+import it.plancia.ha.door.Door
 
 /**
  * What the friend may be opened to be [LIKE], when it is an app with a house: everything as docs/SOURCES.md has it, and shut
@@ -244,6 +245,6 @@ internal fun Context.letIn() = kept.edit().putBoolean("in", true).apply()
 internal fun Context.hasHouse(like: String?): Boolean {
     if (like?.startsWith(HOUSE) != true) return false
     kept.edit().putString(LIKE, like).putBoolean("in", false).commit()
-    packageManager.setComponentEnabledSetting(ComponentName(this, House::class.java), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
+    packageManager.setComponentEnabledSetting(ComponentName(this, Door::class.java), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
     return true
 }

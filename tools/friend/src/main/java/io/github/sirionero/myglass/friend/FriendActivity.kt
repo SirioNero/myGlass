@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.Gravity
 import android.widget.TextView
+import it.plancia.ha.PlanciaApp
 
 /**
  * The friend is an app that only the emulators of the Preview have. It gives the search of myGlass what the apps of other
@@ -23,7 +24,14 @@ class FriendActivity : Activity() {
             textSize = 24f
             gravity = Gravity.CENTER
             setOnClickListener {
-                if (!letsIn) letIn()
+                if (!letsIn) {
+                    letIn()
+                    // Trial: the two switches that Plancia has on a page of its own.
+                    (application as PlanciaApp).house.apply {
+                        setOn(true)
+                        setMore(true)
+                    }
+                }
                 say()
             }
         }

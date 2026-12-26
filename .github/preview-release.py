@@ -6664,7 +6664,7 @@ def house_is(like, app=FRIENDLY):
     process begins again, and with it whoever has never had an answer from it."""
     adb("shell", "am", "force-stop", app)
     adb("shell", "am", "start", "-W", "-n", f"{app}/{FRIENDLY}.FriendActivity", "--es", "like", like)
-    if not until(lambda: f"{FRIENDLY}.House" in adb("shell", "dumpsys", "package", app).partition("enabledComponents:")[2], 30):
+    if not until(lambda: "it.plancia.ha.door.Door" in adb("shell", "dumpsys", "package", app).partition("enabledComponents:")[2], 30):
         raise Unseen(f"{app} was opened to have a house, and Android has no door of it")
 
 
@@ -6836,6 +6836,61 @@ def house_act():
     if running() != process:
         raise Wrong(f"the process of myGlass was {process}, and is {running()}")
     return "; ".join(said)
+
+
+def confirmed(thing, word, then):
+    """The button of a thing that wants two touches: one, and another a second after it."""
+    x, y = centre(need_push(thing, word))
+    told = told_to_do()
+    for _ in range(3):
+        adb("shell", f"input tap {x} {y}; sleep 0.9; input tap {x} {y}")
+        if until(lambda: told_to_do() > told, 6):
+            break
+    if not on_screen(lambda: find(then), 20) or told_to_do() != told + 1:
+        raise Wrong(f"{thing} was touched twice, and is to say {then}. The door was told {told_to_do() - told} times. On the screen: {words()}")
+
+
+def true_act():
+    """The same with the true door of Plancia, and the Home Assistant that its own tests pretend: each sort of thing that it lets
+    myGlass do something with, what is said of one that nobody sees change, and what may open the house, which has no button."""
+    process = running()
+
+    def pushed(typed, thing, word, then, name):
+        look_for(typed, IN_HOUSE, thing)
+        told = told_to_do()
+        touch("tap", *centre(need_push(thing, word)))
+        if not on_screen(lambda: find(then), 25) or told_to_do() != told + 1:
+            raise Wrong(f"{thing} was told to {word}, and is to say {then}. The door was told {told_to_do() - told} times. On the screen: {words()}")
+        picture(f"true-{name}")
+
+    pushed("luce veranda", LAMP, "Accendi", f"{VERANDA} · Accesa", "lamp")
+    time.sleep(2)
+    pushed("luce veranda", LAMP, "Spegni", f"{VERANDA} · Spenta", "lamp-off")
+    pushed("tapparella", BLIND, "Apri", f"{VERANDA} · Si sta aprendo", "blind")
+    pushed("zenzero", "Robot Zenzero", "Avvia", f"{LOFT} · Sta pulendo", "robot")
+    pushed("bacheca", SLOW_LAMP, "Accendi", NOT_SEEN, "sent")
+    look_for("acquario", IN_HOUSE, PLUG, f"{LOFT} · Acceso")
+    confirmed(PLUG, "Spegni", f"{LOFT} · Spento")
+    look_for("cinema", IN_HOUSE, "Serata cinema", "Scena")
+    confirmed("Serata cinema", "Avvia", "Fatto")
+    picture("true-scene")
+    look_for("giardino", IN_HOUSE, *OUTSIDE, "Giardino · Chiuso", "Giardino · Chiusa a chiave")
+    buttons = {thing: push_of(thing) for thing in OUTSIDE if push_of(thing)}
+    if buttons:
+        raise Wrong(f"what may open the house has a button: {buttons}")
+    picture("true-outside")
+    look_for("perimetro", IN_HOUSE, "Allarme perimetro")
+    if push_of("Allarme perimetro"):
+        raise Wrong("an alarm has a button")
+    picture("true-alarm")
+    told = told_to_do()
+    look_for("luce veranda", IN_HOUSE, LAMP, read=False)
+    keyboard_gone("Go on the keyboard, with a lamp at the top", lambda: touch("keyevent", "KEYCODE_ENTER"), "luce veranda", LAMP, field=find("luce veranda"))
+    if front() != APP or told_to_do() != told:
+        raise Wrong(f"Go on the keyboard, with a lamp at the top, did something. In front: {front()}")
+    if running() != process:
+        raise Wrong(f"the process of myGlass was {process}, and is {running()}")
+    return f"the door was told {told} things, and asked {len(asked_house())} times"
 
 
 def house_over():
@@ -9628,6 +9683,10 @@ STEPS = [
     ("house-hand", "a button that says something else while a finger is on it does what it said when the finger came down", house_hand),
     # The last one: it is about all that was typed and found before it.
     ("house-quiet", "nothing of the house is in what myGlass wrote in the log, nor in its files", house_quiet),
+    group("true-door", OPENED),
+    ("true-on", "the true door of Plancia lets myGlass in, and what is behind it is found and kept up to date", house_on),
+    ("true-act", "what it lets myGlass do is done, and said; what may open the house has no button", true_act),
+    ("true-quiet", "and nothing of that is in the log, nor in the files of myGlass", house_quiet),
     # Apart, as all of it would take longer than a group is meant to.
     group("house-trust", OPENED, A_HOUSE),
     ("house-copy", "a copy made with the house on is put back: the house is off until somebody turns it on here", house_copy),

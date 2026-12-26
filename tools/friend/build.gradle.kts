@@ -41,6 +41,11 @@ android {
     }
 }
 
+// Trial: what the true door of Plancia is written with.
+dependencies {
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
+}
+
 androidComponents {
     onVariants(selector().withBuildType("impostor")) { it.applicationId = "it.plancia.ha" }
 }

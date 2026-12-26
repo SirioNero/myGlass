@@ -7,6 +7,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
+        android:name="it.plancia.ha.PlanciaApp"
         android:allowBackup="false"
         android:icon="@drawable/friend"
         android:label="${label}"
@@ -37,7 +38,7 @@
 
         <!-- The door of its house, as docs/SOURCES.md has it. There is none until the friend is opened to have one. -->
         <provider
-            android:name=".House"
+            android:name="it.plancia.ha.door.Door"
             android:authorities="${applicationId}.house"
             android:enabled="false"
             android:exported="true"

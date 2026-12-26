@@ -78,6 +78,11 @@ jobs:
         with:
           variant: ${{ inputs.variant || 'debug' }}
 
+      # Trial: the friend has the true door of Plancia.
+      - name: The true door
+        if: inputs.variant == 'release'
+        run: bash .github/true-door.sh
+
       # The friend: an app that gives the search what the apps of other people give it, for the emulators and for nobody
       # else. It is a project of its own (tools/friend), and needs nothing that has not just come for myGlass. For the checks
       # about a house it is there twice more, as the two that myGlass must not believe.
@@ -211,7 +216,7 @@ jobs:
         run: |
           tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -name '[0-9]*' ! -name '*-*' | sort -V | tail -n 1)
           key() {
-            keytool -genkeypair -keystore "$RUNNER_TEMP/$1.p12" -storetype PKCS12 -storepass throwaway \
+            [ -f "$RUNNER_TEMP/$1.p12" ] || keytool -genkeypair -keystore "$RUNNER_TEMP/$1.p12" -storetype PKCS12 -storepass throwaway \
               -alias throwaway -keyalg RSA -keysize 2048 -validity 30 -dname "CN=$2"
           }
           key throwaway Throwaway
