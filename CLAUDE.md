@@ -1813,7 +1813,8 @@ Difetti noti:
       (`.github/sites.py`): le dà la macchina della corsa, e il telefono le vede come `http://localhost` (`adb reverse`), che
       per un browser vale quanto `https`. `browser-site` (dal menu del browser al pannello di myGlass, col titolo della
       pagina e il nome del browser; sulla Home l'icona è il disegno che il browser ha dato ad Android, confrontato punto per
-      punto, col distintivo del browser; un tocco, col browser chiuso, lo apre su quella pagina), `browser-app` (la web app
+      punto com'è disegnato da `IconArt` (quello del sito è una tessera di un colore, e riempie la forma: `tile_colour`), col
+      distintivo del browser; un tocco, col browser chiuso, lo apre su quella pagina), `browser-app` (la web app
       installata dal browser: Cromite non ne fa un'app di Android, chiede una scorciatoia anche per lei, e un tocco la apre
       senza la barra del browser; se un giorno ne facesse un'app è `not seen`, e lo dice), `browser-again` (tutti e due
       ancora, uno dopo l'altro senza passare dalla Home, con un altro nome scritto nella finestra del browser: dopo un

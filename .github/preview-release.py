@@ -9340,20 +9340,50 @@ def given_for(key, name):
         raise Unseen(f"the picture that Android has can't be read from here: {wrong}")
 
 
+def tile_colour(wide, high, points):
+    """The colour of a picture that is already a tile, or a disc, of one colour, as ownColour in Ground.kt finds it; None for
+    another. Along four lines an eighth of its side inside its edges most of it is there, and nearly all of that is the
+    colour there is most of; and nothing is missing of the disc that touches those lines. It is looked at 192 points wide,
+    as IconArt.kt looks at an icon."""
+    side, inset = 192, 192 // 8
+
+    def at(x, y):
+        return points[y * high // side][x * wide // side * 4:x * wide // side * 4 + 4]
+
+    frame = [at(x, y) for i in range(inset, side - inset) for x, y in ((i, inset), (i, side - 1 - inset), (inset, i), (side - 1 - inset, i))]
+    seen = [point for point in frame if point[3] >= 0x80]
+    if not seen:
+        return None
+    # Close colours count as one, by what they have in the upper half of each number, and what they are as one is the middle.
+    alike = {}
+    for point in seen:
+        alike.setdefault((point[3], *(one & 0xF0 for one in point[:3])), []).append(point)
+    most = max(alike.values(), key=len)
+    colour = [(sum(point[i] for point in most) + len(most) // 2) // len(most) for i in range(3)]
+    even = sum(max(abs(one - other) for one, other in zip(point, colour)) <= 24 for point in seen)
+    middle = (side - 1) / 2
+    disc = [at(x, y)[3] >= 0x80 for y in range(side) for x in range(side) if (x - middle) ** 2 + (y - middle) ** 2 <= (middle - inset) ** 2]
+    whole = sum(disc) >= 0.995 * len(disc)
+    return colour if len(seen) >= 0.6 * len(frame) and even >= 0.9 * len(seen) and whole else None
+
+
 def as_given(where, rows, given):
-    """The icon that these [pixels] are of is the picture that its app gave, drawn as IconArt.kt draws one: a picture to be
-    cut to any shape has a quarter of what is seen of it out of sight on each side; another is on a light plate, 0.72 as
-    large. And at the bottom right, where that picture was, there is something else: the small icon of the app. Points near
-    an edge pass for either side of it, and the box may be a little off."""
+    """The icon that these [pixels] are of is the picture that its app gave, drawn as IconArt.kt draws one in the first shape:
+    a picture to be cut to any shape has a quarter of what is seen of it out of sight on each side; one that is already a
+    tile of one colour is a fifth larger than the icon, and its colour goes on to the edge; one with an outline of its own
+    is on a light plate, 0.72 as large. A tile of more colours and a disc are drawn in other ways, and our pages give
+    neither. And at the bottom right, where that picture was, there is something else: the small icon of the app. Points
+    near an edge pass for either side of it, and the box may be a little off."""
     (wide, high, points), cut = given
-    side, (start, size) = len(rows), (-0.25, 1.5) if cut else (0.14, 0.72)
+    own = None if cut else tile_colour(wide, high, points)
+    side, (start, size, ground) = len(rows), (-0.25, 1.5, PLATE) if cut else (-0.1, 1.2, own) if own else (0.14, 0.72, PLATE)
 
     def wanted(u, v):
         x, y = (u - start) / size, (v - start) / size
         if not (0 <= x < 1 and 0 <= y < 1):
-            return PLATE
+            return ground
         *colour, solid = points[int(y * high)][int(x * wide) * 4:int(x * wide) * 4 + 4]
-        return [behind + (one - behind) * solid / 255 for one, behind in zip(colour, PLATE)]
+        return [behind + (one - behind) * solid / 255 for one, behind in zip(colour, ground)]
 
     def share(spots, across, down):
         """How many of these points are of a colour that the picture has there."""
