@@ -101,6 +101,9 @@ enum class How(val code: String) {
     Pending("pending"),
     Disarming("disarming"),
     Triggered("triggered"),
+
+    /** It has stopped, and waits for somebody: a vacuum that is stuck, or full. */
+    Error("error"),
     Unavailable("unavailable"),
 }
 

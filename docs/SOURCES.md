@@ -132,13 +132,14 @@ Kinds of `home`: `light`, `switch`, `fan`, `blind`, `door`, `gate`, `garage`, `l
 
 States: `on`, `off`, `open`, `closed`, `opening`, `closing`, `locked`, `unlocked`, `locking`, `unlocking`, `jammed`, `playing`,
 `paused`, `idle`, `home`, `away`, `cleaning`, `docked`, `returning`, `disarmed`, `arming`, `armed`, `armed_home`, `armed_away`,
-`armed_night`, `pending`, `disarming`, `triggered`, `unavailable`. myGlass writes them in the language of the phone, with words
-of its own for each pair of kind and state, so that they agree with the thing: a player and a vacuum can both be `paused`. One
-it does not know is not shown.
+`armed_night`, `pending`, `disarming`, `triggered`, `error`, `unavailable`. myGlass writes them in the language of the phone,
+with words of its own for each pair of kind and state, so that they agree with the thing: a player and a vacuum can both be
+`paused`. One it does not know is not shown.
 
 - A lock is `locked`, `unlocked`, on its way to one of them (`locking`, `unlocking`), or `jammed`.
 - An alarm is `disarmed`; `arming`, on its way to be armed; `armed_home`, `armed_away` or `armed_night`, or only `armed` when
   none of these says it; `pending`, about to go off unless somebody stops it; `triggered`, going off; or `disarming`.
+- `error` is a thing that has stopped and waits for somebody: a vacuum that is stuck, or whose tank is full.
 - How a thing is goes in `state` whenever there is a code for it, never in `value` in the language of the source.
 
 Verbs: `on`, `off`, `open`, `close`, `stop`, `start`, `dock`, `play`, `pause`, `press`, `run`. myGlass writes them on the

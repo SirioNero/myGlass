@@ -68,6 +68,7 @@ class HouseWordsTest {
         assertEquals("Ingresso · Aperto · Non si comanda da qui", said(thing(ThingKind.Switch, How.Open, "Ingresso", value = "Non si comanda da qui")))
         assertEquals("a vacuum and a player can both be so", "In pausa", said(thing(ThingKind.Vacuum, How.Paused)))
         assertEquals("Inserito, fuori casa", said(thing(ThingKind.Alarm, How.ArmedAway)))
+        assertEquals("the same for every kind", setOf("Ha un problema"), ThingKind.entries.map { said(thing(it, How.Error)) }.toSet())
         assertEquals("one that says nothing says what it is", "Scena", said(thing(ThingKind.Scene)))
         assertEquals("Salotto", said(thing(ThingKind.Scene, place = "Salotto")))
         assertEquals("Kitchen · 21.5 °C", Housed().said(thing(ThingKind.Sensor, place = "Kitchen", number = 21.5, unit = "°C"), english, Locale.UK))

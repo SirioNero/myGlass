@@ -214,6 +214,7 @@
     <string name="house_pending">Sta per scattare</string>
     <string name="house_disarming">Si sta disinserendo</string>
     <string name="house_triggered">Scattato</string>
+    <string name="house_error">Ha un problema</string>
     <string name="search_clear">Cancella</string>
     <string name="search_options_open">Impostazioni della ricerca</string>
     <string name="search_options">Ricerca</string>

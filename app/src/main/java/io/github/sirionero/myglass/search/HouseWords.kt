@@ -73,6 +73,7 @@ internal fun ThingKind.says(how: How): Int {
         How.Pending -> R.string.house_pending
         How.Disarming -> R.string.house_disarming
         How.Triggered -> R.string.house_triggered
+        How.Error -> R.string.house_error
         How.Unavailable -> R.string.house_unavailable
     }
 }

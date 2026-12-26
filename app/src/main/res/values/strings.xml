@@ -213,6 +213,7 @@
     <string name="house_pending">About to go off</string>
     <string name="house_disarming">About to be disarmed</string>
     <string name="house_triggered">Gone off</string>
+    <string name="house_error">Has a problem</string>
     <string name="search_clear">Clear</string>
     <string name="search_options_open">Search settings</string>
     <string name="search_options">Search settings</string>
