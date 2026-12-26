@@ -1769,7 +1769,8 @@ Difetti noti:
     minuti e mezzo, e 20 e mezzo quando dieci hanno aspettato una macchina; il 24, quando dieci l'hanno aspettata fino a 9
     minuti, 24. `look` fino
     a 12 e mezzo, su una macchina lenta (la corsa ha avvisato; di solito 10), `search` fino a 12 (e mezzo, quando
-    `search-top` riscrive le lettere), `messages` fino a 11 e mezzo, `memory-long` e `home` fino a 11, `pins`,
+    `search-top` riscrive le lettere), `messages` fino a 12, su una macchina lenta (la corsa ha avvisato; di solito da 10
+    a 11), `memory-long` e `home` fino a 11, `pins`,
     `pins-actions`, `guests` e `shape-seen` fino a 10, e così `resize-seen`, `folders-seen`, con `menu-seen`, e `pins-seen`,
     con `edit-undo`; `focus`, `shape`, `phone` e `resize` fino a 9 e mezzo (`focus` con Android 17 fino a 10 e
     mezzo), `shape-panes` di solito 8 e mezzo con `edit-panes`,
