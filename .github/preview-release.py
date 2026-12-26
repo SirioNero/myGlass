@@ -2669,7 +2669,7 @@ def look_search():
     no = lambda: views(resource_id="com.android.permissioncontroller:id/permission_deny_button")
     page = lambda: views(package="com.android.settings", checkable="true")
     answers = ("Contatti", no, lambda: touch("swipe", *centre(no()[0]) * 2, 60)), ("File", page, lambda: touch("keyevent", "KEYCODE_BACK"))
-    for done, (place, asked, answer) in enumerate(answers, 1):
+    for place, asked, answer in answers:
         bring(place)
         for _ in range(2):
             tap(place)
@@ -2678,8 +2678,15 @@ def look_search():
         else:
             raise Wrong(f"{place} was turned on, and Android did not ask. In front: {front()}. On the screen: {words()}")
         answer()
-        if not on_screen(lambda: refused() == done, 25):
-            raise Wrong(f"Android was told no for {place}, and the page says so {refused()} times, not {done}. On the screen: {words()}")
+        if not on_screen(lambda: place in refused(), 25):
+            raise Wrong(f"Android was told no for {place}, and the page says so of {sorted(refused()) or 'nothing'}. On the screen: {words()}")
+    # Of the first it still says so, further up than the screen reaches by now.
+    for _ in range(3):
+        if find(answers[0][0]):
+            break
+        touch("swipe", 540, 900, 540, 1900, 1500)
+        time.sleep(1)
+    says_no(*(place for place, _, _ in answers))
     picture("look-search-refused")
     bring("Sul web")
     # A switch says whether it is on to who has the screen read aloud: this one is, before it is touched.
@@ -2776,8 +2783,8 @@ def look_copy():
     drawn("After the copy was put back")
     app_list()
     go(on(OPTIONS), "Cosa trova", fault=Wrong)
-    if not on_screen(lambda: refused() == 2):
-        raise Wrong(f"files and contacts are on in the copy and not allowed here, and the page of the search says so {refused()} times. On the screen: {words()}")
+    # They are on in the copy, and not allowed here.
+    says_no("Contatti", "File")
     return f"{file.rpartition('/')[2]}, {len(copy) // 1024} KB: {', '.join(has)}"
 
 
@@ -5606,8 +5613,23 @@ def looks():
 
 
 def refused():
-    """How many places the page of the search says that Android does not allow."""
-    return sum("Android non lo permette ancora: accendi per chiederlo di nuovo" in names for names, _ in screen())
+    """The places that the page of the search says that Android does not allow, of those on the screen: each has its name right over
+    those words."""
+    seen_now = [(names, box) for names, box in screen() if len(box) == 4]
+    said = [box for names, box in seen_now if "Android non lo permette ancora: accendi per chiederlo di nuovo" in names]
+    return {name for names, box in seen_now for name in names if any(box[0] == one[0] and abs(one[1] - box[3]) < 13 for one in said)}
+
+
+def says_no(*places):
+    """The page of the search says of these, and of nothing else on the way from one to the next, that Android does not allow them.
+    There are more places than the screen has room for: each is looked at where it is."""
+    said = set()
+    for place in places:
+        bring(place)
+        on_screen(lambda: place in refused())
+        said |= refused()
+    if said != set(places):
+        raise Wrong(f"the page of the search says that Android does not allow {sorted(said) or 'nothing'}, and it is {list(places)}. On the screen: {words()}")
 
 
 def search_options():
@@ -5642,8 +5664,7 @@ def search_taken_back():
     look_for("caled", CALENDAR[0], *offers)
     picture("search-taken-back-found")
     go(on(OPTIONS), "Cosa trova", fault=Wrong)
-    if not on_screen(lambda: refused() == 2, 15):
-        raise Wrong(f"the page of the search says {refused()} times that Android does not allow it, and not of both. On the screen: {words()}")
+    says_no("Contatti", "File")
 
 
 def opened_more(count):
@@ -6915,9 +6936,7 @@ def messages_taken_back():
         raise Wrong(f"Android has taken back both, and there is still: {left}")
     picture("messages-taken-back-found")
     go(on(OPTIONS), "Cosa trova", fault=Wrong)
-    bring(IN_NOTICES)
-    if not on_screen(lambda: refused() == 2, 15):
-        raise Wrong(f"the page of the search says {refused()} times that Android does not allow it, and not of both. On the screen: {words()}")
+    says_no(IN_TEXTS, IN_NOTICES)
     picture("messages-taken-back-page")
 
 
