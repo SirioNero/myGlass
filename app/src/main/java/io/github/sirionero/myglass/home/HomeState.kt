@@ -14,8 +14,11 @@ import io.github.sirionero.myglass.Settings
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.guest.CellGrid
 import io.github.sirionero.myglass.ui.Measured
+import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.widget.Standing
 import io.github.sirionero.myglass.widget.WidgetSpec
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 
 /** What covers the Home. Its [word] says which it is, the same one every time that myGlass runs. */
 sealed class Screen(val word: String) {
@@ -49,20 +52,85 @@ data class Menu(val anchor: Rect, val app: AppEntry?, val tile: Tile?, val from:
     val growth = Growth()
 }
 
-/** How much there is by now of a menu, and of the shade that comes with it, over the Home and under a widget: read only where they are drawn. */
+/**
+ * How much there is by now of a menu, of the slab that comes with it over the Home and under a widget, and of the copy of what
+ * it is of, lifted over that: read only where they are drawn. The menu and the slab come together, and go together. The copy
+ * grows from the size that what is held had to that of what is carried, a little past it on the way; and going it is back to
+ * the size of what is under it before the menu goes, which is when [goes] is over.
+ */
 @Stable
 class Growth {
     private val open = Animatable(0f)
+    private var slab = Animatable(0f)
+    private var lift = Animatable(0f)
+    private var rise = Animatable(0f)
 
     /** An action has gone into the fingers: the menu is not seen any more, but it is there until they let go. */
     var away by mutableStateOf(false)
+
+    /** A touch out of it, or Back: it is on its way out, and is there until [goes] is over. */
+    var leaving by mutableStateOf(false)
+        private set
 
     /** How large the menu is, of what it will be, and how much of it is seen. */
     val large: Float get() = 0.7f + 0.3f * open.value
     val seen: Float get() = if (away) 0f else open.value.coerceIn(0f, 1f)
 
+    /** How much there is of the slab. */
+    val shade: Float get() = if (away) 0f else slab.value.coerceIn(0f, 1f)
+
+    /**
+     * How large the copy is, of what it is of, which was [from] so large under the finger: from there to [Motion.HELD], and
+     * back to as large as that is by then, which it is to the last bit.
+     */
+    fun lifted(from: Float): Float = 1f + (Motion.HELD - from) * (lift.value - restOf(from))
+
+    /** How much there is of the shadow that the copy casts for being lifted, from 0 to 1. */
+    val risen: Float get() = rise.value.coerceIn(0f, 1f)
+
     suspend fun comes() {
-        open.animateTo(1f, spring(dampingRatio = 0.72f, stiffness = 520f))
+        coroutineScope {
+            launch { open.animateTo(1f, COMES) }
+            launch { slab.animateTo(1f, COMES) }
+            launch { lift.animateTo(1f, Motion.Bounce) }
+            launch { rise.animateTo(1f, Motion.Bounce) }
+        }
+    }
+
+    fun leave() {
+        leaving = true
+    }
+
+    /**
+     * The menu and the slab fade, and the copy of what it was held [from] so large goes back to its size, if there is one: it
+     * is over when that is still, and what is under it is the same.
+     */
+    suspend fun goes(from: Float?) {
+        coroutineScope {
+            launch { open.animateTo(0f, Motion.Leave) }
+            launch { slab.animateTo(0f, Motion.Leave) }
+            if (from != null) {
+                launch { lift.animateTo(restOf(from), Motion.Settle) }
+                launch { rise.animateTo(0f, Motion.Settle) }
+            }
+        }
+    }
+
+    /**
+     * A menu that comes in the place of [before], of the same thing: the slab is there already, and the copy is where it was.
+     * Said before it is drawn.
+     */
+    fun after(before: Growth) {
+        slab = Animatable(before.slab.value)
+        lift = Animatable(before.lift.value)
+        rise = Animatable(before.rise.value)
+    }
+
+    private companion object {
+        val COMES = spring<Float>(dampingRatio = 0.72f, stiffness = 520f)
+
+        /** How far the copy is lifted when it is as large as what is under it, which was [from] so large: never larger than that. */
+        fun restOf(from: Float): Float = if (from >= Motion.HELD) 0f else (1f - from) / (Motion.HELD - from)
     }
 }
 
