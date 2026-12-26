@@ -557,7 +557,8 @@ della sua ultima corsa** e risolve così. I punti in cui serve una scelta:
 - **`Touched`** ha tutto: dentro la colonna di Casa (`opens`, `where`, `under`), al posto del titolo solo, la riga del titolo con l'ora di un messaggio
   (`time`). Un messaggio non ha `where`; una cosa della casa non ha un'ora.
 - **`Offer` e `Sources.asks`** danno un testo già scritto (`String`), come in Casa, perché lì c'è il nome di un'app; `find_allow_sms`, `find_allow_notices`
-  e `find_stuck` si leggono allo stesso modo. `refused` è quella di Casa (`allows`), e `stuck` ci si appoggia.
+  e `find_stuck` si leggono allo stesso modo. `refused` è quella di Casa (`allows`), con in più `group != waits` dei messaggi (finché la domanda è
+  sullo schermo un no non c'è ancora; vale anche per la casa, che apre la pagina di un'altra app), e `stuck` ci si appoggia.
 - **`Found.byGo`**: il commento dice tutte e due le cose, prima la casa e poi i messaggi. Il `when` resta senza `else`.
 - **I test**: le proposte si provano con la casa e senza; le fonti spente da sole sono quelle di tutti e due i rami.
 - **Lo script**: i gruppi restano separati (`house`, `house-trust`, `messages`); `nothing_told` è lo stesso, identico, in tutti e due. In `preview.yml`
@@ -565,3 +566,11 @@ della sua ultima corsa** e risolve così. I punti in cui serve una scelta:
 - **L'amica** ha un `AndroidManifest.xml` con i pezzi di tutti e due.
 - Dopo l'unione: tutti i test, `sources sources-seen house house-trust messages search focus` con Android 15 e 17, e una foto della pagina «Ricerca»
   intera, coi caratteri normali e al 200%: con cinque interruttori in più è la prima volta che la si vede tutta.
+
+**Dal coordinatore, 26 dicembre, 03:57 UTC: una corsa verde che non ha provato niente.** La 51891376518 (messaggi, Android 17, 93a69b50) è verde, ma
+quattro controlli su sei sono `not seen`: la notifica avvelenata dell'amica (`OnlyHere` in `EXTRA_MESSAGES`, `poison()` in `Writer.kt`) fa cadere da capo
+la tendina di Android 17 (`crash-others.txt`: `getParcelableArray` dentro `NotifBindPipeline`), e «System UI keeps stopping» copre tutto quello che viene
+dopo. Non cade solo la tendina di Android 15, come dice il commento lì. Quindi con tutti e due quel veleno non può stare dove la tendina legge; dove non
+legge nessuno il controllo prova solo che myGlass non apre tutto il sacco, e che ognuna è letta dentro il suo riparo (`readEach`) lo prova il test puro. Il
+veleno va per ultimo nel gruppo, e se la tendina cade lo stesso lo dice la riga del controllo. La consegna vuole una corsa con Android 17 in cui i sei
+sono tutti `ok`: si legge `checks.txt`, non il colore.

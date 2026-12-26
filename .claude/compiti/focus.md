@@ -1017,6 +1017,34 @@ tutte, come le propone.
 - Le altre cose che lascia per dopo restano per dopo: si scrivono in `estetica.md`, in un gruppo suo, con le foto che le mostrano.
 - Una sola corsa di foto prima e una dopo, con gli stessi passi; e le stesse prove della consegna sull'ultimo commit.
 
+**Dal coordinatore, 26 dicembre, 04:40 UTC: dopo il revisore, sempre per chi corregge la tappa 2.** In più di 1.500 sequenze a caso sulle schermate vere e
+420.000 sul motore non l'ha bloccata, e niente ferma il ramo. Si fanno tutte e tre le sue voci, con queste scelte:
+
+- **La molla 1/300 solo per aprire**; per tornare resta `Motion.Settle` (0,9 e 320). Vale più di quello che è scritto qui sopra: usata nei due versi il
+  ritorno passerebbe da 350 a 583 ms, e un gesto svelto subito dopo aver chiuso non porterebbe niente per il doppio del tempo. In `home/Sheet.kt` la molla
+  dipende da dove si va, e lo dice un test. Con 1 anche l'arrivo ha una coda: si guarda che niente la aspetti (la tastiera, un tocco sui risultati, un dito
+  che chiude). Se qualcosa la aspetta, è arrivata quando manca meno di 1 dp.
+- **R1**: il limite di `focus-moves` si sceglie sui conti delle corse nuove, dopo A1-A4 e la molla: sopra il più alto di quelle sane, e sotto quello che
+  darebbe un vetro solo in più a ogni passo, con Android 15 e con la 17 (adesso sarebbe 0,85). Il commento dice quei numeri. Su `try/travel-mutant` il
+  difetto per `focus-moves` è un vetro solo in più a ogni passo (per esempio il dock ridisegnato), non tutta la Home.
+- **R2**: la frase in `CLAUDE.md` e il commento dicono com'è: aperta con un tocco, per una decina di fotogrammi i vetri sono due, quello che viaggia e il
+  tasto che torna alla sua misura, già invisibile. Il codice resta. **R3**: `[showsFront]`.
+- Dopo le correzioni si rifanno le sue prove, che sono in `/tmp/claude-0/s/152947695241/scratchpad/review/ft-work/`: un «Cerca» solo in ogni fotogramma, zero
+  ricomposizioni sotto il dito.
+
+**Come si unisce la tappa 2 agli altri rami** (provato con `git merge-tree`, 26 dicembre, 04:45 UTC). Con `main`, «Gli occhi» e «Le icone» quasi niente; il
+resto lo fa chi arriva per secondo:
+
+- **`feature/undo`, o `feature/small-things` che lo porta.** `home/Library.kt`: resta `UnderField(sheet, travel, …)`, e il campo dietro cui sale l'elenco lo dice
+  il viaggio: `AllApps(sheet, apps, grid, iconSize, cols, hands, travel::end)`, e così `field` in `ListedApp`. `home/OpenFolder.kt`: solo gli import, resta
+  `myGlass` e vanno via `GlassLook` e `hexToArgb`. `home/TileMenu.kt`: vince il `MenuCard` di `undo`, con in più `from: Int? = null` nelle due versioni: dove
+  un menu non è di qualcosa della Home (`around` nullo) e `from` c'è, comincia lì, o a `screen.width - wide - from` dove si legge da destra.
+- **`feature/search-house`**: `CLAUDE.md`, e in `search/Results.kt` il blocco della casa con `lit` al posto di `pressed`. Le righe della casa prendono la
+  regola unica della riga accesa (A3).
+- **`feature/search-messages`**: `search/Results.kt`, lo stesso `lit`. Lo stato dell'elenco di quello che si trova ora è di `SearchResults`: il parametro
+  `kept` e il `found` di `Library.kt` se ne vanno. Nei suoi controlli la pagina «Ricerca» si apre con `where_to_look()`, perché con qualcosa di scritto il segno
+  in fondo al campo non c'è.
+
 **Da provare sul telefono, tappa 2** (dalla consegna; tra parentesi il numero che la cambia, per chi sviluppa):
 1. «Cerca» toccata più volte: il tasto si vede salire, o sembra una fila di tasti fermi? (`Motion.Settle`: fino a 41 dp per fotogramma a 120
    Hz; adesso ha una molla sua, 1/300, che ne fa 37; con 1/260 ne farebbe 34.)
@@ -1031,3 +1059,4 @@ tutte, come le propone.
 8. Chiusa toccando fuori: si vede il campo tornare tasto, o lo copre la tastiera che scende?
 9. Sopra la sua foto, mentre la Home scende, dock e widget portano con sé per un attimo il loro pezzo di sfondo: si nota?
 10. La pagina Misure: dieci secondi con la Home ferma muovendo il telefono, poi dieci aprendo e chiudendo la ricerca: le due foto.
+11. La Home tirata giù due volte di fila, in fretta: la seconda tirata chiude quello che la prima ha aperto. Dà fastidio?
