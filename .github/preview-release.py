@@ -7511,15 +7511,107 @@ def messages_themes():
 
 def messages_quiet():
     """Nothing of what people wrote, nor who they are, is in what myGlass has written in the log, nor in any file of its own; nor what
-    was typed to find it."""
+    was typed to find it. The files of myGlass are copied at one moment, and one grep looks through the copy: what it lists is both
+    the verdict and the message. That grep can fall over a byte that is not ASCII (see keep_log), and then it has found nothing, or
+    half of something; and with -w it sees only the first match of a line. So the same copy is looked through here too, for the
+    same whole words, in UTF-8 and in UTF-16, and what is found here fails as well. messages-quiet.txt says how grep ended, then
+    each file that either found, with its size, whether it is text, the words with where they are and the bytes around them, and
+    a copy of it beside; then every file of the copy."""
     secret = {"molo", "regata", "fornaio", "pontile", "vecchio", "avvelenato", "scade", "faro", "vele", "Olmo", "Elia", "Banca", "Ugo", *TEXTED, LATE[0]}
     said = nothing_told(secret)
-    having = lambda words: adb("shell", f"grep -rliwE {shlex.quote('|'.join(sorted(words)))} /data/user/0/{APP} /data/user_de/0/{APP}").split()
-    if LOOKS not in having({"quiet"}):
-        raise Unseen(f"the files of myGlass could not be looked through: search.json is not one with its own word, among {having({'quiet'})}")
-    if having(secret):
-        raise Wrong(f"something that somebody wrote, or that was typed, is in the files of myGlass: {having(secret)}")
-    return f"{said}; nor is it in its files"
+    copy = "/data/local/tmp/quiet"
+    places = {f"{copy}/ce": f"/data/user/0/{APP}", f"{copy}/de": f"/data/user_de/0/{APP}"}
+    # From a path in the copy to the path of the file of myGlass, and back.
+    theirs = lambda path: next((place + path[len(copied):] for copied, place in places.items() if path.startswith(copied + "/")), path)
+    copied_of = lambda path: next((copied + path[len(place):] for copied, place in places.items() if path.startswith(place + "/")), path)
+
+    def grep(flags, words, *where, binary=False):
+        """What grep says, with these flags, of these words in these files of the copy: its lines; its exit status, which is 0 if
+        it found them, 1 if not, 2 for a trouble and 128 and more for the signal that ended it (139 is SIGSEGV), or None if it
+        did not get to say; and what it said of its troubles."""
+        told = adb("shell", f"grep {flags} {shlex.quote('|'.join(sorted(words)))} {' '.join(map(shlex.quote, where))} 2> {copy}.errors; ended=$?;"
+                   f" echo; echo '--- grep ended with' $ended; cat {copy}.errors", binary=binary)
+        lines, _, end = (told.decode("utf-8", "backslashreplace") if binary else told).rpartition("\n--- grep ended with ")
+        status, _, errors = end.partition("\n")
+        return [line for line in lines.splitlines() if line], int(status) if status.strip().isdigit() else None, errors.strip()
+
+    def kind(inside):
+        """Whether these bytes are text: none of them NUL, and all of them UTF-8."""
+        if bytes(1) in inside:
+            return "binary: it has NUL bytes"
+        try:
+            inside.decode("utf-8")
+        except UnicodeDecodeError:
+            return "binary: it is not UTF-8"
+        return "text"
+
+    def rows(inside, begin, end):
+        """These bytes, sixteen to a row: where the row begins, the bytes in hex, and those that are letters as letters."""
+        begin, end = max(0, begin) // 16 * 16, min(len(inside), end)
+        return [f"    {at:>10}  {inside[at:min(at + 16, end)].hex(' '):<47}  {''.join(chr(c) if 32 <= c < 127 else '.' for c in inside[at:min(at + 16, end)])}"
+                for at in range(begin, end, 16)]
+
+    try:
+        trouble = adb("shell", f"rm -rf {copy} {copy}.errors; {{ mkdir {copy} && cp -r /data/user/0/{APP} {copy}/ce; cp -r /data/user_de/0/{APP} {copy}/de; }} 2>&1").strip()
+        sure, sure_status, _ = grep("-rliwE", {"quiet"}, *places)
+        if LOOKS not in map(theirs, sure):
+            raise Unseen(f"the files of myGlass could not be looked through: search.json is not one with its own word, among {[theirs(one) for one in sure]}"
+                         f" (grep ended with {sure_status}; the copy said {trouble!r})")
+        listed, status, errors = grep("-rliwE", secret, *places)
+        listed = [theirs(one) for one in listed]
+        packed = adb("exec-out", f"tar -c -C {copy} ce de 2> /dev/null", binary=True)
+        try:
+            with tarfile.open(fileobj=io.BytesIO(packed)) as every:
+                files = {theirs(f"{copy}/{one.name}"): every.extractfile(one).read() for one in every if one.isfile()}
+        except tarfile.TarError as e:
+            raise Unseen(f"the copy of the files of myGlass can't be read, of which there are {len(packed)} bytes: {e}")
+        if b"quiet" not in files.get(LOOKS, b""):
+            raise Unseen(f"the copy of the files of myGlass that was read has not search.json with its own word: {sorted(files)[:20]}")
+        # Whole words, as grep -w finds them: with no letter, digit or _ of ASCII just before or after.
+        longest = sorted(secret, key=len, reverse=True)
+        plain, wide = (b"|".join(re.escape(word.encode(way)) for word in longest) for way in ("utf-8", "utf-16-le"))
+        words = re.compile(rb"(?<![0-9A-Za-z_])(?:%b)(?![0-9A-Za-z_])|(?<![0-9A-Za-z_]\x00)(?:%b)(?![0-9A-Za-z_]\x00)" % (plain, wide), re.I)
+        found = {name: hits for name, inside in sorted(files.items()) if (hits := list(words.finditer(inside)))}
+        lines = [f"grep -rliwE of the words, on a copy of the files of myGlass taken just before: it ended with {status}"
+                 f" (0 found, 1 nothing, 2 a trouble, 128 and more a signal: 139 is SIGSEGV), and listed {len(listed)} files.",
+                 *(f"  grep said: {line}" for line in errors.splitlines()[:20]), *(f"  the copy said: {line}" for line in trouble.splitlines()[:20]),
+                 f"Here, the same whole words, in UTF-8 and in UTF-16, are in {len(found)} of the {len(files)} files of the copy.", ""]
+        shown = []
+        for number, name in enumerate([*listed, *(name for name in found if name not in listed)], 1):
+            inside, hits = files.get(name), found.get(name, [])
+            said_by = ("listed by grep" if name in listed else "NOT listed by grep") + ("" if hits else "; none of the words is in its bytes, here")
+            shown.append(f"{name} ({said_by}{': ' if hits else ''}{', '.join(sorted({hit[0].replace(bytes(1), b'').decode().lower() for hit in hits}))})")
+            if inside is None:
+                lines += [f"{name}: {said_by}; it is not in the copy that was read here", ""]
+                continue
+            beside = f"messages-quiet-{number}-{Path(name).name}"
+            if kind(inside) == "text" or len(inside) <= 1 << 20:
+                (OUT / beside).write_bytes(inside)
+            else:
+                beside = "not copied: it is binary, and larger than a MB"
+            lines.append(f"{name}: {len(inside)} bytes, {kind(inside)}; {said_by}; {beside}")
+            for hit in hits[:12]:
+                way = "UTF-16" if bytes(1) in hit[0] else "UTF-8"
+                lines += [f"  {hit[0].replace(bytes(1), b'').decode()} in {way}, at byte {hit.start()}:", *rows(inside, hit.start() - 32, hit.end() + 32)]
+            if len(hits) > 12:
+                lines.append(f"  and {len(hits) - 12} more")
+            if number <= 12:
+                matched, ended, _ = grep("-obaiwE", secret, copied_of(name), binary=True)
+                lines += [f"  grep -obaiwE on it ended with {ended}, and said:", *(f"    {line[:200]}" for line in matched[:12])]
+            if kind(inside) != "text":
+                lines += ["  its first 64 bytes:", *rows(inside, 0, 64)]
+            lines.append("")
+        lines.append("Every file of the copy:")
+        lines += [f"{len(inside):>10}  {kind(inside):<25}  {name}" for name, inside in sorted(files.items())]
+        (OUT / "messages-quiet.txt").write_text("\n".join(lines) + "\n")
+    finally:
+        adb("shell", f"rm -rf {copy} {copy}.errors")
+    if listed or status == 0 or found:
+        raise Wrong(f"something that somebody wrote, or that was typed, is in the files of myGlass: {shown or 'grep said so, and not where'}"
+                    f"{'' if status in (0, 1) else f'; grep ended with {status}'}. See messages-quiet.txt")
+    if status != 1:
+        return f"{said}; nor is it in any of its {len(files)} files: grep ended with {status} ({errors or 'and said nothing'}), and here they have none of the words"
+    return f"{said}; nor is it in any of its {len(files)} files"
 
 
 def quiet_log():
