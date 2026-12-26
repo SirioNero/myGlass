@@ -6679,7 +6679,8 @@ def told_to_do():
 
 
 def push_of(thing):
-    """The button of this thing: what it says now, and where it is. None if it has none."""
+    """The button of this thing: what it says now, and where it is. None if it has none. Only a row has one: the name of the
+    thing alone may be what is typed in the field."""
     return next(((name.partition(", ")[0], box) for names, box in screen() for name in names if name.endswith(f", {thing}") and len(box) == 4), None)
 
 
@@ -6871,10 +6872,10 @@ def house_fails():
     house_is("house-many")
     restart()
     process = running()
-    look_for("luce 2000", IN_HOUSE, "Luce 2000", "Ne guardo 2.000 su 3.000")
+    look_for("luce 2000", IN_HOUSE, "Ne guardo 2.000 su 3.000", "Accendi, Luce 2000")
     picture("house-fails-many")
     look_for("luce 2001")
-    if find("Luce 2001"):
+    if find("Accendi, Luce 2001"):
         raise Wrong("more of its things are read than two thousand")
     house_is("house-long")
     if running() != process:
@@ -6976,12 +6977,12 @@ def house_copy():
     told = [name for name, content in has.items() if re.search(rf"{FRIENDLY}|{VERANDA}".encode(), content)]
     if told:
         raise Wrong(f"the copy says which app has the house, or something that is in it: {told}")
-    look_for("luce veranda", IN_HOUSE, LAMP)
+    look_for("veranda", IN_HOUSE, LAMP)
     go(on(OPTIONS), "Cosa trova", fault=Wrong)
     turned(IN_HOUSE, "House", False)
     if FRIENDLY in adb("shell", "cat", GRANTED):
         raise Wrong(f"the house was turned off, and its app is still allowed: {adb('shell', 'cat', GRANTED)[:200]}")
-    page_shut("luce veranda")
+    page_shut("veranda")
     if find(LAMP):
         raise Wrong(f"the house was turned off, and {LAMP} is still there")
     before = asked_house()
@@ -6996,7 +6997,7 @@ def house_copy():
             break
     else:
         raise Unseen(f"the copy was not put back: {looks()}. On the screen: {words()}")
-    look_for("luce veranda", TRY_HOUSE)
+    look_for("veranda", TRY_HOUSE)
     if find(LAMP):
         raise Wrong("only a copy has the house on, and its things are found")
     go(on(OPTIONS), "Cosa trova", fault=Wrong)
@@ -7013,7 +7014,7 @@ def house_copy():
     else:
         raise Wrong(f"the house was turned on with a finger, and what is allowed is {adb('shell', 'cat', GRANTED)[:200]}")
     # The friend had let myGlass in long before: there is nothing to ask there.
-    page_shut("luce veranda", IN_HOUSE, LAMP)
+    page_shut("veranda", IN_HOUSE, LAMP)
 
 
 def house_strangers():
@@ -7024,7 +7025,7 @@ def house_strangers():
     if refusal.count("SecurityException") != 2 or "Row" in refusal or "Result" in refusal:
         raise Wrong(f"somebody who is not myGlass was answered: {refusal[:400]}")
     adb("uninstall", FRIENDLY)
-    look_for("luce veranda", TRY_PEOPLE)
+    look_for("veranda", TRY_PEOPLE)
     if not until(lambda: FRIENDLY not in adb("shell", "cat", GRANTED) and looks().get("House") is not True, 20):
         raise Wrong(f"the app with the house is gone, and what is saved is {looks()}, what is allowed {adb('shell', 'cat', GRANTED)[:200]}")
     open_to_all = {}
@@ -7037,7 +7038,7 @@ def house_strangers():
     for by_hand in (False, True):
         if by_hand:
             allow_house(STRANGE, key_of(STRANGE))
-        look_for("luce veranda", TRY_PEOPLE)
+        look_for("veranda", TRY_PEOPLE)
         left = [text for text in (TRY_HOUSE, IN_HOUSE, LAMP) if find(text)]
         if left:
             raise Wrong(f"{'Allowed by hand, one' if by_hand else 'One'} of two apps that nobody knows has a house here: {left}. On the screen: {words()}")
@@ -7068,7 +7069,7 @@ def house_real():
         refusal = adb("shell", f"content call --uri content://{door} --method hello 2>&1")
         if has and "SecurityException" not in refusal:
             raise Wrong(f"its door is open to somebody who is not myGlass: {refusal[:300]}")
-        look_for("luce veranda", *([TRY_HOUSE] if has else []), TRY_PEOPLE)
+        look_for("veranda", *([TRY_HOUSE] if has else []), TRY_PEOPLE)
         if not has and find(TRY_HOUSE):
             raise Wrong("this Plancia has no door, and its house is offered")
         go(on(OPTIONS), "Cosa trova", fault=Wrong)
@@ -7081,7 +7082,7 @@ def house_real():
             raise Wrong(f"the page does not say what is with this Plancia, which has {'a' if has else 'no'} door. On the screen: {words()}")
         picture("house-real-page")
         if has:
-            page_shut("luce veranda")
+            page_shut("veranda")
             if find(IN_HOUSE) or find(TRY_HOUSE):
                 raise Wrong(f"Plancia does not accept this myGlass, and its house is there or is offered. On the screen: {words()}")
     finally:
