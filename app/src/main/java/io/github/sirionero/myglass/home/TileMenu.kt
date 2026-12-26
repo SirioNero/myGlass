@@ -5,6 +5,7 @@ import android.content.pm.ShortcutInfo
 import android.graphics.Shader
 import android.view.View
 import android.view.accessibility.AccessibilityManager
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -207,7 +208,8 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
             change(Choice(stringResource(R.string.folder_split), Glyph.Split) { hands.split(held.id) })
         }
         if (held?.app != null && from !is Origin.In && hands.company(held).isNotEmpty()) {
-            change(Choice(stringResource(R.string.folder_into), Glyph.Folder) { state.filing = menu.copy() })
+            // The menu of the folders comes in the place of this one, with the slab there already and the copy where it was.
+            change(Choice(stringResource(R.string.folder_into), Glyph.Folder) { state.filing = menu.copy().also { it.growth.after(menu.growth) } })
         }
         change(Choice(stringResource(R.string.edit_home), Glyph.Home) { state.editing = true })
         if (locked) add(Choice(stringResource(R.string.home_locked), Glyph.Unlock) { app.store.change { it.copy(locked = false) } })
@@ -222,7 +224,8 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
         }
         if (entry != null) addAll(aboutApp(entry))
     }
-    MenuOf(menu, choices, state, hands, screen, carries = true) { state.menu = null }
+    // The one that is going away doesn't take another that came meanwhile with it.
+    MenuOf(menu, choices, state, hands, screen, carries = true) { if (state.menu === menu) state.menu = null }
 }
 
 /** Where an app can be put, for whom doesn't carry it there: into one of the folders, or in a new one with another app that is in view. */
@@ -233,7 +236,7 @@ fun FilingMenu(menu: Menu, state: HomeState, hands: Hands, looks: Map<String, Fo
         val text = looks[one.id]?.name ?: here[one.app]?.let { stringResource(R.string.folder_with, it.label) } ?: return@mapNotNull null
         Choice(text, if (one.folder != null) Glyph.Folder else Glyph.Plus) { hands.land(tile, menu.from, Landing.Into(one.id)) }
     }
-    MenuOf(menu, choices, state, hands, screen) { state.filing = null }
+    MenuOf(menu, choices, state, hands, screen) { if (state.filing === menu) state.filing = null }
 }
 
 /** Before a folder leaves the Home with all that is in it: in the middle of the screen, and not across the dock. */
@@ -301,6 +304,7 @@ fun MenuOf(
     Around(floor, hands.columns(menu), menu.picture.takeIf { menu.tile?.isWidget == true }),
     menu.growth,
     lifted(menu, hands),
+    stir = { state.stirs++ },
     close = close,
 )
 
@@ -533,12 +537,15 @@ private const val LIFT_SHADE = 0.35f
  */
 @Composable
 fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, from: Int? = null, close: () -> Unit) =
-    MenuCard(anchor, choices, screen, null, null, remember { Growth() }, null, from, close)
+    MenuCard(anchor, choices, screen, null, null, remember(anchor) { Growth() }, null, from = from, close = close)
 
 /**
  * The menu grows out of what was held, on the side where there is room for it ([beside]), and stays on that side. One that is
  * longer than the screen scrolls. The rest of the screen goes behind a slab, and what it is of is [lifted] over that: [around]
  * says what there is, on the Home. With the [hands] of it, the actions in it can be carried there.
+ *
+ * A touch out of it, or Back, sends it away: the copy goes back to its size, and only then the menu is over, and [close]d. A
+ * row closes it at once, for what it does. Back [stir]s what it is on.
  */
 @Composable
 private fun MenuCard(
@@ -550,11 +557,23 @@ private fun MenuCard(
     growth: Growth,
     lifted: Lift?,
     from: Int? = null,
+    stir: () -> Unit = {},
     close: () -> Unit,
 ) {
     val theme = LocalTheme.current
     val density = LocalDensity.current
     LaunchedEffect(growth) { growth.comes() }
+    val closes by rememberUpdatedState(close)
+    val leaving = growth.leaving
+    if (leaving) LaunchedEffect(growth) {
+        growth.goes(lifted?.from)
+        closes()
+    }
+    // Not for what has gone into the fingers: that one goes away as it did, with the menu.
+    BackHandler(enabled = !leaving && !growth.away) {
+        stir()
+        growth.leave()
+    }
     val gap = with(density) { 10.dp.toPx() }
     val apart = with(density) { MENU_APART.dp.toPx() }
     val rtl = LocalConfiguration.current.layoutDirection == View.LAYOUT_DIRECTION_RTL
@@ -578,7 +597,8 @@ private fun MenuCard(
         Modifier
             .fillMaxSize()
             .shade(growth) { drawSlab(frost, hole) }
-            .pointerInput(Unit) { detectTapGestures { close() } },
+            // On its way out the touches are already for what is under it.
+            .then(if (leaving) Modifier else Modifier.pointerInput(growth) { detectTapGestures { growth.leave() } }),
     )
     if (lifted != null) Lifted(lifted, growth)
     Column(
@@ -606,15 +626,18 @@ private fun MenuCard(
                 Box(Modifier.padding(horizontal = ROW_SIDE)) { CompositionLocalProvider(LocalUnder provides Under.Plane) { Hairline() } }
             }
             val action = choice.action
+            // Nothing more is done from one that is on its way out, nor carried away from it.
             val start = {
-                close()
-                choice.run()
+                if (!growth.leaving) {
+                    close()
+                    choice.run()
+                }
             }
             Row(
                 Modifier
                     .fillMaxWidth()
                     // The same from its first frame to its last: a row that changed when its picture comes would lose the touch that is on it.
-                    .then(if (choice.isAction && hands != null) Modifier.carried(action, hands, start, close) { growth.away = true } else Modifier.press(onClick = start))
+                    .then(if (choice.isAction && hands != null) Modifier.carried(action.takeUnless { leaving }, hands, start, close) { growth.away = true } else Modifier.press(onClick = start))
                     .heightIn(min = 48.dp)
                     .padding(horizontal = ROW_SIDE, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
