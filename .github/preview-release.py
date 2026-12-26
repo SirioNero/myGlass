@@ -6180,6 +6180,8 @@ STEPS_SEEN = 5
 # And for each frame while it is on its way between its button and its field: one, the glass that goes, and none while nothing
 # moves; 0.7 in all. With one of the Home that was drawn again at each step it would be twice as many.
 ON_ITS_WAY = 1.2
+# And with the search closed, while the light goes after a phone that turns: the panes of the Home, its dock and the button.
+CLOSED = 2
 
 
 def recorded(do, then=lambda: None, pace=None):
@@ -6331,6 +6333,12 @@ def by_steps(start, *does):
     adb("shell", "; ".join([*line, f"input motionevent UP {x} {y + dp(way)}"]))
 
 
+def over_keyboard(raw=None):
+    """The colours of what is over the keyboard, whether that is there yet or not: it comes when it likes."""
+    points = colours(raw)
+    return points[:len(points) * 2 // 5]
+
+
 def focus_moves():
     """The button of the search on its way to be the field, and back. First as the page of the measures records it, opened
     with a touch and closed with the Home button, and then in the hands of a finger that pulls the Home down, and the field
@@ -6342,14 +6350,14 @@ def focus_moves():
     opened_more(4)
     home()
     at = centre(find("Cerca"))
-    beside, closed_look, looks = (150, at[1]), colours(), {}
+    beside, closed_look, looks = (150, at[1]), over_keyboard(), {}
     search_alone(MOST_OPENED)
-    open_look = colours()
+    open_look = over_keyboard()
     home()
 
     def halfway(name):
         raw = adb("exec-out", "screencap", binary=True)
-        looks[name] = colours(raw)
+        looks[name] = over_keyboard(raw)
         (OUT / f"focus-moves-{name}.png").write_bytes(packed(raw))
 
     def touched():
@@ -6438,6 +6446,30 @@ def focus_early():
     return f"as each finger came the screen was {', '.join(f'{one:.0f}' for one in came)} apart from the Home"
 
 
+def focus_closed():
+    """With the search closed nothing of it is drawn, though all of it is there, ready to come. The phone turns in the hand
+    while the page of the measures records, and the light goes after it: at each frame the glass that is drawn is that of
+    the Home, and no more."""
+    home()
+    was = re.search(r"acceleration = (\S+)", emulator("sensor", "get", "acceleration"))
+
+    def turn():
+        for way in (4, -4) * 3:
+            emulator("sensor", "set", "acceleration", f"{way}:8:3")
+            time.sleep(1)
+
+    try:
+        frames, homes, tiles, panes, shaders = recorded(turn)
+    finally:
+        emulator("sensor", "set", "acceleration", was[1] if was else "0:9.8:0")
+    said_so = f"{frames} frames: the Home worked out again {homes} times and its tiles {tiles}, {panes} panes of glass drawn, {shaders} shaders made"
+    if homes > 1 or tiles > 1 or shaders or panes > (frames + 3) * CLOSED:
+        raise Wrong(f"with the search closed and the phone turning in the hand, myGlass did what it should not. {said_so}")
+    if frames < 8 or panes < frames:
+        raise Unseen(f"the light was not seen to go after the phone while it was measured. {said_so}")
+    return said_so
+
+
 def focus_unmoved():
     """Who has Android take the movements away has none of this one either: there is the button or the field in its place,
     and never something between the two. It is so in the emulator from the start. The pictures are taken as fast as it
@@ -6448,16 +6480,10 @@ def focus_unmoved():
     opened_more(4)
     home()
     at = centre(find("Cerca"))
-
-    def upper(raw):
-        """What is over the keyboard, whether that is there yet or not."""
-        points = colours(raw)
-        return points[:len(points) * 2 // 5]
-
     take = lambda: adb("exec-out", "screencap", binary=True)
-    closed_look = upper(take())
+    closed_look = over_keyboard(take())
     search_alone(MOST_OPENED)
-    open_look = upper(take())
+    open_look = over_keyboard(take())
     home()
     touch("swipe", *at, *at, 60)
     pictures = [take() for _ in range(8)]
@@ -6465,7 +6491,7 @@ def focus_unmoved():
         raise Unseen("its button was touched, and the search did not open")
     touch("keyevent", "KEYCODE_HOME")
     pictures += [take() for _ in range(8)]
-    far = [(apart(upper(raw), closed_look), apart(upper(raw), open_look)) for raw in pictures]
+    far = [(apart(over_keyboard(raw), closed_look), apart(over_keyboard(raw), open_look)) for raw in pictures]
     # The clock of a widget can go on by a minute meanwhile.
     near = 1.5
     between = [number for number, both in enumerate(far) if min(both) > near]
@@ -9208,6 +9234,7 @@ STEPS = [
     group("focus-seen", OPENED),
     ("focus-moves", "the button of the search becomes its field and the field its button, also under a finger: the Home is not worked out again, no shader is made, and only the glass that moves is drawn (pictures of the way there and back)", focus_moves),
     ("focus-early", "a finger that comes before the search is gone has the list if it goes up and the search with its keyboard if it goes down, twice in a row", focus_early),
+    ("focus-closed", "with the search closed nothing of it is drawn: the phone turns in the hand, and at each frame the glass drawn is that of the Home", focus_closed),
     ("focus-unmoved", "with Android's movements taken away there is the button or the field, and nothing between the two", focus_unmoved),
     group("sources", OPENED, A_FRIEND),
     ("music-files", "a song is found by who made it, and opens in the player; what only sounds is among the files; with a song at the top Go on the keyboard opens nothing", music_files),

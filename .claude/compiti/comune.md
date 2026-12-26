@@ -21,7 +21,9 @@ risparmiare: il repository è pubblico, i minuti sono gratis. Non sprecare tempo
   - Preview: come in `CLAUDE.md`. Risultati su `ci/preview-<ramo, coi caratteri strani diventati ->`: `git fetch origin
     <quel ramo>` ed estrai con `git archive FETCH_HEAD | tar -x -C <cartella della scratchpad>`; controlla che
     `git log -1 --format=%s FETCH_HEAD` nomini il TUO commit prima di leggere. Una corsa nuova ferma quella in corso
-    dello stesso ramo: per due insieme servono due rami sullo stesso commit (`<ramo>-try`).
+    dello stesso ramo: per due insieme servono due rami sullo stesso commit (`<ramo>-try`). Dal 26 dicembre le foto del
+    debug sono in cinque gruppi (`themes library look turned phone`), tutte in 13 minuti, e `only` ne prende più d'uno: le
+    Home sopra una foto dell'altra parte non stanno più in `look` ma in `turned`. Vale per un ramo che ha già unito `main`.
   - Aspetta controllando ogni 30-60 secondi, senza `sleep` lunghi in un comando solo.
 - Prima della verifica finale unisci `origin/main` nel tuo ramo, con le stesse righe in fondo al messaggio.
 - L'emulatore disegna circa un fotogramma al secondo, con le animazioni delle app spente: fluidità e movimenti NON si
@@ -40,8 +42,8 @@ serie ha e myGlass no. Ha poi detto: "L'aspetto non è ancora pulito come l'iPho
 mettere in rilievo qualcosa, dove serve.. no che ogni riquadro deve avere un vetro". Sul suo telefono c'è il tema Chiaro sopra
 una foto scura: è il primo caso da guardare. La 0.4.0 (cartelle, griglia a scelta, siti e azioni sulla Home) è pubblicata dal
 25 dicembre 2026, dal ramo `release/v0.4.0`: non toccarlo, e nemmeno `release/v0.5.0`, che è pronto (vetro solo dove serve,
-widget tirati per gli angoli). `main` è la 0.6.0 che cresce: la ricerca a tutto schermo, e quella dentro le altre app. Il tuo
-compito dice da dove partire.
+widget tirati per gli angoli). `main` è la 0.6.0 che cresce: la ricerca a tutto schermo, e quella dentro le altre app
+(conversazioni e canzoni). Il tuo compito dice da dove partire.
 
 Cose imparate con le cartelle, da non riscoprire:
 - Un nodo che un dito tiene non deve uscire dalla composizione: Compose gli manda un annullamento, che per `tileGestures` è

@@ -68,8 +68,7 @@ scritto che è finita**, si riunisce anche `origin/feature/focus`, e la 0.5.0 es
 
 ## Prove
 
-- Nel debug `only` prende un gruppo solo alla volta (`look`, `library` o `themes`): con due la corsa si ferma subito. Nella release
-  se ne possono dire quanti se ne vuole.
+- `only` prende quanti gruppi si vuole, nel debug come nella release. Nel debug sono cinque, e le Home girate stanno in `turned`.
 - `start`, `home`, `shape`, `shape-seen`, `shape-panes`, `resize`, `resize-seen`, `guests`, `folders`, `look`; nel debug `look` e
   `library`. Foto prima e dopo della Home in modifica sotto Chiaro, Scuro, Carta e Monokai, Chiaro sopra una foto scura, coi
   caratteri al 200%, e una 6×8 piena.
