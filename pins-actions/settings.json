@@ -1,0 +1,177 @@
+{
+    "home": {
+        "tiles": [
+            {
+                "id": "c07fff57-a00e-4893-b633-2ff457a9f6fc",
+                "widget": {
+                    "name": {
+                        "en": "Big clock",
+                        "it": "Orologio grande"
+                    },
+                    "w": 4,
+                    "base": {
+                        "ground": "auto"
+                    },
+                    "parts": [
+                        {
+                            "kind": "text",
+                            "x": 0.022,
+                            "y": 0.13,
+                            "w": 0.87,
+                            "h": 0.1,
+                            "text": "{WEEKDAY} {DATE}",
+                            "colour": "accent",
+                            "weight": 600,
+                            "tap": "calendar"
+                        },
+                        {
+                            "kind": "text",
+                            "x": 0.008,
+                            "y": 0.255,
+                            "w": 0.89,
+                            "h": 0.68,
+                            "text": "{time}",
+                            "weight": 300,
+                            "tap": "alarms"
+                        }
+                    ]
+                },
+                "w": 4,
+                "h": 2
+            },
+            {
+                "id": "b4e6c512-f64e-41b5-8f06-ca339d71f443",
+                "widget": {
+                    "name": {
+                        "en": "Battery",
+                        "it": "Batteria"
+                    },
+                    "base": {
+                        "ground": "auto"
+                    },
+                    "parts": [
+                        {
+                            "kind": "ring",
+                            "x": 0.15,
+                            "y": 0.15,
+                            "w": 0.7,
+                            "h": 0.7,
+                            "colour": "accent",
+                            "thick": 0.2
+                        },
+                        {
+                            "kind": "text",
+                            "x": 0.27,
+                            "y": 0.4225,
+                            "w": 0.46,
+                            "h": 0.155,
+                            "text": "{battery}",
+                            "weight": 400,
+                            "align": "centre"
+                        }
+                    ]
+                },
+                "row": 2,
+                "w": 2,
+                "h": 2
+            },
+            {
+                "id": "2377377e-27f9-4f70-820f-3a8a5df1d7ba",
+                "widget": {
+                    "name": {
+                        "en": "Today",
+                        "it": "Oggi"
+                    },
+                    "base": {
+                        "ground": "auto"
+                    },
+                    "parts": [
+                        {
+                            "kind": "text",
+                            "x": 0.046,
+                            "y": 0.12,
+                            "w": 0.93,
+                            "h": 0.08,
+                            "text": "{WEEKDAY}",
+                            "colour": "accent",
+                            "weight": 600,
+                            "tap": "calendar"
+                        },
+                        {
+                            "kind": "text",
+                            "x": 0.026,
+                            "y": 0.21,
+                            "w": 0.95,
+                            "h": 0.54,
+                            "text": "{day}",
+                            "weight": 300,
+                            "tap": "calendar"
+                        },
+                        {
+                            "kind": "text",
+                            "x": 0.046,
+                            "y": 0.765,
+                            "w": 0.95,
+                            "h": 0.095,
+                            "text": "{month} {year}",
+                            "tap": "calendar"
+                        }
+                    ]
+                },
+                "col": 2,
+                "row": 2,
+                "w": 2,
+                "h": 2
+            },
+            {
+                "id": "3e334dd1-b355-4e25-9f3a-607046756a24",
+                "app": "com.android.calendar/com.android.calendar.AllInOneActivity#0",
+                "row": 4
+            },
+            {
+                "id": "b8b61179-aeb7-4b73-a91b-89f6edc559d8",
+                "app": "com.android.contacts/com.android.contacts.activities.PeopleActivity#0",
+                "col": 1,
+                "row": 4
+            },
+            {
+                "id": "fba9565b-7dc6-4411-901b-643a473fc681",
+                "app": "com.android.documentsui/com.android.documentsui.LauncherActivity#0",
+                "col": 2,
+                "row": 4
+            },
+            {
+                "id": "41eb26fe-2837-4a42-b9df-05875a30ecd1",
+                "app": "com.android.settings/com.android.settings.Settings#0",
+                "row": 5
+            },
+            {
+                "id": "00edd482-378c-4e14-b335-21b3251215c7",
+                "app": "com.android.deskclock/com.android.deskclock.DeskClock#0",
+                "col": 1,
+                "row": 5
+            },
+            {
+                "id": "d633d13e-f98a-432e-b208-cf56a8b6b1b4",
+                "app": "com.android.settings/shortcut:manifest-shortcut-battery#0",
+                "col": 2,
+                "row": 5
+            },
+            {
+                "id": "13a6e650-3e37-4e79-80cc-245b32c36c3b",
+                "app": "com.android.contacts/shortcut:0r1-2F2B414737334D47494D47552B.0r2-2F2B414737334D47494D47552B#0",
+                "col": 4
+            }
+        ],
+        "dock": [
+            "com.android.dialer/com.android.dialer.main.impl.MainActivity#0",
+            "com.android.messaging/com.android.messaging.ui.conversationlist.ConversationListActivity#0",
+            "org.chromium.webview_shell/org.chromium.webview_shell.WebViewBrowserActivity#0",
+            "com.android.camera2/com.android.camera.CameraLauncher#0"
+        ],
+        "shape": {
+            "cols": 5
+        }
+    },
+    "ready": true
+}

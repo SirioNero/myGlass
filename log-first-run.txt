@@ -1,0 +1,471 @@
+12-26 21:45:02.358   633   633 D SystemServerTiming: StartOverlayManagerService
+12-26 21:45:02.364   633   633 I OverlayManager: Updating overlays for starting user 0
+12-26 21:45:02.390   633   633 D OverlayManager: splitting 58 IdmapParams using max size of 65536
+12-26 21:45:02.395   633   633 D OverlayManager: 0: 58 IdmapParams
+12-26 21:45:02.509   633   633 V SystemServerTiming: StartOverlayManagerService took to complete: 152ms
+12-26 21:45:03.135   633   633 D SystemServerTiming: OnBootPhase_200_com.android.server.om.OverlayManagerService
+12-26 21:45:03.135   633   633 V SystemServerTiming: OnBootPhase_200_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-26 21:45:03.200   633   633 I wm_task_created: 1
+12-26 21:45:08.044   633   633 D SystemServerTiming: OnBootPhase_480_com.android.server.om.OverlayManagerService
+12-26 21:45:08.044   633   633 V SystemServerTiming: OnBootPhase_480_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-26 21:45:08.092   633   633 D SystemServerTiming: OnBootPhase_500_com.android.server.om.OverlayManagerService
+12-26 21:45:08.092   633   633 V SystemServerTiming: OnBootPhase_500_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-26 21:45:08.524   633   633 D SystemServerTiming: OnBootPhase_520_com.android.server.om.OverlayManagerService
+12-26 21:45:08.524   633   633 V SystemServerTiming: OnBootPhase_520_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-26 21:45:08.676   633   633 D SystemServerTiming: OnBootPhase_550_com.android.server.om.OverlayManagerService
+12-26 21:45:08.676   633   633 V SystemServerTiming: OnBootPhase_550_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-26 21:45:08.861   633   665 I am_proc_start: [0,1062,10124,com.android.systemui,bound-service,{com.android.systemui/com.android.systemui.wallpapers.GradientColorWallpaper}]
+12-26 21:45:08.888   633  1032 I am_proc_bound: [0,1062,com.android.systemui]
+12-26 21:45:08.902   633   665 I am_proc_start: [0,1071,10151,com.android.permissioncontroller,bound-service,{com.android.permissioncontroller/com.android.permissioncontroller.permission.service.PermissionControllerServiceImpl}]
+12-26 21:45:08.941   633  1032 I am_proc_bound: [0,1071,com.android.permissioncontroller]
+12-26 21:45:08.968   633   665 I am_proc_start: [0,1095,1037,WebViewLoader-x86_64,,]
+12-26 21:45:08.973   633  1032 I am_proc_bound: [0,1095,WebViewLoader-x86_64]
+12-26 21:45:09.020   633   633 D SystemServerTiming: OnBootPhase_600_com.android.server.om.OverlayManagerService
+12-26 21:45:09.020   633   633 V SystemServerTiming: OnBootPhase_600_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-26 21:45:09.108   633  1032 I am_proc_died: [0,1095,WebViewLoader-x86_64,-700,0]
+12-26 21:45:09.205   633   633 D SystemServerTimingAsync: ssm.onStartUser-0_com.android.server.om.OverlayManagerService
+12-26 21:45:09.205   633   633 V SystemServerTimingAsync: ssm.onStartUser-0_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-26 21:45:09.216   633   665 I am_proc_start: [0,1146,1073,com.android.networkstack.process,bound-service,{com.android.networkstack/com.android.server.NetworkStackService}]
+12-26 21:45:09.260   633   708 I am_proc_bound: [0,1146,com.android.networkstack.process]
+12-26 21:45:09.572   633   665 I am_proc_start: [0,1184,1002,com.android.bluetooth,bound-service,{com.android.bluetooth/com.android.bluetooth.btservice.AdapterService}]
+12-26 21:45:09.587   633  1145 I am_proc_bound: [0,1184,com.android.bluetooth]
+12-26 21:45:09.623   633   633 I wm_task_created: 2
+12-26 21:45:09.626   633   633 I wm_task_moved: [2,1,0,1,2147483647]
+12-26 21:45:09.629   633   633 I wm_task_moved: [1,1,0,1,0]
+12-26 21:45:09.629   633   633 I wm_task_to_front: [0,2,0]
+12-26 21:45:09.629   633   633 I wm_create_task: [0,2,1,0]
+12-26 21:45:09.629   633   633 I wm_create_activity: [0,37953608,2,com.android.sdksetup/.DefaultActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-26 21:45:09.629   633   633 I wm_task_moved: [1,1,0,1,0]
+12-26 21:45:09.629   633   633 I wm_task_moved: [2,1,0,1,2147483647]
+12-26 21:45:09.647   633   665 I am_proc_start: [0,1198,1068,com.android.se,added application,com.android.se]
+12-26 21:45:09.656   633   665 I am_proc_start: [0,1200,1001,com.android.phone,added application,com.android.phone]
+12-26 21:45:09.682   633  1041 I am_proc_bound: [0,1200,com.android.phone]
+12-26 21:45:09.701   633   665 I am_proc_start: [0,1203,10126,com.android.sdksetup,top-activity,{com.android.sdksetup/com.android.sdksetup.DefaultActivity}]
+12-26 21:45:09.703   633   708 I am_proc_bound: [0,1198,com.android.se]
+12-26 21:45:09.716   633   649 I am_proc_bound: [0,1203,com.android.sdksetup]
+12-26 21:45:09.759   633   708 I wm_restart_activity: [0,37953608,2,com.android.sdksetup/.DefaultActivity]
+12-26 21:45:09.763   633   708 I wm_set_resumed_activity: [0,com.android.sdksetup/.DefaultActivity,realStartActivityLocked - onActivityStateChanged]
+12-26 21:45:09.855  1203  1238 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 21:45:10.231   633  1264 I wm_task_created: 3
+12-26 21:45:10.267  1062  1131 I wm_shell_desktop_mode_task_update: [4,0,0,0,0,0,0,0,0,0,0,0]
+12-26 21:45:10.277   633  1145 I wm_task_created: 4
+12-26 21:45:10.283   633  1145 I wm_task_created: 5
+12-26 21:45:10.289   633  1145 I wm_task_created: 6
+12-26 21:45:10.387   633   650 I wm_task_created: 0
+12-26 21:45:10.391   633   650 I wm_task_moved: [0,3,0,0,-2147483648]
+12-26 21:45:10.408  1062  1131 W HWUI    : Unknown dataspace 0
+12-26 21:45:10.543   633   665 I am_proc_start: [0,1330,1000,com.android.settings,broadcast,{com.android.settings/com.android.settings.safetycenter.SafetySourceBroadcastReceiver}]
+12-26 21:45:10.588   633   707 I am_proc_bound: [0,1330,com.android.settings]
+12-26 21:45:10.640  1203  1203 W System.err: 	at android.content.om.IOverlayManager$Stub$Proxy.setEnabledExclusiveInCategory(IOverlayManager.java:816)
+12-26 21:45:10.640  1203  1203 W System.err: 	at com.android.server.om.OverlayManagerService$1.enforceActor(OverlayManagerService.java:1182)
+12-26 21:45:10.640  1203  1203 W System.err: 	at com.android.server.om.OverlayManagerService$1.setEnabledExclusiveInCategory(OverlayManagerService.java:775)
+12-26 21:45:10.640  1203  1203 W System.err: 	at android.content.om.IOverlayManager$Stub.onTransact(IOverlayManager.java:458)
+12-26 21:45:10.648   633   708 I wm_finish_activity: [0,37953608,2,com.android.sdksetup/.DefaultActivity,app-request]
+12-26 21:45:10.654   633   708 I wm_pause_activity: [0,37953608,com.android.sdksetup/.DefaultActivity,userLeaving=false,finish]
+12-26 21:45:10.655  1203  1203 I wm_on_create_called: [37953608,com.android.sdksetup.DefaultActivity,performCreate,880]
+12-26 21:45:10.686   633   707 I wm_task_created: 7
+12-26 21:45:10.687   633   707 I wm_task_moved: [7,1,0,1,2147483647]
+12-26 21:45:10.689   633   707 I wm_task_moved: [1,1,0,1,4]
+12-26 21:45:10.689   633   707 I wm_task_to_front: [0,7,0]
+12-26 21:45:10.689   633   707 I wm_create_task: [0,7,1,0]
+12-26 21:45:10.689   633   707 I wm_create_activity: [0,223384433,7,com.android.settings/.FallbackHome,android.intent.action.MAIN,NULL,NULL,276824320]
+12-26 21:45:10.689   633   707 I wm_task_moved: [1,1,0,1,4]
+12-26 21:45:10.689   633   707 I wm_task_moved: [7,1,0,1,2147483647]
+12-26 21:45:10.691   633   707 I wm_restart_activity: [0,223384433,7,com.android.settings/.FallbackHome]
+12-26 21:45:10.692   633   707 I wm_set_resumed_activity: [0,com.android.settings/.FallbackHome,realStartActivityLocked - onActivityStateChanged]
+12-26 21:45:10.870  1330  1330 I wm_on_create_called: [223384433,com.android.settings.FallbackHome,performCreate,13]
+12-26 21:45:10.874  1330  1330 I wm_on_start_called: [223384433,com.android.settings.FallbackHome,handleStartActivity,0]
+12-26 21:45:10.882  1330  1330 I wm_on_resume_called: [223384433,com.android.settings.FallbackHome,RESUME_ACTIVITY,8]
+12-26 21:45:10.897  1330  1330 W HWUI    : Unknown dataspace 0
+12-26 21:45:10.999   633   665 I am_proc_start: [0,1379,10133,com.android.cellbroadcastreceiver.module,broadcast,{com.android.cellbroadcastreceiver.module/com.android.cellbroadcastreceiver.CellBroadcastReceiver}]
+12-26 21:45:11.045  1330  1363 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 21:45:11.046   633   707 I am_proc_bound: [0,1379,com.android.cellbroadcastreceiver.module]
+12-26 21:45:11.127   633   665 I am_proc_start: [0,1399,10071,com.android.cellbroadcastreceiver,content provider,{com.android.cellbroadcastreceiver/com.android.cellbroadcastreceiver.LegacyCellBroadcastContentProvider}]
+12-26 21:45:11.176   633  1356 I am_proc_bound: [0,1399,com.android.cellbroadcastreceiver]
+12-26 21:45:11.527  1330  1330 I wm_on_top_resumed_gained_called: [223384433,com.android.settings.FallbackHome,topStateChangedWhenResumed]
+12-26 21:45:11.720   633  1144 I wm_destroy_activity: [0,37953608,2,com.android.sdksetup/.DefaultActivity,finish-idle]
+12-26 21:45:11.722  1203  1203 I wm_on_destroy_called: [37953608,com.android.sdksetup.DefaultActivity,performDestroy,0]
+12-26 21:45:11.728   633   658 I wm_task_removed: [5,5,0,reParentTask:sanitizeAndApplyHierarchyOp]
+12-26 21:45:11.728   633   658 I wm_task_moved: [5,4,0,1,2147483647]
+12-26 21:45:11.728   633   658 I wm_task_removed: [6,6,0,reParentTask:sanitizeAndApplyHierarchyOp]
+12-26 21:45:11.728   633   658 I wm_task_moved: [6,4,0,1,2147483647]
+12-26 21:45:11.730   633   655 I wm_activity_launch_time: [0,223384433,com.android.settings/.FallbackHome,1040]
+12-26 21:45:11.734   633   650 I wm_task_removed: [2,1,0,removeChild, last child = ActivityRecord{37953608 u0 com.android.sdksetup/.DefaultActivity t-1 f}} in Task{a1adee1 #2 type=home A=10126:com.android.sdksetup nonResizable}]
+12-26 21:45:13.467   633   665 I am_proc_start: [0,1495,10125,com.android.carrierconfig,bound-service,{com.android.carrierconfig/com.android.carrierconfig.DefaultCarrierConfigService}]
+12-26 21:45:13.483   633   708 I am_proc_bound: [0,1495,com.android.carrierconfig]
+12-26 21:45:14.071   633   665 I am_proc_start: [0,1511,10064,android.process.acore,content provider,{com.android.providers.blockednumber/com.android.providers.blockednumber.BlockedNumberProvider}]
+12-26 21:45:14.112   633  1042 I am_proc_bound: [0,1511,android.process.acore]
+12-26 21:45:15.699   633   665 I am_proc_start: [0,1556,10095,com.android.carrierdefaultapp,broadcast,{com.android.carrierdefaultapp/com.android.carrierdefaultapp.CarrierDefaultBroadcastReceiver}]
+12-26 21:45:15.824   633  1144 I am_proc_bound: [0,1556,com.android.carrierdefaultapp]
+12-26 21:45:18.525   633   707 W OverlayManager: service 'idmap' died
+12-26 21:45:20.768   633   659 I wm_wallpaper_surface: [0,1,Window{3b51ea7 u0 com.android.settings/com.android.settings.FallbackHome}]
+12-26 21:45:20.778   633   658 I wm_boot_animation_done: 31567
+12-26 21:45:20.842   633   658 D ActivityManagerTiming: OnBootPhase_1000_com.android.server.om.OverlayManagerService
+12-26 21:45:20.842   633   658 V ActivityManagerTiming: OnBootPhase_1000_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-26 21:45:20.859   633   665 I am_proc_start: [0,1605,10122,com.android.launcher3,bound-service,{com.android.launcher3/com.android.quickstep.TouchInteractionService}]
+12-26 21:45:20.912   633   665 I am_proc_start: [0,1610,10112,com.android.inputmethod.latin,bound-service,{com.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME}]
+12-26 21:45:20.997   633  1041 I am_proc_bound: [0,1605,com.android.launcher3]
+12-26 21:45:21.083   633  1258 I am_proc_bound: [0,1610,com.android.inputmethod.latin]
+12-26 21:45:21.164  1062  1315 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 21:45:21.346   633   665 I am_proc_start: [0,1664,10135,android.ext.services,on-hold,]
+12-26 21:45:21.367   633   665 I am_proc_start: [0,1667,10155,com.android.devicelockcontroller,broadcast,{com.android.devicelockcontroller/com.android.devicelockcontroller.receivers.RecordBootTimestampReceiver}]
+12-26 21:45:21.466   633   707 I am_proc_bound: [0,1664,android.ext.services]
+12-26 21:45:21.528   633   707 I am_proc_bound: [0,1667,com.android.devicelockcontroller]
+12-26 21:45:21.620   633  1356 I am_proc_died: [0,1610,com.android.inputmethod.latin,0,7]
+12-26 21:45:21.810   633   664 D SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.om.OverlayManagerService
+12-26 21:45:21.810   633   664 V SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-26 21:45:21.929  1605  1701 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 21:45:21.987   633   665 I am_proc_start: [0,1716,10140,com.android.providers.media.module,bound-service,{com.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl}]
+12-26 21:45:22.021   633   707 I wm_finish_activity: [0,223384433,7,com.android.settings/.FallbackHome,app-request]
+12-26 21:45:22.022   633   707 I wm_pause_activity: [0,223384433,com.android.settings/.FallbackHome,userLeaving=false,finish]
+12-26 21:45:22.023   633   665 I am_proc_start: [0,1719,10098,com.android.printspooler,bound-service,{com.android.printspooler/com.android.printspooler.model.PrintSpoolerService}]
+12-26 21:45:22.027  1330  1330 I wm_on_top_resumed_lost_called: [223384433,com.android.settings.FallbackHome,topStateChangedWhenResumed]
+12-26 21:45:22.034  1330  1330 I wm_on_paused_called: [223384433,com.android.settings.FallbackHome,performPause,0]
+12-26 21:45:22.045   633  1041 I wm_task_created: 8
+12-26 21:45:22.045   633  1041 I wm_task_moved: [8,1,0,1,2147483647]
+12-26 21:45:22.051   633  1041 I wm_task_moved: [1,1,0,1,2]
+12-26 21:45:22.052   633  1041 I wm_task_to_front: [0,8,0]
+12-26 21:45:22.052   633  1041 I wm_create_task: [0,8,1,0]
+12-26 21:45:22.052   633  1041 I wm_create_activity: [0,60079032,8,com.android.launcher3/.uioverrides.QuickstepLauncher,android.intent.action.MAIN,NULL,NULL,268435712]
+12-26 21:45:22.052   633  1041 I wm_task_moved: [1,1,0,1,2]
+12-26 21:45:22.052   633  1041 I wm_task_moved: [8,1,0,1,2147483647]
+12-26 21:45:22.054   633  1041 I wm_restart_activity: [0,60079032,8,com.android.launcher3/.uioverrides.QuickstepLauncher]
+12-26 21:45:22.055   633  1041 I wm_set_resumed_activity: [0,com.android.launcher3/.uioverrides.QuickstepLauncher,realStartActivityLocked - onActivityStateChanged]
+12-26 21:45:22.148   633   665 I am_proc_start: [0,1725,1000,com.android.emulator.multidisplay,added application,com.android.emulator.multidisplay]
+12-26 21:45:22.252   633   665 I am_proc_start: [0,1737,10068,com.android.documentsui,broadcast,{com.android.documentsui/com.android.documentsui.PreBootReceiver}]
+12-26 21:45:22.291   633  1258 I am_proc_bound: [0,1716,com.android.providers.media.module]
+12-26 21:45:22.344   633  1264 I am_proc_bound: [0,1725,com.android.emulator.multidisplay]
+12-26 21:45:22.394   633  1264 I am_proc_bound: [0,1719,com.android.printspooler]
+12-26 21:45:22.511   633  1041 I am_proc_bound: [0,1737,com.android.documentsui]
+12-26 21:45:22.714   633   665 I am_proc_start: [0,1799,10112,com.android.inputmethod.latin,bound-service,{com.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME}]
+12-26 21:45:22.740   633   665 I am_proc_start: [0,1814,1000,com.android.keychain,bound-service,{com.android.keychain/com.android.keychain.KeyChainService}]
+12-26 21:45:22.750   633   649 I am_proc_bound: [0,1814,com.android.keychain]
+12-26 21:45:22.863   633  1041 I am_proc_bound: [0,1799,com.android.inputmethod.latin]
+12-26 21:45:22.945   633   665 I am_proc_start: [0,1841,10075,android.process.media,content provider,{com.android.providers.downloads/com.android.providers.downloads.DownloadStorageProvider}]
+12-26 21:45:22.983  1737  1737 D DocumentsApplication: OverlayManager.setEnabled() result: true
+12-26 21:45:23.028   633   665 I am_proc_start: [0,1855,10139,com.android.photopicker,broadcast,{com.android.photopicker/com.android.photopicker.PhotopickerDeviceConfigReceiver}]
+12-26 21:45:23.080   633  1264 I am_proc_bound: [0,1841,android.process.media]
+12-26 21:45:23.105   633  1144 I am_proc_bound: [0,1855,com.android.photopicker]
+12-26 21:45:23.545   633   665 I am_proc_start: [0,1899,10080,com.android.managedprovisioning,broadcast,{com.android.managedprovisioning/com.android.managedprovisioning.ota.PreBootListener}]
+12-26 21:45:23.568   633  1144 I am_proc_bound: [0,1899,com.android.managedprovisioning]
+12-26 21:45:23.644  1799  1799 W HWUI    : Unknown dataspace 0
+12-26 21:45:24.158   633   665 I am_proc_start: [0,1933,10063,com.android.providers.calendar,broadcast,{com.android.providers.calendar/com.android.providers.calendar.CalendarUpgradeReceiver}]
+12-26 21:45:24.204   633  1032 I am_proc_bound: [0,1933,com.android.providers.calendar]
+12-26 21:45:24.630  1062  1964 I vol.Events: writeEvent zen_mode_config_changed [disallowAlarms=false disallowMedia=false disallowSystem=true disallowRinger=false]
+12-26 21:45:24.659  1062  1315 D HWUI    : profile bars disabled
+12-26 21:45:24.659  1062  1315 D HWUI    : ambientRatio = 1.50
+12-26 21:45:24.765  1062  1062 V SystemUIBootTiming: StartServices com.android.systemui.theme.ThemeOverlayController took to complete: 3ms
+12-26 21:45:24.817  1062  1251 I ThemeOverlayController: Palette version bumped from null to 1791779296
+12-26 21:45:25.319   633   665 I am_proc_start: [0,1978,1000,com.android.localtransport,bound-service,{com.android.localtransport/com.android.localtransport.LocalTransportService}]
+12-26 21:45:25.345   633  1926 I am_proc_bound: [0,1978,com.android.localtransport]
+12-26 21:45:25.367   633   665 I am_proc_start: [0,1993,10072,com.android.externalstorage,content provider,{com.android.externalstorage/com.android.externalstorage.ExternalStorageProvider}]
+12-26 21:45:25.395   633  1606 I am_proc_bound: [0,1993,com.android.externalstorage]
+12-26 21:45:25.874  1062  1251 D ThemeOverlayApplier: Executing onComplete runnable
+12-26 21:45:26.198   633   655 I wm_relaunch_resume_activity: [0,60079032,8,com.android.launcher3/.uioverrides.QuickstepLauncher,80000000]
+12-26 21:45:26.230   633   655 W Looper  : Slow dispatch took 365ms android.fg app=system_server main=false group=FOREGROUND h=android.os.Handler c=com.android.server.om.OverlayManagerService$$ExternalSyntheticLambda1@16310b9 m=0
+12-26 21:45:26.561   633   665 I am_proc_start: [0,2029,10104,com.android.contacts,content provider,{com.android.contacts/com.android.contacts.sdn.SdnProvider}]
+12-26 21:45:26.642   633  1276 I am_proc_bound: [0,2029,com.android.contacts]
+12-26 21:45:26.848   633   664 D SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.om.OverlayManagerService
+12-26 21:45:26.848   633   664 V SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-26 21:45:27.055   633   665 I am_proc_start: [0,2074,10102,com.android.statementservice,broadcast,{com.android.statementservice/com.android.statementservice.domain.DomainVerificationReceiverV1}]
+12-26 21:45:27.059   633  1259 I am_proc_bound: [0,2074,com.android.statementservice]
+12-26 21:45:27.285   633  2099 I am_anr  : [0,1605,com.android.launcher3,885767749,Input dispatching timed out (Application does not have a focused window).]
+12-26 21:45:27.310   633   694 I am_kill : [0,1664,android.ext.services,0,change android.ext.services,122108]
+12-26 21:45:27.485   633   659 I wm_wallpaper_surface: [0,0,Window{3b51ea7 u0 com.android.settings/com.android.settings.FallbackHome}]
+12-26 21:45:27.811   633   665 I am_proc_start: [0,2117,10105,com.android.dialer,bound-service,{com.android.dialer/com.android.voicemail.impl.OmtpService}]
+12-26 21:45:27.945   633   708 I am_proc_bound: [0,2117,com.android.dialer]
+12-26 21:45:28.173   633   665 I am_proc_start: [0,2171,10103,com.android.imsserviceentitlement,broadcast,{com.android.imsserviceentitlement/com.android.imsserviceentitlement.ImsEntitlementReceiver}]
+12-26 21:45:28.260   633  1042 W system_server: Long monitor contention with owner binder:633_13 (2120) at java.util.List com.android.server.om.OverlayManagerService.updatePackageManagerLocked(java.util.Collection, int)(OverlayManagerService.java:1691) waiters=0 in boolean com.android.server.om.OverlayManagerService$1.setEnabledExclusiveInCategory(java.lang.String, int) for 238ms
+12-26 21:45:28.260   633  1042 I dvm_lock_sample: [system_server,0,binder:633_7,238,OverlayManagerService.java,779,boolean com.android.server.om.OverlayManagerService$1.setEnabledExclusiveInCategory(java.lang.String, int),-,1691,java.util.List com.android.server.om.OverlayManagerService.updatePackageManagerLocked(java.util.Collection, int),47]
+12-26 21:45:28.318   633  1606 I am_proc_bound: [0,2171,com.android.imsserviceentitlement]
+12-26 21:45:28.420   633  1264 I dvm_lock_sample: [system_server,0,binder:633_C,326,OverlayManagerService.java,779,boolean com.android.server.om.OverlayManagerService$1.setEnabledExclusiveInCategory(java.lang.String, int),,0,null,65]
+12-26 21:45:28.474   633   707 I dvm_lock_sample: [system_server,0,binder:633_3,380,OverlayManagerService.java,779,boolean com.android.server.om.OverlayManagerService$1.setEnabledExclusiveInCategory(java.lang.String, int),,0,null,76]
+12-26 21:45:28.482   633  1259 I dvm_lock_sample: [system_server,0,binder:633_B,386,OverlayManagerService.java,779,boolean com.android.server.om.OverlayManagerService$1.setEnabledExclusiveInCategory(java.lang.String, int),,0,null,77]
+12-26 21:45:28.489   633  1041 I dvm_lock_sample: [system_server,0,binder:633_6,354,OverlayManagerService.java,779,boolean com.android.server.om.OverlayManagerService$1.setEnabledExclusiveInCategory(java.lang.String, int),,0,null,70]
+12-26 21:45:28.500   633  1913 W system_server: Long monitor contention with owner binder:633_7 (1042) at boolean com.android.server.om.OverlayManagerService$1.setEnabledExclusiveInCategory(java.lang.String, int)(OverlayManagerService.java:784) waiters=7 in boolean com.android.server.om.OverlayManagerService$1.setEnabledExclusiveInCategory(java.lang.String, int) for 219ms
+12-26 21:45:28.500   633  1913 I dvm_lock_sample: [system_server,0,binder:633_11,219,OverlayManagerService.java,779,boolean com.android.server.om.OverlayManagerService$1.setEnabledExclusiveInCategory(java.lang.String, int),-,784,boolean com.android.server.om.OverlayManagerService$1.setEnabledExclusiveInCategory(java.lang.String, int),43]
+12-26 21:45:28.508   633  1032 W system_server: Long monitor contention with owner binder:633_7 (1042) at boolean com.android.server.om.OverlayManagerService$1.setEnabledExclusiveInCategory(java.lang.String, int)(OverlayManagerService.java:784) waiters=9 in boolean com.android.server.om.OverlayManagerService$1.setEnabledExclusiveInCategory(java.lang.String, int) for 218ms
+12-26 21:45:28.508   633  1032 I dvm_lock_sample: [system_server,0,binder:633_5,218,OverlayManagerService.java,779,boolean com.android.server.om.OverlayManagerService$1.setEnabledExclusiveInCategory(java.lang.String, int),-,784,boolean com.android.server.om.OverlayManagerService$1.setEnabledExclusiveInCategory(java.lang.String, int),43]
+12-26 21:45:28.536   633   655 I wm_relaunch_resume_activity: [0,60079032,8,com.android.launcher3/.uioverrides.QuickstepLauncher,80000000]
+12-26 21:45:28.579   633   655 W Looper  : Slow dispatch took 267ms android.fg app=system_server main=false group=FOREGROUND h=android.os.Handler c=com.android.server.om.OverlayManagerService$$ExternalSyntheticLambda1@2bc313c m=0
+12-26 21:45:28.714  1605  1605 W HWUI    : Unknown dataspace 0
+12-26 21:45:28.734   633  2204 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 21:45:28.778   633   665 I am_proc_start: [0,2238,10094,com.android.traceur,broadcast,{com.android.traceur/com.android.traceur.Receiver}]
+12-26 21:45:28.828   633  2213 I am_proc_bound: [0,2238,com.android.traceur]
+12-26 21:45:28.968   633   694 I am_kill : [0,1667,com.android.devicelockcontroller,100,change com.android.devicelockcontroller,125284]
+12-26 21:45:29.014  1062  1062 I ThemeOverlayController: Wallpaper changed from background app, keep deferring color events. Accepting: true
+12-26 21:45:29.113  1062  1062 D ThemeOverlayController: ThemeHomeDelay: ThemeOverlayController ready with user 0
+12-26 21:45:29.113   633  1144 D ActivityManager: ThemeHomeDelay: Home launch is not delayable, ignoring setThemeOverlayReady() call
+12-26 21:45:29.187   633   665 I am_proc_start: [0,2268,10109,com.android.calendar,broadcast,{com.android.calendar/com.android.calendar.UpgradeReceiver}]
+12-26 21:45:29.280   633  2156 I am_proc_bound: [0,2268,com.android.calendar]
+12-26 21:45:29.435   633   665 I am_proc_start: [0,2289,10135,.adservices,broadcast,{android.ext.services/com.android.adservices.service.common.AdExtBootCompletedReceiver}]
+12-26 21:45:29.467   633   659 I wm_dim_created: [Display 0 name="Built-in Screen",89]
+12-26 21:45:29.467   633   659 I wm_dim_cancel_anim: [89,new target values]
+12-26 21:45:29.467   633   659 I wm_dim_animate: [89,0.600000,0.000000]
+12-26 21:45:29.478   633   708 I am_proc_bound: [0,2289,.adservices]
+12-26 21:45:29.615   633   659 I wm_dim_finish_anim: 89
+12-26 21:45:29.620   633   665 I am_proc_start: [0,2306,10116,com.android.camera2,broadcast,{com.android.camera2/com.android.camera.SetActivitiesCameraReceiver}]
+12-26 21:45:29.657   633  1356 I am_proc_bound: [0,2306,com.android.camera2]
+12-26 21:45:29.767   633   665 I am_proc_start: [0,2325,10114,com.android.quicksearchbox,broadcast,{com.android.quicksearchbox/com.android.quicksearchbox.SearchWidgetProvider}]
+12-26 21:45:29.799   633   650 I am_proc_bound: [0,2325,com.android.quicksearchbox]
+12-26 21:45:29.926   633   665 I am_proc_start: [0,2341,10082,com.android.devicediagnostics,broadcast,{com.android.devicediagnostics/com.android.devicediagnostics.BootCompleteReceiver}]
+12-26 21:45:29.962   633  1041 I am_proc_bound: [0,2341,com.android.devicediagnostics]
+12-26 21:45:30.017  1605  1605 I wm_on_create_called: [60079032,com.android.launcher3.uioverrides.QuickstepLauncher,performCreate,194]
+12-26 21:45:30.017  1605  1605 I wm_on_start_called: [60079032,com.android.launcher3.uioverrides.QuickstepLauncher,handleStartActivity,1]
+12-26 21:45:30.018   633   650 I wm_set_requested_orientation: [5,com.android.launcher3/.uioverrides.QuickstepLauncher]
+12-26 21:45:30.021  1605  1605 I wm_on_resume_called: [60079032,com.android.launcher3.uioverrides.QuickstepLauncher,RESUME_ACTIVITY,3]
+12-26 21:45:30.027  1605  1605 I wm_on_top_resumed_gained_called: [60079032,com.android.launcher3.uioverrides.QuickstepLauncher,topStateChangedWhenResumed]
+12-26 21:45:30.077  1605  1605 I wm_on_top_resumed_lost_called: [60079032,com.android.launcher3.uioverrides.QuickstepLauncher,pausing]
+12-26 21:45:30.078  1605  1605 I wm_on_paused_called: [60079032,com.android.launcher3.uioverrides.QuickstepLauncher,performPause,0]
+12-26 21:45:30.120   633   665 I am_proc_start: [0,2365,1000,com.android.dynsystem,broadcast,{com.android.dynsystem/com.android.dynsystem.BootCompletedReceiver}]
+12-26 21:45:30.141   633  1356 I am_proc_bound: [0,2365,com.android.dynsystem]
+12-26 21:45:30.146  1605  1605 I wm_on_stop_called: [60079032,com.android.launcher3.uioverrides.QuickstepLauncher,handleRelaunchActivity,34]
+12-26 21:45:30.151  1605  1605 I wm_on_destroy_called: [60079032,com.android.launcher3.uioverrides.QuickstepLauncher,performDestroy,5]
+12-26 21:45:30.196   633   665 I am_proc_start: [0,2381,10154,com.android.federatedcompute.services,broadcast,{com.android.federatedcompute.services/com.android.federatedcompute.services.FederatedComputeBroadcastReceiver}]
+12-26 21:45:30.208   633   665 I am_proc_start: [0,2391,1000,com.android.dynsystem:dynsystem,started-service,{com.android.dynsystem/com.android.dynsystem.DynamicSystemInstallationService}]
+12-26 21:45:30.219   633  2213 I am_proc_bound: [0,2391,com.android.dynsystem:dynsystem]
+12-26 21:45:30.226   633  1042 I am_proc_bound: [0,2381,com.android.federatedcompute.services]
+12-26 21:45:30.241  1605  1605 I wm_on_create_called: [60079032,com.android.launcher3.uioverrides.QuickstepLauncher,performCreate,61]
+12-26 21:45:30.242  1605  1605 I wm_on_start_called: [60079032,com.android.launcher3.uioverrides.QuickstepLauncher,handleStartActivity,0]
+12-26 21:45:30.242  1605  1605 I wm_on_resume_called: [60079032,com.android.launcher3.uioverrides.QuickstepLauncher,RESUME_ACTIVITY,0]
+12-26 21:45:30.242  1605  1605 I wm_on_top_resumed_gained_called: [60079032,com.android.launcher3.uioverrides.QuickstepLauncher,topWhenResuming]
+12-26 21:45:30.243   633  1276 I wm_set_requested_orientation: [5,com.android.launcher3/.uioverrides.QuickstepLauncher]
+12-26 21:45:30.391   633   665 I am_proc_start: [0,2409,10130,com.android.healthconnect.controller,broadcast,{com.android.healthconnect.controller/com.android.healthconnect.controller.safetycenter.SafetySourceBroadcastReceiver}]
+12-26 21:45:30.476   633  1145 I am_proc_bound: [0,2409,com.android.healthconnect.controller]
+12-26 21:45:30.563   633   694 I am_kill : [0,2409,com.android.healthconnect.controller,0,change com.android.healthconnect.controller,110860]
+12-26 21:45:30.671   633   665 I am_proc_start: [0,2424,10107,com.android.messaging,broadcast,{com.android.messaging/com.android.messaging.receiver.BootAndPackageReplacedReceiver}]
+12-26 21:45:30.692   633  1606 I am_proc_bound: [0,2424,com.android.messaging]
+12-26 21:45:30.906   633   665 I am_proc_start: [0,2459,1027,com.android.nfc,broadcast,{com.android.nfc/com.android.nfc.NfcBootCompletedReceiver}]
+12-26 21:45:31.058   633  1032 I am_proc_bound: [0,2459,com.android.nfc]
+12-26 21:45:31.089   633   659 I wm_wallpaper_surface: [0,1,Window{181821b u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}]
+12-26 21:45:31.174   633   694 I am_kill : [0,2459,com.android.nfc,0,change com.android.nfc,105164]
+12-26 21:45:31.213   633   665 I am_proc_start: [0,2474,10153,com.android.ondevicepersonalization.services,broadcast,{com.android.ondevicepersonalization.services/com.android.ondevicepersonalization.services.OnDevicePersonalizationBroadcastReceiver}]
+12-26 21:45:31.309   633  2211 I am_proc_bound: [0,2474,com.android.ondevicepersonalization.services]
+12-26 21:45:31.338   633   665 I am_proc_start: [0,2488,10069,com.android.packageinstaller,broadcast,{com.android.packageinstaller/com.android.packageinstaller.common.TemporaryFileManager}]
+12-26 21:45:31.419   633  2263 I am_proc_bound: [0,2488,com.android.packageinstaller]
+12-26 21:45:31.642   633   658 I wm_destroy_activity: [0,223384433,7,com.android.settings/.FallbackHome,finish-transit]
+12-26 21:45:31.644  1330  1330 I wm_on_stop_called: [223384433,com.android.settings.FallbackHome,LIFECYCLER_STOP_ACTIVITY,0]
+12-26 21:45:31.651   633   655 I wm_activity_launch_time: [0,60079032,com.android.launcher3/.uioverrides.QuickstepLauncher,9594]
+12-26 21:45:31.735  1330  1330 I wm_on_destroy_called: [223384433,com.android.settings.FallbackHome,performDestroy,91]
+12-26 21:45:31.905   633  1144 I wm_task_removed: [7,1,0,removeChild, last child = ActivityRecord{223384433 u0 com.android.settings/.FallbackHome t-1 f}} in Task{2a16556 #7 type=home A=1000:com.android.settings.FallbackHome nonResizable}]
+12-26 21:45:31.974   633  2515 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.om.OverlayManagerService
+12-26 21:45:31.974   633  2515 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-26 21:45:31.989   633   665 I am_proc_start: [0,2518,10134,com.android.rkpdapp,broadcast,{com.android.rkpdapp/com.android.rkpdapp.BootReceiver}]
+12-26 21:45:32.100   633  2216 I am_proc_bound: [0,2518,com.android.rkpdapp]
+12-26 21:45:32.561   633   665 I am_proc_start: [0,2539,2000,com.android.shell,broadcast,{com.android.shell/com.android.shell.HeapDumpReceiver}]
+12-26 21:45:32.622   633  1042 I am_proc_bound: [0,2539,com.android.shell]
+12-26 21:45:35.150  1062  2582 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 21:45:38.319   633   665 I am_proc_start: [0,2589,10135,android.ext.services,bound-service,{android.ext.services/android.ext.services.notification.Assistant}]
+12-26 21:45:38.334   633  1276 I am_proc_bound: [0,2589,android.ext.services]
+12-26 21:45:42.317   633  1042 W OverlayManager: service 'idmap' died
+12-26 21:45:45.881   633   655 I wm_relaunch_resume_activity: [0,60079032,8,com.android.launcher3/.uioverrides.QuickstepLauncher,80000000]
+12-26 21:45:45.954  1605  1605 I wm_on_top_resumed_lost_called: [60079032,com.android.launcher3.uioverrides.QuickstepLauncher,pausing]
+12-26 21:45:45.954  1605  1605 I wm_on_paused_called: [60079032,com.android.launcher3.uioverrides.QuickstepLauncher,performPause,1]
+12-26 21:45:45.971  1605  1605 I wm_on_stop_called: [60079032,com.android.launcher3.uioverrides.QuickstepLauncher,handleRelaunchActivity,0]
+12-26 21:45:45.973  1605  1605 I wm_on_destroy_called: [60079032,com.android.launcher3.uioverrides.QuickstepLauncher,performDestroy,2]
+12-26 21:45:46.074  1605  1605 I wm_on_create_called: [60079032,com.android.launcher3.uioverrides.QuickstepLauncher,performCreate,87]
+12-26 21:45:46.075  1605  1605 I wm_on_start_called: [60079032,com.android.launcher3.uioverrides.QuickstepLauncher,handleStartActivity,0]
+12-26 21:45:46.075  1605  1605 I wm_on_resume_called: [60079032,com.android.launcher3.uioverrides.QuickstepLauncher,RESUME_ACTIVITY,1]
+12-26 21:45:46.075  1605  1605 I wm_on_top_resumed_gained_called: [60079032,com.android.launcher3.uioverrides.QuickstepLauncher,topWhenResuming]
+12-26 21:45:46.079   633  1042 I wm_set_requested_orientation: [5,com.android.launcher3/.uioverrides.QuickstepLauncher]
+12-26 21:45:47.159  2500  2500 I adbd    : adbd service requested 'shell,v2,raw:pm path io.github.sirionero.myglass'
+12-26 21:45:47.297   633  2706 I ArtService: Adjusting the compiler filter for 'base.apk' of package 'io.github.sirionero.myglass' from 'speed-profile' to 'verify' because there is no valid profile
+12-26 21:45:47.306  2708  2710 I artd    : GetBestInfo: /data/app/~~P6OX8_okazNDcCyzuH68mg==/io.github.sirionero.myglass-aC8AtyDUza_xY7WEKL4uKw==/base.apk has no usable artifacts
+12-26 21:45:47.311  2708  2710 I artd    : Running dex2oat: /apex/com.android.art/bin/art_exec --drop-capabilities --set-task-profile=Dex2OatBootComplete --set-priority=background --keep-fds=6:7:8:9:10:11 -- /apex/com.android.art/bin/dex2oat64 --zip-fd=6 --zip-location=/data/app/~~P6OX8_okazNDcCyzuH68mg==/io.github.sirionero.myglass-aC8AtyDUza_xY7WEKL4uKw==/base.apk --oat-fd=7 --oat-location=/data/app/~~P6OX8_okazNDcCyzuH68mg==/io.github.sirionero.myglass-aC8AtyDUza_xY7WEKL4uKw==/oat/x86_64/base.odex --output-vdex-fd=8 --swap-fd=9 --class-loader-context-fds=10:11 --class-loader-context=PCL[]{PCL[/system_ext/framework/androidx.window.extensions.jar]#PCL[/system_ext/framework/androidx.window.sidecar.jar]} --classpath-dir=/data/app/~~P6OX8_okazNDcCyzuH68mg==/io.github.sirionero.myglass-aC8AtyDUza_xY7WEKL4uKw== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:37 --runtime-arg -Xhidden-api-policy:enabled --assume-value=Landroid/os/Build$VERSION;->SDK_INT:37 --no-allow-profile-code --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-name:io.github.sirionero.myglass,app-version-name:0.6.0,app-version-code:600,art-version:370399999
+12-26 21:45:47.311  2708  2710 I artd    : Opened FDs: 6:/data/app/~~P6OX8_okazNDcCyzuH68mg==/io.github.sirionero.myglass-aC8AtyDUza_xY7WEKL4uKw==/base.apk 7:/data/app/~~P6OX8_okazNDcCyzuH68mg==/io.github.sirionero.myglass-aC8AtyDUza_xY7WEKL4uKw==/oat/x86_64/base.odex.boPzGd.tmp 8:/data/app/~~P6OX8_okazNDcCyzuH68mg==/io.github.sirionero.myglass-aC8AtyDUza_xY7WEKL4uKw==/oat/x86_64/base.vdex.0K05Yl.tmp 9:/data/app/~~P6OX8_okazNDcCyzuH68mg==/io.github.sirionero.myglass-aC8AtyDUza_xY7WEKL4uKw==/oat/x86_64/base.odex.swap.rgNNYg.tmp 10:/system_ext/framework/androidx.window.sidecar.jar 11:/system_ext/framework/androidx.window.extensions.jar 
+12-26 21:45:47.332  2711  2711 W dex2oat64: /apex/com.android.art/bin/dex2oat64 --zip-fd=6 --zip-location=/data/app/~~P6OX8_okazNDcCyzuH68mg==/io.github.sirionero.myglass-aC8AtyDUza_xY7WEKL4uKw==/base.apk --oat-fd=7 --oat-location=/data/app/~~P6OX8_okazNDcCyzuH68mg==/io.github.sirionero.myglass-aC8AtyDUza_xY7WEKL4uKw==/oat/x86_64/base.odex --output-vdex-fd=8 --swap-fd=9 --class-loader-context-fds=10:11 --class-loader-context=PCL[]{PCL[/system_ext/framework/androidx.window.extensions.jar]#PCL[/system_ext/framework/androidx.window.sidecar.jar]} --classpath-dir=/data/app/~~P6OX8_okazNDcCyzuH68mg==/io.github.sirionero.myglass-aC8AtyDUza_xY7WEKL4uKw== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:37 --runtime-arg -Xhidden-api-policy:enabled --assume-value=Landroid/os/Build$VERSION;->SDK_INT:37 --no-allow-profile-code --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-name:io.github.sirionero.myglass,app-version-name:0.6.0,app-version-code:600,art-version:370399999
+12-26 21:45:47.332  2711  2711 I dex2oat64: /apex/com.android.art/bin/dex2oat64 --output-vdex-fd=8 --class-loader-context-fds=10:11 --class-loader-context=PCL[]{PCL[/system_ext/framework/androidx.window.extensions.jar]#PCL[/system_ext/framework/androidx.window.sidecar.jar]} --classpath-dir=/data/app/~~P6OX8_okazNDcCyzuH68mg==/io.github.sirionero.myglass-aC8AtyDUza_xY7WEKL4uKw== --compiler-filter=verify --compilation-reason=install --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --assume-value=Landroid/os/Build$VERSION;->SDK_INT:37 --no-allow-profile-code --comments=app-name:io.github.sirionero.myglass,app-version-name:0.6.0,app-version-code:600,art-version:370399999
+12-26 21:45:47.495   633  2706 I ArtService: Dexopt result: [packageName = io.github.sirionero.myglass] DexContainerFileDexoptResult{dexContainerFile=/data/app/~~P6OX8_okazNDcCyzuH68mg==/io.github.sirionero.myglass-aC8AtyDUza_xY7WEKL4uKw==/base.apk, primaryAbi=true, abi=x86_64, actualCompilerFilter=verify, status=PERFORMED, dex2oatWallTimeMillis=182, dex2oatCpuTimeMillis=310, sizeBytes=116216, sizeBeforeBytes=0, extendedStatusFlags=[]}
+12-26 21:45:47.516   633   694 D BackupManagerService: [UserID:0] restoreAtInstall pkg=io.github.sirionero.myglass token=1 restoreSet=0
+12-26 21:45:47.518   633   694 I PackageManager: installation completed for package:io.github.sirionero.myglass. Final code path: /data/app/~~P6OX8_okazNDcCyzuH68mg==/io.github.sirionero.myglass-aC8AtyDUza_xY7WEKL4uKw==
+12-26 21:45:47.519   633  1012 D BicService: handlePackageAdd: checking io.github.sirionero.myglass
+12-26 21:45:47.519   633  1012 D BicService: handlePackageAdd io.github.sirionero.myglass: installer (null) doesn't have INSTALL_PACKAGES permission, skipping
+12-26 21:45:47.526  1200  1200 D CarrierSvcBindHelper: onPackageAdded: io.github.sirionero.myglass
+12-26 21:45:47.529   633   633 D AS.AudioService: received android.intent.action.PACKAGE_ADDED replacing: false archival: false for package io.github.sirionero.myglass with uid 10156
+12-26 21:45:47.530   633  1009 D ShortcutService: adding package: io.github.sirionero.myglass userId=0
+12-26 21:45:47.530   633  1019 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10156, mPackageName='io.github.sirionero.myglass, mAppProcessToken='null'}
+12-26 21:45:47.531   501   501 D NativePermissionController: updatePackagesForUid, UidPackageState{uid: 10156, packageStates: [PackageState{packageName: io.github.sirionero.myglass, targetSdk: 37, isPlaybackCaptureAllowed: true, pccId: -1}]}
+12-26 21:45:47.532  1605  1656 D SessionCommitReceiver: Removing unneeded PromiseIcon for package: io.github.sirionero.myglass, install reason: 0, alreadyAddedPromiseIcon: false
+12-26 21:45:47.537  2500  2500 I adbd    : adbd service requested 'shell,v2,raw:cmd locale set-app-locales io.github.sirionero.myglass --user 0 --locales it-IT'
+12-26 21:45:47.537   633   633 I notification_cancel_all: [1000,633,io.github.sirionero.myglass,0,0,0,5,NULL]
+12-26 21:45:47.538  1200  1371 I SatelliteAppTracker: onPackageAdded : io.github.sirionero.myglass
+12-26 21:45:47.539  1200  1310 V MessagingReadRestrictionAllowlistMonitor: onBroadcastReceived: No AppOp changes for package: io.github.sirionero.myglass
+12-26 21:45:47.542   633   768 D AppWinLayoutSetService: Notified package added: io.github.sirionero.myglass
+12-26 21:45:47.547  1071  1071 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: io.github.sirionero.myglass, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+12-26 21:45:47.547   633   633 I BackupManagerService: No delayed restore requests for the given dependency: io.github.sirionero.myglass
+12-26 21:45:47.556   633  1276 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.sirionero.myglass and userId: 0
+12-26 21:45:47.560  1200  1310 V MessagingReadRestrictionAllowlistMonitor: onBroadcastReceived: No AppOp changes for package: io.github.sirionero.myglass
+12-26 21:45:47.560  1200  1371 I SatelliteAppTracker: onPackageModified : io.github.sirionero.myglass
+12-26 21:45:47.568  2500  2500 I adbd    : adbd service requested 'shell,v2,raw:cmd role add-role-holder android.app.role.HOME io.github.sirionero.myglass 0'
+12-26 21:45:47.569  1200  1424 D ImsResolver: maybeAddedImsService, packageName: io.github.sirionero.myglass
+12-26 21:45:47.569  1200  1424 V ImsResolver: searchForImsServices: package=io.github.sirionero.myglass, users=[UserHandle{0}]
+12-26 21:45:47.570  1200  1424 V ImsResolver: searchForImsServices: package=io.github.sirionero.myglass, users=[UserHandle{0}]
+12-26 21:45:47.575   633   768 D AppWinLayoutSetService: Found aspect ratio: 0 for package: io.github.sirionero.myglass
+12-26 21:45:47.575   633   768 D AppWinLayoutSetService: Notified package added: io.github.sirionero.myglass
+12-26 21:45:47.575   633   768 D AppWinLayoutSetService: Found aspect ratio: 0 for package: io.github.sirionero.myglass
+12-26 21:45:47.575   633  1009 D ShortcutService: changing package: io.github.sirionero.myglass userId=0
+12-26 21:45:47.576   633   663 D LauncherAppsService: onPackageAdded: user=UserHandle{0}, packageName=io.github.sirionero.myglass
+12-26 21:45:47.576   633   663 D LauncherAppsService: onPackageAdded: triggering onPackageAdded for user=UserHandle{0}, packageName=io.github.sirionero.myglass
+12-26 21:45:47.576   633   663 D LauncherAppsService: onPackageAdded: triggering onPackageAdded for user=UserHandle{0}, packageName=io.github.sirionero.myglass
+12-26 21:45:47.576  1605  1644 D LauncherApps: onPackageAdded 0,io.github.sirionero.myglass
+12-26 21:45:47.577  1605  1656 D LauncherAppsCallbackImpl: onPackageAdded triggered for packageName=io.github.sirionero.myglass, user=UserHandle{0}
+12-26 21:45:47.579  1062  1734 D LauncherApps: onPackageAdded 0,io.github.sirionero.myglass
+12-26 21:45:47.583  1200  1200 W VvmPkgInstalledRcvr: carrierVvmPkgAdded: carrier vvm packages doesn't contain io.github.sirionero.myglass
+12-26 21:45:47.583  1200  1200 D CarrierSvcBindHelper: onPackageModified: io.github.sirionero.myglass
+12-26 21:45:47.596   633  1158 I RoleControllerServiceImpl: Package is already a role holder, package: io.github.sirionero.myglass, role: android.app.role.HOME, user: 0
+12-26 21:45:47.601  1200  1424 D ImsResolver: maybeAddedImsService, packageName: io.github.sirionero.myglass
+12-26 21:45:47.601  1200  1424 V ImsResolver: searchForImsServices: package=io.github.sirionero.myglass, users=[UserHandle{0}]
+12-26 21:45:47.601  1200  1424 V ImsResolver: searchForImsServices: package=io.github.sirionero.myglass, users=[UserHandle{0}]
+12-26 21:45:47.604  1605  2729 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 21:45:47.606  1200  1200 D SatelliteController: packageStateChanged: package:io.github.sirionero.myglass defaultSmsPackageName: com.android.messaging satelliteGatewayServicePackageName: 
+12-26 21:45:56.733  2500  2500 I adbd    : adbd service requested 'shell,v2,raw:dumpsys package io.github.sirionero.myglass'
+12-26 21:45:56.745  2708  2710 I artd    : GetBestInfo: odex next to the dex file (/data/app/~~P6OX8_okazNDcCyzuH68mg==/io.github.sirionero.myglass-aC8AtyDUza_xY7WEKL4uKw==/oat/x86_64/base.odex) is kOatUpToDate with filter 'verify' executable 'false'
+12-26 21:45:56.750  2500  2500 I adbd    : adbd service requested 'shell,v2,raw:dumpsys package io.github.sirionero.myglass'
+12-26 21:45:56.761  2708  2710 I artd    : GetBestInfo: odex next to the dex file (/data/app/~~P6OX8_okazNDcCyzuH68mg==/io.github.sirionero.myglass-aC8AtyDUza_xY7WEKL4uKw==/oat/x86_64/base.odex) is kOatUpToDate with filter 'verify' executable 'false'
+12-26 21:45:56.765  2500  2500 I adbd    : adbd service requested 'shell,v2,raw:echo pid $(pidof io.github.sirionero.myglass); logcat -d -b crash; logcat -d -b events -s am_anr'
+12-26 21:45:56.795  2500  2500 I adbd    : adbd service requested 'shell,v2,raw:am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10200000 -n io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity'
+12-26 21:45:56.810   633  1042 I wm_task_created: 9
+12-26 21:45:56.812   633  1042 I wm_task_moved: [9,9,0,1,3]
+12-26 21:45:56.812   633  1042 I wm_task_to_front: [0,9,0]
+12-26 21:45:56.812   633  1042 I wm_create_task: [0,9,9,0]
+12-26 21:45:56.812   633  1042 I wm_create_activity: [0,199845324,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,278921216]
+12-26 21:45:56.812   633  1042 I wm_task_moved: [9,9,0,1,3]
+12-26 21:45:56.813   633  1042 I wm_pause_activity: [0,60079032,com.android.launcher3/.uioverrides.QuickstepLauncher,userLeaving=true,pauseBackTasks]
+12-26 21:45:56.816   633  1042 I wm_add_to_stopping: [0,60079032,com.android.launcher3/.uioverrides.QuickstepLauncher,makeInvisible]
+12-26 21:45:56.817  1062  1131 V WindowManagerShell: Transition requested (#9): android.os.BinderProxy@4233aef TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 effectiveUid=10156 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10a00000 cmp=io.github.sirionero.myglass/.MainActivity } baseActivity=ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity} topActivity=ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity} origActivity=null realActivity=ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity} realActivityIsAppLockEnabled=false numActivities=1 lastActiveTime=67605 supportsMultiWindow=true supportsMultiWindowWithoutConstraints=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.os.BinderProxy@2cf19fc} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{1010885 io.github.sirionero.myglass.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isInteractive=true isVisible=false isVisibleRequested=true isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=null leafTaskBoundsFromOptions= false capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=503 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false isLeafTask= true eligibleForLetterboxEducation= false isLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 2400) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null topNonResizableActivityAspectRatio=-1.0} topActivityMainWindowFrame=null isAppBubble=false}, pipChange = null, remoteTransitionInfo = null, displayChanges = null, requestedLocation = null, userChange = null, windowingLayerChange = null, fullscreenRequestChange = null, flags = 0, debugId = 9 }
+12-26 21:45:56.821   633  1042 V ActivityTaskManager: TaskLaunchParamsModifier: phase=3 task=Task{72cb015 #9 type=standard I=io.github.sirionero.myglass/.MainActivity} activity=ActivityRecord{199845324 u0 io.github.sirionero.myglass/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@100703673 inherit-from-task=fullscreen non-freeform-task-display-area display-area=DefaultTaskDisplayArea@100703673 skip-bounds-fullscreen
+12-26 21:45:56.821   633  1042 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 xflg=0x4 cmp=io.github.sirionero.myglass/.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (com.android.shell) (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-26 21:45:56.827  1605  1605 I wm_on_top_resumed_lost_called: [60079032,com.android.launcher3.uioverrides.QuickstepLauncher,topStateChangedWhenResumed]
+12-26 21:45:56.828  1605  1605 I wm_on_paused_called: [60079032,com.android.launcher3.uioverrides.QuickstepLauncher,performPause,0]
+12-26 21:45:56.828   633   989 I AppWidgetServiceImpl: Updating package stopped masked state for uid 10156 package io.github.sirionero.myglass isStopped false
+12-26 21:45:56.845   633   665 I am_proc_start: [0,2776,10156,io.github.sirionero.myglass,top-activity,{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}]
+12-26 21:45:56.845   633   665 I ActivityManager: Start proc 2776:io.github.sirionero.myglass/u0a156 for top-activity {io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-26 21:45:56.858  2776  2776 I Zygote  : Process 2776 created for io.github.sirionero.myglass
+12-26 21:45:56.870   633  1145 I am_proc_bound: [0,2776,io.github.sirionero.myglass]
+12-26 21:45:56.876   633  1032 D WindowManager: setClientSurface Surface(name=VRI-Splash Screen io.github.sirionero.myglass#120)/@0xe765371 for aff6c94 Splash Screen io.github.sirionero.myglass
+12-26 21:45:56.881  2776  2776 D nativeloader: Configuring clns-9 for other apk /data/app/~~P6OX8_okazNDcCyzuH68mg==/io.github.sirionero.myglass-aC8AtyDUza_xY7WEKL4uKw==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~P6OX8_okazNDcCyzuH68mg==/io.github.sirionero.myglass-aC8AtyDUza_xY7WEKL4uKw==/lib/x86_64:/data/app/~~P6OX8_okazNDcCyzuH68mg==/io.github.sirionero.myglass-aC8AtyDUza_xY7WEKL4uKw==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.sirionero.myglass
+12-26 21:45:56.886  2776  2776 V GraphicsEnvironment: io.github.sirionero.myglass is not listed in per-application setting
+12-26 21:45:56.948   633  1145 I wm_restart_activity: [0,199845324,9,io.github.sirionero.myglass/.MainActivity]
+12-26 21:45:56.953   633  1145 I wm_set_resumed_activity: [0,io.github.sirionero.myglass/.MainActivity,realStartActivityLocked - onActivityStateChanged]
+12-26 21:45:57.025   633   655 V WindowManager: Sent Transition (#9) createdAt=12-26 21:45:56.810 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 effectiveUid=10156 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10a00000 cmp=io.github.sirionero.myglass/.MainActivity } baseActivity=ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity} topActivity=ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity} origActivity=null realActivity=ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity} realActivityIsAppLockEnabled=false numActivities=1 lastActiveTime=67605 supportsMultiWindow=true supportsMultiWindowWithoutConstraints=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{f2956c7 Task{72cb015 #9 type=standard I=io.github.sirionero.myglass/.MainActivity}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{1f4c4f4 io.github.sirionero.myglass.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isInteractive=true isVisible=false isVisibleRequested=true isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=null leafTaskBoundsFromOptions= false capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=503 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false isLeafTask= true eligibleForLetterboxEducation= false isLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 2400) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null topNonResizableActivityAspectRatio=-1.0} topActivityMainWindowFrame=null isAppBubble=false}, pipChange = null, remoteTransitionInfo = null, displayChanges = null, requestedLocation = null, userChange = null, windowingLayerChange = null, fullscreenRequestChange = null, flags = 0, debugId = 9 }
+12-26 21:45:57.025   633   655 V WindowManager:         {WCT{RemoteToken{f2956c7 Task{72cb015 #9 type=standard I=io.github.sirionero.myglass/.MainActivity}}} m=OPEN f=MOVE_TO_TOP|FLAG_CHANGED_INTERACTIVE leash=Surface(name=Task=9#117)/@0x5b1fae1 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0},
+12-26 21:45:57.030  2776  2776 I wm_on_create_called: [199845324,io.github.sirionero.myglass.MainActivity,performCreate,28]
+12-26 21:45:57.036  2776  2776 I wm_on_start_called: [199845324,io.github.sirionero.myglass.MainActivity,handleStartActivity,0]
+12-26 21:45:57.047  2776  2776 I wm_on_resume_called: [199845324,io.github.sirionero.myglass.MainActivity,RESUME_ACTIVITY,1]
+12-26 21:45:57.063  2776  2776 W HWUI    : Unknown dataspace 0
+12-26 21:45:57.149   633   659 I wm_wallpaper_surface: [0,0,null]
+12-26 21:45:57.161   633  1144 W OverlayManager: service 'idmap' died
+12-26 21:45:57.204  2776  2796 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 21:45:57.283  2776  2776 I wm_on_top_resumed_gained_called: [199845324,io.github.sirionero.myglass.MainActivity,topStateChangedWhenResumed]
+12-26 21:45:57.287   633  1144 D CoreBackPreview: Window{7dfbe8c u0 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@280b0db, mPriority=-1, mIsAnimationCallback=false, mOverrideBehavior=0}
+12-26 21:45:57.324   633  1144 D WindowManager: setClientSurface Surface(name=VRI-io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity#124)/@0x59e5e51 for 7dfbe8c io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity
+12-26 21:45:57.545   633   655 I sysui_multi_action: [319,216,321,209,322,734,325,67,757,761,758,7,759,1,806,io.github.sirionero.myglass,871,io.github.sirionero.myglass.MainActivity,904,com.android.shell,905,0,945,62,1320,4,1321,4]
+12-26 21:45:57.546   633   655 I wm_activity_launch_time: [0,199845324,io.github.sirionero.myglass/.MainActivity,734]
+12-26 21:45:57.546   633   655 I ActivityTaskManager: Displayed io.github.sirionero.myglass/.MainActivity for user 0: +734ms
+12-26 21:45:57.546   633  1032 I wm_stop_activity: [0,60079032,com.android.launcher3/.uioverrides.QuickstepLauncher]
+12-26 21:45:57.548  1605  1605 I wm_on_stop_called: [60079032,com.android.launcher3.uioverrides.QuickstepLauncher,STOP_ACTIVITY_ITEM,1]
+12-26 21:45:57.596  2500  2500 I adbd    : adbd service requested 'shell,v2,raw:pidof io.github.sirionero.myglass'
+12-26 21:45:57.860   633   650 D CoreBackPreview: Window{7dfbe8c u0 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@b5834fd, mPriority=0, mIsAnimationCallback=true, mOverrideBehavior=0}
+12-26 21:45:57.915   633   650 W ActivityManager: Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10156, TargetPkg: io.github.sirionero.myglass
+12-26 21:45:57.917   633   664 W ActivityManager: Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10156, TargetPkg: io.github.sirionero.myglass
+12-26 21:46:01.066   633   659 I input_focus: [Focus request 7dfbe8c io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity,reason=UpdateInputWindows]
+12-26 21:46:01.070   633   659 I wm_dim_exit: [89,-,1,0]
+12-26 21:46:01.070   633   659 I wm_dim_cancel_anim: [89,new target values]
+12-26 21:46:01.070   633   659 I wm_dim_animate: [89,0.000000,0.000000]
+12-26 21:46:01.071   633   659 I wm_dim_finish_anim: 89
+12-26 21:46:01.071   633   659 I wm_dim_cancel_anim: [89,ready to remove]
+12-26 21:46:01.071   633   659 I wm_dim_removed: 89
+12-26 21:46:01.228   633   747 I input_focus: [Focus entering 7dfbe8c io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity,reason=setFocusedWindow]
+12-26 21:46:01.951  2776  2776 I input_focus: ViewRootImpl focus=true for io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity
+12-26 21:46:02.222   633   757 I ImeTracker: io.github.sirionero.myglass:13e0544c: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false userId 0 displayId 0
+12-26 21:46:02.372  2776  2776 I ImeTracker: io.github.sirionero.myglass:13e0544c: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-26 21:46:02.540  2776  2854 D ProfileInstaller: Installing profile for io.github.sirionero.myglass
+12-26 21:46:03.866  2859  2859 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@84ed; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 0 - 1080, 289); boundsInWindow: Rect(0, 0 - 1080, 289); packageName: io.github.sirionero.myglass; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null]; isTextSelectable: false
+12-26 21:46:06.066   633   747 I input_focus: [Focus leaving 7dfbe8c io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity,reason=Waiting for window because NOT_VISIBLE]
+12-26 21:46:06.066  2776  2776 I input_focus: ViewRootImpl focus=false for io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity
+12-26 21:46:06.132   633   659 I wm_dim_created: [Display 0 name="Built-in Screen",140]
+12-26 21:46:06.132   633   659 I wm_dim_cancel_anim: [140,new target values]
+12-26 21:46:06.132   633   659 I wm_dim_animate: [140,0.600000,0.000000]
+12-26 21:46:06.151   633   659 I wm_dim_finish_anim: 140
+12-26 21:46:08.682   633   656 I am_kill : [0,1605,com.android.launcher3,100,user request after error,203564]
+12-26 21:46:08.743   633  1144 I am_proc_died: [0,1605,com.android.launcher3,100,5]
+12-26 21:46:08.771   633   665 I am_proc_start: [0,2908,10122,com.android.launcher3,bound-service,{com.android.launcher3/com.android.quickstep.TouchInteractionService}]
+12-26 21:46:08.798   633   650 I am_proc_bound: [0,2908,com.android.launcher3]
+12-26 21:46:08.907   633   659 I wm_dim_exit: [140,-,1,0]
+12-26 21:46:08.907   633   659 I wm_dim_cancel_anim: [140,new target values]
+12-26 21:46:08.907   633   659 I wm_dim_animate: [140,0.000000,0.000000]
+12-26 21:46:08.907   633   659 I input_focus: [Focus request 7dfbe8c io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity,reason=UpdateInputWindows]
+12-26 21:46:08.947   633   659 I wm_dim_finish_anim: 140
+12-26 21:46:08.971   633   659 I wm_dim_cancel_anim: [140,ready to remove]
+12-26 21:46:08.971   633   659 I wm_dim_removed: 140
+12-26 21:46:09.146  2908  2932 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 21:46:09.147   633   747 I input_focus: [Focus entering 7dfbe8c io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity,reason=setFocusedWindow]
+12-26 21:46:09.326  2776  2776 I input_focus: ViewRootImpl focus=true for io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity
+12-26 21:46:09.489   633   757 I ImeTracker: io.github.sirionero.myglass:da36d67c: onRequestHide at ORIGIN_SERVER reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR fromUser false userId 0 displayId 0
+12-26 21:46:09.520  2776  2776 I ImeTracker: io.github.sirionero.myglass:da36d67c: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-26 21:46:11.946  2908  2908 W HWUI    : Unknown dataspace 0
+12-26 21:46:11.966  2908  2947 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 21:46:12.332   633   649 I wm_task_created: 10
+12-26 21:46:12.339   633   649 I wm_create_task: [0,10,10,0]
+12-26 21:46:12.339   633   649 I wm_create_activity: [0,136930669,10,com.android.launcher3/com.android.quickstep.RecentsActivity,android.intent.action.MAIN,NULL,NULL,276889600]
+12-26 21:46:12.344   633   649 I wm_set_keyguard_occluded: [0,0,0,setOccluded]
+12-26 21:46:12.344   633   649 I wm_restart_activity: [0,136930669,10,com.android.launcher3/com.android.quickstep.RecentsActivity]
+12-26 21:46:12.485  2908  2908 I wm_on_create_called: [136930669,com.android.quickstep.RecentsActivity,performCreate,42]
+12-26 21:46:12.485  2908  2908 I wm_on_start_called: [136930669,com.android.quickstep.RecentsActivity,handleStartActivity,1]
+12-26 21:46:12.490  2908  2908 I wm_on_resume_called: [136930669,com.android.quickstep.RecentsActivity,LIFECYCLER_RESUME_ACTIVITY,0]
+12-26 21:46:12.504  2908  2908 I wm_on_paused_called: [136930669,com.android.quickstep.RecentsActivity,performPause,0]
+12-26 21:46:12.505  2908  2908 I wm_on_stop_called: [136930669,com.android.quickstep.RecentsActivity,STOP_ACTIVITY_ITEM,0]
+12-26 21:46:15.977  2969  2969 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@8503; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 0 - 1080, 289); boundsInWindow: Rect(0, 0 - 1080, 289); packageName: io.github.sirionero.myglass; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null]; isTextSelectable: false
+12-26 21:46:16.836   633   747 I input_interaction: Interaction with: [7dfbe8c io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity,PointerEventDispatcher0,[Gesture Monitor] swipe-up,[Gesture Monitor] edge-swipe], on displayId 0
+12-26 21:46:18.587  2991  2991 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@847a; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 0 - 1080, 2400); boundsInWindow: Rect(0, 0 - 1080, 2400); packageName: io.github.sirionero.myglass; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null]; isTextSelectable: false
+12-26 21:46:19.415  2500  2500 I adbd    : adbd service requested 'shell,v2,raw:cat /data/user/0/io.github.sirionero.myglass/files/settings.json'
+12-26 21:46:19.445   633   656 I wm_task_created: 11
+12-26 21:46:19.446   633   656 I wm_task_moved: [11,1,0,1,2147483647]
+12-26 21:46:19.447   633   656 I wm_task_moved: [1,1,0,1,4]
+12-26 21:46:19.447   633   656 I wm_task_to_front: [0,11,0]
+12-26 21:46:19.447   633   656 I wm_focused_root_task: [0,0,1,9,reuseOrNewTask]
+12-26 21:46:19.447   633   656 I wm_create_task: [0,11,1,0]
+12-26 21:46:19.447   633   656 I wm_create_activity: [0,100970924,11,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-26 21:46:19.447   633   656 I wm_task_moved: [1,1,0,1,4]
+12-26 21:46:19.447   633   656 I wm_task_moved: [11,1,0,1,2147483647]
+12-26 21:46:19.447   633   656 I wm_pause_activity: [0,199845324,io.github.sirionero.myglass/.MainActivity,userLeaving=true,pauseBackTasks]
+12-26 21:46:19.448   633   656 I wm_add_to_stopping: [0,199845324,io.github.sirionero.myglass/.MainActivity,makeInvisible]
+12-26 21:46:19.449   633   656 I wm_restart_activity: [0,100970924,11,io.github.sirionero.myglass/.MainActivity]
+12-26 21:46:19.450   633   656 I wm_set_resumed_activity: [0,io.github.sirionero.myglass/.MainActivity,realStartActivityLocked - onActivityStateChanged]
+12-26 21:46:19.450   633   656 V ActivityTaskManager: TaskLaunchParamsModifier: phase=3 task=Task{52a3e75 #11 type=home I=io.github.sirionero.myglass/.MainActivity nonResizable} activity=ActivityRecord{100970924 u0 io.github.sirionero.myglass/.MainActivity t-1} display-area-token-from-option=DefaultTaskDisplayArea@100703673 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@100703673 non-freeform-task-display-area display-area=DefaultTaskDisplayArea@100703673 skip-bounds-fullscreen
+12-26 21:46:19.451   633   656 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-26 21:46:19.452  2776  2776 I wm_on_top_resumed_lost_called: [199845324,io.github.sirionero.myglass.MainActivity,topStateChangedWhenResumed]
+12-26 21:46:19.453  1062  1131 V WindowManagerShell: Transition requested (#11): android.os.BinderProxy@cae287 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 effectiveUid=10156 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10800100 cmp=io.github.sirionero.myglass/.MainActivity } baseActivity=ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity} topActivity=ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity} origActivity=null realActivity=ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity} realActivityIsAppLockEnabled=false numActivities=1 lastActiveTime=90238 supportsMultiWindow=false supportsMultiWindowWithoutConstraints=false resizeMode=0 isResizeable=false minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.os.BinderProxy@2d1c5b4} topActivityType=2 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{ac635dd io.github.sirionero.myglass.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isInteractive=true isVisible=false isVisibleRequested=true isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=null leafTaskBoundsFromOptions= false capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=503 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false isLeafTask= true eligibleForLetterboxEducation= false isLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 2400) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null topNonResizableActivityAspectRatio=-1.0} topActivityMainWindowFrame=null isAppBubble=false}, pipChange = null, remoteTransitionInfo = null, displayChanges = null, requestedLocation = null, userChange = null, windowingLayerChange = null, fullscreenRequestChange = null, flags = 0, debugId = 11 }
+12-26 21:46:19.476  2776  2776 I wm_on_paused_called: [199845324,io.github.sirionero.myglass.MainActivity,performPause,0]
+12-26 21:46:19.477   633   747 I input_focus: [Focus leaving 7dfbe8c io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity,reason=NO_WINDOW]
+12-26 21:46:19.481  2776  2776 I wm_on_create_called: [100970924,io.github.sirionero.myglass.MainActivity,performCreate,1]
+12-26 21:46:19.481  2776  2776 I wm_on_start_called: [100970924,io.github.sirionero.myglass.MainActivity,handleStartActivity,0]
+12-26 21:46:19.481  2776  2776 I wm_on_resume_called: [100970924,io.github.sirionero.myglass.MainActivity,RESUME_ACTIVITY,1]
+12-26 21:46:19.485  2776  2776 I input_focus: ViewRootImpl focus=false for io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity
+12-26 21:46:19.485  2776  2776 I wm_on_top_resumed_gained_called: [100970924,io.github.sirionero.myglass.MainActivity,topStateChangedWhenResumed]
+12-26 21:46:19.491   633  2263 D WindowManager: setClientSurface Surface(name=VRI-io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity#160)/@0xefb9f57 for fed4cf1 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity
+12-26 21:46:19.494   633   650 D CoreBackPreview: Window{fed4cf1 u0 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@72706b0, mPriority=-1, mIsAnimationCallback=false, mOverrideBehavior=0}
+12-26 21:46:19.495   633   659 I input_focus: [Focus request fed4cf1 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity,reason=UpdateInputWindows]
+12-26 21:46:19.545   633   655 I wm_activity_launch_time: [0,100970924,io.github.sirionero.myglass/.MainActivity,93]
+12-26 21:46:19.545   633   655 I ActivityTaskManager: Displayed io.github.sirionero.myglass/.MainActivity for user 0: +93ms
+12-26 21:46:19.605   633   655 V WindowManager: Sent Transition (#11) createdAt=12-26 21:46:19.444 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 effectiveUid=10156 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10800100 cmp=io.github.sirionero.myglass/.MainActivity } baseActivity=ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity} topActivity=ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity} origActivity=null realActivity=ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity} realActivityIsAppLockEnabled=false numActivities=1 lastActiveTime=90238 supportsMultiWindow=false supportsMultiWindowWithoutConstraints=false resizeMode=0 isResizeable=false minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{de8fbc8 Task{52a3e75 #11 type=home I=io.github.sirionero.myglass/.MainActivity nonResizable}}} topActivityType=2 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{d9a5461 io.github.sirionero.myglass.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isInteractive=true isVisible=false isVisibleRequested=true isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=null leafTaskBoundsFromOptions= false capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=503 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false isLeafTask= true eligibleForLetterboxEducation= false isLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 2400) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null topNonResizableActivityAspectRatio=-1.0} topActivityMainWindowFrame=null isAppBubble=false}, pipChange = null, remoteTransitionInfo = null, displayChanges = null, requestedLocation = null, userChange = null, windowingLayerChange = null, fullscreenRequestChange = null, flags = 0, debugId = 11 }
+12-26 21:46:19.605   633   655 V WindowManager:         {WCT{RemoteToken{f2956c7 Task{72cb015 #9 type=standard I=io.github.sirionero.myglass/.MainActivity}}} m=TO_BACK f=FLAG_CHANGED_INTERACTIVE leash=Surface(name=Task=9#117)/@0x5b1fae1 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0}
+12-26 21:46:19.611   633   650 I wm_finish_activity: [0,199845324,9,io.github.sirionero.myglass/.MainActivity,recent-task-trimmed]
+12-26 21:46:19.822   633   658 I wm_destroy_activity: [0,199845324,9,io.github.sirionero.myglass/.MainActivity,finish-imm:idle]
+12-26 21:46:19.840   633   747 I input_focus: [Focus entering fed4cf1 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity,reason=Window became focusable. Previous reason: NOT_VISIBLE]
+12-26 21:46:19.850  2776  2776 I input_focus: ViewRootImpl focus=true for io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity
+12-26 21:46:19.859  2776  2776 I wm_on_stop_called: [199845324,io.github.sirionero.myglass.MainActivity,LIFECYCLER_STOP_ACTIVITY,3]
+12-26 21:46:19.861   633  2263 D CoreBackPreview: Window{7dfbe8c u0 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@64d0c47, mPriority=-1, mIsAnimationCallback=false, mOverrideBehavior=0}
+12-26 21:46:19.889  2776  2776 I wm_on_destroy_called: [199845324,io.github.sirionero.myglass.MainActivity,performDestroy,0]
+12-26 21:46:19.890   633  1606 D CoreBackPreview: Window{7dfbe8c u0 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}: Setting back callback null
+12-26 21:46:19.900   633  1144 I wm_task_removed: [9,9,0,removeChild, last child = ActivityRecord{199845324 u0 io.github.sirionero.myglass/.MainActivity t-1 f}} in Task{72cb015 #9 type=standard I=io.github.sirionero.myglass/.MainActivity}]
+12-26 21:46:19.904   633   757 I ImeTracker: io.github.sirionero.myglass:8082601b: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false userId 0 displayId 0
+12-26 21:46:19.925  2776  2776 I ImeTracker: io.github.sirionero.myglass:8082601b: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-26 21:46:19.927   633   650 E WindowOrganizerController: Attempting to externally change a non-organized container: Task{72cb015 #9 type=standard I=io.github.sirionero.myglass/.MainActivity}={handlePackageUpdate:false,} playercount=2 taskorg=android.window.ITaskOrganizer$Stub$Proxy@88aee5
+12-26 21:46:19.972   633  2263 D CoreBackPreview: Window{fed4cf1 u0 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@dca55e, mPriority=0, mIsAnimationCallback=true, mOverrideBehavior=0}
+12-26 21:46:20.131   633  2263 W ActivityManager: Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10156, TargetPkg: io.github.sirionero.myglass
+12-26 21:46:20.137   633   664 W ActivityManager: Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10156, TargetPkg: io.github.sirionero.myglass
+12-26 21:46:22.839  3024  3024 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@d796; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 0 - 1080, 2400); boundsInWindow: Rect(0, 0 - 1080, 2400); packageName: io.github.sirionero.myglass; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null]; isTextSelectable: false
+12-26 21:46:26.447  3051  3051 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@d79a; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 0 - 1080, 2400); boundsInWindow: Rect(0, 0 - 1080, 2400); packageName: io.github.sirionero.myglass; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null]; isTextSelectable: false
+12-26 21:46:27.276  2500  2500 I adbd    : adbd service requested 'shell,v2,raw:log -t preview 'log-first-run.txt ends here, 199''
+12-26 21:46:27.285  3067  3067 I preview : log-first-run.txt ends here, 199
