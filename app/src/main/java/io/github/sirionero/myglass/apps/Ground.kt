@@ -176,6 +176,33 @@ private fun evenSides(pixels: IntArray, side: Int, left: Int, top: Int, right: I
 }
 
 /**
+ * The [pixels] of a tile, in a square of [side] by [side], without the small holes that it can have, as the notch of a ticket: what is
+ * over each goes on into it, and what is under it, from past the line that can be around it. Filled with what there is most of along
+ * the edge of the tile it could be a spot of another part of it.
+ */
+internal fun closed(pixels: IntArray, side: Int): IntArray {
+    val out = pixels.copyOf()
+    val line = side / 80
+    for (x in 0 until side) {
+        var over = side
+        var hole = false
+        for (y in 0 until side) {
+            val there = pixels[y * side + x] ushr 24
+            // Where two parts of a drawing meet it can be a little thin, and that is no hole.
+            if (there < 0xC0) hole = true
+            if (there < WHOLE) continue
+            if (hole && y - over in 1..side / 6) for (at in over + 1 - line until y + line) {
+                val from = if (at - over < y - at) over - line else y + line
+                if (from in 0 until side) out[at * side + x] = pixels[from * side + x]
+            }
+            over = y
+            hole = false
+        }
+    }
+    return out
+}
+
+/**
  * The [pixels] of a square of [side] by [side] with a tile in the middle of it, from [left] and [top] to [right] and [bottom], and the
  * tile gone on to the edges of the square. Past each side of it, and past the line and the shadow that it has there, every point is
  * as the nearest one in it: one that shades goes on shading, and a round corner goes on from its curve. Where a drawing comes to

@@ -351,10 +351,10 @@ object IconArt {
         val y = (side - (tile.top + tile.bottom) * size) / 2
         icon.setBounds(x.roundToInt(), y.roundToInt(), (x + size).roundToInt(), (y + size).roundToInt())
         icon.draw(canvas)
+        val whole = closed(out.pixels(), side)
+        out.setPixels(whole, 0, side, 0, 0, side, side)
         if (!cut.square || tile.even) {
-            val pixels = IntArray(side * side)
-            out.getPixels(pixels, 0, side, 0, 0, side, side)
-            val on = goneOn(pixels, side, (x + tile.left * size).roundToInt(), (y + tile.top * size).roundToInt(), (x + tile.right * size).roundToInt(), (y + tile.bottom * size).roundToInt(), even = cut.square)
+            val on = goneOn(whole, side, (x + tile.left * size).roundToInt(), (y + tile.top * size).roundToInt(), (x + tile.right * size).roundToInt(), (y + tile.bottom * size).roundToInt(), even = cut.square)
             out.setPixels(on, 0, side, 0, 0, side, side)
         }
         // Round corners can be rounder than those of the shape.
