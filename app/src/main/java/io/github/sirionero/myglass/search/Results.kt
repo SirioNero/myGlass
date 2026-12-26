@@ -4,6 +4,7 @@ import android.text.format.DateUtils
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.interaction.InteractionSource
@@ -77,8 +78,9 @@ import io.github.sirionero.myglass.ui.finger
 import io.github.sirionero.myglass.ui.press
 import kotlinx.coroutines.flow.combine
 
-/** The slow sources are shown together: this is how long the first of them wait for the others. */
+/** The slow sources are shown together: this is how long the first of them wait for the others, and for one whose long list is still to be read. */
 private const val PATIENCE = 150L
+private const val READING = 500L
 
 /** How many rows of apps there are at the most: of those there are no others to ask for. */
 private const val APP_ROWS = 2
@@ -88,8 +90,8 @@ private val ROW_SIDE = 10.dp
 private val ROW_GAP = 12.dp
 private val ROW_TEXT = ROW_SIDE + MARK + ROW_GAP
 
-/** What the slow sources found for the words [of]; it is [whole] when all of them have answered, and [Search.ready] was true. */
-private class Tail(val of: String, val sections: List<Section<Found>>, val whole: Boolean)
+/** What the slow sources that were [on] found for the words [of]; it is [whole] when all of them have answered, and everything had been read. */
+private class Tail(val of: String, val on: Set<Group>, val found: Answers<Found>, val whole: Boolean)
 
 /** What the page showed in the frame before: what was [typed], and the group that was [first]. */
 private class Shown(var typed: String, var first: Group?)
@@ -123,26 +125,32 @@ fun SearchResults(
     val home = remember(stores, sources.choices.store) { search.stores.home(sources.choices.store) }
     val now = remember(typed, apps, on, ready) { search.now(typed, apps, on) }
     val last = remember(typed, on, ready, stores) { search.last(typed, on) }
-    var tail by remember { mutableStateOf(Tail("", emptyList(), false)) }
+    var tail by remember { mutableStateOf(Tail("", emptySet(), Answers(emptyList()), false)) }
     var all by remember { mutableStateOf(emptySet<Group>()) }
     LaunchedEffect(search, on) { search.begin(on) }
     LaunchedEffect(typed, apps, on, ready) {
-        gather(search.slow(typed, on), last, PATIENCE) { tail = Tail(typed, it, false) }
-        tail = Tail(typed, tail.sections, ready)
+        val patience = if (search.hasRead(on)) PATIENCE else READING
+        // The page that says where to look covers the rows, and what is turned on there may take longer to come.
+        gather(search.slow(typed, on), last, patience, seen = { !searching.options }) { tail = Tail(typed, on, it, false) }
+        tail = Tail(typed, on, tail.found, ready > 0)
     }
     // Until the slow sources have answered, what they found for the letter before stays there, with the words of now.
-    val under = remember(tail, last) { tail.sections.map { old -> last.firstOrNull { it.group == old.group } ?: old } }
-    val answered = tail.of == typed
-    val best = firstOf(now, under, all = answered && tail.whole)
+    val under = remember(tail, last, on) {
+        val ofNow = { old: Section<Found> -> last.firstOrNull { it.group == old.group } ?: old }
+        val found = tail.found.without(tail.on - on)
+        Answers(found.first.map(ofNow), found.late.map(ofNow))
+    }
+    val answered = tail.of == typed && tail.whole
+    val best = firstOf(now, under.all, all = answered) { it.byGo }
 
     DisposableEffect(searching, list) {
         list.requestScrollToItem(0)
         onDispose { searching.onGo.forget() }
     }
     val icons = now.firstOrNull { it.group == Group.Apps }?.rows.orEmpty().take(APP_ROWS * cols)
-    val rest = (now + under).filter { it.group != Group.Apps }
-    val shown = (now + under).map { it.group }
-    val first = rest.firstOrNull()?.group
+    val pane = pieces(now.filter { it.group != Group.Apps }, under, offers(tail.of) { sources.offers(it) })
+    val shown = (now + under.all).map { it.group }
+    val first = (pane.firstOrNull() as? Piece.Rows)?.section?.group
     val before = remember { Shown(typed, first) }
     SideEffect {
         // Another letter is looked at from the top, in the same frame. And so is a group that comes in over the others while
@@ -153,22 +161,22 @@ fun SearchResults(
         if (letter || before.first != first && atTop) list.requestScrollToItem(0)
         before.typed = typed
         before.first = first
-        searching.onGo.found(typed, best, known = best != null || answered && tail.whole)
+        searching.onGo.found(typed, best, known = best != null || answered)
     }
     KeyboardLeaves(list.interactionSource)
 
-    val offered = if (typed.trim().length < 3 || !tail.whole) emptyList() else listOf(Group.People, Group.Files).filter { sources.offers(it) }
     // Whether there are more of its rows, for who asks for them.
     fun others(section: Section<Found>) = section.group != Group.Stores && section.group !in all && section.rows.size > shown.few(section.group)
     val rows: LazyListScope.() -> Unit = {
-        for ((at, section) in rest.withIndex()) item(key = section.group, contentType = "group") {
+        for ((at, piece) in pane.withIndex()) if (piece is Piece.Rows) item(key = piece.section.group, contentType = "group") {
+            val section = piece.section
             val slow = section.group > Group.Pages
             val title = section.group.title
             val over = when {
                 // From the outline of the pane a title is as far as the others from what is over them, and a row as far as at its sides.
                 at == 0 -> if (title == null) 0.dp else 20.dp - EDGE
                 // The row that shows the others is a word, with room of its own under it.
-                others(rest[at - 1]) -> 8.dp
+                (pane[at - 1] as? Piece.Rows)?.let { others(it.section) } == true -> 8.dp
                 else -> 20.dp
             }
             Column((if (slow) Modifier.animateItem(tween(160), null, null) else Modifier).padding(top = over)) {
@@ -184,16 +192,16 @@ fun SearchResults(
                     More { all += section.group }
                 }
             }
-        }
-        if (offered.isNotEmpty()) item(key = "offers") {
-            Column(Modifier.animateItem(tween(160), null, null).padding(top = if (rest.isEmpty()) 0.dp else 12.dp)) {
-                for ((number, group) in offered.withIndex()) key(group) {
+        } else if (piece is Piece.Offers) item(key = "offers") {
+            Column(Modifier.animateItem(tween(160), null, null).padding(top = if (at == 0) 0.dp else 12.dp)) {
+                for ((number, group) in piece.groups.withIndex()) key(group) {
                     if (number > 0) Hair()
                     Offer(group, sources)
                 }
             }
         }
-        if (now.isEmpty() && under.isEmpty() && answered) item(key = "none") {
+        // Only when nobody else is to answer: it would have to go again.
+        if (now.isEmpty() && under.all.isEmpty() && answered) item(key = "none") {
             Say(stringResource(R.string.find_none), modifier = Modifier.padding(horizontal = ROW_SIDE, vertical = 14.dp))
         }
     }
@@ -297,8 +305,10 @@ private val Group.title: Int?
         Group.Sums -> R.string.find_sums
         Group.Apps -> R.string.find_apps
         Group.Actions -> R.string.find_actions
+        Group.Chats -> R.string.find_chats
         Group.Pages -> R.string.find_pages
         Group.People -> R.string.find_people
+        Group.Music -> R.string.find_music
         Group.Files -> R.string.find_files
         Group.Downloads -> R.string.find_downloads
         Group.Web -> null
@@ -327,6 +337,11 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
             val inside = stringResource(R.string.find_action_in, one.app.label)
             Touched(searching, one, best, one.name, inside, inside) { AppMark(one.app, best) }
         }
+        is Found.Chat -> Touched(searching, one, best, one.name, one.app.label, stringResource(R.string.find_open_chat)) {
+            val side = with(LocalDensity.current) { MARK.roundToPx() }
+            val photo by produceState(search.quick.photoNow(one)?.asImageBitmap(), one) { if (value == null) value = search.quick.photo(one, side)?.asImageBitmap() }
+            photo?.let { Picture(it, CircleShape) } ?: Initials(one.name, Mark.Write)
+        }
         is Found.Page -> {
             // What it opens the name of its group has said already: here only who can't see it hears it.
             Touched(searching, one, best, stringResource(one.page.title), "", stringResource(R.string.find_page_detail)) {
@@ -351,7 +366,7 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
                 },
             ) {
                 val face by produceState(search.people.faceNow(person)?.asImageBitmap(), person) { if (value == null) value = search.people.face(person)?.asImageBitmap() }
-                face?.let { Picture(it, CircleShape) } ?: Initials(person.name)
+                face?.let { Picture(it, CircleShape) } ?: Initials(person.name, Mark.Person)
             }
         }
         is Found.Document -> {
@@ -362,13 +377,12 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
             Touched(
                 searching, one, best, file.name, listOf(file.folder.name, day).filter { it.isNotEmpty() }.joinToString(" · "),
                 stringResource(if (file.isApp) R.string.find_show_folder else R.string.find_open_file), hold = true,
-            ) {
-                val side = with(LocalDensity.current) { MARK.roundToPx() }
-                val picture by produceState(search.files.pictureNow(file)?.asImageBitmap(), file) {
-                    if (value == null && file.hasPicture) value = search.files.picture(file, side)?.asImageBitmap()
-                }
-                picture?.let { Picture(it, RoundedCornerShape(12.dp)) } ?: MarkTile(file.mark, best)
-            }
+            ) { Seen(search.files, file, best) }
+        }
+        is Found.Tune -> {
+            // One that says neither has only its name: the folder is that of every song, and says nothing of it.
+            val of = listOfNotNull(one.song.artist, one.song.album).joinToString(" · ") { it.text }
+            Touched(searching, one, best, one.song.title.text, of, stringResource(R.string.find_open_song), hold = true) { Seen(search.files, one.file, best) }
         }
         is Found.Download -> {
             val opens = if (home == null) stringResource(R.string.find_open_browser) else stringResource(R.string.find_open_in, home.name)
@@ -396,19 +410,31 @@ private val NoTile = { 0f }
 /** So that the name of who looks for it is still seen after it. */
 private fun String.short(): String = if (length <= 24) this else take(23).trimEnd() + "…"
 
-private val Filed.hasPicture: Boolean get() = type.startsWith("image/") || type.startsWith("video/")
+private val Filed.hasPicture: Boolean get() = type.startsWith("image/") || type.startsWith("video/") || song != null
 
 private val Filed.mark: Mark
     get() = when {
         type.startsWith("image/") -> Mark.Picture
         type.startsWith("video/") -> Mark.Film
-        type.startsWith("audio/") -> Mark.Note
+        plays -> if (sings) Mark.Note else Mark.Wave
         isApp || "zip" in type || "compressed" in type -> Mark.Parcel
         else -> Mark.Paper
     }
 
+/** The picture of a [file], as soon as it is there; until then, and if it has none, the mark of what it is, on its ground or [bare]. */
 @Composable
-private fun Picture(image: ImageBitmap, shape: Shape) = Image(image, null, Modifier.size(MARK).clip(shape), contentScale = ContentScale.Crop)
+private fun Seen(files: Files, file: Filed, bare: Boolean) {
+    val side = with(LocalDensity.current) { MARK.roundToPx() }
+    val picture by produceState(files.pictureNow(file)?.asImageBitmap(), file) {
+        if (value == null && file.hasPicture) value = files.picture(file, side)?.asImageBitmap()
+    }
+    picture?.let { Picture(it, RoundedCornerShape(12.dp)) } ?: MarkTile(file.mark, bare)
+}
+
+/** A picture may be all white on a light pane, or black on a dark one: the thread says where it ends. */
+@Composable
+private fun Picture(image: ImageBitmap, shape: Shape) =
+    Image(image, null, Modifier.size(MARK).clip(shape).border(1.dp, LocalTheme.current.ink.copy(alpha = 0.12f), shape), contentScale = ContentScale.Crop)
 
 /** A row: what was found, and what touching it does, that TalkBack says too. */
 @Composable
@@ -471,11 +497,13 @@ private fun Do(mark: Mark, label: String, run: () -> Unit) {
     ) { MarkIcon(mark, theme.ink, size = 20.dp) }
 }
 
-/** A place where the search does not look yet: Android has to allow it, and it can be told not to ask again. */
+/** A place where the search does not look yet: Android may have to allow it, and it can be told not to ask again. */
 @Composable
 private fun Offer(group: Group, sources: Sources) = Row(Modifier.fillMaxWidth().padding(start = ROW_SIDE), verticalAlignment = Alignment.CenterVertically) {
     val theme = LocalTheme.current
     val files = group == Group.Files
+    // The music comes with the files, as long as nobody has said anything of it.
+    val music = Group.Music.name !in sources.choices.groups
     Row(
         Modifier.weight(1f).press { sources.turn(group, true) }.heightIn(min = 58.dp).padding(vertical = 8.dp),
         Arrangement.spacedBy(ROW_GAP),
@@ -483,8 +511,8 @@ private fun Offer(group: Group, sources: Sources) = Row(Modifier.fillMaxWidth().
     ) {
         MarkTile(if (files) Mark.Folder else Mark.Person)
         Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Say(stringResource(if (files) R.string.find_also_files else R.string.find_also_people))
-            Say(stringResource(if (files) R.string.find_also_files_detail else R.string.find_also_people_detail), Type.Small, theme.soft)
+            Say(stringResource(if (!files) R.string.find_also_people else if (music) R.string.find_also_files else R.string.find_also_only_files))
+            sources.asks(group)?.let { Say(stringResource(it), Type.Small, theme.soft) }
         }
     }
     val no = stringResource(R.string.find_no_offer)
