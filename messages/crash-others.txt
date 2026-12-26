@@ -1,0 +1,71 @@
+--------- beginning of crash
+12-26 05:08:23.112  2349  2349 E AndroidRuntime: FATAL EXCEPTION: main
+12-26 05:08:23.112  2349  2349 E AndroidRuntime: Process: android.ext.services, PID: 2349
+12-26 05:08:23.112  2349  2349 E AndroidRuntime: android.os.BadParcelableException: ClassNotFoundException when unmarshalling: io.github.sirionero.myglass.friend.OnlyHere
+12-26 05:08:23.112  2349  2349 E AndroidRuntime: 	at android.os.Parcel.readParcelableCreatorInternal(Parcel.java:5217)
+12-26 05:08:23.112  2349  2349 E AndroidRuntime: 	at android.os.Parcel.readParcelableInternal(Parcel.java:5066)
+12-26 05:08:23.112  2349  2349 E AndroidRuntime: 	at android.os.Parcel.readParcelableArrayInternal(Parcel.java:5287)
+12-26 05:08:23.112  2349  2349 E AndroidRuntime: 	at android.os.Parcel.readValue(Parcel.java:4904)
+12-26 05:08:23.112  2349  2349 E AndroidRuntime: 	at android.os.Parcel.readValue(Parcel.java:4595)
+12-26 05:08:23.112  2349  2349 E AndroidRuntime: 	at android.os.Parcel.-$$Nest$mreadValue(Unknown Source:0)
+12-26 05:08:23.112  2349  2349 E AndroidRuntime: 	at android.os.Parcel$LazyValue.apply(Parcel.java:4693)
+12-26 05:08:23.112  2349  2349 E AndroidRuntime: 	at android.os.Parcel$LazyValue.apply(Parcel.java:4652)
+12-26 05:08:23.112  2349  2349 E AndroidRuntime: 	at android.os.BaseBundle.unwrapLazyValueFromMapLocked(BaseBundle.java:416)
+12-26 05:08:23.112  2349  2349 E AndroidRuntime: 	at android.os.BaseBundle.getValueAt(BaseBundle.java:402)
+12-26 05:08:23.112  2349  2349 E AndroidRuntime: 	at android.os.BaseBundle.getValue(BaseBundle.java:382)
+12-26 05:08:23.112  2349  2349 E AndroidRuntime: 	at android.os.Bundle.getParcelableArray(Bundle.java:1114)
+12-26 05:08:23.112  2349  2349 E AndroidRuntime: 	at android.ext.services.notification.NotificationOtpDetectionHelper.containsOtp(go/retraceme ff06ec1bc651bd97389c2ad976422d655dea7fac488b8a6c48f342aa3e4ede16:246)
+12-26 05:08:23.112  2349  2349 E AndroidRuntime: 	at android.ext.services.notification.Assistant.onNotificationEnqueued(go/retraceme ff06ec1bc651bd97389c2ad976422d655dea7fac488b8a6c48f342aa3e4ede16:5)
+12-26 05:08:23.112  2349  2349 E AndroidRuntime: 	at android.service.notification.NotificationAssistantService.onNotificationEnqueued(NotificationAssistantService.java:182)
+12-26 05:08:23.112  2349  2349 E AndroidRuntime: 	at android.service.notification.NotificationAssistantService$MyHandler.handleMessage(NotificationAssistantService.java:546)
+12-26 05:08:23.112  2349  2349 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:107)
+12-26 05:08:23.112  2349  2349 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:232)
+12-26 05:08:23.112  2349  2349 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:317)
+12-26 05:08:23.112  2349  2349 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8705)
+12-26 05:08:23.112  2349  2349 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-26 05:08:23.112  2349  2349 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:580)
+12-26 05:08:23.112  2349  2349 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:886)
+12-26 05:08:23.112  2349  2349 E AndroidRuntime: Caused by: java.lang.ClassNotFoundException: io.github.sirionero.myglass.friend.OnlyHere
+12-26 05:08:23.112  2349  2349 E AndroidRuntime: 	at java.lang.Class.classForName(Native Method)
+12-26 05:08:23.112  2349  2349 E AndroidRuntime: 	at java.lang.Class.forName(Class.java:607)
+12-26 05:08:23.112  2349  2349 E AndroidRuntime: 	at android.os.Parcel.readParcelableCreatorInternal(Parcel.java:5183)
+12-26 05:08:23.112  2349  2349 E AndroidRuntime: 	... 22 more
+12-26 05:08:23.112  2349  2349 E AndroidRuntime: Caused by: java.lang.ClassNotFoundException: io.github.sirionero.myglass.friend.OnlyHere
+12-26 05:08:23.112  2349  2349 E AndroidRuntime: 	... 25 more
+12-26 05:09:20.286  7696  7696 F libc    : Fatal signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x7c4ba47edbdf in tid 7696 (grep), pid 7696 (grep)
+12-26 05:09:20.319  7699  7699 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-26 05:09:20.319  7699  7699 F DEBUG   : Build fingerprint: 'Android/sdk_phone64_x86_64/emu64x:15/AE3A.240806.019/12368160:userdebug/test-keys'
+12-26 05:09:20.319  7699  7699 F DEBUG   : Revision: '0'
+12-26 05:09:20.319  7699  7699 F DEBUG   : ABI: 'x86_64'
+12-26 05:09:20.319  7699  7699 F DEBUG   : Timestamp: 2026-12-26 05:09:20.301776394+0000
+12-26 05:09:20.319  7699  7699 F DEBUG   : Process uptime: 1s
+12-26 05:09:20.319  7699  7699 F DEBUG   : Cmdline: grep -rliwE 5550101|5550102|5550103|5550104|5550105|5550106|5550107|5550108|5550109|5550110|5550111|5550112|5550113|Banca|Elia|Olmo|Ugo|avvelenato|faro|fornaio|molo|pontile|regata|scade|vecchio|vele /data/user/0/io.github.sirionero.myglass /data/user_de/0/io.github.sirionero.myglass
+12-26 05:09:20.319  7699  7699 F DEBUG   : pid: 7696, tid: 7696, name: grep  >>> grep <<<
+12-26 05:09:20.319  7699  7699 F DEBUG   : uid: 0
+12-26 05:09:20.319  7699  7699 F DEBUG   : signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x00007c4ba47edbdf
+12-26 05:09:20.319  7699  7699 F DEBUG   :     rax 000000001fffffff  rbx 00007c4b347f8200  rcx 00007c4b847edbe0  rdx 00007c4c349002a6
+12-26 05:09:20.319  7699  7699 F DEBUG   :     r8  00000000fffffffd  r9  00007c4c047fad20  r10 00000000fffffffd  r11 000000000000fffc
+12-26 05:09:20.319  7699  7699 F DEBUG   :     r12 0000000000000077  r13 00007c4a747f42a0  r14 00007c4c34870a9c  r15 00000000000000d6
+12-26 05:09:20.319  7699  7699 F DEBUG   :     rdi 0000000000000001  rsi 00000000fffffffd
+12-26 05:09:20.319  7699  7699 F DEBUG   :     rbp 0000000000000077  rsp 00007fffdfb51810  rip 00007c4c3490030b
+12-26 05:09:20.319  7699  7699 F DEBUG   : 19 total frames
+12-26 05:09:20.319  7699  7699 F DEBUG   : backtrace:
+12-26 05:09:20.319  7699  7699 F DEBUG   :       #00 pc 00000000000b830b  /apex/com.android.runtime/lib64/bionic/libc.so (mstep+427) (BuildId: eb58b4d427279994f00c0e1818477e4f)
+12-26 05:09:20.319  7699  7699 F DEBUG   :       #01 pc 00000000000b7537  /apex/com.android.runtime/lib64/bionic/libc.so (mwalk+1415) (BuildId: eb58b4d427279994f00c0e1818477e4f)
+12-26 05:09:20.319  7699  7699 F DEBUG   :       #02 pc 00000000000b697d  /apex/com.android.runtime/lib64/bionic/libc.so (regexec+2829) (BuildId: eb58b4d427279994f00c0e1818477e4f)
+12-26 05:09:20.319  7699  7699 F DEBUG   :       #03 pc 000000000003897f  /system/bin/toybox (regexec0+61) (BuildId: 0cbd8b725f6e1025db298c652095d356)
+12-26 05:09:20.319  7699  7699 F DEBUG   :       #04 pc 000000000004cf15  /system/bin/toybox (do_grep+991) (BuildId: 0cbd8b725f6e1025db298c652095d356)
+12-26 05:09:20.320  7699  7699 F DEBUG   :       #05 pc 000000000004d835  /system/bin/toybox (do_grep_r+311) (BuildId: 0cbd8b725f6e1025db298c652095d356)
+12-26 05:09:20.320  7699  7699 F DEBUG   :       #06 pc 00000000000358a8  /system/bin/toybox (dirtree_handle_callback.llvm.2910373161557995379+39) (BuildId: 0cbd8b725f6e1025db298c652095d356)
+12-26 05:09:20.320  7699  7699 F DEBUG   :       #07 pc 000000000003581b  /system/bin/toybox (dirtree_recurse+430) (BuildId: 0cbd8b725f6e1025db298c652095d356)
+12-26 05:09:20.320  7699  7699 F DEBUG   :       #08 pc 0000000000035913  /system/bin/toybox (dirtree_handle_callback.llvm.2910373161557995379+146) (BuildId: 0cbd8b725f6e1025db298c652095d356)
+12-26 05:09:20.320  7699  7699 F DEBUG   :       #09 pc 000000000003581b  /system/bin/toybox (dirtree_recurse+430) (BuildId: 0cbd8b725f6e1025db298c652095d356)
+12-26 05:09:20.320  7699  7699 F DEBUG   :       #10 pc 0000000000035913  /system/bin/toybox (dirtree_handle_callback.llvm.2910373161557995379+146) (BuildId: 0cbd8b725f6e1025db298c652095d356)
+12-26 05:09:20.320  7699  7699 F DEBUG   :       #11 pc 000000000003581b  /system/bin/toybox (dirtree_recurse+430) (BuildId: 0cbd8b725f6e1025db298c652095d356)
+12-26 05:09:20.320  7699  7699 F DEBUG   :       #12 pc 0000000000035913  /system/bin/toybox (dirtree_handle_callback.llvm.2910373161557995379+146) (BuildId: 0cbd8b725f6e1025db298c652095d356)
+12-26 05:09:20.320  7699  7699 F DEBUG   :       #13 pc 000000000003581b  /system/bin/toybox (dirtree_recurse+430) (BuildId: 0cbd8b725f6e1025db298c652095d356)
+12-26 05:09:20.320  7699  7699 F DEBUG   :       #14 pc 0000000000035913  /system/bin/toybox (dirtree_handle_callback.llvm.2910373161557995379+146) (BuildId: 0cbd8b725f6e1025db298c652095d356)
+12-26 05:09:20.320  7699  7699 F DEBUG   :       #15 pc 000000000004cac1  /system/bin/toybox (grep_main+1618) (BuildId: 0cbd8b725f6e1025db298c652095d356)
+12-26 05:09:20.320  7699  7699 F DEBUG   :       #16 pc 000000000003c7c1  /system/bin/toybox (toybox_main+633) (BuildId: 0cbd8b725f6e1025db298c652095d356)
+12-26 05:09:20.320  7699  7699 F DEBUG   :       #17 pc 000000000003cd8d  /system/bin/toybox (main+94) (BuildId: 0cbd8b725f6e1025db298c652095d356)
+12-26 05:09:20.320  7699  7699 F DEBUG   :       #18 pc 0000000000057c82  /apex/com.android.runtime/lib64/bionic/libc.so (__libc_init+114) (BuildId: eb58b4d427279994f00c0e1818477e4f)
