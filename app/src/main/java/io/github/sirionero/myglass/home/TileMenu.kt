@@ -498,7 +498,8 @@ private fun lifted(menu: Menu, hands: Hands): Lift? {
     // It was held there if the list said where its field ends: the apps found, and those opened more, stay under it, and say
     // nothing. There an app of the space has its badge.
     val spaced = app.secret && tile == null && menu.field > 0f
-    val flat = from == Origin.Dock || from is Origin.In || spaced
+    // On the glass of a collection it is flat too, in every theme, as it is there.
+    val flat = from == Origin.Dock || from is Origin.In || spaced || menu.glass
     return Lift(picture, if (held) Motion.ICON_GIVES else 1f, shape, cut) { AppIcon(app, icon, badge = !spaced, flat = flat) }
 }
 
