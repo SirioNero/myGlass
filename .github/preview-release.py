@@ -8880,6 +8880,170 @@ def edit_seen():
     return f"{len(CHANGED) + 1} pictures: {', '.join(name for name, *_ in CHANGED)} and full"
 
 
+def probe():
+    """A trial: what Android gives to a listener of the notifications, and what its pages say. All in probe.txt."""
+    lines, begun = [], clock()
+    faults = []
+
+    def say(text):
+        lines.append(str(text))
+        (OUT / "probe.txt").write_text("\n".join(lines))
+
+    def told(since, more=""):
+        time.sleep(4)
+        for line in written(since, rf" myGlass *:| Friend *:| NotificationListeners *:| ManagedServices *:|{re.escape(APP)}.*died{more}").splitlines():
+            say("    " + line[line.find(": ") - 30:])
+
+    def page(name):
+        picture(name)
+        say(f"  -- {name}, in front {front()}")
+        for node in ui.dump():
+            text, about, id = node.get("text"), node.get("content-desc"), node.get("resource-id")
+            if text or about or node.get("checkable") == "true":
+                say(f"     {node.get('class', '').split('.')[-1]} id={id} text={text!r} desc={about!r} checkable={node.get('checkable')} checked={node.get('checked')} enabled={node.get('enabled')} clickable={node.get('clickable')} {node.get('bounds')}")
+
+    def act(*more):
+        since = clock()
+        adb("shell", "am", "start", "-W", "-n", f"{APP}/.search.ProbeActivity", *more)
+        return since
+
+    def part(name, run):
+        say(f"\n=== {name}")
+        try:
+            run()
+        except Exception as error:
+            say(f"  broke: {type(error).__name__}: {error}")
+            faults.append(name)
+
+    listener = f"{APP}/{APP}.search.Probe"
+
+    def access():
+        since = act("--es", "do", "page")
+        time.sleep(3)
+        page("probe-access")
+        switch = views(package="com.android.settings", checkable="true")
+        say(f"  switches: {switch}")
+        if switch:
+            touch("swipe", *centre(switch[0]) * 2, 60)
+            time.sleep(3)
+            page("probe-access-asked")
+            yes = views(resource_id="android:id/button1")
+            say(f"  button1: {yes}")
+            if yes:
+                touch("swipe", *centre(yes[0]) * 2, 60)
+                time.sleep(3)
+                page("probe-access-given")
+        told(since)
+
+    def notes():
+        since = clock()
+        adb("shell", "am", "start", "-W", "-n", f"{FRIENDLY}/.FriendActivity", "--es", "writes", "trial")
+        time.sleep(10)
+        told(since)
+        (OUT / "probe-notifications.txt").write_text(adb("shell", "dumpsys", "notification", "--noredact"))
+        say("  there: " + ", ".join(sorted(re.findall(rf"NotificationRecord\(\S+ pkg={re.escape(FRIENDLY)} \S+ id=(\d+)", (OUT / "probe-notifications.txt").read_text()))))
+        adb("shell", "cmd", "statusbar", "expand-notifications")
+        time.sleep(3)
+        picture("probe-shade")
+        adb("shell", "cmd", "statusbar", "collapse")
+        (OUT / "probe-friend.txt").write_text(written(since, r"BadParcel|OnlyHere|defus|SystemUI|NotificationService|InflationTask|RowInflater"))
+        told(act("--es", "do", "again"))
+
+    def sends():
+        for mode in (-1, 1, 3, 4):
+            touch("keyevent", "KEYCODE_HOME")
+            time.sleep(2)
+            since = act("--es", "do", "send", "--ei", "id", "12", "--ei", "mode", str(mode))
+            time.sleep(4)
+            say(f"  mode {mode}: in front {front()}: {words()}")
+            told(since, r"|Background activity (launch|start)|BAL_|balAllow")
+        touch("keyevent", "KEYCODE_HOME")
+
+    def binding():
+        for what in ("unbind", "again", "unbind", "rebind", "again"):
+            say(f"  - {what}")
+            told(act("--es", "do", what))
+        for line in ("disallow_listener", "allow_listener"):
+            since, old = clock(), running()
+            adb("shell", "cmd", "notification", line, listener)
+            say(f"  - {line}")
+            told(since)
+            say(f"  the process was {old}, and is {running()}")
+        since, old = clock(), running()
+        adb("shell", f"kill -9 {old}")
+        touch("keyevent", "KEYCODE_HOME")
+        time.sleep(15)
+        say(f"  - killed: the process was {old}, and is {running()}")
+        told(since)
+
+    def texts():
+        say(f"  the app of the messages: {adb('shell', 'cmd role get-role-holders android.app.role.SMS').strip()}")
+        since = clock()
+        say("  said: " + emulator("sms", "send", "5550101", "Ci vediamo al molo dopo la regata"))
+        emulator("sms", "send", "+390551234567", "Ho lasciato le chiavi dal fornaio")
+        emulator("sms", "send", "5550102", "Il tuo codice: 482913")
+        time.sleep(12)
+        told(since)
+        say(adb("shell", "content query --uri content://sms --projection _id:thread_id:address:date:type:body"))
+        since = act("--es", "do", "sms")
+        time.sleep(3)
+        page("probe-sms-asked")
+        yes = views(resource_id="com.android.permissioncontroller:id/permission_allow_button")
+        if yes:
+            touch("swipe", *centre(yes[0]) * 2, 60)
+            time.sleep(3)
+        told(since)
+        told(act("--es", "do", "read"))
+
+    def limited():
+        adb("shell", "cmd", "notification", "disallow_listener", listener)
+        old = running()
+        adb("shell", f"pm revoke {APP} android.permission.READ_SMS; pm clear-permission-flags {APP} android.permission.READ_SMS user-set user-fixed")
+        time.sleep(6)
+        say(f"  READ_SMS taken back: the process was {old}, and is {running()}")
+        say("  op before: " + adb("shell", f"appops get {APP} ACCESS_RESTRICTED_SETTINGS"))
+        say("  set: " + adb("shell", f"appops set {APP} ACCESS_RESTRICTED_SETTINGS deny; appops get {APP} ACCESS_RESTRICTED_SETTINGS"))
+        since = act("--es", "do", "page")
+        time.sleep(3)
+        page("probe-limited-access")
+        switch = views(package="com.android.settings", checkable="true")
+        if switch:
+            touch("swipe", *centre(switch[0]) * 2, 60)
+            time.sleep(3)
+            page("probe-limited-access-asked")
+            touch("keyevent", "KEYCODE_BACK")
+        told(since)
+        since = act("--es", "do", "sms")
+        time.sleep(3)
+        page("probe-limited-sms")
+        touch("keyevent", "KEYCODE_BACK")
+        time.sleep(2)
+        page("probe-limited-sms-after")
+        told(since)
+        say("  op after: " + adb("shell", f"appops get {APP} ACCESS_RESTRICTED_SETTINGS"))
+        adb("shell", "am", "start", "-W", "-a", "android.settings.APPLICATION_DETAILS_SETTINGS", "-d", f"package:{APP}")
+        time.sleep(3)
+        page("probe-limited-app")
+        more = find("More options")
+        if more:
+            touch("swipe", *centre(more) * 2, 60)
+            time.sleep(2)
+            page("probe-limited-more")
+            allow = find("Allow restricted settings")
+            if allow:
+                touch("swipe", *centre(allow) * 2, 60)
+                time.sleep(3)
+                page("probe-limited-allowed")
+        say("  op at the end: " + adb("shell", f"appops get {APP} ACCESS_RESTRICTED_SETTINGS"))
+
+    before = running()
+    for name, run in (("the access", access), ("notifications", notes), ("sending", sends), ("binding", binding), ("text messages", texts), ("limited", limited)):
+        part(name, run)
+    say(f"\nthe process was {before}, and is {running()}")
+    if faults:
+        raise Unseen(f"broke in {', '.join(faults)}")
+
+
 def group(name, *ready):
     """Where a group begins in STEPS: its name, and what gets a newly installed myGlass ready for its checks."""
     return name, ready
@@ -9082,6 +9246,8 @@ STEPS = [
     ("photo-home", "with a dark photo behind the light theme it opens on the same Home, over the same photo, and nothing on it is a light sheet", lambda: published_home(no_light_sheet)),
     ("photo-settings", "there too all that the published version had saved is there with the same values", published_settings),
     ("photo-used", "the list of the apps, the search, the menus, a folder, the Home while it is changed and Aspetto open there one after the other, and the gesture of Back leaves each", photo_used),
+    group("probe", OPENED, A_FRIEND),
+    ("probe", "a trial of what Android gives to a listener of the notifications", probe),
 ]
 
 
