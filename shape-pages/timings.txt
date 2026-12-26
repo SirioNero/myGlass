@@ -1,0 +1,10 @@
+shape-pages
+     88 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     13 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     25 s  before its checks, a widget of another app is put on the Home
+     86 s  shape-pages
+    114 s  shape-memory
+     55 s  shape-restart
+      4 s  the logs, at the end
+    322 s  all of shape-pages: 878 s before the 1200 s after which no other check starts

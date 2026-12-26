@@ -1,0 +1,155 @@
+--- apps-asks-widget, in front com.w2sv.wifiwidget
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+androidx.compose.ui.platform.ComposeView [0, 0, 1080, 2400]
+android.view.View [0, 0, 1080, 2400]
+android.view.View [0, 0, 1080, 2400]
+android.view.View [0, 0, 1080, 2400]
+android.view.View [0, 0, 1080, 2400]
+android.widget.ScrollView [0, 0, 1080, 1954]
+android.view.View [300, 173, 781, 558]
+android.view.View [404, 173, 677, 446]
+android.widget.TextView [300, 451, 781, 558] 'Location access'
+android.widget.TextView [63, 621, 1017, 810] 'To display your Wi-Fi network name (SSID) and access point identifier (BSSID), WiFi Widget requires location access.'
+android.view.View [63, 889, 1017, 1114]
+android.widget.TextView [158, 889, 536, 952] 'Why is it necessary?'
+android.widget.TextView [158, 955, 1017, 1114] "Wi-Fi network names and access point identifiers can reveal a device's approximate location. That's why Android protects access to this information."
+android.view.View [63, 1161, 1017, 1386]
+android.widget.TextView [158, 1161, 529, 1224] 'Background updates'
+android.widget.TextView [158, 1227, 1017, 1386] "Allow background location access to keep your Wi-Fi network details up to date on the widget, even when the app isn't open."
+android.view.View [63, 1433, 1017, 1711]
+android.widget.TextView [158, 1433, 382, 1496] 'Your privacy'
+android.widget.TextView [158, 1499, 1017, 1711] "WiFi Widget uses location permission exclusively to display network information. It doesn't use this permission to track or share your physical location.\nRead our privacy policy"
+android.view.View [0, 1954, 1080, 2400]
+android.view.View [63, 1970, 1017, 2091]
+android.widget.TextView [148, 1996, 723, 2049] 'Background location access available'
+android.view.View [63, 2091, 1017, 2238] clickable
+android.view.View [343, 2102, 738, 2228]
+android.widget.TextView [343, 2138, 738, 2191] 'Continue to WiFi Widget'
+android.widget.Button [63, 2091, 1017, 2238]
+android.widget.TextView [284, 2259, 796, 2305] 'You can change this later in the app.'
+--- apps-asks-widget, in front com.w2sv.wifiwidget
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+androidx.compose.ui.platform.ComposeView [0, 0, 1080, 2400]
+android.view.View [0, 0, 1080, 2400]
+android.view.View [0, 0, 1080, 2400]
+android.view.View [0, 0, 1080, 2400]
+android.view.View [0, 0, 1080, 2400]
+android.view.View [42, 325, 1038, 472] clickable
+android.widget.TextView [493, 372, 671, 425] 'Pin Widget'
+android.widget.Button [42, 325, 1038, 472]
+android.view.View [42, 493, 1038, 640] clickable
+android.widget.TextView [504, 540, 661, 593] 'Configure'
+android.widget.Button [42, 493, 1038, 640]
+android.widget.TextView [42, 698, 313, 782] 'WiFi Status'
+android.widget.TextView [42, 782, 448, 828] 'Live Wi-Fi connection details'
+android.view.View [42, 1012, 1038, 2400] scrollable
+android.view.View [42, 1012, 1038, 1159] clickable
+android.widget.TextView [84, 1054, 449, 1117] 'SSID'
+android.view.View [449, 1023, 996, 1149]
+android.widget.TextView [449, 1054, 685, 1117] 'AndroidWifi'
+android.view.View [42, 1164, 1038, 1311] clickable
+android.widget.TextView [84, 1206, 449, 1269] 'BSSID'
+android.view.View [449, 1175, 996, 1301]
+android.widget.TextView [449, 1206, 820, 1269] '02:15:b2:00:00:01'
+android.view.View [42, 1316, 1038, 1477] clickable
+android.widget.TextView [84, 1342, 449, 1423] 'IPSiteLocal 1'
+android.view.View [449, 1334, 996, 1460]
+android.widget.TextView [449, 1342, 636, 1405] '10.0.2.16'
+android.widget.TextView [449, 1405, 750, 1451] '/24 • 255.255.255.0'
+android.view.View [42, 1482, 1038, 1643] clickable
+android.widget.TextView [84, 1508, 449, 1589] 'IPSiteLocal 2'
+android.view.View [449, 1500, 996, 1626]
+android.widget.TextView [449, 1508, 976, 1571] 'fec0::789b:895d:8afe:1ec9'
+android.widget.TextView [449, 1571, 505, 1617] '/64'
+android.view.View [42, 1648, 1038, 1809] clickable
+android.widget.TextView [84, 1674, 449, 1755] 'IPSiteLocal 3'
+android.view.View [449, 1666, 996, 1792]
+android.widget.TextView [449, 1674, 964, 1737] 'fec0::a455:11fe:9d4a:7fd5'
+android.widget.TextView [449, 1737, 505, 1783] '/64'
+android.view.View [42, 1814, 1038, 1975] clickable
+android.widget.TextView [84, 1840, 449, 1921] 'IPLinkLocal'
+android.view.View [449, 1832, 996, 1958]
+android.widget.TextView [449, 1840, 975, 1903] 'fe80::337a:33ca:d2cb:5f50'
+android.widget.TextView [449, 1903, 505, 1949] '/64'
+android.view.View [42, 1980, 1038, 2127] clickable
+android.widget.TextView [84, 2013, 449, 2094] 'IPPublic'
+android.view.View [449, 1982, 996, 2108]
+android.widget.TextView [449, 2013, 714, 2076] '52.165.95.93'
+android.view.View [42, 2132, 1038, 2279] clickable
+android.widget.TextView [84, 2174, 449, 2237] 'Frequency'
+android.view.View [449, 2143, 996, 2269]
+android.widget.TextView [449, 2174, 648, 2237] '2437 MHz'
+android.view.View [42, 2284, 1038, 2400] clickable
+android.widget.TextView [84, 2326, 449, 2389] 'Channel'
+android.view.View [449, 2295, 996, 2400]
+android.widget.TextView [449, 2326, 474, 2389] '6'
+android.view.View [42, 860, 1038, 1007] clickable
+android.view.View [58, 871, 184, 997]
+android.view.View [190, 871, 396, 997]
+android.widget.TextView [190, 902, 396, 965] 'Connected'
+android.view.View [0, 0, 1080, 304]
+android.view.View [0, 136, 1080, 304]
+android.view.View [12, 158, 138, 284] clickable
+android.view.View [43, 189, 106, 252] 'Open navigation drawer'
+android.widget.Button [22, 168, 127, 273]
+android.view.View [148, 157, 458, 283]
+android.widget.TextView [148, 178, 458, 262] 'WiFi Widget'
+--- apps-asks-shortcut, in front org.fossify.notes
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+org.fossify.notes:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+org.fossify.notes:id/main_coordinator [0, 0, 1080, 2400]
+org.fossify.notes:id/main_appbar [0, 0, 1080, 304]
+org.fossify.notes:id/main_toolbar [0, 136, 1080, 304]
+androidx.appcompat.widget.LinearLayoutCompat [721, 146, 1080, 293]
+org.fossify.notes:id/open_search [721, 156, 848, 282] clickable 'Search'
+org.fossify.notes:id/new_note [848, 156, 975, 282] clickable 'Create a new note'
+android.widget.ImageView [975, 156, 1080, 282] clickable 'More options'
+org.fossify.notes:id/main_linear_layout [0, 304, 1080, 2400]
+org.fossify.notes:id/view_pager [0, 304, 1080, 2400]
+org.fossify.notes:id/note_fragment_holder [0, 304, 1080, 2274]
+org.fossify.notes:id/notes_scrollview [0, 304, 1080, 2274]
+org.fossify.notes:id/notes_relative_layout [0, 304, 1080, 2274]
+org.fossify.notes:id/text_note_view [0, 304, 1080, 2274] clickable 'Insert text here'
+--- apps-asks-shortcut, in front org.fossify.notes
+android.widget.FrameLayout [539, 261, 1054, 1311]
+android.widget.FrameLayout [539, 261, 1054, 1311]
+android.widget.ListView [539, 282, 1054, 1290]
+android.widget.LinearLayout [539, 282, 1054, 408]
+org.fossify.notes:id/content [539, 282, 1054, 408]
+android.widget.RelativeLayout [581, 316, 1012, 373]
+org.fossify.notes:id/title [581, 316, 1012, 373] 'Share'
+android.widget.LinearLayout [539, 408, 1054, 534]
+org.fossify.notes:id/content [539, 408, 1054, 534]
+android.widget.RelativeLayout [581, 442, 1012, 499]
+org.fossify.notes:id/title [581, 442, 1012, 499] 'Create shortcut'
+android.widget.LinearLayout [539, 534, 1054, 660]
+org.fossify.notes:id/content [539, 534, 1054, 660]
+android.widget.RelativeLayout [581, 568, 1012, 625]
+org.fossify.notes:id/title [581, 568, 1012, 625] 'Lock note'
+android.widget.LinearLayout [539, 660, 1054, 786]
+org.fossify.notes:id/content [539, 660, 1054, 786]
+android.widget.RelativeLayout [581, 694, 1012, 751]
+org.fossify.notes:id/title [581, 694, 1012, 751] 'Open file'
+android.widget.LinearLayout [539, 786, 1054, 912]
+org.fossify.notes:id/content [539, 786, 1054, 912]
+android.widget.RelativeLayout [581, 820, 1012, 877]
+org.fossify.notes:id/title [581, 820, 1012, 877] 'Export as file'
+android.widget.LinearLayout [539, 912, 1054, 1038]
+org.fossify.notes:id/content [539, 912, 1054, 1038]
+android.widget.RelativeLayout [581, 946, 1012, 1003]
+org.fossify.notes:id/title [581, 946, 1012, 1003] 'Print'
+android.widget.LinearLayout [539, 1038, 1054, 1164]
+org.fossify.notes:id/content [539, 1038, 1054, 1164]
+android.widget.RelativeLayout [581, 1072, 1012, 1129]
+org.fossify.notes:id/title [581, 1072, 1012, 1129] 'Settings'
+android.widget.LinearLayout [539, 1164, 1054, 1290]
+org.fossify.notes:id/content [539, 1164, 1054, 1290]
+android.widget.RelativeLayout [581, 1198, 1012, 1255]
+org.fossify.notes:id/title [581, 1198, 1012, 1255] 'About'
