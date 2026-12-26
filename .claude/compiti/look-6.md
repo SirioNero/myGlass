@@ -252,7 +252,9 @@ schermo è già in `main` (a91bd228): si unisce `origin/main` prima delle ultime
   lì è bianco su quasi bianco), e un widget di un'altra app che tiene la sua lastra finché un dito ne prova la misura, com'è già per quelli
   di myGlass. Se una delle due costa più di qualche riga si lascia, e si scrive.
 - I due consigli della scheda del telefono stanno bene nel gruppo chiuso: sono consigli, non cose da fare.
-- L'alone sopra i risultati della ricerca e il tasto «Fine» della prima volta restano in `estetica.md`.
+- L'alone dei nomi nella ricerca si fa quando si uniscono i tre rami, come è scritto qui sotto; il tasto «Fine» della prima volta resta in
+  `estetica.md`. Il puntino di R2 è lo stesso del direttore artistico: col pomello di 12 dp se ne va, e se ne resta un filo non si disegna la
+  parte accesa a zero.
 
 ## Riunire i tre rami (`feature/small-things`)
 
@@ -264,9 +266,10 @@ vanno guardati, non copiati a occhi chiusi, perché i rami sono andati avanti.
 
 - **`undo` con `small-looks`.** `home/SizeFrame.kt`: resta la riga di `undo`, con `roundOf(tile, apart)`, e la loro `roundOf` riceve quanto
   sta fuori la cornice (`APART`, o `ARC_APART` per gli archi): un widget di un'altra app ha il raggio di `guestRound`. Nello script della
-  Preview `along(box, inside, bend)`: i punti sono `along(box, 2, drawn_in + 5)`, gli archi `along(box, 5, drawn_in + 2)`. **Git non lo
+  Preview `along(box, inside, bend)`: i punti sono `along(box, 7 - APART, drawn_in + APART)` (`APART` è 4 dopo le correzioni di `undo`), gli archi
+  `along(box, 5, drawn_in + 2)`. **Git non lo
   segnala**: in `home/TileMenu.kt` il buco nell'ombra attorno al widget di un'altra app (`lit`) deve prendere `guestRound`, e non 30 dp.
-- **Con `dark-veil`** (che allora è in `main`): `SizeFrame.kt`, le costanti (`APART` è 5, da `undo`; il filo lì si chiama `FRAME_LINE`) e gli
+- **Con `dark-veil`** (che allora è in `main`): `SizeFrame.kt`, le costanti (`APART` è quello di `undo`; il filo lì si chiama `FRAME_LINE`) e gli
   import; `ui/LookScreen.kt`, gli import; tre punti di `home/GuestTile.kt`: la lastra dietro un widget nasce dal `Veil`, col raggio di
   `guestRound` e con la fascia che si perde (`Tone.lost`).
 - **Con la ricerca** (che è in `main`): `CLAUDE.md` e `preview.yml`; con le fonti, se ci sono già, anche `preview-release.py`. L'alone dei
