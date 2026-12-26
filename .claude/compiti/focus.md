@@ -1032,6 +1032,19 @@ tutte, come le propone.
 - Dopo le correzioni si rifanno le sue prove, che sono in `/tmp/claude-0/s/152947695241/scratchpad/review/ft-work/`: un «Cerca» solo in ogni fotogramma, zero
   ricomposizioni sotto il dito.
 
+**Come si unisce la tappa 2 agli altri rami** (provato con `git merge-tree`, 26 dicembre, 04:45 UTC). Con `main`, «Gli occhi» e «Le icone» quasi niente; il
+resto lo fa chi arriva per secondo:
+
+- **`feature/undo`, o `feature/small-things` che lo porta.** `home/Library.kt`: resta `UnderField(sheet, travel, …)`, e il campo dietro cui sale l'elenco lo dice
+  il viaggio: `AllApps(sheet, apps, grid, iconSize, cols, hands, travel::end)`, e così `field` in `ListedApp`. `home/OpenFolder.kt`: solo gli import, resta
+  `myGlass` e vanno via `GlassLook` e `hexToArgb`. `home/TileMenu.kt`: vince il `MenuCard` di `undo`, con in più `from: Int? = null` nelle due versioni: dove
+  un menu non è di qualcosa della Home (`around` nullo) e `from` c'è, comincia lì, o a `screen.width - wide - from` dove si legge da destra.
+- **`feature/search-house`**: `CLAUDE.md`, e in `search/Results.kt` il blocco della casa con `lit` al posto di `pressed`. Le righe della casa prendono la
+  regola unica della riga accesa (A3).
+- **`feature/search-messages`**: `search/Results.kt`, lo stesso `lit`. Lo stato dell'elenco di quello che si trova ora è di `SearchResults`: il parametro
+  `kept` e il `found` di `Library.kt` se ne vanno. Nei suoi controlli la pagina «Ricerca» si apre con `where_to_look()`, perché con qualcosa di scritto il segno
+  in fondo al campo non c'è.
+
 **Da provare sul telefono, tappa 2** (dalla consegna; tra parentesi il numero che la cambia, per chi sviluppa):
 1. «Cerca» toccata più volte: il tasto si vede salire, o sembra una fila di tasti fermi? (`Motion.Settle`: fino a 41 dp per fotogramma a 120
    Hz; adesso ha una molla sua, 1/300, che ne fa 37; con 1/260 ne farebbe 34.)
