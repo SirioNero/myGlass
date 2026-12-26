@@ -605,3 +605,24 @@ il suo posto (364fff0b). Di E2 è fatto quello che tocca la ricerca: campo e riq
     può comparire prima, `Motion.FIELD_NEAR` da 0,85 a 0,75.
 46. **In inglese, coi caratteri al 150%**, le ultime lettere della scritta e il segno in fondo si toccano per un tratto breve, da 0,55 a
     0,60 della strada, quando il segno è ancora sotto il 16%: contato, non visto in una foto.
+
+## 10. Dalla revisione della 0.6.0 (26 dicembre 2026), per dopo
+
+Il direttore artistico ha messo la 0.6.0 accanto alla 0.5.0 (fogli in `scratchpad/art-06/sheets/` di quella sessione). Prima
+della versione si corregge solo la riga del web, che ha di nuovo «Sul web» quando non è la prima del vetro (`chore/before-0.6.0`).
+Il resto è qui:
+
+47. **L'Orologio dell'emulatore sopra una foto scura è una tessera bianca** (`turned-light-dark.png`, `laid-home-light-dark.png`,
+    `veil-dark`, `follow-*`, e quattro foto su dieci del README): dalla 0.6.0 un disco vecchio col bordo di un colore solo riempie
+    la forma (`discOf`, 7d19b81d), e il suo anello bianco sottile diventa la tessera. Su una Home scura è la cosa più chiara.
+    Proposta: un disco con un anello sottile (fino a 0,12 del raggio) e neutro (saturazione sotto 0,15), attorno a un colore
+    lontano più di 60 livelli, resta sulla placca come nella 0.5.0. Si fa solo provandolo prima e dopo sulle 285 icone vecchie
+    vere, in ogni forma, come 7d19b81d («nessuna peggiora» su 21 e 31 che cambiavano): quelle icone non sono in questa sessione.
+    Sul telefono dell'utente l'Orologio di GrapheneOS è adattivo, e questo non succede.
+48. **La pagina Widget sulla Home girata** (`turned-light-dark-gallery.png`): l'anteprima di Oggi ha il giorno nell'accento, che
+    sulla Home è bianco: l'accento del giorno e della data va deciso con `stand.ofHome`, come sulla Home.
+49. **La scheda di Monokai in Aspetto**: le due lastre grigie dietro anello e giorno sono quelle della Home, ma in piccolo pesano.
+    Da guardare sul telefono prima di cambiarle.
+50. **Da guardare sul telefono**: il cambio di tema di «Segui il telefono» (in `follow-evening-1` c'è ancora quello del giorno: se
+    arriva tardi o con un lampo), «Cerca» che diventa campo a metà strada, la lampada dietro «Cerca» con la luminosità vera, il
+    quadrante scuro a 0,80 sui temi chiari.
