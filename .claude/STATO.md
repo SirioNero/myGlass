@@ -5,6 +5,11 @@ vero: la storia sta in git.
 
 ## Da dove si riparte
 
+**26 dicembre, 10:30 UTC: il coordinamento è passato alla sessione «myGlass su Obtainium»** (quella che firma i commit con
+`session_01SncfSqMVNNtWnfrpkCmHxP`): la sessione di prima si è fermata dopo l'uscita della 0.5.0, e i suoi Workflow non si possono
+riprendere da qui. L'utente ha chiesto di arrivare alla 0.6.0. Un coordinatore alla volta: chi riprende guarda prima chi ha scritto
+gli ultimi commit.
+
 L'utente lavora "in ultracode": più agenti insieme (strumento Workflow), ogni lavoro riletto da chi non l'ha scritto prima di
 entrare in `main`. A ogni agente si danno `.claude/compiti/comune.md` e il suo compito; le righe di attribuzione dei commit
 sono quelle della sessione del coordinatore. Il limite d'uso dell'abbonamento è già scattato due volte (24 dicembre) e ha
