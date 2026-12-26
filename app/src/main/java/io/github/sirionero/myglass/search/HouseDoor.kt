@@ -65,6 +65,8 @@ internal class SourceDoor(private val context: Context, private val app: Signed,
 
     private suspend fun <T> ask(on: CoroutineDispatcher, what: (ContentProviderClient) -> T?): T? = withContext(on) {
         try {
+            // Not even its process is started for an app that it is not any more; and once it is there, it is looked at again.
+            if (!still()) return@withContext null.also { gone() }
             // An unstable one: if the process of the other app dies meanwhile, this one does not die with it.
             val source = context.contentResolver.acquireUnstableContentProviderClient(authority)
             source.use { if (it != null && still()) what(it) else null.also { gone() } }
