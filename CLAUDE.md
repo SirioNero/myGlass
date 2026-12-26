@@ -1427,7 +1427,9 @@ Difetti noti:
       dell'emulatore arriva tardi; e scende dove non c'era la tastiera, vedi sotto), `focus-closed` (a ricerca chiusa si
       disegnano solo i vetri della Home, mentre la luce segue un telefono che si gira: lo gira `adb emu sensor`, e l'elenco
       col suo campo, che ci sono sempre, non disegnano niente), `focus-unmoved` (con "Rimuovi animazioni", com'è l'emulatore,
-      in ogni foto c'è il tasto o c'è il campo, e niente tra i due).
+      il telefono si fotografa da sé mentre la ricerca si apre e si chiude, da prima del tocco: in ogni foto c'è il tasto o c'è
+      il campo, e niente tra i due). Visti cadere su un ramo di prova, ognuno per il suo difetto: il vetro del dock ridisegnato
+      a ogni passo, l'elenco che si disegna anche a ricerca chiusa, la strada che c'è anche con "Rimuovi animazioni".
     - `sources`, quello che la ricerca trova delle altre app, con l'amica: `music-files` (la musica accesa da sola nella
       pagina "Ricerca", che dice del permesso solo finché manca, `music-files-page.png`, passando dalla pagina di Android: una
       canzone scritta dallo script si trova da chi l'ha fatta, con la copertina, sta sopra la riga del web, al più tardi la
