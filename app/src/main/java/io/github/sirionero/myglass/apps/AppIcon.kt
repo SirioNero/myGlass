@@ -59,9 +59,10 @@ import io.github.sirionero.myglass.ui.squircle
 /**
  * An app as the theme draws it: its own icon with a lit edge, or its drawing on a pane of glass; in the shape the user chose.
  * What an app asked to have on the Home is drawn in the same way, with the [badge] of its app on it: it is part of the
- * picture, and nothing more to lay out or to draw. [flat] is one on a pane, or on the plane of a page: there it has no
- * glass of its own and casts no shadow. Who draws a pane with glass() and puts an icon on it says so. [seen] is as in
- * [Named], and counts for the tile that one of glass has when it is flat: in a folder that is closed there is none.
+ * picture, and nothing more to lay out or to draw. Without it is one in the menu of its app, where a picture with an outline
+ * of its own lies without a plate. [flat] is one on a pane, or on the plane of a page: there it has no glass of its own and
+ * casts no shadow. Who draws a pane with glass() and puts an icon on it says so. [seen] is as in [Named], and counts for the
+ * tile that one of glass has when it is flat: in a folder that is closed there is none.
  */
 @Composable
 fun AppIcon(

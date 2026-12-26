@@ -529,12 +529,10 @@ E quello che si è visto con le app vere di F-Droid nell'emulatore (gruppo `apps
     `Tone` in `guest/Guest.kt`.
 21. **La lastra dietro un widget di una cella** sembra una botte: alta e con gli angoli da 32 dp su 80 di larghezza. Raggio al massimo 22
     dp (`paneBehind` in `home/GuestTile.kt`).
-22. **Il distintivo su un'icona del suo stesso colore** sembra un pezzo che manca: il filo sotto (`IconArt.badged`) è scuro anche dove
-    l'icona è scura. Bianco al 40% dove intorno è scuro, com'è ora dove è chiaro. E quello di un'azione copre il suo disegno
-    («Queue» di AntennaPod).
+22. Fatto in `feature/real-apps-fixes` (acbaa6f3, 518efd58): il filo attorno a un distintivo è chiaro o scuro, quello che si vede di più
+    sul colore del suo bordo; e il segno di un'azione gli sta accanto e non sotto, della stessa grandezza in tutte.
 23. **Nella pagina «Dalle tue app»**: l'icona di un'app che non è nell'elenco ha la forma di Android e non quella scelta
     (`guest/Offers.kt`), e le anteprime che sono un'immagine hanno gli spigoli vivi, mentre sulla Home il widget li avrà tondi.
-24. **Sotto Chiaro qualche icona vecchia sta su una placca scura senza bisogno** (6 o 7 su 207: AudioMeter, DSC Auto Rename, Simple
-    Accounting…): si leggerebbe anche sulla bianca. In `Plates.under` (`theme/Plates.kt`) deve staccarsi il 25% del disegno, un numero nato
-    per la placca scura (l'orologio di Android ne ha 0,31): sulla chiara basta il 6%, `val enough = if (light) 0.06 else 0.25`. Restano
-    sulla scura quelle bianche su niente. Provato sulle icone, non nell'app; i test di `PlatesTest` restano veri.
+24. Fatto in `feature/real-apps-fixes` (56fcdbb9, df5ea111): sotto un tema chiaro un'icona vecchia va sulla placca scura solo se sulla
+    bianca non si legge (il 6% del disegno e non un quarto): 8 delle 11 che ci stavano sono tornate sulla bianca. E la placca è la stessa
+    in ogni grandezza.

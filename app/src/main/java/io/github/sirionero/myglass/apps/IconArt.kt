@@ -595,7 +595,7 @@ object IconArt {
     /** And how much of it is left without its rim. */
     private const val RIMLESS = 0.955f
 
-    /** An old icon is looked at this large to know what it is: as large as the finest that Android has of it. */
+    /** An icon is looked at this large to know what it is, and where its drawing is: as large as the finest that Android has of an old one. */
     private const val LOOKED = 192
 
     /** How large the drawings of the others are on glass, at the most, as a part of its side: so is that of a tile, and what is [pictured]. */

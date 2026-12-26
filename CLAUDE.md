@@ -338,12 +338,16 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     Android non mette limiti a quello che un'app dice di una scorciatoia: qui il nome sotto l'icona è di 60 segni al più,
     quello lungo e il messaggio di una spenta di 200, su una riga sola (`said` in `Pin.kt`). Per chi non vede, sulla Home
     si chiama "nome, app" (`AppEntry.said` in `home/Pinned.kt`): è così che la conoscono anche i controlli della Preview.
-  - Il disegno: quello che dà Android, tenuto com'è prima di ogni tema (`Flat`: un'icona adattiva su tutte le 108 unità,
-    da tagliare a ogni forma), e disegnato da `IconArt` come ogni icona, anche di vetro. Il distintivo è l'icona
-    dell'app, piccola in basso a destra e nella stessa forma, dentro l'immagine (`IconArt.badged`, `IconShape.badge`): non
-    un nodo in più. Sta tutto dentro l'icona, a 0,035 del lato dal bordo in ogni forma (`BadgeTest`), e le lascia il
-    contorno delle altre: a colori ha sotto un velo scuro, o bianco su bianco si perderebbe; di vetro è una tessera piena
-    del colore del disegno, e il disegno dell'app è un vuoto. Una che la sua app ha spento è sbiadita, e un tocco dice
+  - Il disegno: quello che dà Android, tenuto com'è prima di ogni tema (`Flat`: un'icona adattiva su tutte le 108 unità, da
+    tagliare a ogni forma), e disegnato da `IconArt` come ogni icona, anche di vetro. Il distintivo è l'icona dell'app,
+    piccola in basso a destra e nella stessa forma, dentro l'immagine (`IconArt.badged`, `IconShape.badge`): non un nodo in
+    più. Sta tutto dentro l'icona, a 0,035 del lato dal bordo in ogni forma (`BadgeTest`), e le lascia il contorno delle
+    altre: a colori ha attorno un filo, chiaro o scuro, quello che si vede di più sul colore del suo bordo (`hairAround`), o
+    su un'icona dello stesso colore sembrerebbe un pezzo che manca; di vetro è una tessera piena del colore del disegno, e
+    il disegno dell'app è un vuoto. Il segno di un'azione gli sta accanto, e non sotto (`asideOf` in `apps/Sign.kt`, pura,
+    con test): un po' più in su e a sinistra, lungo al più 0,38 del lato. Così tutti, anche quelli a cui il distintivo non
+    copriva niente, o due azioni di un'app una accanto all'altra sarebbero di due grandezze. Un'immagine, e il marchio di un
+    sito, che è più grande di un segno, hanno il distintivo sopra. Una che la sua app ha spento è sbiadita, e un tocco dice
     perché. Un disegno che Android non ha potuto dare (un profilo appena chiuso, una Home che non è più quella del telefono)
     non è una scorciatoia senza disegno: resta quello di prima, e alla prossima occhiata si chiede di nuovo (`flat` dà un
     `Result`). Uno dato solo per indirizzo non si chiede mai (`pictureBy` in `Pin.kt`): Android lo leggerebbe intero dentro
@@ -381,9 +385,10 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     nel loro colore: lo è un'icona con lo strato monocromatico, o con un disegno di un colore solo su un fondo bianco o
     grigio, come Android chiede alle azioni, o su niente se è tutto di un nero, un bianco o un grigio (`signOf` in
     `apps/Sign.kt`, pura, con test; `Pins.sign`). Dove il fondo finisce, un disco ha la sua ombra, che non è disegno. Le altre,
-    e quelle in dubbio, sono un'immagine (un contatto, una conversazione): l'icona di sempre a 24 dp, piatta
-    (`AppIcon(flat = true)`), attorno allo stesso centro. La colonna è di 20 dp in ogni riga, anche prima che ci sia qualcosa
-    dentro.
+    e quelle in dubbio, sono un'immagine (un contatto, una conversazione): l'icona a 24 dp, piatta (`AppIcon` senza `badge` e
+    con `flat`), attorno allo stesso centro. Una vecchia col suo contorno lì è intera e senza placca, che a quella grandezza le
+    toglierebbe un quarto: ce l'ha solo se sul menu si perderebbe (`bare` in `IconArt`). La colonna è di 20 dp in ogni riga,
+    anche prima che ci sia qualcosa dentro.
   - "Tutto in un file" porta la chiave e basta. Dove Android non ce l'ha non lascia buchi, è contata a parte dalle app
     (`pinsLost`), e la risposta dice quante non sono arrivate e che si rimettono dalla loro app, non che è tutto come
     nella copia. Quelle che Android ha, o darebbe (le azioni scritte nel manifest di un'app che c'è), tornano al loro
@@ -397,34 +402,46 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     con test): a quella del telefono una vecchia, che è di 48 dp, sarebbe stirata e sfocata. Né alla più fine che c'è:
     rimpicciolita più di due volte un'icona della ricerca o un distintivo escono seghettati.
   - Una adattiva tiene i suoi colori fino al bordo. Una vecchia, un disegno con un contorno suo, è a 0,72 del lato su una
-    placca (`theme/Plates.kt`, pura, con test): bianca in un tema chiaro, una tinta scura del suo vetro in uno scuro, che
-    il file può dire (`plate`, `docs/THEMES.md`) e che si distingue dal pannello di una cartella aperta, un'altra ancora su
-    una Home girata, più chiara del dock che c'è lì. Dove meno di un quarto del disegno stacca, e dalla parte giusta (il nero
-    sta a quasi 2:1 da un grigio scuro, e lì si perde), la placca è quella opposta. Da una bianca stacca chi è a 1,5:1, da
-    una scura chi è a 2:1: un blu o un rosso su cui si legge il bianco lì non si perde, ma è spento.
-    Cambiato il tema resta com'era finché non è pronta sulla placca nuova, sulla Home e nei widget: non se ne va e torna.
+    placca (`theme/Plates.kt`, pura, con test): bianca in un tema chiaro, una tinta scura del suo vetro in uno scuro, che il
+    file può dire (`plate`, `docs/THEMES.md`) e che si distingue dal pannello di una cartella aperta, un'altra ancora su una
+    Home girata, più chiara del dock che c'è lì. La placca è quella opposta dove su quella di sempre il disegno si perde. Da
+    una bianca stacca chi è a 1,5:1, e bastano poche linee, il 6% del disegno. Da una scura chi è a 2:1 e più chiaro di lei
+    (il nero le sta a quasi 2:1, e lì si perde), e ne serve un quarto: un blu o un rosso su cui si legge il bianco lì non si
+    perde, ma è spento. Cambiato il tema resta com'era finché non è pronta sulla placca nuova, sulla Home e nei widget: non
+    se ne va e torna.
   - Una vecchia che è già una tessera o un disco di un colore solo non ha placca: il suo colore arriva fino al bordo, e il
-    disegno è un quinto più grande (`ownTile` in `apps/Ground.kt`, pura, con test). Non se ha un buco (`noHoles`): un anello, o
-    un disco col disegno tagliato fuori, diventerebbe una tessera vuota.
+    disegno è un quinto più grande (`ownTile` in `apps/Ground.kt`, pura, con test); in una forma tonda solo se ci sta intero
+    (`largestIn`), o la coda di un animale resterebbe fuori. Non se ha un buco (`noHoles`): un anello, o un disco col
+    disegno tagliato fuori, diventerebbe una tessera vuota.
   - Nemmeno una tessera di più colori, sfumata, con una cornice, un'immagine (`fullTile`, lì accanto), o sarebbe una tessera
-    nella tessera: riempie la forma, e la riga che ha sul bordo resta fuori (`FULL`). Una forma tonda le taglierebbe gli angoli
-    del disegno: lì è più piccola (`FULL_ROUND`), e ogni suo lato, se non ci arriva un disegno, va avanti fino al bordo
-    (`goneOn`). Un disco, una figura, un foglio, una cornice vuota hanno un contorno loro, e stanno sulla placca. Cos'è
-    un'icona si guarda sempre in una grandezza sola (`LOOKED`), o sarebbe una tessera sulla Home e una figura nella ricerca. Di
-    285 vecchie di app di F-Droid (25 dicembre 2026) 76 sono tessere di un colore, 61 di più colori, e 148 stanno su una
-    placca; tra le icone dell'emulatore non ce n'è nessuna.
+    nella tessera: riempie la forma, e la riga che ha sul bordo resta fuori (`FULL`). Dove i suoi quattro lati possono
+    andare avanti (`FullTile.even`) è un po' più piccola della forma (`FULL_EVEN`), e gli angoli non le tolgono niente. Una
+    forma tonda le taglierebbe gli angoli del disegno: lì è più piccola (`FULL_ROUND`), e ogni suo lato, se non ci arriva un
+    disegno, va avanti fino al bordo (`goneOn`), anche con due o tre fasce di colore e con gli angoli tondi che ha.
+  - Un disco con l'orlo di un colore solo riempie la forma anche lui (`discOf`, lì accanto; `lay` in `IconArt`): il colore
+    va avanti, e la riga e l'ombra che ha attorno no. Uno con l'orlo di tanti colori, come una foto tonda, lo fa solo dove
+    la forma è un cerchio. Una figura, un foglio, una cornice vuota hanno un contorno loro, e stanno sulla placca.
+  - Cos'è un'icona, su che placca sta e cosa c'è disegnato si guarda sempre in una grandezza sola (`LOOKED`), o sarebbe una
+    tessera sulla Home e una figura nella ricerca. Di 285 vecchie di app di F-Droid (25 dicembre 2026) 76 sono tessere di un
+    colore, 61 di più colori, 21 dischi (31 con le icone tonde), e 127 stanno su una placca; tra le icone dell'emulatore non
+    ce n'è nessuna. Una regola nuova si guarda su tutte, prima e dopo, in ogni forma: quasi ognuna ne sistema molte e ne
+    rovina una o due.
   - Di vetro è il disegno solo: lo strato monocromatico, o quello che si stacca dal fondo dell'icona (`cutOut`, con test),
     punto per punto, perché un fondo può essere sfumato. In due livelli, c'è o non c'è, e a 0,30 quello che sta sotto i
-    dettagli: in un colore solo una scala di grigi è una macchia. Dove di un'icona senza fondo si stacca più del 70% il suo
-    colore più presente è quello del disegno, su una tessera sfumata o di tanti colori: il disegno è l'altra parte, o l'icona
-    sarebbe un quadrato bianco vuoto. I dettagli contano dal 2%, gli occhi di un robot o una parola su una tessera; sotto il 5%
-    solo se stanno dentro il contorno e insieme (`isDrawing`), o sono le briciole di un'icona vecchia. Se quello che si stacca
-    dal fondo è un blocco solo, pieno e di un colore, come un foglio con le sue righe, si cercano dentro di lui (`onBlock`).
-    Quello che è largo un punto solo se ne va (`settled`), ma non da un'icona piccola, dove lo sono le lancette di un orologio,
-    né dove è più di un ottavo dei dettagli (`cleared`): righe scritte su un foglio, una ragnatela. Un disegno che arriva ai
-    bordi, come le colline della Galleria, ha con sé il suo fondo: è un quadretto in mezzo al vetro, grande come i disegni
-    delle altre (`pictured`). Quello di una tessera vecchia è intero, e basta che non sia più grande di loro (`within`).
-    Nell'emulatore niente di questo si vede, tranne la Galleria e le briciole: si prova con le icone di app vere.
+    dettagli: in un colore solo una scala di grigi è una macchia. Dove i dettagli sono pochi, meno di un quarto del disegno,
+    è il contrario: lui è pieno, e loro sono buchi (`On.few`), come gli occhi di un robot nelle icone che le app fanno di un
+    colore solo; non su una tessera, o sarebbe un quadrato bianco. Di una tessera o di un disco vecchi resta il disegno,
+    senza il fondo se lo si riconosce lungo il bordo (`onGround`): la tessera è già il vetro.
+    Dove di un'icona senza fondo si stacca più del 70% il suo colore più presente è quello del disegno, su una tessera
+    sfumata o di tanti colori: il disegno è l'altra parte, o l'icona sarebbe un quadrato bianco vuoto. I dettagli contano
+    dal 2%, gli occhi di un robot o una parola su una tessera; sotto il 5% solo se stanno dentro il contorno e insieme
+    (`isDrawing`), o sono le briciole di un'icona vecchia. Se quello che si stacca dal fondo è un blocco solo, pieno e di un
+    colore, come un foglio con le sue righe, si cercano dentro di lui (`onBlock`). Quello che è largo un punto solo se ne va
+    (`settled`), ma non da un'icona piccola, dove lo sono le lancette di un orologio, né dove è più di un ottavo dei
+    dettagli (`cleared`): righe scritte su un foglio, una ragnatela. Un disegno che arriva ai bordi, come le colline della
+    Galleria, ha con sé il suo fondo: è un quadretto in mezzo al vetro, grande come i disegni delle altre (`pictured`).
+    Quello di una tessera vecchia è intero, e basta che non sia più grande di loro (`within`). Nell'emulatore niente di
+    questo si vede, tranne la Galleria e le briciole: si prova con le icone di app vere.
 - I segni (`ui/Glyphs.kt`; quelli della ricerca in `search/Marks.kt`) sono percorsi su un quadrato di 24, di una linea sola
   con le punte e gli angoli tondi. Quanto è spessa si dice in dp e non in parti del segno: 1,6 a ogni grandezza (`LINE`),
   1,8 accanto a una scritta semigrassetto (`BOLD_LINE`). Un segno per ogni cosa: due righe di un menu con lo stesso non ne
