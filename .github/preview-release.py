@@ -5381,7 +5381,7 @@ TEXT, INSIDE, PHOTO_FILE = "Calcolo bolletta.txt", "Acqua e luce di gennaio", "C
 
 
 def on_web(typed):
-    """The row that looks for these words on the web: there is one, with no name of a group over it."""
+    """The row that looks for these words on the web: there is one. Its title is over it only where it is not the first."""
     return f"Cerca “{typed}” sul web"
 
 

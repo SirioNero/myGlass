@@ -1001,7 +1001,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     quanto c'è di nascosto (`Extent.fades`), così arrivati in fondo se n'è andata da sé.
   - Di ogni gruppo si vedono tre righe, poi "Mostra altri"; di app da scaricare una sola, se il telefono ha trovato
     qualcosa di suo (`few` in `Groups.kt`, con test): quello che uno ha viene prima di quello che potrebbe installare. Il
-    negozio in cui si aprono è in fondo alla riga del loro titolo. Il web non ha titolo: la sua riga lo dice già.
+    negozio in cui si aprono è in fondo alla riga del loro titolo. Il web ha il titolo solo dove non è il primo sul vetro: lì
+    la sua riga dice già dove cerca, ma sotto le righe di un gruppo sembrava una di loro (sotto "Impostazioni di Android"
+    un'altra pagina, sotto "Mostra altri" un'app da scaricare).
   - I segni all'inizio delle righe sono nel colore del testo e di nessun altro, e così la lettera di un'app da scaricare,
     senza un segno sopra: che si scarica lo dice già il nome del gruppo. Una pagina delle Impostazioni ha l'icona di quell'app
     (`Search.settings`), e un ingranaggio nostro dove non c'è: i due cursori sono il segno in fondo al campo.
