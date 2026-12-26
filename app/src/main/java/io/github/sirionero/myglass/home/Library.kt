@@ -185,9 +185,9 @@ fun Library(
     LaunchedEffect(sheet) { snapshotFlow { sheet.typing }.collect { if (it) focus.requestFocus() } }
     LaunchedEffect(sheet) {
         // The keyboard leaves with the list, or when a finger takes hold of it. From the search alone it leaves once the
-        // finger takes that away, as one that goes up from there moves nothing.
+        // finger brings that down: one that goes up takes nothing away.
         var left = true
-        snapshotFlow { !sheet.wanted || sheet.held && (!sheet.focus || sheet.open < 1f) }.collect { leaves ->
+        snapshotFlow { !sheet.wanted || sheet.held && (!sheet.focus || sheet.lowered) }.collect { leaves ->
             if (leaves && !left) quiet()
             left = leaves
         }
@@ -293,8 +293,11 @@ fun Library(
                     }),
                     onGlass = true,
                     lens = Modifier.lensOf(travel),
+                    words = Modifier.wordsOf(travel),
                     signs = {
-                        if (query.text.isEmpty()) SearchOptions(searching) else FieldSign(stringResource(R.string.search_clear), { clear() }) { GlyphIcon(Glyph.Close, it, size = 17.dp) }
+                        Box(Modifier.endOf(travel)) {
+                            if (query.text.isEmpty()) SearchOptions(searching) else FieldSign(stringResource(R.string.search_clear), { clear() }) { GlyphIcon(Glyph.Close, it, size = 17.dp) }
+                        }
                     },
                 ) { query = it }
             }

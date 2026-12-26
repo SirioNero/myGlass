@@ -65,7 +65,7 @@ fun Stage(
     ) {
         Quiet({ covered() || sheet.wanted }) {
             // The list pushes it back, and the finger that brings the search has it in hand and takes it down.
-            Box(Modifier.fillMaxSize().stepsBack({ if (sheet.focus) cover() else maxOf(cover(), sheet.open) }, { sheet.searched * sheet.down }) { maxOf(cover(), sheet.open) }) {
+            Box(Modifier.fillMaxSize().stepsBack({ if (sheet.focus) cover() else maxOf(cover(), sheet.open) }, { sheet.searched * sheet.down }, { sheet.behind }, cover)) {
                 OnHome { home() }
             }
         }
@@ -104,14 +104,15 @@ private fun Modifier.strayTouches(sheet: Sheet): Modifier = pointerInput(sheet) 
  * Behind what covers it the Home goes farther away and vanishes, the more the [far] it is, from 0 to 1. It is not blurred:
  * the wallpaper is, and by then there is nothing else to see. Its share of the alpha is given to each thing it draws,
  * without a copy of the whole screen to fade. It gets smaller by how far [back] it is, and is [low] pixels under its place.
+ * What else is over it says itself how much of it there is to be [seen].
  *
  * It gets smaller and goes down as it is drawn, and not with its layer: a layer that changes tells every pane of glass in it
  * that it has moved, and each would be drawn again at every frame for a Home that is going away. Once gone it is also out of
  * the window, where panes follow no light and take no touch.
  */
-private fun Modifier.stepsBack(back: (() -> Float)? = null, low: () -> Float = { 0f }, far: () -> Float): Modifier = this
+private fun Modifier.stepsBack(back: (() -> Float)? = null, low: () -> Float = { 0f }, seen: () -> Float = { 1f }, far: () -> Float): Modifier = this
     .graphicsLayer {
-        alpha = (1f - far() / Motion.HOME_GONE).coerceIn(0f, 1f)
+        alpha = minOf((1f - far() / Motion.HOME_GONE).coerceIn(0f, 1f), seen())
         compositingStrategy = CompositingStrategy.ModulateAlpha
         if (alpha <= 0f) translationY = size.height * 2
     }

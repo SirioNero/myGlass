@@ -24,7 +24,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.math.abs
 import kotlin.random.Random
 
 /** The list of the apps goes with the finger, and when it is let go it ends where the finger meant. */
@@ -276,6 +275,39 @@ class SheetTest {
         assertEquals(0f, sheet.open, 0f)
     }
 
+    /** How open it is at each frame until it rests, once something has [set] it off. */
+    private fun Bench.frames(set: Sheet.() -> Unit): List<Float> = buildList {
+        sheet.set()
+        settle { add(sheet.open) }
+    }
+
+    @Test
+    fun `the search rises with a spring of its own, that doesn't go past its place, and is there as soon as nobody sees it move`() {
+        val list = Bench().frames { open(false) }
+        val search = Bench().run {
+            sheet.away = away
+            frames { open(true) }
+        }
+        assertTrue("that of the list does, a little", list.max() > 1f)
+        assertEquals("nobody would see the field do it, but only that it stops short", 1f, search.max(), 0f)
+        assertEquals("it only gets nearer", search.sorted(), search)
+        assertTrue("a dp from there in half a second: ${search.indexOfFirst { (1f - it) * away < 2f }}", (1f - search[64]) * away < 2f)
+        assertTrue("and then soon there: ${search.size}", search.size <= 75)
+    }
+
+    @Test
+    fun `but it goes back as soon as the list does, sent away or let go`() {
+        // Until then a finger that comes waits for the Home.
+        val ways = listOf(
+            open().frames { close() } to search().frames { close() },
+            open().frames { take(); drag(0.6f * up); letGo(0f) } to search().frames { take(); drag(0.6f * this@SheetTest.away); letGo(0f) },
+        )
+        for ((list, search) in ways) {
+            assertEquals("in as many frames", list.size, search.size)
+            for ((frame, both) in list.zip(search).withIndex()) assertEquals("$frame", both.first, both.second, 1e-5f)
+        }
+    }
+
     @Test
     fun `sent back while it moves, it turns without a jolt`() = with(Bench()) {
         sheet.open(false)
@@ -454,6 +486,26 @@ class SheetTest {
         assertEquals("the apps can scroll already", 0f, scroll(-10f), 0f)
         left(10f)
         assertEquals(there - 10f / away, sheet.open, 1e-5f)
+    }
+
+    @Test
+    fun `who takes the search away is a finger that brings it down, and not one that goes up as it arrives`() {
+        // The keyboard leaves with the first, and not with the other.
+        for (after in listOf(1, 20, 40, 60, 200)) with(Bench()) {
+            sheet.away = away
+            sheet.open(true)
+            repeat(after) { frame() }
+            sheet.take()
+            assertFalse("$after: only held", sheet.lowered)
+            repeat(4) { sheet.drag(-8f) }
+            assertFalse("$after: it goes up with it, or alone", sheet.lowered)
+            sheet.drag(2f)
+            assertTrue("$after: and down", sheet.lowered)
+            sheet.letGo(0f)
+            settle()
+            sheet.take()
+            assertFalse("$after: another finger has not done it yet", sheet.lowered)
+        }
     }
 
     @Test
@@ -687,6 +739,31 @@ class SheetTest {
         sheet.close()
         repeat(5) { frame() }
         told(0f, false, false)
+    }
+
+    @Test
+    fun `the Home is gone as soon behind the one as behind the other, but for the search most of it goes at once`() {
+        // As far as a finger has gone in dp, and what is left of the Home by then.
+        for ((far, left) in listOf(0f to 1f, 12f to 0.58f, 18f to 0.41f, 25f to 0.25f, 50f to 0f, 120f to 0f)) with(Bench()) {
+            sheet.take()
+            sheet.drag(far / 200f * down)
+            assertEquals("the search, at $far", left, sheet.behind, 0.005f)
+        }
+        for (part in listOf(0f, 0.1f, 0.2f, 0.25f, 0.5f)) with(Bench()) {
+            sheet.take()
+            sheet.drag(-part * up)
+            assertEquals("the list, which goes with the finger and has nothing over the Home yet", (1f - part * 4).coerceAtLeast(0f), sheet.behind, 1e-5f)
+        }
+        with(search()) {
+            assertEquals(0f, sheet.behind, 0f)
+            sheet.close()
+            var before = 0f
+            settle {
+                assertTrue("it only comes back", sheet.behind >= before)
+                before = sheet.behind
+            }
+            assertEquals("all of it", 1f, sheet.behind, 0f)
+        }
     }
 
     @Test
