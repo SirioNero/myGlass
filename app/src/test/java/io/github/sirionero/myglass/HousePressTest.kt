@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.search.Calm
 import io.github.sirionero.myglass.search.Does
 import io.github.sirionero.myglass.search.Press
 import io.github.sirionero.myglass.search.Turns
@@ -17,8 +18,11 @@ import kotlin.random.Random
 class HousePressTest {
     private val slight = 12f
 
+    /** Nothing has been over the rows for a while, and nothing has moved them. */
+    private fun calm() = Calm().apply { sees("the search", 0) }
+
     /** The button of a row that has been there for a while: of a lamp, or [twice] of what has to be confirmed. */
-    private fun button(verb: Verb? = Verb.On, twice: Boolean = false) = Press().apply {
+    private fun button(verb: Verb? = Verb.On, twice: Boolean = false, calm: Calm = calm()) = Press(calm).apply {
         says(verb, twice, 0)
         lies(300f, slight, 0)
     }
@@ -99,7 +103,7 @@ class HousePressTest {
             assertEquals(if (twice) "asks" else "off", one.touch(5_600))
         }
         // One that was not there, or that another letter has just brought.
-        val fresh = Press().apply { says(Verb.On, false, 5_000) }
+        val fresh = Press(calm()).apply { says(Verb.On, false, 5_000) }
         assertEquals("nothing", fresh.touch(5_200))
         assertEquals("on", fresh.touch(5_500))
         // The same word again is no change.
@@ -121,6 +125,44 @@ class HousePressTest {
         val still = button()
         for (step in 1..40) still.lies(300f + step % 2, slight, 5_000L + step * 16)
         assertEquals("on", still.touch(5_700))
+    }
+
+    @Test
+    fun `the touch that sends away what is over a button is not for it, nor is the next one that comes at once`() {
+        for (twice in listOf(true, false)) {
+            val calm = calm()
+            val one = button(twice = twice, calm = calm)
+            // A menu comes over the rows, and goes with a touch outside of it.
+            calm.sees(null, 5_000)
+            assertEquals("nothing", one.touch(5_100))
+            assertEquals("however long it is there", "nothing", one.touch(20_000))
+            calm.sees("the search", 20_100)
+            assertEquals("nothing", one.touch(20_250))
+            assertEquals("nothing", said(one.click(20_400)))
+            assertEquals(if (twice) "asks" else "on", one.touch(20_600))
+        }
+        // The same all around is no change, and nobody has said yet what there is around a row that has just come.
+        val calm = calm()
+        calm.sees("the search", 5_000)
+        assertEquals("on", button(calm = calm).touch(5_100))
+        assertEquals("nothing", button(calm = Calm()).touch(5_100))
+    }
+
+    @Test
+    fun `nothing is touched on what moves, until it has been still for a while`() {
+        // The sheet springs back to its place, or the keyboard leaves, with all that was behind it.
+        val calm = calm()
+        val lamp = button(calm = calm)
+        for (step in 0..20) {
+            calm.sees(0.8f + step * 0.01f to 0, 5_000L + step * 16)
+            assertEquals("nothing", lamp.touch(5_000L + step * 16 + 5, 5_000L + step * 16 + 10))
+        }
+        assertEquals("nothing", lamp.touch(5_800))
+        assertEquals("on", lamp.touch(5_820))
+        // A finger that was there before the rest began to move has touched what it meant to.
+        lamp.down(9_000)
+        calm.sees(null, 9_020)
+        assertEquals("on", said(lamp.up(9_080)))
     }
 
     @Test
@@ -168,14 +210,16 @@ class HousePressTest {
 
     /**
      * Whatever happens, in any order: nothing runs that was not written there when the finger came down, for at least half a
-     * second, in that place; and what has to be confirmed was touched twice, the second time on "Confirm", in time.
+     * second, in that place and with nothing over it; and what has to be confirmed was touched twice, the second time on
+     * "Confirm", in time.
      */
     @Test
     fun `whatever happens, nothing runs that nobody meant`() {
         var runs = 0
         for (seed in 1..4_000) {
             val random = Random(seed)
-            val press = Press()
+            val calm = Calm()
+            val press = Press(calm)
             var now = 0L
             // What a person sees: the word, since when it is so and there, and when it began to ask.
             var verb: Verb? = null
@@ -184,10 +228,12 @@ class HousePressTest {
             var asked: Long? = null
             var place = 0f
             var seat = Float.NaN
+            var around: Int? = null
+            var calmSince = 0L
             var down: List<Any?>? = null
             repeat(60) {
                 now += listOf(5L, 40L, 200L, 450L, 700L, 1_600L).random(random)
-                when (random.nextInt(9)) {
+                when (random.nextInt(10)) {
                     0 -> {
                         val to = listOf(null, Verb.On, Verb.Off, Verb.Run).random(random)
                         val two = random.nextInt(3) == 0
@@ -200,17 +246,24 @@ class HousePressTest {
                         // As far as it may go without coming under another finger.
                         if (!(abs(place - seat) <= slight)) { seat = place; since = now }
                     }
-                    2, 3, 4 -> {
-                        press.down(now)
-                        down = listOf(verb, twice, since, asked, now)
+                    2 -> {
+                        // Something comes over it, or goes, or moves.
+                        val to = listOf(null, 0, 0, 0, 700).random(random)
+                        calm.sees(to, now)
+                        if (to != around) { around = to; calmSince = now }
                     }
-                    5, 6, 7 -> {
+                    3, 4, 5 -> {
+                        press.down(now)
+                        down = listOf(verb, maxOf(since, calmSince), asked, now, around)
+                    }
+                    6, 7, 8 -> {
                         val does = press.up(now)
                         val seen = down
                         if (does is Does.Runs) {
                             runs++
-                            val (was, _, from, ask, at) = seen!!
+                            val (was, from, ask, at, over) = seen!!
                             assertEquals("seed $seed", was, does.verb)
+                            assertTrue("seed $seed: something was over it", over != null)
                             assertTrue("seed $seed: half a second", at as Long - from as Long >= 500)
                             if (twice) {
                                 assertTrue("seed $seed: it asked", ask != null && ask == asked)

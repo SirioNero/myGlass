@@ -20,18 +20,38 @@ internal sealed interface Does {
 }
 
 /**
+ * What there is around the rows of what is found, for all their buttons at once. What is over them goes at once, as a menu
+ * does, and the second of two quick touches that sent it away would fall on a button that has been under it all the time. And
+ * what moves as it is drawn tells no button that it is somewhere else.
+ */
+internal class Calm {
+    private var around: Any? = null
+    private var since = 0L
+
+    /** From [now] on there is this [around] them, whatever it is: each change is one. Null as long as something is over them. */
+    fun sees(around: Any?, now: Long) {
+        if (around == this.around) return
+        this.around = around
+        since = now
+    }
+
+    /** Whether a finger that comes [now] can be for what is there. */
+    fun at(now: Long): Boolean = around != null && now - since >= STILL
+}
+
+/**
  * The button of a row, which commands something in a house: what is written on it, since when it is so, and what the touches
  * that come do. Nothing happens by a touch that somebody did not mean:
  *
- * - one that comes less than half a second after the button came, changed its word or went to another place. So the second of
- *   two quick touches does nothing, whatever the first has done;
+ * - one that comes less than half a second after the button came, changed its word or went to another place, or after there was
+ *   a change around it ([Calm]). So the second of two quick touches does nothing, whatever the first has done;
  * - of what wants two of them, a first one alone, or a second that is not over within the three seconds in which it is asked
  *   for.
  *
  * What it runs is what was written when the finger came down, and not what has come under it meanwhile. All the times are
  * those of the clock of the touches, in milliseconds. Another letter that is typed makes other rows, and each has another of these.
  */
-internal class Press {
+internal class Press(private val calm: Calm) {
     private var verb: Verb? = null
     private var twice = false
 
@@ -65,7 +85,7 @@ internal class Press {
 
     fun down(now: Long) {
         val asked = asked
-        held = verb?.let { Held(it, asked, now - since >= STILL && (asked == null || now - asked <= ASKS)) }
+        held = verb?.let { Held(it, asked, calm.at(now) && now - since >= STILL && (asked == null || now - asked <= ASKS)) }
     }
 
     /** The finger that came down is up again, still on it. */

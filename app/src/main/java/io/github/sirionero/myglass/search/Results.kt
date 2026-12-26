@@ -160,7 +160,10 @@ fun SearchResults(
     val answered = tail.of == typed && tail.whole
     val best = firstOf(now, under.waited, all = answered) { it.byGo }
     val sight = remember { InSight() }
-    if (under.all.any { it.group == Group.House }) KeptUp(searching) { sight.within(extent) }
+    if (under.all.any { it.group == Group.House }) {
+        KeptUp(searching) { sight.within(extent) }
+        Around(searching, sight)
+    }
 
     DisposableEffect(searching, list) {
         list.requestScrollToItem(0)

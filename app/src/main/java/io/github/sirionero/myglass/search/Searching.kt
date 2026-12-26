@@ -32,6 +32,7 @@ class Searching internal constructor(
     private val context: Context,
     internal val sources: Sources,
     typed: () -> String,
+    private val beside: () -> Any?,
     private val open: (AppEntry) -> Unit,
 ) {
     internal val search = context.search
@@ -46,6 +47,9 @@ class Searching internal constructor(
 
     /** Either of them is over the search. */
     internal val covered: Boolean get() = options || held != null
+
+    /** What there is around what is found, or null if something is over it: see [Calm]. */
+    internal val around: Any? get() = if (covered) null else beside()
 
     /** Whoever has opened something over the results in the meantime is busy with that. */
     internal val onGo = Go<Found>(typed) { if (!covered) run(it) }
@@ -117,8 +121,9 @@ class Searching internal constructor(
 /**
  * The search for a list of the apps, where [open] is what touching one of them does. While the list is [active], open or
  * on its way, what the search needs is got ready; after that the memory it takes is given back. [alone] says whether it is
- * the search with nothing else, and [typed] what is written in the field; [again] opens the same once more with those
- * words, to type others or not, for whom comes back from the page where Android was asked for a permission.
+ * the search with nothing else, and [typed] what is written in the field; [beside] is where that is and what is next to it,
+ * and changes with it, or null as long as something is over it. [again] opens the same once more with those words, to type
+ * others or not, for whom comes back from the page where Android was asked for a permission.
  */
 @Composable
 fun rememberSearching(
@@ -126,6 +131,7 @@ fun rememberSearching(
     active: () -> Boolean,
     alone: () -> Boolean,
     typed: () -> String,
+    beside: () -> Any?,
     again: (typed: String, alone: Boolean, type: Boolean) -> Unit,
     open: (AppEntry) -> Unit,
 ): Searching {
@@ -136,7 +142,8 @@ fun rememberSearching(
     val door by rememberUpdatedState(alone)
     val opens by rememberUpdatedState(open)
     val reopens by rememberUpdatedState(again)
-    val searching = remember(context, sources) { Searching(context, sources, { words() }) { opens(it) } }
+    val near by rememberUpdatedState(beside)
+    val searching = remember(context, sources) { Searching(context, sources, { words() }, { near() }) { opens(it) } }
     LaunchedEffect(searching) {
         snapshotFlow { list.takeIf { active() } }.collectLatest { now ->
             if (now != null) {

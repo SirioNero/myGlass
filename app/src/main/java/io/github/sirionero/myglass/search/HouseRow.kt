@@ -12,8 +12,11 @@ import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -26,6 +29,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -86,6 +90,9 @@ private val NARROW = 300.dp
 internal class InSight {
     private val rows = HashMap<String, Rect>()
 
+    /** What there is around all of them. */
+    val calm = Calm()
+
     fun lies(id: String, at: Rect) {
         rows[id] = at
     }
@@ -96,6 +103,20 @@ internal class InSight {
 
     /** Those of which there is something to see on the pane that ends where [extent] says. */
     fun within(extent: Extent): List<String> = rows.filterValues { it.bottom > maxOf(it.top, extent.top.toFloat()) && it.top < extent.end }.keys.toList()
+}
+
+/**
+ * Says to the rows in [sight] what there is around them, as long as they are there: where the search is, whether something is
+ * over it, and the keyboard.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun Around(searching: Searching, sight: InSight) {
+    // One that floats over the rows takes no room from them, and has no height.
+    val keyboard = WindowInsets.isImeVisible
+    LaunchedEffect(searching, sight, keyboard) {
+        snapshotFlow { searching.around }.collect { around -> sight.calm.sees(around?.let { keyboard to it }, SystemClock.uptimeMillis()) }
+    }
 }
 
 /**
@@ -121,7 +142,7 @@ internal fun HouseRow(searching: Searching, one: Found.OfHouse, best: Boolean, t
     DisposableEffect(sight, one.id) { onDispose { sight.gone(one.id) } }
     val act: @Composable (Modifier) -> Unit = { modifier ->
         val verb = doing ?: known?.verb
-        if (verb != null) Act(verb, thing.kind, thing.title, waits = doing != null, typed = typed, modifier) {
+        if (verb != null) Act(verb, thing.kind, thing.title, waits = doing != null, typed = typed, sight.calm, modifier) {
             touched = true
             house.touch(one.id, thing.kind, it)
         }
@@ -164,16 +185,16 @@ internal fun WhereAndHow(where: String, how: String, colour: Color) = Layout(
 
 /**
  * The button of a thing, with the word of the [verb]. A touch counts, or not, by the rules of [Press], which are told all that
- * changes: the word, the place, and what is [typed], as the rows for other letters are other rows. While the thing [waits] for
- * something to be done nothing else can be asked of it.
+ * changes: the word, the place, and what is [typed], as the rows for other letters are other rows; and [calm] says what
+ * changes around it. While the thing [waits] for something to be done nothing else can be asked of it.
  *
  * The fingers are read here one by one, as it matters when each of them came down; who has the screen read, or uses a
  * keyboard, has no finger, and comes the other way.
  */
 @Composable
-private fun Act(verb: Verb, kind: ThingKind, title: String, waits: Boolean, typed: String, modifier: Modifier, run: (Verb) -> Unit) {
+private fun Act(verb: Verb, kind: ThingKind, title: String, waits: Boolean, typed: String, calm: Calm, modifier: Modifier, run: (Verb) -> Unit) {
     val theme = LocalTheme.current
-    val press = remember(typed) { Press() }
+    val press = remember(typed, calm) { Press(calm) }
     var asks by remember(press) { mutableStateOf(false) }
     var held by remember(press) { mutableStateOf(false) }
     SideEffect {
