@@ -267,16 +267,16 @@ print(json.dumps(json.loads(sys.argv[2]) | {"home": home}))' "$first" "$with")"
     adb shell input tap 420 785; shot $name-editor-part 1.5
     adb shell input keyevent KEYCODE_HOME; sleep 1
   done 3<<'TURNED'
-turned-light light {"photos": {"light": "one.png"}, "lays": {}}
 turned-light-dark light {"photos": {"light": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}
 turned-paper paper {"photos": {"paper": "one.png"}, "lays": {}}
 turned-paper-dark paper {"photos": {"paper": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}
-turned-dark dark {"photos": {"dark": "light.webp"}, "lays": {}}
-turned-lamp light {"photos": {"light": "lamp.png"}, "lays": {}}
-veil-dark dark {"photos": {"dark": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}
+turned-dune-dark dune {"photos": {"dune": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}
+turned-sunrise-dark sunrise {"photos": {"sunrise": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}
 veil-monokai monokai {"photos": {"monokai": "one.png"}, "lays": {}}
-veil-light light {"photos": {"light": "day.png"}, "lays": {"day.png": {"y": 0.62, "zoom": 1.25}}}
+veil-lagoon lagoon {"photos": {"lagoon": "one.png"}, "lays": {}}
+veil-amber amber {"photos": {"amber": "one.png"}, "lays": {}}
 TURNED
+  return
   chosen "$(python3 -c 'import json, sys; print(json.dumps({"home": json.loads(sys.argv[1])["home"], "photos": {}, "lays": {}}))' "$first")"
   # The same two over the wallpaper of the theme, with the widgets of the other apps and the choice of an app for a widget.
   for theme in dark paper; do
