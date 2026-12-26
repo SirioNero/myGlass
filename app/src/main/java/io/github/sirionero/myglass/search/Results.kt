@@ -457,11 +457,11 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
         }
         is Found.Web -> {
             // Where it looks, and with what: the browser of the phone first, with its icon; the others are for who asks for them.
-            // The search engine written on the page of the search, or else the browser's own; with neither, the row says to
-            // write one, and opens that page.
+            // The search engine written on the page of the search, where the app opens pages, or else the app's own; with
+            // neither, the row says to write one, and opens that page.
             val web = one.with ?: search.web
             val chosen by search.choices.now.collectAsStateWithLifecycle()
-            val engine = remember(chosen.engine) { SearchEngine.read(chosen.engine) }
+            val engine = remember(chosen.engine) { SearchEngine.read(chosen.engine) }?.takeIf { web?.browses == true }
             val title = if (one.with == null) stringResource(R.string.find_on_web, one.typed.short()) else stringResource(R.string.find_search_with, one.with.name)
             if (web == null || engine == null && !web.asks) {
                 Touched(searching, one, best, title, stringResource(R.string.find_web_pick_engine), stringResource(R.string.find_web_pick_engine_does)) {

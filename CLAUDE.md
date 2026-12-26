@@ -1360,7 +1360,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     parole vanno con `ACTION_WEB_SEARCH` (`WebSearch.asks`), e la riga non nomina nessun motore («Con Vanadium», e sulle
     righe degli altri «Col suo motore di ricerca»); se no da nessuna parte: la riga dice «Scegli un motore di ricerca» e apre
     la pagina "Ricerca" sul campo, con la tastiera (`show(Group.Web)`; anche Vai). Senza motore scritto gli altri browser che
-    non prendono le parole non hanno una riga (`lookingWith`). Il browser dell'emulatore (WebView Shell) non le prende.
+    non prendono le parole non hanno una riga (`lookingWith`, `WebRowsTest`); il motore scritto si apre solo in un'app che
+    apre le pagine (`WebSearch.browses`): una che prende solo le parole, come l'app Google, cerca col suo. Il browser
+    dell'emulatore (WebView Shell) non le prende.
     - Il campo «Motore di ricerca» (`EngineBlock` in `ui/SearchScreen.kt`, sotto le fonti, solo con il web acceso; vuoto
       all'inizio): l'indirizzo dei risultati di un motore, con `%s` dove vanno le parole (es. una SearXNG). Regole in
       `SearchEngine.kt` (puro, `SearchEngineTest`): indirizzo intero, al più 2048 segni, senza spazi né segni di controllo, né
