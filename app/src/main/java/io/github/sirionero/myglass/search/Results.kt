@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -106,7 +107,8 @@ private class Shown(var typed: String, var first: Group?)
  * the groups, and which "Go" opens.
  *
  * [padding] is the room around all this, which the field and the keyboard take, and [field] says where the field ends.
- * [extent] is told where it all is; an [app] is drawn, and answers the finger, as in the list of all of them.
+ * [extent] is told where it all is; an [app] is drawn, and answers the finger, as in the list of all of them. The state that
+ * the Home has [kept] for the rows is not for them any more, see below: it can go from there too.
  */
 @Composable
 fun SearchResults(
@@ -114,12 +116,15 @@ fun SearchResults(
     typed: String,
     apps: List<AppEntry>,
     cols: Int,
-    list: LazyListState,
+    @Suppress("UNUSED_PARAMETER") kept: LazyListState,
     padding: PaddingValues,
     field: () -> Int,
     extent: Extent,
     app: @Composable (AppEntry) -> Unit,
 ) {
+    // It goes with the rows: the state of a list holds all that the list showed last, and one that is there as long as the Home
+    // is would have what somebody wrote in its memory until something else is looked for.
+    val list = rememberLazyListState()
     val search = searching.search
     val sources = searching.sources
     val ready by search.ready.collectAsStateWithLifecycle()
@@ -132,7 +137,7 @@ fun SearchResults(
     var all by remember { mutableStateOf(emptySet<Group>()) }
     LaunchedEffect(search, on) { search.begin(on) }
     LaunchedEffect(typed, apps, on, ready) {
-        val patience = if (search.hasRead(on)) PATIENCE else READING
+        val patience = if (search.hasRead(on, typed)) PATIENCE else READING
         var whole = false
         fun found(all: Answers<Found>) {
             tail = Tail(typed, on, all, whole)
@@ -169,6 +174,7 @@ fun SearchResults(
     val icons = now.firstOrNull { it.group == Group.Apps }?.rows.orEmpty().take(APP_ROWS * cols)
     val pane = pieces(now.filter { it.group != Group.Apps }, under, offers(tail.of) { sources.offers(it) })
     val shown = (now + under.all).map { it.group }
+    fun few(group: Group) = shown.few(group, together = now.size + under.first.size)
     val first = (pane.firstOrNull() as? Piece.Rows)?.section?.group
     val before = remember { Shown(typed, first) }
     SideEffect {
@@ -187,7 +193,7 @@ fun SearchResults(
     fun lit(one: Found) = searching.lights(one, one == best)
 
     // Whether there are more of its rows, for who asks for them.
-    fun others(section: Section<Found>) = section.group != Group.Stores && section.group !in all && section.rows.size > shown.few(section.group)
+    fun others(section: Section<Found>) = section.group != Group.Stores && section.group !in all && section.rows.size > few(section.group)
     val rows: LazyListScope.() -> Unit = {
         for ((at, piece) in pane.withIndex()) if (piece is Piece.Rows) item(key = piece.section.group, contentType = "group") {
             val section = piece.section
@@ -202,7 +208,7 @@ fun SearchResults(
             }
             Column((if (slow) Modifier.animateItem(tween(160), null, null) else Modifier).padding(top = over)) {
                 val more = others(section)
-                val some = if (more) section.rows.take(shown.few(section.group)) else section.rows
+                val some = if (more) section.rows.take(few(section.group)) else section.rows
                 if (section.group == Group.House) {
                     HouseHeading(searching, some.map { it.id }, Modifier.padding(start = ROW_SIDE, end = ROW_SIDE, bottom = 8.dp))
                 } else if (title != null) {
@@ -221,7 +227,7 @@ fun SearchResults(
             Column(Modifier.animateItem(tween(160), null, null).padding(top = if (at == 0) 0.dp else 12.dp)) {
                 for ((number, group) in piece.groups.withIndex()) key(group) {
                     if (number > 0) Hair()
-                    Offer(group, sources)
+                    Offer(group, sources) { searching.show(group) }
                 }
             }
         }
@@ -347,6 +353,8 @@ private val Group.title: Int?
         Group.People -> R.string.find_people
         Group.House -> R.string.find_house
         Group.Music -> R.string.find_music
+        Group.Sms -> R.string.find_sms
+        Group.Notices -> R.string.find_notices
         Group.Files -> R.string.find_files
         Group.Downloads -> R.string.find_downloads
         Group.Web -> null
@@ -403,10 +411,15 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
                         Do(Mark.Call, stringResource(R.string.find_call_number, person.name)) { searching.start(People.call(number)) }
                     }
                 },
-            ) {
-                val face by produceState(search.people.faceNow(person)?.asImageBitmap(), person) { if (value == null) value = search.people.face(person)?.asImageBitmap() }
-                face?.let { Picture(it, CircleShape) } ?: Initials(person.name, Mark.Person)
-            }
+            ) { Face(search, person) }
+        }
+        is Found.Text -> MessageRow(searching, one, best, one.sms.said, stringResource(R.string.find_open_chat)) {
+            one.sms.person?.let { Face(search, it) } ?: Initials(one.sms.said.who, Mark.Write)
+        }
+        is Found.Notice -> {
+            val does = if (one.found.chat != null) stringResource(R.string.find_open_chat) else stringResource(R.string.find_open_in, one.app.label)
+            // Not every app says who wrote.
+            MessageRow(searching, one, best, one.found.said, does, one.found.said.who.ifEmpty { one.app.label }) { AppMark(one.app, bare) }
         }
         is Found.OfHouse -> HouseRow(searching, one, best, typed, sight)
         is Found.Document -> {
@@ -439,6 +452,13 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
             Touched(searching, one, best, stringResource(R.string.find_in_store, one.typed.short(), one.store.name), opens, opens) { MarkTile(Mark.Bag, bare) }
         }
     }
+}
+
+/** The photo of a [person] of the address book, or the two letters of the name. */
+@Composable
+private fun Face(search: Search, person: Person) {
+    val face by produceState(search.people.faceNow(person)?.asImageBitmap(), person) { if (value == null) value = search.people.face(person)?.asImageBitmap() }
+    face?.let { Picture(it, CircleShape) } ?: Initials(person.name, Mark.Person)
 }
 
 /** The icon of an [app] at the start of a row. One of glass has a tile there, as a mark has, and none where a mark is [bare]. */
@@ -478,9 +498,9 @@ private fun Picture(image: ImageBitmap, shape: Shape) =
 
 /**
  * A row: what was found, and what touching it does, that TalkBack says too. One that [opens] nothing is only read. What a row
- * says that is [spoken] is read aloud also when it changes by itself. Before the [detail] there may be [where] something is,
- * which is cut first where there is no room. What is [trailing] is at the end of the row, and [under] what it says there may be
- * more.
+ * says that is [spoken] is read aloud also when it changes by itself. What is of a certain [time] says it at the other end of
+ * its title. Before the [detail] there may be [where] something is, which is cut first where there is no room. What is
+ * [trailing] is at the end of the row, and [under] what it says there may be more.
  */
 @Composable
 internal fun Touched(
@@ -491,6 +511,7 @@ internal fun Touched(
     detail: String,
     does: String,
     modifier: Modifier = Modifier,
+    time: String? = null,
     large: Boolean = false,
     hold: Boolean = false,
     opens: Boolean = true,
@@ -536,9 +557,16 @@ internal fun Touched(
         sign()
         Column(Modifier.weight(1f)) {
             Column(if (opens) Modifier else read, Arrangement.spacedBy(1.dp)) {
-                // What acts on something has to say all of its name: in a house many begin with the same word.
-                Say(title, if (large) Type.Section else Type.Body, lines = if (one is Found.Web || one is Found.InStore || one is Found.OfHouse) 2 else 1)
                 val soft = if (best || lit) theme.softMarked else theme.soft
+                if (time != null) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Say(title, modifier = Modifier.weight(1f).alignByBaseline(), lines = 1)
+                        Say(time, Type.Small, soft, Modifier.alignByBaseline(), lines = 1)
+                    }
+                } else {
+                    // What acts on something has to say all of its name: in a house many begin with the same word.
+                    Say(title, if (large) Type.Section else Type.Body, lines = if (one is Found.Web || one is Found.InStore || one is Found.OfHouse) 2 else 1)
+                }
                 if (where != null) WhereAndHow(where, detail, soft) else if (detail.isNotEmpty()) Say(detail, Type.Small, soft, lines = if (one is Found.InStore) 2 else lines)
             }
             under()
@@ -560,25 +588,38 @@ private fun Do(mark: Mark, label: String, run: () -> Unit) {
     ) { MarkIcon(mark, theme.ink, size = 20.dp) }
 }
 
-/** A place where the search does not look yet: Android may have to allow it, and it can be told not to ask again. */
+/** A place where the search does not look yet: Android may have to allow it, and when it did not there is [help]. It can be told not to ask again. */
 @Composable
-private fun Offer(group: Group, sources: Sources) = Row(Modifier.fillMaxWidth().padding(start = ROW_SIDE), verticalAlignment = Alignment.CenterVertically) {
+private fun Offer(group: Group, sources: Sources, help: () -> Unit) = Row(Modifier.fillMaxWidth().padding(start = ROW_SIDE), verticalAlignment = Alignment.CenterVertically) {
     val theme = LocalTheme.current
+    val quiet = keyboardAway()
     val (mark, also) = when (group) {
         Group.House -> Mark.House to R.string.find_also_house
+        Group.Sms -> Mark.Write to R.string.find_also_sms
+        Group.Notices -> Mark.Bell to R.string.find_also_notices
         // The music comes with the files, as long as nobody has said anything of it.
         Group.Files -> Mark.Folder to if (Group.Music.name !in sources.choices.groups) R.string.find_also_files else R.string.find_also_only_files
         else -> Mark.Person to R.string.find_also_people
     }
+    // Android has said no: what can be done about it is on our page, and it is not asked the same again from here.
+    val stuck = sources.stuck(group)
+    val ask = {
+        if (stuck) {
+            quiet()
+            help()
+        } else {
+            sources.turn(group, true)
+        }
+    }
     Row(
-        Modifier.weight(1f).press { sources.turn(group, true) }.heightIn(min = 58.dp).padding(vertical = 8.dp),
+        Modifier.weight(1f).press(onClick = ask).heightIn(min = 58.dp).padding(vertical = 8.dp),
         Arrangement.spacedBy(ROW_GAP),
         Alignment.CenterVertically,
     ) {
         MarkTile(mark)
         Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Say(stringResource(also))
-            sources.asks(group)?.let { Say(it, Type.Small, theme.soft) }
+            (if (stuck) stringResource(R.string.find_stuck) else sources.asks(group))?.let { Say(it, Type.Small, theme.soft) }
         }
     }
     val no = stringResource(R.string.find_no_offer)

@@ -45,9 +45,16 @@ riprende con `resumeFromRunId`. Se succede ancora, all'utente si dice cosa è fe
      una Plancia aggiornata a ricerca aperta (non verificato, credo innocuo dopo `stuck`). Con la Plancia pubblicata oggi (0.1.20, senza
      porta) la pagina «Ricerca» dice «Casa: aggiorna Plancia», senza interruttore (`house-real-page.png`): **la 0.6.0 esce insieme a una
      Plancia con la porta**, o quella riga promette un aggiornamento che non c'è. Cosa manca a Plancia: in fondo a `plancia-door.md`.
-   - I messaggi, `feature/search-messages` (`wf_42659b2a-1e5`), a db3f18cb: letto anche questo. Prima i più recenti; un minuto dopo la ricerca
-     niente di loro resta in memoria (`messages-gone`). Corrono le prove con 15 e 17; poi la rileggono in tre.
-   Chi finisce per primo entra in `main` per primo; per l'altro c'è già lo script che risolve i conflitti (`scratchpad/messages/tools/unite.py`).
+   - I messaggi, `feature/search-messages`: **in `main`** dal 26 dicembre (b1e696ac). Riletti da un revisore (cc7d8d08): niente che
+     fermasse l'unione; corretti da chi li ha scritti (73eb740d): un messaggio con un codice (da 4 a 8 cifre, anche a gruppi, o una parola
+     di 5-8 lettere e cifre con una cifra) aspetta tre ore prima di comparire (`search/Codes.kt`: per gli SMS sotto Android 17, che dalla
+     17 li trattiene da sé; per le notifiche sempre, perché Android le dà intere alla Home), una `Note` non tiene più l'id della
+     conversazione, e la finestra di myGlass non dà niente al servizio di content capture (`MainActivity`). Verdi `start look search
+     messages sources sources-seen published` con Android 15 e 17 sul codice con Casa dentro (51947593379, 51947595446: 44 su 44
+     ognuna). La regola dei codici è più larga di quella di Android (un anno, un numero di telefono, «COVID19» fanno aspettare): scelta
+     del coordinatore, la più prudente; si stringe se l'utente lo chiede. Il gruppo `messages` è pieno (fino a 724 s): un controllo
+     nuovo va in un gruppo nuovo.
+   Il viaggio di «Cerca» unisce `main` con le due dentro prima delle sue corse finali, che provano così tutto insieme.
    La parte 4 quando l'utente ha detto quali app di musica usa. Restano poi quello che c'è in `estetica.md` (E2, E3, E14) e i pallini
    (`dots.md`).
 7. **Le foto di prova su cinque macchine** (`feature/preview-parts`): **finite**, in `main` (2245a48b, Build 51886798892 verde), rilette e

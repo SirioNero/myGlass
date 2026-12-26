@@ -4,6 +4,9 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.LauncherApps
+import android.graphics.RenderNode
+import android.view.View
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -16,9 +19,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.core.app.OnNewIntentProvider
 import androidx.core.util.Consumer
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.sayNotOpened
 import io.github.sirionero.myglass.home.activity
@@ -36,6 +42,7 @@ class Searching internal constructor(
     private val open: (AppEntry) -> Unit,
 ) {
     internal val search = context.search
+    private val launcher = context.getSystemService(LauncherApps::class.java)
 
     /** What is held, and where it is in the window. */
     internal class Held(val found: Found, val at: Rect)
@@ -54,6 +61,15 @@ class Searching internal constructor(
     /** Whether the page that says where to look is open, over the list. */
     internal var options by mutableStateOf(false)
 
+    /** What it was opened for, that has to be in sight there; null when it is all of it. */
+    internal var about by mutableStateOf<Group?>(null)
+        private set
+
+    internal fun show(about: Group? = null) {
+        this.about = about
+        options = true
+    }
+
     /** Either of them is over the search. */
     internal val covered: Boolean get() = options || held != null
 
@@ -61,7 +77,7 @@ class Searching internal constructor(
     internal val around: Any? get() = if (covered) null else beside()
 
     /** Whoever has opened something over the results in the meantime is busy with that. */
-    internal val onGo = Go<Found>(typed) { if (!covered) run(it) }
+    internal val onGo = Go<Found>(typed) { if (!covered) run(it, touched = false) }
 
     /**
      * What there was when a page of Android came: the words that were [typed], whether the search was there [alone] or with
@@ -93,8 +109,8 @@ class Searching internal constructor(
     /** Opens the best of what was found. As long as something better may still come, that is a moment later. */
     fun go() = onGo.press()
 
-    /** What touching a row does. */
-    internal fun run(found: Found) {
+    /** What touching a row does, or "Go" when it was not [touched]. */
+    internal fun run(found: Found, touched: Boolean = true) {
         onGo.stop()
         when (found) {
             is Found.Sum -> copy(found.copied)
@@ -105,6 +121,8 @@ class Searching internal constructor(
             is Found.Call -> start(People.call(found.number))
             is Found.Human -> start(search.people.open(found.person))
             is Found.OfHouse -> search.keeper.open(found.thing.id)?.let(::start)
+            is Found.Text -> start(People.write(found.sms.message.who.number))
+            is Found.Notice -> open(found, touched)
             is Found.Document -> start(if (found.file.isApp) search.files.folder(found.file) else search.files.open(found.file))
             is Found.Tune -> start(search.files.open(found.file))
             is Found.Download -> start(search.stores.open(found.app, search.stores.home(sources.choices.store)))
@@ -113,6 +131,19 @@ class Searching internal constructor(
                 if (found.store.asks == Asks.Empty) copy(found.typed)
                 start(search.stores.search(found.typed, found.store))
             }
+        }
+    }
+
+    /**
+     * The conversation, if Android knows of it; or what the notification opens, which nobody knows before: only for who has touched
+     * that row, and not for "Go". If neither does, its app.
+     */
+    private fun open(message: Found.Notice, touched: Boolean) {
+        val chat = message.found.chat?.let { id -> runCatching { launcher.startShortcut(message.app.component.packageName, id, null, null, message.app.user) } }
+        when {
+            chat?.isSuccess == true -> {}
+            touched -> search.notices.open(message.found.written.note) { open(message.app) }
+            else -> chat?.exceptionOrNull()?.let(context::sayNotOpened)
         }
     }
 
@@ -145,6 +176,8 @@ fun rememberSearching(
     open: (AppEntry) -> Unit,
 ): Searching {
     val context = LocalContext.current
+    val view = LocalView.current
+    val screen = LocalLifecycleOwner.current.lifecycle
     val sources = rememberSources(active)
     val list by rememberUpdatedState(apps)
     val words by rememberUpdatedState(typed)
@@ -164,6 +197,9 @@ fun rememberSearching(
                 searching.options = false
                 searching.held = null
                 searching.search.rest()
+                val messages = sources.on.any { it in MESSAGES }
+                delay(RESTS)
+                if (messages && !screen.currentState.isAtLeast(Lifecycle.State.STARTED)) view.drawUnseen()
             }
         }
     }
@@ -172,11 +208,28 @@ fun rememberSearching(
         val home = Consumer<Intent> { searching.stay() }
         val activity = context.activity() as? OnNewIntentProvider
         activity?.addOnNewIntentListener(home)
-        onDispose { activity?.removeOnNewIntentListener(home) }
+        onDispose {
+            activity?.removeOnNewIntentListener(home)
+            // A Home that goes with its search open has no time to say that this has ended, and what was read for it would stay.
+            searching.search.rest()
+        }
     }
     LifecycleResumeEffect(searching) {
         searching.back { typed, alone, type -> reopens(typed, alone, type) }
         onPauseOrDispose { }
     }
     return searching
+}
+
+/**
+ * Compose lays out and draws again only what is in sight. Who touches a message leaves the Home with the rows still there: they
+ * go at once, but what was around them holds them as they were, with what somebody wrote, until the Home is back. Drawn once
+ * where nobody sees it, it holds them no more.
+ */
+private fun View.drawUnseen() {
+    val nowhere = RenderNode("nowhere")
+    nowhere.setPosition(0, 0, width, height)
+    draw(nowhere.beginRecording())
+    nowhere.endRecording()
+    nowhere.discardDisplayList()
 }

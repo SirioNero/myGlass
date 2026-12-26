@@ -93,6 +93,9 @@ class Shortcuts(private val context: Context, private val again: () -> Unit) {
         chats.put(talking)
     }
 
+    /** Whether myGlass may open one by its name in its app, as only the default Home may. */
+    val opens: Boolean get() = launcher.hasShortcutHostPermission()
+
     /** The photo of a conversation, [side] pixels wide; null if it has none, or none that may be asked for. */
     suspend fun photo(chat: Found.Chat, side: Int): Bitmap? = photoNow(chat) ?: withContext(Dispatchers.IO) {
         drawing.withLock { photoNow(chat) ?: runCatching { draw(chat.shortcut, side) }.getOrNull()?.also { photos.put(key(chat), it) } }
