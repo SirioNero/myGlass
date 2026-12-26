@@ -13171,7 +13171,6 @@ STEPS = [
     ("house-on", "the things of a house are offered once there is an app that has them, are there when that has let myGlass in, and are kept up to date while they are looked at", house_on),
     ("house-act", "a touch on the button of a lamp turns it on, a plug wants two, and what may open the house has none; two quick touches, a finger that scrolls and Go on the keyboard do nothing more", house_act),
     ("house-over", "of two quick touches the first sends a menu away, and the second does nothing to the lamp that was under it", house_over),
-    ("house-rooms", "a room is found by its name as a board, of its lights, its music and its other things, a player says what it plays, and who lives in the house is among the contacts, never a thing", house_rooms),
     ("house-hand", "a button that says something else while a finger is on it does what it said when the finger came down", house_hand),
     # The last one: it is about all that was typed and found before it.
     ("house-quiet", "nothing of the house is in what myGlass wrote in the log, nor in its files", house_quiet),
@@ -13189,6 +13188,8 @@ STEPS = [
     ("house-themes", "pictures of the things of a house, light, dark, on white panels and over a dark photo, there with letters twice as large too", house_themes),
     # The board of a room and the people of a house, each on its own: they type much, and wait for the house.
     group("house-board", OPENED, A_HOUSE),
+    # Here, where there is room: with it the group of the house took longer than a group is meant to.
+    ("house-rooms", "a room is found by its name as a board, of its lights, its music and its other things, a player says what it plays, and who lives in the house is among the contacts, never a thing", house_rooms),
     ("house-board", "the board of a room: a tile turns a lamp on, the button of the lights turns all off with one command, a finger along their bar sets how bright once, up from it scrolls, the music pauses, a lamp held has its own bar; and what that holds", house_board),
     ("house-board-quiet", "nor is anything of the house there after its board", house_quiet),
     group("house-people", OPENED, A_HOUSE),

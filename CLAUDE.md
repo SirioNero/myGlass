@@ -1808,10 +1808,7 @@ Difetti noti:
       nessuna; di una luce che non risponde si legge «Inviato, nessuna conferma»; chi legge lo schermo preme il tasto senza un
       dito), `house-over` (il menu di un'altra riga copre tutto, e un tocco dove una luce ha il suo tasto lo manda via: il
       secondo, che arriva subito, alla luce non fa niente, uno che arriva dopo sì. Visto cadere su un ramo di prova, senza
-      `Calm`), `house-rooms` (la cucina scritta per nome è la sua plancia: la riga che dice le luci accese, la temperatura e la
-      musica, le due barre, il tasto di ogni tessera, e nessuna riga delle sue cose; una cassa cercata per nome è una riga, che
-      dice cosa suona; chi vive in casa è tra i contatti, con dov'è e da quando, e la parola «persona» non trova nessuno),
-      `house-hand` (qualcuno in casa usa l'interruttore mentre un dito è sul tasto: la parola cambia sotto il dito, e
+      `Calm`), `house-hand` (qualcuno in casa usa l'interruttore mentre un dito è sul tasto: la parola cambia sotto il dito, e
       quello che si fa è quello che c'era scritto quando è sceso), `house-quiet` (nel log di myGlass e nei suoi file non c'è
       nessuno di quei nomi e di quelle stanze, né quello che è stato scritto).
     - `house-trust`, che comincia con la casa già accesa: `house-copy` (una copia dice che Casa era accesa, e nient'altro di
@@ -1828,7 +1825,10 @@ Difetti noti:
     - `house-seen`: `house-themes` (foto: le luci appena scritte, con la tastiera su e il tasto già in vista, poi le altre cose e
       «Conferma», la plancia della cucina e la riga di Ginevra, sotto Chiaro, Scuro e Carta, e sotto Chiaro sopra una foto
       scura, lì anche coi caratteri al 200%).
-    - `house-board`, con la casa già accesa: `house-board` (foto: la plancia della cucina; una tessera accende il pensile, il
+    - `house-board`, con la casa già accesa: `house-rooms` (la cucina scritta per nome è la sua plancia: la riga che dice le
+      luci accese, la temperatura e la musica, le due barre, il tasto di ogni tessera, e nessuna riga delle sue cose; una cassa
+      cercata per nome è una riga, che dice cosa suona; chi vive in casa è tra i contatti, con dov'è e da quando, e la parola
+      «persona» non trova nessuno. Era in `house`, che con lei passava i 12 minuti), `house-board` (foto: la plancia della cucina; una tessera accende il pensile, il
       disco delle luci le spegne tutte con un comando solo e il titolo lo dice; un dito che sale dalla barra fa scorrere e non
       comanda niente, uno che la percorre di lato cambia la luminosità con un comando solo; la musica va in pausa e il disco dice
       Riproduci; la lampada dell'isola tenuta premuta ha la sua barra; la memoria con la plancia e con quella barra aperta),
