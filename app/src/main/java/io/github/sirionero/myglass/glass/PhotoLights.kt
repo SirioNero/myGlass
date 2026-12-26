@@ -19,7 +19,7 @@ class PhotoLights(private val picture: Size, pixels: IntArray, private val acros
 
     /**
      * From how dark to how bright it goes there, darkened as the user wants it, with as little of it left out as a [Backdrop]
-     * leaves for the veil of a turned Home ([GLEAM]). In steps, which are too short to be seen: what is drawn for these two is
+     * leaves for the veil of a Home ([GLEAM]). In steps, which are too short to be seen: what is drawn for these two is
      * drawn again when they change, and not at every point that a finger comes to.
      */
     fun lights(part: Rect, dark: Float): ClosedFloatingPointRange<Float> {
