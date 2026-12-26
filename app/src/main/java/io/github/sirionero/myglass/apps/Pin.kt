@@ -144,7 +144,8 @@ fun sparedPins(kept: Map<String, Boolean>, held: Collection<String>, first: Bool
  * holding them, as those that are spared: once it lets go of a site, nobody can give it back.
  */
 fun takenPins(before: Collection<String>, held: Collection<String>): Set<String> {
-    return emptySet()
+    val there = held.toSet()
+    return before.filterTo(LinkedHashSet()) { isPin(it) && it !in there }
 }
 
 /**

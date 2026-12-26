@@ -492,17 +492,20 @@ Quello che il direttore artistico e i revisori hanno trovato rileggendo i rami d
    sotto. In `WallpaperCard` di `ui/WallpaperEditor.kt`: il testo in alto accanto alla miniatura e sotto di lui i due tasti uno
    sull'altro (40 dp, 8 tra i due); coi caratteri grandi, dove non ci stanno, sotto come ora. Circa 56 dp in meno. `look-5.md`, punto 4.
 8. Fatto dopo la 0.5.0 (663f06cd, 2c2caa95, 21dcb8f6, f1f1af13): «Annulla» nella barra di "Modifica Home", per tutto quello che fa una
-   mano lì e quante volte si vuole, finché la modifica non finisce. Il widget di un'altra app e una scorciatoia restano di myGlass anche
-   per Android finché si possono rimettere.
-9. Fatto dopo la 0.5.0 (f1f1af13): "Tolto: nome", detto a chi non vede.
+   mano lì e quante volte si vuole, finché la modifica non finisce, anche se intanto lo schermo si spegne (49678dc9), e per un widget
+   messo o ritoccato intanto (1a9e0d13). Due tocchi in fretta disfano una cosa sola (4060d49f), e quello che torna si salva subito
+   (66627f79). Il widget di un'altra app e una scorciatoia restano di myGlass anche per Android finché si possono rimettere.
+9. Fatto dopo la 0.5.0 (f1f1af13): "Tolto: nome", detto a chi non vede; e così quello che si annulla (aefa403e).
 
 Quello che resta dell'ultimo sguardo a tutta l'app (direttore artistico, 25 dicembre, su Android 15 e 17: "niente che blocchi la
 0.5.0"). I nomi sono quelli delle foto della Preview.
 
 10. **Due tinte sulla stessa Home sopra una foto a mezza luce**: orologio bianco su una lastra scura, Batteria e Oggi scritti in
     scuro, nomi delle app bianchi (`laid-home-light.png`, `laid-home-amber.png`). Va con il punto 1.
-11. Fatto dopo la 0.5.0 (1ec6de12): l'icona tenuta resta accesa sotto il suo menu, i cui lati stanno sulle linee tra le colonne. Un
-    widget senza niente dietro no: un rettangolo acceso lì sembrava una lastra che non ha.
+11. Fatto dopo la 0.5.0 (1ec6de12): l'icona tenuta resta accesa sotto il suo menu, i cui lati stanno sulle linee tra le colonne. Così
+    quello che mostra un widget senza niente dietro, di myGlass o di un'altra app, senza un rettangolo acceso attorno, che sembrava una
+    lastra che non ha (cd1d48f8). Su una Home chiara il resto si scurisce del 20%, era 14 (a74ed777). E il menu di una cartella grande
+    non tocca più il dock (fbab1980).
 12. **Caratteri al 200%**: i nomi sotto le icone si tagliano dopo quattro o cinque lettere (`edit-seen-letters-200.png`): un tetto di
     1,3 per i nomi. In «Regola» sopra il pannello spunta una fetta di quattro icone (`laid-large.png`, 87–997 × 407–447): quando il
     pannello le copre non vanno disegnate.
@@ -511,8 +514,8 @@ Quello che resta dell'ultimo sguardo a tutta l'app (direttore artistico, 25 dice
     centro del pomello a 12 dp dai capi.
 15. Fatto dopo la 0.5.0 (a7b16304): l'arco per ridimensionare è di 3 dp all'85% dove le scritte sono scure. Quello che prende il dito
     è lo stesso.
-16. Fatto dopo la 0.5.0 (a7b16304): la cornice sta 5 dp fuori dal suo widget, era 2, e i suoi punti non toccano più la prima cifra
-    dell'orologio grande.
+16. Fatto dopo la 0.5.0 (a7b16304, ea43ef28): la cornice sta 4 dp fuori dal suo widget, era 2, coi punti più piccoli: non toccano più la
+    prima cifra dell'orologio grande, né il tasto meno del riquadro sotto. E la barra di "Modifica Home" sta a 8 dp dal dock.
 17. **«Pagine e griglia»**: la riga che lascia sola a capo la parola «altre.» (`shape-looks-pages-light.png`) va accorciata.
 18. **Le voci già rimandate**: tutte le domande al centro (E24; di lei è fatto, in 1ec6de12, il filo nel menu tra le azioni dell'app e
     le voci di myGlass), una regola sola per i raggi (E33), i margini del dock (E2), l'alone dei nomi (E30).
@@ -535,3 +538,25 @@ E quello che si è visto con le app vere di F-Droid nell'emulatore (gruppo `apps
     Accounting…): si leggerebbe anche sulla bianca. In `Plates.under` (`theme/Plates.kt`) deve staccarsi il 25% del disegno, un numero nato
     per la placca scura (l'orologio di Android ne ha 0,31): sulla chiara basta il 6%, `val enough = if (light) 0.06 else 0.25`. Restano
     sulla scura quelle bianche su niente. Provato sulle icone, non nell'app; i test di `PlatesTest` restano veri.
+
+Quello che resta di «Annulla», del menu di un riquadro e della cornice (revisione e direttore artistico, 26 dicembre: "niente che
+blocchi"):
+
+29. **Un «Ripeti» accanto ad «Annulla»**: vuole che anche quello che si è annullato resti ad Android, il widget di un'altra app e la
+    scorciatoia, finché si può rimettere (`Steps` in `home/Undo.kt`, `Undo.seen`). Senza, chi annulla una volta di troppo rifà a mano.
+30. **«Annulla» che si accende cambia solo da spento ad acceso**, e chi guarda l'icona appena tolta può non accorgersene: un respiro solo
+    del segno, da 1 a 1,12 e ritorno in circa 250 ms (`BarSign` in `home/HomeScreen.kt`). Da giudicare sul telefono.
+31. **I tasti meno degli altri riquadri mentre c'è una cornice**: farli sbiadire, e resta una cosa sola da guardare. Cambia però cosa fa un
+    tocco lì (`SizeFrame.meant`): va pensato.
+32. **«Cerca» tagliata a metà lettere dal menu di un widget della seconda fila** (`menu-seen-on-a-dark-photo-widget.png`: il menu finisce a
+    y 2028, «Cerca» va da 1991 a 2080). Provare a spegnerla quando un menu le passa sopra.
+33. **Il nome dell'icona tenuta** si scurisce col resto: acceso insieme a lei.
+34. **Quello che un menu lascia fuori di poco**: quello di un'icona del dock con quattro righe comincia 1 dp sotto le icone dell'ultima
+    fila, e ne copre i nomi; in una cartella aperta gli angoli in basso del pannello spuntano 12,5 dp ai suoi lati
+    (`menu-seen-on-a-dark-photo-folder.png`); quello corto di una Home bloccata lascia strisce delle icone che ha sotto.
+35. **Coi caratteri al 200% i segni della barra** restano di 22 dp accanto a un «Fine» molto grande: farli crescere un poco, come quelli
+    accanto a una parola (`WordGlyph`).
+36. **Gli archi su una Home scura** sono 4 dp di bianco pieno, e a grandezza vera vanno bene. Solo se sul telefono pesano: 3 dp all'85%,
+    come nei temi chiari.
+37. **Due cose con lo stesso nome tolte di fila** sono dette una volta sola a chi non vede (`HomeState.taken` è lo stesso testo). Letto nel
+    codice, da sentire con TalkBack vero.

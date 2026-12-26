@@ -299,7 +299,7 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
     private suspend fun settle() = lock.withLock {
         val (home, steps) = undo.seen()
         val held = held(home.apps)
-        val taken = takenPins(steps.apps, held)
+        val taken = emptySet<String>()
         val read = kept.value ?: read()
         // This comes first: the file has to say so before the one of the settings no longer has them, or, should myGlass end
         // there, they would be taken for lost and spared for good.
