@@ -499,10 +499,10 @@ class GuestTest {
      * An agenda of four cells by two with all its rows full: its date is in [ink] on nothing, thin letters between two points, and
      * the rows under it, written in grey, have this [ground]. The last points of the first 40 dp are already of the first row.
      */
-    private fun agenda(ink: Int, ground: Int, letters: (Int) -> Boolean = { it % 3 == 0 }) = painted(216f) { x, y ->
+    private fun agenda(ink: Int, ground: Int, along: IntRange = 3..60, letters: (Int) -> Boolean = { it % 3 == 0 }) = painted(216f) { x, y ->
         when {
             y >= 14 -> if ((y - 14) % 10 in 3..6 && x in 20..80 && x % 3 == 0) 0xFF606060.toInt() else ground
-            y in 4..8 && x in 3..60 && letters(x) -> ink
+            y in 4..8 && x in along && letters(x) -> ink
             else -> 0
         }
     }
@@ -570,6 +570,19 @@ class GuestTest {
         val high = painted(677f) { x, y -> if (y >= 5) if (y == 5) 0x4D303030 else 0x99303030.toInt() else if (y in 1..3 && x in 3..60 && x % 3 == 0) 0x40FFFFFF else 0 }
         assertTrue("white on a light wallpaper", high.lostOver(0.87f, has = false))
         assertFalse("and on a dark one", high.lostOver(0.12f, has = false))
+    }
+
+    @Test
+    fun `a header in capitals from side to side is written, and is not a ground`() {
+        // Half of its rows of points is there, as of a ground: of thick letters, and of a few thicker still.
+        for (thick in 1..3) {
+            val wide = agenda(0xFFFFFFFF.toInt(), 0xFF303030.toInt(), 1..142) { it % (2 * thick) < thick }
+            assertTrue("white on a light wallpaper", wide.lostOver(0.87f, has = false))
+            assertFalse("and on a dark one", wide.lostOver(0.12f, has = false))
+            assertTrue("nor is it one in the list", wide.lostOn(darkPanels = false))
+        }
+        val veil = agenda(0x99FFFFFF.toInt(), 0xFF303030.toInt(), 1..142) { true }
+        assertFalse("one that is a veil under nothing has nothing to read", veil.lostOver(0.87f, has = false))
     }
 
     @Test

@@ -298,6 +298,9 @@ private class Row(points: IntArray, from: Int, across: Int) {
     val cover = alphas.sum() / (255f * across)
     val full = alphas.count { it >= THERE * 255 } >= SIDE_TO_SIDE * across
 
+    /** Whether it is of a ground: a line of capitals takes as much of its row as one does, but it is full of outlines ([Tone.edges]). */
+    val ground = cover >= BARE && (1 until across).sumOf { abs(alphas[it] - alphas[it - 1]) * maxOf(alphas[it], alphas[it - 1]) } <= LINES * alphas.sumOf { it * it }
+
     /** From where to where there is something in it, for one that is full. */
     val first get() = alphas.indexOfFirst { it >= THERE * 255 }
     val last get() = alphas.indexOfLast { it >= THERE * 255 }
@@ -315,8 +318,8 @@ fun groundIn(points: IntArray, across: Int): Bounds? {
     val full = rows.filter { it.full }.ifEmpty { return null }
     var top = rows.indexOf(full.first())
     var bottom = rows.lastIndexOf(full.last()) + 1
-    while (top > 0 && rows[top - 1].cover >= BARE) top--
-    while (bottom < rows.size && rows[bottom].cover >= BARE) bottom++
+    while (top > 0 && rows[top - 1].ground) top--
+    while (bottom < rows.size && rows[bottom].ground) bottom++
     return Bounds(full.minOf { it.first }, top, full.maxOf { it.last } + 1, bottom)
 }
 
@@ -328,7 +331,7 @@ fun groundIn(points: IntArray, across: Int): Bounds? {
 private fun bandsOf(points: IntArray, across: Int, high: Float, rows: List<Row>): List<Tone> {
     val band = (rows.size * BAND / high).roundToInt().coerceIn(1, rows.size)
     return rows.indices
-        .filter { row -> (row - 1..row + 1).none { near -> rows.getOrNull(near)?.let { it.cover >= BARE } == true } }
+        .filter { row -> (row - 1..row + 1).none { rows.getOrNull(it)?.ground == true } }
         .groupBy { it / band }.values
         .map { bare -> toneOf(IntArray(bare.size * across) { points[bare[it / across] * across + it % across] }, across) }
 }
