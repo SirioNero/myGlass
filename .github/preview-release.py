@@ -9232,7 +9232,7 @@ def menu_listed():
 
         was = {what: light(box) for what, box in looks.items()}
         held_menu(name, "Informazioni app")
-        picture("menu-list")
+        picture("menu-list-held")
         over, beside, icon = (light(box) / was[what] for what, box in looks.items())
         seen_ = f"{name} is {behind} px up behind the field, which is {over:.2f} as light over it and {beside:.2f} beside it; what is seen of its icon {icon:.2f}"
         if over > 0.83 or abs(over - beside) > 0.03:
