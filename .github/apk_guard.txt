@@ -16,6 +16,7 @@
 uses-permission android.permission.REQUEST_DELETE_PACKAGES # myGlass: "Uninstall" in the menu of an app. Android asks the person
 uses-permission android.permission.MANAGE_EXTERNAL_STORAGE # myGlass: the search among the files, off until the person turns it on and allows it
 uses-permission android.permission.READ_CONTACTS # myGlass: the search among the contacts, off until the person turns it on and allows it
+uses-permission android.permission.READ_SMS # myGlass: the search among the text messages, off until the person turns it on and allows it. They are read only while somebody looks for something, and never sent anywhere
 uses-permission io.github.sirionero.myglass.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION # androidx.core: the one below, which the app gives to itself
 
 # The permissions of its own.

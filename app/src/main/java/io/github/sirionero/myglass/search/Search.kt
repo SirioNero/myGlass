@@ -40,6 +40,7 @@ class Search private constructor(private val context: Context) {
     val choices = Remembered(File(context.filesDir, "search.json"), Choices.serializer(), Choices(), scope)
     val files = Files(context, scope)
     val people = People(context, scope)
+    val texts = TextMessages(context, scope, people)
     val stores = Stores(context)
     private val downloads = Shelf(scope, { Locale.getDefault().language }, emptyList()) { listed() }
     val quick = Shortcuts(context, ::again)
@@ -99,6 +100,7 @@ class Search private constructor(private val context: Context) {
         Group.Chats -> Source(memory = quick.chats)
         Group.People -> Source(Asking.Window(Manifest.permission.READ_CONTACTS), people.all) { people.allowed }
         Group.Music -> Source(Asking.Page(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION), files.songs) { files.allowed }
+        Group.Sms -> Source(Asking.Window(Manifest.permission.READ_SMS), texts) { texts.allowed }
         Group.Files -> Source(Asking.Page(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION), files.all) { files.allowed }
         Group.Downloads -> Source(memory = downloads)
     }
@@ -159,8 +161,14 @@ class Search private constructor(private val context: Context) {
         for (group in on) source(group).memory?.refresh()
     }
 
-    /** Whether the sources that are [on] have all been read. One that was just turned on has not, and none has after a rest. */
-    fun hasRead(on: Set<Group>): Boolean = on.all { source(it).memory?.there != false }
+    /**
+     * Whether the sources that are [on] have all been read, those in which something is looked for as soon as it is [typed]. One
+     * that was just turned on has not, and none has after a rest.
+     */
+    fun hasRead(on: Set<Group>, typed: String): Boolean {
+        val messages = Wanted(typed).inMessages
+        return on.all { source(it).memory?.there != false || it in MESSAGES && !messages }
+    }
 
     /** Nobody is looking for anything: after a minute the long lists leave the memory to others. */
     @Synchronized
@@ -231,6 +239,9 @@ class Search private constructor(private val context: Context) {
                         Section(Group.Music, files.songs(wanted, MOST) { job.ensureActive() }.mapNotNull { one -> one.song?.let { Found.Tune(one, it) } })
                     }
                 }
+            }
+            if (Group.Sms in on && wanted.inMessages) {
+                add { withContext(Dispatchers.Default) { Section(Group.Sms, texts.find(wanted, MOST, named = Group.People in on).map { Found.Text(it) }) } }
             }
             if (Group.Files in on && longer) {
                 add {

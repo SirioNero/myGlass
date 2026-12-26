@@ -4,9 +4,13 @@ import io.github.sirionero.myglass.search.Filed
 import io.github.sirionero.myglass.search.Folder
 import io.github.sirionero.myglass.search.Found
 import io.github.sirionero.myglass.search.Group
+import io.github.sirionero.myglass.search.Message
 import io.github.sirionero.myglass.search.Section
 import io.github.sirionero.myglass.search.Tags
+import io.github.sirionero.myglass.search.Wanted
+import io.github.sirionero.myglass.search.Writer
 import io.github.sirionero.myglass.search.byGo
+import io.github.sirionero.myglass.search.find
 import io.github.sirionero.myglass.search.firstOf
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -27,6 +31,20 @@ class SearchGoTest {
         assertEquals(null, goes(web, Section(Group.Files, listOf(voice, text))))
         assertEquals(text.id, goes(web, Section(Group.Files, listOf(text, voice))))
         assertEquals("web", goes(web))
+    }
+
+    @Test
+    fun `Go opens a text message only for who wrote it`() {
+        val messages = listOf(
+            Message(3, Writer("Molo Onde"), "Si parte alle nove", 3, mine = false),
+            Message(2, Writer("333 1234567"), "Le onde del molo", 2, mine = false),
+        )
+        fun texts(typed: String) = Section(Group.Sms, messages.find(Wanted(typed), 10).map { Found.Text(it) })
+        assertEquals("3", goes(web, texts("onde")))
+        assertEquals("a word that somebody wrote", null, goes(web, texts("nove")))
+        assertEquals("nor what is under it", null, goes(web, Section(Group.Files, listOf(file("Nove.txt", "text/plain"))), texts("nove")))
+        assertEquals("one of the words is not enough", null, goes(web, texts("onde nove")))
+        assertEquals("2", goes(web, texts("3331234567")))
     }
 
     @Test

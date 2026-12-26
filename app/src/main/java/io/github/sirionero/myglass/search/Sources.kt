@@ -56,7 +56,8 @@ class Sources internal constructor(private val context: Context, private val sea
     /** What there is to say of the permission that it still needs from Android, asked when it is turned on; null when it needs none. */
     fun asks(group: Group): Int? = if (group in allowed) null else when (search.source(group).asking) {
         Asking.Nobody -> null
-        is Asking.Window -> R.string.find_allow_window
+        // Android asks for all that has to do with them: to send some too, which is not in the manifest.
+        is Asking.Window -> if (group == Group.Sms) R.string.find_allow_sms else R.string.find_allow_window
         is Asking.Page -> R.string.find_allow_page
     }
 
