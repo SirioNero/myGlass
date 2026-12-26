@@ -52,6 +52,8 @@ internal fun Context.writeTrial() {
         Notification.EXTRA_CONVERSATION_TITLE, "friend.other", Notification.EXTRA_TITLE_BIG, Notification.EXTRA_SUB_TEXT, Notification.EXTRA_TEXT_LINES,
     )
     for ((at, key) in keys.withIndex()) {
+        // With Android 15 this one takes down Android's own shade, again and again.
+        if (key == Notification.EXTRA_MESSAGES && android.os.Build.VERSION.SDK_INT < 36) continue
         // As a message, and as a plain one.
         put(21 + at, plain(21 + at).setStyle(chat("Avvelenata in $key")).build().apply { poison(key) })
         put(41 + at, plain(41 + at).setContentTitle("Prova").setContentText("Avvelenata in $key").build().apply { poison(key) })

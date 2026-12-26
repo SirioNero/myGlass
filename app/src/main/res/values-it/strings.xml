@@ -86,6 +86,7 @@
     <string name="find_pages">Impostazioni di Android</string>
     <string name="find_people">Contatti</string>
     <string name="find_music">Musica</string>
+    <string name="find_sms">SMS</string>
     <string name="find_files">File</string>
     <string name="find_downloads">Da scaricare</string>
     <string name="find_web">Sul web</string>
@@ -96,6 +97,7 @@
     <string name="find_copy">Tocca per copiare</string>
     <string name="find_action_in">In %1$s</string>
     <string name="find_open_chat">Apri la conversazione</string>
+    <string name="find_mine">Tu: %1$s</string>
     <string name="find_page_detail">Apre le impostazioni di Android</string>
     <string name="find_call_number">Chiama %1$s</string>
     <string name="find_call_detail">Apre il telefono col numero già scritto</string>
@@ -116,8 +118,11 @@
     <string name="find_also_files">Cerca anche tra file e musica</string>
     <string name="find_also_only_files">Cerca anche nei file</string>
     <string name="find_also_people">Cerca anche nei contatti</string>
+    <string name="find_also_sms">Cerca anche negli SMS</string>
     <string name="find_allow_page">Lo permetti nella pagina di Android</string>
     <string name="find_allow_window">Prima te lo chiede Android</string>
+    <string name="find_allow_sms">Android dirà “inviare e visualizzare”: myGlass li legge e basta</string>
+    <string name="find_stuck">Android non lo permette ancora: tocca per vedere cosa puoi fare</string>
     <string name="find_no_offer">Non proporlo più</string>
     <string name="search_clear">Cancella</string>
     <string name="search_options_open">Impostazioni della ricerca</string>
@@ -132,8 +137,10 @@
     <string name="search_sums_detail">12*7, 15% di 80, 3,5 km in miglia</string>
     <string name="search_people_detail">Nome, soprannome, azienda, numero</string>
     <string name="search_music_detail">Le canzoni salvate sul telefono, per titolo, artista e album</string>
+    <string name="search_sms_detail">Chi ti scrive e cosa: myGlass li legge solo mentre cerchi, dalla terza lettera</string>
     <string name="search_files_detail">Per nome e cartella</string>
     <string name="search_refused">Android non lo permette ancora: accendi per chiederlo di nuovo</string>
+    <string name="search_stuck">Se Android dice che l’impostazione ha delle limitazioni: nella pagina dell’app tocca i tre puntini in alto, poi “Consenti impostazioni con limitazioni”, e riprova.</string>
     <string name="search_downloads">App da scaricare</string>
     <string name="search_downloads_detail">Quelle di F-Droid che non hai, da un elenco dentro myGlass</string>
     <string name="search_web_detail">Il browser si apre solo se scegli quel risultato</string>

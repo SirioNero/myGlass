@@ -16,6 +16,11 @@ class Person(
 
 fun List<Person>.named(): List<Named<Person>> = map { Named(it, it.name, listOfNotNull(it.nick, it.work)) }
 
+/** The address book as it was read: its [people], and whose each number is, for who looks at the messages. */
+internal class Book(val people: List<Named<Person>>) {
+    val byNumber: ByNumber by lazy { ByNumber(people) }
+}
+
 /** The people that were typed, by name or by a piece of their number. */
 fun List<Named<Person>>.people(wanted: Wanted, most: Int): List<Person> {
     val digits = numberIn(wanted.typed)?.filter { it.isDigit() }

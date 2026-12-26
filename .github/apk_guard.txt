@@ -15,17 +15,18 @@
 # What it asks of Android.
 uses-permission android.permission.REQUEST_DELETE_PACKAGES # myGlass: "Uninstall" in the menu of an app. Android asks the person
 uses-permission android.permission.MANAGE_EXTERNAL_STORAGE # myGlass: the search among the files, off until the person turns it on and allows it
-uses-permission android.permission.READ_SMS # trial
 uses-permission android.permission.READ_CONTACTS # myGlass: the search among the contacts, off until the person turns it on and allows it
+uses-permission android.permission.READ_SMS # myGlass: the search among the text messages, off until the person turns it on and allows it. They are read only while somebody looks for something, and never sent anywhere
 uses-permission io.github.sirionero.myglass.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION # androidx.core: the one below, which the app gives to itself
+
+service io.github.sirionero.myglass.search.Probe exported=false permission=android.permission.BIND_NOTIFICATION_LISTENER_SERVICE # trial
+activity io.github.sirionero.myglass.search.ProbeActivity # trial
 
 # The permissions of its own.
 permission io.github.sirionero.myglass.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION protectionLevel=signature # androidx.core: what keeps the other apps out of a receiver on Android 12 and older. myGlass begins from 13, and nothing in it uses this
 
 # What the other apps can reach, and the permission that they need for it.
 activity io.github.sirionero.myglass.MainActivity # myGlass: the Home, which Android opens with the Home button and any launcher from its icon
-service io.github.sirionero.myglass.search.Probe exported=false permission=android.permission.BIND_NOTIFICATION_LISTENER_SERVICE # trial
-activity io.github.sirionero.myglass.search.ProbeActivity # trial
 service io.github.sirionero.myglass.system.GlassWallpaper permission=android.permission.BIND_WALLPAPER # myGlass: the wallpaper of the phone. Only Android has that permission
 receiver androidx.profileinstaller.ProfileInstallReceiver permission=android.permission.DUMP # androidx.profileinstaller, which comes with Compose: the tools that measure an app write its profile through it. Only Android and adb have that permission, and who gets it from adb
 
