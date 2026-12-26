@@ -941,9 +941,10 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     margine suo dentro la vista, come quelli vecchi di Android (8 dp), non arriva alla curva e resta coi suoi angoli: così
     anche nel launcher di serie.
 - Ricerca (`search/`; la pagina "Ricerca", dal segno in fondo al campo e da Aspetto, è `ui/SearchScreen.kt`): un campo
-  solo trova app, azioni dentro le app, conversazioni, pagine delle Impostazioni, conti e misure, contatti, musica, file,
-  app da scaricare, e per il resto apre web e negozi. Quello che si scrive non va nel log, non si salva, alla tastiera si
-  chiede di non impararlo, ed esce dal telefono solo aprendo un risultato in un'altra app, con un tocco o col tasto Vai.
+  solo trova app, azioni dentro le app, conversazioni, pagine delle Impostazioni, conti e misure, contatti, le cose di casa,
+  musica, file, app da scaricare, e per il resto apre web e negozi. Quello che si scrive non va nel log, non si salva, alla
+  tastiera si chiede di non impararlo, ed esce dal telefono solo aprendo un risultato in un'altra app, con un tocco o col
+  tasto Vai.
   - Ci si arriva in due modi, e sono due schermate (`home/Library.kt`). Toccando "Cerca", o tirando giù la Home, è in
     focus (`Sheet.focus`): il campo col cursore e la tastiera, "Più usate" (quelle che ci sono, al più una riga), e
     dietro lo sfondo sfocato e scurito (`Veil`). Quanto lo dice `darkBehind` (`glass/Cover.kt`, pura, con test): 8% di nero
@@ -1005,15 +1006,17 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     di riposo, una fonte appena accesa: `Search.hasRead`), sta al suo posto, nell'ordine di `Group`; chi tarda va in fondo a
     tutto, anche sotto le proposte, nell'ordine in cui arriva (`gather`, `Answers` e `pieces` in `Groups.kt`). Niente di
     quello che è sullo schermo si sposta sotto il dito, e nessuna riga dice di aspettare. Sotto la pagina "Ricerca", dove
-    nessuno vede le righe, va al suo posto anche chi tarda (`among`).
+    nessuno vede le righe, va al suo posto anche chi tarda (`among`). Chi deve svegliare un'altra app per rispondere, come la
+    casa quando il suo elenco non è in memoria, non lo aspetta nessuno, nemmeno Vai (`Search.aside`): va in fondo e basta.
   - Il tasto Vai apre il risultato evidenziato, il primo nell'ordine di `Group`: se subito non c'è niente aspetta che
     abbiano risposto tutti (`firstOf` e `Go`), o al nome di un contatto risponderebbe la riga del web, che c'è sempre. Una
     riga che suona, una canzone o una registrazione, non la apre e non la evidenzia mai: se è la prima Vai abbassa la
-    tastiera e basta, e non apre quella che ha sotto, che nessuno ha chiesto. Una riga di un tipo nuovo lo deve dire in
-    `Found.byGo`, che è un `when` senza `else`. `SearchSpeedTest` guarda quanto ci mette una lettera.
+    tastiera e basta, e non apre quella che ha sotto, che nessuno ha chiesto. Così una cosa di casa che la sua app non mostra;
+    e non ne comanda nessuna. Una riga di un tipo nuovo lo deve dire in `Found.byGo`, che è un `when` senza `else`.
+    `SearchSpeedTest` guarda quanto ci mette una lettera.
   - Quello che c'è da sapere di una fonte sta in un punto solo, `Search.source` (un `when` senza `else`): chi la deve
-    permettere e come glielo si chiede (`Asking`: nessuno, una domanda di Android, una sua pagina), cosa tiene in memoria
-    (`Memory`: quando si rilegge, quando si butta) e se adesso è permessa. Per farne una: un valore di `Group`, al suo
+    permettere e come glielo si chiede (`Asking`: nessuno, una domanda o una pagina di Android, un'altra app), cosa tiene
+    in memoria (`Memory`: quando si rilegge, quando si butta) e se adesso è permessa. Per farne una: un valore di `Group`, al suo
     posto tra i risultati; la riga in `Search.source`; dove trova, in `now` o in `slow`; la sua riga (`Found`, con `byGo`,
     `Searching.run`, `FoundRow` in `Results.kt`); il titolo e l'interruttore (`ui/SearchScreen.kt`), con quello che trova. Del
     permesso lì non si scrive: finché manca lo dice `Sources.asks`, nella pagina e nelle proposte in fondo ai risultati.
@@ -1048,6 +1051,49 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     (visto nell'emulatore), e la sua app saprebbe che la sua riga è sullo schermo mentre qualcuno scrive. Signal, Telegram e
     Messaggi non fanno così (letto nei loro sorgenti). Al suo posto ci sono le iniziali, solo di parole che cominciano con
     una lettera (`initials` in `Names.kt`): chi si chiama come un numero di telefono ha un segno.
+  - Le cose di casa, una luce o una tapparella, le ha un'altra app, la fonte, e quello che le due si dicono è
+    `docs/SOURCES.md`; per adesso è Plancia. Le regole sono pure, con test: cosa si legge di quello che dice (`Pact.kt`), chi
+    è fidato (`Trust.kt`), quando si chiede (`House.kt`, `Waits.kt`), come si cerca (`Things.kt`), cosa fa un tocco
+    (`Press.kt`), le parole per ogni tipo e ogni stato (`HouseWords.kt`). Con Android parlano solo `HouseKeeper.kt` (quale
+    app è, e se è permessa) e `HouseDoor.kt` (le chiamate).
+    - **Un'azione di casa non arriva mai da un tema, da un widget o da una copia**: la fa solo una mano, sul tasto di una riga
+      che ha davanti. Un file può dire al più che Casa era accesa.
+    - Si chiede qualcosa a un'app solo se è nella lista scritta nel codice, col pacchetto e l'impronta (`KNOWN`), o se è
+      firmata col certificato di myGlass stessa; non nella `.dev`, che ha una chiave di tutti: lo decide il nome del
+      pacchetto. Le altre non sono né proposte né chiamate, e a ogni chiamata si guarda di nuovo di chi è quella porta.
+    - Accesa vuol dire due cose: la scelta, in `search.json` come le altre, e la concessione, in `no_backup/granted.json`
+      (`Grants`), che dice a quale app, con quale firma, e non va in nessuna copia. Rimessa una copia Casa è spenta, e la
+      pagina dice che lì era accesa, finché una mano non la riaccende. Se quell'app se ne va, o torna con un'altra firma,
+      vanno via tutte e due (`held`). Accesa, nella pagina "Ricerca" ha sempre l'interruttore, che la spegne: anche dove la sua
+      app non fa entrare questa myGlass, o va aggiornata lei o myGlass, e lì non c'è altro da fare (`stuck` in `Trust.kt`). Chi cerca sa che è accesa un momento prima che ci sia una porta a cui chiedere, perché
+      le due si scrivono prima su disco: l'elenco la aspetta (`House.things`), o non si troverebbe niente fino alla lettera
+      dopo.
+    - Alla fonte non si dice mai cosa si cerca: dà tutto il suo elenco (se ne leggono 2.000), che sta in memoria fino a dieci
+      minuti dopo l'ultima ricerca e mai su disco. Lo si chiede alla prima lettera. Come stanno le cose si chiede di nuovo
+      solo mentre righe di casa sono in vista e lo dicono da più di 30 secondi. Le righe restano dove sono: tengono l'id, e
+      il resto lo leggono da `House.now`.
+    - Quale tasto ha una cosa lo dice myGlass, qualunque verbo offra la fonte (`ThingKind.verbs`): una porta, un cancello, un
+      garage, una serratura, un allarme, un sensore, e quello che non si conosce, mai. Prese, clima, scene, script e pulsanti
+      vogliono due tocchi (`twice`): cosa fanno non lo sa nessuno.
+    - Un tocco non vale (`Press`) se il tasto è arrivato, ha cambiato parola o si è spostato da meno di mezzo secondo: era
+      per quello che c'era prima. Né se da meno di mezzo secondo è cambiato quello che ha intorno (`Calm`): un menu, la pagina
+      "Ricerca", le notifiche o la tastiera che se ne sono andati, il foglio che è tornato al suo posto. Vanno via tutti in un
+      momento, il tasto lì sotto c'era da sempre, e il secondo di due tocchi svelti fuori da un menu accenderebbe una luce. Una
+      cosa nuova che può coprire i risultati si aggiunge lì (`beside` in `home/Library.kt`, `Searching.covered`). Un dito che si
+      sposta, anche lungo il tasto, non l'ha toccato. Quello che un tocco fa è il verbo che c'era scritto quando il dito è
+      sceso. Nessuno comanda senza passare da lì.
+    - Chi si fa leggere lo schermo sente il tasto un momento prima di premerlo, e intanto la parola può cambiare: con lei ci
+      sono la stanza e lo stato (`stateDescription`), che si rileggono da sé quando cambiano lì, e «Conferma» dice anche cosa.
+    - Una chiamata a un'altra app non si interrompe, e può non finire mai: una fonte ha due thread suoi, uno per leggere e
+      uno per comandare, e chi non aspetta più smette di ascoltare. Il client è quello instabile: con l'altro, se cade la
+      fonte Android chiude anche myGlass. Si comanda una cosa alla volta: finché un'azione è ancora là, anche una chiesta
+      prima di spegnere e riaccendere Casa, la riga dice «Un momento» e non parte niente, né adesso né quando quella finisce
+      (`OneCall` in `House.kt`): se no un tocco di ore prima accenderebbe una luce quando la fonte si sblocca.
+    - Di una riga col tasto si deve leggere cosa comanda e com'è adesso: il nome può andare su due righe, e se manca il posto la
+      stanza si taglia prima dello stato (`WhereAndHow`). Coi caratteri grandi il tasto è sotto e non accanto (`NARROW`).
+    - Né un nome, né una stanza, né uno stato vanno nel log o su disco.
+    - Una riga che non apre niente chi si fa leggere lo schermo la trova senza il suo tasto (`opens` in `Touched`): due suoi
+      tocchi su una cosa che non fa niente diventano un dito nel mezzo di lei, che coi caratteri grandi può essere il tasto.
   - Quello che un'altra app, o un file, dice di sé passa da `told` (`Told.kt`): solo testo, una riga, 160 segni al più.
   - Le parole si confrontano in `Names.kt` e `Find.kt` (pure, con test come tutto quello che non parla con Android):
     l'inizio di ogni parola, senza accenti né segni. Solo tra le app del telefono, che sono poche, si indovina anche
@@ -1066,7 +1112,7 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - File, musica e contatti sono spenti finché qualcuno non li accende, dalla pagina "Ricerca" o dall'ultima riga dei
     risultati; allora Android chiede (`MANAGE_EXTERNAL_STORAGE`, sulla sua pagina, e `READ_CONTACTS`), e tornando indietro la
     ricerca è com'era. Senza permesso la fonte non c'è, e basta: quando Android lo toglie chiude myGlass, che riparte
-    senza. Un APK apre la sua cartella: installarlo vorrebbe un altro permesso.
+    senza. Casa la permette la sua app, in una pagina sua. Un APK apre la sua cartella: installarlo vorrebbe un altro permesso.
   - Le app da scaricare sono in `assets/fdroid.tsv` (tutte quelle di F-Droid, 5140 il 23 dicembre 2026, 251 KB
     nell'APK), fatto da `tools/fdroid/make_list.py` con l'indice di F-Droid. **Si rifà prima di ogni versione**: si
     lancia a mano il workflow **F-Droid list**, si guarda sul ramo `ci/fdroid-list` cosa è cambiato, e si copia da lì in
@@ -1168,9 +1214,16 @@ Difetti noti:
   - Con la release `build` compila anche "l'amica", `tools/friend/`: un'app che c'è solo negli emulatori, e che dà alla
     ricerca quello che le danno le app degli altri, fatto bene e fatto male. È un progetto Gradle suo (`./gradlew -p
     tools/friend`), col catalogo di versioni e il wrapper di myGlass, senza R8, firmato con la stessa chiave usa e getta. I
-    controlli la installano loro (`a_friend`), e nel log scrive chi le chiede qualcosa (etichetta `Friend`). Per adesso ha
-    delle conversazioni: una pubblicata tre volte, una con una foto enorme data per indirizzo, una che Android tiene solo per
-    una notifica. E fa come Telegram, anche col suo codice, se glielo si dice (`friend_says`).
+    controlli la installano loro (`a_friend`), e nel log scrive chi le chiede qualcosa (etichetta `Friend`). Ha delle
+    conversazioni: una pubblicata tre volte, una con una foto enorme data per indirizzo, una che Android tiene solo per una
+    notifica. E fa come Telegram, anche col suo codice, se glielo si dice (`friend_says`). Aperta per averla (`house_is`) ha
+    anche una casa, che è una fonte intera (`House.kt`): con un cancello, un garage e una serratura per cui offre un verbo, una
+    luce che non dice mai di essersi accesa; e sa non rispondere, lanciare errori, morire mentre fa qualcosa, avere tremila
+    cose o nomi di un milione di lettere, e conoscere un'altra myGlass e non far entrare nessuno. `Reader.kt` preme un tasto come TalkBack, senza un dito.
+  - Per i gruppi della casa `build` la compila altre due volte, con un'altra chiave: "l'estranea", che ha un nome suo, e
+    "l'impostora", che ha quello di Plancia. E scarica la Plancia pubblicata, `Plancia-debug.apk` della sua ultima Release,
+    quella che il suo README dice di installare: resta com'è, con la sua firma, che è come myGlass la conosce. Sta nella cache
+    come l'APK pubblicato di myGlass; se manca, `plancia.txt` dice perché e il suo controllo è `not seen`.
   - Finito lo script, la Preview chiude l'emulatore da sé, a forza se resta (una volta ha risposto "bye bye" ed è
     rimasto: la corsa non finiva più). Rete di sicurezza: il passo dell'emulatore si ferma dopo 35 minuti nella
     release e 25 nel debug, sotto i 45 e i 35 del job, e quello che c'è viene pubblicato. Il colore lo decide lo
@@ -1397,6 +1450,31 @@ Difetti noti:
     - `sources-seen`: `sources-themes` (foto: conversazioni, un contatto, canzoni e file trovati con la stessa parola, con la
       tastiera e senza, sotto Chiaro, Scuro e Carta, e sotto Chiaro sopra una foto scura, lì anche coi caratteri al 200%, dove
       si scorre fino ai file, e con la pagina "Ricerca").
+    - `house`, le cose di casa, con l'amica: `house-on` (senza un'app che le abbia niente dice che potrebbero esserci; quando
+      c'è la ricerca la propone per prima, un tocco apre l'amica, che lascia entrare myGlass, e tornando indietro le cose
+      sono lì, trovate per nome, per stanza e per quello che sono; una temperatura che si guarda si aggiorna dov'è),
+      `house-act` (il tasto accende e la riga lo dice; due tocchi svelti ne fanno uno, e un dito che scende sul tasto e
+      scorre, o va lungo il tasto, nessuno; cancello, garage e serratura non hanno un tasto, e un tocco lì non fa niente; la
+      presa vuole il secondo tocco, e del primo si dimentica; il tasto Vai apre quella che la sua app mostra, e non ne comanda
+      nessuna; di una luce che non risponde si legge «Inviato, nessuna conferma»; chi legge lo schermo preme il tasto senza un
+      dito), `house-over` (il menu di un'altra riga copre tutto, e un tocco dove una luce ha il suo tasto lo manda via: il
+      secondo, che arriva subito, alla luce non fa niente, uno che arriva dopo sì. Visto cadere su un ramo di prova, senza
+      `Calm`), `house-hand` (qualcuno in casa usa l'interruttore mentre un dito è sul tasto: la parola cambia sotto il dito, e
+      quello che si fa è quello che c'era scritto quando è sceso), `house-quiet` (nel log di myGlass e nei suoi file non c'è
+      nessuno di quei nomi e di quelle stanze, né quello che è stato scritto).
+    - `house-trust`, che comincia con la casa già accesa: `house-copy` (una copia dice che Casa era accesa, e nient'altro di
+      lei; rimessa, Casa è spenta, la pagina lo dice, e l'amica non riceve chiamate finché una mano non la riaccende),
+      `house-fails` (l'amica che non risponde mai, che muore mentre accende, che lancia errori: la riga dice «Friend non
+      risponde», e myGlass è lo stesso processo; poi tremila cose, di cui se ne guardano duemila, e la ricerca lo dice, e un
+      nome di un milione di lettere), `house-refuses` (l'amica che conosce un'altra myGlass: la pagina lo dice con
+      l'interruttore di Casa acceso, e l'interruttore la spegne; allora non c'è più niente di permesso, e nemmeno una ricerca
+      chiede qualcosa all'amica), `house-strangers` (tolta l'amica se ne vanno la scelta e la concessione; l'estranea e
+      l'impostora non sono né proposte né chiamate, nemmeno con la concessione scritta a mano, e lo dice il loro log; `adb
+      shell content call` alla porta dell'amica è rifiutato), `house-real` (la Plancia pubblicata: finché non ha la porta la
+      pagina dice «Casa: aggiorna Plancia»; quando l'avrà, non deve far entrare né la myGlass di un emulatore né `adb`, e la
+      pagina lo dice), `house-trust-quiet` (come `house-quiet`, dopo tutto questo).
+    - `house-seen`: `house-themes` (foto: le luci appena scritte, con la tastiera su e il tasto già in vista, poi le altre cose e
+      «Conferma», sotto Chiaro, Scuro e Carta, e sotto Chiaro sopra una foto scura, lì anche coi caratteri al 200%).
     - `phone`, che comincia con un widget di un'altra app sulla Home: `system-colours` (lo sfondo di myGlass impostato
       dalla scheda di Aspetto, poi un tema, un accento e una foto: cosa riceve Android e cosa ne dice la scheda; per
       nessuno di quei colori Android rifà la Home. La scheda è aperta da sola con «1 cosa da fare», resta aperta quando è
@@ -1611,11 +1689,12 @@ Difetti noti:
     mezzo), `shape-panes` di solito 8 e mezzo con `edit-panes`,
     che ci è appena arrivato (su una macchina lenta, a conti fatti, 11), `memory` fino a
     9, `start` fino a 8 e mezzo, `folders` e `shape-pages` fino a 8, `sources` fino a 7 e mezzo,
-    `sources-seen` fino a 6 e mezzo, `published-photo` 5, `published` 3 (4 se la versione pubblicata conosce i widget delle
-    altre app). Uno dopo l'altro gli stessi controlli vorrebbero tre ore.
-    Con `focus`, `sources`, `sources-seen` e `published-photo` i gruppi sono ventiquattro, e GitHub dà venti macchine alla
-    volta: in una corsa intera almeno quattro aspettano che altri finiscano. Il 26 dicembre, con altre corse accanto, hanno
-    aspettato in nove, fino a 8 minuti, e la corsa è durata 23 e mezzo.
+    `sources-seen` fino a 6 e mezzo, `house` fino a 9, `house-trust` e `house-seen` fino a 7 e mezzo, `published-photo` 5,
+    `published` 3 (4 se la versione pubblicata conosce i widget delle altre app). Uno dopo l'altro gli stessi controlli
+    vorrebbero più di tre ore.
+    Con `focus`, `sources`, `sources-seen`, i tre della casa e `published-photo` i gruppi sono ventisette, e GitHub dà venti
+    macchine alla volta: in una corsa intera almeno sette aspettano che altri finiscano. Il 26 dicembre, quando erano
+    ventiquattro e c'erano altre corse accanto, hanno aspettato in nove, fino a 8 minuti, e la corsa è durata 23 e mezzo.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è
@@ -1624,7 +1703,7 @@ Difetti noti:
     quale (`twice`): due rami che ne aggiungono uno uguale si uniscono senza conflitto, e vale solo l'ultimo. Può contare su quello che i controlli prima di lui hanno lasciato in quel
     gruppo, mai su un altro gruppo. Se nessuno ha posto, una riga `group("nome", OPENED)` ne comincia uno nuovo
     (`OPENED`: myGlass aperta la prima volta e Aspetto chiuso; `A_GUEST`: un widget di un'altra app sulla Home; `A_FRIEND`:
-    l'amica installata, con le sue conversazioni):
+    l'amica installata, con le sue conversazioni; `A_HOUSE`: con la sua casa, già accesa):
     costa un emulatore, non tempo. Mentre ci si lavora si lancia solo quel gruppo; tutta la corsa una volta, alla
     fine.
   - **Un'impostazione nuova** va anche in `CHOSEN` di `preview-release.py`, con un valore diverso da quello di
@@ -1659,7 +1738,8 @@ Difetti noti:
     secondi. E col cursore che lampeggia lo schermo non è mai fermo per `uiautomator`: prima di leggerlo un dito muove
     l'elenco, e la tastiera se ne va (`begin_to_scroll`). Il suo `grep -E` cade (SIGSEGV in `regexec`) quando il pattern
     ha un insieme tra parentesi quadre e una riga ha un byte non ASCII: nei pattern mandati all'emulatore niente
-    `[...]` (`keep_log`). La finestra della tastiera resta al suo posto da due a quattro secondi dopo che non si vede
+    `[...]` (`keep_log`). Con `-i` è caduto anche senza, sui file di myGlass, e chi cade non trova niente: i file si leggono
+    qui (`kept_by`). La finestra della tastiera resta al suo posto da due a quattro secondi dopo che non si vede
     più: un dito che scende lì nel frattempo è suo, myGlass non lo riceve mai, e lo dice solo il log di Android
     (`Touched window was removed: … InputMethod`; `dumpsys input` dice chi ha il tocco). Nella Preview di debug la
     pagina in più della Home in modifica così non girava, tre corse su cinque il 24 dicembre 2026: ora quel dito viene
