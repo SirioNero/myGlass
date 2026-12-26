@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -107,8 +106,7 @@ private class Shown(var typed: String, var first: Group?)
  * the groups, and which "Go" opens.
  *
  * [padding] is the room around all this, which the field and the keyboard take, and [field] says where the field ends.
- * [extent] is told where it all is; an [app] is drawn, and answers the finger, as in the list of all of them. The state that
- * the Home has [kept] for the rows is not for them any more, see below: it can go from there too.
+ * [extent] is told where it all is; an [app] is drawn, and answers the finger, as in the list of all of them.
  */
 @Composable
 fun SearchResults(
@@ -116,7 +114,6 @@ fun SearchResults(
     typed: String,
     apps: List<AppEntry>,
     cols: Int,
-    @Suppress("UNUSED_PARAMETER") kept: LazyListState,
     padding: PaddingValues,
     field: () -> Int,
     extent: Extent,

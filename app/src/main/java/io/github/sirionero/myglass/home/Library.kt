@@ -29,7 +29,6 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -168,7 +167,6 @@ fun Library(
     val extent = remember { Extent() }
     val under = below()
     val grid = rememberLazyGridState()
-    val found = rememberLazyListState()
     val focus = remember { FocusRequester() }
     val menu by rememberUpdatedState(asked)
     val searching = rememberSearching(
@@ -261,7 +259,7 @@ fun Library(
                     sheet.found = true
                     onDispose { sheet.found = false }
                 }
-                SearchResults(searching, query.text, apps, cols, found, around(FIELD_SIDE, UNDER_PANE), travel::end, extent) { ListedApp(it, iconSize, hands) }
+                SearchResults(searching, query.text, apps, cols, around(FIELD_SIDE, UNDER_PANE), travel::end, extent) { ListedApp(it, iconSize, hands) }
             }
         }
         IconsAhead(apps, iconSize)
