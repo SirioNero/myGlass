@@ -193,7 +193,7 @@ internal class House(private val scope: CoroutineScope, private val time: Time) 
                 when {
                     // They may be scrolled in, or the keyboard may leave them, and it takes nothing to look again.
                     door == null || ids.isEmpty() || until(ids) > 0 -> time.pause(LOOK)
-                    state.value.things == null -> read()
+                    state.value.things == null -> begin()
                     else -> refresh()
                 }
             }
@@ -314,6 +314,8 @@ internal class House(private val scope: CoroutineScope, private val time: Time) 
         }
         if (anew || state.value.things == null || greeting.stamp == null || greeting.stamp != stamp) {
             val things = answer(HELLO) { door.things() } ?: return
+            // It came when nobody was looking for it any more, and nobody would take it away again.
+            if (time.now - used >= KEPT) return
             stamp = greeting.stamp
             state.update { it.with(things) }
         }

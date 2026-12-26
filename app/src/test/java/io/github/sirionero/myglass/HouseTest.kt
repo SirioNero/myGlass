@@ -722,6 +722,34 @@ class HouseTest {
     }
 
     @Test
+    fun `what comes when nobody has looked for ten minutes does not stay`() = test {
+        // For rows that are still on the screen when the app that has them is another one.
+        house.things()
+        val rows = scope.launch { house.watch { listOf("lamp") } }
+        settle()
+        val other = Source(time)
+        house.open(other)
+        time.go(SECOND)
+        assertEquals("hello, list", other.took())
+        rows.cancel()
+        time.go(10 * MINUTE)
+        assertNull(now.things)
+        // And from a source that takes longer than that to say what it has.
+        val sent = CompletableDeferred<Unit>()
+        other.before["list"] = { sent.await() }
+        house.begin()
+        time.go(11 * MINUTE)
+        assertEquals("hello, list", other.took())
+        sent.complete(Unit)
+        settle()
+        assertNull(now.things)
+        assertFalse(now.reading)
+        // Who looks then has it, as at the first time.
+        assertEquals(6, house.things()!!.by.size)
+        assertEquals("hello, list", other.took())
+    }
+
+    @Test
     fun `there is an answer for who asks whether it may look, even when there is nobody to ask`() = test(open = false) {
         assertEquals(Said.Nothing, house.knock())
         // Nor is anybody left waiting when it is turned off meanwhile.
