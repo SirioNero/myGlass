@@ -70,6 +70,19 @@ class HouseThingsTest {
     @Test
     fun `nothing is found in an empty house, or with nothing typed`() {
         assertEquals(emptyList<Thing>(), Things(emptyList()).find(Wanted("luce"), 20))
+    }
+
+    @Test
+    fun `things are found by their room too, and a person is never one of them`() {
+        val kitchen = Things(listOf(
+            Thing("a", "Faretti", ThingKind.Light, room = "Cucina", roomId = "kitchen"), Thing("b", "Giulia", ThingKind.Person, how = null),
+            Thing("c", "Lampada", ThingKind.Light, "Salotto"),
+        ))
+        assertEquals(listOf("Faretti"), kitchen.find(Wanted("cucina"), 20).map { it.title })
+        assertEquals(listOf("Faretti"), kitchen.find(Wanted("luci cucina"), 20).map { it.title })
+        assertEquals(emptyList<String>(), kitchen.find(Wanted("giulia"), 20).map { it.title })
+        assertEquals(emptyList<String>(), kitchen.find(Wanted("persona"), 20).map { it.title })
+        assertEquals("Giulia", kitchen.by.getValue("b").title)
         for (typed in listOf("", " ", "?!")) assertEquals(emptyList<String>(), of(typed))
     }
 }

@@ -42,7 +42,7 @@ class HouseWordsTest {
             for (how in How.entries) assertTrue("$kind $how", texts.of(kind.says(how)).isNotBlank())
         }
         val she = ThingKind.entries.filter { italian.of(it.title).endsWith("a") && it != ThingKind.Climate || it == ThingKind.Light }
-        assertEquals(setOf(ThingKind.Light, ThingKind.Blind, ThingKind.Door, ThingKind.Lock, ThingKind.Scene), she.toSet() - ThingKind.Other)
+        assertEquals(setOf(ThingKind.Light, ThingKind.Blind, ThingKind.Door, ThingKind.Lock, ThingKind.Scene, ThingKind.Person), she.toSet() - ThingKind.Other)
         for (kind in ThingKind.entries - ThingKind.Other) for (how in listOf(How.On, How.Off, How.Open, How.Closed, How.Locked, How.Unlocked, How.Jammed, How.Idle)) {
             // "In esecuzione" is of nobody, and so is what a sensor and a script are.
             val word = italian.of(kind.says(how)).removeSuffix(" a chiave")
@@ -124,5 +124,14 @@ class HouseWordsTest {
         assertTrue("${house.size}", house.size > 80)
         fun places(text: String) = Regex("""%\d?\$?\w""").findAll(text).map { it.value }.sorted().toList()
         for (name in house) assertEquals(name, places(english.getValue(name)), places(italian.getValue(name)))
+    }
+
+    @Test
+    fun `a person says where they are, a player what it has on, and a row without a place its room`() {
+        assertEquals("Fuori casa · Palestra", said(thing(ThingKind.Person, How.Away, value = "Palestra")))
+        assertEquals("In casa", said(thing(ThingKind.Person, How.Home)))
+        val player = Thing("one", "Cassa", ThingKind.Media, room = "Cucina", roomId = "kitchen", how = How.Playing, detail = "Maree di vetro · Banda Nebbiolina")
+        assertEquals("Cucina · In riproduzione · Maree di vetro · Banda Nebbiolina", said(player))
+        assertEquals("Ingresso · In riproduzione · Maree di vetro · Banda Nebbiolina", said(player.copy(place = "Ingresso")))
     }
 }

@@ -27,12 +27,14 @@ internal val ThingKind.title: Int
         ThingKind.Lock -> R.string.house_lock
         ThingKind.Alarm -> R.string.house_alarm
         ThingKind.Sensor -> R.string.house_sensor
+        ThingKind.Person -> R.string.house_person
         ThingKind.Other -> R.string.house_other
     }
 
-/** Those that are "she" in Italian, as a lamp is and a gate is not. */
+/** Those that are "she" in Italian, as a lamp is and a gate is not: and a person, whoever it is. */
 private val ThingKind.she: Boolean
-    get() = this == ThingKind.Light || this == ThingKind.Blind || this == ThingKind.Door || this == ThingKind.Lock || this == ThingKind.Scene
+    get() = this == ThingKind.Light || this == ThingKind.Blind || this == ThingKind.Door || this == ThingKind.Lock || this == ThingKind.Scene ||
+        this == ThingKind.Person
 
 /** How a thing of this kind is said to be when it is [how]. */
 internal fun ThingKind.says(how: How): Int {
@@ -92,6 +94,7 @@ internal val Verb.word: Int
         Verb.Pause -> R.string.house_verb_pause
         Verb.Press -> R.string.house_verb_press
         Verb.Run -> R.string.house_verb_run
+        Verb.Level -> R.string.house_verb_level
     }
 
 /** What the row says while it is done. */
@@ -106,6 +109,7 @@ internal val Verb.doing: Int
         Verb.Dock -> R.string.house_doing_dock
         Verb.Pause -> R.string.house_doing_pause
         Verb.Press -> R.string.house_doing_press
+        Verb.Level -> R.string.house_doing_level
     }
 
 /** How something ended, in a word or in a few: it may have the name of the source in it. "Done" is only what the source has seen. */
@@ -138,16 +142,22 @@ internal val Outcome.why: Int?
 /** How many digits of a number are worth a look. */
 private const val DIGITS = 6
 
-/** The state of a thing, all that its source says of it: "Accesa", "21,5 °C", "Aperta · Non si comanda da qui". */
+/**
+ * The state of a thing, all that its source says of it: "Accesa", "21,5 °C", "Aperta · Non si comanda da qui". And of a player
+ * what it has on, "In riproduzione · Titolo · Artista".
+ */
 internal fun Thing.states(numbers: Numbers, text: (Int) -> String): List<String> = listOfNotNull(
     how?.let { text(kind.says(it)) },
-    number?.let { number ->
-        val written = numbers.write(BigDecimal.valueOf(number), DIGITS)
-        // As they are written by hand: "45%" and "30°", but "21,5 °C".
-        if (unit == null) written else if (unit == "%" || unit == "°") written + unit else "$written $unit"
-    },
+    number?.let { numbers.measure(it, unit) },
     value,
+    detail,
 )
+
+/** A number with its unit, as they are written by hand: "45%" and "30°", but "21,5 °C". */
+private fun Numbers.measure(number: Double, unit: String?): String {
+    val written = write(BigDecimal.valueOf(number), DIGITS)
+    return if (unit == null) written else if (unit == "%" || unit == "°") written + unit else "$written $unit"
+}
 
 /** What is between two things that are said on one line. */
 internal const val BETWEEN = " · "
@@ -164,9 +174,9 @@ internal class Line(val where: String?, val rest: String) {
 internal fun Housed.line(thing: Thing, source: String, numbers: Numbers, text: (Int) -> String): Line {
     val verb = doing[thing.id]
     val after = after[thing.id]?.first
-    if (verb != null) return Line(thing.place, text(verb.doing))
+    if (verb != null) return Line(thing.where, text(verb.doing))
     // When it is done how it is now says so by itself, if it says anything.
     if (after != null && (after != Outcome.Done || !thing.says)) return Line(null, text(after.word).format(source))
     val states = thing.states(numbers, text)
-    return if (states.isEmpty()) Line(null, thing.place ?: text(thing.kind.title)) else Line(thing.place, states.joinToString(BETWEEN))
+    return if (states.isEmpty()) Line(null, thing.where ?: text(thing.kind.title)) else Line(thing.where, states.joinToString(BETWEEN))
 }

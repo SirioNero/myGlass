@@ -141,7 +141,8 @@ internal fun HouseRow(searching: Searching, one: Found.OfHouse, best: Boolean, t
     var touched by remember(one.id) { mutableStateOf(false) }
     DisposableEffect(sight, one.id) { onDispose { sight.gone(one.id) } }
     val act: @Composable (Modifier) -> Unit = { modifier ->
-        val verb = doing ?: known?.verb
+        // A level that is on its way is a bar's: meanwhile the button is the one that the thing has, and waits.
+        val verb = doing?.takeIf { it != Verb.Level } ?: known?.verb
         if (verb != null) Act(verb, thing.kind, thing.title, line.toString().takeIf { !touched }, waits = doing != null, typed = typed, sight.calm, modifier) {
             touched = true
             house.touch(one.id, thing.kind, it)
@@ -315,5 +316,6 @@ private val ThingKind.mark: Mark
         ThingKind.Garage -> Mark.Garage
         ThingKind.Lock -> Mark.Lock
         ThingKind.Alarm -> Mark.Shield
+        ThingKind.Person -> Mark.Person
         ThingKind.Other -> Mark.House
     }

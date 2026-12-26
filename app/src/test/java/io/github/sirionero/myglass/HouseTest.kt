@@ -95,11 +95,40 @@ class HouseTest {
         var count: Int? = null
         var result = "ok"
         var lamp = "off"
+
+        /** How bright the lamp is when it is on, if it dims: then it has a bar. */
+        var dim: Int? = null
+
+        /** The level that the last action asked for, if any. */
+        var level: Int? = null
         var kind = ThingKind.Light
         var empty = false
+
+        /** Whether the lamp may be commanded from myGlass, and whether the source says where the people are. */
+        var allowed = true
+        var where = false
         var act: suspend (id: String, verb: Verb) -> Map<String, Any?>? = { id, verb ->
-            if (id == "lamp") lamp = verb.code
-            answer("done", if (id == "lamp") lamp else null)
+            if (id == "lamp") {
+                lamp = if (verb != Verb.Level) verb.code else if (level == 0) "off" else "on"
+                if (verb == Verb.Level && level != 0) dim = level
+            }
+            answer("done", if (id == "lamp") lamp else null) + if (id == "lamp" && shown() != null) mapOf("level" to shown()) else emptyMap()
+        }
+
+        /** The level of the lamp, as the source gives it: 0 while it is off. */
+        fun shown(): Int? = dim?.let { if (lamp == "on") it else 0 }
+
+        /** Whether the kitchen has a spot too, beside the lamp: a light that does not dim. And whether it is on. */
+        var spot = false
+        var spotOn = false
+
+        /** What the lights of a room do, as the source is told: the lamp and the spot of the kitchen go together. */
+        var lights: suspend (room: String, verb: Verb) -> Map<String, Any?>? = { _, verb ->
+            val on = if (verb == Verb.Level) level != 0 else verb == Verb.On
+            lamp = if (on) "on" else "off"
+            if (verb == Verb.Level && level != 0) dim = level
+            spotOn = on
+            mapOf("result" to "done", "at" to time.day)
         }
 
         /** What the next calls of a sort wait for, or fall with. */
@@ -114,7 +143,7 @@ class HouseTest {
 
         private suspend fun <T> call(name: String, what: suspend () -> T): T {
             asked += name
-            val sort = name.startsWith("act")
+            val sort = name.startsWith("act") || name.startsWith("lights")
             going.merge(sort, 1, Int::plus)
             most = maxOf(most, going.values.max())
             try {
@@ -126,20 +155,33 @@ class HouseTest {
         }
 
         fun all() = if (empty) emptyList() else listOf(
-            Thing("lamp", "Lamp", kind, "Kitchen", how = if (lamp == "on") How.On else How.Off, verb = (if (lamp == "on") Verb.Off else Verb.On).takeIf { it in kind.verbs }, at = time.day),
+            Thing(
+                "lamp", "Lamp", kind, "Kitchen", how = if (lamp == "on") How.On else How.Off, verb = (if (lamp == "on") Verb.Off else Verb.On).takeIf { allowed && it in kind.verbs },
+                at = time.day, room = "Kitchen", roomId = "kitchen", level = shown().takeIf { allowed && kind.levels },
+            ),
             Thing("plug", "Plug", ThingKind.Switch, how = How.Off, verb = Verb.On, at = time.day),
             Thing("blind", "Blind", ThingKind.Blind, how = How.Closed, verb = Verb.Open, at = time.day),
-            Thing("fan", "Fan", ThingKind.Fan, how = How.Off, verb = Verb.On, at = time.day),
+            Thing("fan", "Fan", ThingKind.Fan, how = How.Off, verb = Verb.On, at = time.day, room = "Kitchen", roomId = "kitchen"),
             Thing("gate", "Gate", ThingKind.Gate, how = How.Closed, at = time.day),
             Thing("scene", "Scene", ThingKind.Scene, verb = Verb.Run, at = time.day),
+        ) + if (!spot) emptyList() else listOf(
+            Thing("spot", "Spot", ThingKind.Light, how = if (spotOn) How.On else How.Off, verb = if (spotOn) Verb.Off else Verb.On, at = time.day, room = "Kitchen", roomId = "kitchen"),
         )
 
         override suspend fun hello(): Map<String, Any?>? =
-            call("hello") { mapOf("version" to 1, "state" to state, "what" to "home", "count" to (count ?: all().size), "stamp" to stamp) }
+            call("hello") { mapOf("version" to 1, "state" to state, "what" to "home", "count" to (count ?: all().size), "stamp" to stamp, "where" to if (where) 1 else 0) }
 
         override suspend fun things(): Things? = call("list") { Things(all()) }
         override suspend fun refresh(): Map<String, Any?>? = call("refresh") { mapOf("result" to result) }
-        override suspend fun act(id: String, verb: Verb): Map<String, Any?>? = call("act $id ${verb.code}") { act.invoke(id, verb) }
+        override suspend fun act(id: String, verb: Verb, level: Int?): Map<String, Any?>? = call("act $id ${verb.code}" + (level?.let { " $it" } ?: "")) {
+            this.level = level
+            act.invoke(id, verb)
+        }
+
+        override suspend fun lights(room: String, verb: Verb, level: Int?): Map<String, Any?>? = call("lights $room ${verb.code}" + (level?.let { " $it" } ?: "")) {
+            this.level = level
+            lights.invoke(room, verb)
+        }
 
         fun took(): String = asked.joinToString(", ").also { asked.clear() }
     }
@@ -158,7 +200,7 @@ class HouseTest {
 
         override val busy get() = acting.busy
 
-        override suspend fun act(id: String, verb: Verb) = acting.make(mapOf("result" to "busy")) {
+        override suspend fun act(id: String, verb: Verb, level: Int?) = acting.make(mapOf("result" to "busy")) {
             withContext(thread) {
                 done += id
                 if (done.size == 1) held.await()
@@ -179,7 +221,8 @@ class HouseTest {
         fun lamp() = now.thing("lamp")
         fun after(id: String) = now.after[id]?.first
         suspend fun settle() = time.settle()
-        fun touch(id: String, kind: ThingKind = ThingKind.Light, verb: Verb = Verb.On) = house.touch(id, kind, verb)
+        fun touch(id: String, kind: ThingKind = ThingKind.Light, verb: Verb = Verb.On, level: Int? = null) = house.touch(id, kind, verb, level)
+        fun lights(verb: Verb = Verb.On, level: Int? = null, room: String = "kitchen") = house.touchLights(room, verb, level)
     }
 
     private fun test(open: Boolean = true, what: suspend Trial.() -> Unit) = runBlocking {
@@ -978,5 +1021,187 @@ class HouseTest {
             house.hurry()
             assertEquals("seed $seed", 6, house.things()?.by?.size)
         }
+    }
+
+    @Test
+    fun `a bar asks for its level once, and the row says it until the source has answered`() = test {
+        source.dim = 40
+        house.things()
+        source.took()
+        assertEquals(0, lamp()!!.level)
+        val answer = CompletableDeferred<Unit>()
+        source.before["act"] = { answer.await() }
+        touch("lamp", verb = Verb.Level, level = 70)
+        assertEquals(mapOf("lamp" to Verb.Level), now.doing)
+        assertEquals(mapOf("lamp" to 70), now.levels)
+        // Neither another level nor the button while that is being done.
+        touch("lamp", verb = Verb.Level, level = 20)
+        touch("lamp")
+        settle()
+        assertEquals("act lamp level 70", source.took())
+        answer.complete(Unit)
+        settle()
+        assertEquals(emptyMap<String, Int>(), now.levels)
+        assertEquals(Outcome.Done, after("lamp"))
+        assertEquals(listOf(How.On, Verb.Off, 70), listOf(lamp()!!.how, lamp()!!.verb, lamp()!!.level))
+        // Down to nothing, it is off.
+        touch("lamp", verb = Verb.Level, level = 0)
+        settle()
+        assertEquals("act lamp level 0", source.took())
+        assertEquals(listOf(How.Off, Verb.On, 0), listOf(lamp()!!.how, lamp()!!.verb, lamp()!!.level))
+        // One that fails leaves nothing of it.
+        source.act = { _, _ -> mapOf("result" to "unavailable") }
+        touch("lamp", verb = Verb.Level, level = 50)
+        settle()
+        assertEquals(Outcome.Unavailable, after("lamp"))
+        assertEquals(emptyMap<String, Int>(), now.levels)
+        assertEquals(0, lamp()!!.level)
+    }
+
+    @Test
+    fun `a level is asked only of what has a bar now, and only from none to all`() = test {
+        house.things()
+        source.took()
+        // This lamp does not say how bright it is: it has no bar.
+        touch("lamp", verb = Verb.Level, level = 50)
+        settle()
+        assertEquals("", source.took())
+        source.dim = 40
+        house.knock()
+        settle()
+        source.took()
+        for (level in listOf(-1, 101, null)) touch("lamp", verb = Verb.Level, level = level)
+        // Nothing else has a bar, and a level goes with no other verb.
+        touch("fan", ThingKind.Fan, Verb.Level, 50)
+        touch("plug", ThingKind.Switch, Verb.Level, 50)
+        touch("lamp", verb = Verb.On, level = 50)
+        touch("lamp", ThingKind.Switch, Verb.Level, 50)
+        settle()
+        assertEquals("", source.took())
+        assertEquals(emptyMap<String, Verb>(), now.doing)
+        touch("lamp", verb = Verb.Level, level = 100)
+        settle()
+        assertEquals("act lamp level 100", source.took())
+    }
+
+    @Test
+    fun `the lights of a room are one action, and then the list is read again`() = test {
+        source.spot = true
+        source.dim = 40
+        house.things()
+        source.took()
+        assertEquals(listOf("lamp", "spot"), now.lights("kitchen").map { it.id })
+        val answer = CompletableDeferred<Unit>()
+        source.before["lights"] = { answer.await() }
+        lights()
+        assertEquals(mapOf("lamp" to Verb.On, "spot" to Verb.On), now.doing)
+        // Neither the room again nor one of its lights until that is over.
+        lights(Verb.Off)
+        touch("lamp", verb = Verb.Off)
+        touch("lamp", verb = Verb.Level, level = 10)
+        settle()
+        assertEquals("lights kitchen on", source.took())
+        answer.complete(Unit)
+        settle()
+        assertEquals("hello, list", source.took())
+        assertEquals(emptyMap<String, Verb>(), now.doing)
+        assertEquals(listOf(Outcome.Done, Outcome.Done), listOf(after("lamp"), after("spot")))
+        assertEquals(listOf(How.On, How.On), now.lights("kitchen").map { it.how })
+        assertEquals("how bright it came on, the list says", 40, lamp()!!.level)
+        // To a level the lamp dims, and the spot, which does not, goes on or off. Meanwhile the bar says that level.
+        val level = CompletableDeferred<Unit>()
+        source.before["lights"] = { level.await() }
+        lights(Verb.Level, 30)
+        assertEquals(mapOf("lamp" to 30, "spot" to 30), now.levels)
+        level.complete(Unit)
+        settle()
+        assertEquals("lights kitchen level 30, hello, list", source.took())
+        assertEquals(30, lamp()!!.level)
+        assertEquals(emptyMap<String, Int>(), now.levels)
+        lights(Verb.Level, 0)
+        settle()
+        assertEquals(listOf(How.Off, How.Off), now.lights("kitchen").map { it.how })
+        assertEquals(0, lamp()!!.level)
+        // While one of its lights is being done, the room waits for it.
+        source.before["act"] = { CompletableDeferred<Unit>().await() }
+        source.took()
+        touch("lamp")
+        lights()
+        settle()
+        assertEquals("act lamp on", source.took())
+    }
+
+    @Test
+    fun `while the source has not answered, each light of the room says what is being done, and then how it ended`() = test {
+        source.spot = true
+        house.things()
+        source.took()
+        // The lights are as they were, before the list says otherwise; and what the source did not do is not read again.
+        source.lights = { _, _ -> mapOf("result" to "not_allowed") }
+        lights()
+        settle()
+        assertEquals("lights kitchen on", source.took())
+        assertEquals(listOf(Outcome.NotAllowed, Outcome.NotAllowed), listOf(after("lamp"), after("spot")))
+        assertEquals(listOf(How.Off, How.Off), now.lights("kitchen").map { it.how })
+        // Sent: nobody has seen them change, and the list says how they are.
+        source.lights = { _, _ -> mapOf("result" to "sent", "at" to time.day) }
+        lights()
+        settle()
+        assertEquals("lights kitchen on, hello, list", source.took())
+        assertEquals(Outcome.Sent, after("spot"))
+        assertEquals(How.Off, lamp()!!.how)
+        // Done, but without the time: nothing is known of them but that.
+        source.lights = { _, _ -> mapOf("result" to "done") }
+        lights()
+        settle()
+        assertEquals(How.Off, now.thing("spot")!!.how)
+    }
+
+    @Test
+    fun `the lights of a room are asked only where there are some to command, and a level only where one has a bar`() = test {
+        house.things()
+        source.took()
+        // The lamp does not dim; there is no light in the hall; a light has no other verbs than these.
+        lights(Verb.Level, 50)
+        lights(room = "hall")
+        for (verb in Verb.entries - Verb.On - Verb.Off - Verb.Level) lights(verb)
+        lights(Verb.On, 50)
+        settle()
+        assertEquals("", source.took())
+        // A lamp that myGlass may not command is not one of them, and then the room has none.
+        source.allowed = false
+        house.knock()
+        settle()
+        source.took()
+        assertEquals(emptyList<String>(), now.lights("kitchen").map { it.id })
+        lights()
+        settle()
+        assertEquals("", source.took())
+        // A room that has lost them meanwhile has changed.
+        source.allowed = true
+        house.knock()
+        settle()
+        source.took()
+        val answer = CompletableDeferred<Unit>()
+        source.before["act"] = { answer.await() }
+        touch("fan", ThingKind.Fan)
+        lights()
+        source.allowed = false
+        source.stamp++
+        house.knock()
+        answer.complete(Unit)
+        settle()
+        assertEquals(Outcome.Changed, after("lamp"))
+        assertFalse(source.took().contains("lights"))
+    }
+
+    @Test
+    fun `it is known whether the source says where the people are`() = test {
+        house.things()
+        assertFalse(now.where)
+        source.where = true
+        source.stamp++
+        house.knock()
+        assertTrue(now.where)
     }
 }

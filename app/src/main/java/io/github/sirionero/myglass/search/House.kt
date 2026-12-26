@@ -48,7 +48,12 @@ internal interface Door {
     suspend fun hello(): Map<String, Any?>?
     suspend fun things(): Things?
     suspend fun refresh(): Map<String, Any?>?
-    suspend fun act(id: String, verb: Verb): Map<String, Any?>?
+
+    /** With the [level] that a bar asks for, only with [Verb.Level]. */
+    suspend fun act(id: String, verb: Verb, level: Int? = null): Map<String, Any?>?
+
+    /** The same for all the lights of the [room] with that id, as one action. */
+    suspend fun lights(room: String, verb: Verb, level: Int? = null): Map<String, Any?>?
 }
 
 /**
@@ -92,17 +97,43 @@ internal data class Housed(
     val reading: Boolean = false,
     /** What is being done, or waits for its turn. */
     val doing: Map<String, Verb> = emptyMap(),
+    /** The levels that bars have asked for, while that is being done: what those bars show meanwhile. */
+    val levels: Map<String, Int> = emptyMap(),
     /** How the last action on a thing ended, when that has to be said, and since when it is. */
     val after: Map<String, Pair<Outcome, Long>> = emptyMap(),
     /** Why they were not brought up to date. */
     val stale: Outcome? = null,
     /** Whether there is a source to ask at all. */
     val open: Boolean = false,
+    /** Whether the source says where the people are: if not, nobody knows that of a person without a position. */
+    val where: Boolean = false,
 ) {
     fun thing(id: String): Thing? = newer[id] ?: things?.by?.get(id)
 
-    /** Whether the thing with this [id] is of that [kind], and may be asked for that [verb] at all. */
-    fun may(id: String, kind: ThingKind, verb: Verb): Boolean = verb in kind.verbs && thing(id)?.kind == kind
+    /** The lights of the room with this id that may be commanded one by one, as they are now: those of the bar of the room. */
+    fun lights(room: String): List<Thing> = things?.by?.values.orEmpty()
+        .filter { it.roomId == room && it.kind == ThingKind.Light }
+        .mapNotNull { thing(it.id) }
+        .filter { it.verb != null || it.level != null }
+
+    /** Whether the lights of the room with this id may be asked for that [verb] at all: a [level] only by one of them that has a bar. */
+    fun mayLights(room: String, verb: Verb, level: Int? = null): Boolean {
+        val lights = lights(room)
+        return when (verb) {
+            Verb.On, Verb.Off -> level == null && lights.isNotEmpty()
+            Verb.Level -> level != null && level in LEVELS && lights.any { it.level != null }
+            else -> false
+        }
+    }
+
+    /**
+     * Whether the thing with this [id] is of that [kind], and may be asked for that [verb] at all. A [level] goes only with
+     * [Verb.Level], to a thing that has a bar now.
+     */
+    fun may(id: String, kind: ThingKind, verb: Verb, level: Int? = null): Boolean {
+        val thing = thing(id)?.takeIf { it.kind == kind } ?: return false
+        return if (verb == Verb.Level) kind.levels && thing.level != null && level != null && level in LEVELS else verb in kind.verbs && level == null
+    }
 
     /** With another list. What was seen of a thing after that was read stays. */
     fun with(things: Things): Housed =
@@ -119,7 +150,11 @@ internal data class Housed(
  * All of it happens in [scope], where only one thing happens at a time; and there every call of this is made too.
  */
 internal class House(private val scope: CoroutineScope, private val time: Time) {
-    private class Turn(val id: String, val kind: ThingKind, val verb: Verb, val at: Long)
+    /** A touch for the thing with this [id], or for the [lights] of the room with this id. */
+    private class Turn(val id: String, val kind: ThingKind, val verb: Verb, val level: Int?, val at: Long, val lights: List<String>? = null) {
+        /** Those whose rows say what is done meanwhile, and how it ended. */
+        val ids: List<String> get() = lights ?: listOf(id)
+    }
 
     private val state = MutableStateFlow(Housed())
     val now: StateFlow<Housed> get() = state
@@ -237,20 +272,39 @@ internal class House(private val scope: CoroutineScope, private val time: Time) 
 
     /**
      * Somebody has touched the button of the thing with this [id], which said [verb] when the finger came down. How many
-     * touches that takes was told by what [kind] of thing it was then: if it is another one by now that was not for it.
+     * touches that takes was told by what [kind] of thing it was then: if it is another one by now that was not for it. Or a
+     * finger has left its bar at a [level], with [Verb.Level].
      */
-    fun touch(id: String, kind: ThingKind, verb: Verb) {
-        val door = door ?: return
+    fun touch(id: String, kind: ThingKind, verb: Verb, level: Int? = null) {
         val known = state.value
-        if (!known.may(id, kind, verb) || id in known.doing) return
+        if (!known.may(id, kind, verb, level) || id in known.doing) return
+        take(Turn(id, kind, verb, level, time.now))
+    }
+
+    /**
+     * Somebody has touched the bar of the lights of the room with this id, which said [verb] when the finger came down, or has
+     * left it at a [level], with [Verb.Level]: that is one action, for those of its lights that may be commanded now.
+     */
+    fun touchLights(room: String, verb: Verb, level: Int? = null) {
+        val known = state.value
+        val lights = known.lights(room).map { it.id }
+        if (!known.mayLights(room, verb, level) || lights.any { it in known.doing }) return
+        take(Turn(room, ThingKind.Light, verb, level, time.now, lights))
+    }
+
+    private fun take(turn: Turn) {
+        val door = door ?: return
         when {
-            late -> ended(id, Outcome.Silent)
+            late -> ended(turn.ids, Outcome.Silent)
             // One asked before the house was turned off and on again may still be out there: after it this one would go off
             // whenever that is over, maybe hours later.
-            door.busy -> ended(id, Outcome.Busy)
-            !turns.take(Turn(id, kind, verb, time.now)) -> ended(id, Outcome.Busy)
+            door.busy -> ended(turn.ids, Outcome.Busy)
+            !turns.take(turn) -> ended(turn.ids, Outcome.Busy)
             else -> {
-                state.update { it.copy(doing = it.doing + (id to verb), after = it.after - id) }
+                state.update { now ->
+                    val levels = if (turn.level == null) now.levels else now.levels + turn.ids.associateWith { turn.level }
+                    now.copy(doing = now.doing + turn.ids.associateWith { turn.verb }, levels = levels, after = now.after - turn.ids.toSet())
+                }
                 if (acting?.isActive != true) acting = open?.launch { act(door) }
             }
         }
@@ -288,7 +342,7 @@ internal class House(private val scope: CoroutineScope, private val time: Time) 
     private fun forget() {
         stamp = null
         hollow = false
-        state.update { Housed(said = it.said, reading = it.reading, doing = it.doing, open = it.open) }
+        state.update { Housed(said = it.said, reading = it.reading, doing = it.doing, levels = it.levels, open = it.open) }
     }
 
     /**
@@ -300,7 +354,7 @@ internal class House(private val scope: CoroutineScope, private val time: Time) 
         if (said != Said.Refuses) silent.forget()
         silent.answered(time.now, well = false)
         forget()
-        state.update { it.copy(said = said, doing = emptyMap()) }
+        state.update { it.copy(said = said, doing = emptyMap(), levels = emptyMap()) }
     }
 
     private fun read(anew: Boolean = false) = ask(anew) { fill(it, anew) }
@@ -358,7 +412,7 @@ internal class House(private val scope: CoroutineScope, private val time: Time) 
             leave(greeting.said)
             return null
         }
-        state.update { it.copy(said = Said.Ready) }
+        state.update { it.copy(said = Said.Ready, where = greeting.where) }
         return greeting
     }
 
@@ -386,36 +440,45 @@ internal class House(private val scope: CoroutineScope, private val time: Time) 
     private suspend fun act(door: Door) {
         while (true) {
             val turn = turns.next() ?: return
-            val still = state.value.may(turn.id, turn.kind, turn.verb)
+            val known = state.value
+            val still = if (turn.lights == null) known.may(turn.id, turn.kind, turn.verb, turn.level) else known.mayLights(turn.id, turn.verb, turn.level)
             if (!still || time.now - turn.at >= LONG_AGO) {
-                ended(turn.id, if (still) Outcome.Unknown else Outcome.Changed)
+                ended(turn.ids, if (still) Outcome.Unknown else Outcome.Changed)
                 continue
             }
             val none = {
                 late = true
                 // Those that were waiting would wait for a source that doesn't answer.
-                for (one in listOf(turn) + turns.clear()) ended(one.id, Outcome.Silent)
+                for (one in listOf(turn) + turns.clear()) ended(one.ids, Outcome.Silent)
             }
-            val answer = answer(ACT, none) { door.act(turn.id, turn.verb) }
+            val answer = answer(ACT, none) {
+                if (turn.lights == null) door.act(turn.id, turn.verb, turn.level) else door.lights(turn.id, turn.verb, turn.level)
+            }
             // What it has said too late is not what the row says by now: how the thing is comes with the next refresh.
-            if (late) late = false else if (answer != null) acted(turn.id, answer)
+            if (late) late = false else if (answer != null) acted(turn, answer)
         }
     }
 
-    private fun acted(id: String, answer: Map<String, Any?>) {
+    private fun acted(turn: Turn, answer: Map<String, Any?>) {
         val outcome = Outcome.of(answer["result"])
         if (outcome == Outcome.Off || outcome == Outcome.NotSetUp) return leave(if (outcome == Outcome.Off) Said.Off else Said.NotSetUp)
-        state.update { it.with(id) { thing -> thing.now(answer::get) } }
-        ended(id, outcome)
-        if (outcome == Outcome.Changed) read(anew = true)
+        val lights = turn.lights
+        if (lights == null) {
+            state.update { it.with(turn.id) { thing -> thing.now(answer::get) } }
+        } else if (outcome == Outcome.Done) {
+            // Each of them is where the verb brings it: what else is new of them, as how bright one is that came on, the list says.
+            state.update { lights.fold(it) { known, id -> known.with(id) { light -> light.reached(turn.verb, turn.level, answer::get) } } }
+        }
+        ended(turn.ids, outcome)
+        if (outcome == Outcome.Changed || lights != null && (outcome == Outcome.Done || outcome == Outcome.Sent)) read(anew = true)
         // The source has reached the house: there is no need to wait an hour to know how the rest of it is.
         if (outcome == Outcome.Done || outcome == Outcome.Sent) refreshes.works()
     }
 
     /** That is over, and there is room for another: who was told to wait a moment has waited. */
-    private fun ended(id: String, how: Outcome) = state.update { now ->
+    private fun ended(ids: List<String>, how: Outcome) = state.update { now ->
         val others = if (how == Outcome.Busy) now.after else now.after.filterValues { it.first != Outcome.Busy }
-        now.copy(doing = now.doing - id, after = others + (id to (how to time.now)))
+        now.copy(doing = now.doing - ids.toSet(), levels = now.levels - ids.toSet(), after = others + ids.associateWith { how to time.now })
     }
 
     /**

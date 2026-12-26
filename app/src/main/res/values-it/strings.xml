@@ -153,6 +153,7 @@
     <string name="house_verb_pause">Pausa</string>
     <string name="house_verb_press">Premi</string>
     <string name="house_verb_run">Avvia</string>
+    <string name="house_verb_level">Regola</string>
     <string name="house_doing_on">Accendo…</string>
     <string name="house_doing_off">Spengo…</string>
     <string name="house_doing_open">Apro…</string>
@@ -162,6 +163,7 @@
     <string name="house_doing_dock">Rimando alla base…</string>
     <string name="house_doing_pause">Metto in pausa…</string>
     <string name="house_doing_press">Premo…</string>
+    <string name="house_doing_level">Regolo…</string>
     <string name="house_done">Fatto</string>
     <string name="house_sent">Inviato, nessuna conferma</string>
     <string name="house_unavailable">Non disponibile</string>
@@ -189,6 +191,7 @@
     <string name="house_lock">Serratura</string>
     <string name="house_alarm">Allarme</string>
     <string name="house_sensor">Sensore</string>
+    <string name="house_person">Persona</string>
     <string name="house_other">In casa</string>
     <string name="house_on">Acceso</string>
     <string name="house_on_she">Accesa</string>
