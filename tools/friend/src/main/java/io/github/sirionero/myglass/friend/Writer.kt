@@ -56,15 +56,16 @@ private fun Context.one(id: Int, opens: String): Notification.Builder {
         .setContentIntent(PendingIntent.getActivity(this, id, shows, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
 }
 
-private fun chat(name: String, vararg said: String): Notification.MessagingStyle {
+/** What somebody wrote, the last of it so many seconds [ago]: two that write in the same moment would be there in any order. */
+private fun chat(name: String, vararg said: String, ago: Int = 0): Notification.MessagingStyle {
     val who = Person.Builder().setName(name).setKey(name).build()
     val now = System.currentTimeMillis()
-    return said.foldIndexed(Notification.MessagingStyle(Person.Builder().setName("Me").build())) { at, all, one -> all.addMessage(one, now - (said.size - 1 - at) * 1000, who) }
+    return said.foldIndexed(Notification.MessagingStyle(Person.Builder().setName("Me").build())) { at, all, one -> all.addMessage(one, now - (ago + said.size - 1 - at) * 1000L, who) }
 }
 
 private fun Context.messages() = notifications.run {
     // In a conversation that Android knows of: its icon, on a Home, opens the same.
-    notify(OLMO, one(OLMO, "What Olmo wrote").setGroup("many").setStyle(chat("Olmo Prova", "Domani si va in barca", "Si parte dal molo vecchio")).setShortcutId("olmo").build())
+    notify(OLMO, one(OLMO, "What Olmo wrote").setGroup("many").setStyle(chat("Olmo Prova", "Domani si va in barca", "Si parte dal molo vecchio", ago = 5)).setShortcutId("olmo").build())
     // In one that nobody knows of: only the notification says what to open.
     notify(ELIA, one(ELIA, "What Elia wrote").setGroup("many").setStyle(chat("Elia Prova", "Al molo ci porta il fornaio")).build())
     // What stands for those two has the same words, and is no message.
