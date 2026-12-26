@@ -134,7 +134,8 @@ In the app it is at the bottom of Look, under More: *Pour Binks a sake*, with a 
 
 Copyright (C) 2026 SirioNero. myGlass is free software under the [AGPL-3.0](LICENSE). The Inter typeface comes
 under the [SIL Open Font License 1.1](licenses/Inter-OFL.txt). The list of the apps to download is made from
-[F-Droid's index](licenses/F-Droid-list.txt), which is under the AGPL-3.0 too.
+[F-Droid's index](licenses/F-Droid-list.txt), which is under the AGPL-3.0 too. The icons of the first of those apps are
+theirs, each under the license of its app: see [F-Droid-icons.tsv](licenses/F-Droid-icons.tsv).
 
 ## Italiano
 
@@ -247,4 +248,5 @@ Nell'app è in fondo ad Aspetto, sotto Altro: *Offri un liquore a Binks*, con un
 
 Copyright (C) 2026 SirioNero. myGlass è software libero con licenza [AGPL-3.0](LICENSE). Il carattere Inter è
 sotto la [SIL Open Font License 1.1](licenses/Inter-OFL.txt). L'elenco delle app da scaricare viene
-dall'[indice di F-Droid](licenses/F-Droid-list.txt), anche lui sotto AGPL-3.0.
+dall'[indice di F-Droid](licenses/F-Droid-list.txt), anche lui sotto AGPL-3.0. Le icone delle prime di quelle app sono
+loro, ognuna con la licenza della sua app: vedi [F-Droid-icons.tsv](licenses/F-Droid-icons.tsv).

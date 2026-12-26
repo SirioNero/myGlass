@@ -109,13 +109,3 @@ internal fun Initials(name: String, mark: Mark) {
         if (letters.isEmpty()) MarkIcon(mark, theme.ink) else Say(letters, Type.Body.copy(fontSize = size), lines = 1)
     }
 }
-
-/**
- * An app that is not here yet: its first letter, as its icon is not in the list. It is as quiet as the marks of the other rows:
- * that it can be downloaded the name of its group says.
- */
-@Composable
-internal fun ToFetch(name: String, bare: Boolean = false) {
-    val letter = remember(name) { wordsOf(name).trim().take(1).uppercase() }
-    Box(Modifier.size(MARK).tile(bare), Alignment.Center) { Say(letter, Type.Head, lines = 1) }
-}
