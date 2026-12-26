@@ -7626,9 +7626,9 @@ def warmth():
 
 def house_on():
     """As long as no app has a house nothing says that there could be one. Then the search offers it before the rest, and a
-    touch there opens that app, where somebody lets myGlass in; before that it was asked for nothing. Back from there the
-    things are found that were asked for, by their name, their room and what they are. While somebody looks at one that is
-    old it is asked for again, and is written anew where it is."""
+    touch there opens that app, where somebody lets myGlass in; before that it was asked for nothing. Back from there what was
+    asked for is found: the board of the room that it names, and the things by their name, their room and what they are. While
+    somebody looks at one that is old it is asked for again, and is written anew where it is."""
     look_for("veranda", TRY_PEOPLE, MORE_FILES)
     house_page()
     bring(IN_MUSIC)
@@ -7647,7 +7647,9 @@ def house_on():
         raise Wrong(f"the friend has not let myGlass in, and was asked for {asked_house()}")
     go(on(LET_IN), "Friend")
     back()
-    if not wait("veranda", IN_HOUSE, LAMP, f"{VERANDA} · Spenta", WARM, BLIND, f"{VERANDA} · Chiusa", within=30):
+    # The board of the room: the button of its lights, and a tile for each other thing, whose button says what it does.
+    there = lambda: heading_of(VERANDA).startswith(f"{VERANDA}, Luce spenta") and (push_of(BLIND) or [None])[0] == "Apri"
+    if not wait("veranda", IN_HOUSE, LAMP, WARM, f"Accendi le luci di {VERANDA}", within=30) or not on_screen(there, 10):
         raise Wrong(f"back from the friend, which has let myGlass in, its house is not there. It was asked for {asked_house()}. On the screen: {words()}")
     if asked_house().count("refresh") != 1 or told_to_do():
         raise Wrong(f"a house that had never looked is to be told to once, and nothing else: {asked_house()}")
@@ -7698,7 +7700,8 @@ def house_act():
     picture("house-act-on")
     said.append(f"two touches {gap} ms apart were one")
 
-    look_for("giardino", IN_HOUSE, *OUTSIDE, "Giardino · Chiuso", "Giardino · Chiusa a chiave")
+    # The board of the garden, where they are: each says how it is.
+    look_for("giardino", IN_HOUSE, *OUTSIDE, "Chiuso", "Chiusa a chiave")
     pushed = {thing: push_of(thing) for thing in OUTSIDE if push_of(thing)}
     if pushed:
         raise Wrong(f"what may open the house has a button: {pushed}")
