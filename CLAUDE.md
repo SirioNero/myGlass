@@ -183,9 +183,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     Aspetto è aperto; la finestra della Home ha tre buffer grandi quanto lo schermo, che sono di Android. I due
     sfondi della Home (quello nitido e la copia piccola) restano anche con un'altra app davanti: rifarli al ritorno
     vorrebbe un fotogramma senza niente dietro. Le immagini delle cartelle chiuse sono al più 12, contate tra le icone.
-    Le immagini piccole della ricerca (`search/Files.kt`, `People.kt`, `Shortcuts.kt`: fino a 80 tra miniature dei file e
-    copertine, 40 facce dei contatti e 40 foto delle conversazioni) se ne vanno un minuto dopo che la si è chiusa, o quando
-    la loro fonte si spegne, e la pagina Misure non le conta.
+    Le immagini piccole della ricerca (`search/Files.kt`, `People.kt`, `Shortcuts.kt`, `DownloadIcons.kt`: fino a 80 tra
+    miniature dei file e copertine, 40 facce dei contatti, 40 foto delle conversazioni e 40 icone delle app da scaricare)
+    se ne vanno un minuto dopo che la si è chiusa, o quando la loro fonte si spegne, e la pagina Misure non le conta.
 - Tutto il telefono: `system/GlassWallpaper.kt` è uno sfondo animato (fermo) che in `onComputeColors` dice ad
   Android fino a tre colori; Android costruisce dal primo i colori di impostazioni rapide, Impostazioni e app con
   colori dinamici. Il primo è l'accento scelto a mano, se no il colore più presente della foto messa come sfondo, se
@@ -859,6 +859,22 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   Home dove è stata toccata (`Apps.launch`, `apps/Itself.kt`). Vale nel profilo in cui gira myGlass: in un altro
   profilo è un'altra installazione, con le sue impostazioni, e si apre come le altre app. La prima Home non la mette
   da sola tra le sue app.
+- Lo spazio privato di Android, da Android 15 (`apps/PrivateSpace.kt`, `apps/Space.kt` puro con test, `home/SpaceRows.kt`):
+  Android lo fa vedere solo alla Home del telefono che ha `ACCESS_HIDDEN_PROFILES`, e dice che è lui con
+  `LauncherApps.getLauncherUserInfo` (tipo `PRIVATE`; nel dubbio è lui). Le sue app non sono in `Apps.all`: le ha
+  `Apps.privateSpace`, solo mentre è aperto (sbloccato e non in quiet mode), segnate `secret`. In fondo all'elenco delle app
+  c'è un vetro della Home: chiuso è alto 64 dp, col lucchetto, «Spazio privato» e «Sblocca»; aperto ha «Blocca»,
+  l'ingranaggio se Android offre la sua pagina (`getPrivateSpaceSettingsIntent`, da Android 16) e le sue app nelle colonne
+  dell'elenco, senza il distintivo, che hanno nella ricerca (`getUserBadgedIcon`). «Sblocca» chiede ad Android di aprirlo
+  (`requestQuietModeEnabled`): Android chiede il blocco dello schermo e, se non viene dato, non dice niente; la parola resta
+  al 40% finché lo spazio non si apre, o per 2 s dopo che la Home è tornata davanti. Da Android 16, se Android lo nasconde
+  da chiuso (`PRIVATE_SPACE_ENTRYPOINT_HIDDEN`, che Impostazioni chiama «Nascondi lo spazio privato») nell'elenco non c'è,
+  e il suo nome scritto intero, in italiano o in inglese, trova la riga «Apri lo spazio privato», come in Launcher3; da
+  aperto lo stesso nome trova tutte le sue app. Di uno spazio chiuso non si sa niente e non si tocca niente, e anche da
+  aperto le sue app non si contano (`opened.json`, quindi mai in «Più usate»), non vanno sulla Home (niente «Aggiungi alla
+  Home», le loro azioni senza icona e senza poterle portare: `Pins.drafts`), né tra i widget (`Guests.profiles`), né in una
+  copia rimessa (`BackupCard.here`, `forTheHome`); nel log non hanno nome, e chiuso lo spazio i loro disegni si buttano. Le
+  sue notifiche si trovano solo mentre è aperto, finché Android le porta, come le altre: in memoria, mai in un file.
 - Da Android 16 una Home senza i permessi di sistema non sceglie l'animazione con cui si apre un'app: quella chiesta
   con `ActivityOptions` vale per un'activity che si apre dentro un task; un'app che parte dalla Home è un task, e a
   un task Android la dà solo con `START_TASKS_FROM_RECENTS` (`shouldApplyAnimOptionsToTask` in `Transition.java`:
@@ -1231,6 +1247,26 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     L'ordine dell'elenco è quanto un'app è conosciuta, per quello che l'indice lascia capire (`known`: gli anni, una
     pagina per i traduttori, un sito…; i download lì non ci sono). La ricerca parte da quel posto, e chi è trovato peggio
     scende (`down` in `Listed.kt`): un'app che conoscono tutti passa davanti a una parola nel nome di un'altra.
+  - Le icone delle app da scaricare (0.7) sono nell'APK, `assets/fdroid-icons.pack`, per le prime `ICONS` = 3500 app
+    dell'elenco: scaricate durante la ricerca, F-Droid vedrebbe quasi tutte le ricerche (scelta dell'utente). Il 23
+    dicembre 2026: 3191 icone, 6,81 MB; tutte le 5140 app sarebbero 4724 icone e 10,08 MB (oltre 8 MB si chiede
+    all'utente, e `IconPackTest` si ferma). Con loro l'APK di release pesa 12,00 MB (la 0.6.0 ne pesava 5,12). Le fa il workflow **F-Droid list** con `fdroid.tsv`, e si copiano con lui
+    (`git show FETCH_HEAD:fdroid-icons.pack > app/src/main/assets/fdroid-icons.pack`, e `F-Droid-icons.tsv` in `licenses/`):
+    WebP 112 px con trasparenza, qualità 80; in cima un indice di testo (`F-Droid icons\t<giorno>\t112`, poi
+    `pacchetto\tbyte\tlicenza` per immagine e una riga vuota), poi le immagini in fila. Nell'APK non è compresso
+    (`noCompress`): `search/PackedIcons.kt` legge ogni immagine dov'è (`Os.pread`), e l'indice la prima volta che serve.
+    `licenses/F-Droid-icons.tsv` dice di ognuna pacchetto, licenza dell'app, sorgente e da dove viene; le app con
+    NonFreeAssets (i loro disegni non hanno la licenza dell'app) ci sono come escluse, e tengono la lettera come quelle
+    senza icona nell'indice (45 e 264 delle prime 3500). La pagina Licenze lo dice in una riga, coi marchi. Le immagini le
+    fa Pillow 13.0.0, solo nel workflow: in un venv, fissato con gli hash in `tools/fdroid/requirements.txt`, mai
+    nell'app. Lanciato a mano con `icons` (un numero di app), il workflow misura e non pubblica: in fondo al log, ogni 250
+    app, quante icone e quanti MB.
+    Il segno della riga è `search/DownloadMark.kt`: l'icona, o la prima lettera nella forma delle icone sul fondo `hint`,
+    che tiene anche sulla riga evidenziata; l'icona arriva sopra la lettera in `Motion.STAND` e niente si sposta; piatta
+    anche coi temi di vetro; TalkBack legge la lettera e non l'icona. `search/DownloadIcons.kt` prende le immagini da
+    `IconPictures` (qui `PackedIcons`) solo per le righe in vista, lontano dal main thread, le legge piccole (`sampleOf`,
+    mai oltre 4096 px) e le disegna con `IconArt.colour` grandi quanto si disegnano; le ultime 40 restano, e vanno via con
+    l'elenco un minuto dopo la ricerca.
   - Un negozio ha una riga solo se porta davvero a qualcosa (`Stores.kt`, dai loro sorgenti): il nuovo F-Droid apre la
     ricerca vuota, e le parole vanno negli appunti; Aurora Store apre solo la pagina di un'app; quello di GrapheneOS,
     Obtainium e Accrescent niente. Nell'emulatore non ce n'è nessuno.
@@ -1290,7 +1326,8 @@ Difetti noti:
       Misure, e la ricerca in focus, vuota, con due risultati e con tanti, sotto Chiaro, Scuro, Carta e Monokai, e sopra una
       foto di tono opposto, poi col menu di un'app e coi caratteri e lo schermo più grandi che ci siano: `focus-*.png`. Di
       ognuna anche la strada, sotto un dito fermo (`focus-*-half-1…3.png`); quella in giù è con qualcosa di scritto
-      (`search-away-*.png`).
+      (`search-away-*.png`). Prima, lo spazio privato fatto dalla shell, in fondo all'elenco, aperto, bloccato e riaperto
+      sotto Scuro e Chiaro, e il suo orologio trovato dalla ricerca accanto a quello del telefono (`space-*.png`); poi va via.
     - `look`: le scelte di Aspetto sotto Carta, Scuro e Ambra, con le foto che disegna `.github/photo.py`; la Home di
       Chiaro sopra quella foto, com'è e scurita, e quella di Scuro sopra la foto scurita, dove la lastra che arriva è il velo
       con le scritte bianche; con "Segui il telefono" e quella stessa foto, tre foto subito dopo che Android va scuro e tre dopo
@@ -1506,6 +1543,9 @@ Difetti noti:
       `focus-list`): `search-typo` (un'app con una lettera sbagliata, aperta
       col tasto Vai; resta contata tra le aperte), `search-page` (una pagina delle Impostazioni), `search-sum` (un
       conto, che un tocco copia), `search-web`, `search-downloads` (un'app di F-Droid; senza negozi si apre il browser),
+      `search-download-icon` (la riga di Fennec F-Droid ha l'icona vera e non la lettera, misurata sui pixel; dice quanto pesa
+      l'APK di release e che le icone ci sono non compresse), `search-download-letter` (Kodi, senza icona nell'indice, ha la
+      sua lettera), `search-download-icon-dense` (a 560 dpi, come un telefono a piena risoluzione, l'icona di Kore, che riempie la sua forma),
       `search-top` (un gruppo che arriva dopo, sopra gli altri, si vede anche con la tastiera, e non finisce dietro il
       campo; le app da scaricare arrivano sopra la riga del web solo se rispondono entro l'attesa della ricerca, e
       nell'emulatore ogni tanto tardano: allora stanno sotto, com'è giusto, lì non c'è niente da guardare, e lo script
@@ -1755,6 +1795,18 @@ Difetti noti:
       lì anche il menu (`edit-seen-menu-letters-200.png`), e su uno di 320, il più stretto che ci sia, e una piena di icone in
       6×8; in ognuna la barra ha le sue cinque cose, «Fine» è intero (`off_middle`: una parola tagliata non sta nel mezzo del
       suo tasto), e ogni cosa della pagina e del dock ha il suo tasto.
+    - `space`, lo spazio privato, fatto dalla shell come lo fa Impostazioni (`pm create-user --profileOf 0 --user-type
+      android.os.usertype.profile.PRIVATE`, con l'orologio dell'emulatore dentro, e avviato: il telefono non ha un blocco,
+      e lo spazio si apre senza chiederlo): `space-list` (in fondo all'elenco delle app, aperto, col suo orologio sotto il
+      nome e «Blocca», detto «sbloccato» a chi ha lo schermo letto; l'orologio si apre nello spazio, `u<numero>` in `dumpsys
+      activity`; da Android 16 l'ingranaggio apre la sua pagina nelle Impostazioni), `space-lock` («Blocca»: Android lo ha in quiet mode, l'orologio va via, al posto del tasto «Sblocca»),
+      `space-unlock` («Sblocca» lo riapre subito, e Android lo dice `RUNNING_UNLOCKED`), `space-search` (la ricerca trova il
+      suo orologio solo da aperto; «spazio privato» trova la riga che lo apre, e aperto le sue app), `space-hidden` (da
+      Android 16, nascosto da Android: chiuso non è nell'elenco, la ricerca lo apre, e aperto c'è; con Android 15 `not
+      seen`), `space-kept` (dopo l'orologio dello spazio aperto e trovato, e quello del telefono aperto dalla Home, che è
+      contato, niente con il numero dello spazio in `opened.json`, `settings.json`, `search.json` e nel log di myGlass; poi
+      la copia di tutto, fatta tolto lo spazio: con uno spazio privato sul telefono il selettore di Android nell'emulatore si
+      apre su Recenti, e in Download non salva, aperto o bloccato, con Android 15 e 17).
     - `published`, che non comincia da myGlass appena installata ma dalla versione pubblicata: l'APK dell'ultima
       Release, a cui `build` cambia solo la firma (la stessa chiave usa e getta), usato come da una persona, con due
       pagine di Home, ogni scelta diversa da quella di partenza, un'altra misura della Home, una cartella e un widget di
@@ -1860,10 +1912,11 @@ Difetti noti:
     `memory-long`, `guests` e `resize` fino a 8, `house-seen` fino a 7 e mezzo, `folders` e `shape` fino a 7,
     `shape-seen` e `focus-seen` fino a 6 e mezzo, `sources` fino a 6, `shape-pages` fino a 5 e mezzo, `published-photo`
     5, `published` 3 (4 se la versione pubblicata conosce i widget delle altre app); `browser`, lanciato a parte, 7 e
-    mezzo. Su una macchina lenta un gruppo dura anche un quarto di più (una volta `look` 12 minuti e mezzo, dove ne
-    voleva 10). Uno dopo l'altro gli stessi controlli vorrebbero quasi quattro ore.
-    I gruppi sono ventinove, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
-    volta, anche a più corse insieme: in una corsa intera almeno nove aspettano che altri finiscano. Quel giorno con
+    mezzo; `space`, lanciato da solo, 5 con Android 15 e 7 con la 17. Su una macchina lenta un gruppo dura anche un
+    quarto di più (una volta `look` 12 minuti e mezzo, dove ne voleva 10). Uno dopo l'altro gli stessi controlli
+    vorrebbero quasi quattro ore.
+    I gruppi sono trenta, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
+    volta, anche a più corse insieme: in una corsa intera almeno dieci aspettano che altri finiscano. Quel giorno con
     Android 15 hanno aspettato in undici, fino a 11 minuti, e la corsa è durata 29; con la 17, pronta un minuto dopo,
     hanno aspettato tutti, da 6 a 23 minuti, e la corsa è durata 38.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12

@@ -69,13 +69,19 @@ Le stesse cartelle non hanno due agenti insieme:
   pulsanti vogliono due tocchi. Si comanda una cosa alla volta, e un tocco o una barra valgono solo se li muove una mano.
 - **Luminosità e volume**: la barra manda il valore quando il dito si alza, non a ogni passo. Uno scorrimento in verticale
   muove l'elenco e non la barra. Una barra arrivata o cambiata da meno di mezzo secondo non prende il dito.
-- **Persone**: Plancia dà la posizione di una persona solo se lì è acceso un interruttore nuovo, spento finché la persona non
-  lo accende. myGlass non scrive posizioni su disco né nel log: le tiene in memoria come il resto dell'elenco (al più dieci
-  minuti). La freccia apre la mappa del telefono. Non è un comando di casa: è un'app che si apre.
+- **Persone**: Plancia dice dove è una persona (a casa o fuori, la zona, da quando, la posizione) solo se lì è acceso un
+  interruttore nuovo, spento finché la persona non lo accende. Spento, di una persona passa solo il nome, e myGlass scrive
+  «Plancia non dice dove si trova», senza freccia (scelta del coordinatore del 26 dicembre, la più stretta). myGlass non scrive posizioni su disco né nel log: le tiene in memoria come il resto dell'elenco (al più dieci
+  minuti). La freccia apre la mappa del telefono. Non è un comando di casa: è un'app che si apre. Plancia nella sua copia su
+  disco (`cacheDir`, per rispondere entro un secondo senza rete) tiene di una persona solo se è a casa o fuori: la zona e da
+  quando (`since`) stanno solo in memoria, latitudine e longitudine mai (deciso dal coordinatore il 26 dicembre: la scelta
+  più stretta, detta all'utente).
 - **Icone delle app da scaricare**: dentro l'APK, ognuna con la licenza della sua app. Il 26 dicembre gli è stato chiesto in
   chiaro: «Posso mettere dentro myGlass le icone delle app da scaricare da F-Droid? Sono i disegni di quelle app, ognuno con la
   sua licenza, e myGlass diventerebbe più pesante di qualche MB.» Ha risposto «Sì, procedi». Quelle delle app più conosciute,
-  entro circa 8 MB (si sceglie dopo la misura); il peso esatto gli si dice prima di pubblicare.
+  entro circa 8 MB: le prime 3500 app, 3191 icone, 6,8 MB (myGlass da 5 a circa 12 MB). Il 26 dicembre ha chiesto se non si
+  potessero scaricare durante la ricerca; gli è stato detto che F-Droid vedrebbe allora quali app cerca, e ha risposto «Si
+  ma allora f droid vedrebbe tutte le ricerche praticamente»: restano nell'APK, come il suo primo sì, e non ha obiettato.
 - **Raccolte**: somiglianza di stile, disegni e nomi nostri. Il nome della funzione di Apple non va nell'app.
 - **Binks**: la stessa parte in ogni app e in ogni README: «Offri un liquore a Binks» in ogni lingua, poi Bitcoin e Lightning.
   L'offerta Lightning (BOLT12, 392 caratteri) si copia sempre da un file, mai a mano, e alla fine si confronta byte per byte.
@@ -93,7 +99,10 @@ Le stesse cartelle non hanno due agenti insieme:
   - 0.6.1: non c'è, il giallo è sparito.
   - 0.7.0, appena pronti e provati: spazio privato, risultati del web e icona del browser, icone delle app da scaricare, Binks
     in myGlass, le icone vecchie su un fondo del loro colore, l'app tenuta premuta.
-  - 0.8.0: raccolte, stanza, persona e contatti, con Plancia ≥ 0.1.39 (porta v2 e Binks in Plancia). Con una Plancia più
-    vecchia la ricerca resta com'è.
+  - Le raccolte nella 0.7.0 se sono pronte e provate quando lo sono gli altri sei (l'utente, la sera del 26: «se le raccolte
+    stile iphone ci stanno nella 0.7, li mettiamo li»); se no nella 0.8.0. Non dipendono da Plancia, e stanno dietro un
+    interruttore spento.
+  - 0.8.0: stanza, persona e contatti, con Plancia ≥ 0.1.39 (porta v2 e Binks in Plancia). Con una Plancia più vecchia la
+    ricerca resta com'è.
   - Il ramo `release/v0.7.0` si taglia da `main` quando i sei della 0.7.0 sono uniti; il lavoro della 0.8.0 intanto va avanti
     nei suoi rami e si unisce in `main` dopo il taglio.

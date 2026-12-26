@@ -394,6 +394,9 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
                 search.settings?.let { AppMark(it, bare) } ?: MarkTile(Mark.Gear, bare)
             }
         }
+        Found.Space -> Touched(searching, one, best, stringResource(R.string.private_space_search), "", stringResource(R.string.private_space_open_said)) {
+            MarkTile(Mark.Lock, bare)
+        }
         is Found.Call -> {
             val opens = stringResource(R.string.find_call_detail)
             Touched(searching, one, best, stringResource(R.string.find_call_number, one.number), opens, opens) { MarkTile(Mark.Call, bare) }
@@ -438,7 +441,7 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
         }
         is Found.Download -> {
             val opens = if (home == null) stringResource(R.string.find_open_browser) else stringResource(R.string.find_open_in, home.name)
-            Touched(searching, one, best, one.app.name, one.app.about.ifEmpty { opens }, opens, hold = true) { ToFetch(one.app.name, bare) }
+            Touched(searching, one, best, one.app.name, one.app.about.ifEmpty { opens }, opens, hold = true) { DownloadMark(search.downloadIcons, one.app) }
         }
         is Found.Web -> {
             val web = search.web?.takeIf { it.asks }

@@ -502,6 +502,29 @@ themes() {
   weigh "after the Home, the list of the apps, the search and Aspetto of every other theme"
 }
 
+# The private space of Android at the end of the list of the apps: made from the shell as Settings makes it, with the clock
+# of the emulator in it, then open, locked and open again, under Scuro and Chiaro, and its clock found by the search beside
+# that of the phone. Then it goes, for the pictures after.
+private_space() {
+  local user theme
+  user=$(adb shell pm create-user --profileOf 0 --user-type android.os.usertype.profile.PRIVATE Privato | sed -n 's/.*created user id \([0-9]*\).*/\1/p')
+  if [ -z "$user" ]; then echo "private_space: the emulator makes no private space"; return; fi
+  adb shell pm install-existing --user $user com.android.deskclock > /dev/null
+  adb shell am start-user -w $user > /dev/null
+  ui settle 60
+  for theme in dark light; do
+    show --es theme $theme; sleep 3
+    swipe 540 1500 540 500 1500; sleep 2
+    swipe 540 1900 540 600 800; sleep 1; swipe 540 1900 540 600 800; shot space-open-$theme 2.5
+    ui tap "Blocca lo spazio privato" "Lock the private space"; shot space-locked-$theme 3
+    ui tap "Sblocca lo spazio privato" "Unlock the private space"; sleep 5; shot space-unlocked-$theme 2.5
+    adb shell input keyevent KEYCODE_HOME; sleep 1.5
+  done
+  swipe 540 900 540 1700 1500; sleep 2.5; adb shell input text "oro"; shot space-found 2
+  adb shell input keyevent KEYCODE_HOME; sleep 1.5
+  adb shell pm remove-user $user > /dev/null; sleep 3
+}
+
 # The list of the apps, the pages and the search, also half way under a finger; the measures; the search alone.
 library() {
   local try
@@ -549,6 +572,7 @@ library() {
   shot measured 2
   weigh "on the page of the measures"
   adb shell input keyevent KEYCODE_HOME; sleep 1.5
+  private_space
   focuses
 }
 

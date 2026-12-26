@@ -39,6 +39,17 @@
     <string name="add_home">Add to Home</string>
     <string name="app_info">App info</string>
     <string name="uninstall">Uninstall</string>
+    <!-- The private space of Android, at the end of the list of the apps: with the names that Android gives it and its buttons. -->
+    <string name="private_space">Private space</string>
+    <string name="private_space_locked_said">Private space, locked</string>
+    <string name="private_space_unlocked_said">Private space, unlocked</string>
+    <string name="private_space_open">Unlock</string>
+    <string name="private_space_open_said">Unlock the private space</string>
+    <string name="private_space_close">Lock</string>
+    <string name="private_space_close_said">Lock the private space</string>
+    <string name="private_space_settings">Private space settings</string>
+    <string name="private_space_empty">No apps here yet</string>
+    <string name="private_space_search">Open the private space</string>
     <!-- What an app asks to have on the Home, a site or a contact, and the actions of an app carried there from its menu. -->
     <string name="pin_from">From %1$s</string>
     <string name="pin_widget">Widget, %1$d × %2$d</string>
@@ -627,6 +638,7 @@
     <string name="license_app">myGlass, Copyright (C) 2026 SirioNero, and its list of the apps to download, by the contributors of F-Droid: GNU Affero General Public License, version 3.</string>
     <string name="license_typeface">The Inter typeface, by The Inter Project Authors: SIL Open Font License, version 1.1.</string>
     <string name="license_libraries">AndroidX and Compose, by The Android Open Source Project; Kotlin, its coroutines and its serialization, by JetBrains: Apache License, version 2.0.</string>
+    <string name="license_icons">The icons of the apps to download are those that the apps have on F-Droid, each under the license of its app: which one is in licenses/F-Droid-icons.tsv, with the source code. Some of these names and logos are trademarks of their owners.</string>
     <!-- Pour Binks a sake, the last row of More: the same words as in the other apps of the same author, and in the README. -->
     <string name="binks">Pour Binks a sake</string>
     <string name="binks_detail">myGlass is a free app, with no ads and no tracking. Pour Binks a sake to support the project.</string>
