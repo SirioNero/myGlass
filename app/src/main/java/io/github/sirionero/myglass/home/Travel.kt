@@ -90,7 +90,7 @@ internal val FIELD_SIDE = 12.dp
 
 /** What the button is made of. Where that is not known yet there is no way from it, nor to it. */
 private val BUTTON = Pane.Pill.copy(radius = HIGH / 2)
-private val NOWHERE = Rest(Rect(0f, 0f, 1f, 1f), 0f, 0f, 1f)
+private val NOWHERE = Rest(Rect(0f, 0f, 1f, 1f), 0f, 0f, 1f, 0f)
 
 /**
  * The search is a button on the Home and a field at the top of the screen, and between the two always one thing, under a
@@ -121,14 +121,16 @@ class Travel(private val sheet: Sheet, internal val mirrored: Boolean, internal 
 /** What is written on a [glass], as far from its left edge as the row it is in puts it there: on the button with so many [pages], and in the field. */
 private fun Density.onButton(glass: Rect, pages: Int): Rest {
     val sign = END.roundToPx()
-    val word = sign + (if (pages > 1) PAGE * pages else LENS * besideWords(fontScale)).roundToPx() + GAP.roundToPx()
-    return Rest(glass, sign.toFloat(), word.toFloat(), Type.Small.fontSize.toPx(), lens = pages <= 1)
+    val lens = if (pages > 1) 0 else (LENS * besideWords(fontScale)).roundToPx()
+    val word = sign + (if (pages > 1) (PAGE * pages).roundToPx() else lens) + GAP.roundToPx()
+    return Rest(glass, sign.toFloat(), word.toFloat(), Type.Small.fontSize.toPx(), lens.toFloat())
 }
 
 private fun Density.inField(glass: Rect): Rest {
     val sign = (FIELD_END + FIELD_ROUND).roundToPx()
-    val word = sign + (FIELD_SIGN * besideWords(fontScale)).roundToPx() + FIELD_GAP.roundToPx() + FIELD_HINT.roundToPx()
-    return Rest(glass, sign.toFloat(), word.toFloat(), Type.Body.fontSize.toPx())
+    val lens = (FIELD_SIGN * besideWords(fontScale)).roundToPx()
+    val word = sign + lens + FIELD_GAP.roundToPx() + FIELD_HINT.roundToPx()
+    return Rest(glass, sign.toFloat(), word.toFloat(), Type.Body.fontSize.toPx(), lens.toFloat())
 }
 
 /** Where it is laid out in what is as large as the screen, whatever moves that. */
@@ -200,8 +202,8 @@ fun SearchField(sheet: Sheet, travel: Travel, pager: PagerState, pages: Int, awa
                 pager,
                 pages,
                 Modifier.align(AbsoluteAlignment.TopLeft).height(HIGH).clearAndSetSemantics { },
-                sign = Modifier.goes(travel, { it.signLeaves }) { it.sign - travel.button.sign },
-                word = Modifier.goes(travel, { it.leaves }) { it.word - travel.button.word },
+                sign = Modifier.goes(travel, { it.signLeaves }, { it.signLarger }) { it.sign - travel.button.sign },
+                word = Modifier.goes(travel, { it.leaves }, { it.larger }) { it.word - travel.button.word },
                 seen = { travel.on },
             )
         }
@@ -265,8 +267,11 @@ private fun Modifier.cutTo(sheet: Sheet, travel: Travel): Modifier = drawWithCac
     }
 }
 
-/** What is on the button goes with the glass, so [far] on it from the place it has there, and gives way to what is in the field: this is how much of it is [seen]. */
-private fun Modifier.goes(travel: Travel, seen: (Passage) -> Float, far: (Passage) -> Float): Modifier = graphicsLayer {
+/**
+ * What is on the button goes with the glass, so [far] on it from the place it has there and so many times as [large], and
+ * gives way to what is in the field: this is how much of it is [seen].
+ */
+private fun Modifier.goes(travel: Travel, seen: (Passage) -> Float, large: (Passage) -> Float, far: (Passage) -> Float): Modifier = graphicsLayer {
     compositingStrategy = CompositingStrategy.ModulateAlpha
     alpha = 0f
     if (!travel.on) return@graphicsLayer
@@ -274,12 +279,15 @@ private fun Modifier.goes(travel: Travel, seen: (Passage) -> Float, far: (Passag
     alpha = seen(now)
     translationX = now.glass.left + far(now)
     translationY = now.glass.center.y - travel.button.glass.height / 2
-    scaleX = now.larger
-    scaleY = now.larger
+    scaleX = large(now)
+    scaleY = scaleX
     transformOrigin = TransformOrigin(0f, 0.5f)
 }
 
-/** What is written in the field comes with the glass from the button, or with the list from below. */
+/**
+ * What is in the field comes with the glass from the button, or with the list from below. How much there is to see of it,
+ * from the button, each thing there says for itself: [lensOf], [wordsOf], [endOf].
+ */
 private fun Modifier.comes(sheet: Sheet, travel: Travel): Modifier = graphicsLayer {
     val field = travel.place
     compositingStrategy = CompositingStrategy.ModulateAlpha
@@ -291,7 +299,6 @@ private fun Modifier.comes(sheet: Sheet, travel: Travel): Modifier = graphicsLay
         translationY = sheet.below
     } else {
         val now = travel.now
-        alpha = now.comes
         translationX = now.across
         translationY = now.glass.center.y - field.glass.center.y
         scaleX = now.smaller
@@ -304,8 +311,12 @@ private fun Modifier.comes(sheet: Sheet, travel: Travel): Modifier = graphicsLay
 fun Modifier.lensOf(travel: Travel): Modifier = graphicsLayer {
     if (!travel.on) return@graphicsLayer
     compositingStrategy = CompositingStrategy.ModulateAlpha
-    alpha = travel.now.lensComes
-    translationX = travel.now.lens
+    val now = travel.now
+    alpha = now.lensComes
+    translationX = now.lens
+    scaleX = now.lensSmaller
+    scaleY = scaleX
+    transformOrigin = TransformOrigin(0f, 0.5f)
 }
 
 /** On the sign at the end of the field, which goes with that end of the glass. */
@@ -317,7 +328,13 @@ fun Modifier.endOf(travel: Travel): Modifier = graphicsLayer {
 }
 
 /** On the words in the field. Those that somebody has written may go as far as that sign: they end before it wherever it is. */
-fun Modifier.wordsOf(travel: Travel): Modifier = drawWithContent {
-    val end = if (travel.written && travel.on) travel.now.end else 0f
-    if (end == 0f) drawContent() else clipRect(left = maxOf(end, 0f), right = size.width + minOf(end, 0f)) { this@drawWithContent.drawContent() }
-}
+fun Modifier.wordsOf(travel: Travel): Modifier = this
+    .graphicsLayer {
+        if (!travel.on) return@graphicsLayer
+        compositingStrategy = CompositingStrategy.ModulateAlpha
+        alpha = travel.now.comes
+    }
+    .drawWithContent {
+        val end = if (travel.written && travel.on) travel.now.end else 0f
+        if (end == 0f) drawContent() else clipRect(left = maxOf(end, 0f), right = size.width + minOf(end, 0f)) { this@drawWithContent.drawContent() }
+    }
