@@ -2,6 +2,7 @@ package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.apps.IconShape
 import io.github.sirionero.myglass.apps.LARGE
+import io.github.sirionero.myglass.apps.closed
 import io.github.sirionero.myglass.apps.cutOut
 import io.github.sirionero.myglass.apps.discOf
 import io.github.sirionero.myglass.apps.fullTile
@@ -320,6 +321,33 @@ class OwnTileTest {
         assertEquals("two bars", nothing, past { if (it in 35..40 || it in 60..65) sand else red })
         assertEquals("more bands than a tile is made of", nothing, past { listOf(red, sand, blue, red)[(it - 10) / 20] })
         assertEquals("something soft, that ends little by little", nothing, past { 0xFF000000.toInt() or (((it - 40) * 10).coerceIn(0, 200) shl 8) })
+    }
+
+    @Test
+    fun `the notch of a ticket is of the colour beside it, and nothing else of it changes`() {
+        val side = 160
+        val blue = 0xFF1E88E5.toInt()
+        val pink = 0xFFE91E63.toInt()
+        val shadow = 0xFF104070.toInt()
+        /** A tile from 10 to 150, pink on the right, and at its left side a notch so wide, with a line around it. */
+        fun ticket(notch: Float, thin: Int = 0): IntArray = IntArray(side * side) {
+            val x = it % side
+            val y = it / side
+            val far = hypot(x - 10f, y - 60f)
+            if (x !in 10..149 || y !in 10..149) 0 else if (far < notch) thin else if (far < notch + 1) shadow else if (x > 110) pink else blue
+        }
+        val ticket = ticket(8f)
+        val whole = closed(ticket, side)
+        for (at in whole.indices) {
+            val far = hypot(at % side - 10f, at / side - 60f)
+            if (at % side >= 10 && far < 8) assertEquals("in the notch, at ${at % side}, ${at / side}", blue, whole[at])
+            if (at % side < 10 || far >= 12) assertEquals("at ${at % side}, ${at / side}", ticket[at], whole[at])
+        }
+        val cut = ticket(0f).also { for (at in it.indices) if (at % side in 40..42 && at / side in 40..79) it[at] = 0 }
+        assertTrue("a long cut is a part of the drawing", cut.contentEquals(closed(cut, side)))
+        val thinner = ticket(8f, 0xC8104070.toInt())
+        assertTrue("and so is what is only thinner", thinner.contentEquals(closed(thinner, side)))
+        for (small in 1..24) IntArray(small * small) { if (it % 3 == 0) 0 else blue }.let { assertEquals(it.size, closed(it, small).size) }
     }
 
     @Test

@@ -417,7 +417,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     nella tessera: riempie la forma, e la riga che ha sul bordo resta fuori (`FULL`). Dove i suoi quattro lati possono
     andare avanti (`FullTile.even`) è un po' più piccola della forma (`FULL_EVEN`), e gli angoli non le tolgono niente. Una
     forma tonda le taglierebbe gli angoli del disegno: lì è più piccola (`FULL_ROUND`), e ogni suo lato, se non ci arriva un
-    disegno, va avanti fino al bordo (`goneOn`), anche con due o tre fasce di colore e con gli angoli tondi che ha.
+    disegno, va avanti fino al bordo (`goneOn`), anche con due o tre fasce di colore e con gli angoli tondi che ha. Un buco
+    piccolo, come la tacca di un biglietto, prende il colore che ha accanto (`closed`).
   - Un disco con l'orlo di un colore solo riempie la forma anche lui (`discOf`, lì accanto; `lay` in `IconArt`): il colore
     va avanti, e la riga e l'ombra che ha attorno no. Uno con l'orlo di tanti colori, come una foto tonda, lo fa solo dove
     la forma è un cerchio. Una figura, un foglio, una cornice vuota hanno un contorno loro, e stanno sulla placca.
