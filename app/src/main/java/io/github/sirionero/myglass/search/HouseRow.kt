@@ -1,0 +1,250 @@
+package io.github.sirionero.myglass.search
+
+import android.os.SystemClock
+import android.text.format.DateUtils
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.sirionero.myglass.R
+import io.github.sirionero.myglass.theme.GlassLook
+import io.github.sirionero.myglass.ui.ButtonHeight
+import io.github.sirionero.myglass.ui.LocalTheme
+import io.github.sirionero.myglass.ui.Say
+import io.github.sirionero.myglass.ui.Type
+import io.github.sirionero.myglass.ui.finger
+import kotlinx.coroutines.delay
+import java.math.BigDecimal
+
+/** From this age on who sees a state has to know of when it is: what is brought up to date every half a minute is of now. */
+private const val AGED = 60_000L
+
+/** How the word on a button is written, and how far it is from the ends. */
+private val WORD = Type.Body.copy(fontWeight = FontWeight.SemiBold)
+private val WORD_SIDE = 14.dp
+
+/** How much of its ink a button has while what it says is being done. */
+private const val WAITS = 0.4f
+
+/** What moves less than this has not moved under the finger. */
+private val SLIGHT = 4.dp
+
+/** Where the rows of the house are, by their things: written each time they are laid out, and read once in a while by who keeps them up to date. */
+internal class InSight {
+    private val rows = HashMap<String, Rect>()
+
+    fun lies(id: String, at: Rect) {
+        rows[id] = at
+    }
+
+    fun gone(id: String) {
+        rows -= id
+    }
+
+    /** Those of which there is something to see on the pane that ends where [extent] says. */
+    fun within(extent: Extent): List<String> = rows.filterValues { it.bottom > maxOf(it.top, extent.top.toFloat()) && it.top < extent.end }.keys.toList()
+}
+
+/**
+ * A thing of the house: what it is, where it is and how, and the button for what can be done with it from here. All of that is
+ * as its app has it now, wherever the row is. The thing may be gone from there meanwhile: then it stays as it was found, until
+ * another letter, but there is nothing to do with it.
+ */
+@Composable
+internal fun HouseRow(searching: Searching, one: Found.OfHouse, best: Boolean, typed: String, sight: InSight) {
+    val house = searching.search.house
+    val now by house.now.collectAsStateWithLifecycle()
+    val source = searching.search.keeper.label
+    val known = now.thing(one.id)
+    val thing = known ?: one.thing
+    val doing = now.doing[one.id]
+    val after = now.after[one.id]?.first
+    val words = LocalContext.current.resources
+    // Only what comes of a touch is read aloud by itself, and not every state that changes somewhere in the house.
+    var touched by remember(one.id) { mutableStateOf(false) }
+    DisposableEffect(sight, one.id) { onDispose { sight.gone(one.id) } }
+    Touched(
+        searching, one, best, thing.title, now.line(thing, source, searching.search.numbers) { words.getString(it) },
+        stringResource(if (after == Outcome.Refused) R.string.find_opens else R.string.find_open_in, source),
+        modifier = Modifier.onGloballyPositioned { sight.lies(one.id, it.boundsInWindow()) }.then(if (touched) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier),
+        opens = thing.opens || after == Outcome.Refused,
+        lines = if (after == null) 1 else 2,
+        trailing = {
+            val verb = doing ?: known?.verb
+            if (verb != null) Act(verb, thing.kind, thing.title, waits = doing != null, typed = typed) {
+                touched = true
+                house.touch(one.id, thing.kind, it)
+            }
+        },
+    ) { MarkTile(thing.kind.mark, best) }
+}
+
+/**
+ * The button of a thing, with the word of the [verb]. A touch counts, or not, by the rules of [Press], which are told all that
+ * changes: the word, the place, and what is [typed], as the rows for other letters are other rows. While the thing [waits] for
+ * something to be done nothing else can be asked of it.
+ *
+ * The fingers are read here one by one, as it matters when each of them came down; who has the screen read, or uses a
+ * keyboard, has no finger, and comes the other way.
+ */
+@Composable
+private fun Act(verb: Verb, kind: ThingKind, title: String, waits: Boolean, typed: String, run: (Verb) -> Unit) {
+    val theme = LocalTheme.current
+    val press = remember(typed) { Press() }
+    var asks by remember(press) { mutableStateOf(false) }
+    var held by remember(press) { mutableStateOf(false) }
+    SideEffect {
+        press.says(verb.takeIf { !waits }, kind.twice, SystemClock.uptimeMillis())
+        asks = press.asks
+    }
+    LaunchedEffect(press, asks) {
+        if (!asks) return@LaunchedEffect
+        // A little after the last touch that would still count.
+        delay(ASKS + 50)
+        press.rest(SystemClock.uptimeMillis())
+        asks = press.asks
+    }
+    val does by rememberUpdatedState { done: Does ->
+        asks = press.asks
+        if (done is Does.Runs) run(done.verb)
+    }
+    val confirm = stringResource(R.string.house_confirm)
+    val word = if (asks) confirm else stringResource(verb.word)
+    // As wide as the widest of the words it may have: it does not grow or shrink under the finger, nor does what is beside it.
+    val all = kind.verbs.map { stringResource(it.word) } + listOfNotNull(confirm.takeIf { kind.twice })
+    val measurer = rememberTextMeasurer(cacheSize = 0)
+    val density = LocalDensity.current
+    val wide = remember(measurer, density, all) { with(density) { all.maxOf { measurer.measure(it, WORD, softWrap = false, maxLines = 1).size.width }.toDp() } }
+    val says = stringResource(R.string.house_button, word, title)
+    val slight = with(density) { SLIGHT.toPx() }
+    val scale by animateFloatAsState(if (held) 0.94f else 1f, spring(dampingRatio = 0.6f, stiffness = 700f), label = "act")
+    Box(
+        Modifier
+            .onGloballyPositioned { press.lies(it.positionInWindow().y, slight, SystemClock.uptimeMillis()) }
+            .finger(
+                Modifier
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                    }
+                    .semantics {
+                        contentDescription = says
+                        if (asks) liveRegion = LiveRegionMode.Polite
+                    }
+                    .clickable(remember { MutableInteractionSource() }, indication = null, enabled = !waits, role = Role.Button) { does(press.click(SystemClock.uptimeMillis())) }
+                    .pointerInput(press) {
+                        awaitEachGesture {
+                            // Taken here, no other is told of this finger: neither the row, nor what is for who has none.
+                            val down = awaitFirstDown().also { it.consume() }
+                            press.down(down.uptimeMillis)
+                            held = true
+                            try {
+                                val up = waitForUpOrCancellation()
+                                if (up == null) press.lost() else does(press.up(up.uptimeMillis))
+                                up?.consume()
+                            } finally {
+                                held = false
+                            }
+                        }
+                    },
+            )
+            .size(wide + WORD_SIDE * 2, ButtonHeight)
+            .clip(CircleShape)
+            .background(if (asks) theme.own.accent else theme.ink.copy(alpha = GlassLook.QUIET)),
+        Alignment.Center,
+    ) { Say(word, WORD, if (asks) theme.own.onAccent else if (waits) theme.ink.copy(alpha = WAITS) else theme.ink, lines = 1) }
+}
+
+/**
+ * What is over the things of the house with these [ids]. When they are not of now, it says at the other end of its line since
+ * when they are so, and why, if that is known: there nothing has to move for it. And under it how many were looked through,
+ * where the house has more than that.
+ */
+@Composable
+internal fun HouseHeading(searching: Searching, ids: List<String>, modifier: Modifier) {
+    val search = searching.search
+    val now by search.house.now.collectAsStateWithLifecycle()
+    val soft = LocalTheme.current.soft
+    val context = LocalContext.current
+    val at = ids.mapNotNull(now::thing).filter { it.says && it.at > 0 }.minOfOrNull { it.at }
+    val why = now.stale ?: Outcome.Silent.takeIf { now.said == Said.Silent }
+    val old = at?.takeIf { why != null || System.currentTimeMillis() - it > AGED }?.let {
+        val today = DateUtils.isToday(it)
+        val time = DateUtils.formatDateTime(context, it, if (today) DateUtils.FORMAT_SHOW_TIME else DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_ALL)
+        stringResource(if (today) R.string.house_at else R.string.house_on_day, time)
+    }
+    val note = listOfNotNull(old, why?.why?.let { stringResource(it, search.keeper.label) }).joinToString(" · ")
+    val there = now.things?.by?.size ?: 0
+    Column(modifier.fillMaxWidth()) {
+        Row {
+            Say(stringResource(R.string.find_house), Type.Small.copy(fontWeight = FontWeight.Medium), soft, Modifier.semantics { heading() }, lines = 1)
+            if (note.isNotEmpty()) Say(note, Type.Small, soft, Modifier.weight(1f).padding(start = 10.dp), lines = 1, align = TextAlign.End)
+        }
+        if (there in 1 until now.count) {
+            fun Int.written() = search.numbers.write(BigDecimal(this))
+            Say(stringResource(R.string.house_some, there.written(), now.count.written()), Type.Small, soft)
+        }
+    }
+}
+
+/** The mark of it: few of them, and of the text's colour as all the marks of the search. How a thing is a word says. */
+private val ThingKind.mark: Mark
+    get() = when (this) {
+        ThingKind.Light -> Mark.Lamp
+        ThingKind.Fan -> Mark.Fan
+        ThingKind.Blind -> Mark.Blind
+        ThingKind.Media -> Mark.Speaker
+        ThingKind.Vacuum -> Mark.Robot
+        ThingKind.Switch -> Mark.Plug
+        ThingKind.Climate, ThingKind.Sensor -> Mark.Dial
+        ThingKind.Scene, ThingKind.Script, ThingKind.Button -> Mark.Run
+        ThingKind.Door -> Mark.Door
+        ThingKind.Gate -> Mark.Gate
+        ThingKind.Garage -> Mark.Garage
+        ThingKind.Lock -> Mark.Lock
+        ThingKind.Alarm -> Mark.Shield
+        ThingKind.Other -> Mark.House
+    }

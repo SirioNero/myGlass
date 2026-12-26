@@ -91,6 +91,7 @@ class Searching internal constructor(
             is Found.Page -> start(Intent(found.page.action).alone())
             is Found.Call -> start(People.call(found.number))
             is Found.Human -> start(search.people.open(found.person))
+            is Found.OfHouse -> search.keeper.open(found.thing.id)?.let(::start)
             is Found.Document -> start(if (found.file.isApp) search.files.folder(found.file) else search.files.open(found.file))
             is Found.Tune -> start(search.files.open(found.file))
             is Found.Download -> start(search.stores.open(found.app, search.stores.home(sources.choices.store)))

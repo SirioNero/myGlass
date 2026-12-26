@@ -9,6 +9,7 @@ import android.provider.Settings
 import android.util.Log
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.myGlass
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -44,6 +45,13 @@ class Search private constructor(private val context: Context) {
     private val downloads = Shelf(scope, { Locale.getDefault().language }, emptyList()) { listed() }
     val quick = Shortcuts(context, ::again)
 
+    /** Whatever goes on with a house does so where the screen is drawn, a little at a time; and nothing that goes wrong there takes the Home with it. */
+    private val screen = CoroutineScope(
+        SupervisorJob() + Dispatchers.Main.immediate + CoroutineExceptionHandler { _, e -> Log.w("myGlass", "Something of the house went wrong: ${e.javaClass.simpleName}") },
+    )
+    internal val house = House(screen, Clock)
+    internal val keeper = Keeper(context, choices, house, screen, scope)
+
     /** The apps of [of], as they are found. */
     private class Known(val of: List<AppEntry>, val names: List<Named<Found.App>>) {
         val packages: Set<String> by lazy { of.mapTo(HashSet()) { it.component.packageName } }
@@ -60,7 +68,14 @@ class Search private constructor(private val context: Context) {
     /** What F-Droid says of those that are installed, by their package. */
     private var told: Map<String, Named<Listed>> = emptyMap()
     @Volatile private var pages: List<Named<Found.Page>> = emptyList()
-    @Volatile private var numbers = Locale.getDefault().let { it to Numbers(it) }
+    @Volatile private var written = Locale.getDefault().let { it to Numbers(it) }
+
+    /** The numbers as the phone writes them now. */
+    internal val numbers: Numbers
+        get() {
+            val here = Locale.getDefault()
+            return (written.takeIf { it.first == here } ?: (here to Numbers(here)).also { written = it }).second
+        }
 
     /** Null when nothing on the phone looks for words on the web. */
     @Volatile
@@ -98,6 +113,8 @@ class Search private constructor(private val context: Context) {
         Group.Actions -> Source(memory = quick.actions)
         Group.Chats -> Source(memory = quick.chats)
         Group.People -> Source(Asking.Window(Manifest.permission.READ_CONTACTS), people.all) { people.allowed }
+        // It keeps its things by a rule of its own: another app has to be woken for them.
+        Group.House -> Source(Asking.App) { keeper.line.value.looks }
         Group.Music -> Source(Asking.Page(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION), files.songs) { files.allowed }
         Group.Files -> Source(Asking.Page(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION), files.all) { files.allowed }
         Group.Downloads -> Source(memory = downloads)
@@ -157,6 +174,8 @@ class Search private constructor(private val context: Context) {
     /** Somebody types: the long lists, those that are [on], are read if they changed since the last time. */
     fun begin(on: Set<Group>) {
         for (group in on) source(group).memory?.refresh()
+        // Also when it is on and its app doesn't let myGlass in: it may have been allowed there since.
+        house.begin()
     }
 
     /** Whether the sources that are [on] have all been read. One that was just turned on has not, and none has after a rest. */
@@ -165,6 +184,7 @@ class Search private constructor(private val context: Context) {
     /** Nobody is looking for anything: after a minute the long lists leave the memory to others. */
     @Synchronized
     fun rest() {
+        house.rest()
         resting?.cancel()
         resting = scope.launch {
             delay(60_000)
@@ -196,8 +216,7 @@ class Search private constructor(private val context: Context) {
 
     private fun amount(typed: String): Found.Sum? {
         if (typed.none { it in '0'..'9' || it == 'π' }) return null
-        val here = Locale.getDefault()
-        val write = (numbers.takeIf { it.first == here } ?: (here to Numbers(here)).also { numbers = it }).second
+        val write = numbers
         turned(typed, write)?.let { return Found.Sum(it.from, "${write.write(it.amount, 6)} ${it.to}", write.write(it.amount, 6, apart = false)) }
         return sum(typed, write)?.let { Found.Sum(typed.trim().trimEnd('=', ' '), write.write(it), write.write(it, apart = false)) }
     }
@@ -224,6 +243,7 @@ class Search private constructor(private val context: Context) {
             } else if (call != null) {
                 add { Section(Group.People, listOf(call)) }
             }
+            if (Group.House in on && longer && house.there) add(ofHouse(wanted))
             if (Group.Music in on && longer) {
                 add {
                     withContext(Dispatchers.Default) {
@@ -246,6 +266,18 @@ class Search private constructor(private val context: Context) {
             }
         }
     }
+
+    /**
+     * What nobody waits for, however short: the things of a house, as long as another app has to be asked for them first. Once
+     * its list is here they are found as all the rest is ([slow]).
+     */
+    fun aside(typed: String, on: Set<Group>): List<suspend () -> Section<Found>> {
+        val wanted = Wanted(typed)
+        return if (Group.House in on && wanted.whole.length >= 2 && !house.there) listOf(ofHouse(wanted)) else emptyList()
+    }
+
+    private fun ofHouse(wanted: Wanted): suspend () -> Section<Found> =
+        { Section(Group.House, house.things()?.let { all -> withContext(Dispatchers.Default) { all.find(wanted, MOST) } }.orEmpty().map { Found.OfHouse(it) }) }
 
     /** The [count] apps of [list] opened more, for whom has not typed anything yet: again each time that one is opened. */
     fun most(count: Int, list: List<AppEntry>): Flow<List<AppEntry>> {

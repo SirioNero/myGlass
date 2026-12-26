@@ -1,0 +1,100 @@
+package io.github.sirionero.myglass.search
+
+import android.content.ContentProviderClient
+import android.content.ContentResolver
+import android.content.Context
+import android.content.pm.PackageManager
+import android.database.Cursor
+import android.net.Uri
+import android.os.Bundle
+import android.os.SystemClock
+import android.util.Log
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
+
+/** All that is read of the list of a source, and of what it answers to a call: whatever else is in there stays there. */
+private val COLUMNS = listOf("id", "title", "place", "words", "kind", "state", "number", "unit", "value", "verb", "opens", "at")
+private val KEYS = listOf("version", "state", "what", "count", "stamp", "result", "number", "unit", "value", "verb", "at")
+
+/** After so many seconds with nothing to do a thread is given back. */
+private const val IDLE = 30L
+
+internal object Clock : Time {
+    override val now get() = SystemClock.elapsedRealtime()
+    override val day get() = System.currentTimeMillis()
+    override suspend fun pause(long: Long) = delay(long)
+}
+
+/** Whether Android says that this app is there, signed as it has to be. */
+internal fun PackageManager.signs(app: Signed): Boolean = hasSigningCertificate(app.app, app.by.hexToByteArray(), PackageManager.CERT_INPUT_SHA256)
+
+/**
+ * The source that the [app] has under this [authority], asked as docs/SOURCES.md says. A call to another app can't be taken
+ * back, and may never end: it holds the thread that made it, and nothing else of myGlass. There are two of them, one to read
+ * and one for the actions, and on each a call waits for the one before it.
+ *
+ * What comes back is read there and then, by the names that are known, and handed on as plain numbers and texts; what goes
+ * wrong is thrown, and only the kind of it is written in the log. When the authority is not of that app any more it is not
+ * asked at all, and who looks for the apps hears that it is [gone].
+ */
+internal class SourceDoor(private val context: Context, private val app: Signed, private val authority: String, private val gone: () -> Unit) : Door {
+    private val reads = thread("house reads")
+    private val acts = thread("house acts")
+    private val list = Uri.Builder().scheme(ContentResolver.SCHEME_CONTENT).authority(authority).appendPath("things").build()
+
+    override suspend fun hello() = ask(reads) { it.call("hello", null, Bundle().apply { putInt("version", PACT) })?.known() }
+
+    override suspend fun things() = ask(reads) { source -> source.query(list, null, null, null, null)?.use { Things(thingsOf(it.rows())) } }
+
+    override suspend fun refresh() = ask(reads) { it.call("refresh", null, null)?.known() }
+
+    override suspend fun act(id: String, verb: Verb) = ask(acts) { it.call("act", id, Bundle().apply { putString("verb", verb.code) })?.known() }
+
+    private suspend fun <T> ask(on: CoroutineDispatcher, what: (ContentProviderClient) -> T?): T? = withContext(on) {
+        try {
+            // An unstable one: if the process of the other app dies meanwhile, this one does not die with it.
+            context.contentResolver.acquireUnstableContentProviderClient(authority)?.use { if (still()) what(it) else null.also { gone() } }
+        } catch (e: Exception) {
+            Log.w("myGlass", "The house was asked in vain: ${e.javaClass.simpleName}")
+            throw e
+        }
+    }
+
+    /** It was so when the app was looked for: by now another one may have come in its place. */
+    private fun still(): Boolean =
+        context.packageManager.resolveContentProvider(authority, PackageManager.ComponentInfoFlags.of(0))?.packageName == app.app && context.packageManager.signs(app)
+}
+
+private fun thread(name: String): CoroutineDispatcher =
+    ThreadPoolExecutor(1, 1, IDLE, TimeUnit.SECONDS, LinkedBlockingQueue()) { work -> Thread(work, name).apply { isDaemon = true } }
+        .apply { allowCoreThreadTimeOut(true) }
+        .asCoroutineDispatcher()
+
+/** The rows of a list, each asked for what is in a column. One that can't be read, as when it is too large for Android to hand over, has nothing in any. */
+private fun Cursor.rows(): Sequence<(String) -> Any?> = sequence {
+    val there = COLUMNS.associateWith(::getColumnIndex).filterValues { it >= 0 }
+    while (moveToNext()) {
+        val row = try {
+            there.mapValues { cell(it.value) }
+        } catch (_: RuntimeException) {
+            emptyMap()
+        }
+        yield(row::get)
+    }
+}
+
+private fun Cursor.cell(at: Int): Any? = when (getType(at)) {
+    Cursor.FIELD_TYPE_INTEGER -> getLong(at)
+    Cursor.FIELD_TYPE_FLOAT -> getDouble(at)
+    Cursor.FIELD_TYPE_STRING -> getString(at)
+    else -> null
+}
+
+/** Whatever type it has: what is of the wrong one is worth nothing to who reads it. */
+@Suppress("DEPRECATION")
+private fun Bundle.known(): Map<String, Any?> = KEYS.associateWith { get(it) }

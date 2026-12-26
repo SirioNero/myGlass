@@ -36,6 +36,11 @@
         <intent>
             <action android:name="android.settings.EMERGENCY_SETTINGS" />
         </intent>
+        <!-- An app that has the things of a house, for the search of who wants them there. Which one is trusted is in the
+             code (search/Trust.kt): by this it is only found. -->
+        <intent>
+            <action android:name="io.github.sirionero.myglass.SOURCE" />
+        </intent>
     </queries>
 
     <application
