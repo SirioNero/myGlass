@@ -37,6 +37,9 @@ private const val MANY = "house-many"
 /** has texts of a million letters, */
 private const val LONG = "house-long"
 
+/** has its switch for where the people are turned off, and of each of them gives only the name, */
+private const val UNTOLD = "house-untold"
+
 /** or knows another myGlass, and lets nobody else in, whatever it is asked. */
 private const val REFUSES = "house-refuses"
 
@@ -64,7 +67,7 @@ class House : ContentProvider() {
 
     override fun query(uri: Uri, projection: Array<String>?, selection: String?, arguments: Array<String>?, order: String?): Cursor {
         asked("things")
-        return MatrixCursor(COLUMNS).also { rows -> if (context!!.letsIn) for (one in things()) rows.addRow(one.row()) }
+        return MatrixCursor(COLUMNS).also { rows -> if (context!!.letsIn) for (one in things()) rows.addRow(one.row(told = context!!.houseIs != UNTOLD)) }
     }
 
     /** Somebody asks, and is answered or not. */
@@ -92,8 +95,8 @@ class House : ContentProvider() {
         putString("what", "home")
         putInt("count", if (here.letsIn) things().size else 0)
         putLong("stamp", stamp)
-        // Its switch for where the people are is on.
-        putInt("where", 1)
+        // Its switch for where the people are is on, unless it is one that does not tell.
+        putInt("where", if (here.houseIs == UNTOLD) 0 else 1)
     }
 
     /** One that has just let myGlass in has nothing until this. */
@@ -272,10 +275,15 @@ private class Something(
     /** Whether it does that, with that level: a level comes only with its verb, from 0 to 100. */
     fun takes(verb: String?, level: Int?) = verb in takes && (verb == "level") == (level != null) && (level == null || level in 0..100)
 
-    fun row(): Array<Any?> = arrayOf(
-        id, title, place, words, kind, state, number, unit, value, verb, opens, at,
-        place, roomId, roomOpens, level, detail, since, lat, lon, heard, "green",
-    )
+    /** Its columns, as COLUMNS has them. Of a person that is not [told] about, only the name: what it is, and nothing else. */
+    fun row(told: Boolean = true): Array<Any?> = if (kind == "person" && !told) {
+        arrayOf(id, title, null, null, kind, null, null, null, null, null, opens, at, null, null, null, null, null, null, null, null, null, null)
+    } else {
+        arrayOf(
+            id, title, place, words, kind, state, number, unit, value, verb, opens, at,
+            place, roomId, roomOpens, level, detail, since, lat, lon, heard, "green",
+        )
+    }
 
     /** It is looked at once more: it gets warmer all the time, for who watches that. And a lamp may have been [switched] meanwhile. */
     fun look(switched: Boolean) {
