@@ -641,8 +641,7 @@ fun SwitchLine(title: String, detail: String?, on: Boolean, change: (Boolean) ->
 }
 
 /** Half of the knob of a slider, and how far from the ends of its track the middle of it stops: it ends where the track does. */
-private val SliderKnob = 11.75.dp
-private val SliderEnd = 12.dp
+private val SliderKnob = 12.dp
 
 @Composable
 fun Slider(title: String, value: Float, from: Float = 0f, to: Float = 1f, middle: Boolean = false, change: (Float) -> Unit) {
@@ -663,7 +662,7 @@ fun Slider(title: String, value: Float, from: Float = 0f, to: Float = 1f, middle
                             setProgress { send(it.coerceIn(from, to)); true }
                         }
                         .pointerInput(from, to, middle) {
-                            val end = SliderEnd.toPx()
+                            val end = SliderKnob.toPx()
                             fun at(x: Float): Float {
                                 var part = ((x - end) / (size.width - 2 * end)).coerceIn(0f, 1f)
                                 if (middle && kotlin.math.abs(part - 0.5f) < 0.025f) part = 0.5f
@@ -687,7 +686,7 @@ fun Slider(title: String, value: Float, from: Float = 0f, to: Float = 1f, middle
                 )
                 .height(36.dp)
                 .drawBehind {
-                    val end = SliderEnd.toPx()
+                    val end = SliderKnob.toPx()
                     val y = size.height / 2
                     val x = end + (size.width - 2 * end) * ((value - from) / (to - from)).coerceIn(0f, 1f)
                     val thick = 4.dp.toPx()
@@ -695,7 +694,8 @@ fun Slider(title: String, value: Float, from: Float = 0f, to: Float = 1f, middle
                     // As wide as the words over it.
                     drawRoundRect(theme.ink.copy(alpha = 0.16f), Offset(0f, y - thick / 2), Size(size.width, thick), round)
                     val start = if (middle) size.width / 2 else 0f
-                    drawRoundRect(theme.accent, Offset(minOf(start, x), y - thick / 2), Size(kotlin.math.abs(x - start), thick), round)
+                    // At its least nothing is lit: of the end that the knob covers there would be a point to see beside it.
+                    if (middle || x > end) drawRoundRect(theme.accent, Offset(minOf(start, x), y - thick / 2), Size(kotlin.math.abs(x - start), thick), round)
                     head.draw(this, Offset(x, y))
                 },
         )
