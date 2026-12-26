@@ -55,6 +55,39 @@ internal fun OwnTile.cutOut(side: Int, found: Found = find(side)) = cutOut(pixel
 /** How that drawing is told from the tile, see [Found]. */
 internal fun OwnTile.find(side: Int) = find(pixels, side, IntArray(pixels.size) { colour })
 
+/**
+ * What is on the ground of an old icon that is a tile of more than one colour, or a disc: with that ground it would be a tile on the glass
+ * of another. Null where the ground is not along most of its edge, as in a picture that is half of one colour and half of another, and
+ * where so little is on it, a line or two pins on a map, that alone it would say nothing.
+ */
+internal fun onGround(pixels: IntArray, side: Int): On? {
+    val inside = offEdge(pixels, side)
+    val all = pixels.indices.filter { inside[it] }
+    if (all.isEmpty()) return null
+    val colour = commonest(all.map { pixels[it] })
+    val on = On(colour, turned(IntArray(pixels.size) { apart(pixels[it], colour) }, side, 96) { inside[it] } ?: return null)
+    val drawn = standing(pixels, side, on, inside)
+    val edge = all.filter { !inside[it - 1] || !inside[it + 1] || !inside[it - side] || !inside[it + side] }
+    // What it has most of is its drawing, on a ground that shades, only if it stays away from the edge: of a picture it is any part.
+    val free = if (on.turned) 0.97f else 0.65f
+    return on.takeIf { edge.count { drawn[it] < 0.5f } >= edge.size * free && all.count { drawn[it] >= 0.5f } >= all.size * 0.095f }
+}
+
+/** Makes of an old icon that is one of those the drawing that was found [on] its ground, alone. */
+internal fun offGround(pixels: IntArray, side: Int, on: On) {
+    val drawn = standing(pixels, side, on, offEdge(pixels, side))
+    for (i in pixels.indices) pixels[i] = (((pixels[i] ushr 24) * drawn[i]).toInt() shl 24) or 0xFFFFFF
+}
+
+/** The points of it without the line that it has along its edge, and its shadow. */
+private fun offEdge(pixels: IntArray, side: Int) = inside(pixels, side, side * 3 / 100 + 1)
+
+/** How much each of the points [inside] it is of what is [on] its ground: nearly all of it, or nothing. */
+private fun standing(pixels: IntArray, side: Int, on: On, inside: BooleanArray): FloatArray {
+    val bright = details(IntArray(pixels.size) { apart(pixels[it], on.colour) }, side, 96, on.turned) { inside[it] }
+    return FloatArray(pixels.size) { if (inside[it]) (bright[it] - FAINT) / (1f - FAINT) else 0f }
+}
+
 /** How much each point that is so far [apart] from its ground is of the drawing: nearly all of it, or nothing. */
 private fun standing(apart: IntArray, side: Int, there: (Int) -> Boolean): FloatArray {
     val stands = cleared(apart, side, 96, there)

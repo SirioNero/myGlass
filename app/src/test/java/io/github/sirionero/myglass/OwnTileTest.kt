@@ -8,6 +8,8 @@ import io.github.sirionero.myglass.apps.fullTile
 import io.github.sirionero.myglass.apps.goneOn
 import io.github.sirionero.myglass.apps.groundOf
 import io.github.sirionero.myglass.apps.largestIn
+import io.github.sirionero.myglass.apps.offGround
+import io.github.sirionero.myglass.apps.onGround
 import io.github.sirionero.myglass.apps.own
 import io.github.sirionero.myglass.apps.ownTile
 import org.junit.Assert.assertEquals
@@ -208,6 +210,30 @@ class OwnTileTest {
         // A line that goes past a tile is no part of its box, or that would be no square.
         val past = shadowed { _, y -> shade(y) }.also { for (x in 0 until side) for (y in 80..81) it[y * side + x] = 0xFFFFFFFF.toInt() }
         assertEquals(13 to 155, fullTile(past, side)!!.let { (it.left * side).roundToInt() to (it.right * side).roundToInt() })
+    }
+
+    @Test
+    fun `on glass a tile of many colours, or a disc, is its drawing alone where its ground goes along its edge`() {
+        fun shade(y: Float) = 0xFF400000 or ((y + 90).toLong() shl 8)
+        fun ring(x: Float, y: Float) = abs(hypot(x, y) - 30) < 8
+        val round = icon { x, y -> if (disc(x, y) < 0) 0 else if (ring(x, y)) 0xFFFFFFFF else 0xFF2E7D32 }
+        for ((what, pixels) in listOf("a tile with a line along its edge" to shadowed { x, y -> if (tile(x, y) < 4 || ring(x, y)) 0xFFFFFFFF else shade(y) }, "a disc" to round)) {
+            offGround(pixels, side, onGround(pixels, side)!!)
+            for (i in pixels.indices) {
+                val far = abs(hypot(i % side - middle, i / side - middle) - 30)
+                // Where the ring ends a crumb of a point could go.
+                if (far < 7) assertEquals("$what: $far from its ring", 255, pixels[i] ushr 24) else if (far > 9) assertEquals("$what: $far from its ring", 0, pixels[i] ushr 24)
+            }
+        }
+        for ((what, drawn) in listOf<Pair<String, (Float, Float) -> Long>>(
+            "nothing on it" to { _, _ -> 0xFF2E7D32 },
+            "half of one colour and half of another" to { _, y -> if (y < -4) 0xFF2E7D32 else 0xFFFFFFFF },
+            "a thin line" to { x, y -> if (hypot(x, y) < 60 && abs(y) < 4) 0xFFFFFFFF else shade(y) },
+            "a picture of nine squares" to { x, y -> 0xFF000000 or listOf(0x000000L, 0xD50000L, 0x00C853L, 0x2962FFL, 0x00B8D4L, 0xFFD600L, 0xAA00FFL, 0xFFFFFFL, 0x795548L)[(x + 75).toInt() / 50 + (y + 75).toInt() / 50 * 3] },
+        )) {
+            assertNull(what, onGround(shadowed(drawn), side))
+        }
+        assertNull("nothing at all", onGround(IntArray(side * side), side))
     }
 
     @Test

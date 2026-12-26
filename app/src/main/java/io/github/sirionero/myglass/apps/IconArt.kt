@@ -286,12 +286,17 @@ object IconArt {
     }
 
     /**
-     * The drawing alone of an old [icon] that is a tile of one colour, see [OwnTile], in a square of [large]; null for another. What it is
-     * was seen in one size, or it would be a tile on the Home and none in the search.
+     * The drawing alone of an old [icon] that is a tile or a disc, in a square of [large]: of one colour, see [OwnTile], or with a ground,
+     * see [onGround]. Null for another. What it is was seen in one size, or it would be a tile on the Home and none in the search.
      */
     private fun offTile(icon: Drawable, large: Int): IntArray? {
         val seen = pixelsOf(icon, LOOKED)
-        val colour = ownColour(seen, LOOKED) ?: return null
+        val colour = ownColour(seen, LOOKED)
+        if (colour == null) {
+            if (fullTile(seen, LOOKED) == null && discOf(seen, LOOKED) == null) return null
+            val on = onGround(seen, LOOKED) ?: return null
+            return pixelsOf(icon, large).also { offGround(it, large, on) }
+        }
         val found = ownTile(seen, LOOKED, colour)?.find(LOOKED) ?: return null
         return ownTile(pixelsOf(icon, large), large, colour)?.also { it.cutOut(large, found) }?.pixels
     }
