@@ -22,8 +22,9 @@ their transparency, one after the other. Before them there is an index in text, 
   a line for each icon, in the order of the pictures: package, how many bytes its picture takes, the license of its app
   an empty line
 An icon is of its app, under the license of its app: one whose app has assets that are not free (NonFreeAssets) is left
-out, and the app keeps its letter. Making the pictures takes Pillow, as requirements.txt has it. How many MB they are
-comes at the end, also for fewer of them, so that ICONS can be chosen.
+out, and the app keeps its letter. F-Droid-icons.tsv has a line for each icon and for each of those: package, license of
+the app, where its source is, and where the icon was taken, or that it was left out. Making the pictures takes Pillow, as
+requirements.txt has it. How many MB they are comes at the end, also for fewer of them, so that ICONS can be chosen.
 """
 import concurrent.futures
 import datetime
@@ -58,14 +59,17 @@ LINKS = ("webSite",), ("changelog",), ("donate", "liberapay", "openCollective")
 TRIAL = re.compile(r"\.(alpha|beta|debug|dev|nightly)")
 PACKAGE = re.compile(r"[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+")
 # The apps that carry their icon, from the first of the list: nearly every search ends among them, and the others keep
-# their letter. With ICONS in the environment they are as many as it says, only to measure what they weigh.
-ICONS = 1500
+# their letter. Their icons were 6.8 MB on 26 December 2026; the APK of 0.6.0 was 5.1 MB, and more than 8 MB of them is
+# asked of the owner of myGlass first. With ICONS in the environment they are as many as it says, only to measure.
+ICONS = 3500
 # 40 dp, as large as a row of the search draws an icon, on a phone of 2.8 pixels a dp; and how fine the WebP is.
 SIDE, QUALITY = 112, 80
 # A picture that is larger, in pixels on a side or in bytes, is no icon: it is not opened.
 LARGEST, HEAVIEST = 4096, 8 << 20
 # How many icons come at the same time, each from the first that has it.
 TOGETHER = 8
+# What the licenses say of an app whose icon is left out because F-Droid says that its assets are not free.
+UNFREE = "left out (NonFreeAssets)"
 # A file of the repository, as the index names it: no other place, and no way out of it.
 FILE = re.compile(r"[A-Za-z0-9_=+-][A-Za-z0-9._=+-]*(/[A-Za-z0-9_=+-][A-Za-z0-9._=+-]*)*")
 
@@ -158,39 +162,47 @@ def made(entry):
     return ("not a picture", None) if small is None else ("", small)
 
 
+def owner(package, about, icon):
+    """What the licenses say of the icon of an app: its package, the license of the app, where its source is, and where
+    the icon was taken, or why it was left out."""
+    return package, clean(about.get("license") or "", 60) or "unknown", clean(about.get("sourceCode") or "", 300), icon
+
+
 def icons(day, firsts):
     """The icons of the [firsts] apps: the file with them, the lines that say whose each one is, and what is left out. As
-    many as there are wanted, the MB that it would be with fewer of them."""
+    many as there are wanted, the MB that it would be with fewer of them. Those whose assets are not free are in the
+    licenses too, as left out."""
     left = {why: [] for why in ("no icon", "assets that are not free", "not downloaded", "not a picture")}
-    asked = []
+    asked, owned = [], {}
     for package, about, free in firsts:
         entry = icon_of(about)
         if not free:
             left["assets that are not free"].append(package)
+            owned[package] = owner(package, about, UNFREE)
         elif entry is None:
             left["no icon"].append(package)
         else:
             asked.append((package, about, entry))
     with concurrent.futures.ThreadPoolExecutor(TOGETHER) as pool:
         pictures = list(pool.map(lambda one: made(one[2]), asked))
-    lines, owners, data, sizes = [], [], [], {}
+    lines, data, sizes = [], [], {}
     for (package, about, entry), (why, small) in zip(asked, pictures):
         if why:
             left[why].append(package)
             continue
-        licensed = clean(about.get("license") or "", 60) or "unknown"
-        lines.append((package, str(len(small)), licensed))
-        owners.append((package, licensed, clean(about.get("sourceCode") or "", 300), REPO + "/" + entry["name"].lstrip("/")))
+        owned[package] = owner(package, about, REPO + "/" + entry["name"].lstrip("/"))
+        lines.append((package, str(len(small)), owned[package][1]))
         data.append(small)
         sizes[package] = len("\t".join(lines[-1]).encode()) + 1 + len(small)
     head = f"F-Droid icons\t{day}\t{SIDE}\n" + "".join("\t".join(line) + "\n" for line in lines) + "\n"
     pack = head.encode() + b"".join(data)
-    # What the file would weigh with only the first so many apps: an app more at each step.
-    weights, weight = [], len(f"F-Droid icons\t{day}\t{SIDE}\n\n".encode())
+    # What the file would weigh with only the first so many apps, and how many icons it would have: an app more at each step.
+    weights, weight, count = [], len(f"F-Droid icons\t{day}\t{SIDE}\n\n".encode()), 0
     for package, _, _ in firsts:
         weight += sizes.get(package, 0)
-        weights.append(weight)
-    return pack, owners, left, weights
+        count += package in sizes
+        weights.append((weight, count))
+    return pack, [owned[package] for package, _, _ in firsts if package in owned], left, weights
 
 
 def clean(text, most):
@@ -231,7 +243,7 @@ def known(package, app, now):
 
 def main():
     folder = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
-    out, packed, owned = (folder or ASSETS) / "fdroid.tsv", (folder or ASSETS) / "fdroid-icons.pack", (folder or LICENSES) / "F-Droid-icons.tsv"
+    out, packed, whose = (folder or ASSETS) / "fdroid.tsv", (folder or ASSETS) / "fdroid-icons.pack", (folder or LICENSES) / "F-Droid-icons.tsv"
     data = json.loads(pathlib.Path(sys.argv[2]).read_bytes()) if len(sys.argv) > 2 else index()
     day = datetime.datetime.fromtimestamp(data["repo"]["timestamp"] / 1000, datetime.timezone.utc).date()
 
@@ -269,9 +281,9 @@ def main():
     wanted = int(os.environ.get("ICONS") or ICONS)
     pack, owners, left, weights = icons(day, firsts[:wanted])
     packed.write_bytes(pack)
-    owned.write_text("".join("\t".join(line) + "\n" for line in [("package", "license", "source", "icon"), *owners]), encoding="utf-8", newline="\n")
-    print(f"{owned}: whose each icon is")
-    print(f"{packed}: {len(owners)} icons of the first {len(weights)} apps. Left out: " + ", ".join(f"{len(some)} {why}" for why, some in left.items()))
+    whose.write_text("".join("\t".join(line) + "\n" for line in [("package", "license", "source", "icon"), *owners]), encoding="utf-8", newline="\n")
+    print(f"{whose}: whose each icon is")
+    print(f"{packed}: {sum(row[3] != UNFREE for row in owners)} icons of the first {len(weights)} apps. Left out: " + ", ".join(f"{len(some)} {why}" for why, some in left.items()))
     for why, some in left.items():
         if some:
             print(f"  {why}: " + ", ".join(some[:20]) + (", …" if len(some) > 20 else ""))
@@ -281,8 +293,9 @@ def main():
             app = data["packages"][package]
             print(f"  {package}: " + json.dumps({key: value for key, value in app["metadata"].items() if key not in ("description", "name", "summary", "screenshots")})[:600])
             print(f"    a version: " + json.dumps(next(iter(app["versions"].values())))[:600])
-    for count in sorted({*range(250, len(weights), 250), len(weights)} - {0}):
-        print(f"  with the first {count} apps the icons would be {weights[count - 1] / 1e6:.2f} MB")
+    for apps in sorted({*range(250, len(weights), 250), len(weights)} - {0}):
+        weight, count = weights[apps - 1]
+        print(f"  with the first {apps} apps there would be {count} icons, {weight / 1e6:.2f} MB")
     if len(left["not downloaded"]) > len(weights) // 20:
         sys.exit("Too many icons did not come: try again later")
     print(f"The icons are {len(pack) / 1e6:.2f} MB ({len(pack)} bytes), {SIDE} pixels wide")
