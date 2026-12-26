@@ -1,7 +1,7 @@
 #!/bin/bash
 # The pictures of the Preview workflow, in groups. preview.sh <group> takes those of one, with an emulator on where nothing
 # was done before: no group counts on what another leaves, and no two have a picture with the same name. Once myGlass is
-# installed nothing here stops the run, so that whatever could be taken is published.
+# installed only an emulator that is gone stops a group (emulator_there), and what could be taken is published then too.
 # The workflow asks it two things more: preview.sh groups "<names>", which groups to give an emulator to, and
 # preview.sh together <folder> "<names>", to make one of what they left.
 app=io.github.sirionero.myglass.dev
