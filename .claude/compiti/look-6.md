@@ -186,6 +186,30 @@ Il direttore artistico ha guardato le 285 icone vecchie vere di F-Droid disegnat
   vero sono in `scratchpad/apps-fix/tools/`, `scratchpad/art-apps/tools/` e `scratchpad/review/apps-work/`.
 - Le prove con le app vere sono i gruppi `apps…` del ramo `try/real-apps` (o di `main`, quando ci saranno).
 
+## Per chi corregge «Le mani» (`feature/undo`)
+
+Dal coordinatore, 26 dicembre, 00:48 UTC, dopo il direttore artistico. Ho guardato le sue prove
+(`/tmp/claude-0/s/152947695241/scratchpad/art-undo/crops/`). I suoi cinque punti si fanno tutti:
+
+- **A1, il più importante: anche il menu di un widget senza vetro dice di chi è.** Sulla Home dell'utente è il caso di quasi tutti i widget.
+  - Uno di myGlass è ridisegnato acceso sopra lo scuro, com'è sulla Home (`drawWidget` col suo `Stand`), e niente riquadro di luce: è la
+    figura di mezzo in `bare-dark.png`. L'ora che cambia mentre il menu è aperto cambia anche lì.
+  - Dove le scritte della Home sono scure lo si vede poco: lì in più il filo del widget, al 45% (`thread.png`, in basso a destra). Dove
+    sono chiare niente filo.
+  - Uno di un'altra app: lo stesso, col disegno che ne ha chi lo porta in mano (`guests.picture`, come fa `GuestLook`), preso quando il
+    menu si apre e di nuovo se il widget cambia: due ore diverse una sull'altra non si devono mai vedere. Se questo costa più di quanto
+    sembra, per lui basta il filo al 45%, e lo si scrive.
+  - Costa solo mentre il menu è aperto: nessun livello in più, nessuno shader, niente da ridisegnare a schermo fermo.
+- **A2 e A3 insieme**, con le sue misure: `APART` 4 dp, `DOT` 4,5, `RIM` 1,5, e la barra 2 dp più in alto. Le prese per il dito non cambiano.
+  I controlli `dots` e `ringed` guardano nei punti nuovi: si dice nel commit perché, e con le misure di prima devono cadere.
+- **A4**: 0,20 su una Home chiara.
+- **A5**: il menu che arriverebbe a toccare il dock finisce 4 dp prima, con la sua riga in `BesideTest`. «Apri» resta.
+- Di quello che lascia per dopo, niente adesso: va in `estetica.md` con le sue misure.
+
+Di quello che trova chi cerca di perdere qualcosa: ogni strada in cui «Annulla» toglie o raddoppia qualcosa si corregge, con un test che
+senza la correzione cade; il resto con la regola di sempre (piccolo e provabile sì, se no nei difetti noti). Prima delle ultime corse si
+unisce `origin/main`, e del `README.md` si tiene quello di `main`.
+
 ## Per chi corregge «Gli occhi» (`feature/small-looks`)
 
 **Dal coordinatore, 26 dicembre, 00:35 UTC.** Il direttore artistico ha guardato il ramo a 74319894: niente che blocchi. Ho visto le sue
