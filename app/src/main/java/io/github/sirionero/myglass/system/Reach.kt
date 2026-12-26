@@ -113,6 +113,23 @@ fun reach(place: Place, colours: List<Int>, style: PhoneStyle?, accent: Int?, ne
     }
 }
 
+/**
+ * How many things there still are for the user to do, until myGlass is on the whole phone: be the Home, be behind it, and
+ * give the colours. Not one of them is what Android does by itself, as taking new colours when the screen is next locked; nor
+ * what the phone doesn't say for sure, nor what nobody can do, as getting colours out of a grey.
+ */
+fun toDo(isHome: Boolean, place: Place, reach: Reach?): Int =
+    listOf(!isHome, place == Place.Lock || place == Place.None, reach == Reach.Other || reach == Reach.FromLock).count { it }
+
+/**
+ * Whether it can be said that all of it is in place: nothing is left to do, and the phone has told what became of the colours.
+ * Where it doesn't say, or nothing can be told of them, neither is said.
+ */
+fun allSet(isHome: Boolean, place: Place, reach: Reach?): Boolean = toDo(isHome, place, reach) == 0 && reach != null && reach != Reach.Unsure
+
+/** Whether there is something for the user to see to: what is left to do, or colours that the phone doesn't say it has taken. */
+fun toSee(isHome: Boolean, place: Place, reach: Reach?): Boolean = toDo(isHome, place, reach) > 0 || reach == Reach.Unsure
+
 /** Whether to say that the colours would show more in another variant of "Wallpaper & style". */
 fun faint(place: Place, style: PhoneStyle?, reach: Reach?): Boolean =
     style != null && style.faint && style.fromWallpaper != false && (place == Place.Both || place == Place.Home) &&

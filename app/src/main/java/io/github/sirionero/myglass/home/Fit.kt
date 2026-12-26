@@ -19,6 +19,12 @@ enum class Lettering(val times: Float) {
     @SerialName("large") Large(1.16f),
 }
 
+/** How far the names under the icons follow the letters of the phone, which all the rest follows to the end: larger, four or five letters fill a cell, and nearly every name is cut. */
+const val NAMES_GROW = 1.3f
+
+/** How large the names under the icons are, of the usual ones: as large as the [phone] has its letters, up to [NAMES_GROW], times what is [chosen] for them. */
+fun nameScale(phone: Float, chosen: Float = 1f): Float = minOf(phone, NAMES_GROW) * chosen
+
 /** The room at the sides of the pages, the dock as high as it always was, and the largest icon myGlass chooses: in dp, as all here. */
 const val PAGE_SIDE = 18f
 private const val DOCK_HIGH = 92f
@@ -38,6 +44,9 @@ private const val BETWEEN = 8f
 /** How high a name is, of the size of its letters: one line of them. */
 const val NAME_HIGH = 1.25f
 
+/** How far down in that its letters stand: under them there are only the tails of a few, and to the eye the name ends there. */
+const val NAME_STANDS = 0.775f
+
 /** An icon is not made smaller than this for its name: on a screen so low it is the name that has less room, as it always had. */
 private const val SMALLEST = 28f
 
@@ -47,7 +56,13 @@ private const val SMALLEST = 28f
  * @param icon the side of an icon, on the pages and in the dock
  * @param dockW how wide a place of the dock is: as wide as a cell, or less where the places are more than the columns
  */
-data class Fit(val top: Float, val cellW: Float, val cellH: Float, val icon: Float, val searchTop: Float, val dockTop: Float, val dockH: Float, val dockW: Float)
+data class Fit(val top: Float, val cellW: Float, val cellH: Float, val icon: Float, val searchTop: Float, val dockTop: Float, val dockH: Float, val dockW: Float) {
+    /**
+     * Where the bar of a Home that is being changed begins, which is there in place of the pill, and is higher than that: the lowest
+     * dot of a frame ends just over it, and it ends 8 before the dock.
+     */
+    val barTop: Float get() = searchTop - 2f
+}
 
 /**
  * The Home of this [shape] on a screen so wide and so high, between the bars of Android.

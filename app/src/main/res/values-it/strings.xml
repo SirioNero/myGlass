@@ -29,6 +29,10 @@
     <string name="home_locked">Sblocca la Home</string>
     <!-- The button of a tile while the Home is changed, for a screen reader or a voice: it is known by what it takes away. -->
     <string name="take_away">Togli %1$s</string>
+    <string name="taken_away">Tolto: %1$s</string>
+    <!-- Said by a screen reader when something is undone: in turn, for it to say so also of two things in a row. -->
+    <string name="undone">Modifica annullata</string>
+    <string name="undone_more">Annullata un’altra modifica</string>
     <string name="remove_home">Rimuovi dalla Home</string>
     <string name="remove_dock">Rimuovi dal dock</string>
     <string name="add_home">Aggiungi alla Home</string>
@@ -297,6 +301,12 @@
     <string name="follow_detail">Un tema per la modalità chiara e uno per la scura. Scegli ciascuno mentre è attivo.</string>
     <string name="open_display">Modalità chiara o scura</string>
     <string name="whole_phone">Su tutto il telefono</string>
+    <string name="all_set">A posto</string>
+    <plurals name="to_do">
+        <item quantity="one">%1$d cosa da fare</item>
+        <item quantity="many">%1$d cose da fare</item>
+        <item quantity="other">%1$d cose da fare</item>
+    </plurals>
     <string name="whole_phone_detail">Fuori da myGlass cambiano i colori: impostazioni rapide, Impostazioni e le app che seguono i colori del telefono. Le forme restano quelle di Android.</string>
     <string name="be_home">Home predefinita</string>
     <string name="be_home_detail">Il tasto Home apre myGlass.</string>

@@ -13,6 +13,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.unit.toSize
+import io.github.sirionero.myglass.MyGlass
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.Seat
 import io.github.sirionero.myglass.myGlass
@@ -46,8 +47,9 @@ data class Grid(
     /** How many cells there are in a row; and how wide a place of the dock is, which is a cell or less. */
     val cols: Int,
     val dockW: Float,
-    /** How far under an icon its name ends, where it has one. */
+    /** How far under an icon its name ends, where it has one, and the [letters] of it, but for their tails. */
     val under: Float = 0f,
+    val letters: Float = under,
 ) {
     fun size(w: Int, h: Int) = Size(w * cellW, h * cellH)
 }
@@ -72,6 +74,13 @@ internal fun Grid.placeOf(id: String, shown: Shown): Rect? {
 }
 
 /**
+ * The one way by which a hand changes the Home, with a finger, from a menu, from the page of the widgets, or by a name for
+ * whom doesn't see it. While the Home is being changed what it does can be undone ([Undo]), and then the Home goes to the page
+ * of this tile, [at] which it was done: where that is again, or was until then.
+ */
+internal fun MyGlass.byHand(state: HomeState, at: String?, how: (HomeLayout) -> HomeLayout) = if (state.editing) undo.step(at, how) else store.changeHome(how)
+
+/**
  * What the fingers do on the Home. There is one for all of it, always the same, and what it needs to know it looks up
  * when it is touched: a tile is given the same thing each time it is composed, and isn't composed again for it.
  */
@@ -88,10 +97,14 @@ class Hands(
 ) {
     private val apps = context.myGlass.apps
     private val store = context.myGlass.store
+    private val steps = context.myGlass.undo
 
     /** As the Home has measured it. */
     var grid = Grid(0f, 0f, 1f, 1f, 0f, 1f, 1f, 0f, 1, 1f)
     var shown = Shown(emptyList(), emptyList(), true)
+
+    /** What a tile of the Home is called, or an app in one of its folders. */
+    var called: (Tile) -> String? = { null }
 
     /** Where the apps of the open folder lie, and how far they have been scrolled. */
     var opened: Opened? = null
@@ -154,19 +167,45 @@ class Hands(
         state.screen = Screen.Look
     }
 
-    /** The menu of an app held in the list of all of them, beside where it is. */
-    fun ask(app: AppEntry, at: Rect) {
+    /** The menu of an app held in the list of all of them, beside where it is. That scrolls behind its [field], which ends so far down. */
+    fun ask(app: AppEntry, at: Rect, field: Int) {
         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-        state.listed = Menu(at, app, null)
+        // There an icon is at the top of its place.
+        state.listed = Menu(at, app, null, picture = grid.copy(room = 0f).drawn(Tile(app.key, app.key), at, named = true), field = field.toFloat())
     }
 
     /** What a [menu] doesn't lie across, from the top of the screen: the dock, for one of what is on a page. */
     fun floor(menu: Menu): Float? = grid.dockTop.takeIf { menu.from == Origin.Page }
 
+    /** The columns that a [menu] has its sides on the lines of: those of the page, or of the folder that is open for what is in it. */
+    fun columns(menu: Menu): Columns =
+        opened?.takeIf { menu.from is Origin.In }?.let { Columns(it.view.left, it.cell.width, ABREAST, most = grid.cellW * grid.cols) } ?: Columns(grid.left, grid.cellW, grid.cols)
+
+    /** See [byHand]. */
+    fun change(at: String?, how: (HomeLayout) -> HomeLayout) = context.myGlass.byHand(state, at, how)
+
+    /**
+     * The Home is again as it was before the last thing that a hand did to it, while it is being changed: what has moved goes back
+     * before the eyes, and the page turns to where that was. Not while a finger has something of it.
+     */
+    fun undo() {
+        if (state.carried != null || state.trial != null) return
+        frame.goes()
+        val there = apps.all.value?.mapTo(HashSet()) { it.key }
+        val now = store.settings.value.home
+        // An app that is gone meanwhile doesn't come back with it.
+        val undone = steps.undo(frame.touched) { home -> if (there == null) home else home.back(now, there) } ?: return
+        // Saved now, and not in a moment with all the rest: if myGlass ended before, the file would be the one without it.
+        Thread { store.flush() }.start()
+        state.taken = null
+        state.undone++
+        if (undone.page != page()) state.follow = undone.page
+    }
+
     /** On the page in view, or on the first one after it that has room: the Home goes there. */
     fun addToHome(app: AppEntry) {
         val tile = Tile(id = fresh(), app = app.key)
-        store.changeHome { it.add(tile, from = page()) }
+        change(tile.id) { it.add(tile, from = page()) }
         state.show = tile.id
     }
 
@@ -174,7 +213,10 @@ class Hands(
     fun remove(tile: Tile, from: Origin) {
         when {
             tile.folder != null -> state.leaving = tile to from
-            from is Origin.In -> fresh().let { id -> spread { it.takenOut(from.folder, tile.app.orEmpty(), page(), id) } }
+            from is Origin.In -> {
+                state.taken = called(tile)
+                fresh().let { id -> spread(from.folder) { it.takenOut(from.folder, tile.app.orEmpty(), page(), id) } }
+            }
             else -> takeAway(tile, from)
         }
     }
@@ -182,17 +224,20 @@ class Hands(
     /** A finger came down [at] this point of the Home, while it is changed, and went nowhere: the tile whose button it meant goes, if it meant one ([SizeFrame.press]). */
     fun press(at: Offset): Boolean = frame.press(at) { remove(it.tile, it.from) }
 
-    fun takeAway(tile: Tile, from: Origin) = store.changeHome { if (from == Origin.Dock) it.fromDock(tile.entry) else it.remove(tile.id) }
+    fun takeAway(tile: Tile, from: Origin) {
+        state.taken = called(tile)
+        change(tile.id) { if (from == Origin.Dock) it.fromDock(tile.entry) else it.remove(tile.id) }
+    }
 
-    fun split(folder: String) = spread { it.split(folder, page(), ::fresh) }
+    fun split(folder: String) = spread(folder) { it.split(folder, page(), ::fresh) }
 
-    /** Puts apps of a folder on the Home. Those that have no room on the page in view are on another one: the Home goes there, once the folder is closed. */
-    private fun spread(how: (HomeLayout) -> HomeLayout) {
+    /** Puts apps of a [folder] on the Home. Those that have no room on the page in view are on another one: the Home goes there, once the folder is closed. */
+    private fun spread(folder: String, how: (HomeLayout) -> HomeLayout) {
         val before = store.settings.value.home
-        store.changeHome(how)
+        change(folder, how)
         val gone = store.settings.value.home.beyond(page(), before) ?: return
         unfold.close()
-        state.follow = gone.id
+        state.follow = gone.page
     }
 
     /** What [tile], an app, can go into or make a folder with, for whom doesn't carry it there: every folder, and the other apps in view. */
@@ -202,7 +247,7 @@ class Hands(
     }
 
     /** Moves an app of a folder one place back or on, among those that are seen. */
-    fun shift(folder: String, app: String, by: Int) = store.changeHome { home ->
+    fun shift(folder: String, app: String, by: Int) = change(folder) { home ->
         val apps = home.tile(folder)?.folder?.apps.orEmpty().filter(::here)
         home.arranged(folder, app, apps.indexOf(app) + by, ::here)
     }
@@ -265,7 +310,8 @@ class Hands(
             state.unframe()
             // Beside what is seen of it; of one in the dock, over all of the dock.
             val held = tile()
-            state.menu = Menu(bounds().let { if (from == Origin.Dock) it else grid.seen(held, it, named) }, app(held.app), held, from)
+            val there = bounds()
+            state.menu = Menu(if (from == Origin.Dock) there else grid.seen(held, there, named), app(held.app), held, from, grid.drawn(held, there, named))
         }
 
         override fun lift(at: Offset) {
@@ -421,7 +467,7 @@ class Hands(
         val app = carried.tile.app
         if (from is Origin.In && app != null && unfold.wanted) {
             val to = unfold.gap
-            if (to >= 0) store.changeHome { it.arranged(from.folder, app, to, ::here) }
+            if (to >= 0) change(from.folder) { it.arranged(from.folder, app, to, ::here) }
         } else {
             land(carried.tile, from, landing(carried), iconBox(Rect(carried.at, carried.size), grid.icon, grid.room.takeIf { carried.named }).scaled(Motion.HELD, carried.centre))
         }
@@ -436,7 +482,7 @@ class Hands(
         val old = store.settings.value.home
         val fresh = fresh()
         val coming = (to as? Landing.Into)?.let { coming(tile, seen, it.id) }
-        store.changeHome { it.landed(tile, from, to, fresh) }
+        change(lookedFor(tile, from, to, fresh)) { it.landed(tile, from, to, fresh) }
         if (to !is Landing.Into) return
         val now = store.settings.value.home
         // In the dock what was an app is another tile now, which has the slab that was under that app.
@@ -450,7 +496,11 @@ class Hands(
         // Without a wait for what is known: then it has its name from the first time it is seen.
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
             val known = kinds ?: learnt()
-            store.changeHome { home -> home.kind(made, FolderKind.of(home.tile(made)?.apps.orEmpty().mapNotNull(::app).map(known::get))) }
+            // Of the same thing that made it: undone, that is undone whole, and what was done to the folder since leaves it its word.
+            steps.amend { home ->
+                val folder = home.tile(made)?.folder
+                if (folder == null || folder.kind != null) home else home.kind(made, FolderKind.of(folder.apps.mapNotNull(::app).map(known::get)))
+            }
         }
     }
 

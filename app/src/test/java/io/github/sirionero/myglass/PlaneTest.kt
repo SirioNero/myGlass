@@ -2,7 +2,9 @@ package io.github.sirionero.myglass
 
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.unit.Density
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.PhotoLights
 import io.github.sirionero.myglass.theme.GlassJson
@@ -388,6 +390,55 @@ class PlaneTest {
             assertEquals(theme.id, 1f, frost(1f), 0f)
             assertEquals(theme.id, 0.5f, frost(0.25f), 0.001f)
             assertEquals(theme.id, 0f, frost(0f), 0f)
+        }
+    }
+
+    @Test
+    fun `the halo of a name is dark around light letters, less and lighter around dark ones, and the same on every screen`() {
+        val look = themes.first()
+        for (screen in listOf(1f, 2.625f, 3.5f)) with(Density(screen)) {
+            val around = Theme(look, 0.1f).halo(this)
+            assertEquals(Color.Black, around.color.copy(alpha = 1f))
+            assertEquals(0.55f, around.color.alpha, 0.01f)
+            assertEquals(2.7f, around.blurRadius.toDp().value, 0.01f)
+            val less = Theme(look, 0.9f).halo(this)
+            assertEquals(Color.White, less.color.copy(alpha = 1f))
+            assertEquals(0.3f, less.color.alpha, 0.01f)
+            assertEquals(1.5f, less.blurRadius.toDp().value, 0.01f)
+        }
+        // What a pane has under it, as a dock with its names, has the colour of its own text, and the halo of that.
+        val dark = themes.first { it.dark }
+        assertEquals(Color.Black, Theme(dark).run { halo(Density(2f), ink) }.color.copy(alpha = 1f))
+    }
+
+    @Test
+    fun `where a light photo has something dark in it there is more light around every name of the Home, and as near`() {
+        for (theme in themes) with(Density(2.625f)) {
+            // A photo with woods as dark as those of the Preview. What lies on the Home there is of the same theme, or on a veil.
+            val woods = Theme(theme, 0.71f, 0.17f..0.96f, darkest = 0.24f)
+            assertTrue(theme.id, woods.wallpaperIsLight)
+            for (drawn in listOf(woods, woods.home)) {
+                val around = drawn.halo(this)
+                assertEquals(theme.id, Color.White, around.color.copy(alpha = 1f))
+                assertEquals(theme.id, 0.8f, around.color.alpha, 0.01f)
+                assertEquals(theme.id, Theme(theme, 0.9f).halo(this).run { blurRadius to offset }, around.run { blurRadius to offset })
+            }
+            // One that is light everywhere, and what is known of none.
+            for (light in listOf(Theme(theme, 0.88f, 0.82f..0.95f, darkest = 0.84f), Theme(theme, 0.88f))) assertEquals(theme.id, 0.3f, light.halo(this).color.alpha, 0.01f)
+            // On its own wallpaper a theme is as it was drawn, however dark that is somewhere; and light letters have nothing of this.
+            assertEquals(theme.id, Theme(theme).halo(this), Theme(theme, darkest = 0.1f).halo(this))
+            assertEquals(theme.id, Theme(theme, 0.2f).halo(this), Theme(theme, 0.2f, darkest = 0.05f).halo(this))
+        }
+    }
+
+    @Test
+    fun `today in a month is read on the accent of a turned Home, and where the Home isn't turned that is the one of the theme`() {
+        for (theme in themes) {
+            val turned = if (theme.dark) Theme(theme, 0.75f, day) else Theme(theme, 0.2f, night)
+            assertTrue(theme.id, turned.veils!!.turned)
+            val today = turned.home.run { contrast(onAccent.toArgb(), accent.toArgb()) }
+            assertTrue("${theme.id}: today is at $today from its disc", today >= SMALL_TEXT)
+            assertEquals(theme.id, Theme(theme).accent, Theme(theme).home.accent)
         }
     }
 

@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -108,18 +109,21 @@ fun AnimatedVisibilityScope.fades(coming: Int = Motion.OVER, going: Int = 160): 
  */
 fun Modifier.fadeTop(high: Dp, bottom: Dp = 0.dp): Modifier = drawWithContent { fadingOut(high.toPx(), bottom.toPx()) }
 
-/** The same, where how high the strips are is known only as it is drawn: the one at the top is [over], and at the bottom [under]. */
-internal fun ContentDrawScope.fadingOut(over: Float, under: Float) {
+/**
+ * The same, where how high the strips are is known only as it is drawn: the one at the top is [over], and at the bottom [under].
+ * What there is may be drawn so far past its sides ([aside]), as the shadow of a knob is.
+ */
+internal fun ContentDrawScope.fadingOut(over: Float, under: Float, aside: Float = 0f) {
     val end = size.height - under
-    clipRect(top = over, bottom = end) { this@fadingOut.drawContent() }
-    if (over > 0f) fading(0f, over, listOf(Color.Transparent, Color.Black))
-    if (under > 0f) fading(end, size.height, listOf(Color.Black, Color.Transparent))
+    clipRect(-aside, over, size.width + aside, end) { this@fadingOut.drawContent() }
+    if (over > 0f) fading(0f, over, aside, listOf(Color.Transparent, Color.Black))
+    if (under > 0f) fading(end, size.height, aside, listOf(Color.Black, Color.Transparent))
 }
 
 /** The content between [top] and [end], seen as much as the first and the last of [seen] say, from one to the other. */
-private fun ContentDrawScope.fading(top: Float, end: Float, seen: List<Color>) {
-    drawIntoCanvas { it.saveLayer(Rect(0f, top, size.width, end), Paint()) }
-    clipRect(top = top, bottom = end) { this@fading.drawContent() }
-    drawRect(Brush.verticalGradient(seen, top, end), Offset(0f, top), size.copy(height = end - top), blendMode = BlendMode.DstIn)
+private fun ContentDrawScope.fading(top: Float, end: Float, aside: Float, seen: List<Color>) {
+    drawIntoCanvas { it.saveLayer(Rect(-aside, top, size.width + aside, end), Paint()) }
+    clipRect(-aside, top, size.width + aside, end) { this@fading.drawContent() }
+    drawRect(Brush.verticalGradient(seen, top, end), Offset(-aside, top), Size(size.width + 2 * aside, end - top), blendMode = BlendMode.DstIn)
     drawIntoCanvas { it.restore() }
 }
