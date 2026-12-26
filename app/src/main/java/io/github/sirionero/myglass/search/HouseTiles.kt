@@ -148,7 +148,7 @@ internal fun HouseTiles(
             }
             val under = row.firstOrNull { it.thing.id == held && it.thing.holds }?.thing
             // While it goes, it is still the bar that it was.
-            val kept = remember { Kept() }
+            val kept = remember { BarUnder() }
             if (under != null) kept.thing = under
             AnimatedVisibility(
                 under != null,
@@ -161,7 +161,7 @@ internal fun HouseTiles(
 }
 
 /** The thing whose bar is under a row, also while that bar goes. */
-private class Kept {
+private class BarUnder {
     var thing: Thing? = null
 }
 
