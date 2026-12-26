@@ -1,0 +1,17 @@
+ok        own-entry: myGlass is among the apps, and its icon there opens Aspetto in the Home that is open
+ok        own-entry-home: its icon has the menu of every app, and put on the Home it opens Aspetto from there too
+ok        theme-light: Chiaro, saved and on the Home
+ok        theme-dark: Scuro, saved and on the Home
+ok        theme-monokai: Monokai, saved and on the Home
+ok        widget-ready: a ready-made widget from the gallery to the Home
+ok        widget-made: a widget made in the editor, saved on the Home
+ok        restart: theme and widgets are there after a force-stop
+ok        update: theme and widgets are there after installing the APK over itself
+ok        widget-edge: a thin part at the edge of a widget, stretched there in the editor. the part ended at {'x': 0.98, 'y': 0.047, 'w': 0.02, 'h': 0.562}
+ok        theme-import: a theme opened from a file, and put on
+ok        theme-delete: the imported theme deleted while it is on
+ok        licenses: the licenses at the end of Aspetto open and can be read. touched over Chiudi 126 by 126 px; the chosen licence says that it is
+ok        measures: the page of the measures records the Home while the list of the apps moves, and the Home is not worked out again for it. 15 frames: the Home worked out again 0 times and its tiles 0, 8 panes of glass drawn, 0 shaders made
+ok        widget-bare: a widget of the first Home lies right on the wallpaper where it is read, and has the pane of the theme where it or the one beside it isn't. where the first Home puts it its edge is 0.004 sharp, its date begins at 88 px and its digits at 82, with the first column of icons at 87; three rows down its edge is 0.194 sharp and its digits begin at 122; the edge of Batteria is 0.168 beside Oggi, which has 0.210, and 0.004 alone; with that in a finger the light in its pane changes by 0.0004
+ok        widget-glass: the glass of a widget of myGlass is taken away and put back from its menu. with its glass the edge of Batteria is 0.168 sharp; without, also after a force-stop, Togli il vetro leaves none and its number is read
+ok        widget-ground: in its editor the big clock has glass only if needed as a choice, and is drawn with none there. in its editor its edge is 0.006 sharp with Solo se serve, and 0.168 with glass of its own

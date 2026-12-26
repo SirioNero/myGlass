@@ -1,0 +1,11 @@
+start
+     65 s  before this script: the emulator made and started
+     25 s  install
+     19 s  first-run
+     52 s  first-run-home
+    103 s  search-themes
+     28 s  added-widget
+     25 s  added-icon
+    118 s  chosen-later
+      2 s  the logs, at the end
+    372 s  all of start: 828 s before the 1200 s after which no other check starts

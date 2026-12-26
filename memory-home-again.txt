@@ -1,0 +1,96 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 305704 Realtime: 305704
+
+** MEMINFO in pid 2680 [io.github.sirionero.myglass] **
+                   Pss  Private  Private     Swap      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    38647    38576        0        0    42580    57384    44319     9077
+  Dalvik Heap     5220     5068        0        0    12588    11978     5989     5989
+ Dalvik Other     4457     1124        0        0     8496                           
+        Stack      748      748        0        0      756                           
+       Ashmem       14        0        0        0      580                           
+    Other dev       34        0       32        0      280                           
+     .so mmap     2718      164      196        0    37688                           
+    .jar mmap     1946        0        4        0    39660                           
+    .apk mmap     3408        0     3096        0     5452                           
+    .ttf mmap       63        0        0        0      376                           
+    .dex mmap      138        4      120        0     1024                           
+    .oat mmap      488        0        0        0    12336                           
+    .art mmap     1292      632       20        0    29628                           
+   Other mmap     2354        4      284        0     6380                           
+      Unknown     2342     2336        0        0     3192                           
+        TOTAL    63869    48656     3752        0   201016    69362    50308    15066
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:     5720                          42216
+         Native Heap:    38576                          42580
+                Code:     3608                         103208
+               Stack:      748                            756
+            Graphics:        0                              0
+       Private Other:     3756
+              System:    11461
+             Unknown:                                   12256
+ 
+           TOTAL PSS:    63869            TOTAL RSS:   201016      TOTAL SWAP (KB):        0
+ 
+ Objects
+               Views:        9         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       10        AssetManagers:        0
+       Local Binders:       19        Proxy Binders:       63
+       Parcel memory:       11         Parcel count:       41
+    Death Recipients:        1             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+
+Pipeline=Skia (OpenGL)
+Memory policy:
+  Max surface area: 2592000
+  Max resource usage: 124.42MB (x48)
+  Background retention: 50% (altUiHidden = true)
+  GPU Context timeout: 10
+Contexts: 1 (stopped = 0)
+CPU Caches:
+  Glyph Cache: 3.62 MB (1 entry)
+  Glyph Count: 352 
+Total CPU memory usage:
+  3794584 bytes, 3.62 MB (0.00 bytes is purgeable)
+GPU Caches:
+  Other:
+    Other: 11.28 KB (1 entry)
+    Buffer Object: 2.50 KB (4 entries)
+    StencilAttachment: 1.03 MB (4 entries)
+  Image:
+    Texture: 14.05 MB (28 entries)
+  Scratch:
+    Buffer Object: 174.00 KB (5 entries)
+    Texture: 3.12 MB (14 entries)
+Total GPU memory usage:
+  19276990 bytes, 18.38 MB (3.54 MB is purgeable)
+
+GraphicBufferAllocator buffers:
+        Handle |        Size |     W (Stride) x H | Layers |   Format |      Usage | Requestor
+0x7b76f2845e20 |     unknown | 1080 (   0) x 2400 |      1 |        1 | 0x     b00 | VRI[MainActivity]#1(BLAST Consumer)1
+0x7b76f2877620 |     unknown | 1080 (   0) x 2400 |      1 |        1 | 0x     b00 | VRI[MainActivity]#1(BLAST Consumer)1
+0x7b76f2879630 |     unknown | 1080 (   0) x 2400 |      1 |        1 | 0x     b00 | VRI[MainActivity]#1(BLAST Consumer)1
+Total allocated by GraphicBufferAllocator (estimate): 0.00 KB
+GoldfishAllocator::dumpDebugInfo is not implemented
+Profile data in ms:
+
+	io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity/android.view.ViewRootImpl@625791d (visibility=0)
+View hierarchy:
+
+  io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity/android.view.ViewRootImpl@625791d
+  9 views, 14,59 kB of render nodes
+
+
+Total ViewRootImpl   : 1
+Total attached Views : 9
+Total RenderNode     : 14,59 kB (used) / 38,61 kB (capacity)
+
