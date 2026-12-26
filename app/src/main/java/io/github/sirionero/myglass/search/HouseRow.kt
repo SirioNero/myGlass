@@ -30,13 +30,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -45,9 +48,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sirionero.myglass.R
@@ -72,6 +78,9 @@ private const val WAITS = 0.4f
 
 /** What moves less than this has not moved under the finger. */
 private val SLIGHT = 4.dp
+
+/** On a screen less wide than this, for letters as large as they are by themselves, a button beside a name leaves too little room for it. */
+private val NARROW = 300.dp
 
 /** Where the rows of the house are, by their things: written each time they are laid out, and read once in a while by who keeps them up to date. */
 internal class InSight {
@@ -104,24 +113,52 @@ internal fun HouseRow(searching: Searching, one: Found.OfHouse, best: Boolean, t
     val doing = now.doing[one.id]
     val after = now.after[one.id]?.first
     val words = LocalContext.current.resources
+    val line = now.line(thing, source, searching.search.numbers) { words.getString(it) }
+    val density = LocalDensity.current
+    val narrow = LocalWindowInfo.current.containerSize.width < with(density) { NARROW.toPx() } * density.fontScale
     // Only what comes of a touch is read aloud by itself, and not every state that changes somewhere in the house.
     var touched by remember(one.id) { mutableStateOf(false) }
     DisposableEffect(sight, one.id) { onDispose { sight.gone(one.id) } }
+    val act: @Composable (Modifier) -> Unit = { modifier ->
+        val verb = doing ?: known?.verb
+        if (verb != null) Act(verb, thing.kind, thing.title, waits = doing != null, typed = typed, modifier) {
+            touched = true
+            house.touch(one.id, thing.kind, it)
+        }
+    }
     Touched(
-        searching, one, best, thing.title, now.line(thing, source, searching.search.numbers) { words.getString(it) },
+        searching, one, best, thing.title, line.rest,
         stringResource(if (after == Outcome.Refused) R.string.find_opens else R.string.find_open_in, source),
         modifier = Modifier.onGloballyPositioned { sight.lies(one.id, it.boundsInWindow()) },
         opens = thing.opens || after == Outcome.Refused,
         spoken = touched,
         lines = if (after == null) 1 else 2,
-        trailing = {
-            val verb = doing ?: known?.verb
-            if (verb != null) Act(verb, thing.kind, thing.title, waits = doing != null, typed = typed) {
-                touched = true
-                house.touch(one.id, thing.kind, it)
-            }
-        },
+        where = line.where,
+        under = { if (narrow) act(Modifier.padding(top = 8.dp)) },
+        trailing = { if (!narrow) act(Modifier) },
     ) { MarkTile(thing.kind.mark, best) }
+}
+
+/**
+ * On one line [where] a thing is, and [how]. If there is no room for both the place is cut short: how the thing is has to be
+ * seen beside the button that changes it. But a third of the line is always for the place, as some say a lot of themselves: a
+ * player, what it plays.
+ */
+@Composable
+internal fun WhereAndHow(where: String, how: String, colour: Color) = Layout(
+    {
+        Say(where, Type.Small, colour, lines = 1)
+        Say(BETWEEN + how, Type.Small, colour, lines = 1)
+    },
+    Modifier.clearAndSetSemantics { text = AnnotatedString(where + BETWEEN + how) },
+) { (one, other), room ->
+    val least = minOf(one.maxIntrinsicWidth(room.maxHeight), room.maxWidth / 3)
+    val end = other.measure(Constraints(maxWidth = room.maxWidth - least))
+    val start = one.measure(Constraints(maxWidth = room.maxWidth - end.width))
+    layout(start.width + end.width, maxOf(start.height, end.height)) {
+        start.placeRelative(0, 0)
+        end.placeRelative(start.width, 0)
+    }
 }
 
 /**
@@ -133,7 +170,7 @@ internal fun HouseRow(searching: Searching, one: Found.OfHouse, best: Boolean, t
  * keyboard, has no finger, and comes the other way.
  */
 @Composable
-private fun Act(verb: Verb, kind: ThingKind, title: String, waits: Boolean, typed: String, run: (Verb) -> Unit) {
+private fun Act(verb: Verb, kind: ThingKind, title: String, waits: Boolean, typed: String, modifier: Modifier, run: (Verb) -> Unit) {
     val theme = LocalTheme.current
     val press = remember(typed) { Press() }
     var asks by remember(press) { mutableStateOf(false) }
@@ -164,7 +201,7 @@ private fun Act(verb: Verb, kind: ThingKind, title: String, waits: Boolean, type
     val slight = with(density) { SLIGHT.toPx() }
     val scale by animateFloatAsState(if (held) 0.94f else 1f, spring(dampingRatio = 0.6f, stiffness = 700f), label = "act")
     Box(
-        Modifier
+        modifier
             .onGloballyPositioned { press.lies(it.positionInWindow().y, slight, SystemClock.uptimeMillis()) }
             .finger(
                 Modifier
@@ -221,12 +258,12 @@ internal fun HouseHeading(searching: Searching, ids: List<String>, modifier: Mod
         val time = DateUtils.formatDateTime(context, it, if (today) DateUtils.FORMAT_SHOW_TIME else DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_ALL)
         stringResource(if (today) R.string.house_at else R.string.house_on_day, time)
     }
-    val note = listOfNotNull(old, why?.why?.let { stringResource(it, search.keeper.label) }).joinToString(" · ")
+    val note = listOfNotNull(old, why?.why?.let { stringResource(it, search.keeper.label) }).joinToString(BETWEEN)
     val there = now.things?.by?.size ?: 0
     Column(modifier.fillMaxWidth()) {
         Row {
             Say(stringResource(R.string.find_house), Type.Small.copy(fontWeight = FontWeight.Medium), soft, Modifier.semantics { heading() }, lines = 1)
-            if (note.isNotEmpty()) Say(note, Type.Small, soft, Modifier.weight(1f).padding(start = 10.dp), lines = 1, align = TextAlign.End)
+            if (note.isNotEmpty()) Say(note, Type.Small, soft, Modifier.weight(1f).padding(start = 10.dp), lines = 2, align = TextAlign.End)
         }
         if (there in 1 until now.count) {
             fun Int.written() = search.numbers.write(BigDecimal(this))

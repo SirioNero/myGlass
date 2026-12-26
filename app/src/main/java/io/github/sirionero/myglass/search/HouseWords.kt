@@ -148,18 +148,24 @@ internal fun Thing.states(numbers: Numbers, text: (Int) -> String): List<String>
     value,
 )
 
+/** What is between two things that are said on one line. */
+internal const val BETWEEN = " · "
+
+/** What the row of a thing says under its name: [where] it is, if that is known and is not all there is to say, and the [rest]. */
+internal class Line(val where: String?, val rest: String) {
+    override fun toString() = listOfNotNull(where, rest).joinToString(BETWEEN)
+}
+
 /**
  * What the row of a [thing] says under its name: where it is and how, or what is being done with it, or how that ended. The
  * [source] is the app that has it, as Android calls it.
  */
-internal fun Housed.line(thing: Thing, source: String, numbers: Numbers, text: (Int) -> String): String {
+internal fun Housed.line(thing: Thing, source: String, numbers: Numbers, text: (Int) -> String): Line {
     val verb = doing[thing.id]
     val after = after[thing.id]?.first
-    val parts = when {
-        verb != null -> listOfNotNull(thing.place, text(verb.doing))
-        // When it is done how it is now says so by itself, if it says anything.
-        after != null && (after != Outcome.Done || !thing.says) -> listOf(text(after.word).format(source))
-        else -> listOfNotNull(thing.place) + thing.states(numbers, text)
-    }
-    return parts.ifEmpty { listOf(text(thing.kind.title)) }.joinToString(" · ")
+    if (verb != null) return Line(thing.place, text(verb.doing))
+    // When it is done how it is now says so by itself, if it says anything.
+    if (after != null && (after != Outcome.Done || !thing.says)) return Line(null, text(after.word).format(source))
+    val states = thing.states(numbers, text)
+    return if (states.isEmpty()) Line(null, thing.place ?: text(thing.kind.title)) else Line(thing.place, states.joinToString(BETWEEN))
 }

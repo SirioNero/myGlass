@@ -477,7 +477,9 @@ private fun Picture(image: ImageBitmap, shape: Shape) =
 
 /**
  * A row: what was found, and what touching it does, that TalkBack says too. One that [opens] nothing is only read. What a row
- * says that is [spoken] is read aloud also when it changes by itself.
+ * says that is [spoken] is read aloud also when it changes by itself. Before the [detail] there may be [where] something is,
+ * which is cut first where there is no room. What is [trailing] is at the end of the row, and [under] what it says there may be
+ * more.
  */
 @Composable
 internal fun Touched(
@@ -493,6 +495,8 @@ internal fun Touched(
     opens: Boolean = true,
     spoken: Boolean = false,
     lines: Int = 1,
+    where: String? = null,
+    under: @Composable () -> Unit = {},
     trailing: @Composable RowScope.() -> Unit = {},
     sign: @Composable () -> Unit,
 ) {
@@ -527,9 +531,14 @@ internal fun Touched(
         Alignment.CenterVertically,
     ) {
         sign()
-        Column(Modifier.weight(1f).then(if (opens) Modifier else read), Arrangement.spacedBy(1.dp)) {
-            Say(title, if (large) Type.Section else Type.Body, lines = if (one is Found.Web || one is Found.InStore) 2 else 1)
-            if (detail.isNotEmpty()) Say(detail, Type.Small, if (best || pressed) theme.softMarked else theme.soft, lines = if (one is Found.InStore) 2 else lines)
+        Column(Modifier.weight(1f)) {
+            Column(if (opens) Modifier else read, Arrangement.spacedBy(1.dp)) {
+                // What acts on something has to say all of its name: in a house many begin with the same word.
+                Say(title, if (large) Type.Section else Type.Body, lines = if (one is Found.Web || one is Found.InStore || one is Found.OfHouse) 2 else 1)
+                val soft = if (best || pressed) theme.softMarked else theme.soft
+                if (where != null) WhereAndHow(where, detail, soft) else if (detail.isNotEmpty()) Say(detail, Type.Small, soft, lines = if (one is Found.InStore) 2 else lines)
+            }
+            under()
         }
         trailing()
     }

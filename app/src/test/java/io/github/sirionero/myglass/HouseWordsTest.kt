@@ -32,7 +32,7 @@ class HouseWordsTest {
     private fun thing(kind: ThingKind, how: How? = null, place: String? = null, number: Double? = null, unit: String? = null, value: String? = null) =
         Thing("one", "One", kind, place, how = how, number = number, unit = unit, value = value)
 
-    private fun Housed.said(thing: Thing, texts: Map<String, String> = italian, locale: Locale = Locale.ITALY) = line(thing, "Plancia", Numbers(locale)) { texts.of(it) }
+    private fun Housed.said(thing: Thing, texts: Map<String, String> = italian, locale: Locale = Locale.ITALY) = line(thing, "Plancia", Numbers(locale)) { texts.of(it) }.toString()
     private fun said(thing: Thing) = Housed().said(thing)
 
     @Test
@@ -73,6 +73,18 @@ class HouseWordsTest {
         assertEquals("Kitchen · 21.5 °C", Housed().said(thing(ThingKind.Sensor, place = "Kitchen", number = 21.5, unit = "°C"), english, Locale.UK))
         // A sign that means something to who puts the texts together is only a sign.
         assertEquals("100%s · %d", said(thing(ThingKind.Other, place = "100%s", value = "%d")))
+    }
+
+    @Test
+    fun `where there is no room for all of it, what gives way is where the thing is`() {
+        fun Housed.parts(thing: Thing) = line(thing, "Plancia", Numbers(Locale.ITALY)) { italian.of(it) }.let { it.where to it.rest }
+        val lamp = thing(ThingKind.Light, How.Off, "Camera degli ospiti")
+        assertEquals("Camera degli ospiti" to "Spenta", Housed().parts(lamp))
+        assertEquals("Camera degli ospiti" to "Accendo…", Housed(doing = mapOf("one" to Verb.On)).parts(lamp))
+        assertEquals("Salotto" to "21,5 °C · Riscalda", Housed().parts(thing(ThingKind.Climate, place = "Salotto", number = 21.5, unit = "°C", value = "Riscalda")))
+        assertEquals("how it ended is all there is", null to "Non disponibile", Housed(after = mapOf("one" to (Outcome.Unavailable to 0L))).parts(lamp))
+        assertEquals("and so is where it is, if it says no more", null to "Salotto", Housed().parts(thing(ThingKind.Scene, place = "Salotto")))
+        assertEquals(null to "Scena", Housed().parts(thing(ThingKind.Scene)))
     }
 
     @Test
