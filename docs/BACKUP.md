@@ -69,8 +69,9 @@ place of what is here now", and nothing on the phone changes until the answer is
   takes that place, where it isn't nothing is put there, and the rest of the Home is as the file has it.
 - A widget of another app has an id that Android gave it on the phone it was on, for one user. Where Android doesn't know
   that id the widget keeps its place, with its size, and a tap puts it back.
-- What Android allowed on the other phone is not in the file. Where it doesn't allow files or contacts, the search
-  doesn't look in them even if the file says so: their switches are off, the page of the search says why, and Android is
+- What Android allowed on the other phone is not in the file, nor is anything of the messages that the search finds. Where
+  it doesn't allow files, contacts, text messages or the notifications, the search doesn't look in them even if the file
+  says so: their switches are off, the page of the search says why, and Android is
   asked only when somebody turns them on.
 
 A field added to the settings, to the Home or to what the search looks for needs nothing here: it goes with the file.
