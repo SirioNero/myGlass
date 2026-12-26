@@ -445,41 +445,25 @@ themes() {
 }
 
 # The list of the apps, the pages and the search, also half way under a finger; the measures; the search alone.
-# Only for measuring: what is on the graphics card at the moments of the way of the search.
-finger() { adb shell input motionevent $1 540 $2; }
-at() { shot $1 ${2:-1}; weigh "$1"; }
+# Only for looking at the way back with something written, and at a row that is held and is not the one that Go opens.
+down() { local name=$1 far points=(); shift; for far in "$@"; do points+=("540,$(python3 -c "print(231 + 21 + round($far * 2.625))")"); done; carry $name-down 540,231 "${points[@]}"; }
 library() {
-  local before part
+  local before
   before=$(adb shell cat $settings)
   opened "$before"
   python3 .github/photo.py > photo.png
   adb shell "run-as $app sh -c 'mkdir -p files/photos; cat > files/photos/one.png'" < photo.png
   chosen '{"photos": {"light": "one.png"}, "lays": {}}'
   show --es theme light; sleep 4
-  at card-home 4
-  # Under a finger, on the way up: 12 dp, 25, 100 and 175 of 200.
-  finger DOWN 900; sleep 0.2
-  finger MOVE 953; at card-up-1
-  finger MOVE 987; at card-up-2
-  finger MOVE 1184; at card-up-3
-  finger MOVE 1380; at card-up-4
-  finger UP 1380; at card-open 3
-  # And on the way down, of 694 dp: 100, 350, 600, 640 and 670.
-  finger DOWN 231; sleep 0.2
-  finger MOVE 515; at card-down-1
-  finger MOVE 1171; at card-down-2
-  finger MOVE 1827; at card-down-3
-  finger MOVE 1932; at card-down-4
-  finger MOVE 2011; at card-down-5
-  finger UP 2011; at card-back 3
-  # By itself, forty times slower: up, and back with the Home already in front of it for whoever touches.
-  adb shell settings put global animator_duration_scale 40; sleep 2
-  adb shell input tap 540 2036
-  for part in $(seq 6); do adb exec-out screencap -p > $out/card-alone-open-$part.png; weigh "card-alone-open-$part"; done
-  sleep 8; adb shell input keyevent KEYCODE_HOME
-  for part in $(seq 8); do adb exec-out screencap -p > $out/card-alone-close-$part.png; weigh "card-alone-close-$part"; done
-  adb shell settings put global animator_duration_scale 0; sleep 8
-  at card-end 3
+  pull typed 540 900 540 1700 1500
+  adb shell input text "oro"; shot typed-open 3
+  down typed 50 350 520 560 580 600 620 640 670 693; shot typed-back 2.5
+  pull held 540 900 540 1700 1500
+  adb shell input text "oro"; sleep 3
+  swipe 540 1450 540 1250 700; sleep 2; shot held-open 1
+  ui hold "Sveglia, orologio, timer e cronometro"; shot held-menu 1.5
+  adb shell input keyevent KEYCODE_BACK; shot held-back 1.5
+  adb shell input keyevent KEYCODE_HOME; sleep 2
   chosen "$before"
 }
 
