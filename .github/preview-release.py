@@ -32,7 +32,7 @@ import time
 import traceback
 import zipfile
 import zlib
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
 
 import apk_guard
@@ -269,10 +269,10 @@ def read_aloud(text):
     return None
 
 
-def colours():
-    """Some points of the screen between the two bars. Two pictures of the same theme are less than 10 apart, two
-    themes more than 40, and one theme with other things on the Home up to 25."""
-    raw = adb("exec-out", "screencap", binary=True)
+def colours(raw=None):
+    """Some points of the screen between the two bars, or of a picture of it that screencap has given. Two pictures of the
+    same theme are less than 10 apart, two themes more than 40, and one theme with other things on the Home up to 25."""
+    raw = raw or adb("exec-out", "screencap", binary=True)
     if len(raw) < 1000:
         raise Unseen("the emulator gives no picture")
     wide, high = struct.unpack("<II", raw[:8])
@@ -5342,10 +5342,15 @@ def begin_to_scroll(field):
 
 
 def look_for(typed, *texts, within=20, read=True):
-    """The search, from its button on the Home, with these words typed in its field; and what must be found. Not to [read]
-    is for what still needs the keyboard."""
+    """The search, from its button on the Home, with these words typed in its field; and what must be found."""
     home()
     go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    found_for(typed, *texts, within=within, read=read)
+
+
+def found_for(typed, *texts, within=20, read=True):
+    """These words typed in the field of the search, which has nothing in it; and what must be found. Not to [read] is for
+    what still needs the keyboard."""
     field = find(FIELD)
     for again in (False, True):
         if again:
@@ -5365,6 +5370,19 @@ def look_for(typed, *texts, within=20, read=True):
 def on(label):
     """A touch on this text, if it is there: when the touch before only seemed lost, it is not there any more."""
     return lambda: find(label) and touch("swipe", *centre(find(label)) * 2, 60)
+
+
+def where_to_look(fault=Wrong):
+    """The page that says where to look, from the sign at the end of the field. That is there as long as nothing is written:
+    what is goes first, with the sign that is in its place then."""
+    if find(CLEAR):
+        go(on(CLEAR), FIELD, OPTIONS, fault=fault)
+    go(on(OPTIONS), "Cosa trova", fault=fault)
+
+
+def back_to_search():
+    """That page closed: under it there is the search, with nothing written."""
+    go(lambda: find("Chiudi") and tap("Chiudi"), FIELD, fault=Wrong)
 
 
 def who_opens(*ask):
@@ -5612,10 +5630,13 @@ def refused():
 
 def search_options():
     """The page that says where to look, from the sign at the end of the field: the web turned off there is not in the
-    results any more, and is there again once it is turned on."""
+    results any more, and is there again once it is turned on. That sign is there as long as nothing is written, and then in
+    its place the one that clears the field."""
     look_for(NOTHING, ON_WEB)
     for wanted in (False, True):
-        go(on(OPTIONS), "Cosa trova", fault=Wrong)
+        if find(OPTIONS) or not find(CLEAR):
+            raise Wrong(f"with {NOTHING} written, at the end of the field there is not {CLEAR} alone. On the screen: {words()}")
+        where_to_look()
         bring("Sul web")
         for _ in range(2):
             tap("Sul web")
@@ -5625,7 +5646,8 @@ def search_options():
             raise Wrong(f"the web was turned {'on' if wanted else 'off'}, and what is saved is {looks()}")
         if not wanted:
             picture("search-options-off")
-        go(lambda: find("Chiudi") and tap("Chiudi"), NOTHING, fault=Wrong)
+        back_to_search()
+        found_for(NOTHING)
         there = lambda: bool(find(ON_WEB)) == wanted and (wanted or find("Niente con queste parole"))
         if not on_screen(there, 15):
             raise Wrong(f"with the web turned {'on' if wanted else 'off'}, on the screen there is: {words()}")
@@ -5641,7 +5663,7 @@ def search_taken_back():
     offers = "Cerca anche nei contatti", MORE_FILES
     look_for("caled", CALENDAR[0], *offers)
     picture("search-taken-back-found")
-    go(on(OPTIONS), "Cosa trova", fault=Wrong)
+    where_to_look()
     if not on_screen(lambda: refused() == 2, 15):
         raise Wrong(f"the page of the search says {refused()} times that Android does not allow it, and not of both. On the screen: {words()}")
 
@@ -5712,7 +5734,7 @@ def search_themes():
             touch("swipe", 540, 1900, 540, 700, 1500)
             time.sleep(1)
             picture(f"search-themes-{id}-more")
-            go(on(OPTIONS), "Cosa trova")
+            where_to_look(fault=Unseen)
             picture(f"search-themes-{id}-options")
     finally:
         adb("shell", slow.format("put", usual) if usual.isdigit() else slow.format("delete", ""))
@@ -6155,19 +6177,26 @@ STILL = 6
 # drawn again at each step of that finger would make one more for each, and there are STEPS_SEEN at the least.
 SCROLLED = 9
 STEPS_SEEN = 5
+# And for each frame while it is on its way between its button and its field: one, the glass that goes, and none while nothing
+# moves; 0.7 in all. With one of the Home that was drawn again at each step it would be twice as many.
+ON_ITS_WAY = 1.2
+# And with the search closed, while the light goes after a phone that turns: the panes of the Home, its dock and the button.
+CLOSED = 2
 
 
-def recorded(do, then=lambda: None):
+def recorded(do, then=lambda: None, pace=None):
     """What the page of the measures says of the ten seconds for which it records, with something to [do] on the Home, and
-    [then] something else once they are over, before the page is read."""
+    [then] something else once they are over, before the page is read. With a [pace] the apps move meanwhile (see moving):
+    not before, as on the way to that page the Home is being changed, and never rests while things move."""
     def record():
         look()
         bring("Misure")
         go(lambda: tap("Misure"), "Registra 10 secondi", "Memoria in uso")
-        tap("Registra 10 secondi")
-        # It begins when the page has gone.
-        time.sleep(2)
-        do()
+        with moving(pace) if pace else nullcontext():
+            tap("Registra 10 secondi")
+            # It begins when the page has gone.
+            time.sleep(2)
+            do()
 
     go(record, "Dieci secondi di Home", fault=Wrong, within=30)
     then()
@@ -6284,6 +6313,198 @@ def focus_scrolls():
     return said_so
 
 
+# The search on its way: its button on the Home becomes its field, and the field its button.
+
+def by_steps(start, *does):
+    """A finger that comes down at a point, goes by steps, each so many dp down from there or up when less than zero, and
+    leaves where the last one is. A text among them is something else for the phone to do then, such as to wait; one that
+    is before all the steps is before the finger too. All of it is one command."""
+    global seen
+    seen = None
+    (x, y), line, down, way = start, [], False, 0
+    for one in does:
+        if isinstance(one, str):
+            line.append(one)
+            continue
+        if not down:
+            line.append(f"input motionevent DOWN {x} {y}")
+        down, way = True, one
+        line.append(f"input motionevent MOVE {x} {y + dp(way)}")
+    adb("shell", "; ".join([*line, f"input motionevent UP {x} {y + dp(way)}"]))
+
+
+def focus_moves():
+    """The button of the search on its way to be the field, and back. First as the page of the measures records it, opened
+    with a touch and closed with the Home button, and then in the hands of a finger that pulls the Home down, and the field
+    after it: the Home goes and comes back and is not worked out again, no shader is made, and the glass that is drawn at
+    each step is that of the one thing that moves. Then slower than on a phone, for the pictures: opened, closed, and
+    opened again before it has got there."""
+    # As for the group before.
+    adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
+    opened_more(4)
+    home()
+    at = centre(find("Cerca"))
+    beside, closed_look, looks = (150, at[1]), colours(), {}
+    search_alone(MOST_OPENED)
+    open_look = colours()
+    home()
+
+    def halfway(name):
+        raw = adb("exec-out", "screencap", binary=True)
+        looks[name] = colours(raw)
+        (OUT / f"focus-moves-{name}.png").write_bytes(packed(raw))
+
+    def touched():
+        touch("swipe", *at, *at, 60)
+        time.sleep(3)
+        halfway("touched")
+        touch("keyevent", "KEYCODE_HOME")
+        time.sleep(2.5)
+
+    def pulled():
+        by_steps(beside, 20, 45, 70, 100, TO_OPEN)
+        time.sleep(1.5)
+        halfway("pulled")
+        by_steps(on_veil(), 20, 60, 100, 160, TO_CLOSE)
+        time.sleep(1.5)
+
+    said, faults, unseen = [], [], []
+    for name, do in (("touched", touched), ("pulled", pulled)):
+        frames, homes, tiles, panes, shaders = recorded(do, pace=3)
+        said.append(f"{name}: {frames} frames, the Home worked out again {homes} times and its tiles {tiles}, {panes} panes of glass drawn, {shaders} shaders made")
+        if homes > 1 or tiles > 1 or shaders or panes > frames * ON_ITS_WAY:
+            faults.append(name)
+        # There is no time then to ask uiautomator what is on the screen: its colours say whether it was the search.
+        if frames < 4 or name not in looks or apart(looks[name], open_look) > apart(looks[name], closed_look):
+            unseen.append(name)
+        home()
+    with moving(20):
+        touch("swipe", *at, *at, 60)
+        burst("focus-moves-opens", 9)
+        time.sleep(2)
+        touch("keyevent", "KEYCODE_HOME")
+        burst("focus-moves-closes", 5)
+        # Its button is not there yet, but it is touched where it was.
+        touch("swipe", *at, *at, 60)
+        burst("focus-moves-again", 6)
+    search_there("Touched again on its way back", FIELD, MOST_OPENED)
+    home()
+    said_so = "; ".join(said)
+    if faults:
+        raise Wrong(f"while the search was on its way, myGlass did what it should not ({', '.join(faults)}). {said_so}")
+    if unseen:
+        raise Unseen(f"the search was not seen to open while it was measured ({', '.join(unseen)}). {said_so}")
+    return said_so
+
+
+def focus_early():
+    """Who closes the search and goes on at once wants the Home, and what a finger brings from there: the list of the apps
+    if it goes up, and the search with its keyboard if it goes down, every time and not only the first. That finger is on
+    the screen before the search is gone, and has to do nothing again. The apps move six times slower than on a phone: here
+    a finger that is as quick as a person's comes in time only so. And it comes down where there was no keyboard: that has its
+    window for some seconds more, and every touch there."""
+    opened_more(2)
+    home()
+    beside, still, came = on_veil(), colours(), []
+    kept = "/data/local/tmp/early.raw"
+
+    def early(way):
+        """The search closed, and a finger that goes this way: a little at once, and the rest when the search is gone."""
+        search_alone()
+        rest = [way * step // 10 for step in range(1, 11)]
+        by_steps(beside, "input keyevent KEYCODE_HOME", "sleep 0.4", rest[0], f"screencap {kept}", "sleep 3", *rest[1:], "sleep 0.3")
+        raw = adb("exec-out", "cat", kept, binary=True)
+        (OUT / f"focus-early-{len(came) + 1}.png").write_bytes(packed(raw))
+        came.append(apart(colours(raw), still))
+
+    try:
+        with moving(6):
+            for turn in ("first", "second"):
+                early(-TO_CLOSE)
+                if not on_screen(in_list, 15) or not find(FIELD) or not find(CALENDAR[0]):
+                    raise Wrong(f"the {turn} time that the search was closed and a finger went up at once, there is not the list of the apps. On the screen: {words()}")
+                if writing():
+                    raise Wrong(f"the {turn} time that the search was closed and a finger went up at once, there is the keyboard over the list")
+                home()
+                early(TO_CLOSE)
+                search_there(f"The {turn} time that it was closed and a finger went down at once", FIELD, MOST_OPENED)
+    except Wrong:
+        if came[-1] < 2:
+            raise Unseen(f"the finger came when the search was gone already: the screen was {came[-1]:.1f} apart from the Home. On the screen: {words()}")
+        raise
+    finally:
+        adb("shell", "rm", "-f", kept)
+        home()
+    if min(came) < 2:
+        raise Unseen(f"a finger came when the search was gone already: the screen was so far apart from the Home, each time: {came}")
+    return f"as each finger came the screen was {', '.join(f'{one:.0f}' for one in came)} apart from the Home"
+
+
+def focus_closed():
+    """With the search closed nothing of it is drawn, though all of it is there, ready to come. The phone turns in the hand
+    while the page of the measures records, and the light goes after it: at each frame the glass that is drawn is that of
+    the Home, and no more."""
+    home()
+    was = re.search(r"acceleration = (\S+)", emulator("sensor", "get", "acceleration"))
+
+    def turn():
+        for way in (4, -4) * 3:
+            emulator("sensor", "set", "acceleration", f"{way}:8:3")
+            time.sleep(1)
+
+    try:
+        frames, homes, tiles, panes, shaders = recorded(turn)
+    finally:
+        emulator("sensor", "set", "acceleration", was[1] if was else "0:9.8:0")
+    said_so = f"{frames} frames: the Home worked out again {homes} times and its tiles {tiles}, {panes} panes of glass drawn, {shaders} shaders made"
+    if homes > 1 or tiles > 1 or shaders or panes > (frames + 3) * CLOSED:
+        raise Wrong(f"with the search closed and the phone turning in the hand, myGlass did what it should not. {said_so}")
+    if frames < 8 or panes < frames:
+        raise Unseen(f"the light was not seen to go after the phone while it was measured. {said_so}")
+    return said_so
+
+
+def focus_unmoved():
+    """Who has Android take the movements away has none of this one either: there is the button or the field in its place,
+    and never something between the two. It is so in the emulator from the start. The pictures are taken as fast as it
+    gives them, and here a frame is on the screen for longer than that takes."""
+    off = adb("shell", "settings get global animator_duration_scale").strip()
+    if not re.fullmatch(r"0(\.0*)?", off):
+        raise Unseen(f"here Android has not taken the movements away: animator_duration_scale is {off}")
+    opened_more(4)
+    home()
+    at = centre(find("Cerca"))
+
+    def upper(raw):
+        """What is over the keyboard, whether that is there yet or not."""
+        points = colours(raw)
+        return points[:len(points) * 2 // 5]
+
+    take = lambda: adb("exec-out", "screencap", binary=True)
+    closed_look = upper(take())
+    search_alone(MOST_OPENED)
+    open_look = upper(take())
+    home()
+    touch("swipe", *at, *at, 60)
+    pictures = [take() for _ in range(8)]
+    if not until(writing, 10):
+        raise Unseen("its button was touched, and the search did not open")
+    touch("keyevent", "KEYCODE_HOME")
+    pictures += [take() for _ in range(8)]
+    far = [(apart(upper(raw), closed_look), apart(upper(raw), open_look)) for raw in pictures]
+    # The clock of a widget can go on by a minute meanwhile.
+    near = 1.5
+    between = [number for number, both in enumerate(far) if min(both) > near]
+    for number in between:
+        (OUT / f"focus-unmoved-{number + 1}.png").write_bytes(packed(pictures[number]))
+    said_so = f"{sum(closed <= near for closed, _ in far)} pictures of the Home, {sum(opened <= near for _, opened in far)} of the search"
+    if between:
+        raise Wrong(f"with the movements taken away the search was seen on its way: {said_so}, and {len(between)} of something else, as far from the two as {[tuple(round(one, 1) for one in far[number]) for number in between]}")
+    if not all(any(both[which] <= near for both in far) for which in (0, 1)):
+        raise Unseen(f"there are no pictures of both: {said_so}")
+    return said_so
+
+
 # What the search finds that is of other apps: the songs of the phone, and the conversations that an app tells Android
 # about. No app of the emulator has any, so there is the friend (tools/friend): the Preview compiles it, and signs it with
 # the key of the myGlass that it tries.
@@ -6391,8 +6612,9 @@ def turned_on(*places):
 
 
 def page_shut(typed, *texts):
-    """That page closed, and under it the search with these letters in its field and what it finds for them now."""
-    go(lambda: find("Chiudi") and tap("Chiudi"), typed, *texts, fault=Wrong)
+    """That page closed, and what the search under it finds now for these letters."""
+    back_to_search()
+    found_for(typed, *texts)
 
 
 def music_files():
@@ -6406,7 +6628,7 @@ def music_files():
     look_for(maker, MORE_FILES)
     if find(SONG):
         raise Wrong("a song is found before anybody has allowed the files")
-    go(on(OPTIONS), "Cosa trova", fault=Wrong)
+    where_to_look()
     bring(IN_MUSIC)
     if not find(f"{SONGS_SAID}. {ALLOW_THERE}."):
         raise Wrong(f"the page does not say of the music that Android has to allow it. On the screen: {words()}")
@@ -6435,9 +6657,13 @@ def music_files():
     if find(IN_FILES):
         raise Wrong(f"only the music is on, and there are files. On the screen: {words()}")
     picture("music-files-found")
-    # Their list was read for the first time under that page, where nobody sees that a row moves.
-    if centre(find(SONG))[1] > centre(find(on_web(maker)))[1]:
-        raise Wrong("the songs that were found while the page was open are under the row of the web, as if they had come late")
+    # Their list is read for the first time for these letters. Where that takes longer than the others wait for it, as here now
+    # and then, the songs are under the row of the web, and stay there. But not once it has been read.
+    under_the_web = lambda: centre(find(SONG))[1] > centre(find(on_web(maker)))[1]
+    if under_the_web():
+        look_for(maker, SONG, on_web(maker))
+        if under_the_web():
+            raise Wrong("the songs that were found are under the row of the web, as if they had come late, and their list had been read already")
     player = who_opens("-a", "android.intent.action.VIEW", "-t", "audio/mpeg", "-d", "content://media/external_primary/audio/media/1")
     opens("In the results", "music-files-open", on(SONG), player)
 
@@ -6446,7 +6672,7 @@ def music_files():
         raise Wrong(f"what somebody recorded or said is among the songs. On the screen: {words()}")
     if find("Music"):
         raise Wrong(f"under a song that says nothing of itself there is the folder that every phone has. On the screen: {words()}")
-    go(on(OPTIONS), "Cosa trova", fault=Wrong)
+    where_to_look()
     turned(IN_FILES, "Files", True)
     if front() != APP:
         raise Wrong(f"the files were allowed already, and with them turned on {front()} is in front")
@@ -6544,11 +6770,11 @@ def chats_home():
 
 
 def sources_off():
-    """A source turned off on that page has its rows gone from under it, at the first look after the page is closed. The
-    conversations are not among what the apps do either; a song is a file again. Turned on once more they are all back, and
-    the search was never left."""
+    """A source turned off on that page finds nothing any more for the same letters, typed again as soon as the page is
+    closed. The conversations are not among what the apps do either; a song is a file again. Turned on once more they are all
+    back, and the search was never left."""
     look_for("prova", IN_CHATS, *CHATTING, IN_MUSIC, SONG)
-    go(on(OPTIONS), "Cosa trova", fault=Wrong)
+    where_to_look()
     turned(IN_CHATS, "Chats", False)
     turned(IN_MUSIC, "Music", False)
     picture("sources-off-page")
@@ -6560,7 +6786,7 @@ def sources_off():
     if not wait(IN_FILES, f"{NO_WORDS}.mp3"):
         raise Wrong(f"with the music off a song is not among the files. On the screen: {words()}")
     picture("sources-off-found")
-    go(on(OPTIONS), "Cosa trova", fault=Wrong)
+    where_to_look()
     turned(IN_CHATS, "Chats", True)
     turned(IN_MUSIC, "Music", True)
     page_shut("prova", IN_CHATS, *CHATTING, IN_MUSIC, SONG)
@@ -6603,7 +6829,7 @@ def sources_themes():
                 with no_hold():
                     bring(VOICES[0])
                     picture(f"sources-themes-{name}-more")
-                    go(on(OPTIONS), "Cosa trova")
+                    where_to_look(fault=Unseen)
                     bring(IN_MUSIC)
                     picture(f"sources-themes-{name}-page")
     finally:
@@ -7709,6 +7935,12 @@ def carry(start, *stops, at=lambda number: None, held=1.2, end="UP"):
     time.sleep(1.5)
 
 
+def burst(name, count):
+    """So many pictures of the screen while something moves on it, one right after the other."""
+    for number in range(1, count + 1):
+        (OUT / f"{name}-{number}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+
+
 def snap(name, tries=8):
     """The screen while something keeps uiautomator from finding it at rest, such as a finger that is down on it."""
     last = None
@@ -8132,10 +8364,6 @@ def folder_moves():
     frames, homes, tiles, panes, shaders = measured()
     said_so = f"{frames} frames: the Home worked out again {homes} times and its tiles {tiles}, {panes} panes of glass drawn, {shaders} shaders made"
     home()
-
-    def burst(name, count):
-        for number in range(1, count + 1):
-            (OUT / f"{name}-{number}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
 
     with moving(20):
         touch("swipe", *at, *at, 60)
@@ -9002,6 +9230,12 @@ STEPS = [
     ("focus-forgets", "the apps opened more are under the field as long as there are any: one taken off the phone goes at once, and all of them when they are forgotten on the page that says where to look", focus_forgets),
     ("focus-still", "the search open and still, with its caret that blinks: the Home is not worked out again, and no shader is made", focus_still),
     ("focus-scrolls", "what is found scrolls under a finger on a pane that stays as it is: that is not drawn again, nor the Home worked out", focus_scrolls),
+    # Four minutes, which the group before has no room for.
+    group("focus-seen", OPENED),
+    ("focus-moves", "the button of the search becomes its field and the field its button, also under a finger: the Home is not worked out again, no shader is made, and only the glass that moves is drawn (pictures of the way there and back)", focus_moves),
+    ("focus-early", "a finger that comes before the search is gone has the list if it goes up and the search with its keyboard if it goes down, twice in a row", focus_early),
+    ("focus-closed", "with the search closed nothing of it is drawn: the phone turns in the hand, and at each frame the glass drawn is that of the Home", focus_closed),
+    ("focus-unmoved", "with Android's movements taken away there is the button or the field, and nothing between the two", focus_unmoved),
     group("sources", OPENED, A_FRIEND),
     ("music-files", "a song is found by who made it, and opens in the player; what only sounds is among the files; with a song at the top Go on the keyboard opens nothing", music_files),
     ("chats", "the conversations that an app tells Android about are found under their own name, each of them once; a touch opens one, and so does Go. Who has written in an app like Telegram is there too, and nobody when that has a passcode", chats),
