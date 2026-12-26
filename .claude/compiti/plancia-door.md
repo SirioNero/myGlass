@@ -159,9 +159,12 @@ nell'elenco.
   allarme costa un tasto in meno, un buco costa un cancello aperto.
 - **Stesso dispositivo.** Una cosa non ha verbo se il suo dispositivo ha anche una serratura, un allarme o una `cover` di
   classe `garage`, `gate` o `door`.
-- `unavailable` e `unknown`: `state` = `unavailable`, nessun verbo.
-- **Stati**: `on`/`off`; per `cover` `open`, `closed`, `opening`, `closing`; `lock` `locked`/`unlocked`; `media_player`
-  `playing`/`paused`/`idle`; `vacuum` `cleaning`/`docked`/`returning`/`idle`; un `binary_sensor` di porta, finestra o apertura
+- `unavailable` e `unknown`: `state` = `unavailable`, nessun verbo. Ma `unknown` di una scena o di un pulsante (`scene`, `button`,
+  `input_button`) è solo l'ora che non c'è ancora: il verbo resta, `state` niente.
+- **Stati**: `on`/`off`; per `cover` `open`, `closed`, `opening`, `closing`; `lock` `locked`, `unlocked`, `locking`, `unlocking`,
+  `jammed`, `open`, `opening`; `media_player` `playing`/`paused`/`idle` (`standby` è `off`); `vacuum`
+  `cleaning`/`docked`/`returning`/`idle`/`paused`/`error`; `alarm_control_panel` com'è (`disarmed`, `arming`, `armed_home`,
+  `armed_away`, `armed_night`, `pending`, `disarming`, `triggered`), e ogni altro `armed_…` è `armed`; un `binary_sensor` di porta, finestra o apertura
   `open`/`closed`. Per un sensore con un numero: `state` nullo, `number` il numero e `unit` la sua unità; per quello che non
   ha né un codice né un numero, `value` = lo stato com'è.
 - **Cosa resta fuori**: le cose nascoste (`hb` nel registro) e quelle con una categoria (`ec`). Quelle disattivate non ci sono
@@ -273,6 +276,14 @@ pubblicata: a casa e fuori casa, una luce, una tapparella, una cosa non disponib
 spento, e col secondo interruttore una presa e una scena.
 
 ## Da fare in Plancia prima di pubblicare la porta
+
+**Fatto il 26 dicembre 2026**, sul ramo `claude/brave-tesla-taavr9` di Plancia (7869956, sopra `cb0af54`), un commit per punto, ognuno
+col suo test: «Compila Plancia» verde (51947670913), e i 146 test della porta verdi su un banco nella scratchpad (JUnit in Plancia non
+è approvato: lì non girano). Per il punto 5 letti i sorgenti del core 2026.12.3: una scena o un pulsante mai usati sono davvero
+`unknown`. Non provato con un Home Assistant vero. Si pubblica unendo quel ramo nel `main` di Plancia, insieme alla 0.6.0 di myGlass:
+il link all'utente è `https://github.com/SirioNero/Home-Assistant-on-Gearslip/compare/main...claude/brave-tesla-taavr9`. Sotto, com'era
+prima.
+
 
 Letto il 26 dicembre 2026 sul ramo `feature/myglass-door` a `cb0af54` (solo letto, niente toccato). Il patto ha già le righe
 nuove (`docs/SOURCES.md`: "States", `refresh`), e myGlass le segue, coi test: con `ready` e `count` 0 chiede `refresh` una
