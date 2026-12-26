@@ -84,7 +84,8 @@ fun Grid.landing(tile: Tile, at: Offset, size: Size, names: Boolean, named: Bool
     }
     val centre = Rect(at, size).center
     if ((tile.app != null || tile.folder != null) && centre.y > dockTop) return Landing.InDock(place(centre.x, under.dock.count { it.entry != tile.entry }))
-    return Landing.On(Spot(under.page, ((at.x - left) / cellW).roundToInt(), ((at.y - top) / cellH).roundToInt()))
+    // From side to side by its middle: one out of a folder can be in cells that are narrower than those of the page.
+    return Landing.On(Spot(under.page, ((centre.x - left) / cellW - tile.w / 2f).roundToInt(), ((at.y - top) / cellH).roundToInt()))
 }
 
 /**

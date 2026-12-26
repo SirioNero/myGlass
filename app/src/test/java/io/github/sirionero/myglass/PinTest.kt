@@ -15,6 +15,7 @@ import io.github.sirionero.myglass.apps.pinOf
 import io.github.sirionero.myglass.apps.pinOff
 import io.github.sirionero.myglass.apps.pinTurned
 import io.github.sirionero.myglass.apps.sparedPins
+import io.github.sirionero.myglass.apps.takenPins
 import io.github.sirionero.myglass.apps.toPin
 import io.github.sirionero.myglass.home.Folder
 import io.github.sirionero.myglass.home.HomeLayout
@@ -313,6 +314,20 @@ class PinTest {
         // What is no shortcut is nobody's to spare, and nothing kept is nothing spared.
         assertEquals(emptySet<String>(), sparedPins(mapOf(browser to true, "folder:1" to false), emptyList(), first = true))
         assertEquals(emptySet<String>(), sparedPins(emptyMap(), listOf(site), first = true))
+    }
+
+    @Test
+    fun `one that a hand can put back is held as those that are spared, and is not one of them`() {
+        val kept = mapOf(site to false, other to false, person to false)
+        // Of all that the Home had before, only what it hasn't now: and no app, nor a folder.
+        assertEquals(setOf(site), takenPins(listOf(browser, site, person, "folder:1"), listOf(browser, person)))
+        assertEquals(emptySet<String>(), takenPins(emptyList(), listOf(site)))
+        assertEquals("nothing is told", emptyMap<String, List<String>>(), toPin(listOf(other), listOf(site, other), setOf("0"), setOf(site)))
+        assertEquals(emptySet<String>(), sparedPins(kept, listOf(other, person), first = false, taken = setOf(site)))
+        // When myGlass starts again nobody can put it back: a hand took it away, and it is not among those that went by themselves.
+        assertEquals(setOf(person), sparedPins(kept, listOf(other), first = true, taken = setOf(site)))
+        // Not even one that was spared once: it was on the Home since, or no hand could have taken it.
+        assertEquals(setOf(person), sparedPins(mapOf(site to true, person to true), listOf(other), first = true, taken = setOf(site)))
     }
 
     @Test

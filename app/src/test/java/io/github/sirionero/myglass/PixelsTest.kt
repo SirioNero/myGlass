@@ -1,8 +1,12 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.apps.FAINT
+import io.github.sirionero.myglass.apps.Found
 import io.github.sirionero.myglass.apps.IconArt
+import io.github.sirionero.myglass.apps.On
 import io.github.sirionero.myglass.apps.cutOut
 import io.github.sirionero.myglass.apps.fills
+import io.github.sirionero.myglass.apps.find
 import io.github.sirionero.myglass.apps.groundBehind
 import io.github.sirionero.myglass.apps.within
 import io.github.sirionero.myglass.glass.paneRadius
@@ -62,12 +66,35 @@ class PixelsTest {
     }
 
     @Test
-    fun `details show inside an outline`() {
-        val pixels = icon { x, y -> if (x in 20..27 && y in 20..27) 0xFF101010 else if (x in 4..43 && y in 10..37) 0xFFF0F0F0 else 0 }
-        cutOut(pixels, side)
-        assertEquals(255, pixels.opacity(24, 24))
-        assertEquals("the outline is faint, and still there", 76, pixels.opacity(10, 15))
-        assertEquals(0, pixels.opacity(1, 1))
+    fun `details show inside an outline, bright on a faint one, or as holes in a full one where they are few`() {
+        /** How opaque are a dark square, so many points wide, on a light card, and the card. */
+        fun card(wide: Int, points: Int): Pair<Int, Int> {
+            val pixels = icon { x, y -> if (x in 24 until 24 + points && y in 24 - points / 2 until 24 + points / 2) 0xFF101010 else if (x in 24 - wide / 2 until 24 + wide / 2 && y in 10..37) 0xFFF0F0F0 else 0 }
+            cutOut(pixels, side)
+            assertEquals("nothing around it", 0, pixels.opacity(1, 1))
+            return pixels.opacity(24, 24) to pixels.opacity(12, 15)
+        }
+        assertEquals("a third of the card: it is still there, under them", 255 to 76, card(40, 20))
+        assertEquals("few, as the eyes of a robot: it is the drawing", 0 to 255, card(40, 8))
+        assertEquals("as few, on a tile: a full one would be a white square", 255 to 76, card(28, 8))
+    }
+
+    @Test
+    fun `what was found on an icon in one size counts in every other`() {
+        val blue = 0xFF2050A0.toInt()
+        /** How opaque are a line on a sheet, and the sheet: one that lies on nothing, or on a ground. */
+        fun left(ground: Long, found: Found? = null): Pair<Int, Int> {
+            val sheet = icon { x, y -> if (x !in 8..39 || y !in 8..39) ground else if (y in 21..26) 0xFFFFFFFF else 0xFF2050A0 }
+            cutOut(sheet, side, found = found ?: find(sheet, side))
+            return sheet.opacity(24, 24) to sheet.opacity(24, 14)
+        }
+        val faint = (255 * FAINT).toInt()
+        assertEquals("its line", 255 to faint, left(0))
+        assertEquals("nothing was on it", 255 to 255, left(0, Found(false, blue, null)))
+        assertEquals("the sheet was its drawing", faint to 255, left(0, Found(false, blue, On(blue, true))))
+        val grey = 0xFF808080
+        assertEquals("its line, on a ground", 255 to faint, left(grey))
+        assertEquals("nothing was on it, on a ground", 255 to 255, left(grey, Found(true, grey.toInt(), null)))
     }
 
     @Test
@@ -87,20 +114,20 @@ class PixelsTest {
             return pixels.opacity(20, 20) to pixels.opacity(4, 10)
         }
         for (light in listOf(true, false)) {
-            assertEquals("two in a hundred", 255 to 76, card(20, light))
+            assertEquals("two in a hundred", 0 to 255, card(20, light))
             assertEquals("one less, and the card is whole", 255 to 255, card(19, light))
         }
     }
 
     @Test
     fun `so few are no detail where they lie along the edge of an icon`() {
-        /** How opaque a card of a thousand points is on glass, with a row of forty of another colour on it. */
+        /** How opaque a row of forty points of another colour is on glass, on a card of a thousand: a hole in it, if it is a detail. */
         fun card(row: Int): Int {
             val pixels = icon { x, y -> if (x !in 4..43 || y !in 10..34) 0 else if (y == row) 0xFFFFFFFF else 0xFF204060 }
             cutOut(pixels, side)
-            return pixels.opacity(24, 24)
+            return pixels.opacity(24, row)
         }
-        assertEquals("inside it is a line, along its edge it is where two colours meet", listOf(76, 255, 255), listOf(11, 10, 34).map(::card))
+        assertEquals("inside it is a line, along its edge it is where two colours meet", listOf(0, 255, 255), listOf(11, 10, 34).map(::card))
     }
 
     @Test
@@ -156,6 +183,11 @@ class PixelsTest {
             "its edge is half of its ground, and no line",
             listOf(255, 76, 0),
             left(24 to 17, 10 to 24, 4 to 4) { x, y -> sheet(x, y) { _, _ -> if (x == 10 || x == 37 || y == 10 || y == 37) 0xFF81D4FA else if (x in 14..33 && y in 16..17) 0xFFE0E0E0 else 0xFFFFFFFF } },
+        )
+        assertEquals(
+            "a card with a line on it: the line is a hole, and the card is full to its edge",
+            listOf(0, 255, 255, 0),
+            left(24 to 24, 24 to 17, 6 to 12, 2 to 24) { x, y -> if (x !in 6..41 || y !in 12..35) 0 else if (x in 14..33 && y in 23..25) 0xFFC0C0C0 else 0xFFFFFFFF },
         )
         assertEquals("with nothing on it", listOf(255, 255, 0), left(24 to 17, 10 to 10, 4 to 4) { x, y -> sheet(x, y) { _, _ -> 0xFFFFFFFF } })
         assertEquals(

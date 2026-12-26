@@ -17,6 +17,7 @@ import io.github.sirionero.myglass.glass.coverOver
 import io.github.sirionero.myglass.glass.darkBehind
 import io.github.sirionero.myglass.glass.inked
 import io.github.sirionero.myglass.glass.isLight
+import io.github.sirionero.myglass.glass.lightAround
 import io.github.sirionero.myglass.glass.lights
 import io.github.sirionero.myglass.glass.lightsOf
 import io.github.sirionero.myglass.glass.lineOn
@@ -833,6 +834,18 @@ class CoverTest {
             val drawn = drawnWith.getValue(theme.id)
             for (under in listOf(drawn.start, drawn.endInclusive)) assertNull("${theme.id} over $under", lineOn(hexToArgb(theme.glass.tint)!!, theme.glass.cover, under, accent))
         }
+    }
+
+    @Test
+    fun `the names of a light Home have more light around them only if they are not read by themselves where the photo is darkest`() {
+        val hint = lightAround(ON_LIGHT, null)
+        assertEquals(0.3f, hint, 0f)
+        for (at in 0..100) {
+            val alone = contrast(brightness(ON_LIGHT), at / 100f)
+            assertEquals("the letters alone are at $alone over $at", if (alone >= 4.5f) hint else 0.8f, lightAround(ON_LIGHT, at / 100f), 0f)
+        }
+        // The light wallpapers of myGlass have nothing so dark in them, also where somebody has one as a photo.
+        for (theme in themes) if (!theme.dark) assertEquals(theme.id, hint, lightAround(ON_LIGHT, drawnWith.getValue(theme.id).start), 0f)
     }
 
     @Test

@@ -2,6 +2,7 @@ package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.glass.contrast
 import io.github.sirionero.myglass.guest.Backing
+import io.github.sirionero.myglass.guest.Bounds
 import io.github.sirionero.myglass.guest.Cells
 import io.github.sirionero.myglass.guest.CellGrid
 import io.github.sirionero.myglass.guest.Guest
@@ -10,6 +11,9 @@ import io.github.sirionero.myglass.guest.Panel
 import io.github.sirionero.myglass.guest.Tone
 import io.github.sirionero.myglass.guest.Wants
 import io.github.sirionero.myglass.guest.backing
+import io.github.sirionero.myglass.guest.groundIn
+import io.github.sirionero.myglass.guest.guestRound
+import io.github.sirionero.myglass.guest.leastSaid
 import io.github.sirionero.myglass.guest.leftover
 import io.github.sirionero.myglass.guest.lost
 import io.github.sirionero.myglass.guest.providerKey
@@ -84,6 +88,18 @@ class GuestTest {
     }
 
     @Test
+    fun `one of a single cell is as round as the torch beside it, and a larger one as any other pane`() {
+        fun round(w: Int, h: Int) = guestRound(grid.width(w), grid.height(h))
+        val torch = GlassJson.decodeFromString<WidgetSpec>(File("src/main/assets/widgets/9-torch.json").readText())
+        assertEquals(torch.base.radius, round(1, 1), 0f)
+        assertEquals(30f, round(2, 2), 0f)
+        assertEquals(30f, round(4, 2), 0f)
+        assertEquals("a quarter of its height", 24f, round(4, 1), 0f)
+        // In the densest grid one cell is 48 dp wide: it is still a tile, and not a disc.
+        assertEquals(12f, guestRound(48f, 72f), 0f)
+    }
+
+    @Test
     fun `it is resized only the ways it says, and within what it says`() {
         val fixed = Wants(110f, 40f)
         assertEquals(2..2, fixed.widths(2, grid))
@@ -101,8 +117,8 @@ class GuestTest {
 
     @Test
     fun `one that can be as low as anyone likes goes down to a cell`() {
-        // As a player that says so, with 0 dp, which Guests.wants tells from nothing said by making it 1: it was held at two cells.
-        val player = Wants(180f, 100f, resize = 3, minResizeW = 180f, minResizeH = 1f)
+        // As a player that says so, with 0 dp, on a phone of 420: it was held at two cells, as if it had said nothing.
+        val player = Wants(180f, 100f, resize = 3, minResizeW = leastSaid(473, 2.625f), minResizeH = leastSaid(0, 2.625f))
         assertEquals(Cells(3, 2), player.first(grid))
         assertEquals(1..ROWS, player.heights(2, grid))
         assertEquals("its width stays as it says", 3..COLS, player.widths(3, grid))
@@ -477,6 +493,188 @@ class GuestTest {
         }
     }
 
+    /** The tone of a widget this [high], painted point by point on as many of them as a real one is looked at in. */
+    private fun painted(high: Float, colour: (Int, Int) -> Int) = toneOf(IntArray(144 * 96) { colour(it % 144, it / 144) }, 144, high)
+
+    /**
+     * An agenda of four cells by two with all its rows full: its date is in [ink] on nothing, thin letters between two points, and
+     * the rows under it, written in grey, have this [ground]. The last points of the first 40 dp are already of the first row.
+     */
+    private fun agenda(ink: Int, ground: Int, along: IntRange = 3..60, letters: (Int) -> Boolean = { it % 3 == 0 }) = painted(216f) { x, y ->
+        when {
+            y >= 14 -> if ((y - 14) % 10 in 3..6 && x in 20..80 && x % 3 == 0) 0xFF606060.toInt() else ground
+            y in 4..8 && x in along && letters(x) -> ink
+            else -> 0
+        }
+    }
+
+    private val halfWhite = 0x80FFFFFF.toInt()
+    private val halfBlack = 0x80101010.toInt()
+
+    @Test
+    fun `a header on nothing is lost, whatever the ground of the rows under it`() {
+        for (ground in listOf(0xFFFFFFFF, 0xFF6A6E74, 0xFF101010).map { it.toInt() }) {
+            val white = agenda(halfWhite, ground)
+            assertTrue("taken as a whole it has a ground of its own: ${white.cover}", white.cover > 0.65f)
+            assertTrue("white on a light wallpaper", white.lostOver(0.87f, has = false))
+            assertFalse("and on a dark one", white.lostOver(0.12f, has = false))
+            val black = agenda(halfBlack, ground)
+            assertTrue("black on a dark one", black.lostOver(0.12f, has = false))
+            assertFalse("and on a light one", black.lostOver(0.87f, has = false))
+        }
+    }
+
+    @Test
+    fun `in the list too a header on nothing is enough to be lost, on a page as light as it is`() {
+        for (ground in listOf(0xFFFFFFFF, 0xFF6A6E74, 0x99303030).map { it.toInt() }) {
+            val white = agenda(0xFFFFFFFF.toInt(), ground)
+            assertTrue("white on a light page", white.lostOn(darkPanels = false))
+            assertFalse("and on a dark one", white.lostOn(darkPanels = true))
+            val black = agenda(0xFF101010.toInt(), ground)
+            assertTrue("black on a dark one", black.lostOn(darkPanels = true))
+            assertFalse("and on a light one", black.lostOn(darkPanels = false))
+        }
+        // The ends of a disc, and the margin of a card with its shadow in it, are not something to read.
+        val disc = painted(101f) { x, y -> if (kotlin.math.hypot((x - 71.5) * 80 / 144, (y - 47.5) * 101 / 96) < 40) 0xFFFFFFFF.toInt() else 0 }
+        val card = painted(216f) { x, y -> if (x in 4..139 && y in 4..84) 0xFFFFFFFF.toInt() else if (y in 85..88) 0x26000000 else 0 }
+        for ((what, tone) in listOf("a disc" to disc, "a card" to card)) for (dark in listOf(true, false)) assertFalse(what, tone.lostOn(dark))
+    }
+
+    @Test
+    fun `the pane of a widget lost in part is the one that shows that part`() {
+        val white = agenda(halfWhite, 0xFFFFFFFF.toInt())
+        // A light theme: its own pane would be white, under white writing.
+        val pane = backing(white, ground = 0.87f, glass = 1f, ink = 0.1f, thin = 0.3f)
+        assertTrue(pane.inked)
+        assertTrue("it hides ${pane.cover}", pane.cover > 0.7f)
+        assertEquals("as behind one that is all white lines", backing(whiteLines, 0.87f, 1f, 0.1f, 0.3f), pane)
+        // A dark one, over a photo of the day: there it is the glass that is dark.
+        assertFalse(backing(white, 0.87f, glass = 0.2f, ink = 0.97f, thin = 0.3f).inked)
+        // Where nothing of it is lost a pane put by hand is as it was, that of the theme.
+        assertEquals(Backing(inked = false, cover = 0.3f), backing(white, 0.12f, 0.2f, 0.97f, 0.3f))
+        assertTrue(backing(agenda(halfBlack, 0xFF101010.toInt()), 0.12f, glass = 0.2f, ink = 0.97f, thin = 0.3f).inked)
+    }
+
+    @Test
+    fun `the pane that has come for a header stays when there is less of its lines to see`() {
+        // In the room inside the pane the same letters are drawn smaller: here some are one with the next.
+        val white = agenda(halfWhite, 0xFFFFFFFF.toInt()) { it % 12 < 9 }
+        assertFalse("no pane comes for it", white.lostOver(0.87f, has = false))
+        assertTrue("and one that is there doesn't go", white.lostOver(0.87f, has = true))
+        assertTrue("nor does it change colour", backing(white, 0.87f, 1f, 0.1f, 0.3f).inked)
+        assertFalse("where it would be seen without it goes", white.lostOver(0.12f, has = true))
+    }
+
+    @Test
+    fun `rows that begin halfway through a row of points take nothing from the header over them`() {
+        // An agenda as high as a page: a row of points is 7 dp of it, its letters are a quarter there, and half of the sixth is grey.
+        val high = painted(677f) { x, y -> if (y >= 5) if (y == 5) 0x4D303030 else 0x99303030.toInt() else if (y in 1..3 && x in 3..60 && x % 3 == 0) 0x40FFFFFF else 0 }
+        assertTrue("white on a light wallpaper", high.lostOver(0.87f, has = false))
+        assertFalse("and on a dark one", high.lostOver(0.12f, has = false))
+    }
+
+    @Test
+    fun `a header in capitals from side to side is written, and is not a ground`() {
+        // Half of its rows of points is there, as of a ground: of thick letters, and of a few thicker still.
+        for (thick in 1..3) {
+            val wide = agenda(0xFFFFFFFF.toInt(), 0xFF303030.toInt(), 1..142) { it % (2 * thick) < thick }
+            assertTrue("white on a light wallpaper", wide.lostOver(0.87f, has = false))
+            assertFalse("and on a dark one", wide.lostOver(0.12f, has = false))
+            assertTrue("nor is it one in the list", wide.lostOn(darkPanels = false))
+        }
+        val veil = agenda(0x99FFFFFF.toInt(), 0xFF303030.toInt(), 1..142) { true }
+        assertFalse("one that is a veil under nothing has nothing to read", veil.lostOver(0.87f, has = false))
+    }
+
+    @Test
+    fun `a white header over a few dark rows is white, though the ends of the rows are most of its outlines`() {
+        for (rows in 1..6) {
+            val dark = painted(446f) { x, y ->
+                if (y in 2..4 && x in 3..60 && x % 3 == 0) 0xFFFFFFFF.toInt() else if (y >= 9 && (y - 9) / 9 < rows && (y - 9) % 9 < 7) 0xFF1B1B1F.toInt() else 0
+            }
+            for (has in listOf(true, false)) {
+                assertFalse("$rows rows, on a dark wallpaper", dark.lostOver(0.12f, has))
+                assertTrue("$rows rows, on a light one", dark.lostOver(0.87f, has))
+            }
+            // Put by hand the pane is the one it is read on: the glass of a dark theme, and the veil that a light one has there.
+            assertEquals(Backing(inked = false, cover = 0.3f), backing(dark, 0.12f, glass = 0.2f, ink = 0.97f, thin = 0.3f))
+            assertEquals(Backing(inked = true, cover = 0.35f), backing(dark, 0.12f, glass = 1f, ink = 0.1f, thin = 0.92f, veil = 0.35f))
+            assertTrue(backing(dark, 0.87f, glass = 1f, ink = 0.1f, thin = 0.3f).inked)
+        }
+    }
+
+    @Test
+    fun `where a ground ends there is nothing to read`() {
+        // A white disc in a cell, and a card with its shadow under it, higher than the card needs.
+        val disc = painted(101f) { x, y -> if (kotlin.math.hypot((x - 71.5) * 80 / 144, (y - 47.5) * 101 / 96) < 37.5) 0xFFFFFFFF.toInt() else 0 }
+        val card = painted(216f) { x, y -> if (x !in 4..139 || y < 4) 0 else if (y < 60) 0xFFFFFFFF.toInt() else (listOf(0x4D, 0x26, 0x0D).getOrNull(y - 60) ?: 0) shl 24 }
+        val high = painted(907f) { x, y -> if (x in 4..139 && y in 1..60) 0xFF101010.toInt() else 0 }
+        for (ground in listOf(0f, 0.12f, 0.3f, 0.6f, 0.87f, 1f)) for ((what, tone) in listOf("a disc" to disc, "a card" to card, "a dark one" to high)) {
+            assertFalse("$what on $ground", tone.lostOver(ground, has = false))
+        }
+        assertFalse("a pane put by hand behind the disc is not for its ends", disc.lostOver(0.12f, has = true))
+    }
+
+    @Test
+    fun `a widget that is a card by itself goes as far as its pane does, whatever it leaves empty`() {
+        for (ground in listOf(0xFFFFFFFF, 0xFF6A6E74, 0x99303030).map { it.toInt() }) {
+            assertTrue("an agenda with all its rows full", agenda(halfWhite, ground).card(isOne = false))
+            // As high as a page, a row of points is 7 dp of it: from a day with one appointment, and nothing under it, to a full one.
+            for (rows in 6..90 step 6) {
+                val some = painted(677f) { x, y -> if (y in 5 until 5 + rows) ground else if (y in 1..3 && x in 3..60 && x % 3 == 0) halfWhite else 0 }
+                assertTrue("$rows rows of points of 96", some.card(isOne = false))
+            }
+        }
+        // With a margin of its own, as the widgets of an older Android have it, and with round corners.
+        val inside = painted(216f) { x, y -> if (x in 4..139 && y in 4..91) 0xFFFFFFFF.toInt() else 0 }
+        assertTrue(inside.card(isOne = false))
+        // What is written on nothing needs room around it on a pane, and so do an icon with its name and a disc.
+        val clock = painted(216f) { x, y -> if (y in 20..60 && x in 10..130 && x % 6 < 3) 0xFFFFFFFF.toInt() else 0 }
+        val icon = painted(101f) { x, y -> if (y in 10..60 && x in 30..110 || y in 74..84 && x in 10..134 && x % 3 == 0) 0xFFFFFFFF.toInt() else 0 }
+        val disc = painted(101f) { x, y -> if (kotlin.math.hypot((x - 71.5) * 80 / 144, (y - 47.5) * 101 / 96) < 37.5) 0xFFFFFFFF.toInt() else 0 }
+        val line = painted(216f) { x, y -> if (y == 50 || y in 20..40 && x in 10..90 && x % 3 == 0) 0xFFFFFFFF.toInt() else 0 }
+        for ((what, tone) in listOf("a clock" to clock, "an icon" to icon, "a disc" to disc, "a text over a thin line" to line, "nothing" to painted(216f) { _, _ -> 0 })) {
+            assertFalse(what, tone.card(isOne = false))
+            assertFalse("$what, with a pane", tone.card(isOne = true))
+        }
+        assertFalse("one that isn't a widget", toneOf(picture(90, 0xFFFFFFFF.toInt())).card(isOne = false))
+    }
+
+    /** A picture [across] points wide, painted point by point. */
+    private fun points(across: Int, down: Int, colour: (Int, Int) -> Int) = IntArray(across * down) { colour(it % across, it / across) }
+
+    @Test
+    fun `the corners of a picture are those of the ground in it`() {
+        val white = 0xFFFFFFFF.toInt()
+        assertEquals("all of it", Bounds(0, 0, 60, 40), groundIn(points(60, 40) { _, _ -> white }, 60))
+        // A bar at the bottom of a picture that is empty over it, and one with a margin all round and a shadow under it.
+        assertEquals(Bounds(0, 28, 60, 40), groundIn(points(60, 40) { _, y -> if (y >= 28) white else 0 }, 60))
+        assertEquals(Bounds(2, 3, 58, 30), groundIn(points(60, 40) { x, y -> if (x in 2..57 && y in 3..29) white else if (y in 30..33) 0x30000000 else 0 }, 60))
+        // What is written over the rows of a list, or under them, is not of their ground; nor is a gap between two of them a hole in it.
+        val list = points(60, 40) { x, y -> if (y in 12..20 || y in 23..35) 0x99303030.toInt() else if (y in 2..8 && x in 4..30 && x % 3 == 0 || y == 38 && x % 4 == 0) white else 0 }
+        assertEquals(Bounds(0, 12, 60, 36), groundIn(list, 60))
+        // Where a card has round corners of its own its first rows are shorter, and are of it.
+        val round = points(60, 40) { x, y ->
+            val beyond = kotlin.math.hypot((12 - minOf(x + 0.5, 59.5 - x)).coerceAtLeast(0.0), (12 - minOf(y + 0.5, 39.5 - y)).coerceAtLeast(0.0))
+            if (beyond <= 12) white else 0
+        }
+        assertEquals(Bounds(0, 0, 60, 40), groundIn(round, 60))
+        assertNull("lines have none", groundIn(points(60, 40) { x, y -> if (y in 10..20 && x % 3 == 0) white else 0 }, 60))
+        assertNull(groundIn(points(60, 40) { _, _ -> 0 }, 60))
+    }
+
+    @Test
+    fun `a widget doesn't go from the edge of its pane to 8 dp in from it, and back`() {
+        // In 16 dp less what it writes on nothing is as high as it was, and so is the ground under that, as far as there is room.
+        for (high in listOf(54, 62, 84, 101, 216, 677)) for (writing in 4..high / 2 step 6) for (ground in 4..high step 6) {
+            fun card(high: Int, isOne: Boolean) = painted(high.toFloat()) { x, y ->
+                val down = y * high / 96
+                if (down < writing) (if (x in 20..100 && x % 3 == 0) halfWhite else 0) else if (down < writing + ground) 0xFFFFFFFF.toInt() else 0
+            }.card(isOne)
+            if (card(high - 16, isOne = false) && !card(high, isOne = false)) assertTrue("$high dp high, $writing of writing and $ground of ground", card(high, isOne = true))
+        }
+    }
+
     /** When a widget is looked at, in milliseconds, if something in it changes at each of these times. */
     private fun looks(changes: Iterable<Long>): List<Long> {
         val looks = Looks()
@@ -550,6 +748,20 @@ class GuestTest {
                 assertEquals("a touch always does what it says", !panel.shows(lost), panel.turned(lost).shows(lost))
             }
         }
+    }
+
+    @Test
+    fun `the menu speaks of a pane where it is of use, and wherever there is one or somebody has chosen`() {
+        fun covering(cover: Float) = Tone(cover, 0.9f, 0.9f)
+        // Of 17 widgets of real apps these are the two that leave most of their tile free, and two with a ground of their own.
+        for (cover in listOf(0.54f, 0.63f)) assertTrue("$cover", Panel.Auto.offered(false, covering(cover)))
+        for (cover in listOf(0.66f, 0.99f)) {
+            assertFalse("$cover", Panel.Auto.offered(false, covering(cover)))
+            assertTrue("$cover: the Home has put it there by itself", Panel.Auto.offered(true, covering(cover)))
+            assertTrue("$cover: it is there, and can be taken away", Panel.On.offered(false, covering(cover)))
+            assertTrue("$cover: it was taken away, and can come back", Panel.Off.offered(false, covering(cover)))
+        }
+        assertTrue("nobody knows what it is like", Panel.Auto.offered(false, null))
     }
 
     @Test

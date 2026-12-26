@@ -400,6 +400,20 @@ fun accentReads(marks: List<Mark>, tint: Float, cover: Float?): Boolean = marks.
     apart(brightness(mark.colour), mark.alpha, behind) >= TEXT
 }
 
+/** How much light there is around dark letters right on a photo. This hint of it where they are read by themselves: more would be a mist around every name of a light Home, */
+private const val HINT = 0.3f
+
+/** and this much where they aren't: with it, as near to them as that hint is, they are read on a dark wood too. */
+private const val GLOW = 0.8f
+
+/**
+ * How much light there is around the names of the apps, where they are dark [letters] right on the wallpaper. A photo that is light as
+ * a whole may have something dark in it, and there they aren't read by themselves: how dark it is says it, the [darkest] of the photo
+ * with a tenth of it left out ([lights]), or null for the wallpaper that a theme was drawn for. It is the same for all the names of a
+ * Home: one with more light around it than the one beside it would be seen first.
+ */
+fun lightAround(letters: Int, darkest: Float?): Float = if (darkest == null || contrast(brightness(letters), darkest) >= TEXT) HINT else GLOW
+
 /** Less than this a thin line is lost on what is behind it. A little less than a sign should have is not worth another colour around one widget alone. */
 private const val LOST = 2f
 
