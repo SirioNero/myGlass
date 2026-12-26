@@ -20,7 +20,7 @@ import io.github.sirionero.myglass.ui.LINE
  * The signs of the house that a [Mark] does not have, drawn by us as the marks are: on a square of 24, with the line of them all.
  * What a player does, the way to somebody, and where somebody is.
  */
-internal enum class Sign(val path: String) {
+internal enum class HouseSign(val path: String) {
     Play("M8.5 5.8L18.5 12L8.5 18.2Z"),
     Pause(
         "M8 5.5H10A1 1 0 0 1 11 6.5V17.5A1 1 0 0 1 10 18.5H8A1 1 0 0 1 7 17.5V6.5A1 1 0 0 1 8 5.5Z" +
@@ -38,7 +38,7 @@ internal enum class Sign(val path: String) {
 }
 
 @Composable
-internal fun SignIcon(sign: Sign, colour: Color, modifier: Modifier = Modifier, size: Dp = 22.dp) {
+internal fun SignIcon(sign: HouseSign, colour: Color, modifier: Modifier = Modifier, size: Dp = 22.dp) {
     val path = remember(sign) { PathParser().parsePathString(sign.path).toPath() }
     Canvas(modifier.size(size)) {
         val k = this.size.minDimension / 24f
