@@ -445,53 +445,42 @@ themes() {
 }
 
 # The list of the apps, the pages and the search, also half way under a finger; the measures; the search alone.
+# Only for measuring: what is on the graphics card at the moments of the way of the search.
+finger() { adb shell input motionevent $1 540 $2; }
+at() { shot $1 ${2:-1}; weigh "$1"; }
 library() {
-  local try
-  show --es theme dark; sleep 3
-  pull library 540 1500 540 500 1500
-  adb shell input keyevent KEYCODE_HOME; shot home-back 2
-  pull library-long 540 1900 540 300 2500
-  adb shell input keyevent KEYCODE_HOME; sleep 3
-  # Quick, and once: a stroke that the phone tells late, all in one event, opens the list like any other.
-  swipe 540 1500 540 900 400; shot library-short 2.5
-  ui tap "Cerca app e altro" "Search apps and more"; sleep 1.5; adb shell input text "se"; shot library-typed 1.5
-  adb shell input keyevent KEYCODE_HOME; shot home-back 2
-  sleep 1.5
-  # What a finger has in its hand, half way: the list goes with it for 840 pixels, after the 21 that make a touch a
-  # scroll. Left past the middle it goes on alone, pulled away by its apps and left near the Home it goes. The second stop
-  # is where the Home has gone and the list has not come yet. The button of the search becomes its field in 525 pixels, here
-  # after an eighth of them, a quarter, the half and three quarters; and the field goes with the finger all the way back,
-  # 1822 of them, with what was found under it at first, and near the end what is written in it gives way to its button.
-  carry library-pull 540,1500 540,1350 540,1269 540,1180 540,850; shot library-pulled 2.5
-  carry library-away 540,900 540,1130 540,1630; shot library-gone 2.5
-  # While the Home is edited it has one page more. From beside its buttons, where there is nothing to carry away, and not
-  # from the edge of the screen, where Android's way back is. And before the search is pulled down, not after it: this
-  # finger is where the keyboard of the search was, and here Android takes the window of the keyboard away from two to
-  # four seconds after it stops drawing it. A finger that comes down there meanwhile is the keyboard's: myGlass never
-  # hears of it, the page stays where it is, and only Android's log says why ("Touched window was removed: ...
-  # InputMethod").
-  show --es theme dark --es screen edit
-  carry page-turn 985,2026 700,2026 400,2026; shot page-turned 2.5
-  adb shell input keyevent KEYCODE_HOME; sleep 3
-  carry search-pull 540,900 540,987 540,1052 540,1184 540,1315; shot search-pulled 2.5
-  adb shell input text "oro"; sleep 2
-  carry search-away 540,231 540,383 540,646 540,1302 540,1827; shot search-gone 2.5
-  adb shell input keyevent KEYCODE_HOME; sleep 1.5
-  weigh "after the list of the apps, a page turned while the Home is edited, and the search, opened and closed"
-  # Ten seconds of the Home measured: the word that says so, the list opened and closed meanwhile, and the numbers once
-  # the page is back by itself. At a frame a second they say nothing of how fluid it is, but the work is that of a phone.
-  # The emulator has no graphics card, and Android counts no memory of pictures there: the page is told a number, as large
-  # as one that a phone has shown, so that the line of what myGlass does not keep is in the picture too. The theme comes
-  # first: the page counts as it opens, and the wallpaper of the theme before would be counted with this one.
-  show --es theme monokai; sleep 3
-  show --es screen measures --ei graphics 582; shot measures 3
-  ui tap "Registra 10 secondi" "Record 10 seconds"; shot measuring 2
-  swipe 540 1500 540 700 800; sleep 1; adb shell input keyevent KEYCODE_HOME
-  for try in $(seq 10); do ui has "Registra 10 secondi" "Record 10 seconds" > /dev/null && break; sleep 1; done
-  shot measured 2
-  weigh "on the page of the measures"
-  adb shell input keyevent KEYCODE_HOME; sleep 1.5
-  focuses
+  local before part
+  before=$(adb shell cat $settings)
+  opened "$before"
+  python3 .github/photo.py > photo.png
+  adb shell "run-as $app sh -c 'mkdir -p files/photos; cat > files/photos/one.png'" < photo.png
+  chosen '{"photos": {"light": "one.png"}, "lays": {}}'
+  show --es theme light; sleep 4
+  at card-home 4
+  # Under a finger, on the way up: 12 dp, 25, 100 and 175 of 200.
+  finger DOWN 900; sleep 0.2
+  finger MOVE 953; at card-up-1
+  finger MOVE 987; at card-up-2
+  finger MOVE 1184; at card-up-3
+  finger MOVE 1380; at card-up-4
+  finger UP 1380; at card-open 3
+  # And on the way down, of 694 dp: 100, 350, 600, 640 and 670.
+  finger DOWN 231; sleep 0.2
+  finger MOVE 515; at card-down-1
+  finger MOVE 1171; at card-down-2
+  finger MOVE 1827; at card-down-3
+  finger MOVE 1932; at card-down-4
+  finger MOVE 2011; at card-down-5
+  finger UP 2011; at card-back 3
+  # By itself, forty times slower: up, and back with the Home already in front of it for whoever touches.
+  adb shell settings put global animator_duration_scale 40; sleep 2
+  adb shell input tap 540 2036
+  for part in $(seq 6); do adb exec-out screencap -p > $out/card-alone-open-$part.png; weigh "card-alone-open-$part"; done
+  sleep 8; adb shell input keyevent KEYCODE_HOME
+  for part in $(seq 8); do adb exec-out screencap -p > $out/card-alone-close-$part.png; weigh "card-alone-close-$part"; done
+  adb shell settings put global animator_duration_scale 0; sleep 8
+  at card-end 3
+  chosen "$before"
 }
 
 # Dragging on the Home: the first icon to another place, after holding it. The finger is one event at a time: down,
