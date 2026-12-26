@@ -546,3 +546,34 @@ Quello che resta del velo sopra una foto (revisione e direttore artistico, 26 di
     vetro del tema, come su una Home girata (63d3dac7, tolta con 7ed7131f): il rosa va a 3,0:1, ma nel dock le tessere sono nere in Ambra,
     petrolio in Laguna e quasi niente in Monokai, accanto a quella di una cartella che resta chiara, e in foto è peggio. Se si riprova
     vanno cambiate tutte insieme.
+
+Quello che resta della strada tra «Cerca» e il campo (direttore artistico, 26 dicembre: "la strada regge, niente blocca"). Quello che lui e
+la revisione volevano corretto è fatto, dopo la 0.5.0: la parola e la lente restano scure per tutta la strada, e coi caratteri al 200% la
+lente è una sola (51ba7d99); il segno in fondo al campo va con la fine del vetro, e viene intero (56ddde70); la Home lascia prima il posto
+alla ricerca (042b3107); una riga accesa ha un disegno solo, per il tasto Vai e per il suo menu (f0e58965); aprendo, il campo non passa più
+il suo posto (364fff0b). Di E2 è fatto quello che tocca la ricerca: campo e riquadro sono larghi quanto il dock (b3f969a9). Le foto
+`focus-moves-*` sono della release (gruppo `focus-seen`), le altre del debug (`library`).
+
+38. **I numeri che dice il telefono**, uno alla volta e in quest'ordine (i conti sono a 120 Hz). La molla che apre, `Motion.SearchSettle`:
+    se il tasto non si vede salire, la rigidezza da 300 a 260, mai sotto 240; nel punto più svelto il vetro passa da 37 a 34 dp per
+    fotogramma. Poi `Motion.SearchWay`: da 200 a 240 dp se il tasto scappa al dito, mai oltre 260, dove il controllo che apre con 130 dp
+    starebbe sul limite, né sotto 200. Per ultima la curva della larghezza (`Passage` in `home/Focus.kt`), solo se la scritta sembra ancora
+    tagliata: esponente 2,5, mai meno di 2.
+39. **Con qualcosa di scritto, tornando giù**, la parola scritta e «Cerca» sono per un momento tutte e due sotto il 20% e una sull'altra, e
+    il tasto sembra vuoto (`search-away-5.png`): lasciata andare, circa 23 ms. Si può accorciare quel cambio (`APART` in `home/Focus.kt`),
+    ma sono due parole diverse, e un passaggio ci sarà sempre.
+40. **Lo sfondo doppio**: da 125 a 175 dp si vede il profilo nitido della foto sopra la sua copia sfocata (`focus-light-photo-half-3.png`).
+    È la dissolvenza che ha sempre avuto anche l'elenco. Una copia sfocata a metà la toglierebbe, per circa 0,65 MB: vale per tutti e due,
+    e vuole un compito suo.
+41. **Il tasto premuto è al 94%**, e il vetro che parte è a misura piena: circa 3 dp per lato in un fotogramma. Se sul telefono si vede uno
+    scatto, la strada comincia dalla misura che il tasto ha in quel momento.
+42. **Il cursore si vede già nella capsula in viaggio**, aprendo con un tocco (`focus-moves-again-2.png`): può venire da 0,85 della strada,
+    insieme a quello che sta sotto il campo.
+43. **Con una lingua che si legge da destra** le due parole stanno ai due capi opposti del vetro: a 25 dp sono tutte e due tenui e una
+    sull'altra, e tra 37 e 50 dp quella del campo ha le prime lettere tagliate a sinistra. La Preview non ne fa foto.
+44. **Il menu di una riga trovata**: le sue parole cominciano 4 dp prima dei segni delle righe. Con 22 dp di margine invece di 18
+    starebbero sulla stessa linea, ma il menu è lo stesso anche sulla Home, e lì va riguardato.
+45. **Il tratto in cui ci sono solo il vetro e lo sfondo** (`focus-*-half-2.png`): se sembra ancora vuoto, quello che sta sotto il campo
+    può comparire prima, `Motion.FIELD_NEAR` da 0,85 a 0,75.
+46. **In inglese, coi caratteri al 150%**, le ultime lettere della scritta e il segno in fondo si toccano per un tratto breve, da 0,55 a
+    0,60 della strada, quando il segno è ancora sotto il 16%: contato, non visto in una foto.
