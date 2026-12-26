@@ -524,6 +524,22 @@ class GuestTest {
     }
 
     @Test
+    fun `in the list too a header on nothing is enough to be lost, on a page as light as it is`() {
+        for (ground in listOf(0xFFFFFFFF, 0xFF6A6E74, 0x99303030).map { it.toInt() }) {
+            val white = agenda(0xFFFFFFFF.toInt(), ground)
+            assertTrue("white on a light page", white.lostOn(darkPanels = false))
+            assertFalse("and on a dark one", white.lostOn(darkPanels = true))
+            val black = agenda(0xFF101010.toInt(), ground)
+            assertTrue("black on a dark one", black.lostOn(darkPanels = true))
+            assertFalse("and on a light one", black.lostOn(darkPanels = false))
+        }
+        // The ends of a disc, and the margin of a card with its shadow in it, are not something to read.
+        val disc = painted(101f) { x, y -> if (kotlin.math.hypot((x - 71.5) * 80 / 144, (y - 47.5) * 101 / 96) < 40) 0xFFFFFFFF.toInt() else 0 }
+        val card = painted(216f) { x, y -> if (x in 4..139 && y in 4..84) 0xFFFFFFFF.toInt() else if (y in 85..88) 0x26000000 else 0 }
+        for ((what, tone) in listOf("a disc" to disc, "a card" to card)) for (dark in listOf(true, false)) assertFalse(what, tone.lostOn(dark))
+    }
+
+    @Test
     fun `the pane of a widget lost in part is the one that shows that part`() {
         val white = agenda(halfWhite, 0xFFFFFFFF.toInt())
         // A light theme: its own pane would be white, under white writing.

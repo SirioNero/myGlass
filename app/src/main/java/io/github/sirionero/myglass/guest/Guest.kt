@@ -154,9 +154,11 @@ class Tone(
     /**
      * Whether the picture would be lost on a panel of the theme: most of it is air, and what is there is light as the
      * panels of a light theme are, or dark as those of a dark one. The widgets made to lie on a wallpaper are drawn
-     * so, in white.
+     * so, in white. So is the header of many a list, over rows that have a ground: a band made of lines is enough.
      */
-    fun lostOn(darkPanels: Boolean): Boolean = cover > NOTHING && cover < 0.5f && if (darkPanels) light < 0.35f else light > 0.65f
+    fun lostOn(darkPanels: Boolean): Boolean = bareOn(darkPanels) || bands.any { it.edges > LINES && it.bareOn(darkPanels) }
+
+    private fun bareOn(darkPanels: Boolean): Boolean = cover > NOTHING && cover < 0.5f && if (darkPanels) light < 0.35f else light > 0.65f
 
     /**
      * Whether a widget would be lost on the wallpaper, where that is [ground] light: most of it is air, and its lines
