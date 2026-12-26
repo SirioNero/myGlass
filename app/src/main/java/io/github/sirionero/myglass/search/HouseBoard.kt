@@ -89,9 +89,13 @@ internal fun <T : Any> forAWhile(what: T?, ms: Long): T? {
 /** Whether how an action ended is worth saying: not when it is done, as then the thing says so itself. */
 private val Outcome.toSay: Boolean get() = this != Outcome.Done && this != Outcome.Ok
 
-/** The things of the house that a row shows, by their ids: those of all its rooms, for a board. */
+/** The things of the house that a row shows, by their ids: those of all its rooms, for a board; the person, for somebody who lives there. */
 internal val Found.houseIds: List<String>
-    get() = if (this is Found.Board) rooms.flatMap { room -> room.things.map { it.id } } else listOf(id)
+    get() = when (this) {
+        is Found.Board -> rooms.flatMap { room -> room.things.map { it.id } }
+        is Found.Somebody -> listOf(thing.id)
+        else -> listOf(id)
+    }
 
 /**
  * The room that is looked for, as a little board of it: its name and what it says of itself, the bar of its lights, the bar
