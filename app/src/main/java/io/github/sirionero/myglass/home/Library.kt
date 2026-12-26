@@ -72,9 +72,16 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.node.LayoutModifierNode
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.SemanticsModifierNode
+import androidx.compose.ui.node.invalidateSemantics
+import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -82,8 +89,10 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.dismiss
+import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
@@ -92,6 +101,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -460,9 +470,43 @@ private fun below() =
     WindowInsets.systemBars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal).add(WindowInsets(18.dp, APPS_TOP, 18.dp, 0.dp)).asPaddingValues()
 
 /** Composed and measured all the time, and only [now] and then to be seen, touched or read: nothing is made for it to come. */
-private fun Modifier.seen(now: () -> Boolean): Modifier = layout { measurable, constraints ->
-    val all = measurable.measure(constraints)
-    layout(all.width, all.height) { if (now()) all.place(0, 0) }
+private fun Modifier.seen(now: () -> Boolean): Modifier = this then SeenElement(now)
+
+private data class SeenElement(private val now: () -> Boolean) : ModifierNodeElement<SeenNode>() {
+    override fun create() = SeenNode(now)
+
+    override fun update(node: SeenNode) {
+        node.now = now
+    }
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "seen"
+    }
+}
+
+/**
+ * Placed or not, as it is [now]. Who reads the screen is told as soon as it comes or goes: no longer placed, it was still
+ * read until something else changed, as the list from A to Z after a finger had sent the keyboard away and the way back
+ * had brought the collections.
+ */
+private class SeenNode(var now: () -> Boolean) : Modifier.Node(), LayoutModifierNode, SemanticsModifierNode {
+    private var shown = true
+
+    override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints): MeasureResult {
+        val all = measurable.measure(constraints)
+        return layout(all.width, all.height) {
+            val seen = now()
+            if (seen) all.place(0, 0)
+            if (seen != shown) {
+                shown = seen
+                invalidateSemantics()
+            }
+        }
+    }
+
+    override fun SemanticsPropertyReceiver.applySemantics() {
+        if (!shown) hideFromAccessibility()
+    }
 }
 
 /**
