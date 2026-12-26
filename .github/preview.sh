@@ -460,7 +460,8 @@ library() {
   # What a finger has in its hand, half way: the list goes with it for 840 pixels, after the 21 that make a touch a
   # scroll. Left past the middle it goes on alone, pulled away by its apps and left near the Home it goes. The second stop
   # is where the Home has gone and the list has not come yet. The button of the search becomes its field in 525 pixels, here
-  # after an eighth of them, a quarter, the half and three quarters; and the field goes with the finger all the way back.
+  # after an eighth of them, a quarter, the half and three quarters; and the field goes with the finger all the way back,
+  # 1822 of them, with what was found under it at first, and near the end what is written in it gives way to its button.
   carry library-pull 540,1500 540,1350 540,1269 540,1180 540,850; shot library-pulled 2.5
   carry library-away 540,900 540,1130 540,1630; shot library-gone 2.5
   # While the Home is edited it has one page more. From beside its buttons, where there is nothing to carry away, and not
@@ -473,7 +474,8 @@ library() {
   carry page-turn 985,2026 700,2026 400,2026; shot page-turned 2.5
   adb shell input keyevent KEYCODE_HOME; sleep 3
   carry search-pull 540,900 540,987 540,1052 540,1184 540,1315; shot search-pulled 2.5
-  carry search-away 540,231 540,383 540,646 540,1302; shot search-gone 2.5
+  adb shell input text "oro"; sleep 2
+  carry search-away 540,231 540,383 540,646 540,1302 540,1827; shot search-gone 2.5
   adb shell input keyevent KEYCODE_HOME; sleep 1.5
   weigh "after the list of the apps, a page turned while the Home is edited, and the search, opened and closed"
   # Ten seconds of the Home measured: the word that says so, the list opened and closed meanwhile, and the numbers once
