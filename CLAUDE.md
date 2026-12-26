@@ -1265,9 +1265,9 @@ Difetti noti:
     trascinata sulla Home non si è mossa al primo tentativo.
   - Si lancia con `gh api -X POST repos/SirioNero/myGlass/actions/workflows/preview.yml/dispatches -f ref=<ramo>`; per
     i controlli sull'APK della release si aggiunge `-f 'inputs[variant]=release'`, e per un gruppo solo anche
-    `-f 'inputs[only]=guests'` (più di uno: `'inputs[only]=start phone'`; senza `only`, tutti tranne quelli con le app
-    vere, `apps…`, che partono solo col loro nome: `BY_NAME` in `preview-release.py`). Un nome che non c'è ferma la corsa
-    subito, e dice quali ci sono.
+    `-f 'inputs[only]=guests'` (più di uno: `'inputs[only]=start phone'`; senza `only`, tutti tranne quelli che scaricano
+    qualcosa, le app vere (`apps…`) e un browser (`browser`), che partono solo col loro nome: `BY_NAME` in
+    `preview-release.py`). Un nome che non c'è ferma la corsa subito, e dice quali ci sono.
   - Le foto del debug sono in sei gruppi, che `only` prende allo stesso modo (`look` e `phone` ci sono anche nella
     release: senza `variant` sono le foto). Ognuno comincia da myGlass appena installata:
     - `themes`: la pagina della prima volta, la Home di ogni tema e, di quelli dopo i primi tre, elenco, ricerca (di Carta è
@@ -1683,8 +1683,8 @@ Difetti noti:
       `dumpsys shortcut`, anche dopo che lo schermo si è spento e riacceso. Poi un widget messo dalla pagina Widget e ritoccato
       nell'editor torna com'era e se ne va, e ogni volta è detto. Tolti di nuovo, e usciti con «Fine», Android non li ha più, né li tiene `pins.json`; e un'azione di
       Impostazioni tolta prima che myGlass sia chiusa a forza se ne va quando riparte). Un widget nell'emulatore non lo chiede
-      nessuna app: lo chiede una vera, in `apps-asks`. Di browser c'è solo quello di prova di WebView: un sito aggiunto da un
-      browser (la stessa richiesta che fa Contatti) si prova su un telefono. La scheda di un contatto lascia vedere
+      nessuna app: lo chiede una vera, in `apps-asks`. Di browser l'emulatore ha solo quello di prova di WebView: un sito lo
+      chiede un browser vero, nel gruppo `browser`. La scheda di un contatto lascia vedere
       la finestra che ha dietro e sta come lei: in orizzontale ci va solo con l'elenco della rubrica dietro, mai sopra
       la Home. `pins` dura fino a 10 minuti, `pins-actions` fino a 10 con Android 15 e 10 e mezzo con Android 17,
       dove di posto gliene resta per un minuto e mezzo, `pins-seen` fino a 10 (24 e 25 dicembre 2026; `pins` e
@@ -1808,6 +1808,21 @@ Difetti noti:
       `apps-sizes` (Auxio dice di poter essere alto una cella, e ne restava due). Gli altri difetti li hanno trovati le foto:
       dopo una correzione delle icone si confrontano una per una quelle di prima e di dopo (`apps-where.json`, nei risultati,
       dice dove sta ognuna), perché una ne sposta altre: chieste ad Android più nitide, una era finita sull'altra placca.
+    - `browser`, che una corsa intera lascia fuori: un browser vero della famiglia di Vanadium, Cromite per x86_64, scaricato
+      ogni volta nell'ultima versione (350 MB), chiede di mettere sulla Home un sito e una web app. Le due pagine sono nostre
+      (`.github/sites.py`): le dà la macchina della corsa, e il telefono le vede come `http://localhost` (`adb reverse`), che
+      per un browser vale quanto `https`. `browser-site` (dal menu del browser al pannello di myGlass, col titolo della
+      pagina e il nome del browser; sulla Home l'icona è il disegno che il browser ha dato ad Android, confrontato punto per
+      punto, col distintivo del browser; un tocco, col browser chiuso, lo apre su quella pagina), `browser-app` (la web app
+      installata dal browser: Cromite non ne fa un'app di Android, chiede una scorciatoia anche per lei, e un tocco la apre
+      senza la barra del browser; se un giorno ne facesse un'app è `not seen`, e lo dice), `browser-again` (tutti e due
+      ancora, uno dopo l'altro senza passare dalla Home, con un altro nome scritto nella finestra del browser: dopo un
+      force-stop ci sono, disegnati com'erano, e la ricerca li trova per nome e ne apre uno; una web app chiesta da "Create
+      shortcut" si apre nel browser come un sito, e così vuole lui). Le domande del primo avvio le passa leggendo lo
+      schermo, anche quelle che non conosce. Quello che non riesce al browser è `not seen` col motivo, e si capisce da tre
+      file: `browser-screens.txt` (cosa c'era sullo schermo a ogni passo), `browser-*-browser.txt` (cosa ha chiesto alle
+      pagine, e cosa ne ha scritto Android), `browser-*-given.png` (il disegno che ha dato). In Chromium 153 la voce del menu
+      è "Install and create shortcut", non più "Add to Home screen". Provato il 25 dicembre 2026 con Android 15 e 17.
   - Nei risultati della release `checks.txt`, `crash.txt` (vuoto se myGlass non è mai caduta) e `timings.txt` sono di
     tutti i gruppi, con le foto accanto. In `crash.txt` c'è qualcosa anche quando un gruppo non è arrivato in fondo, o myGlass
     si è bloccata. Nella cartella di ogni gruppo ci sono i file che ogni emulatore ha per sé:
@@ -1832,7 +1847,7 @@ Difetti noti:
     con `edit-undo`; `focus`, `shape`, `phone` e `resize` fino a 9 e mezzo (`focus` con Android 17 fino a 10 e
     mezzo), `shape-panes` di solito 8 e mezzo con `edit-panes`,
     che ci è appena arrivato (su una macchina lenta, a conti fatti, 11), `memory` fino a
-    9, `start` fino a 8 e mezzo, `folders` e `shape-pages` fino a 8, `sources` fino a 7 e mezzo,
+    9, `start` fino a 8 e mezzo, `folders`, `shape-pages` e `browser` fino a 8, `sources` fino a 7 e mezzo,
     `sources-seen` fino a 8 e mezzo (con Android 17 fino a 11 e mezzo), `house` fino a 9, `house-trust` e `house-seen` fino
     a 7 e mezzo, `published-photo` 5, `published` 3 (4 se la versione pubblicata conosce i widget delle altre app). Uno dopo
     l'altro gli stessi controlli vorrebbero più di tre ore.
