@@ -8277,9 +8277,13 @@ def house_people():
     # A house that takes its time over its list; and a myGlass that looks among the contacts too, and has not got that list yet.
     house_is("house-slow")
     looks_in(groups={**looks(), "People": True})
-    look_for("gin", CONTACT, IN_HOUSE, AT_GYM, within=45)
-    contact, house, gym = (centre(find(text))[1] for text in (CONTACT, IN_HOUSE, AT_GYM))
-    if not contact < house < gym:
+    look_for("gin", CONTACT, IN_HOUSE, within=45)
+    contact, house = (centre(find(text))[1] for text in (CONTACT, IN_HOUSE))
+    # Under all the rest, the rows of the web too, their row may be at the bottom edge of the screen, its name and arrow in
+    # sight and what is under them not.
+    bring(AT_GYM)
+    below = find(IN_HOUSE)
+    if not contact < house or below and centre(below)[1] > centre(find(AT_GYM))[1]:
         raise Wrong(f"before the list of the house is here, somebody of it is to come under the contacts, with its things. On the screen: {words()}")
     picture("house-people-late")
     look_for("ginevra", AT_GYM, CONTACT)
@@ -8317,6 +8321,15 @@ def house_people():
     return f"{LIVING[0]} over {CONTACT}, with the arrow to the friend as the map, {card:.1f} MB on the graphics card; {LIVING[1]} without one; and {UNTOLD!r}"
 
 
+def somewhere(text):
+    """On this page, even under what the screen has room for: it is looked for down to its end."""
+    try:
+        bring(text)
+    except Unseen:
+        return False
+    return True
+
+
 def house_before():
     """A house as the sources had them before rooms and people, as the Plancia that is published: the columns of then, and
     nobody who lives there. The search is as it was: a room that is typed is a row for each thing in it, with its button, and
@@ -8338,7 +8351,7 @@ def house_before():
             raise Wrong(f"in a house of before rooms the buttons of the rows say {pushed}. On the screen: {words()}")
         picture("house-before-rows")
         look_for("ginevra", CONTACT)
-        if find(IN_HOUSE) or find(AT_GYM) or way_to(LIVING[0]):
+        if find(AT_GYM) or way_to(LIVING[0]) or somewhere(IN_HOUSE):
             raise Wrong(f"nobody lives in a house of before people, and {LIVING[0]} is found in it. On the screen: {words()}")
         if asked_house().count("lights") != lights:
             raise Wrong(f"a house of before rooms was asked for all the lights of a room at once: {asked_house()[-6:]}")
