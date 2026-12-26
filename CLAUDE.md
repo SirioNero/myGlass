@@ -1213,14 +1213,15 @@ Difetti noti:
       foto data per indirizzo myGlass non la chiede: lo dice il log dell'amica, dove con Android 17 si vede che la chiede il
       launcher di serie. Poi l'amica fa come Telegram, che non pubblica nessuna conversazione: chi ha scritto c'è ancora, e
       nessuno quando lì c'è un codice), `sources-off` (spente dalla pagina, conversazioni e canzoni non ci sono già al primo
-      sguardo dopo averla chiusa, e una canzone è di nuovo un file; riaccese ci sono tutte), `sources-themes` (foto:
-      conversazioni, un contatto, canzoni e file trovati con la stessa parola, con la tastiera e senza, sotto Chiaro, Scuro e
-      Carta, e sotto Chiaro sopra una foto scura, lì anche coi caratteri al 200%, con la pagina "Ricerca"), `chats-home` (la
-      conversazione con la foto data per indirizzo, scritta a mano sulla Home, e nel menu dell'amica: la foto non la chiede
-      nemmeno lì, e Android la conta), `quiet-log` (in quello che myGlass ha scritto nel log da quando è installata, qualunque
-      parte di lei l'abbia scritto, nessuna delle parole scritte nei controlli di prima, né un nome o un titolo trovato). Visti
-      cadere su un ramo di prova, ognuno per il suo difetto: il tasto Vai che sceglie anche una canzone, la foto chiesta lo
-      stesso, le conversazioni che restano, le lettere nel log.
+      sguardo dopo averla chiusa, e una canzone è di nuovo un file; riaccese ci sono tutte), `chats-home` (la conversazione con
+      la foto data per indirizzo, scritta a mano sulla Home, e nel menu dell'amica: la foto non la chiede nemmeno lì, e Android
+      la conta), `quiet-log` (in quello che myGlass ha scritto nel log da quando è installata, qualunque parte di lei l'abbia
+      scritto, nessuna delle parole scritte nei controlli di prima, né un nome o un titolo trovato). Visti cadere su un ramo di
+      prova, ognuno per il suo difetto: il tasto Vai che sceglie anche una canzone, la foto chiesta lo stesso, le conversazioni
+      che restano, le lettere nel log.
+    - `sources-seen`: `sources-themes` (foto: conversazioni, un contatto, canzoni e file trovati con la stessa parola, con la
+      tastiera e senza, sotto Chiaro, Scuro e Carta, e sotto Chiaro sopra una foto scura, lì anche coi caratteri al 200%, dove
+      si scorre fino ai file, e con la pagina "Ricerca").
     - `phone`, che comincia con un widget di un'altra app sulla Home: `system-colours` (lo sfondo di myGlass impostato
       dalla scheda di Aspetto, poi un tema, un accento e una foto: cosa riceve Android e cosa ne dice la scheda; per
       nessuno di quei colori Android rifà la Home), `system-colours-restart` (il processo chiuso e riavviato
@@ -1385,8 +1386,8 @@ Difetti noti:
     9, `start` fino a 8 e mezzo, `folders`, `pins-seen` e `shape-pages` fino a 8, `sources` fino a 7 e mezzo,
     `published-photo` 5, `published` 3 (4 se la versione pubblicata conosce i widget delle altre app). Uno dopo l'altro gli
     stessi controlli vorrebbero tre ore.
-    Con `focus`, `sources` e `published-photo` i gruppi sono ventitré, e GitHub dà venti macchine alla volta: in una corsa
-    intera gli ultimi tre aspettano che altri finiscano.
+    Con `focus`, `sources`, `sources-seen` e `published-photo` i gruppi sono ventiquattro, e GitHub dà venti macchine alla
+    volta: in una corsa intera gli ultimi quattro aspettano che altri finiscano.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è

@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.ui.Glyph
@@ -75,8 +76,10 @@ internal fun MarkTile(mark: Mark, bare: Boolean = false) =
 internal fun Initials(name: String, mark: Mark) {
     val theme = LocalTheme.current
     val letters = remember(name) { initials(name) }
+    // As the circle, and as the marks, they are as large whatever the letters of the phone are: two wide ones would be cut.
+    val size = with(LocalDensity.current) { Type.Body.fontSize.value.dp.toSp() }
     Box(Modifier.size(MARK).background(theme.ink.copy(alpha = 0.12f), CircleShape), Alignment.Center) {
-        if (letters.isEmpty()) MarkIcon(mark, theme.ink) else Say(letters, Type.Body, lines = 1)
+        if (letters.isEmpty()) MarkIcon(mark, theme.ink) else Say(letters, Type.Body.copy(fontSize = size), lines = 1)
     }
 }
 
