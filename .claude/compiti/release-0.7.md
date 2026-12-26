@@ -71,11 +71,16 @@ Le stesse cartelle non hanno due agenti insieme:
   muove l'elenco e non la barra. Una barra arrivata o cambiata da meno di mezzo secondo non prende il dito.
 - **Persone**: Plancia dà la posizione di una persona solo se lì è acceso un interruttore nuovo, spento finché la persona non
   lo accende. myGlass non scrive posizioni su disco né nel log: le tiene in memoria come il resto dell'elenco (al più dieci
-  minuti). La freccia apre la mappa del telefono. Non è un comando di casa: è un'app che si apre.
+  minuti). La freccia apre la mappa del telefono. Non è un comando di casa: è un'app che si apre. Plancia nella sua copia su
+  disco (`cacheDir`, per rispondere entro un secondo senza rete) tiene di una persona solo se è a casa o fuori: la zona e da
+  quando (`since`) stanno solo in memoria, latitudine e longitudine mai (deciso dal coordinatore il 26 dicembre: la scelta
+  più stretta, detta all'utente).
 - **Icone delle app da scaricare**: dentro l'APK, ognuna con la licenza della sua app. Il 26 dicembre gli è stato chiesto in
   chiaro: «Posso mettere dentro myGlass le icone delle app da scaricare da F-Droid? Sono i disegni di quelle app, ognuno con la
   sua licenza, e myGlass diventerebbe più pesante di qualche MB.» Ha risposto «Sì, procedi». Quelle delle app più conosciute,
-  entro circa 8 MB (si sceglie dopo la misura); il peso esatto gli si dice prima di pubblicare.
+  entro circa 8 MB: le prime 3500 app, 3191 icone, 6,8 MB (myGlass da 5 a circa 12 MB). Il 26 dicembre ha chiesto se non si
+  potessero scaricare durante la ricerca; gli è stato detto che F-Droid vedrebbe allora quali app cerca, e ha risposto «Si
+  ma allora f droid vedrebbe tutte le ricerche praticamente»: restano nell'APK, come il suo primo sì, e non ha obiettato.
 - **Raccolte**: somiglianza di stile, disegni e nomi nostri. Il nome della funzione di Apple non va nell'app.
 - **Binks**: la stessa parte in ogni app e in ogni README: «Offri un liquore a Binks» in ogni lingua, poi Bitcoin e Lightning.
   L'offerta Lightning (BOLT12, 392 caratteri) si copia sempre da un file, mai a mano, e alla fine si confronta byte per byte.

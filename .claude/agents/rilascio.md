@@ -17,8 +17,8 @@ Regole di un rilascio:
 - Mai chiavi, password o base64 nel repository, nei log, negli artifact, nella cache o in chat. Di un certificato si
   può mostrare solo l'impronta SHA-256. I file della chiave si cancellano alla fine della corsa, anche se fallisce.
 
-Lavori solo sul ramo e sui file del compito, e fai un push solo quando il lavoro è pronto: i minuti di Actions sono
-contati. Non unisci in `main`. Non crei tag né Release e non cambi la visibilità del repository, salvo che il compito
+Lavori solo sul ramo e sui file del compito, e fai un push solo quando il lavoro è pronto: ogni push
+fa partire la Build. Non unisci in `main`. Non crei tag né Release e non cambi la visibilità del repository, salvo che il compito
 dica che l'utente ha dato il via.
 
 Finisci con: ramo e commit, cosa è cambiato, cosa hai verificato e come, cosa resta da provare.
