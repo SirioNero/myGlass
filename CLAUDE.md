@@ -1444,16 +1444,17 @@ Difetti noti:
         qualcosa da mostrare (appuntamenti, note, attività, brani); sullo sfondo di Chiaro, su una foto scura, sotto Scuro,
         e con la lastra messa a mano. E `apps-glass`: sullo sfondo di Chiaro l'agenda, bianca solo nel titolo, ha la lastra scura
         da sola, che resta, e le sue righe ne raggiungono il bordo; il menu del calendario, che ha il suo fondo, di un vetro non
-        dice niente; quello della batteria, di una cella, lo mette e lo toglie, e dopo la scelta è di nuovo della Home.
-      - `apps-sizes`: `apps-sizes` (un dito li stringe e li allarga, in larghezza e in altezza; uno che dice di poter essere più
-        piccolo e qui non può è `FAIL`, e così uno che non riprende la sua misura; se di nessuno si sa quanto può essere piccolo è
-        `not seen`), `apps-lists` (gli elenchi che hanno dentro scorrono, e quello delle app resta chiuso).
+        dice niente; quello della batteria, di una cella, lo mette e lo toglie, e dopo la scelta è di nuovo della Home. E
+        `apps-lists`: gli elenchi che hanno dentro scorrono, e quello delle app resta chiuso.
+      - `apps-sizes`: un dito li stringe e li allarga, in larghezza e in altezza; uno che dice di poter essere più piccolo e qui non
+        può è `FAIL`, e così uno che non riprende la sua misura; se di nessuno si sa quanto può essere piccolo è `not seen`. Quali
+        non sono arrivati sulla Home lo dice la riga, e perché lo fa vedere `apps-ask-…-not-there.png`.
       - `apps-offers`: `apps-offers` ("Dalle tue app" con ogni anteprima; se in fondo all'elenco manca un'app che per Android
         offre widget è `FAIL`), `apps-asks` (WiFi Widget chiede di mettere sulla
         Home il suo widget, Fossify Notes una scorciatoia a una nota: il pannello, "Aggiungi", e sono lì).
 
       Il 25 dicembre 2026 `apps` e `apps-menus` duravano da 8 e mezzo a 11 minuti e mezzo, `apps-offers` 7 e mezzo al più,
-      `apps-widgets` da 15 a 16 con `apps-glass`, `apps-sizes` da 16 a 18: due passano i 12 di `ROOM`, e la corsa lo dice, ma non
+      `apps-widgets` e `apps-sizes`, contati com'è adesso, da 15 a 18: due passano i 12 di `ROOM`, e la corsa lo dice, ma non
       allungano quelle senza di loro. Con Android 15 e 17 gli esiti erano gli stessi. Quel giorno due controlli sono caduti per un
       difetto vero, corretto prima della 0.5.0: `apps-looks` (di vetro pMetro e Notally erano un quadrato pieno) e
       `apps-sizes` (Auxio dice di poter essere alto una cella, e ne restava due). Gli altri difetti li hanno trovati le foto:
