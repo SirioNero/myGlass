@@ -5521,6 +5521,194 @@ def search_web():
     opens("In the results", "search-web-open", on(ON_WEB), browser())
 
 
+# The results of the web, which a touch on their row asks DuckDuckGo and Wikipedia for: the one thing for which myGlass uses
+# the network. The row is called so for who has the screen read; in sight it says what it would send, and to whom.
+FROM_WEB, FROM_WEB_SAYS, WEB_FILL = "Mostra risultati dal web: manda il testo a DuckDuckGo e a Wikipedia", "Dal web", "Scrivi nel campo"
+WEB_SILENT, WEB_NO_WAY, WEB_NOTHING = "Il web non risponde", "Il telefono non arriva a internet", "Niente dal web per"
+# Words for which Wikipedia in Italian has a page with a picture, and the phone has nothing.
+MOUNTAIN = "Monte Bianco"
+# What the results offer at their end, under the block: rows that are not of the web.
+OFFERED = ("Cerca anche nei contatti", "Cerca anche tra file e musica", "Cerca anche nei file", "Cerca anche negli SMS",
+           "Cerca anche tra le notifiche", "Cerca anche in casa")
+# The map of the apps that dumpsys netstats prints: the line over its rows, and the one it has in their place when it has none.
+UID_STATS, NO_UID_STATS = "uid rxBytes rxPackets txBytes txPackets", "mAppUidStatsMap is empty"
+
+
+def uid_of(package=APP):
+    said = re.search(rf"^package:{re.escape(package)} uid:(\d+)", adb("shell", "pm", "list", "packages", "-U", package), re.M)
+    if not said:
+        raise Unseen(f"Android does not say the uid of {package}")
+    return int(said[1])
+
+
+def carried(uid):
+    """What the network has carried for this uid since the phone started, received and sent, in bytes, as the kernel counts it
+    for Android: the map of the apps that dumpsys netstats prints, mAppUidStatsMap, which nobody empties. An app that never used
+    the network is not in it. None where that map is not there. What the dump says of it goes to web-netstats.txt."""
+    lines = [line.strip() for line in adb("shell", "dumpsys", "netstats").splitlines()]
+    said = None
+    if NO_UID_STATS in lines:
+        said = 0, 0
+    elif UID_STATS in lines:
+        said = 0, 0
+        for line in lines[lines.index(UID_STATS) + 1:]:
+            numbers = line.split()
+            if len(numbers) != 5 or not all(number.isdigit() for number in numbers):
+                break
+            if int(numbers[0]) == uid:
+                said = int(numbers[1]), int(numbers[3])
+    about = [line for line in lines if "mAppUidStatsMap" in line or "rxBytes" in line]
+    with (OUT / "web-netstats.txt").open("a") as record:
+        record.write(f"uid {uid}: {'no map' if said is None else f'{said[0]} received, {said[1]} sent'}. Of the dump: {' | '.join(about)}\n")
+    return said
+
+
+def web_counted(uid):
+    said = carried(uid)
+    if said is None:
+        raise Unseen(f"dumpsys netstats has no map of the apps with the line \"{UID_STATS}\": what it has is in web-netstats.txt")
+    return said
+
+
+def boxes_of(text):
+    return [box for names, box in screen() if len(box) == 4 and any(text.lower() == name.lower() for name in names)]
+
+
+def pictured(box):
+    """Whether there is a picture in this box of the screen: a photo has many colours, or some that are not a grey. Where there
+    is none there are the colour of the pane, its thread, and at most the lines of a sign in the colour of the text."""
+    sampled = in_sight(box)
+    colours = [tuple(sampled[at:at + 3]) for at in range(0, len(sampled) - 2, 3)]
+    distinct = {tuple(value >> 5 for value in colour) for colour in colours}
+    vivid = sum(max(colour) - min(colour) > 48 for colour in colours)
+    return len(distinct) > 12 or vivid > len(colours) // 10
+
+
+def web_rows():
+    """The rows of what came from the web, from the top: those under its title, as wide as the pane, until what the results
+    offer under them. With what each is: the card is the first, and higher than its picture; a suggestion has the button that
+    writes it in the field; the others are pages."""
+    title = find(FROM_WEB_SAYS)
+    if not title:
+        return []
+    inside = lambda inner, outer: outer[0] <= centre(inner)[0] <= outer[2] and outer[1] <= centre(inner)[1] <= outer[3]
+    offered = [box for text in OFFERED for box in boxes_of(text)]
+    fills = boxes_of(WEB_FILL)
+    rows = []
+    for box in sorted((box for box in views(clickable="true") if box[1] >= title[3] - 4 and box[2] - box[0] > 700), key=lambda box: box[1]):
+        if any(inside(other, box) for other in offered):
+            break
+        kind = "suggestion" if any(inside(fill, box) for fill in fills) else "card" if not rows and box[3] - box[1] >= dp(88) else "page"
+        rows.append((box, kind))
+    return rows
+
+
+def frame_of(row, kind):
+    """Inside the frame of the picture of a row of the web, away from its round corners: 16 dp from the side of the row, 72 dp
+    a side and 12 from the top on the card, 40 on a page and in its middle."""
+    left, side = row[0] + dp(16), dp(72 if kind == "card" else 40)
+    top = row[1] + dp(12) if kind == "card" else centre(row)[1] - side // 2
+    return left + dp(4), top + dp(4), left + side - dp(4), top + side - dp(4)
+
+
+def web_quiet():
+    """Before a touch on its row, myGlass has sent nothing to the network, nor received anything: not since it was installed,
+    not as it started, not while letters were typed and the row was on the screen. The kernel counts it for its uid. This one
+    has to be ok in every run: it says nothing of DuckDuckGo or of Wikipedia."""
+    look_for(MOUNTAIN, FROM_WEB)
+    # The time somebody takes to read the results: nothing goes meanwhile either.
+    time.sleep(8)
+    me = uid_of()
+    got, sent = web_counted(me)
+    if got or sent:
+        raise Wrong(f"before any touch on its row, the kernel counted {got} bytes received and {sent} sent for myGlass (uid {me})")
+    return f"0 bytes for uid {me}, with {MOUNTAIN} written and the row of the results of the web on the screen"
+
+
+def web_results():
+    """A touch on the row asks DuckDuckGo and Wikipedia, and what they have takes its place: under its title a card, the pages
+    of Wikipedia and the suggestions, with their pictures. Only now has the kernel counted bytes for myGlass: with them, what
+    web-quiet says is worth something. Where the network of the emulator, or one of the two, doesn't answer, that is not seen."""
+    if not find(FROM_WEB):
+        look_for(MOUNTAIN, FROM_WEB)
+    me = uid_of()
+    go(on(FROM_WEB), FROM_WEB_SAYS, within=25)
+    if find(WEB_SILENT):
+        raise Unseen(f"neither DuckDuckGo nor Wikipedia answered the emulator in time. On the screen: {words()}")
+    if any(name.startswith(WEB_NOTHING) for names, _ in screen() for name in names):
+        raise Unseen(f"DuckDuckGo and Wikipedia had nothing for {MOUNTAIN}. On the screen: {words()}")
+    rows = web_rows()
+    if not rows:
+        raise Wrong(f"the title of the results of the web is there, and no row under it. On the screen: {words()}")
+    framed = [(kind, frame_of(box, kind)) for box, kind in rows if kind != "suggestion" and frame_of(box, kind)[3] < 2200]
+    on_screen(lambda: any(pictured(frame) for _, frame in framed), 12)
+    # The others, which may come a moment later, and fade in.
+    time.sleep(2)
+    shown = [kind for kind, frame in framed if pictured(frame)]
+    picture("web-came")
+    got, sent = web_counted(me)
+    kinds = [kind for _, kind in rows]
+    said = (f"{kinds.count('card')} card, {kinds.count('page')} pages and {kinds.count('suggestion')} suggestions in sight; pictures on "
+            f"{shown.count('card')} card and {shown.count('page')} pages; {got} bytes received and {sent} sent")
+    if not got or not sent:
+        raise Unseen(f"what came from the web is on the screen, and the kernel counted nothing for myGlass: what web-quiet says of the "
+                     f"bytes is worth nothing. {said}")
+    if "card" not in kinds:
+        raise Unseen(f"no card: one of the two did not answer in time. {said}")
+    if not shown:
+        raise Unseen(f"no picture came. {said}")
+    return said
+
+
+def web_letter():
+    """A letter more takes away what came for the words before, and the row is there again to ask: nothing goes out for it,
+    not even in the seconds after. Each connection was closed as soon as its answer was read, and a request would carry more
+    than what one that ends late still may."""
+    if not find(FROM_WEB_SAYS):
+        raise Unseen("nothing came from the web in web-results")
+    me = uid_of()
+    time.sleep(5)
+    before = web_counted(me)
+    # The highest: the card may have the same title.
+    field = min(boxes_of(MOUNTAIN), key=lambda box: box[1], default=None)
+    if not field:
+        raise Unseen(f"{MOUNTAIN} is not in the field. On the screen: {words()}")
+    touch("swipe", *centre(field) * 2, 60)
+    time.sleep(3)
+    touch("keyevent", "KEYCODE_MOVE_END")
+    type_in("s")
+    begin_to_scroll(field)
+    if not on_screen(lambda: find(FROM_WEB) and not find(FROM_WEB_SAYS), 15):
+        raise Wrong(f"after one letter more, what came for {MOUNTAIN} is still there, or the row that asks is not. On the screen: {words()}")
+    time.sleep(8)
+    after = web_counted(me)
+    more = after[0] - before[0], after[1] - before[1]
+    if max(more) > 300:
+        raise Wrong(f"after one letter more, and no touch, {more[0]} bytes came for myGlass and {more[1]} went")
+    return f"{more[0]} bytes received and {more[1]} sent in the 8 seconds after the letter"
+
+
+def web_offline():
+    """With no network at all, here airplane mode, a touch on the row has the block say that the web isn't answering, and that
+    the phone can't reach the internet, with what to look at."""
+    global seen
+    adb("shell", "cmd", "connectivity", "airplane-mode", "enable")
+    try:
+        if not until(lambda: adb("shell", "settings", "get", "global", "airplane_mode_on").strip() == "1", 10):
+            raise Unseen("airplane mode did not come on")
+        time.sleep(3)
+        seen = None
+        if not find(FROM_WEB):
+            look_for(MOUNTAIN, FROM_WEB)
+        go(on(FROM_WEB), WEB_SILENT, within=20)
+        if not any(name.startswith(WEB_NO_WAY) for names, _ in screen() for name in names):
+            raise Wrong(f"with airplane mode on the block does not say that the phone can't reach the internet. On the screen: {words()}")
+        picture("web-no-way")
+        return "the web isn't answering, and the phone can't reach the internet"
+    finally:
+        adb("shell", "cmd", "connectivity", "airplane-mode", "disable")
+
+
 def search_downloads():
     """An app that is not on the phone, from the list of F-Droid. Without a store it opens in the browser, and says so."""
     look_for("fenn", "Da scaricare", "Fennec F-Droid", "Apre f-droid.org")
@@ -5744,7 +5932,8 @@ def search_options():
             picture("search-options-off")
         back_to_search()
         found_for(NOTHING)
-        there = lambda: bool(find(ON_WEB)) == wanted and (wanted or find("Niente con queste parole"))
+        # Turned off, the row of the web goes, and the one that asks for its results, which is a source of its own, stays.
+        there = lambda: bool(find(ON_WEB)) == wanted and (wanted or find(FROM_WEB))
         if not on_screen(there, 15):
             raise Wrong(f"with the web turned {'on' if wanted else 'off'}, on the screen there is: {words()}")
 
@@ -12128,6 +12317,13 @@ STEPS = [
     ("search-options", "the page that opens from the field turns a source off and on, and the results follow", search_options),
     ("search-taken-back", "Android takes back the files and the contacts while some are found: myGlass is there again, finds the rest, and offers to look there too", search_taken_back),
     ("search-most", "the search opens with the apps opened more, also when they are only two, and nothing else; the list pulled up has none over it", search_most),
+    # The one thing for which myGlass uses the network. The first check has to be ok in every run; the others want DuckDuckGo
+    # and Wikipedia to answer the emulator, and are not seen where they don't.
+    group("web", OPENED),
+    ("web-quiet", "before a touch on the row of the results of the web, myGlass has sent and received nothing on the network", web_quiet),
+    ("web-results", "a touch on that row: DuckDuckGo and Wikipedia answer with a card, pages and suggestions, with their pictures", web_results),
+    ("web-letter", "a letter more takes them away, and the row asks again without sending anything", web_letter),
+    ("web-offline", "with airplane mode on, the block says that the phone can't reach the internet", web_offline),
     group("focus", OPENED),
     ("focus-open", "the search opened with a touch, or two, or one as soon as the Home is back, or pulled down, has its field, the keyboard and the apps opened more; what is found has the apps over the rest", focus_open),
     ("focus-close", "Back, the Home button, a touch outside and a finger that pulls it down close it, and the Home is as it was; with something written the keyboard goes first", focus_close),
