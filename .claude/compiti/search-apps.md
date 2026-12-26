@@ -546,3 +546,22 @@ uno `state`, l'aspirapolvere in pausa dice `paused`, una risposta senza `at` c'�
   - `vacuum`: anche `error`;
   - quello che non è in questi elenchi resta in `value`, com'è adesso. Cambiano `TableTest` (l'elenco dei codici e le tre righe),
     `ListingTest` e `HouseTest` (`jammed`).
+
+**Dal coordinatore, 26 dicembre, 03:32 UTC: Casa e messaggi insieme.** I due rami si toccano in 14 file, quasi sempre con due righe da tenere tutte e
+due (provato con 7d92c610 e 7fca63e8). Entra in `main` per primo quello finito per primo, di solito Casa; **chi corregge l'altro ci unisce `main` prima
+della sua ultima corsa** e risolve così. I punti in cui serve una scelta:
+- **L'ordine** (`Group`, da cui viene quello sullo schermo): `Sums, Apps, Actions, Chats, Pages, People, House, Music, Sms, Notices, Files, Downloads,
+  Web, Stores`. Quello che si può accendere viene proposto in quest'ordine: `House, People, Files, Sms, Notices`, sempre due alla volta.
+- **`gather`** è quello di Casa, con la pazienza dei messaggi: `search.hasRead(on, typed)`. Con `few` si contano le righe arrivate insieme (`together`),
+  e per Casa ne restano tre: chi ha detto il nome di una stanza vuole quella.
+- **`Touched`** ha tutto: dentro la colonna di Casa (`opens`, `where`, `under`), al posto del titolo solo, la riga del titolo con l'ora di un messaggio
+  (`time`). Un messaggio non ha `where`; una cosa della casa non ha un'ora.
+- **`Offer` e `Sources.asks`** danno un testo già scritto (`String`), come in Casa, perché lì c'è il nome di un'app; `find_allow_sms`, `find_allow_notices`
+  e `find_stuck` si leggono allo stesso modo. `refused` è quella di Casa (`allows`), e `stuck` ci si appoggia.
+- **`Found.byGo`**: il commento dice tutte e due le cose, prima la casa e poi i messaggi. Il `when` resta senza `else`.
+- **I test**: le proposte si provano con la casa e senza; le fonti spente da sole sono quelle di tutti e due i rami.
+- **Lo script**: i gruppi restano separati (`house`, `house-trust`, `messages`); `nothing_told` è lo stesso, identico, in tutti e due. In `preview.yml`
+  l'elenco dei gruppi li ha tutti. In `quiet-log`, che resta l'ultimo di `sources`, niente di nuovo.
+- **L'amica** ha un `AndroidManifest.xml` con i pezzi di tutti e due.
+- Dopo l'unione: tutti i test, `sources sources-seen house house-trust messages search focus` con Android 15 e 17, e una foto della pagina «Ricerca»
+  intera, coi caratteri normali e al 200%: con cinque interruttori in più è la prima volta che la si vede tutta.
