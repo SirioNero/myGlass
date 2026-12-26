@@ -44,11 +44,9 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -261,12 +259,10 @@ fun MostUsed(searching: Searching, apps: List<AppEntry>, cols: Int, looking: () 
 @Composable
 private fun OnWallpaper(title: String, rows: List<Found>, cols: Int, best: Found?, app: @Composable (AppEntry) -> Unit) =
     Column(Modifier.readAhead(by = 1), Arrangement.spacedBy(8.dp)) {
-        val colour = LocalTheme.current.onWallpaper
-        // As under the names of the apps: a photo may have any colour behind it.
-        val halo = Shadow((if (colour.red > 0.5f) Color.Black else Color.White).copy(alpha = 0.55f), Offset(0f, 1f), 7f)
-        val style = Type.Small.copy(fontWeight = FontWeight.Medium, shadow = halo)
+        // With what the names of the apps under it have around them: a photo may have any colour behind it.
+        val style = with(LocalDensity.current) { Type.Small.copy(fontWeight = FontWeight.Medium, shadow = LocalTheme.current.halo(this)) }
         // In line with the names of the groups on the pane.
-        Say(title, style, colour, Modifier.padding(horizontal = EDGE + ROW_SIDE).semantics { heading() }, lines = 1)
+        Say(title, style, LocalTheme.current.onWallpaper, Modifier.padding(horizontal = EDGE + ROW_SIDE).semantics { heading() }, lines = 1)
         Icons(rows, cols, best, app)
     }
 
