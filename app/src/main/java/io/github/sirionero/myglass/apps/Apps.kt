@@ -179,6 +179,7 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
     private fun changed(vararg packages: String) {
         packages.forEach { editions.merge(it, 1, Int::plus) }
         icons.snapshot().keys.filter { key -> packages.any { key.startsWith("$it/") } }.forEach(icons::remove)
+        Sides.everywhere.forget(packages.map { "$it/" })
         reload.trySend(Unit)
         // An app that is gone takes its shortcuts with it.
         pins.refresh()
@@ -264,6 +265,7 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
         val names = apps.map { "${it.art}|" }
         icons.snapshot().keys.filter { name -> names.any(name::startsWith) }.forEach(icons::remove)
         Shaped.forget(names)
+        Sides.everywhere.forget(names)
     }
 
     /**
@@ -443,21 +445,77 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
 
 /**
  * The name that an icon is kept with: of what it is, [art], and how it is [drawn], which is its look, its size and what else
- * there is to say of that. Only one with something in it that lies on a plate of the theme says so too, between the two: on
- * another it is another picture, while the rest stay from theme to theme. One on the usual plate says no more than that, and
- * is the same in all the themes that have it; one on the other says both of these [plates]. Which of the three names an icon
- * has is known once it is drawn.
+ * there is to say of that. Only one with something in it that lies on a plate says so too, between the two: the side of that
+ * plate, which is the icon's own and of its colour. On it the icon is the same picture in every theme, and the theme says only
+ * which side it tries first, by these [plates]. Which of the three names an icon has is known once it is drawn; then [sides]
+ * knows it too, for the icons that are lost on the side of the theme.
  */
-class IconName(private val art: String, private val plates: Plates, private val drawn: String) {
+class IconName(private val art: String, plates: Plates, private val drawn: String, private val sides: Sides = Sides.everywhere) {
+    private val first = plates.side
+
     fun of(plated: Plated): String = when (plated) {
         Plated.No -> "$art|$drawn"
-        Plated.Usual -> "$art|${plates.first}|$drawn"
-        Plated.Other -> "$art|$plates|$drawn"
+        Plated.Light -> "$art|$ON_LIGHT|$drawn"
+        Plated.Dark -> "$art|$ON_DARK|$drawn"
+    }
+
+    /**
+     * The names to look for it with, in this order. On the side of the theme one is always the right picture: an icon that lies there
+     * under plates of the other side lies there under these too. On the other side only one that is known to be lost on this one:
+     * one that is seen on both sides has a picture on each.
+     */
+    fun tried(): List<String> = listOfNotNull(of(Plated.No), of(first), sides.lost(asked())?.let(::of))
+
+    /** That it was drawn [plated] under the plates it is asked with. */
+    fun drawn(plated: Plated) = sides.drawn(asked(), plated.takeIf { it != Plated.No && it != first })
+
+    /** What it is asked by, with the side that its plates try first. */
+    private fun asked() = "$art|$drawn|$first"
+
+    companion object {
+        /** How a name says the plate in it: on the light one, or on the dark one. A name of before said its colour, "on #…". */
+        const val SAID = "on "
+        const val ON_LIGHT = "${SAID}light"
+        const val ON_DARK = "${SAID}dark"
+    }
+}
+
+/**
+ * The icons that are lost on the side of their plates, and lie on the other: by what they are asked with ([IconName]). Without it
+ * the picture that they have on the other side couldn't be told from one of an icon that is seen on both. As long as myGlass runs,
+ * at most [MOST] of them, and an app that changes, or a private space that closes, takes its own with it ([forget]).
+ */
+class Sides {
+    private val other = ConcurrentHashMap<String, Plated>()
+
+    /** The side that an icon asked as [asked] lies on, if it is not the side of its plates. */
+    fun lost(asked: String): Plated? = other[asked]
+
+    /** That one asked as [asked] lies on the other side, [plated], or not (null). */
+    fun drawn(asked: String, plated: Plated?) {
+        if (plated == null) {
+            other.remove(asked)
+            return
+        }
+        // What is forgotten is drawn again once, and found where it was.
+        if (other.size >= MOST) other.clear()
+        other[asked] = plated
+    }
+
+    /** Those whose names begin with one of these. */
+    fun forget(beginnings: Collection<String>) {
+        other.keys.removeIf { asked -> beginnings.any(asked::startsWith) }
+    }
+
+    companion object {
+        /** For all the icons of myGlass, in [Apps] and in [Shaped]. */
+        val everywhere = Sides()
+        private const val MOST = 4096
     }
 }
 
 /** The icon that is kept with this [name], or null. */
-internal fun LruCache<String, Bitmap>.now(name: IconName): Bitmap? = Plated.entries.firstNotNullOfOrNull { get(name.of(it)) }
+internal fun LruCache<String, Bitmap>.now(name: IconName): Bitmap? = name.tried().firstNotNullOfOrNull { get(it) }
 
 /**
  * The icon that is kept with this [name], or that it is kept with once it is drawn, away from the main thread. The Home and
@@ -466,7 +524,7 @@ internal fun LruCache<String, Bitmap>.now(name: IconName): Bitmap? = Plated.entr
 internal suspend fun LruCache<String, Bitmap>.icon(name: IconName, draw: () -> Drawn): Bitmap = now(name) ?: withContext(Dispatchers.Default) {
     val art = now(name) ?: draw().let { drawn ->
         val under = name.of(drawn.plated)
-        synchronized(this@icon) { get(under) ?: drawn.art.also { put(under, it.held(Keeps.Icons)) } }
+        synchronized(this@icon) { get(under) ?: drawn.art.also { put(under, it.held(Keeps.Icons)) } }.also { name.drawn(drawn.plated) }
     }
     // It goes to the graphics memory now, and not in the frame that shows it.
     art.prepareToDraw()
@@ -490,20 +548,26 @@ fun ofOtherLooks(names: Collection<String>, looks: Set<IconLook>): List<String> 
  */
 fun Settings.iconLooks(themes: List<GlassTheme>): Set<IconLook> = setOf(current(themes, dark = false).icons, current(themes, dark = true).icons)
 
-/** The plates that the old icons have in the same themes: the own ones of each, those it has over a photo, and those where that turns the Home. */
+/**
+ * The plates of the same themes: the own ones of each, those it has over a photo, and those where that turns the Home. Of an old
+ * icon they say which side it tries first, and so, in a menu, whether it has its plate there ([ofOtherPlates]).
+ */
 fun Settings.iconPlates(themes: List<GlassTheme>): Set<Plates> =
     listOf(current(themes, dark = false), current(themes, dark = true)).flatMap { listOf(it.iconPlates, it.overPhoto().iconPlates, it.turnedPlates) }.toSet()
 
 /**
- * Of the icons that are kept, by their [names], those on plates that are none of these: the old ones, and the shortcuts with
- * something old in them. The others say no plates. Those are said in one place only, right before the look: what an icon is
- * of may have anything in it, but ends with the number of a profile or of a picture.
+ * Of the icons that are kept, by their [names], those on a plate that is of no use with these [plates]: the old ones, and the
+ * shortcuts with something old in them. The others say no plate. On its light plate or on its dark one an icon stays: it lies
+ * there in any theme where it is lost on the other. In a menu it is of the side of its theme, and of a side that none of these
+ * try first it goes; and so does one with a name of before, which said the colour of its plate. The plate is said in one place
+ * only, right before the look: what an icon is of may have anything in it, but ends with the number of a profile or of a picture.
  */
 fun ofOtherPlates(names: Collection<String>, plates: Set<Plates>): List<String> {
-    val said = plates.flatMap { listOf(it.first, it.toString()) }
+    val sides = setOf(IconName.ON_LIGHT, IconName.ON_DARK)
+    val tried = plates.map { if (it.light) IconName.ON_LIGHT else IconName.ON_DARK }.toSet()
     return names.filter { name ->
         val on = name.removeSuffix("|bare").split('|').dropLast(ending(name).size).lastOrNull().orEmpty()
-        on.startsWith(Plates.SAID) && on !in said
+        on.startsWith(IconName.SAID) && (on !in sides || name.endsWith("|bare") && on !in tried)
     }
 }
 

@@ -10,23 +10,11 @@ import kotlin.math.roundToInt
  * [usual] plate of the theme is light, the dark one where it is dark. [other] is that of the other side.
  */
 data class Plates(val usual: Int, val other: Int) {
-    /** How the name that an icon is kept with says the usual one alone: what lies on it is the same in every theme that has it. */
-    val first = "$SAID${argbToHex(usual)}"
-    private val both = "$first or ${argbToHex(other)}"
-
     /** Whether an old icon tries its light plate first under these. */
     val light = isLight(usual)
 
     /** The plate of a drawing of these [pixels], as they are with nothing under them: see [plateOf]. */
     fun under(pixels: IntArray): Plate = plateOf(pixels, light)
-
-    /** The two of them in the name of an icon that lies on the other: that it is there, and not on the usual one, is of both. */
-    override fun toString() = both
-
-    companion object {
-        /** How that name begins to say a plate. */
-        const val SAID = "on "
-    }
 }
 
 /** Where an old icon lies: on [colour], one of its own two plates, the [light] one or the dark one. */

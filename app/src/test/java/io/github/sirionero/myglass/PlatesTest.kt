@@ -56,8 +56,6 @@ class PlatesTest {
         )
         assertEquals(plates, themes.associate { it.id to it.iconPlates.hexes() })
         assertEquals(emptyList<String>(), themes.mapNotNull { it.iconPlate })
-        // The light ones have the same: what lies on it is drawn once for the four of them.
-        assertEquals(setOf("on #FFFFFF"), themes.filter { !it.dark }.map { it.iconPlates.first }.toSet())
     }
 
     @Test

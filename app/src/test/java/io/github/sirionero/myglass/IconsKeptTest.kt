@@ -4,6 +4,7 @@ import io.github.sirionero.myglass.apps.IconName
 import io.github.sirionero.myglass.apps.IconShape
 import io.github.sirionero.myglass.apps.IconSides
 import io.github.sirionero.myglass.apps.Plated
+import io.github.sirionero.myglass.apps.Sides
 import io.github.sirionero.myglass.apps.iconLooks
 import io.github.sirionero.myglass.apps.iconPlates
 import io.github.sirionero.myglass.apps.ofOldPins
@@ -26,7 +27,6 @@ import io.github.sirionero.myglass.theme.Tuning
 import io.github.sirionero.myglass.theme.iconPlates
 import io.github.sirionero.myglass.theme.turnedPlates
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -159,36 +159,76 @@ class IconsKeptTest {
         assertEquals(emptyList<String>(), ofOldPins(shown + gone, setOf(pinArt(site, 7), pinArt(site, 77), pinArt(site, 771), pinArt(action, 78))))
     }
 
-    /** The names that an icon may have once it is drawn: with no plate in it, on the usual one, and on the other. */
-    private fun names(art: String, plates: Plates, drawn: String) = IconName(art, plates, drawn).let { name -> Plated.entries.map(name::of) }
+    /** The names that an icon may have once it is drawn: with no plate in it, on its light one, and on its dark one. */
+    private fun names(art: String, plates: Plates, drawn: String) = IconName(art, plates, drawn, Sides()).let { name -> Plated.entries.map(name::of) }
+
+    /** Of a light theme, and of a dark one. */
+    private val light = themes[0].iconPlates
+    private val dark = themes[1].iconPlates
 
     @Test
-    fun `off the screen the old icons on the plates of a theme that was tried go, and the others stay`() {
-        val site = pinArt(pinKey("org.web", "a|b|on #1", 0), 77)
-        val here = themes[0].iconPlates
-        val tried = themes[1].iconPlates
-        val drawn = listOf("Colour|180", "Colour|180|Drop", "Colour|74|bare", "Colour|74|Circle|bare")
-        val plain = listOf(phone, site).flatMap { art -> drawn.map { names(art, tried, it).first() } }
-        val stay = listOf(phone, site).flatMap { art -> drawn.flatMap { names(art, here, it).drop(1) } }
-        val go = listOf(phone, site).flatMap { art -> drawn.flatMap { names(art, tried, it).drop(1) } }
-        assertEquals(go, ofOtherPlates(plain + stay + go, setOf(here)))
-        assertEquals(emptyList<String>(), ofOtherPlates(plain + stay + go, setOf(here, tried)))
-        assertEquals(stay + go, ofOtherPlates(plain + stay + go, emptySet()))
-        assertEquals(emptyList<String>(), ofOtherPlates(listOf("180", ""), setOf(here)))
+    fun `an old icon has the same names in every theme, light or dark, and on one of its plates it is the same picture`() {
+        assertTrue(light.light)
+        assertTrue(!dark.light)
+        val warm = themes[0].copy(id = "warm", glass = GlassLook(tint = "#FFD090")).iconPlates
+        assertEquals(listOf("$phone|Colour|180", "$phone|on light|Colour|180", "$phone|on dark|Colour|180"), names(phone, light, "Colour|180"))
+        assertEquals(names(phone, light, "Colour|180"), names(phone, dark, "Colour|180"))
+        assertEquals(names(phone, light, "Colour|180"), names(phone, warm, "Colour|180"))
+        assertEquals("$phone|on dark|Colour|74|Circle|bare", names(phone, warm, "Colour|74|Circle|bare").last())
     }
 
     @Test
-    fun `two themes with the same plate have the same old icons on it, and each its own of those that are lost there`() {
-        val here = themes[0].iconPlates
-        val there = themes[0].copy(id = "warm", glass = GlassLook(tint = "#FFD090")).iconPlates
-        assertEquals(here.usual, there.usual)
-        assertNotEquals(here.other, there.other)
-        val (plain, usual, other) = names(phone, here, "Colour|180")
-        assertEquals(listOf(plain, usual), names(phone, there, "Colour|180").take(2))
-        assertNotEquals(other, names(phone, there, "Colour|180").last())
-        // From one to the other nothing is drawn again but what is on a plate that the other has not.
-        assertEquals(emptyList<String>(), ofOtherPlates(listOf(plain, usual, other), setOf(here)))
-        assertEquals(listOf(other), ofOtherPlates(listOf(plain, usual, other), setOf(there)))
+    fun `an icon is looked for with no plate, on the side of the theme, and on the other only once it is known to lie there`() {
+        val sides = Sides()
+        val (plain, onLight, onDark) = names(phone, light, "Colour|180")
+        val inLight = IconName(phone, light, "Colour|180", sides)
+        val inDark = IconName(phone, dark, "Colour|180", sides)
+        assertEquals(listOf(plain, onLight), inLight.tried())
+        assertEquals(listOf(plain, onDark), inDark.tried())
+        // Lost on its light plate, under a light theme it lies on the dark one: from then on it is found there.
+        inLight.drawn(Plated.Dark)
+        assertEquals(listOf(plain, onLight, onDark), inLight.tried())
+        // Under a dark theme it is on the dark one in any case. Nor does it say anything of another size, or of another icon.
+        assertEquals(listOf(plain, onDark), inDark.tried())
+        assertEquals(2, IconName(phone, light, "Colour|126", sides).tried().size)
+        assertEquals(2, IconName(notes, light, "Colour|180", sides).tried().size)
+        // Drawn again where it is seen, it is looked for on the side of the theme alone.
+        inLight.drawn(Plated.Light)
+        assertEquals(listOf(plain, onLight), inLight.tried())
+        inDark.drawn(Plated.Light)
+        assertEquals(listOf(plain, onDark, onLight), inDark.tried())
+        inDark.drawn(Plated.No)
+        assertEquals(listOf(plain, onDark), inDark.tried())
+    }
+
+    @Test
+    fun `an app that changes, or a private space that closes, takes with it what is known of the plates of its icons`() {
+        val sides = Sides()
+        val mine = IconName(phone, light, "Colour|180", sides)
+        val other = IconName(notes, light, "Colour|180|Circle", sides)
+        mine.drawn(Plated.Dark)
+        other.drawn(Plated.Dark)
+        sides.forget(listOf("org.phone/"))
+        assertEquals(2, mine.tried().size)
+        assertEquals(3, other.tried().size)
+        sides.forget(listOf("$notes|"))
+        assertEquals(2, other.tried().size)
+    }
+
+    @Test
+    fun `off the screen an old icon stays on either of its plates, and in a menu goes from the side that no theme in use tries first`() {
+        val site = pinArt(pinKey("org.web", "a|b|on #1", 0), 77)
+        val shapes = listOf("Colour|180", "Colour|180|Drop", "Colour|74|bare", "Colour|74|Circle|bare")
+        val all = listOf(phone, site).flatMap { art -> shapes.flatMap { names(art, light, it) } }
+        fun inMenus(side: String) = all.filter { it.endsWith("|bare") && "|$side|" in it }
+        assertEquals(inMenus("on dark"), ofOtherPlates(all, setOf(light)))
+        assertEquals(inMenus("on light"), ofOtherPlates(all, setOf(dark)))
+        assertEquals(emptyList<String>(), ofOtherPlates(all, setOf(light, dark)))
+        assertEquals(all.filter { it.endsWith("|bare") && "|on " in it.removePrefix(site) }, ofOtherPlates(all, emptySet()))
+        // Those of before, which said the colour of their plate, go in any case.
+        val before = listOf("$phone|on #FFFFFF|Colour|180", "$phone|on #FFFFFF or #383838|Colour|180", "$site|on #2E3643|Colour|74|bare")
+        assertEquals(before, ofOtherPlates(before + all, setOf(light, dark)))
+        assertEquals(emptyList<String>(), ofOtherPlates(listOf("180", ""), setOf(light)))
     }
 
     @Test

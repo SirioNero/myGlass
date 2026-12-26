@@ -172,14 +172,18 @@ private fun softened(corners: FloatArray, cut: Float, steps: Int = 6): FloatArra
     return points
 }
 
-/** An icon that was drawn, and which of its plates it has in it under the theme: under others it can be another picture. */
+/** An icon that was drawn, and which of its plates it has in it, if any: see [Plated]. */
 class Drawn(val art: Bitmap, val plated: Plated)
 
 /**
- * Of the two plates of an old icon, light and dark: none is in it, or that of the side that the theme tries first, see [Plates.light],
- * or that of the other side, which the name of the icon says with the usual one of the theme beside it.
+ * Of the two plates of an old icon, its own light one and its own dark one, which is in it: none, or that of one side. They are of its
+ * colour and of no theme, and an icon on one is the same picture in every theme where it lies there. In a menu (bare, see [IconArt.of])
+ * the plate goes or stays by the side that the theme tries first, see [Plates.light]: what lies on one there is of that side.
  */
-enum class Plated { No, Usual, Other }
+enum class Plated { No, Light, Dark }
+
+/** The side of the plate that an old icon tries first under these [Plates]. */
+internal val Plates.side get() = if (light) Plated.Light else Plated.Dark
 
 /** Redraws the icons of the apps so that they belong to the theme. */
 object IconArt {
@@ -234,7 +238,17 @@ object IconArt {
         canvas.restore()
         canvas.drawBitmap(badge.art, at, at, null)
         badge.art.recycle()
-        return Drawn(icon.art, maxOf(icon.plated, badge.plated))
+        return Drawn(icon.art, together(icon.plated, badge.plated, plates))
+    }
+
+    /**
+     * The plate in a picture of two icons, [one] and [other]: that of either, where only one has one, or both the same. On two sides
+     * it is the side of these [plates], which chose them: under the other side the two may lie on the same one, as another picture.
+     */
+    private fun together(one: Plated, other: Plated, plates: Plates): Plated = when {
+        one == Plated.No -> other
+        other == Plated.No || other == one -> one
+        else -> plates.side
     }
 
     /** How large the icon of its app is on that of a shortcut, [side] pixels wide. */
@@ -258,9 +272,9 @@ object IconArt {
     /** The icon's own colours, cut to [cut] and with a thread of light on the edge, as thin as that of the glass. [marked] and [bare] are as in [of]. */
     fun colour(icon: Drawable, side: Int, cut: IconShape, plates: Plates, marked: Boolean = false, bare: Boolean = false): Drawn {
         val drawn = square(icon, side, cut, plates)
-        if (bare && drawn.plated == Plated.Usual) {
-            // A menu is as light, or as dark, as that plate: what is seen on the one is seen on the other. And it goes on being an icon
-            // for that plate: in a theme with another one it may need it.
+        if (bare && drawn.plated == plates.side) {
+            // A menu is as light, or as dark, as the plates of its theme: what is seen on the plate it tries first is seen on the menu. And
+            // it goes on being an icon of that side: in a theme of the other one it may need its plate.
             drawn.art.eraseColor(Color.TRANSPARENT)
             draw(icon, Canvas(drawn.art), side, 1f)
             return drawn
@@ -271,7 +285,9 @@ object IconArt {
         mask(canvas, side, shape)
         thread(canvas, side.toFloat(), shape)
         mask(canvas, side, shape)
-        return drawn
+        // In a menu it has kept its plate because it is lost on the side of the theme, and is of that side: under a theme of the
+        // other one it has none there.
+        return if (bare && drawn.plated != Plated.No) Drawn(drawn.art, plates.side) else drawn
     }
 
     /** All that the shape [cut] is cut out of: the drawing of an [icon], and its ground up to the corners. */
@@ -295,7 +311,7 @@ object IconArt {
                 val alone = white?.let { tile?.drawingAlone(large) }
                 if (white != null && alone != null) {
                     out.middleOf(alone, large)
-                    plated = onPale(canvas, white, plates)
+                    plated = onPale(canvas, white)
                 } else {
                     tile?.let { out.middleOf(it.pixels, large) }
                     canvas.drawColor(own, PorterDuff.Mode.DST_OVER)
@@ -307,7 +323,7 @@ object IconArt {
                 val on = if (isWhite(disc.colour)) onGround(seen, LOOKED) else null
                 val white = on?.let { drawingOff(seen, LOOKED, it) }
                 if (on != null && white != null && layAlone(out, icon, disc, cut, on)) {
-                    plated = onPale(canvas, white, plates)
+                    plated = onPale(canvas, white)
                 } else {
                     lay(out, icon, disc, cut)
                 }
@@ -317,7 +333,7 @@ object IconArt {
                 draw(icon, canvas, side, OLD)
                 val plate = plates.under(seen)
                 canvas.drawColor(plate.colour, PorterDuff.Mode.DST_OVER)
-                plated = if (plate.light == plates.light) Plated.Usual else Plated.Other
+                plated = if (plate.light) Plated.Light else Plated.Dark
             }
         }
         return Drawn(out, plated)
@@ -401,11 +417,11 @@ object IconArt {
 
     /**
      * Puts under what is drawn in a [canvas] the pale plate of a [drawing], as it is alone at [LOOKED]: that of an old icon that was a white
-     * tile or disc, which was drawn for a light ground. It is the plate of the side that [plates] try first, or the other.
+     * tile or disc, which was drawn for a light ground. In every theme.
      */
-    private fun onPale(canvas: Canvas, drawing: IntArray, plates: Plates): Plated {
+    private fun onPale(canvas: Canvas, drawing: IntArray): Plated {
         canvas.drawColor(ownPlates(drawing).light, PorterDuff.Mode.DST_OVER)
-        return if (plates.light) Plated.Usual else Plated.Other
+        return Plated.Light
     }
 
     /**
