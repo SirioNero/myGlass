@@ -978,3 +978,34 @@ mano (`scratchpad/art-focus/out/`): A1–A7 si correggono come dice lui. Le scel
 - il menu di un file o di un contatto trovato: allineato al riquadro, e la riga tenuta resta accesa;
 - non si fanno: una riga sola per le due proposte (se ne vanno appena uno risponde) e un altro ordine tra «Da scaricare» e «Sul web» (si guarda sul
   telefono se cambiano posto).
+
+**Dal coordinatore, 26 dicembre, 03:12 UTC: per chi corregge la tappa 2 (`feature/focus-travel`, 9f26bf8a).** Ho riletto tutto il codice, guardato i
+dieci fogli e controllato le corse: il viaggio è quello chiesto, e da parte mia non c'è niente da cambiare in come si muove. Le scelte:
+
+- **Restano**: il campo che, tirato giù, ne chiede 100 dp per chiudersi; il dito che arriva mentre la ricerca torna e aspetta la Home ferma; «Cerca»
+  premuta al 94% che riparte dalla misura intera (cresce nello stesso verso del viaggio: se si vede lo dice il telefono); 200 dp di `SearchWay`; il
+  fondo dell'app in evidenza 6 dp dentro il riquadro, in fila con quello di una riga. Sono tutti numeri che si cambiano in un punto solo, dopo il
+  telefono dell'utente.
+- **Un controllo mai visto cadere non si sa se guarda.** `focus-early` è caduto sull'app di prima. `focus-moves`, `focus-unmoved` e `focus-closed` no:
+  una corsa sola su un ramo di prova (`try/travel-mutant`, gruppo `focus-seen`), con dentro un difetto per ognuno, che nessuno dei tre può
+  scambiare per quello di un altro. Se uno non cade si corregge il controllo.
+- **`among` e `seen` di `gather`**, che nessuno raggiunge più: non qui. `feature/search-house` riscrive proprio quella parte; si tolgono quando i due
+  sono insieme in `main` (è in `release-0.6.md`).
+- **Con gli altri rami**: chi trova già in `main` `feature/dark-veil`, o le cose piccole, ci si unisce e risolve lui, come è scritto nella consegna: in
+  `TileMenu.kt` vince la `MenuCard` di `feature/undo`, con `from` in tutte e due le versioni; in `OpenFolder.kt` sono solo import; in `Results.kt` il
+  blocco è quello di Casa, con `lit` al posto di `pressed`.
+
+**Da provare sul telefono, tappa 2** (dalla consegna; tra parentesi il numero che la cambia, per chi sviluppa):
+1. «Cerca» toccata più volte: il tasto si vede salire, o sembra una fila di tasti fermi? (`Motion.Settle`: fino a 41 dp per fotogramma a 120
+   Hz; una molla sua, 0,9/220, ne farebbe 34.)
+2. La Home tirata giù piano: il tasto sale mentre il dito scende, tre volte e mezzo più svelto. Piace, o scappa? (`Motion.SearchWay`, 200 dp;
+   con 260 sarebbe 2,7 volte.)
+3. Il momento in cui si alza il dito da «Cerca»: si vede un saltino? (Il 94% di `press`, circa 3 dp per lato.)
+4. Tastiera e campo arrivano insieme? (`Sheet.typing`, quando la si chiede.)
+5. Chiusa la ricerca e tirato subito su: l'elenco al primo colpo; tirato subito giù: la ricerca con la tastiera. Un colpo finito entro un terzo
+   di secondo dalla chiusura non porta niente: capita? (L'attesa in `Sheet.take`.)
+6. Tirata giù, lasciata, e ripreso il campo mentre sale: resta sotto il dito?
+7. Chiusa tirando giù il campo: basta un gesto corto? (100 dp, metà di `SearchWay`; per un colpo svelto `Motion.Flick`.)
+8. Chiusa toccando fuori: si vede il campo tornare tasto, o lo copre la tastiera che scende?
+9. Sopra la sua foto, mentre la Home scende, dock e widget portano con sé per un attimo il loro pezzo di sfondo: si nota?
+10. La pagina Misure: dieci secondi con la Home ferma muovendo il telefono, poi dieci aprendo e chiudendo la ricerca: le due foto.

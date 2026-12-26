@@ -1,6 +1,6 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 25 dicembre 2026, di sera, e aggiornato il 26 alle 03:02 UTC. Aggiornare quando cambia, e togliere quello che non è più
+Riscritto il 25 dicembre 2026, di sera, e aggiornato il 26 alle 03:14 UTC. Aggiornare quando cambia, e togliere quello che non è più
 vero: la storia sta in git.
 
 ## Da dove si riparte
@@ -33,11 +33,13 @@ riprende con `resumeFromRunId`. Se succede ancora, all'utente si dice cosa è fe
      17), 51876192295 (sei gruppi della release), 51878794975 (quattro del debug). Aspetta gli altri due.
 
    Come si uniscono in `feature/small-things`, da un `main` che ha già il velo di sera, è scritto in fondo a `look-6.md`.
-5. **La tappa 2 della ricerca** (`feature/focus-travel`, `wf_97638a0c-599`: «Cerca» diventa il campo; cosa è cambiato da quando il compito è
-   stato scritto è in fondo a `focus.md`): al lavoro dal 26 dicembre; tutti i passi fatti, mancano le ultime corse, poi i due che rileggono.
+5. **La tappa 2 della ricerca** (`feature/focus-travel`, `wf_97638a0c-599`: «Cerca» diventa il campo): **consegnata** a 9f26bf8a, letta dal
+   coordinatore (codice, dieci fogli in `scratchpad/focus-travel/fogli`, corse: 86 controlli su 86 con Android 15, 61 su 61 con la 17, foto
+   del debug verdi). Adesso la rileggono in due. Le decisioni per chi corregge sono in fondo a `focus.md`; le dieci cose da provare sul
+   telefono nella consegna, e in «Solo sul telefono» di quel file.
 6. **Casa e messaggi** (`search-apps.md`, parti 2 e 3; `feature/search-house`, `wf_88aa0045-123`, e `feature/search-messages`): due squadre
    che non si aspettano, tutte e due al lavoro dal 26 dicembre (i messaggi: `wf_42659b2a-1e5`). Il codice di Casa, a 561dec79, lo ha già
-   letto il coordinatore: niente da cambiare; aspetta le prove e i tre che rileggono. La 4 quando l'utente ha detto quali app di
+   letto il coordinatore: niente da cambiare; le prove della release su quel commit sono verdi (51883424096), e aspetta i tre che rileggono. La 4 quando l'utente ha detto quali app di
    musica usa. Restano poi quello che c'è in `estetica.md` (E2, E3, E14) e i pallini (`dots.md`).
 7. **Le foto di prova su cinque macchine** (`feature/preview-parts`): **finite**, in `main` (2245a48b, Build 51886798892 verde), rilette e
    corrette. Il debug intero dura 13 minuti e non 40, in cinque gruppi, `themes library look turned phone`, con gli stessi 229 nomi di
