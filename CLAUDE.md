@@ -815,7 +815,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
       l'altro (`leaves`, `comes`), o si leggerebbero uno sull'altro. Prima del fondo del vetro le lettere sfumano, invece di
       essere tagliate. Sotto il campo non c'è niente finché non è quasi arrivato (`Motion.FIELD_NEAR`).
     - Mentre torna da sola la ricerca è già dietro la Home, per chi tocca, ma le si vede passare davanti: quello che
-      `SearchField` disegna lo mostra un altro nodo, sopra (`showsFront`), come fa `Whole` per una cartella.
+      `SearchField` disegna lo mostra un altro nodo, sopra (`showsFront`), come fa `Whole` per una cartella. Niente di tutto
+      questo è un'immagine grande quanto lo schermo: contato nell'emulatore a ogni passo, sulla scheda grafica ci sono al più
+      0,4 MB più che da ferma, e a parte si disegna solo la striscia dove le lettere sfumano, 20 KB.
     - Un dito che tira giù il campo lo ha in mano punto per punto fino al tasto, quasi 700 dp (`Sheet.away`); ma se si
       chiude lo decide quanta strada ha fatto lui, la stessa che gli serve per aprire (`felt`, 100 dp). Uno che arriva mentre
       la ricerca se ne sta andando da sola non la riprende: aspetta che non ci sia più, e ha in mano la Home chiusa
@@ -1006,7 +1008,8 @@ Difetti noti:
     - `library`: l'elenco delle app, la ricerca, il cambio di pagina, anche a metà strada sotto un dito fermo, la pagina
       Misure, e la ricerca in focus, vuota, con due risultati e con tanti, sotto Chiaro, Scuro, Carta e Monokai, e sopra una
       foto di tono opposto, poi col menu di un'app e coi caratteri e lo schermo più grandi che ci siano: `focus-*.png`. Di
-      ognuna anche la strada, sotto un dito fermo (`focus-*-half-1…3.png`), e quella in giù (`search-away-*.png`).
+      ognuna anche la strada, sotto un dito fermo (`focus-*-half-1…3.png`); quella in giù è con qualcosa di scritto
+      (`search-away-*.png`).
     - `look`: le scelte di Aspetto sotto Carta, Scuro e Ambra, con le foto che disegna `.github/photo.py`; la Home di
       Chiaro sopra quella foto, com'è e scurita, dove la lastra che arriva è il velo con le scritte bianche, e quella di
       Scuro sopra la foto scurita, dove è il suo vetro; "Regola" con Chiaro sopra la foto scura, `laid-light-dark.png`; la
@@ -1437,10 +1440,10 @@ Difetti noti:
     9, `start` fino a 8 e mezzo, `folders`, `pins-seen` e `shape-pages` fino a 8, `sources` fino a 7 e mezzo,
     `sources-seen` fino a 6 e mezzo, `published-photo` 5, `published` 3 (4 se la versione pubblicata conosce i widget delle
     altre app). Uno dopo l'altro gli stessi controlli vorrebbero tre ore.
-    Con `focus`, `focus-seen` (fino a 5), `sources`, `sources-seen` e `published-photo` i gruppi sono venticinque, e GitHub dà
-    venti macchine alla volta: in una corsa intera almeno cinque aspettano che altri finiscano. Il 26 dicembre, quando erano
-    ventiquattro e c'erano altre corse accanto, hanno
-    aspettato in nove, fino a 8 minuti, e la corsa è durata 23 e mezzo.
+    Con `focus`, `focus-seen` (fino a 6 e mezzo), `sources`, `sources-seen` e `published-photo` i gruppi sono venticinque, e
+    GitHub dà venti macchine alla volta: in una corsa intera almeno cinque aspettano che altri finiscano. Il 26 dicembre,
+    quando erano ventiquattro e c'erano altre corse accanto, hanno aspettato in nove, fino a 8 minuti, e la corsa è durata 23
+    e mezzo.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è
