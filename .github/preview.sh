@@ -257,6 +257,7 @@ paper {"photos": {"paper": "one.png"}, "lays": {"one.png": {"x": 0.7, "zoom": 1.
 dark {"photos": {}, "lays": {"dark": {"x": 0.3, "y": 0.35, "zoom": 1.8}}, "iconShape": "drop"}
 amber {"photos": {"amber": "two.png"}, "lays": {"two.png": {"x": 0.28, "blur": 0.7}}, "iconShape": "hexagon"}
 CHOSEN
+  adb emu kill; sleep 10
   # The light theme over the same photo, as it is and then made dark: there the pane that a widget needs is a veil with the
   # white writing of that Home on it, and not a white sheet, which would be the brightest thing there. And a dark theme
   # over the dark one: its own glass, written on in white too, and not a white veil.
@@ -411,6 +412,7 @@ others=$(ls app/src/main/assets/themes | sed -n 's/\.json$//p' | grep -vxE 'ligh
 # tomorrow is in the pictures without making them much longer.
 themes() {
   local theme row part
+  show --es theme dark; shot home-dark 4; adb shell am crash $app; sleep 4; show --es theme light; shot home-light 4; return
   for theme in light dark monokai; do
     show --es theme $theme
     shot home-$theme 4
@@ -442,6 +444,7 @@ themes() {
 # The list of the apps, the pages and the search, also half way under a finger; the measures; the search alone.
 library() {
   local try
+  rm -rf $out; exit 3
   show --es theme dark; sleep 3
   pull library 540 1500 540 500 1500
   adb shell input keyevent KEYCODE_HOME; shot home-back 2
