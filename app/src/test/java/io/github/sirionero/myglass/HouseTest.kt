@@ -678,6 +678,16 @@ class HouseTest {
     }
 
     @Test
+    fun `the list that comes with the word that it may look is as any other`() = test {
+        assertEquals(Said.Ready, house.knock())
+        settle()
+        assertEquals("hello, list", source.took())
+        assertTrue(house.there)
+        time.go(10 * MINUTE)
+        assertNull(now.things)
+    }
+
+    @Test
     fun `there is an answer for who asks whether it may look, even when there is nobody to ask`() = test(open = false) {
         assertEquals(Said.Nothing, house.knock())
         // Nor is anybody left waiting when it is turned off meanwhile.

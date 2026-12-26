@@ -157,6 +157,8 @@ internal class House(private val scope: CoroutineScope, private val time: Time) 
     /** It may have been allowed a moment ago: the source is asked again at once, whatever it said last, and this is what it says now. */
     suspend fun knock(): Said = here {
         hurry()
+        // Who turns it on is about to look for something there: what comes now is for that search too, and gone as long after.
+        keep()
         forget()
         if (reading?.isActive != true) state.update { it.copy(said = Said.Nothing) }
         read(anew = true)
