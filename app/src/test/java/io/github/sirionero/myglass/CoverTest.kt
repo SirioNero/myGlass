@@ -699,19 +699,28 @@ class CoverTest {
     }
 
     @Test
-    fun `on a dark Home a veil has at least three tenths of its line all around, and on a light one what the theme says`() {
-        for (theme in themes) for (says in listOf(null, 0f, 0.29f, 0.31f, 1f)) {
-            val drawn = if (says == null) theme else theme.copy(glass = theme.glass.copy(outline = says))
+    fun `on a dark Home as much of the line of a veil is seen all around in every theme, and on a light one what the theme says`() {
+        for (theme in themes) for (says in listOf(null, 0f, 0.29f, 0.31f, 1f)) for (rim in listOf(null, 0f, 0.2f, 1f)) {
+            val drawn = theme.copy(glass = theme.glass.copy(outline = says ?: theme.glass.outline, rim = rim ?: theme.glass.rim))
             for ((names, veil) in listOf(theme.turned() to theme.turnedVeil(0.3f), theme.straight() to Veil(theme.page, 0.3f, turned = false))) {
-                val outline = drawn.veiled(if (names == ON_DARK) 0f..0.1f else 0.8f..1f, names, veil).glass.outline
-                val own = drawn.glass.outline
-                assertEquals("${theme.id}, which says $own", if (names == ON_DARK) max(own, 0.3f) else own, outline, 0f)
+                val veiled = drawn.veiled(if (names == ON_DARK) 0f..0.1f else 0.8f..1f, names, veil).glass
+                val which = "${theme.id}, which says ${drawn.glass.outline} of ${drawn.glass.rim}"
+                assertEquals(which, drawn.glass.rim, veiled.rim, 0f)
+                if (names != ON_DARK) {
+                    assertEquals(which, drawn.glass.outline, veiled.outline, 0f)
+                    continue
+                }
+                // Three tenths of its thread at the least, and more of a fainter one: up to all of it, which is as much as there is.
+                assertTrue(which, veiled.outline >= max(drawn.glass.outline, 0.3f) && veiled.outline <= 1f)
+                assertTrue(which, veiled.outline == 1f || veiled.outline * veiled.rim >= 0.2549f)
             }
         }
-        fun lined(id: String) = theme(id).run { veiled(0f..0.1f, ON_DARK, turnedVeil(0.3f)) }.glass.outline
-        // The light one says a tenth, enough on a glass lighter than what is behind it; Paper, which has little else, says more.
-        assertEquals(0.3f, lined("light"), 0f)
-        assertEquals(0.5f, lined("paper"), 0f)
+        fun lined(id: String) = theme(id).run { veiled(0f..0.1f, ON_DARK, if (dark) Veil(page, 0.3f, turned = false) else turnedVeil(0.3f)) }.glass
+        // The light one says a tenth, enough on a glass lighter than what is behind it, and has three. Over the same photo the dark
+        // one has as much of a line in the evening: its thread is fainter, and with three tenths of it there was half as much.
+        val outlines = mapOf("light" to 0.3f, "dune" to 0.3f, "sunrise" to 0.3f, "paper" to 0.51f, "dark" to 0.51f, "monokai" to 0.51f, "lagoon" to 0.425f, "velvet" to 0.6375f, "amber" to 0.45f)
+        for ((id, outline) in outlines) assertEquals(id, outline, lined(id).outline, 0.0001f)
+        for (id in listOf("light", "paper", "dark", "monokai", "lagoon", "velvet")) assertEquals(id, 0.255f, lined(id).run { outline * rim }, 0.0001f)
     }
 
     @Test

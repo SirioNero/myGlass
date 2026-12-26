@@ -325,12 +325,18 @@ private const val BY_DAY = 0.08f
 private const val LINED = 0.30f
 
 /**
+ * And as much more of it as it takes to see this much of it, for a theme whose whole thread is fainter ([GlassLook.rim]): as
+ * much as the light one has with that, or what is on the Home would have a finer line in the evening than by day.
+ */
+private const val LINE_SEEN = 0.255f
+
+/**
  * This theme as what lies on a Home with this [veil] is drawn with: the glass is the veil, and the text is of the colour of
  * the [names]. Its accent stays if a sign in it is seen there, wherever on that [picture], and else is of the colour of the
  * names too; on a turned Home it is the one that the theme has for that ([GlassTheme.turnedAccent]), if it has one. Its shadow
  * is that of any theme over a picture that isn't its own ([overPhoto]), and over a light one it is fainter ([BY_DAY]), or by day
- * the shadows would be what is seen first. And over a dark one its line is seen all around ([LINED]). The old icons have
- * another plate only where the Home is turned.
+ * the shadows would be what is seen first. And over a dark one its line is seen all around, as much of it in every theme
+ * ([LINED], [LINE_SEEN]). The old icons have another plate only where the Home is turned.
  *
  * All that shows through is blurred: a theme lets a little of its own wallpaper through as it is, which has no lines, and of a
  * photo the edge of a roof or a branch would run under the names of the dock.
@@ -348,7 +354,7 @@ fun GlassTheme.veiled(picture: ClosedFloatingPointRange<Float>, names: Int, veil
             tint = argbToHex(veil.tint),
             cover = veil.cover,
             frost = 1f,
-            outline = if (light) maxOf(glass.outline, LINED) else glass.outline,
+            outline = if (light) maxOf(glass.outline, LINED, LINE_SEEN / glass.rim).coerceAtMost(1f) else glass.outline,
             shade = if (light) glass.shade else minOf(glass.shade, BY_DAY),
         ),
     )

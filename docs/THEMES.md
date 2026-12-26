@@ -91,8 +91,9 @@ its pane has room for (6 dp on a card, 2.7 on an icon), from 0.75 on all of it. 
 (Paper) to 0.30 (Lagoon); the slider of the relief in Look adds up to 1.2 to it, so at its end any theme has
 panes with a deep bevel. The thread of light is 0.7 dp wide: all of `rim` where the edge faces the light, a
 glint at the corner opposite, and around the rest what `outline` says (Amber, black on black, has 0.45 of it;
-Paper, which is flat, 0.50). On a Home that a dark photo turns around it is 0.30 at the least: over a photo that is
-nearly black the glass is as dark as the photo, and a closed folder is told by that line alone. The shadow is half
+Paper, which is flat, 0.50). On the veil of a dark Home (see below) it is 0.30 at the least, and more with a `rim`
+under 0.85, so that as much of the line is seen in every theme: over a photo that is nearly black the glass is as
+dark as the photo, and a closed folder is told by that line alone. The shadow is half
 of `shade` at the outline of a pane and fades to nothing
 within some 30 dp of a card, half of that of an icon; with `shade` 0 none is drawn. Its colour and its depth are
 for the wallpaper of the theme: over a photo, or that wallpaper made darker, it is black, and of 0.12 at the most.
