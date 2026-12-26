@@ -320,7 +320,7 @@ internal fun LruCache<String, Bitmap>.now(name: IconName): Bitmap? = Plated.entr
 internal suspend fun LruCache<String, Bitmap>.icon(name: IconName, draw: () -> Drawn): Bitmap = now(name) ?: withContext(Dispatchers.Default) {
     val art = now(name) ?: draw().let { drawn ->
         val under = name.of(drawn.plated)
-        synchronized(this@icon) { get(under) ?: drawn.art.also { put(under, it.held(Keeps.Icons)) } }
+        synchronized(this@icon) { get(under) ?: drawn.art.also { put(under, it.held(Keeps.Icons)); Log.d("myGlass", "probe: kept ${under.split('|').takeLast(4).joinToString("|")} ${it.width}px; ${snapshot().size} icons, ${size()} of ${maxSize()} KB in ${System.identityHashCode(this@icon)}") } }
     }
     // It goes to the graphics memory now, and not in the frame that shows it.
     art.prepareToDraw()
