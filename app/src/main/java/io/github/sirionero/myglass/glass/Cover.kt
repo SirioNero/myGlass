@@ -304,6 +304,17 @@ fun GlassTheme.veilOver(picture: ClosedFloatingPointRange<Float>, names: Int): V
     return Veil(tint, if (turned) cover else max(cover, glass.cover), turned)
 }
 
+/** How deep the shadow of a pane is at the most over a photo: as deep as a light theme has it. */
+private const val OVER_PHOTO = 0.12f
+
+/**
+ * This theme over a picture that it wasn't drawn for, a photo or its own wallpaper made darker, before anybody asks how much
+ * of its glass is read there. Its shadow is black: one of the blue that a light theme casts on its light wallpaper would be a
+ * glow on a dark photo. And it is no deeper than [OVER_PHOTO]: a dark theme has one that is seen on its nearly black
+ * wallpaper, and around every pane on a photo with some light in it nearly a third of that light would be gone.
+ */
+fun GlassTheme.overPhoto(): GlassTheme = copy(glass = glass.copy(shadow = "#000000", shade = min(glass.shade, OVER_PHOTO)))
+
 /** How much shadow there is at the most on a Home that has a veil and is light. */
 private const val BY_DAY = 0.08f
 
@@ -317,9 +328,9 @@ private const val LINED = 0.30f
  * This theme as what lies on a Home with this [veil] is drawn with: the glass is the veil, and the text is of the colour of
  * the [names]. Its accent stays if a sign in it is seen there, wherever on that [picture], and else is of the colour of the
  * names too; on a turned Home it is the one that the theme has for that ([GlassTheme.turnedAccent]), if it has one. Its shadow
- * is that of any theme over a picture that isn't its own; over a light one it is as faint as a light theme has it: that of a
- * dark theme is for a night, and by day the shadows would be what is seen first. And over a dark one its line is seen all
- * around ([LINED]). The old icons have another plate only where the Home is turned.
+ * is that of any theme over a picture that isn't its own ([overPhoto]), and over a light one it is fainter ([BY_DAY]), or by day
+ * the shadows would be what is seen first. And over a dark one its line is seen all around ([LINED]). The old icons have
+ * another plate only where the Home is turned.
  *
  * All that shows through is blurred: a theme lets a little of its own wallpaper through as it is, which has no lines, and of a
  * photo the edge of a roof or a branch would run under the names of the dock.

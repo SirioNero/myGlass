@@ -74,6 +74,7 @@ import io.github.sirionero.myglass.glass.SHARP_ENOUGH
 import io.github.sirionero.myglass.glass.Squircle
 import io.github.sirionero.myglass.glass.halved
 import io.github.sirionero.myglass.glass.held
+import io.github.sirionero.myglass.glass.overPhoto
 import io.github.sirionero.myglass.glass.shade
 import io.github.sirionero.myglass.glass.spread
 import io.github.sirionero.myglass.myGlass
@@ -261,8 +262,8 @@ fun WallpaperEditor(settings: Settings, open: Boolean, done: () -> Unit) {
         val lights by remember(id, photo, screen) { derivedStateOf { sheet?.let { it.lit.lights(lay.part(it.size, screen), lay.dark) } } }
         val plain = photo == null && lay == Lay()
         val theme = remember(now, light, lights, plain) {
-            // With the shadow that a theme has over a wallpaper that isn't its own as it was drawn, see [Settings.readable].
-            light.takeUnless { plain }?.let { Theme(now.look.copy(glass = now.look.glass.copy(shadow = "#000000")), if (it) 1f else 0f, lights, settings.clear(id), settings.frost(id), now.drawn.glass.cover) } ?: now
+            // As a theme is over a wallpaper that isn't its own as it was drawn, see [Settings.readable].
+            light.takeUnless { plain }?.let { Theme(now.look.overPhoto(), if (it) 1f else 0f, lights, settings.clear(id), settings.frost(id), now.drawn.glass.cover) } ?: now
         }
         val apps = rememberSomeApps(settings, 4)
         val names = settings.names

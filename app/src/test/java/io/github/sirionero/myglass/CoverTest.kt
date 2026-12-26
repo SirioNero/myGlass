@@ -18,6 +18,7 @@ import io.github.sirionero.myglass.glass.inked
 import io.github.sirionero.myglass.glass.isLight
 import io.github.sirionero.myglass.glass.lights
 import io.github.sirionero.myglass.glass.lineOn
+import io.github.sirionero.myglass.glass.overPhoto
 import io.github.sirionero.myglass.glass.veilOver
 import io.github.sirionero.myglass.glass.veiled
 import io.github.sirionero.myglass.theme.GlassJson
@@ -97,8 +98,8 @@ class CoverTest {
     private fun GlassTheme.colourOver(behind: Float): String =
         channels(glass.tint).joinToString("", "#") { "%02X".format(((behind + (it - behind) * glass.cover) * 255).roundToInt()) }
 
-    /** This theme as it was drawn, over a picture that isn't its own: with nothing else to change, its shadow is black there. */
-    private fun GlassTheme.onPhoto() = copy(glass = glass.copy(shadow = "#000000"))
+    /** This theme as it was drawn, over a picture that isn't its own: with nothing else to change, its shadow is black there, and faint. */
+    private fun GlassTheme.onPhoto() = copy(glass = glass.copy(shadow = "#000000", shade = min(glass.shade, 0.12f)))
 
     /** How many levels apart two colours are, where they are most. */
     private fun apart(one: String, other: String) = channels(one).zip(channels(other)).maxOf { (a, b) -> kotlin.math.abs(a - b) * 255 }
@@ -115,8 +116,12 @@ class CoverTest {
     }
 
     @Test
-    fun `over a picture that isn't the one of the theme its shadow is black, and as deep as it was drawn`() {
+    fun `over a picture that isn't the one of the theme its shadow is black, and no deeper than that of the light one`() {
         assertEquals("the light one casts blue on its own", "#3C5A80", theme("light").glass.shadow)
+        // The dark ones have it deep enough to be seen on a wallpaper that is nearly black: over the same photo in the evening
+        // there would be two or three times the shadow that there is by day.
+        assertEquals(0.12f, theme("light").glass.shade, 0f)
+        for (id in listOf("dark", "monokai", "lagoon", "velvet")) assertTrue(id, theme(id).glass.shade in 0.28f..0.34f)
         for (drawn in themes) for (picture in pictures) for (clear in listOf(Tuning().clear, 0.2f, 0.8f)) {
             val tuned = mapOf(drawn.id to Tuning(clear = clear))
             val look = drawn.tuned(tuned.getValue(drawn.id))
@@ -124,11 +129,16 @@ class CoverTest {
             for (settings in listOf(photo(drawn.id), Settings(lays = mapOf(drawn.id to Lay(dark = 0.4f))))) {
                 val seen = settings.copy(tunings = tuned).readable(look, picture)
                 assertEquals(drawn.id, "#000000", seen.glass.shadow)
-                assertEquals(drawn.id, drawn.glass.shade, seen.glass.shade, 0f)
+                assertEquals(drawn.id, min(drawn.glass.shade, 0.12f), seen.glass.shade, 0f)
                 // On a turned Home it is that one.
                 assertEquals(drawn.id, "#000000", seen.veiled(picture, seen.turned(), seen.turnedVeil(0.4f)).glass.shadow)
+                // Said once for whoever asks, and the same for a theme that is there already: where the photo is moved.
+                assertEquals(drawn.id, look.overPhoto().glass.shade, seen.glass.shade, 0f)
+                assertEquals(drawn.id, seen, seen.overPhoto())
             }
         }
+        // One with none, on its own wallpaper that is black, has none there either.
+        assertEquals(0f, theme("amber").overPhoto().glass.shade, 0f)
     }
 
     @Test

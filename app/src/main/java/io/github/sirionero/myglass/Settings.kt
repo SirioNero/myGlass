@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import io.github.sirionero.myglass.apps.IconShape
 import io.github.sirionero.myglass.glass.Lay
 import io.github.sirionero.myglass.glass.clearOver
+import io.github.sirionero.myglass.glass.overPhoto
 import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.Lettering
 import io.github.sirionero.myglass.theme.GlassJson
@@ -91,12 +92,12 @@ data class Settings(
     /**
      * A theme with the user's changes on it, as it is seen over the wallpaper it has now, which goes from so dark to so
      * bright: over one it wasn't drawn for, a photo or its own made darker, its glass covers as much as it takes to read
-     * what is on it. Not where the user moved the slider of the transparency: there it is as they want it. And its shadow is
-     * black there: one of the blue that a light theme casts on its light wallpaper would be a glow on a dark photo.
+     * what is on it. Not where the user moved the slider of the transparency: there it is as they want it. What else is
+     * different there [overPhoto] says.
      */
     fun readable(look: GlassTheme, lights: ClosedFloatingPointRange<Float>): GlassTheme {
         if (photos[look.id] == null) return look
-        val there = look.copy(glass = look.glass.copy(shadow = "#000000"))
+        val there = look.overPhoto()
         val touched = clear(look.id) != Tuning().clear
         return if (touched) there else there.tuned(Tuning(clear = there.clearOver(lights)))
     }

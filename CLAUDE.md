@@ -599,9 +599,11 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   che sa se c'è una foto, con quanto è scuro e quanto è chiaro lo sfondo (`Backdrop.lights`). Un vetro che copre quanto basta
   per leggere, nel colore del vetro, è un grigio a metà: per questo non c'è.
   Il conto si fa quando cambiano tema o sfondo, mai a ogni fotogramma. Chi ha mosso "Trasparenza" decide lui.
-  Anche l'ombra è disegnata per il suo sfondo: lì è del colore che dice il tema, sopra una foto è nera, profonda com'era, per
-  chiunque. Quella blu di Chiaro sopra una foto scura è un alone attorno a ogni vetro. La regola è una, in
-  `Settings.readable`: anche il velo (qui sotto) prende da lì il colore dell'ombra.
+  Anche l'ombra è disegnata per il suo sfondo, e lì è com'è nel file. Sopra una foto è nera, e in nessun tema più di 0,12, che
+  è quella di Chiaro. Una blu sopra una foto scura è un alone attorno a ogni vetro; e quella di Scuro, 0,30 perché si veda sul suo
+  sfondo quasi nero, sopra un tramonto era un riquadro scuro attorno a ogni vetro, la sera, che di giorno non c'era. Lo dice un
+  punto solo, `overPhoto` in `glass/Cover.kt`, a `Settings.readable` e a "Regola": anche il velo (qui sotto) prende da lì
+  l'ombra.
 - Quello che sta appoggiato sulla Home ha l'inchiostro e il vetro della Home; quello che la copre ha quelli del tema. Sopra
   una foto su cui il vetro del tema non può stare c'è un velo solo, con sopra la tinta dei nomi delle app: dock, «Cerca» coi
   punti delle pagine, la barra di "Modifica Home", cartelle chiuse, grandi e aperte, campo e tasto sopra l'elenco delle app,

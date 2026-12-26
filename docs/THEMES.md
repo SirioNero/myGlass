@@ -94,9 +94,10 @@ glint at the corner opposite, and around the rest what `outline` says (Amber, bl
 Paper, which is flat, 0.50). On a Home that a dark photo turns around it is 0.30 at the least: over a photo that is
 nearly black the glass is as dark as the photo, and a closed folder is told by that line alone. The shadow is half
 of `shade` at the outline of a pane and fades to nothing
-within some 30 dp of a card, half of that of an icon; with `shade` 0 none is drawn. Its colour is for the
-wallpaper of the theme: over a photo, or that wallpaper made darker, it is black, as deep as it was. A blue one
-would be a glow there.
+within some 30 dp of a card, half of that of an icon; with `shade` 0 none is drawn. Its colour and its depth are
+for the wallpaper of the theme: over a photo, or that wallpaper made darker, it is black, and of 0.12 at the most.
+A blue one would be a glow there, and one as deep as a dark theme needs it on a wallpaper that is nearly black
+would be a dark box around every pane.
 
 Up to 0.4.0 a pane was a cushion, and a theme that said nothing of them had `relief` 0.75, `rim` 0.80 and
 `shade` 0.40: a file that leaves them out has a sheet now. So has a theme that says those very numbers, if it was
