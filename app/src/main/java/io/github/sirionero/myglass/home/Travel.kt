@@ -307,3 +307,17 @@ fun Modifier.lensOf(travel: Travel): Modifier = graphicsLayer {
     alpha = travel.now.lensComes
     translationX = travel.now.lens
 }
+
+/** On the sign at the end of the field, which goes with that end of the glass. */
+fun Modifier.endOf(travel: Travel): Modifier = graphicsLayer {
+    if (!travel.on) return@graphicsLayer
+    compositingStrategy = CompositingStrategy.ModulateAlpha
+    alpha = travel.now.ends
+    translationX = travel.now.end
+}
+
+/** On the words in the field. Those that somebody has written may go as far as that sign: they end before it wherever it is. */
+fun Modifier.wordsOf(travel: Travel): Modifier = drawWithContent {
+    val end = if (travel.written && travel.on) travel.now.end else 0f
+    if (end == 0f) drawContent() else clipRect(left = maxOf(end, 0f), right = size.width + minOf(end, 0f)) { this@drawWithContent.drawContent() }
+}

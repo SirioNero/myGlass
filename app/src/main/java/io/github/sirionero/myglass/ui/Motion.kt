@@ -40,8 +40,12 @@ object Motion {
     const val HOME_GONE = 0.25f
     const val LIST_THERE = 0.5f
 
-    /** How near its place the field of the search is when what is under it begins to be seen: before that it would run after it. */
+    /**
+     * How near its place the field of the search is when what is under it begins to be seen: before that it would run after
+     * it. The sign at its end is all there by then, and comes from where the glass is wide enough for it.
+     */
     const val FIELD_NEAR = 0.85f
+    const val FIELD_WIDE = 0.55f
 
     /**
      * How much of the keyboard is still there when it has gone for good: Android's way back takes it down by a tenth as

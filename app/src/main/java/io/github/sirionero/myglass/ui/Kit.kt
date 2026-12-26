@@ -757,7 +757,8 @@ internal val FIELD_HINT = 3.dp
 
 /**
  * Where something is written. At its end there may be [signs], each a [FieldSign]. Where there is no room for the [hint] it is
- * a [brief] one. One that lies [onGlass] has no ground of its own, and whoever moves it can move its sign apart, with [lens].
+ * a [brief] one. One that lies [onGlass] has no ground of its own, and whoever moves it can move its sign apart, with
+ * [lens], and its [words].
  */
 @Composable
 fun Field(
@@ -771,6 +772,7 @@ fun Field(
     actions: KeyboardActions = KeyboardActions.Default,
     onGlass: Boolean = false,
     lens: Modifier = Modifier,
+    words: Modifier = Modifier,
     signs: (@Composable () -> Unit)? = null,
     change: (TextFieldValue) -> Unit,
 ) {
@@ -792,7 +794,7 @@ fun Field(
                     WordGlyph(glyph, theme.ink.copy(alpha = ON_QUIET), FIELD_SIGN, modifier = lens)
                     Spacer(Modifier.width(FIELD_GAP))
                 }
-                Box(Modifier.weight(1f)) {
+                Box(Modifier.weight(1f).then(words)) {
                     if (value.text.isEmpty()) Hint(hint, brief, Modifier.padding(start = FIELD_HINT))
                     inner()
                 }

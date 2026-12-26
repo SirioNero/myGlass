@@ -161,6 +161,10 @@ class FocusTest {
         return Rest(Rect(205.5f - wide / 2, top, 205.5f + wide / 2, top + 34f), sign = 16f, word = 16f + signs + 6f, large = 13.5f, lens = pages == 1)
     }
 
+    // The two as they are there with the largest letters that Android has.
+    private val largeField = Rest(Rect(12f, 65f, 399f, 122f), sign = 20f, word = 60.5f, large = 28f)
+    private val largeButton = Rest(Rect(138f, 753f, 273f, 787f), sign = 16f, word = 46f, large = 25.5f)
+
     private val steps = (0..200).map { it / 200f }
 
     @Test
@@ -258,6 +262,25 @@ class FocusTest {
             assertEquals(listOf(1f, 0f), listOf(smaller, lens))
         }
         assertEquals(0f, Passage(button, field, 1f, mirrored = true).across, 0f)
+    }
+
+    @Test
+    fun `the sign at the end of the field goes with that end of the glass, and comes when there is room for it`() {
+        for (mirrored in listOf(false, true)) for ((from, to) in listOf(button() to field, largeButton to largeField)) {
+            var before = 0f
+            for (open in steps) with(Passage(from, to, open, mirrored)) {
+                if (open <= 0.55f) assertEquals("$open", 0f, ends, 1e-5f) else assertTrue("$open", ends > before || ends == 1f)
+                if (open >= 0.85f) assertEquals("all there before what is under the field", 1f, ends, 1e-5f)
+                before = ends
+                if (ends == 0f) continue
+                val (now, then) = if (mirrored) glass.left to to.glass.left else glass.right to to.glass.right
+                assertEquals("as far from that end as in its place", now, then + across + end, 1e-3f)
+                assertEquals("and as large", 1f, smaller, 0f)
+                // It is seen from 40 before the end, and with these letters "Cerca app e altro" goes as far as 289.
+                if (to == largeField) assertTrue("$open: over none of the words", glass.width - 40f > 289f)
+            }
+            assertEquals(listOf(1f, 0f), with(Passage(from, to, 1f, mirrored)) { listOf(ends, end) })
+        }
     }
 
     @Test

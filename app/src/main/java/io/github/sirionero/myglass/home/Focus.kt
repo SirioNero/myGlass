@@ -71,6 +71,14 @@ class Passage(private val button: Rest, private val field: Rest, open: Float, pr
     val smaller: Float = if (mirrored) 1f else letters / field.large
     val lens: Float = if (hasLens) (sign - word) / smaller - (field.sign - field.word) else 0f
 
+    /**
+     * The sign at the end of the field: how much there is to see of it, and how much farther to the right it is than the
+     * words would have it, which begin at the other end. It hangs from its own end of the glass, and comes once that is
+     * wide enough to have it whole: with the words it would come out from under the edge, cut in two.
+     */
+    val ends: Float = ((part - Motion.FIELD_WIDE) / (Motion.FIELD_NEAR - Motion.FIELD_WIDE)).coerceIn(0f, 1f)
+    val end: Float = if (mirrored) field.glass.width - glass.width else glass.width - field.glass.width
+
     /** How much lower than in its place the field is, and all that hangs from it; and how much there is to see of that. */
     val lower: Float = glass.top - field.glass.top
     val under: Float = ((part - Motion.FIELD_NEAR) / (1f - Motion.FIELD_NEAR)).coerceIn(0f, 1f)

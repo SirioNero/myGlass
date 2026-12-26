@@ -293,8 +293,11 @@ fun Library(
                     }),
                     onGlass = true,
                     lens = Modifier.lensOf(travel),
+                    words = Modifier.wordsOf(travel),
                     signs = {
-                        if (query.text.isEmpty()) SearchOptions(searching) else FieldSign(stringResource(R.string.search_clear), { clear() }) { GlyphIcon(Glyph.Close, it, size = 17.dp) }
+                        Box(Modifier.endOf(travel)) {
+                            if (query.text.isEmpty()) SearchOptions(searching) else FieldSign(stringResource(R.string.search_clear), { clear() }) { GlyphIcon(Glyph.Close, it, size = 17.dp) }
+                        }
                     },
                 ) { query = it }
             }
