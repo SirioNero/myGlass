@@ -100,7 +100,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/published"
           cd "$RUNNER_TEMP/published"
-          newest='[.[] | select(.draft | not) | {tag: .tag_name, at: .published_at} + (.assets[] | select(.name == "myGlass.apk") | {id, digest})]
+          newest='[.[] | select(.draft | not) | select(.tag_name == "v0.4.0") | {tag: .tag_name, at: .published_at} + (.assets[] | select(.name == "myGlass.apk") | {id, digest})]
             | max_by(.at) // empty | "id=\(.id)\ntag=\(.tag)\ndigest=\(.digest // "")"'
           if ! gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" > releases.json 2> error.txt; then
             echo "GitHub did not say which Releases there are: $(tail -n 1 error.txt)" | tee published.txt
