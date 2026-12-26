@@ -47,10 +47,8 @@ class DownloadIcons(private val context: Context, private val pictures: IconPict
         return withContext(Dispatchers.IO) {
             val bytes = runCatching { pictures.of(id) }.getOrNull() ?: return@withContext null
             val picture = decoded(bytes, side) ?: return@withContext null
-            IconArt.colour(BitmapDrawable(context.resources, picture), side, shape, plates).art.also {
-                picture.recycle()
-                if (times == forgotten) drawn.put(key, it)
-            }
+            // The picture as it was read is not recycled: it goes when nobody has it, as the others.
+            IconArt.colour(BitmapDrawable(context.resources, picture), side, shape, plates).art.also { if (times == forgotten) drawn.put(key, it) }
         }
     }
 
