@@ -88,7 +88,7 @@ private val CLOSED = 64.dp
 /** Where the padlock is, from the edge of the glass, how large it is, and how far the name is from it. */
 private val LOCK_SIDE = 20.dp
 private val LOCK = 22.dp
-private val NAME_GAP = 12.dp
+private val TITLE_GAP = 12.dp
 
 /** How far the buttons are from the other edge, and from each other. */
 private val BUTTONS_SIDE = 12.dp
@@ -193,7 +193,7 @@ private fun SpaceRow(space: PrivateSpace) {
     val title: @Composable () -> Unit = {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (open != null) GlyphIcon(Glyph.Unlock, theme.ink, size = LOCK) else MarkIcon(Mark.Lock, theme.ink, size = LOCK)
-            Spacer(Modifier.width(NAME_GAP))
+            Spacer(Modifier.width(TITLE_GAP))
             Say(name, Type.Head, theme.ink, Modifier.semantics { heading(); contentDescription = said }, lines = 2)
         }
     }
@@ -217,11 +217,11 @@ private fun SpaceRow(space: PrivateSpace) {
     if (narrow) {
         Column(Modifier.fillMaxWidth().padding(start = LOCK_SIDE, end = BUTTONS_SIDE, top = 12.dp, bottom = 12.dp), Arrangement.spacedBy(8.dp)) {
             title()
-            Box(Modifier.padding(start = LOCK + NAME_GAP)) { buttons() }
+            Box(Modifier.padding(start = LOCK + TITLE_GAP)) { buttons() }
         }
     } else {
         Row(Modifier.fillMaxWidth().heightIn(min = CLOSED).padding(start = LOCK_SIDE, end = BUTTONS_SIDE), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f).padding(end = NAME_GAP)) { title() }
+            Box(Modifier.weight(1f).padding(end = TITLE_GAP)) { title() }
             buttons()
         }
     }
@@ -232,7 +232,7 @@ private fun SpaceRow(space: PrivateSpace) {
 private fun SpaceApps(apps: List<AppEntry>, cols: Int, gap: Dp, app: @Composable (AppEntry) -> Unit) {
     if (apps.isEmpty()) {
         val theme = LocalTheme.current
-        Say(stringResource(R.string.private_space_empty), Type.Small, theme.soft, Modifier.padding(start = LOCK_SIDE + LOCK + NAME_GAP, bottom = APPS_UNDER))
+        Say(stringResource(R.string.private_space_empty), Type.Small, theme.soft, Modifier.padding(start = LOCK_SIDE + LOCK + TITLE_GAP, bottom = APPS_UNDER))
         return
     }
     Column(Modifier.fillMaxWidth().padding(start = WIDER, end = WIDER, top = APPS_OVER, bottom = APPS_UNDER), Arrangement.spacedBy(gap)) {
