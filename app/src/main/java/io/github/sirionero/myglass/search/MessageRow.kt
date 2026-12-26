@@ -16,7 +16,7 @@ import io.github.sirionero.myglass.R
  * the screen is shown, in a call or in a recording: from Android 15, before it has no way to be told.
  */
 @Composable
-internal fun MessageRow(searching: Searching, one: Found, best: Boolean, said: Said, does: String, who: String = said.who, sign: @Composable () -> Unit) {
+internal fun MessageRow(searching: Searching, one: Found, best: Boolean, said: Quote, does: String, who: String = said.who, sign: @Composable () -> Unit) {
     val context = LocalContext.current
     val time = remember(said) { context.timeOf(said.time) }
     val piece = if (said.mine) stringResource(R.string.find_mine, said.piece) else said.piece

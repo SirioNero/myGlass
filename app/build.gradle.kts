@@ -51,7 +51,7 @@ android {
             signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "names.pro")
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
         debug {
             // Its own package, so that it installs beside a release.

@@ -254,6 +254,14 @@ class NoticesTest {
     }
 
     @Test
+    fun `the newest words come first, and not the notification that came last`() {
+        val again = read(listOf(Line("Ugo Prova", "Al molo alle otto", 5), Line("Ugo Prova", "Arrivo", 60)), title = "Ugo Prova", note = note("ugo", 60))!!
+        fun who(most: Int) = (listOf(again) + chats).find(Wanted("molo"), most, opens = true).map { it.said.who }
+        assertEquals(listOf("Ada Prova", "Vicini", "Ugo Prova"), who(10))
+        assertEquals("also when there is no room for them all", listOf("Ada Prova"), who(1))
+    }
+
+    @Test
     fun `it is by who wrote it only when nothing that was typed is left for the words`() {
         fun byWho(typed: String) = found(typed).map { it.said.byWho }
         assertEquals(listOf(true, true), byWho("ada"))

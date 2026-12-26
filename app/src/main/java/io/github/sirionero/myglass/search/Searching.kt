@@ -5,6 +5,8 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.LauncherApps
+import android.graphics.RenderNode
+import android.view.View
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -17,9 +19,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.core.app.OnNewIntentProvider
 import androidx.core.util.Consumer
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.sayNotOpened
 import io.github.sirionero.myglass.home.activity
@@ -162,6 +167,8 @@ fun rememberSearching(
     val opens by rememberUpdatedState(open)
     val reopens by rememberUpdatedState(again)
     val searching = remember(context, sources) { Searching(context, sources, { words() }) { opens(it) } }
+    val view = LocalView.current
+    val screen = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(searching) {
         snapshotFlow { list.takeIf { active() } }.collectLatest { now ->
             if (now != null) {
@@ -173,6 +180,9 @@ fun rememberSearching(
                 searching.options = false
                 searching.held = null
                 searching.search.rest()
+                val messages = sources.on.any { it in MESSAGES }
+                delay(RESTS)
+                if (messages && !screen.currentState.isAtLeast(Lifecycle.State.STARTED)) view.drawUnseen()
             }
         }
     }
@@ -188,4 +198,17 @@ fun rememberSearching(
         onPauseOrDispose { }
     }
     return searching
+}
+
+/**
+ * Compose lays out and draws again only what is in sight. Who touches a message leaves the Home with the rows still there: they
+ * go at once, but what was around them holds them as they were, with what somebody wrote, until the Home is back. Drawn once
+ * where nobody sees it, it holds them no more.
+ */
+private fun View.drawUnseen() {
+    val nowhere = RenderNode("nowhere")
+    nowhere.setPosition(0, 0, width, height)
+    draw(nowhere.beginRecording())
+    nowhere.endRecording()
+    nowhere.discardDisplayList()
 }
