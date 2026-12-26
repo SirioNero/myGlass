@@ -26,6 +26,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
 - `home/` griglia, gesti, dock, libreria app. `widget/` modello, disegno, editor. `system/` sfondo di Android.
 - `guest/` i widget delle altre app (`Guest.kt` è Kotlin puro, con test: celle, limiti, cosa ridare ad Android).
 - `search/` la ricerca (vedi sotto).
+- `notices/` le notifiche delle altre app, per chi le vuole: chi le ascolta, e quello che se ne tiene (`Note.kt` e
+  `Written.kt` sono Kotlin puro, con test; vedi "Ricerca").
 - Il vetro: `assets/shaders/glass.agsl`. La Home disegna lei lo sfondo, perché Android non lascia leggere i
   pixel dietro un'app; così un pannello costa solo qualche lettura di texture. Un pannello è una lastra sottile:
   il corpo uguale da un lato all'altro, e solo lungo il bordo una lente stretta e un filo di luce di 0,7 dp, pieno
@@ -897,6 +899,39 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     Messaggi non fanno così (letto nei loro sorgenti). Al suo posto ci sono le iniziali, solo di parole che cominciano con
     una lettera (`initials` in `Names.kt`): chi si chiama come un numero di telefono ha un segno.
   - Quello che un'altra app, o un file, dice di sé passa da `told` (`Told.kt`): solo testo, una riga, 160 segni al più.
+  - Quello che le persone scrivono lo si trova in due posti, spenti finché qualcuno non li accende: gli SMS
+    (`TextMessages.kt`, `READ_SMS`; le regole in `Messages.kt`, pura, con test) e "Tra le notifiche" (`Noticed.kt` e
+    `notices/`), i messaggi di ogni app finché la loro notifica è lì. **Di quello che c'è scritto, e di chi l'ha scritto,
+    niente va nel log, su disco, in una copia o a un'altra app**: nel log c'è quanto ci ha messo a leggere gli SMS, e di che
+    tipo era un errore.
+    - Si leggono dalla terza lettera (`inMessages`), mai all'avvio né aprendo la ricerca: gli ultimi 10.000 SMS, di mille
+      segni al più, e i messaggi di 50 notifiche. Se ne vanno un minuto dopo la ricerca, e subito quando il posto si spegne o
+      Android lo nega. Una loro riga è contenuto sensibile (`MessageRow.kt`): da Android 15 chi condivide lo schermo non la fa
+      vedere.
+    - Ogni parola scritta deve cominciarne una del messaggio o di chi l'ha mandato, senza errori perdonati; le parolette non
+      contano; un numero da sei cifre in su vale anche se è un pezzo di quello di chi scrive. La riga dice chi (il nome in
+      rubrica, se i contatti sono accesi, o il numero coi suoi spazi), il punto del testo in cui c'è la parola (`pieceOf`), e
+      quando. Le righe sono due, se si è trovato anche altro (`few`).
+    - Il tasto Vai apre una conversazione solo se quello che è scritto sta tutto nel nome o nel numero di chi c'è: non una
+      trovata per una parola del testo, né una riga delle notifiche di cui Android non conosce la conversazione (`byGo`).
+    - Lo stesso messaggio, come SMS e come notifica, ha una riga sola, tra gli SMS (`isAlso`: stesse parole, stesso mittente,
+      entro dieci minuti). Una notifica trovata solo per il nome non ha una riga se la sua conversazione ne ha già una.
+    - Chi ascolta le notifiche (`notices/Listener.kt`) sta nel processo della Home: se cade, cade lei, e Android la rifà con
+      la stessa notifica ancora lì. Sul main passa soltanto l'oggetto, com'è; lo legge `Notices`, su una corsia sua, ognuno
+      dentro un suo riparo (`readEach`: un'altra app può averci messo una classe che solo lei ha). Di una notifica tiene la
+      chiave, l'app col profilo, l'ora, se è un messaggio e la conversazione (`Note`, al più 200): quello che dice lo si
+      chiede ad Android di nuovo, per chiave, mentre qualcuno cerca. Un riassunto di gruppo non è un messaggio (`isMessage`).
+    - È collegato finché qualcuno lo vuole (`Use`: adesso solo la ricerca; chi altro ne ha bisogno aggiunge un valore). Spento
+      gli si dice di smettere (`requestUnbind`), e riacceso di tornare: la concessione in Android resta. Finché `search.json`
+      non è letto non si sa, e non si fa niente (`Kept`, pura, con test).
+    - Un tocco su una riga delle notifiche apre la conversazione, se Android la conosce; se no quello che aprirebbe la
+      notifica: è l'unico `PendingIntent` di un'altra app che myGlass manda (`Notices.open`), e come si chiede cambia con la
+      versione di Android (`startMode`); se nemmeno quello, l'app.
+    - A un'app arrivata da un file Android può negare SMS e notifiche senza chiedere niente a nessuno ("impostazioni con
+      limitazioni"). Dopo un no (non mentre la domanda è sullo schermo: `Sources.waits`) la riga che li propone apre la pagina
+      "Ricerca", dove una volta sola c'è cosa fare e il tasto per la pagina dell'app (`Asking.guarded`, `Sources.stuck`). La
+      voce nei tre puntini di quella pagina c'è solo dopo che Android ha detto di no (visto nell'emulatore, con Android 15 e
+      17).
   - Le parole si confrontano in `Names.kt` e `Find.kt` (pure, con test come tutto quello che non parla con Android):
     l'inizio di ogni parola, senza accenti né segni. Solo tra le app del telefono, che sono poche, si indovina anche
     (`guess`): iniziali, pezzi di parola, un errore da quattro lettere. In un elenco lungo (pagine, azioni, contatti,
@@ -1233,7 +1268,8 @@ Difetti noti:
       che restano, le lettere nel log.
     - `sources-seen`: `sources-themes` (foto: conversazioni, un contatto, canzoni e file trovati con la stessa parola, con la
       tastiera e senza, sotto Chiaro, Scuro e Carta, e sotto Chiaro sopra una foto scura, lì anche coi caratteri al 200%, dove
-      si scorre fino ai file, e con la pagina "Ricerca").
+      si scorre fino ai file, e con la pagina "Ricerca"), `messages-themes` (lo stesso con SMS e notifiche, e la pagina dopo che
+      Android ha detto di no a tutti e due).
     - `phone`, che comincia con un widget di un'altra app sulla Home: `system-colours` (lo sfondo di myGlass impostato
       dalla scheda di Aspetto, poi un tema, un accento e una foto: cosa riceve Android e cosa ne dice la scheda; per
       nessuno di quei colori Android rifà la Home), `system-colours-restart` (il processo chiuso e riavviato
@@ -1242,6 +1278,22 @@ Difetti noti:
       per il motore che li dice da sé è solo una guardia), `host-relaunch` (i colori del telefono cambiano mentre quel
       widget è sullo schermo: la Home resta quella, sulla stessa pagina, e il widget è ancora lui, stesso id, disegnato
       di nuovo coi colori nuovi).
+    - `messages`, quello che le persone scrivono. All'amica scrive qualcuno quando un controllo lo dice (`writes`,
+      `tools/friend/…/Writer.kt`), con quello che c'è sullo schermo lasciato com'è; gli SMS li fa arrivare l'emulatore, senza
+      cifre, o Android li terrebbe per dei codici. `sms` (dalla riga in fondo ai risultati alla domanda di Android; uno si
+      trova per una parola, da solo, con chi l'ha mandato; di uno lungo si vede il punto giusto; un tocco apre la sua
+      conversazione, il tasto Vai no), `notes` (la riga apre la pagina di Android, e tornando indietro la ricerca è com'era;
+      il messaggio con una conversazione apre quella, l'altro quello che dice la sua notifica; né un riassunto di gruppo né un
+      avviso sono righe; uno tolto non si trova più; e con una notifica avvelenata myGlass è lo stesso processo, anche quando
+      parte con quella già lì. Con Android 15 è avvelenata in un punto che nessuno legge: lì l'altra farebbe cadere la tendina
+      di Android), `messages-once` (un SMS che ha anche una notifica ha una riga sola, e spenti gli SMS è tra le notifiche. La
+      mette l'amica, come un'app che mostra gli SMS accanto ai suoi messaggi: quella degli SMS dell'emulatore non ne mette),
+      `messages-taken-back` (Android toglie le notifiche coi risultati sullo schermo: le loro righe se ne vanno da sole e gli
+      SMS restano; toglie anche quelli, e chiude myGlass: è di nuovo lì, propone tutti e due, la pagina dice che Android non
+      li permette, e di quello che era scritto non c'è niente), `limited` (Android che nega gli SMS come a un'app arrivata da
+      un file: la ricerca dice cosa fare, da lì si apre la pagina dell'app, si toglie la limitazione e dopo Android chiede),
+      `messages-quiet` (niente di quei testi, di chi li ha scritti e di quello che è stato cercato è nel log o nei file di
+      myGlass).
     - `pins`, quello che un'app chiede di mettere sulla Home. Nell'emulatore chiede la rubrica: la scheda di un contatto ha
       "Create shortcut" nel suo menu. `pin-asked` (sopra la rubrica sale il pannello; "Annulla", Indietro e un tocco fuori
       non lasciano niente: né sulla Home, né in quello che Android conta, `dumpsys shortcut`, né in `pins.json`; e nemmeno
