@@ -253,8 +253,8 @@ private fun AppRow(app: AppEntry, line: Boolean, hands: Hands, field: () -> Int,
             Box(Modifier.onPlaced { spot.there = it }) { AppIcon(app, MARK, flat = true) }
             Say(app.label, Type.Body, modifier = Modifier.weight(1f), lines = 1)
         }
-        // Between two rows of the same letter, as far as their text goes.
-        if (line) Box(Modifier.padding(start = ROW_TEXT, end = ROW_SIDE).fillMaxWidth().height(1.dp).background(theme.ink.copy(alpha = 0.12f)))
+        // Between two rows of the same letter, as far as their text goes: it ends before the letters on the edge.
+        if (line) Box(Modifier.padding(start = ROW_TEXT, end = ROW_END).fillMaxWidth().height(1.dp).background(theme.ink.copy(alpha = 0.12f)))
     }
 }
 
