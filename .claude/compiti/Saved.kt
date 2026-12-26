@@ -84,9 +84,9 @@ private val bare = WidgetSpec(
 /** What the Home has on it, on a page of six columns and eight rows: the first two pages, and one with a folder for each thing that its apps can be for. */
 private val tiles = listOf(
     Tile("an-app", app = app("notes")),
-    Tile("a-widget", widget = ofEverything, col = 2, w = 4, h = 3),
+    Tile("a-widget", widget = ofEverything, col = 2, w = 4, h = 3, panel = Panel.On),
     Tile("a-site", app = shortcut("browser", "a-site"), row = 1),
-    Tile("a-bare-one", widget = bare, row = 3, w = 2, h = 2),
+    Tile("a-bare-one", widget = bare, row = 3, w = 2, h = 2, panel = Panel.Off),
     Tile("a-large-folder", folder = Folder(listOf(app("chess"), app("cards"), shortcut("cards", "new/game #2")), "Giochi di casa ♟", FolderKind.Games), col = 2, row = 3, w = 2, h = 2),
     Tile("a-folder", folder = Folder(listOf(app("mail"), app("mail", 10)), "Posta"), col = 5, row = 7),
     Tile("at-work", app = app("mail", 10), page = 1),
@@ -122,7 +122,8 @@ private fun settings(readyMade: Map<String, WidgetSpec>) = Settings(
         GlassTheme(
             "mio", mapOf("en" to "Mine", "it" to "Mio"), dark = false, wallpaper = "light.webp", ink = "#101820", accent = "#C2185B",
             palette = listOf("#C2185B", "#00796B", "#F57C00"), system = listOf("#C2185B", "#00796B"), icons = IconLook.Glass, iconInk = IconInk.Accent,
-            glass = GlassLook("#F4E9FF", cover = 0.4f, frost = 0.6f, vivid = 1.1f, relief = 0.5f, rim = 0.9f, bend = 0.7f, split = 0.1f, corner = 3.2f, shadow = "#201030", shade = 0.25f),
+            glass = GlassLook("#F4E9FF", cover = 0.4f, frost = 0.6f, vivid = 1.1f, relief = 0.5f, rim = 0.9f, outline = 0.4f, bend = 0.7f, split = 0.1f, corner = 3.2f, shadow = "#201030", shade = 0.25f),
+            plane = "#FBF6FF", iconPlate = "#E6D8F2",
         ),
         GlassTheme("altro", mapOf("en" to "Another"), dark = true, wallpaper = "dark.webp", ink = "#FFFFFF", accent = "#00FF00", iconInk = IconInk.Palette),
     ),
