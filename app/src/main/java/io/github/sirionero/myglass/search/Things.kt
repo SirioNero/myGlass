@@ -16,6 +16,9 @@ internal class Things(all: List<Thing>) {
     /** As they were when the list was read. */
     val by: Map<String, Thing> = all.associateBy { it.id }
 
+    /** Its rooms, as they were then: worked out the first time that somebody looks for one. */
+    val rooms: List<HouseRoom> by lazy { roomsOf(by.values) }
+
     fun find(wanted: Wanted, most: Int): List<Thing> {
         val found = named.find(wanted) { -it.at.toDouble() }
         val telling = wanted.telling

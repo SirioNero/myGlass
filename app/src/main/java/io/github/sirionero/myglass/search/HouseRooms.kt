@@ -98,6 +98,20 @@ internal fun List<HouseRoom>.typed(wanted: Wanted): List<HouseRoom> {
         .map { it.first }
 }
 
+/** What is found in a house: the [rooms] that were typed, the best first, whose board is that of the first; and the [things] that have rows of their own. */
+internal class InHouse(val rooms: List<HouseRoom>, val things: List<Thing>)
+
+/**
+ * What [wanted] finds among these things: the rooms of that name, and at most [most] things. What is in the room of the board
+ * is there, and has no row; what was found in another room, by its name or by the name of that room, still has one.
+ */
+internal fun Things.inHouse(wanted: Wanted, most: Int): InHouse {
+    val called = rooms.typed(wanted)
+    val found = find(wanted, most)
+    val board = called.firstOrNull() ?: return InHouse(emptyList(), found)
+    return InHouse(called, found.filter { it.roomId != board.id })
+}
+
 /**
  * What a room says of itself, as numbers: how many of its [lights] that say how they are are [on]; how [warm] it is, by the first
  * of its sensors that says that, or else of its climates, in its [unit]; how its player is, [music], if it plays or waits; how many

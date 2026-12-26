@@ -2,9 +2,11 @@ package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.search.How
 import io.github.sirionero.myglass.search.Thing
+import io.github.sirionero.myglass.search.Things
 import io.github.sirionero.myglass.search.ThingKind
 import io.github.sirionero.myglass.search.Verb
 import io.github.sirionero.myglass.search.Wanted
+import io.github.sirionero.myglass.search.inHouse
 import io.github.sirionero.myglass.search.roomsOf
 import io.github.sirionero.myglass.search.says
 import io.github.sirionero.myglass.search.typed
@@ -48,6 +50,28 @@ class HouseRoomsTest {
         assertFalse(rooms.any { room -> room.things.any { it.title == "Giulia" || it.title == "Lampada" } })
         // One without a name or an id is in none.
         assertEquals(emptyList<String>(), roomsOf(listOf(thing("x", ThingKind.Light, "Cucina", null), thing("y", ThingKind.Light, null, "k"))).map { it.name })
+    }
+
+    @Test
+    fun `a room that is typed is a board in place of the rows of what is in it, and what else is found keeps its rows`() {
+        val all = Things(house)
+        // Both bathrooms, the one whose name it is first: the light of the other one still has its row, under the board.
+        val bath = all.inHouse(Wanted("bagno"), 30)
+        assertEquals(listOf("Bagno", "Bagno ospiti"), bath.rooms.map { it.name })
+        assertEquals(listOf("Applique"), bath.things.map { it.title })
+        // Of the kitchen nothing is a row.
+        val kitchen = all.inHouse(Wanted("cucina"), 30)
+        assertEquals(listOf("Cucina"), kitchen.rooms.map { it.name })
+        assertEquals(emptyList<String>(), kitchen.things.map { it.title })
+        // No room has that name: the rows, and no board.
+        val spots = all.inHouse(Wanted("faretti"), 30)
+        assertEquals(emptyList<String>(), spots.rooms.map { it.name })
+        assertEquals(listOf("Faretti"), spots.things.map { it.title })
+        // Who lives there is neither a thing nor a room.
+        val somebody = all.inHouse(Wanted("giulia"), 30)
+        assertTrue(somebody.rooms.isEmpty() && somebody.things.isEmpty())
+        // As many rooms as there are, however many things may be rows.
+        assertEquals(listOf("Bagno", "Bagno ospiti"), all.inHouse(Wanted("bagno"), 0).rooms.map { it.name })
     }
 
     @Test
