@@ -10,7 +10,6 @@ import android.provider.Settings
 import android.provider.Telephony
 import android.util.Log
 import androidx.compose.ui.graphics.ImageBitmap
-import io.github.sirionero.myglass.BuildConfig
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.owner
 import io.github.sirionero.myglass.myGlass
@@ -67,7 +66,9 @@ class Search private constructor(private val context: Context) {
     /** The first results of the web, asked for only with a touch on their row: the one part of myGlass that uses the network. */
     internal val fromWeb: WebAnswers<ImageBitmap> = WebAnswers(
         scope,
-        WebWire(WebPlaces.agent(BuildConfig.VERSION_NAME)),
+        // The version as Android has it, and not as the build says it: in this package a flag of the build would be read as one
+        // that decides who is trusted (HouseTrustTest).
+        WebWire { WebPlaces.agent(context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()) },
         where = { Locale.getDefault().let { WebWhere(WebPlaces.region(it.language, it.country), WebPlaces.wiki(it.language)) } },
         clock = SystemClock::elapsedRealtime,
     ) { bytes, side -> webPicture(bytes, side, context.resources.displayMetrics.density) }

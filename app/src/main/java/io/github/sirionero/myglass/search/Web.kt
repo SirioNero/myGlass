@@ -28,11 +28,13 @@ private const val READ = 4_000
  * The only part of myGlass that reaches the network, and only for the results from the web ([WebAnswers]), which somebody asks
  * for with a touch on their row. It asks only at the addresses that [WebPlaces.mayAsk] lets through: what was typed goes to
  * DuckDuckGo and to Wikipedia, over HTTPS, and nothing else goes. No cookies (if somebody has set a store of them for the whole
- * process, nothing is asked), no cache, no Referer, no id: [agent] says what asks, in place of what Android would say of the
- * phone. An answer that sends somewhere else is not followed. Of what goes wrong the log has the kind, and of what was asked
- * which of the four it was: never an address, nor the words.
+ * process, nothing is asked), no cache, no Referer, no id: what [said] gives, the first time it is wanted, says what asks, in
+ * place of what Android would say of the phone. An answer that sends somewhere else is not followed. Of what goes wrong the
+ * log has the kind, and of what was asked which of the four it was: never an address, nor the words.
  */
-internal class WebWire(private val agent: String) : WebDoor {
+internal class WebWire(said: () -> String) : WebDoor {
+    private val agent by lazy(said)
+
     /**
      * Where the requests wait for the network, each on a thread of its own. One that nobody waits for any more is let go there: a
      * socket that waits can't be stopped, but it can be closed; and a name that is being looked up can't even be that.
