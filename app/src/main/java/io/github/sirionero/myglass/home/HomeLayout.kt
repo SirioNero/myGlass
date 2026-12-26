@@ -235,11 +235,22 @@ data class HomeLayout(
     /**
      * Without the apps that the phone no longer has: [there] are all those it has. The apps of a profile that is locked come back,
      * and keep their places. Not the shortcuts, which are no icon of an app: Android says when one is gone, and
-     * [io.github.sirionero.myglass.apps.Pins] hears it.
+     * [io.github.sirionero.myglass.apps.Pins] hears it. Nor those that are to be [kept] whatever the phone says of them.
      */
-    fun withoutGone(there: Set<String>): HomeLayout {
+    fun withoutGone(there: Set<String>, kept: Set<String> = emptySet()): HomeLayout {
         val profiles = there.mapTo(HashSet()) { it.substringAfterLast('#') }
-        return without { !isPin(it) && it !in there && it.substringAfterLast('#') in profiles }
+        return without { !isPin(it) && it !in there && it !in kept && it.substringAfterLast('#') in profiles }
+    }
+
+    /**
+     * This Home of before, as far as it can come back where the one there is [now]: with the icons that its apps have by now among
+     * [there], all those of the phone, and without the apps that are gone. But what is on the one of now stays, also if the phone
+     * doesn't have it: an app that changes its icon may switch the old one off a moment before the new one is on, and in that
+     * moment nobody has taken it away.
+     */
+    fun back(now: HomeLayout, there: Set<String>): HomeLayout {
+        val on = now.apps.toSet()
+        return following(there + on.filterNot(::isPin)).withoutGone(there, on)
     }
 
     /**

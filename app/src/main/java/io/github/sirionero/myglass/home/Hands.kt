@@ -192,8 +192,9 @@ class Hands(
         if (state.carried != null || state.trial != null) return
         frame.goes()
         val there = apps.all.value?.mapTo(HashSet()) { it.key }
+        val now = store.settings.value.home
         // An app that is gone meanwhile doesn't come back with it.
-        val undone = steps.undo(frame.touched) { home -> if (there == null) home else home.following(there).withoutGone(there) } ?: return
+        val undone = steps.undo(frame.touched) { home -> if (there == null) home else home.back(now, there) } ?: return
         state.taken = null
         if (undone.page != page()) state.follow = undone.page
     }

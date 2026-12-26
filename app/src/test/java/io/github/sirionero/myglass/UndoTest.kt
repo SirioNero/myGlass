@@ -325,6 +325,33 @@ class UndoTest {
         assertFalse(kept.undo.steps.value.any)
     }
 
+    @Test
+    fun `an app that is changing its icon stays where nobody has touched it`() {
+        val old = "org.chat/.Old#0"
+        val new = "org.chat/.New#0"
+        val folder = Tile("f", folder = Folder(listOf(old, mail), name = "Work"))
+        val home = HomeLayout().add(folder).add(Tile("c", app = clock)).add(Tile("s", app = pinKey("org.chat", "you", 0)))
+        val kept = Kept(home)
+        kept.undo.step("c") { it.remove("c") }
+        // The old icon is off, and the new one is not on yet: the list of the phone has neither.
+        val between = setOf(mail, clock)
+        kept.others { it.following(between) }
+        assertEquals(home, kept.undo.undo { it.back(kept.home, between) }?.home)
+        // Then it is on, and what the Home always does with the apps of the phone finds the folder whole.
+        val there = between + new
+        kept.others { it.following(there) }
+        kept.others { it.withoutGone(there) }
+        assertEquals(listOf(new, mail), kept.home.tile("f")?.folder?.apps)
+        assertEquals("Work", kept.home.tile("f")?.folder?.name)
+        // Taken away and then changed, it comes back as it is now; gone from the phone, it doesn't; a shortcut of its own never takes its place.
+        val less = home.remove("f")
+        assertEquals(listOf(new, mail), home.back(less, there).tile("f")?.folder?.apps)
+        assertEquals(mail, home.back(less, between).tile("f")?.app)
+        // Those of a profile that is locked are not on the phone for now, whichever of them is on the Home: they come back all the same.
+        val work = HomeLayout(dock = listOf(clock)).add(Tile("x", app = "org.x/.A#10")).add(Tile("y", app = "org.y/.A#10"))
+        assertEquals(work, work.back(work.remove("y"), there))
+    }
+
     /** Android, the files and the memory of myGlass, as what they do when a shortcut or the widget of another app comes and goes. */
     private inner class Phone(var home: HomeLayout) {
         private val state = MutableStateFlow(home)
