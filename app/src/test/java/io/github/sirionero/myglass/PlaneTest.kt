@@ -432,6 +432,17 @@ class PlaneTest {
     }
 
     @Test
+    fun `today in a month is read on the accent of a turned Home, and where the Home isn't turned that is the one of the theme`() {
+        for (theme in themes) {
+            val turned = if (theme.dark) Theme(theme, 0.75f, day) else Theme(theme, 0.2f, night)
+            assertTrue(theme.id, turned.veils!!.turned)
+            val today = turned.home.run { contrast(onAccent.toArgb(), accent.toArgb()) }
+            assertTrue("${theme.id}: today is at $today from its disc", today >= SMALL_TEXT)
+            assertEquals(theme.id, Theme(theme).accent, Theme(theme).home.accent)
+        }
+    }
+
+    @Test
     fun `on a plane and on a pane the titles are in the colour of the text, on the wallpaper in the one that is read there`() {
         val light = themes.first { it.id == "light" }
         // A dark photo behind a light theme: the names of the apps are white, and so is a title written on the wallpaper.
