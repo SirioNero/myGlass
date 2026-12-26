@@ -52,8 +52,8 @@ class Search private constructor(private val context: Context) {
     val notices = Notices.of(context)
     val stores = Stores(context)
 
-    /** The icons of the apps to download, which go with their list. Where their pictures come from is not chosen yet: each has its letter. */
-    val downloadIcons = DownloadIcons(context, null)
+    /** The icons of the first apps to download, which are in the APK and go with their list. */
+    val downloadIcons = DownloadIcons(context, PackedIcons(context))
     private val downloads = Shelf(scope, { Locale.getDefault().language }, emptyList(), downloadIcons::forget) { listed() }
     val quick = Shortcuts(context, ::again)
 
