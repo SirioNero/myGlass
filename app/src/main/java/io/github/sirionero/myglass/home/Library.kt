@@ -263,11 +263,12 @@ fun Library(
         }
         IconsAhead(apps, iconSize)
         SearchField(sheet, travel, pager, pages, away, Modifier.readAhead(by = 2).statusBarsPadding().padding(start = FIELD_SIDE, end = FIELD_SIDE, top = FIELD_TOP)) {
-            // Nothing is written any more, and who wanted that goes on writing.
+            // Nothing is written any more, and who wanted that goes on writing. Another sign is there in the place of this one.
             val clear = {
                 query = TextFieldValue()
                 focus.requestFocus()
                 keyboard?.show()
+                sheet.gaveWay()
             }
             NotLearned {
                 Field(
@@ -290,8 +291,7 @@ fun Library(
                     onGlass = true,
                     lens = Modifier.lensOf(travel),
                     signs = {
-                        if (query.text.isNotEmpty()) FieldSign(stringResource(R.string.search_clear), { clear() }) { GlyphIcon(Glyph.Close, it, size = 17.dp) }
-                        SearchOptions(searching)
+                        if (query.text.isEmpty()) SearchOptions(searching) else FieldSign(stringResource(R.string.search_clear), { clear() }) { GlyphIcon(Glyph.Close, it, size = 17.dp) }
                     },
                 ) { query = it }
             }

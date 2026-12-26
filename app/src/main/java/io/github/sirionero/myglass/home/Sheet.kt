@@ -120,7 +120,7 @@ class Sheet(
     /** And it is on its way back by itself, with the Home in front of it already. */
     val returns: Boolean get() = focus && out && !held && !wanted
 
-    /** When the search was last asked to open or to close without a finger, in the time of the touches. */
+    /** When the search was last asked to open or to close without a finger, in the time of the touches; or something in it [gaveWay]. */
     var asked = 0L
         private set
 
@@ -258,6 +258,11 @@ class Sheet(
         if (type) typing = true
         if (does && search && focus) asked = clock() / 1_000_000
         go(true, speed)
+    }
+
+    /** What was touched in it is gone, and there is something else in its place, which a second touch is not for: see [twice]. */
+    fun gaveWay() {
+        asked = clock() / 1_000_000
     }
 
     fun close() {
