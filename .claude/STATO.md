@@ -7,9 +7,8 @@ vero: la storia sta in git.
 
 **26 dicembre, 21:40 UTC, verso la 0.7.0** (piano in `.claude/compiti/release-0.7.md`). In `main`: Binks (97b1b79b), lo spazio
 privato (c71cdd0b), le icone delle app da scaricare (775143fb: l'APK passa da 5 a 12 MB), l'app tenuta premuta con la lastra e la copia
-sollevata (f9e03cb3). Pronti da unire: le icone vecchie sul loro colore (`feature/icon-plates`, agente ab38ed3580d164458: scrive
-`CLAUDE.md` e tre ritocchi, poi unisco) e i risultati del web (`feature/web-results`, agente ac65361a26e30821d: ultime corse su
-8e35b1a3). Le raccolte (`feature/collections`, agente a88d0cf4505168c0f) vanno nella 0.7 se sono pronte entro il 27 mattina, spente di
+sollevata (f9e03cb3), le icone vecchie sul loro colore (92084818; con loro F-Droid list parte da sola solo su `main`), i risultati del web
+(4f67e337: DuckDuckGo e Wikipedia; per F-Droid DuckDuckGo vuol dire l'etichetta NonFreeNet, detto all'utente). Le raccolte (`feature/collections`, agente a88d0cf4505168c0f) vanno nella 0.7 se sono pronte entro il 27 mattina, spente di
 partenza. Il controllo `messages-quiet` che a volte cade (`fix/messages-quiet`, agente a17c71d8ee5e37453) va chiarito prima della
 versione: è un controllo di riservatezza. Casa (stanza, persona, contatti: `feature/house-rooms`, agente ab1258462174e4368) va
 nella 0.7 se passa tutte le prove (l'utente, 21:50 UTC), con Plancia: Binks è sul suo ramo (913b74c), e Plancia si pubblica per prima. Su `main` gira la
