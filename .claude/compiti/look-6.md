@@ -240,6 +240,20 @@ Aspetto e in «Dalle tue app»; «Regola» sfuma sopra il tasto fisso, invece di
 L'alone dei titoli nella ricerca e il raggio del buco sotto il menu si fanno quando si uniscono i tre rami, qui sotto. La ricerca a tutto
 schermo è già in `main` (a91bd228): si unisce `origin/main` prima delle ultime prove, e il `README.md` è quello di `main`.
 
+**Dopo il revisore del codice** (26 dicembre, 00:53 UTC): si fanno tutti e sei.
+
+- **R1, prima di tutto**: «A posto» si dice solo quando il telefono ha risposto. Con `Unsure` nessuna parola accanto al titolo e il gruppo
+  aperto; con `null` e lo sfondo già di myGlass nessuna parola, e il gruppo chiuso. Il test che oggi fissa lo zero dice anche questo.
+- **R2**: `SliderKnob` 12 dp. Si guarda un cursore al minimo e uno al massimo, sotto un tema chiaro e uno scuro.
+- **R3 e R5** come le ha provate lui, coi suoi numeri nei test: 0 lastre bianche su 840 stati sullo scuro, 840 su 840 sul chiaro, e i 17 widget
+  veri come adesso. **R4** con la sua riga, e il controllo torna a volere `auto`: una scelta tolta non deve restare d'intralcio.
+- **R6**: tutti e tre. Un controllo che non ha provato niente non è `ok`.
+- Delle sue cose per dopo, adesso: le anteprime in «Dalle tue app» guardate anche loro a fasce, con la stessa funzione (il titolo dell'agenda
+  lì è bianco su quasi bianco), e un widget di un'altra app che tiene la sua lastra finché un dito ne prova la misura, com'è già per quelli
+  di myGlass. Se una delle due costa più di qualche riga si lascia, e si scrive.
+- I due consigli della scheda del telefono stanno bene nel gruppo chiuso: sono consigli, non cose da fare.
+- L'alone sopra i risultati della ricerca e il tasto «Fine» della prima volta restano in `estetica.md`.
+
 ## Riunire i tre rami (`feature/small-things`)
 
 Si fa quando `feature/undo`, `feature/small-looks` e `feature/real-apps-fixes` sono corretti e il velo di sera (`feature/dark-veil`) è in
