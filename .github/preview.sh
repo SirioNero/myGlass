@@ -5,7 +5,17 @@ app=io.github.sirionero.myglass.dev
 main=$app/io.github.sirionero.myglass.MainActivity
 out=previews
 mkdir -p $out
-ui() { python3 .github/ui.py "$@"; }
+# Now and then uiautomator fails at once, and there is nothing at all on the screen for it: then it is asked again.
+ui() {
+  local said status try
+  for try in 1 2 3; do
+    said=$(python3 .github/ui.py "$@"); status=$?
+    echo "$said"
+    [[ "$said" == *"among []" ]] || return $status
+    sleep 1
+  done
+  return $status
+}
 # Two runs of the same code are to give the same pictures, as far as the emulator lets them. The clock is put back
 # before every picture, for the widgets with the time and for the lock screen; the status bar is the one of System
 # UI's demo mode: a clock that stands still, the battery that the widgets show, the Wi-Fi, no notifications. All of it
@@ -117,6 +127,53 @@ unfold() {
   local try
   for try in 1 2 3; do reach "$1"; sleep 2; ui has "$2" && return; done
 }
+# The apps of the dock of the Home saved in $1 are those opened more, as if they had been. It is read when myGlass starts.
+opened() {
+  adb shell "run-as $app sh -c 'mkdir -p no_backup; cat > no_backup/opened.json'" <<< "$(python3 -c '
+import json, sys
+print(json.dumps({app: {"score": 9.0 - at, "at": int(sys.argv[2]) * 1000} for at, app in enumerate(json.loads(sys.argv[1])["home"]["dock"])}))' "$1" "$(adb shell date +%s)")"
+}
+# The wallpaper of another theme, as a photo among those that myGlass keeps.
+as_photo() { adb shell "run-as $app sh -c 'mkdir -p files/photos; cat > files/photos/$1.webp'" < app/src/main/assets/wallpapers/$1.webp; }
+# The search pulled down, with nothing else on the screen: as it opens, and with what some letters find. Where two others
+# are given, there are these first, for something that has only two rows.
+found() {
+  pull $1 540 900 540 1700 1500
+  if [ -n "$2" ]; then adb shell input text "$2"; shot $1-few 2; adb shell input keyevent KEYCODE_DEL KEYCODE_DEL; fi
+  adb shell input text "oro"; shot $1-found 2
+  adb shell input keyevent KEYCODE_HOME; sleep 1.5
+}
+# In a light theme, in a dark one, in the white one, whose icons are of glass, and in Monokai, where what says less is the
+# hardest to read. In the light one over a dark photo, and in the dark one over a light one: the names of the apps lie
+# there, and the writing of the bar of Android. Then the menu of an app over it, and letters and display as large as
+# Android makes them, where the pane of what is found has little room.
+focuses() {
+  local theme other before
+  before=$(adb shell cat $settings)
+  opened "$before"
+  chosen '{}'
+  for theme in light dark paper monokai; do
+    show --es theme $theme; sleep 3
+    found focus-$theme vp
+  done
+  while read -r -u 3 theme other; do
+    as_photo $other
+    chosen '{"photos": {"'$theme'": "'$other.webp'"}}'
+    show --es theme $theme; sleep 4
+    found focus-$theme-photo vp
+  done 3<<< $'light dark\ndark light'
+  chosen '{"photos": {}}'
+  show --es theme dark; sleep 3
+  swipe 540 900 540 1700 1500; sleep 2.5
+  ui hold Telefono Phone; shot focus-menu 1.5
+  adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_HOME; sleep 1.5
+  adb shell "settings put system font_scale 2.0; wm density 540"; sleep 3
+  show --es theme dark; sleep 4
+  found focus-large
+  adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
+  adb shell "run-as $app rm no_backup/opened.json"
+  chosen "$before"
+}
 looks() {
   local theme try
   python3 .github/photo.py > photo.png
@@ -184,6 +241,15 @@ print(json.dumps(json.loads(sys.argv[2]) | {"home": home}))' "$first" "$with")"
     pull $name-list 540 1500 540 500 1500
     ui tap "Cerca app e altro"; sleep 1.5; adb shell input text "ca"; shot $name-found 2
     adb shell input keyevent KEYCODE_HOME; sleep 2
+    # The search alone, which is the only one that darkens the wallpaper, behind its glass and behind the names of the apps.
+    pull $name-focus 540 900 540 1700 1500
+    adb shell input text "ca"; shot $name-focus-found 2
+    if [[ $name = turned-light* ]]; then
+      # With the menu of the first app that it has found over it.
+      swipe 170 546 170 546 4000; shot $name-focus-menu 1.5
+      adb shell input keyevent KEYCODE_BACK; sleep 1
+    fi
+    adb shell input keyevent KEYCODE_HOME; sleep 2
     show --es theme $theme --es screen edit; shot $name-edit 3
     adb shell input keyevent KEYCODE_HOME; sleep 1
     [[ $name == veil-* ]] && continue
@@ -238,11 +304,8 @@ print(json.dumps({"home": home, "iconShape": "drop"}))' "$before")"
   # On a Home that a photo has turned they go with it, as the icons beside the widget do.
   chosen '{"photos": {"paper": "one.png"}}'
   show --es theme paper; shot shape-widget-paper-dark 4
-  # And so have the apps that the search finds, and those opened more, which are over all of them when the list is pulled
-  # down to look for one: here the apps of the dock, as if they had been. It is read when myGlass starts.
-  adb shell "run-as $app sh -c 'mkdir -p no_backup; cat > no_backup/opened.json'" <<< "$(python3 -c '
-import json, sys
-print(json.dumps({app: {"score": 9.0 - at, "at": int(sys.argv[2]) * 1000} for at, app in enumerate(json.loads(sys.argv[1])["home"]["dock"])}))' "$before" "$(adb shell date +%s)")"
+  # And so have the apps that the search finds, and those opened more, which are there before anything is written.
+  opened "$before"
   chosen "$(python3 -c 'import json, sys; print(json.dumps(json.loads(sys.argv[1]) | {"iconShape": "drop", "photos": {}}))' "$before")"
   show --es theme light; sleep 2
   pull shape-most 540 900 540 1700 1500
@@ -254,7 +317,7 @@ print(json.dumps({app: {"score": 9.0 - at, "at": int(sys.argv[2]) * 1000} for at
   # before; by itself, as much as it takes to read. The frost makes the card say that it was changed (see above).
   local other
   while read -r -u 3 theme other; do
-    adb shell "run-as $app sh -c 'cat > files/photos/$other.webp'" < app/src/main/assets/wallpapers/$other.webp
+    as_photo $other
     chosen '{"photos": {"'$theme'": "'$other.webp'"}, "iconShape": "squircle", "tunings": {"'$theme'": {"clear": 0.501}}}'
     show --es theme $theme; shot read-$theme-before 4
     chosen '{"tunings": {"'$theme'": {"frost": 0.51}}}'
@@ -300,13 +363,14 @@ for theme in light dark monokai; do
 done
 weigh "the Home, after three themes"
 
-# The themes after the first three: the Home, the list of apps and Look of each, and no more, so that one added
-# tomorrow is in the pictures without making them much longer. ONLY=themes stops here.
+# The themes after the first three: the Home, the list of apps, the search and Look of each, and no more, so that one
+# added tomorrow is in the pictures without making them much longer. ONLY=themes stops here.
 others=$(ls app/src/main/assets/themes | sed -n 's/\.json$//p' | grep -vxE 'light|dark|monokai')
 for theme in $others; do
   show --es theme $theme; shot home-$theme 4
   pull library-$theme 540 1500 540 500 1500
   adb shell input keyevent KEYCODE_HOME; sleep 2
+  found focus-$theme
   show --es theme $theme --es screen look; shot look-$theme 3
   adb shell input keyevent KEYCODE_HOME; sleep 1
 done
@@ -320,7 +384,7 @@ if [ ${#row[@]} -gt 0 ]; then
   shot look-row-chosen 3
   adb shell input keyevent KEYCODE_HOME; sleep 1
 fi
-weigh "after the Home, the list of the apps and Aspetto of every other theme"
+weigh "after the Home, the list of the apps, the search and Aspetto of every other theme"
 if [ "$ONLY" = themes ]; then
   adb logcat -d -b crash > $out/crash.txt
   adb shell pidof $app > $out/alive.txt
@@ -367,6 +431,7 @@ for try in $(seq 10); do ui has "Registra 10 secondi" "Record 10 seconds" > /dev
 shot measured 2
 weigh "on the page of the measures"
 adb shell input keyevent KEYCODE_HOME; sleep 1.5
+focuses
 if [ "$ONLY" = library ]; then
   adb logcat -d -b crash > $out/crash.txt
   exit 0

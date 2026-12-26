@@ -53,11 +53,15 @@ class Backdrop(sharp: Bitmap, soft: Bitmap, val width: Int, val height: Int, val
     /** The same with nearly nothing of it left out: a small light may be right behind what is written on the veil of a Home ([veilOver]). */
     val gleams: ClosedFloatingPointRange<Float>
 
+    /** Half of it is darker than this, and half is brighter: what most of a night is like, also with a lamp in it ([darkBehind]). */
+    val half: Float
+
     init {
         val some = some(soft)
         light = (some.sumOf { luminance(it).toDouble() } / some.size).toFloat()
         lights = lights(some)
         gleams = lights(some, GLEAM)
+        half = lights(some, 2).start
     }
 
     /**

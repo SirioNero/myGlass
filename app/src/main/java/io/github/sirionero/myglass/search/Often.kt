@@ -26,3 +26,12 @@ fun Map<String, Often>.opened(key: String, time: Long): Map<String, Often> {
 /** The [count] keys opened more, among those that are still [there]. */
 fun Map<String, Often>.most(count: Int, time: Long, there: (String) -> Boolean): List<String> =
     entries.filter { there(it.key) }.sortedByDescending { it.value.now(time) }.take(count).map { it.key }
+
+/**
+ * The apps opened more that a row shows: it had [before], and they are [now]. For whom is [looking] at it they keep their
+ * places, and no other one comes in, not even for an app that is just being opened: the row only loses those that are no
+ * longer [there], and all of them once they are forgotten. A row that had none takes what comes: whoever opens the search
+ * as soon as myGlass has started finds them a moment later, and not the next time.
+ */
+fun <T> mostShown(before: List<T>, now: List<T>, looking: Boolean, there: (T) -> Boolean): List<T> =
+    if (!looking || before.isEmpty() || now.isEmpty()) now else before.filter(there)

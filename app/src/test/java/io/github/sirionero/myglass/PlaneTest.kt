@@ -259,26 +259,47 @@ class PlaneTest {
     }
 
     @Test
-    fun `what is found and marked is read on a veil as the rest of what is found, whatever is behind it`() {
+    fun `what Go opens is seen on its pane and on the wallpaper, and is no grey box where they are light`() {
+        for (theme in themes) {
+            val turned = if (theme.dark) Theme(theme, 0.75f, day) else Theme(theme, 0.2f, night)
+            for (drawn in listOf(Theme(theme), turned.home)) {
+                val pane = drawn.floating.toArgb()
+                val row = contrast(over(drawn.marked.toArgb(), pane, drawn.marked.alpha), pane)
+                assertTrue("${theme.id}: a row is at $row from its pane", if (drawn.planeIsLight) row in 1.1..1.15 else row in 1.15..1.5)
+            }
+            // An app has the ground that the names of the apps ask for, which on a photo is not that of the theme.
+            for (light in listOf(0.1f, 0.3f, 0.7f, 0.9f)) {
+                val drawn = Theme(theme, light, light..light)
+                val photo = (light * 255).roundToInt().let { (0xFF shl 24) or (it shl 16) or (it shl 8) or it }
+                val app = contrast(over(drawn.markedApp.toArgb(), photo, drawn.markedApp.alpha), photo)
+                assertTrue("${theme.id}: an app is at $app from a photo at $light", if (light > 0.5f) app in 1.05..1.15 else app in 1.15..1.5)
+                assertEquals(theme.id, drawn.markedApp, drawn.home.markedApp)
+            }
+        }
+    }
+
+    @Test
+    fun `what is said small on the row that Go opens is read, on the glass of a theme and on a veil, whatever is behind it`() {
+        fun small(drawn: Theme, pane: Int): Double {
+            val row = over(drawn.marked.toArgb(), pane, drawn.marked.alpha)
+            return contrast(over(drawn.softMarked.toArgb(), row, drawn.softMarked.alpha), row)
+        }
         for (theme in themes) for (far in listOf(0.2f, 0.4f, 0.6f, 0.8f, 1f)) for (dark in listOf(true, false)) {
             // Over a dark photo that goes as far as this, and over a light one that does: one of the two is of the side of the theme.
             val behind = if (dark) 0.05f..far else 1f - far..0.95f
             val home = Theme(theme, if (dark) 0.2f else 0.75f, behind).home
             if (home.veils == null) continue
             val photo = ((if (dark) far else 1f - far) * 255).roundToInt().let { (0xFF shl 24) or (it shl 16) or (it shl 8) or it }
-            val veil = over(home.sheet.toArgb(), photo, home.reads)
-            val row = over(home.marked.toArgb(), veil, home.marked.alpha)
-            val small = contrast(over(home.softMarked.toArgb(), row, home.softMarked.alpha), row)
-            assertTrue("${theme.id}: at $far the small line of the marked row is at $small", small >= SMALL_TEXT)
-            // In the accent where that is one that can be seen there: that of a dark theme, and not the blue of the light one.
-            val hint = home.veils!!.turned || home.accent == home.ink
-            assertEquals("${theme.id} at $far", if (hint) home.ink.copy(alpha = GlassLook.QUIET) else home.accent.copy(alpha = 0.16f), home.marked)
+            val seen = small(home, over(home.sheet.toArgb(), photo, home.reads))
+            assertTrue("${theme.id}: at $far the small line of the marked row is at $seen", seen >= SMALL_TEXT)
+            // The accent of a dark theme is one that can be seen on the veil it has over a dark photo, however bright the lights in it.
             if (dark && theme.dark) assertEquals("${theme.id} at $far", Theme(theme).accent, home.accent)
         }
-        // Where the Home isn't turned it is marked in the accent, and what is said small there is as soft as anywhere.
+        // Where the Home isn't turned as well, with less than all of the ink, and more of it than on the other rows. No row has a colour.
         for (theme in themes) Theme(theme).run {
-            assertEquals(accent.copy(alpha = 0.16f), marked)
-            assertEquals(soft, softMarked)
+            assertTrue("${theme.id}: at ${small(this, floating.toArgb())}", small(this, floating.toArgb()) >= SMALL_TEXT)
+            assertTrue(theme.id, softMarked.alpha > soft.alpha && softMarked.alpha < 1f)
+            for (drawn in listOf(marked, softMarked)) assertEquals(theme.id, ink, drawn.copy(alpha = 1f))
         }
     }
 
@@ -323,7 +344,7 @@ class PlaneTest {
             assertSame(theme.id, home, home.icons)
             assertEquals(theme.id, home.hint, home.tile)
             assertEquals(theme.id, theme.palette, home.look.palette)
-            // An old icon is on the plate it has over the wallpaper of the theme: nothing is drawn again for this.
+            // An old icon is on the plate that it has on the pages and in the menus of the theme there: one picture for both.
             assertEquals(theme.id, Theme(theme).iconPlates, home.iconPlates)
             // What covers the Home is as it was: the menus, the pages, and the colours that a widget names.
             assertSame(theme.id, drawn, home.own)
