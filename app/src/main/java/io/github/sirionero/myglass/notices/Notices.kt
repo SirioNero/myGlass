@@ -184,7 +184,7 @@ class Notices private constructor(private val context: Context) : Memory {
             extras.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE),
             extras.getCharSequence(Notification.EXTRA_TITLE),
             // Who has none is the person: what was answered from the notification is there too.
-            messages.map { Line(it.senderPerson?.name, it.text, it.timestamp, mine = it.senderPerson == null) },
+            messages.map { Line(it.senderPerson?.name, it.text, timeWritten(it.timestamp, note.time), mine = it.senderPerson == null) },
             extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES).orEmpty().toList(),
             extras.getCharSequence(Notification.EXTRA_BIG_TEXT),
             extras.getCharSequence(Notification.EXTRA_TEXT),

@@ -160,6 +160,8 @@ fun rememberSearching(
     open: (AppEntry) -> Unit,
 ): Searching {
     val context = LocalContext.current
+    val view = LocalView.current
+    val screen = LocalLifecycleOwner.current.lifecycle
     val sources = rememberSources(active)
     val list by rememberUpdatedState(apps)
     val words by rememberUpdatedState(typed)
@@ -167,8 +169,6 @@ fun rememberSearching(
     val opens by rememberUpdatedState(open)
     val reopens by rememberUpdatedState(again)
     val searching = remember(context, sources) { Searching(context, sources, { words() }) { opens(it) } }
-    val view = LocalView.current
-    val screen = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(searching) {
         snapshotFlow { list.takeIf { active() } }.collectLatest { now ->
             if (now != null) {
