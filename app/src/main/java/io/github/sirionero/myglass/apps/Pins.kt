@@ -380,11 +380,13 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
 
     /**
      * The picture that Android has for a shortcut, as it is before a theme draws it; null when it has none of its own,
-     * or one that can't be drawn. A failure when Android could not be asked at all, as for a profile that closed a
-     * moment ago or a Home that is no longer the one of the phone: that is not a shortcut without a picture, and whoever
-     * asked keeps what there was and asks again. It takes a moment, and it is asked of Android: away from the main thread.
+     * one that can't be drawn, or only the address of one (see [pictureBy]). A failure when Android could not be asked at
+     * all, as for a profile that closed a moment ago or a Home that is no longer the one of the phone: that is not a
+     * shortcut without a picture, and whoever asked keeps what there was and asks again. It takes a moment, and it is
+     * asked of Android: away from the main thread.
      */
     private fun flat(info: ShortcutInfo): Result<Flat?> {
+        if (pictureBy(info.toString()) == PictureBy.Address) return Result.success(null)
         val density = maxOf(context.resources.displayMetrics.densityDpi, DisplayMetrics.DENSITY_XXHIGH)
         val drawable = try {
             launcher.getShortcutIconDrawable(info, density)

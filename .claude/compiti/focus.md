@@ -30,7 +30,7 @@ Sei lo sviluppatore di myGlass. Leggi prima `.claude/compiti/comune.md` (regole 
   tre punti: ripetili nel resoconto, perché il direttore artistico li confermi o li cambi.
   1. L'altezza del campo è quella di `Field` (circa 46 dp, raggio 23: `ui/Kit.kt:309-334`), non i 44 di E37: il campo è
      uno solo per le due porte, ed è lo stesso `Field` delle pagine.
-  2. Il velo è scuro secondo lo SFONDO (34% di nero dove `Theme.wallpaperIsLight` è falso, 14% dove è vero:
+  2. Il velo è scuro secondo lo SFONDO (34% di nero dove `Theme.wallpaperIsLight` è falso, 8% dove è vero:
      `ui/Theme.kt:30-35`) e non secondo il tema, come è l'ombra dei menu (`theme.look.dark`, `home/TileMenu.kt:142` e
      `:189`). Sopra il velo stanno nomi scritti col colore da sfondo ("Più usate", le app trovate) e le icone della barra
      di stato, che seguono lo sfondo (`MainActivity.kt:163`): con una foto di tono opposto al tema l'ombra del tema li
@@ -172,7 +172,7 @@ Tutto quello che si vede è funzione di un numero solo, `open` dello `Sheet`, da
   dell'elenco); a `HOME_GONE` (0,25: 50 dp) non c'è più ed è fuori dalla finestra, come oggi. La "Cerca" vera è invisibile
   finché il vetro è in giro.
 - **Lo sfondo**: la parte sfocata è `open`, com'è oggi. Sopra, il velo: `open ×` 34% di nero dove le scritte sullo sfondo
-  sono chiare, 14% dove sono scure.
+  sono chiare, 8% dove sono scure.
 - **Sotto il campo**: niente fino a 0,85; da lì compare, appeso al campo (spostato in giù di quanto il campo è lontano dal
   suo posto).
 - La barra di stato resta com'è.
@@ -726,7 +726,7 @@ questi punti, e per ognuno: cosa fare, in parole che l'utente possa seguire; cos
 e nome) e cosa proveresti per primo.
 
 Tappa 1:
-1. Il velo: 34% e 14% sul suo sfondo e su una foto; il vetro in luce sopra il velo, bello o sbagliato; Carta. I nomi
+1. Il velo: 34% e 8% sul suo sfondo e su una foto; il vetro in luce sopra il velo, bello o sbagliato; Carta. I nomi
    delle app sul velo e le scritte nel riquadro con una foto di tono opposto al tema.
 2. Indietro a campo vuoto, col gesto: "appoggia il dito sul bordo e trascina senza lasciare: la ricerca resta; torna al
    bordo e lascia: tutto com'era; rifallo lasciando: si chiude una volta sola, insieme alla tastiera". E quando la
@@ -922,6 +922,59 @@ Android 17 `focus-keyboards` non è mai arrivato in fondo: se resta `not seen` s
 **Dal coordinatore, 25 dicembre, 22:10 UTC, dopo aver letto tutto il ramo unito (32af23f0) e guardato i fogli.** I tre scostamenti da
 `estetica.md` sono giusti e restano: il campo alto come gli altri campi dell'app (46 dp), il velo che dipende dallo sfondo e non dal
 tema, le app trovate ferme sopra il riquadro in due righe al più, senza «Mostra altri». Restano anche `Theme.marked` e `softMarked`
-com'è adesso. Chi corregge non tocca il `README.md`: unendo in `main` si tiene quello di `main`, e le righe del ramo (f62af8e8) tornano
+com'è adesso (poi cambiato: vedi A4, in fondo). Chi corregge non tocca il `README.md`: unendo in `main` si tiene quello di `main`, e le righe del ramo (f62af8e8) tornano
 con la 0.6.0. Nella corsa intera i gruppi `published` partono dalla versione pubblicata in quel momento: se intanto è uscita la 0.5.0,
 va bene così.
+
+**Dal coordinatore, 25 dicembre, 22:24 UTC: per chi fa la tappa 2 (il viaggio), dopo l'unione col codice della 0.5.0.** Si comincia da
+`origin/main` quando `feature/focus-next` c'è dentro; ramo `feature/focus-travel`, gemelli `-try` e `-17`. «Tappa 2: il viaggio», «Prove» e
+«Solo sul telefono» qui sopra valgono, tranne dove il codice intanto è cambiato (riletto su 32af23f0):
+
+- **I due capi non sono più dello stesso vetro.** «Cerca» è `Pane.Pill` alto 34 dp e raggio 17, col vetro della Home com'è; il campo è
+  `readable(Pane.Pill)`, che copre almeno quanto `Theme.reads`, sfoca tutto e non spinge i colori. Quindi il vetro che viaggia va anche
+  dall'uno all'altro: è quello che fa già il pannello di una cartella con `Pane.towards` (privata, in fondo a `home/OpenFolder.kt`).
+  Quella funzione si sposta accanto a `Pane`, in `glass/`, e la usano tutti e due: è il solo ritocco a `OpenFolder.kt` e a `glass/`, un
+  commit suo, e `folder-moves` deve dire gli stessi numeri di prima. Ai due capi il vetro che viaggia è identico, punto per punto, a
+  quello fermo che sostituisce: lo si guarda in una foto e lo dice un test (a 0 il `Pane` della pillola, a 1 quello del campo).
+- **La tinta e l'inchiostro sono della Home** (`OnHome { }`, che `Stage` dà già a Home ed elenco): anche il terzo figlio di `Stage` sta lì
+  dentro. Su una Home girata (Chiaro sopra una foto scura, il telefono dell'utente) i due capi coprono uguale e si muove solo la forma: è
+  la prima foto da guardare.
+- **Il campo non è alto 46 dp e basta**: cresce con le lettere del telefono, e il raggio è metà della sua altezza (`Library` la misura già,
+  `field`). La pillola ha `WordGlyph` da 16 dp, che cresce anche lui.
+- **Il buco noto da chiudere**: tirando di nuovo giù la Home entro circa 350 ms dalla chiusura la ricerca arriva senza tastiera. È il dito che
+  aspetta, descritto nel motore: il controllo lo prova, due volte di fila.
+- Quanto è scura la Home dietro la ricerca non è più un numero di `Motion` (`VEIL` e `VEIL_LIGHT` non ci sono più): lo dice `darkBehind` in
+  `glass/Cover.kt` (8% su uno sfondo chiaro; su uno scuro 34%, o 12% dove il velo della Home toglie quasi un quarto della luce che ha metà della foto,
+  `Backdrop.half`: non quanto copre). Il viaggio lo porta da 0 a
+  quello, qualunque sia. `FIELD_THERE`, `Sheet.pulled` e i pezzi di `fieldComes` e di `UnderField` per `From.Above` se ne vanno come scritto;
+  `strayTouches`, `twice`, `untaken`, `KeyboardGone` ed `Extent` restano.
+- **Altri rami toccano gli stessi file**: `feature/undo` ha la barra della Home in modifica (`EditBar`, in `HomeScreen.kt`) e
+  `feature/dark-veil` ha `Theme.home`, `Theme.veils` (diventa un `Veil?`) e `veilOver`. In `HomeScreen.kt` si tocca solo `SearchPill` e
+  quello che serve attorno a lei; in `ui/Theme.kt` niente.
+- Una sfumatura ha al più tre colori, o l'emulatore muore. Il `README.md` non si tocca. In `docs/releases/v0.6.0.md` la riga della
+  ricerca dice già che ha lo schermo per sé: si allunga di mezza frase, in tutte e due le lingue, e non se ne aggiunge un'altra.
+- Con «Rimuovi animazioni» di Android non c'è nessun viaggio: il campo è al suo posto al primo fotogramma. Un controllo lo guarda.
+
+**Dal coordinatore, 25 dicembre, 22:25 UTC: dopo il direttore artistico, per chi corregge `feature/focus-next`.** Ho guardato le sue prove a
+mano (`scratchpad/art-focus/out/`): A1–A7 si correggono come dice lui. Le scelte:
+- **A1**: se il telefono ha trovato qualcosa di suo c'è una sola app da scaricare, poi «Mostra altri»; tre righe solo quando non c'è altro. Quello
+  che uno ha viene prima di quello che potrebbe installare.
+- Insieme ad A1 e A5, perché è la stessa intestazione: **il titolo «Sul web» se ne va** (sotto c'è una riga sola, che lo dice già), e sopra il
+  gruppo che segue «Mostra altri» ci sono 8 dp invece di 20. Se nello script costa troppo, resta alla tappa 2, e lo si scrive.
+- **A2**: prima la foto che manca (Chiaro sopra il tramonto, aperta da «Cerca», con qualcosa di scritto e col menu di un'app), poi la regola:
+  8% su uno sfondo chiaro; su uno scuro 34%, o 12% dove il vetro della Home copre dal 40% in su (poi, in 9377c123: dove toglie quasi un quarto
+  della luce di metà della foto, perché una lampada nella notte vuole un velo spesso sopra una foto quasi nera). `Theme.veils` in `feature/dark-veil` diventa un
+  `Veil?`: chi unisce legge `cover`.
+- **A3**: l'icona dell'app Impostazioni del telefono, piatta, e un ingranaggio nostro dove non c'è.
+- **A4**: il velo della riga in evidenza è il 6% dove il fondo è chiaro e il 10% dove è scuro, e cambia per questo quello che era scritto qui alle
+  22:10. Il segno di quella riga è senza tessera.
+- **A7**: a 200% il campo può dire «Cerca»: nelle foto coi caratteri grandi, e solo lì, lo script non deve prendere il campo per il tasto.
+
+**E per la tappa 2 (il viaggio)**, dalle cose che ha lasciato per dopo, perché stanno negli stessi file:
+- **campo e riquadro larghi quanto il dock**: oggi sono 5 dp più stretti per lato (E2). Il viaggio arriva già alla larghezza giusta;
+- **in fondo al campo un segno alla volta**: a campo vuoto le opzioni, mentre si scrive solo la X, nello stesso punto. Chi con qualcosa di scritto
+  vuole le opzioni svuota il campo. I controlli che oggi aprono la pagina «Ricerca» coi risultati davanti la aprono a campo vuoto, o da Aspetto;
+- un grigio solo per quello che sta sul vetro: `Theme.hint` anche per le tessere dei segni (`search/Marks.kt`, `search/Results.kt`);
+- il menu di un file o di un contatto trovato: allineato al riquadro, e la riga tenuta resta accesa;
+- non si fanno: una riga sola per le due proposte (se ne vanno appena uno risponde) e un altro ordine tra «Da scaricare» e «Sul web» (si guarda sul
+  telefono se cambiano posto).
