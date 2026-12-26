@@ -28,6 +28,9 @@ private const val THROWS = "house-throws"
 /** dies when it has to do something, */
 private const val DIES = "house-dies"
 
+/** has somebody in it who uses the switches: each time that it is looked at once more its lamps are the other way round, */
+private const val LIVED = "house-lived"
+
 /** has more things than anybody reads, */
 private const val MANY = "house-many"
 
@@ -88,7 +91,7 @@ class House : ContentProvider() {
     /** One that has just let myGlass in has nothing until this. */
     private fun refresh() = Bundle().apply {
         if (context!!.letsIn) {
-            for (one in HOME) one.look()
+            for (one in HOME) one.look(switched = context!!.houseIs == LIVED)
             looked = true
             stamp = System.currentTimeMillis()
         }
@@ -97,6 +100,7 @@ class House : ContentProvider() {
 
     private fun act(id: String?, verb: String?): Bundle {
         val one = HOME.find { it.id == id }
+        Log.i("Friend", "The house is told: $verb")
         if (context!!.houseIs == DIES) Process.killProcess(Process.myPid())
         val result = if (one == null || verb !in one.takes) "not_allowed" else one.goes(verb!!)
         return Bundle().apply {
@@ -198,10 +202,11 @@ private class Something(
 
     fun row(): Array<Any?> = arrayOf(id, title, place, words, kind, state, number, unit, value, verb, opens, at, "green")
 
-    /** It is looked at once more: it gets warmer all the time, for who watches that. */
-    fun look() {
+    /** It is looked at once more: it gets warmer all the time, for who watches that. And a lamp may have been [switched] meanwhile. */
+    fun look(switched: Boolean) {
         at = System.currentTimeMillis()
         number = number?.plus(0.5)
+        if (switched && kind == "light") state = verb ?: state
     }
 
     fun goes(verb: String): String {

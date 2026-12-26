@@ -298,7 +298,8 @@ adb logcat -s Friend
 
 With `house` the person still has to let myGlass in there, and with `house-open` somebody already has. With `house-silent`,
 `house-throws`, `house-dies`, `house-many` and `house-long` it never answers, throws, dies in the middle of an action, has three
-thousand things, or texts of a million letters.
+thousand things, or texts of a million letters. With `house-lived` its lamps are the other way round after each `refresh`, as if
+somebody there had used the switches.
 
 The Preview does that by itself with `variant: release` and `only: house house-trust`: it installs the friend, signed with the
 key of the myGlass it is tried with, lets myGlass in, finds its things and runs their actions. And it installs the same app
