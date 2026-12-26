@@ -13,6 +13,11 @@ import io.github.sirionero.myglass.apps.ofOtherShapes
 import io.github.sirionero.myglass.apps.ofOtherSides
 import io.github.sirionero.myglass.apps.pinArt
 import io.github.sirionero.myglass.apps.pinKey
+import io.github.sirionero.myglass.glass.ON_DARK
+import io.github.sirionero.myglass.glass.ON_LIGHT
+import io.github.sirionero.myglass.glass.overPhoto
+import io.github.sirionero.myglass.glass.veilOver
+import io.github.sirionero.myglass.glass.veiled
 import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.IconLook
@@ -204,15 +209,25 @@ class IconsKeptTest {
     }
 
     @Test
-    fun `the plates in use are those of the themes of the day and of the night, and of a Home that a photo turns`() {
+    fun `the plates in use are those of the themes of the day and of the night, over a photo and on a Home that it turns too`() {
         val (day, night, other) = themes
-        assertEquals(setOf(day.iconPlates, day.turnedPlates), Settings(theme = "day").iconPlates(themes))
-        assertEquals(setOf(day.iconPlates, day.turnedPlates), Settings(theme = "day", day = "day", night = "night").iconPlates(themes))
+        fun GlassTheme.all() = setOf(iconPlates, overPhoto().iconPlates, turnedPlates)
+        assertTrue("a dark theme has another one over a photo", night.overPhoto().iconPlates !in setOf(night.iconPlates, night.turnedPlates))
+        assertEquals(day.all(), Settings(theme = "day").iconPlates(themes))
+        assertEquals(night.all(), Settings(theme = "night").iconPlates(themes))
+        assertEquals(day.all(), Settings(theme = "day", day = "day", night = "night").iconPlates(themes))
         val followed = Settings(theme = "other", follow = true, day = "day", night = "night")
-        assertEquals(setOf(day.iconPlates, day.turnedPlates, night.iconPlates, night.turnedPlates), followed.iconPlates(themes))
-        assertEquals(setOf(other.iconPlates, other.turnedPlates), Settings(theme = "other").iconPlates(themes))
+        assertEquals(day.all() + night.all(), followed.iconPlates(themes))
+        assertEquals(other.all(), Settings(theme = "other").iconPlates(themes))
         // The sliders make another glass of a theme, and leave it its plates.
-        assertEquals(setOf(day.iconPlates, day.turnedPlates), Settings(theme = "day", tunings = mapOf("day" to Tuning(clear = 0f, accent = "#FF0000"))).iconPlates(themes))
+        assertEquals(day.all(), Settings(theme = "day", tunings = mapOf("day" to Tuning(clear = 0f, accent = "#FF0000"))).iconPlates(themes))
+        // Those of a Home are always among them, whatever the photo and its names: or its old icons would be drawn again at every return.
+        for (theme in themes) for (names in listOf(ON_LIGHT, ON_DARK)) for (photo in listOf(0f..0.05f, 0f..1f, 0.9f..1f)) {
+            val there = Settings(theme = theme.id, shared = "photo").readable(theme, photo)
+            val turned = there.veilOver(photo, names)?.takeIf { it.turned }
+            val shown = (turned?.let { there.veiled(photo, names, it) } ?: there).iconPlates
+            assertTrue("${theme.id} over $photo: $shown", shown in theme.all())
+        }
     }
 
     /** What an icon is kept under with this shape chosen, 180 pixels wide: on glass it is cut as the glass is. */

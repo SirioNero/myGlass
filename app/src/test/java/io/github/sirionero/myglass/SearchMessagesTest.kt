@@ -91,6 +91,9 @@ class SearchMessagesTest {
         assertEquals(listOf(6L), ids("48382"))
         // As it is written in Android's list, without the prefix, and with the signs that people write in a number.
         for (typed in listOf("+390551234567", "0551234567", "055 1234567", "055 12345", "1234567")) assertEquals(typed, listOf(9L, 7L, 5L), ids(typed))
+        val without = listOf(message(1, Writer("055 1234567"), "Ci vediamo al molo"))
+        for (typed in listOf("+39 055 1234567", "00390551234567", "0551234567")) assertEquals("known without the prefix: $typed", 1, without.find(Wanted(typed), 10).size)
+        for (typed in listOf("+39 055 1234568", "390551234")) assertEquals("another one: $typed", 0, without.find(Wanted(typed), 10).size)
         assertEquals("a few digits are a year or an amount", emptyList<Long>(), ids("2345"))
         assertEquals("only by the name that the row shows", emptyList<Long>(), ids("adina"))
         assertEquals("and by what is written there, but not by the company", listOf(7L), ids("vecchio"))

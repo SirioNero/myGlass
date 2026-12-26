@@ -49,7 +49,10 @@ private fun digitsOf(number: String): String = buildString {
 class Writer(val number: String) {
     internal val key = numberKey(number)
     internal val words = wordsOf(number)
-    internal val digits = if (number.any { it.isLetter() }) "" else digitsOf(number)
+    private val digits = if (number.any { it.isLetter() }) "" else digitsOf(number)
+
+    /** Whether these are [some] of its digits; or all of them with the prefix of the country, which a number may be known without. */
+    internal fun has(some: String): Boolean = some in digits || some.length > OWN && numberKey(some) == key
 }
 
 /** A text message: what is [said] in it, when it came, and whether it is [mine], written on this phone. */
@@ -98,7 +101,7 @@ internal fun List<Message>.find(wanted: Wanted, most: Int, people: ByNumber? = n
         val one = this[i]
         val rest = left.getOrPut(one.who) {
             val name = people?.get(one.who)?.name?.words
-            if (number != null && number in one.who.digits) emptyList() else looked.starts.filterNot { looked.has(one.who.words, it) || name != null && looked.has(name, it) }
+            if (number != null && one.who.has(number)) emptyList() else looked.starts.filterNot { looked.has(one.who.words, it) || name != null && looked.has(name, it) }
         }
         if (!rest.all { looked.has(one.words, it) }) continue
         val person = people?.get(one.who)?.it

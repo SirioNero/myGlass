@@ -22,8 +22,8 @@ risparmiare: il repository è pubblico, i minuti sono gratis. Non sprecare tempo
     <quel ramo>` ed estrai con `git archive FETCH_HEAD | tar -x -C <cartella della scratchpad>`; controlla che
     `git log -1 --format=%s FETCH_HEAD` nomini il TUO commit prima di leggere. Una corsa nuova ferma quella in corso
     dello stesso ramo: per due insieme servono due rami sullo stesso commit (`<ramo>-try`). Dal 26 dicembre le foto del
-    debug sono in cinque gruppi (`themes library look turned phone`), tutte in 13 minuti, e `only` ne prende più d'uno: le
-    Home sopra una foto dell'altra parte non stanno più in `look` ma in `turned`. Vale per un ramo che ha già unito `main`.
+    debug sono in sei gruppi (`themes library look turned veiled phone`), tutte in 13 minuti, e `only` ne prende più d'uno: le
+    Home sopra una foto dell'altra parte non stanno più in `look` ma in `turned`, e quelle col velo di sera in `veiled`. Vale per un ramo che ha già unito `main`.
   - Aspetta controllando ogni 30-60 secondi, senza `sleep` lunghi in un comando solo.
 - Prima della verifica finale unisci `origin/main` nel tuo ramo, con le stesse righe in fondo al messaggio.
 - L'emulatore disegna circa un fotogramma al secondo, con le animazioni delle app spente: fluidità e movimenti NON si

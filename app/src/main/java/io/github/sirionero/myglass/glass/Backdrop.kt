@@ -11,6 +11,7 @@ import android.graphics.Rect
 import android.graphics.Shader
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.unit.IntRect
 import androidx.core.graphics.createBitmap
 import io.github.sirionero.myglass.theme.luminance
 import io.github.sirionero.myglass.ui.Keeps
@@ -24,8 +25,10 @@ import kotlin.math.roundToInt
  * The Home draws its own wallpaper instead of showing Android's, because Android doesn't let an app
  * read the pixels behind it. The blur is made once per wallpaper, so a pane costs one texture read
  * more and not a blur of its own.
+ *
+ * @param part what there is of the sharp one, of [width] by [height] pixels: all of it on a Home, less where less is shown
  */
-class Backdrop(sharp: Bitmap, soft: Bitmap, val width: Int, val height: Int) {
+class Backdrop(sharp: Bitmap, soft: Bitmap, val width: Int, val height: Int, val part: IntRect = IntRect(0, 0, width, height)) {
     /** The wallpaper of the Home. One the user blurred has fewer pixels than the screen: it is stretched over it. */
     var sharp: Bitmap = sharp
         private set
@@ -36,9 +39,9 @@ class Backdrop(sharp: Bitmap, soft: Bitmap, val width: Int, val height: Int) {
      */
     var soft: Bitmap = soft
         private set
-    var sharpShader: Shader = sharp.over()
+    var sharpShader: Shader = sharp.over(part)
         private set
-    var softShader: Shader = soft.over()
+    var softShader: Shader = soft.over(IntRect(0, 0, width, height))
         private set
 
     /** Average brightness, 0 to 1: tells what colour the names of the apps can be read in. */
@@ -47,7 +50,7 @@ class Backdrop(sharp: Bitmap, soft: Bitmap, val width: Int, val height: Int) {
     /** From how dark to how bright it is: tells how much the glass has to cover for what is on it to be read ([clearOver]). */
     val lights: ClosedFloatingPointRange<Float>
 
-    /** The same with nearly nothing of it left out: a small light may be right behind what is written on the veil of a turned Home ([veilOver]). */
+    /** The same with nearly nothing of it left out: a small light may be right behind what is written on the veil of a Home ([veilOver]). */
     val gleams: ClosedFloatingPointRange<Float>
 
     /** Half of it is darker than this, and half is brighter: what most of a night is like, also with a lamp in it ([darkBehind]). */
@@ -74,15 +77,18 @@ class Backdrop(sharp: Bitmap, soft: Bitmap, val width: Int, val height: Int) {
     fun free() {
         sharp = nothing
         soft = nothing
-        sharpShader = nothing.over()
+        sharpShader = nothing.over(part)
         softShader = sharpShader
         Glazier.forget(this)
     }
 
-    private fun Bitmap.over(): Shader = BitmapShader(this, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).also {
+    private fun Bitmap.over(part: IntRect): Shader = BitmapShader(this, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).also {
         it.filterMode = BitmapShader.FILTER_MODE_LINEAR
         it.setLocalMatrix(
-            Matrix().apply { setScale(this@Backdrop.width / width.toFloat(), this@Backdrop.height / height.toFloat()) },
+            Matrix().apply {
+                setScale(part.width / width.toFloat(), part.height / height.toFloat())
+                postTranslate(part.left.toFloat(), part.top.toFloat())
+            },
         )
     }
 }
@@ -140,8 +146,11 @@ private const val SHRINK = 8
 /**
  * Lays a wallpaper over a screen of [width] by [height], blurred and darkened as the user wants it on the Home, and
  * blurs a copy of what comes out by about [blur] pixels: the glass is over the wallpaper as it is seen.
+ *
+ * @param only what is shown of that screen, if not all of it: no more of the wallpaper is kept than that. How light it is
+ *   all of it says
  */
-fun makeBackdrop(picture: Picture, width: Int, height: Int, blur: Float): Backdrop {
+fun makeBackdrop(picture: Picture, width: Int, height: Int, blur: Float, only: IntRect? = null): Backdrop {
     val lay = picture.lay
     val haze = haze(spread(lay.blur, width.toFloat()))
     fun part(of: Int, by: Float) = (of * by).roundToInt().coerceAtLeast(1)
@@ -150,7 +159,11 @@ fun makeBackdrop(picture: Picture, width: Int, height: Int, blur: Float): Backdr
     if (lay.dark > 0f) Canvas(sharp).drawColor(Color.argb((shade(lay.dark) * 255).roundToInt(), 0, 0, 0))
     val small = cover(sharp, max(width / SHRINK, 1), max(height / SHRINK, 1))
     soften(small, max((blur / SHRINK * 0.95f).roundToInt(), 1))
-    return Backdrop(sharp.held(Keeps.Wallpaper), small.held(Keeps.Wallpaper), width, height)
+    // One that the user blurred is much smaller than the screen already.
+    if (only == null || haze != null) return Backdrop(sharp.held(Keeps.Wallpaper), small.held(Keeps.Wallpaper), width, height)
+    val shown = Bitmap.createBitmap(sharp, only.left, only.top, only.width, only.height)
+    if (shown !== sharp) sharp.recycle()
+    return Backdrop(shown.held(Keeps.Wallpaper), small.held(Keeps.Wallpaper), width, height, only)
 }
 
 private fun soften(bitmap: Bitmap, radius: Int) {

@@ -8,7 +8,6 @@ import android.app.Person
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.os.Parcel
 import android.os.Parcelable
 
@@ -21,6 +20,9 @@ private const val BANK = 6
 private const val POISON = 7
 private const val COPY = 8
 
+/** Notices that nobody wrote, all of them one group. */
+private val CROWD = 20..31
+
 /**
  * People write to the friend when a check says so, with nothing of it on the screen: what is there meanwhile stays there. Nobody
  * of these is anybody.
@@ -29,16 +31,17 @@ class Writer : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.getStringExtra(WRITES)) {
             "messages" -> context.messages()
+            "crowd" -> context.crowd()
             "poison" -> context.poison()
             "copy" -> context.copy()
-            // One of them was read, or all of them.
+            // One of them was read, or what is bad goes, before what keeps it out of sight.
             "less" -> context.notifications.cancel(ELIA)
-            "nothing" -> for (one in OLMO..COPY) context.notifications.cancel(one)
+            "cure" -> for (one in listOf(POISON) + CROWD) context.notifications.cancel(one)
         }
     }
 }
 
-/** What it is told to have written to it, or `less` and `nothing` for what goes. */
+/** What it is told to have written to it, or `less` and `cure` for what goes. */
 internal const val WRITES = "writes"
 
 private val Context.notifications: NotificationManager
@@ -77,13 +80,20 @@ private fun Context.messages() = notifications.run {
 private fun Context.copy() =
     notifications.notify(COPY, one(COPY, "A copy").setCategory(Notification.CATEGORY_MESSAGE).setContentTitle("555-0113").setContentText("Il pontile resta chiuso").build())
 
+private fun Context.crowd() = notifications.run {
+    for (id in CROWD) {
+        val notice = one(id, "A notice").setCategory(Notification.CATEGORY_STATUS).setContentTitle("Avviso").setContentText("Niente di nuovo")
+        notify(id, notice.setGroup("crowd").setGroupSummary(id == CROWD.first).setSortKey("first").build())
+    }
+}
+
 /**
- * One that has inside something that only the friend has: whoever else reads that falls, if nothing holds it. It is where the
- * messages are. Up to Android 15 Android's own shade would fall for it, again and again: there it is where nobody has to look.
+ * One whose messages are something that only the friend has: whoever else reads them falls, if nothing holds it. Android's own
+ * shade would too, again and again, but of a group it gets no more than nine ready: behind the crowd nobody looks at this one there.
  */
 private fun Context.poison() {
-    val one = one(POISON, "Poison").setStyle(chat("Ugo Prova", "Il molo è avvelenato")).build()
-    if (Build.VERSION.SDK_INT >= 36) one.extras.putParcelableArray(Notification.EXTRA_MESSAGES, arrayOf(OnlyHere())) else one.extras.putParcelable("friend.only", OnlyHere())
+    val one = one(POISON, "Poison").setGroup("crowd").setSortKey("last").setStyle(chat("Ugo Prova", "Il molo è avvelenato")).build()
+    one.extras.putParcelableArray(Notification.EXTRA_MESSAGES, arrayOf(OnlyHere()))
     notifications.notify(POISON, one)
 }
 
