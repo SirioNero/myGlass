@@ -1,5 +1,7 @@
 package io.github.sirionero.myglass.home
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -42,7 +44,26 @@ sealed class Screen(val word: String) {
  * The menu of an app, a widget or a folder, beside what was held, and where that is [from]. Its [picture] is in this place of the
  * window, and stays as it is while the rest of the screen gets darker; null for a menu of nothing that is seen.
  */
-data class Menu(val anchor: Rect, val app: AppEntry?, val tile: Tile?, val from: Origin = Origin.Page, val picture: Rect? = null)
+data class Menu(val anchor: Rect, val app: AppEntry?, val tile: Tile?, val from: Origin = Origin.Page, val picture: Rect? = null) {
+    val growth = Growth()
+}
+
+/** How much there is by now of a menu, and of the shade that comes with it, over the Home and under a widget: read only where they are drawn. */
+@Stable
+class Growth {
+    private val open = Animatable(0f)
+
+    /** An action has gone into the fingers: the menu is not seen any more, but it is there until they let go. */
+    var away by mutableStateOf(false)
+
+    /** How large the menu is, of what it will be, and how much of it is seen. */
+    val large: Float get() = 0.7f + 0.3f * open.value
+    val seen: Float get() = if (away) 0f else open.value.coerceIn(0f, 1f)
+
+    suspend fun comes() {
+        open.animateTo(1f, spring(dampingRatio = 0.72f, stiffness = 520f))
+    }
+}
 
 /**
  * A tile in the user's fingers: [at] is its corner on the screen. It changes at every step of the finger and is read only

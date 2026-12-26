@@ -742,7 +742,7 @@ private val ARC_BY_DAY = 3.dp
 private const val BY_DAY = 0.85f
 
 /** The thread around a widget with nothing behind it: how thick it is, and how much there is of it. */
-private val THREAD = 1.dp
+internal val THREAD = 1.dp
 private const val THIN = 0.22f
 
 /**

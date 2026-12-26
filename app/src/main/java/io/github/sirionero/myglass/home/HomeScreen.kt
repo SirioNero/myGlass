@@ -438,6 +438,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
             busy = { state.menu != null || state.editing || state.carried != null },
             list = { if (ready) CompositionLocalProvider(LocalLayoutDirection provides way) { Library(apps, sheet, plan.icon, shape.cols, hands) } },
         ) {
+            UnderMenu(state)
             Pages(home, settings.names, language, byKey, looks, plan, grid, framed?.id, arcs, pager, state, hands, painter, live)
             if (state.editing || framed != null) FrameEdges(frame, settings.home, { pager.currentPage.takeUnless { covered || unfold.wanted } }, framed?.id, arcs, wide)
 
