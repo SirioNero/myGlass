@@ -6554,10 +6554,23 @@ def meanwhile(line, more):
     return pictures
 
 
+def with_room(seconds):
+    """Waits, if the minute of the emulator has less than so many [seconds] left. At its end the large clock of the first
+    Home goes on by a minute, and that alone puts a picture of the Home 2 to 4 apart from one of the minute before."""
+    left = 60 - int(adb("shell", "date +%S").strip())
+    if left < seconds:
+        time.sleep(left + 1)
+
+
 def focus_unmoved():
     """Who has Android take the movements away has none of this one either: there is the button or the field in its place,
     and never something between the two. It is so in the emulator from the start. A movement would be over in half a second:
-    the phone takes the pictures by itself, from before the touch, and opens and closes the search twice."""
+    the phone takes the pictures by itself, from before the touch, and opens and closes the search twice.
+
+    The pictures of a way are measured against the first and the last of them, which are the one it comes from and the one it
+    goes to as they are then, and a way begins in a minute that has room for all of them: the clock of the Home goes on now
+    and then. Measured against a Home taken once at the beginning, on 26 December with Android 17 all the 19 pictures of the
+    Home that came after its minute had gone on were taken for something between the two."""
     off = adb("shell", "settings get global animator_duration_scale").strip()
     if not re.fullmatch(r"0(\.0*)?", off):
         raise Unseen(f"here Android has not taken the movements away: animator_duration_scale is {off}")
@@ -6569,23 +6582,30 @@ def focus_unmoved():
     search_alone(MOST_OPENED)
     open_look = take()
     home()
-    # The clock of a widget can go on by a minute meanwhile.
+    # Two pictures of the same in the same minute are as good as one. Of those on their way, with a search that moved all the
+    # same (a trial, Android 15), the nearest to the one or the other was 6 apart.
     near = 1.5
     told, between, unseen = [], [], []
     for turn in (1, 2):
-        for way, line, looks in (
+        for way, line, ends in (
             ("opens", f"input swipe {at[0]} {at[1]} {at[0]} {at[1]} 60", (closed_look, open_look)),
             ("closes", "input keyevent KEYCODE_HOME", (open_look, closed_look)),
         ):
+            # A way has some ten pictures, and forty at the most: it is over in a few seconds.
+            with_room(20)
             pictures = meanwhile(line, 8)
-            far = [tuple(apart(over_keyboard(raw), look) for look in looks) for raw in pictures]
+            looks = [over_keyboard(raw) for raw in pictures]
+            first, last = looks[0], looks[-1]
+            far = [(apart(look, first), apart(look, last)) for look in looks]
             before, after = (sum(both[which] <= near for both in far) for which in (0, 1))
             told.append(f"{way}, {before} pictures of before and {after} of after")
             for number, both in enumerate(far, 1):
                 if min(both) > near:
                     between.append((way, tuple(round(one, 1) for one in both)))
                     (OUT / f"focus-unmoved-{way}-{turn}-{number}.png").write_bytes(packed(pictures[number - 1]))
-            if not before or not after:
+            # Which of the two the first and the last are says the look of each, whatever the clock has on it: those are some
+            # 30 apart.
+            if not (apart(first, ends[0]) < apart(first, ends[1]) and apart(last, ends[1]) < apart(last, ends[0])):
                 unseen.append(way)
             if way == "opens" and not until(writing, 10):
                 raise Unseen("its button was touched, and the search did not open")
