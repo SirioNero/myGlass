@@ -23,6 +23,12 @@
             </intent-filter>
         </activity>
 
+        <!-- What has people write to it, or takes away what they wrote, while something else is on the screen. -->
+        <receiver
+            android:name=".Writer"
+            android:exported="true"
+            tools:ignore="ExportedReceiver" />
+
         <!-- Android itself lets the Home read from here the picture of a conversation, and nobody else. -->
         <provider
             android:name=".Pictures"
