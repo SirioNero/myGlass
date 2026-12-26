@@ -18,6 +18,13 @@ niente da copiare. Resta per `chore/before-0.6.0`, dopo il viaggio: il gruppo `b
 `widget-bare` e `twice`, `among`/`seen`, i file salvati dalla 0.5.0 (sul ramo `test/saved-0.5.0`, mai unito: rifarli col tag e
 aggiungere `0.5.0-home.json` da una corsa `published`), `CLAUDE.md` riletto. Poi le novità (oggi dieci punti: al più sei, con Casa e il
 viaggio) e il README; le prove finali; il ramo della versione e il link.
+**14:10 UTC**: il viaggio di «Cerca» è in `main` (56e2ef08; release intera con Android 15 e 17, 163 ok ciascuna, `crash.txt`
+vuoto; `house-real` trova già Plancia 0.1.38 «with a door»). La revisione di `v0.5.0..8ec93c40` non ha trovato niente che
+fermi la versione (979 test sul banco, i 39 di `Path` a parte; i file della 0.5.0 di `test/saved-0.5.0` passano); ora rilegge
+il viaggio. Su `among`/`seen`: l'agente del viaggio dice che coi messaggi la pagina «Ricerca» si apre anche con qualcosa di
+scritto (dalla riga di una fonte bloccata), quindi forse servono ancora: `chore/before-0.6.0` lo controlla prima di toglierli.
+Da provare sul telefono dopo l'uscita: gli 11 punti della tappa 2 di `focus.md`. Restano sul remoto `try/travel-unmoved` e
+`try/travel-unmoved-17` (prove, da non unire): solo l'utente può cancellare rami.
 
 L'utente lavora "in ultracode": più agenti insieme (strumento Workflow), ogni lavoro riletto da chi non l'ha scritto prima di
 entrare in `main`. A ogni agente si danno `.claude/compiti/comune.md` e il suo compito; le righe di attribuzione dei commit
@@ -242,8 +249,8 @@ Da chiedere all'utente (nessuna ferma i lavori: si costruisce con le scelte più
 - Focus (nessuna blocca; tra parentesi quello che si fa se non risponde): tornando da un risultato aperto, la Home o la
   ricerca com'era (la Home, come oggi); le icone dietro la ricerca nascoste o intraviste sfocate (nascoste); il campo in cima
   all'elenco delle app com'è oggi o a fuoco anche lì (com'è oggi).
-- Le password di riserva della firma di Plancia sono scritte nel suo file di build, che è pubblico: gliel'ho detto, solo
-  lui le può cambiare. Non si ricopiano da nessuna parte.
+- Una cosa della firma di Plancia, già detta all'utente: solo lui la può sistemare. Qui, in un file pubblico, non si scrive
+  quale.
 - Se si può togliere dalle istruzioni degli agenti la regola dei minuti di Actions contati (il repository è pubblico: gratis).
 - Spazio privato (`ACCESS_HIDDEN_PROFILES`); pacchetti di icone; installare gli APK trovati dalla ricerca
   (`REQUEST_INSTALL_PACKAGES`).

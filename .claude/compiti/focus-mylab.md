@@ -1,6 +1,6 @@
 # Il "focus" della ricerca di myLab, letto nel sorgente il 24 dicembre 2026
 
-myLab è un'altra applicazione dell'utente, privata: pagine web. Qui c'è solo come si comporta la sua ricerca, letto nel
+myLab è un'altra applicazione dell'utente, privata. Qui c'è solo come si comporta la sua ricerca, letto nel
 sorgente: niente codice da copiare (è un altro linguaggio), e di quell'applicazione in questo repository, che è pubblico,
 non si scrive altro.
 
