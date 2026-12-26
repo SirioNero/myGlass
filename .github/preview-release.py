@@ -6843,6 +6843,26 @@ def message_once():
     page_shut("pontile", IN_TEXTS, said)
 
 
+def notices_off():
+    """Turned off on the page of the search, Android brings the notifications to myGlass no more, though it still may, and what was
+    found in them is gone. Turned on again they are there, and Android asks nothing."""
+    look_for("molo", IN_TEXTS, IN_NOTICES, *BANK)
+    if not listening():
+        raise Unseen("what was in a notification was found, and Android does not say who brings them")
+    go(on(OPTIONS), "Cosa trova", fault=Wrong)
+    turned(IN_NOTICES, "Notices", False)
+    if not until(lambda: not listening(), 15):
+        raise Wrong("the notifications are turned off, and Android still brings them to myGlass")
+    page_shut("molo", IN_TEXTS)
+    if find(IN_NOTICES) or find(BANK[1]):
+        raise Wrong(f"the notifications are turned off, and are still found. On the screen: {words()}")
+    go(on(OPTIONS), "Cosa trova", fault=Wrong)
+    turned(IN_NOTICES, "Notices", True)
+    if not until(listening, 20):
+        raise Wrong(f"the notifications are turned on again, and Android does not bring them. In front: {front()}. On the screen: {words()}")
+    page_shut("molo", IN_NOTICES, *BANK)
+
+
 def in_memory(texts):
     """Those of these texts, all of them of plain letters, that are in what myGlass has in its memory now, once what nobody holds is
     thrown away."""
@@ -9461,6 +9481,7 @@ STEPS = [
     ("sms", "a text message is found by a word of it, once Android's question is answered; a touch opens its conversation, and Go on the keyboard does not", texts_found),
     ("notes", "a message that is in a notification is found, once myGlass is let in on Android's page, and opens where its app has it; what stands for others is no row", notices_found),
     ("messages-once", "a text message that has a notification too has one row, and is among the notifications when the text messages are off", message_once),
+    ("notes-off", "with the notifications turned off Android does not bring them to myGlass, and they are not found; turned on again they are, with no question", notices_off),
     ("messages-gone", "a minute after the search was left for another app, nothing of what people wrote is in the memory of myGlass", messages_gone),
     ("messages-taken-back", "Android takes both back while they are on the screen: their rows go, myGlass finds the rest, and says what is not allowed any more", messages_taken_back),
     ("limited", "where Android keeps myGlass from the messages the search says what can be done, and from there they can be allowed", messages_limited),
