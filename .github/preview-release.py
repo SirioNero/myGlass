@@ -4627,7 +4627,7 @@ def widget_bare():
 
     # What says how they stand comes a moment after the Home.
     until(lambda: min(map(rim, (BATTERY, TODAY, BIG_CLOCK))) >= 0.03, 20)
-    picture("widget-bare")
+    picture("widget-bare-ribbons")
     pair = rim(BATTERY), rim(TODAY)
     if min(pair) < 0.03:
         raise Wrong(f"under {TODAY} there are the ribbons of the wallpaper of Monokai: it should have a pane, and so should {BATTERY} beside it. The edge of {BATTERY} is {pair[0]:.3f} sharp, that of {TODAY} {pair[1]:.3f}")
@@ -8017,7 +8017,7 @@ def house_strangers():
         if left:
             raise Wrong(f"{'Allowed by hand, one' if by_hand else 'One'} of two apps that nobody knows has a house here: {left}. On the screen: {words()}")
         if by_hand:
-            picture("house-strangers")
+            picture("house-strangers-allowed")
         house_page()
         bring(IN_MUSIC)
         if find(IN_HOUSE):
@@ -10003,9 +10003,9 @@ def folder_mirrored():
         if not wait(small):
             raise Wrong(f"the folder that was moved is no longer there. On the screen: {words()}")
         now = icon_in(find(small))
-        snap("folder-mirrored")
+        snap("folder-mirrored-down")
         if abs(now[0] - x) > wide // 2:
-            raise Wrong(f"in a language written from the right a folder was let go at {x}, and it is at {now[0]}: see folder-mirrored.png")
+            raise Wrong(f"in a language written from the right a folder was let go at {x}, and it is at {now[0]}: see folder-mirrored-down.png")
         with moving(10):
             touch("tap", *now)
             for shot in (1, 2):
@@ -12396,21 +12396,25 @@ def grouped():
 
 def twice():
     """The names that this script gives to two things. Two branches that add the same one join without a conflict, and the
-    thing further down is there for both: the check that means the other one breaks, in a group that nobody may have run."""
-    given = []
-    for part in ast.parse(Path(__file__).read_text()).body:
+    thing further down is there for both: the check that means the other one breaks, in a group that nobody may have run.
+    And a picture that has the name of a check: the one taken at the end of every check goes over it."""
+    given, script = [], ast.parse(Path(__file__).read_text())
+    for part in script.body:
         if isinstance(part, (ast.FunctionDef, ast.ClassDef)):
             given.append(part.name)
         elif isinstance(part, ast.Assign):
             given += [name.id for target in part.targets for name in ast.walk(target) if isinstance(name, ast.Name)]
-    return sorted({name for name in given if given.count(name) > 1})
+    checks = {name for _, steps in grouped().values() for name, _, _ in steps}
+    taken = {call.args[0].value for call in ast.walk(script) if isinstance(call, ast.Call) and getattr(call.func, "id", None) in ("picture", "snap")
+             and call.args and isinstance(call.args[0], ast.Constant)}
+    return sorted({name for name in given if given.count(name) > 1} | checks & taken)
 
 
 def asked(names):
     """For the workflow, which gives an emulator to each: the groups with these names, or all of them but those that run only
     when they are named."""
     if twice():
-        print(f"::error title=preview-release.py::The script gives one name to two things: {', '.join(twice())}", file=sys.stderr)
+        print(f"::error title=preview-release.py::The script gives one name to two things, or to a picture and a check: {', '.join(twice())}", file=sys.stderr)
         sys.exit(1)
     known = list(grouped())
     lost_names = [name for name in BY_NAME if name not in known]

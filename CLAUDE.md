@@ -1350,12 +1350,12 @@ Difetti noti:
       Misure registra mentre l'elenco delle app si apre e se ne va: la Home non si ricompone e non nasce nessuno shader),
       `widget-bare` (sullo sfondo di Monokai, il solo dei nove che nella prima Home chiede una lastra, con una Home scritta
       a mano in `settings.json`: sopra i nastri colorati la Batteria e Oggi, affiancati, ce l'hanno tutti e due perché ne ha
-      bisogno Oggi, e alla Batteria resta mentre un dito tiene Oggi, foto `widget-bare-held.png`; ce l'ha l'orologio grande
-      tre righe più in basso del suo posto, con le parti 16 dp più dentro. In una pagina sua, al suo posto, l'orologio non
-      l'ha e comincia sulla linea della prima colonna di icone; in un'altra una Batteria sola, dov'era con Oggi accanto,
-      nemmeno. La lastra si riconosce dal bordo: il salto di luce più netto tra due punti vicini, `rim`. Mentre Oggi è in mano
-      no, perché la Home è in modifica e lì anche un widget nudo ha un filo: si guarda che dentro la luce sia la stessa,
-      `light_in`),
+      bisogno Oggi (foto `widget-bare-ribbons.png`), e alla Batteria resta mentre un dito tiene Oggi, `widget-bare-held.png`;
+      ce l'ha l'orologio grande tre righe più in basso del suo posto, con le parti 16 dp più dentro. In una pagina sua, al
+      suo posto, l'orologio non l'ha e comincia sulla linea della prima colonna di icone; in un'altra una Batteria sola,
+      dov'era con Oggi accanto, nemmeno. La lastra si riconosce dal bordo: il salto di luce più netto tra due punti vicini,
+      `rim`. Mentre Oggi è in mano no, perché la Home è in modifica e lì anche un widget nudo ha un filo: si guarda che
+      dentro la luce sia la stessa, `light_in`),
       `widget-glass` (il menu della Batteria le toglie il vetro, che un force-stop non riporta, e glielo rimette; quello di
       Oggi accanto resta: foto del menu e della Home dopo), `widget-ground` (nell'editor l'orologio grande ha «Solo se
       serve» tra gli sfondi, con sotto cosa vuol dire, ed è disegnato senza lastra, foto `widget-ground-editor.png`; con
@@ -1861,10 +1861,11 @@ Difetti noti:
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è
     `FAIL`, `raise Unseen` è `not seen`, il testo che restituisce va accanto all'esito), la sua riga in `STEPS` sotto
     quel gruppo e il suo nome qui sopra. Un nome dato a due cose dello script ferma la corsa prima che cominci, e dice
-    quale (`twice`): due rami che ne aggiungono uno uguale si uniscono senza conflitto, e vale solo l'ultimo. Può contare su quello che i controlli prima di lui hanno lasciato in quel
-    gruppo, mai su un altro gruppo. Se nessuno ha posto, una riga `group("nome", OPENED)` ne comincia uno nuovo
-    (`OPENED`: myGlass aperta la prima volta e Aspetto chiuso; `A_GUEST`: un widget di un'altra app sulla Home; `A_FRIEND`:
-    l'amica installata, con le sue conversazioni; `A_HOUSE`: con la sua casa, già accesa):
+    quale (`twice`): due rami che ne aggiungono uno uguale si uniscono senza conflitto, e vale solo l'ultimo. Così una foto
+    chiamata come un controllo: quella della fine del controllo le va sopra. Può contare su quello che i controlli prima di
+    lui hanno lasciato in quel gruppo, mai su un altro gruppo. Se nessuno ha posto, una riga `group("nome", OPENED)` ne
+    comincia uno nuovo (`OPENED`: myGlass aperta la prima volta e Aspetto chiuso; `A_GUEST`: un widget di un'altra app
+    sulla Home; `A_FRIEND`: l'amica installata, con le sue conversazioni; `A_HOUSE`: con la sua casa, già accesa):
     costa un emulatore, non tempo. Mentre ci si lavora si lancia solo quel gruppo; tutta la corsa una volta, alla
     fine.
   - **Un'impostazione nuova** va anche in `CHOSEN` di `preview-release.py`, con un valore diverso da quello di
