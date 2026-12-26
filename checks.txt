@@ -1,0 +1,5 @@
+ok        true-on: the true door of Plancia lets myGlass in, and what is behind it is found and kept up to date. it said 23.5 °C, and 24.5 °C 34 s later
+ok        true-act: what it lets myGlass do is done, and said; what may open the house has no button. the door was told 8 things, and asked 44 times
+ok        true-again-lost: as it was: turned off and on again with something written under the page, its things are lost. asked for hello, things
+ok        true-again: as it is now: they are found. asked for hello, things, hello, things
+ok        true-quiet: and nothing of that is in the log, nor in the files of myGlass. 1409 lines of myGlass, and none has any of 11 words; nor any of its 6 files

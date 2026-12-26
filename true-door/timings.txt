@@ -1,0 +1,11 @@
+true-door
+     88 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     14 s  before its checks, myGlass is started for the first time, and Aspetto closed
+    148 s  true-on
+    285 s  true-act
+     47 s  true-again-lost
+     34 s  true-again
+      4 s  true-quiet
+      3 s  the logs, at the end
+    561 s  all of true-door: 639 s before the 1200 s after which no other check starts
