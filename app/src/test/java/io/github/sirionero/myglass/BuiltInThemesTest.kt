@@ -131,21 +131,12 @@ class BuiltInThemesTest {
     }
 
     /**
-     * What the old icons lie on, which can't be cut to the shape of the others. On a dark Home a white plate is the brightest
-     * thing there is, and one as dark as the wallpaper is not seen; on a light one it is as white as the icons of most apps.
-     * The pane of an open folder hides as much of a dark Home as a page: a plate of that colour leaves an old icon its thread alone.
+     * Which of their two plates the old icons, which can't be cut to the shape of the others, try first: the pale one in a light theme,
+     * the deep one in a dark one. What colour they are is the icon's, and no theme says it.
      */
     @Test
-    fun `the plate of the old icons is seen, and in a dark theme it doesn't shine`() {
-        for (theme in sound) {
-            val plate = theme.iconPlates.usual
-            val asked = "${theme.id}: the plate of the old icons is ${argbToHex(plate)}"
-            if (theme.dark) assertTrue("$asked, as bright as ${luminance(plate)}, and it takes $PLATE", luminance(plate) in PLATE)
-            else assertTrue("$asked, and in a light theme it is white", luminance(plate) > 0.95f)
-            val folder = over(theme.sheet, 0xFF000000.toInt(), GlassLook.PLANE)
-            val apart = contrast(plate, folder)
-            if (theme.dark) assertTrue("$asked, $apart to 1 from an open folder, ${argbToHex(folder)}, and it takes $TOLD", apart >= TOLD)
-        }
+    fun `the old icons try their pale plate first in a light theme, and their deep one in a dark one`() {
+        for (theme in sound) assertEquals("${theme.id}: the side of the plate that its old icons try first", !theme.dark, theme.iconPlates.light)
     }
 
     /**
@@ -186,12 +177,6 @@ class BuiltInThemesTest {
 
         /** How light the plane of a dark theme can be, from 0 to 1. */
         const val NIGHT = 0.12f
-
-        /** How bright the plate of the old icons is in a dark theme, from 0 to 1. */
-        val PLATE = 0.12f..0.30f
-
-        /** How much that plate stands out from the pane of an open folder: two tones that lie side by side, and nothing to read. */
-        const val TOLD = 1.1
 
         /** One colour over another, covering so much of it, as the screen mixes them. */
         fun over(top: Int, under: Int, cover: Float): Int = listOf(16, 8, 0).fold(0xFF shl 24) { all, shift ->

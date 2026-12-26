@@ -113,7 +113,11 @@ data class GlassTheme(
     val icons: IconLook = IconLook.Colour,
     /** What glass icons are drawn with. */
     val iconInk: IconInk = IconInk.Ink,
-    /** What the old icons lie on, which are pictures with an outline of their own. Null for a colour that goes with the glass ([iconPlates]). */
+    /**
+     * Which of their two plates the old icons try first, by whether this colour is light: what they lie on is their own, of the
+     * colour of their drawing ([ownPlates]). Null for the side of the theme ([iconPlates]). The themes of myGlass don't say it; a
+     * file made for a myGlass of before may.
+     */
     @SerialName("plate") val iconPlate: String? = null,
     val glass: GlassLook = GlassLook(),
 ) {
