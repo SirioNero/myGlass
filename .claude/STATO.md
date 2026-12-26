@@ -25,7 +25,7 @@ il viaggio. Su `among`/`seen`: l'agente del viaggio dice che coi messaggi la pag
 scritto (dalla riga di una fonte bloccata), quindi forse servono ancora: `chore/before-0.6.0` lo controlla prima di toglierli.
 Da provare sul telefono dopo l'uscita: gli 11 punti della tappa 2 di `focus.md`. Restano sul remoto `try/travel-unmoved` e
 `try/travel-unmoved-17` (prove, da non unire): solo l'utente può cancellare rami.
-**15:45 UTC**: `chore/before-0.6.0` è in `main` (14f4801d): il gruppo `browser` (Cromite, provato con 15 e 17), una caduta nel
+**15:05 UTC**: `chore/before-0.6.0` è in `main` (14f4801d): il gruppo `browser` (Cromite, provato con 15 e 17), una caduta nel
 debug fa rosso il gruppo, `widget-bare` e `twice`, i file salvati della 0.5.0 (rifatti, identici a quelli di `test/saved-0.5.0`,
 con `0.5.0-home.json`), «Sul web» col titolo sotto altri risultati (dal direttore artistico), il tasto della casa su `Theme.hint` e tre
 controlli negativi che aspettano prima una riga (dalla revisione del viaggio), `CLAUDE.md` riletto. `among`/`seen` restano. Le note e il
@@ -33,6 +33,35 @@ README sono su `docs/notes-0.6.0` (fase 1; le foto dopo le corse finali). Il dir
 dell'emulatore che diventa una tessera bianca resta com'è, per dopo (`estetica.md`, 47). Da decidere dopo la 0.6.0: con Android 15
 `sources-seen` (743 s) e `house-trust` (728 s) passano i 12 minuti di `ROOM`; i gemelli `chore/before-0.6.0-b17` e quelli del viaggio
 si possono cancellare (solo l'utente).
+
+**16:20 UTC, la 0.6.0 è pronta**. Le prove finali su `d303645c` sono passate:
+- release con Android 15, 177 ok, `crash.txt` vuoto (`ci/preview-main`);
+- release con Android 17, 173 ok e 4 not seen: `browser`, perché sul runner il pacchetto dell'emulatore era rotto, e `focus-scrolls`,
+  dove il dito scendeva 9 ms dopo le lettere, prima delle righe. Rifatti su `try/recheck-0.6.0`: ok;
+- debug verde, 311 foto;
+- dalla 0.4.0 con Android 17 (`try/published-0.4.0`): 7 ok.
+
+Le misure contro la 0.5.0 sono meglio o entro il 5%; l'APK è più grande per il codice nuovo (debug +3,3%). Con Android 15 la memoria
+nativa sale di 11-12 MB subito dopo la prima apertura di Aspetto (viene dalle schede dei temi con la prima Home), poi è uguale o più
+bassa della 0.5.0; con la 17 no. La causa si cerca dopo, con un dump dell'heap nativo.
+
+Il direttore artistico: niente che fermi la versione; `estetica.md` 51-52. Note e README sono in `main` (45c3e6ee).
+`release/v0.6.0` = 79b1abfd, cioè `main` 8525beb8 più `versionName`. Girano la Release a mano e `start published published-photo`
+con 15 e con 17 (gemello `release-check/0.6.0-b17`).
+
+Dopo la pubblicazione:
+- `check-release.sh v0.6.0`;
+- `release/v0.6.0` in `main`;
+- `published published-photo` su `main`;
+- `saved.sh v0.6.0` su un ramo suo.
+
+Per dopo:
+- il controllo `focus-scrolls` aspetti le righe prima del dito;
+- `apps-widgets` e `apps-sizes` passano anche loro i 720 s di `ROOM`;
+- nei `crash-others` di quei due c'è sempre un NPE del Calendario AOSP dell'emulatore: non è myGlass.
+
+Rami da cancellare (solo l'utente): `try/published-0.4.0`, `try/recheck-0.6.0`, `release-check/0.6.0-b17`, `release-check/0.6.0-dbg`,
+`chore/before-0.6.0`, `chore/before-0.6.0-b17`, `docs/notes-0.6.0`, e i loro `ci/preview-…`.
 
 L'utente lavora "in ultracode": più agenti insieme (strumento Workflow), ogni lavoro riletto da chi non l'ha scritto prima di
 entrare in `main`. A ogni agente si danno `.claude/compiti/comune.md` e il suo compito; le righe di attribuzione dei commit
