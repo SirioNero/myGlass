@@ -10128,6 +10128,205 @@ def real_asks():
     return "; ".join(said_so)
 
 
+# The pictures of the sheets that the art director looks at: the same Home, with real apps, as somebody has it who chose the
+# light theme with a dark photo behind it, in the evening when the theme follows the phone, and without a photo.
+SHEET_LOOKS = {"day": ("light", "night.png"), "evening": ("dark", "night.png"), "light": ("light", None)}
+SHEET_GUESTS = (
+    ("ws.xsoh.etar", "CalendarAppWidgetProvider", 0, 0, 0, 4, 2),
+    ("com.darshancomputing.BatteryIndicatorPro", "BatteryInfoAppWidgetProvider", 0, 0, 2, 1, 1),
+)
+
+
+def sheet_home():
+    """The Home of the sheets: a first page as on a new phone, with real apps; a second one with two widgets of other apps, one
+    of ours, a folder and old icons."""
+    global REAL_WIDGETS
+    first = settings()
+    now = int(adb("shell", "date +%s"))
+    calendars = "content://com.android.calendar/calendars"
+    adb("shell", f"content insert --uri '{calendars}?caller_is_syncadapter=true&account_name=Prova&account_type=LOCAL' --bind account_name:s:Prova --bind account_type:s:LOCAL"
+        " --bind name:s:Prova --bind calendar_displayName:s:Prova --bind calendar_color:i:-16739862 --bind calendar_access_level:i:700 --bind ownerAccount:s:Prova"
+        " --bind visible:i:1 --bind sync_events:i:1")
+    one = re.search(r"_id=(\d+)", adb("shell", f"content query --uri {calendars} --projection _id"))
+    for title, hours in APPOINTMENTS if one else ():
+        begins_at = (now // 3600 + hours) * 3600
+        adb("shell", f"content insert --uri content://com.android.calendar/events --bind calendar_id:i:{one[1]} --bind title:s:{shlex.quote(title)}"
+            f" --bind dtstart:l:{begins_at * 1000} --bind dtend:l:{(begins_at + 3600) * 1000} --bind eventTimezone:s:Europe/Rome")
+    REAL_WIDGETS = SHEET_GUESTS
+    print(real_put(), guest["none"], flush=True)
+    theirs = [{**tile, "page": 1} for tile in guest["placed"]["tiles"]]
+    has = real_icons()
+    icon = lambda package: has[package][0]
+    tiles = [dict(tile) for tile in first["home"]["tiles"] if not tile.get("page")]
+    for tile, package in zip((tile for tile in tiles if tile.get("app")), (package for package in REAL_FIRST if package in has)):
+        tile["app"] = icon(package)
+    old = [icon(package) for package, *_ in real_apps.OLD if package in has]
+    new = [icon(package) for package, *_ in real_apps.NEW if package in has and package not in REAL_FIRST]
+    battery = named_tile(BATTERY, first)
+    second = theirs + [{**battery, "id": "sheet-battery", "page": 1, "col": 1, "row": 2, "w": 2, "h": 2}]
+    second += [{"id": "sheet-folder", "page": 1, "col": 3, "row": 2, "folder": {"apps": [app for pair in zip(old[:5], new[:5]) for app in pair], "name": "Insieme"}}]
+    free = [(0, 3), (3, 3)] + [(col, row) for row in (4, 5) for col in range(4)]
+    second += [{"id": f"sheet-{number}", "page": 1, "col": col, "row": row, "app": app} for number, (app, (col, row)) in enumerate(zip(old[:7] + new[:3], free))]
+    # The rows of a page are of that Home: what doesn't fit in it would go elsewhere.
+    return first, first["home"] | {"tiles": tiles + second, "dock": real_dock(has)}
+
+
+def sheet(look):
+    """All the pictures of the sheets under one look, each under a name of its own; what could not be reached is said at the end."""
+    first, laid_out = sheet_home()
+    id, photo = SHEET_LOOKS[look]
+    start_with({**first, "theme": id, "photo": photo, "home": laid_out})
+    lost, taken = [], []
+
+    def shot(name, fast=False):
+        (snap if fast else picture)(f"sheet-{look}-{name}")
+        taken.append(name)
+
+    def part(name, do):
+        """One thing after the other: what one of them could not do is no reason to leave out the next ones."""
+        try:
+            do()
+        except (Unseen, Wrong) as why:
+            snap(f"sheet-{look}-{name}-lost", 3)
+            lost.append(f"{name}: {why}")
+        for _ in range(3):
+            if find("Cerca") and not find("Fine"):
+                return
+            touch("keyevent", "KEYCODE_HOME")
+            on_screen(lambda: find("Cerca"), 8)
+
+    def second():
+        home()
+        y = centre(find("Cerca"))[1]
+        with no_hold():
+            go(lambda: touch("swipe", 960, y, 120, y, 1500), said("Insieme", 10))
+
+    def front_page():
+        home()
+        time.sleep(6)
+        shot("home-1")
+
+    def second_one():
+        second()
+        time.sleep(4)
+        shot("home-2")
+
+    def icon_menu():
+        home()
+        name = next(name for name, _ in in_cells() if name in ("Open Camera", "AntennaPod"))
+        app_actions(name)
+        time.sleep(2)
+        shot("menu-icon")
+        touch("keyevent", "KEYCODE_BACK")
+
+    def guest_box(end):
+        """Where a widget of another app lies: the tile of its page, by the cells that it has."""
+        tile = next(tile for tile in laid_out["tiles"] if tile.get("guest", {}).get("provider", "").split("#")[0].endswith(end))
+        things = [tuple(box) for node in ui.dump() for box in [list(map(int, re.findall(r"\d+", node.get("bounds", ""))))] if len(box) == 4 and node.get("package") == tile["guest"]["provider"].split("/")[0]]
+        if not things:
+            raise Unseen(f"nothing of {end} is drawn. On the screen: {words()}")
+        return max(things, key=lambda box: (box[2] - box[0]) * (box[3] - box[1]))
+
+    def guest_menu():
+        second()
+        box = guest_box("CalendarAppWidgetProvider")
+        for _ in range(2):
+            touch("swipe", *centre(box) * 2, 900)
+            if wait("Rimuovi dalla Home", within=12):
+                break
+        else:
+            raise Unseen(f"the menu of the calendar did not come. On the screen: {words()}")
+        shot("menu-guest")
+        touch("keyevent", "KEYCODE_BACK")
+
+    def frames():
+        second()
+        ours, theirs = find(BATTERY), guest_box("CalendarAppWidgetProvider")
+        edit()
+        shot("edit")
+        for name, box in ("ours", ours), ("theirs", theirs):
+            touch("swipe", *centre(box) * 2, 60)
+            time.sleep(3)
+            shot(f"edit-{name}")
+
+    def folder():
+        second()
+        with no_hold():
+            go(on(said("Insieme", 10)), "Insieme")
+        time.sleep(2)
+        shot("folder")
+
+    def search_():
+        home()
+        go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+        until(writing, 8)
+        time.sleep(2)
+        shot("search-empty")
+        type_in("no")
+        time.sleep(4)
+        shot("search-found", fast=True)
+        touch("keyevent", "KEYCODE_HOME")
+        on_screen(lambda: find("Cerca"), 12)
+        app_list()
+        time.sleep(3)
+        shot("list")
+
+    def aspetto():
+        home()
+        look_page()
+        for number in range(1, 10):
+            shot(f"look-{number}")
+            before = screen()
+            touch("swipe", 540, 2000, 540, 500, 1500)
+            time.sleep(1.5)
+            if screen() == before:
+                break
+
+    def widgets_page():
+        home()
+        edit()
+        go(lambda: tap("Widget"), "Nuovo widget", GUESTS)
+        time.sleep(2)
+        for number in range(1, 5):
+            shot(f"widgets-ours-{number}")
+            before = screen()
+            touch("swipe", 540, 2000, 540, 500, 1500)
+            time.sleep(1.5)
+            if screen() == before:
+                break
+        touch("keyevent", "KEYCODE_HOME")
+        home()
+        to_offers()
+        time.sleep(2)
+        shot("widgets-theirs-1")
+        for name in ("Auxio", "Calendario", "Calendar"):
+            if find(name) and centre(find(name))[1] < 2200:
+                tap(name)
+                time.sleep(3)
+        shot("widgets-theirs-2")
+        for number in range(3, 6):
+            touch("swipe", 540, 2000, 540, 700, 1500)
+            time.sleep(1.5)
+            for name in ("Etar", "Notally", "Meteo", "OI Tasks", "OpenTasks", "Tasks", "Todo Agenda", "Vanilla Music"):
+                if find(name) and 300 < centre(find(name))[1] < 1700:
+                    tap(name)
+                    time.sleep(3)
+                    break
+            shot(f"widgets-theirs-{number}")
+
+    look_page = globals()["look"]
+    try:
+        for name, do in (("home", front_page), ("second", second_one), ("icon-menu", icon_menu), ("guest-menu", guest_menu), ("frames", frames), ("folder", folder), ("search", search_),
+                         ("look", aspetto), ("widgets", widgets_page)):
+            part(name, do)
+    finally:
+        start_with(first)
+        home()
+    if lost:
+        raise Unseen(f"{len(taken)} pictures; {'; '.join(lost)}")
+    return f"{len(taken)} pictures: {', '.join(taken)}"
+
+
 def group(name, *ready):
     """Where a group begins in STEPS: its name, and what gets a newly installed myGlass ready for its checks."""
     return name, ready
@@ -10145,7 +10344,7 @@ FROM_PUBLISHED = "the version that is published is installed, used, and made the
 OVER_A_PHOTO = "the version that is published is installed, made the Home of the phone, and used with a dark photo behind its light theme", published_over_a_photo
 
 # These want something from the network, and a whole run leaves them out: they run when they are named.
-BY_NAME = "apps", "apps-menus", "apps-widgets", "apps-sizes", "apps-offers"
+BY_NAME = "apps", "apps-menus", "apps-widgets", "apps-sizes", "apps-offers", "apps-sheet-day", "apps-sheet-evening", "apps-sheet-light"
 
 # The checks, in the order of checks.txt, cut into groups. A group is the checks from its line to the line of the next
 # group, on an emulator of its own: a check can count on what the checks before it in its group left, and on nothing
@@ -10359,6 +10558,12 @@ STEPS = [
     group("apps-offers", OPENED, REAL_APPS),
     ("apps-offers", "pictures of the page of the widgets with all that they offer", real_offers),
     ("apps-asks", "one of them asks for its widget on the Home, another for a shortcut", real_asks),
+    group("apps-sheet-day", OPENED, REAL_APPS),
+    ("sheet-day", "pictures of a Home with real apps, for the sheets", lambda: sheet("day")),
+    group("apps-sheet-evening", OPENED, REAL_APPS),
+    ("sheet-evening", "pictures of a Home with real apps, for the sheets", lambda: sheet("evening")),
+    group("apps-sheet-light", OPENED, REAL_APPS),
+    ("sheet-light", "pictures of a Home with real apps, for the sheets", lambda: sheet("light")),
 ]
 
 
