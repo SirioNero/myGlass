@@ -489,6 +489,26 @@ class SheetTest {
     }
 
     @Test
+    fun `who takes the search away is a finger that brings it down, and not one that goes up as it arrives`() {
+        // The keyboard leaves with the first, and not with the other.
+        for (after in listOf(1, 20, 40, 60, 200)) with(Bench()) {
+            sheet.away = away
+            sheet.open(true)
+            repeat(after) { frame() }
+            sheet.take()
+            assertFalse("$after: only held", sheet.lowered)
+            repeat(4) { sheet.drag(-8f) }
+            assertFalse("$after: it goes up with it, or alone", sheet.lowered)
+            sheet.drag(2f)
+            assertTrue("$after: and down", sheet.lowered)
+            sheet.letGo(0f)
+            settle()
+            sheet.take()
+            assertFalse("$after: another finger has not done it yet", sheet.lowered)
+        }
+    }
+
+    @Test
     fun `the search is pulled away point by point along its own way, and the way of the finger decides`() {
         for ((far, stays) in listOf(40f to true, 190f to true, 210f to false, 800f to false, 1380f to false)) with(search()) {
             sheet.take()

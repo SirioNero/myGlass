@@ -152,6 +152,13 @@ class Sheet(
     var held by mutableStateOf(false)
         private set
 
+    /**
+     * That finger has brought it down, even a little: it is taking it away. One that goes up is not, also with a search that has
+     * not quite arrived, the last of whose way nobody sees.
+     */
+    var lowered by mutableStateOf(false)
+        private set
+
     /** Opened to search: the keyboard comes with it. */
     var typing by mutableStateOf(false)
         private set
@@ -210,6 +217,7 @@ class Sheet(
         moving?.cancel()
         speed = 0f
         held = true
+        lowered = false
         only = if (open <= 0f) null else from
         if (only == null) far = away
         told = wanted
@@ -228,6 +236,7 @@ class Sheet(
         // From the closed Home, where it can still change its mind.
         if (only == null) focus = open > 0f && from == From.Above
         out = out || open > 0f
+        if (from == From.Below && open < before.open) lowered = true
         tell(left > 0.5f)
         return along(to, rise) - along(before, rise)
     }
