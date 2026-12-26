@@ -3,8 +3,9 @@
 Repository: SirioNero/myGlass, PUBBLICO, clone in /home/user/myglass: non ci lavorare. Lavora in un clone leggero tuo nella
 scratchpad (`git clone --filter=blob:none --single-branch --branch main https://github.com/SirioNero/myGlass <scratchpad>/<nome>/myglass`):
 un worktree dato dalla sessione può essere di un altro repository. Mai tutti i rami `ci/preview-*`: riempiono il disco.
-Leggi `CLAUDE.md` e il file del tuo ruolo in `.claude/agents/` e seguili. Dove si parla di minuti di Actions da
-risparmiare: il repository è pubblico, i minuti sono gratis. Non sprecare tempo, ma prova quello che serve.
+Leggi `CLAUDE.md` e il file del tuo ruolo in `.claude/agents/` e seguili. I minuti di Actions non si contano: il
+repository è pubblico, le corse sono gratis, e il 26 dicembre 2026 l'utente ha detto di non contarli. Prova quello che
+serve, anche più gruppi o più corse insieme; non lanciare corse che non dicono niente di nuovo.
 
 - Niente root, ADB sul telefono dell'utente, Shizuku. Niente permesso INTERNET, tranne per i risultati del web chiesti con un
   tocco (`search/Web*`, decisione dell'utente del 26 dicembre 2026): nessun'altra parte di myGlass usa la rete. Niente dipendenze nuove (nemmeno di

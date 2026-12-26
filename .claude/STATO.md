@@ -297,7 +297,8 @@ Da chiedere all'utente (nessuna ferma i lavori: si costruisce con le scelte più
   all'elenco delle app com'è oggi o a fuoco anche lì (com'è oggi).
 - Una cosa della firma di Plancia, già detta all'utente: solo lui la può sistemare. Qui, in un file pubblico, non si scrive
   quale.
-- Se si può togliere dalle istruzioni degli agenti la regola dei minuti di Actions contati (il repository è pubblico: gratis).
+- Chiesto e deciso il 26 dicembre 2026: i minuti di Actions non si contano più (il repository è pubblico: gratis). L'utente ha
+  detto «si»; le istruzioni degli agenti lo dicono.
 - Spazio privato (`ACCESS_HIDDEN_PROFILES`); pacchetti di icone; installare gli APK trovati dalla ricerca
   (`REQUEST_INSTALL_PACKAGES`).
 
