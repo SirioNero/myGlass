@@ -491,7 +491,12 @@ class SearchListsTest {
         assertEquals("the web is not of the phone", 3, listOf(Group.Web, Group.Downloads).few(Group.Downloads))
         assertEquals("who came late is under them, and moves nothing", 3, (web + Group.People).few(Group.Downloads))
         // The others have as many whatever is there.
-        for (one in Group.entries - Group.Downloads - Group.Sms - Group.Notices) for (over in listOf(emptyList(), listOf(Group.Apps))) assertEquals("$one", 3, (over + one).few(one))
+        for (one in Group.entries - Group.Downloads - Group.Sms - Group.Notices - Group.Web) for (over in listOf(emptyList(), listOf(Group.Apps))) assertEquals("$one", 3, (over + one).few(one))
+    }
+
+    @Test
+    fun `of the web there is the browser of the phone, and the others for who asks for them`() {
+        for (over in listOf(emptyList(), listOf(Group.Apps), listOf(Group.Downloads))) assertEquals(1, (over + Group.Web + Group.Stores).few(Group.Web))
     }
 
     @Test
@@ -637,7 +642,7 @@ class SearchListsTest {
 
     @Test
     fun `a source that is not written, or that nobody knows, turns nothing on`() {
-        val first = listOf(Group.Sums, Group.Apps, Group.Actions, Group.Chats, Group.Pages, Group.Downloads, Group.Web, Group.Stores)
+        val first = listOf(Group.Sums, Group.Apps, Group.Actions, Group.Chats, Group.Pages, Group.Downloads, Group.Web, Group.Stores, Group.FromWeb)
         // One by one: a new group has to be in this list too, or it is off.
         assertEquals(first, on(Choices()))
         // Older versions wrote only what somebody had changed, and a newer one may have groups that are not here.

@@ -32,13 +32,17 @@ import io.github.sirionero.myglass.myGlass
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 
-/** The search of one Home: what a touch does, what "Go" on the keyboard opens for what is [typed], and what came over the list. */
+/**
+ * The search of one Home: what a touch does, what "Go" on the keyboard opens for what is [typed], and what came over the list.
+ * [write] puts other words in the field, which are looked for in their turn.
+ */
 @Stable
 class Searching internal constructor(
     private val context: Context,
     internal val sources: Sources,
     typed: () -> String,
     private val beside: () -> Any?,
+    internal val write: (String) -> Unit,
     private val open: (AppEntry) -> Unit,
 ) {
     internal val search = context.search
@@ -127,7 +131,9 @@ class Searching internal constructor(
             is Found.Document -> start(if (found.file.isApp) search.files.folder(found.file) else search.files.open(found.file))
             is Found.Tune -> start(search.files.open(found.file))
             is Found.Download -> start(search.stores.open(found.app, search.stores.home(sources.choices.store)))
-            is Found.Web -> search.web?.let { start(it.open(found.typed)) }
+            is Found.Web -> (found.with ?: search.web)?.let { start(it.open(found.typed)) }
+            // Only a finger sends the words out of the phone: "Go" never comes here.
+            is Found.FromWeb -> if (touched) search.fromWeb.ask(found.typed)
             is Found.InStore -> {
                 if (found.store.asks == Asks.Empty) copy(found.typed)
                 start(search.stores.search(found.typed, found.store))
@@ -186,7 +192,7 @@ fun rememberSearching(
     val opens by rememberUpdatedState(open)
     val reopens by rememberUpdatedState(again)
     val near by rememberUpdatedState(beside)
-    val searching = remember(context, sources) { Searching(context, sources, { words() }, { near() }) { opens(it) } }
+    val searching = remember(context, sources) { Searching(context, sources, { words() }, { near() }, { reopens(it, door(), true) }) { opens(it) } }
     LaunchedEffect(searching) {
         snapshotFlow { list.takeIf { active() } }.collectLatest { now ->
             if (now != null) {

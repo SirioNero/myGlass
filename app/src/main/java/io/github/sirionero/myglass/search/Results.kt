@@ -89,9 +89,9 @@ private const val READING = 500L
 private const val APP_ROWS = 2
 
 /** In a row of the pane: what is before the first thing in it, and where its text begins, which is where the lines between two rows do. */
-private val ROW_SIDE = 16.dp
-private val ROW_GAP = 12.dp
-private val ROW_TEXT = ROW_SIDE + MARK + ROW_GAP
+internal val ROW_SIDE = 16.dp
+internal val ROW_GAP = 12.dp
+internal val ROW_TEXT = ROW_SIDE + MARK + ROW_GAP
 
 /** What the slow sources that were [on] found for the words [of]; it is [whole] when all of them have answered, and everything had been read. */
 private class Tail(val of: String, val on: Set<Group>, val found: Answers<Found>, val whole: Boolean)
@@ -159,15 +159,17 @@ fun SearchResults(
     val answered = tail.of == typed && tail.whole
     val best = firstOf(now, under.waited, all = answered) { it.byGo }
     val sight = remember { InSight() }
-    if (under.all.any { it.group == Group.House }) {
-        KeptUp(searching) { sight.within(extent) }
-        Around(searching, sight)
-    }
+    val house = under.all.any { it.group == Group.House }
+    if (house) KeptUp(searching) { sight.within(extent) }
+    // The row that asks the web counts a touch only where nothing has just changed around it, as the buttons of a house.
+    if (house || under.all.any { it.group == Group.FromWeb }) Around(searching, sight)
 
     DisposableEffect(searching, list) {
         list.requestScrollToItem(0)
         onDispose { searching.onGo.forget() }
     }
+    // With the words what came from the web goes too, and what is still asked for them is let go.
+    DisposableEffect(search) { onDispose { search.fromWeb.drop() } }
     val icons = now.firstOrNull { it.group == Group.Apps }?.rows.orEmpty().take(APP_ROWS * cols)
     val pane = pieces(now.filter { it.group != Group.Apps }, under, offers(tail.of) { sources.offers(it) })
     val shown = (now + under.all).map { it.group }
@@ -184,6 +186,7 @@ fun SearchResults(
         before.typed = typed
         before.first = first
         searching.onGo.found(typed, best, known = best != null || answered)
+        search.fromWeb.keep(typed)
     }
     KeyboardLeaves(list.interactionSource)
 
@@ -196,8 +199,9 @@ fun SearchResults(
             val section = piece.section
             val slow = section.group > Group.Pages
             // The row of the web says itself where it looks, and first on the pane it needs no more. Under the rows of a group it
-            // has its title, or it would look like one more of them: a page of the settings, an app to download.
-            val title = if (section.group == Group.Web && at == 0) null else section.group.title
+            // has its title, or it would look like one more of them: a page of the settings, an app to download. What comes from
+            // the web has its own, with the results.
+            val title = if (section.group == Group.FromWeb || section.group == Group.Web && at == 0) null else section.group.title
             val over = when {
                 // From the outline of the pane a title is as far as the others from what is over them, and a row as far as at its sides.
                 at == 0 -> if (title == null) 0.dp else 20.dp - EDGE
@@ -215,7 +219,7 @@ fun SearchResults(
                 }
                 for ((number, one) in some.withIndex()) key(one.id) {
                     if (number > 0) Hair(seen = !lit(one) && !lit(some[number - 1]))
-                    FoundRow(searching, one, one == best, home, typed, sight)
+                    FoundRow(searching, one, one == best, home, typed, sight, apps)
                 }
                 if (more) {
                     Hair(seen = !lit(some.last()))
@@ -331,7 +335,7 @@ private fun Heading(group: Group, title: Int, home: Store?) =
 
 /** Between two rows of the same group, as far as their text goes. Beside one that is lit, whose ground ends there, it only has its place. */
 @Composable
-private fun Hair(seen: Boolean = true) =
+internal fun Hair(seen: Boolean = true) =
     Box(Modifier.padding(start = ROW_TEXT, end = ROW_SIDE).fillMaxWidth().height(1.dp).background(LocalTheme.current.ink.copy(alpha = if (seen) 0.12f else 0f)))
 
 /** The last row of a group that has others. */
@@ -358,6 +362,7 @@ private val Group.title: Int
         Group.Downloads -> R.string.find_downloads
         Group.Web -> R.string.find_web
         Group.Stores -> R.string.find_stores
+        Group.FromWeb -> R.string.find_from_web
     }
 
 @Composable
@@ -370,7 +375,7 @@ private fun Icons(rows: List<Found>, cols: Int, best: Found?, app: @Composable (
 }
 
 @Composable
-private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Store?, typed: String, sight: InSight) {
+private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Store?, typed: String, sight: InSight, apps: List<AppEntry>) {
     val search = searching.search
     val bare = searching.lights(one, best)
     when (one) {
@@ -444,11 +449,21 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
             Touched(searching, one, best, one.app.name, one.app.about.ifEmpty { opens }, opens, hold = true) { DownloadMark(search.downloadIcons, one.app) }
         }
         is Found.Web -> {
-            val web = search.web?.takeIf { it.asks }
-            val opens = if (web == null) stringResource(R.string.find_open_browser) else stringResource(R.string.find_opens, web.name)
-            val where = if (web == null) stringResource(R.string.find_on_web_page) else opens
-            Touched(searching, one, best, stringResource(R.string.find_on_web, one.typed.short()), where, opens) { MarkTile(Mark.Globe, bare) }
+            // Where it looks, and with what: the browser of the phone first, with its icon; the others are for who asks for them.
+            val web = one.with ?: search.web
+            val title = if (one.with == null) stringResource(R.string.find_on_web, one.typed.short()) else stringResource(R.string.find_search_with, one.with.name)
+            if (web == null) {
+                Touched(searching, one, best, title, stringResource(R.string.find_on_web_page), stringResource(R.string.find_open_browser)) { MarkTile(Mark.Globe, bare) }
+            } else {
+                val where = when {
+                    one.with == null -> stringResource(if (web.asks) R.string.find_on_web_with else R.string.find_on_web_page_with, web.name)
+                    web.asks -> stringResource(R.string.find_own_engine)
+                    else -> WebPlaces.DUCK
+                }
+                Touched(searching, one, best, title, where, stringResource(R.string.find_opens, web.name)) { BrowserMark(web.app, apps, bare) }
+            }
         }
+        is Found.FromWeb -> FromWebRow(searching, one, sight)
         is Found.InStore -> {
             val opens = stringResource(if (one.store.asks == Asks.Empty) R.string.find_in_store_empty else R.string.find_in_store_detail)
             Touched(searching, one, best, stringResource(R.string.find_in_store, one.typed.short(), one.store.name), opens, opens) { MarkTile(Mark.Bag, bare) }
@@ -465,12 +480,12 @@ private fun Face(search: Search, person: Person) {
 
 /** The icon of an [app] at the start of a row. One of glass has a tile there, as a mark has, and none where a mark is [bare]. */
 @Composable
-private fun AppMark(app: AppEntry, bare: Boolean) = AppIcon(app, MARK, flat = true, seen = NoTile.takeIf { bare })
+internal fun AppMark(app: AppEntry, bare: Boolean) = AppIcon(app, MARK, flat = true, seen = NoTile.takeIf { bare })
 
 private val NoTile = { 0f }
 
 /** So that the name of who looks for it is still seen after it. */
-private fun String.short(): String = if (length <= 24) this else take(23).trimEnd() + "…"
+internal fun String.short(): String = if (length <= 24) this else take(23).trimEnd() + "…"
 
 private val Filed.hasPicture: Boolean get() = type.startsWith("image/") || type.startsWith("video/") || song != null
 
@@ -579,7 +594,7 @@ internal fun Touched(
 
 /** Another thing that can be done with a row. */
 @Composable
-private fun Do(mark: Mark, label: String, run: () -> Unit) {
+internal fun Do(mark: Mark, label: String, run: () -> Unit) {
     val theme = LocalTheme.current
     Box(
         Modifier

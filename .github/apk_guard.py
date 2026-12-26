@@ -12,8 +12,6 @@ from xml.etree import ElementTree
 from zipfile import ZipFile
 
 LIST = Path(__file__).with_suffix(".txt")
-# Nothing that myGlass knows can leave the phone: this one is refused also if the list has it.
-NEVER = "android.permission.INTERNET"
 
 # The attributes that count, by the numbers that Android reads them by.
 ATTRIBUTES = {
@@ -141,8 +139,7 @@ def differences(text, root):
         if thing.strip():
             listed[" ".join(thing.split())] = why.strip()
     found = things_in(root)
-    never = {thing for thing in found | set(listed) if NEVER in thing.split()[1:2]}
-    more, less, changed = sorted(found - set(listed) - never), sorted(set(listed) - found - never), []
+    more, less, changed = sorted(found - set(listed)), sorted(set(listed) - found), []
     for now in more[:]:
         # The same thing with something else beside its name: a component without the permission that protected it, say.
         kind, name, *beside = now.split()
@@ -152,7 +149,6 @@ def differences(text, root):
             less.remove(" ".join([kind, name, *was]))
             changed.append(f"{kind} {name} ({' '.join(was) or 'nothing'} in the list, {' '.join(beside) or 'nothing'} in the APK)")
     return ". ".join(f"{what}: {', '.join(things)}" for what, things in (
-        ("Never allowed, whatever the list says", sorted(never)),
         ("Only in the APK", more),
         ("Only in the list", less),
         ("Changed", changed),
@@ -227,8 +223,8 @@ def prove():
         ("</manifest>", '<uses-permission name="a.VIBRATE"/></manifest>', "Only in the APK: uses-permission a.VIBRATE"),
         ("</manifest>", '<uses-permission-sdk-23 name="a.SMS"/></manifest>', "Only in the APK: uses-permission-sdk-23 a.SMS"),
         ('<uses-permission name="a.CONTACTS"/>', "", "Only in the list: uses-permission a.CONTACTS"),
-        # In both of them.
-        ("a.CONTACTS", NEVER, f"Never allowed, whatever the list says: uses-permission {NEVER}"),
+        # The network is a permission like the others: here only with the line that says why.
+        ("</manifest>", '<uses-permission name="android.permission.INTERNET"/></manifest>', "Only in the APK: uses-permission android.permission.INTERNET"),
         (' maxSdkVersion="32"', "", "Changed: uses-permission a.FILES (maxSdkVersion=32 in the list, nothing in the APK)"),
         ('Level="2"', 'Level="0"', "Changed: permission a.OWN (protectionLevel=signature in the list, protectionLevel=normal in the APK)"),
         ('permission="a.BIND" ', "", "Changed: service a.Wallpaper (permission=a.BIND in the list, nothing in the APK)"),
