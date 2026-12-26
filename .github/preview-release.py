@@ -36,6 +36,9 @@ import tempfile
 import threading
 import time
 import traceback
+import urllib.error
+import urllib.parse
+import urllib.request
 import zipfile
 import zlib
 from contextlib import contextmanager, nullcontext
@@ -5611,6 +5614,53 @@ def frame_of(row, kind):
     return left + dp(4), top + dp(4), left + side - dp(4), top + side - dp(4)
 
 
+class Stays(urllib.request.HTTPRedirectHandler):
+    """As myGlass, which does not follow an answer that sends somewhere else."""
+    def redirect_request(self, *args):
+        return None
+
+
+def web_to_the_runner():
+    """What DuckDuckGo and Wikipedia answer the runner for the same words, asked as myGlass asks them (WebPlaces.kt): where
+    something did not come to the emulator, whether there was anything to give. The answer of Wikipedia is in
+    web-runner.json."""
+    words = urllib.parse.quote(MOUNTAIN)
+    wiki = (f"https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrsearch={words}"
+            "&gsrlimit=3&prop=pageimages%7Cdescription%7Cextracts%7Cinfo&piprop=thumbnail&pithumbsize=250&exintro=1&explaintext=1"
+            "&exsentences=2&exlimit=3&inprop=url")
+    duck = f"https://api.duckduckgo.com/?q={words}&format=json&no_html=1&no_redirect=1&skip_disambig=1&t=myglass"
+    opener = urllib.request.build_opener(Stays)
+    named = (re.findall(r"versionName=(\S+)", adb("shell", "dumpsys", "package", APP)) or ["0"])[0]
+    agent = f"myGlass/{named} (+https://github.com/SirioNero/myGlass)"
+
+    def asked(url):
+        request = urllib.request.Request(url, headers={"User-Agent": agent})
+        try:
+            with opener.open(request, timeout=20) as answer:
+                return answer.status, answer.read()
+        except urllib.error.HTTPError as e:
+            return e.code, b""
+        except Exception as e:
+            return type(e).__name__, b""
+
+    said = []
+    code, body = asked(wiki)
+    try:
+        pages = json.loads(body)["query"]["pages"] if body else None
+    except (ValueError, KeyError, TypeError):
+        pages = None
+    if pages is None:
+        said.append(f"Wikipedia answers {code}" + (", with something else than its pages" if body else ""))
+    else:
+        (OUT / "web-runner.json").write_bytes(body)
+        thumbs = [page["thumbnail"]["source"] for page in pages if "source" in page.get("thumbnail", {})]
+        said.append(f"Wikipedia gives {len(thumbs)} pictures for {len(pages)} pages")
+        if thumbs:
+            said.append(f"the first picture answers {asked(thumbs[0])[0]}")
+    said.append(f"DuckDuckGo's instant answer {asked(duck)[0]}")
+    return "To the runner " + ", ".join(said)
+
+
 def web_quiet():
     """Before a touch on its row, myGlass has sent nothing to the network, nor received anything: not since it was installed,
     not as it started, not while letters were typed and the row was on the screen. The kernel counts it for its uid. This one
@@ -5656,7 +5706,7 @@ def web_results():
     if "card" not in kinds:
         raise Unseen(f"no card: one of the two did not answer in time. {said}")
     if not shown:
-        raise Unseen(f"no picture came. {said}")
+        raise Unseen(f"no picture came. {said}. {web_to_the_runner()}")
     return said
 
 
