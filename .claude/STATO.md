@@ -1,6 +1,7 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 25 dicembre 2026, di sera, e aggiornato il 26 alle 01:40 UTC. Aggiornare quando cambia, e togliere quello che non è più vero: la storia sta in git.
+Riscritto il 25 dicembre 2026, di sera, e aggiornato il 26 alle 03:30 UTC. Aggiornare quando cambia, e togliere quello che non è più
+vero: la storia sta in git.
 
 ## Da dove si riparte
 
@@ -13,32 +14,38 @@ riprende con `resumeFromRunId`. Se succede ancora, all'utente si dice cosa è fe
 1. **La 0.5.0**: pronta, in `release/v0.5.0` (286ee7dc). Il link per pubblicarla è stato dato all'utente il 25 dicembre,
    verso le 21 UTC: si aspetta che la pubblichi. Vedi "La 0.5.0".
 2. **La 0.6.0**: in `main` ci sono la ricerca a tutto schermo e, dal 26 dicembre, quella dentro le altre app (conversazioni e canzoni:
-   parte 1 di `search-apps.md`) e le foto di prova su cinque macchine. Poi, in quest'ordine: il velo di sera (`feature/dark-veil`), le cose
-   piccole (`feature/small-things`), il viaggio di «Cerca» (`feature/focus-travel`), Casa (`feature/search-house`), i messaggi
+   parte 1 di `search-apps.md`), le foto di prova divise per gruppi e il velo di sera. Poi, in quest'ordine: le cose piccole
+   (`feature/small-things`), il viaggio di «Cerca» (`feature/focus-travel`), Casa (`feature/search-house`), i messaggi
    (`feature/search-messages`). Ognuna riletta dal coordinatore. Vedi "La 0.6.0"; l'ultimo tratto, dal
    `main` finito al link per l'utente, è in `release-0.6.md`.
-3. **Il velo di sera** (`look-5.md`, `feature/dark-veil`, `wf_ec0f1635-301`): consegnato a 5137526a, letto dal coordinatore, verde nei gruppi
-   che lo toccano con Android 15 e 17, riletto dai due: niente che blocchi. Si corregge: cosa, è in cima a `look-5.md` (l'ombra più leggera, il
-   filo, le placche, il lampo quando «Segui il telefono» cambia tema).
+3. **Il velo di sera** (`look-5.md`, `feature/dark-veil`): **in `main`** dal 26 dicembre (e1594ca9), riletto da due e corretto. Verdi
+   sull'ultimo commit (74d7480c) tutta la release con Android 15 (51881754088) e con la 17 (51885921936), 134 controlli su 134 ognuna, e
+   tutto il debug (51881726796, 266 foto). Quello che resta è scritto in `estetica.md` (25, 26 e 28) e, per il quadrante e il mese, in
+   fondo a `look-6.md`. Sul telefono si guarda il passaggio da Chiaro a Scuro la sera, a velocità vera.
 4. **Le cose piccole** (`look-6.md`), in tre rami:
    - «Le mani», `feature/undo` (`wf_61fc2f6f-596`: «Annulla», il menu che dice di chi è, la cartella aperta, la cornice): consegnato a
-     8616df92, letto dal coordinatore, verde con Android 15 e 17. Le decisioni dopo il direttore artistico sono in `look-6.md`.
+     8616df92, letto dal coordinatore, verde con Android 15 e 17, riletto dai due: niente che blocchi. Si corregge; le decisioni sono in
+     `look-6.md` (la più importante: «Annulla» resta valido anche se lo schermo si spegne mentre si modifica).
    - «Gli occhi», `feature/small-looks` (`wf_395e2ceb-aff`: i widget delle altre app, i cursori, Aspetto, i caratteri grandi, l'alone dei
      nomi, e le prove con le app vere): consegnato a 74319894, letto dal coordinatore e riletto dai due: niente che blocchi. Si corregge; le
      decisioni sono in `look-6.md`.
-   - «Le icone», `feature/real-apps-fixes` (`wf_0c7db0fe-214`, ultima tappa: cosa fare è in cima a `look-4.md`): tutti i punti fatti, coi
-     conti sulle 285 icone vere; mancano le corse.
+   - «Le icone», `feature/real-apps-fixes`: **finito**, a 43ef82a6. Tutti i punti fatti, coi conti sulle 285 icone vere; il coordinatore ha
+     letto il codice e guardato i fogli finali (`scratchpad/apps-fix/fogli-finali`); verdi 51880493052 e 51876799541 (app vere, Android 15 e
+     17), 51876192295 (sei gruppi della release), 51878794975 (quattro del debug). Aspetta gli altri due.
 
-   Come si uniscono in `feature/small-things`, da un `main` che ha già il velo di sera, è scritto in fondo a `look-6.md`.
-5. **La tappa 2 della ricerca** (`feature/focus-travel`, `wf_97638a0c-599`: «Cerca» diventa il campo; cosa è cambiato da quando il compito è
-   stato scritto è in fondo a `focus.md`): al lavoro dal 26 dicembre.
+   Come si uniscono in `feature/small-things`, da un `main` che ha già il velo di sera, è scritto in fondo a `look-6.md`; il workflow è
+   pronto (`scratchpad/launch/small-things.js`) e parte quando gli altri due sono corretti.
+5. **La tappa 2 della ricerca** (`feature/focus-travel`, `wf_97638a0c-599`: «Cerca» diventa il campo): **consegnata** a 9f26bf8a, letta dal
+   coordinatore (codice, dieci fogli in `scratchpad/focus-travel/fogli`, corse: 86 controlli su 86 con Android 15, 61 su 61 con la 17, foto
+   del debug verdi). Adesso la rileggono in due. Le decisioni per chi corregge sono in fondo a `focus.md`; le dieci cose da provare sul
+   telefono nella consegna, e in «Solo sul telefono» di quel file.
 6. **Casa e messaggi** (`search-apps.md`, parti 2 e 3; `feature/search-house`, `wf_88aa0045-123`, e `feature/search-messages`): due squadre
-   che non si aspettano. Casa è al lavoro dal 26 dicembre, i messaggi partono appena una delle altre finisce (la macchina è al limite). La 4 quando l'utente ha detto quali app di musica usa. Restano poi quello che c'è in
-   `estetica.md` (E2, E3, E14) e i pallini (`dots.md`).
-7. **Le foto di prova su cinque macchine** (`feature/preview-parts`): in `main` dal 26 dicembre (b1abab92). Il debug intero dura 13 minuti e
-   non 41, in cinque gruppi, `themes library look turned phone`, con gli stessi 229 nomi di prima; `only` ne prende quanti se ne vuole. Un
-   revisore lo rilegge ancora (`wf_3231dcd5-438`): quello che trova si corregge in un'altra unione. Con `feature/dark-veil` restano due
-   conflitti in `CLAUDE.md`: `turned` prende le foto `veil-*`.
+   che non si aspettano, tutte e due al lavoro dal 26 dicembre (i messaggi: `wf_42659b2a-1e5`). Il codice di Casa, a 561dec79, lo ha già
+   letto il coordinatore: niente da cambiare; le prove della release su quel commit sono verdi (51883424096), e aspetta i tre che rileggono. La 4 quando l'utente ha detto quali app di
+   musica usa. Restano poi quello che c'è in `estetica.md` (E2, E3, E14) e i pallini (`dots.md`).
+7. **Le foto di prova su cinque macchine** (`feature/preview-parts`): **finite**, in `main` (2245a48b, Build 51886798892 verde), rilette e
+   corrette. Il debug intero dura da 13 a 15 minuti e non 40, in sei gruppi, `themes library look turned veiled phone` (l'ultimo venuto,
+   `veiled`, è del velo di sera); `only` ne prende quanti se ne vuole.
 
 ## La 0.5.0
 

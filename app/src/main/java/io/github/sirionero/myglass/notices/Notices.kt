@@ -93,7 +93,7 @@ class Notices private constructor(private val context: Context) : Memory {
         }
     }
 
-    internal fun connected(by: Listener) = cost("connected") {
+    internal fun connected(by: Listener): Unit = cost<Unit>("connected") {
         kept.begin(by)
         lane.launch {
             // Android may have started the process only for this. It is the search that says whether it wants them, once it has read its file.
@@ -109,7 +109,7 @@ class Notices private constructor(private val context: Context) : Memory {
         stops.update { it + 1 }
     }
 
-    internal fun posted(by: Listener, one: StatusBarNotification, ranking: RankingMap) = cost("posted") {
+    internal fun posted(by: Listener, one: StatusBarNotification, ranking: RankingMap): Unit = cost<Unit>("posted") {
         // Before it is known whether somebody does they are not read: then all of them are.
         if (kept.wanted != true) return@cost
         lane.launch { kept.put(by, one.key, listOf(one).readEach(::failed) { note(it, ranking) }.firstOrNull()) }

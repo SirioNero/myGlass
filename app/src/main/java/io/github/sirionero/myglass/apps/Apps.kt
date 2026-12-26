@@ -25,6 +25,7 @@ import androidx.compose.runtime.Immutable
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.Settings
 import io.github.sirionero.myglass.glass.held
+import io.github.sirionero.myglass.glass.overPhoto
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.theme.Plates
@@ -343,9 +344,9 @@ fun ofOtherLooks(names: Collection<String>, looks: Set<IconLook>): List<String> 
  */
 fun Settings.iconLooks(themes: List<GlassTheme>): Set<IconLook> = setOf(current(themes, dark = false).icons, current(themes, dark = true).icons)
 
-/** The plates that the old icons have in the same themes: the own ones of each, and those it has where the Home is turned. */
+/** The plates that the old icons have in the same themes: the own ones of each, those it has over a photo, and those where that turns the Home. */
 fun Settings.iconPlates(themes: List<GlassTheme>): Set<Plates> =
-    listOf(current(themes, dark = false), current(themes, dark = true)).flatMap { listOf(it.iconPlates, it.turnedPlates) }.toSet()
+    listOf(current(themes, dark = false), current(themes, dark = true)).flatMap { listOf(it.iconPlates, it.overPhoto().iconPlates, it.turnedPlates) }.toSet()
 
 /**
  * Of the icons that are kept, by their [names], those on plates that are none of these: the old ones, and the shortcuts with

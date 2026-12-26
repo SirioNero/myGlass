@@ -6,6 +6,7 @@ import io.github.sirionero.myglass.glass.Mark
 import io.github.sirionero.myglass.glass.ON_DARK
 import io.github.sirionero.myglass.glass.ON_LIGHT
 import io.github.sirionero.myglass.glass.PALER
+import io.github.sirionero.myglass.glass.Veil
 import io.github.sirionero.myglass.glass.accentLines
 import io.github.sirionero.myglass.glass.accentReads
 import io.github.sirionero.myglass.glass.bare
@@ -18,6 +19,8 @@ import io.github.sirionero.myglass.glass.inked
 import io.github.sirionero.myglass.glass.isLight
 import io.github.sirionero.myglass.glass.lights
 import io.github.sirionero.myglass.glass.lightsOf
+import io.github.sirionero.myglass.glass.lineOn
+import io.github.sirionero.myglass.glass.overPhoto
 import io.github.sirionero.myglass.glass.veilOver
 import io.github.sirionero.myglass.glass.veiled
 import io.github.sirionero.myglass.theme.GlassJson
@@ -25,12 +28,17 @@ import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.theme.Tuning
+import io.github.sirionero.myglass.theme.argbToHex
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.theme.iconPlates
+import io.github.sirionero.myglass.theme.photoPlate
 import io.github.sirionero.myglass.theme.tuned
 import io.github.sirionero.myglass.theme.turnedPlates
+import io.github.sirionero.myglass.theme.writingOn
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -93,8 +101,8 @@ class CoverTest {
     private fun GlassTheme.colourOver(behind: Float): String =
         channels(glass.tint).joinToString("", "#") { "%02X".format(((behind + (it - behind) * glass.cover) * 255).roundToInt()) }
 
-    /** This theme as it was drawn, over a picture that isn't its own: with nothing else to change, its shadow is black there. */
-    private fun GlassTheme.onPhoto() = copy(glass = glass.copy(shadow = "#000000"))
+    /** This theme as it was drawn, over a picture that isn't its own: with nothing else to change, its shadow is black there, and faint, and its old icons are on another plate. */
+    private fun GlassTheme.onPhoto() = copy(iconPlate = photoPlate, glass = glass.copy(shadow = "#000000", shade = min(glass.shade, 0.12f)))
 
     /** How many levels apart two colours are, where they are most. */
     private fun apart(one: String, other: String) = channels(one).zip(channels(other)).maxOf { (a, b) -> kotlin.math.abs(a - b) * 255 }
@@ -111,8 +119,12 @@ class CoverTest {
     }
 
     @Test
-    fun `over a picture that isn't the one of the theme its shadow is black, and as deep as it was drawn`() {
+    fun `over a picture that isn't the one of the theme its shadow is black, and no deeper than that of the light one`() {
         assertEquals("the light one casts blue on its own", "#3C5A80", theme("light").glass.shadow)
+        // The dark ones have it deep enough to be seen on a wallpaper that is nearly black: over the same photo in the evening
+        // there would be two or three times the shadow that there is by day.
+        assertEquals(0.12f, theme("light").glass.shade, 0f)
+        for (id in listOf("dark", "monokai", "lagoon", "velvet")) assertTrue(id, theme(id).glass.shade in 0.28f..0.34f)
         for (drawn in themes) for (picture in pictures) for (clear in listOf(Tuning().clear, 0.2f, 0.8f)) {
             val tuned = mapOf(drawn.id to Tuning(clear = clear))
             val look = drawn.tuned(tuned.getValue(drawn.id))
@@ -120,11 +132,16 @@ class CoverTest {
             for (settings in listOf(photo(drawn.id), Settings(lays = mapOf(drawn.id to Lay(dark = 0.4f))))) {
                 val seen = settings.copy(tunings = tuned).readable(look, picture)
                 assertEquals(drawn.id, "#000000", seen.glass.shadow)
-                assertEquals(drawn.id, drawn.glass.shade, seen.glass.shade, 0f)
+                assertEquals(drawn.id, min(drawn.glass.shade, 0.12f), seen.glass.shade, 0f)
                 // On a turned Home it is that one.
-                assertEquals(drawn.id, "#000000", seen.veiled(picture, seen.turned(), 0.4f).glass.shadow)
+                assertEquals(drawn.id, "#000000", seen.veiled(picture, seen.turned(), seen.turnedVeil(0.4f)).glass.shadow)
+                // Said once for whoever asks, and the same for a theme that is there already: where the photo is moved.
+                assertEquals(drawn.id, look.overPhoto().glass.shade, seen.glass.shade, 0f)
+                assertEquals(drawn.id, seen, seen.overPhoto())
             }
         }
+        // One with none, on its own wallpaper that is black, has none there either.
+        assertEquals(0f, theme("amber").overPhoto().glass.shade, 0f)
     }
 
     @Test
@@ -493,27 +510,52 @@ class CoverTest {
                 // From black to brighter and brighter, or from white to darker and darker.
                 val photo = if (isLight(text)) 1f - far / 20f..1f else 0f..far / 20f
                 val mark = Mark(Mark.Kind.Writing, photo, body = 15f)
-                val cover = inked(listOf(mark), ink, brightness(text))
-                assertTrue("${theme.id}, $photo: $cover", cover != null && cover in 0.45f..0.85f && cover >= last)
+                val cover = inked(listOf(mark), ink, brightness(text), from = 0.3f)
+                assertTrue("${theme.id}, $photo: $cover", cover != null && cover in 0.3f..0.85f && cover >= last)
                 last = cover!!
                 val by = min(contrast(brightness(ink), mark.on(brightness(text), cover).under.start), contrast(brightness(ink), mark.on(brightness(text), cover).under.endInclusive))
                 assertTrue("${theme.id}, $photo: $by at $cover", by >= 4.5f * 1.1f)
             }
             // Its own text isn't: that is what the glass of the theme is for.
-            assertEquals(theme.id, null, inked(listOf(Mark(Mark.Kind.Writing, 0.4f..0.6f, body = 15f)), text, brightness(text)))
+            assertEquals(theme.id, null, inked(listOf(Mark(Mark.Kind.Writing, 0.4f..0.6f, body = 15f)), text, brightness(text), from = 0.3f))
         }
     }
 
-    /** The colour of the names of the apps on the other side than the text of a theme. */
+    /** The colour of the names of the apps on the other side than the text of a theme, and that on the same one. */
     private fun GlassTheme.turned() = if (isLight(argb(ink))) ON_LIGHT else ON_DARK
+    private fun GlassTheme.straight() = if (isLight(argb(ink))) ON_DARK else ON_LIGHT
+
+    /** The veil of a turned Home, where it covers so much. */
+    private fun GlassTheme.turnedVeil(cover: Float) = Veil(argb(ink), cover, turned = true)
+
+    /** By how much the writing of the [names] stands out on a veil where that is hardest, paler as what says less is. */
+    private fun Veil.reads(names: Int, picture: ClosedFloatingPointRange<Float>, cover: Float = this.cover): Float {
+        val under = Mark(Mark.Kind.Writing, picture).on(brightness(tint), cover).under
+        return listOf(under.start, under.endInclusive).minOf { contrast(it + (brightness(names) - it) * PALER, it) }
+    }
 
     @Test
-    fun `a Home has a veil only where the names of the apps are of the other side than the text of the theme`() {
-        for (theme in themes) {
-            val text = argb(theme.ink)
-            val same = if (theme.turned() == ON_DARK) ON_LIGHT else ON_DARK
-            for (picture in pictures) for (names in listOf(same, text)) assertEquals("${theme.id}, $picture", null, veilOver(picture, names, text))
-            for (picture in pictures) assertTrue("${theme.id}, $picture", veilOver(picture, theme.turned(), text) != null)
+    fun `a Home has a veil where the names of the apps are of the other side than the text, and where the glass of the theme is not read`() {
+        for (theme in themes) for (picture in pictures) {
+            val turned = theme.veilOver(picture, theme.turned())!!
+            assertTrue("${theme.id}, $picture", turned.turned)
+            assertEquals("${theme.id}, $picture", argb(theme.ink), turned.tint)
+            for (names in listOf(theme.straight(), argb(theme.ink))) {
+                // With the names on the side of the text the glass of the theme stays wherever it is glass that can be read on.
+                val veil = theme.veilOver(picture, names)
+                assertEquals("${theme.id}, $picture", theme.clearOver(picture) > 0f, veil == null)
+                if (veil == null) continue
+                assertFalse("${theme.id}, $picture", veil.turned)
+                assertEquals("${theme.id}, $picture", theme.page, veil.tint)
+            }
+        }
+    }
+
+    @Test
+    fun `a glass that is read over all of a picture is read over any part of it`() {
+        // So a Home that has no veil has the glass of its theme as it was drawn: that is asked of less of the same picture.
+        for (theme in themes) for (all in pictures) if (theme.clearOver(all) > 0f) {
+            for (part in pictures) if (part.start >= all.start && part.endInclusive <= all.endInclusive) assertTrue("${theme.id}: $part of $all", theme.clearOver(part) > 0f)
         }
     }
 
@@ -521,31 +563,79 @@ class CoverTest {
     fun `the veil of a turned Home covers as little as it takes to read small writing on it, and never less than three tenths`() {
         for (theme in themes) for (picture in pictures) {
             val names = theme.turned()
-            val cover = veilOver(picture, names, argb(theme.ink))!!
-            assertTrue("${theme.id}, $picture: $cover", cover in 0.3f..0.85f)
-            /** By how much the writing stands out on it where that is hardest, paler as what says less is. */
-            fun by(cover: Float): Float {
-                val under = Mark(Mark.Kind.Writing, picture).on(brightness(argb(theme.ink)), cover).under
-                return listOf(under.start, under.endInclusive).minOf { contrast(it + (brightness(names) - it) * PALER, it) }
-            }
-            assertTrue("${theme.id}, $picture: ${by(cover)} at $cover", by(cover) >= 4.5f)
-            if (cover > 0.3f) assertTrue("${theme.id}, $picture: ${by(cover - 0.05f)} at less than $cover", by(cover - 0.05f) < 4.5f * 1.1f)
+            val veil = theme.veilOver(picture, names)!!
+            assertTrue("${theme.id}, $picture: $veil", veil.cover in 0.3f..0.85f)
+            assertTrue("${theme.id}, $picture: ${veil.reads(names, picture)} on $veil", veil.reads(names, picture) >= 4.5f)
+            val less = veil.reads(names, picture, veil.cover - 0.05f)
+            if (veil.cover > 0.3f) assertTrue("${theme.id}, $picture: $less on less than $veil", less < 4.5f * 1.1f)
         }
+    }
+
+    @Test
+    fun `and so does one in the place of the glass of the theme, which it covers no less than`() {
+        for (theme in themes) for (picture in pictures) {
+            val names = theme.straight()
+            val veil = theme.veilOver(picture, names) ?: continue
+            val most = max(0.3f, theme.glass.cover)
+            assertTrue("${theme.id}, $picture: $veil", veil.cover in most..0.85f)
+            assertTrue("${theme.id}, $picture: ${veil.reads(names, picture)} on $veil", veil.reads(names, picture) >= 4.5f)
+            val less = veil.reads(names, picture, veil.cover - 0.05f)
+            if (veil.cover > most) assertTrue("${theme.id}, $picture: $less on less than $veil", less < 4.5f * 1.1f)
+        }
+    }
+
+    @Test
+    fun `over a dark photo with a light in it a dark theme has a veil and no sheets, and over one with none its own glass`() {
+        // The photo of the Preview made a third darker, as it comes, with a lamp behind «Cerca», and nearly black.
+        val dusk = listOf(0.161f..0.579f, 0.214f..0.764f, 0.12f..0.85f, 0.083f..0.304f)
+        fun covers(id: String) = dusk.map { theme(id).veilOver(it, ON_DARK)?.cover }
+        assertEquals(listOf(0.45f, 0.6f, 0.65f, null), covers("dark"))
+        assertEquals(listOf(null, 0.6f, 0.65f, null), covers("monokai"))
+        assertEquals(listOf(null, 0.55f, 0.6f, null), covers("amber"))
+        assertEquals(listOf(0.45f, 0.6f, 0.65f, null), covers("lagoon"))
+        assertEquals(listOf(null, 0.6f, 0.65f, null), covers("velvet"))
+        for (theme in themes.filter { it.dark }) for (photo in dusk) {
+            val veil = theme.veilOver(photo, ON_DARK) ?: continue
+            // What the sheet that was there hid of the photo, for one: more than half of it is seen again through most of these.
+            assertTrue("${theme.id}, $photo: $veil", veil.cover < GlassLook.PLANE - 0.2f)
+            // The ring of a battery is in the accent there, as on the wallpaper of the theme.
+            assertEquals("${theme.id}, $photo", theme.accent, theme.veiled(photo, ON_DARK, veil).accent)
+        }
+        // A light theme over a light photo with a dark wood in it is the same thing in a mirror, and paper is as much paper as ever.
+        assertEquals(Veil(argb("#FFFFFF"), 0.5f, turned = false), theme("light").veilOver(0.18f..0.96f, ON_LIGHT))
+        assertEquals(Veil(argb("#FFFFFF"), 0.8f, turned = false), theme("paper").veilOver(0.18f..0.96f, ON_LIGHT))
+    }
+
+    @Test
+    fun `a theme that says nothing of its pages has a veil of the colour of its glass, or nearly black if its text isn't read on that`() {
+        val photo = 0.161f..0.579f
+        val dark = theme("dark")
+        // Lighter than the pages of that theme it covers more, and is still no sheet.
+        val slate = dark.copy(plane = null).veilOver(photo, ON_DARK)!!
+        assertEquals(argb(dark.glass.tint), slate.tint)
+        assertTrue("$slate", slate.cover > dark.veilOver(photo, ON_DARK)!!.cover && slate.cover < GlassLook.PLANE)
+        assertTrue("$slate", slate.reads(ON_DARK, photo) >= 4.5f)
+        // White glass under white text, as one that says nothing of its glass has it.
+        val bare = dark.copy(plane = null, glass = GlassLook()).veilOver(photo, ON_DARK)!!
+        assertEquals(writingOn(argb(dark.ink)), bare.tint)
+        assertTrue("$bare", bare.reads(ON_DARK, photo) >= 4.5f)
+        // A grey that white is hardly read on: where no veil of it is enough there is a sheet.
+        val grey = dark.copy(plane = null, glass = dark.glass.copy(tint = "#6E6E6E"))
+        assertEquals(Veil(argb("#6E6E6E"), GlassLook.PLANE, turned = false), grey.veilOver(0.2f..1f, ON_DARK))
     }
 
     @Test
     fun `the darker a photo is under a light theme the thinner its veil, and the other way under a dark one`() {
         for (theme in themes) {
             val light = !isLight(argb(theme.ink))
-            val covers = (0..9).map { if (light) it / 20f..0.2f + it / 12f else 0.8f - it / 12f..1f - it / 20f }.map { veilOver(it, theme.turned(), argb(theme.ink))!! }
+            val covers = (0..9).map { if (light) it / 20f..0.2f + it / 12f else 0.8f - it / 12f..1f - it / 20f }.map { theme.veilOver(it, theme.turned())!!.cover }
             assertEquals("${theme.id}: $covers", covers.sorted(), covers)
             assertEquals("${theme.id}: $covers", 0.3f, covers.first(), 0f)
         }
         // The photo of the Preview behind the light theme, as it comes, with a third of it darkened, and with most of it.
-        val text = argb(theme("light").ink)
-        assertEquals(0.6f, veilOver(0.214f..0.764f, ON_DARK, text)!!, 0f)
-        assertEquals(0.45f, veilOver(0.161f..0.579f, ON_DARK, text)!!, 0f)
-        assertEquals(0.3f, veilOver(0.083f..0.304f, ON_DARK, text)!!, 0f)
+        assertEquals(0.6f, theme("light").veilOver(0.214f..0.764f, ON_DARK)!!.cover, 0f)
+        assertEquals(0.45f, theme("light").veilOver(0.161f..0.579f, ON_DARK)!!.cover, 0f)
+        assertEquals(0.3f, theme("light").veilOver(0.083f..0.304f, ON_DARK)!!.cover, 0f)
     }
 
     @Test
@@ -561,10 +651,10 @@ class CoverTest {
                 val pane = spot + (brightness(text) - spot) * cover
                 return contrast(pane + (brightness(names) - pane) * PALER, pane)
             }
-            val cover = veilOver(lights(pixels, GLEAM), names, text)!!
+            val cover = theme.veilOver(lights(pixels, GLEAM), names)!!.cover
             assertTrue("${theme.id}: ${by(cover)} at $cover", by(cover) >= 4.5f)
             // Told as the glass of the theme is told, which only asks what the photo is, the veil would be the thinnest there is.
-            val before = veilOver(lights(pixels), names, text)!!
+            val before = theme.veilOver(lights(pixels), names)!!.cover
             assertEquals(theme.id, 0.3f, before, 0f)
             assertTrue("${theme.id}: ${by(before)} at $before", by(before) < 3f)
         }
@@ -575,7 +665,7 @@ class CoverTest {
         for (theme in themes) {
             val names = theme.turned()
             val picture = if (names == ON_DARK) 0.1f..0.5f else 0.6f..0.95f
-            val veiled = theme.veiled(picture, names, 0.4f)
+            val veiled = theme.veiled(picture, names, theme.turnedVeil(0.4f))
             assertEquals(theme.id, argb(theme.ink), argb(veiled.glass.tint))
             assertEquals(theme.id, names, argb(veiled.ink))
             assertEquals(theme.id, 0.4f, veiled.glass.cover, 0f)
@@ -594,27 +684,73 @@ class CoverTest {
     }
 
     @Test
-    fun `on a dark Home that is turned a pane has at least three tenths of its line all around, and on a light one what the theme says`() {
-        for (theme in themes) for (says in listOf(null, 0f, 0.29f, 0.31f, 1f)) {
-            val drawn = if (says == null) theme else theme.copy(glass = theme.glass.copy(outline = says))
-            val names = theme.turned()
-            val outline = drawn.veiled(if (names == ON_DARK) 0f..0.1f else 0.8f..1f, names, 0.3f).glass.outline
-            val own = drawn.glass.outline
-            assertEquals("${theme.id}, which says $own", if (names == ON_DARK) max(own, 0.3f) else own, outline, 0f)
+    fun `where it isn't turned the veil has nothing of the theme's glass but its edge and its shadow, and the old icons keep their plates`() {
+        for (theme in themes) {
+            val names = theme.straight()
+            val picture = if (names == ON_DARK) 0.1f..0.5f else 0.4f..0.95f
+            val veiled = theme.veiled(picture, names, Veil(theme.page, 0.5f, turned = false))
+            assertEquals(theme.id, theme.page, argb(veiled.glass.tint))
+            assertEquals(theme.id, 0.5f, veiled.glass.cover, 0f)
+            assertEquals("${theme.id}: no line of a photo is seen through it", 1f, veiled.glass.frost, 0f)
+            // One colour for all that is read there, on it or right on the photo; and one for a page, a menu and what floats.
+            assertEquals(theme.id, names, argb(veiled.ink))
+            assertEquals(theme.id, setOf(theme.page), setOf(veiled.page, veiled.sheet, veiled.floating))
+            assertEquals(theme.id, theme.iconPlate, veiled.iconPlate)
+            assertEquals("${theme.id}: the rest is the theme's", theme.copy(dark = veiled.dark, ink = veiled.ink, accent = veiled.accent, glass = veiled.glass), veiled)
+            assertEquals("${theme.id}: and so is its edge", theme.glass.copy(tint = veiled.glass.tint, cover = 0.5f, frost = 1f, outline = veiled.glass.outline, shade = veiled.glass.shade), veiled.glass)
         }
-        fun lined(id: String) = theme(id).veiled(0f..0.1f, ON_DARK, 0.3f).glass.outline
-        // The light one says a tenth, enough on a glass lighter than what is behind it; Paper, which has little else, says more.
-        assertEquals(0.3f, lined("light"), 0f)
-        assertEquals(0.5f, lined("paper"), 0f)
+    }
+
+    @Test
+    fun `on a dark Home as much of the line of a veil is seen all around in every theme, and on a light one what the theme says`() {
+        for (theme in themes) for (says in listOf(null, 0f, 0.29f, 0.31f, 1f)) for (rim in listOf(null, 0f, 0.2f, 1f)) {
+            val drawn = theme.copy(glass = theme.glass.copy(outline = says ?: theme.glass.outline, rim = rim ?: theme.glass.rim))
+            for ((names, veil) in listOf(theme.turned() to theme.turnedVeil(0.3f), theme.straight() to Veil(theme.page, 0.3f, turned = false))) {
+                val veiled = drawn.veiled(if (names == ON_DARK) 0f..0.1f else 0.8f..1f, names, veil).glass
+                val which = "${theme.id}, which says ${drawn.glass.outline} of ${drawn.glass.rim}"
+                assertEquals(which, drawn.glass.rim, veiled.rim, 0f)
+                if (names != ON_DARK) {
+                    assertEquals(which, drawn.glass.outline, veiled.outline, 0f)
+                    continue
+                }
+                // Three tenths of its thread at the least, and more of a fainter one: up to all of it, which is as much as there is.
+                assertTrue(which, veiled.outline >= max(drawn.glass.outline, 0.3f) && veiled.outline <= 1f)
+                assertTrue(which, veiled.outline == 1f || veiled.outline * veiled.rim >= 0.2549f)
+            }
+        }
+        fun lined(id: String) = theme(id).run { veiled(0f..0.1f, ON_DARK, if (dark) Veil(page, 0.3f, turned = false) else turnedVeil(0.3f)) }.glass
+        // The light one says a tenth, enough on a glass lighter than what is behind it, and has three. Over the same photo the dark
+        // one has as much of a line in the evening: its thread is fainter, and with three tenths of it there was half as much.
+        val outlines = mapOf("light" to 0.3f, "dune" to 0.3f, "sunrise" to 0.3f, "paper" to 0.51f, "dark" to 0.51f, "monokai" to 0.51f, "lagoon" to 0.425f, "velvet" to 0.6375f, "amber" to 0.45f)
+        for ((id, outline) in outlines) assertEquals(id, outline, lined(id).outline, 0.0001f)
+        for (id in listOf("light", "paper", "dark", "monokai", "lagoon", "velvet")) assertEquals(id, 0.255f, lined(id).run { outline * rim }, 0.0001f)
     }
 
     @Test
     fun `the accent stays on that veil where a sign in it is seen, and else has the colour of the names`() {
-        fun accent(colour: String, over: ClosedFloatingPointRange<Float>) = theme("light").copy(accent = colour).veiled(over, ON_DARK, 0.4f).accent
+        val light = theme("light")
+        fun accent(colour: String, over: ClosedFloatingPointRange<Float>) = light.copy(accent = colour, turnedAccent = null).veiled(over, ON_DARK, light.turnedVeil(0.4f)).accent
         // The blue of the light theme is lost on a dark veil; an orange is seen there, and no longer over a photo in half light.
-        assertEquals("#F6F8FA", theme("light").veiled(0.1f..0.3f, ON_DARK, 0.4f).accent)
+        assertEquals("#F6F8FA", accent(light.accent, 0.1f..0.3f))
         assertEquals("#FF9A5C", accent("#FF9A5C", 0.1f..0.3f))
         assertEquals("#F6F8FA", accent("#FF9A5C", 0.1f..0.9f))
+    }
+
+    @Test
+    fun `the accent that a theme has for a turned Home is seen on its veil, whatever the photo, and is only of that Home`() {
+        val some = themes.filter { it.turnedAccent != null }
+        assertEquals("every light theme of myGlass has one", themes.filter { !it.dark }.map { it.id }, some.map { it.id })
+        val azure = brightness(hexToArgb(theme("light").turnedAccent!!)!!)
+        for (theme in some) assertEquals("${theme.id}: as light as that of the others", azure, brightness(hexToArgb(theme.turnedAccent!!)!!), 0.005f)
+        for (theme in some) for (picture in pictures) {
+            val names = theme.turned()
+            val veil = theme.veilOver(picture, names)!!
+            assertEquals("${theme.id}, $picture", theme.turnedAccent, theme.veiled(picture, names, veil).accent)
+            // Where the user has the glass much clearer it is judged as any accent.
+            if (picture.endInclusive > 0.7f) assertEquals("${theme.id}, $picture", argbToHex(names), theme.veiled(picture, names, veil.copy(cover = 0.1f)).accent)
+            val straight = Veil(theme.page, 0.5f, turned = false)
+            assertTrue("${theme.id}, $picture", theme.veiled(picture, theme.straight(), straight).accent != theme.turnedAccent)
+        }
     }
 
     @Test
@@ -627,18 +763,18 @@ class CoverTest {
         val even = (2..16).map { brightest -> List(101) { 0.05f + (brightest / 20f - 0.05f) * it / 100 } }
         // The moon, a lamp, some windows: what of a night is lit, from two points in a hundred to forty.
         val nights = listOf(2, 5, 10, 20, 40).map { lit -> List(100) { if (it < lit) 0.9f else 0.03f + 0.09f * it / 100 } }
-        for (drawn in themes.filter { !it.dark }) {
-            val text = hexToArgb(drawn.ink)!!
-            val found = (even + nights).map { photo ->
-                val veil = veilOver(lightsOf(photo.toFloatArray(), GLEAM), ON_DARK, text)!!
+        // On a turned Home, and on one that has the veil of the pages of a dark theme, where that has one.
+        for (drawn in themes) {
+            val found = (even + nights).mapNotNull { photo ->
+                val (tint, veil) = drawn.veilOver(lightsOf(photo.toFloatArray(), GLEAM), ON_DARK) ?: return@mapNotNull null
                 val half = lightsOf(photo.toFloatArray(), 2).start
-                val black = darkBehind(light = false, half = half, veil = veil, tint = brightness(text))
-                val ours = lost(photo, brightness(text), veil, black)
-                val others = lost(photo, brightness(text), veil, if (black == 0.34f) 0.12f else 0.34f)
+                val black = darkBehind(light = false, half = half, veil = veil, tint = brightness(tint))
+                val ours = lost(photo, brightness(tint), veil, black)
+                val others = lost(photo, brightness(tint), veil, if (black == 0.34f) 0.12f else 0.34f)
                 assertTrue("${drawn.id} over a photo up to ${photo.max()}, half of it up to $half, which a veil of $veil covers: $ours are lost with $black, and $others with the other", ours < others)
                 veil to black
             }
-            assertTrue("${drawn.id}: $found", found.any { it.second == 0.12f } && found.any { (veil, black) -> veil >= 0.5f && black == 0.34f })
+            if (!drawn.dark) assertTrue("${drawn.id}: $found", found.any { it.second == 0.12f } && found.any { (veil, black) -> veil >= 0.5f && black == 0.34f })
         }
     }
 
@@ -646,15 +782,6 @@ class CoverTest {
     fun `over a light wallpaper there is hardly any dark behind the search, and under the glass of a theme as much as there can be`() {
         for (veil in listOf(null, 0.3f, 0.5f, 0.92f)) assertEquals(0.08f, darkBehind(light = true, half = 0.8f, veil = veil, tint = 0.95f), 0f)
         assertEquals(0.34f, darkBehind(light = false, half = 0.4f, veil = null, tint = 0.1f), 0f)
-    }
-
-    @Test
-    fun `a pane changes a photo by as much as it covers, and by nothing where it is as bright`() {
-        fun behind(soft: ClosedFloatingPointRange<Float>) = Mark(Mark.Kind.Writing, 0f..1f, soft = soft)
-        assertEquals(0.225f, behind(0.4f..0.6f).shift(1f, 0.45f), 0.001f)
-        assertEquals(0.45f, behind(0.4f..0.6f).shift(1f, 0.9f), 0.001f)
-        assertEquals(behind(0.4f..0.6f).shift(1f, 0.9f), behind(0.4f..0.6f).shift(0f, 0.9f), 0.001f)
-        assertEquals(0f, behind(0.4f..0.6f).shift(0.5f, 0.9f), 0.001f)
     }
 
     @Test
@@ -683,6 +810,29 @@ class CoverTest {
         // Over a light photo it is blue around all of them, also where that is a little darker and the blue is just under what a sign has.
         assertTrue(contrast(brightness(blue), 0.7f) < 3f)
         for (under in listOf(0.65f, 0.7f, 0.78f, 0.9f)) assertTrue("$under", accentLines(blue, ON_LIGHT, 0.78f, under))
+    }
+
+    @Test
+    fun `a thin line on the pane of a widget is in the accent where that is seen, and else in the ink that is farther from it`() {
+        val parts = (0..10).map { it / 10f }
+        val panes = themes.flatMap { listOf(it.accent, it.ink, it.glass.tint) + it.palette }.distinct().map { hexToArgb(it)!! }
+        for (theme in themes) {
+            val accent = hexToArgb(theme.accent)!!
+            for (pane in panes) for (cover in parts) for (under in parts) {
+                val behind = under + (brightness(pane) - under) * cover
+                fun seen(colour: Int) = contrast(brightness(colour), behind)
+                val line = lineOn(pane, cover, under, accent)
+                val where = "${theme.id}, on ${Integer.toHexString(pane)} covering $cover of $under"
+                assertEquals(where, seen(accent) >= 3f, line == null)
+                // Whatever the user made the pane of, the line on it is seen as a sign has to be.
+                assertTrue(where, seen(line ?: accent) >= 3f)
+            }
+            // A pane of a colour is of the accent until another is chosen, and there a line in it would not be seen at all.
+            for (under in parts) assertNotNull("${theme.id} over $under", lineOn(accent, 0.92f, under, accent))
+            // On the glass of the theme, over the wallpaper that is drawn for it, it is as on the Home.
+            val drawn = drawnWith.getValue(theme.id)
+            for (under in listOf(drawn.start, drawn.endInclusive)) assertNull("${theme.id} over $under", lineOn(hexToArgb(theme.glass.tint)!!, theme.glass.cover, under, accent))
+        }
     }
 
     @Test
