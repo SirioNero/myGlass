@@ -7116,15 +7116,15 @@ def house_themes():
             start_with({**first, "theme": id, "photo": behind})
             look_for("luce", read=False)
             # With the keyboard there and without scrolling, as somebody who has typed that wants it.
-            if letters == 1 and not (wait(LAMP, within=15) and push_of(LAMP) and writing()):
+            if not (wait(LAMP, within=15) and push_of(LAMP) and writing()):
                 unseen.append(name)
             picture(f"house-themes-{name}-luce")
             for typed, some in (("soppalco", PLUG), ("allarme", "Allarme perimetro"), ("veranda", WARM)):
                 look_for(typed, *((IN_HOUSE, some) if letters == 1 else ()))
+                picture(f"house-themes-{name}-{typed}")
                 if typed == "soppalco" and push_of(PLUG):
                     touch("tap", *centre(push_of(PLUG)[1]))
                     as_it_comes(f"house-themes-{name}-asks", 1.2)
-                picture(f"house-themes-{name}-{typed}")
     finally:
         adb("shell", larger.format(1.0))
         time.sleep(3)
