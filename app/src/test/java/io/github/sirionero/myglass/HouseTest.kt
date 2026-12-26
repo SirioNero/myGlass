@@ -647,6 +647,53 @@ class HouseTest {
     }
 
     @Test
+    fun `the results wait only for a list that is here, and it is known whether it is`() = test {
+        assertFalse(house.there)
+        house.things()
+        assertTrue(house.there)
+        time.go(9 * MINUTE)
+        assertTrue(house.there)
+        // Nobody could throw it away while the phone slept, and it is not there all the same.
+        time.sleep(8 * 60 * MINUTE)
+        assertFalse(house.there)
+        house.open(null)
+        assertFalse(house.there)
+    }
+
+    @Test
+    fun `one that was turned off over there is asked again, no more than every half a minute`() = test {
+        source.state = "off"
+        for (search in 1..3) {
+            assertNull(house.things())
+            assertNull(house.things())
+            assertEquals("the $search. search", "hello", source.took())
+            time.go(30 * SECOND - 1)
+            assertNull(house.things())
+            assertEquals("", source.took())
+            time.go(1)
+        }
+        source.state = "ready"
+        assertNotNull(house.things())
+        assertEquals("hello, list", source.took())
+    }
+
+    @Test
+    fun `there is an answer for who asks whether it may look, even when there is nobody to ask`() = test(open = false) {
+        assertEquals(Said.Nothing, house.knock())
+        assertNull(house.things())
+        // Nor is anybody left waiting when it is turned off meanwhile.
+        val never = CompletableDeferred<Unit>()
+        source.before["hello"] = { never.await() }
+        house.open(source)
+        val said = scope.async { house.knock() }
+        settle()
+        house.open(null)
+        settle()
+        assertTrue(said.isCompleted)
+        assertEquals(Said.Nothing, said.await())
+    }
+
+    @Test
     fun `turned off, nothing stays, and nothing that comes later is kept`() = test {
         house.things()
         val answer = CompletableDeferred<Unit>()
