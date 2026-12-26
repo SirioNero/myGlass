@@ -4,6 +4,7 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.ShortcutInfo
 import android.graphics.Shader
 import android.view.View
+import android.view.accessibility.AccessibilityManager
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -27,6 +28,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -34,6 +36,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -46,8 +49,11 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
@@ -58,15 +64,19 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.AppIcon
+import io.github.sirionero.myglass.apps.IconShape
+import io.github.sirionero.myglass.apps.Shade
 import io.github.sirionero.myglass.apps.Shaped
 import io.github.sirionero.myglass.glass.Backdrop
 import io.github.sirionero.myglass.glass.LocalBackdrop
@@ -74,12 +84,15 @@ import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.Squircle
 import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.ui.Card
 import io.github.sirionero.myglass.ui.Glyph
 import io.github.sirionero.myglass.ui.GroupTitle
 import io.github.sirionero.myglass.ui.Hairline
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.LocalUnder
+import io.github.sirionero.myglass.ui.Motion
+import io.github.sirionero.myglass.ui.OnHome
 import io.github.sirionero.myglass.ui.PillButton
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Theme
@@ -265,7 +278,11 @@ fun aboutApp(entry: AppEntry): List<Choice> {
     }
 }
 
-/** The menu of something on the Home, or in the list of all the apps, which has its columns too but no [floor]. One that [carries] has actions which can be put on the Home from it. */
+/**
+ * The menu of something on the Home, or in the list of all the apps, which has its columns too but no [floor]. One that
+ * [carries] has actions which can be put on the Home from it. What it is of is lifted over the slab, but a widget: around
+ * that the slab has a hole, and under it the same slab ([UnderMenu]).
+ */
 @Composable
 fun MenuOf(
     menu: Menu,
@@ -276,7 +293,16 @@ fun MenuOf(
     floor: Float? = hands.floor(menu),
     carries: Boolean = false,
     close: () -> Unit,
-) = MenuCard(menu.anchor, choices, screen, hands.takeIf { carries }, Around(floor, hands.columns(menu), menu.picture.takeIf { menu.tile?.isWidget == true }), menu.growth, close = close)
+) = MenuCard(
+    menu.anchor,
+    choices,
+    screen,
+    hands.takeIf { carries },
+    Around(floor, hands.columns(menu), menu.picture.takeIf { menu.tile?.isWidget == true }),
+    menu.growth,
+    lifted(menu, hands),
+    close = close,
+)
 
 /** What gets darker behind a menu or a question. More where it is dark there already, under a light theme too: on a dark photo a little of it is not seen. */
 private val Theme.dimmed: Color get() = Color.Black.copy(alpha = if (look.dark || !wallpaperIsLight) 0.34f else 0.20f)
@@ -382,20 +408,150 @@ private fun DrawScope.drawSlab(frost: Frost, hole: Rect?) {
 }
 
 /**
+ * The copy of what a menu is of, lifted over the slab: drawn by [look] as it is there, in its [picture], with the shadow of
+ * icons of this [shape]. It grows [from] the size that it had under the finger. One that isn't seen whole there, half under the
+ * field of the list or out of the panel of a folder, is [cut], and fades as the menu goes: if not, all that isn't seen of it
+ * would go in an instant.
+ */
+private class Lift(val picture: Rect, val from: Float, val shape: IconShape, val cut: Boolean, val look: @Composable () -> Unit)
+
+/**
+ * The copy of what a [menu] is of, as it is drawn where it is: an app or a folder with its small icons, on the glass it has or
+ * flat, as in the dock and in a folder that is open. None of a widget, which is alive and is not drawn twice, nor of a menu of
+ * nothing that is seen.
+ */
+@Composable
+private fun lifted(menu: Menu, hands: Hands): Lift? {
+    val picture = menu.picture ?: return null
+    val tile = menu.tile
+    if (tile?.isWidget == true || picture.width < 1f || picture.height < 1f) return null
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    val grid = hands.grid
+    val icon = with(density) { grid.icon.toDp() }
+    val from = menu.from
+    val shape = Shaped.shape(context, LocalTheme.current.home.look.icons)
+    // Under a finger it has given way, and goes up from there. With TalkBack, that holds nothing, from its own size.
+    val held = remember { context.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled != true }
+    val within = if (from is Origin.In) hands.opened?.view else picture.under(menu.field)
+    val cut = within == null || picture.intersect(within) != picture
+    val folder = tile?.folder
+    if (tile != null && folder != null) {
+        val installed by context.myGlass.apps.all.collectAsState()
+        val byKey = iconsByKey(installed.orEmpty())
+        val apps = remember(folder, byKey) { folder.apps.mapNotNull(byKey::get) }
+        if (apps.isEmpty()) return null
+        // As large as on the Home, to the pixel: it is the same picture of its small icons, and not another one.
+        val named = when (from) {
+            is Origin.In -> true
+            Origin.Dock -> hands.shown.dockNames
+            else -> hands.shown.names
+        }
+        val face = faceOf(tile, with(density) { DpSize((grid.cellW * tile.w).toDp(), (grid.cellH * tile.h).toDp()) }, icon, named)
+        val flat = from == Origin.Dock
+        return Lift(picture, if (held) asMuch(Motion.ICON_GIVES, face.width / icon) else 1f, shape.onGlass, cut) { FolderIcon(apps, face, icon, tile.large, flat = flat) }
+    }
+    val app = menu.app ?: return null
+    val flat = from == Origin.Dock || from is Origin.In
+    return Lift(picture, if (held) Motion.ICON_GIVES else 1f, shape, cut) { AppIcon(app, icon, flat = flat) }
+}
+
+/**
+ * The copy that is lifted, over the slab and under the menu: in the place of what it is of, which a finger may still be holding
+ * under the slab and is left as it is. It has no name, and is nothing to who reads the screen. Besides its own shadow it has
+ * one more, of being lifted: the same picture of the shadow of an icon ([Shade]), larger and lower.
+ */
+@Composable
+private fun Lifted(lift: Lift, growth: Growth) = OnHome {
+    val picture = lift.picture
+    val shadow = hexToArgb(LocalTheme.current.small.shadow) ?: 0
+    Box(
+        Modifier
+            // As large as what it is of, to the pixel, and where that is in the window.
+            .layout { measurable, _ ->
+                val wide = picture.width.roundToInt()
+                val high = picture.height.roundToInt()
+                val copy = measurable.measure(Constraints.fixed(wide, high))
+                layout(wide, high) { copy.place(picture.left.roundToInt(), picture.top.roundToInt()) }
+            }
+            .clearAndSetSemantics { }
+            .graphicsLayer {
+                val large = growth.lifted(lift.from)
+                scaleX = large
+                scaleY = large
+                alpha = when {
+                    growth.away -> 0f
+                    lift.cut && growth.leaving -> growth.seen
+                    else -> 1f
+                }
+                // Faded as it is drawn: no picture of its own, which would cut its shadows at its edge.
+                compositingStrategy = CompositingStrategy.ModulateAlpha
+            }
+            .drawWithCache {
+                val wide = size.width
+                val high = size.height
+                val top = 3.dp.toPx()
+                // As an icon draws its own: the same picture, which the icons of this size and shape have already.
+                val cast = Shade.of(Shade.Of(wide, high, 10.dp.toPx(), lift.shape), android.graphics.RectF(0f, top, wide, top + high)) { canvas, blurred ->
+                    val points = lift.shape.points(1f)
+                    val outline = android.graphics.Path().apply {
+                        moveTo(points[0] * wide, top + points[1] * high)
+                        for (i in 2 until points.size step 2) lineTo(points[i] * wide, top + points[i + 1] * high)
+                        close()
+                    }
+                    canvas.drawPath(outline, blurred)
+                }
+                val paint = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)
+                val drop = LIFT_DROP.toPx()
+                val middle = Offset(wide / 2, top + high / 2)
+                onDrawBehind {
+                    val risen = growth.risen
+                    if (risen <= 0f) return@onDrawBehind
+                    paint.color = Color(shadow).copy(alpha = LIFT_SHADE * risen).toArgb()
+                    drawIntoCanvas {
+                        val canvas = it.nativeCanvas
+                        canvas.save()
+                        canvas.translate(0f, drop * risen)
+                        canvas.scale(LIFT_LARGER, LIFT_LARGER, middle.x, middle.y)
+                        canvas.drawBitmap(cast.picture, cast.x, cast.y, paint)
+                        canvas.restore()
+                    }
+                }
+            },
+        propagateMinConstraints = true,
+    ) { lift.look() }
+}
+
+/** The shadow of being lifted, besides the one that the copy has: as much larger than that, so much lower, and so dark when it is all there. */
+private const val LIFT_LARGER = 1.25f
+private val LIFT_DROP = 6.dp
+private const val LIFT_SHADE = 0.35f
+
+/**
  * A menu that is of nothing on the Home, and from which nothing is carried away. The menu of something as wide as the screen
  * can begin so far [from] the side where one begins to read.
  */
 @Composable
 fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, from: Int? = null, close: () -> Unit) =
-    MenuCard(anchor, choices, screen, null, null, remember { Growth() }, from, close)
+    MenuCard(anchor, choices, screen, null, null, remember { Growth() }, null, from, close)
 
 /**
  * The menu grows out of what was held, on the side where there is room for it ([beside]), and stays on that side. One that is
- * longer than the screen scrolls. The rest of the screen goes behind a slab, with a hole for a widget that it is of: [around]
+ * longer than the screen scrolls. The rest of the screen goes behind a slab, and what it is of is [lifted] over that: [around]
  * says what there is, on the Home. With the [hands] of it, the actions in it can be carried there.
  */
 @Composable
-private fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: Hands?, around: Around?, growth: Growth, from: Int? = null, close: () -> Unit) {
+private fun MenuCard(
+    anchor: Rect,
+    choices: List<Choice>,
+    screen: Size,
+    hands: Hands?,
+    around: Around?,
+    growth: Growth,
+    lifted: Lift?,
+    from: Int? = null,
+    close: () -> Unit,
+) {
     val theme = LocalTheme.current
     val density = LocalDensity.current
     LaunchedEffect(growth) { growth.comes() }
@@ -424,6 +580,7 @@ private fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: H
             .shade(growth) { drawSlab(frost, hole) }
             .pointerInput(Unit) { detectTapGestures { close() } },
     )
+    if (lifted != null) Lifted(lifted, growth)
     Column(
         Modifier
             .layout { measurable, _ ->
