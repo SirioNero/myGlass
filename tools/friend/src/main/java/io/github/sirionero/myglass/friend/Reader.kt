@@ -17,7 +17,8 @@ import android.view.accessibility.AccessibilityNodeInfo
 class Reader : AccessibilityService() {
     private val told = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            val button = rootInActiveWindow?.let { named(it, intent.getStringExtra("name")) }
+            // Compose has the name on a node of its own, inside the one that can be pushed.
+            val button = rootInActiveWindow?.let { named(it, intent.getStringExtra("name")) }?.let { if (it.isClickable) it else it.parent }
             Log.i("Friend", "The reader has asked for it: ${button?.performAction(AccessibilityNodeInfo.ACTION_CLICK)}")
         }
     }
