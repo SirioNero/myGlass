@@ -45,6 +45,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawOutline
@@ -301,7 +302,7 @@ fun MenuOf(
     choices,
     screen,
     hands.takeIf { carries },
-    Around(floor, hands.columns(menu), menu.picture.takeIf { menu.tile?.isWidget == true }),
+    Around(floor, hands.columns(menu), menu.picture.takeIf { menu.tile?.isWidget == true }, cornersOf(menu, state)),
     menu.growth,
     lifted(menu, hands),
     stir = { state.stirs++ },
@@ -313,9 +314,38 @@ private val Theme.dimmed: Color get() = Color.Black.copy(alpha = if (look.dark |
 
 /**
  * What a menu of the Home keeps to: the [floor] that it doesn't lie across, the [columns] on whose lines it has its sides, and
- * the place of a [widget] that it is of, where the slab has a hole.
+ * the place of a [widget] that it is of, where the slab has a hole, but for the [corners] of its pane.
  */
-private class Around(val floor: Float?, val columns: Columns, val widget: Rect?)
+private class Around(val floor: Float?, val columns: Columns, val widget: Rect?, val corners: List<Path> = emptyList())
+
+/**
+ * Where the slab covers the corners of the hole of a widget that is on a pane: the shadow of that, there in the square of the
+ * hole, would be seen there and nowhere else. Not for one with nothing under it, which can draw in its corners: and there what
+ * is under it is the same slab already.
+ */
+@Composable
+private fun cornersOf(menu: Menu, state: HomeState): List<Path> {
+    val tile = menu.tile?.takeIf { it.isWidget }
+    val picture = menu.picture
+    val guests = LocalContext.current.myGlass.guests
+    val paned = when {
+        tile == null -> false
+        tile.widget != null -> state.stands.all[tile.id]?.paned(tile.widget.base) == true
+        tile.guest != null -> guests.behind[tile.guest.id]?.pane != null
+        else -> false
+    }
+    val corner = LocalTheme.current.own.look.glass.corner
+    val radius = with(LocalDensity.current) { if (tile == null || picture == null) 0f else tile.roundIn(picture.width.toDp().value, picture.height.toDp().value).toPx() }
+    return remember(paned, picture, radius, corner) {
+        if (!paned || picture == null) emptyList() else holeCorners(picture, radius, corner).map { points ->
+            Path().apply {
+                moveTo(points[0], points[1])
+                for (i in 2 until points.size step 2) lineTo(points[i], points[i + 1])
+                close()
+            }
+        }
+    }
+}
 
 /**
  * What the Home goes behind while there is a menu: a slab of the wallpaper as the glass sees it, blurred (the small copy of
@@ -350,6 +380,12 @@ private fun DrawScope.drawFrost(frost: Frost, at: Offset, size: Size) {
     frost.wallpaper?.let { drawRect(it, at, size) }
     frost.veil?.let { drawRect(it, at, size) }
     drawRect(frost.dimmed, at, size)
+}
+
+private fun DrawScope.drawFrost(frost: Frost, piece: Path) {
+    frost.wallpaper?.let { drawPath(piece, it) }
+    frost.veil?.let { drawPath(piece, it) }
+    drawPath(piece, frost.dimmed)
 }
 
 private val Tile.isWidget: Boolean get() = widget != null || guest != null
@@ -401,14 +437,16 @@ internal fun UnderMenu(state: HomeState) {
 /**
  * The slab over all of the screen, with no hole: over the dock too, the field of the list and a folder that is open. Of a
  * widget it has a hole, the place of it, with the same under it: four rectangles around it, and never one shape as large as
- * the screen with a hole in it, of which the graphics card makes a picture first.
+ * the screen with a hole in it, of which the graphics card makes a picture first; and if its pane has [corners], the bits of
+ * them that are out of it, as small as they are.
  */
-private fun DrawScope.drawSlab(frost: Frost, hole: Rect?) {
+private fun DrawScope.drawSlab(frost: Frost, hole: Rect?, corners: List<Path>) {
     if (hole == null) return drawFrost(frost, Offset.Zero, size)
     drawFrost(frost, Offset.Zero, Size(size.width, hole.top))
     drawFrost(frost, Offset(0f, hole.top), Size(hole.left, hole.height))
     drawFrost(frost, Offset(hole.right, hole.top), Size(size.width - hole.right, hole.height))
     drawFrost(frost, Offset(0f, hole.bottom), Size(size.width, size.height - hole.bottom))
+    for (piece in corners) drawFrost(frost, piece)
 }
 
 /**
@@ -593,10 +631,11 @@ private fun MenuCard(
     val beside = besideWords()
     val frost = frostOf(theme)
     val hole = around?.widget
+    val corners = around?.corners.orEmpty()
     Box(
         Modifier
             .fillMaxSize()
-            .shade(growth) { drawSlab(frost, hole) }
+            .shade(growth) { drawSlab(frost, hole, corners) }
             // On its way out the touches are already for what is under it.
             .then(if (leaving) Modifier else Modifier.pointerInput(growth) { detectTapGestures { growth.leave() } }),
     )
