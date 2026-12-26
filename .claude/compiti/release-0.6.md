@@ -16,6 +16,9 @@ versione non si ferma per un pezzo solo.
   colore solo riempie la forma, e si corregge il controllo, non l'app.
 - **Una caduta di myGlass nel debug è rossa**: oggi quel gruppo della Preview finisce in verde, e lo dice solo `crash.txt` (visto in
   51875041495). In `preview.sh`, dove si scrive `crash.txt`: se c'è qualcosa di myGlass il gruppo esce con un errore che dice cosa.
+- **`among` e il parametro `seen` di `gather`** (`search/Groups.kt`): col viaggio di «Cerca» la ricerca non si apre più dietro la pagina
+  delle sue opzioni con qualcosa di scritto, e nessuno li raggiunge più. Se in `main` ci sono sia il viaggio sia Casa si tolgono, coi loro
+  test, dopo aver controllato che sia ancora vero.
 - **`CLAUDE.md`**: riletto da cima a fondo una volta, con gli occhi di chi arriva adesso. Quello che non è più vero se ne va; due frasi
   che dicono la stessa cosa diventano una; i tempi dei gruppi sono quelli delle ultime corse.
 

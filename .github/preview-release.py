@@ -3204,7 +3204,7 @@ def shape_restart():
     picture("shape-chosen")
     restart()
     home(fault=Wrong)
-    now = [find(name) for name in (CALENDAR[0], "Impostazioni")]
+    now = settled(lambda: [find(name) for name in (CALENDAR[0], "Impostazioni")])
     if settings() != chosen or now != places:
         raise Wrong(f"after a force-stop the measure is {shape_of()}, the icons {settings().get('iconSize')} times as large, and two of them went from {places} to {now}")
     return f"5 by 7 with 5 in the dock, icons at {round(chosen.get('iconSize', 1) * 100)}%, large names, in the dock too: saved and on the screen as before the force-stop"
@@ -3363,7 +3363,7 @@ def shape_wide():
         name = tile["widget"].get("name", {}).get("it")
         if not name or not wait(name):
             raise Unseen(f"the widget across the top of the Home has no name to find it by, or is not there: {tile['widget'].get('name')}. On the screen: {words()}")
-        box = find(name)
+        box = settled(lambda: find(name))
         edit()
         framed(name, box, lambda: tap(name), "right")
         return tile["id"], name, box, (box[2] - box[0]) // tile.get("w", 1)
@@ -7260,7 +7260,7 @@ def pin_off():
     try:
         start_with(saved | {"home": saved["home"] | {"tiles": others, "dock": [*line, key]}})
         home()
-        icons = docked()
+        icons = settled(docked)
         if len(icons) != 4 or not until(lambda: key in pin_kept()[0], 20):
             raise Unseen(f"written by hand it is not the last of four in the dock, or myGlass does not keep it: {len(icons)}, {list(pin_kept()[0])}")
         # The icons are drawn one after the other.
@@ -8333,6 +8333,25 @@ def laid(saved=None):
             for tile in (saved or settings()).get("home", {}).get("tiles", [])}
 
 
+def settled(look):
+    """What [look] finds on a Home that has just started: the same in two readings of the screen, one after the other. In its
+    first frame it doesn't know yet how high the bars of Android are, and all of it is somewhere else; and here a frame can
+    last as long as a reading does."""
+    global seen
+    there = None
+    for _ in range(5):
+        last, there = there, look()
+        if there == last:
+            break
+        seen = None
+    return there
+
+
+def placed(*names):
+    """Where these are on a Home that has just started."""
+    return settled(lambda: {name: find(name) for name in names})
+
+
 def resize_left():
     """A touch on a widget as wide as the page, while the Home is changed, puts the frame around it, and a finger takes its
     left side a cell in. It begins where, with the navigation by gestures, a finger that goes inwards is Android's, and
@@ -8366,9 +8385,9 @@ def resize_left():
     used()
     restart()
     home(fault=Wrong)
-    wanted = [box[0] + wide, *box[1:]]
-    if laid() != after or off(find(BIG_CLOCK), wanted) > 4:
-        raise Wrong(f"after a force-stop {BIG_CLOCK} is saved as {laid().get(clock['id'])}, and is drawn in {find(BIG_CLOCK)} and not in {wanted}")
+    wanted, now = [box[0] + wide, *box[1:]], placed(BIG_CLOCK)[BIG_CLOCK]
+    if laid() != after or off(now, wanted) > 4:
+        raise Wrong(f"after a force-stop {BIG_CLOCK} is saved as {laid().get(clock['id'])}, and is drawn in {now} and not in {wanted}")
     return f"with dots on {len(there)} sides and corners of it, from {box} to {wanted}, also after a force-stop; without the frame the same finger was Back"
 
 
@@ -8397,7 +8416,7 @@ def resize_arc():
     first = settings()
     start_with({**first, "home": resize_home(first)})
     home()
-    box, other, folder = find(BATTERY), find(TODAY), find(said("Insieme", 4))
+    box, other, folder = placed(BATTERY, TODAY, said("Insieme", 4)).values()
     if laid() != RESIZED or not box or not other or not folder:
         raise Unseen(f"the Home that was written is not there. It is saved as {laid()}, and on the screen there are: {words()}")
     wide, high = (box[2] - box[0]) // 2, (box[3] - box[1]) // 2
@@ -8430,8 +8449,9 @@ def resize_arc():
     used()
     restart()
     home(fault=Wrong)
-    if laid() != after or off(find(BATTERY), wider) > 6 or off(find(TODAY), below) > 6:
-        raise Wrong(f"after a force-stop the Home is saved as {laid()}, and the two widgets are drawn in {find(BATTERY)} and {find(TODAY)}, and not in {wider} and {below}")
+    now, beside = placed(BATTERY, TODAY).values()
+    if laid() != after or off(now, wider) > 6 or off(beside, below) > 6:
+        raise Wrong(f"after a force-stop the Home is saved as {laid()}, and the two widgets are drawn in {now} and {beside}, and not in {wider} and {below}")
     edit()
     framed(BATTERY, wider, lambda: tap(BATTERY))
     go(on(BATTERY), "Salva", "Aggiungi", fault=Wrong)
@@ -8713,7 +8733,7 @@ def resize_seen():
             home()
             if not on_screen(lambda: all(map(find, names))):
                 raise Unseen(f"the three widgets are not all on the page: {words()}")
-            boxes = {name: find(name) for name in names}
+            boxes = placed(*names)
             edit()
             picture(f"resize-seen-{ground}-arcs")
             ink = TURNED.get(ground)
@@ -9135,6 +9155,7 @@ def menu_seen():
         for ground, behind in MENUS:
             start_with({**first, "theme": "light", "photo": behind, "home": {"tiles": tiles, "dock": dock}})
             home()
+            placed(*(name for name, *_ in menus.values()))
             for what, (name, beside, row) in menus.items():
                 if what == "folder":
                     go(on(said("Insieme", 5)), name, beside, fault=Wrong)

@@ -9,7 +9,7 @@ main=$app/io.github.sirionero.myglass.MainActivity
 out=previews
 # Each is the function with its name. A group is meant to take 17 minutes at most (see the end): one more costs an
 # emulator, not time.
-groups="themes library look turned phone"
+groups="themes library look turned veiled phone"
 # The groups with these names, or all of them, as the workflow wants them. A name that none has stops the run there.
 asked() {
   local name chosen=""
@@ -275,22 +275,24 @@ CHOSEN
   reach Regola; shot laid-light-dark 4
   ui tap Fine; sleep 2; adb shell input keyevent KEYCODE_HOME; sleep 1
   show --es theme dark; shot laid-home-dark-dark 4
+  # Over that photo with the phone followed: Android goes dark, and light again, and only the theme is another. Taken at
+  # once, while the Home may not have looked at its widgets yet, for what is under them to be seen: a veil, and no sheet.
+  chosen '{"follow": true, "day": "light", "night": "dark"}'
+  show; shot follow-day 4
+  for now in evening:yes morning:no; do
+    adb shell cmd uimode night ${now#*:} > /dev/null
+    for try in 1 2 3; do adb exec-out screencap -p > "$out/follow-${now%:*}-$try.png"; done
+  done
   cards
 }
-turned() {
-  local theme
-  one_photo
-  # A Home that the photo behind it has turned, a light theme over a dark one or a dark theme over a light one: what lies
-  # on it is written as the names of the apps are, and what covers it as the theme is. With a folder, a large one and one
-  # in the dock, and a widget whose file wants glass whatever the wallpaper: as it is, with a folder open, the list of the
-  # apps, what is found there, and the Home being changed. Then the page of the widgets and the editor of one, where a
-  # widget is seen as it is on that Home, on the plane of the theme and over that wallpaper.
-  local first name with
+# Homes over a photo, as the lines on 3 say them: a name for the pictures, a theme, and what is chosen for it. With a folder,
+# a large one and one in the dock, and a widget whose file wants glass whatever the wallpaper: as it is, with a folder open,
+# the list of the apps, what is found there, the search alone, and the Home being changed. Of one that its photo has turned
+# around the page of the widgets too, and the editor of one, where a widget is seen as it is on that Home, on the plane of the
+# theme and over that wallpaper, and the time in it chosen: of another those pages are what they are over any wallpaper.
+homes() {
+  local first name theme with
   first=$(adb shell cat $settings)
-  adb shell "run-as $app sh -c 'cat > files/photos/light.webp'" < app/src/main/assets/wallpapers/light.webp
-  # In the last all is dark but for a lamp right behind the way into search, which has to be read over it as well.
-  python3 .github/photo.py lamp > lamp.png
-  adb shell "run-as $app sh -c 'cat > files/photos/lamp.png'" < lamp.png
   while read -r -u 3 name theme with; do
     chosen "$(python3 -c '
 import json, sys
@@ -305,45 +307,72 @@ home["tiles"] = widgets + [
 home["dockFolders"] = {"docked": {"apps": [home["dock"][1], *apps[:3]]}}
 home["dock"][1] = "folder:docked"
 print(json.dumps(json.loads(sys.argv[2]) | {"home": home}))' "$first" "$with")"
-    show --es theme $theme; shot turned-$name 4
-    ui tap Insieme; shot turned-$name-folder 3
+    show --es theme $theme; shot $name 4
+    ui tap Insieme; shot $name-folder 3
     adb shell input keyevent KEYCODE_HOME; sleep 2
-    pull turned-$name-list 540 1500 540 500 1500
-    ui tap "Cerca app e altro"; sleep 1.5; adb shell input text "ca"; shot turned-$name-found 2
+    pull $name-list 540 1500 540 500 1500
+    ui tap "Cerca app e altro"; sleep 1.5; adb shell input text "ca"; shot $name-found 2
     adb shell input keyevent KEYCODE_HOME; sleep 2
     # The search alone, which is the only one that darkens the wallpaper, behind its glass and behind the names of the apps.
-    pull turned-$name-focus 540 900 540 1700 1500
-    adb shell input text "ca"; shot turned-$name-focus-found 2
-    if [[ $name = light* ]]; then
+    pull $name-focus 540 900 540 1700 1500
+    adb shell input text "ca"; shot $name-focus-found 2
+    if [[ $name = turned-light* ]]; then
       # With the menu of the first app that it has found over it.
-      swipe 170 546 170 546 4000; shot turned-$name-focus-menu 1.5
+      swipe 170 546 170 546 4000; shot $name-focus-menu 1.5
       adb shell input keyevent KEYCODE_BACK; sleep 1
     fi
     adb shell input keyevent KEYCODE_HOME; sleep 2
-    show --es theme $theme --es screen edit; shot turned-$name-edit 3
+    show --es theme $theme --es screen edit; shot $name-edit 3
     adb shell input keyevent KEYCODE_HOME; sleep 1
-    show --es theme $theme --es screen gallery; shot turned-$name-gallery 4
+    [[ $name = turned-* ]] || continue
+    show --es theme $theme --es screen gallery; shot $name-gallery 4
     adb shell input keyevent KEYCODE_HOME; sleep 1
-    show --es theme $theme --es screen editor; shot turned-$name-editor 4
+    show --es theme $theme --es screen editor; shot $name-editor 4
+    adb shell input tap 420 785; shot $name-editor-part 1.5
     adb shell input keyevent KEYCODE_HOME; sleep 1
-  done 3<<'TURNED'
-light light {"photos": {"light": "one.png"}, "lays": {}}
-light-dark light {"photos": {"light": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}
-paper paper {"photos": {"paper": "one.png"}, "lays": {}}
-paper-dark paper {"photos": {"paper": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}
-dark dark {"photos": {"dark": "light.webp"}, "lays": {}}
-lamp light {"photos": {"light": "lamp.png"}, "lays": {}}
-TURNED
+  done
   chosen "$(python3 -c 'import json, sys; print(json.dumps({"home": json.loads(sys.argv[1])["home"], "photos": {}, "lays": {}}))' "$first")"
+}
+# A Home that the photo behind it has turned, a light theme over a dark one or a dark theme over a light one: what lies on it
+# is written as the names of the apps are, and what covers it as the theme is.
+turned() {
+  local theme
+  one_photo
+  adb shell "run-as $app sh -c 'cat > files/photos/light.webp'" < app/src/main/assets/wallpapers/light.webp
+  # In the last all is dark but for a lamp right behind the way into search, which has to be read over it as well.
+  python3 .github/photo.py lamp > lamp.png
+  adb shell "run-as $app sh -c 'cat > files/photos/lamp.png'" < lamp.png
+  homes 3<<'TURNED'
+turned-light light {"photos": {"light": "one.png"}, "lays": {}}
+turned-light-dark light {"photos": {"light": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}
+turned-paper paper {"photos": {"paper": "one.png"}, "lays": {}}
+turned-paper-dark paper {"photos": {"paper": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}
+turned-dark dark {"photos": {"dark": "light.webp"}, "lays": {}}
+turned-lamp light {"photos": {"light": "lamp.png"}, "lays": {}}
+TURNED
   # The same two over the wallpaper of the theme, with the widgets of the other apps and the choice of an app for a widget.
   for theme in dark paper; do
     show --es theme $theme --es screen gallery; shot gallery-$theme 4
     ui tap "Dalle tue app"; shot gallery-apps-$theme 3
     adb shell input keyevent KEYCODE_HOME; sleep 1
     show --es theme $theme --es screen editor; shot editor-$theme 4
+    adb shell input tap 420 785; shot editor-part-$theme 1.5
+    adb shell input keyevent KEYCODE_BACK; sleep 1
     ui tap App; shot editor-apps-$theme 3
     adb shell input keyevent KEYCODE_HOME; sleep 1
   done
+}
+# A theme over a photo of its own side on which its glass isn't read, where all lies on a veil: a dark one over the dark photo
+# and one over that photo as it is, and a light one over a light photo with dark woods in it.
+veiled() {
+  one_photo
+  python3 .github/photo.py day > day.png
+  adb shell "run-as $app sh -c 'cat > files/photos/day.png'" < day.png
+  homes 3<<'VEILED'
+veil-dark dark {"photos": {"dark": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}
+veil-monokai monokai {"photos": {"monokai": "one.png"}, "lays": {}}
+veil-light light {"photos": {"light": "day.png"}, "lays": {"day.png": {"y": 0.62, "zoom": 1.25}}}
+VEILED
 }
 # The rest of the group look.
 cards() {
@@ -403,6 +432,8 @@ print(json.dumps({"home": home, "iconShape": "drop"}))' "$before")"
   # back is always in sight under it, whole, as is the one that ends over it.
   # The page is much longer, too: the card of the wallpaper is some screens down.
   for try in $(seq 8); do ui has Regola > /dev/null && break; swipe 540 2000 540 700 1500; sleep 1; done
+  # Its two buttons have no room beside the miniature here: they are under it.
+  shot look-large-wallpaper 2
   reach Regola; shot laid-large 4
   # Beside the name of a slider, which is among what scrolls: the button isn't.
   swipe 900 1590 900 700 1500; swipe 900 1590 900 700 1500; shot laid-large-end 2
