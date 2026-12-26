@@ -230,8 +230,13 @@ class PlaneTest {
 
     @Test
     fun `an icon that has no glass of its own on a pane lies on a hint of the ink, and on a veil on what its drawing was made for`() {
-        for (theme in themes) {
-            val drawn = if (theme.dark) Theme(theme, 0.75f, day) else Theme(theme, 0.2f, night)
+        for (theme in themes) for (turned in listOf(true, false)) {
+            val (photo, drawn) = when {
+                !turned -> (if (theme.dark) dusk else wood) to ofItsSide(theme)
+                theme.dark -> day to Theme(theme, 0.75f, day)
+                else -> night to Theme(theme, 0.2f, night)
+            }
+            assertEquals(theme.id, turned, drawn.veils!!.turned)
             assertEquals(theme.id, drawn.hint, drawn.tile)
             // On a dark veil a light one covers as the glass of an icon does, and shines no more than it. On a light one it is all there.
             val covers = if (theme.dark) 1f else maxOf(theme.glass.cover, Pane.READ)
@@ -240,9 +245,9 @@ class PlaneTest {
             assertEquals(theme.id, if (theme.iconInk == IconInk.Ink) drawn.home.hint else drawn.plate, drawn.home.tile)
             // The drawings, in the colours that glass icons have in that theme, are seen there: more than on the veil itself.
             val inks = if (theme.iconInk == IconInk.Palette) theme.palette else listOf(theme.accent)
-            if (theme.icons == IconLook.Glass && theme.iconInk != IconInk.Ink) for (ink in inks) for (light in (if (theme.dark) day else night).run { listOf(start, endInclusive) }) {
-                val photo = (light * 255).roundToInt().let { (0xFF shl 24) or (it shl 16) or (it shl 8) or it }
-                val veil = over(drawn.ink.toArgb(), photo, drawn.veils!!.cover)
+            if (theme.icons == IconLook.Glass && theme.iconInk != IconInk.Ink) for (ink in inks) for (light in listOf(photo.start, photo.endInclusive)) {
+                val behind = (light * 255).roundToInt().let { (0xFF shl 24) or (it shl 16) or (it shl 8) or it }
+                val veil = over(drawn.home.sheet.toArgb(), behind, drawn.veils!!.cover)
                 val seen = contrast(hexToArgb(ink)!!, over(drawn.sheet.toArgb(), veil, covers))
                 assertTrue("${theme.id}: a drawing in $ink is at $seen on its tile", seen >= ACCENT)
             }
@@ -340,9 +345,8 @@ class PlaneTest {
             assertEquals(theme.id, drawn.onWallpaper, home.ink)
             assertEquals(theme.id, home.on(Under.Wallpaper), home.on(Under.Glass))
             for (ground in listOf(home.sheet, home.floating, home.plane.copy(alpha = 1f))) assertEquals(theme.id, theme.page, ground.toArgb())
-            // The drawings of the icons go with it, whatever they are drawn in, on a hint of the ink where they have a pane under them already.
+            // The glass of the icons goes with it, whatever they are drawn in.
             assertSame(theme.id, home, home.icons)
-            assertEquals(theme.id, home.hint, home.tile)
             assertEquals(theme.id, theme.palette, home.look.palette)
             // An old icon is on the plate that it has on the pages and in the menus of the theme there: one picture for both.
             assertEquals(theme.id, Theme(theme).iconPlates, home.iconPlates)

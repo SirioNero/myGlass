@@ -89,8 +89,8 @@ fun AppIcon(
     // the screen, though the layer itself is gone, as that of an icon of glass is with a theme that has none.
     DisposableEffect(app, look, side, shape, badge) { onDispose { art = null } }
     val ground = if (flat) {
-        // A pane on a pane is a porthole. A drawing has a quiet tile under it; a picture is all there is. Where the
-        // drawing has the colours of the theme on a veil, that tile is what it is read on, and is always there.
+        // A pane on a pane is a porthole. A drawing has a tile under it; a picture is all there is. On a turned Home one
+        // in the colours of the theme is lost without that tile: there it doesn't come with the names, and is always there.
         if (look == IconLook.Glass) Modifier.tile(theme.tile, squircle(size * (shape.radius ?: 0.5f)), seen.takeIf { theme.icons === theme }) else Modifier
     } else if (look == IconLook.Glass) {
         // The light draws the glass again, and not the drawing on it. On a turned Home it is that of the drawing, see Theme.icons.
