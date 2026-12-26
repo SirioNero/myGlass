@@ -3204,7 +3204,7 @@ def shape_restart():
     picture("shape-chosen")
     restart()
     home(fault=Wrong)
-    now = [find(name) for name in (CALENDAR[0], "Impostazioni")]
+    now = settled(lambda: [find(name) for name in (CALENDAR[0], "Impostazioni")])
     if settings() != chosen or now != places:
         raise Wrong(f"after a force-stop the measure is {shape_of()}, the icons {settings().get('iconSize')} times as large, and two of them went from {places} to {now}")
     return f"5 by 7 with 5 in the dock, icons at {round(chosen.get('iconSize', 1) * 100)}%, large names, in the dock too: saved and on the screen as before the force-stop"
@@ -3363,7 +3363,7 @@ def shape_wide():
         name = tile["widget"].get("name", {}).get("it")
         if not name or not wait(name):
             raise Unseen(f"the widget across the top of the Home has no name to find it by, or is not there: {tile['widget'].get('name')}. On the screen: {words()}")
-        box = find(name)
+        box = settled(lambda: find(name))
         edit()
         framed(name, box, lambda: tap(name), "right")
         return tile["id"], name, box, (box[2] - box[0]) // tile.get("w", 1)
@@ -7260,7 +7260,7 @@ def pin_off():
     try:
         start_with(saved | {"home": saved["home"] | {"tiles": others, "dock": [*line, key]}})
         home()
-        icons = docked()
+        icons = settled(docked)
         if len(icons) != 4 or not until(lambda: key in pin_kept()[0], 20):
             raise Unseen(f"written by hand it is not the last of four in the dock, or myGlass does not keep it: {len(icons)}, {list(pin_kept()[0])}")
         # The icons are drawn one after the other.
@@ -8333,18 +8333,23 @@ def laid(saved=None):
             for tile in (saved or settings()).get("home", {}).get("tiles", [])}
 
 
-def placed(*names):
-    """Where these are on a Home that has just started: the same in two readings of the screen, one after the other. In its
+def settled(look):
+    """What [look] finds on a Home that has just started: the same in two readings of the screen, one after the other. In its
     first frame it doesn't know yet how high the bars of Android are, and all of it is somewhere else; and here a frame can
     last as long as a reading does."""
     global seen
     there = None
     for _ in range(5):
-        last, there = there, {name: find(name) for name in names}
+        last, there = there, look()
         if there == last:
             break
         seen = None
     return there
+
+
+def placed(*names):
+    """Where these are on a Home that has just started."""
+    return settled(lambda: {name: find(name) for name in names})
 
 
 def resize_left():

@@ -1554,8 +1554,8 @@ Difetti noti:
     quel pezzo non è il suo: il tasto di Oggi, coperto in alto dalle icone, sembrava 6 dp più in basso, e un dito «a 20 dp»
     da lui lo toccava (`resize-leave`, 25 dicembre 2026). Nel suo primo fotogramma una Home appena avviata non sa quanto
     sono alte le barre di Android, e tutto è più in su: una lettura dello schermo può durare tre secondi e cominciare lì. Chi
-    conta i punti da un riquadro letto subito dopo un avvio lo chiede a `placed`, che ne vuole due letture uguali
-    (`resize-seen`, 26 dicembre 2026).
+    conta i punti da un riquadro letto subito dopo un avvio, o confronta dove sta, lo chiede a `placed` o a `settled`, che ne
+    vogliono due letture uguali (`resize-seen`, 26 dicembre 2026).
   - La tacca del telefono, e con lei una barra di stato alta il doppio, la dice ad Android l'emulatore appena partito. Se
     in quel momento `adb root` chiude adb si perde (tre gruppi su dodici in una corsa del 25 dicembre 2026), e in quella
     corsa ogni Home ha altre celle. La chiede anche `cutout` (`ui.py`), che guarda quanto è alta la barra e se è rimasta
