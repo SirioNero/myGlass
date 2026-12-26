@@ -356,7 +356,7 @@ private fun LargeApp(app: AppEntry, at: Int, fit: ShelfFit, hands: Hands, field:
                 contentDescription = app.label
                 role = Role.Button
                 onClick { hands.launch(app, spot.bounds); true }
-                onLongClick { quiet(); hands.ask(app, menuPlace(spot.bounds), field(), picture = spot.whole); true }
+                onLongClick { quiet(); hands.ask(app, menuPlace(spot.bounds), field(), picture = spot.whole, glass = true); true }
             }
             .pointerInput(app.key, hands) {
                 detectTapGestures(
@@ -372,8 +372,8 @@ private fun LargeApp(app: AppEntry, at: Int, fit: ShelfFit, hands: Hands, field:
                     onLongPress = {
                         push.up(true)
                         quiet()
-                        // Lifted from where it is, as large as it is: all of it, also where the list cuts it.
-                        hands.ask(app, menuPlace(spot.bounds), field(), picture = spot.whole)
+                        // Lifted from where it is, as large as it is and flat as on the glass: all of it, also where the list cuts it.
+                        hands.ask(app, menuPlace(spot.bounds), field(), picture = spot.whole, glass = true)
                     },
                     onTap = {
                         quiet()

@@ -313,7 +313,7 @@ private fun Inside(
     val held = {
         quiet()
         hands.opened = opened
-        hands.ask(app, spot.bounds, field(), picture = iconBox(spot.whole, icon, 0f), from = Origin.In(COLLECTION))
+        hands.ask(app, spot.bounds, field(), picture = iconBox(spot.whole, icon, 0f), from = Origin.In(COLLECTION), glass = true)
     }
     // Where the cell is in the window; and whether a touch so far from the top of its name is on the apps in view.
     val there = { Offset(opened.view.left + corner.x, opened.view.top + corner.y - scrolled()) }
