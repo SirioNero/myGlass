@@ -142,7 +142,7 @@ internal class House(private val scope: CoroutineScope, private val time: Time) 
     }
 
     /** Whether its list is here for who looks through it, or another app has to be asked for it first. */
-    val there: Boolean get() = state.value.things != null && time.now - used < KEPT
+    val there: Boolean get() = state.value.things != null && !hollow && time.now - used < KEPT
 
     /**
      * The list, for who looks through it: as soon as it is there, or null when the source gives none. The search hears that the
@@ -150,8 +150,10 @@ internal class House(private val scope: CoroutineScope, private val time: Time) 
      */
     suspend fun things(): Things? = here {
         now.first { it.open }
+        // What the source has when it could not look is nothing to go by, if it looks again now.
+        val nothing = hollow
         begin()
-        now.first { it.things != null || !it.reading }.things
+        now.first { it.things != null && !nothing || !it.reading }.things
     }
 
     /** It may have been allowed a moment ago: the source is asked again at once, whatever it said last, and this is what it says now. */
@@ -303,9 +305,10 @@ internal class House(private val scope: CoroutineScope, private val time: Time) 
     /** Says hello, and reads the list if it is not the one that is there, or if it is wanted [anew]. */
     private suspend fun fill(door: Door, anew: Boolean = false) {
         var greeting = hello(door) ?: return
+        var blind = hollow
         // One that has just been allowed has nothing at all until it is asked to look: then that is asked, once.
         if (greeting.count == 0 && refreshes.until(time.now) == 0L) {
-            hollow = !refreshed(door)
+            blind = !refreshed(door)
             if (!state.value.said.gives) return
             greeting = hello(door) ?: return
         }
@@ -315,7 +318,7 @@ internal class House(private val scope: CoroutineScope, private val time: Time) 
             state.update { it.with(things) }
         }
         known = time.now
-        if (greeting.count > 0) hollow = false
+        hollow = blind && greeting.count == 0
         state.update { it.copy(count = greeting.count) }
     }
 

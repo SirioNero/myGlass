@@ -329,6 +329,40 @@ class HouseTest {
     }
 
     @Test
+    fun `who looks while an empty source does too has what it finds, and nobody waits for it`() = test {
+        source.empty = true
+        source.result = "no_network"
+        assertEquals(0, house.things()!!.by.size)
+        source.took()
+        time.go(MINUTE)
+        val seen = CompletableDeferred<Unit>()
+        source.before["refresh"] = {
+            seen.await()
+            source.empty = false
+            source.result = "ok"
+            source.stamp++
+        }
+        val sent = CompletableDeferred<Unit>()
+        source.before["list"] = { sent.await() }
+        assertFalse(house.there)
+        val found = scope.async { house.things() }
+        settle()
+        seen.complete(Unit)
+        settle()
+        assertEquals("hello, refresh, hello, list", source.took())
+        // Another letter, when it has looked and what it has found is still on its way.
+        assertFalse(house.there)
+        val next = scope.async { house.things() }
+        settle()
+        assertFalse(found.isCompleted || next.isCompleted)
+        sent.complete(Unit)
+        settle()
+        assertEquals(listOf(6, 6), listOf(found, next).map { it.await()!!.by.size })
+        assertEquals("", source.took())
+        assertTrue(house.there)
+    }
+
+    @Test
     fun `old states on the screen are brought up to date where they are, no more than every half a minute`() = test {
         house.things()
         source.took()
