@@ -5564,7 +5564,7 @@ def search_download_icon():
     # The icon comes a moment after the row, over the letter.
     time.sleep(2)
     box, coloured, _ = download_mark("Fennec F-Droid", "Naviga sul web")
-    picture("search-download-icon")
+    picture("search-download-icon-found")
     if coloured < 0.1:
         raise Wrong(f"the row of Fennec F-Droid has its letter, or another mark: {coloured:.0%} of its mark, at {box}, is of a colour")
     return f"{coloured:.0%} of the mark of Fennec F-Droid, at {box}, is of a colour; {weight}, as they are"
@@ -5575,7 +5575,7 @@ def search_download_letter():
     look_for("kodi", "Da scaricare", "Kodi", "Centro multimediale")
     time.sleep(2)
     box, coloured, out = download_mark("Kodi", "Centro multimediale")
-    picture("search-download-letter")
+    picture("search-download-letter-found")
     seen_ = f"{coloured:.0%} of the mark of Kodi, at {box}, is of a colour, and {out:.0%} stands out of the pane"
     if coloured > 0.02 or out < 0.02:
         raise Wrong(f"the row of Kodi, which has no icon on F-Droid, has not its letter: {seen_}")
@@ -5590,7 +5590,7 @@ def search_download_icon_dense():
         look_for("fenn", "Da scaricare", "Fennec F-Droid", "Naviga sul web")
         time.sleep(2)
         box, coloured, _ = download_mark("Fennec F-Droid", "Naviga sul web")
-        picture("search-download-icon-dense")
+        picture("search-download-icon-dense-found")
     finally:
         adb("shell", "wm density reset")
         home()
