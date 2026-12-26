@@ -449,6 +449,15 @@ private fun rememberSmalls(apps: List<AppEntry>, fit: ShelfFit): State<ImageBitm
     return art
 }
 
+/** As [spareMinis] does for the folders: off the screen, the pictures of small icons that the Home as it is would not draw go. */
+internal fun spareShelves(looks: Set<IconLook>, sides: Set<Int>) = SmallsArt.spare(looks, sides)
+
+/**
+ * Whether a picture of small icons of this [look], made from icons [drawn] pixels large, is of no use to a Home whose icons
+ * are of these [looks] and as large as these [sides]: before there was a Home, the sides say nothing.
+ */
+internal fun spared(look: IconLook, drawn: Int, looks: Set<IconLook>, sides: Set<Int>): Boolean = look !in looks || sides.isNotEmpty() && drawn !in sides
+
 /** The pictures of the small icons of the collections: the last ones are kept, for a list that is opened again. */
 private object SmallsArt {
     /** Of these [apps], [side] pixels large, from their icons as large as those of the list, [drawn]. */
@@ -457,6 +466,10 @@ private object SmallsArt {
     private val made = LruCache<Wanted, ImageBitmap>(16)
 
     fun now(wanted: Wanted): ImageBitmap? = made.get(wanted)
+
+    fun spare(looks: Set<IconLook>, sides: Set<Int>) {
+        made.snapshot().keys.filter { spared(it.look.icons, it.drawn, looks, sides) }.forEach { made.remove(it) }
+    }
 
     suspend fun make(context: Context, wanted: Wanted, theme: Theme): ImageBitmap {
         val look = wanted.look.icons
