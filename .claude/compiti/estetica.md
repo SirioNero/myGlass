@@ -539,5 +539,10 @@ Quello che resta del velo sopra una foto (revisione e direttore artistico, 26 di
     in bianco sul suo velo (`widget/Editor.kt`). Era così anche nella 0.5.0. Bianco e nudo chi lo sta facendo non lo leggerebbe: da
     provare col velo della Home anche lì, ma solo quando le due tinte non sono la stessa.
 27. **Il centro del quadrante**, e la lancetta dei secondi se è accesa, su una Home girata restano nell'accento del tema, il blu scuro in
-    Chiaro, dove l'anello della batteria ha quello della Home (`drawDial` in `widget/WidgetView.kt`). Un punto di 6 dp: letto nel codice,
+    Chiaro, dove l'anello della batteria ha quello della Home (`drawDial` in `widget/WidgetView.kt`). Un punto di 9 dp: letto nel codice,
     non visto in foto.
+28. **Le icone di vetro a colori sul velo della sera** (Monokai, Laguna, Ambra): dove hanno già un velo sotto, nel dock e in una cartella
+    aperta, stanno su un velo d'inchiostro leggero (`Theme.tile`), e lì il rosa di Monokai è a 1,5:1. Provata la tessera del colore del
+    vetro del tema, come su una Home girata (63d3dac7, tolta con 7ed7131f): il rosa va a 3,0:1, ma nel dock le tessere sono nere in Ambra,
+    petrolio in Laguna e quasi niente in Monokai, accanto a quella di una cartella che resta chiara, e in foto è peggio. Se si riprova
+    vanno cambiate tutte insieme.
