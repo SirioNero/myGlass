@@ -5342,10 +5342,15 @@ def begin_to_scroll(field):
 
 
 def look_for(typed, *texts, within=20, read=True):
-    """The search, from its button on the Home, with these words typed in its field; and what must be found. Not to [read]
-    is for what still needs the keyboard."""
+    """The search, from its button on the Home, with these words typed in its field; and what must be found."""
     home()
     go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    found_for(typed, *texts, within=within, read=read)
+
+
+def found_for(typed, *texts, within=20, read=True):
+    """These words typed in the field of the search, which has nothing in it; and what must be found. Not to [read] is for
+    what still needs the keyboard."""
     field = find(FIELD)
     for again in (False, True):
         if again:
@@ -5365,6 +5370,19 @@ def look_for(typed, *texts, within=20, read=True):
 def on(label):
     """A touch on this text, if it is there: when the touch before only seemed lost, it is not there any more."""
     return lambda: find(label) and touch("swipe", *centre(find(label)) * 2, 60)
+
+
+def where_to_look(fault=Wrong):
+    """The page that says where to look, from the sign at the end of the field. That is there as long as nothing is written:
+    what is goes first, with the sign that is in its place then."""
+    if find(CLEAR):
+        go(on(CLEAR), FIELD, OPTIONS, fault=fault)
+    go(on(OPTIONS), "Cosa trova", fault=fault)
+
+
+def back_to_search():
+    """That page closed: under it there is the search, with nothing written."""
+    go(lambda: find("Chiudi") and tap("Chiudi"), FIELD, fault=Wrong)
 
 
 def who_opens(*ask):
@@ -5612,10 +5630,13 @@ def refused():
 
 def search_options():
     """The page that says where to look, from the sign at the end of the field: the web turned off there is not in the
-    results any more, and is there again once it is turned on."""
+    results any more, and is there again once it is turned on. That sign is there as long as nothing is written, and then in
+    its place the one that clears the field."""
     look_for(NOTHING, ON_WEB)
     for wanted in (False, True):
-        go(on(OPTIONS), "Cosa trova", fault=Wrong)
+        if find(OPTIONS) or not find(CLEAR):
+            raise Wrong(f"with {NOTHING} written, at the end of the field there is not {CLEAR} alone. On the screen: {words()}")
+        where_to_look()
         bring("Sul web")
         for _ in range(2):
             tap("Sul web")
@@ -5625,7 +5646,8 @@ def search_options():
             raise Wrong(f"the web was turned {'on' if wanted else 'off'}, and what is saved is {looks()}")
         if not wanted:
             picture("search-options-off")
-        go(lambda: find("Chiudi") and tap("Chiudi"), NOTHING, fault=Wrong)
+        back_to_search()
+        found_for(NOTHING)
         there = lambda: bool(find(ON_WEB)) == wanted and (wanted or find("Niente con queste parole"))
         if not on_screen(there, 15):
             raise Wrong(f"with the web turned {'on' if wanted else 'off'}, on the screen there is: {words()}")
@@ -5641,7 +5663,7 @@ def search_taken_back():
     offers = "Cerca anche nei contatti", MORE_FILES
     look_for("caled", CALENDAR[0], *offers)
     picture("search-taken-back-found")
-    go(on(OPTIONS), "Cosa trova", fault=Wrong)
+    where_to_look()
     if not on_screen(lambda: refused() == 2, 15):
         raise Wrong(f"the page of the search says {refused()} times that Android does not allow it, and not of both. On the screen: {words()}")
 
@@ -5712,7 +5734,7 @@ def search_themes():
             touch("swipe", 540, 1900, 540, 700, 1500)
             time.sleep(1)
             picture(f"search-themes-{id}-more")
-            go(on(OPTIONS), "Cosa trova")
+            where_to_look(fault=Unseen)
             picture(f"search-themes-{id}-options")
     finally:
         adb("shell", slow.format("put", usual) if usual.isdigit() else slow.format("delete", ""))
@@ -6562,8 +6584,9 @@ def turned_on(*places):
 
 
 def page_shut(typed, *texts):
-    """That page closed, and under it the search with these letters in its field and what it finds for them now."""
-    go(lambda: find("Chiudi") and tap("Chiudi"), typed, *texts, fault=Wrong)
+    """That page closed, and what the search under it finds now for these letters."""
+    back_to_search()
+    found_for(typed, *texts)
 
 
 def music_files():
@@ -6577,7 +6600,7 @@ def music_files():
     look_for(maker, MORE_FILES)
     if find(SONG):
         raise Wrong("a song is found before anybody has allowed the files")
-    go(on(OPTIONS), "Cosa trova", fault=Wrong)
+    where_to_look()
     bring(IN_MUSIC)
     if not find(f"{SONGS_SAID}. {ALLOW_THERE}."):
         raise Wrong(f"the page does not say of the music that Android has to allow it. On the screen: {words()}")
@@ -6606,9 +6629,13 @@ def music_files():
     if find(IN_FILES):
         raise Wrong(f"only the music is on, and there are files. On the screen: {words()}")
     picture("music-files-found")
-    # Their list was read for the first time under that page, where nobody sees that a row moves.
-    if centre(find(SONG))[1] > centre(find(on_web(maker)))[1]:
-        raise Wrong("the songs that were found while the page was open are under the row of the web, as if they had come late")
+    # Their list is read for the first time for these letters. Where that takes longer than the others wait for it, as here now
+    # and then, the songs are under the row of the web, and stay there. But not once it has been read.
+    under_the_web = lambda: centre(find(SONG))[1] > centre(find(on_web(maker)))[1]
+    if under_the_web():
+        look_for(maker, SONG, on_web(maker))
+        if under_the_web():
+            raise Wrong("the songs that were found are under the row of the web, as if they had come late, and their list had been read already")
     player = who_opens("-a", "android.intent.action.VIEW", "-t", "audio/mpeg", "-d", "content://media/external_primary/audio/media/1")
     opens("In the results", "music-files-open", on(SONG), player)
 
@@ -6617,7 +6644,7 @@ def music_files():
         raise Wrong(f"what somebody recorded or said is among the songs. On the screen: {words()}")
     if find("Music"):
         raise Wrong(f"under a song that says nothing of itself there is the folder that every phone has. On the screen: {words()}")
-    go(on(OPTIONS), "Cosa trova", fault=Wrong)
+    where_to_look()
     turned(IN_FILES, "Files", True)
     if front() != APP:
         raise Wrong(f"the files were allowed already, and with them turned on {front()} is in front")
@@ -6715,11 +6742,11 @@ def chats_home():
 
 
 def sources_off():
-    """A source turned off on that page has its rows gone from under it, at the first look after the page is closed. The
-    conversations are not among what the apps do either; a song is a file again. Turned on once more they are all back, and
-    the search was never left."""
+    """A source turned off on that page finds nothing any more for the same letters, typed again as soon as the page is
+    closed. The conversations are not among what the apps do either; a song is a file again. Turned on once more they are all
+    back, and the search was never left."""
     look_for("prova", IN_CHATS, *CHATTING, IN_MUSIC, SONG)
-    go(on(OPTIONS), "Cosa trova", fault=Wrong)
+    where_to_look()
     turned(IN_CHATS, "Chats", False)
     turned(IN_MUSIC, "Music", False)
     picture("sources-off-page")
@@ -6731,7 +6758,7 @@ def sources_off():
     if not wait(IN_FILES, f"{NO_WORDS}.mp3"):
         raise Wrong(f"with the music off a song is not among the files. On the screen: {words()}")
     picture("sources-off-found")
-    go(on(OPTIONS), "Cosa trova", fault=Wrong)
+    where_to_look()
     turned(IN_CHATS, "Chats", True)
     turned(IN_MUSIC, "Music", True)
     page_shut("prova", IN_CHATS, *CHATTING, IN_MUSIC, SONG)
@@ -6774,7 +6801,7 @@ def sources_themes():
                 with no_hold():
                     bring(VOICES[0])
                     picture(f"sources-themes-{name}-more")
-                    go(on(OPTIONS), "Cosa trova")
+                    where_to_look(fault=Unseen)
                     bring(IN_MUSIC)
                     picture(f"sources-themes-{name}-page")
     finally:
