@@ -39,8 +39,8 @@ internal fun PackageManager.signs(app: Signed): Boolean = hasSigningCertificate(
  * and one for the actions, and on each a call waits for the one before it.
  *
  * What comes back is read there and then, by the names that are known, and handed on as plain numbers and texts; what goes
- * wrong is thrown, and only the kind of it is written in the log. When the authority is not of that app any more it is not
- * asked at all, and who looks for the apps hears that it is [gone].
+ * wrong is thrown, and only the kind of it is written in the log. When the authority is not of that app any more, or of none,
+ * it is not asked at all, and who looks for the apps hears that it is [gone].
  */
 internal class SourceDoor(private val context: Context, private val app: Signed, private val authority: String, private val gone: () -> Unit) : Door {
     private val reads = thread("house reads")
@@ -58,7 +58,8 @@ internal class SourceDoor(private val context: Context, private val app: Signed,
     private suspend fun <T> ask(on: CoroutineDispatcher, what: (ContentProviderClient) -> T?): T? = withContext(on) {
         try {
             // An unstable one: if the process of the other app dies meanwhile, this one does not die with it.
-            context.contentResolver.acquireUnstableContentProviderClient(authority)?.use { if (still()) what(it) else null.also { gone() } }
+            val source = context.contentResolver.acquireUnstableContentProviderClient(authority)
+            source.use { if (it != null && still()) what(it) else null.also { gone() } }
         } catch (e: Exception) {
             Log.w("myGlass", "The house was asked in vain: ${e.javaClass.simpleName}")
             throw e
