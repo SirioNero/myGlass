@@ -702,7 +702,8 @@ private fun ListedMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size,
         hands.addToHome(entry)
         added()
     }
-    MenuOf(menu, listOf(add) + aboutApp(entry), state, hands, screen, floor = null, close = close)
+    // Nothing of the private space goes on the Home, as in Android's own Home.
+    MenuOf(menu, listOfNotNull(add.takeUnless { entry.secret }) + aboutApp(entry), state, hands, screen, floor = null, close = close)
 }
 
 /**
