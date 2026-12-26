@@ -5,9 +5,11 @@ import android.content.Context
 import android.content.res.Configuration
 import android.os.Build
 import android.os.Process
+import android.os.SystemClock
 import android.provider.Settings
 import android.provider.Telephony
 import android.util.Log
+import androidx.compose.ui.graphics.ImageBitmap
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.PrivateSpace
 import io.github.sirionero.myglass.apps.asksForSpace
@@ -66,6 +68,17 @@ class Search private constructor(private val context: Context) {
     internal val house = House(screen, Clock)
     internal val keeper = Keeper(context, choices, house, screen, scope)
 
+    /** The first results of the web, asked for only with a touch on their row: the one part of myGlass that uses the network. */
+    internal val fromWeb: WebAnswers<ImageBitmap> = WebAnswers(
+        scope,
+        // The version as Android has it, and not as the build says it: in this package a flag of the build would be read as one
+        // that decides who is trusted (HouseTrustTest).
+        WebWire { WebPlaces.agent(context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()) },
+        where = { Locale.getDefault().let { WebWhere(WebPlaces.region(it.language, it.country), WebPlaces.wiki(it.language)) } },
+        clock = SystemClock::elapsedRealtime,
+        said = { Log.i("myGlass", "The web: $it") },
+    ) { bytes, side -> webPicture(bytes, side, context.resources.displayMetrics.density) }
+
     /** The apps of [of], as they are found. */
     private class Known(val of: List<AppEntry>, val names: List<Named<Found.App>>) {
         val packages: Set<String> by lazy { of.mapTo(HashSet()) { it.component.packageName } }
@@ -97,10 +110,12 @@ class Search private constructor(private val context: Context) {
             return (written.takeIf { it.first == here } ?: (here to Numbers(here)).also { written = it }).second
         }
 
-    /** Null when nothing on the phone looks for words on the web. */
+    /** Who looks for words on the web, the browser of the phone first. None when nothing on the phone does. */
     @Volatile
-    var web: WebSearch? = null
-        private set
+    private var webs: List<WebSearch> = emptyList()
+
+    /** Null when nothing on the phone looks for words on the web. */
+    val web: WebSearch? get() = webs.firstOrNull()
 
     /** The app of Android's settings, whose icon the rows of their pages have. Null on a phone where it has none. */
     @Volatile
@@ -154,6 +169,7 @@ class Search private constructor(private val context: Context) {
         Group.Notices -> Source(Asking.Access(notices.listener), notices) { notices.allowed }
         Group.Files -> Source(Asking.Page(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION), files.all) { files.allowed }
         Group.Downloads -> Source(memory = downloads)
+        Group.FromWeb -> Source(memory = fromWeb)
     }
 
     /**
@@ -172,7 +188,7 @@ class Search private constructor(private val context: Context) {
                 val now = list to context.resources.configuration.locales
                 coroutineScope {
                     part { quick.read(list, choices.now.value) }
-                    part { web = context.webSearch() }
+                    part { webs = context.webSearches() }
                     if (now != named) {
                         part {
                             settings = context.settingsAmong(list)
@@ -276,13 +292,17 @@ class Search private constructor(private val context: Context) {
         return sum(typed, write)?.let { Found.Sum(typed.trim().trimEnd('=', ' '), write.write(it), write.write(it, apart = false)) }
     }
 
-    /** What only needs the words that were typed: the web and the stores. */
+    /**
+     * What only needs the words that were typed: the web, in the browser of the phone and in the other apps that look there, the
+     * stores, and the row that asks the web for its first results.
+     */
     fun last(typed: String, on: Set<Group>): List<Section<Found>> {
         val text = typed.trim()
         if (text.isEmpty()) return emptyList()
         return listOf(
-            Section(Group.Web, if (web == null) emptyList() else listOf(Found.Web(text))),
+            Section(Group.Web, webs.mapIndexed { at, one -> Found.Web(text, one.takeIf { at > 0 }) }),
             Section(Group.Stores, stores.all.value.filter { it.asks != Asks.No }.map { Found.InStore(text, it) }),
+            Section(Group.FromWeb, listOf(Found.FromWeb(text))),
         ).filter { it.group in on && it.rows.isNotEmpty() }
     }
 

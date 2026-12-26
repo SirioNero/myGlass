@@ -11,7 +11,8 @@
 ## English
 
 Glass themes for GrapheneOS: clean lines, and thin glass only where it helps. A Home, a widget editor and a wallpaper
-that carries the theme's colours to the rest of the phone. **No root, no ADB, no network permission.**
+that carries the theme's colours to the rest of the phone. **No root, no ADB. The network only for the web results you
+ask for with a touch.**
 
 - **Nine themes**: Light, Dark, Monokai, Amber, Dune, Lagoon, Paper, Sunrise and Velvet. Transparency, frost,
   relief, accent colour, the style and the shape of the icons can be changed, with a photo of yours behind it all if you
@@ -34,7 +35,8 @@ that carries the theme's colours to the rest of the phone. **No root, no ADB, no
 - **One search for everything**: apps, pages of Android's settings, actions inside your apps, your chats by their name,
   sums and measures, the apps of F-Droid you don't have yet and, if you allow it, your contacts, your files, your songs,
   your text messages and the messages in your notifications. It opens with the keyboard ready, and has the screen to
-  itself. What you type is not saved, and the messages are read only while you search.
+  itself. What you type is not saved, and the messages are read only while you search. Touch *Show results from the web*
+  and the first ones from DuckDuckGo and Wikipedia come there too, with their pictures.
 - **The things of your house**, with [Plancia](https://github.com/SirioNero/Home-Assistant-on-Gearslip) for Home
   Assistant: the search finds lights, blinds and sensors by their name, says how they are, and has a button for what can
   be done from there. Plugs and scenes want a second tap; doors, gates, garages, locks and alarms never have a button.
@@ -82,11 +84,12 @@ will have to look for new versions yourself.
 
 ### Permissions
 
-myGlass has no access to the network. Four permissions are there only for the search, and stay off until you turn them
-on from its settings: *all files access*, to find files by their name and songs also by who made them; *contacts*;
-*SMS*, which Android calls "send and view", while myGlass only reads them; and *notification access*, to find the
-messages in the notifications, which myGlass only reads too. Everything else works without them. The things of your
-house ask Android for nothing: you allow them in Plancia.
+myGlass uses the network for one thing only: when you touch “Show results from the web”, it sends what you typed to
+DuckDuckGo and Wikipedia and shows their first results. Nothing else leaves the phone. Four permissions are there only
+for the search, and stay off until you turn them on from its settings: *all files access*, to find files by their name
+and songs also by who made them; *contacts*; *SMS*, which Android calls "send and view", while myGlass only reads them;
+and *notification access*, to find the messages in the notifications, which myGlass only reads too. Everything else
+works without them. The things of your house ask Android for nothing: you allow them in Plancia.
 
 ### What Android does not allow
 
@@ -137,8 +140,8 @@ theirs, each under the license of its app: see [F-Droid-icons.tsv](licenses/F-Dr
 ## Italiano
 
 Temi di vetro per GrapheneOS: linee pulite, e un vetro sottile solo dove serve. Una schermata Home, un creatore di
-widget e uno sfondo che porta i colori del tema nel resto del telefono. **Niente root, niente ADB, nessun accesso alla
-rete.**
+widget e uno sfondo che porta i colori del tema nel resto del telefono. **Niente root, niente ADB. La rete solo per i
+risultati del web che chiedi con un tocco.**
 
 - **Nove temi**: Chiaro, Scuro, Monokai, Ambra, Duna, Laguna, Carta, Alba e Velluto. Trasparenza, sfocatura,
   rilievo, colore in evidenza, stile e forma delle icone si cambiano, e dietro puoi mettere una tua foto. Un tema si
@@ -161,7 +164,8 @@ rete.**
 - **Una ricerca sola per tutto**: app, pagine delle Impostazioni, azioni dentro le app, le tue chat per nome, conti e
   misure, le app di F-Droid che non hai ancora e, se lo permetti, i tuoi contatti, i tuoi file, le tue canzoni, gli SMS
   e i messaggi nelle notifiche. Si apre con la tastiera già pronta, e ha lo schermo tutto per sé. Quello che scrivi non
-  viene salvato, e i messaggi si leggono solo mentre cerchi.
+  viene salvato, e i messaggi si leggono solo mentre cerchi. Tocca *Mostra risultati dal web*, e arrivano anche i primi
+  di DuckDuckGo e Wikipedia, con le loro immagini.
 - **Le cose di casa**, con [Plancia](https://github.com/SirioNero/Home-Assistant-on-Gearslip) per Home Assistant: la
   ricerca trova luci, tapparelle e sensori per nome, dice come sono, e ha un tasto per quello che si comanda da lì.
   Prese e scene vogliono un secondo tocco; porte, cancelli, garage, serrature e allarmi un tasto non ce l'hanno mai.
@@ -193,11 +197,13 @@ nuove dovrai cercarle tu.
 
 ### Permessi
 
-myGlass non ha accesso alla rete. Quattro permessi servono solo alla ricerca, e restano spenti finché non li accendi tu
-dalle sue impostazioni: *accesso a tutti i file*, per trovare i file dal nome e le canzoni anche dall'artista;
-*contatti*; *SMS*, che Android chiama "inviare e visualizzare", mentre myGlass li legge e basta; e *accesso alle
-notifiche*, per trovare i messaggi che ci sono dentro: anche quelli myGlass li legge e basta. Senza, tutto il resto
-funziona uguale. Le cose di casa ad Android non chiedono niente: le permetti in Plancia.
+myGlass usa la rete per una cosa sola: quando tocchi “Mostra risultati dal web”, manda quello che hai scritto a
+DuckDuckGo e a Wikipedia e mostra i loro primi risultati. Nient’altro esce dal telefono. Quattro permessi servono solo
+alla ricerca, e restano spenti finché non li accendi tu dalle sue impostazioni: *accesso a tutti i file*, per trovare i
+file dal nome e le canzoni anche dall'artista; *contatti*; *SMS*, che Android chiama "inviare e visualizzare", mentre
+myGlass li legge e basta; e *accesso alle notifiche*, per trovare i messaggi che ci sono dentro: anche quelli myGlass li
+legge e basta. Senza, tutto il resto funziona uguale. Le cose di casa ad Android non chiedono niente: le permetti in
+Plancia.
 
 ### Cosa Android non permette
 
