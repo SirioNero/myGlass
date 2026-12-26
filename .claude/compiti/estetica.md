@@ -538,3 +538,6 @@ Quello che resta del velo sopra una foto (revisione e direttore artistico, 26 di
 26. **L'editor sopra una foto a mezza luce**: il widget è nudo, nella tinta che lì si legge, e può essere scuro dove la Home lo scriverà
     in bianco sul suo velo (`widget/Editor.kt`). Era così anche nella 0.5.0. Bianco e nudo chi lo sta facendo non lo leggerebbe: da
     provare col velo della Home anche lì, ma solo quando le due tinte non sono la stessa.
+27. **Il centro del quadrante**, e la lancetta dei secondi se è accesa, su una Home girata restano nell'accento del tema, il blu scuro in
+    Chiaro, dove l'anello della batteria ha quello della Home (`drawDial` in `widget/WidgetView.kt`). Un punto di 6 dp: letto nel codice,
+    non visto in foto.

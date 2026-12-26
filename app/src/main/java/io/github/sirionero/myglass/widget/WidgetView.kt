@@ -113,8 +113,9 @@ fun Base.pane(theme: Theme, stand: Stand): Pane? = when {
 /**
  * What a widget has in place of a pane of its own, an icon of glass or a part that is glass, where there is a pane under
  * all of it already: a flat tile, with a hint of the ink. On a pane of another colour, the one that its file chose or the
- * veil of a turned Home, it is of the colour of the glass of the theme, which what is on it was drawn for. Null for one
- * right on the wallpaper, where they are the glass they are.
+ * veil of a turned Home, it is of the colour of the glass of the theme, which what is on it was drawn for. An icon that goes
+ * with the Home has the one it has in the dock ([Theme.tile]). Null for one right on the wallpaper, where they are the glass
+ * they are.
  */
 private fun Base.tileOn(theme: Theme, stand: Stand): Color? = when {
     !stand.paned(this) -> null
