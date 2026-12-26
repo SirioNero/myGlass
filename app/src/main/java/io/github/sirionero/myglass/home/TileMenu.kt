@@ -245,13 +245,14 @@ fun aboutApp(entry: AppEntry): List<Choice> {
     }
 }
 
-/** A menu from which nothing is carried away. One of something as wide as the screen begins so far from its [side], where one begins to read. */
+/** A menu from which nothing is carried away. */
 @Composable
-fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, side: Int? = null, close: () -> Unit) = MenuCard(anchor, choices, screen, null, null, side, close)
+fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, close: () -> Unit) = MenuCard(anchor, choices, screen, null, null, null, close)
 
 /**
  * The menu grows out of what was held, on the side where there is room before the [floor], if there is one ([beside]). One
- * that is longer than the screen scrolls. With the [hands] of the Home, the actions in it can be carried there.
+ * that is longer than the screen scrolls. With the [hands] of the Home, the actions in it can be carried there. The menu of
+ * something as wide as the screen can begin so far from its [side], the one where one begins to read.
  */
 @Composable
 fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: Hands?, floor: Float?, side: Int? = null, close: () -> Unit) {
