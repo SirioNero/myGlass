@@ -1,0 +1,8 @@
+ok        sms: a text message is found by a word of it, once Android's question is answered; a touch opens its conversation, and Go on the keyboard does not. 12 text messages were read in 28 ms
+ok        notes: a message that is in a notification is found, once myGlass is let in on Android's page, and opens where its app has it; what stands for others is no row
+ok        messages-once: a text message that has a notification too has one row, and is among the notifications when the text messages are off
+ok        notes-off: with the notifications turned off Android does not bring them to myGlass, and they are not found; turned on again they are, with no question
+ok        messages-gone: a minute after the search was left for another app, nothing of what people wrote is in the memory of myGlass
+ok        messages-taken-back: Android takes both back while they are on the screen: their rows go, myGlass finds the rest, and says what is not allowed any more
+ok        notes-spoiled: a notification that nobody else can read takes nothing down, and the others are found, also when myGlass starts with it there. What myGlass met there: BadParcelableException
+ok        messages-quiet: nothing of what people wrote is in what myGlass wrote in the log, nor in its files. 1927 lines of myGlass, and none has any of 26 words; nor is it in its files

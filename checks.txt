@@ -1,0 +1,44 @@
+ok        install: the release is as .github/apk_guard.txt says, and installs. versionCode=500, versionName=0.5.0
+ok        first-run: a clean install opens Aspetto with the three themes, then the Home with its widgets
+ok        first-run-home: until it is closed Aspetto is in every Home that Android opens, and after that in none. From the icon it was in task 10 (standard), with the Home button in 11 (home)
+ok        search-themes: pictures of the results and of that page, light, dark and on white panels
+ok        added-widget: with the page in view full, a widget from the page of the widgets goes on the next one, and so does the Home
+ok        added-icon: so does an app put on the Home from the list of them
+ok        chosen-later: what is chosen in Android's selector of files arrives also when Android has ended myGlass meanwhile: a copy, a theme, and a copy on the page of the first time. a copy of 1 KB, the theme prova, and that copy read from the page of the first time
+ok        look-shape: a shape chosen for the icons is that of the icons of the Home, also after a force-stop. the corners of an icon changed by 0.095 0.016 0.086 0.092, the top right one less than the others
+ok        look-wallpaper: a photo is behind every theme, moved and darkened as it was laid in Aspetto. laid as {'x': 0.6389303, 'y': 0.58335817, 'zoom': 1.9994042, 'dark': 0.75029796}: the wallpaper went from 0.52 to 0.21, with another theme too, and the dock of a light one over it is as light as 0.24, where the photo is 0.30
+ok        look-search: the page that says where to search opens from Aspetto; what Android is told no for stays off, and says so
+ok        look-grid: five columns chosen in the card of the grid, for the copy that follows to take along
+ok        look-copy: everything out to one file, and back in from it as it was; a damaged file changes nothing, and nothing is asked of Android by itself. myGlass-2026-12-26.zip, 2 KB: myglass.json, search.json, settings.json, photos/be03ba2e-fd4e-4316-8889-56c949331c38.webp
+ok        look-moved: the copy of another user of the phone finds the apps that are here, and says which are not. 4 icons of the dock and 12 tiles are as they were, and two were left out
+ok        search-typo: an app is found with a wrong letter, and opens with Go on the keyboard
+ok        search-page: a page of Android's settings is found by what it is about, and opens
+ok        search-sum: a sum has its result, and a touch copies it
+ok        search-web: what nothing on the phone is called is looked for on the web, in the browser
+ok        search-downloads: an app of F-Droid that is not here is found, and opens on its page
+ok        search-top: what comes in later over the others is in sight under the field, with the keyboard there
+ok        search-people: somebody of the address book is found once Android was asked, from the results; a touch opens the card, another the phone
+ok        search-files: a file is found once Android's page allowed it, where the search was left; it opens, and shows its folder. The text opened in com.android.htmlviewer, and the photo that Android has only among the files in com.android.gallery3d
+ok        search-options: the page that opens from the field turns a source off and on, and the results follow
+ok        search-taken-back: Android takes back the files and the contacts while some are found: myGlass is there again, finds the rest, and offers to look there too
+ok        search-most: the search opens with the apps opened more, also when they are only two, and nothing else; the list pulled up has none over it
+ok        music-files: a song is found by who made it, and opens in the player; what only sounds is among the files; with a song at the top Go on the keyboard opens nothing. A song opens in com.android.music
+ok        chats: the conversations that an app tells Android about are found under their own name, each of them once; a touch opens one, and so does Go. Who has written in an app like Telegram is there too, and nobody when that has a passcode
+ok        sources-off: a source turned off on the page that says where to look has its rows gone at once, and turned on again they are back
+ok        chats-home: a conversation of which its app gives only the address of a picture is on the Home, and in the menu of that app, without asking for it
+ok        quiet-log: nothing of what was typed, or found, is in what myGlass wrote in the log. 838 lines of myGlass, and none has any of 12 words
+ok        sources-themes: pictures of all that together, light, dark, on white panels and over a dark photo, there with letters twice as large too
+ok        messages-themes: pictures of the text messages and of the notifications, in the same places
+ok        limited: where Android keeps myGlass from the messages the search says what can be done, and from there they can be allowed
+ok        sms: a text message is found by a word of it, once Android's question is answered; a touch opens its conversation, and Go on the keyboard does not. 12 text messages were read in 28 ms
+ok        notes: a message that is in a notification is found, once myGlass is let in on Android's page, and opens where its app has it; what stands for others is no row
+ok        messages-once: a text message that has a notification too has one row, and is among the notifications when the text messages are off
+ok        notes-off: with the notifications turned off Android does not bring them to myGlass, and they are not found; turned on again they are, with no question
+ok        messages-gone: a minute after the search was left for another app, nothing of what people wrote is in the memory of myGlass
+ok        messages-taken-back: Android takes both back while they are on the screen: their rows go, myGlass finds the rest, and says what is not allowed any more
+ok        notes-spoiled: a notification that nobody else can read takes nothing down, and the others are found, also when myGlass starts with it there. What myGlass met there: BadParcelableException
+ok        messages-quiet: nothing of what people wrote is in what myGlass wrote in the log, nor in its files. 1927 lines of myGlass, and none has any of 26 words; nor is it in its files
+ok        published-home: this version put over the published one opens on the same Home, with nothing of the first time. From v0.5.0 (versionCode=500, versionName=0.5.0) to versionCode=500, versionName=0.5.0; page 1 has its 11 things where they were and looks 0.1 apart; page 2 has its 8 things where they were and looks 0.1 apart; v0.5.0 was left without a widget of another app: it saves one as {'id': 'a-guest', 'page': 1, 'row': 4, 'w': 3, 'h': 2, 'guest': {'provider': 'com.android.deskclock/com.android.alarmclock.DigitalAppWidgetProvider#0'}}
+ok        published-settings: all that the published version had saved is there with the same values once this one has written it again. day, dockNames, faintRead, follow, home, iconInk, iconShape, iconSize, icons, imported, lays, lettering, locked, names, night, photo, photos, ready, theme, tilt, tunings: as they were
+ok        published-wallpaper: the wallpaper is still myGlass's, and the palette of the phone is built from the same colour. Android has ffc3a6ff ffffca20 ffb7860b, and builds from ffc3a6ff as before
+ok        published-new: the page of the widgets opens there, on those of the other apps. the Home was still locked, and its menu unlocked it

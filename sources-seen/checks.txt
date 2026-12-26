@@ -1,0 +1,3 @@
+ok        sources-themes: pictures of all that together, light, dark, on white panels and over a dark photo, there with letters twice as large too
+ok        messages-themes: pictures of the text messages and of the notifications, in the same places
+ok        limited: where Android keeps myGlass from the messages the search says what can be done, and from there they can be allowed

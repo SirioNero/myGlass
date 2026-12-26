@@ -1,0 +1,5 @@
+ok        music-files: a song is found by who made it, and opens in the player; what only sounds is among the files; with a song at the top Go on the keyboard opens nothing. A song opens in com.android.music
+ok        chats: the conversations that an app tells Android about are found under their own name, each of them once; a touch opens one, and so does Go. Who has written in an app like Telegram is there too, and nobody when that has a passcode
+ok        sources-off: a source turned off on the page that says where to look has its rows gone at once, and turned on again they are back
+ok        chats-home: a conversation of which its app gives only the address of a picture is on the Home, and in the menu of that app, without asking for it
+ok        quiet-log: nothing of what was typed, or found, is in what myGlass wrote in the log. 838 lines of myGlass, and none has any of 12 words
