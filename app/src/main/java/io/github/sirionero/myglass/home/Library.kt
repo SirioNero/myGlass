@@ -36,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -96,6 +97,7 @@ import io.github.sirionero.myglass.apps.Shaped
 import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.brightness
 import io.github.sirionero.myglass.glass.darkBehind
+import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.search.Extent
 import io.github.sirionero.myglass.search.KeyboardLeaves
 import io.github.sirionero.myglass.search.MostUsed
@@ -414,6 +416,7 @@ private fun AllApps(
     // The first time a row more at each frame: all together they would take the time of several. For whom has opened the
     // search alone, which shows none of them, they wait.
     var rows by remember { mutableIntStateOf(0) }
+    val space by LocalContext.current.myGlass.apps.privateSpace.collectAsState()
     LaunchedEffect(apps.isEmpty()) {
         while (apps.isNotEmpty() && rows < ALL_SEEN) {
             snapshotFlow { sheet.focus }.first { !it }
@@ -429,6 +432,8 @@ private fun AllApps(
         verticalArrangement = Arrangement.spacedBy(GAP),
     ) {
         items(if (rows < ALL_SEEN) apps.take(rows * cols) else apps, key = { it.key }) { ListedApp(it, iconSize, hands, field) }
+        // After all the others, and not before they are all there.
+        if (rows >= ALL_SEEN) privateSpace(space, cols, GAP) { ListedApp(it, iconSize, hands, field, inSpace = true) }
     }
 }
 
@@ -449,9 +454,12 @@ private fun ContentDrawScope.fading(top: Float, scrolled: Boolean) {
 /** The keyboard that Android writes with now, whichever it is. */
 private fun Context.keyboard(): String? = runCatching { Secure.getString(contentResolver, Secure.DEFAULT_INPUT_METHOD) }.getOrNull()
 
-/** An app in the list, which goes up behind the [field], or among those opened more or found, that stay under it. */
+/**
+ * An app in the list, which goes up behind the [field], or among those opened more or found, that stay under it. One
+ * [inSpace] is on the glass of the private space, which says whose it is: there it has no badge.
+ */
 @Composable
-private fun ListedApp(app: AppEntry, iconSize: Dp, hands: Hands, field: () -> Int = { 0 }) {
+private fun ListedApp(app: AppEntry, iconSize: Dp, hands: Hands, field: () -> Int = { 0 }, inSpace: Boolean = false) {
     val quiet = keyboardAway()
     val spot = remember { Placed() }
     val push = rememberPush(Motion.ICON_GIVES)
@@ -459,7 +467,9 @@ private fun ListedApp(app: AppEntry, iconSize: Dp, hands: Hands, field: () -> In
         app,
         iconSize,
         names = true,
-        Modifier
+        onGlass = inSpace,
+        badge = !inSpace,
+        modifier = Modifier
             .fillMaxWidth()
             .onPlaced { spot.there = it }
             .semantics(mergeDescendants = true) {
