@@ -99,7 +99,10 @@ Le stesse cartelle non hanno due agenti insieme:
   - 0.6.1: non c'è, il giallo è sparito.
   - 0.7.0, appena pronti e provati: spazio privato, risultati del web e icona del browser, icone delle app da scaricare, Binks
     in myGlass, le icone vecchie su un fondo del loro colore, l'app tenuta premuta.
-  - 0.8.0: raccolte, stanza, persona e contatti, con Plancia ≥ 0.1.39 (porta v2 e Binks in Plancia). Con una Plancia più
-    vecchia la ricerca resta com'è.
+  - Le raccolte nella 0.7.0 se sono pronte e provate quando lo sono gli altri sei (l'utente, la sera del 26: «se le raccolte
+    stile iphone ci stanno nella 0.7, li mettiamo li»); se no nella 0.8.0. Non dipendono da Plancia, e stanno dietro un
+    interruttore spento.
+  - 0.8.0: stanza, persona e contatti, con Plancia ≥ 0.1.39 (porta v2 e Binks in Plancia). Con una Plancia più vecchia la
+    ricerca resta com'è.
   - Il ramo `release/v0.7.0` si taglia da `main` quando i sei della 0.7.0 sono uniti; il lavoro della 0.8.0 intanto va avanti
     nei suoi rami e si unisce in `main` dopo il taglio.
