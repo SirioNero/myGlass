@@ -11904,6 +11904,12 @@ def collection_menu():
         home()
 
 
+def collected():
+    """Gets a group ready with the list in collections, as Aspetto turns them on, and the four apps opened more in the first."""
+    opened_more(4)
+    start_with(settings() | {"collections": True})
+
+
 def a_to_z():
     """The field touched, with nothing written, brings all the apps from A to Z under their letters, and the keyboard. A
     finger that scrolls them sends the keyboard away, with the caret, and they stay; the way back brings the collections again,
@@ -12818,13 +12824,15 @@ A_FRIEND = "the friend is installed, and tells Android about its conversations",
 A_HOUSE = "the friend is installed with a house, which is on", a_house
 A_BROWSER = "a real browser is downloaded, put on the phone, and opened on a page that this machine gives it", a_browser
 A_SPACE = "a private space is made from the shell, with the clock of the emulator in it, and started", a_space
+COLLECTED = "the list of the apps is in collections, with the four apps opened more in the first", collected
 # In place of the install of this version: the two phones that it comes to as an update.
 FROM_PUBLISHED = "the version that is published is installed, used, and made the Home and the wallpaper of the phone", published_used
 OVER_A_PHOTO = "the version that is published is installed, made the Home of the phone, and used with a dark photo behind its light theme", published_over_a_photo
 
 # These want something from the network, and a whole run leaves them out: they run when they are named. The real apps come
 # from F-Droid; browser takes a browser, 350 MB that others publish, and what it finds is as much of that browser as of myGlass.
-BY_NAME = "apps", "apps-menus", "apps-widgets", "apps-sizes", "apps-offers", "browser"
+# And memory-collections, which weighs again what memory-long weighs, with the list in collections: to lay them side by side.
+BY_NAME = "apps", "apps-menus", "apps-widgets", "apps-sizes", "apps-offers", "browser", "memory-collections"
 
 # The checks, in the order of checks.txt, cut into groups. A group is the checks from its line to the line of the next
 # group, on an emulator of its own: a check can count on what the checks before it in its group left, and on nothing
@@ -13104,6 +13112,10 @@ STEPS = [
     ("browser-site", "a site that a real browser adds to the Home is there with its title, its icon and the mark of the browser, and a touch opens the browser on it", browser_site),
     ("browser-app", "a web app is there with its short name, and a touch opens it with the screen for itself", browser_app),
     ("browser-again", "both once more, with other names: they are there after a force-stop, drawn as they were, and the search finds them", browser_again),
+    # The same weights as memory-long, with the list in collections: memory.txt has its lines after those of the others.
+    group("memory-collections", OPENED, COLLECTED),
+    ("collections-use", "with the list in collections, five minutes of use leave on the graphics card no more than without", memory_use),
+    ("collections-away", "and with another app in front myGlass holds no more than without", memory_away),
 ]
 
 
