@@ -275,6 +275,39 @@ class SheetTest {
         assertEquals(0f, sheet.open, 0f)
     }
 
+    /** How open it is at each frame until it rests, once something has [set] it off. */
+    private fun Bench.frames(set: Sheet.() -> Unit): List<Float> = buildList {
+        sheet.set()
+        settle { add(sheet.open) }
+    }
+
+    @Test
+    fun `the search rises with a spring of its own, that doesn't go past its place, and is there as soon as nobody sees it move`() {
+        val list = Bench().frames { open(false) }
+        val search = Bench().run {
+            sheet.away = away
+            frames { open(true) }
+        }
+        assertTrue("that of the list does, a little", list.max() > 1f)
+        assertEquals("nobody would see the field do it, but only that it stops short", 1f, search.max(), 0f)
+        assertEquals("it only gets nearer", search.sorted(), search)
+        assertTrue("a dp from there in half a second: ${search.indexOfFirst { (1f - it) * away < 2f }}", (1f - search[64]) * away < 2f)
+        assertTrue("and then soon there: ${search.size}", search.size <= 75)
+    }
+
+    @Test
+    fun `but it goes back as soon as the list does, sent away or let go`() {
+        // Until then a finger that comes waits for the Home.
+        val ways = listOf(
+            open().frames { close() } to search().frames { close() },
+            open().frames { take(); drag(0.6f * up); letGo(0f) } to search().frames { take(); drag(0.6f * this@SheetTest.away); letGo(0f) },
+        )
+        for ((list, search) in ways) {
+            assertEquals("in as many frames", list.size, search.size)
+            for ((frame, both) in list.zip(search).withIndex()) assertEquals("$frame", both.first, both.second, 1e-5f)
+        }
+    }
+
     @Test
     fun `sent back while it moves, it turns without a jolt`() = with(Bench()) {
         sheet.open(false)

@@ -322,7 +322,7 @@ class Sheet(
         if (!to) typing = false
         // At once, as far as the first wait for a frame: the list is never seen between the finger and the spring.
         moving = scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            springTo(open, if (to) 1f else 0f, Motion.Settle, at, clock()) {
+            springTo(open, if (to) 1f else 0f, if (to && focus) Motion.SearchSettle else Motion.Settle, at, clock()) {
                 open = eased(value)
                 speed = velocity
                 // Closed is closed: the spring doesn't swing back from there.

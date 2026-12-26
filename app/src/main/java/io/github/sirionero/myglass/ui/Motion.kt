@@ -29,8 +29,15 @@ object Motion {
     /** A finger that leaves faster than this, in dp a second, has decided, wherever it had got to. */
     val Flick = 1000.dp
 
-    /** The list, let go or sent for: quick to set off, soft to arrive. It opens and closes with this one. */
+    /** The list, let go or sent for: quick to set off, soft to arrive. It opens and closes with this one, and the search closes with it. */
     val Settle: SpringSpec<Float> = spring(dampingRatio = 0.9f, stiffness = 320f, visibilityThreshold = 0.0005f)
+
+    /**
+     * The search on its way to be the field, twice as far as the list goes and more. Its glass is never past its place: with
+     * a spring that goes there it would stop short. Not on its way back, which takes longer with this one: a finger that
+     * goes on with something else waits for the end of that.
+     */
+    val SearchSettle: SpringSpec<Float> = spring(dampingRatio = 1f, stiffness = 300f, visibilityThreshold = 0.0005f)
 
     /**
      * How open the list is when nothing of the Home is left to see, which is where the list begins to show, and when it
