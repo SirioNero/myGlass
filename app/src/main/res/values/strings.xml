@@ -258,6 +258,29 @@
     <string name="house_music">Music</string>
     <string name="house_brightness">Brightness</string>
     <string name="house_volume">Volume</string>
+    <plurals name="house_for_minutes">
+        <item quantity="one">for %1$s min</item>
+        <item quantity="other">for %1$s min</item>
+    </plurals>
+    <plurals name="house_for_hours">
+        <item quantity="one">for %1$s hour</item>
+        <item quantity="other">for %1$s hours</item>
+    </plurals>
+    <plurals name="house_for_days">
+        <item quantity="one">for %1$s day</item>
+        <item quantity="other">for %1$s days</item>
+    </plurals>
+    <plurals name="house_updated_hours">
+        <item quantity="one">updated %1$s hour ago</item>
+        <item quantity="other">updated %1$s hours ago</item>
+    </plurals>
+    <plurals name="house_updated_days">
+        <item quantity="one">updated %1$s day ago</item>
+        <item quantity="other">updated %1$s days ago</item>
+    </plurals>
+    <string name="house_untold">%1$s doesn’t say where they are</string>
+    <string name="house_place_unknown">Location unknown</string>
+    <string name="house_way_to">Directions to %1$s, with %2$s</string>
     <string name="search_clear">Clear</string>
     <string name="search_options_open">Search settings</string>
     <string name="search_options">Search settings</string>

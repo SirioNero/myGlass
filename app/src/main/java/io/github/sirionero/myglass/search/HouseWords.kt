@@ -242,3 +242,40 @@ internal fun MusicBar.says(numbers: Numbers, text: (Int) -> String): BarSays {
     }
     return BarSays(text(R.string.house_music), detail, player.level?.takeIf { how != How.Unavailable }?.let(numbers::percent))
 }
+
+/**
+ * What the row of somebody says under their name: where they are, [place], with the sign of home or of another place ([home],
+ * null for none), and then, softer, since when and how old that is, [rest].
+ */
+internal class WhereLine(val home: Boolean?, val place: String, val rest: String?)
+
+/**
+ * The line of somebody who is so ([Whereabouts]): "In casa · da 2 ore", "Palestra · da 20 min · aggiornata 3 ore fa", or that
+ * the [source] does not say where they are. [plural] is the text for so many, by its id and that number.
+ */
+internal fun Whereabouts.line(source: String, numbers: Numbers, text: (Int) -> String, plural: (Int, Int) -> String): WhereLine {
+    fun many(id: Int, count: Int) = plural(id, count).format(numbers.write(BigDecimal(count)))
+    return when (this) {
+        Whereabouts.Untold -> WhereLine(null, text(R.string.house_untold).format(source), null)
+        Whereabouts.Unknown -> WhereLine(null, text(R.string.house_place_unknown), null)
+        is Whereabouts.At -> {
+            val since = since?.let {
+                when (it.span) {
+                    Span.Minutes -> many(R.plurals.house_for_minutes, it.count)
+                    Span.Hours -> many(R.plurals.house_for_hours, it.count)
+                    Span.Days -> many(R.plurals.house_for_days, it.count)
+                }
+            }
+            val heard = heard?.let {
+                when (it.span) {
+                    // It says how old it is only after an hour.
+                    Span.Minutes -> null
+                    Span.Hours -> many(R.plurals.house_updated_hours, it.count)
+                    Span.Days -> many(R.plurals.house_updated_days, it.count)
+                }
+            }
+            val place = if (home) text(R.string.house_home) else zone ?: text(R.string.house_away)
+            WhereLine(home, place, listOfNotNull(since, heard).joinToString(BETWEEN).ifEmpty { null })
+        }
+    }
+}
