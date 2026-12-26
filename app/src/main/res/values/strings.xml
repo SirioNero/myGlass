@@ -230,6 +230,7 @@
     <string name="search_house_shut">%1$s does not allow it yet: turn it on to go there</string>
     <string name="search_house_copied">It was on in the copy: turn it on again here</string>
     <string name="search_house_update">House: update %1$s</string>
+    <string name="search_house_update_on">Update %1$s to look there</string>
     <string name="search_house_refuses">%1$s does not accept this myGlass</string>
     <string name="search_music_detail">The songs saved on the phone, by title, artist and album</string>
     <string name="search_files_detail">By name and folder</string>

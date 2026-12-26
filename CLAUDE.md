@@ -937,7 +937,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     - Accesa vuol dire due cose: la scelta, in `search.json` come le altre, e la concessione, in `no_backup/granted.json`
       (`Grants`), che dice a quale app, con quale firma, e non va in nessuna copia. Rimessa una copia Casa è spenta, e la
       pagina dice che lì era accesa, finché una mano non la riaccende. Se quell'app se ne va, o torna con un'altra firma,
-      vanno via tutte e due (`held`). Chi cerca sa che è accesa un momento prima che ci sia una porta a cui chiedere, perché
+      vanno via tutte e due (`held`). Accesa, nella pagina "Ricerca" ha sempre l'interruttore, che la spegne: anche dove la sua
+      app non fa entrare questa myGlass, o va aggiornata lei o myGlass, e lì non c'è altro da fare (`stuck` in `Trust.kt`). Chi cerca sa che è accesa un momento prima che ci sia una porta a cui chiedere, perché
       le due si scrivono prima su disco: l'elenco la aspetta (`House.things`), o non si troverebbe niente fino alla lettera
       dopo.
     - Alla fonte non si dice mai cosa si cerca: dà tutto il suo elenco (se ne leggono 2.000), che sta in memoria fino a dieci

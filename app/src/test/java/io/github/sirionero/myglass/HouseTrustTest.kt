@@ -13,6 +13,7 @@ import io.github.sirionero.myglass.search.houseLine
 import io.github.sirionero.myglass.search.keeps
 import io.github.sirionero.myglass.search.knownSources
 import io.github.sirionero.myglass.search.looks
+import io.github.sirionero.myglass.search.stuck
 import io.github.sirionero.myglass.search.trusted
 import io.github.sirionero.myglass.search.turns
 import kotlinx.serialization.json.Json
@@ -75,13 +76,14 @@ class HouseTrustTest {
         fun line(app: HouseApp? = this.app, chosen: Boolean = true, granted: Boolean = true, said: Said = Said.Ready) = houseLine(app, chosen, granted, said)
         for (said in Said.entries) for (chosen in listOf(true, false)) for (granted in listOf(true, false)) {
             assertEquals(HouseLine.Absent, line(null, chosen, granted, said))
-            assertEquals("a version without any", HouseLine.UpdateIt, line(app.copy(door = null), chosen, granted, said))
+            val without = if (chosen && granted) HouseLine.Outdated else HouseLine.UpdateIt
+            assertEquals("a version without any", without, line(app.copy(door = null), chosen, granted, said))
         }
         for (said in Said.entries) for (granted in listOf(true, false)) assertEquals(HouseLine.Free, line(chosen = false, granted = granted, said = said))
         for (said in Said.entries) assertEquals("it came with a copy", HouseLine.Copied, line(granted = false, said = said))
         val lines = mapOf(
             Said.Nothing to HouseLine.On, Said.Ready to HouseLine.On, Said.Silent to HouseLine.Silent, Said.Off to HouseLine.Shut, Said.NotSetUp to HouseLine.Shut,
-            Said.Refuses to HouseLine.Refuses, Said.Older to HouseLine.UpdateIt, Said.Newer to HouseLine.UpdateMe,
+            Said.Refuses to HouseLine.Refuses, Said.Older to HouseLine.Outdated, Said.Newer to HouseLine.UpdateMe,
         )
         for (said in Said.entries) assertEquals("$said", lines[said], line(said = said))
     }
@@ -89,10 +91,24 @@ class HouseTrustTest {
     @Test
     fun `it is looked for only when it is on here, and offered only where it can be turned on`() {
         assertEquals(setOf(HouseLine.On, HouseLine.Silent), HouseLine.entries.filter { it.looks }.toSet())
-        val none = setOf(HouseLine.Absent, HouseLine.UpdateIt, HouseLine.UpdateMe, HouseLine.Refuses)
+        val none = setOf(HouseLine.Absent, HouseLine.UpdateIt, HouseLine.Outdated, HouseLine.UpdateMe, HouseLine.Refuses)
         assertEquals(none, HouseLine.entries.filterNot { it.turns }.toSet())
         // Nobody has allowed anything here: whatever a copy says, it is not looked for.
         for (said in Said.entries) for (chosen in listOf(true, false)) assertFalse(houseLine(app, chosen, granted = false, said).looks)
+    }
+
+    @Test
+    fun `a house that is on here can always be turned off there, also when its app will never let myGlass in`() {
+        assertEquals(setOf(HouseLine.Outdated, HouseLine.UpdateMe, HouseLine.Refuses), HouseLine.entries.filter { it.stuck }.toSet())
+        for (said in Said.entries) for (door in listOf(app.door, null)) {
+            val line = houseLine(app.copy(door = door), chosen = true, granted = true, said)
+            // A switch that turns it off where it is stuck, and else the one there always was.
+            assertTrue("$said, ${door ?: "no door"}: $line", line.turns != line.stuck)
+        }
+        // Where it is not on here there is nothing to turn off.
+        for (said in Said.entries) for (door in listOf(app.door, null)) for ((chosen, granted) in listOf(false to false, false to true, true to false)) {
+            assertFalse("$said, ${door ?: "no door"}, $chosen, $granted", houseLine(app.copy(door = door), chosen, granted, said).stuck)
+        }
     }
 
     @Test

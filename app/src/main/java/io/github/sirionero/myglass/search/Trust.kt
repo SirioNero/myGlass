@@ -59,11 +59,8 @@ internal enum class HouseLine {
     /** Nothing: no app on this phone has one to give. */
     Absent,
 
-    /** There is an app that could, in a version that doesn't, or not in a way that this myGlass understands: it has to be updated, */
+    /** There is an app that could, in a version that doesn't: it has to be updated before the house can be turned on. */
     UpdateIt,
-
-    /** or myGlass has. */
-    UpdateMe,
 
     /** It can be turned on. */
     Free,
@@ -80,7 +77,13 @@ internal enum class HouseLine {
     /** or doesn't let myGlass in yet, which is for the person to change there, */
     Shut,
 
-    /** or never will: it knows another myGlass. */
+    /** or in the version that is there by now gives none, or not in a way that this myGlass understands: it has to be updated, */
+    Outdated,
+
+    /** or myGlass has, */
+    UpdateMe,
+
+    /** or it never will let myGlass in: it knows another myGlass. */
     Refuses,
 }
 
@@ -90,15 +93,18 @@ internal enum class HouseLine {
  */
 internal fun houseLine(app: HouseApp?, chosen: Boolean, granted: Boolean, said: Said): HouseLine = when {
     app == null -> HouseLine.Absent
-    app.door == null -> HouseLine.UpdateIt
-    !chosen -> HouseLine.Free
-    !granted -> HouseLine.Copied
+    !chosen || !granted -> when {
+        app.door == null -> HouseLine.UpdateIt
+        !chosen -> HouseLine.Free
+        else -> HouseLine.Copied
+    }
+    app.door == null -> HouseLine.Outdated
     else -> when (said) {
         Said.Nothing, Said.Ready -> HouseLine.On
         Said.Silent -> HouseLine.Silent
         Said.Off, Said.NotSetUp -> HouseLine.Shut
         Said.Refuses -> HouseLine.Refuses
-        Said.Older -> HouseLine.UpdateIt
+        Said.Older -> HouseLine.Outdated
         Said.Newer -> HouseLine.UpdateMe
     }
 }
@@ -108,3 +114,6 @@ internal val HouseLine.looks: Boolean get() = this == HouseLine.On || this == Ho
 
 /** Whether there is a switch to turn, and an offer to make at the end of the results. */
 internal val HouseLine.turns: Boolean get() = looks || this == HouseLine.Free || this == HouseLine.Copied || this == HouseLine.Shut
+
+/** Whether it is on here, and what keeps it from giving anything is to be changed elsewhere: here all there is to do is to turn it off. */
+internal val HouseLine.stuck: Boolean get() = this == HouseLine.Outdated || this == HouseLine.UpdateMe || this == HouseLine.Refuses

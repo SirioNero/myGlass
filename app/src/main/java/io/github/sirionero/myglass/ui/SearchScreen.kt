@@ -24,6 +24,7 @@ import io.github.sirionero.myglass.search.Sources
 import io.github.sirionero.myglass.search.looks
 import io.github.sirionero.myglass.search.rememberSources
 import io.github.sirionero.myglass.search.search
+import io.github.sirionero.myglass.search.stuck
 import io.github.sirionero.myglass.search.turns
 
 /** The sources that can be turned off, in the order the results have them. */
@@ -43,7 +44,8 @@ private val switches = listOf(
 
 /**
  * The house, which is another app's to give: [name] is what that is called. While there is something that keeps it from giving
- * anything the line says that, and there is a switch only where one does something.
+ * anything the line says that, and there is a switch only where one does something: where it is on, at least that of turning it
+ * off.
  */
 @Composable
 private fun HouseSwitch(sources: Sources, name: String) {
@@ -53,15 +55,16 @@ private fun HouseSwitch(sources: Sources, name: String) {
         HouseLine.Shut -> stringResource(R.string.search_house_shut, name)
         HouseLine.Silent -> stringResource(R.string.house_silent, name)
         HouseLine.UpdateIt -> stringResource(R.string.search_house_update, name)
-        HouseLine.UpdateMe -> stringResource(R.string.search_house_update, "myGlass")
+        HouseLine.Outdated -> stringResource(R.string.search_house_update_on, name)
+        HouseLine.UpdateMe -> stringResource(R.string.search_house_update_on, "myGlass")
         HouseLine.Refuses -> stringResource(R.string.search_house_refuses, name)
         HouseLine.Absent, HouseLine.Free, HouseLine.On -> {
             val finds = stringResource(R.string.search_house_detail, name)
             sources.asks(Group.House)?.let { "$finds. $it." } ?: finds
         }
     }
-    if (house.turns) {
-        SwitchLine(stringResource(R.string.find_house), said, house.looks) { sources.turn(Group.House, it) }
+    if (house.turns || house.stuck) {
+        SwitchLine(stringResource(R.string.find_house), said, house.looks || house.stuck) { sources.turn(Group.House, it) }
     } else {
         Box(Modifier.fillMaxWidth().defaultMinSize(minHeight = RowHeight).padding(vertical = 8.dp), Alignment.CenterStart) { Say(said, colour = LocalTheme.current.soft) }
     }

@@ -231,6 +231,7 @@
     <string name="search_house_shut">%1$s non lo permette ancora: accendi per andarci</string>
     <string name="search_house_copied">Era accesa nella copia: riaccendila qui</string>
     <string name="search_house_update">Casa: aggiorna %1$s</string>
+    <string name="search_house_update_on">Aggiorna %1$s per cercarci</string>
     <string name="search_house_refuses">%1$s non accetta questa myGlass</string>
     <string name="search_music_detail">Le canzoni salvate sul telefono, per titolo, artista e album</string>
     <string name="search_files_detail">Per nome e cartella</string>
