@@ -55,8 +55,16 @@ data class Stand(
     /**
      * The same with another theme or another wallpaper, until it is said how it stands there: what it has under it is
      * still there, or its parts would move twice, but of the glass of now; and no colour is left of those before.
+     *
+     * @param veil what all that is glass is made of on the Home of now, if that isn't the glass of the theme: then a pane that
+     *   came is of it already, or it would be a sheet for a moment. One that was a veil covers as much as it did, for in the
+     *   evening only the theme is another, and the photo under it is the same
+     * @param plain whether it has a glass that is only that of the theme ([Base.plain]), which is that veil too
      */
-    fun meanwhile(): Stand = copy(cover = null, colours = emptyList(), inked = false)
+    fun meanwhile(veil: Veil?, plain: Boolean): Stand {
+        val inks = veil != null && (came || plain && !bare)
+        return copy(came = came || inks, cover = if (inks && inked) max(cover ?: 0f, veil.cover) else null, colours = emptyList(), inked = inks)
+    }
 
     companion object {
         /** Before anything is known of the wallpaper under it: what its file and the user's choice say, and no pane that is only needed. */
@@ -68,10 +76,20 @@ data class Stand(
     }
 }
 
-/** How the widgets of a Home stand, each by the id of its tile, and on what that was [said]: the theme and the wallpaper of then. */
-data class Standing(val all: Map<String, Stand> = emptyMap(), private val said: Any? = null) {
-    /** The same on those that there are [now]. The Home shows them in the very frame they come in, before anyone has looked at a widget there. */
-    fun on(now: Any?): Map<String, Stand> = if (now == said) all else all.mapValues { it.value.meanwhile() }
+/** Whether the ground that its file gives a widget is the glass of the theme and no more: it says neither of what colour it is, nor how clear. */
+val Base.plain: Boolean get() = ground == Ground.Glass && colour == null && clear == null
+
+/**
+ * How the widgets of a Home stand, each by the id of its tile, and on what that was [said]: the theme and the wallpaper of then.
+ *
+ * @param plain those with a glass of their own that is only that of the theme ([Base.plain])
+ */
+data class Standing(val all: Map<String, Stand> = emptyMap(), private val said: Any? = null, private val plain: Set<String> = emptySet()) {
+    /**
+     * The same on those that there are [now], with that [veil] for a Home whose glass isn't that of the theme. The Home shows
+     * them in the very frame they come in, before anyone has looked at a widget there.
+     */
+    fun on(now: Any?, veil: Veil?): Map<String, Stand> = if (now == said) all else all.mapValues { (id, stand) -> stand.meanwhile(veil, id in plain) }
 }
 
 /** What each kind of part is to whoever says whether a widget is read. A kind that isn't here is one nobody can tell. */
@@ -202,9 +220,6 @@ class Asked(
 
     /** Whether that ground is of a colour chosen for it, and not of the theme: what is written on it was chosen with that. */
     val coloured: Boolean get() = base.ground == Ground.Colour || base.ground == Ground.Glass && base.colour != null
-
-    /** Whether its ground is the glass of the theme and no more: its file says neither of what colour it is, nor how clear. */
-    val plain: Boolean get() = base.ground == Ground.Glass && base.colour == null && base.clear == null
 }
 
 /**
@@ -226,7 +241,7 @@ class Asked(
  * @param veils what all that is glass on this Home is made of, if that isn't the glass of the theme
  *   ([io.github.sirionero.myglass.glass.veilOver]): the pane that comes under a widget is that veil, and covers more only where
  *   it has to: beside a dock and folders that are all that veil, one of the glass of the theme would be the only sheet. And
- *   so is a glass that its file gives it, if it is only that ([Asked.plain]). The glass of the theme is left where something
+ *   so is a glass that its file gives it, if it is only that ([Base.plain]). The glass of the theme is left where something
  *   isn't read on a veil
  * @param accent the one that the theme has for a turned Home ([io.github.sirionero.myglass.theme.GlassTheme.turnedAccent]), if
  *   this is one: what is in the accent is in this, right on the wallpaper and on the veil
@@ -265,7 +280,7 @@ fun stands(widgets: List<Asked>, names: Int, text: Int, drawn: Boolean = true, v
         }
         val pane = asked.base.ground == Ground.Colour || asked.panel.shows(lost)
         val those = if (lost) row else listOf(asked)
-        val veil = if (pane && (!asked.grounded || asked.plain)) veil(those) else null
+        val veil = if (pane && (!asked.grounded || asked.base.plain)) veil(those) else null
         if (veil == null) {
             One(asked, if (pane) asked.marks else home.getValue(asked), read.getValue(asked), lost, pane, asked.tint, those.maxOf { it.cover }, inked = false)
         } else {

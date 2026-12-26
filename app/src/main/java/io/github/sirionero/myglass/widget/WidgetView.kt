@@ -213,8 +213,11 @@ internal fun DrawScope.drawWidget(
         val given = stand.colours.getOrNull(at)
         val told = when {
             given != null -> Color(given)
-            // Right on the wallpaper it is written like the names of the apps, until the Home says what is read there.
-            !stand.paned(spec.base) && part.colour == "ink" && at !in layered -> theme.onWallpaper
+            !stand.ofHome(spec.base) || at in layered -> Color.Unspecified
+            // Right on the wallpaper, or on the veil of the Home, it is written like the names of the apps until the Home says
+            // what is read there, and what is in the accent has that of the Home.
+            part.colour == "ink" -> theme.onWallpaper
+            part.colour == "accent" && stand.colours.isEmpty() && part.kind != PartKind.Pane -> theme.home.accent
             else -> Color.Unspecified
         }
         drawPart(part, live, theme, measurer, pictures, shape, painter, backdrop, light, origin, told, tile, icons)

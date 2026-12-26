@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.glass.Backdrop
 import io.github.sirionero.myglass.glass.LocalBackdrop
+import io.github.sirionero.myglass.glass.Veil
 import io.github.sirionero.myglass.glass.brightness
 import io.github.sirionero.myglass.glass.coverOver
 import io.github.sirionero.myglass.glass.lights
@@ -40,6 +41,7 @@ import io.github.sirionero.myglass.widget.fit
 import io.github.sirionero.myglass.widget.inset
 import io.github.sirionero.myglass.widget.longest
 import io.github.sirionero.myglass.widget.marks
+import io.github.sirionero.myglass.widget.plain
 import io.github.sirionero.myglass.widget.stands
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -58,10 +60,14 @@ private const val SPECKS = 50
 private const val RESTS = 150L
 
 /**
- * What the widgets of a Home are seen on, and in which colours: its wallpaper, and all that is [said] by the theme of
- * how one stands there. With the same, how deep the glass is or how the icons look changes nothing of it.
+ * What the widgets of a Home are seen on, and in which colours: its wallpaper, the [veil] that its glass is made of, if it
+ * isn't that of the theme, and all else that is [said] by the theme of how one stands there. With the same, how deep the
+ * glass is or how the icons look changes nothing of it.
  */
-internal data class Scenery(private val said: List<Any>, val backdrop: Backdrop)
+internal data class Scenery(private val said: List<Any>, val veil: Veil?, val backdrop: Backdrop)
+
+/** How the widgets stand on this one, as the Home has said it, or until it says it. */
+internal fun Standing.on(scenery: Scenery?): Map<String, Stand> = on(scenery, scenery?.veil)
 
 /** The one that is on the screen, or null while it has no wallpaper. */
 @Composable
@@ -71,7 +77,7 @@ internal fun scenery(): Scenery? {
     val backdrop = LocalBackdrop.current ?: return null
     return remember(theme, backdrop) {
         val look = theme.look
-        Scenery(listOf(look.id, look.ink, look.accent, look.turnedAccent ?: 0, look.palette, look.glass.tint, look.glass.cover, theme.onWallpaper, theme.onItsOwn, theme.veils ?: 0f), backdrop)
+        Scenery(listOf(look.id, look.ink, look.accent, look.turnedAccent ?: 0, look.palette, look.glass.tint, look.glass.cover, theme.onWallpaper, theme.onItsOwn), theme.veils, backdrop)
     }
 }
 
@@ -108,7 +114,8 @@ internal fun Stands(home: HomeLayout, grid: Grid, state: HomeState, live: State<
                 grid.top + (tile.row + tile.h) * grid.cellH - grid.room,
             )
         }
-        state.stands = Standing(standing(theme, backdrop, density, measurer, live.value, places), scenery)
+        val plain = widgets.filter { it.widget?.base?.plain == true }.mapTo(mutableSetOf()) { it.id }
+        state.stands = Standing(standing(theme, backdrop, density, measurer, live.value, places), scenery, plain)
     }
 }
 

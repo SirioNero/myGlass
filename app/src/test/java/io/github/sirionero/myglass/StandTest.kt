@@ -24,6 +24,7 @@ import io.github.sirionero.myglass.widget.inset
 import io.github.sirionero.myglass.widget.layered
 import io.github.sirionero.myglass.widget.mark
 import io.github.sirionero.myglass.widget.marks
+import io.github.sirionero.myglass.widget.plain
 import io.github.sirionero.myglass.widget.stands
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -611,11 +612,57 @@ class StandTest {
     fun `with another theme what a widget has under it stays until it is said how it stands there, and no colour does`() {
         val veiled = Stand(came = true, cover = 0.6f, colours = listOf(ON_DARK, null), lost = true, inked = true)
         val bared = Stand(bare = true, colours = listOf(ON_DARK), lost = true)
-        val home = Standing(mapOf("veiled" to veiled, "bared" to bared), listOf("dark", 1))
-        assertEquals(home.all, home.on(listOf("dark", 1)))
-        assertEquals(mapOf("veiled" to Stand(came = true, lost = true), "bared" to Stand(bare = true, lost = true)), home.on(listOf("light", 1)))
+        val home = Standing(mapOf("veiled" to veiled, "bared" to bared), listOf("dark", 1), setOf("bared"))
+        assertEquals(home.all, home.on(listOf("dark", 1), byNight))
+        val meanwhile = mapOf("veiled" to Stand(came = true, lost = true), "bared" to Stand(bare = true, lost = true))
+        assertEquals(meanwhile, home.on(listOf("light", 1), veil = null))
+        // Where that Home is all on a veil, so is a pane that is there: no less of it than there was, nor than the dock has.
+        val there = meanwhile + ("veiled" to Stand(came = true, cover = 0.6f, lost = true, inked = true))
+        for (veil in listOf(byNight, ofPage)) assertEquals("$veil", there, home.on(listOf("light", 1), veil))
+        assertEquals(0.92f, home.on(listOf("light", 1), byNight.copy(cover = 0.92f)).getValue("veiled").cover)
         // One that nobody has spoken of yet isn't there on any.
-        assertNull(home.on(listOf("light", 1))["new"])
+        assertNull(home.on(listOf("light", 1), byNight)["new"])
+    }
+
+    @Test
+    fun `from the theme of the day to that of the night over one photo, and back, no pane is anything but the veil of that Home`() {
+        // As on the Home of who has a light theme by day and a dark one by night: a pane that came, one beside it, a lamp on
+        // glass of its own, a clock with nothing under it, one whose glass was taken away, and two that are of a colour.
+        val lamp = Base(ground = Ground.Glass)
+        val widgets = listOf(
+            asked(Ground.Auto, writing(0f..0.6f), id = "battery"),
+            asked(Ground.Auto, writing(dark), id = "day", spot = Spot(0, 2, 0, 2, 2)),
+            asked(Ground.Glass, writing(0f..0.3f), id = "lamp", spot = Spot(0, 0, 4, 2, 1)),
+            asked(Ground.Auto, writing(dark), id = "clock", spot = Spot(0, 0, 2, 4, 2)),
+            asked(Ground.Glass, writing(dark), panel = Panel.Off, id = "bared", spot = Spot(1, 0, 0, 2, 2)),
+            asked(Ground.Colour, writing(dark), id = "coloured", spot = Spot(1, 2, 0, 2, 2)),
+            Asked("tinted", lamp.copy(colour = "p1"), Spot(1, 0, 2, 2, 2), Panel.Auto, listOf(writing(dark)), tint = 0.2f, cover = 0.4f),
+        )
+        val plain = widgets.filter { it.base.plain }.map { it.id }.toSet()
+        assertEquals(setOf("lamp", "bared"), plain)
+        fun home(veil: Veil, ink: Int) = Standing(photo(*widgets.toTypedArray(), veil = veil, text = ink), veil, plain)
+        val day = home(byNight, navy)
+        val night = home(ofPage, text)
+        for ((from, to, veil) in listOf(Triple(day, night, ofPage), Triple(night, day, byNight))) {
+            val meanwhile = from.on(veil, veil)
+            for ((id, last) in to.all) {
+                // What is under it is what will be, near enough for the eye, and what is written on it goes with the Home.
+                val first = meanwhile.getValue(id)
+                assertEquals("$id", last.copy(cover = null, colours = emptyList()), first.copy(cover = null))
+                assertEquals("$id", last.cover ?: 0f, first.cover ?: 0f, 0.06f)
+            }
+            assertEquals(setOf("battery", "day", "lamp"), meanwhile.filterValues { it.came && it.inked }.keys)
+            assertEquals(setOf("clock", "bared", "battery", "day", "lamp"), meanwhile.filter { (id, stand) -> stand.ofHome(widgets.first { it.id == id }.base) }.keys)
+        }
+
+        // From a wallpaper that the theme was drawn for, or to it, the pane is what the Home that comes has: of the glass of the
+        // theme there, and of the veil over the photo, before anyone has said how much of it is needed.
+        val own = Standing(stands(widgets, ON_DARK, text), null, plain)
+        val over = own.on(ofPage, ofPage)
+        for (id in listOf("battery", "day", "lamp")) assertEquals(id, Stand(came = true, lost = true, inked = true), over.getValue(id))
+        for ((id, stand) in day.on(null, veil = null)) assertFalse(id, stand.inked)
+        // The lamp has the glass that its file gives it, whichever way that is said.
+        assertTrue(day.on(null, veil = null).getValue("lamp").themed(lamp))
     }
 
     @Test

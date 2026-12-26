@@ -644,8 +644,10 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   momento (`RESTS`). Finché l'esito
   non c'è (un momento, all'avvio) il widget non si vede: cambierebbe colori e misura sotto gli occhi. L'esito vale per il
   tema e lo sfondo per cui è stato detto (`Scenery`): nel fotogramma in cui ne arrivano altri la lastra resta dov'è e i
-  colori sono quelli del tema nuovo, mai quelli di prima (`Standing.on`). Il widget arriva, e la lastra viene e va, con una
-  dissolvenza (`Motion.STAND`): sulla lastra le parti stanno più dentro, e si vedrebbero saltare.
+  colori sono quelli del tema nuovo, mai quelli di prima (`Standing.on`). Se la Home che arriva ha un velo la lastra è già
+  quello, o la sera, quando sopra la stessa foto arriva il tema della notte, sarebbe per un momento un foglio. Il widget
+  arriva, e la lastra viene e va, con una dissolvenza (`Motion.STAND`): sulla lastra le parti stanno più dentro, e si
+  vedrebbero saltare.
   - Il vetro mette in rilievo una cosa, dove serve: non è la cornice di ogni riquadro. `base.ground` può essere `auto`,
     il vetro solo dove senza non si legge, e lo è in tutti i widget di serie tranne la Torcia, che è un tasto
     (`StockTest`). Lo decide `bare` in `glass/Cover.kt` (pura, con test): sotto quello che ogni parte disegna (di una
@@ -670,7 +672,7 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Dove la Home ha un velo la lastra che arriva è lui, con quelle stesse scritte sopra (`Stand.inked`): comincia da quanto
     copre sotto il dock, e copre di più solo se serve perché ogni parte passi la sua soglia di un decimo (`inked` in
     `glass/Cover.kt`). È una sola per una fila. Ce l'ha anche un widget il cui file vuole il vetro e non dice né di che colore né
-    quanto copre (la Torcia, `Asked.plain`). Se una parte che deve tenere il suo colore (gli anelli) lì non si legge arriva il
+    quanto copre (la Torcia, `Base.plain`). Se una parte che deve tenere il suo colore (gli anelli) lì non si legge arriva il
     vetro del tema, per cui quei colori sono disegnati. Non vale per un widget con un colore suo.
   - Due riquadri alti uguale, affiancati nelle stesse righe, non si spaiano (`Spot.beside`): se uno ha bisogno della lastra
     ce l'hanno tutti e due, e copre uguale, e così una fila di tre. Chi l'ha scelta dal menu fa per sé, e agli altri non
