@@ -406,8 +406,10 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
         }
         is Found.Human -> {
             val person = one.person
+            // Which of the numbers it is, as Android calls it: "Mobile · 333 123 4567".
+            val written = person.number?.let { number -> search.people.kind(person)?.let { "$it · $number" } ?: number }
             Touched(
-                searching, one, best, person.name, listOfNotNull(person.nick, person.work, person.number).take(2).joinToString(" · "),
+                searching, one, best, person.name, listOfNotNull(person.nick, person.work, written).take(2).joinToString(" · "),
                 stringResource(R.string.find_open_contact), hold = true,
                 trailing = {
                     val number = person.number
@@ -416,10 +418,10 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
                         Do(Mark.Call, stringResource(R.string.find_call_number, person.name)) { searching.start(People.call(number)) }
                     }
                 },
-            ) { Face(search, person) }
+            ) { ContactFace(search.people, person) }
         }
         is Found.Text -> MessageRow(searching, one, best, one.sms.said, stringResource(R.string.find_open_chat)) {
-            one.sms.person?.let { Face(search, it) } ?: Initials(one.sms.said.who, Mark.Write)
+            one.sms.person?.let { ContactFace(search.people, it) } ?: Initials(one.sms.said.who, Mark.Write)
         }
         is Found.Notice -> {
             val does = if (one.found.chat != null) stringResource(R.string.find_open_chat) else stringResource(R.string.find_open_in, one.app.label)
@@ -459,13 +461,6 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
             Touched(searching, one, best, stringResource(R.string.find_in_store, one.typed.short(), one.store.name), opens, opens) { MarkTile(Mark.Bag, bare) }
         }
     }
-}
-
-/** The photo of a [person] of the address book, or the two letters of the name. */
-@Composable
-private fun Face(search: Search, person: Person) {
-    val face by produceState(search.people.faceNow(person)?.asImageBitmap(), person) { if (value == null) value = search.people.face(person)?.asImageBitmap() }
-    face?.let { Picture(it, CircleShape) } ?: Initials(person.name, Mark.Person)
 }
 
 /** The icon of an [app] at the start of a row. One of glass has a tile there, as a mark has, and none where a mark is [bare]. */
