@@ -1256,7 +1256,9 @@ Difetti noti:
       fonte spenta e riaccesa dalla pagina "Ricerca"), `search-taken-back` (Android toglie i due permessi mentre quello
       che hanno trovato è sullo schermo, e per farlo chiude myGlass: è di nuovo lì, trova il resto, e propone ancora
       quelle due fonti), `search-most` (la ricerca si apre con le app più usate, anche se sono solo due, e nient'altro;
-      l'elenco tirato su non le ha).
+      l'elenco tirato su non le ha). La pagina "Ricerca" è più lunga dello schermo: qui e negli altri gruppi un controllo porta
+      in vista quello che ci guarda (`bring`), e se dice che Android non permette un posto lo si vede sulla riga di quel posto
+      (`says_no`), non contando quante volte c'è scritto.
     - `focus`, la ricerca in focus: `focus-open` (toccando "Cerca", anche due volte in fretta, o appena la Home è di
       nuovo lì dopo un arresto forzato, e tirando giù: campo, tastiera, "Più usate" e nessun'altra app; un'app trovata
       sta sopra tutto il resto; la X cancella e la tastiera torna; una tirata corta lascia la Home com'era, senza
@@ -1491,7 +1493,8 @@ Difetti noti:
     mezzo), `shape-panes` di solito 8 e mezzo con `edit-panes`,
     che ci è appena arrivato (su una macchina lenta, a conti fatti, 11), `folders-seen` e `memory` fino a
     9, `start` fino a 8 e mezzo, `folders`, `pins-seen` e `shape-pages` fino a 8, `sources` fino a 7 e mezzo,
-    `sources-seen` fino a 8, `published-photo` 5, `published` 3 (4 se la versione pubblicata conosce i widget delle
+    `sources-seen` fino a 8 e mezzo (con Android 17 fino a 10 e mezzo),
+    `published-photo` 5, `published` 3 (4 se la versione pubblicata conosce i widget delle
     altre app). Uno dopo l'altro gli stessi controlli vorrebbero tre ore.
     Con `focus`, `sources`, `sources-seen`, `messages` e `published-photo` i gruppi sono venticinque, e GitHub dà venti macchine
     alla volta: in una corsa intera almeno cinque aspettano che altri finiscano. Il 26 dicembre, quando erano ventiquattro e
