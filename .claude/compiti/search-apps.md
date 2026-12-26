@@ -530,3 +530,19 @@ vengono fuori nomi e foto che l'utente aveva nascosto. Decisi tutti e due come p
   no si lascia, e si scrive tra le cose da guardare sul telefono.
 - **Chiaro sopra una foto scura e i caratteri al 200%** (A8) si guardano prima di unire: è il telefono dell'utente.
 - **V3**: si toglie la frase, dallo script e da CLAUDE.md; la metà del controllo che guarda davvero resta.
+
+**Dal coordinatore, 26 dicembre, 03:30 UTC: Plancia e il patto, confrontati riga per riga** (Plancia cb0af54, `docs/SOURCES.md` di
+`feature/search-house` a 7d92c610). Le due parti si parlano: un `refresh` con l'elenco ancora vuoto lo riempie, `value` arriva anche con
+uno `state`, l'aspirapolvere in pausa dice `paused`, una risposta senza `at` c'è solo quando Plancia non sa com'è la cosa. Restano due cose.
+- **Nel patto e in myGlass, per chi corregge la parte 2**: manca lo stato di un robot che si è fermato e aspetta qualcuno, incastrato o
+  col serbatoio pieno. Home Assistant lo chiama `error`, e oggi arriva scritto così, in inglese, in `value`. Si aggiunge `error` agli stati di
+  `docs/SOURCES.md` e a `How`: «Ha un problema», "Has a problem", uguale per ogni tipo. Il tasto resta quello che dice la fonte.
+- **In Plancia**, sul ramo `feature/myglass-door`, in una volta sola con quello che uscirà dalla rilettura di Casa (mai su `main`: lì ogni
+  push pubblica). In `nowOf` (`door/Table.kt`):
+  - `lock`: passano `locked`, `unlocked`, `locking`, `unlocking`, `jammed`; `open` e `opening`, lo scrocco tirato, valgono `unlocked` e
+    `unlocking`;
+  - `alarm_control_panel`: passano `disarmed`, `arming`, `armed_home`, `armed_away`, `armed_night`, `pending`, `disarming`, `triggered`;
+    `armed_vacation` e `armed_custom_bypass` valgono `armed`;
+  - `vacuum`: anche `error`;
+  - quello che non è in questi elenchi resta in `value`, com'è adesso. Cambiano `TableTest` (l'elenco dei codici e le tre righe),
+    `ListingTest` e `HouseTest` (`jammed`).
