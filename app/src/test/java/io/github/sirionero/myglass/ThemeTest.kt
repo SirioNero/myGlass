@@ -112,6 +112,16 @@ class ThemeTest {
     }
 
     @Test
+    fun `an accent that the user has chosen is theirs on a turned Home too`() {
+        val light = themes.first { it.id == "light" }
+        assertNotNull(light.turnedAccent)
+        assertEquals(light.turnedAccent, light.tuned(Tuning(clear = 0.2f)).turnedAccent)
+        assertEquals(light.turnedAccent, light.tuned(Tuning(clear = 0.2f, accent = "what is this")).turnedAccent)
+        assertNull(light.tuned(Tuning(accent = "#FF6F4A")).turnedAccent)
+        assertEquals("azure is not a colour", light.copy(turnedAccent = "azure").problem())
+    }
+
+    @Test
     fun `sliders at the ends go from opaque to clear`() {
         for (theme in themes) {
             assertEquals(maxOf(GlassLook.PLANE, theme.glass.cover), theme.tuned(Tuning(clear = 0f)).glass.cover, 0.0001f)

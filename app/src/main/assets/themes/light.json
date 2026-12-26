@@ -5,6 +5,7 @@
     "wallpaper": "light.webp",
     "ink": "#0E1A26",
     "accent": "#0F62C8",
+    "turnedAccent": "#7CB7FF",
     "palette": ["#0F62C8", "#FF6F4A", "#12A08C", "#8A5BD6", "#E0A100", "#D8436B"],
     "system": ["#1F7AE0", "#FF9170", "#62AEE6"],
     "icons": "colour",

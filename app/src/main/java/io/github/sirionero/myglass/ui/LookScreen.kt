@@ -19,11 +19,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
@@ -46,18 +49,23 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.collapse
@@ -65,15 +73,17 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpRect
-import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.lifecycle.Lifecycle
@@ -84,22 +94,13 @@ import io.github.sirionero.myglass.BuildConfig
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.Settings
 import io.github.sirionero.myglass.glass.Backdrop
-import io.github.sirionero.myglass.glass.LocalBackdrop
-import io.github.sirionero.myglass.glass.Mark
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.STILL_LIGHT
 import io.github.sirionero.myglass.glass.Squircle
-import io.github.sirionero.myglass.glass.brightness
-import io.github.sirionero.myglass.glass.clearOver
-import io.github.sirionero.myglass.glass.coverOver
 import io.github.sirionero.myglass.glass.drawEdge
-import io.github.sirionero.myglass.glass.lights
 import io.github.sirionero.myglass.glass.makeBackdrop
 import io.github.sirionero.myglass.glass.rememberPanePainter
-import io.github.sirionero.myglass.guest.Panel
-import io.github.sirionero.myglass.home.SPECKS
-import io.github.sirionero.myglass.home.seenUnder
-import io.github.sirionero.myglass.home.softUnder
+import io.github.sirionero.myglass.home.standing
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.system.GlassWallpaper
 import io.github.sirionero.myglass.system.Phone
@@ -113,14 +114,13 @@ import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.IconInk
 import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.theme.Tuning
+import io.github.sirionero.myglass.theme.coverOf
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.theme.tuned
-import io.github.sirionero.myglass.widget.Asked
-import io.github.sirionero.myglass.widget.Base
-import io.github.sirionero.myglass.widget.Ground
-import io.github.sirionero.myglass.widget.Spot
+import io.github.sirionero.myglass.widget.Live
 import io.github.sirionero.myglass.widget.Stand
 import io.github.sirionero.myglass.widget.fill
+import io.github.sirionero.myglass.widget.measure
 import io.github.sirionero.myglass.widget.stands
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -211,15 +211,14 @@ private fun LookPage(settings: Settings, dark: Boolean, front: Front, licenses: 
         }
         // And follows it when it becomes another: touched half out of sight, opened from a file, changed by the phone.
         LaunchedEffect(chosen, row) { show(chosen) }
-        // The time that it was when the page opened: a minute that passes draws none of the cards again.
-        val time = remember { Snapshot.withoutReadObservation { fill("{time}", front.live.value) } }
+        val first = rememberFirst(front, row.wide)
         Row(
             Modifier.requiredWidth(reach).horizontalScroll(scroll).padding(horizontal = RowEdge, vertical = 2.dp),
             horizontalArrangement = Arrangement.spacedBy(RowGap),
         ) {
             themes.forEachIndexed { index, one ->
                 val look = one.tuned(settings.tunings[one.id] ?: Tuning())
-                ThemeCard(look, one.label(language), time, one.id == id, settings, row.wide) {
+                ThemeCard(look, one.label(language), first, one.id == id, settings, row.wide) {
                     choose(one)
                     scope.launch { show(index) }
                 }
@@ -299,21 +298,9 @@ private fun LookPage(settings: Settings, dark: Boolean, front: Front, licenses: 
 
     // The three sliders that follow the theme, and nothing of the accent, which has its own card.
     val plainGlass = tuning.copy(accent = null).isNeutral
-    // Where the first of them is by itself: over a photo the glass may cover more than the theme says ([Settings.readable]).
-    // Not on a turned Home: its glass is a veil, and the middle is where that covers no more than it has to ([Theme.home]).
-    val backdrop = LocalBackdrop.current?.takeIf { settings.photos[id] != null && theme.veils == null }
-    val untouched = remember(themes, id, tuning.accent, backdrop) {
-        val plain = (themes.firstOrNull { it.id == id } ?: theme.look).tuned(Tuning(accent = tuning.accent))
-        backdrop?.let { plain.clearOver(it.lights) } ?: Tuning().clear
-    }
     Fold(stringResource(R.string.glass), stringResource(if (plainGlass) R.string.as_theme else R.string.your_way)) {
         GlassNow()
-        val byItself = tuning.clear == Tuning().clear
-        Slider(stringResource(R.string.transparency), if (byItself) untouched else tuning.clear, middle = true) { v ->
-            // Right in the middle it would be by itself again, and jump away from the finger: a hair from there it stays.
-            tune { it.copy(clear = if (v == Tuning().clear && untouched != v) v + 0.001f else v) }
-        }
-        if (byItself && untouched != tuning.clear) Say(stringResource(R.string.transparency_wallpaper), Type.Small, theme.soft)
+        Slider(stringResource(R.string.transparency), tuning.clear, middle = true) { v -> tune { it.copy(clear = v) } }
         Slider(stringResource(R.string.frost), tuning.frost, middle = true) { v -> tune { it.copy(frost = v) } }
         Slider(stringResource(R.string.relief), tuning.relief, middle = true) { v -> tune { it.copy(relief = v) } }
         if (!plainGlass) Chips { Chip(stringResource(R.string.reset), false, glyph = Glyph.Undo) { tune { Tuning(accent = it.accent) } } }
@@ -487,58 +474,121 @@ private val PageSide = pageSide(PageGround)
 private val RowEdge = if (PageGround == Under.Plane) PageSide else PageSide + 3.dp
 private val RowGap = 14.dp
 
-/** The widest a card of a theme gets, and the width it is drawn for. */
+/** The widest a card of a theme gets. */
 private val CardMost = 126.dp
-private const val CARD_WIDE = 112f
 
-/** The clock on it: a line for the date, and the time that it is, on the line at the bottom of its box, which is as wide as the widest time. */
-private val DateLine = DpRect(10.dp, 24.dp, 58.dp, 27.dp)
-private val TimeLine = DpRect(10.dp, 36.dp, 80.dp, 57.dp)
+/** What a card shows of the clock of that Home: a line for the date, and the time that it is; and around them the pane, where it has one. */
+private val ClockPane = DpRect(8.dp, 14.dp, 104.dp, 58.dp)
+private val DateLine = DpRect(10.dp, 21.dp, 58.dp, 24.dp)
+private val TimeBase = 54.dp
 private val TimeBody = 29.dp
 
-/** Where the widget of today has the day on that Home. It isn't drawn, but its accent has to be read there as that of the clock. */
-private val DayLine = DpRect(63.dp, 79.dp, 84.dp, 83.dp)
+/** Of the battery the ring, in the middle of its place. */
+private val ChargePane = DpRect(8.dp, 61.dp, 54.dp, 94.dp)
+private val ChargeRing = 26.dp
+private val ChargeThick = 2.2.dp
 
-/** How far in they are on a pane, where they have one. */
-private val ClockIn = 5.dp
+/** And of the day the number that it is, under a line for its name. */
+private val DayPane = DpRect(58.dp, 61.dp, 104.dp, 94.dp)
+private val WeekdayLine = DpRect(60.dp, 65.dp, 76.dp, 67.5.dp)
+private val DayBase = 89.dp
+private val DayBody = 22.dp
+
+/** How far in they are on a pane. */
+private val PaneIn = 5.dp
 
 /**
- * How that clock stands on a card, by the rule of the widgets of the Home ([stands]): with nothing under it where it is
- * read there, in the colours that are read, and on a pane only where it isn't. Its date is in the accent if all that is
- * in it on that Home is read so: the day of the widget of today is asked for too.
+ * What all the cards are drawings of: that [home], and what its widgets show. What is written on it is laid out once for all
+ * of them: by [texts] to say how the widgets stand there, and as the large clock of the Home writes it to be drawn.
+ *
+ * @param measure a dp of a card
  */
-private fun clockOn(backdrop: Backdrop, theme: Theme, density: Density): Stand {
-    fun line(at: DpRect, colour: Int?, body: Float): Mark {
-        val box = with(density) { at.toRect() }
-        return Mark(Mark.Kind.Writing, lights(backdrop.seenUnder(box), SPECKS), colour, colour != null, body = body, soft = lights(backdrop.softUnder(box)))
+private class OnCards(val home: FirstHome, val live: Live, val texts: TextMeasurer, private val measure: Density) {
+    val time = laid("{time}", TimeBody)
+    val day = laid("{day}", DayBody)
+
+    private fun laid(text: String, body: Dp): TextLayoutResult = with(measure) {
+        texts.measure(fill(text, live), TextStyle(fontFamily = DisplayFont, fontWeight = FontWeight.Light, fontSize = body.toSp(), letterSpacing = (-0.02).em), density = this)
     }
-    // As large as they are on the Home: the date is small there, and the time the largest thing of all.
-    val marks = listOf(line(DateLine, theme.accent.toArgb(), 14f), line(TimeLine, null, 100f))
-    val behind = marks.minOf { it.soft.start }..marks.maxOf { it.soft.endInclusive }
-    val cover = maxOf(theme.look.glass.cover, theme.look.coverOver(behind))
-    fun asked(id: String, spot: Spot, marks: List<Mark>) = Asked(id, Base(ground = Ground.Auto), spot, Panel.Auto, marks, brightness(hexToArgb(theme.look.glass.tint) ?: 0), cover)
-    val both = listOf(asked("clock", Spot(0, 0, 0, 4, 2), marks), asked("today", Spot(0, 2, 2, 2, 2), listOf(line(DayLine, theme.accent.toArgb(), 14f))))
-    return stands(both, theme.onWallpaper.toArgb(), theme.ink.toArgb(), theme.onItsOwn, theme.veils).getValue("clock")
+}
+
+/**
+ * The Home that myGlass begins with, on this screen and for cards so many pixels [wide], or null until its widgets are read.
+ * They show what they did when the page opened: a minute that passes draws none of the cards again.
+ */
+@Composable
+private fun rememberFirst(front: Front, wide: Int): OnCards? {
+    val app = LocalContext.current.myGlass
+    val fonts = LocalFontFamilyResolver.current
+    val bars = with(LocalDensity.current) { WindowInsets.statusBars.getTop(this).toDp().value to WindowInsets.navigationBars.getBottom(this).toDp().value }
+    val live = remember { Snapshot.withoutReadObservation { front.live.value } }
+    return produceState<OnCards?>(null, front.screen, bars, wide, fonts) {
+        val stock = withContext(Dispatchers.Default) { app.widgets }
+        val home = FirstHome(stock, front.screen.width.value, front.screen.height.value, bars.first, bars.second, wide)
+        value = OnCards(home, live, TextMeasurer(fonts, Density(home.times), LayoutDirection.Ltr, cacheSize = 32), Density(wide / CARD_WIDE))
+    }.value
+}
+
+/**
+ * The widgets of that Home on a card, each in the colours that it has there, as it is [said] how they stand; and further in
+ * where it has a pane under it, which [pane] draws.
+ */
+private fun DrawScope.drawWidgets(first: OnCards, said: Map<String, Stand>, theme: Theme, pane: (DpRect, Float, Stand) -> Unit) {
+    val home = first.home
+    fun ink(of: FirstHome.Shown) = said.getValue(of.tile).colours[of.at]?.let { Color(it) } ?: theme.named(of.part.colour)
+
+    /** Draws the pane under one, and says how far in it is then. */
+    fun paned(of: FirstHome.Shown, box: DpRect, radius: Float): Dp {
+        val stand = said.getValue(of.tile)
+        if (stand.came) pane(box, radius, stand)
+        return if (stand.came) PaneIn else 0.dp
+    }
+
+    fun line(box: DpRect, further: Dp, colour: Color) {
+        val at = box.toRect().translate(further.toPx(), 0f)
+        drawRoundRect(colour, at.topLeft, at.size, CornerRadius(at.height / 2))
+    }
+
+    // A digit begins a little inside its own room: the line over a number and the first of them begin together.
+    fun number(laid: TextLayoutResult, over: DpRect, base: Dp, further: Dp, colour: Color) =
+        drawText(laid, colour, Offset((over.left - 1.dp + further).toPx(), base.toPx() - laid.firstBaseline))
+
+    val clock = paned(home.time, ClockPane, 11f)
+    line(DateLine, clock, ink(home.date))
+    number(first.time, DateLine, TimeBase, clock, ink(home.time))
+
+    val charge = paned(home.charge, ChargePane, 9f)
+    val ring = Rect(ChargePane.toRect().center, (ChargeRing - charge - ChargeThick).toPx() / 2)
+    val round = Stroke(ChargeThick.toPx(), cap = StrokeCap.Round)
+    val colour = ink(home.charge)
+    drawArc(colour.copy(alpha = colour.alpha * 0.18f), 0f, 360f, false, ring.topLeft, ring.size, style = round)
+    drawArc(colour, -90f, 360f * measure(home.charge.part.measure, first.live), false, ring.topLeft, ring.size, style = round)
+
+    val day = paned(home.day, DayPane, 9f)
+    line(WeekdayLine, day, ink(home.weekday))
+    number(first.day, WeekdayLine, DayBase, day, ink(home.day))
 }
 
 /**
  * The Home of a theme as it really is, on the wallpaper it has here: with glass where the Home has it, which is under the
- * way into search and the dock, and nowhere else. As many pixels wide as [width] says, and with the [time] on it.
+ * way into search and the dock, and under a widget only where the Home puts it there, in the colours that it writes it in.
+ * As many pixels wide as [width] says; what it is a drawing of, [first] says.
  */
 @Composable
-private fun ThemeCard(theme: GlassTheme, name: String, time: String, chosen: Boolean, settings: Settings, width: Int, choose: () -> Unit) {
+private fun ThemeCard(theme: GlassTheme, name: String, first: OnCards?, chosen: Boolean, settings: Settings, width: Int, choose: () -> Unit) {
     val app = LocalContext.current.myGlass
     val density = LocalDensity.current
     val now = LocalTheme.current
     val painter = rememberPanePainter()
     // The card is drawn 112 dp wide and 214 high, and is as wide as the row says: a dp of its own does the rest.
     val measure = remember(width, density.fontScale) { Density(width / CARD_WIDE, density.fontScale) }
-    val w = with(measure) { CARD_WIDE.dp.roundToPx() }
-    val h = with(measure) { 214.dp.roundToPx() }
     // Read as small as the card, and kept for as long as the card is there: choosing a theme or moving a slider
-    // composes the cards again and reads no wallpaper.
-    val backdrop by produceState<Backdrop?>(null, theme.id, settings.photos[theme.id], w) {
-        value = withContext(Dispatchers.Default) { makeBackdrop(app.wallpaper(theme, settings), w, h, with(measure) { 6.dp.toPx() }) }
+    // composes the cards again and reads no wallpaper. How light it is all of it says, as on the Home; what is kept of it is
+    // what the card shows, and what its widgets have behind them. It is blurred as that of the Home, in small: blurred more, the
+    // bands of Monokai pale behind the weekday, and what the Home writes in the ink had the accent here.
+    val backdrop by produceState<Backdrop?>(null, theme.id, settings.photos[theme.id], first?.home) {
+        val home = first?.home ?: return@produceState
+        value = withContext(Dispatchers.Default) { makeBackdrop(app.wallpaper(theme, settings), home.wide, home.high, with(Density(home.times)) { 15.dp.toPx() }, home.seen) }
     }
     // And no longer: when another is read in its place, or the card goes, it lets its pictures go ([Backdrop.free]). With
     // Aspetto gone the wallpapers of all its cards were still kept, until something read the screen again: what is kept
@@ -549,13 +599,15 @@ private fun ThemeCard(theme: GlassTheme, name: String, time: String, chosen: Boo
     }
     // The theme as the Home has it there: over a photo its glass may cover more, and what lies on it be in another ink.
     val drawn = remember(theme, backdrop, settings.photos[theme.id], settings.tunings[theme.id]) {
-        backdrop?.let { Theme(settings.readable(theme, it.lights), if (settings.photos[theme.id] != null) it.light else null, it.gleams, settings.clear(theme.id), settings.frost(theme.id)) }
+        val cover = app.themes(settings).coverOf(theme)
+        backdrop?.let { Theme(settings.readable(theme, it.lights), if (settings.photos[theme.id] != null) it.light else null, it.gleams, settings.clear(theme.id), settings.frost(theme.id), cover) }
     }
-    val clock = remember(drawn, measure) { drawn?.let { on -> backdrop?.let { clockOn(it, on, measure) } } }
-    // As the large clock of the Home writes it.
-    val writer = rememberTextMeasurer()
-    val digits = remember(writer, time, measure) {
-        writer.measure(time, TextStyle(fontFamily = DisplayFont, fontWeight = FontWeight.Light, fontSize = with(measure) { TimeBody.toSp() }, letterSpacing = (-0.02).em), density = measure)
+    // How its widgets stand there: the Home itself says it, each where it is on the Home.
+    val stands by produceState<Map<String, Stand>?>(null, drawn, backdrop, first) {
+        val on = drawn ?: return@produceState
+        val back = backdrop ?: return@produceState
+        val here = first ?: return@produceState
+        value = standing(on, back, Density(here.home.times), here.texts, here.live, here.home.widgets)
     }
     Column(
         Modifier.width(with(density) { width.toDp() }).press(onClick = choose).semantics(mergeDescendants = true) {
@@ -568,7 +620,7 @@ private fun ThemeCard(theme: GlassTheme, name: String, time: String, chosen: Boo
         CompositionLocalProvider(LocalDensity provides measure) {
             Box(
                 Modifier
-                    .size(CARD_WIDE.dp, 214.dp)
+                    .size(CARD_WIDE.dp, CARD_HIGH.dp)
                     .drawWithContent {
                         drawContent()
                         drawEdge(24.dp, now.ink.copy(alpha = 0.18f), 1.dp)
@@ -579,20 +631,18 @@ private fun ThemeCard(theme: GlassTheme, name: String, time: String, chosen: Boo
                 Canvas(Modifier.fillMaxSize()) {
                     val back = backdrop ?: return@Canvas
                     val on = drawn ?: return@Canvas
-                    val stand = clock ?: return@Canvas
-                    drawImage(back.sharp.asImageBitmap(), dstSize = IntSize(w, h))
-                    fun pane(x: Float, y: Float, wide: Float, high: Float, radius: Float, glass: GlassLook, tint: Color? = null, cover: Float? = null) = drawIntoCanvas {
+                    val said = stands ?: return@Canvas
+                    val here = first ?: return@Canvas
+                    val out = Offset(here.home.left.toFloat(), here.home.top.toFloat())
+                    translate(-out.x, -out.y) { drawImage(back.sharp.asImageBitmap(), dstOffset = back.part.topLeft, dstSize = back.part.size) }
+                    fun pane(x: Float, y: Float, wide: Float, high: Float, radius: Float, glass: GlassLook, cover: Float? = null) = drawIntoCanvas {
                         val at = Offset(x.dp.toPx(), y.dp.toPx())
-                        val small = Pane(radius.dp, 5.dp, 7.dp, 7.dp, 2.dp, tint, cover)
-                        painter.draw(it.nativeCanvas, this, back, glass, STILL_LIGHT, small, at, at, Size(wide.dp.toPx(), high.dp.toPx()))
+                        val small = Pane(radius.dp, 5.dp, 7.dp, 7.dp, 2.dp, cover = cover)
+                        painter.draw(it.nativeCanvas, this, back, glass, STILL_LIGHT, small, at, at + out, Size(wide.dp.toPx(), high.dp.toPx()))
                     }
-                    if (stand.came) pane(8f, 17f, 96f, 50f, 11f, on.under(stand.inked), on.ink.takeIf { stand.inked }, stand.cover)
-                    val further = if (stand.came) ClockIn.toPx() else 0f
-                    val date = DateLine.toRect().translate(further, 0f)
-                    drawRoundRect(stand.colours[0]?.let { Color(it) } ?: on.accent, date.topLeft, date.size, CornerRadius(date.height / 2))
-                    // A digit begins a little inside its own room: the line of the date and the first of them begin together.
-                    val from = Offset((TimeLine.left - 1.dp).toPx() + further, TimeLine.bottom.toPx() - digits.firstBaseline)
-                    drawText(digits, stand.colours[1]?.let { Color(it) } ?: on.ink, from)
+                    drawWidgets(here, said, on) { box, radius, stand ->
+                        pane(box.left.value, box.top.value, (box.right - box.left).value, (box.bottom - box.top).value, radius, on.under(stand.inked), stand.cover)
+                    }
                     // The tiles are the icons, cut as the user has them: pictures, each of a colour of its own, or drawings on
                     // glass, as far as glass can be cut. On the dock, which is a pane, those have no other under them.
                     val onGlass = (settings.icons ?: theme.icons) == IconLook.Glass
@@ -609,12 +659,12 @@ private fun ThemeCard(theme: GlassTheme, name: String, time: String, chosen: Boo
                         // The dots are their drawings: in the colour the theme draws them with.
                         val dot = when (theme.iconInk) {
                             IconInk.Ink -> on.home.ink
-                            IconInk.Accent -> on.accent
+                            IconInk.Accent -> on.home.icons.accent
                             IconInk.Palette -> own
                         }
                         drawCircle(dot, 3.6.dp.toPx(), Offset((x + 9).dp.toPx(), (y + 9).dp.toPx()))
                     }
-                    for (i in 0 until 8) icon(i, 78f + (i / 4) * 27f)
+                    for (i in 0 until 8) icon(i, 100f + (i / 4) * 27f)
                     // What lies on the Home has its ink here too.
                     pane(42f, 163f, 28f, 9f, 4.5f, on.home.look.glass)
                     pane(6f, 178f, 100f, 28f, 11f, on.home.look.glass)
