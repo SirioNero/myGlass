@@ -31,7 +31,8 @@ private const val READ = 4_000
  * process, nothing is asked), no cache, no Referer, no id: what [said] gives, the first time it is wanted, says what asks, in
  * place of what Android would say of the phone. An answer that sends somewhere else is not followed, and no connection stays
  * open after its answer: nothing is left between the phone and those two while nobody asks. Of what goes wrong the log has
- * the kind, and of what was asked which of the four it was: never an address, nor the words.
+ * the kind, with the code of an answer that was another, and of what was asked which of the four it was: never an address,
+ * nor the words.
  */
 internal class WebWire(said: () -> String) : WebDoor {
     private val agent by lazy(said)
@@ -53,7 +54,10 @@ internal class WebWire(said: () -> String) : WebDoor {
                     waiting.resume(read(connection, most))
                 } catch (e: Exception) {
                     val trouble = troubleOf(e)
-                    if (waiting.isActive) Log.i("myGlass", "The web: ${what(url)} did not come, $trouble (${e.javaClass.simpleName})")
+                    // Of an answer that was not the one asked for its code, a number; of what Android threw its class, whose name R8
+                    // keeps. Neither has anything of what was asked.
+                    val why = if (e is WebFailure) e.code?.toString() else e.javaClass.simpleName
+                    if (waiting.isActive) Log.i("myGlass", "The web: ${what(url)} did not come, $trouble${why?.let { " ($it)" }.orEmpty()}")
                     waiting.resumeWithException(WebFailure(trouble))
                 }
             }
@@ -69,7 +73,8 @@ internal class WebWire(said: () -> String) : WebDoor {
             connection.setRequestProperty("User-Agent", agent)
             // Not kept for the next one, which may never come: Android's pool would keep it five minutes.
             connection.setRequestProperty("Connection", "close")
-            if (connection.responseCode != HttpURLConnection.HTTP_OK) throw WebFailure(WebTrouble.Answer)
+            val code = connection.responseCode
+            if (code != HttpURLConnection.HTTP_OK) throw WebFailure(WebTrouble.Answer, code)
             if (connection.contentLengthLong > most) throw WebFailure(WebTrouble.TooLarge)
             return connection.inputStream.use { it.readAtMost(most) }
         } finally {

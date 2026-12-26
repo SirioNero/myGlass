@@ -50,7 +50,8 @@ internal enum class WebTrouble {
     Broken,
 }
 
-internal class WebFailure(val trouble: WebTrouble) : Exception(trouble.name)
+/** What went wrong, and of an answer that was not the one asked for the [code] that it had, which says why. */
+internal class WebFailure(val trouble: WebTrouble, val code: Int? = null) : Exception(trouble.name)
 
 /** What asks the web for myGlass: what there is at [url], [most] bytes at the most, or a [WebFailure]. */
 internal fun interface WebDoor {
