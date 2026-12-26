@@ -26,6 +26,9 @@ fun Grid.drawn(tile: Tile, cells: Rect, named: Boolean): Rect {
     return Rect(Offset(whole(there.left), whole(there.top)), Size(whole(there.width), whole(there.height)))
 }
 
+/** What is seen of a picture that has gone up behind something, which ends at this [edge]. */
+fun Rect.under(edge: Float): Rect = copy(top = maxOf(top, edge))
+
 /**
  * How far a menu is from what it is of, in dp: less than the icons of the next row are from the end of a name, however close
  * the rows are. It covers those icons from their top, and doesn't leave a strip of them over it.

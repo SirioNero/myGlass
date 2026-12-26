@@ -292,8 +292,8 @@ private class Around(val floor: Float?, val columns: Columns, val lit: Lit?)
 private class Lit(val box: Rect, val outside: List<Path>)
 
 /** The [picture] of something cut to the outline that these [points] go around, from its corner. Of what scrolls only the part [within] there is seen. */
-private fun litOf(picture: Rect, points: FloatArray, within: Rect?): Lit? {
-    val box = within?.let(picture::intersect) ?: picture
+private fun litOf(picture: Rect, points: FloatArray, within: Rect): Lit? {
+    val box = picture.intersect(within)
     if (box.width < 1f || box.height < 1f) return null
     val outline = Path().apply {
         moveTo(picture.left + points[0], picture.top + points[1])
@@ -301,7 +301,8 @@ private fun litOf(picture: Rect, points: FloatArray, within: Rect?): Lit? {
         close()
     }
     val across = (picture.left + picture.width / 2).roundToInt().toFloat()
-    val down = (picture.top + picture.height / 2).roundToInt().toFloat()
+    // Its middle, or where what is seen of it ends if that is not as far: nothing out of the box gets darker twice.
+    val down = (picture.top + picture.height / 2).roundToInt().toFloat().coerceIn(box.top, box.bottom)
     val quarters = listOf(Rect(box.topLeft, Offset(across, down)), Rect(across, box.top, box.right, down), Rect(box.left, down, across, box.bottom), Rect(Offset(across, down), box.bottomRight))
     return Lit(box, quarters.filterNot { it.isEmpty }.map { Path.combine(PathOperation.Difference, Path().apply { addRect(it) }, outline) }.filterNot { it.isEmpty })
 }
@@ -316,7 +317,7 @@ private fun lit(menu: Menu, hands: Hands): Lit? {
     val shape = Shaped.shape(LocalContext.current, theme.look.icons)
     val corner = theme.look.glass.corner
     val round = with(LocalDensity.current) { tile?.round?.toPx() ?: 0f }
-    val within = hands.opened?.view?.takeIf { menu.from is Origin.In }
+    val within = hands.opened?.view?.takeIf { menu.from is Origin.In } ?: picture.under(menu.field)
     return remember(menu, within, glass, shape, corner, round) {
         if (tile?.isWidget == true) return@remember Lit(picture, emptyList())
         val points = when {

@@ -524,7 +524,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Quello di cui è un menu resta com'è, e tutto il resto si scurisce (`Lit` in `home/TileMenu.kt`): del 20%, e del 34% dove la
     Home è già scura, anche sotto un tema chiaro, o sopra una foto scura non si vedrebbe. L'ombra sono quattro rettangoli e
     qualche pezzetto attorno all'icona, mai una forma sola grande quanto lo schermo con dentro un buco: di quella la scheda
-    grafica farebbe prima un'immagine.
+    grafica farebbe prima un'immagine. Di un'app che l'elenco ha portato a metà sotto il suo campo resta com'è solo quello che
+    se ne vede (`Menu.field`): il campo si scurisce con tutto il resto.
   - Di un widget il buco è tutto il suo posto, e lì si scurisce lo sfondo, sotto le pagine (`UnderMenu`): resta acceso quello
     che il widget mostra, di myGlass o di un'altra app, e non un rettangolo attorno, che sembrava una lastra che non ha. È lo
     stesso widget e non un secondo disegnato sopra: un minuto che passa col menu aperto si vede una volta sola. Dove i nomi

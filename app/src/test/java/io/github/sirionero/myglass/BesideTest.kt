@@ -27,6 +27,7 @@ import io.github.sirionero.myglass.home.fit
 import io.github.sirionero.myglass.home.largest
 import io.github.sirionero.myglass.home.seen
 import io.github.sirionero.myglass.home.span
+import io.github.sirionero.myglass.home.under
 import io.github.sirionero.myglass.widget.WidgetSpec
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -267,5 +268,14 @@ class BesideTest {
             val seen = grid.seen(tile, cells, named)
             assertTrue("$drawn is not in $seen", abs(drawn.left - seen.left) <= 1f && abs(drawn.top - seen.top) <= 1f && abs(drawn.right - seen.right) <= 1f)
         }
+    }
+
+    @Test
+    fun `an app that the list has taken up behind its field stays as it is only where it is seen`() {
+        val icon = Rect(Offset(64f, 240f), Size(158f, 158f))
+        assertEquals("half of it", Rect(64f, 319f, 222f, 398f), icon.under(319f))
+        assertEquals("all of it is still under the field", icon, icon.under(240f))
+        assertEquals("and what is on the Home is behind nothing", icon, icon.under(0f))
+        assertTrue("only its name is seen", icon.under(398f).isEmpty)
     }
 }

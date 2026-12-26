@@ -167,11 +167,11 @@ class Hands(
         state.screen = Screen.Look
     }
 
-    /** The menu of an app held in the list of all of them, beside where it is. */
-    fun ask(app: AppEntry, at: Rect) {
+    /** The menu of an app held in the list of all of them, beside where it is. That scrolls behind its [field], which ends so far down. */
+    fun ask(app: AppEntry, at: Rect, field: Int) {
         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
         // There an icon is at the top of its place.
-        state.listed = Menu(at, app, null, picture = grid.copy(room = 0f).drawn(Tile(app.key, app.key), at, named = true))
+        state.listed = Menu(at, app, null, picture = grid.copy(room = 0f).drawn(Tile(app.key, app.key), at, named = true), field = field.toFloat())
     }
 
     /** What a [menu] doesn't lie across, from the top of the screen: the dock, for one of what is on a page. */
