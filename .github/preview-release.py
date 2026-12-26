@@ -5584,19 +5584,20 @@ def search_download_letter():
 
 def search_download_icon_dense():
     """The icon of an app to download on a screen with finer points, as a phone has them at its full resolution: there it is
-    drawn larger than it is in the APK, and the picture shows how sharp it is."""
+    drawn larger than it is in the APK, and the picture shows how sharp it is. That of Kore fills all of its shape, where
+    that of Fennec F-Droid lies smaller on a plate; and Kodi, above it, has its letter."""
     adb("shell", "wm density 560")
     try:
-        look_for("fenn", "Da scaricare", "Fennec F-Droid", "Naviga sul web")
+        look_for("kodi", "Da scaricare", "Kore", "Kore, Official Remote for Kodi")
         time.sleep(2)
-        box, coloured, _ = download_mark("Fennec F-Droid", "Naviga sul web")
+        box, coloured, _ = download_mark("Kore", "Kore, Official Remote for Kodi")
         picture("search-download-icon-dense-found")
     finally:
         adb("shell", "wm density reset")
         home()
     if coloured < 0.1:
-        raise Wrong(f"at 560 dpi the row of Fennec F-Droid has its letter, or another mark: {coloured:.0%} of its mark, at {box}, is of a colour")
-    return f"at 560 dpi {coloured:.0%} of the mark of Fennec F-Droid, at {box}, is of a colour"
+        raise Wrong(f"at 560 dpi the row of Kore has a letter, or another mark: {coloured:.0%} of its mark, at {box}, is of a colour")
+    return f"at 560 dpi {coloured:.0%} of the mark of Kore, at {box}, is of a colour"
 
 
 def in_sight(box):
