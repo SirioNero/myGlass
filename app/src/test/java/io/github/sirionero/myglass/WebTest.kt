@@ -232,43 +232,48 @@ class WebTest {
         val ofWikipedia = Abstract(heading = "Rome", text = "Rome is a city.", source = "Wikipedia", url = "https://en.wikipedia.org/wiki/Rome", picture = "https://duckduckgo.com/i/r.jpg")
         // An abstract of Wikipedia: the Wikipedia of the phone, which has it in its language.
         webFound("roma", emptyList(), ofWikipedia, pages).let {
-            assertEquals("Roma", it.card!!.title)
-            assertEquals("Wikipedia", it.card!!.source)
-            assertEquals("https://it.wikipedia.org/wiki/Roma", it.card!!.opens)
+            val card = it.card!!
+            assertEquals("Roma", card.title)
+            assertEquals("Wikipedia", card.source)
+            assertEquals("https://it.wikipedia.org/wiki/Roma", card.opens)
             assertEquals(listOf("Lazio", "Tevere"), it.pages.map { one -> one.title })
             assertEquals(listOf("https://upload.wikimedia.org/wikipedia/roma.jpg"), it.pictures)
         }
         // From another source: DuckDuckGo says it, with that source, and all the pages are rows.
         val ofImdb = Abstract(heading = "Roma", text = "A film.", source = "IMDb", url = "https://www.imdb.com/title/x/", picture = "https://duckduckgo.com/i/f.jpg")
         webFound("roma", emptyList(), ofImdb, pages).let {
-            assertEquals("Roma", it.card!!.title)
-            assertEquals("A film.", it.card!!.extract)
-            assertEquals("DuckDuckGo · IMDb", it.card!!.source)
-            assertEquals("https://www.imdb.com/title/x/", it.card!!.opens)
+            val card = it.card!!
+            assertEquals("Roma", card.title)
+            assertEquals("A film.", card.extract)
+            assertEquals("DuckDuckGo · IMDb", card.source)
+            assertEquals("https://www.imdb.com/title/x/", card.opens)
             assertEquals(listOf("Roma", "Lazio", "Tevere"), it.pages.map { one -> one.title })
             assertEquals(listOf("https://duckduckgo.com/i/f.jpg", "https://upload.wikimedia.org/wikipedia/roma.jpg"), it.pictures)
         }
         // An answer or a definition: DuckDuckGo, also over an abstract of Wikipedia.
         webFound("2+2", emptyList(), Abstract(answer = "4", source = "Wikipedia", text = "Two."), pages).let {
-            assertEquals("4", it.card!!.title)
-            assertTrue(it.card!!.answer)
-            assertEquals("DuckDuckGo", it.card!!.source)
-            assertEquals("https://duckduckgo.com/?q=2%2B2", it.card!!.opens)
+            val card = it.card!!
+            assertEquals("4", card.title)
+            assertTrue(card.answer)
+            assertEquals("DuckDuckGo", card.source)
+            assertEquals("https://duckduckgo.com/?q=2%2B2", card.opens)
             assertEquals(3, it.pages.size)
         }
         webFound("ozio", emptyList(), Abstract(heading = "ozio", definition = "Il non far nulla.", definitionSource = "Wordnik"), emptyList()).let {
-            assertEquals("ozio", it.card!!.title)
-            assertEquals("Il non far nulla.", it.card!!.extract)
-            assertEquals("DuckDuckGo · Wordnik", it.card!!.source)
-            assertEquals("https://duckduckgo.com/?q=ozio", it.card!!.opens)
+            val card = it.card!!
+            assertEquals("ozio", card.title)
+            assertEquals("Il non far nulla.", card.extract)
+            assertEquals("DuckDuckGo · Wordnik", card.source)
+            assertEquals("https://duckduckgo.com/?q=ozio", card.opens)
         }
         // DuckDuckGo has nothing: the first page.
         webFound("roma", emptyList(), Abstract(heading = "Roma"), pages).let { assertEquals("Roma", it.card!!.title) }
         webFound("roma", emptyList(), null, pages).let { assertEquals("Wikipedia", it.card!!.source) }
         // Wikipedia has nothing: the abstract of Wikipedia that DuckDuckGo has.
         webFound("roma", emptyList(), ofWikipedia, emptyList()).let {
-            assertEquals("DuckDuckGo · Wikipedia", it.card!!.source)
-            assertEquals("https://en.wikipedia.org/wiki/Rome", it.card!!.opens)
+            val card = it.card!!
+            assertEquals("DuckDuckGo · Wikipedia", card.source)
+            assertEquals("https://en.wikipedia.org/wiki/Rome", card.opens)
             assertEquals(listOf("https://duckduckgo.com/i/r.jpg"), it.pictures)
         }
         webFound("roma", null, null, null).let {
