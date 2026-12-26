@@ -525,6 +525,53 @@ private_space() {
   adb shell pm remove-user $user > /dev/null; sleep 3
 }
 
+# Touches the first thing whose words begin with $1 and end with $2: a collection that says how many more apps it has.
+tap_like() {
+  python3 - "$1" "$2" <<'EOF'
+import sys
+sys.path.insert(0, ".github")
+from ui import adb, nodes
+begins, ends = sys.argv[1].lower(), sys.argv[2].lower()
+for names, box in nodes():
+    for name in names:
+        if len(box) == 4 and name.lower().startswith(begins) and name.lower().endswith(ends):
+            x, y = (box[0] + box[2]) // 2, (box[1] + box[3]) // 2
+            adb("shell", "input", "tap", str(x), str(y))
+            print(f"tap {name} at {x},{y}")
+            sys.exit(0)
+print("not found: what begins with", begins, "and ends with", ends)
+sys.exit(1)
+EOF
+}
+# The list in collections, as it is chosen in Aspetto, under Scuro and Chiaro: the collections at the top and at the end, one
+# open, then the list from A to Z that the field brings with the keyboard, scrolled, with a finger on its letters, back to the
+# collections with the way back, and what some letters find. Those of the dock count as opened, for the most used.
+collections() {
+  local before theme
+  before=$(adb shell cat $settings)
+  opened "$before"
+  chosen '{"collections": true}'
+  for theme in dark light; do
+    show --es theme $theme; sleep 3
+    pull collections-$theme 540 1500 540 500 1500
+    swipe 540 1900 540 600 800; shot collections-$theme-end 2.5
+    swipe 540 600 540 1900 800; sleep 1.5
+    tap_like "Apri " " app"; shot collection-open-$theme 2.5
+    swipe 540 1700 540 1100 800; shot collection-scrolled-$theme 2
+    adb shell input keyevent KEYCODE_BACK; shot collection-closed-$theme 2.5
+    ui tap "Cerca app e altro" "Search apps and more"; shot a-to-z-$theme 2.5
+    swipe 540 1700 540 1000 800; shot a-to-z-$theme-scrolled 2.5
+    adb shell input tap 996 1500; shot a-to-z-$theme-letter 2
+    adb shell input keyevent KEYCODE_BACK; shot a-to-z-$theme-back 2.5
+    ui tap "Cerca app e altro" "Search apps and more"; sleep 1.5; adb shell input text "se"; shot a-to-z-$theme-typed 2
+    adb shell input keyevent KEYCODE_DEL KEYCODE_DEL; shot a-to-z-$theme-cleared 2
+    adb shell input keyevent KEYCODE_HOME; sleep 2
+  done
+  weigh "after the collections, one open, and the list from A to Z"
+  adb shell "run-as $app rm no_backup/opened.json"
+  chosen "$before"
+}
+
 # The list of the apps, the pages and the search, also half way under a finger; the measures; the search alone.
 library() {
   local try
@@ -574,6 +621,7 @@ library() {
   adb shell input keyevent KEYCODE_HOME; sleep 1.5
   private_space
   focuses
+  collections
 }
 
 # Dragging on the Home: the first icon to another place, after holding it. The finger is one event at a time: down,
