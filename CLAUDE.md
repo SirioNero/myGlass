@@ -1321,7 +1321,9 @@ Difetti noti:
       il messaggio con una conversazione apre quella, l'altro quello che dice la sua notifica; né un riassunto di gruppo né un
       avviso sono righe; uno tolto non si trova più), `messages-once` (un SMS che ha anche una notifica ha una riga sola, e
       spenti gli SMS è tra le notifiche. La mette l'amica, come un'app che mostra gli SMS accanto ai suoi messaggi: quella
-      degli SMS dell'emulatore non ne mette), `messages-taken-back` (Android toglie le notifiche coi risultati sullo schermo:
+      degli SMS dell'emulatore non ne mette), `messages-gone` (un minuto dopo che la ricerca è stata lasciata per un'altra app
+      in quello che myGlass ha in memoria, `am dumpheap`, non c'è più nessuno dei testi trovati, né di quelli solo guardati,
+      che prima c'erano tutti), `messages-taken-back` (Android toglie le notifiche coi risultati sullo schermo:
       le loro righe se ne vanno da sole e gli SMS restano; toglie anche quelli, e chiude myGlass: è di nuovo lì, propone tutti
       e due, la pagina dice che Android non li permette, e di quello che era scritto non c'è niente), `limited` (Android che
       nega gli SMS come a un'app arrivata da un file: la ricerca dice cosa fare, da lì si apre la pagina dell'app, si toglie

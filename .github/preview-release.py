@@ -6843,6 +6843,39 @@ def message_once():
     page_shut("pontile", IN_TEXTS, said)
 
 
+def in_memory(texts):
+    """Those of these texts, all of them of plain letters, that are in what myGlass has in its memory now, once what nobody holds is
+    thrown away."""
+    file = "/data/local/tmp/heap.hprof"
+    adb("shell", f"rm -f {file}; am dumpheap -g {APP} {file}")
+    held = adb("exec-out", "cat", file, binary=True)
+    adb("shell", "rm", "-f", file)
+    if len(held) < 1 << 20:
+        raise Unseen(f"Android did not say what is in the memory of myGlass: {len(held)} bytes")
+    return {text for text in texts if text.encode() in held or text.encode("utf-16-be") in held}
+
+
+def messages_gone():
+    """What people wrote is in the memory of myGlass while somebody looks for something in it, and a minute later it is not: neither
+    what had a row on the screen nor what was only looked through. With another app in front, as after touching one of those rows:
+    the Home does not draw itself there, and what is not drawn again is held as it was."""
+    texts = {RACE[1], TEXTED["5550102"], TEXTED["5550112"], OLMO[1], BANK[1], on_web("molo")}
+    home()
+    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    # Nobody reads the screen from here on: what Compose has ready for who does is not what this is about.
+    type_in("molo")
+    time.sleep(4)
+    (OUT / "messages-gone-rows.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+    there = in_memory(texts)
+    if there != texts:
+        raise Unseen(f"while the rows are there, all of it should be in the memory of myGlass, and there is only {sorted(there)}")
+    adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
+    time.sleep(70)
+    left = in_memory(texts)
+    if left:
+        raise Wrong(f"more than a minute after the search was left there is still in the memory of myGlass: {sorted(left)}")
+
+
 def messages_taken_back():
     """Android takes back both while what they found is on the screen. The notifications without ending myGlass: their rows go by
     themselves, and the text messages stay. Those with its end: it is there again, finds the rest, says that Android does not allow
@@ -9428,6 +9461,7 @@ STEPS = [
     ("sms", "a text message is found by a word of it, once Android's question is answered; a touch opens its conversation, and Go on the keyboard does not", texts_found),
     ("notes", "a message that is in a notification is found, once myGlass is let in on Android's page, and opens where its app has it; what stands for others is no row", notices_found),
     ("messages-once", "a text message that has a notification too has one row, and is among the notifications when the text messages are off", message_once),
+    ("messages-gone", "a minute after the search was left for another app, nothing of what people wrote is in the memory of myGlass", messages_gone),
     ("messages-taken-back", "Android takes both back while they are on the screen: their rows go, myGlass finds the rest, and says what is not allowed any more", messages_taken_back),
     ("limited", "where Android keeps myGlass from the messages the search says what can be done, and from there they can be allowed", messages_limited),
     # After all that looks at the screen: if Android's own shade fell for it too, there would be nothing to see any more.
