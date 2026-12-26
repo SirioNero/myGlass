@@ -230,6 +230,14 @@ Prima delle ultime corse si unisce `origin/main` (ha già le fonti della ricerca
 `README.md` si tiene quello di `main`. Le prove larghe si fanno una volta sola quando i tre rami sono uniti: qui bastano la Build, i gruppi che
 il codice tocca con Android 15 (`resize folders pins pins-actions shape home guests`) e, con Android 17, quello di `edit-undo` e `resize-seen`.
 
+**Dal coordinatore, 26 dicembre, 03:55 UTC: `resize-seen` rosso nella corsa 51888432620, sopra la foto chiara.** Non è l'app: nella foto i tre archi ci
+sono, negli stessi punti e nello stesso colore di quella sotto Chiaro, che è passata (666, 667 e 669 punti, identici). Sono le scatole: lo script le ha
+lette alle 03:21:14.895, meno di due secondi dopo l'avvio, quando la Home non sapeva ancora quanto è alta la barra di stato. L'orologio era
+`Rect(65, 44 - 1014, 663)` e un attimo dopo `Rect(65, 180 - 1014, 748)` (righe `AccessibilityNodeInfoDumper` di `resize-seen/log.txt`). È successo anche in
+`shape-seen` su `feature/small-looks-try`, senza danno. Quindi: dove un controllo legge le scatole subito dopo `start_with` e poi misura punti dello
+schermo, le prende solo quando la prima riga della pagina sta sotto la barra (quanto è alta lo sa già `cutout` in `ui.py`), o quando due letture di fila
+sono uguali. In un punto solo, senza aggiungere tre secondi a ogni avvio. E una riga in CLAUDE.md, tra le cose dell'emulatore.
+
 ## Per chi corregge «Gli occhi» (`feature/small-looks`)
 
 **Dal coordinatore, 26 dicembre, 00:35 UTC.** Il direttore artistico ha guardato il ramo a 74319894: niente che blocchi. Ho visto le sue
