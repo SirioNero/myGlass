@@ -342,7 +342,7 @@ Regge, dalla revisione: i 20 numeri che il codice dà allo shader sono quelli ch
 
 **E14 · abbastanza · parte 2 · Sfondi: tagli morbidi, meno fogli, ombre basse.** Foto: `home-lagoon.png`, `home-dune.png`, `home-velvet.png`. Cosa non va: fogli tagliati di netto, con un filo e un'ombra a ogni taglio, e troppi: 9 nastri in Chiaro e Scuro, 11 onde in Laguna, 7 creste in Duna, 9 fori in Velluto. Come: `bands.sksl` e `sheets.sksl`: un numero `soft` per ogni foglio (0.006 dell'altezza, 0.02 per il sole di Alba), e uno sfondo esce identico byte per byte solo se a `soft` 0 l'espressione è quella di oggi. Meno fogli: nastri 5 o 6 (`bands.sksl` ha `N = 9` fisso), onde 5, creste 4, fori 5. Ombre: Duna da 0.46 a 0.20; Laguna da 0.55 a 0.25 e `rim` da 0.50 a 0.15; Velluto da 0.50 a 0.25. Una guardia nello script: nella fascia delle icone il colore dei nomi (quello di `Theme.onWallpaper`, soglia 0.58) sta a 4.5:1 su almeno il 90% dei punti; oggi Laguna (87.6%) e Monokai (31%) non passano, quindi entra tema per tema. `drawnWith` in `CoverTest` segue. Un tema alla volta, con `home-<tema>.png` prima e dopo.
 
-**E30 · poco · parte 2 · Nomi sotto le icone: un alone solo.** Foto: `home-light.png`, `library.png`. Come: un posto solo in `ui/Theme.kt` (`Theme.halo`), in dp e non in px come oggi (`apps/AppIcon.kt:138`, `search/Results.kt:215`): sotto un testo chiaro nero 55% di 2.7 dp; sotto uno scuro bianco 30% di 1.5 dp. Fatto in `feature/small-looks` (5b9487a8), tranne che nella ricerca.
+**E30 · poco · parte 2 · Nomi sotto le icone: un alone solo.** Foto: `home-light.png`, `library.png`. Come: un posto solo in `ui/Theme.kt` (`Theme.halo`), in dp e non in px come oggi (`apps/AppIcon.kt:138`, `search/Results.kt:215`): sotto un testo chiaro nero 55% di 2.7 dp; sotto uno scuro bianco 30% di 1.5 dp. Fatto dopo la 0.5.0 (5b9487a8; nella ricerca 0cedeb06): vedi il 18 del capitolo 9.
 
 **E31 · poco · parte 2 · L'ombra di Chiaro sopra una foto.** Foto: `read-light-after.png`. Come: in `Settings.readable`, quando il tema non è sul suo sfondo, l'ombra `#3C5A80` diventa nera con lo stesso `shade`. Due righe e un test.
 
@@ -509,7 +509,9 @@ Quello che resta dell'ultimo sguardo a tutta l'app (direttore artistico, 25 dice
     ogni grandezza, e nessuna parola resta sola.
 18. **Le voci già rimandate**: tutte le domande al centro (E24; di lei è fatto, in 1ec6de12, il filo nel menu tra le azioni dell'app e
     le voci di myGlass), una regola sola per i raggi (E33), i margini del dock (E2). L'alone dei nomi (E30) è fatto (5b9487a8),
-    anche per il titolo sopra le app trovate (0cedeb06), e dove una foto chiara ha una zona scura è più forte (cf2a2dbb).
+    anche per il titolo sopra le app trovate (0cedeb06), e dove una foto chiara ha una zona scura è più forte (cf2a2dbb): sul bosco di
+    `veil-light.png` un nome sta a 4,4:1, era a 3,45 e nella 0.5.0 a 4. Dove la foto è quasi nera un nome scuro non lo salva nessun alone
+    così stretto: l'ultimo dell'elenco delle app in `veil-light-list.png` sta a 2,2:1, era a 1,9.
 19. Fatto dopo la 0.5.0 (1ec6de12): il menu decide il suo lato una volta, contando anche le azioni di un'app che stanno arrivando.
 
 E quello che si è visto con le app vere di F-Droid nell'emulatore (gruppi `apps…`):
