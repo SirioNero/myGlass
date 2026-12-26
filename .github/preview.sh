@@ -1,7 +1,7 @@
 #!/bin/bash
 # The pictures of the Preview workflow, in groups. preview.sh <group> takes those of one, with an emulator on where nothing
 # was done before: no group counts on what another leaves, and no two have a picture with the same name. Once myGlass is
-# installed nothing here stops the run, so that whatever could be taken is published.
+# installed only an emulator that is gone stops a group (emulator_there), and what could be taken is published then too.
 # The workflow asks it two things more: preview.sh groups "<names>", which groups to give an emulator to, and
 # preview.sh together <folder> "<names>", to make one of what they left.
 app=io.github.sirionero.myglass.dev
@@ -13,12 +13,14 @@ groups="themes library look turned phone"
 # The groups with these names, or all of them, as the workflow wants them. A name that none has stops the run there.
 asked() {
   local name chosen=""
-  for name in $1; do
+  # One by one, whatever is between them, a space, a tab or a new line; and a * is a name like any other, not the files here.
+  set -f; set -- $1
+  for name in "$@"; do
     [[ " $groups " = *" $name "* ]] && continue
     echo "::error title=only::No group of pictures is called $name. The groups: $groups. Those of the checks want variant: release." >&2
     exit 1
   done
-  for name in $groups; do [[ -z "${1// /}" || " $1 " = *" $name "* ]] && chosen+=", \"$name\""; done
+  for name in $groups; do [[ $# = 0 || " $* " = *" $name "* ]] && chosen+=", \"$name\""; done
   echo "[${chosen:2}]"
 }
 # One of the results of these groups, each as its emulator left them in a folder of its name under $1: the pictures side by
