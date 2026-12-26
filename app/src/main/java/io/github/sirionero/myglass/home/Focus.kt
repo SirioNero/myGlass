@@ -20,8 +20,9 @@ data class Rest(val glass: Rect, val sign: Float, val word: Float, val large: Fl
  * In the first quarter, while the Home goes, what is on the button gives way to what is in the field. Both begin with the
  * word "Search": it is one word, that gets larger on its way from the place it has in the one to that in the other, and so
  * is the lens. Where one reads from the right they are at the two ends of the glass, and each keeps to its own ([mirrored]).
+ * And with something [written] in the field that has another word there.
  */
-class Passage(private val button: Rest, private val field: Rest, open: Float, private val mirrored: Boolean = false) {
+class Passage(private val button: Rest, private val field: Rest, open: Float, private val mirrored: Boolean = false, private val written: Boolean = false) {
     val part: Float = open.coerceIn(0f, 1f)
 
     /**
@@ -49,13 +50,13 @@ class Passage(private val button: Rest, private val field: Rest, open: Float, pr
     /**
      * How much there is to see of the word on the button and of its sign; and of what is written in the field, with, out of
      * that, its lens. What is the same thing in both turns from the one into the other. The pages of the Home and the lens
-     * are not, nor are the two words where each is at its own end: one over the other nobody would read either of them, and
-     * the first has nearly gone before the second comes.
+     * are not, nor are two words that differ or are each at its own end: one over the other nobody would read either of
+     * them, and the first has nearly gone before the second comes.
      */
-    val leaves: Float = leaving(same = !mirrored)
-    val signLeaves: Float = leaving(same = hasLens)
-    val comes: Float = coming(same = !mirrored)
-    val lensComes: Float = if (comes == 0f) 0f else coming(same = hasLens) / comes
+    val leaves: Float = leaving(same = sameWord)
+    val comes: Float = coming(same = sameWord)
+    val lensComes: Float = if (comes == 0f) 0f else (coming(same = hasLens) / comes).coerceAtMost(1f)
+    val signLeaves: Float = if (hasLens) 1f - comes * lensComes else leaving(same = false)
 
     /** What is on the button: how far from the left edge of the glass its word is, and its sign, and how many times as large as there. */
     val word: Float = if (mirrored) button.word else turning(button.word, field.word)
@@ -76,6 +77,7 @@ class Passage(private val button: Rest, private val field: Rest, open: Float, pr
 
     private val letters get() = if (mirrored) button.large else turning(button.large, field.large)
     private val hasLens get() = button.lens && !mirrored
+    private val sameWord get() = !mirrored && !written
     private fun leaving(same: Boolean) = if (same) 1f - turned else (1f - turned / APART).coerceAtLeast(0f)
     private fun coming(same: Boolean) = if (same) turned else (1f - (1f - turned) / APART).coerceAtLeast(0f)
 

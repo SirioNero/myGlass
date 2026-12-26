@@ -6180,8 +6180,9 @@ STEPS_SEEN = 5
 # And for each frame while it is on its way between its button and its field: one, the glass that goes, and none while nothing
 # moves; 0.7 in all. With one of the Home that was drawn again at each step it would be twice as many.
 ON_ITS_WAY = 1.2
-# And with the search closed, while the light goes after a phone that turns: the panes of the Home, its dock and the button.
-CLOSED = 2
+# And with the search closed, while the light goes after a phone that turns: the two of the Home, its dock and the button, and
+# two or three more as the recording begins. One of the search too would make three.
+CLOSED = 2.5
 
 
 def recorded(do, then=lambda: None, pace=None):
@@ -6463,7 +6464,7 @@ def focus_closed():
     finally:
         emulator("sensor", "set", "acceleration", was[1] if was else "0:9.8:0")
     said_so = f"{frames} frames: the Home worked out again {homes} times and its tiles {tiles}, {panes} panes of glass drawn, {shaders} shaders made"
-    if homes > 1 or tiles > 1 or shaders or panes > (frames + 3) * CLOSED:
+    if homes > 1 or tiles > 1 or shaders or panes > frames * CLOSED:
         raise Wrong(f"with the search closed and the phone turning in the hand, myGlass did what it should not. {said_so}")
     if frames < 8 or panes < frames:
         raise Unseen(f"the light was not seen to go after the phone while it was measured. {said_so}")

@@ -36,6 +36,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -271,6 +272,8 @@ fun Library(
                 sheet.gaveWay()
             }
             NotLearned {
+                val empty = query.text.isEmpty()
+                SideEffect { travel.written = !empty }
                 Field(
                     query,
                     stringResource(R.string.search_all),

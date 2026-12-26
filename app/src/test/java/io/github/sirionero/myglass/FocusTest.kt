@@ -232,16 +232,16 @@ class FocusTest {
 
     @Test
     fun `what is the same turns into the other, and of two different things only one is seen`() {
-        for (pages in listOf(1, 3)) for (mirrored in listOf(false, true)) {
-            var before = Passage(button(pages), field, 0f, mirrored)
+        for (pages in listOf(1, 3)) for (mirrored in listOf(false, true)) for (written in listOf(false, true)) {
+            var before = Passage(button(pages), field, 0f, mirrored, written)
             assertEquals(listOf(1f, 1f, 0f), listOf(before.leaves, before.signLeaves, before.comes))
-            for (open in steps) with(Passage(button(pages), field, open, mirrored)) {
+            for (open in steps) with(Passage(button(pages), field, open, mirrored, written)) {
                 val lens = comes * lensComes
                 assertTrue("$open: never a glass with nothing on it", leaves + comes >= 0.3f)
-                if (!mirrored) assertEquals("the word is all there all the time", 1f, leaves + comes, 1e-5f)
-                if (pages == 1 && !mirrored) assertEquals("and so is the lens", 1f, signLeaves + lens, 1e-5f)
+                if (!mirrored && !written) assertEquals("the word is all there all the time", 1f, leaves + comes, 1e-5f)
+                else assertTrue("$open: $leaves and $comes, one over the other", minOf(leaves, comes) <= 0.2f)
+                if (pages == 1 && !mirrored) assertEquals("and so is the lens, whatever is written beside it", 1f, signLeaves + lens, 1e-5f)
                 else assertTrue("$open: $signLeaves and $lens, one over the other", minOf(signLeaves, lens) <= 0.2f)
-                if (mirrored) assertTrue("$open: $leaves and $comes, one over the other", minOf(leaves, comes) <= 0.2f)
                 assertTrue("neither comes back", leaves <= before.leaves && signLeaves <= before.signLeaves && comes >= before.comes && lens >= before.comes * before.lensComes - 1e-6f)
                 before = this
             }

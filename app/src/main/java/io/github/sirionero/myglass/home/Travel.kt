@@ -103,13 +103,16 @@ class Travel(private val sheet: Sheet, internal val mirrored: Boolean, internal 
     internal var button by mutableStateOf(NOWHERE)
     internal var place by mutableStateOf(NOWHERE)
 
+    /** Whether there is something written in the field, and not its hint, which begins with the word on the button. */
+    internal var written by mutableStateOf(false)
+
     /**
      * The search is on its way, or is the field by now, and its button is not on the Home. Who draws the button there and who
      * draws it here both ask this and nothing else: there are never two of them, and never none.
      */
     internal val on: Boolean get() = sheet.travels && button !== NOWHERE && place !== NOWHERE
 
-    internal val now: Passage by derivedStateOf { Passage(button, place, sheet.open, mirrored) }
+    internal val now: Passage by derivedStateOf { Passage(button, place, sheet.open, mirrored, written) }
 
     /** Where the field ends when it is in its place, in pixels from the top of the screen. */
     val end: Int get() = if (place === NOWHERE) 0 else place.glass.bottom.toInt()

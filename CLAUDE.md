@@ -810,8 +810,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
       due capi è proprio quello che lì sta fermo. Se la ricerca è per strada lo dice un sì solo, `Travel.on`: con lui il
       tasto della Home non si vede più e si vede questo, o per un fotogramma ce ne sarebbero due, o nessuno.
     - Nel primo quarto di strada la Home scende e svanisce, e le scritte del tasto diventano quelle del campo. Quello che è
-      uguale ai due capi, la parola e la lente, è una cosa sola che cresce; i puntini delle pagine e la lente no, e uno se
-      n'è quasi andato prima che venga l'altra (`leaves`, `comes`). Prima del fondo del vetro le lettere sfumano, invece di
+      uguale ai due capi, la parola e la lente, è una cosa sola che cresce. Di quello che non lo è, i puntini delle pagine e
+      la lente, o quello che uno ha scritto e la parola del tasto (`Travel.written`), uno se n'è quasi andato prima che venga
+      l'altro (`leaves`, `comes`), o si leggerebbero uno sull'altro. Prima del fondo del vetro le lettere sfumano, invece di
       essere tagliate. Sotto il campo non c'è niente finché non è quasi arrivato (`Motion.FIELD_NEAR`).
     - Mentre torna da sola la ricerca è già dietro la Home, per chi tocca, ma le si vede passare davanti: quello che
       `SearchField` disegna lo mostra un altro nodo, sopra (`showsFront`), come fa `Whole` per una cartella.
@@ -1265,10 +1266,10 @@ Difetti noti:
       nessuno quando lì c'è un codice), `sources-off` (spente dalla pagina, conversazioni e canzoni con le stesse parole,
       riscritte appena la pagina è chiusa, non ci sono più, e una canzone è di nuovo un file; riaccese ci sono tutte),
       `chats-home` (la conversazione con la foto data per indirizzo, scritta a mano sulla Home, e nel menu dell'amica: la foto
-      non la chiede nemmeno lì, e Android la conta), `quiet-log` (in quello che myGlass ha scritto nel log da quando è installata, qualunque parte di lei l'abbia
-      scritto, nessuna delle parole scritte nei controlli di prima, né un nome o un titolo trovato). Visti cadere su un ramo di
-      prova, ognuno per il suo difetto: il tasto Vai che sceglie anche una canzone, la foto chiesta lo stesso, le conversazioni
-      che restano, le lettere nel log.
+      non la chiede nemmeno lì, e Android la conta), `quiet-log` (in quello che myGlass ha scritto nel log da quando è
+      installata, qualunque parte di lei l'abbia scritto, nessuna delle parole scritte nei controlli di prima, né un nome o un
+      titolo trovato). Visti cadere su un ramo di prova, ognuno per il suo difetto: il tasto Vai che sceglie anche una canzone,
+      la foto chiesta lo stesso, le conversazioni che restano, le lettere nel log.
     - `sources-seen`: `sources-themes` (foto: conversazioni, un contatto, canzoni e file trovati con la stessa parola, con la
       tastiera e senza, sotto Chiaro, Scuro e Carta, e sotto Chiaro sopra una foto scura, lì anche coi caratteri al 200%, dove
       si scorre fino ai file, e con la pagina "Ricerca").
