@@ -2,6 +2,7 @@ package io.github.sirionero.myglass.friend
 
 import android.content.ContentProvider
 import android.content.ContentValues
+import android.content.Context
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.util.Log
@@ -36,7 +37,7 @@ class Pictures : ContentProvider() {
 
     companion object {
         /** The address of a picture with nothing on it, of [side] pixels each way. */
-        fun blank(side: Int): Uri = Uri.parse("content://io.github.sirionero.myglass.friend.pictures/$side")
+        fun blank(context: Context, side: Int): Uri = Uri.parse("content://${context.packageName}.pictures/$side")
     }
 }
 
