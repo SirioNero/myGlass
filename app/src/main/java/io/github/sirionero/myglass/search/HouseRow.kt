@@ -40,6 +40,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -196,7 +197,10 @@ private fun Act(verb: Verb, kind: ThingKind, title: String, waits: Boolean, type
             .clip(CircleShape)
             .background(if (asks) theme.own.accent else theme.ink.copy(alpha = GlassLook.QUIET)),
         Alignment.Center,
-    ) { Say(word, WORD, if (asks) theme.own.onAccent else if (waits) theme.ink.copy(alpha = WAITS) else theme.ink, lines = 1) }
+    ) {
+        // The name of the button has this word too: who has the screen read would hear it twice.
+        Say(word, WORD, if (asks) theme.own.onAccent else if (waits) theme.ink.copy(alpha = WAITS) else theme.ink, Modifier.clearAndSetSemantics { }, lines = 1)
+    }
 }
 
 /**
