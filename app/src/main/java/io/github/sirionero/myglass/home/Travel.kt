@@ -27,10 +27,16 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.GraphicsLayer
@@ -92,7 +98,7 @@ private val NOWHERE = Rest(Rect(0f, 0f, 1f, 1f), 0f, 0f, 1f)
  * is drawn: for the search to move nothing is composed. It is [mirrored] on a phone that is read from the right.
  */
 @Stable
-class Travel(private val sheet: Sheet, private val mirrored: Boolean, internal val front: GraphicsLayer) {
+class Travel(private val sheet: Sheet, internal val mirrored: Boolean, internal val front: GraphicsLayer) {
     /** The button where it is on the Home, and the field in its place. */
     internal var button by mutableStateOf(NOWHERE)
     internal var place by mutableStateOf(NOWHERE)
@@ -191,8 +197,8 @@ fun SearchField(sheet: Sheet, travel: Travel, pager: PagerState, pages: Int, awa
                 pager,
                 pages,
                 Modifier.align(AbsoluteAlignment.TopLeft).height(HIGH).clearAndSetSemantics { },
-                sign = Modifier.goes(travel) { it.sign - travel.button.sign },
-                word = Modifier.goes(travel) { it.word - travel.button.word },
+                sign = Modifier.goes(travel, { it.signLeaves }) { it.sign - travel.button.sign },
+                word = Modifier.goes(travel, { it.leaves }) { it.word - travel.button.word },
                 seen = { travel.on },
             )
         }
@@ -231,25 +237,38 @@ private fun FieldGlass(sheet: Sheet, travel: Travel, away: State<Float>) {
     }
 }
 
-/** What is written on the glass ends where that does: the rest comes out from under its edge as it gets wider. In its place nothing is cut. */
+/**
+ * What is written on the glass ends where that does: the rest comes out from under its edge as it gets wider. No letter is
+ * cut there, they fade out before it, where neither the button nor the field has anything. Only that strip is drawn apart,
+ * as at the edge of a page. In its place there is nothing to cut.
+ */
 private fun Modifier.cutTo(sheet: Sheet, travel: Travel): Modifier = drawWithCache {
     val outline = Path()
+    val strip = END.toPx()
     onDrawWithContent {
         if (!travel.on || sheet.open >= 1f) return@onDrawWithContent drawContent()
         val glass = travel.now.glass
         outline.rewind()
         outline.addRoundRect(RoundRect(glass, CornerRadius(glass.height / 2)))
-        clipPath(outline) { this@onDrawWithContent.drawContent() }
+        val (whole, gone) = if (travel.mirrored) glass.left + strip to glass.left else glass.right - strip to glass.right
+        val end = glass.copy(left = minOf(whole, gone), right = maxOf(whole, gone))
+        clipPath(outline) {
+            clipRect(end.left, end.top, end.right, end.bottom, ClipOp.Difference) { this@onDrawWithContent.drawContent() }
+            drawIntoCanvas { it.saveLayer(end, Paint()) }
+            clipRect(end.left, end.top, end.right, end.bottom) { this@onDrawWithContent.drawContent() }
+            drawRect(Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), whole, gone), end.topLeft, end.size, blendMode = BlendMode.DstIn)
+            drawIntoCanvas { it.restore() }
+        }
     }
 }
 
-/** What is on the button goes with the glass, so [far] on it from the place it has there, and gives way to what is in the field. */
-private fun Modifier.goes(travel: Travel, far: (Passage) -> Float): Modifier = graphicsLayer {
+/** What is on the button goes with the glass, so [far] on it from the place it has there, and gives way to what is in the field: this is how much of it is [seen]. */
+private fun Modifier.goes(travel: Travel, seen: (Passage) -> Float, far: (Passage) -> Float): Modifier = graphicsLayer {
     compositingStrategy = CompositingStrategy.ModulateAlpha
     alpha = 0f
     if (!travel.on) return@graphicsLayer
     val now = travel.now
-    alpha = 1f - now.turned
+    alpha = seen(now)
     translationX = now.glass.left + far(now)
     translationY = now.glass.center.y - travel.button.glass.height / 2
     scaleX = now.larger
@@ -269,7 +288,7 @@ private fun Modifier.comes(sheet: Sheet, travel: Travel): Modifier = graphicsLay
         translationY = sheet.below
     } else {
         val now = travel.now
-        alpha = now.turned
+        alpha = now.comes
         translationX = now.across
         translationY = now.glass.center.y - field.glass.center.y
         scaleX = now.smaller
@@ -279,4 +298,9 @@ private fun Modifier.comes(sheet: Sheet, travel: Travel): Modifier = graphicsLay
 }
 
 /** On the lens of the field, which has its own way over the glass. */
-fun Modifier.lensOf(travel: Travel): Modifier = graphicsLayer { if (travel.on) translationX = travel.now.lens }
+fun Modifier.lensOf(travel: Travel): Modifier = graphicsLayer {
+    if (!travel.on) return@graphicsLayer
+    compositingStrategy = CompositingStrategy.ModulateAlpha
+    alpha = travel.now.lensComes
+    translationX = travel.now.lens
+}
