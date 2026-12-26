@@ -11836,6 +11836,74 @@ def collection_open():
     return f"{TALK} opened with {', '.join(TALKING)}, {CONTACTS[0]} opened from there, and it closed with the way back and with a touch outside"
 
 
+def lifted_from(app, box, seen_box, middles, name):
+    """The menu of [app], held where it is, in [box]; and how much of the copy of its icon, in [seen_box], is not as it was
+    there, grown as what is held around one of these [middles], and not grown. Its picture is called [name]."""
+    before = pixels(seen_box)
+    for _ in range(3):
+        touch("swipe", *centre(box) * 2, 900)
+        if wait("Informazioni app", within=10):
+            break
+    else:
+        raise Wrong(f"held, {app} did not open a menu with Informazioni app ({name}). On the screen: {words()}")
+    picture(name)
+    now = pixels(seen_box)
+    return unlike(before, seen_box, now, seen_box, middles), unlike(before, seen_box, now, seen_box, middles[:1], by=1)
+
+
+def collection_menu():
+    """An app held on the glass of a collection has the menu of an app of the list, Aggiungi alla Home with it; and its copy
+    is lifted from where it is, as large as it is there, and flat as on that glass. Here the icons are of glass: flat they
+    have a tile, and on the Home a glass of their own. One held in a collection that is open has its menu as in a folder
+    that is open, and the copy is flat in the same way."""
+    first = settings()
+    app = CONTACTS[0]
+    try:
+        start_with(first | {"icons": "glass"})
+        app_list()
+        if not on_screen(lambda: TALK in shelf_of(app), 15):
+            raise Unseen(f"{app} is not on the glass of {TALK}. On the screen: {words()}")
+        # The icon is all of its box, which is as large as the collection wants: its middle is the middle of that.
+        box = next(box for names, box in screen() if app in names and len(box) == 4)
+        inset = (box[2] - box[0]) // 6
+        seen_box = (box[0] + inset, box[1] + inset, box[2] - inset, box[3] - inset)
+        middle = centre(box)
+        near = [(middle[0] + x, middle[1] + y) for x in range(-dp(2), dp(2) + 1, 2) for y in range(-dp(2), dp(2) + 1, 2)]
+        lifted, still = lifted_from(app, box, seen_box, near, "collection-menu-held")
+        added = find("Aggiungi alla Home")
+        on = f"of the copy of {app} on {TALK}, {lifted:.1%} is not as it was on the glass, {LIFTED} times as large, and {still:.1%} not as large as it was"
+        back()
+        if not added:
+            raise Wrong(f"the menu of {app} held on {TALK} has no Aggiungi alla Home. {on}")
+        if lifted > 0.05 or lifted > still:
+            raise Wrong(f"the menu does not say whose it is: the copy of {app} is not as it was on {TALK}, or not lifted. {on}")
+        # In the collection, open: where it is, by its name, which only those in there have as words.
+        on_screen(lambda: not find("Informazioni app"), 10)
+        open_shelf(TALK)
+        if not on_screen(lambda: views(text=app), 10):
+            raise Wrong(f"{TALK} is open, and has not {app} with its name. On the screen: {words()}")
+        box = views(text=app)[0]
+        middle = (box[0] + box[2]) // 2
+        # The icon is at the top of its place, over its name, which is 25 dp high with what there is before it.
+        seen_box = (middle - dp(12), box[1] + dp(6), middle + dp(18), box[3] - dp(30))
+        near = [(middle + x, box[1] + y) for x in range(-dp(2), dp(2) + 1, 2) for y in range(dp(22), dp(50), 3)]
+        lifted, still = lifted_from(app, box, seen_box, near, "collection-menu-in")
+        added = find("Aggiungi alla Home")
+        inside = f"of the copy of {app} in {TALK} open, {lifted:.1%} is not as it was there, and {still:.1%} not as large as it was"
+        back()
+        if not on_screen(lambda: not find("Informazioni app") and views(text=app), 10):
+            raise Wrong(f"the way back did not close the menu of {app}, or closed {TALK} with it. On the screen: {words()}")
+        back()
+        if not added:
+            raise Wrong(f"the menu of {app} held in {TALK} open has no Aggiungi alla Home. {inside}")
+        if lifted > 0.05 or lifted > still:
+            raise Wrong(f"the menu does not say whose it is: the copy of {app} is not as it was in {TALK} open, or not lifted. {inside}")
+        return f"{on[0].upper()}{on[1:]}; {inside}"
+    finally:
+        start_with(first)
+        home()
+
+
 def a_to_z():
     """The field touched, with nothing written, brings all the apps from A to Z under their letters, and the keyboard. A
     finger that scrolls them sends the keyboard away, with the caret, and they stay; the way back brings the collections again,
@@ -13000,6 +13068,7 @@ STEPS = [
     ("collections-off", "on a new phone Raggruppa in raccolte is off, in Elenco delle app, and the list is as it was", collections_off),
     ("collections-on", "turned on it is saved, and the list is in collections: the most used first, the calls and the tools with their apps, each named", collections_on),
     ("collection-open", "held between its apps a collection opens over the list, its apps open from there, and the way back and a touch outside close it", collection_open),
+    ("collection-menu", "an app held on a collection, and one in a collection that is open, have the menu of the list, and are lifted from where they are, flat as on the glass", collection_menu),
     ("a-to-z", "the field brings the apps from A to Z under their letters; scrolled, the keyboard goes and they stay; the way back brings the collections", a_to_z),
     ("a-to-z-letters", "a finger on the letters at the edge goes to the last ones and back to the first", a_to_z_letters),
     ("collections-again", "turned off again, the list is the one of all the apps", collections_again),
