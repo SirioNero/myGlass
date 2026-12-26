@@ -6178,10 +6178,11 @@ STILL = 6
 SCROLLED = 9
 STEPS_SEEN = 5
 # And for each frame while it is on its way between its button and its field: one, the glass that goes, and none while nothing
-# moves. Opened with a touch there are two for some ten frames: the button too, which nobody sees any more, as it goes back to
-# the size that it has without a finger. 0.5 to 0.7 in all. With one more that was drawn again at each step, as the dock, it
-# would be 0.97 to 1.32.
-ON_ITS_WAY = 0.85
+# moves. Opened with a touch there are two for some ten frames on a phone: the button too, which nobody sees any more, as it
+# goes back to the size that it has without a finger. On 26 December 2026 that made, touched and under a finger, 0.78 and 0.81
+# in all with Android 15, and 0.71 and 0.72 with 17. With one more that is drawn again at each step, the pane of the dock, it
+# was 1.32 and 1.36, and 1.41 and 1.38.
+ON_ITS_WAY = 1.05
 # And with the search closed, while the light goes after a phone that turns: the two of the Home, its dock and the button, and
 # two or three more as the recording begins. One of the search too would make three.
 CLOSED = 2.5
@@ -6473,38 +6474,61 @@ def focus_closed():
     return said_so
 
 
+def meanwhile(line, more):
+    """The pictures of the screen that the phone takes by itself, one right after the other, from before it does this until it
+    has so many more. Asked for from here, the first would come when what a touch sets off can be over."""
+    global seen
+    seen = None
+    one, done = "/data/local/tmp/meanwhile", "/data/local/tmp/meanwhile-done"
+    taken = adb("shell", f"rm -f {one}-*; ({line}; touch {done}) & all=0; left={more}; while [ $left -gt 0 ] && [ $all -lt 40 ]; do"
+                         f" all=$((all + 1)); screencap {one}-$all; [ -e {done} ] && left=$((left - 1)); done; wait; echo $all")
+    pictures = [adb("exec-out", "cat", f"{one}-{number}", binary=True) for number in range(1, int(taken.split()[-1]) + 1)]
+    adb("shell", f"rm -f {one}-*")
+    return pictures
+
+
 def focus_unmoved():
     """Who has Android take the movements away has none of this one either: there is the button or the field in its place,
-    and never something between the two. It is so in the emulator from the start. The pictures are taken as fast as it
-    gives them, and here a frame is on the screen for longer than that takes."""
+    and never something between the two. It is so in the emulator from the start. A movement would be over in half a second:
+    the phone takes the pictures by itself, from before the touch, and opens and closes the search twice."""
     off = adb("shell", "settings get global animator_duration_scale").strip()
     if not re.fullmatch(r"0(\.0*)?", off):
         raise Unseen(f"here Android has not taken the movements away: animator_duration_scale is {off}")
     opened_more(4)
     home()
     at = centre(find("Cerca"))
-    take = lambda: adb("exec-out", "screencap", binary=True)
-    closed_look = over_keyboard(take())
+    take = lambda: over_keyboard(adb("exec-out", "screencap", binary=True))
+    closed_look = take()
     search_alone(MOST_OPENED)
-    open_look = over_keyboard(take())
+    open_look = take()
     home()
-    touch("swipe", *at, *at, 60)
-    pictures = [take() for _ in range(8)]
-    if not until(writing, 10):
-        raise Unseen("its button was touched, and the search did not open")
-    touch("keyevent", "KEYCODE_HOME")
-    pictures += [take() for _ in range(8)]
-    far = [(apart(over_keyboard(raw), closed_look), apart(over_keyboard(raw), open_look)) for raw in pictures]
     # The clock of a widget can go on by a minute meanwhile.
     near = 1.5
-    between = [number for number, both in enumerate(far) if min(both) > near]
-    for number in between:
-        (OUT / f"focus-unmoved-{number + 1}.png").write_bytes(packed(pictures[number]))
-    said_so = f"{sum(closed <= near for closed, _ in far)} pictures of the Home, {sum(opened <= near for _, opened in far)} of the search"
+    told, between, unseen = [], [], []
+    for turn in (1, 2):
+        for way, line, looks in (
+            ("opens", f"input swipe {at[0]} {at[1]} {at[0]} {at[1]} 60", (closed_look, open_look)),
+            ("closes", "input keyevent KEYCODE_HOME", (open_look, closed_look)),
+        ):
+            pictures = meanwhile(line, 8)
+            far = [tuple(apart(over_keyboard(raw), look) for look in looks) for raw in pictures]
+            before, after = (sum(both[which] <= near for both in far) for which in (0, 1))
+            told.append(f"{way}, {before} pictures of before and {after} of after")
+            for number, both in enumerate(far, 1):
+                if min(both) > near:
+                    between.append((way, tuple(round(one, 1) for one in both)))
+                    (OUT / f"focus-unmoved-{way}-{turn}-{number}.png").write_bytes(packed(pictures[number - 1]))
+            if not before or not after:
+                unseen.append(way)
+            if way == "opens" and not until(writing, 10):
+                raise Unseen("its button was touched, and the search did not open")
+        # The window of the keyboard is there for some seconds more, and a touch on the button would be for that.
+        time.sleep(5)
+    said_so = "; ".join(told)
     if between:
-        raise Wrong(f"with the movements taken away the search was seen on its way: {said_so}, and {len(between)} of something else, as far from the two as {[tuple(round(one, 1) for one in far[number]) for number in between]}")
-    if not all(any(both[which] <= near for both in far) for which in (0, 1)):
-        raise Unseen(f"there are no pictures of both: {said_so}")
+        raise Wrong(f"with the movements taken away the search was seen on its way: {len(between)} pictures of neither the button nor the field, so far apart from the one before and the one after: {between}. {said_so}")
+    if unseen:
+        raise Unseen(f"the pictures don't go from the one to the other ({', '.join(unseen)}). {said_so}")
     return said_so
 
 

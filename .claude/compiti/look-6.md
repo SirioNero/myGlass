@@ -230,6 +230,14 @@ Prima delle ultime corse si unisce `origin/main` (ha già le fonti della ricerca
 `README.md` si tiene quello di `main`. Le prove larghe si fanno una volta sola quando i tre rami sono uniti: qui bastano la Build, i gruppi che
 il codice tocca con Android 15 (`resize folders pins pins-actions shape home guests`) e, con Android 17, quello di `edit-undo` e `resize-seen`.
 
+**Dal coordinatore, 26 dicembre, 03:55 UTC: `resize-seen` rosso nella corsa 51888432620, sopra la foto chiara.** Non è l'app: nella foto i tre archi ci
+sono, negli stessi punti e nello stesso colore di quella sotto Chiaro, che è passata (666, 667 e 669 punti, identici). Sono le scatole: lo script le ha
+lette alle 03:21:14.895, meno di due secondi dopo l'avvio, quando la Home non sapeva ancora quanto è alta la barra di stato. L'orologio era
+`Rect(65, 44 - 1014, 663)` e un attimo dopo `Rect(65, 180 - 1014, 748)` (righe `AccessibilityNodeInfoDumper` di `resize-seen/log.txt`). È successo anche in
+`shape-seen` su `feature/small-looks-try`, senza danno. Quindi: dove un controllo legge le scatole subito dopo `start_with` e poi misura punti dello
+schermo, le prende solo quando la prima riga della pagina sta sotto la barra (quanto è alta lo sa già `cutout` in `ui.py`), o quando due letture di fila
+sono uguali. In un punto solo, senza aggiungere tre secondi a ogni avvio. E una riga in CLAUDE.md, tra le cose dell'emulatore.
+
 ## Per chi corregge «Gli occhi» (`feature/small-looks`)
 
 **Dal coordinatore, 26 dicembre, 00:35 UTC.** Il direttore artistico ha guardato il ramo a 74319894: niente che blocchi. Ho visto le sue
@@ -278,16 +286,43 @@ uniscono in quest'ordine: `undo`, `small-looks` (porta anche le prove con le app
 uniti per prova: i risultati sono in `/tmp/claude-0/s/152947695241/scratchpad/small-looks/join/resolved/` (`undo/`, `dark-veil/`), e
 vanno guardati, non copiati a occhi chiusi, perché i rami sono andati avanti.
 
+**Dal coordinatore, 26 dicembre, 05:10 UTC: si può cominciare.** I tre rami sono finiti e letti: `feature/undo` a 84f09cfc (94 controlli su 94 con Android 15 e
+con la 17; dopo è cambiato solo il nome di una foto), `feature/small-looks` a feb316df (66 su 66 con tutti e due), `feature/real-apps-fixes` a 43ef82a6. I primi
+due hanno già dentro `main` con la ricerca e il velo di sera. Conflitti contati adesso: `undo` + `small-looks` in `estetica.md`, `CLAUDE.md`,
+`home/SizeFrame.kt` e due punti di `preview-release.py`; `real-apps-fixes` in `estetica.md`, `CLAUDE.md`, `docs/THEMES.md` e negli import di `GuestTest.kt`.
+
+- **L'alone dei nomi scuri dove la foto ha una zona scura** (l'ha lasciato da decidere chi ha corretto «Gli occhi»; foglio
+  `small-looks/fogli-finali/10-nomi.png`, ultime due righe). Il 30% di 1,5 dp è giusto dove la foto è chiara dappertutto, e lì resta. Sopra una foto chiara
+  con dentro un bosco i nomi stanno a 3,45:1, e in `main` a 3,98: sono scritte piccole, e lì si perdono. Dove sulla parte più scura della foto le lettere
+  scure da sole non arrivano a 4,5:1, l'alone è più forte e altrettanto stretto: 80% di 1,5 dp (4,6:1 nella simulazione). Quanto è scura lo dice quello che il
+  tema sa già della sua foto (`Backdrop.lights`), una volta per tema e sfondo e mai a ogni fotogramma; l'alone è uno solo per tutta la Home, e lo stesso
+  nella ricerca. Sullo sfondo del tema com'è disegnato non cambia niente. In `Theme.halo`, con un test; foto: `veil-light.png` prima e dopo, e una foto chiara
+  senza zone scure.
 - **`undo` con `small-looks`.** `home/SizeFrame.kt`: resta la riga di `undo`, con `roundOf(tile, apart)`, e la loro `roundOf` riceve quanto
   sta fuori la cornice (`APART`, o `ARC_APART` per gli archi): un widget di un'altra app ha il raggio di `guestRound`. Nello script della
   Preview `along(box, inside, bend)`: i punti sono `along(box, 7 - APART, drawn_in + APART)` (`APART` è 4 dopo le correzioni di `undo`), gli archi
   `along(box, 5, drawn_in + 2)`. **Git non lo
   segnala**: in `home/TileMenu.kt` il buco nell'ombra attorno al widget di un'altra app (`lit`) deve prendere `guestRound`, e non 30 dp.
-- **Con `dark-veil`** (che allora è in `main`): `SizeFrame.kt`, le costanti (`APART` è quello di `undo`; il filo lì si chiama `FRAME_LINE`) e gli
+- **Con `dark-veil`** (in `main` dal 26 dicembre, e1594ca9): `SizeFrame.kt`, le costanti (`APART` è quello di `undo`; il filo lì si chiama `FRAME_LINE`) e gli
   import; `ui/LookScreen.kt`, gli import; tre punti di `home/GuestTile.kt`: la lastra dietro un widget nasce dal `Veil`, col raggio di
   `guestRound` e con la fascia che si perde (`Tone.lost`).
 - **Con la ricerca** (che è in `main`): `CLAUDE.md` e `preview.yml`; con le fonti, se ci sono già, anche `preview-release.py`. L'alone dei
   nomi è `Theme.halo` anche nella ricerca (`search/Results.kt`), che nessuno dei tre poteva toccare: qui sì.
+- **`real-apps-fixes`** è finito, a 43ef82a6, riletto e verde. Si scontra con `small-looks` in `estetica.md` (voci 20-24: i «Fatto» di tutti e
+  due) e negli import di `GuestTest.kt`; con `undo` in `CLAUDE.md`; con `dark-veil` in `estetica.md`, `CLAUDE.md` e `docs/THEMES.md` (il
+  paragrafo delle placche: valgono tutte e due le cose). **Il controllo che una tessera riempie la forma** (`not_filled` in
+  `preview-release.py`, 73352cc3) sta su `try/real-apps-fixed`: si prende da lì dopo `small-looks`, che porta le prove con le app vere.
+- **Da far giudicare al direttore artistico: l'Orologio sotto un tema scuro**, e sulla Home girata. È un disco scuro con un anello chiaro e
+  sottile: con la regola dei dischi l'anello va avanti fino al bordo, e tra le placche scure delle altre icone vecchie diventa l'unica
+  tessera bianca della riga (`home-dark.png` e `turned-light-dark.png` del debug). Se stona: un anello sottile, grigio, bianco o nero, attorno
+  a un disco di un altro colore resta sulla placca del tema, ma più grande di adesso (attorno a 0,86 del lato, e non 0,72), e si guarda
+  cosa cambia nelle 285 icone vere. Se non stona, resta com'è.
+- **Il quadrante e il mese sulla Home girata** (è il telefono dell'utente: Chiaro sopra una foto scura). Restano nel blu scuro del tema,
+  dove l'anello della batteria e le scritte hanno l'accento della Home (`turnedAccent`): il centro e la lancetta dei secondi (`drawDial`) e
+  il disco di oggi (`drawMonth`, in `widget/WidgetView.kt`). Prendono quello della Home dove il widget è della Home
+  (`stand.ofHome(spec.base)`, come fanno già lì le parti in accento e le icone di vetro), e il numero sul disco la scritta che su quel
+  colore si legge (`onAccent` della Home). Su una Home che non è girata non cambia un punto. Una foto del gruppo `turned` con un quadrante
+  coi secondi e il mese, prima e dopo. È il punto 27 di `estetica.md`.
 - In `CLAUDE.md` e in `estetica.md` si tengono le due parti, e si rileggono: due frasi che dicono la stessa cosa diventano una.
 - **Prove, una volta sola, sul codice unito**: Build; tutta la release con Android 15 e con Android 17; i gruppi `apps apps-menus
   apps-widgets apps-sizes apps-offers` con tutti e due; tutto il debug. Fogli in `scratchpad/small-things/fogli/`: il menu di un'icona e di un

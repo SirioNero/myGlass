@@ -28,12 +28,13 @@ somebody: **Look > Swap themes** opens it from a file or the clipboard, no build
 | `dark` | Tells Android whether text on the wallpaper is light |
 | `wallpaper` | A file in `assets/wallpapers`. A shared theme uses one of the built-in ones |
 | `ink`, `accent` | Text and drawings; the colour that stands out |
-| `plane` | What the pages lie on, such as Look. Without it, the colour of the glass (see below) |
+| `turnedAccent` | The accent on a Home that a photo of the other side turns around, dark under a light theme, where `accent` would be lost. Without it, what isn't seen there in `accent` is in the colour of the writing. On the veil of a light theme one with a luminance of 0.45 is seen over any photo: the four light themes of myGlass have the hue of their `accent`, as light as that |
+| `plane` | What the pages lie on, such as Look, and what the glass of the Home is over a photo it isn't read on. Without it, the colour of the glass (see below) |
 | `palette` | Up to nine colours, for glass icons and for widgets (`p1`, `p2`, ...) |
 | `system` | Up to three colours for the rest of the phone: Android builds its palette from the first (see below) |
 | `icons` | `colour` (the app's own icon) or `glass` (its drawing on a pane) |
 | `iconInk` | What glass icons are drawn with: `ink`, `accent` or `palette` |
-| `plate` | What the old icons lie on where icons have their own colours. Without it, a colour that goes with the glass (see below) |
+| `plate` | What the old icons lie on where icons have their own colours, on the wallpaper of the theme. Without it, a colour that goes with the glass (see below) |
 
 Outside myGlass, Android builds the palette of the whole phone from one colour, the first that myGlass's
 wallpaper gives it. That is, in this order: the accent the user picked by hand; else the most present colour
@@ -80,8 +81,10 @@ the others: with `colour` icons it is drawn at 0.72 of its size on a plate of th
 at the most (as HSL counts them). A step lighter than the dock is right: seen as a tile, and not the brightest thing of the
 Home. Where less than a quarter of a drawing stands out from its plate, by 2 to 1 and lighter than a dark one, by 1.5 to 1
 and darker than a light one, the drawing goes on the other plate: white in a dark theme, the dark one just said in a light
-theme. Over a photo that turns the Home around, a light theme has a plate that is nearly grey there, of a lightness of 0.28,
-and a dark theme a white one. The rules are in `theme/Plates.kt`. One that is a tile or a disc of one colour already, with no
+theme. Over a photo `plate` is left aside, for it was chosen beside the wallpaper of the theme: a dark theme has one that is
+nearly grey there, the hue of `tint` with a lightness of 0.28 and a saturation of 0.06 at the most. So has a light theme where
+the photo turns the Home around, from the hue of `ink`, and a dark one has a white one there. The rules are in
+`theme/Plates.kt`. One that is a tile or a disc of one colour already, with no
 hole in it, has no plate: that colour goes on to the edge. Nor has a tile that shades, has a frame or is a picture: it is made
 as large as the shape (`apps/Ground.kt`).
 
@@ -90,12 +93,14 @@ its pane has room for (6 dp on a card, 2.7 on an icon), from 0.75 on all of it. 
 (Paper) to 0.30 (Lagoon); the slider of the relief in Look adds up to 1.2 to it, so at its end any theme has
 panes with a deep bevel. The thread of light is 0.7 dp wide: all of `rim` where the edge faces the light, a
 glint at the corner opposite, and around the rest what `outline` says (Amber, black on black, has 0.45 of it;
-Paper, which is flat, 0.50). On a Home that a dark photo turns around it is 0.30 at the least: over a photo that is
-nearly black the glass is as dark as the photo, and a closed folder is told by that line alone. The shadow is half
+Paper, which is flat, 0.50). On the veil of a dark Home (see below) it is 0.30 at the least, and more with a `rim`
+under 0.85, so that as much of the line is seen in every theme: over a photo that is nearly black the glass is as
+dark as the photo, and a closed folder is told by that line alone. The shadow is half
 of `shade` at the outline of a pane and fades to nothing
-within some 30 dp of a card, half of that of an icon; with `shade` 0 none is drawn. Its colour is for the
-wallpaper of the theme: over a photo, or that wallpaper made darker, it is black, as deep as it was. A blue one
-would be a glow there.
+within some 30 dp of a card, half of that of an icon; with `shade` 0 none is drawn. Its colour and its depth are
+for the wallpaper of the theme: over a photo, or that wallpaper made darker, it is black, and of 0.12 at the most.
+A blue one would be a glow there, and one as deep as a dark theme needs it on a wallpaper that is nearly black
+would be a dark box around every pane.
 
 Up to 0.4.0 a pane was a cushion, and a theme that said nothing of them had `relief` 0.75, `rim` 0.80 and
 `shade` 0.40: a file that leaves them out has a sheet now. So has a theme that says those very numbers, if it was
@@ -105,16 +110,24 @@ a `relief` of 0.75 up. A file that says those three, imported again, has its bev
 
 A theme is drawn for its own wallpaper, and over that one its panes are exactly as its file says. Over a photo
 of the user's, or that wallpaper made darker, dark text can end up on dark glass and light text on light glass.
-There a pane is one of two things, with nothing in between. It stays the glass of the file as long as, where the
-photo is farthest from its colour, `ink` stands out from it by 4.5 to 1, `accent` by 2.1, and it is still of its
-own colour: a light glass, with dark text, has 0.85 of the brightness of its `tint` where the photo is
-darkest (a photo counts as dark from a brightness of 0.2 down, and less and less up to 0.5, from where the glass
-has only to be no darker than the photo); a dark glass the same in a mirror, where the photo is brightest. Else
-it is a sheet: `tint` covers 0.92 of what is behind it, as it does under the pages, and as it does where the
-transparency slider ends. Glass that covered as much as it just took to be read on was a grey halfway, neither
-glass nor its colour. Not if the user moved the transparency slider: then the panes are as they left them. The
-rule is `clearOver` in `glass/Cover.kt`; it counts on `ink` and `accent` standing out from `tint`, which is what
-covers.
+There a pane stays the glass of the file as long as, where the photo is farthest from its colour, `ink` stands out
+from it by 4.5 to 1, `accent` by 2.1, and it is still of its own colour: a light glass, with dark text, has 0.85 of
+the brightness of its `tint` where the photo is darkest (a photo counts as dark from a brightness of 0.2 down, and
+less and less up to 0.5, from where the glass has only to be no darker than the photo); a dark glass the same in a
+mirror, where the photo is brightest. Glass that covered as much as it just took to be read on was a grey halfway,
+neither glass nor its colour, so there is none. The rule is `clearOver` in `glass/Cover.kt`; it counts on `ink` and
+`accent` standing out from `tint`, which is what covers.
+
+Where the glass doesn't stay, what covers the Home for a while, a menu or a question, is a sheet of it: `tint` covers
+0.92 of what is behind it, as it does under the pages, and as it does where the transparency slider ends. All that lies
+on the Home, the dock, the folders, the field over the apps and what is found, is one veil, with the writing of the names
+of the apps on it. Over a photo of the same side as the theme it is of the colour of the pages, `plane` or `tint`: a dark
+theme with no `plane` whose glass is a slate has a thicker one, for a slate is nearer to its text. Over one of the other
+side, dark under a light theme, it is of the colour of `ink`. It covers from 0.30 on, in steps of 0.05, as little as it
+takes for small writing to be read on the darkest and on the brightest of the photo, and never less than `cover` in the
+place of the glass. `accent` stays as long as a sign in it is seen there, by 3 to 1; on a Home of the other side it is
+`turnedAccent`, if the theme has one and the user hasn't chosen an accent of their own. The rule is `veilOver`, in the same
+file. The transparency slider moves the veil too.
 
 ## The built-in themes
 

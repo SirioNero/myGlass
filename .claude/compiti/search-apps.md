@@ -530,3 +530,50 @@ vengono fuori nomi e foto che l'utente aveva nascosto. Decisi tutti e due come p
   no si lascia, e si scrive tra le cose da guardare sul telefono.
 - **Chiaro sopra una foto scura e i caratteri al 200%** (A8) si guardano prima di unire: è il telefono dell'utente.
 - **V3**: si toglie la frase, dallo script e da CLAUDE.md; la metà del controllo che guarda davvero resta.
+
+**Dal coordinatore, 26 dicembre, 03:30 UTC: Plancia e il patto, confrontati riga per riga** (Plancia cb0af54, `docs/SOURCES.md` di
+`feature/search-house` a 7d92c610). Le due parti si parlano: un `refresh` con l'elenco ancora vuoto lo riempie, `value` arriva anche con
+uno `state`, l'aspirapolvere in pausa dice `paused`, una risposta senza `at` c'è solo quando Plancia non sa com'è la cosa. Restano due cose.
+- **Nel patto e in myGlass, per chi corregge la parte 2**: manca lo stato di un robot che si è fermato e aspetta qualcuno, incastrato o
+  col serbatoio pieno. Home Assistant lo chiama `error`, e oggi arriva scritto così, in inglese, in `value`. Si aggiunge `error` agli stati di
+  `docs/SOURCES.md` e a `How`: «Ha un problema», "Has a problem", uguale per ogni tipo. Il tasto resta quello che dice la fonte.
+- **In Plancia**, sul ramo `feature/myglass-door`, in una volta sola con quello che uscirà dalla rilettura di Casa (mai su `main`: lì ogni
+  push pubblica). In `nowOf` (`door/Table.kt`):
+  - `lock`: passano `locked`, `unlocked`, `locking`, `unlocking`, `jammed`; `open` e `opening`, lo scrocco tirato, valgono `unlocked` e
+    `unlocking`;
+  - `alarm_control_panel`: passano `disarmed`, `arming`, `armed_home`, `armed_away`, `armed_night`, `pending`, `disarming`, `triggered`;
+    `armed_vacation` e `armed_custom_bypass` valgono `armed`;
+  - `vacuum`: anche `error`;
+  - quello che non è in questi elenchi resta in `value`, com'è adesso. Cambiano `TableTest` (l'elenco dei codici e le tre righe),
+    `ListingTest` e `HouseTest` (`jammed`).
+
+**Dal coordinatore, 26 dicembre, 03:32 UTC: Casa e messaggi insieme.** I due rami si toccano in 14 file, quasi sempre con due righe da tenere tutte e
+due (provato con 7d92c610 e 7fca63e8). Entra in `main` per primo quello finito per primo, di solito Casa; **chi corregge l'altro ci unisce `main` prima
+della sua ultima corsa** e risolve così. I punti in cui serve una scelta:
+- **L'ordine** (`Group`, da cui viene quello sullo schermo): `Sums, Apps, Actions, Chats, Pages, People, House, Music, Sms, Notices, Files, Downloads,
+  Web, Stores`. Quello che si può accendere viene proposto in quest'ordine: `House, People, Files, Sms, Notices`, sempre due alla volta.
+- **`gather`** è quello di Casa, con la pazienza dei messaggi: `search.hasRead(on, typed)`. Con `few` si contano le righe arrivate insieme (`together`),
+  e per Casa ne restano tre: chi ha detto il nome di una stanza vuole quella.
+- **`Touched`** ha tutto: dentro la colonna di Casa (`opens`, `where`, `under`), al posto del titolo solo, la riga del titolo con l'ora di un messaggio
+  (`time`). Un messaggio non ha `where`; una cosa della casa non ha un'ora.
+- **`Offer` e `Sources.asks`** danno un testo già scritto (`String`), come in Casa, perché lì c'è il nome di un'app; `find_allow_sms`, `find_allow_notices`
+  e `find_stuck` si leggono allo stesso modo. `refused` è quella di Casa (`allows`), con in più `group != waits` dei messaggi (finché la domanda è
+  sullo schermo un no non c'è ancora; vale anche per la casa, che apre la pagina di un'altra app), e `stuck` ci si appoggia.
+- **`Found.byGo`**: il commento dice tutte e due le cose, prima la casa e poi i messaggi. Il `when` resta senza `else`.
+- **I test**: le proposte si provano con la casa e senza; le fonti spente da sole sono quelle di tutti e due i rami.
+- **Lo script**: i gruppi restano separati (`house`, `house-trust`, `messages`); `nothing_told` è lo stesso, identico, in tutti e due. In `preview.yml`
+  l'elenco dei gruppi li ha tutti. In `quiet-log`, che resta l'ultimo di `sources`, niente di nuovo.
+- **`refused()`** dello script nei messaggi dà i nomi dei posti e non più quanti sono, perché con altri interruttori non stanno tutti sullo
+  schermo: vale quella, con `says_no(…)` che li guarda uno per uno. Dopo l'unione nessuno la confronta con un numero (`grep 'refused() =='`), e
+  anche `limited`, che ora sta in fondo a `sources-seen`, resta lì.
+- **L'amica** ha un `AndroidManifest.xml` con i pezzi di tutti e due.
+- Dopo l'unione: tutti i test, `sources sources-seen house house-trust messages search focus` con Android 15 e 17, e una foto della pagina «Ricerca»
+  intera, coi caratteri normali e al 200%: con cinque interruttori in più è la prima volta che la si vede tutta.
+
+**Dal coordinatore, 26 dicembre, 03:57 UTC: una corsa verde che non ha provato niente.** La 51891376518 (messaggi, Android 17, 93a69b50) è verde, ma
+quattro controlli su sei sono `not seen`: la notifica avvelenata dell'amica (`OnlyHere` in `EXTRA_MESSAGES`, `poison()` in `Writer.kt`) fa cadere da capo
+la tendina di Android 17 (`crash-others.txt`: `getParcelableArray` dentro `NotifBindPipeline`), e «System UI keeps stopping» copre tutto quello che viene
+dopo. Non cade solo la tendina di Android 15, come dice il commento lì. Quindi con tutti e due quel veleno non può stare dove la tendina legge; dove non
+legge nessuno il controllo prova solo che myGlass non apre tutto il sacco, e che ognuna è letta dentro il suo riparo (`readEach`) lo prova il test puro. Il
+veleno va per ultimo nel gruppo, e se la tendina cade lo stesso lo dice la riga del controllo. La consegna vuole una corsa con Android 17 in cui i sei
+sono tutti `ok`: si legge `checks.txt`, non il colore.

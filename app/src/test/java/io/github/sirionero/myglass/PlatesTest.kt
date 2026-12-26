@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.glass.overPhoto
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.GlassTheme
@@ -63,6 +64,21 @@ class PlatesTest {
     }
 
     @Test
+    fun `over a photo the plate of a dark theme is nearly grey too, whatever its file says, and that of a light one is white`() {
+        val plates = mapOf("dark" to "#43474C", "monokai" to "#4B4C43", "lagoon" to "#434A4C", "velvet" to "#48434C", "amber" to "#474747")
+        for (theme in themes) {
+            val there = theme.overPhoto()
+            assertEquals(theme.id, (plates[theme.id] ?: "#FFFFFF") to theme.iconPlates.hexes().second, there.iconPlates.hexes())
+            assertEquals(theme.id, there, there.overPhoto())
+            // On its own wallpaper it has the one of its file.
+            if (theme.dark) assertNotEquals(theme.id, theme.iconPlates, there.iconPlates) else assertEquals(theme.id, theme.iconPlates, there.iconPlates)
+        }
+        assertEquals("one that says none has it from its glass", "#43474C", theme("dark").copy(iconPlate = null).overPhoto().iconPlate)
+        // With the light theme by day and the dark one by night over the same dark photo the old icons are the same pictures.
+        assertEquals(theme("light").overPhoto().turnedPlates, theme("dark").overPhoto().iconPlates)
+    }
+
+    @Test
     fun `a theme that says nothing of it has a white plate if it is light, and else one of the hue of its glass`() {
         val dark = theme("dark").copy(iconPlate = null)
         assertEquals("#2E3643" to "#FFFFFF", dark.iconPlates.hexes())
@@ -95,12 +111,12 @@ class PlatesTest {
     fun `on a dark plate a colour is lighter than it by 2 to 1, or it goes on the white one`() {
         // The darker of the colours that Android suggests to apps: on the plate of these two they were at 1.4 to 1.9.
         val dull = listOf("#C62828", "#D32F2F", "#C2185B", "#1565C0", "#00796B", "#2E7D32", "#546E7A", "#795548", "#616161").map(::argb)
-        for (plates in listOf(theme("dark").iconPlates, theme("light").turnedPlates)) for (colour in dull) {
+        for (plates in listOf(theme("dark").iconPlates, theme("dark").overPhoto().iconPlates, theme("light").turnedPlates)) for (colour in dull) {
             assertEquals(argbToHex(colour), WHITE, plates.under(drawing(colour to 100)))
             assertTrue(argbToHex(colour), contrast(colour, WHITE) > 4.5)
         }
         // The brighter ones stay, and so does a dark dial with a light ring and light hands, as the clock of Android has.
-        for (theme in themes) for (plates in listOf(theme.iconPlates, theme.turnedPlates)) if (plates.usual != WHITE) {
+        for (theme in themes) for (plates in listOf(theme.iconPlates, theme.overPhoto().iconPlates, theme.turnedPlates)) if (plates.usual != WHITE) {
             for (colour in listOf("#388E3C", "#0288D1", "#E64A19", "#F57C00", "#03A9F4", "#BDBDBD")) {
                 assertEquals("${theme.id}, $colour", plates.usual, plates.under(drawing(argb(colour) to 100)))
             }
@@ -113,7 +129,7 @@ class PlatesTest {
     @Test
     fun `no drawing of one colour is lost on the plate it gets, in any theme and on any Home`() {
         val steps = 0..255 step 17
-        for (theme in themes) for (plates in listOf(theme.iconPlates, theme.turnedPlates)) {
+        for (theme in themes) for (plates in listOf(theme.iconPlates, theme.overPhoto().iconPlates, theme.turnedPlates)) {
             for (r in steps) for (g in steps) for (b in steps) {
                 val colour = BLACK or (r shl 16) or (g shl 8) or b
                 val plate = plates.under(intArrayOf(colour))

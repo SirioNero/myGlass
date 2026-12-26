@@ -336,7 +336,7 @@ private fun Modifier.onUntaken(sheet: Sheet, touched: Density.(at: Float) -> Uni
 @Composable
 private fun Veil(sheet: Sheet) {
     val half = LocalBackdrop.current?.half ?: 0f
-    // Its panes are there to be read: on a turned Home that is as much of a veil as they cover.
+    // Its panes are there to be read: where the Home has a veil that is as much of it as they cover.
     val most = LocalTheme.current.run { darkBehind(wallpaperIsLight, half, veils?.let { reads }, brightness(hexToArgb(look.glass.tint) ?: 0)) }
     Spacer(
         Modifier
