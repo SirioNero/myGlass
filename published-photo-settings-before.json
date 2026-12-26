@@ -1,0 +1,220 @@
+{
+ "theme": "light",
+ "photos": {
+  "light": "night.png"
+ },
+ "home": {
+  "tiles": [
+   {
+    "id": "4f0da91d-4186-4f92-b19e-92aedebf36b2",
+    "widget": {
+     "name": {
+      "en": "Big clock",
+      "it": "Orologio grande"
+     },
+     "w": 4,
+     "base": {
+      "ground": "auto"
+     },
+     "parts": [
+      {
+       "kind": "text",
+       "x": 0.022,
+       "y": 0.13,
+       "w": 0.87,
+       "h": 0.1,
+       "text": "{WEEKDAY} {DATE}",
+       "colour": "accent",
+       "weight": 600,
+       "tap": "calendar"
+      },
+      {
+       "kind": "text",
+       "x": 0.008,
+       "y": 0.255,
+       "w": 0.89,
+       "h": 0.68,
+       "text": "{time}",
+       "weight": 300,
+       "tap": "alarms"
+      }
+     ]
+    },
+    "w": 4,
+    "h": 2
+   },
+   {
+    "id": "f5fb3e5a-636f-4388-b4b0-e1ad84154d0a",
+    "widget": {
+     "name": {
+      "en": "Battery",
+      "it": "Batteria"
+     },
+     "base": {
+      "ground": "auto"
+     },
+     "parts": [
+      {
+       "kind": "ring",
+       "x": 0.15,
+       "y": 0.15,
+       "w": 0.7,
+       "h": 0.7,
+       "colour": "accent",
+       "thick": 0.2
+      },
+      {
+       "kind": "text",
+       "x": 0.27,
+       "y": 0.4225,
+       "w": 0.46,
+       "h": 0.155,
+       "text": "{battery}",
+       "weight": 400,
+       "align": "centre"
+      }
+     ]
+    },
+    "row": 2,
+    "w": 2,
+    "h": 2
+   },
+   {
+    "id": "31416e42-571d-4672-87be-c027f5cd560b",
+    "widget": {
+     "name": {
+      "en": "Today",
+      "it": "Oggi"
+     },
+     "base": {
+      "ground": "auto"
+     },
+     "parts": [
+      {
+       "kind": "text",
+       "x": 0.046,
+       "y": 0.12,
+       "w": 0.93,
+       "h": 0.08,
+       "text": "{WEEKDAY}",
+       "colour": "accent",
+       "weight": 600,
+       "tap": "calendar"
+      },
+      {
+       "kind": "text",
+       "x": 0.026,
+       "y": 0.21,
+       "w": 0.95,
+       "h": 0.54,
+       "text": "{day}",
+       "weight": 300,
+       "tap": "calendar"
+      },
+      {
+       "kind": "text",
+       "x": 0.046,
+       "y": 0.765,
+       "w": 0.95,
+       "h": 0.095,
+       "text": "{month} {year}",
+       "tap": "calendar"
+      }
+     ]
+    },
+    "col": 2,
+    "row": 2,
+    "w": 2,
+    "h": 2
+   },
+   {
+    "id": "66ab8372-88fa-472d-abaa-8742c7575a11",
+    "app": "com.android.calendar/com.android.calendar.AllInOneActivity#0",
+    "row": 4
+   },
+   {
+    "id": "ac6b4efd-9066-4c44-8b62-3031dec48cdd",
+    "app": "com.android.contacts/com.android.contacts.activities.PeopleActivity#0",
+    "col": 1,
+    "row": 4
+   },
+   {
+    "id": "099ffe11-3a5f-4d51-adfd-63e6568c7b9e",
+    "app": "com.android.documentsui/com.android.documentsui.LauncherActivity#0",
+    "col": 2,
+    "row": 4
+   },
+   {
+    "id": "d868ce9c-05e6-4962-90c4-f66b87b5fb72",
+    "app": "com.android.gallery3d/com.android.gallery3d.app.GalleryActivity#0",
+    "col": 3,
+    "row": 4
+   },
+   {
+    "id": "7b78d002-8247-4570-83d2-f5190eeb04ef",
+    "app": "com.android.settings/com.android.settings.Settings#0",
+    "row": 5
+   },
+   {
+    "id": "27ef1e4a-b6b9-4823-a6a8-267b48f89800",
+    "app": "com.android.deskclock/com.android.deskclock.DeskClock#0",
+    "col": 1,
+    "row": 5
+   },
+   {
+    "id": "a-made-one",
+    "widget": {
+     "name": {
+      "it": "Fatto a mano",
+      "en": "Made by hand"
+     },
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Prova"
+      },
+      {
+       "kind": "ring",
+       "y": 0.45,
+       "h": 0.45,
+       "colour": "accent"
+      }
+     ]
+    },
+    "page": 1,
+    "w": 2,
+    "h": 2
+   },
+   {
+    "id": "a-folder",
+    "folder": {
+     "apps": [
+      "com.android.quicksearchbox/com.android.quicksearchbox.SearchActivity#0",
+      "com.android.stk/com.android.stk.StkMain#0"
+     ],
+     "name": "Insieme"
+    },
+    "page": 1,
+    "col": 3
+   },
+   {
+    "id": "a-guest",
+    "guest": {
+     "id": 3,
+     "provider": "com.android.deskclock/com.android.alarmclock.DigitalAppWidgetProvider#0"
+    },
+    "page": 1,
+    "row": 4,
+    "w": 3,
+    "h": 2
+   }
+  ],
+  "dock": [
+   "com.android.dialer/com.android.dialer.main.impl.MainActivity#0",
+   "com.android.messaging/com.android.messaging.ui.conversationlist.ConversationListActivity#0",
+   "org.chromium.webview_shell/org.chromium.webview_shell.WebViewBrowserActivity#0",
+   "com.android.camera2/com.android.camera.CameraLauncher#0"
+  ]
+ },
+ "ready": true
+}
