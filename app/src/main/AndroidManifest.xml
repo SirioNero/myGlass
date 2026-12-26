@@ -103,5 +103,21 @@
                 android:name="android.service.wallpaper"
                 android:resource="@xml/glass_wallpaper" />
         </service>
+
+        <!-- Only for the search, and only for who allows it on Android's page: until then Android doesn't start it. Only Android
+             can. What is there all the time, as a song that plays or a file on its way, says nothing that is looked for, and
+             would keep it busy: Android doesn't bring those. -->
+        <service
+            android:name=".notices.Listener"
+            android:exported="false"
+            android:label="@string/notices_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.notification.disabled_filter_types"
+                android:value="ongoing" />
+        </service>
     </application>
 </manifest>
