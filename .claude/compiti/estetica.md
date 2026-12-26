@@ -282,7 +282,7 @@ Regge, dalla revisione: i 20 numeri che il codice dà allo shader sono quelli ch
 
 **E3 · molto · parte 2 · L'accento solo per l'azione e per «acceso».** Foto: `look-more-dark.png`, `gallery.png`, `editor-part.png`. Cosa non va: l'accento pieno fa quattro mestieri (azione, scelta fatta, linguetta attiva, interruttore acceso): nel gruppo Icone quattro macchie d'accento e nessuna è un'azione; due «Imposta» pieni insieme, e due capsule piene nella pagina Widget (revisione, `controlli/C1`). Come: l'accento pieno resta a tre cose: il tasto principale, uno per gruppo o domanda in vista (in `Step` solo il primo passo non fatto; nell'editor «Salva», e «Fatto» quieto); l'interruttore acceso con la parte piena del cursore; il contorno del tema in uso. Una scelta fatta è neutra: `Chip` scelto = `ink` 88% pieno, testo SemiBold nel colore che ci si legge (la funzione `on(colour)` di E29); la forma scelta ha l'anello di 2 dp del colore del testo. Segmenti uguali solo dove la scritta più lunga ci sta (si misura nelle due lingue al 200%: «Come il tema» in tre segmenti non ci sta). Nello stesso commit le `Chip` usate come azione passano a `PillButton(main = true)`: «Imposta» (`ui/LookScreen.kt:421-427`), «Sostituisci» (`ui/BackupCard.kt:107`). Cambia il punto 2 di `look.md`. In Scuro guardare che il tasto principale resti la cosa più forte: se no 0.88 scende a 0.72.
 
-**E6 · molto · parte 2 · Aspetto: la prima schermata.** Foto: `first-run.png`, `first-run-look.png`, `look-dark.png`. Cosa non va: «Su tutto il telefono» riempie la prima schermata, e quello che si cambia più spesso non si vede; la prima volta l'unica uscita è una X. Come: «Su tutto il telefono» è una riga chiusa (`Fold`) che dice com'è messa: «A posto», «1 cosa da fare», «2 cose da fare» (`plurals`, due lingue); il conto è una regola pura in `system/Reach.kt`, coi suoi test. Si apre da sola finché c'è qualcosa da fare: `Fold` oggi tiene il suo stato (`ui/Fold.kt:74`) e non compone quello che ha dentro da chiusa, quindi serve un modo di aprirla da fuori, e l'effetto di `GlassWallpaper.choosing` esce da `WholePhoneCard` e va nella pagina. «Segui il telefono» resta fuori, sotto i temi. La prima volta, in fondo, un tasto principale «Fine» largo quanto la pagina; la X resta. `system-colours` legge quel gruppo: quando è chiuso lo script lo apre con un tocco. Dove sta lo stato coi caratteri grandi si decide misurando. Fatto in `feature/small-looks` (21e7abb4), con lo stato sotto il titolo dove coi caratteri grandi accanto non ci sta; resta il tasto «Fine» della prima volta.
+**E6 · molto · parte 2 · Aspetto: la prima schermata.** Foto: `first-run.png`, `first-run-look.png`, `look-dark.png`. Cosa non va: «Su tutto il telefono» riempie la prima schermata, e quello che si cambia più spesso non si vede; la prima volta l'unica uscita è una X. Come: «Su tutto il telefono» è una riga chiusa (`Fold`) che dice com'è messa: «A posto», «1 cosa da fare», «2 cose da fare» (`plurals`, due lingue); il conto è una regola pura in `system/Reach.kt`, coi suoi test. Si apre da sola finché c'è qualcosa da fare: `Fold` oggi tiene il suo stato (`ui/Fold.kt:74`) e non compone quello che ha dentro da chiusa, quindi serve un modo di aprirla da fuori, e l'effetto di `GlassWallpaper.choosing` esce da `WholePhoneCard` e va nella pagina. «Segui il telefono» resta fuori, sotto i temi. La prima volta, in fondo, un tasto principale «Fine» largo quanto la pagina; la X resta. `system-colours` legge quel gruppo: quando è chiuso lo script lo apre con un tocco. Dove sta lo stato coi caratteri grandi si decide misurando. Fatto in `feature/small-looks` (21e7abb4, 2802ff49), con lo stato sotto il titolo dove coi caratteri grandi accanto non ci sta; resta il tasto «Fine» della prima volta.
 
 **E5 · molto · seconda passata, in coda · Lo sfondo di Monokai.** Foto: `home-monokai.png`, `home-again-monokai.png`. Cosa non va: le bande piene di sei colori passano sotto icone, nomi e dock: più di metà dei nomi sta sotto 4.5:1, e il colore forte copre il 26% dello schermo. Come: `tools/wallpapers/make_wallpapers.py`, `BANDS` di Monokai: nastri sottili, raccolti dietro i due widget piccoli. `wave` da 0.105 a 0.045; bordi dei fogli `#2B2C26` −0.400, `#33342C` −0.300, `#66D9EF` −0.200, `#A6E22E` −0.170, `#E6DB74` −0.140, `#FD971F` −0.110, `#F92672` −0.080, `#AE81FF` −0.050, fondo `#272822` −0.020; `shadow` da 0.24 a 0.15. I nomi sotto 4.5:1 passano dal 55% a 0, il colore forte dal 26% all'8%. Dopo V2: sul disegno proposto, sotto la scatola dell'ora la regola di V2 scende da 8.7:1 a 3.9:1 (soglia 3.0, 3.3 per chi ha già la lastra): l'orologio resta nudo, ma i nastri non devono salire di più. Scartate le bande sotto il dock (lo colorano) e i colori spenti (tolgono il carattere al tema).
 
@@ -508,7 +508,8 @@ Quello che resta dell'ultimo sguardo a tutta l'app (direttore artistico, 25 dice
 12. Fatto in `feature/small-looks` (96fbff27): i nomi sotto le icone seguono le lettere del telefono fino a 1,3 volte, e in «Regola»
     le icone su cui arriva il pannello non si disegnano.
 13. **Cartella aperta**: 39 dp sotto i nomi, 26 sopra il titolo, 29 ai lati (`published-photo-folder.png`). Tutti a 28 (E26).
-14. Fatto in `feature/small-looks` (3111399e): i cursori sono larghi quanto le scritte, col centro del pomello a 12 dp dai capi.
+14. Fatto in `feature/small-looks` (3111399e, c28fe632): i cursori sono larghi quanto le scritte, col centro del pomello a 12 dp dai
+    capi, e al minimo accanto al pomello non resta un punto d'accento.
 15. **L'arco per ridimensionare nei temi chiari** è il segno più pesante della Home in modifica: 4 dp quasi neri
     (`resize-seen-light-one.png`). Provare 3 dp all'85%, senza ridurre quello che prende il dito.
 16. **La cornice sull'orologio grande**: il punto di sinistra sta a circa 3 px dalla prima cifra
@@ -520,20 +521,24 @@ Quello che resta dell'ultimo sguardo a tutta l'app (direttore artistico, 25 dice
 19. **Il menu può cambiare lato** quando arrivano le azioni di un'app, che sono righe in più: in una Home 4×6 succede alla quarta riga.
     Era già così. In `home/TileMenu.kt` il lato si decide una volta, contando anche le righe che stanno arrivando.
 
-E quello che si è visto con le app vere di F-Droid nell'emulatore (gruppo `apps`, non ancora in `main`):
+E quello che si è visto con le app vere di F-Droid nell'emulatore (gruppi `apps…`):
 
 20. Fatto in `feature/small-looks` (906e1f41, efc10890): il tono di un widget si guarda anche a fasce di 40 dp (`Tone` in
     `guest/Guest.kt`), con due soglie, 0,3 per mettere la lastra e 0,2 per tenerla. I contorni si contano solo da un lato all'altro,
     senza le righe di punti che hanno un fondo né quelle accanto: contati tutti, l'agenda piena stava a 0,28, e quattro quinti erano il
-    bordo della lista sotto il titolo. Così il titolo sta tra 0,63 e 0,85, e tutto il resto al più a 0,04.
+    bordo della lista sotto il titolo. Così il titolo sta tra 0,63 e 0,85, e tutto il resto al più a 0,04. Vale anche per un titolo in
+    maiuscolo da un lato all'altro (38320348), e una fascia bianca conta più delle righe scure che ha sotto (70f75633). Dietro un widget
+    che è una carta da sé la lastra finisce dove finisce lui, e non fa una cornice (ea09e18c).
 21. Fatto in `feature/small-looks` (2fdd5132): il raggio di un widget di un'altra app è di 30 dp o di un quarto del suo lato corto, se è
     meno (`guestRound`), per il ritaglio, la lastra, la cornice, il disegno della Home e le anteprime.
 22. **Il distintivo su un'icona del suo stesso colore** sembra un pezzo che manca: il filo sotto (`IconArt.badged`) è scuro anche dove
     l'icona è scura. Bianco al 40% dove intorno è scuro, com'è ora dove è chiaro. E quello di un'azione copre il suo disegno
     («Queue» di AntennaPod).
 23. Fatto: nella pagina «Dalle tue app» l'icona di un'app che non è nell'elenco ha la forma scelta (0.5.0, 1273adfb), e in
-    `feature/small-looks` (5767384c) le anteprime che sono un'immagine hanno gli angoli che il widget avrà sulla Home, e cominciano
-    tutte sulla linea della pagina.
+    `feature/small-looks` le anteprime che sono un'immagine hanno gli angoli che il widget avrà sulla Home, attorno al loro fondo e coi
+    bordi lisci, e cominciano tutte sulla linea della pagina (5767384c, 0d7f31f8). Una che ha solo l'intestazione bianca sul niente ha un
+    fondo scuro grande quanto lei (5a3c9f61), una di un widget alto una cella è alta 56 dp (71412440), e nel pannello di un'app che
+    chiede il nome sta accanto all'immagine (2ca6177d).
 24. **Sotto Chiaro qualche icona vecchia sta su una placca scura senza bisogno** (6 o 7 su 207: AudioMeter, DSC Auto Rename, Simple
     Accounting…): si leggerebbe anche sulla bianca. In `Plates.under` (`theme/Plates.kt`) deve staccarsi il 25% del disegno, un numero nato
     per la placca scura (l'orologio di Android ne ha 0,31): sulla chiara basta il 6%, `val enough = if (light) 0.06 else 0.25`. Restano
