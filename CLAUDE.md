@@ -149,7 +149,10 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     un disegno che una scorciatoia non ha
     più (`ofOldPins`): a ogni apertura del menu di un'app le sue azioni sono bozze
     nuove, due icone per ognuna, e quelle del menu di prima non le chiede più nessuno. Le immagini delle cartelle chiuse
-    vanno con le loro icone (`spareMinis`).
+    vanno con le loro icone (`spareMinis`), e così quelle delle icone piccole delle raccolte (`spareShelves`; la regola,
+    `spared`, è pura, con test). Le icone grandi delle raccolte e quelle di una raccolta aperta sono le immagini
+    dell'elenco, alla misura della Home e con lo stesso nome (`on light` o `on dark` compreso), ingrandite dove la raccolta
+    le vuole più grandi: niente disegnato due volte.
   - Le icone hanno una forma alla volta, quella scelta (`Shaped.icon`): scelta un'altra, anche quella di partenza, alla
     prima icona chiesta se ne vanno quelle che con lei nessuno chiede più (`ofOtherShapes`, accanto alle altre), e solo
     quelle: sul vetro cerchio, goccia ed esagono sono lo stesso cerchio, e dall'una all'altra le icone restano. Con un tema
@@ -617,7 +620,11 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     copia nello stesso fotogramma. Quanto c'è di ognuno lo dice `Growth` (in `home/HomeState.kt`, con test), letto solo dove
     si disegna; la scelta della cartella viene al posto del menu e li trova dove erano (`Growth.after`). Un'app dello spazio
     privato tenuta sul suo vetro, in fondo all'elenco, ha la copia piatta e senza distintivo, com'è lì: il vetro dice già di
-    chi è (`AppEntry.secret` e `Menu.field`; trovata dalla ricerca ha il distintivo, come lì).
+    chi è (`AppEntry.secret` e `Menu.field`; trovata dalla ricerca ha il distintivo, come lì). Così un'app tenuta sul vetro
+    di una raccolta (`Menu.glass`), in ogni tema, anche con le icone di vetro: la copia sale dal posto e dalla misura vera
+    della sua icona, anche dove l'elenco la taglia (`Hands.ask` con `picture`). In una raccolta aperta è come in una
+    cartella aperta (`Origin.In`, e la raccolta dice a `Hands.opened` dov'è): il menu sta sulle colonne del pannello, e la
+    copia è piatta e tagliata dove finiscono le app in vista.
   - Di un widget, che è vivo e non si disegna due volte, non c'è copia: la lastra ha un buco grande quanto il suo posto,
     quattro rettangoli attorno, mai una forma sola grande quanto lo schermo con dentro un buco, di cui la scheda grafica
     farebbe prima un'immagine. Nel buco la stessa lastra sta sotto le pagine (`UnderMenu`): resta acceso quello che il widget
@@ -933,10 +940,10 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   Dentro, le app più aperte prima. Fino a quattro app sono tutte grandi; con di più le prime tre sono grandi e le quattro
   dopo piccole nell'ultimo posto, in un'immagine sola fatta fuori dal main thread, che apre la raccolta come il vetro
   tenuto premuto. Le grandi sono le immagini dell'elenco (ingrandite dove la raccolta vuole icone più grandi, `ShelfFit`) e
-  si toccano e tengono come nell'elenco. Aperta è il pannello di una cartella (`Grid.openedOf`, `Motion.Unfold`) sopra
-  l'elenco scurito: il vetro cresce dal riquadro, anche da dove l'elenco lo taglia, le icone escono dal loro posto e i nomi
-  arrivano da metà strada; se le file non ci stanno scorre; si chiude con un tocco fuori o con Indietro, e torna nel suo
-  riquadro. Toccato il campo, a campo vuoto c'è l'elenco dalla A alla Z sul vetro dei risultati (righe di 56 dp, lettere
+  si toccano e tengono come nell'elenco, col menu sollevato dal loro posto (vedi il menu). Aperta è il pannello di una
+  cartella (`Grid.openedOf`, `Motion.Unfold`) sopra l'elenco scurito: il vetro cresce dal riquadro, anche da dove l'elenco
+  lo taglia, le icone escono dal loro posto e i nomi arrivano da metà strada; il riquadro e il suo nome intanto non ci sono;
+  se le file non ci stanno scorre; si chiude con un tocco fuori o con Indietro, e torna nel suo riquadro. Toccato il campo, a campo vuoto c'è l'elenco dalla A alla Z sul vetro dei risultati (righe di 56 dp, lettere
   come intestazioni, lo spazio privato in fondo) con l'indice delle lettere sul bordo: solo quelle che hanno app, più «#»,
   una sì e una no con «•» dove a 16 dp non ci stanno; un dito lì salta di lettera in lettera, con un colpo leggero. Chi lo
   scorre, o tocca l'indice, guarda e non scrive: la tastiera va via col cursore, come nel resto di myGlass, e l'elenco
@@ -1410,7 +1417,8 @@ Difetti noti:
       Alla fine le raccolte, sotto Scuro e Chiaro: in cima e in fondo (`collections-*.png`), «Chiamate e messaggi» aperta
       tenendo il suo vetro dove sarebbe la quarta app e richiusa con Indietro (`collection-*.png`), poi l'elenco dalla A alla
       Z dal campo, scorso, toccato in fondo alle lettere, di nuovo alle raccolte con Indietro e con «se» scritto
-      (`a-to-z-*.png`).
+      (`a-to-z-*.png`). Col menu di Orologio tenuto su una raccolta e di Contatti nella raccolta aperta, anche sotto Laguna,
+      che ha le icone di vetro (`collections-menu-*.png`, `collection-menu-*.png`).
     - `look`: le scelte di Aspetto sotto Carta, Scuro e Ambra, con le foto che disegna `.github/photo.py`; la Home di
       Chiaro sopra quella foto, com'è e scurita, e quella di Scuro sopra la foto scurita, dove la lastra che arriva è il velo
       con le scritte bianche; con "Segui il telefono" e quella stessa foto, tre foto subito dopo che Android va scuro e tre dopo
@@ -1908,8 +1916,11 @@ Difetti noti:
       quattro app più aperte l'elenco è in raccolte: «Più usate» per prima con quattro app, Telefono, Messaggi e Contatti in
       «Chiamate e messaggi», Impostazioni negli strumenti, ognuna detta col suo nome e quante app ha), `collection-open`
       («Chiamate e messaggi» tenuta in mezzo al vetro si apre con le sue app e i loro nomi, Contatti si apre da lì, Indietro e
-      un tocco sul campo la chiudono e l'elenco resta), `a-to-z` (il campo porta le app dalla A alla Z sotto le loro lettere,
-      in ordine; scorrendo la tastiera va via e loro restano; Indietro riporta alle raccolte, e di nuovo chiude l'elenco),
+      un tocco sul campo la chiudono e l'elenco resta), `collection-menu` (con le icone di vetro, Contatti tenuta sulla
+      raccolta e nella raccolta aperta ha il menu dell'elenco con «Aggiungi alla Home», e la copia della sua icona è quella
+      di lì, piatta e 1,07 volte più grande: `collection-menu-held.png`, `collection-menu-in.png`), `a-to-z` (il campo porta
+      le app dalla A alla Z sotto le loro lettere, in ordine; scorrendo la tastiera va via e loro restano; Indietro riporta
+      alle raccolte, e di nuovo chiude l'elenco),
       `a-to-z-letters` (un dito in fondo all'indice porta alle ultime lettere, in cima di nuovo alla prima),
       `collections-again` (rispento, l'elenco è di nuovo quello di tutte le app).
     - `published`, che non comincia da myGlass appena installata ma dalla versione pubblicata: l'APK dell'ultima
