@@ -11177,6 +11177,7 @@ def menu_listed():
 SPACE_NAME = "Spazio privato"
 # Its buttons, by what they say to who has the screen read: their words are "Sblocca" and "Blocca". And the row of the search.
 SPACE_OPEN, SPACE_CLOSE, SPACE_ROW = "Sblocca lo spazio privato", "Blocca lo spazio privato", "Apri lo spazio privato"
+SPACE_SETTINGS = "Impostazioni dello spazio privato"
 # The number that Android gives to the user of the space, once it is made.
 space_user = ""
 
@@ -11272,7 +11273,17 @@ def space_list():
         raise Wrong(f"the clock of the space did not open in it: in front there is {front()}. On the screen: {words()}")
     picture("space-clock")
     home()
-    return f"Under {SPACE_NAME}: {', '.join(there)}. The clock opened in user {space_user}"
+    # From Android 16 Android offers the page of the space in its settings, and the glass has a button for it.
+    if int(adb("shell", "getprop", "ro.build.version.sdk").strip() or 0) < 36:
+        return f"Under {SPACE_NAME}: {', '.join(there)}. The clock opened in user {space_user}"
+    if not space_glass() or not find(SPACE_SETTINGS):
+        raise Wrong(f"Android offers the page of the space, and the glass has no button for it. On the screen: {words()}")
+    tap(SPACE_SETTINGS)
+    if not until(lambda: front() == "com.android.settings", 20):
+        raise Wrong(f"the button did not open the page of the space: in front there is {front()}. On the screen: {words()}")
+    picture("space-settings-page")
+    home()
+    return f"Under {SPACE_NAME}: {', '.join(there)}. The clock opened in user {space_user}, and the button the page of the space in Settings"
 
 
 def space_lock():
@@ -12486,7 +12497,7 @@ STEPS = [
     ("edit-seen", "pictures of the Home being changed, under four themes, over a dark photo, with letters twice as large on a wide screen and on a narrow one, and full of icons", edit_seen),
     # What happens to who has myGlass already. The version it begins from changes by itself at every Release.
     group("space", OPENED, A_SPACE),
-    ("space-list", "the private space is a glass at the end of the list of the apps, open with its clock and Blocca, and the clock opens in the space", space_list),
+    ("space-list", "the private space is a glass at the end of the list of the apps, open with its clock and Blocca, and the clock opens in the space; from Android 16 its button opens its page in Settings", space_list),
     ("space-lock", "Blocca locks it: Android has it quiet, its clock leaves the list, and Sblocca is in its place", space_lock),
     ("space-unlock", "Sblocca opens it, on a phone with no lock at once, and its clock is back", space_unlock),
     ("space-search", "the search finds its clock only while it is open, and its whole name a row that opens it", space_search),
