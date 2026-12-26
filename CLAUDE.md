@@ -1250,8 +1250,7 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     anche coi temi di vetro; TalkBack legge la lettera e non l'icona. `search/DownloadIcons.kt` prende le immagini da
     `IconPictures` (qui `PackedIcons`) solo per le righe in vista, lontano dal main thread, le legge piccole (`sampleOf`,
     mai oltre 4096 px) e le disegna con `IconArt.colour` grandi quanto si disegnano; le ultime 40 restano, e vanno via con
-    l'elenco un minuto dopo la ricerca. Le righe di `Results.kt` hanno ancora `ToFetch`: `DownloadMark` ci va quando il
-    file è libero.
+    l'elenco un minuto dopo la ricerca.
   - Un negozio ha una riga solo se porta davvero a qualcosa (`Stores.kt`, dai loro sorgenti): il nuovo F-Droid apre la
     ricerca vuota, e le parole vanno negli appunti; Aurora Store apre solo la pagina di un'app; quello di GrapheneOS,
     Obtainium e Accrescent niente. Nell'emulatore non ce n'è nessuno.
@@ -1527,6 +1526,9 @@ Difetti noti:
       `focus-list`): `search-typo` (un'app con una lettera sbagliata, aperta
       col tasto Vai; resta contata tra le aperte), `search-page` (una pagina delle Impostazioni), `search-sum` (un
       conto, che un tocco copia), `search-web`, `search-downloads` (un'app di F-Droid; senza negozi si apre il browser),
+      `search-download-icon` (la riga di Fennec F-Droid ha l'icona vera e non la lettera, misurata sui pixel; dice quanto pesa
+      l'APK di release e che le icone ci sono non compresse), `search-download-letter` (Kodi, senza icona nell'indice, ha la
+      sua lettera), `search-download-icon-dense` (la stessa icona a 560 dpi, come un telefono a piena risoluzione),
       `search-top` (un gruppo che arriva dopo, sopra gli altri, si vede anche con la tastiera, e non finisce dietro il
       campo; le app da scaricare arrivano sopra la riga del web solo se rispondono entro l'attesa della ricerca, e
       nell'emulatore ogni tanto tardano: allora stanno sotto, com'è giusto, lì non c'è niente da guardare, e lo script
