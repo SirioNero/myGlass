@@ -6333,6 +6333,12 @@ def by_steps(start, *does):
     adb("shell", "; ".join([*line, f"input motionevent UP {x} {y + dp(way)}"]))
 
 
+def over_keyboard(raw=None):
+    """The colours of what is over the keyboard, whether that is there yet or not: it comes when it likes."""
+    points = colours(raw)
+    return points[:len(points) * 2 // 5]
+
+
 def focus_moves():
     """The button of the search on its way to be the field, and back. First as the page of the measures records it, opened
     with a touch and closed with the Home button, and then in the hands of a finger that pulls the Home down, and the field
@@ -6344,14 +6350,14 @@ def focus_moves():
     opened_more(4)
     home()
     at = centre(find("Cerca"))
-    beside, closed_look, looks = (150, at[1]), colours(), {}
+    beside, closed_look, looks = (150, at[1]), over_keyboard(), {}
     search_alone(MOST_OPENED)
-    open_look = colours()
+    open_look = over_keyboard()
     home()
 
     def halfway(name):
         raw = adb("exec-out", "screencap", binary=True)
-        looks[name] = colours(raw)
+        looks[name] = over_keyboard(raw)
         (OUT / f"focus-moves-{name}.png").write_bytes(packed(raw))
 
     def touched():
@@ -6474,16 +6480,10 @@ def focus_unmoved():
     opened_more(4)
     home()
     at = centre(find("Cerca"))
-
-    def upper(raw):
-        """What is over the keyboard, whether that is there yet or not."""
-        points = colours(raw)
-        return points[:len(points) * 2 // 5]
-
     take = lambda: adb("exec-out", "screencap", binary=True)
-    closed_look = upper(take())
+    closed_look = over_keyboard(take())
     search_alone(MOST_OPENED)
-    open_look = upper(take())
+    open_look = over_keyboard(take())
     home()
     touch("swipe", *at, *at, 60)
     pictures = [take() for _ in range(8)]
@@ -6491,7 +6491,7 @@ def focus_unmoved():
         raise Unseen("its button was touched, and the search did not open")
     touch("keyevent", "KEYCODE_HOME")
     pictures += [take() for _ in range(8)]
-    far = [(apart(upper(raw), closed_look), apart(upper(raw), open_look)) for raw in pictures]
+    far = [(apart(over_keyboard(raw), closed_look), apart(over_keyboard(raw), open_look)) for raw in pictures]
     # The clock of a widget can go on by a minute meanwhile.
     near = 1.5
     between = [number for number, both in enumerate(far) if min(both) > near]
