@@ -1,0 +1,130 @@
+package io.github.sirionero.myglass.search
+
+import kotlin.math.abs
+
+/** A touch counts only on a button that has been as it is for so long: a finger that was already on its way was for something else. */
+private const val STILL = 500L
+
+/** How long a button that wants a second touch waits for it. */
+internal const val ASKS = 3000L
+
+/** What a touch on the button of a thing does. */
+internal sealed interface Does {
+    /** It came too soon after something changed, or too late: nobody can tell what it was for. */
+    data object Nothing : Does
+
+    /** From now on the button says "Confirm". */
+    data object Asks : Does
+
+    class Runs(val verb: Verb) : Does
+}
+
+/**
+ * The button of a row, which commands something in a house: what is written on it, since when it is so, and what the touches
+ * that come do. Nothing happens by a touch that somebody did not mean:
+ *
+ * - one that comes less than half a second after the button came, changed its word or went to another place. So the second of
+ *   two quick touches does nothing, whatever the first has done;
+ * - of what wants two of them, a first one alone, or a second that is not over within the three seconds in which it is asked
+ *   for.
+ *
+ * What it runs is what was written when the finger came down, and not what has come under it meanwhile. All the times are
+ * those of the clock of the touches, in milliseconds. Another letter that is typed makes other rows, and each has another of these.
+ */
+internal class Press {
+    private var verb: Verb? = null
+    private var twice = false
+
+    /** Since when it is as it is, where it is. */
+    private var since = 0L
+    private var place = Float.NaN
+    private var asked: Long? = null
+    private var held: Held? = null
+
+    /** A finger on it: what was written there when it came, and whether it [counts]. */
+    private class Held(val verb: Verb, val asked: Long?, val counts: Boolean)
+
+    /** Whether the next touch is the one that counts. */
+    val asks: Boolean get() = asked != null
+
+    /** The button says [verb] from [now] on, or nothing. */
+    fun says(verb: Verb?, twice: Boolean, now: Long) {
+        if (verb == this.verb && twice == this.twice) return
+        this.verb = verb
+        this.twice = twice
+        asked = null
+        since = now
+    }
+
+    /** It is at this height on the screen. A little up or down is nothing: it takes more to come under a finger. */
+    fun lies(at: Float, slight: Float, now: Long) {
+        if (abs(place - at) <= slight) return
+        place = at
+        since = now
+    }
+
+    fun down(now: Long) {
+        val asked = asked
+        held = verb?.let { Held(it, asked, now - since >= STILL && (asked == null || now - asked <= ASKS)) }
+    }
+
+    /** The finger that came down is up again, still on it. */
+    fun up(now: Long): Does {
+        val touch = held ?: return Does.Nothing
+        held = null
+        // What it can't do any more, it doesn't do.
+        if (!touch.counts || verb == null) return Does.Nothing
+        if (!twice) return runs(touch.verb, now)
+        if (touch.verb != verb || touch.asked != asked) return Does.Nothing
+        if (touch.asked == null) {
+            asked = now
+            since = now
+            return Does.Asks
+        }
+        return if (now - touch.asked <= ASKS) runs(touch.verb, now) else Does.Nothing
+    }
+
+    private fun runs(verb: Verb, now: Long): Does {
+        asked = null
+        since = now
+        return Does.Runs(verb)
+    }
+
+    /** The finger went away from it, or to scroll. */
+    fun lost() {
+        held = null
+    }
+
+    /** Without a finger, all at once: for who has the screen read, or uses a keyboard. */
+    fun click(now: Long): Does {
+        down(now)
+        return up(now)
+    }
+
+    /** Nobody has touched it a second time: it says again what it said, if the time for that is over. */
+    fun rest(now: Long) {
+        val since = asked ?: return
+        if (now - since < ASKS) return
+        asked = null
+        this.since = now
+    }
+}
+
+/** The touches that wait while one is being done, each for its turn: no more than [most]. */
+internal class Turns<T>(private val most: Int = 3) {
+    private val waiting = ArrayDeque<T>()
+    private var going = false
+
+    /** Whether there is a turn for [one]: at once, or after those that came before it. */
+    fun take(one: T): Boolean {
+        if (waiting.size + (if (going) 1 else 0) > most) return false
+        waiting.addLast(one)
+        return true
+    }
+
+    /** The one whose turn it is, when that before it is over. */
+    fun next(): T? = waiting.removeFirstOrNull().also { going = it != null }
+
+    /** Those that were waiting: they get no turn any more. */
+    fun clear(): List<T> = waiting.toList().also { waiting.clear() }
+}
