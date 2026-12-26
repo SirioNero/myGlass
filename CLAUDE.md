@@ -2109,9 +2109,12 @@ Difetti noti:
     `shape-seen` e `focus-seen` fino a 6 e mezzo, `sources` fino a 6, `shape-pages` fino a 5 e mezzo, `published-photo`
     5, `published` 3 (4 se la versione pubblicata conosce i widget delle altre app); `browser`, lanciato a parte, 7 e
     mezzo; `space`, lanciato da solo, 5 con Android 15 e 7 con la 17; `web`, lanciato da solo, 3 con Android 15 e 2 e mezzo
-    con la 17. Su una macchina lenta un gruppo dura anche un quarto di più (una volta `look` 12 minuti e mezzo, dove ne
-    voleva 10). Uno dopo l'altro gli stessi controlli vorrebbero quasi quattro ore.
-    I gruppi sono trentuno, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
+    con la 17. Con la stanza e le persone (corse del 26 dicembre, sera, su `feature/house-rooms`): `house` 10 e mezzo con
+    Android 15 e 8 con la 17 (631 e 463 s; con `house-rooms` dentro era arrivato a 809 s su una macchina lenta, e ora quel
+    controllo sta in `house-board`), `house-board` 4 (233 e 221 s), `house-people` 6 (358 e 321 s), `house-seen` 12 con
+    Android 15 su una macchina lenta (724 s) e 7 e mezzo con la 17. Su una macchina lenta un gruppo dura anche un quarto di
+    più (una volta `look` 12 minuti e mezzo, dove ne voleva 10). Uno dopo l'altro gli stessi controlli vorrebbero quasi quattro ore.
+    I gruppi sono trentatré, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
     volta, anche a più corse insieme: in una corsa intera almeno dieci aspettano che altri finiscano. Quel giorno con
     Android 15 hanno aspettato in undici, fino a 11 minuti, e la corsa è durata 29; con la 17, pronta un minuto dopo,
     hanno aspettato tutti, da 6 a 23 minuti, e la corsa è durata 38.
