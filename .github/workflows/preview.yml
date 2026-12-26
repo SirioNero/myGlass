@@ -4,6 +4,8 @@ name: Preview
 # with the APK to a branch of results, replaced on every run: they can be looked at with git alone.
 # Each branch has its own, ci/preview-<branch>, with a hyphen for every character of its name that is not a
 # letter, a digit, a dot or a hyphen: main has ci/preview-main, design/glass has ci/preview-design-glass.
+# The pictures are in groups (.github/preview.sh), each taken on an emulator of its own, side by side; with `only`, those
+# of the groups it names.
 # With variant: release it tries the APK that goes out, R8 included, touching it as a person would: the verdicts
 # are in checks.txt on that branch, and one that failed ends the run red. Those checks are in groups
 # (.github/preview-release.py), each on an emulator of its own, side by side; `only` tries the ones it names. Two of
@@ -28,7 +30,7 @@ on:
         description: "Android API level of the emulator"
         default: "35"
       only:
-        description: "release: only these groups of checks, with spaces between (start home memory memory-long guests look shape shape-pages shape-seen shape-panes search phone pins pins-actions pins-seen folders folders-seen resize resize-seen published published-photo; and apps apps-menus apps-widgets apps-sizes apps-offers, which run only when they are named here). debug: library, look or themes, only those pictures"
+        description: "release: only these groups of checks, with spaces between (start home memory memory-long guests look shape shape-pages shape-seen shape-panes search focus sources sources-seen phone pins pins-actions pins-seen folders folders-seen resize resize-seen published published-photo; and apps apps-menus apps-widgets apps-sizes apps-offers, which run only when they are named here). debug: only the pictures of these (themes library look turned phone)"
         default: ""
 
 # Each job has what it needs, and only publish writes to the repository.
@@ -50,13 +52,14 @@ jobs:
       begun: ${{ steps.groups.outputs.begun }}
       sha256: ${{ steps.built.outputs.sha256 }}
       published: ${{ steps.built.outputs.published }}
+      friend: ${{ steps.built.outputs.friend }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
 
       # Before the build: a name that nothing has stops the run at once, and also a group of checks asked for without
-      # variant: release, which would be a quarter of an hour of other pictures. The debug pictures are one group.
+      # variant: release, unless there are pictures with that name.
       - name: The groups to try
         id: groups
         env:
@@ -67,16 +70,20 @@ jobs:
           if [ "$VARIANT" = release ]; then
             groups=$(python3 .github/preview-release.py groups "$ONLY")
           else
-            case "$ONLY" in
-              ""|library|look|themes) groups='["screens"]' ;;
-              *) echo "::error title=only::The debug pictures have library, look and themes, not $ONLY. The groups of checks want variant: release."; exit 1 ;;
-            esac
+            groups=$(bash .github/preview.sh groups "$ONLY")
           fi
           echo "groups=$groups" | tee -a "$GITHUB_OUTPUT"
 
       - uses: ./.github/actions/apk
         with:
           variant: ${{ inputs.variant || 'debug' }}
+
+      # The friend: an app that gives the search what the apps of other people give it, for the emulators and for nobody
+      # else. It is a project of its own (tools/friend), and needs nothing that has not just come for myGlass.
+      - name: Compile the friend
+        if: inputs.variant == 'release'
+        shell: bash
+        run: ./gradlew -p tools/friend assembleRelease --stacktrace 2>&1 | tee -a build.log
 
       # The version that the phones have when this one comes to them: the newest Release with the APK, as
       # .github/release.sh finds the one before. The build goes on also without it: then published.txt says why, and
@@ -140,7 +147,7 @@ jobs:
 
       # Android installs nothing without a signature. This key is made here and goes away with the runner; the
       # signature is of the same kind as in .github/release.sh. The published version gets it in place of its own, and
-      # stays as it is for the rest: Android puts one over the other only when the key is the same.
+      # stays as it is for the rest: Android puts one over the other only when the key is the same. The friend has it too.
       - name: Sign the release with a throwaway key
         if: inputs.variant == 'release'
         env:
@@ -156,6 +163,8 @@ jobs:
           }
           "$tools/zipalign" -f -P 16 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
           sign "$RUNNER_TEMP/aligned.apk" app/build/outputs/apk/release/app-release.apk
+          "$tools/zipalign" -f -P 16 4 tools/friend/build/outputs/apk/release/friend-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          sign "$RUNNER_TEMP/aligned.apk" "$RUNNER_TEMP/friend.apk"
           published="$RUNNER_TEMP/published"
           if [ -f "$published/myGlass.apk" ] && ! sign "$published/myGlass.apk" "$published/published.apk"; then
             rm -f "$published/published.apk"
@@ -179,6 +188,10 @@ jobs:
           if [ "$VARIANT" = release ]; then
             # The map of R8 gives the names back to the traces.
             cp app/build/outputs/mapping/release/mapping.txt "$RUNNER_TEMP/built/" || true
+            if [ -f "$RUNNER_TEMP/friend.apk" ]; then
+              cp "$RUNNER_TEMP/friend.apk" "$RUNNER_TEMP/built/"
+              echo "friend=$(sha256sum < "$RUNNER_TEMP/friend.apk" | cut -d' ' -f1)" | tee -a "$GITHUB_OUTPUT"
+            fi
             if [ -f "$RUNNER_TEMP/published/published.txt" ]; then cp "$RUNNER_TEMP/published/published.txt" "$RUNNER_TEMP/built/"; fi
             if [ -f "$RUNNER_TEMP/published/published.apk" ]; then
               cp "$RUNNER_TEMP/published/published.apk" "$RUNNER_TEMP/built/"
@@ -199,7 +212,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     # Some ten minutes go around the step of the emulator, whose own limit is below.
-    timeout-minutes: ${{ inputs.variant == 'release' && 45 || 60 }}
+    timeout-minutes: ${{ inputs.variant == 'release' && 45 || 35 }}
     permissions:
       contents: read
     strategy:
@@ -217,6 +230,7 @@ jobs:
             echo "APK=$RUNNER_TEMP/built/app-$VARIANT.apk"
             echo "PUBLISHED=$RUNNER_TEMP/built/published.apk"
             echo "REAL_APPS=$RUNNER_TEMP/apps"
+            echo "FRIEND=$RUNNER_TEMP/built/friend.apk"
           } >> "$GITHUB_ENV"
 
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -238,6 +252,7 @@ jobs:
         env:
           SHA256: ${{ needs.build.outputs.sha256 }}
           PUBLISHED_SHA256: ${{ needs.build.outputs.published }}
+          FRIEND_SHA256: ${{ needs.build.outputs.friend }}
         run: |
           same() {
             local found
@@ -250,6 +265,7 @@ jobs:
           }
           same "$APK" "$SHA256"
           if [ -f "$PUBLISHED" ] || [ -n "$PUBLISHED_SHA256" ]; then same "$PUBLISHED" "$PUBLISHED_SHA256"; fi
+          if [ -f "$FRIEND" ] || [ -n "$FRIEND_SHA256" ]; then same "$FRIEND" "$FRIEND_SHA256"; fi
 
       # For the groups that try the Home with real apps. The APK of each is kept only if it is the one that the list has the
       # SHA-256 of, also when it comes from the cache; they run in the emulator of this job, which has no secrets.
@@ -286,15 +302,14 @@ jobs:
         id: emulator
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         # The net under a hang of another kind: the step stops here, and what there is gets published. Longer than
-        # the longest script (the pictures of every theme may take 35 minutes; a group of checks of a release starts
+        # the longest script (a group of pictures is meant to take 17 minutes at most; one of checks of a release starts
         # none after 20, LIMIT in preview-release.py, and the longest check takes 8), and short enough for what is
         # around it to fit in the job.
-        timeout-minutes: ${{ inputs.variant == 'release' && 35 || 45 }}
+        timeout-minutes: ${{ inputs.variant == 'release' && 35 || 25 }}
         # The limit does not choose the colour of the run: the next step does, from how the script ended.
         continue-on-error: true
         env:
           GROUP: ${{ matrix.group }}
-          ONLY: ${{ inputs.only }}
           # The emulator and the two programs it starts, which hold the output of the step as it does. For pgrep
           # a name is its first 15 letters.
           EMULATOR_NAMES: qemu-system|crashpad_handl|netsimd
@@ -308,7 +323,7 @@ jobs:
           ram-size: 6144M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
-            ${{ inputs.variant == 'release' && 'python3 -u .github/preview-release.py "$GROUP"' || 'bash .github/preview.sh' }}; echo $? > "$RUNNER_TEMP/script.status"
+            ${{ inputs.variant == 'release' && 'python3 -u .github/preview-release.py' || 'bash .github/preview.sh' }} "$GROUP"; echo $? > "$RUNNER_TEMP/script.status"
             echo "The script ended with $(cat "$RUNNER_TEMP/script.status"). Closing the emulator:"; pgrep -l "$EMULATOR_NAMES"; timeout 10 adb emu kill || true
             n=0; while pgrep "$EMULATOR_NAMES" > /dev/null && [ $n -lt 30 ]; do sleep 1; n=$((n + 1)); done; echo "Waited $n seconds for the emulator to go."
             pkill -e -KILL "$EMULATOR_NAMES" && echo "::warning::The emulator had not closed: stopped by force." || echo "The emulator closed by itself."
@@ -394,12 +409,9 @@ jobs:
             # Not the APK: nobody could update it. The map of R8 gives the names back to the traces.
             cp "$RUNNER_TEMP/built/mapping.txt" "$out/" || true
           else
-            # One group, whose results are the results.
-            if [ -d "$out/screens" ]; then
-              find "$out/screens" -mindepth 1 -maxdepth 1 -exec mv -t "$out" {} +
-              rmdir "$out/screens"
-            else
-              whole=no
+            # The pictures of all the groups side by side, and one of each text.
+            if [ "$EMULATORS" != skipped ]; then
+              bash .github/preview.sh together "$out" "$names" || whole=no
             fi
             cp "$RUNNER_TEMP/built/app-debug.apk" "$out/myGlass-dev.apk" || true
           fi

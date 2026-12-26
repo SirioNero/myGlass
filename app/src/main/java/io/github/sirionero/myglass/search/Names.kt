@@ -26,6 +26,13 @@ fun wordsOf(text: String): String {
     return words.toString()
 }
 
+/**
+ * Two letters for who has no photo, those that the first word of a [name] and the last one begin with. A number has none, nor
+ * has an emoji: of "Zoe, Ines, +39 333 123" they are Z and I, and of "+39 333 123" there is nothing.
+ */
+fun initials(name: String): String =
+    wordsOf(name).split(' ').filter { it.isNotEmpty() && it[0].isLetter() }.let { it.take(1) + it.drop(1).takeLast(1) }.joinToString("") { it.take(1).uppercase() }
+
 /** The words that only keep others together, in English and in Italian: nobody looks for them by themselves. */
 private val LITTLE = (
     "a an and at by for from in of on or the to with " +

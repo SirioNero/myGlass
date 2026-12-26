@@ -1,11 +1,13 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.apps.PictureBy
 import io.github.sirionero.myglass.apps.Pin
 import io.github.sirionero.myglass.apps.follow
 import io.github.sirionero.myglass.apps.isIconOf
 import io.github.sirionero.myglass.apps.isPin
 import io.github.sirionero.myglass.apps.lostPins
 import io.github.sirionero.myglass.apps.owner
+import io.github.sirionero.myglass.apps.pictureBy
 import io.github.sirionero.myglass.apps.pinKey
 import io.github.sirionero.myglass.apps.pinLabel
 import io.github.sirionero.myglass.apps.pinName
@@ -361,5 +363,22 @@ class PinTest {
             assertEquals("seed $seed", emptySet<String>(), lostPins(held, after, asked))
         }
         assertTrue("it happened: $kept", kept > 2_000)
+    }
+
+    @Test
+    fun `a picture that is only an address is told from one that Android has`() {
+        // As Android 15 and 17 write them. What an app writes of itself is there too, and is not looked at.
+        fun by(signs: String, more: String = "", icon: String = "null") =
+            pictureBy("ShortcutInfo {id=***, flags=0x2689 [$signs], packageName=com.example, shortLabel=***, categories=[$more], icon=$icon}")
+        assertEquals(PictureBy.Itself, by("DynIc-fIc-aStrRetsLiv"))
+        assertEquals(PictureBy.Itself, by("PinIc-fStrRets", more = "Ic-u"))
+        assertEquals(PictureBy.Itself, by("ImManIc-rStrRets"))
+        assertEquals(PictureBy.Address, by("DynIc-uStrRetsLiv"))
+        assertEquals(PictureBy.Address, by("PinIc-uIc-aStrRetsLiv", more = "Ic-f"))
+        // It has none; or its app is asking to have it on the Home, and it comes with the question.
+        assertEquals(PictureBy.Unsaid, by("DynStrRetsLiv", more = "Ic-f"))
+        assertEquals(PictureBy.Unsaid, by("Str", icon = "Icon(typ=ADAPTIVE_BITMAP size=216x216)"))
+        // Written in a way that is not known.
+        for (other in listOf("", "ShortcutInfo", "ShortcutInfo {id=***}")) assertEquals(PictureBy.Unsaid, pictureBy(other))
     }
 }

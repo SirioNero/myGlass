@@ -67,6 +67,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.positionInWindow
@@ -90,6 +91,8 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
@@ -733,21 +736,36 @@ fun Stepper(title: String, value: Int, range: IntRange, change: (Int) -> Unit) =
     }
 }
 
+/**
+ * A sign at the end of a [Field], for something that can be done there. It has all the width that a finger needs, and is no
+ * higher than what is written before it: the field is as high with it as without.
+ */
+@Composable
+fun FieldSign(label: String, onClick: () -> Unit, sign: @Composable (Color) -> Unit) = Box(
+    Modifier.finger(Modifier.press(onClick = onClick).semantics { contentDescription = label }).width(Finger),
+    Alignment.Center,
+) { sign(LocalTheme.current.ink.copy(alpha = ON_QUIET)) }
+
+/** Where something is written. At its end there may be [signs], each a [FieldSign]. Where there is no room for the [hint] it is a [brief] one. */
 @Composable
 fun Field(
     value: TextFieldValue,
     hint: String,
     modifier: Modifier = Modifier,
+    brief: String = hint,
     glyph: Glyph? = null,
     single: Boolean = true,
     keyboard: KeyboardOptions = KeyboardOptions.Default,
     actions: KeyboardActions = KeyboardActions.Default,
     onGlass: Boolean = false,
+    signs: (@Composable () -> Unit)? = null,
     change: (TextFieldValue) -> Unit,
 ) {
     val theme = LocalTheme.current
     val ground = if (onGlass) {
-        Modifier.glass(Pane.Pill.copy(radius = 23.dp))
+        // Of the same glass as the pane of what is found, which comes under it: both are there to be read, with all that is
+        // behind them blurred. And rounded as much as it can be, however high large letters make it.
+        Modifier.glass(readable(Pane.Pill.copy(radius = 100.dp)))
     } else {
         Modifier.clip(RoundedCornerShape(16.dp)).background(theme.ink.copy(alpha = QUIET))
     }
@@ -761,18 +779,37 @@ fun Field(
         keyboardOptions = keyboard,
         keyboardActions = actions,
         decorationBox = { inner ->
-            Row(Modifier.padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.padding(start = 14.dp, top = 13.dp, end = if (signs == null) 14.dp else 0.dp, bottom = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (glyph != null) {
                     WordGlyph(glyph, theme.ink.copy(alpha = ON_QUIET), 19.dp)
                     Spacer(Modifier.width(9.dp))
                 }
                 Box(Modifier.weight(1f)) {
-                    if (value.text.isEmpty()) Say(hint, colour = theme.ink.copy(alpha = ON_QUIET), lines = 1)
+                    // A little further on than what is written will be, or the caret would be over its first letter.
+                    if (value.text.isEmpty()) Hint(hint, brief, Modifier.padding(start = 3.dp))
                     inner()
                 }
+                signs?.invoke()
             }
         },
     )
+}
+
+/** All of a [hint], or the [brief] one where large letters leave no room for it. Whoever has the screen read hears all of it there too. */
+@Composable
+private fun Hint(hint: String, brief: String, modifier: Modifier) {
+    val pale = LocalTheme.current.ink.copy(alpha = ON_QUIET)
+    Layout(
+        {
+            Say(hint, colour = pale, lines = 1)
+            if (brief != hint) Say(brief, colour = pale, lines = 1, modifier = Modifier.clearAndSetSemantics { text = AnnotatedString(hint) })
+        },
+        modifier,
+    ) { said, room ->
+        val fits = said.first().maxIntrinsicWidth(room.maxHeight) <= room.maxWidth
+        val one = (if (fits) said.first() else said.last()).measure(room.copy(minWidth = 0, minHeight = 0))
+        layout(one.width, one.height) { one.place(0, 0) }
+    }
 }
 
 /**

@@ -24,8 +24,10 @@ import io.github.sirionero.myglass.search.search
 private val switches = listOf(
     Triple(Group.Sums, R.string.search_sums, R.string.search_sums_detail),
     Triple(Group.Actions, R.string.find_actions, R.string.search_actions_detail),
+    Triple(Group.Chats, R.string.find_chats, R.string.search_chats_detail),
     Triple(Group.Pages, R.string.find_pages, R.string.search_pages_detail),
     Triple(Group.People, R.string.find_people, R.string.search_people_detail),
+    Triple(Group.Music, R.string.find_music, R.string.search_music_detail),
     Triple(Group.Files, R.string.find_files, R.string.search_files_detail),
     Triple(Group.Downloads, R.string.search_downloads, R.string.search_downloads_detail),
     Triple(Group.Web, R.string.find_web, R.string.search_web_detail),
@@ -47,8 +49,14 @@ fun SearchScreen(sources: Sources = rememberSources(), close: () -> Unit) {
             Rows {
                 for ((group, title, detail) in switches) {
                     if (group != switches.first().first) Hairline()
-                    val said = if (sources.refused(group)) R.string.search_refused else detail
-                    SwitchLine(stringResource(title), stringResource(said), group in sources.on) { sources.turn(group, it) }
+                    val finds = stringResource(detail)
+                    val asks = sources.asks(group)?.let { stringResource(it) }
+                    val said = when {
+                        sources.refused(group) -> stringResource(R.string.search_refused)
+                        asks != null -> "$finds. $asks."
+                        else -> finds
+                    }
+                    SwitchLine(stringResource(title), said, group in sources.on) { sources.turn(group, it) }
                 }
             }
         }

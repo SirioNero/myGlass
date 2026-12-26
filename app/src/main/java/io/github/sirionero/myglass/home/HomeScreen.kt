@@ -268,7 +268,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
     }
     Stands(home, grid, state, live)
     val sheet = remember(density) {
-        with(density) { Sheet(scope, Motion.ListWay.toPx(), Motion.SearchWay.toPx(), Motion.Flick.toPx()) { haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) } }
+        with(density) { Sheet(scope, Motion.ListWay.toPx(), Motion.SearchWay.toPx(), Motion.Flick.toPx(), stir = { state.stirs++ }) { haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) } }
     }
     val hosts = remember(home) { home.tiles.any { it.guest != null } }
 
@@ -415,7 +415,9 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
                     down.position.y < edges.getTop(this) || down.position.y > size.height - edges.getBottom(this)
             },
             busy = { state.menu != null || state.editing || state.carried != null },
-            list = { if (ready) CompositionLocalProvider(LocalLayoutDirection provides way) { Library(apps, sheet, plan.icon, shape.cols, hands) } },
+            list = {
+                if (ready) CompositionLocalProvider(LocalLayoutDirection provides way) { Library(apps, sheet, plan.icon, shape.cols, hands) { state.listed != null } }
+            },
         ) {
             Pages(home, settings.names, language, byKey, looks, plan, grid, framed?.id, arcs, pager, state, hands, painter, live)
             if (state.editing || framed != null) FrameEdges(frame, settings.home, { pager.currentPage.takeUnless { covered || unfold.wanted } }, framed?.id, arcs, wide)
