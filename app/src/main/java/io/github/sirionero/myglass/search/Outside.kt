@@ -3,6 +3,7 @@ package io.github.sirionero.myglass.search
 import android.app.SearchManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
 import android.content.res.Configuration
@@ -40,17 +41,23 @@ internal fun Context.settingsAmong(apps: List<AppEntry>): AppEntry? {
     return apps.firstOrNull { it.component.packageName == one && it.user == Process.myUserHandle() }
 }
 
-/** The app that looks for words on the web, called [name]. One that does not take them [asks] nothing: it opens a page of results. */
-class WebSearch(private val app: String, val name: String, val asks: Boolean) {
+/** The [app] that looks for words on the web, called [name]. One that does not take them [asks] nothing: it opens a page of results. */
+data class WebSearch(val app: String, val name: String, val asks: Boolean) {
     fun open(typed: String): Intent =
         if (asks) Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, typed).setPackage(app)
         else Intent(Intent.ACTION_VIEW, Uri.Builder().scheme("https").authority("duckduckgo.com").appendQueryParameter("q", typed).build()).setPackage(app)
 }
 
-/** The browser of the user, whether it takes words or not; without one, whoever takes them. */
-internal fun Context.webSearch(): WebSearch? {
+/**
+ * The browser of the user first, whether it takes words or not, and without one whoever takes them; then the other browsers,
+ * and the other apps that take words for the web, by name. None without the first: then there is no row of the web.
+ */
+internal fun Context.webSearches(): List<WebSearch> {
     val asked = packageManager.anyFor(Intent(Intent.ACTION_WEB_SEARCH)).map { it.activityInfo }
-    val browser = packageManager.oneFor(Intent(Intent.ACTION_VIEW, Uri.parse("https://example.org")).addCategory(Intent.CATEGORY_BROWSABLE))?.activityInfo
-    val one = browser ?: asked.firstOrNull() ?: return null
-    return WebSearch(one.packageName, one.applicationInfo.loadLabel(packageManager).toString(), asks = asked.any { it.packageName == one.packageName })
+    val view = Intent(Intent.ACTION_VIEW, Uri.parse("https://example.org")).addCategory(Intent.CATEGORY_BROWSABLE)
+    val browser = packageManager.oneFor(view)?.activityInfo
+    val one = browser ?: asked.firstOrNull() ?: return emptyList()
+    fun of(app: ActivityInfo) = WebSearch(app.packageName, app.applicationInfo.loadLabel(packageManager).toString(), asks = asked.any { it.packageName == app.packageName })
+    val others = (packageManager.anyFor(view).map { it.activityInfo } + asked).distinctBy { it.packageName }.filter { it.packageName != one.packageName }
+    return listOf(of(one)) + others.map(::of).sortedBy { it.name.lowercase() }
 }

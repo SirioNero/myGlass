@@ -71,8 +71,14 @@ sealed interface Found {
         override val id get() = app.id
     }
 
-    data class Web(val typed: String) : Found {
-        override val id get() = "web"
+    /** What is [typed], looked for on the web: in the browser of the phone, or [with] another app that looks for words there. */
+    data class Web(val typed: String, val with: WebSearch? = null) : Found {
+        override val id get() = if (with == null) "web" else "web ${with.app}"
+    }
+
+    /** The row that asks the web for its first results: nothing is asked before somebody touches it. */
+    data class FromWeb(val typed: String) : Found {
+        override val id get() = "fromweb"
     }
 
     data class InStore(val typed: String, val store: Store) : Found {
@@ -91,6 +97,8 @@ internal val Found.byGo: Boolean
     get() = when (this) {
         is Found.Document -> !file.plays
         is Found.Tune -> false
+        // What it does sends the words out of the phone: only a finger on it.
+        is Found.FromWeb -> false
         is Found.OfHouse -> thing.opens
         is Found.Text -> sms.said.byWho
         is Found.Notice -> found.byGo

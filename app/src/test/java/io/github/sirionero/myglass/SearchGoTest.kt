@@ -11,6 +11,7 @@ import io.github.sirionero.myglass.search.Thing
 import io.github.sirionero.myglass.search.ThingKind
 import io.github.sirionero.myglass.search.Verb
 import io.github.sirionero.myglass.search.Wanted
+import io.github.sirionero.myglass.search.WebSearch
 import io.github.sirionero.myglass.search.Writer
 import io.github.sirionero.myglass.search.byGo
 import io.github.sirionero.myglass.search.find
@@ -26,6 +27,16 @@ class SearchGoTest {
     /** What Go opens when these are found, in the order in which they came. */
     private fun goes(vararg found: Section<Found>) = firstOf(emptyList(), found.toList(), all = true) { it.byGo }?.id
     private val web = Section(Group.Web, listOf(Found.Web("onde")))
+
+    @Test
+    fun `Go never asks the web for its results: that wants a finger, and it opens the browser of the phone`() {
+        val fromWeb = Section(Group.FromWeb, listOf(Found.FromWeb("onde")))
+        assertEquals(null, goes(fromWeb))
+        assertEquals("web", goes(fromWeb, web))
+        val firefox = Found.Web("onde", WebSearch("org.mozilla.firefox", "Firefox", asks = true))
+        assertEquals("web org.mozilla.firefox", firefox.id)
+        assertEquals("web", goes(Section(Group.Web, listOf(Found.Web("onde"), firefox))))
+    }
 
     @Test
     fun `Go opens nothing that plays, nor what is under it`() {

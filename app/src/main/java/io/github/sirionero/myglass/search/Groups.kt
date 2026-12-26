@@ -9,7 +9,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** What is found, by what it is: in this order on the screen. */
-enum class Group { Sums, Apps, Actions, Chats, Pages, People, House, Music, Sms, Notices, Files, Downloads, Web, Stores }
+enum class Group { Sums, Apps, Actions, Chats, Pages, People, House, Music, Sms, Notices, Files, Downloads, Web, Stores, FromWeb }
 
 /** The rows of a [group], the best first. */
 class Section<out T>(val group: Group, val rows: List<T>)
@@ -33,10 +33,12 @@ private const val FEW_MESSAGES = 2
  * of which the first came [together].
  * What the phone has comes before what could be installed: under something that it has found itself, an app or a page or a
  * file, there is one app to download, and there are three only where nothing like that is. A group that came in late, under
- * them, doesn't count: with fewer rows here it would move, maybe under a finger.
+ * them, doesn't count: with fewer rows here it would move, maybe under a finger. Of the web there is the browser of the phone,
+ * and the others are for who asks for them.
  */
 fun List<Group>.few(of: Group, together: Int = size): Int = when (of) {
     Group.Downloads -> if (takeWhile { it != of }.any { it < of }) 1 else FEW
+    Group.Web -> 1
     in MESSAGES -> if (first() != of || take(together).any { it != of }) FEW_MESSAGES else FEW
     else -> FEW
 }

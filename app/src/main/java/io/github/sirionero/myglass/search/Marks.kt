@@ -50,6 +50,10 @@ enum class Mark(val path: String) {
     Globe("M12 4A8 8 0 1 0 12 20A8 8 0 1 0 12 4M4 12H20M12 4C8.4 8 8.4 16 12 20C15.6 16 15.6 8 12 4"),
     Bag("M7.5 8.5H16.5A1.5 1.5 0 0 1 18 9.9L18.7 17.85A2 2 0 0 1 16.7 20H7.3A2 2 0 0 1 5.3 17.85L6 9.9A1.5 1.5 0 0 1 7.5 8.5M9 8.5V7.5A3 3 0 0 1 15 7.5V8.5"),
 
+    /** What the search of the web suggests, and what puts one of those in the field. */
+    Lens(Glyph.Search.path),
+    Fill("M17.5 17.5L7 7M7 14.5V7H14.5"),
+
     /** The house, and what is in one. */
     House(Glyph.Home.path),
     Lamp("M9.25 17.25V16.4C9.25 15.2 8.4 14.4 7.6 13.4A5.6 5.6 0 1 1 16.4 13.4C15.6 14.4 14.75 15.2 14.75 16.4V17.25M9.25 17.25H14.75M10.5 20H13.5"),
