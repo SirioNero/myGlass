@@ -6,7 +6,7 @@ import io.github.sirionero.myglass.notices.Written
 import kotlin.math.abs
 
 /** What was found in one notification: the [line] of it that a row shows, as [said] there, and the [chat] it opens in its app; null if nobody knows which. */
-class NoticedIn(val written: Written, val line: Line, val said: Said, val chat: String?) {
+class NoticedIn(val written: Written, val line: Line, val said: Quote, val chat: String?) {
     /**
      * Whether "Go" may open it: as a text message, only when it was found by who wrote it. And only in a conversation that Android
      * knows of: what touching the notification itself would open nobody knows before.
@@ -31,7 +31,7 @@ private fun Written.find(line: Line, looked: InMessages, opens: Boolean): Notice
     // In a conversation of many it says whose words these are.
     val by = line.who?.takeIf { !line.mine && title != null && it != title }
     val piece = pieceOf(line.said, looked)
-    val said = Said(title ?: line.who.orEmpty(), if (by == null) piece else "$by: $piece", line.mine, line.time, byWho = rest.isEmpty())
+    val said = Quote(title ?: line.who.orEmpty(), if (by == null) piece else "$by: $piece", line.mine, line.time, byWho = rest.isEmpty())
     return NoticedIn(this, line, said, note.shortcut.takeIf { opens })
 }
 
