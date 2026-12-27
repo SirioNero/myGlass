@@ -86,6 +86,9 @@ Trovati dopo, e affidati a `feature/polish-menus` (alle 18:35 UTC, nato dalla ca
     `HomeScreen.kt`, quando la Home si ferma: resta solo se lo schermo è acceso (`PowerManager.isInteractive`); e `Unlocking` ricorda da quanto la Home è via (`elapsedRealtime`):
     dopo un minuto si torna alla Home. E la domanda si dimentica se `openSpace()` non parte (`SpaceRows.kt`, dove `waits` torna falso). I casi in `UnlockingTest`.
     Con una tastiera attaccata al telefono, dopo il PIN Android dà il cursore al campo dell'elenco, e la A–Z prende il posto delle raccolte: da decidere se tenerlo così.
+17. **Prove, dall'ultima corsa intera della 0.7.0 con Android 15**: il gruppo `messages` ha preso 905 s (ne ha 720 di posto: `notes` e `sms` vanno alleggeriti o divisi);
+    `collection-closes` non l'ha mai visto nessuna corsa (nessuna app della raccolta aperta sta sopra una dell'elenco: va scelta un'altra raccolta o un altro posto);
+    `keep_log` tiene le righe di `AccessibilityNodeInfoDumper`, che non è myGlass e ripete le parole che sono sullo schermo: si scartano, perché quel log va su un ramo pubblico.
 
 ## Regole che valgono per tutti
 
