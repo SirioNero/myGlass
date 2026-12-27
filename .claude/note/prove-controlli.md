@@ -368,7 +368,9 @@
     soli pallini accesi niente di quello che c'è scritto è in memoria, `am dumpheap`, tranne il nome di Olmo, che è sulla Home),
     `dots-listed` (nell'elenco, tra le raccolte e dalla A alla Z), `dots-drawn` (notifiche che vanno e vengono mentre la pagina
     Misure registra la Home: la Home e i suoi riquadri non si rifanno), `dots-spoiled` (la notifica avvelenata non butta giù
-    niente: sta in fondo alla folla del suo gruppo, come in `notes-spoiled`, che conta 11 in più), `dots-off` (spenti, nessun pallino e Android non le porta più; riaccesi come solo pallino, TalkBack dice ancora
+    niente: sta in fondo alla folla del suo gruppo, come in `notes-spoiled`, che conta 11 in più), `dots-taken-back` (tolto
+    l'accesso, `cmd notification disallow_listener`, i pallini vanno via e la scelta dice `search_refused`; ridato, tornano da
+    soli), `dots-off` (spenti, nessun pallino e Android non le porta più; riaccesi come solo pallino, TalkBack dice ancora
     quante).
   - `dots-seen`: `dots-themes` (foto: la stessa Home sotto Chiaro, Scuro, Carta e Monokai, di vetro, col solo pallino, in ogni
     forma, e con più di 99; sotto Chiaro anche l'amica tenuta, sopra il suo menu, e la Home in modifica, che li tiene tutti).

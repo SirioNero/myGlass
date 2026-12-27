@@ -14128,6 +14128,30 @@ def dots_spoiled():
     return f"{crowd} with the crowd, the same with it there"
 
 
+def dots_taken_back():
+    """Android takes the notifications back from myGlass: the dots go, and the choice says that Android does not allow it; given
+    again, they are there again, with nobody who touches anything."""
+    home()
+    if not dots_seen(FRIEND_COUNTS):
+        raise Unseen(f"the friend does not have its dots to begin with. On the screen: {words()}")
+    adb("shell", "cmd", "notification", "disallow_listener", LISTENS)
+    try:
+        if not dots_seen(0):
+            raise Wrong(f"myGlass is not let in any more, and the friend still says it has notifications. On the screen: {words()}")
+        picture("dots-taken-back")
+        look()
+        bring(DOTS)
+        if not wait(REFUSED, within=20):
+            raise Wrong(f"myGlass is not let in any more, and the choice of the dots does not say so. On the screen: {words()}")
+    finally:
+        adb("shell", "cmd", "notification", "allow_listener", LISTENS)
+    if not until(listening, 30):
+        raise Wrong("let in again, Android does not bring the notifications to myGlass")
+    home()
+    if not dots_seen(FRIEND_COUNTS):
+        raise Wrong(f"let in again, the dots are not there again. On the screen: {words()}")
+
+
 def dots_off():
     """Turned off, no icon has a dot and Android does not bring the notifications any more, which nobody else wants; turned on
     again as a dot alone, it brings them, and a screen reader still says how many."""
@@ -14466,6 +14490,7 @@ STEPS = [
     ("dots-listed", "in the list of the apps, among the collections and from A to Z the friend says how many it has", dots_listed),
     ("dots-drawn", "notifications that come and go while the Home is measured draw an icon again, and work out again neither the Home nor its tiles", dots_drawn),
     ("dots-spoiled", "a notification that nobody else can read takes nothing down, and the dots are there", dots_spoiled),
+    ("dots-taken-back", "Android takes the notifications back: the dots go, and the choice says that Android does not allow it; given again, they come back by themselves", dots_taken_back),
     ("dots-off", "turned off, no icon has a dot and Android does not bring the notifications any more; as a dot alone, a screen reader is still told how many", dots_off),
     group("dots-seen", OPENED, A_FRIEND),
     ("dots-themes", "pictures of the dots on the Home, in the dock, on folders and on a conversation, light, dark, on white panels and Monokai, of colour and of glass, in every shape, and with more than 99; held over its menu, and with the Home being changed, which keeps them", dots_themes),
