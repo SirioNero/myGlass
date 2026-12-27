@@ -63,6 +63,42 @@
   non si tocca. L'interruttore è uno, `RENEWS` lì: con `false` succede solo quando "Togli il vetro" cade su una di
   quelle copie. `before/` ne tiene una per nome: se un widget di serie cambia ancora dopo un'altra Release, quella di
   mezzo va aggiunta lì con un altro nome, e `MyGlass.renewed` deve leggerle tutte.
+- «In riproduzione» è una parte sola, `playing`, che si impagina da sé come un mese (`playing/`; il widget di serie è
+  `10-playing.json`). `Playing.kt` (pura, con test) dice quale app si mostra, cosa fa un tocco e quali tasti rispondono;
+  `PlayingLayout.kt` (pura, con test) dove sta ogni cosa, in dp; `Players.kt` è il solo che parla con Android; `Sight.kt` è quello
+  che un widget mostra adesso, `Drawing.kt` lo disegna, `Allow.kt` chiede il permesso.
+  - **Titolo, artista, copertina e nome dell'app non vanno nel log, su disco, in una copia né a un'altra app.** Nel log c'è solo il
+    tipo dell'errore. L'app aperta da lì non si conta tra quelle aperte di più, e non si scrive quale (`quiet` in `Apps.launch`).
+    L'indirizzo che un'app dà per una copertina non si apre mai: è rete, o un file suo. Si leggono solo le immagini che sono nella
+    sessione. Un'app può dare un titolo di diecimila lettere, una copertina enorme o una classe che solo lei ha: si legge su un
+    filo a parte e ogni cosa ha il suo riparo (`read`), così manca quella e basta. Lo guardano `PlayingTest` nei sorgenti, e
+    `playing-spoiled` e `playing-quiet` nella Preview.
+  - **Sta fermo finché non cambia quello che si vede.** `Playing` ha solo quello: a che punto è la canzone, che molte app dicono ogni
+    secondo, non c'è, e due uguali sono lo stesso stato. Una canzone nuova ricompone solo `Sight.Follow`, che non disegna niente; le
+    dissolvenze si leggono dove si disegna (`Turning.turn`). Un widget con quella parte sola non segue l'ora. Si ascolta finché
+    qualcuno guarda `Players.now`: con la Home fuori vista myGlass si stacca da tutto (`playing-still`).
+  - Di copertine se ne tiene una, quadrata, grande quanto il posto più grande in cui si vede e al più 512 px (`coverSide`, `held`).
+    Resta mentre la Home non si vede, o al ritorno lampeggerebbe. Molte app dicono prima il titolo e poi la copertina: per la
+    canzone dopo della stessa app quella di prima resta al più sette decimi di secondo (`coverStays`).
+  - Android dice cosa suona solo a chi ha l'accesso alle notifiche. È lo stesso della ricerca, e lì c'è perché questo widget non ne
+    legge nessuna (`ricerca-messaggi.md`). Si chiede quando un widget così arriva sulla Home, dalla pagina Widget o dall'editor, e
+    a un tocco quando manca (`HomeState.allowing`); mai da soli, e mai all'avvio.
+  - Quando niente suona dice quale app è stata l'ultima (`getMediaKeyEventSessionPackageName`), e il suo tasto la fa ripartire come
+    quello delle cuffie (`dispatchMediaKeyEvent`): nessuno dei due vuole un permesso in più. Se Android quell'app non la
+    dice ci sono la nota e nessun tasto. Mette suono: lo fa solo un dito su quel tasto.
+  - Una canzone ha le tre forme del disegno, più la copertina sola dove non c'è posto per altro. Senza una canzone una copertina non
+    c'è, e accanto al suo posto vuoto le scritte sarebbero lontane dall'icona: dove non è una striscia si impagina come la forma alta,
+    icona in un angolo, tasto nell'altro, scritte in basso. Con una canzone senza copertina no: arriva un momento dopo.
+  - La lastra e la tinta (`stands`) si decidono su tutto lo sfondo dove può scrivere, con una canzone e senza (`grounds`), non su
+    quello che suona adesso: a ogni canzone cambierebbero. L'etichetta col nome dell'app è una scritta nell'accento come le altre.
+    Ha segni in più dopo quelli di tutte le parti (`MORE_MARKS`, `WidgetSpec.label`).
+  - Un tasto prende 48 dp, anche un po' fuori dalla sua parte, ma non dentro un'altra che ha un tocco suo. Uno che l'app non dà resta
+    al suo posto al 30% e non fa niente: non apre nemmeno l'app, che è quello che fa un tocco accanto ai tasti.
+  - Nella pagina Widget e nell'editor c'è una canzone inventata (`rememberSample`), mai quella che suona. Nel debug se ne mette una
+    dalla riga di comando: `--es plays song|waits|bare|radio|nothing|silent|refused --es app <package>`, con `--es title` e
+    `--es artist` (`invented`): da lì in poi Android non è più ascoltato.
+  - Una versione prima della 0.8.0 che trova la parte in `settings.json` la lascia e tiene il resto; un file che la contiene, una copia
+    di tutto o un widget condiviso, non lo prende, e dice che viene da una versione più nuova.
 - Widget delle altre app: myGlass è un `AppWidgetHost`, come ogni Home e senza permessi in più. `guest/Guests.kt` è
   il solo punto che parla con Android di loro. Un host per processo, anche con due `MainActivity`, e una vista sola
   per ogni widget, che va alla Home tornata sullo schermo; Android manda gli aggiornamenti solo mentre una Home è in

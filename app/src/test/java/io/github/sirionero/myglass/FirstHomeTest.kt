@@ -8,6 +8,7 @@ import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.ui.FirstHome
 import io.github.sirionero.myglass.widget.Measure
 import io.github.sirionero.myglass.widget.WidgetSpec
+import io.github.sirionero.myglass.widget.inOrder
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -16,8 +17,9 @@ import kotlin.math.abs
 
 /** The Home that the cards of the themes are drawings of, on the screens that there are. */
 class FirstHomeTest {
-    private val stock = File("src/main/assets/widgets").listFiles().orEmpty().filter { it.extension == "json" }.sortedBy { it.name }
-        .map { GlassJson.decodeFromString<WidgetSpec>(it.readText()) }
+    private val stock = File("src/main/assets/widgets").let { folder ->
+        inOrder(folder.list().orEmpty().filter { it.endsWith(".json") }).map { GlassJson.decodeFromString<WidgetSpec>(File(folder, it).readText()) }
+    }
 
     private fun home(width: Float, height: Float, card: Int, statusBar: Float = 28f) = FirstHome(stock, width, height, statusBar, 24f, card)
 

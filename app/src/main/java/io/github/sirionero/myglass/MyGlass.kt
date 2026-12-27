@@ -19,6 +19,7 @@ import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.widget.Renewed
 import io.github.sirionero.myglass.widget.WidgetSpec
+import io.github.sirionero.myglass.widget.inOrder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -45,7 +46,7 @@ class MyGlass : Application() {
         json("themes").map { GlassJson.decodeFromString<GlassTheme>(it) }.sortedBy { ORDER.indexOf(it.id).let { at -> if (at < 0) 99 else at } }
     }
 
-    /** The ready-made widgets in assets/widgets, in the order of their file names. */
+    /** The ready-made widgets in assets/widgets, in the order of the numbers that their files begin with. */
     val widgets: List<WidgetSpec> by lazy { json("widgets").map { GlassJson.decodeFromString<WidgetSpec>(it) } }
 
     /** The ready-made widgets that are no longer as they were published: each as it was, in assets/widgets/before, and as its file is now. */
@@ -94,7 +95,7 @@ class MyGlass : Application() {
 
     fun themes(settings: Settings): List<GlassTheme> = builtIn + settings.imported.filter { one -> builtIn.none { it.id == one.id } }
 
-    private fun json(folder: String): List<String> = assets.list(folder).orEmpty().filter { it.endsWith(".json") }.sorted()
+    private fun json(folder: String): List<String> = inOrder(assets.list(folder).orEmpty().filter { it.endsWith(".json") })
         .map { name -> assets.open("$folder/$name").bufferedReader().use { it.readText() } }
 
     /** The theme's wallpaper, or the user's picture in its place, and how it lies. Nothing is read yet but the names. */

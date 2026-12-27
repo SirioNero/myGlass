@@ -104,11 +104,11 @@ private fun HouseSwitch(sources: Sources, name: String) {
  * Android's words, and where. It is there only after a no.
  */
 @Composable
-private fun Stuck(sources: Sources) = Row(
+internal fun Stuck(open: () -> Unit) = Row(
     Modifier.fillMaxWidth().padding(bottom = 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
 ) {
     Say(stringResource(R.string.search_stuck), Type.Small, LocalTheme.current.soft, Modifier.weight(1f))
-    Chip(stringResource(R.string.open), false) { sources.details() }
+    Chip(stringResource(R.string.open), false, onClick = open)
 }
 
 /**
@@ -221,7 +221,7 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, clo
                     val sight = remember { BringIntoViewRequester() }
                     Column(Modifier.bringIntoViewRequester(sight)) {
                         SwitchLine(stringResource(title), said, group in sources.on) { sources.turn(group, it) }
-                        if (group == helped) Stuck(sources)
+                        if (group == helped) Stuck { sources.details() }
                     }
                     if (group == about && !toEngine) LaunchedEffect(sight) {
                         // It is laid out first.

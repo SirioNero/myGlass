@@ -177,6 +177,9 @@ class HomeState {
 
     /** The folder that the user wants to take away with all that is in it, and where it is from: they are asked first. */
     var leaving by mutableStateOf<Pair<Tile, Origin>?>(null)
+
+    /** A widget shows what plays, and nobody has let myGlass know that: the user is asked. */
+    var allowing by mutableStateOf(false)
     var carried by mutableStateOf<Carried?>(null)
 
     /**
@@ -287,6 +290,7 @@ class HomeState {
         listed = null
         filing = null
         leaving = null
+        allowing = false
         carried = null
         screen = null
         unframe()

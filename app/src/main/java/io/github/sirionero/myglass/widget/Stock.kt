@@ -9,6 +9,9 @@ import io.github.sirionero.myglass.home.HomeLayout
  */
 const val RENEWS = true
 
+/** The [names] of the ready-made files in the order that they are in: by the number that each begins with, and the tenth is after the ninth. */
+fun inOrder(names: List<String>): List<String> = names.sortedWith(compareBy({ it.substringBefore('-').toIntOrNull() ?: Int.MAX_VALUE }, { it }))
+
 /** Those of the ready-made widgets that a new Home begins with: the time, the battery and the day. The cards of the themes are drawings of that Home. */
 fun List<WidgetSpec>.atFirst(): List<WidgetSpec> = take(3)
 

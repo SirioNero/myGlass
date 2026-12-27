@@ -1,0 +1,289 @@
+package io.github.sirionero.myglass.playing
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
+
+/** What is in the place of the cover: it, the icon of the app where a song has none, or a note where there is no app to speak of. */
+enum class Art { Cover, Icon, Note }
+
+/** Which keys there are room and use for: all those of a song, only the one that has an app go on, or none. */
+enum class Keys { All, Play, None }
+
+/** A key where it is drawn: its sign is as large as [side] around [centre], and a finger has [FINGER] of it. */
+data class Spot(val key: Key, val centre: Offset, val side: Float)
+
+/**
+ * How many lines there are, and where they rest.
+ *
+ * @param label where the name of the app rests, or null if it isn't there
+ * @param title where the first line of the title does, that has so many [titles]
+ * @param under and the first of what is under it, that has so many [unders]
+ */
+data class Written(val label: Float?, val title: Float, val titles: Int, val under: Float, val unders: Int)
+
+/**
+ * Where everything is in a part of a widget that shows what plays, so [wide] and [high]: the one place that says so, for who
+ * draws it, for who asks what a finger is on, and for who looks at the wallpaper behind it. All in dp, from its top left corner.
+ * It lays itself out, as a month does: a long title takes one more line or ends with dots, and never gets smaller.
+ *
+ * @param letters how large it is written, of the usual size
+ */
+class PlayingLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
+    /** The cover alone, a line of everything, the words beside the cover, under it, or under it with all the keys. */
+    enum class Form { Cover, Strip, Wide, Tall, Large }
+
+    val form: Form = when {
+        wide < NARROW || high < LOW -> Form.Cover
+        high >= STRIP && wide - high - GAP >= COLUMN -> Form.Wide
+        high >= STRIP && wide >= ROOMY && high - UNDER_KEYS >= LARGE -> Form.Large
+        high >= STRIP && high - UNDER >= SMALL_COVER -> Form.Tall
+        wide - high >= ONE_KEY -> Form.Strip
+        else -> Form.Cover
+    }
+
+    /** Where the cover is, and whatever is there in its place. */
+    val cover: Rect = when (form) {
+        Form.Cover -> min(wide, high).let { side -> Rect(Offset((wide - side) / 2, (high - side) / 2), Size(side, side)) }
+        Form.Strip, Form.Wide -> Rect(0f, 0f, high, high)
+        Form.Tall -> min(wide - BESIDE, high - UNDER).let { Rect(0f, 0f, it, it) }
+        Form.Large -> min(wide, high - UNDER_KEYS).let { Rect(0f, 0f, it, it) }
+    }
+
+    /**
+     * The form that it has with [which] keys. Without a song there is no cover for the words to be beside, and they would be far from
+     * the icon, with nothing between the two: that is in its corner then, the key in the other, and the words under them, as in a tall one.
+     */
+    private fun form(which: Keys): Form = when {
+        which == Keys.All || form == Form.Strip || form == Form.Cover -> form
+        high - ICON - OVER_WORDS < (CAPS + STEP + TAIL) * letters -> form
+        else -> Form.Tall
+    }
+
+    /** Where words begin beside [which] keys there are, and how far they go without any. */
+    private fun left(which: Keys) = when (form(which)) {
+        Form.Strip -> cover.right + 12f
+        Form.Wide -> cover.right + GAP
+        else -> 0f
+    }
+
+    /** How much of a strip there is for words, beside so many keys. */
+    private fun words(keys: Int) = wide - cover.right - 12f - if (keys == 0) 0f else EDGE + BETWEEN * (keys - 1) + BETWEEN / 2
+
+    /** The keys that there are. A narrow strip has only the one in the middle, and one that is narrower still has no words beside it. */
+    fun keys(which: Keys): List<Spot> {
+        if (which == Keys.None) return emptyList()
+        return when (form(which)) {
+            Form.Cover -> emptyList()
+            Form.Strip -> {
+                val two = which == Keys.All && words(2) >= WORDS
+                listOfNotNull(
+                    Spot(Key.Play, Offset(wide - EDGE - if (two) BETWEEN else 0f, high / 2), SIGN),
+                    if (two) Spot(Key.After, Offset(wide - EDGE, high / 2), SMALL_SIGN) else null,
+                )
+            }
+            Form.Wide -> row(left(which), wide, which)
+            // The middle of the cover, or of the icon where there is nothing else to be beside.
+            Form.Tall -> listOf(Spot(Key.Play, Offset(wide - 13f, if (which == Keys.All) cover.center.y else icon.center.y), LARGE_SIGN))
+            // As wide as the cover over them, or as three fingers need.
+            Form.Large -> row(0f, max(cover.right, COLUMN), which)
+        }
+    }
+
+    private fun row(from: Float, to: Float, which: Keys): List<Spot> {
+        val y = high - ROW
+        return listOfNotNull(
+            if (which == Keys.All) Spot(Key.Before, Offset(from + 11.5f, y), SIGN) else null,
+            Spot(Key.Play, Offset((from + to) / 2, y), LARGE_SIGN),
+            if (which == Keys.All) Spot(Key.After, Offset(to - 11.5f, y), SIGN) else null,
+        )
+    }
+
+    /** The key that a finger [at] this point is on, of [which] there are: it may be a little out of the part, where the widget goes on. */
+    fun key(at: Offset, which: Keys): Key? = keys(which)
+        .filter { abs(at.x - it.centre.x) <= FINGER / 2 && abs(at.y - it.centre.y) <= FINGER / 2 }
+        .minByOrNull { (at - it.centre).getDistanceSquared() }?.key
+
+    /** The square that an icon has in the place of the cover. In a strip it is in the middle of that, and elsewhere in its corner. */
+    val icon: Rect = min(if (form == Form.Strip) 60f else ICON, cover.width).let { side ->
+        if (form == Form.Strip || form == Form.Cover) Rect(cover.center, side / 2) else Rect(0f, 0f, side, side)
+    }
+
+    /** And the one of a note, whose line begins right over that of the words. In a strip with no room for any, it is in the middle if there is no key: [alone]. */
+    fun note(alone: Boolean): Rect = when (form) {
+        Form.Strip -> Rect(if (alone && across(Keys.None) == null) Offset(wide / 2, high / 2) else cover.center, min(NOTE, cover.width) / 2)
+        Form.Cover -> Rect(cover.center, min(NOTE, cover.width) / 2)
+        else -> Rect(-NOTE_IN, -NOTE_IN, NOTE - NOTE_IN, NOTE - NOTE_IN)
+    }
+
+    /** From where to where the words go across, beside [which] keys there are; null where there is no room for any. */
+    fun across(which: Keys): ClosedFloatingPointRange<Float>? {
+        val left = left(which)
+        val room = when (form) {
+            Form.Cover -> 0f
+            Form.Strip -> words(keys(which).size)
+            else -> wide - left
+        }
+        return if (room < WORDS_LEAST) null else left..left + room
+    }
+
+    /**
+     * Where what is written rests, as large as it is written here. [title] and [under] are asked how many lines each takes when it
+     * may have so many, and [under] may take none. Who plays a song has one line, and its title the others. Where not all of it has
+     * room there are fewer lines, first of the title: what is under it may be what there is to do.
+     *
+     * @param label whether the name of the app is over it, where there is a place for that
+     */
+    fun write(art: Art, which: Keys, label: Boolean, title: (Int) -> Int, under: (Int) -> Int): Written = when (form(which)) {
+        Form.Cover -> Written(null, 0f, 0, 0f, 0)
+        Form.Strip -> {
+            fun more(t: Int, u: Int) = STEP * (t - 1) + if (u == 0) 0f else STEP + LINE * (u - 1)
+            // Of a song there is one line of each, and dots. What is said without one is there to its end, also in a narrow strip.
+            val song = which == Keys.All
+            val (titles, unders) = lines(if (song) 1 else 2, if (song) 1 else 3, title, under) { t, u -> (CAPS + more(t, u) + TAIL) * letters <= high + SPILLS }
+            // The middle of all the lines is in the middle of the strip.
+            val first = high / 2 + (CAPS - more(titles, unders)) / 2 * letters
+            Written(null, first, titles, first + (STEP * (titles - 1) + 20f) * letters, unders)
+        }
+        Form.Wide -> {
+            val floor = high - TAIL * letters - if (keys(which).isEmpty()) 0f else ROW + LARGE_SIGN / 2 + 6f
+            val named = label && (9.8f + 25f + STEP) * letters <= floor
+            val first = (if (named) 9.8f + 25f else CAPS) * letters
+            val (titles, unders) = lines(3, if (which == Keys.All) 1 else 4, title, under) { t, u -> first + (STEP * (t - 1) + if (u == 0) 0f else STEP + LINE * (u - 1)) * letters <= floor }
+            Written(if (named) 9.8f * letters else null, first, titles, first + STEP * titles * letters, unders)
+        }
+        Form.Tall, Form.Large -> {
+            val last = high - if (form(which) == Form.Large && keys(which).isNotEmpty()) ROW + LARGE_SIGN / 2 + 16f else TAIL * letters
+            // Those of a song without a cover are where they will be when it comes.
+            val ceiling = OVER_WORDS + if (which == Keys.All) cover.bottom else if (art == Art.Note) note(which == Keys.None).bottom else icon.bottom
+            fun first(t: Int, u: Int) = last - (STEP * (t - 1) + if (u == 0) 0f else STEP + LINE * (u - 1)) * letters
+            val (titles, unders) = lines(2, if (which == Keys.All) 1 else 4, title, under) { t, u -> first(t, u) - CAPS * letters >= ceiling }
+            val at = first(titles, unders)
+            Written(null, at, titles, at + STEP * titles * letters, unders)
+        }
+    }
+
+    /** As many lines as they take of each, or as many of them as [fits]: never less than one of the title. */
+    private fun lines(titles: Int, unders: Int, title: (Int) -> Int, under: (Int) -> Int, fits: (Int, Int) -> Boolean): Pair<Int, Int> {
+        val most = min(title(titles), titles).coerceAtLeast(1)
+        for (u in min(under(unders), unders) downTo 0) for (t in most downTo 1) if (fits(t, u)) return t to u
+        return 1 to 0
+    }
+
+    /**
+     * What of the wallpaper is behind all that is written and drawn in one colour, whatever plays and when nothing does: that colour
+     * doesn't change with the song. The words are in one place for a song, and may be in another without one; and so are the signs.
+     */
+    fun grounds(): Grounds {
+        fun words(which: Keys, said: Written) = across(which)?.let {
+            val last = if (said.unders == 0) said.title + STEP * (said.titles - 1) * letters else said.under + LINE * (said.unders - 1) * letters
+            Rect(it.start, said.title - CAPS * letters, it.endInclusive, last + TAIL * letters)
+        }
+        fun signs(which: Keys) = keys(which).map { Rect(it.centre, it.side / 2) }.reduceOrNull(::both)
+
+        val song = write(Art.Cover, Keys.All, label = true, { it }, { it })
+        // What there is to do without a song takes four lines in the narrowest place, and two where all of the first one has room.
+        val roomy = across(Keys.None)?.run { endInclusive - start >= SAID * letters } == true
+        // With fewer of them the title may have its second one, and all of it go higher.
+        val silent = (0..if (roomy) 2 else 4).mapNotNull { most ->
+            words(Keys.None, write(Art.Note, Keys.None, label = false, { if (roomy) 1 else it }, { min(it, most) }))
+        }.reduceOrNull(::both)
+        return Grounds(
+            listOfNotNull(words(Keys.All, song), silent),
+            song.label?.let { across(Keys.All)?.run { Rect(start, it - CAPS * letters, endInclusive, it + TAIL * letters) } },
+            listOfNotNull(signs(Keys.All), signs(Keys.Play), note(alone = true)),
+        )
+    }
+
+    /** The rectangle that both are in. */
+    private fun both(a: Rect, b: Rect) = Rect(min(a.left, b.left), min(a.top, b.top), max(a.right, b.right), max(a.bottom, b.bottom))
+
+    companion object {
+        /** Lower than this it is a strip, and lower or narrower than these only the cover has room. */
+        private const val STRIP = 100f
+        private const val LOW = 36f
+        private const val NARROW = 120f
+
+        /** What a strip needs beside its cover for a key. */
+        private const val ONE_KEY = 44f
+
+        /** Between the cover and the words beside it, and how wide those have to be at the least. */
+        private const val GAP = 16f
+        private const val COLUMN = 112f
+
+        /** What a cover leaves for the key beside it and for the words under it; where it would be smaller than that, a strip has a larger one. */
+        private const val BESIDE = 40f
+        private const val UNDER = 74f
+        private const val SMALL_COVER = 48f
+
+        /** What it leaves for the words with all the keys under them: in a part so wide, and if it is as large as that all the same. */
+        private const val UNDER_KEYS = 118f
+        private const val ROOMY = 220f
+        private const val LARGE = 102f
+
+        /** How large the signs of the keys are: in a strip, in a row, and the one in the middle. */
+        private const val SMALL_SIGN = 24f
+        private const val SIGN = 28f
+        private const val LARGE_SIGN = 34f
+
+        /** How far over the bottom the middle of a row of keys is. */
+        private const val ROW = 15f
+
+        /** From the last key of a strip to its end, from one to the next, and what a strip wants for its words before it gives up a key for them. */
+        private const val EDGE = 20f
+        private const val BETWEEN = 48f
+        private const val WORDS = 96f
+
+        /** And with less than this there are none: two or three letters and the dots are not a title. */
+        private const val WORDS_LEAST = 72f
+
+        /** How much of a key a finger has: it is on each side of the middle of its sign. */
+        const val FINGER = 48f
+        private const val ICON = 64f
+        private const val NOTE = 40f
+
+        /** A note begins so far in from its square, more or less: it goes out by that. */
+        private const val NOTE_IN = 4f
+
+        /** In how much room for words «Android non lo permette ancora:» is one line, in letters of the usual size. */
+        private const val SAID = 208f
+
+        /** How large the letters are, and from the base of a line to that of the next, after one of the title and after one of what is under it. */
+        const val TITLE = 16f
+        const val SMALL = 13.5f
+        const val LABEL = 12f
+        const val STEP = 20.5f
+        const val LINE = 17.5f
+
+        /** How high a capital of the title is, and what goes under the line that it rests on. */
+        private const val CAPS = 11.6f
+        private const val TAIL = 3.6f
+
+        /** Between the words and what is over them. */
+        private const val OVER_WORDS = 8f
+
+        /** The lines of a strip may go out of it by so much, over and under together: there the pane still goes on. */
+        private const val SPILLS = 4.5f
+    }
+}
+
+/** What is behind the words, the name of the app and the signs: in as many places as they may be in, or nothing for what is never there. */
+class Grounds(val words: List<Rect>, val label: Rect?, val signs: List<Rect>)
+
+/** The part laid out [at] this point of the widget. */
+class Laid(val at: Offset, val layout: PlayingLayout)
+
+/**
+ * The part laid out in its [box] of a widget whose parts have so much [room], all in dp. It is never nearer than [edge] to where
+ * the widget ends, whatever its box is: there it would touch the edge of a pane, or go beyond the line of the icons.
+ */
+fun laid(box: Rect, room: Size, edge: Float, letters: Float): Laid {
+    val left = max(box.left, edge)
+    val top = max(box.top, edge)
+    val right = max(min(box.right, room.width - edge), left)
+    val bottom = max(min(box.bottom, room.height - edge), top)
+    return Laid(Offset(left, top), PlayingLayout(right - left, bottom - top, letters))
+}

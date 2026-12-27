@@ -28,6 +28,7 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 /** What is kept of the notifications, what is read in them, and what is found there. Nobody here is anybody. */
 class NoticesTest {
@@ -106,6 +107,26 @@ class NoticesTest {
         kept.all("one", listOf(note("a")))
         assertTrue(kept.here.value)
         assertEquals(listOf("a"), there())
+    }
+
+    /** The widget of what plays needs what Android gives to whom may read the notifications, and none of these: it is only the search that wants them. */
+    @Test
+    fun `allowed for what plays, with the search that doesn't want them, nothing is read`() {
+        assertEquals(listOf(Use.Search), Use.entries)
+        kept.want(Use.Search, false)
+        // Android brings them as soon as the person has allowed it, and to somebody who tells it to stop.
+        kept.begin("one")
+        assertEquals(false, kept.wanted)
+        kept.all("one", listOf(note("a")))
+        kept.put("one", "b", note("b"))
+        assertEquals(emptyList<String>(), there())
+        assertFalse(kept.here.value)
+
+        val code = File("src/main/java/io/github/sirionero/myglass").walk().filter { it.extension == "kt" }
+        assertEquals("who says that they are wanted", listOf("Search.kt"), code.filter { "otices.want(" in it.readText() }.map { it.name }.toList())
+        // Of who has them what plays asks only for its name, and whether it is allowed.
+        val asks = code.filter { it.parentFile.name == "playing" }.flatMap { Regex("""Notices\.of\(context\)\.(\w+)""").findAll(it.readText()).map { found -> found.groupValues[1] } }
+        assertEquals(setOf("allowed", "listener"), asks.toSet())
     }
 
     @Test

@@ -374,6 +374,22 @@
     testi, di chi li ha scritti e di quello che è stato cercato è nel log o nei file di myGlass: decidono i byte di una
     copia dei file letta qui, in UTF-8 e UTF-16; `messages-quiet.txt` dice ogni file, cosa c'è attorno a una parola
     trovata e cosa ha detto `grep`, solo testimone, con una copia accanto dei file dove c'è).
+  - `playing`, il widget «In riproduzione». Suona l'amica (`tools/friend/…/Player.kt`, `friend_plays`), con una `MediaSession` di
+    Android come le app di musica; nel log scrive cosa le si chiede. `playing-asked` (dalla pagina Widget va sulla Home e
+    chiede subito; con "Non ora" resta e dice cosa manca, e un tocco lo chiede di nuovo; "Continua" apre la pagina di Android,
+    e a chi torna senza averlo permesso la domanda dice cosa può mancare), `playing-allowed` (permesso lì, la domanda se
+    ne va da sola e ci sono titolo, artista e copertina; per questo Android non porta a myGlass nessuna notifica,
+    `dumpsys notification`), `playing-keys` (Pausa, Avanti, Suona e Indietro arrivano all'amica una volta sola e nell'ordine, e il
+    widget cambia quando cambia lei, anche la copertina; un tasto che una radio non dà non fa niente, e nemmeno apre; un tocco sulla
+    copertina apre l'app, che non è contata), `playing-last` (chiusa l'app, il widget dice che niente suona e quale app era; da
+    solo non le chiede niente, e un dito sul suo tasto la fa ripartire col tasto 126 delle cuffie), `playing-spoiled` (senza
+    titolo, con diecimila lettere, con una copertina di dodici milioni di punti, con un indirizzo al posto di una, che non si
+    può leggere, senza niente: myGlass resta in piedi e mostra il resto), `playing-still` (una canzone che dice quattro volte al
+    secondo dov'è non fa ridisegnare niente in dodici secondi, `gfxinfo`; con un'altra app davanti myGlass non segue nessuna
+    sessione, `dumpsys media_session`, e di nuovo sulla Home sì: `playing-sessions.txt`), `playing-measures` (mentre
+    suona scorre l'elenco delle app: la Home non si ricompone, nessuno shader), `playing-keeps` (delle copertine viste se ne tiene
+    una, di 1 MB al più), `playing-quiet` (titoli, artista e disco non sono nel log né nei file di myGlass, letti qui come in
+    `messages-quiet`; il nome dell'app nemmeno, tranne nelle righe che Android scrive da sé dentro il processo di myGlass).
   - `pins`, quello che un'app chiede di mettere sulla Home. Nell'emulatore chiede la rubrica: la scheda di un contatto ha
     "Create shortcut" nel suo menu. `pin-asked` (sopra la rubrica sale il pannello; "Annulla", Indietro e un tocco fuori
     non lasciano niente: né sulla Home, né in quello che Android conta, `dumpsys shortcut`, né in `pins.json`; e nemmeno
