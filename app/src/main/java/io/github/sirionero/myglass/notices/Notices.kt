@@ -97,18 +97,27 @@ class Notices private constructor(private val context: Context) : Memory {
     }
 
     internal fun connected(by: Listener) {
+        // Only here, to try it: with that file there it is as if Android had brought them so much later. Without it all is as it was.
+        val late = java.io.File(context.filesDir, "late").exists()
+        if (!late) kept.begin(by)
         lane.launch {
-            // Only here, to try it: as if Android had brought them so much later.
-            kotlinx.coroutines.delay(90_000)
-            kept.begin(by)
+            if (late) {
+                kotlinx.coroutines.delay(90_000)
+                if (by in over) return@launch
+                kept.begin(by)
+            }
             // Android may have started the process only for this. It is the search that says whether it wants them, once it has read its file.
             context.search
             settle()
         }
     }
 
+    /** Only here, to try it: those that Android has ended. */
+    private val over = java.util.Collections.synchronizedSet(HashSet<Listener>())
+
     /** At once, and here on the main thread: what Android does not let us have any more is not here a moment longer. */
     internal fun gone(by: Listener) {
+        over += by
         if (!kept.end(by)) return
         all.drop()
         stops.update { it + 1 }
