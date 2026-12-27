@@ -133,11 +133,13 @@ internal class BarNow(
  * finger is the list's. Who has the screen read has a bar of steps called [slider], and a button that says [button].
  *
  * The touches count by the rules of a button of the house ([Press]) and of a bar ([Slide]), told what is [typed] and what is
- * around ([calm]). Where a finger has the bar is read only where it is drawn: nothing is composed again while it moves, but on
- * a [narrow] screen, where the number is said after the [BarNow.detail].
+ * around ([calm]). And they are for the room or the thing with this [id]: once the bar is for another one, a finger that is
+ * still on it does nothing. Where a finger has the bar is read only where it is drawn: nothing is composed again while it moves,
+ * but on a [narrow] screen, where the number is said after the [BarNow.detail].
  */
 @Composable
 internal fun HouseCapsule(
+    id: String,
     now: BarNow,
     fill: Color,
     onFill: Color,
@@ -156,10 +158,11 @@ internal fun HouseCapsule(
     val haptics = LocalHapticFeedback.current
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
-    val slide = remember(typed, calm) { Slide(calm) }
-    val press = remember(typed, calm) { Press(calm) }
+    val slide = remember(id, typed, calm) { Slide(calm) }
+    val press = remember(id, typed, calm) { Press(calm) }
     val current by rememberUpdatedState(now)
-    val asks by rememberUpdatedState(set)
+    // What a finger has left there is asked for a moment later: still of what the bar was for.
+    val asks by remember(slide) { mutableStateOf(set) }.apply { value = set }
     val runs by rememberUpdatedState(run)
     // Where a finger has it, as a level, or -1; and how far it is filled without one. Both are read where it is drawn.
     val finger = remember(slide) { mutableIntStateOf(-1) }

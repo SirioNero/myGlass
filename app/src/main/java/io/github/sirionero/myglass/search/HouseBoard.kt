@@ -130,7 +130,7 @@ internal fun RoomBoard(searching: Searching, rooms: List<HouseRoom>, typed: Stri
                 Spacer(Modifier.height(12.dp))
                 val bar = lightsNow(lights, now, source, numbers, text, plural)
                 HouseCapsule(
-                    bar, theme.lamp, theme.onLamp,
+                    room.id, bar, theme.lamp, theme.onLamp,
                     stringResource(if (bar.lit) R.string.house_lights_turn_off else R.string.house_lights_turn_on, room.name),
                     stringResource(R.string.house_brightness), numbers::percent, sight.calm, typed,
                     run = { house.touchLights(room.id, it) },
@@ -180,7 +180,7 @@ internal fun RoomBoard(searching: Searching, rooms: List<HouseRoom>, typed: Stri
                     } else {
                         val bar = lightsNow(listOf(thing), now, source, numbers, text, plural, alone = true)
                         HouseCapsule(
-                            bar, theme.lamp, theme.onLamp,
+                            thing.id, bar, theme.lamp, theme.onLamp,
                             stringResource(R.string.house_button, stringResource((bar.verb ?: Verb.On).word), thing.title),
                             stringResource(R.string.house_brightness), numbers::percent, sight.calm, typed, run, set,
                             narrow = narrow,
@@ -273,7 +273,7 @@ private fun MusicCapsule(
         lit = music.playing,
     )
     HouseCapsule(
-        bar,
+        player.id, bar,
         if (music.playing) theme.accent else theme.ink.copy(alpha = PAUSED_FILL),
         if (music.playing) theme.onAccent else theme.ink,
         stringResource(R.string.house_button, stringResource((verb ?: Verb.Play).word), player.title),
