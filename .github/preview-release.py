@@ -12828,7 +12828,8 @@ def at_work(*packages):
 def collection_twice():
     """Who touches twice, as on a computer, means one thing. On the small icons of a collection, where it has more than four
     apps, the first touch opens it, and the second, which finds an app of it there or what is around it, does nothing. Beside
-    it the first closes it, and the second does not open the app of the list that is there."""
+    it the first closes it, and the second does not open the app of the list that is there. A tenth of a second later: with less
+    the emulator has not yet drawn what the first one did."""
     known = "Impostazioni"
     is_open = lambda: views(text=known)
     with at_work(CLOCK[1]):
@@ -12842,7 +12843,7 @@ def collection_twice():
         picture("collection-twice-small")
         behind = screen()
         large = [(app, box) for app in OTHERS + TALKING for box in boxes_of(app)]
-        gap = two_touches(centre(small[0]))
+        gap = two_touches(centre(small[0]), apart=0.1)
         time.sleep(4)
         if front() != APP or not on_screen(is_open, 10):
             soon(gap)
@@ -12855,7 +12856,7 @@ def collection_twice():
         if not beside:
             raise Unseen(f"{TOOLS} is open from {top} to {bottom}, and beside it there is no app of the list: {large}")
         app, box = beside[0]
-        gap_out = two_touches(centre(box))
+        gap_out = two_touches(centre(box), apart=0.1)
         time.sleep(4)
         if front() != APP or not on_screen(lambda: not is_open() and TOOLS in shelves(), 10):
             soon(gap_out)
