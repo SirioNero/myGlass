@@ -270,6 +270,7 @@ fun Library(
         // A collection that is open closes with the list, and is gone at once with it.
         snapshotFlow { sheet.wanted to sheet.out }.collect { (wanted, out) -> if (!out) opening.drop() else if (!wanted) opening.close() }
     }
+    GoesOnWithSpace(if (collections) shelves else grid) { sheet.wanted }
     LaunchedEffect(sheet, collections) {
         if (!collections) return@LaunchedEffect
         launch { snapshotFlow { caret.value && !sheet.focus }.collect { if (it) alphabet.value = true } }
