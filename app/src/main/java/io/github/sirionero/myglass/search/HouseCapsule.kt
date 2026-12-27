@@ -224,7 +224,8 @@ internal fun HouseCapsule(
                 while (true) {
                     val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
                     if (change.changedToUpIgnoreConsumed()) {
-                        if (!from.isNaN()) {
+                        // Taken before it gets here: Android took the touch away, nobody let go.
+                        if (!from.isNaN() && !change.isConsumed) {
                             change.consume()
                             ended = true
                             lifted(slide.up(change.uptimeMillis))
