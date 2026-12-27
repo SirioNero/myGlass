@@ -90,10 +90,24 @@ class Agendas private constructor(private val context: Context) {
         asked.tryEmit(Unit)
     }
 
+    /**
+     * Somebody is back on the screen, maybe from a page where Android was asked for the calendar: by the search, or on its page for
+     * myGlass. Android says that to nobody, so where it wasn't allowed it is read again; where it was nothing is done.
+     */
+    fun back() {
+        if (said.value == Agenda.Refused && calendar.allowed) asked.tryEmit(Unit)
+    }
+
     /** Debug builds only, for the pictures the CI takes: this is what the calendar has, and it isn't read any more. */
-    fun invents(what: Agenda) {
+    fun invents(what: Agenda) = synchronized(this) {
         invented = true
         said.value = what
+    }
+
+    /** Says [what] was read, unless something was invented meanwhile: then it says nothing, now and after. */
+    private fun shows(what: Agenda?): Boolean = synchronized(this) {
+        if (!invented) said.value = what
+        !invented
     }
 
     /** All that is listened to while somebody looks, until nobody does: then this is cancelled, and lets go of all of it. */
@@ -119,13 +133,13 @@ class Agendas private constructor(private val context: Context) {
                 val at = System.currentTimeMillis()
                 val zone = ZoneId.systemDefault()
                 val read = withContext(Dispatchers.IO) { calendar.read(at, agendaEnd(at, zone), zone) }?.take(AGENDA_MOST)
-                if (invented) return@coroutineScope
                 // What can't be read is not known: what was there stays, which is not that nothing is there.
-                said.value = when {
+                val known = when {
                     read != null -> Agenda.Known(read, at, zone, DateFormat.is24HourFormat(context))
                     !calendar.allowed -> Agenda.Refused
                     else -> said.value
                 }
+                if (!shows(known)) return@coroutineScope
                 val next = read.orEmpty().nextChange(at, zone)
                 withTimeoutOrNull((next - System.currentTimeMillis()).coerceAtLeast(0L) + LATE) {
                     again.receive()
@@ -158,7 +172,12 @@ class Agendas private constructor(private val context: Context) {
 @Composable
 fun rememberAgenda(): State<Agenda?> {
     val context = LocalContext.current
-    return remember(context) { Agendas.of(context) }.now.collectAsStateWithLifecycle()
+    val agendas = remember(context) { Agendas.of(context) }
+    LifecycleResumeEffect(agendas) {
+        agendas.back()
+        onPauseOrDispose { }
+    }
+    return agendas.now.collectAsStateWithLifecycle()
 }
 
 /**
