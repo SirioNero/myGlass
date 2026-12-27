@@ -433,12 +433,21 @@ jobs:
           fi
           echo "The script passed."
 
-      # What there is, however the group ended: publish puts it with that of the others.
+      # What there is, however the group ended: publish puts it with that of the others. In the artifact it is in a folder
+      # of the name of the artifact: of an artifact alone download-artifact puts what is in it straight where it is asked.
+      - name: In a folder of the name of the group
+        if: always()
+        env:
+          GROUP: ${{ matrix.group }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/up"
+          if [ -d previews ]; then mv previews "$RUNNER_TEMP/up/results-$GROUP"; fi
+
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:
           name: results-${{ matrix.group }}
-          path: previews
+          path: ${{ runner.temp }}/up
           overwrite: true
           retention-days: 1
 
@@ -461,12 +470,13 @@ jobs:
           name: built
           path: ${{ runner.temp }}/built
 
-      # Each in a folder of its name: results-<group>.
+      # Each in a folder of its name, results-<group>, which is in its artifact: all of them go in one place.
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         continue-on-error: true
         with:
           pattern: results-*
           path: ${{ runner.temp }}/results
+          merge-multiple: true
 
       - name: Publish to ci/preview-<branch>
         env:
