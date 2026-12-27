@@ -597,7 +597,7 @@ private fun ListedApp(app: AppEntry, iconSize: Dp, hands: Hands, field: () -> In
             .fillMaxWidth()
             .onPlaced { spot.there = it }
             .semantics(mergeDescendants = true) {
-                contentDescription = app.label
+                contentDescription = if (inSpace) app.label else app.said
                 role = Role.Button
                 onClick { hands.launch(app, null); true }
                 onLongClick { quiet(); hands.ask(app, spot.bounds, field()); true }

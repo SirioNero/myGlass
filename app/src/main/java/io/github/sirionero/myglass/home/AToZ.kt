@@ -45,6 +45,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -235,6 +236,8 @@ private fun AppRow(app: AppEntry, line: Boolean, hands: Hands, field: () -> Int,
         Row(
             Modifier
                 .fillMaxWidth()
+                // Of an app of another profile, as the work one, also that profile, whose sign is on its icon.
+                .semantics { contentDescription = app.said }
                 .background(if (pressed) theme.ink.copy(alpha = 0.14f) else Color.Transparent, RoundedCornerShape(ROUND - EDGE))
                 .combinedClickable(
                     source,

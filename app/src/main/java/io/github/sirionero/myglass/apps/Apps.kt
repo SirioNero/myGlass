@@ -72,9 +72,11 @@ class AppEntry private constructor(
     private val edition: Int,
     /** Of the private space, and only while that is open: see [PrivateSpace]. Nothing of it is counted, kept or written. */
     val secret: Boolean = false,
+    /** Its name as a screen reader says it: for an app of another profile, as the work one, Android's words for that, with the name. */
+    val spoken: String = label,
 ) {
-    constructor(info: LauncherActivityInfo, serial: Long, label: String, edition: Int, secret: Boolean = false) :
-        this("${info.componentName.flattenToString()}#$serial", info.componentName, info.user, label, info, null, edition, secret)
+    constructor(info: LauncherActivityInfo, serial: Long, label: String, edition: Int, secret: Boolean = false, spoken: String = label) :
+        this("${info.componentName.flattenToString()}#$serial", info.componentName, info.user, label, info, null, edition, secret, spoken)
 
     /** A shortcut, by its [key]: the [edition] is that of its app, whose icon is in its badge. */
     constructor(key: String, packageName: String, user: UserHandle, label: String, pin: Pinned, edition: Int) :
@@ -83,7 +85,8 @@ class AppEntry private constructor(
     /** What its picture is kept under, once drawn: another one when a shortcut has another picture. */
     internal val art: String get() = if (pin == null) key else pinArt(key, pin.stamp)
 
-    override fun equals(other: Any?) = other is AppEntry && key == other.key && label == other.label && edition == other.edition && pin == other.pin
+    override fun equals(other: Any?) =
+        other is AppEntry && key == other.key && label == other.label && edition == other.edition && pin == other.pin && spoken == other.spoken
 
     override fun hashCode() = key.hashCode()
 }
@@ -219,7 +222,7 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
             }
             val serial = users.getSerialNumberForUser(user)
             runCatching { launcher.getActivityList(null, user) }.onFailure { whole = false }.getOrDefault(emptyList())
-                .map { AppEntry(it, serial, it.label.toString(), editions[it.componentName.packageName] ?: 0) }
+                .map { it.label.toString().let { label -> AppEntry(it, serial, label, editions[it.componentName.packageName] ?: 0, spoken = spoken(label, user)) } }
         }.sortedWith { a, b -> order.compare(a.label, b.label) }
         val (read, spaceRead) = readSpace(privateUser, order)
         val before = space.value
@@ -245,13 +248,20 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
             val found = runCatching { launcher.getActivityList(null, user) }.getOrNull()
                 // It may have closed meanwhile: then it is read again the next time that the Home is back.
                 ?: return PrivateSpace.Closed(user, hidden, names) to false
-            val apps = found.map { AppEntry(it, serial, it.label.toString(), editions[it.componentName.packageName] ?: 0, secret = true) }
+            val apps = found.map { it.label.toString().let { label -> AppEntry(it, serial, label, editions[it.componentName.packageName] ?: 0, secret = true, spoken = spoken(label, user)) } }
                 .sortedWith { a, b -> order.compare(a.label, b.label) }
             return PrivateSpace.Open(user, apps, launcher.spaceSettings(), hidden, names) to true
         }
         // Android says that it is no more closed at once, and that it is open once it has started it.
         return PrivateSpace.Closed(user, hidden, names, opening = !quiet) to true
     }
+
+    /**
+     * The name of an app of the profile of [user] as a screen reader says it: of another one than this, as the work one, with what Android
+     * says of that profile, in the language of the phone, as it has the sign of it on its icon.
+     */
+    private fun spoken(label: String, user: UserHandle): String =
+        if (user == Process.myUserHandle()) label else runCatching { context.packageManager.getUserBadgedLabel(label, user).toString() }.getOrDefault(label)
 
     /** The name of the private space in the language of the phone, and in English, which is also looked for with it. */
     private fun spaceNames(): List<String> {
