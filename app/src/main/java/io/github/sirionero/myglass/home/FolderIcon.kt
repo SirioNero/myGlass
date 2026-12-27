@@ -200,8 +200,8 @@ fun FolderIcon(
     modifier: Modifier = Modifier,
     flat: Boolean = false,
     arrival: Arrival? = null,
-    arrived: (Arrival) -> Unit = {},
     dots: Boolean = false,
+    arrived: (Arrival) -> Unit = {},
 ) {
     val shape = Shaped.shape(LocalContext.current, LocalTheme.current.look.icons)
     val pixels = with(LocalDensity.current) { IntSize(size.width.roundToPx(), size.height.roundToPx()) }
