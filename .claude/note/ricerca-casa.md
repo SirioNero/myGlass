@@ -23,7 +23,9 @@
     il resto lo leggono da `House.now`.
   - Quale tasto ha una cosa lo dice myGlass, qualunque verbo offra la fonte (`ThingKind.verbs`): una porta, un cancello, un
     garage, una serratura, un allarme, un sensore, e quello che non si conosce, mai. Prese, clima, scene, script e pulsanti
-    vogliono due tocchi (`twice`): cosa fanno non lo sa nessuno.
+    vogliono due tocchi (`twice`): cosa fanno non lo sa nessuno. Un interruttore può essere anche una presa (`ThingKind.Switch`
+    li mette insieme), e il suo stato non ha genere: «Con corrente», «Senza corrente» (in inglese On e Off), nella riga, nella
+    tessera e per chi si fa leggere lo schermo (`ThingKind.says`).
   - Un tocco non vale (`Press`) se il tasto è arrivato, ha cambiato parola o si è spostato da meno di mezzo secondo: era
     per quello che c'era prima. Né se da meno di mezzo secondo è cambiato quello che ha intorno (`Calm`): un menu, la pagina
     "Ricerca", le notifiche o la tastiera che se ne sono andati, il foglio che è tornato al suo posto. Vanno via tutti in un
@@ -76,7 +78,9 @@
   - Chi vive in casa (`person` del patto, `HousePeople.kt`, `HousePerson.kt`) si trova tra le persone, mai tra le cose, anche
     coi contatti spenti: una riga sua col volto, il nome, dov'è («In casa», «Fuori casa» o il nome della zona) e da quando,
     riscritto ogni mezzo minuto, e la freccia, che apre la mappa del telefono con `geo:`, i due numeri e il nome, e
-    nient'altro (`HouseMaps.kt`). Volto e tocco sono del contatto che ha tutte le parole del suo nome, se è uno solo
+    nient'altro (`HouseMaps.kt`). La strada la chiede ad Android fuori dal main thread, e la tiene col posto e col nome da cui
+    è nata (`WayFrom`): la freccia c'è solo finché la persona è ancora lì, e quando si sposta sparisce finché non arriva
+    quella nuova. Volto e tocco sono del contatto che ha tutte le parole del suo nome, se è uno solo
     (`whoLives` in `Search.kt`); senza, un tocco la apre nella sua app, se lei la mostra. Vai apre solo il contatto, mai la
     sua app né la mappa. Con l'interruttore «dove» della fonte spento la riga ha solo il nome e dice che la fonte non dice dove
     si trova, senza freccia. Con l'elenco della casa in memoria queste righe sono le prime tra le persone; senza, arrivano dopo,
