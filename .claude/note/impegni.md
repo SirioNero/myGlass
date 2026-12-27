@@ -65,7 +65,9 @@
 - Tre righe, poi «Mostra altri», ma i passati solo se di prossimi non ce n'è (`few`, con `coming`).
 - Il primo è una scheda (`EventCard.kt`, il pezzo 8 del design): titolo, quando in grande (in `soft` se è passato), il luogo
   con la freccia che lo apre sulla mappa del telefono (`placeWay`: `geo:0,0?q=` con le sole parole del calendario). Il
-  posto della freccia c'è dal primo fotogramma, anche prima di sapere quale mappa la apre: non si sposta niente. Gli altri
+  posto della freccia, largo e alto quanto lei, c'è dal primo fotogramma, anche prima di sapere quale mappa la apre, e resta
+  vuoto dove il telefono non ne ha: quando arriva il luogo non perde larghezza, e coi caratteri grandi non va su un'altra riga
+  (la scheda crescerebbe, e quello che sta sotto scenderebbe un momento dopo essere comparso). Gli altri
   sono righe, col luogo in fondo solo se la parola è solo lì. La linea sta dove le altre righe hanno il segno, all'inizio: a
   destra dove si scrive da destra (arabo, ebraico, «Forza layout da destra a sinistra»), perché la riga si gira da sé e quello
   che si disegna no (`stroke`). Vai apre il primo nel calendario (`Found.byGo`), mai la

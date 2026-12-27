@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -48,6 +50,7 @@ import io.github.sirionero.myglass.events.line
 import io.github.sirionero.myglass.events.pieces
 import io.github.sirionero.myglass.events.place
 import io.github.sirionero.myglass.events.spoken
+import io.github.sirionero.myglass.ui.ButtonHeight
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
@@ -224,7 +227,8 @@ internal fun EventCard(searching: Searching, one: Found.Event, best: Boolean) {
     val said = remember(one, words) { words.pieces(one.said, zone, withDay).joined(",") }
     val spoken = remember(one, words) { listOfNotNull(title, words.spoken(one.said, zone, withDay), place).joinToString(". ") }
     val colour = rememberLine(event)
-    // The room of the arrow is there from the first frame, also before it is known which map opens it: nothing moves when it comes.
+    // The room of the arrow, as wide as it is and as high, is there from the first frame, also before it is known which map opens it,
+    // and stays empty where the phone has none: when it comes the place keeps its lines, and nothing under the card moves.
     val arrow = event.place != null
     val way = rememberWay(event.place)
     val large = LocalDensity.current.fontScale > LARGE
@@ -249,9 +253,13 @@ internal fun EventCard(searching: Searching, one: Found.Event, best: Boolean) {
                         Modifier.weight(1f).onPlaced { reach.last = it }.clearAndSetSemantics { },
                         lines = if (large) 2 else 1,
                     )
-                    way?.takeIf { arrow }?.let { (to, app) ->
-                        val says = if (app == null) stringResource(R.string.house_way, event.place.orEmpty()) else stringResource(R.string.house_way_to, event.place.orEmpty(), app)
-                        WayButton(says) { searching.start(to.intent()) }
+                    if (arrow) {
+                        Box(Modifier.size(ButtonHeight), Alignment.Center) {
+                            way?.let { (to, app) ->
+                                val says = if (app == null) stringResource(R.string.house_way, event.place.orEmpty()) else stringResource(R.string.house_way_to, event.place.orEmpty(), app)
+                                WayButton(says) { searching.start(to.intent()) }
+                            }
+                        }
                     }
                 }
             }
