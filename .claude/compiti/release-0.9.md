@@ -65,6 +65,14 @@ Il disegno delle righe e della scelta è in `design-0.9.md`, coi bozzetti sul ra
   «next Friday» resta quello della settimana dopo: lì «this» e «next» si distinguono. `feature/written-dates` (3d6a2301) fa ancora il contrario in
   italiano: si corregge prima di fare la riga.
 - La riga dice sempre il giorno e l'ora che ha capito, col nome del giorno: chi intendeva un altro lo vede prima di toccare.
+- **Chi capisce e chi decide sono due** (dopo la rilettura delle date, 27 dicembre, 22:10). `Written` capisce tutto quello che può, anche un giorno da solo
+  («dentista giovedì»), e dice **con che cosa** lo ha capito: un'ora, una data col mese, un giorno della settimana, oggi o domani, «il 12». Se far vedere la scheda lo decide
+  `search/Plan.kt`, con la regola del disegno: un'ora o una data col mese. Per un giorno da solo la scheda c'è soltanto quando la prima parola del titolo è di quelle che sono
+  sempre un impegno (dentista, visita, riunione, cena, compleanno, palestra, dinner, meeting, birthday…: un elenco corto nelle due lingue, senza quelle che si cercano, come
+  «meteo», «orari», «treni», «cinema», «farmacia»). Così «dentista giovedì» ce l'ha, e «meteo domani» no. Quindi in `Written` non si toglie niente per far contenta la scheda.
+- La fine c'è sempre: un'ora dopo l'inizio, se non è scritta (`extras`): senza, qualche app calendario ci mette adesso.
+- Se capisce l'ora ma nel titolo resta qualcosa che sembra un giorno (un refuso, un giorno corto, un numero da solo), niente: meglio niente che il giorno sbagliato.
+- «Volo», «treno», «partenza», «sveglia» (flight, train, alarm) con le 4, le 5, le 6 o le 7 senza altro sono del mattino; per il resto «alle 6» resta il pomeriggio.
 - «Nuovo impegno» non compare quando quello che è scritto è tutto il nome di qualcosa di trovato (un'app, una canzone, un contatto): «Saturday in the
   Park» è una canzone.
 - La porta di Plancia sa dire «forse scritta» (`sent`: la casa non ha risposto in tempo): disegnata, con tutte le altre risposte, in `design-0.9.md`.
