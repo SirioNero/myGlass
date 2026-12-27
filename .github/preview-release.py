@@ -14234,8 +14234,8 @@ def unread(after):
 def locked_by_pin(saved):
     """The phone has a lock meanwhile, as that of whoever has a private space; then myGlass starts again with the settings
     [saved]. The lock goes whatever happens: with a phone that stays locked none of the checks after could do anything, and
-    they are not tried. Until then its screen never goes off, and nobody else asks for it. What went wrong first is said
-    first: a phone that did not start again can't forget its PIN, nor start myGlass."""
+    where nothing went wrong before they are not tried. Until then its screen never goes off, and nobody else asks for it.
+    What went wrong first is said first: a phone that did not start again can't forget its PIN, nor start myGlass."""
     first, said = None, ""
     try:
         said = adb("shell", f"locksettings set-pin {PIN} 2>&1")
@@ -14246,7 +14246,7 @@ def locked_by_pin(saved):
         first = error
         raise
     finally:
-        gone = False
+        gone, said = False, ""
         for _ in range(4):
             # A phone that is not there may leave who asks without an answer.
             with suppress(subprocess.TimeoutExpired):
@@ -14257,7 +14257,14 @@ def locked_by_pin(saved):
                 break
             time.sleep(10)
         if gone:
-            start_with(saved)
+            try:
+                start_with(saved)
+            except (Wrong, Unseen) as then:
+                if first is None:
+                    raise
+                # Else what went wrong first goes on, with this after it where it is said in words.
+                if isinstance(first, (Wrong, Unseen)):
+                    raise type(first)(f"{first}; then {then}") from None
         elif first is None:
             raise NoStart(f"the PIN does not go away, and the phone stays locked: {' '.join(said.split())[:200] or 'it answers nothing'}")
         elif isinstance(first, (Wrong, Unseen)):
