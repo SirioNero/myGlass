@@ -1194,9 +1194,14 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
             led = true
             j++
         }
-        if (wordIn(j, ARTICLES)) {
+        // «la prossima domenica» as «il prossimo lunedì»
+        if (wordIn(j, ARTICLES) || (isWord(j, "la") && wordIn(j + 1, NEXT))) {
             articled = true
             j++
+        }
+        // «la prossima settimana martedì», «next week on Tuesday»
+        nextWeekAt(j)?.let { k ->
+            weekday(i, if (wordIn(k, setOf("on", "di")) || sign(k) == ",") k + 1 else k, "next")?.let { return it }
         }
         val next = word(j)?.takeIf { it in NEXT }
         val near = next == null && wordIn(j, THIS)
@@ -1260,23 +1265,13 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
         var after = nextSaid != null && nextSaid != "next"
         var nextWeek = nextSaid == "next"
         val next = after || nextWeek
-        when {
-            isWord(k, "next") && wordIn(k + 1, WEEK_WORDS) -> {
-                nextWeek = true
-                k += 2
-            }
-            wordIn(k, OF_WORDS) && wordIn(k + 1, NEXT) && wordIn(k + 2, WEEK_WORDS) -> {
-                nextWeek = true
-                k += 3
-            }
-            wordIn(k, OF_WORDS) && wordIn(k + 1, WEEK_WORDS) && wordIn(k + 2, NEXT) -> {
-                nextWeek = true
-                k += 3
-            }
-            !next && wordIn(k, NEXT) -> {
-                if (isWord(k, "next")) nextWeek = true else after = true
-                k++
-            }
+        val week = nextWeekAt(k)
+        if (week != null) {
+            nextWeek = true
+            k = week
+        } else if (!next && wordIn(k, NEXT)) {
+            if (isWord(k, "next")) nextWeek = true else after = true
+            k++
         }
         // «domenica delle palme», «sabato del villaggio»: the name of something, not a day
         if (wordIn(k, OF_WORDS) && !wordIn(k + 1, PARTS) && !wordIn(k + 1, EVERY)) return null
@@ -1343,6 +1338,22 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
         if (joined(k) && wordIn(k, ORDINALS)) k++ else if (!freeAfter(k - 1)) return null
         val year = yearAt(k)
         return DayRead(Day.OfMonth(d, month, year?.value), year?.next ?: k)
+    }
+
+    /**
+     * «next week», «of next week», «della prossima settimana», «della settimana prossima», «la prossima settimana», «settimana
+     * prossima», «the following week», from [k]: where they are there, the first word after them.
+     */
+    private fun nextWeekAt(k: Int): Int? {
+        var j = k
+        if (wordIn(j, OF_WORDS)) j++
+        if (isWord(j, "la") || isWord(j, "the")) j++
+        return when {
+            wordIn(j, NEXT) && wordIn(j + 1, WEEK_WORDS) -> j + 2
+            isWord(j, "settimana") && wordIn(j + 1, NEXT) -> j + 2
+            isWord(j, "following") && isWord(j + 1, "week") -> j + 2
+            else -> null
+        }
     }
 
     /** Whether a day and its month in letters begin at [i]: «20 settembre», «1° maggio», «primo maggio». */

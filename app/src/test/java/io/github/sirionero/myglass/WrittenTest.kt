@@ -212,6 +212,21 @@ class WrittenTest {
     }
 
     @Test
+    fun `next week is said after the day or before it`() {
+        // On Monday 22 February: Tuesday 2 March, not tomorrow.
+        val monday = "2027-02-22T07:05"
+        assertEquals("dentista | 2027-03-02", writtenLine("dentista martedì la prossima settimana", at = monday))
+        assertEquals("dentista | 2027-03-02", writtenLine("dentista martedì settimana prossima", at = monday))
+        assertEquals("dentista | 2027-03-02 15:00", writtenLine("dentista martedì la settimana prossima alle 15", at = monday))
+        assertEquals("dentista | 2027-03-02 15:00", writtenLine("dentista la prossima settimana martedì alle 15", at = monday))
+        assertEquals("dentist | 2027-03-02", writtenLine("dentist Tuesday the following week", at = monday))
+        assertEquals("dentist | 2027-03-02 15:00", writtenLine("dentist next week on Tuesday at 3pm", at = monday))
+        // «la prossima domenica» as «il prossimo lunedì»: the first after today, and the article goes with it.
+        assertEquals("pranzo | 2027-02-28", writtenLine("pranzo la prossima domenica", at = monday))
+        assertEquals("dentista | 2027-02-23", writtenLine("dentista il prossimo martedì", at = monday))
+    }
+
+    @Test
     fun `a day alone is read too, and the event says what it was understood by`() {
         val now = LocalDateTime.parse(WRITTEN_AT).atZone(WRITTEN_ZONE).toInstant().toEpochMilli()
         fun by(typed: String) = writtenIn(typed, now, WRITTEN_ZONE, Locale.ITALY)?.by
