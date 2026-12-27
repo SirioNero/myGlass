@@ -4,10 +4,12 @@ import androidx.compose.ui.geometry.Rect
 import io.github.sirionero.myglass.home.PICTURE_WIDE
 import io.github.sirionero.myglass.search.MARK
 import io.github.sirionero.myglass.ui.ANSWERED_UNASKED
+import io.github.sirionero.myglass.ui.HomeButton
 import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.ui.WelcomeLayout
 import io.github.sirionero.myglass.ui.grown
 import io.github.sirionero.myglass.ui.grownRound
+import io.github.sirionero.myglass.ui.homeButton
 import io.github.sirionero.myglass.ui.nameSeen
 import io.github.sirionero.myglass.ui.restSeen
 import io.github.sirionero.myglass.ui.sideScale
@@ -105,6 +107,14 @@ class WelcomeTest {
         // once the welcome has gone (MyGlass.spare, ofOtherSides). As large as the marks of the search, they stayed.
         assertTrue(PICTURE_WIDE != MARK)
         assertTrue(PICTURE_WIDE != WIDGET_ICON)
+    }
+
+    @Test
+    fun `the button that makes myGlass the Home says what it does, wider than a card if its words want it`() {
+        assertEquals("all its words, where they fit in a card", HomeButton(whole = true, wide = 249f), homeButton(card = 249f, room = 371f, whole = 230f, short = 150f))
+        assertEquals("the short ones in a card, on a small screen", HomeButton(whole = false, wide = 190f), homeButton(card = 190f, room = 320f, whole = 260f, short = 170f))
+        assertEquals("with large letters, as wide as the short ones", HomeButton(whole = false, wide = 230f), homeButton(card = 135f, room = 272f, whole = 347f, short = 230f))
+        assertEquals("and no wider than the page", HomeButton(whole = false, wide = 200f), homeButton(card = 135f, room = 200f, whole = 347f, short = 230f))
     }
 
     @Test

@@ -111,6 +111,18 @@ fun sideScale(away: Float): Float = 1f - (1f - Motion.SIDE_HOME) * abs(away).coe
 fun nameSeen(away: Float): Float = (1f - abs(away) * 2f).coerceIn(0f, 1f)
 
 /**
+ * The button that makes myGlass the Home, all in dp: as wide as a [card], with all its words if they fit in that ([whole] is
+ * how wide they make it), or else the short ones ([short]). With letters as large as Android makes them not even those fit
+ * in a card: then it is as wide as they make it, up to all the [room] between the sides of the page. Words cut short don't
+ * say what the button does.
+ */
+fun homeButton(card: Float, room: Float, whole: Float, short: Float): HomeButton =
+    if (whole <= card) HomeButton(whole = true, wide = card) else HomeButton(whole = false, wide = short.coerceAtMost(room).coerceAtLeast(card))
+
+/** What [homeButton] says: whether the button has all its words, and how wide it is. */
+data class HomeButton(val whole: Boolean, val wide: Float)
+
+/**
  * Android answers a question that it shows no sooner than this, in milliseconds: nobody sees it come, reads it and says no
  * so fast. A no that comes sooner is one that Android gave by itself, without asking, which it does once "don't ask again"
  * has been ticked and its other button touched. In the emulator, with Android 15 and the app that asks already running,

@@ -79,8 +79,8 @@
     arrivasse dopo il blocco schermo si vedrebbe lì, con l'orologio sul niente. E anche qui, dove Android non dice a
     myGlass che non si vede più, le icone di un tema provato e lasciato se ne vanno con un'altra app davanti: di 48 ne
     restano 20, e senza `onStop` tutte e 48), `memory-welcome` (il benvenuto, fatto ripartire da Android e non col tasto
-    Home, che lo chiuderebbe, coi suoi tre sfondi in piccolo e le icone da 42 dp: in uso non più di quanto può avere in tutto
-    un giro della Home, dell'elenco e di Aspetto, `TOUR`, e accanto quello che ha da parte; e passato lui, sulla Home, in uso
+    Home, che lo chiuderebbe, coi suoi tre sfondi in piccolo e le icone da 42 dp: in tutto, da parte o no, non più di quanto
+    può avere un giro della Home, dell'elenco e di Aspetto, `TOUR`, che è pesato così; e passato lui, sulla Home, in uso
     sulla scheda grafica al più 2,5 MB più della stessa Home partita senza, `WELCOME_LEFT`, cioè un foglio di lettere e non
     l'immagine di una scheda, e non più immagini dello sfondo né icone; foto `memory-welcome-cards.png`).
   - `memory-long`, che con quelli sopra passerebbe i 12 minuti: `memory-use` (cinque giri di una persona sulla Home:
