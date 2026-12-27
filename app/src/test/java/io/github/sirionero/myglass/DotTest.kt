@@ -11,6 +11,7 @@ import io.github.sirionero.myglass.apps.folderDotFrom
 import io.github.sirionero.myglass.apps.pinKey
 import io.github.sirionero.myglass.apps.writtenWide
 import io.github.sirionero.myglass.home.Minis
+import io.github.sirionero.myglass.home.minisSpots
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -162,6 +163,29 @@ class DotTest {
         assertEquals(0, Dot.together(emptyList()))
         assertEquals(15, Dot.together(listOf(3, 12, 0)))
         assertEquals(999, Dot.together(listOf(999, 999)))
+    }
+
+    @Test
+    fun `a large folder has a dot on each small icon alone, and one for all those of its last place`() {
+        val keys = (1..12).map { DotKey("org.example.app$it#0") }
+        val nine = Minis.large(1f, 9)
+        val alone = minisSpots(keys.take(9), nine)
+        assertEquals(9, alone.size)
+        alone.forEachIndexed { at, spot ->
+            assertEquals(listOf(keys[at]), spot.keys)
+            assertEquals(nine.side, spot.side, 0f)
+            assertEquals("on its small icon", nine.middle(at).x - nine.side / 2, spot.x, 1e-6f)
+            assertEquals(nine.middle(at).y - nine.side / 2, spot.y, 1e-6f)
+        }
+        // With more the last place is for all the others, also those that are not seen there.
+        val more = Minis.large(1f, 12)
+        val spots = minisSpots(keys, more)
+        assertEquals(9, spots.size)
+        assertEquals(keys.drop(8), spots.last().keys)
+        assertEquals(more.middle(8).x - more.side / 2, spots.last().x, 1e-6f)
+        // One that has no dot, as a site of a browser, has its place and nothing on it; in the last place it is left out.
+        assertEquals(listOf(listOf(keys[0]), emptyList(), listOf(keys[2])), minisSpots(listOf(keys[0], null, keys[2]), Minis.large(1f, 3)).map { it.keys })
+        assertEquals(listOf(keys[8], keys[10]), minisSpots(keys.take(9) + listOf(null, keys[10]), Minis.large(1f, 11)).last().keys)
     }
 
     @Test
