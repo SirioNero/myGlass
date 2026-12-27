@@ -696,6 +696,10 @@ phone() {
   show --es theme light --es screen gallery; shot gallery 3
   # The page stops at the same point in every run, with no name cut by its edges: it is one of the pictures of the README.
   carry gallery-more 540,1900 540,1200 540,579; shot gallery-more 2
+  # And at its end, where the last of them are, Countdown, Phone and Torch, and whatever comes after them: a page that can go
+  # no farther stops at the same point too.
+  for try in 1 2 3; do swipe 540 1900 540 400 250; sleep 1; done
+  shot gallery-end 3
   adb shell input keyevent KEYCODE_HOME; sleep 1
 
   # The editor: a part touched, dragged, a new one added, saved on the Home.

@@ -51,7 +51,8 @@
     un bosco scuro, `photo.py day`: com'è, una cartella aperta, l'elenco, i risultati, la ricerca in focus, la modifica. E
     `names-on-light.png`, Chiaro sopra la parte di quella foto dove il bosco non c'è: l'alone dei nomi lì è quello leggero.
   - `phone`: sotto Monokai la ricerca, il menu di un'app e la Home in modifica; Aspetto dei primi tre temi, la pagina
-    Widget e l'editor, un'icona trascinata; e quello che ogni tema dà al telefono: blocco schermo, impostazioni rapide,
+    Widget in cima, a metà (`gallery-more`) e in fondo, dove sono Conto alla rovescia, Telefono, Torcia e quelli che vengono
+    dopo (`gallery-end`), l'editor, un'icona trascinata; e quello che ogni tema dà al telefono: blocco schermo, impostazioni rapide,
     Impostazioni.
   - `web`: i risultati del web, con la rete dell'emulatore, per «monte bianco»: la riga che li chiede, con la tastiera e
     senza (`web-*-ask*.png`), mentre chiede se l'emulatore la disegna allora (`-asking`), quello che è arrivato sotto Chiaro
