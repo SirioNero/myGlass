@@ -40,8 +40,8 @@
     righe di una lista sola stanno in `Rows`, con un `Hairline` tra due: lì si toccano, e ognuna tiene 8 dp sopra e
     sotto quello che dice.
   - `Window` è un buco nel piano: lo sfondo nitido di quel punto dello schermo, per vedere com'è sulla Home quello che
-    si sceglie (i campioni delle icone, la lastra sopra i cursori del vetro, un widget nudo). Un'immagine e nessuno shader;
-    non si tocca, e TalkBack non la legge.
+    si sceglie (le icone, i widget nell'accento, il pezzo di Home del vetro, un widget nudo). Un'immagine, quella della Home
+    che c'è già, e nessuno shader; non si tocca, e TalkBack non la legge (niente di quello che ha dentro, nemmeno «Cerca»).
   - Una scelta fatta è neutra: `Chip` e forme sono piene del colore del testo (`Theme.picked`: su una pagina scura di meno,
     o brillerebbe più del tasto da premere; lo guarda `PlaneTest`). L'accento pieno è della cosa
     da fare (`PillButton(main = true)`), una alla volta: nella scheda "Su tutto il telefono" il primo passo non ancora
@@ -54,7 +54,22 @@
     niente, o accanto al pallino resta un punto d'accento. A un capo l'ombra del pallino esce dalla linea della pagina: per
     questo un `Fold` taglia quello che ha dentro solo in alto e in basso.
 - Aspetto (`ui/LookScreen.kt`) sotto i temi: "Su tutto il telefono", poi "Personalizza" con un gruppo per ogni cosa
-  che si cambia (`Block`: il titolo, com'è adesso, le scelte), in fondo "Altro". Quello che si tocca una volta o mai sta
+  che si cambia (`Block`: il titolo, com'è adesso, le scelte), in fondo "Altro". Una scelta si fa guardando, non leggendo
+  (0.8): sopra c'è com'è adesso, e sotto al più una riga di `Small` che dice solo quello che non si vede; frasi lunghe solo
+  dove si decide qualcosa che non si torna indietro (una copia che sostituisce, una pagina che si toglie). Com'è adesso:
+  i temi sono le schede; le icone, una `Window` alta 104 dp con cinque icone dell'utente e i loro nomi quando la Home li ha
+  (`IconsNow` in `ui/IconShapes.kt`, alta uguale coi nomi e senza); l'elenco delle app, due telefoni disegnati da toccare,
+  «Griglia» e «Raccolte» (`ListChoice`, 96×128, angoli 14, il filo dell'accento su quello in uso come sulle schede dei temi,
+  senza parole dentro); la griglia, la Home in piccolo; l'accento, una `Window` di 80 dp con l'anello della batteria e il
+  giorno come sulla Home (`AccentNow`: due widget scritti lì, senza lastra); il vetro, una `Window` di 128 dp con «Cerca» e
+  il dock con quattro icone dell'utente, piatte sul suo vetro (`GlassNow`): i cursori dicono ai due vetri un altro vetro, e
+  non nasce nessuno shader. Con «Segui il telefono» acceso sotto c'è `Segments` «Di giorno · Di notte»: tutta la pagina si
+  veste del tema di quella metà, che è quello che si sceglie. È uno stato della pagina (`HomeState.half`, letto da
+  `HomeState.dark` in `Root` al posto della modalità del telefono, con test), non un'impostazione: chiusa Aspetto (con
+  «Chiudi», Indietro, il tasto Home, Licenze o Misure) conta subito la modalità del telefono, e `LookScreen` lo dimentica
+  quando se ne va. I due temi scelti hanno accanto al nome un sole e una luna (`Glyph.Sun`, `Glyph.Moon`, 14 dp, linea
+  1,8), che TalkBack dice; la scheda "Su tutto il telefono" confronta la modalità del telefono col tema vero di quella
+  modalità, non con quello che la pagina mostra. Quello che si tocca una volta o mai sta
   in un gruppo chiuso (`Fold`, `ui/Fold.kt`), che accanto al titolo può dire com'è messo ("Come il tema"), o sotto, dove coi
   caratteri grandi non ci stanno tutti e due. La sua freccia è una sola anche in "Dalle tue app" (`FoldArrow`), e quello che
   ha accanto finisce 10 dp prima (`FoldGap`). Il titolo sta a metà di una riga alta 56 dp, e quello che si apre comincia dove
