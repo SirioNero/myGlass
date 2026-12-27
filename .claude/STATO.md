@@ -1,6 +1,6 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 27 dicembre 2026, 20:35 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
+Riscritto il 27 dicembre 2026, 20:55 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
 fino alla 0.7 è in questo file a e151306c).
 
 ## Da dove si riparte
@@ -33,25 +33,26 @@ uno a uno, finiti e riletti, in quest'ordine: finish-0.8, live-look, welcome, no
 tre `polish-…`. Il coordinatore ha già riletto tutta l'app di `finish-0.8`, `live-look`, `welcome`, `now-playing`, `agenda-widget` e `polish-search`, e di `polish-apps`
 tutto fino a b635b7f3; di `dots`, `search-players` e `agenda` chi ascolta, cosa si tiene, cosa esce e le schede: fin lì vanno bene.
 
-**`try/v0.8.0-next` è la prova dell'unione** (4e71b015): `main` più tutti gli undici rami, coi conflitti risolti; compila e i suoi test sono verdi (Build 52164673675 a 38dfe7c7;
-4e71b015 provato nel banco, 1312 test). Le scelte fatte nelle unioni: la mezza giornata che Aspetto mostra vale solo in Aspetto, il benvenuto ha quella del telefono; l'accento di un tema
+**`try/v0.8.0-next` è la prova dell'unione** (86e59d4a): `main` più tutti gli undici rami, `feature/last-checks` e `docs/readme-0.8` fin dove sono arrivati, coi conflitti risolti; compila e i suoi test sono
+verdi (Build 52164673675 a 38dfe7c7; 906c6e5b provato nel banco, 1312 test). Le scelte fatte nelle unioni: la mezza giornata che Aspetto mostra vale solo in Aspetto, il benvenuto ha quella del telefono; l'accento di un tema
 acceso dalla foto vince su quello girato (`home/Stands.kt`); una cosa della Home dice le notifiche o cosa suona, mai tutte e due; nell'app amica il lettore da cui si cerca è
 `Records` e quello che suona è `Player`; `notices_label` nomina messaggi, pallini, cosa suona; il PIN dello spazio privato si scrive coi tasti di una tastiera (`write_pin`), come in
 `main`. Quando un ramo va avanti si unisce ancora lì, e poi in `main` si rifà lo stesso.
 
-**I pezzi insieme**, dalle 20:02: tre lettori leggono l'unione come un'app sola. Quello della Home e quello della ricerca hanno finito: niente che blocca; da correggere i pallini che mancano nella finestra Icone di
-Aspetto, le righe degli impegni che non aspettano il mezzo secondo (`Arrivals`), «Cerca … in:» e le canzoni che spostano righe credute ferme. `feature/last-app` corregge quello che trovano e i punti 16 e 18 di
+**I pezzi insieme**, dalle 20:02: tre lettori leggono l'unione come un'app sola. Hanno finito: niente che blocca, l'aggiornamento e le copie tornano; da correggere i pallini che mancano nella finestra Icone di
+Aspetto, le righe degli impegni che non aspettano il mezzo secondo (`Arrivals`), «Cerca … in:» e le canzoni che spostano righe credute ferme, e qualche frase di note e pagine rimasta indietro. `feature/last-app` corregge quello che trovano e i punti 16 e 18 di
 `release-0.8.md`, `feature/last-checks` fa il punto 17, `docs/readme-0.8` il README e `docs/releases/v0.8.0.md` (già scritti, da rileggere). Dalle 20:31 tre occhi guardano i pezzi nuovi **uno accanto all'altro** (la
 Home; la ricerca e l'elenco; chi lo usa la prima volta): quello che trovano va in un ultimo giro. La prima corsa intera dell'unione, per vedere presto cosa si rompe solo insieme: `try/v0.8.0-whole` (i controlli della
-release, Android 15, 52164688955) e `try/v0.8.0-seen` (le foto, 52164690900), tutte e due a 38dfe7c7. Quella che decide si rifà alla fine, con Android 15 e 17.
+release, Android 15, 52168107763, a 906c6e5b) e `try/v0.8.0-seen` (le foto, 52164690900, a 38dfe7c7). Quella che decide si rifà alla fine, con Android 15 e 17. Nessun'altra squadra fa corse intere (`comune.md`).
 
-**Per chiudere**: tutto in `try/v0.8.0-next`; la corsa intera verde e guardata dal direttore artistico; quel commit in `main` (un'unione sola: quello che si è provato è quello che entra); l'elenco di F-Droid rifatto (corsa
-52166279654, ramo `ci/fdroid-list`: si copia com'è scritto in `ricerca-scaricare.md`); `versionName` 0.8.0 su `release/v0.8.0`; Release a mano; il link all'utente.
+**Per chiudere**: tutto in `try/v0.8.0-next`; la corsa intera verde e guardata dal direttore artistico; quel commit in `main` (un'unione sola: quello che si è provato è quello che entra); l'elenco di F-Droid rifatto (alle 20:34 era
+lo stesso che c'è già, del 26 dicembre: si richiede un'ultima volta prima della Release); `versionName` 0.8.0 su `release/v0.8.0`; Release a mano; il link all'utente.
 
 ### La 0.9.0
 
 L'utente, il 27 dicembre alle 19:12 UTC: quello che scrive diventa una nota o un impegno. Il piano e la strada consigliata (le note in Home Assistant con Plancia, gli
-impegni nell'app calendario) sono in `compiti/release-0.9.md`. Dalle 19:50 si preparano le fondamenta, che non usano le macchine: il disegno, il giorno e l'ora scritti a parole
+impegni nell'app calendario) sono in `compiti/release-0.9.md`; il disegno, fatto, in `compiti/design-0.9.md` (mandato all'utente alle 20:46 UTC: quello che ne dice vale più di quello che c'è scritto). Dalle 19:50 si
+preparano le altre fondamenta, che non usano le macchine: il giorno e l'ora scritti a parole
 (`feature/written-dates`), la porta di Plancia che scrive (`claude/myglass-note` in quel repository, `docs/notes-pact` qui). Le righe nella ricerca, quando la 0.8.0 è unita.
 
 ## Come si lavora
