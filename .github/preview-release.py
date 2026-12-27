@@ -8206,7 +8206,8 @@ def playing_asked():
         raise Wrong("the question speaks of what may be in the way before anybody was asked")
     for _ in range(2):
         tap(GO_ON)
-        if until(lambda: front() == "com.android.settings", 20):
+        # Until it is seen: a step back that comes before it is still myGlass's, and closes the question.
+        if until(lambda: views(resource_id="com.android.settings:id/switchWidget"), 20):
             break
     else:
         raise Wrong(f"Continua opened {front()}, and not Android's page about the notifications")
