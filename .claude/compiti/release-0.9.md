@@ -48,6 +48,8 @@ scrivere) può venire dopo, per la stessa porta.
 
 ## I pezzi
 
+Il disegno delle righe e della scelta è in `design-0.9.md`, coi bozzetti sul ramo `design/0.9`.
+
 | Pezzo | Dove | Note |
 |---|---|---|
 | Le due righe nella ricerca, e la riga che dice com'è andata | `search/`, `ui/SearchScreen.kt` | prima il direttore artistico le disegna: dove stanno, con che segno, quando compaiono («Nuovo impegno» solo se c'è un giorno o un'ora) |
