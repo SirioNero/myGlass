@@ -58,6 +58,17 @@ Il disegno delle righe e della scelta è in `design-0.9.md`, coi bozzetti sul ra
 | La porta di Plancia | `docs/SOURCES.md`, `door/` in Plancia | `lists` (id e nome) e `note` (elenco, testo, descrizione, scadenza); il numero del patto |
 | Le prove | l'app amica fa la casa, un'app di note e un calendario | `prove.md` |
 
+## Deciso mentre si fa
+
+- **«venerdì prossimo» è il primo venerdì dopo oggi**, anche se è domani: lo dice la Crusca («giovedì prossimo», detto di mercoledì, è il giorno dopo:
+  accademiadellacrusca.it/it/consulenza/prossimo-con-unità-temporali/132). «Venerdì della prossima settimana» è quello della settimana dopo. In inglese
+  «next Friday» resta quello della settimana dopo: lì «this» e «next» si distinguono. `feature/written-dates` (3d6a2301) fa ancora il contrario in
+  italiano: si corregge prima di fare la riga.
+- La riga dice sempre il giorno e l'ora che ha capito, col nome del giorno: chi intendeva un altro lo vede prima di toccare.
+- «Nuovo impegno» non compare quando quello che è scritto è tutto il nome di qualcosa di trovato (un'app, una canzone, un contatto): «Saturday in the
+  Park» è una canzone.
+- La porta di Plancia sa dire «forse scritta» (`sent`: la casa non ha risposto in tempo): nel disegno manca, e si disegna prima di fare la riga.
+
 ## Da vedere anche per la 0.9
 
 Quello che la 0.8.0 lascia: in fondo a `release-0.8.md` e in `difetti.md`.
