@@ -1,0 +1,63 @@
+# Verso la 0.9.0 (dal 27 dicembre 2026)
+
+## Cosa ha chiesto l'utente
+
+Il 27 dicembre, alle 19:12 UTC: «Per la 0.9. Quello che scrivo può tramutarsi in una nota o appuntamento del calendario (questo se non è già
+previsto sulla 0.8). Da quale app meglio partire per le note? Deve essere qualcosa di sincronizzabile.. Oppure se semplicemente HA lo
+permette la scrive lì grazie a Plancia».
+
+Nella 0.8.0 gli impegni si leggono soltanto: scriverli è di questa.
+
+## La strada consigliata all'utente
+
+Finché non dice altro si va così.
+
+### Una nota: in Home Assistant, con Plancia
+
+Home Assistant ha gli elenchi di cose da fare (`todo`), che si vedono da ogni telefono e computer che apre la sua casa: è già sincronizzato, e non
+serve un'altra app né un altro account. `todo.add_item` aggiunge una voce, con descrizione e scadenza dove l'elenco le sa tenere
+(home-assistant.io/actions/todo.add_item). Gli elenchi vengono da «Elenco locale» (`local_todo`: se ne fa uno chiamato «Note»), dalla lista della
+spesa, da CalDAV (Nextcloud) e da altri. Una voce è una riga con una descrizione: per appunti lunghi non è un quaderno.
+
+Serve un pezzo in Plancia (`door/`): l'utente lo unisce lui, perché ogni push sul suo `main` pubblica.
+
+### Un quaderno vero: l'app di note del telefono
+
+Chi vuole appunti lunghi sceglie l'app una volta, nella pagina Ricerca, e il testo le arriva come quando si condivide (`ACTION_SEND`, `text/plain`), o
+con `ACTION_CREATE_NOTE` a chi ha il ruolo delle note (Android 14; il testo in `EXTRA_TEXT`: developer.android.com/guide/components/intents-common).
+Aperte, su F-Droid e sincronizzate: **Notesnook** (cifrata, col suo servizio gratuito: niente da preparare) e **Joplin** (cifrata, con Nextcloud,
+WebDAV, Dropbox, OneDrive). Da provare davvero prima di dirlo all'utente: che tutte e due prendano un testo condiviso e ne facciano una nota.
+
+### Un impegno: l'app calendario del telefono
+
+`Intent.ACTION_INSERT` su `CalendarContract.Events.CONTENT_URI` apre la pagina di un impegno nuovo già riempita: titolo, inizio, fine, tutto il giorno,
+luogo, ripetizione. La persona guarda, sceglie il calendario e salva: si sincronizza come quel calendario. **Nessun permesso**
+(developer.android.com/identity/providers/calendar-provider: «doesn't even need to have the WRITE_CALENDAR permission»). Scriverlo senza far vedere
+quella pagina vorrebbe `WRITE_CALENDAR`, che l'utente non ha dato. Il calendario di Home Assistant (`calendar.create_event`, dove l'integrazione sa
+scrivere) può venire dopo, per la stessa porta.
+
+## Le regole
+
+- Quello che si scrive esce **solo con un tocco sulla riga che dice dove va**: come per il web e per le app di musica. Oggi il patto dice «What is typed
+  stays in myGlass» e il README «What you type never reaches Plancia»: si cambiano tutti e due, con questa eccezione detta chiara.
+- Mai nel log, mai su disco, in una copia, in un'altra app oltre a quella toccata.
+- «Scritta» si dice solo quando chi la riceve ha risposto di sì. Casa irraggiungibile: si dice, il testo resta nel campo, e niente si riprova da solo.
+- In Plancia un interruttore suo, spento di partenza («myGlass può scrivere nei tuoi elenchi»); chi chiama si controlla a ogni chiamata, come adesso; un
+  testo ha una lunghezza massima; una alla volta; niente nel log. Si scrive solo negli elenchi che Home Assistant dice di saper riempire (`supported_features`).
+- Un tocco solo, e si può tornare indietro: «Annulla» toglie la voce appena scritta (`todo.remove_item`).
+
+## I pezzi
+
+Il disegno delle righe e della scelta è in `design-0.9.md`, coi bozzetti sul ramo `design/0.9`.
+
+| Pezzo | Dove | Note |
+|---|---|---|
+| Le due righe nella ricerca, e la riga che dice com'è andata | `search/`, `ui/SearchScreen.kt` | prima il direttore artistico le disegna: dove stanno, con che segno, quando compaiono («Nuovo impegno» solo se c'è un giorno o un'ora) |
+| Il giorno e l'ora scritti a parole | Kotlin puro con test, accanto a `search/Days.kt` della 0.8 | «dentista martedì alle 15», «cena sabato 20:30», «12 gennaio ferie», «riunione domani dalle 9 alle 10», nelle due lingue; quello che resta è il titolo |
+| Dove vanno le note | la pagina Ricerca | un elenco di casa, un'app del telefono, o niente |
+| La porta di Plancia | `docs/SOURCES.md`, `door/` in Plancia | `lists` (id e nome) e `note` (elenco, testo, descrizione, scadenza); il numero del patto |
+| Le prove | l'app amica fa la casa, un'app di note e un calendario | `prove.md` |
+
+## Da vedere anche per la 0.9
+
+Quello che la 0.8.0 lascia: in fondo a `release-0.8.md` e in `difetti.md`.
