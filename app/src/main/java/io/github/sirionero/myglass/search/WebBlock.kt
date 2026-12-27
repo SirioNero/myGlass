@@ -308,7 +308,8 @@ internal fun WebRow(
 
 /**
  * The place of a picture, there from the first frame: empty, with its thread, until the picture comes, and then it comes in.
- * One that did not come is its [mark] in that place, a sheet of paper as a rule, and nothing moves.
+ * One that did not come is its [mark] on the ground of a tile, a sheet of paper as a rule, as where there was none to come: the
+ * thread is for a picture, and for its place. As large, and as round: nothing moves.
  */
 @Composable
 internal fun Frame(url: String, side: Dp, pictures: Map<String, ImageBitmap?>, mark: Mark = Mark.Paper) {
@@ -317,14 +318,15 @@ internal fun Frame(url: String, side: Dp, pictures: Map<String, ImageBitmap?>, m
     val image = pictures[url]
     val shown = remember(url) { Animatable(if (image != null) 1f else 0f) }
     LaunchedEffect(image) { if (image != null) shown.animateTo(1f, tween(Motion.STAND)) else shown.snapTo(0f) }
+    val lost = image == null && url in pictures
     Box(
         Modifier
             .size(side)
             .clip(shape)
             .drawBehind { image?.let { drawImage(it, dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()), alpha = shown.value) } }
-            .border(1.dp, theme.ink.copy(alpha = 0.12f), shape),
+            .then(if (lost) Modifier.background(theme.hint) else Modifier.border(1.dp, theme.ink.copy(alpha = 0.12f), shape)),
         Alignment.Center,
-    ) { if (image == null && url in pictures) MarkIcon(mark, theme.ink) }
+    ) { if (lost) MarkIcon(mark, theme.ink) }
 }
 
 /**

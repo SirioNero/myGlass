@@ -82,8 +82,9 @@
   di una casa su due.
 - Campo e riquadro sono lo stesso vetro, quello su cui si legge (`readable`): del tema, o il velo della Home. Sono
   larghi quanto il dock (`FIELD_SIDE`), e quello che hanno dentro comincia dove cominciano le icone. Dentro non c'è altro
-  vetro: l'icona di un'app, nella riga di una sua azione, lì è piatta. Quello che sta su una tessera (i segni, le iniziali,
-  i tasti di una riga) ce l'ha del grigio del tema, `Theme.hint`.
+  vetro: l'icona di un'app, nella riga di una sua azione, lì è piatta. Quello che sta su una tessera (i segni, i tasti di
+  una riga, i nomi di «Cerca … in:», che sotto il dito hanno l'inchiostro al 14%) ce l'ha del grigio del tema,
+  `Theme.hint`; le iniziali di chi non ha una foto, persona o conversazione, un colore suo (`FaceTint.kt`).
 - Il menu di un contatto, di un file o di un'app da scaricare comincia dove comincia la riga tenuta, e non è più largo di
   lei. La riga resta accesa finché il menu c'è (`Searching.holds`), e si vede: la lastra ha un buco grande quanto lei, con i
   suoi angoli tondi (`MenuCard` con `round`), come il widget della Home. È lei, e non una copia come quella che di un'app
@@ -182,7 +183,9 @@
   chiede (`pictureBy` in `apps/Pin.kt`): Android la leggerebbe intera qui dentro, 576 MB per una di 12.000 × 12.000 punti
   (visto nell'emulatore), e la sua app saprebbe che la sua riga è sullo schermo mentre qualcuno scrive. Signal, Telegram e
   Messaggi non fanno così (letto nei loro sorgenti). Al suo posto ci sono le iniziali, solo di parole che cominciano con
-  una lettera (`initials` in `Names.kt`): chi si chiama come un numero di telefono ha un segno.
+  una lettera (`initials` in `Names.kt`): chi si chiama come un numero di telefono ha un segno. Sono disegnate come quelle di
+  un contatto, su un colore suo (`TintedInitials`, `FaceTint.kt`), e così il segno: la chiave è l'app con l'id della
+  scorciatoia, che restano se il nome cambia.
 - Dentro le app di musica (`MusicApps.kt`, `PlayerLink.kt`, `PlayerCovers.kt`, `PlayerBlock.kt`; le regole in `Players.kt`,
   pura, con test): sono quelle che per Android hanno il servizio `android.media.browse.MediaBrowserService`, aperto a tutti,
   firmate da un certificato solo e che si possono aprire, con la schermata che cerca l'elenco delle app (`offered`): Android
@@ -204,6 +207,13 @@
     un titolo (`sendable`): tre lettere, 40 segni e cinque parole al più, e niente conti, numeri di telefono, mail, indirizzi,
     numeri di più di sei cifre o codici di lettere e cifre. Vai non la tocca. Un nome conta un tocco solo se è fermo da un
     momento, come la riga del web (`Knock`).
+  - Finché nessuna è accesa, chi cerca una canzone lo sa dalle proposte: per ultima «Cerca anche nelle app di musica», sotto
+    «Le scegli nella pagina Ricerca», col segno della nota. C'è solo se un'app si lascia cercare (non ha detto di no:
+    `mayOfferPlayers` in `Players.kt`), se le parole possono andare a un'app (`sendable`), e se le altre proposte le lasciano
+    posto: due al più, e non lo toglie a nessuna (`playersOffered` in `Groups.kt`, con test). Il tocco apre la pagina con
+    "Dentro le app di musica" in vista (`Searching.show(players = true)`): a nessuna app arriva niente, e la scelta resta a un
+    dito, lì. La X non la propone più: tra i posti da non proporre (`Choices.quiet`) c'è `Players`, che non è il nome di
+    nessun gruppo.
   - Il tocco apre un collegamento su un thread suo, con un `Looper` suo: lì `androidx.media` legge quello che l'app manda, e
     con quella di una ricerca non si ripara da niente (una classe che non conosce, una lista d'altro). Un'eccezione finisce
     il collegamento, mai la Home. 2 secondi per entrare e 3 per rispondere, poi si lascia l'app; nei `rootHints`
@@ -223,7 +233,8 @@
     (`ownCover`: l'indirizzo non conta, un'authority con `@` o `:` no), mai dalla rete. Si leggono con un collegamento che
     Android non tiene (`acquireUnstableContentProviderClient`: se l'altra app cade, myGlass resta), una alla volta per app,
     su thread loro; a 1,5 secondi si chiude tutto, e il resto di quella risposta non si legge. Al più 4 MB e 4096 punti di
-    lato, decodificate alla misura della riga, in memoria finché c'è la risposta.
+    lato, decodificate alla misura della riga, in memoria finché c'è la risposta. Mentre arriva il suo posto ha il filo; una
+    che non arriva è la nota sulla tessera, come quella di una canzone senza copertina (`Frame`, `ricerca-web.md`).
   - Per R8 le classi che passano da un'app all'altra tengono il loro nome (`app/proguard-rules.pro`: la libreria non ha
     regole sue), e `Log.i` con un errore in fondo si toglie: `MediaBrowserCompat` lo usa per scrivere le parole cercate
     quando l'altra app muore, e myGlass non lo usa (`SearchPlayersTest`). Nel debug, in quel caso, resta. Lo provano

@@ -147,3 +147,10 @@ internal fun playerLine(app: String, chosen: Set<String>, granted: List<Signed>)
     granted.any { it.app == app } -> PlayerLine.On
     else -> PlayerLine.Copied
 }
+
+/**
+ * Whether the results may offer the music apps: one of those [there], by their packages, lets itself be searched (it has not
+ * [refused]), and none is on yet, by what is [chosen] and was [granted]. Only the page of the search turns one on, with a finger.
+ */
+internal fun mayOfferPlayers(there: List<String>, chosen: Set<String>, granted: List<Signed>, refused: Set<String>): Boolean =
+    there.any { it !in refused } && there.none { playerLine(it, chosen, granted) == PlayerLine.On }

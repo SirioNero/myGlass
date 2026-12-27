@@ -5907,7 +5907,7 @@ WEB_SILENT, WEB_NO_WAY, WEB_NOTHING = "Il web non risponde", "Il telefono non ar
 MOUNTAIN = "Monte Bianco"
 # What the results offer at their end, under the block: rows that are not of the web.
 OFFERED = ("Cerca anche nei contatti", "Cerca anche tra file e musica", "Cerca anche nei file", "Cerca anche negli SMS",
-           "Cerca anche tra le notifiche", "Cerca anche in casa")
+           "Cerca anche tra le notifiche", "Cerca anche in casa", "Cerca anche nelle app di musica")
 # The map of the apps that dumpsys netstats prints: the line over its rows, and the one it has in their place when it has none.
 UID_STATS, NO_UID_STATS = "uid rxBytes rxPackets txBytes txPackets", "mAppUidStatsMap is empty"
 

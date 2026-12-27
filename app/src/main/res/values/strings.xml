@@ -162,6 +162,8 @@
     <string name="find_also_events">Search the events too</string>
     <string name="find_also_sms">Search the text messages too</string>
     <string name="find_also_notices">Search the notifications too</string>
+    <string name="find_also_players">Search the music apps too</string>
+    <string name="find_also_players_where">You choose them on the Search settings page</string>
     <string name="find_allow_page">Allow it on Android’s page</string>
     <string name="find_allow_window">Android asks you first</string>
     <string name="find_allow_sms">Android will say “send and view”: myGlass only reads them</string>
