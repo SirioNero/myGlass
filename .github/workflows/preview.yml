@@ -433,12 +433,23 @@ jobs:
           fi
           echo "The script passed."
 
+      # In the artifact the results are in a folder of the group's name. download-artifact puts each artifact that its
+      # pattern finds in a folder of the artifact's name, but the only one right where it is asked (from version 5 on):
+      # a run of one group published nothing of it (27 December 2026).
+      - name: The results, in a folder of the group's name
+        if: always()
+        env:
+          GROUP: ${{ matrix.group }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/results"
+          if [ -d previews ]; then mv previews "$RUNNER_TEMP/results/$GROUP"; fi
+
       # What there is, however the group ended: publish puts it with that of the others.
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:
           name: results-${{ matrix.group }}
-          path: previews
+          path: ${{ runner.temp }}/results
           overwrite: true
           retention-days: 1
 
@@ -461,12 +472,13 @@ jobs:
           name: built
           path: ${{ runner.temp }}/built
 
-      # Each in a folder of its name: results-<group>.
+      # All in the same place, each group in the folder of its name that its artifact has: so also the only one.
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         continue-on-error: true
         with:
           pattern: results-*
           path: ${{ runner.temp }}/results
+          merge-multiple: true
 
       - name: Publish to ci/preview-<branch>
         env:
@@ -481,7 +493,7 @@ jobs:
           mkdir -p "$out"
           names=$(jq -r 'join(" ")' <<< "${ASKED:-[]}")
           for name in $names; do
-            if [ -d "$RUNNER_TEMP/results/results-$name" ]; then mv "$RUNNER_TEMP/results/results-$name" "$out/$name"; fi
+            if [ -d "$RUNNER_TEMP/results/$name" ]; then mv "$RUNNER_TEMP/results/$name" "$out/$name"; fi
           done
           whole=yes
           if [ "$VARIANT" = release ]; then
