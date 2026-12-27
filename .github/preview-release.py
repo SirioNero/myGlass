@@ -8454,7 +8454,8 @@ def playing_asked():
         raise Wrong("the question speaks of what may be in the way before anybody was asked")
     for _ in range(2):
         tap(GO_ON)
-        if until(lambda: front() == "com.android.settings", 20):
+        # Until it is seen: a step back that comes before it is still myGlass's, and closes the question.
+        if until(lambda: views(resource_id="com.android.settings:id/switchWidget"), 20):
             break
     else:
         raise Wrong(f"Continua opened {front()}, and not Android's page about the notifications")
@@ -8565,15 +8566,16 @@ def playing_spoiled():
         long = lambda: [name for names, _ in screen() for name in names if name.startswith(f"{PLAYING}: {TRAIN} {TRAIN}")]
         if not on_screen(long, 25):
             raise Wrong(f"of a song of ten thousand letters the widget says nothing. On the screen: {words()}")
-        if len(long()[0]) > 400:
-            raise Wrong(f"of a song of ten thousand letters the widget says {len(long()[0])} of them")
+        letters = len(long()[0])
+        if letters > 400:
+            raise Wrong(f"of a song of ten thousand letters the widget says {letters} of them")
         picture("playing-song-endless")
         friend_plays("nameless")
         shows_playing(f"{NOTHING_PLAYS}, Friend", "with an app that says neither what it plays nor who plays it,")
     finally:
         adb("shell", "settings delete global hidden_api_policy")
         friend_plays("song")
-    return f"of ten thousand letters it says {len(long()[0]) if long() else 'fewer'}"
+    return f"of ten thousand letters it says {letters}"
 
 
 def drawn_frames():

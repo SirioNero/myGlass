@@ -358,6 +358,12 @@ class PlayingLayoutTest {
         val own = Base(ground = Ground.Glass)
         assertEquals(Offset(16f, 16f), own.playing(all, Size(361f, 215f), Stand(), phone = 1f).at)
         assertEquals(329f, own.playing(all, Size(361f, 215f), Stand(), phone = 1f).layout.wide)
+        // Over a photo that glass is made of the veil of the Home, which is a pane that came: it is as far from its edge as before.
+        for (ground in listOf(Ground.Glass, Ground.Colour)) {
+            val veiled = Base(ground = ground).playing(all, Size(361f, 215f), Stand(came = true, inked = true), phone = 1f)
+            assertEquals("$ground", Offset(16f, 16f), veiled.at)
+            assertEquals("$ground", listOf(329f, 183f, 1f), veiled.layout.run { listOf(wide, high, letters) })
+        }
         assertEquals(Offset(8f, 8f), own.playing(all, Size(361f, 215f), Stand(bare = true), phone = 1f).at)
     }
 
