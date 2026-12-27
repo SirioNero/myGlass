@@ -98,3 +98,16 @@
     Plancia 0.1.38, che ha la porta di prima, senza stanze né persone, la ricerca resta com'era: una riga per ogni cosa, nessuna
     plancia, nessuno di casa (lo prova `house-before`, con l'amica fatta come lei). Una Plancia più vecchia non ha la porta, e
     la pagina "Ricerca" dice «Casa: aggiorna Plancia».
+  - Le note (`notes`, `lists`, `note`, `unnote` del patto): una fonte può avere degli elenchi, per Plancia quelli di Home
+    Assistant, e scriverci la riga che si è scritta nella ricerca. **Esce solo il testo di quella riga, solo col tocco sulla
+    riga che dice in quale elenco va, e solo verso quell'elenco**: mai mentre si scrive, mai con Vai, mai di nuovo da sé, mai
+    nel log, su disco, in una copia o a un'altra app. «Scritta» solo quando la fonte l'ha vista nell'elenco (`done`); con
+    `sent`, o un'attesa finita, non si sa, e la riga lo dice; il testo resta nel campo e decide la persona. La stessa riga
+    nello stesso elenco entro un minuto da un `done` o un `sent` la fonte non la manda (`busy`). «Annulla» c'è solo con un
+    `undo`, che la fonte dà quando può togliere quella voce e nessun'altra, e tiene un minuto: la toglie dall'elenco, non
+    dalla cronologia di Home Assistant, che la segna come ogni azione e la tiene di solito 10 giorni; myGlass dice
+    «dall'elenco», e non promette altro. Quante lettere al più lo dice `lists` (`longest`, 200 con Plancia), contate come
+    `trim().length` da tutte e due. Il `title` di `note` è il nome che `lists` ha dato, uguale, mai quello accorciato per lo
+    schermo: la fonte lo confronta col nome di adesso, e se no ogni nota tornerebbe `changed`, si richiederebbero gli
+    elenchi e si ricomincerebbe. myGlass non le ha ancora; la porta di Plancia che le fa è sul ramo `claude/myglass-note`
+    del suo repository, e la unisce l'utente.
