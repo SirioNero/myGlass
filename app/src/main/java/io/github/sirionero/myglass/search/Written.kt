@@ -318,6 +318,9 @@ private val EVENING_WORDS = (
     ).split(' ').toHashSet()
 private val MORNING_WORDS = setOf("colazione", "breakfast")
 
+/** What says that the number after it is a price or a version, and no hour: «costa 12.50», «versione 2.15». */
+private val PRICED = setOf("costa", "costano", "costo", "prezzo", "price", "cost", "costs", "versione", "version", "ver", "release")
+
 /** What leaves early: of these, an hour from 4 to 7 with nothing else is of the morning («volo alle 6», «alarm at 5»). */
 private val EARLY_WORDS = setOf("volo", "treno", "partenza", "sveglia", "flight", "train", "alarm")
 
@@ -539,6 +542,9 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
     val taken = BooleanArray(t.size)
     private val heard = Heard()
 
+    /** Whether the words leave early, «treno», «volo»: then «7.10» is an hour. */
+    private val leaves = t.any { it.kind == Shape.Word && it.plain in EARLY_WORDS }
+
     /** The first piece after the last hour that was read: «3pm tue», «06:40 sat». */
     private var hourEnd = -1
 
@@ -684,7 +690,8 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
             days += WEEKDAYS[word(at)] ?: break
             k = at + 1
         }
-        if (number(k) != null || monthAt(k) != null || wordIn(k, OF_WORDS) || wordIn(k, ONE_DAY)) return null
+        // «il lunedì 18» is one Monday; «il giovedì 16:30» every one, at that hour
+        if ((number(k) != null && clock(k, cued = false) == null) || monthAt(k) != null || wordIn(k, OF_WORDS) || wordIn(k, ONE_DAY)) return null
         val part = partAfterDay(k)
         val bits = mutableListOf<Bit>(Again(Repeat(ChronoUnit.WEEKS, days = days)))
         part?.let { bits += InPart(it.value) }
@@ -1049,8 +1056,8 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
                     if (g[0].length > 2 || g[1].length != 2) return null
                     // «John 3:16» is a verse
                     if (sign == ':' && !cued && g[0].length < 2 && g[1].toInt() % 5 != 0) return null
-                    // «15.30» and «9.30» are hours; «3.50» and «1.99» are prices
-                    if (sign == '.' && !cued && (sign(j - 1) in MONEY || g[1].toInt() % (if (g[0].length < 2) 15 else 5) != 0)) return null
+                    // «15.30» and «9.30» are hours; «3.50» and «1.99» are prices, and so are «costa 12.50», «versione 2.15»; «treno 7.10» is one
+                    if (sign == '.' && !cued && (sign(j - 1) in MONEY || wordIn(j - 1, PRICED) || g[1].toInt() % (if (g[0].length < 2 && !leaves) 15 else 5) != 0)) return null
                     c = clockOf(g[0], g[1]) ?: return null
                     formed = true
                     minutes = true
@@ -1335,6 +1342,10 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
     private fun dateAt(j: Int, articled: Boolean, between: Boolean, led: Boolean = false): DayRead? {
         if (isWord(j, "primo") || isWord(j, "first")) {
             ofTheMonth(j + 1)?.let { return DayRead(Day.OfMonth(1), it) }
+            // «affitto il primo», «pay rent on the first»: of the month, where nothing after it says that it is the first of something else
+            if (articled && (j + 1 == t.size || wordIn(j + 1, AFTER_A_DAY) || wordIn(j + 1, PARTS) || sign(j + 1) in setOf(",", ".", ";", "!", "?"))) {
+                return DayRead(Day.OfMonth(1), j + 1)
+            }
             val month = monthAt(if (wordIn(j + 1, OF)) j + 2 else j + 1) ?: return null
             val year = yearAt(month.next)
             return DayRead(Day.OfMonth(1, month.value, year?.value), year?.next ?: month.next)
@@ -1731,6 +1742,17 @@ private fun Day.lastFrom(first: LocalDate, today: LocalDate): LocalDate? = when 
     }?.takeIf { weekday == null || it.dayOfWeek == weekday }
 }
 
+/** The last day up to [today] that a day of a month with no year can be: of this month or year, or of one before. */
+private fun Day.OfMonth.latest(today: LocalDate): LocalDate? {
+    val yearly = month != null
+    var at = if (month != null) YearMonth.of(today.year, month) else YearMonth.from(today)
+    repeat(if (yearly) 9 else 13) {
+        if (day <= at.lengthOfMonth()) at.atDay(day).let { if (!it.isAfter(today)) return it }
+        at = if (yearly) at.minusYears(1) else at.minusMonths(1)
+    }
+    return null
+}
+
 /** The first [day] of a month from [from] on, of the months that have it: «il 31» in April is the 31st of May. */
 private fun nextOfMonth(day: Int, from: LocalDate): LocalDate? {
     var month = YearMonth.from(from)
@@ -1791,6 +1813,10 @@ private fun Heard.at(title: String, hint: Part?, early: Boolean, now: ZonedDateT
     }
     // «tra 99 anni»: no further than a year that is written can be
     if (date.year > today.year + 10) return null
+    // «ferie dal 28 dicembre al 6 gennaio» on the 30th: the days that go on are those that began, not those of next year
+    if (last != null && spec is Day.OfMonth && spec.year == null) {
+        spec.latest(today)?.let { began -> if (last.lastFrom(began, today)?.isBefore(today) == false) date = began }
+    }
     var minutes = 0
     if (start != null) {
         val readings = start.readings(part, hint, today = date == today, both = spec == Day.After(0), early = early)

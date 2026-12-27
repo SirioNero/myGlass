@@ -44,7 +44,7 @@
   italiano con la maiuscola, dopo l'inizio, è un nome: «cena con Gio alle 20», «dinner with Dom at 8»), con «prossimo», «questo», «della prossima settimana», «la
   settimana prossima», «next», «this», «Monday next week», «the following week», e prima del giorno «la prossima settimana
   martedì», «next week on Tuesday»; «il 12», «the 12th», «12 gennaio», «12 gen», «January 12», «12th of January», «primo maggio», «1° maggio»,
-  «May first», «il primo del mese», «il giorno 15»; in cifre «12/1», «12/1/2027», «12.1.27», «2027-01-12», e accanto a un'ora
+  «May first», «il primo del mese», «il primo» («affitto il primo»; non «il primo piatto»), «il giorno 15»; in cifre «12/1», «12/1/2027», «12.1.27», «2027-01-12», e accanto a un'ora
   «24.02», «24-02», «3.5.» («dentista 24.02 9:30»; da soli sono un prezzo, una versione); «tra tre giorni», «in a week», «tra un mese».
 - Ore: «alle 15», «15:30», «15.30», «ore 15», «h 15», «alle tre», «all'una», «alle 8 e mezza», «alle 7 meno un quarto», «4 e tre
   quarti», «9 e venti», «alle 8 di sera», «3 del pomeriggio», «mezzogiorno», «mezzanotte», «verso le», «intorno alle», «in punto»,
@@ -54,7 +54,8 @@
   3», «da lunedì a venerdì». Quanto dura: «per due ore», «per 90 minuti», «per 1h30», «for an hour and a half», «per due
   settimane da lunedì». Da adesso: «tra due ore», «fra 10 minuti», «tra mezz'ora», «in half an hour». «tutto il giorno», «all day».
 - Ripetizioni: «ogni lunedì», «ogni lunedì e giovedì», «tutti i martedì», «tutte le domeniche», «il lunedì» e «il martedì e il
-  giovedì» (in italiano è un'abitudine; non «il lunedì 18», «il lunedì di Pasqua», «il lunedì dopo»), «ogni giorno», «ogni due
+  giovedì» (in italiano è un'abitudine, anche con un'ora: «il giovedì 16:30»; non «il lunedì 18», «il lunedì di Pasqua», «il
+  lunedì dopo»), «ogni giorno», «ogni due
   settimane», «ogni 3 giorni», «il 5 di ogni mese», «ogni anno il 3 marzo», «ogni mattina», «every Friday», «on Mondays», «every
   other week», «daily», «weekly», «monthly».
 
@@ -83,7 +84,8 @@
   dice la Crusca; la riga dice il giorno, e chi voleva l'altro lo vede). «della prossima settimana» e, in inglese, «next» (lì
   «this» e «next» sono due): quello della settimana dopo, che comincia di lunedì. «questo» è come niente.
 - Un giorno già passato quest'anno è dell'anno dopo («12 gennaio» il 14 è nel 2028); «il 12» passato, del mese dopo; il giorno
-  di oggi con l'ora passata, il prossimo che può essere («il 14 alle 9» alle 10:30 del 14 è il 14 febbraio).
+  di oggi con l'ora passata, il prossimo che può essere («il 14 alle 9» alle 10:30 del 14 è il 14 febbraio). Più giorni già
+  cominciati e non finiti sono quelli («ferie dal 28 dicembre al 6 gennaio» il 30 dicembre cominciano il 28).
 - Il 31 di un mese che non ce l'ha è del primo mese dopo che ce l'ha; il 29 febbraio, del primo anno che ce l'ha. «31 aprile»,
   «30 febbraio», «29/2/2027», «13/13»: niente.
 - Un anno scritto va da quest'anno a dieci anni avanti, se no è un'altra cosa («4 marzo 1943», una nascita): niente. Una data con
@@ -107,8 +109,9 @@
 - Un giorno o un'ora senza titolo («domani», «alle 15», «12 gennaio»): si cerca il giorno. Il titolo deve avere una parola che
   non sia solo di legame né della ricerca degli impegni, un numero o un'emoji.
 - Un numero è un'ora solo con una parola che lo dice («alle», «ore», «at», «@», «dalle», «verso le») o con una forma che lo dice
-  («15:30», «3pm»): senza parola «15.30» solo con l'ora di due cifre o i minuti 00, 15, 30, 45 («3.50» è un prezzo), «3:16» solo
-  con minuti multipli di 5 (è un versetto). Un numero è un giorno solo con «il», «the», un mese, un ordinale.
+  («15:30», «3pm»): senza parola «15.30» solo con l'ora di due cifre o i minuti 00, 15, 30, 45 («3.50» è un prezzo), con un
+  treno o un volo nel testo anche «7.10», dopo «costa», «prezzo», «versione» mai («costa 12.50»); «3:16» solo con minuti multipli
+  di 5 (è un versetto). Un numero è un giorno solo con «il», «the», un mese, un ordinale.
 - Non è né un giorno né un'ora un numero con soldi, conti o misure accanto («100 euro», «3×4», «50%», «il 3 per cento», «15
   minuti di yoga», «1/2 cup», «alle 5 persone»), un telefono, il nome di una strada che è una data in lettere («via 20
   settembre», «piazza 1° maggio»; dopo «via», «piazza», «borgo» un altro giorno è un giorno: «aperitivo in piazza domani»,

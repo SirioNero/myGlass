@@ -145,6 +145,16 @@ class WrittenTest {
     }
 
     @Test
+    fun `days that go on are those that began`() {
+        // On 30 December, the holidays that began on the 28th; those over this year are of the next one.
+        assertEquals("ferie | 2026-12-28..2027-01-06", writtenLine("ferie dal 28 dicembre al 6 gennaio", at = "2026-12-30T10:00"))
+        assertEquals("ferie | 2026-12-28..2027-01-06", writtenLine("ferie dal 28 al 6 gennaio", at = "2026-12-30T10:00"))
+        assertEquals("ferie | 2027-01-10..2027-01-20", writtenLine("ferie dal 10 al 20 gennaio"))
+        assertEquals("ferie | 2027-01-10..2027-01-20", writtenLine("ferie dal 10 al 20"))
+        assertEquals("ferie | 2028-01-01..2028-01-10", writtenLine("ferie dal 1 al 10 gennaio"))
+    }
+
+    @Test
     fun `the 31st of a month without it is of the next month that has it`() {
         assertEquals("affitto | 2027-03-31", writtenLine("affitto il 31", at = "2027-02-03T10:00"))
         assertEquals("affitto | 2027-03-30", writtenLine("affitto il 30", at = "2027-02-03T10:00"))
@@ -386,6 +396,22 @@ class WrittenTest {
         assertEquals("-", writtenLine("ferie dal 3 al 10 agosto ogni anno"))
         // Two ways of repeating can't both be.
         assertEquals("-", writtenLine("yoga ogni lunedì ogni mese"))
+    }
+
+    @Test
+    fun `small readings that were wrong`() {
+        // «il giovedì» with an hour is every Thursday, as with «alle»; with a day of the month, one.
+        assertEquals("lezione | 2027-01-14 16:30 FREQ=WEEKLY;BYDAY=TH", writtenLine("lezione il giovedì 16:30"))
+        assertEquals("lezione | 2027-01-14 16:30 FREQ=WEEKLY;BYDAY=TH", writtenLine("lezione il giovedì alle 16:30"))
+        assertEquals("lezione | 2027-01-18", writtenLine("lezione il lunedì 18"))
+        // «il primo» is of the month, where nothing after it makes it the first of something else.
+        assertEquals("affitto | 2027-02-01", writtenLine("affitto il primo"))
+        assertEquals("pagare | 2027-02-01 10:00", writtenLine("pagare il primo alle 10"))
+        assertEquals("cena il primo piatto | 2027-01-14 20:00", writtenLine("cena il primo piatto alle 20"))
+        // A price, a version; the hour of a train.
+        assertEquals("-", writtenLine("costa 12.50"))
+        assertEquals("-", writtenLine("versione 2.15"))
+        assertEquals("Treno Roma | 2027-01-15 07:10", writtenLine("Treno Roma 7.10 domani"))
     }
 
     @Test
