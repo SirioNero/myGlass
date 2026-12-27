@@ -10390,7 +10390,9 @@ SONGS, NOT_A_SONG = ("Maestrale lento", "Libeccio piano", "Grecale fermo"), "Ven
 PLAYED = "wind-1", "wind-2", "wind-3"
 IN_PLAYER, REFUSES_SAID = f"In {PLAYER_NAME}", "Non si lascia cercare"
 PLAYER_COPIED = "Era accesa nella copia: riaccendila qui"
-PLAYER_DETAIL = f"Quando tocchi “Cerca in {PLAYER_NAME}”, {PLAYER_NAME} riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi."
+# What a music app receives: said once, under the title of the card; and with its switch, by its name, to who has the screen read.
+PLAYER_DETAIL = "Se nella ricerca tocchi il suo nome, un’app riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi."
+PLAYER_HEARD = f"{PLAYER_NAME}, Quando tocchi “Cerca in {PLAYER_NAME}”, {PLAYER_NAME} riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi."
 # What is typed: a word that may go to an app, and that nothing on the phone has; then those of the apps that fail, one each.
 WIND = "maestrale"
 BAD_WINDS = {"player-wrong": "scirocco", "player-silent": "tramontana", "player-refuses": "ponentino"}
@@ -10497,9 +10499,10 @@ def ask_friend(typed, *then, within=15):
 
 
 def player_off():
-    """A music app that lets itself be searched is on the page of the search, with its switch off and what it would receive. As
-    long as it is off nothing of it is under the results, and myGlass doesn't even connect to it: not while the search opens,
-    not while something is typed, not while the page is looked at."""
+    """A music app that lets itself be searched is on the page of the search, with its switch off. What it would receive is said
+    once, under the title, and with its switch to who has the screen read; Bluetooth, a service of Android that can't be opened,
+    is not among them. As long as it is off nothing of it is under the results, and myGlass doesn't even connect to it: not while
+    the search opens, not while something is typed, not while the page is looked at."""
     before = friend_heard()
     look_for(WIND, on_web(WIND))
     time.sleep(3)
@@ -10509,9 +10512,12 @@ def player_off():
     where_to_look()
     bring(PLAYERS_CARD)
     bring(PLAYER_DETAIL)
+    bring(PLAYER_NAME)
     if turned_on(PLAYER_NAME):
         raise Wrong("on the page the music app is on, and nobody turned it on")
     picture("player-off-page")
+    if not find(PLAYER_HEARD) or said_as(r"Quando tocchi .+") or find("Bluetooth"):
+        raise Wrong(f"the page does not say once what a music app receives, and with its switch to who has the screen read, or has Bluetooth among them. On the screen: {words()}")
     if players_chosen() or players_granted():
         raise Wrong(f"nobody turned the music app on, and it is chosen in {players_chosen()} and allowed in {players_granted()}")
     more = heard_since(before)
@@ -10718,7 +10724,7 @@ def player_copy():
         raise Wrong(f"only a copy has the music app on, and the results have {row}")
     where_to_look()
     bring(PLAYER_NAME)
-    if not said_as(rf"{re.escape(PLAYER_COPIED)}\. .+") or turned_on(PLAYER_NAME):
+    if not find(PLAYER_COPIED) or turned_on(PLAYER_NAME):
         raise Wrong(f"only a copy has the music app on, and the page does not say so, or has it on: {turned_on(PLAYER_NAME)}. On the screen: {words()}")
     picture("player-copy-page")
     if any(heard_since(before).values()):
@@ -10791,6 +10797,7 @@ def players_themes():
             where_to_look()
             bring(PLAYERS_CARD)
             bring(PLAYER_DETAIL)
+            bring(PLAYER_NAME)
             picture(f"players-themes-{name}-page")
     finally:
         adb("shell", larger.format(1.0))
@@ -16613,7 +16620,7 @@ STEPS = [
     ("house-people-quiet", "nor is anything of the house there after its people, nor where one of them is", house_quiet),
     # The music apps that let somebody look for something in them: here the friend is one, and the only one.
     group("players", OPENED, A_PLAYER),
-    ("player-off", "a music app that lets itself be searched is on the page of the search, off; while it is off nothing of it is under the results, and myGlass does not even connect to it", player_off),
+    ("player-off", "a music app that lets itself be searched is on the page of the search, off, and what it would receive is said once, and with its switch to who has the screen read; Bluetooth, which can't be opened, is not there; while it is off nothing of it is under the results, and myGlass does not even connect to it", player_off),
     ("player-ask", "turned on there with a finger, its name is in the one row that sends the words, and it is asked nothing until that is touched; a touch asks it once, and its songs come under all the rest with its own cover, moving nothing; again, and in the same place; a letter more, and they go", player_ask),
     ("player-play", "a touch on a song has the app play it, from the APK of the release, and myGlass stays in front; one that does not play in four seconds opens the app while its row is in sight, and with the search closed nothing opens", player_play),
     ("player-copy", "a copy made with a music app on is put back: the app is off, the page says that it was on, and it is asked nothing until somebody turns it on there", player_copy),

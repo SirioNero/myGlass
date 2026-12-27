@@ -373,6 +373,7 @@
     <string name="search_from_web">Results from the web</string>
     <string name="search_from_web_detail">Wikipedia, only when you ask with a touch</string>
     <string name="search_players">Inside the music apps</string>
+    <string name="search_players_detail">When you tap its name in the search, an app receives the words you typed, and can send them over the network to its services.</string>
     <string name="search_player_detail">When you touch “Search in %1$s”, %1$s receives the words you typed, and can send them over the network to its services.</string>
     <string name="search_player_copied">It was on in the copy: turn it on again here</string>
     <string name="search_store">Open the apps to download in</string>
