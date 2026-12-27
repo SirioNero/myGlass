@@ -214,8 +214,10 @@ internal fun HouseCapsule(
     val fingers = Modifier.pointerInput(slide, start) {
         val slop = viewConfiguration.touchSlop
         awaitEachGesture {
-            // Also one that the button has taken: a finger that goes along from there is the bar's.
-            val down = awaitFirstDown(requireUnconsumed = false)
+            // Not one that was taken on its way down to here: where the bar has gone out of the pane, nobody sees it. But also one
+            // that the button takes, which it does after that: a finger that goes along from there is the bar's.
+            val down = awaitFirstDown(pass = PointerEventPass.Initial)
+            awaitPointerEvent()
             slide.down(down.uptimeMillis)
             var from = Float.NaN
             var ended = false
