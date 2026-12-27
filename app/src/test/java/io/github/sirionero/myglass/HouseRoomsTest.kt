@@ -109,6 +109,49 @@ class HouseRoomsTest {
         assertNull(rooms[1].player)
     }
 
+    /** A room with these players, called A, B, C in the order of the house. */
+    private fun playing(vararg how: How?) = roomsOf(how.mapIndexed { at, one -> thing("${'A' + at}", ThingKind.Media, how = one) }).single()
+
+    @Test
+    fun `the bar of the music is for what plays, and stays where it was while that still plays or nothing does`() {
+        fun bar(last: String?, vararg how: How?) = playing(*how).after(last, null).player!!.title
+        assertEquals("A", bar(null, How.Paused, How.Off, null))
+        assertEquals("B", bar(null, How.Paused, How.Playing, How.Playing))
+        // It still plays: another one that begins, before it in the house, does not take the bar from under a finger.
+        assertEquals("C", bar("C", How.Playing, How.Paused, How.Playing))
+        // It has stopped by itself, and another one plays.
+        assertEquals("B", bar("C", How.Paused, How.Playing, How.Paused))
+        assertEquals("C", bar("C", How.Paused, How.Off, How.Paused))
+        assertEquals("the one that had it is gone", "A", bar("D", How.Paused, How.Off, How.Paused))
+    }
+
+    @Test
+    fun `the player that a hand has commanded from the bar of the music keeps it, as long as it is in the room`() {
+        // Paused there while another one plays: what plays again is the same one, and the other has its tile.
+        val paused = playing(How.Paused, How.Playing, How.Off).after("A", "A")
+        assertEquals("A", paused.player!!.title)
+        assertEquals(listOf("B", "C"), paused.tiles.map { it.title })
+        assertEquals("the room still plays", How.Playing, paused.says.music)
+        assertEquals(How.Paused, playing(How.Paused, How.Off).after("A", "A").says.music)
+        assertNull(playing(How.Off, How.Paused).after("A", "A").says.music)
+        assertEquals("out of reach it is still there", "A", playing(How.Unavailable, How.Playing).after("A", "A").player!!.title)
+        // Gone from the room, it is as if nobody had touched it.
+        assertEquals("B", playing(How.Paused, How.Playing).after("D", "D").player!!.title)
+        assertEquals("C", playing(How.Paused, How.Playing, How.Playing).after("C", "D").player!!.title)
+    }
+
+    @Test
+    fun `whatever its players do, a room has one of them on the bar and each other one on a tile, and it does not change by itself`() {
+        val hows = listOf(How.Playing, How.Paused, How.Unavailable, null)
+        val ids = listOf(null, "A", "B", "C", "D")
+        for (a in hows) for (b in hows) for (c in hows) for (last in ids) for (hand in ids) {
+            val room = playing(a, b, c).after(last, hand)
+            val bar = room.player!!.id
+            assertEquals(listOf("A", "B", "C") - bar, room.tiles.map { it.id })
+            assertEquals("$a $b $c, was $last, by hand $hand", bar, room.after(bar, hand).player!!.id)
+        }
+    }
+
     @Test
     fun `a room is typed by its name, the best first, and never by a mistake or by little words`() {
         assertEquals(listOf("Cucina"), typed("cucina"))

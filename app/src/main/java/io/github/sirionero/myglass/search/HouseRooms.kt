@@ -13,9 +13,10 @@ private const val LEAST = 3
 /**
  * A room of a house: its [id] for the source, its [name] as most of its rows write it, and its [things], in the order in which
  * they are shown: what has to be seen first, as a door that is open, then the lights, what plays, what is commanded, and what
- * is only looked at.
+ * is only looked at. The bar of its music may have been there before, for the player with the id [last]; and a [hand] may have
+ * commanded that with this other id from there.
  */
-class HouseRoom(val id: String, val name: String, val things: List<Thing>) {
+class HouseRoom(val id: String, val name: String, val things: List<Thing>, private val last: String? = null, private val hand: String? = null) {
     /** Whether the source has something to show for it. */
     val opens: Boolean get() = things.any { it.roomOpens }
 
@@ -31,8 +32,20 @@ class HouseRoom(val id: String, val name: String, val things: List<Thing>) {
      */
     val brightness: Int? get() = LightsBar(bar).level
 
-    /** The player that the bar of the music is for: the first that plays, or else the first. */
-    val player: Thing? get() = things.filter { it.kind == ThingKind.Media }.let { all -> all.firstOrNull { it.how == How.Playing } ?: all.firstOrNull() }
+    /** Its players: the bar of the music is for one of them. */
+    val players: List<Thing> get() = things.filter { it.kind == ThingKind.Media }
+
+    /**
+     * The player that the bar of the music is for. The one that a hand has commanded from there, as long as it is in the room:
+     * what somebody has paused is what they play again, and not another one that comes under their finger. Else the one that had
+     * the bar, if it still plays; then the first that plays, then again the one that had it, then the first.
+     */
+    val player: Thing?
+        get() {
+            val all = players
+            val before = all.firstOrNull { it.id == last }
+            return all.firstOrNull { it.id == hand } ?: before?.takeIf { it.how == How.Playing } ?: all.firstOrNull { it.how == How.Playing } ?: before ?: all.firstOrNull()
+        }
 
     /** What has a tile of its own: what has no bar, and the lights one by one when there is more than one. */
     val tiles: List<Thing>
@@ -41,6 +54,15 @@ class HouseRoom(val id: String, val name: String, val things: List<Thing>) {
             val lights = lights.size
             return things.filter { it.id != player && (it.kind != ThingKind.Light || lights > 1) }
         }
+
+    /** The same room, where the bar of the music was for the player [last], and a [hand] has commanded that other one from there. */
+    fun after(last: String?, hand: String?): HouseRoom = HouseRoom(id, name, things, last, hand)
+}
+
+/** What the bar of the music of a room remembers as long as that room is on the screen: see [HouseRoom.player]. */
+internal class MusicKept {
+    var last: String? = null
+    var hand: String? = null
 }
 
 /** What has to be seen: what lets somebody in and is open or not locked, an alarm that goes off, what is stuck. */
@@ -114,8 +136,8 @@ internal fun Things.inHouse(wanted: Wanted, most: Int): InHouse {
 
 /**
  * What a room says of itself, as numbers: how many of its [lights] that say how they are are [on]; how [warm] it is, by the first
- * of its sensors that says that, or else of its climates, in its [unit]; how its player is, [music], if it plays or waits; how many
- * things it has, [count]; and whether any of them can be [reached] now.
+ * of its sensors that says that, or else of its climates, in its [unit]; its [music], which plays if any of its players does, or
+ * waits as that of its bar; how many things it has, [count]; and whether any of them can be [reached] now.
  */
 internal class RoomSays(
     val on: Int,
@@ -141,7 +163,7 @@ internal val HouseRoom.says: RoomSays
             lights = lights.size,
             warm = warm?.number,
             unit = warm?.unit,
-            music = player?.how?.takeIf { it == How.Playing || it == How.Paused },
+            music = How.Playing.takeIf { players.any { it.how == How.Playing } } ?: player?.how?.takeIf { it == How.Paused },
             count = things.size,
             reached = things.any { it.how != How.Unavailable },
         )

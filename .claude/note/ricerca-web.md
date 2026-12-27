@@ -67,9 +67,10 @@
     comprese. Nel log solo il tipo di un errore (`WebTrouble`, la classe, e di una risposta che non era quella chiesta
     il suo codice) e quale delle richieste era, e quante delle immagini sono arrivate (`picturesSaid`): mai parole,
     indirizzi o titoli.
-  - Cosa si vede (`webFound`): una scheda, la prima pagina, col titolo, cosa è, le prime frasi e l'immagine, e sotto in
-    piccolo «Wikipedia»; le altre due pagine con la loro immagine; e i titoli suggeriti che non sono già fra le pagine (al
-    più 4; se le ripetono tutti, niente suggerimenti), con in grassetto quello che aggiungono e un tasto che li scrive nel
+  - Cosa si vede (`webFound`): una scheda, la prima pagina, col titolo (su due righe al più, o coi caratteri al 200% sarebbe
+    tagliato), cosa è, le prime frasi e l'immagine, e sotto in piccolo «Wikipedia»; le altre due pagine con la loro immagine; e
+    i titoli suggeriti che non sono già fra le pagine (al più 4; se le ripetono tutti, niente suggerimenti), col segno di un
+    foglio, perché un tocco apre una pagina e non cerca, con in grassetto quello che aggiungono e un tasto che li scrive nel
     campo. Un tocco apre la pagina nel browser. Il posto di un'immagine c'è dal primo fotogramma, e una che non arriva è un
     foglio. La riga dice «Manda “…” a Wikipedia».
   - Senza rete (modalità aereo, nessuna connessione, il permesso Rete di GrapheneOS spento per myGlass) il blocco dice che

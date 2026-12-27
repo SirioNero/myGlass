@@ -25,8 +25,12 @@ private const val GOLD = 0xFFE0A100.toInt()
 /** Lighter than this, as HSL counts it, a colour is a cream: as a light that is on it would look like one that is off. */
 private const val PALE = 0.8f
 
-/** How much the light stands out from the ground of its bar, at the least, and what is written over it from the light. */
-private const val SEEN = 3.0
+/**
+ * How much the light stands out from the ground of its bar, at the least, and what is written over it from the light. For the
+ * first it takes no more: a gold made as dark as a sign has to be on a light glass is a brown, which looks like no light. That it
+ * is on, and how far, is written there too.
+ */
+private const val SEEN = 1.8
 private const val READ = 4.5
 
 /** How far a colour is made lighter or darker at each step, until it stands out as it has to. */
@@ -34,10 +38,10 @@ private const val STEP = 0.005f
 
 /**
  * The light that is on, for a theme: the colour that its file says ([told]), or else that of its [palette] and its [accent]
- * whose hue is the nearest to gold. Then lighter or darker, with that hue, until it stands out by 3 to 1 from the ground of a
+ * whose hue is the nearest to gold. Then lighter or darker, with that hue, until it stands out by 1.8 to 1 from the ground of a
  * bar, which is the [ink] at 9% over the [pane] where it lies: the glass of the theme, or the veil of a Home. And what is
- * written over it has to be read there by 4.5 to 1: where neither the ink nor the pane would be, as with a dark brown ink on
- * a cream glass, it goes further from the pane, which is then what is written on it.
+ * written over it has to be read there by 4.5 to 1: where neither the ink nor the pane would be, as on a dark gold of a theme
+ * whose ink is a brown, it goes further from the pane, which is then what is written on it.
  */
 fun lampOf(told: Int?, palette: List<Int>, accent: Int, ink: Int, pane: Int): Int {
     val lamp = standingOut(told ?: goldOf(palette + accent), laidOver(ink, TRACK, pane), SEEN)

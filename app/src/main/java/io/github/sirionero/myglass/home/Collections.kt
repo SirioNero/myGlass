@@ -84,6 +84,7 @@ import io.github.sirionero.myglass.apps.GatheringApp
 import io.github.sirionero.myglass.apps.IconShape
 import io.github.sirionero.myglass.apps.Shaped
 import io.github.sirionero.myglass.apps.gather
+import io.github.sirionero.myglass.apps.isIconOf
 import io.github.sirionero.myglass.apps.nameLetters
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.glass
@@ -201,11 +202,14 @@ private fun readFacts(context: Context, apps: List<AppEntry>): Facts {
     return Facts(Kinds.read(context), categories, settings)
 }
 
-/** The collections of these [apps], [now], for how much each was [opened]. Only what who has the phone installed is new. */
-private fun gathered(apps: List<AppEntry>, facts: Facts, opened: Map<String, Often>, now: Long): List<Gathered<AppEntry>> = gather(
+/**
+ * The collections of these [apps], [now], for how much each was [opened]. Only what who has the phone installed is new, and not
+ * myGlass, [itself]: it would be alone on a whole glass for whom has just installed it, who sees that it is there.
+ */
+private fun gathered(apps: List<AppEntry>, facts: Facts, opened: Map<String, Often>, now: Long, itself: String): List<Gathered<AppEntry>> = gather(
     apps.map { app ->
         val info = app.info
-        val own = info != null && (info.applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM) == 0
+        val own = info != null && (info.applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM) == 0 && !isIconOf(app.key, itself)
         GatheringApp(
             app,
             facts.kinds[app],
@@ -235,7 +239,7 @@ internal fun rememberCollections(apps: List<AppEntry>, settled: () -> Boolean): 
             if (!closed && !first) return@collect
             first = false
             val now = System.currentTimeMillis()
-            shelves.value = withContext(Dispatchers.Default) { gathered(apps, facts, opened, now) }
+            shelves.value = withContext(Dispatchers.Default) { gathered(apps, facts, opened, now, context.packageName) }
         }
     }
     return shelves
@@ -300,7 +304,7 @@ private fun Shelf(shelf: Gathered<AppEntry>, fit: ShelfFit, hands: Hands, openin
                 .size(fit.side)
                 .onPlaced { spot.there = it }
                 .then(away)
-                .glass(Pane.Card)
+                .glass(Pane.Shelf)
                 // The light draws the glass again, and not the icons on it.
                 .graphicsLayer { }
                 .then(if (opens) Modifier.pointerInput(shelf.gathering) { detectTapGestures(onLongPress = { open() }) } else Modifier),
@@ -338,9 +342,6 @@ private fun ShelfName(name: String, count: Int, modifier: Modifier) {
     )
 }
 
-/** What a menu of an app held on a collection lies beside: the icon, as if it had its name under it as in the list. */
-private fun menuPlace(icon: Rect): Rect = Rect(icon.left - icon.width / 4, icon.top, icon.right + icon.width / 4, icon.bottom + icon.height / 2)
-
 /** A large app, at its place [at] on the collection. It is touched and held as one of the list. */
 @Composable
 private fun LargeApp(app: AppEntry, at: Int, fit: ShelfFit, hands: Hands, field: () -> Int) {
@@ -356,7 +357,7 @@ private fun LargeApp(app: AppEntry, at: Int, fit: ShelfFit, hands: Hands, field:
                 contentDescription = app.label
                 role = Role.Button
                 onClick { hands.launch(app, spot.bounds); true }
-                onLongClick { quiet(); hands.ask(app, menuPlace(spot.bounds), field(), picture = spot.whole, glass = true); true }
+                onLongClick { quiet(); hands.ask(app, spot.bounds, field(), picture = spot.whole, glass = true); true }
             }
             .pointerInput(app.key, hands) {
                 detectTapGestures(
@@ -373,7 +374,7 @@ private fun LargeApp(app: AppEntry, at: Int, fit: ShelfFit, hands: Hands, field:
                         push.up(true)
                         quiet()
                         // Lifted from where it is, as large as it is and flat as on the glass: all of it, also where the list cuts it.
-                        hands.ask(app, menuPlace(spot.bounds), field(), picture = spot.whole, glass = true)
+                        hands.ask(app, spot.bounds, field(), picture = spot.whole, glass = true)
                     },
                     onTap = {
                         quiet()

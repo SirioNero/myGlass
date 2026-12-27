@@ -142,7 +142,7 @@ class Search private constructor(private val context: Context) {
             choices.known()
             choices.now.collect { notices.want(Use.Search, Group.Notices in it) }
         }
-        // Whoever has them on the screen when Android stops has to look again.
+        // Whoever has them on the screen when Android stops has to look again. When it begins again that is not needed: see onceThere.
         scope.launch { notices.lost.collect { lost -> if (lost > 0) state.update { if (it == 0) 0 else it + 1 } } }
         // And so whoever has them when the private space opens or closes: what of it was found goes at once.
         scope.launch {
@@ -335,7 +335,10 @@ class Search private constructor(private val context: Context) {
             if (Group.Sms in on && wanted.inMessages) {
                 add { withContext(Dispatchers.Default) { Section(Group.Sms, texts.find(wanted, MOST, named = Group.People in on).map { Found.Text(it) }) } }
             }
-            if (Group.Notices in on && wanted.inMessages) add { withContext(Dispatchers.Default) { Section(Group.Notices, noticed(wanted, on)) } }
+            if (Group.Notices in on && wanted.inMessages) {
+                // Android may bring them when nobody waits for them any more: then they are under all that is there.
+                add { onceThere(Group.Notices, notices::come) { withContext(Dispatchers.Default) { noticed(wanted, on) } } }
+            }
             if (Group.Files in on && longer) {
                 add {
                     withContext(Dispatchers.Default) {
@@ -383,13 +386,15 @@ class Search private constructor(private val context: Context) {
     }
 
     /**
-     * The messages among the notifications of the apps that are here. Not what has a row already: one that is also a text message;
-     * or, when it was found by who wrote it, one whose conversation is among those of the apps.
+     * The messages among the notifications of the apps that are here; null as long as Android does not bring them. Not what has a row
+     * already: one that is also a text message; or, when it was found by who wrote it, one whose conversation is among those of the
+     * apps.
      */
-    private suspend fun noticed(wanted: Wanted, on: Set<Group>): List<Found.Notice> {
+    private suspend fun noticed(wanted: Wanted, on: Set<Group>): List<Found.Notice>? {
         val owners = known.owners
+        val messages = notices.messages() ?: return null
         // What came with a code waits here on every version: Android gives it whole to the default Home.
-        val found = notices.messages().filter { it.note.owner in owners }.find(wanted, MOST, quick.opens, System.currentTimeMillis())
+        val found = messages.filter { it.note.owner in owners }.find(wanted, MOST, quick.opens, System.currentTimeMillis())
         if (found.isEmpty()) return emptyList()
         val sms = if (Group.Sms in on) texts.findOrNone(wanted, MOST, named = Group.People in on) else emptyList()
         val ofTexts = Telephony.Sms.getDefaultSmsPackage(context)
