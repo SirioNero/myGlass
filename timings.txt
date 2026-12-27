@@ -1,0 +1,4 @@
+    643 s  library, 78 pictures, after 71 s for the emulator to be made and started
+    294 s  web, 29 pictures, after 60 s for the emulator to be made and started
+
+    921 s  the whole run, from the start of the build to the publishing of this
