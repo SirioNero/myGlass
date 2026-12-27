@@ -195,11 +195,19 @@ private fun Root(home: HomeState, bars: (Boolean, Boolean) -> Unit) = BoxWithCon
     val settings by app.store.settings.collectAsState()
     val installed by app.apps.all.collectAsState()
     val dark = isSystemInDarkTheme()
-    val look = remember(settings.copy(home = HomeLayout()), dark) { settings.current(app.themes(settings), dark) }
+    // The first time, the theme that the first Home will have: its wallpaper is read while the apps are.
+    val look = remember(settings.copy(home = HomeLayout()), dark) { settings.begun(dark) { settings.home }.current(app.themes(settings), dark) }
     val density = LocalDensity.current
     val width = constraints.maxWidth
     val height = constraints.maxHeight
     val photo = settings.photos[look.id]
+    val ready = settings.ready
+
+    val locale = LocalConfiguration.current.locales[0]
+    LaunchedEffect(installed != null) {
+        // The first thing to see: the themes, and how to give the phone to them. In the theme of its mode.
+        if (installed != null) app.store.change { it.begun(dark) { firstHome(app, locale.language) } }
+    }
 
     // The theme and its wallpaper change together, when the wallpaper is ready: never one without the other.
     var shown by remember { mutableStateOf<Triple<Theme, Backdrop, String?>?>(null) }
@@ -218,6 +226,8 @@ private fun Root(home: HomeState, bars: (Boolean, Boolean) -> Unit) = BoxWithCon
     // Once another wallpaper is in its place, or this Home is gone, the one there was keeps no picture: it may be had
     // for long by what is no longer on the screen ([Backdrop.free]).
     DisposableEffect(backdrop) { onDispose { backdrop.free() } }
+    // The first time nothing is drawn until the first Home is made: the first picture is the themes, and not a Home without them.
+    if (!ready) return@BoxWithConstraints
     // Under Android's bars there is the wallpaper, or the plane of a page, which is of the colour of the glass.
     val planes = remember { Planes() }
     val pale = if (planes.seen) theme.planeIsLight else theme.wallpaperIsLight
@@ -225,11 +235,6 @@ private fun Root(home: HomeState, bars: (Boolean, Boolean) -> Unit) = BoxWithCon
     SideEffect { bars(pale, low) }
 
     val apps = installed.orEmpty()
-    val locale = LocalConfiguration.current.locales[0]
-    LaunchedEffect(installed != null) {
-        // The first thing to see: the themes, and how to give the phone to them.
-        if (installed != null) app.store.change { it.begun { firstHome(app, locale.language) } }
-    }
     // A Home made with a version before this one: the ready-made widgets that nobody changed become what they are now.
     LaunchedEffect(settings.home) {
         if (!RENEWS || settings.home.tiles.none { it.widget != null }) return@LaunchedEffect
