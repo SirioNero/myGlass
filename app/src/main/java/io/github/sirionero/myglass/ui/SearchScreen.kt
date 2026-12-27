@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -28,6 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -35,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sirionero.myglass.R
@@ -152,7 +156,8 @@ private fun EngineBlock(search: Search, sight: Boolean) = Block(stringResource(R
         else -> stringResource(R.string.search_engine_none, web.name)
     }
     // The field, and under it what is said of what is written there: brought in sight together.
-    Column(Modifier.bringIntoViewRequester(there), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    Column(Modifier.onSizeChanged { size = it }.bringIntoViewRequester(there), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         NotLearned {
             Field(
                 written,
@@ -174,19 +179,26 @@ private fun EngineBlock(search: Search, sight: Boolean) = Block(stringResource(R
     // both come in sight. So also once it has gone, after Done: the page moves under them as it goes, and with Android 17 it
     // left the line past the edge. Only after a hand has been in the field: opened, the page stays where it is.
     val keyboard = WindowInsets.ime
+    val bars = WindowInsets.navigationBars
     val density = LocalDensity.current
     var wrote by remember { mutableStateOf(false) }
+    // The page goes on under Android's bar, as in Fold: under the line there is room for what of the bar the keyboard does
+    // not cover, and a little more, or the bar would be drawn over it.
+    suspend fun show() {
+        val room = maxOf(bars.getBottom(density) - keyboard.getBottom(density), 0) + with(density) { 12.dp.toPx() }
+        there.bringIntoView(Rect(0f, 0f, size.width.toFloat(), size.height + room))
+    }
     LaunchedEffect(focused, said) {
         if (focused) wrote = true
         if (wrote) snapshotFlow { keyboard.getBottom(density) }.collectLatest {
             delay(KEYBOARD_STILL_MS)
-            there.bringIntoView()
+            show()
         }
     }
     if (sight) LaunchedEffect(Unit) {
         // It is laid out first.
         withFrameNanos { }
-        there.bringIntoView()
+        show()
         focus.requestFocus()
     }
 }
