@@ -108,23 +108,27 @@ fun writtenIn(typed: String, now: Long, zone: ZoneId, locale: Locale, longest: I
  * What the page of a new event in the calendar of the phone is given (`Intent.ACTION_INSERT` on `CalendarContract.Events`), by the
  * names that Android reads: the title; whether it is all day; the begin and the end in milliseconds, on the clock of the phone
  * ([zone]), and of one all day the midnights in UTC of its first day and of the day after its last one, as Android has them; how it
- * repeats (`RRULE`). An end that is not written is not given: the calendar puts its own.
+ * repeats (`RRULE`). An end that is not written is an hour after the begin, an hour of time where the clock jumps: without one, some
+ * calendars end it when it is opened.
  */
 fun Written.extras(zone: ZoneId): Map<String, Any> {
     val extras = LinkedHashMap<String, Any>()
     extras[EVENT_TITLE] = title
     extras[EVENT_ALL_DAY] = allDay
-    extras[EVENT_BEGIN] = begins(zone)
-    ends(zone)?.let { extras[EVENT_END] = it }
+    val begins = begins(zone)
+    extras[EVENT_BEGIN] = begins
+    extras[EVENT_END] = ends(zone) ?: (begins + AN_HOUR)
     every?.let { extras[EVENT_RULE] = it.rule }
     return extras
 }
+
+private const val AN_HOUR = 3_600_000L
 
 /** When it begins, in milliseconds: of one all day, the midnight in UTC that begins its first day. */
 fun Written.begins(zone: ZoneId): Long =
     begin?.let { ZonedDateTime.of(first, it, zone).toInstant().toEpochMilli() } ?: first.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
 
-/** When it is over, in milliseconds, where that is written: of one all day, the midnight in UTC after its last day. */
+/** When it is over, in milliseconds, where that is written (else null, and the page of the calendar is given an hour): of one all day, the midnight in UTC after its last day. */
 fun Written.ends(zone: ZoneId): Long? {
     val begin = begin ?: return last.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
     val from = ZonedDateTime.of(first, begin, zone)

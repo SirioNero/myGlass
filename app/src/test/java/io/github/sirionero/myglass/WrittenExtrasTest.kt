@@ -9,6 +9,7 @@ import io.github.sirionero.myglass.search.EVENT_RULE
 import io.github.sirionero.myglass.search.EVENT_TITLE
 import io.github.sirionero.myglass.search.Repeat
 import io.github.sirionero.myglass.search.Written
+import io.github.sirionero.myglass.search.ends
 import io.github.sirionero.myglass.search.extras
 import io.github.sirionero.myglass.search.writtenIn
 import org.junit.Assert.assertEquals
@@ -50,8 +51,15 @@ class WrittenExtrasTest {
     }
 
     @Test
-    fun `an event with an hour is on the clock of the phone, and has an end only where one is written`() {
-        assertEquals(mapOf(EVENT_TITLE to "dentista", EVENT_ALL_DAY to false, EVENT_BEGIN to ms("2027-01-19T15:00")), written("dentista martedì alle 15").extras(rome))
+    fun `an event with an hour is on the clock of the phone, and ends an hour later where no end is written`() {
+        val dentist = written("dentista martedì alle 15")
+        assertEquals(
+            mapOf(EVENT_TITLE to "dentista", EVENT_ALL_DAY to false, EVENT_BEGIN to ms("2027-01-19T15:00"), EVENT_END to ms("2027-01-19T16:00")),
+            dentist.extras(rome),
+        )
+        // The row says no end where none is written.
+        assertEquals(null, dentist.ends(rome))
+        assertEquals(hour, written("chiamare Luca fra due ore").length())
         val meeting = written("riunione domani dalle 9 alle 10").extras(rome)
         assertEquals(ms("2027-01-15T09:00"), meeting[EVENT_BEGIN])
         assertEquals(ms("2027-01-15T10:00"), meeting[EVENT_END])
@@ -85,6 +93,10 @@ class WrittenExtrasTest {
         val gap = written("riunione alle 02:30", at = "2027-03-28T00:10")
         assertEquals(LocalTime.of(3, 30), gap.begin)
         assertEquals(ms("2027-03-28T03:30"), gap.extras(rome)[EVENT_BEGIN])
+        // An hour that is not written is an hour too: from half past one to half past three on the clock.
+        val alone = written("riunione alle 01:30", at = "2027-03-28T00:10")
+        assertEquals(hour, alone.length())
+        assertEquals(ms("2027-03-28T03:30"), alone.extras(rome)[EVENT_END])
         // Two hours are two hours.
         val lasting = written("riunione alle 01:30 per due ore", at = "2027-03-28T00:10")
         assertEquals(2 * hour, lasting.length())

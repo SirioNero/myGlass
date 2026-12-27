@@ -27,7 +27,8 @@
   solo, solo con una prima parola del titolo che è sempre un impegno (dentista, riunione, cena…; non meteo, orari, farmacia).
 - `Written.extras(zone)`: la mappa da dare all'Intent così com'è (`title`, `allDay`, `beginTime`, `endTime`, `rrule`, coi nomi di
   `CalendarContract`, Long, Boolean e String). Di uno tutto il giorno, come Android li scrive (`impegni.md`): le mezzanotti UTC
-  del primo giorno e del giorno dopo l'ultimo. Una fine non scritta non c'è: il calendario mette la sua.
+  del primo giorno e del giorno dopo l'ultimo. Una fine non scritta è un'ora dopo l'inizio, un'ora vera anche dove l'ora salta:
+  senza, qualche app calendario la mette all'ora in cui si apre. `ends` di quella resta null, perché la riga non dica una fine.
 - Per dire quando nella riga: `begins(zone)` e `ends(zone)` in millisecondi, per un `Event` di `events/` e le sue parole
   (`said`, `Words`): le stesse degli impegni che ci sono già.
 - La riga non deve comparire quando quello che si è scritto è tutto il nome di una cosa trovata (un'app, una canzone, un
