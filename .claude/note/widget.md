@@ -100,7 +100,9 @@
     stessa app che non ne aveva: con un'app che non ne dà mai andrebbero e verrebbero a ogni canzone, e a ogni ritorno sulla Home.
   - Android dice cosa suona solo a chi ha l'accesso alle notifiche. È lo stesso della ricerca, e lì c'è perché questo widget non ne
     legge nessuna (`ricerca-messaggi.md`). Si chiede quando un widget così arriva sulla Home, dalla pagina Widget o dall'editor, e
-    a un tocco quando manca (`HomeState.allowing`); mai da soli, e mai all'avvio.
+    a un tocco quando manca (`HomeState.allowing`); mai da soli, e mai all'avvio. Che manchi si dice prima di «Niente in
+    riproduzione» (`quiet`): a chi non può saperlo Android risponde che non c'è nessuno, e lo si guarda di nuovo anche quando il
+    widget dice quanto è grande la copertina. Senza, un tocco non avrebbe niente da chiedere.
   - Quando niente suona dice quale app è stata l'ultima (`getMediaKeyEventSessionPackageName`), e il suo tasto la fa ripartire come
     quello delle cuffie (`dispatchMediaKeyEvent`): nessuno dei due vuole un permesso in più. Se Android quell'app non la
     dice ci sono la nota e nessun tasto. Mette suono: lo fa solo un dito su quel tasto.

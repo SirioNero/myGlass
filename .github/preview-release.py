@@ -8598,16 +8598,25 @@ def playing_keys():
 
 
 def playing_alone():
-    """Somebody had the search look among the notifications, and then took the access back on Android's page: the switch is off, and in the
-    file the choice is still on. Asked for again by the widget, the access is for what plays alone: the choice is off in the file
-    too, and Android brings myGlass no notification."""
+    """Somebody had the search look among the notifications, and then took the access back on Android's page: the widget says that it is
+    missing, at once if it is in view and when myGlass starts again, and not that nothing plays. The switch of the search is off
+    then, and in the file the choice is still on. Asked for again by the widget, the access is for what plays alone: the choice is
+    off in the file too, and Android brings myGlass no notification."""
     friend_plays("song")
+    shows_playing(plays(TRAIN), "with the friend that plays")
     adb("shell", "cmd", "notification", "disallow_listener", LISTENS)
-    looks_in(groups={"Notices": True})
-    shows_playing(NOT_ALLOWED, "with the access taken back")
-    go(lambda: tap(NOT_ALLOWED), MAY_I, GO_ON, fault=Wrong)
-    let_in(lambda: tap(GO_ON), "playing-alone-android")
-    back_from_android()
+    try:
+        # What Android says then is that there is nobody who plays.
+        shows_playing(NOT_ALLOWED, "with the access taken back while it is looked at")
+        looks_in(groups={"Notices": True})
+        shows_playing(NOT_ALLOWED, "with the access taken back, and myGlass started again,")
+        go(lambda: tap(NOT_ALLOWED), MAY_I, GO_ON, fault=Wrong)
+        let_in(lambda: tap(GO_ON), "playing-alone-android")
+        back_from_android()
+    except Exception:
+        # Those after this one need it.
+        adb("shell", "cmd", "notification", "allow_listener", LISTENS)
+        raise
     shows_playing(plays(TRAIN), "allowed again on Android's page,")
     if looks() != {"Notices": False}:
         raise Wrong(f"allowed for the widget, the search had wanted the notifications and may have them again: what is saved is {looks()}")
@@ -16895,7 +16904,7 @@ STEPS = [
     ("playing-asked", "the widget of what plays asks at once whether it may know that; with Non ora it says what is missing, and after a no on Android's page the question says what can be done", playing_asked),
     ("playing-allowed", "allowed there it has the song, who plays it and the cover, and Android brings myGlass no notification for that", playing_allowed),
     ("playing-keys", "its keys ask the app that plays, and it changes when the app does; beside them the app opens, and is not counted", playing_keys),
-    ("playing-alone", "allowed again for the widget, a search that had looked among the notifications stays off, and Android brings none", playing_alone),
+    ("playing-alone", "the access taken back is what the widget says, and not that nothing plays; allowed again for it, a search that had looked among the notifications stays off, and Android brings none", playing_alone),
     ("playing-last", "with the app closed it says which one it was, and only a finger on its key has that go on", playing_last),
     ("playing-spoiled", "a song with no title, one of ten thousand letters, an enormous cover, an address in the place of one and what can't be read take nothing down", playing_spoiled),
     ("playing-still", "a song that says all the time where it is has nothing drawn again, and away from the Home nothing is followed", playing_still),

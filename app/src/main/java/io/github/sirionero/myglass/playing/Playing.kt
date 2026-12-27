@@ -84,6 +84,12 @@ internal fun <H : Heard> List<H>.toShow(last: (H) -> Boolean): H? {
     return known.firstOrNull { it.plays } ?: known.firstOrNull(last) ?: known.firstOrNull { it.title != null }
 }
 
+/**
+ * What there is to show when there is nobody to show. To whom may not know who plays Android says the same, as soon as the access is
+ * taken back: that it isn't [allowed] comes before the [silence], or a touch on the widget would have nothing to ask for.
+ */
+internal fun quiet(allowed: Boolean, silence: () -> Playing.Silence): Playing = if (allowed) silence() else Playing.Refused
+
 /** What an app says that it can do now, as Android numbers it. */
 private const val PAUSE = 1L shl 1
 private const val PLAY = 1L shl 2
