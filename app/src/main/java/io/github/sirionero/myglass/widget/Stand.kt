@@ -30,7 +30,8 @@ fun Base.inset(framed: Boolean): Float = if (framed && (ground == Ground.Auto ||
  * @param came whether a pane is under it that its file doesn't give it: that of the theme, or the veil of the Home
  * @param cover how much that pane covers, or null for as much as the glass of the theme
  * @param bare whether the ground of its file is not there: the user took its glass away
- * @param colours for each part the colour it takes in place of the one its file names, or null
+ * @param colours for each part the colour it takes in place of the one its file names, or null; and after those, what more there
+ *   is of the parts that show what plays ([label])
  * @param lost whether the Home, left to itself, has a pane under it: what a choice in its menu is told against
  * @param inked whether the pane that came is the veil of the Home, and not of the glass of the theme: what is on it is in
  *   the ink of the Home, as what is written on the wallpaper
@@ -102,6 +103,8 @@ private val MARKS = mapOf(
     PartKind.Text to Mark.Kind.Writing,
     // The days of a month are small numbers.
     PartKind.Month to Mark.Kind.Writing,
+    // Its words. The name of the app and the keys lie elsewhere, and are told by themselves.
+    PartKind.Playing to Mark.Kind.Writing,
     PartKind.Ring to Mark.Kind.Sign,
     PartKind.Bar to Mark.Kind.Sign,
     PartKind.Dial to Mark.Kind.Sign,
@@ -153,22 +156,46 @@ fun List<Part>.layered(): Set<Int> = beds().let { beds -> indices.filter { beds[
 /** What there is behind a part of a widget where it is on the Home ([Mark]), and how large it is written there. */
 class Seen(val under: ClosedFloatingPointRange<Float>, val soft: ClosedFloatingPointRange<Float> = under, val body: Float = 0f)
 
+/** The same for a part that shows what plays, behind the words that it may have, behind the name of the app and behind its keys: null for what it has no room for. */
+class Pieces(val words: Seen? = null, val label: Seen? = null, val keys: Seen? = null)
+
 /**
  * What the parts of a widget are to who says whether it is read. One that lies on another ([beds]) asks nothing of the
  * wallpaper, which isn't what is behind it: it was given its colour for the one it lies on, and stays in it, and so does
  * that one, which has to be seen as it is. So does all that the user coloured in a widget that is to have no ground
  * whatever the wallpaper: there only what is in the colour of the text has the one that is read.
  *
+ * There is one mark for each part, and after them [MORE_MARKS] for each that shows what plays: its words are in the colour of the
+ * text, and it is the name of the app that is in the one of the part.
+ *
  * @param written how far a text goes along its box, from 0 to 1, or null when it says nothing
  * @param named the colours of the theme on screen
- * @param seen asked of what lies on the wallpaper, and of nothing else
+ * @param playing asked of the parts that show what plays
+ * @param seen asked of what else lies on the wallpaper, and of nothing else
  */
-fun WidgetSpec.marks(written: (Int) -> Float?, named: (String) -> Int, seen: (Int) -> Seen): List<Mark> {
+fun WidgetSpec.marks(written: (Int) -> Float?, named: (String) -> Int, playing: (Int) -> Pieces = { Pieces() }, seen: (Int) -> Seen): List<Mark> {
     val beds = parts.beds(written)
     val said = parts.mapIndexed { at, part -> part.kind != PartKind.Text || written(at) != null }
+    fun piece(at: Int, kind: Mark.Kind, colour: String, weight: Int, here: Seen?) = when {
+        beds[at] != null -> Mark(Mark.Kind.Aside, 0f..0f, named(colour), stays = true)
+        here == null -> Mark(Mark.Kind.Aside, 0f..0f)
+        else -> Mark(
+            kind,
+            here.under,
+            if (colour == "ink") null else named(colour),
+            colour == "accent",
+            parts[at].alpha,
+            here.body,
+            weight,
+            here.soft,
+            base.ground == Ground.None && colour != "ink",
+        )
+    }
+    val pieces = playing().associateWith(playing)
     return parts.mapIndexed { at, part ->
         val kind = if (said[at]) part.kind.mark else Mark.Kind.Aside
         when {
+            part.kind == PartKind.Playing -> piece(at, kind, "ink", 500, pieces.getValue(at).words)
             kind == Mark.Kind.Aside || kind == Mark.Kind.Unknown -> Mark(kind, 0f..0f)
             beds[at] != null -> Mark(Mark.Kind.Aside, 0f..0f, named(part.colour), stays = true)
             else -> {
@@ -188,6 +215,8 @@ fun WidgetSpec.marks(written: (Int) -> Float?, named: (String) -> Int, seen: (In
                 )
             }
         }
+    } + pieces.flatMap { (at, here) ->
+        listOf(piece(at, Mark.Kind.Writing, parts[at].colour, 600, here.label), piece(at, Mark.Kind.Sign, "ink", 400, here.keys))
     }
 }
 
@@ -202,7 +231,7 @@ data class Spot(val page: Int, val col: Int, val row: Int, val w: Int, val h: In
  * What [stands] is told of a widget on the Home.
  *
  * @param panel what the user chose for the pane under it
- * @param marks what it draws, one for each of its parts
+ * @param marks what it draws ([WidgetSpec.marks])
  * @param tint how bright the pane under it is, that of its file or the one of the theme that comes when it has none,
  * @param cover and how much it covers
  * @param smaller how much smaller its parts are laid out on a pane that comes under it, which they stay away from the edge of

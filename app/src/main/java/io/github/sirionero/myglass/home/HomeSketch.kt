@@ -56,6 +56,8 @@ import io.github.sirionero.myglass.glass.makeBackdrop
 import io.github.sirionero.myglass.glass.rememberPanePainter
 import io.github.sirionero.myglass.guest.guestRound
 import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.playing.Follow
+import io.github.sirionero.myglass.playing.rememberSight
 import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.ui.LocalTheme
@@ -65,6 +67,7 @@ import io.github.sirionero.myglass.widget.Stand
 import io.github.sirionero.myglass.widget.drawWidget
 import io.github.sirionero.myglass.widget.inset
 import io.github.sirionero.myglass.widget.pane
+import io.github.sirionero.myglass.widget.playing
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
@@ -134,6 +137,8 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, 
     val bars = with(density) { WindowInsets.statusBars.getTop(this).toDp().value to WindowInsets.navigationBars.getBottom(this).toDp().value }
     val letter = density.nameLetters(settings.lettering.times).value
     val dockNames = settings.names && settings.dockNames
+    val plays = remember(on) { on.any { it.widget?.playing()?.isNotEmpty() == true } }
+    val sight = if (plays) rememberSight().apply { Follow { 0 } } else null
     // The Home has no larger icons than these, whatever size is saved. Worked out here, and not at each step of a finger.
     val most = remember(small.screen, bars, home.shape, letter, dockNames) {
         largest(small.screen.width.value, small.screen.height.value, bars.first, bars.second, home.shape, letter * NAME_HIGH, dockNames).size
@@ -195,7 +200,7 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, 
                             val parts = inside.deflate(spec.base.inset(stand.came).dp.toPx())
                             if (parts.isEmpty) return
                             inset(parts.left, parts.top, size.width - parts.right, size.height - parts.bottom) {
-                                drawWidget(spec, stand, live.value, theme, measurer, arts, cut, painter, back, STILL_LIGHT, parts.topLeft)
+                                drawWidget(spec, stand, live.value, theme, measurer, arts, cut, painter, back, STILL_LIGHT, parts.topLeft, sight?.frame())
                             }
                         }
                         tile.guest != null -> {

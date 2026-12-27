@@ -115,6 +115,10 @@ import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.glass.rememberPanePainter
 import io.github.sirionero.myglass.guest.CellGrid
 import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.playing.Allow
+import io.github.sirionero.myglass.playing.Sight
+import io.github.sirionero.myglass.playing.rememberSight
+import io.github.sirionero.myglass.playing.told
 import io.github.sirionero.myglass.search.MARK
 import io.github.sirionero.myglass.ui.BOLD_LINE
 import io.github.sirionero.myglass.ui.ButtonHeight
@@ -137,6 +141,7 @@ import io.github.sirionero.myglass.widget.Live
 import io.github.sirionero.myglass.widget.Stand
 import io.github.sirionero.myglass.widget.WIDGET_ICON
 import io.github.sirionero.myglass.widget.WidgetView
+import io.github.sirionero.myglass.widget.playing
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
@@ -402,6 +407,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
             state.listed != null -> state.listed = null
             state.filing != null -> state.filing = null
             state.leaving != null -> state.leaving = null
+            state.allowing -> state.allowing = false
             state.over(settings) != null -> {
                 state.screen = null
                 store.welcomed()
@@ -478,6 +484,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
     state.listed?.let { menu -> ListedMenu(menu, state, hands, screen, added = sheet::close) { state.listed = null } }
     state.filing?.let { menu -> FilingMenu(menu, state, hands, looks, byKey, screen) }
     state.leaving?.let { (tile, from) -> looks[tile.id]?.let { look -> LeavingFolder(look, { hands.takeAway(tile, from) }) { state.leaving = null } } }
+    if (state.allowing) Allow { state.allowing = false }
     if (hosts) GuestsOnScreen()
 }
 
@@ -625,7 +632,7 @@ private fun Pages(
                     if (tile.guest != null) {
                         val hidden by remember(tile.id) { derivedStateOf { state.carried?.tile?.id == tile.id } }
                         GuestTile(tile, corner, plan.size(tile), grid.cells(tile), state, hands.frame, tile.id == framed, arcs[tile.id], hidden, remove = { hands.remove(tile, Origin.Page) }) { bounds ->
-                            hands.on({ tile }, Origin.Page, bounds)
+                            hands.on({ tile }, Origin.Page, bounds = bounds)
                         }
                     } else {
                         TileBox(tile, entry, look, language, corner, plan.size(tile), plan.icon, names, live, state, hands, painter, cells = grid.cells(tile), framed = tile.id == framed, arc = arcs[tile.id])
@@ -736,7 +743,9 @@ internal fun TileBox(
     if (!inside) Count.tile()
     val now by rememberUpdatedState(tile)
     val spot = remember { Placed() }
-    val touch = remember(hands, from) { hands.on({ now }, from) { if (inside) spot.whole else spot.bounds } }
+    // Of what plays, if it is a widget that shows it.
+    val sight = if (tile.widget?.playing()?.isNotEmpty() == true) rememberSight() else null
+    val touch = remember(hands, from, sight) { hands.on({ now }, from, sight) { if (inside) spot.whole else spot.bounds } }
     val push = rememberPush(if (tile.widget != null) Motion.WIDGET_GIVES else Motion.ICON_GIVES)
     val label = look?.said ?: entry?.said ?: tile.widget?.label(language).orEmpty()
     // An icon gives way around its own middle, not around that of its cell, which has the name in it.
@@ -757,6 +766,9 @@ internal fun TileBox(
     val glide = rememberGlide(tile.id, cells, hands.frame, framed)
     val sizes = if (tile.widget != null) sizeActions(tile, hands.frame) else null
     val said = if (tile.widget != null) stringResource(R.string.size_said, tile.w, tile.h) else ""
+    val told = sight?.told({ hands.press(it, sight) }) { hands.open(sight) }
+    // Whether what plays is all that it shows.
+    val only = sight != null && tile.widget?.parts?.size == 1
     // What is under its icon when an app is held over it, or what its icon is by then, if it is a folder.
     val slab = remember(hands, tile.id) { hands.slab(tile.id) }
     val away = remember(hands, tile.id) { derivedStateOf { hands.unfold.folder == tile.id } }
@@ -771,19 +783,20 @@ internal fun TileBox(
             .size(size)
             .onPlaced { spot.there = it }
             .semantics(mergeDescendants = true) {
-                contentDescription = label
+                contentDescription = if (told == null) label else if (only) told.said() else "$label. ${told.said()}"
                 role = Role.Button
-                // A large folder opens at its corner, where none of its apps is: they have actions of their own.
-                onClick { touch.tap(if (tile.large) Offset.Zero else spot.bounds.run { Offset(width / 2, height / 2) }); true }
+                // A large folder opens at its corner, where none of its apps is, and what plays where none of its keys is: they have
+                // actions of their own.
+                onClick { touch.tap(if (tile.large || only) Offset.Zero else spot.bounds.run { Offset(width / 2, height / 2) }); true }
                 onLongClick { touch.hold(Offset.Zero); true }
                 if (look != null && look.opens.isNotEmpty()) {
                     customActions = look.apps.zip(look.opens) { app, words -> CustomAccessibilityAction(words) { hands.launch(app, null); true } }
                 }
-                if (sizes != null) customActions = sizes()
+                if (sizes != null) customActions = told?.does?.invoke().orEmpty() + sizes()
                 if (hands.frame.says(tile)) stateDescription = said
             }
             .pointerInput(touch) {
-                tileGestures({ state.editing }, touch) { at -> push.takeIf { hands.answers(now, at, this.size.toSize()) } }
+                tileGestures({ state.editing }, touch) { at -> hands.under(now, at, this.size.toSize(), sight, push) }
             }
             .graphicsLayer {
                 val carried = state.carried
@@ -800,7 +813,7 @@ internal fun TileBox(
             },
     ) {
         // The names of the dock are on its glass, as those in a folder are on the glass of that.
-        TileLook(tile, entry, look, size, iconSize, names, state, live, icon, onGlass = inside || from == Origin.Dock, seen, framed)
+        TileLook(tile, entry, look, size, iconSize, names, state, live, icon, onGlass = inside || from == Origin.Dock, seen, framed, sight)
         if (arc != null && !framed) Arc(tile.round, arc)
         // One in the frame has a dot of it where the button is on the others.
         if (state.editing && !framed) {
@@ -832,6 +845,7 @@ private fun TileLook(
     onGlass: Boolean = false,
     seen: (() -> Float)? = null,
     framed: Boolean = false,
+    sight: Sight? = null,
 ) {
     val spec = tile.widget
     when {
@@ -846,7 +860,7 @@ private fun TileLook(
             }
             val place = Modifier.size(size).padding(WIDGET_ROOM)
             Spacer(place.graphicsLayer { }.thread(tile.round, state.editing && !framed && stand?.paned(spec.base) == false))
-            WidgetView(spec, live, place.then(coming), stand ?: Stand.before(spec.base, tile.panel))
+            WidgetView(spec, live, place.then(coming), stand ?: Stand.before(spec.base, tile.panel), playing = sight ?: rememberSight())
         }
         tile.guest != null -> GuestLook(tile.guest, Modifier.size(size).padding(WIDGET_ROOM))
         entry != null || look != null -> {

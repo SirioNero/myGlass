@@ -323,6 +323,7 @@ private fun newPart(kind: PartKind): Part = when (kind) {
     PartKind.Photo -> Part(kind, x = 0.08f, y = 0.08f, w = 0.84f, h = 0.84f, thick = 0.3f)
     PartKind.Shape -> Part(kind, x = 0.30f, y = 0.30f, w = 0.40f, h = 0.40f, colour = "accent", thick = 1f)
     PartKind.Pane -> Part(kind, x = 0.20f, y = 0.30f, w = 0.60f, h = 0.40f, thick = 0.6f)
+    PartKind.Playing -> Part(kind, x = 0f, y = 0f, w = 1f, h = 1f, colour = "accent")
 }
 
 /** The widget at the size it has on the Home, or as large as there is room for. */
@@ -361,7 +362,8 @@ private fun Stage(
         .value.takeIf { asks } ?: Stand()
     // The part that is chosen is in the colour that is being chosen for it, read or not.
     val own = spec.parts.getOrNull(chosen)?.colour != "ink"
-    val shown = said.copy(colours = said.colours.mapIndexed { at, colour -> colour.takeUnless { own && at == chosen } })
+    val inIt = spec.label(chosen) ?: chosen
+    val shown = said.copy(colours = said.colours.mapIndexed { at, colour -> colour.takeUnless { own && at == inIt } })
     val inset = spec.base.inset(shown.came).dp * scale
     // The line around that part is seen on what is behind it: the wallpaper where the widget is, or the pane that it has.
     val backdrop = LocalBackdrop.current
@@ -474,6 +476,7 @@ private fun AddCard(add: (PartKind) -> Unit) = Block(stringResource(R.string.add
             PartKind.Photo to R.string.part_photo,
             PartKind.Shape to R.string.part_shape,
             PartKind.Pane to R.string.part_pane,
+            PartKind.Playing to R.string.playing,
         )) Chip(stringResource(name), false, glyph = Glyph.Plus) { add(kind) }
     }
     Say(stringResource(R.string.editor_hint), Type.Small, LocalTheme.current.soft)
@@ -569,7 +572,7 @@ private fun PartCard(
             PillButton(app?.label ?: stringResource(R.string.choose_app), glyph = Glyph.Search) { pickApp(Picking.Part) }
         }
         PartKind.Photo -> PillButton(stringResource(R.string.choose_photo), glyph = Glyph.Photo, onClick = pickPhoto)
-        PartKind.Month, PartKind.Shape, PartKind.Pane -> Unit
+        PartKind.Month, PartKind.Shape, PartKind.Pane, PartKind.Playing -> Unit
     }
     if (part.kind != PartKind.App && part.kind != PartKind.Photo) {
         Question(stringResource(R.string.colour)) {
@@ -587,6 +590,8 @@ private fun PartCard(
         else -> Unit
     }
     Slider(stringResource(R.string.opacity), part.alpha) { v -> edit("alpha") { it.copy(alpha = v) } }
+    // What a touch does there is what its keys say, and beside them it opens the app.
+    if (part.kind == PartKind.Playing) return@Block
 
     Question(stringResource(R.string.on_tap)) {
         val link = part.tap.startsWith("url:")
@@ -641,6 +646,7 @@ private fun nameOf(kind: PartKind): Int = when (kind) {
     PartKind.Photo -> R.string.part_photo
     PartKind.Shape -> R.string.part_shape
     PartKind.Pane -> R.string.part_pane
+    PartKind.Playing -> R.string.playing
 }
 
 private fun placeholderName(one: String): Int = when (one.substringBefore(':')) {

@@ -58,6 +58,7 @@ import io.github.sirionero.myglass.home.activity
 import io.github.sirionero.myglass.home.byHand
 import io.github.sirionero.myglass.home.on
 import io.github.sirionero.myglass.home.scenery
+import io.github.sirionero.myglass.playing.Players
 import io.github.sirionero.myglass.theme.coverOf
 import io.github.sirionero.myglass.ui.AtFullRate
 import io.github.sirionero.myglass.ui.Front
@@ -80,6 +81,7 @@ import io.github.sirionero.myglass.widget.RENEWS
 import io.github.sirionero.myglass.widget.WidgetSpec
 import io.github.sirionero.myglass.widget.atFirst
 import io.github.sirionero.myglass.widget.needsSeconds
+import io.github.sirionero.myglass.widget.playing
 import io.github.sirionero.myglass.widget.rememberLive
 import io.github.sirionero.myglass.widget.renewed
 import kotlinx.coroutines.Dispatchers
@@ -306,6 +308,10 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
         // The page that was in front when the measure of the Home is chosen, wherever it is afterwards.
         val turn = remember(home) { { page: Int -> home.turn = page } }
         val scenery = scenery()
+        // A widget that shows what plays was put on the Home: if Android doesn't say that to myGlass yet, the user is asked at once.
+        fun asks(spec: WidgetSpec) {
+            if (spec.playing().isNotEmpty() && !Players.of(context).allowed) home.allowing = true
+        }
         when (screen) {
             Screen.Look -> LookScreen(settings, dark, Front(DpSize(maxWidth, maxHeight), home.page, live, home.stands.on(scenery), turn), licenses = { home.screen = Screen.Licenses }, measures = { home.screen = Screen.Measures }) {
                 home.screen = null
@@ -330,6 +336,7 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
                     app.byHand(home, new.id) { it.add(new) }
                     home.show = new.id
                     home.screen = null
+                    asks(spec)
                 },
                 create = { home.screen = Screen.Editor(it, null) },
                 grid = grid,
@@ -357,6 +364,7 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
                     app.byHand(home, screen.tile ?: new.id) { if (screen.tile != null) it.replace(screen.tile, spec) else it.add(new) }
                     home.show = screen.tile ?: new.id
                     home.screen = null
+                    asks(spec)
                 },
             ) { home.screen = null }
         }

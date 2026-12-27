@@ -14,6 +14,7 @@ import io.github.sirionero.myglass.widget.INSET
 import io.github.sirionero.myglass.widget.Part
 import io.github.sirionero.myglass.widget.PartAlign
 import io.github.sirionero.myglass.widget.PartKind
+import io.github.sirionero.myglass.widget.Pieces
 import io.github.sirionero.myglass.widget.Seen
 import io.github.sirionero.myglass.widget.Spot
 import io.github.sirionero.myglass.widget.Stand
@@ -21,10 +22,12 @@ import io.github.sirionero.myglass.widget.Standing
 import io.github.sirionero.myglass.widget.WidgetSpec
 import io.github.sirionero.myglass.widget.beds
 import io.github.sirionero.myglass.widget.inset
+import io.github.sirionero.myglass.widget.label
 import io.github.sirionero.myglass.widget.layered
 import io.github.sirionero.myglass.widget.mark
 import io.github.sirionero.myglass.widget.marks
 import io.github.sirionero.myglass.widget.plain
+import io.github.sirionero.myglass.widget.playing
 import io.github.sirionero.myglass.widget.stands
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -684,11 +687,53 @@ class StandTest {
         assertTrue(day.on(null, veil = null).getValue("lamp").themed(lamp))
     }
 
+    /** How the widget of what plays stands, with this behind its words, behind the name of the app, and behind its keys. */
+    private fun plays(words: Seen?, label: Seen?, keys: Seen?, ground: Ground = Ground.Auto, colour: String = "accent", vararg before: Part): Stand {
+        val spec = WidgetSpec(base = Base(ground = ground), parts = before.toList() + Part(PartKind.Playing, 0f, 0f, 1f, 1f, colour = colour))
+        val marks = spec.marks({ 1f }, named::getValue, { Pieces(words, label, keys) }) { Seen(dark, body = 15f) }
+        assertEquals("one for each part, and two more", spec.parts.size + 2, marks.size)
+        return stands(listOf(Asked("one", spec.base, Spot(0, 0, 0, 4, 2), Panel.Auto, marks, tint = 1f, cover = 0.92f)), ON_DARK, navy, drawn = true).getValue("one")
+    }
+
+    @Test
+    fun `what plays is written in the colour of the text, and the name of its app in that of its part`() {
+        fun seen(under: ClosedFloatingPointRange<Float>) = Seen(under, body = 13.5f)
+        val spec = WidgetSpec(parts = listOf(said(), Part(PartKind.Playing, 0f, 0f, 1f, 1f), said(), Part(PartKind.Playing, 0f, 0f, 1f, 1f)))
+        assertEquals("after all the parts, two for each", listOf<Int?>(null, 4, null, 6), spec.parts.indices.map(spec::label))
+        assertEquals(listOf(1, 3), spec.playing())
+
+        // Over a dark wallpaper all of it is read: the name of the app has no colour told, so it has its own.
+        val read = plays(seen(dark), seen(dark), seen(dark))
+        assertFalse(read.came)
+        assertEquals(ON_DARK, read.colours[0])
+        assertEquals("the keys", ON_DARK, read.colours[2])
+        // Where the accent isn't read it is in the colour of the text, as in any other widget.
+        val pale = plays(seen(this.pale), seen(this.pale), seen(this.pale), colour = "#FFFFFF")
+        assertEquals(pale.colours[0], pale.colours[1])
+        // Over a wallpaper that nothing is read on it has a pane, whichever of the three it is that isn't.
+        for (at in 0..2) {
+            val pieces = List(3) { if (it == at) seen(busy) else seen(dark) }
+            assertTrue("$at", plays(pieces[0], pieces[1], pieces[2]).came)
+        }
+        // What it has no room for asks for nothing.
+        assertFalse(plays(null, null, null).came)
+        assertFalse(plays(seen(dark), null, seen(dark)).came)
+    }
+
+    @Test
+    fun `what plays on a pane or a photo of its widget is in the colours of the file`() {
+        val all = Part(PartKind.Photo, 0f, 0f, 1f, 1f, photo = "a.jpg")
+        val stand = plays(Seen(busy, body = 13.5f), Seen(busy, body = 12f), Seen(busy), Ground.Auto, "accent", all)
+        assertFalse(stand.came)
+        assertEquals(listOf<Int?>(null, navy, named.getValue("accent"), navy), stand.colours)
+    }
+
     @Test
     fun `every kind of part there is says what it is to who reads it`() {
         for (kind in PartKind.entries) assertTrue("$kind", kind.mark != Mark.Kind.Unknown)
         assertEquals(Mark.Kind.Writing, PartKind.Text.mark)
         assertEquals(Mark.Kind.Writing, PartKind.Month.mark)
+        assertEquals(Mark.Kind.Writing, PartKind.Playing.mark)
         for (kind in listOf(PartKind.Ring, PartKind.Bar, PartKind.Dial, PartKind.Shape)) assertEquals(Mark.Kind.Sign, kind.mark)
         for (kind in listOf(PartKind.App, PartKind.Photo, PartKind.Pane)) assertEquals(Mark.Kind.Aside, kind.mark)
     }

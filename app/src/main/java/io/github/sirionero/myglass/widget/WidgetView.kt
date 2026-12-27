@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -77,6 +78,13 @@ import io.github.sirionero.myglass.glass.inSight
 import io.github.sirionero.myglass.glass.rememberPanePainter
 import io.github.sirionero.myglass.glass.sampleFor
 import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.playing.Follow
+import io.github.sirionero.myglass.playing.Frame
+import io.github.sirionero.myglass.playing.Inks
+import io.github.sirionero.myglass.playing.Key
+import io.github.sirionero.myglass.playing.Sight
+import io.github.sirionero.myglass.playing.drawPlaying
+import io.github.sirionero.myglass.playing.rememberSample
 import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.theme.Plates
 import io.github.sirionero.myglass.ui.DisplayFont
@@ -134,10 +142,11 @@ fun WidgetView(spec: WidgetSpec, live: Live, modifier: Modifier = Modifier, stan
  * are further in than without, and they would jump there: it fades from one into the other.
  *
  * @param lifted whether its pane casts a shadow, as on the wallpaper
+ * @param playing where it shows what plays: only on the Home. Anywhere else a part that does has a song that nobody has played
  */
 @OptIn(ExperimentalAnimationApi::class)
 @Composable
-fun WidgetView(spec: WidgetSpec, live: State<Live>, modifier: Modifier = Modifier, stand: Stand = Stand(), lifted: Boolean = true) {
+fun WidgetView(spec: WidgetSpec, live: State<Live>, modifier: Modifier = Modifier, stand: Stand = Stand(), lifted: Boolean = true, playing: Sight? = null) {
     // Its file names the colours of the theme; what is of another on this Home is said by how it stands there.
     val theme = LocalTheme.current.own
     val painter = rememberPanePainter()
@@ -147,9 +156,19 @@ fun WidgetView(spec: WidgetSpec, live: State<Live>, modifier: Modifier = Modifie
     val room = remember { mutableStateOf(IntSize.Zero) }
     val pictures = rememberPictures(spec, theme.look.icons, LocalTheme.current.iconPlates, shape) { room.value }
     val measured = modifier.onSizeChanged { room.value = it }
+    val plays = spec.parts.any { it.kind == PartKind.Playing }
+    if (plays && playing != null) playing.Follow { density -> spec.coverSide(room.value, stand, density) }
+    val sight = if (!plays) null else playing ?: rememberSample()
     updateTransition(stand, label = "stand").Crossfade(measured, tween(Motion.STAND), contentKey = { it.paned(spec.base) }) {
-        Drawn(spec, live, it, lifted, theme, measurer, pictures, shape, painter)
+        Drawn(spec, live, it, lifted, theme, measurer, pictures, shape, painter, sight)
     }
+}
+
+/** How many pixels the largest cover that it shows has on a side, in a widget that has so many of them. */
+private fun WidgetSpec.coverSide(size: IntSize, stand: Stand, density: Density): Int = with(density) {
+    val inset = base.inset(stand.came)
+    val room = Size(size.width.toDp().value - inset * 2, size.height.toDp().value - inset * 2)
+    playing().maxOf { base.playing(parts[it], room, stand, fontScale).layout.cover.width }.dp.roundToPx()
 }
 
 /** A widget on its pane, or without one. */
@@ -164,6 +183,7 @@ private fun Drawn(
     pictures: Map<String, ImageBitmap>,
     shape: IconShape,
     painter: PanePainter,
+    sight: Sight?,
 ) {
     val backdrop = LocalBackdrop.current
     val light = LocalLight.current
@@ -174,18 +194,21 @@ private fun Drawn(
     // On a pane there is none ([tileOn]).
     val panes = !stand.paned(spec.base) && spec.parts.any { it.kind == PartKind.Pane || (it.kind == PartKind.App && theme.look.icons == IconLook.Glass) }
     val glass = theme.under(stand.inked).run { if (lifted) this else copy(shade = 0f) }
+    // One that shows only what plays has nothing to do with the time: a minute that passes doesn't draw it again.
+    val timed = spec.parts.any { it.kind != PartKind.Playing }
     // The parts are not in the layer of the pane under them, which is drawn again with the light and with a page that turns.
     Box(Modifier.fillMaxSize().onGloballyPositioned { place.told(it, panes) }.then(if (pane != null) Modifier.glass(pane, glass).graphicsLayer { } else Modifier)) {
         Canvas(Modifier.fillMaxSize().padding(inset)) {
             // Out of sight, on another page or behind the list of the apps, it keeps what it showed: it reads nothing
             // that changes, and is not drawn again.
             if (place.shows() || place.live == null) {
-                place.live = live.value
+                place.live = if (timed) live.value else Snapshot.withoutReadObservation { live.value }
+                place.playing = sight?.frame()
                 if (panes) place.light = light.value
             }
             val now = place.live ?: return@Canvas
             val origin = place.origin + Offset(inset.toPx(), inset.toPx())
-            drawWidget(spec, stand, now, theme, measurer, pictures, shape, painter, backdrop, place.light, origin)
+            drawWidget(spec, stand, now, theme, measurer, pictures, shape, painter, backdrop, place.light, origin, place.playing) { key -> sight?.push(key)?.scale ?: 1f }
         }
     }
 }
@@ -193,6 +216,9 @@ private fun Drawn(
 /**
  * All that a widget shows, on a canvas as large as the room that its parts have, which is at [origin] on the wallpaper:
  * in the colours that it takes there, as it [stand]s.
+ *
+ * @param playing what plays, where it shows that: without, there is nothing in the place of it
+ * @param pushed how large each key of that is, under a finger
  */
 internal fun DrawScope.drawWidget(
     spec: WidgetSpec,
@@ -206,21 +232,33 @@ internal fun DrawScope.drawWidget(
     backdrop: Backdrop?,
     light: Offset,
     origin: Offset,
+    playing: Frame? = null,
+    pushed: (Key) -> Float = { 1f },
 ) {
     val layered by lazy(LazyThreadSafetyMode.NONE) { spec.parts.layered() }
     val tile = spec.base.tileOn(theme, stand)
     val icons = if (stand.ofHome(spec.base)) theme.home.icons else theme
+
+    /** What the Home says of the colour of this [name] in the part that is there, which it has [given]: or nothing, and it is that of the theme. */
+    fun told(at: Int, name: String, given: Int?): Color = when {
+        given != null -> Color(given)
+        !stand.ofHome(spec.base) || at in layered -> Color.Unspecified
+        // Right on the wallpaper, or on the veil of the Home, it is written like the names of the apps until the Home says
+        // what is read there, and what is in the accent has that of the Home.
+        name == "ink" -> theme.onWallpaper
+        name == "accent" && stand.colours.isEmpty() && spec.parts[at].kind != PartKind.Pane -> theme.home.accent
+        else -> Color.Unspecified
+    }
     spec.parts.forEachIndexed { at, part ->
         val given = stand.colours.getOrNull(at)
-        val told = when {
-            given != null -> Color(given)
-            !stand.ofHome(spec.base) || at in layered -> Color.Unspecified
-            // Right on the wallpaper, or on the veil of the Home, it is written like the names of the apps until the Home says
-            // what is read there, and what is in the accent has that of the Home.
-            part.colour == "ink" -> theme.onWallpaper
-            part.colour == "accent" && stand.colours.isEmpty() && part.kind != PartKind.Pane -> theme.home.accent
-            else -> Color.Unspecified
+        if (part.kind == PartKind.Playing) {
+            fun colour(name: String, given: Int?) = told(at, name, given).takeOrElse { theme.named(name) }.let { it.copy(alpha = it.alpha * part.alpha) }
+            val inks = Inks(colour("ink", given), colour(part.colour, spec.label(at)?.let(stand.colours::getOrNull)), tile ?: icons.tile, icons, part.alpha)
+            val laid = spec.base.playing(part, Size(size.width.toDp().value, size.height.toDp().value), stand, fontScale)
+            if (playing != null) drawPlaying(playing, laid, inks, theme, shape, measurer, live.locale, pushed)
+            return@forEachIndexed
         }
+        val told = told(at, part.colour, given)
         // The middle of a dial, with its second hand, and the disc of today in a month are in the accent with nothing in the file that
         // says so: on a turned Home it is that of the Home, as for the parts whose file names it.
         val accents = if (theme.veils?.turned == true && stand.ofHome(spec.base) && at !in layered) theme.home else theme
@@ -231,6 +269,7 @@ internal fun DrawScope.drawWidget(
 /** Where a widget is, and what it showed when it was last in sight. */
 private class Place {
     var live: Live? = null
+    var playing: Frame? = null
     var light = STILL_LIGHT
     var origin = Offset.Zero
         private set
@@ -360,6 +399,8 @@ private fun DrawScope.drawPart(
         }
         PartKind.Dial -> drawDial(square, part, colour, accents, live)
         PartKind.Month -> drawMonth(at, box, part, colour, accents, live, measurer)
+        // It is drawn by who knows what plays: see [drawWidget].
+        PartKind.Playing -> Unit
         PartKind.Shape -> drawRoundRect(colour, at, box, CornerRadius(box.minDimension / 2 * part.thick))
         PartKind.Pane -> if (tile != null) {
             drawTile(if (part.colour == "ink") tile else colour, at, box, box.minDimension / 2 * part.thick, theme.look.glass.corner)
