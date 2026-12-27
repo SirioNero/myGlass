@@ -66,7 +66,7 @@
     ricerca in focus, vuota e con qualcosa di trovato (`-focus` e `-focus-found`), e sotto Chiaro col menu di un'app
     (`-focus-menu`), la modifica, la pagina Widget e l'editor, e in `turned-lamp*` una notte con una lampada accesa proprio
     dietro «Cerca»; un quadrante coi secondi e il mese, `turned-accent.png`, e la stessa Home col colore della foto scelto, com'è,
-    sopra la foto scurita e in modifica (`turned-photo`, `turned-photo-dark`, `turned-photo-edit`);
+    in modifica e sopra la foto scurita (`turned-photo`, `turned-photo-edit`, `turned-photo-dark`);
     la pagina Widget e l'editor anche sullo sfondo di
     Scuro e di Carta, `gallery-*` e `editor-*`, e con l'ora scelta, `*-editor-part.png` e `editor-part-*.png`.
   - `veiled`: quelle col velo delle pagine, `veil-*`, Scuro e Monokai sopra la foto scura e Chiaro sopra una chiara con dentro
@@ -188,7 +188,7 @@
   `shape-seen` e `focus-seen` fino a 6 e mezzo, `sources` fino a 6, `shape-pages` fino a 5 e mezzo, `published-photo`
   5, `published` 3 (4 se la versione pubblicata conosce i widget delle altre app); `browser`, lanciato a parte, 7 e
   mezzo; `space`, lanciato da solo, 5 con Android 15 e 7 con la 17; `web`, lanciato da solo, 3 con Android 15 e 2 e mezzo
-  con la 17; `playing` (27 dicembre 2026) quasi 6 con tutti e due (fino a 345 e 357 s); `dots`, `dots-seen` e
+  con la 17; `playing` (27 dicembre 2026) 6 con tutti e due (fino a 358 e 370 s); `dots`, `dots-seen` e
   `dots-space`, lanciati da soli lo stesso giorno, 6 e mezzo, 4 e 3 con Android 15 (378, 235 e 170 s), 7, 3 e 3 con la 17 (402,
   182 e 159 s). Con la stanza e le persone (corse del 26 dicembre, sera, su `feature/house-rooms`): `house` 10 e mezzo con
   Android 15 e 8 con la 17 (631 e 463 s; con `house-rooms` dentro era arrivato a 809 s su una macchina lenta, e ora quel

@@ -44,8 +44,8 @@
   «31 dicembre, dalle 22:00». Ore come il telefono, 24 o 12 («4:30 – 5:15 PM»).
 - I testi sono in `values/` e `values-it/` (`events_*`) come a metà frase, «oggi», «fino alle %1$s»: dove una frase comincia
   la prima lettera diventa maiuscola (`first`). I nomi di giorni e mesi sono nella lingua di quei testi, che lo dice il loro
-  file (`events_language`, letto da `eventWords` in `Calendar.kt`), mai mescolati: non la prima lingua del telefono, che con
-  tedesco e poi italiano è il tedesco mentre Android dà i testi di `values-it` («Domani · Monday 28 December»). Letto ad alta voce le ore sono «dalle 20:30 alle
+  file (`events_language`, letto da `eventWords` in `Calendar.kt`): mai mescolati («Domani · Monday 28 December»), qualunque
+  lingua del telefono Android scelga per i testi, e senza contare su come la sceglie. Letto ad alta voce le ore sono «dalle 20:30 alle
   23:00» (`spoken`). Di uno che si ripete il luogo comincia con «Ogni settimana · » (`place`).
 - La linea accanto a un impegno ha il colore del suo calendario (`DISPLAY_COLOR`), passato da `standingOut` contro il fondo
   su cui si legge, 3:1 (`line`): si calcola quando arrivano, mai disegnando. Nella ricerca è il più forte che può avere,
