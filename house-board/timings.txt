@@ -1,0 +1,10 @@
+house-board
+     73 s  before this script: the emulator made and started
+     54 s  before its checks, the release installs
+     14 s  before its checks, myGlass is started for the first time, and Aspetto closed
+      3 s  before its checks, the friend is installed with a house, which is on
+    123 s  house-rooms
+    101 s  house-board
+      4 s  house-board-quiet
+      2 s  the logs, at the end
+    302 s  all of house-board: 898 s before the 1200 s after which no other check starts
