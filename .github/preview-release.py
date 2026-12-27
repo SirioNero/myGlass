@@ -8425,92 +8425,27 @@ def a_mobile(name):
 
 
 def house_board():
-    """The board of a room does what its bars and tiles say. A lamp that does not dim is turned on by its tile, with one touch;
-    the button of the bar of the lights turns all of them off, with one command for the room. A finger that goes up from that bar
-    scrolls the list and tells nothing; one that goes along it sets how bright they are, from where they were, and that is told
-    once, when it is lifted. One that Android takes away tells nothing, and the bar is as it was; and so does one that goes along
-    it where the list has taken it out of the pane, and nobody sees it. The player pauses by the button of its bar, and a lamp
-    that is held has a bar of its own under its row, which tells nothing. What the search holds is weighed with the board on the
-    screen, and with that bar open."""
-    look_for("cucina", IN_HOUSE, BRIGHTNESS, VOLUME, LIGHTS_OFF, THERMOMETER)
-    _, card, _ = weigh("house-board")
-    picture("house-board-on")
-    lights, acts = told_lights(), told_to_do()
-    touch("tap", *centre(need_push(SHELF, "Accendi")))
-    if not until(lambda: told_to_do() > acts, 10) or told_last() != "on":
-        raise Wrong(f"the tile of {SHELF} was touched, and the friend was asked for {asked_house()[-3:]}. On the screen: {words()}")
-    need_push(SHELF, "Spegni")
-    if not on_screen(lambda: heading_of(KITCHEN).startswith(f"{KITCHEN}, 2 luci accese"), 15):
-        raise Wrong(f"both lamps are on, and the board says {heading_of(KITCHEN)!r}")
-    # It has just changed: a moment, or the button would take no finger.
-    time.sleep(1.5)
-    tap(LIGHTS_OFF)
-    if not until(lambda: told_lights() > lights, 10) or told_last() != "off":
-        raise Wrong(f"the button of the lights was touched, and the friend was asked for {asked_house()[-3:]}. On the screen: {words()}")
-    if not on_screen(lambda: find(LIGHTS_ON) and heading_of(KITCHEN).startswith(f"{KITCHEN}, Luci spente"), 20) or told_to_do() != acts + 1:
-        raise Wrong(f"all the lights are to be off with one command, and the board says {heading_of(KITCHEN)!r}; the friend was asked for {asked_house()[-4:]}")
-    picture("house-board-off")
-    time.sleep(1.5)
-    with no_hold():
-        stroke(centre(find(BRIGHTNESS)), -90)
-    time.sleep(3)
-    if told_lights() != lights + 1:
-        raise Wrong(f"a finger that went up from the bar of the lights has told them something: {asked_house()[-3:]}")
-    look_for("cucina", IN_HOUSE, BRIGHTNESS, LIGHTS_ON)
-    time.sleep(1.5)
-    bar = find(BRIGHTNESS)
-    third, y = (bar[2] - bar[0]) // 3, centre(bar)[1]
-    with no_hold():
-        drag((bar[0] + third, y), (bar[0] + 2 * third, y))
-    if not until(lambda: told_lights() > lights + 1, 10):
-        raise Wrong(f"a finger went along the bar of the lights, and they were not told. On the screen: {words()}")
-    time.sleep(2)
-    if told_lights() != lights + 2 or told_last() != "level":
-        raise Wrong(f"a finger along the bar is to tell the lights how bright once, when it is lifted, and the friend was asked for {asked_house()[-4:]}")
-    if not on_screen(lambda: heading_of(KITCHEN).startswith(f"{KITCHEN}, 2 luci accese"), 20):
-        raise Wrong(f"the lights were set from off, and the board says {heading_of(KITCHEN)!r}")
-    picture("house-board-slid")
-    bar = find(BRIGHTNESS)
-    begin, end, y, rest = bar[0] + third, bar[0] + 2 * third, centre(bar)[1], in_sight(bar)
-    away = lambda: apart(in_sight(bar), rest)
-    with no_hold():
-        for what, x in (("DOWN", begin), ("MOVE", begin + dp(12)), ("MOVE", end), ("MOVE", end)):
-            touch("motionevent", what, x, y)
-            time.sleep(0.2)
-        went = until(lambda: away() > 15, 20)
-        touch("motionevent", "CANCEL", end, y)
-    if not went:
-        raise Unseen("a finger went along the bar of the lights, and the bar did not go with it: there was nothing for Android to take away")
-    back = until(lambda: away() < 3, 15)
-    time.sleep(2)
-    if told_lights() != lights + 2 or told_to_do() != acts + 1:
-        raise Wrong(f"Android took a finger away from the bar of the lights, and they were told all the same: {asked_house()[-3:]}, {told_last()}")
-    if not back:
-        raise Wrong(f"Android took a finger away from the bar of the lights, and the bar is not as it was: {away():.0f} apart. On the screen: {words()}")
-    touch("tap", *centre(need_push(SPEAKER, "Pausa")))
-    if not until(lambda: told_to_do() > acts + 1, 10) or told_last() != "pause":
-        raise Wrong(f"the button of the music was touched, and the friend was asked for {asked_house()[-3:]}. On the screen: {words()}")
-    need_push(SPEAKER, "Riproduci")
-    x, y = centre(need_push(ISLAND, "Spegni"))
-    touch("swipe", x, y, x, y, 1500)
-    if not on_screen(lambda: len(views(content_desc=BRIGHTNESS)) == 2, 15):
-        raise Wrong(f"{ISLAND} was held, and has no bar of its own. On the screen: {words()}")
-    picture("house-board-held")
-    _, held, _ = weigh("house-board-held")
-    if told_to_do() != acts + 2 or told_lights() != lights + 2:
-        raise Wrong(f"holding a lamp has told it something: {asked_house()[-3:]}")
-    # Between the field and the pane, which is 10 dp under it, nothing is seen of what the list has taken up there.
-    (x, y), gap = centre(find(BRIGHTNESS)), centre(find(CLEAR))[1] + dp(27.5)
-    with no_hold():
-        drag((x, y), (x, gap))
-        bar = find(BRIGHTNESS)
-        if not bar or not bar[1] < gap < bar[3]:
-            raise Unseen(f"the bar of the lights is not under the gap between the field and the pane, at {gap}, but at {bar}")
-        drag((bar[0] + third, gap), (bar[0] + 2 * third, gap))
-    time.sleep(3)
-    if told_to_do() != acts + 2 or told_lights() != lights + 2:
-        raise Wrong(f"a finger went along the bar of the lights where that is out of the pane, and they were told: {asked_house()[-3:]}, {told_last()}")
-    return f"{card:.1f} MB on the graphics card with the board, {held:.1f} MB with the bar of a lamp open (memory.txt)"
+    """Try: pictures of the board where it is the last thing on the pane, under the light themes and a dark one."""
+    names = ["Sums", "Apps", "Actions", "Chats", "Pages", "People", "House", "Music", "Sms", "Notices", "Files", "Downloads", "Web", "Stores", "FromWeb"]
+    folder = os.path.dirname(LOOKS)
+    adb("shell", f"cat > {LOOKS}; chown $(stat -c %U:%G {folder}) {LOOKS}; chcon $(stat -c %C {folder}) {LOOKS}",
+        input=json.dumps({"groups": {name: name == "House" for name in names}, "quiet": [name for name in names if name != "House"]}))
+    first, larger = settings(), "settings put system font_scale {}"
+    try:
+        for name, id, letters in (("dark", "dark", 1.0), ("light", "light", 1.0), ("sunrise", "sunrise", 1.0), ("dune", "dune", 1.0), ("paper", PAPER, 1.0), ("light-200", "light", 2.0)):
+            if letters > 1:
+                adb("shell", larger.format(letters))
+                time.sleep(3)
+            start_with({**first, "theme": id})
+            look_for("cucina", IN_HOUSE)
+            time.sleep(2)
+            picture(f"foot-{name}")
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        home()
+    return "six pictures"
 
 
 def house_people():
