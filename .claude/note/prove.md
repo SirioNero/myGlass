@@ -164,8 +164,10 @@
   (`AccessibilityNodeInfoDumper`, una riga su otto il 27 dicembre 2026), `adbd` i comandi dello script (con Android 17
   ne restano due, che hanno nel comando la fine del log), e tastiera, compilatore, scorciatoie, scatti e Indietro di ogni
   finestra erano più di metà del resto: il log è meno della metà di prima (`messages`, con Android 17, aveva 1967 righe; i
-  due gruppi che ne sono nati 470 e 442). Chi aggiunge un'etichetta la mette lì, se dice cosa è andato storto e niente di
-  quello che si scrive o si vede;
+  due gruppi che ne sono nati 470 e 442). Lo scelgono sul telefono due `grep`: prima quello di chi nomina myGlass, che ha
+  meno da provare su ogni riga, poi quello di chi scrive: nell'ordine contrario «the logs, at the end» prendeva da 13 a
+  29 s, e così da 4 a 8 (27 dicembre 2026). Chi aggiunge un'etichetta la mette lì, se dice cosa è andato storto e niente
+  di quello che si scrive o si vede;
   `crash-others.txt`, quello che è caduto e non è myGlass
   (un'app o uno strumento dell'emulatore: può essere il motivo di un `not seen`); `appwidget.txt`, quello che
   Android dice dei widget (`dumpsys appwidget`): quali offre ogni app, quali tiene per myGlass. `log-first-run.txt`
