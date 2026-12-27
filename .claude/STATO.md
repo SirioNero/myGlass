@@ -6,19 +6,21 @@ vero: la storia sta in git.
 ## Da dove si riparte
 
 **27 dicembre, notte (UTC), verso la 0.7.0** (piano in `.claude/compiti/release-0.7.md`, ultimo tratto in `release-0.7-fine.md`).
-In `main` (2305e5ac): Binks, spazio privato, icone delle app da scaricare (l'APK da 5 a 12 MB), app tenuta premuta, icone vecchie sul
-loro colore, risultati del web, casa (stanza, persona, contatti: e6b27e33), raccolte spente di partenza (2305e5ac). Da unire:
-`feature/web-free` (agente ac65361a26e30821d; l'utente: «Togli duck duck go … o semplicemente fai mettere a mano all utente quale motore
-di ricerca..così f droid non dice nulla»; sta unendo main per un conflitto in `preview-release.py`), `fix/messages-quiet` (agente
-a17c71d8ee5e37453: il `grep -i` dell'emulatore Android 15 si rompeva, nessuna fuga; ora decide Python, e guarda `notes-spoiled`),
-`chore/fdroid-0.7` (f62bc187: elenco e icone di F-Droid del 26, da unire con la Build verde). Plancia: `claude/brave-tesla-taavr9` a
-15c9be5 (porta v2, Binks, «0.7», le persone solo a una myGlass con versionCode ≥ 700, perché la 0.6.0 le mostrava come cose «In
-casa»), link dato all'utente: si pubblica prima di myGlass, poi guardare la sua release (numero e firma `18ef3fc3…c836`). In corso: tre
-revisioni indipendenti (a154633b50b2cf9a0 ricerca/rete/casa, aa7c2c92d870b5713 Home/elenco/icone, a0e8dded64e358231
-aggiornamento/dati/pacchetto; resoconti in `scratchpad/rev-*`), le note (ae2c080ed60b71147, ramo `docs/release-0.7`), le corse intere
-su 2305e5ac: release 15 (52034430715), 17 (52034432505, `try/main-0.7-17`), debug (52034434270, `try/main-0.7-dbg`). Poi: correzioni
-delle revisioni che valgono il rischio, prove finali sul commit della versione, estetica sulle foto, `release/v0.7.0`, link all'utente
-(prima il peso). L'utente: «salva ogni 10 min il lavoro»: commit e push almeno ogni 10 minuti, anche gli agenti.
+In `main` (3c68e58b): Binks, spazio privato, icone delle app da scaricare (l'APK da 5 a 12 MB), app tenuta premuta, icone vecchie sul
+loro colore, risultati del web, casa (stanza, persona, contatti: e6b27e33), raccolte spente di partenza (2305e5ac), l'elenco di F-Droid
+del 26 (4121749d), il controllo `messages-quiet` che decide sui byte (3c68e58b: il `grep -i` dell'emulatore Android 15 si rompeva,
+nessuna fuga). Da unire: `feature/web-free` (agente ac65361a26e30821d; l'utente: «Togli duck duck go … o semplicemente fai mettere a
+mano all utente quale motore di ricerca..così f droid non dice nulla»; a 434475db con main 2305e5ac, corse release 15 e 17 in corso).
+Dopo di lui (tocca `Search.kt`): la ricerca che si rifà quando tornano le notifiche (#57: era il rosso raro di `notes-spoiled` su
+Android 17; l'agente a17c71d8ee5e37453 sa tutto). Plancia: `claude/brave-tesla-taavr9` a 15c9be5 (porta v2, Binks, «0.7», le persone
+solo a una myGlass con versionCode ≥ 700, perché la 0.6.0 le mostrava come cose «In casa»), link dato all'utente: si pubblica prima di
+myGlass, poi guardare la sua release (numero e firma `18ef3fc3…c836`) e scriverne il numero al posto di `PLANCIA_VERSION` nelle note.
+Note della 0.7.0 scritte: ramo `docs/release-0.7` (agente ae2c080ed60b71147; righe del README pronte in `scratchpad/notes-0.7/readme.md`,
+da mettere dopo web-free; poi le foto). In corso tre revisioni indipendenti (a154633b50b2cf9a0 ricerca/rete/casa, aa7c2c92d870b5713
+Home/elenco/icone, a0e8dded64e358231 aggiornamento/dati/pacchetto; resoconti in `scratchpad/rev-*`). Corse intere: debug su 2305e5ac
+(52034434270); le due release su 2305e5ac annullate per lasciare i runner a web-free: si rifanno sul commit della versione. Poi:
+correzioni delle revisioni che valgono il rischio, prove finali, estetica sulle foto, `release/v0.7.0`, link all'utente (prima il
+peso). L'utente: «salva ogni 10 min il lavoro»: commit e push almeno ogni 10 minuti, anche gli agenti.
 
 **26 dicembre, 10:30 UTC: il coordinamento è passato alla sessione «myGlass su Obtainium»** (quella che firma i commit con
 `session_01SncfSqMVNNtWnfrpkCmHxP`): la sessione di prima si è fermata dopo l'uscita della 0.5.0, e i suoi Workflow non si possono
