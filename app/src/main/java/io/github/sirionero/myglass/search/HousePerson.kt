@@ -88,7 +88,8 @@ internal fun PersonRow(searching: Searching, one: Found, best: Boolean, found: T
         lines = 2,
         under = { Where(line) },
         trailing = {
-            way?.let { (to, app) ->
+            // What was found out stays a moment longer than the place it was found from: with no place there is no arrow.
+            way?.takeIf { position != null }?.let { (to, app) ->
                 val says = if (app == null) stringResource(R.string.house_way, thing.title) else stringResource(R.string.house_way_to, thing.title, app)
                 WayButton(says) { searching.start(to.intent()) }
             }

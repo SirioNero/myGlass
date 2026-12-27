@@ -27,13 +27,14 @@ class LampTest {
     private fun GlassTheme.lit(told: Int? = null) = colours().let { (palette, accent) -> lampOf(told, palette, accent, hexToArgb(ink)!!, floating) }
 
     @Test
-    fun `each theme has the gold of its palette`() {
+    fun `each theme has the gold of its palette, and it is seen on its glass as it is`() {
         // As the direction of the 0.7 says them, theme by theme.
         val golds = mapOf(
             "light" to "#E0A100", "dark" to "#FFD166", "paper" to "#B7791F", "monokai" to "#E6DB74", "amber" to "#FFC24A",
             "lagoon" to "#FFD27A", "velvet" to "#FFE08A", "dune" to "#B07D12", "sunrise" to "#C98A0C",
         )
         assertEquals(golds.keys, themes.keys)
+        assertEquals(golds, themes.mapValues { (_, theme) -> argbToHex(theme.lit()) })
         for ((name, theme) in themes) {
             val (palette, accent) = theme.colours()
             assertEquals(name, golds[name], argbToHex(goldOf(palette + accent)))
@@ -46,23 +47,25 @@ class LampTest {
             val ink = hexToArgb(theme.ink)!!
             val lamp = theme.lit()
             val ground = laidOver(ink, TRACK, theme.floating)
-            assertTrue("$name: ${argbToHex(lamp)} on ${argbToHex(ground)}", contrast(lamp, ground) >= 3.0)
+            assertTrue("$name: ${argbToHex(lamp)} on ${argbToHex(ground)}", contrast(lamp, ground) >= 1.8)
             val on = onLampOf(lamp, ink, theme.floating)
             assertTrue("$name: ${argbToHex(on)} on ${argbToHex(lamp)}", contrast(on, lamp) >= 4.5)
         }
     }
 
     @Test
-    fun `on white it is an ochre written in ink, and on a dark glass it stays as it is and has the glass on it`() {
-        val light = themes.getValue("light")
-        val lamp = light.lit()
-        // About #B08000.
-        val (r, g, b) = listOf(16, 8, 0).map { lamp shr it and 0xFF }
-        assertTrue(argbToHex(lamp), r in 0xA0..0xBA && g in 0x70..0x88 && b < 0x10)
-        assertEquals(hexToArgb(light.ink), onLampOf(lamp, hexToArgb(light.ink)!!, light.floating))
-        val dark = themes.getValue("dark")
-        assertEquals("#FFD166", argbToHex(dark.lit()))
-        assertEquals(dark.floating, onLampOf(dark.lit(), hexToArgb(dark.ink)!!, dark.floating))
+    fun `on a light glass it is written in ink, and on a dark one it has the glass on it`() {
+        for ((name, theme) in themes) {
+            val ink = hexToArgb(theme.ink)!!
+            assertEquals(name, if (theme.dark) theme.floating else ink, onLampOf(theme.lit(), ink, theme.floating))
+        }
+        // A brown ink is not read on a darker gold, and the cream glass not yet: that goes darker still, for the glass to be.
+        val dune = themes.getValue("dune")
+        val told = hexToArgb("#A07010")!!
+        val lamp = dune.lit(told)
+        assertTrue(maxOf(contrast(hexToArgb(dune.ink)!!, told), contrast(dune.floating, told)) < 4.5)
+        assertEquals(dune.floating, onLampOf(lamp, hexToArgb(dune.ink)!!, dune.floating))
+        assertTrue(argbToHex(lamp), contrast(dune.floating, lamp) >= 4.5)
     }
 
     @Test
@@ -73,7 +76,7 @@ class LampTest {
         val white = 0xFFFFFFFF.toInt()
         val ink = 0xFF0E1A26.toInt()
         val there = lampOf(hexToArgb("#FFAA00"), emptyList(), 0, ink, white)
-        assertTrue(argbToHex(there), contrast(there, laidOver(ink, TRACK, white)) >= 3.0)
+        assertTrue(argbToHex(there), contrast(there, laidOver(ink, TRACK, white)) >= 1.8 && contrast(there, white) > contrast(hexToArgb("#FFAA00")!!, white))
         assertTrue(argbToHex(there), (there shr 16 and 0xFF) > (there shr 8 and 0xFF) && (there shr 8 and 0xFF) > (there and 0xFF))
     }
 

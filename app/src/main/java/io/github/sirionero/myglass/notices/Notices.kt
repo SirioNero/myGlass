@@ -51,8 +51,11 @@ class Notices private constructor(private val context: Context) : Memory {
     /** One thing at a time, in the order in which Android has said them. */
     private val lane = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1) + CoroutineExceptionHandler { _, e -> failed(e.javaClass.simpleName) })
 
+    /** What was read in the messages: null when they were not here to be read, or not until the end. */
+    private class Read(val written: List<Written>?)
+
     private val kept = Kept<Listener>()
-    private val all = Shelf(lane, { kept.version }, emptyList(), read = ::read)
+    private val all = Shelf(lane, { kept.version }, Read(emptyList()), read = ::read)
     private val stops = MutableStateFlow(0)
 
     /** When Android was last asked to bring them, or was to do it by itself: it takes a moment. */
@@ -162,22 +165,33 @@ class Notices private constructor(private val context: Context) : Memory {
 
     override fun turn(on: Boolean) = all.turn(on)
 
-    /** What is written in the messages, the newest first. If Android was asked to bring them only a moment ago, as soon as it does. */
-    suspend fun messages(): List<Written> {
+    /**
+     * What is written in the messages, the newest first; null as long as Android does not bring them. If it was asked to only a
+     * moment ago, as soon as it does.
+     */
+    suspend fun messages(): List<Written>? {
         val still = asked + COMING - SystemClock.uptimeMillis()
         if (still > 0) withTimeoutOrNull(still) { kept.here.first { it } }
-        return all.fresh()
+        return all.fresh().written
     }
 
-    private fun read(): List<Written> {
-        val from = kept.from ?: return emptyList()
-        val messages = kept.messages(READ).associateBy { it.key }
+    /** Until they are here, however long Android takes to bring them. */
+    suspend fun come() {
+        kept.here.first { it }
+    }
+
+    private fun read(): Read {
+        val from = kept.from
+        val messages = kept.messagesHere(READ)?.associateBy { it.key }
+        if (from == null || messages == null) return Read(null)
         val ranking = from.currentRanking
         val rank = Ranking()
-        return from.those(messages.keys.toList()) { one ->
+        val found = from.those(messages.keys.toList()) { one ->
             val chat = if (ranking != null && ranking.getRanking(one.key, rank)) rank.conversationShortcutInfo?.id else null
             messages[one.key]?.let { written(it, one.notification, chat) }
         }.sortedByDescending { it.note.time }
+        // One that has stopped meanwhile has not given them all.
+        return Read(found.takeIf { kept.from === from })
     }
 
     private fun written(note: Note, from: Notification, chat: String?): Written? {

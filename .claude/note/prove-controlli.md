@@ -214,7 +214,8 @@
     sta sopra tutto il resto; la X cancella e la tastiera torna; una tirata corta lascia la Home com'era, senza
     tastiera), `focus-close` (Indietro, il tasto Home, un tocco fuori e un dito che tira giù, dal velo, dal campo e
     dai risultati: ogni volta la Home con "Cerca" dov'era, e senza tastiera; con qualcosa di scritto prima se ne va
-    solo quella; e la Home tornando da un'app trovata. Il tocco fuori cade 48 dp sotto l'ultima riga trovata, se è più
+    solo quella; e la Home tornando da un'app trovata, con Indietro premuto solo dopo che Android ha fermato la Home: la
+    ricerca si chiude lì, e un emulatore lento ci mette secondi. Il tocco fuori cade 48 dp sotto l'ultima riga trovata, se è più
     giù di 440 dp, e mai sulla tastiera, di cui Android dice dove comincia: `off_found`), `focus-stays` (quello che
     non deve chiuderla: un tocco che ha mancato qualcosa di poco, un dito che ci ripensa o che va in su, Vai a campo
     vuoto, le notifiche tirate giù e rimandate su, sotto le quali la tastiera resta, e Indietro che chiude il menu di
@@ -308,8 +309,10 @@
     cercata per nome è una riga, che dice cosa suona; chi vive in casa è tra i contatti, con dov'è e da quando, e la parola
     «persona» non trova nessuno. Era in `house`, che con lei passava i 12 minuti), `house-board` (foto: la plancia della cucina; una tessera accende il pensile, il
     disco delle luci le spegne tutte con un comando solo e il titolo lo dice; un dito che sale dalla barra fa scorrere e non
-    comanda niente, uno che la percorre di lato cambia la luminosità con un comando solo; la musica va in pausa e il disco dice
-    Riproduci; la lampada dell'isola tenuta premuta ha la sua barra; la memoria con la plancia e con quella barra aperta),
+    comanda niente, uno che la percorre di lato cambia la luminosità con un comando solo; uno che Android si riprende a metà
+    (`CANCEL`) non comanda niente e la barra torna com'era; la musica va in pausa e il disco dice Riproduci; la lampada
+    dell'isola tenuta premuta ha la sua barra; la memoria con la plancia e con quella barra aperta; un dito di lato tra il campo
+    e il riquadro, dove la barra è uscita dal vetro e non si vede, non comanda niente),
     `house-board-quiet` (come `house-quiet`, dopo la plancia).
   - `house-people`, con la casa già accesa e l'amica lenta (`house-slow`): `house-people` (finché l'elenco della casa non è in
     memoria chi vive in casa arriva dopo, in fondo, con le cose di casa, sotto il contatto e sotto il web, al bordo dello schermo
@@ -344,8 +347,8 @@
     `messages-gone` (un minuto dopo che la ricerca è stata lasciata per un'altra app in quello che myGlass ha in memoria,
     `am dumpheap`, non c'è più nessuno dei testi trovati, né di quelli solo guardati, che prima c'erano tutti),
     `messages-taken-back` (Android toglie le notifiche coi risultati sullo schermo: le loro righe se ne vanno da sole e gli
-    SMS restano; toglie anche quelli, e chiude myGlass: è di nuovo lì, propone tutti e due, la pagina dice che Android non
-    li permette, e di quello che era scritto non c'è niente),
+    SMS restano; le ridà, e si trovano di nuovo senza che nessuno tocchi niente; toglie tutti e due, e chiude myGlass: è di
+    nuovo lì, propone tutti e due, la pagina dice che Android non li permette, e di quello che era scritto non c'è niente),
     `notes-spoiled` (con una notifica i cui messaggi nessuno può leggere myGlass è lo stesso processo, scrive nel log che
     una cosa non si legge e trova le altre, anche quando parte con quella già lì. La tendina di Android, 15 o 17, ci
     cadrebbe a ogni riavvio, e coprirebbe tutto: per questo la notifica sta in fondo a un gruppo di tredici, di cui Android

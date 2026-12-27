@@ -174,9 +174,9 @@ private fun Shown(searching: Searching, found: WebFound, words: String, calm: Ca
             WebRow(rememberKnock(calm, "card ${card.opens}"), does = open, vertical = 12.dp, top = true, run = { searching.start(page(card.opens)) }) {
                 if (card.picture != null) Frame(card.picture, CARD, pictures) else MarkTile(Mark.Paper)
                 Column(Modifier.weight(1f), Arrangement.spacedBy(1.dp)) {
-                    Say(card.title, Type.Head, lines = 1)
+                    Say(card.title, Type.Head, lines = 2)
                     card.description?.let { Say(it, Type.Small, LocalTheme.current.soft, lines = 1) }
-                    card.extract?.let { Say(it, Type.Small, lines = 3) }
+                    card.extract?.let { Say(it, Type.Small, modifier = Modifier.padding(top = if (card.description != null) 4.dp else 0.dp), lines = 3) }
                     // Whose words they are, under them: on two lines with the largest letters.
                     Say(stringResource(R.string.find_web_sources), Type.Label, LocalTheme.current.soft, Modifier.padding(top = 3.dp), lines = 2)
                 }
@@ -204,9 +204,8 @@ private fun Shown(searching: Searching, found: WebFound, words: String, calm: Ca
             does = open,
             actions = listOf(CustomAccessibilityAction(fill) { write(); true }),
             run = { searching.start(page(one.url)) },
-            end = 8.dp,
         ) {
-            MarkTile(Mark.Lens)
+            MarkTile(Mark.Paper)
             BasicText(added(one.title, words).said(), Modifier.weight(1f), Type.Body.copy(color = LocalTheme.current.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Do(Mark.Fill, fill, write)
         }
@@ -257,7 +256,6 @@ private fun WebRow(
     enabled: Boolean = true,
     actions: List<CustomAccessibilityAction> = emptyList(),
     vertical: Dp = 8.dp,
-    end: Dp = ROW_SIDE,
     top: Boolean = false,
     content: @Composable RowScope.() -> Unit,
 ) {
@@ -295,7 +293,7 @@ private fun WebRow(
                 }
             }
             .heightIn(min = 58.dp)
-            .padding(start = ROW_SIDE, end = end, top = vertical, bottom = vertical),
+            .padding(horizontal = ROW_SIDE, vertical = vertical),
         Arrangement.spacedBy(ROW_GAP),
         if (top) Alignment.Top else Alignment.CenterVertically,
         content,

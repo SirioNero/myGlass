@@ -110,7 +110,8 @@
   nessuno vede le righe, va al suo posto anche chi tarda (`among`): con qualcosa di scritto la apre la riga che propone SMS
   o notifiche dopo un no di Android (`ricerca-messaggi.md`), e lì si accendono altre fonti. Chi deve svegliare un'altra app per
   rispondere, come la casa quando il suo elenco non è in memoria, non lo aspetta nessuno, nemmeno Vai (`Search.aside`): va
-  in fondo e basta.
+  in fondo e basta. E così una fonte che non c'era quando è stata chiesta, come le notifiche che Android porta tardi: risponde
+  senza niente, e quando c'è la si guarda ancora, lei sola (`onceThere`, `ricerca-messaggi.md`).
 - Il tasto Vai apre il risultato evidenziato, il primo nell'ordine di `Group`: se subito non c'è niente aspetta che
   abbiano risposto tutti (`firstOf` e `Go`), o al nome di un contatto risponderebbe la riga del web, che c'è sempre. Una
   riga che suona, una canzone o una registrazione, non la apre e non la evidenzia mai: se è la prima Vai abbassa la

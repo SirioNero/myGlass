@@ -210,7 +210,9 @@ fun SearchResults(
                 (pane[at - 1] as? Piece.Rows)?.let { others(it.section) } == true -> 8.dp
                 else -> 20.dp
             }
-            Column((if (slow) Modifier.animateItem(tween(160), null, null) else Modifier).padding(top = over)) {
+            // The board of a room ends with its tiles: at the end of the pane there is as much under them as at their sides.
+            val below = if (at == pane.lastIndex && !others(section) && section.rows.lastOrNull() is Found.Board) 8.dp else 0.dp
+            Column((if (slow) Modifier.animateItem(tween(160), null, null) else Modifier).padding(top = over, bottom = below)) {
                 val more = others(section)
                 val some = if (more) section.rows.take(few(section.group)) else section.rows
                 if (section.group == Group.House) {
