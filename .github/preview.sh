@@ -490,15 +490,17 @@ touch_if_there() {
   adb shell input swipe $1 $2 $1 $2 60
 }
 # The page in front from where it is to its end, a picture at a time, $1-1, $1-2...: until a finger moves it no more. On the
-# way it opens the cards that say the texts after the name, in their order, each as soon as it is on the screen.
+# way it opens the cards that say the texts after the name, in their order, each as soon as it is on the screen: after the
+# picture with it closed, and with one more where the page is then, because a card that opens brings what it has into
+# sight, and the page jumps.
 to_the_end() {
   local name=$1 part=0 last=""; shift
   while [ $part -lt 30 ]; do
-    if [ $# -gt 0 ] && touch_if_there "$1" > /dev/null; then shift; sleep 1.5; fi
     part=$((part + 1))
     shot $name-$part 1.5
     if [ "$(md5sum < $out/$name-$part.png)" = "$last" ]; then rm $out/$name-$part.png; break; fi
     last=$(md5sum < $out/$name-$part.png)
+    if [ $# -gt 0 ] && touch_if_there "$1" > /dev/null; then shift; sleep 1.5; continue; fi
     step_down
   done
   [ $# -eq 0 ] || echo "$name: $* not found on the page"
@@ -515,11 +517,12 @@ box_of() {
 boxes = [box for names, box in ui.nodes() if sys.argv[1] in names and len(box) == 4]
 print(*boxes[-1]) if boxes else None' "$1"
 }
-# What the debug build has written in the log of the glass the last time myGlass left the screen, after it has left it once more.
+# What the debug build writes in the log of the glass when myGlass leaves the screen: it leaves it for Android's settings, and
+# comes back with Back, which brings no intent, and so leaves the page as it was.
 glass_said() {
   adb shell am start -W -a android.settings.SETTINGS > /dev/null; sleep 3
   adb logcat -d -s myGlass:D | grep -o 'Glass: .*' | tail -n 1
-  show; sleep 2
+  adb shell input keyevent KEYCODE_BACK; sleep 2
 }
 # Aspetto whole, from its top to its end, in every theme: over each choice how it is now, and under it a line at most. With
 # the cards of the grid and of the glass open: a slider of the glass moved by nothing that is seen makes the card of the
