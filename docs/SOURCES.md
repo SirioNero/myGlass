@@ -371,7 +371,7 @@ Writes one line in that list, and returns when the source has seen it there, or 
 
 | Key | Type | |
 |---|---|---|
-| `title` | String | the name of the list, as the row wrote it |
+| `title` | String | the `titles` entry of that list, exactly as `lists` gave it: never the name as shortened for the screen, which comes back `changed` |
 | `text` | String | the line: what was typed, from 1 to `longest` characters, counted as Kotlin's `length` once the spaces at its ends are taken away (`trim()`). The source puts it on one line, with a space where there were spaces or line breaks |
 | `description` | String, may be missing | more of it, up to 1000 characters counted in the same way, for a list that keeps a description |
 | `day` | String, may be missing | the day by which it is to be done, as `2026-12-28`, for a list that keeps a day |
