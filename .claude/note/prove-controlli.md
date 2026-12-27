@@ -343,7 +343,8 @@
     `players-quiet`, dopo tutto questo).
   - `players-seen`, con l'amica già accesa: `players-themes` (foto: le parole scritte, con la tastiera, la riga «Cerca … in:»,
     quello che l'amica ha trovato con la sua copertina e la sua scheda nella pagina "Ricerca", sotto Chiaro, Scuro e Carta, e
-    sotto Chiaro coi caratteri al 200%).
+    sotto Chiaro coi caratteri al 200%: lì la riga è l'ultima che sta nel vetro, e quello che l'amica trova le viene sotto,
+    fuori vista, finché la lista non si sposta).
   - `phone`, che comincia con un widget di un'altra app sulla Home: `system-colours` (lo sfondo di myGlass impostato
     dalla scheda di Aspetto, poi un tema, un accento e una foto: cosa riceve Android e cosa ne dice la scheda; per
     nessuno di quei colori Android rifà la Home. La scheda è aperta da sola con «1 cosa da fare», resta aperta quando è
