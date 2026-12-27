@@ -14419,10 +14419,13 @@ def space_pin_letters():
         field[:] = find(FIELD) or []
         touch("tap", *centre(views(text="Sblocca")[0]))
 
+    # The row of the clock, which a screen reader says with the space, as Android does ("Orologio privato"): its name alone is
+    # lower than a row.
     def in_sight():
         heading = find(SPACE_NAME)
         return heading and find(FIELD) and not shelves() and any(
-            box[1] > heading[3] and box[3] - box[1] >= dp(40) and box[3] < 2400 - dp(48) for names, box in screen() if CLOCK[0] in names and len(box) == 4)
+            box[1] > heading[3] and box[3] - box[1] >= dp(40) and box[3] < 2400 - dp(48)
+            for names, box in screen() if len(box) == 4 and any(name.startswith(CLOCK[0]) for name in names))
 
     try:
         if not space_said()[0]:
@@ -14446,7 +14449,7 @@ def space_pin_letters():
         picture("space-pin-letters-opened")
         if not shown:
             unread(f"after the PIN, asked by {page} from the list from A to Z")
-            clocks = [box for names, box in screen() if CLOCK[0] in names and len(box) == 4]
+            clocks = [box for names, box in screen() if len(box) == 4 and any(name.startswith(CLOCK[0]) for name in names)]
             raise Wrong(f"after the PIN, asked by {page} from the list from A to Z, the list is not there from A to Z with the clock of the space in sight under its name: "
                         f"the name at {find(SPACE_NAME)}, the clocks at {clocks}. On the screen: {words()}")
     return f"Opened from the list from A to Z, the space came in sight under its name; asked by {page}, after the PIN the list was there from A to Z, with the space open in sight"
