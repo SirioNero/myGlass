@@ -107,7 +107,9 @@
 - Tre lavori: `build` compila l'APK, una volta sola; un emulatore per ogni gruppo, tutti insieme, lo
   installa senza Gradle e solo se lo SHA-256 è quello di `build`; `publish`,
   il solo che scrive nel repository, mette tutto in un commit. Un gruppo che fallisce o si ferma non ferma gli altri
-  e la corsa finisce in rosso, coi risultati di tutti. Senza APK si pubblica solo `build.log`.
+  e la corsa finisce in rosso, coi risultati di tutti. Senza APK si pubblica solo `build.log`. Nel suo artifact un gruppo
+  ha i risultati in una cartella col suo nome, e `publish` li scarica tutti nello stesso posto: di un artifact solo
+  `download-artifact` mette quello che c'è dentro dove gli si chiede, senza cartella, e il gruppo era «left no verdict».
 - Con la release `build` compila anche "l'amica", `tools/friend/`: un'app che c'è solo negli emulatori, e che dà alla
   ricerca quello che le danno le app degli altri, fatto bene e fatto male. È un progetto Gradle suo (`./gradlew -p
   tools/friend`), col catalogo di versioni e il wrapper di myGlass, senza R8, firmato con la stessa chiave usa e getta. I
