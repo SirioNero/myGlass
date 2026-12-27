@@ -45,7 +45,10 @@ internal class Slide(private val calm: Calm) {
     private class Told(val level: Int, val at: Long)
 
     /** What the bar shows now: under a finger that counts, where that is; what was set without a finger; or else its level. Null for no bar. */
-    val showing: Int? get() = held?.takeIf { it.counts }?.at ?: told?.level ?: level
+    val showing: Int? get() = showing(level)
+
+    /** The same, once it is told that it shows this [level] ([shows]): for what is written before that, as the bar is composed. */
+    fun showing(level: Int?): Int? = held?.takeIf { it.counts }?.at ?: told?.level?.takeIf { level == this.level } ?: level
 
     /** The bar shows [level] from [now] on: that which the source says, or which is on its way. Null when there is no bar. */
     fun shows(level: Int?, now: Long) {
