@@ -9,10 +9,9 @@ import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 /**
- * What is seen of a [tile] in its [cells] before it is held: an icon or a folder, down to the end of its name if it is [named],
- * or the pane of a widget. The cells go on farther, under a name most of all. Its menu is not measured from this but from what
- * is seen of it over the slab (`MenuCard`): the copy of an icon or of a folder as large as it gets, without the name, which by
- * then is under the slab, or the place of a widget as it is [drawn].
+ * What is seen of a [tile] in its [cells]: an icon or a folder, down to the end of its name if it is [named], or the pane of a
+ * widget. The cells go on farther, under a name most of all: what comes out beside a tile is beside this, or it would begin
+ * among the icons of the next row.
  */
 fun Grid.seen(tile: Tile, cells: Rect, named: Boolean): Rect {
     if (tile.app == null && tile.folder == null) return cells.deflate(room)
@@ -32,10 +31,8 @@ fun Grid.drawn(tile: Tile, cells: Rect, named: Boolean): Rect {
 fun Rect.under(edge: Float): Rect = copy(top = maxOf(top, edge))
 
 /**
- * How far [beside] puts a menu from what it is given, in dp. `MenuCard` gives it what is held with 6 dp more around it, so
- * that between a menu and what it is of there are 12 dp of the slab (`SEEN_APART`), over it as under it: from the edge of the
- * copy that is lifted, or of the place of a widget, and not from the end of a name. Under an icon the menu so begins before the
- * icons of the next row, however close the rows are: it covers them from their top, and doesn't leave a strip of them over it.
+ * How far a menu is from what it is of, in dp: less than the icons of the next row are from the end of a name, however close
+ * the rows are. It covers those icons from their top, and doesn't leave a strip of them over it.
  */
 const val MENU_APART = 6f
 
@@ -47,9 +44,8 @@ private const val HAIR = 1f
 data class Beside(val top: Float, val below: Boolean)
 
 /**
- * Where a menu so [high] lies, [apart] from [there], which is what it is of with the room around it that [MENU_APART] says:
- * under that, if it ends as far over the [floor], and if not above it. The floor is what no menu lies across: the dock, for
- * what is on a page.
+ * Where a menu so [high] lies, [apart] from what it is of, which is seen [there]: under that, if it ends as far over the
+ * [floor], and if not above it. The floor is what no menu lies across: the dock, for what is on a page.
  *
  * One that is too long for both sides goes on under what it is of as far as there is screen, down to the [bottom]: rather
  * over the dock than over that. Only the longest are over that too, from the [top] on. One that would end right at the dock
