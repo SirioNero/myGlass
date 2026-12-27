@@ -92,8 +92,8 @@ take a file with one in it, a widget that somebody shares or a copy of everythin
 
 **The events** lay themselves out in their box too, in rows of the same height, and never smaller: as many rows as there is
 room for, and a long title ends with dots. From three cells wide today is on the left, with the day of the month large, and the
-events on the right; in two cells today is over them; in one row there is the first event, with its day beside it if it is not
-today; in one cell wide only today. Each event has the line of its calendar beside it, in the colour of that calendar made to
+events on the right; in two cells today is over them; in one row there is the first event, and if it is not today its day over
+it, or beside its hours where there is no room; in one cell wide only today. Each event has the line of its calendar beside it, in the colour of that calendar made to
 stand out from what is behind it, its title, and when it is, «12:30 – 13:00» or «Until 10:15»; the days after today have a row
 of their own over their first event. Its `colour` is that of today, and all the rest is in that of the text; `thick` and `tap`
 say nothing to it: a finger on an event opens it in the calendar of the phone, and anywhere else the calendar. Like what plays it
