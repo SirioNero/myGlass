@@ -532,17 +532,22 @@ content call`.
 A myGlass that you build yourself knows your source when both are signed with the same key of yours, and it is a release build:
 the `.dev` builds look only at the list above. A source that answers it has to know that key too.
 
-## A source in eighty lines
+## A source in a hundred lines
 
 ```kotlin
 class Door : ContentProvider() {
     private var on = false
     private var stamp = 1L
 
-    // Its one list, "Notes", only in memory; and what of it can be taken back, for a minute.
+    // Its one list, "Notes", only in memory: what is written there stays, as in any list. And what of it can be taken back,
+    // for a minute.
     private class Line(val text: String, val at: Long)
     private val notes = mutableListOf<Line>()
     private val undos = HashMap<String, Line>()
+
+    // Its switch for notes, that its own settings turn on and off: off until the person turns it on. Off, no undo works.
+    @Volatile var writes = false
+        set(value) = synchronized(this) { field = value; if (!value) undos.clear() }
 
     override fun onCreate() = true
 
@@ -551,11 +556,11 @@ class Door : ContentProvider() {
         return when (method) {
             "hello" -> Bundle().apply {
                 putInt("version", 1); putString("state", "ready"); putString("what", "home")
-                putInt("count", 1); putLong("stamp", stamp); putString("notes", "on")
+                putInt("count", 1); putLong("stamp", stamp); putString("notes", if (writes) "on" else "off")
             }
             "refresh" -> Bundle().apply { putString("result", "ok") }
             "act" -> act(arg, extras?.getString("verb"))
-            "lists" -> Bundle().apply {
+            "lists" -> if (!writes) Bundle().apply { putString("result", "not_allowed") } else Bundle().apply {
                 putString("result", "ok")
                 putStringArray("ids", arrayOf("notes")); putStringArray("titles", arrayOf("Notes")); putIntArray("keeps", intArrayOf(0))
                 putInt("longest", 200)
@@ -593,7 +598,9 @@ class Door : ContentProvider() {
     private fun note(list: String?, extras: Bundle?): Bundle {
         val text = extras?.getString("text")?.trim().orEmpty()
         val now = SystemClock.elapsedRealtime()
+        forget(now)
         val result = when {
+            !writes -> "not_allowed"
             text.isEmpty() || text.length > 200 || listOf("description", "day", "due").any { extras?.containsKey(it) == true } -> "not_allowed"
             list == "notes" && notes.any { it.text == text && now - it.at < 60_000 } -> "busy"   // a second touch, not a second line
             list != "notes" || extras?.getString("title") != "Notes" -> "changed"
@@ -611,9 +618,17 @@ class Door : ContentProvider() {
     // That line and no other, while it is known; after that it is too late.
     @Synchronized
     private fun unnote(undo: String?): Bundle {
-        val line = undo?.let(undos::remove)?.takeIf { SystemClock.elapsedRealtime() - it.at < 60_000 }
-        return Bundle().apply { putString("result", if (line != null && notes.remove(line)) "done" else "late") }
+        forget(SystemClock.elapsedRealtime())
+        val result = when {
+            !writes -> "not_allowed"
+            undo?.let(undos::remove)?.let { notes.remove(it) } == true -> "done"
+            else -> "late"
+        }
+        return Bundle().apply { putString("result", result) }
     }
+
+    // What can be taken back is kept for a minute, and then forgotten.
+    private fun forget(now: Long) = undos.values.removeAll { now - it.at >= 60_000 }
 
     private fun onlyMyGlass() { /* as above */ }
 
