@@ -12484,16 +12484,13 @@ def write_pin():
     """The PIN, written where Android asks for it, whose field takes a while to be there. Whether the space has opened."""
     for _ in range(4):
         time.sleep(2)
-        adb("shell", f"input text {PIN}; sleep 1; input keyevent KEYCODE_ENTER")
+        # These are the keys of a keyboard that is plugged in, and to who uses one Android gives a caret in the first field of
+        # the window that comes back: here the list from A to Z would come with it. Not to who writes with a finger, as it does
+        # again after the last one, over the clock of the phone, where a touch is for nothing.
+        adb("shell", f"input text {PIN}; sleep 1; input keyevent KEYCODE_ENTER; input tap 540 40")
         if until(lambda: not lock_asked(), 12):
             break
-    if not until(lambda: space_said()[:2] == (False, "RUNNING_UNLOCKED"), 60):
-        return False
-    # These are the keys of a keyboard that is plugged in, and with those Android gives a caret to the first field of the window
-    # that comes back: the list from A to Z comes with it. After a finger there is none. The way back takes away only that.
-    if on_screen(letter_heads, 8):
-        touch("keyevent", "KEYCODE_BACK")
-    return True
+    return until(lambda: space_said()[:2] == (False, "RUNNING_UNLOCKED"), 60)
 
 
 def space_pin():
@@ -12528,6 +12525,8 @@ def space_pin():
                     raise Unseen(f"the PIN was written in {pages[-1]}, and the space did not open: Android says {space_said()}, and in front there is {front()}")
                 shown = on_screen(opened_there, 20)
                 picture(name)
+                if not shown and letter_heads():
+                    raise Unseen(f"Android gave the field a caret after the PIN, as to who has a keyboard plugged in, and the list from A to Z came with it. On the screen: {words()}")
                 if not shown:
                     wrong.append(f"after the PIN, asked by {pages[-1]}, the list is not open at its end with the clock of the space whole in its glass. On the screen: {words()}")
     finally:
