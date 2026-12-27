@@ -67,7 +67,8 @@
     opposto (`playing-light-dark`, `-light-day`, `-dark-day`, `-paper-dark`), in ogni tema (`playing-theme-*`), quello che dice
     in sei misure (`playing-says-*`), la domanda com'è e dopo un no (`playing-question*`), parole lunghissime e arabe, una
     canzone che prende il posto di un'altra (`playing-turns-1…4`), le altre misure (`playing-more*`, `playing-wide-*`), i
-    caratteri e lo schermo più grandi (`playing-large-*`), la pagina Widget e l'editor.
+    caratteri e lo schermo più grandi (`playing-large-*`, con la domanda dopo un no e la fine di quello che dice, che lì scorre), la
+    pagina Widget e l'editor.
 - Nei risultati del debug le foto dei gruppi stanno tutte insieme (due con lo stesso nome fanno una corsa rossa), e i testi
   sono uno per nome, con la parte di ogni gruppo sotto il suo: `crash.txt`, vuoto se ogni gruppo è arrivato in fondo
   e myGlass non è mai caduta (un gruppo in cui è caduta finisce le sue foto, poi è rosso, e dice cosa è caduto e dove,
