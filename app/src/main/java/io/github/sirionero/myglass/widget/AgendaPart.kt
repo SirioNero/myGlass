@@ -18,11 +18,11 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import io.github.sirionero.myglass.events.Event
 import io.github.sirionero.myglass.events.Words
 import io.github.sirionero.myglass.events.day
@@ -57,7 +57,7 @@ private const val BARE_LETTERS = 215f / 183f
  */
 fun Base.agenda(part: Part, room: Size, stand: Stand, phone: Float): AgendaLaid {
     val paned = stand.paned(this)
-    // A pane that came moves the parts of most widgets in already ([inset]); not of one with a glass of its own, that is made of the veil of the Home by then.
+    // As what plays: a pane that came moves the parts in already ([inset]), but not those of a widget with a glass of its own.
     val edge = if (inset(stand.came) > 0f) 0f else if (paned) ON_PANE else BARE
     val box = Rect(Offset(part.x * room.width, part.y * room.height), Size(part.w * room.width, part.h * room.height))
     return agendaLaid(box, room, edge, nameScale(phone) * if (paned) 1f else BARE_LETTERS)
@@ -140,26 +140,31 @@ private const val TAIL = 3.6f
 private class Pen(private val scope: DrawScope, private val measurer: TextMeasurer, private val letters: Float) {
     /** Laid out in as many [lines] as it needs and has, no wider than [wide]; what is left over ends with dots. */
     fun lay(text: String, large: Float, weight: Int, wide: Float, lines: Int = 1, step: Float = AgendaLayout.LINE): TextLayoutResult = with(scope) {
-        measurer.measure(
+        fun laid(align: TextAlign) = measurer.measure(
             text,
             TextStyle(
                 fontFamily = TextFont,
                 fontWeight = FontWeight(weight),
                 fontSize = (large * letters).dp.toSp(),
                 lineHeight = (step * letters).dp.toSp(),
-                // All of it begins on one line, in whatever way it is read.
-                textAlign = TextAlign.Left,
+                textAlign = align,
             ),
             TextOverflow.Ellipsis,
             softWrap = lines > 1,
             maxLines = lines,
             constraints = Constraints(maxWidth = wide.coerceAtLeast(1f).dp.roundToPx()),
         )
+        // All of it begins on one line, in whatever way it is read. But a line read from the right that is cut short fills its
+        // place, and is laid from where it begins: from the left Android would push its first letters out of it.
+        val left = laid(TextAlign.Left)
+        val last = left.lineCount - 1
+        if (last < 0 || !left.isLineEllipsized(last) || left.getParagraphDirection(left.getLineStart(last)) != ResolvedTextDirection.Rtl) left
+        else laid(TextAlign.Start)
     }
 
-    /** A number of today, in the letters of large numbers: thin, and a little closer to each other. */
+    /** A number of today, in the thin letters of large numbers. */
     fun number(text: String, large: Float): TextLayoutResult = with(scope) {
-        measurer.measure(text, TextStyle(fontFamily = DisplayFont, fontWeight = FontWeight(300), fontSize = large.dp.toSp(), letterSpacing = (-0.02f).em))
+        measurer.measure(text, TextStyle(fontFamily = DisplayFont, fontWeight = FontWeight(300), fontSize = large.dp.toSp()))
     }
 
     /** Rests on the line [base], [x] in. */
@@ -181,15 +186,15 @@ internal fun DrawScope.drawAgenda(agenda: Agenda?, today: LocalDate, laid: Agend
         val day = known?.today ?: today
         val locale = words.locale
         val l = layout.letters
-        // Today: its name over the number, or over what comes; in a line the number alone.
+        // Today: its name over the number, or over what comes; in a line the number alone, and alone where its name has no room.
         val name = day.dayOfWeek.getDisplayName(if (layout.form == AgendaLayout.Form.Day) DayStyle.SHORT else DayStyle.FULL, locale)
         when (layout.form) {
             AgendaLayout.Form.Narrow -> pen.put(pen.lay("$name ${day.dayOfMonth}".uppercase(locale), AgendaLayout.LABEL, 600, layout.wide), 0f, layout.today, inks.label)
             AgendaLayout.Form.Wide -> pen.put(pen.lay(name.uppercase(locale), AgendaLayout.LABEL, 600, (AgendaLayout.COLUMN - AgendaLayout.IN) * l), 0f, layout.today, inks.label)
-            AgendaLayout.Form.Day -> pen.put(pen.lay(name.uppercase(locale), AgendaLayout.LABEL, 600, layout.wide), 0f, layout.today, inks.label)
+            AgendaLayout.Form.Day -> if (layout.named) pen.lay(name.uppercase(locale), AgendaLayout.LABEL, 600, layout.wide).takeUnless { it.isLineEllipsized(0) }?.let { pen.put(it, 0f, layout.today, inks.label) }
             AgendaLayout.Form.Strip -> Unit
         }
-        if (layout.numbered || layout.form == AgendaLayout.Form.Day) pen.put(pen.number("${day.dayOfMonth}", layout.numberSize), 0f, layout.number, inks.ink)
+        if (layout.numbered || layout.form == AgendaLayout.Form.Day) pen.put(pen.number("${day.dayOfMonth}", layout.numberSize), layout.numberX, layout.number, inks.ink)
         known ?: return@translate
         val all = known.listed()
         if (all.isEmpty()) return@translate drawNothing(layout, inks, words, pen)
@@ -265,7 +270,11 @@ private fun drawNothing(layout: AgendaLayout, inks: AgendaInks, words: AgendaWor
     val title = pen.lay(words.nothing, AgendaLayout.TITLE, 600, wide, if (strip) 1 else 2, AgendaLayout.STEP)
     val under = pen.lay(words.week, AgendaLayout.SMALL, 500, wide, if (strip) 1 else 2)
     val titles = AgendaLayout.STEP * l * (title.lineCount - 1)
-    val first = if (strip) (layout.high - (AgendaLayout.TITLE_BASE * l + titles + AgendaLayout.STEP * l) - TAIL * l) / 2 + AgendaLayout.TITLE_BASE * l else layout.top + AgendaLayout.TITLE_BASE * l
+    // The second where it has room under the first; in a line what is written is in the middle of it, both or the first alone.
+    val both = AgendaLayout.TITLE_BASE * l + titles + AgendaLayout.STEP * l + TAIL * l
+    val second = (if (strip) 0f else layout.top) + both <= layout.high + 2f
+    val tall = if (second) both else both - AgendaLayout.STEP * l
+    val first = if (strip) (layout.high - tall) / 2 + AgendaLayout.TITLE_BASE * l else layout.top + AgendaLayout.TITLE_BASE * l
     pen.put(title, x, first, inks.ink)
-    if (first + titles + AgendaLayout.STEP * l + TAIL * l <= layout.high + 2f) pen.put(under, x, first + titles + AgendaLayout.STEP * l, inks.ink)
+    if (second) pen.put(under, x, first + titles + AgendaLayout.STEP * l, inks.ink)
 }

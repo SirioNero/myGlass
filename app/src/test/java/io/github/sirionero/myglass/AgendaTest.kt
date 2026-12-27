@@ -221,6 +221,33 @@ class AgendaTest {
     }
 
     @Test
+    fun `today's number is alone where its name would leave it small, and is written a little to the left`() {
+        // A cell on a pane: the name over the number, which is as wide as the room.
+        AgendaLayout(33f, 54f).run {
+            assertEquals(Form.Day, form)
+            assertTrue(named)
+            assertEquals(30f, numberSize, 0.01f)
+        }
+        // As low as a cell is with large letters on a large display: the number alone, as high as the room, and no ground for a name.
+        AgendaLayout(80f, 22f, letters = 1.3f).run {
+            assertEquals(Form.Day, form)
+            assertFalse(named)
+            assertEquals(22f / 0.74f, numberSize, 0.01f)
+            assertEquals(22f, number, 0.01f)
+            assertNull(grounds().label)
+        }
+        // So narrow that the number would be smaller than twice the name, which has no room either.
+        AgendaLayout(29f, 100f, letters = 1.3f).run {
+            assertFalse(named)
+            assertEquals(29f / 1.1f, numberSize, 0.01f)
+        }
+        assertTrue("with what comes beside it, the name is always there", AgendaLayout(329f, 183f).named)
+        // Its digits begin a little in from where it is written: in 4×2 it is written 3 to the left of the name, in 4×1 2.2.
+        assertEquals(-3f, AgendaLayout(329f, 183f).numberX, 0.001f)
+        assertEquals(-2.2f, AgendaLayout(329f, 69f).numberX, 0.001f)
+    }
+
+    @Test
     fun `as many as have room, and a day is never the last`() {
         val five = List(5) { planned("$it") }
         fun count(layout: AgendaLayout, all: List<Listed>) = layout.lines(all).let { lines -> lines.count { it.listed is Listed.Planned } to lines.count { it.listed is Listed.Day } }
@@ -313,22 +340,23 @@ class AgendaTest {
 
     /** Four cells by two are 361 by 215, inside the room that there is around a widget, and 329 by 183 are left on a pane that comes. */
     @Test
-    fun `it keeps as far from the edge of a pane that came as of a glass of its own, over a photo too`() {
+    fun `on a pane it is laid out as it was drawn, on a glass of its own as far from its edge, and on the wallpaper larger`() {
         val all = Part(PartKind.Agenda, 0f, 0f, 1f, 1f)
-        val room = Size(361f, 215f)
-        val came = Base(ground = Ground.Auto).agenda(all, Size(329f, 183f), Stand(came = true), phone = 1f)
-        assertEquals(Offset.Zero, came.at)
-        assertEquals(listOf(329f, 183f, 1f), came.layout.run { listOf(wide, high, letters) })
-        val bare = Base(ground = Ground.Auto).agenda(all, room, Stand(), phone = 1f)
+        val pane = Base(ground = Ground.Auto).agenda(all, Size(329f, 183f), Stand(came = true), phone = 1f)
+        assertEquals(Offset.Zero, pane.at)
+        assertEquals(listOf(329f, 183f, 1f), pane.layout.run { listOf(wide, high, letters) })
+        val bare = Base(ground = Ground.Auto).agenda(all, Size(361f, 215f), Stand(), phone = 1f)
         assertEquals("in line with the icons", Offset(8f, 8f), bare.at)
         assertEquals(listOf(345f, 199f, 215f / 183f), bare.layout.run { listOf(wide, high, letters) })
-        // Over a photo a glass of its own is made of the veil of the Home, which is a pane that came.
-        for (ground in listOf(Ground.Glass, Ground.Colour)) for (stand in listOf(Stand(), Stand(came = true, inked = true))) {
-            val own = Base(ground = ground).agenda(all, room, stand, phone = 1f)
-            assertEquals("$ground, $stand", Offset(16f, 16f), own.at)
-            assertEquals("$ground, $stand", listOf(329f, 183f, 1f), own.layout.run { listOf(wide, high, letters) })
+        val own = Base(ground = Ground.Glass)
+        assertEquals(Offset(16f, 16f), own.agenda(all, Size(361f, 215f), Stand(), phone = 1f).at)
+        // Over a photo that glass is made of the veil of the Home, which is a pane that came: it is as far from its edge as before.
+        for (ground in listOf(Ground.Glass, Ground.Colour)) {
+            val veiled = Base(ground = ground).agenda(all, Size(361f, 215f), Stand(came = true, inked = true), phone = 1f)
+            assertEquals("$ground", Offset(16f, 16f), veiled.at)
+            assertEquals("$ground", listOf(329f, 183f, 1f), veiled.layout.run { listOf(wide, high, letters) })
         }
-        assertEquals("taken away, it is on the wallpaper", Offset(8f, 8f), Base(ground = Ground.Glass).agenda(all, room, Stand(bare = true), phone = 1f).at)
+        assertEquals(Offset(8f, 8f), own.agenda(all, Size(361f, 215f), Stand(bare = true), phone = 1f).at)
     }
 
     @Test
