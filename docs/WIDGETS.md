@@ -27,7 +27,8 @@ given another size is still a ready-made one: when a new version draws it better
 
 **Base**: `ground`, `colour`, `clear` (0 opaque, 1 clear), `radius` in dp, `relief` (times that of the theme: 0 is a flat
 pane with no lens, 1 the pane of the theme, more a deeper edge; under a theme whose glass is flat, like Paper, it does
-nothing). `ground` is what is under the widget:
+nothing). A widget that leaves `radius` as every pane has it (30) is no rounder than a quarter of its width: 20 in a cell,
+as the torch; any other `radius` is kept as it is. `ground` is what is under the widget:
 
 | `ground` | |
 | --- | --- |
@@ -80,7 +81,8 @@ and map addresses only).
 **What plays** lays itself out in its box, as a month does, and what it writes never gets smaller: a long title takes one more
 line, or ends with dots. In four cells by two there are the cover, the name of the app, the title, who plays it and three keys;
 in two by two the cover with a key beside it, and the words under them; in one row the cover, the words and a key or two, as
-many as there is room for; in one cell the cover alone. In a widget with other parts it is the size of its box that counts:
+many as there is room for; in one cell the cover alone. A song without a cover has the icon of its app in that place, 64 dp large
+at the most, and in four cells by two the words begin beside it. In a widget with other parts it is the size of its box that counts:
 at least 120 dp by 36 for words and a key, and 100 high for more than a row. Whatever its box is, it is laid out 16 dp from the
 edge of a pane, and 8 dp from where the widget ends when there is none: so a widget with nothing else gives it the whole box.
 Its `colour` is that of the name of the app, and all the rest is in that of the text; `thick` and `tap` say nothing to it: a
@@ -114,8 +116,8 @@ everything or as a file somebody shares. One that was changed, by one part or by
 The ready-made ones keep to a few things, so that they look like one family on a Home:
 
 - glass only where it is needed (`auto`), but for the torch: it is a button, and its glass is what says so;
-- the curve of every other pane when it comes (`radius` 30, which is what a base has when it says none; less only for a
-  widget of one cell);
+- the curve of every other pane when it comes (`radius` 30, which is what a base has when it says none; one cell wide
+  that is 20 by itself);
 - the weights: 300 for a number as large as its widget, 400 for the one in a ring, 600 for titles and small numbers, 500
   for the rest;
 - a title, where there is one, in the accent and `h` 0.08 in a widget two cells high, at the top (`y` 0.03), where the

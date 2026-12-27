@@ -71,7 +71,8 @@ private const val WAITS = 0.4f
  * The one row that sends what was [typed] to a music app: "Search “…” in:", and the names of the [apps] that are on. Until a
  * touch on one of them nothing reaches any of them; and a touch counts only on one that has been there, as it is, for a moment
  * ([Knock]), as on the row that asks the web. One that would not let itself be searched ([refused]) is there only if it has a
- * search of its own, which its name opens with the words; "Go" never comes here.
+ * search of its own, which its name opens with the words; one that did not answer in time is there as it was, to be asked again.
+ * "Go" never comes here.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -111,7 +112,11 @@ private fun SendChip(knock: Knock, name: String, said: String, modifier: Modifie
     val act by rememberUpdatedState(run)
     val slight = with(LocalDensity.current) { SLIGHT.toPx() }
     val touched = Modifier
-        .onGloballyPositioned { knock.lies(it.positionInWindow().y, slight, SystemClock.uptimeMillis()) }
+        .onGloballyPositioned {
+            // To the side too: a name that goes leaves its place to the one after it.
+            val at = it.positionInWindow()
+            knock.lies(at.x, at.y, slight, SystemClock.uptimeMillis())
+        }
         .semantics { contentDescription = said }
         .clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button) { if (knock.click(SystemClock.uptimeMillis())) act() }
         .pointerInput(knock) {
@@ -144,8 +149,8 @@ private fun SendChip(knock: Knock, name: String, said: String, modifier: Modifie
 
 /**
  * What a music app said for the words it was asked with, under all the rest: its songs, with their covers, which a touch plays
- * there; or that it is asking, that it found nothing, or that it would not let itself be searched. [app] is null for one that is
- * not there any more: what it said stays, until other words, and nothing plays.
+ * there; or that it is asking, that it found nothing, that it would not let itself be searched, or that it did not answer in time.
+ * [app] is null for one that is not there any more: what it said stays, until other words, and nothing plays.
  */
 @Composable
 internal fun AskedSection(
@@ -167,6 +172,8 @@ internal fun AskedSection(
     when (val heard = reply.heard) {
         Heard.Asking -> Told(stringResource(R.string.find_player_asking, label))
         Heard.Refused -> Told(stringResource(R.string.player_refused))
+        // For these words only: its name is still in the row over this, and a second touch there asks again, in this place.
+        Heard.Late -> Told(stringResource(R.string.find_player_late, label))
         is Heard.Songs -> if (heard.songs.isEmpty()) {
             Told(stringResource(R.string.find_player_nothing, label, askedFor(typed).short()))
         } else {

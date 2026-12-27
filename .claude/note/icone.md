@@ -100,7 +100,9 @@
     scelta spenta non si crea niente. Compare e va in `Motion.STAND`; dove la Home non si vede è già lì.
   - Ce l'ha solo un'icona il cui posto lo chiede (`dot` di `AppIcon`, `dots` di `FolderIcon`): Home, dock, cartelle, elenco,
     A–Z, raccolte, il menu tenuto, e le app trovate dalla ricerca, che sono le icone dell'elenco. Mai le righe della ricerca né i
-    disegni dei temi. Nella finestra della scheda Icone di Aspetto (`IconsNow`) la seconda e la quarta icona ne hanno uno che dice
+    disegni dei temi. Il numero, con «Numero», ce l'ha solo un'app grande quanto un'icona: Home, dock, elenco, cartella o raccolta
+    aperta. Le icone piccole (raccolte, A–Z) hanno sempre il pallino, e così una cartella chiusa, anche piccola, dove il morso di un
+    numero taglierebbe le iconcine (`cartelle.md`). Nella finestra della scheda Icone di Aspetto (`IconsNow`) la seconda e la quarta icona ne hanno uno che dice
     com'è il pallino, e non cosa è arrivato: «3» e «12» col numero, come sulla Home (`Modifier.dot` con `shown`, il primo dei
     modificatori dell'icona). Una scorciatoia conta solo le notifiche col suo id; un sito fissato da un browser niente (`dotOf`). Colore:
     sulla Home l'accento della Home, almeno 2:1 da quanto è chiaro lo sfondo (`standingOut`); nell'elenco quello del tema; le
@@ -109,7 +111,8 @@
     le ridà quando i conti cambiano, senza ricomporre).
   - Le notifiche sono quelle della ricerca, con lo stesso accesso, e la scelta lo chiede come il resto dell'app (`dotsLine` e
     `refusedHere` in `ui/DotsLines.kt`, pure, con `DotsLineTest`): senza, sotto «Nessuno» una riga dice prima dove si dà e cosa
-    ne fa myGlass (`dots_allow`); «Pallino» o «Numero» aprono la pagina di Android, e finché manca c'è una riga sola, la frase
+    ne fa myGlass (`dots_allow`, le ultime due parole legate da `\u00A0` come in `playing_refused`, perché sull'ultima riga
+    non ne resti una sola); «Pallino» o «Numero» aprono la pagina di Android, e finché manca c'è una riga sola, la frase
     dei due widget (`playing_refused`), che si tocca tutta da 48 dp (`finger`) e la riapre. Cosa fare se Android ha detto di no
     da sé (`search_stuck`, con «Apri» per la pagina dell'app) c'è solo dopo un no detto da qui: quella pagina aperta da qui, e
     lasciata senza l'accesso. Non quando Android se lo riprende, né quando una copia porta «Numero». Con l'accesso, una riga al

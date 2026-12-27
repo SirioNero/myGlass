@@ -89,6 +89,14 @@ class DotTest {
     }
 
     @Test
+    fun `on a closed folder a number would take a piece of the small icons, and so there it is a dot`() {
+        for (shape in IconShape.entries) {
+            // Even of one figure, a circle, more than a dp of the third one on an icon of 64: with more it is longer, to the left.
+            assertTrue("$shape: ${apart(shape, 2, dot = Dot.NUMBER)}", apart(shape, 2, dot = Dot.NUMBER) < -1f / 64)
+        }
+    }
+
+    @Test
     fun `a round folder has it on its outline`() {
         for (shape in listOf(IconShape.Circle, IconShape.Hexagon)) {
             assertEquals("$shape", crossing(IconShape.Circle.points(1f)), shape.folderDotFrom(), 0.001f)

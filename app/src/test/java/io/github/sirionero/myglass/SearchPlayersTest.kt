@@ -2,16 +2,19 @@ package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.search.Answers
 import io.github.sirionero.myglass.search.Browsed
+import io.github.sirionero.myglass.search.Calm
 import io.github.sirionero.myglass.search.Choices
 import io.github.sirionero.myglass.search.Grants
 import io.github.sirionero.myglass.search.Group
 import io.github.sirionero.myglass.search.Heard
+import io.github.sirionero.myglass.search.Knock
 import io.github.sirionero.myglass.search.Piece
 import io.github.sirionero.myglass.search.PlayerLine
 import io.github.sirionero.myglass.search.Reply
 import io.github.sirionero.myglass.search.Section
 import io.github.sirionero.myglass.search.Signed
 import io.github.sirionero.myglass.search.Track
+import io.github.sirionero.myglass.search.after
 import io.github.sirionero.myglass.search.answered
 import io.github.sirionero.myglass.search.arrivals
 import io.github.sirionero.myglass.search.arrived
@@ -92,9 +95,54 @@ class SearchPlayersTest {
         val heard = when (val one = reply.heard) {
             Heard.Asking -> "Asking"
             Heard.Refused -> "Refused"
+            Heard.Late -> "Late"
             is Heard.Songs -> one.songs.map { it.id }.toString()
         }
         "${reply.words} ${reply.app} $heard"
+    }
+
+    @Test
+    fun `one that did not answer in time is no no, and a second touch asks it again in its place`() {
+        val none = emptySet<String>()
+        // A no, or a search that it can't do: until it is turned off and on, its name opens its own search, or is not there.
+        assertEquals(setOf(app), none.after(app, Heard.Refused))
+        assertEquals(setOf(app, other.app), setOf(other.app).after(app, Heard.Refused))
+        // Slow once, as an app whose process begins cold, or that asks a server of its own: it is as it was.
+        assertEquals(none, none.after(app, Heard.Late))
+        assertEquals(setOf(other.app), setOf(other.app).after(app, Heard.Late))
+        assertEquals(none, none.after(app, Heard.Asking))
+        // What answers lets itself be searched, also with nothing for those words.
+        assertEquals(setOf(other.app), setOf(app, other.app).after(app, Heard.Songs(emptyList())))
+        assertEquals(none, setOf(app).after(app, Heard.Songs(listOf(track("1")))))
+        // That it did not answer is for those words, in its place; asked again, it is in the same place.
+        val late = emptyList<Reply>().with("prova", app, Heard.Asking, asked = 1).answered(app, 1, Heard.Late)
+        assertEquals(listOf("prova $app Late"), late.said())
+        val two = late.with("prova", other.app, Heard.Asking, asked = 2)
+        assertEquals(listOf("prova $app Asking", "prova ${other.app} Asking"), two.with("prova", app, Heard.Asking, asked = 3).said())
+        assertEquals(emptyList<Reply>(), late.of("prova x"))
+    }
+
+    @Test
+    fun `a name that comes to the side, where another was, counts no touch for half a second`() {
+        val calm = Calm().apply { sees("search", 0) }
+        val knock = Knock(calm)
+        knock.says("$app false maestrale", 1_000)
+        knock.lies(400f, 900f, 10f, 1_000)
+        assertTrue(knock.click(1_500))
+        // The name before it is gone: it comes where that was, at the same height, under a finger that was for that one.
+        knock.lies(200f, 900f, 10f, 2_000)
+        assertFalse(knock.click(2_100))
+        knock.down(2_499)
+        assertFalse(knock.up())
+        knock.down(2_500)
+        assertTrue(knock.up())
+        // A little to a side, up or down, is nothing.
+        knock.lies(208f, 892f, 10f, 3_000)
+        assertTrue(knock.click(3_000))
+        // To the start of the line under it.
+        knock.lies(208f, 1_050f, 10f, 4_000)
+        assertFalse(knock.click(4_200))
+        assertTrue(knock.click(4_500))
     }
 
     @Test

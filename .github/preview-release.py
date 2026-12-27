@@ -617,7 +617,9 @@ def welcome_panes():
     on_home = {name: edge_of(box) for name, box in boxes.items()}
     picture("welcome-panes-home")
     try:
-        start_with({**first, "welcome": True})
+        # Ended in front, the Home is started again by Android itself, and a Home button after that would close the welcome.
+        old = running()
+        start_with({**first, "welcome": True}, lambda: until(lambda: running() not in ("", old), 15) or touch("keyevent", "KEYCODE_HOME"))
         welcome("Asked for again")
         card = find(CARDS[2])
         if middle_card() != CARDS[2] or not card:
@@ -8596,16 +8598,25 @@ def playing_keys():
 
 
 def playing_alone():
-    """Somebody had the search look among the notifications, and then took the access back on Android's page: the switch is off, and in the
-    file the choice is still on. Asked for again by the widget, the access is for what plays alone: the choice is off in the file
-    too, and Android brings myGlass no notification."""
+    """Somebody had the search look among the notifications, and then took the access back on Android's page: the widget says that it is
+    missing, at once if it is in view and when myGlass starts again, and not that nothing plays. The switch of the search is off
+    then, and in the file the choice is still on. Asked for again by the widget, the access is for what plays alone: the choice is
+    off in the file too, and Android brings myGlass no notification."""
     friend_plays("song")
+    shows_playing(plays(TRAIN), "with the friend that plays")
     adb("shell", "cmd", "notification", "disallow_listener", LISTENS)
-    looks_in(groups={"Notices": True})
-    shows_playing(NOT_ALLOWED, "with the access taken back")
-    go(lambda: tap(NOT_ALLOWED), MAY_I, GO_ON, fault=Wrong)
-    let_in(lambda: tap(GO_ON), "playing-alone-android")
-    back_from_android()
+    try:
+        # What Android says then is that there is nobody who plays.
+        shows_playing(NOT_ALLOWED, "with the access taken back while it is looked at")
+        looks_in(groups={"Notices": True})
+        shows_playing(NOT_ALLOWED, "with the access taken back, and myGlass started again,")
+        go(lambda: tap(NOT_ALLOWED), MAY_I, GO_ON, fault=Wrong)
+        let_in(lambda: tap(GO_ON), "playing-alone-android")
+        back_from_android()
+    except Exception:
+        # Those after this one need it.
+        adb("shell", "cmd", "notification", "allow_listener", LISTENS)
+        raise
     shows_playing(plays(TRAIN), "allowed again on Android's page,")
     if looks() != {"Notices": False}:
         raise Wrong(f"allowed for the widget, the search had wanted the notifications and may have them again: what is saved is {looks()}")
@@ -8803,8 +8814,9 @@ def some_events():
     now, midnight, zone = emulator_day()
     MADE_ON[:] = midnight, calendar
     hour, day = 3600, 86400
-    # The coffee ends by midnight: one made after a quarter to eleven would be tomorrow too, and «domani» would give it first.
-    said = [an_event(COFFEE, now - hour // 2, min(now + hour + hour // 4, midnight + day - 1), COFFEE_AT),
+    # Over before midnight, however late it is: one that goes on past it is of tomorrow too, and came there before the dentist.
+    over = min(now + hour + hour // 4, midnight + day - 60)
+    said = [an_event(COFFEE, now - hour // 2, over, COFFEE_AT),
             an_event(DENTIST, midnight + day + 12 * hour + hour // 2, midnight + day + 13 * hour, DENTIST_AT),
             an_event(EVE, midnight + day + 20 * hour + hour // 2, midnight + day + 23 * hour, EVE_AT),
             an_event(DENTIST, midnight - 40 * day + 18 * hour, midnight - 40 * day + 18 * hour + hour // 2),
@@ -9272,7 +9284,9 @@ def agenda_ready():
         return
     now, midnight, zone = emulator_day()
     hour, day = 3600, 86400
-    said_ = [an_event(BRUNA, now - hour // 3, now + hour + hour // 6), an_event(OTTAVIA, midnight + day + 13 * hour, midnight + day + 14 * hour + hour // 2),
+    # The breakfast is over before midnight, however late it is, as the coffee of the search (some_events).
+    over = min(now + hour + hour // 6, midnight + day - 60)
+    said_ = [an_event(BRUNA, now - hour // 3, over), an_event(OTTAVIA, midnight + day + 13 * hour, midnight + day + 14 * hour + hour // 2),
              an_event(UGO, midnight + zone + 2 * day, 0, days=1)]
     have = adb("shell", f"content query --uri {EVENTS} --projection title")
     missing = [title for title in (BRUNA, OTTAVIA, UGO) if f"title={title}" not in have]
@@ -10511,9 +10525,10 @@ SONGS, NOT_A_SONG = ("Maestrale lento", "Libeccio piano", "Grecale fermo"), "Ven
 # Their ids, as the friend writes them when it is told to play one.
 PLAYED = "wind-1", "wind-2", "wind-3"
 IN_PLAYER, REFUSES_SAID = f"In {PLAYER_NAME}", "Non si lascia cercare"
+LATE_SAID = f"{PLAYER_NAME} non ha risposto in tempo"
 PLAYER_COPIED = "Era accesa nella copia: riaccendila qui"
 # What a music app receives: said once, under the title of the card; and with its switch, by its name, to who has the screen read.
-PLAYER_DETAIL = "Se nella ricerca tocchi il suo nome, un’app riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi."
+PLAYER_DETAIL = "Se nella ricerca tocchi il suo nome, un’app riceve le parole che hai scritto, e può mandarle in rete ai suoi\u00a0servizi."
 PLAYER_HEARD = f"{PLAYER_NAME}, Quando tocchi “Cerca in {PLAYER_NAME}”, {PLAYER_NAME} riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi."
 # What is typed: a word that may go to an app, and that nothing on the phone has; then those of the apps that fail, one each.
 WIND = "maestrale"
@@ -10618,6 +10633,42 @@ def ask_friend(typed, *then, within=15):
         raise Wrong(f"the music app is on, and the row has not its name for {typed}. On the screen: {words()}")
     time.sleep(1)
     go(on(chip), *then, fault=Wrong, within=within)
+
+
+# The row at the end of the results that offers the music apps, with what it says under it; and the X of an offer.
+PLAYERS_OFFER, PLAYERS_WHERE, NO_OFFER = "Cerca anche nelle app di musica", "Le scegli nella pagina Ricerca", "Non proporlo più"
+
+
+def player_offer():
+    """While no music app is on, the results offer them, last of the places and only where those leave room: here all of those
+    were said no to. A touch opens the page of the search with the music apps in sight, and the app is not turned on, nor asked
+    anything, nor even connected to. The X has them offered no more, as a place."""
+    first = chosen()
+    looks_in(quiet=["House", "People", "Files", "Sms", "Notices", "Events"])
+    before = friend_heard()
+    look_for(WIND, on_web(WIND), PLAYERS_OFFER, PLAYERS_WHERE)
+    picture("player-offer-found")
+    go(on(PLAYERS_OFFER), PLAYERS_CARD, fault=Wrong)
+    # With no finger on the page: the card is far down it.
+    hidden = [text for text in (PLAYERS_CARD, PLAYER_NAME) if not find(text) or find(text)[1] < ui.BAR or find(text)[3] > BAR]
+    if hidden:
+        raise Wrong(f"opened from the results, the page does not have in sight {', '.join(hidden)}. On the screen: {words()}")
+    picture("player-offer-page")
+    if turned_on(PLAYER_NAME) or players_chosen() or players_granted():
+        raise Wrong(f"the music apps were only offered, and the friend is on: chosen in {players_chosen()}, allowed in {players_granted()}")
+    more = heard_since(before)
+    if any(more.values()):
+        raise Wrong(f"the music apps were only offered, and myGlass did this with the friend: {more}")
+    page_shut(WIND, PLAYERS_OFFER)
+    for _ in range(2):
+        on(NO_OFFER)()
+        if on_screen(lambda: not find(PLAYERS_OFFER), 10):
+            break
+    else:
+        raise Wrong(f"its X was touched, and the results still offer the music apps. On the screen: {words()}")
+    if not until(lambda: "Players" in chosen().get("quiet", []), 8):
+        raise Wrong(f"its X was touched, and what is saved is {chosen()}")
+    looks_in(**first)
 
 
 def player_off():
@@ -10745,17 +10796,51 @@ def player_play():
     return "played, from the release; one that did not play opened its app, and with the search closed nothing opened"
 
 
+def player_late(typed, row, chip):
+    """A music app that never answers has said no no: an app may be slow once, as when its process begins cold. Its section says
+    that it did not answer in time, for these words; its name stays in the row, and a second touch there asks it again, in the
+    same place. The page says nothing of it."""
+    before = friend_heard()
+    ask_friend(typed, LATE_SAID, within=20)
+    opens_own = f"Apri {PLAYER_NAME} e cerca"
+    if find(REFUSES_SAID) or find(opens_own) or not find(chip):
+        raise Wrong(f"player-silent: the app did not answer in time, and the row has not its name to ask it again, or it is said not to let itself be searched. On the screen: {words()}")
+    picture("player-bad-player-silent")
+    asked, heading = len(heard_since(before)["asked"]), find(IN_PLAYER)
+    time.sleep(1)
+    for _ in range(2):
+        on(chip)()
+        if until(lambda: len(heard_since(before)["asked"]) > asked, 10):
+            break
+    else:
+        raise Wrong(f"player-silent: a second touch on its name did not ask the app again: {heard_since(before)}")
+    if not wait(LATE_SAID, within=15) or find(REFUSES_SAID) or not find(chip):
+        raise Wrong(f"player-silent: asked again, the app is not said to have not answered in time, or its name is not in the row. On the screen: {words()}")
+    if not heading or not find(IN_PLAYER) or max(abs(a - b) for a, b in zip(heading, find(IN_PLAYER))) > 2:
+        raise Wrong(f"player-silent: asked again, what it said is at {find(IN_PLAYER)} and was at {heading}")
+    where_to_look()
+    bring(PLAYER_NAME)
+    if find(REFUSES_SAID):
+        raise Wrong(f"player-silent: the app only did not answer in time, and the page says {REFUSES_SAID}")
+    picture("player-bad-player-silent-page")
+    page_shut(typed, row, chip)
+    return f"player-silent ({len(heard_since(before)['asked'])} searches)"
+
+
 def player_bad():
     """The ways in which a music app fails, one after the other: it answers with a song of a class that nobody here knows, never
     answers, or lets nobody in; it dies while its cover is read, or that is far too large. myGlass is the same process all the
-    time. Of the first three the section says that it does not let itself be searched, and so does the page; the row has then
-    the name of the app only to open its own search with the words, which it does; turned off and on, it is asked again. Of the
-    other two the songs are there, without the cover."""
+    time. Of the first and the third the section says that it does not let itself be searched, and so does the page; the row has
+    then the name of the app only to open its own search with the words, which it does; turned off and on, it is asked again.
+    One that never answers has said no no (player_late). Of the last two the songs are there, without the cover."""
     said = []
     for like, typed in BAD_WINDS.items():
         player_is(like)
         row, chip = send_to(typed)
         look_for(typed, row, chip)
+        if like == "player-silent":
+            said.append(player_late(typed, row, chip))
+            continue
         ask_friend(typed, REFUSES_SAID, within=20)
         opens_own = f"Apri {PLAYER_NAME} e cerca"
         if not wait(opens_own, within=10) or find(chip):
@@ -14534,13 +14619,16 @@ def asked_elsewhere(ask):
 def space_pin_letters():
     """The space asked for from its row at the end of the list from A to Z. On a phone without a lock Android opens it at once,
     and the list goes with it until its clock is in sight under its name (GoesOnWithSpace). With a PIN on the phone, once it is
-    written the list is there as it was, from A to Z, and the space has come in sight in the same way: who waits for the lock is
-    said where the space is asked for, whoever asks (Apps.openSpace). The keys that write the PIN give the field a caret, as in
-    space_pin: with Android 17 it blinked over the list, which had the space in sight, and uiautomator never found the screen at
-    rest; with Android 15 the keyboard came with it, over the space (27 December 2026). A finger that begins to scroll the list
-    sends both away, as in to_letters: the way back, as in space_pin, would bring the collections back, which here were not
-    there."""
-    first, field = settings(), []
+    written the list is there as it was, from A to Z, and the space is open at its end, under its name, with its clock: who
+    waits for the lock is said where the space is asked for, whoever asks (Apps.openSpace). The keys that write the PIN give
+    the field a caret, as in space_pin: with Android 17 it blinked over the list, and uiautomator never found the screen at
+    rest; with Android 15 the keyboard came with it, over the space (27 December 2026). The first letter that a finger touches
+    at the edge of the list sends both away (Index, in AToZ.kt): here the one over the first letter, where the pane begins and
+    the keyboard does not move it, which takes the list to its top; then, with the pane as high as before, the one under the
+    last letter takes it to its end again, where the space is. The way back, as in space_pin, would bring the collections
+    here. A finger that begins to scroll the list, as in to_letters, began on a row here, at the end of the list: with Android
+    15 it held the clock, whose menu opened, and with Android 17 Settings was in front after it."""
+    first, pane = settings(), []
     start_with({**first, "collections": True})
 
     def ask():
@@ -14549,8 +14637,11 @@ def space_pin_letters():
         to_the_end()
         if not on_screen(lambda: find(SPACE_NAME) and views(text="Sblocca"), 15):
             raise Unseen(f"at the end of the list from A to Z there is not the space locked, with Sblocca. On the screen: {words()}")
-        # Where the field is, for after the PIN.
-        field[:] = find(FIELD) or []
+        # Where the pane of the list is, for after the PIN, when the caret may leave the screen never at rest.
+        lists = [box for box in views(scrollable="true") if box[0] < 540 < box[2]]
+        if not lists:
+            raise Unseen(f"the list from A to Z is not there to scroll. On the screen: {words()}")
+        pane[:] = max(lists, key=lambda box: box[3] - box[1])
         touch("tap", *centre(views(text="Sblocca")[0]))
 
     # The row of the clock, which a screen reader says with the space, as Android does ("Orologio privato"): its name alone is
@@ -14577,8 +14668,23 @@ def space_pin_letters():
         raise
     with locked_by_pin(first):
         page = asked_elsewhere(ask)
-        if field:
-            begin_to_scroll(field)
+        # The caret may take a moment more than the space.
+        time.sleep(4)
+        if not until(lambda: front() == APP, 10):
+            raise Wrong(f"after the PIN, asked by {page} from the list from A to Z, in front there is {front()}, and not myGlass")
+        x, top, bottom = pane[2] - dp(TO_LETTERS), pane[1] + dp(22), pane[3] - dp(22)
+        for _ in range(2):
+            touch("swipe", x, top, x, top, 60)
+            if not until(lambda: not writing(), 10):
+                raise Wrong(f"after the PIN, asked by {page} from the list from A to Z, a finger on the first letter at its edge, and the keyboard stayed")
+            # A screen that can't be read still has a caret, which came after the finger.
+            if screen():
+                break
+        else:
+            unread(f"after the PIN, asked by {page} from the list from A to Z, and twice a finger on the first letter at its edge")
+        # The keyboard that goes leaves the pane as high as it was a moment later.
+        time.sleep(1)
+        touch("swipe", x, bottom, x, bottom, 60)
         shown = on_screen(in_sight, 20)
         picture("space-pin-letters-opened")
         if not shown:
@@ -16146,7 +16252,7 @@ DOTS, DOT_CHOICES = "Pallini delle notifiche", ("Nessuno", "Pallino", "Numero")
 DOTS_OFF, DOTS_TOO = "Android ha spento i pallini.", "I pallini seguono anche le impostazioni di Android."
 # Without the access: under Nessuno where it is given, before it is asked; under a dot the line of the two widgets, which asks
 # again with a touch; and what to do if Android said no by itself, with Apri, only after a no said from there.
-DOTS_ALLOW = "Lo permetti nella pagina di Android: myGlass le conta e basta"
+DOTS_ALLOW = "Lo permetti nella pagina di Android: myGlass le conta e\u00a0basta."
 REFUSED = "Android non lo permette ancora: tocca per\u00a0chiederlo."
 DOTS_STUCK = "Se Android ha detto di no senza chiedertelo"
 FRIEND_APP, OLMO_PIN = f"{FRIENDLY}/.FriendActivity#0", f"{FRIENDLY}/shortcut:olmo#0"
@@ -16827,6 +16933,7 @@ STEPS = [
     ("house-people-quiet", "nor is anything of the house there after its people, nor where one of them is", house_quiet),
     # The music apps that let somebody look for something in them: here the friend is one, and the only one.
     group("players", OPENED, A_PLAYER),
+    ("player-offer", "while none is on, the results offer the music apps last, where the places before leave room; a touch opens the page with them in sight, and the app is not turned on, asked, or even connected to; the X has them offered no more", player_offer),
     ("player-off", "a music app that lets itself be searched is on the page of the search, off, and what it would receive is said once, and with its switch to who has the screen read; Bluetooth, which can't be opened, is not there; while it is off nothing of it is under the results, and myGlass does not even connect to it", player_off),
     ("player-ask", "turned on there with a finger, its name is in the one row that sends the words, and it is asked nothing until that is touched; a touch asks it once, and its songs come under all the rest with its own cover, moving nothing; again, and in the same place; a letter more, and they go", player_ask),
     ("player-play", "a touch on a song has the app play it, from the APK of the release, and myGlass stays in front; one that does not play in four seconds opens the app while its row is in sight, and with the search closed nothing opens", player_play),
@@ -16835,7 +16942,7 @@ STEPS = [
     ("players-quiet", "nothing that was typed for the music apps, nor what they found, is in what myGlass wrote in the log, nor in its files", players_quiet),
     # Apart, as with the others it would take longer than a group is meant to.
     group("players-bad", OPENED, A_PLAYER_ON),
-    ("player-bad", "a music app that answers with what nobody knows, never answers or lets nobody in is said not to let itself be searched, there and on the page, and its own search opens with the words; one that dies while its cover is read, or has one far too large, has its songs without it; myGlass is there all the time", player_bad),
+    ("player-bad", "a music app that answers with what nobody knows or lets nobody in is said not to let itself be searched, there and on the page, and its own search opens with the words; one that never answers is said not to have answered in time, for those words, and its name stays for a second touch, which asks it again; one that dies while its cover is read, or has one far too large, has its songs without it; myGlass is there all the time", player_bad),
     ("players-bad-quiet", "nor is anything of that in the log, nor in the files", players_quiet),
     group("players-seen", OPENED, A_PLAYER_ON),
     ("players-themes", "pictures of the row that sends the words to a music app, of what it found and of its card on the page, light, dark, on white panels and with letters twice as large", players_themes),
@@ -16868,7 +16975,7 @@ STEPS = [
     ("playing-asked", "the widget of what plays asks at once whether it may know that; with Non ora it says what is missing, and after a no on Android's page the question says what can be done", playing_asked),
     ("playing-allowed", "allowed there it has the song, who plays it and the cover, and Android brings myGlass no notification for that", playing_allowed),
     ("playing-keys", "its keys ask the app that plays, and it changes when the app does; beside them the app opens, and is not counted", playing_keys),
-    ("playing-alone", "allowed again for the widget, a search that had looked among the notifications stays off, and Android brings none", playing_alone),
+    ("playing-alone", "the access taken back is what the widget says, and not that nothing plays; allowed again for it, a search that had looked among the notifications stays off, and Android brings none", playing_alone),
     ("playing-last", "with the app closed it says which one it was, and only a finger on its key has that go on", playing_last),
     ("playing-spoiled", "a song with no title, one of ten thousand letters, an enormous cover, an address in the place of one and what can't be read take nothing down", playing_spoiled),
     ("playing-still", "a song that says all the time where it is has nothing drawn again, and away from the Home nothing is followed", playing_still),
