@@ -10,8 +10,16 @@ import kotlin.math.min
 /** What is in the place of the cover: it, the icon of the app where a song has none, or a note where there is no app to speak of. */
 enum class Art { Cover, Icon, Note }
 
-/** Which keys there are room and use for: all those of a song, only the one that has an app go on, or none. */
-enum class Keys { All, Play, None }
+/**
+ * Which keys there are room and use for, and what the words are beside: [All] those of a song, beside its cover; the same of a song that
+ * has none, [Bare], beside the icon of its app; only the one that has an app go on, [Play]; or [None].
+ */
+enum class Keys {
+    All, Bare, Play, None;
+
+    /** They are those of a song. */
+    val song: Boolean get() = this == All || this == Bare
+}
 
 /** A key where it is drawn: its sign is as large as [side] around [centre], and a finger has [FINGER] of it. */
 data class Spot(val key: Key, val centre: Offset, val side: Float)
@@ -58,7 +66,7 @@ class PlayingLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
      * the icon, with nothing between the two: that is in its corner then, the key in the other, and the words under them, as in a tall one.
      */
     private fun form(which: Keys): Form = when {
-        which == Keys.All || form == Form.Strip || form == Form.Cover -> form
+        which.song || form == Form.Strip || form == Form.Cover -> form
         high - ICON - OVER_WORDS < (CAPS + STEP + TAIL) * letters -> form
         else -> Form.Tall
     }
@@ -66,7 +74,8 @@ class PlayingLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
     /** Where words begin beside [which] keys there are, and how far they go without any. */
     private fun left(which: Keys) = when (form(which)) {
         Form.Strip -> cover.right + 12f
-        Form.Wide -> cover.right + GAP
+        // Beside the icon, where there is no cover: there would be nothing between the two, for as wide as that is.
+        Form.Wide -> (if (which == Keys.All) cover else icon).right + GAP
         else -> 0f
     }
 
@@ -79,13 +88,14 @@ class PlayingLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
         return when (form(which)) {
             Form.Cover -> emptyList()
             Form.Strip -> {
-                val two = which == Keys.All && words(2) >= WORDS
+                val two = which.song && words(2) >= WORDS
                 listOfNotNull(
                     Spot(Key.Play, Offset(wide - EDGE - if (two) BETWEEN else 0f, high / 2), SIGN),
                     if (two) Spot(Key.After, Offset(wide - EDGE, high / 2), SMALL_SIGN) else null,
                 )
             }
-            Form.Wide -> row(left(which), wide, which)
+            // The keys are in one place, whatever the words are beside.
+            Form.Wide -> row(cover.right + GAP, wide, which)
             // The middle of the cover, or of the icon where there is nothing else to be beside.
             Form.Tall -> listOf(Spot(Key.Play, Offset(wide - 13f, if (which == Keys.All) cover.center.y else icon.center.y), LARGE_SIGN))
             // As wide as the cover over them, or as three fingers need.
@@ -96,9 +106,9 @@ class PlayingLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
     private fun row(from: Float, to: Float, which: Keys): List<Spot> {
         val y = high - ROW
         return listOfNotNull(
-            if (which == Keys.All) Spot(Key.Before, Offset(from + 11.5f, y), SIGN) else null,
+            if (which.song) Spot(Key.Before, Offset(from + 11.5f, y), SIGN) else null,
             Spot(Key.Play, Offset((from + to) / 2, y), LARGE_SIGN),
-            if (which == Keys.All) Spot(Key.After, Offset(to - 11.5f, y), SIGN) else null,
+            if (which.song) Spot(Key.After, Offset(to - 11.5f, y), SIGN) else null,
         )
     }
 
@@ -143,7 +153,7 @@ class PlayingLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
         Form.Strip -> {
             fun more(t: Int, u: Int) = STEP * (t - 1) + if (u == 0) 0f else STEP + LINE * (u - 1)
             // Of a song there is one line of each, and dots. What is said without one is there to its end, also in a narrow strip.
-            val song = which == Keys.All
+            val song = which.song
             val (titles, unders) = lines(if (song) 1 else 2, if (song) 1 else 3, title, under) { t, u -> (CAPS + more(t, u) + TAIL) * letters <= high + SPILLS }
             // The middle of all the lines is in the middle of the strip.
             val first = high / 2 + (CAPS - more(titles, unders)) / 2 * letters
@@ -153,15 +163,15 @@ class PlayingLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
             val floor = high - TAIL * letters - if (keys(which).isEmpty()) 0f else ROW + LARGE_SIGN / 2 + 6f
             val named = label && (9.8f + 25f + STEP) * letters <= floor
             val first = (if (named) 9.8f + 25f else CAPS) * letters
-            val (titles, unders) = lines(3, if (which == Keys.All) 1 else 4, title, under) { t, u -> first + (STEP * (t - 1) + if (u == 0) 0f else STEP + LINE * (u - 1)) * letters <= floor }
+            val (titles, unders) = lines(3, if (which.song) 1 else 4, title, under) { t, u -> first + (STEP * (t - 1) + if (u == 0) 0f else STEP + LINE * (u - 1)) * letters <= floor }
             Written(if (named) 9.8f * letters else null, first, titles, first + STEP * titles * letters, unders)
         }
         Form.Tall, Form.Large -> {
             val last = high - if (form(which) == Form.Large && keys(which).isNotEmpty()) ROW + LARGE_SIGN / 2 + 16f else TAIL * letters
-            // Those of a song without a cover are where they will be when it comes.
-            val ceiling = OVER_WORDS + if (which == Keys.All) cover.bottom else if (art == Art.Note) note(which == Keys.None).bottom else icon.bottom
+            // Those of a song without a cover are where they are with one.
+            val ceiling = OVER_WORDS + if (which.song) cover.bottom else if (art == Art.Note) note(which == Keys.None).bottom else icon.bottom
             fun first(t: Int, u: Int) = last - (STEP * (t - 1) + if (u == 0) 0f else STEP + LINE * (u - 1)) * letters
-            val (titles, unders) = lines(2, if (which == Keys.All) 1 else 4, title, under) { t, u -> first(t, u) - CAPS * letters >= ceiling }
+            val (titles, unders) = lines(2, if (which.song) 1 else 4, title, under) { t, u -> first(t, u) - CAPS * letters >= ceiling }
             val at = first(titles, unders)
             Written(null, at, titles, at + STEP * titles * letters, unders)
         }
@@ -176,7 +186,8 @@ class PlayingLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
 
     /**
      * What of the wallpaper is behind all that is written and drawn in one colour, whatever plays and when nothing does: that colour
-     * doesn't change with the song. The words are in one place for a song, and may be in another without one; and so are the signs.
+     * doesn't change with the song. The words of a song without a cover go from further in to the same end, and what is said without
+     * a song may be in another place; and so may the signs.
      */
     fun grounds(): Grounds {
         fun words(which: Keys, said: Written) = across(which)?.let {
@@ -193,8 +204,8 @@ class PlayingLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
             words(Keys.None, write(Art.Note, Keys.None, label = false, { if (roomy) 1 else it }, { min(it, most) }))
         }.reduceOrNull(::both)
         return Grounds(
-            listOfNotNull(words(Keys.All, song), silent),
-            song.label?.let { across(Keys.All)?.run { Rect(start, it - CAPS * letters, endInclusive, it + TAIL * letters) } },
+            listOfNotNull(words(Keys.Bare, song), silent),
+            song.label?.let { across(Keys.Bare)?.run { Rect(start, it - CAPS * letters, endInclusive, it + TAIL * letters) } },
             listOfNotNull(signs(Keys.All), signs(Keys.Play), note(alone = true)),
         )
     }

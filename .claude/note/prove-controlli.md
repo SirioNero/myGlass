@@ -420,8 +420,10 @@
     ne va da sola e ci sono titolo, artista e copertina; per questo Android non porta a myGlass nessuna notifica,
     `dumpsys notification`), `playing-keys` (Pausa, Avanti, Suona e Indietro arrivano all'amica una volta sola e nell'ordine, e il
     widget cambia quando cambia lei, anche la copertina; un tasto che una radio non dà non fa niente, e nemmeno apre; un tocco sulla
-    copertina apre l'app, che non è contata), `playing-last` (chiusa l'app, il widget dice che niente suona e quale app era; da
-    solo non le chiede niente, e un dito sul suo tasto la fa ripartire col tasto 126 delle cuffie), `playing-spoiled` (senza
+    copertina apre l'app, che non è contata), `playing-alone` (Android ha tolto l'accesso e in `search.json` "Tra le notifiche" è
+    ancora accesa: permesso di nuovo dal widget, la scelta è spenta anche lì e Android non porta niente), `playing-last` (chiusa
+    l'app, il widget dice che niente suona e quale app era; da solo non le chiede niente, e un dito sul suo tasto la fa
+    ripartire col tasto 126 delle cuffie), `playing-spoiled` (senza
     titolo, con diecimila lettere, con una copertina di dodici milioni di punti, con un indirizzo al posto di una, che non si
     può leggere, senza niente: myGlass resta in piedi e mostra il resto), `playing-still` (una canzone che dice quattro volte al
     secondo dov'è non fa ridisegnare niente in dodici secondi, `gfxinfo`; con un'altra app davanti myGlass non segue nessuna

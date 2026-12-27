@@ -104,15 +104,16 @@ internal fun DrawScope.drawPlaying(frame: Frame, laid: Laid, inks: Inks, theme: 
     translate(laid.at.x.dp.toPx(), laid.at.y.dp.toPx()) {
         val layout = laid.layout
         drawFace(frame.face, layout, inks, theme, shape)
-        frame.words.each { words, seen -> drawWords(words, layout, inks, seen, measurer, locale) }
-        frame.keys.each { keys, seen -> drawKeys(keys, layout, inks.ink, seen, pushed) }
+        frame.words.each({ last, next -> last.same(next, layout) }) { words, seen -> drawWords(words, layout, inks, seen, measurer, locale) }
+        frame.keys.each({ last, next -> last.same(next, layout) }) { keys, seen -> drawKeys(keys, layout, inks.ink, seen, pushed) }
     }
 }
 
-/** What goes, and what comes in its place. */
-private inline fun <T : Any> Turn<T>.each(draw: (T, Float) -> Unit) {
-    before?.let { draw(it, 1f - come) }
-    now?.let { draw(it, come) }
+/** What goes, and what comes in its place. Where the two look the [same] it is there already: one fading into itself is a dip. */
+private inline fun <T : Any> Turn<T>.each(same: (T, T) -> Boolean = { _, _ -> false }, draw: (T, Float) -> Unit) {
+    val stays = before != null && now != null && same(before, now)
+    if (before != null && !stays) draw(before, 1f - come)
+    if (now != null) draw(now, if (stays) 1f else come)
 }
 
 private fun DrawScope.square(of: Rect) = Rect(Offset(of.left.dp.toPx(), of.top.dp.toPx()), Size(of.width.dp.toPx(), of.height.dp.toPx()))
