@@ -155,6 +155,7 @@
     <string name="find_player_in">In %1$s</string>
     <string name="find_player_asking">Chiedo a %1$s…</string>
     <string name="find_player_nothing">Niente in %1$s per “%2$s”</string>
+    <string name="find_player_late">%1$s non ha risposto in tempo</string>
     <string name="find_player_play">Ascolta in %1$s</string>
     <string name="player_refused">Non si lascia cercare</string>
     <string name="find_also_files">Cerca anche tra file e musica</string>
@@ -370,7 +371,7 @@
     <string name="search_notices_detail">I messaggi nelle notifiche</string>
     <string name="search_files_detail">Per nome e cartella</string>
     <string name="search_refused">Android non lo permette ancora: accendi per chiederlo di nuovo</string>
-    <string name="search_stuck">Se Android ha detto di no senza chiedertelo: nella pagina dell’app tocca i tre puntini in alto, poi “Consenti impostazioni con limitazioni”, e riprova.</string>
+    <string name="search_stuck">Se Android ha detto di no senza chiedertelo: nella pagina dell’app tocca i tre puntini in alto, poi “Consenti impostazioni con limitazioni”, e\u00A0riprova.</string>
     <string name="search_downloads">App da scaricare</string>
     <string name="search_downloads_detail">Le app di F-Droid che non hai</string>
     <string name="search_web_detail">Il browser si apre solo se scegli quel risultato</string>
@@ -378,7 +379,7 @@
     <string name="search_from_web">Risultati dal web</string>
     <string name="search_from_web_detail">Wikipedia, solo se la chiedi con un tocco</string>
     <string name="search_players">Dentro le app di musica</string>
-    <string name="search_players_detail">Se nella ricerca tocchi il suo nome, un’app riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi.</string>
+    <string name="search_players_detail">Se nella ricerca tocchi il suo nome, un’app riceve le parole che hai scritto, e può mandarle in rete ai suoi\u00A0servizi.</string>
     <string name="search_player_detail">Quando tocchi “Cerca in %1$s”, %1$s riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi.</string>
     <string name="search_player_copied">Era accesa nella copia: riaccendila qui</string>
     <string name="search_store">Apri le app da scaricare in</string>
@@ -631,7 +632,7 @@
     <string name="dots_none">Nessuno</string>
     <string name="dots_dot">Pallino</string>
     <string name="dots_number">Numero</string>
-    <string name="dots_allow">Lo permetti nella pagina di Android: myGlass le conta e basta</string>
+    <string name="dots_allow">Lo permetti nella pagina di Android: myGlass le conta e\u00A0basta.</string>
     <string name="dots_android_off">Android ha spento i pallini.</string>
     <string name="dots_android_too">I pallini seguono anche le impostazioni di Android.</string>
     <plurals name="dots_said">

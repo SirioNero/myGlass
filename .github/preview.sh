@@ -246,7 +246,7 @@ focuses() {
 # Aspetto below its themes, and the Home as it is made there, in a light theme, in a dark one and in one with a colour of
 # its own.
 look() {
-  local theme
+  local theme before
   one_photo
   adb shell "run-as $app sh -c 'cd files/photos; cp one.png two.png'"
   # Not from the standard input, which adb would read.
@@ -276,6 +276,26 @@ CHOSEN
   reach Regola; shot laid-light-dark 4
   ui tap Fine; sleep 2; adb shell input keyevent KEYCODE_HOME; sleep 1
   show --es theme dark; shot laid-home-dark-dark 4
+  # The accent of the Home taken from its photo, with the torch, whose file gives it the glass of the theme, and the day on a pane put
+  # there from its menu: under Scuro over the photo darkened as much as for Carta, where the glass of the theme is read and is the
+  # glass of the Home, with no veil; and under Chiaro over the photo as it is, where all lies on the veil of a turned Home, as in the
+  # drawing of the 0.8.0 (7-colore-della-foto.png), beside laid-home-light.
+  before=$(adb shell cat $settings)
+  chosen "$(python3 -c '
+import json, sys
+home = json.loads(sys.argv[1])["home"]
+torch = json.load(open("app/src/main/assets/widgets/9-torch.json"))
+last = max((tile for tile in home["tiles"] if tile.get("app") and not tile.get("page")), key=lambda tile: (tile.get("row", 0), tile.get("col", 0)))
+home["tiles"] = [tile for tile in home["tiles"] if tile is not last] + [{"id": "torch", "widget": torch, "col": last.get("col", 0), "row": last.get("row", 0), "w": 1, "h": 1}]
+for tile in home["tiles"]:
+    if (tile.get("widget") or {}).get("name", {}).get("en") == "Today":
+        tile["panel"] = "on"
+print(json.dumps({"home": home, "tunings": {"dark": {"accent": "photo"}, "light": {"accent": "photo"}}}))' "$before")"
+  chosen '{"lays": {"one.png": {"dark": 0.55}}}'
+  show --es theme dark; shot laid-home-dark-photo 4
+  chosen '{"lays": {}}'
+  show --es theme light; shot laid-home-light-photo 4
+  chosen "$(python3 -c 'import json, sys; saved = json.loads(sys.argv[1]); print(json.dumps({key: saved.get(key, {}) for key in ("home", "tunings", "lays")}))' "$before")"
   # Over that photo with the phone followed: Android goes dark, and light again, and only the theme is another. Taken at
   # once, while the Home may not have looked at its widgets yet, for what is under them to be seen: a veil, and no sheet.
   chosen '{"follow": true, "day": "light", "night": "dark"}'
@@ -362,7 +382,16 @@ dial["parts"][0]["seconds"] = True
 two = [{"id": "dial", "widget": dial, "w": 2, "h": 2}, {"id": "month", "widget": month, "col": 2, "w": 2, "h": 2}]
 print(json.dumps({"home": home | {"tiles": two + [tile for tile in home["tiles"] if tile.get("app")]}, "photos": {"light": "one.png"}}))' "$before")"
   show --es theme light; shot turned-accent 4
-  chosen "$(python3 -c 'import json, sys; print(json.dumps({"home": json.loads(sys.argv[1])["home"], "photos": {}}))' "$before")"
+  # The same Home with the accent taken from its photo, as the drawing of the 0.8.0 has it (7-colore-della-foto.png): that is all its
+  # accent then, and of nothing that covers it. Over the photo darkened too, where the colour has back the light that the darkening
+  # took; and there being changed, where «Fine» is beside it in the accent of the theme.
+  chosen '{"tunings": {"light": {"accent": "photo"}}}'
+  show --es theme light; shot turned-photo 4
+  chosen '{"lays": {"one.png": {"dark": 0.3}}}'
+  show --es theme light; shot turned-photo-dark 4
+  show --es theme light --es screen edit; shot turned-photo-edit 3
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+  chosen "$(python3 -c 'import json, sys; saved = json.loads(sys.argv[1]); print(json.dumps({"home": saved["home"], "photos": {}, "lays": saved.get("lays", {}), "tunings": saved.get("tunings", {})}))' "$before")"
   # The same two over the wallpaper of the theme, with the widgets of the other apps and the choice of an app for a widget.
   for theme in dark paper; do
     show --es theme $theme --es screen gallery; shot gallery-$theme 4
@@ -529,7 +558,9 @@ glass_said() {
 # the cards of the grid and of the glass open: a slider of the glass moved by nothing that is seen makes the card of the
 # glass say "A modo tuo", words that nothing else on the page has, and the card of the grid says the grid. Then with the
 # phone followed, by day: the night chosen, which the whole page puts on; the Home button, after which the Home is in the
-# theme of the day, and Aspetto again, which has forgotten the night. The piece of the Home of the glass under a finger
+# theme of the day, and Aspetto again, which has forgotten the night; the night chosen again and the page closed by its
+# Chiudi, and once more by Back: the day comes back before the page fades, and the first two pictures after it are of the
+# fading at most, at a frame a second. The piece of the Home of the glass under a finger
 # that slides along Trasparenza, whole-glass-1…3: in the log how many shaders there were, before and after, and they are
 # as many. Last the page with letters and display as large as Android makes them, in a dark theme.
 whole() {
@@ -548,6 +579,13 @@ whole() {
   step_down; shot whole-follow-night-2 2
   adb shell input keyevent KEYCODE_HOME; shot whole-follow-home 3
   show --es screen look; shot whole-follow-again 3
+  ui tap "Di notte"; sleep 3; ui tap Chiudi
+  for try in 1 2; do adb exec-out screencap -p > "$out/whole-follow-closing-$try.png"; done
+  shot whole-follow-closed 2
+  show --es screen look; sleep 3
+  ui tap "Di notte"; sleep 3; adb shell input keyevent KEYCODE_BACK
+  for try in 1 2; do adb exec-out screencap -p > "$out/whole-follow-back-$try.png"; done
+  shot whole-follow-back 2
   adb shell input keyevent KEYCODE_HOME; sleep 1
   show --es theme light --es screen look; sleep 3
   for try in 1 2 3; do reach_far "A modo tuo"; sleep 2; ui has Trasparenza > /dev/null && break; done
@@ -1196,7 +1234,7 @@ agenda() {
   # Held, with its menu: under the light theme over the dark photo, and under the dark one over its own wallpaper. What it says
   # to who doesn't see it begins with today.
   while read -r -u 3 name theme with; do
-    chosen "$with"
+    anew "$with"
     show --es theme $theme; sleep 3
     hold_largest "Mercoledì 23"; shot agenda-menu-$name 2
     adb shell input keyevent KEYCODE_BACK; sleep 1

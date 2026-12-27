@@ -154,6 +154,7 @@
     <string name="find_player_in">In %1$s</string>
     <string name="find_player_asking">Asking %1$s…</string>
     <string name="find_player_nothing">Nothing in %1$s for “%2$s”</string>
+    <string name="find_player_late">%1$s didn’t answer in time</string>
     <string name="find_player_play">Play in %1$s</string>
     <string name="player_refused">Doesn’t let itself be searched</string>
     <string name="find_also_files">Search files and music too</string>
@@ -369,7 +370,7 @@
     <string name="search_notices_detail">The messages in your notifications</string>
     <string name="search_files_detail">By name and folder</string>
     <string name="search_refused">Android does not allow it yet: turn it on to ask again</string>
-    <string name="search_stuck">If Android said no without asking you: on the page of the app tap the three dots at the top, then “Allow restricted settings”, and try again.</string>
+    <string name="search_stuck">If Android said no without asking you: on the page of the app tap the three dots at the top, then “Allow restricted settings”, and try\u00A0again.</string>
     <string name="search_downloads">Apps to download</string>
     <string name="search_downloads_detail">The F-Droid apps you don’t have</string>
     <string name="search_web_detail">Your browser opens only when you choose that result</string>
@@ -629,7 +630,7 @@
     <string name="dots_none">None</string>
     <string name="dots_dot">Dot</string>
     <string name="dots_number">Number</string>
-    <string name="dots_allow">Allow it on Android’s page: myGlass only counts them</string>
+    <string name="dots_allow">Allow it on Android’s page: myGlass only counts\u00A0them.</string>
     <string name="dots_android_off">Android has its dots turned off.</string>
     <string name="dots_android_too">The dots follow Android’s settings too.</string>
     <plurals name="dots_said">

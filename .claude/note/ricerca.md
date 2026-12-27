@@ -148,8 +148,8 @@
   in memoria (`Memory`: quando si rilegge, quando si butta) e se adesso è permessa. Per farne una: un valore di `Group`, al suo
   posto tra i risultati; la riga in `Search.source`; dove trova, in `now` o in `slow`; la sua riga (`Found`, con `byGo`,
   `Searching.run`, `FoundRow` in `Results.kt`); il titolo e l'interruttore (`ui/SearchScreen.kt`), con quello che trova in una
-  riga, a 411 dp coi caratteri normali (la pagina è un elenco, non un modulo da firmare; la musica ne ha due, e la sua frase la
-  legge `music-files`). Che myGlass legge e basta lì non si dice: lo dice una volta sola l'ultima frase della pagina
+  riga, a 411 dp coi caratteri normali (la pagina è un elenco, non un modulo da firmare; la musica e la casa ne hanno di più, e in inglese
+  il web: sono rimaste com'erano, e quella della musica la legge `music-files`). Che myGlass legge e basta lì non si dice: lo dice una volta sola l'ultima frase della pagina
   (`search_private`), di messaggi e impegni insieme, che non vanno a nessuno «se non lo chiedi tu» (il luogo di un impegno,
   con un dito sulla sua freccia, va alla mappa: `impegni.md`). Del permesso lì non si scrive: finché manca lo dice
   `Sources.asks`, nella pagina e nelle proposte in fondo ai risultati.
@@ -206,7 +206,8 @@
   - La riga «Cerca “…” in:» è una sola, dopo le proposte, coi nomi delle app accese, e c'è solo per parole che possono essere
     un titolo (`sendable`): tre lettere, 40 segni e cinque parole al più, e niente conti, numeri di telefono, mail, indirizzi,
     numeri di più di sei cifre o codici di lettere e cifre. Vai non la tocca. Un nome conta un tocco solo se è fermo da un
-    momento, come la riga del web (`Knock`).
+    momento, come la riga del web (`Knock`), anche di lato: quando uno se ne va, quello dopo viene dov'era lui, alla stessa
+    altezza, sotto un dito che era per l'altro.
   - Finché nessuna è accesa, chi cerca una canzone lo sa dalle proposte: per ultima «Cerca anche nelle app di musica», sotto
     «Le scegli nella pagina Ricerca», col segno della nota. C'è solo se un'app si lascia cercare (non ha detto di no:
     `mayOfferPlayers` in `Players.kt`), se le parole possono andare a un'app (`sendable`), e se le altre proposte le lasciano
@@ -221,9 +222,14 @@
     Al più 12 canzoni, solo quelle che si suonano, come testo (`told`); mai `extras` né `iconBitmap`. Quello che dice va in
     fondo a tutto, nell'ordine in cui arriva, e lì resta (`arrived`, anche per le fonti lente); vale per le parole con cui è
     stato chiesto, e con altre se ne va. Un secondo tocco lo rifà al suo posto.
-  - Chi rifiuta, non sa cercare o non risponde in tempo: «Non si lascia cercare», lì e nella pagina, finché non lo si spegne
-    e riaccende o non risponde. Nella riga resta solo se ha un'activity per `MEDIA_SEARCH`: «Apri X e cerca» la apre con le
-    parole, col componente intero.
+  - Chi rifiuta o non sa cercare (non fa entrare, risponde con un errore o con quello che non si legge, ha un'altra firma):
+    «Non si lascia cercare», lì e nella pagina, finché non lo si spegne e riaccende, e intanto nessuno gli chiede niente. Non
+    lo si dimentica con la ricerca: `drop` viene anche col campo svuotato, che è la strada per la pagina. Nella riga resta solo
+    se ha un'activity per `MEDIA_SEARCH`: «Apri X e cerca» la apre con le parole, col componente intero.
+  - Chi non risponde in tempo, o se ne va mentre lo si chiede (il suo processo muore), non ha detto di no (`Heard.Late`,
+    `after` in `Players.kt`): un'app può essere lenta una volta, quando parte a freddo o chiede a un suo server, come Xonos a
+    Music Assistant. Lo dice la sua sezione, «X non ha risposto in tempo», per quelle parole; il nome resta nella riga, e un
+    secondo tocco la chiede di nuovo.
   - Un tocco su una canzone apre un altro collegamento: il `MediaController` di Android dal token della sessione, e
     `playFromMediaId`. Si ascoltano solo i suoi avvisi, sul thread del collegamento: un `get…` entrerebbe nell'altra app e
     aspetterebbe. Resta finché lo stato dice che suona, o per 4 secondi, anche a ricerca chiusa. Se non suona e la riga è
