@@ -278,8 +278,9 @@
     si scorre fino ai file, e con la pagina "Ricerca"), `messages-themes` (lo stesso con SMS e notifiche, e la pagina dopo che
     Android ha detto di no a tutti e due), `limited` (Android che nega gli SMS come a un'app arrivata da un file: la ricerca
     dice cosa fare, da lì si apre la pagina dell'app, si toglie la limitazione e dopo Android chiede. Sta qui perché con
-    `messages` non c'è posto). Gli ultimi due sono un gruppo a parte, `messages-seen`, sempre con l'amica: con le foto di
-    `sources-themes` passavano i 12 minuti; `limited` usa gli SMS che `messages-themes` ha lasciato.
+    `messages` non c'è posto). Gli ultimi due sono un gruppo a parte, `messages-seen`, sempre con l'amica e con nella rubrica
+    chi ha scritto uno degli SMS (prima ce lo metteva `sources-themes`): con le foto di `sources-themes` passavano i 12 minuti;
+    `limited` usa gli SMS che `messages-themes` ha lasciato.
   - `house`, le cose di casa, con l'amica: `house-on` (senza un'app che le abbia niente dice che potrebbero esserci; quando
     c'è la ricerca la propone per prima, un tocco apre l'amica, che lascia entrare myGlass, e tornando indietro le cose
     sono lì, trovate per nome, per stanza e per quello che sono, e una stanza scritta per nome è la sua plancia; una
