@@ -617,7 +617,9 @@ def welcome_panes():
     on_home = {name: edge_of(box) for name, box in boxes.items()}
     picture("welcome-panes-home")
     try:
-        start_with({**first, "welcome": True})
+        # Ended in front, the Home is started again by Android itself, and a Home button after that would close the welcome.
+        old = running()
+        start_with({**first, "welcome": True}, lambda: until(lambda: running() not in ("", old), 15) or touch("keyevent", "KEYCODE_HOME"))
         welcome("Asked for again")
         card = find(CARDS[2])
         if middle_card() != CARDS[2] or not card:
