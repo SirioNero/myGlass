@@ -311,20 +311,21 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
      * MainActivity, in a task of its own. In its place [itself] is called, to show the themes where the icon was
      * touched.
      *
-     * With [icon], the rectangle of its icon in the window of [view], the app grows out of it.
+     * With [icon], the rectangle of its icon in the window of [view], the app grows out of it. [quiet] for one whose name is not to
+     * be kept or written, whatever happens: of the private space, or that is opened from what it plays.
      */
-    fun launch(app: AppEntry, icon: Rect?, view: View?, itself: () -> Unit) {
+    fun launch(app: AppEntry, icon: Rect?, view: View?, itself: () -> Unit, quiet: Boolean = app.secret) {
         if (app.pin == null && isThisApp(app)) return itself()
         // Without the animation an app opens all the same. Not the key of a shortcut in the log: it may have a name in it.
-        // Of the private space not even which app it is, nor the words of the error, which may say it.
+        // Of one that is quiet not even which app it is, nor the words of the error, which may say it.
         val options = if (icon == null || view == null) null else runCatching { reveal(icon, view) }
-            .onFailure { if (app.secret) Log.w("myGlass", "An app of the private space opens without its animation") else Log.w("myGlass", "${app.component.packageName} opens without its animation", it) }
+            .onFailure { if (quiet) Log.w("myGlass", "An app opens without its animation") else Log.w("myGlass", "${app.component.packageName} opens without its animation", it) }
             .getOrNull()
         if (app.pin != null) return pins.start(app, icon, options)
         runCatching { launcher.startMainActivity(app.component, app.user, icon, options) }
-            // What is opened in the private space is not counted: of that, nothing is kept.
-            .onSuccess { if (!app.secret) opened.count(app) }
-            .onFailure { if (app.secret) Log.w("myGlass", "An app of the private space can't be opened: ${it.javaClass.simpleName}") else Log.w("myGlass", "${app.key} can't be opened", it) }
+            // Nor is it counted: of that, nothing is kept.
+            .onSuccess { if (!quiet) opened.count(app) }
+            .onFailure { if (quiet) Log.w("myGlass", "An app can't be opened: ${it.javaClass.simpleName}") else Log.w("myGlass", "${app.key} can't be opened", it) }
     }
 
     /**
