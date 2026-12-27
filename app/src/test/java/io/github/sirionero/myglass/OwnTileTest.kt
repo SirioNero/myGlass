@@ -164,6 +164,24 @@ class OwnTileTest {
         assertNull("a small one in a corner", discOf(icon { x, y -> if (hypot(x - 40, y - 40) < 40) green else 0 }, side))
     }
 
+    @Test
+    fun `a disc in a thin white ring is told from one with a ground of its own, as the dial of a clock`() {
+        /** A disc with a line along its edge and a shadow under it, and in it at each point the colour that is there. */
+        fun round(colour: (Float, Float) -> Long) = icon { x, y ->
+            val in_ = disc(x, y)
+            if (in_ >= 2) colour(x, y) else if (in_ >= 0) 0xFF000000 else if (in_ > -4) ((4 + in_) * 15).toLong() shl 24 else 0
+        }
+        val white = 0xFFFFFFFF
+        val dial = 0xFF303030
+        // A ring from 66 to 73 of a disc of 75: an eighth of its radius at the most.
+        val clock = discOf(round { x, y -> if (hypot(x, y) > 66) white else if (abs(x) < 3 && y < 0) white else dial }, side)!!
+        assertTrue("a dark dial in a thin white ring", clock.ringed && clock.even)
+        assertFalse("a thick one", discOf(round { x, y -> if (hypot(x, y) > 45) white else dial }, side)!!.ringed)
+        assertFalse("a white disc with a sign in it", discOf(round { x, _ -> if (abs(x) < 20) dial else white }, side)!!.ringed)
+        assertFalse("a ring of a colour", discOf(round { x, y -> if (hypot(x, y) > 66) 0xFFD84315 else dial }, side)!!.ringed)
+        assertFalse("a white ring around a disc nearly as light", discOf(round { x, y -> if (hypot(x, y) > 66) white else 0xFFE0E0E0 }, side)!!.ringed)
+    }
+
     /** A tile with a shadow under it, and at each point of it the colour that is there. */
     private fun shadowed(colour: (Float, Float) -> Long) = icon { x, y ->
         val in_ = tile(x, y)

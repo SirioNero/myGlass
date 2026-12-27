@@ -34,7 +34,12 @@
   - Un disco con l'orlo di un colore solo riempie la forma anche lui (`discOf`, lì accanto; `lay` in `IconArt`): il colore
     va avanti, e la riga e l'ombra che ha attorno no. Uno con l'orlo di tanti colori, come una foto tonda, lo fa solo dove
     la forma è un cerchio. Una figura, un foglio, una pila di fogli (le mancano due angoli opposti), una cornice vuota hanno
-    un contorno loro, e stanno sulla placca.
+    un contorno loro, e stanno sulla placca. Ci sta anche un disco in un anello bianco sottile, al più un ottavo del raggio,
+    attorno a un colore lontano più di 60 livelli (`Disc.ringed`), come il quadrante dell'Orologio dell'emulatore: andando
+    avanti l'anello diventerebbe una tessera bianca, su una Home scura la cosa più chiara. Dove la forma è un cerchio resta
+    un disco. Delle 285 vecchie di F-Droid cambia solo `com.digitalfishfun.openshift`, in meglio in Scuro e in Chiaro; un
+    anello nero (`warpclock`, `quoteunquote`) lascia la tessera nera, che in un tema scuro si confonde con lo sfondo e tiene
+    il disegno grande.
   - Una tessera o un disco di un colore solo che è bianco (`isWhite` in `apps/WhiteTile.kt`, puro, con test) non riempie la
     forma: l'icona è un timbro. Il suo disegno da solo, nei suoi colori e grande com'era sulla tessera (`drawingAlone`; di
     un disco `drawingOff`, senza la riga e l'ombra del suo orlo), sta sulla sua placca chiara in ogni tema (`onPale` in

@@ -318,8 +318,10 @@ object IconArt {
                 }
             } else if (full != null) {
                 fill(out, icon, full, cut)
-            } else if (disc != null && (disc.even || cut == IconShape.Circle && !disc.past)) {
-                // So is a white disc, where its ground is told along its rim.
+            } else if (disc != null && (cut == IconShape.Circle && !disc.past || disc.even && !disc.ringed)) {
+                // So is a white disc, where its ground is told along its rim. But a disc in a thin white ring, as the dial of a clock, is a
+                // disc only in a round shape: in another its ring would go on to the corners and be a white tile, and it lies on its plate
+                // as any old icon with an outline of its own.
                 val on = if (isWhite(disc.colour)) onGround(seen, LOOKED) else null
                 val white = on?.let { drawingOff(seen, LOOKED, it) }
                 if (on != null && white != null && layAlone(out, icon, disc, cut, on)) {
