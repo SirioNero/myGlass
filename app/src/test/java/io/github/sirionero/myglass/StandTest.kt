@@ -620,6 +620,41 @@ class StandTest {
     }
 
     @Test
+    fun `on a Home with no veil the glass of the theme is the one of the Home, and on it what is in the accent has that of its photo`() {
+        val peach = hexToArgb("#F5BC8B")!!
+        fun here(vararg widgets: Asked, accent: Int? = peach, veil: Veil? = null) = stands(widgets.toList(), ON_DARK, text, drawn = false, veils = veil, accent = accent)
+        // A torch, whose file gives it the glass of the theme: its shape in the accent has the one of the Home, its name the ink of the theme.
+        val torch = asked(Ground.Glass, Mark(Mark.Kind.Sign, dark, orange, accent = true), writing(dark), id = "torch")
+        assertEquals(Stand(lost = true, colours = listOf(peach, null)), here(torch).getValue("torch"))
+        // Without an accent of the Home it is as its file says, in the theme's.
+        assertEquals(listOf<Int?>(null, null), here(torch, accent = null).getValue("torch").colours)
+        // A pane that comes, or that the user put there, is the same; what is written in the accent on it is in that if it is read so.
+        val date = asked(Ground.Auto, label(busy, soft = dark), writing(busy), id = "date", spot = Spot(1, 0, 0, 2, 2))
+        val put = asked(Ground.None, label(dark), writing(dark), panel = Panel.On, id = "put", spot = Spot(2, 0, 0, 2, 2))
+        val all = here(date, put)
+        assertTrue(all.getValue("date").let { it.came && !it.inked })
+        for (id in listOf("date", "put")) assertEquals(id, listOf<Int?>(peach, null), all.getValue(id).colours)
+        // It is judged on the pane in that colour, and not in the theme's: one that isn't read there is in the colour of the text, and
+        // so is all that is written in the accent on the Home; a shape keeps it.
+        val dusk = hexToArgb("#6B4A2E")!!
+        val lost = here(torch, date, asked(Ground.Auto, label(dark), writing(dark), id = "clock", spot = Spot(3, 0, 0, 2, 2)), accent = dusk)
+        assertEquals(listOf<Int?>(text, null), lost.getValue("date").colours)
+        assertEquals(listOf<Int?>(ON_DARK, ON_DARK), lost.getValue("clock").colours)
+        assertEquals(listOf<Int?>(dusk, null), lost.getValue("torch").colours)
+        // On a ground of a colour of its own the accent is as the user put it.
+        for (base in listOf(Base(ground = Ground.Colour, colour = "#0A3D62"), Base(ground = Ground.Glass, colour = "p2"))) {
+            val mine = Asked("mine", base, Spot(4, 0, 0, 2, 2), Panel.Auto, listOf(label(dark), writing(dark)), tint = 0.1f, cover = 0.92f)
+            assertEquals("$base", listOf<Int?>(null, null), here(mine, torch).getValue("mine").colours)
+        }
+        // Where the Home has a veil the accent of its photo was told for that: the glass of the theme left there keeps the theme's.
+        val clear = Asked("clear", Base(ground = Ground.Glass, clear = 0.3f), Spot(5, 0, 0, 2, 2), Panel.Auto, listOf(label(dark), writing(dark)), tint = 0.2f, cover = 0.7f)
+        val veiled = here(clear, torch, veil = ofPage)
+        assertEquals(listOf<Int?>(null, null), veiled.getValue("clear").colours)
+        assertTrue(veiled.getValue("torch").inked)
+        assertEquals(peach, veiled.getValue("torch").colours[0])
+    }
+
+    @Test
     fun `a Home with no widgets has nothing to say`() {
         assertTrue(stands(emptyList(), ON_DARK, text).isEmpty())
     }

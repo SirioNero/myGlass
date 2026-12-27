@@ -77,7 +77,10 @@
   quanto è in media. Scelto è l'accento di `Theme.home` e di nient'altro (`Theme.litBy`): l'anello e le scritte nell'accento
   dei widget (`stands` lo prende come l'accento di una Home girata, e dove non si legge è del colore del testo), il centro di
   un quadrante e il disco di oggi, le icone di vetro disegnate nell'accento (non su una Home girata, dove tengono i colori del
-  tema: `Theme.icons`). Pagine, menu, domande e «Fine» restano del tema
+  tema: `Theme.icons`). Anche sulla lastra del vetro del tema di un widget (la Torcia, una che arriva, una messa dal menu), dove
+  la Home non ha un velo: lì quel vetro è il suo, e il colore è contato proprio su di lui (`lit` in `stands` e in
+  `drawWidget`); l'inchiostro sulla lastra resta del tema. Dove la Home ha un velo il colore è contato sul velo, e il vetro del
+  tema rimasto (gli anelli, un vetro con la trasparenza del suo file) tiene l'accento del tema. Pagine, menu, domande e «Fine» restano del tema
   (`own`), e ad Android vanno i colori di prima. Tolta la foto la scelta resta e l'accento è quello del tema; tornata una
   foto, torna il suo colore. Sta in `settings.json`, quindi anche nella copia; una versione di prima legge `photo` come
   nessun colore, cioè l'accento del tema. La scheda del tema in Aspetto (`ThemeCard`) non lo cerca e resta con l'accento del tema.
