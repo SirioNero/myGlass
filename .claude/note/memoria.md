@@ -111,7 +111,9 @@
     pagina va, che le trova con `ofOtherSides`; `WelcomeTest` guarda la misura). Ogni scheda ha un livello suo
     (`rememberGraphicsLayer`), da cui la Home in mezzo cresce andandosene: un elenco di cose da disegnare, non
     un'immagine. Una scheda compare sbiadendo cosa per cosa (`ModulateAlpha`), senza un'immagine di sé. Lo guarda
-    `memory-welcome`.
+    `memory-welcome`: nell'emulatore col benvenuto 27 MB in uso, con la Home sotto, e 15 MB da parte in sei texture
+    «scratch», che Android riprende quando vuole. Da dove vengano non è stato trovato; non dalla dissolvenza delle
+    schede, che senza le lasciava uguali.
   - Due `MainActivity` hanno ognuna il suo sfondo, ma insieme durano mezzo secondo: appena quella del tasto Home copre
     quella dell'icona, Android finisce la prima (`recent-task-trimmed` nel log: il suo task non è tra le app recenti;
     visto nell'emulatore con Android 15 e 17), e il suo sfondo se ne va con lei.

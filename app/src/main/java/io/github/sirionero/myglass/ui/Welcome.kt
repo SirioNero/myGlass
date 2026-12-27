@@ -111,11 +111,13 @@ fun sideScale(away: Float): Float = 1f - (1f - Motion.SIDE_HOME) * abs(away).coe
 fun nameSeen(away: Float): Float = (1f - abs(away) * 2f).coerceIn(0f, 1f)
 
 /**
- * Android answers a question that it shows no sooner than this, in milliseconds: nobody reads it and says no so fast. A no
- * that comes sooner is one that Android gave by itself, without asking, which it does once the user has said no twice and
- * asked it not to ask again.
+ * Android answers a question that it shows no sooner than this, in milliseconds: nobody sees it come, reads it and says no
+ * so fast. A no that comes sooner is one that Android gave by itself, without asking, which it does once "don't ask again"
+ * has been ticked and its other button touched. In the emulator, with Android 15 and the app that asks already running,
+ * that no came in 230 ms; where that app has to start first it takes longer, and a button that does nothing is worse than
+ * Android's page of the Home apps for whoever said no very fast.
  */
-const val ANSWERED_UNASKED = 300L
+const val ANSWERED_UNASKED = 600L
 
 /**
  * For how long, at most, the first picture of the first start waits for the welcome to have its Home in the middle, in

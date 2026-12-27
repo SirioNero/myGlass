@@ -4242,7 +4242,9 @@ def memory_welcome():
     """The welcome, with the first Home in small in three themes: each card has the wallpaper of its theme as large as
     itself, and icons as large as no Home has them. All of that goes with it: past it, the Home uses as much on the
     graphics card as the same Home started without it, and myGlass keeps as many pictures of the wallpaper, and no more
-    icons. While it is there it has no more than a round of the Home, the list of the apps and Aspetto may have."""
+    icons. While it is there it has in use no more than a round of the Home, the list of the apps and Aspetto may have in
+    all. What is to spare there besides, Android takes back in its own time: some 15 MB in six pictures, which come with
+    the cards and not from how they fade in (run 52162382150, where they did not), and are said with the rest."""
     saved = settings()
     # Not a force-stop, which takes the wallpaper away.
     start_with(saved)
@@ -4258,7 +4260,7 @@ def memory_welcome():
     welcome("Started with the welcome to be shown")
     time.sleep(5)
     picture("memory-welcome-cards")
-    _, there, _ = weigh("welcome")
+    _, there, there_spare = weigh("welcome")
     shown = keeps("welcome")
     past_welcome(lambda: find(BEGIN) and tap(BEGIN), "With Comincia")
     _, after, after_spare = weigh("welcome-gone")
@@ -4269,11 +4271,12 @@ def memory_welcome():
                     f" without it: something of the welcome is kept. See memory-welcome-gone.txt")
     if pictures(left, "wallpaper")[0] > pictures(before, "wallpaper")[0] or pictures(left, "icons")[0] > pictures(before, "icons")[0]:
         raise Wrong(f"past the welcome myGlass keeps {left}, and on the same Home started without it {before}")
-    if there > TOUR:
-        raise Wrong(f"with the welcome {there:.1f} MB on the graphics card, and {TOUR} is the most for a round of the Home, the list of the apps"
-                    f" and Aspetto: see memory-welcome.txt")
+    if there - there_spare > TOUR:
+        raise Wrong(f"with the welcome {there - there_spare:.1f} MB in use on the graphics card, and {TOUR} is the most for a round of the Home,"
+                    f" the list of the apps and Aspetto: see memory-welcome.txt")
     wallpaper = pictures(shown, "wallpaper")
-    return (f"on the graphics card {card:.1f} MB on the Home ({card - spare:.1f} in use), {there:.1f} with the welcome (of {TOUR}), and {after:.1f}"
+    return (f"on the graphics card {card:.1f} MB on the Home ({card - spare:.1f} in use), {there:.1f} with the welcome ({there - there_spare:.1f}"
+            f" in use, of {TOUR}), and {after:.1f}"
             f" past it ({after - after_spare:.1f} in use); with the welcome {wallpaper[0]} pictures of the wallpaper, {wallpaper[1]:.1f} MB, and"
             f" {pictures(before, 'wallpaper')[0]} on the Home before and {pictures(left, 'wallpaper')[0]} past it")
 
