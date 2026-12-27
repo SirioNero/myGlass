@@ -8,7 +8,8 @@ ricordato, e va provato prima di scriverci sopra, dice **da provare**.
 
 **Decisioni del coordinatore** (27 dicembre): «In riproduzione» è una parte sola che si impagina da sé (pezzo 3), e `now-playing.md` lo dice
 adesso anche lui. «Il colore della foto» (idea 1 del pezzo 7) entra nella 0.8.0 come scelta in più, chi non la tocca resta com'è; le altre
-due idee no, per ora. L'Agenda aspetta il sì dell'utente al permesso del calendario. I disegni li ha visti l'utente il 27 dicembre alle
+due idee no, per ora. L'Agenda si fa: l'utente ha detto sì al calendario, e vuole gli
+impegni anche nella ricerca (pezzo 8). I disegni li ha visti l'utente il 27 dicembre alle
 16:50 UTC: quello che ne dice si scrive in `release-0.8.md`, e vale più di questo.
 
 ## 0. Regole comuni
@@ -238,8 +239,8 @@ Velluto» / “Velvet Quartet”, e la copertina è un ritaglio di 256 px del no
 
 ## 4. «Agenda» (`4-agenda.png`, `4-agenda-stati.png`)
 
-**Si costruisce solo col sì dell'utente a `READ_CALENDAR`.** Senza, questo pezzo resta fuori intero: niente permesso nel manifest, nessuna
-riga in `apk_guard.txt`, nessun widget nella galleria.
+**L'utente ha detto sì a `READ_CALENDAR`** (27 dicembre), anche per la ricerca: il compito è `agenda.md`, e la scheda di un impegno nella ricerca
+è il pezzo 8.
 
 **L'idea.** Oggi in grande a sinistra, quello che viene a destra. Il solo colore è una linea sottile: quella del calendario.
 
@@ -382,7 +383,76 @@ raggi: spostano la Home di chi aggiorna, per una differenza di pochi dp; 49, la 
    dissolvenza: oggi compare ferma. **Costo basso, rischio di gusto:** Android ha già la sua animazione sopra, e due insieme possono
    litigare. Si prova su un ramo, si giudica solo sul telefono a 120 Hz, e se non convince si butta.
 
-## 8. Da guardare sul telefono vero
+## 8. Un impegno nella ricerca (`8-impegno.png`, `8-impegno-stati.png`)
+
+
+**L'idea.** Un'occhiata risponde a «quando?»: giorno e ore sono la scritta più grande. Il solo colore è la linea del calendario, la stessa del widget
+«Agenda» (pezzo 4). Nessun vetro né fondo nuovo: tutto sta nel vetro dei risultati. Ore vere, mai «tra 20 minuti» (si riscriverebbe ogni minuto).
+
+**Dove.** `Group.Events`, titolo «Impegni» / “Events”, tra le persone e la casa. Tre cose, poi «Mostra altri», come ogni gruppo. Le colonne di sempre:
+L1 a 34 dp (i segni, larghi 40), L2 a 86 (i testi), fine a 377; tra due gruppi 20 dp.
+
+**La linea.** In L1, centrata: da x 52,5 a 55,5 dp (3 dp, capi tondi), lunga quanto il testo che accompagna meno 2 dp per capo. Il colore è
+`Instances.DISPLAY_COLOR` passato da `standingOut` contro il vetro su cui si legge (`readable`: quello del tema o il velo della Home), 3:1; si calcola
+quando arrivano gli impegni, mai disegnando. Le scritte sono sempre inchiostro: `ink` e `soft`.
+
+**La scheda** (il primo trovato): una riga alta senza fondo, come la scheda del web; 12 dp sopra e sotto (8 sotto quando c'è la freccia). In L2:
+1. il titolo, `Type.Head` (16/600) `ink`, al più due righe;
+2. 1 dp sotto, **quando**, `Type.Section` (22, Display 600) `ink`: «Domani, 20:30 – 23:00». Due pezzi in un `FlowRow`, il giorno con la sua virgola e le
+   ore: dove non stanno in una riga le ore vanno sotto, intere;
+3. il luogo, `Type.Small` `soft`, una riga coi puntini (due coi caratteri grandi), dentro una riga alta 40 che in fondo ha la **Freccia** (il `Do` della
+   persona: 40 dp su `hint`, segno 20 `ink`, si tocca da 48). La freccia sta col luogo che apre, e titolo e ore hanno tutta la larghezza, 291 dp.
+Alta 12 + 19,4 + 1 + 26,6 + 12 = 71 dp senza luogo; col luogo 12 + 19,4 + 1 + 26,6 + 40 + 8 = 107.
+
+**Le righe** (gli altri): quelle di sempre, almeno 58 dp, 8 sopra e sotto. In L1 la linea (34 dp a caratteri normali), centrata; in L2 il titolo
+`Type.Body`, una riga; sotto, `Type.Small` `soft`, «Sabato 26 · 10:00 – 11:30»: giorno e ore in un `FlowRow` come nella scheda, che coi caratteri grandi
+va a capo dopo « · ». Se la parola cercata è solo nel luogo, il luogo in fondo coi puntini. Il filo tra due righe come altrove, da L2. Niente freccia.
+
+**Le parole del giorno** (pure, in `events/`, le stesse del widget): «Oggi», «Domani», fino a sei giorni «Sabato 26», poi «12 gennaio», con l'anno se è a più
+di sei mesi; indietro «Ieri», «Lunedì 21», «15 novembre». “Today”, “Tomorrow”, “Saturday 26”, “12 January”, “Yesterday”. Ore come il telefono, 12 o 24.
+
+| Caso | Quando (la scritta grande; nel dettaglio di una riga lo stesso, con « · » al posto della virgola) |
+|---|---|
+| Oggi, domani, dopo | «Oggi, 16:30 – 17:15», «Domani, …», «Sabato 26, …», «12 gennaio, …» / “Today, 4:30 – 5:15 PM” |
+| In corso | «Adesso, fino alle 10:15» / “Now, until 10:15”: resta il primo finché non finisce |
+| Tutto il giorno | «Venerdì 25, tutto il giorno» / “Friday 25, all day” |
+| Di più giorni | «Venerdì 25 – domenica 27», «2 – 6 gennaio»; già cominciato e entro sei giorni «Fino a domenica 27» / “Until Sunday 27”, se no il tratto intero |
+| Finisce il giorno dopo | «31 dicembre, dalle 22:00» / “31 December, from 22:00” |
+| Passato | «Ieri, 18:00 – 18:30» in `soft` (la scritta grande, non il titolo): solo se di prossimi non ce n'è, o sotto «Mostra altri» |
+| Senza luogo / senza titolo | niente terza riga né freccia / «Senza titolo» / “No title” in `soft` |
+| Si ripete | il prossimo; il luogo comincia con «Ogni settimana · », o senza luogo è solo quello, senza freccia (`FREQ` con `INTERVAL` 1: giorno, settimana, mese, anno; se no «Si ripete») |
+
+**Un giorno intero** («oggi», «domani», «lunedì»): il titolo del gruppo è il giorno, «Domani · giovedì 24 dicembre» / “Tomorrow · Thursday 24 December”,
+come gli altri titoli; sotto, la scheda del primo e le righe, che non ripetono il giorno: «12:30 – 13:00». Il giorno non ha scatola: è il titolo. Vuoto,
+«Niente in programma» / “Nothing planned”, `Type.Body` `soft`, come «Niente con queste parole». «impegni», «agenda»: titolo «Impegni», ogni riga col suo giorno.
+
+**Insieme al resto.** Una persona con lo stesso nome sta sopra (le persone vengono prima, e Vai va al suo contatto); il web sotto, col suo titolo.
+
+**Vai** apre la scheda quando è la prima (`Found.byGo`): fondo `marked` dietro tutta la scheda (da 18 a 393 dp, angoli 18), senza fili sopra e sotto, il
+luogo in `softMarked`; la linea e il disco della freccia restano. La freccia non la apre mai Vai. Premuta: inchiostro al 14%, come la scheda del web.
+
+**Temi e foto.** Niente colori del tema: `ink`, `soft`, `hint`, `marked`, e la linea rifatta contro quel vetro. Circa: Banana #F6BF26 su Chiaro #B68808, sul
+velo scuro e in Scuro resta; Mirtillo #3F51B5 resta su Chiaro, sul velo scuro #5465C4, in Monokai #6373C9; Grafite #616161 sul velo scuro #6C6C6C.
+
+**Caratteri al 200%.** Titolo fino a due righe, le ore sotto il giorno, il luogo e il dettaglio delle righe fino a due; la linea cresce con loro, la
+freccia resta in fondo alla riga del luogo, 40 dp.
+
+**TalkBack.** La scheda è un nodo: «Cena da Ginevra. Domani, dalle 20:30 alle 23:00. Via dei Mille 8», con l'azione «Apri nel calendario»; la freccia è un
+tasto a parte, `house_way_to` col luogo al posto del nome. Le righe come le altre, con la frase intera.
+
+**Non permesso.** In fondo ai risultati, come i contatti: `MarkTile` col segno del calendario del pezzo 4, «Cerca anche negli impegni» / “Search the events
+too”, sotto `find_allow_window`. Dopo un no, `search_stuck`.
+
+**Testi nuovi:** Impegni / Events; Cerca anche negli impegni / Search the events too; Apri nel calendario / Open in the calendar; Oggi, Domani, Ieri /
+Today, Tomorrow, Yesterday; Adesso, fino alle %1$s / Now, until %1$s; %1$s, tutto il giorno / %1$s, all day; %1$s – %2$s; Fino a %1$s / Until %1$s; %1$s,
+dalle %2$s / %1$s, from %2$s; Senza titolo / No title; Niente in programma / Nothing planned; Ogni giorno, settimana, mese, anno / Every day, week, month,
+year; Si ripete / Repeats. Quelli del pezzo 4 non si rifanno.
+
+**File.** `search/Groups.kt` (`Group.Events`), `Search.kt` (`source`), `Found.kt` (`Found.Event`, `byGo`), `Results.kt` (la riga; la scheda chiamata da
+`FoundRow`), `search/EventCard.kt` nuovo, `Marks.kt` (la linea; il segno del calendario, se non lo porta il pezzo 4 in `ui/Glyphs.kt`), `events/` (le parole del
+giorno, pure, coi test), `ui/SearchScreen.kt`, `values/` e `values-it/strings.xml`. Bozzetti a 2,625 px per dp sulle foto vere di r-try-seven, impegni inventati.
+
+## 9. Da guardare sul telefono vero
 
 - Benvenuto: lo sfoglio a 120 Hz con tre vetri veri; la domanda di Android detta di no due volte; la scheda che diventa la Home.
 - Aspetto: «Di notte» toccato di giorno, che non mandi un lampo né i colori al telefono; il dock piccolo coi cursori che scorrono.

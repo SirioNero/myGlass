@@ -1,6 +1,6 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 27 dicembre 2026, 16:35 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
+Riscritto il 27 dicembre 2026, 18:50 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
 fino alla 0.7 è in questo file a e151306c).
 
 ## Da dove si riparte
@@ -25,23 +25,38 @@ guardati: `focus-close` ha premuto Indietro prima che Android fermasse la Home (
 codice è giusto), e `house-people` ha letto il fotogramma in cui la casa non dice più dove sono le persone e la freccia c'è ancora
 (`HousePerson.kt`: la freccia si disegna solo se `position` non è nulla).
 
-Quello che manca, in ordine:
-1. `fix/notices-again` (la ricerca che si rifà quando tornano le notifiche): Build verde, corse in corso;
-2. le correzioni di due revisori e del direttore artistico, su due rami di file diversi: `fix/house-hands` (barre e tessere della casa,
-   oro delle luci accese, scheda del web) e `fix/list-hands` (raccolte, spazio privato, distanza del menu, vetri dell'elenco). Nessuno
-   dei due revisori ha trovato qualcosa che ferma la versione. Quello che il direttore artistico rimanda è in `release-0.8.md`;
-3. gli ultimi ritocchi: i due rossi di Android 17 detti sopra;
-4. il README (`docs/readme-0.7`: il testo c'è, mancano le foto delle corse finali; il direttore artistico propone `collections-lagoon`,
-   `house-rooms-kitchen` e `collection-menu-light`);
-5. le prove finali, `release/v0.7.0`, la Release a mano di prova, e il link all'utente: prima il peso (da 5 a 12 MB) e i due permessi
-   nuovi, poi il link.
+**`release/v0.7.0` c'è** (d0e5f587), ed è quella che esce dal link: `main` a 5c272486, più le correzioni fatte su rami loro e rilette da chi non le ha
+scritte (`fix/notices-again`, `fix/house-hands`, `fix/house-level`, `fix/list-hands`, `fix/last-touches`), le novità corrette e `versionName` 0.7.0.
+Il codice dell'app è quello di a55db094: dopo ci sono solo prove e note. Cosa è stato visto:
+
+- le corse intere su 461212b8: debug (52141533036) e app vere col browser (52141535020) verdi; Android 17 (52141530958) 32 gruppi su 35 e Android 15
+  (52141529104) 33 su 35, coi rossi capiti (l'emulatore di Android bloccato da solo, una prova sbagliata delle raccolte, il PIN detto sotto);
+- su quello che è venuto dopo (barre della casa, elenco, spazio privato): `house-seen house-board` (52146533282, 52146535427), `focus home search start`
+  (52147257088, 52147254708), `space collections` (52149796927 con Android 15, 52149794527 con Android 17) verdi;
+- la Release a mano di prova (52151795751) verde: 0.7.0, versionCode 700, il certificato di sempre, l'APK come `apk_guard.txt`.
+
+**Il PIN dello spazio privato** (`space-pin`): col PIN dato l'elenco segue lo spazio che si apre. Si è visto due volte con le foto (52145010177 con Android 17,
+52147257088 con Android 15); le altre volte la prova non ha potuto vederlo, perché l'emulatore scrive il PIN coi tasti di una tastiera attaccata, e Android allora
+dà il cursore al campo dell'elenco. La prova che lo scrive con un dito sulla tastiera è in lavorazione in `fix/list-hands`. La pagina sua di Android (la prima volta
+dopo l'accensione) nell'emulatore non si è mai vista: il suo caso (`Unlocking`) ha solo i test. Un caso raro resta, scritto in `difetti.md`.
+
+Due che non l'hanno scritta hanno riletto quella correzione, uno per romperla: niente da fermare.
+
+**L'utente ha già il link** («Dammi il link per pubblicare la 0.7», 17:22 UTC): porta sul ramo, quindi non cambia. L'ok del coordinatore gli è stato scritto alle 18:54 UTC.
+
+Quando l'utente pubblica: si fermano le Preview in coda (l'APK aspetta una macchina), `check-release.sh v0.7.0` (col venv che ha androguard), `release/v0.7.0` in
+`main`, poi il README con le foto nuove (`docs/readme-0.7`, f3117a08: guardato dal direttore artistico, scelte sue), `published published-photo` su `main`,
+`saved.sh v0.7.0` (chiederà un valore per `collections` ed `engine` in `Saved.kt`).
 
 ### La 0.8.0
 
-Da disegnare col direttore artistico mentre girano le prove finali della 0.7.0. Il materiale: le «5 cose» in fondo a `design-0.7.md`
-(restano 2, 3 e 4: widget nostri per agenda e musica, un benvenuto alla prima apertura, Aspetto con anteprime vive e meno parole);
-`estetica.md`, sezioni 9 e 10; i pallini delle notifiche (`dots.md`); la musica dentro le app (`search-apps.md`, parte 4); le idee in
-fondo a questo file.
+Il disegno è `compiti/design-0.8.md`, il piano e le domande all'utente `compiti/release-0.8.md`. L'utente, alle 17:00 UTC: «Attiva altri agenti
+con opus 5.5 Max». Lavorano insieme undici squadre (sviluppatore, poi revisore e direttore artistico insieme, poi i ritocchi), tutte partite da
+`release/v0.7.0`: `feature/now-playing`, `feature/welcome`, `feature/live-look`, `feature/dots`, `feature/search-players`, `feature/finish-0.8` e, dal sì al
+calendario, `feature/agenda` (`compiti/agenda.md`) e `feature/agenda-widget`, che nasce da `now-playing` e `agenda`; e il secondo giro di rifiniture, nato
+dalla candidata della 0.7.0: `feature/polish-search`, `feature/polish-apps`, `feature/polish-menus`. Le macchine di GitHub sono 20 per tutti. In `main` entrano
+dopo che la 0.7.0 è uscita, uno a uno, in quest'ordine: finish-0.8, live-look, welcome, now-playing, dots, search-players, agenda, agenda-widget, e per ultimi i
+tre `polish-…`. Il coordinatore ha già riletto l'app di `finish-0.8` (59c09232) e di `live-look` (5db1f5fe): vanno bene.
 
 ## Come si lavora
 
@@ -80,7 +95,8 @@ fondo a questo file.
 - **Permessi**: sì a file e contatti (0.3.0), SMS e accesso alle notifiche (24 dicembre), tutti facoltativi e spenti finché non li
   accende; `ACCESS_HIDDEN_PROFILES`, che viene con lo spazio privato chiesto da lui; `INTERNET` solo per i risultati del web chiesti con
   un tocco (26 dicembre: «Sì, procedi»; poi «Togli duck duck go … o semplicemente fai mettere a mano all'utente quale motore di
-  ricerca»). Nessun altro senza chiedere; mai chiavi nel repository o in chat.
+  ricerca»); `READ_CALENDAR`, solo in lettura, per la ricerca e il widget Agenda (27 dicembre: «Sì fai chiedere permise di del calendario,
+  così se cerco un impegno mi propone la scheda»). Nessun altro senza chiedere; mai chiavi nel repository o in chat.
 - Sì alla libreria `androidx.media`, per cercare nelle app di musica; sì a lavorare nel repository di Plancia; una modifica sola in
   Xonos (che riconosca myGlass): per altro, chiedere.
 - Le icone delle app da scaricare dentro l'APK, ognuna con la sua licenza (26 dicembre).
