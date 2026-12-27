@@ -1,6 +1,7 @@
 package io.github.sirionero.myglass.home
 
 import android.graphics.Bitmap
+import android.os.PowerManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -315,11 +316,14 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
         }
     }
     // The list or a folder has opened an app, or the screen is off: when the Home is back, it is the Home. But for the list, or
-    // the search, where the private space was asked for, if that is Android asking for the lock of the phone.
+    // the search, where the private space was asked for, if that is Android asking for the lock of the phone: with the screen on,
+    // and for who is back within a minute.
     val unlocking = remember { Unlocking({ context.myGlass.apps.spaceAsked }) }
+    val power = remember(context) { context.getSystemService(PowerManager::class.java) }
     LifecycleStartEffect(sheet) {
         onStopOrDispose {
-            if (!unlocking.stays(context.myGlass.apps.privateSpace.value is PrivateSpace.Closed, state.homePresses)) sheet.shut()
+            val lit = power?.isInteractive != false
+            if (!unlocking.stays(context.myGlass.apps.privateSpace.value is PrivateSpace.Closed, state.homePresses, lit)) sheet.shut()
             unfold.shut()
             state.unframe()
             state.listed = null

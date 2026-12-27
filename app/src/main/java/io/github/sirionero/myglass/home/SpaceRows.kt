@@ -123,6 +123,12 @@ private const val GIVEN_UP = 2_000L
 /** And at the most, if the Home never goes: Android asked nothing, and did nothing. */
 private const val NO_ANSWER = 15_000L
 
+/**
+ * Away longer than this, the Home is back as the Home, and not with the list kept behind the page of the lock: who gives the lock is
+ * back long before, and who was away so long was answering a call, or had the phone off, and has the list no more in mind.
+ */
+private const val AWAY = 60_000L
+
 /** On a screen less wide than this, for letters as large as they are by themselves, the buttons go under the name (as NARROW of the house). */
 private val NARROW = 300.dp
 
@@ -130,26 +136,35 @@ private val NARROW = 300.dp
  * The private space is asked for in the list, in the list from A to Z or in the search, and before it opens it Android asks for the
  * lock of the phone: over the Home, or on a page of its own, as the first time after the phone was turned on. That page stops the
  * Home, which takes the list away with whatever stops it; but not then: who gives the lock finds the list as it was, with the
- * space in it, or the search with its words. When it was [asked] for, whatever asked, Apps.openSpace says.
+ * space in it, or the search with its words. When it was [asked] for, whatever asked, Apps.openSpace says, on the [clock] that goes
+ * on also while the phone sleeps.
  */
-internal class Unlocking(private val asked: () -> Long?, private val clock: () -> Long = SystemClock::uptimeMillis) {
+internal class Unlocking(private val asked: () -> Long?, private val clock: () -> Long = SystemClock::elapsedRealtime) {
     /** What was asked before the Home was in front again: nothing more is waited for from that. */
     private var over: Long? = null
     private var left: Int? = null
 
+    /** When the Home went, with the list kept behind it. */
+    private var gone = 0L
+
     /**
      * The Home is stopped, after so many [presses] of its button: whether the list stays. Not if the space is no longer [closed],
-     * or long after it was asked for: then it is something else that has come.
+     * or long after it was asked for: then it is something else that has come. Nor if the screen is not [lit]: it has gone off, and
+     * who turns it on again looks for the Home.
      */
-    fun stays(closed: Boolean, presses: Int): Boolean {
-        val stays = closed && asked()?.takeIf { it != over }?.let { clock() - it < NO_ANSWER } == true
+    fun stays(closed: Boolean, presses: Int, lit: Boolean): Boolean {
+        val stays = lit && closed && asked()?.takeIf { it != over }?.let { clock() - it < NO_ANSWER } == true
         left = presses.takeIf { stays }
+        if (stays) gone = clock()
         return stays
     }
 
-    /** The Home is in front again, after so many [presses]: whether a list that has stayed goes, as for whom comes back with that button. */
+    /**
+     * The Home is in front again, after so many [presses]: whether a list that has stayed goes, as for whom comes back with that
+     * button, or after more than a minute ([AWAY]).
+     */
     fun goes(presses: Int): Boolean {
-        val goes = left != null && left != presses
+        val goes = left != null && (left != presses || clock() - gone >= AWAY)
         over = asked()
         left = null
         return goes
