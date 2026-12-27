@@ -260,7 +260,7 @@ private val UNIT_WORDS = (
 private val LITTLE = (
     "a an and at by for from in of on or the to with il lo la i gli le l un uno una di da del dello della dei degli delle dal " +
         "dallo dalla dai dagli dalle dall al allo alla ai agli alle all e ed o per con su sul sulla tra fra nel nello nella nei " +
-        "negli nelle dell ne"
+        "negli nelle dell ne fino until till"
     ).split(' ').toHashSet()
 
 /** What is done in the evening, and in the morning: they say the half of the day of an hour that can be read two ways. */
@@ -284,7 +284,8 @@ private val NAMES: Map<String, List<List<String>>> = listOf(
     "ruby tuesday", "manic monday", "blue monday", "black friday", "cyber monday", "good friday", "fat tuesday", "super tuesday",
     "giving tuesday", "saturday night fever", "saturday night live", "friday night lights", "friday i m in love", "sunday bloody sunday",
     "lazy sunday", "martedi grasso", "giovedi grasso", "venerdi santo", "giovedi santo", "sabato santo", "domenica bestiale",
-    "domani e un altro giorno", "tomorrow never dies", "tomorrow never knows", "stasera mi butto", "h 24", "24/7", "7/7",
+    "domani e un altro giorno", "tomorrow never dies", "tomorrow never knows", "stasera mi butto", "thank god it s friday",
+    "wednesday addams", "h 24", "24/7", "7/7",
 ).map { it.split(' ') }.groupBy { it[0] }
 
 // The pieces of what is typed.
@@ -698,6 +699,7 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
     // From a day to another: «dal 3 al 10 agosto», «da lunedì a venerdì», «from Monday to Friday», «3-10 agosto», «August 3-10».
     private fun days(i: Int): Hit? {
         numbers(i)?.let { return it }
+        dates(i)?.let { return it }
         val from = word(i) ?: return null
         if (from !in FROM_DAY) return null
         var j = i + 1
@@ -712,6 +714,15 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
         // Of «da 3 a 5 persone» nothing is a day: only «dal 3 al 10» is.
         if (a.bare && b.bare && from != "dal" && from != "dall") return null
         return Hit(b.next, Days(earlier(a.day, b.day), b.day))
+    }
+
+    /** Two whole dates with a dash or «to» between them: «3 agosto - 10 agosto», «Aug 3 to Aug 10». */
+    private fun dates(i: Int): Hit? {
+        val a = dateAt(i, articled = false, between = false)?.takeIf { (it.day as? Day.OfMonth)?.month != null } ?: return null
+        val k = a.next
+        if (sign(k) !in DASHES && !isWord(k, "to") && !isWord(k, "al")) return null
+        val b = dateAt(k + 1, articled = false, between = false)?.takeIf { (it.day as? Day.OfMonth)?.month != null } ?: return null
+        return Hit(b.next, Days(a.day, b.day))
     }
 
     /** «3-10 agosto», «August 3-10». */
@@ -902,6 +913,7 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
         var formed = false
         var minutes = false
         var wordHour = false
+        spokenEnglish(j)?.let { return it }
         val n = number(j)
         when {
             wordIn(j, NOON) -> c = Clock(12, 0, sure = true)
@@ -937,7 +949,6 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
                 }
             }
             else -> {
-                spokenEnglish(j)?.let { return it }
                 if (!cued) return null
                 val h = NUMBER_WORDS[word(j)]?.takeIf { it in 1..24 } ?: return null
                 c = Clock(h, sure = h >= 13)
@@ -1020,9 +1031,11 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
             isWord(k, "half") -> 30
             isWord(k, "quarter") -> 15
             else -> {
-                val n = number(k)?.value ?: word(k)?.let { if (it in MINUTE_WORDS) NUMBER_WORDS[it] else null } ?: return null
+                // «ten past three»; in digits only «5 minutes past 3»: «25 or 6 to 4» is a song
+                val digits = number(k)?.value
+                val n = digits ?: word(k)?.let { if (it in MINUTE_WORDS) NUMBER_WORDS[it] else null } ?: return null
                 if (n !in 1..29) return null
-                if (isWord(k + 1, "minutes") || isWord(k + 1, "minute")) k++
+                if (isWord(k + 1, "minutes") || isWord(k + 1, "minute")) k++ else if (digits != null) return null
                 n
             }
         }
@@ -1518,14 +1531,18 @@ private fun timed(title: String, from: LocalDateTime, until: LocalDateTime?, las
     return Written(title, begin.toLocalDate(), (end ?: begin).toLocalDate(), begin.toLocalTime(), end?.toLocalTime(), lasts?.let(Duration::ofMinutes), every)
 }
 
-/** The half of the day that the words of the title say, where they say one: «cena», «aperitivo», «cinema» the evening, «colazione» the morning. */
+/**
+ * The half of the day that the words of the title say, where they say one: «cena», «aperitivo», «cinema», «serata giochi», «date
+ * night» the evening, «colazione» the morning.
+ */
 private fun hint(t: List<Token>, taken: BooleanArray): Part? {
     var evening = false
     var morning = false
     for (i in t.indices) {
         if (taken[i] || t[i].kind != Kind.Word) continue
-        if (t[i].plain in EVENING_WORDS) evening = true
-        if (t[i].plain in MORNING_WORDS) morning = true
+        val part = PARTS[t[i].plain]
+        if (t[i].plain in EVENING_WORDS || part == Part.Evening || part == Part.Night) evening = true
+        if (t[i].plain in MORNING_WORDS || part == Part.Morning) morning = true
     }
     return if (evening == morning) null else if (evening) Part.Evening else Part.Morning
 }
