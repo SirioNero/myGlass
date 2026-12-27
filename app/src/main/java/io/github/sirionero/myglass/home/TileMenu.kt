@@ -350,7 +350,7 @@ private fun cornersOf(menu: Menu, state: HomeState): List<Path> {
  * the [backdrop], which is on the graphics card already for the panes), with the [veil] of the Home on it if it has one, and
  * over that what gets darker, [dimmed]. Rectangles, made paler as they are drawn: no picture of its own, and no blur.
  */
-private class Frost(private val backdrop: Backdrop?, val veil: Color?, val dimmed: Color) {
+internal class Frost(private val backdrop: Backdrop?, val veil: Color?, val dimmed: Color) {
     private var shader: Shader? = null
     private var brush: ShaderBrush? = null
 
@@ -369,11 +369,11 @@ private class Frost(private val backdrop: Backdrop?, val veil: Color?, val dimme
         }
 }
 
-/** The slab under a menu on a Home of this [theme]: the same veil, as much of it as there. */
+/** The slab under a menu on a Home of this [theme]: the same veil, as much of it as there. Also behind a collection that is open. */
 @Composable
-private fun frostOf(theme: Theme) = Frost(LocalBackdrop.current, theme.veils?.let { Color(it.tint).copy(alpha = it.cover) }, theme.dimmed)
+internal fun frostOf(theme: Theme) = Frost(LocalBackdrop.current, theme.veils?.let { Color(it.tint).copy(alpha = it.cover) }, theme.dimmed)
 
-private fun DrawScope.drawFrost(frost: Frost, at: Offset, size: Size) {
+internal fun DrawScope.drawFrost(frost: Frost, at: Offset, size: Size) {
     if (size.width <= 0f || size.height <= 0f) return
     frost.wallpaper?.let { drawRect(it, at, size) }
     frost.veil?.let { drawRect(it, at, size) }

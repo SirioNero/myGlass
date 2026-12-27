@@ -3,7 +3,6 @@ package io.github.sirionero.myglass.home
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -29,11 +28,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -93,9 +92,6 @@ private const val CAPITALS = 0.7275f
 
 /** From the bars of the screen to a collection that has many rows, as for a folder of the Home. */
 private val MARGIN = PAGE_SIDE.dp
-
-/** How dark the list is behind one that is open. */
-private const val VEIL = 0.3f
 
 /** Where an app held in one that is open comes from, for its menu: a folder that is open, and none of the Home, whose ids are others. */
 private const val COLLECTION = "collection"
@@ -237,15 +233,17 @@ internal fun OpenCollection(opening: Opening, hands: Hands, iconSize: Dp, field:
         val theme = LocalTheme.current
         // While it is open a finger that goes down on it, or beside it, takes away neither the list nor the collection.
         Box(Modifier.fillMaxSize().then(if (opening.wanted) Modifier.keepsDrags() else Modifier)) {
-            // The list darkens behind it, and a touch there closes it.
+            // The list goes behind the slab of a menu, as the Home does behind one, and a touch there closes it. Made paler as it is
+            // drawn, and not in a picture of its own first.
+            val frost = frostOf(theme.own)
             Spacer(
                 Modifier
                     .fillMaxSize()
                     .graphicsLayer {
-                        alpha = opening.open.coerceIn(0f, 1f) * VEIL
+                        alpha = opening.open.coerceIn(0f, 1f)
                         compositingStrategy = CompositingStrategy.ModulateAlpha
                     }
-                    .background(Color.Black)
+                    .drawBehind { drawFrost(frost, Offset.Zero, size) }
                     .then(if (opening.wanted) Modifier.pointerInput(opening) { detectTapGestures { opening.touchedOutside() } } else Modifier),
             )
             Panel(opening, opened.panel)
