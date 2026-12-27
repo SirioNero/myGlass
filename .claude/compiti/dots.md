@@ -1,20 +1,25 @@
 # Compito: i pallini delle notifiche sulle icone
 
-Sei lo sviluppatore di myGlass. Leggi prima `.claude/compiti/comune.md`, `CLAUDE.md`, `.claude/agents/sviluppo.md` e, se c'è,
-`.claude/compiti/estetica.md`.
+Riletto il 27 dicembre 2026 sul codice della 0.7.0: dove il testo sotto dice un file o una regola, vale questa parte.
 
-- Ramo: `feature/dots`, da `origin/main` quando dentro ci sono `feature/search-messages` (la parte 3 di
-  `.claude/compiti/search-apps.md`: porta l'ascoltatore delle notifiche), `feature/pins` (le scorciatoie fissate),
-  `feature/resize` e la parte 2 di `feature/clean-look`, che toccano le icone e la Home. Solo su quel ramo.
-- Tuoi: l'ascoltatore delle notifiche (solo per contare), il disegno dell'icona (`apps/AppIcon.kt` e dove la Home, il dock,
-  le cartelle e l'elenco la disegnano), `Settings.kt` e `ReadSettings.kt` per una scelta nuova, la sua riga in
-  `ui/LookScreen.kt`, i testi, i test, `.github/preview-release.py`.
-- Nessun permesso nuovo e nessuna libreria: l'accesso alle notifiche è quello della ricerca, già approvato dall'utente. Il
-  manifest non si tocca: se ti serve cambiare cosa riceve l'ascoltatore, scrivilo al coordinatore.
+Sei lo sviluppatore di myGlass. Prima `comune.md`, le note `ricerca-messaggi.md`, `icone.md`, `cartelle.md`, `elenco.md`,
+`scorciatoie.md` e `vetro.md`, e `design-0.8.md`: com'è un pallino, dove sta e quanto è grande lo dice quello.
 
-## Perché
+- Ramo `feature/dots`, da `main`. Nessun permesso e nessuna libreria: l'accesso alle notifiche è quello della ricerca, già approvato
+  dall'utente. Il manifest non si tocca: se serve cambiare cosa riceve l'ascoltatore, lo scrivi al coordinatore.
+- Tuoi: `notices/` (solo per contare), `apps/AppIcon.kt` e i punti che lo disegnano sulla Home, nel dock, nelle cartelle, nelle raccolte
+  e nella A–Z; `Settings.kt` e `ReadSettings.kt` per la scelta; la sua riga in Aspetto, i testi, i test, un gruppo suo della Preview.
 
-Il launcher di serie li ha, e l'utente viene da lì. In `CLAUDE.md` sono tra i prossimi passi ("numeretti delle notifiche").
+**Cosa c'è già.** `notices/Listener.kt` è l'ascoltatore, `Notices.kt` il solo punto che gli parla, `Kept` in `Note.kt` (pura) dice chi le
+vuole: `enum class Use { Search }`, e i pallini aggiungono il loro valore. Con nessuno che le vuole Android non ne porta. Tutto quello che
+viene da un'altra app si legge in `readEach`.
+
+**Le chiavi.** La chiave di una notifica contiene un'etichetta scelta dalla sua app, che può dire chi scrive: oggi sta in memoria solo
+finché la ricerca può guardare tra le notifiche. Coi soli pallini accesi **non si tiene**: per sapere quale se n'è andata basta la sua
+impronta con un sale nuovo a ogni avvio. Test: con i soli pallini, in quello che resta non c'è nessuna chiave intera.
+
+**Dove stanno le app adesso, oltre alla Home.** Le raccolte (spente di partenza) hanno icone piccole: il pallino sta sul loro quadratino
+come su una cartella. Lo spazio privato: le sue app hanno il pallino solo mentre è aperto; chiuso, niente dice che ne ha.
 
 ## Cosa dice Android (letto nei sorgenti di Android 17 e del launcher di serie; non visto su un telefono)
 
@@ -72,7 +77,7 @@ richiede ad Android.
   processo; `measures` resta `ok` mentre arriva. La scelta nuova va in `CHOSEN`. Foto su Chiaro, Scuro, Carta e Monokai, icone
   colorate e di vetro, per ogni forma. Solo il tuo gruppo mentre lavori, tutta la corsa una volta alla fine.
 - **Guarda le foto con Read**: il pallino non deve sembrare un adesivo.
-- Aggiorna `CLAUDE.md`; togli i numeretti dai prossimi passi.
+- Aggiorna le note che cambiano (`icone.md`, `ricerca-messaggi.md`) e, se serve, la tabella di `CLAUDE.md`.
 
 ## Come lavorare, e consegna
 
