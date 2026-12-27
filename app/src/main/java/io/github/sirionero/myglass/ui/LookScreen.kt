@@ -304,6 +304,7 @@ private fun LookPage(settings: Settings, dark: Boolean, half: (Boolean?) -> Unit
         Column {
             Hairline()
             SwitchLine(stringResource(R.string.names), null, settings.names) { on -> store.change { it.copy(names = on) } }
+            DotsChoice()
         }
     }
 

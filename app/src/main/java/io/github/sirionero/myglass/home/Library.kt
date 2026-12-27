@@ -109,7 +109,11 @@ import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.AppWithName
+import io.github.sirionero.myglass.apps.DotPlace
 import io.github.sirionero.myglass.apps.Shaped
+import io.github.sirionero.myglass.apps.dotSaying
+import io.github.sirionero.myglass.apps.said
+import io.github.sirionero.myglass.apps.saysDots
 import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.brightness
 import io.github.sirionero.myglass.glass.darkBehind
@@ -586,21 +590,24 @@ private fun ListedApp(app: AppEntry, iconSize: Dp, hands: Hands, field: () -> In
     val quiet = keyboardAway()
     val spot = remember { Placed() }
     val push = rememberPush(Motion.ICON_GIVES)
+    val dots = dotSaying(listOf(app))
     AppWithName(
         app,
         iconSize,
         names = true,
         onGlass = inSpace,
         badge = !inSpace,
+        dot = DotPlace.List,
         modifier = Modifier
             .fillMaxWidth()
             .onPlaced { spot.there = it }
             .semantics(mergeDescendants = true) {
-                contentDescription = app.label
+                contentDescription = dots.said(app.label)
                 role = Role.Button
                 onClick { hands.launch(app, null); true }
                 onLongClick { quiet(); hands.ask(app, spot.bounds, field()); true }
             }
+            .saysDots(dots)
             .pointerInput(app.key, hands) {
                 detectTapGestures(
                     onPress = {

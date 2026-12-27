@@ -70,3 +70,6 @@
 - I vetri dell'elenco (le raccolte, quella che si apre, lo spazio privato) sono `Pane.Shelf` (`glass/Glass.kt`): la lastra di
   una cartella della Home, ma senza il 12% dello sfondo nitido che quella lascia passare. Dietro l'elenco lo sfondo è già tutto
   sfocato, e lì dentro le righe nette della foto erano l'unica cosa nitida. Lo shader è lo stesso.
+- Coi pallini delle notifiche un'app li ha nell'elenco (col numero, nell'accento del tema), dalla A alla Z e tra le raccolte (solo
+  il pallino: lì le icone sono piccole), e l'ultimo posto di una raccolta ha quello delle sue app. Lo spazio privato chiuso non
+  ha icone, e di lui non resta niente nei conti (`DotCounts` tiene solo le icone sullo schermo). Vedi `icone.md`.

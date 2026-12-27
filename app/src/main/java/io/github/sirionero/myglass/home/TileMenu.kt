@@ -69,6 +69,7 @@ import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.AppIcon
+import io.github.sirionero.myglass.apps.DotPlace
 import io.github.sirionero.myglass.apps.IconShape
 import io.github.sirionero.myglass.apps.Shade
 import io.github.sirionero.myglass.apps.Shaped
@@ -462,7 +463,7 @@ private fun lifted(menu: Menu, hands: Hands): Lift? {
         }
         val face = faceOf(tile, with(density) { DpSize((grid.cellW * tile.w).toDp(), (grid.cellH * tile.h).toDp()) }, icon, named)
         val flat = from == Origin.Dock
-        return Lift(picture, if (held) asMuch(Motion.ICON_GIVES, face.width / icon) else 1f, shape.onGlass, cut) { FolderIcon(apps, face, icon, tile.large, flat = flat) }
+        return Lift(picture, if (held) asMuch(Motion.ICON_GIVES, face.width / icon) else 1f, shape.onGlass, cut) { FolderIcon(apps, face, icon, tile.large, flat = flat, dots = true) }
     }
     val app = menu.app ?: return null
     // An app of the private space is on its glass, at the end of the list, flat and with no badge: the glass says whose it is.
@@ -471,7 +472,9 @@ private fun lifted(menu: Menu, hands: Hands): Lift? {
     val spaced = app.secret && tile == null && menu.field > 0f
     // On the glass of a collection it is flat too, in every theme, as it is there.
     val flat = from == Origin.Dock || from is Origin.In || spaced || menu.glass
-    return Lift(picture, if (held) Motion.ICON_GIVES else 1f, shape, cut) { AppIcon(app, icon, badge = !spaced, flat = flat) }
+    // With its dot as it was where it was held.
+    val dot = if (tile != null) DotPlace.Home else if (menu.glass) DotPlace.SmallOnHome else DotPlace.List
+    return Lift(picture, if (held) Motion.ICON_GIVES else 1f, shape, cut) { AppIcon(app, icon, badge = !spaced, flat = flat, dot = dot) }
 }
 
 /**

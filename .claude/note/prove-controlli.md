@@ -390,6 +390,27 @@
     suona scorre l'elenco delle app: la Home non si ricompone, nessuno shader), `playing-keeps` (delle copertine viste se ne tiene
     una, di 1 MB al più), `playing-quiet` (titoli, artista e disco non sono nel log né nei file di myGlass, letti qui come in
     `messages-quiet`; il nome dell'app nemmeno, tranne nelle righe che Android scrive da sé dentro il processo di myGlass).
+  - `dots`, i pallini delle notifiche, con l'amica che scrive quello che contano (`tools/friend`, `Writer`: `dots`, `many`,
+    `undots`, `none`). `dots-choice` (sotto «Nomi delle app» tre scelte, nessuna di partenza; «Numero» senza accesso apre la
+    pagina di Android per myGlass, e tornati senza darlo la riga dice `search_refused`; dato con `cmd notification`, non lo dice
+    più e Android le porta; con `notification_badging` a 0 la riga dice che Android ha spento i pallini e «Apri» apre la sua
+    pagina: la riga del controllo dice se si legge e quale pagina si apre, la «Verifica per prima cosa» del compito),
+    `dots-counted` (l'amica scritta a mano sulla prima pagina, nel dock, in una cartella nel dock e in una sulla pagina, ultima
+    in una cartella grande dove sta con altre nell'ultimo posto, e la sua conversazione con Olmo: quello che TalkBack legge di
+    ognuno dice quante notifiche, la conversazione solo quella di Olmo; una che dice di essere cinque conta cinque, una senza
+    parole, una in corso e una di un canale senza pallino niente, 120 in più si leggono tutte; vanno via con le notifiche; coi
+    soli pallini accesi niente di quello che c'è scritto è in memoria, `am dumpheap`, tranne il nome di Olmo, che è sulla Home),
+    `dots-listed` (nell'elenco, tra le raccolte e dalla A alla Z), `dots-drawn` (notifiche che vanno e vengono mentre la pagina
+    Misure registra la Home: la Home e i suoi riquadri non si rifanno), `dots-spoiled` (la notifica avvelenata non butta giù
+    niente: sta in fondo alla folla del suo gruppo, come in `notes-spoiled`, che conta 11 in più), `dots-taken-back` (tolto
+    l'accesso, `cmd notification disallow_listener`, i pallini vanno via e la scelta dice `search_refused`; ridato, tornano da
+    soli), `dots-off` (spenti, nessun pallino e Android non le porta più; riaccesi come solo pallino, TalkBack dice ancora
+    quante).
+  - `dots-seen`: `dots-themes` (foto: la stessa Home sotto Chiaro, Scuro, Carta e Monokai, di vetro, col solo pallino, in ogni
+    forma, e con più di 99; sotto Chiaro anche l'amica tenuta, sopra il suo menu, e la Home in modifica, che li tiene tutti).
+  - `dots-space`: `dots-space` (l'amica messa anche nello spazio privato, `pm install-existing`, e scritta lì, `am broadcast --user`:
+    nel vetro dello spazio dice quante ne ha, e nient'altro ne dice; bloccato, niente dice una notifica, né in fondo all'elenco né
+    sulla Home; riaperto, di quello che Android ha tolto non è rimasto niente. Se Android le tiene, la riga lo dice).
   - `pins`, quello che un'app chiede di mettere sulla Home. Nell'emulatore chiede la rubrica: la scheda di un contatto ha
     "Create shortcut" nel suo menu. `pin-asked` (sopra la rubrica sale il pannello; "Annulla", Indietro e un tocco fuori
     non lasciano niente: né sulla Home, né in quello che Android conta, `dumpsys shortcut`, né in `pins.json`; e nemmeno

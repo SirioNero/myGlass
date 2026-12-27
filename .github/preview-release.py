@@ -5092,6 +5092,8 @@ CHOSEN = {
     "icons": "glass", "iconInk": "palette", "iconShape": "drop", "names": False, "tilt": False, "imported": [THEME],
     # The lock too: until the last check nothing here changes the Home with a finger, and that one unlocks it first.
     "lettering": "large", "dockNames": True, "collections": True, "iconSize": 1.2, "locked": True,
+    # The dots of the notifications, from 0.8.0.
+    "dots": "number",
     # Only the names of the photos are looked for, and there are no such files: the wallpaper of the theme that is on is
     # seen in place of the one behind every theme, and lies as that one would.
     "photos": {"light": "a-photo.webp"}, "photo": "one-for-all.webp",
@@ -14471,6 +14473,394 @@ def real_asks():
     return "; ".join(said_so)
 
 
+# The dots of the notifications on the icons: what the friend writes is what they count (tools/friend, Writer).
+
+DOTS, DOT_CHOICES = "Pallini delle notifiche", ("Nessuno", "Pallino", "Numero")
+DOTS_OFF, DOTS_TOO = "Android ha spento i pallini.", "I pallini seguono anche le impostazioni di Android."
+REFUSED = "Android non lo permette ancora: accendi per chiederlo di nuovo"
+FRIEND_APP, OLMO_PIN = f"{FRIENDLY}/.FriendActivity#0", f"{FRIENDLY}/shortcut:olmo#0"
+# One that says it is five, one with no words, one that stays, one in a channel without dots, and one of a hundred and twenty.
+FIVE_IS, WORDLESS_IS, STAYS_IS, UNBADGED_IS, MANY_IS = 40, 41, 42, 43, 44
+# Of the messages the friend writes the dots count four: that for the others is no notification of somebody.
+FRIEND_COUNTS = 4
+# What Ines wrote, which the friend has as soon as it is opened (tools/friend, Chats): it is taken away before the dots are counted.
+INES_IS = 1
+
+
+def friend_quiet():
+    """The friend without notifications, Ines's too."""
+    writes("none", set(), FRIEND_HAS | {INES_IS})
+
+
+def with_dots(name, count):
+    """What a screen reader says of an icon with a dot, and uiautomator: its name, and how many notifications its app has."""
+    return f"{name}, {count} {'notifica' if count == 1 else 'notifiche'}" if count else name
+
+
+def dots_home(saved, choice="number"):
+    """The friend on the first page, in the dock, in a folder in the dock and in one on the page, last in a large folder where it
+    is together with others in the last place, and its conversation with Olmo: written by hand, with the dots chosen."""
+    first = saved["home"]
+    apps = [tile["app"] for tile in first["tiles"] if tile.get("app")] + [app for folder in folders(saved).values() for app in folder["apps"]]
+    apps += [key for key in first.get("dock", []) if "/" in key]
+    apps = [app for app in apps if "/shortcut:" not in app]
+    apps = [app for app in dict.fromkeys(apps) if not app.startswith(FRIENDLY)]
+    if len(apps) < 9:
+        raise Unseen(f"the Home has only {len(apps)} apps to lay the friend among: {apps}")
+    widgets = [tile for tile in first["tiles"] if tile.get("widget") and (tile.get("col"), tile.get("row")) != (2, 2)]
+    first["tiles"] = widgets + [
+        {"id": "dots-large", "folder": {"apps": apps[:9] + [FRIEND_APP], "name": "Grande"}, "col": 2, "row": 2, "w": 2, "h": 2},
+        {"id": "dots-small", "folder": {"apps": [apps[0], FRIEND_APP, apps[1]], "name": "Insieme"}, "row": 4},
+        {"id": "dots-app", "app": FRIEND_APP, "col": 1, "row": 4},
+        {"id": "dots-chat", "app": OLMO_PIN, "col": 2, "row": 4},
+        {"id": "dots-other", "app": apps[2], "col": 3, "row": 4},
+    ]
+    first["dock"] = [FRIEND_APP, apps[3], "folder:dots-docked"]
+    first["dockFolders"] = {"dots-docked": {"apps": [apps[4], FRIEND_APP], "name": "Nel dock"}}
+    return saved | {"dots": choice}
+
+
+def dots_said(count, chat=1):
+    """What a screen reader says of each place where the friend is, as many notifications as it has: of the conversation those of
+    Olmo alone."""
+    return [with_dots("Friend", count), with_dots(said("Insieme", 3), count), with_dots(said("Grande", 10), count),
+            with_dots(said("Nel dock", 2), count), with_dots(of_app(CHATTING[1].split()[0], "Friend"), chat if count else 0)]
+
+
+def dots_seen(count, chat=1, within=25):
+    """Whether all the places of the friend say that it has [count] notifications, the dock too."""
+    wanted = dots_said(count, chat)
+    twice = with_dots("Friend", count)
+    return on_screen(lambda: all(map(find, wanted)) and len([box for names, box in screen() if twice in names]) >= 2, within)
+
+
+def front_page():
+    """The activity in front, as Android names it."""
+    found = re.search(r"^ *(?:topResumedActivity=|ResumedActivity: )ActivityRecord\{\S+ u\d+ ([\w.]+/[\w.$]+)", adb("shell", "dumpsys", "activity", "activities"), re.M)
+    return found[1] if found else None
+
+
+def dots_choice():
+    """In Aspetto, under the names of the apps: none at first. Chosen without access to the notifications it opens Android's page
+    for it, as the search does, and says that Android does not allow it; let in, it says nothing. With Android's own dots off it
+    says so, and Apri opens Android's page of the notifications. Whether myGlass can read that, and whether that page opens from
+    an app, is what this says: the task left it to be seen."""
+    # The friend is in front from when it told Android of its conversations.
+    leave(FRIENDLY)
+    home()
+    look()
+    bring(DOTS)
+    if not all(map(find, DOT_CHOICES)) or settings().get("dots"):
+        raise Wrong(f"under the names of the apps there are not the three choices of the dots, or one is chosen already: {settings().get('dots')}. On the screen: {words()}")
+    picture("dots-choice-row")
+    tap(DOT_CHOICES[2], near=DOTS)
+    if not until(lambda: front() == "com.android.settings", 20):
+        raise Wrong(f"the dots chosen without access to the notifications, Android's page for it did not open. In front: {front()}")
+    picture("dots-asked")
+    touch("keyevent", "KEYCODE_BACK")
+    if not wait(REFUSED, DOTS, within=20) or settings().get("dots") != "number":
+        raise Wrong(f"back from Android's page without allowing it, the choice does not say that Android does not allow it, or is not saved: {settings().get('dots')}. On the screen: {words()}")
+    picture("dots-refused")
+    adb("shell", "cmd", "notification", "allow_listener", LISTENS)
+
+    def again():
+        home()
+        look()
+        bring(DOTS)
+
+    again()
+    if find(REFUSED) or not until(listening, 30):
+        raise Wrong(f"let in, the choice still says that Android does not allow it, or Android does not bring the notifications. On the screen: {words()}")
+    adb("shell", "settings put secure notification_badging 0")
+    try:
+        again()
+        read = wait(DOTS_OFF, within=10)
+        page = None
+        if read:
+            picture("dots-android-off")
+            tap("Apri", near=DOTS_OFF)
+            if until(lambda: front() not in (APP, None), 15):
+                page = front_page()
+                picture("dots-android-page")
+            touch("keyevent", "KEYCODE_BACK")
+        elif not find(DOTS_TOO):
+            raise Wrong(f"with Android's dots off the choice says neither that nor that the dots follow Android. On the screen: {words()}")
+    finally:
+        adb("shell", "settings put secure notification_badging 1")
+    if read and not page:
+        raise Wrong("Apri beside what Android has turned off opened nothing")
+    return (f"notification_badging is read; Apri opens {page}" if read else "notification_badging can't be read: the choice says that the dots follow Android too")
+
+
+def dots_counted():
+    """The friend on the Home, in the dock, in folders and with its conversation: its notifications put a dot on each, which a
+    screen reader says after the name, and the conversation has one only for that of Olmo. What has no words, what stays, what
+    its channel wants without dots and what stands for others are not counted; one that says it is five is five, and a hundred
+    and twenty are more than 99. They go as the notifications go. With only the dots on nothing that was written is in the memory
+    of myGlass."""
+    # Given here too: the choice may not have got that far.
+    adb("shell", "cmd", "notification", "allow_listener", LISTENS)
+    leave(FRIENDLY)
+    friend_quiet()
+    start_with(dots_home(settings()))
+    home()
+    if not until(listening, 30):
+        raise Unseen("Android does not bring the notifications to myGlass")
+    if not dots_seen(0, within=30):
+        raise Wrong(f"before any notification the friend is not everywhere it was written, or it says that it has some. On the screen: {words()}")
+    writes("messages", FRIEND_HAS)
+    if not dots_seen(FRIEND_COUNTS):
+        raise Wrong(f"with {FRIEND_COUNTS} notifications that count, the places of the friend do not say so: {dots_said(FRIEND_COUNTS)}. On the screen: {words()}")
+    picture("dots-home")
+    # Not the name of Olmo: his conversation is on the Home.
+    left = in_memory({OLMO[1], ELIA[1], BANK[1], ELIA[0], BANK[0]})
+    if left:
+        raise Wrong(f"with only the dots on, what was written is in the memory of myGlass: {sorted(left)}")
+    writes("dots", FRIEND_HAS | {FIVE_IS, WORDLESS_IS, STAYS_IS, UNBADGED_IS})
+    if not dots_seen(FRIEND_COUNTS + 5):
+        raise Wrong(f"one that says it is five is not five, or one without words, one that stays or one without dots is counted. On the screen: {words()}")
+    writes("many", {MANY_IS})
+    many = FRIEND_COUNTS + 5 + 120
+    if not dots_seen(many):
+        raise Wrong(f"with {many} notifications the places of the friend do not say so. On the screen: {words()}")
+    picture("dots-many")
+    writes("undots", FRIEND_HAS, {FIVE_IS, WORDLESS_IS, STAYS_IS, UNBADGED_IS, MANY_IS})
+    writes("less", FRIEND_HAS - {ELIA_IS}, {ELIA_IS})
+    if not dots_seen(FRIEND_COUNTS - 1):
+        raise Wrong(f"as notifications go the dots do not count less. On the screen: {words()}")
+    writes("none", set(), FRIEND_HAS)
+    if not dots_seen(0):
+        raise Wrong(f"with no notification of the friend there is still a dot. On the screen: {words()}")
+    picture("dots-gone")
+    writes("messages", FRIEND_HAS)
+    if not dots_seen(FRIEND_COUNTS):
+        raise Wrong(f"written again, the dots are not there again. On the screen: {words()}")
+    return f"{FRIEND_COUNTS}, {FRIEND_COUNTS + 5}, {many}, {FRIEND_COUNTS - 1}, none and {FRIEND_COUNTS} again; Olmo one"
+
+
+def dots_listed():
+    """In the list of the apps the friend says it has them, in the rows from A to Z too, and among the collections, where it is one
+    of those opened more."""
+    app_list()
+    bring("Friend")
+    if not find(with_dots("Friend", FRIEND_COUNTS)):
+        raise Wrong(f"in the list of the apps the friend does not say that it has notifications. On the screen: {words()}")
+    picture("dots-list")
+    opened_more(4)
+    start_with(settings() | {"collections": True})
+    app_list()
+    if not on_screen(lambda: find(with_dots("Friend", FRIEND_COUNTS)), 20):
+        raise Wrong(f"among the collections the friend does not say that it has notifications. On the screen: {words()}")
+    picture("dots-collections")
+    to_letters()
+    bring("Friend")
+    if not find(with_dots("Friend", FRIEND_COUNTS)):
+        raise Wrong(f"from A to Z the friend does not say that it has notifications. On the screen: {words()}")
+    picture("dots-a-to-z")
+    touch("keyevent", "KEYCODE_BACK")
+    touch("keyevent", "KEYCODE_BACK")
+    start_with(settings() | {"collections": False})
+    home()
+
+
+def dots_drawn():
+    """Notifications that come and go while the page of the measures records the Home: each draws an icon again, and nothing is
+    worked out again, neither the Home nor its tiles."""
+    home()
+    if not dots_seen(FRIEND_COUNTS):
+        raise Unseen(f"the friend does not have its dots to begin with. On the screen: {words()}")
+
+    def record():
+        look()
+        bring("Misure")
+        go(lambda: tap("Misure"), "Registra 10 secondi", "Memoria in uso")
+        tap("Registra 10 secondi")
+        time.sleep(2)
+        adb("shell", "am", "broadcast", "-f", "32", "-n", f"{FRIENDLY}/.Writer", "--es", "writes", "dots")
+        time.sleep(3)
+        adb("shell", "am", "broadcast", "-f", "32", "-n", f"{FRIENDLY}/.Writer", "--es", "writes", "undots")
+
+    go(record, "Dieci secondi di Home", fault=Wrong, within=30)
+    frames, homes, tiles, panes, shaders = measured()
+    said = f"{frames} frames: the Home worked out again {homes} times and its tiles {tiles}, {panes} panes of glass drawn, {shaders} shaders made"
+    if homes > 1 or tiles > 1 or shaders:
+        raise Wrong(f"while notifications came and went, myGlass did what it should not. {said}")
+    home()
+    if not dots_seen(FRIEND_COUNTS):
+        raise Wrong(f"after they went the dots do not say what is left. On the screen: {words()}")
+    return said
+
+
+def dots_spoiled():
+    """A notification that nobody else can read takes nothing down: the process is the same, and the dots are there. It is behind
+    a crowd of its group, as in notes-spoiled: Android's own shade would fall for it, and cover everything. If it does, that is
+    what this says."""
+    # Of the crowd the first stands for the others.
+    crowd = FRIEND_COUNTS + len(CROWD_IS) - 1
+    writes("crowd", FRIEND_HAS | CROWD_IS)
+    if not dots_seen(crowd):
+        raise Unseen(f"with the crowd the friend does not say {crowd}. On the screen: {words()}")
+    before, begun = running(), clock()
+    try:
+        writes("poison", FRIEND_HAS | CROWD_IS | {POISON_IS})
+        time.sleep(3)
+        home()
+        if running() != before:
+            raise Wrong(f"with it there the process of myGlass went from {before} to {running() or 'none'}")
+        if not on_screen(lambda: any(find(with_dots("Friend", count)) for count in (crowd, crowd + 1)), 20):
+            raise Unseen(f"with it there the friend does not say {crowd}. On the screen: {words()}")
+    except Unseen as error:
+        shade = crashed("com.android.systemui", begun)
+        raise Unseen(f"Android's own shade fell for it: {shade}. {error}") if shade else error
+    finally:
+        adb("shell", "am", "broadcast", "-f", "32", "-n", f"{FRIENDLY}/.Writer", "--es", "writes", "cure")
+    if not until(lambda: not (CROWD_IS | {POISON_IS}) & noticed(FRIENDLY), 25) or not dots_seen(FRIEND_COUNTS):
+        raise Wrong(f"the crowd gone, the friend does not say {FRIEND_COUNTS} again. On the screen: {words()}")
+    return f"{crowd} with the crowd, the same with it there"
+
+
+def dots_taken_back():
+    """Android takes the notifications back from myGlass: the dots go, and the choice says that Android does not allow it; given
+    again, they are there again, with nobody who touches anything."""
+    home()
+    if not dots_seen(FRIEND_COUNTS):
+        raise Unseen(f"the friend does not have its dots to begin with. On the screen: {words()}")
+    adb("shell", "cmd", "notification", "disallow_listener", LISTENS)
+    try:
+        if not dots_seen(0):
+            raise Wrong(f"myGlass is not let in any more, and the friend still says it has notifications. On the screen: {words()}")
+        picture("dots-taken-back-home")
+        look()
+        bring(DOTS)
+        if not wait(REFUSED, within=20):
+            raise Wrong(f"myGlass is not let in any more, and the choice of the dots does not say so. On the screen: {words()}")
+    finally:
+        adb("shell", "cmd", "notification", "allow_listener", LISTENS)
+    if not until(listening, 30):
+        raise Wrong("let in again, Android does not bring the notifications to myGlass")
+    home()
+    if not dots_seen(FRIEND_COUNTS):
+        raise Wrong(f"let in again, the dots are not there again. On the screen: {words()}")
+
+
+def dots_off():
+    """Turned off, no icon has a dot and Android does not bring the notifications any more, which nobody else wants; turned on
+    again as a dot alone, it brings them, and a screen reader still says how many."""
+    look()
+    bring(DOTS)
+    saves(lambda: tap(DOT_CHOICES[0], near=DOTS), lambda saved: not saved.get("dots"), "no dots")
+    if not until(lambda: not listening(), 30):
+        raise Wrong("with the dots off and the notifications not searched, Android still brings them to myGlass")
+    home()
+    if not dots_seen(0):
+        raise Wrong(f"with the dots off the friend still says it has notifications. On the screen: {words()}")
+    picture("dots-off-home")
+    look()
+    bring(DOTS)
+    saves(lambda: tap(DOT_CHOICES[1], near=DOTS), lambda saved: saved.get("dots") == "dot", "a dot")
+    if not until(listening, 30):
+        raise Wrong("with the dots on again Android does not bring the notifications")
+    home()
+    if not dots_seen(FRIEND_COUNTS):
+        raise Wrong(f"as a dot alone, a screen reader is not told how many. On the screen: {words()}")
+    picture("dots-dot")
+
+
+def dots_themes():
+    """Pictures, to be looked at: the dots on the Home, in the dock, on a small and a large folder and on a conversation, light,
+    dark, on white panels and Monokai, with icons of colour and of glass, in every shape; one with more than 99; and the bite
+    of a dot large, where the wallpaper is seen through it."""
+    adb("shell", "cmd", "notification", "allow_listener", LISTENS)
+    leave(FRIENDLY)
+    friend_quiet()
+    writes("messages", FRIEND_HAS)
+    saved = dots_home(settings())
+    looks = (("light", {}), ("dark", {}), (PAPER, {}), ("monokai", {}), ("light", {"icons": "glass"}), ("dark", {"icons": "glass", "dots": "dot"}),
+             ("light", {"iconShape": "circle"}), ("light", {"iconShape": "square"}), ("dark", {"iconShape": "drop"}), ("light", {"iconShape": "hexagon"}),
+             ("dark", {"icons": "glass", "iconShape": "square"}))
+    for id, more in looks:
+        name = "dots-themes-" + "-".join([id, *(str(value) for value in more.values())])
+        start_with(saved | {"theme": id} | more)
+        home()
+        if not dots_seen(FRIEND_COUNTS, within=30):
+            raise Wrong(f"under {id} {more} the friend does not have its dots. On the screen: {words()}")
+        picture(name)
+        if more or id != "light":
+            continue
+        # Held, the icon lifted over its menu has its dot; and the Home being changed keeps them all.
+        held_menu(with_dots("Friend", FRIEND_COUNTS), "Informazioni app")
+        picture("dots-themes-menu")
+        touch("keyevent", "KEYCODE_BACK")
+        edit()
+        picture("dots-themes-edit")
+        if not dots_seen(FRIEND_COUNTS, within=20):
+            raise Wrong(f"with the Home being changed the places of the friend do not say how many it has. On the screen: {words()}")
+        tap("Fine")
+    writes("many", {MANY_IS})
+    start_with(saved | {"theme": "light"})
+    home()
+    if not dots_seen(FRIEND_COUNTS + 120, within=30):
+        raise Wrong(f"with more than 99 the friend does not say how many. On the screen: {words()}")
+    picture("dots-themes-many")
+    writes("undots", FRIEND_HAS, {MANY_IS})
+    return f"{len(looks) + 1} Homes"
+
+
+def noticed_by(package, user):
+    """The numbers of the notifications that are there of an app in that user, as it calls them: from their keys."""
+    said = adb("shell", "dumpsys", "notification", "--noredact")
+    return {int(id) for id in re.findall(rf"key={user}\|{re.escape(package)}\|(\d+)\|", said)}
+
+
+def dots_space():
+    """The friend in the private space too, written to there: in the glass of the space it says how many, and nothing else says
+    any. Locked, nothing says a notification, at the end of the list or on the Home; open again, nothing of them stayed in
+    myGlass where Android has taken them away."""
+    adb("shell", "cmd", "notification", "allow_listener", LISTENS)
+    leave(FRIENDLY)
+    friend_quiet()
+    start_with(settings() | {"dots": "number"})
+    home()
+    if not until(listening, 30):
+        raise Unseen("Android does not bring the notifications to myGlass")
+    put = adb("shell", f"pm install-existing --user {space_user} {FRIENDLY} 2>&1")
+    adb("shell", f"pm grant --user {space_user} {FRIENDLY} android.permission.POST_NOTIFICATIONS 2>&1")
+    adb("shell", "am", "broadcast", "--user", space_user, "-f", "32", "-n", f"{FRIENDLY}/.Writer", "--es", "writes", "messages")
+    if not until(lambda: FRIEND_HAS <= noticed_by(FRIENDLY, space_user), 30):
+        raise Unseen(f"the friend in the private space was told to write, and Android has of it {sorted(noticed_by(FRIENDLY, space_user))}. {' '.join(put.split())[:200]}")
+    spoken = lambda: sorted({n for names, _ in screen() for n in names if "notific" in n.lower()})
+    there = with_dots("Friend", FRIEND_COUNTS)
+    title = space_glass()
+    in_space = lambda said: title and any(box[1] > title[3] for names, box in screen() if said in names)
+    if not on_screen(lambda: in_space(there), 20):
+        raise Wrong(f"with the space open the friend in its glass does not say {there}. On the screen: {words()}")
+    if spoken() != [there]:
+        raise Wrong(f"with the space open more than the friend in its glass says notifications: {spoken()}")
+    picture("dots-space-open")
+    lock_space()
+    gone = until(lambda: not noticed_by(FRIENDLY, space_user), 30)
+    to_the_end()
+    if spoken():
+        raise Wrong(f"the space is locked, and the list still says {spoken()}")
+    picture("dots-space-locked")
+    home()
+    if spoken():
+        raise Wrong(f"the space is locked, and the Home says {spoken()}")
+    title = space_glass()
+    if not title or not find(SPACE_OPEN):
+        raise Unseen(f"the space is not locked in the list of the apps. On the screen: {words()}")
+    tap(SPACE_OPEN)
+    if not on_screen(lambda: find(SPACE_CLOSE), 30):
+        raise Wrong(f"after Sblocca the space did not open: Android says {space_said()}. On the screen: {words()}")
+    to_the_end()
+    title = find(SPACE_NAME)
+    now = with_dots("Friend", 0 if gone else FRIEND_COUNTS)
+    if not on_screen(lambda: in_space(now) and (gone and not spoken() or not gone), 20):
+        raise Wrong(f"open again, with Android having {sorted(noticed_by(FRIENDLY, space_user))} of the friend there, its glass does not say {now}, but {spoken()}. On the screen: {words()}")
+    return ("locked, Android took the notifications of the space away, and open again nothing of them stayed" if gone else
+            f"locked, Android kept the notifications of the space ({sorted(noticed_by(FRIENDLY, space_user))}), and open again the friend says them; locked, nothing said them")
+
+
 def group(name, *ready):
     """Where a group begins in STEPS: its name, and what gets a newly installed myGlass ready for its checks."""
     return name, ready
@@ -14716,6 +15106,19 @@ STEPS = [
     ("playing-keeps", "one cover is kept, no larger than it is shown", playing_keeps),
     # The last one: it is about all that has played before it.
     ("playing-quiet", "nothing of what has played is in what myGlass wrote in the log, nor in its files", playing_quiet),
+    # The dots of the notifications on the icons, with the friend that writes what they count; and their pictures apart.
+    group("dots", OPENED, A_FRIEND),
+    ("dots-choice", "the choice of the dots under the names of the apps asks Android as the search does, says when it does not allow it, and when Android has its own dots off", dots_choice),
+    ("dots-counted", "the friend has its dot on the Home, in the dock, on its folders and on its conversation, which counts only its own; a screen reader is told how many; what has no words, stays or is in a channel without dots is not counted; more than 99 are 99+; with only the dots on nothing written is in the memory", dots_counted),
+    ("dots-listed", "in the list of the apps, among the collections and from A to Z the friend says how many it has", dots_listed),
+    ("dots-drawn", "notifications that come and go while the Home is measured draw an icon again, and work out again neither the Home nor its tiles", dots_drawn),
+    ("dots-spoiled", "a notification that nobody else can read takes nothing down, and the dots are there", dots_spoiled),
+    ("dots-taken-back", "Android takes the notifications back: the dots go, and the choice says that Android does not allow it; given again, they come back by themselves", dots_taken_back),
+    ("dots-off", "turned off, no icon has a dot and Android does not bring the notifications any more; as a dot alone, a screen reader is still told how many", dots_off),
+    group("dots-seen", OPENED, A_FRIEND),
+    ("dots-themes", "pictures of the dots on the Home, in the dock, on folders and on a conversation, light, dark, on white panels and Monokai, of colour and of glass, in every shape, and with more than 99; held over its menu, and with the Home being changed, which keeps them", dots_themes),
+    group("dots-space", OPENED, A_SPACE, A_FRIEND),
+    ("dots-space", "the friend in the private space says in its glass how many it has there, and nothing else says any; locked, nothing says one, in the list or on the Home, and open again nothing stayed of what Android took away", dots_space),
     # What the apps ask to have on the Home, in three groups: in one they would take longer than a group is meant to.
     group("pins", OPENED),
     ("pin-asked", "an app asks for a place on the Home, and a panel comes up over it; Annulla, Back, a touch outside and the Home button leave nothing", pin_asked),

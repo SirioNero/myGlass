@@ -17,6 +17,8 @@ import android.service.notification.NotificationListenerService.RankingMap
 import android.service.notification.StatusBarNotification
 import android.util.Log
 import androidx.core.os.BundleCompat
+import io.github.sirionero.myglass.apps.Dots
+import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.search.Memory
 import io.github.sirionero.myglass.search.Shelf
 import io.github.sirionero.myglass.search.search
@@ -26,7 +28,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -34,8 +38,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * The notifications that are there, for who has allowed it: one for the whole app. All that stays here of each is a [Note], which
- * has nothing of what it says. What is written in the messages is read again from Android, by their keys, when somebody looks for
- * something in it, and is here no longer than that.
+ * has nothing of what it says, for the search; and for the dots on the icons what they count of it ([Counted]), with only a print
+ * of its key. What is written in the messages is read again from Android, by their keys, when somebody looks for something in it,
+ * and is here no longer than that.
  *
  * Whatever comes from another app is read away from the main thread and with a guard around each, see [readEach]: nothing in it can
  * take the Home down with it.
@@ -70,6 +75,20 @@ class Notices private constructor(private val context: Context) : Memory {
     /** Whether the person has allowed it. It stays so when nobody wants them. */
     val allowed: Boolean get() = manager.isNotificationListenerAccessGranted(listener)
 
+    /** Another number each time that what the dots count may have changed: who draws them reads them again. */
+    val counting: StateFlow<Int> get() = kept.counting
+
+    /** How many notifications the dot of an app counts, by whose they are ("package#profile"). */
+    fun dots(owner: String): Int = kept.dots(owner)
+
+    /** The same for a shortcut of that app on the Home, by the [id] that its app gave it. */
+    fun dots(owner: String, id: String): Int = kept.dots(owner, id)
+
+    init {
+        // The dots say whether they want them as soon as there are settings, which are read when the app starts.
+        lane.launch { context.myGlass.store.settings.map { it.dots != Dots.None }.distinctUntilChanged().collect { want(Use.Dots, it) } }
+    }
+
     /** Says whether they are wanted for something from now on. Until somebody has said it nothing is read. */
     fun want(use: Use, yes: Boolean) {
         if (!kept.want(use, yes)) return
@@ -87,7 +106,7 @@ class Notices private constructor(private val context: Context) : Memory {
                 from.requestUnbind()
             }
             true -> if (from != null) {
-                if (!kept.here.value) readAll(from)
+                if (!kept.whole) readAll(from)
             } else if (allowed) {
                 asked = SystemClock.uptimeMillis()
                 // Where it was never told to stop it is on its way by itself, and this does nothing.
@@ -115,17 +134,33 @@ class Notices private constructor(private val context: Context) : Memory {
     internal fun posted(by: Listener, one: StatusBarNotification, ranking: RankingMap) {
         // Before it is known whether somebody does they are not read: then all of them are.
         if (kept.wanted != true) return
-        lane.launch { kept.put(by, one.key, listOf(one).readEach(::failed) { note(it, ranking) }.firstOrNull()) }
+        lane.launch {
+            val seen = listOf(one).readEach(::failed) { seen(it, ranking) }.firstOrNull()
+            kept.put(by, one.key, seen?.note, seen?.counted)
+        }
     }
 
     internal fun removed(by: Listener, key: String) {
         lane.launch { kept.put(by, key, null) }
     }
 
+    /**
+     * What may have a dot changes without a notification that comes or goes: the dots of an app or of a channel turned off,
+     * Android's own for the whole phone, Do Not Disturb. Of each that is there Android says it again, and only that is read.
+     */
+    internal fun ranked(by: Listener, ranking: RankingMap) {
+        if (!kept.wants(Use.Dots)) return
+        lane.launch {
+            val rank = Ranking()
+            kept.badges(by, ranking.orderedKeys.take(KNOWN).map { key -> key to (ranking.getRanking(key, rank) && rank.canShowBadge()) })
+        }
+    }
+
     private fun readAll(by: Listener) {
         val ranking = by.currentRanking ?: return
         profiles.clear()
-        kept.all(by, by.those(ranking.orderedKeys.take(KNOWN)) { note(it, ranking) })
+        val all = by.those(ranking.orderedKeys.take(KNOWN)) { one -> seen(one, ranking)?.let { one.key to it } }
+        kept.all(by, all.mapNotNull { it.second.note }, all.mapNotNull { (key, seen) -> seen.counted?.let { key to it } })
     }
 
     /**
@@ -141,18 +176,28 @@ class Notices private constructor(private val context: Context) : Memory {
     private fun Listener.ask(keys: List<String>): List<StatusBarNotification> =
         if (kept.from !== this) emptyList() else getActiveNotifications(keys.toTypedArray()).orEmpty().filterNotNull()
 
-    private fun note(one: StatusBarNotification, ranking: RankingMap): Note? {
+    /** What is kept of one, for each that wants it: for the search a [Note], for the dots what they count of it. */
+    private class Seen(val note: Note?, val counted: Counted?)
+
+    /** Nothing of one that is of a profile whose apps myGlass doesn't show. */
+    private fun seen(one: StatusBarNotification, ranking: RankingMap): Seen? {
         val profile = profiles.getOrPut(one.user) { if (one.user in launcher.profiles) users.getSerialNumberForUser(one.user) else null } ?: return null
         val it = one.notification
         val rank = Ranking()
         val ranked = ranking.getRanking(one.key, rank)
         val summary = it.flags and Notification.FLAG_GROUP_SUMMARY != 0
-        return Note(
+        val owner = "${one.packageName}#$profile"
+        val note = if (!kept.wants(Use.Search)) null else Note(
             one.key,
-            "${one.packageName}#$profile",
+            owner,
             one.postTime,
             isMessage(ranked && rank.isConversation, it.category, it.extras?.getString(Notification.EXTRA_TEMPLATE), summary),
         )
+        val ongoing = it.flags and Notification.FLAG_ONGOING_EVENT != 0
+        // Only whether there is a title or a text: what they say is not looked at.
+        val counts = kept.wants(Use.Dots) && mayCount(summary, ongoing, it.extras?.getCharSequence(Notification.EXTRA_TITLE), it.extras?.getCharSequence(Notification.EXTRA_TEXT))
+        val counted = if (counts) Counted(owner, it.shortcutId?.let(kept::print), numberOf(it.number), ranked && rank.canShowBadge()) else null
+        return Seen(note, counted)
     }
 
     override val there: Boolean get() = all.there

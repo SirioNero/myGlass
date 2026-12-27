@@ -107,9 +107,13 @@ import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.Settings
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.AppWithName
+import io.github.sirionero.myglass.apps.DotPlace
 import io.github.sirionero.myglass.apps.Named
 import io.github.sirionero.myglass.apps.PrivateSpace
+import io.github.sirionero.myglass.apps.dotSaying
 import io.github.sirionero.myglass.apps.nameLetters
+import io.github.sirionero.myglass.apps.said
+import io.github.sirionero.myglass.apps.saysDots
 import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.PanePainter
@@ -756,6 +760,7 @@ internal fun TileBox(
     val touch = remember(hands, from, sight) { hands.on({ now }, from, sight) { if (inside) spot.whole else spot.bounds } }
     val push = rememberPush(if (tile.widget != null) Motion.WIDGET_GIVES else Motion.ICON_GIVES)
     val label = look?.said ?: entry?.said ?: tile.widget?.label(language).orEmpty()
+    val dots = dotSaying(look?.apps ?: listOfNotNull(entry))
     // An icon gives way around its own middle, not around that of its cell, which has the name in it.
     val face = faceOf(tile, size, iconSize, names)
     val middle = if (tile.widget == null && names) (WIDGET_ROOM + face.height / 2) / size.height else 0.5f
@@ -791,7 +796,7 @@ internal fun TileBox(
             .size(size)
             .onPlaced { spot.there = it }
             .semantics(mergeDescendants = true) {
-                contentDescription = if (told == null) label else if (only) told.said() else "$label. ${told.said()}"
+                contentDescription = if (told == null) dots.said(label) else if (only) told.said() else "$label. ${told.said()}"
                 role = Role.Button
                 // A large folder opens at its corner, where none of its apps is, and what plays where none of its keys is: they have
                 // actions of their own.
@@ -803,6 +808,7 @@ internal fun TileBox(
                 if (sizes != null) customActions = told?.does?.invoke().orEmpty() + sizes()
                 if (hands.frame.says(tile)) stateDescription = said
             }
+            .saysDots(dots)
             .pointerInput(touch) {
                 tileGestures({ state.editing }, touch) { at -> hands.under(now, at, this.size.toSize(), sight, push) }
             }
@@ -880,7 +886,7 @@ private fun TileLook(
                 if (look != null) {
                     Named(look.name, names, under, onGlass, glass = true, lettering = lettering) { Folded(tile, look, faceOf(tile, size, iconSize, names), iconSize, state, icon, onGlass) }
                 } else if (entry != null) {
-                    AppWithName(entry, iconSize, names, under, onGlass, icon, seen, lettering)
+                    AppWithName(entry, iconSize, names, under, onGlass, icon, seen, lettering, dot = DotPlace.Home)
                 }
             }
         }
@@ -893,7 +899,7 @@ private fun Folded(tile: Tile, look: FolderLook, size: DpSize, iconSize: Dp, sta
     val id = tile.id
     val out by remember(id) { derivedStateOf { state.carried?.takeIf { it.from == Origin.In(id) }?.tile?.app } }
     val arrival by remember(id) { derivedStateOf { state.arrival?.takeIf { it.folder == id } } }
-    FolderIcon(remember(look, out) { look.apps.filter { it.key != out } }, size, iconSize, tile.large, icon, onGlass, arrival) { if (state.arrival === it) state.arrival = null }
+    FolderIcon(remember(look, out) { look.apps.filter { it.key != out } }, size, iconSize, tile.large, icon, onGlass, arrival, dots = true) { if (state.arrival === it) state.arrival = null }
 }
 
 /**

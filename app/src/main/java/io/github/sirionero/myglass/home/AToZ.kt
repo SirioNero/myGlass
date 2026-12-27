@@ -45,6 +45,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -55,8 +56,11 @@ import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.AppIcon
+import io.github.sirionero.myglass.apps.DotPlace
 import io.github.sirionero.myglass.apps.NO_LETTER
 import io.github.sirionero.myglass.apps.PrivateSpace
+import io.github.sirionero.myglass.apps.dotSaying
+import io.github.sirionero.myglass.apps.saysDots
 import io.github.sirionero.myglass.apps.indexShown
 import io.github.sirionero.myglass.apps.lettered
 import io.github.sirionero.myglass.glass.Pane
@@ -228,10 +232,13 @@ private fun AppRow(app: AppEntry, line: Boolean, hands: Hands, field: () -> Int,
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val spot = remember { Placed() }
+    val dots = dotSaying(listOf(app))
     Column {
         Row(
             Modifier
                 .fillMaxWidth()
+                // Where it has a dot, how many notifications there are, after its name.
+                .then(if (dots == null) Modifier else Modifier.semantics { contentDescription = dots.said(app.label) }.saysDots(dots))
                 .background(if (pressed) theme.ink.copy(alpha = 0.14f) else Color.Transparent, RoundedCornerShape(ROUND - EDGE))
                 .combinedClickable(
                     source,
@@ -250,7 +257,7 @@ private fun AppRow(app: AppEntry, line: Boolean, hands: Hands, field: () -> Int,
             Arrangement.spacedBy(ROW_GAP),
             Alignment.CenterVertically,
         ) {
-            Box(Modifier.onPlaced { spot.there = it }) { AppIcon(app, MARK, flat = true) }
+            Box(Modifier.onPlaced { spot.there = it }) { AppIcon(app, MARK, flat = true, dot = DotPlace.SmallInList) }
             Say(app.label, Type.Body, modifier = Modifier.weight(1f), lines = 1)
         }
         // Between two rows of the same letter, as far as their text goes: it ends before the letters on the edge.

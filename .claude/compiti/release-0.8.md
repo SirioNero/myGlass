@@ -62,7 +62,29 @@ Quando `feature/finish-0.8` è finito, su un ramo suo. In ordine:
    lo dice il telefono dell'utente.
 8. **Prove**: un secondo lettore nella cucina dell'app amica (`house-board` vede così anche il lettore scelto a mano); i tempi in `prove.md`;
    in `rilascio.md`, `skip-checks: true` vale come `[skip ci]`, e il link funziona finché le Release immutabili sono spente; le azioni di
-   GitHub fatte per Node 20; `check-release.sh` toglie la sua cartella anche se si ferma a metà.
+   GitHub fatte per Node 20; `check-release.sh` toglie la sua cartella anche se si ferma a metà. In `build.yml` una Build di un ramo che
+   ha già un commit nuovo lascia il posto (`concurrency`, tranne che su `main`): con otto squadre insieme erano macchine perse.
+9. **Lo spazio privato aperto dalla A–Z o dalla ricerca** (`AToZ.kt`, `Searching.kt`): solo il tasto «Sblocca» dice a `Unlocking` che si aspetta
+   il PIN, e da lì l'elenco si chiude ancora dietro la pagina di Android. Scriverlo in `Apps.openSpace()`, da dove passano tutte e tre.
+
+Dal 27 dicembre alle 18:19 UTC lo fanno in due: `feature/polish-search` (2-6) e `feature/polish-apps` (1, 8, 9), nati dalla candidata della 0.7.0.
+Trovati dopo, e affidati a `feature/polish-menus` (alle 18:35 UTC, nato dalla candidata anche lui):
+
+10. **Un errore nel log di una versione vera non si capisce**: R8 cambia nome alle eccezioni (`The copy can't be read: bm1`, da `BackupCard.kt`). Tenere i nomi di
+    ciò che estende `Throwable` in `proguard-rules.pro`, e guardare quanto pesa.
+11. **Il menu di un file trovato** (`search-files-menu.png`) sta da solo sullo sfondo sfocato, senza la riga che si tiene: per un'app l'icona sale sopra il menu.
+    `ricerca.md` dice che la riga resta accesa: o si vede, o si corregge la nota. Lo decide il direttore artistico.
+12. **Il menu di un widget nudo sopra una foto scura** (il caso dell'utente, `menu-seen-on-a-dark-photo-widget.png`): il filo attorno al posto del widget si disegna solo
+    su uno sfondo chiaro (`UnderMenu` in `home/TileMenu.kt`), e il menu sembra lontano 59 dp dall'anello. Il filo al 45% (`ASKED_OF`) anche lì, in `onWallpaper`.
+13. **I fianchi di un menu** (`around.columns.span` in `home/TileMenu.kt`) stanno sulle colonne, e si mancano di poco (7 dp sotto un widget, 13 sopra un'icona). La larghezza resta
+    quella di adesso (almeno `MENU_WIDE`); sotto un widget o una cartella grande prende i fianchi della lastra, o parte dal suo bordo più vicino al bordo dello schermo se è
+    più stretta; sopra un'icona si centra sulla copia, e dove uscirebbe dai 18 dp di margine parte dal bordo della copia (`home/Beside.kt`, `BesideTest`, `griglia.md`).
+14. **Lo spazio privato sotto le raccolte**: le sue app sulle stesse x delle icone delle raccolte (`SpaceRows.kt` con `ShelfFit`): la seconda e la terza colonna sono 14 dp fuori riga.
+15. **La casa al 200%**: dove il tasto va già sotto, stanza e stato di una cosa su due righe («Cantina · Non disponi…», `WhereAndHow` in `HouseRow.kt`); il riassunto di una stanza
+    una parte per riga, senza un puntino in fondo (`HouseBoard.kt`).
+16. **L'elenco che resta quando non deve** (va con il 9, stesso codice): schermo spento o chiamata mentre Android chiede il blocco dello spazio privato (`difetti.md`). In
+    `HomeScreen.kt`, quando la Home si ferma: resta solo se lo schermo è acceso (`PowerManager.isInteractive`); e `Unlocking` ricorda da quanto la Home è via (`elapsedRealtime`):
+    dopo un minuto si torna alla Home. I casi in `UnlockingTest`.
 
 ## Regole che valgono per tutti
 
@@ -85,4 +107,6 @@ da chi non l'ha scritta, e guardata dal direttore artistico, prima di entrare in
 | `feature/now-playing` | «In riproduzione», `Ask`, il giorno di «Oggi» nella pagina Widget | poi |
 | `feature/dots` | i pallini; dopo l'unione, anche nella finestra della scheda Icone | poi |
 | `feature/search-players` | la musica dentro le app, con `androidx.media` | poi |
-| `feature/agenda` | gli impegni, nella ricerca e sulla Home; nasce anche da `feature/now-playing` | per ultimo |
+| `feature/agenda` | gli impegni nella ricerca, con la scheda, e il permesso | poi |
+| `feature/agenda-widget` | il widget «Agenda»; nasce da `feature/now-playing` e `feature/agenda` | poi |
+| `feature/polish-search`, `feature/polish-apps`, `feature/polish-menus` | il secondo giro di rifiniture | per ultimi |

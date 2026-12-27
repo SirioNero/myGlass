@@ -159,7 +159,7 @@
     <string name="find_allow_notices">Lo permetti nella pagina di Android: myGlass le legge e basta</string>
     <string name="find_stuck">Android non lo permette ancora: tocca per vedere cosa puoi fare</string>
     <string name="find_no_offer">Non proporlo più</string>
-    <string name="notices_label">Messaggi nella ricerca, e cosa suona</string>
+    <string name="notices_label">Messaggi nella ricerca, pallini sulle icone, cosa suona</string>
     <string name="find_also_house">Cerca anche in casa</string>
     <string name="find_allow_app">Lo permetti in %1$s</string>
     <string name="house_confirm">Conferma</string>
@@ -576,6 +576,18 @@
     <string name="shape_drop">Goccia</string>
     <string name="shape_hexagon">Esagono</string>
     <string name="names">Nomi delle app</string>
+    <!-- The dots of the notifications on the icons: the choice in Look, what is said under it, and what a screen reader says of an icon. -->
+    <string name="dots">Pallini delle notifiche</string>
+    <string name="dots_none">Nessuno</string>
+    <string name="dots_dot">Pallino</string>
+    <string name="dots_number">Numero</string>
+    <string name="dots_android_off">Android ha spento i pallini.</string>
+    <string name="dots_android_too">I pallini seguono anche le impostazioni di Android.</string>
+    <plurals name="dots_said">
+        <item quantity="one">%1$s, %2$d notifica</item>
+        <item quantity="many">%1$s, %2$d notifiche</item>
+        <item quantity="other">%1$s, %2$d notifiche</item>
+    </plurals>
     <!-- The list of the apps in collections, if it is so chosen: the switch in Look, the collections, and the list from A to Z. -->
     <string name="app_list">Elenco delle app</string>
     <string name="list_grid">Griglia</string>

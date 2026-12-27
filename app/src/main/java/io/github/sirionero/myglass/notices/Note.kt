@@ -85,33 +85,61 @@ internal fun <T, R : Any> Iterable<T>.readEach(failed: (kind: String) -> Unit, r
     }
 }
 
-/** What the notifications are wanted for. With nobody who wants them Android is told to bring none. */
-enum class Use { Search }
+/**
+ * What the notifications are wanted for: the messages in them for the search, how many there are of each app for the dots on the
+ * icons. With nobody who wants them Android is told to bring none.
+ */
+enum class Use { Search, Dots }
 
 /**
  * What stays of the notifications, and until when: as long as somebody wants them, and a listener, an [L], brings them. Android
  * says who that is on one thread and they are read on another. So whatever is told of them says from whom it comes: what was on
  * its way when they were turned off, or is of a listener that is not the one of now, is not kept.
+ *
+ * Each keeps what it wants, and only while it does: the search the [Note]s, with their keys, the dots a [Tally], where the key of
+ * each is only a print of it ([prints]).
  */
-internal class Kept<L : Any> {
+internal class Kept<L : Any>(private val prints: Prints = Prints()) {
     private val notes = Notes()
+    private val tally = Tally()
     private val read = MutableStateFlow(false)
-    private var uses: Set<Use>? = null
+    private val counts = MutableStateFlow(0)
+    private var counted = false
+    private var uses: Set<Use> = emptySet()
+
+    /** Those that have said whether they want them. */
+    private var said: Set<Use> = emptySet()
 
     /** Who brings them now. */
     @get:Synchronized
     var from: L? = null
         private set
 
-    /** Whether somebody wants them; null until that is known. */
+    /** Whether somebody wants them; null until that is known, which is when one does, or all have said that they don't. */
     @get:Synchronized
-    val wanted: Boolean? get() = uses?.isNotEmpty()
+    val wanted: Boolean?
+        get() = when {
+            uses.isNotEmpty() -> true
+            said.containsAll(Use.entries) -> false
+            else -> null
+        }
 
-    /** Whether those that were there already have been read, and since then each that came. */
+    /** Whether they are wanted for that. */
+    @Synchronized
+    fun wants(use: Use): Boolean = use in uses
+
+    /** Whether all that is wanted of them has been read since who brings them began: then each that comes is enough. */
+    @get:Synchronized
+    val whole: Boolean get() = (Use.Search !in uses || read.value) && (Use.Dots !in uses || counted)
+
+    /** Whether those that were there already have been read for the search, and since then each that came. */
     val here: StateFlow<Boolean> get() = read
 
     /** Another number each time that something of them changes. */
     val version: Int get() = notes.version
+
+    /** Another number each time that what the dots count may have changed. */
+    val counting: StateFlow<Int> get() = counts
 
     fun messages(most: Int): List<Note> = notes.messages(most)
 
@@ -119,13 +147,27 @@ internal class Kept<L : Any> {
     @Synchronized
     fun messagesHere(most: Int): List<Note>? = if (read.value) messages(most) else null
 
+    /** The print of the id of a shortcut, as the dots keep it. */
+    fun print(text: String): Long = prints.of(text)
+
+    /** How many notifications the dot of an app counts, by its owner ("package#profile"). */
+    @Synchronized
+    fun dots(owner: String): Int = tally.of(owner)
+
+    /** How many the dot of the shortcut of that app with this [id] counts. */
+    @Synchronized
+    fun dots(owner: String, id: String): Int = tally.of(owner, prints.of(id))
+
     /** Says whether they are wanted for something from now on. True if that is new. */
     @Synchronized
     fun want(use: Use, yes: Boolean): Boolean {
         val before = uses
-        uses = if (yes) before.orEmpty() + use else before.orEmpty() - use
-        if (uses.isNullOrEmpty()) clear()
-        return uses != before
+        val knew = said
+        said = said + use
+        uses = if (yes) uses + use else uses - use
+        if (Use.Search !in uses) forget()
+        if (Use.Dots !in uses) uncount()
+        return uses != before || said != knew
     }
 
     /** From now on [by] brings them. It has not said yet which ones there are. */
@@ -144,24 +186,57 @@ internal class Kept<L : Any> {
         return true
     }
 
-    /** These are all that there are. */
+    /** These are all that there are: what the search keeps of them, and what the dots count, by their keys. */
     @Synchronized
-    fun all(by: L, now: List<Note>) = kept(by) {
-        notes.replace(now)
-        read.value = true
+    fun all(by: L, now: List<Note>, count: List<Pair<String, Counted>> = emptyList()) = kept(by) {
+        if (Use.Search in uses) {
+            notes.replace(now)
+            read.value = true
+        }
+        if (Use.Dots in uses) {
+            tally.replace(count.associate { (key, one) -> prints.of(key) to one })
+            counted = true
+            counts.value++
+        }
     }
 
-    /** One has come, or has changed: what is known of it now, or null if nothing can be. */
+    /** One has come, or has changed: what is known of it now, for each, or null if nothing can be. */
     @Synchronized
-    fun put(by: L, key: String, now: Note?) = kept(by) { if (now != null) notes.put(now) else notes.remove(key) }
+    fun put(by: L, key: String, now: Note?, count: Counted? = null) = kept(by) {
+        if (Use.Search in uses) if (now != null) notes.put(now) else notes.remove(key)
+        if (Use.Dots in uses) {
+            tally.put(prints.of(key), count)
+            counts.value++
+        }
+    }
+
+    /** What Android says now, of these by their keys, of whether they may have a dot: what it lets them have changes with its settings. */
+    @Synchronized
+    fun badges(by: L, now: List<Pair<String, Boolean>>) = kept(by) {
+        if (Use.Dots !in uses) return@kept
+        tally.badges(now.associate { (key, badge) -> prints.of(key) to badge })
+        counts.value++
+    }
 
     private fun kept(by: L, keep: () -> Unit) {
         if (from === by && wanted == true) keep()
     }
 
     private fun clear() {
+        forget()
+        uncount()
+    }
+
+    private fun forget() {
         notes.clear()
         read.value = false
+    }
+
+    private fun uncount() {
+        if (!counted && tally.size == 0) return
+        tally.clear()
+        counted = false
+        counts.value++
     }
 }
 
