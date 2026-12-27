@@ -1782,6 +1782,8 @@ private fun Heard.at(title: String, hint: Part?, early: Boolean, now: ZonedDateT
         on.isNotEmpty() -> nextAmong(on, today)
         else -> today
     }
+    // «tra 99 anni»: no further than a year that is written can be
+    if (date.year > today.year + 10) return null
     var minutes = 0
     if (start != null) {
         val readings = start.readings(part, hint, today = date == today, both = spec == Day.After(0), early = early)

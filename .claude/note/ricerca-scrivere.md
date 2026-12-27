@@ -86,7 +86,7 @@
 - Il 31 di un mese che non ce l'ha è del primo mese dopo che ce l'ha; il 29 febbraio, del primo anno che ce l'ha. «31 aprile»,
   «30 febbraio», «29/2/2027», «13/13»: niente.
 - Un anno scritto va da quest'anno a dieci anni avanti, se no è un'altra cosa («4 marzo 1943», una nascita): niente. Una data con
-  l'anno già passata resta dov'è.
+  l'anno già passata resta dov'è. Da adesso, lo stesso: «tra 10 anni» sì, «tra 99 anni» niente.
 - In cifre, l'ordine del paese del telefono (`monthFirst`, dallo schema corto di Java per quel locale: Stati Uniti, Giappone,
   Cina, Corea il mese prima); dove in quell'ordine non può essere, l'altro («25/12» a New York).
 - Un giorno della settimana e un numero dicono lo stesso giorno, o niente («lunedì 19», che è martedì; «venerdì 17» se il 17 non

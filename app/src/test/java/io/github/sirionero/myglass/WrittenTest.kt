@@ -363,6 +363,10 @@ class WrittenTest {
         assertEquals("-", writtenLine("chiamare Luca tra due ore domani"))
         // Over midnight, the next day.
         assertEquals("chiamare Luca | 2027-01-15 01:30", writtenLine("chiamare Luca tra due ore", at = "2027-01-14T23:30"))
+        // No further than a year that is written can be: ten years.
+        assertEquals("rinnovare il passaporto | 2037-01-14", writtenLine("rinnovare il passaporto tra 10 anni"))
+        for (typed in listOf("chiamare Luca tra 11 anni", "chiamare Luca tra 99 anni", "chiamare Luca tra 9999 anni", "chiamare Luca tra 9999 settimane"))
+            assertEquals(typed, "-", writtenLine(typed))
     }
 
     @Test
