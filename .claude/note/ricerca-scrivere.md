@@ -59,7 +59,13 @@
 
 ## Le regole dove le parole non bastano
 
-- Un'ora senza giorno è la prossima che viene: alle 15 in punto «alle 15» è domani.
+- Un'ora senza giorno è la prossima che viene: alle 15 in punto «alle 15» è domani. Ma se nel titolo resta qualcosa che sembra
+  un giorno non letto, niente (meglio niente che il giorno sbagliato): un giorno o un mese, anche con una lettera sbagliata
+  («mertedi», «febbriao», «tomorow»), un giorno corto, un numero da 1 a 31 da solo o col punto («dentista 9 alle 16:30»),
+  «settimana», «weekend». Una lettera sbagliata è una in più, una in meno, due scambiate, o una vicina sulla tastiera o una vocale
+  per un'altra, con la prima giusta: «aprire», «salato», «saggio» non sono aprile, sabato, maggio. Non contano un nome (`NAMES`,
+  «Monday.com», una strada, una parola con la maiuscola dopo l'inizio: «Domenico», «Paolo Marzo»), un numero che conta o dice
+  quale («per 4», «room 3», «binario 9», «Apollo 13»).
 - Un'ora che si legge in due modi: da 1 a 6 del pomeriggio, da 7 a 11 della mattina, 12 a mezzogiorno. La decidono uno zero
   davanti («06:45»), un'ora dopo le 12, «pm», «di sera», «del mattino». Da 5 a 11 la dice anche il titolo: «cena», «aperitivo»,
   «cinema», «festa», «pizza», «serata», «dinner», «movie», «party», «date night» la sera, «colazione», «breakfast» la mattina.
@@ -125,6 +131,8 @@
 
 ## Cosa sbaglia, e si sa
 
+- «Formula 1 alle 15», «Windows 11 alle 10» non danno niente: la maiuscola della prima parola la mette la tastiera, e quel numero
+  da solo può essere un giorno.
 - «alle 6» è sempre alle 18 («treno alle 6:45», «volo domani alle 6»): «06:45» o «di mattina» lo dicono.
 - Una canzone con un giorno che non è in `NAMES` è un impegno («Saturday in the Park», «3AM Eternal»): per questo la riga non
   compare quando il testo è tutto il nome di una cosa trovata. «Ubuntu 20.10» è alle 20:10.

@@ -272,6 +272,29 @@ class WrittenTest {
     }
 
     @Test
+    fun `an hour with no day is nothing where what is left looks like a day`() {
+        // A day with a letter wrong, a number alone, a week: the day would be today or tomorrow, and may be another.
+        val typed = listOf(
+            "dentista mertedi alle 15", "dentista domanj alle 15", "dentista sabto alle 15", "dentista domenca alle 15", "dentista venrdi alle 15",
+            "dentista 24 febbriao alle 15", "dentist tomorow at 3pm", "dentist wednsday at 3pm", "dentist thrusday at 3pm", "dentista 9 alle 16:30",
+            "dentista 9. alle 16:30", "riunione settimana prossima alle 15", "brunch weekend alle 11", "dentist at 3pm, Tue", "riunione marzo alle 15",
+            "una domenica alle 10",
+        )
+        for (one in typed) assertEquals(one, "-", writtenLine(one, at = "2027-02-22T07:05"))
+        // Not a word that is no day, a count, a name with its number, a name, a street.
+        val events = listOf(
+            "aprire il negozio alle 9" to "aprire il negozio", "pranzo salato alle 13" to "pranzo salato", "saggio di danza alle 17" to "saggio di danza",
+            "cena per 4 alle 20" to "cena per 4", "Meeting in room 3 at 4" to "Meeting in room 3", "cinema Apollo 13 alle 21" to "cinema Apollo 13",
+            "cena con Domenico alle 20" to "cena con Domenico", "riunione con Paolo Marzo alle 15" to "riunione con Paolo Marzo",
+            "Ruby Tuesday alle 15" to "Ruby Tuesday", "appuntamento in via 20 settembre alle 15" to "appuntamento in via 20 settembre",
+            "sun cream at 3pm" to "sun cream", "Monday.com demo alle 15" to "Monday.com demo",
+        )
+        for ((one, title) in events) assertEquals(one, title, writtenLine(one, at = "2027-02-22T07:05").substringBefore(" |"))
+        // With a day, what is left is the title.
+        assertEquals("dentista mertedi | 2027-02-23 15:00", writtenLine("dentista mertedi domani alle 15", at = "2027-02-22T07:05"))
+    }
+
+    @Test
     fun `a day of the week and one of the month say the same day, or nothing`() {
         assertEquals("dentista | 2027-01-18", writtenLine("dentista lunedì 18"))
         assertEquals("dentista | 2027-01-19 10:00", writtenLine("dentista martedì 19 gennaio alle 10"))

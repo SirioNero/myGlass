@@ -101,6 +101,8 @@ fun writtenIn(typed: String, now: Long, zone: ZoneId, locale: Locale, longest: I
     val heard = reading.heard() ?: return null
     if (heard.clash || !heard.strong) return null
     val title = title(typed, tokens, reading.taken) ?: return null
+    // Of an hour with no day the day is today or tomorrow: where what is left looks like a day that was not read, better nothing.
+    if (heard.dayless && reading.daylike()) return null
     return heard.at(title, hint(tokens, reading.taken), Instant.ofEpochMilli(now).atZone(zone), zone)
 }
 
@@ -507,6 +509,9 @@ private class Heard {
         }
     }
 
+    /** Whether an hour is said, and nothing of its day: it is today, or tomorrow where today's is over. */
+    val dayless: Boolean get() = begin != null && days.isEmpty() && last == null && every == null
+
     /** The surest of what the words said of when: an hour, else the surest of the days, else how often. */
     val clue: Clue
         get() {
@@ -529,15 +534,20 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
     /** The first piece after the last hour that was read: «3pm tue», «06:40 sat». */
     private var hourEnd = -1
 
+    /** The pieces of a name, of a name with dots, of a street: none of them is a day that was not read. */
+    private val names = BooleanArray(t.size)
+
     fun heard(): Heard? {
         var i = 0
         while (i < t.size) {
             val name = named(i)
             if (name > i) {
+                for (k in i until name) names[k] = true
                 i = name
                 continue
             }
-            val hit = if (dotted(i)) null else at(i)
+            if (dotted(i)) names[i] = true
+            val hit = if (names[i]) null else at(i)
             if (hit == null) {
                 i++
                 continue
@@ -1198,7 +1208,10 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
     // A day: «oggi», «stasera», «domani sera», «dopodomani», «lunedì», «lunedì prossimo», «il 12», «12 gennaio», «12/1», «next Monday».
     private fun day(i: Int): Match? {
         // «via 20 settembre», «piazza 1° maggio»: the name of a street, not a day; «in piazza domani», «via 31/12» are days
-        if (wordIn(i - 1, STREETS) && spelled(i)) return null
+        if (wordIn(i - 1, STREETS)) spelled(i)?.let { end ->
+            for (k in i until end) names[k] = true
+            return null
+        }
         var j = i
         var articled = false
         var led = false
@@ -1374,13 +1387,51 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
         }
     }
 
-    /** Whether a day and its month in letters begin at [i]: «20 settembre», «1° maggio», «primo maggio». */
-    private fun spelled(i: Int): Boolean {
-        if (number(i)?.value == null && !isWord(i, "primo")) return false
+    /** Where a day and its month in letters begin at [i], the first piece after them: «20 settembre», «1° maggio», «primo maggio». */
+    private fun spelled(i: Int): Int? {
+        if (number(i)?.value == null && !isWord(i, "primo")) return null
         var k = i + 1
         if (joined(k) && (wordIn(k, ORDINALS) || sign(k) in DEGREES)) k++
         if (wordIn(k, OF)) k++
-        return monthAt(k) != null
+        return monthAt(k)?.next
+    }
+
+    /**
+     * Whether what is left looks like a day that was not read: a number from 1 to 31 alone or with a dot («dentista 9 alle 16:30»), a
+     * day cut short, a week, a weekend, or a day, a month, «oggi», «domani», «stasera» as they are or with a letter wrong («mertedi»,
+     * «febbriao», «tomorow»). Not in a name, nor in a street.
+     */
+    fun daylike(): Boolean {
+        for (i in t.indices) {
+            if (taken[i] || names[i]) continue
+            if (if (t[i].kind == Shape.Number) dayNumber(i) else t[i].kind == Shape.Word && dayWord(i)) return true
+        }
+        return false
+    }
+
+    /** A number that can be a day of the month: not a count, a measure, a price, a name with its number («Apollo 13»), an ordinal that says which. */
+    private fun dayNumber(i: Int): Boolean {
+        val n = t[i]
+        val v = n.value ?: return false
+        if (n.plain.length > 2 || v !in 1..31 || !freeBefore(i) || !freeAfter(i)) return false
+        if (wordIn(i - 1, COUNTS) || (i - 1 > 0 && t[i - 1].cased)) return false
+        // «5th Avenue», «1° piano»
+        return !(joined(i + 1) && (wordIn(i + 1, ORDINALS) || sign(i + 1) in DEGREES) && word(i + 2) != null)
+    }
+
+    /** A word that is a day, a month, a week, or one of them with a letter wrong. */
+    private fun dayWord(i: Int): Boolean {
+        val w = t[i].plain
+        if (w in WEEK_WORDS || w == "weekend") return true
+        // «sun», «sat» are words, and days only with a capital; an Italian one with a capital is a name
+        if (w in SHORT_WEEKDAYS) return if (w in ITALIAN_SHORT) !(t[i].cased && i > 0) else w !in SHORT_WORDS || t[i].cased
+        if (w in NOT_DAYS) return false
+        val name = t[i].cased && i > 0
+        for (day in DAY_WORDS) {
+            if (w == day) return !(name && day in MONTHS)
+            if (!name && day.length >= 6 && w.length >= 5 && misspelt(w, day)) return true
+        }
+        return false
     }
 
     /** After a day, «del mese», «of the month»: where they are there, the first word after them. */
@@ -1462,6 +1513,52 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
         if (isWord(j, "the")) j++
         val part = PARTS[word(j)] ?: return null
         return Match(j + 1, InPart(part), strong = false)
+    }
+}
+
+/** The days, the months, and the words of today and tomorrow, that a word left in the title can be with a letter wrong. */
+private val DAY_WORDS: List<String> = (WEEKDAYS.keys + MONTHS.keys + DAYS_AFTER.keys.filter { ' ' !in it } + DAY_PARTS.keys).distinct()
+
+/** Words a letter away from a day, or a day themselves, that are none: «may», «la maggior parte», «domain». */
+private val NOT_DAYS = setOf("may", "maggior", "domain")
+
+/** The days cut short that are words of English too: days only with their capital, «Sat». */
+private val SHORT_WORDS = setOf("sun", "sat", "wed", "mon")
+
+/** What makes a number a count, or says which one, and no day: «cena per 4», «table for 2», «room 3», «binario 9», «lezione 2». */
+private val COUNTS = (
+    "per for x n nr num numero number room stanza aula sala hall gate binario platform track piano floor tavolo table posto seat " +
+        "camera ufficio office studio box porta door terminal linea line bus tram lezione lesson capitolo chapter episodio episode " +
+        "puntata pagina page livello level"
+    ).split(' ').toHashSet()
+
+/** The keys of a keyboard, row by row: a letter typed for another is one of its neighbours. */
+private val KEYS = listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")
+
+private fun neighbours(a: Char, b: Char): Boolean {
+    if (a in "aeiou" && b in "aeiou") return true
+    for (r in KEYS.indices) {
+        val c = KEYS[r].indexOf(a)
+        if (c < 0) continue
+        fun at(row: Int, col: Int) = KEYS.getOrNull(row)?.getOrNull(col) == b
+        return at(r, c - 1) || at(r, c + 1) || at(r - 1, c) || at(r - 1, c + 1) || at(r + 1, c - 1) || at(r + 1, c)
+    }
+    return false
+}
+
+/**
+ * Whether [typed] is [word] with a letter wrong, as fingers miss it: one more, one less, two swapped, or one for a neighbour on the
+ * keyboard, or a vowel for another; the first one right. «mertedi», «domanj», «sabto», «febbriao»; not «aprire», «salato».
+ */
+private fun misspelt(typed: String, word: String): Boolean {
+    if (typed == word || typed[0] != word[0] || kotlin.math.abs(typed.length - word.length) > 1) return false
+    var i = 0
+    while (i < typed.length && i < word.length && typed[i] == word[i]) i++
+    return when {
+        typed.length > word.length -> typed.regionMatches(i + 1, word, i, word.length - i)
+        typed.length < word.length -> typed.regionMatches(i, word, i + 1, typed.length - i)
+        neighbours(typed[i], word[i]) && typed.regionMatches(i + 1, word, i + 1, word.length - i - 1) -> true
+        else -> i + 1 < word.length && typed[i] == word[i + 1] && typed[i + 1] == word[i] && typed.regionMatches(i + 2, word, i + 2, word.length - i - 2)
     }
 }
 
