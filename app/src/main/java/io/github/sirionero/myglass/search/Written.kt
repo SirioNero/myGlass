@@ -103,7 +103,7 @@ fun writtenIn(typed: String, now: Long, zone: ZoneId, locale: Locale, longest: I
     val title = title(typed, tokens, reading.taken) ?: return null
     // Of an hour with no day the day is today or tomorrow: where what is left looks like a day that was not read, better nothing.
     if (heard.dayless && reading.daylike()) return null
-    return heard.at(title, hint(tokens, reading.taken), Instant.ofEpochMilli(now).atZone(zone), zone)
+    return heard.at(title, hint(tokens, reading.taken), early(tokens, reading.taken), Instant.ofEpochMilli(now).atZone(zone), zone)
 }
 
 /**
@@ -312,6 +312,9 @@ private val EVENING_WORDS = (
         "opera gig"
     ).split(' ').toHashSet()
 private val MORNING_WORDS = setOf("colazione", "breakfast")
+
+/** What leaves early: of these, an hour from 4 to 7 with nothing else is of the morning («volo alle 6», «alarm at 5»). */
+private val EARLY_WORDS = setOf("volo", "treno", "partenza", "sveglia", "flight", "train", "alarm")
 
 /** The words of the search for the events: «impegni domani» looks for them, and writes none. */
 private val SEARCH_WORDS = setOf(
@@ -1591,10 +1594,10 @@ private fun Part.allows(minutes: Int): Boolean {
  * The minutes after the midnight that begins the day it is on, at which this hour can be, in the part of the day that is [said], or
  * else that the title [hints] at: «cena alle 8» is in the evening. An hour from 1 to 6 with nothing else is of the afternoon, from 7 to
  * 11 of the morning, and 12 is noon; but where «oggi» is written and the morning is over, from 7 to 11 is of the evening too ([both]):
- * «oggi alle 9» at seven in the evening is at nine. One of the night after midnight is on the next day, but [today] it can still be to
- * come. More than one, the first one first.
+ * «oggi alle 9» at seven in the evening is at nine. From 4 to 6, of the morning where the title leaves [early] («volo alle 6»). One of
+ * the night after midnight is on the next day, but [today] it can still be to come. More than one, the first one first.
  */
-private fun Hour.readings(said: Part?, hints: Part?, today: Boolean, both: Boolean = false): IntArray {
+private fun Hour.readings(said: Part?, hints: Part?, today: Boolean, both: Boolean = false, early: Boolean = false): IntArray {
     if (midnight) return intArrayOf(1440 + m)
     // «stasera alle 00:30», «sabato sera all'una», «stanotte alle 02:00»: an hour of the small hours, in the evening or the night of the
     // day that is said, is in the night after it; today, it can still be to come
@@ -1624,7 +1627,7 @@ private fun Hour.readings(said: Part?, hints: Part?, today: Boolean, both: Boole
         }
         null -> when {
             h == 12 -> intArrayOf(720 + m)
-            h <= 6 -> intArrayOf(pm)
+            h <= 6 -> if (early && h >= 4) (if (both) intArrayOf(am, pm) else intArrayOf(am)) else intArrayOf(pm)
             both -> intArrayOf(am, pm)
             else -> intArrayOf(am)
         }
@@ -1750,7 +1753,7 @@ private fun nextAmong(days: Set<DayOfWeek>, from: LocalDate): LocalDate {
 }
 
 /** When the words said, at [now]; null where what they say can't be, or is not enough to say a day. */
-private fun Heard.at(title: String, hint: Part?, now: ZonedDateTime, zone: ZoneId): Written? {
+private fun Heard.at(title: String, hint: Part?, early: Boolean, now: ZonedDateTime, zone: ZoneId): Written? {
     val today = now.toLocalDate()
     val clock = now.toLocalDateTime()
     val part = part
@@ -1781,7 +1784,7 @@ private fun Heard.at(title: String, hint: Part?, now: ZonedDateTime, zone: ZoneI
     }
     var minutes = 0
     if (start != null) {
-        val readings = start.readings(part, hint, today = date == today, both = spec == Day.After(0))
+        val readings = start.readings(part, hint, today = date == today, both = spec == Day.After(0), early = early)
         val ahead = if (date == today) readings.firstOrNull { date.atStartOfDay().plusMinutes(it.toLong()) > clock } else null
         minutes = ahead ?: readings[0]
         if (ahead == null && date == today) {
@@ -1793,7 +1796,7 @@ private fun Heard.at(title: String, hint: Part?, now: ZonedDateTime, zone: ZoneI
             }
             if (later != null) {
                 date = later
-                minutes = start.readings(part, hint, today = false)[0]
+                minutes = start.readings(part, hint, today = false, early = early)[0]
             }
         }
     }
@@ -1837,6 +1840,9 @@ private fun hint(t: List<Token>, taken: BooleanArray): Part? {
     }
     return if (evening == morning) null else if (evening) Part.Evening else Part.Morning
 }
+
+/** Whether the words of the title leave early: «volo», «treno», «sveglia», «flight». */
+private fun early(t: List<Token>, taken: BooleanArray): Boolean = t.indices.any { !taken[it] && t[it].kind == Shape.Word && t[it].plain in EARLY_WORDS }
 
 // The title.
 

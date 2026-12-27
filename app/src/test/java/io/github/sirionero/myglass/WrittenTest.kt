@@ -119,6 +119,16 @@ class WrittenTest {
         assertEquals("colazione e cena | 2027-01-15 08:00", writtenLine("colazione e cena alle 8"))
         // Not against what the hour says.
         assertEquals("cena | 2027-01-15 08:00", writtenLine("cena alle 8 di mattina"))
+        // What leaves early leaves in the morning, from 4 to 7.
+        assertEquals("volo | 2027-01-15 06:00", writtenLine("volo domani alle 6"))
+        assertEquals("treno | 2027-01-15 06:45", writtenLine("treno alle 6:45"))
+        assertEquals("partenza | 2027-01-15 04:00", writtenLine("partenza alle 4"))
+        assertEquals("sveglia | 2027-01-15 07:00", writtenLine("sveglia alle 7"))
+        assertEquals("flight | 2027-01-15 05:00", writtenLine("flight at 5"))
+        assertEquals("alarm | 2027-01-15 06:00", writtenLine("alarm at 6"))
+        assertEquals("volo | 2027-01-14 15:00", writtenLine("volo alle 3"))
+        assertEquals("treno | 2027-01-14 18:00", writtenLine("treno alle 6 di sera"))
+        assertEquals("riunione | 2027-01-14 18:00", writtenLine("riunione alle 6"))
     }
 
     @Test

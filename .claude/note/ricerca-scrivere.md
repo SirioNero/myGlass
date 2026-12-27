@@ -68,7 +68,8 @@
   quale («per 4», «room 3», «binario 9», «Apollo 13»).
 - Un'ora che si legge in due modi: da 1 a 6 del pomeriggio, da 7 a 11 della mattina, 12 a mezzogiorno. La decidono uno zero
   davanti («06:45»), un'ora dopo le 12, «pm», «di sera», «del mattino». Da 5 a 11 la dice anche il titolo: «cena», «aperitivo»,
-  «cinema», «festa», «pizza», «serata», «dinner», «movie», «party», «date night» la sera, «colazione», «breakfast» la mattina.
+  «cinema», «festa», «pizza», «serata», «dinner», «movie», «party», «date night» la sera, «colazione», «breakfast» la mattina; da 4
+  a 7, «volo», «treno», «partenza», «sveglia», «flight», «train», «alarm» la mattina («volo domani alle 6»).
 - «oggi alle 9» alle 19 è alle 21: con «oggi», da 7 a 11 è anche di sera, e vale la prima che deve venire. Passate tutte e due, la
   mattina di oggi, come è scritto. Così una parte del giorno di oggi già passata («stamattina» alle 10:30).
 - La notte: «alle 3 di notte» è alle 3 del giorno detto. Con la sera o la notte di un giorno («stasera», «sabato sera»,
@@ -133,7 +134,7 @@
 
 - «Formula 1 alle 15», «Windows 11 alle 10» non danno niente: la maiuscola della prima parola la mette la tastiera, e quel numero
   da solo può essere un giorno.
-- «alle 6» è sempre alle 18 («treno alle 6:45», «volo domani alle 6»): «06:45» o «di mattina» lo dicono.
+- «alle 6» è alle 18 se il titolo non parte presto («riunione alle 6», «bus alle 6»): «06:45» o «di mattina» lo dicono.
 - Una canzone con un giorno che non è in `NAMES` è un impegno («Saturday in the Park», «3AM Eternal»): per questo la riga non
   compare quando il testo è tutto il nome di una cosa trovata. «Ubuntu 20.10» è alle 20:10.
 - «spostare il dentista da lunedì a martedì» è un impegno da lunedì a martedì; «riunione venerdì 10-12» è venerdì tutto il
