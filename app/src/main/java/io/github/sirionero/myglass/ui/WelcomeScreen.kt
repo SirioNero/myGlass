@@ -476,7 +476,9 @@ private fun WelcomeCard(
                 val scale = sideScale(pager.currentPage - index + pager.currentPageOffsetFraction)
                 scaleX = scale
                 scaleY = scale
+                // Thing by thing, and not a picture of the card as it comes.
                 alpha = seen.value
+                compositingStrategy = CompositingStrategy.ModulateAlpha
             }
             .drawWithContent {
                 drawContent()
