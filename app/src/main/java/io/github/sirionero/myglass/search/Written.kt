@@ -91,7 +91,7 @@ fun writtenIn(typed: String, now: Long, zone: ZoneId, locale: Locale, longest: I
     val heard = reading.heard() ?: return null
     if (heard.clash || !heard.strong) return null
     val title = title(typed, tokens, reading.taken) ?: return null
-    return heard.at(title, Instant.ofEpochMilli(now).atZone(zone), zone)
+    return heard.at(title, hint(tokens, reading.taken), Instant.ofEpochMilli(now).atZone(zone), zone)
 }
 
 /**
@@ -216,7 +216,7 @@ private val NOON = setOf("mezzogiorno", "mezzodi", "noon", "midday")
 private val MIDNIGHT = setOf("mezzanotte", "midnight")
 private val HOUR_WORDS = setOf("ore", "h")
 private val ARTICLES = setOf("il", "l", "lo", "the")
-private val DAY_LEADS = setOf("di", "del", "dell", "per", "entro", "on", "by", "for")
+private val DAY_LEADS = setOf("di", "del", "dell", "dal", "dall", "da", "per", "entro", "on", "by", "for", "from")
 private val NEXT = setOf("prossimo", "prossima", "next")
 private val THIS = setOf("questo", "questa", "this")
 private val WEEK_WORDS = setOf("settimana", "week")
@@ -262,6 +262,14 @@ private val LITTLE = (
         "dallo dalla dai dagli dalle dall al allo alla ai agli alle all e ed o per con su sul sulla tra fra nel nello nella nei " +
         "negli nelle dell ne"
     ).split(' ').toHashSet()
+
+/** What is done in the evening, and in the morning: they say the half of the day of an hour that can be read two ways. */
+private val EVENING_WORDS = (
+    "cena cenetta cenone apericena aperitivo aperitivi dinner supper drink drinks cocktail cocktails birra birre beer beers cinema " +
+        "film movie movies teatro theatre theater concerto concert spettacolo show festa party discoteca disco karaoke pizza pizzata " +
+        "opera gig"
+    ).split(' ').toHashSet()
+private val MORNING_WORDS = setOf("colazione", "breakfast")
 
 /** The words of the search for the events: «impegni domani» looks for them, and writes none. */
 private val SEARCH_WORDS = setOf(
@@ -513,6 +521,7 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
     /** A number that what follows it doesn't make something else: not «15 euro», «3 persone», «12enne», «50%». */
     private fun freeAfter(i: Int): Boolean {
         val after = t.getOrNull(i + 1) ?: return true
+        if (after.plain == "per" && word(i + 2) == "cento") return false
         return when (after.kind) {
             Kind.Word -> if (after.spaced) after.plain !in UNIT_WORDS else after.plain in SUFFIXES
             Kind.Sign -> after.plain !in MONEY && after.plain !in MATH
@@ -904,8 +913,8 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
                 if (g.size == 2 && n.signs.length == 1 && n.signs[0] in ":.,") {
                     val sign = n.signs[0]
                     if (sign == ',' && !cued) return null
-                    if (sign == '.' && !cued && g[0].length < 2) return null
-                    if (sign == '.' && !cued && sign(j - 1) in MONEY) return null
+                    // «15.30» and «9.30» are hours; «3.50» and «1.99» are prices
+                    if (sign == '.' && !cued && (sign(j - 1) in MONEY || g[1].toInt() % (if (g[0].length < 2) 15 else 5) != 0)) return null
                     c = clockOf(g[0], g[1]) ?: return null
                     formed = true
                     minutes = true
@@ -1072,7 +1081,7 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
         var j = i
         var articled = false
         if (wordIn(j, DAY_LEADS)) {
-            articled = isWord(j, "del") || isWord(j, "dell")
+            articled = isWord(j, "del") || isWord(j, "dell") || isWord(j, "dal") || isWord(j, "dall")
             j++
         }
         if (wordIn(j, ARTICLES)) {
@@ -1182,7 +1191,7 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
         if (n != null) {
             val d = n.value
             if (d == null || n.plain.length > 2 || d !in 1..31) return numeric(j)
-            if (!freeBefore(j)) return null
+            if (!freeBefore(j) || half(j + 1) != null) return null
             var k = j + 1
             var ordinal = false
             if (joined(k) && (wordIn(k, ORDINALS) || sign(k) in DEGREES)) {
@@ -1204,6 +1213,8 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
         var k = j + 1
         if (sign(k) == ".") k++
         if (isWord(k, "the")) k++
+        // «May first»
+        if (isWord(k, "first")) return yearAt(k + 1).let { DayRead(Day.OfMonth(1, month, it?.value), it?.next ?: (k + 1)) }
         val dn = number(k) ?: return null
         val d = dn.value ?: return null
         if (dn.plain.length > 2 || d !in 1..31) return null
@@ -1295,16 +1306,20 @@ private fun Part.allows(minutes: Int): Boolean {
 }
 
 /**
- * The minutes after the midnight that begins the day it is on, at which this hour can be: more than one where it can be read two ways,
- * the one that is said most first. One of the night after midnight is on the next day, but [today] it can still be to come. An hour from
- * 1 to 6 with nothing else is of the afternoon, from 7 to 11 of the morning or of the evening, and 12 is noon.
+ * The minutes after the midnight that begins the day it is on, at which this hour can be, in the part of the day that is [said], or
+ * else that the title [hints] at: «cena alle 8» is in the evening. An hour from 1 to 6 with nothing else is of the afternoon, from 7 to
+ * 11 of the morning, and 12 is noon; but where «oggi» is written and the morning is over, from 7 to 11 is of the evening too ([both]):
+ * «oggi alle 9» at seven in the evening is at nine. One of the night after midnight is on the next day, but [today] it can still be to
+ * come. More than one, the first one first.
  */
-private fun Clock.readings(said: Part?, today: Boolean): IntArray {
+private fun Clock.readings(said: Part?, hints: Part?, today: Boolean, both: Boolean = false): IntArray {
     if (midnight) return intArrayOf(1440 + m)
     if (sure) return intArrayOf(h * 60 + m)
     val am = h % 12 * 60 + m
     val pm = am + 720
-    return when (part ?: said) {
+    // «alle 3 di notte» is at three in the morning of the day that is said; «sabato notte alle 2», in the night after Saturday
+    if (part == Part.Night && h <= 5) return if (today) intArrayOf(am, 1440 + am) else intArrayOf(am)
+    return when (part ?: said ?: hints?.takeIf { h in 5..11 }) {
         Part.Morning -> intArrayOf(if (h == 12) 720 + m else am)
         Part.Afternoon -> intArrayOf(pm)
         Part.Evening -> intArrayOf(if (h == 12) 1440 + m else pm)
@@ -1316,7 +1331,8 @@ private fun Clock.readings(said: Part?, today: Boolean): IntArray {
         null -> when {
             h == 12 -> intArrayOf(720 + m)
             h <= 6 -> intArrayOf(pm)
-            else -> intArrayOf(am, pm)
+            both -> intArrayOf(am, pm)
+            else -> intArrayOf(am)
         }
     }
 }
@@ -1327,7 +1343,7 @@ private fun Clock.readings(said: Part?, today: Boolean): IntArray {
  */
 private fun Clock.before(end: Clock): Clock {
     if (sure || part != null || midnight || (end.part == null && end.pm == null && !end.midnight)) return this
-    val until = end.readings(null, today = false)[0]
+    val until = end.readings(null, null, today = false)[0]
     val am = h % 12 * 60 + m
     val chosen = intArrayOf(am + 720, am).firstOrNull { it in 0 until until } ?: return this
     return Clock(chosen / 60, chosen % 60, sure = true)
@@ -1336,7 +1352,7 @@ private fun Clock.before(end: Clock): Clock {
 /** The end, in minutes after the midnight of the day it begins on: the first time that it can be after [begin], within a day. */
 private fun Clock.after(begin: Int): Int? {
     val options = if (sure || midnight || part != null) {
-        intArrayOf(readings(null, today = false)[0].mod(1440))
+        intArrayOf(readings(null, null, today = false)[0].mod(1440))
     } else {
         val am = (h % 12 * 60 + m).mod(1440)
         intArrayOf(am, (am + 720).mod(1440))
@@ -1432,7 +1448,7 @@ private fun nextAmong(days: Set<DayOfWeek>, from: LocalDate): LocalDate {
 }
 
 /** When the words said, at [now]; null where what they say can't be, or is not enough to say a day. */
-private fun Heard.at(title: String, now: ZonedDateTime, zone: ZoneId): Written? {
+private fun Heard.at(title: String, hint: Part?, now: ZonedDateTime, zone: ZoneId): Written? {
     val today = now.toLocalDate()
     val clock = now.toLocalDateTime()
     val part = part
@@ -1461,7 +1477,7 @@ private fun Heard.at(title: String, now: ZonedDateTime, zone: ZoneId): Written? 
     }
     var minutes = 0
     if (start != null) {
-        val readings = start.readings(part, today = date == today)
+        val readings = start.readings(part, hint, today = date == today, both = spec == Day.After(0))
         val ahead = if (date == today) readings.firstOrNull { date.atStartOfDay().plusMinutes(it.toLong()) > clock } else null
         minutes = ahead ?: readings[0]
         if (ahead == null && date == today) {
@@ -1473,7 +1489,7 @@ private fun Heard.at(title: String, now: ZonedDateTime, zone: ZoneId): Written? 
             }
             if (later != null) {
                 date = later
-                minutes = start.readings(part, today = false)[0]
+                minutes = start.readings(part, hint, today = false)[0]
             }
         }
     }
@@ -1500,6 +1516,18 @@ private fun timed(title: String, from: LocalDateTime, until: LocalDateTime?, las
     val begin = begins.toLocalDateTime()
     val end = ends?.toLocalDateTime()
     return Written(title, begin.toLocalDate(), (end ?: begin).toLocalDate(), begin.toLocalTime(), end?.toLocalTime(), lasts?.let(Duration::ofMinutes), every)
+}
+
+/** The half of the day that the words of the title say, where they say one: «cena», «aperitivo», «cinema» the evening, «colazione» the morning. */
+private fun hint(t: List<Token>, taken: BooleanArray): Part? {
+    var evening = false
+    var morning = false
+    for (i in t.indices) {
+        if (taken[i] || t[i].kind != Kind.Word) continue
+        if (t[i].plain in EVENING_WORDS) evening = true
+        if (t[i].plain in MORNING_WORDS) morning = true
+    }
+    return if (evening == morning) null else if (evening) Part.Evening else Part.Morning
 }
 
 // The title.
