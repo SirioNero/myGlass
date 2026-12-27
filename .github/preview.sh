@@ -1046,7 +1046,9 @@ PHOTOS
   # Its place in the page of the widgets, and in the editor: events that nobody has.
   for theme in light dark paper; do
     show --es theme $theme --es screen gallery; sleep 3
+    # It is the last one: once its name is there, the end of the page is a little further down.
     for try in $(seq 8); do ui has "Agenda" > /dev/null && break; swipe 540 1900 540 900 1500; sleep 1; done
+    swipe 540 1900 540 900 1500; sleep 1
     shot agenda-gallery-$theme 2
     adb shell input keyevent KEYCODE_HOME; sleep 1
   done
