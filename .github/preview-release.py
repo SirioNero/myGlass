@@ -7931,19 +7931,67 @@ def notices_spoiled():
     return f"What myGlass met there: {', '.join(sorted(kinds))}"
 
 
-def notices_late():
-    """Only to try it, on a branch that goes nowhere: here Android brings the notifications 90 seconds after myGlass has started. Who
-    has something typed finds them by itself, under all that is there: with the menu of a row open, and with what came from the web."""
+def notices_twice():
+    """Only to try it, on a branch that goes nowhere: ten seconds after myGlass was stopped by force Android may end its listener, and
+    bring the notifications to another one. Who has typed something before that still has what is in them after it, or again."""
+    global seen
     adb("shell", "settings put global heads_up_notifications_enabled 0")
     adb("shell", "cmd", "notification", "allow_listener", LISTENS)
     writes("messages", FRIEND_HAS)
+    looks_in(groups={"Notices": True}, quiet=["People", "Files", "Sms"])
+    home()
+    if not wait("Cerca"):
+        raise Unseen(f"there is no Cerca on the Home, but: {words()}")
+    button = centre(find("Cerca"))
+    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    field = find(FIELD)
+    said, wrong = [], []
+    for at in range(1, 8):
+        # Android is done with the last time.
+        home()
+        time.sleep(12)
+        begun, start = clock(), time.monotonic()
+        since = lambda: f"{time.monotonic() - start:.1f}"
+        restart()
+        time.sleep(1)
+        touch("swipe", *button * 2, 60)
+        time.sleep(1.5)
+        type_in("molo")
+        typed = since()
+        begin_to_scroll(field)
+        first = bool(find(IN_NOTICES) and find(BANK[1]))
+        looked = since()
+        if first:
+            picture(f"twice-{at}-first")
+        time.sleep(max(0, start + 18 - time.monotonic()))
+        seen = None
+        there = on_screen(lambda: find(on_web("molo")) and find(IN_NOTICES) and find(BANK[1]), 12)
+        after = since()
+        picture(f"twice-{at}-then")
+        lines = written(begun, "NotificationListeners: .*(service connected|already bound|could not be unbound)|Force stopping " + APP)
+        times = [f"{line[6:18]} {'stopped' if 'Force' in line else 'connected' if 'connected' in line else 'not again' if 'already' in line else 'not unbound'}" for line in lines.splitlines()]
+        said.append(f"{at}: typed by {typed} s, {'there' if first else 'not there'} at {looked}, {'there' if there else 'NOT THERE'} at {after}; {', '.join(times)}")
+        if not there:
+            wrong.append(f"{at}: on the screen: {words()}")
+    if wrong:
+        raise Wrong(" | ".join(said + wrong))
+    return " | ".join(said)
+
+
+def notices_late():
+    """Only to try it, on a branch that goes nowhere: with a file there Android brings the notifications 90 seconds after myGlass has
+    started. Who has something typed finds them by itself, under all that is there: with the menu of a row open, and with what came
+    from the web."""
+    flag = os.path.join(os.path.dirname(LOOKS), "late")
+    adb("shell", f"touch {flag}; chown $(stat -c %U:%G {LOOKS}) {flag}; chcon $(stat -c %C {LOOKS}) {flag}; chmod 666 {flag}")
     board, web, said, wrong = "Jass board", on_web("molo"), [], []
     places = lambda: {text: find(text) for text in ("molo", board, web, FROM_WEB, FROM_WEB_SAYS) if find(text)}
 
     def typed(name):
         """The words are there, and more than the two seconds have gone in which somebody waits for the notifications."""
         global seen
-        looks_in(groups={"Notices": True}, quiet=["People", "Files", "Sms"])
+        # Not by force: it is started again at once, with one listener that stays.
+        restart(lambda: adb("shell", f"kill -9 {running()}"))
         began = time.monotonic()
         look_for("molo", board, web, FROM_WEB)
         time.sleep(4)
@@ -7960,7 +8008,7 @@ def notices_late():
         before = places()
         if find(IN_NOTICES) or time.monotonic() - began > 85:
             raise Unseen(f"too late to look at how they come, {time.monotonic() - began:.0f} s after the start")
-        time.sleep(max(0, began + 105 - time.monotonic()))
+        time.sleep(max(0, began + 100 - time.monotonic()))
         seen = None
         after = places()
         picture(name)
@@ -7971,6 +8019,7 @@ def notices_late():
                 wrong.append(f"{name}: there is no {text}. On the screen: {words()}")
         said.append(f"{name}: {after}")
 
+    time.sleep(12)
     began, one = typed("late-menu-1-without")
     go(lambda: touch("swipe", *centre(find(board)) * 2, 1500), "Apri nel browser")
     picture("late-menu-2-open")
@@ -8001,6 +8050,7 @@ def notices_late():
     picture("late-web-4-under")
     if running() != one:
         wrong.append("it is another process")
+    adb("shell", f"rm {flag}")
     if wrong:
         raise Wrong("; ".join(wrong + said))
     return "; ".join(said)
@@ -13913,6 +13963,7 @@ STEPS = [
     # The last one: it is about all that was written and typed before it.
     ("messages-quiet", "nothing of what people wrote is in what myGlass wrote in the log, nor in its files", messages_quiet),
     group("late", OPENED, A_FRIEND),
+    ("notes-twice", "only to try it: ten seconds after the start Android may bring the notifications to another listener, and they are still found", notices_twice),
     ("notes-late", "only to try it: the notifications come 90 seconds after the start, and are found under the rest without a touch", notices_late),
     # What the apps ask to have on the Home, in three groups: in one they would take longer than a group is meant to.
     group("pins", OPENED),
