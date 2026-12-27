@@ -1,6 +1,7 @@
 package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.search.Answers
+import io.github.sirionero.myglass.search.Browsed
 import io.github.sirionero.myglass.search.Choices
 import io.github.sirionero.myglass.search.Grants
 import io.github.sirionero.myglass.search.Group
@@ -15,6 +16,7 @@ import io.github.sirionero.myglass.search.answered
 import io.github.sirionero.myglass.search.arrived
 import io.github.sirionero.myglass.search.keptPlayers
 import io.github.sirionero.myglass.search.of
+import io.github.sirionero.myglass.search.offered
 import io.github.sirionero.myglass.search.ownCover
 import io.github.sirionero.myglass.search.pieces
 import io.github.sirionero.myglass.search.playerLine
@@ -170,6 +172,26 @@ class SearchPlayersTest {
         assertEquals(setOf(other.app) to listOf(other), keptPlayers(listOf(other), setOf(app, other.app), listOf(mine, other)))
         // As long as nobody has looked at the phone, nobody knows that an app is gone.
         assertEquals(setOf(app) to listOf(mine), keptPlayers(null, setOf(app), listOf(mine)))
+    }
+
+    @Test
+    fun `only the music apps that can be opened are offered, one each, and never myGlass`() {
+        val me = "io.github.sirionero.myglass"
+        val music = Browsed(app, "$app.Library", open = true, opens = true)
+        // Android's own service for the music of a car or of headphones: any app may connect to it, and it has no screen.
+        val bluetooth = Browsed("com.android.bluetooth", "com.android.bluetooth.avrcp.BluetoothMediaBrowserService", open = true, opens = false)
+        val guarded = Browsed(other.app, "${other.app}.Library", open = false, opens = true)
+        val again = Browsed(app, "$app.Radio", open = true, opens = true)
+        assertEquals(listOf(music), offered(listOf(bluetooth, music, guarded, again, Browsed(me, "$me.Browse", open = true, opens = true)), me))
+        // Its first service that any app may connect to: not one that wants a permission.
+        assertEquals(listOf(again), offered(listOf(music.copy(open = false), again), me))
+        // One that was turned on and can be opened no more is as one gone from the phone: nothing is left of it.
+        val signed = mapOf(app to mine, other.app to other)
+        val there = offered(listOf(music.copy(opens = false), guarded.copy(open = true)), me).map { signed.getValue(it.app) }
+        assertEquals(listOf(other), there)
+        val (chosen, granted) = keptPlayers(there, setOf(app, other.app), listOf(mine, other))
+        assertEquals(setOf(other.app) to listOf(other), chosen to granted)
+        assertEquals(PlayerLine.Off, playerLine(app, chosen, granted))
     }
 
     @Test

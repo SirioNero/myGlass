@@ -350,7 +350,9 @@
     contatto, e la casa non c'è fino in fondo alla pagina (`somewhere`); mai una chiamata `lights`), `house-people-quiet` (come `house-quiet`, dopo le persone, e nemmeno dov'è una di
     loro).
   - `players`, con l'amica app di musica e spenta (`player_is`): `player-off` (la pagina "Ricerca" ha «Dentro le app di
-    musica», con l'amica spenta e cosa riceverebbe; nei risultati niente di lei, e lei non riceve nemmeno un collegamento),
+    musica», con l'amica spenta; cosa riceverebbe un'app è scritto una volta, sotto il titolo, e il suo interruttore lo dice
+    col suo nome a chi si fa leggere lo schermo (`PLAYER_HEARD`); il Bluetooth, che non si apre, non c'è; nei risultati niente
+    di lei, e lei non riceve nemmeno un collegamento),
     `player-ask` (accesa con un dito dalla pagina: scrivendo c'è la riga «Cerca “…” in:» col suo nome, e il suo log dice
     zero collegamenti e zero domande; un tocco, e sono uno e una, coi `rootHints` che non le prestano niente: «In Friend»
     con le sue canzoni sotto tutto il resto, senza l'album che non si suona, la prima con la copertina del suo provider,

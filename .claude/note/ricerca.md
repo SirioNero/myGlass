@@ -146,8 +146,12 @@
   permettere e come glielo si chiede (`Asking`: nessuno, una domanda o una pagina di Android, un'altra app), cosa tiene
   in memoria (`Memory`: quando si rilegge, quando si butta) e se adesso è permessa. Per farne una: un valore di `Group`, al suo
   posto tra i risultati; la riga in `Search.source`; dove trova, in `now` o in `slow`; la sua riga (`Found`, con `byGo`,
-  `Searching.run`, `FoundRow` in `Results.kt`); il titolo e l'interruttore (`ui/SearchScreen.kt`), con quello che trova. Del
-  permesso lì non si scrive: finché manca lo dice `Sources.asks`, nella pagina e nelle proposte in fondo ai risultati.
+  `Searching.run`, `FoundRow` in `Results.kt`); il titolo e l'interruttore (`ui/SearchScreen.kt`), con quello che trova in una
+  riga, a 411 dp coi caratteri normali (la pagina è un elenco, non un modulo da firmare; la musica ne ha due, e la sua frase la
+  legge `music-files`). Che myGlass legge e basta lì non si dice: lo dice una volta sola l'ultima frase della pagina
+  (`search_private`), di messaggi e impegni insieme, che non vanno a nessuno «se non lo chiedi tu» (il luogo di un impegno,
+  con un dito sulla sua freccia, va alla mappa: `impegni.md`). Del permesso lì non si scrive: finché manca lo dice
+  `Sources.asks`, nella pagina e nelle proposte in fondo ai risultati.
   Senza che nessuno l'abbia scritto sono accese solo quelle di una lista chiusa (`FROM_THE_START` in `Choices.kt`), che
   non chiedono niente a nessuno, e due che vanno con un'altra finché non le si tocca: la musica coi file, e le
   conversazioni con "Dentro le app", dove stavano fino alla 0.5.0. Una che manca in `search.json`, o che questa versione non
@@ -180,15 +184,22 @@
   Messaggi non fanno così (letto nei loro sorgenti). Al suo posto ci sono le iniziali, solo di parole che cominciano con
   una lettera (`initials` in `Names.kt`): chi si chiama come un numero di telefono ha un segno.
 - Dentro le app di musica (`MusicApps.kt`, `PlayerLink.kt`, `PlayerCovers.kt`, `PlayerBlock.kt`; le regole in `Players.kt`,
-  pura, con test): sono quelle che per Android hanno il servizio `android.media.browse.MediaBrowserService`, aperto a tutti
-  e firmate da un certificato solo. Nessun pacchetto è speciale. È l'unica azione di `<queries>` (`.github/apk_guard.txt`),
+  pura, con test): sono quelle che per Android hanno il servizio `android.media.browse.MediaBrowserService`, aperto a tutti,
+  firmate da un certificato solo e che si possono aprire, con la schermata che cerca l'elenco delle app (`offered`): Android
+  ha servizi suoi che nessuno chiama app di musica, come quello del Bluetooth, senza icona. Una accesa che non si apre più è
+  come una tolta dal telefono (`keptPlayers`). Nessun pacchetto è speciale. È l'unica azione di `<queries>` (`.github/apk_guard.txt`),
   e la libreria è `androidx.media`, quella con `MediaBrowserCompat.search`: niente media3. Finché nessuno tocca, a quelle app
   non arriva niente e non ci si collega: `look()`, in `warm` e nella pagina, chiede solo ad Android.
-  - La pagina "Ricerca" ha "Dentro le app di musica" solo se ce n'è una, e lì ognuna è spenta finché un dito non la accende,
-    con sotto cosa riceve. La scelta è in `search.json` e va nelle copie; la concessione, col certificato, è in
-    `no_backup/granted.json` con quella della casa (`Grants`: un file solo, che `Keeper` e `MusicApps` cambiano ognuno nella
-    sua parte). Da una copia torna spenta, e la pagina dice che era accesa; se l'app non c'è più o ha un'altra firma non
-    resta niente (`keptPlayers`).
+  - La pagina "Ricerca" ha "Dentro le app di musica" solo se ce n'è una, dopo quello che si sceglie delle fonti accese sopra
+    (lo store, il motore di ricerca: chi ha appena acceso il web lo trova subito sotto), come nei risultati vengono dopo tutto
+    il resto; poi "Più usate" e la frase sulla riservatezza. Sotto il titolo una frase sola dice cosa riceve un'app toccata
+    nella ricerca, e a chi può mandarlo; poi ogni app è una riga, il nome e l'interruttore, spenta finché un dito non la accende,
+    e sotto il nome solo quello che è suo («Non si lascia cercare», «Era accesa nella copia: riaccendila qui»): la stessa frase
+    di quattro righe sotto ogni app, tre volte, era un modulo da firmare. Chi si fa leggere lo schermo sente con ogni
+    interruttore cosa riceve quell'app, col suo nome (`heard` di `SwitchLine`). La scelta è in `search.json` e va nelle copie;
+    la concessione, col certificato, è in `no_backup/granted.json` con quella della casa (`Grants`: un file solo, che `Keeper` e
+    `MusicApps` cambiano ognuno nella sua parte). Da una copia torna spenta, e la pagina dice che era accesa; se l'app non c'è
+    più o ha un'altra firma non resta niente (`keptPlayers`).
   - La riga «Cerca “…” in:» è una sola, dopo le proposte, coi nomi delle app accese, e c'è solo per parole che possono essere
     un titolo (`sendable`): tre lettere, 40 segni e cinque parole al più, e niente conti, numeri di telefono, mail, indirizzi,
     numeri di più di sei cifre o codici di lettere e cifre. Vai non la tocca. Un nome conta un tocco solo se è fermo da un
