@@ -84,6 +84,7 @@ import io.github.sirionero.myglass.apps.GatheringApp
 import io.github.sirionero.myglass.apps.IconShape
 import io.github.sirionero.myglass.apps.Shaped
 import io.github.sirionero.myglass.apps.gather
+import io.github.sirionero.myglass.apps.isIconOf
 import io.github.sirionero.myglass.apps.nameLetters
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.glass
@@ -201,11 +202,14 @@ private fun readFacts(context: Context, apps: List<AppEntry>): Facts {
     return Facts(Kinds.read(context), categories, settings)
 }
 
-/** The collections of these [apps], [now], for how much each was [opened]. Only what who has the phone installed is new. */
-private fun gathered(apps: List<AppEntry>, facts: Facts, opened: Map<String, Often>, now: Long): List<Gathered<AppEntry>> = gather(
+/**
+ * The collections of these [apps], [now], for how much each was [opened]. Only what who has the phone installed is new, and not
+ * myGlass, [itself]: it would be alone on a whole glass for whom has just installed it, who sees that it is there.
+ */
+private fun gathered(apps: List<AppEntry>, facts: Facts, opened: Map<String, Often>, now: Long, itself: String): List<Gathered<AppEntry>> = gather(
     apps.map { app ->
         val info = app.info
-        val own = info != null && (info.applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM) == 0
+        val own = info != null && (info.applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM) == 0 && !isIconOf(app.key, itself)
         GatheringApp(
             app,
             facts.kinds[app],
@@ -235,7 +239,7 @@ internal fun rememberCollections(apps: List<AppEntry>, settled: () -> Boolean): 
             if (!closed && !first) return@collect
             first = false
             val now = System.currentTimeMillis()
-            shelves.value = withContext(Dispatchers.Default) { gathered(apps, facts, opened, now) }
+            shelves.value = withContext(Dispatchers.Default) { gathered(apps, facts, opened, now, context.packageName) }
         }
     }
     return shelves
