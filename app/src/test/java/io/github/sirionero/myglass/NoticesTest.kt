@@ -96,6 +96,8 @@ class NoticesTest {
         assertEquals(emptyList<String>(), there())
         assertFalse(kept.here.value)
         assertTrue("that nobody does is news too", kept.want(Use.Search, false))
+        assertNull("until the dots have said so too", kept.wanted)
+        assertTrue(kept.want(Use.Dots, false))
         assertEquals(false, kept.wanted)
         kept.all("one", listOf(note("a")))
         assertEquals(emptyList<String>(), there())
