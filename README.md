@@ -32,6 +32,9 @@ ask for with a touch.**
   one thing at a time. Once it is as you like it, you can lock it.
 - **"Add to Home screen"**, in a browser or in another app, reaches myGlass: a site, a contact, a widget. And the
   actions of an app can be carried to the Home from its menu.
+- **All your apps** in one list or, if you like, in collections: the ones you open most, the new ones, then the others by
+  kind, with all of them from A to Z one touch away. Android's private space is at the end of the list: it opens with its
+  own lock, and while it is closed nothing says what is in it.
 - **One search for everything**: apps, pages of Android's settings, actions inside your apps, your chats by their name,
   sums and measures, the apps of F-Droid you don't have yet and, if you allow it, your contacts, your files, your songs,
   your text messages and the messages in your notifications. It opens with the keyboard ready, and has the screen to
@@ -40,8 +43,10 @@ ask for with a touch.**
   own search engine, or with the one you write in the search settings.
 - **The things of your house**, with [Plancia](https://github.com/SirioNero/Home-Assistant-on-Gearslip) for Home
   Assistant: the search finds lights, blinds and sensors by their name, says how they are, and has a button for what can
-  be done from there. Plugs and scenes want a second tap; doors, gates, garages, locks and alarms never have a button.
-  What you type never reaches Plancia.
+  be done from there. Type the name of a room and its board comes: a bar for its lights, one for its music, a tile for
+  everything else. Who lives there is found among the contacts and, if you allow it in Plancia, with where they are and an
+  arrow that opens your map. Plugs and scenes want a second tap; doors, gates, garages, locks and alarms never have a
+  button. What you type never reaches Plancia.
 - **The whole phone**: lock screen, quick settings, Settings and apps with dynamic colours follow the theme.
 - **Everything in one file**: the Home, your widgets, themes, photos and choices, to keep or to take to another phone.
 
@@ -60,6 +65,12 @@ ask for with a touch.**
   <img src="docs/screenshots/widgets.webp" alt="Some of the ready-made widgets: battery, today, clock with hands, month and time rings" width="30%">
   <img src="docs/screenshots/editor.webp" alt="The widget editor" width="30%">
   <img src="docs/screenshots/resize.webp" alt="A widget made narrower by pulling its left side with a finger" width="30%">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/collections.webp" alt="All the apps in collections: the most used, and the others by kind" width="30%">
+  <img src="docs/screenshots/house.webp" alt="The word kitchen brings the board of that room: a bar for its lights, one for its music, a tile for each other thing" width="30%">
+  <img src="docs/screenshots/private-space.webp" alt="Android's private space, locked, at the end of the list of the apps" width="30%">
 </p>
 
 ### Installing
@@ -92,7 +103,8 @@ phone. Four permissions are there only for the search, and stay off until you tu
 access*, to find files by their name and songs also by who made them; *contacts*; *SMS*, which Android calls "send and
 view", while myGlass only reads them; and *notification access*, to find the messages in the notifications, which
 myGlass only reads too. Everything else works without them. The things of your house ask Android for nothing: you allow
-them in Plancia.
+them in Plancia. One more, *access hidden profiles*, Android gives without asking, and only to the Home of the phone: it is
+there to show the private space.
 
 ### What Android does not allow
 
@@ -164,6 +176,9 @@ risultati del web che chiedi con un tocco.**
   fatto, una cosa alla volta. Quando è come la vuoi, la puoi bloccare.
 - **"Aggiungi a schermata Home"**, in un browser o in un'altra app, arriva a myGlass: un sito, un contatto, un widget.
   E le azioni di un'app si portano sulla Home dal suo menu.
+- **Tutte le tue app** in un elenco solo o, se vuoi, in raccolte: quelle che apri di più, le nuove, poi le altre per tipo, e
+  con un tocco le hai tutte dalla A alla Z. Lo spazio privato di Android è in fondo all'elenco: si apre col suo
+  blocco, e finché è chiuso niente dice cosa c'è dentro.
 - **Una ricerca sola per tutto**: app, pagine delle Impostazioni, azioni dentro le app, le tue chat per nome, conti e
   misure, le app di F-Droid che non hai ancora e, se lo permetti, i tuoi contatti, i tuoi file, le tue canzoni, gli SMS
   e i messaggi nelle notifiche. Si apre con la tastiera già pronta, e ha lo schermo tutto per sé. Quello che scrivi non
@@ -172,8 +187,10 @@ risultati del web che chiedi con un tocco.**
   nelle impostazioni della ricerca.
 - **Le cose di casa**, con [Plancia](https://github.com/SirioNero/Home-Assistant-on-Gearslip) per Home Assistant: la
   ricerca trova luci, tapparelle e sensori per nome, dice come sono, e ha un tasto per quello che si comanda da lì.
-  Prese e scene vogliono un secondo tocco; porte, cancelli, garage, serrature e allarmi un tasto non ce l'hanno mai.
-  Quello che scrivi a Plancia non arriva.
+  Scrivi il nome di una stanza e arriva la sua plancia: una barra per le luci, una per la musica, una tessera per tutto il
+  resto. Chi ci vive si trova tra i contatti e, se lo permetti in Plancia, con dove si trova e una freccia che apre la tua
+  mappa. Prese e scene vogliono un secondo tocco; porte, cancelli, garage, serrature e allarmi un tasto non ce l'hanno
+  mai. Quello che scrivi a Plancia non arriva.
 - **Tutto il telefono**: blocco schermo, impostazioni rapide, Impostazioni e app con colori dinamici seguono il tema.
 - **Tutto in un file**: la Home, i tuoi widget, i temi, le foto e le scelte, da conservare o da portare su un altro
   telefono.
@@ -208,7 +225,8 @@ telefono. Quattro permessi servono solo alla ricerca, e restano spenti finché n
 *accesso a tutti i file*, per trovare i file dal nome e le canzoni anche dall'artista; *contatti*; *SMS*, che Android
 chiama "inviare e visualizzare", mentre myGlass li legge e basta; e *accesso alle notifiche*, per trovare i messaggi che
 ci sono dentro: anche quelli myGlass li legge e basta. Senza, tutto il resto funziona uguale. Le cose di casa ad Android
-non chiedono niente: le permetti in Plancia.
+non chiedono niente: le permetti in Plancia. Uno in più, *accedi ai profili nascosti*, Android lo dà senza chiedere, e solo
+alla Home del telefono: serve a mostrare lo spazio privato.
 
 ### Cosa Android non permette
 
