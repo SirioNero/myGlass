@@ -58,11 +58,14 @@ data class Front(val screen: DpSize, val page: Int, val live: State<Live>, val s
 /** How wide the Home is drawn where its measure is chosen. */
 private val SKETCH = 132.dp
 
-/** The measure of the Home, closed until somebody wants another: beside its title, the one it has. */
+/**
+ * The measure of the Home, closed until somebody wants another: beside its title, the one it has. Its title says whose
+ * grid it is: right over it the list of the apps can be a grid too, and the two would be one word twice.
+ */
 @Composable
 fun GridFold(settings: Settings, front: Front) {
     val shape = settings.home.shape
-    Fold(stringResource(R.string.grid), stringResource(R.string.grid_now, shape.cols, shape.rows)) { GridChoices(settings, front) }
+    Fold(stringResource(R.string.grid_home), stringResource(R.string.grid_now, shape.cols, shape.rows)) { GridChoices(settings, front) }
 }
 
 /**
