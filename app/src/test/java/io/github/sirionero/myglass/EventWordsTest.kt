@@ -23,20 +23,20 @@ class EventWordsTest {
     private fun texts(folder: String) = Regex("""<string name="(\w+)">(.*?)</string>""").findAll(File("src/main/res/$folder/strings.xml").readText())
         .associate { it.groupValues[1] to it.groupValues[2] }
 
-    /** As events/Calendar.kt makes them from the strings. */
-    private fun words(folder: String, locale: Locale, hours24: Boolean): Words {
+    /** As events/Calendar.kt makes them from the strings: the days and the months in the language that their file says. */
+    private fun words(folder: String, hours24: Boolean): Words {
         val texts = texts(folder)
         fun of(name: String) = texts.getValue("events_$name")
         return Words(
             of("today"), of("tomorrow"), of("yesterday"), of("now"), of("until_hour"), of("all_day"), of("from_hour"), of("days"),
             of("until_day"), of("hours_spoken"),
             mapOf(Every.Day to of("every_day"), Every.Week to of("every_week"), Every.Month to of("every_month"), Every.Year to of("every_year"), Every.Other to of("repeats")),
-            of("untitled"), locale, hours24,
+            of("untitled"), Locale.forLanguageTag(of("language")), hours24,
         )
     }
 
-    private val italian = words("values-it", Locale.ITALIAN, hours24 = true)
-    private val english = words("values", Locale.ENGLISH, hours24 = false)
+    private val italian = words("values-it", hours24 = true)
+    private val english = words("values", hours24 = false)
     private val rome = ZoneId.of("Europe/Rome")
 
     /** Wednesday 23 December 2026, at nine in the morning in Rome. */
@@ -52,6 +52,16 @@ class EventWordsTest {
 
     private fun Words.card(one: Event, withDay: Boolean = true) = pieces(one.said(nine, rome), rome, withDay).joinToString(", ")
     private fun Words.row(one: Event, withDay: Boolean = true) = pieces(one.said(nine, rome), rome, withDay).joinToString(" · ")
+
+    @Test
+    fun `the days and the months are in the language that the file of the texts says, and not in the first one of the phone`() {
+        // With German and then Italian Android gives the texts of values-it, and the first language of the phone is German: «Domani ·
+        // Monday 28 December» would be two languages in one line.
+        assertEquals("it", texts("values-it").getValue("events_language"))
+        assertEquals("en", texts("values").getValue("events_language"))
+        assertEquals(Locale.ITALIAN, italian.locale)
+        assertEquals(Locale.ENGLISH, english.locale)
+    }
 
     @Test
     fun `the day and the hours, in a card after a comma and in a row after a dot`() {
