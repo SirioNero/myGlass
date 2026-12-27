@@ -19,6 +19,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
@@ -147,8 +148,10 @@ private class Pen(private val scope: DrawScope, private val measurer: TextMeasur
                 fontWeight = FontWeight(weight),
                 fontSize = (large * letters).dp.toSp(),
                 lineHeight = (step * letters).dp.toSp(),
-                // All of it begins on one line, in whatever way it is read.
+                // All of it begins on one line, in whatever way it is read; and it is read in its own way, which Compose would
+                // take from the screen: the dots after a title read from the right would go after its first word.
                 textAlign = TextAlign.Left,
+                textDirection = TextDirection.Content,
             ),
             overflow,
             softWrap = lines > 1,
@@ -163,9 +166,9 @@ private class Pen(private val scope: DrawScope, private val measurer: TextMeasur
     /** Laid out in as many [lines] as it needs and has, no wider than [wide]; what is left over ends with dots. */
     fun lay(text: String, large: Float, weight: Int, wide: Float, lines: Int = 1, step: Float = AgendaLayout.LINE): TextLayoutResult {
         if (lines > 1 || !text.readFromTheRight()) return laid(text, large, weight, wide, lines, step, TextOverflow.Ellipsis)
-        // A line read from the right that has no room loses its first letter where Compose and Android cut it, and hides it: so it
-        // is cut here, after the longest beginning that has room with the dots, and nothing of it is hidden. A title is 160 letters
-        // at the most, and this takes eight tries at the most.
+        // A line read from the right that has no room lost its first letter where Compose and Android cut it: so it is cut here,
+        // after the longest beginning that has room with the dots, and nothing of it is hidden. A title is 160 letters at the most,
+        // and this takes eight tries at the most.
         fun whole(what: String) = laid(what, large, weight, wide, 1, step, TextOverflow.Visible)
         val all = whole(text)
         if (!all.didOverflowWidth) return all
