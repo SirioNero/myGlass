@@ -65,6 +65,9 @@ private val SLIGHT = 4.dp
 /** The ground of a name that the finger is on: as much ink as a row that is touched has. */
 private const val HELD = 0.14f
 
+/** How much of its ink a song has while its app is asked to play it, as the row that asks the web while it waits. */
+private const val WAITS = 0.4f
+
 /**
  * The one row that sends what was [typed] to a music app: "Search “…” in:", and the names of the [apps] that are on. Until a
  * touch on one of them nothing reaches any of them; and a touch counts only on one that has been there, as it is, for a moment

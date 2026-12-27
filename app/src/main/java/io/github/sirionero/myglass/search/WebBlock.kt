@@ -77,7 +77,7 @@ import io.github.sirionero.myglass.ui.Type
 import kotlin.math.roundToInt
 
 /** How much of its ink the row that asks has while it waits for an answer, as a button of the house. */
-internal const val WAITS = 0.4f
+private const val WAITS = 0.4f
 
 /** What moves less than this has not moved under the finger. */
 private val SLIGHT = 4.dp
