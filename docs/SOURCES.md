@@ -370,7 +370,7 @@ Writes one line in that list, and returns when the source has seen it there, or 
 | Key | Type | |
 |---|---|---|
 | `title` | String | the name of the list, as the row wrote it |
-| `text` | String | the line: what was typed, on one line, from 1 to 200 characters once the spaces at its ends are taken away |
+| `text` | String | the line: what was typed, from 1 to 200 characters once the spaces at its ends are taken away. The source puts it on one line, with a space where there were spaces or line breaks |
 | `description` | String, may be missing | more of it, up to 1000 characters, for a list that keeps a description |
 | `day` | String, may be missing | the day by which it is to be done, as `2026-12-28`, for a list that keeps a day |
 | `due` | Long, may be missing | when it is to be done, in milliseconds since 1970, for a list that keeps a day and a time. Never with `day` |
@@ -378,10 +378,11 @@ Writes one line in that list, and returns when the source has seen it there, or 
 Before sending anything the source
 
 1. checks that the person allows notes, and that the text and what comes with it are as above. If not, `not_allowed`;
-2. reads the list again, from where it lives. When it is not there any more, or has another name than `title`, `changed`; when
-   it no longer takes new lines, or what comes with this one, `not_allowed`; when it cannot be reached now, `unavailable`;
-3. if it sent the same line to the same list less than a minute before, and the answer was `done` or `sent`, answers `busy`:
-   two touches, or a touch after a late answer, never write it twice. After an `unnote` that is `done` it may go again.
+2. if it sent the same line to the same list less than a minute before, and the answer was `done` or `sent`, answers `busy`:
+   two touches, or a touch after a late answer, never write it twice. After an `unnote` that is `done` it may go again;
+3. reads the list again, from where it lives. When it is not there any more, or has another name than `title`, `changed`; when
+   it no longer takes new lines, or what comes with this one, `not_allowed`; when it cannot be reached now, or the source cannot
+   tell what is in it, `unavailable`.
 
 Nothing is sent in any of these cases. Then the source sends the line once, and watches the list until the line is there. It
 never sends it again by itself: not to another address, not after a failure, not after a wait.
@@ -391,9 +392,9 @@ Out: `result`, and `undo` (String) when that line can be taken back (see `unnote
 | `result` | | What myGlass says |
 |---|---|---|
 | `done` | the source saw the line in the list | "Written in <list>", with "Undo" when there is an `undo` |
-| `sent` | the line went, and the source did not see it in the list in time: it may be there or not | "Not sure it was written: look in <list>" |
+| `sent` | the line went, and the source did not see it in the list in time, or the list answered with an error after it went: it may be there or not | "Not sure it was written: look in <list>" |
 | `changed` | the list is not there any more, or not with that name. Nothing was sent | "<list> is no longer there", and asks for the lists again |
-| `unavailable` | the list cannot be reached now, or said no. Nothing was written | "<list> is not available" |
+| `unavailable` | the list cannot be reached now. Nothing was sent | "<list> is not available" |
 | `not_allowed` | as above. Nothing was sent | "Not from here" |
 | `busy` | another action or note is still running, too many in a minute, or the same line a moment ago. Nothing was sent | "One moment" |
 | `no_network`, `no_answer`, `refused`, `not_set_up`, `off` | as for `act`. Nothing was written | as for `act` |
@@ -404,11 +405,12 @@ tried again by itself: after `sent`, or a wait without an answer, the person loo
 #### `call("unnote", arg = undo)`
 
 Takes back the line that came with that `undo`, and returns when the source has seen it go, or cannot. No more than 10
-seconds. myGlass asks only when the person touches "Undo", and once.
+seconds. myGlass asks only when the person touches "Undo".
 
 A source gives an `undo` only where it can take back that line and no other: in Plancia, when the list lets lines be removed
 and it saw exactly one new line with that text. It keeps what it needs for a minute, in memory, and then forgets it. Before
 removing anything it reads the list again: if the line is not there as it was written — changed, done, or gone — `changed`.
+It asks for that line once: after `done`, `sent` or `changed` the `undo` is spent, and asked again it is `late`.
 
 | `result` | | What myGlass says |
 |---|---|---|
@@ -574,9 +576,9 @@ class Door : ContentProvider() {
         val text = extras?.getString("text")?.trim().orEmpty()
         val now = SystemClock.elapsedRealtime()
         val result = when {
+            text.isEmpty() || text.length > 200 || listOf("description", "day", "due").any { extras?.containsKey(it) == true } -> "not_allowed"
+            list == "notes" && notes.any { it.text == text && now - it.at < 60_000 } -> "busy"   // a second touch, not a second line
             list != "notes" || extras?.getString("title") != "Notes" -> "changed"
-            text.isEmpty() || text.length > 200 || listOf("description", "day", "due").any(extras::containsKey) -> "not_allowed"
-            notes.any { it.text == text && now - it.at < 60_000 } -> "busy"   // a second touch, not a second line
             else -> "done"
         }
         return Bundle().apply {
@@ -591,7 +593,7 @@ class Door : ContentProvider() {
     // That line and no other, while it is known; after that it is too late.
     @Synchronized
     private fun unnote(undo: String?): Bundle {
-        val line = undos.remove(undo)?.takeIf { SystemClock.elapsedRealtime() - it.at < 60_000 }
+        val line = undo?.let(undos::remove)?.takeIf { SystemClock.elapsedRealtime() - it.at < 60_000 }
         return Bundle().apply { putString("result", if (line != null && notes.remove(line)) "done" else "late") }
     }
 
