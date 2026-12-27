@@ -69,5 +69,18 @@ class WrittenSpeedTest {
             assertTrue("«${text.take(30)}…»: $took ms", took < 2_000)
         }
         println("written: ${texts.size} texts of 100000 letters, the slowest in %.0f ms".format(Locale.ROOT, slowest))
+        // What is left after a day is gone through once too: ten times as long is about ten times the time («domani - - - …»).
+        for (piece in listOf("- ", ", ")) {
+            val short = "domani " + piece.repeat(10_000 / piece.length)
+            val long = "domani " + piece.repeat(100_000 / piece.length)
+            repeat(3) {
+                time(short, Int.MAX_VALUE, times = 1)
+                time(long, Int.MAX_VALUE, times = 1)
+            }
+            val once = time(short, Int.MAX_VALUE)
+            val ten = time(long, Int.MAX_VALUE)
+            println("written: «domani $piece…» of 10000 letters in %.1f ms, of 100000 in %.1f ms".format(Locale.ROOT, once, ten))
+            assertTrue("«domani $piece…»: $once ms, ten times as long $ten ms", ten < 30 * once + 50)
+        }
     }
 }

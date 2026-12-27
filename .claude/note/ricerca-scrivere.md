@@ -128,7 +128,8 @@
 
 - Una lettura sola, dal primo pezzo all'ultimo, ognuno guardato per pochi pezzi avanti, senza espressioni regolari. Sulla
   macchina dei test una lettera prende 0,003 ms in mezzo e 0,01 al massimo, 200 segni 0,04 ms; una trentina di testi da centomila
-  segni fatti apposta (le parole che fanno guardare avanti, ripetute) meno di 100 ms l'uno. Sul telefono non è misurato.
+  segni fatti apposta (le parole che fanno guardare avanti, ripetute) meno di 100 ms l'uno. Anche il titolo si fa in una volta:
+  «domani - - - …» lungo dieci volte prende circa dieci volte il tempo (`WrittenSpeedTest`). Sul telefono non è misurato.
 
 ## Cosa sbaglia, e si sa
 

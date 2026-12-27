@@ -1859,6 +1859,9 @@ private val BRACKETS = mapOf("(" to ")", "[" to "]", "{" to "}", "«" to "»", "
  * where nothing is left that says what: only little words, signs, or the words that look for the events.
  */
 private fun title(text: String, t: List<Token>, taken: BooleanArray): String? {
+    fun separator(i: Int) = t[i].kind == Shape.Sign && t[i].plain in SEPARATORS
+    // What is left, once: where something was taken (a cut), the bracket it leaves empty goes, and so does a separator after another.
+    // What goes passes its cut on to what comes after it.
     val kept = ArrayList<Int>(t.size)
     val cut = ArrayList<Boolean>(t.size)
     var gap = false
@@ -1867,39 +1870,27 @@ private fun title(text: String, t: List<Token>, taken: BooleanArray): String? {
             gap = true
             continue
         }
+        val left = kept.lastOrNull()
+        if (gap && left != null) {
+            if (t[left].kind == Shape.Sign && t[i].kind == Shape.Sign && BRACKETS[t[left].plain] == t[i].plain) {
+                kept.removeAt(kept.lastIndex)
+                cut.removeAt(cut.lastIndex)
+                continue
+            }
+            if (separator(left) && separator(i)) continue
+        }
         kept += i
         cut += gap
         gap = false
     }
-    fun separator(n: Int) = t[kept[n]].kind == Shape.Sign && t[kept[n]].plain in SEPARATORS
-    fun drop(n: Int) {
-        if (n + 1 < kept.size && cut[n]) cut[n + 1] = true
-        kept.removeAt(n)
-        cut.removeAt(n)
-    }
-    var n = 1
-    while (n < kept.size) {
-        if (cut[n]) {
-            val left = t[kept[n - 1]]
-            val right = t[kept[n]]
-            if (left.kind == Shape.Sign && right.kind == Shape.Sign && BRACKETS[left.plain] == right.plain) {
-                drop(n)
-                drop(n - 1)
-                n = maxOf(1, n - 1)
-                continue
-            }
-            if (separator(n - 1) && separator(n)) {
-                drop(n)
-                continue
-            }
-        }
-        n++
-    }
-    while (kept.isNotEmpty() && separator(0)) drop(0)
-    while (kept.isNotEmpty() && separator(kept.lastIndex)) drop(kept.lastIndex)
-    if (kept.isEmpty()) return null
-    val worthy = kept.any {
-        val k = t[it]
+    // The separators at the two ends go.
+    var first = 0
+    while (first < kept.size && separator(kept[first])) first++
+    var last = kept.lastIndex
+    while (last >= first && separator(kept[last])) last--
+    if (first > last) return null
+    val worthy = (first..last).any {
+        val k = t[kept[it]]
         when (k.kind) {
             Shape.Word -> k.plain !in LITTLE && k.plain !in SEARCH_WORDS
             Shape.Number -> true
@@ -1908,9 +1899,9 @@ private fun title(text: String, t: List<Token>, taken: BooleanArray): String? {
     }
     if (!worthy) return null
     val out = StringBuilder()
-    for (m in kept.indices) {
+    for (m in first..last) {
         val k = t[kept[m]]
-        if (m > 0) {
+        if (m > first) {
             val before = t[kept[m - 1]]
             if (cut[m]) {
                 if (k.plain !in CLOSING && before.plain !in OPENING) out.append(' ')
