@@ -371,9 +371,11 @@
     `player-copy` (una copia dice quali app di musica erano accese, e niente della concessione né delle canzoni; rimessa,
     l'amica è spenta, la pagina dice che era accesa, e lei non riceve niente finché un dito non la riaccende),
     `players-quiet` (nel log di myGlass e nei suoi file niente di quello che è stato scritto, né delle canzoni).
-  - `players-bad`, con l'amica già accesa: `player-bad` (una canzone di una classe che myGlass non ha, nessuna risposta,
-    nessuno dentro: «Non si lascia cercare» nella sezione e nella pagina, e nella riga «Apri Friend e cerca», che la apre
-    con le parole; spenta e riaccesa la si chiede di nuovo; l'amica che muore mentre si legge la copertina, o con copertine
+  - `players-bad`, con l'amica già accesa: `player-bad` (una canzone di una classe che myGlass non ha, o nessuno dentro:
+    «Non si lascia cercare» nella sezione e nella pagina, e nella riga «Apri Friend e cerca», che la apre con le parole;
+    spenta e riaccesa la si chiede di nuovo; nessuna risposta non è un no: «Friend non ha risposto in tempo» nella sezione,
+    niente nella pagina, il nome resta nella riga e un secondo tocco la richiede, con la sezione allo stesso posto
+    (`player_late`); l'amica che muore mentre si legge la copertina, o con copertine
     di 12.000 punti: le canzoni ci sono, senza; myGlass è sempre lo stesso processo), `players-bad-quiet` (come
     `players-quiet`, dopo tutto questo).
   - `players-seen`, con l'amica già accesa: `players-themes` (foto: le parole scritte, con la tastiera, la riga «Cerca … in:»,
