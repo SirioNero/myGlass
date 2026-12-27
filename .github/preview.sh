@@ -9,7 +9,7 @@ main=$app/io.github.sirionero.myglass.MainActivity
 out=previews
 # Each is the function with its name. A group is meant to take 17 minutes at most (see the end): one more costs an
 # emulator, not time.
-groups="themes library look turned veiled phone web"
+groups="themes library look whole turned veiled phone web"
 # The groups with these names, or all of them, as the workflow wants them. A name that none has stops the run there.
 asked() {
   local name chosen=""
@@ -469,6 +469,103 @@ print(json.dumps({"home": home, "iconShape": "drop"}))' "$before")"
 }
 # The themes after the first three, by their files.
 others=$(ls app/src/main/assets/themes | sed -n 's/\.json$//p' | grep -vxE 'light|dark|monokai')
+
+# The page in front further down, 1500 pixels or $1, by a finger that stops before it is lifted: the page does not go on by
+# itself, and two pictures one after the other have more than a third of the screen in common.
+step_down() {
+  local far=${1:-1500}
+  adb shell "input motionevent DOWN 540 2050; input motionevent MOVE 540 $((2050 - far / 4)); input motionevent MOVE 540 $((2050 - far / 2));
+    input motionevent MOVE 540 $((2050 - far * 3 / 4)); input motionevent MOVE 540 $((2050 - far))"
+  sleep 0.5
+  adb shell input motionevent UP 540 $((2050 - far))
+  sleep 1
+}
+# Touches a text if it is on the screen away from its edges, where a finger can touch it: true if it did.
+touch_if_there() {
+  local at
+  at=$(ui has "$1" | sed -n 's/^has .* at \([0-9]*\),\([0-9]*\)$/\1 \2/p')
+  [ -n "$at" ] || return 1
+  set -- $at
+  [ $2 -gt 300 ] && [ $2 -lt 2100 ] || return 1
+  adb shell input swipe $1 $2 $1 $2 60
+}
+# The page in front from where it is to its end, a picture at a time, $1-1, $1-2...: until a finger moves it no more. On the
+# way it opens the cards that say the texts after the name, in their order, each as soon as it is on the screen.
+to_the_end() {
+  local name=$1 part=0 last=""; shift
+  while [ $part -lt 30 ]; do
+    if [ $# -gt 0 ] && touch_if_there "$1" > /dev/null; then shift; sleep 1.5; fi
+    part=$((part + 1))
+    shot $name-$part 1.5
+    if [ "$(md5sum < $out/$name-$part.png)" = "$last" ]; then rm $out/$name-$part.png; break; fi
+    last=$(md5sum < $out/$name-$part.png)
+    step_down
+  done
+  [ $# -eq 0 ] || echo "$name: $* not found on the page"
+}
+# Scrolls the page down to a text, as far as it takes, and touches it.
+reach_far() {
+  local try
+  for try in $(seq 14); do ui tap "$1" > /dev/null && return; swipe 540 1900 540 1000 1500; sleep 1; done
+  echo "$1 was not found on the page"
+}
+# The box of the last thing on the screen with that name, "left top right bottom": of a slider, which has its title over it.
+box_of() {
+  python3 -c 'import sys; sys.path.insert(0, ".github"); import ui
+boxes = [box for names, box in ui.nodes() if sys.argv[1] in names and len(box) == 4]
+print(*boxes[-1]) if boxes else None' "$1"
+}
+# What the debug build has written in the log of the glass the last time myGlass left the screen, after it has left it once more.
+glass_said() {
+  adb shell am start -W -a android.settings.SETTINGS > /dev/null; sleep 3
+  adb logcat -d -s myGlass:D | grep -o 'Glass: .*' | tail -n 1
+  show; sleep 2
+}
+# Aspetto whole, from its top to its end, in every theme: over each choice how it is now, and under it a line at most. With
+# the cards of the grid and of the glass open: a slider of the glass moved by nothing that is seen makes the card of the
+# glass say "A modo tuo", words that nothing else on the page has, and the card of the grid says the grid. Then with the
+# phone followed, by day: the night chosen, which the whole page puts on; the Home button, after which the Home is in the
+# theme of the day, and Aspetto again, which has forgotten the night. The piece of the Home of the glass under a finger
+# that slides along Trasparenza, whole-glass-1…3: in the log how many shaders there were, before and after, and they are
+# as many. Last the page with letters and display as large as Android makes them, in a dark theme.
+whole() {
+  local theme all left top right bottom x y before after
+  all=$(ls app/src/main/assets/themes | sed -n 's/\.json$//p')
+  chosen "$(python3 -c 'import json, sys; print(json.dumps({"tunings": {theme: {"clear": 0.501} for theme in sys.argv[1:]}}))' $all)"
+  for theme in $all; do
+    show --es theme $theme --es screen look; sleep 3
+    to_the_end whole-$theme "4 × 6" "A modo tuo"
+    adb shell input keyevent KEYCODE_HOME; sleep 1
+  done
+  chosen '{"follow": true, "day": "light", "night": "monokai"}'
+  show --es screen look; sleep 3
+  shot whole-follow-day 2
+  ui tap "Di notte"; shot whole-follow-night 3
+  step_down; shot whole-follow-night-2 2
+  adb shell input keyevent KEYCODE_HOME; shot whole-follow-home 3
+  show --es screen look; shot whole-follow-again 3
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+  show --es theme light --es screen look; sleep 3
+  for try in 1 2 3; do reach_far "A modo tuo"; sleep 2; ui has Trasparenza > /dev/null && break; done
+  read left top right bottom <<< "$(box_of Trasparenza)"
+  [ "${bottom:-0}" -gt 1800 ] && step_down $((bottom - 1400))
+  before=$(glass_said)
+  read left top right bottom <<< "$(box_of Trasparenza)"
+  if [ -n "$bottom" ]; then
+    x=$(((left + right) / 2)) y=$(((top + bottom) / 2))
+    carry whole-glass $x,$y $((x + 120)),$y $((x + 240)),$y $((x + 360)),$y
+    after=$(glass_said)
+    echo "::notice title=$group::Before a finger on Trasparenza: ${before:-nothing said}. After it: ${after:-nothing said}"
+  else
+    echo "::warning title=$group::Trasparenza was not found on the page"
+  fi
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+  adb shell "settings put system font_scale 2.0; wm density 540"; sleep 3
+  show --es theme dark --es screen look; sleep 4
+  to_the_end whole-large "4 × 6" "A modo tuo"
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+  adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
+}
 
 # The Home of the first three. Of each of the others the list of apps, the search and Look too, and no more, so that one added
 # tomorrow is in the pictures without making them much longer.

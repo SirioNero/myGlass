@@ -228,6 +228,19 @@ class HomeState {
     var guestScroll = -1L
 
     /**
+     * The half of the day that Aspetto is dressed in while somebody chooses its theme: true for the night, false for the
+     * day, null for the one the phone is in. A state of the page and not a setting: nothing of it reaches Android, and once
+     * Aspetto is closed the half that is true now is back ([dark]).
+     */
+    var half by mutableStateOf<Boolean?>(null)
+
+    /**
+     * Whether the theme of the night is the one on the screen: as the phone is ([phone]), or as Aspetto shows it, while it is
+     * open on a phone that it follows.
+     */
+    fun dark(phone: Boolean, settings: Settings): Boolean = half?.takeIf { settings.follow && over(settings) == Screen.Look } ?: phone
+
+    /**
      * Sends back to the Home, to be measured: the Home as it is used. Most get to that page while they change the Home,
      * and there the list of the apps doesn't open.
      */

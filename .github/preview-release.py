@@ -1559,11 +1559,11 @@ ALL_SET, ONE_LEFT = "A posto", "1 cosa da fare"
 WALLPAPER = "Sfondo di myGlass"
 BOTH = "Sulla Home e sul blocco schermo."
 IN_USE = "In uso."
-ALMOST_STOCK = "In uso. Con questo tema sono quasi quelli di serie."
-ARRIVING = "Android li prende al più tardi al prossimo blocco dello schermo."
-UNSURE = ARRIVING + " Se non cambiano, scegli i colori dello sfondo in Sfondo e stile."
+ALMOST_STOCK = "In uso, quasi quelli di serie."
+ARRIVING = "Arrivano quando blocchi lo schermo."
+UNSURE = "Non arrivano? Sceglili in Sfondo e stile."
 FAINT = "Colori tenui"
-OTHER = "In Sfondo e stile è scelto un altro colore: scegli lì quelli dello sfondo."
+OTHER = "In Sfondo e stile c’è un altro colore."
 # Where Android keeps what the user picks on its own screen for the wallpaper and the colours of the phone, and a
 # colour to be picked there: a red, far from every colour the check gives.
 STYLE, STYLE_KEY = "theme_customization_overlay_packages", "android.theme.customization."
@@ -2910,13 +2910,15 @@ def look_moved():
 # The measure of the Home: its grid, its dock, how large its icons and their names are, and the lock. The first Home of
 # the emulator has its first page full, three widgets over two rows of icons, and four apps in the dock.
 
+# The title of the card of the grid in Aspetto, which the drawing of the list of the apps in a grid has too, in the block
+# over it: the card is opened by what it says beside its title (grid_now).
 GRID = "Griglia"
 NUMBERS = {"Colonne": "cols", "Righe": "rows", "Posti nel dock": "dock"}
 LOCK = "Blocca la Home"
 LOCKED = "Sblocca la Home"
 SIZE = "Grandezza delle icone: {}%"
 # Under where the size of the icons is chosen, when that ends at what the places of the dock have room for.
-DOCK_ENDS = "Più grandi non stanno nel dock: i suoi posti sono più stretti delle colonne."
+DOCK_ENDS = "Più grandi non stanno nel dock."
 # Under the pages: what a touch does on a page that the Home button doesn't open, and what the same button says on the one it opens.
 OPEN_HERE = "Apri la Home qui"
 OPENS_HERE = "La Home si apre qui"
@@ -2955,13 +2957,20 @@ def out_of_place(saved):
     return wrong
 
 
+def grid_now():
+    """What the card of the grid says beside its title, its columns and its rows: a touch there opens it, as one on the
+    title does. Not the title, which is also the name of the drawing of the list of the apps in a grid, over the card."""
+    shape = shape_of()
+    return f"{shape['cols']} × {shape['rows']}"
+
+
 def grid_card():
     """The card of the grid in Aspetto, open. From the top of the page, wherever that was left: it only scrolls down."""
     if find("Colonne +") and find("Posti nel dock +"):
         return
     home()
     look()
-    unfold(GRID, "Colonne +")
+    unfold(grid_now(), "Colonne +")
 
 
 def measure(**wanted):
@@ -3003,7 +3012,7 @@ def shape_grid():
     # and that of the widget is the third.
     guest_page()
     look()
-    unfold(GRID, "Posti nel dock +")
+    unfold(grid_now(), "Posti nel dock +")
     measure(cols=3, rows=4, dock=3)
     picture("shape-card-3x4")
     small = settings()
@@ -9416,7 +9425,7 @@ def pin_measure():
     picture("pin-measure-home")
     # The same Home drawn in small, where its measure is chosen: the page that was in front, with what is on it.
     look()
-    unfold(GRID, "Colonne +")
+    unfold(grid_now(), "Colonne +")
     picture("pin-measure-card")
     go(lambda: tap("Chiudi"), "Fine", fault=Wrong)
     go(on("Fine"), "Cerca", HIM)
@@ -12616,7 +12625,9 @@ def space_collections():
 
 # The list of the apps in collections, which Aspetto turns on (Settings.collections). Those of the calls and of the tools are
 # there on every emulator, and so are their apps. Each says its name and how many apps it has, to who has the screen read.
-GROUPED = "Raggruppa in raccolte"
+# In Aspetto the list is drawn twice, all the apps in a grid and in collections, and one of the two is chosen with a touch.
+# The first has the name of the card of the Home's grid too, which is under it: it is the one beside the other.
+LISTED, GROUPED = "Griglia", "Raccolte"
 TALK, TOOLS = "Chiamate e messaggi", "Strumenti"
 TALKING = "Telefono", "Messaggi", "Contatti"
 # Those that the emulator has besides, large on the glass of one collection or another.
@@ -12692,22 +12703,22 @@ def letter_heads():
 
 
 def collections_off():
-    """On a new phone «Raggruppa in raccolte» is off, in a block of Aspetto of its own, and the list of the apps is as it
-    was: all of them, with no collections."""
+    """On a new phone «Raccolte» is not chosen, in a block of Aspetto of its own, and the list of the apps is as it was:
+    all of them, with no collections."""
     look()
     bring(GROUPED)
     if not find("Elenco delle app"):
         raise Wrong(f"{GROUPED} is not in its block, Elenco delle app. On the screen: {words()}")
     said = read_aloud(GROUPED)
     if said != "off":
-        raise Wrong(f"{GROUPED} says {said or 'nothing'} on a new phone, and not off")
+        raise Wrong(f"{GROUPED} says {said or 'nothing'} on a new phone, and not that it is not chosen")
     if "collections" in settings():
         raise Wrong(f"settings.json has the collections before anybody chose them: {settings()['collections']}")
     app_list()
     if shelves() or not find("Impostazioni"):
         raise Wrong(f"with the switch off the list is not the one of all the apps. On the screen: {words()}")
     picture("collections-unchosen")
-    return f"{GROUPED} off, and the list as it was"
+    return f"{GROUPED} not chosen, and the list as it was"
 
 
 def collections_on():
@@ -13095,10 +13106,10 @@ def a_to_z_letters():
 
 
 def collections_again():
-    """Turned off again, the list is the one of all the apps once more, with no collection."""
+    """Turned off again, with the grid chosen beside them, the list is the one of all the apps once more, with no collection."""
     look()
     bring(GROUPED)
-    saves(lambda: tap(GROUPED), lambda saved: not saved.get("collections"), "the collections turned off")
+    saves(lambda: tap(LISTED, near=GROUPED), lambda saved: not saved.get("collections"), "the collections turned off")
     app_list()
     if not on_screen(lambda: find("Impostazioni") and not shelves(), 15):
         raise Wrong(f"turned off, the list is not the one of all the apps. On the screen: {words()}")
@@ -14250,7 +14261,7 @@ STEPS = [
     group("space-pin", OPENED, A_SPACE),
     ("space-pin", "on a phone with a lock, after Sblocca and the PIN the list is open where it was, at its end, with the space open in sight; who goes Home instead has the Home", space_pin),
     group("collections", OPENED),
-    ("collections-off", "on a new phone Raggruppa in raccolte is off, in Elenco delle app, and the list is as it was", collections_off),
+    ("collections-off", "on a new phone Raccolte is not chosen, in Elenco delle app, and the list is as it was", collections_off),
     ("collections-on", "turned on it is saved, and the list is in collections: the most used first, the calls and the tools with their apps, each named", collections_on),
     ("collection-new", "an app that somebody puts on the phone is in Nuove, which is not there with myGlass alone, and myGlass is not in it", collection_new),
     ("collection-open", "held between its apps a collection opens over the list, its apps open from there, and the way back and a touch outside close it", collection_open),
@@ -14261,7 +14272,7 @@ STEPS = [
     ("a-to-z-letters", "a finger on the letters at the edge goes to the last ones and back to the first", a_to_z_letters),
     ("a-to-z-web", "the list from A to Z has not the row that asks the web: it comes with words in the field, and goes with them", a_to_z_web),
     ("collection-twice", "two quick touches on the small icons of a collection open it, and two beside it close it: the second opens no app", collection_twice),
-    ("collections-again", "turned off again, the list is the one of all the apps", collections_again),
+    ("collections-again", "turned off again with Griglia, the list is the one of all the apps", collections_again),
     group("published", FROM_PUBLISHED),
     ("published-home", "this version put over the published one opens on the same Home, with nothing of the first time", published_home),
     ("published-settings", "all that the published version had saved is there with the same values once this one has written it again", published_settings),
