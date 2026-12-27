@@ -1,0 +1,114 @@
+home
+     94 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     14 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     25 s  own-entry
+     26 s  own-entry-home
+     16 s  theme-light
+     13 s  theme-dark
+     14 s  theme-monokai
+     22 s  widget-ready
+     20 s  widget-made
+     18 s  restart
+     22 s  update
+     28 s  widget-edge
+     41 s  theme-import
+     37 s  theme-delete
+     36 s  licenses
+     47 s  measures
+     47 s  menu-moves
+     79 s  widget-bare
+     44 s  widget-glass
+     45 s  widget-ground
+      3 s  the logs, at the end
+    622 s  all of home: 578 s before the 1200 s after which no other check starts
+
+look
+     62 s  before this script: the emulator made and started
+     52 s  before its checks, the release installs
+     11 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     23 s  before its checks, a widget of another app is put on the Home
+     34 s  look-shape
+     73 s  look-wallpaper
+     66 s  look-search
+     28 s  look-grid
+    150 s  look-copy
+     60 s  look-moved
+      3 s  the logs, at the end
+    500 s  all of look: 700 s before the 1200 s after which no other check starts
+
+shape-seen
+     71 s  before this script: the emulator made and started
+     51 s  before its checks, the release installs
+     14 s  before its checks, myGlass is started for the first time, and Aspetto closed
+    241 s  shape-seen
+    145 s  shape-looks
+     47 s  menu-list
+      5 s  the logs, at the end
+    502 s  all of shape-seen: 698 s before the 1200 s after which no other check starts
+
+folders-seen
+     65 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     11 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     90 s  folder-moves
+    226 s  folder-themes
+    174 s  menu-seen
+      2 s  the logs, at the end
+    529 s  all of folders-seen: 671 s before the 1200 s after which no other check starts
+
+resize-seen
+     82 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     13 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     25 s  before its checks, a widget of another app is put on the Home
+    277 s  resize-seen
+    182 s  edit-seen
+      5 s  the logs, at the end
+    527 s  all of resize-seen: 673 s before the 1200 s after which no other check starts
+
+space
+     60 s  before this script: the emulator made and started
+     49 s  before its checks, the release installs
+     11 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     13 s  before its checks, a private space is made from the shell, with the clock of the emulator in it, and started
+     33 s  space-list
+     32 s  space-menu
+     35 s  space-lock
+     31 s  space-unlock
+     75 s  space-collections
+     87 s  space-search
+      3 s  space-hidden
+     48 s  space-kept
+      3 s  the logs, at the end
+    422 s  all of space: 778 s before the 1200 s after which no other check starts
+
+space-pin
+     88 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     14 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     13 s  before its checks, a private space is made from the shell, with the clock of the emulator in it, and started
+    139 s  space-pin
+      5 s  the logs, at the end
+    197 s  all of space-pin: 1003 s before the 1200 s after which no other check starts
+
+collections
+     63 s  before this script: the emulator made and started
+     47 s  before its checks, the release installs
+     12 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     29 s  collections-off
+     33 s  collections-on
+     17 s  collection-new
+     64 s  collection-open
+     47 s  collection-menu
+     48 s  collection-over
+     33 s  collection-closes
+     26 s  a-to-z
+     29 s  a-to-z-letters
+     34 s  a-to-z-web
+     85 s  collection-twice
+     27 s  collections-again
+      3 s  the logs, at the end
+    535 s  all of collections: 665 s before the 1200 s after which no other check starts
+
+   2309 s  the whole run, from the start of the build to the publishing of this
