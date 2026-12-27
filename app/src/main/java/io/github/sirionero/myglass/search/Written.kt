@@ -426,6 +426,9 @@ private class Again(val repeat: Repeat) : Bit
 private class InPart(val part: Part) : Bit
 private object AllDay : Bit
 
+/** An hour written so that it can't be, «at 25:00»: what is written is not understood. */
+private object Wrong : Bit
+
 /** What some words say ([bits]), and the first word after them. Where they are not [strong] they are not enough by themselves. */
 private class Hit(val to: Int, val bits: List<Bit>, val strong: Boolean = true) {
     constructor(to: Int, bit: Bit, strong: Boolean = true) : this(to, listOf(bit), strong)
@@ -476,6 +479,7 @@ private class Heard {
             is Again -> if (every != null && every != bit.repeat) clash = true else every = bit.repeat
             is InPart -> partIs(bit.part)
             AllDay -> allDay = true
+            Wrong -> clash = true
         }
     }
 
@@ -555,6 +559,8 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
     private fun freeAfter(i: Int): Boolean {
         val after = t.getOrNull(i + 1) ?: return true
         if (after.plain == "per" && word(i + 2) == "cento") return false
+        // «16 gennaio 2027 ore 21»: «ore» says an hour, not how many
+        if (after.plain in HOUR_WORDS && t.getOrNull(i + 2)?.kind == Kind.Number) return true
         return when (after.kind) {
             Kind.Word -> if (after.spaced) after.plain !in UNIT_WORDS else after.plain in SUFFIXES
             Kind.Sign -> after.plain !in MONEY && after.plain !in MATH
@@ -919,7 +925,13 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
     // An hour: «alle 15», «alle 15:30», «15.30», «ore 15», «alle tre», «alle 8 e mezza», «at 3pm», «half past three», «a mezzogiorno».
     private fun time(i: Int): Hit? {
         val j = cue(i)
-        val c = clock(j ?: i, cued = j != null) ?: return null
+        val c = clock(j ?: i, cued = j != null)
+        if (c == null) {
+            val k = j ?: return null
+            val n = number(k) ?: return null
+            val g = n.groups
+            return if (n.signs == ":" && g[0].length <= 2 && g[1].length == 2 && clockOf(g[0], g[1]) == null) Hit(k + 1, Wrong) else null
+        }
         return Hit(c.next, AtTime(c.value), strong = j != null || c.formed)
     }
 
