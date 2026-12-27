@@ -40,8 +40,8 @@
   per ogni app che apre una mappa. Per l'impegno è dedotto dalla persona, che lo ha mostrato: la strada è la stessa (`Way`,
   `Searching.start`).
 - Sulla lastra le parti dei widget di serie entrano di 16 dp per lato (`Base.inset`), e quelle di «In riproduzione» e
-  dell'«Agenda» si tengono un margine loro: sulla stessa fila di celle, con la lastra, «MERCOLEDÌ» di Oggi comincia 7 dp più
-  in basso della copertina accanto (22,6 dp dall'alto della lastra contro 15,6); da nudi stanno sulla stessa riga (8,9 e
-  8,8 dp). La riga piccola di Oggi è di 13,5 dp sulla lastra come quella dei nuovi. La correzione intera, sulla lastra 8 dp
+  dell'«Agenda» si tengono un margine loro: sulla stessa fila di celle, con la lastra, «MERCOLEDÌ» di Oggi comincia 8 dp più
+  in basso della copertina accanto (le maiuscole a 23,6 dp dall'alto della lastra contro 15,6, misurate sulle foto); da nudi
+  stanno sulla stessa riga (9,1 e 7,6 dp, oggi dell'«Agenda» a 9,5). La riga piccola di Oggi è di 13,5 dp sulla lastra come quella dei nuovi. La correzione intera, sulla lastra 8 dp
   invece di 16 e le lettere di ogni parte ricalcolate, sposterebbe ogni widget, anche quelli fatti da chi lo usa: rimandata
   dopo la 0.8.0 (27 dicembre 2026). Nella 0.8.0 sono cambiati solo i dati di Oggi e di Mese (`3-date.json`, `5-month.json`).

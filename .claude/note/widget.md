@@ -76,8 +76,8 @@
   le cartelle vere e una Home salvata dalla 0.7.0. Un widget di serie che cambia ancora dopo un'altra Release lascia lì così
   quella di mezzo.
   - L'etichetta di Oggi e di Mese sta in cima (`y` 0.03), sulla riga della copertina di «In riproduzione» e di oggi
-    dell'«Agenda»: da nudi le loro lettere cominciano a circa 9 dp dall'alto tutti e quattro. Sulla lastra no, ancora 7 dp più in
-    basso: vedi i difetti noti.
+    dell'«Agenda»: da nudi le maiuscole di Oggi cominciano a circa 9 dp dall'alto, come oggi dell'«Agenda», e la copertina a
+    7,6. Sulla lastra no, 8 dp più in basso della copertina: vedi i difetti noti.
 - «In riproduzione» è una parte sola, `playing`, che si impagina da sé come un mese (`playing/`; il widget di serie è
   `10-playing.json`). `Playing.kt` (pura, con test) dice quale app si mostra, cosa fa un tocco e quali tasti rispondono;
   `PlayingLayout.kt` (pura, con test) dove sta ogni cosa, in dp; `Players.kt` è il solo che parla con Android; `Sight.kt` è quello
