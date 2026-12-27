@@ -48,6 +48,9 @@ internal sealed interface Asking {
     data object App : Asking
 }
 
+/** What is written among the places that are not to be offered any more ([Choices.quiet]) for the music apps: no group is so called. */
+private const val QUIET_PLAYERS = "Players"
+
 /** What there is to know of a source: how it is asked for, what it keeps, and whether it is [allowed]. They are all in [Search.source]. */
 internal class Source(val asking: Asking = Asking.Nobody, val memory: Memory? = null, val allowed: () -> Boolean = { true })
 
@@ -126,6 +129,11 @@ class Sources internal constructor(private val context: Context, private val sea
     }
 
     fun quiet(group: Group) = search.choices.change { it.copy(quiet = it.quiet + group.name) }
+
+    /** Whether the results may still offer to look in the music apps too: until somebody says not to, as of a place. */
+    val offersPlayers: Boolean get() = QUIET_PLAYERS !in choices.quiet
+
+    fun quietPlayers() = search.choices.change { it.copy(quiet = it.quiet + QUIET_PLAYERS) }
 
     /** Android may have been told something else while its own pages were open, and other apps may be here. */
     internal fun look() {
