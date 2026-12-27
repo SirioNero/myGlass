@@ -14100,18 +14100,31 @@ def dots_drawn():
 
 
 def dots_spoiled():
-    """A notification that nobody else can read takes nothing down: the process is the same, and the dots are there."""
-    before = running()
+    """A notification that nobody else can read takes nothing down: the process is the same, and the dots are there. It is behind
+    a crowd of its group, as in notes-spoiled: Android's own shade would fall for it, and cover everything. If it does, that is
+    what this says."""
+    # Of the crowd the first stands for the others.
+    crowd = FRIEND_COUNTS + len(CROWD_IS) - 1
+    writes("crowd", FRIEND_HAS | CROWD_IS)
+    if not dots_seen(crowd):
+        raise Unseen(f"with the crowd the friend does not say {crowd}. On the screen: {words()}")
+    before, begun = running(), clock()
     try:
-        writes("poison", FRIEND_HAS | {POISON_IS})
+        writes("poison", FRIEND_HAS | CROWD_IS | {POISON_IS})
         time.sleep(3)
         home()
         if running() != before:
             raise Wrong(f"with it there the process of myGlass went from {before} to {running() or 'none'}")
-        if not on_screen(lambda: any(find(with_dots("Friend", count)) for count in (FRIEND_COUNTS, FRIEND_COUNTS + 1)), 20):
-            raise Wrong(f"with it there the friend has no dot. On the screen: {words()}")
+        if not on_screen(lambda: any(find(with_dots("Friend", count)) for count in (crowd, crowd + 1)), 20):
+            raise Unseen(f"with it there the friend does not say {crowd}. On the screen: {words()}")
+    except Unseen as error:
+        shade = crashed("com.android.systemui", begun)
+        raise Unseen(f"Android's own shade fell for it: {shade}. {error}") if shade else error
     finally:
         adb("shell", "am", "broadcast", "-f", "32", "-n", f"{FRIENDLY}/.Writer", "--es", "writes", "cure")
+    if not until(lambda: not (CROWD_IS | {POISON_IS}) & noticed(FRIENDLY), 25) or not dots_seen(FRIEND_COUNTS):
+        raise Wrong(f"the crowd gone, the friend does not say {FRIEND_COUNTS} again. On the screen: {words()}")
+    return f"{crowd} with the crowd, the same with it there"
 
 
 def dots_off():
