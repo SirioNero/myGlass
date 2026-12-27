@@ -43,30 +43,47 @@
   cominciato «Fino a domenica 27» se l'ultimo giorno è entro sei, se no tutto il tratto; uno che finisce il giorno dopo
   «31 dicembre, dalle 22:00». Ore come il telefono, 24 o 12 («4:30 – 5:15 PM»).
 - I testi sono in `values/` e `values-it/` (`events_*`) come a metà frase, «oggi», «fino alle %1$s»: dove una frase comincia
-  la prima lettera diventa maiuscola (`first`). I nomi di giorni e mesi sono nella lingua di quei testi, italiano dove sono
-  italiani e se no inglese (`eventWords` in `Calendar.kt`), mai mescolati. Letto ad alta voce le ore sono «dalle 20:30 alle
+  la prima lettera diventa maiuscola (`first`). I nomi di giorni e mesi sono nella lingua di quei testi, che lo dice il loro
+  file (`events_language`, letto da `eventWords` in `Calendar.kt`), mai mescolati: non la prima lingua del telefono, che con
+  tedesco e poi italiano è il tedesco mentre Android dà i testi di `values-it` («Domani · Monday 28 December»). Letto ad alta voce le ore sono «dalle 20:30 alle
   23:00» (`spoken`). Di uno che si ripete il luogo comincia con «Ogni settimana · » (`place`).
-- La linea accanto a un impegno ha il colore del suo calendario (`DISPLAY_COLOR`), passato da `standingOut` contro il vetro
-  su cui si legge, 3:1 (`line`): si calcola quando arrivano, mai disegnando. Le scritte sono sempre inchiostro.
+- La linea accanto a un impegno ha il colore del suo calendario (`DISPLAY_COLOR`), passato da `standingOut` contro il fondo
+  su cui si legge, 3:1 (`line`): si calcola quando arrivano, mai disegnando. Nella ricerca è il più forte che può avere,
+  l'inchiostro al 14% sotto il dito sopra il vetro dei risultati (`lineGround` in `Days.kt`), e così stacca anche dal fondo
+  di Vai, dove sta la prima scheda, e dal vetro da solo. Contro la sola tinta del vetro (`floating`, senza la foto sotto) stava
+  a 2:1 proprio lì e sui vetri scuri, e una linea scura sull'ardesia sembrava sporca (`EventLineTest`). Il widget passa il
+  fondo che ha davvero. Le scritte sono sempre inchiostro.
 
 ## Nella ricerca
 
 - `Group.Events`, titolo «Impegni», tra le persone e la casa; in `slow`, da due lettere. Lo tiene `Planner.kt` (una
   `Memory` come i contatti): si legge quando qualcuno scrive e la fonte è accesa, da un anno fa a un anno avanti, e se ne va
   un minuto dopo la ricerca. Mentre lo tiene ascolta il calendario: un secondo dopo un cambio rilegge, e chi ha i risultati
-  sullo schermo li rifà (`ready`). **Spenta, o senza permesso, del calendario non si chiede niente, nemmeno all'avvio**
+  sullo schermo li rifà (`ready`), solo se quello che ha letto non è quello che aveva dato (`Diary.sameAs`): Android avvisa
+  per ogni sua scrittura, anche per un promemoria che suona o il colore di un calendario, e ogni volta ripartirebbero tutte
+  le fonti lente, con quella che tarda in fondo. **Spenta, o senza permesso, del calendario non si chiede niente, nemmeno all'avvio**
   (`SearchEventsTest`).
 - Si trovano per le parole del titolo e del luogo (`Diary.find` in `Days.kt`, puro, con le regole di `Names.kt` e
   `Find.kt`), mai per la descrizione né per gli invitati, che non si leggono nemmeno. Solo alcune parole chiedono un tempo
   (`whenIn`, scritte intere, in italiano o in inglese): «impegni», «agenda», «appuntamenti» danno i prossimi, ognuno col suo
   giorno; «oggi», «domani», «dopodomani» e i giorni della settimana quelli di quel giorno, sotto il suo nome («Domani ·
-  giovedì 24 dicembre») e senza ripeterlo; un giorno vuoto dice «Niente in programma». A chi le scrive con la fonte spenta
-  si propongono per primi gli impegni (`offers`); se no vengono dopo le altre proposte.
+  giovedì 24 dicembre») e senza ripeterlo; un giorno vuoto dice «Niente in programma», ma solo se il calendario si è letto:
+  di uno che non si legge (un errore, un cursore che non c'è) non si sa niente, e la sezione non c'è, come a fonte spenta
+  (`Diary.read`). A chi le scrive con la fonte spenta
+  si propongono per primi gli impegni (`offers`); se no vengono dopo le altre proposte. Per un giorno non si cercano app da
+  scaricare, come per un conto (`dayAsked` in `Search.slow`): «domani» trovava «Domain Blocker», sotto la scheda o, con gli
+  impegni spenti, come prima riga, quella di Vai. Per «impegni», «agenda», «appuntamenti» sì: lì un'app di calendari può servire.
 - Tre righe, poi «Mostra altri», ma i passati solo se di prossimi non ce n'è (`few`, con `coming`).
 - Il primo è una scheda (`EventCard.kt`, il pezzo 8 del design): titolo, quando in grande (in `soft` se è passato), il luogo
-  con la freccia che lo apre sulla mappa del telefono (`placeWay`: `geo:0,0?q=` con le sole parole del calendario). Il
-  posto della freccia c'è dal primo fotogramma, anche prima di sapere quale mappa la apre: non si sposta niente. Gli altri
-  sono righe, col luogo in fondo solo se la parola è solo lì. Vai apre il primo nel calendario (`Found.byGo`), mai la
+  con la freccia che lo apre sulla mappa del telefono (`placeWay`: `geo:0,0?q=` con le sole parole del calendario), in una
+  riga alta 40 dp (`PLACE_ROW`). Di uno che si ripete senza luogo, come un compleanno, «Ogni anno» sta nella stessa riga, e
+  non attaccato alle ore: a caratteri normali una scheda è alta 71 dp senza terza riga e 107 con lei. Il
+  posto della freccia, largo e alto quanto lei, c'è dal primo fotogramma, anche prima di sapere quale mappa la apre, e resta
+  vuoto dove il telefono non ne ha: quando arriva il luogo non perde larghezza, e coi caratteri grandi non va su un'altra riga
+  (la scheda crescerebbe, e quello che sta sotto scenderebbe un momento dopo essere comparso). Gli altri
+  sono righe, col luogo in fondo solo se la parola è solo lì. La linea sta dove le altre righe hanno il segno, all'inizio: a
+  destra dove si scrive da destra (arabo, ebraico, «Forza layout da destra a sinistra»), perché la riga si gira da sé e quello
+  che si disegna no (`stroke`). Vai apre il primo nel calendario (`Found.byGo`), mai la
   freccia: quella la apre solo un dito. TalkBack legge la scheda in una frase, con l'azione «Apri nel calendario».
   Scheda e righe valgono un tocco come le altre righe, mezzo secondo dopo che sono arrivate dove sono (`Arrivals`, `ricerca.md`):
   sono una fonte lenta, e arrivando tardi, o spinte giù da chi arriva in tempo dopo un cambio del calendario, possono finire

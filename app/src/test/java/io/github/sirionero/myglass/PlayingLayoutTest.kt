@@ -7,8 +7,10 @@ import io.github.sirionero.myglass.home.nameScale
 import io.github.sirionero.myglass.playing.Art
 import io.github.sirionero.myglass.playing.Key
 import io.github.sirionero.myglass.playing.Keys
+import io.github.sirionero.myglass.playing.Lit
 import io.github.sirionero.myglass.playing.PlayingLayout
 import io.github.sirionero.myglass.playing.PlayingLayout.Form
+import io.github.sirionero.myglass.playing.Words
 import io.github.sirionero.myglass.playing.Written
 import io.github.sirionero.myglass.widget.Base
 import io.github.sirionero.myglass.widget.Ground
@@ -17,6 +19,7 @@ import io.github.sirionero.myglass.widget.PartKind
 import io.github.sirionero.myglass.widget.Stand
 import io.github.sirionero.myglass.widget.playing
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -134,6 +137,46 @@ class PlayingLayoutTest {
     }
 
     @Test
+    fun `a song without a cover has its words beside the icon of its app, and the rest where it is`() {
+        fun PlayingLayout.bare(title: Int) = write(Art.Icon, Keys.Bare, label = true, takes(title), takes(1))
+        // The icon and sixteen more, and on to the end; as high as they are beside a cover, and over the same keys.
+        val nude = PlayingLayout(345f, 199f, 215f / 183f)
+        for (layout in listOf(wide, nude)) {
+            assertEquals(80f..layout.wide, layout.across(Keys.Bare))
+            for (title in 1..3) assertEquals(layout.song(title), layout.bare(title))
+            assertEquals(layout.keys(Keys.All), layout.keys(Keys.Bare))
+        }
+        // Two cells by two on a pane, and three by two on the wallpaper: only the key is elsewhere, in line with the icon as when nothing plays.
+        for (layout in listOf(tall, PlayingLayout(251.6f, 199f, 215f / 183f))) {
+            assertEquals(Form.Tall, layout.form)
+            assertEquals(layout.across(Keys.All), layout.across(Keys.Bare))
+            for (title in 1..2) assertEquals(layout.song(title), layout.bare(title))
+            assertEquals(Offset(layout.wide - 13f, 32f), layout.keys(Keys.Bare).single().centre)
+            assertEquals(layout.keys(Keys.Play), layout.keys(Keys.Bare))
+        }
+        // A strip of any length, a large one and the cover alone are as they are with one.
+        for (layout in listOf(strip, PlayingLayout(235.6f, 69f), PlayingLayout(142f, 69f), PlayingLayout(235.6f, 298f), PlayingLayout(48f, 69f))) {
+            assertEquals("${layout.form}", layout.across(Keys.All), layout.across(Keys.Bare))
+            assertEquals("${layout.form}", layout.song(title = 2), layout.bare(title = 2))
+            assertEquals("${layout.form}", layout.keys(Keys.All), layout.keys(Keys.Bare))
+        }
+    }
+
+    @Test
+    fun `what is in the same place with a cover and without doesn't fade into itself`() {
+        val words = Words("Player", "A light left on", "Velvet Quartet", Art.Icon, Keys.All)
+        val keys = Lit(Keys.All, setOf(Key.Play), plays = true)
+        // The words of a wide one go elsewhere, and so does the key of a tall one.
+        for ((layout, still) in listOf(wide to (false to true), tall to (true to false), strip to (true to true), PlayingLayout(329f, 298f) to (true to true))) {
+            assertEquals("${layout.form}: the words", still.first, words.same(words.copy(which = Keys.Bare), layout))
+            assertEquals("${layout.form}: the keys", still.second, keys.same(keys.copy(which = Keys.Bare), layout))
+            // Something else is written there, or another sign.
+            for (other in listOf(words.copy(title = "The last tram"), words.copy(label = null), words.copy(under = null))) assertFalse(words.same(other, layout))
+            for (other in listOf(keys.copy(plays = false), keys.copy(lit = emptySet()))) assertFalse(keys.same(other, layout))
+        }
+    }
+
+    @Test
     fun `without a song the icon is in its corner, the key in the other, and the words under them, however wide it is`() {
         val large = PlayingLayout(329f, 298f)
         for (layout in listOf(wide, tall, large)) {
@@ -146,13 +189,14 @@ class PlayingLayoutTest {
             close("${layout.form}: its last line", layout.high - 3.6f, says.under)
             close("${layout.form}: and the one over it", layout.high - 24.1f, says.title)
         }
-        // A song without a cover has everything where it will be when that comes.
+        // One whose cover may still come has everything where it will be then.
         assertEquals(wide.song(title = 2), wide.write(Art.Icon, Keys.All, label = true, takes(2), takes(1)))
         assertEquals(large.song(title = 2), large.write(Art.Icon, Keys.All, label = true, takes(2), takes(1)))
-        // Where it is too low for the words to be under the icon, they stay beside it.
+        // Where it is too low for the words to be under the icon they are beside it, and the key is where that of a song is.
         val low = PlayingLayout(329f, 100f)
         assertEquals(Form.Wide, low.form)
-        assertEquals(116f..329f, low.across(Keys.Play))
+        for (which in listOf(Keys.Bare, Keys.Play, Keys.None)) assertEquals("$which", 80f..329f, low.across(which))
+        assertEquals(low.keys(Keys.All)[1], low.keys(Keys.Play).single())
     }
 
     @Test
@@ -201,11 +245,11 @@ class PlayingLayoutTest {
 
     @Test
     fun `a finger has forty-eight of each key, and of two that are near the nearest`() {
-        for (layout in listOf(wide, tall, strip, PlayingLayout(329f, 298f))) for (key in layout.keys(Keys.All)) {
-            assertEquals(key.key, layout.key(key.centre, Keys.All))
+        for (layout in listOf(wide, tall, strip, PlayingLayout(329f, 298f))) for (which in listOf(Keys.All, Keys.Bare)) for (key in layout.keys(which)) {
+            assertEquals(key.key, layout.key(key.centre, which))
             assertEquals("what is not there has no answer", null, layout.key(key.centre, Keys.None))
-            for (way in listOf(Offset(0f, 23.9f), Offset(0f, -23.9f))) assertEquals(key.key, layout.key(key.centre + way, Keys.All))
-            assertNull(layout.key(key.centre + Offset(0f, -24.5f), Keys.All))
+            for (way in listOf(Offset(0f, 23.9f), Offset(0f, -23.9f))) assertEquals(key.key, layout.key(key.centre + way, which))
+            assertNull(layout.key(key.centre + Offset(0f, -24.5f), which))
         }
         val (before, play, after) = wide.keys(Keys.All)
         assertEquals(Key.Before, wide.key(before.centre + Offset(23f, 0f), Keys.All))
@@ -241,10 +285,10 @@ class PlayingLayoutTest {
             layout.icon.inside("the icon")
             sure(layout.icon.width <= layout.cover.width + 0.01f) { "${where()}: ${layout.icon} on ${layout.cover}" }
             sure(layout.cover.width >= minOf(w, h, 48) - 0.01f) { "${where()}: ${layout.cover}" }
-            // A song, with its cover or without; the app that can go on; and what there is to say where there is neither.
-            for ((which, arts) in listOf(Keys.All to listOf(Art.Cover, Art.Icon), Keys.Play to listOf(Art.Icon), Keys.None to listOf(Art.Note))) {
+            // A song, with its cover, before it comes, or without any; the app that can go on; and what there is to say where there is neither.
+            for ((which, arts) in listOf(Keys.All to Art.entries, Keys.Bare to listOf(Art.Icon, Art.Note), Keys.Play to listOf(Art.Icon), Keys.None to listOf(Art.Note))) {
                 val keys = layout.keys(which)
-                // There is a cover only with a song.
+                // There is a cover only with a song that has one.
                 val face = if (which == Keys.All) layout.cover else layout.icon
                 for (key in keys) {
                     // A sign is narrower than its square.
@@ -255,7 +299,7 @@ class PlayingLayoutTest {
                 val across = layout.across(which) ?: continue
                 sure(across.endInclusive <= w + 0.01f && across.endInclusive - across.start >= 72f) { "${where()}: $across" }
                 for (art in arts) for (title in 1..4) for (under in 0..5) {
-                    val said = layout.write(art, which, label = which == Keys.All, takes(title), takes(under))
+                    val said = layout.write(art, which, label = which.song, takes(title), takes(under))
                     sure(said.titles in 1..title && said.unders in 0..under) { "${where()}: $said" }
                     val lines = said.lines(times)
                     val box = when (art) {
@@ -307,8 +351,14 @@ class PlayingLayoutTest {
                 for (line in said.copy(label = null).lines(times)) assertTrue("${layout.form}: $line of $words", line.start >= words.top - 0.1f && line.endInclusive <= words.bottom + 0.1f)
             }
             assertEquals(layout.form == Form.Wide, grounds.label != null)
-            for (key in layout.keys(Keys.All)) assertTrue(grounds.signs.first().contains(key.centre))
-            assertTrue("the cover is none of it", !words.overlaps(layout.cover) && !grounds.signs.first().overlaps(layout.cover))
+            for (which in listOf(Keys.All, Keys.Bare)) {
+                val across = checkNotNull(layout.across(which))
+                for (place in listOfNotNull(words, grounds.label)) assertTrue("${layout.form}, $which: $across of $place", across.start >= place.left && across.endInclusive <= place.right)
+                for (key in layout.keys(which)) assertTrue("${layout.form}, $which", grounds.signs.any { it.contains(key.centre) })
+            }
+            // Behind a cover it is only where the words go without one, from right beside the icon.
+            if (layout.form == Form.Wide) assertEquals(80f, words.left, 0.01f) else assertFalse(words.overlaps(layout.cover))
+            assertFalse("the keys are never on it", grounds.signs.first().overlaps(layout.cover))
             // And what there is without a song, which in some is somewhere else: what is not allowed, the name of an app, its key and a note.
             val room = checkNotNull(layout.across(Keys.None)).run { endInclusive - start }
             val (one, four) = if (room >= 208f * times) 1 to 2 else 2 to 4
@@ -332,9 +382,9 @@ class PlayingLayoutTest {
             for (which in Keys.entries) {
                 val across = layout.across(which) ?: continue
                 val roomy = checkNotNull(layout.across(Keys.None)).run { endInclusive - start } >= 208f * times
-                val (one, four) = if (which == Keys.All) 3 to 1 else if (roomy) 1 to 2 else 2 to 4
+                val (one, four) = if (which.song) 3 to 1 else if (roomy) 1 to 2 else 2 to 4
                 for (title in 1..one) for (under in 0..four) {
-                    val said = layout.write(if (which == Keys.All) Art.Cover else Art.Note, which, label = which == Keys.All, takes(title), takes(under)).copy(label = null)
+                    val said = layout.write(if (which == Keys.All) Art.Cover else Art.Note, which, label = which.song, takes(title), takes(under)).copy(label = null)
                     val lines = said.lines(times)
                     val box = Rect(across.start, lines.minOf { it.start }, across.endInclusive, lines.maxOf { it.endInclusive })
                     sure(looked.any { it.left <= box.left && it.top <= box.top + 0.1f && it.right >= box.right && it.bottom >= box.bottom - 0.1f }) {

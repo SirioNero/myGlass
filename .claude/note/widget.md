@@ -93,8 +93,10 @@
     dissolvenze si leggono dove si disegna (`Turning.turn`). Un widget con quella parte sola non segue l'ora. Si ascolta finché
     qualcuno guarda `Players.now`: con la Home fuori vista myGlass si stacca da tutto (`playing-still`).
   - Di copertine se ne tiene una, quadrata, grande quanto il posto più grande in cui si vede e al più 512 px (`coverSide`, `held`).
-    Resta mentre la Home non si vede, o al ritorno lampeggerebbe. Molte app dicono prima il titolo e poi la copertina: per la
-    canzone dopo della stessa app quella di prima resta al più sette decimi di secondo (`coverStays`).
+    Resta mentre la Home non si vede, o al ritorno lampeggerebbe. Molte app dicono prima il titolo e poi la copertina: per sette
+    decimi di secondo (`COVER_WAITS`; `awaiting` in `Playing.kt`, pura) una canzone senza la sua sta dove starebbe con lei, con quella
+    di prima se l'app è la stessa e se no con l'icona, o le scritte si sposterebbero quando arriva. Non dopo una canzone della
+    stessa app che non ne aveva: con un'app che non ne dà mai andrebbero e verrebbero a ogni canzone, e a ogni ritorno sulla Home.
   - Android dice cosa suona solo a chi ha l'accesso alle notifiche. È lo stesso della ricerca, e lì c'è perché questo widget non ne
     legge nessuna (`ricerca-messaggi.md`). Si chiede quando un widget così arriva sulla Home, dalla pagina Widget o dall'editor, e
     a un tocco quando manca (`HomeState.allowing`); mai da soli, e mai all'avvio.
@@ -106,12 +108,16 @@
     fotogramma, o si rifarebbero di continuo mentre una si scioglie nell'altra e mentre un tasto cede.
   - Una canzone ha le tre forme del disegno, più la copertina sola dove non c'è posto per altro. Senza una canzone una copertina non
     c'è, e accanto al suo posto vuoto le scritte sarebbero lontane dall'icona: dove non è una striscia si impagina come la forma alta,
-    icona in un angolo, tasto nell'altro, scritte in basso. Con una canzone senza copertina no: arriva un momento dopo.
+    icona in un angolo, tasto nell'altro, scritte in basso. Una canzone senza copertina (`Keys.Bare`) tiene la sua forma: nella larga
+    le scritte cominciano accanto all'icona e arrivano in fondo, alle stesse altezze e sopra gli stessi tasti, nell'alta il tasto è a
+    metà dell'icona, e la striscia, la grande e la copertina sola non cambiano. Quello che lì non cambia posto non si scioglie in se
+    stesso (`Words.same`, `Lit.same`): a metà si vedrebbe meno.
   - Il margine se lo tiene lei (`Base.playing` in `PlayingPart.kt`): 16 dp dentro una lastra, 8 dentro il riquadro dove non ce n'è, in
     riga con le icone. Una lastra che arriva da sola sposta già le parti (`Base.inset`), un vetro che è del widget no, nemmeno quando
     sopra una foto è fatto del velo della Home (`Stand.came` e `inset` zero): senza guardare tutti e due la copertina toccava il bordo.
-  - La lastra e la tinta (`stands`) si decidono su tutto lo sfondo dove può scrivere, con una canzone e senza (`grounds`), non su
-    quello che suona adesso: a ogni canzone cambierebbero. L'etichetta col nome dell'app è una scritta nell'accento come le altre.
+  - La lastra e la tinta (`stands`) si decidono su tutto lo sfondo dove può scrivere, con una canzone e senza (`grounds`), anche dove
+    di solito c'è la copertina, e non su quello che suona adesso: a ogni canzone cambierebbero. L'etichetta col nome dell'app è una
+    scritta nell'accento come le altre.
     Ha segni in più dopo quelli di tutte le parti (`MORE_MARKS`, `WidgetSpec.label`).
   - Un tasto prende 48 dp, anche un po' fuori dalla sua parte, ma non dentro un'altra che ha un tocco suo. Uno che l'app non dà resta
     al suo posto al 30% e non fa niente: non apre nemmeno l'app, che è quello che fa un tocco accanto ai tasti.

@@ -84,7 +84,8 @@
     menu, sotto Chiaro sopra la foto scura e sotto Scuro (`playing-menu-light-dark`, `playing-menu-dark`), quello che dice
     in sei misure (`playing-says-*`), la domanda com'è e dopo un no (`playing-question*`), parole lunghissime e arabe, una
     canzone che prende il posto di un'altra (`playing-turns-1…4`), le altre misure (`playing-more*`, `playing-wide-*`), i
-    caratteri e lo schermo più grandi (`playing-large-*`), la pagina Widget e l'editor.
+    caratteri e lo schermo più grandi (`playing-large-*`, con la domanda dopo un no e la fine di quello che dice, che lì scorre), la
+    pagina Widget e l'editor.
   - `agenda`: il widget degli impegni, che nel debug legge il calendario dell'emulatore (il sì l'ha dato l'installazione,
     `-g`): la shell ci mette quelli del pezzo 4 di `design-0.8.md` (`events_are`: `birthday`, `coffee` e `long`), alle 9:41 di
     mercoledì 23 dicembre 2026 a Roma. Com'è disegnato sopra la foto scurita (`agenda-drawn*`), «Niente in programma» e il
@@ -185,7 +186,8 @@
   Android 15 su una macchina lenta (724 s) e 7 e mezzo con la 17. Con gli impegni (corse del 27 dicembre su
   `feature/agenda`): `events` da 5 a 7 minuti con Android 15 (308-427 s) e 4 e mezzo con la 17 (273 s), `events-more` 4
   (242-257 s, e 248 con la 17), `events-seen` da 8 a 12 con Android 15 (494-712 s, quasi tutti di `events-themes`) e 7 e
-  mezzo con la 17 (445 s). Su una macchina lenta un gruppo dura anche un quarto di
+  mezzo con la 17 (445 s). Col widget degli impegni (corse del 27 dicembre su `feature/agenda-widget`): `agenda` 4 (225-239
+  s con Android 15, 255 con la 17), `agenda-more` 7 (397-419 s, e 441 con la 17). Su una macchina lenta un gruppo dura anche un quarto di
   più (una volta `look` 12 minuti e mezzo, dove ne voleva 10). Uno dopo l'altro gli stessi controlli vorrebbero quasi
   quattro ore.
   Dal 27 dicembre 2026 `search`, `sources-seen` e `house-trust` sono divisi in due, perché passavano i 12 minuti (`search` fino

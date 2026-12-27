@@ -8595,6 +8595,27 @@ def playing_keys():
         raise Wrong("the app opened from what plays is counted among those opened more")
 
 
+def playing_alone():
+    """Somebody had the search look among the notifications, and then took the access back on Android's page: the switch is off, and in the
+    file the choice is still on. Asked for again by the widget, the access is for what plays alone: the choice is off in the file
+    too, and Android brings myGlass no notification."""
+    friend_plays("song")
+    adb("shell", "cmd", "notification", "disallow_listener", LISTENS)
+    looks_in(groups={"Notices": True})
+    shows_playing(NOT_ALLOWED, "with the access taken back")
+    go(lambda: tap(NOT_ALLOWED), MAY_I, GO_ON, fault=Wrong)
+    let_in(lambda: tap(GO_ON), "playing-alone-android")
+    back_from_android()
+    shows_playing(plays(TRAIN), "allowed again on Android's page,")
+    if looks() != {"Notices": False}:
+        raise Wrong(f"allowed for the widget, the search had wanted the notifications and may have them again: what is saved is {looks()}")
+    # Android has them brought at once to who is let in, and it is myGlass that says no.
+    until(lambda: not listening(), 30)
+    time.sleep(5)
+    if listening():
+        raise Wrong("allowed for the widget, Android brings the notifications to myGlass, for a search that was off")
+
+
 def playing_last():
     """The app that played is closed, and its session is gone: the widget says that nothing plays, and which app it was, with what
     Android tells of the keys of the headphones. A finger on its key, and nothing else, has it go on."""
@@ -8884,7 +8905,8 @@ def events_asked():
     else:
         raise Wrong(f"touched, the row did not bring Android's question again. In front: {front()}. On the screen: {words()}")
     touch("swipe", *centre(yes()[0]) * 2, 60)
-    title = lambda: said_as(r"Domani · \w+ \d+ \w+")
+    # Its spaces are of the kind that no line breaks at, but the one after the dot.
+    title = lambda: said_as(r"Domani\s· \w+\s\d+\s\w+")
     if not on_screen(lambda: title() and event_said(DENTIST) and event_said(EVE), 30):
         raise Wrong(f"Android said yes, and tomorrow is not found under its name with {DENTIST} and {EVE}. On the screen: {words()}")
     picture("events-asked-tomorrow")
@@ -9115,7 +9137,7 @@ def events_taken_back():
     was = running()
     restart(lambda: adb("shell", f"pm revoke {APP} android.permission.READ_CALENDAR"))
     look_for("domani", TRY_EVENTS, within=30)
-    if said_as(r"Domani · .+") or event_said(DENTIST) or event_said(EVE):
+    if said_as(r"Domani\s· .+") or event_said(DENTIST) or event_said(EVE):
         raise Wrong(f"with the calendar taken back an event is still found. On the screen: {words()}")
     picture("events-taken-back-offer")
     where_to_look()
@@ -9127,24 +9149,41 @@ def events_taken_back():
     return f"myGlass was {was}, then {running()}"
 
 
-# Where the pictures of the events are taken: the themes and grounds of the others, Monokai too, and letters twice as large.
+# Where the pictures of the events are taken: the themes and grounds of the others, Monokai too, laid out from the right, and letters
+# twice as large.
+FROM_THE_RIGHT = "right-to-left"
 EVENTS_ON = (("light", "light", None, 1.0), ("dark", "dark", None, 1.0), (PAPER, PAPER, None, 1.0), ("monokai", "monokai", None, 1.0),
-             ("light-on-a-dark-photo", "light", "night.png", 1.0), ("letters-200", "light", "night.png", 2.0))
+             ("light-on-a-dark-photo", "light", "night.png", 1.0), (FROM_THE_RIGHT, "light", "night.png", 1.0),
+             ("letters-200", "light", "night.png", 2.0))
 # And what else is looked for in some of them: one that repeats, one of more days, one that is going on.
 EVENTS_TOO = {"light": ("tennis", "oggi"), "dark": ("ferie",), "monokai": ("tennis",), "light-on-a-dark-photo": ("ferie",), "letters-200": ("tennis",)}
+
+
+def right_to_left(on):
+    """Android lays every app out from the right, as for Arabic or Hebrew («Forza layout da destra a sinistra», debug.force_rtl), or
+    no longer. An app takes it with its languages: myGlass is given Italian and English, and then Italian alone again, so that its
+    words stay Italian."""
+    adb("shell", f"setprop debug.force_rtl {'true' if on else 'false'}; settings put global debug.force_rtl {int(on)}")
+    adb("shell", f"cmd locale set-app-locales {APP} --user 0 --locales {'it-IT,en-US' if on else 'it-IT'}")
 
 
 def events_themes():
     """Pictures, to be looked at: the card of an event with the keyboard, which marks it for Go, and without; the events of tomorrow
     under its name, a card and a row; in some, the card of one that repeats, of one of more days, of one that is going on. On a light,
-    a dark and a white ground, in Monokai, with the light theme over a dark photo, and there with letters twice as large."""
+    a dark and a white ground, in Monokai, with the light theme over a dark photo, and there laid out from the right, where the line
+    of the calendar is to be on the right too, and with letters twice as large. From the right the arrow of the card is on its left:
+    where it is not, Android did not lay myGlass out so, and that was not seen."""
     put_photos()
     first, larger = settings(), "settings put system font_scale {}"
+    rtl, turned = False, None
     try:
         for name, id, behind, letters in EVENTS_ON:
             if letters > 1:
                 adb("shell", larger.format(letters))
                 time.sleep(3)
+            if (name == FROM_THE_RIGHT) != rtl:
+                rtl = not rtl
+                right_to_left(rtl)
             start_with({**first, "theme": id, "photo": behind})
             look_for("dentista", IN_EVENTS, within=30, read=False)
             field = find("dentista")
@@ -9152,15 +9191,24 @@ def events_themes():
             picture(f"events-themes-{name}-typed")
             begin_to_scroll(field)
             picture(f"events-themes-{name}-card")
+            if rtl:
+                on_screen(lambda: way_to(DENTIST_AT), 20)
+                card, arrow = event_said(DENTIST), way_to(DENTIST_AT)
+                turned = (card and arrow and centre(arrow[1])[0] < centre(card[1])[0], card, arrow)
             for typed in ("domani", *EVENTS_TOO.get(name, ())):
                 look_for(typed, within=30)
-                on_screen(lambda: find(IN_EVENTS) or said_as(r"(Oggi|Domani) · .+"), 20)
+                on_screen(lambda: find(IN_EVENTS) or said_as(r"(Oggi|Domani)\s· .+"), 20)
                 picture(f"events-themes-{name}-{typed}")
     finally:
+        if rtl:
+            right_to_left(False)
         adb("shell", larger.format(1.0))
         time.sleep(3)
         start_with(first)
         home()
+    if not turned or not turned[0]:
+        raise Unseen(f"with the layout forced from the right the arrow of the card is not on its left (card, arrow: {turned and turned[1:]})")
+    return f"from the right, the arrow of the card is on its left, at {turned[2][1]}, and the card at {turned[1][1]}"
 
 
 # The widget of the events, «Agenda» (impegni.md, widget.md). On a new phone nobody has let myGlass read the calendar: its question
@@ -16783,6 +16831,7 @@ STEPS = [
     ("playing-asked", "the widget of what plays asks at once whether it may know that; with Non ora it says what is missing, and after a no on Android's page the question says what can be done", playing_asked),
     ("playing-allowed", "allowed there it has the song, who plays it and the cover, and Android brings myGlass no notification for that", playing_allowed),
     ("playing-keys", "its keys ask the app that plays, and it changes when the app does; beside them the app opens, and is not counted", playing_keys),
+    ("playing-alone", "allowed again for the widget, a search that had looked among the notifications stays off, and Android brings none", playing_alone),
     ("playing-last", "with the app closed it says which one it was, and only a finger on its key has that go on", playing_last),
     ("playing-spoiled", "a song with no title, one of ten thousand letters, an enormous cover, an address in the place of one and what can't be read take nothing down", playing_spoiled),
     ("playing-still", "a song that says all the time where it is has nothing drawn again, and away from the Home nothing is followed", playing_still),
@@ -16821,7 +16870,7 @@ STEPS = [
     ("events-taken-back", "Android takes the calendar back while events are found: myGlass is there again, finds the rest, offers to look there, and says that it is not allowed; allowed again, it finds them", events_taken_back),
     ("events-more-quiet", "nor is anything of the events there after thousands of them, a long one, and the calendar taken back", events_quiet),
     group("events-seen", OPENED, A_MAP, AN_AGENDA),
-    ("events-themes", "pictures of the card and the rows of the events, light, dark, on white panels, in Monokai and over a dark photo, there with letters twice as large too", events_themes),
+    ("events-themes", "pictures of the card and the rows of the events, light, dark, on white panels, in Monokai and over a dark photo, there laid out from the right and with letters twice as large too", events_themes),
     # The widget of the events: asked for when it is put on the Home, as a new phone does; then with the calendar allowed.
     group("agenda", OPENED, MY_EVENTS, A_CALENDAR),
     ("agenda-asked", "the widget of the events asks at once whether it may read the calendar; with Non ora it says what is missing, nothing is read, and a touch asks again", agenda_asked),

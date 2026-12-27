@@ -38,7 +38,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -69,6 +68,7 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -112,6 +112,9 @@ import io.github.sirionero.myglass.glass.drawEdge
 import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.glass.makeBackdrop
 import io.github.sirionero.myglass.glass.rememberPanePainter
+import io.github.sirionero.myglass.home.Tile
+import io.github.sirionero.myglass.home.on
+import io.github.sirionero.myglass.home.scenery
 import io.github.sirionero.myglass.home.standing
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.search.narrowHouse
@@ -140,13 +143,16 @@ import io.github.sirionero.myglass.widget.Measure
 import io.github.sirionero.myglass.widget.Part
 import io.github.sirionero.myglass.widget.PartAlign
 import io.github.sirionero.myglass.widget.PartKind
+import io.github.sirionero.myglass.widget.Placed
 import io.github.sirionero.myglass.widget.Stand
+import io.github.sirionero.myglass.widget.Standing
 import io.github.sirionero.myglass.widget.WidgetSpec
 import io.github.sirionero.myglass.widget.WidgetView
 import io.github.sirionero.myglass.widget.fill
 import io.github.sirionero.myglass.widget.measure
 import io.github.sirionero.myglass.widget.stands
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -181,8 +187,10 @@ fun LookScreen(settings: Settings, dark: Boolean, half: (Boolean?) -> Unit, fron
         compositingStrategy = CompositingStrategy.ModulateAlpha
     }
     DisposableEffect(Unit) { onDispose { half(null) } }
+    // Where the page lies, for what asks where on the screen it will be seen: it slides as it comes.
+    val placed = remember { Placed() }
     Box(pale.then(if (laying.targetState || searching) Modifier.clearAndSetSemantics { } else Modifier)) {
-        LookPage(page, dark, half, front, licenses, measures, { laying.targetState = true }, { searching = true }, close)
+        LookPage(page, dark, half, front, placed, licenses, measures, { laying.targetState = true }, { searching = true }, close)
     }
     AnimatedVisibility(laying, enter = EnterTransition.None, exit = ExitTransition.None) {
         Box(fades(going = 180)) { WallpaperEditor(settings, laying.targetState) { laying.targetState = false } }
@@ -194,7 +202,7 @@ fun LookScreen(settings: Settings, dark: Boolean, half: (Boolean?) -> Unit, fron
 }
 
 @Composable
-private fun LookPage(settings: Settings, dark: Boolean, half: (Boolean?) -> Unit, front: Front, licenses: () -> Unit, measures: () -> Unit, adjust: () -> Unit, search: () -> Unit, close: () -> Unit) = Page(stringResource(R.string.look), close) {
+private fun LookPage(settings: Settings, dark: Boolean, half: (Boolean?) -> Unit, front: Front, placed: Placed, licenses: () -> Unit, measures: () -> Unit, adjust: () -> Unit, search: () -> Unit, close: () -> Unit) = Page(stringResource(R.string.look), close, Modifier.onPlaced { placed.there = it }) {
     val context = LocalContext.current
     val app = context.myGlass
     val store = app.store
@@ -269,11 +277,14 @@ private fun LookPage(settings: Settings, dark: Boolean, half: (Boolean?) -> Unit
     }
 
     Block {
-        SwitchLine(stringResource(R.string.follow), stringResource(R.string.follow_detail), settings.follow) { on -> follow(on) }
-        // The half of the day whose theme is chosen: the whole page puts it on, to be seen as it will be, and the phone is
-        // told nothing of it.
-        if (settings.follow) Segments(listOf(stringResource(R.string.by_day), stringResource(R.string.by_night)), if (dark) 1 else 0) { shown ->
-            half((shown == 1).takeIf { it != phoneDark })
+        // One thing: the choice, and right under it what it has to show.
+        Column {
+            SwitchLine(stringResource(R.string.follow), stringResource(R.string.follow_detail), settings.follow) { on -> follow(on) }
+            // The half of the day whose theme is chosen: the whole page puts it on, to be seen as it will be, and the phone is
+            // told nothing of it.
+            if (settings.follow) Segments(listOf(stringResource(R.string.by_day), stringResource(R.string.by_night)), if (dark) 1 else 0) { shown ->
+                half((shown == 1).takeIf { it != phoneDark })
+            }
         }
     }
 
@@ -324,7 +335,7 @@ private fun LookPage(settings: Settings, dark: Boolean, half: (Boolean?) -> Unit
     GridFold(settings, front)
 
     Block(stringResource(R.string.accent)) {
-        AccentNow(front.live, front.stands.values.all { it.accented })
+        AccentNow(front, placed)
         // Deleted, it isn't among them any more, and is still on screen until the next one is ready.
         val plain = themes.firstOrNull { it.id == id } ?: theme.look
         // Over a photo that has a colour, the first is the one that the Home takes from it. Without the photo the choice stays, and
@@ -574,7 +585,8 @@ private fun Discs(colours: List<Int>) {
 
 /**
  * One of the ways the list of the apps can be, drawn on a phone in the colours of the page and without words, with its name
- * under it: the one in use has the edge of the accent, as the theme does. Who has the screen read hears what it is [about].
+ * under it: the one in use has the edge of the accent and a heavier name, as the theme does. Who has the screen read hears what
+ * it is [about].
  */
 @Composable
 private fun ListChoice(name: String, about: String?, chosen: Boolean, drawing: DrawScope.(Color) -> Unit, choose: () -> Unit) {
@@ -592,7 +604,7 @@ private fun ListChoice(name: String, about: String?, chosen: Boolean, drawing: D
             drawEdge(ListCorner, theme.ink.copy(alpha = 0.18f), 1.dp)
             if (chosen) drawEdge(ListCorner, theme.accent, 2.5.dp)
         }
-        Say(name, Type.Body, theme.on(LocalUnder.current))
+        Say(name, Type.Small.copy(fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal), theme.on(LocalUnder.current))
     }
 }
 
@@ -611,43 +623,83 @@ private fun DrawScope.drawGrid(ink: Color) {
     }
 }
 
-/** The apps in collections: two columns of three slabs of 34 dp, each with four apps on it. */
+/** The apps in collections: two columns of three slabs of 30 dp, each with four apps on it, as far from the edge as those of the grid. */
 private fun DrawScope.drawCollections(ink: Color) {
     for (row in 0 until 3) for (col in 0 until 2) {
-        val x = 11f + col * 40f
-        val y = 7f + row * 40f
-        drawRoundRect(ink.copy(alpha = SLAB_INK), Offset(x.dp.toPx(), y.dp.toPx()), Size(34.dp.toPx(), 34.dp.toPx()), CornerRadius(10.dp.toPx()))
+        val x = 14f + col * 38f
+        val y = 11f + row * 38f
+        drawRoundRect(ink.copy(alpha = SLAB_INK), Offset(x.dp.toPx(), y.dp.toPx()), Size(30.dp.toPx(), 30.dp.toPx()), CornerRadius(9.dp.toPx()))
         for (app in 0 until 4) {
-            val at = Offset((x + 4f + app % 2 * 15f).dp.toPx(), (y + 4f + app / 2 * 15f).dp.toPx())
-            drawRoundRect(ink.copy(alpha = APP_INK), at, Size(11.dp.toPx(), 11.dp.toPx()), CornerRadius(3.dp.toPx()))
+            val at = Offset((x + 3f + app % 2 * 14f).dp.toPx(), (y + 3f + app / 2 * 14f).dp.toPx())
+            drawRoundRect(ink.copy(alpha = APP_INK), at, Size(10.dp.toPx(), 10.dp.toPx()), CornerRadius(3.dp.toPx()))
         }
     }
 }
 
 /**
- * Two things of the Home in the accent, small, on the wallpaper as they would be there: the ring of the battery, which has it
- * on any Home, and the name of the day over its number, which has it only where what is written in the accent is in it on the
- * Home ([accented], the answer that the Home has, Standing.accented): a colour is seen on what takes it there. Where the page
- * has no plane the accent is on all of it.
+ * Two things of the Home in the accent, small, on the wallpaper as they would be there: the ring of the battery and the name
+ * of the day over its number. Where the page has no plane the accent is on all of it.
+ *
+ * How they stand there the rule of the Home says ([standing]), as for the widgets of the page Widget: side by side, as on the
+ * Home that myGlass begins with, so with a pane under both or under neither, and in the ink of the Home what isn't read in the
+ * accent. Said for the piece of the screen that the window has when the page opens, or at the bottom of the screen if it is
+ * lower, where it comes into sight; that piece goes with the window while the page scrolls (the from of [Window]), and nothing
+ * is worked out meanwhile. With another theme or wallpaper it is said again, once a finger on a slider rests, as the Home under
+ * the page does; until then the pane stays, in the colours of now ([Standing.on]). They are drawn as the Home would be at half
+ * its size: on a pane their parts are as far in as they are there, and so not half as large as without one.
  */
 @Composable
-private fun AccentNow(live: State<Live>, accented: Boolean) {
+private fun AccentNow(front: Front, page: Placed) {
     if (LocalUnder.current != Under.Plane) return
-    Window(80.dp) {
+    val theme = LocalTheme.current
+    val scenery = scenery()
+    val density = LocalDensity.current
+    val small = remember(density) { Density(density.density * HALF_HOME, density.fontScale) }
+    val fonts = LocalFontFamilyResolver.current
+    val texts = remember(small, fonts) { TextMeasurer(fonts, small, LayoutDirection.Ltr, cacheSize = 0) }
+    var box by remember(front.screen) { mutableStateOf<Rect?>(null) }
+    // The name of the day is in the accent only where the Home has in it what is written in it: a colour is seen on what takes it there.
+    val accented = front.stands.values.all { it.accented }
+    val known by produceState<Standing?>(null, scenery, box, small, accented) {
+        val now = scenery ?: return@produceState
+        val window = box ?: return@produceState
+        if (value != null) delay(ACCENT_RESTS)
+        // Where the row in the middle of the window puts them.
+        val side = with(density) { AccentSide.toPx() }
+        val gap = with(density) { AccentGap.toPx() }
+        val left = window.center.x - side - gap / 2
+        val top = window.center.y - side / 2
+        val places = listOf(CHARGE_TILE to Rect(left, top, left + side, top + side), TODAY_TILE to Rect(left + side + gap, top, left + 2 * side + gap, top + side))
+        value = Standing(standing(theme, now.backdrop, small, texts, front.live.value, places, accented), now)
+    }
+    // What is farther down than the screen goes comes into sight at the bottom of it.
+    val seen = Modifier.onPlaced { if (box == null) box = page.box(it)?.let { at -> at.translate(0f, minOf(page.high - at.bottom, 0f)) } }
+    Window(80.dp, seen, from = box?.topLeft) {
+        val said = known?.on(scenery) ?: return@Window
         OnHome {
-            Row(horizontalArrangement = Arrangement.spacedBy(32.dp), verticalAlignment = Alignment.CenterVertically) {
-                WidgetView(CHARGE, live, Modifier.size(64.dp))
-                WidgetView(if (accented) TODAY else TODAY_INKED, live, Modifier.size(64.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(AccentGap), verticalAlignment = Alignment.CenterVertically) {
+                CompositionLocalProvider(LocalDensity provides small) {
+                    WidgetView(CHARGE, front.live, Modifier.size(AccentSide / HALF_HOME), said.getValue(CHARGE_TILE.id))
+                    WidgetView(TODAY, front.live, Modifier.size(AccentSide / HALF_HOME), said.getValue(TODAY_TILE.id))
+                }
             }
         }
     }
 }
 
+/** How large the two of the accent are drawn, and how far apart, in the dp of the page; and how large the Home they are of. */
+private val AccentSide = 64.dp
+private val AccentGap = 32.dp
+private const val HALF_HOME = 0.5f
+
+/** How long a theme that changes has to stay before they are said again: as long as for the Home under a page (home/Stands.kt). */
+private const val ACCENT_RESTS = 150L
+
 /** The ring of the battery, with how full it is in the middle, as the widget of the battery has them. */
 private val CHARGE = WidgetSpec(
     w = 1,
     h = 1,
-    base = Base(ground = Ground.None),
+    base = Base(ground = Ground.Auto),
     parts = listOf(
         Part(PartKind.Ring, 0.06f, 0.06f, 0.88f, 0.88f, measure = Measure.Battery, colour = "accent", thick = 0.2f),
         Part(PartKind.Text, 0.2f, 0.39f, 0.6f, 0.22f, text = "{battery}", weight = 400, align = PartAlign.Centre),
@@ -655,20 +707,19 @@ private val CHARGE = WidgetSpec(
 )
 
 /** And the day, its name in the accent over its number, as the widget of today has them. */
-private val TODAY = today("accent")
-
-/** The same where the Home has what is written in the accent in its ink: the name too. */
-private val TODAY_INKED = today("ink")
-
-private fun today(colour: String) = WidgetSpec(
+private val TODAY = WidgetSpec(
     w = 1,
     h = 1,
-    base = Base(ground = Ground.None),
+    base = Base(ground = Ground.Auto),
     parts = listOf(
-        Part(PartKind.Text, 0f, 0.08f, 1f, 0.18f, text = "{WEEKDAY}", weight = 600, colour = colour, align = PartAlign.Centre),
+        Part(PartKind.Text, 0f, 0.08f, 1f, 0.18f, text = "{WEEKDAY}", weight = 600, colour = "accent", align = PartAlign.Centre),
         Part(PartKind.Text, 0f, 0.3f, 1f, 0.6f, text = "{day}", weight = 300, align = PartAlign.Centre),
     ),
 )
+
+/** The two as tiles of a Home, one beside the other in the same row: a pair to the eye, as there ([stands]). */
+private val CHARGE_TILE = Tile(id = "charge", widget = CHARGE, col = 0)
+private val TODAY_TILE = Tile(id = "today", widget = TODAY, col = 1)
 
 /**
  * A piece of the Home as it is, on the wallpaper of its spot: the way into search and, under it, the dock with four of the

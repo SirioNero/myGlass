@@ -103,6 +103,13 @@ class SearchEventsTest {
     }
 
     @Test
+    fun `the words of a day ask for one, and those of what comes do not, for with a day no app to download is looked for`() {
+        for (typed in listOf("oggi", "domani", "dopodomani", "lunedì", "Sabato", "today", "tomorrow", "Sunday")) assertTrue(typed, dayAsked(typed, today) != null)
+        // There an app for a calendar may be what somebody is after; and a word near one of a day is not one.
+        for (typed in listOf("impegni", "agenda", "appuntamenti", "events", "domain", "domani dentista", "oggetti")) assertNull(typed, dayAsked(typed, today))
+    }
+
+    @Test
     fun `by a word of the title or of the place, the next first and then the last that is over`() {
         assertEquals(listOf("Dentista", "Dentista"), titles("dentista"))
         assertEquals(listOf(dentist, lastDentist), found("dent").map { it.event })
@@ -220,13 +227,57 @@ class SearchEventsTest {
         }
     }
 
+    @Test(timeout = 20_000)
+    fun `a change of the calendar that leaves the events as they were makes nobody look again`() = runBlocking {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val asked = AtomicInteger()
+        val changed = AtomicInteger()
+        val calendar = MutableSharedFlow<Unit>()
+        // Each time new events with the same words, as Android gives them.
+        var there = listOf(dentist)
+        val planner = Planner(scope, { _, _ -> asked.incrementAndGet(); there.map { it.copy() } }, { calendar }, clock = { now }) { changed.incrementAndGet() }
+        try {
+            planner.refresh()
+            assertEquals(listOf(dentist), planner.now().events)
+            withTimeout(5_000) { calendar.subscriptionCount.first { it == 1 } }
+            // A reminder that rings, or a calendar of another colour: Android says that the calendar changed, and the events are the same.
+            calendar.emit(Unit)
+            withTimeout(5_000) { while (asked.get() < 2) delay(10) }
+            delay(300)
+            assertEquals(0, changed.get())
+            // One that is not as it was is told.
+            there = listOf(dentist.copy(title = "Dentista Bianchi"))
+            calendar.emit(Unit)
+            withTimeout(5_000) { while (changed.get() == 0) delay(10) }
+            assertEquals(listOf("Dentista Bianchi"), planner.now().events.map { it.title })
+            // And the same again, once that was given, is not.
+            calendar.emit(Unit)
+            withTimeout(5_000) { while (asked.get() < 4) delay(10) }
+            delay(300)
+            assertEquals(1, changed.get())
+            // A calendar that could not be read and an empty one don't say the same: the second says that nothing is planned.
+            assertFalse(Diary(emptyList(), read = false).sameAs(Diary(emptyList())))
+            assertFalse(Diary(emptyList()).sameAs(null))
+        } finally {
+            scope.cancel()
+        }
+    }
+
     @Test
-    fun `a calendar that can't be read is an empty one`() = runBlocking {
+    fun `a calendar that can't be read finds nothing, and is not one in which nothing is planned`() = runBlocking {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         try {
             val planner = Planner(scope, { _, _ -> null }, { MutableSharedFlow() }, clock = { now }) {}
             planner.refresh()
-            assertTrue(planner.now().events.isEmpty())
+            val unread = planner.now()
+            assertTrue(unread.events.isEmpty())
+            assertTrue(unread.find(Wanted("domani"), now, rome, 20).isEmpty())
+            // Of a day typed it says nothing, as with the events off: «Niente in programma» is for one that was read.
+            assertFalse(unread.read)
+            val empty = Planner(scope, { _, _ -> emptyList() }, { MutableSharedFlow() }, clock = { now }) {}
+            empty.refresh()
+            assertTrue(empty.now().read)
+            assertTrue(diary.read)
         } finally {
             scope.cancel()
         }
