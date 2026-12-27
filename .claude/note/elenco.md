@@ -16,6 +16,13 @@
   Home», le loro azioni senza icona e senza poterle portare: `Pins.drafts`), né tra i widget (`Guests.profiles`), né in una
   copia rimessa (`BackupCard.here`, `forTheHome`); nel log non hanno nome, e chiuso lo spazio i loro disegni si buttano. Le
   sue notifiche si trovano solo mentre è aperto, finché Android le porta, come le altre: in memoria, mai in un file.
+- Dato il blocco, l'elenco è com'era, con lo spazio dentro (`Unlocking` e `GoesOnWithSpace` in `home/SpaceRows.kt`, il primo con
+  test). Android lo chiede sopra la Home, o su una pagina sua (la prima volta dopo che si accende il telefono), e quella pagina
+  ferma la Home, che chiude l'elenco con qualunque cosa la fermi: qui no, se «Sblocca» è stato toccato da meno di 15 s e lo
+  spazio è ancora chiuso; chi torna col tasto Home ritrova la Home. Aperto, il suo vetro cresce sotto il bordo dello schermo:
+  l'elenco, se era in fondo, va giù con lui a ogni passo (`requestScrollToItem`, chiesto e mai aspettato), e smette appena un
+  dito lo scorre o l'elenco se ne va. Lo fa solo «Sblocca»: dalla A–Z e dalla ricerca l'elenco si chiude ancora dietro la pagina
+  di Android.
 - Le raccolte (0.7, `apps/Gatherings.kt` puro con test, `home/Collections.kt`, `home/OpenCollection.kt`, `home/AToZ.kt`):
   con «Raggruppa in raccolte» (Aspetto, blocco «Elenco delle app», `Settings.collections`, spento di partenza: spento,
   l'elenco è com'era) le app dell'elenco sono in raccolte su vetro, quadrate, due per fila (le colonne della Home diviso 2,
