@@ -177,8 +177,8 @@ private class Pen(private val scope: DrawScope, private val measurer: TextMeasur
         return upTo(kept)
     }
 
-    /** The same in [lines] at the most, all of it, or null where it would end with dots. */
-    fun whole(text: String, large: Float, weight: Int, wide: Float, lines: Int): TextLayoutResult? =
+    /** Laid out in [lines] at the most, all of it, or null where it would end with dots. */
+    fun uncut(text: String, large: Float, weight: Int, wide: Float, lines: Int): TextLayoutResult? =
         lay(text, large, weight, wide, lines).takeIf { it.layoutInput.text.text == text && !it.isLineEllipsized(it.lineCount - 1) }
 
     /** A number of today, in the thin letters of large numbers. */
@@ -266,7 +266,7 @@ private fun DrawScope.drawRefused(layout: AgendaLayout, inks: AgendaInks, words:
     val title = pen.lay(words.name, AgendaLayout.TITLE, 600, wide, step = AgendaLayout.STEP)
     val told = when {
         most < 1 -> null
-        layout.form == AgendaLayout.Form.Strip -> pen.whole(words.refused, AgendaLayout.SMALL, 500, wide, most)
+        layout.form == AgendaLayout.Form.Strip -> pen.uncut(words.refused, AgendaLayout.SMALL, 500, wide, most)
         else -> pen.lay(words.refused, AgendaLayout.SMALL, 500, wide, most)
     }
     val first = layout.refusedFirst(told?.lineCount ?: 0)
