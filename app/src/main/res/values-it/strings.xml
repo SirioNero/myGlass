@@ -476,6 +476,15 @@
     <string name="playing_sample_app">Musica</string>
     <string name="playing_sample_title">Una luce accesa fino a tardi</string>
     <string name="playing_sample_artist">Quartetto Velluto</string>
+    <!-- The events, on the Home. -->
+    <string name="agenda">Agenda</string>
+    <string name="agenda_week">nei prossimi sette giorni</string>
+    <string name="agenda_ask">Far vedere i tuoi impegni?</string>
+    <string name="agenda_ask_detail">Per gli impegni, Android chiede se myGlass può leggere il calendario. Restano sul telefono, e li trovi anche cercando.</string>
+    <!-- Events that nobody has, for the page of the widgets. -->
+    <string name="agenda_sample_coffee">Caffè con Elena</string>
+    <string name="agenda_sample_dentist">Dentista</string>
+    <string name="agenda_sample_dinner">Cena della vigilia</string>
     <string name="editor_hint">Trascina gli elementi per spostarli, tira il pallino nell’angolo per ridimensionarli. Il widget intero si ridimensiona sulla Home.</string>
     <string name="the_widget">Tutto il widget</string>
     <string name="background">Sfondo</string>
