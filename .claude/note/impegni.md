@@ -75,7 +75,8 @@
   Dopo un no la pagina lo dice (`search_refused`), la proposta chiede ancora solo a chi la tocca, e dopo due no apre la
   pagina di Android per myGlass. `READ_CALENDAR` non è tra le impostazioni limitate di Android: lì non c'è niente da sbloccare.
 - **Un sì solo vale per tutte e due**: chi lo dà mettendo il widget chiama `Search.calendarGiven()`, che accende anche la
-  ricerca se nessuno l'aveva accesa o spenta lì (`Choices.given`).
+  ricerca se nessuno l'aveva accesa o spenta lì (`Choices.given`). Li accende anche a chi nella ricerca aveva tolto la proposta
+  con la X: vuol dire «non propormelo più», e la domanda del widget dice in parole che li trova anche cercando.
 
 ## Nel widget
 

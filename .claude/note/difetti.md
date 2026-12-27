@@ -35,7 +35,6 @@
   15 s), o un'altra app viene davanti da sola, chi torna entro un minuto senza il tasto Home trova l'elenco o la ricerca, con lo spazio
   chiuso, e non la Home (`Unlocking` in `home/SpaceRows.kt`: a schermo acceso ogni fermata della Home in quel momento è presa per la
   pagina del blocco, e una chiamata di pochi secondi non si distingue dal blocco dato con calma). Non si perde e non si vede niente.
-- La freccia di una persona di casa (`geo:` coi numeri e il nome) e quella del luogo di un impegno (`geo:0,0?q=` col luogo)
-  aprono la mappa, e Android scrive quell'indirizzo nel suo log di sistema (ActivityTaskManager, non quello di myGlass), come
-  per ogni app che apre una mappa. Per l'impegno è dedotto dalla persona, che lo ha mostrato: la strada è la stessa (`Way`,
-  `Searching.start`).
+- La freccia di una persona di casa e quella del luogo di un impegno aprono la mappa, e Android lo scrive nel suo log di sistema
+  (ActivityTaskManager). Con Android 15 e 17 ci mette solo `dat=geo:`, senza numeri, nomi né luogo (visto in `house-people` e
+  `events`); con 13 e 14 non è stato guardato.
