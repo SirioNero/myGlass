@@ -99,7 +99,7 @@ Out:
 | `version` | Int | the highest version the source speaks that is not above the caller's |
 | `state` | String | `ready`; `off`: the person has not allowed myGlass in the source yet; `not_set_up`: the source itself is not ready, whatever the reason |
 | `what` | String | what the things are. Version 1 knows `home`: the things of a house |
-| `count` | Int | how many things the source has in all. It may be more than the rows it gives |
+| `count` | Int | how many things the source has in all. It may be more than the rows it gives. To a myGlass older than 0.7.0 the people are not counted, as they are not given (see "Versions") |
 | `stamp` | Long | a number that changes whenever the list changes. myGlass reads the list again only when it differs from the one it has |
 | `where` | Int | 1 when the rows say where the people are (see "People"), and 0 or nothing when a person's row has only the name |
 
@@ -213,7 +213,7 @@ whole room, and only for the lights that myGlass may command one by one.
 
 A `person` is somebody who lives in the house, as the source knows them. myGlass finds them by their name among the people,
 never among the things of the house. A person never has a `verb`, a `level` or a `room`, and myGlass would ignore them. A
-person may have `opens`, as any row.
+person may have `opens`, as any row. Their rows go only to a myGlass that knows people, from 0.7.0 (see "Versions").
 
 Where they are, a source says only when the person who uses the phone has allowed it there, with a switch of its own that is
 off until they turn it on and that says what it gives: where each person of the house is, to myGlass, on this phone. With the
@@ -360,9 +360,15 @@ does not know, as said above. A change in what something means is a new version.
 not speak, it is not used, and the settings of the search say which of the two apps to update.
 
 So rooms, bars and people are still version 1, and each of the two apps can be older than the other. A myGlass that does not
-know them reads none of their columns, and shows a person as something of the house, with how they are where the row says it,
-and nothing more: no arrow. A source that does not know them gives none of them, and myGlass shows no rooms, bars or people, and never calls
-`lights`; a `level` that reached it would be `not_allowed`.
+know them reads none of their columns. Rooms and bars need nothing more: their columns are new, `place` is still the name of the
+room, and such a myGlass shows the rows as it always has. A person instead would be a row of a kind it does not know, something
+of the house without a button: myGlass 0.6.0 writes "In casa" ("In the house") under the name, which reads as "at home", even
+with the switch for where they are off and nobody knowing. So a source gives the rows of `person`, and counts them in `count`,
+only to a myGlass whose `versionCode` is 700 or more, 0.7.0 being the first that knows people (X.Y.Z is X × 10000 + Y × 100 +
+Z). It asks Android for it, for the package that calls: `PackageManager.getPackageInfo(callingPackage, 0).longVersionCode`,
+which needs Android 9, as `hasSigningCertificate` does. Where Android does not say it, no people. A source that does not know
+them gives none of them, and myGlass shows no rooms, bars or people, and never calls `lights`; a `level` that reached it would
+be `not_allowed`.
 
 ## What stays where
 
