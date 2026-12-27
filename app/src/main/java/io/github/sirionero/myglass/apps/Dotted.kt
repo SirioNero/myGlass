@@ -118,9 +118,15 @@ fun dotKeysOf(apps: List<AppEntry>): List<DotKey?> {
  */
 fun Modifier.dot(look: DotLook?, keys: List<DotKey>, from: Float): Modifier = dots(look, listOf(DotSpot(keys)), from)
 
-/** Where a dot may be on what is drawn, in parts of its width: on an icon [side] wide whose top left corner is at [x], [y], for these [keys] together. */
+/** A dot that says [shown], whatever the notifications are: for a window that shows how the dots are, as that of the icons in Aspetto. */
+fun Modifier.dot(look: DotLook?, shown: Int, from: Float): Modifier = dots(look, listOf(DotSpot(emptyList(), shown = shown)), from)
+
+/**
+ * Where a dot may be on what is drawn, in parts of its width: on an icon [side] wide whose top left corner is at [x], [y], for these
+ * [keys] together; without keys, one that says [shown].
+ */
 @Immutable
-data class DotSpot(val keys: List<DotKey>, val x: Float = 0f, val y: Float = 0f, val side: Float = 1f)
+data class DotSpot(val keys: List<DotKey>, val x: Float = 0f, val y: Float = 0f, val side: Float = 1f, val shown: Int = 0)
 
 /**
  * The dots of these [spots] on what this is around. It has to be the first of its modifiers, before its shadow and its glass:
@@ -129,7 +135,7 @@ data class DotSpot(val keys: List<DotKey>, val x: Float = 0f, val y: Float = 0f,
  * each is a dot and never a number.
  */
 fun Modifier.dots(look: DotLook?, spots: List<DotSpot>, from: Float): Modifier =
-    if (look == null || spots.all { it.keys.isEmpty() }) this else this then DotsElement(look, spots, from)
+    if (look == null || spots.all { it.keys.isEmpty() && it.shown == 0 }) this else this then DotsElement(look, spots, from)
 
 /** What a screen reader says of an icon of these [keys]: see [said]. */
 @Stable
@@ -332,6 +338,7 @@ private class DotsNode(private var look: DotLook, private var spots: List<DotSpo
 
     private fun count(spot: Int): Int {
         val all = held[spot]
+        if (all.isEmpty()) return spots[spot].shown
         if (all.size == 1) return all[0].intValue
         var sum = 0
         for (one in all) sum += one.intValue
