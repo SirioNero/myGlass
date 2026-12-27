@@ -526,7 +526,7 @@ glass_said() {
 # glass say "A modo tuo", words that nothing else on the page has, and the card of the grid says the grid. Then with the
 # phone followed, by day: the night chosen, which the whole page puts on; the Home button, after which the Home is in the
 # theme of the day, and Aspetto again, which has forgotten the night. The piece of the Home of the glass under a finger
-# that slides along Trasparenza, page-glass-1…3: in the log how many shaders there were, before and after, and they are
+# that slides along Trasparenza, whole-glass-1…3: in the log how many shaders there were, before and after, and they are
 # as many. Last the page with letters and display as large as Android makes them, in a dark theme.
 whole() {
   local theme all left top right bottom x y before after
@@ -534,16 +534,16 @@ whole() {
   chosen "$(python3 -c 'import json, sys; print(json.dumps({"tunings": {theme: {"clear": 0.501} for theme in sys.argv[1:]}}))' $all)"
   for theme in $all; do
     show --es theme $theme --es screen look; sleep 3
-    to_the_end page-$theme "4 × 6" "A modo tuo"
+    to_the_end whole-$theme "4 × 6" "A modo tuo"
     adb shell input keyevent KEYCODE_HOME; sleep 1
   done
   chosen '{"follow": true, "day": "light", "night": "monokai"}'
   show --es screen look; sleep 3
-  shot page-follow-day 2
-  ui tap "Di notte"; shot page-follow-night 3
-  step_down; shot page-follow-night-2 2
-  adb shell input keyevent KEYCODE_HOME; shot page-follow-home 3
-  show --es screen look; shot page-follow-again 3
+  shot whole-follow-day 2
+  ui tap "Di notte"; shot whole-follow-night 3
+  step_down; shot whole-follow-night-2 2
+  adb shell input keyevent KEYCODE_HOME; shot whole-follow-home 3
+  show --es screen look; shot whole-follow-again 3
   adb shell input keyevent KEYCODE_HOME; sleep 1
   show --es theme light --es screen look; sleep 3
   for try in 1 2 3; do reach_far "A modo tuo"; sleep 2; ui has Trasparenza > /dev/null && break; done
@@ -553,7 +553,7 @@ whole() {
   read left top right bottom <<< "$(box_of Trasparenza)"
   if [ -n "$bottom" ]; then
     x=$(((left + right) / 2)) y=$(((top + bottom) / 2))
-    carry page-glass $x,$y $((x + 120)),$y $((x + 240)),$y $((x + 360)),$y
+    carry whole-glass $x,$y $((x + 120)),$y $((x + 240)),$y $((x + 360)),$y
     after=$(glass_said)
     echo "::notice title=$group::Before a finger on Trasparenza: ${before:-nothing said}. After it: ${after:-nothing said}"
   else
@@ -562,7 +562,7 @@ whole() {
   adb shell input keyevent KEYCODE_HOME; sleep 1
   adb shell "settings put system font_scale 2.0; wm density 540"; sleep 3
   show --es theme dark --es screen look; sleep 4
-  to_the_end page-large "4 × 6" "A modo tuo"
+  to_the_end whole-large "4 × 6" "A modo tuo"
   adb shell input keyevent KEYCODE_HOME; sleep 1
   adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
 }
