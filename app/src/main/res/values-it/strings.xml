@@ -438,7 +438,7 @@
     <!-- What plays, on the Home. -->
     <string name="playing">In riproduzione</string>
     <string name="playing_nothing">Niente in riproduzione</string>
-    <string name="playing_refused">Android non lo permette ancora: tocca per chiederlo.</string>
+    <string name="playing_refused">Android non lo permette ancora: tocca per\u00A0chiederlo.</string>
     <string name="playing_said">In riproduzione: %1$s</string>
     <string name="playing_said_paused">In riproduzione: %1$s. In pausa</string>
     <string name="playing_play">Riproduci</string>
