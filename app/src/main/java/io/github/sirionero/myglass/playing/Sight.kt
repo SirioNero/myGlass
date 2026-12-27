@@ -56,11 +56,17 @@ internal data class Face(val art: Art, val picture: ImageBitmap? = null, val key
 
 /** What is written, and what there is beside it: that says where it lies. */
 @Immutable
-internal data class Words(val label: String?, val title: String, val under: String?, val art: Art, val which: Keys)
+internal data class Words(val label: String?, val title: String, val under: String?, val art: Art, val which: Keys) {
+    /** Whether [next] looks the same in this [layout]: only in a wide one a song has its words elsewhere without a cover. */
+    fun same(next: Words, layout: PlayingLayout) = next.copy(which = which) == this && layout.across(next.which) == layout.across(which)
+}
 
 /** The keys, which of them have an answer, and whether the one in the middle stops what plays. */
 @Immutable
-internal data class Lit(val which: Keys, val lit: Set<Key>, val plays: Boolean)
+internal data class Lit(val which: Keys, val lit: Set<Key>, val plays: Boolean) {
+    /** Whether [next] looks the same in this [layout]: only in a tall one a song has its key elsewhere without a cover. */
+    fun same(next: Lit, layout: PlayingLayout) = next.copy(which = which) == this && layout.keys(next.which) == layout.keys(which)
+}
 
 /** Something that takes the place of something else, [come] so far from 0 to 1: as it comes, what there was [before] goes. */
 @Immutable

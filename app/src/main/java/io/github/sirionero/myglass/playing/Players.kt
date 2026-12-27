@@ -176,16 +176,11 @@ class Players private constructor(private val context: Context) {
             }
             last = one.controller.sessionToken
             one.look()
-            val before = said.value as? Playing.Song
-            var cover = one.cover
-            if (cover == null && before?.cover != null) {
-                val stays = coverStays(before.app == one.app, SystemClock.uptimeMillis() - one.since)
-                if (stays > 0) {
-                    cover = before.cover
-                    hand.postDelayed(again, stays)
-                }
-            }
-            said.value = Playing.Song(one.app, one.title, one.artist, one.plays, one.keys, cover)
+            val since = SystemClock.uptimeMillis() - one.since
+            val song = Playing.Song(one.app, one.title, one.artist, one.plays, one.keys, one.cover).awaiting(said.value, since)
+            // Its own cover is waited for, and no longer than that.
+            if (one.cover == null && song.which == Keys.All) hand.postDelayed(again, COVER_WAITS - since)
+            said.value = song
         }
 
         /** An app that plays, or that did and is still there. */
