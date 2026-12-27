@@ -10496,6 +10496,42 @@ def ask_friend(typed, *then, within=15):
     go(on(chip), *then, fault=Wrong, within=within)
 
 
+# The row at the end of the results that offers the music apps, with what it says under it; and the X of an offer.
+PLAYERS_OFFER, PLAYERS_WHERE, NO_OFFER = "Cerca anche nelle app di musica", "Le scegli nella pagina Ricerca", "Non proporlo più"
+
+
+def player_offer():
+    """While no music app is on, the results offer them, last of the places and only where those leave room: here all of those
+    were said no to. A touch opens the page of the search with the music apps in sight, and the app is not turned on, nor asked
+    anything, nor even connected to. The X has them offered no more, as a place."""
+    first = chosen()
+    looks_in(quiet=["House", "People", "Files", "Sms", "Notices", "Events"])
+    before = friend_heard()
+    look_for(WIND, on_web(WIND), PLAYERS_OFFER, PLAYERS_WHERE)
+    picture("player-offer-found")
+    go(on(PLAYERS_OFFER), PLAYERS_CARD, fault=Wrong)
+    # With no finger on the page: the card is far down it.
+    hidden = [text for text in (PLAYERS_CARD, PLAYER_NAME) if not find(text) or find(text)[1] < ui.BAR or find(text)[3] > BAR]
+    if hidden:
+        raise Wrong(f"opened from the results, the page does not have in sight {', '.join(hidden)}. On the screen: {words()}")
+    picture("player-offer-page")
+    if turned_on(PLAYER_NAME) or players_chosen() or players_granted():
+        raise Wrong(f"the music apps were only offered, and the friend is on: chosen in {players_chosen()}, allowed in {players_granted()}")
+    more = heard_since(before)
+    if any(more.values()):
+        raise Wrong(f"the music apps were only offered, and myGlass did this with the friend: {more}")
+    page_shut(WIND, PLAYERS_OFFER)
+    for _ in range(2):
+        on(NO_OFFER)()
+        if on_screen(lambda: not find(PLAYERS_OFFER), 10):
+            break
+    else:
+        raise Wrong(f"its X was touched, and the results still offer the music apps. On the screen: {words()}")
+    if not until(lambda: "Players" in chosen().get("quiet", []), 8):
+        raise Wrong(f"its X was touched, and what is saved is {chosen()}")
+    looks_in(**first)
+
+
 def player_off():
     """A music app that lets itself be searched is on the page of the search, with its switch off and what it would receive. As
     long as it is off nothing of it is under the results, and myGlass doesn't even connect to it: not while the search opens,
@@ -16613,6 +16649,7 @@ STEPS = [
     ("house-people-quiet", "nor is anything of the house there after its people, nor where one of them is", house_quiet),
     # The music apps that let somebody look for something in them: here the friend is one, and the only one.
     group("players", OPENED, A_PLAYER),
+    ("player-offer", "while none is on, the results offer the music apps last, where the places before leave room; a touch opens the page with them in sight, and the app is not turned on, asked, or even connected to; the X has them offered no more", player_offer),
     ("player-off", "a music app that lets itself be searched is on the page of the search, off; while it is off nothing of it is under the results, and myGlass does not even connect to it", player_off),
     ("player-ask", "turned on there with a finger, its name is in the one row that sends the words, and it is asked nothing until that is touched; a touch asks it once, and its songs come under all the rest with its own cover, moving nothing; again, and in the same place; a letter more, and they go", player_ask),
     ("player-play", "a touch on a song has the app play it, from the APK of the release, and myGlass stays in front; one that does not play in four seconds opens the app while its row is in sight, and with the search closed nothing opens", player_play),

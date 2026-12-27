@@ -349,7 +349,11 @@
     ci vive. La ricerca è com'era: la cucina è una riga per ogni cosa, col suo tasto, e niente plancia; Ginevra è solo un
     contatto, e la casa non c'è fino in fondo alla pagina (`somewhere`); mai una chiamata `lights`), `house-people-quiet` (come `house-quiet`, dopo le persone, e nemmeno dov'è una di
     loro).
-  - `players`, con l'amica app di musica e spenta (`player_is`): `player-off` (la pagina "Ricerca" ha «Dentro le app di
+  - `players`, con l'amica app di musica e spenta (`player_is`): `player-offer` (con tutti gli altri posti tra quelli da non
+    proporre, per ultima nei risultati c'è «Cerca anche nelle app di musica», foto `player-offer-found`; un tocco apre la pagina
+    "Ricerca" con «Dentro le app di musica» e l'amica in vista senza che un dito la scorra, foto `player-offer-page`, e l'amica
+    resta spenta, senza domande né collegamenti; la X la toglie, con `Players` tra i posti da non proporre; poi `search.json`
+    torna com'era), `player-off` (la pagina "Ricerca" ha «Dentro le app di
     musica», con l'amica spenta e cosa riceverebbe; nei risultati niente di lei, e lei non riceve nemmeno un collegamento),
     `player-ask` (accesa con un dito dalla pagina: scrivendo c'è la riga «Cerca “…” in:» col suo nome, e il suo log dice
     zero collegamenti e zero domande; un tocco, e sono uno e una, coi `rootHints` che non le prestano niente: «In Friend»
