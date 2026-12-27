@@ -1,6 +1,7 @@
 package io.github.sirionero.myglass.events
 
 import androidx.compose.runtime.Immutable
+import io.github.sirionero.myglass.ui.standingOut
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -64,6 +65,18 @@ fun everyOf(rule: String?): Every? {
         else -> Every.Other
     }
 }
+
+/** How much the line beside an event stands out from the glass it lies on, at the least: as much as a sign has to. */
+const val LINE_SEEN = 3.0
+
+private const val OPAQUE = 0xFF000000.toInt()
+
+/**
+ * The colour of the line beside an event: that of its calendar ([Event.colour]), made as dark or as light as it has to be, with its
+ * hue, to stand out by 3 to 1 from the [ground] it lies on (ui/Lamp.kt). Worked out when the events come, and never while they are
+ * drawn. One that has no colour has [none].
+ */
+fun Event.line(ground: Int, none: Int): Int = colour?.let { standingOut(it or OPAQUE, ground, LINE_SEEN) } ?: none
 
 /** The date of a moment in UTC: that of one that is all day. */
 private fun dateInUtc(at: Long): LocalDate = Instant.ofEpochMilli(at).atOffset(ZoneOffset.UTC).toLocalDate()
