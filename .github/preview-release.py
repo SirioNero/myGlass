@@ -1102,7 +1102,7 @@ def drawn_views():
 
 
 def wears(id):
-    """Starts myGlass again with one of its themes on, as what is saved says; None is the theme of a new phone. Not from
+    """Starts myGlass again with one of its themes on, as what is saved says; None is Scuro, which is not written. Not from
     the card of the theme in Aspetto, which other steps touch: this is to see something else under that theme."""
     saved = settings()
     if saved.get("theme") == id:
@@ -4477,7 +4477,7 @@ def memory_wallpaper():
                     f" did not stop, and {away:.1f} MB stay there: see memory-wallpaper-away.txt")
     if away > AWAY:
         raise Wrong(f"with another app in front, and myGlass as the wallpaper, {away:.1f} MB on the graphics card: {AWAY} is the most. See memory-wallpaper-away.txt")
-    # The wallpaper of the dark theme, which is the one a Home begins with, is 31 there, on Android 15 and on 17: the same in
+    # The wallpaper of the dark theme, which is the one OPENED chooses in the welcome, is 31 there, on Android 15 and on 17: the same in
     # six runs. Where the box was before, the minutes of the clock were in it, and it was from 60 to 64 as they changed.
     if light < 15:
         raise Wrong(f"the lock screen is black where the wallpaper of the theme is to be seen ({light:.0f} of 255, and it is 31 with it): see memory-wallpaper-lock.png")
