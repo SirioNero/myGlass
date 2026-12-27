@@ -6585,12 +6585,18 @@ def focus_close():
     if not wait(CLOCK[0], within=25):
         raise Unseen(f"{BOTH_KINDS} did not find {CLOCK[0]}. On the screen: {words()}")
     clock = centre(highest(CLOCK[0]))
+    stops = lambda: adb("shell", "logcat -d -b events -s wm_on_stop_called").count(f"{APP}.MainActivity")
+    stopped = stops()
     for _ in range(2):
         touch("swipe", *clock * 2, 60)
         if until(lambda: front() not in (APP, None), 15):
             break
     if front() != CLOCK[1]:
         raise Unseen(f"touched, {CLOCK[0]} did not open. In front: {front()}. On the screen: {words()}")
+    # The search closes once the app has covered the Home, which Android says when it stops it: seconds later on a slow
+    # machine. Back before then is a finger that thought better of it, and finds the search where it left it.
+    if not until(lambda: stops() > stopped, 30):
+        raise Unseen(f"{CLOCK[0]} is in front, and under it the Home was not seen to stop")
     # An app that is still starting may lose the key. It is pressed again only as long as that app is in front: a search
     # that had stayed open would be closed by it, and nobody would know.
     for _ in range(2):
