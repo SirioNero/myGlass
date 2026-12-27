@@ -127,13 +127,11 @@
   `Press.kt`, con `LateRowTest`; la guarda `Touched`): chi tarda va in fondo, ma può arrivare dove andava un dito, e le
   notifiche anche secondi dopo. Conta quando il dito è sceso; chi si fa leggere lo schermo o usa una tastiera tocca adesso.
   Il posto è quello nell'ordine delle righe, non sullo schermo: una riga che scorre col dito non si è spostata, una che
-  qualcosa arrivato ha spinto più giù sì. «Mostra altri» conta come una riga, e quello che mostra arriva al suo posto; così
-  ogni posto offerto («Cerca anche nei contatti»): uno che se ne va sposta quello che è arrivato tardi sotto di lui. Una
+  qualcosa arrivato ha spinto più giù sì. «Mostra altri» conta come una riga, e quello che mostra arriva al suo posto. Una
   riga che se ne va e torna, o che c'era prima che la ricerca si chiudesse, è nuova. Le righe vengono tutte dall'elenco di
-  `SearchResults` (`pane`), che le conta: una che `Touched` disegnasse da un'altra parte non si aprirebbe mai. L'ordine lo
-  fa `rowKeys`: un pezzo di un tipo nuovo dell'elenco ci deve dire le sue righe, o sposta quelle sotto di lui senza che si
-  sappia. I tasti in fondo a una riga (scrivere o chiamare un contatto, la freccia di una persona) non hanno questa regola;
-  quelli della casa la loro.
+  `SearchResults` (`pane`), che le conta: una che `Touched` disegnasse da un'altra parte non si aprirebbe mai. I tasti in
+  fondo a una riga (scrivere o chiamare un contatto, la freccia di una persona) non hanno questa regola; quelli della casa
+  la loro.
 - Quello che c'è da sapere di una fonte sta in un punto solo, `Search.source` (un `when` senza `else`): chi la deve
   permettere e come glielo si chiede (`Asking`: nessuno, una domanda o una pagina di Android, un'altra app), cosa tiene
   in memoria (`Memory`: quando si rilegge, quando si butta) e se adesso è permessa. Per farne una: un valore di `Group`, al suo
