@@ -219,8 +219,7 @@ internal fun HouseCapsule(
         awaitEachGesture {
             // Not one that was taken on its way down to here: where the bar has gone out of the pane, nobody sees it. But also one
             // that the button takes, which it does after that: a finger that goes along from there is the bar's.
-            val down = awaitFirstDown(pass = PointerEventPass.Initial)
-            awaitPointerEvent()
+            val down = awaitFirstDown(requireUnconsumed = false)
             slide.down(down.uptimeMillis)
             var from = Float.NaN
             var ended = false
