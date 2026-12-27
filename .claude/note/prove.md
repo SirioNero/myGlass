@@ -112,7 +112,8 @@
   è come le fonti prima delle stanze e delle persone, la Plancia pubblicata: le colonne di allora, nessuno che ci vive,
   niente `where`, e nessuna risposta a `lights`. E apre `geo:`:
   negli emulatori non c'è una mappa, e la freccia di una persona ne vuole una. Per questo, dove è installata, myGlass la conta
-  tra le mappe (`AppKind.Maps`), e così l'estranea e l'impostora.
+  tra le mappe (`AppKind.Maps`), e così l'estranea e l'impostora. Apre anche un impegno (`vnd.android.cursor.item/event`) e
+  dice quale e da quando a quando: il calendario degli emulatori ci cade, e `events-open` lo spegne.
   Aperta per esserlo (`player_is`) è un'app di musica, con `androidx.media` come myGlass (`Player.kt`): per qualunque parola
   tre canzoni, una con la copertina del suo provider (`Covers.kt`), una con quella di un'altra app e una dalla rete, e un
   album che non si suona; e una sua ricerca per `MEDIA_SEARCH`, che scrive le parole con cui si apre. Nel log dice chi si
