@@ -46,14 +46,40 @@ class SearchEngineTest {
         for (one in home) assertNotNull(one, SearchEngine.read(one))
         val away = listOf(
             "http://searx.example.org/?q=%s", "http://172.32.0.1/?q=%s", "http://8.8.8.8/?q=%s", "http://100.128.0.1/?q=%s",
-            "http://[2001:db8::1]/?q=%s", "http://local.example.org/?q=%s", "http://notlocalhost.com/?q=%s", "http://1.2.3/?q=%s",
-            "http://192.168.1.300/?q=%s",
+            "http://[2001:db8::1]/?q=%s", "http://local.example.org/?q=%s", "http://notlocalhost.com/?q=%s", "http://8.8.8.8./?q=%s",
+            "http://ｓｅａｒｘ/?q=%s", "http://büro/?q=%s",
         )
         for (one in away) {
             assertEquals(one, EngineTrouble.NotSafe, SearchEngine.trouble(one))
             assertNull(one, SearchEngine.read(one))
         }
         for (one in away) assertNotNull(one, SearchEngine.read(one.replace("http://", "https://")))
+    }
+
+    @Test
+    fun `a host that ends in a number is an IPv4 address only in four decimal parts, which the browser reads the same`() {
+        // For the browser (the URL standard, as Chromium) each of these is 8.8.8.8, or another address of the internet: in octal,
+        // in hex, in fewer than four parts. Nor are they addresses over https, where the row would show another host.
+        val numbers = listOf(
+            "http://010.010.010.010/?q=%s", "http://0x08080808/?q=%s", "http://0X08080808/?q=%s", "http://134744072/?q=%s",
+            "http://8.526344/?q=%s", "http://1.2.3/?q=%s", "http://0x/?q=%s", "http://10.0.0.010/?q=%s", "http://192.168.1.300/?q=%s",
+            "http://192.168.01.10/?q=%s", "http://127.1/?q=%s", "http://router.1/?q=%s", "http://nas.0x1/?q=%s", "http://08/?q=%s",
+            "https://0x08080808/?q=%s", "https://134744072:8443/?q=%s", "https://8.526344./?q=%s",
+            // Digits and letters that the browser makes those of ASCII first.
+            "http://０ｘ08080808/?q=%s", "https://８.８.８.８/?q=%s", "http://1０.0.0.1/?q=%s", "http://0ˣ08080808/?q=%s",
+        )
+        for (one in numbers) {
+            assertEquals(one, EngineTrouble.NotAnAddress, SearchEngine.trouble(one))
+            assertNull(one, SearchEngine.read(one))
+        }
+        // In four decimal parts, at home or not, with a dot at the end too, as the browser reads them.
+        assertEquals(EngineTrouble.NotSafe, SearchEngine.trouble("http://8.8.8.8./?q=%s"))
+        assertEquals("8.8.8.8", SearchEngine.read("https://8.8.8.8./?q=%s")!!.host)
+        assertEquals("10.0.0.1", SearchEngine.read("http://10.0.0.1./?q=%s")!!.host)
+        for (one in listOf("http://192.168.1.10:8080/?q=%s", "http://router/?q=%s", "http://[fd00::1]/?q=%s", "http://0.0.0.0.lan/?q=%s", "http://1e3/?q=%s", "http://0x1g/?q=%s")) {
+            assertNull(one, SearchEngine.trouble(one))
+            assertNotNull(one, SearchEngine.read(one))
+        }
     }
 
     @Test
@@ -64,6 +90,7 @@ class SearchEngineTest {
             "https://sea rx.org/?q=%s", "https://searx.org/search?q=%s and", "https://%s.example.org/", "https://[fd00::1/?q=%s",
             "https://[fd00::1]x/?q=%s", "https://[nothing]/?q=%s", "https://a..b/?q=%s", "https://.a/?q=%s", "https://a\\b/?q=%s",
             "javascript:alert(1)//%s", "intent://x/%s#Intent;end", "https://searx.org/?q=%s\nb", "https://searx.org/?q=%s" + "a".repeat(2100),
+            "https://searx.org:８４４３/?q=%s", "http://[fd0０::1]/?q=%s",
         )
         for (one in no) {
             assertEquals(one, EngineTrouble.NotAnAddress, SearchEngine.trouble(one))
@@ -86,7 +113,10 @@ class SearchEngineTest {
         for (one in listOf("localhost", "searx", "nas.local", "x.lan", "x.home.arpa", "x.internal", "x.intranet", "x.private", "x.corp", "10.1.2.3", "::1", "fdab::9", "febf::1")) {
             assertTrue(one, SearchEngine.home(one))
         }
-        for (one in listOf("", "example.org", "lan.example.org", "fec0::1", "2001:db8::1", "11.0.0.1", "192.169.0.1", "100.63.255.255", "xlocal.com")) {
+        for (one in listOf(
+            "", "example.org", "lan.example.org", "fec0::1", "2001:db8::1", "11.0.0.1", "192.169.0.1", "100.63.255.255", "xlocal.com",
+            "134744072", "0x0a000001", "010.0.0.1", "10.1", "10.0.0.1.2", "0x", "１０.0.0.1", "ｓｅａｒｘ", "büro", "fd0０::1",
+        )) {
             assertFalse(one, SearchEngine.home(one))
         }
     }

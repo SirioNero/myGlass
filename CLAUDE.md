@@ -1399,7 +1399,13 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
       `@`, `%` o `\` prima del percorso, porta da 1 a 65535; solo `https`, o `http` per un indirizzo di casa (`home`: il
       telefono, 10/8, 172.16/12, 192.168/16, 169.254/16, 100.64/10 di Tailscale, `::1`, fc00::/7, fe80::/10, un nome di una
       parola sola, e i nomi che finiscono in .local, .lan, .home, .home.arpa, .internal, .intranet, .private, .corp o
-      .localhost); `%s` dopo l'host. Le parole vanno al posto di ogni `%s`, scritte come in un indirizzo
+      .localhost; un host con lettere o cifre non ASCII non è mai di casa); `%s` dopo l'host. Un host la cui ultima parte
+      "finisce in un numero" (tutta cifre, o `0x…`) il browser lo legge come IPv4 (standard URL, come Chromium: parti ottali
+      con lo zero davanti, esadecimali, meno di quattro, punto finale tolto, e dopo aver reso ASCII cifre e lettere come
+      ８ e ｘ): va bene solo scritto in quattro parti decimali ASCII senza zeri davanti (tranne "0"), ogni altra forma si
+      rifiuta (`http://0x08080808/`, `http://134744072/`, `http://010.010.010.010/`, `http://8.526344/` sono 8.8.8.8, che
+      prima passavano per «di casa»; trovato dalla revisione del 27 dicembre 2026). Un nome di una parola non può essere
+      tutto cifre né `0x…`. Le parole vanno al posto di ogni `%s`, scritte come in un indirizzo
       (`WebPlaces.encoded`). Si salva in `search.json` (`Choices.engine`, quindi anche nelle copie) solo quando quello che è
       scritto va bene; sotto il campo cosa non va, o cosa apre la riga. Svuotato, il campo lo toglie. Non va mai nel log, e
       myGlass non lo raggiunge: lo apre solo il browser (`ACTION_VIEW`, `CATEGORY_BROWSABLE`, il pacchetto del browser). Con
