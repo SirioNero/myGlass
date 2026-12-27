@@ -1205,7 +1205,7 @@ agenda() {
   # Held, with its menu: under the light theme over the dark photo, and under the dark one over its own wallpaper. What it says
   # to who doesn't see it begins with today.
   while read -r -u 3 name theme with; do
-    chosen "$with"
+    anew "$with"
     show --es theme $theme; sleep 3
     hold_largest "Mercoledì 23"; shot agenda-menu-$name 2
     adb shell input keyevent KEYCODE_BACK; sleep 1
