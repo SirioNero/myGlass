@@ -59,6 +59,7 @@ import io.github.sirionero.myglass.home.byHand
 import io.github.sirionero.myglass.home.on
 import io.github.sirionero.myglass.home.scenery
 import io.github.sirionero.myglass.playing.Players
+import io.github.sirionero.myglass.playing.invented
 import io.github.sirionero.myglass.theme.coverOf
 import io.github.sirionero.myglass.ui.AtFullRate
 import io.github.sirionero.myglass.ui.Front
@@ -179,6 +180,8 @@ class MainActivity : ComponentActivity() {
         intent.getStringExtra("theme")?.let { id -> myGlass.store.change { it.copy(theme = id, follow = false, tilt = false, welcome = false) } }
         // What the page of the measures is to say that Android counts, where it counts nothing.
         intent.getIntExtra("graphics", 0).takeIf { it > 0 }?.let { picturesTold = it }
+        // What the widget of what plays shows: in the debug there is nobody who plays.
+        intent.getStringExtra("plays")?.let { Players.of(this).invents(invented(this, it, intent.getStringExtra("app").orEmpty(), intent.getStringExtra("title"), intent.getStringExtra("artist"))) }
         when (intent.getStringExtra("screen")) {
             "look" -> home.screen = Screen.Look
             "licenses" -> home.screen = Screen.Licenses

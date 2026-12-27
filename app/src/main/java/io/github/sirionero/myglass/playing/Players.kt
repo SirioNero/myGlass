@@ -66,13 +66,23 @@ class Players private constructor(private val context: Context) {
     @Volatile private var last: MediaSession.Token? = null
     @Volatile private var watch: Watch? = null
 
+    /** See [invents]. */
+    @Volatile private var invented = false
+
     init {
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
             said.subscriptionCount.map { it > 0 }.distinctUntilChanged().collect { looked ->
                 watch?.end()
-                watch = if (looked) Watch().also { it.begin() } else null
+                watch = if (looked && !invented) Watch().also { it.begin() } else null
             }
         }
+    }
+
+    /** Debug builds only, for the pictures the CI takes: this is there as if it played, and Android isn't asked any more. */
+    fun invents(what: Playing) {
+        invented = true
+        watch?.end()
+        said.value = what
     }
 
     /** The cover is so large where [by] shows it, in pixels: it is made as large as the largest place that it has. */

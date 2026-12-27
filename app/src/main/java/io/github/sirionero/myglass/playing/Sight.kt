@@ -221,24 +221,42 @@ internal fun rememberSample(): Sight {
         sight.keys.set(Lit(Keys.All, Key.entries.toSet(), plays = true))
     }
     LaunchedEffect(sight) {
-        val cover = withContext(Dispatchers.IO) { runCatching { sampleCover(context) }.getOrNull() } ?: return@LaunchedEffect
+        val cover = withContext(Dispatchers.IO) { runCatching { sampleCover(context, SAMPLE) }.getOrNull() } ?: return@LaunchedEffect
         sight.face.to(Face(Art.Cover, cover.held(Keeps.Photos).asImageBitmap()))
     }
     return sight
 }
 
-/** Its cover: a piece of one of the wallpapers of myGlass, [SAMPLE] pixels wide. */
-private fun sampleCover(context: Context): Bitmap? = context.assets.open("wallpapers/velvet.webp").use { from ->
+/** Its cover: a piece of one of the wallpapers of myGlass, so many pixels wide. */
+private fun sampleCover(context: Context, side: Int): Bitmap? = context.assets.open("wallpapers/velvet.webp").use { from ->
     val all = checkNotNull(BitmapRegionDecoder.newInstance(from))
     try {
         // Of 1440 by 3120, whatever it is by now.
         val times = all.width / 1440f
         val piece = Rect((180 * times).toInt(), (40 * times).toInt(), (1440 * times).toInt(), (1300 * times).toInt())
-        val read = all.decodeRegion(piece, BitmapFactory.Options().apply { inSampleSize = maxOf(1, Integer.highestOneBit(piece.width() / SAMPLE)) })
-        Bitmap.createScaledBitmap(read, SAMPLE, SAMPLE, true)
+        val read = all.decodeRegion(piece, BitmapFactory.Options().apply { inSampleSize = maxOf(1, Integer.highestOneBit(piece.width() / side)) })
+        Bitmap.createScaledBitmap(read, side, side, true)
     } finally {
         all.recycle()
     }
+}
+
+/**
+ * Debug builds only: that song, or no song, as if the app of this package played it ([Players.invents]). Of one that waits, that
+ * has no cover or that has no other keys the [state] says so.
+ */
+internal fun invented(context: Context, state: String, app: String, title: String?, artist: String?): Playing = when (state) {
+    "refused" -> Playing.Refused
+    "silent" -> Playing.Silence(null)
+    "nothing" -> Playing.Silence(app)
+    else -> Playing.Song(
+        app,
+        title ?: context.getString(R.string.playing_sample_title),
+        artist ?: context.getString(R.string.playing_sample_artist),
+        plays = state != "waits",
+        if (state == "radio") setOf(Key.Play) else Key.entries.toSet(),
+        if (state == "bare") null else sampleCover(context, COVER_MOST)?.let { Cover(it.held(Keeps.Photos).asImageBitmap()) },
+    )
 }
 
 private const val SAMPLE = 256
