@@ -576,6 +576,7 @@
     </plurals>
     <!-- The measure of the Home: its grid, its dock, how large icons and names are, and the lock. -->
     <string name="grid">Grid</string>
+    <string name="grid_home">Home grid</string>
     <string name="grid_now">%1$d × %2$d</string>
     <string name="grid_seen">The Home with %1$d columns, %2$d rows and %3$d places in the dock</string>
     <string name="grid_columns">Columns</string>
