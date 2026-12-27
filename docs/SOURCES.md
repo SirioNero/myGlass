@@ -443,9 +443,9 @@ out and a `result` that myGlass does not know are as `sent`.
 
 After its wait myGlass stops listening: the rows it had stay, with the time they were true at. A call cannot be taken back, so
 no other call of that kind is made to that source until the late one has returned. An action or a note touched in the meantime,
-also after the source has been turned off and on again, is never sent, not even when the late one returns: its row says "One
-moment", as for `busy`, and the text of a note stays in the field. A touch is for the moment in which it was made. A note whose
-wait ran out is one that may have been written: myGlass says so, as for `sent`.
+also after the source has been turned off and on again, is never sent, not even when the late one returns: its row says what it
+says for `busy`, "One moment" or, for a note, "Try again shortly", and the text of a note stays in the field. A touch is for the
+moment in which it was made. A note whose wait ran out is one that may have been written: myGlass says so, as for `sent`.
 
 ## Errors
 
