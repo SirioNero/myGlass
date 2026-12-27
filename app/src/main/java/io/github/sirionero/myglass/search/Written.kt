@@ -478,7 +478,7 @@ private class Read<T>(val value: T, val next: Int, val formed: Boolean = true)
 private class DayRead(val day: Day, val next: Int, val bare: Boolean = false)
 
 /** Everything that the words said of when. */
-private class Heard {
+private class Collected {
     val days = ArrayList<Day>(2)
     var last: Day? = null
     var begin: Hour? = null
@@ -540,7 +540,7 @@ private class Heard {
 private class Reading(val t: List<Token>, val monthFirst: Boolean) {
     /** The pieces that say when: what is left is the title. */
     val taken = BooleanArray(t.size)
-    private val heard = Heard()
+    private val heard = Collected()
 
     /** Whether the words leave early, «treno», «volo»: then «7.10» is an hour. */
     private val leaves = t.any { it.kind == Shape.Word && it.plain in EARLY_WORDS }
@@ -551,7 +551,7 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
     /** The pieces of a name, of a name with dots, of a street: none of them is a day that was not read. */
     private val names = BooleanArray(t.size)
 
-    fun heard(): Heard? {
+    fun heard(): Collected? {
         var i = 0
         while (i < t.size) {
             val name = named(i)
@@ -1781,7 +1781,7 @@ private fun nextAmong(days: Set<DayOfWeek>, from: LocalDate): LocalDate {
 }
 
 /** When the words said, at [now]; null where what they say can't be, or is not enough to say a day. */
-private fun Heard.at(title: String, hint: Part?, early: Boolean, now: ZonedDateTime, zone: ZoneId): Written? {
+private fun Collected.at(title: String, hint: Part?, early: Boolean, now: ZonedDateTime, zone: ZoneId): Written? {
     val today = now.toLocalDate()
     val clock = now.toLocalDateTime()
     val part = part
