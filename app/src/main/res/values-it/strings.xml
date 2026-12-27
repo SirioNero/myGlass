@@ -495,6 +495,8 @@
     <string name="backward">Indietro</string>
     <string name="follow">Segui il telefono</string>
     <string name="follow_detail">Un tema di giorno e uno di notte</string>
+    <string name="by_day">Di giorno</string>
+    <string name="by_night">Di notte</string>
     <string name="open_display">Modalità chiara o scura</string>
     <string name="whole_phone">Su tutto il telefono</string>
     <string name="all_set">A posto</string>
@@ -524,7 +526,6 @@
     <string name="got_it">Ho capito</string>
     <string name="mode_dark_theme">Tema scuro, telefono in modalità chiara</string>
     <string name="mode_light_theme">Tema chiaro, telefono in modalità scura</string>
-    <string name="mode_detail">Fuori da myGlass conta la modalità del telefono: le Impostazioni seguono quella.</string>
     <string name="personal">Personalizza</string>
     <string name="glass">Vetro</string>
     <string name="frost">Sfocatura</string>

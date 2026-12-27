@@ -14,6 +14,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -134,9 +135,12 @@ import kotlinx.coroutines.withContext
 /**
  * The theme, how it is tuned, and how far it reaches on the phone; and over it, while they are open, the wallpaper to lay
  * and the choices of the search.
+ *
+ * @param dark the theme of the night is on the screen: the phone is in dark mode, or it is the half of the day that the
+ *   page shows, which [half] chooses (null for the one the phone is in) and is forgotten when the page goes
  */
 @Composable
-fun LookScreen(settings: Settings, dark: Boolean, front: Front, licenses: () -> Unit, measures: () -> Unit, close: () -> Unit) = Box(Modifier.fillMaxSize()) {
+fun LookScreen(settings: Settings, dark: Boolean, half: (Boolean?) -> Unit, front: Front, licenses: () -> Unit, measures: () -> Unit, close: () -> Unit) = Box(Modifier.fillMaxSize()) {
     val laying = remember { MutableTransitionState(false) }
     var searching by rememberSaveable { mutableStateOf(false) }
     // The page stays as it was left, with its cards read and Android waiting for the colours: only it isn't drawn while
@@ -158,8 +162,9 @@ fun LookScreen(settings: Settings, dark: Boolean, front: Front, licenses: () -> 
         alpha = if (covered) 0f else here
         compositingStrategy = CompositingStrategy.ModulateAlpha
     }
+    DisposableEffect(Unit) { onDispose { half(null) } }
     Box(pale.then(if (laying.targetState || searching) Modifier.clearAndSetSemantics { } else Modifier)) {
-        LookPage(page, dark, front, licenses, measures, { laying.targetState = true }, { searching = true }, close)
+        LookPage(page, dark, half, front, licenses, measures, { laying.targetState = true }, { searching = true }, close)
     }
     AnimatedVisibility(laying, enter = EnterTransition.None, exit = ExitTransition.None) {
         Box(fades(going = 180)) { WallpaperEditor(settings, laying.targetState) { laying.targetState = false } }
@@ -171,7 +176,7 @@ fun LookScreen(settings: Settings, dark: Boolean, front: Front, licenses: () -> 
 }
 
 @Composable
-private fun LookPage(settings: Settings, dark: Boolean, front: Front, licenses: () -> Unit, measures: () -> Unit, adjust: () -> Unit, search: () -> Unit, close: () -> Unit) = Page(stringResource(R.string.look), close) {
+private fun LookPage(settings: Settings, dark: Boolean, half: (Boolean?) -> Unit, front: Front, licenses: () -> Unit, measures: () -> Unit, adjust: () -> Unit, search: () -> Unit, close: () -> Unit) = Page(stringResource(R.string.look), close) {
     val context = LocalContext.current
     val app = context.myGlass
     val store = app.store
@@ -181,6 +186,8 @@ private fun LookPage(settings: Settings, dark: Boolean, front: Front, licenses: 
     val id = theme.look.id
     val tuning = settings.tunings[id] ?: Tuning()
     val language = LocalConfiguration.current.locales[0].language
+    // The mode the phone is in, which is not always the half of the day that the page shows ([dark]).
+    val phoneDark = isSystemInDarkTheme()
     HoldColours()
 
     fun changeThis(how: (Settings) -> Settings) = store.change { it.changed(id, app.themes(it), how) }
@@ -233,6 +240,8 @@ private fun LookPage(settings: Settings, dark: Boolean, front: Front, licenses: 
     }
 
     fun follow(on: Boolean) {
+        // With one theme for all the day there is no half of it to show.
+        if (!on) half(null)
         store.change { old ->
             // The theme on screen stays, or the one about to come; the other half of the day takes the other kind.
             val here = old.current(app.themes(old), dark)
@@ -243,10 +252,14 @@ private fun LookPage(settings: Settings, dark: Boolean, front: Front, licenses: 
 
     Block {
         SwitchLine(stringResource(R.string.follow), stringResource(R.string.follow_detail), settings.follow) { on -> follow(on) }
-        if (settings.follow) PillButton(stringResource(R.string.open_display), glyph = Glyph.Look) { Phone.openDisplay(context) }
+        // The half of the day whose theme is chosen: the whole page puts it on, to be seen as it will be, and the phone is
+        // told nothing of it.
+        if (settings.follow) Segments(listOf(stringResource(R.string.by_day), stringResource(R.string.by_night)), if (dark) 1 else 0) { shown ->
+            half((shown == 1).takeIf { it != phoneDark })
+        }
     }
 
-    WholePhoneCard(dark, settings) { follow(true) }
+    WholePhoneCard(phoneDark, settings) { follow(true) }
 
     Section(stringResource(R.string.personal))
 
@@ -479,8 +492,10 @@ fun WholePhoneCard(phoneDark: Boolean, settings: Settings, follow: () -> Unit) {
                 Chip(stringResource(R.string.got_it), false) { context.myGlass.store.change { it.copy(faintRead = true) } }
             }
         }
-        if (phoneDark != theme.look.dark) {
-            Line(stringResource(if (theme.look.dark) R.string.mode_dark_theme else R.string.mode_light_theme), stringResource(R.string.mode_detail))
+        // Against the theme of the phone's mode, which is not the one on the page while it shows the other half of the day.
+        val real = remember(settings, phoneDark) { settings.current(context.myGlass.themes(settings), phoneDark) }
+        if (phoneDark != real.dark) {
+            Line(stringResource(if (real.dark) R.string.mode_dark_theme else R.string.mode_light_theme))
             Chips {
                 if (!settings.follow) Chip(stringResource(R.string.follow), false, onClick = follow)
                 Chip(stringResource(R.string.open_display), false) { Phone.openDisplay(context) }
@@ -642,9 +657,16 @@ private fun ThemeCard(theme: GlassTheme, name: String, first: OnCards?, chosen: 
         val here = first ?: return@produceState
         value = standing(on, back, Density(here.home.times), here.texts, here.live, here.home.widgets)
     }
+    // On a phone that it follows, the theme of the day has a sun beside its name and that of the night a moon: one theme
+    // can have both.
+    val halves = listOfNotNull(
+        (Glyph.Sun to R.string.by_day).takeIf { settings.follow && theme.id == settings.day },
+        (Glyph.Moon to R.string.by_night).takeIf { settings.follow && theme.id == settings.night },
+    )
+    val said = (listOf(name) + halves.map { stringResource(it.second) }).joinToString(", ")
     Column(
         Modifier.width(with(density) { width.toDp() }).press(onClick = choose).semantics(mergeDescendants = true) {
-            contentDescription = name
+            contentDescription = said
             selected = chosen
         },
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -705,6 +727,10 @@ private fun ThemeCard(theme: GlassTheme, name: String, first: OnCards?, chosen: 
                 }
             }
         }
-        Say(name, Type.Small.copy(fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal), now.on(LocalUnder.current), lines = 1)
+        val ink = now.on(LocalUnder.current)
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Say(name, Type.Small.copy(fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal), ink, Modifier.weight(1f, fill = false), lines = 1)
+            for ((glyph, _) in halves) WordGlyph(glyph, ink, 14.dp, BOLD_LINE)
+        }
     }
 }

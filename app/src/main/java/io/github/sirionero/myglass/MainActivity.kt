@@ -194,7 +194,8 @@ private fun Root(home: HomeState, bars: (Boolean, Boolean) -> Unit) = BoxWithCon
     val app = LocalContext.current.myGlass
     val settings by app.store.settings.collectAsState()
     val installed by app.apps.all.collectAsState()
-    val dark = isSystemInDarkTheme()
+    // As the phone is, or the other half of the day while Aspetto shows it: only here, and not for Android.
+    val dark = home.dark(isSystemInDarkTheme(), settings)
     val look = remember(settings.copy(home = HomeLayout()), dark) { settings.current(app.themes(settings), dark) }
     val density = LocalDensity.current
     val width = constraints.maxWidth
@@ -307,7 +308,7 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
         val turn = remember(home) { { page: Int -> home.turn = page } }
         val scenery = scenery()
         when (screen) {
-            Screen.Look -> LookScreen(settings, dark, Front(DpSize(maxWidth, maxHeight), home.page, live, home.stands.on(scenery), turn), licenses = { home.screen = Screen.Licenses }, measures = { home.screen = Screen.Measures }) {
+            Screen.Look -> LookScreen(settings, dark, { home.half = it }, Front(DpSize(maxWidth, maxHeight), home.page, live, home.stands.on(scenery), turn), licenses = { home.screen = Screen.Licenses }, measures = { home.screen = Screen.Measures }) {
                 home.screen = null
                 app.store.welcomed()
             }
