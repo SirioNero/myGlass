@@ -243,4 +243,18 @@ class SearchPlayersTest {
         }
         return -1
     }
+
+    @Test
+    fun `what a music app sends is read only as text and an address`() {
+        val code = listOf("PlayerLink.kt", "MusicApps.kt", "PlayerCovers.kt").map { File("src/main/java/io/github/sirionero/myglass/search/$it") }
+        for (file in code) {
+            val text = file.readText()
+            for (never in listOf(".extras", "getExtras", "iconBitmap", "IconBitmap", "sessionActivity", "playbackState", "getPlaybackState", "metadata")) {
+                assertFalse("${file.name}: $never", never in text)
+            }
+        }
+        // And from the main thread nothing of them is asked: each connection has a thread and a Looper of its own.
+        val link = code.first().readText()
+        assertTrue("Looper.prepare()" in link && "Looper.getMainLooper" !in link && "Dispatchers.Main" !in link)
+    }
 }

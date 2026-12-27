@@ -71,6 +71,9 @@ class Search private constructor(private val context: Context) {
     private val grants = Remembered(File(context.noBackupFilesDir, "granted.json"), Grants.serializer(), Grants(), scope)
     internal val keeper = Keeper(context, choices, grants, house, screen)
 
+    /** The music apps where somebody looks for what is typed, each turned on with a finger and asked only with a touch. */
+    internal val players = MusicApps(context, choices, grants, scope)
+
     /** The first results of the web, asked for only with a touch on their row: the one part of myGlass that uses the network. */
     internal val fromWeb: WebAnswers<ImageBitmap> = WebAnswers(
         scope,
@@ -192,6 +195,7 @@ class Search private constructor(private val context: Context) {
                 coroutineScope {
                     part { quick.read(list, choices.now.value) }
                     part { webs = context.webSearches() }
+                    launch { runCatching { players.look() }.onFailure { Log.w("myGlass", "The search does without the music apps: ${it.javaClass.simpleName}") } }
                     if (now != named) {
                         part {
                             settings = context.settingsAmong(list)
@@ -287,6 +291,9 @@ class Search private constructor(private val context: Context) {
             add(Section(Group.Pages, door + if (Group.Pages in on && longer) pages.find(wanted).take(MOST) else emptyList()))
         }.filter { it.rows.isNotEmpty() }
     }
+
+    /** Whether what is [typed] may go to a music app, with a touch on its name: words that may be a song, and say nothing of anybody. */
+    internal fun canSend(typed: String): Boolean = sendable(typed, sum = amount(typed) != null)
 
     private fun amount(typed: String): Found.Sum? {
         if (typed.none { it in '0'..'9' || it == 'π' }) return null

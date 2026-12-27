@@ -1,0 +1,212 @@
+package io.github.sirionero.myglass.search
+
+import android.app.SearchManager
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.pm.ServiceInfo
+import android.provider.MediaStore
+import android.util.Log
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.security.MessageDigest
+import java.util.concurrent.atomic.AtomicLong
+
+/** What the music apps offer who wants to look for something in them, as Android names it. */
+internal const val BROWSED = "android.media.browse.MediaBrowserService"
+
+/** No longer than this, the name of an app on its line. */
+private const val LABEL = 40
+
+/**
+ * A music app of the phone that lets other apps look for something in it: who it is, by the certificate it is signed with ([signed]),
+ * the class of its service ([service]), its name, and the activity that it opens to look for words itself, if it has one
+ * ([searches]). Nothing of it is asked of the app: all of it Android says.
+ */
+internal data class PlayerApp(val signed: Signed, val service: String, val label: String, val searches: String?) {
+    val app: String get() = signed.app
+
+    /** The app, open on its own search of [words]: that is the app's own, as it is when somebody looks there. */
+    fun search(words: String): Intent? = searches?.let {
+        Intent(MediaStore.INTENT_ACTION_MEDIA_SEARCH).setComponent(ComponentName(app, it)).putExtra(SearchManager.QUERY, words)
+    }
+}
+
+/**
+ * The music apps that let somebody look for something in them, those that are on, and what they said: in the memory only, and
+ * only for the words that are typed now. One is on where it was turned on with a finger on this phone ([turn]), and only as long as
+ * it is the same app ([look]). Until somebody touches its name under what is typed, nothing reaches it, and myGlass does not even
+ * connect to it ([ask]).
+ */
+internal class MusicApps(
+    private val context: Context,
+    private val choices: Remembered<Choices>,
+    private val grants: Remembered<Grants>,
+    private val scope: CoroutineScope,
+) {
+    private val links = PlayerLinks(context)
+    val covers = PlayerCovers(context)
+    private val found = MutableStateFlow<List<PlayerApp>?>(null)
+    private val refusing = MutableStateFlow<Set<String>>(emptySet())
+    private val said = MutableStateFlow<List<Reply>>(emptyList())
+    private val asking = MutableStateFlow<Playing?>(null)
+    private val times = AtomicLong()
+    private val turning = Mutex()
+
+    /** The apps that can be asked, as they were last seen, by their names; null before that. */
+    val all: StateFlow<List<PlayerApp>?> get() = found
+
+    /** What was allowed with a finger on this phone. */
+    val granted: StateFlow<Grants> get() = grants.now
+
+    /** Those that refused, could not look for anything, or did not answer in time, since myGlass started: by their packages. */
+    val refused: StateFlow<Set<String>> get() = refusing
+
+    /** What the apps that were asked said, for the words that they were asked: all of them for the same words. */
+    val replies: StateFlow<List<Reply>> get() = said
+
+    /** The song that a touch has asked for, on its way to play. */
+    val playing: StateFlow<Playing?> get() = asking
+
+    /** A song of [app] asked for with a touch, by its [id]. */
+    class Playing(val app: String, val id: String)
+
+    /**
+     * Looks at which apps are there, and what is left of those turned on: of one that is gone, or has come back with another
+     * signature, nothing. Android is asked, and none of them.
+     */
+    suspend fun look() {
+        val there = withContext(Dispatchers.IO) {
+            runCatching { musicApps() }.onFailure { Log.w("myGlass", "The music apps can't be listed: ${it.javaClass.simpleName}") }.getOrNull()
+        } ?: return
+        turning.withLock {
+            val chosen = choices.known().players
+            val allowed = grants.known().players
+            val (keep, holds) = keptPlayers(there.map { it.signed }, chosen, allowed)
+            if (holds != allowed) {
+                grants.change { it.copy(players = holds) }
+                grants.known()
+            }
+            if (keep != chosen) {
+                choices.change { it.copy(players = keep) }
+                choices.known()
+            }
+        }
+        found.value = there
+    }
+
+    /**
+     * Turns the search in [app] on or off, as only a finger does on the page of the search. What it said that it would not let
+     * itself be searched is forgotten: it is asked again.
+     */
+    fun turn(app: PlayerApp, on: Boolean) {
+        refusing.update { it - app.app }
+        if (!on) said.update { now -> now.filter { it.app != app.app } }
+        scope.launch {
+            turning.withLock {
+                // On: the grant first, off: the choice first. If myGlass stops in the middle, what is left is off.
+                if (on) {
+                    grants.change { now -> now.copy(players = now.players.filter { it.app != app.app } + app.signed) }
+                    grants.known()
+                    choices.change { it.copy(players = it.players + app.app) }
+                    choices.known()
+                } else {
+                    choices.change { it.copy(players = it.players - app.app) }
+                    choices.known()
+                    grants.change { now -> now.copy(players = now.players.filter { it.app != app.app }) }
+                    grants.known()
+                }
+            }
+        }
+    }
+
+    /** Whether [app] can be asked now: it was turned on with a finger here, as it is. */
+    fun isOn(app: PlayerApp): Boolean = app.app in choices.now.value.players && app.signed in grants.now.value.players
+
+    /**
+     * Asks [app] for what was [typed], for one touch on its name: nothing goes to it before. What it says goes under all the rest,
+     * and with other words it goes.
+     */
+    fun ask(app: PlayerApp, typed: String) {
+        if (!isOn(app)) return
+        val words = askedFor(typed)
+        val asked = times.incrementAndGet()
+        said.update { it.with(words, app.app, Heard.Asking, asked) }
+        links.seek(app, words) { heard ->
+            // Let go, by who doesn't wait for it any more: what it was for is gone already.
+            if (heard == null) return@seek
+            said.update { it.answered(app.app, asked, heard) }
+            when (heard) {
+                Heard.Refused -> refusing.update { it + app.app }
+                is Heard.Songs -> {
+                    refusing.update { it - app.app }
+                    covers.read(app.app, heard.songs.mapNotNull { it.cover })
+                }
+                Heard.Asking -> {}
+            }
+        }
+    }
+
+    /**
+     * Has [app] play the [track] that it found: with a touch on its row. What was on its way to play before is let go. [after] is
+     * told, on the thread of the connection, whether it plays, or null when another song was asked for in the meantime.
+     */
+    fun play(app: PlayerApp, track: Track, after: (played: Boolean?) -> Unit) {
+        if (!isOn(app)) return
+        val one = Playing(app.app, track.id)
+        asking.value = one
+        links.play(app, track.id) { played ->
+            asking.compareAndSet(one, null)
+            after(played)
+        }
+    }
+
+    /** The words are now those [typed]: what was said for others goes, and what is still asked for them is let go. */
+    fun keep(typed: String) {
+        val words = askedFor(typed)
+        if (said.value.all { it.words == words }) return
+        said.update { now -> now.filter { it.words == words } }
+        links.forget()
+        covers.keep(said.value.flatMap { reply -> (reply.heard as? Heard.Songs)?.songs.orEmpty().mapNotNull { it.cover } }.toSet())
+    }
+
+    /** Nobody looks any more: all that the apps said goes, and what is still asked is let go. A song on its way to play goes on. */
+    fun drop() {
+        said.value = emptyList()
+        links.forget()
+        covers.keep(emptySet())
+    }
+
+    /** The apps of this phone that let others look in them: Android says which, and what each is. */
+    private fun musicApps(): List<PlayerApp> {
+        val packages = context.packageManager
+        val services = packages.queryIntentServices(Intent(BROWSED), PackageManager.ResolveInfoFlags.of(0)).mapNotNull { it.serviceInfo }
+        return services.filter { it.open && it.packageName != context.packageName }.distinctBy { it.packageName }.mapNotNull { service ->
+            val by = packages.signer(service.packageName) ?: return@mapNotNull null
+            val label = told(service.applicationInfo.loadLabel(packages), LABEL) ?: service.packageName
+            PlayerApp(Signed(service.packageName, by), service.name, label, packages.searchIn(service.packageName))
+        }.sortedBy { it.label.lowercase() }
+    }
+
+    /** One that any app may connect to: myGlass holds no permission that it could ask for. */
+    private val ServiceInfo.open: Boolean get() = exported && isEnabled && permission == null
+
+    /** The certificate that the app is signed with now, as a hash; null for one signed by more than one, which says no single one. */
+    private fun PackageManager.signer(app: String): String? = runCatching {
+        val info = getPackageInfo(app, PackageManager.PackageInfoFlags.of(PackageManager.GET_SIGNING_CERTIFICATES.toLong())).signingInfo
+        info?.takeUnless { it.hasMultipleSigners() }?.signingCertificateHistory?.lastOrNull()?.let { MessageDigest.getInstance("SHA-256").digest(it.toByteArray()).toHexString() }
+    }.getOrNull()
+
+    /** The activity of [app] that looks for the words that it is given, as Android says: with them, it is the app that looks. */
+    private fun PackageManager.searchIn(app: String): String? =
+        queryIntentActivities(Intent(MediaStore.INTENT_ACTION_MEDIA_SEARCH).setPackage(app), PackageManager.ResolveInfoFlags.of(0))
+            .mapNotNull { it.activityInfo }.firstOrNull { it.exported && it.permission == null }?.name
+}
