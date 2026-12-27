@@ -267,6 +267,7 @@ fun Library(
         snapshotFlow { sheet.wanted to sheet.out }.collect { (wanted, out) -> if (!out) opening.drop() else if (!wanted) opening.close() }
     }
     GoesOnWithSpace(if (collections) shelves else grid) { sheet.wanted }
+    GoesOnWithSpace(letters, SPACE_HEADING) { sheet.wanted && !sheet.focus && query.text.isBlank() && alphabet.value }
     LaunchedEffect(sheet, collections) {
         if (!collections) return@LaunchedEffect
         launch { snapshotFlow { caret.value && !sheet.focus }.collect { if (it) alphabet.value = true } }

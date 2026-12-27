@@ -108,6 +108,9 @@ private val INDEX_TOUCH = 32.dp
 private val LETTER = 16.dp
 private val ROW_END = INDEX_SIDE + INDEX + 8.dp
 
+/** What the heading of the private space is kept by in the list: see [GoesOnWithSpace]. */
+internal const val SPACE_HEADING = "private space"
+
 /** What lies in the list, row after row. */
 private sealed interface Line {
     val key: Any
@@ -122,7 +125,7 @@ private sealed interface Line {
     }
 
     data object Space : Line {
-        override val key get() = "private space"
+        override val key get() = SPACE_HEADING
     }
 
     data object Unlock : Line {
@@ -196,7 +199,7 @@ internal fun AToZ(apps: List<AppEntry>, list: LazyListState, padding: PaddingVal
                         is Line.Letter -> Heading(line.letter.toString(), line.first)
                         is Line.App -> AppRow(line.app, line.line, hands, field, quiet)
                         Line.Space -> Heading(stringResource(R.string.private_space), first = false)
-                        Line.Unlock -> UnlockRow()
+                        Line.Unlock -> UnlockRow(quiet)
                     }
                 }
             }
@@ -258,15 +261,21 @@ private fun AppRow(app: AppEntry, line: Boolean, hands: Hands, field: () -> Int,
     }
 }
 
-/** What asks Android to open the private space, while it is closed. */
+/**
+ * What asks Android to open the private space, while it is closed. Who touches it is looking and not writing, as who touches an app
+ * there: the keyboard goes, and the caret with it, and the apps of the space that opens are not under it.
+ */
 @Composable
-private fun UnlockRow() {
+private fun UnlockRow(quiet: () -> Unit) {
     val apps = LocalContext.current.myGlass.apps
     val scope = rememberCoroutineScope()
     Row(
         Modifier
             .fillMaxWidth()
-            .combinedClickable(onClickLabel = stringResource(R.string.private_space_open_said)) { scope.launch { apps.openSpace() } }
+            .combinedClickable(onClickLabel = stringResource(R.string.private_space_open_said)) {
+                quiet()
+                scope.launch { apps.openSpace() }
+            }
             .heightIn(min = ROW_HIGH)
             .padding(start = ROW_SIDE, end = ROW_END),
         Arrangement.spacedBy(ROW_GAP),

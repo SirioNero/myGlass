@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -180,6 +181,28 @@ internal fun GoesOnWithSpace(list: LazyGridState, there: () -> Boolean) {
         space.map { it is PrivateSpace.Open }.distinctUntilChanged().drop(1).collectLatest { open ->
             // Only asked for: a scroll would have to be waited for, and a finger could end it.
             if (open) snapshotFlow(high).takeWhile { it != null }.collect { list.requestScrollToItem(last()) }
+        }
+    }
+}
+
+/**
+ * So does the list from A to Z, where the private space is a [heading] with its apps under it, the last of all: opened from there,
+ * while the list is [there] with that heading on the screen, the heading goes to the top, or the list to its end.
+ */
+@Composable
+internal fun GoesOnWithSpace(list: LazyListState, heading: Any, there: () -> Boolean) {
+    val space = LocalContext.current.myGlass.apps.privateSpace
+    val seen by rememberUpdatedState(there)
+    LaunchedEffect(space, list) {
+        // Where the heading is, as long as it is on the screen, and how many rows there are: its apps come after it opens, and a
+        // list that has gone as far as it could before they came goes on once they are there. No more once a finger has the list.
+        val where = {
+            list.layoutInfo.visibleItemsInfo.firstOrNull { it.key == heading }
+                ?.takeIf { seen() && !list.isScrollInProgress }
+                ?.let { Triple(it.index, it.offset, list.layoutInfo.totalItemsCount) }
+        }
+        space.map { it is PrivateSpace.Open }.distinctUntilChanged().drop(1).collectLatest { open ->
+            if (open) snapshotFlow(where).takeWhile { it != null }.collect { at -> at?.let { list.requestScrollToItem(it.first) } }
         }
     }
 }
