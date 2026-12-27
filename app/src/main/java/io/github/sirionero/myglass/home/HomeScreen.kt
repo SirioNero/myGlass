@@ -314,9 +314,9 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
             unfold.shut()
         }
     }
-    // The list or a folder has opened an app, or the screen is off: when the Home is back, it is the Home. But for the list
-    // where the private space was asked for, if that is Android asking for the lock of the phone.
-    val unlocking = remember { Unlocking() }
+    // The list or a folder has opened an app, or the screen is off: when the Home is back, it is the Home. But for the list, or
+    // the search, where the private space was asked for, if that is Android asking for the lock of the phone.
+    val unlocking = remember { Unlocking({ context.myGlass.apps.spaceAsked }) }
     LifecycleStartEffect(sheet) {
         onStopOrDispose {
             if (!unlocking.stays(context.myGlass.apps.privateSpace.value is PrivateSpace.Closed, state.homePresses)) sheet.shut()
@@ -469,7 +469,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
             },
             busy = { state.menu != null || state.editing || state.carried != null },
             list = {
-                if (ready) CompositionLocalProvider(LocalLayoutDirection provides way, LocalUnlocking provides unlocking) { Library(apps, sheet, travel, pager, home.pages, plan.icon, shape.cols, hands) { state.listed != null } }
+                if (ready) CompositionLocalProvider(LocalLayoutDirection provides way) { Library(apps, sheet, travel, pager, home.pages, plan.icon, shape.cols, hands) { state.listed != null } }
             },
         ) {
             UnderMenu(state)

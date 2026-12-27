@@ -389,7 +389,7 @@ private fun Inside(
                 .fillMaxWidth()
                 .onPlaced { spot.there = it }
                 .semantics(mergeDescendants = true) {
-                    contentDescription = dots.said(app.label)
+                    contentDescription = dots.said(app.said)
                     role = Role.Button
                     onClick { hands.launch(app, spot.bounds); true }
                     onLongClick { held(); true }

@@ -9439,6 +9439,8 @@ LET_IN, NO_ANSWER, NOT_SEEN = "Let myGlass in", "Friend non risponde", "Inviato,
 # live in the house, of whom it says where one is. The search never shows them as things.
 KITCHEN, ISLAND, SHELF, SPEAKER, THERMOMETER = "Cucina", "Lampada isola", "Pensile", "Altoparlante", "Termometro"
 TUNE, LIVING, GYM, WHERE = "Maree di vetro · Banda Nebbiolina", ("Ginevra", "Ottavio"), "Palestra", ("45.070312", "7.686856")
+# And a second player there, which plays too: the bar of the music is for the first, and stays with it once a hand pauses it.
+RADIO, RADIO_TUNE = "Radiolina", "Onde di sale · Coro Brezzamarina"
 # The board of the kitchen, as who reads the screen hears it: the button of its lights, and its two bars.
 LIGHTS_OFF, LIGHTS_ON, BRIGHTNESS, VOLUME = f"Spegni le luci di {KITCHEN}", f"Accendi le luci di {KITCHEN}", "Luminosità", "Volume"
 # Where the two people are, as their rows say it; the contact that has the name of one, with a mobile number; and what the
@@ -9751,9 +9753,9 @@ def house_board():
     the button of the bar of the lights turns all of them off, with one command for the room. A finger that goes up from that bar
     scrolls the list and tells nothing; one that goes along it sets how bright they are, from where they were, and that is told
     once, when it is lifted. One that Android takes away tells nothing, and the bar is as it was; and so does one that goes along
-    it where the list has taken it out of the pane, and nobody sees it. The player pauses by the button of its bar, and a lamp
-    that is held has a bar of its own under its row, which tells nothing. What the search holds is weighed with the board on the
-    screen, and with that bar open."""
+    it where the list has taken it out of the pane, and nobody sees it. The player pauses by the button of its bar, which stays
+    with it while the other player of the room plays; and a lamp that is held has a bar of its own under its row, which tells
+    nothing. What the search holds is weighed with the board on the screen, and with that bar open."""
     look_for("cucina", IN_HOUSE, BRIGHTNESS, VOLUME, LIGHTS_OFF, THERMOMETER)
     _, card, _ = weigh("house-board")
     picture("house-board-on")
@@ -9812,7 +9814,11 @@ def house_board():
     touch("tap", *centre(need_push(SPEAKER, "Pausa")))
     if not until(lambda: told_to_do() > acts + 1, 10) or told_last() != "pause":
         raise Wrong(f"the button of the music was touched, and the friend was asked for {asked_house()[-3:]}. On the screen: {words()}")
-    need_push(SPEAKER, "Riproduci")
+    paused = need_push(SPEAKER, "Riproduci")
+    # The other player still plays, with a tile of its own: the bar stays with the one that the hand paused there, for it to play again.
+    bar = find(VOLUME)
+    if not bar or not bar[1] <= centre(paused)[1] <= bar[3] or (push_of(RADIO) or [None])[0] != "Pausa":
+        raise Wrong(f"{SPEAKER} was paused from the bar of the music while {RADIO} plays, and the bar is not with it any more: the bar is at {bar}, {SPEAKER} at {paused}, {RADIO} says {push_of(RADIO)}")
     x, y = centre(need_push(ISLAND, "Spegni"))
     touch("swipe", x, y, x, y, 1500)
     if not on_screen(lambda: len(views(content_desc=BRIGHTNESS)) == 2, 15):
@@ -10060,7 +10066,7 @@ def house_quiet():
     """Nothing of the house is anywhere: none of its names and rooms, of what plays there, of who lives there and where they
     are, nor what was typed for them, is in what myGlass has written in the log, or in any of its files."""
     house = (VERANDA, LOFT, LAMP, WARM, BLIND, SLOW_LAMP, PLUG, *OUTSIDE, "giardino", "perimetro", "zenzero")
-    secret = {word for name in (*house, KITCHEN, ISLAND, SHELF, SPEAKER, THERMOMETER, TUNE, *LIVING, GYM, *WHERE) for word in name.split()[-1:]}
+    secret = {word for name in (*house, KITCHEN, ISLAND, SHELF, SPEAKER, THERMOMETER, TUNE, RADIO, RADIO_TUNE, *LIVING, GYM, *WHERE) for word in name.split()[-1:]}
     said, files = nothing_told(secret), kept_by(APP)
     if f"data/user/0/{APP}/files/search.json" not in files:
         raise Unseen(f"of the files of myGlass only these were read: {sorted(files)[:20]}")
@@ -14590,7 +14596,7 @@ def collection_new():
 @contextmanager
 def at_work(*packages):
     """There is a profile for the work meanwhile, as a company makes one, with these apps besides what Android gives it: the
-    list has them a second time, and some collections more apps than fit on their glass."""
+    list has them a second time, and some collections more apps than fit on their glass. What it gives is the number of its user."""
     made = adb("shell", "pm create-user --profileOf 0 --managed Lavoro 2>&1")
     number = re.search(r"created user id (\d+)", made)
     if not number:
@@ -14600,7 +14606,7 @@ def at_work(*packages):
             adb("shell", f"pm install-existing --user {number[1]} {package} 2>&1")
         adb("shell", f"am start-user -w {number[1]} 2>&1")
         settle(60)
-        yield
+        yield number[1]
     finally:
         adb("shell", f"pm remove-user {number[1]}")
         until(lambda: f"UserInfo{{{number[1]}:" not in adb("shell", "dumpsys", "user"), 30)
@@ -15140,6 +15146,100 @@ def real_search():
         home()
     if missed:
         raise Wrong("; ".join(missed))
+
+
+# The real apps that the profile for the work has too, in real_work: old icons and new ones, signs on a ground, a white tile and
+# pictures. The first six are on the Home beside their copies, and the first four in a folder; the last two in the dock.
+AT_WORK = ("com.beemdevelopment.aegis", "fr.gaulupeau.apps.InThePoche", "de.danoeh.antennapod", "com.amaze.filemanager",
+           "org.oxycblt.auxio", "de.schildbach.oeffi", "net.sourceforge.opencamera", "org.billthefarmer.notes")
+# The looks of REAL_LOOKS that it takes its pictures under: the light theme, the dark one, the light one over a dark photo, glass.
+WORK_LOOKS = tuple(look for look in REAL_LOOKS if look[0] in ("light", "dark", "night", "glass"))
+# Where a ring of the sign of the profile is looked at, around the case in its middle: sixteen ways from it.
+AROUND = ((1, 0), (0.92, 0.38), (0.71, 0.71), (0.38, 0.92), (0, 1), (-0.38, 0.92), (-0.71, 0.71), (-0.92, 0.38),
+          (-1, 0), (-0.92, -0.38), (-0.71, -0.71), (-0.38, -0.92), (0, -1), (0.38, -0.92), (0.71, -0.71), (0.92, -0.38))
+
+
+def unsigned(cells):
+    """Of these icons on a page of the Home, in their own colours and of the first shape, those without the white disc of the sign
+    of the work profile where myGlass puts it: as far down as it is to the right, a little more than three quarters of the way,
+    and as wide as 0.31 of the icon (BadgeSpot). The ring of it that is looked at is past the case that Android draws in it."""
+    rows, without = pixels((0, 0, 1080, 2400)), []
+    for name, box in cells:
+        side = round(0.68 * (box[2] - box[0]))
+        left, top, *_ = square(icon_in(box), side)
+        x, y, reach = left + 0.77 * side, top + 0.77 * side, 0.155 * side * 0.86
+        ring = [rows[round(y + reach * down)][round(x + reach * across) * 4:][:3] for across, down in AROUND]
+        if sum(min(point) >= 225 for point in ring) < 0.8 * len(ring):
+            without.append(name)
+    return without
+
+
+def real_work():
+    """A profile for the work, as a company makes one, with some of the real apps: pictures of them beside the same apps of the
+    phone, on a page of the Home, in a folder and in the dock, in the list, in the search and with the list in collections and
+    from A to Z, under the light theme, the dark one, the light one over a dark photo and with icons of glass. In their own
+    colours each has the sign of the profile, Android's, inside its shape at the bottom right; and a screen reader says what
+    Android says of the apps of that profile, and only of those."""
+    first, has = settings(), real_icons()
+    packages = [package for package in AT_WORK if package in has]
+    if len(packages) < 6:
+        raise Unseen(f"of the real apps for the work only these are there: {', '.join(packages) or 'none'}")
+    unsaid, wrong, without, said_as = [], [], [], {}
+    with at_work(*packages) as user:
+        block = adb("shell", "dumpsys", "user").partition(f"UserInfo{{{user}:")[2].split("UserInfo{")[0]
+        serial = (re.search(r"serialNo=(\d+)", block) or [None, user])[1]
+        mine = [has[package][0] for package in packages]
+        work = [key.replace("#0", f"#{serial}") for key in mine]
+        tiles = icons_page([app for pair in zip(mine[:6], work[:6]) for app in pair], 0, (("Lavoro", work[:4]),))
+        dock = [mine[6], work[6], mine[7], work[7]] if len(packages) == 8 else work[:2]
+        laid_out = first["home"] | {"tiles": tiles, "dock": dock}
+        try:
+            for name, id, more in WORK_LOOKS:
+                start_with({**first, **more, "theme": id, "home": laid_out})
+                home()
+                # The icons are drawn one after the other, those of the work too.
+                time.sleep(6)
+                picture(f"apps-work-{name}-home")
+                cells = in_cells()
+                if len(cells) < 12:
+                    raise Unseen(f"the page has {len(cells)} icons of the 12 put there, those of the work with #{serial}: {words()}")
+                pairs = list(zip(cells[0:12:2], cells[1:12:2]))
+                if name == "light":
+                    said = {tuple(box): names for names, box in screen() if len(box) == 4}
+                    for (label, own), (_, theirs) in pairs:
+                        badged = [one for one in said.get(tuple(theirs), ()) if label in one and one != label]
+                        if not badged:
+                            unsaid.append(label)
+                        else:
+                            said_as[label] = badged[0]
+                        if any(one != label for one in said.get(tuple(own), ())):
+                            wrong.append(label)
+                if name in IN_COLOUR:
+                    without += [f"{label} in {name}" for label in unsigned([theirs for _, theirs in pairs])]
+                if name != "night":
+                    open_folder("Lavoro", 4)
+                    picture(f"apps-work-{name}-folder")
+                    touch("keyevent", "KEYCODE_BACK")
+                app_list()
+                picture(f"apps-work-{name}-list")
+                if name in ("light", "glass"):
+                    look_for(pairs[0][0][0], pairs[0][0][0])
+                    picture(f"apps-work-{name}-search")
+            start_with({**first, "theme": "light", "home": laid_out, "collections": True})
+            app_list()
+            picture("apps-work-collections")
+            to_letters()
+            picture("apps-work-a-to-z")
+        finally:
+            start_with(first)
+            home()
+    if unsaid:
+        raise Wrong(f"a screen reader says of the copies of the work only their names: {', '.join(unsaid)}")
+    if wrong:
+        raise Wrong(f"a screen reader says more than their names of the apps of the phone: {', '.join(wrong)}")
+    if without:
+        raise Wrong(f"these apps of the work have no sign of the profile at the corner of their icons: {', '.join(without)}")
+    return f"{len(packages)} apps of the work, with #{serial}; said as " + "; ".join(said_as.values())
 
 
 # The widgets of the real apps, a page after the other: of which app, the end of the name of its provider, then the page, the
@@ -16288,7 +16388,7 @@ STEPS = [
     group("house-board", OPENED, A_HOUSE),
     # Here, where there is room: with it the group of the house took longer than a group is meant to.
     ("house-rooms", "a room is found by its name as a board, of its lights, its music and its other things, a player says what it plays, and who lives in the house is among the contacts, never a thing", house_rooms),
-    ("house-board", "the board of a room: a tile turns a lamp on, the button of the lights turns all off with one command, a finger along their bar sets how bright once, up from it scrolls, one that Android takes away or that comes where the bar is out of sight does nothing, the music pauses, a lamp held has its own bar; and what that holds", house_board),
+    ("house-board", "the board of a room: a tile turns a lamp on, the button of the lights turns all off with one command, a finger along their bar sets how bright once, up from it scrolls, one that Android takes away or that comes where the bar is out of sight does nothing, the music pauses and its bar stays with that player while the other plays, a lamp held has its own bar; and what that holds", house_board),
     ("house-board-quiet", "nor is anything of the house there after its board", house_quiet),
     group("house-people", OPENED, A_HOUSE),
     ("house-people", "somebody of the house is with its things while its list is not here, and then over the contacts, with where they are and an arrow that opens the map there; their contact says the kind of its number, Go opens it, and where the house does not tell, the row says so", house_people),
@@ -16500,6 +16600,8 @@ STEPS = [
     group("apps-offers", OPENED, REAL_APPS),
     ("apps-offers", "pictures of the page of the widgets with all that they offer", real_offers),
     ("apps-asks", "one of them asks for its widget on the Home, another for a shortcut", real_asks),
+    group("apps-work", OPENED, REAL_APPS),
+    ("apps-work", "pictures of the real apps of a profile for the work beside the same apps, on the Home, in a folder, in the dock, in the list and in the search, under four looks: in their own colours each has the sign of the profile at its corner, and a screen reader says it", real_work),
     group("browser", OPENED, A_BROWSER),
     ("browser-site", "a site that a real browser adds to the Home is there with its title, its icon and the mark of the browser, and a touch opens the browser on it", browser_site),
     ("browser-app", "a web app is there with its short name, and a touch opens it with the screen for itself", browser_app),
@@ -16510,6 +16612,8 @@ STEPS = [
     ("collections-use", "with the list in collections, five minutes of use leave on the graphics card no more than without", memory_use),
     ("collections-away", "and with another app in front myGlass holds no more than without", memory_away),
 ]
+# So does the one of the profile for the work, which has the real apps too.
+BY_NAME += ("apps-work",)
 
 
 def prepare(apk=None):

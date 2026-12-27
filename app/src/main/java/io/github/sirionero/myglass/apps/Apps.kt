@@ -21,6 +21,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Process
+import android.os.SystemClock
 import android.os.UserHandle
 import android.os.UserManager
 import android.provider.MediaStore
@@ -71,9 +72,11 @@ class AppEntry private constructor(
     private val edition: Int,
     /** Of the private space, and only while that is open: see [PrivateSpace]. Nothing of it is counted, kept or written. */
     val secret: Boolean = false,
+    /** Its name as a screen reader says it: for an app of another profile, as the work one, Android's words for that, with the name. */
+    val spoken: String = label,
 ) {
-    constructor(info: LauncherActivityInfo, serial: Long, label: String, edition: Int, secret: Boolean = false) :
-        this("${info.componentName.flattenToString()}#$serial", info.componentName, info.user, label, info, null, edition, secret)
+    constructor(info: LauncherActivityInfo, serial: Long, label: String, edition: Int, secret: Boolean = false, spoken: String = label) :
+        this("${info.componentName.flattenToString()}#$serial", info.componentName, info.user, label, info, null, edition, secret, spoken)
 
     /** A shortcut, by its [key]: the [edition] is that of its app, whose icon is in its badge. */
     constructor(key: String, packageName: String, user: UserHandle, label: String, pin: Pinned, edition: Int) :
@@ -82,7 +85,8 @@ class AppEntry private constructor(
     /** What its picture is kept under, once drawn: another one when a shortcut has another picture. */
     internal val art: String get() = if (pin == null) key else pinArt(key, pin.stamp)
 
-    override fun equals(other: Any?) = other is AppEntry && key == other.key && label == other.label && edition == other.edition && pin == other.pin
+    override fun equals(other: Any?) =
+        other is AppEntry && key == other.key && label == other.label && edition == other.edition && pin == other.pin && spoken == other.spoken
 
     override fun hashCode() = key.hashCode()
 }
@@ -218,7 +222,7 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
             }
             val serial = users.getSerialNumberForUser(user)
             runCatching { launcher.getActivityList(null, user) }.onFailure { whole = false }.getOrDefault(emptyList())
-                .map { AppEntry(it, serial, it.label.toString(), editions[it.componentName.packageName] ?: 0) }
+                .map { it.label.toString().let { label -> AppEntry(it, serial, label, editions[it.componentName.packageName] ?: 0, spoken = spoken(label, user)) } }
         }.sortedWith { a, b -> order.compare(a.label, b.label) }
         val (read, spaceRead) = readSpace(privateUser, order)
         val before = space.value
@@ -244,13 +248,20 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
             val found = runCatching { launcher.getActivityList(null, user) }.getOrNull()
                 // It may have closed meanwhile: then it is read again the next time that the Home is back.
                 ?: return PrivateSpace.Closed(user, hidden, names) to false
-            val apps = found.map { AppEntry(it, serial, it.label.toString(), editions[it.componentName.packageName] ?: 0, secret = true) }
+            val apps = found.map { it.label.toString().let { label -> AppEntry(it, serial, label, editions[it.componentName.packageName] ?: 0, secret = true, spoken = spoken(label, user)) } }
                 .sortedWith { a, b -> order.compare(a.label, b.label) }
             return PrivateSpace.Open(user, apps, launcher.spaceSettings(), hidden, names) to true
         }
         // Android says that it is no more closed at once, and that it is open once it has started it.
         return PrivateSpace.Closed(user, hidden, names, opening = !quiet) to true
     }
+
+    /**
+     * The name of an app of the profile of [user] as a screen reader says it: of another one than this, as the work one, with what Android
+     * says of that profile, in the language of the phone, as it has the sign of it on its icon.
+     */
+    private fun spoken(label: String, user: UserHandle): String =
+        if (user == Process.myUserHandle()) label else runCatching { context.packageManager.getUserBadgedLabel(label, user).toString() }.getOrDefault(label)
 
     /** The name of the private space in the language of the phone, and in English, which is also looked for with it. */
     private fun spaceNames(): List<String> {
@@ -269,14 +280,29 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
     }
 
     /**
+     * When Android was last asked to open the private space, by whatever asked: its row in the list, the list from A to Z or the
+     * search. Null once Android has not taken the question. See [openSpace].
+     */
+    @Volatile
+    var spaceAsked: Long? = null
+        private set
+
+    /**
      * Asks Android to open the private space, which asks first for its lock, or for that of the phone: false if it doesn't
      * take the question. Only the Home of the phone may, and only while it is in sight: that is when a finger has touched it.
+     * That lock may be asked for on a page of its own, which stops the Home: who waits for it is said here, for all who ask
+     * ([spaceAsked]), and the list or the search stay behind that page (home/SpaceRows.kt, Unlocking).
      */
     suspend fun openSpace(): Boolean {
         val user = (space.value as? PrivateSpace.Closed)?.user ?: return false
+        val asked = SystemClock.uptimeMillis().also { spaceAsked = it }
         return withContext(Dispatchers.IO) {
             runCatching { users.requestQuietModeEnabled(false, user) }
-                .onFailure { Log.w("myGlass", "Android has not opened the private space: ${it.javaClass.simpleName}") }
+                .onFailure {
+                    Log.w("myGlass", "Android has not opened the private space: ${it.javaClass.simpleName}")
+                    // Then Android asks for nothing, and nothing is waited for.
+                    if (spaceAsked == asked) spaceAsked = null
+                }
                 .also { reload.trySend(Unit) }
                 .isSuccess
         }
@@ -375,27 +401,38 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
 
     private fun name(app: AppEntry, look: IconLook, plates: Plates, side: Int, badge: Boolean) = IconName(app.art, plates, "$look|$side${if (badge) "" else "|bare"}")
 
-    /** Draws the icon of an app, or of a shortcut, cut to [shape]. It takes a moment: never on the main thread. */
+    /**
+     * Draws the icon of an app, or of a shortcut, cut to [shape]. It takes a moment: never on the main thread. One of another profile,
+     * as the work one, has the sign of that profile on it, once, with the icon: wherever it is, but in a menu, and for an app of the
+     * private space in its glass, which says whose it is (see [PrivateSpace]).
+     */
     internal fun draw(app: AppEntry, look: IconLook, plates: Plates, side: Int, shape: IconShape, badge: Boolean): Drawn {
         if (app.pin != null) return pins.draw(app, look, plates, side, shape, badge)
-        val drawn = IconArt.of(drawable(app, side), look, side, shape, plates)
-        return if (app.secret && badge) ofProfile(drawn, app.user) else drawn
+        val sign = if (badge && app.user != Process.myUserHandle()) profileSign(app.user, IconArt.badgeSide(side, look, shape)) else null
+        // The drawing of the icon goes aside for it, as for the badge of a shortcut.
+        val drawn = IconArt.of(drawable(app, side), look, side, shape, plates, marked = sign != null)
+        sign ?: return drawn
+        return runCatching { IconArt.profiled(drawn, sign, look, shape) }.getOrDefault(drawn).also { sign.recycle() }
     }
 
     /**
-     * An icon of an app of the private space, where it is among the others, as in the search: with the badge that Android gives
-     * to that profile, where Android puts it. Android draws it on the icon itself, which is new and nobody else's.
+     * The sign of the profile of [user], [small] pixels wide: the one that Android gives to the apps of that profile, which Android draws
+     * itself, as large as it is seen. Where it goes [IconArt.profiled] says, all inside the shape of the icons, and not where Android would
+     * put it, on a corner that some shapes don't have. Null for a profile that has none.
      */
-    private fun ofProfile(drawn: Drawn, user: UserHandle): Drawn = runCatching {
-        // As large as it is for Android, which puts the badge on all of it, whatever the size of the screen.
-        val art = drawn.art.copy(Bitmap.Config.ARGB_8888, true).apply { density = context.resources.displayMetrics.densityDpi }
-        val badged = context.packageManager.getUserBadgedIcon(BitmapDrawable(context.resources, art), user)
-        if ((badged as? BitmapDrawable)?.bitmap === art) return@runCatching Drawn(art, drawn.plated)
-        val whole = Bitmap.createBitmap(art.width, art.height, Bitmap.Config.ARGB_8888)
-        badged.setBounds(0, 0, art.width, art.height)
-        badged.draw(Canvas(whole))
-        Drawn(whole, drawn.plated)
-    }.getOrDefault(drawn)
+    private fun profileSign(user: UserHandle, small: Int): Bitmap? = runCatching {
+        // A picture of nothing, which Android can draw on: as large for Android as it is, whatever the size of the screen.
+        val sign = Bitmap.createBitmap(small, small, Bitmap.Config.ARGB_8888).apply { density = context.resources.displayMetrics.densityDpi }
+        val badged = context.packageManager.getUserBadgedDrawableForDensity(BitmapDrawable(context.resources, sign), user, Rect(0, 0, small, small), 0)
+        if ((badged as? BitmapDrawable)?.bitmap !== sign) {
+            badged.setBounds(0, 0, small, small)
+            badged.draw(Canvas(sign))
+        }
+        val pixels = IntArray(small * small).also { sign.getPixels(it, 0, small, 0, 0, small, small) }
+        if (boxOf(pixels, small) != null) return@runCatching sign
+        sign.recycle()
+        null
+    }.getOrNull()
 
     /**
      * The picture that Android has for the icon of an app, for one that is drawn [side] pixels wide. At the density of the phone an

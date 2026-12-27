@@ -363,7 +363,7 @@ private fun LargeApp(app: AppEntry, at: Int, fit: ShelfFit, hands: Hands, field:
             .size(fit.icon)
             .onPlaced { spot.there = it }
             .semantics(mergeDescendants = true) {
-                contentDescription = dots.said(app.label)
+                contentDescription = dots.said(app.said)
                 role = Role.Button
                 onClick { hands.launch(app, spot.bounds); true }
                 onLongClick { quiet(); hands.ask(app, spot.bounds, field(), picture = spot.whole, glass = true); true }

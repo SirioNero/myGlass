@@ -626,11 +626,15 @@ themes() {
     adb shell input keyevent KEYCODE_HOME; sleep 1
   done
   # Their cards in Look are to the right of the first three: the row, a screen at a time, with the first of them
-  # chosen; then the last one is chosen with a finger, by its name, as a person would.
+  # chosen, until it goes no farther: a picture that is the one before it again goes, and is the last; then the last one
+  # is chosen with a finger, by its name, as a person would.
   row=($others)
   if [ ${#row[@]} -gt 0 ]; then
     show --es theme ${row[0]} --es screen look; sleep 3
-    for part in $(seq 2 $(( (${#row[@]} + 1) / 2 + 1 ))); do swipe 1000 650 80 650 1500; shot look-row-$part 2; done
+    for part in $(seq 2 $(( (${#row[@]} + 1) / 2 + 1 ))); do
+      swipe 1000 650 80 650 1500; shot look-row-$part 2
+      if cmp -s $out/look-row-$part.png $out/look-row-$((part - 1)).png; then rm $out/look-row-$part.png; break; fi
+    done
     ui tap "$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["name"]["it"])' app/src/main/assets/themes/${row[-1]}.json)"
     shot look-row-chosen 3
     adb shell input keyevent KEYCODE_HOME; sleep 1
@@ -719,7 +723,9 @@ collections() {
     show --es theme $theme; sleep 3
     pull collections-$theme 540 1500 540 500 1500
     held_in_collections $theme
+    # Its end, where it is longer than the screen: where all of it is in one, the picture is the first one again, and goes.
     swipe 540 1900 540 600 800; shot collections-$theme-end 2.5
+    cmp -s $out/collections-$theme-end.png $out/collections-$theme.png && rm $out/collections-$theme-end.png
     hold_over "Chiamate e messaggi" 0.73 0.3; shot collection-open-$theme 2.5
     adb shell input keyevent KEYCODE_BACK; shot collection-closed-$theme 2.5
     ui tap "Cerca app e altro" "Search apps and more"; shot a-to-z-$theme 2.5

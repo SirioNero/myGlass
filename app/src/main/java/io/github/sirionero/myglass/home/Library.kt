@@ -271,6 +271,7 @@ fun Library(
         snapshotFlow { sheet.wanted to sheet.out }.collect { (wanted, out) -> if (!out) opening.drop() else if (!wanted) opening.close() }
     }
     GoesOnWithSpace(if (collections) shelves else grid) { sheet.wanted }
+    GoesOnWithSpace(letters, SPACE_HEADING) { sheet.wanted && !sheet.focus && query.text.isBlank() && alphabet.value }
     LaunchedEffect(sheet, collections) {
         if (!collections) return@LaunchedEffect
         launch { snapshotFlow { caret.value && !sheet.focus }.collect { if (it) alphabet.value = true } }
@@ -602,7 +603,7 @@ private fun ListedApp(app: AppEntry, iconSize: Dp, hands: Hands, field: () -> In
             .fillMaxWidth()
             .onPlaced { spot.there = it }
             .semantics(mergeDescendants = true) {
-                contentDescription = dots.said(app.label)
+                contentDescription = dots.said(if (inSpace) app.label else app.said)
                 role = Role.Button
                 onClick { hands.launch(app, null); true }
                 onLongClick { quiet(); hands.ask(app, spot.bounds, field()); true }

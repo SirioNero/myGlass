@@ -111,7 +111,7 @@ fun looksOf(home: HomeLayout, here: Map<String, AppEntry>, words: Resources): Ma
         val name = folder.name ?: proposed
         val plain = folder.name == null && folder.kind == null
         val said = if (plain) words.getQuantityString(R.plurals.folder_plain, apps.size, apps.size) else words.getQuantityString(R.plurals.folder_said, apps.size, name, apps.size)
-        val opens = if (tile.large) apps.take(Minis.alone(apps.size)).map { words.getString(R.string.open_app, it.label) } else emptyList()
+        val opens = if (tile.large) apps.take(Minis.alone(apps.size)).map { words.getString(R.string.open_app, it.said) } else emptyList()
         put(tile.id, FolderLook(name, proposed, said, apps, opens))
     }
 }
