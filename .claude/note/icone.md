@@ -83,8 +83,10 @@
     finché c'è), così una notifica ridisegna un'icona e non ricompone niente; chi non ha un pallino non taglia niente, e con la
     scelta spenta non si crea niente. Compare e va in `Motion.STAND`; dove la Home non si vede è già lì.
   - Ce l'ha solo un'icona il cui posto lo chiede (`dot` di `AppIcon`, `dots` di `FolderIcon`): Home, dock, cartelle, elenco,
-    A–Z, raccolte, il menu tenuto. Mai i risultati della ricerca né i disegni dei temi. Una scorciatoia conta solo le notifiche
-    col suo id; un sito fissato da un browser niente (`dotOf`). Colore: sulla Home l'accento della Home, almeno 2:1 da quanto è
-    chiaro lo sfondo (`standingOut`); nell'elenco quello del tema; le cifre in `writingOn`. Mai rosso di regola.
-  - TalkBack dice dopo il nome quante notifiche, anche col solo pallino (`dotSaying`, letto dove sono le semantiche).
+    A–Z, raccolte, il menu tenuto, e le app trovate dalla ricerca, che sono le icone dell'elenco. Mai le righe della ricerca né i
+    disegni dei temi. Una scorciatoia conta solo le notifiche col suo id; un sito fissato da un browser niente (`dotOf`). Colore:
+    sulla Home l'accento della Home, almeno 2:1 da quanto è chiaro lo sfondo (`standingOut`); nell'elenco quello del tema; le
+    cifre in `writingOn`. Mai rosso di regola.
+  - TalkBack dice dopo il nome quante notifiche, anche col solo pallino (`dotSaying`, letto dove sono le semantiche; `saysDots`
+    le ridà quando i conti cambiano, senza ricomporre).
 
