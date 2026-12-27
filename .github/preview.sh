@@ -529,7 +529,9 @@ glass_said() {
 # the cards of the grid and of the glass open: a slider of the glass moved by nothing that is seen makes the card of the
 # glass say "A modo tuo", words that nothing else on the page has, and the card of the grid says the grid. Then with the
 # phone followed, by day: the night chosen, which the whole page puts on; the Home button, after which the Home is in the
-# theme of the day, and Aspetto again, which has forgotten the night. The piece of the Home of the glass under a finger
+# theme of the day, and Aspetto again, which has forgotten the night; the night chosen again and the page closed by its
+# Chiudi, and once more by Back: the day comes back before the page fades, and the first two pictures after it are of the
+# fading at most, at a frame a second. The piece of the Home of the glass under a finger
 # that slides along Trasparenza, whole-glass-1…3: in the log how many shaders there were, before and after, and they are
 # as many. Last the page with letters and display as large as Android makes them, in a dark theme.
 whole() {
@@ -548,6 +550,13 @@ whole() {
   step_down; shot whole-follow-night-2 2
   adb shell input keyevent KEYCODE_HOME; shot whole-follow-home 3
   show --es screen look; shot whole-follow-again 3
+  ui tap "Di notte"; sleep 3; ui tap Chiudi
+  for try in 1 2; do adb exec-out screencap -p > "$out/whole-follow-closing-$try.png"; done
+  shot whole-follow-closed 2
+  show --es screen look; sleep 3
+  ui tap "Di notte"; sleep 3; adb shell input keyevent KEYCODE_BACK
+  for try in 1 2; do adb exec-out screencap -p > "$out/whole-follow-back-$try.png"; done
+  shot whole-follow-back 2
   adb shell input keyevent KEYCODE_HOME; sleep 1
   show --es theme light --es screen look; sleep 3
   for try in 1 2 3; do reach_far "A modo tuo"; sleep 2; ui has Trasparenza > /dev/null && break; done
