@@ -66,6 +66,9 @@
   posto della freccia c'è dal primo fotogramma, anche prima di sapere quale mappa la apre: non si sposta niente. Gli altri
   sono righe, col luogo in fondo solo se la parola è solo lì. Vai apre il primo nel calendario (`Found.byGo`), mai la
   freccia: quella la apre solo un dito. TalkBack legge la scheda in una frase, con l'azione «Apri nel calendario».
+  Scheda e righe valgono un tocco come le altre righe, mezzo secondo dopo che sono arrivate dove sono (`Arrivals`, `ricerca.md`):
+  sono una fonte lenta, e arrivando tardi, o spinte giù da chi arriva in tempo dopo un cambio del calendario, possono finire
+  sotto un dito che andava altrove. La freccia no, come i tasti in fondo alle altre righe.
 - Il permesso si chiede come per i contatti (`Asking.Window`): dalla pagina «Ricerca» o dalla proposta in fondo ai risultati.
   Dopo un no la pagina lo dice (`search_refused`), la proposta chiede ancora solo a chi la tocca, e dopo due no apre la
   pagina di Android per myGlass. `READ_CALENDAR` non è tra le impostazioni limitate di Android: lì non c'è niente da sbloccare.
