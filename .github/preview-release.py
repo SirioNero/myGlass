@@ -13919,8 +13919,9 @@ def dots_home(saved, choice="number"):
     """The friend on the first page, in the dock, in a folder in the dock and in one on the page, last in a large folder where it
     is together with others in the last place, and its conversation with Olmo: written by hand, with the dots chosen."""
     first = saved["home"]
-    apps = [tile["app"] for tile in first["tiles"] if tile.get("app") and "/shortcut:" not in tile["app"]]
+    apps = [tile["app"] for tile in first["tiles"] if tile.get("app")] + [app for folder in folders(saved).values() for app in folder["apps"]]
     apps += [key for key in first.get("dock", []) if "/" in key]
+    apps = [app for app in apps if "/shortcut:" not in app]
     apps = [app for app in dict.fromkeys(apps) if not app.startswith(FRIENDLY)]
     if len(apps) < 9:
         raise Unseen(f"the Home has only {len(apps)} apps to lay the friend among: {apps}")
