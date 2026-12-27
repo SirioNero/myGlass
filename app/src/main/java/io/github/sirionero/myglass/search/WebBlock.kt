@@ -204,7 +204,6 @@ private fun Shown(searching: Searching, found: WebFound, words: String, calm: Ca
             does = open,
             actions = listOf(CustomAccessibilityAction(fill) { write(); true }),
             run = { searching.start(page(one.url)) },
-            end = 8.dp,
         ) {
             MarkTile(Mark.Lens)
             BasicText(added(one.title, words).said(), Modifier.weight(1f), Type.Body.copy(color = LocalTheme.current.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -257,7 +256,6 @@ private fun WebRow(
     enabled: Boolean = true,
     actions: List<CustomAccessibilityAction> = emptyList(),
     vertical: Dp = 8.dp,
-    end: Dp = ROW_SIDE,
     top: Boolean = false,
     content: @Composable RowScope.() -> Unit,
 ) {
@@ -295,7 +293,7 @@ private fun WebRow(
                 }
             }
             .heightIn(min = 58.dp)
-            .padding(start = ROW_SIDE, end = end, top = vertical, bottom = vertical),
+            .padding(horizontal = ROW_SIDE, vertical = vertical),
         Arrangement.spacedBy(ROW_GAP),
         if (top) Alignment.Top else Alignment.CenterVertically,
         content,
