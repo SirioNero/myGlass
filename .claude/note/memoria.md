@@ -113,12 +113,16 @@
     (`rememberGraphicsLayer`), da cui la Home in mezzo cresce andandosene: un elenco di cose da disegnare, non
     un'immagine. Una scheda compare sbiadendo cosa per cosa (`ModulateAlpha`), senza un'immagine di sé. E non si taglia
     alla forma di un telefono: un taglio così, che non è un rettangolo né un rettangolo tondo, Skia lo fa con
-    un'immagine del taglio, rifatta a ogni fotogramma, e coi tre grandi del benvenuto sulla scheda grafica c'erano fino a
-    15 MB da parte in più (41,7 MB col benvenuto, contro 26,5 senza il taglio: corsa 52170758665). La scheda si taglia
-    solo al suo rettangolo, che non costa niente, e il disegno dipinge il suo sfondo già in quella forma (`HomeSketch`
-    con `corners`); quello che ci sta sopra, come l'ombra del dock, che arriva agli angoli, si taglia al rettangolo tondo
-    più stretto che la tiene (`HOLDS`), che la scheda grafica fa mentre disegna. Quella che cresce ha gli angoli del suo
-    viaggio, e lì il taglio resta. Lo guarda `memory-welcome`.
+    un'immagine del taglio, rifatta ogni volta che la scheda cambia misura, cioè a ogni fotogramma mentre si sfoglia; da
+    ferme, nell'emulatore, da 0,75 a 1 MB da parte per scheda. La scheda si taglia solo al suo rettangolo, che non costa
+    niente, e il disegno dipinge il suo sfondo già in quella forma (`HomeSketch` con `corners`); quello che ci sta sopra,
+    come l'ombra del dock, che arriva agli angoli, si taglia al rettangolo tondo più stretto che la tiene (`HOLDS`), che
+    la scheda grafica fa mentre disegna. Quella che cresce ha gli angoli del suo viaggio, e lì il taglio resta.
+  - Le barre di Android il benvenuto le prende dal primo fotogramma, anche quando non si vedono (`rootWindowInsets`):
+    disposte senza, le schede sono più grandi (nell'emulatore 713×1584 invece di 660×1470) e ognuna disegna uno sfondo di
+    quella misura, che resta da parte sulla scheda grafica quando arriva quello giusto. Erano i 13 MB da parte che
+    `memory-welcome` trovava, tre immagini da 4,31 MB, in un processo appena nato, e non sempre: in una prova su dieci
+    (corsa 52183217501). Lo guarda `memory-welcome`.
   - Due `MainActivity` hanno ognuna il suo sfondo, ma insieme durano mezzo secondo: appena quella del tasto Home copre
     quella dell'icona, Android finisce la prima (`recent-task-trimmed` nel log: il suo task non è tra le app recenti;
     visto nell'emulatore con Android 15 e 17), e il suo sfondo se ne va con lei.

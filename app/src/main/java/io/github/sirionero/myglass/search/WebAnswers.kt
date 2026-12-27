@@ -252,6 +252,7 @@ private suspend fun <T> Deferred<Came<T>>.result(): Came<T> {
 internal class Knock(private val calm: Calm) {
     private var words: String? = null
     private var place = Float.NaN
+    private var side = Float.NaN
     private var since = 0L
     private var counts = false
 
@@ -266,6 +267,18 @@ internal class Knock(private val calm: Calm) {
     fun lies(at: Float, slight: Float, now: Long) {
         if (abs(place - at) <= slight) return
         place = at
+        since = now
+    }
+
+    /**
+     * It is at this place on the screen, [x] from its side and [y] from its top, as a name in a row of others: when one before it
+     * goes, it comes to the side where that was, at the same height, under a finger that was for that one. A little to a side is
+     * nothing, as a little up or down.
+     */
+    fun lies(x: Float, y: Float, slight: Float, now: Long) {
+        if (abs(side - x) <= slight && abs(place - y) <= slight) return
+        side = x
+        place = y
         since = now
     }
 

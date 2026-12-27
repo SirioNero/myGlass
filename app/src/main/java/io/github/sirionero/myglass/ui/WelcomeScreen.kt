@@ -76,6 +76,7 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -282,8 +283,12 @@ fun WelcomeScreen(settings: Settings, dark: Boolean, front: Front, parting: (Boo
     ) {
         val width = maxWidth.value
         val height = maxHeight.value
-        val status = with(density) { WindowInsets.statusBars.getTop(this).toDp().value }
-        val navigation = with(density) { WindowInsets.navigationBars.getBottom(this).toDp().value }
+        // The bars as they are when they are there, from the first frame. Before Android has told the page where they are,
+        // or while one is hidden, the cards would be laid out larger, and each would draw a wallpaper of that size, left
+        // on the graphics card once the right one comes: three of 4.3 MB in the emulator (memoria.md).
+        val bars = LocalView.current.rootWindowInsets
+        val status = with(density) { maxOf(WindowInsets.statusBars.getTop(this), bars?.getInsetsIgnoringVisibility(android.view.WindowInsets.Type.statusBars())?.top ?: 0).toDp().value }
+        val navigation = with(density) { maxOf(WindowInsets.navigationBars.getBottom(this), bars?.getInsetsIgnoringVisibility(android.view.WindowInsets.Type.navigationBars())?.bottom ?: 0).toDp().value }
         val title = stringResource(R.string.welcome_title)
         val line = stringResource(R.string.welcome_line)
         val side = pageSide(PageGround)

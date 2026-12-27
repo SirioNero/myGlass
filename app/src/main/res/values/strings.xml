@@ -154,6 +154,7 @@
     <string name="find_player_in">In %1$s</string>
     <string name="find_player_asking">Asking %1$s…</string>
     <string name="find_player_nothing">Nothing in %1$s for “%2$s”</string>
+    <string name="find_player_late">%1$s didn’t answer in time</string>
     <string name="find_player_play">Play in %1$s</string>
     <string name="player_refused">Doesn’t let itself be searched</string>
     <string name="find_also_files">Search files and music too</string>
@@ -629,7 +630,7 @@
     <string name="dots_none">None</string>
     <string name="dots_dot">Dot</string>
     <string name="dots_number">Number</string>
-    <string name="dots_allow">Allow it on Android’s page: myGlass only counts them</string>
+    <string name="dots_allow">Allow it on Android’s page: myGlass only counts\u00A0them.</string>
     <string name="dots_android_off">Android has its dots turned off.</string>
     <string name="dots_android_too">The dots follow Android’s settings too.</string>
     <plurals name="dots_said">

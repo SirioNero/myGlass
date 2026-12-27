@@ -14,6 +14,7 @@ import io.github.sirionero.myglass.playing.awaiting
 import io.github.sirionero.myglass.playing.coverSide
 import io.github.sirionero.myglass.playing.firstTold
 import io.github.sirionero.myglass.playing.keys
+import io.github.sirionero.myglass.playing.quiet
 import io.github.sirionero.myglass.playing.toShow
 import io.github.sirionero.myglass.playing.touch
 import io.github.sirionero.myglass.playing.which
@@ -140,6 +141,14 @@ class PlayingTest {
         assertEquals(Keys.All, bare.copy(cover = cover()).which)
         // The next one of that app, or the same with the Home back: they would go there and back each time.
         for (title in listOf(bare.title, "The last tram")) assertEquals(bare.copy(title = title), bare.copy(title = title).awaiting(bare, 0))
+    }
+
+    @Test
+    fun `that it is not allowed is said before that nothing plays`() {
+        val refused = quiet(allowed = false) { error("who played last isn't asked: Android would say no") }
+        assertEquals(Playing.Refused, refused)
+        assertEquals(Touch.Allow, refused.touch(null))
+        for (silence in listOf(Playing.Silence(null), Playing.Silence("a.player"))) assertEquals(silence, quiet(allowed = true) { silence })
     }
 
     @Test

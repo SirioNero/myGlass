@@ -195,7 +195,7 @@ class Players private constructor(private val context: Context) {
             val one = shown()
             for (other in those) if (other !== one) other.forget()
             if (one == null) {
-                said.value = silence ?: Playing.Silence(lastApp()).also { silence = it }
+                said.value = quiet(allowed = those.isNotEmpty() || allowed) { silence ?: Playing.Silence(lastApp()).also { silence = it } }
                 return
             }
             last = one.controller.sessionToken
