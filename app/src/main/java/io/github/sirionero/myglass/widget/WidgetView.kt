@@ -486,7 +486,12 @@ private fun DrawScope.drawCovering(picture: ImageBitmap, at: Offset, box: Size, 
     )
 }
 
-/** Lays a text out as large as its box lets it be. For whoever draws it, and for whoever has to say how large it comes out. */
+/**
+ * Lays a text out as large as its box lets it be. For whoever draws it, and for whoever has to say how large it comes out. In
+ * the pixels of [scope], whatever density the measurer was made in: a small drawing of the Home asks how its widgets stand with
+ * the one of its own, and measured in that of the page every text was as wide as all its box, and over the wallpaper of all of
+ * it a pane came that the Home doesn't have.
+ */
 internal fun TextMeasurer.fit(scope: Density, text: String, part: Part, box: Size): TextLayoutResult = with(scope) {
     val one = part.lines == 1
     val wide = if (one) Constraints() else Constraints(maxWidth = box.width.toInt().coerceAtLeast(1))
@@ -509,6 +514,7 @@ internal fun TextMeasurer.fit(scope: Density, text: String, part: Part, box: Siz
         softWrap = !one,
         maxLines = part.lines,
         constraints = wide,
+        density = scope,
     )
     var px = box.height / part.lines / 1.21f
     var laid = lay(px)
