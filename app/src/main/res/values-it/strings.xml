@@ -506,6 +506,13 @@
     <string name="whole_phone_detail">Fuori da myGlass cambiano i colori: impostazioni rapide, Impostazioni e le app che seguono i colori del telefono. Le forme restano quelle di Android.</string>
     <string name="be_home">Home predefinita</string>
     <string name="be_home_detail">Il tasto Home apre myGlass.</string>
+    <string name="welcome_title">myGlass</string>
+    <string name="welcome_line">Scegli un tema. Lo cambi quando vuoi.</string>
+    <string name="welcome_home">Usa myGlass come Home</string>
+    <string name="welcome_home_short">Usa come Home</string>
+    <string name="welcome_start">Comincia</string>
+    <string name="welcome_later">Non ora</string>
+    <string name="welcome_card">%1$s, %2$d di %3$d</string>
     <string name="be_wallpaper">Sfondo di myGlass</string>
     <string name="be_wallpaper_detail">Scegli “Home e blocco schermo”: Android prende i colori del telefono dallo sfondo.</string>
     <string name="wallpaper_both">Sulla Home e sul blocco schermo.</string>

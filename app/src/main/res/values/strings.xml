@@ -504,6 +504,13 @@
     <string name="whole_phone_detail">Outside myGlass the colours change: quick settings, Settings and the apps that follow the phone’s colours. The shapes stay Android’s.</string>
     <string name="be_home">Default Home</string>
     <string name="be_home_detail">The Home button opens myGlass.</string>
+    <string name="welcome_title">myGlass</string>
+    <string name="welcome_line">Choose a theme. Change it whenever you like.</string>
+    <string name="welcome_home">Use myGlass as Home</string>
+    <string name="welcome_home_short">Use as Home</string>
+    <string name="welcome_start">Start</string>
+    <string name="welcome_later">Not now</string>
+    <string name="welcome_card">%1$s, %2$d of %3$d</string>
     <string name="be_wallpaper">myGlass wallpaper</string>
     <string name="be_wallpaper_detail">Choose “Home and lock screen”: Android takes the phone’s colours from the wallpaper.</string>
     <string name="wallpaper_both">On the Home and on the lock screen.</string>

@@ -71,6 +71,7 @@ import io.github.sirionero.myglass.ui.Measuring
 import io.github.sirionero.myglass.ui.Plane
 import io.github.sirionero.myglass.ui.Planes
 import io.github.sirionero.myglass.ui.Theme
+import io.github.sirionero.myglass.ui.WelcomeScreen
 import io.github.sirionero.myglass.ui.fades
 import io.github.sirionero.myglass.ui.picturesTold
 import io.github.sirionero.myglass.widget.Editor
@@ -132,7 +133,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         home.home()
-        // On the themes of the first time, it closes them; coming back from an app, or from the other Home, it doesn't.
+        // On the welcome of the first time, it closes it; coming back from an app, or from the other Home, it doesn't.
         if (!away && intent.hasCategory(Intent.CATEGORY_HOME)) myGlass.store.welcomed()
         preview(intent)
     }
@@ -178,6 +179,10 @@ class MainActivity : ComponentActivity() {
         // What the page of the measures is to say that Android counts, where it counts nothing.
         intent.getIntExtra("graphics", 0).takeIf { it > 0 }?.let { picturesTold = it }
         when (intent.getStringExtra("screen")) {
+            "welcome" -> {
+                home.screen = null
+                myGlass.store.change { it.copy(welcome = true) }
+            }
             "look" -> home.screen = Screen.Look
             "licenses" -> home.screen = Screen.Licenses
             "measures" -> home.screen = Screen.Measures
@@ -205,7 +210,7 @@ private fun Root(home: HomeState, bars: (Boolean, Boolean) -> Unit) = BoxWithCon
 
     val locale = LocalConfiguration.current.locales[0]
     LaunchedEffect(installed != null) {
-        // The first thing to see: the themes, and how to give the phone to them. In the theme of its mode.
+        // The first thing to see: the welcome, with the Home that the apps of this phone make, in the theme of its mode.
         if (installed != null) app.store.change { it.begun(dark) { firstHome(app, locale.language) } }
     }
 
@@ -226,7 +231,7 @@ private fun Root(home: HomeState, bars: (Boolean, Boolean) -> Unit) = BoxWithCon
     // Once another wallpaper is in its place, or this Home is gone, the one there was keeps no picture: it may be had
     // for long by what is no longer on the screen ([Backdrop.free]).
     DisposableEffect(backdrop) { onDispose { backdrop.free() } }
-    // The first time nothing is drawn until the first Home is made: the first picture is the themes, and not a Home without them.
+    // The first time nothing is drawn until the first Home is made: the first picture is the welcome, and not a Home without it.
     if (!ready) return@BoxWithConstraints
     // Under Android's bars there is the wallpaper, or the plane of a page, which is of the colour of the glass.
     val planes = remember { Planes() }
@@ -258,6 +263,8 @@ private fun Root(home: HomeState, bars: (Boolean, Boolean) -> Unit) = BoxWithCon
 
     // How many screens there are over the Home: two while one comes and the one before goes.
     val covering = remember { mutableIntStateOf(0) }
+    // The welcome on its way out, over a Home that it doesn't cover any more: it is there until it says it isn't.
+    var parting by remember { mutableStateOf(false) }
     CompositionLocalProvider(
         LocalTheme provides theme,
         LocalBackdrop provides backdrop,
@@ -269,7 +276,7 @@ private fun Root(home: HomeState, bars: (Boolean, Boolean) -> Unit) = BoxWithCon
         // The ground of the pages that are read: it doesn't slide with them, and stays as it is from one to the next.
         Plane(home.over(settings).onPlane)
         AnimatedContent(
-            home.over(settings),
+            home.over(settings) ?: Screen.Welcome.takeIf { parting },
             // How it fades is said where it is drawn ([fades]): here only that it comes from a little lower. And that it is
             // whole from its first frame to its last: by itself this grows from nothing to the size of what comes and back
             // to nothing for what goes, and cuts it there, at its right and at its bottom.
@@ -278,7 +285,7 @@ private fun Root(home: HomeState, bars: (Boolean, Boolean) -> Unit) = BoxWithCon
             // that a file is chosen for, are found again by this and by the presses of the Home button there had been.
             contentKey = { it?.word },
             label = "screen",
-        ) { screen -> key(remember { home.opens(screen) }) { Box(fades()) { Over(screen, home, settings, dark, live, covering) } } }
+        ) { screen -> key(remember { home.opens(screen) }) { Box(fades()) { Over(screen, home, settings, dark, live, covering) { parting = it } } } }
         val window = LocalContext.current.activity()?.window
         if (home.measuring && window != null) {
             Measuring(window) {
@@ -292,7 +299,7 @@ private fun Root(home: HomeState, bars: (Boolean, Boolean) -> Unit) = BoxWithCon
 }
 
 @Composable
-private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boolean, live: State<Live>, covering: MutableIntState) {
+private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boolean, live: State<Live>, covering: MutableIntState, parting: (Boolean) -> Unit) {
     val context = LocalContext.current
     val app = context.myGlass
     val installed by app.apps.all.collectAsState()
@@ -312,6 +319,7 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
         val turn = remember(home) { { page: Int -> home.turn = page } }
         val scenery = scenery()
         when (screen) {
+            Screen.Welcome -> WelcomeScreen(settings, dark, Front(DpSize(maxWidth, maxHeight), home.page, live, home.stands.on(scenery), turn), parting)
             Screen.Look -> LookScreen(settings, dark, Front(DpSize(maxWidth, maxHeight), home.page, live, home.stands.on(scenery), turn), licenses = { home.screen = Screen.Licenses }, measures = { home.screen = Screen.Measures }) {
                 home.screen = null
                 app.store.welcomed()

@@ -34,16 +34,16 @@ class FirstRunTest {
     }
 
     @Test
-    fun `the themes are in every Home until they are closed in one`() {
+    fun `the welcome is in every Home until it is closed in one`() {
         val app = HomeState()
         val other = HomeState()
         assertNull(app.over(Settings()))
         val begun = Settings().begun(dark = true) { home("one") }
-        for (state in listOf(app, other)) assertEquals(Screen.Look, state.over(begun))
+        for (state in listOf(app, other)) assertEquals(Screen.Welcome, state.over(begun))
         app.screen = Screen.Licenses
-        assertEquals("what is opened from them is over them", Screen.Licenses, app.over(begun))
+        assertEquals("what is opened over it is over it", Screen.Licenses, app.over(begun))
         app.home()
-        assertEquals("the Home button from elsewhere brings back to them", Screen.Look, app.over(begun))
+        assertEquals("the Home button from elsewhere brings back to it", Screen.Welcome, app.over(begun))
         val closed = begun.copy(welcome = false)
         for (state in listOf(app, other)) assertNull(state.over(closed))
         other.screen = Screen.Look
@@ -60,7 +60,7 @@ class FirstRunTest {
     }
 
     @Test
-    fun `who has settings from before never sees them`() {
+    fun `who has settings from before never sees it`() {
         assertFalse(readSettings("""{ "theme": "light", "ready": true }""").settings.begun(dark = true) { home("one") }.welcome)
         assertFalse("nor who has settings that can't be read whole", readSettings("""{ "theme": [], "ready": true }""").settings.begun(dark = true) { home("one") }.welcome)
     }
@@ -93,7 +93,7 @@ class FirstRunTest {
     }
 
     @Test
-    fun `a Home that is lost begins again, with the themes`() {
+    fun `a Home that is lost begins again, with the welcome`() {
         val again = readSettings("""{ "ready": true, "home": 3 }""").settings.begun(dark = true) { home("one") }
         assertEquals(home("one") to true, again.home to again.welcome)
     }
