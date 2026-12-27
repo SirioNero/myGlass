@@ -12479,8 +12479,8 @@ def space_pin():
             if not wrong and not there():
                 wrong.append(f"asked for the PIN by {pages[-1]}, the Home button brought the Home, and then the list opened by itself. On the screen: {words()}")
             for name, files in ("space-pin-page", False), ("space-pin-over", True):
+                # No picture of it: Android gives a black one of the page where the lock is written.
                 pages.append(ask_for_space(files))
-                snap(f"{name}-asked")
                 if not write_pin():
                     raise Unseen(f"the PIN was written in {pages[-1]}, and the space did not open: Android says {space_said()}, and in front there is {front()}")
                 shown = on_screen(opened_there, 20)
