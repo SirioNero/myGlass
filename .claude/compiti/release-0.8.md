@@ -15,7 +15,7 @@
 |---|---|---|---|
 | Benvenuto | la prima apertura non è una pagina di impostazioni: tre temi grandi da toccare, «Usa myGlass come Home», e la Home | nessuno | `ui/FirstHome.kt`, `ui/LookScreen.kt`, `MainActivity.kt` |
 | Aspetto dal vivo | ogni scelta si vede mentre la si fa; al più una riga di parole | nessuno | `ui/LookScreen.kt` e le sue schede, i testi |
-| «In riproduzione» | la copertina, il brano, l'artista, i tasti; un tocco apre l'app che suona | l'accesso alle notifiche che c'è già: Android fa vedere cosa suona solo a chi ce l'ha (`MediaSessionManager`) | `widget/`, `notices/`, `docs/WIDGETS.md` |
+| «In riproduzione» | la copertina, il brano, l'artista, i tasti; un tocco apre l'app che suona | l'accesso alle notifiche che c'è già: Android fa vedere cosa suona solo a chi ce l'ha (`MediaSessionManager`) | `now-playing.md`: `widget/`, `playing/`, `docs/WIDGETS.md` |
 | Agenda | i prossimi impegni, con l'ora e il colore del loro calendario | **il calendario (`READ_CALENDAR`): da chiedere all'utente**, facoltativo e chiesto solo mettendo il widget | `widget/`, un file nuovo che legge il calendario |
 | Pallini | sull'icona di un'app con notifiche; spenti di partenza | l'accesso alle notifiche che c'è già | `dots.md` |
 | Musica nella ricerca | brani e album dentro le app di musica, con un tocco | nessuno (`androidx.media` ha già il sì) | `search-apps.md`, parte 4 |
