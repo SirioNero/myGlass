@@ -482,7 +482,7 @@
     <string name="playing_after">Brano dopo</string>
     <string name="playing_before">Brano prima</string>
     <string name="playing_ask">Far vedere cosa suona?</string>
-    <string name="playing_ask_detail">Per dire cosa suona, Android vuole l’accesso alle notifiche. Per questo widget myGlass non ne legge nessuna.</string>
+    <string name="playing_ask_detail">Per dire cosa suona, Android chiede l’accesso alle notifiche. Per questo widget myGlass non ne legge nessuna.</string>
     <string name="not_now">Non ora</string>
     <string name="go_on">Continua</string>
     <!-- A song that nobody has played, for the page of the widgets. -->
