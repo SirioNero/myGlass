@@ -22,7 +22,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import io.github.sirionero.myglass.events.Event
 import io.github.sirionero.myglass.events.Words
 import io.github.sirionero.myglass.events.day
@@ -156,9 +155,9 @@ private class Pen(private val scope: DrawScope, private val measurer: TextMeasur
         )
     }
 
-    /** A number of today, in the letters of large numbers: thin, and a little closer to each other. */
+    /** A number of today, in the thin letters of large numbers. */
     fun number(text: String, large: Float): TextLayoutResult = with(scope) {
-        measurer.measure(text, TextStyle(fontFamily = DisplayFont, fontWeight = FontWeight(300), fontSize = large.dp.toSp(), letterSpacing = (-0.02f).em))
+        measurer.measure(text, TextStyle(fontFamily = DisplayFont, fontWeight = FontWeight(300), fontSize = large.dp.toSp()))
     }
 
     /** Rests on the line [base], [x] in. */
@@ -180,15 +179,15 @@ internal fun DrawScope.drawAgenda(agenda: Agenda?, today: LocalDate, laid: Agend
         val day = known?.today ?: today
         val locale = words.locale
         val l = layout.letters
-        // Today: its name over the number, or over what comes; in a line the number alone.
+        // Today: its name over the number, or over what comes; in a line the number alone, and alone where its name has no room.
         val name = day.dayOfWeek.getDisplayName(if (layout.form == AgendaLayout.Form.Day) DayStyle.SHORT else DayStyle.FULL, locale)
         when (layout.form) {
             AgendaLayout.Form.Narrow -> pen.put(pen.lay("$name ${day.dayOfMonth}".uppercase(locale), AgendaLayout.LABEL, 600, layout.wide), 0f, layout.today, inks.label)
             AgendaLayout.Form.Wide -> pen.put(pen.lay(name.uppercase(locale), AgendaLayout.LABEL, 600, (AgendaLayout.COLUMN - AgendaLayout.IN) * l), 0f, layout.today, inks.label)
-            AgendaLayout.Form.Day -> pen.put(pen.lay(name.uppercase(locale), AgendaLayout.LABEL, 600, layout.wide), 0f, layout.today, inks.label)
+            AgendaLayout.Form.Day -> if (layout.named) pen.lay(name.uppercase(locale), AgendaLayout.LABEL, 600, layout.wide).takeUnless { it.isLineEllipsized(0) }?.let { pen.put(it, 0f, layout.today, inks.label) }
             AgendaLayout.Form.Strip -> Unit
         }
-        if (layout.numbered || layout.form == AgendaLayout.Form.Day) pen.put(pen.number("${day.dayOfMonth}", layout.numberSize), 0f, layout.number, inks.ink)
+        if (layout.numbered || layout.form == AgendaLayout.Form.Day) pen.put(pen.number("${day.dayOfMonth}", layout.numberSize), layout.numberX, layout.number, inks.ink)
         known ?: return@translate
         val all = known.listed()
         if (all.isEmpty()) return@translate drawNothing(layout, inks, words, pen)

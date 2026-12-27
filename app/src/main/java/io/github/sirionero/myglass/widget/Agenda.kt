@@ -239,18 +239,34 @@ class AgendaLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
     /** Where today rests: its name over the number on the left, or written over what comes. */
     val today: Float get() = TODAY_BASE * letters
 
+    /** As large as the number can be in a widget with nothing else, so far under its top. */
+    private fun alone(under: Float): Float = min(NUMBER * letters, min((high - under) / DIGITS_HIGH, wide / DIGITS_WIDE)).coerceAtLeast(1f)
+
+    /**
+     * Whether today's name is over its number: in a widget with nothing else, only where that leaves the number twice as large as
+     * the name at least. Where it doesn't the number is alone, and larger.
+     */
+    val named: Boolean = form != Form.Day || alone((TODAY_BASE + NUMBER_GAP) * letters) >= NAMED * letters
+
     /** How large the number of today is: on the left, smaller in a line, and as large as there is room for in a widget with nothing else. */
-    val numberSize: Float = when (form) {
-        Form.Strip -> STRIP_NUMBER * letters
-        Form.Day -> min(NUMBER * letters, min((high - (TODAY_BASE + NUMBER_GAP) * letters) / DIGITS_HIGH, wide / DIGITS_WIDE)).coerceAtLeast(1f)
+    val numberSize: Float = when {
+        form == Form.Strip -> STRIP_NUMBER * letters
+        form == Form.Day -> alone(if (named) (TODAY_BASE + NUMBER_GAP) * letters else 0f)
         else -> NUMBER * letters
     }
 
-    /** And where it rests: under the name of today, or in the middle of a line. */
-    val number: Float = when (form) {
-        Form.Strip -> (high + numberSize * DIGITS_HIGH) / 2
+    /** And where it rests: under the name of today, at the top where it is alone, or in the middle of a line. */
+    val number: Float = when {
+        form == Form.Strip -> (high + numberSize * DIGITS_HIGH) / 2
+        !named -> numberSize * DIGITS_HIGH
         else -> (TODAY_BASE + NUMBER_GAP) * letters + numberSize * DIGITS_HIGH
     }
+
+    /**
+     * Where it is written across: a little to the left of where the rest begins, as the digits begin a little in from where they
+     * are written, and the eye takes large ones as further in still. So they are in line with the name over them, as in the drawing.
+     */
+    val numberX: Float get() = -NUMBER_IN * numberSize
 
     /**
      * What is written where there is nothing to list, or nothing can be: from where to where it goes across, and where its first
@@ -277,7 +293,7 @@ class AgendaLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
         Rect(0f, 0f, wide, high),
         when (form) {
             Form.Narrow -> Rect(0f, 0f, wide, HEADER * letters)
-            Form.Wide, Form.Day -> Rect(0f, 0f, min(wide, COLUMN * letters), HEADER * letters)
+            Form.Wide, Form.Day -> if (named) Rect(0f, 0f, min(wide, COLUMN * letters), HEADER * letters) else null
             Form.Strip -> null
         },
         if (form == Form.Day) null else Rect(left, top, left + STROKE * letters + IN * letters, high),
@@ -323,6 +339,10 @@ class AgendaLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
         /** How high the digits are of how large they are written, and how wide two of them, more or less. */
         private const val DIGITS_HIGH = 0.74f
         private const val DIGITS_WIDE = 1.1f
+
+        /** How large the number has to be at least for the name to be over it, and how far it is written to the left of what it is as large as. */
+        private const val NAMED = 2 * LABEL
+        private const val NUMBER_IN = 0.05f
 
         /** How large the letters are: a title, the hours and the rest, and the name of a day. */
         const val TITLE = 16f
