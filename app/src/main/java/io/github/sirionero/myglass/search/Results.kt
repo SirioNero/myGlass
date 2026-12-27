@@ -99,6 +99,9 @@ private class Tail(val of: String, val on: Set<Group>, val found: Answers<Found>
 /** What the page showed in the frame before: what was [typed], and the group that was [first]. */
 private class Shown(var typed: String, var first: Group?)
 
+/** The order in which what came late was on the screen in the frame before: see [arrived]. */
+private class Arrived(var was: List<String> = emptyList())
+
 /**
  * What is found for [typed]. The apps are icons on the wallpaper, where those opened more were, and stay there. All the
  * rest is one list on one pane of glass under them, in groups: what the phone can do at once, in the same frame as the
@@ -132,6 +135,13 @@ fun SearchResults(
     val last = remember(typed, on, ready, stores) { search.last(typed, on) }
     var tail by remember { mutableStateOf(Tail("", emptySet(), Answers(emptyList()), false)) }
     var all by remember { mutableStateOf(emptySet<Group>()) }
+    // The music apps that are on, those that refused, and what those that were asked said: all of it changes only with a touch.
+    val players = search.players
+    val musicApps by players.all.collectAsStateWithLifecycle()
+    val chosen by search.choices.now.collectAsStateWithLifecycle()
+    val granted by players.granted.collectAsStateWithLifecycle()
+    val refused by players.refused.collectAsStateWithLifecycle()
+    val replies by players.replies.collectAsStateWithLifecycle()
     LaunchedEffect(search, on) { search.begin(on) }
     LaunchedEffect(typed, apps, on, ready) {
         val patience = if (search.hasRead(on, typed)) PATIENCE else READING
@@ -162,17 +172,32 @@ fun SearchResults(
     // Who lives in the house is kept up to date as its things are, also among the people.
     val house = under.all.any { it.group == Group.House || it.rows.any { one -> one is Found.Somebody } }
     if (house) KeptUp(searching) { sight.within(extent) }
-    // The row that asks the web counts a touch only where nothing has just changed around it, as the buttons of a house.
-    if (house || under.all.any { it.group == Group.FromWeb }) Around(searching, sight)
+    // Those that send the words to a music app.
+    val sendTo = remember(musicApps, chosen.players, granted.players, refused) {
+        musicApps.orEmpty().filter { playerLine(it.app, chosen.players, granted.players) == PlayerLine.On && (it.app !in refused || it.searches != null) }
+    }
+    val sendable = remember(typed) { search.canSend(typed) }
+    val sends = sendTo.isNotEmpty() && sendable
+    val asked = replies.of(typed)
+    // The row that asks the web counts a touch only where nothing has just changed around it, as the buttons of a house, and so do
+    // those that send the words to a music app, and play what it found.
+    if (house || under.all.any { it.group == Group.FromWeb } || sends || asked.isNotEmpty()) Around(searching, sight)
 
     DisposableEffect(searching, list) {
         list.requestScrollToItem(0)
         onDispose { searching.onGo.forget() }
     }
-    // With the words what came from the web goes too, and what is still asked for them is let go.
-    DisposableEffect(search) { onDispose { search.fromWeb.drop() } }
+    // With the words what came from the web goes too, and what is still asked for them is let go; and so what the music apps said.
+    DisposableEffect(search) {
+        onDispose {
+            search.fromWeb.drop()
+            players.drop()
+        }
+    }
     val icons = now.firstOrNull { it.group == Group.Apps }?.rows.orEmpty().take(APP_ROWS * cols)
-    val pane = pieces(now.filter { it.group != Group.Apps }, under, offers(tail.of) { sources.offers(it) })
+    val order = remember { Arrived() }
+    val (late, lateOrder) = arrived(under.late, asked.map { it.app }, order.was)
+    val pane = pieces(now.filter { it.group != Group.Apps }, under, offers(tail.of) { sources.offers(it) }, sends, late)
     val shown = (now + under.all).map { it.group }
     fun few(group: Group) = shown.few(group, together = now.size + under.first.size)
     val first = (pane.firstOrNull() as? Piece.Rows)?.section?.group
@@ -188,6 +213,8 @@ fun SearchResults(
         before.first = first
         searching.onGo.found(typed, best, known = best != null || answered)
         search.fromWeb.keep(typed)
+        players.keep(typed)
+        order.was = lateOrder
     }
     KeyboardLeaves(list.interactionSource)
 
@@ -238,9 +265,17 @@ fun SearchResults(
                     Offer(group, sources) { searching.show(group) }
                 }
             }
+        } else if (piece == Piece.SendTo) item(key = "send", contentType = "send") {
+            SendRow(searching, typed, sendTo, refused, sight.calm, Modifier.animateItem(tween(160), null, null).padding(top = if (at == 0) 0.dp else 12.dp))
+        } else if (piece is Piece.Asked) item(key = "asked ${piece.app}", contentType = "asked") {
+            val reply = asked.firstOrNull { it.app == piece.app }
+            if (reply != null) {
+                val app = musicApps?.firstOrNull { it.app == piece.app }
+                AskedSection(searching, reply, app, typed, sight.calm, extent, apps, Modifier.animateItem(tween(160), null, null).padding(top = if (at == 0) 0.dp else 20.dp))
+            }
         }
-        // Only when nobody else is to answer: it would have to go again.
-        if (now.isEmpty() && under.all.isEmpty() && answered) item(key = "none") {
+        // Only when nobody else is to answer: it would have to go again. What a music app says is an answer too.
+        if (now.isEmpty() && under.all.isEmpty() && answered && asked.isEmpty()) item(key = "none") {
             Say(stringResource(R.string.find_none), modifier = Modifier.padding(horizontal = ROW_SIDE, vertical = 14.dp))
         }
     }
