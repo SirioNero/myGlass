@@ -130,9 +130,10 @@ private var toChoose = false
  * @param dark the phone is in dark mode, which says the order of the three, as it opens
  * @param front the screen of the Home, its page and what its widgets show
  * @param parting it is going, over a Home that is not covered any more, and it is still to be drawn until this is false
+ * @param inSight said once the Home in the middle is there to see: the first picture of the first start waits for it
  */
 @Composable
-fun WelcomeScreen(settings: Settings, dark: Boolean, front: Front, parting: (Boolean) -> Unit) = CompositionLocalProvider(LocalUnder provides PageGround) {
+fun WelcomeScreen(settings: Settings, dark: Boolean, front: Front, parting: (Boolean) -> Unit, inSight: () -> Unit = {}) = CompositionLocalProvider(LocalUnder provides PageGround) {
     val context = LocalContext.current
     val app = context.myGlass
     val store = app.store
@@ -183,6 +184,10 @@ fun WelcomeScreen(settings: Settings, dark: Boolean, front: Front, parting: (Boo
     val isHome = remember(looked, changed) { Phone.isHome(context) }
 
     val leaving = remember { Leaving(ids.size) }
+    LaunchedEffect(leaving) {
+        snapshotFlow { leaving.whole[opening] }.first { it }
+        inSight()
+    }
     var going by remember { mutableStateOf(false) }
     val shown by rememberUpdatedState(theme.look.id)
 
@@ -270,6 +275,7 @@ fun WelcomeScreen(settings: Settings, dark: Boolean, front: Front, parting: (Boo
                 if (seen > 0f) drawRect(before.plane.copy(alpha = 1f), alpha = seen)
             }
             .drawWithContent {
+                leaving.painted = true
                 drawContent()
                 grow(leaving, edge())
             },
@@ -396,6 +402,9 @@ private class Leaving(count: Int) {
     var round = 0f
     var from = Rect.Zero
 
+    /** Whether the page has been drawn: a card that is whole before has nothing to come into sight from. */
+    var painted = false
+
     /** The card that grows, or -1 while none does. */
     var card by mutableIntStateOf(-1)
     val way = Animatable(0f)
@@ -453,7 +462,8 @@ private fun WelcomeCard(
     LaunchedEffect(ready) {
         if (!ready) return@LaunchedEffect
         leaving.whole[index] = true
-        seen.animateTo(1f, tween(Motion.OVER))
+        // The first picture of the first start waits for the one in the middle: that one, and those whole with it, are there in it.
+        if (leaving.painted) seen.animateTo(1f, tween(Motion.OVER)) else seen.snapTo(1f)
     }
     val layer = rememberGraphicsLayer()
     SideEffect { leaving.drawn[index] = layer }

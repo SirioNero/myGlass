@@ -116,6 +116,12 @@ fun nameSeen(away: Float): Float = (1f - abs(away) * 2f).coerceIn(0f, 1f)
  */
 const val ANSWERED_UNASKED = 300L
 
+/**
+ * For how long, at most, the first picture of the first start waits for the welcome to have its Home in the middle, in
+ * milliseconds: Android's own picture of the app stays meanwhile, and no frame of nothing comes before the welcome.
+ */
+const val FIRST_HELD = 2_000L
+
 /** Whether the answer to "be the Home", [granted] or not, came [after] so many milliseconds without the question. */
 fun unasked(granted: Boolean, after: Long): Boolean = !granted && after in 0 until ANSWERED_UNASKED
 
