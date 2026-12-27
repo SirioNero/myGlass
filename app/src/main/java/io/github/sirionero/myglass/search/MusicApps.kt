@@ -196,8 +196,11 @@ internal class MusicApps(
         }.sortedBy { it.label.lowercase() }
     }
 
-    /** One that any app may connect to: myGlass holds no permission that it could ask for. */
-    private val ServiceInfo.open: Boolean get() = exported && isEnabled && permission == null
+    /**
+     * One that any app may connect to: myGlass holds no permission that it could ask for. Android gives only those that are on now;
+     * what [ServiceInfo.isEnabled] says is the manifest, not what the app has turned on since.
+     */
+    private val ServiceInfo.open: Boolean get() = exported && permission == null
 
     /** The certificate that the app is signed with now, as a hash; null for one signed by more than one, which says no single one. */
     private fun PackageManager.signer(app: String): String? = runCatching {
