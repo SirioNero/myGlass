@@ -42,7 +42,7 @@ class Pictures : ContentProvider() {
 }
 
 /** A PNG all of one colour. It has a bit for each pixel and they are all the same: it is small however large it is. */
-private fun blankPicture(side: Int): ByteArray {
+internal fun blankPicture(side: Int): ByteArray {
     val rows = ByteArrayOutputStream()
     DeflaterOutputStream(rows).use { out -> ByteArray(1 + (side + 7) / 8).let { row -> repeat(side) { out.write(row) } } }
     val file = ByteArrayOutputStream()

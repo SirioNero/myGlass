@@ -51,6 +51,11 @@
         <intent>
             <action android:name="io.github.sirionero.myglass.SOURCE" />
         </intent>
+        <!-- The music apps that let somebody look for something in them, for the search of who turns one on: nothing is asked
+             of them, and nothing reaches them, before a touch on its name (search/PlayerLink.kt). -->
+        <intent>
+            <action android:name="android.media.browse.MediaBrowserService" />
+        </intent>
     </queries>
 
     <application

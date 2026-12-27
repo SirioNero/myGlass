@@ -16,6 +16,11 @@ data class Choices(
      * browser looks with its own, if it takes words from other apps.
      */
     val engine: String? = null,
+    /**
+     * The music apps where somebody looks for what was typed with a touch on their name, by their packages: only those that were
+     * turned on with a finger, one by one. A copy carries this, and not what was allowed on the phone it was made on ([Grants]).
+     */
+    val players: Set<String> = emptySet(),
 ) {
     /**
      * Whether somebody wants it. One that is not written is off, but for those that are on [FROM_THE_START], and for two that

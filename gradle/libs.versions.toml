@@ -6,6 +6,8 @@ lifecycle = "2.10.0"
 activityCompose = "1.13.0"
 composeBom = "2026.05.01"
 serialization = "1.11.0"
+# 1.7.1 and not 1.8.0, which only marks all of it as deprecated: the code is the same, and this compiles without warnings.
+media = "1.7.1"
 junit = "4.13.2"
 
 [libraries]
@@ -17,6 +19,8 @@ androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
 androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation" }
 androidx-compose-animation = { group = "androidx.compose.animation", name = "animation" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "serialization" }
+# Only to look for something inside the music apps, which have a search of their own: Android's MediaBrowser has none.
+androidx-media = { group = "androidx.media", name = "media", version.ref = "media" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 
 [plugins]

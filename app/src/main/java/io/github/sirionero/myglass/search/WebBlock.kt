@@ -234,7 +234,7 @@ private fun Silent(searching: Searching, one: Found.FromWeb, way: Boolean) {
 private fun page(url: String): Intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE)
 
 @Composable
-private fun rememberKnock(calm: Calm, of: String): Knock {
+internal fun rememberKnock(calm: Calm, of: String): Knock {
     val knock = remember(calm) { Knock(calm) }
     SideEffect { knock.says(of, SystemClock.uptimeMillis()) }
     return knock
@@ -247,7 +247,7 @@ private fun rememberKnock(calm: Calm, of: String): Knock {
  * [label], and what it does is [does]; what it is doing is its [state].
  */
 @Composable
-private fun WebRow(
+internal fun WebRow(
     knock: Knock,
     does: String?,
     run: () -> Unit,
@@ -302,10 +302,10 @@ private fun WebRow(
 
 /**
  * The place of a picture, there from the first frame: empty, with its thread, until the picture comes, and then it comes in.
- * One that did not come is a sheet of paper in that place, and nothing moves.
+ * One that did not come is its [mark] in that place, a sheet of paper as a rule, and nothing moves.
  */
 @Composable
-private fun Frame(url: String, side: Dp, pictures: Map<String, ImageBitmap?>) {
+internal fun Frame(url: String, side: Dp, pictures: Map<String, ImageBitmap?>, mark: Mark = Mark.Paper) {
     val theme = LocalTheme.current
     val shape = RoundedCornerShape(PICTURE_ROUND)
     val image = pictures[url]
@@ -318,7 +318,7 @@ private fun Frame(url: String, side: Dp, pictures: Map<String, ImageBitmap?>) {
             .drawBehind { image?.let { drawImage(it, dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()), alpha = shown.value) } }
             .border(1.dp, theme.ink.copy(alpha = 0.12f), shape),
         Alignment.Center,
-    ) { if (image == null && url in pictures) MarkIcon(Mark.Paper, theme.ink) }
+    ) { if (image == null && url in pictures) MarkIcon(mark, theme.ink) }
 }
 
 /**

@@ -377,6 +377,8 @@ class SearchListsTest {
     private fun Piece<String>.said() = when (this) {
         is Piece.Rows -> "${section.group}${section.rows}"
         is Piece.Offers -> "offers$groups"
+        Piece.SendTo -> "send"
+        is Piece.Asked -> "asked $app"
     }
 
     /** Who waits for one of these answers only once what is before it is on the screen, however slow the machine is. */

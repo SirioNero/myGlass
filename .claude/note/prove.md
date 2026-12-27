@@ -113,6 +113,13 @@
   niente `where`, e nessuna risposta a `lights`. E apre `geo:`:
   negli emulatori non c'è una mappa, e la freccia di una persona ne vuole una. Per questo, dove è installata, myGlass la conta
   tra le mappe (`AppKind.Maps`), e così l'estranea e l'impostora.
+  Aperta per esserlo (`player_is`) è un'app di musica, con `androidx.media` come myGlass (`Player.kt`): per qualunque parola
+  tre canzoni, una con la copertina del suo provider (`Covers.kt`), una con quella di un'altra app e una dalla rete, e un
+  album che non si suona; e una sua ricerca per `MEDIA_SEARCH`, che scrive le parole con cui si apre. Nel log dice chi si
+  collega e se le si chiede di non prestarle niente (`EXCLUDE_CAPABILITIES`), chi cerca, cosa le si dice di suonare e chi
+  legge una copertina: mai le parole. E sa sbagliare: una canzone di una classe che nessun altro ha (`player-wrong`),
+  nessuna risposta (`player-silent`), nessuno dentro (`player-refuses`), morire mentre si legge una copertina
+  (`player-dies`), copertine di 12.000 punti (`player-huge`), non suonare mai (`player-stuck`).
 - Per i gruppi della casa `build` la compila altre due volte, con un'altra chiave: "l'estranea", che ha un nome suo, e
   "l'impostora", che ha quello di Plancia. E scarica la Plancia pubblicata, `Plancia-debug.apk` della sua ultima Release,
   quella che il suo README dice di installare: resta com'è, con la sua firma, che è come myGlass la conosce. Sta nella cache
@@ -173,8 +180,8 @@
   chiamata come un controllo: quella della fine del controllo le va sopra. Può contare su quello che i controlli prima di
   lui hanno lasciato in quel gruppo, mai su un altro gruppo. Se nessuno ha posto, una riga `group("nome", OPENED)` ne
   comincia uno nuovo (`OPENED`: myGlass aperta la prima volta, Scuro scelto nel benvenuto e il benvenuto chiuso;
-  `A_GUEST`: un widget di un'altra app sulla Home; `A_FRIEND`: l'amica installata, con le sue conversazioni; `A_PLAYER`: l'amica installata e
-  basta; `A_HOUSE`: con la sua casa, già accesa):
+  `A_GUEST`: un widget di un'altra app sulla Home; `A_FRIEND`: l'amica installata, con le sue conversazioni; `TO_PLAY`: l'amica installata e basta;
+  `A_HOUSE`: con la sua casa, già accesa; `A_PLAYER`: l'amica app di musica, spenta per la ricerca; `A_PLAYER_ON`: accesa per la via corta):
   costa un emulatore, non tempo. Mentre ci si lavora si lancia solo quel gruppo; tutta la corsa una volta, alla
   fine.
 - **Un'impostazione nuova** va anche in `CHOSEN` di `preview-release.py`, con un valore diverso da quello di

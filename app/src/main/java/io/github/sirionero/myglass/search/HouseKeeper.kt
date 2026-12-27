@@ -16,7 +16,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import java.io.File
 import java.security.MessageDigest
 
 /** By this Android finds the apps that have things for the search, and by this one of them shows one of its things: docs/SOURCES.md. */
@@ -36,15 +35,14 @@ private const val NAME = 40
 internal class Keeper(
     private val context: Context,
     private val choices: Remembered<Choices>,
+    private val grants: Remembered<Grants>,
     private val house: House,
     private val screen: CoroutineScope,
-    files: CoroutineScope,
 ) {
     /** The app, as Android was last asked: there may be none. */
     private class Seen(val app: HouseApp?)
 
     private val seen = MutableStateFlow<Seen?>(null)
-    private val grants = Remembered(File(context.noBackupFilesDir, "granted.json"), Grants.serializer(), Grants(), files)
 
     /** Held while the choice and what is allowed are written: in between one would be there without the other. */
     private val writing = Mutex()
@@ -96,7 +94,7 @@ internal class Keeper(
             writing.withLock {
                 if (on) {
                     val app = seen.value?.app?.takeIf { it.door != null } ?: return@launch
-                    grants.change { Grants(app.signed) }
+                    grants.change { it.copy(house = app.signed) }
                     grants.known()
                 }
                 choices.change { it.with(Group.House, on) }
@@ -142,7 +140,7 @@ internal class Keeper(
         val app = seen.value?.app
         // Until the phone was looked at nobody knows that the app is gone.
         val left = held(if (seen.value == null) granted else app?.signed, chosen, granted)
-        if (left.granted != granted) grants.change { Grants(left.granted) }
+        if (left.granted != granted) grants.change { it.copy(house = left.granted) }
         if (left.chosen != chosen) choices.change { it.with(Group.House, left.chosen) }
         house.open(if (left.granted != null && app?.door != null) door(app.signed, app.door) else null)
     }

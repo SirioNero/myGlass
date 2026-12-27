@@ -148,6 +148,14 @@
     <string name="find_in_store">Cerca “%1$s” in %2$s</string>
     <string name="find_in_store_detail">Apre la sua ricerca</string>
     <string name="find_in_store_empty">La sua ricerca si apre vuota: le parole sono copiate, da incollare lì</string>
+    <string name="find_send_to">Cerca “%1$s” in:</string>
+    <string name="find_send_to_said">Cerca “%1$s” in %2$s: riceve le parole</string>
+    <string name="find_player_open">Apri %1$s e cerca</string>
+    <string name="find_player_in">In %1$s</string>
+    <string name="find_player_asking">Chiedo a %1$s…</string>
+    <string name="find_player_nothing">Niente in %1$s per “%2$s”</string>
+    <string name="find_player_play">Ascolta in %1$s</string>
+    <string name="player_refused">Non si lascia cercare</string>
     <string name="find_also_files">Cerca anche tra file e musica</string>
     <string name="find_also_only_files">Cerca anche nei file</string>
     <string name="find_also_people">Cerca anche nei contatti</string>
@@ -340,6 +348,9 @@
     <string name="search_stores_detail">Una riga per ogni store del telefono che accetta una ricerca</string>
     <string name="search_from_web">Risultati dal web</string>
     <string name="search_from_web_detail">Pagine e suggerimenti di Wikipedia, solo quando li chiedi con un tocco</string>
+    <string name="search_players">Dentro le app di musica</string>
+    <string name="search_player_detail">Quando tocchi “Cerca in %1$s”, %1$s riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi.</string>
+    <string name="search_player_copied">Era accesa nella copia: riaccendila qui</string>
     <string name="search_store">Apri le app da scaricare in</string>
     <string name="search_browser">Browser</string>
     <string name="search_engine">Motore di ricerca</string>
@@ -354,7 +365,7 @@
     <string name="search_engine_no_words" formatted="false">Metti %s dove vanno le parole</string>
     <string name="search_most_detail">Per metterle prima, myGlass conta quanto spesso le apri. Il conteggio resta su questo telefono, fuori dai backup.</string>
     <string name="search_forget">Dimentica</string>
-    <string name="search_private">Quello che scrivi resta qui: non viene salvato, ed esce solo quando apri un risultato in un’altra app o tocchi “Mostra risultati dal web”, che lo manda a Wikipedia. I messaggi che legge non li salva e non li manda a nessuno.</string>
+    <string name="search_private">Quello che scrivi resta qui: non viene salvato, ed esce solo quando apri un risultato in un’altra app, tocchi un’app di musica sotto “Cerca … in”, che lo riceve, o tocchi “Mostra risultati dal web”, che lo manda a Wikipedia. I messaggi che legge non li salva e non li manda a nessuno.</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_bluetooth">Bluetooth</string>
     <string name="page_network">Rete e internet</string>
@@ -729,7 +740,7 @@
     <string name="source_code">Codice sorgente</string>
     <string name="license_app">myGlass, Copyright (C) 2026 SirioNero, e il suo elenco delle app da scaricare, di chi contribuisce a F-Droid: GNU Affero General Public License, versione 3.</string>
     <string name="license_typeface">Il carattere Inter, di The Inter Project Authors: SIL Open Font License, versione 1.1.</string>
-    <string name="license_libraries">AndroidX e Compose, di The Android Open Source Project; Kotlin, le sue coroutine e la sua serializzazione, di JetBrains: Apache License, versione 2.0.</string>
+    <string name="license_libraries">AndroidX, AndroidX Media e Compose, di The Android Open Source Project; Kotlin, le sue coroutine e la sua serializzazione, di JetBrains: Apache License, versione 2.0.</string>
     <string name="license_icons">Le icone delle app da scaricare sono quelle che le app hanno su F-Droid, ognuna con la licenza della sua app: quale, lo dice licenses/F-Droid-icons.tsv, col codice sorgente. Alcuni di questi nomi e loghi sono marchi dei loro proprietari.</string>
     <!-- Pour Binks a sake, the last row of More: the same words as in the other apps of the same author, and in the README. -->
     <string name="binks">Offri un liquore a Binks</string>

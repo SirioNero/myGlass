@@ -9535,6 +9535,415 @@ def house_themes():
         raise Wrong(f"typing luce, the button of {LAMP} is not in the upper half of the screen: {hidden}")
 
 
+# The music apps that let somebody look for something in them (search/MusicApps.kt): in the emulator it is the friend, once it is
+# opened to be like one (Player.kt). It writes in the log who connects to it, who asks it, what it is told to play and who asks
+# for one of its covers: never the words. Its songs are the same for any words, with names that nothing else on the phone has;
+# the third of them can't be played, and is never shown.
+PLAYERS_CARD, PLAYER_NAME = "Dentro le app di musica", "Friend"
+SONGS, NOT_A_SONG = ("Maestrale lento", "Libeccio piano", "Grecale fermo"), "Venti di prova"
+# Their ids, as the friend writes them when it is told to play one.
+PLAYED = "wind-1", "wind-2", "wind-3"
+IN_PLAYER, REFUSES_SAID = f"In {PLAYER_NAME}", "Non si lascia cercare"
+PLAYER_COPIED = "Era accesa nella copia: riaccendila qui"
+PLAYER_DETAIL = f"Quando tocchi “Cerca in {PLAYER_NAME}”, {PLAYER_NAME} riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi."
+# What is typed: a word that may go to an app, and that nothing on the phone has; then those of the apps that fail, one each.
+WIND = "maestrale"
+BAD_WINDS = {"player-wrong": "scirocco", "player-silent": "tramontana", "player-refuses": "ponentino"}
+
+
+def send_to(typed):
+    """The row under the results that sends these words to the music apps that are on, by what it says; and the name of the
+    friend in it, by what that says to who has the screen read."""
+    return f"Cerca “{typed}” in:", f"Cerca “{typed}” in {PLAYER_NAME}: riceve le parole"
+
+
+def player_is(like):
+    """The friend is opened to be like a music app, as [like] says: from then on Android has its service, its covers and its
+    own search. Its process begins again."""
+    adb("shell", "am", "force-stop", FRIENDLY)
+    adb("shell", "am", "start", "-W", "-n", f"{FRIENDLY}/.FriendActivity", "--es", "like", like)
+    if not until(lambda: f"{FRIENDLY}.Records" in adb("shell", "dumpsys", "package", FRIENDLY).partition("enabledComponents:")[2], 30):
+        raise Unseen(f"the friend was opened to be like {like}, and Android has no service of it")
+
+
+def a_player():
+    """The friend is on the phone as a music app, off for the search as any would be."""
+    put_app(FRIEND, "the friend")
+    player_is("player")
+
+
+def a_player_on():
+    """The friend is a music app, and was turned on for the search by the short way: how a person does it is for player-ask."""
+    a_player()
+    signed = re.search(r"[0-9a-f]{64}", key_of(FRIENDLY) or "")
+    if not signed:
+        raise Unseen(f"Android does not say which key the friend was signed with: {key_of(FRIENDLY)}")
+    old, kept = running(), {**chosen(), "players": [FRIENDLY]}
+    lines = [f"kill -STOP {old}"]
+    for file, what in {LOOKS: kept, GRANTED: {"players": [{"app": FRIENDLY, "by": signed[0]}]}}.items():
+        folder = os.path.dirname(file)
+        lines.append(f"echo {shlex.quote(json.dumps(what))} > {file}; chown $(stat -c %U:%G {folder}) {file}; chcon $(stat -c %C {folder}) {file}")
+    restart(lambda: adb("shell", "; ".join([*lines, f"kill -9 {old}"])))
+
+
+def players_chosen():
+    """The music apps that the search is to send the words to, as search.json has them: a copy has them too."""
+    return chosen().get("players", [])
+
+
+def players_granted():
+    """Those that were allowed with a finger here, in the file that goes in no copy."""
+    try:
+        return [one.get("app") for one in json.loads(adb("shell", "cat", GRANTED)).get("players", [])]
+    except ValueError:
+        return []
+
+
+def player_turned(wanted):
+    """The switch of the friend on the page of the search, touched until it is chosen and allowed, or neither."""
+    bring(PLAYER_NAME)
+    for _ in range(2):
+        tap(PLAYER_NAME)
+        if until(lambda: (FRIENDLY in players_chosen(), FRIENDLY in players_granted()) == (wanted, wanted), 8):
+            return
+    raise Wrong(f"the music app was turned {'on' if wanted else 'off'}, and it is chosen in {players_chosen()} and allowed in {players_granted()}")
+
+
+def friend_heard():
+    """What the friend, as a music app, has written since the emulator is there of what myGlass did with it: each connection,
+    with whether it was told to lend nothing of myGlass; each search; each song it was told to play; each cover asked for."""
+    log, me = adb("shell", "logcat", "-d", "-s", "Friend"), re.escape(APP)
+    return {
+        "connected": re.findall(rf"The player of {re.escape(FRIENDLY)} is connected by {me}, without capabilities: (\w+)", log),
+        "asked": re.findall(rf"The player is asked by {me}: (search)", log),
+        "played": re.findall(rf"The player is told by {me}: play (\S+)", log),
+        "covers": re.findall(rf"The cover (\S+) is asked for by {me}\s*$", log, re.M),
+    }
+
+
+def heard_since(before):
+    """What the friend has written of myGlass since [before], which friend_heard said."""
+    return {kind: lines[len(before[kind]):] for kind, lines in friend_heard().items()}
+
+
+def song_row(title):
+    """The row of a song that a music app found, that a touch plays: the one that has its title in it."""
+    words = find(title)
+    if not words:
+        return None
+    x, y = centre(words)
+    return next((box for box in views(clickable="true") if box[0] <= x <= box[2] and box[1] <= y <= box[3] and box[2] - box[0] > 700), None)
+
+
+def covered(title):
+    """Whether the row of this song has a picture in its frame: 16 dp from its side, 40 a side, in its middle."""
+    row = song_row(title)
+    return bool(row) and pictured(frame_of(row, "page"))
+
+
+def ask_friend(typed, *then, within=15):
+    """A touch on the name of the friend in the row that sends these words, which must be there, until [then] is on the screen.
+    As on the row that asks the web, the name counts a touch only once it has been still for a moment."""
+    _, chip = send_to(typed)
+    if not wait(chip, within=10):
+        raise Wrong(f"the music app is on, and the row has not its name for {typed}. On the screen: {words()}")
+    time.sleep(1)
+    go(on(chip), *then, fault=Wrong, within=within)
+
+
+def player_off():
+    """A music app that lets itself be searched is on the page of the search, with its switch off and what it would receive. As
+    long as it is off nothing of it is under the results, and myGlass doesn't even connect to it: not while the search opens,
+    not while something is typed, not while the page is looked at."""
+    before = friend_heard()
+    look_for(WIND, on_web(WIND))
+    time.sleep(3)
+    row, _ = send_to(WIND)
+    if find(row):
+        raise Wrong(f"the music app is off, and the results have {row}")
+    where_to_look()
+    bring(PLAYERS_CARD)
+    bring(PLAYER_DETAIL)
+    if turned_on(PLAYER_NAME):
+        raise Wrong("on the page the music app is on, and nobody turned it on")
+    picture("player-off-page")
+    if players_chosen() or players_granted():
+        raise Wrong(f"nobody turned the music app on, and it is chosen in {players_chosen()} and allowed in {players_granted()}")
+    more = heard_since(before)
+    if any(more.values()):
+        raise Wrong(f"the music app is off, and myGlass did this with it: {more}")
+
+
+def player_ask():
+    """Turned on with a finger on that page, the music app is under the results, in a row that only sends the words; until that
+    is touched the app is asked nothing, nor connected to. A touch on its name asks it, once, and tells Android to lend it
+    nothing of myGlass: what it found comes under all the rest, the songs with their titles and the cover that is the app's own,
+    and nothing that was there moves. What can't be played is not there, and no other cover is read. A touch again asks again,
+    and what it says is in the same place; a letter more takes it away, and asks nothing."""
+    player_turned(True)
+    before = friend_heard()
+    row, chip = send_to(WIND)
+    page_shut(WIND, row, chip)
+    time.sleep(4)
+    if any(heard_since(before).values()):
+        raise Wrong(f"the music app is on, nobody touched it, and myGlass did this with it: {heard_since(before)}")
+    there = {text: find(text) for text in (on_web(WIND), row) if find(text)}
+    ask_friend(WIND, IN_PLAYER, *SONGS)
+    on_screen(lambda: covered(SONGS[0]), 10)
+    picture("player-ask-found")
+    more = heard_since(before)
+    # Android 17 may take the hint for itself before the app has it: there only one connection is asked for.
+    sdk = int(adb("shell", "getprop", "ro.build.version.sdk").strip() or 0)
+    if len(more["connected"]) != 1 or more["asked"] != ["search"] or sdk < 37 and more["connected"] != ["true"]:
+        raise Wrong(f"one touch, and myGlass did this with the music app: {more}")
+    if more["covers"] != ["1"]:
+        raise Wrong(f"of the covers of the songs only the one of the app may be read, and once; myGlass asked for {more['covers']}")
+    if find(NOT_A_SONG):
+        raise Wrong(f"what can't be played is among the songs: {NOT_A_SONG}")
+    moved = {text: (box, find(text)) for text, box in there.items() if not find(text) or max(abs(a - b) for a, b in zip(box, find(text))) > 2}
+    if moved:
+        raise Wrong(f"what the music app said came, and moved what was there: {moved}")
+    pictures = [covered(title) for title in SONGS]
+    if pictures != [True, False, False]:
+        raise Wrong(f"of the three songs only the first has a cover of the app's own: pictures {pictures}")
+    heading = find(IN_PLAYER)
+    ask_friend(WIND, IN_PLAYER, *SONGS)
+    # What it said the first time may be still there when the screen is read.
+    until(lambda: len(heard_since(before)["asked"]) > 1, 10)
+    wait(IN_PLAYER, *SONGS, within=10)
+    again = heard_since(before)
+    if again["asked"] != ["search", "search"] or not find(IN_PLAYER) or max(abs(a - b) for a, b in zip(heading, find(IN_PLAYER))) > 2:
+        raise Wrong(f"touched again, the music app was asked {len(again['asked'])} times, and what it said is at {find(IN_PLAYER)} and was at {heading}")
+    field = min(boxes_of(WIND), key=lambda box: box[1], default=None)
+    if not field:
+        raise Unseen(f"{WIND} is not in the field. On the screen: {words()}")
+    touch("swipe", *centre(field) * 2, 60)
+    time.sleep(3)
+    touch("keyevent", "KEYCODE_MOVE_END")
+    type_in("e")
+    begin_to_scroll(field)
+    if not on_screen(lambda: find(send_to(WIND + "e")[0]) and not find(IN_PLAYER) and not find(SONGS[0]), 15):
+        raise Wrong(f"after a letter more, what the music app said for {WIND} is still there, or the row is not. On the screen: {words()}")
+    time.sleep(3)
+    if heard_since(before)["asked"] != ["search", "search"]:
+        raise Wrong(f"a letter more asked the music app something: {heard_since(before)}")
+    return (f"songs {', '.join(SONGS)}, the first with its cover; connections {len(again['connected'])}, searches {len(again['asked'])}; "
+            f"told to lend nothing of myGlass: {', '.join(again['connected'])}")
+
+
+def player_play():
+    """A touch on a song has the app play it, once, through the session of the app: that the friend is told so by the APK of
+    the release is what says that R8 has left their names to what goes between the two apps. myGlass stays in front. One
+    that does not play within four seconds opens the app as the list of the apps does, while its row is there to be seen; and
+    with the search closed before that nothing opens, while the app is still told to play."""
+    look_for(WIND, send_to(WIND)[0])
+    ask_friend(WIND, IN_PLAYER, SONGS[0])
+    before = friend_heard()
+    time.sleep(1)
+    on(SONGS[0])()
+    if not until(lambda: heard_since(before)["played"], 12):
+        raise Wrong(f"a song was touched, and the music app was not told to play it: {heard_since(before)}")
+    time.sleep(6)
+    more = heard_since(before)
+    if more["played"] != [PLAYED[0]] or len(more["connected"]) != 1 or front() != APP:
+        raise Wrong(f"a song was touched, and the music app was told {more}; in front there is {front()}")
+    player_is("player-stuck")
+    look_for(WIND, send_to(WIND)[0])
+    ask_friend(WIND, IN_PLAYER, SONGS[1])
+    before = friend_heard()
+    time.sleep(1)
+    on(SONGS[1])()
+    if not until(lambda: front() == FRIENDLY, 15):
+        raise Wrong(f"a song that does not play in four seconds, with its row in sight, did not open its app: in front {front()}, and the app was told {heard_since(before)}")
+    picture("player-play-opened")
+    if heard_since(before)["played"] != [PLAYED[1]]:
+        raise Wrong(f"the song touched was {PLAYED[1]}, and the music app was told {heard_since(before)}")
+    look_for(WIND, send_to(WIND)[0])
+    ask_friend(WIND, IN_PLAYER, SONGS[2])
+    before = friend_heard()
+    time.sleep(1)
+    on(SONGS[2])()
+    touch("keyevent", "KEYCODE_HOME")
+    time.sleep(8)
+    if front() != APP or heard_since(before)["played"] != [PLAYED[2]]:
+        raise Wrong(f"a song was touched and the search closed: in front there is {front()}, and the music app was told {heard_since(before)}")
+    player_is("player")
+    home()
+    return "played, from the release; one that did not play opened its app, and with the search closed nothing opened"
+
+
+def player_bad():
+    """The ways in which a music app fails, one after the other: it answers with a song of a class that nobody here knows, never
+    answers, or lets nobody in; it dies while its cover is read, or that is far too large. myGlass is the same process all the
+    time. Of the first three the section says that it does not let itself be searched, and so does the page; the row has then
+    the name of the app only to open its own search with the words, which it does; turned off and on, it is asked again. Of the
+    other two the songs are there, without the cover."""
+    said = []
+    for like, typed in BAD_WINDS.items():
+        player_is(like)
+        row, chip = send_to(typed)
+        look_for(typed, row, chip)
+        ask_friend(typed, REFUSES_SAID, within=20)
+        opens_own = f"Apri {PLAYER_NAME} e cerca"
+        if not wait(opens_own, within=10) or find(chip):
+            raise Wrong(f"{like}: the app did not let itself be searched, and the row has not {opens_own}. On the screen: {words()}")
+        picture(f"player-bad-{like}")
+        if like == "player-wrong":
+            time.sleep(1)
+            go(on(opens_own), f"Searched: {typed}", fault=Wrong, within=20)
+            if front() != FRIENDLY:
+                raise Wrong(f"{opens_own} did not open the search of the app: in front {front()}")
+            look_for(typed, row)
+        where_to_look()
+        bring(PLAYER_NAME)
+        if not wait(REFUSES_SAID, within=10):
+            raise Wrong(f"{like}: the page does not say that the app does not let itself be searched. On the screen: {words()}")
+        picture(f"player-bad-{like}-page")
+        player_turned(False)
+        player_turned(True)
+        if not on_screen(lambda: not find(REFUSES_SAID), 8):
+            raise Wrong(f"{like}: turned off and on, the page still says {REFUSES_SAID}")
+        page_shut(typed, row)
+        said.append(like)
+    for like in ("player-dies", "player-huge"):
+        player_is(like)
+        before = friend_heard()
+        look_for(WIND, send_to(WIND)[0])
+        ask_friend(WIND, IN_PLAYER, *SONGS)
+        if not until(lambda: heard_since(before)["covers"], 10):
+            raise Unseen(f"{like}: the cover was not asked for: {heard_since(before)}")
+        time.sleep(4)
+        picture(f"player-bad-{like}")
+        if covered(SONGS[0]) or not find(SONGS[0]):
+            raise Wrong(f"{like}: the songs are not there, or the first has a cover that can't be read")
+        if like == "player-dies" and adb("shell", "pidof", FRIENDLY).strip():
+            raise Unseen(f"the friend was to die while its cover was read, and it is there: {adb('shell', 'pidof', FRIENDLY)}")
+        said.append(like)
+    player_is("player")
+    home()
+    return f"myGlass was there all the time with {', '.join(said)}"
+
+
+def player_copy():
+    """A copy made while a music app is on has that it was chosen, and nothing of what was allowed. Where that was not allowed it
+    is put back: the app is off, the page says that it was on, and it is asked nothing, not even connected to, until somebody
+    turns it on there with a finger."""
+    look()
+    unfold(COPY, "Esporta")
+    go(lambda: find("Save") or tap("Esporta"), "Save", within=25)
+    copies = lambda: adb("shell", "ls /sdcard/Download/myGlass-*.zip").split()
+    for _ in range(2):
+        if find("Save"):
+            tap("Save")
+        if until(lambda: front() == APP, 20):
+            break
+    if not wait("Il file è salvato.", within=20) or len(copies()) != 1:
+        raise Unseen(f"the copy was not made: {copies()}. On the screen: {words()}")
+    file = copies()[0]
+    copy = subprocess.run(["adb", "exec-out", "cat", file], capture_output=True, timeout=60).stdout
+    with zipfile.ZipFile(io.BytesIO(copy)) as inside:
+        has = {name: inside.read(name) for name in inside.namelist()}
+    if json.loads(has.get("search.json", b"{}")).get("players") != [FRIENDLY]:
+        raise Wrong(f"the music app is on, and the copy does not have that: {has.get('search.json')}")
+    digest = re.search(r"[0-9a-f]{64}", key_of(FRIENDLY) or "")
+    told = [name for name, content in has.items() if digest and digest[0].encode() in content or any(song.encode() in content for song in SONGS)]
+    if told:
+        raise Wrong(f"the copy has what was allowed, or a song that the app found: {told}")
+    look_for(WIND, send_to(WIND)[0])
+    where_to_look()
+    player_turned(False)
+    before = friend_heard()
+    look()
+    unfold(COPY, "Importa")
+    name = file.rpartition("/")[2]
+    pick_file("Importa", name)
+    go(lambda: find(name) and tap(name), "Annulla", "Sostituisci", within=25)
+    for _ in range(2):
+        on("Sostituisci")()
+        if until(lambda: FRIENDLY in players_chosen(), 15):
+            break
+    else:
+        raise Unseen(f"the copy was not put back: {chosen()}. On the screen: {words()}")
+    if FRIENDLY in players_granted():
+        raise Wrong(f"a copy has allowed the music app: {adb('shell', 'cat', GRANTED)[:200]}")
+    row, chip = send_to(WIND)
+    look_for(WIND, on_web(WIND))
+    time.sleep(3)
+    if find(row):
+        raise Wrong(f"only a copy has the music app on, and the results have {row}")
+    where_to_look()
+    bring(PLAYER_NAME)
+    if not said_as(rf"{re.escape(PLAYER_COPIED)}\. .+") or turned_on(PLAYER_NAME):
+        raise Wrong(f"only a copy has the music app on, and the page does not say so, or has it on: {turned_on(PLAYER_NAME)}. On the screen: {words()}")
+    picture("player-copy-page")
+    if any(heard_since(before).values()):
+        raise Wrong(f"only a copy has the music app on, and myGlass did this with it: {heard_since(before)}")
+    player_turned(True)
+    page_shut(WIND, row, chip)
+
+
+def players_quiet():
+    """Nothing of what was typed for the music apps, nor of what they found, is in what myGlass wrote in the log, or in any of
+    its files: nothing of it goes on the disk."""
+    secret = {WIND, *BAD_WINDS.values(), *(title.split()[0].lower() for title in SONGS), "zefiro"}
+    said, files = nothing_told(secret), kept_by(APP)
+    if f"data/user/0/{APP}/files/search.json" not in files:
+        raise Unseen(f"of the files of myGlass only these were read: {sorted(files)[:20]}")
+    ways = [word.lower().encode(way) for word in secret for way in ("utf-8", "utf-16-le")]
+    kept = [name for name, inside in files.items() if any(word in inside.lower() for word in ways)]
+    if kept:
+        raise Wrong(f"there is something of the music apps in {kept}")
+    return f"{said}; nor any of its {len(files)} files"
+
+
+# What players_themes looks at: as house_themes, on a light, a dark and a white ground, and there with letters twice as large.
+PLAYERS_ON = (("light", "light", 1.0), ("dark", "dark", 1.0), (PAPER, PAPER, 1.0), ("letters-200", "light", 2.0))
+
+
+def players_themes():
+    """Pictures, to be looked at: what is typed, with the keyboard; the row that sends it to a music app, and what that found, with
+    its cover; its card on the page of the search. On a light, a dark and a white ground, and there with letters twice as large."""
+    # As in the checks of "focus": of the keyboard the emulator of Android 17 would show only a bar.
+    adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
+    first, larger, missing = settings(), "settings put system font_scale {}", []
+    row, chip = send_to(WIND)
+    try:
+        for name, id, letters in PLAYERS_ON:
+            if letters > 1:
+                adb("shell", larger.format(letters))
+                time.sleep(3)
+            start_with({**first, "theme": id})
+            home()
+            go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+            field = find(FIELD)
+            type_in(WIND)
+            if not until(writing, 10):
+                raise Unseen("something is typed, and there is no keyboard")
+            # As long as the caret blinks the screen can't be read.
+            as_it_comes(f"players-themes-{name}-typed", 4)
+            begin_to_scroll(field)
+            if not wait(row, within=12):
+                bring(row)
+            if not wait(row, chip, within=12):
+                missing.append(f"{name}: no row for the music app")
+                continue
+            picture(f"players-themes-{name}-row")
+            ask_friend(WIND, IN_PLAYER, SONGS[0])
+            on_screen(lambda: covered(SONGS[0]), 8)
+            picture(f"players-themes-{name}-found")
+            where_to_look()
+            bring(PLAYERS_CARD)
+            bring(PLAYER_DETAIL)
+            picture(f"players-themes-{name}-page")
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        home()
+    if missing:
+        raise Wrong("; ".join(missing))
+
+
 # What the apps ask to have on the Home, which Android calls pinned shortcuts. In the emulator the address book asks: the
 # card of somebody has "Create shortcut" in its menu, in English as all that is Android's here. On the Home it is an icon
 # with the name of that person. In settings.json it is written as an app is, with "shortcut:" and the id that its app
@@ -14879,7 +15288,9 @@ REAL_PUT_PANED = "the widgets of the agenda, the calendar and the battery are pu
 A_FRIEND = "the friend is installed, and tells Android about its conversations", a_friend
 A_PERSON = "somebody is put in the address book, with a number", a_person
 A_HOUSE = "the friend is installed with a house, which is on", a_house
-A_PLAYER = "the friend is installed, to play something", lambda: put_app(FRIEND, "the friend")
+TO_PLAY = "the friend is installed, to play something", lambda: put_app(FRIEND, "the friend")
+A_PLAYER = "the friend is installed, and opened to be a music app", a_player
+A_PLAYER_ON = "the friend is installed as a music app, which is on for the search", a_player_on
 A_BROWSER = "a real browser is downloaded, put on the phone, and opened on a page that this machine gives it", a_browser
 A_SPACE = "a private space is made from the shell, with the clock of the emulator in it, and started", a_space
 COLLECTED = "the list of the apps is in collections, with the four apps opened more in the first", collected
@@ -15074,6 +15485,20 @@ STEPS = [
     ("house-people", "somebody of the house is with its things while its list is not here, and then over the contacts, with where they are and an arrow that opens the map there; their contact says the kind of its number, Go opens it, and where the house does not tell, the row says so", house_people),
     ("house-before", "with a house as the sources were before rooms and people, as the Plancia that is published, the search is as it was: a row for each thing of a room, and nobody of the house", house_before),
     ("house-people-quiet", "nor is anything of the house there after its people, nor where one of them is", house_quiet),
+    # The music apps that let somebody look for something in them: here the friend is one, and the only one.
+    group("players", OPENED, A_PLAYER),
+    ("player-off", "a music app that lets itself be searched is on the page of the search, off; while it is off nothing of it is under the results, and myGlass does not even connect to it", player_off),
+    ("player-ask", "turned on there with a finger, its name is in the one row that sends the words, and it is asked nothing until that is touched; a touch asks it once, and its songs come under all the rest with its own cover, moving nothing; again, and in the same place; a letter more, and they go", player_ask),
+    ("player-play", "a touch on a song has the app play it, from the APK of the release, and myGlass stays in front; one that does not play in four seconds opens the app while its row is in sight, and with the search closed nothing opens", player_play),
+    ("player-copy", "a copy made with a music app on is put back: the app is off, the page says that it was on, and it is asked nothing until somebody turns it on there", player_copy),
+    # The last one: it is about all that was typed and found before it.
+    ("players-quiet", "nothing that was typed for the music apps, nor what they found, is in what myGlass wrote in the log, nor in its files", players_quiet),
+    # Apart, as with the others it would take longer than a group is meant to.
+    group("players-bad", OPENED, A_PLAYER_ON),
+    ("player-bad", "a music app that answers with what nobody knows, never answers or lets nobody in is said not to let itself be searched, there and on the page, and its own search opens with the words; one that dies while its cover is read, or has one far too large, has its songs without it; myGlass is there all the time", player_bad),
+    ("players-bad-quiet", "nor is anything of that in the log, nor in the files", players_quiet),
+    group("players-seen", OPENED, A_PLAYER_ON),
+    ("players-themes", "pictures of the row that sends the words to a music app, of what it found and of its card on the page, light, dark, on white panels and with letters twice as large", players_themes),
     group("phone", OPENED, A_GUEST),
     # The last one that changes something: from here on myGlass is the wallpaper, and Android takes the colours of the
     # phone from it. The widget that this group begins with is on the Home all the while.
@@ -15095,7 +15520,7 @@ STEPS = [
     # The last one: it is about all that was written and typed before it.
     ("messages-quiet", "nothing of what people wrote is in what myGlass wrote in the log, nor in its files", messages_quiet),
     # What plays: the widget that shows it, with the friend that plays.
-    group("playing", OPENED, A_PLAYER),
+    group("playing", OPENED, TO_PLAY),
     ("playing-asked", "the widget of what plays asks at once whether it may know that; with Non ora it says what is missing, and after a no on Android's page the question says what can be done", playing_asked),
     ("playing-allowed", "allowed there it has the song, who plays it and the cover, and Android brings myGlass no notification for that", playing_allowed),
     ("playing-keys", "its keys ask the app that plays, and it changes when the app does; beside them the app opens, and is not counted", playing_keys),

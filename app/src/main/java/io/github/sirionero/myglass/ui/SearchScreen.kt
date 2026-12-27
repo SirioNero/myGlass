@@ -17,6 +17,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -42,10 +43,12 @@ import io.github.sirionero.myglass.search.EngineTrouble
 import io.github.sirionero.myglass.search.Group
 import io.github.sirionero.myglass.search.HouseLine
 import io.github.sirionero.myglass.search.NotLearned
+import io.github.sirionero.myglass.search.PlayerLine
 import io.github.sirionero.myglass.search.Search
 import io.github.sirionero.myglass.search.SearchEngine
 import io.github.sirionero.myglass.search.Sources
 import io.github.sirionero.myglass.search.looks
+import io.github.sirionero.myglass.search.playerLine
 import io.github.sirionero.myglass.search.rememberSources
 import io.github.sirionero.myglass.search.search
 import io.github.sirionero.myglass.search.stuck
@@ -184,6 +187,37 @@ private fun EngineBlock(search: Search, sight: Boolean) = Block(stringResource(R
     }
 }
 
+/**
+ * The music apps of the phone that let somebody look for something in them, if there is one: each with its switch, off until it is
+ * turned on here, with a finger. Under each, what a touch on its name under the results sends, and to whom; that it was on in a copy,
+ * which brings no grant with it; or that it would not let itself be searched.
+ */
+@Composable
+private fun PlayersBlock(search: Search) {
+    val players = search.players
+    val all by players.all.collectAsStateWithLifecycle()
+    val chosen by search.choices.now.collectAsStateWithLifecycle()
+    val granted by players.granted.collectAsStateWithLifecycle()
+    val refused by players.refused.collectAsStateWithLifecycle()
+    LaunchedEffect(players) { players.look() }
+    val apps = all.orEmpty()
+    if (apps.isNotEmpty()) Block(stringResource(R.string.search_players)) {
+        Rows {
+            for ((at, app) in apps.withIndex()) key(app.app) {
+                if (at > 0) Hairline()
+                val line = playerLine(app.app, chosen.players, granted.players)
+                val detail = stringResource(R.string.search_player_detail, app.label)
+                val said = when {
+                    line == PlayerLine.On && app.app in refused -> stringResource(R.string.player_refused)
+                    line == PlayerLine.Copied -> "${stringResource(R.string.search_player_copied)}. $detail"
+                    else -> detail
+                }
+                SwitchLine(app.label, said, line == PlayerLine.On) { players.turn(app, it) }
+            }
+        }
+    }
+}
+
 /** How long the keyboard is still before what is under the field of the search engine is brought in sight. */
 private const val KEYBOARD_STILL_MS = 150L
 
@@ -231,6 +265,7 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, clo
                 }
             }
         }
+        PlayersBlock(search)
         if (Group.Downloads in sources.on) Block(stringResource(R.string.search_store)) {
             Chips {
                 val home = search.stores.home(sources.choices.store)

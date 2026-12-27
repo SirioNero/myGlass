@@ -2,10 +2,10 @@
 
 - Ricerca (`search/`; la pagina "Ricerca", dal segno in fondo al campo e da Aspetto, è `ui/SearchScreen.kt`): un campo
   solo trova app, azioni dentro le app, conversazioni, pagine delle Impostazioni, conti e misure, contatti, le cose di casa,
-  musica, file, app da scaricare, e per il resto apre web e negozi; con un tocco anche i primi risultati del web. Quello che
-  si scrive non va nel log, non si salva, alla tastiera si chiede di non impararlo, ed esce dal telefono solo aprendo un
-  risultato in un'altra app, con un tocco o col tasto Vai, o toccando «Mostra risultati dal web», che lo manda a
-  Wikipedia.
+  musica, file, app da scaricare, e per il resto apre web e negozi; con un tocco anche i primi risultati del web, e quello
+  che hanno le app di musica. Quello che si scrive non va nel log, non si salva, alla tastiera si chiede di non impararlo,
+  ed esce da myGlass solo aprendo un risultato in un'altra app, con un tocco o col tasto Vai, toccando un'app di musica
+  sotto «Cerca … in», che lo riceve, o toccando «Mostra risultati dal web», che lo manda a Wikipedia.
 
 - Ci si arriva in due modi, e sono due schermate (`home/Library.kt`). Toccando "Cerca", o tirando giù la Home, è in
   focus (`Sheet.focus`): il campo col cursore e la tastiera, "Più usate" (quelle che ci sono, al più una riga), e
@@ -156,6 +156,44 @@
   (visto nell'emulatore), e la sua app saprebbe che la sua riga è sullo schermo mentre qualcuno scrive. Signal, Telegram e
   Messaggi non fanno così (letto nei loro sorgenti). Al suo posto ci sono le iniziali, solo di parole che cominciano con
   una lettera (`initials` in `Names.kt`): chi si chiama come un numero di telefono ha un segno.
+- Dentro le app di musica (`MusicApps.kt`, `PlayerLink.kt`, `PlayerCovers.kt`, `PlayerBlock.kt`; le regole in `Players.kt`,
+  pura, con test): sono quelle che per Android hanno il servizio `android.media.browse.MediaBrowserService`, aperto a tutti
+  e firmate da un certificato solo. Nessun pacchetto è speciale. È l'unica azione di `<queries>` (`.github/apk_guard.txt`),
+  e la libreria è `androidx.media`, quella con `MediaBrowserCompat.search`: niente media3. Finché nessuno tocca, a quelle app
+  non arriva niente e non ci si collega: `look()`, in `warm` e nella pagina, chiede solo ad Android.
+  - La pagina "Ricerca" ha "Dentro le app di musica" solo se ce n'è una, e lì ognuna è spenta finché un dito non la accende,
+    con sotto cosa riceve. La scelta è in `search.json` e va nelle copie; la concessione, col certificato, è in
+    `no_backup/granted.json` con quella della casa (`Grants`: un file solo, che `Keeper` e `MusicApps` cambiano ognuno nella
+    sua parte). Da una copia torna spenta, e la pagina dice che era accesa; se l'app non c'è più o ha un'altra firma non
+    resta niente (`keptPlayers`).
+  - La riga «Cerca “…” in:» è una sola, dopo le proposte, coi nomi delle app accese, e c'è solo per parole che possono essere
+    un titolo (`sendable`): tre lettere, 40 segni e cinque parole al più, e niente conti, numeri di telefono, mail, indirizzi,
+    numeri di più di sei cifre o codici di lettere e cifre. Vai non la tocca. Un nome conta un tocco solo se è fermo da un
+    momento, come la riga del web (`Knock`).
+  - Il tocco apre un collegamento su un thread suo, con un `Looper` suo: lì `androidx.media` legge quello che l'app manda, e
+    con quella di una ricerca non si ripara da niente (una classe che non conosce, una lista d'altro). Un'eccezione finisce
+    il collegamento, mai la Home. 2 secondi per entrare e 3 per rispondere, poi si lascia l'app; nei `rootHints`
+    `EXCLUDE_CAPABILITIES`, scritta col suo testo, perché Android 17 non le presti quello che può fare chi è in primo piano.
+    Al più 12 canzoni, solo quelle che si suonano, come testo (`told`); mai `extras` né `iconBitmap`. Quello che dice va in
+    fondo a tutto, nell'ordine in cui arriva, e lì resta (`arrived`, anche per le fonti lente); vale per le parole con cui è
+    stato chiesto, e con altre se ne va. Un secondo tocco lo rifà al suo posto.
+  - Chi rifiuta, non sa cercare o non risponde in tempo: «Non si lascia cercare», lì e nella pagina, finché non lo si spegne
+    e riaccende o non risponde. Nella riga resta solo se ha un'activity per `MEDIA_SEARCH`: «Apri X e cerca» la apre con le
+    parole, col componente intero.
+  - Un tocco su una canzone apre un altro collegamento: il `MediaController` di Android dal token della sessione, e
+    `playFromMediaId`. Si ascoltano solo i suoi avvisi, sul thread del collegamento: un `get…` entrerebbe nell'altra app e
+    aspetterebbe. Resta finché lo stato dice che suona, o per 4 secondi, anche a ricerca chiusa. Se non suona e la riga è
+    ancora sullo schermo (nel riquadro, myGlass davanti, niente sopra) si apre l'app come dall'elenco, mai il suo
+    `sessionActivity`.
+  - Le copertine vengono solo da un `content://` di un provider della stessa app, come lo dice `resolveContentProvider`
+    (`ownCover`: l'indirizzo non conta, un'authority con `@` o `:` no), mai dalla rete. Si leggono con un collegamento che
+    Android non tiene (`acquireUnstableContentProviderClient`: se l'altra app cade, myGlass resta), una alla volta per app,
+    su thread loro; a 1,5 secondi si chiude tutto, e il resto di quella risposta non si legge. Al più 4 MB e 4096 punti di
+    lato, decodificate alla misura della riga, in memoria finché c'è la risposta.
+  - Per R8 le classi che passano da un'app all'altra tengono il loro nome (`app/proguard-rules.pro`: la libreria non ha
+    regole sue), e `Log.i` con un errore in fondo si toglie: `MediaBrowserCompat` lo usa per scrivere le parole cercate
+    quando l'altra app muore, e myGlass non lo usa (`SearchPlayersTest`). Nel debug, in quel caso, resta. Lo provano
+    `player-ask` e `player-play`, sull'APK della release.
 - Quello che un'altra app, o un file, dice di sé passa da `told` (`Told.kt`): solo testo, una riga, 160 segni al più.
 - Le parole si confrontano in `Names.kt` e `Find.kt` (pure, con test come tutto quello che non parla con Android):
   l'inizio di ogni parola, senza accenti né segni. Solo tra le app del telefono, che sono poche, si indovina anche
