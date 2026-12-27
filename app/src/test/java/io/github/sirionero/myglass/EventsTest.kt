@@ -1,0 +1,242 @@
+package io.github.sirionero.myglass
+
+import io.github.sirionero.myglass.events.CANCELLED
+import io.github.sirionero.myglass.events.DAY
+import io.github.sirionero.myglass.events.DECLINED
+import io.github.sirionero.myglass.events.Event
+import io.github.sirionero.myglass.events.ahead
+import io.github.sirionero.myglass.events.asked
+import io.github.sirionero.myglass.events.between
+import io.github.sirionero.myglass.events.byTime
+import io.github.sirionero.myglass.events.counts
+import io.github.sirionero.myglass.events.firstDay
+import io.github.sirionero.myglass.events.from
+import io.github.sirionero.myglass.events.going
+import io.github.sirionero.myglass.events.isOn
+import io.github.sirionero.myglass.events.lastDay
+import io.github.sirionero.myglass.events.nextChange
+import io.github.sirionero.myglass.events.nextFirst
+import io.github.sirionero.myglass.events.once
+import io.github.sirionero.myglass.events.startOf
+import io.github.sirionero.myglass.events.until
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.ZoneOffset
+import kotlin.random.Random
+
+/** The calendar as myGlass reads it: on which days an event is, which count, in what order, and when that changes. Nobody here is anybody. */
+class EventsTest {
+    private val rome = ZoneId.of("Europe/Rome")
+    private val newYork = ZoneId.of("America/New_York")
+
+    private fun at(text: String, zone: ZoneId): Long = LocalDateTime.parse(text).atZone(zone).toInstant().toEpochMilli()
+    private fun day(text: String): LocalDate = LocalDate.parse(text)
+    private fun utcMidnight(text: String): Long = day(text).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+
+    private var ids = 0L
+
+    private fun timed(begin: Long, end: Long, title: String = "Dentista", series: Long? = null) =
+        (++ids).let { Event(it, series ?: it, begin, end, false, title, null, null, series != null) }
+
+    /** All day, as Android writes it: from the midnight of the first day in UTC to that of the day after the last one. */
+    private fun allDay(first: String, last: String = first, title: String = "Compleanno") =
+        (++ids).let { Event(it, it, utcMidnight(first), utcMidnight(last) + DAY, true, title, null, null, false) }
+
+    @Test
+    fun `one that is all day is on the date its calendar wrote, in Rome and in New York`() {
+        val birthday = allDay("2026-12-25")
+        for (zone in listOf(rome, newYork, ZoneOffset.UTC, ZoneId.of("Pacific/Kiritimati"), ZoneId.of("Pacific/Pago_Pago"))) {
+            assertEquals("$zone", day("2026-12-25"), birthday.firstDay(zone))
+            assertEquals("$zone", day("2026-12-25"), birthday.lastDay(zone))
+            assertTrue("$zone", birthday.isOn(day("2026-12-25"), zone))
+            assertFalse("$zone", birthday.isOn(day("2026-12-24"), zone))
+            assertFalse("$zone", birthday.isOn(day("2026-12-26"), zone))
+        }
+        // On the clock of the phone it is from its midnight to the next one, there: not from that of Greenwich.
+        assertEquals(at("2026-12-25T00:00", rome), birthday.from(rome))
+        assertEquals(at("2026-12-26T00:00", rome), birthday.until(rome))
+        assertEquals(at("2026-12-25T00:00", newYork), birthday.from(newYork))
+        assertEquals(at("2026-12-26T00:00", newYork), birthday.until(newYork))
+        // In New York at nine in the evening of the 25th it is still going on, though in UTC it is the 26th.
+        assertTrue(birthday.going(at("2026-12-25T21:00", newYork), newYork))
+        // In Rome at half past eleven in the evening of the 24th it has not begun, though in UTC it has.
+        assertFalse(birthday.going(at("2026-12-24T23:30", rome), rome))
+    }
+
+    @Test
+    fun `one of more days is on each of them, and what ends at midnight ends the day before`() {
+        val holidays = allDay("2026-12-24", "2026-12-27")
+        assertEquals(day("2026-12-24"), holidays.firstDay(rome))
+        assertEquals(day("2026-12-27"), holidays.lastDay(rome))
+        for (date in listOf("2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27")) assertTrue(date, holidays.isOn(day(date), newYork))
+        assertFalse(holidays.isOn(day("2026-12-28"), newYork))
+        val night = timed(at("2026-12-24T20:00", rome), at("2026-12-26T10:00", rome))
+        assertEquals(day("2026-12-24"), night.firstDay(rome))
+        assertEquals(day("2026-12-26"), night.lastDay(rome))
+        assertTrue(night.isOn(day("2026-12-25"), rome))
+        // In New York the same moments are another afternoon and another dawn.
+        assertEquals(day("2026-12-24"), night.firstDay(newYork))
+        assertEquals(day("2026-12-26"), night.lastDay(newYork))
+        val dinner = timed(at("2026-12-24T20:00", rome), at("2026-12-25T00:00", rome))
+        assertEquals(day("2026-12-24"), dinner.lastDay(rome))
+        // One that ends as it begins, or before because somebody wrote it so, is on its day.
+        val moment = timed(at("2026-12-24T09:00", rome), at("2026-12-24T09:00", rome))
+        val wrong = timed(at("2026-12-24T09:00", rome), at("2026-12-23T09:00", rome))
+        for (one in listOf(moment, wrong)) {
+            assertEquals(day("2026-12-24"), one.lastDay(rome))
+            assertTrue(one.until(rome) >= one.from(rome))
+        }
+    }
+
+    @Test
+    fun `the change of the hour moves neither a day nor the next midnight`() {
+        // In Rome the clock goes from two to three on the 29th of March, and from three to two on the 25th of October.
+        val spring = allDay("2026-03-29")
+        assertEquals(at("2026-03-29T00:00", rome), spring.from(rome))
+        assertEquals(at("2026-03-30T00:00", rome), spring.until(rome))
+        assertEquals(23 * 60 * 60 * 1000L, spring.until(rome) - spring.from(rome))
+        val autumn = allDay("2026-10-25")
+        assertEquals(25 * 60 * 60 * 1000L, autumn.until(rome) - autumn.from(rome))
+        // Over the hour that is not there.
+        val early = timed(at("2026-03-29T01:30", rome), at("2026-03-29T03:30", rome))
+        assertEquals(day("2026-03-29"), early.firstDay(rome))
+        assertEquals(day("2026-03-29"), early.lastDay(rome))
+        assertEquals(60 * 60 * 1000L, early.until(rome) - early.from(rome))
+        // Midnight comes when the clock says so, also on those days, and in New York on its own (8th of March, 1st of November).
+        assertEquals(at("2026-03-30T00:00", rome), emptyList<Event>().nextChange(at("2026-03-29T12:00", rome), rome))
+        assertEquals(at("2026-10-26T00:00", rome), emptyList<Event>().nextChange(at("2026-10-25T12:00", rome), rome))
+        assertEquals(at("2026-03-09T00:00", newYork), emptyList<Event>().nextChange(at("2026-03-08T01:00", newYork), newYork))
+        assertEquals(at("2026-11-02T00:00", newYork), emptyList<Event>().nextChange(at("2026-11-01T23:30", newYork), newYork))
+        val fall = allDay("2026-11-01")
+        assertTrue(fall.going(at("2026-11-01T23:30", newYork), newYork))
+        assertEquals(25 * 60 * 60 * 1000L, fall.until(newYork) - fall.from(newYork))
+    }
+
+    @Test
+    fun `what was cancelled or said no to does not count`() {
+        assertTrue(counts(null, null))
+        assertTrue(counts(0, 0))
+        // Tentative and confirmed, invited, accepted, maybe.
+        assertTrue(counts(1, 1))
+        assertTrue(counts(0, 4))
+        assertFalse(counts(CANCELLED, null))
+        assertFalse(counts(null, DECLINED))
+        assertFalse(counts(1, DECLINED))
+    }
+
+    @Test
+    fun `one that repeats is there once, the time that goes on or comes next, or else the last one`() {
+        val now = at("2026-12-27T09:00", rome)
+        val coffee = (0..9).map { timed(at("2026-12-2${it}T08:30", rome), at("2026-12-2${it}T10:15", rome), "Caffè con Elena", series = 100) }
+        val gym = (0..4).map { timed(at("2026-12-1${it}T18:30", rome), at("2026-12-1${it}T19:30", rome), "Palestra", series = 200) }
+        val dentist = timed(at("2026-12-28T12:30", rome), at("2026-12-28T13:00", rome))
+        val old = timed(at("2026-11-02T12:30", rome), at("2026-11-02T13:00", rome))
+        val shown = (coffee + gym + listOf(dentist, old)).shuffled(Random(1)).once(now, rome)
+        // The coffee of today is going on: it is that one, and not that of tomorrow; the gym is over, and was last on the 14th.
+        assertEquals(setOf(coffee[7], gym[4], dentist, old), shown.toSet())
+        assertEquals(4, shown.size)
+        val later = at("2026-12-27T10:30", rome)
+        assertEquals(coffee[8], (coffee + gym).once(later, rome).single { it.series == 100L })
+    }
+
+    @Test
+    fun `the search shows what goes on and what comes, by time, then what is over, the last first`() {
+        val now = at("2026-12-27T09:00", rome)
+        val coffee = timed(at("2026-12-27T08:30", rome), at("2026-12-27T10:15", rome), "Caffè con Elena")
+        val dentist = timed(at("2026-12-28T12:30", rome), at("2026-12-28T13:00", rome))
+        val today = allDay("2026-12-27", title = "Compleanno di Nonna")
+        val dinner = timed(at("2026-12-24T20:00", rome), at("2026-12-24T23:00", rome), "Cena della vigilia")
+        val lunch = timed(at("2026-12-25T13:00", rome), at("2026-12-25T15:00", rome), "Pranzo")
+        val order = listOf(dinner, dentist, lunch, coffee, today).nextFirst(now, rome)
+        assertEquals(listOf(today, coffee, dentist, lunch, dinner), order)
+        assertTrue(order.take(3).all { it.ahead(now, rome) })
+        assertFalse(lunch.ahead(now, rome))
+    }
+
+    @Test
+    fun `on a day those all day come first, then by the hour, and of two at the same hour the shorter`() {
+        val nine = timed(at("2026-12-28T09:00", rome), at("2026-12-28T11:00", rome), "Lungo")
+        val short = timed(at("2026-12-28T09:00", rome), at("2026-12-28T09:30", rome), "Breve")
+        val midnight = timed(at("2026-12-28T00:00", rome), at("2026-12-28T00:30", rome), "Mezzanotte")
+        val birthday = allDay("2026-12-28")
+        assertEquals(listOf(birthday, midnight, short, nine), listOf(nine, short, midnight, birthday).byTime(rome))
+    }
+
+    @Test
+    fun `what is asked of Android has a day more on each side, and what is shown is what there is on the clock of the phone`() {
+        val from = at("2026-12-25T21:00", newYork)
+        val to = from + 7 * DAY
+        assertEquals((from - DAY)..(to + DAY), asked(from, to))
+        val today = allDay("2026-12-25")
+        val yesterday = allDay("2026-12-24")
+        val later = allDay("2027-01-01")
+        val beyond = allDay("2027-01-02")
+        // At nine in the evening the birthday of today is still there; that of the week after, from its midnight there.
+        assertEquals(listOf(today, later), listOf(yesterday, today, later, beyond).between(from, to, newYork))
+        val ended = timed(from - 60_000, from)
+        val goes = timed(from - 60_000, from + 1)
+        assertEquals(listOf(goes), listOf(ended, goes).between(from, to, newYork))
+    }
+
+    @Test
+    fun `what is shown changes as the next one begins or ends, or at midnight`() {
+        val now = at("2026-12-27T09:00", rome)
+        val coffee = timed(at("2026-12-27T08:30", rome), at("2026-12-27T10:15", rome))
+        val dentist = timed(at("2026-12-27T12:30", rome), at("2026-12-27T13:00", rome))
+        val tomorrow = timed(at("2026-12-28T12:30", rome), at("2026-12-28T13:00", rome))
+        assertEquals(coffee.until(rome), listOf(dentist, coffee, tomorrow).nextChange(now, rome))
+        assertEquals(dentist.from(rome), listOf(dentist, coffee, tomorrow).nextChange(at("2026-12-27T10:15", rome), rome))
+        assertEquals(dentist.until(rome), listOf(dentist, coffee, tomorrow).nextChange(at("2026-12-27T12:30", rome), rome))
+        assertEquals(at("2026-12-28T00:00", rome), listOf(dentist, coffee, tomorrow).nextChange(at("2026-12-27T13:00", rome), rome))
+        // One of all day ends at midnight, as the day does.
+        assertEquals(at("2026-12-28T00:00", rome), listOf(allDay("2026-12-27")).nextChange(now, rome))
+    }
+
+    /** Thousands of events at random, in zones at random: what has to be true of each of them is. */
+    @Test
+    fun `whatever the event and the zone, its days and its moments agree`() {
+        val random = Random(27)
+        val zones = listOf(rome, newYork, ZoneOffset.UTC, ZoneId.of("Asia/Kolkata"), ZoneId.of("Pacific/Kiritimati"), ZoneId.of("Pacific/Pago_Pago"), ZoneId.of("Australia/Lord_Howe"))
+        val start = at("2026-01-01T00:00", ZoneOffset.UTC)
+        repeat(20) { round ->
+            val zone = zones[round % zones.size]
+            val events = List(200) {
+                if (random.nextInt(4) == 0) {
+                    val first = LocalDate.of(2026, 1, 1).plusDays(random.nextLong(700))
+                    allDay("$first", "${first.plusDays(random.nextLong(5))}")
+                } else {
+                    val begin = start + random.nextLong(700 * DAY)
+                    val series = if (random.nextInt(3) == 0) random.nextLong(1, 20) else null
+                    timed(begin, begin + random.nextLong(-DAY, 4 * DAY), series = series?.let { it + 1000L * round })
+                }
+            }
+            val now = start + random.nextLong(700 * DAY)
+            for (one in events) {
+                assertFalse("$one in $zone", one.lastDay(zone).isBefore(one.firstDay(zone)))
+                assertTrue("$one in $zone", one.from(zone) <= one.until(zone))
+                assertTrue("$one in $zone", one.isOn(one.firstDay(zone), zone) && one.isOn(one.lastDay(zone), zone))
+                if (one.allDay) {
+                    assertEquals(startOf(one.firstDay(zone), zone), one.from(zone))
+                    assertEquals(one.firstDay(ZoneOffset.UTC), one.firstDay(zone))
+                }
+            }
+            val ordered = events.nextFirst(now, zone)
+            assertEquals(events.toSet(), ordered.toSet())
+            val coming = ordered.takeWhile { it.ahead(now, zone) }
+            assertTrue(ordered.drop(coming.size).none { it.ahead(now, zone) })
+            assertEquals(coming.map { it.from(zone) }.sorted(), coming.map { it.from(zone) })
+            val once = events.once(now, zone)
+            assertEquals(events.filter { it.repeats }.map { it.series }.toSet().size + events.count { !it.repeats }, once.size)
+            assertTrue(events.toSet().containsAll(once))
+            val next = events.nextChange(now, zone)
+            assertTrue(next > now)
+            assertTrue(next <= startOf(LocalDate.ofInstant(java.time.Instant.ofEpochMilli(now), zone).plusDays(1), zone))
+            assertTrue(events.none { it.from(zone) in (now + 1) until next || it.until(zone) in (now + 1) until next })
+        }
+    }
+}
