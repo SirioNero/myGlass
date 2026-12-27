@@ -33,6 +33,11 @@ PHOTOS = {
     "collections": ("debug", "collections-light"),
     "house": ("release", "house-rooms-kitchen"),
     "private-space": ("debug", "space-locked-light"),
+    # What 0.8 brings: what plays, in three sizes, in the light theme; the events over the dark photo that the drawing of the
+    # widget had; and the card of an event, found by a word of its title, without the keyboard.
+    "playing": ("debug", "playing-theme-light"),
+    "agenda": ("debug", "agenda-drawn"),
+    "event": ("release", "events-themes-light-card"),
 }
 # The other six themes, in one picture: as large as this each, with so much between two.
 THEMES = "amber", "dune", "lagoon", "paper", "sunrise", "velvet"
