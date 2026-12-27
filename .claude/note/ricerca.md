@@ -206,7 +206,8 @@
   - La riga «Cerca “…” in:» è una sola, dopo le proposte, coi nomi delle app accese, e c'è solo per parole che possono essere
     un titolo (`sendable`): tre lettere, 40 segni e cinque parole al più, e niente conti, numeri di telefono, mail, indirizzi,
     numeri di più di sei cifre o codici di lettere e cifre. Vai non la tocca. Un nome conta un tocco solo se è fermo da un
-    momento, come la riga del web (`Knock`).
+    momento, come la riga del web (`Knock`), anche di lato: quando uno se ne va, quello dopo viene dov'era lui, alla stessa
+    altezza, sotto un dito che era per l'altro.
   - Finché nessuna è accesa, chi cerca una canzone lo sa dalle proposte: per ultima «Cerca anche nelle app di musica», sotto
     «Le scegli nella pagina Ricerca», col segno della nota. C'è solo se un'app si lascia cercare (non ha detto di no:
     `mayOfferPlayers` in `Players.kt`), se le parole possono andare a un'app (`sendable`), e se le altre proposte le lasciano

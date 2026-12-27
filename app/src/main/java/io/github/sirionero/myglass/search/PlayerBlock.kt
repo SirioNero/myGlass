@@ -112,7 +112,11 @@ private fun SendChip(knock: Knock, name: String, said: String, modifier: Modifie
     val act by rememberUpdatedState(run)
     val slight = with(LocalDensity.current) { SLIGHT.toPx() }
     val touched = Modifier
-        .onGloballyPositioned { knock.lies(it.positionInWindow().y, slight, SystemClock.uptimeMillis()) }
+        .onGloballyPositioned {
+            // To the side too: a name that goes leaves its place to the one after it.
+            val at = it.positionInWindow()
+            knock.lies(at.x, at.y, slight, SystemClock.uptimeMillis())
+        }
         .semantics { contentDescription = said }
         .clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button) { if (knock.click(SystemClock.uptimeMillis())) act() }
         .pointerInput(knock) {

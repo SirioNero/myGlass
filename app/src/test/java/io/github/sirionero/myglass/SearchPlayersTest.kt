@@ -2,10 +2,12 @@ package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.search.Answers
 import io.github.sirionero.myglass.search.Browsed
+import io.github.sirionero.myglass.search.Calm
 import io.github.sirionero.myglass.search.Choices
 import io.github.sirionero.myglass.search.Grants
 import io.github.sirionero.myglass.search.Group
 import io.github.sirionero.myglass.search.Heard
+import io.github.sirionero.myglass.search.Knock
 import io.github.sirionero.myglass.search.Piece
 import io.github.sirionero.myglass.search.PlayerLine
 import io.github.sirionero.myglass.search.Reply
@@ -118,6 +120,29 @@ class SearchPlayersTest {
         val two = late.with("prova", other.app, Heard.Asking, asked = 2)
         assertEquals(listOf("prova $app Asking", "prova ${other.app} Asking"), two.with("prova", app, Heard.Asking, asked = 3).said())
         assertEquals(emptyList<Reply>(), late.of("prova x"))
+    }
+
+    @Test
+    fun `a name that comes to the side, where another was, counts no touch for half a second`() {
+        val calm = Calm().apply { sees("search", 0) }
+        val knock = Knock(calm)
+        knock.says("$app false maestrale", 1_000)
+        knock.lies(400f, 900f, 10f, 1_000)
+        assertTrue(knock.click(1_500))
+        // The name before it is gone: it comes where that was, at the same height, under a finger that was for that one.
+        knock.lies(200f, 900f, 10f, 2_000)
+        assertFalse(knock.click(2_100))
+        knock.down(2_499)
+        assertFalse(knock.up())
+        knock.down(2_500)
+        assertTrue(knock.up())
+        // A little to a side, up or down, is nothing.
+        knock.lies(208f, 892f, 10f, 3_000)
+        assertTrue(knock.click(3_000))
+        // To the start of the line under it.
+        knock.lies(208f, 1_050f, 10f, 4_000)
+        assertFalse(knock.click(4_200))
+        assertTrue(knock.click(4_500))
     }
 
     @Test
