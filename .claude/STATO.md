@@ -1,6 +1,6 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 27 dicembre 2026, 22:58 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
+Riscritto il 27 dicembre 2026, 23:12 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
 fino alla 0.7 è in questo file a e151306c).
 
 ## Da dove si riparte
@@ -33,28 +33,29 @@ uno a uno, finiti e riletti, in quest'ordine: finish-0.8, live-look, welcome, no
 tre `polish-…`. Il coordinatore ha già riletto tutta l'app di `finish-0.8`, `live-look`, `welcome`, `now-playing`, `agenda-widget` e `polish-search`, e di `polish-apps`
 tutto fino a b635b7f3; di `dots`, `search-players` e `agenda` chi ascolta, cosa si tiene, cosa esce e le schede: fin lì vanno bene.
 
-**`try/v0.8.0-next` è l'unione** (91ed4633): `main` più tutti gli undici rami, `feature/last-app`, `feature/last-checks`, `docs/readme-0.8` e le quattro parti dell'ultimo giro (`feature/last-home`, `-search`, `-page`, `-look`)
-fin dove sono arrivati, coi conflitti risolti; compila e i suoi test sono verdi (482595e7 nel banco, 1346 test). Le scelte fatte nelle unioni: la mezza giornata che Aspetto mostra vale solo in Aspetto, il benvenuto ha quella del telefono; l'accento di un tema acceso
+**`try/v0.8.0-next` è l'unione** (8b00c430): `main` più tutti gli undici rami, `feature/last-app`, `feature/last-checks`, `docs/readme-0.8` e le quattro parti dell'ultimo giro (`feature/last-home`, `-search`, `-page`, `-look`)
+fin dove sono arrivati, coi conflitti risolti; compila e i suoi test sono verdi (bd41b830 nel banco, 1348 test). Le scelte fatte nelle unioni: la mezza giornata che Aspetto mostra vale solo in Aspetto, il benvenuto ha quella del telefono; l'accento di un tema acceso
 dalla foto vince su quello girato (`home/Stands.kt`); una cosa della Home dice le notifiche o cosa suona, mai tutte e due; nell'app amica il lettore da cui si cerca è `Records` e quello che suona è `Player`; `notices_label` nomina
 messaggi, pallini, cosa suona; il PIN dello spazio privato si scrive coi tasti di una tastiera (`write_pin`), come in `main`; quello che sta fra le righe della ricerca lo conta `arrivals` (`Groups.kt`), non il `rowKeys` di
 `feature/polish-search`, che faceva lo stesso per le sole proposte; nel controllo `space-pin-letters` ci sono le correzioni di due rami insieme, e il nome che la riga dell'orologio ha davvero («Orologio privato»). Quando un ramo va
 avanti si unisce ancora lì (`.claude/note/prove.md`: 52 gruppi, e 11 solo per nome).
 
-**Chi ha finito** (sviluppo): in riproduzione, aspetto dal vivo, impegni nella ricerca, pallini, rifiniture, musica, il secondo giro della ricerca (`polish-search`), e dell'ultimo giro `last-look`; tutti riletti o in rilettura, coi ritocchi
-che si uniscono lì uno a uno. Mancano: benvenuto, widget Agenda, `polish-apps`, `polish-menus`, le ultime prove, `last-home`, `last-search`, `last-page`. **L'unica prova rossa è `memory-welcome`**: col benvenuto aperto sulla scheda grafica ci
-sono 40 MB, e il limite è 33. Tre immagini di passaggio (12,9 MB) vengono da come sono disegnate le tre schede, e non dal loro taglio: `feature/welcome` le misura in dieci modi (f0fdeaec è una sonda, da non unire). Se non bastasse, sotto il
-benvenuto c'è anche lo sfondo della Home vera (9,9 MB), che finché lui la copre non si vede. Le due cose da cucire sono cucite in be98b521: in una domanda sopra la Home il testo scorre e i due tasti restano sotto, uno sopra l'altro dove non ci stanno;
-un permesso dato per una cosa non ne riaccende un'altra che sullo schermo risultava spenta (`Search.noticesForOthers`, per il widget e per i pallini). Deciso dal direttore artistico: una cartella chiusa ha sempre il pallino e mai il
-numero, come le raccolte (lo fanno i ritocchi dei pallini).
+**Chi ha finito** (sviluppo): in riproduzione, aspetto dal vivo, impegni nella ricerca, pallini, rifiniture, musica, il secondo giro della ricerca (`polish-search`), le cuciture (`last-app`), e dell'ultimo giro `last-look` e `last-page`; tutti riletti o in rilettura, coi
+ritocchi che si uniscono lì uno a uno. Mancano: benvenuto, widget Agenda, `polish-apps`, `polish-menus`, le ultime prove, `last-home`, `last-search`; e `feature/crumbs-0.8`, cinque cose piccole e vere lasciate dai lettori (una sera che finisce dopo mezzanotte non è di
+domani; quello che resta in memoria tolto un widget; il colore di un tramonto). **L'unica prova rossa è `memory-welcome`**: col benvenuto aperto sulla scheda grafica ci sono 40 MB, e il limite è 33 (all'utente è stato detto che la 0.8.0 non esce finché non è verde). Tre
+immagini di passaggio (12,9 MB) vengono da come sono disegnate le tre schede, e non dal loro taglio: `feature/welcome` le misura in dieci modi (f0fdeaec è una sonda, da non unire). Se non bastasse, sotto il benvenuto c'è anche lo sfondo della Home vera (9,9 MB), che finché
+lui la copre non si vede. Le due cose da cucire sono cucite in be98b521: in una domanda sopra la Home il testo scorre e i due tasti restano sotto, uno sopra l'altro dove non ci stanno; un permesso dato per una cosa non ne riaccende un'altra che sullo schermo risultava spenta
+(`Search.noticesForOthers`, per il widget e per i pallini). Deciso dal direttore artistico: una cartella chiusa ha sempre il pallino e mai il numero, come le raccolte (lo fanno i ritocchi dei pallini).
 
 **L'ultima lettura** (22:21–22:48, sul codice di be98b521): tre revisori nuovi, uno su quello che esce dal telefono, uno su chi aggiorna dalla 0.7.0 e chi torna indietro, uno su quello che cade o rallenta: **niente da fermare**. Hanno corretto
-due parole delle novità e una pagina (`docs/BACKUP.md`), già nell'unione; un quarto prova a smentire quello che hanno trovato. Le foto di tutte le schermate a be98b521 sono la corsa 52180434012 (`try/v0.8.0-eyes`): su quelle, o su quelle finali, guarda per l'ultima volta il direttore artistico.
+due parole delle novità e una pagina (`docs/BACKUP.md`), già nell'unione; un quarto ha provato a smentirli, e conferma. Le foto di tutte le schermate a be98b521 sono la corsa 52180434012 (`try/v0.8.0-eyes`): su quelle, o su quelle finali, guarda per l'ultima volta il direttore artistico.
 
 **I pezzi insieme**: tre lettori hanno letto l'unione come un'app sola (niente che blocca), e `feature/last-app` ha corretto le cuciture; `feature/last-checks` finisce i controlli. Tre occhi hanno guardato i pezzi nuovi
 uno accanto all'altro (la Home; la ricerca e l'elenco; chi lo usa la prima volta). **L'ultimo giro**, dalle 21:18, corregge quello che hanno trovato, in quattro rami nati dall'unione, ognuno riletto da un revisore e dal
 direttore artistico: `feature/last-home`, `feature/last-search`, `feature/last-page` (la pagina Ricerca e le parole), `feature/last-look`. Deciso lì: Oggi e Mese salgono sulla riga dei widget nuovi cambiando solo i due file;
 la correzione intera (8 dp sulla lastra invece di 16) sposterebbe anche i widget fatti da chi lo usa, e resta per dopo. La prima corsa intera dell'unione (52168107763, controlli della release, Android 15, a 906c6e5b, su
-`try/v0.8.0-whole`) serve a vedere presto cosa si rompe solo insieme (alle 22:25: 37 gruppi su 51, 178 controlli, tutti giusti, coi numeri della 0.7.0); le foto (`try/v0.8.0-seen`, 38dfe7c7) sono verdi e guardate. Quella che decide si rifà alla fine, con Android 15 e 17. Nessun'altra squadra fa corse
+`try/v0.8.0-whole`) è finita: 253 controlli giusti su 255, coi numeri della 0.7.0, l'aggiornamento dalla versione pubblicata compreso (Home e impostazioni identiche); i due che mancano sono un controllo sbagliato in sé, corretto dopo, e uno che Android 15 non può fare. Le foto
+(`try/v0.8.0-seen`, 38dfe7c7) sono verdi e guardate. Quella che decide si rifà alla fine, con Android 15 e 17. Nessun'altra squadra fa corse
 intere (`comune.md`).
 
 **Per chiudere**: tutto in `try/v0.8.0-next`; la corsa intera verde (release con Android 15 e 17, debug, e `published published-photo`, l'aggiornamento dalla 0.7.0) e guardata dal direttore artistico; le tre foto nuove del README, che senza
@@ -65,7 +66,7 @@ lo stesso che c'è già, del 26 dicembre: si richiede un'ultima volta prima dell
 
 L'utente, il 27 dicembre alle 19:12 UTC: quello che scrive diventa una nota o un impegno. Il piano e la strada consigliata (le note in Home Assistant con Plancia, gli
 impegni nell'app calendario) sono in `compiti/release-0.9.md`; il disegno, fatto, in `compiti/design-0.9.md` (mandato all'utente alle 20:46 UTC: quello che ne dice vale più di quello che c'è scritto). Le fondamenta:
-la porta di Plancia che scrive (`claude/myglass-note` in quel repository, 319b6f5, da unire dall'utente, perché pubblica una versione; il patto in `docs/notes-pact` qui, e4f5ba54) è finita, riletta e corretta; il giorno e l'ora scritti a parole
+la porta di Plancia che scrive (`claude/myglass-note` in quel repository, 319b6f5, da unire dall'utente, perché pubblica una versione; il patto in `docs/notes-pact` qui, 8de34ec1) è finita, riletta e corretta; il giorno e l'ora scritti a parole
 (`feature/written-dates`) sono riletti, con cinque letture sbagliate da correggere, in corso; il disegno ha anche gli stati di una nota («forse scritta» e gli altri). Le righe nella ricerca si cominciano quando l'ultimo giro
 della 0.8.0 è unito, da un ramo `try/v0.9.0-next` = l'unione della 0.8.0 più quei due.
 
