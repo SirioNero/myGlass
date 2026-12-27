@@ -70,3 +70,21 @@
   dove una forma non ne ha uno (`radius` nullo: goccia, esagono) le icone di vetro sono rotonde, e Aspetto lo dice. Chi
   disegna un'icona, o la prepara, anche dentro un widget, la chiede a `Shaped` (`apps/AppIcon.kt`): `Apps` conosce solo
   la prima forma.
+- I pallini delle notifiche (`Settings.dots`, spenti di partenza; la scelta è `ui/DotsChoice.kt`, sotto «Nomi delle app») sono
+  incastonati: all'icona manca un morso in alto a destra, e il pallino ci sta dentro con un filo di vuoto attorno, dove si vede
+  quello che c'è dietro. Misure e posti sono in `apps/Dot.kt` (pura, con `DotTest`): tutto in parti del lato, il centro sulla
+  diagonale 0,029 dentro il contorno (quello del vetro per un'icona di vetro); l'esagono dove l'ha disegnato il direttore
+  artistico, misurato sui sei angoli prima che si arrotondino (0,011 più dentro del contorno vero). Su una cartella tonda il
+  centro sta sul contorno, e con le gocce un po' più fuori (0,139): più dentro il morso taglierebbe la terza iconcina. Il numero
+  è alto 0,265 e cresce solo verso sinistra; oltre 99 «99+».
+  - Si disegna nell'icona, non è un nodo: è il primo dei suoi modificatori (`Modifier.dot`/`dots` in `apps/Dotted.kt`), e il
+    morso si toglie con `clipPath(…, Difference)` da tutto quello che viene dopo, ombra e vetro compresi. Niente shader, niente
+    immagini. I conti sono stati letti solo lì, dove si disegna (`DotCounts`: uno per app o scorciatoia sullo schermo, tenuto
+    finché c'è), così una notifica ridisegna un'icona e non ricompone niente; chi non ha un pallino non taglia niente, e con la
+    scelta spenta non si crea niente. Compare e va in `Motion.STAND`; dove la Home non si vede è già lì.
+  - Ce l'ha solo un'icona il cui posto lo chiede (`dot` di `AppIcon`, `dots` di `FolderIcon`): Home, dock, cartelle, elenco,
+    A–Z, raccolte, il menu tenuto. Mai i risultati della ricerca né i disegni dei temi. Una scorciatoia conta solo le notifiche
+    col suo id; un sito fissato da un browser niente (`dotOf`). Colore: sulla Home l'accento della Home, almeno 2:1 da quanto è
+    chiaro lo sfondo (`standingOut`); nell'elenco quello del tema; le cifre in `writingOn`. Mai rosso di regola.
+  - TalkBack dice dopo il nome quante notifiche, anche col solo pallino (`dotSaying`, letto dove sono le semantiche).
+

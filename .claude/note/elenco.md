@@ -39,3 +39,7 @@
   dalla A alla Z resta (ha uno stato suo, non il cursore). Scrivendo è la ricerca di sempre. Indietro a campo vuoto riporta
   alle raccolte, anche quando è la tastiera a prenderlo; dalle raccolte chiude l'elenco. Lo spazio privato è in fondo alle
   raccolte, largo come loro.
+- Coi pallini delle notifiche un'app li ha nell'elenco (col numero, nell'accento del tema), dalla A alla Z e tra le raccolte (solo
+  il pallino: lì le icone sono piccole), e l'ultimo posto di una raccolta ha quello delle sue app. Lo spazio privato chiuso non
+  ha icone, e di lui non resta niente nei conti (`DotCounts` tiene solo le icone sullo schermo). Vedi `icone.md`.
+
