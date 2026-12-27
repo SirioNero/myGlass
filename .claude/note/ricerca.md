@@ -83,8 +83,8 @@
 - Campo e riquadro sono lo stesso vetro, quello su cui si legge (`readable`): del tema, o il velo della Home. Sono
   larghi quanto il dock (`FIELD_SIDE`), e quello che hanno dentro comincia dove cominciano le icone. Dentro non c'è altro
   vetro: l'icona di un'app, nella riga di una sua azione, lì è piatta. Quello che sta su una tessera (i segni, i tasti di
-  una riga) ce l'ha del grigio del tema, `Theme.hint`; le iniziali di chi non ha una foto, persona o conversazione, un
-  colore suo (`FaceTint.kt`).
+  una riga, i nomi di «Cerca … in:», che sotto il dito hanno l'inchiostro al 14%) ce l'ha del grigio del tema,
+  `Theme.hint`; le iniziali di chi non ha una foto, persona o conversazione, un colore suo (`FaceTint.kt`).
 - Il menu di un contatto, di un file o di un'app da scaricare comincia dove comincia la riga tenuta, e non è più largo di
   lei. La riga resta accesa finché il menu c'è (`Searching.holds`), e si vede: la lastra ha un buco grande quanto lei, con i
   suoi angoli tondi (`MenuCard` con `round`), come il widget della Home. È lei, e non una copia come quella che di un'app
