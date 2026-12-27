@@ -88,7 +88,8 @@ internal fun PersonRow(searching: Searching, one: Found, best: Boolean, found: T
         lines = 2,
         under = { Where(line) },
         trailing = {
-            way?.let { (to, app) ->
+            // What was found out stays a moment longer than the place it was found from: with no place there is no arrow.
+            way?.takeIf { position != null }?.let { (to, app) ->
                 val says = if (app == null) stringResource(R.string.house_way, thing.title) else stringResource(R.string.house_way_to, thing.title, app)
                 WayButton(says) { searching.start(to.intent()) }
             }
@@ -116,7 +117,7 @@ private fun Where(line: WhereLine) {
 
 /** The arrow at the end of the row of somebody: as the other buttons of the rows, apart from the row for who has the screen read. */
 @Composable
-private fun WayButton(says: String, run: () -> Unit) {
+internal fun WayButton(says: String, run: () -> Unit) {
     val theme = LocalTheme.current
     Box(
         Modifier

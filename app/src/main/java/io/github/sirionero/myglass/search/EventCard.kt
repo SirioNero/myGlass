@@ -1,0 +1,279 @@
+package io.github.sirionero.myglass.search
+
+import android.content.pm.PackageManager
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import io.github.sirionero.myglass.R
+import io.github.sirionero.myglass.events.Event
+import io.github.sirionero.myglass.events.Words
+import io.github.sirionero.myglass.events.dayTitle
+import io.github.sirionero.myglass.events.eventWords
+import io.github.sirionero.myglass.events.line
+import io.github.sirionero.myglass.events.pieces
+import io.github.sirionero.myglass.events.place
+import io.github.sirionero.myglass.events.spoken
+import io.github.sirionero.myglass.ui.LocalTheme
+import io.github.sirionero.myglass.ui.Say
+import io.github.sirionero.myglass.ui.Type
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.time.LocalDate
+import java.time.ZoneId
+
+/*
+ * The events in the search (Group.Events), as the design of their card has them (pezzo 8): the first is a card, a tall row without
+ * a ground of its own, that answers "when?" in its largest letters; the others are rows. The only colour is the line of the
+ * calendar, beside them where the others have their sign.
+ */
+
+/** The line beside an event: 3 dp wide, with round ends. */
+private val LINE_WIDE = 3.dp
+
+/** How much shorter than the text beside it the line is at each end: on a card, and on a row, where it is 34 dp at the letters as they come. */
+private val CARD_INSET = 2.dp
+private val ROW_INSET = 2.2.dp
+
+/** From the start of the text to the middle of the line, in the middle of where the others have their sign. */
+private val LINE_BACK = ROW_GAP + MARK / 2
+
+/** The row of the place of a card, with its arrow at the end. */
+private val PLACE_ROW = 40.dp
+
+/** Letters larger than this are large: the place of a card and the detail of a row may take more lines. */
+private const val LARGE = 1.15f
+
+/** Between the pieces of when it is, on a row: they break after it. */
+private const val DOT = "\u00A0·"
+
+/** The pieces of when it is in one text, that breaks only between them: the hours go under the day whole, or stay beside it. */
+private fun List<String>.joined(after: String): String =
+    mapIndexed { at, piece -> piece.replace(' ', '\u00A0') + if (at < lastIndex) after else "" }.joinToString(" ")
+
+/** The words of the events in the language of the texts, and the hours as the phone writes them. */
+@Composable
+private fun rememberWords(): Words {
+    val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    return remember(context, configuration) { context.eventWords() }
+}
+
+/** The day that the events of [section] are under, if one was typed. */
+internal fun dayOf(section: Section<Found>): LocalDate? = when (val first = section.rows.firstOrNull()) {
+    is Found.Event -> first.day
+    is Found.Free -> first.day
+    else -> null
+}
+
+/** The title of a [day]: «Domani · giovedì 24 dicembre». */
+@Composable
+internal fun dayTitle(day: LocalDate): String {
+    val words = rememberWords()
+    return remember(day, words) { words.dayTitle(day, LocalDate.now()) }
+}
+
+/** Under a day that was typed and has nothing: as where nothing has these words. */
+@Composable
+internal fun FreeDay() =
+    Say(stringResource(R.string.events_nothing), Type.Body, LocalTheme.current.soft, Modifier.padding(horizontal = ROW_SIDE, vertical = 14.dp))
+
+/** The colour of the line of [event], against the glass that it is read on: worked out when the event comes, and not while it is drawn. */
+@Composable
+private fun rememberLine(event: Event): Color {
+    val theme = LocalTheme.current
+    return remember(event.colour, theme) { Color(event.line(theme.floating.toArgb(), theme.soft.toArgb())) }
+}
+
+/** The line, at the start of the text that it is drawn behind, from [top] to [bottom]. */
+private fun DrawScope.stroke(colour: Color, top: Float, bottom: Float) {
+    val x = -LINE_BACK.toPx()
+    val round = LINE_WIDE.toPx() / 2
+    if (bottom - top > 2 * round) drawLine(colour, Offset(x, top + round), Offset(x, bottom - round), LINE_WIDE.toPx(), StrokeCap.Round)
+}
+
+/** Where the text that the line of a card goes beside ends: taken where it is placed, and read where the line is drawn, in the same frame. */
+private class Reach {
+    var column: LayoutCoordinates? = null
+    var last: LayoutCoordinates? = null
+
+    fun bottom(height: Float): Float {
+        val column = column?.takeIf { it.isAttached } ?: return height
+        val last = last?.takeIf { it.isAttached } ?: return height
+        return column.localPositionOf(last, Offset.Zero).y + last.size.height
+    }
+}
+
+/**
+ * What the arrow beside a [place] opens, and with which map, as Android says them: not on the thread that draws. Null while that is
+ * not known, and where the phone has no map.
+ */
+@Composable
+private fun rememberWay(place: String?): Pair<Way, String?>? {
+    val context = LocalContext.current
+    val way by produceState<Pair<Way, String?>?>(null, place) {
+        value = place?.let { at ->
+            withContext(Dispatchers.IO) {
+                runCatching {
+                    val packages = context.packageManager
+                    placeWay(at, PhoneMaps(packages))?.let { way ->
+                        way to way.app?.let { packages.getApplicationLabel(packages.getApplicationInfo(it, PackageManager.ApplicationInfoFlags.of(0))).toString() }
+                    }
+                }.getOrNull()
+            }
+        }
+    }
+    return way
+}
+
+/**
+ * The ground of an event, as that of the other rows: [best] on that of what "Go" opens, and under the finger on a little more of the
+ * ink. It opens the event in the calendar, and who has the screen read hears it as it is [spoken]. Where the others have their
+ * sign there is room for the line.
+ */
+@Composable
+private fun EventGround(
+    searching: Searching,
+    one: Found.Event,
+    best: Boolean,
+    spoken: String,
+    top: Dp = 8.dp,
+    bottom: Dp = 8.dp,
+    content: @Composable RowScope.(lit: Boolean) -> Unit,
+) {
+    val theme = LocalTheme.current
+    val quiet = keyboardAway()
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val ground = if (pressed) theme.ink.copy(alpha = 0.14f) else if (best) theme.marked else Color.Transparent
+    val does = stringResource(R.string.events_open)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .background(ground, RoundedCornerShape(ROUND - EDGE))
+            .semantics(mergeDescendants = true) { contentDescription = spoken }
+            .clickable(source, indication = null, onClickLabel = does) {
+                quiet()
+                searching.run(one)
+            }
+            .heightIn(min = 58.dp)
+            .padding(start = ROW_SIDE, end = ROW_SIDE, top = top, bottom = bottom),
+        Arrangement.spacedBy(ROW_GAP),
+        if (one.card) Alignment.Top else Alignment.CenterVertically,
+    ) {
+        Spacer(Modifier.width(MARK))
+        content(pressed || best)
+    }
+}
+
+/**
+ * The first event that was found: its title; when it is, in large letters; and its place, with the arrow that shows it on the map
+ * of the phone, which only a finger on it opens. Beside them the line of its calendar, as long as they are.
+ */
+@Composable
+internal fun EventCard(searching: Searching, one: Found.Event, best: Boolean) {
+    val theme = LocalTheme.current
+    val words = rememberWords()
+    val zone = remember { ZoneId.systemDefault() }
+    val event = one.event
+    val withDay = one.day == null
+    val title = event.title ?: words.untitled
+    val place = remember(event, words) { words.place(event) }
+    val said = remember(one, words) { words.pieces(one.said, zone, withDay).joined(",") }
+    val spoken = remember(one, words) { listOfNotNull(title, words.spoken(one.said, zone, withDay), place).joinToString(". ") }
+    val colour = rememberLine(event)
+    // The room of the arrow is there from the first frame, also before it is known which map opens it: nothing moves when it comes.
+    val arrow = event.place != null
+    val way = rememberWay(event.place)
+    val large = LocalDensity.current.fontScale > LARGE
+    val reach = remember { Reach() }
+    EventGround(searching, one, best, spoken, top = 12.dp, bottom = if (arrow) 8.dp else 12.dp) { lit ->
+        Column(
+            Modifier
+                .weight(1f)
+                .onPlaced { reach.column = it }
+                .drawBehind { stroke(colour, CARD_INSET.toPx(), reach.bottom(size.height) - CARD_INSET.toPx()) },
+        ) {
+            Say(title, Type.Head, if (event.title == null) theme.soft else theme.ink, Modifier.clearAndSetSemantics { }, lines = 2)
+            Say(
+                said, Type.Section, if (one.coming) theme.ink else theme.soft,
+                Modifier.padding(top = 1.dp).then(if (place == null) Modifier.onPlaced { reach.last = it } else Modifier).clearAndSetSemantics { },
+                lines = 3,
+            )
+            if (place != null) {
+                Row(Modifier.heightIn(min = if (arrow) PLACE_ROW else 0.dp), Arrangement.spacedBy(ROW_GAP), Alignment.CenterVertically) {
+                    Say(
+                        place, Type.Small, if (lit) theme.softMarked else theme.soft,
+                        Modifier.weight(1f).onPlaced { reach.last = it }.clearAndSetSemantics { },
+                        lines = if (large) 2 else 1,
+                    )
+                    way?.takeIf { arrow }?.let { (to, app) ->
+                        val says = if (app == null) stringResource(R.string.house_way, event.place.orEmpty()) else stringResource(R.string.house_way_to, event.place.orEmpty(), app)
+                        WayButton(says) { searching.start(to.intent()) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** One of the other events that were found: its title, and when it is; its place too where only that has the words that were typed. */
+@Composable
+internal fun EventRow(searching: Searching, one: Found.Event, best: Boolean) {
+    val theme = LocalTheme.current
+    val words = rememberWords()
+    val zone = remember { ZoneId.systemDefault() }
+    val event = one.event
+    val withDay = one.day == null
+    val title = event.title ?: words.untitled
+    val place = event.place?.takeIf { one.byPlace }
+    val detail = remember(one, words) { words.pieces(one.said, zone, withDay).joined(DOT) + place?.let { "$DOT $it" }.orEmpty() }
+    val spoken = remember(one, words) { listOfNotNull(title, words.spoken(one.said, zone, withDay), place).joinToString(". ") }
+    val colour = rememberLine(event)
+    val large = LocalDensity.current.fontScale > LARGE
+    EventGround(searching, one, best, spoken) { lit ->
+        Column(
+            Modifier
+                .weight(1f)
+                .drawBehind { stroke(colour, ROW_INSET.toPx(), size.height - ROW_INSET.toPx()) }
+                .clearAndSetSemantics { },
+            Arrangement.spacedBy(1.dp),
+        ) {
+            Say(title, Type.Body, if (event.title == null) theme.soft else theme.ink, lines = 1)
+            Say(detail, Type.Small, if (lit) theme.softMarked else theme.soft, lines = if (large) 3 else 1)
+        }
+    }
+}

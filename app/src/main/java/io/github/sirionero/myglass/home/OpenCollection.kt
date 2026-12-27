@@ -5,8 +5,8 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.rememberScrollableState
 import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
@@ -26,7 +26,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,6 +47,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.ScrollAxisRange
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.dismiss
 import androidx.compose.ui.semantics.heading
@@ -56,6 +56,7 @@ import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.verticalScrollAxisRange
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -69,6 +70,7 @@ import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.LocalLight
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.rememberPanePainter
+import io.github.sirionero.myglass.search.keepsDrags
 import io.github.sirionero.myglass.search.keyboardAway
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.LocalUnder
@@ -100,10 +102,11 @@ private const val COLLECTION = "collection"
 
 /**
  * The collection that is open over the list, or on its way there and back, as a folder is over the Home. Nothing in it is
- * composed again as it moves: [open] is read only as it is drawn.
+ * composed again as it moves: [open] is read only as it is drawn. [gaveWay] is told that a touch has put something else under
+ * the finger: a second one that comes as soon is for the same thing, and opens no app there ([Sheet.gaveWay]).
  */
 @Stable
-internal class Opening(private val scope: CoroutineScope) {
+internal class Opening(private val scope: CoroutineScope, private val gaveWay: () -> Unit) {
     var shelf by mutableStateOf<Gathered<AppEntry>?>(null)
         private set
 
@@ -129,6 +132,7 @@ internal class Opening(private val scope: CoroutineScope) {
         this.fit = fit
         from = at
         wanted = true
+        gaveWay()
         go(1f)
     }
 
@@ -136,6 +140,12 @@ internal class Opening(private val scope: CoroutineScope) {
         if (!wanted) return
         wanted = false
         go(0f)
+    }
+
+    /** By a touch outside it. When it closes with the list it says nothing: the next touch is for the Home, and is not lost. */
+    fun touchedOutside() {
+        if (wanted) gaveWay()
+        close()
     }
 
     /** At once: the list is gone. */
@@ -167,6 +177,34 @@ internal class Opening(private val scope: CoroutineScope) {
     }
 }
 
+/**
+ * How far the apps of a collection that is open are scrolled, in pixels, of the [most] that they can be. An app that comes to
+ * it or goes meanwhile changes only that: the others stay where they are, if there are as many rows as to be there.
+ */
+@Stable
+internal class Scrolled {
+    var most by mutableFloatStateOf(0f)
+
+    private var far by mutableFloatStateOf(0f)
+    val now: Float get() = far.coerceAtMost(most)
+
+    /** On to the last of them is forward, as in every list. */
+    val state = ScrollableState { by ->
+        val before = now
+        far = (before + by).coerceIn(0f, most)
+        far - before
+    }
+
+    /** What a screen reader has to know to ask for the rows that are out of view: without it, it goes no farther than those that are in it. */
+    val range = ScrollAxisRange({ now }, { most })
+}
+
+@Composable
+private fun Modifier.scrolls(scrolled: Scrolled): Modifier = this
+    .semantics { verticalScrollAxisRange = scrolled.range }
+    .scrollsAlone(scrolled.state)
+    .scrollable(scrolled.state, Orientation.Vertical, reverseDirection = true)
+
 /** How much there is to see of what isn't on a closed collection, when it is so [open]. */
 private fun named(open: Float) = ((open - Motion.NAMES_FROM) / (1f - Motion.NAMES_FROM)).coerceIn(0f, 1f)
 
@@ -192,17 +230,13 @@ internal fun OpenCollection(opening: Opening, hands: Hands, iconSize: Dp, field:
     val grid = hands.grid
     val opened = remember(shelf.apps.size, free, title, grid) { with(density) { grid.openedOf(shelf.apps.size, free, title, AROUND.toPx(), LEAST.toPx()) } }
     val starts = remember(shelf, opening.from, fit, density) { fit.places(opening.from, shelf.apps, shelf.gathering, density) }
-    var scrolled by remember(shelf) { mutableFloatStateOf(0f) }
-    val most by rememberUpdatedState((opened.tall - opened.view.height).coerceAtLeast(0f))
-    val scrolling = rememberScrollableState { delta ->
-        val before = scrolled
-        scrolled = (scrolled - delta).coerceIn(0f, most)
-        before - scrolled
-    }
+    // Of this collection, whatever apps it has now: one that is installed or updated meanwhile doesn't bring it back to its top.
+    val scrolled = remember(shelf.gathering) { Scrolled() }.apply { most = (opened.tall - opened.view.height).coerceAtLeast(0f) }
     val name = stringResource(shelf.gathering.title)
     OnHome {
         val theme = LocalTheme.current
-        Box(Modifier.fillMaxSize()) {
+        // While it is open a finger that goes down on it, or beside it, takes away neither the list nor the collection.
+        Box(Modifier.fillMaxSize().then(if (opening.wanted) Modifier.keepsDrags() else Modifier)) {
             // The list darkens behind it, and a touch there closes it.
             Spacer(
                 Modifier
@@ -212,7 +246,7 @@ internal fun OpenCollection(opening: Opening, hands: Hands, iconSize: Dp, field:
                         compositingStrategy = CompositingStrategy.ModulateAlpha
                     }
                     .background(Color.Black)
-                    .then(if (opening.wanted) Modifier.pointerInput(opening) { detectTapGestures { opening.close() } } else Modifier),
+                    .then(if (opening.wanted) Modifier.pointerInput(opening) { detectTapGestures { opening.touchedOutside() } } else Modifier),
             )
             Panel(opening, opened.panel)
             Box(
@@ -237,11 +271,11 @@ internal fun OpenCollection(opening: Opening, hands: Hands, iconSize: Dp, field:
                     .size(with(density) { opened.view.size.toDpSize() })
                     // At rest what is out of view is cut, and not touched either: the rows under it would be over the list.
                     .graphicsLayer { clip = opening.wanted && opening.open >= 1f }
-                    .then(if (opening.wanted && most > 0f) Modifier.scrollable(scrolling, Orientation.Vertical) else Modifier),
+                    .then(if (opening.wanted && scrolled.most > 0f) Modifier.scrolls(scrolled) else Modifier),
             ) {
                 CompositionLocalProvider(LocalUnder provides Under.Glass) {
                     shelf.apps.forEachIndexed { index, app ->
-                        key(app.key) { Inside(app, starts.getOrElse(index) { Rect.Zero }, opened.corner(index), opened, screen, { scrolled }, opening, iconSize, hands, field) }
+                        key(app.key) { Inside(app, starts.getOrElse(index) { Rect.Zero }, opened.corner(index), opened, screen, { scrolled.now }, opening, iconSize, hands, field) }
                     }
                 }
             }
@@ -264,7 +298,7 @@ private fun Panel(opening: Opening, panel: Rect) {
     Canvas(Modifier.fillMaxSize()) {
         val open = opening.open
         val now = between(opening.from, panel, open.coerceAtLeast(0f))
-        val pane = Pane.Card.towards(large, open.coerceIn(0f, 1f), glass)
+        val pane = Pane.Shelf.towards(large, open.coerceIn(0f, 1f), glass)
         drawIntoCanvas { painter.draw(it.nativeCanvas, this, backdrop, glass, light.value, pane, now.topLeft, now.topLeft, now.size) }
     }
 }
@@ -356,8 +390,9 @@ private fun Inside(
                     onClick { hands.launch(app, spot.bounds); true }
                     onLongClick { held(); true }
                 }
-                // Again for a panel laid out anew: where its apps are in view is another.
-                .pointerInput(app.key, hands, opened) {
+                // Again for a panel laid out anew: where its apps are in view is another. On its way back the touches are for the
+                // list under it, and an app that only refused them would still keep them.
+                .then(if (!opening.wanted) Modifier else Modifier.pointerInput(app.key, hands, opened) {
                     detectTapGestures(
                         onPress = { at ->
                             if (inView(at)) {
@@ -383,7 +418,7 @@ private fun Inside(
                             }
                         },
                     )
-                }
+                })
                 .drawWithContent {
                     val given = push.scale
                     if (given == 1f) drawContent() else scale(given, pivot = Offset(size.width / 2, icon / 2)) { this@drawWithContent.drawContent() }

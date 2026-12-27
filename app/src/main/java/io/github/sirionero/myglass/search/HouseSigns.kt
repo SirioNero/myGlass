@@ -22,9 +22,11 @@ import io.github.sirionero.myglass.ui.LINE
  */
 internal enum class HouseSign(val path: String) {
     Play("M8.5 5.8L18.5 12L8.5 18.2Z"),
+
+    /** Two bars, farther from each other than they are wide: any nearer they look like a book that is open. */
     Pause(
-        "M8 5.5H10A1 1 0 0 1 11 6.5V17.5A1 1 0 0 1 10 18.5H8A1 1 0 0 1 7 17.5V6.5A1 1 0 0 1 8 5.5Z" +
-            "M14 5.5H16A1 1 0 0 1 17 6.5V17.5A1 1 0 0 1 16 18.5H14A1 1 0 0 1 13 17.5V6.5A1 1 0 0 1 14 5.5Z",
+        "M6.5 5.5H8.5A1 1 0 0 1 9.5 6.5V17.5A1 1 0 0 1 8.5 18.5H6.5A1 1 0 0 1 5.5 17.5V6.5A1 1 0 0 1 6.5 5.5Z" +
+            "M15.5 5.5H17.5A1 1 0 0 1 18.5 6.5V17.5A1 1 0 0 1 17.5 18.5H15.5A1 1 0 0 1 14.5 17.5V6.5A1 1 0 0 1 15.5 5.5Z",
     ),
 
     /** A square with round corners: what stops, as a blind that moves. */

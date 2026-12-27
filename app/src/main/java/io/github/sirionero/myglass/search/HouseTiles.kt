@@ -10,7 +10,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -73,6 +72,7 @@ import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
+import io.github.sirionero.myglass.ui.press
 import kotlinx.coroutines.delay
 
 /** How many tiles a room shows before "Show more". */
@@ -170,7 +170,7 @@ private class BarUnder {
 private fun MoreTiles(show: () -> Unit) = Box(
     Modifier
         .fillMaxWidth()
-        .clickable(role = Role.Button, onClick = show)
+        .press(onClick = show)
         .heightIn(min = 48.dp)
         .padding(start = TILE_SIDE + TILE_DISC + TILE_TEXT),
     Alignment.CenterStart,

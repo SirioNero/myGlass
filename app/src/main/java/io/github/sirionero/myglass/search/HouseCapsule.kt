@@ -133,11 +133,13 @@ internal class BarNow(
  * finger is the list's. Who has the screen read has a bar of steps called [slider], and a button that says [button].
  *
  * The touches count by the rules of a button of the house ([Press]) and of a bar ([Slide]), told what is [typed] and what is
- * around ([calm]). Where a finger has the bar is read only where it is drawn: nothing is composed again while it moves, but on
- * a [narrow] screen, where the number is said after the [BarNow.detail].
+ * around ([calm]). And they are for the room or the thing with this [id]: once the bar is for another one, a finger that is
+ * still on it does nothing. Where a finger has the bar is read only where it is drawn: nothing is composed again while it moves,
+ * but on a [narrow] screen, where the number is said after the [BarNow.detail].
  */
 @Composable
 internal fun HouseCapsule(
+    id: String,
     now: BarNow,
     fill: Color,
     onFill: Color,
@@ -156,10 +158,11 @@ internal fun HouseCapsule(
     val haptics = LocalHapticFeedback.current
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
-    val slide = remember(typed, calm) { Slide(calm) }
-    val press = remember(typed, calm) { Press(calm) }
+    val slide = remember(id, typed, calm) { Slide(calm) }
+    val press = remember(id, typed, calm) { Press(calm) }
     val current by rememberUpdatedState(now)
-    val asks by rememberUpdatedState(set)
+    // What a finger has left there is asked for a moment later: still of what the bar was for.
+    val asks by remember(slide) { mutableStateOf(set) }.apply { value = set }
     val runs by rememberUpdatedState(run)
     // Where a finger has it, as a level, or -1; and how far it is filled without one. Both are read where it is drawn.
     val finger = remember(slide) { mutableIntStateOf(-1) }
@@ -214,8 +217,10 @@ internal fun HouseCapsule(
     val fingers = Modifier.pointerInput(slide, start) {
         val slop = viewConfiguration.touchSlop
         awaitEachGesture {
-            // Also one that the button has taken: a finger that goes along from there is the bar's.
-            val down = awaitFirstDown(requireUnconsumed = false)
+            // Not one that was taken on its way down to here: where the bar has gone out of the pane, nobody sees it. But also one
+            // that the button takes, which it does after that: a finger that goes along from there is the bar's.
+            val down = awaitFirstDown(pass = PointerEventPass.Initial)
+            awaitPointerEvent()
             slide.down(down.uptimeMillis)
             var from = Float.NaN
             var ended = false
@@ -224,7 +229,8 @@ internal fun HouseCapsule(
                 while (true) {
                     val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
                     if (change.changedToUpIgnoreConsumed()) {
-                        if (!from.isNaN()) {
+                        // Taken before it gets here: Android took the touch away, nobody let go.
+                        if (!from.isNaN() && !change.isConsumed) {
                             change.consume()
                             ended = true
                             lifted(slide.up(change.uptimeMillis))

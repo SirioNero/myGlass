@@ -53,6 +53,7 @@ import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.PrivateSpace
 import io.github.sirionero.myglass.apps.startFromSpace
+import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.search.Mark
@@ -144,7 +145,7 @@ private fun SpaceGlass(space: PrivateSpace, cols: Int, gap: Dp, past: Dp, app: @
                 val glass = measurable.measure(constraints.copy(minWidth = wide, maxWidth = wide))
                 layout(constraints.maxWidth, glass.height) { glass.place(-beyond, 0) }
             }
-            .glass()
+            .glass(Pane.Shelf)
             // What is written on it has a layer of its own: the light redraws the glass, and not the words.
             .graphicsLayer { },
     ) {

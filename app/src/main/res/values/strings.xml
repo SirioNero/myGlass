@@ -99,6 +99,7 @@
     <string name="find_chats">Conversations</string>
     <string name="find_pages">Android settings</string>
     <string name="find_people">Contacts</string>
+    <string name="find_events">Events</string>
     <string name="find_house">House</string>
     <string name="find_music">Music</string>
     <string name="find_sms">Text messages</string>
@@ -150,6 +151,7 @@
     <string name="find_also_files">Search files and music too</string>
     <string name="find_also_only_files">Search the files too</string>
     <string name="find_also_people">Search the contacts too</string>
+    <string name="find_also_events">Search the events too</string>
     <string name="find_also_sms">Search the text messages too</string>
     <string name="find_also_notices">Search the notifications too</string>
     <string name="find_allow_page">Allow it on Android’s page</string>
@@ -309,6 +311,26 @@
     <string name="house_place_unknown">Location unknown</string>
     <string name="house_way_to">Directions to %1$s, with %2$s</string>
     <string name="house_way">Directions to %1$s</string>
+    <!-- The events of the calendar, in the search and in their widget: how their days and hours are said. Most as in the middle
+         of a sentence: where one begins it, its first letter becomes a capital. -->
+    <string name="events_today">today</string>
+    <string name="events_tomorrow">tomorrow</string>
+    <string name="events_yesterday">yesterday</string>
+    <string name="events_now">now</string>
+    <string name="events_until_hour">until %1$s</string>
+    <string name="events_all_day">all day</string>
+    <string name="events_from_hour">from %1$s</string>
+    <string name="events_days">%1$s – %2$s</string>
+    <string name="events_until_day">until %1$s</string>
+    <string name="events_hours_spoken">from %1$s to %2$s</string>
+    <string name="events_every_day">every day</string>
+    <string name="events_every_week">every week</string>
+    <string name="events_every_month">every month</string>
+    <string name="events_every_year">every year</string>
+    <string name="events_repeats">repeats</string>
+    <string name="events_untitled">No title</string>
+    <string name="events_nothing">Nothing planned</string>
+    <string name="events_open">Open in the calendar</string>
     <string name="search_clear">Clear</string>
     <string name="search_options_open">Search settings</string>
     <string name="search_options">Search settings</string>
@@ -321,6 +343,7 @@
     <string name="search_sums">Sums and measures</string>
     <string name="search_sums_detail">12*7, 15% of 80, 3.5 km in miles</string>
     <string name="search_people_detail">Name, nickname, company, number</string>
+    <string name="search_events_detail">Title and place, or the day: “tomorrow”, “Friday”. myGlass only reads them, while you search</string>
     <string name="search_house_detail">The lights, blinds and sensors that %1$s has: how they are, and a button for what can be done from here</string>
     <string name="search_house_shut">%1$s does not allow it yet: turn it on to go there</string>
     <string name="search_house_copied">It was on in the copy: turn it on again here</string>

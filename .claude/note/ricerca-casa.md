@@ -54,10 +54,21 @@
     tessera ha le regole del tasto della sua riga (`Press`, `twice`); un sensore si guarda e basta. La plancia non è mai la riga
     di Vai: Vai apre la stanza nella sua app, se lei la mostra (`room_opens`), e sempre la prima trovata, anche dopo un tocco su
     un'altra.
+  - Una barra manda un livello solo quando il dito che la muove si alza. Un dito che Android si riprende Compose lo racconta
+    allo stesso modo, ma già consumato (`HouseCapsule`, come in `home/Gestures.kt`): non parte niente, e la barra torna
+    com'era. Il dito che scende lo guarda in `Initial`, dopo il vetro e prima del suo disco: il vetro consuma quello che viene
+    dove le righe sono uscite e non si vedono, e quello che si prende il disco è ancora della barra, se va di lato. E la barra
+    è di una stanza o di una cosa sola (`id`): se sotto il dito diventa di un'altra il gesto finisce lì, e non parte niente.
+  - Con più lettori in una stanza la barra della musica è di uno (`HouseRoom.player`, `MusicKept`), gli altri sono tessere: di
+    quello che una mano ha comandato da lì, finché la stanza è sullo schermo e lui è nella stanza; se no di quello che l'aveva,
+    se suona ancora; poi del primo che suona; poi di quello che l'aveva; poi del primo. Se no dopo Pausa la barra passerebbe a un
+    altro che suona, e Riproduci andrebbe a lui. Con più di un lettore la barra dice quale è anche quando non suona.
   - L'oro di una luce accesa è del tema (`Theme.lamp`, `ui/Lamp.kt`): quello che dice il suo file (`lamp`, in
-    `docs/THEMES.md`), o il colore del tema più vicino all'oro, fatto più chiaro o più scuro finché stacca 3 a 1 dal fondo di
+    `docs/THEMES.md`), o il colore del tema più vicino all'oro, fatto più chiaro o più scuro finché stacca 1,8 a 1 dal fondo di
     una barra (l'inchiostro al 9%) sul vetro dei risultati o sul velo della Home; sopra c'è l'inchiostro o il colore di quel
-    vetro (`onLamp`). Lo si calcola una volta per tema e sfondo, come `Theme.home`.
+    vetro (`onLamp`), che lì si legge almeno 4,5 a 1. Di più non stacca: a 3 a 1 su un vetro chiaro è un marrone, e che una luce
+    è accesa, e quanto, lo dicono anche le parole e il numero. Così sul suo vetro ogni tema di myGlass ha l'oro della sua
+    tavolozza com'è (`LampTest`). Lo si calcola una volta per tema e sfondo, come `Theme.home`.
   - Chi vive in casa (`person` del patto, `HousePeople.kt`, `HousePerson.kt`) si trova tra le persone, mai tra le cose, anche
     coi contatti spenti: una riga sua col volto, il nome, dov'è («In casa», «Fuori casa» o il nome della zona) e da quando,
     riscritto ogni mezzo minuto, e la freccia, che apre la mappa del telefono con `geo:`, i due numeri e il nome, e

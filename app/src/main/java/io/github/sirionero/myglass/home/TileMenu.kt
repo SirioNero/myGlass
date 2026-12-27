@@ -41,12 +41,10 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
@@ -77,7 +75,7 @@ import io.github.sirionero.myglass.apps.Shaped
 import io.github.sirionero.myglass.glass.Backdrop
 import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.Pane
-import io.github.sirionero.myglass.glass.Squircle
+import io.github.sirionero.myglass.glass.drawTileEdge
 import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.hexToArgb
@@ -396,13 +394,13 @@ internal fun UnderMenu(state: HomeState) {
         else -> false
     }
     val frost = frostOf(theme)
-    val edge = Squircle(with(LocalDensity.current) { tile.roundIn(picture.width.toDp().value, picture.height.toDp().value) }, theme.look.glass.corner)
+    val round = with(LocalDensity.current) { tile.roundIn(picture.width.toDp().value, picture.height.toDp().value).toPx() }
+    val line = remember(theme.onWallpaper) { SolidColor(theme.onWallpaper) }
     Box(
         Modifier.fillMaxSize().shade(menu.growth) {
             drawFrost(frost, picture.topLeft, picture.size)
-            if (bare && theme.wallpaperIsLight) translate(picture.left, picture.top) {
-                drawOutline(edge.createOutline(picture.size, layoutDirection, this), theme.onWallpaper, ASKED_OF, Stroke(THREAD.toPx()))
-            }
+            // All of it inside the hole: what is out of that is under the other slab, and the sides would have half of it.
+            if (bare && theme.wallpaperIsLight) drawTileEdge(line, picture.topLeft, picture.size, round, theme.look.glass.corner, THREAD.toPx(), ASKED_OF)
         },
     )
 }
@@ -605,6 +603,9 @@ private fun MenuCard(
     }
     val x = sides.start.roundToInt()
     val width = sides.endInclusive.roundToInt() - x
+    // Beside what is seen of it by now: the copy that is lifted, once that is as large as it gets, and not its name, which is
+    // under the slab. A widget is seen as it is.
+    val near = (lifted?.picture?.scaled(Motion.HELD) ?: anchor).inflate(with(density) { (SEEN_APART - MENU_APART).dp.toPx() })
     val side = remember(anchor) { Side() }
     val beside = besideWords()
     val frost = frostOf(theme)
@@ -623,7 +624,7 @@ private fun MenuCard(
             .layout { measurable, _ ->
                 // How high it is its rows say: one that needs two lines for its words is higher than the others.
                 val menu = measurable.measure(Constraints(minWidth = width, maxWidth = width, maxHeight = (screen.height - gap * 9).roundToInt()))
-                val at = beside(anchor, menu.height.toFloat(), apart, top = gap * 4, bottom = screen.height - gap * 4, around?.floor, side.below)
+                val at = beside(near, menu.height.toFloat(), apart, top = gap * 4, bottom = screen.height - gap * 4, around?.floor, side.below)
                 side.below = at.below
                 layout(menu.width, menu.height) { menu.place(x, at.top.roundToInt()) }
             }
@@ -678,6 +679,9 @@ private fun MenuCard(
 
 /** How long, in milliseconds, a menu waits to know how many actions its app has. A phone says it in a few. */
 private const val ASKED = 200L
+
+/** How much there is to be seen between a menu and what it is of, in dp, over it as under it: as much for an icon as for a widget. */
+private const val SEEN_APART = 12f
 
 /** On which side of what it is of a menu came, once it has been laid out. */
 private class Side(var below: Boolean? = null)

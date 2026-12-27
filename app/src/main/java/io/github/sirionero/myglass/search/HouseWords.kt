@@ -231,14 +231,14 @@ internal fun LightsBar.says(numbers: Numbers, text: (Int) -> String, plural: (In
 
 /**
  * What the bar of the music of a room says: "Musica", and "In riproduzione · Cassa cucina" with what it has on where its source
- * says that, or how the player is. How loud it is.
+ * says that, or how the player is; where the room has [others], also which one it is, "In pausa · Cassa cucina". How loud it is.
  */
-internal fun MusicBar.says(numbers: Numbers, text: (Int) -> String): BarSays {
+internal fun MusicBar.says(numbers: Numbers, text: (Int) -> String, others: Boolean = false): BarSays {
     val how = player.how
     val detail = when (how) {
         How.Playing -> listOf(text(R.string.house_playing), player.detail ?: player.title).joinToString(BETWEEN)
         null -> player.title
-        else -> text(player.kind.says(how))
+        else -> listOfNotNull(text(player.kind.says(how)), player.title.takeIf { others }).joinToString(BETWEEN)
     }
     return BarSays(text(R.string.house_music), detail, player.level?.takeIf { how != How.Unavailable }?.let(numbers::percent))
 }

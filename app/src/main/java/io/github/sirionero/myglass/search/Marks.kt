@@ -46,12 +46,14 @@ enum class Mark(val path: String) {
     Wave("M4.5 10.5V13.5M8.25 7.5V16.5M12 4.5V19.5M15.75 8.5V15.5M19.5 10.5V13.5"),
     Parcel("M12 4L19 7.8V16.2L12 20L5 16.2V7.8ZM5 7.8L12 11.6L19 7.8M12 11.6V20"),
     Person("M12 5A3.6 3.6 0 1 1 12 12.2A3.6 3.6 0 1 1 12 5M5 19.5C5.6 16.6 8.4 15 12 15C15.6 15 18.4 16.6 19 19.5"),
+
+    /** The events of the calendar: the same sign as the widget of the events has. */
+    Calendar("M6.5 5.5H17.5A2 2 0 0 1 19.5 7.5V17.5A2 2 0 0 1 17.5 19.5H6.5A2 2 0 0 1 4.5 17.5V7.5A2 2 0 0 1 6.5 5.5M4.5 9.75H19.5M8.5 3.75V6.5M15.5 3.75V6.5"),
     Folder(Glyph.Files.path),
     Globe("M12 4A8 8 0 1 0 12 20A8 8 0 1 0 12 4M4 12H20M12 4C8.4 8 8.4 16 12 20C15.6 16 15.6 8 12 4"),
     Bag("M7.5 8.5H16.5A1.5 1.5 0 0 1 18 9.9L18.7 17.85A2 2 0 0 1 16.7 20H7.3A2 2 0 0 1 5.3 17.85L6 9.9A1.5 1.5 0 0 1 7.5 8.5M9 8.5V7.5A3 3 0 0 1 15 7.5V8.5"),
 
-    /** What the search of the web suggests, and what puts one of those in the field. */
-    Lens(Glyph.Search.path),
+    /** What puts one of the suggestions of the web in the field. */
     Fill("M17.5 17.5L7 7M7 14.5V7H14.5"),
 
     /** The house, and what is in one. */

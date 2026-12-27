@@ -51,6 +51,20 @@
   - È collegato finché qualcuno lo vuole (`Use`: adesso solo la ricerca; chi altro ne ha bisogno aggiunge un valore). Spento
     gli si dice di smettere (`requestUnbind`), e riacceso di tornare: la concessione in Android resta. Finché `search.json`
     non è letto non si sa, e non si fa niente (`Kept`, pura, con test).
+  - Le notifiche arrivano quando vuole Android: di solito un attimo dopo che il processo è partito, a volte più tardi. Una
+    ricerca, e Vai con lei, le aspetta al più due secondi da quando sono state chieste (`COMING`); poi risponde senza. Ma
+    «non ci sono ancora» non è «non c'è niente»: `Kept.messagesHere` e `Notices.messages` dicono `null`, e allora quella
+    ricerca le guarda un'altra volta, da sola, quando ci sono (`onceThere` e `gather` in `Groups.kt`, puri;
+    `SearchAgainTest` li prova con `Kept`). Solo loro, e una volta sola: quello che ci trova va sotto a tutto, o al suo posto
+    se le righe sono coperte, e Vai apre quello che apriva prima (`Answers.waited`). Le altre fonti non si rileggono, i
+    risultati del web già chiesti restano dove sono. Non si richiedono per ogni notifica che arriva, né se c'erano senza
+    quella parola.
+  - Quando Android smette di portarle, invece, si rifà tutta la ricerca (`Notices.lost`): le loro righe devono andarsene. Può
+    ricominciare subito dopo: dieci secondi dopo un arresto forzato, nell'emulatore circa una volta su due, stacca chi le
+    ascolta e ne collega un altro (nel log un secondo `binding`), e allora le righe tornano da sole, in fondo o al loro posto.
+    Se ha tolto l'accesso la fonte è spenta finché `Sources.look` non guarda di nuovo: lo fa a ogni ritorno sullo schermo,
+    anche dalla pagina di Android dove lo si ridà, e quando le notifiche ricominciano con myGlass davanti. Lì la ricerca si
+    rifà come per una fonte appena accesa: le righe vanno al loro posto, e quello che c'è sotto scende.
   - Un tocco su una riga delle notifiche apre la conversazione, se Android la conosce; se no quello che aprirebbe la
     notifica: è l'unico `PendingIntent` di un'altra app che myGlass manda (`Notices.open`), e come si chiede cambia con la
     versione di Android (`startMode`); se nemmeno quello, l'app.

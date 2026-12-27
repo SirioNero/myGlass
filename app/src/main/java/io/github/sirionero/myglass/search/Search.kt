@@ -14,6 +14,9 @@ import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.PrivateSpace
 import io.github.sirionero.myglass.apps.asksForSpace
 import io.github.sirionero.myglass.apps.owner
+import io.github.sirionero.myglass.events.PhoneCalendar
+import io.github.sirionero.myglass.events.ahead
+import io.github.sirionero.myglass.events.said
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.notices.Notices
 import io.github.sirionero.myglass.notices.Use
@@ -36,6 +39,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.Locale
 
 /** What was read for a search stays in the memory this long after it, for the next one. */
@@ -52,6 +58,12 @@ class Search private constructor(private val context: Context) {
     val choices = Remembered(File(context.filesDir, "search.json"), Choices.serializer(), Choices(), scope)
     val files = Files(context, scope)
     val people = People(context, scope)
+
+    /** The calendar of the phone, which is read only while somebody looks for something, and only if the events are on. */
+    val calendar = PhoneCalendar(context)
+
+    /** Whoever has them on the screen when the calendar changes has to look again. */
+    internal val events = Planner(scope, calendar::read, { calendar.changes }) { state.update { if (it == 0) 0 else it + 1 } }
     val texts = TextMessages(context, scope, people)
     val notices = Notices.of(context)
     val stores = Stores(context)
@@ -142,7 +154,7 @@ class Search private constructor(private val context: Context) {
             choices.known()
             choices.now.collect { notices.want(Use.Search, Group.Notices in it) }
         }
-        // Whoever has them on the screen when Android stops has to look again.
+        // Whoever has them on the screen when Android stops has to look again. When it begins again that is not needed: see onceThere.
         scope.launch { notices.lost.collect { lost -> if (lost > 0) state.update { if (it == 0) 0 else it + 1 } } }
         // And so whoever has them when the private space opens or closes: what of it was found goes at once.
         scope.launch {
@@ -162,6 +174,7 @@ class Search private constructor(private val context: Context) {
         Group.Actions -> Source(memory = quick.actions)
         Group.Chats -> Source(memory = quick.chats)
         Group.People -> Source(Asking.Window(Manifest.permission.READ_CONTACTS), people.all) { people.allowed }
+        Group.Events -> Source(Asking.Window(Manifest.permission.READ_CALENDAR), events) { calendar.allowed }
         // It keeps its things by a rule of its own: another app has to be woken for them.
         Group.House -> Source(Asking.App) { keeper.line.value.looks }
         Group.Music -> Source(Asking.Page(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION), files.songs) { files.allowed }
@@ -323,6 +336,7 @@ class Search private constructor(private val context: Context) {
             } else if (call != null || home != null) {
                 add { Section(Group.People, listOfNotNull(call) + home?.let { whoLives(it, wanted, on) }.orEmpty()) }
             }
+            if (Group.Events in on && longer) add { withContext(Dispatchers.Default) { planned(wanted) } }
             if (Group.House in on && longer && house.there) add(ofHouse(wanted, on))
             if (Group.Music in on && longer) {
                 add {
@@ -335,7 +349,10 @@ class Search private constructor(private val context: Context) {
             if (Group.Sms in on && wanted.inMessages) {
                 add { withContext(Dispatchers.Default) { Section(Group.Sms, texts.find(wanted, MOST, named = Group.People in on).map { Found.Text(it) }) } }
             }
-            if (Group.Notices in on && wanted.inMessages) add { withContext(Dispatchers.Default) { Section(Group.Notices, noticed(wanted, on)) } }
+            if (Group.Notices in on && wanted.inMessages) {
+                // Android may bring them when nobody waits for them any more: then they are under all that is there.
+                add { onceThere(Group.Notices, notices::come) { withContext(Dispatchers.Default) { noticed(wanted, on) } } }
+            }
             if (Group.Files in on && longer) {
                 add {
                     withContext(Dispatchers.Default) {
@@ -350,6 +367,25 @@ class Search private constructor(private val context: Context) {
             }
         }
     }
+
+    /**
+     * The events that are [wanted], each as it is said now: the first is a card. Under a day that was typed and has none, what says
+     * so.
+     */
+    private suspend fun planned(wanted: Wanted): Section<Found> {
+        val now = System.currentTimeMillis()
+        val zone = ZoneId.systemDefault()
+        val day = dayAsked(wanted.typed, LocalDate.ofInstant(Instant.ofEpochMilli(now), zone))
+        val found = events.now().find(wanted, now, zone, MOST)
+        if (found.isEmpty()) return Section(Group.Events, listOfNotNull(day?.let { Found.Free(it) }))
+        return Section(Group.Events, found.mapIndexed { at, one -> Found.Event(one.event, one.event.said(now, zone), one.event.ahead(now, zone), day, one.byPlace, card = at == 0) })
+    }
+
+    /**
+     * Android has allowed the calendar elsewhere, for the widget of the events: one yes is for both, and the events are on in the
+     * search too, unless somebody turned them on or off here before.
+     */
+    fun calendarGiven() = choices.change { it.given(Group.Events) }
 
     /**
      * What nobody waits for, however short: the things of a house, as long as another app has to be asked for them first. Once
@@ -383,13 +419,15 @@ class Search private constructor(private val context: Context) {
     }
 
     /**
-     * The messages among the notifications of the apps that are here. Not what has a row already: one that is also a text message;
-     * or, when it was found by who wrote it, one whose conversation is among those of the apps.
+     * The messages among the notifications of the apps that are here; null as long as Android does not bring them. Not what has a row
+     * already: one that is also a text message; or, when it was found by who wrote it, one whose conversation is among those of the
+     * apps.
      */
-    private suspend fun noticed(wanted: Wanted, on: Set<Group>): List<Found.Notice> {
+    private suspend fun noticed(wanted: Wanted, on: Set<Group>): List<Found.Notice>? {
         val owners = known.owners
+        val messages = notices.messages() ?: return null
         // What came with a code waits here on every version: Android gives it whole to the default Home.
-        val found = notices.messages().filter { it.note.owner in owners }.find(wanted, MOST, quick.opens, System.currentTimeMillis())
+        val found = messages.filter { it.note.owner in owners }.find(wanted, MOST, quick.opens, System.currentTimeMillis())
         if (found.isEmpty()) return emptyList()
         val sms = if (Group.Sms in on) texts.findOrNone(wanted, MOST, named = Group.People in on) else emptyList()
         val ofTexts = Telephony.Sms.getDefaultSmsPackage(context)

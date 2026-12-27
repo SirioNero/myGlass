@@ -8,7 +8,8 @@ ricordato, e va provato prima di scriverci sopra, dice **da provare**.
 
 **Decisioni del coordinatore** (27 dicembre): «In riproduzione» è una parte sola che si impagina da sé (pezzo 3), e `now-playing.md` lo dice
 adesso anche lui. «Il colore della foto» (idea 1 del pezzo 7) entra nella 0.8.0 come scelta in più, chi non la tocca resta com'è; le altre
-due idee no, per ora. L'Agenda aspetta il sì dell'utente al permesso del calendario. I disegni li ha visti l'utente il 27 dicembre alle
+due idee no, per ora. L'Agenda si fa: l'utente ha detto sì al calendario, e vuole gli
+impegni anche nella ricerca (pezzo 8). I disegni li ha visti l'utente il 27 dicembre alle
 16:50 UTC: quello che ne dice si scrive in `release-0.8.md`, e vale più di questo.
 
 ## 0. Regole comuni
@@ -238,8 +239,8 @@ Velluto» / “Velvet Quartet”, e la copertina è un ritaglio di 256 px del no
 
 ## 4. «Agenda» (`4-agenda.png`, `4-agenda-stati.png`)
 
-**Si costruisce solo col sì dell'utente a `READ_CALENDAR`.** Senza, questo pezzo resta fuori intero: niente permesso nel manifest, nessuna
-riga in `apk_guard.txt`, nessun widget nella galleria.
+**L'utente ha detto sì a `READ_CALENDAR`** (27 dicembre), anche per la ricerca: il compito è `agenda.md`, e la scheda di un impegno nella ricerca
+è il pezzo 8.
 
 **L'idea.** Oggi in grande a sinistra, quello che viene a destra. Il solo colore è una linea sottile: quella del calendario.
 

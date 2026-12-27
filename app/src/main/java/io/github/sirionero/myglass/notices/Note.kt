@@ -115,6 +115,10 @@ internal class Kept<L : Any> {
 
     fun messages(most: Int): List<Note> = notes.messages(most)
 
+    /** The same, or null as long as they are not [here]: some may have come already, but they are not all that there are. */
+    @Synchronized
+    fun messagesHere(most: Int): List<Note>? = if (read.value) messages(most) else null
+
     /** Says whether they are wanted for something from now on. True if that is new. */
     @Synchronized
     fun want(use: Use, yes: Boolean): Boolean {
