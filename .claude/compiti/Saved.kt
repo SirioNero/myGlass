@@ -117,20 +117,20 @@ private fun settings(readyMade: Map<String, WidgetSpec>) = Settings(
     photoOf = mapOf("monokai" to OF_A_THEME), shared = OF_ALL,
     lays = mapOf(OF_ALL to Lay(0.3f, 0.65f, 2.5f, 0.4f, 0.2f), "mio" to Lay(zoom = 1.5f)),
     icons = IconLook.Colour, iconInk = IconInk.Ink, iconShape = IconShape.Hexagon,
-    names = false, lettering = Lettering.Small, dockNames = true, iconSize = 1.15f, locked = true, tilt = false,
+    names = false, lettering = Lettering.Small, dockNames = true, collections = true, iconSize = 1.15f, locked = true, tilt = false,
     imported = listOf(
         GlassTheme(
             "mio", mapOf("en" to "Mine", "it" to "Mio"), dark = false, wallpaper = "light.webp", ink = "#101820", accent = "#C2185B",
             palette = listOf("#C2185B", "#00796B", "#F57C00"), system = listOf("#C2185B", "#00796B"), icons = IconLook.Glass, iconInk = IconInk.Accent,
             glass = GlassLook("#F4E9FF", cover = 0.4f, frost = 0.6f, vivid = 1.1f, relief = 0.5f, rim = 0.9f, outline = 0.4f, bend = 0.7f, split = 0.1f, corner = 3.2f, shadow = "#201030", shade = 0.25f),
-            plane = "#FBF6FF", iconPlate = "#E6D8F2", turnedAccent = "#F48FB1",
+            plane = "#FBF6FF", iconPlate = "#E6D8F2", turnedAccent = "#F48FB1", lamp = "#FFC45C",
         ),
         GlassTheme("altro", mapOf("en" to "Another"), dark = true, wallpaper = "dark.webp", ink = "#FFFFFF", accent = "#00FF00", iconInk = IconInk.Palette),
     ),
     home = home(readyMade), ready = true, welcome = true, faintRead = true,
 )
 
-private val looks = Choices(quiet = setOf("People"), store = "org.fdroid.fdroid").with(Group.Files, true).with(Group.Web, false)
+private val looks = Choices(quiet = setOf("People"), store = "org.fdroid.fdroid", engine = "https://searx.example.org/search?q=%s").with(Group.Files, true).with(Group.Web, false)
 
 /** One of each thing, with nothing chosen for any. */
 private val plain = Settings(
