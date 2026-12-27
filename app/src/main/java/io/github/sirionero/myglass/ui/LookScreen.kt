@@ -892,7 +892,8 @@ private fun ThemeCard(theme: GlassTheme, name: String, first: OnCards?, chosen: 
         val ink = now.on(LocalUnder.current)
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
             Say(name, Type.Small.copy(fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal), ink, Modifier.weight(1f, fill = false), lines = 1)
-            for ((glyph, _) in halves) WordGlyph(glyph, ink, 14.dp, BOLD_LINE)
+            // As heavy as the name beside it: semibold for the theme that is on.
+            for ((glyph, _) in halves) WordGlyph(glyph, ink, 14.dp, if (chosen) BOLD_LINE else LINE)
         }
     }
 }
