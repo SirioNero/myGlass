@@ -126,7 +126,8 @@
     scritto un ventesimo della sua grandezza più a sinistra del resto (`numberX`): così il suo inchiostro sta in linea col nome
     sopra, come nel disegno. Una riga che si legge da destra (`readFromTheRight`: la prima lettera che ha un verso) e non ci sta
     la taglia myGlass, dopo il più lungo inizio che ci sta coi puntini, e niente ne resta nascosto (`Pen.lay`): coi puntini di
-    Compose perdeva la prima lettera, anche impaginata da destra (`agenda-long`).
+    Compose perdeva la prima lettera (`agenda-long`). E ogni scritta va nel suo verso (`TextDirection.Content`): Compose le dà
+    quello dello schermo, e i puntini di un titolo arabo andavano dopo la sua prima parola.
     Righe di 37 dp ogni 48, la riga di un giorno 26, la linea 3×33 dp a 2 dalla cima della riga. Ci stanno le righe che stanno,
     con mezzo dp di tolleranza (`SPILLS`), e un giorno non è mai l'ultima. Senza lastra lettere, righe e passo sono più grandi di
     215/183, come nelle altre parti: un 4×2 nudo ha posto per tre impegni, o due e un giorno. Le misure dicono le stesse cose a
