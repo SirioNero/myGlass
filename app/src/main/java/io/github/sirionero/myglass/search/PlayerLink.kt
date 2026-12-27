@@ -240,4 +240,8 @@ internal class PlayerLinks(private val context: Context) {
     /** Nobody waits for what the apps were asked: they are let go. What is on its way to play goes on. */
     @Synchronized
     fun forget() = seeking.stopAll()
+
+    /** Nobody waits for what [app] was asked: it is let go at once. What is on its way to play goes on. */
+    @Synchronized
+    fun forget(app: String) = seeking.stop(app)
 }

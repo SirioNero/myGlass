@@ -19,6 +19,7 @@ import io.github.sirionero.myglass.search.after
 import io.github.sirionero.myglass.search.answered
 import io.github.sirionero.myglass.search.arrivals
 import io.github.sirionero.myglass.search.arrived
+import io.github.sirionero.myglass.search.awaits
 import io.github.sirionero.myglass.search.keptPlayers
 import io.github.sirionero.myglass.search.mayOfferPlayers
 import io.github.sirionero.myglass.search.of
@@ -28,6 +29,7 @@ import io.github.sirionero.myglass.search.pieces
 import io.github.sirionero.myglass.search.playerLine
 import io.github.sirionero.myglass.search.playersOffered
 import io.github.sirionero.myglass.search.sendable
+import io.github.sirionero.myglass.search.turnedOff
 import io.github.sirionero.myglass.search.with
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -161,6 +163,43 @@ class SearchPlayersTest {
         ways.start(app, third)
         ways.start(app, third)
         assertEquals(3, stopped.size)
+    }
+
+    @Test
+    fun `an app turned off is let go at once, and of what it says after that nothing is read`() {
+        val asked = emptyList<Reply>().with("prova", app, Heard.Asking, asked = 1).with("prova", other.app, Heard.Asking, asked = 2)
+        assertTrue(asked.awaits(app, 1))
+        assertTrue(asked.awaits(other.app, 2))
+        // Turned off in the page while it is asked: what it said goes, and what it says after that has no place; the other's has.
+        val off = asked.turnedOff(app)
+        assertEquals(listOf("prova ${other.app} Asking"), off.said())
+        assertFalse(off.awaits(app, 1))
+        assertTrue(off.awaits(other.app, 2))
+        // Once it has answered, too: its songs go with it, and so do their covers, which are of the answers there are.
+        val answered = asked.answered(app, 1, Heard.Songs(listOf(track("1"))))
+        assertTrue(answered.awaits(app, 1))
+        assertEquals(listOf("prova ${other.app} Asking"), answered.turnedOff(app).said())
+        // Turned on again and asked, it is another time, which has its place; the one before has none.
+        val again = off.with("prova", app, Heard.Asking, asked = 3)
+        assertTrue(again.awaits(app, 3))
+        assertFalse(again.awaits(app, 1))
+        // Asked again with a second touch, or with other words: what it says for the time before has no place either.
+        assertFalse(again.with("prova", app, Heard.Asking, asked = 4).awaits(app, 3))
+        assertFalse(again.with("altro", other.app, Heard.Asking, asked = 5).awaits(app, 3))
+        // Its search is let go at once, and only its own: the other app's goes on.
+        val stopped = mutableListOf<Way>()
+        val ways = OnItsWay<String, Way> { stopped += it }
+        val (mine, theirs) = listOf(Way("mine"), Way("theirs"))
+        ways.start(app, mine)
+        ways.start(other.app, theirs)
+        ways.stop(app)
+        assertEquals(listOf(mine), stopped)
+        assertEquals(mapOf(other.app to theirs), ways.now)
+        // When it ends after that nothing changes, and there is nothing more to let go.
+        ways.ended(app, mine)
+        ways.stop(app)
+        assertEquals(listOf(mine), stopped)
+        assertEquals(mapOf(other.app to theirs), ways.now)
     }
 
     @Test

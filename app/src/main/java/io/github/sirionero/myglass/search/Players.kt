@@ -102,6 +102,16 @@ internal fun List<Reply>.answered(app: String, asked: Long, heard: Heard): List<
 /** The answers that are for what is [typed] now: when the words change, those for the words before go. */
 internal fun List<Reply>.of(typed: String): List<Reply> = filter { it.words == askedFor(typed) }
 
+/** The answers once [app] is turned off: what it said goes, and so what it says after that has no place ([awaits]). */
+internal fun List<Reply>.turnedOff(app: String): List<Reply> = filter { it.app != app }
+
+/**
+ * Whether what [app] says, when it was [asked], still has its place among the answers: that is still the last time it was asked,
+ * for the words that are typed, and it has not been turned off since. Of an answer that has none nothing is read: no song, no no,
+ * no cover.
+ */
+internal fun List<Reply>.awaits(app: String, asked: Long): Boolean = any { it.app == app && it.asked == asked }
+
 /**
  * Whether the picture at an address, of which [scheme] and [authority] were read, may be read for a song of [app]: only from a
  * provider of that same app, by what Android says of whose that is ([owner] of an authority), and never by what the address says
@@ -174,10 +184,10 @@ internal fun mayOfferPlayers(there: List<String>, chosen: Set<String>, granted: 
 
 /**
  * The connections to the music apps that are on their way, one for each key: a new one takes the place of the one before, which is
- * let go ([stop]). One that ends leaves its place, if that is still its own: then nothing holds it any more, nor what it was to
+ * let go ([letGo]). One that ends leaves its place, if that is still its own: then nothing holds it any more, nor what it was to
  * tell, which may hold the screen that asked for it.
  */
-internal class OnItsWay<K : Any, T : Any>(private val stop: (T) -> Unit) {
+internal class OnItsWay<K : Any, T : Any>(private val letGo: (T) -> Unit) {
     private val going = HashMap<K, T>()
 
     /** What is on its way now, by its key. */
@@ -187,7 +197,7 @@ internal class OnItsWay<K : Any, T : Any>(private val stop: (T) -> Unit) {
     /** [one] is on its way for [key]: the one before is let go. */
     @Synchronized
     fun start(key: K, one: T) {
-        going.put(key, one)?.takeIf { it !== one }?.let(stop)
+        going.put(key, one)?.takeIf { it !== one }?.let(letGo)
     }
 
     /** [one] has ended: its place is free, if it is still its own. */
@@ -196,11 +206,17 @@ internal class OnItsWay<K : Any, T : Any>(private val stop: (T) -> Unit) {
         if (going[key] === one) going.remove(key)
     }
 
+    /** The one of [key] is let go, if there is one. */
+    @Synchronized
+    fun stop(key: K) {
+        going.remove(key)?.let(letGo)
+    }
+
     /** All are let go. */
     @Synchronized
     fun stopAll() {
         val all = going.values.toList()
         going.clear()
-        all.forEach(stop)
+        all.forEach(letGo)
     }
 }

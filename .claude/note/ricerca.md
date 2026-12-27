@@ -222,7 +222,12 @@
     `EXCLUDE_CAPABILITIES`, scritta col suo testo, perché Android 17 non le presti quello che può fare chi è in primo piano.
     Al più 12 canzoni, solo quelle che si suonano, come testo (`told`); mai `extras` né `iconBitmap`. Quello che dice va in
     fondo a tutto, nell'ordine in cui arriva, e lì resta (`arrived`, anche per le fonti lente); vale per le parole con cui è
-    stato chiesto, e con altre se ne va. Un secondo tocco lo rifà al suo posto.
+    stato chiesto, e con altre se ne va. Un secondo tocco lo rifà al suo posto. Di una risposta che il suo posto non l'ha più
+    (altre parole, un secondo tocco, l'app spenta) non si legge niente: né le canzoni, né un no, né le copertine (`awaits` in
+    `Players.kt`, con test; chi guarda e chi legge tengono lo stesso lucchetto, `answering`). Spenta nella pagina, l'app la si
+    lascia subito: quello che le si chiedeva si ferma, e quello che aveva detto se ne va con le sue copertine (`turnedOff`;
+    una che si sta già leggendo finisce, entro 1,5 secondi, e non si tiene). Una canzone che sta per suonare va avanti, come
+    quando la ricerca si chiude.
   - Chi rifiuta o non sa cercare (non fa entrare, risponde con un errore o con quello che non si legge, ha un'altra firma):
     «Non si lascia cercare», lì e nella pagina, finché non lo si spegne e riaccende, e intanto nessuno gli chiede niente. Non
     lo si dimentica con la ricerca: `drop` viene anche col campo svuotato, che è la strada per la pagina. Nella riga resta solo
