@@ -9,8 +9,10 @@ import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PorterDuff
+import android.graphics.PorterDuffColorFilter
 import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
+import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
@@ -239,6 +241,42 @@ object IconArt {
         canvas.drawBitmap(badge.art, at, at, null)
         badge.art.recycle()
         return Drawn(icon.art, together(icon.plated, badge.plated, plates))
+    }
+
+    /**
+     * The icon of an app of another profile, as the work one, with the [sign] of that profile on it: Android's own, as Android drew it
+     * [badgeSide] wide. It lies where the badge of a shortcut does, all inside the shape and beside the drawing of the icon, which was put
+     * aside for it ([of], marked). On a picture it has a hair of a line around it, as that badge has: Android's is white, and so are many
+     * icons. On glass, where the icon is a drawing of one colour, it is of that colour, with Android's drawing a hole in it (see [holed]),
+     * and a gap around it.
+     */
+    fun profiled(icon: Drawn, sign: Bitmap, look: IconLook, cut: IconShape): Drawn {
+        val glass = look == IconLook.Glass
+        val spot = cut.badge(glass)
+        val side = icon.art.width
+        val small = sign.width
+        val at = (side * spot.middle - small / 2f).roundToInt().toFloat()
+        val around = side * if (glass) spot.gap else HAIR
+        val pixels = sign.pixels()
+        // Under it, its own outline a little larger: the gap, where the drawing of the icon goes, or the hair.
+        val under = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        val larger = RectF(at - around, at - around, at + small + around, at + small + around)
+        val canvas = Canvas(icon.art)
+        if (glass) {
+            under.xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_OUT)
+            canvas.drawBitmap(sign, null, larger, under)
+            sign.setPixels(holed(pixels), 0, small, 0, 0, small, small)
+        } else {
+            under.colorFilter = PorterDuffColorFilter(hairAround(pixels.filter { it ushr 24 >= SEEN }), PorterDuff.Mode.SRC_IN)
+        }
+        // Whatever Android draws, nothing of it is past the shape, nor on glass where the pane takes the light: it is drawn apart, and
+        // cut there, and the edge of the icon is as it was.
+        canvas.saveLayer(null, null)
+        if (!glass) canvas.drawBitmap(sign, null, larger, under)
+        canvas.drawBitmap(sign, at, at, null)
+        mask(canvas, side, if (glass) outline(cut.onGlass, side.toFloat(), side * RIM) else outline(cut, side.toFloat()))
+        canvas.restore()
+        return icon
     }
 
     /**
@@ -638,7 +676,7 @@ object IconArt {
     val LIGHT = listOf(0f to 88, 0.55f to 28, 1f to 44)
 
     /** How much of the hair of a line under a badge is seen around it, as a part of the side of the icon. */
-    private const val HAIR = 0.010f
+    internal const val HAIR = 0.010f
 
     /** How large an old icon is drawn on its plate, or on glass, as a part of the side: beside the others it looks as large as they do. */
     private const val OLD = 0.72f

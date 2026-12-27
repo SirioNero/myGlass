@@ -390,27 +390,38 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
 
     private fun name(app: AppEntry, look: IconLook, plates: Plates, side: Int, badge: Boolean) = IconName(app.art, plates, "$look|$side${if (badge) "" else "|bare"}")
 
-    /** Draws the icon of an app, or of a shortcut, cut to [shape]. It takes a moment: never on the main thread. */
+    /**
+     * Draws the icon of an app, or of a shortcut, cut to [shape]. It takes a moment: never on the main thread. One of another profile,
+     * as the work one, has the sign of that profile on it, once, with the icon: wherever it is, but in a menu, and for an app of the
+     * private space in its glass, which says whose it is (see [PrivateSpace]).
+     */
     internal fun draw(app: AppEntry, look: IconLook, plates: Plates, side: Int, shape: IconShape, badge: Boolean): Drawn {
         if (app.pin != null) return pins.draw(app, look, plates, side, shape, badge)
-        val drawn = IconArt.of(drawable(app, side), look, side, shape, plates)
-        return if (app.secret && badge) ofProfile(drawn, app.user) else drawn
+        val sign = if (badge && app.user != Process.myUserHandle()) profileSign(app.user, IconArt.badgeSide(side, look, shape)) else null
+        // The drawing of the icon goes aside for it, as for the badge of a shortcut.
+        val drawn = IconArt.of(drawable(app, side), look, side, shape, plates, marked = sign != null)
+        sign ?: return drawn
+        return runCatching { IconArt.profiled(drawn, sign, look, shape) }.getOrDefault(drawn).also { sign.recycle() }
     }
 
     /**
-     * An icon of an app of the private space, where it is among the others, as in the search: with the badge that Android gives
-     * to that profile, where Android puts it. Android draws it on the icon itself, which is new and nobody else's.
+     * The sign of the profile of [user], [small] pixels wide: the one that Android gives to the apps of that profile, which Android draws
+     * itself, as large as it is seen. Where it goes [IconArt.profiled] says, all inside the shape of the icons, and not where Android would
+     * put it, on a corner that some shapes don't have. Null for a profile that has none.
      */
-    private fun ofProfile(drawn: Drawn, user: UserHandle): Drawn = runCatching {
-        // As large as it is for Android, which puts the badge on all of it, whatever the size of the screen.
-        val art = drawn.art.copy(Bitmap.Config.ARGB_8888, true).apply { density = context.resources.displayMetrics.densityDpi }
-        val badged = context.packageManager.getUserBadgedIcon(BitmapDrawable(context.resources, art), user)
-        if ((badged as? BitmapDrawable)?.bitmap === art) return@runCatching Drawn(art, drawn.plated)
-        val whole = Bitmap.createBitmap(art.width, art.height, Bitmap.Config.ARGB_8888)
-        badged.setBounds(0, 0, art.width, art.height)
-        badged.draw(Canvas(whole))
-        Drawn(whole, drawn.plated)
-    }.getOrDefault(drawn)
+    private fun profileSign(user: UserHandle, small: Int): Bitmap? = runCatching {
+        // A picture of nothing, which Android can draw on: as large for Android as it is, whatever the size of the screen.
+        val sign = Bitmap.createBitmap(small, small, Bitmap.Config.ARGB_8888).apply { density = context.resources.displayMetrics.densityDpi }
+        val badged = context.packageManager.getUserBadgedDrawableForDensity(BitmapDrawable(context.resources, sign), user, Rect(0, 0, small, small), 0)
+        if ((badged as? BitmapDrawable)?.bitmap !== sign) {
+            badged.setBounds(0, 0, small, small)
+            badged.draw(Canvas(sign))
+        }
+        val pixels = IntArray(small * small).also { sign.getPixels(it, 0, small, 0, 0, small, small) }
+        if (boxOf(pixels, small) != null) return@runCatching sign
+        sign.recycle()
+        null
+    }.getOrNull()
 
     /**
      * The picture that Android has for the icon of an app, for one that is drawn [side] pixels wide. At the density of the phone an
