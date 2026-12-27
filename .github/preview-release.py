@@ -14401,32 +14401,53 @@ def asked_elsewhere(ask):
 
 
 def space_pin_letters():
-    """On a phone with a lock, the space asked for from its row at the end of the list from A to Z: once the PIN is written the
-    list is there as it was, from A to Z, and the space has come in sight under its name, with its clock. Who waits for the lock
-    is said where the space is asked for, whoever asks (Apps.openSpace)."""
-    first = settings()
+    """The space asked for from its row at the end of the list from A to Z. On a phone without a lock Android opens it at once,
+    and the list goes with it until its clock is in sight under its name (GoesOnWithSpace). With a PIN on the phone, once it is
+    written the list is still there from A to Z, with the space open at its end: who waits for the lock is said where the space
+    is asked for, whoever asks (Apps.openSpace). The keys of the PIN give a caret to the field, and the keyboard of the screen
+    comes with it, over what the list had in sight (see space_pin): a finger sends them away, as to look at the list."""
+    first, field = settings(), []
     start_with({**first, "collections": True})
 
     def ask():
         app_list()
+        field[:] = [find(FIELD)]
         to_letters()
         to_the_end()
         if not on_screen(lambda: find(SPACE_NAME) and views(text="Sblocca"), 15):
             raise Unseen(f"at the end of the list from A to Z there is not the space locked, with Sblocca. On the screen: {words()}")
         touch("tap", *centre(views(text="Sblocca")[0]))
 
-    def there():
+    def in_sight():
         heading = find(SPACE_NAME)
         return heading and find(FIELD) and not shelves() and any(
             box[1] > heading[3] and box[3] - box[1] >= dp(40) and box[3] < 2400 - dp(48) for names, box in screen() if CLOCK[0] in names and len(box) == 4)
+
+    try:
+        if not space_said()[0]:
+            lock_space()
+        ask()
+        shown = on_screen(in_sight, 20)
+        picture("space-letters-opened")
+        if not shown:
+            unread("the space opened from the list from A to Z")
+            raise Wrong(f"opened from the list from A to Z, the space did not come in sight under its name, with its clock. On the screen: {words()}")
+    except (Wrong, Unseen):
+        # Nobody else puts the settings back before there is a PIN to take away; and what went wrong first is what is said.
+        with suppress(Wrong, Unseen):
+            start_with(first)
+        raise
     with locked_by_pin(first):
         page = asked_elsewhere(ask)
-        shown = on_screen(there, 20)
+        if field[0] and until(writing, 15):
+            begin_to_scroll(field[0])
+        to_the_end()
+        shown = on_screen(in_sight, 20)
         picture("space-pin-letters-opened")
         if not shown:
             unread(f"after the PIN, asked by {page} from the list from A to Z")
-            raise Wrong(f"after the PIN, asked by {page} from the list from A to Z, the list is not there from A to Z with the clock of the space in sight under its name. On the screen: {words()}")
-    return f"Asked by {page} from the list from A to Z: after the PIN the list is there, with the space open in sight"
+            raise Wrong(f"after the PIN, asked by {page} from the list from A to Z, the list is not there from A to Z with the space open at its end, with its clock. On the screen: {words()}")
+    return f"Opened from the list from A to Z, the space came in sight under its name; asked by {page}, after the PIN the list was still there from A to Z, with the space open at its end"
 
 
 def space_pin_search():
@@ -15336,22 +15357,29 @@ AT_WORK = ("com.beemdevelopment.aegis", "fr.gaulupeau.apps.InThePoche", "de.dano
            "org.oxycblt.auxio", "de.schildbach.oeffi", "net.sourceforge.opencamera", "org.billthefarmer.notes")
 # The looks of REAL_LOOKS that it takes its pictures under: the light theme, the dark one, the light one over a dark photo, glass.
 WORK_LOOKS = tuple(look for look in REAL_LOOKS if look[0] in ("light", "dark", "night", "glass"))
-# Where a ring of the sign of the profile is looked at, around the case in its middle: sixteen ways from it.
+# Where the middle of the sign of the profile is looked at: sixteen ways from it, at three distances.
 AROUND = ((1, 0), (0.92, 0.38), (0.71, 0.71), (0.38, 0.92), (0, 1), (-0.38, 0.92), (-0.71, 0.71), (-0.92, 0.38),
           (-1, 0), (-0.92, -0.38), (-0.71, -0.71), (-0.38, -0.92), (0, -1), (0.38, -0.92), (0.71, -0.71), (0.92, -0.38))
 
 
-def unsigned(cells):
-    """Of these icons on a page of the Home, in their own colours and of the first shape, those without the white disc of the sign
-    of the work profile where myGlass puts it: as far down as it is to the right, a little more than three quarters of the way,
-    and as wide as 0.31 of the icon (BadgeSpot). The ring of it that is looked at is past the case that Android draws in it."""
+def unsigned(pairs):
+    """Of these pairs of icons on a page of the Home, of the first shape, an app of the phone and its copy of the work, the names
+    of those whose copy has not the sign of the profile where myGlass puts it: as far down as it is to the right, a little more
+    than three quarters of the way, and as wide as 0.31 of the icon (BadgeSpot). In the middle of the sign is the case that
+    Android draws, which fills most of it: of one colour, which the app of the phone has not there, where it has its drawing or
+    a ground of another colour. The white disc around the case is too thin to be looked for."""
     rows, without = pixels((0, 0, 1080, 2400)), []
-    for name, box in cells:
+
+    def middle(box):
         side = round(0.68 * (box[2] - box[0]))
         left, top, *_ = square(icon_in(box), side)
-        x, y, reach = left + 0.77 * side, top + 0.77 * side, 0.155 * side * 0.86
-        ring = [rows[round(y + reach * down)][round(x + reach * across) * 4:][:3] for across, down in AROUND]
-        if sum(min(point) >= 225 for point in ring) < 0.8 * len(ring):
+        x, y, reach = left + 0.77 * side, top + 0.77 * side, 0.155 * side * 0.3
+        return [tuple(rows[round(y + reach * far * down)][round(x + reach * far * across) * 4:][:3]) for far in (0.33, 0.67, 1) for across, down in AROUND]
+
+    apart = lambda points: max(abs(a - b) for point in points for a, b in zip(point, points[0]))
+    for (name, own), (_, theirs) in pairs:
+        mine, signed = middle(own), middle(theirs)
+        if apart(signed) > 8 or apart(mine) <= 8 and max(abs(a - b) for a, b in zip(mine[0], signed[0])) <= 40:
             without.append(name)
     return without
 
@@ -15359,9 +15387,9 @@ def unsigned(cells):
 def real_work():
     """A profile for the work, as a company makes one, with some of the real apps: pictures of them beside the same apps of the
     phone, on a page of the Home, in a folder and in the dock, in the list, in the search and with the list in collections and
-    from A to Z, under the light theme, the dark one, the light one over a dark photo and with icons of glass. In their own
-    colours each has the sign of the profile, Android's, inside its shape at the bottom right; and a screen reader says what
-    Android says of the apps of that profile, and only of those."""
+    from A to Z, under the light theme, the dark one, the light one over a dark photo and with icons of glass. Under each look
+    each has the sign of the profile, Android's, inside its shape at the bottom right; and a screen reader says what Android
+    says of the apps of that profile, and only of those."""
     first, has = settings(), real_icons()
     packages = [package for package in AT_WORK if package in has]
     if len(packages) < 6:
@@ -15400,8 +15428,7 @@ def real_work():
                             said_as[label] = badged[0]
                         if any(one != label for one in said.get(tuple(own), ())):
                             wrong.append(f"{label} ({' / '.join(sorted(said[tuple(own)]))})")
-                if name in IN_COLOUR:
-                    without += [f"{label} in {name}" for label in unsigned([theirs for _, theirs in pairs])]
+                without += [f"{label} in {name}" for label in unsigned(pairs)]
                 if name != "night":
                     open_folder("Lavoro", 4)
                     picture(f"apps-work-{name}-folder")
@@ -16776,7 +16803,7 @@ STEPS = [
     # With the ones above it would take longer than a group is meant to; and if ever its PIN stayed, no other check would find it.
     group("space-pin", OPENED, A_SPACE),
     ("space-pin", "on a phone with a lock, also just turned on, after Sblocca and the PIN the list is still open, with the space open at its end; who goes Home instead has the Home", space_pin),
-    ("space-pin-letters", "asked for from the list from A to Z, after the PIN the list is there from A to Z, with the space open in sight under its name", space_pin_letters),
+    ("space-pin-letters", "asked for from the list from A to Z: without a lock the list goes with the space that opens, until its clock is in sight under its name; with a PIN, after it the list is still there from A to Z, with the space open at its end", space_pin_letters),
     ("space-pin-search", "asked for from the search, after the PIN the search is there with its words, which find the clock of the space", space_pin_search),
     group("collections", OPENED),
     ("collections-off", "on a new phone Raccolte is not chosen, in Elenco delle app, and the list is as it was", collections_off),
@@ -16825,7 +16852,7 @@ STEPS = [
     ("apps-offers", "pictures of the page of the widgets with all that they offer", real_offers),
     ("apps-asks", "one of them asks for its widget on the Home, another for a shortcut", real_asks),
     group("apps-work", OPENED, REAL_APPS),
-    ("apps-work", "pictures of the real apps of a profile for the work beside the same apps, on the Home, in a folder, in the dock, in the list and in the search, under four looks: in their own colours each has the sign of the profile at its corner, and a screen reader says it", real_work),
+    ("apps-work", "pictures of the real apps of a profile for the work beside the same apps, on the Home, in a folder, in the dock, in the list and in the search, under four looks: under each one each has the sign of the profile at its corner, and a screen reader says it", real_work),
     group("browser", OPENED, A_BROWSER),
     ("browser-site", "a site that a real browser adds to the Home is there with its title, its icon and the mark of the browser, and a touch opens the browser on it", browser_site),
     ("browser-app", "a web app is there with its short name, and a touch opens it with the screen for itself", browser_app),
