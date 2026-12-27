@@ -68,12 +68,20 @@ Quando `feature/finish-0.8` è finito, su un ramo suo. In ordine:
    il PIN, e da lì l'elenco si chiude ancora dietro la pagina di Android. Scriverlo in `Apps.openSpace()`, da dove passano tutte e tre.
 
 Dal 27 dicembre alle 18:19 UTC lo fanno in due: `feature/polish-search` (2-6) e `feature/polish-apps` (1, 8, 9), nati dalla candidata della 0.7.0.
-Trovati dopo, ancora di nessuno:
+Trovati dopo, e affidati a `feature/polish-menus` (alle 18:35 UTC, nato dalla candidata anche lui):
 
 10. **Un errore nel log di una versione vera non si capisce**: R8 cambia nome alle eccezioni (`The copy can't be read: bm1`, da `BackupCard.kt`). Tenere i nomi di
     ciò che estende `Throwable` in `proguard-rules.pro`, e guardare quanto pesa.
 11. **Il menu di un file trovato** (`search-files-menu.png`) sta da solo sullo sfondo sfocato, senza la riga che si tiene: per un'app l'icona sale sopra il menu.
     `ricerca.md` dice che la riga resta accesa: o si vede, o si corregge la nota. Lo decide il direttore artistico.
+12. **Il menu di un widget nudo sopra una foto scura** (il caso dell'utente, `menu-seen-on-a-dark-photo-widget.png`): il filo attorno al posto del widget si disegna solo
+    su uno sfondo chiaro (`UnderMenu` in `home/TileMenu.kt`), e il menu sembra lontano 59 dp dall'anello. Il filo al 45% (`ASKED_OF`) anche lì, in `onWallpaper`.
+13. **I fianchi di un menu** (`around.columns.span` in `home/TileMenu.kt`) stanno sulle colonne, e si mancano di poco (7 dp sotto un widget, 13 sopra un'icona). La larghezza resta
+    quella di adesso (almeno `MENU_WIDE`); sotto un widget o una cartella grande prende i fianchi della lastra, o parte dal suo bordo più vicino al bordo dello schermo se è
+    più stretta; sopra un'icona si centra sulla copia, e dove uscirebbe dai 18 dp di margine parte dal bordo della copia (`home/Beside.kt`, `BesideTest`, `griglia.md`).
+14. **Lo spazio privato sotto le raccolte**: le sue app sulle stesse x delle icone delle raccolte (`SpaceRows.kt` con `ShelfFit`): la seconda e la terza colonna sono 14 dp fuori riga.
+15. **La casa al 200%**: dove il tasto va già sotto, stanza e stato di una cosa su due righe («Cantina · Non disponi…», `WhereAndHow` in `HouseRow.kt`); il riassunto di una stanza
+    una parte per riga, senza un puntino in fondo (`HouseBoard.kt`).
 
 ## Regole che valgono per tutti
 
@@ -98,4 +106,4 @@ da chi non l'ha scritta, e guardata dal direttore artistico, prima di entrare in
 | `feature/search-players` | la musica dentro le app, con `androidx.media` | poi |
 | `feature/agenda` | gli impegni nella ricerca, con la scheda, e il permesso | poi |
 | `feature/agenda-widget` | il widget «Agenda»; nasce da `feature/now-playing` e `feature/agenda` | poi |
-| `feature/polish-search`, `feature/polish-apps` | il secondo giro di rifiniture | per ultimi |
+| `feature/polish-search`, `feature/polish-apps`, `feature/polish-menus` | il secondo giro di rifiniture | per ultimi |
