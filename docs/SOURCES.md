@@ -352,13 +352,15 @@ more than 6 seconds. myGlass asks when the person chooses where notes go, and af
 they type.
 
 Out: `result` (String): `ok`; `not_allowed` while the switch for notes is off; or a failure, as for `act`. With `ok` there are
-three arrays, as long as each other, with a place for each list, in the order in which to show them. At most 100 lists.
+three arrays, as long as each other, with a place for each list, in the order in which to show them, and how long a line may
+be. At most 100 lists.
 
 | Key | Type | |
 |---|---|---|
 | `ids` | String array | of the source, unique, the same from one day to the next. myGlass does not read into it. A list whose id is longer than 200 is left out |
 | `titles` | String array | the name of the list, as the person calls it. At most 100 characters |
 | `keeps` | Int array | what else the list keeps of a line, added together: 1, a description; 2, the day by which it is to be done; 4, a day and a time |
+| `longest` | Int | how many characters a `text` may have, in any of these lists: at least 1; 200 in Plancia. The row says it before the touch, when what is typed is longer |
 
 A list that does not take new lines is not among them. One that cannot be reached at the moment is, and a note for it is
 `unavailable`.
@@ -370,8 +372,8 @@ Writes one line in that list, and returns when the source has seen it there, or 
 | Key | Type | |
 |---|---|---|
 | `title` | String | the name of the list, as the row wrote it |
-| `text` | String | the line: what was typed, from 1 to 200 characters once the spaces at its ends are taken away. The source puts it on one line, with a space where there were spaces or line breaks |
-| `description` | String, may be missing | more of it, up to 1000 characters, for a list that keeps a description |
+| `text` | String | the line: what was typed, from 1 to `longest` characters, counted as Kotlin's `length` once the spaces at its ends are taken away (`trim()`). The source puts it on one line, with a space where there were spaces or line breaks |
+| `description` | String, may be missing | more of it, up to 1000 characters counted in the same way, for a list that keeps a description |
 | `day` | String, may be missing | the day by which it is to be done, as `2026-12-28`, for a list that keeps a day |
 | `due` | Long, may be missing | when it is to be done, in milliseconds since 1970, for a list that keeps a day and a time. Never with `day` |
 
@@ -410,7 +412,8 @@ seconds. myGlass asks only when the person touches "Undo".
 A source gives an `undo` only where it can take back that line and no other: in Plancia, when the list lets lines be removed
 and it saw exactly one new line with that text. It keeps what it needs for a minute, in memory, and then forgets it. Before
 removing anything it reads the list again: if the line is not there as it was written — changed, done, or gone — `changed`.
-It asks for that line once: after `done`, `sent` or `changed` the `undo` is spent, and asked again it is `late`.
+It asks for that line once: after `done`, `sent` or `changed` the `undo` is spent, and asked again it is `late`. After an
+answer in which nothing was sent, "Undo" may be touched again while the minute lasts.
 
 | `result` | | What myGlass says |
 |---|---|---|
@@ -542,6 +545,7 @@ class Door : ContentProvider() {
             "lists" -> Bundle().apply {
                 putString("result", "ok")
                 putStringArray("ids", arrayOf("notes")); putStringArray("titles", arrayOf("Notes")); putIntArray("keeps", intArrayOf(0))
+                putInt("longest", 200)
             }
             "note" -> note(arg, extras)
             "unnote" -> unnote(arg)
