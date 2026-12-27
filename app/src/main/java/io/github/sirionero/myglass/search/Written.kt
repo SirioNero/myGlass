@@ -224,6 +224,10 @@ private val PLURAL_WEEKDAYS = mapOf(
 )
 
 private val NOON = setOf("mezzogiorno", "mezzodi", "noon", "midday")
+/** The words of a street, before a date that is its name: «via XX Settembre», «piazza 4 Novembre». */
+private val STREETS = setOf("via", "viale", "piazza", "piazzale", "largo", "vicolo", "contrada", "borgo")
+/** What can come after a day said by its number alone, «the 12th», «il 12»: not «5th Avenue», «1° piano», «3rd place». */
+private val AFTER_A_DAY = setOf("at", "alle", "all", "ore", "h", "from", "dalle", "dall", "dal", "to", "al", "and", "e", "for", "per", "until", "fino")
 private val MIDNIGHT = setOf("mezzanotte", "midnight")
 private val HOUR_WORDS = setOf("ore", "h")
 private val ARTICLES = setOf("il", "l", "lo", "the")
@@ -264,7 +268,8 @@ private val UNIT_WORDS = (
         "kg g gr grammi etti hg mg l lt litri litro ml cl dl km m cm mm metri metro miglia miles mi ft piedi pollici inches " +
         "gb mb tb kb persone persona people person pezzi pezzo pz pcs volte times x posti seats percento percent cento gradi degrees " +
         "kcal cal calorie calories punti points giri rpm secondi seconds sec minuti minuto minutes ore hours giorni days settimane " +
-        "weeks mesi months anni years anno year"
+        "weeks mesi months anni years anno year cup cups tazza tazze tazzina tazzine cucchiaio cucchiai cucchiaino cucchiaini tbsp tsp oz " +
+        "lb lbs bicchiere bicchieri"
     ).split(' ').toHashSet()
 
 /** The words that alone don't make a title, in Italian and in English. */
@@ -296,7 +301,7 @@ private val NAMES: Map<String, List<List<String>>> = listOf(
     "giving tuesday", "saturday night fever", "saturday night live", "friday night lights", "friday i m in love", "sunday bloody sunday",
     "lazy sunday", "martedi grasso", "giovedi grasso", "venerdi santo", "giovedi santo", "sabato santo", "domenica bestiale",
     "domani e un altro giorno", "tomorrow never dies", "tomorrow never knows", "stasera mi butto", "thank god it s friday",
-    "wednesday addams", "h 24", "24/7", "7/7",
+    "wednesday addams", "friday night funkin", "tuesday s gone", "h 24", "24/7", "7/7",
 ).map { it.split(' ') }.groupBy { it[0] }
 
 // The pieces of what is typed.
@@ -491,7 +496,7 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
                 i = name
                 continue
             }
-            val hit = at(i)
+            val hit = if (dotted(i)) null else at(i)
             if (hit == null) {
                 i++
                 continue
@@ -514,6 +519,14 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
     private fun wordIn(i: Int, words: Set<String>) = word(i)?.let { it in words } == true
     private fun wordIn(i: Int, words: Map<String, *>) = word(i)?.let { it in words } == true
     private fun joined(i: Int) = t.getOrNull(i)?.spaced == false
+
+    /** Whether the word at [i] is part of a name with dots in it: «Monday.com», «app.domani». */
+    private fun dotted(i: Int): Boolean {
+        if (t[i].kind != Kind.Word) return false
+        val after = sign(i + 1) == "." && joined(i + 1) && word(i + 2) != null && joined(i + 2)
+        val before = !t[i].spaced && sign(i - 1) == "." && word(i - 2) != null && joined(i - 1)
+        return after || before
+    }
 
     /** Where one of the [NAMES] begins at [i], the first word after it; else [i]. */
     private fun named(i: Int): Int {
@@ -942,6 +955,8 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
                 if (g.size == 2 && n.signs.length == 1 && n.signs[0] in ":.,") {
                     val sign = n.signs[0]
                     if (sign == ',' && !cued) return null
+                    // «John 3:16» is a verse
+                    if (sign == ':' && !cued && g[0].length < 2 && g[1].toInt() % 5 != 0) return null
                     // «15.30» and «9.30» are hours; «3.50» and «1.99» are prices
                     if (sign == '.' && !cued && (sign(j - 1) in MONEY || g[1].toInt() % (if (g[0].length < 2) 15 else 5) != 0)) return null
                     c = clockOf(g[0], g[1]) ?: return null
@@ -1108,10 +1123,13 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
 
     // A day: «oggi», «stasera», «domani sera», «dopodomani», «lunedì», «lunedì prossimo», «il 12», «12 gennaio», «12/1», «next Monday».
     private fun day(i: Int): Hit? {
+        if (wordIn(i - 1, STREETS)) return null
         var j = i
         var articled = false
+        var led = false
         if (wordIn(j, DAY_LEADS)) {
             articled = isWord(j, "del") || isWord(j, "dell") || isWord(j, "dal") || isWord(j, "dall")
+            led = true
             j++
         }
         if (wordIn(j, ARTICLES)) {
@@ -1126,7 +1144,7 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
         if (!next && !near) relative(j)?.let { return it }
         weekday(i, j, next)?.let { return it }
         if (next || near) return null
-        val d = dateAt(j, articled, between = false) ?: return null
+        val d = dateAt(j, articled, between = false, led = led) ?: return null
         val part = partAfterDay(d.next)
         return Hit(part?.next ?: d.next, OnDay(d.day, part?.value))
     }
@@ -1213,7 +1231,7 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
      * A date, from [j]: «primo maggio», «12 gennaio», «12 gennaio 2027», «12th of January», «1° maggio», «January 12», «12/1»,
      * «12/1/2027», «2027-01-12». A number alone where it has an article before it ([articled]: «il 12», «the 12th»), or is [between] two.
      */
-    private fun dateAt(j: Int, articled: Boolean, between: Boolean): DayRead? {
+    private fun dateAt(j: Int, articled: Boolean, between: Boolean, led: Boolean = false): DayRead? {
         if (isWord(j, "primo") || isWord(j, "first")) {
             ofTheMonth(j + 1)?.let { return DayRead(Day.OfMonth(1), it) }
             val month = monthAt(if (wordIn(j + 1, OF)) j + 2 else j + 1) ?: return null
@@ -1238,7 +1256,9 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
                 val year = yearAt(month.next)
                 return DayRead(Day.OfMonth(d, month.value, year?.value), year?.next ?: month.next)
             }
-            ofTheMonth(k)?.let { if (ordinal || articled) return DayRead(Day.OfMonth(d), it) }
+            ofTheMonth(k)?.let { if (ordinal || articled || led) return DayRead(Day.OfMonth(d), it) }
+            // «5th Avenue», «1° piano»: a number that says which, not a day
+            if (ordinal && !articled && !led && word(k) != null && !wordIn(k, AFTER_A_DAY) && !wordIn(k, PARTS)) return null
             if (ordinal || articled) return DayRead(Day.OfMonth(d), k)
             if (between) return DayRead(Day.OfMonth(d), k, bare = true)
             return null
@@ -1508,6 +1528,8 @@ private fun Heard.at(title: String, hint: Part?, now: ZonedDateTime, zone: ZoneI
     val end = end
     if (start != null && end != null && part == null) start = start.before(end)
     if (start != null && part != null && start.sure && !start.midnight && !part.allows(start.h * 60 + start.m)) return null
+    // «stasera alle 9 di mattina» can't be; «stanotte alle 3 del mattino» can
+    if (start?.part != null && part != null && start.part != part && !part.allows(start.readings(null, null, today = false)[0])) return null
     for (day in days) if (day is Day.OfMonth && day.year != null && day.year !in today.year..today.year + 10) return null
     val spec = days.minByOrNull { it.rank }
     val on = every?.days.orEmpty()
