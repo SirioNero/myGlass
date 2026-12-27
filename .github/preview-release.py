@@ -495,13 +495,14 @@ def second_page(fault=Unseen):
 # The steps.
 
 def welcome(when, its_home=True):
-    """The welcome, that the first time is there by itself with its three themes, and not Aspetto. Where myGlass is the
-    Home its button begins, and nothing is in the place of Non ora; where it is not, the button asks Android for that, and
-    Non ora is there."""
+    """The welcome, that the first time is there by itself with its themes, and not Aspetto: the card in the middle and
+    those beside it, which are two, or one where the theme in use is at an end of the row. Where myGlass is the Home its
+    button begins, and nothing is in the place of Non ora; where it is not, the button asks Android for that, and Non ora
+    is there."""
     global seen
     seen = None
-    if not wait(WELCOME, *CARDS, within=60):
-        raise Wrong(f"{when}, the welcome is not there with its three themes. {say_homes()}. On the screen: {words()}")
+    if not on_screen(lambda: find(WELCOME) and middle_card() and sum(1 for card in CARDS if find(card)) >= 2, 60):
+        raise Wrong(f"{when}, the welcome is not there with its themes. {say_homes()}. On the screen: {words()}")
     if find("Chiudi"):
         raise Wrong(f"{when}, Aspetto is there with the welcome. On the screen: {words()}")
     buttons = [word for word in (BEGIN, BE_HOME, BE_HOME_SHORT, LATER) if find(word)]
@@ -575,6 +576,8 @@ def first_run():
         (OUT / "first-run-first.png").write_bytes(packed(first))
     welcome("At the first start")
     picture("first-run-look")
+    if not all(map(find, CARDS)):
+        raise Wrong(f"on a light phone the welcome begins with Chiaro in the middle and a theme beside it on each side. On the screen: {words()}")
     order = sorted(CARDS, key=lambda card: centre(find(card))[0])
     if order != list(CARDS) or middle_card() != CARDS[1]:
         raise Wrong(f"on a light phone the welcome has its themes as {', '.join(order)}, with {middle_card()} in the middle")
@@ -652,6 +655,8 @@ def first_run_home():
     adb("shell", "am", "force-stop", APP)
     launch()
     welcome("With settings.json as if it was not closed")
+    # The theme that a new install had before the welcome, for the checks after this one.
+    to_middle(CARDS[2], "dark")
     # Where myGlass is the Home, Back is Comincia.
     touch("keyevent", "KEYCODE_BACK")
     closed("With Back on the welcome")
@@ -678,16 +683,17 @@ def asked_home():
     """With another Home on the phone the welcome has the button that asks Android for it, and Non ora. Non ora is the Home
     of myGlass as an app, and the welcome is gone; Back leaves the app, and the welcome is there the next time. Asked, Android
     puts its question, a person says no, and the welcome is there as it was; the second time Android offers not to ask again,
-    and that is taken. From then on Android says no by itself, at once: the welcome opens Android's page where the Home is
-    chosen, myGlass is chosen there, and back from it the welcome goes into the Home by itself. How long each answer took is
-    what myGlass writes in the log."""
+    and that is ticked: first with its Cancel, then with its other button, which says no for good once it is ticked. From
+    then on Android says no by itself, at once: the welcome opens Android's page where the Home is chosen, myGlass is chosen
+    there, and back from it the welcome goes into the Home by itself. How long each answer took is what myGlass writes in
+    the log."""
     said = adb("shell", "cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME")
     another = [package for package in re.findall(r"^\s*([\w.]+)/\S+\s*$", said, re.M) if package not in (APP, PHONE_SETTINGS[1])]
     if not another:
         raise Unseen(f"there is no other Home on the phone: {said.strip()}")
     default = lambda whose: adb("shell", f"cmd role add-role-holder android.app.role.HOME {whose} 0")
     holds = lambda: APP in adb("shell", "cmd role get-role-holders --user 0 android.app.role.HOME")
-    saved, asked, told, page = settings(), 0, [], None
+    saved, asked, told, ways, page = settings(), 0, [], [], None
     try:
         default(another[0])
         if not until(lambda: not holds(), 10):
@@ -707,7 +713,7 @@ def asked_home():
         launch()
         welcome("Opened again after Back", its_home=False)
 
-        for _ in range(4):
+        for _ in range(5):
             before = len(home_answers())
             tap(BE_HOME if find(BE_HOME) else BE_HOME_SHORT)
             # Its question, or its page with the Home apps, which is of its settings or of what asks for permissions.
@@ -722,18 +728,23 @@ def asked_home():
                 page = front()
                 break
             asked += 1
-            picture(f"first-run-ask-{asked}")
             never = next((box for names, box in screen() if len(box) == 4 and any(NEVER_AGAIN.fullmatch(n.strip()) for n in names)), None)
             if never and asked >= 2:
                 touch("swipe", *centre(never) * 2, 60)
                 time.sleep(2)
-            tap(NO_HOME)
+            # In the picture, the box as it is when one of the buttons is touched.
+            picture(f"first-run-ask-{asked}")
+            way = NO_HOME if not never or asked < 2 or f"{NO_HOME}, ticked" not in ways else YES_HOME
+            ways.append(f"{way}, ticked" if never and asked >= 2 else way)
+            tap(way)
             if not until(lambda: len(home_answers()) > before, 20):
                 raise Wrong("Android was told no, and myGlass did not hear of it")
+            if home_answers()[-1][1] != "no":
+                raise Unseen(f"Android was told {ways[-1]}, and made myGlass the Home")
             told.append(home_answers()[-1][0])
             welcome(f"Android was told no {asked} times", its_home=False)
         else:
-            raise Wrong(f"Android put its question {asked} times, the last with what it offers not to ask again, and asked again")
+            raise Wrong(f"Android put its question {asked} times ({', '.join(ways)}), and asked again")
         alone = home_answers()[-1]
         picture("first-run-ask-settings")
         if alone[1] != "no" or alone[0] >= UNASKED:
@@ -752,8 +763,8 @@ def asked_home():
         if page:
             leave(page)
     home()
-    return (f"Android put its question {asked} times, and the person said no in {', '.join(map(str, told))} ms; then it said no by itself in"
-            f" {alone[0]} ms (the welcome waits for {UNASKED}), and the welcome opened its page of the Home apps, of {page}")
+    return (f"Android put its question {asked} times, and the person said no in {', '.join(map(str, told))} ms ({', '.join(ways)}); then it said no"
+            f" by itself in {alone[0]} ms (the welcome waits for {UNASKED}), and the welcome opened its page of the Home apps, of {page}")
 
 
 def in_list():
@@ -3012,8 +3023,8 @@ def look_copy():
 
 def look_moved():
     """The same copy as another user of the phone would have made it, whose apps have another number, and with two apps on
-    its Home that are not here, one with its icon and one with its widget. It is put back from the page that is there by
-    itself the first time. Before, it says how many are missing. After, every icon is that of the app that is here,
+    its Home that are not here, one with its icon and one with its widget. It is put back from Aspetto, past the welcome of
+    a new phone. Before, it says how many are missing. After, every icon is that of the app that is here,
     nothing is left of those two, the widget of the other app waits to be touched, and the page is still there to say so,
     also once the theme of the copy has come."""
     need_guest()
@@ -3062,7 +3073,9 @@ def look_moved():
     picture("look-moved-says")
     if not says(*answer) or not find("Chiudi"):
         raise Wrong(f"in the end the page does not say how it went, or is no longer there. On the screen: {words()}")
-    go(lambda: tap("Chiudi"), "Cerca", fault=Wrong)
+    # Aspetto was opened from the Home while it is changed, and goes back there.
+    go(lambda: find("Chiudi") and tap("Chiudi"), "Fine", fault=Wrong)
+    go(lambda: find("Fine") and tap("Fine"), "Cerca", fault=Wrong)
     if not wait("Orologio grande", "Batteria", "Oggi", within=20):
         raise Wrong(f"the first page has not its widgets back. On the screen: {words()}")
     guest_page(PUT_BACK, fault=Wrong)
@@ -4228,7 +4241,10 @@ def memory_welcome():
     time.sleep(8)
     _, card, spare = weigh("welcome-home")
     before = keeps("welcome-home")
-    start_with(saved | {"welcome": True})
+    # Ended in front, the Home is started again by Android itself, and a Home button after that comes to it as a new
+    # intent, which closes the welcome: it is pressed only if Android has not.
+    old = running()
+    start_with(saved | {"welcome": True}, lambda: until(lambda: running() not in ("", old), 15) or touch("keyevent", "KEYCODE_HOME"))
     welcome("Started with the welcome to be shown")
     time.sleep(5)
     picture("memory-welcome-cards")
