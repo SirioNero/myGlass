@@ -16816,24 +16816,44 @@ def health(file="crash.txt"):
     return why
 
 
+# Who the log of a group keeps, by the tag of what they write: it goes on a public branch, and is there to tell what went
+# wrong. All that these write: myGlass, and the runtime of its process, which writes under the last 15 letters of its
+# name (an OutOfMemoryError is said there); a crash, of any app; and the friend, which never writes the words it is given.
+# HWUI is the tag of what draws for an app, and with Android 15 of what Skia says through it when it can't do something:
+# a picture that it can't read was seen so, among the lines of myGlass and with none of the other words in it, and a
+# shader that the graphics card refuses should be too. Not its I: the frames that came late, some two hundred in a group
+# of checks.
+WHOLE = (" myGlass *:", f" {re.escape(APP[-15:])} *:", " E AndroidRuntime *:", " F AndroidRuntime *:", " D HWUI *:", " W HWUI *:",
+         " E HWUI *:", "RuntimeShader", " am_anr *:", " Friend *:")
+# And of these, the lines that name myGlass, or the friend, whose name begins with it: what becomes of its processes, of
+# its activities and windows, of the wallpaper that it is and of its widgets, and of what the search is let in on: the
+# notifications, what plays, the apps, Android's questions and the role of the Home; and Plancia. Nobody else: uiautomator
+# writes every node that it skips, with its words (AccessibilityNodeInfoDumper, 27 December 2026: a line in eight);
+# adbd the commands of this script; and the keyboard, the compiler, the shortcuts, the jank and the way back of every window
+# would be most of the rest, and tell nothing about what went wrong.
+NAMING = (" ActivityManager *:", " ActivityThread *:", " I am_", " F DEBUG *:", " ActivityTaskManager *:", " I wm_", " WindowManager *:",
+          " WindowManagerShell *:", " InputDispatcher *:", " WallpaperManagerService *:", " WallpaperService *:", " AppWidgetServiceImpl *:",
+          " AppWidgetManager *:", r" NotificationManagerService\.NotificationListeners *:", " ConditionProviders *:", " MediaSessionService *:",
+          " LauncherAppsService *:", " PackageManager *:", " GrantPermissionsViewModel *:", " RoleControllerServiceImpl *:",
+          " RequestRoleFragment *:", " Plancia *:")
+
+
 def keep_log(name, more=""):
-    """What Android wrote about myGlass since it started, and the lines with [more]. Chosen on the phone: all of it
-    would take minutes to come here."""
+    """What Android wrote about myGlass since it started, as WHOLE and NAMING choose it, and the lines with [more]. Chosen on
+    the phone: all of it would take minutes to come here."""
     # The last line is ours: when the grep of the emulator crashes, what comes ends long before that line, or is
     # nothing at all, and it is asked again. It crashes where a line has a byte that is not ASCII and the pattern a
     # set of letters, like [EF], to try on it: the C library of Android 15 reads the byte as a negative number, and
     # looks it up far beyond the table of the set (regexec, in mstep: crash-others.txt had it, with the byte in its
     # registers). It does so for every set of the pattern, wherever it is: hence none, also in [more].
-    # HWUI is the tag of what draws for an app, and with Android 15 of what Skia says through it when it can't do
-    # something: a picture that it can't read was seen so, among the lines of myGlass and with none of the other words
-    # in it, and a shader that the graphics card refuses should be too. Not its I: the frames that came late, some two
-    # hundred in a group of checks.
     end = f"{name} ends here, {time.monotonic():.0f}"
-    wanted = rf"{re.escape(APP)}| E AndroidRuntime| F AndroidRuntime| myGlass *:| D HWUI *:| W HWUI *:| E HWUI *:|RuntimeShader| am_anr *:|{end}{more}"
+    # Two greps: one for who writes, and one for what names myGlass, which those that are kept whole need not.
+    kept = "|".join(WHOLE) + f"|{end}{more}"
+    wanted, named = f"{kept}|{'|'.join(NAMING)}", f"{kept}|{re.escape(APP)}"
     adb("shell", f"log -t preview '{end}'")
     log = ""
     for _ in range(4):
-        now = adb("shell", f"logcat -d -b main,system,events,crash | grep -E '{wanted}' | grep -v AppsFilter")
+        now = adb("shell", f"logcat -d -b main,system,events,crash | grep -E '{wanted}' | grep -E '{named}'")
         if end in now:
             log = now
             break
@@ -16842,7 +16862,7 @@ def keep_log(name, more=""):
         # Four times without the end: then all of it comes here, however long it takes, and is chosen here.
         try:
             whole = subprocess.run(["adb", "exec-out", "logcat -d -b main,system,events,crash"], capture_output=True, timeout=300)
-            chosen = (line for line in whole.stdout.decode("utf-8", "replace").splitlines(True) if re.search(wanted, line) and "AppsFilter" not in line)
+            chosen = (line for line in whole.stdout.decode("utf-8", "replace").splitlines(True) if re.search(wanted, line) and re.search(named, line))
             log = max(log, "".join(chosen), key=len)
         except subprocess.TimeoutExpired:
             print(f"{name}: the log did not come whole: it is the longest of four that end too soon", flush=True)

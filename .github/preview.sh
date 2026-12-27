@@ -1226,12 +1226,15 @@ if [ -s $out/crash.txt ]; then
     sed -E 's/^[^ ]+ [^ ]+ +[0-9]+ +[0-9]+ [A-Z] [^:]*: //; s/^[[:space:]]+//' | awk 'NR > 1 { printf " | " } { printf "%s", $0 }')
   echo "::error title=$group::myGlass crashed: ${crashed//%/%25}. All of it is in crash.txt"
 fi
-# Not what AppsFilter says: 260 lines with the name of myGlass each time it starts, and the last 300 were those. Nor
-# what Android says of the APKs of other apps that it has done with, a line for each: a fifth of what was left.
-# Of AndroidRuntime only what went wrong: each command of adb writes five lines with that tag, a third of the 300.
-# HWUI is the tag of what draws for an app, and of what Skia says through it when it can't do something (not its I:
-# the frames that came late).
-adb logcat -d | grep -E "myGlass|myglass| E AndroidRuntime| F AndroidRuntime|RuntimeShader| D HWUI *:| W HWUI *:| E HWUI *:" | grep -vE "AppsFilter|ApkAssets:" | tail -300 > $out/log.txt
+# Who the log keeps, by the tag of what they write, as the checks of the release choose it (WHOLE and NAMING in
+# preview-release.py), for the same reasons: it goes on a public branch. All that myGlass writes, and the runtime of its
+# process, under the last 15 letters of its name; a crash; what draws for an app (HWUI: not its I, the frames that came
+# late). And of these, the lines that name myGlass: what becomes of its process, its activities and windows, the wallpaper
+# that it is and its widgets. Nobody else: uiautomator writes every node that it skips with its words, AppsFilter 260
+# lines each time myGlass starts, and of AndroidRuntime each command of adb five that are not a crash.
+whole=" myGlass *:| ${app: -15} *:| E AndroidRuntime *:| F AndroidRuntime *:| D HWUI *:| W HWUI *:| E HWUI *:|RuntimeShader"
+naming=" ActivityManager *:| ActivityThread *:| F DEBUG *:| ActivityTaskManager *:| WindowManager *:| WindowManagerShell *:| InputDispatcher *:| WallpaperManagerService *:| WallpaperService *:| AppWidgetServiceImpl *:| AppWidgetManager *:"
+adb logcat -d | grep -E "$whole|$naming" | grep -E "$whole|$app" | tail -300 > $out/log.txt
 adb shell dumpsys gfxinfo $app | head -40 > $out/gfx.txt
 adb shell pidof $app > $out/alive.txt || echo "myGlass is not running" > $out/alive.txt
 # The last thing that a group leaves: how long it took, and how many pictures there are.
