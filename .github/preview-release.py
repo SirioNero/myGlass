@@ -16172,7 +16172,7 @@ DOTS, DOT_CHOICES = "Pallini delle notifiche", ("Nessuno", "Pallino", "Numero")
 DOTS_OFF, DOTS_TOO = "Android ha spento i pallini.", "I pallini seguono anche le impostazioni di Android."
 # Without the access: under Nessuno where it is given, before it is asked; under a dot the line of the two widgets, which asks
 # again with a touch; and what to do if Android said no by itself, with Apri, only after a no said from there.
-DOTS_ALLOW = "Lo permetti nella pagina di Android: myGlass le conta e basta"
+DOTS_ALLOW = "Lo permetti nella pagina di Android: myGlass le conta e\u00a0basta."
 REFUSED = "Android non lo permette ancora: tocca per\u00a0chiederlo."
 DOTS_STUCK = "Se Android ha detto di no senza chiedertelo"
 FRIEND_APP, OLMO_PIN = f"{FRIENDLY}/.FriendActivity#0", f"{FRIENDLY}/shortcut:olmo#0"
