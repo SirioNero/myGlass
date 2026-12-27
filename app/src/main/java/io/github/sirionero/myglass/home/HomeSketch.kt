@@ -246,7 +246,7 @@ fun HomeSketch(
                 fun name(text: String, letters: Int, middle: Float, top: Float, wide: Float, colour: Color) {
                     val high = letter.dp.toPx()
                     if (written) {
-                        val style = Type.Label.copy(color = colour, fontSize = letter.dp.toSp(), shadow = if (io.github.sirionero.myglass.ui.welcomeProbe == 3 || io.github.sirionero.myglass.ui.welcomeProbe == 7) null else theme.halo(this, colour))
+                        val style = Type.Label.copy(color = colour, fontSize = letter.dp.toSp(), shadow = theme.halo(this, colour))
                         val laid = measurer.measure(text, style, TextOverflow.Ellipsis, softWrap = false, maxLines = 1, constraints = Constraints(maxWidth = (wide - 6.dp.toPx()).toInt().coerceAtLeast(0)))
                         drawText(laid, topLeft = Offset(middle - laid.size.width / 2f, top + (high * NAME_HIGH - laid.size.height) / 2))
                         return

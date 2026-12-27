@@ -509,20 +509,6 @@ welcomes() {
   shot welcome-gone 2
   weigh "past the welcome"
   adb shell input keyevent KEYCODE_HOME; sleep 1
-  # PROBE, to be taken out: each way of drawing the cards in a process of its own, weighed.
-  adb shell cmd role add-role-holder android.app.role.HOME $other 0; sleep 2
-  for probe in 0 1 2 3 4 5 7 0; do
-    adb shell am force-stop $app; sleep 2
-    show --es theme light --es screen welcome --ei probe $probe; sleep 8
-    shot welcome-probe-$probe 1
-    weigh "probe $probe"
-  done
-  show --es theme lagoon; sleep 2
-  show --es screen welcome; shot welcome-lagoon-again 4
-  sleep 15; shot welcome-lagoon-later 1
-  adb logcat -d -t 3000 | grep -iE "myglass|AndroidRuntime|System.err|Compose" | tail -n 120 > $out/lagoon-log.txt || true
-  adb shell cmd role add-role-holder android.app.role.HOME $app 0; sleep 2
-  adb shell input keyevent KEYCODE_HOME; sleep 1
 }
 themes() {
   local theme row part
