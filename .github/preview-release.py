@@ -12468,7 +12468,6 @@ def write_pin():
     """The PIN, written where Android asks for it, by a finger on its keyboard: whether the space has opened. Not by the keys of a
     keyboard that is plugged in, as those of `input text` are: at the first of them Android gives a caret to the first field of
     every window, also of the Home behind, and there the list from A to Z comes with it."""
-    adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
     # No picture shows these keys, as Android gives a black one of who asks for the lock. They are in four rows, as those of the
     # letters: together as high as 61.8% of how wide the screen is, over the bar that every keyboard has under it. The numbers
     # are three in a row, whether or not there is something else after them, and at the end of the last row is what takes them.
@@ -12476,7 +12475,7 @@ def write_pin():
     keys = [(160 + 320 * ((int(digit) - 1) % 3), row((int(digit) - 1) // 3)) for digit in PIN] + [(1000, row(3))]
     for _ in range(3):
         if not until(writing, 20):
-            raise Unseen(f"{lock_asked()} asks for the PIN, and no keyboard came")
+            raise Unseen(f"{lock_asked()} asks for the PIN, and no keyboard came. On the screen: {words()}")
         time.sleep(2)
         adb("shell", "; sleep 0.5; ".join(f"input tap {x} {y}" for x, y in keys))
         if until(lambda: not lock_asked(), 15):
@@ -12493,6 +12492,8 @@ def space_pin():
     first, pages = settings(), []
     there = lambda: find("Cerca") and not find(FIELD)
     start_with({**first, "collections": True})
+    # Before the field of the PIN is there: the emulator of Android 17 has a keyboard of its own, and then no other comes.
+    adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
     try:
         with locked_by_pin():
             turned_on_again()
