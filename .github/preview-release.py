@@ -12861,7 +12861,7 @@ def collection_new():
 @contextmanager
 def at_work(*packages):
     """There is a profile for the work meanwhile, as a company makes one, with these apps besides what Android gives it: the
-    list has them a second time, and some collections more apps than fit on their glass."""
+    list has them a second time, and some collections more apps than fit on their glass. What it gives is the number of its user."""
     made = adb("shell", "pm create-user --profileOf 0 --managed Lavoro 2>&1")
     number = re.search(r"created user id (\d+)", made)
     if not number:
@@ -12871,7 +12871,7 @@ def at_work(*packages):
             adb("shell", f"pm install-existing --user {number[1]} {package} 2>&1")
         adb("shell", f"am start-user -w {number[1]} 2>&1")
         settle(60)
-        yield
+        yield number[1]
     finally:
         adb("shell", f"pm remove-user {number[1]}")
         until(lambda: f"UserInfo{{{number[1]}:" not in adb("shell", "dumpsys", "user"), 30)
@@ -13411,6 +13411,100 @@ def real_search():
         home()
     if missed:
         raise Wrong("; ".join(missed))
+
+
+# The real apps that the profile for the work has too, in real_work: old icons and new ones, signs on a ground, a white tile and
+# pictures. The first six are on the Home beside their copies, and the first four in a folder; the last two in the dock.
+AT_WORK = ("com.beemdevelopment.aegis", "fr.gaulupeau.apps.InThePoche", "de.danoeh.antennapod", "com.amaze.filemanager",
+           "org.oxycblt.auxio", "de.schildbach.oeffi", "net.sourceforge.opencamera", "org.billthefarmer.notes")
+# The looks of REAL_LOOKS that it takes its pictures under: the light theme, the dark one, the light one over a dark photo, glass.
+WORK_LOOKS = tuple(look for look in REAL_LOOKS if look[0] in ("light", "dark", "night", "glass"))
+# Where a ring of the sign of the profile is looked at, around the case in its middle: sixteen ways from it.
+AROUND = ((1, 0), (0.92, 0.38), (0.71, 0.71), (0.38, 0.92), (0, 1), (-0.38, 0.92), (-0.71, 0.71), (-0.92, 0.38),
+          (-1, 0), (-0.92, -0.38), (-0.71, -0.71), (-0.38, -0.92), (0, -1), (0.38, -0.92), (0.71, -0.71), (0.92, -0.38))
+
+
+def unsigned(cells):
+    """Of these icons on a page of the Home, in their own colours and of the first shape, those without the white disc of the sign
+    of the work profile where myGlass puts it: as far down as it is to the right, a little more than three quarters of the way,
+    and as wide as 0.31 of the icon (BadgeSpot). The ring of it that is looked at is past the case that Android draws in it."""
+    rows, without = pixels((0, 0, 1080, 2400)), []
+    for name, box in cells:
+        side = round(0.68 * (box[2] - box[0]))
+        left, top, *_ = square(icon_in(box), side)
+        x, y, reach = left + 0.77 * side, top + 0.77 * side, 0.155 * side * 0.86
+        ring = [rows[round(y + reach * down)][round(x + reach * across) * 4:][:3] for across, down in AROUND]
+        if sum(min(point) >= 225 for point in ring) < 0.8 * len(ring):
+            without.append(name)
+    return without
+
+
+def real_work():
+    """A profile for the work, as a company makes one, with some of the real apps: pictures of them beside the same apps of the
+    phone, on a page of the Home, in a folder and in the dock, in the list, in the search and with the list in collections and
+    from A to Z, under the light theme, the dark one, the light one over a dark photo and with icons of glass. In their own
+    colours each has the sign of the profile, Android's, inside its shape at the bottom right; and a screen reader says what
+    Android says of the apps of that profile, and only of those."""
+    first, has = settings(), real_icons()
+    packages = [package for package in AT_WORK if package in has]
+    if len(packages) < 6:
+        raise Unseen(f"of the real apps for the work only these are there: {', '.join(packages) or 'none'}")
+    unsaid, wrong, without, said_as = [], [], [], {}
+    with at_work(*packages) as user:
+        block = adb("shell", "dumpsys", "user").partition(f"UserInfo{{{user}:")[2].split("UserInfo{")[0]
+        serial = (re.search(r"serialNo=(\d+)", block) or [None, user])[1]
+        mine = [has[package][0] for package in packages]
+        work = [key.replace("#0", f"#{serial}") for key in mine]
+        tiles = icons_page([app for pair in zip(mine[:6], work[:6]) for app in pair], 0, (("Lavoro", work[:4]),))
+        dock = [mine[6], work[6], mine[7], work[7]] if len(packages) == 8 else work[:2]
+        laid_out = first["home"] | {"tiles": tiles, "dock": dock}
+        try:
+            for name, id, more in WORK_LOOKS:
+                start_with({**first, **more, "theme": id, "home": laid_out})
+                home()
+                # The icons are drawn one after the other, those of the work too.
+                time.sleep(6)
+                picture(f"apps-work-{name}-home")
+                cells = in_cells()
+                if len(cells) < 12:
+                    raise Unseen(f"the page has {len(cells)} icons of the 12 put there, those of the work with #{serial}: {words()}")
+                pairs = list(zip(cells[0:12:2], cells[1:12:2]))
+                if name == "light":
+                    said = {tuple(box): names for names, box in screen() if len(box) == 4}
+                    for (label, own), (_, theirs) in pairs:
+                        badged = [one for one in said.get(tuple(theirs), ()) if label in one and one != label]
+                        if not badged:
+                            unsaid.append(label)
+                        else:
+                            said_as[label] = badged[0]
+                        if any(one != label for one in said.get(tuple(own), ())):
+                            wrong.append(label)
+                if name in IN_COLOUR:
+                    without += [f"{label} in {name}" for label in unsigned([theirs for _, theirs in pairs])]
+                if name != "night":
+                    open_folder("Lavoro", 4)
+                    picture(f"apps-work-{name}-folder")
+                    touch("keyevent", "KEYCODE_BACK")
+                app_list()
+                picture(f"apps-work-{name}-list")
+                if name in ("light", "glass"):
+                    look_for(pairs[0][0][0], pairs[0][0][0])
+                    picture(f"apps-work-{name}-search")
+            start_with({**first, "theme": "light", "home": laid_out, "collections": True})
+            app_list()
+            picture("apps-work-collections")
+            to_letters()
+            picture("apps-work-a-to-z")
+        finally:
+            start_with(first)
+            home()
+    if unsaid:
+        raise Wrong(f"a screen reader says of the copies of the work only their names: {', '.join(unsaid)}")
+    if wrong:
+        raise Wrong(f"a screen reader says more than their names of the apps of the phone: {', '.join(wrong)}")
+    if without:
+        raise Wrong(f"these apps of the work have no sign of the profile at the corner of their icons: {', '.join(without)}")
+    return f"{len(packages)} apps of the work, with #{serial}; said as " + "; ".join(said_as.values())
 
 
 # The widgets of the real apps, a page after the other: of which app, the end of the name of its provider, then the page, the
@@ -14270,6 +14364,8 @@ STEPS = [
     group("apps-offers", OPENED, REAL_APPS),
     ("apps-offers", "pictures of the page of the widgets with all that they offer", real_offers),
     ("apps-asks", "one of them asks for its widget on the Home, another for a shortcut", real_asks),
+    group("apps-work", OPENED, REAL_APPS),
+    ("apps-work", "pictures of the real apps of a profile for the work beside the same apps, on the Home, in a folder, in the dock, in the list and in the search, under four looks: in their own colours each has the sign of the profile at its corner, and a screen reader says it", real_work),
     group("browser", OPENED, A_BROWSER),
     ("browser-site", "a site that a real browser adds to the Home is there with its title, its icon and the mark of the browser, and a touch opens the browser on it", browser_site),
     ("browser-app", "a web app is there with its short name, and a touch opens it with the screen for itself", browser_app),
@@ -14280,6 +14376,8 @@ STEPS = [
     ("collections-use", "with the list in collections, five minutes of use leave on the graphics card no more than without", memory_use),
     ("collections-away", "and with another app in front myGlass holds no more than without", memory_away),
 ]
+# So does the one of the profile for the work, which has the real apps too.
+BY_NAME += ("apps-work",)
 
 
 def prepare(apk=None):
