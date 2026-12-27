@@ -12853,9 +12853,11 @@ class Theirs(list):
 
 def along(box, out):
     """The corners of a line around what a tile in this [box] shows, and the middles of its sides, by their names: so many dp
-    [out] of that, which lies 7 dp inside the box and has corners 30 dp round, and as much rounder. The theme bends them."""
+    [out] of that, which lies 7 dp inside the box and has corners 30 dp round, and as much rounder. The theme bends them. Not
+    more than a quarter of its width, as a widget of myGlass is that leaves them as every pane (Base.roundIn), and the
+    torch, of a cell, is near enough; of its shorter side for one of another app."""
     theme = json.loads(Path(f"app/src/main/assets/themes/{theme_of(settings())}.json").read_text())
-    drawn_in = min(dp(30), (min(box[2] - box[0], box[3] - box[1]) - 2 * dp(7)) / 4) if isinstance(box, Theirs) else dp(30)
+    drawn_in = min(dp(30), ((min(box[2] - box[0], box[3] - box[1]) if isinstance(box, Theirs) else box[2] - box[0]) - 2 * dp(7)) / 4)
     inside, bent = dp(7 - out), round((drawn_in + dp(out)) * (1 - 0.5 ** (1 / theme["glass"].get("corner", 2.6))))
     left, top, right, bottom = box[0] + inside, box[1] + inside, box[2] - inside, box[3] - inside
     across = {"left": (left, left + bent), "": ((left + right) // 2,) * 2, "right": (right, right - bent)}

@@ -155,6 +155,8 @@ internal class Placed {
 private fun Shown(spec: WidgetSpec, live: Live, wide: Dp, high: Dp, page: Placed, accents: Boolean) {
     val inset = spec.base.inset(framed = true).dp
     val room = with(LocalDensity.current) { inset.toPx() }
+    // As round as one so wide is on the Home.
+    val round = spec.base.roundIn(wide.value)
     var box by remember(wide, high) { mutableStateOf<Rect?>(null) }
     // In the box that its parts have here, a little smaller than the one of the Home.
     val stand by standIn(box?.deflate(room), spec, live, accents)
@@ -176,9 +178,9 @@ private fun Shown(spec: WidgetSpec, live: Live, wide: Dp, high: Dp, page: Placed
         if (said == null) return@Box
         if (said.paned(spec.base)) {
             // Flat, as all that lies on the page: beside the windows, which cast no shadow, it would seem to float.
-            WidgetView(spec, live, Modifier.fillMaxSize().outlined(squircle(spec.base.radius.dp)), said, lifted = false)
+            WidgetView(spec, live, Modifier.fillMaxSize().outlined(squircle(round.dp)), said, lifted = false, round = round)
         } else {
-            Window(high, radius = spec.base.radius.dp, from = box?.topLeft) { WidgetView(spec, live, Modifier.fillMaxSize().padding(inset), said) }
+            Window(high, radius = round.dp, from = box?.topLeft) { WidgetView(spec, live, Modifier.fillMaxSize().padding(inset), said) }
         }
     }
 }
