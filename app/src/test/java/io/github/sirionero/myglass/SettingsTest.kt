@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.apps.Dots
 import io.github.sirionero.myglass.apps.IconShape
 import io.github.sirionero.myglass.glass.Lay
 import io.github.sirionero.myglass.home.Folder
@@ -153,6 +154,7 @@ class SettingsTest {
         names = false,
         lettering = Lettering.Large,
         dockNames = true,
+        dots = Dots.Number,
         collections = true,
         iconSize = 1.2f,
         locked = true,

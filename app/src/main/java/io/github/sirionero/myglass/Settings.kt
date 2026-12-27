@@ -6,6 +6,7 @@ import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.github.sirionero.myglass.apps.Dots
 import io.github.sirionero.myglass.apps.IconShape
 import io.github.sirionero.myglass.glass.Lay
 import io.github.sirionero.myglass.glass.clearOver
@@ -58,6 +59,8 @@ data class Settings(
     /** How large the names are written, and whether the icons of the dock have theirs too. */
     val lettering: Lettering = Lettering.Usual,
     val dockNames: Boolean = false,
+    /** Whether the icons have a dot for the notifications of their apps, and whether it says how many. */
+    val dots: Dots = Dots.None,
     /** Whether the list of the apps is in collections, and all of them are from A to Z under its field. */
     val collections: Boolean = false,
     /** How large the icons are: so much of what myGlass would choose for them, see [io.github.sirionero.myglass.home.fit]. */
@@ -195,6 +198,10 @@ class SettingsStore(context: Context, scope: CoroutineScope) {
     var iconShape by mutableStateOf(state.value.iconShape)
         private set
 
+    /** The same for the dots of the notifications: an icon draws them, or stops, when another choice is made. */
+    var dots by mutableStateOf(state.value.dots)
+        private set
+
     init {
         @OptIn(FlowPreview::class)
         scope.launch(Dispatchers.IO) { state.drop(1).debounce(250).collect { flush() } }
@@ -203,6 +210,7 @@ class SettingsStore(context: Context, scope: CoroutineScope) {
     fun change(how: (Settings) -> Settings) {
         state.update(how)
         iconShape = state.value.iconShape
+        dots = state.value.dots
     }
 
     fun changeHome(how: (HomeLayout) -> HomeLayout) = change { it.copy(home = how(it.home)) }
