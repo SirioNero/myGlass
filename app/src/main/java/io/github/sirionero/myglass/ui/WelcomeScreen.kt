@@ -363,12 +363,14 @@ fun WelcomeScreen(settings: Settings, dark: Boolean, front: Front, parting: (Boo
             verticalArrangement = Arrangement.spacedBy(WelcomeLayout.LATER_GAP.dp),
         ) {
             val whole = stringResource(R.string.welcome_home)
+            val short = stringResource(R.string.welcome_home_short)
+            val home = homeButton(at.wide, width - side.value * 2, pillWide(whole).value, pillWide(short).value)
             val word = when {
                 isHome -> stringResource(R.string.welcome_start)
-                pillWide(whole) > at.wide.dp -> stringResource(R.string.welcome_home_short)
-                else -> whole
+                home.whole -> whole
+                else -> short
             }
-            PillButton(word, Modifier.width(at.wide.dp), main = true) { if (isHome) leave() else askHome() }
+            PillButton(word, Modifier.width(if (isHome) at.wide.dp else home.wide.dp), main = true) { if (isHome) leave() else askHome() }
             // Where there is nothing else to do, its place stays empty: what is over it doesn't move.
             if (isHome) Spacer(Modifier.height(ButtonHeight)) else PillButton(stringResource(R.string.welcome_later)) { leave() }
         }
