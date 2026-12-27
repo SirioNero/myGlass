@@ -226,6 +226,8 @@
     <string name="house_off">Off</string>
     <string name="house_off_she">Off</string>
     <string name="house_off_sensor">Not active</string>
+    <string name="house_on_power">On</string>
+    <string name="house_off_power">Off</string>
     <string name="house_open">Open</string>
     <string name="house_open_she">Open</string>
     <string name="house_closed">Closed</string>

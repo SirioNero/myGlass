@@ -8282,7 +8282,8 @@ def house_act():
     if told_to_do() != before + 1 or front() != APP or not wait("giardino", *OUTSIDE):
         raise Wrong(f"a touch where the others have their button did something. In front: {front()}. The friend was asked for {asked_house()[-4:]}")
 
-    look_for("acquario", IN_HOUSE, PLUG, f"{LOFT} · Acceso")
+    # A plug is not "on" as a lamp is: whether it is a plug or a switch, it is with power or without, in words with no gender.
+    look_for("acquario", IN_HOUSE, PLUG, f"{LOFT} · Con corrente")
     at = centre(need_push(PLUG, "Spegni"))
     touch("tap", *at)
     as_it_comes("house-act-asks", 1.2)
@@ -8294,7 +8295,7 @@ def house_act():
         adb("shell", f"input tap {at[0]} {at[1]}; sleep 0.9; input tap {at[0]} {at[1]}")
         if until(lambda: told_to_do() > before + 1, 6):
             break
-    if not on_screen(lambda: find(f"{LOFT} · Spento")) or told_to_do() != before + 2:
+    if not on_screen(lambda: find(f"{LOFT} · Senza corrente")) or told_to_do() != before + 2:
         raise Wrong(f"a plug was touched twice, and is to be off. The friend was told {told_to_do() - before - 1} times. On the screen: {words()}")
     picture("house-act-plug")
 

@@ -44,11 +44,14 @@ internal fun ThingKind.says(how: How): Int {
             // Of what is only seen on is no light: somebody has moved, or there is water.
             ThingKind.Sensor -> R.string.house_on_sensor
             ThingKind.Script, ThingKind.Button -> R.string.house_on_script
+            // A switch is also a plug, which is "she", and nobody can tell which one it is: what is said of it has no gender.
+            ThingKind.Switch -> R.string.house_on_power
             else -> one(R.string.house_on, R.string.house_on_she)
         }
         How.Off -> when (this) {
             ThingKind.Sensor -> R.string.house_off_sensor
             ThingKind.Script, ThingKind.Button -> R.string.house_idle
+            ThingKind.Switch -> R.string.house_off_power
             else -> one(R.string.house_off, R.string.house_off_she)
         }
         How.Open -> one(R.string.house_open, R.string.house_open_she)

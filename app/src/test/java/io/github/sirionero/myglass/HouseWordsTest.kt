@@ -11,6 +11,7 @@ import io.github.sirionero.myglass.search.Verb
 import io.github.sirionero.myglass.search.doing
 import io.github.sirionero.myglass.search.line
 import io.github.sirionero.myglass.search.says
+import io.github.sirionero.myglass.search.states
 import io.github.sirionero.myglass.search.title
 import io.github.sirionero.myglass.search.why
 import io.github.sirionero.myglass.search.word
@@ -82,6 +83,18 @@ class HouseWordsTest {
         assertEquals("Kitchen · 21.5 °C", Housed().said(thing(ThingKind.Sensor, place = "Kitchen", number = 21.5, unit = "°C"), english, Locale.UK))
         // A sign that means something to who puts the texts together is only a sign.
         assertEquals("100%s · %d", said(thing(ThingKind.Other, place = "100%s", value = "%d")))
+    }
+
+    @Test
+    fun `a switch, which may as well be a plug, is on or off in words that have no gender`() {
+        // "Presa acquario · Acceso": a plug is "she" and a switch is not, and nobody can tell which of the two it is.
+        val plug = thing(ThingKind.Switch, How.On, "Soppalco")
+        assertEquals("Soppalco · Con corrente", said(plug))
+        assertEquals("Soppalco · Senza corrente", said(plug.copy(how = How.Off)))
+        assertEquals("Loft · On", Housed().said(plug.copy(place = "Loft"), english, Locale.UK))
+        assertEquals("Loft · Off", Housed().said(plug.copy(place = "Loft", how = How.Off), english, Locale.UK))
+        // And so on its tile, and for who has the screen read, which say what the row says.
+        assertEquals(listOf("Con corrente"), plug.states(Numbers(Locale.ITALY)) { italian.of(it) })
     }
 
     @Test

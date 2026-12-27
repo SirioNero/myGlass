@@ -227,6 +227,8 @@
     <string name="house_off">Spento</string>
     <string name="house_off_she">Spenta</string>
     <string name="house_off_sensor">Non attivo</string>
+    <string name="house_on_power">Con corrente</string>
+    <string name="house_off_power">Senza corrente</string>
     <string name="house_open">Aperto</string>
     <string name="house_open_she">Aperta</string>
     <string name="house_closed">Chiuso</string>
