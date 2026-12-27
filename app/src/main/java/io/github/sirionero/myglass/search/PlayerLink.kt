@@ -32,6 +32,21 @@ private const val ID_LONGEST = 1_000
 /** After so many errors in a row a connection gives up even letting the app go: its thread ends, and nothing else. */
 private const val BREAKS = 8
 
+/** How a connection ended, when nobody stopped it. */
+private enum class Ended {
+    /** With what it was for. */
+    Done,
+
+    /** With a no of the app: it lets nobody in, can't do what it is asked, or answers what can't be read; or it is another app now. */
+    Refused,
+
+    /**
+     * With its time over, or with the app gone while it was asked, as when its process dies. That is no no: an app may be slow
+     * once, as when its process begins cold, or when it asks a server of its own.
+     */
+    Late,
+}
+
 /**
  * One connection to a music app, on a thread of its own with its own Looper: androidx.media reads there what the app answers, and
  * that may be anything, a list of something else or a class that nobody here knows, which it doesn't guard against. What goes
@@ -55,8 +70,8 @@ private abstract class Link(protected val context: Context, protected val app: P
     /** The app has let myGlass in. */
     protected abstract fun connected(browser: MediaBrowserCompat, handler: Handler)
 
-    /** How it went: [ok], not, or null when it was stopped. Called once, on its thread. */
-    protected abstract fun ended(ok: Boolean?)
+    /** How it went, or null when it was stopped. Called once, on its thread. */
+    protected abstract fun ended(how: Ended?)
 
     private fun serve() {
         Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
@@ -67,7 +82,7 @@ private abstract class Link(protected val context: Context, protected val app: P
             when {
                 stopped -> end(null)
                 // An app that has changed its signature since it was turned on is another one: it is not asked.
-                !context.packageManager.signs(app.signed) -> end(false)
+                !context.packageManager.signs(app.signed) -> end(Ended.Refused)
                 else -> {
                     val callback = object : MediaBrowserCompat.ConnectionCallback() {
                         override fun onConnected() {
@@ -75,12 +90,12 @@ private abstract class Link(protected val context: Context, protected val app: P
                             if (!over) connected(one, here)
                         }
 
-                        override fun onConnectionFailed() = end(false)
+                        override fun onConnectionFailed() = end(Ended.Refused)
 
-                        override fun onConnectionSuspended() = end(false)
+                        override fun onConnectionSuspended() = end(Ended.Late)
                     }
-                    here.postDelayed({ if (browser?.isConnected != true) end(false) }, LETS_IN)
-                    here.postDelayed({ end(false) }, within)
+                    here.postDelayed({ if (browser?.isConnected != true) end(Ended.Late) }, LETS_IN)
+                    here.postDelayed({ end(Ended.Late) }, within)
                     val hints = Bundle().apply { putBoolean(NO_CAPABILITIES, true) }
                     browser = MediaBrowserCompat(context, ComponentName(app.app, app.service), callback, hints).also { it.connect() }
                 }
@@ -103,14 +118,14 @@ private abstract class Link(protected val context: Context, protected val app: P
 
     private fun broke(e: Throwable) {
         Log.w("myGlass", "A music app answers what can't be read: ${e.javaClass.simpleName}")
-        end(false)
+        end(Ended.Refused)
     }
 
     /** Once: says how it went, lets the app go, and then the thread ends, as soon as what is still to do here is done. */
-    protected fun end(ok: Boolean?) {
+    protected fun end(how: Ended?) {
         if (over) return
         over = true
-        runCatching { ended(ok) }
+        runCatching { ended(how) }
         // Android lets the app go with a message to this Looper: it is sent before the Looper is told to stop.
         runCatching { browser?.disconnect() }
         Looper.myLooper()?.quitSafely()
@@ -118,29 +133,36 @@ private abstract class Link(protected val context: Context, protected val app: P
 }
 
 /**
- * A search in a music app, for [words], with [heard] told what it said: its songs, those that can be played, as text; or that it
- * refused, can't look for anything, or has not answered in time. Of what it sends nothing else is read, and no picture that it
- * sends whole is kept.
+ * A search in a music app, for [words], with [heard] told what it said: its songs, those that can be played, as text; that it
+ * refused or can't look for anything; or that it has not answered in time. Of what it sends nothing else is read, and no picture
+ * that it sends whole is kept.
  */
 private class Seek(context: Context, app: PlayerApp, private val words: String, private val heard: (Heard?) -> Unit) : Link(context, app, LETS_IN + ANSWERS) {
     private var songs: List<Track>? = null
 
     override fun connected(browser: MediaBrowserCompat, handler: Handler) {
-        handler.postDelayed({ end(false) }, ANSWERS)
+        handler.postDelayed({ end(Ended.Late) }, ANSWERS)
         browser.search(
             words, null,
             object : MediaBrowserCompat.SearchCallback() {
                 override fun onSearchResult(query: String, extras: Bundle?, items: List<MediaBrowserCompat.MediaItem>) {
                     songs = items.asSequence().filter { it.isPlayable }.mapNotNull(::track).distinctBy { it.id }.take(SONGS).toList()
-                    end(true)
+                    end(Ended.Done)
                 }
 
-                override fun onError(query: String, extras: Bundle?) = end(false)
+                override fun onError(query: String, extras: Bundle?) = end(Ended.Refused)
             },
         )
     }
 
-    override fun ended(ok: Boolean?) = heard(if (ok == null) null else songs?.takeIf { ok }?.let { Heard.Songs(it) } ?: Heard.Refused)
+    override fun ended(how: Ended?) = heard(
+        when (how) {
+            null -> null
+            Ended.Done -> songs?.let { Heard.Songs(it) } ?: Heard.Refused
+            Ended.Refused -> Heard.Refused
+            Ended.Late -> Heard.Late
+        },
+    )
 }
 
 /** What is shown of a song that an app gives: its id as it is, to play it; the rest as one line of text each. */
@@ -160,23 +182,23 @@ private class Play(context: Context, app: PlayerApp, private val id: String, pri
     private var controller: MediaController? = null
     private val hears = object : MediaController.Callback() {
         override fun onPlaybackStateChanged(state: PlaybackState?) {
-            if (state?.state == PlaybackState.STATE_PLAYING) end(true)
+            if (state?.state == PlaybackState.STATE_PLAYING) end(Ended.Done)
         }
 
-        override fun onSessionDestroyed() = end(false)
+        override fun onSessionDestroyed() = end(Ended.Late)
     }
 
     override fun connected(browser: MediaBrowserCompat, handler: Handler) {
-        val token = browser.sessionToken.token as? MediaSession.Token ?: return end(false)
+        val token = browser.sessionToken.token as? MediaSession.Token ?: return end(Ended.Refused)
         controller = MediaController(context, token).also {
             it.registerCallback(hears, handler)
             it.transportControls.playFromMediaId(id, null)
         }
     }
 
-    override fun ended(ok: Boolean?) {
+    override fun ended(how: Ended?) {
         runCatching { controller?.unregisterCallback(hears) }
-        played(ok)
+        played(how?.let { it == Ended.Done })
     }
 }
 

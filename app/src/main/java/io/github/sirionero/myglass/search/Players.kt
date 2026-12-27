@@ -61,8 +61,25 @@ internal sealed interface Heard {
     /** Its [songs], the best first. None when it has nothing for those words. */
     class Songs(val songs: List<Track>) : Heard
 
-    /** It doesn't let myGlass look in it, can't look for anything, or has not answered in time. */
+    /** It doesn't let myGlass look in it, or can't look for anything. */
     data object Refused : Heard
+
+    /**
+     * It has not answered in time, or has gone while it was asked. That is no no: one may be slow once, as when its process begins
+     * cold, or when it asks a server of its own.
+     */
+    data object Late : Heard
+}
+
+/**
+ * The music apps that would not let themselves be searched, by their packages, once [app] has [heard] what it said: one that said
+ * no, or can't look for anything, is among them, and one that answered is not. One that has not answered in time is as it was: its
+ * name stays under what is typed, for a second touch.
+ */
+internal fun Set<String>.after(app: String, heard: Heard): Set<String> = when (heard) {
+    Heard.Refused -> this + app
+    is Heard.Songs -> this - app
+    Heard.Late, Heard.Asking -> this
 }
 
 /** What the music app [app] has said for [words], when it was [asked]: each time that it is asked is another. */

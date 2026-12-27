@@ -10489,6 +10489,7 @@ SONGS, NOT_A_SONG = ("Maestrale lento", "Libeccio piano", "Grecale fermo"), "Ven
 # Their ids, as the friend writes them when it is told to play one.
 PLAYED = "wind-1", "wind-2", "wind-3"
 IN_PLAYER, REFUSES_SAID = f"In {PLAYER_NAME}", "Non si lascia cercare"
+LATE_SAID = f"{PLAYER_NAME} non ha risposto in tempo"
 PLAYER_COPIED = "Era accesa nella copia: riaccendila qui"
 # What a music app receives: said once, under the title of the card; and with its switch, by its name, to who has the screen read.
 PLAYER_DETAIL = "Se nella ricerca tocchi il suo nome, un’app riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi."
@@ -10759,17 +10760,51 @@ def player_play():
     return "played, from the release; one that did not play opened its app, and with the search closed nothing opened"
 
 
+def player_late(typed, row, chip):
+    """A music app that never answers has said no no: an app may be slow once, as when its process begins cold. Its section says
+    that it did not answer in time, for these words; its name stays in the row, and a second touch there asks it again, in the
+    same place. The page says nothing of it."""
+    before = friend_heard()
+    ask_friend(typed, LATE_SAID, within=20)
+    opens_own = f"Apri {PLAYER_NAME} e cerca"
+    if find(REFUSES_SAID) or find(opens_own) or not find(chip):
+        raise Wrong(f"player-silent: the app did not answer in time, and the row has not its name to ask it again, or it is said not to let itself be searched. On the screen: {words()}")
+    picture("player-bad-player-silent")
+    asked, heading = len(heard_since(before)["asked"]), find(IN_PLAYER)
+    time.sleep(1)
+    for _ in range(2):
+        on(chip)()
+        if until(lambda: len(heard_since(before)["asked"]) > asked, 10):
+            break
+    else:
+        raise Wrong(f"player-silent: a second touch on its name did not ask the app again: {heard_since(before)}")
+    if not wait(LATE_SAID, within=15) or find(REFUSES_SAID) or not find(chip):
+        raise Wrong(f"player-silent: asked again, the app is not said to have not answered in time, or its name is not in the row. On the screen: {words()}")
+    if not heading or not find(IN_PLAYER) or max(abs(a - b) for a, b in zip(heading, find(IN_PLAYER))) > 2:
+        raise Wrong(f"player-silent: asked again, what it said is at {find(IN_PLAYER)} and was at {heading}")
+    where_to_look()
+    bring(PLAYER_NAME)
+    if find(REFUSES_SAID):
+        raise Wrong(f"player-silent: the app only did not answer in time, and the page says {REFUSES_SAID}")
+    picture("player-bad-player-silent-page")
+    page_shut(typed, row, chip)
+    return f"player-silent ({len(heard_since(before)['asked'])} searches)"
+
+
 def player_bad():
     """The ways in which a music app fails, one after the other: it answers with a song of a class that nobody here knows, never
     answers, or lets nobody in; it dies while its cover is read, or that is far too large. myGlass is the same process all the
-    time. Of the first three the section says that it does not let itself be searched, and so does the page; the row has then
-    the name of the app only to open its own search with the words, which it does; turned off and on, it is asked again. Of the
-    other two the songs are there, without the cover."""
+    time. Of the first and the third the section says that it does not let itself be searched, and so does the page; the row has
+    then the name of the app only to open its own search with the words, which it does; turned off and on, it is asked again.
+    One that never answers has said no no (player_late). Of the last two the songs are there, without the cover."""
     said = []
     for like, typed in BAD_WINDS.items():
         player_is(like)
         row, chip = send_to(typed)
         look_for(typed, row, chip)
+        if like == "player-silent":
+            said.append(player_late(typed, row, chip))
+            continue
         ask_friend(typed, REFUSES_SAID, within=20)
         opens_own = f"Apri {PLAYER_NAME} e cerca"
         if not wait(opens_own, within=10) or find(chip):
@@ -16871,7 +16906,7 @@ STEPS = [
     ("players-quiet", "nothing that was typed for the music apps, nor what they found, is in what myGlass wrote in the log, nor in its files", players_quiet),
     # Apart, as with the others it would take longer than a group is meant to.
     group("players-bad", OPENED, A_PLAYER_ON),
-    ("player-bad", "a music app that answers with what nobody knows, never answers or lets nobody in is said not to let itself be searched, there and on the page, and its own search opens with the words; one that dies while its cover is read, or has one far too large, has its songs without it; myGlass is there all the time", player_bad),
+    ("player-bad", "a music app that answers with what nobody knows or lets nobody in is said not to let itself be searched, there and on the page, and its own search opens with the words; one that never answers is said not to have answered in time, for those words, and its name stays for a second touch, which asks it again; one that dies while its cover is read, or has one far too large, has its songs without it; myGlass is there all the time", player_bad),
     ("players-bad-quiet", "nor is anything of that in the log, nor in the files", players_quiet),
     group("players-seen", OPENED, A_PLAYER_ON),
     ("players-themes", "pictures of the row that sends the words to a music app, of what it found and of its card on the page, light, dark, on white panels and with letters twice as large", players_themes),
