@@ -380,9 +380,6 @@ fun WelcomeScreen(settings: Settings, dark: Boolean, front: Front, parting: (Boo
 /** What the edge of a card has of the ink of the page. */
 private const val EDGE = 0.18f
 
-/** PROBE, to be taken out: what of a card is drawn, bit by bit, to find what is left on the graphics card. */
-internal var welcomeProbe = 0
-
 /** Centred, and in a colour that is read as it is drawn: while the page dissolves into another theme nothing is composed again. */
 @Composable
 private fun Words(text: String, style: TextStyle, colour: ColorProducer, modifier: Modifier = Modifier) = BasicText(
@@ -468,7 +465,7 @@ private fun WelcomeCard(
         if (!ready) return@LaunchedEffect
         leaving.whole[index] = true
         // The first picture of the first start waits for the one in the middle: that one, and those whole with it, are there in it.
-        if (leaving.painted && welcomeProbe and 32 == 0) seen.animateTo(1f, tween(Motion.OVER)) else seen.snapTo(1f)
+        if (leaving.painted) seen.animateTo(1f, tween(Motion.OVER)) else seen.snapTo(1f)
     }
     val layer = rememberGraphicsLayer()
     SideEffect { leaving.drawn[index] = layer }
@@ -488,10 +485,10 @@ private fun WelcomeCard(
             }
             .drawWithContent {
                 drawContent()
-                if (leaving.card != index && welcomeProbe and 1 == 0) drawEdge(round, edge(), 1.dp)
+                if (leaving.card != index) drawEdge(round, edge(), 1.dp)
             }
             // Cut to its rectangle, which costs nothing: its wallpaper has the shape of a phone already (HomeSketch).
-            .then(if (welcomeProbe and 4 == 0) Modifier.clipToBounds() else Modifier)
+            .clipToBounds()
             .drawWithContent {
                 layer.record { this@drawWithContent.drawContent() }
                 if (leaving.card != index) drawLayer(layer)
@@ -499,8 +496,7 @@ private fun WelcomeCard(
             .selectable(chosen, interactionSource = null, indication = null, enabled = enabled, role = Role.RadioButton, onClick = onClick)
             .semantics { contentDescription = said },
     ) {
-        if (welcomeProbe and 8 != 0) LaunchedEffect(Unit) { drawnWhole = true }
-        if (drawn != null && welcomeProbe and 8 == 0) {
+        if (drawn != null) {
             CompositionLocalProvider(LocalTheme provides drawn) {
                 // The one that grows has no corners of its own: it has those of its way (grow), from those of a phone to none.
                 HomeSketch(

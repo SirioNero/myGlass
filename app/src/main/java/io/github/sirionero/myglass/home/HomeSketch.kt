@@ -235,17 +235,13 @@ fun HomeSketch(
             Canvas(Modifier.size(small.screen)) {
                 val back = small.backdrop ?: return@Canvas
                 val curve = corners()
-                val probe = io.github.sirionero.myglass.ui.welcomeProbe
-                val clipped = curve > 0f && probe and 2 == 0
-                if (curve > 0f && probe and 16 == 0) {
+                if (curve > 0f) {
                     // Its shader lays the wallpaper over all of the drawing, as the glass reads it.
                     drawOutline(Squircle(curve.toDp()).createOutline(size, layoutDirection, this), ShaderBrush(back.sharpShader))
-                } else {
-                    drawImage(back.sharp.asImageBitmap(), dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()))
-                }
-                if (clipped) {
                     drawContext.canvas.save()
                     drawContext.canvas.clipPath(Path().apply { addRoundRect(RoundRect(size.toRect(), CornerRadius(curve * HOLDS))) })
+                } else {
+                    drawImage(back.sharp.asImageBitmap(), dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()))
                 }
                 val fit = fit(small.screen.width.value, small.screen.height.value, bars.first, bars.second, home.shape, minOf(iconSize(), most), letter * NAME_HIGH, dockNames)
                 val icon = fit.icon.dp.toPx()
@@ -393,7 +389,7 @@ fun HomeSketch(
                 docked.forEachIndexed { index, tile ->
                     thing(tile, Offset(left + gap * (index + 1) + wide * index, fit.dockTop.dp.toPx()), Size(wide, fit.dockH.dp.toPx()), dockNames, lies.ink, docked = true)
                 }
-                if (clipped) drawContext.canvas.restore()
+                if (curve > 0f) drawContext.canvas.restore()
             }
         }
     }

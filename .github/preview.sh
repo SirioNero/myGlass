@@ -481,17 +481,6 @@ welcomes() {
   other=$(adb shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME |
     grep -oE '^ *[A-Za-z0-9_.]+/' | tr -d ' /' | grep -vxE "$app|com.android.settings" | head -n 1)
   adb shell cmd role add-role-holder android.app.role.HOME $other 0; sleep 2
-  # PROBE, to be taken out: each way of drawing the cards in a process of its own, weighed after 8 seconds, and again 12
-  # seconds after the row of cards was moved a little and let go.
-  local probe
-  for probe in 0 1 2 4 3 7 16 32 8 0; do
-    adb shell am force-stop $app; sleep 2
-    show --es theme light --es screen welcome --ei probe $probe; sleep 8
-    weigh "probe $probe"
-    swipe 540 1150 470 1150 400; sleep 12
-    weigh "probe $probe after"
-  done
-  adb shell am force-stop $app; sleep 2
   # Laguna, chosen two seconds before, has its card after more than five: its icons of glass are made together with
   # those of its Home, which has just changed.
   for theme in light dark lagoon; do
