@@ -300,7 +300,7 @@ private fun Shelf(shelf: Gathered<AppEntry>, fit: ShelfFit, hands: Hands, openin
                 .size(fit.side)
                 .onPlaced { spot.there = it }
                 .then(away)
-                .glass(Pane.Card)
+                .glass(Pane.Shelf)
                 // The light draws the glass again, and not the icons on it.
                 .graphicsLayer { }
                 .then(if (opens) Modifier.pointerInput(shelf.gathering) { detectTapGestures(onLongPress = { open() }) } else Modifier),

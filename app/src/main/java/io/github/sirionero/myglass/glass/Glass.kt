@@ -88,6 +88,12 @@ data class Pane(
         /** How much a pane to read on covers, at the least. */
         const val READ = 0.78f
         val Card = Pane()
+
+        /**
+         * In the list of the apps: over it the wallpaper is blurred already, and a glass that let through some of it as it is,
+         * as those of the themes do, would have sharp lines in it that are nowhere around.
+         */
+        val Shelf = Pane(frost = 1f)
         val Bar = Pane(radius = 34.dp, bevel = 22.dp, bend = 36.dp)
         val Icon = Pane(radius = 17.dp, bevel = 9.dp, bend = 14.dp, lift = 12.dp, drop = 4.dp)
         val Pill = Pane(radius = 18.dp, bevel = 9.dp, bend = 16.dp, lift = 12.dp, drop = 4.dp)

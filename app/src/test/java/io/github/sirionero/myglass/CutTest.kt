@@ -116,6 +116,19 @@ class CutTest {
     }
 
     @Test
+    fun `a pane in the list of the apps lets nothing sharp through, and is that of the theme in all the rest`() {
+        fun numbers(look: GlassLook, pane: Pane) = Told().also { cutOf(phone, look, pane, 300f, 200f).send(it, null) }.holds
+        for (look in listOf(glass, night)) {
+            val (shelf, card) = numbers(look, Pane.Shelf) to numbers(look, Pane.Card)
+            assertEquals(1f, Float.fromBits(shelf.getValue("frost").single()), 0f)
+            assertEquals(card - "frost", shelf - "frost")
+            // Nor does the collection that opens, on all of its way to the panel, which is one to read on.
+            val panel = Pane.Card.copy(radius = 34.dp).toRead(look.cover)
+            for (step in 0..100) assertEquals(1f, Float.fromBits(numbers(look, Pane.Shelf.towards(panel, step / 100f, look)).getValue("frost").single()), 0f)
+        }
+    }
+
+    @Test
     fun `a sheet has a narrow edge, and the relief widens it up to the bevel of its pane`() {
         fun edge(relief: Float, pane: Pane = Pane.Card): Pair<Float, Float> {
             val told = Told().also { cutOf(Density(1f), glass.copy(relief = relief), pane, 600f, 400f).send(it, null) }.holds

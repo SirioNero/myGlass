@@ -298,7 +298,7 @@ private fun Panel(opening: Opening, panel: Rect) {
     Canvas(Modifier.fillMaxSize()) {
         val open = opening.open
         val now = between(opening.from, panel, open.coerceAtLeast(0f))
-        val pane = Pane.Card.towards(large, open.coerceIn(0f, 1f), glass)
+        val pane = Pane.Shelf.towards(large, open.coerceIn(0f, 1f), glass)
         drawIntoCanvas { painter.draw(it.nativeCanvas, this, backdrop, glass, light.value, pane, now.topLeft, now.topLeft, now.size) }
     }
 }
