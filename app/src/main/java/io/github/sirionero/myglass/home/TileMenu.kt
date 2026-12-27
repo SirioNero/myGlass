@@ -731,9 +731,6 @@ private fun MenuCard(
 /** How long, in milliseconds, a menu waits to know how many actions its app has. A phone says it in a few. */
 private const val ASKED = 200L
 
-/** How much there is to be seen between a menu and what it is of, in dp, over it as under it: as much for an icon as for a widget. */
-private const val SEEN_APART = 12f
-
 /** On which side of what it is of a menu came, once it has been laid out. */
 private class Side(var below: Boolean? = null)
 

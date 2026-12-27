@@ -69,12 +69,13 @@
     aggiunge chiedendolo va nel primo posto libero e non sposta niente, e si aggiunge anche a una Home bloccata
     ("Aggiungi alla Home" dall'elenco delle app e, per TalkBack, da un'azione; "Aggiungi" nel pannello di quello che
     chiede un'app, `PinActivity`).
-  - Dove sta il menu di un riquadro (`home/Beside.kt`, pura, con test in ogni misura della Home): 12 dp (`SEEN_APART` in
-    `home/TileMenu.kt`) da quello che se ne vede sopra la lastra, uguali sopra e sotto, per un'icona e per un widget (il
+  - Dove sta il menu di un riquadro (`home/Beside.kt`, pura, con test in ogni misura della Home): 12 dp (`SEEN_APART`, lì
+    anche lui) da quello che se ne vede sopra la lastra, uguali sopra e sotto, per un'icona e per un widget (il
     direttore artistico, 27 dicembre 2026: prima erano 4 sopra e da 18 a 36 sotto). Di un'icona o di una cartella è la copia
     sollevata, grande quanto diventa (`Motion.HELD`), e non il nome, che sta sotto la lastra; di un widget la sua lastra o il suo
-    posto. `beside` ne mette 6 (`MENU_APART`) da quello che riceve, e gli altri 6 sono già lì (`near` in `MenuCard`). Le icone
-    della riga dopo le copre da prima che comincino, e non ne resta fuori una striscia. Di quello che sta sulle
+    posto. `beside` ne mette 6 (`MENU_APART`) da quello che riceve, e gli altri 6 sono già lì (`near` in `MenuCard`): `BesideTest`
+    gli dà le stesse cose. Le icone della riga dopo le copre da prima che comincino, 10 dp prima al più vicino, e non ne resta
+    fuori una striscia. Di quello che sta sulle
     pagine non passa sopra il dock: se sotto non ci sta si apre sopra l'icona. Solo uno troppo lungo per tutti e due i lati ci
     passa, perché l'altra scelta è coprire quello che si tiene. Uno che finirebbe a filo del dock, o che lo toccherebbe di 1 dp al
     più, finisce 4 dp prima (`DOCK_APART`), più vicino a quello di cui è: due vetri attaccati, con un filo di luce solo,
