@@ -382,7 +382,16 @@ dial["parts"][0]["seconds"] = True
 two = [{"id": "dial", "widget": dial, "w": 2, "h": 2}, {"id": "month", "widget": month, "col": 2, "w": 2, "h": 2}]
 print(json.dumps({"home": home | {"tiles": two + [tile for tile in home["tiles"] if tile.get("app")]}, "photos": {"light": "one.png"}}))' "$before")"
   show --es theme light; shot turned-accent 4
-  chosen "$(python3 -c 'import json, sys; print(json.dumps({"home": json.loads(sys.argv[1])["home"], "photos": {}}))' "$before")"
+  # The same Home with the accent taken from its photo, as the drawing of the 0.8.0 has it (7-colore-della-foto.png): that is all its
+  # accent then, and of nothing that covers it. Over the photo darkened too, where the colour has back the light that the darkening
+  # took; and there being changed, where «Fine» is beside it in the accent of the theme.
+  chosen '{"tunings": {"light": {"accent": "photo"}}}'
+  show --es theme light; shot turned-photo 4
+  chosen '{"lays": {"one.png": {"dark": 0.3}}}'
+  show --es theme light; shot turned-photo-dark 4
+  show --es theme light --es screen edit; shot turned-photo-edit 3
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+  chosen "$(python3 -c 'import json, sys; saved = json.loads(sys.argv[1]); print(json.dumps({"home": saved["home"], "photos": {}, "lays": saved.get("lays", {}), "tunings": saved.get("tunings", {})}))' "$before")"
   # The same two over the wallpaper of the theme, with the widgets of the other apps and the choice of an app for a widget.
   for theme in dark paper; do
     show --es theme $theme --es screen gallery; shot gallery-$theme 4

@@ -65,7 +65,9 @@
   - `turned`: le Home girate `turned-*`, sotto Chiaro, Carta e Scuro: com'è, una cartella aperta, l'elenco, i risultati, la
     ricerca in focus, vuota e con qualcosa di trovato (`-focus` e `-focus-found`), e sotto Chiaro col menu di un'app
     (`-focus-menu`), la modifica, la pagina Widget e l'editor, e in `turned-lamp*` una notte con una lampada accesa proprio
-    dietro «Cerca»; un quadrante coi secondi e il mese, `turned-accent.png`; la pagina Widget e l'editor anche sullo sfondo di
+    dietro «Cerca»; un quadrante coi secondi e il mese, `turned-accent.png`, e la stessa Home col colore della foto scelto, com'è,
+    sopra la foto scurita e in modifica (`turned-photo`, `turned-photo-dark`, `turned-photo-edit`);
+    la pagina Widget e l'editor anche sullo sfondo di
     Scuro e di Carta, `gallery-*` e `editor-*`, e con l'ora scelta, `*-editor-part.png` e `editor-part-*.png`.
   - `veiled`: quelle col velo delle pagine, `veil-*`, Scuro e Monokai sopra la foto scura e Chiaro sopra una chiara con dentro
     un bosco scuro, `photo.py day`: com'è, una cartella aperta, l'elenco, i risultati, la ricerca in focus, la modifica. E
