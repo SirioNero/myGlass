@@ -104,6 +104,12 @@
 
     Le immagini non si riciclano (`recycle`), che farebbe cadere chi ne sta disegnando una: se ne vanno quando non le
     ha più nessuno.
+  - Il benvenuto ha tre sfondi in piccolo, uno per scheda e grandi quanto lei (`rememberSmall`: nell'emulatore 660×1470,
+    3,9 MB l'uno, con la loro copia sfocata), e icone da 40 dp, che nessuna Home ha: se ne vanno con lui (`Backdrop.free`,
+    e `MyGlass.spare` quando la pagina va, che le trova con `ofOtherSides`). Ogni scheda ha un livello suo
+    (`rememberGraphicsLayer`), da cui la Home in mezzo cresce andandosene: un elenco di cose da disegnare, non
+    un'immagine. Una scheda compare sbiadendo cosa per cosa (`ModulateAlpha`), senza un'immagine di sé. Lo guarda
+    `memory-welcome`.
   - Due `MainActivity` hanno ognuna il suo sfondo, ma insieme durano mezzo secondo: appena quella del tasto Home copre
     quella dell'icona, Android finisce la prima (`recent-task-trimmed` nel log: il suo task non è tra le app recenti;
     visto nell'emulatore con Android 15 e 17), e il suo sfondo se ne va con lei.
