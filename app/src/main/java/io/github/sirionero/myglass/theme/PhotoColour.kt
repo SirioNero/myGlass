@@ -27,14 +27,23 @@ private const val COLOURED = 16
 /** How many times the groups are made again at the most: they stop moving long before. */
 private const val ROUNDS = 30
 
+/** How much of its light a photo keeps at the least, darkened as much as the user can ([io.github.sirionero.myglass.glass.shade]). */
+private const val LEFT = 0.2f
+
 /**
  * The colour of a photo, from the [pixels] of a small copy of it: the most vivid of the six groups of colours that it is seen
  * in, of those that are at least a twentieth of it. Each group is the mean of the points nearer to it than to the others, and a
  * group is more vivid the farther its strongest part is from its weakest. The groups begin from the darkest of the photo to the
  * brightest, at even steps, so the same photo has the same colour every time. Null for a photo that has no colour: grey,
  * nearly black, white.
+ *
+ * @param darkened how much of its light the copy lost to the darkening that the user laid over the photo
+ *   ([io.github.sirionero.myglass.glass.shade]), which is given back to the colour found, up to 255. The darkening takes as much
+ *   from every part of every point, so the groups and the most vivid of them are those of the photo as it is, darker; but a light
+ *   colour made darker is a duller one, and made light again to be read on the Home it would stay dull, nearly a grey. So a photo
+ *   has the same colour, or none, however dark the user wants it.
  */
-fun photoColour(pixels: IntArray): Int? {
+fun photoColour(pixels: IntArray, darkened: Float = 0f): Int? {
     val count = pixels.size
     if (count == 0) return null
     val red = FloatArray(count) { (pixels[it] shr 16 and 0xFF).toFloat() }
@@ -79,7 +88,8 @@ fun photoColour(pixels: IntArray): Int? {
         for (group in 0 until groups) if (many[group] > 0) for (part in 0..2) middles[group][part] = sums[group][part] / many[group]
         if (!moved) break
     }
-    val colours = (0 until groups).filter { many[it] >= SHARE * count }.map { group -> middles[group].map { it.roundToInt().coerceIn(0, 255) } }
+    val back = 1f / (1f - darkened).coerceIn(LEFT, 1f)
+    val colours = (0 until groups).filter { many[it] >= SHARE * count }.map { group -> middles[group].map { (it * back).roundToInt().coerceIn(0, 255) } }
     val most = colours.maxByOrNull { it.max() - it.min() } ?: return null
     if (most.max() - most.min() < COLOURED) return null
     return (0xFF shl 24) or (most[0] shl 16) or (most[1] shl 8) or most[2]

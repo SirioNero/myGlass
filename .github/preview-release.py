@@ -617,7 +617,9 @@ def welcome_panes():
     on_home = {name: edge_of(box) for name, box in boxes.items()}
     picture("welcome-panes-home")
     try:
-        start_with({**first, "welcome": True})
+        # Ended in front, the Home is started again by Android itself, and a Home button after that would close the welcome.
+        old = running()
+        start_with({**first, "welcome": True}, lambda: until(lambda: running() not in ("", old), 15) or touch("keyevent", "KEYCODE_HOME"))
         welcome("Asked for again")
         card = find(CARDS[2])
         if middle_card() != CARDS[2] or not card:
@@ -8803,7 +8805,9 @@ def some_events():
     now, midnight, zone = emulator_day()
     MADE_ON[:] = midnight, calendar
     hour, day = 3600, 86400
-    said = [an_event(COFFEE, now - hour // 2, now + hour + hour // 4, COFFEE_AT),
+    # Over before midnight, however late it is: one that goes on past it is of tomorrow too, and came there before the dentist.
+    over = min(now + hour + hour // 4, midnight + day - 60)
+    said = [an_event(COFFEE, now - hour // 2, over, COFFEE_AT),
             an_event(DENTIST, midnight + day + 12 * hour + hour // 2, midnight + day + 13 * hour, DENTIST_AT),
             an_event(EVE, midnight + day + 20 * hour + hour // 2, midnight + day + 23 * hour, EVE_AT),
             an_event(DENTIST, midnight - 40 * day + 18 * hour, midnight - 40 * day + 18 * hour + hour // 2),
@@ -9235,7 +9239,9 @@ def agenda_ready():
         return
     now, midnight, zone = emulator_day()
     hour, day = 3600, 86400
-    said_ = [an_event(BRUNA, now - hour // 3, now + hour + hour // 6), an_event(OTTAVIA, midnight + day + 13 * hour, midnight + day + 14 * hour + hour // 2),
+    # The breakfast is over before midnight, however late it is, as the coffee of the search (some_events).
+    over = min(now + hour + hour // 6, midnight + day - 60)
+    said_ = [an_event(BRUNA, now - hour // 3, over), an_event(OTTAVIA, midnight + day + 13 * hour, midnight + day + 14 * hour + hour // 2),
              an_event(UGO, midnight + zone + 2 * day, 0, days=1)]
     have = adb("shell", f"content query --uri {EVENTS} --projection title")
     missing = [title for title in (BRUNA, OTTAVIA, UGO) if f"title={title}" not in have]
@@ -10581,6 +10587,42 @@ def ask_friend(typed, *then, within=15):
         raise Wrong(f"the music app is on, and the row has not its name for {typed}. On the screen: {words()}")
     time.sleep(1)
     go(on(chip), *then, fault=Wrong, within=within)
+
+
+# The row at the end of the results that offers the music apps, with what it says under it; and the X of an offer.
+PLAYERS_OFFER, PLAYERS_WHERE, NO_OFFER = "Cerca anche nelle app di musica", "Le scegli nella pagina Ricerca", "Non proporlo più"
+
+
+def player_offer():
+    """While no music app is on, the results offer them, last of the places and only where those leave room: here all of those
+    were said no to. A touch opens the page of the search with the music apps in sight, and the app is not turned on, nor asked
+    anything, nor even connected to. The X has them offered no more, as a place."""
+    first = chosen()
+    looks_in(quiet=["House", "People", "Files", "Sms", "Notices", "Events"])
+    before = friend_heard()
+    look_for(WIND, on_web(WIND), PLAYERS_OFFER, PLAYERS_WHERE)
+    picture("player-offer-found")
+    go(on(PLAYERS_OFFER), PLAYERS_CARD, fault=Wrong)
+    # With no finger on the page: the card is far down it.
+    hidden = [text for text in (PLAYERS_CARD, PLAYER_NAME) if not find(text) or find(text)[1] < ui.BAR or find(text)[3] > BAR]
+    if hidden:
+        raise Wrong(f"opened from the results, the page does not have in sight {', '.join(hidden)}. On the screen: {words()}")
+    picture("player-offer-page")
+    if turned_on(PLAYER_NAME) or players_chosen() or players_granted():
+        raise Wrong(f"the music apps were only offered, and the friend is on: chosen in {players_chosen()}, allowed in {players_granted()}")
+    more = heard_since(before)
+    if any(more.values()):
+        raise Wrong(f"the music apps were only offered, and myGlass did this with the friend: {more}")
+    page_shut(WIND, PLAYERS_OFFER)
+    for _ in range(2):
+        on(NO_OFFER)()
+        if on_screen(lambda: not find(PLAYERS_OFFER), 10):
+            break
+    else:
+        raise Wrong(f"its X was touched, and the results still offer the music apps. On the screen: {words()}")
+    if not until(lambda: "Players" in chosen().get("quiet", []), 8):
+        raise Wrong(f"its X was touched, and what is saved is {chosen()}")
+    looks_in(**first)
 
 
 def player_off():
@@ -14502,10 +14544,10 @@ def space_pin_letters():
     the field a caret, as in space_pin: with Android 17 it blinked over the list, and uiautomator never found the screen at
     rest; with Android 15 the keyboard came with it, over the space (27 December 2026). The first letter that a finger touches
     at the edge of the list sends both away (Index, in AToZ.kt): here the one over the first letter, where the pane begins and
-    the keyboard does not move it, which takes the list to its top; then the list goes to its end again, as in space_pin after
-    the way back, which here would bring the collections. A finger that begins to scroll the list, as in to_letters, began on
-    a row here, at the end of the list: with Android 15 it held the clock, whose menu opened, and with Android 17 Settings was
-    in front after it."""
+    the keyboard does not move it, which takes the list to its top; then, with the pane as high as before, the one under the
+    last letter takes it to its end again, where the space is. The way back, as in space_pin, would bring the collections
+    here. A finger that begins to scroll the list, as in to_letters, began on a row here, at the end of the list: with Android
+    15 it held the clock, whose menu opened, and with Android 17 Settings was in front after it."""
     first, pane = settings(), []
     start_with({**first, "collections": True})
 
@@ -14550,9 +14592,9 @@ def space_pin_letters():
         time.sleep(4)
         if not until(lambda: front() == APP, 10):
             raise Wrong(f"after the PIN, asked by {page} from the list from A to Z, in front there is {front()}, and not myGlass")
-        x, y = pane[2] - dp(TO_LETTERS), pane[1] + dp(22)
+        x, top, bottom = pane[2] - dp(TO_LETTERS), pane[1] + dp(22), pane[3] - dp(22)
         for _ in range(2):
-            touch("swipe", x, y, x, y, 60)
+            touch("swipe", x, top, x, top, 60)
             if not until(lambda: not writing(), 10):
                 raise Wrong(f"after the PIN, asked by {page} from the list from A to Z, a finger on the first letter at its edge, and the keyboard stayed")
             # A screen that can't be read still has a caret, which came after the finger.
@@ -14560,7 +14602,9 @@ def space_pin_letters():
                 break
         else:
             unread(f"after the PIN, asked by {page} from the list from A to Z, and twice a finger on the first letter at its edge")
-        to_the_end()
+        # The keyboard that goes leaves the pane as high as it was a moment later.
+        time.sleep(1)
+        touch("swipe", x, bottom, x, bottom, 60)
         shown = on_screen(in_sight, 20)
         picture("space-pin-letters-opened")
         if not shown:
@@ -16809,6 +16853,7 @@ STEPS = [
     ("house-people-quiet", "nor is anything of the house there after its people, nor where one of them is", house_quiet),
     # The music apps that let somebody look for something in them: here the friend is one, and the only one.
     group("players", OPENED, A_PLAYER),
+    ("player-offer", "while none is on, the results offer the music apps last, where the places before leave room; a touch opens the page with them in sight, and the app is not turned on, asked, or even connected to; the X has them offered no more", player_offer),
     ("player-off", "a music app that lets itself be searched is on the page of the search, off, and what it would receive is said once, and with its switch to who has the screen read; Bluetooth, which can't be opened, is not there; while it is off nothing of it is under the results, and myGlass does not even connect to it", player_off),
     ("player-ask", "turned on there with a finger, its name is in the one row that sends the words, and it is asked nothing until that is touched; a touch asks it once, and its songs come under all the rest with its own cover, moving nothing; again, and in the same place; a letter more, and they go", player_ask),
     ("player-play", "a touch on a song has the app play it, from the APK of the release, and myGlass stays in front; one that does not play in four seconds opens the app while its row is in sight, and with the search closed nothing opens", player_play),

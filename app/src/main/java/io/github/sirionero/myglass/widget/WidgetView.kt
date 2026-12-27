@@ -252,11 +252,15 @@ internal fun DrawScope.drawWidget(
 ) {
     val layered by lazy(LazyThreadSafetyMode.NONE) { spec.parts.layered() }
     val tile = spec.base.tileOn(theme, stand)
-    val icons = if (stand.ofHome(spec.base)) theme.home.icons else theme
+    // On a Home with no veil a pane of the glass of the theme is of the glass of the Home, which the accent of its photo was told for.
+    val lit = theme.veils == null && theme.litBy != null && stand.themed(spec.base)
+    val icons = if (stand.ofHome(spec.base) || lit) theme.home.icons else theme
 
     /** What the Home says of the colour of this [name] in the part that is there, which it has [given]: or nothing, and it is that of the theme. */
     fun told(at: Int, name: String, given: Int?): Color = when {
         given != null -> Color(given)
+        // On that pane what is in the accent has the one of the Home until the Home says what is read there, and the ink is the theme's.
+        lit && at !in layered && name == "accent" && stand.colours.isEmpty() && spec.parts[at].kind != PartKind.Pane -> theme.home.accent
         !stand.ofHome(spec.base) || at in layered -> Color.Unspecified
         // Right on the wallpaper, or on the veil of the Home, it is written like the names of the apps until the Home says
         // what is read there, and what is in the accent has that of the Home.
@@ -284,8 +288,9 @@ internal fun DrawScope.drawWidget(
         }
         val told = told(at, part.colour, given)
         // The middle of a dial, with its second hand, and the disc of today in a month are in the accent with nothing in the file that
-        // says so: on a turned Home, or on one with the accent of its photo, it is that of the Home, as for the parts whose file names it.
-        val accents = if ((theme.veils?.turned == true || theme.litBy != null) && stand.ofHome(spec.base) && at !in layered) theme.home else theme
+        // says so: on a turned Home, or on one with the accent of its photo, it is that of the Home, as for the parts whose file names it;
+        // where that has no veil, on a pane of the glass of the theme too.
+        val accents = if (((theme.veils?.turned == true || theme.litBy != null) && stand.ofHome(spec.base) || lit) && at !in layered) theme.home else theme
         drawPart(part, live, theme, measurer, pictures, shape, painter, backdrop, light, origin, told, tile, icons, accents)
     }
 }
