@@ -111,7 +111,8 @@
     le ridà quando i conti cambiano, senza ricomporre).
   - Le notifiche sono quelle della ricerca, con lo stesso accesso, e la scelta lo chiede come il resto dell'app (`dotsLine` e
     `refusedHere` in `ui/DotsLines.kt`, pure, con `DotsLineTest`): senza, sotto «Nessuno» una riga dice prima dove si dà e cosa
-    ne fa myGlass (`dots_allow`); «Pallino» o «Numero» aprono la pagina di Android, e finché manca c'è una riga sola, la frase
+    ne fa myGlass (`dots_allow`, le ultime due parole legate da `\u00A0` come in `playing_refused`, perché sull'ultima riga
+    non ne resti una sola); «Pallino» o «Numero» aprono la pagina di Android, e finché manca c'è una riga sola, la frase
     dei due widget (`playing_refused`), che si tocca tutta da 48 dp (`finger`) e la riapre. Cosa fare se Android ha detto di no
     da sé (`search_stuck`, con «Apri» per la pagina dell'app) c'è solo dopo un no detto da qui: quella pagina aperta da qui, e
     lasciata senza l'accesso. Non quando Android se lo riprende, né quando una copia porta «Numero». Con l'accesso, una riga al

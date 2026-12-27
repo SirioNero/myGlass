@@ -632,7 +632,7 @@
     <string name="dots_none">Nessuno</string>
     <string name="dots_dot">Pallino</string>
     <string name="dots_number">Numero</string>
-    <string name="dots_allow">Lo permetti nella pagina di Android: myGlass le conta e basta</string>
+    <string name="dots_allow">Lo permetti nella pagina di Android: myGlass le conta e\u00A0basta.</string>
     <string name="dots_android_off">Android ha spento i pallini.</string>
     <string name="dots_android_too">I pallini seguono anche le impostazioni di Android.</string>
     <plurals name="dots_said">

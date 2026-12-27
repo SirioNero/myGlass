@@ -40,7 +40,10 @@
     che ha le icone di vetro (`collections-menu-*.png`, `collection-menu-*.png`).
   - `look`: le scelte di Aspetto sotto Carta, Scuro e Ambra, con le foto che disegna `.github/photo.py`; la Home di
     Chiaro sopra quella foto, com'è e scurita, e quella di Scuro sopra la foto scurita, dove la lastra che arriva è il velo
-    con le scritte bianche; con "Segui il telefono" e quella stessa foto, tre foto subito dopo che Android va scuro e tre dopo
+    con le scritte bianche; col colore della foto scelto, con la Torcia e il giorno su una lastra messa dal menu, Scuro sopra la
+    foto scurita come per Carta, dove il vetro del tema si legge e non c'è velo (`laid-home-dark-photo`), e Chiaro sopra la foto
+    com'è, girata, come nel bozzetto della 0.8.0 (`laid-home-light-photo`, accanto a `laid-home-light`);
+    con "Segui il telefono" e quella stessa foto, tre foto subito dopo che Android va scuro e tre dopo
     che torna chiaro, `follow-*`, solo da guardare; "Regola" con Chiaro sopra la foto scura, `laid-light-dark.png`; la
     forma scelta per le icone anche nella ricerca; "Regola", la Home in modifica e Aspetto coi caratteri più grandi che ci
     siano: `laid-large.png`, `edit-large.png`, `look-large.png`, e il gruppo "Sfondo", `look-large-wallpaper.png`. «Offri un
@@ -62,7 +65,9 @@
   - `turned`: le Home girate `turned-*`, sotto Chiaro, Carta e Scuro: com'è, una cartella aperta, l'elenco, i risultati, la
     ricerca in focus, vuota e con qualcosa di trovato (`-focus` e `-focus-found`), e sotto Chiaro col menu di un'app
     (`-focus-menu`), la modifica, la pagina Widget e l'editor, e in `turned-lamp*` una notte con una lampada accesa proprio
-    dietro «Cerca»; un quadrante coi secondi e il mese, `turned-accent.png`; la pagina Widget e l'editor anche sullo sfondo di
+    dietro «Cerca»; un quadrante coi secondi e il mese, `turned-accent.png`, e la stessa Home col colore della foto scelto, com'è,
+    sopra la foto scurita e in modifica (`turned-photo`, `turned-photo-dark`, `turned-photo-edit`);
+    la pagina Widget e l'editor anche sullo sfondo di
     Scuro e di Carta, `gallery-*` e `editor-*`, e con l'ora scelta, `*-editor-part.png` e `editor-part-*.png`.
   - `veiled`: quelle col velo delle pagine, `veil-*`, Scuro e Monokai sopra la foto scura e Chiaro sopra una chiara con dentro
     un bosco scuro, `photo.py day`: com'è, una cartella aperta, l'elenco, i risultati, la ricerca in focus, la modifica. E

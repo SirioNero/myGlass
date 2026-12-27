@@ -353,7 +353,11 @@
     ci vive. La ricerca è com'era: la cucina è una riga per ogni cosa, col suo tasto, e niente plancia; Ginevra è solo un
     contatto, e la casa non c'è fino in fondo alla pagina (`somewhere`); mai una chiamata `lights`), `house-people-quiet` (come `house-quiet`, dopo le persone, e nemmeno dov'è una di
     loro).
-  - `players`, con l'amica app di musica e spenta (`player_is`): `player-off` (la pagina "Ricerca" ha «Dentro le app di
+  - `players`, con l'amica app di musica e spenta (`player_is`): `player-offer` (con tutti gli altri posti tra quelli da non
+    proporre, per ultima nei risultati c'è «Cerca anche nelle app di musica», foto `player-offer-found`; un tocco apre la pagina
+    "Ricerca" con «Dentro le app di musica» e l'amica in vista senza che un dito la scorra, foto `player-offer-page`, e l'amica
+    resta spenta, senza domande né collegamenti; la X la toglie, con `Players` tra i posti da non proporre; poi `search.json`
+    torna com'era), `player-off` (la pagina "Ricerca" ha «Dentro le app di
     musica», con l'amica spenta; cosa riceverebbe un'app è scritto una volta, sotto il titolo, e il suo interruttore lo dice
     col suo nome a chi si fa leggere lo schermo (`PLAYER_HEARD`); il Bluetooth, che non si apre, non c'è; nei risultati niente
     di lei, e lei non riceve nemmeno un collegamento),
@@ -656,10 +660,10 @@
     senza PIN, e l'elenco va con lui finché l'orologio è in vista sotto il suo nome (`space-letters-opened.png`); poi col PIN,
     e scritto quello l'elenco è ancora dalla A alla Z, con lo spazio aperto in fondo (`space-pin-letters-opened.png`). Lì il
     cursore, e con Android 15 la tastiera venuta con lui, li manda via un dito sulle lettere al bordo, sopra la prima, dove il
-    riquadro comincia e la tastiera non lo sposta (come fa la prima lettera toccata: `Index`); poi l'elenco torna in fondo. Un
-    dito che comincia a scorrere l'elenco, come dopo il campo, lì cominciava su una riga: con Android 15 ha tenuto l'orologio
-    e se ne è aperto il menu, con la 17 dopo c'erano le Impostazioni. E chiesto dalla riga che il suo nome trova nella ricerca
-    (`space-pin-search`: la ricerca resta con le sue parole, che trovano l'orologio).
+    riquadro comincia e la tastiera non lo sposta (come fa la prima lettera toccata: `Index`); poi un dito sotto l'ultima
+    riporta l'elenco in fondo. Un dito che comincia a scorrere l'elenco, come dopo il campo, lì cominciava su una riga: con
+    Android 15 ha tenuto l'orologio e se ne è aperto il menu, con la 17 dopo c'erano le Impostazioni. E chiesto dalla riga che
+    il suo nome trova nella ricerca (`space-pin-search`: la ricerca resta con le sue parole, che trovano l'orologio).
   - `collections`, l'elenco in raccolte (con le app dell'emulatore): `collections-off` (su un telefono nuovo «Raggruppa in
     raccolte» è spento, nel blocco «Elenco delle app», e l'elenco è com'era), `collections-on` (acceso si salva, e con le
     quattro app più aperte l'elenco è in raccolte: «Più usate» per prima con quattro app, Telefono, Messaggi e Contatti in
