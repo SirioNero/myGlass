@@ -1,0 +1,15 @@
+space
+     83 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     14 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     14 s  before its checks, a private space is made from the shell, with the clock of the emulator in it, and started
+     36 s  space-list
+     35 s  space-menu
+     37 s  space-lock
+     37 s  space-unlock
+    108 s  space-collections
+    100 s  space-search
+      4 s  space-hidden
+     50 s  space-kept
+      3 s  the logs, at the end
+    465 s  all of space: 735 s before the 1200 s after which no other check starts
