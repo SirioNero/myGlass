@@ -280,6 +280,12 @@ private fun LookPage(settings: Settings, dark: Boolean, front: Front, licenses: 
         }
     }
 
+    Block(stringResource(R.string.app_list)) {
+        SwitchLine(stringResource(R.string.collections), stringResource(R.string.collections_detail), settings.collections) { on ->
+            store.change { it.copy(collections = on) }
+        }
+    }
+
     GridFold(settings, front)
 
     Block(stringResource(R.string.accent)) {

@@ -118,18 +118,19 @@ private val NARROW = 300.dp
  * The private space at the end of the list of the apps, after all the others: a glass of the Home, as wide as the field, with
  * its name and what can be done with it. Closed it is a row, whose button asks Android to open it; open, its apps are in it,
  * in the columns of those over it ([cols], [gap] between the rows), each as [app] shows one of them. Nothing at all where
- * there is none, or where Android says that closed it is not to be seen: then the search finds it by its name.
+ * there is none, or where Android says that closed it is not to be seen: then the search finds it by its name. Its glass
+ * goes [past] the columns on each side: under collections, which are as wide as the field already, it goes no farther.
  */
-internal fun LazyGridScope.privateSpace(space: PrivateSpace, cols: Int, gap: Dp, app: @Composable (AppEntry) -> Unit) {
+internal fun LazyGridScope.privateSpace(space: PrivateSpace, cols: Int, gap: Dp, past: Dp = WIDER, app: @Composable (AppEntry) -> Unit) {
     if (space == PrivateSpace.None || space is PrivateSpace.Closed && space.hidden) return
-    item(SPACE, span = { GridItemSpan(maxLineSpan) }, contentType = SPACE) { SpaceGlass(space, cols, gap, app) }
+    item(SPACE, span = { GridItemSpan(maxLineSpan) }, contentType = SPACE) { SpaceGlass(space, cols, gap, past, app) }
 }
 
 /** The apps of a space that is open, or is closing: not a state, as nobody is to be told when they go. */
 private class Kept(var apps: List<AppEntry> = emptyList())
 
 @Composable
-private fun SpaceGlass(space: PrivateSpace, cols: Int, gap: Dp, app: @Composable (AppEntry) -> Unit) {
+private fun SpaceGlass(space: PrivateSpace, cols: Int, gap: Dp, past: Dp, app: @Composable (AppEntry) -> Unit) {
     val open = space as? PrivateSpace.Open
     // What it had is there for as long as it goes, and then nothing of it is.
     val kept = remember { Kept() }
@@ -138,10 +139,10 @@ private fun SpaceGlass(space: PrivateSpace, cols: Int, gap: Dp, app: @Composable
         Modifier
             .padding(top = OVER)
             .layout { measurable, constraints ->
-                val past = WIDER.roundToPx()
-                val wide = constraints.maxWidth + 2 * past
+                val beyond = past.roundToPx()
+                val wide = constraints.maxWidth + 2 * beyond
                 val glass = measurable.measure(constraints.copy(minWidth = wide, maxWidth = wide))
-                layout(constraints.maxWidth, glass.height) { glass.place(-past, 0) }
+                layout(constraints.maxWidth, glass.height) { glass.place(-beyond, 0) }
             }
             .glass()
             // What is written on it has a layer of its own: the light redraws the glass, and not the words.

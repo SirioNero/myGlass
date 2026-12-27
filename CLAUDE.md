@@ -151,7 +151,10 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     un disegno che una scorciatoia non ha
     più (`ofOldPins`): a ogni apertura del menu di un'app le sue azioni sono bozze
     nuove, due icone per ognuna, e quelle del menu di prima non le chiede più nessuno. Le immagini delle cartelle chiuse
-    vanno con le loro icone (`spareMinis`).
+    vanno con le loro icone (`spareMinis`), e così quelle delle icone piccole delle raccolte (`spareShelves`; la regola,
+    `spared`, è pura, con test). Le icone grandi delle raccolte e quelle di una raccolta aperta sono le immagini
+    dell'elenco, alla misura della Home e con lo stesso nome (`on light` o `on dark` compreso), ingrandite dove la raccolta
+    le vuole più grandi: niente disegnato due volte.
   - Le icone hanno una forma alla volta, quella scelta (`Shaped.icon`): scelta un'altra, anche quella di partenza, alla
     prima icona chiesta se ne vanno quelle che con lei nessuno chiede più (`ofOtherShapes`, accanto alle altre), e solo
     quelle: sul vetro cerchio, goccia ed esagono sono lo stesso cerchio, e dall'una all'altra le icone restano. Con un tema
@@ -619,7 +622,11 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     copia nello stesso fotogramma. Quanto c'è di ognuno lo dice `Growth` (in `home/HomeState.kt`, con test), letto solo dove
     si disegna; la scelta della cartella viene al posto del menu e li trova dove erano (`Growth.after`). Un'app dello spazio
     privato tenuta sul suo vetro, in fondo all'elenco, ha la copia piatta e senza distintivo, com'è lì: il vetro dice già di
-    chi è (`AppEntry.secret` e `Menu.field`; trovata dalla ricerca ha il distintivo, come lì).
+    chi è (`AppEntry.secret` e `Menu.field`; trovata dalla ricerca ha il distintivo, come lì). Così un'app tenuta sul vetro
+    di una raccolta (`Menu.glass`), in ogni tema, anche con le icone di vetro: la copia sale dal posto e dalla misura vera
+    della sua icona, anche dove l'elenco la taglia (`Hands.ask` con `picture`). In una raccolta aperta è come in una
+    cartella aperta (`Origin.In`, e la raccolta dice a `Hands.opened` dov'è): il menu sta sulle colonne del pannello, e la
+    copia è piatta e tagliata dove finiscono le app in vista.
   - Di un widget, che è vivo e non si disegna due volte, non c'è copia: la lastra ha un buco grande quanto il suo posto,
     quattro rettangoli attorno, mai una forma sola grande quanto lo schermo con dentro un buco, di cui la scheda grafica
     farebbe prima un'immagine. Nel buco la stessa lastra sta sotto le pagine (`UnderMenu`): resta acceso quello che il widget
@@ -922,6 +929,29 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   Home», le loro azioni senza icona e senza poterle portare: `Pins.drafts`), né tra i widget (`Guests.profiles`), né in una
   copia rimessa (`BackupCard.here`, `forTheHome`); nel log non hanno nome, e chiuso lo spazio i loro disegni si buttano. Le
   sue notifiche si trovano solo mentre è aperto, finché Android le porta, come le altre: in memoria, mai in un file.
+- Le raccolte (0.7, `apps/Gatherings.kt` puro con test, `home/Collections.kt`, `home/OpenCollection.kt`, `home/AToZ.kt`):
+  con «Raggruppa in raccolte» (Aspetto, blocco «Elenco delle app», `Settings.collections`, spento di partenza: spento,
+  l'elenco è com'era) le app dell'elenco sono in raccolte su vetro, quadrate, due per fila (le colonne della Home diviso 2,
+  almeno 2), a filo del campo, col nome sotto come i nomi della Home. «Più usate» (le quattro più aperte, da
+  `opened.json`: senza aperture non c'è, e non si apre), «Nuove» (installate da chi ha il telefono da meno di 30 giorni, la
+  più nuova prima; mai quelle venute col telefono), poi per tipo (`Gathering`: chiamate e messaggi, social, foto e video,
+  musica, mappe, letture, lavoro, sicurezza, salute, giochi, strumenti, altre), dalle risposte agli intent (`Kinds`) e dalle
+  categorie di F-Droid (`fdroid.tsv`, coi nomi inglesi): un'app in una sola, la prima della tabella, i giochi prima di
+  tutto, l'app delle Impostazioni negli strumenti. Le raccolte vanno per aperture, con l'ordine della tabella a parità, e
+  «Altre» per ultima; l'ordine si rifà solo a elenco chiuso, mai mentre lo si guarda (subito solo se cambiano le app).
+  Dentro, le app più aperte prima. Fino a quattro app sono tutte grandi; con di più le prime tre sono grandi e le quattro
+  dopo piccole nell'ultimo posto, in un'immagine sola fatta fuori dal main thread, che apre la raccolta come il vetro
+  tenuto premuto. Le grandi sono le immagini dell'elenco (ingrandite dove la raccolta vuole icone più grandi, `ShelfFit`) e
+  si toccano e tengono come nell'elenco, col menu sollevato dal loro posto (vedi il menu). Aperta è il pannello di una
+  cartella (`Grid.openedOf`, `Motion.Unfold`) sopra l'elenco scurito: il vetro cresce dal riquadro, anche da dove l'elenco
+  lo taglia, le icone escono dal loro posto e i nomi arrivano da metà strada; il riquadro e il suo nome intanto non ci sono;
+  se le file non ci stanno scorre; si chiude con un tocco fuori o con Indietro, e torna nel suo riquadro. Toccato il campo, a campo vuoto c'è l'elenco dalla A alla Z sul vetro dei risultati (righe di 56 dp, lettere
+  come intestazioni, lo spazio privato in fondo) con l'indice delle lettere sul bordo: solo quelle che hanno app, più «#»,
+  una sì e una no con «•» dove a 16 dp non ci stanno; un dito lì salta di lettera in lettera, con un colpo leggero. Chi lo
+  scorre, o tocca l'indice, guarda e non scrive: la tastiera va via col cursore, come nel resto di myGlass, e l'elenco
+  dalla A alla Z resta (ha uno stato suo, non il cursore). Scrivendo è la ricerca di sempre. Indietro a campo vuoto riporta
+  alle raccolte, anche quando è la tastiera a prenderlo; dalle raccolte chiude l'elenco. Lo spazio privato è in fondo alle
+  raccolte, largo come loro.
 - Da Android 16 una Home senza i permessi di sistema non sceglie l'animazione con cui si apre un'app: quella chiesta
   con `ActivityOptions` vale per un'activity che si apre dentro un task; un'app che parte dalla Home è un task, e a
   un task Android la dà solo con `START_TASKS_FROM_RECENTS` (`shouldApplyAnimOptionsToTask` in `Transition.java`:
@@ -1456,8 +1486,8 @@ Difetti noti:
   - Si lancia con `gh api -X POST repos/SirioNero/myGlass/actions/workflows/preview.yml/dispatches -f ref=<ramo>`; per
     i controlli sull'APK della release si aggiunge `-f 'inputs[variant]=release'`, e per un gruppo solo anche
     `-f 'inputs[only]=guests'` (più di uno: `'inputs[only]=start phone'`; senza `only`, tutti tranne quelli che scaricano
-    qualcosa, le app vere (`apps…`) e un browser (`browser`), che partono solo col loro nome: `BY_NAME` in
-    `preview-release.py`). Un nome che non c'è ferma la corsa subito, e dice quali ci sono.
+    qualcosa, le app vere (`apps…`) e un browser (`browser`), e `memory-collections`, che partono solo col loro nome:
+    `BY_NAME` in `preview-release.py`). Un nome che non c'è ferma la corsa subito, e dice quali ci sono.
   - Le foto del debug sono in sette gruppi, che `only` prende allo stesso modo (`look`, `phone` e `web` ci sono anche nella
     release: senza `variant` sono le foto). Ognuno comincia da myGlass appena installata:
     - `themes`: la pagina della prima volta, la Home di ogni tema e, di quelli dopo i primi tre, elenco, ricerca (di Carta è
@@ -1468,6 +1498,11 @@ Difetti noti:
       ognuna anche la strada, sotto un dito fermo (`focus-*-half-1…3.png`); quella in giù è con qualcosa di scritto
       (`search-away-*.png`). Prima, lo spazio privato fatto dalla shell, in fondo all'elenco, aperto, bloccato e riaperto
       sotto Scuro e Chiaro, e il suo orologio trovato dalla ricerca accanto a quello del telefono (`space-*.png`); poi va via.
+      Alla fine le raccolte, sotto Scuro e Chiaro: in cima e in fondo (`collections-*.png`), «Chiamate e messaggi» aperta
+      tenendo il suo vetro dove sarebbe la quarta app e richiusa con Indietro (`collection-*.png`), poi l'elenco dalla A alla
+      Z dal campo, scorso, toccato in fondo alle lettere, di nuovo alle raccolte con Indietro e con «se» scritto
+      (`a-to-z-*.png`). Col menu di Orologio tenuto su una raccolta e di Contatti nella raccolta aperta, anche sotto Laguna,
+      che ha le icone di vetro (`collections-menu-*.png`, `collection-menu-*.png`).
     - `look`: le scelte di Aspetto sotto Carta, Scuro e Ambra, con le foto che disegna `.github/photo.py`; la Home di
       Chiaro sopra quella foto, com'è e scurita, e quella di Scuro sopra la foto scurita, dove la lastra che arriva è il velo
       con le scritte bianche; con "Segui il telefono" e quella stessa foto, tre foto subito dopo che Android va scuro e tre dopo
@@ -1627,6 +1662,9 @@ Difetti noti:
       di provare il tema, e `memory-follow` 38 dove erano 43 (la riga `myGlass keeps` conta le immagini vive); e
       `memory-follow` con una Home che resta di giorno. In una corsa intera `memory.txt` è uno solo: le righe di `memory`,
       poi quelle di `memory-long`, di `shape-pages` e di `pins`.
+    - `memory-collections`, che parte solo col suo nome (`BY_NAME`): `collections-use` e `collections-away`, gli stessi
+      di `memory-use` e `memory-away` con l'elenco in raccolte (e le quattro app più aperte), da mettere accanto a quelli
+      lanciandoli insieme (`'inputs[only]=memory-long memory-collections'`); in `memory.txt` le sue righe vengono dopo.
     - `guests`: `host-add` (un widget dell'orologio dell'emulatore dalla pagina Widget alla Home, passando per la
       domanda di Android; sotto il tema Carta, messo da `settings.json`: la foto `host-offers.png` è l'elenco dei
       widget lì, dove quelli disegnati in bianco si vedono solo sul loro fondo), `host-glass` (ancora sotto Carta: dietro
@@ -1996,13 +2034,30 @@ Difetti noti:
       orologio, tenuto sul vetro, ha un menu senza «Aggiungi alla Home», perché niente dello spazio va sulla Home, e la copia
       sopra la lastra è com'è sul vetro, piatta e senza distintivo, grande quanto quello che si porta: `space-menu-held.png`),
       `space-lock` («Blocca»: Android lo ha in quiet mode, l'orologio va via, al posto del tasto «Sblocca»),
-      `space-unlock` («Sblocca» lo riapre subito, e Android lo dice `RUNNING_UNLOCKED`), `space-search` (la ricerca trova il
+      `space-unlock` («Sblocca» lo riapre subito, e Android lo dice `RUNNING_UNLOCKED`), `space-collections` (con l'elenco in
+      raccolte è dopo di loro, aperto col suo orologio, e in fondo all'elenco dalla A alla Z, col suo nome e l'orologio sotto;
+      poi le impostazioni di prima), `space-search` (la ricerca trova il
       suo orologio solo da aperto; «spazio privato» trova la riga che lo apre, e aperto le sue app), `space-hidden` (da
       Android 16, nascosto da Android: chiuso non è nell'elenco, la ricerca lo apre, e aperto c'è; con Android 15 `not
       seen`), `space-kept` (dopo l'orologio dello spazio aperto e trovato, e quello del telefono aperto dalla Home, che è
       contato, niente con il numero dello spazio in `opened.json`, `settings.json`, `search.json` e nel log di myGlass; poi
       la copia di tutto, fatta tolto lo spazio: con uno spazio privato sul telefono il selettore di Android nell'emulatore si
       apre su Recenti, e in Download non salva, aperto o bloccato, con Android 15 e 17).
+    - `collections`, l'elenco in raccolte (con le app dell'emulatore): `collections-off` (su un telefono nuovo «Raggruppa in
+      raccolte» è spento, nel blocco «Elenco delle app», e l'elenco è com'era), `collections-on` (acceso si salva, e con le
+      quattro app più aperte l'elenco è in raccolte: «Più usate» per prima con quattro app, Telefono, Messaggi e Contatti in
+      «Chiamate e messaggi», Impostazioni negli strumenti, ognuna detta col suo nome e quante app ha), `collection-open`
+      («Chiamate e messaggi» tenuta in mezzo al vetro si apre con le sue app e i loro nomi, Contatti si apre da lì, Indietro e
+      un tocco sul campo la chiudono e l'elenco resta), `collection-menu` (Contatti tenuta sulla raccolta e nella raccolta
+      aperta ha il menu dell'elenco con «Aggiungi alla Home», e la copia della sua icona è quella di lì, al suo posto, 1,07
+      volte più grande: `collection-menu-held.png`, `collection-menu-in.png`; piatta o no, dentro l'icona dell'emulatore
+      è la stessa, e la copia piatta la mostrano le foto del debug), `a-to-z` (il campo porta
+      le app dalla A alla Z sotto le loro lettere, in ordine; scorrendo la tastiera va via e loro restano; Indietro riporta
+      alle raccolte, e di nuovo chiude l'elenco),
+      `a-to-z-letters` (un dito in fondo all'indice porta alle ultime lettere, in cima di nuovo alla prima),
+      `a-to-z-web` (senza niente scritto la A–Z non ha la riga «Mostra risultati dal web»; scritto «ca» c'è, come nella
+      ricerca, `a-to-z-web-written.png`; cancellato il campo, se ne va di nuovo),
+      `collections-again` (rispento, l'elenco è di nuovo quello di tutte le app).
     - `published`, che non comincia da myGlass appena installata ma dalla versione pubblicata: l'APK dell'ultima
       Release, a cui `build` cambia solo la firma (la stessa chiave usa e getta), usato come da una persona, con due
       pagine di Home, ogni scelta diversa da quella di partenza, un'altra misura della Home, una cartella e un widget di
@@ -2115,7 +2170,7 @@ Difetti noti:
     Android 15 su una macchina lenta (724 s) e 7 e mezzo con la 17. Su una macchina lenta un gruppo dura anche un quarto di
     più (una volta `look` 12 minuti e mezzo, dove ne voleva 10). Uno dopo l'altro gli stessi controlli vorrebbero quasi
     quattro ore.
-    I gruppi sono trentatré, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
+    I gruppi sono trentaquattro, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
     volta, anche a più corse insieme: in una corsa intera almeno dieci aspettano che altri finiscano. Quel giorno con
     Android 15 hanno aspettato in undici, fino a 11 minuti, e la corsa è durata 29; con la 17, pronta un minuto dopo,
     hanno aspettato tutti, da 6 a 23 minuti, e la corsa è durata 38.

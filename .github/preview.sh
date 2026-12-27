@@ -525,6 +525,85 @@ private_space() {
   adb shell pm remove-user $user > /dev/null; sleep 3
 }
 
+# Holds a finger on the glass over a name, $2 of its width across it and $3 of that up from it: a collection, where no app is.
+hold_over() {
+  python3 - "$@" <<'EOF'
+import sys
+sys.path.insert(0, ".github")
+from ui import adb, nodes
+text, across, up = sys.argv[1], float(sys.argv[2]), float(sys.argv[3])
+for names, box in nodes():
+    if len(box) == 4 and text in names:
+        wide = box[2] - box[0]
+        x, y = int(box[0] + across * wide), int(box[1] - up * wide)
+        adb("shell", "input", "swipe", str(x), str(y), str(x), str(y), "4000")
+        print(f"hold over {text} at {x},{y}")
+        sys.exit(0)
+print("not found:", text)
+sys.exit(1)
+EOF
+}
+# Holds the last thing on the screen with that name: of two, the one that is drawn over the other.
+hold_last() {
+  python3 - "$@" <<'EOF'
+import sys
+sys.path.insert(0, ".github")
+from ui import adb, nodes
+text = sys.argv[1]
+found = [box for names, box in nodes() if len(box) == 4 and text in names]
+if not found:
+    print("not found:", text)
+    sys.exit(1)
+x, y = (found[-1][0] + found[-1][2]) // 2, (found[-1][1] + found[-1][3]) // 2
+adb("shell", "input", "swipe", str(x), str(y), str(x), str(y), "4000")
+print(f"hold the last {text} of {len(found)} at {x},{y}")
+EOF
+}
+# An app held on a collection, with its menu, and one held in the collection of the calls once it is open: each lifted from
+# where it is, as large as it is and flat as on the glass. The one that is open is closed with the way back, after its menu.
+held_in_collections() {
+  ui hold Orologio Clock; shot collections-menu-$1 2
+  adb shell input keyevent KEYCODE_BACK; sleep 2
+  hold_over "Chiamate e messaggi" 0.73 0.3; sleep 2.5
+  hold_last Contatti; shot collection-menu-$1 2
+  adb shell input keyevent KEYCODE_BACK; sleep 2
+  adb shell input keyevent KEYCODE_BACK; sleep 2
+}
+# The list in collections, as it is chosen in Aspetto, under Scuro and Chiaro: the collections at the top and at the end, one
+# open and closed with the way back, then the list from A to Z that the field brings with the keyboard, scrolled, with a
+# finger on its letters, back to the collections with the way back, and what some letters find. Those of the dock count as
+# opened, for the most used. No collection of the emulator has more than four apps, nor the small ones in its last place: the
+# one of the calls is held where its fourth app would be. Apps held on them, and under Laguna too, whose icons are of glass.
+collections() {
+  local before theme
+  before=$(adb shell cat $settings)
+  opened "$before"
+  chosen '{"collections": true}'
+  for theme in dark light; do
+    show --es theme $theme; sleep 3
+    pull collections-$theme 540 1500 540 500 1500
+    held_in_collections $theme
+    swipe 540 1900 540 600 800; shot collections-$theme-end 2.5
+    hold_over "Chiamate e messaggi" 0.73 0.3; shot collection-open-$theme 2.5
+    adb shell input keyevent KEYCODE_BACK; shot collection-closed-$theme 2.5
+    ui tap "Cerca app e altro" "Search apps and more"; shot a-to-z-$theme 2.5
+    # Over the keyboard, which goes; and then on the letters, low on the edge of the pane, which go to the last one.
+    swipe 540 1300 540 700 800; shot a-to-z-$theme-scrolled 2.5
+    adb shell input tap 996 2100; shot a-to-z-$theme-letter 2
+    adb shell input keyevent KEYCODE_BACK; shot a-to-z-$theme-back 2.5
+    ui tap "Cerca app e altro" "Search apps and more"; sleep 1.5; adb shell input text "se"; shot a-to-z-$theme-typed 2
+    adb shell input keyevent KEYCODE_DEL KEYCODE_DEL; shot a-to-z-$theme-cleared 2
+    adb shell input keyevent KEYCODE_HOME; sleep 2
+  done
+  show --es theme lagoon; sleep 3
+  pull collections-lagoon 540 1500 540 500 1500
+  held_in_collections lagoon
+  adb shell input keyevent KEYCODE_HOME; sleep 2
+  weigh "after the collections, one open, and the list from A to Z"
+  adb shell "run-as $app rm no_backup/opened.json"
+  chosen "$before"
+}
+
 # The list of the apps, the pages and the search, also half way under a finger; the measures; the search alone.
 library() {
   local try
@@ -574,6 +653,7 @@ library() {
   adb shell input keyevent KEYCODE_HOME; sleep 1.5
   private_space
   focuses
+  collections
 }
 
 # Dragging on the Home: the first icon to another place, after holding it. The finger is one event at a time: down,

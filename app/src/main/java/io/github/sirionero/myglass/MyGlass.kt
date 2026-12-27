@@ -14,6 +14,7 @@ import io.github.sirionero.myglass.glass.Picture
 import io.github.sirionero.myglass.guest.Guests
 import io.github.sirionero.myglass.home.Undo
 import io.github.sirionero.myglass.home.spareMinis
+import io.github.sirionero.myglass.home.spareShelves
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.widget.Renewed
@@ -88,6 +89,7 @@ class MyGlass : Application() {
         apps.spare(looks, plates)
         Shaped.spare(apps, looks, plates)
         spareMinis(looks, apps.sides.now)
+        spareShelves(looks, apps.sides.now)
     }
 
     fun themes(settings: Settings): List<GlassTheme> = builtIn + settings.imported.filter { one -> builtIn.none { it.id == one.id } }

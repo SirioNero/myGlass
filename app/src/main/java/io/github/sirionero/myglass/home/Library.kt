@@ -2,6 +2,7 @@ package io.github.sirionero.myglass.home
 
 import android.content.Context
 import android.provider.Settings.Secure
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -29,6 +30,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -37,10 +39,12 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -68,17 +72,27 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.node.LayoutModifierNode
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.SemanticsModifierNode
+import androidx.compose.ui.node.invalidateSemantics
+import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.dismiss
+import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
@@ -87,6 +101,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -120,7 +135,10 @@ import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.ui.rememberPush
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 /** From the bottom of the status bar: where the apps begin, and the strip where they fade out under the field. */
 private val APPS_TOP = 92.dp
@@ -171,6 +189,17 @@ fun Library(
     val grid = rememberLazyGridState()
     val focus = remember { FocusRequester() }
     val menu by rememberUpdatedState(asked)
+    // In collections, for who wants them so, and from A to Z once the field is touched.
+    val store = context.myGlass.store
+    val collections by remember(store) { store.settings.map { it.collections }.distinctUntilChanged() }.collectAsState(store.settings.value.collections)
+    val shelves = rememberLazyGridState()
+    val letters = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val opening = remember { Opening(scope) }
+    val focuses = LocalFocusManager.current
+    // The list from A to Z, which the field brings: it stays when a finger sends the keyboard away to look at it, and the
+    // caret with it, and goes with the way back.
+    val alphabet = remember { mutableStateOf(false) }
     val searching = rememberSearching(
         apps,
         active = { sheet.out },
@@ -226,7 +255,33 @@ fun Library(
                 // Only asked for: a finger that is still scrolling them, when a key closes the list, would refuse
                 // scrollToItem, and this effect would end there for good.
                 grid.requestScrollToItem(0)
+                shelves.requestScrollToItem(0)
+                letters.requestScrollToItem(0)
+                alphabet.value = false
             }
+        }
+    }
+    LaunchedEffect(sheet) {
+        // A collection that is open closes with the list, and is gone at once with it.
+        snapshotFlow { sheet.wanted to sheet.out }.collect { (wanted, out) -> if (!out) opening.drop() else if (!wanted) opening.close() }
+    }
+    LaunchedEffect(sheet, collections) {
+        if (!collections) return@LaunchedEffect
+        launch { snapshotFlow { caret.value && !sheet.focus }.collect { if (it) alphabet.value = true } }
+        // With nothing written, the way back goes back to the collections in one step, though it is the keyboard that takes
+        // it: it goes, and the caret and the list from A to Z with it.
+        val gone = KeyboardGone(context::keyboard)
+        snapshotFlow { Triple(coming.getBottom(density), ime.getBottom(density), caret.value && window.isWindowFocused && !sheet.focus && query.text.isBlank()) }.collect { (to, now, writing) ->
+            if (gone.look(to, now, writing)) {
+                alphabet.value = false
+                focuses.clearFocus()
+            }
+        }
+    }
+    if (collections) {
+        BackToCollections({ alphabet.value && !sheet.focus && query.text.isBlank() && !menu() }) {
+            alphabet.value = false
+            focuses.clearFocus()
         }
     }
 
@@ -251,8 +306,22 @@ fun Library(
         Veil(sheet)
         // What is under the field: all the apps, or for the search alone those opened more, or what is found for the words
         // that are written in it, which has a pane that cuts what is scrolled.
-        UnderField(sheet, travel, scrolled = { query.text.isBlank() && grid.canScrollBackward }) {
-            AllApps(sheet, apps, grid, iconSize, cols, hands, travel::end) { !sheet.focus && query.text.isBlank() }
+        UnderField(sheet, travel, scrolled = { query.text.isBlank() && if (collections) !alphabet.value && shelves.canScrollBackward else grid.canScrollBackward }) {
+            if (collections) {
+                val gathered by rememberCollections(apps) { !sheet.out }
+                Collections(gathered, shelves, around(FIELD_SIDE), cols, iconSize, hands, opening, travel::end, Modifier.seen { !sheet.focus && query.text.isBlank() && !alphabet.value }) {
+                    ListedApp(it, iconSize, hands, travel::end, inSpace = true)
+                }
+                // Made the first time that it is wanted, and then kept.
+                var made by remember { mutableStateOf(false) }
+                LaunchedEffect(Unit) {
+                    snapshotFlow { alphabet.value }.first { it }
+                    made = true
+                }
+                if (made) AToZ(apps, letters, around(FIELD_SIDE, UNDER_PANE), travel::end, hands, Modifier.seen { !sheet.focus && query.text.isBlank() && alphabet.value })
+            } else {
+                AllApps(sheet, apps, grid, iconSize, cols, hands, travel::end) { !sheet.focus && query.text.isBlank() }
+            }
             MostUsed(searching, apps, cols, looking = { sheet.focus }, Modifier.padding(under).onSizeChanged { most.intValue = it.height }.seen { sheet.focus && query.text.isBlank() }) {
                 ListedApp(it, iconSize, hands)
             }
@@ -305,9 +374,17 @@ fun Library(
             }
         }
     }
+    if (collections) OpenCollection(opening, hands, iconSize, travel::end, menu)
     KeyboardLeaves(grid.interactionSource)
     // They leave with the list, and not once it is gone: by then the Home is back, and they would be over it.
     SearchPages(searching, there = { sheet.wanted })
+}
+
+/** The way back, while it [goes] from A to Z to the collections: taken before the Home's, which would close the list. */
+@Composable
+private fun BackToCollections(goes: () -> Boolean, back: () -> Unit) {
+    val now by remember { derivedStateOf(goes) }
+    BackHandler(now, back)
 }
 
 /**
@@ -393,9 +470,43 @@ private fun below() =
     WindowInsets.systemBars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal).add(WindowInsets(18.dp, APPS_TOP, 18.dp, 0.dp)).asPaddingValues()
 
 /** Composed and measured all the time, and only [now] and then to be seen, touched or read: nothing is made for it to come. */
-private fun Modifier.seen(now: () -> Boolean): Modifier = layout { measurable, constraints ->
-    val all = measurable.measure(constraints)
-    layout(all.width, all.height) { if (now()) all.place(0, 0) }
+private fun Modifier.seen(now: () -> Boolean): Modifier = this then SeenElement(now)
+
+private data class SeenElement(private val now: () -> Boolean) : ModifierNodeElement<SeenNode>() {
+    override fun create() = SeenNode(now)
+
+    override fun update(node: SeenNode) {
+        node.now = now
+    }
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "seen"
+    }
+}
+
+/**
+ * Placed or not, as it is [now]. Who reads the screen is told as soon as it comes or goes: no longer placed, it was still
+ * read until something else changed, as the list from A to Z after a finger had sent the keyboard away and the way back
+ * had brought the collections.
+ */
+private class SeenNode(var now: () -> Boolean) : Modifier.Node(), LayoutModifierNode, SemanticsModifierNode {
+    private var shown = true
+
+    override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints): MeasureResult {
+        val all = measurable.measure(constraints)
+        return layout(all.width, all.height) {
+            val seen = now()
+            if (seen) all.place(0, 0)
+            if (seen != shown) {
+                shown = seen
+                invalidateSemantics()
+            }
+        }
+    }
+
+    override fun SemanticsPropertyReceiver.applySemantics() {
+        if (!shown) hideFromAccessibility()
+    }
 }
 
 /**

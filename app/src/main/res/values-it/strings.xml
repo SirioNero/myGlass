@@ -539,6 +539,31 @@
     <string name="shape_drop">Goccia</string>
     <string name="shape_hexagon">Esagono</string>
     <string name="names">Nomi delle app</string>
+    <!-- The list of the apps in collections, if it is so chosen: the switch in Look, the collections, and the list from A to Z. -->
+    <string name="app_list">Elenco delle app</string>
+    <string name="collections">Raggruppa in raccolte</string>
+    <string name="collections_detail">Le più usate e le nuove in alto, poi le altre per tipo. Toccando il campo, tutte dalla A alla Z.</string>
+    <string name="collection_new">Nuove</string>
+    <string name="collection_talk">Chiamate e messaggi</string>
+    <string name="collection_social">Social</string>
+    <string name="collection_pictures">Foto e video</string>
+    <string name="collection_music">Musica e podcast</string>
+    <string name="collection_maps">Mappe e viaggi</string>
+    <string name="collection_reading">Notizie e letture</string>
+    <string name="collection_work">Lavoro e finanze</string>
+    <string name="collection_security">Sicurezza</string>
+    <string name="collection_health">Salute</string>
+    <string name="collection_games">Giochi</string>
+    <string name="collection_tools">Strumenti</string>
+    <string name="collection_other">Altre</string>
+    <plurals name="collection_said">
+        <item quantity="one">%1$s, %2$d app</item>
+        <item quantity="other">%1$s, %2$d app</item>
+    </plurals>
+    <plurals name="collection_more">
+        <item quantity="one">Apri %1$s: un’altra app</item>
+        <item quantity="other">Apri %1$s: altre %2$d app</item>
+    </plurals>
     <!-- The measure of the Home: its grid, its dock, how large icons and names are, and the lock. -->
     <string name="grid">Griglia</string>
     <string name="grid_now">%1$d × %2$d</string>
