@@ -1,17 +1,20 @@
 # Sources: how an app gives results to the search of myGlass
 
 Version 1. myGlass has its side of it. Rooms, bars and people came later, in the same version (see "Versions"): myGlass has
-their side from 0.7.0. Until both sides are published this page may still change without a new number.
+their side from 0.7.0. Notes came after them, in the same version too, and neither side has published them yet. Until both
+sides are published this page may still change without a new number.
 
 myGlass is a Home screen. A *source* is another app on the phone that has things with names — the lights and the blinds of a
-house, say — and lets the search of myGlass find them, show how they are, and run one action on each.
+house, say — and lets the search of myGlass find them, show how they are, and run one action on each. A source may also have
+lists, and write in one of them a line that the person typed, when they touch the row that names that list (see "Notes").
 
 Plancia (`it.plancia.ha`), which talks to Home Assistant, is the first source. This page is all another app needs.
 
 ## The rules that shape it
 
-- **What is typed stays in myGlass.** A source gives its whole list. myGlass keeps it in memory and looks through it by its own
-  rules. A source never receives a query.
+- **What is typed stays in myGlass, but for a note.** A source gives its whole list. myGlass keeps it in memory and looks through
+  it by its own rules. A source never receives a query. The one way out for what is typed is a note (see "Notes"): only the text
+  of the row that the person touches, only on that touch, and only to the list that the row names, in the source that has it.
 - **myGlass doesn't reach the house.** The source talks to whatever it talks to. myGlass uses the network only for web results
   asked with a touch, never for the house, and no address, token or password crosses this door: there is no field for them.
 - **A row cannot make myGlass do anything outside the source.** A row is opened by an activity of the source, an action is
@@ -21,8 +24,8 @@ Plancia (`it.plancia.ha`), which talks to Home Assistant, is the first source. T
   different keys, so no manifest permission can do it.
 - **An action is safe to run with one touch, asks for a second touch, or is not offered.** The source decides, and myGlass
   decides again.
-- **An action never comes from a file.** A theme, a widget file or a backup may not carry the id of a thing and a verb. What
-  runs an action is made on the phone, by the person.
+- **An action never comes from a file, nor does a note.** A theme, a widget file or a backup may not carry the id of a thing and
+  a verb, nor a text for a list. What runs an action or writes a note is made on the phone, by the person.
 
 ## Declaring a source
 
@@ -82,8 +85,8 @@ private fun onlyMyGlass() {
 ## What myGlass asks
 
 All of it through an unstable `ContentProviderClient`, on threads kept for that source, never on the main thread, and each call
-with a time limit. `hello`, the list and `refresh` go one at a time; one `act` at a time; an `act` may run while a `refresh`
-is running. A source must never need the network to answer `hello` or the list.
+with a time limit. `hello`, the list, `refresh` and `lists` go one at a time; one `act`, `lights`, `note` or `unnote` at a time;
+an `act` or a `note` may run while a `refresh` is running. A source must never need the network to answer `hello` or the list.
 
 myGlass asks nothing when the search merely opens. It says `hello` and reads the list when something is typed and it holds no
 list younger than ten minutes.
@@ -102,6 +105,7 @@ Out:
 | `count` | Int | how many things the source has in all. It may be more than the rows it gives. To a myGlass older than 0.7.0 the people are not counted, as they are not given (see "Versions") |
 | `stamp` | Long | a number that changes whenever the list changes. myGlass reads the list again only when it differs from the one it has |
 | `where` | Int | 1 when the rows say where the people are (see "People"), and 0 or nothing when a person's row has only the name |
+| `notes` | String | `on` when the person has let myGlass write in the lists of the source (see "Notes"); `off` when the source could and they have not. Missing when the source writes no notes |
 
 On `off` and `not_set_up` myGlass says so in its settings, forgets the list it had, and offers to open the source: its launcher
 activity. That is where the person allows it. A source is off until the person turns it on there.
@@ -328,18 +332,105 @@ button.
 
 The Go key opens a row that opens, or a room that opens, and nothing else of a source: never a person, nor the map.
 
+### Notes
+
+A source may have lists — of things to do, to buy, to remember — and write in one of them a line that the person typed in the
+search. For Plancia they are the to-do lists of Home Assistant, which every phone and computer of the house sees.
+
+myGlass offers it only on a row that names the list, and sends it only when the person touches that row: the text that is in
+the field at that moment, to that list, and to nothing else. Nothing goes while they type, nor for the Go key, nor later by
+itself.
+
+The person allows it in the source, with a switch of its own that is off until they turn it on, and that says what it gives:
+what they type, to the list whose row they touch, from myGlass on this phone. `notes` in `hello` says how that switch is. A
+source that gives no `notes` is never asked for its lists, and never sent a note.
+
+#### `call("lists")`
+
+The lists in which a line can be written, as the source finds them where they live: it returns when it has them, or cannot. No
+more than 6 seconds. myGlass asks when the person chooses where notes go, and after a note has come back `changed`; never while
+they type.
+
+Out: `result` (String): `ok`; `not_allowed` while the switch for notes is off; or a failure, as for `act`. With `ok` there are
+three arrays, as long as each other, with a place for each list, in the order in which to show them. At most 100 lists.
+
+| Key | Type | |
+|---|---|---|
+| `ids` | String array | of the source, unique, the same from one day to the next. myGlass does not read into it. A list whose id is longer than 200 is left out |
+| `titles` | String array | the name of the list, as the person calls it. At most 100 characters |
+| `keeps` | Int array | what else the list keeps of a line, added together: 1, a description; 2, the day by which it is to be done; 4, a day and a time |
+
+A list that does not take new lines is not among them. One that cannot be reached at the moment is, and a note for it is
+`unavailable`.
+
+#### `call("note", arg = list id, extras = { "title": …, "text": …, … })`
+
+Writes one line in that list, and returns when the source has seen it there, or cannot. No more than 10 seconds.
+
+| Key | Type | |
+|---|---|---|
+| `title` | String | the name of the list, as the row wrote it |
+| `text` | String | the line: what was typed, on one line, from 1 to 200 characters once the spaces at its ends are taken away |
+| `description` | String, may be missing | more of it, up to 1000 characters, for a list that keeps a description |
+| `day` | String, may be missing | the day by which it is to be done, as `2026-12-28`, for a list that keeps a day |
+| `due` | Long, may be missing | when it is to be done, in milliseconds since 1970, for a list that keeps a day and a time. Never with `day` |
+
+Before sending anything the source
+
+1. checks that the person allows notes, and that the text and what comes with it are as above. If not, `not_allowed`;
+2. reads the list again, from where it lives. When it is not there any more, or has another name than `title`, `changed`; when
+   it no longer takes new lines, or what comes with this one, `not_allowed`; when it cannot be reached now, `unavailable`;
+3. if it sent the same line to the same list less than a minute before, and the answer was `done` or `sent`, answers `busy`:
+   two touches, or a touch after a late answer, never write it twice. After an `unnote` that is `done` it may go again.
+
+Nothing is sent in any of these cases. Then the source sends the line once, and watches the list until the line is there. It
+never sends it again by itself: not to another address, not after a failure, not after a wait.
+
+Out: `result`, and `undo` (String) when that line can be taken back (see `unnote`).
+
+| `result` | | What myGlass says |
+|---|---|---|
+| `done` | the source saw the line in the list | "Written in <list>", with "Undo" when there is an `undo` |
+| `sent` | the line went, and the source did not see it in the list in time: it may be there or not | "Not sure it was written: look in <list>" |
+| `changed` | the list is not there any more, or not with that name. Nothing was sent | "<list> is no longer there", and asks for the lists again |
+| `unavailable` | the list cannot be reached now, or said no. Nothing was written | "<list> is not available" |
+| `not_allowed` | as above. Nothing was sent | "Not from here" |
+| `busy` | another action or note is still running, too many in a minute, or the same line a moment ago. Nothing was sent | "One moment" |
+| `no_network`, `no_answer`, `refused`, `not_set_up`, `off` | as for `act`. Nothing was written | as for `act` |
+
+Never `done` for what was not seen. Unless the answer is `done`, the text stays in the field as it was typed, and nothing is
+tried again by itself: after `sent`, or a wait without an answer, the person looks in the list and decides.
+
+#### `call("unnote", arg = undo)`
+
+Takes back the line that came with that `undo`, and returns when the source has seen it go, or cannot. No more than 10
+seconds. myGlass asks only when the person touches "Undo", and once.
+
+A source gives an `undo` only where it can take back that line and no other: in Plancia, when the list lets lines be removed
+and it saw exactly one new line with that text. It keeps what it needs for a minute, in memory, and then forgets it. Before
+removing anything it reads the list again: if the line is not there as it was written — changed, done, or gone — `changed`.
+
+| `result` | | What myGlass says |
+|---|---|---|
+| `done` | the line is no longer in the list | "Taken back from <list>" |
+| `sent` | the source asked for it to go, and did not see it go in time | "Not sure it was taken back: look in <list>" |
+| `changed` | the line is not as it was written. Nothing was removed | "It has changed in <list>, and stays" |
+| `late` | the source no longer knows that line: a minute has gone, or the source was closed. Nothing was removed | "Too late to undo" |
+| `unavailable`, `not_allowed`, `busy`, `no_network`, `no_answer`, `refused`, `not_set_up`, `off` | as for `note`. Nothing was removed | as for `note` |
+
 ## Times
 
 | Call | The source answers within | myGlass |
 |---|---|---|
 | `hello`, the list | 1 s | does not wait for them to show the rest. A list that comes late is used when it comes, and its rows go under what is on the screen. After 5 s without an answer the settings say the source is not answering |
-| `refresh` | 6 s | waits 8 s |
-| `act`, `lights` | 10 s | waits 12 s |
+| `refresh`, `lists` | 6 s | waits 8 s |
+| `act`, `lights`, `note`, `unnote` | 10 s | waits 12 s |
 
 After its wait myGlass stops listening: the rows it had stay, with the time they were true at. A call cannot be taken back, so
-no other call of that kind is made to that source until the late one has returned. An action touched in the meantime, also
-after the source has been turned off and on again, is never sent, not even when the late one returns: its row says "One
-moment", as for `busy`. A touch is for the moment in which it was made.
+no other call of that kind is made to that source until the late one has returned. An action or a note touched in the meantime,
+also after the source has been turned off and on again, is never sent, not even when the late one returns: its row says "One
+moment", as for `busy`, and the text of a note stays in the field. A touch is for the moment in which it was made. A note whose
+wait ran out is one that may have been written: myGlass says so, as for `sent`.
 
 ## Errors
 
@@ -350,8 +441,8 @@ moment", as for `busy`. A touch is for the moment in which it was made.
 | a `result` it does not know | a failure with no words of its own |
 | a row without `id`, `title` or `kind` | left out |
 
-myGlass never falls because of a source. It logs the class of an exception, never an id, a name or a state. A source logs no
-more than that of what it is asked: never a name, a room, an id, an address.
+myGlass never falls because of a source. It logs the class of an exception, never an id, a name, a state or a text. A source
+logs no more than that of what it is asked: never a name, a room, an id, an address, or a word of a note.
 
 ## Versions
 
@@ -370,6 +461,11 @@ which needs Android 9, as `hasSigningCertificate` does. Where Android does not s
 them gives none of them, and myGlass shows no rooms, bars or people, and never calls `lights`; a `level` that reached it would
 be `not_allowed`.
 
+Notes are version 1 too, and either app can again be older than the other. `lists`, `note` and `unnote` are calls of their own,
+`notes` a key of `hello` of its own, `undo` a key of an answer, and `late` a result: nothing that was there before changes what it
+means. A source that does not know them gives no `notes`, so myGlass never asks it for lists and never sends it a text; were it
+asked, it would answer an empty `Bundle`, a failure with no words of its own. A myGlass that does not know them never calls them.
+
 ## What stays where
 
 - myGlass keeps a list in memory, for up to ten minutes after the last search that used it. It writes none of it to disk, to a
@@ -383,6 +479,11 @@ be `not_allowed`.
 - Where the people are is not in that copy. Of a person it may keep only whether they are at home or away; their zone and since
   when, and `lat`, `lon` and `updated`, only in memory, and it gives none of them until it has read them again. It forgets the
   position when the person turns their switch off, and from then on gives of a person only the name.
+- A note is in myGlass only in the field where it is typed, and in the source only while the call lasts, to write it. Neither
+  side writes it, or what comes with it, to disk, to a copy, to a backup or to the log, nor puts it in the text of an error, and
+  neither hands it to another app: it goes only to the list. What a source keeps to take a line back, and to know the same line
+  again, is in memory, for a minute, and not the text: the id of the line in the list, and a SHA-256 of what was written. It
+  forgets it when the person turns the switch for notes or the source off, or changes what it talks to.
 
 ## Trying a source
 
@@ -412,12 +513,17 @@ content call`.
 A myGlass that you build yourself knows your source when both are signed with the same key of yours, and it is a release build:
 the `.dev` builds look only at the list above. A source that answers it has to know that key too.
 
-## A source in forty lines
+## A source in eighty lines
 
 ```kotlin
 class Door : ContentProvider() {
     private var on = false
     private var stamp = 1L
+
+    // Its one list, "Notes", only in memory; and what of it can be taken back, for a minute.
+    private class Line(val text: String, val at: Long)
+    private val notes = mutableListOf<Line>()
+    private val undos = HashMap<String, Line>()
 
     override fun onCreate() = true
 
@@ -426,10 +532,16 @@ class Door : ContentProvider() {
         return when (method) {
             "hello" -> Bundle().apply {
                 putInt("version", 1); putString("state", "ready"); putString("what", "home")
-                putInt("count", 1); putLong("stamp", stamp)
+                putInt("count", 1); putLong("stamp", stamp); putString("notes", "on")
             }
             "refresh" -> Bundle().apply { putString("result", "ok") }
             "act" -> act(arg, extras?.getString("verb"))
+            "lists" -> Bundle().apply {
+                putString("result", "ok")
+                putStringArray("ids", arrayOf("notes")); putStringArray("titles", arrayOf("Notes")); putIntArray("keeps", intArrayOf(0))
+            }
+            "note" -> note(arg, extras)
+            "unnote" -> unnote(arg)
             else -> Bundle()
         }
     }
@@ -454,6 +566,33 @@ class Door : ContentProvider() {
             putString("verb", offered())
             putLong("at", System.currentTimeMillis())
         }
+    }
+
+    // Only the text of that touch, and only to the list that the row named: never in the log, nor anywhere but in the list.
+    @Synchronized
+    private fun note(list: String?, extras: Bundle?): Bundle {
+        val text = extras?.getString("text")?.trim().orEmpty()
+        val now = SystemClock.elapsedRealtime()
+        val result = when {
+            list != "notes" || extras?.getString("title") != "Notes" -> "changed"
+            text.isEmpty() || text.length > 200 || listOf("description", "day", "due").any(extras::containsKey) -> "not_allowed"
+            notes.any { it.text == text && now - it.at < 60_000 } -> "busy"   // a second touch, not a second line
+            else -> "done"
+        }
+        return Bundle().apply {
+            putString("result", result)
+            if (result == "done") {
+                val line = Line(text, now).also { notes += it }
+                putString("undo", UUID.randomUUID().toString().also { undos[it] = line })
+            }
+        }
+    }
+
+    // That line and no other, while it is known; after that it is too late.
+    @Synchronized
+    private fun unnote(undo: String?): Bundle {
+        val line = undos.remove(undo)?.takeIf { SystemClock.elapsedRealtime() - it.at < 60_000 }
+        return Bundle().apply { putString("result", if (line != null && notes.remove(line)) "done" else "late") }
     }
 
     private fun onlyMyGlass() { /* as above */ }
