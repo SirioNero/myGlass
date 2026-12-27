@@ -344,8 +344,8 @@
     `messages-gone` (un minuto dopo che la ricerca è stata lasciata per un'altra app in quello che myGlass ha in memoria,
     `am dumpheap`, non c'è più nessuno dei testi trovati, né di quelli solo guardati, che prima c'erano tutti),
     `messages-taken-back` (Android toglie le notifiche coi risultati sullo schermo: le loro righe se ne vanno da sole e gli
-    SMS restano; toglie anche quelli, e chiude myGlass: è di nuovo lì, propone tutti e due, la pagina dice che Android non
-    li permette, e di quello che era scritto non c'è niente),
+    SMS restano; le ridà, e si trovano di nuovo senza che nessuno tocchi niente; toglie tutti e due, e chiude myGlass: è di
+    nuovo lì, propone tutti e due, la pagina dice che Android non li permette, e di quello che era scritto non c'è niente),
     `notes-spoiled` (con una notifica i cui messaggi nessuno può leggere myGlass è lo stesso processo, scrive nel log che
     una cosa non si legge e trova le altre, anche quando parte con quella già lì. La tendina di Android, 15 o 17, ci
     cadrebbe a ogni riavvio, e coprirebbe tutto: per questo la notifica sta in fondo a un gruppo di tredici, di cui Android
