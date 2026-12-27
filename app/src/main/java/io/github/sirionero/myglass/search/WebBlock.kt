@@ -205,7 +205,7 @@ private fun Shown(searching: Searching, found: WebFound, words: String, calm: Ca
             actions = listOf(CustomAccessibilityAction(fill) { write(); true }),
             run = { searching.start(page(one.url)) },
         ) {
-            MarkTile(Mark.Lens)
+            MarkTile(Mark.Paper)
             BasicText(added(one.title, words).said(), Modifier.weight(1f), Type.Body.copy(color = LocalTheme.current.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Do(Mark.Fill, fill, write)
         }
