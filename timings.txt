@@ -1,0 +1,4 @@
+    673 s  look, 49 pictures, after 75 s for the emulator to be made and started
+    681 s  whole, 84 pictures, after 71 s for the emulator to be made and started
+
+   1966 s  the whole run, from the start of the build to the publishing of this
