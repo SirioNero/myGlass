@@ -8821,6 +8821,333 @@ def events_themes():
         home()
 
 
+# The widget of the events, «Agenda» (impegni.md, widget.md). On a new phone nobody has let myGlass read the calendar: its question
+# comes when the widget is put on the Home. Its events are made up, in the calendar of the events (a_calendar), at hours of the
+# emulator's own day: a breakfast that is going on, a lunch tomorrow, a birthday all day the day after; and while a check looks,
+# a call that begins and ends.
+AGENDA = "Agenda"
+AGENDA_MAY_I = "Far vedere i tuoi impegni?"
+# Its last two words stay on one line, with a space that doesn't break.
+AGENDA_REFUSED = f"{AGENDA}. Android non lo permette ancora: tocca per\u00a0chiederlo."
+BRUNA, OTTAVIA, OTTAVIA_LATE, UGO, IVO = "Colazione con Bruna", "Pranzo dalla zia Ottavia", "Merenda dalla zia Ottavia", "Compleanno di Ugo", "Telefonata a Ivo"
+# The words of those events, none of which is to be anywhere but in the calendar: in the log all of them, in the files the longer
+# ones, which no picture and no compiled code has by chance.
+AGENDA_KEPT = {"Bruna", "Ottavia", "Merenda", "Colazione", "Compleanno", "Telefonata", "Zibaldone", "Ripasso"}
+AGENDA_WORDS = AGENDA_KEPT | {"Ugo", "Ivo"}
+WEEKDAYS = "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"
+# The midnight of the day on which they were made: what is tomorrow for them is so until the next one.
+AGENDA_MADE = []
+
+
+def agenda_ready():
+    """The events of the widget, made once: a breakfast that began twenty minutes ago, a lunch tomorrow, a birthday all day after it."""
+    if AGENDA_MADE:
+        return
+    now, midnight, zone = emulator_day()
+    hour, day = 3600, 86400
+    said_ = [an_event(BRUNA, now - hour // 3, now + hour + hour // 6), an_event(OTTAVIA, midnight + day + 13 * hour, midnight + day + 14 * hour + hour // 2),
+             an_event(UGO, midnight + zone + 2 * day, 0, days=1)]
+    have = adb("shell", f"content query --uri {EVENTS} --projection title")
+    missing = [title for title in (BRUNA, OTTAVIA, UGO) if f"title={title}" not in have]
+    if missing:
+        raise Unseen(f"the calendar of the emulator did not take {missing}: {' '.join(one for one in said_ if one)[:300]}")
+    AGENDA_MADE[:] = [midnight]
+
+
+def agenda_on():
+    """The events are there, myGlass may read the calendar, and the widget of the events is at the top of the first page, where the
+    Home button leads: all by the short way."""
+    agenda_ready()
+    adb("shell", f"pm grant {APP} android.permission.READ_CALENDAR")
+    saved = settings()
+    tiles = [tile for tile in saved["home"]["tiles"] if tile.get("app") and not tile.get("page") and tile.get("row", 0) > 1]
+    saved["home"]["tiles"] = [{"id": "agenda", "widget": json.loads((WIDGETS / "11-agenda.json").read_text()), "col": 0, "row": 0, "w": 4, "h": 2}, *tiles]
+    start_with(saved)
+    home(fault=Wrong)
+
+
+def agenda_day():
+    """Tomorrow is still the day after the one on which the events were made: past midnight a check would expect something else."""
+    if AGENDA_MADE and emulator_day()[1] != AGENDA_MADE[0]:
+        raise Unseen("midnight came while the checks ran, and tomorrow is another day")
+
+
+def agenda_today():
+    """How the widget begins what it says when it knows the calendar: the day of the week and of the month, «Giovedì 24.»"""
+    weekday, day = adb("shell", "date '+%u %d'").split()
+    return f"{WEEKDAYS[int(weekday) - 1].capitalize()} {int(day)}."
+
+
+def agenda_said():
+    """What the widget of the events says to who has the screen read aloud, and where it is; (None, None) if it is not there."""
+    begins = re.compile(rf"({AGENDA}$|{AGENDA}\. |({'|'.join(WEEKDAYS)}) \d+\. )", re.I)
+    return next(((said, box) for names, box in screen() for said in names if len(box) == 4 and begins.match(said)), (None, None))
+
+
+def agenda_says(wanted, after, within=25):
+    """The widget says something that is [wanted], or it is wrong: what it says."""
+    seen_ = [None]
+
+    def there():
+        seen_.append(agenda_said()[0])
+        return seen_[-1] is not None and wanted(seen_[-1])
+    if not on_screen(there, within):
+        raise Wrong(f"{after} the widget says {seen_[-1]!r}. On the screen: {words()}")
+    return seen_[-1]
+
+
+def calendar_buttons():
+    """Android's question for the calendar: where its no is, and where its yes; each None while it isn't asking."""
+    no = lambda: next((box for id in ("permission_deny_button", "permission_deny_and_dont_ask_again_button") for box in views(resource_id=f"com.android.permissioncontroller:id/{id}")), None)
+    yes = lambda: next(iter(views(resource_id="com.android.permissioncontroller:id/permission_allow_button")), None)
+    return no, yes
+
+
+def calendar_watched():
+    """How many times myGlass listens to the calendar of the phone for changes, as Android says it."""
+    who, said_ = running(), adb("shell", "dumpsys", "content")
+    (OUT / "agenda-observers.txt").write_text(said_)
+    if not who or ": pid=" not in said_:
+        raise Unseen("Android does not say who listens to what: see agenda-observers.txt")
+    return len(re.findall(rf"com\.android\.calendar\S*: pid={who}\b", said_))
+
+
+def until_moment(at):
+    """Waits for the clock of the emulator to be at [at], in seconds."""
+    left = at - emulator_day()[0]
+    if left > 0:
+        time.sleep(left)
+
+
+def agenda_asked():
+    """From the page of the widgets the widget of the events goes on the Home, and at once myGlass asks whether it may read the
+    calendar. With Non ora it stays there and says what is missing: Android was asked nothing, and the calendar was not read. A
+    touch on it asks again."""
+    edit()
+    go(lambda: tap("Widget"), "Nuovo widget")
+    bring(AGENDA)
+    picture("agenda-gallery")
+    saves(lambda: tap(AGENDA), lambda saved: any(one.get("name", {}).get("it") == AGENDA for one in widgets(saved)), "the widget")
+    if not wait(AGENDA_MAY_I, NOT_NOW, GO_ON):
+        raise Wrong(f"the widget is saved, and nobody was asked. On the screen: {words()}")
+    picture("agenda-question")
+    go(lambda: tap(NOT_NOW), "Fine", AGENDA_REFUSED, fault=Wrong)
+    go(lambda: tap("Fine"), "Cerca", AGENDA_REFUSED)
+    picture("agenda-not-allowed")
+    if calendar_asked() != (False, False) or calendar_read():
+        raise Wrong(f"with Non ora Android has the calendar as (allowed, asked) {calendar_asked()}, and myGlass read it: {calendar_read()}")
+    go(lambda: tap(AGENDA_REFUSED), AGENDA_MAY_I, GO_ON, fault=Wrong)
+    return f"the widget is at {find(AGENDA_REFUSED)}, and says: {AGENDA_REFUSED}"
+
+
+def agenda_no():
+    """Continua brings Android's question. After its no the widget still says what is missing, and nothing asks again by itself,
+    not even when myGlass starts again; the calendar was not read."""
+    no, _ = calendar_buttons()
+    if not find(AGENDA_MAY_I):
+        go(lambda: tap(AGENDA_REFUSED), AGENDA_MAY_I, GO_ON)
+    for _ in range(2):
+        tap(GO_ON)
+        if until(no, 20):
+            break
+    else:
+        raise Wrong(f"Continua did not bring Android's question. In front: {front()}. On the screen: {words()}")
+    picture("agenda-android")
+    touch("swipe", *centre(no()) * 2, 60)
+    if not wait("Cerca", AGENDA_REFUSED, within=20) or find(AGENDA_MAY_I):
+        raise Wrong(f"after Android's no the Home does not say what is missing, or asks again. On the screen: {words()}")
+    restart()
+    home(fault=Wrong)
+    time.sleep(5)
+    if find(AGENDA_MAY_I) or no() or not find(AGENDA_REFUSED):
+        raise Wrong(f"started again after a no, myGlass asked by itself, or its widget does not say what is missing. On the screen: {words()}")
+    picture("agenda-refused-again")
+    if calendar_asked() != (False, True) or calendar_read():
+        raise Wrong(f"after a no Android has the calendar as (allowed, asked) {calendar_asked()}, and myGlass read it: {calendar_read()}")
+    return "Android asked once, and was told no"
+
+
+def agenda_yes():
+    """A touch on it asks again; after Android's yes it has the events, the one going on until when it ends, and tomorrow's under its
+    name. The yes is for the search too, which looks among the events from then on."""
+    agenda_day()
+    _, yes = calendar_buttons()
+    go(lambda: tap(AGENDA_REFUSED), AGENDA_MAY_I, GO_ON)
+    for _ in range(2):
+        tap(GO_ON)
+        if until(yes, 20):
+            break
+    else:
+        raise Wrong(f"Continua did not bring Android's question again. In front: {front()}. On the screen: {words()}")
+    touch("swipe", *centre(yes()) * 2, 60)
+    today = agenda_today()
+    said_ = agenda_says(lambda said: said.startswith(f"{today} {BRUNA}, fino a") and f"Domani: {OTTAVIA}, dalle 13:00 alle 14:30." in said, "allowed,", 30)
+    picture("agenda-allowed")
+    if find(AGENDA_MAY_I):
+        raise Wrong("it is allowed, and the question is still there")
+    if looks().get("Events") is not True or calendar_asked() != (True, True):
+        raise Wrong(f"after a yes the events of the search are saved as {looks()}, and Android has the calendar as (allowed, asked) {calendar_asked()}")
+    return f"{said_} In the log: {'; '.join(calendar_read())}"
+
+
+def agenda_taps():
+    """A touch on an event opens it in the calendar of the phone; one beside the events, under today, opens the calendar. Neither is
+    counted among the apps opened more."""
+    # From here on it is at the top of the first page, where the Home button leads, in the place of the widgets that were there.
+    saved = settings()
+    tiles = saved["home"]["tiles"]
+    mine = next(tile for tile in tiles if (tile.get("widget") or {}).get("name", {}).get("it") == AGENDA)
+    saved["home"]["tiles"] = [dict(mine, page=0, col=0, row=0), *(tile for tile in tiles if tile.get("app") and not tile.get("page") and tile.get("row", 0) > 1)]
+    start_with(saved)
+    home(fault=Wrong)
+    agenda_says(lambda said: said.startswith(f"{agenda_today()} {BRUNA}"), "at the top of the first page,")
+    left, top, right, bottom = agenda_said()[1]
+    # (AgendaLayout) The widget is 7 dp in its tile, and its words 16 dp in it on a pane, 8 with none, where they are a sixth larger:
+    # the column of today is 100 dp wide, or 117, and a row 37 dp high, or 43. These points are in both.
+    event, beside = (left + dp(7 + 16 + 118 + 30), top + dp(7 + 30)), (left + dp(7 + 30), bottom - dp(7 + 25))
+    calendar = CALENDAR[1]
+    for _ in range(2):
+        touch("swipe", *event * 2, 60)
+        if until(lambda: front() == calendar, 15):
+            break
+    else:
+        raise Wrong(f"a touch on the first event opened {front()}, and not the calendar")
+    if not wait(BRUNA, within=20):
+        raise Wrong(f"the calendar opened, and not on {BRUNA}. On the screen: {words()}")
+    picture("agenda-event")
+    home()
+    leave(calendar)
+    home()
+    for _ in range(2):
+        touch("swipe", *beside * 2, 60)
+        if until(lambda: front() == calendar, 15):
+            break
+    else:
+        raise Wrong(f"a touch beside the events opened {front()}, and not the calendar")
+    picture("agenda-calendar")
+    home()
+    if calendar in adb("shell", "cat", COUNTED):
+        raise Wrong(f"the calendar opened from the widget is counted among the apps opened more: {adb('shell', 'cat', COUNTED)[:200]}")
+    return f"the first event at {event}, the calendar from {beside}"
+
+
+def agenda_quiet():
+    """Nothing of the events of the widget is in what myGlass wrote in the log, nor in any of its files."""
+    said_, files = nothing_told(AGENDA_WORDS), kept_by(APP)
+    if f"data/user/0/{APP}/files/settings.json" not in files:
+        raise Unseen(f"of the files of myGlass only these were read: {sorted(files)[:20]}")
+    ways = [word.lower().encode(way) for word in AGENDA_KEPT for way in ("utf-8", "utf-16-le")]
+    kept = [name for name, inside in files.items() if any(word in inside.lower() for word in ways)]
+    if kept:
+        raise Wrong(f"there is something of the events in {kept}")
+    return f"{said_}; nor any of its {len(files)} files"
+
+
+def agenda_changes():
+    """An event that begins in less than a minute is said with its hours; when it begins, until when it goes on; when it is over it is
+    gone. One that changes in the calendar changes on the widget. Nobody touched anything, the calendar was read only then, and in a
+    minute with nothing changing it was not read at all."""
+    agenda_day()
+    now, midnight, _ = emulator_day()
+    if now + 300 > midnight + 86400:
+        raise Unseen("it is too near midnight for an event that begins and ends in the next two minutes")
+    since, begin, end = clock(), now + 45, now + 105
+    an_event(IVO, begin, end)
+    agenda_says(lambda said: f"{IVO}, dalle " in said, "with an event that begins in 45 seconds,")
+    picture("agenda-soon")
+    until_moment(begin)
+    agenda_says(lambda said: f"{IVO}, fino alle " in said, "once it began,", 20)
+    picture("agenda-begun")
+    until_moment(end)
+    agenda_says(lambda said: IVO not in said and BRUNA in said, "once it was over,", 20)
+    which = re.search(r"_id=(\d+)", adb("shell", f"content query --uri {EVENTS} --projection _id:title --where {shlex.quote(f'title={chr(39)}{OTTAVIA}{chr(39)}')}"))
+    if not which:
+        raise Unseen(f"the calendar of the emulator does not have {OTTAVIA}")
+    adb("shell", f"content update --uri {EVENTS}/{which[1]} --bind title:s:{shlex.quote(OTTAVIA_LATE)}")
+    said_ = agenda_says(lambda said: f"Domani: {OTTAVIA_LATE}, " in said, "with its event changed in the calendar,", 20)
+    picture("agenda-changed")
+    reads = calendar_read(since)
+    quiet = clock()
+    time.sleep(65)
+    more = calendar_read(quiet)
+    done = f"read {len(reads)} times from the new event to the change, and {len(more)} in the minute after: {'; '.join(reads + more)}"
+    # Once each for the new event, its beginning, its end and the change; and once more if a change is told twice, far apart.
+    if len(reads) > 6 or more:
+        raise Wrong(f"the calendar is read when nothing changed: {done}")
+    return f"{said_} The calendar {done}"
+
+
+def agenda_still():
+    """While nothing changes the widget of the events has nothing drawn again; with another app in front myGlass doesn't listen to
+    the calendar any more, until the Home is back."""
+    home()
+    agenda_says(lambda said: BRUNA in said, "on the Home,")
+    time.sleep(3)
+    before = drawn_frames()
+    time.sleep(12)
+    drawn = drawn_frames() - before
+    here = calendar_watched()
+    adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
+    if not until(lambda: front() == "com.android.settings", 20):
+        raise Unseen(f"Android's settings did not open. In front: {front()}")
+    until(lambda: calendar_watched() != here, 20)
+    away = calendar_watched()
+    home()
+    until(lambda: calendar_watched() == here, 20)
+    back = calendar_watched()
+    said_ = f"{drawn} frames in twelve seconds; myGlass listens to the calendar {here} times on the Home, {away} with another app in front, {back} back on it"
+    # Of twelve seconds one may have a new minute in it, for a clock on the Home.
+    if drawn > 2:
+        raise Wrong(f"while nothing changed the Home was drawn again: {said_}")
+    if not here or away or back != here:
+        raise Wrong(f"myGlass should listen to the calendar only while the Home is there: {said_}")
+    return said_
+
+
+def agenda_spoiled():
+    """What another app may write in the calendar takes nothing down: an event with no title says that it has none, one of 10,000
+    letters is said in few, and a thousand times in the week leave the widget with what it has room for. myGlass is the same all
+    the time, and says in the log only how many it read, and in how long."""
+    agenda_day()
+    now, _, _ = emulator_day()
+    was, since = running(), clock()
+    an_event(None, now + 600, now + 2400)
+    an_event("Zibaldone " + "z" * 9990, now + 900, now + 2700)
+    said_ = agenda_says(lambda said: "Senza titolo, dalle " in said and "Zibaldone zzz" in said, "with an event with no title and one of 10,000 letters,")
+    picture("agenda-untitled")
+    if len(said_) > 700:
+        raise Wrong(f"of a title of 10,000 letters the widget says {len(said_)} letters")
+    for n in range(12):
+        an_event(f"Ripasso {n:02d}", now - 86400 + n * 600, now - 86400 + n * 600 + 1800, rule="FREQ=HOURLY;INTERVAL=2")
+    agenda_says(lambda said: "Ripasso " in said, "with a thousand times of events in the week,", 40)
+    picture("agenda-many")
+    read = calendar_read(since)
+    if running() != was:
+        raise Wrong(f"myGlass started again: it is {running()}, and it was {was}")
+    local = "caller_is_syncadapter=true&account_name=Prova&account_type=LOCAL"
+    adb("shell", f"content delete --uri '{EVENTS}?{local}' --where {shlex.quote(chr(39).join(('title LIKE ', 'Ripasso%', ' OR title LIKE ', 'Zibaldone%', ' OR title IS NULL')))}")
+    agenda_says(lambda said: "Ripasso" not in said and "Zibaldone" not in said and BRUNA in said, "with those events gone again,")
+    return f"{len(said_)} letters said with the long one; in the log: {'; '.join(read)}"
+
+
+def agenda_taken_back():
+    """Android takes the calendar back, and ends myGlass: it is there again with the Home as it was, the widget says what is missing,
+    and nothing asks by itself."""
+    before = settings()["home"]
+    restart(lambda: adb("shell", f"pm revoke {APP} android.permission.READ_CALENDAR"))
+    home(fault=Wrong)
+    if not wait(AGENDA_REFUSED, within=20):
+        raise Wrong(f"with the calendar taken back the widget does not say what is missing. On the screen: {words()}")
+    time.sleep(4)
+    if find(AGENDA_MAY_I) or calendar_buttons()[0]():
+        raise Wrong("with the calendar taken back, myGlass asked by itself")
+    picture("agenda-taken")
+    after = settings()["home"]
+    if after != before:
+        raise Wrong(f"with the calendar taken back the Home is not as it was: {[tile.get('id') for tile in before['tiles']]} and now {[tile.get('id') for tile in after['tiles']]}")
+    return f"the widget says: {AGENDA_REFUSED}"
+
+
 # The things of a house, that another app has and gives to the search (docs/SOURCES.md): in the emulator it is the friend, once
 # it is opened to be like one with a house. It writes in the log each time that somebody asks it for something. Beside it
 # there may be the same app twice more, as the two that myGlass must not believe, with a key of their own: one that nobody
@@ -14621,6 +14948,8 @@ A_HOUSE = "the friend is installed with a house, which is on", a_house
 A_PLAYER = "the friend is installed, to play something", lambda: put_app(FRIEND, "the friend")
 A_MAP = "the friend is installed, as the only map of the phone", lambda: put_app(FRIEND, "the friend")
 AN_AGENDA = "the calendar has some events, and the search is allowed to look there, and does", an_agenda
+MY_EVENTS = "the calendar has a breakfast going on, a lunch tomorrow and a birthday after it", agenda_ready
+AGENDA_ON = "myGlass may read the calendar, and the widget of the events is at the top of the first page", agenda_on
 A_BROWSER = "a real browser is downloaded, put on the phone, and opened on a page that this machine gives it", a_browser
 A_SPACE = "a private space is made from the shell, with the clock of the emulator in it, and started", a_space
 COLLECTED = "the list of the apps is in collections, with the four apps opened more in the first", collected
@@ -14855,6 +15184,21 @@ STEPS = [
     ("events-more-quiet", "nor is anything of the events there after thousands of them, a long one, and the calendar taken back", events_quiet),
     group("events-seen", OPENED, A_MAP, AN_AGENDA),
     ("events-themes", "pictures of the card and the rows of the events, light, dark, on white panels, in Monokai and over a dark photo, there with letters twice as large too", events_themes),
+    # The widget of the events: asked for when it is put on the Home, as a new phone does; then with the calendar allowed.
+    group("agenda", OPENED, MY_EVENTS),
+    ("agenda-asked", "the widget of the events asks at once whether it may read the calendar; with Non ora it says what is missing, nothing is read, and a touch asks again", agenda_asked),
+    ("agenda-no", "Continua brings Android's question; after a no the widget says what is missing, and nothing asks again by itself, not even when myGlass starts again", agenda_no),
+    ("agenda-yes", "after a yes it has the event that is going on, until when, and tomorrow's under its name; the search looks among the events too", agenda_yes),
+    ("agenda-taps", "a touch on an event opens it in the calendar, beside the events the calendar opens, and neither is counted", agenda_taps),
+    ("agenda-measures", "while it shows the events, and the list of the apps moves, the Home is not worked out again and no shader is made", measures),
+    # The last one: it is about all that was shown before it.
+    ("agenda-quiet", "nothing of the events is in what myGlass wrote in the log, nor in its files", agenda_quiet),
+    group("agenda-more", OPENED, MY_EVENTS, AGENDA_ON),
+    ("agenda-changes", "an event that begins, ends and changes is on the widget at that moment, with nothing touched, and in a minute with nothing changing the calendar is not read", agenda_changes),
+    ("agenda-still", "while nothing changes nothing is drawn again, and with another app in front myGlass doesn't listen to the calendar", agenda_still),
+    ("agenda-spoiled", "an event with no title, one of 10,000 letters and a thousand times in the week take nothing down", agenda_spoiled),
+    ("agenda-taken-back", "Android takes the calendar back: myGlass starts again with the Home as it was, the widget says what is missing, and nothing asks", agenda_taken_back),
+    ("agenda-more-quiet", "nor is anything of the events there after one that began and ended, a long one, a thousand and the calendar taken back", agenda_quiet),
     # What the apps ask to have on the Home, in three groups: in one they would take longer than a group is meant to.
     group("pins", OPENED),
     ("pin-asked", "an app asks for a place on the Home, and a panel comes up over it; Annulla, Back, a touch outside and the Home button leave nothing", pin_asked),
