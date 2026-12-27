@@ -72,7 +72,11 @@
   dal main thread, su una copia larga 48 px della copia piccola che il vetro ha già, che è la foto come si vede: sei gruppi di
   colori, che cominciano dal più scuro al più chiaro a passi uguali (la stessa foto ha sempre lo stesso colore), e il più vivo
   (il canale più forte più lontano dal più debole) di quelli che sono almeno un ventesimo della foto; nessuno sotto 16 livelli
-  (una foto grigia, quasi nera, bianca), e allora la scelta non c'è. `Theme.photoAccent` lo fa più chiaro o più scuro, con la
+  (una foto grigia, quasi nera, bianca), e allora la scelta non c'è. Al colore trovato torna la luce che lo scurimento di
+  "Regola" gli ha tolto (`darkened`, cioè `shade`), fino a 255, e ai punti no: lo scurimento toglie a ogni parte di ogni punto
+  in proporzione, e i gruppi e il più vivo restano quelli della foto, ma un colore chiaro scurito è più spento, e schiarito per
+  leggersi sulla Home restava un beige quasi grigio. Così una foto ha lo stesso colore, o nessuno, comunque sia scurita.
+  `Theme.photoAccent` lo fa più chiaro o più scuro, con la
   sua tinta, da `standingOut` fino a 4,5:1 sul vetro di quella Home (il velo, o il vetro del tema) dove sta sulla foto, chiara
   quanto è in media. Scelto è l'accento di `Theme.home` e di nient'altro (`Theme.litBy`): l'anello e le scritte nell'accento
   dei widget (`stands` lo prende come l'accento di una Home girata, e dove non si legge è del colore del testo), il centro di
