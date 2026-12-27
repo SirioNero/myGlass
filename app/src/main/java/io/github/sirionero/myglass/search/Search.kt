@@ -66,7 +66,10 @@ class Search private constructor(private val context: Context) {
         SupervisorJob() + Dispatchers.Main.immediate + CoroutineExceptionHandler { _, e -> Log.w("myGlass", "Something of the house went wrong: ${e.javaClass.simpleName}") },
     )
     internal val house = House(screen, Clock)
-    internal val keeper = Keeper(context, choices, house, screen, scope)
+
+    /** What was allowed with a finger on this phone, for the house and the music apps: in a file that goes into no copy. */
+    private val grants = Remembered(File(context.noBackupFilesDir, "granted.json"), Grants.serializer(), Grants(), scope)
+    internal val keeper = Keeper(context, choices, grants, house, screen)
 
     /** The first results of the web, asked for only with a touch on their row: the one part of myGlass that uses the network. */
     internal val fromWeb: WebAnswers<ImageBitmap> = WebAnswers(

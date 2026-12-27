@@ -1,6 +1,8 @@
 package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.search.Answers
+import io.github.sirionero.myglass.search.Choices
+import io.github.sirionero.myglass.search.Grants
 import io.github.sirionero.myglass.search.Group
 import io.github.sirionero.myglass.search.Heard
 import io.github.sirionero.myglass.search.Piece
@@ -18,6 +20,7 @@ import io.github.sirionero.myglass.search.pieces
 import io.github.sirionero.myglass.search.playerLine
 import io.github.sirionero.myglass.search.sendable
 import io.github.sirionero.myglass.search.with
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -167,6 +170,21 @@ class SearchPlayersTest {
         assertEquals(setOf(other.app) to listOf(other), keptPlayers(listOf(other), setOf(app, other.app), listOf(mine, other)))
         // As long as nobody has looked at the phone, nobody knows that an app is gone.
         assertEquals(setOf(app) to listOf(mine), keptPlayers(null, setOf(app), listOf(mine)))
+    }
+
+    @Test
+    fun `a copy has the music apps that were chosen, and not what was allowed`() {
+        val choices = Choices(players = setOf(app))
+        val written = Json.encodeToString(Choices.serializer(), choices)
+        assertEquals(choices, Json.decodeFromString(Choices.serializer(), written))
+        assertFalse(mine.by in written)
+        // Who has never turned one on has none, and so has a file of before.
+        assertEquals(emptySet<String>(), Choices().players)
+        assertEquals(emptySet<String>(), Json.decodeFromString(Choices.serializer(), """{"groups":{"Music":true}}""").players)
+        // What was allowed is with the house, in the file that goes in no copy; one of before has no music app.
+        val grants = Grants(players = listOf(mine))
+        assertEquals(grants, Json.decodeFromString(Grants.serializer(), Json.encodeToString(Grants.serializer(), grants)))
+        assertEquals(Grants(Signed("a", "b")), Json.decodeFromString(Grants.serializer(), """{"house":{"app":"a","by":"b"}}"""))
     }
 
     @Test
