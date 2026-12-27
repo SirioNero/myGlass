@@ -7,23 +7,17 @@ import android.view.View
 import android.view.accessibility.AccessibilityManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -87,18 +81,16 @@ import io.github.sirionero.myglass.glass.Squircle
 import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.hexToArgb
+import io.github.sirionero.myglass.ui.Ask
 import io.github.sirionero.myglass.ui.Card
 import io.github.sirionero.myglass.ui.Glyph
-import io.github.sirionero.myglass.ui.GroupTitle
 import io.github.sirionero.myglass.ui.Hairline
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.LocalUnder
 import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.ui.OnHome
-import io.github.sirionero.myglass.ui.PillButton
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Theme
-import io.github.sirionero.myglass.ui.Type
 import io.github.sirionero.myglass.ui.Under
 import io.github.sirionero.myglass.ui.WordGlyph
 import io.github.sirionero.myglass.ui.besideWords
@@ -240,33 +232,17 @@ fun FilingMenu(menu: Menu, state: HomeState, hands: Hands, looks: Map<String, Fo
     MenuOf(menu, choices, state, hands, screen) { if (state.filing === menu) state.filing = null }
 }
 
-/** Before a folder leaves the Home with all that is in it: in the middle of the screen, and not across the dock. */
-@OptIn(ExperimentalLayoutApi::class)
+/** Before a folder leaves the Home with all that is in it. */
 @Composable
-fun LeavingFolder(look: FolderLook, leave: () -> Unit, close: () -> Unit) {
-    val theme = LocalTheme.current
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(theme.dimmed)
-            .pointerInput(Unit) { detectTapGestures { close() } }
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .padding(16.dp),
-    ) {
-        Card(Modifier.align(Alignment.Center).widthIn(max = 320.dp).pointerInput(Unit) { detectTapGestures { } }) {
-            GroupTitle(stringResource(R.string.folder_remove, look.name))
-            Say(stringResource(R.string.folder_remove_detail), Type.Small, theme.soft)
-            // With large letters one is under the other, and both are whole.
-            FlowRow(Modifier.align(Alignment.End), Arrangement.spacedBy(10.dp, Alignment.End), Arrangement.spacedBy(10.dp)) {
-                PillButton(stringResource(R.string.cancel), onClick = close)
-                PillButton(stringResource(R.string.remove), main = true) {
-                    close()
-                    leave()
-                }
-            }
-        }
-    }
+fun LeavingFolder(look: FolderLook, leave: () -> Unit, close: () -> Unit) = Ask(
+    stringResource(R.string.folder_remove, look.name),
+    stringResource(R.string.folder_remove_detail),
+    stringResource(R.string.cancel),
+    stringResource(R.string.remove),
+    close,
+) {
+    close()
+    leave()
 }
 
 /** What there is to know of an app, and to do with it. Of a shortcut, the app it comes from: that one is not uninstalled from here. */
@@ -308,9 +284,6 @@ fun MenuOf(
     stir = { state.stirs++ },
     close = close,
 )
-
-/** What gets darker behind a menu or a question. More where it is dark there already, under a light theme too: on a dark photo a little of it is not seen. */
-private val Theme.dimmed: Color get() = Color.Black.copy(alpha = if (look.dark || !wallpaperIsLight) 0.34f else 0.20f)
 
 /**
  * What a menu of the Home keeps to: the [floor] that it doesn't lie across, the [columns] on whose lines it has its sides, and

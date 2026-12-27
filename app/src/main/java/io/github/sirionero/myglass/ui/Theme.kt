@@ -99,6 +99,9 @@ class Theme private constructor(
     }
     val wallpaperIsLight = onWallpaper.red < 0.5f
 
+    /** What gets darker behind a menu or a question. More where it is dark there already, under a light theme too: on a dark photo a little of it is not seen. */
+    val dimmed: Color = Color.Black.copy(alpha = if (look.dark || !wallpaperIsLight) 0.34f else 0.20f)
+
     /** Whether the wallpaper is the one the theme was drawn for, as it was drawn, and not a photo or one made darker. */
     val onItsOwn = wallpaperLight == null
 
