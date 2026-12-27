@@ -474,8 +474,12 @@
     (Android toglie il permesso coi risultati sullo schermo e chiude myGlass: torna, non trova impegni, li propone, la pagina
     dice che Android non li permette; ridato, si trovano), `events-more-quiet` (come `events-quiet`).
   - `events-seen`: `events-themes` (foto: la scheda con la tastiera, segnata per Vai, e senza; «domani», una scheda e una
-    riga; il tennis, le ferie e «oggi» in alcuni; sotto Chiaro, Scuro, Carta, Monokai, Chiaro sopra una foto scura, e lì coi
-    caratteri al 200%).
+    riga; il tennis, le ferie e «oggi» in alcuni; sotto Chiaro, Scuro, Carta, Monokai, Chiaro sopra una foto scura, e lì da
+    destra a sinistra e coi caratteri al 200%). Da destra a sinistra (`events-themes-right-to-left-*`) è «Forza layout da destra
+    a sinistra» di Android (`debug.force_rtl`), che un'app prende quando le cambiano le lingue: a myGlass si danno italiano e
+    inglese, poi di nuovo l'italiano solo, così le parole restano italiane (`right_to_left`). Lì la linea del calendario deve
+    stare a destra, dentro la riga, e la freccia della scheda a sinistra: se non lo è, Android non ha girato myGlass, e il
+    controllo è `not seen`.
   - `agenda`, il widget degli impegni (`widget.md`) su un telefono nuovo, dove nessuno ha permesso il calendario. La shell scrive
     nel calendario degli impegni (`agenda_ready`, con `an_event` di `events`) una colazione cominciata da venti minuti, un pranzo
     domani e un compleanno di tutto il giorno dopo. `agenda-asked` (dalla pagina Widget arriva sulla Home e myGlass chiede subito;

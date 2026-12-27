@@ -9086,24 +9086,41 @@ def events_taken_back():
     return f"myGlass was {was}, then {running()}"
 
 
-# Where the pictures of the events are taken: the themes and grounds of the others, Monokai too, and letters twice as large.
+# Where the pictures of the events are taken: the themes and grounds of the others, Monokai too, laid out from the right, and letters
+# twice as large.
+FROM_THE_RIGHT = "right-to-left"
 EVENTS_ON = (("light", "light", None, 1.0), ("dark", "dark", None, 1.0), (PAPER, PAPER, None, 1.0), ("monokai", "monokai", None, 1.0),
-             ("light-on-a-dark-photo", "light", "night.png", 1.0), ("letters-200", "light", "night.png", 2.0))
+             ("light-on-a-dark-photo", "light", "night.png", 1.0), (FROM_THE_RIGHT, "light", "night.png", 1.0),
+             ("letters-200", "light", "night.png", 2.0))
 # And what else is looked for in some of them: one that repeats, one of more days, one that is going on.
 EVENTS_TOO = {"light": ("tennis", "oggi"), "dark": ("ferie",), "monokai": ("tennis",), "light-on-a-dark-photo": ("ferie",), "letters-200": ("tennis",)}
+
+
+def right_to_left(on):
+    """Android lays every app out from the right, as for Arabic or Hebrew («Forza layout da destra a sinistra», debug.force_rtl), or
+    no longer. An app takes it with its languages: myGlass is given Italian and English, and then Italian alone again, so that its
+    words stay Italian."""
+    adb("shell", f"setprop debug.force_rtl {'true' if on else 'false'}; settings put global debug.force_rtl {int(on)}")
+    adb("shell", f"cmd locale set-app-locales {APP} --user 0 --locales {'it-IT,en-US' if on else 'it-IT'}")
 
 
 def events_themes():
     """Pictures, to be looked at: the card of an event with the keyboard, which marks it for Go, and without; the events of tomorrow
     under its name, a card and a row; in some, the card of one that repeats, of one of more days, of one that is going on. On a light,
-    a dark and a white ground, in Monokai, with the light theme over a dark photo, and there with letters twice as large."""
+    a dark and a white ground, in Monokai, with the light theme over a dark photo, and there laid out from the right, where the line
+    of the calendar is to be on the right too, and with letters twice as large. From the right the arrow of the card is on its left:
+    where it is not, Android did not lay myGlass out so, and that was not seen."""
     put_photos()
     first, larger = settings(), "settings put system font_scale {}"
+    rtl, turned = False, None
     try:
         for name, id, behind, letters in EVENTS_ON:
             if letters > 1:
                 adb("shell", larger.format(letters))
                 time.sleep(3)
+            if (name == FROM_THE_RIGHT) != rtl:
+                rtl = not rtl
+                right_to_left(rtl)
             start_with({**first, "theme": id, "photo": behind})
             look_for("dentista", IN_EVENTS, within=30, read=False)
             field = find("dentista")
@@ -9111,15 +9128,24 @@ def events_themes():
             picture(f"events-themes-{name}-typed")
             begin_to_scroll(field)
             picture(f"events-themes-{name}-card")
+            if rtl:
+                on_screen(lambda: way_to(DENTIST_AT), 20)
+                card, arrow = event_said(DENTIST), way_to(DENTIST_AT)
+                turned = (card and arrow and centre(arrow[1])[0] < centre(card[1])[0], card, arrow)
             for typed in ("domani", *EVENTS_TOO.get(name, ())):
                 look_for(typed, within=30)
                 on_screen(lambda: find(IN_EVENTS) or said_as(r"(Oggi|Domani) · .+"), 20)
                 picture(f"events-themes-{name}-{typed}")
     finally:
+        if rtl:
+            right_to_left(False)
         adb("shell", larger.format(1.0))
         time.sleep(3)
         start_with(first)
         home()
+    if not turned or not turned[0]:
+        raise Unseen(f"with the layout forced from the right the arrow of the card is not on its left (card, arrow: {turned and turned[1:]})")
+    return f"from the right, the arrow of the card is on its left, at {turned[2][1]}, and the card at {turned[1][1]}"
 
 
 # The widget of the events, «Agenda» (impegni.md, widget.md). On a new phone nobody has let myGlass read the calendar: its question
@@ -16760,7 +16786,7 @@ STEPS = [
     ("events-taken-back", "Android takes the calendar back while events are found: myGlass is there again, finds the rest, offers to look there, and says that it is not allowed; allowed again, it finds them", events_taken_back),
     ("events-more-quiet", "nor is anything of the events there after thousands of them, a long one, and the calendar taken back", events_quiet),
     group("events-seen", OPENED, A_MAP, AN_AGENDA),
-    ("events-themes", "pictures of the card and the rows of the events, light, dark, on white panels, in Monokai and over a dark photo, there with letters twice as large too", events_themes),
+    ("events-themes", "pictures of the card and the rows of the events, light, dark, on white panels, in Monokai and over a dark photo, there laid out from the right and with letters twice as large too", events_themes),
     # The widget of the events: asked for when it is put on the Home, as a new phone does; then with the calendar allowed.
     group("agenda", OPENED, MY_EVENTS, A_CALENDAR),
     ("agenda-asked", "the widget of the events asks at once whether it may read the calendar; with Non ora it says what is missing, nothing is read, and a touch asks again", agenda_asked),
