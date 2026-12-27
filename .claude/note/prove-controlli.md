@@ -11,11 +11,12 @@
     il primo fotogramma è disegnato, solo da guardare: il benvenuto, e non una finestra vuota), `first-run-home` (il
     benvenuto c'è in ogni Home che Android apre, finché non lo si chiude; e per un'altra barra di navigazione Android non
     rifà la Home), `first-run-ask` (con un'altra Home: il tasto chiede ad Android di essere la Home, e c'è «Non ora», che
-    apre la Home di myGlass come un'app; Indietro lascia l'app e il benvenuto resta. Alla domanda di Android si dice no due
-    volte, la seconda con «Don't ask again»; la terza volta Android risponde no da sé, senza mostrare niente, e il benvenuto
-    apre la sua pagina delle app Home. Lì si sceglie myGlass, e tornati indietro il benvenuto se ne va da solo nella Home.
-    Accanto all'esito quanto ha messo Android a rispondere ogni volta, scritto da myGlass nel log; foto
-    `first-run-ask-*.png`), `search-themes` (foto dei
+    apre la Home di myGlass come un'app; Indietro lascia l'app e il benvenuto resta. Alla domanda di Android si dice no:
+    con «Cancel», poi con «Cancel» e «Don't ask again» spuntato (Android chiede ancora), poi con la casella spuntata e
+    «Set as default»; da lì Android risponde no da sé, senza mostrare niente, e il benvenuto apre la pagina delle app Home
+    di Android. Lì si sceglie myGlass: la pagina se ne va da sola, o con Indietro, e il benvenuto va nella Home. Accanto
+    all'esito quanto ha messo Android a rispondere ogni volta, scritto da myGlass nel log (da sé, 230 ms nell'emulatore con
+    Android 15); foto `first-run-ask-*.png`, con la casella com'era al tocco), `search-themes` (foto dei
     risultati della ricerca e della sua pagina con un tema chiaro, uno scuro e Carta: sta qui perché qui c'è posto),
     `added-widget` e `added-icon` (con la pagina in vista piena, scritta a mano in `settings.json`, un widget dalla
     pagina Widget e un'app dall'elenco vanno nella pagina dopo, e la Home ci va da sola; qui per lo stesso motivo),
@@ -77,8 +78,9 @@
     mentre lo schermo si accende, `memory-wallpaper-lock-wake-1…3.png`, sono solo da guardare: uno sfondo che
     arrivasse dopo il blocco schermo si vedrebbe lì, con l'orologio sul niente. E anche qui, dove Android non dice a
     myGlass che non si vede più, le icone di un tema provato e lasciato se ne vanno con un'altra app davanti: di 48 ne
-    restano 20, e senza `onStop` tutte e 48), `memory-welcome` (il benvenuto, coi suoi tre sfondi in piccolo e le icone da
-    40 dp, non più di quanto può avere un giro della Home, dell'elenco e di Aspetto, `TOUR`; e passato lui, sulla Home, in uso
+    restano 20, e senza `onStop` tutte e 48), `memory-welcome` (il benvenuto, fatto ripartire da Android e non col tasto
+    Home, che lo chiuderebbe, coi suoi tre sfondi in piccolo e le icone da 42 dp: in uso non più di quanto può avere in tutto
+    un giro della Home, dell'elenco e di Aspetto, `TOUR`, e accanto quello che ha da parte; e passato lui, sulla Home, in uso
     sulla scheda grafica al più 2,5 MB più della stessa Home partita senza, `WELCOME_LEFT`, cioè un foglio di lettere e non
     l'immagine di una scheda, e non più immagini dello sfondo né icone; foto `memory-welcome-cards.png`).
   - `memory-long`, che con quelli sopra passerebbe i 12 minuti: `memory-use` (cinque giri di una persona sulla Home:
