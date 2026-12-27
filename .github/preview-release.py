@@ -13954,6 +13954,13 @@ FRIEND_APP, OLMO_PIN = f"{FRIENDLY}/.FriendActivity#0", f"{FRIENDLY}/shortcut:ol
 FIVE_IS, WORDLESS_IS, STAYS_IS, UNBADGED_IS, MANY_IS = 40, 41, 42, 43, 44
 # Of the messages the friend writes the dots count four: that for the others is no notification of somebody.
 FRIEND_COUNTS = 4
+# What Ines wrote, which the friend has as soon as it is opened (tools/friend, Chats): it is taken away before the dots are counted.
+INES_IS = 1
+
+
+def friend_quiet():
+    """The friend without notifications, Ines's too."""
+    writes("none", set(), FRIEND_HAS | {INES_IS})
 
 
 def with_dots(name, count):
@@ -14065,6 +14072,7 @@ def dots_counted():
     # Given here too: the choice may not have got that far.
     adb("shell", "cmd", "notification", "allow_listener", LISTENS)
     leave(FRIENDLY)
+    friend_quiet()
     start_with(dots_home(settings()))
     home()
     if not until(listening, 30):
@@ -14235,6 +14243,7 @@ def dots_themes():
     of a dot large, where the wallpaper is seen through it."""
     adb("shell", "cmd", "notification", "allow_listener", LISTENS)
     leave(FRIENDLY)
+    friend_quiet()
     writes("messages", FRIEND_HAS)
     saved = dots_home(settings())
     looks = (("light", {}), ("dark", {}), (PAPER, {}), ("monokai", {}), ("light", {"icons": "glass"}), ("dark", {"icons": "glass", "dots": "dot"}),
@@ -14280,6 +14289,7 @@ def dots_space():
     myGlass where Android has taken them away."""
     adb("shell", "cmd", "notification", "allow_listener", LISTENS)
     leave(FRIENDLY)
+    friend_quiet()
     start_with(settings() | {"dots": "number"})
     home()
     if not until(listening, 30):
