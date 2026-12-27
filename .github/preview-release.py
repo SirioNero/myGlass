@@ -12757,7 +12757,8 @@ def collection_over():
             raise Unseen(f"{TALK} is open without its name. On the screen: {words()}")
         with no_hold():
             stroke(centre(title if where == "on its name" else field), TO_CLOSE)
-        if not on_screen(lambda: views(text=CONTACTS[0]), 10):
+        # Both: the Home has the name of the app too, and the list that of the collection.
+        if not on_screen(lambda: views(text=CONTACTS[0]) and views(text=TALK), 10):
             wrong.append(f"a finger that went down {where} took {TALK} away, or all the list. On the screen: {words()}")
     home()
     if wrong:
@@ -12831,8 +12832,11 @@ def at_work(*packages):
 def collection_twice():
     """Who touches twice, as on a computer, means one thing. Beside a collection that is open the first touch closes it, and the
     second does not open the app of the list that is there. On the small icons of one with more than four apps the first opens
-    it, and the second, which finds an app of it there by then, does nothing. A tenth of a second later: with less the emulator
-    has not yet drawn what the first one did."""
+    it, and the second, which finds an app of it there by then, or what is around it, does nothing."""
+    def ours():
+        """myGlass stays in front, for as long as the emulator may take to bring an app there."""
+        return not until(lambda: front() != APP, 8)
+
     app_list()
     if not on_screen(lambda: TALK in shelves(), 15):
         raise Unseen(f"the list has no {TALK}. On the screen: {words()}")
@@ -12846,13 +12850,13 @@ def collection_twice():
     if not beside:
         raise Unseen(f"{TALK} is open from {top} to {bottom}, and beside it there is no app of the list: {large}")
     app, box = beside[0]
-    gap_out = two_touches(centre(box), apart=0.1)
-    time.sleep(4)
-    if front() != APP or not on_screen(lambda: not views(text=CONTACTS[0]) and TALK in shelves(), 10):
+    # Not at once: the emulator would not yet have drawn what the first one did.
+    gap_out = two_touches(centre(box), apart=0.15)
+    if not ours() or not on_screen(lambda: not views(text=CONTACTS[0]) and TALK in shelves(), 10):
         soon(gap_out)
         raise Wrong(f"two touches beside {TALK}, open, where the list has {app}, did not close it and nothing else: in front there is {front()}. On the screen: {words()}")
     known = "Impostazioni"
-    is_open = lambda: views(text=known)
+    is_open = lambda: views(text=known) and views(text=TOOLS)
     with at_work(CLOCK[1]):
         restart()
         app_list()
@@ -12863,21 +12867,18 @@ def collection_twice():
         if not small:
             raise Unseen(f"{TOOLS} has no small icons in sight. On the screen: {words()}")
         picture("collection-twice-small")
-        # Once, to know where its apps are then: over the small icons there may be only what is between two of them.
+        # Once, to know where its apps are then: in the middle of the small icons there may be only what is between two of them.
         touch("tap", *centre(small[0]))
         if not on_screen(is_open, 15):
             raise Wrong(f"a touch on the small icons of {TOOLS} did not open it. On the screen: {words()}")
         there = lying_over([(app, box) for names, box in in_open(behind) for app in OTHERS if app in names], small)
         picture("collection-twice-open")
-        if not there:
-            raise Unseen(f"{TOOLS} open has none of its apps where its small icons were, {small[0]}. On the screen: {words()}")
         touch("keyevent", "KEYCODE_BACK")
         if not on_screen(lambda: not is_open() and TOOLS in shelves(), 15):
             raise Wrong(f"Back did not close {TOOLS}. On the screen: {words()}")
-        name, box = there[0]
-        gap = two_touches(centre(box), apart=0.1)
-        time.sleep(4)
-        if front() != APP or not on_screen(is_open, 10):
+        name, box = there[0] if there else ("nothing", small[0])
+        gap = two_touches(centre(box), apart=0.15)
+        if not ours() or not on_screen(is_open, 10):
             soon(gap)
             raise Wrong(f"two touches on the small icons of {TOOLS}, where it has {name} once it is open, did not open it and nothing else: "
                         f"in front there is {front()}. On the screen: {words()}")
