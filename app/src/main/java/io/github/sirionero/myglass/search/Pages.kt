@@ -101,7 +101,7 @@ fun SearchPages(searching: Searching, there: () -> Boolean) = OverHome {
 }
 
 /** A finger that drags something here must not take away the list that is under it: what is left of the drag ends here. */
-private fun Modifier.keepsDrags(): Modifier = nestedScroll(Kept).pointerInput(Unit) { detectVerticalDragGestures { change, _ -> change.consume() } }
+internal fun Modifier.keepsDrags(): Modifier = nestedScroll(Kept).pointerInput(Unit) { detectVerticalDragGestures { change, _ -> change.consume() } }
 
 private object Kept : NestedScrollConnection {
     override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource) = available
