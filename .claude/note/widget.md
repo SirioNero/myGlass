@@ -101,6 +101,9 @@
   - Quando niente suona dice quale app è stata l'ultima (`getMediaKeyEventSessionPackageName`), e il suo tasto la fa ripartire come
     quello delle cuffie (`dispatchMediaKeyEvent`): nessuno dei due vuole un permesso in più. Se Android quell'app non la
     dice ci sono la nota e nessun tasto. Mette suono: lo fa solo un dito su quel tasto.
+  - Una copertina riempie il suo contorno (`Filled` in `Drawing.kt`), come le anteprime dei widget qui sotto: ritagliata, fino a 85 dp
+    di lato nell'emulatore aveva gli angoli a scalini. Pennello e contorno nascono una volta per copertina e per misura, non a ogni
+    fotogramma, o si rifarebbero di continuo mentre una si scioglie nell'altra e mentre un tasto cede.
   - Una canzone ha le tre forme del disegno, più la copertina sola dove non c'è posto per altro. Senza una canzone una copertina non
     c'è, e accanto al suo posto vuoto le scritte sarebbero lontane dall'icona: dove non è una striscia si impagina come la forma alta,
     icona in un angolo, tasto nell'altro, scritte in basso. Con una canzone senza copertina no: arriva un momento dopo.

@@ -1,6 +1,7 @@
 package io.github.sirionero.myglass.playing
 
 import android.graphics.Paint
+import android.util.LruCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -8,14 +9,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.ImageShader
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
@@ -67,6 +69,32 @@ private val OPTICAL = (-0.4f).dp
 internal class Inks(val ink: Color, val label: Color, val tile: Color, val icons: Theme, val alpha: Float)
 
 /**
+ * What a cover is drawn with. Its outline is filled with the [picture], and not the picture cut to the outline, whose edge would be in
+ * steps where it is small. What fills it is made once, and the outline once for each size that it has: not at every frame.
+ */
+internal class Filled(private val picture: ImageBitmap) {
+    private val brush = ShaderBrush(ImageShader(picture))
+
+    /** By how round it is, in pixels of the picture, and by the curve of its corners. Only the last ones: a widget that a finger is resizing has another at each frame. */
+    private val outlines = LruCache<Pair<Float, Float>, Path>(8)
+
+    /** Draws it in this [box] of [on], with corners of the curve that the glass has ([corner]), and so much of it [seen]. */
+    fun draw(on: DrawScope, box: Rect, corner: Float, seen: Float) = with(on) {
+        // In whole pixels: where it is as large as the picture, each of them is one of that.
+        val times = box.width.roundToInt() / picture.width.toFloat()
+        val round = ROUND / times
+        val outline = outlines[round.value to corner] ?: Path().also {
+            it.addOutline(Squircle(round, corner).createOutline(Size(picture.width.toFloat(), picture.height.toFloat()), layoutDirection, this))
+            outlines.put(round.value to corner, it)
+        }
+        withTransform({
+            translate(box.left, box.top)
+            scale(times, times, Offset.Zero)
+        }) { drawPath(outline, brush, seen) }
+    }
+}
+
+/**
  * What plays, in a part [laid] out in the widget that this canvas is of. Nothing in it moves by itself: only what takes the place
  * of something else fades into it, each thing by itself, and what stays the same stays still.
  *
@@ -92,13 +120,11 @@ private fun DrawScope.square(of: Rect) = Rect(Offset(of.left.dp.toPx(), of.top.d
 private fun DrawScope.drawFace(face: Turn<Face>, layout: PlayingLayout, inks: Inks, theme: Theme, shape: IconShape) {
     // A cover comes over the one before, which stays whole under it until it is hidden: both half there would be a dip.
     val covers = face.before?.art == Art.Cover && face.now?.art == Art.Cover
-    val cover = square(layout.cover)
-    val outline by lazy(LazyThreadSafetyMode.NONE) { Path().apply { addOutline(Squircle(ROUND, theme.look.glass.corner).createOutline(cover.size, layoutDirection, this@drawFace)) } }
     face.each { one, come ->
         val seen = inks.alpha * if (covers && one === face.before) 1f else come
         val picture = one.picture
         when (one.art) {
-            Art.Cover -> if (picture != null) translate(cover.left, cover.top) { clipPath(outline) { drawSquare(picture, Rect(Offset.Zero, cover.size), seen) } }
+            Art.Cover -> one.filled?.draw(this, square(layout.cover), theme.look.glass.corner, seen)
             Art.Icon -> if (picture != null) {
                 val box = square(layout.icon)
                 if (theme.look.icons == IconLook.Glass) {

@@ -12,6 +12,7 @@ import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.notices.Notices
 import io.github.sirionero.myglass.search.opensAccess
 import io.github.sirionero.myglass.search.opensPage
+import io.github.sirionero.myglass.search.search
 import io.github.sirionero.myglass.ui.Ask
 import io.github.sirionero.myglass.ui.Stuck
 
@@ -37,5 +38,9 @@ internal fun Allow(close: () -> Unit) {
         yes = stringResource(R.string.go_on),
         close = close,
         more = { if (refused) Stuck { context.opensPage() } },
-    ) { players.asked = context.opensAccess(Notices.of(context).listener) }
+    ) {
+        // None is read for this, the question says: nor by the search, if it had wanted them and was refused.
+        context.search.noticesForOthers()
+        players.asked = context.opensAccess(Notices.of(context).listener)
+    }
 }

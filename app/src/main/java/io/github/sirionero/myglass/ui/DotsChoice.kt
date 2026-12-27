@@ -1,9 +1,7 @@
 package io.github.sirionero.myglass.ui
 
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.provider.Settings
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -31,6 +29,9 @@ import io.github.sirionero.myglass.apps.Dots
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.notices.Notices
 import io.github.sirionero.myglass.search.alone
+import io.github.sirionero.myglass.search.opensAccess
+import io.github.sirionero.myglass.search.opensPage
+import io.github.sirionero.myglass.search.search
 
 /**
  * Whether the icons have the dots of the notifications, and what they say, under the names of the apps. They are the
@@ -60,7 +61,11 @@ fun DotsChoice() {
     }
     val allowed = remember(looked, chosen) { notices.allowed }
     val android = remember(looked) { androidDots(context) }
-    val ask = { if (access(context, notices.listener)) asked = true }
+    val ask = {
+        // What they say is only counted for this: the search among them doesn't come back on by itself, if it was refused.
+        context.search.noticesForOthers()
+        if (context.opensAccess(notices.listener)) asked = true
+    }
     Question(stringResource(R.string.dots)) {
         Chips {
             for ((dots, name) in listOf(Dots.None to R.string.dots_none, Dots.Dot to R.string.dots_dot, Dots.Number to R.string.dots_number)) {
@@ -77,7 +82,7 @@ fun DotsChoice() {
             DotsLine.Ask -> Asks(ask)
             DotsLine.Stuck -> {
                 Asks(ask)
-                Told(stringResource(R.string.search_stuck)) { page(context, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))) }
+                Told(stringResource(R.string.search_stuck)) { context.opensPage() }
             }
             DotsLine.AndroidOff -> Told(stringResource(R.string.dots_android_off)) { page(context, Intent(NOTIFICATION_SETTINGS)) || page(context, Intent(Settings.ACTION_SETTINGS)) }
             DotsLine.AndroidToo -> Told(stringResource(R.string.dots_android_too)) { page(context, Intent(Settings.ACTION_SETTINGS)) }
@@ -111,15 +116,6 @@ private fun Told(words: String, open: () -> Unit) = Row(Modifier.fillMaxWidth(),
  */
 private fun androidDots(context: Context): Boolean? =
     runCatching { Settings.Secure.getInt(context.contentResolver, NOTIFICATION_BADGING, 1) != 0 }.getOrNull()
-
-/**
- * Android's page where the notifications are given to the [listener] of myGlass, or the one with all those that may have them:
- * whether one of them opened.
- */
-private fun access(context: Context, listener: ComponentName): Boolean {
-    val one = Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, listener.flattenToString())
-    return page(context, one) || page(context, Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-}
 
 private fun page(context: Context, page: Intent): Boolean = runCatching { context.startActivity(page.alone()) }.isSuccess
 
