@@ -1,0 +1,1 @@
+not seen  space-pin: on a phone with a lock, after Sblocca and the PIN the list is open where it was, at its end, with the space open in sight; who goes Home instead has the Home. the PIN was written for ConfirmLockPassword, and the space did not open: Android says (True, '-1', '10'), and in front there is com.android.settings
