@@ -356,6 +356,22 @@
     testi, di chi li ha scritti e di quello che è stato cercato è nel log o nei file di myGlass: decidono i byte di una
     copia dei file letta qui, in UTF-8 e UTF-16; `messages-quiet.txt` dice ogni file, cosa c'è attorno a una parola
     trovata e cosa ha detto `grep`, solo testimone, con una copia accanto dei file dove c'è).
+  - `dots`, i pallini delle notifiche, con l'amica che scrive quello che contano (`tools/friend`, `Writer`: `dots`, `many`,
+    `undots`, `none`). `dots-choice` (sotto «Nomi delle app» tre scelte, nessuna di partenza; «Numero» senza accesso apre la
+    pagina di Android per myGlass, e tornati senza darlo la riga dice `search_refused`; dato con `cmd notification`, non lo dice
+    più e Android le porta; con `notification_badging` a 0 la riga dice che Android ha spento i pallini e «Apri» apre la sua
+    pagina: la riga del controllo dice se si legge e quale pagina si apre, la «Verifica per prima cosa» del compito),
+    `dots-counted` (l'amica scritta a mano sulla prima pagina, nel dock, in una cartella nel dock e in una sulla pagina, ultima
+    in una cartella grande dove sta con altre nell'ultimo posto, e la sua conversazione con Olmo: quello che TalkBack legge di
+    ognuno dice quante notifiche, la conversazione solo quella di Olmo; una che dice di essere cinque conta cinque, una senza
+    parole, una in corso e una di un canale senza pallino niente, 120 in più si leggono tutte; vanno via con le notifiche; coi
+    soli pallini accesi niente di quello che c'è scritto è in memoria, `am dumpheap`, tranne il nome di Olmo, che è sulla Home),
+    `dots-listed` (nell'elenco, tra le raccolte e dalla A alla Z), `dots-drawn` (notifiche che vanno e vengono mentre la pagina
+    Misure registra la Home: la Home e i suoi riquadri non si rifanno), `dots-spoiled` (la notifica avvelenata non butta giù
+    niente), `dots-off` (spenti, nessun pallino e Android non le porta più; riaccesi come solo pallino, TalkBack dice ancora
+    quante).
+  - `dots-seen`: `dots-themes` (foto: la stessa Home sotto Chiaro, Scuro, Carta e Monokai, di vetro, col solo pallino, in ogni
+    forma, e con più di 99).
   - `pins`, quello che un'app chiede di mettere sulla Home. Nell'emulatore chiede la rubrica: la scheda di un contatto ha
     "Create shortcut" nel suo menu. `pin-asked` (sopra la rubrica sale il pannello; "Annulla", Indietro e un tocco fuori
     non lasciano niente: né sulla Home, né in quello che Android conta, `dumpsys shortcut`, né in `pins.json`; e nemmeno
