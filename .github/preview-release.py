@@ -14500,12 +14500,12 @@ def space_pin_letters():
     written the list is there as it was, from A to Z, and the space is open at its end, under its name, with its clock: who
     waits for the lock is said where the space is asked for, whoever asks (Apps.openSpace). The keys that write the PIN give
     the field a caret, as in space_pin: with Android 17 it blinked over the list, and uiautomator never found the screen at
-    rest; with Android 15 the keyboard came with it, over the space (27 December 2026). The first letter that a finger
-    touches at the edge of the list sends both away (Index, in AToZ.kt): here the one over the first letter, where the pane
-    begins and the keyboard does not move it, which takes the list to its top; then the list goes to its end again, as in
-    space_pin after the way back, which here would bring the collections. A finger that begins to scroll the list, as in
-    to_letters, began on a row here, at the end of the list: with Android 15 it held the clock, whose menu opened, and with
-    Android 17 Settings was in front after it."""
+    rest; with Android 15 the keyboard came with it, over the space (27 December 2026). The first letter that a finger touches
+    at the edge of the list sends both away (Index, in AToZ.kt): here the one over the first letter, where the pane begins and
+    the keyboard does not move it, which takes the list to its top; then the list goes to its end again, as in space_pin after
+    the way back, which here would bring the collections. A finger that begins to scroll the list, as in to_letters, began on
+    a row here, at the end of the list: with Android 15 it held the clock, whose menu opened, and with Android 17 Settings was
+    in front after it."""
     first, pane = settings(), []
     start_with({**first, "collections": True})
 
@@ -14568,7 +14568,7 @@ def space_pin_letters():
             clocks = [box for names, box in screen() if len(box) == 4 and any(name.startswith(CLOCK[0]) for name in names)]
             raise Wrong(f"after the PIN, asked by {page} from the list from A to Z, the list is not there from A to Z with the clock of the space in sight under its name: "
                         f"the name at {find(SPACE_NAME)}, the clocks at {clocks}. On the screen: {words()}")
-    return f"Opened from the list from A to Z, the space came in sight under its name; asked by {page}, after the PIN the list was there from A to Z, with the space open at its end"
+    return f"Opened from the list from A to Z, the space came in sight under its name; asked by {page}, after the PIN the list was there from A to Z, with the space open in sight"
 
 
 def space_pin_search():
