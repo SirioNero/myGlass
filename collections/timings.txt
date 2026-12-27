@@ -1,0 +1,14 @@
+collections
+     72 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     13 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     29 s  collections-off
+     33 s  collections-on
+     64 s  collection-open
+     50 s  collection-menu
+     31 s  a-to-z
+     27 s  a-to-z-letters
+     37 s  a-to-z-web
+     27 s  collections-again
+      2 s  the logs, at the end
+    337 s  all of collections: 863 s before the 1200 s after which no other check starts

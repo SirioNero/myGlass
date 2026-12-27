@@ -1,0 +1,53 @@
+search
+     69 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     11 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     29 s  search-typo
+     30 s  search-page
+     29 s  search-sum
+     29 s  search-web
+     30 s  search-downloads
+     20 s  search-download-icon
+     18 s  search-download-letter
+     21 s  search-download-icon-dense
+     26 s  search-top
+     74 s  search-people
+    106 s  search-files
+     48 s  search-options
+     39 s  search-taken-back
+     25 s  search-most
+      3 s  the logs, at the end
+    562 s  all of search: 638 s before the 1200 s after which no other check starts
+
+space
+     62 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     11 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     13 s  before its checks, a private space is made from the shell, with the clock of the emulator in it, and started
+     34 s  space-list
+     31 s  space-menu
+     35 s  space-lock
+     35 s  space-unlock
+     75 s  space-collections
+     88 s  space-search
+      3 s  space-hidden
+     48 s  space-kept
+      3 s  the logs, at the end
+    402 s  all of space: 798 s before the 1200 s after which no other check starts
+
+collections
+     72 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     13 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     29 s  collections-off
+     33 s  collections-on
+     64 s  collection-open
+     50 s  collection-menu
+     31 s  a-to-z
+     27 s  a-to-z-letters
+     37 s  a-to-z-web
+     27 s  collections-again
+      2 s  the logs, at the end
+    337 s  all of collections: 863 s before the 1200 s after which no other check starts
+
+   1068 s  the whole run, from the start of the build to the publishing of this
