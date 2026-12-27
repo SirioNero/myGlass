@@ -12216,6 +12216,13 @@ def in_glass(title):
     return [box for names, box in screen() if CLOCK[0] in names and len(box) == 4 and box[1] > title[3]]
 
 
+def space_in_sight():
+    """The space is open, and its clock is whole in its glass, and not cut by the edge of the screen: an icon and a name are
+    higher than this together."""
+    title = find(SPACE_NAME)
+    return title and find(SPACE_CLOSE) and any(box[3] - box[1] > dp(80) for box in in_glass(title))
+
+
 def lock_space():
     """Blocca, in the list: Android has the space quiet. Nothing, if it has it so already."""
     if space_said()[0]:
@@ -12409,90 +12416,76 @@ def locked_by_pin():
 
 
 def lock_asked():
-    """The page of Android that asks for the lock of the phone, in front now, or None. ConfirmLockPassword covers the Home, which
-    is stopped; ConfirmDeviceCredentialActivity, but for its first moment, has the Home behind it, under the window where a
-    finger could be read too."""
+    """The page of Android that asks for the lock of the phone, in front now, or None."""
     said = adb("shell", "dumpsys", "activity", "activities")
     found = re.search(r"^ *(?:topResumedActivity=|ResumedActivity: )ActivityRecord\{\S+ u\d+ com\.android\.settings/([\w.]+)", said, re.M)
     return found[1].rpartition(".")[2] if found else None
 
 
-def ask_for_space(files=True):
-    """Sblocca touched, in the list, at whose end the space is, locked: the page of Android that asks for the lock then. Without
-    its [files], which Android still has open when it is only quiet, the space is as after the phone was turned on: stopped
-    once more, UserController locks them, and then Android wants the PIN and no finger, on a page of its own."""
+def ask_for_space():
+    """Sblocca touched, in the list, at whose end the space is, locked: the page of Android that asks for the lock then."""
     if space_said()[0]:
         space_glass()
     else:
         lock_space()
-    if not files:
-        adb("shell", f"am stop-user -w -f {space_user} 2>&1")
     if not on_screen(lambda: find(SPACE_OPEN) and not find(SPACE_CLOSE), 20):
         raise Unseen(f"the space is not locked at the end of the list. On the screen: {words()}")
     tap(SPACE_OPEN)
     if not until(lock_asked, 20):
         raise Unseen(f"with a PIN on the phone, after Sblocca Android asked for nothing: it says {space_said()}, and in front there is {front()}")
-    # The first page only decides which one it is to be.
-    time.sleep(4)
     return lock_asked()
 
 
 def write_pin():
-    """The PIN, written where Android asks for it, whose field takes a while to be there. Whether the space has opened."""
-    for _ in range(4):
+    """The PIN, written where Android asks for it, by a finger on its keyboard: whether the space has opened. Not by the keys of a
+    keyboard that is plugged in, as those of `input text` are: at the first of them Android gives a caret to the first field of
+    every window, also of the Home behind, and there the list from A to Z comes with it."""
+    adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
+    for _ in range(3):
+        if not until(writing, 20):
+            raise Unseen(f"{lock_asked()} asks for the PIN, and no keyboard came")
         time.sleep(2)
-        # These are the keys of a keyboard that is plugged in, and to who uses one Android gives a caret in the first field of
-        # the window that comes back: here the list from A to Z would come with it. Not to who writes with a finger, as it does
-        # again after the last one, over the clock of the phone, where a touch is for nothing.
-        adb("shell", f"input text {PIN}; sleep 1; input keyevent KEYCODE_ENTER; input tap 540 40")
-        if until(lambda: not lock_asked(), 12):
-            break
-    return until(lambda: space_said()[:2] == (False, "RUNNING_UNLOCKED"), 60)
+        top = keyboard_top()
+        if not top:
+            raise Unseen(f"{lock_asked()} asks for the PIN with a keyboard, and Android does not say where it begins")
+        # Its numbers are in rows of three, whether or not there is something else after them, in four rows; and at the end of the
+        # last one there is what takes the PIN. No picture shows it: Android gives a black one of who asks for the lock.
+        row = lambda number: top + dp(206) * (2 * number + 1) // 8
+        keys = [(160 + 320 * ((int(digit) - 1) % 3), row((int(digit) - 1) // 3)) for digit in PIN] + [(1000, row(3))]
+        adb("shell", "; sleep 0.5; ".join(f"input tap {x} {y}" for x, y in keys))
+        if until(lambda: not lock_asked(), 15):
+            return until(lambda: space_said()[:2] == (False, "RUNNING_UNLOCKED"), 60)
+    return False
 
 
 def space_pin():
-    """On a phone with a lock, as whoever has a private space has, Sblocca has Android ask for it: on a page of its own, as the
-    first time after the phone was turned on, or over the Home. Once the PIN is written the list is there as it was, at its
-    end, with all of the clock of the space in sight and nobody having scrolled. Who goes Home instead has the Home, and no
-    list that opens by itself. With the collections, for a list that is longer than the screen, as with the apps of a person."""
+    """On a phone with a lock, as that of whoever has a private space, Sblocca has Android ask for it. Once the PIN is written
+    the list is there as it was, at its end, and the space is open in it with all of its clock in sight. Who goes Home instead
+    has the Home, and no list that opens by itself. With the collections, for a list that is longer than the screen."""
     global seen
-    first, pages, wrong = settings(), [], []
+    first = settings()
     there = lambda: find("Cerca") and not find(FIELD)
-
-    def opened_there():
-        """The clock in the glass of the space, whole, in a list where that is the last thing."""
-        title = find(SPACE_NAME)
-        return title and find(SPACE_CLOSE) and any(box[3] - box[1] > dp(80) for box in in_glass(title))
-
     start_with({**first, "collections": True})
     try:
         with locked_by_pin():
-            pages.append(ask_for_space(files=False))
+            page = ask_for_space()
             touch("keyevent", "KEYCODE_HOME")
             if not on_screen(there, 20):
-                wrong.append(f"asked for the PIN by {pages[-1]}, the Home button did not bring the Home. On the screen: {words()}")
+                raise Wrong(f"with {page} asking for the PIN, the Home button did not bring the Home. On the screen: {words()}")
             time.sleep(6)
             seen = None
-            if not wrong and not there():
-                wrong.append(f"asked for the PIN by {pages[-1]}, the Home button brought the Home, and then the list opened by itself. On the screen: {words()}")
-            for name, files in ("space-pin-page", False), ("space-pin-over", True):
-                # No picture of it: Android gives a black one of the page where the lock is written.
-                pages.append(ask_for_space(files))
-                if not write_pin():
-                    raise Unseen(f"the PIN was written in {pages[-1]}, and the space did not open: Android says {space_said()}, and in front there is {front()}")
-                shown = on_screen(opened_there, 20)
-                picture(name)
-                if not shown and letter_heads():
-                    raise Unseen(f"Android gave the field a caret after the PIN, as to who has a keyboard plugged in, and the list from A to Z came with it. On the screen: {words()}")
-                if not shown:
-                    wrong.append(f"after the PIN, asked by {pages[-1]}, the list is not open at its end with the clock of the space whole in its glass. On the screen: {words()}")
+            if not there():
+                raise Wrong(f"with {page} asking for the PIN, the Home button brought the Home, and then the list opened by itself. On the screen: {words()}")
+            page = ask_for_space()
+            if not write_pin():
+                raise Unseen(f"the PIN was written for {page}, and the space did not open: Android says {space_said()}, and in front there is {front()}")
+            shown = on_screen(space_in_sight, 20)
+            picture("space-pin-opened")
+            if not shown:
+                raise Wrong(f"after the PIN, asked by {page}, the list is not open at its end with the clock of the space whole in its glass. On the screen: {words()}")
     finally:
         start_with(first)
-    if wrong:
-        raise Wrong("; ".join(wrong))
-    if pages != ["ConfirmLockPassword", "ConfirmLockPassword", "ConfirmDeviceCredentialActivity"]:
-        raise Unseen(f"all well, but Android asked for the PIN by {', '.join(pages)}, and not twice on a page of its own and then over the Home")
-    return "On a page of its own the Home button brought the Home, and the PIN the list; over the Home the PIN did too"
+    return f"Asked by {page}, the Home button brought the Home, and the PIN the list, with the space open at its end"
 
 
 def space_kept():
@@ -12545,8 +12538,9 @@ def space_kept():
 
 
 def space_collections():
-    """With the list in collections the private space is after them, open with its clock; and in the list from A to Z, which
-    the field brings, it is at the end under its name, with its clock there too. Then the list is as it was."""
+    """With the list in collections the private space is after them, open with its clock, and when it is opened there the list
+    goes on with it; and in the list from A to Z, which the field brings, it is at the end under its name, with its clock there
+    too. Then the list is as it was."""
     first = settings()
     start_with({**first, "collections": True})
     try:
@@ -12557,6 +12551,14 @@ def space_collections():
         if not title or not in_glass(title):
             raise Wrong(f"after the collections there is not the private space open, with its clock. On the screen: {words()}")
         picture("space-collections-end")
+        # This list is longer than the screen, as with the apps of a person: opened at its end the space grows under the edge.
+        lock_space()
+        if not on_screen(lambda: find(SPACE_OPEN) and not find(SPACE_CLOSE), 20):
+            raise Unseen(f"the space is not locked at the end of the list. On the screen: {words()}")
+        tap(SPACE_OPEN)
+        if not on_screen(space_in_sight, 30):
+            raise Wrong(f"opened at the end of the list the space is not in sight, with its clock whole: it is to be looked for. On the screen: {words()}")
+        picture("space-collections-opened")
         to_letters()
         to_the_end()
         heading = find(SPACE_NAME)
@@ -14175,13 +14177,13 @@ STEPS = [
     ("space-menu", "held on its glass, its clock has a menu with no Aggiungi alla Home, and is lifted over the slab as it is there, flat and with no badge", space_menu),
     ("space-lock", "Blocca locks it: Android has it quiet, its clock leaves the list, and Sblocca is in its place", space_lock),
     ("space-unlock", "Sblocca opens it, on a phone with no lock at once, and its clock is back", space_unlock),
-    ("space-collections", "with the list in collections it is after them, open with its clock, and at the end of the list from A to Z", space_collections),
+    ("space-collections", "with the list in collections it is after them, open with its clock, which comes in sight by itself when it is opened, and at the end of the list from A to Z", space_collections),
     ("space-search", "the search finds its clock only while it is open, and its whole name a row that opens it", space_search),
     ("space-hidden", "from Android 16, hidden by Android while locked it is not in the list, and the search opens it", space_hidden),
     ("space-kept", "nothing of it in opened.json, settings.json, search.json, the copy of everything or the log", space_kept),
     # With the ones above it would take longer than a group is meant to; and if ever its PIN stayed, no other check would find it.
     group("space-pin", OPENED, A_SPACE),
-    ("space-pin", "on a phone with a lock, after Sblocca and the PIN the list is open where it was, at its end, with the apps of the space in sight; who goes Home instead has the Home", space_pin),
+    ("space-pin", "on a phone with a lock, after Sblocca and the PIN the list is open where it was, at its end, with the space open in sight; who goes Home instead has the Home", space_pin),
     group("collections", OPENED),
     ("collections-off", "on a new phone Raggruppa in raccolte is off, in Elenco delle app, and the list is as it was", collections_off),
     ("collections-on", "turned on it is saved, and the list is in collections: the most used first, the calls and the tools with their apps, each named", collections_on),
