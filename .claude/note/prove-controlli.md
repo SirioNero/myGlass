@@ -308,8 +308,10 @@
     cercata per nome è una riga, che dice cosa suona; chi vive in casa è tra i contatti, con dov'è e da quando, e la parola
     «persona» non trova nessuno. Era in `house`, che con lei passava i 12 minuti), `house-board` (foto: la plancia della cucina; una tessera accende il pensile, il
     disco delle luci le spegne tutte con un comando solo e il titolo lo dice; un dito che sale dalla barra fa scorrere e non
-    comanda niente, uno che la percorre di lato cambia la luminosità con un comando solo; la musica va in pausa e il disco dice
-    Riproduci; la lampada dell'isola tenuta premuta ha la sua barra; la memoria con la plancia e con quella barra aperta),
+    comanda niente, uno che la percorre di lato cambia la luminosità con un comando solo; uno che Android si riprende a metà
+    (`CANCEL`) non comanda niente e la barra torna com'era; la musica va in pausa e il disco dice Riproduci; la lampada
+    dell'isola tenuta premuta ha la sua barra; la memoria con la plancia e con quella barra aperta; un dito di lato tra il campo
+    e il riquadro, dove la barra è uscita dal vetro e non si vede, non comanda niente),
     `house-board-quiet` (come `house-quiet`, dopo la plancia).
   - `house-people`, con la casa già accesa e l'amica lenta (`house-slow`): `house-people` (finché l'elenco della casa non è in
     memoria chi vive in casa arriva dopo, in fondo, con le cose di casa, sotto il contatto e sotto il web, al bordo dello schermo

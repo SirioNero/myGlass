@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -100,8 +101,10 @@ internal fun RoomBoard(searching: Searching, rooms: List<HouseRoom>, typed: Stri
     val narrow = narrowHouse()
     var chosen by remember(rooms.map { it.id }) { mutableStateOf(rooms.first().id) }
     val found = rooms.firstOrNull { it.id == chosen } ?: rooms.first()
+    val music = remember(found.id) { MusicKept() }
     // As it is now: the things that were found in it, as the house has them, in the order in which they are seen.
-    val room = remember(found, now) { roomsOf(found.things.map { now.thing(it.id) ?: it }).firstOrNull { it.id == found.id } ?: found }
+    val room = remember(found, now) { (roomsOf(found.things.map { now.thing(it.id) ?: it }).firstOrNull { it.id == found.id } ?: found).after(music.last, music.hand) }
+    SideEffect { music.last = room.player?.id }
     val ids = room.things.map { it.id }
     DisposableEffect(sight, ids) { onDispose { ids.forEach(sight::gone) } }
     val arrives = remember(found.id) { Animatable(0f) }
@@ -130,7 +133,7 @@ internal fun RoomBoard(searching: Searching, rooms: List<HouseRoom>, typed: Stri
                 Spacer(Modifier.height(12.dp))
                 val bar = lightsNow(lights, now, source, numbers, text, plural)
                 HouseCapsule(
-                    bar, theme.lamp, theme.onLamp,
+                    room.id, bar, theme.lamp, theme.onLamp,
                     stringResource(if (bar.lit) R.string.house_lights_turn_off else R.string.house_lights_turn_on, room.name),
                     stringResource(R.string.house_brightness), numbers::percent, sight.calm, typed,
                     run = { house.touchLights(room.id, it) },
@@ -145,9 +148,13 @@ internal fun RoomBoard(searching: Searching, rooms: List<HouseRoom>, typed: Stri
             if (player != null) {
                 Spacer(Modifier.height(8.dp))
                 MusicCapsule(
-                    player, now, typed, sight.calm, narrow, source, numbers, text,
-                    run = { house.touch(player.id, ThingKind.Media, it) },
+                    player, now, typed, sight.calm, narrow, source, numbers, text, others = room.players.size > 1,
+                    run = {
+                        music.hand = player.id
+                        house.touch(player.id, ThingKind.Media, it)
+                    },
                     set = { level ->
+                        music.hand = player.id
                         house.touch(player.id, ThingKind.Media, Verb.Level, level)
                         player.id in house.now.value.levels
                     },
@@ -180,7 +187,7 @@ internal fun RoomBoard(searching: Searching, rooms: List<HouseRoom>, typed: Stri
                     } else {
                         val bar = lightsNow(listOf(thing), now, source, numbers, text, plural, alone = true)
                         HouseCapsule(
-                            bar, theme.lamp, theme.onLamp,
+                            thing.id, bar, theme.lamp, theme.onLamp,
                             stringResource(R.string.house_button, stringResource((bar.verb ?: Verb.On).word), thing.title),
                             stringResource(R.string.house_brightness), numbers::percent, sight.calm, typed, run, set,
                             narrow = narrow,
@@ -231,8 +238,9 @@ private fun lightsNow(lights: List<Thing>, now: Housed, source: String, numbers:
 }
 
 /**
- * The bar of the music of a room, for its [player]: or of one player [alone], that has its name for a title. Its button plays and
- * pauses, its fill is how loud it is: of the accent while it plays, of the ink while it waits.
+ * The bar of the music of a room, for its [player], whose name it says where there are [others]: or of one player [alone], that has
+ * its name for a title. Its button plays and pauses, its fill is how loud it is: of the accent while it plays, of the ink while it
+ * waits.
  */
 @Composable
 private fun MusicCapsule(
@@ -244,13 +252,14 @@ private fun MusicCapsule(
     source: String,
     numbers: Numbers,
     text: (Int) -> String,
+    others: Boolean = false,
     alone: Boolean = false,
     run: (Verb) -> Unit,
     set: (Int) -> Boolean,
 ) {
     val theme = LocalTheme.current
     val music = MusicBar(player)
-    val says = music.says(numbers, text)
+    val says = music.says(numbers, text, others)
     val doing = now.doing[player.id]
     val asked = now.levels[player.id]
     val after = forAWhile(now.after[player.id]?.takeIf { (how, _) -> how.toSay }, ENDED_SAID)
@@ -273,7 +282,7 @@ private fun MusicCapsule(
         lit = music.playing,
     )
     HouseCapsule(
-        bar,
+        player.id, bar,
         if (music.playing) theme.accent else theme.ink.copy(alpha = PAUSED_FILL),
         if (music.playing) theme.onAccent else theme.ink,
         stringResource(R.string.house_button, stringResource((verb ?: Verb.Play).word), player.title),
