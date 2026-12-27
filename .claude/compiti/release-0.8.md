@@ -42,6 +42,28 @@ gli si è chiesto, e finché non risponde si va avanti così:
 - Da guardare sul telefono: i movimenti a 120 Hz, una raccolta con decine di app, la A–Z col dito, le barre di luci e volume, l'oro delle
   luci al sole, lo spazio privato col blocco vero, le placche delle sue app, la riga del web con Vanadium, la freccia della mappa.
 
+## Secondo giro di rifiniture (da chi ha riletto la 0.7.0, 27 dicembre 2026)
+
+Quando `feature/finish-0.8` è finito, su un ramo suo. In ordine:
+
+1. **Le app del profilo di lavoro non hanno il segno del profilo** (c'era già nella 0.6.0, con le raccolte si vede: due «File», due
+   «Orologio» uguali). `apps/Apps.kt`, `draw(…)`: `ofProfile` per ogni `app.user` che non è il proprio, disegnato una volta con l'icona; per
+   TalkBack l'etichetta di `getUserBadgedLabel`. Senza segno restano solo le app dello spazio privato dentro il loro vetro (`elenco.md`).
+2. **Caratteri grandi**: nelle barre della casa il numero prima delle parole, o accanto al titolo (`HouseCapsule.kt`: per un lettore che suona
+   finisce dopo i puntini); i suggerimenti del web su due righe al più (`WebBlock.kt`: al 200% sono tutti «Monte Bi…»).
+3. **I suggerimenti del web**: il disco di «Riempi» diventa la sola freccia, 20 dp in `theme.soft`, sempre 48 dp per il dito: con le tessere a
+   sinistra fanno otto forme grigie, e pesano più della scheda.
+4. **Interruttori e prese**: `ThingKind.Switch` li mette insieme, e si legge «Presa acquario · Acceso». Due parole senza genere («Con
+   corrente», «Senza corrente»), nelle due lingue e nella prova.
+5. **Una riga che arriva tardi sotto il dito** (`Results.kt`, `Touched`): le righe normali non hanno la regola del mezzo secondo di quelle
+   della casa e del web, e adesso le notifiche possono arrivare anche secondi dopo.
+6. **La freccia di una persona** (`HousePerson.kt`): si tiene con la posizione da cui è nata, e si mostra solo se è ancora quella.
+7. **Il permesso della rete**: l'app dice «il permesso Rete di myGlass», le novità «Network». Quale delle due mostra GrapheneOS in italiano
+   lo dice il telefono dell'utente.
+8. **Prove**: un secondo lettore nella cucina dell'app amica (`house-board` vede così anche il lettore scelto a mano); i tempi in `prove.md`;
+   in `rilascio.md`, `skip-checks: true` vale come `[skip ci]`, e il link funziona finché le Release immutabili sono spente; le azioni di
+   GitHub fatte per Node 20; `check-release.sh` toglie la sua cartella anche se si ferma a metà.
+
 ## Regole che valgono per tutti
 
 - Un widget è un file di dati: «In riproduzione» e «Agenda» sono una parte nuova (`kind`) ciascuno, che si impagina da sé, più un widget
