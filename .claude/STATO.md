@@ -42,10 +42,11 @@ Quello che manca, in ordine:
 ### La 0.8.0
 
 Il disegno è `compiti/design-0.8.md`, il piano e le domande all'utente `compiti/release-0.8.md`. L'utente, alle 17:00 UTC: «Attiva altri agenti
-con opus 5.5 Max». Lavorano insieme sei squadre (sviluppatore, poi revisore e direttore artistico insieme, poi i ritocchi), tutte partite da
-`release/v0.7.0`: `feature/now-playing`, `feature/welcome`, `feature/live-look`, `feature/dots`, `feature/search-players`, `feature/finish-0.8`. Le
+con opus 5.5 Max». Lavorano insieme sette squadre (sviluppatore, poi revisore e direttore artistico insieme, poi i ritocchi), tutte partite da
+`release/v0.7.0`: `feature/now-playing`, `feature/welcome`, `feature/live-look`, `feature/dots`, `feature/search-players`, `feature/finish-0.8` e, dal sì al
+calendario, `feature/agenda` (`compiti/agenda.md`). Le
 macchine di GitHub sono 20 per tutti: le prove finali della 0.7.0 passano prima. In `main` entrano dopo che la 0.7.0 è uscita, uno a uno, in
-quest'ordine: finish-0.8, live-look, welcome, now-playing, dots, search-players.
+quest'ordine: finish-0.8, live-look, welcome, now-playing, dots, search-players, agenda.
 
 ## Come si lavora
 
@@ -84,7 +85,8 @@ quest'ordine: finish-0.8, live-look, welcome, now-playing, dots, search-players.
 - **Permessi**: sì a file e contatti (0.3.0), SMS e accesso alle notifiche (24 dicembre), tutti facoltativi e spenti finché non li
   accende; `ACCESS_HIDDEN_PROFILES`, che viene con lo spazio privato chiesto da lui; `INTERNET` solo per i risultati del web chiesti con
   un tocco (26 dicembre: «Sì, procedi»; poi «Togli duck duck go … o semplicemente fai mettere a mano all'utente quale motore di
-  ricerca»). Nessun altro senza chiedere; mai chiavi nel repository o in chat.
+  ricerca»); `READ_CALENDAR`, solo in lettura, per la ricerca e il widget Agenda (27 dicembre: «Sì fai chiedere permise di del calendario,
+  così se cerco un impegno mi propone la scheda»). Nessun altro senza chiedere; mai chiavi nel repository o in chat.
 - Sì alla libreria `androidx.media`, per cercare nelle app di musica; sì a lavorare nel repository di Plancia; una modifica sola in
   Xonos (che riconosca myGlass): per altro, chiedere.
 - Le icone delle app da scaricare dentro l'APK, ognuna con la sua licenza (26 dicembre).

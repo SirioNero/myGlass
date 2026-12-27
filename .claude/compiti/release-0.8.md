@@ -14,7 +14,7 @@ gli si è chiesto, e finché non risponde si va avanti così:
 
 | Domanda | Senza risposta |
 |---|---|
-| Il permesso di leggere il calendario, per l'Agenda | l'Agenda non si costruisce |
+| Il permesso di leggere il calendario | **sì** (17:05 UTC): «Sì fai chiedere permise di del calendario, così se cerco un impegno mi propone la scheda». Per il widget e per la ricerca: `agenda.md` |
 | I pallini nel colore della Home e non rossi, spenti di partenza | come nel disegno |
 | Il colore preso dalla foto | si fa, come scelta in più: chi non la tocca resta com'è |
 
@@ -25,7 +25,7 @@ gli si è chiesto, e finché non risponde si va avanti così:
 | Benvenuto | la prima apertura non è una pagina di impostazioni: tre temi grandi da toccare, «Usa myGlass come Home», e la Home | nessuno | `ui/WelcomeScreen.kt` nuovo, `home/HomeSketch.kt`, `home/HomeState.kt`, `MainActivity.kt` |
 | Aspetto dal vivo | ogni scelta si vede mentre la si fa; al più una riga di parole | nessuno | `ui/LookScreen.kt` e le sue schede, i testi |
 | «In riproduzione» | la copertina, il brano, l'artista, i tasti; un tocco apre l'app che suona | l'accesso alle notifiche che c'è già: Android fa vedere cosa suona solo a chi ce l'ha (`MediaSessionManager`) | `now-playing.md`: `widget/`, `playing/`, `docs/WIDGETS.md` |
-| Agenda | i prossimi impegni, con l'ora e il colore del loro calendario | **il calendario (`READ_CALENDAR`): da chiedere all'utente**, facoltativo e chiesto solo mettendo il widget | `widget/`, un file nuovo che legge il calendario |
+| Impegni | nella ricerca, la scheda di quello che si cerca; sulla Home, il widget «Agenda» | `READ_CALENDAR`, col sì dell'utente: facoltativo, chiesto accendendo la fonte o mettendo il widget | `agenda.md`: `events/`, `search/`, `widget/` |
 | Pallini | sull'icona di un'app con notifiche; spenti di partenza | l'accesso alle notifiche che c'è già | `dots.md` |
 | Musica nella ricerca | brani e album dentro le app di musica, con un tocco | nessuno (`androidx.media` ha già il sì) | `search-apps.md`, parte 4 |
 | Il colore della foto | in «Colore in evidenza» il primo è «Dalla foto»: il più vivo dei suoi colori, reso leggibile | nessuno | `theme/`, la scheda, i test |
@@ -62,6 +62,5 @@ da chi non l'ha scritta, e guardata dal direttore artistico, prima di entrare in
 | `feature/welcome` | il benvenuto | poi |
 | `feature/now-playing` | «In riproduzione», `Ask`, il giorno di «Oggi» nella pagina Widget | poi |
 | `feature/dots` | i pallini; dopo l'unione, anche nella finestra della scheda Icone | poi |
-| `feature/search-players` | la musica dentro le app, con `androidx.media` | per ultimo |
-
-L'Agenda si costruisce solo dopo il sì dell'utente al permesso del calendario.
+| `feature/search-players` | la musica dentro le app, con `androidx.media` | poi |
+| `feature/agenda` | gli impegni, nella ricerca e sulla Home; nasce anche da `feature/now-playing` | per ultimo |
