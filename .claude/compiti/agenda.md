@@ -6,7 +6,7 @@ propone la scheda». Quindi `READ_CALENDAR`, **solo in lettura**, per due cose e
 
 Prima `comune.md`; le note `ricerca.md` (tutta: «Per farne una» dice i punti in cui nasce una fonte), `widget.md`, `prove.md`, `rilascio.md` (il
 guardiano dell'APK); `design-0.8.md`, punto 0 e pezzo 4 (il widget: misure, stati, testi, cosa si legge e come); e il disegno della scheda nella
-ricerca, `design-0.8.md` pezzo 8, che il direttore artistico sta facendo: finché non c'è si lavora al resto.
+ricerca, `design-0.8.md` pezzo 8 (bozzetti `8-impegno.png` e `8-impegno-stati.png` sul ramo `design/0.8`).
 
 ## In quest'ordine
 
