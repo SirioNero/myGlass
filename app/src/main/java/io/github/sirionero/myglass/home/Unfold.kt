@@ -106,7 +106,7 @@ const val ABREAST = 3
 const val PEEK = 9
 
 /** No more rows than these are seen at once in an open folder, on however high a screen: the others scroll. */
-private const val MOST_ROWS = 4
+private const val MOST_ROWS = 1
 
 /**
  * Where the small icons of the apps are on a closed folder, everything in widths of it: how large each of them is, how far
