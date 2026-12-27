@@ -1175,6 +1175,21 @@ agenda() {
   one_photo
   python3 .github/photo.py day > day.png
   adb shell "run-as $app sh -c 'cat > files/photos/day.png'" < day.png
+  # One-off, never for main: Oggi and Mese at every size, light and dark, at 200%, and in the densest grid.
+  chosen "$(agendas "$first" 3-date:0,0,4,2 3-date:0,2,2,2 3-date:2,2,2,1 3-date:2,3,1,1 5-month:0,4,2,2 5-month:2,4,2,2)"; chosen '{"photos": {}, "lays": {}}'
+  for theme in light dark; do show --es theme $theme; shot oneoff-date-$theme 4; done
+  adb shell "settings put system font_scale 2.0; wm density 540"; sleep 3
+  show --es theme dark; shot oneoff-date-large 4
+  adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
+  chosen "$(python3 -c '
+import json, sys
+home = json.loads(sys.argv[1])["home"]
+def one(name): return json.load(open(f"app/src/main/assets/widgets/{name}.json"))
+places = [("3-date", 0, 0, 4, 2), ("3-date", 4, 0, 2, 2), ("3-date", 0, 2, 2, 1), ("3-date", 2, 2, 1, 1), ("5-month", 0, 3, 2, 2), ("5-month", 2, 3, 4, 2)]
+tiles = [{"id": f"dense-{at}", "widget": one(name), "col": col, "row": row, "w": w, "h": h} for at, (name, col, row, w, h) in enumerate(places)]
+print(json.dumps({"home": home | {"shape": {"cols": 6, "rows": 8, "dock": 6}, "tiles": tiles}}))' "$first")"
+  for theme in light dark; do show --es theme $theme; shot oneoff-date-dense-$theme 4; done
+  chosen "$first"
   # As it was drawn, over that photo darkened: the large one of the first picture, then the small one beside it, then the large
   # one of the states; and the states, which are of all of them at once (MainActivity.preview: those are invented).
   drawn='{"photos": {"light": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}'
