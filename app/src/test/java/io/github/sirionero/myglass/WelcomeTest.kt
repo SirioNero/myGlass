@@ -110,7 +110,10 @@ class WelcomeTest {
     @Test
     fun `a no that comes at once is Android's, without the question`() {
         assertTrue(unasked(granted = false, after = 40))
+        assertTrue("as long as it took in the emulator, with Android 15", unasked(granted = false, after = 230))
+        assertTrue("and longer, for the app that asks to start first", unasked(granted = false, after = 450))
         assertTrue(unasked(granted = false, after = ANSWERED_UNASKED - 1))
+        assertFalse(unasked(granted = false, after = ANSWERED_UNASKED))
         assertFalse("a person who reads the question takes longer", unasked(granted = false, after = 1200))
         assertFalse("a yes is a yes", unasked(granted = true, after = 40))
         assertFalse("a clock that went back says nothing", unasked(granted = false, after = -5))

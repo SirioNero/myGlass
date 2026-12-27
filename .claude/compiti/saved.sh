@@ -67,11 +67,16 @@ stand_in io.github.sirionero.myglass.home <<'KT'
 sealed interface Origin { data object Page : Origin; data object Dock : Origin; data object Menu : Origin; data class In(val folder: String) : Origin }
 sealed interface Landing { data class On(val spot: Spot) : Landing; data class InDock(val at: Int) : Landing; data class Into(val id: String) : Landing }
 KT
-# And the shapes of the icons, without what draws them.
+# search/Days.kt reads the events too: here nobody types a day.
+stand_in io.github.sirionero.myglass.search <<'KT'
+fun whenIn(typed: String): Any? = null
+KT
+# And the shapes of the icons, without what draws them; and what a dot can say, without where it is on each of them.
 stand_in io.github.sirionero.myglass.apps < <(
     printf 'import kotlinx.serialization.*\n@Serializable enum class IconShape {\n'
     sed -n '/^enum class IconShape/,/^}/s/^ *\(@SerialName("[^"]*") [A-Za-z]*\).*/    \1,/p' "$code/apps/IconArt.kt"
-    echo '}'
+    printf '}\n@Serializable '
+    sed -n '/^enum class Dots/,/^}/p' "$code/apps/Dot.kt"
 )
 
 of() { sed -n "s/^$1 = \"\(.*\)\"/\1/p" "$dir/tag/gradle/libs.versions.toml"; }

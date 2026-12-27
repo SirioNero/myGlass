@@ -32,7 +32,8 @@
     la sua barra): il campo e la riga stanno in una colonna sola, portata in vista quando la tastiera si ferma e ogni volta
     che la riga cambia (`KEYBOARD_STILL_MS`). Anche dopo Fatto, quando la tastiera è andata via: con Android 17 la pagina
     si sposta mentre va, e con la frase di due righe sopra il campo la riga finiva di nuovo sotto il bordo (`search-web` e
-    `web-engine` rossi). Solo dopo che una mano è stata nel campo: aperta, la pagina resta dov'è.
+    `web-engine` rossi). Solo dopo che una mano è stata nel campo: aperta, la pagina resta dov'è. Sotto la riga resta lo
+    spazio della barra di Android che la tastiera non copre, più 12 dp, come in `Fold`: se no la barra le passava sopra.
   - Chi prende `ACTION_WEB_SEARCH`, letto nel sorgente il 26 dicembre 2026: Chromium (`chrome/android/java/AndroidManifest.xml`)
     lo dà alla sua `SearchActivity` (`IntentOrigin.WEB_SEARCH`, `SearchManager.QUERY`), che mette le parole nella sua
     casella, tutte selezionate, e cerca al primo Invio col motore predefinito del browser (`SearchUiCoordinator.beginQuery`:

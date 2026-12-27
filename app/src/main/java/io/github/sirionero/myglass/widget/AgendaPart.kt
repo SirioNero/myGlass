@@ -37,6 +37,7 @@ import io.github.sirionero.myglass.ui.DisplayFont
 import io.github.sirionero.myglass.ui.TextFont
 import io.github.sirionero.myglass.ui.Theme
 import io.github.sirionero.myglass.ui.laidOver
+import java.text.BreakIterator
 import java.time.LocalDate
 import java.time.format.TextStyle as DayStyle
 import java.util.Locale
@@ -140,26 +141,30 @@ private const val TAIL = 3.6f
 private class Pen(private val scope: DrawScope, private val measurer: TextMeasurer, private val letters: Float) {
     /** Laid out in as many [lines] as it needs and has, no wider than [wide]; what is left over ends with dots. */
     fun lay(text: String, large: Float, weight: Int, wide: Float, lines: Int = 1, step: Float = AgendaLayout.LINE): TextLayoutResult = with(scope) {
-        fun laid(align: TextAlign) = measurer.measure(
-            text,
-            TextStyle(
-                fontFamily = TextFont,
-                fontWeight = FontWeight(weight),
-                fontSize = (large * letters).dp.toSp(),
-                lineHeight = (step * letters).dp.toSp(),
-                textAlign = align,
-            ),
-            TextOverflow.Ellipsis,
-            softWrap = lines > 1,
-            maxLines = lines,
-            constraints = Constraints(maxWidth = wide.coerceAtLeast(1f).dp.roundToPx()),
+        val style = TextStyle(
+            fontFamily = TextFont,
+            fontWeight = FontWeight(weight),
+            fontSize = (large * letters).dp.toSp(),
+            lineHeight = (step * letters).dp.toSp(),
+            // All of it begins on one line, in whatever way it is read.
+            textAlign = TextAlign.Left,
         )
-        // All of it begins on one line, in whatever way it is read. But a line read from the right that is cut short fills its
-        // place, and is laid from where it begins: from the left Android would push its first letters out of it.
-        val left = laid(TextAlign.Left)
-        val last = left.lineCount - 1
-        if (last < 0 || !left.isLineEllipsized(last) || left.getParagraphDirection(left.getLineStart(last)) != ResolvedTextDirection.Rtl) left
-        else laid(TextAlign.Start)
+        val room = Constraints(maxWidth = wide.coerceAtLeast(1f).dp.roundToPx())
+        fun laid(what: String, overflow: TextOverflow) = measurer.measure(what, style, overflow, softWrap = lines > 1, maxLines = lines, constraints = room)
+        val cut = laid(text, TextOverflow.Ellipsis)
+        if (lines > 1 || cut.lineCount != 1 || !cut.isLineEllipsized(0) || cut.getParagraphDirection(0) != ResolvedTextDirection.Rtl) return@with cut
+        // A line read from the right that has no room loses its first letter where Android cuts it: so it is cut here, after the
+        // longest beginning that has room with the dots. A title is 160 letters at the most, and this takes eight tries at the most.
+        val ends = BreakIterator.getCharacterInstance().apply { setText(text) }
+        val at = generateSequence(ends.first()) { ends.next().takeIf { it != BreakIterator.DONE } }.toList()
+        fun upTo(end: Int) = laid(text.substring(0, at[end]).trimEnd() + "\u2026", TextOverflow.Clip)
+        var fits = 0
+        var over = at.size - 1
+        while (over - fits > 1) {
+            val half = (fits + over) / 2
+            if (upTo(half).didOverflowWidth) over = half else fits = half
+        }
+        upTo(fits)
     }
 
     /** A number of today, in the thin letters of large numbers. */

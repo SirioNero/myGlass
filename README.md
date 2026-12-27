@@ -15,32 +15,36 @@ that carries the theme's colours to the rest of the phone. **No root, no ADB. Th
 ask for with a touch.**
 
 - **Nine themes**: Light, Dark, Monokai, Amber, Dune, Lagoon, Paper, Sunrise and Velvet. Transparency, frost,
-  relief, accent colour, the style and the shape of the icons can be changed, with a photo of yours behind it all if you
-  like. A theme can be sent to somebody as a small text file.
+  relief, accent colour, the style and the shape of the icons can be changed, and you see each choice while you make it.
+  Behind it all there can be a photo of yours, and the accent can be its colour. A theme can be sent to somebody as a
+  small text file.
 - **Real glass**: a thin sheet that bends and blurs what is under it, and catches the light as you turn the phone. It is
   not the frame of every widget: it comes by itself behind those that the wallpaper would make hard to read. To decide
   yourself, hold a widget: *Add glass behind it* or *Remove the glass*.
 - **Your own widgets**: text, rings, bars, clocks, a calendar, apps, photos and shapes, dragged and stretched
-  with a finger. Nine ready-made ones to start from. On the Home, hold one, tap *Resize* and pull a corner or a side:
-  what is around it moves by itself to make room.
+  with a finger. Eleven ready-made ones to start from, among them *Agenda*, with your events of the next seven days, and
+  *Now playing*, with the cover and the keys of what plays on the phone. On the Home, hold one, tap *Resize* and pull a
+  corner or a side: what is around it moves by itself to make room.
 - **The widgets of your apps** too, next to yours on the Home. Their size is changed in the same way, as far as their
   app allows.
 - **Folders**, on the pages and in the dock: drop an app on another. They name themselves until you do, and a large
   one opens its first apps with a single touch.
-- **A Home made to measure**: 3 to 6 columns, 4 to 8 rows, 3 to 6 places in the dock, the size of icons and names, the
-  order of the pages and the one that the Home button opens. While you change it, an arrow undoes what you have done,
-  one thing at a time. Once it is as you like it, you can lock it.
+- **A Home made to measure**: 3 to 6 columns, 4 to 8 rows, 3 to 6 places in the dock, the size of icons and names, a
+  dot or a number on the icons of the apps with notifications, the order of the pages and the one that the Home button
+  opens. While you change it, an arrow undoes what you have done, one thing at a time. Once it is as you like it, you
+  can lock it.
 - **"Add to Home screen"**, in a browser or in another app, reaches myGlass: a site, a contact, a widget. And the
   actions of an app can be carried to the Home from its menu.
 - **All your apps** in one list or, if you like, in collections: the ones you open most, the new ones, then the others by
   kind, with all of them from A to Z one touch away. Android's private space is at the end of the list: it opens with its
   own lock, and while it is closed nothing says what is in it.
 - **One search for everything**: apps, pages of Android's settings, actions inside your apps, your chats by their name,
-  sums and measures, the apps of F-Droid you don't have yet and, if you allow it, your contacts, your files, your songs,
-  your text messages and the messages in your notifications. It opens with the keyboard ready, and has the screen to
-  itself. What you type is not saved, and the messages are read only while you search. Touch *Show results from the web*
-  and the first ones from Wikipedia come there too, with their pictures. *Search on the web* opens your browser with its
-  own search engine, or with the one you write in the search settings.
+  sums and measures, the apps of F-Droid you don't have yet and, if you allow it, your contacts, your events, your files,
+  your songs, your text messages and the messages in your notifications. It opens with the keyboard ready, and has the
+  screen to itself. What you type is not saved, and the messages are read only while you search. Type *tomorrow* and
+  you have tomorrow's events. Touch *Show results from the web* and the first ones from Wikipedia come there too, with
+  their pictures; touch the name of a music app, and it answers with its songs. *Search on the web* opens your browser
+  with its own search engine, or with the one you write in the search settings.
 - **The things of your house**, with [Plancia](https://github.com/SirioNero/Home-Assistant-on-Gearslip) for Home
   Assistant: the search finds lights, blinds and sensors by their name, says how they are, and has a button for what can
   be done from there. Type the name of a room and its board comes: a bar for its lights, one for its music, a tile for
@@ -73,6 +77,12 @@ ask for with a touch.**
   <img src="docs/screenshots/private-space.webp" alt="Android's private space, locked, at the end of the list of the apps" width="30%">
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/playing.webp" alt="The Now playing widget in three sizes: the cover, the title, who plays it and its keys" width="30%">
+  <img src="docs/screenshots/agenda.webp" alt="The Agenda widget over a dark photo: today in large, and the events of today and tomorrow, each with the colour of its calendar" width="30%">
+  <img src="docs/screenshots/event.webp" alt="The word dentist finds the event: a card with when it is in large letters, and its place with an arrow to the map" width="30%">
+</p>
+
 ### Installing
 
 myGlass needs Android 13 or later. [Obtainium](https://github.com/ImranR98/Obtainium) installs it from here and
@@ -86,8 +96,9 @@ keeps it up to date.
    ```
 
 2. Add it and install it from Obtainium.
-3. Open myGlass, and in **Look > On the whole phone** set it as the default Home and as the wallpaper (choose
-   *Home and lock screen*). Hold an empty place on the Home to edit it.
+3. Open myGlass, choose a theme and touch **Use myGlass as Home**. Then touch myGlass again among your apps, and in
+   **Look > On the whole phone** set it as the wallpaper too (choose *Home and lock screen*). Hold an empty place on the
+   Home to edit it.
 
 If Android ever asks which Home to use after an update, choose myGlass and *Always*.
 
@@ -98,13 +109,15 @@ will have to look for new versions yourself.
 
 myGlass uses the network for one thing only: when you touch “Show results from the web”, it sends what you typed to
 Wikipedia and shows its first results. *Search on the web* hands the words to your browser, which looks with its own
-search engine or with the one you write in the search settings: myGlass has none of its own. Nothing else leaves the
-phone. Four permissions are there only for the search, and stay off until you turn them on from its settings: *all files
-access*, to find files by their name and songs also by who made them; *contacts*; *SMS*, which Android calls "send and
-view", while myGlass only reads them; and *notification access*, to find the messages in the notifications, which
-myGlass only reads too. Everything else works without them. The things of your house ask Android for nothing: you allow
-them in Plancia. One more, *access hidden profiles*, Android gives without asking, and only to the Home of the phone: it is
-there to show the private space.
+search engine or with the one you write in the search settings: myGlass has none of its own. In the same way a touch on
+a music app under “Search … in:” hands the words to that app, which may send them to its services. Nothing else leaves
+the phone. Five permissions stay off until you turn on what needs them: *all files access*, to find files by their name
+and songs also by who made them; *contacts*; *calendar*, only to read your events, for the search and the *Agenda*
+widget; *SMS*, which Android calls "send and view", while myGlass only reads them; and *notification access*, for the
+messages in the notifications, which myGlass only reads, for the dots on the icons, for which it only counts them, and
+for the *Now playing* widget, which reads none of them. Everything else works without them. The things of your house
+ask Android for nothing: you allow them in Plancia. One more, *access hidden profiles*, Android gives without asking,
+and only to the Home of the phone: it is there to show the private space.
 
 ### What Android does not allow
 
@@ -115,7 +128,7 @@ screen goes off, and only you can switch the phone between light and dark mode.
 ### Status
 
 An early version: every one is tried on emulators with Android 15 and 17, and then used on a real phone with
-GrapheneOS. Not here yet: notification badges. Made with the help of Claude.
+GrapheneOS. Made with the help of Claude.
 
 ### Make it yours
 
@@ -159,32 +172,36 @@ widget e uno sfondo che porta i colori del tema nel resto del telefono. **Niente
 risultati del web che chiedi con un tocco.**
 
 - **Nove temi**: Chiaro, Scuro, Monokai, Ambra, Duna, Laguna, Carta, Alba e Velluto. Trasparenza, sfocatura,
-  rilievo, colore in evidenza, stile e forma delle icone si cambiano, e dietro puoi mettere una tua foto. Un tema si
-  manda a qualcuno come un piccolo file di testo.
+  rilievo, colore in evidenza, stile e forma delle icone si cambiano, e ogni scelta la vedi mentre la fai. Dietro puoi
+  mettere una tua foto, e il colore in evidenza può essere il suo. Un tema si manda a qualcuno come un piccolo file di
+  testo.
 - **Vetro vero**: una lastra sottile che piega e sfoca quello che ha sotto, e prende la luce da come tieni il telefono.
   Il vetro non è la cornice di ogni widget: arriva da solo dietro a quelli che lo sfondo non lascerebbe leggere. Se vuoi
   decidere tu, tieni premuto un widget: *Metti un vetro dietro* o *Togli il vetro*.
 - **I tuoi widget**: testi, anelli, barre, orologi, calendario, app, foto e forme, da trascinare e allargare con
-  un dito. Nove già pronti da cui partire. Sulla Home tienine premuto uno, tocca *Ridimensiona* e tira un angolo o un
-  lato: quello che ha intorno si sposta da solo per fargli posto.
+  un dito. Undici già pronti da cui partire, tra cui *Agenda*, coi tuoi impegni dei prossimi sette giorni, e
+  *In riproduzione*, con la copertina e i tasti di quello che suona sul telefono. Sulla Home tienine premuto uno, tocca
+  *Ridimensiona* e tira un angolo o un lato: quello che ha intorno si sposta da solo per fargli posto.
 - **Anche i widget delle tue app**, accanto ai tuoi sulla Home. La misura si cambia allo stesso modo, fin dove la loro
   app lo permette.
 - **Cartelle**, sulle pagine e nel dock: porta un'app su un'altra. Si danno un nome da sole finché non lo scrivi tu, e
   in una grande le prime app si aprono con un tocco solo.
 - **Una Home su misura**: da 3 a 6 colonne, da 4 a 8 righe, da 3 a 6 posti nel dock, la grandezza di icone e nomi,
-  l'ordine delle pagine e quella che si apre col tasto Home. Mentre la modifichi, una freccia disfa quello che hai
-  fatto, una cosa alla volta. Quando è come la vuoi, la puoi bloccare.
+  un pallino o un numero sulle icone delle app con notifiche, l'ordine delle pagine e quella che si apre col tasto Home.
+  Mentre la modifichi, una freccia disfa quello che hai fatto, una cosa alla volta. Quando è come la vuoi, la puoi
+  bloccare.
 - **"Aggiungi a schermata Home"**, in un browser o in un'altra app, arriva a myGlass: un sito, un contatto, un widget.
   E le azioni di un'app si portano sulla Home dal suo menu.
 - **Tutte le tue app** in un elenco solo o, se vuoi, in raccolte: quelle che apri di più, le nuove, poi le altre per tipo, e
   con un tocco le hai tutte dalla A alla Z. Lo spazio privato di Android è in fondo all'elenco: si apre col suo
   blocco, e finché è chiuso niente dice cosa c'è dentro.
 - **Una ricerca sola per tutto**: app, pagine delle Impostazioni, azioni dentro le app, le tue chat per nome, conti e
-  misure, le app di F-Droid che non hai ancora e, se lo permetti, i tuoi contatti, i tuoi file, le tue canzoni, gli SMS
-  e i messaggi nelle notifiche. Si apre con la tastiera già pronta, e ha lo schermo tutto per sé. Quello che scrivi non
-  viene salvato, e i messaggi si leggono solo mentre cerchi. Tocca *Mostra risultati dal web*, e arrivano anche i primi
-  di Wikipedia, con le loro immagini. *Cerca sul web* apre il browser col suo motore di ricerca, o con quello che scrivi
-  nelle impostazioni della ricerca.
+  misure, le app di F-Droid che non hai ancora e, se lo permetti, i tuoi contatti, i tuoi impegni, i tuoi file, le tue
+  canzoni, gli SMS e i messaggi nelle notifiche. Si apre con la tastiera già pronta, e ha lo schermo tutto per sé.
+  Quello che scrivi non viene salvato, e i messaggi si leggono solo mentre cerchi. Scrivi *domani* e hai gli impegni di
+  domani. Tocca *Mostra risultati dal web*, e arrivano anche i primi di Wikipedia, con le loro immagini; tocca il nome di
+  un'app di musica, e ti risponde con le sue canzoni. *Cerca sul web* apre il browser col suo motore di ricerca, o con
+  quello che scrivi nelle impostazioni della ricerca.
 - **Le cose di casa**, con [Plancia](https://github.com/SirioNero/Home-Assistant-on-Gearslip) per Home Assistant: la
   ricerca trova luci, tapparelle e sensori per nome, dice come sono, e ha un tasto per quello che si comanda da lì.
   Scrivi il nome di una stanza e arriva la sua plancia: una barra per le luci, una per la musica, una tessera per tutto il
@@ -208,8 +225,9 @@ aggiornata.
    ```
 
 2. Aggiungila e installala da Obtainium.
-3. Apri myGlass e in **Aspetto > Su tutto il telefono** impostala come Home predefinita e come sfondo (scegli
-   *Home e blocco schermo*). Per modificare la Home tieni premuto un punto vuoto.
+3. Apri myGlass, scegli un tema e tocca **Usa myGlass come Home**. Poi tocca di nuovo myGlass tra le tue app, e in
+   **Aspetto > Su tutto il telefono** impostala anche come sfondo (scegli *Home e blocco schermo*). Per modificare la
+   Home tieni premuto un punto vuoto.
 
 Se dopo un aggiornamento Android ti chiede quale Home usare, scegli myGlass e *Sempre*.
 
@@ -220,13 +238,16 @@ nuove dovrai cercarle tu.
 
 myGlass usa la rete per una cosa sola: quando tocchi “Mostra risultati dal web”, manda quello che hai scritto a
 Wikipedia e mostra i suoi primi risultati. *Cerca sul web* passa le parole al browser, che cerca col suo motore di
-ricerca o con quello che scrivi nelle impostazioni della ricerca: myGlass non ne ha uno suo. Nient’altro esce dal
-telefono. Quattro permessi servono solo alla ricerca, e restano spenti finché non li accendi tu dalle sue impostazioni:
-*accesso a tutti i file*, per trovare i file dal nome e le canzoni anche dall'artista; *contatti*; *SMS*, che Android
-chiama "inviare e visualizzare", mentre myGlass li legge e basta; e *accesso alle notifiche*, per trovare i messaggi che
-ci sono dentro: anche quelli myGlass li legge e basta. Senza, tutto il resto funziona uguale. Le cose di casa ad Android
-non chiedono niente: le permetti in Plancia. Uno in più, *accedi ai profili nascosti*, Android lo dà senza chiedere, e solo
-alla Home del telefono: serve a mostrare lo spazio privato.
+ricerca o con quello che scrivi nelle impostazioni della ricerca: myGlass non ne ha uno suo. Allo stesso modo un tocco
+su un'app di musica sotto “Cerca … in:” passa le parole a quell'app, che può mandarle ai suoi servizi. Nient’altro esce
+dal telefono. Cinque permessi restano spenti finché non accendi tu quello che li vuole: *accesso a tutti i file*, per
+trovare i file dal nome e le canzoni anche dall'artista; *contatti*; *calendario*, solo per leggere i tuoi impegni, nella
+ricerca e nel widget *Agenda*; *SMS*, che Android chiama "inviare e visualizzare", mentre myGlass li legge e basta; e
+*accesso alle notifiche*, per i messaggi che ci sono dentro, che myGlass legge e basta, per i pallini sulle icone, per
+cui le conta soltanto, e per il widget *In riproduzione*, che non ne legge nessuna. Senza, tutto il resto funziona
+uguale. Le cose di casa ad Android non chiedono niente: le permetti in Plancia. Uno in più,
+*accedi ai profili nascosti*, Android lo dà senza chiedere, e solo alla Home del telefono: serve a mostrare lo spazio
+privato.
 
 ### Cosa Android non permette
 
@@ -237,7 +258,7 @@ schermo, e il passaggio tra modalità chiara e scura lo puoi fare solo tu.
 ### A che punto è
 
 Una delle prime versioni: ognuna si prova su telefoni virtuali con Android 15 e 17, poi si usa su un telefono vero con
-GrapheneOS. Mancano ancora i numeretti delle notifiche. Fatto con l'aiuto di Claude.
+GrapheneOS. Fatto con l'aiuto di Claude.
 
 ### Fallo tuo
 

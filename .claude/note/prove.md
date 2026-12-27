@@ -143,11 +143,20 @@
 - Nei risultati della release `checks.txt`, `crash.txt` (vuoto se myGlass non è mai caduta) e `timings.txt` sono di
   tutti i gruppi, con le foto accanto. In `crash.txt` c'è qualcosa anche quando un gruppo non è arrivato in fondo, o myGlass
   si è bloccata. Nella cartella di ogni gruppo ci sono i file che ogni emulatore ha per sé:
-  `log.txt`, quello che Android ha scritto di myGlass, e quello che scrive chi disegna per le app (etichetta `HWUI`,
-  tranne i fotogrammi in ritardo: con Android 15 Skia dice lì quello che non gli riesce; visto per una foto che non
-  si legge, non per uno shader che la scheda grafica rifiuta. Una quarantina di righe per gruppo sono le due che ogni
-  app dell'emulatore scrive quando parte, `Unknown dataspace 0` e `Failed to initialize 101010-2 format`: non dicono
-  niente); `crash-others.txt`, quello che è caduto e non è myGlass
+  `log.txt`, scelto per chi scrive (`WHOLE` e `NAMING` in `preview-release.py`; nel debug lo stesso, in `preview.sh`),
+  perché va su un ramo pubblico e serve a capire cosa si è rotto. Tutto quello che scrivono myGlass e il runtime del
+  suo processo (etichetta `rionero.myglass`, le ultime 15 lettere del nome: lì c'è un `OutOfMemoryError`), un crash di
+  qualunque app, l'amica, e chi disegna per le app (etichetta `HWUI`, tranne i fotogrammi in ritardo: con Android 15
+  Skia dice lì quello che non gli riesce; visto per una foto che non si legge, non per uno shader che la scheda grafica
+  rifiuta. Una quarantina di righe per gruppo sono le due che ogni app dell'emulatore scrive quando parte, `Unknown
+  dataspace 0` e `Failed to initialize 101010-2 format`: non dicono niente). Di Android, le righe che nominano myGlass
+  (o l'amica, il cui nome comincia così) di chi dice cosa succede ai suoi processi, alle sue attività e finestre, allo
+  sfondo che è e ai suoi widget, e a quello in cui la ricerca può guardare (notifiche, musica, app, domande di Android,
+  ruolo della Home); e di Plancia. Nessun altro: `uiautomator` scrive ogni nodo che salta, con le sue parole
+  (`AccessibilityNodeInfoDumper`, una riga su otto il 27 dicembre 2026), `adbd` i comandi dello script, e tastiera,
+  compilatore, scorciatoie, scatti e Indietro di ogni finestra erano più di metà del resto: il log è meno della metà di
+  prima. Chi aggiunge un'etichetta la mette lì, se dice cosa è andato storto e niente di quello che si scrive o si vede;
+  `crash-others.txt`, quello che è caduto e non è myGlass
   (un'app o uno strumento dell'emulatore: può essere il motivo di un `not seen`); `appwidget.txt`, quello che
   Android dice dei widget (`dumpsys appwidget`): quali offre ogni app, quali tiene per myGlass. `log-first-run.txt`
   ha ogni activity che parte, finisce o viene rifatta al primo avvio, e perché. Se va storto qualcosa prima dei
@@ -187,8 +196,8 @@
   `apps-glass` 284 e 326, `apps-sizes` 428 e 476, `apps-sizes-more` 560 e 589: tutti sotto i 12 minuti.
   Le app di musica (corsa del 27 dicembre 2026 su `feature/search-players`, Android 15, lanciati da soli): `players` 7
   (432 s), `players-bad` 6 e mezzo (395 s), `players-seen` 6 (356 s).
-  I gruppi sono cinquanta, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
-  volta, anche a più corse insieme: in una corsa intera almeno trenta aspettano che altri finiscano. Quel giorno con
+  I gruppi sono cinquantadue, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
+  volta, anche a più corse insieme: in una corsa intera almeno trentadue aspettano che altri finiscano. Il 26 dicembre con
   Android 15 hanno aspettato in undici, fino a 11 minuti, e la corsa è durata 29; con la 17, pronta un minuto dopo,
   hanno aspettato tutti, da 6 a 23 minuti, e la corsa è durata 38.
   Nelle corse intere della 0.7.0 (27 dicembre 2026, una con Android 15 e una con la 17, lanciate con quella del debug e

@@ -19,7 +19,13 @@
 - Il benvenuto c'è, in tutte e due, finché `welcome` è vero (`HomeState.over`: `Screen.Welcome`); `begun` lo accende una
   volta sola, con `ready`, e chi aggiorna o rimette una copia non lo vede (`Backup.over` lascia `welcome` com'è). Lo chiude
   il tasto Home premuto sulla Home (`onNewIntent`, se non `away`); Indietro fa «Comincia» se myGlass è già la Home, se no
-  lascia l'app, e la volta dopo il benvenuto c'è ancora. Se ne va disegnandosi sopra una Home già scoperta: `Root` lo tiene
+  lascia l'app, e la volta dopo il benvenuto c'è ancora. «Usa myGlass come Home» chiede ad Android di essere la Home
+  (`Phone.askHome`): con un sì il benvenuto va nella Home, con un no resta com'è. Android rifà la domanda ogni volta; dalla
+  seconda c'è «Don't ask again», che conta solo col suo altro tasto, «Set as default» (con «Cancel» chiede ancora). Da lì
+  risponde no da sé, senza mostrare niente: nell'emulatore con Android 15 in 230 ms, con PermissionController già aperto.
+  Un no entro `ANSWERED_UNASKED` (600 ms) è quello, e il benvenuto apre la pagina delle app Home di Android
+  (`ACTION_HOME_SETTINGS`, di PermissionController): scelta lì myGlass, la pagina se ne va da sola e il benvenuto va nella
+  Home. Se ne va disegnandosi sopra una Home già scoperta: `Root` lo tiene
   finché lui non dice che la sua scheda è cresciuta (`parting`). La prima volta (`ready` falso in `onCreate`) niente si
   disegna finché la Home in mezzo non è intera, al più `FIRST_HELD` (2 s): resta l'immagine di Android dell'app, e nessun
   fotogramma vuoto viene prima (`holdFirst`).
