@@ -1,0 +1,15 @@
+messages
+     66 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     12 s  before its checks, myGlass is started for the first time, and Aspetto closed
+      4 s  before its checks, the friend is installed, and tells Android about its conversations
+    110 s  sms
+    176 s  notes
+     63 s  messages-once
+     47 s  notes-off
+     92 s  messages-gone
+     52 s  messages-taken-back
+     70 s  notes-spoiled
+      4 s  messages-quiet
+      3 s  the logs, at the end
+    657 s  all of messages: 543 s before the 1200 s after which no other check starts

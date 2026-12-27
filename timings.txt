@@ -1,0 +1,63 @@
+search
+     91 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     13 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     32 s  search-typo
+     33 s  search-page
+     35 s  search-sum
+     28 s  search-web
+     32 s  search-downloads
+     23 s  search-download-icon
+     22 s  search-download-letter
+     28 s  search-download-icon-dense
+     41 s  search-top
+     82 s  search-people
+    137 s  search-files
+     58 s  search-options
+     46 s  search-taken-back
+     29 s  search-most
+      4 s  the logs, at the end
+    669 s  all of search: 531 s before the 1200 s after which no other check starts
+
+web
+     77 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     14 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     35 s  web-quiet
+     16 s  web-results
+     26 s  web-letter
+     15 s  web-offline
+     83 s  web-engine
+      2 s  the logs, at the end
+    216 s  all of web: 984 s before the 1200 s after which no other check starts
+
+sources
+     74 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     13 s  before its checks, myGlass is started for the first time, and Aspetto closed
+      4 s  before its checks, the friend is installed, and tells Android about its conversations
+    150 s  music-files
+    121 s  chats
+     72 s  sources-off
+     22 s  chats-home
+      4 s  quiet-log
+      3 s  the logs, at the end
+    415 s  all of sources: 785 s before the 1200 s after which no other check starts
+
+messages
+     66 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     12 s  before its checks, myGlass is started for the first time, and Aspetto closed
+      4 s  before its checks, the friend is installed, and tells Android about its conversations
+    110 s  sms
+    176 s  notes
+     63 s  messages-once
+     47 s  notes-off
+     92 s  messages-gone
+     52 s  messages-taken-back
+     70 s  notes-spoiled
+      4 s  messages-quiet
+      3 s  the logs, at the end
+    657 s  all of messages: 543 s before the 1200 s after which no other check starts
+
+   1103 s  the whole run, from the start of the build to the publishing of this
