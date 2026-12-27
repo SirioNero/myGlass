@@ -189,7 +189,9 @@ data class Slab(val pane: Pane, val minis: Minis, val flat: Boolean = false, val
  * the icons, unless it is [large]. The small icons are one picture, made away from the main thread: at rest a folder costs
  * one pane and one picture, as an icon of glass does; in the dock, which is a pane already, it is [flat] and costs none.
  * Those of an [arrival] go to their places first, and are then [arrived]. Where the icons have [dots], a small one has that of
- * all its apps together, its bite in the slab; a large one has one on each of its small icons, and on its last place.
+ * all its apps together, its bite in the slab; a large one has one on each of its small icons, and on its last place. Either is
+ * a dot and never a number, as on a collection: the bite of a number would take a piece of the small icons. A screen reader says
+ * how many.
  */
 @Composable
 fun FolderIcon(
@@ -210,7 +212,9 @@ fun FolderIcon(
     val theme = LocalTheme.current
     // The light draws the glass again, and not what is on it. It is that of the Home in a hand too, which carries it over all.
     val ground = if (flat) Modifier.drawBehind { drawFolderTile(theme, Offset.Zero, this.size, slab.pane.radius.toPx()) } else Modifier.glass(slab.pane, slab.glass(theme)).graphicsLayer { }
-    val dotted = if (dots) dotLook(if (large) DotPlace.SmallOnHome else DotPlace.Home) else null
+    // Never a number, whose bite would take a piece of the small icons. A small one has the dot of a dot alone, as large as its
+    // slab says: no smaller than 6 dp, as on a small icon, it would do the same on the smallest Homes.
+    val dotted = if (dots) dotLook(if (large) DotPlace.SmallOnHome else DotPlace.Home)?.copy(number = false) else null
     val keys = if (dotted == null) emptyList() else dotKeysOf(apps)
     val one = if (large) Modifier else Modifier.dot(dotted, keys.filterNotNull(), shape.folderDotFrom())
     Box(modifier.size(size).then(one).then(ground)) {

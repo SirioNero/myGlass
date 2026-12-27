@@ -328,7 +328,7 @@ un allarme, e qui direbbe solo «c'è posta»; dove il tema è rosso (Carta) lo 
 |---|---|
 | Icona, dock, elenco, icona con menu aperto | uguale. In «Modifica Home» resta: il meno è in alto a sinistra, l'arco in basso a destra |
 | Icona di vetro | il morso è anche nel vetro |
-| Cartella chiusa, anche nel dock | se ce l'ha una delle sue app; col numero la somma. Il morso è nella lastra |
+| Cartella chiusa, anche nel dock | se ce l'ha una delle sue app; sempre come pallino; la somma la dice TalkBack. Il morso è nella lastra |
 | Cartella grande, raccolta | sulla sua iconcina, sempre come pallino, almeno 6 dp; per le app dell'ultimo posto, sul posto |
 | Scorciatoia | in alto a destra; il suo distintivo è in basso a destra |
 | Righe della ricerca, disegni piccoli dei temi | mai |

@@ -69,7 +69,8 @@ import kotlinx.coroutines.withContext
 /**
  * Where an icon with a dot is, which says how it is drawn: on the Home, in the dock and in a folder in the accent of the Home,
  * standing out from the wallpaper; in the list of the apps in that of the theme. A [small] one, as those of a collection and the
- * rows from A to Z, has always a dot and never a number.
+ * rows from A to Z, has always a dot and never a number; so has a closed folder, of either size, where the bite of a number would
+ * take a piece of its small icons.
  */
 enum class DotPlace(val onHome: Boolean, val small: Boolean) {
     Home(onHome = true, small = false),
