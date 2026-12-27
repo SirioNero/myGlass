@@ -434,6 +434,24 @@
     <string name="part_photo">Photo</string>
     <string name="part_shape">Shape</string>
     <string name="part_pane">Glass</string>
+    <!-- What plays, on the Home. -->
+    <string name="playing">Now playing</string>
+    <string name="playing_nothing">Nothing playing</string>
+    <string name="playing_refused">Android does not allow it yet: touch to ask.</string>
+    <string name="playing_said">Now playing: %1$s</string>
+    <string name="playing_said_paused">Now playing: %1$s. Paused</string>
+    <string name="playing_play">Play</string>
+    <string name="playing_pause">Pause</string>
+    <string name="playing_after">Next track</string>
+    <string name="playing_before">Previous track</string>
+    <string name="playing_ask">Show what is playing?</string>
+    <string name="playing_ask_detail">To say what is playing, Android asks for access to the notifications. For this widget myGlass reads none of them.</string>
+    <string name="not_now">Not now</string>
+    <string name="go_on">Continue</string>
+    <!-- A song that nobody has played, for the page of the widgets. -->
+    <string name="playing_sample_app">Music</string>
+    <string name="playing_sample_title">A light left on until late</string>
+    <string name="playing_sample_artist">Velvet Quartet</string>
     <string name="editor_hint">Drag things to move them, pull the dot in their corner to resize them. The widget itself is resized on the Home.</string>
     <string name="the_widget">The whole widget</string>
     <string name="background">Background</string>

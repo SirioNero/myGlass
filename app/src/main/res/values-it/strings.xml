@@ -435,6 +435,24 @@
     <string name="part_photo">Foto</string>
     <string name="part_shape">Forma</string>
     <string name="part_pane">Vetro</string>
+    <!-- What plays, on the Home. -->
+    <string name="playing">In riproduzione</string>
+    <string name="playing_nothing">Niente in riproduzione</string>
+    <string name="playing_refused">Android non lo permette ancora: tocca per chiederlo.</string>
+    <string name="playing_said">In riproduzione: %1$s</string>
+    <string name="playing_said_paused">In riproduzione: %1$s. In pausa</string>
+    <string name="playing_play">Riproduci</string>
+    <string name="playing_pause">Pausa</string>
+    <string name="playing_after">Brano dopo</string>
+    <string name="playing_before">Brano prima</string>
+    <string name="playing_ask">Far vedere cosa suona?</string>
+    <string name="playing_ask_detail">Per dire cosa suona, Android vuole l’accesso alle notifiche. Per questo widget myGlass non ne legge nessuna.</string>
+    <string name="not_now">Non ora</string>
+    <string name="go_on">Continua</string>
+    <!-- A song that nobody has played, for the page of the widgets. -->
+    <string name="playing_sample_app">Musica</string>
+    <string name="playing_sample_title">Una luce accesa fino a tardi</string>
+    <string name="playing_sample_artist">Quartetto Velluto</string>
     <string name="editor_hint">Trascina gli elementi per spostarli, tira il pallino nell’angolo per ridimensionarli. Il widget intero si ridimensiona sulla Home.</string>
     <string name="the_widget">Tutto il widget</string>
     <string name="background">Sfondo</string>
