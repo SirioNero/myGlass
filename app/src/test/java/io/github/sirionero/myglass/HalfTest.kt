@@ -4,6 +4,7 @@ import io.github.sirionero.myglass.home.HomeState
 import io.github.sirionero.myglass.home.Screen
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -58,5 +59,22 @@ class HalfTest {
     fun `the themes of the first time are Aspetto too`() {
         val first = Settings(follow = true, welcome = true)
         assertTrue(HomeState().apply { half = true }.dark(false, first))
+    }
+
+    @Test
+    fun `while the other half is shown the wallpaper of the phone's own is kept ready`() {
+        assertEquals("the day, on a phone in light mode that shows the night", false, open(half = true).spare(false, following))
+        assertEquals("the night, on a phone in dark mode that shows the day", true, open(half = false).spare(true, following))
+    }
+
+    @Test
+    fun `with the half of the phone on the screen there is nothing to keep`() {
+        assertNull("nothing chosen", open().spare(false, following))
+        assertNull("the half chosen is the phone's", open(half = false).spare(false, following))
+        assertNull("one theme for all the day", open(half = true).spare(false, Settings(follow = false)))
+        val home = open(half = true)
+        home.home()
+        assertNull("closed by the Home button: the page is gone", home.spare(false, following))
+        assertNull("another page in its place", open(half = true).apply { screen = Screen.Measures }.spare(false, following))
     }
 }

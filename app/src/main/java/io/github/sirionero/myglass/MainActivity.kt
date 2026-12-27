@@ -29,6 +29,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
@@ -58,6 +59,7 @@ import io.github.sirionero.myglass.home.activity
 import io.github.sirionero.myglass.home.byHand
 import io.github.sirionero.myglass.home.on
 import io.github.sirionero.myglass.home.scenery
+import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.coverOf
 import io.github.sirionero.myglass.ui.AtFullRate
 import io.github.sirionero.myglass.ui.Front
@@ -194,31 +196,62 @@ private fun Root(home: HomeState, bars: (Boolean, Boolean) -> Unit) = BoxWithCon
     val app = LocalContext.current.myGlass
     val settings by app.store.settings.collectAsState()
     val installed by app.apps.all.collectAsState()
+    val phone = isSystemInDarkTheme()
     // As the phone is, or the other half of the day while Aspetto shows it: only here, and not for Android.
-    val dark = home.dark(isSystemInDarkTheme(), settings)
+    val dark = home.dark(phone, settings)
     val look = remember(settings.copy(home = HomeLayout()), dark) { settings.current(app.themes(settings), dark) }
     val density = LocalDensity.current
     val width = constraints.maxWidth
     val height = constraints.maxHeight
     val photo = settings.photos[look.id]
+    // While Aspetto shows the other half, the theme of the half that the phone is in, with the photo it has.
+    val phoneHalf = home.spare(phone, settings)
+    val own = remember(settings.copy(home = HomeLayout()), phoneHalf) { phoneHalf?.let { settings.current(app.themes(settings), it) } }
+    val ownPhoto = own?.let { settings.photos[it.id] }
 
     // The theme and its wallpaper change together, when the wallpaper is ready: never one without the other.
     var shown by remember { mutableStateOf<Triple<Theme, Backdrop, String?>?>(null) }
+    // And the wallpaper of that half, kept ready while Aspetto shows the other: closed by the Home button, which doesn't
+    // wait for the page, the page and the Home are back in that theme in the next frame, and not halfway through the
+    // fading, once the wallpaper has been made again (memoria.md). Mostly it is the one that was on the screen till then.
+    var spare by remember { mutableStateOf<Made?>(null) }
+    val kept by rememberUpdatedState(own to ownPhoto)
     LaunchedEffect(look, photo, width, height) {
         val old = shown
         val same = old != null && old.first.look.id == look.id && old.first.look.wallpaper == look.wallpaper && old.second.width == width && old.second.height == height && old.third == photo
-        val backdrop = if (same) {
-            old.second
-        } else {
-            withContext(Dispatchers.Default) { makeBackdrop(app.wallpaper(look, app.store.settings.value), width, height, with(density) { 15.dp.toPx() }) }
+        val ready = spare?.takeIf { it.fits(look, photo, width, height) }
+        val backdrop = when {
+            same -> old.second
+            ready != null -> ready.backdrop
+            else -> withContext(Dispatchers.Default) { makeBackdrop(app.wallpaper(look, app.store.settings.value), width, height, with(density) { 15.dp.toPx() }) }
         }
         val theme = Theme(settings.readable(look, backdrop.lights), if (photo != null) backdrop.light else null, backdrop.gleams, settings.clear(look.id), settings.frost(look.id), app.themes(settings).coverOf(look), backdrop.lights.start)
+        // The one that goes stays, if it is that of the phone's half and the other is coming; the one kept is now on the screen.
+        val going = old?.let { Made.of(it) }
+        val (wanted, wantedPhoto) = kept
+        if (!same && going != null && wanted != null && going.fits(wanted, wantedPhoto, width, height)) spare = going else if (ready != null) spare = null
         shown = Triple(theme, backdrop, photo)
     }
     val (theme, backdrop) = shown ?: return@BoxWithConstraints
+    // It is made only where it isn't the one that went: one theme for both halves, until the other is on the screen, or a
+    // photo for all the themes chosen meanwhile.
+    LaunchedEffect(own, ownPhoto, width, height, backdrop) {
+        val on = shown ?: return@LaunchedEffect
+        if (own == null || Made.of(on).fits(own, ownPhoto, width, height)) {
+            // Not the one that is on its way to the screen, which takes it from here.
+            if (spare?.fits(look, photo, width, height) != true) spare = null
+            return@LaunchedEffect
+        }
+        if (spare?.fits(own, ownPhoto, width, height) == true) return@LaunchedEffect
+        val made = withContext(Dispatchers.Default) { makeBackdrop(app.wallpaper(own, app.store.settings.value), width, height, with(density) { 15.dp.toPx() }) }
+        spare = Made(own.id, own.wallpaper, ownPhoto, made)
+    }
     // Once another wallpaper is in its place, or this Home is gone, the one there was keeps no picture: it may be had
-    // for long by what is no longer on the screen ([Backdrop.free]).
-    DisposableEffect(backdrop) { onDispose { backdrop.free() } }
+    // for long by what is no longer on the screen ([Backdrop.free]). Not while it is the one kept ready.
+    DisposableEffect(backdrop) { onDispose { if (backdrop !== spare?.backdrop) backdrop.free() } }
+    // Nor that one, when it is no longer kept, unless it is on the screen.
+    val aside = spare?.backdrop
+    DisposableEffect(aside) { onDispose { if (aside != null && aside !== shown?.second) aside.free() } }
     // Under Android's bars there is the wallpaper, or the plane of a page, which is of the colour of the glass.
     val planes = remember { Planes() }
     val pale = if (planes.seen) theme.planeIsLight else theme.wallpaperIsLight
@@ -359,6 +392,17 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
                 },
             ) { home.screen = null }
         }
+    }
+}
+
+/** A wallpaper made for the theme [id], from its own [wallpaper] or from the user's [photo]: what else it may be shown for. */
+private class Made(val id: String, val wallpaper: String, val photo: String?, val backdrop: Backdrop) {
+    fun fits(look: GlassTheme, photo: String?, width: Int, height: Int): Boolean =
+        id == look.id && wallpaper == look.wallpaper && this.photo == photo && backdrop.width == width && backdrop.height == height
+
+    companion object {
+        /** The one on the screen, with its theme and the photo it was made from. */
+        fun of(shown: Triple<Theme, Backdrop, String?>) = Made(shown.first.look.id, shown.first.look.wallpaper, shown.third, shown.second)
     }
 }
 
