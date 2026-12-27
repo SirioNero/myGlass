@@ -1,6 +1,6 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 27 dicembre 2026, 17:58 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
+Riscritto il 27 dicembre 2026, 18:13 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
 fino alla 0.7 è in questo file a e151306c).
 
 ## Da dove si riparte
@@ -30,21 +30,25 @@ col codice vecchio, che le perde, e col nuovo, che no), `fix/house-hands` (barre
 `fix/list-hands` (raccolte, spazio privato, distanza del menu, vetri dell'elenco), `fix/last-touches` (i due rossi di Android 17 detti sopra),
 e `versionName` 0.7.0. Le corse finali su quel codice: debug (52141533036) e app vere col browser (52141535020) tutte verdi; Android 17
 (52141530958) 32 gruppi su 35, e i tre rossi sono capiti: `phone` era il launcher di Android bloccato sull'emulatore (rifatto: verde),
-`collections` una prova sbagliata, `space` il difetto qui sotto; Android 15 (52141529104) non è ancora finita. La Release a mano di prova
+`collections` una prova sbagliata, `space` il PIN detto qui sotto; Android 15 (52141529104) 27 gruppi verdi su 35, nessun rosso, gli altri in coda. La Release a mano di prova
 (52141537225) è verde: 0.7.0, versionCode 700, il certificato di sempre, l'APK come `apk_guard.txt`.
 
 **L'utente ha già il link** («Dammi il link per pubblicare la 0.7», 17:22 UTC), col consiglio di aspettare l'ok del coordinatore, promesso per
 le 20 di qui (19:00 UTC). Il link porta sul ramo, quindi non cambia: quello che si aggiunge a `release/v0.7.0` esce con lei.
 
-**La candidata è `try/v0.7.0-next`**: `release/v0.7.0` più `fix/house-level` (coi caratteri grandi le barre della casa non dicevano la
-percentuale), `fix/list-hands` fino in fondo (dopo il PIN l'elenco segue lo spazio privato che si apre, e resta se Android chiede il PIN su
-una pagina sua) e le novità corrette (`docs/releases/v0.7.0.md`: «chiara o scura come quello che ha intorno»). Si provano solo i gruppi
-toccati, con Android 15 e 17: `house-seen house-board` (52146533282, 52146535427 con `phone`), `space space-pin collections home focus start
-search` (52147257088, 52147254708), `collections` con la prova corretta (52148188278, 52148186069). Verdi quelle: `release/v0.7.0` va
-sulla candidata, Build e Release a mano di prova, e si scrive all'utente che ha l'ok, con lo stesso link.
+**La candidata è `try/v0.7.0-next`** (cdc8f15b): `release/v0.7.0` più `fix/house-level` (coi caratteri grandi le barre della casa non dicevano la
+percentuale: verde con Android 15 e 17, foto guardate), `fix/list-hands` fino in fondo (dopo il PIN l'elenco segue lo spazio privato che si apre, e
+resta se Android chiede il PIN su una pagina sua), cdc8f15b (smette di seguirlo appena un dito ha l'elenco, o l'elenco se ne va) e le novità
+corrette (`docs/releases/v0.7.0.md`: «chiara o scura come quello che ha intorno»).
 
-Quello che dicono le riletture: casa, web e notifiche, l'APK, l'occhio del direttore artistico e le novità frase per frase, niente da fermare
-(tranne la frase detta sopra, corretta). Manca chi rilegge elenco, raccolte e spazio privato.
+Il nodo è `space-pin`. Con lo stesso codice è andata bene due volte (52145010177 con Android 17, 52147257088 con Android 15) e male una (52147254708, Android 17):
+la prova scriveva il PIN coi tasti di una tastiera attaccata, che dà il cursore al campo dell'elenco e apre la tastiera sopra lo spazio. `aac97fe3` fa finta
+di essere un dito. Lo dicono le corse di `space space-pin collections` sulla candidata: 52149796927 (15) e 52149794527 (17). Rileggono quella
+correzione due che non l'hanno scritta (uno prova a romperla). Se non regge, la 0.7.0 esce senza: togliere b425d9cb e cdc8f15b dalla candidata.
+Verdi quelle: `release/v0.7.0` va sulla candidata, Build e Release a mano di prova, e si scrive all'utente che ha l'ok, con lo stesso link.
+
+Quello che dicono le riletture: casa, web e notifiche, elenco, raccolte e spazio privato, l'APK, l'occhio del direttore artistico e le novità frase per
+frase, niente da fermare (tranne la frase detta sopra, corretta). Il direttore artistico riguarda adesso menu, spazio privato e casa sulle foto ultime.
 
 Dopo l'ok: il README con le foto nuove (`docs/readme-0.7`, f3117a08: guardato dal direttore artistico, scelte sue) e i rami `fix/…` in `main`.
 Quando l'utente pubblica: si fermano le Preview in coda (l'APK aspetta una macchina), `check-release.sh v0.7.0` (col venv che ha androguard),
@@ -54,11 +58,11 @@ Quando l'utente pubblica: si fermano le Preview in coda (l'APK aspetta una macch
 ### La 0.8.0
 
 Il disegno è `compiti/design-0.8.md`, il piano e le domande all'utente `compiti/release-0.8.md`. L'utente, alle 17:00 UTC: «Attiva altri agenti
-con opus 5.5 Max». Lavorano insieme sette squadre (sviluppatore, poi revisore e direttore artistico insieme, poi i ritocchi), tutte partite da
+con opus 5.5 Max». Lavorano insieme otto squadre (sviluppatore, poi revisore e direttore artistico insieme, poi i ritocchi), tutte partite da
 `release/v0.7.0`: `feature/now-playing`, `feature/welcome`, `feature/live-look`, `feature/dots`, `feature/search-players`, `feature/finish-0.8` e, dal sì al
-calendario, `feature/agenda` (`compiti/agenda.md`). Le
+calendario, `feature/agenda` (`compiti/agenda.md`) e, dalle 18:08 UTC, `feature/agenda-widget`, che nasce da `now-playing` e `agenda`. Le
 macchine di GitHub sono 20 per tutti: le prove finali della 0.7.0 passano prima. In `main` entrano dopo che la 0.7.0 è uscita, uno a uno, in
-quest'ordine: finish-0.8, live-look, welcome, now-playing, dots, search-players, agenda.
+quest'ordine: finish-0.8, live-look, welcome, now-playing, dots, search-players, agenda, agenda-widget.
 
 ## Come si lavora
 

@@ -62,7 +62,10 @@ Quando `feature/finish-0.8` è finito, su un ramo suo. In ordine:
    lo dice il telefono dell'utente.
 8. **Prove**: un secondo lettore nella cucina dell'app amica (`house-board` vede così anche il lettore scelto a mano); i tempi in `prove.md`;
    in `rilascio.md`, `skip-checks: true` vale come `[skip ci]`, e il link funziona finché le Release immutabili sono spente; le azioni di
-   GitHub fatte per Node 20; `check-release.sh` toglie la sua cartella anche se si ferma a metà.
+   GitHub fatte per Node 20; `check-release.sh` toglie la sua cartella anche se si ferma a metà. In `build.yml` una Build di un ramo che
+   ha già un commit nuovo lascia il posto (`concurrency`, tranne che su `main`): con otto squadre insieme erano macchine perse.
+9. **Lo spazio privato aperto dalla A–Z o dalla ricerca** (`AToZ.kt`, `Searching.kt`): solo il tasto «Sblocca» dice a `Unlocking` che si aspetta
+   il PIN, e da lì l'elenco si chiude ancora dietro la pagina di Android. Scriverlo in `Apps.openSpace()`, da dove passano tutte e tre.
 
 ## Regole che valgono per tutti
 
@@ -85,4 +88,5 @@ da chi non l'ha scritta, e guardata dal direttore artistico, prima di entrare in
 | `feature/now-playing` | «In riproduzione», `Ask`, il giorno di «Oggi» nella pagina Widget | poi |
 | `feature/dots` | i pallini; dopo l'unione, anche nella finestra della scheda Icone | poi |
 | `feature/search-players` | la musica dentro le app, con `androidx.media` | poi |
-| `feature/agenda` | gli impegni, nella ricerca e sulla Home; nasce anche da `feature/now-playing` | per ultimo |
+| `feature/agenda` | gli impegni nella ricerca, con la scheda, e il permesso | poi |
+| `feature/agenda-widget` | il widget «Agenda»; nasce da `feature/now-playing` e `feature/agenda` | per ultimo |
