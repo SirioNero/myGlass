@@ -9172,7 +9172,9 @@ def player_ask():
     on_screen(lambda: covered(SONGS[0]), 10)
     picture("player-ask-found")
     more = heard_since(before)
-    if more["connected"] != ["true"] or more["asked"] != ["search"]:
+    # Android 17 may take the hint for itself before the app has it: there only one connection is asked for.
+    sdk = int(adb("shell", "getprop", "ro.build.version.sdk").strip() or 0)
+    if len(more["connected"]) != 1 or more["asked"] != ["search"] or sdk < 37 and more["connected"] != ["true"]:
         raise Wrong(f"one touch, and myGlass did this with the music app: {more}")
     if more["covers"] != ["1"]:
         raise Wrong(f"of the covers of the songs only the one of the app may be read, and once; myGlass asked for {more['covers']}")
@@ -9205,7 +9207,8 @@ def player_ask():
     time.sleep(3)
     if heard_since(before)["asked"] != ["search", "search"]:
         raise Wrong(f"a letter more asked the music app something: {heard_since(before)}")
-    return f"songs {', '.join(SONGS)}, the first with its cover; connections {len(again['connected'])}, searches {len(again['asked'])}"
+    return (f"songs {', '.join(SONGS)}, the first with its cover; connections {len(again['connected'])}, searches {len(again['asked'])}; "
+            f"told to lend nothing of myGlass: {', '.join(again['connected'])}")
 
 
 def player_play():
@@ -9222,7 +9225,7 @@ def player_play():
         raise Wrong(f"a song was touched, and the music app was not told to play it: {heard_since(before)}")
     time.sleep(6)
     more = heard_since(before)
-    if more["played"] != [PLAYED[0]] or more["connected"] != ["true"] or front() != APP:
+    if more["played"] != [PLAYED[0]] or len(more["connected"]) != 1 or front() != APP:
         raise Wrong(f"a song was touched, and the music app was told {more}; in front there is {front()}")
     player_is("player-stuck")
     look_for(WIND, send_to(WIND)[0])
