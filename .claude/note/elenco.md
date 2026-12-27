@@ -25,7 +25,8 @@
   (`Gathering`: chiamate e messaggi, social, foto e video, musica, mappe, letture, lavoro, sicurezza, salute, giochi,
   strumenti, altre), dalle risposte agli intent (`Kinds`) e dalle categorie di F-Droid (`fdroid.tsv`, coi nomi inglesi):
   un'app in una sola, la prima della tabella, i giochi prima di tutto, l'app delle Impostazioni negli strumenti. Le raccolte
-  vanno per aperture, con l'ordine della tabella a parità, e «Altre» per ultima; l'ordine si rifà solo a elenco chiuso, mai mentre lo si guarda (subito solo se cambiano le app).
+  vanno per aperture, con l'ordine della tabella a parità, e «Altre» per ultima; l'ordine si rifà solo a elenco chiuso, mai
+  mentre lo si guarda (subito solo se cambiano le app).
   Dentro, le app più aperte prima. Fino a quattro app sono tutte grandi; con di più le prime tre sono grandi e le quattro
   dopo piccole nell'ultimo posto, in un'immagine sola fatta fuori dal main thread, che apre la raccolta come il vetro
   tenuto premuto. Le grandi sono le immagini dell'elenco (ingrandite dove la raccolta vuole icone più grandi, `ShelfFit`) e
