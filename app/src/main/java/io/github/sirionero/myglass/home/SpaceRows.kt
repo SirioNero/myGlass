@@ -181,11 +181,12 @@ internal fun GoesOnWithSpace(list: LazyGridState, there: () -> Boolean) {
     val space = LocalContext.current.myGlass.apps.privateSpace
     val seen by rememberUpdatedState(there)
     LaunchedEffect(space, list) {
+        val last = { list.layoutInfo.totalItemsCount - 1 }
+        // How high it is, as the last thing on the screen: at each of its steps, and no more once a finger has the list, or it goes.
+        val high = { list.layoutInfo.visibleItemsInfo.lastOrNull()?.takeIf { seen() && !list.isScrollInProgress && it.index == last() }?.size?.height }
         space.map { it is PrivateSpace.Open }.distinctUntilChanged().drop(1).collectLatest { open ->
-            val last = list.layoutInfo.totalItemsCount - 1
-            val high = { list.layoutInfo.visibleItemsInfo.lastOrNull()?.takeIf { it.index == last }?.size?.height }
-            // At each of its steps, for as long as it is on the screen. Only asked for: it is laid out there with the next one.
-            if (open && seen()) snapshotFlow(high).takeWhile { it != null }.collect { if (!list.isScrollInProgress) list.requestScrollToItem(last) }
+            // Only asked for: a scroll would have to be waited for, and a finger could end it.
+            if (open) snapshotFlow(high).takeWhile { it != null }.collect { list.requestScrollToItem(last()) }
         }
     }
 }
