@@ -1,0 +1,588 @@
+# I controlli della Preview della release, gruppo per gruppo
+
+- Con `variant: release` la Preview prova invece l'APK della release (R8, chiave usa e getta) con
+  `.github/preview-release.py`, toccando quello che c'è scritto sullo schermo come farebbe una persona. Esiti in
+  `checks.txt`: `ok`, `FAIL` (la corsa finisce in rosso), `not seen` (l'emulatore non ci è arrivato: non dice
+  niente dell'app). Dopo ogni controllo una foto, e si guarda che myGlass sia ancora lo stesso processo, senza crash
+  né blocchi. I controlli, per gruppo (`STEPS`), ognuno su un emulatore suo dove myGlass è appena installata:
+  - `start`: `install`, `first-run`, `first-run-home` (Aspetto della prima volta c'è in ogni Home che Android apre,
+    finché non lo si chiude; e per un'altra barra di navigazione Android non rifà la Home), `search-themes` (foto dei
+    risultati della ricerca e della sua pagina con un tema chiaro, uno scuro e Carta: sta qui perché qui c'è posto),
+    `added-widget` e `added-icon` (con la pagina in vista piena, scritta a mano in `settings.json`, un widget dalla
+    pagina Widget e un'app dall'elenco vanno nella pagina dopo, e la Home ci va da sola; qui per lo stesso motivo),
+    `chosen-later` (myGlass chiusa da Android, `am kill`, mentre il suo selettore di file è davanti: la copia è lo stesso
+    nel file scelto, un tema aperto da un file è messo, e la pagina è di nuovo lì; e dalla pagina della prima volta,
+    lasciata per un'altra app e ritrovata col tasto Home, due volte com'era e una con myGlass chiusa intanto da Android, la
+    copia scelta è letta, `chosen-later-first.png`. Con quello
+    delle foto non si prova: lascia vedere myGlass dietro, e chi si vede Android non lo chiude).
+  - `home`: `own-entry` e `own-entry-home` (myGlass è tra le app; la sua icona, nell'elenco e sulla Home, apre
+    Aspetto senza un'altra `MainActivity`), `theme-light`, `theme-dark`, `theme-monokai`, `widget-ready`,
+    `widget-made`, `restart`, `update`, `widget-edge`, `theme-import`, `theme-delete`, `licenses` (le tre licenze; la X,
+    disegnata da 40 dp, ha posto per un dito, e la licenza scelta lo dice a chi si fa leggere lo schermo), `measures` (la pagina
+    Misure registra mentre l'elenco delle app si apre e se ne va: la Home non si ricompone e non nasce nessuno shader),
+    `menu-moves` (la stessa pagina mentre il menu di un'app viene e se ne va con Indietro: la Home si ricompone solo quando
+    viene e quando va, i suoi riquadri non più di una volta, e non nasce nessuno shader; foto `menu-moves-open.png`),
+    `widget-bare` (sullo sfondo di Monokai, il solo dei nove che nella prima Home chiede una lastra, con una Home scritta
+    a mano in `settings.json`: sopra i nastri colorati la Batteria e Oggi, affiancati, ce l'hanno tutti e due perché ne ha
+    bisogno Oggi (foto `widget-bare-ribbons.png`), e alla Batteria resta mentre un dito tiene Oggi, `widget-bare-held.png`;
+    ce l'ha l'orologio grande tre righe più in basso del suo posto, con le parti 16 dp più dentro. In una pagina sua, al
+    suo posto, l'orologio non l'ha e comincia sulla linea della prima colonna di icone; in un'altra una Batteria sola,
+    dov'era con Oggi accanto, nemmeno. La lastra si riconosce dal bordo: il salto di luce più netto tra due punti vicini,
+    `rim`. Mentre Oggi è in mano no, perché la Home è in modifica e lì anche un widget nudo ha un filo: si guarda che
+    dentro la luce sia la stessa, `light_in`),
+    `widget-glass` (il menu della Batteria le toglie il vetro, che un force-stop non riporta, e glielo rimette; quello di
+    Oggi accanto resta: foto del menu e della Home dopo), `widget-ground` (nell'editor l'orologio grande ha «Solo se
+    serve» tra gli sfondi, con sotto cosa vuol dire, ed è disegnato senza lastra, foto `widget-ground-editor.png`; con
+    «Vetro» la lastra c'è, e ci sono colore e trasparenza da scegliere).
+  - `memory`, la memoria delle immagini (`memoria.md`). A ogni tappa `dumpsys gfxinfo` dice quanti MB myGlass ha sulla
+    scheda grafica, di che tipo, quanti non servono a nessuno ("to spare": Android li toglie quando gli pare) e quali
+    superfici ha: una riga per tappa in `memory.txt`, e tutto quello che è stato detto in `memory-<tappa>.txt`.
+    Nell'emulatore la scheda grafica non c'è, e `dumpsys meminfo` alla voce Graphics dà 0. I tetti sono scritti sopra
+    quei controlli (`TOUR`, `HELD`, `AWAY`, `USED`, `LEFT`, `GROWN`), in MB per lo schermo dell'emulatore: quello
+    trovato il 24 e il 25 dicembre 2026 e fino a un quinto in più. In dodici corse, sette con Android 15 e cinque con
+    la 17, una tappa in cui niente si muove cambia di meno di 2 MB, e una presa con una pagina a metà strada di meno
+    di 4: un'immagine grande quanto lo schermo, che è quello che i tetti devono trovare, sono 9,9. Le lettere stanno su
+    fogli loro, da 2 MB l'uno (una volta, dall'avvio, da 4): ogni grandezza in cui una lettera si vede è un disegno in
+    più, e la Home che si allontana ne ha una nuova a ogni fotogramma. Pieno un foglio ne arriva un altro, che poi se ne
+    va da solo.
+    `memory-tour` (la Home appena partita, l'elenco delle app, Aspetto, "Regola", la pagina Misure e di nuovo la Home;
+    poi ancora Aspetto con le animazioni accese, quando una pagina è a metà strada, con tre foto del passaggio da
+    guardare, `memory-look-moving-1…3.png` e `memory-back-moving-1…3.png`: mai più di 33 MB, erano 51, e tornati sulla
+    Home non più di 17 ancora in uso. In "Regola" l'immagine sotto le dita sta solo sulla scheda grafica: Android 17
+    la conta con le altre, e lì sono 34 MB, Android 15 la dà a parte, e sono 24; il controllo la toglie dal conto e la
+    guarda da sola, mai più grande dello schermo. E della pagina Misure legge la riga dello sfondo, che deve dire le
+    immagini che la Home tiene: `memory-measures.png`), `page-whole` (Aspetto è intero mentre viene e mentre se ne va:
+    nelle sei foto di quel passaggio, e in altre quattro della chiusura con Android cento volte più lento,
+    `page-whole-going-1…4.png`, perché a sparire ci mette meno che a venire, e nelle prime a metà strada non lo si vedeva
+    quasi mai. Dove si vede il titolo si vede altrettanto la X, che sta all'altro capo della stessa riga: prima di
+    `using null` del titolo c'era l'80% e della X niente. Se mentre viene, o mentre se ne va, nessuna foto lo trova a metà
+    strada è `not seen`, e dice quale delle due. Visto cadere su un ramo di prova col taglio rimesso solo in chiusura: del
+    titolo l'87 e il 42%, della X niente), `memory-menu` (col menu di un'app aperto, sulla Home e nell'elenco delle app,
+    e dopo: solo numeri. Nelle prime corse, con Android 15 e 17, col menu aperto al più 0,2 MB in più che senza, perché la
+    lastra non è un'immagine sua; foto `memory-menu-open.png` e `memory-menu-list-open.png`), `memory-folder` e
+    `memory-guest` (con le cartelle, una aperta,
+    e con un widget di un'altra app: solo numeri), `memory-wallpaper` (myGlass anche come sfondo del telefono: con
+    un'altra app davanti niente di suo disegna più sulla scheda grafica e lì restano meno di 20 MB, erano 51; e dietro
+    il blocco schermo lo sfondo c'è ancora, `memory-wallpaper-lock.png`: lo si guarda sotto l'orologio, che senza
+    notifiche è grande mezzo schermo, e dove lo si guardava prima cambiava la misura con le sue cifre. Tre foto prese
+    mentre lo schermo si accende, `memory-wallpaper-lock-wake-1…3.png`, sono solo da guardare: uno sfondo che
+    arrivasse dopo il blocco schermo si vedrebbe lì, con l'orologio sul niente. E anche qui, dove Android non dice a
+    myGlass che non si vede più, le icone di un tema provato e lasciato se ne vanno con un'altra app davanti: di 48 ne
+    restano 20, e senza `onStop` tutte e 48).
+  - `memory-long`, che con quelli sopra passerebbe i 12 minuti: `memory-use` (cinque giri di una persona sulla Home:
+    l'elenco, le pagine, una cartella, un altro tema; dopo il quinto non più di 40 MB, erano 56. E quello che un giro
+    lascia, che un giorno di giri ammucchia: di quello che è ancora in uso, cioè tutto meno il "to spare", non più di
+    0,5 MB oltre il primo giro, dove due corse sono uguali entro 0,1; e di tutto non più di 1,2 oltre il secondo,
+    perché il "to spare" va e viene di 0,6, una texture, e dopo il primo giro di più. Un foglio di lettere in più non
+    conta, solo se è proprio quello, `sheets_more`: in due corse su nove ce n'era uno per un paio di giri. Con l'ombra
+    delle icone sfocata a ogni grandezza erano 2,5, 2,8 e 1,6 del primo conto e 2,0, 2,0 e 1,1 del secondo: l'ultima di quelle corse, col
+    confronto di prima, il quinto giro contro il primo e 1,5 al più, passava), `memory-away` (con un'altra app
+    davanti non più di 20 MB; e le icone di un tema provato e lasciato, disegnate in un altro modo, se ne vanno, e non
+    ne restano più di quante erano prima di provarlo: lo dice myGlass stessa, riga `myGlass keeps` di `dumpsys
+    activity`. Il tema di prima lo rimette in fretta, col tasto Home un momento dopo, `theme_in_a_hurry`: è l'ordine in
+    cui restavano, e che una macchina lenta dava da sé), `memory-photo` (una foto di 1600 × 1200 in un
+    widget scritto a mano in `settings.json` si vede, ed è tenuta grande quanto si disegna e non intera),
+    `memory-theme` (un altro tema scelto in Aspetto, aperto dall'icona di myGlass con la Home com'è: dello sfondo del
+    tema lasciato non resta niente, e `myGlass keeps` dice ancora 2 immagini di sfondo. Senza `Backdrop.free` erano 4,
+    e `memory-away`, che viene dopo un giro con un altro tema, trovava 26,5 MB e non 16,6 in cinque delle otto corse
+    fatte fin lì), `memory-second` (la Home dell'icona, poi il tasto Home: Android finisce la prima, e del suo sfondo
+    myGlass non tiene niente, né un'immagine né un MB in più; quello che aveva sulla scheda grafica resta lì "to
+    spare"), `memory-follow` ("Segui il telefono" con Chiaro di giorno e Monokai di notte, scritto a mano in
+    `settings.json`: Android va scuro e torna chiaro, `cmd uimode night`, la Home gli va dietro, e con un'altra app
+    davanti le icone dei due temi ci sono ancora tutte; una Home che non va dietro ad Android è `FAIL`). Visti cadere,
+    su un ramo di prova: con uno sfondo tenuto apposta `memory-second` dice 4 immagini e 20,1 MB dove erano 2 e 10,0;
+    senza `onDispose` in `AppIcon`, e con le icone della notte tolte apposta, `memory-away` 41 icone dove erano 27 prima
+    di provare il tema, e `memory-follow` 38 dove erano 43 (la riga `myGlass keeps` conta le immagini vive); e
+    `memory-follow` con una Home che resta di giorno. In una corsa intera `memory.txt` è uno solo: le righe di `memory`,
+    poi quelle di `memory-long`, di `shape-pages` e di `pins`.
+  - `memory-collections`, che parte solo col suo nome (`BY_NAME`): `collections-use` e `collections-away`, gli stessi
+    di `memory-use` e `memory-away` con l'elenco in raccolte (e le quattro app più aperte), da mettere accanto a quelli
+    lanciandoli insieme (`'inputs[only]=memory-long memory-collections'`); in `memory.txt` le sue righe vengono dopo.
+  - `guests`: `host-add` (un widget dell'orologio dell'emulatore dalla pagina Widget alla Home, passando per la
+    domanda di Android; sotto il tema Carta, messo da `settings.json`: la foto `host-offers.png` è l'elenco dei
+    widget lì, dove quelli disegnati in bianco si vedono solo sul loro fondo), `host-glass` (ancora sotto Carta: dietro
+    quel widget, che è bianco, c'è un vetro scuro da solo; il menu lo toglie, un force-stop non lo riporta, il menu
+    lo rimette, e quel menu dice di chi è: del widget senza vetro resta acceso quello che si vede, `says_whose`,
+    `host-glass-menu-bare.png`), `host-restart` (c'è ancora, con
+    quello che mostra, dopo un aggiornamento, che chiude anche il processo; qui torna il tema di prima),
+    `host-resize` (dal menu la cornice, su una Home che si usa e basta; un dito ne porta su di una cella il lato di sotto,
+    e Android sa la misura nuova già mentre il dito è fermo: `dumpsys` non la dice, si legge da dove Android la tiene
+    scritta, `appwidgets.xml`; un tocco fuori chiude la cornice e nient'altro),
+    `host-hold` (tenuto premuto ha il menu di ogni riquadro; tolto, l'id torna ad Android:
+    `dumpsys appwidget`), `host-gone` (un widget che Android non ha più, scritto a mano in `settings.json`, aspetta
+    nel suo riquadro e un tocco lo rimette; quello di un'app che non c'è se ne va), `host-touch` (uno scorrimento
+    che parte sul widget gira pagina o apre l'elenco delle app; un tocco è del widget), `host-twice` (due tocchi svelti
+    che chiudono la ricerca, col widget lì sotto: il secondo non è suo, e la sua app non si apre), `host-scroll` (il widget
+    con l'elenco delle conversazioni dei Messaggi dell'emulatore, a cui lo script fa arrivare dodici SMS con
+    `adb emu sms send`: la lista dentro il widget scorre sotto il dito e l'elenco delle app resta chiuso, e di lato
+    uno scorrimento che parte sulla lista gira pagina; poi con myGlass in ebraico la lista è impaginata da destra, come la
+    vuole la sua app, `host-scroll-mirrored.png`; se non passa, `host-scroll-log.txt` ha quello che Android ha
+    scritto di Messaggi e dei widget), `apps-open` (un'altra app si apre dal dock, dalla Home e dall'elenco).
+  - `look`, che comincia con un widget di un'altra app sulla Home: `look-shape` (una forma scelta per le icone le
+    taglia sulla Home, anche dopo un force-stop: si confrontano i quattro angoli di una), `look-wallpaper` (una foto
+    dietro a tutti i temi, ingrandita, spostata e scurita col dito in "Regola"; sopra di lei il dock del tema chiaro è un
+    velo, scuro abbastanza per le scritte bianche di quella Home, e la foto ci si vede ancora attraverso), `look-search`
+    (la pagina "Ricerca" si apre anche da Aspetto; contatti e
+    file accesi e poi negati ad Android restano spenti, e la pagina dice perché; un interruttore dice se è acceso a chi
+    si fa leggere lo schermo), `look-grid` (cinque colonne scelte
+    nella scheda "Griglia": la copia che segue le porta con sé, e le ridà), `look-copy` (tutto in un file, e
+    niente di più; poi un altro tema, un'altra Home e la foto cancellata: un file a metà non cambia niente, quello
+    intero riporta tutto com'era, anche dove cercare, senza domande di Android, e il widget dell'altra app è ancora
+    quello che Android ha; una fonte della ricerca che questa versione non conosce torna anche lei),
+    `look-moved` (la stessa copia come l'avrebbe fatta un altro utente del telefono, con due app
+    che qui non ci sono, rimessa dalla pagina della prima volta: le icone trovano le loro app, la domanda dice quante ne
+    mancano, il widget aspetta un tocco, e la pagina resta aperta a dire com'è andata, anche quando il tema della
+    copia è arrivato).
+  - `shape`, la misura della Home, che comincia con un widget di un'altra app: `shape-grid` (un'altra griglia scelta
+    in Aspetto: una più grande non sposta niente; in 3×4 con 3 nel dock c'è ancora tutto, dentro la griglia e senza
+    niente sopra altro, e il widget dell'altra app è quello di Android, largo quanto le sue celle; la griglia di prima
+    è la Home di prima, com'era salvata), `shape-dock` (un dock da sei e poi da tre posti: chi non ha posto va sulla
+    Home, e torna al suo posto; con sei posti la grandezza delle icone si sceglie fino a meno del 100%, e la scheda
+    dice perché), `shape-lock` (bloccata, la Home non entra in modifica, e dopo un force-stop lo è
+    ancora: un'icona portata via resta dov'era, e i menu hanno la riga che la sblocca).
+  - `shape-pages`, anche lui con un widget di un'altra app: `shape-pages` (le pagine tutte insieme: una aggiunta,
+    spostata col tasto e col dito, tolta con quello che ha, che nella pagina vuota che lo prende resta dov'era, e tolta
+    da vuota; quella che apre il tasto Home; e con cinque pagine quella appena aggiunta è in vista, intera),
+    `shape-memory` (la memoria delle immagini; sta qui perché con `memory` non c'è posto. Una Home piena in 6×8 con le
+    icone al 130%, la scheda "Griglia", le pagine tutte insieme: mai più di 25 MB in uso, `SHAPED`, e di 37 in tutto,
+    `TRIED`. Poi
+    cinque colonne e altre due grandezze delle icone provate e lasciate: degli sfondi su cui la Home è disegnata in
+    piccolo non resta niente, e con un'altra app davanti nemmeno delle icone provate: 18, dove senza `ofOtherSides`
+    restavano 74. Per quegli sfondi è solo una guardia: nell'emulatore passa anche senza `free` in `rememberSmall`),
+    `shape-restart` (griglia, grandezza delle icone, scelta due volte di fila, e dei nomi dopo un force-stop, salvate e
+    sullo schermo).
+  - `shape-seen`, le foto da guardare: `shape-seen` (una Home piena in 3×4, 5×7 e 6×8 sotto Chiaro, Scuro e Carta, con
+    icone colorate e di vetro al 130 e al 70%, una 6×8 al 100%, una 3×8 con una grandezza salvata che lì non ci sta, e
+    il suo disegno in Aspetto), `shape-looks` (la Home in modifica con la sua barra, cinque pagine insieme con una
+    cartella piccola e una grande, le scelte sotto e il menu di una Home bloccata: sotto Chiaro, sotto Carta e coi
+    caratteri del telefono al 200%), `menu-list` (il menu di un'app che l'elenco ha portato a metà sotto il campo: la lastra
+    copre anche il campo, il cui bordo non si vede più, e la copia della sua icona è intera, anche quello che era dietro il
+    campo, com'era prima che l'elenco si muovesse e grande quanto quello che si porta. L'elenco qui scorre solo con tre
+    colonne, icone al 130% e lo schermo più grande).
+  - `shape-panes`, in un gruppo suo perché con le foto sopra non ci stava: `shape-wide` (col dito un widget di
+    myGlass arriva a sei celle di larghezza in una Home di sei colonne, senza spostare quello che ha sotto; in una di tre,
+    tirato fino al bordo dello schermo, torna com'era, e una cella più in qua ne ha due), `shape-panes` (con le icone di vetro su una pagina piena 4×6 e 6×8, quanti vetri si disegnano
+    mentre l'elenco si apre e una pagina gira: la Home non si ricompone e non nasce nessuno shader; i numeri sono nella
+    riga del controllo. Il dito che gira pagina parte sullo sfondo, dove uno fermo comincia a modificare la Home: mentre
+    si registra un dito fermo non conta prima di sei secondi, `no_hold`, e la Home si guarda lo stesso dopo),
+    `edit-panes` (la pagina Misure registra una Home piena che trema, 4×6 e 6×8, sotto un tema con le icone a
+    colori: di vetro si disegnano la barra e il dock, una volta in quaranta fotogrammi, e non nasce nessuno shader. Coi
+    tasti di vetro erano 20 a ogni fotogramma, e 44 in 6×8).
+  - `search`, quello che si trova nella ricerca, aperta da "Cerca" (il campo sopra l'elenco delle app lo prova
+    `focus-list`): `search-typo` (un'app con una lettera sbagliata, aperta
+    col tasto Vai; resta contata tra le aperte), `search-page` (una pagina delle Impostazioni), `search-sum` (un
+    conto, che un tocco copia), `search-web` (il browser dell'emulatore non prende le parole e non c'è un motore scritto: la
+    riga dice «Scegli un motore di ricerca» e apre la pagina "Ricerca" sul campo, con la tastiera), `search-downloads`
+    (un'app di F-Droid; senza negozi si apre il browser),
+    `search-download-icon` (la riga di Fennec F-Droid ha l'icona vera e non la lettera, misurata sui pixel; dice quanto pesa
+    l'APK di release e che le icone ci sono non compresse), `search-download-letter` (Kodi, senza icona nell'indice, ha la
+    sua lettera), `search-download-icon-dense` (a 560 dpi, come un telefono a piena risoluzione, l'icona di Kore, che riempie la sua forma),
+    `search-top` (un gruppo che arriva dopo, sopra gli altri, si vede anche con la tastiera, e non finisce dietro il
+    campo; le app da scaricare arrivano sopra la riga del web solo se rispondono entro l'attesa della ricerca, e
+    nell'emulatore ogni tanto tardano: allora stanno sotto, com'è giusto, lì non c'è niente da guardare, e lo script
+    riscrive le lettere, tre volte al massimo, e dopo è `not seen`: `search-top-late.png` è la foto di quando è
+    successo), `search-people` e `search-files` (dalla riga in fondo ai risultati alla domanda di Android; poi un
+    contatto e un file che si aprono, e la cartella del file; col tasto Vai si apre anche una foto in una cartella con
+    `.nomedia`, come quelle mandate in una chat, che per Android è un file e non un'immagine), `search-options` (una
+    fonte spenta e riaccesa dalla pagina "Ricerca"; con qualcosa di scritto in fondo al campo c'è solo la X; il web spento
+    toglie la sua riga, e resta quella che chiede i risultati del web, che è una fonte a sé),
+    `search-taken-back` (Android toglie i due permessi mentre quello che hanno trovato è sullo schermo, e per farlo chiude
+    myGlass: è di nuovo lì, trova il resto, e propone ancora quelle due fonti), `search-most` (la ricerca si apre con le
+    app più usate, anche se sono solo due, e nient'altro; l'elenco tirato su non le ha). La pagina "Ricerca" è più lunga dello
+    schermo: qui e negli altri gruppi un controllo porta in vista quello che ci guarda (`bring`), e se dice che Android non
+    permette un posto lo si vede sulla riga di quel posto (`says_no`), non contando quante volte c'è scritto. Chi la apre col
+    segno in fondo al campo prima cancella quello che c'è scritto, e chiusa la pagina lo riscrive (`where_to_look`,
+    `page_shut`); aperta da una riga dei risultati, sotto le parole ci sono ancora.
+  - `web`, i risultati del web, con la rete dell'emulatore: `web-quiet` (scritto «Monte Bianco», con la riga che chiede i
+    risultati sullo schermo e 8 secondi dopo, il kernel non ha contato un byte per l'uid di myGlass, né mandato né ricevuto:
+    la mappa delle app di `dumpsys netstats`, `mAppUidStatsMap`, che nessuno svuota; quello che il dump ne dice va in
+    `web-netstats.txt`. Deve essere `ok` in ogni corsa), `web-results` (un tocco sulla riga, e arrivano la scheda, le pagine
+    e i suggerimenti, con le immagini, viste dai colori nel loro posto; solo adesso i byte ci sono, e con loro quello che
+    dice `web-quiet` vale qualcosa: `web-came.png`. Se non è arrivata nessuna immagine chiede le stesse cose dal
+    runner, come le chiede myGlass, e dice quante immagini dà lì Wikipedia, cosa risponde la prima e quanti titoli
+    suggerisce: le sue pagine sono in `web-runner.json`), `web-letter` (una lettera in più toglie quello che era arrivato, la
+    riga torna a chiedere, e negli 8 secondi dopo non passano più di 300 byte), `web-offline` (in modalità aereo il blocco
+    dice che il telefono non arriva a internet, `web-no-way.png`), `web-engine` (la riga senza motore apre la pagina sul
+    campo; scritto `https://example.org/?q=%s` lettera per lettera, Fatto, si salva in `search.json`, la pagina e la riga
+    dicono example.org, e un tocco apre il browser su quell'indirizzo, visto nella riga START di Android; nel frattempo
+    nessun byte per myGlass; svuotato, il campo lo toglie). Dove Wikipedia non risponde all'emulatore, o non ha niente, è
+    `not seen` e non `FAIL`. Provato il 27 dicembre 2026 (b7e604de) con Android 15 e 17, `search web browser`: 23 `ok` su
+    23 in tutte e due; `web-quiet` 0 byte; Cromite 153 riceve le parole dal suo `IntentDispatcher` e mostra il suo foglio
+    con la ricerca nel motore che ha (Ecosia su Android 15, Brave Search su 17).
+  - `focus`, la ricerca in focus: `focus-open` (toccando "Cerca", anche due volte in fretta, o appena la Home è di
+    nuovo lì dopo un arresto forzato, e tirando giù: campo, tastiera, "Più usate" e nessun'altra app; un'app trovata
+    sta sopra tutto il resto; la X cancella e la tastiera torna; una tirata corta lascia la Home com'era, senza
+    tastiera), `focus-close` (Indietro, il tasto Home, un tocco fuori e un dito che tira giù, dal velo, dal campo e
+    dai risultati: ogni volta la Home con "Cerca" dov'era, e senza tastiera; con qualcosa di scritto prima se ne va
+    solo quella; e la Home tornando da un'app trovata. Il tocco fuori cade 48 dp sotto l'ultima riga trovata, se è più
+    giù di 440 dp, e mai sulla tastiera, di cui Android dice dove comincia: `off_found`), `focus-stays` (quello che
+    non deve chiuderla: un tocco che ha mancato qualcosa di poco, un dito che ci ripensa o che va in su, Vai a campo
+    vuoto, le notifiche tirate giù e rimandate su, sotto le quali la tastiera resta, e Indietro che chiude il menu di
+    un'app: la tastiera, che per il menu se n'era andata, torna; due tocchi svelti fuori, sopra un'icona della Home, non
+    aprono niente; e con Android 17 il gesto Indietro dal bordo, cominciato e ripreso, la lascia dov'è, lasciato andare la
+    chiude: `focus-stays-gesture.png` è a metà), `focus-keyboards` (la tastiera che se ne va perché ne è stata scelta
+    un'altra non la chiude. Nell'emulatore ce n'è una sola: gliene viene scritta come scelta una che non c'è, e Android fa
+    quello che fa col tasto che le cambia, fino a dove verrebbe l'altra: `focus-keyboards-none.png`), `focus-list`
+    (l'altra porta: nell'elenco le stesse parole trovano le stesse cose, Indietro e la X lasciano l'elenco, e così la
+    domanda di Android per i contatti), `focus-forgets` (a ricerca aperta un'app tolta dal telefono lascia subito "Più
+    usate", e con "Dimentica", nella pagina aperta dal segno in fondo al campo, se ne vanno tutte; chiusa la pagina la
+    ricerca è ancora lì, con la sua tastiera), `focus-still` (la pagina Misure registra mentre la ricerca è aperta e
+    ferma, col cursore che lampeggia: la Home non si ricompone, non nasce nessuno shader, e i vetri disegnati sono
+    quelli dell'apertura, al più 6), `focus-scrolls` (lo stesso mentre un dito fa scorrere su e giù quello che si è
+    trovato, con lo schermo più grande perché non ci stia tutto: il vetro del riquadro non si ridisegna a ogni passo;
+    `focus-scrolls-1.png` e `-2.png` sono due momenti di quello scorrimento, e se nella seconda le righe della prima
+    non sono più in su è `not seen`: dove non c'è niente da scorrere il dito ha in mano tutta la ricerca, e i suoi
+    vetri si ridisegnano, com'è giusto). I due tocchi vicini vengono da un comando solo, e quanto è passato lo dice
+    `dumpsys input`: se è più di quello che Android dà a chi tocca due volte il controllo è `not seen`. Le strisciate
+    sono a passi (`stroke`): di uno `swipe` l'emulatore ogni tanto dice all'app solo la fine. L'emulatore con Android
+    17 dice di avere una tastiera fisica, e quella di Android lì è solo una striscia: questo gruppo la chiede intera
+    (`show_ime_with_hard_keyboard`).
+  - `focus-seen`, la strada tra «Cerca» e il campo: `focus-moves` (la pagina Misure registra mentre la ricerca si apre e si
+    chiude, prima con un tocco e poi sotto un dito: la Home non si ricompone, non nasce nessuno shader, e a ogni passo si
+    disegna un vetro solo, quello che va, `ON_ITS_WAY`. Aperta con un tocco, per una decina di fotogrammi sono due: anche il
+    tasto, che non si vede già più, mentre torna alla misura che ha senza un dito sopra. Poi le foto, con Android venti volte
+    più lento: `focus-moves-opens-1…9.png`, `focus-moves-closes-1…5.png` e, toccata di nuovo mentre torna,
+    `focus-moves-again-1…6.png`), `focus-early` (un dito che arriva mentre la ricerca se ne sta andando: se va in su c'è
+    l'elenco, se va in giù la ricerca con la sua tastiera, due volte di fila. Con Android sei volte più lento, o il dito
+    dell'emulatore arriva tardi; e scende dove non c'era la tastiera, vedi sotto), `focus-closed` (a ricerca chiusa si
+    disegnano solo i vetri della Home, mentre la luce segue un telefono che si gira: lo gira `adb emu sensor`, e l'elenco
+    col suo campo, che ci sono sempre, non disegnano niente), `focus-unmoved` (con "Rimuovi animazioni", com'è l'emulatore,
+    il telefono si fotografa da sé mentre la ricerca si apre e si chiude, da prima del tocco: in ogni foto c'è il tasto o c'è
+    il campo, e niente tra i due. Ogni passaggio si misura con la sua prima foto e la sua ultima, e comincia in un minuto che ha
+    posto per tutte: l'orologio grande della prima Home che va avanti di un minuto basta ad allontanare una foto della Home da
+    una del minuto prima più di due foto della stessa cosa, e il 26 dicembre, con Android 17, 19 foto della Home erano state
+    prese per qualcosa in mezzo). Visti cadere su un ramo di prova, ognuno per il suo difetto: il vetro del dock ridisegnato
+    a ogni passo, l'elenco che si disegna anche a ricerca chiusa, la strada che c'è anche con "Rimuovi animazioni".
+  - `sources`, quello che la ricerca trova delle altre app, con l'amica: `music-files` (la musica accesa da sola nella
+    pagina "Ricerca", che dice del permesso solo finché manca, `music-files-page.png`, passando dalla pagina di Android: una
+    canzone scritta dallo script si trova da chi l'ha fatta, con la copertina, sta sopra la riga del web, al più tardi la
+    seconda volta che la si cerca, e si apre nel lettore; a una che non sta in nessuna cartella non si dà un
+    album, e di una che non dice niente di sé c'è solo il nome; accesi anche i file, una registrazione e un vocale di una
+    chat sono lì, e nessuna canzone c'è due volte; il tasto Vai con una canzone in cima abbassa la tastiera, e non apre né
+    lei né la riga che ha sotto), `chats` (le conversazioni dell'amica stanno sotto "Conversazioni", ognuna una volta, e non
+    in "Dentro le app"; quella che Android tiene solo per una notifica si apre con un tocco, un'altra col tasto Vai; e la
+    foto data per indirizzo myGlass non la chiede: lo dice il log dell'amica, dove con Android 17 si vede che la chiede il
+    launcher di serie. Poi l'amica fa come Telegram, che non pubblica nessuna conversazione: chi ha scritto c'è ancora, e
+    nessuno quando lì c'è un codice), `sources-off` (spente dalla pagina, conversazioni e canzoni con le stesse parole,
+    riscritte appena la pagina è chiusa, non ci sono più, e una canzone è di nuovo un file; riaccese ci sono tutte),
+    `chats-home` (la conversazione con la foto data per indirizzo, scritta a mano sulla Home, e nel menu dell'amica: la foto
+    non la chiede nemmeno lì, e Android la conta), `quiet-log` (in quello che myGlass ha scritto nel log da quando è
+    installata, qualunque parte di lei l'abbia scritto, nessuna delle parole scritte nei controlli di prima, né un nome o un
+    titolo trovato). Visti cadere su un ramo di prova, ognuno per il suo difetto: il tasto Vai che sceglie anche una canzone,
+    la foto chiesta lo stesso, le conversazioni che restano, le lettere nel log.
+  - `sources-seen`: `sources-themes` (foto: conversazioni, un contatto, canzoni e file trovati con la stessa parola, con la
+    tastiera e senza, sotto Chiaro, Scuro e Carta, e sotto Chiaro sopra una foto scura, lì anche coi caratteri al 200%, dove
+    si scorre fino ai file, e con la pagina "Ricerca"), `messages-themes` (lo stesso con SMS e notifiche, e la pagina dopo che
+    Android ha detto di no a tutti e due), `limited` (Android che nega gli SMS come a un'app arrivata da un file: la ricerca
+    dice cosa fare, da lì si apre la pagina dell'app, si toglie la limitazione e dopo Android chiede. Sta qui perché con
+    `messages` non c'è posto).
+  - `house`, le cose di casa, con l'amica: `house-on` (senza un'app che le abbia niente dice che potrebbero esserci; quando
+    c'è la ricerca la propone per prima, un tocco apre l'amica, che lascia entrare myGlass, e tornando indietro le cose
+    sono lì, trovate per nome, per stanza e per quello che sono, e una stanza scritta per nome è la sua plancia; una
+    temperatura che si guarda si aggiorna dov'è),
+    `house-act` (il tasto accende e la riga lo dice; due tocchi svelti ne fanno uno, e un dito che scende sul tasto e
+    scorre, o va lungo il tasto, nessuno; cancello, garage e serratura non hanno un tasto, e un tocco lì non fa niente; la
+    presa vuole il secondo tocco, e del primo si dimentica; il tasto Vai apre quella che la sua app mostra, e non ne comanda
+    nessuna; di una luce che non risponde si legge «Inviato, nessuna conferma»; chi legge lo schermo preme il tasto senza un
+    dito), `house-over` (il menu di un'altra riga copre tutto, e un tocco dove una luce ha il suo tasto lo manda via: il
+    secondo, che arriva subito, alla luce non fa niente, uno che arriva dopo sì. Visto cadere su un ramo di prova, senza
+    `Calm`), `house-hand` (qualcuno in casa usa l'interruttore mentre un dito è sul tasto: la parola cambia sotto il dito, e
+    quello che si fa è quello che c'era scritto quando è sceso), `house-quiet` (nel log di myGlass e nei suoi file non c'è
+    nessuno di quei nomi e di quelle stanze, né quello che è stato scritto).
+  - `house-trust`, che comincia con la casa già accesa: `house-copy` (una copia dice che Casa era accesa, e nient'altro di
+    lei; rimessa, Casa è spenta, la pagina lo dice, e l'amica non riceve chiamate finché una mano non la riaccende),
+    `house-fails` (l'amica che non risponde mai, che muore mentre accende, che lancia errori: la riga dice «Friend non
+    risponde», e myGlass è lo stesso processo; poi tremila cose, di cui se ne guardano duemila, e la ricerca lo dice, e un
+    nome di un milione di lettere), `house-refuses` (l'amica che conosce un'altra myGlass: la pagina lo dice con
+    l'interruttore di Casa acceso, e l'interruttore la spegne; allora non c'è più niente di permesso, e nemmeno una ricerca
+    chiede qualcosa all'amica), `house-strangers` (tolta l'amica se ne vanno la scelta e la concessione; l'estranea e
+    l'impostora non sono né proposte né chiamate, nemmeno con la concessione scritta a mano, e lo dice il loro log; `adb
+    shell content call` alla porta dell'amica è rifiutato), `house-real` (la Plancia pubblicata: finché non ha la porta la
+    pagina dice «Casa: aggiorna Plancia»; quando l'avrà, non deve far entrare né la myGlass di un emulatore né `adb`, e la
+    pagina lo dice), `house-trust-quiet` (come `house-quiet`, dopo tutto questo).
+  - `house-seen`: `house-themes` (foto: le luci appena scritte, con la tastiera su e il tasto già in vista, poi le altre cose e
+    «Conferma», la plancia della cucina e la riga di Ginevra, sotto Chiaro, Scuro e Carta, e sotto Chiaro sopra una foto
+    scura, lì anche coi caratteri al 200%).
+  - `house-board`, con la casa già accesa: `house-rooms` (la cucina scritta per nome è la sua plancia: la riga che dice le
+    luci accese, la temperatura e la musica, le due barre, il tasto di ogni tessera, e nessuna riga delle sue cose; una cassa
+    cercata per nome è una riga, che dice cosa suona; chi vive in casa è tra i contatti, con dov'è e da quando, e la parola
+    «persona» non trova nessuno. Era in `house`, che con lei passava i 12 minuti), `house-board` (foto: la plancia della cucina; una tessera accende il pensile, il
+    disco delle luci le spegne tutte con un comando solo e il titolo lo dice; un dito che sale dalla barra fa scorrere e non
+    comanda niente, uno che la percorre di lato cambia la luminosità con un comando solo; la musica va in pausa e il disco dice
+    Riproduci; la lampada dell'isola tenuta premuta ha la sua barra; la memoria con la plancia e con quella barra aperta),
+    `house-board-quiet` (come `house-quiet`, dopo la plancia).
+  - `house-people`, con la casa già accesa e l'amica lenta (`house-slow`): `house-people` (finché l'elenco della casa non è in
+    memoria chi vive in casa arriva dopo, in fondo, con le cose di casa, sotto il contatto e sotto il web, al bordo dello schermo
+    col nome e la freccia in vista e dov'è no: il controllo la porta in vista (`bring`); con l'elenco in memoria è il primo
+    tra le persone, con dov'è e da quando; il contatto dice il tipo del suo numero; la freccia dice dove porta e apre la mappa,
+    che qui è l'amica; Vai apre il contatto; chi è in casa, e di cui l'amica non dà la posizione, non ha freccia; con l'amica
+    che non dice dove sono (`house-untold`) la riga lo dice, senza freccia; la memoria con le persone), `house-before`
+    (l'amica come le fonti prima delle stanze e delle persone, come la Plancia pubblicata: le colonne di allora e nessuno che
+    ci vive. La ricerca è com'era: la cucina è una riga per ogni cosa, col suo tasto, e niente plancia; Ginevra è solo un
+    contatto, e la casa non c'è fino in fondo alla pagina (`somewhere`); mai una chiamata `lights`), `house-people-quiet` (come `house-quiet`, dopo le persone, e nemmeno dov'è una di
+    loro).
+  - `phone`, che comincia con un widget di un'altra app sulla Home: `system-colours` (lo sfondo di myGlass impostato
+    dalla scheda di Aspetto, poi un tema, un accento e una foto: cosa riceve Android e cosa ne dice la scheda; per
+    nessuno di quei colori Android rifà la Home. La scheda è aperta da sola con «1 cosa da fare», resta aperta quando è
+    fatta, e la volta dopo è chiusa con «A posto»: un tema e un file si scelgono così, e Android non riceve niente finché
+    Aspetto non si chiude, `system-colours-closed.png`), `system-colours-restart` (il processo chiuso e riavviato
+    con un altro tema già scritto in `settings.json`, come dopo un aggiornamento: Android riceve i colori di quel
+    tema, e riletti come all'avvio del telefono cominciano ancora dallo stesso; con Android 15, che li chiede sempre,
+    per il motore che li dice da sé è solo una guardia), `host-relaunch` (i colori del telefono cambiano mentre quel
+    widget è sullo schermo: la Home resta quella, sulla stessa pagina, e il widget è ancora lui, stesso id, disegnato
+    di nuovo coi colori nuovi).
+  - `messages`, quello che le persone scrivono. All'amica scrive qualcuno quando un controllo lo dice (`writes`,
+    `tools/friend/…/Writer.kt`), con quello che c'è sullo schermo lasciato com'è; gli SMS li fa arrivare l'emulatore, senza
+    cifre, o Android li terrebbe per dei codici. `sms` (dalla riga in fondo ai risultati alla domanda di Android; uno si
+    trova per una parola, da solo, con chi l'ha mandato; di uno lungo si vede il punto giusto; un tocco apre la sua
+    conversazione, il tasto Vai no), `notes` (la riga apre la pagina di Android, e tornando indietro la ricerca è com'era;
+    il messaggio con una conversazione apre quella, l'altro quello che dice la sua notifica; né un riassunto di gruppo né
+    un avviso sono righe; uno tolto non si trova più), `messages-once` (un SMS che ha anche una notifica ha una riga sola,
+    e spenti gli SMS è tra le notifiche. La mette l'amica, come un'app che mostra gli SMS accanto ai suoi messaggi: quella
+    degli SMS dell'emulatore non ne mette), `notes-off` (spenta "Tra le notifiche" dalla pagina, con l'accesso ancora dato,
+    Android non le porta più a myGlass, `dumpsys notification`, e non si trovano; riaccesa sì, senza domande),
+    `messages-gone` (un minuto dopo che la ricerca è stata lasciata per un'altra app in quello che myGlass ha in memoria,
+    `am dumpheap`, non c'è più nessuno dei testi trovati, né di quelli solo guardati, che prima c'erano tutti),
+    `messages-taken-back` (Android toglie le notifiche coi risultati sullo schermo: le loro righe se ne vanno da sole e gli
+    SMS restano; toglie anche quelli, e chiude myGlass: è di nuovo lì, propone tutti e due, la pagina dice che Android non
+    li permette, e di quello che era scritto non c'è niente),
+    `notes-spoiled` (con una notifica i cui messaggi nessuno può leggere myGlass è lo stesso processo, scrive nel log che
+    una cosa non si legge e trova le altre, anche quando parte con quella già lì. La tendina di Android, 15 o 17, ci
+    cadrebbe a ogni riavvio, e coprirebbe tutto: per questo la notifica sta in fondo a un gruppo di tredici, di cui Android
+    prepara solo le prime nove, e il controllo viene dopo quelli che guardano lo schermo), `messages-quiet` (niente di quei
+    testi, di chi li ha scritti e di quello che è stato cercato è nel log o nei file di myGlass: decidono i byte di una
+    copia dei file letta qui, in UTF-8 e UTF-16; `messages-quiet.txt` dice ogni file, cosa c'è attorno a una parola
+    trovata e cosa ha detto `grep`, solo testimone, con una copia accanto dei file dove c'è).
+  - `pins`, quello che un'app chiede di mettere sulla Home. Nell'emulatore chiede la rubrica: la scheda di un contatto ha
+    "Create shortcut" nel suo menu. `pin-asked` (sopra la rubrica sale il pannello; "Annulla", Indietro e un tocco fuori
+    non lasciano niente: né sulla Home, né in quello che Android conta, `dumpsys shortcut`, né in `pins.json`; e nemmeno
+    il tasto Home col pannello aperto, dopo il quale Android non ha più l'activity della domanda),
+    `pin-added` (con "Aggiungi" è sulla Home, nella pagina dopo quella piena, e Android la conta; tornando col tasto
+    Home, coi movimenti accesi come su un telefono, la Home è su quella pagina; un tocco apre la scheda di quel
+    contatto), `pin-places` (scritta a mano accanto alle app: portata su un'app fa una cartella e si apre da lì; il suo
+    menu dice di che app è, non la disinstalla, e la toglie dalla cartella; portata giù è l'ultima del dock, e si apre da
+    lì), `pin-stays` (dopo un force-stop e dopo un aggiornamento c'è, disegnata com'era, e Android la conta ancora),
+    `pin-found` (la ricerca la trova per nome, senza cercare nei contatti, e la apre), `pin-measure` (una Home scritta
+    a mano, 6×8 con cinque cose in un dock da sei, che si apre sulla seconda pagina, piena, e dopo ha una pagina vuota
+    aggiunta a mano; niente di quello che c'era prima, nemmeno `pins.json`: chiesta dalla rubrica va nella prima cella
+    della pagina vuota e non sposta niente, e tornando col tasto Home la Home è lì; c'è nel disegno della Home in
+    "Griglia", `pin-measure-card.png`; portata giù tra due del dock è la sesta, e si apre da lì; dal dock su un'app
+    della pagina piena fa una cartella al posto di quella), `pin-memory` (l'ultimo, perché da lì in poi myGlass è anche
+    lo sfondo del telefono, e Android non le dice più quando non si vede: lo sfondo che il pannello ha per sé, grande
+    quanto quello della Home, se ne va con lui, con la rubrica ancora davanti; e aperto tre volte il menu di
+    Impostazioni, le icone delle sue azioni, ogni volta nuove, se ne vanno con un'altra app davanti. Visto cadere su un
+    ramo di prova, con l'app di prima: 4 immagini di sfondo e 20,1 MB dove sono 2 e 10,0, e 30 icone dove sono 17).
+  - `pins-actions`: `pin-action` (le azioni di Impostazioni nel suo menu, con le loro icone; una tenuta e mossa va in
+    mano, e lasciata dove c'era la galleria è lì col suo nome, Android la conta, un tocco la apre), `pin-removed`
+    (scritte a mano come le porta una copia: una seconda azione della stessa app, che Android fissa quando gli si chiede,
+    e una che nessuna app ha, che se ne va da sola; tolta la prima dal suo menu, Android conta solo la seconda),
+    `pin-off` (una spenta è sbiadita, e riaccesa ha i suoi colori subito, senza che myGlass riparta. Nell'emulatore nessuna
+    app ne spegne una a comando: che è spenta è scritto a mano in `pins.json`, con un'altra Home predefinita, quando
+    Android a myGlass non dice niente; tornata lei la predefinita, Android dice che è accesa),
+    `pin-app-gone` (quella chiesta dalla rubrica, tolta dal menu, non è più nemmeno di Android; rimessa, e spenta la
+    rubrica, che per Android è come disinstallarla, lascia la Home da sola), `pin-grid` (cinque colonne scelte nella
+    scheda "Griglia" con un'azione sulla Home: niente si sposta e Android conta le stesse; la copia che segue le porta
+    con sé), `pin-copy` (tutto in un file con un
+    contatto e un'azione sulla Home, rimesso su una Home che non li ha e ha la misura di sempre, dove Android non ne
+    tiene nessuno, come su un altro telefono, e per questo senza `pins.json`: la domanda dice che una non arriva,
+    contata a parte dalle app; l'azione torna al suo posto, nella misura della copia, e Android la fissa di nuovo, il
+    contatto non lascia buchi, e la risposta dice quante
+    non sono arrivate e da dove si rimettono, non che è tutto come nella copia), `pin-spared` (il contatto chiesto di
+    nuovo, e i riquadri delle due scritti in `settings.json` in modo che non si leggano: myGlass parte senza, Android
+    le conta ancora tutte e due, `pins.json` le tiene da parte coi loro disegni, e la copia di prima, a cui stavolta non
+    manca niente, le rimette al loro posto: anche il contatto, che nessuno potrebbe rifare, e che si apre),
+    `pin-locked` (la Home bloccata, scritto a mano: il contatto chiesto dalla rubrica si aggiunge con "Aggiungi", in un
+    posto libero, e il resto non cambia; la Home resta bloccata e non entra in modifica; il suo menu ha "Sblocca la
+    Home" e niente che la cambi; un'azione di Impostazioni tenuta e mossa nel menu non va in mano, il menu resta, e un
+    tocco la avvia; la riga del menu sblocca).
+  - `pins-seen`: `pin-themes` (foto: un contatto tra le app e le azioni di Impostazioni scritte a mano, nel dock e in
+    una cartella con un'app; la Home, il menu di un'app con le sue azioni, il pannello sopra l'app che chiede; sotto
+    Chiaro, Scuro, Carta e Monokai, e con le icone di vetro, quadrate e rotonde; poi la Home con le icone a colori
+    tonde, a goccia e a esagono, col distintivo dentro ognuna; un contatto col nome più lungo che
+    la rubrica lascia passare, che taglia a 30 lettere, nel pannello e sotto l'icona; il pannello coi caratteri più
+    grandi che Android ha, e sopra la rubrica in orizzontale: queste ultime solo se la rubrica ci arriva, e la riga del
+    controllo dice quali ci sono), e `edit-undo`, che sta qui perché c'è posto (con la Home in modifica il widget di un'altra
+    app, un contatto nel dock e un'app della prima pagina, tolti uno dopo l'altro, sono detti ognuno, e tornano con «Annulla»
+    dall'ultimo al primo: `settings.json` è uguale a com'era prima di ognuno, il widget è lui e si disegna, sulla sua pagina,
+    dove la Home va da sola, e il contatto si apre; intanto Android li ha ancora tutti e due, `dumpsys appwidget` e
+    `dumpsys shortcut`, anche dopo che lo schermo si è spento e riacceso. Poi un widget messo dalla pagina Widget e ritoccato
+    nell'editor torna com'era e se ne va, e ogni volta è detto. Tolti di nuovo, e usciti con «Fine», Android non li ha più, né li tiene `pins.json`; e un'azione di
+    Impostazioni tolta prima che myGlass sia chiusa a forza se ne va quando riparte). Un widget nell'emulatore non lo chiede
+    nessuna app: lo chiede una vera, in `apps-asks`. Di browser l'emulatore ha solo quello di prova di WebView: un sito lo
+    chiede un browser vero, nel gruppo `browser`. La scheda di un contatto lascia vedere
+    la finestra che ha dietro e sta come lei: in orizzontale ci va solo con l'elenco della rubrica dietro, mai sopra
+    la Home.
+  - `folders`, le cartelle: `folder-born` (un'app portata su un'altra, non proprio al centro, e lasciata lì: una cartella al
+    posto della seconda, col nome giusto; foto della lastra sotto un dito fermo, di quando se ne va e di quando torna),
+    `folder-open` (si apre; Indietro, il tasto Home e un tocco fuori la chiudono; un'app si apre da dentro, e al ritorno è
+    chiusa), `folder-fill` (un'altra app ci entra, in fondo), `folder-name` (il nome scritto resta dopo un force-stop, e
+    anche se lo schermo si spegne prima della conferma),
+    `folder-dock` (nasce anche nel dock pieno, e si apre lì), `folder-out` (un'app portata fuori col dito resta dove la si
+    lascia, e la cartella si chiude col dito ancora giù; un'altra tolta dal suo menu, e quella rimasta sola è di nuovo
+    un'icona al posto della cartella),
+    `folder-menu` (chiede prima di andarsene con quello che ha dentro; separata, ogni app ha la sua cella, e la Home va
+    alla pagina di quelle che non ci stavano), `folder-large`
+    (una grande: un tocco su una delle sue icone apre quell'app, uno sull'ultimo posto la cartella; dal menu torna piccola
+    e di nuovo grande, allo stesso posto), `folder-mirrored` (con una lingua che si legge da destra una cartella resta dove
+    il dito l'ha lasciata, e lì si apre).
+  - `folders-seen`, che in un gruppo solo con quelli sopra non ci starebbero: `folder-moves` (la pagina Misure registra
+    mentre una si apre e si chiude: la Home sotto non si ricompone e non nasce nessuno shader; poi foto a metà strada, con
+    Android venti volte più lento), `folder-themes` (foto di cartelle chiuse, aperte, mentre nascono e di una grande, sotto
+    Chiaro, Scuro, Carta e Monokai, e con le icone di vetro rotonde), `menu-seen` (foto del menu di un'app, sulla pagina, nel
+    dock e in una cartella aperta, e di un widget, sotto Chiaro e con Chiaro sopra la foto scura, anche con le icone di vetro;
+    l'icona di cui è il menu è sollevata sopra la lastra, com'era, punto per punto, e grande quanto quello che si porta,
+    quella accanto è sotto la lastra, con lo sfondo sfocato, dove niente è nitido, e nessuna riga del menu le sta sopra. Del
+    widget, che non ha niente dietro, resta com'era quello che mostra, e il resto del suo posto è la stessa lastra, sotto di
+    lui; sotto Chiaro ha il suo filo: `says_whose`. Con un widget scurito come tutto il resto lì non c'era niente com'era, 0%
+    e non 9).
+  - `resize`, la Home in modifica. Prima quello che ha ogni riquadro: `edit-minus` (in 6×8 ogni tasto dice cosa toglie e ha
+    posto per un dito; un tocco 18 dp accanto a lui toglie un widget, un'icona, una del dock e una di una cartella aperta,
+    che va sulla Home lì accanto, uno a 30 dp niente; un dito che parte dal tasto porta via l'icona, e così uno che parte
+    dal suo mezzo). Poi la misura di un widget di myGlass cambiata col dito:
+    `resize-left` (uno largo quanto la pagina si stringe dal
+    lato sinistro; coi gesti di navigazione lì un dito che va verso il centro è "Indietro", e senza la cornice lo è: con
+    la cornice il widget si stringe e la Home resta in modifica), `resize-arc` (preso dall'arco: meno di mezza cella non
+    cambia niente; oltre, il widget ha una colonna in più e quello accanto va nel posto più vicino della stessa pagina,
+    col dito ancora giù e niente di salvato finché non si alza; una cartella non ha l'arco; il secondo tocco apre
+    l'editor), tutti e due anche dopo un force-stop, `resize-leave` (Indietro, un tocco
+    fuori, un'altra pagina e il tasto Home tolgono la cornice e nient'altro, anche un tocco a 20 dp dal tasto che toglie un
+    altro widget; sotto una cartella aperta non c'è niente da
+    prendere), `resize-cancel` (Android che si riprende il tocco, Indietro e il tasto Home col dito ancora giù lasciano
+    tutto com'era), `resize-keys` (le frecce di una tastiera, con la cornice: una cella in più o in meno, mai meno di una;
+    è quello che fanno le azioni di TalkBack, che `uiautomator` non dice), `resize-locked` (in una Home bloccata il menu di
+    un widget non ha niente della misura), `resize-moves`
+    (la pagina Misure registra un dito che va in giro con l'angolo di un widget, una volta poco e una a lungo: la Home e i
+    riquadri si ricompongono lo stesso numero di volte, anche il widget che va col dito, e non nasce nessuno shader). Lo
+    script riconosce la cornice dai suoi punti,
+    cerchi pieni nell'accento del tema (`dotted`), e l'arco da quanto ha nel mezzo del colore delle scritte (`arced`).
+  - `resize-seen`, con un widget di un'altra app: foto degli archi, della cornice attorno a un widget largo quanto la
+    pagina, a uno di una cella e a quello dell'altra app, e di un angolo sotto un dito fermo a metà strada, sotto Chiaro,
+    Scuro e Carta, sopra una foto chiara e una scura, e con Chiaro sopra quella scura, dove il filo è chiaro e non blu.
+    Sotto Chiaro e Carta il widget dell'altra app ha una lastra, e un dito gli tiene l'angolo prima e dopo mezza cella
+    (`…-app-held-1.png` e `-2.png`): lo script guarda che la lastra finisca 4 dp dentro il filo (`goes_along`). Guarda anche
+    che i punti arrivino a 4,5 dp dal loro centro, o coprirebbero il tasto di chi sta accanto, e che il loro bordo sia lontano
+    dal loro colore (`ringed`, almeno 4 a 1: in ogni tema l'accento è a 4,6 o più da
+    quello su cui si legge, e mai oltre 3,7 da quello delle scritte). `edit-seen`: foto della Home in modifica com'è su un
+    telefono nuovo, sotto Chiaro, Scuro, Carta e Monokai, con Chiaro sopra la foto scura, lì anche col menu di un'app
+    (`edit-seen-menu-on-a-dark-photo.png`), su uno schermo di 360 dp, e coi caratteri al 200% su uno di 411, su uno di 360,
+    lì anche il menu (`edit-seen-menu-letters-200.png`), e su uno di 320, il più stretto che ci sia, e una piena di icone in
+    6×8; in ognuna la barra ha le sue cinque cose, «Fine» è intero (`off_middle`: una parola tagliata non sta nel mezzo del
+    suo tasto), e ogni cosa della pagina e del dock ha il suo tasto.
+  - `space`, lo spazio privato, fatto dalla shell come lo fa Impostazioni (`pm create-user --profileOf 0 --user-type
+    android.os.usertype.profile.PRIVATE`, con l'orologio dell'emulatore dentro, e avviato: il telefono non ha un blocco,
+    e lo spazio si apre senza chiederlo): `space-list` (in fondo all'elenco delle app, aperto, col suo orologio sotto il
+    nome e «Blocca», detto «sbloccato» a chi ha lo schermo letto; l'orologio si apre nello spazio, `u<numero>` in `dumpsys
+    activity`; da Android 16 l'ingranaggio apre la sua pagina nelle Impostazioni), `space-menu` (il suo
+    orologio, tenuto sul vetro, ha un menu senza «Aggiungi alla Home», perché niente dello spazio va sulla Home, e la copia
+    sopra la lastra è com'è sul vetro, piatta e senza distintivo, grande quanto quello che si porta: `space-menu-held.png`),
+    `space-lock` («Blocca»: Android lo ha in quiet mode, l'orologio va via, al posto del tasto «Sblocca»),
+    `space-unlock` («Sblocca» lo riapre subito, e Android lo dice `RUNNING_UNLOCKED`), `space-collections` (con l'elenco in
+    raccolte è dopo di loro, aperto col suo orologio, e in fondo all'elenco dalla A alla Z, col suo nome e l'orologio sotto;
+    poi le impostazioni di prima), `space-search` (la ricerca trova il
+    suo orologio solo da aperto; «spazio privato» trova la riga che lo apre, e aperto le sue app), `space-hidden` (da
+    Android 16, nascosto da Android: chiuso non è nell'elenco, la ricerca lo apre, e aperto c'è; con Android 15 `not
+    seen`), `space-kept` (dopo l'orologio dello spazio aperto e trovato, e quello del telefono aperto dalla Home, che è
+    contato, niente con il numero dello spazio in `opened.json`, `settings.json`, `search.json` e nel log di myGlass; poi
+    la copia di tutto, fatta tolto lo spazio: con uno spazio privato sul telefono il selettore di Android nell'emulatore si
+    apre su Recenti, e in Download non salva, aperto o bloccato, con Android 15 e 17).
+  - `collections`, l'elenco in raccolte (con le app dell'emulatore): `collections-off` (su un telefono nuovo «Raggruppa in
+    raccolte» è spento, nel blocco «Elenco delle app», e l'elenco è com'era), `collections-on` (acceso si salva, e con le
+    quattro app più aperte l'elenco è in raccolte: «Più usate» per prima con quattro app, Telefono, Messaggi e Contatti in
+    «Chiamate e messaggi», Impostazioni negli strumenti, ognuna detta col suo nome e quante app ha), `collection-open`
+    («Chiamate e messaggi» tenuta in mezzo al vetro si apre con le sue app e i loro nomi, Contatti si apre da lì, Indietro e
+    un tocco sul campo la chiudono e l'elenco resta), `collection-menu` (Contatti tenuta sulla raccolta e nella raccolta
+    aperta ha il menu dell'elenco con «Aggiungi alla Home», e la copia della sua icona è quella di lì, al suo posto, 1,07
+    volte più grande: `collection-menu-held.png`, `collection-menu-in.png`; piatta o no, dentro l'icona dell'emulatore
+    è la stessa, e la copia piatta la mostrano le foto del debug), `a-to-z` (il campo porta
+    le app dalla A alla Z sotto le loro lettere, in ordine; scorrendo la tastiera va via e loro restano; Indietro riporta
+    alle raccolte, e di nuovo chiude l'elenco),
+    `a-to-z-letters` (un dito in fondo all'indice porta alle ultime lettere, in cima di nuovo alla prima),
+    `a-to-z-web` (senza niente scritto la A–Z non ha la riga «Mostra risultati dal web»; scritto «ca» c'è, come nella
+    ricerca, `a-to-z-web-written.png`; cancellato il campo, se ne va di nuovo),
+    `collections-again` (rispento, l'elenco è di nuovo quello di tutte le app).
+  - `published`, che non comincia da myGlass appena installata ma dalla versione pubblicata: l'APK dell'ultima
+    Release, a cui `build` cambia solo la firma (la stessa chiave usa e getta), usato come da una persona, con due
+    pagine di Home, ogni scelta diversa da quella di partenza, un'altra misura della Home, una cartella e un widget di
+    un'altra app (se quella versione li conosce: la misura e la cartella dalla 0.4.0, il widget dalla 0.2.0) e lo
+    sfondo di myGlass. Il tema è Ambra, il cui sfondo è ancora quello pubblicato: sopra uno ridisegnato la Home non può
+    avere i colori di prima, e allora `published-home` è `not seen` e chiede un altro tema in `CHOSEN`. Poi la build
+    nuova ci va sopra, come con
+    Obtainium: `published-home` (dal tasto Home e dall'icona si apre la Home, senza niente della prima volta, e sulle due
+    pagine le stesse cose sono agli stessi posti e negli stessi colori: `published-before-*.png` e
+    `published-after-*.png`, da guardare una accanto all'altra), `published-settings` (tutto quello che c'era in `settings.json` c'è ancora con gli stessi
+    valori, e niente è finito in `settings.unreadable.json`; i widget di serie mai modificati sono quelli di adesso,
+    ognuno al suo posto, e quello fatto a mano è com'era: quali, lo script lo ricava da `assets/widgets/before/` e da
+    `RENEWS`), `published-wallpaper` (lo sfondo è ancora quello di
+    myGlass e la tavolozza del telefono viene dallo stesso colore), `published-new` (la pagina Widget si apre su
+    "Dalle tue app").
+  - `published-photo`, lo stesso aggiornamento su un telefono come tanti: il tema Chiaro sopra una foto scura e il
+    resto com'era il primo giorno, con in più una cartella, il widget di un'altra app, una seconda pagina e un widget
+    fatto a mano sul vetro. È la Home a cui la 0.5.0 cambia di più l'aspetto: nella 0.4.0 lì ogni cosa era un foglio
+    chiaro. I passi sono quelli di `published`, tranne lo sfondo di myGlass sul telefono, e cosa c'è di scelto lo dice
+    un'altra tabella (`DARK_PHOTO`). `photo-home` (si apre la stessa Home, senza niente della prima volta, con le
+    stesse cose agli stessi posti e dietro la stessa foto; dock, «Cerca», cartella e widget non sono fogli chiari:
+    accanto all'esito c'è quanta luce ha ognuno, e quanta la foto lì di fianco. Coi fogli della 0.4.0 erano da 0,44 a
+    0,68 in più, ora al massimo 0,08, e oltre 0,25 è `FAIL`; foto `published-photo-before-*.png` e
+    `published-photo-after-*.png`, da guardare una accanto all'altra), `photo-settings` (come `published-settings`),
+    `photo-used` (l'elenco delle app, la ricerca, il menu di un'app, la cartella, il menu del widget dell'altra app,
+    Aspetto e la Home in modifica si aprono uno dopo l'altro, e da ognuno si torna col gesto Indietro: una foto di
+    ognuno, `published-photo-list.png`, `-found`, `-menu`, `-folder`, `-guest-menu`, `-look` e `-edit`. E nella ricerca né
+    il campo né il riquadro sono fogli chiari, con la misura di `photo-home`. Se il gesto non arriva si riapre quello che
+    era aperto e se ne fa un altro, una volta sola, e l'esito lo dice: due di fila no, o un posto che ne vuole due
+    passerebbe. Senza la cartella o il widget dell'altra app è `not seen`).
+  - Con le app vere, solo se li si nomina (`'inputs[only]=apps apps-menus apps-widgets apps-sizes apps-offers'`): quelle
+    dell'emulatore non hanno icone vecchie né menu con molte azioni, e i loro widget non li usa nessuno. Sono 29, di
+    F-Droid, scelte perché insieme abbiano di tutto: 14 con un'icona vecchia (disco, tessera, sagoma, tratto, disegno
+    ritagliato), 15 con una adattiva, con e senza disegno in un colore; 13 hanno azioni e 18 widget, di quelli di tutti i
+    giorni (meteo, note, calendario, attività, musica, abitudini). Quali, e perché ognuna, lo dice `.github/real_apps.py`:
+    le fissa per versione e SHA-256 e le scarica (192 MB; poi le tiene la cache di Actions, finché l'elenco non cambia).
+    Nel repository non ce n'è nessuna, e quel job non ha segreti. F-Droid ogni tanto risponde 502: le si chiede ancora,
+    anche alle sue copie, e si va avanti se ne mancano fino a sei. Si lanciano prima di una Release, e quando cambia
+    qualcosa in `apps/`, `guest/` o `home/TileMenu.kt`; le foto vanno guardate, sono lì per quello.
+    - `apps`: `apps-looks` (la Home piena, il dock, una cartella chiusa e aperta, l'elenco, sotto sette aspetti; in ogni
+      icona si vede qualcosa, di vetro resta qualcosa di quello che ha dentro a colori, e a colori una vecchia che è già una
+      tessera o un disco riempie la forma, o se è bianca è un timbro sulla sua placca chiara, `FILL`), `apps-search`
+      (per nome, per a cosa serve, per un'azione), `apps-measures` (l'elenco con tutte si apre: la Home non si ricompone).
+    - `apps-menus`: `apps-menus` (il menu di ogni app con azioni: ce ne sono quante ne ha Android), `apps-actions`
+      (quattro portate sulla Home).
+    - `apps-widgets`: diciassette sulla Home, ognuno passando dalla domanda di Android e dalle sue impostazioni, con
+      qualcosa da mostrare (appuntamenti, note, attività, brani); sullo sfondo di Chiaro, su una foto scura, sotto Scuro,
+      e con la lastra messa a mano. E `apps-glass`: sullo sfondo di Chiaro l'agenda, bianca solo nel titolo, ha la lastra scura
+      da sola, che resta, e le sue righe ne raggiungono il bordo; il menu del calendario, che ha il suo fondo, di un vetro non
+      dice niente; quello della batteria, di una cella, lo mette e lo toglie, e dopo la scelta è di nuovo della Home. E
+      `apps-lists`: gli elenchi che hanno dentro scorrono, e quello delle app resta chiuso.
+    - `apps-sizes`: un dito li stringe e li allarga, in larghezza e in altezza; uno che dice di poter essere più piccolo e qui non
+      può è `FAIL`, e così uno che non riprende la sua misura; se di nessuno si sa quanto può essere piccolo è `not seen`. Quali
+      non sono arrivati sulla Home lo dice la riga, e perché lo fa vedere `apps-ask-…-not-there.png`.
+    - `apps-offers`: `apps-offers` ("Dalle tue app" con ogni anteprima; se in fondo all'elenco manca un'app che per Android
+      offre widget è `FAIL`), `apps-asks` (WiFi Widget chiede di mettere sulla
+      Home il suo widget, Fossify Notes una scorciatoia a una nota: il pannello, "Aggiungi", e sono lì).
+
+    Il 26 dicembre 2026 `apps` e `apps-menus` duravano da 10 a 11 minuti e mezzo, `apps-offers` 7 al più, `apps-sizes` da 14
+    a 18 e `apps-widgets` da 17 a 19, con Android 15 a un minuto dai 20 di `LIMIT`: due passano i 12 di `ROOM`, e la corsa lo
+    dice, ma non allungano quelle senza di loro. Con Android 15 e 17 gli esiti sono gli stessi. Il 25 dicembre due
+    controlli sono caduti per un difetto vero, corretto prima della 0.5.0: `apps-looks` (di vetro pMetro e Notally erano un
+    quadrato pieno) e `apps-sizes` (Auxio dice di poter essere alto una cella, e ne restava due). Gli altri difetti li hanno
+    trovati le foto: dopo una correzione delle icone si confrontano una per una quelle di prima e di dopo
+    (`apps-where.json`, nei risultati, dice dove sta ognuna), perché una ne sposta altre: chieste ad Android più nitide,
+    una era finita sull'altra placca.
+  - `browser`, che una corsa intera lascia fuori: un browser vero della famiglia di Vanadium, Cromite per x86_64, scaricato
+    ogni volta nell'ultima versione (350 MB), chiede di mettere sulla Home un sito e una web app. Le due pagine sono nostre
+    (`.github/sites.py`): le dà la macchina della corsa, e il telefono le vede come `http://localhost` (`adb reverse`), che
+    per un browser vale quanto `https`. `browser-site` (dal menu del browser al pannello di myGlass, col titolo della
+    pagina e il nome del browser; sulla Home l'icona è il disegno che il browser ha dato ad Android, confrontato punto per
+    punto com'è disegnato da `IconArt` (quello del sito è una tessera di un colore, e riempie la forma: `tile_colour`), col
+    distintivo del browser; un tocco, col browser chiuso, lo apre su quella pagina), `browser-app` (la web app
+    installata dal browser: Cromite non ne fa un'app di Android, chiede una scorciatoia anche per lei, e un tocco la apre
+    senza la barra del browser; se un giorno ne facesse un'app è `not seen`, e lo dice), `browser-again` (tutti e due
+    ancora, uno dopo l'altro senza passare dalla Home, con un altro nome scritto nella finestra del browser: dopo un
+    force-stop ci sono, disegnati com'erano, e la ricerca li trova per nome e ne apre uno; una web app chiesta da "Create
+    shortcut" si apre nel browser come un sito, e così vuole lui), `browser-words` (fatto browser del telefono col ruolo
+    `android.app.role.BROWSER`, senza motore scritto la riga del web dice «Con Cromite» e un tocco gli dà le parole con
+    `WEB_SEARCH`, visto nella riga START di Android, senza la finestra di Android che chiede quale attività: quale le prende,
+    quale resta davanti, e dove sono le parole (nella sua casella, o in quello che mostra); poi il browser di prima torna
+    quello del telefono; se Cromite non prendesse le parole è `not seen`, e la riga deve chiedere un motore). Le domande del primo avvio le passa leggendo lo
+    schermo, anche quelle che non conosce. Quello che non riesce al browser è `not seen` col motivo, e si capisce da tre
+    file: `browser-screens.txt` (cosa c'era sullo schermo a ogni passo), `browser-*-browser.txt` (cosa ha chiesto alle
+    pagine, e cosa ne ha scritto Android), `browser-*-given.png` (il disegno che ha dato). In Chromium 153 la voce del menu
+    è "Install and create shortcut", non più "Add to Home screen". Provato il 25 e il 26 dicembre 2026 con Android 15 e 17.

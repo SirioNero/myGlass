@@ -1,0 +1,137 @@
+# I widget di myGlass e quelli delle altre app
+
+- Un widget di myGlass sulla Home sta come dice `stands` (`widget/Stand.kt`, pura, con test), che `home/Stands.kt` chiede
+  fuori dal main thread quando cambiano tema, sfondo, un widget o il suo posto, mai mentre si disegna: l'esito è in
+  `HomeState.stands`. Mentre si tiene qualcosa in mano, un riquadro o il lato di un widget, tutti restano com'erano, e
+  non si calcola niente; sotto una pagina di myGlass si aspetta che chi prova un tema o muove un cursore stia fermo un
+  momento (`RESTS`). Finché l'esito
+  non c'è (un momento, all'avvio) il widget non si vede: cambierebbe colori e misura sotto gli occhi. L'esito vale per il
+  tema e lo sfondo per cui è stato detto (`Scenery`): nel fotogramma in cui ne arrivano altri la lastra resta dov'è e i
+  colori sono quelli del tema nuovo, mai quelli di prima (`Standing.on`). Se la Home che arriva ha un velo la lastra è già
+  quello, o la sera, quando sopra la stessa foto arriva il tema della notte, sarebbe per un momento un foglio. Il widget
+  arriva, e la lastra viene e va, con una dissolvenza (`Motion.STAND`): sulla lastra le parti stanno più dentro, e si
+  vedrebbero saltare.
+  - Il vetro mette in rilievo una cosa, dove serve: non è la cornice di ogni riquadro. `base.ground` può essere `auto`,
+    il vetro solo dove senza non si legge, e lo è in tutti i widget di serie tranne la Torcia, che è un tasto
+    (`StockTest`). Lo decide `bare` in `glass/Cover.kt` (pura, con test): sotto quello che ogni parte disegna (di una
+    scritta, quanto è larga nel giorno in cui è più lunga, `longest` in `widget/Fill.kt`, e non tutta la sua scatola)
+    legge lo sfondo come si vede (`Backdrop.sharp`, un punto ogni 4 px, senza il 2% a ogni capo); una scritta deve
+    staccare 4.5:1, 3:1 se è grande (24 dp, o 19 con peso 700, il corpo che esce da `fit`), 3:1 un anello, una barra, una
+    forma, un quadrante; foto, icone e vetri interni non contano. Le scritte prendono una sola tinta, quella dei nomi
+    delle icone o l'altra delle due; una parte colorata tiene il suo colore dove si legge. Se le parti hanno più colori
+    diversi (gli anelli) il colore è quello che le distingue: o si leggono tutte così, o arriva la lastra. Quello che sta
+    sopra una forma, una foto o un vetro del widget stesso (`beds`) non chiede niente allo sfondo: tiene il colore del suo
+    file, e così la forma che ha sotto, o prenderebbero la stessa tinta tutti e due. Con `none` tiene il suo colore tutto
+    quello che ne ha uno, e la tinta che si legge è solo quella del testo (`marks`, da cui passa ogni parte). Se tutto si
+    legge il widget è nudo; se no arriva la lastra: il velo della Home, se ce n'è uno, o il vetro del tema, che copre almeno
+    quanto quello degli altri widget e quanto `clearOver` dice per le luci di quel riquadro, anche se l'utente ha mosso
+    "Trasparenza". Conta solo
+    cosa c'è adesso (tema, sfondo, posto), mai cosa aveva prima: la stessa Home è la stessa dopo un tema provato e tolto, e
+    dopo un riavvio.
+  - Sopra una foto la Home ha una tinta sola, quella dei nomi delle app: un widget è nudo solo se si legge in quella, e se no
+    ha la lastra anche dove nell'altra si leggerebbe. Con le due tinte, sopra una foto a mezza luce c'erano un orologio bianco e
+    una Batteria scritta in scuro (`laid-home-light.png` del debug). Sullo sfondo del tema com'è disegnato (`Theme.onItsOwn`)
+    valgono tutte e due, e così dove la lastra l'ha tolta il menu o non la vuole il file (`none`): lì basta leggere.
+  - Dove la Home ha un velo la lastra che arriva è lui, con quelle stesse scritte sopra (`Stand.inked`): comincia da quanto
+    copre sotto il dock, e copre di più solo se serve perché ogni parte passi la sua soglia di un decimo (`inked` in
+    `glass/Cover.kt`). È una sola per una fila. Ce l'ha anche un widget il cui file vuole il vetro e non dice né di che colore né
+    quanto copre (la Torcia, `Base.plain`). Se una parte che deve tenere il suo colore (gli anelli) lì non si legge arriva il
+    vetro del tema, per cui quei colori sono disegnati. Non vale per un widget con un colore suo.
+  - Due riquadri alti uguale, affiancati nelle stesse righe, non si spaiano (`Spot.beside`): se uno ha bisogno della lastra
+    ce l'hanno tutti e due, e copre uguale, e così una fila di tre. Chi l'ha scelta dal menu fa per sé, e agli altri non
+    chiede niente.
+  - Sulla lastra arrivata le parti si impaginano 16 dp più dentro per lato: lo dice solo `Base.inset`, per chi disegna
+    (`WidgetView`), per i tocchi (`Hands.part`, l'editor) e per `inset` in `.github/preview-release.py`.
+  - Le scritte nell'accento restano nell'accento se arrivano tutte a 4.5:1 su quello che hanno dietro (lo sfondo, o il
+    corpo del vetro contato come in `clearOver`, sulla copia sfocata), in ogni widget della Home; se una non ci arriva
+    sono tutte nel colore del testo. Un widget col fondo di un colore suo (`Asked.coloured`) ne resta fuori: l'accento lì
+    l'ha messo chi ha scelto il fondo, e il colore del testo potrebbe leggersi ancora meno.
+  - Dal menu del riquadro la lastra si toglie e si mette (`Tile.panel`, come `Guest.panel`: da sola, sì, no; la scelta
+    uguale a quello che la Home fa da sola torna "da sola"), tranne su un fondo `colour`. Senza lastra le scritte hanno
+    la tinta che lì si legge. Uno sfondo scelto dopo nell'editor conta più della scelta del menu, che torna "da sola"
+    (`HomeLayout.replace`), e così un ritocco al vetro che il menu aveva tolto.
+  - Nell'editor un `auto` è sempre nudo, nella tinta che lì si legge. Sopra una foto a mezza luce può non essere quella che avrà
+    sulla Home, dove sotto gli arriva il velo: nella tinta dei nomi, senza velo, chi lo sta facendo non lo leggerebbe. La parte
+    scelta è nel colore che le si sta scegliendo, anche se non si legge. Nella pagina Widget è come sulla Home in quel punto
+    dello schermo. Un'icona di vetro e un vetro interno (`pane`) in un widget che ha una lastra sono piatti (`Base.tileOn` in
+    `widget/WidgetView.kt`).
+- I widget di serie che la versione pubblicata aveva diversi restano nell'APK come dati (`assets/widgets/before/`, presi
+  dal tag della Release): una Home che ne ha una copia mai modificata prende il widget di adesso con lo stesso nome di
+  file (`renewed` in `widget/Stock.kt`, pura, con test); posto, celle e scelta della lastra restano, una copia modificata
+  non si tocca. L'interruttore è uno, `RENEWS` lì: con `false` succede solo quando "Togli il vetro" cade su una di
+  quelle copie. `before/` ne tiene una per nome: se un widget di serie cambia ancora dopo un'altra Release, quella di
+  mezzo va aggiunta lì con un altro nome, e `MyGlass.renewed` deve leggerle tutte.
+- Widget delle altre app: myGlass è un `AppWidgetHost`, come ogni Home e senza permessi in più. `guest/Guests.kt` è
+  il solo punto che parla con Android di loro. Un host per processo, anche con due `MainActivity`, e una vista sola
+  per ogni widget, che va alla Home tornata sullo schermo; Android manda gli aggiornamenti solo mentre una Home è in
+  vista (`GuestsOnScreen`), e una Home senza questi widget non crea niente di tutto questo.
+  - Nelle impostazioni un `Tile` ha `guest`: l'id che Android ha dato al widget, il provider e il profilo. L'id vale
+    finché Android lo conferma (`Guests.check`, all'avvio e quando una Home torna in vista). Se Android non ce l'ha
+    più (app reinstallata, backup su un altro telefono) il riquadro resta al suo posto col nome dell'app e "Tocca per
+    rimetterlo"; se ne va, come le icone, solo se nessuna app offre più quel widget. Un profilo ancora chiuso non
+    conta come perso. Gli id che nessun riquadro usa, né un passo di «Annulla» (`griglia.md`), tornano ad
+    Android (`leftover`).
+  - Aggiungere: la pagina Widget ha in alto "Di myGlass" e "Dalle tue app" (`guest/Offers.kt`). La prima volta
+    Android chiede se myGlass può mostrare i widget delle altre app (`ACTION_APPWIDGET_BIND`; con "consenti sempre"
+    non lo chiede più), poi il widget apre le sue impostazioni, se ne ha. Rifiutato o annullato: l'id torna ad
+    Android e sulla Home non resta niente.
+  - Nell'elenco ogni widget ha la sua anteprima. Un widget fatto per stare su uno sfondo è disegnato in bianco senza
+    niente dietro, e sul pannello di un tema chiaro (Carta più di tutti) non si vedrebbe: un'anteprima quasi tutta
+    trasparente e del tono dei pannelli sta su un fondo del colore del testo (`Tone` in `guest/Guest.kt`, pura, con
+    test; il tono si legge da una copia piccola dell'immagine o del widget impaginato, `Preview`). Basta che ci si perda
+    l'intestazione, su una fascia come quelle della Home (qui sotto, `Tone.lostOn`): se il widget è una carta da sé
+    (`Tone.card`) il fondo è grande quanto lei, con la sua curva, e se l'immagine comincia con quella scritta le va sopra di 8
+    dp, o la curva ne taglierebbe la prima lettera. Le anteprime cominciano tutte sulla linea della pagina; al centro sta solo
+    quella che ha un fondo più grande di lei. Il posto è largo 148 dp e alto 100, o 56 per un widget alto una cella, che lì
+    era più grande che sulla Home; nel pannello di un'app che chiede è largo quanto l'anteprima (`alone`).
+    Un'immagine ha gli angoli che il widget avrebbe sulla Home, alla sua scala (l'icona dell'app, dove di anteprime non ce n'è,
+    no), attorno al fondo che ha dentro (`groundIn`, pura, con test) e non al vuoto che ha sopra. Non si ritaglia, o il bordo
+    sarebbe a gradini: se ne fa una copia piccola, una volta e lontano dal main thread, che riempie quel contorno.
+  - Sulla Home un widget così ha dietro un vetro del tema solo dove si perderebbe: scritte bianche su uno sfondo chiaro
+    sotto di lui, nere su uno scuro (`Tone.lostOver` e `backing` in `guest/Guest.kt`, `paneBehind` in
+    `home/GuestTile.kt`). Dei due colori del tema, quello del vetro e quello delle scritte, il pannello prende quello su
+    cui il widget si legge (un vetro fumé anche in un tema chiaro), e lì copre lo sfondo più degli altri pannelli: sotto
+    scritte bianche il meno, dal 72 all'85%, perché stacchino 6:1 anche sullo sfondo più bianco (`UNDER_WHITE`); messo
+    a mano dove il widget si legge già è come gli altri. Il tono si legge dai contorni (`Tone.lines`): un'icona copre
+    più delle scritte accanto, ma sono le scritte da leggere. Un widget può perdersi in un punto solo, come l'agenda di Todo
+    Agenda, col titolo bianco sul niente e sotto righe col loro fondo: guardato tutto insieme sembrava leggersi. Per questo si
+    guarda anche a fasce alte 40 dp (`bandsOf`), senza le righe di punti che hanno un fondo né quelle accanto: se una è fatta di
+    scritte e lì si perde arriva il vetro, del colore che serve a lei (`Tone.lost`). Di scritte vuol dire tanti contorni da un
+    lato all'altro (`edges`) per quello che c'è disegnato: più di 0,3 per metterlo, più di 0,2 per tenerlo. Di diciassette
+    widget veri il 25 dicembre 2026 quel titolo era tra 0,63 e 0,85 in ogni misura, da una cella di altezza a otto, e tutto il
+    resto al più 0,04. Una riga di punti è di un fondo se copre abbastanza e non è fatta di contorni (`Row.ground`): un titolo in
+    maiuscolo da un lato all'altro copre quanto un fondo. E se una fascia è scritta nell'altro colore di quasi tutti i contorni,
+    che sopra righe scure sono le fini delle righe, conta lei (`Tone.against`): quell'agenda è bianca, e su una foto scura non
+    vuole un vetro chiaro. Provato con 1120 stati di un'agenda disegnata qui: su uno sfondo scuro nessun vetro, su uno chiaro
+    arriva e resta in tutti. Il widget si guarda appena è impaginato e poi sempre più di rado, mai a ogni aggiornamento
+    (`Looks`): un orologio, che cambia ogni minuto, non più di una volta ogni 2; uno rimasto fermo più a lungo torna come nuovo.
+    Sul vetro il widget ha 8 dp in meno per lato e ne riempie di più: per questo chi ne ha uno venuto da solo lo tiene più a
+    lungo (`STILL_BARE`), se no andrebbe e verrebbe. Uno messo a mano non conta: tolto lui, la scelta torna alla Home. Quegli 8 dp
+    non li ha un widget che è una carta da sé, cioè col fondo da un lato all'altro in più di metà delle righe in cui disegna
+    qualcosa (`Tone.card`): arriva al bordo del vetro, e i due sono una carta sola, dove se no sarebbe un riquadro nel riquadro.
+    Si contano solo quelle righe perché un'agenda cambia da un giorno all'altro, e con lei cambierebbe misura il widget. Mentre un
+    dito ne prova la misura il vetro resta quello che è, anche se il widget si è già disegnato di nuovo. Dal menu del riquadro si mette o si
+    toglie; nei dati (`Guest.panel`) le scelte sono tre, e quella uguale a ciò che la Home fa da sola torna `Auto`, così
+    una scelta fatta con un tema non resta d'intralcio con un altro. Il menu non ne parla per un widget che ha già un fondo suo
+    (`Panel.offered`): dietro, un vetro non si vedrebbe. Ne parla dove la Home lo mette, dove qualcuno ha già scelto, e dove il
+    widget è per più di un terzo aria.
+  - La vista di un widget si rifà quando Android rifà `MainActivity` senza chiudere il processo (`Guests.show`: un altro
+    `owner`), e nella stessa Home quando cambia quello da cui il widget prende l'aspetto: i colori del telefono, chiaro o
+    scuro, la lingua (un altro `stamp`). L'id resta quello, e Android non chiede niente.
+  - Tocchi (`guestGestures` in `home/Gestures.kt`): la vista di Android sta dentro un nodo di Compose che guarda
+    passare i tocchi prima di lei. Un tocco è del widget. Tenuto premuto è del riquadro, come per ogni riquadro
+    (menu, trascinamento), e il widget riceve un annullamento: non vede mai un tocco lungo. Uno scorrimento di lato
+    lo prende il pager. Uno verso l'alto apre l'elenco delle app, tranne quando parte su qualcosa che dentro il widget
+    scorre: `GuestView` lo dice alla Home con l'ora del tocco (`HomeState.guestScroll`) e `verticalDrags` lo lascia
+    stare. Mentre la Home è in modifica il widget non riceve tocchi.
+  - `verticalDrags` guarda ogni tocco sulla Home prima del pager e dei riquadri, e se lo tiene appena va più in su o in
+    giù che di lato: un colpo veloce Android può raccontarlo tutto in una volta, e il pager lo prenderebbe per sé per
+    pochi punti di lato.
+  - Quello che un widget di un'altra app può rompere (un layout che non si apre, un'eccezione mentre si misura o si
+    disegna) si ferma in `GuestView`: al suo posto una scritta, e una riga nel log.
+  - Angoli: la vista del widget è ritagliata con la curva dei riquadri (`Squircle` in `GuestBox`), di 30 dp o di un quarto del
+    suo lato corto, se è meno: in una cella sola, larga 80 dp e alta di più, con 30 il vetro dietro sembrava una botte. Il
+    raggio lo dice un punto solo, `guestRound` in `guest/Guest.kt` (pura, con test), a chi ritaglia, al vetro dietro, al filo,
+    alla cornice e all'arco di una Home in modifica, al disegno della Home e alle anteprime. Un widget che si disegna con un
+    margine suo dentro la vista, come quelli vecchi di Android (8 dp), non arriva alla curva e resta coi suoi angoli: così
+    anche nel launcher di serie.

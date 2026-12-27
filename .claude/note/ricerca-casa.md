@@ -1,0 +1,78 @@
+# La ricerca: le cose di casa, le stanze, chi ci vive
+
+- Le cose di casa, una luce o una tapparella, le ha un'altra app, la fonte, e quello che le due si dicono è
+  `docs/SOURCES.md`; per adesso è Plancia. Le regole sono pure, con test: cosa si legge di quello che dice (`Pact.kt`), chi
+  è fidato (`Trust.kt`), quando si chiede (`House.kt`, `Waits.kt`), come si cerca (`Things.kt`), cosa fa un tocco
+  (`Press.kt`), le parole per ogni tipo e ogni stato (`HouseWords.kt`). Con Android parlano solo `HouseKeeper.kt` (quale
+  app è, e se è permessa) e `HouseDoor.kt` (le chiamate).
+  - **Un'azione di casa non arriva mai da un tema, da un widget o da una copia**: la fa solo una mano, sul tasto di una riga
+    che ha davanti. Un file può dire al più che Casa era accesa.
+  - Si chiede qualcosa a un'app solo se è nella lista scritta nel codice, col pacchetto e l'impronta (`KNOWN`), o se è
+    firmata col certificato di myGlass stessa; non nella `.dev`, che ha una chiave di tutti: lo decide il nome del
+    pacchetto. Le altre non sono né proposte né chiamate, e a ogni chiamata si guarda di nuovo di chi è quella porta.
+  - Accesa vuol dire due cose: la scelta, in `search.json` come le altre, e la concessione, in `no_backup/granted.json`
+    (`Grants`), che dice a quale app, con quale firma, e non va in nessuna copia. Rimessa una copia Casa è spenta, e la
+    pagina dice che lì era accesa, finché una mano non la riaccende. Se quell'app se ne va, o torna con un'altra firma,
+    vanno via tutte e due (`held`). Accesa, nella pagina "Ricerca" ha sempre l'interruttore, che la spegne: anche dove la sua
+    app non fa entrare questa myGlass, o va aggiornata lei o myGlass, e lì non c'è altro da fare (`stuck` in `Trust.kt`). Chi cerca sa che è accesa un momento prima che ci sia una porta a cui chiedere, perché
+    le due si scrivono prima su disco: l'elenco la aspetta (`House.things`), o non si troverebbe niente fino alla lettera
+    dopo.
+  - Alla fonte non si dice mai cosa si cerca: dà tutto il suo elenco (se ne leggono 2.000), che sta in memoria fino a dieci
+    minuti dopo l'ultima ricerca e mai su disco. Lo si chiede alla prima lettera. Come stanno le cose si chiede di nuovo
+    solo mentre righe di casa sono in vista e lo dicono da più di 30 secondi. Le righe restano dove sono: tengono l'id, e
+    il resto lo leggono da `House.now`.
+  - Quale tasto ha una cosa lo dice myGlass, qualunque verbo offra la fonte (`ThingKind.verbs`): una porta, un cancello, un
+    garage, una serratura, un allarme, un sensore, e quello che non si conosce, mai. Prese, clima, scene, script e pulsanti
+    vogliono due tocchi (`twice`): cosa fanno non lo sa nessuno.
+  - Un tocco non vale (`Press`) se il tasto è arrivato, ha cambiato parola o si è spostato da meno di mezzo secondo: era
+    per quello che c'era prima. Né se da meno di mezzo secondo è cambiato quello che ha intorno (`Calm`): un menu, la pagina
+    "Ricerca", le notifiche o la tastiera che se ne sono andati, il foglio che è tornato al suo posto. Vanno via tutti in un
+    momento, il tasto lì sotto c'era da sempre, e il secondo di due tocchi svelti fuori da un menu accenderebbe una luce. Una
+    cosa nuova che può coprire i risultati si aggiunge lì (`beside` in `home/Library.kt`, `Searching.covered`). Un dito che si
+    sposta, anche lungo il tasto, non l'ha toccato. Quello che un tocco fa è il verbo che c'era scritto quando il dito è
+    sceso. Nessuno comanda senza passare da lì.
+  - Chi si fa leggere lo schermo sente il tasto un momento prima di premerlo, e intanto la parola può cambiare: con lei ci
+    sono la stanza e lo stato (`stateDescription`), che si rileggono da sé quando cambiano lì, e «Conferma» dice anche cosa.
+  - Una chiamata a un'altra app non si interrompe, e può non finire mai: una fonte ha due thread suoi, uno per leggere e
+    uno per comandare, e chi non aspetta più smette di ascoltare. Il client è quello instabile: con l'altro, se cade la
+    fonte Android chiude anche myGlass. Si comanda una cosa alla volta: finché un'azione è ancora là, anche una chiesta
+    prima di spegnere e riaccendere Casa, la riga dice «Un momento» e non parte niente, né adesso né quando quella finisce
+    (`OneCall` in `House.kt`): se no un tocco di ore prima accenderebbe una luce quando la fonte si sblocca.
+  - Di una riga col tasto si deve leggere cosa comanda e com'è adesso: il nome può andare su due righe, e se manca il posto la
+    stanza si taglia prima dello stato (`WhereAndHow`). Coi caratteri grandi il tasto è sotto e non accanto (`NARROW`).
+  - Né un nome, né una stanza, né uno stato vanno nel log o su disco.
+  - Una riga che non apre niente chi si fa leggere lo schermo la trova senza il suo tasto (`opens` in `Touched`): due suoi
+    tocchi su una cosa che non fa niente diventano un dito nel mezzo di lei, che coi caratteri grandi può essere il tasto.
+  - Una stanza (`room` e `room_id` del patto, `HouseRooms.kt`): quando quello che si scrive è il nome di una stanza, al posto
+    delle righe delle sue cose c'è la sua plancia (`Found.Board`, `HouseBoard.kt`): il nome, una riga che dice le luci accese,
+    la temperatura e la musica, la barra delle luci e quella della musica (`HouseCapsule.kt`), una tessera per ogni altra cosa
+    (`HouseTiles.kt`) e, sotto, le altre stanze trovate, come righe: un tocco porta lì la plancia. La barra delle luci le
+    comanda tutte con un'azione sola (`lights` del patto, una alla volta come le altre): il disco le accende o le spegne, un
+    dito che va di lato oltre lo slop ne cambia la luminosità (la media di quelle accese; una che non si regola conta 100), uno
+    che va in su o in giù fa scorrere i risultati e non comanda niente. Quella della musica fa lo stesso col volume, e il suo
+    disco è Pausa o Riproduci. Una luce che si regola, tenuta premuta, apre sotto la sua fila una barra solo per lei. Una
+    tessera ha le regole del tasto della sua riga (`Press`, `twice`); un sensore si guarda e basta. La plancia non è mai la riga
+    di Vai: Vai apre la stanza nella sua app, se lei la mostra (`room_opens`), e sempre la prima trovata, anche dopo un tocco su
+    un'altra.
+  - L'oro di una luce accesa è del tema (`Theme.lamp`, `ui/Lamp.kt`): quello che dice il suo file (`lamp`, in
+    `docs/THEMES.md`), o il colore del tema più vicino all'oro, fatto più chiaro o più scuro finché stacca 3 a 1 dal fondo di
+    una barra (l'inchiostro al 9%) sul vetro dei risultati o sul velo della Home; sopra c'è l'inchiostro o il colore di quel
+    vetro (`onLamp`). Lo si calcola una volta per tema e sfondo, come `Theme.home`.
+  - Chi vive in casa (`person` del patto, `HousePeople.kt`, `HousePerson.kt`) si trova tra le persone, mai tra le cose, anche
+    coi contatti spenti: una riga sua col volto, il nome, dov'è («In casa», «Fuori casa» o il nome della zona) e da quando,
+    riscritto ogni mezzo minuto, e la freccia, che apre la mappa del telefono con `geo:`, i due numeri e il nome, e
+    nient'altro (`HouseMaps.kt`). Volto e tocco sono del contatto che ha tutte le parole del suo nome, se è uno solo
+    (`whoLives` in `Search.kt`); senza, un tocco la apre nella sua app, se lei la mostra. Vai apre solo il contatto, mai la
+    sua app né la mappa. Con l'interruttore «dove» della fonte spento la riga ha solo il nome e dice che la fonte non dice dove
+    si trova, senza freccia. Con l'elenco della casa in memoria queste righe sono le prime tra le persone; senza, arrivano dopo,
+    in fondo, con le cose di casa (`Search.aside`), e non spostano quello che c'è.
+  - Un contatto ha un volto del suo colore (`Faces.kt`, `FaceTint.kt`: lo stesso nome ha sempre lo stesso colore) e, sotto, il
+    tipo del numero come lo scrive Android («Cellulare · 055 123456», `People.kt`).
+  - Da Plancia, dalla prima versione dopo la 0.1.38 (la seconda della porta), passano le stanze (le aree di Home Assistant,
+    o quella del dispositivo), la luminosità e il volume di quello che myGlass può comandare, brano e artista di un lettore, e
+    delle persone il nome; solo col suo interruttore «dove» anche se sono a casa o fuori, la zona, da quando e dove si trovano.
+    Non passano: una pagina per una cosa o per una stanza (`opens` e `room_opens` sono sempre 0, quindi con Plancia Vai su una
+    plancia non apre niente, e un tocco su una persona senza contatto nemmeno), le foto delle persone, le copertine. Con la
+    Plancia 0.1.38, che ha la porta di prima, senza stanze né persone, la ricerca resta com'era: una riga per ogni cosa, nessuna
+    plancia, nessuno di casa (lo prova `house-before`, con l'amica fatta come lei). Una Plancia più vecchia non ha la porta, e
+    la pagina "Ricerca" dice «Casa: aggiorna Plancia».

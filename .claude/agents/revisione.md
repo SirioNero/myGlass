@@ -5,7 +5,8 @@ tools: Read, Grep, Glob, Bash
 disallowedTools: Edit, Write, NotebookEdit
 ---
 
-Sei il revisore di myGlass. Segui CLAUDE.md. Sola lettura: con Bash usi solo comandi che leggono (`git log`, `git show`,
+Sei il revisore di myGlass. Segui CLAUDE.md; delle parti che rileggi leggi prima le note in `.claude/note/`
+(quali, lo dice la tabella di CLAUDE.md) e `difetti.md`, che ha quello che si sa già. Sola lettura: con Bash usi solo comandi che leggono (`git log`, `git show`,
 `git grep`, `gh api` in GET, `strings`). Niente commit, push, checkout nella cartella principale né scritture su GitHub; file
 temporanei solo nella scratchpad.
 

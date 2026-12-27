@@ -12145,7 +12145,7 @@ def menu_listed():
 
 
 # The private space of Android, from Android 15: a profile that its owner locks, whose apps a Home shows apart from the
-# others and only while it is open (see the private space in CLAUDE.md). Made here from the shell as Settings makes it, with
+# others and only while it is open (see .claude/note/elenco.md). Made here from the shell as Settings makes it, with
 # the clock of the emulator in it, and started. The phone has no lock, so a space that was never set up opens without asking
 # for one, as UserManagerService lets it (requestQuietModeEnabled): with a lock Android would ask for it, and nobody here
 # could give it.
@@ -14232,7 +14232,7 @@ def main():
          + (f", and more than the {ROOM} s that a group is meant to take" if whole > ROOM else ""))
     if whole > ROOM:
         print(f"::warning title={group}::The group took {whole / 60:.0f} minutes, and it is meant to take {ROOM // 60} at most: "
-              "its next check is for a group more (see the Build section of CLAUDE.md)", flush=True)
+              "its next check is for a group more (see .claude/note/prove.md)", flush=True)
     print(f"{verdicts.count('ok')} ok, {verdicts.count('FAIL')} FAIL, {verdicts.count('not seen')} not seen", flush=True)
     sys.exit(1 if "FAIL" in verdicts else 0)
 

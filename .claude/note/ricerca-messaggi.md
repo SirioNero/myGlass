@@ -1,0 +1,61 @@
+# La ricerca: gli SMS e i messaggi nelle notifiche
+
+- Quello che le persone scrivono lo si trova in due posti, spenti finché qualcuno non li accende: gli SMS
+  (`TextMessages.kt`, `READ_SMS`; le regole in `Messages.kt`, pura, con test) e "Tra le notifiche" (`Noticed.kt` e
+  `notices/`), i messaggi di ogni app finché la loro notifica è lì. **Di quello che c'è scritto, e di chi l'ha scritto,
+  niente va nel log, su disco, in una copia o a un'altra app**: nel log c'è quanto ci ha messo a leggere gli SMS, e di che
+  tipo era un errore. Né al servizio di Android che riceve i testi sullo schermo delle app (Content Capture: sui Pixel lo usa
+  Android System Intelligence, GrapheneOS non ce l'ha). Compose gli dà ogni parola che disegna: a ogni avvio mette da sé su
+  sì `importantForContentCapture` della sua vista, non chiede a nessuna vista se è importante, e salta solo i campi password,
+  non quello che è `sensitiveContent` (letto nei sorgenti di Compose 1.11.2): una vista messa a no non basterebbe. Per questo
+  `MainActivity.onCreate` lo spegne per tutta la finestra di myGlass (`setContentCaptureEnabled(false)`, dove Android dice di
+  chiamarlo): Compose fa ancora il suo lavoro, e Android lo butta. Letto, non visto: l'emulatore quel servizio non ce l'ha.
+  - Si leggono dalla terza lettera (`inMessages`), mai all'avvio né aprendo la ricerca: gli ultimi 10.000 SMS, di mille
+    segni al più, e i messaggi di 50 notifiche. Se ne vanno un minuto dopo la ricerca, e subito quando il posto si spegne o
+    Android lo nega: dall'heap di Java, che è quello che guarda `messages-gone`. Le parole che Android ha già impaginato per
+    disegnarle (la cache di minikin, nella memoria nativa) possono restare finché altre non prendono il loro posto, e lì non
+    guarda nessuno. Una loro riga è contenuto sensibile (`MessageRow.kt`): da Android 15 chi condivide lo schermo non la fa
+    vedere.
+  - Così anche le loro righe, che Compose da solo terrebbe. Lo stato di un elenco ha tutto quello che l'elenco ha mostrato
+    per ultimo: quello dei risultati è loro, e non della Home. E dove la Home non si ridisegna, con un'altra app davanti o lo
+    schermo spento, quello che stava attorno alle righe le ha ancora com'erano: un minuto dopo la si disegna una volta, dove
+    nessuno la vede (`drawUnseen` in `Searching.kt`). Visto nell'heap di myGlass, nell'emulatore.
+  - Un messaggio arrivato con un codice, per entrare o per pagare, si trova tre ore dopo (`Codes.kt`, pura, con test:
+    `waits`, `hasCode`). Android 17 fa così da sé con gli SMS, per chi non è fidato, e una Home non lo è: il provider li
+    lascia fuori finché non sono passate tre ore (`getOtpWhereFilter` in `ProviderUtil.java` di TelephonyProvider, letto
+    nel sorgente di GrapheneOS; in Android 15 e 16 fino a QPR1 non c'è). Sotto la 17 lo fa myGlass: salta gli SMS in arrivo
+    da meno di tre ore con quello che può essere un codice. Una notifica con un codice, dalla 15, Android la dà nascosta a
+    chi non è fidato, ma intera alla Home predefinita, a cui il suo ruolo dà `receive_sensitive_notifications`: lì una riga
+    con un codice aspetta tre ore su ogni versione. Un codice qui sono da 4 a 8 cifre, anche a gruppi divisi da uno spazio
+    o un trattino, senza altre cifre accanto, o una parola di 5-8 lettere e cifre con almeno una cifra: più largo di
+    Android, di cui non si è letto come riconosce un codice (è in ExtServices), così aspettano anche un anno, un numero di
+    telefono, «COVID19». Meglio uno in più che uno in meno. Il tempo si legge quando si cerca, come nel resto della
+    ricerca: un messaggio torna da sé. Uno con un'ora più avanti di adesso, da un orologio spostato, aspetta anche lui.
+    Non visto nell'emulatore: i messaggi della Preview non hanno cifre, apposta.
+  - Ogni parola scritta deve cominciarne una del messaggio o di chi l'ha mandato, senza errori perdonati; le parolette non
+    contano; un numero da sei cifre in su vale anche se è un pezzo di quello di chi scrive. La riga dice chi (il nome in
+    rubrica, se i contatti sono accesi, o il numero coi suoi spazi), il punto del testo in cui c'è la parola (`pieceOf`), e
+    quando. Le righe sono due, se si è trovato anche altro (`few`).
+  - Il tasto Vai apre una conversazione solo se quello che è scritto sta tutto nel nome o nel numero di chi c'è: non una
+    trovata per una parola del testo, né una riga delle notifiche di cui Android non conosce la conversazione (`byGo`).
+  - Lo stesso messaggio, come SMS e come notifica, ha una riga sola, tra gli SMS (`isAlso`: stesse parole, stesso mittente,
+    entro dieci minuti). Una notifica trovata solo per il nome non ha una riga se la sua conversazione ne ha già una.
+  - Chi ascolta le notifiche (`notices/Listener.kt`) sta nel processo della Home: se cade, cade lei, e Android la rifà con
+    la stessa notifica ancora lì. Sul main passa soltanto l'oggetto, com'è; lo legge `Notices`, su una corsia sua, ognuno
+    dentro un suo riparo (`readEach`: un'altra app può averci messo una classe che solo lei ha). Di una notifica tiene la
+    chiave, l'app col profilo, l'ora e se è un messaggio (`Note`, al più 200): quello che dice, e di che conversazione è, lo
+    si chiede ad Android di nuovo, per chiave, mentre qualcuno cerca. L'id di una conversazione può dire chi scrive
+    (quello di WhatsApp il numero, dice una revisione: non verificato qui), e così il pezzo della chiave che sceglie l'app,
+    il tag: la chiave resta solo finché "Tra le notifiche" è accesa e Android le porta. Un riassunto di gruppo non è un
+    messaggio (`isMessage`).
+  - È collegato finché qualcuno lo vuole (`Use`: adesso solo la ricerca; chi altro ne ha bisogno aggiunge un valore). Spento
+    gli si dice di smettere (`requestUnbind`), e riacceso di tornare: la concessione in Android resta. Finché `search.json`
+    non è letto non si sa, e non si fa niente (`Kept`, pura, con test).
+  - Un tocco su una riga delle notifiche apre la conversazione, se Android la conosce; se no quello che aprirebbe la
+    notifica: è l'unico `PendingIntent` di un'altra app che myGlass manda (`Notices.open`), e come si chiede cambia con la
+    versione di Android (`startMode`); se nemmeno quello, l'app.
+  - A un'app arrivata da un file Android può negare SMS e notifiche senza chiedere niente a nessuno ("impostazioni con
+    limitazioni"). Dopo un no (non mentre la domanda è sullo schermo: `Sources.waits`) la riga che li propone apre la pagina
+    "Ricerca", dove una volta sola c'è cosa fare e il tasto per la pagina dell'app (`Asking.guarded`, `Sources.stuck`). La
+    voce nei tre puntini di quella pagina c'è solo dopo che Android ha detto di no (visto nell'emulatore, con Android 15 e
+    17).

@@ -1,0 +1,226 @@
+# Build e Preview: come si compila e come si prova
+
+- **Build** a ogni push (non su `ci/**` né su `design/**`). Su `main` compila anche la release, R8 compreso (circa 2
+  minuti in più), ed è la sola corsa che scrive la cache di Gradle: le altre la leggono, e lì trovano tutto quello che
+  serve anche a una release.
+- Se una libreria non arriva (429, 5xx, tempo scaduto, connessione chiusa) `.github/build.sh` riprova dopo 20 secondi e
+  dopo altri 60, l'ultima volta chiedendo prima alla copia di Maven Central di Google: sta lì e non in
+  `settings.gradle.kts` perché F-Droid accetta solo i repository che conosce. Un errore del codice o di un test è
+  rosso subito. `build.log` ha una riga (`===`) per ogni tentativo.
+- **Preview** su `design/**` o a mano: emulatore, una foto di ogni schermata in ogni tema, tutto insieme all'APK
+  sul ramo dei risultati di quel ramo (`git fetch origin ci/preview-main`). Lo script è `.github/preview.sh`. Prima
+  di ogni foto l'orologio dell'emulatore torna alle 09:41 (in `log.txt` le ore vanno quindi avanti e indietro) e la
+  barra di stato è quella finta di Android (demo mode), sempre uguale: tra due corse cambia solo quello che è
+  cambiato in myGlass, e dove si fermano uno scorrimento o un pezzo trascinato. `dragged.txt` c'è solo se l'icona
+  trascinata sulla Home non si è mossa al primo tentativo.
+- Si lancia con `gh api -X POST repos/SirioNero/myGlass/actions/workflows/preview.yml/dispatches -f ref=<ramo>`; per
+  i controlli sull'APK della release si aggiunge `-f 'inputs[variant]=release'`, e per un gruppo solo anche
+  `-f 'inputs[only]=guests'` (più di uno: `'inputs[only]=start phone'`; senza `only`, tutti tranne quelli che scaricano
+  qualcosa, le app vere (`apps…`) e un browser (`browser`), e `memory-collections`, che partono solo col loro nome:
+  `BY_NAME` in `preview-release.py`). Un nome che non c'è ferma la corsa subito, e dice quali ci sono.
+- Le foto del debug sono in sette gruppi, che `only` prende allo stesso modo (`look`, `phone` e `web` ci sono anche nella
+  release: senza `variant` sono le foto). Ognuno comincia da myGlass appena installata:
+  - `themes`: la pagina della prima volta, la Home di ogni tema e, di quelli dopo i primi tre, elenco, ricerca (di Carta è
+    in `library`) e Aspetto con la riga dei temi.
+  - `library`: l'elenco delle app, la ricerca, il cambio di pagina, anche a metà strada sotto un dito fermo, la pagina
+    Misure, e la ricerca in focus, vuota, con due risultati e con tanti, sotto Chiaro, Scuro, Carta e Monokai, e sopra una
+    foto di tono opposto, poi col menu di un'app e coi caratteri e lo schermo più grandi che ci siano: `focus-*.png`. Di
+    ognuna anche la strada, sotto un dito fermo (`focus-*-half-1…3.png`); quella in giù è con qualcosa di scritto
+    (`search-away-*.png`). Prima, lo spazio privato fatto dalla shell, in fondo all'elenco, aperto, bloccato e riaperto
+    sotto Scuro e Chiaro, e il suo orologio trovato dalla ricerca accanto a quello del telefono (`space-*.png`); poi va via.
+    Alla fine le raccolte, sotto Scuro e Chiaro: in cima e in fondo (`collections-*.png`), «Chiamate e messaggi» aperta
+    tenendo il suo vetro dove sarebbe la quarta app e richiusa con Indietro (`collection-*.png`), poi l'elenco dalla A alla
+    Z dal campo, scorso, toccato in fondo alle lettere, di nuovo alle raccolte con Indietro e con «se» scritto
+    (`a-to-z-*.png`). Col menu di Orologio tenuto su una raccolta e di Contatti nella raccolta aperta, anche sotto Laguna,
+    che ha le icone di vetro (`collections-menu-*.png`, `collection-menu-*.png`).
+  - `look`: le scelte di Aspetto sotto Carta, Scuro e Ambra, con le foto che disegna `.github/photo.py`; la Home di
+    Chiaro sopra quella foto, com'è e scurita, e quella di Scuro sopra la foto scurita, dove la lastra che arriva è il velo
+    con le scritte bianche; con "Segui il telefono" e quella stessa foto, tre foto subito dopo che Android va scuro e tre dopo
+    che torna chiaro, `follow-*`, solo da guardare; "Regola" con Chiaro sopra la foto scura, `laid-light-dark.png`; la
+    forma scelta per le icone anche nella ricerca; "Regola", la Home in modifica e Aspetto coi caratteri più grandi che ci
+    siano: `laid-large.png`, `edit-large.png`, `look-large.png`, e il gruppo "Sfondo", `look-large-wallpaper.png`. «Offri un
+    liquore a Binks» aperto sotto Carta, con Lightning e senza un portafoglio, e con Lightning sotto Scuro: `look-binks*`. Le Home
+    sopra una foto con le cartelle, che fino al 26 dicembre 2026 faceva lui, sono in `turned` e `veiled`: chi le vuole tutte
+    chiede `look turned veiled`.
+  - `turned`: le Home girate `turned-*`, sotto Chiaro, Carta e Scuro: com'è, una cartella aperta, l'elenco, i risultati, la
+    ricerca in focus, vuota e con qualcosa di trovato (`-focus` e `-focus-found`), e sotto Chiaro col menu di un'app
+    (`-focus-menu`), la modifica, la pagina Widget e l'editor, e in `turned-lamp*` una notte con una lampada accesa proprio
+    dietro «Cerca»; un quadrante coi secondi e il mese, `turned-accent.png`; la pagina Widget e l'editor anche sullo sfondo di
+    Scuro e di Carta, `gallery-*` e `editor-*`, e con l'ora scelta, `*-editor-part.png` e `editor-part-*.png`.
+  - `veiled`: quelle col velo delle pagine, `veil-*`, Scuro e Monokai sopra la foto scura e Chiaro sopra una chiara con dentro
+    un bosco scuro, `photo.py day`: com'è, una cartella aperta, l'elenco, i risultati, la ricerca in focus, la modifica. E
+    `names-on-light.png`, Chiaro sopra la parte di quella foto dove il bosco non c'è: l'alone dei nomi lì è quello leggero.
+  - `phone`: sotto Monokai la ricerca, il menu di un'app e la Home in modifica; Aspetto dei primi tre temi, la pagina
+    Widget e l'editor, un'icona trascinata; e quello che ogni tema dà al telefono: blocco schermo, impostazioni rapide,
+    Impostazioni.
+  - `web`: i risultati del web, con la rete dell'emulatore, per «monte bianco»: la riga che li chiede, con la tastiera e
+    senza (`web-*-ask*.png`), mentre chiede se l'emulatore la disegna allora (`-asking`), quello che è arrivato sotto Chiaro
+    e Scuro, e più giù (`-more`); in modalità aereo, `web-offline*`; coi caratteri e lo schermo più grandi, `web-large*`.
+    Cosa c'è lo decide Wikipedia. Prima di ogni tocco l'orologio va all'ora vera: fermo al 23 dicembre 2026, un
+    certificato fatto dopo non sarebbe ancora valido. Poi il motore di ricerca scritto a mano, sotto Scuro e Chiaro: la
+    riga che lo chiede (`web-engine-*-row`), la pagina "Ricerca" aperta da lei sul campo vuoto con la tastiera
+    (`web-engine-<tema>`), mentre si scrive `https://search.example.org/search?q=%s` (`-writing`), dopo Fatto (`-written`,
+    la pagina dice cosa apre la riga) e la riga dopo (`-row-written`); poi myGlass si ferma e `search.json` va via.
+- Nei risultati del debug le foto dei gruppi stanno tutte insieme (due con lo stesso nome fanno una corsa rossa), e i testi
+  sono uno per nome, con la parte di ogni gruppo sotto il suo: `crash.txt`, vuoto se ogni gruppo è arrivato in fondo
+  e myGlass non è mai caduta (un gruppo in cui è caduta finisce le sue foto, poi è rosso, e dice cosa è caduto e dove,
+  come i controlli della release), `log.txt`, `memory.txt`… In `timings.txt` c'è quanto è durato ognuno: il 26 dicembre 2026 `turned` da 10 a 11 minuti, gli altri da
+  5 a 9, e la corsa intera da 13 a 15 (con un emulatore solo erano 40). Un gruppo è pensato per 17 minuti al massimo, e oltre la
+  corsa avvisa: le foto che vengono dopo vanno in uno nuovo, una funzione di `preview.sh` col suo nome in `groups`.
+- Una Preview per ramo: una nuova ferma solo quella in corso dello stesso ramo. I risultati vanno su
+  `ci/preview-<ramo>`, riscritto a ogni corsa, anche da quella di un gruppo solo; nel nome del ramo ogni carattere
+  che non è lettera, cifra, punto o trattino diventa `-` (`feature/app-widgets` → `ci/preview-feature-app-widgets`).
+  Il messaggio del commit dice quale codice è stato provato, e quale `only`. Il vecchio `ci/preview` non si usa più.
+  Un ramo di lavoro chiamato `ci/preview-x` verrebbe riscritto dalla Preview del ramo `x`.
+- Tre lavori: `build` compila l'APK, una volta sola; un emulatore per ogni gruppo, tutti insieme, lo
+  installa senza Gradle e solo se lo SHA-256 è quello di `build`; `publish`,
+  il solo che scrive nel repository, mette tutto in un commit. Un gruppo che fallisce o si ferma non ferma gli altri
+  e la corsa finisce in rosso, coi risultati di tutti. Senza APK si pubblica solo `build.log`.
+- Con la release `build` compila anche "l'amica", `tools/friend/`: un'app che c'è solo negli emulatori, e che dà alla
+  ricerca quello che le danno le app degli altri, fatto bene e fatto male. È un progetto Gradle suo (`./gradlew -p
+  tools/friend`), col catalogo di versioni e il wrapper di myGlass, senza R8, firmato con la stessa chiave usa e getta. I
+  controlli la installano loro (`a_friend`), e nel log scrive chi le chiede qualcosa (etichetta `Friend`). Ha delle
+  conversazioni: una pubblicata tre volte, una con una foto enorme data per indirizzo, una che Android tiene solo per una
+  notifica. E fa come Telegram, anche col suo codice, se glielo si dice (`friend_says`). Aperta per averla (`house_is`) ha
+  anche una casa, che è una fonte intera (`House.kt`): con un cancello, un garage e una serratura per cui offre un verbo, una
+  luce che non dice mai di essersi accesa; e sa non rispondere, lanciare errori, morire mentre fa qualcosa, avere tremila
+  cose o nomi di un milione di lettere, e conoscere un'altra myGlass e non far entrare nessuno. `Reader.kt` preme un tasto come TalkBack, senza un dito.
+  La sua casa ha anche stanze, con le luci, una cassa che suona e un termometro, e chi ci vive: chi in casa, chi in palestra
+  con la sua posizione, e con `house-untold` nessuno dice dove si trova. Con `house-slow` risponde quasi quanto myGlass
+  aspetta e non ha niente finché non le si chiede di guardare: così l'elenco arriva dopo le altre righe. Con `house-before`
+  è come le fonti prima delle stanze e delle persone, la Plancia pubblicata: le colonne di allora, nessuno che ci vive,
+  niente `where`, e nessuna risposta a `lights`. E apre `geo:`:
+  negli emulatori non c'è una mappa, e la freccia di una persona ne vuole una. Per questo, dove è installata, myGlass la conta
+  tra le mappe (`AppKind.Maps`), e così l'estranea e l'impostora.
+- Per i gruppi della casa `build` la compila altre due volte, con un'altra chiave: "l'estranea", che ha un nome suo, e
+  "l'impostora", che ha quello di Plancia. E scarica la Plancia pubblicata, `Plancia-debug.apk` della sua ultima Release,
+  quella che il suo README dice di installare: resta com'è, con la sua firma, che è come myGlass la conosce. Sta nella cache
+  come l'APK pubblicato di myGlass; se manca, `plancia.txt` dice perché e il suo controllo è `not seen`.
+- Finito lo script, la Preview chiude l'emulatore da sé, a forza se resta (una volta ha risposto "bye bye" ed è
+  rimasto: la corsa non finiva più). Rete di sicurezza: il passo dell'emulatore si ferma dopo 35 minuti nella
+  release e 25 nel debug, sotto i 45 e i 35 del job, e quello che c'è viene pubblicato. Il colore lo decide lo
+  script: rossa se fallisce o non arriva in fondo, verde se passa.
+- Nei risultati della release `checks.txt`, `crash.txt` (vuoto se myGlass non è mai caduta) e `timings.txt` sono di
+  tutti i gruppi, con le foto accanto. In `crash.txt` c'è qualcosa anche quando un gruppo non è arrivato in fondo, o myGlass
+  si è bloccata. Nella cartella di ogni gruppo ci sono i file che ogni emulatore ha per sé:
+  `log.txt`, quello che Android ha scritto di myGlass, e quello che scrive chi disegna per le app (etichetta `HWUI`,
+  tranne i fotogrammi in ritardo: con Android 15 Skia dice lì quello che non gli riesce; visto per una foto che non
+  si legge, non per uno shader che la scheda grafica rifiuta. Una quarantina di righe per gruppo sono le due che ogni
+  app dell'emulatore scrive quando parte, `Unknown dataspace 0` e `Failed to initialize 101010-2 format`: non dicono
+  niente); `crash-others.txt`, quello che è caduto e non è myGlass
+  (un'app o uno strumento dell'emulatore: può essere il motivo di un `not seen`); `appwidget.txt`, quello che
+  Android dice dei widget (`dumpsys appwidget`): quali offre ogni app, quali tiene per myGlass. `log-first-run.txt`
+  ha ogni activity che parte, finisce o viene rifatta al primo avvio, e perché. Se va storto qualcosa prima dei
+  controlli di un gruppo (l'installazione, il primo avvio) c'è una riga in più col nome del gruppo, e la foto
+  `<gruppo>-not-ready.png`.
+- Quanto dura è in `timings.txt`: ogni controllo, ogni gruppo, tutta la corsa. Una corsa dura quanto il suo gruppo più
+  lungo e altri 5-8 minuti, per compilare l'APK (il 26 dicembre 2026 da 2 minuti e mezzo a 5 e mezzo) e preparare
+  l'emulatore, se nessun gruppo aspetta una macchina. Nelle corse intere di quel giorno, una con Android 15 e una con
+  la 17, lanciate insieme a una del debug: `sources-seen` e `house-trust` poco più di 12 minuti con Android 15 (743 e
+  728 s: passano i 12 di `ROOM`, e la corsa l'ha detto), 8 e mezzo e 10 con la 17; `messages` fino a 11 e mezzo,
+  `search` e `resize-seen` fino a 10 e mezzo, `house` e `pins-actions` fino a 9 e mezzo, `focus` e `home` fino a 9,
+  `look`, `start`, `folders-seen`, `shape-panes`, `pins` e `pins-seen` fino a 8 e mezzo, `phone`, `memory`,
+  `memory-long`, `guests` e `resize` fino a 8, `house-seen` fino a 7 e mezzo, `folders` e `shape` fino a 7,
+  `shape-seen` e `focus-seen` fino a 6 e mezzo, `sources` fino a 6, `shape-pages` fino a 5 e mezzo, `published-photo`
+  5, `published` 3 (4 se la versione pubblicata conosce i widget delle altre app); `browser`, lanciato a parte, 7 e
+  mezzo; `space`, lanciato da solo, 5 con Android 15 e 7 con la 17; `web`, lanciato da solo, 3 con Android 15 e 2 e mezzo
+  con la 17. Con la stanza e le persone (corse del 26 dicembre, sera, su `feature/house-rooms`): `house` 10 e mezzo con
+  Android 15 e 8 con la 17 (631 e 463 s; con `house-rooms` dentro era arrivato a 809 s su una macchina lenta, e ora quel
+  controllo sta in `house-board`), `house-board` 4 (233 e 221 s), `house-people` 6 (358 e 321 s), `house-seen` 12 con
+  Android 15 su una macchina lenta (724 s) e 7 e mezzo con la 17. Su una macchina lenta un gruppo dura anche un quarto di
+  più (una volta `look` 12 minuti e mezzo, dove ne voleva 10). Uno dopo l'altro gli stessi controlli vorrebbero quasi
+  quattro ore.
+  I gruppi sono trentaquattro, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
+  volta, anche a più corse insieme: in una corsa intera almeno dieci aspettano che altri finiscano. Quel giorno con
+  Android 15 hanno aspettato in undici, fino a 11 minuti, e la corsa è durata 29; con la 17, pronta un minuto dopo,
+  hanno aspettato tutti, da 6 a 23 minuti, e la corsa è durata 38.
+- **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
+  minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
+  controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è
+  `FAIL`, `raise Unseen` è `not seen`, il testo che restituisce va accanto all'esito), la sua riga in `STEPS` sotto
+  quel gruppo e il suo nome qui sopra. Un nome dato a due cose dello script ferma la corsa prima che cominci, e dice
+  quale (`twice`): due rami che ne aggiungono uno uguale si uniscono senza conflitto, e vale solo l'ultimo. Così una foto
+  chiamata come un controllo: quella della fine del controllo le va sopra. Può contare su quello che i controlli prima di
+  lui hanno lasciato in quel gruppo, mai su un altro gruppo. Se nessuno ha posto, una riga `group("nome", OPENED)` ne
+  comincia uno nuovo (`OPENED`: myGlass aperta la prima volta e Aspetto chiuso; `A_GUEST`: un widget di un'altra app
+  sulla Home; `A_FRIEND`: l'amica installata, con le sue conversazioni; `A_HOUSE`: con la sua casa, già accesa):
+  costa un emulatore, non tempo. Mentre ci si lavora si lancia solo quel gruppo; tutta la corsa una volta, alla
+  fine.
+- **Un'impostazione nuova** va anche in `CHOSEN` di `preview-release.py`, con un valore diverso da quello di
+  partenza, insieme alla novità che la porta: la versione pubblicata non la conosce ancora e la lascia (lo dice la
+  riga di `published-home`), dalla Release dopo l'aggiornamento non la può perdere senza che si veda. Se una versione
+  sposta o rinomina di proposito qualcosa in `settings.json`, `published-settings` è `FAIL` finché lo script non sa
+  dov'è finito. La misura della Home è nella Home che lo script le dà (`MEASURE`), con una pagina vuota tenuta e la
+  seconda pagina come quella del tasto Home (`PAGES`), e una versione che non le conosce le lascia come una scelta che
+  non conosce. C'è anche il blocco: l'ultimo controllo del gruppo, il solo che modifica la Home col dito, prima la
+  sblocca dal suo menu. In `DARK_PHOTO` non va: `published-photo` è il telefono di chi non ha toccato quasi niente.
+- **Quando esce una Release** la versione da cui cominciano `published` e `published-photo` cambia da sola: si lanciano
+  quei due gruppi su `main` (`only`: `published published-photo`) e si leggono le righe di `published-home` e di
+  `photo-home`, che dicono da quale versione a quale e cosa la versione pubblicata non ha tenuto di quello che le è stato
+  dato. Delle schermate della versione pubblicata lo script
+  non sa niente: chiude col tasto Indietro quella della prima volta, scrive le scelte in `settings.json` e lascia che
+  sia lei a riscriverlo, riconosce i riquadri dai nomi; lo sfondo lo imposta dalla schermata di Android. Se un gruppo è
+  `not seen` il motivo dice dove si è fermato, prima dell'aggiornamento: se la versione pubblicata salva in un altro
+  modo si correggono `CHOSEN`, `DARK_PHOTO` e `MADE`. È `not seen` anche su un ramo più vecchio di lei (Android
+  non torna indietro): ci si unisce `main`. Quella corsa su `main` lascia l'APK pubblicato nella cache di Actions, dove
+  lo trovano tutti i rami: GitHub conta ogni download, e così le prove non ne aggiungono (la cache scade dopo 7 giorni
+  senza corse).
+  Dopo quella corsa si aggiungono i file di quella versione a quelli che i test rileggono: su un ramo suo,
+  `.claude/compiti/saved.sh v0.5.0` (il tag della Release) li scrive col codice di quel tag. Se salva qualcosa che la
+  versione prima non salvava non scrive niente e dice cosa: ogni cosa vuole un valore in `Saved.kt`, lì accanto. La Home
+  (`0.5.0-home.json`) la prende da quella corsa, che per questo vuole il gruppo `published`: se non c'è lo dice.
+- Quando i controlli stavano tutti in un emulatore solo, dei widget delle altre app si è tolto per il tempo: il
+  force-stop a parte (lo copre l'aggiornamento), le foto dei riquadri sotto Ambra e della scheda della misura sotto
+  Carta, un riquadro che aspetta tolto col suo tasto in modifica. Provati nelle quattro corse del 23 dicembre 2026,
+  prima di `system-colours`; ora il posto per rimetterli c'è.
+- Sei cose dell'emulatore (Android 15). Quello che si scrive in un campo si manda una lettera per comando
+  (`type_in`): quelle di un solo `input text` hanno tutte l'ora della prima, e Android butta quelle vecchie di 10
+  secondi. E col cursore che lampeggia lo schermo non è mai fermo per `uiautomator`: prima di leggerlo un dito muove
+  l'elenco, e la tastiera se ne va (`begin_to_scroll`). Il suo `grep -E` cade (SIGSEGV in `regexec`) quando il pattern
+  ha un insieme tra parentesi quadre e una riga ha un byte non ASCII: nei pattern mandati all'emulatore niente
+  `[...]` (`keep_log`). Con `-i` ogni lettera diventa un insieme, e la libreria C di Android 15 guarda ogni byte sopra 127
+  oltre 512 MB più in là della tabella dell'insieme (`regex2.h` di bionic: `ch < NC` con un numero negativo; corretto in
+  Android 16, `(unsigned)ch < NC`): `grep -i` cade (SIGSEGV in `mstep`; sui file di myGlass in
+  `cache/oat_primary/x86_64/base.art`, che scrive ART) o legge quello che c'è lì e trova quello che non c'è. Chi cade non
+  trova niente: fino al 26 dicembre 2026 `messages-quiet` su Android 15 passava senza aver letto quei file, e una volta
+  è caduto con una lista vuota (51997987073). I file si leggono qui (`kept_by`; `messages-quiet` li copia in un momento e
+  ne guarda i byte), e il `grep` dell'emulatore resta solo come testimone (`messages-quiet.txt`). La finestra della
+  tastiera resta al suo posto da due a quattro secondi dopo che non si vede
+  più: un dito che scende lì nel frattempo è suo, myGlass non lo riceve mai, e lo dice solo il log di Android
+  (`Touched window was removed: … InputMethod`; `dumpsys input` dice chi ha il tocco). Nella Preview di debug la
+  pagina in più della Home in modifica così non girava, tre corse su cinque il 24 dicembre 2026: ora quel dito viene
+  prima che la ricerca scenda (`preview.sh`). Il widget del suo Calendario cade da solo appena ha un evento da
+  mostrare, in qualsiasi Home (un `Long` convertito a `Int` in `CalendarAppWidgetService`, visto nel log): non serve
+  a provare niente. Di quello che sta in parte sotto altro `uiautomator` dice solo il pezzo che resta fuori, e il centro di
+  quel pezzo non è il suo: il tasto di Oggi, coperto in alto dalle icone, sembrava 6 dp più in basso, e un dito «a 20 dp»
+  da lui lo toccava (`resize-leave`, 25 dicembre 2026). Nel suo primo fotogramma una Home appena avviata non sa quanto
+  sono alte le barre di Android, e tutto è più in su: una lettura dello schermo può durare tre secondi e cominciare lì. Chi
+  conta i punti da un riquadro letto subito dopo un avvio, o confronta dove sta, lo chiede a `placed` o a `settled`, che ne
+  vogliono due letture uguali (`resize-seen`, 26 dicembre 2026).
+- La tacca del telefono, e con lei una barra di stato alta il doppio, la dice ad Android l'emulatore appena partito. Se
+  in quel momento `adb root` chiude adb si perde (tre gruppi su dodici in una corsa del 25 dicembre 2026), e in quella
+  corsa ogni Home ha altre celle. La chiede anche `cutout` (`ui.py`), che guarda quanto è alta la barra e se è rimasta
+  bassa chiede ancora: com'è andata lo dice la riga `The status bar is …` nel log del lavoro. La barra di Android 17
+  riguarda la tacca solo quando cambia qualcosa di Android, non della sua interfaccia: `cutout` accende anche i gesti di
+  navigazione, che ogni corsa vuole.
+- Una sfumatura con più di tre colori (un `Brush` con quattro punti) fa morire l'emulatore della Preview mentre Aspetto è
+  sullo schermo: `The emulator does not answer any more`, in sei gruppi di due corse del 25 dicembre 2026, per l'ombra sotto
+  il pallino dei cursori. A un telefono vero non succede, ma qui dopo non si prova più niente: al più tre colori, o due
+  sfumature una sull'altra (`Knob` in `ui/Kit.kt`).
+- Nell'emulatore le animazioni delle app sono spente (lo fa da sé l'azione che lo avvia): un movimento di Compose è
+  già finito al suo primo fotogramma. Uno che lì si interrompe, e su un telefono non porta da nessuna parte, nella
+  Preview arriva lo stesso: così `widget-ready` passava anche quando la Home non andava alla pagina del widget. Un
+  controllo a cui questo importa le riaccende per il tempo di un tocco (`tap_moving`), e non di più: mentre la Home in
+  modifica trema `uiautomator` non trova niente.
+- L'emulatore ha 4 core e 6 GB, tutto quello che ha il runner: con la metà le app di Android si bloccano e le loro
+  finestre coprono le nostre. Disegna circa un fotogramma al secondo: gli scorrimenti di prova durano 1500 ms o
+  più, e una foto si scatta quando due di fila sono uguali. Uno scorrimento che arriva in ritardo può passare per un
+  dito fermo e spostare un riquadro: nel debug una pressione lunga vale due secondi (`long_press_timeout`), e
+  `ui.py hold` ne tiene quattro.
+- Dalla 0.1.0 myGlass gira su un telefono vero. L'emulatore non giudica la fluidità né le animazioni: quelle, la
+  luce che segue il telefono e la torcia si giudicano lì. Di un'app che si apre restano le foto
+  `apps-open-*-1…5`, scattate con Android dieci volte più lento (`transition_animation_scale`): solo da guardare.
+  L'emulatore ha Android 15, che un'app la apre in un altro modo da Android 16 e 17 (`telefono.md`): quelle foto non
+  dicono cosa si vede su un telefono di oggi. Dei widget delle altre app l'emulatore ha solo quelli delle app di
+  Android: quelli di tutti i giorni (meteo, musica, note) li hanno i gruppi con le app vere, `apps-widgets` e
+  `apps-sizes`; quelli che vogliono un server (Home Assistant) si provano sul telefono.

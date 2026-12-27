@@ -5,7 +5,7 @@
 #   copies/0.5.0.zip          the same settings, in the copy that the version makes of them ("Everything in one file")
 #   unsaid/0.5.0.json         what the version reads where a file says nothing
 #   settings/0.5.0-home.json  the Home that the release Preview had the version make: first, once the Release is out, the
-#                             group "published" is run on main (CLAUDE.md, "Quando esce una Release")
+#                             group "published" is run on main (.claude/note/prove.md, "Quando esce una Release")
 # When the version saves something that the one before it didn't, it writes nothing and says what: each of those gets its
 # value in Saved.kt, here beside, and it is run again. The tests read whatever is in those folders.
 # It takes the plain Kotlin of the version with a few stand-ins, as the Maven of Google can't be reached from a session of

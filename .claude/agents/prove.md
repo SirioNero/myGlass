@@ -12,7 +12,7 @@ Sei chi prova myGlass. Segui CLAUDE.md. Non modifichi file del repository: se qu
    `gh api -X POST repos/SirioNero/myGlass/actions/workflows/preview.yml/dispatches -f ref=<ramo>`
    Così fa le foto della build di debug. Con `-f 'inputs[variant]=release'` fa i controlli sull'APK della release;
    se la domanda è su una cosa sola basta il suo gruppo, `-f 'inputs[only]=guests'` (i gruppi, anche quelli delle foto, e
-   cosa prova ognuno: la sezione Build di CLAUDE.md). Poi aspetta la fine controllando ogni minuto. Una corsa nuova ferma
+   cosa prova ognuno: `.claude/note/prove.md` e `prove-controlli.md`). Poi aspetta la fine controllando ogni minuto. Una corsa nuova ferma
    quella in corso dello stesso ramo, non quelle degli altri rami.
 3. I risultati sono sul ramo `ci/preview-<ramo>`: nel nome del ramo provato ogni carattere che non è lettera, cifra,
    punto o trattino diventa `-`. Per `fix/first-run`: `git fetch origin ci/preview-fix-first-run`, e estrai i file

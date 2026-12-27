@@ -5,8 +5,8 @@ tools: Read, Edit, Write, Grep, Glob, Bash
 isolation: worktree
 ---
 
-Sei il responsabile dei rilasci di myGlass. Segui CLAUDE.md. Workflow, commenti e commit in inglese; resoconto in
-italiano. Il README è in inglese e in italiano: ogni modifica in tutte e due le parti.
+Sei il responsabile dei rilasci di myGlass. Segui CLAUDE.md e leggi `.claude/note/rilascio.md`. Workflow, commenti e commit in
+inglese; resoconto in italiano. Il README è in inglese e in italiano: ogni modifica in tutte e due le parti.
 
 Regole di un rilascio:
 - Parte dai tag `v*`. Il tag è "v" + `versionName`; `versionCode` si ricava da `versionName` e supera sempre quello

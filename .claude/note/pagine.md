@@ -1,0 +1,88 @@
+# Aspetto e le altre pagine: il piano, i gruppi, i segni
+
+- La riga dei temi in Aspetto (`ui/ThemeRow.kt`, pura, con test): le schede sono larghe quanto serve perché quella
+  dopo l'ultima intera spunti tagliata dal bordo dello schermo (tre intere da 355 a 494 dp), e la riga si apre sulla
+  scheda del tema in uso. Esce dal margine della pagina, che è scritto anche lì (`PageSide`, da `pageSide` di
+  `ui/Page.kt`).
+- Le pagine (Aspetto, Ricerca, Misure, Licenze, Widget, Pagine e griglia) non hanno vetri: stanno su un piano, un colore
+  del tema al 92% (`GlassLook.PLANE`) sopra lo sfondo sfocato. È il colore del vetro, o quasi nero o bianco se su quello le
+  scritte del tema non si leggono (`GlassTheme.sheet`: un tema importato scuro che non dice il suo `tint` ha il vetro
+  bianco); un tema può dirne un altro per il piano (`plane`, `GlassTheme.page`). Lo dicono i temi scuri di serie, tranne
+  Ambra che è già nera: il loro vetro deve staccarsi da una Home quasi nera, e grande quanto lo schermo era un grigio
+  slavato. Quello che galleggia per poco (menu, domande, cartella aperta, campo e risultati della ricerca, la scheda di
+  "Regola", il pannello di un'app che chiede) ha un colore a metà tra il piano e il vetro (`readable`, `GlassTheme.floating`):
+  lo stesso dove i due sono uno, cioè in ogni tema chiaro, in Ambra e dove la Home ha un velo. Il piano lo disegna chi ospita la
+  pagina (`Plane` in `ui/Plane.kt`: in `Root` e in `SearchPages`) e non la pagina, che arrivando scivola: il piano si
+  dissolve soltanto, e tra due pagine resta fermo. Un punto solo dice se le pagine hanno il piano, `PageGround`: lo seguono
+  il fondo, i gruppi, i margini (`pageSide`: 24 dp, e tutto comincia e finisce su una linea sola, anche la X), il colore
+  dei titoli (`Theme.on`) e le barre di Android (`Planes`: sopra un piano, chiare o scure lo dice il suo colore e non lo
+  sfondo).
+  - L'editor di un widget è metà e metà (`widget/Editor.kt`). Sopra c'è la Home: il suo sfondo nitido, il widget com'è lì, i
+    tasti in una capsula di vetro e «Salva». Sotto c'è il banco (`Bench`), un piano pieno: niente di nitido deve passare
+    dietro quello che si sceglie. Vetri ce ne sono due, il widget e la capsula. La barra di Android in basso segue il banco
+    (`Planes.low`). La cornice della parte scelta è quella di un widget sulla Home, lo stesso filo e lo stesso punto
+    (`FRAME_LINE` e `drawDot` in `home/SizeFrame.kt`), 4 dp più fuori della parte per non toccarne le lettere, e la presa è sul
+    punto. Il filo è nell'accento o, dove su quello che ha dietro si perde, nel colore dei nomi all'85% (`lineOver`): su una
+    lastra del widget, che appena la si vuole di un colore è d'accento anche lei, conta la lastra (`lineOn` in `glass/Cover.kt`).
+  - Nella pagina Widget l'unico vetro è quello dei widget (`widget/Gallery.kt`): ognuno è com'è sulla Home in quel punto dello
+    schermo, sul suo vetro se lì ne ha bisogno, senza ombra (`lifted`: su un piano niente galleggia), se no nudo in una
+    `Window` grande quanto lui. Lo si chiede una volta
+    (`standIn` in `home/Stands.kt`), per dove sta all'apertura o, se è più in basso, per il fondo dello schermo, dove
+    comparirà. Mentre si scorre non cambia, e quel pezzo di sfondo va con lui (`from` di `Window`): se no passerebbe nudo
+    sopra colori su cui non si legge.
+  - Cosa c'è sotto quello che si disegna ha tre stati (`Under`, in `LocalUnder`, `ui/Kit.kt`): lo sfondo, un piano, un
+    vetro. Un tasto quieto è di vetro solo sullo sfondo. Lo dicono `Page` e `Card`; un vetro fatto con `.glass()` che
+    ha dentro un tasto dice «sotto c'è un vetro» (`LocalUnder provides Under.Glass`), e `Field` ha `onGlass`, che dice
+    chi lo chiama.
+  - Un gruppo di una pagina è un `Block`: su un piano il titolo (`GroupTitle`, un'intestazione per TalkBack) e lo
+    spazio, sullo sfondo la `Card` di sempre. Sopra un titolo ci sono 32 dp; 16 sopra quello del primo gruppo di una
+    sezione (`opens`), o il titolo della sezione starebbe a metà tra quello che lo precede e quello che annuncia. Le
+    righe di una lista sola stanno in `Rows`, con un `Hairline` tra due: lì si toccano, e ognuna tiene 8 dp sopra e
+    sotto quello che dice.
+  - `Window` è un buco nel piano: lo sfondo nitido di quel punto dello schermo, per vedere com'è sulla Home quello che
+    si sceglie (i campioni delle icone, la lastra sopra i cursori del vetro, un widget nudo). Un'immagine e nessuno shader;
+    non si tocca, e TalkBack non la legge.
+  - Una scelta fatta è neutra: `Chip` e forme sono piene del colore del testo (`Theme.picked`: su una pagina scura di meno,
+    o brillerebbe più del tasto da premere; lo guarda `PlaneTest`). L'accento pieno è della cosa
+    da fare (`PillButton(main = true)`), una alla volta: nella scheda "Su tutto il telefono" il primo passo non ancora
+    fatto, nell'editor «Salva»; e di quello che è acceso: un interruttore, la parte piena di un cursore, il tema in uso.
+  - Quello che si preme, colori compresi (`Swatches`), è disegnato alto 40 dp e si tocca da 48 (`finger`): chi prende i
+    tocchi è più grande del disegno, e chi impagina vede solo il disegno, così niente si sposta. Da solo Compose dà a un
+    tasto piccolo un tocco vicino solo dove sotto non c'è altro che prende tocchi (letto nei sorgenti).
+  - Un cursore (`Slider` in `ui/Kit.kt`) è largo quanto le scritte che ha sopra: il binario comincia dove comincia il titolo, e
+    il centro del pallino, largo 24 dp, arriva a 12 dai suoi capi, sotto il dito come sotto gli occhi. Al minimo non si accende
+    niente, o accanto al pallino resta un punto d'accento. A un capo l'ombra del pallino esce dalla linea della pagina: per
+    questo un `Fold` taglia quello che ha dentro solo in alto e in basso.
+- Aspetto (`ui/LookScreen.kt`) sotto i temi: "Su tutto il telefono", poi "Personalizza" con un gruppo per ogni cosa
+  che si cambia (`Block`: il titolo, com'è adesso, le scelte), in fondo "Altro". Quello che si tocca una volta o mai sta
+  in un gruppo chiuso (`Fold`, `ui/Fold.kt`), che accanto al titolo può dire com'è messo ("Come il tema"), o sotto, dove coi
+  caratteri grandi non ci stanno tutti e due. La sua freccia è una sola anche in "Dalle tue app" (`FoldArrow`), e quello che
+  ha accanto finisce 10 dp prima (`FoldGap`). Il titolo sta a metà di una riga alta 56 dp, e quello che si apre comincia dove
+  finisce quella riga: così un titolo è più vicino a quello che ha sotto che a quello che ha sopra. Una scelta
+  nuova è un campo di `Settings`, che la Home segue appena cambia, e una riga in uno di questi gruppi. "Altro" è una lista
+  sola: una riga che si apre lì è un `Fold`, una che porta a un'altra pagina, come le licenze, una `WayLine`. Il tema sullo
+  schermo (`LocalTheme`) arriva dopo le impostazioni, con il
+  suo sfondo, e può aggiungere righe: una risposta che viene insieme a un altro tema si dice quando quel tema c'è
+  (`Settings.shows`), se no quelle righe la spingono fuori dallo schermo.
+  - L'ultima riga di "Altro" è «Offri un liquore a Binks» (`BinksFold` in `ui/Binks.kt`; richiesta dell'utente, la stessa
+    parte in myCar, Xonos e Plancia, con le stesse parole): una frase, Bitcoin o Lightning (`Chip` di scelta coi segni
+    `Bottle` e `Bolt`), l'indirizzo o l'offerta BOLT12 per intero e selezionabile, «Apri nel portafoglio» (`bitcoin:` o
+    `lightning:`; se nessuna app lo apre lo copia e lo dice) e «Copia». L'offerta (392 caratteri) si prende sempre da un
+    file, mai a mano: `BinksTest` confronta l'impronta SHA-256 dei due, ne controlla la forma (checksum bech32, i record
+    dell'offerta) e che il README li abbia uguali in tutte e due le lingue. Il biglietto del README coi due QR,
+    `docs/pour-binks-a-sake.svg`, è quello di myCar (`docs/readme/make_binks.py` là): dopo ogni modifica i due codici si
+    decodificano (es. `zxing-cpp`) e si confrontano con le stringhe.
+  - La scheda di un tema (`ThemeCard`) è la prima Home di myGlass (`atFirst`) sotto quel tema, con lo sfondo e le scelte che ha
+    qui: il vetro c'è dove c'è sulla Home, dock e «Cerca» (e le icone dei temi che le hanno di vetro), e dove la foto lo vuole
+    c'è il velo (sotto). In mezzo ci sono l'ora, l'anello della batteria e il giorno, di quando la pagina si è aperta. È un
+    disegno, più fitto della Home; ma come stanno i suoi tre widget, la lastra e le tinte, non lo decide lei: lo sfondo è steso
+    come su questo schermo, in piccolo (la scheda ne ha il mezzo), e lì si chiede a `standing`, la regola della Home, coi widget
+    nei loro posti veri (`FirstHome` in `ui/FirstHome.kt`, pura, con test). È anche sfocato quanto lei: di più, i nastri di
+    Monokai dietro al giorno sbiadivano, e la sua data era verde dove la Home la scrive bianca. Torna con la Home in otto temi
+    su nove, a ogni larghezza di una scheda; in Laguna la cresta chiara dell'onda in piccolo si perde, e su certi schermi la data
+    è nell'accento dove la Home la scrive nel colore del testo.
+- I segni (`ui/Glyphs.kt`; quelli della ricerca in `search/Marks.kt`) sono percorsi su un quadrato di 24, di una linea sola
+  con le punte e gli angoli tondi. Quanto è spessa si dice in dp e non in parti del segno: 1,6 a ogni grandezza (`LINE`),
+  1,8 accanto a una scritta semigrassetto (`BOLD_LINE`). Un segno per ogni cosa: due righe di un menu con lo stesso non ne
+  hanno nessuno. Accanto a una parola cresce con le lettere del telefono, linea compresa, fino a una volta e mezza
+  (`WordGlyph`, `besideWords`); da solo in un tasto tondo no.
