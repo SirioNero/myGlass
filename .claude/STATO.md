@@ -1,24 +1,24 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 25 dicembre 2026, di sera, e aggiornato il 26 alle 21:40 UTC. Aggiornare quando cambia, e togliere quello che non è più
+Riscritto il 25 dicembre 2026, di sera, e aggiornato il 27 di notte (UTC). Aggiornare quando cambia, e togliere quello che non è più
 vero: la storia sta in git.
 
 ## Da dove si riparte
 
-**26 dicembre, 21:40 UTC, verso la 0.7.0** (piano in `.claude/compiti/release-0.7.md`). In `main`: Binks (97b1b79b), lo spazio
-privato (c71cdd0b), le icone delle app da scaricare (775143fb: l'APK passa da 5 a 12 MB), l'app tenuta premuta con la lastra e la copia
-sollevata (f9e03cb3), le icone vecchie sul loro colore (92084818; con loro F-Droid list parte da sola solo su `main`), i risultati del web
-(4f67e337). L'utente: «Togli duck duck go, se c'è un alternativa di motore di ricerca libero usa quello, o semplicemente fai
-mettere a mano all utente quale motore di ricerca..così f droid non dice nulla». Per la 0.7, `feature/web-free` (agente ac65361a26e30821d):
-dentro la ricerca solo Wikipedia; «Cerca sul web» col motore del browser (`WEB_SEARCH`) o con un indirizzo scritto a mano. Le raccolte (`feature/collections`, agente a88d0cf4505168c0f) vanno nella 0.7 se sono pronte entro il 27 mattina, spente di
-partenza. Il controllo `messages-quiet` che a volte cade (`fix/messages-quiet`, agente a17c71d8ee5e37453) va chiarito prima della
-versione: è un controllo di riservatezza. Casa (stanza, persona, contatti) è in `main` (e6b27e33), per la 0.7
-(l'utente: «se ha passato le prove mettila nella 0.7»), con Plancia: `claude/brave-tesla-taavr9` a 15c9be5 (porta v2, Binks, «0.7», e le persone solo a una
-myGlass con versionCode ≥ 700, perché la 0.6.0 le mostrava come cose «In casa»; Compila verde), che si pubblica per prima: link
-dato all'utente la notte del 26. Dopo: guardare la release di Plancia (numero e firma `18ef3fc3…c836`). Su `main` gira la
-Preview `search` della release (52010318419). Poi: `release/v0.7.0`, prove finali (Android 15 e 17, debug, aggiornamento dalla 0.6.0,
-memoria), F-Droid list a mano, note e README, link all'utente (dirgli prima del peso, da 5 a 12 MB).
-L'utente ha chiesto: «salva ogni 10 min il lavoro». Commit e push almeno ogni 10 minuti, anche gli agenti (`compiti/comune.md`).
+**27 dicembre, notte (UTC), verso la 0.7.0** (piano in `.claude/compiti/release-0.7.md`, ultimo tratto in `release-0.7-fine.md`).
+In `main` (2305e5ac): Binks, spazio privato, icone delle app da scaricare (l'APK da 5 a 12 MB), app tenuta premuta, icone vecchie sul
+loro colore, risultati del web, casa (stanza, persona, contatti: e6b27e33), raccolte spente di partenza (2305e5ac). Da unire:
+`feature/web-free` (agente ac65361a26e30821d; l'utente: «Togli duck duck go … o semplicemente fai mettere a mano all utente quale motore
+di ricerca..così f droid non dice nulla»; sta unendo main per un conflitto in `preview-release.py`), `fix/messages-quiet` (agente
+a17c71d8ee5e37453: il `grep -i` dell'emulatore Android 15 si rompeva, nessuna fuga; ora decide Python, e guarda `notes-spoiled`),
+`chore/fdroid-0.7` (f62bc187: elenco e icone di F-Droid del 26, da unire con la Build verde). Plancia: `claude/brave-tesla-taavr9` a
+15c9be5 (porta v2, Binks, «0.7», le persone solo a una myGlass con versionCode ≥ 700, perché la 0.6.0 le mostrava come cose «In
+casa»), link dato all'utente: si pubblica prima di myGlass, poi guardare la sua release (numero e firma `18ef3fc3…c836`). In corso: tre
+revisioni indipendenti (a154633b50b2cf9a0 ricerca/rete/casa, aa7c2c92d870b5713 Home/elenco/icone, a0e8dded64e358231
+aggiornamento/dati/pacchetto; resoconti in `scratchpad/rev-*`), le note (ae2c080ed60b71147, ramo `docs/release-0.7`), le corse intere
+su 2305e5ac: release 15 (52034430715), 17 (52034432505, `try/main-0.7-17`), debug (52034434270, `try/main-0.7-dbg`). Poi: correzioni
+delle revisioni che valgono il rischio, prove finali sul commit della versione, estetica sulle foto, `release/v0.7.0`, link all'utente
+(prima il peso). L'utente: «salva ogni 10 min il lavoro»: commit e push almeno ogni 10 minuti, anche gli agenti.
 
 **26 dicembre, 10:30 UTC: il coordinamento è passato alla sessione «myGlass su Obtainium»** (quella che firma i commit con
 `session_01SncfSqMVNNtWnfrpkCmHxP`): la sessione di prima si è fermata dopo l'uscita della 0.5.0, e i suoi Workflow non si possono
