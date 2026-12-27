@@ -95,5 +95,6 @@
     nel log, su disco, in una copia o a un'altra app. «Scritta» solo quando la fonte l'ha vista nell'elenco (`done`); con
     `sent`, o un'attesa finita, non si sa, e la riga lo dice; il testo resta nel campo e decide la persona. La stessa riga
     nello stesso elenco entro un minuto da un `done` o un `sent` la fonte non la manda (`busy`). «Annulla» c'è solo con un
-    `undo`, che la fonte dà quando può togliere quella voce e nessun'altra, e tiene un minuto. myGlass non le ha ancora; la
+    `undo`, che la fonte dà quando può togliere quella voce e nessun'altra, e tiene un minuto. Quante lettere al più lo dice
+    `lists` (`longest`, 200 con Plancia), contate come `trim().length` da tutte e due. myGlass non le ha ancora; la
     porta di Plancia che le fa è sul ramo `claude/myglass-note` del suo repository, e la unisce l'utente.
