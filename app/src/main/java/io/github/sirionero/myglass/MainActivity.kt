@@ -203,6 +203,7 @@ class MainActivity : ComponentActivity() {
         intent.getStringExtra("theme")?.let { id -> myGlass.store.change { it.copy(theme = id, follow = false, tilt = false, welcome = false) } }
         // What the page of the measures is to say that Android counts, where it counts nothing.
         intent.getIntExtra("graphics", 0).takeIf { it > 0 }?.let { picturesTold = it }
+        intent.getIntExtra("probe", -1).takeIf { it >= 0 }?.let { io.github.sirionero.myglass.ui.welcomeProbe = it }
         when (intent.getStringExtra("screen")) {
             "welcome" -> {
                 home.screen = null
