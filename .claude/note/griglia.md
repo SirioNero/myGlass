@@ -69,9 +69,12 @@
     aggiunge chiedendolo va nel primo posto libero e non sposta niente, e si aggiunge anche a una Home bloccata
     ("Aggiungi alla Home" dall'elenco delle app e, per TalkBack, da un'azione; "Aggiungi" nel pannello di quello che
     chiede un'app, `PinActivity`).
-  - Dove sta il menu di un riquadro (`home/Beside.kt`, pura, con test in ogni misura della Home): 6 dp (`MENU_APART`) dopo quello
-    che se ne vede, cioè il fondo del nome o della lastra (`seen`), e non dopo la cella, che sotto un nome va avanti altri 23 dp:
-    così copre le icone della riga dopo da prima che comincino, e non ne resta fuori una striscia. Di quello che sta sulle
+  - Dove sta il menu di un riquadro (`home/Beside.kt`, pura, con test in ogni misura della Home): 12 dp (`SEEN_APART` in
+    `home/TileMenu.kt`) da quello che se ne vede sopra la lastra, uguali sopra e sotto, per un'icona e per un widget (il
+    direttore artistico, 27 dicembre 2026: prima erano 4 sopra e da 18 a 36 sotto). Di un'icona o di una cartella è la copia
+    sollevata, grande quanto diventa (`Motion.HELD`), e non il nome, che sta sotto la lastra; di un widget la sua lastra o il suo
+    posto. `beside` ne mette 6 (`MENU_APART`) da quello che riceve, e gli altri 6 sono già lì (`near` in `MenuCard`). Le icone
+    della riga dopo le copre da prima che comincino, e non ne resta fuori una striscia. Di quello che sta sulle
     pagine non passa sopra il dock: se sotto non ci sta si apre sopra l'icona. Solo uno troppo lungo per tutti e due i lati ci
     passa, perché l'altra scelta è coprire quello che si tiene. Uno che finirebbe a filo del dock, o che lo toccherebbe di 1 dp al
     più, finisce 4 dp prima (`DOCK_APART`), più vicino a quello di cui è: due vetri attaccati, con un filo di luce solo,
@@ -111,9 +114,10 @@
     farebbe prima un'immagine. Nel buco la stessa lastra sta sotto le pagine (`UnderMenu`): resta acceso quello che il widget
     mostra, di myGlass o di un'altra app, e non un rettangolo attorno, che sembrava una lastra che non ha. È lo stesso widget
     e non un secondo disegnato sopra: un minuto che passa col menu aperto si vede una volta sola. Dove i nomi delle app sono
-    scuri lo si vedrebbe appena, e uno senza niente dietro ha lì anche il suo filo, al 45% (`ASKED_OF`). Di uno che ha un
-    vetro la lastra copre anche gli angoli del buco fuori dalla curva del vetro (`holeCorners` in `home/Beside.kt`, pura, con
-    test): lì, nel quadrato del buco, si vedeva l'ombra del vetro.
+    scuri lo si vedrebbe appena, e uno senza niente dietro ha lì anche il suo filo, al 45% (`ASKED_OF`), tutto dentro il buco
+    (`drawTileEdge`): a cavallo del suo bordo metà finiva sotto la lastra, ma non nelle curve, dove sembrava più grosso.
+    Di uno che ha un vetro la lastra copre anche gli angoli del buco fuori dalla curva del vetro (`holeCorners` in
+    `home/Beside.kt`, pura, con test): lì, nel quadrato del buco, si vedeva l'ombra del vetro.
   - Un widget di myGlass può essere largo e alto quanto una pagina della Home, e un file di widget può dire fino a quella
     della griglia più grande (`WIDEST`, `TALLEST` in `widget/WidgetSpec.kt`): l'editor riceve la misura (`page`) per
     disegnarlo com'è lì.
