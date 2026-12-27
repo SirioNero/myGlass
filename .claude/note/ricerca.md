@@ -233,5 +233,6 @@
   `settings.json` e dai backup; dove cercare è in `files/search.json`, che va anche in "Tutto in un file".
 - File, musica, contatti e impegni sono spenti finché qualcuno non li accende, dalla pagina "Ricerca" o dall'ultima riga dei
   risultati; allora Android chiede (`MANAGE_EXTERNAL_STORAGE`, sulla sua pagina, `READ_CONTACTS` e `READ_CALENDAR`), e tornando
-  indietro la ricerca è com'era. Senza permesso la fonte non c'è, e basta: quando Android lo toglie chiude myGlass, che riparte
+  indietro la ricerca è com'era. Gli impegni li accende anche il sì dato al widget Agenda, se qui nessuno li ha accesi o spenti
+  (`Choices.given`, `impegni.md`). Senza permesso la fonte non c'è, e basta: quando Android lo toglie chiude myGlass, che riparte
   senza. Casa la permette la sua app, in una pagina sua. Un APK apre la sua cartella: installarlo vorrebbe un altro permesso.
