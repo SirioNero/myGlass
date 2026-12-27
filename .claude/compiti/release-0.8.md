@@ -67,6 +67,14 @@ Quando `feature/finish-0.8` è finito, su un ramo suo. In ordine:
 9. **Lo spazio privato aperto dalla A–Z o dalla ricerca** (`AToZ.kt`, `Searching.kt`): solo il tasto «Sblocca» dice a `Unlocking` che si aspetta
    il PIN, e da lì l'elenco si chiude ancora dietro la pagina di Android. Scriverlo in `Apps.openSpace()`, da dove passano tutte e tre.
 
+Dal 27 dicembre alle 18:19 UTC lo fanno in due: `feature/polish-search` (2-6) e `feature/polish-apps` (1, 8, 9), nati dalla candidata della 0.7.0.
+Trovati dopo, ancora di nessuno:
+
+10. **Un errore nel log di una versione vera non si capisce**: R8 cambia nome alle eccezioni (`The copy can't be read: bm1`, da `BackupCard.kt`). Tenere i nomi di
+    ciò che estende `Throwable` in `proguard-rules.pro`, e guardare quanto pesa.
+11. **Il menu di un file trovato** (`search-files-menu.png`) sta da solo sullo sfondo sfocato, senza la riga che si tiene: per un'app l'icona sale sopra il menu.
+    `ricerca.md` dice che la riga resta accesa: o si vede, o si corregge la nota. Lo decide il direttore artistico.
+
 ## Regole che valgono per tutti
 
 - Un widget è un file di dati: «In riproduzione» e «Agenda» sono una parte nuova (`kind`) ciascuno, che si impagina da sé, più un widget
@@ -89,4 +97,5 @@ da chi non l'ha scritta, e guardata dal direttore artistico, prima di entrare in
 | `feature/dots` | i pallini; dopo l'unione, anche nella finestra della scheda Icone | poi |
 | `feature/search-players` | la musica dentro le app, con `androidx.media` | poi |
 | `feature/agenda` | gli impegni nella ricerca, con la scheda, e il permesso | poi |
-| `feature/agenda-widget` | il widget «Agenda»; nasce da `feature/now-playing` e `feature/agenda` | per ultimo |
+| `feature/agenda-widget` | il widget «Agenda»; nasce da `feature/now-playing` e `feature/agenda` | poi |
+| `feature/polish-search`, `feature/polish-apps` | il secondo giro di rifiniture | per ultimi |
