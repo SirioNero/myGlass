@@ -613,13 +613,11 @@
     <string name="own_photo">A photo of yours</string>
     <string name="put_back">Put back</string>
     <string name="every_theme">With every theme</string>
-    <string name="every_theme_detail">The same photo behind each of them.</string>
     <string name="adjust">Adjust</string>
     <string name="adjust_detail">Drag to move, two fingers to enlarge.</string>
     <string name="enlarge">Zoom</string>
     <string name="blur">Blur</string>
     <string name="darken">Darken</string>
-    <string name="darken_detail">Hard to read the names of the apps? Darken the wallpaper.</string>
     <string name="darken_detail_lock">On the lock screen it stays sharp and bright.</string>
     <string name="undo_changes">Undo the changes</string>
     <string name="more">More</string>
