@@ -91,6 +91,16 @@ Trovati dopo, e affidati a `feature/polish-menus` (alle 18:35 UTC, nato dalla ca
     schermo che non si legge è «not seen», non un errore; se il telefono non riparte si deve leggere quello, e non «the PIN does not go away». In `Beside.kt` i commenti di prima (il
     menu si misura dal bordo di quello che si tiene, non dalla fine del nome), e `BesideTest` coi valori che `MenuCard` passa davvero: è di `polish-menus`.
 
+18. **Visti dal coordinatore sulle foto delle squadre** (27 dicembre, 20:15). **Li fa `feature/last-app`**, insieme al punto 16 e alle cuciture, tranne quello che il ramo della sua squadra ha già corretto (si guarda lì prima):
+    - Aspetto, «Su tutto il telefono», al 200%: accanto a «Imposta» le parole stanno in una colonna di 80 dp, sei righe col punto da solo sull'ultima. Il tasto va sotto, come nella casa (`HouseRow`).
+    - Benvenuto, Scuro: nella scheda batteria e data hanno la lastra, nella Home che nasce da lei no. Causa: `sketchStands` (`home/HomeSketch.kt`) passa a `standing` la densità piccola del disegno, ma il suo `rememberTextMeasurer`
+      ha quella della pagina, e `TextMeasurer.fit` (`widget/WidgetView.kt`) chiama `measure` senza dire la densità: ogni scritta viene quasi due volte più grande, si restringe fino a riempire tutto il suo posto, arriva sopra la
+      striscia arancione, e la regola mette la lastra. Correzione: in `fit`, `measure(…, density = scope)`; chi lo chiama con la stessa densità non cambia. Con le scritte larghe come sono, la regola dà la stessa risposta in piccolo e
+      in grande in 251 casi su 252 (provato fuori dal telefono con lo sfondo vero, a sette altezze della barra di stato). La nota di `pagine.md` lo dice già giusto.
+    - Pagina «Ricerca», «Dentro le app di musica»: c'è «Bluetooth» (un servizio di Android senza icona): solo le app che si possono aprire. E la stessa frase di quattro righe sotto ogni app: una volta sola, sotto il titolo; sotto il
+      nome solo quello che è suo («Non si lascia cercare», «Era accesa nella copia: riaccendila qui»).
+    - Ricerca, appena detto di sì agli impegni: la giornata chiesta arriva in fondo a tutto (foto di 5d9400e). Quello che arriva mentre nessuno vede le righe deve andare al suo posto (`Groups.kt`).
+
 Le **corse intere** si fanno una volta sola, sull'unione: il 27 dicembre alle 19:37 erano 86 i gruppi in fila per 20 macchine, quasi tutti ripetuti da un ramo all'altro. Una squadra
 lancia i suoi gruppi e quelli che la sua modifica può rompere.
 
