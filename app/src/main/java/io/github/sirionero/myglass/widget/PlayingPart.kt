@@ -22,7 +22,8 @@ private const val BARE_LETTERS = 215f / 183f
  */
 fun Base.playing(part: Part, room: Size, stand: Stand, phone: Float): Laid {
     val paned = stand.paned(this)
-    val edge = if (stand.came) 0f else if (paned) ON_PANE else BARE
+    // A pane that came moves the parts of most widgets in already ([inset]); not of one with a glass of its own, that is made of the veil of the Home by then.
+    val edge = if (inset(stand.came) > 0f) 0f else if (paned) ON_PANE else BARE
     val box = Rect(Offset(part.x * room.width, part.y * room.height), Size(part.w * room.width, part.h * room.height))
     return laid(box, room, edge, nameScale(phone) * if (paned) 1f else BARE_LETTERS)
 }
