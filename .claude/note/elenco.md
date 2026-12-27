@@ -21,21 +21,37 @@
   l'elenco è com'era) le app dell'elenco sono in raccolte su vetro, quadrate, due per fila (le colonne della Home diviso 2,
   almeno 2), a filo del campo, col nome sotto come i nomi della Home. «Più usate» (le quattro più aperte, da
   `opened.json`: senza aperture non c'è, e non si apre), «Nuove» (installate da chi ha il telefono da meno di 30 giorni, la
-  più nuova prima; mai quelle venute col telefono), poi per tipo (`Gathering`: chiamate e messaggi, social, foto e video,
-  musica, mappe, letture, lavoro, sicurezza, salute, giochi, strumenti, altre), dalle risposte agli intent (`Kinds`) e dalle
-  categorie di F-Droid (`fdroid.tsv`, coi nomi inglesi): un'app in una sola, la prima della tabella, i giochi prima di
-  tutto, l'app delle Impostazioni negli strumenti. Le raccolte vanno per aperture, con l'ordine della tabella a parità, e
-  «Altre» per ultima; l'ordine si rifà solo a elenco chiuso, mai mentre lo si guarda (subito solo se cambiano le app).
+  più nuova prima; mai quelle venute col telefono, né myGlass stessa, che da sola era un vetro vuoto), poi per tipo
+  (`Gathering`: chiamate e messaggi, social, foto e video, musica, mappe, letture, lavoro, sicurezza, salute, giochi,
+  strumenti, altre), dalle risposte agli intent (`Kinds`) e dalle categorie di F-Droid (`fdroid.tsv`, coi nomi inglesi):
+  un'app in una sola, la prima della tabella, i giochi prima di tutto, l'app delle Impostazioni negli strumenti. Le raccolte
+  vanno per aperture, con l'ordine della tabella a parità, e «Altre» per ultima; l'ordine si rifà solo a elenco chiuso, mai mentre lo si guarda (subito solo se cambiano le app).
   Dentro, le app più aperte prima. Fino a quattro app sono tutte grandi; con di più le prime tre sono grandi e le quattro
   dopo piccole nell'ultimo posto, in un'immagine sola fatta fuori dal main thread, che apre la raccolta come il vetro
   tenuto premuto. Le grandi sono le immagini dell'elenco (ingrandite dove la raccolta vuole icone più grandi, `ShelfFit`) e
   si toccano e tengono come nell'elenco, col menu sollevato dal loro posto (`griglia.md`). Aperta è il pannello di una
   cartella (`Grid.openedOf`, `Motion.Unfold`) sopra l'elenco scurito: il vetro cresce dal riquadro, anche da dove l'elenco
   lo taglia, le icone escono dal loro posto e i nomi arrivano da metà strada; il riquadro e il suo nome intanto non ci sono;
-  se le file non ci stanno scorre; si chiude con un tocco fuori o con Indietro, e torna nel suo riquadro. Toccato il campo, a campo vuoto c'è l'elenco dalla A alla Z sul vetro dei risultati (righe di 56 dp, lettere
+  se le file non ci stanno scorre; si chiude con un tocco fuori o con Indietro, e torna nel suo riquadro (il resto è qui
+  sotto). Toccato il campo, a campo vuoto c'è l'elenco dalla A alla Z sul vetro dei risultati (righe di 56 dp, lettere
   come intestazioni, lo spazio privato in fondo) con l'indice delle lettere sul bordo: solo quelle che hanno app, più «#»,
   una sì e una no con «•» dove a 16 dp non ci stanno; un dito lì salta di lettera in lettera, con un colpo leggero. Chi lo
   scorre, o tocca l'indice, guarda e non scrive: la tastiera va via col cursore, come nel resto di myGlass, e l'elenco
   dalla A alla Z resta (ha uno stato suo, non il cursore). Scrivendo è la ricerca di sempre. Indietro a campo vuoto riporta
   alle raccolte, anche quando è la tastiera a prenderlo; dalle raccolte chiude l'elenco. Lo spazio privato è in fondo alle
   raccolte, largo come loro.
+- Mentre una raccolta è aperta (`Opening` e `Scrolled` in `home/OpenCollection.kt`, con test):
+  - Due tocchi svelti sono uno. Aprirla dalle icone piccole, o chiuderla toccando fuori, mette altro sotto il dito, e un secondo
+    tocco che scende entro 300 ms non fa niente (`Sheet.gaveWay`, che `strayTouches` in `home/Stage.kt` già guarda). Indietro
+    non lo segna, e nemmeno l'elenco che se ne va: lì si perderebbe il primo tocco sulla Home.
+  - Un dito che va in giù, sul pannello o fuori, non porta via l'elenco (`keepsDrags`, come sulle pagine della ricerca). Appena
+    comincia a chiudersi i tocchi sono già dell'elenco, anche dove le sue app stanno ancora tornando al loro posto: i gesti
+    del pannello ci sono solo finché è aperta (`wanted`), perché un'app che li rifiuta soltanto se li tiene lo stesso.
+  - Chi ha lo schermo letto trova solo lei, e niente del campo e delle raccolte dietro (`BehindCollection` in
+    `home/Library.kt`, su un riquadro suo, l'unica cosa che si ricompone). Alle file fuori vista ci arriva perché la raccolta dice
+    quanto è scorsa e quanto può (`verticalScrollAxisRange`): con uno `scrollBy` e basta Android non offre di scorrere.
+  - Quanto è scorsa si tiene per la raccolta, e non per l'elenco delle sue app: una che si installa o si aggiorna intanto non
+    la riporta in cima.
+- I vetri dell'elenco (le raccolte, quella che si apre, lo spazio privato) sono `Pane.Shelf` (`glass/Glass.kt`): la lastra di
+  una cartella della Home, ma senza il 12% dello sfondo nitido che quella lascia passare. Dietro l'elenco lo sfondo è già tutto
+  sfocato, e lì dentro le righe nette della foto erano l'unica cosa nitida. Lo shader è lo stesso.
