@@ -1,8 +1,9 @@
 # La ricerca
 
 - Ricerca (`search/`; la pagina "Ricerca", dal segno in fondo al campo e da Aspetto, è `ui/SearchScreen.kt`): un campo
-  solo trova app, azioni dentro le app, conversazioni, pagine delle Impostazioni, conti e misure, contatti, le cose di casa,
-  musica, file, app da scaricare, e per il resto apre web e negozi; con un tocco anche i primi risultati del web. Quello che
+  solo trova app, azioni dentro le app, conversazioni, pagine delle Impostazioni, conti e misure, contatti, impegni del
+  calendario (`impegni.md`), le cose di casa, musica, file, app da scaricare, e per il resto apre web e negozi; con un
+  tocco anche i primi risultati del web. Quello che
   si scrive non va nel log, non si salva, alla tastiera si chiede di non impararlo, ed esce dal telefono solo aprendo un
   risultato in un'altra app, con un tocco o col tasto Vai, o toccando «Mostra risultati dal web», che lo manda a
   Wikipedia.
@@ -102,7 +103,7 @@
   quello di un altro dito mentre il primo ha in mano la ricerca, che con la X le toglierebbe quello che sta scorrendo e la
   lascerebbe a metà strada.
 - Una lettera ha due tempi. `Search.now` risponde nello stesso fotogramma: conti, app, azioni, conversazioni, pagine.
-  `Search.slow` (contatti, musica, file, app da scaricare) lavora su altri thread e si ferma alla lettera dopo: chi
+  `Search.slow` (contatti, impegni, musica, file, app da scaricare) lavora su altri thread e si ferma alla lettera dopo: chi
   risponde entro 150 ms, o entro mezzo secondo dove un elenco è ancora da leggere (la prima ricerca, quella dopo un minuto
   di riposo, una fonte appena accesa: `Search.hasRead`), sta al suo posto, nell'ordine di `Group`; chi tarda va in fondo a
   tutto, anche sotto le proposte, nell'ordine in cui arriva (`gather`, `Answers` e `pieces` in `Groups.kt`). Niente di
@@ -170,7 +171,7 @@
   un'app e cosa vogliono dire: "bici" trova chi dice "bicycle", solo a parola intera. Una parola che manca è una riga lì.
 - Le app aperte di più vengono prima. Il conto è in `no_backup/opened.json` (`apps/Opened.kt`), fuori da
   `settings.json` e dai backup; dove cercare è in `files/search.json`, che va anche in "Tutto in un file".
-- File, musica e contatti sono spenti finché qualcuno non li accende, dalla pagina "Ricerca" o dall'ultima riga dei
-  risultati; allora Android chiede (`MANAGE_EXTERNAL_STORAGE`, sulla sua pagina, e `READ_CONTACTS`), e tornando indietro la
-  ricerca è com'era. Senza permesso la fonte non c'è, e basta: quando Android lo toglie chiude myGlass, che riparte
+- File, musica, contatti e impegni sono spenti finché qualcuno non li accende, dalla pagina "Ricerca" o dall'ultima riga dei
+  risultati; allora Android chiede (`MANAGE_EXTERNAL_STORAGE`, sulla sua pagina, `READ_CONTACTS` e `READ_CALENDAR`), e tornando
+  indietro la ricerca è com'era. Senza permesso la fonte non c'è, e basta: quando Android lo toglie chiude myGlass, che riparte
   senza. Casa la permette la sua app, in una pagina sua. Un APK apre la sua cartella: installarlo vorrebbe un altro permesso.

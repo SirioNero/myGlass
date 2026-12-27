@@ -8413,6 +8413,414 @@ def playing_quiet():
     return f"{said_}; nor in the {len(files)} files that it has"
 
 
+# The events of the calendar, which the search reads only for who allows it (impegni.md). Made up, in a calendar that is only on
+# the phone, as one of an account of its own (LOCAL): put there from the shell as the appointments of the real apps are
+# (real_things), at hours of the emulator's own day.
+IN_EVENTS, TRY_EVENTS = "Impegni", "Cerca anche negli impegni"
+DENTIST, COFFEE, EVE, TENNIS, MOUNTAINS = "Dentista", "Caffè con Elena", "Cena della vigilia", "Tennis", "Ferie in montagna"
+DENTIST_AT, COFFEE_AT, EVE_AT, TENNIS_AT = "Studio Rossi", "Bar Centrale", "Via dei Mille 8", "Circolo Tennis Lame"
+CALENDARS, EVENTS = "content://com.android.calendar/calendars", "content://com.android.calendar/events"
+# The colours that a calendar app gives some of them, as Android keeps them; the others have that of their calendar.
+EVENT_COLOURS = {DENTIST: 0x3F51B5, COFFEE: 0xF6BF26, EVE: 0xD50000, TENNIS: 0x616161}
+# The words of the events and of what was typed for them: none of them is to be anywhere but in the calendar.
+EVENT_WORDS = {"Dentista", "Rossi", "Elena", "Centrale", "vigilia", "Mille", "Tennis", "Lame", "montagna", "Ottone", "Zanzibar", "Bislacco"}
+# The midnight of the day on which they were made, and their calendar: what is tomorrow for them is so until the next midnight.
+MADE_ON = []
+
+
+def a_calendar():
+    """The number of the calendar of the events, which is made the first time."""
+    ours = lambda: re.search(r"_id=(\d+), calendar_displayName=Prova\b", adb("shell", f"content query --uri {CALENDARS} --projection _id:calendar_displayName"))
+    if not ours():
+        adb("shell", f"content insert --uri '{CALENDARS}?caller_is_syncadapter=true&account_name=Prova&account_type=LOCAL' --bind account_name:s:Prova"
+            " --bind account_type:s:LOCAL --bind name:s:Prova --bind calendar_displayName:s:Prova --bind calendar_color:i:-16739862"
+            " --bind calendar_access_level:i:700 --bind ownerAccount:s:Prova --bind visible:i:1 --bind sync_events:i:1")
+    one = ours()
+    if not one:
+        raise Unseen(f"the emulator made no calendar: {adb('shell', f'content query --uri {CALENDARS} --projection _id:calendar_displayName')[:300]}")
+    return one[1]
+
+
+def emulator_day():
+    """The moment it is on the emulator, in seconds; its last midnight, by its own time zone; and how far that zone is from UTC."""
+    now, offset = adb("shell", "date +%s; date +%z").split()
+    zone = (1 if offset[0] == "+" else -1) * (int(offset[1:3]) * 3600 + int(offset[3:5]) * 60)
+    return int(now), int(now) - (int(now) + zone) % 86400, zone
+
+
+def an_event(title, begin, end, place=None, rule=None, days=0):
+    """An event from [begin] to [end], in seconds; one that repeats has its [rule], and lasts as long each time. One of some whole
+    [days] begins at [begin], a midnight of UTC, as Android writes those. What the shell said of it, which is nothing if it went well."""
+    binds = [f"calendar_id:i:{MADE_ON[1] if MADE_ON else a_calendar()}", f"dtstart:l:{begin * 1000}", "eventTimezone:s:UTC"]
+    if title is not None:
+        binds.append(f"title:s:{shlex.quote(title)}")
+    if days:
+        binds += [f"dtend:l:{(begin + days * 86400) * 1000}", "allDay:i:1"]
+    else:
+        binds += [f"duration:s:P{end - begin}S", f"rrule:s:{rule}"] if rule else [f"dtend:l:{end * 1000}"]
+    if place:
+        binds.append(f"eventLocation:s:{shlex.quote(place)}")
+    if title in EVENT_COLOURS:
+        binds.append(f"eventColor:i:{(0xFF000000 | EVENT_COLOURS[title]) - (1 << 32)}")
+    return adb("shell", f"content insert --uri {EVENTS} " + " ".join(f"--bind {one}" for one in binds) + " 2>&1").strip()
+
+
+def some_events():
+    """The events that the checks look for, made once: a coffee that is going on now, a dentist and a dinner tomorrow, a dentist of
+    more than a month ago, tennis every week, some days in the mountains."""
+    if MADE_ON:
+        return
+    calendar = a_calendar()
+    now, midnight, zone = emulator_day()
+    MADE_ON[:] = midnight, calendar
+    hour, day = 3600, 86400
+    said = [an_event(COFFEE, now - hour // 2, now + hour + hour // 4, COFFEE_AT),
+            an_event(DENTIST, midnight + day + 12 * hour + hour // 2, midnight + day + 13 * hour, DENTIST_AT),
+            an_event(EVE, midnight + day + 20 * hour + hour // 2, midnight + day + 23 * hour, EVE_AT),
+            an_event(DENTIST, midnight - 40 * day + 18 * hour, midnight - 40 * day + 18 * hour + hour // 2),
+            an_event(TENNIS, midnight - 19 * day + 18 * hour, midnight - 19 * day + 19 * hour, TENNIS_AT, rule="FREQ=WEEKLY"),
+            an_event(MOUNTAINS, midnight + zone + 3 * day, 0, days=3)]
+    have = adb("shell", f"content query --uri {EVENTS} --projection title")
+    missing = [title for title in (COFFEE, DENTIST, EVE, TENNIS, MOUNTAINS) if f"title={title}" not in have]
+    if missing:
+        MADE_ON.clear()
+        raise Unseen(f"the calendar of the emulator did not take {missing}: {' '.join(one for one in said if one)[:300]}")
+
+
+def same_day():
+    """Tomorrow is still the day after the one on which the events were made: past midnight a check would expect something else."""
+    if MADE_ON and emulator_day()[1] != MADE_ON[0]:
+        raise Unseen("midnight came while the checks ran, and tomorrow is another day")
+
+
+def event_said(title):
+    """The card or the row of the event with this [title], as who has the screen read hears it, all in one: what it says, and where
+    it is. None if there is none."""
+    return next(((said, box) for names, box in screen() for said in names if said.startswith(f"{title}. ") and len(box) == 4), None)
+
+
+def height_dp(box):
+    """How high a box of the screen is, in dp."""
+    return (box[3] - box[1]) * 160 / int(re.findall(r"\d+", adb("shell", "wm", "density"))[-1])
+
+
+def our_log():
+    """The lines that myGlass has written in the log since it is on the phone."""
+    who = adb("shell", "stat", "-c", "%u", f"/data/user/0/{APP}").strip()
+    return [line for line in adb("shell", "logcat", "-d", "-b", "main,system,events,crash", f"--uid={who}").splitlines() if re.match(r"\d\d-\d\d ", line)]
+
+
+def calendar_read(since=None):
+    """What myGlass has said in the log of each time it read the calendar, since it is on the phone or [since] a time of the
+    emulator: how many times of events it had, and in how long. Of the events nothing else is ever there."""
+    lines = our_log() if since is None else written(since, r" myGlass *: ").splitlines()
+    return [found[1] for line in lines if (found := re.search(r" myGlass *: (The calendar.*)", line))]
+
+
+def calendar_asked():
+    """What Android says of the calendar for myGlass: whether it is allowed, and whether the person was ever asked."""
+    said = re.search(r"android\.permission\.READ_CALENDAR: granted=(\w+)(?:, flags=\[([^\]]*)\])?", adb("shell", "dumpsys", "package", APP))
+    return (said[1] == "true", "USER_SET" in (said[2] or "")) if said else (False, False)
+
+
+def events_unasked():
+    """On a new phone, where the events are off until somebody turns them on: no event is found, Android has asked nothing, and
+    myGlass has not read the calendar, not even when it started. Who types the words of a day has the events offered first."""
+    some_events()
+    look_for("dentista", on_web("dentista"), within=30)
+    if find(IN_EVENTS) or event_said(DENTIST):
+        raise Wrong(f"with the events off, an event is found. On the screen: {words()}")
+    look_for("domani", TRY_EVENTS, within=30)
+    picture("events-unasked-offer")
+    people = find(TRY_PEOPLE)
+    if people and centre(people)[1] < centre(find(TRY_EVENTS))[1]:
+        raise Wrong(f"for the words of a day, {TRY_PEOPLE} is offered before {TRY_EVENTS}. On the screen: {words()}")
+    read, asked = calendar_read(), calendar_asked()
+    if read or asked != (False, False):
+        raise Wrong(f"with the events off the calendar was read ({read}), or Android asked for it (allowed, asked: {asked})")
+    return f"{len(our_log())} lines of myGlass, none of the calendar; Android asked nothing"
+
+
+def events_asked():
+    """Turned on from the page that says where to look, Android asks: after a no the page says so, they are saved as on, and the
+    calendar is not read; nor does Android ask again by itself while somebody types. The row at the end of the results asks again,
+    and after a yes the events of tomorrow are under its name, which they do not say again."""
+    same_day()
+    home()
+    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    where_to_look()
+    bring(IN_EVENTS)
+    no = lambda: next((box for id in ("permission_deny_button", "permission_deny_and_dont_ask_again_button") for box in views(resource_id=f"com.android.permissioncontroller:id/{id}")), None)
+    yes = lambda: views(resource_id="com.android.permissioncontroller:id/permission_allow_button")
+    for _ in range(2):
+        tap(IN_EVENTS)
+        if until(no, 20):
+            break
+    else:
+        raise Wrong(f"the events were turned on, and Android did not ask. In front: {front()}. On the screen: {words()}")
+    picture("events-asked-question")
+    touch("swipe", *centre(no()) * 2, 60)
+    if not on_screen(lambda: IN_EVENTS in refused(), 25):
+        raise Wrong(f"Android was told no, and the page says that it does not allow {sorted(refused()) or 'nothing'}. On the screen: {words()}")
+    picture("events-asked-refused")
+    if looks().get("Events") is not True or calendar_read():
+        raise Wrong(f"after a no the events are saved as {looks()}, and the calendar was read: {calendar_read()}")
+    back_to_search()
+    found_for("domani", TRY_EVENTS, within=30)
+    if yes() or no():
+        raise Wrong("Android asked again for the calendar by itself, while somebody typed")
+    for _ in range(2):
+        on(TRY_EVENTS)()
+        if until(yes, 15):
+            break
+    else:
+        raise Wrong(f"touched, the row did not bring Android's question again. In front: {front()}. On the screen: {words()}")
+    touch("swipe", *centre(yes()[0]) * 2, 60)
+    title = lambda: said_as(r"Domani · \w+ \d+ \w+")
+    if not on_screen(lambda: title() and event_said(DENTIST) and event_said(EVE), 30):
+        raise Wrong(f"Android said yes, and tomorrow is not found under its name with {DENTIST} and {EVE}. On the screen: {words()}")
+    picture("events-asked-tomorrow")
+    dentist, eve = event_said(DENTIST)[0], event_said(EVE)[0]
+    if dentist != f"{DENTIST}. Dalle 12:30 alle 13:00. {DENTIST_AT}" or eve != f"{EVE}. Dalle 20:30 alle 23:00":
+        raise Wrong(f"under {title()} the events are to say only their hours: they say {dentist!r} and {eve!r}")
+    if looks().get("Events") is not True or calendar_asked() != (True, True):
+        raise Wrong(f"after a yes the events are saved as {looks()}, and Android has them as (allowed, asked) {calendar_asked()}")
+    return f"{title()}: {dentist}; {eve}. In the log: {'; '.join(calendar_read())}"
+
+
+def events_card():
+    """The first event found for a word of it is a card, with its day, its hours and its place, as high as a card; the one of the same
+    name that is over is a row, under Mostra altri."""
+    same_day()
+    look_for("dentista", IN_EVENTS, within=30)
+    if not on_screen(lambda: event_said(DENTIST) and find("Mostra altri"), 20):
+        raise Wrong(f"{DENTIST} is not found, with Mostra altri under it. On the screen: {words()}")
+    card = event_said(DENTIST)[0]
+    if card != f"{DENTIST}. Domani, dalle 12:30 alle 13:00. {DENTIST_AT}":
+        raise Wrong(f"the card is to say tomorrow from 12:30 to 13:00, at {DENTIST_AT}: it says {card!r}")
+    picture("events-card-found")
+    tap("Mostra altri")
+    both = lambda: sorted(((said, box) for names, box in screen() for said in names if said.startswith(f"{DENTIST}. ") and len(box) == 4), key=lambda one: one[1][1])
+    if not on_screen(lambda: len(both()) == 2, 15):
+        raise Wrong(f"Mostra altri does not show the {DENTIST} that is over. On the screen: {words()}")
+    picture("events-card-more")
+    (_, card_box), (row, row_box) = both()
+    if not re.fullmatch(rf"{DENTIST}\. \d+ \w+, dalle \d\d:\d\d alle \d\d:\d\d", row) or height_dp(card_box) < 90 or not 56 <= height_dp(row_box) < height_dp(card_box):
+        raise Wrong(f"the one that is over is to be a row lower than the card, with its date: it says {row!r}, and is {height_dp(row_box):.0f} dp high, the card {height_dp(card_box):.0f}")
+    return f"{card}, {height_dp(card_box):.0f} dp high; {row}, {height_dp(row_box):.0f} dp"
+
+
+def events_map():
+    """The arrow beside the place on the card opens the map of the phone there, with only the words of the calendar."""
+    same_day()
+    if not way_to(DENTIST_AT):
+        look_for("dentista", IN_EVENTS, within=30)
+    arrow = way_to(DENTIST_AT) if on_screen(lambda: way_to(DENTIST_AT), 20) else None
+    if not arrow or arrow[0] != f"Indicazioni per raggiungere {DENTIST_AT}, con Friend":
+        maps = adb("shell", "cmd", "package", "query-activities", "--brief", "-a", "android.intent.action.VIEW", "-d", "geo:0,0?q=0,0")
+        raise Wrong(f"the arrow beside {DENTIST_AT} is {arrow}, and the maps of this emulator are {' '.join(maps.split())}. On the screen: {words()}")
+    touch("tap", *centre(arrow[1]))
+    place = f"A place: geo:0,0?q={urllib.parse.quote(DENTIST_AT, safe='')}"
+    if not wait(place, within=15) or front() != FRIENDLY:
+        raise Wrong(f"the arrow did not open the map on {DENTIST_AT}. In front: {front()}. On the screen: {words()}")
+    picture("events-map-open")
+    return f"{arrow[0]}: {place}"
+
+
+def events_open():
+    """A touch on an event opens it in the calendar of the phone on its own day: of one that repeats, the next time, which its card
+    says, and not the first. Go on the keyboard opens the first that was found."""
+    same_day()
+    _, midnight, zone = emulator_day()
+    look_for("tennis", IN_EVENTS, within=30)
+    if not on_screen(lambda: event_said(TENNIS), 20):
+        raise Wrong(f"{TENNIS} is not found. On the screen: {words()}")
+    card, box = event_said(TENNIS)
+    calendar = who_opens("-a", "android.intent.action.VIEW", "-t", "vnd.android.cursor.item/event", "-d", f"{EVENTS}/1")
+    day = time.gmtime(midnight + zone + 2 * 86400).tm_mday
+    for _ in range(2):
+        touch("swipe", *centre(box) * 2, 60)
+        if until(lambda: front() == calendar, 20):
+            break
+    else:
+        raise Wrong(f"a touch on {TENNIS} did not open {calendar}. In front: {front()}. On the screen: {words()}")
+    dates = lambda: [name for names, _ in screen() for name in names if re.search(r"[^\W\d]", name) and re.search(r"\d", name)]
+    there = on_screen(lambda: find(TENNIS) and any(re.search(rf"(?<![\d:.]){day}(?![\d:.])", name) for name in dates()), 20)
+    picture("events-open-calendar")
+    if not there:
+        if not find(TENNIS):
+            raise Unseen(f"the calendar is open, and does not show {TENNIS}. On the screen: {words()}")
+        raise Wrong(f"{TENNIS} is to open on the {day}, when it is next as its card says ({card!r}): the calendar says {dates()}")
+    look_for("dentista", IN_EVENTS, within=30, read=False)
+    if not on_screen(lambda: event_said(DENTIST), 20):
+        raise Wrong(f"{DENTIST} is not found. On the screen: {words()}")
+    opens("With Go on the keyboard", "events-open-go", lambda: touch("keyevent", "KEYCODE_ENTER"), calendar)
+    return f"{card}: {calendar} has it on the {day}; Go opened the {DENTIST}"
+
+
+def events_change():
+    """An event that its calendar changes while it is found changes on the screen too, with nothing typed."""
+    same_day()
+    look_for("vigilia", IN_EVENTS, within=30)
+    if not on_screen(lambda: event_said(EVE), 20):
+        raise Wrong(f"{EVE} is not found. On the screen: {words()}")
+    which = re.search(r"_id=(\d+)", adb("shell", f"content query --uri {EVENTS} --projection _id:title --where {shlex.quote(f'title={chr(39)}{EVE}{chr(39)}')}"))
+    if not which:
+        raise Unseen(f"the calendar of the emulator does not have {EVE}")
+    changed = f"{EVE} da Ottone"
+    adb("shell", f"content update --uri {EVENTS}/{which[1]} --bind title:s:{shlex.quote(changed)}")
+    try:
+        if not on_screen(lambda: event_said(changed) and not event_said(EVE), 30):
+            raise Wrong(f"the calendar changed {EVE} into {changed}, and the search shows {event_said(EVE)}. On the screen: {words()}")
+        picture("events-change-after")
+        return event_said(changed)[0]
+    finally:
+        adb("shell", f"content update --uri {EVENTS}/{which[1]} --bind title:s:{shlex.quote(EVE)}")
+
+
+def events_off():
+    """Turned off on the page that says where to look, with Android that still allows them, the events are not found, and the calendar
+    is not read: not when myGlass starts, not while somebody types, not when it changes."""
+    home()
+    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    where_to_look()
+    turned(IN_EVENTS, "Events", False)
+    since = clock()
+    restart()
+    look_for("dentista", on_web("dentista"), within=30)
+    now = emulator_day()[0]
+    an_event("Ottone", now, now + 3600)
+    look_for("ottone", on_web("ottone"), within=30)
+    found = [one for one in (DENTIST, "Ottone") if event_said(one)] + [IN_EVENTS] * bool(find(IN_EVENTS))
+    read = calendar_read(since)
+    if found or read:
+        raise Wrong(f"with the events off there is {found}, and myGlass read the calendar: {read}")
+    if calendar_asked()[0] is not True:
+        raise Unseen("Android does not allow the calendar any more: this is about a source turned off where it is allowed")
+    return "nothing was found or read, with the calendar allowed"
+
+
+def events_quiet():
+    """Nothing of the events, nor what was typed for them, is in what myGlass has written in the log, or in any of its files."""
+    said, files = nothing_told(EVENT_WORDS), kept_by(APP)
+    if f"data/user/0/{APP}/files/search.json" not in files:
+        raise Unseen(f"of the files of myGlass only these were read: {sorted(files)[:20]}")
+    ways = [word.lower().encode(way) for word in EVENT_WORDS for way in ("utf-8", "utf-16-le")]
+    kept = [name for name, inside in files.items() if any(word in inside.lower() for word in ways)]
+    if kept:
+        raise Wrong(f"there is something of the events in {kept}")
+    return f"{said}; nor any of its {len(files)} files"
+
+
+def an_agenda():
+    """The events are in the calendar, and the search looks there: allowed by the short way."""
+    some_events()
+    adb("shell", f"pm grant {APP} android.permission.READ_CALENDAR")
+    looks_in(groups={"Events": True})
+
+
+# How many events of the long calendar repeat every week: each has some 105 times in the two years that the search reads.
+WEEKLY = 20
+
+
+def events_many():
+    """With more than 2,000 times of events the apps are found for their letters, and the events come under them. How long the
+    calendar took to be read, and how many times it had, is what myGlass writes in the log."""
+    _, midnight, _ = emulator_day()
+    for n in range(WEEKLY):
+        an_event(f"Zanzibar {n:02d}", midnight - 371 * 86400 + n * 3600, midnight - 371 * 86400 + n * 3600 + 1800, rule="FREQ=WEEKLY")
+    since = clock()
+    look_for("zanzibar", IN_EVENTS, within=45)
+    if not on_screen(lambda: said_as(r"Zanzibar \d\d\. .+"), 20):
+        raise Wrong(f"none of the {WEEKLY} events that repeat is found. On the screen: {words()}")
+    picture("events-many-found")
+    read = calendar_read(since)
+    times = [int(one) for line in read for one in re.findall(r"(\d+) times", line)]
+    if not times or max(times) < 2000:
+        raise Wrong(f"the calendar was read with fewer than 2,000 times of events: {read}")
+    # What a person sees of that, here where a frame takes a second: the letters of an app find it as they do anywhere else.
+    began = time.monotonic()
+    look_for("cal", CALENDAR[0], read=False)
+    return f"{'; '.join(read)}; {CALENDAR[0]} was found for its letters {time.monotonic() - began:.0f} s after the search was opened"
+
+
+def events_long():
+    """An event whose title has 10,000 letters, and its place 2,000, as another app may write them: its card says the first ones, it is
+    as high as a card, and myGlass is the same all the time. One with no title says that it has none."""
+    _, midnight, _ = emulator_day()
+    was = running()
+    an_event("Bislacco " + "a" * 9991, midnight + 4 * 86400 + 9 * 3600, midnight + 4 * 86400 + 10 * 3600, "Ottone " + "b" * 1993)
+    an_event(None, midnight + 2 * 86400 + 9 * 3600, midnight + 2 * 86400 + 10 * 3600)
+    look_for("bislacco", IN_EVENTS, within=30)
+    long = lambda: next(((said, box) for names, box in screen() for said in names if said.startswith("Bislacco aaaa") and len(box) == 4), None)
+    if not on_screen(long, 20):
+        raise Wrong(f"the event of 10,000 letters is not found by its first word. On the screen: {words()}")
+    picture("events-long-found")
+    said, box = long()
+    if running() != was or len(said) > 400 or height_dp(box) > 200:
+        raise Wrong(f"with a title of 10,000 letters myGlass is {running()} (it was {was}), its card says {len(said)} letters and is {height_dp(box):.0f} dp high")
+    look_for("dopodomani", within=30)
+    if not on_screen(lambda: event_said("Senza titolo"), 20):
+        raise Wrong(f"the event without a title is not there the day after tomorrow, as one with no title. On the screen: {words()}")
+    picture("events-long-untitled")
+    return f"the card says {len(said)} letters of it, and is {height_dp(box):.0f} dp high; {event_said('Senza titolo')[0]}"
+
+
+def events_taken_back():
+    """Android takes the calendar back while some events are found, and ends myGlass: it is there again, finds the rest, offers to look
+    there too, and its page says that Android does not allow it. Allowed again, they are found."""
+    look_for("dentista", IN_EVENTS, within=30)
+    was = running()
+    restart(lambda: adb("shell", f"pm revoke {APP} android.permission.READ_CALENDAR"))
+    look_for("domani", TRY_EVENTS, within=30)
+    if said_as(r"Domani · .+") or event_said(DENTIST) or event_said(EVE):
+        raise Wrong(f"with the calendar taken back an event is still found. On the screen: {words()}")
+    picture("events-taken-back-offer")
+    where_to_look()
+    says_no(IN_EVENTS)
+    picture("events-taken-back-page")
+    adb("shell", f"pm grant {APP} android.permission.READ_CALENDAR")
+    restart()
+    look_for("dentista", IN_EVENTS, within=30)
+    return f"myGlass was {was}, then {running()}"
+
+
+# Where the pictures of the events are taken: the themes and grounds of the others, Monokai too, and letters twice as large.
+EVENTS_ON = (("light", "light", None, 1.0), ("dark", "dark", None, 1.0), (PAPER, PAPER, None, 1.0), ("monokai", "monokai", None, 1.0),
+             ("light-on-a-dark-photo", "light", "night.png", 1.0), ("letters-200", "light", "night.png", 2.0))
+# And what else is looked for in some of them: one that repeats, one of more days, one that is going on.
+EVENTS_TOO = {"light": ("tennis", "oggi"), "dark": ("ferie",), "monokai": ("tennis",), "light-on-a-dark-photo": ("ferie",), "letters-200": ("tennis",)}
+
+
+def events_themes():
+    """Pictures, to be looked at: the card of an event with the keyboard, which marks it for Go, and without; the events of tomorrow
+    under its name, a card and a row; in some, the card of one that repeats, of one of more days, of one that is going on. On a light,
+    a dark and a white ground, in Monokai, with the light theme over a dark photo, and there with letters twice as large."""
+    put_photos()
+    first, larger = settings(), "settings put system font_scale {}"
+    try:
+        for name, id, behind, letters in EVENTS_ON:
+            if letters > 1:
+                adb("shell", larger.format(letters))
+                time.sleep(3)
+            start_with({**first, "theme": id, "photo": behind})
+            look_for("dentista", IN_EVENTS, within=30, read=False)
+            field = find("dentista")
+            on_screen(lambda: event_said(DENTIST), 20)
+            picture(f"events-themes-{name}-typed")
+            begin_to_scroll(field)
+            picture(f"events-themes-{name}-card")
+            for typed in ("domani", *EVENTS_TOO.get(name, ())):
+                look_for(typed, within=30)
+                on_screen(lambda: find(IN_EVENTS) or said_as(r"(Oggi|Domani) · .+"), 20)
+                picture(f"events-themes-{name}-{typed}")
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        home()
+
+
 # The things of a house, that another app has and gives to the search (docs/SOURCES.md): in the emulator it is the friend, once
 # it is opened to be like one with a house. It writes in the log each time that somebody asks it for something. Beside it
 # there may be the same app twice more, as the two that myGlass must not believe, with a key of their own: one that nobody
@@ -14211,6 +14619,8 @@ REAL_PUT = "the widgets of the real apps are put on the Home", real_put
 A_FRIEND = "the friend is installed, and tells Android about its conversations", a_friend
 A_HOUSE = "the friend is installed with a house, which is on", a_house
 A_PLAYER = "the friend is installed, to play something", lambda: put_app(FRIEND, "the friend")
+A_MAP = "the friend is installed, as the only map of the phone", lambda: put_app(FRIEND, "the friend")
+AN_AGENDA = "the calendar has some events, and the search is allowed to look there, and does", an_agenda
 A_BROWSER = "a real browser is downloaded, put on the phone, and opened on a page that this machine gives it", a_browser
 A_SPACE = "a private space is made from the shell, with the clock of the emulator in it, and started", a_space
 COLLECTED = "the list of the apps is in collections, with the four apps opened more in the first", collected
@@ -14427,6 +14837,24 @@ STEPS = [
     ("playing-keeps", "one cover is kept, no larger than it is shown", playing_keeps),
     # The last one: it is about all that has played before it.
     ("playing-quiet", "nothing of what has played is in what myGlass wrote in the log, nor in its files", playing_quiet),
+    # The events of the calendar, which the search reads only for who allows it: a new phone does not.
+    group("events", OPENED, A_MAP),
+    ("events-unasked", "on a new phone the events are off: nothing of the calendar is found, Android asks nothing, and myGlass does not read it, not even when it starts; for the words of a day they are offered first", events_unasked),
+    ("events-asked", "turned on from the page, Android asks: after a no the page says so, nothing is read, and nothing is asked again until the row of the results is touched; after a yes the events of tomorrow are under its name", events_asked),
+    ("events-card", "the first event found is a card, with its day, its hours and its place, and the one that is over a row under Mostra altri", events_card),
+    ("events-map", "the arrow beside the place of the card opens the map of the phone there", events_map),
+    ("events-open", "a touch opens one that repeats in the calendar of the phone, on the day that its card says; Go opens the first that was found", events_open),
+    ("events-change", "an event that changes in the calendar while it is found changes on the screen, with nothing typed", events_change),
+    ("events-off", "turned off with the calendar still allowed, nothing is found, and the calendar is not read when myGlass starts, nor while somebody types, nor when it changes", events_off),
+    # The last one: it is about all that was typed and found before it.
+    ("events-quiet", "nothing of the events is in what myGlass wrote in the log, nor in its files", events_quiet),
+    group("events-more", OPENED, AN_AGENDA),
+    ("events-many", "with more than 2,000 times of events the apps are found for their letters, and the log says how long the calendar took", events_many),
+    ("events-long", "an event of 10,000 letters is a card like the others, and one with no title says so; myGlass is the same all the time", events_long),
+    ("events-taken-back", "Android takes the calendar back while events are found: myGlass is there again, finds the rest, offers to look there, and says that it is not allowed; allowed again, it finds them", events_taken_back),
+    ("events-more-quiet", "nor is anything of the events there after thousands of them, a long one, and the calendar taken back", events_quiet),
+    group("events-seen", OPENED, A_MAP, AN_AGENDA),
+    ("events-themes", "pictures of the card and the rows of the events, light, dark, on white panels, in Monokai and over a dark photo, there with letters twice as large too", events_themes),
     # What the apps ask to have on the Home, in three groups: in one they would take longer than a group is meant to.
     group("pins", OPENED),
     ("pin-asked", "an app asks for a place on the Home, and a panel comes up over it; Annulla, Back, a touch outside and the Home button leave nothing", pin_asked),
