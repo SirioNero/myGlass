@@ -90,6 +90,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.dismiss
 import androidx.compose.ui.semantics.hideFromAccessibility
@@ -285,7 +286,8 @@ fun Library(
         }
     }
 
-    Box(
+    BehindCollection(
+        opening,
         Modifier
             .fillMaxSize()
             .underPages(searching, away)
@@ -378,6 +380,15 @@ fun Library(
     KeyboardLeaves(grid.interactionSource)
     // They leave with the list, and not once it is gone: by then the Home is back, and they would be over it.
     SearchPages(searching, there = { sheet.wanted })
+}
+
+/**
+ * The field and all that is under it, which a screen reader doesn't find while there is a collection open over it. It is said on
+ * a box of its own, so that only this is composed again when it changes, and nothing under a finger does.
+ */
+@Composable
+private fun BehindCollection(opening: Opening, modifier: Modifier, content: @Composable BoxScope.() -> Unit) {
+    Box(Modifier.fillMaxSize().then(if (opening.wanted) Modifier.clearAndSetSemantics { } else Modifier)) { Box(modifier, content = content) }
 }
 
 /** The way back, while it [goes] from A to Z to the collections: taken before the Home's, which would close the list. */
