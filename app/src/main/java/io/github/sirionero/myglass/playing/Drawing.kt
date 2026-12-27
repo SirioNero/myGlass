@@ -109,7 +109,7 @@ private fun DrawScope.drawFace(face: Turn<Face>, layout: PlayingLayout, inks: In
                 }
             }
             Art.Note -> {
-                val box = square(layout.note)
+                val box = square(layout.note(one.alone))
                 val times = box.width / 24f
                 withTransform({
                     translate(box.left, box.top)

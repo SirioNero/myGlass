@@ -160,7 +160,7 @@
     <string name="find_allow_notices">Allow it on Android’s page: myGlass only reads them</string>
     <string name="find_stuck">Android does not allow it yet: tap to see what you can do</string>
     <string name="find_no_offer">Don’t offer it again</string>
-    <string name="notices_label">Messages in the search</string>
+    <string name="notices_label">Messages in the search, and what is playing</string>
     <string name="find_also_house">Search the house too</string>
     <string name="find_allow_app">Allow it in %1$s</string>
     <string name="house_confirm">Confirm</string>
@@ -460,7 +460,7 @@
     <!-- What plays, on the Home. -->
     <string name="playing">Now playing</string>
     <string name="playing_nothing">Nothing playing</string>
-    <string name="playing_refused">Android does not allow it yet: touch to ask.</string>
+    <string name="playing_refused">Android does not allow it yet: touch to\u00A0ask.</string>
     <string name="playing_said">Now playing: %1$s</string>
     <string name="playing_said_paused">Now playing: %1$s. Paused</string>
     <string name="playing_play">Play</string>

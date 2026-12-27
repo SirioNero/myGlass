@@ -65,6 +65,11 @@
     Se ha tolto l'accesso la fonte è spenta finché `Sources.look` non guarda di nuovo: lo fa a ogni ritorno sullo schermo,
     anche dalla pagina di Android dove lo si ridà, e quando le notifiche ricominciano con myGlass davanti. Lì la ricerca si
     rifà come per una fonte appena accesa: le righe vanno al loro posto, e quello che c'è sotto scende.
+  - L'accesso alle notifiche serve anche al widget «In riproduzione» (`widget.md`), che non ne vuole nessuna: ad Android basta che
+    sia dato per dire quali app suonano, e l'ascoltatore non deve essere collegato (`MediaSessionService` di Android 15, letto; visto
+    nell'emulatore anche con la 17). Per questo il widget **non** ha un valore in `Use`: dato l'accesso per lui le notifiche non
+    arrivano (`playing-allowed`), e "Tra le notifiche" resta spenta; spenta quella, il widget continua. Chi vuole cosa lo guarda
+    `NoticesTest`. Sotto myGlass la pagina di Android dice tutti e due (`notices_label`).
   - Un tocco su una riga delle notifiche apre la conversazione, se Android la conosce; se no quello che aprirebbe la
     notifica: è l'unico `PendingIntent` di un'altra app che myGlass manda (`Notices.open`), e come si chiede cambia con la
     versione di Android (`startMode`); se nemmeno quello, l'app.

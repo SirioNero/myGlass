@@ -820,9 +820,10 @@ web() {
 plays() { show --es app com.android.deskclock --es plays "$@"; }
 # The first page with these widgets of what plays, each as column,row,width,height, and the apps that were there under them.
 # With the name of a file of those of myGlass before it, a tile has that widget; with "inside", one of a clock over what plays.
+# With ground=glass each has its pane, also where what is behind it asks for none.
 players() {
   python3 -c '
-import json, sys
+import json, os, sys
 home, tiles, taken = json.loads(sys.argv[1])["home"], [], set()
 def widget(name): return json.load(open(f"app/src/main/assets/widgets/{name}.json"))
 for at, tile in enumerate(sys.argv[2:]):
@@ -832,6 +833,7 @@ for at, tile in enumerate(sys.argv[2:]):
     if name == "inside":
         time = {"kind": "text", "text": "{time}", "size": 0.36, "weight": 300, "x": 0.04, "y": 0.04, "w": 0.92, "h": 0.4}
         one = {"name": {"en": "Two things", "it": "Due cose"}, "w": w, "h": h, "parts": [time, one["parts"][0] | {"y": 0.55, "h": 0.45}]}
+    if os.environ.get("ground"): one["base"] = one.get("base", {}) | {"ground": os.environ["ground"]}
     tiles.append({"id": f"player-{at}", "widget": one, "col": col, "row": row, "w": w, "h": h})
     taken |= {(col + right, row + down) for right in range(w) for down in range(h)}
 free = [(col, row) for row in range(6) for col in range(4) if (col, row) not in taken]
@@ -840,12 +842,17 @@ tiles += [{"id": f"app-{at}", "app": app, "col": col, "row": row} for at, (app, 
 print(json.dumps({"home": home | {"tiles": tiles}}))' "$@"
 }
 playing() {
-  local first theme state name with try
+  # The last two words of it stay on one line, with a space that doesn't break.
+  local first theme state name with try refused=$'In riproduzione. Android non lo permette ancora: tocca per\u00a0chiederlo.'
   first=$(adb shell cat $settings)
   one_photo
   python3 .github/photo.py day > day.png
   adb shell "run-as $app sh -c 'cat > files/photos/day.png'" < day.png
-  # The Home that it was drawn on: over that photo first, then in each theme, and over a photo that is not like its theme.
+  # The Home that it was drawn on: with each on its pane as it was drawn, then as myGlass does by itself, over that photo, in each
+  # theme, and over a photo that is not like its theme.
+  chosen "$(ground=glass players "$first" 0,0,4,2 0,2,2,2 3-date:2,2,2,2 0,4,4,1)"
+  chosen '{"photos": {"light": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}'
+  plays song --es theme light; shot playing-panes 4
   chosen "$(players "$first" 0,0,4,2 0,2,2,2 3-date:2,2,2,2 0,4,4,1)"
   while read -r -u 3 name theme with; do
     chosen "$with"
@@ -864,7 +871,7 @@ PHOTOS
   chosen '{"photos": {"light": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}'
   for state in song waits bare radio nothing silent refused; do plays $state --es theme light; shot playing-says-$state 3; done
   # A touch on it when it is not allowed: the question, and the same after Android's page was left with nothing done.
-  ui tap "In riproduzione. Android non lo permette ancora: tocca per chiederlo."; shot playing-question 2
+  ui tap "$refused"; shot playing-question 2
   ui tap Continua; sleep 6; adb shell input keyevent KEYCODE_BACK; sleep 2
   ui has Apri > /dev/null || { adb shell input keyevent KEYCODE_BACK; sleep 2; }
   shot playing-question-again 2
@@ -872,9 +879,9 @@ PHOTOS
   # Words that are longer than their place, and some that are read from the right.
   plays song --es theme light --es title "'Concerto numero quattordici per pianoforte e orchestra, secondo movimento: adagio molto e cantabile'" --es artist "'Orchestra filarmonica del teatro grande, diretta da nessuno'"; shot playing-long 3
   plays song --es theme light --es title "'ضوء مضاء حتى وقت متأخر'" --es artist "'رباعي المخمل'"; shot playing-arabic 3
-  # One song and then another, ten times slower than it is.
-  adb shell settings put global animator_duration_scale 10
-  plays song --es theme light; sleep 5
+  # One song and then another, forty times slower than it is.
+  adb shell settings put global animator_duration_scale 40
+  plays song --es theme light; sleep 12
   plays bare --es title "Sotto" --es artist "Nessuno"
   for try in 1 2 3 4; do adb exec-out screencap -p > $out/playing-turns-$try.png; done
   adb shell settings put global animator_duration_scale 1
@@ -889,7 +896,7 @@ PHOTOS
   chosen "$(players "$first" 0,0,4,2 0,2,2,2 3-date:2,2,2,2 0,4,4,1)"
   adb shell "settings put system font_scale 2.0; wm density 540"; sleep 3
   for state in song refused; do plays $state --es theme dark; shot playing-large-$state 4; done
-  ui tap "In riproduzione. Android non lo permette ancora: tocca per chiederlo."; shot playing-large-question 2
+  ui tap "$refused"; shot playing-large-question 2
   adb shell input keyevent KEYCODE_HOME; sleep 1
   adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
   # Its place in the page of the widgets, and in the editor.

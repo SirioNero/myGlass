@@ -69,11 +69,25 @@ theme, made to be written on.
 | `month` | The month, with today marked | `weight` |
 | `app` | An app's icon | `app` |
 | `photo` | A picture | chosen on the phone: it never leaves with the widget |
+| `playing` | What plays on the phone: its cover, its title and who plays it, with the keys | |
 | `shape`, `pane` | A plain shape; a pane of glass | |
 
 All of them take `colour` (`ink`, `accent`, `p1`–`p9` from the theme, or `#RRGGBB`), `alpha`, `thick` (thickness
 or rounding, 0 to 1) and `tap`: `alarms`, `calendar`, `torch`, `app:<key>` or `url:<address>` (web, mail, phone
 and map addresses only).
+
+**What plays** lays itself out in its box, as a month does, and what it writes never gets smaller: a long title takes one more
+line, or ends with dots. In four cells by two there are the cover, the name of the app, the title, who plays it and three keys;
+in two by two the cover with a key beside it, and the words under them; in one row the cover, the words and a key or two, as
+many as there is room for; in one cell the cover alone. In a widget with other parts it is the size of its box that counts:
+at least 120 dp by 36 for words and a key, and 100 high for more than a row. Whatever its box is, it is laid out 16 dp from the
+edge of a pane, and 8 dp from where the widget ends when there is none: so a widget with nothing else gives it the whole box.
+Its `colour` is that of the name of the app, and all the rest is in that of the text; `thick` and `tap` say nothing to it: a
+finger on a key asks the app for that, and beside the keys it opens the app. A file says nothing of what plays, and myGlass
+saves nothing of it. It asks Android only while the Home is in view, and for that Android wants the access to the
+notifications: myGlass asks for it when such a widget gets on the Home, and reads no notification for it. A version before
+0.8.0 that finds this part in what it has saved leaves it out, and keeps the rest of the widget and of the Home; it does not
+take a file with one in it, a widget that somebody shares or a copy of everything, and says so.
 
 **Placeholders**: `{time}` `{hour}` `{minute}` `{second}` `{weekday}` `{day}` `{month}` `{year}` `{date}` `{week}`
 `{battery}` `{alarm}` `{storage}` `{until:12-25}` (days to a date, every year) or `{until:2027-06-01}` (once).

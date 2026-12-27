@@ -871,8 +871,10 @@ private fun TileLook(
             }
             val place = Modifier.size(size).padding(WIDGET_ROOM)
             Spacer(place.graphicsLayer { }.thread(tile.round, state.editing && !framed && stand?.paned(spec.base) == false))
+            // In the finger that carries it, it has another sight of what plays, and of the events.
+            val plays = sight ?: if (spec.playing().isNotEmpty()) rememberSight() else null
             val agenda = calendar ?: if (spec.agenda().isNotEmpty()) rememberAgenda() else null
-            WidgetView(spec, live, place.then(coming), stand ?: Stand.before(spec.base, tile.panel), playing = sight ?: rememberSight(), agenda = agenda)
+            WidgetView(spec, live, place.then(coming), stand ?: Stand.before(spec.base, tile.panel), playing = plays, agenda = agenda)
         }
         tile.guest != null -> GuestLook(tile.guest, Modifier.size(size).padding(WIDGET_ROOM))
         entry != null || look != null -> {

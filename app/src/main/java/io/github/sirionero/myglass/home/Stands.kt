@@ -165,19 +165,26 @@ internal suspend fun standing(
             val inner = box.deflate(with(density) { base.inset(framed = true).dp.toPx() })
             // Behind each piece of what plays, where it is without a pane, and with one.
             val playing = { at: Int ->
-                fun behind(box: Rect, stand: Stand): Pair<Laid, (Rect?) -> Rect?> = with(density) {
+                fun behind(box: Rect, stand: Stand): Pair<Laid, (Rect) -> Rect> = with(density) {
                     val laid = base.playing(spec.parts[at], Size(box.width.toDp().value, box.height.toDp().value), stand, fontScale)
-                    laid to { piece -> piece?.translate(laid.at)?.let { Rect(box.left + it.left.dp.toPx(), box.top + it.top.dp.toPx(), box.left + it.right.dp.toPx(), box.top + it.bottom.dp.toPx()) } }
+                    laid to { piece -> piece.translate(laid.at).let { Rect(box.left + it.left.dp.toPx(), box.top + it.top.dp.toPx(), box.left + it.right.dp.toPx(), box.top + it.bottom.dp.toPx()) } }
                 }
                 val (bare, onScreen) = behind(box, Stand(bare = true))
                 val (framed, onPane) = behind(inner, if (base.inset(framed = true) > 0f) Stand(came = true) else Stand())
                 val here = bare.layout.grounds()
                 val there = framed.layout.grounds()
-                fun seen(here: Rect?, there: Rect?, body: Float): Seen? {
-                    val sharp = onScreen(here) ?: return null
-                    return Seen(lights(backdrop.seenUnder(sharp), SPECKS), lights(backdrop.softUnder(onPane(there) ?: sharp)), body * bare.layout.letters)
+                fun List<Rect>.all(lights: (Rect) -> ClosedFloatingPointRange<Float>) =
+                    map(lights).reduceOrNull { a, b -> min(a.start, b.start)..max(a.endInclusive, b.endInclusive) }
+                fun seen(here: List<Rect>, there: List<Rect>, body: Float): Seen? {
+                    val sharp = here.map(onScreen)
+                    val under = sharp.all { lights(backdrop.seenUnder(it), SPECKS) } ?: return null
+                    return Seen(under, checkNotNull(there.map(onPane).ifEmpty { sharp }.all { lights(backdrop.softUnder(it)) }), body * bare.layout.letters)
                 }
-                Pieces(seen(here.words, there.words, PlayingLayout.SMALL), seen(here.label, there.label, PlayingLayout.LABEL), seen(here.keys, there.keys, 0f))
+                Pieces(
+                    seen(here.words, there.words, PlayingLayout.SMALL),
+                    seen(listOfNotNull(here.label), listOfNotNull(there.label), PlayingLayout.LABEL),
+                    seen(here.signs, there.signs, 0f),
+                )
             }
             // The same for the events, and the colour behind the lines of the calendars: as it is seen there, and under a pane.
             val agenda = { at: Int ->

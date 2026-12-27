@@ -44,9 +44,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** What is in the place of the cover, and its picture. For an icon also the [key] of its app, which says in which ink it is where the theme gives it one. */
+/**
+ * What is in the place of the cover, and its picture. For an icon also the [key] of its app, which says in which ink it is where the
+ * theme gives it one; and for a note whether it is [alone], with no key beside it.
+ */
 @Immutable
-internal data class Face(val art: Art, val picture: ImageBitmap? = null, val key: String? = null)
+internal data class Face(val art: Art, val picture: ImageBitmap? = null, val key: String? = null, val alone: Boolean = false)
 
 /** What is written, and what there is beside it: that says where it lies. */
 @Immutable
@@ -166,7 +169,7 @@ internal fun Sight.Follow(side: (Density) -> Int) {
     val icon = icon(app.takeIf { cover == null })
     val seen = when {
         cover != null -> Face(Art.Cover, cover)
-        app == null -> Face(Art.Note)
+        app == null -> Face(Art.Note, alone = known.which == Keys.None)
         // Until it is drawn there is what there was.
         icon == null -> null
         else -> Face(Art.Icon, icon, app.key)
