@@ -97,6 +97,47 @@
     `--es artist` (`invented`): da lì in poi Android non è più ascoltato.
   - Una versione prima della 0.8.0 che trova la parte in `settings.json` la lascia e tiene il resto; un file che la contiene, una copia
     di tutto o un widget condiviso, non lo prende, e dice che viene da una versione più nuova.
+- «Agenda» è una parte sola, `agenda`, che si impagina da sé come «In riproduzione» (il widget di serie è `11-agenda.json`, 4×2,
+  `auto`; il pezzo 4 di `design-0.8.md`). `widget/Agenda.kt` (pura, con test, `AgendaTest`) dice cosa si elenca, come si dice e
+  dove sta ogni cosa (`AgendaLayout`, in dp); `AgendaSource.kt` (`Agendas`) è il solo che chiede al calendario, con lo stesso
+  `PhoneCalendar` della ricerca (`impegni.md`); `AgendaPart.kt` lo disegna e dice dove stanno i suoi segni.
+  - **Di un impegno niente va nel log, su disco, in una copia né a un'altra app.** Si tiene in memoria quello che si mostra, al
+    più 24 (`AGENDA_MOST`). Lo guardano `AgendaTest` nei sorgenti e `agenda-quiet` nella Preview.
+  - **Si legge solo mentre qualcuno guarda `Agendas.now`**, cioè con la Home in vista, e lontano dal main thread: alla prima
+    occhiata, quando il calendario cambia (letto una volta, dopo 400 ms di calma), al prossimo inizio o fine di quello che si
+    mostra (`nextChange`), a mezzanotte, quando cambiano ora o fuso, dopo un sì e tornando sullo schermo dove non era permesso
+    (`back`: Android non dice a nessuno che il permesso è arrivato). Mai ogni minuto. Con la Home fuori vista si stacca da tutto,
+    anche dal calendario (`agenda-still`). Quello che non si legge non cancella quello che c'era.
+  - Si elenca da adesso fino alla fine del settimo giorno (`AGENDA_DAYS`): quello in corso e quello che viene, per ora d'inizio, e
+    di tutto il giorno prima degli altri dello stesso giorno (`byTime`), ognuno sotto il giorno in cui comincia, o sotto oggi se è
+    cominciato prima (`listed`). Oggi non ha una riga, gli altri giorni sì («DOMANI», «VENERDÌ 25»). Uno che si ripete c'è ogni
+    volta, non una come nella ricerca (`once`). Sotto il titolo «12:30 – 13:00», «Tutto il giorno», «Fino alle 10:15» mentre va,
+    «Dalle 22:00» se finisce un altro giorno, «Fino a venerdì 25» per uno di più giorni (`inAgenda`): le parole sono quelle della
+    ricerca (`Words`), e per questo il giorno ha il suo numero anche dove il disegno non l'aveva.
+  - Quattro forme (`AgendaLayout.Form`): larga, da 202 dp (oggi a sinistra in una colonna di 100, col numero grande, gli impegni a
+    destra), stretta (due celle: «MERCOLEDÌ 23» in cima e gli impegni sotto), striscia (meno di 100 dp di altezza: il primo
+    impegno, col giorno accanto se non è oggi), giorno (una cella di larghezza: solo oggi, il numero grande quanto ci sta).
+    Righe di 37 dp ogni 48, la riga di un giorno 26, la linea 3×33 dp a 2 dalla cima della riga. Ci stanno le righe che stanno,
+    con mezzo dp di tolleranza (`SPILLS`), e un giorno non è mai l'ultima. Senza lastra lettere, righe e passo sono più grandi di
+    215/183, come nelle altre parti: un 4×2 nudo ha posto per tre impegni, o due e un giorno. Le misure dicono le stesse cose a
+    chi disegna, a chi chiede dove è un dito (`at`) e a chi guarda lo sfondo (`grounds`); `agenda_taps` in
+    `.github/preview-release.py` tocca in punti presi da loro.
+  - La linea ha il colore del calendario passato da `standingOut` 3:1 (`line`) contro quello che ha davvero dietro: la media dello
+    sfondo sotto la colonna delle linee, nitido senza lastra, sfocato col vetro (`home/Stands.kt`; sono due segni `Aside` dopo
+    quelli di tutte le parti e di «In riproduzione», `AGENDA_MARKS`). Si calcola una volta per colore e fondo, mai per fotogramma.
+    Titoli, ore e giorni sono nella tinta del testo; oggi nel colore della parte, l'accento, come l'etichetta di «In riproduzione».
+  - Senza permesso: il segno del calendario (lo stesso della ricerca, `Mark.Calendar`), «Agenda» e «Android non lo permette ancora:
+    tocca per chiederlo.». Si chiede quando il widget arriva sulla Home, dalla pagina Widget o dall'editor (`MainActivity.asks`), e
+    a un tocco (`HomeState.dating`, `AllowCalendar`): prima la nostra domanda, poi Android. Mai da soli, mai all'avvio. **Un sì vale
+    anche per la ricerca** (`Search.calendarGiven`). Dopo due no Android non chiede più: allora si apre la sua pagina per myGlass.
+    Quando lo toglie chiude myGlass, che riparte con la Home com'era (`agenda-taken-back`).
+  - Un tocco su un impegno, nella sua riga o in metà dello spazio accanto, lo apre nel calendario, quella volta (`Taps.event`);
+    altrove si apre il calendario. Nessuno dei due conta tra le app aperte di più. TalkBack legge oggi e una frase per ogni impegno
+    che si vede, col giorno prima del primo di ogni giorno (`told`), e ogni impegno è un'azione «Apri …».
+  - Nella pagina Widget e nell'editor ci sono tre impegni inventati (`sampleAgenda`), mai quelli veri. Il debug legge il calendario
+    dell'emulatore, dove la Preview mette quelli del disegno (`events_are` in `preview.sh`); `--es agenda sample|nothing|refused`
+    li inventa, e da lì il calendario non si legge più.
+  - Come «In riproduzione», una versione prima della 0.8.0 che trova la parte in `settings.json` la lascia e tiene il resto.
 - Widget delle altre app: myGlass è un `AppWidgetHost`, come ogni Home e senza permessi in più. `guest/Guests.kt` è
   il solo punto che parla con Android di loro. Un host per processo, anche con due `MainActivity`, e una vista sola
   per ogni widget, che va alla Home tornata sullo schermo; Android manda gli aggiornamenti solo mentre una Home è in
