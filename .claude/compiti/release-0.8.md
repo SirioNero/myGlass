@@ -82,6 +82,9 @@ Trovati dopo, e affidati a `feature/polish-menus` (alle 18:35 UTC, nato dalla ca
 14. **Lo spazio privato sotto le raccolte**: le sue app sulle stesse x delle icone delle raccolte (`SpaceRows.kt` con `ShelfFit`): la seconda e la terza colonna sono 14 dp fuori riga.
 15. **La casa al 200%**: dove il tasto va già sotto, stanza e stato di una cosa su due righe («Cantina · Non disponi…», `WhereAndHow` in `HouseRow.kt`); il riassunto di una stanza
     una parte per riga, senza un puntino in fondo (`HouseBoard.kt`).
+16. **L'elenco che resta quando non deve** (va con il 9, stesso codice): schermo spento o chiamata mentre Android chiede il blocco dello spazio privato (`difetti.md`). In
+    `HomeScreen.kt`, quando la Home si ferma: resta solo se lo schermo è acceso (`PowerManager.isInteractive`); e `Unlocking` ricorda da quanto la Home è via (`elapsedRealtime`):
+    dopo un minuto si torna alla Home. I casi in `UnlockingTest`.
 
 ## Regole che valgono per tutti
 
