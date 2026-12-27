@@ -1763,7 +1763,9 @@ Difetti noti:
       campo; scritto `https://example.org/?q=%s` lettera per lettera, Fatto, si salva in `search.json`, la pagina e la riga
       dicono example.org, e un tocco apre il browser su quell'indirizzo, visto nella riga START di Android; nel frattempo
       nessun byte per myGlass; svuotato, il campo lo toglie). Dove Wikipedia non risponde all'emulatore, o non ha niente, è
-      `not seen` e non `FAIL`.
+      `not seen` e non `FAIL`. Provato il 27 dicembre 2026 (b7e604de) con Android 15 e 17, `search web browser`: 23 `ok` su
+      23 in tutte e due; `web-quiet` 0 byte; Cromite 153 riceve le parole dal suo `IntentDispatcher` e mostra il suo foglio
+      con la ricerca nel motore che ha (Ecosia su Android 15, Brave Search su 17).
     - `focus`, la ricerca in focus: `focus-open` (toccando "Cerca", anche due volte in fretta, o appena la Home è di
       nuovo lì dopo un arresto forzato, e tirando giù: campo, tastiera, "Più usate" e nessun'altra app; un'app trovata
       sta sopra tutto il resto; la X cancella e la tastiera torna; una tirata corta lascia la Home com'era, senza
