@@ -79,6 +79,9 @@ class BackupTest {
 
     private val looks = Choices(quiet = setOf("People"), store = "org.fdroid.fdroid").with(Group.Files, true).with(Group.Web, false)
 
+    /** The same with the address of a search engine, which came with the 0.7.0: Saved.kt has it in the copies from that one on. */
+    private val engine = looks.copy(engine = "https://searx.example.org/search?q=%s")
+
     @Before
     fun photos() {
         for ((at, name) in listOf("a.webp", "b.webp", "c.webp", "other.webp").withIndex()) File(phone, name).writeBytes(Random(at).nextBytes(40_000 + at))
@@ -119,7 +122,6 @@ class BackupTest {
 
     @Test
     fun `the search engine written by hand goes in the copy with the rest`() {
-        val engine = looks.copy(engine = "https://searx.example.org/search?q=%s")
         val file = ByteArrayOutputStream().also { writeBackup(it, all, engine, 300, "0.3.0", made, "0") { name -> File(phone, name) } }.toByteArray()
         assertTrue(Regex("\"engine\": *\"https://searx\\.example\\.org/search\\?q=%s\"").containsMatchIn(file.entries().getValue("search.json").decodeToString()))
         assertEquals(engine, read(file).search)
@@ -172,7 +174,7 @@ class BackupTest {
             val copy = read(file, BuildConfig.VERSION_CODE)
             val saved = readSettings(published().getValue(version)).settings
             assertEquals(version, saved, copy.settings)
-            assertEquals(version, looks, copy.search)
+            assertEquals(version, if (version in setOf("0.4.0", "0.5.0", "0.6.0")) looks else engine, copy.search)
             assertEquals(version, made to "0", copy.made to copy.profile)
             // On a phone that has all of it: the apps of the two profiles, the widgets, and what the apps had put on the Home.
             val (pins, apps) = saved.home.apps.partition(::isPin)

@@ -127,7 +127,8 @@ class PlayingLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
             Form.Strip -> words(keys(which).size)
             else -> wide - left
         }
-        return if (room < WORDS_LEAST) null else left..left + room
+        if (room < WORDS_LEAST) return null
+        return left..left + room + if (form == Form.Strip && which == Keys.Play) NEARER else 0f
     }
 
     /**
@@ -239,6 +240,9 @@ class PlayingLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
 
         /** And with less than this there are none: two or three letters and the dots are not a title. */
         private const val WORDS_LEAST = 72f
+
+        /** Without a song they may go so much nearer to the one key that there is: so «riproduzione» is whole in three cells, right on the wallpaper. */
+        private const val NEARER = 8f
 
         /** How much of a key a finger has: it is on each side of the middle of its sign. */
         const val FINGER = 48f

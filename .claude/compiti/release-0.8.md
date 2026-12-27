@@ -82,13 +82,24 @@ Trovati dopo, e affidati a `feature/polish-menus` (alle 18:35 UTC, nato dalla ca
 14. **Lo spazio privato sotto le raccolte**: le sue app sulle stesse x delle icone delle raccolte (`SpaceRows.kt` con `ShelfFit`): la seconda e la terza colonna sono 14 dp fuori riga.
 15. **La casa al 200%**: dove il tasto va già sotto, stanza e stato di una cosa su due righe («Cantina · Non disponi…», `WhereAndHow` in `HouseRow.kt`); il riassunto di una stanza
     una parte per riga, senza un puntino in fondo (`HouseBoard.kt`).
-16. **L'elenco che resta quando non deve** (va con il 9, stesso codice): schermo spento o chiamata mentre Android chiede il blocco dello spazio privato (`difetti.md`). In
-    `HomeScreen.kt`, quando la Home si ferma: resta solo se lo schermo è acceso (`PowerManager.isInteractive`); e `Unlocking` ricorda da quanto la Home è via (`elapsedRealtime`):
-    dopo un minuto si torna alla Home. E la domanda si dimentica se `openSpace()` non parte (`SpaceRows.kt`, dove `waits` torna falso). I casi in `UnlockingTest`.
-    Con una tastiera attaccata al telefono, dopo il PIN Android dà il cursore al campo dell'elenco, e la A–Z prende il posto delle raccolte: da decidere se tenerlo così.
-17. **Prove, dall'ultima corsa intera della 0.7.0 con Android 15**: il gruppo `messages` ha preso 905 s (ne ha 720 di posto: `notes` e `sms` vanno alleggeriti o divisi);
-    `collection-closes` non l'ha mai visto nessuna corsa (nessuna app della raccolta aperta sta sopra una dell'elenco: va scelta un'altra raccolta o un altro posto);
-    `keep_log` tiene le righe di `AccessibilityNodeInfoDumper`, che non è myGlass e ripete le parole che sono sullo schermo: si scartano, perché quel log va su un ramo pubblico.
+16. **L'elenco che resta quando non deve**: schermo spento o chiamata mentre Android chiede il blocco dello spazio privato (`difetti.md`). `polish-apps` ha già fatto metà: la domanda
+    si scrive in `Apps.openSpace()` e si dimentica se Android non la prende. Resta, in `HomeScreen.kt` quando la Home si ferma: l'elenco resta solo se lo schermo è acceso
+    (`PowerManager.isInteractive`); e `Unlocking` ricorda da quanto la Home è via (`elapsedRealtime`): dopo un minuto si torna alla Home. I casi in `UnlockingTest`.
+    Con una tastiera attaccata al telefono, dopo il PIN Android dà il cursore al campo dell'elenco, e la A–Z prende il posto delle raccolte: si tiene così.
+17. **Prove**: il gruppo `messages` con Android 15 prende 905 s (ne ha 720 di posto: `notes` e `sms` vanno alleggeriti o divisi); `keep_log` tiene le righe di
+    `AccessibilityNodeInfoDumper`, che non è myGlass e ripete le parole che sono sullo schermo: si scartano, perché quel log va su un ramo pubblico. Da chi ha riletto `space-pin`: con lo
+    schermo che non si legge è «not seen», non un errore; se il telefono non riparte si deve leggere quello, e non «the PIN does not go away». In `Beside.kt` i commenti di prima (il
+    menu si misura dal bordo di quello che si tiene, non dalla fine del nome), e `BesideTest` coi valori che `MenuCard` passa davvero: è di `polish-menus`.
+
+18. **Visti dal coordinatore sulle foto delle squadre** (27 dicembre, 20:15), da fare nell'ultimo giro se chi rilegge non li ha già dati alla sua squadra:
+    - Aspetto, «Su tutto il telefono», al 200%: accanto a «Imposta» le parole stanno in una colonna di 80 dp, sei righe col punto da solo sull'ultima. Il tasto va sotto, come nella casa (`HouseRow`).
+    - Benvenuto, Scuro: nella scheda batteria e data hanno la lastra, nella Home che nasce da lei no: la scelta si fa sullo sfondo letto piccolo come la scheda (`sketchStands`), e in un caso al limite dà l'altra risposta.
+    - Pagina «Ricerca», «Dentro le app di musica»: c'è «Bluetooth» (un servizio di Android senza icona): solo le app che si possono aprire. E la stessa frase di quattro righe sotto ogni app: una volta sola, sotto il titolo; sotto il
+      nome solo quello che è suo («Non si lascia cercare», «Era accesa nella copia: riaccendila qui»).
+    - Ricerca, appena detto di sì agli impegni: la giornata chiesta arriva in fondo a tutto (foto di 5d9400e). Quello che arriva mentre nessuno vede le righe deve andare al suo posto (`Groups.kt`).
+
+Le **corse intere** si fanno una volta sola, sull'unione: il 27 dicembre alle 19:37 erano 86 i gruppi in fila per 20 macchine, quasi tutti ripetuti da un ramo all'altro. Una squadra
+lancia i suoi gruppi e quelli che la sua modifica può rompere.
 
 ## Regole che valgono per tutti
 
