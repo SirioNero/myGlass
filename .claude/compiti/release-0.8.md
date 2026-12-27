@@ -82,13 +82,17 @@ Trovati dopo, e affidati a `feature/polish-menus` (alle 18:35 UTC, nato dalla ca
 14. **Lo spazio privato sotto le raccolte**: le sue app sulle stesse x delle icone delle raccolte (`SpaceRows.kt` con `ShelfFit`): la seconda e la terza colonna sono 14 dp fuori riga.
 15. **La casa al 200%**: dove il tasto va già sotto, stanza e stato di una cosa su due righe («Cantina · Non disponi…», `WhereAndHow` in `HouseRow.kt`); il riassunto di una stanza
     una parte per riga, senza un puntino in fondo (`HouseBoard.kt`).
-16. **L'elenco che resta quando non deve** (va con il 9, stesso codice): schermo spento o chiamata mentre Android chiede il blocco dello spazio privato (`difetti.md`). In
-    `HomeScreen.kt`, quando la Home si ferma: resta solo se lo schermo è acceso (`PowerManager.isInteractive`); e `Unlocking` ricorda da quanto la Home è via (`elapsedRealtime`):
-    dopo un minuto si torna alla Home. E la domanda si dimentica se `openSpace()` non parte (`SpaceRows.kt`, dove `waits` torna falso). I casi in `UnlockingTest`.
-    Con una tastiera attaccata al telefono, dopo il PIN Android dà il cursore al campo dell'elenco, e la A–Z prende il posto delle raccolte: da decidere se tenerlo così.
-17. **Prove, dall'ultima corsa intera della 0.7.0 con Android 15**: il gruppo `messages` ha preso 905 s (ne ha 720 di posto: `notes` e `sms` vanno alleggeriti o divisi);
-    `collection-closes` non l'ha mai visto nessuna corsa (nessuna app della raccolta aperta sta sopra una dell'elenco: va scelta un'altra raccolta o un altro posto);
-    `keep_log` tiene le righe di `AccessibilityNodeInfoDumper`, che non è myGlass e ripete le parole che sono sullo schermo: si scartano, perché quel log va su un ramo pubblico.
+16. **L'elenco che resta quando non deve**: schermo spento o chiamata mentre Android chiede il blocco dello spazio privato (`difetti.md`). `polish-apps` ha già fatto metà: la domanda
+    si scrive in `Apps.openSpace()` e si dimentica se Android non la prende. Resta, in `HomeScreen.kt` quando la Home si ferma: l'elenco resta solo se lo schermo è acceso
+    (`PowerManager.isInteractive`); e `Unlocking` ricorda da quanto la Home è via (`elapsedRealtime`): dopo un minuto si torna alla Home. I casi in `UnlockingTest`.
+    Con una tastiera attaccata al telefono, dopo il PIN Android dà il cursore al campo dell'elenco, e la A–Z prende il posto delle raccolte: si tiene così.
+17. **Prove**: il gruppo `messages` con Android 15 prende 905 s (ne ha 720 di posto: `notes` e `sms` vanno alleggeriti o divisi); `keep_log` tiene le righe di
+    `AccessibilityNodeInfoDumper`, che non è myGlass e ripete le parole che sono sullo schermo: si scartano, perché quel log va su un ramo pubblico. Da chi ha riletto `space-pin`: con lo
+    schermo che non si legge è «not seen», non un errore; se il telefono non riparte si deve leggere quello, e non «the PIN does not go away». In `Beside.kt` i commenti di prima (il
+    menu si misura dal bordo di quello che si tiene, non dalla fine del nome), e `BesideTest` coi valori che `MenuCard` passa davvero: è di `polish-menus`.
+
+Le **corse intere** si fanno una volta sola, sull'unione: il 27 dicembre alle 19:37 erano 86 i gruppi in fila per 20 macchine, quasi tutti ripetuti da un ramo all'altro. Una squadra
+lancia i suoi gruppi e quelli che la sua modifica può rompere.
 
 ## Regole che valgono per tutti
 
