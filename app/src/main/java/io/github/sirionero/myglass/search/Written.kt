@@ -234,6 +234,8 @@ private val ARTICLES = setOf("il", "l", "lo", "the")
 private val DAY_LEADS = setOf("di", "del", "dell", "dal", "dall", "da", "per", "entro", "on", "by", "for", "from")
 private val NEXT = setOf("prossimo", "prossima", "next")
 private val THIS = setOf("questo", "questa", "this")
+/** What makes «il lunedì» one Monday: «il lunedì dopo», «il lunedì successivo». */
+private val ONE_DAY = setOf("dopo", "successivo", "seguente", "prima", "precedente", "prossimo", "prossima", "scorso", "scorsa")
 private val WEEK_WORDS = setOf("settimana", "week")
 
 /** What makes a day of the week a kind of day, and not one: «una domenica», «a Sunday». */
@@ -301,7 +303,7 @@ private val NAMES: Map<String, List<List<String>>> = listOf(
     "giving tuesday", "saturday night fever", "saturday night live", "friday night lights", "friday i m in love", "sunday bloody sunday",
     "lazy sunday", "martedi grasso", "giovedi grasso", "venerdi santo", "giovedi santo", "sabato santo", "domenica bestiale",
     "domani e un altro giorno", "tomorrow never dies", "tomorrow never knows", "stasera mi butto", "thank god it s friday",
-    "wednesday addams", "friday night funkin", "tuesday s gone", "h 24", "24/7", "7/7",
+    "wednesday addams", "friday night funkin", "tuesday s gone", "la domenica sportiva", "h 24", "24/7", "7/7",
 ).map { it.split(' ') }.groupBy { it[0] }
 
 // The pieces of what is typed.
@@ -575,6 +577,7 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
                 return Hit(days.next, Again(Repeat(ChronoUnit.WEEKS, days = days.value)))
             }
             "ogni", "every", "each" -> j++
+            "il", "la" -> return habit(j)
             "tutti", "tutte" -> {
                 if (!wordIn(j + 1, ALL_THE)) return null
                 j += 2
@@ -607,6 +610,25 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
         val bits = mutableListOf<Bit>(Again(Repeat(ChronoUnit.WEEKS, times, days.value)))
         part?.let { bits += InPart(it.value) }
         return Hit(part?.next ?: days.next, bits)
+    }
+
+    /**
+     * «il lunedì», «la domenica», «il martedì e il giovedì»: every one of them, as Italian says it. Not «il lunedì 18», «il lunedì di
+     * Pasqua», «il lunedì dopo».
+     */
+    private fun habit(j: Int): Hit? {
+        val days = EnumSet.of(WEEKDAYS[word(j + 1)] ?: return null)
+        var k = j + 2
+        while (sign(k) == "," || wordIn(k, LIST_AND)) {
+            val at = if (isWord(k + 1, "il") || isWord(k + 1, "la")) k + 2 else k + 1
+            days += WEEKDAYS[word(at)] ?: break
+            k = at + 1
+        }
+        if (number(k) != null || monthAt(k) != null || wordIn(k, OF_WORDS) || wordIn(k, ONE_DAY)) return null
+        val part = partAfterDay(k)
+        val bits = mutableListOf<Bit>(Again(Repeat(ChronoUnit.WEEKS, days = days)))
+        part?.let { bits += InPart(it.value) }
+        return Hit(part?.next ?: k, bits)
     }
 
     /** One or more days of the week: «lunedì», «lunedì e giovedì», «Monday, Wednesday and Friday». */
@@ -951,6 +973,8 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
             n != null -> {
                 if (!cued && !freeBefore(j)) return null
                 if (!freeAfter(j)) return null
+                // «at 5th Avenue»
+                if (joined(j + 1) && (wordIn(j + 1, ORDINALS) || sign(j + 1) in DEGREES)) return null
                 val g = n.groups
                 if (g.size == 2 && n.signs.length == 1 && n.signs[0] in ":.,") {
                     val sign = n.signs[0]
