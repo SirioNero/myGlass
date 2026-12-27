@@ -56,8 +56,9 @@
 - La notte: «alle 3 di notte» è alle 3 del giorno detto; «sabato notte alle 2», «stanotte alle 2», «stanotte alle 3 del mattino»
   nella notte dopo quel giorno. Mezzanotte è la fine del giorno su cui è.
 - Un giorno della settimana è il prossimo che viene, oggi compreso; con l'ora già passata, quello della settimana dopo.
-  «prossimo», «next», «della prossima settimana»: quello della settimana dopo, che comincia di lunedì («venerdì prossimo» di
-  giovedì non è domani, sarebbe «domani»). «questo» è come niente.
+  «prossimo» è il primo dopo oggi, anche se è domani: «venerdì prossimo» di giovedì è domani, di venerdì fra una settimana (lo
+  dice la Crusca; la riga dice il giorno, e chi voleva l'altro lo vede). «della prossima settimana» e, in inglese, «next» (lì
+  «this» e «next» sono due): quello della settimana dopo, che comincia di lunedì. «questo» è come niente.
 - Un giorno già passato quest'anno è dell'anno dopo («12 gennaio» il 14 è nel 2028); «il 12» passato, del mese dopo; il giorno
   di oggi con l'ora passata, il prossimo che può essere («il 14 alle 9» alle 10:30 del 14 è il 14 febbraio).
 - Il 31 di un mese che non ce l'ha è del primo mese dopo che ce l'ha; il 29 febbraio, del primo anno che ce l'ha. «31 aprile»,

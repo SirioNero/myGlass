@@ -161,22 +161,31 @@ class WrittenTest {
     }
 
     @Test
-    fun `a day of the week is the next that comes, and the one of next week where it is the next one`() {
+    fun `a day of the week is the next that comes, the first after today where it is the «prossimo» one, and «next» is of next week`() {
         assertEquals("dentista | 2027-01-14", writtenLine("dentista giovedì"))
         assertEquals("dentista | 2027-01-14 15:00", writtenLine("dentista giovedì alle 15"))
         assertEquals("dentista | 2027-01-21 09:00", writtenLine("dentista giovedì alle 9"))
         assertEquals("dentista | 2027-01-15", writtenLine("dentista venerdì"))
         assertEquals("dentista | 2027-01-15", writtenLine("dentista questo venerdì"))
-        assertEquals("dentista | 2027-01-22", writtenLine("dentista venerdì prossimo"))
-        assertEquals("dentista | 2027-01-22", writtenLine("dentista il prossimo venerdì"))
+        // «venerdì prossimo» on a Thursday is tomorrow (the Crusca: «giovedì prossimo», said on a Wednesday, is the day after).
+        assertEquals("dentista | 2027-01-15", writtenLine("dentista venerdì prossimo"))
+        assertEquals("dentista | 2027-01-15", writtenLine("dentista il prossimo venerdì"))
         assertEquals("dentista | 2027-01-21", writtenLine("dentista giovedì prossimo"))
         assertEquals("dentista | 2027-01-18", writtenLine("dentista lunedì prossimo"))
+        assertEquals("dentista | 2027-01-15 15:00", writtenLine("dentista venerdì prossimo alle 15"))
+        // On Thursday 31 December, the 1st of January; on Friday, a week later.
+        assertEquals("dentista | 2027-01-01 15:00", writtenLine("dentista venerdì prossimo alle 15", at = "2026-12-31T10:00"))
+        assertEquals("dentista | 2027-01-08 15:00", writtenLine("dentista venerdì prossimo alle 15", at = "2027-01-01T10:00"))
+        // Of next week: «della prossima settimana», and «next» in English, where «this» and «next» are two.
+        assertEquals("dentista | 2027-01-22", writtenLine("dentista venerdì della prossima settimana"))
         assertEquals("dentista | 2027-01-18", writtenLine("dentista lunedì della prossima settimana"))
         assertEquals("dentist | 2027-01-22", writtenLine("dentist next Friday"))
+        assertEquals("dentist | 2027-01-22", writtenLine("dentist Friday next week"))
         assertEquals("dentist | 2027-01-15", writtenLine("dentist this Friday"))
         // On Sunday the next week begins tomorrow.
         assertEquals("dentista | 2027-01-18", writtenLine("dentista lunedì prossimo", at = "2027-01-17T10:00"))
         assertEquals("dentista | 2027-01-24", writtenLine("dentista domenica prossima", at = "2027-01-17T10:00"))
+        assertEquals("dentist | 2027-01-18", writtenLine("dentist next Monday", at = "2027-01-17T10:00"))
     }
 
     @Test
