@@ -82,8 +82,9 @@
   di una casa su due.
 - Campo e riquadro sono lo stesso vetro, quello su cui si legge (`readable`): del tema, o il velo della Home. Sono
   larghi quanto il dock (`FIELD_SIDE`), e quello che hanno dentro comincia dove cominciano le icone. Dentro non c'è altro
-  vetro: l'icona di un'app, nella riga di una sua azione, lì è piatta. Quello che sta su una tessera (i segni, le iniziali,
-  i tasti di una riga) ce l'ha del grigio del tema, `Theme.hint`.
+  vetro: l'icona di un'app, nella riga di una sua azione, lì è piatta. Quello che sta su una tessera (i segni, i tasti di
+  una riga) ce l'ha del grigio del tema, `Theme.hint`; le iniziali di chi non ha una foto, persona o conversazione, un
+  colore suo (`FaceTint.kt`).
 - Il menu di un contatto, di un file o di un'app da scaricare comincia dove comincia la riga tenuta, e non è più largo di
   lei. La riga resta accesa finché il menu c'è (`Searching.holds`), e si vede: la lastra ha un buco grande quanto lei, con i
   suoi angoli tondi (`MenuCard` con `round`), come il widget della Home. È lei, e non una copia come quella che di un'app
@@ -177,7 +178,9 @@
   chiede (`pictureBy` in `apps/Pin.kt`): Android la leggerebbe intera qui dentro, 576 MB per una di 12.000 × 12.000 punti
   (visto nell'emulatore), e la sua app saprebbe che la sua riga è sullo schermo mentre qualcuno scrive. Signal, Telegram e
   Messaggi non fanno così (letto nei loro sorgenti). Al suo posto ci sono le iniziali, solo di parole che cominciano con
-  una lettera (`initials` in `Names.kt`): chi si chiama come un numero di telefono ha un segno.
+  una lettera (`initials` in `Names.kt`): chi si chiama come un numero di telefono ha un segno. Sono disegnate come quelle di
+  un contatto, su un colore suo (`TintedInitials`, `FaceTint.kt`), e così il segno: la chiave è l'app con l'id della
+  scorciatoia, che restano se il nome cambia.
 - Dentro le app di musica (`MusicApps.kt`, `PlayerLink.kt`, `PlayerCovers.kt`, `PlayerBlock.kt`; le regole in `Players.kt`,
   pura, con test): sono quelle che per Android hanno il servizio `android.media.browse.MediaBrowserService`, aperto a tutti
   e firmate da un certificato solo. Nessun pacchetto è speciale. È l'unica azione di `<queries>` (`.github/apk_guard.txt`),

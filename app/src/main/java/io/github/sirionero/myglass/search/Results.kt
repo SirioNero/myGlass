@@ -446,7 +446,8 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
         is Found.Chat -> Touched(searching, one, best, one.name, one.app.label, stringResource(R.string.find_open_chat)) {
             val side = with(LocalDensity.current) { MARK.roundToPx() }
             val photo by produceState(search.quick.photoNow(one)?.asImageBitmap(), one) { if (value == null) value = search.quick.photo(one, side)?.asImageBitmap() }
-            photo?.let { Picture(it, CircleShape) } ?: Initials(one.name, Mark.Write)
+            // As a contact without one: a colour of its own, by its app and its shortcut, which stay when the name changes.
+            photo?.let { Picture(it, CircleShape) } ?: TintedInitials(one.name, "${one.shortcut.`package`} ${one.shortcut.id}", Mark.Write)
         }
         is Found.Page -> {
             // What it opens the name of its group has said already: here only who can't see it hears it.
@@ -480,7 +481,8 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
         is Found.Event -> if (one.card) EventCard(searching, one, best) else EventRow(searching, one, best)
         is Found.Free -> FreeDay()
         is Found.Text -> MessageRow(searching, one, best, one.sms.said, stringResource(R.string.find_open_chat)) {
-            one.sms.person?.let { ContactFace(search.people, it) } ?: Initials(one.sms.said.who, Mark.Write)
+            // Who is not in the address book has the colour of their number, however each message writes it.
+            one.sms.person?.let { ContactFace(search.people, it) } ?: TintedInitials(one.sms.said.who, one.sms.message.who.key, Mark.Write)
         }
         is Found.Notice -> {
             val does = if (one.found.chat != null) stringResource(R.string.find_open_chat) else stringResource(R.string.find_open_in, one.app.label)
