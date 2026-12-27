@@ -5,6 +5,9 @@
 
     <!-- A conversation that has a message is one that Android keeps, also when its app takes it back. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- What plays goes on with nothing on the screen. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
     <application
         android:allowBackup="false"
@@ -39,6 +42,21 @@
             android:name=".Writer"
             android:exported="true"
             tools:ignore="ExportedReceiver" />
+
+        <!-- It plays something, when a check says so, and goes on at a key of the headphones when it was closed. -->
+        <service
+            android:name=".Player"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback"
+            tools:ignore="ExportedService" />
+        <receiver
+            android:name=".PlayButton"
+            android:exported="true"
+            tools:ignore="ExportedReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.MEDIA_BUTTON" />
+            </intent-filter>
+        </receiver>
 
         <!-- Android itself lets the Home read from here the picture of a conversation, and nobody else. -->
         <provider
