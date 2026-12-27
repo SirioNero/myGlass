@@ -60,8 +60,9 @@
     risultati del web già chiesti restano dove sono. Non si richiedono per ogni notifica che arriva, né se c'erano senza
     quella parola.
   - Quando Android smette di portarle, invece, si rifà tutta la ricerca (`Notices.lost`): le loro righe devono andarsene. Può
-    ricominciare subito dopo: dieci secondi dopo un arresto forzato, nell'emulatore circa una volta su due, stacca chi le
-    ascolta e ne collega un altro (nel log un secondo `binding`), e allora le righe tornano da sole, in fondo o al loro posto.
+    ricominciare subito dopo: dieci secondi dopo un arresto forzato a volte stacca chi le ascolta e ne collega un altro (nel
+    log un secondo `binding`; nell'emulatore una volta su due con Android 15, una su sette con la 17), e allora le righe
+    tornano da sole, in fondo o al loro posto.
     Se ha tolto l'accesso la fonte è spenta finché `Sources.look` non guarda di nuovo: lo fa a ogni ritorno sullo schermo,
     anche dalla pagina di Android dove lo si ridà, e quando le notifiche ricominciano con myGlass davanti. Lì la ricerca si
     rifà come per una fonte appena accesa: le righe vanno al loro posto, e quello che c'è sotto scende.
