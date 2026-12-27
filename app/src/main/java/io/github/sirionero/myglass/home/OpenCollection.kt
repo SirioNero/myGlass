@@ -69,6 +69,7 @@ import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.LocalLight
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.rememberPanePainter
+import io.github.sirionero.myglass.search.keepsDrags
 import io.github.sirionero.myglass.search.keyboardAway
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.LocalUnder
@@ -210,7 +211,8 @@ internal fun OpenCollection(opening: Opening, hands: Hands, iconSize: Dp, field:
     val name = stringResource(shelf.gathering.title)
     OnHome {
         val theme = LocalTheme.current
-        Box(Modifier.fillMaxSize()) {
+        // While it is open a finger that goes down on it, or beside it, takes away neither the list nor the collection.
+        Box(Modifier.fillMaxSize().then(if (opening.wanted) Modifier.keepsDrags() else Modifier)) {
             // The list darkens behind it, and a touch there closes it.
             Spacer(
                 Modifier
