@@ -122,6 +122,10 @@ class PlayingLayoutTest {
             val nothing = three.write(Art.Icon, Keys.Play, label = false, takes(2), takes(1))
             assertEquals(2 to 1, nothing.titles to nothing.unders)
             close("under its second line", nothing.title + (PlayingLayout.STEP + 20f) * times, nothing.under)
+            // That word is 98.4 wide, and ends before the sign, which begins 4 before its middle.
+            val room = checkNotNull(three.across(Keys.Play))
+            assertTrue("$room", room.endInclusive - room.start >= 98.5f * times)
+            assertTrue("$room", room.endInclusive <= three.keys(Keys.Play).single().centre.x - 4f - 8f)
             // A song has one line of each there too.
             assertEquals(1 to 1, three.song(title = 2).run { titles to unders })
         }

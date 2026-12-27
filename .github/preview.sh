@@ -969,6 +969,9 @@ web() {
 # The widget of what plays. Nobody plays anything in the debug: a song that nobody has written is there as if the clock did
 # (MainActivity.preview). For $1, and with what else is said of it.
 plays() { show --es app com.android.deskclock --es plays "$@"; }
+# As chosen, for a picture that comes at once: myGlass starts again with that, and on a slow machine the picture was of a Home that
+# was still on its way.
+anew() { chosen "$1"; sleep 4; }
 # The first page with these widgets of what plays, each as column,row,width,height, and the apps that were there under them.
 # With the name of a file of those of myGlass before it, a tile has that widget; with "inside", one of a clock over what plays.
 # With panel=on each has its pane, as the menu of a widget gives it, also where what is behind it asks for none; and with ground=glass
@@ -1003,13 +1006,13 @@ playing() {
   # The Home that it was drawn on: with each on its pane as it was drawn, then as myGlass does by itself, over that photo, in each
   # theme, and over a photo that is not like its theme.
   chosen "$(panel=on players "$first" 0,0,4,2 0,2,2,2 3-date:2,2,2,2 0,4,4,1)"
-  chosen '{"photos": {"light": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}'
+  anew '{"photos": {"light": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}'
   plays song --es theme light; shot playing-panes 4
-  chosen "$(ground=glass players "$first" 0,0,4,2 0,2,2,2 3-date:2,2,2,2 0,4,4,1)"
+  anew "$(ground=glass players "$first" 0,0,4,2 0,2,2,2 3-date:2,2,2,2 0,4,4,1)"
   plays song --es theme light; shot playing-glass 4
   chosen "$(players "$first" 0,0,4,2 0,2,2,2 3-date:2,2,2,2 0,4,4,1)"
   while read -r -u 3 name theme with; do
-    chosen "$with"
+    anew "$with"
     plays song --es theme $theme; shot playing-$name 4
   done 3<<'PHOTOS'
 drawn light {"photos": {"light": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}
@@ -1018,11 +1021,11 @@ light-day light {"photos": {"light": "day.png"}, "lays": {}}
 dark-day dark {"photos": {"dark": "day.png"}, "lays": {}}
 paper-dark paper {"photos": {"paper": "one.png"}, "lays": {}}
 PHOTOS
-  chosen '{"photos": {}, "lays": {}}'
+  anew '{"photos": {}, "lays": {}}'
   for theme in light dark monokai $others; do plays song --es theme $theme; shot playing-theme-$theme 4; done
   # What it says, in the measures that it has more often, over the photo that it was drawn on.
   chosen "$(players "$first" 0,0,4,1 0,1,4,2 0,3,2,2 2,3,2,1 2,4,1,1 0,5,3,1)"
-  chosen '{"photos": {"light": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}'
+  anew '{"photos": {"light": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}'
   for state in song waits bare radio nothing silent refused; do plays $state --es theme light; shot playing-says-$state 3; done
   # A touch on it when it is not allowed: the question, and the same after Android's page was left with nothing done.
   ui tap "$refused"; shot playing-question 2
@@ -1040,11 +1043,11 @@ PHOTOS
   for try in 1 2 3 4; do adb exec-out screencap -p > $out/playing-turns-$try.png; done
   adb shell settings put global animator_duration_scale 1
   # The other measures, with its own glass, and beside a clock in one widget; over the wallpaper of a theme and over the photo.
-  chosen "$(players "$first" 0,0,3,2 3,0,1,2 0,2,3,3 3,2,1,3 0,5,4,1)"
+  anew "$(players "$first" 0,0,3,2 3,0,1,2 0,2,3,3 3,2,1,3 0,5,4,1)"
   plays song --es theme light; shot playing-more 4
-  chosen '{"photos": {}, "lays": {}}'
+  anew '{"photos": {}, "lays": {}}'
   for state in song bare; do plays $state --es theme dark; shot playing-more-$state 4; done
-  chosen "$(players "$first" 0,0,4,3 inside:0,3,4,2 0,5,2,1 2,5,2,1)"
+  anew "$(players "$first" 0,0,4,3 inside:0,3,4,2 0,5,2,1 2,5,2,1)"
   for state in song nothing; do plays $state --es theme dark; shot playing-wide-$state 4; done
   # Letters and display as large as Android makes them.
   chosen "$(players "$first" 0,0,4,2 0,2,2,2 3-date:2,2,2,2 0,4,4,1)"
