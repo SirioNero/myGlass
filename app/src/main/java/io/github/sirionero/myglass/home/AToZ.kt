@@ -60,6 +60,7 @@ import io.github.sirionero.myglass.apps.DotPlace
 import io.github.sirionero.myglass.apps.NO_LETTER
 import io.github.sirionero.myglass.apps.PrivateSpace
 import io.github.sirionero.myglass.apps.dotSaying
+import io.github.sirionero.myglass.apps.saysDots
 import io.github.sirionero.myglass.apps.indexShown
 import io.github.sirionero.myglass.apps.lettered
 import io.github.sirionero.myglass.glass.Pane
@@ -237,7 +238,7 @@ private fun AppRow(app: AppEntry, line: Boolean, hands: Hands, field: () -> Int,
             Modifier
                 .fillMaxWidth()
                 // Where it has a dot, how many notifications there are, after its name.
-                .then(if (dots == null) Modifier else Modifier.semantics { contentDescription = dots.said(app.label) })
+                .then(if (dots == null) Modifier else Modifier.semantics { contentDescription = dots.said(app.label) }.saysDots(dots))
                 .background(if (pressed) theme.ink.copy(alpha = 0.14f) else Color.Transparent, RoundedCornerShape(ROUND - EDGE))
                 .combinedClickable(
                     source,

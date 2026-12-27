@@ -111,6 +111,7 @@ import io.github.sirionero.myglass.apps.Named
 import io.github.sirionero.myglass.apps.dotSaying
 import io.github.sirionero.myglass.apps.nameLetters
 import io.github.sirionero.myglass.apps.said
+import io.github.sirionero.myglass.apps.saysDots
 import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.PanePainter
@@ -786,6 +787,7 @@ internal fun TileBox(
                 if (sizes != null) customActions = sizes()
                 if (hands.frame.says(tile)) stateDescription = said
             }
+            .saysDots(dots)
             .pointerInput(touch) {
                 tileGestures({ state.editing }, touch) { at -> push.takeIf { hands.answers(now, at, this.size.toSize()) } }
             }

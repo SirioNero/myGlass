@@ -113,6 +113,7 @@ import io.github.sirionero.myglass.apps.DotPlace
 import io.github.sirionero.myglass.apps.Shaped
 import io.github.sirionero.myglass.apps.dotSaying
 import io.github.sirionero.myglass.apps.said
+import io.github.sirionero.myglass.apps.saysDots
 import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.brightness
 import io.github.sirionero.myglass.glass.darkBehind
@@ -605,6 +606,7 @@ private fun ListedApp(app: AppEntry, iconSize: Dp, hands: Hands, field: () -> In
                 onClick { hands.launch(app, null); true }
                 onLongClick { quiet(); hands.ask(app, spot.bounds, field()); true }
             }
+            .saysDots(dots)
             .pointerInput(app.key, hands) {
                 detectTapGestures(
                     onPress = {

@@ -67,6 +67,7 @@ import io.github.sirionero.myglass.apps.AppWithName
 import io.github.sirionero.myglass.apps.DotPlace
 import io.github.sirionero.myglass.apps.dotSaying
 import io.github.sirionero.myglass.apps.said
+import io.github.sirionero.myglass.apps.saysDots
 import io.github.sirionero.myglass.apps.Gathered
 import io.github.sirionero.myglass.apps.Gathering
 import io.github.sirionero.myglass.glass.LocalBackdrop
@@ -395,6 +396,7 @@ private fun Inside(
                     onClick { hands.launch(app, spot.bounds); true }
                     onLongClick { held(); true }
                 }
+                .saysDots(dots)
                 // Again for a panel laid out anew: where its apps are in view is another. On its way back the touches are for the
                 // list under it, and an app that only refused them would still keep them.
                 .then(if (!opening.wanted) Modifier else Modifier.pointerInput(app.key, hands, opened) {

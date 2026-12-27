@@ -37,11 +37,14 @@ import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.ObserverModifierNode
+import androidx.compose.ui.node.SemanticsModifierNode
 import androidx.compose.ui.node.currentValueOf
 import androidx.compose.ui.node.invalidateDraw
+import androidx.compose.ui.node.invalidateSemantics
 import androidx.compose.ui.node.observeReads
 import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.content.res.ResourcesCompat
@@ -142,9 +145,45 @@ fun Modifier.dots(look: DotLook?, spots: List<DotSpot>, from: Float): Modifier =
 class DotSaying internal constructor(private val counts: DotCounts, private val keys: List<DotKey>, private val words: Resources) {
     /** The [name], and how many notifications there are while there are some. Read where the semantics are given, it is said again when they change. */
     fun said(name: String): String {
-        val count = Dot.together(keys.map(counts::count))
+        val count = count()
         return if (count == 0) name else words.getQuantityString(R.plurals.dots_said, count, name, count)
     }
+
+    internal fun count(): Int = Dot.together(keys.map(counts::count))
+}
+
+/**
+ * Where a screen reader is told of the dots with [DotSaying.said], in the semantics of this node: they are given again when the
+ * counts change, and nothing is composed again for it.
+ */
+fun Modifier.saysDots(saying: DotSaying?): Modifier = if (saying == null) this else this then SaysElement(saying)
+
+private data class SaysElement(val saying: DotSaying) : ModifierNodeElement<SaysNode>() {
+    override fun create() = SaysNode(saying)
+
+    override fun update(node: SaysNode) {
+        node.saying = saying
+        node.watch()
+    }
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "saysDots"
+    }
+}
+
+private class SaysNode(var saying: DotSaying) : Modifier.Node(), SemanticsModifierNode, ObserverModifierNode {
+    override fun onAttach() = watch()
+
+    override fun onObservedReadsChanged() {
+        watch()
+        invalidateSemantics()
+    }
+
+    fun watch() {
+        if (isAttached) observeReads { saying.count() }
+    }
+
+    override fun SemanticsPropertyReceiver.applySemantics() {}
 }
 
 /** What a screen reader says of the icon of an app or of a shortcut, or of a folder of these [apps], with their dots; null while the user wants none. */

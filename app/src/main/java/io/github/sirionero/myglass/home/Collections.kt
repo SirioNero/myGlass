@@ -93,6 +93,7 @@ import io.github.sirionero.myglass.apps.gather
 import io.github.sirionero.myglass.apps.isIconOf
 import io.github.sirionero.myglass.apps.nameLetters
 import io.github.sirionero.myglass.apps.said
+import io.github.sirionero.myglass.apps.saysDots
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.glass.halved
@@ -367,6 +368,7 @@ private fun LargeApp(app: AppEntry, at: Int, fit: ShelfFit, hands: Hands, field:
                 onClick { hands.launch(app, spot.bounds); true }
                 onLongClick { quiet(); hands.ask(app, spot.bounds, field(), picture = spot.whole, glass = true); true }
             }
+            .saysDots(dots)
             .pointerInput(app.key, hands) {
                 detectTapGestures(
                     onPress = {
@@ -424,6 +426,7 @@ private fun Smalls(apps: List<AppEntry>, name: String, more: Int, fit: ShelfFit,
                 role = Role.Button
                 onClick { opens(); true }
             }
+            .saysDots(dots)
             .pointerInput(Unit) {
                 detectTapGestures(
                     onPress = {
