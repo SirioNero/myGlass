@@ -119,6 +119,11 @@ class HouseBoardTest {
         assertEquals(listOf("Musica", "In riproduzione · Cassa cucina", "30%"), MusicBar(player(How.Playing)).says(numbers, text).run { listOf(title, detail, percent) })
         assertEquals("In riproduzione · Maree di vetro · Banda Nebbiolina", MusicBar(player(How.Playing, detail = "Maree di vetro · Banda Nebbiolina")).says(numbers, text).detail)
         assertEquals("In pausa", MusicBar(player(How.Paused)).says(numbers, text).detail)
+        // Where the room has others, which one it is: also when it does not play.
+        assertEquals("In pausa · Cassa cucina", MusicBar(player(How.Paused)).says(numbers, text, others = true).detail)
+        assertEquals("Non disponibile · Cassa cucina", MusicBar(player(How.Unavailable)).says(numbers, text, others = true).detail)
+        assertEquals("In riproduzione · Cassa cucina", MusicBar(player(How.Playing)).says(numbers, text, others = true).detail)
+        assertEquals("Cassa cucina", MusicBar(player(null)).says(numbers, text, others = true).detail)
         assertEquals(listOf("Non disponibile", null), MusicBar(player(How.Unavailable)).says(numbers, text).run { listOf(detail, percent) })
         assertTrue(MusicBar(player(How.Playing)).playing)
         assertFalse(MusicBar(player(How.Paused)).playing)

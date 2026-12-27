@@ -178,6 +178,30 @@ class NoticesTest {
     }
 
     @Test
+    fun `that they are not here is something else than that there are none`() {
+        fun here() = kept.messagesHere(10)?.map { it.key }
+        kept.want(Use.Search, true)
+        assertNull(here())
+        kept.begin("one")
+        assertNull("it has not said yet which ones there are", here())
+        kept.put("one", "a", note("a"))
+        assertNull("one that has come is not all of them", here())
+        val before = kept.version
+        kept.all("one", emptyList())
+        assertEquals(emptyList<String>(), here())
+        assertNotEquals("who has read that they are not here has to read again, also when there are none", before, kept.version)
+        kept.put("one", "b", note("b"))
+        assertEquals(listOf("b"), here())
+        // The same one may say twice that it brings them, with nothing in between.
+        kept.begin("one")
+        assertNull(here())
+        kept.all("one", listOf(note("b")))
+        assertEquals(listOf("b"), here())
+        kept.end("one")
+        assertNull(here())
+    }
+
+    @Test
     fun `one that changes into something that can't be read is not there as it was`() {
         kept.want(Use.Search, true)
         kept.begin("one")

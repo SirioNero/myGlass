@@ -170,8 +170,13 @@ fun rememberSources(active: () -> Boolean = { true }): Sources {
         search.keeper.back()
         onPauseOrDispose { }
     }
-    // The notifications may be taken back without closing myGlass, whatever is in front.
+    // The notifications may be taken back without closing myGlass, whatever is in front; and given again.
     val lost by search.notices.lost.collectAsStateWithLifecycle()
-    LaunchedEffect(lost) { if (lost > 0) sources.look() }
+    LaunchedEffect(lost) {
+        if (lost == 0) return@LaunchedEffect
+        sources.look()
+        search.notices.come()
+        sources.look()
+    }
     return sources
 }

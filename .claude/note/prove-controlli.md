@@ -214,7 +214,8 @@
     sta sopra tutto il resto; la X cancella e la tastiera torna; una tirata corta lascia la Home com'era, senza
     tastiera), `focus-close` (Indietro, il tasto Home, un tocco fuori e un dito che tira giù, dal velo, dal campo e
     dai risultati: ogni volta la Home con "Cerca" dov'era, e senza tastiera; con qualcosa di scritto prima se ne va
-    solo quella; e la Home tornando da un'app trovata. Il tocco fuori cade 48 dp sotto l'ultima riga trovata, se è più
+    solo quella; e la Home tornando da un'app trovata, con Indietro premuto solo dopo che Android ha fermato la Home: la
+    ricerca si chiude lì, e un emulatore lento ci mette secondi. Il tocco fuori cade 48 dp sotto l'ultima riga trovata, se è più
     giù di 440 dp, e mai sulla tastiera, di cui Android dice dove comincia: `off_found`), `focus-stays` (quello che
     non deve chiuderla: un tocco che ha mancato qualcosa di poco, un dito che ci ripensa o che va in su, Vai a campo
     vuoto, le notifiche tirate giù e rimandate su, sotto le quali la tastiera resta, e Indietro che chiude il menu di
@@ -308,8 +309,10 @@
     cercata per nome è una riga, che dice cosa suona; chi vive in casa è tra i contatti, con dov'è e da quando, e la parola
     «persona» non trova nessuno. Era in `house`, che con lei passava i 12 minuti), `house-board` (foto: la plancia della cucina; una tessera accende il pensile, il
     disco delle luci le spegne tutte con un comando solo e il titolo lo dice; un dito che sale dalla barra fa scorrere e non
-    comanda niente, uno che la percorre di lato cambia la luminosità con un comando solo; la musica va in pausa e il disco dice
-    Riproduci; la lampada dell'isola tenuta premuta ha la sua barra; la memoria con la plancia e con quella barra aperta),
+    comanda niente, uno che la percorre di lato cambia la luminosità con un comando solo; uno che Android si riprende a metà
+    (`CANCEL`) non comanda niente e la barra torna com'era; la musica va in pausa e il disco dice Riproduci; la lampada
+    dell'isola tenuta premuta ha la sua barra; la memoria con la plancia e con quella barra aperta; un dito di lato tra il campo
+    e il riquadro, dove la barra è uscita dal vetro e non si vede, non comanda niente),
     `house-board-quiet` (come `house-quiet`, dopo la plancia).
   - `house-people`, con la casa già accesa e l'amica lenta (`house-slow`): `house-people` (finché l'elenco della casa non è in
     memoria chi vive in casa arriva dopo, in fondo, con le cose di casa, sotto il contatto e sotto il web, al bordo dello schermo
@@ -344,8 +347,8 @@
     `messages-gone` (un minuto dopo che la ricerca è stata lasciata per un'altra app in quello che myGlass ha in memoria,
     `am dumpheap`, non c'è più nessuno dei testi trovati, né di quelli solo guardati, che prima c'erano tutti),
     `messages-taken-back` (Android toglie le notifiche coi risultati sullo schermo: le loro righe se ne vanno da sole e gli
-    SMS restano; toglie anche quelli, e chiude myGlass: è di nuovo lì, propone tutti e due, la pagina dice che Android non
-    li permette, e di quello che era scritto non c'è niente),
+    SMS restano; le ridà, e si trovano di nuovo senza che nessuno tocchi niente; toglie tutti e due, e chiude myGlass: è di
+    nuovo lì, propone tutti e due, la pagina dice che Android non li permette, e di quello che era scritto non c'è niente),
     `notes-spoiled` (con una notifica i cui messaggi nessuno può leggere myGlass è lo stesso processo, scrive nel log che
     una cosa non si legge e trova le altre, anche quando parte con quella già lì. La tendina di Android, 15 o 17, ci
     cadrebbe a ogni riavvio, e coprirebbe tutto: per questo la notifica sta in fondo a un gruppo di tredici, di cui Android
@@ -493,28 +496,42 @@
     sopra la lastra è com'è sul vetro, piatta e senza distintivo, grande quanto quello che si porta: `space-menu-held.png`),
     `space-lock` («Blocca»: Android lo ha in quiet mode, l'orologio va via, al posto del tasto «Sblocca»),
     `space-unlock` («Sblocca» lo riapre subito, e Android lo dice `RUNNING_UNLOCKED`), `space-collections` (con l'elenco in
-    raccolte è dopo di loro, aperto col suo orologio, e in fondo all'elenco dalla A alla Z, col suo nome e l'orologio sotto;
-    poi le impostazioni di prima), `space-search` (la ricerca trova il
+    raccolte, più lungo dello schermo, è dopo di loro, aperto col suo orologio; riaperto lì con «Sblocca» viene in vista da sé,
+    con l'orologio tutto intero, `space-collections-opened.png`; e in fondo all'elenco dalla A alla Z, col suo nome e
+    l'orologio sotto; poi le impostazioni di prima), `space-search` (la ricerca trova il
     suo orologio solo da aperto; «spazio privato» trova la riga che lo apre, e aperto le sue app), `space-hidden` (da
     Android 16, nascosto da Android: chiuso non è nell'elenco, la ricerca lo apre, e aperto c'è; con Android 15 `not
     seen`), `space-kept` (dopo l'orologio dello spazio aperto e trovato, e quello del telefono aperto dalla Home, che è
     contato, niente con il numero dello spazio in `opened.json`, `settings.json`, `search.json` e nel log di myGlass; poi
     la copia di tutto, fatta tolto lo spazio: con uno spazio privato sul telefono il selettore di Android nell'emulatore si
     apre su Recenti, e in Download non salva, aperto o bloccato, con Android 15 e 17).
+  - `space-pin`, lo stesso spazio privato su un telefono che ha un PIN, come quello di chi ne ha uno davvero, in un emulatore
+    suo: se il PIN restasse, nessun altro controllo troverebbe più la Home (`locked_by_pin` lo mette e lo toglie, qualunque
+    cosa succeda). Con l'elenco in raccolte «Sblocca» fa chiedere il PIN ad Android: il tasto Home porta alla Home, e l'elenco
+    non si riapre da sé; scritto il PIN l'elenco è com'era, in fondo, con l'orologio dello spazio tutto in vista
+    (`space-pin-opened.png`). Il PIN lo scrive un dito sui tasti della tastiera di Android, di cui si sa solo dove comincia:
+    una foto di chi chiede il blocco viene nera. Con `input text`, che sono i tasti di una tastiera attaccata, Android dà il
+    cursore al campo dell'elenco, e la A–Z viene con lui.
   - `collections`, l'elenco in raccolte (con le app dell'emulatore): `collections-off` (su un telefono nuovo «Raggruppa in
     raccolte» è spento, nel blocco «Elenco delle app», e l'elenco è com'era), `collections-on` (acceso si salva, e con le
     quattro app più aperte l'elenco è in raccolte: «Più usate» per prima con quattro app, Telefono, Messaggi e Contatti in
-    «Chiamate e messaggi», Impostazioni negli strumenti, ognuna detta col suo nome e quante app ha), `collection-open`
+    «Chiamate e messaggi», Impostazioni negli strumenti, ognuna detta col suo nome e quante app ha; e «Nuove» non c'è, perché
+    di nuovo c'è solo myGlass), `collection-new` (con l'app amica installata «Nuove» c'è, e ha solo lei), `collection-open`
     («Chiamate e messaggi» tenuta in mezzo al vetro si apre con le sue app e i loro nomi, Contatti si apre da lì, Indietro e
     un tocco sul campo la chiudono e l'elenco resta), `collection-menu` (Contatti tenuta sulla raccolta e nella raccolta
     aperta ha il menu dell'elenco con «Aggiungi alla Home», e la copia della sua icona è quella di lì, al suo posto, 1,07
     volte più grande: `collection-menu-held.png`, `collection-menu-in.png`; piatta o no, dentro l'icona dell'emulatore
-    è la stessa, e la copia piatta la mostrano le foto del debug), `a-to-z` (il campo porta
+    è la stessa, e la copia piatta la mostrano le foto del debug), `collection-over` (con una aperta chi ha lo schermo letto non
+    trova il campo né le raccolte dietro, e un dito che va giù di 220 dp dal suo nome o dal campo, che basterebbe a mandare via
+    l'elenco, la lascia lì), `collection-closes` (appena comincia a chiudersi, con le animazioni dodici volte più lente, un'app
+    dell'elenco si apre anche dove le passa sopra una delle sue), `a-to-z` (il campo porta
     le app dalla A alla Z sotto le loro lettere, in ordine; scorrendo la tastiera va via e loro restano; Indietro riporta
     alle raccolte, e di nuovo chiude l'elenco),
     `a-to-z-letters` (un dito in fondo all'indice porta alle ultime lettere, in cima di nuovo alla prima),
     `a-to-z-web` (senza niente scritto la A–Z non ha la riga «Mostra risultati dal web»; scritto «ca» c'è, come nella
-    ricerca, `a-to-z-web-written.png`; cancellato il campo, se ne va di nuovo),
+    ricerca, `a-to-z-web-written.png`; cancellato il campo, se ne va di nuovo), `collection-twice` (due tocchi svelti
+    accanto a una raccolta aperta la chiudono e basta, sopra un'app dell'elenco; e due sulle icone piccole di «Strumenti»,
+    a cui un profilo di lavoro dà più di quattro app, la aprono e basta, lì dove a raccolta aperta c'è una delle sue app),
     `collections-again` (rispento, l'elenco è di nuovo quello di tutte le app).
   - `published`, che non comincia da myGlass appena installata ma dalla versione pubblicata: l'APK dell'ultima
     Release, a cui `build` cambia solo la firma (la stessa chiave usa e getta), usato come da una persona, con due
