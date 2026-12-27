@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.search.Clue
 import io.github.sirionero.myglass.search.LONGEST_WRITTEN
 import io.github.sirionero.myglass.search.Written
 import io.github.sirionero.myglass.search.monthFirst
@@ -186,6 +187,28 @@ class WrittenTest {
         assertEquals("dentista | 2027-01-18", writtenLine("dentista lunedì prossimo", at = "2027-01-17T10:00"))
         assertEquals("dentista | 2027-01-24", writtenLine("dentista domenica prossima", at = "2027-01-17T10:00"))
         assertEquals("dentist | 2027-01-18", writtenLine("dentist next Monday", at = "2027-01-17T10:00"))
+    }
+
+    @Test
+    fun `a day alone is read too, and the event says what it was understood by`() {
+        val now = LocalDateTime.parse(WRITTEN_AT).atZone(WRITTEN_ZONE).toInstant().toEpochMilli()
+        fun by(typed: String) = writtenIn(typed, now, WRITTEN_ZONE, Locale.ITALY)?.by
+        // An hour, or a date with its month: what the drawing shows as an event.
+        for (typed in listOf("dentista martedì alle 15", "cena 20:30", "riunione dalle 9", "chiamare Luca tra due ore", "pillola ogni giorno alle 8", "meeting at 3pm"))
+            assertEquals(typed, Clue.Hour, by(typed))
+        for (typed in listOf("ferie 12 gennaio", "dentista 12/1", "ferie dal 3 al 10 agosto", "compleanno ogni anno il 3 marzo", "cena venerdì 17 settembre", "dal 28 al 3 gennaio ferie"))
+            assertEquals(typed, Clue.Date, by(typed))
+        // A day alone, that who shows it decides about: «dentista giovedì» is an event, «meteo domani» is looked for.
+        for (typed in listOf("dentista giovedì", "farmacia aperta domenica", "yoga ogni lunedì", "dentista lunedì 18", "ferie da lunedì a venerdì"))
+            assertEquals(typed, Clue.Weekday, by(typed))
+        for (typed in listOf("meteo domani", "cena stasera", "cena domani sera", "chiamare Luca tra tre giorni"))
+            assertEquals(typed, Clue.FromToday, by(typed))
+        for (typed in listOf("compleanno di Marco il 12", "affitto il primo del mese", "affitto il 5 di ogni mese", "ferie dal 3 al 10"))
+            assertEquals(typed, Clue.DayNumber, by(typed))
+        for (typed in listOf("affitto ogni mese", "piante ogni 3 giorni"))
+            assertEquals(typed, Clue.Often, by(typed))
+        assertEquals("meteo | 2027-01-15", writtenLine("meteo domani"))
+        assertEquals("farmacia aperta | 2027-01-17", writtenLine("farmacia aperta domenica"))
     }
 
     @Test

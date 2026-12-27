@@ -1,6 +1,7 @@
 package io.github.sirionero.myglass
 
 import android.provider.CalendarContract
+import io.github.sirionero.myglass.search.Clue
 import io.github.sirionero.myglass.search.EVENT_ALL_DAY
 import io.github.sirionero.myglass.search.EVENT_BEGIN
 import io.github.sirionero.myglass.search.EVENT_END
@@ -101,7 +102,7 @@ class WrittenExtrasTest {
         assertEquals(hour, lasting.length())
         assertEquals(LocalTime.of(2, 30), lasting.end)
         // An end that is not after the begin the first time is the second time.
-        val second = Written("riunione", LocalDate.of(2027, 10, 31), begin = LocalTime.of(2, 40), end = LocalTime.of(2, 20))
+        val second = Written("riunione", LocalDate.of(2027, 10, 31), begin = LocalTime.of(2, 40), end = LocalTime.of(2, 20), by = Clue.Hour)
         assertEquals(Duration.ofMinutes(40).toMillis(), second.length())
         assertEquals(day, written("festa domenica", at = "2027-10-29T10:00").length())
     }

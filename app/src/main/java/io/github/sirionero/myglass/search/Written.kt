@@ -36,7 +36,7 @@ import java.util.concurrent.ConcurrentHashMap
  * capitals and its accents; and when, on the clock of the phone. One with no [begin] is all day, from its [first] day to its [last].
  * One with a [begin] has an [end] where that is written («dalle 9 alle 10»), on its [last] day, which is the next one where it goes
  * on after midnight; where how long it lasts is written instead («per due ore»), [lasts] says it, and the end is so long after the
- * begin even where the clock jumps. Of one that repeats, [every] says how often.
+ * begin even where the clock jumps. Of one that repeats, [every] says how often. [by] says what of the words it was understood by.
  */
 data class Written(
     val title: String,
@@ -46,9 +46,19 @@ data class Written(
     val end: LocalTime? = null,
     val lasts: Duration? = null,
     val every: Repeat? = null,
+    val by: Clue,
 ) {
     val allDay: Boolean get() = begin == null
 }
+
+/**
+ * What says when an event is, the surest of what the words said: an [Hour] («alle 15», «15:30», «dalle 9», «tra due ore»; not «stasera»,
+ * that says only a part of the day), a [Date] with its month («12 gennaio», «12/1», «dal 3 al 10 agosto»), a [Weekday] («martedì»,
+ * «ogni lunedì»), a day [FromToday] («oggi», «domani», «stasera», «tra tre giorni»), a day of the month by its number alone
+ * ([DayNumber]: «il 12», «il primo del mese»), or only how [Often] («ogni mese»). Who shows the event decides by it whether to: one with
+ * no hour nor date may be no event at all («meteo domani»).
+ */
+enum class Clue { Hour, Date, Weekday, FromToday, DayNumber, Often }
 
 /** How often one repeats: every so many ([times]) days, weeks, months or years ([unit]); of the weeks, on these [days] where they are said. */
 data class Repeat(val unit: ChronoUnit, val times: Int = 1, val days: Set<DayOfWeek> = emptySet()) {
@@ -483,6 +493,14 @@ private class Heard {
             Wrong -> clash = true
         }
     }
+
+    /** The surest of what the words said of when: an hour, else the surest of the days, else how often. */
+    val clue: Clue
+        get() {
+            if (begin != null || later != null) return Clue.Hour
+            val weekly = if (every?.days.isNullOrEmpty()) null else Clue.Weekday
+            return (days.map { it.clue } + listOfNotNull(last?.clue, weekly)).minOrNull() ?: Clue.Often
+        }
 
     private fun partIs(said: Part) {
         if (part != null && part != said) clash = true else part = said
@@ -1481,6 +1499,14 @@ private val Day.rank: Int
         is Day.Weekday -> 3
     }
 
+/** What a day says of when: a date with its month, a day of the week, one from today, or only a number. */
+private val Day.clue: Clue
+    get() = when (this) {
+        is Day.After, is Day.AfterMonths -> Clue.FromToday
+        is Day.Weekday -> Clue.Weekday
+        is Day.OfMonth -> if (month != null) Clue.Date else if (weekday != null) Clue.Weekday else Clue.DayNumber
+    }
+
 /** The first day that it can be, from [today]. */
 private fun Day.first(today: LocalDate): LocalDate? = when (this) {
     is Day.After -> today.plusDays(days.toLong())
@@ -1564,7 +1590,7 @@ private fun Heard.at(title: String, hint: Part?, now: ZonedDateTime, zone: ZoneI
     val every = every
     later?.let { minutes ->
         if (days.isNotEmpty() || last != null || begin != null || end != null || part != null || every != null || lastsDays != null || allDay) return null
-        return timed(title, now.plusMinutes(minutes).truncatedTo(ChronoUnit.MINUTES).toLocalDateTime(), null, lasts, zone, null)
+        return timed(title, now.plusMinutes(minutes).truncatedTo(ChronoUnit.MINUTES).toLocalDateTime(), null, lasts, zone, null, Clue.Hour)
     }
     if (end != null && (begin == null || lasts != null)) return null
     val wholeDays = allDay || last != null || lastsDays != null
@@ -1611,20 +1637,20 @@ private fun Heard.at(title: String, hint: Part?, now: ZonedDateTime, zone: ZoneI
             else -> date
         }
         if (lastDay.isBefore(date) || lastDay.isAfter(date.plusDays(366))) return null
-        return Written(title, date, lastDay, every = every)
+        return Written(title, date, lastDay, every = every, by = clue)
     }
     val from = date.atStartOfDay().plusMinutes(minutes.toLong())
     val until = end?.let { date.atStartOfDay().plusMinutes((it.after(minutes) ?: return null).toLong()) }
-    return timed(title, from, until, lasts, zone, every)
+    return timed(title, from, until, lasts, zone, every, clue)
 }
 
 /** One with hours, from [from] to [until] or for [lasts] minutes, on the clock as it is there: where it jumps, as it is after the jump. */
-private fun timed(title: String, from: LocalDateTime, until: LocalDateTime?, lasts: Long?, zone: ZoneId, every: Repeat?): Written {
+private fun timed(title: String, from: LocalDateTime, until: LocalDateTime?, lasts: Long?, zone: ZoneId, every: Repeat?, by: Clue): Written {
     val begins = ZonedDateTime.of(from, zone)
     val ends = until?.let { ZonedDateTime.of(it, zone) } ?: lasts?.let { begins.plusMinutes(it) }
     val begin = begins.toLocalDateTime()
     val end = ends?.toLocalDateTime()
-    return Written(title, begin.toLocalDate(), (end ?: begin).toLocalDate(), begin.toLocalTime(), end?.toLocalTime(), lasts?.let(Duration::ofMinutes), every)
+    return Written(title, begin.toLocalDate(), (end ?: begin).toLocalDate(), begin.toLocalTime(), end?.toLocalTime(), lasts?.let(Duration::ofMinutes), every, by)
 }
 
 /**

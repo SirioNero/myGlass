@@ -1,7 +1,10 @@
 # Un impegno scritto a parole nella ricerca
 
-- **Meglio niente che un impegno dove non c'è.** Dove le parole non bastano si dice la cosa più comune (la si vede prima di
-  salvare, nella pagina del calendario), ma dove forse un impegno non si voleva non si dice niente.
+- **Meglio niente che il giorno sbagliato.** Dove le parole non bastano si dice la cosa più comune (la si vede prima di
+  salvare, nella pagina del calendario), ma dove il giorno può essere un altro non si dice niente.
+- **Chi capisce e chi decide sono due.** `Written` capisce tutto quello che può, anche un giorno da solo («dentista giovedì»,
+  «meteo domani»), e dice con che cosa lo ha capito (`by`). Se far vedere la scheda lo decide chi la fa (`search/Plan.kt`,
+  `release-0.9.md`): qui non si toglie niente per farla contenta.
 - Quello che si scrive non esce da qui: niente log, niente disco, niente copia. Esce **solo con un tocco sulla riga** che dice
   dove va, verso l'app calendario del telefono e nessun'altra: `Intent.ACTION_INSERT` su `CalendarContract.Events.CONTENT_URI`
   con gli `extras`. Nessun permesso (`WRITE_CALENDAR` no: salva l'app calendario), nessuna libreria.
@@ -17,6 +20,11 @@
   senza accenti e maiuscole. Oltre 200 segni (`LONGEST_WRITTEN`) non legge: è un testo incollato.
 - `Written`: `title`, `first`, `last`, `begin` (null: tutto il giorno, `allDay`), `end` dove è scritta, `lasts` dove è scritto
   quanto dura, `every` (`Repeat`, con `rule` in RRULE). Ore e date sono quelle dell'orologio del telefono.
+- `by` (`Clue`), il più sicuro di quello che le parole hanno detto: `Hour` (un'ora scritta, «alle 15», «15:30», «dalle 9», «tra
+  due ore»; «stasera» no, è una parte del giorno), `Date` (una data col mese, anche in cifre: «12 gennaio», «12/1», «dal 3 al 10
+  agosto»), `Weekday` («martedì», «ogni lunedì»), `FromToday` («oggi», «domani», «stasera», «tra tre giorni»), `DayNumber` («il
+  12», «il primo del mese»), `Often` (solo quanto spesso: «ogni mese»). La regola del disegno è `Hour` o `Date`; un giorno da
+  solo, solo con una prima parola del titolo che è sempre un impegno (dentista, riunione, cena…; non meteo, orari, farmacia).
 - `Written.extras(zone)`: la mappa da dare all'Intent così com'è (`title`, `allDay`, `beginTime`, `endTime`, `rrule`, coi nomi di
   `CalendarContract`, Long, Boolean e String). Di uno tutto il giorno, come Android li scrive (`impegni.md`): le mezzanotti UTC
   del primo giorno e del giorno dopo l'ultimo. Una fine non scritta non c'è: il calendario mette la sua.
