@@ -340,14 +340,14 @@ class AgendaLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
         private const val DIGITS_HIGH = 0.74f
         private const val DIGITS_WIDE = 1.1f
 
-        /** How large the number has to be at least for the name to be over it, and how far it is written to the left of what it is as large as. */
-        private const val NAMED = 2 * LABEL
-        private const val NUMBER_IN = 0.05f
-
         /** How large the letters are: a title, the hours and the rest, and the name of a day. */
         const val TITLE = 16f
         const val SMALL = 13.5f
         const val LABEL = 12f
+
+        /** How large the number has to be at least for the name to be over it, and how far it is written to the left of what it is as large as. */
+        private const val NAMED = 2 * LABEL
+        private const val NUMBER_IN = 0.05f
 
         /** From the base of a line to that of the next, after one of a title and after one of what is under it. */
         const val STEP = 20.5f
