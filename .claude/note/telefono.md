@@ -20,7 +20,8 @@
   grandezza dei caratteri). I colori si dicono ad Android quando l'utente lascia Aspetto, non a ogni prova, o tutto il
   telefono cambierebbe a ogni tema toccato (`GlassWallpaper.choosing`; un selettore aperto da Aspetto, per una foto o un
   file, è ancora Aspetto: `Phone.asked`). Lo dice la pagina (`HoldColours` in `ui/LookScreen.kt`) e non il gruppo "Su tutto
-  il telefono": un gruppo chiuso non è composto, e i colori partirebbero a ogni tocco. Android 15 li prende subito solo per
+  il telefono": un gruppo chiuso non è composto, e i colori partirebbero a ogni tocco. Così il benvenuto, che ne ha una copia
+  sua. Android 15 li prende subito solo per
   uno sfondo appena impostato, poi quando lo schermo si spegne (visto nell'emulatore); lo sfondo invece cambia subito.
   La metà del giorno che Aspetto mostra mentre si sceglie il tema della notte di giorno, o il contrario (`HomeState.half`),
   è solo della pagina: lo sfondo di Android segue la modalità vera del telefono (`GlassWallpaper.dark`, dalla sua

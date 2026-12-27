@@ -165,7 +165,7 @@ adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard
 ui has "Quickstep isn't responding" && ui tap "Close app"
 adb logcat -c
 
-# Every group goes through the page of the first time, and one has its picture.
+# Every group goes through the welcome of the first time, and one has its picture: myGlass is the Home already.
 show --es theme light; shot first-run 6
 [ $group = themes ] || rm $out/first-run.png
 adb shell input keyevent KEYCODE_HOME; sleep 2
@@ -569,8 +569,47 @@ whole() {
 
 # The Home of the first three. Of each of the others the list of apps, the search and Look too, and no more, so that one added
 # tomorrow is in the pictures without making them much longer.
+# The welcome as on a new phone, with another Home: on a light phone with each of its three themes in the middle, and on a
+# dark one; with letters and display as large as Android makes them, at the top and scrolled down; on a screen of 360 by
+# 640. Each time opened anew, past the Home of its theme, or the one before would stay on its page. Then with myGlass the
+# Home already, and on its way out, slowed down: the card in the middle grows into the Home.
+welcomes() {
+  local other theme part
+  other=$(adb shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME |
+    grep -oE '^ *[A-Za-z0-9_.]+/' | tr -d ' /' | grep -vxE "$app|com.android.settings" | head -n 1)
+  adb shell cmd role add-role-holder android.app.role.HOME $other 0; sleep 2
+  for theme in light dark lagoon; do
+    show --es theme $theme; sleep 2
+    show --es screen welcome; shot welcome-$theme 4
+  done
+  weigh "the welcome"
+  adb shell cmd uimode night yes; sleep 3
+  show --es theme dark; sleep 2
+  show --es screen welcome; shot welcome-night 4
+  adb shell cmd uimode night no; sleep 3
+  adb shell "settings put system font_scale 2.0; wm density 540"; sleep 3
+  show --es theme light; sleep 2
+  show --es screen welcome; shot welcome-large 4
+  swipe 540 900 540 300 1500; shot welcome-large-end 2
+  adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
+  adb shell "wm size 1080x1920; wm density 480"; sleep 3
+  show --es theme light; sleep 2
+  show --es screen welcome; shot welcome-small 4
+  adb shell "wm size reset; wm density reset"; sleep 3
+  adb shell cmd role add-role-holder android.app.role.HOME $app 0; sleep 2
+  show --es theme light; sleep 2
+  show --es screen welcome; shot welcome-home 4
+  adb shell settings put global animator_duration_scale 20
+  ui tap Comincia
+  for part in 1 2 3 4; do adb exec-out screencap -p > $out/welcome-going-$part.png; sleep 0.5; done
+  sleep 4; adb shell settings put global animator_duration_scale 1
+  shot welcome-gone 2
+  weigh "past the welcome"
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+}
 themes() {
   local theme row part
+  welcomes
   for theme in light dark monokai; do
     show --es theme $theme
     shot home-$theme 4

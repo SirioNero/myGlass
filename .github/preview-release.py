@@ -66,6 +66,12 @@ LIMIT = 20 * 60
 ROOM = 12 * 60
 
 THEMES = "Aspetto", "Chiudi", "Chiaro", "Scuro", "Monokai"
+# The welcome, which the first time opens by itself: its line, and its three cards as they are said to who can't see them,
+# on a light phone, where Chiaro is in the middle. Its buttons: the one that begins where myGlass is the Home, the one that
+# asks Android for that where it is not, with fewer words where those don't fit, and the one that leaves it for later.
+WELCOME = "Scegli un tema. Lo cambi quando vuoi."
+CARDS = "Laguna, 1 di 3", "Chiaro, 2 di 3", "Scuro, 3 di 3"
+BEGIN, BE_HOME, BE_HOME_SHORT, LATER = "Comincia", "Usa myGlass come Home", "Usa come Home", "Non ora"
 DIAL = "Orologio con lancette"
 # The name under the icon of myGlass itself, among the apps.
 OWN = "myGlass"
@@ -488,12 +494,48 @@ def second_page(fault=Unseen):
 
 # The steps.
 
-def themes(when):
-    """Aspetto, that the first time is there by itself."""
+def welcome(when, its_home=True):
+    """The welcome, that the first time is there by itself with its three themes, and not Aspetto. Where myGlass is the
+    Home its button begins, and nothing is in the place of Non ora; where it is not, the button asks Android for that, and
+    Non ora is there."""
     global seen
     seen = None
-    if not wait(*THEMES, within=60):
-        raise Wrong(f"{when}, Aspetto is not there with the three themes. {say_homes()}. On the screen: {words()}")
+    if not wait(WELCOME, *CARDS, within=60):
+        raise Wrong(f"{when}, the welcome is not there with its three themes. {say_homes()}. On the screen: {words()}")
+    if find("Chiudi"):
+        raise Wrong(f"{when}, Aspetto is there with the welcome. On the screen: {words()}")
+    buttons = [word for word in (BEGIN, BE_HOME, BE_HOME_SHORT, LATER) if find(word)]
+    if buttons != ([BEGIN] if its_home else [next((word for word in buttons if word in (BE_HOME, BE_HOME_SHORT)), BE_HOME), LATER]):
+        raise Wrong(f"{when}, with myGlass {'' if its_home else 'not '}the Home, the welcome has the buttons {buttons or 'none'}. On the screen: {words()}")
+
+
+def middle_card():
+    """Which card of the welcome is in the middle of the screen, by what it says to who can't see it; None while one is
+    on its way there."""
+    return next((card for card in CARDS if find(card) and abs(centre(find(card))[0] - 540) < 60), None)
+
+
+def to_middle(card, theme, move=None):
+    """A card of the welcome is brought to the middle, by a touch on it or as [move] says, a second time if the first is
+    lost: then its theme is put on, which is what is saved."""
+    before = middle_card()
+    for _ in range(2):
+        (move or (lambda: tap(card)))()
+        if on_screen(lambda: middle_card() not in (before, None), 15):
+            break
+    if middle_card() != card:
+        raise Wrong(f"{card} did not come to the middle of the welcome, but {middle_card()}. On the screen: {words()}")
+    if not until(lambda: theme_of(settings()) == theme, 20):
+        raise Wrong(f"{card} is in the middle of the welcome, and the theme that is saved is {theme_of(settings())}")
+
+
+def past_welcome(do, when):
+    """Does what closes the welcome, twice if needed: then the Home is there alone, which is in the tree under it before."""
+    for _ in range(2):
+        do()
+        if on_screen(lambda: find("Cerca") and not find(WELCOME), 20):
+            return
+    raise Wrong(f"{when}, the welcome did not go. {say_homes()}. On the screen: {words()}")
 
 
 def another_home():
@@ -508,45 +550,65 @@ def another_home():
 def closed(when):
     global seen
     seen = None
-    if not on_screen(lambda: find("Cerca") and not find("Chiudi"), 20):
+    if not on_screen(lambda: find("Cerca") and not find("Chiudi") and not find(WELCOME), 20):
         raise Wrong(f"{when}, there is not the Home alone. {say_homes()}. On the screen: {words()}")
 
 
 def opened():
-    """Gets a group ready that begins after first-run: myGlass started for the first time and Aspetto closed, as that
-    check leaves them. What it looks at on the way is not looked at here."""
+    """Gets a group ready that begins after first-run: myGlass started for the first time, Scuro chosen in the welcome
+    and the welcome closed, as that check leaves them. What it looks at on the way is not looked at here."""
     launch()
-    themes("At the first start")
-    go(lambda: tap("Chiudi"), "Cerca", fault=Wrong)
+    welcome("At the first start")
+    to_middle(CARDS[2], "dark")
+    past_welcome(lambda: find(BEGIN) and tap(BEGIN), "With Comincia")
     another_home()
     closed("Closed, and with the Home button")
 
 
 def first_run():
+    """The welcome on a light phone, in the place of Aspetto: Chiaro in the middle, and on; another theme chosen with a
+    finger and with a touch; and then the Home, with its widgets and that theme. What the screen has as soon as Android
+    says that the first frame is drawn is in first-run-first.png, to be looked at: the welcome, and not an empty window."""
     launch()
-    themes("At the first start")
+    first = adb("exec-out", "screencap", binary=True)
+    if len(first) > 1000:
+        (OUT / "first-run-first.png").write_bytes(packed(first))
+    welcome("At the first start")
     picture("first-run-look")
-    go(lambda: tap("Chiudi"), "Cerca", fault=Wrong)
+    order = sorted(CARDS, key=lambda card: centre(find(card))[0])
+    if order != list(CARDS) or middle_card() != CARDS[1]:
+        raise Wrong(f"on a light phone the welcome has its themes as {', '.join(order)}, with {middle_card()} in the middle")
+    if theme_of(settings()) != "light":
+        raise Wrong(f"on a light phone the first theme is {theme_of(settings())}, and not light")
+    # A finger that slides the one in the middle away, and stops; then a touch on the one at the side, and on the other.
+    y = centre(find(CARDS[1]))[1]
+    to_middle(CARDS[2], "dark", lambda: drag((840, y), (140, y)))
+    picture("first-run-chosen")
+    to_middle(CARDS[1], "light")
+    to_middle(CARDS[2], "dark")
+    past_welcome(lambda: find(BEGIN) and tap(BEGIN), "With Comincia")
     missing = [name for name in ("Orologio grande", "Batteria", "Oggi") if not find(name)]
     if missing or not settings().get("home", {}).get("dock"):
         raise Wrong(f"the first Home has no {', '.join(missing) or 'dock'}")
+    if theme_of(settings()) != "dark" or settings().get("welcome"):
+        raise Wrong(f"past the welcome the theme is {theme_of(settings())}, and the welcome is {'still' if settings().get('welcome') else 'no longer'} to be shown")
     another_home()
     closed("Closed, and with the Home button")
 
 
 def first_run_home():
-    """Before Aspetto is closed: the Home button, which opens another MainActivity than the icon did; larger letters,
+    """Before the welcome is closed: the Home button, which opens another MainActivity than the icon did; larger letters,
     for which Android makes the activity again; what it puts over every app, for which it does not have to; and the end
-    of the process. Aspetto must be there each time, until it is closed in one of them."""
+    of the process. The welcome must be there each time, until it is closed in one of them."""
     global pid
     adb("uninstall", APP)
     first_time()
     settle(60)
     launch()
-    themes("At the first start")
+    welcome("At the first start")
     icon = homes()
     another_home()
-    themes("With the Home button")
+    welcome("With the Home button")
     picture("first-run-home-second")
     both, first = homes(), settings().get("home")
 
@@ -564,21 +626,22 @@ def first_run_home():
                     raise Unseen(f"nothing that Android writes says that it changed {what}")
         finally:
             adb("shell", back)
-        themes(f"After Android changed {what}")
+        welcome(f"After Android changed {what}")
         if sign is repainted and made() != homes_made:
             raise Wrong(f"Android made the Home again for {what}")
 
     old, pid = running(), ""
     adb("shell", "am", "force-stop", APP)
     launch()
-    themes("After the end of the process")
+    welcome("After the end of the process")
     if pid == old:
         raise Unseen("the process did not end")
     picture("first-run-home-restart")
 
-    # The Home button again: it may only bring to the Home from the other one, and there it closes Aspetto.
-    home(fault=Wrong)
-    closed("With the Home button on Aspetto")
+    # The Home button again: it may only bring to the Home from the other one, and there it closes the welcome. The Home
+    # is in the tree under it: what tells the one from the other is the line of the welcome.
+    past_welcome(lambda: touch("keyevent", "KEYCODE_HOME"), "With the Home button")
+    closed("With the Home button on the welcome")
     launch()
     closed("Closed in the Home, and opened from the icon")
     restart()
@@ -588,13 +651,109 @@ def first_run_home():
     pid = ""
     adb("shell", "am", "force-stop", APP)
     launch()
-    themes("With settings.json as if it was not closed")
+    welcome("With settings.json as if it was not closed")
+    # Where myGlass is the Home, Back is Comincia.
     touch("keyevent", "KEYCODE_BACK")
-    closed("With Back on Aspetto")
+    closed("With Back on the welcome")
     if settings().get("home") != first:
         raise Wrong("the first Home was made again")
     tasks = lambda some: ", ".join(f"{task} ({type})" for task, type in some.items())
     return f"From the icon it was in task {tasks(icon)}, with the Home button in {tasks(both)}"
+
+
+# Android's question about the Home, in the language of the emulator: its two buttons, and what it offers from the second
+# time on, written with an apostrophe of either kind. Within how many milliseconds an answer that is no comes from Android
+# itself, and not from a person, for the welcome: as it is written in ui/Welcome.kt.
+NO_HOME, YES_HOME = "Cancel", "Set as default"
+NEVER_AGAIN = re.compile(r"don.t ask again", re.I)
+UNASKED = int(re.search(r"ANSWERED_UNASKED = (\d+)L", Path("app/src/main/java/io/github/sirionero/myglass/ui/Welcome.kt").read_text())[1])
+
+
+def home_answers():
+    """What myGlass wrote of each answer of Android about the Home: (milliseconds, yes or no), the last at the end."""
+    return [(int(ms), what) for ms, what in re.findall(r"Android answered about the Home in (\d+) ms: (yes|no)", adb("shell", "logcat", "-d", "-s", "myGlass:I"))]
+
+
+def asked_home():
+    """With another Home on the phone the welcome has the button that asks Android for it, and Non ora. Non ora is the Home
+    of myGlass as an app, and the welcome is gone; Back leaves the app, and the welcome is there the next time. Asked, Android
+    puts its question, a person says no, and the welcome is there as it was; the second time Android offers not to ask again,
+    and that is taken. From then on Android says no by itself, at once: the welcome opens Android's page where the Home is
+    chosen, myGlass is chosen there, and back from it the welcome goes into the Home by itself. How long each answer took is
+    what myGlass writes in the log."""
+    said = adb("shell", "cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME")
+    another = [package for package in re.findall(r"^\s*([\w.]+)/\S+\s*$", said, re.M) if package not in (APP, PHONE_SETTINGS[1])]
+    if not another:
+        raise Unseen(f"there is no other Home on the phone: {said.strip()}")
+    default = lambda whose: adb("shell", f"cmd role add-role-holder android.app.role.HOME {whose} 0")
+    holds = lambda: APP in adb("shell", "cmd role get-role-holders --user 0 android.app.role.HOME")
+    saved, asked, told, page = settings(), 0, [], None
+    try:
+        default(another[0])
+        if not until(lambda: not holds(), 10):
+            raise Unseen(f"{another[0]} was not made the Home")
+        start_with(saved | {"welcome": True}, launch)
+        welcome("With another Home", its_home=False)
+        picture("first-run-ask-welcome")
+        past_welcome(lambda: find(LATER) and tap(LATER), "With Non ora")
+        if front() != APP or settings().get("welcome"):
+            raise Wrong(f"past Non ora {front()} is in front, and the welcome is {'still' if settings().get('welcome') else 'no longer'} to be shown")
+
+        start_with(saved | {"welcome": True}, launch)
+        welcome("With another Home, once more", its_home=False)
+        touch("keyevent", "KEYCODE_BACK")
+        if not until(lambda: front() == another[0], 20) or not settings().get("welcome"):
+            raise Wrong(f"Back on the welcome brought {front()} in front, and the welcome is {'still' if settings().get('welcome') else 'no longer'} to be shown")
+        launch()
+        welcome("Opened again after Back", its_home=False)
+
+        for _ in range(4):
+            before = len(home_answers())
+            tap(BE_HOME if find(BE_HOME) else BE_HOME_SHORT)
+            # Its question, or its page with the Home apps, which is of its settings or of what asks for permissions.
+            came = lambda: "asks" if find(NO_HOME) and find(YES_HOME) else "page" if front() not in (APP, None) and find(OWN) else None
+            if not on_screen(came, 20):
+                late = home_answers()[before:]
+                if late:
+                    raise Wrong(f"Android said {late[-1][1]} by itself in {late[-1][0]} ms, after {asked} questions, and the welcome opened nothing:"
+                                f" it waits for {UNASKED}. On the screen: {words()}")
+                raise Unseen(f"Android neither put its question nor said anything. On the screen: {words()}")
+            if came() == "page":
+                page = front()
+                break
+            asked += 1
+            picture(f"first-run-ask-{asked}")
+            never = next((box for names, box in screen() if len(box) == 4 and any(NEVER_AGAIN.fullmatch(n.strip()) for n in names)), None)
+            if never and asked >= 2:
+                touch("swipe", *centre(never) * 2, 60)
+                time.sleep(2)
+            tap(NO_HOME)
+            if not until(lambda: len(home_answers()) > before, 20):
+                raise Wrong("Android was told no, and myGlass did not hear of it")
+            told.append(home_answers()[-1][0])
+            welcome(f"Android was told no {asked} times", its_home=False)
+        else:
+            raise Wrong(f"Android put its question {asked} times, the last with what it offers not to ask again, and asked again")
+        alone = home_answers()[-1]
+        picture("first-run-ask-settings")
+        if alone[1] != "no" or alone[0] >= UNASKED:
+            raise Wrong(f"the page of the Home apps opened after Android said {alone[1]} in {alone[0]} ms")
+        go(lambda: tap(OWN), OWN, within=10)
+        if not until(holds, 20):
+            raise Wrong(f"myGlass was chosen on Android's page of the Home apps, and is not the Home. On the screen: {words()}")
+        touch("keyevent", "KEYCODE_BACK")
+        if not on_screen(lambda: front() == APP and find("Cerca") and not find(WELCOME), 30):
+            raise Wrong(f"back from Android's page, where myGlass is now the Home, the welcome is still there. {say_homes()}. On the screen: {words()}")
+        if settings().get("welcome"):
+            raise Wrong("the welcome went into the Home, and is still to be shown")
+        picture("first-run-ask-home")
+    finally:
+        default(APP)
+        if page:
+            leave(page)
+    home()
+    return (f"Android put its question {asked} times, and the person said no in {', '.join(map(str, told))} ms; then it said no by itself in"
+            f" {alone[0]} ms (the welcome waits for {UNASKED}), and the welcome opened its page of the Home apps, of {page}")
 
 
 def in_list():
@@ -943,7 +1102,7 @@ def drawn_views():
 
 
 def wears(id):
-    """Starts myGlass again with one of its themes on, as what is saved says; None is the theme of a new phone. Not from
+    """Starts myGlass again with one of its themes on, as what is saved says; None is Scuro, which is not written. Not from
     the card of the theme in Aspetto, which other steps touch: this is to see something else under that theme."""
     saved = settings()
     if saved.get("theme") == id:
@@ -2521,9 +2680,9 @@ def chosen_later():
     of everything is in the file that was asked for, and a theme is put on. And the page is there again, with the button
     that was touched. Lost, nobody would hear of it; and the file for the copy would be there, with nothing in it.
 
-    And a copy is read from the page of the first time by who has left it for another app, where the copy was looked for,
-    and is back with the Home button: the page has stayed, also when Android has ended myGlass meanwhile, and what is
-    chosen after that is for the same one."""
+    And a copy is read by who has left the welcome for another app, where the copy was looked for, and is back with the
+    Home button: the welcome has stayed, also when Android has ended myGlass meanwhile, and what is chosen past it, in
+    Aspetto, is for the same one."""
     global pid
     lost = []
     home()
@@ -2557,10 +2716,10 @@ def chosen_later():
         pid = ""
         adb("shell", "am", "force-stop", APP)
         launch()
-        themes("With settings.json as the first time")
-        # The Home button closes that page where it is in front: it is not touched before the page is stopped behind the
-        # other app. And twice: what it opens the first time may be another MainActivity than the icon did. The third time
-        # Android has ended myGlass meanwhile: the one that it makes again has to know that it comes from outside.
+        welcome("With settings.json as the first time")
+        # The Home button closes the welcome where it is in front: it is not touched before the welcome is stopped behind
+        # the other app. And twice: what it opens the first time may be another MainActivity than the icon did. The third
+        # time Android has ended myGlass meanwhile: the one that it makes again has to know that it comes from outside.
         stopped = lambda: adb("shell", "logcat -d -b events -s wm_on_stop_called").count(f"{APP}.MainActivity")
         for ended in False, False, True:
             stops = stopped()
@@ -2570,19 +2729,22 @@ def chosen_later():
             if ended:
                 ended_behind()
             touch("keyevent", "KEYCODE_HOME")
-            themes("Back from another app with the Home button" + (", with myGlass ended meanwhile" if ended else ""))
+            welcome("Back from another app with the Home button" + (", with myGlass ended meanwhile" if ended else ""))
+        # Who has a copy from another phone goes past the welcome, and finds it in Aspetto: here myGlass is the Home.
+        past_welcome(lambda: find(BEGIN) and tap(BEGIN), "Back from another app, with Comincia")
+        look()
         unfold(COPY, "Importa")
         pick_file("Importa", copy)
         ended_behind()
         tap(copy)
         if not wait("Annulla", "Sostituisci", within=40):
-            lost.append(f"the copy that was chosen on the page of the first time, found again with the Home button, is not read. On the screen: {words()}")
+            lost.append(f"the copy that was chosen past the welcome, found again with the Home button, is not read. On the screen: {words()}")
         picture("chosen-later-first")
         leave("com.android.settings")
     pid = running()
     if lost:
         raise Wrong(f"with myGlass ended behind Android's selector, what was chosen there is lost: {'; '.join(lost)}")
-    return f"a copy of {copies()[0] // 1024} KB, the theme {THEME['id']}, and that copy read from the page of the first time"
+    return f"a copy of {copies()[0] // 1024} KB, the theme {THEME['id']}, and that copy read past the welcome"
 
 
 # What can be chosen in Aspetto besides the theme.
@@ -2874,9 +3036,11 @@ def look_moved():
             out.writestr(entry, content)
     downloaded(name, file.getvalue())
 
-    # Not with the Home button, which closes the page of the first time.
+    # Not with the Home button, which closes the welcome. Past it, as myGlass is the Home here, with Comincia.
     start_with({}, launch)
-    themes("Started as on a new phone")
+    welcome("Started as on a new phone")
+    past_welcome(lambda: find(BEGIN) and tap(BEGIN), "Started as on a new phone, with Comincia")
+    look()
     unfold(COPY, "Importa")
     pick_file("Importa", name)
     go(lambda: find(name) and tap(name), "Aspetto", "Chiudi", within=25)
@@ -2885,8 +3049,9 @@ def look_moved():
     if not on_screen(lambda: says("App della copia che qui non ci sono: 2."), 20) or not find("Sostituisci"):
         raise Wrong(f"two apps of the copy are not here, and the question does not say so. On the screen: {words()}")
     picture("look-moved-asks")
-    # As it was, but for the id of the widget, which Android gave for another user, and for the page that is still open.
-    wanted = was | {"welcome": True}
+    # As it was, but for the id of the widget, which Android gave for another user. The welcome is closed already, and
+    # the copy leaves it as it is.
+    wanted = dict(was)
     for tile in guests(wanted):
         tile["guest"].pop("id", None)
     saves(lambda: find("Sostituisci") and tap("Sostituisci"), lambda saved: saved == wanted, "the Home of the copy with the apps that are here")
@@ -4044,6 +4209,49 @@ def memory_tour():
             f" and its page of the measures says \"{says}\" of the wallpaper")
 
 
+# Of what something uses on the graphics card, what the Home past the welcome may have more than the same Home started
+# without it, in megabytes: a second sheet of the letters (see sheets_more), which its title can bring, is 2 of them; a
+# picture of a card, or the layer it is drawn in, 3.9.
+WELCOME_LEFT = 2.5
+
+
+def memory_welcome():
+    """The welcome, with the first Home in small in three themes: each card has the wallpaper of its theme as large as
+    itself, and icons as large as no Home has them. All of that goes with it: past it, the Home uses as much on the
+    graphics card as the same Home started without it, and myGlass keeps as many pictures of the wallpaper, and no more
+    icons. While it is there it has no more than a round of the Home, the list of the apps and Aspetto may have."""
+    saved = settings()
+    # Not a force-stop, which takes the wallpaper away.
+    start_with(saved)
+    home()
+    # The icons are drawn one after the other.
+    time.sleep(8)
+    _, card, spare = weigh("welcome-home")
+    before = keeps("welcome-home")
+    start_with(saved | {"welcome": True})
+    welcome("Started with the welcome to be shown")
+    time.sleep(5)
+    picture("memory-welcome-cards")
+    _, there, _ = weigh("welcome")
+    shown = keeps("welcome")
+    past_welcome(lambda: find(BEGIN) and tap(BEGIN), "With Comincia")
+    _, after, after_spare = weigh("welcome-gone")
+    left = keeps("welcome-gone")
+    pictures = lambda kept, kind: kept.get(kind, (0, 0.0))
+    if after - after_spare > card - spare + WELCOME_LEFT:
+        raise Wrong(f"past the welcome {after - after_spare:.1f} MB on the graphics card are in use, and {card - spare:.1f} on the same Home started"
+                    f" without it: something of the welcome is kept. See memory-welcome-gone.txt")
+    if pictures(left, "wallpaper")[0] > pictures(before, "wallpaper")[0] or pictures(left, "icons")[0] > pictures(before, "icons")[0]:
+        raise Wrong(f"past the welcome myGlass keeps {left}, and on the same Home started without it {before}")
+    if there > TOUR:
+        raise Wrong(f"with the welcome {there:.1f} MB on the graphics card, and {TOUR} is the most for a round of the Home, the list of the apps"
+                    f" and Aspetto: see memory-welcome.txt")
+    wallpaper = pictures(shown, "wallpaper")
+    return (f"on the graphics card {card:.1f} MB on the Home ({card - spare:.1f} in use), {there:.1f} with the welcome (of {TOUR}), and {after:.1f}"
+            f" past it ({after - after_spare:.1f} in use); with the welcome {wallpaper[0]} pictures of the wallpaper, {wallpaper[1]:.1f} MB, and"
+            f" {pictures(before, 'wallpaper')[0]} on the Home before and {pictures(left, 'wallpaper')[0]} past it")
+
+
 # What something still uses with a full Home in its largest measure, in the card of the grid and with the pages all together:
 # from 13.2 to 21.1 found on 25 December 2026, and a fifth more.
 SHAPED = 25
@@ -4278,7 +4486,7 @@ def memory_wallpaper():
                     f" did not stop, and {away:.1f} MB stay there: see memory-wallpaper-away.txt")
     if away > AWAY:
         raise Wrong(f"with another app in front, and myGlass as the wallpaper, {away:.1f} MB on the graphics card: {AWAY} is the most. See memory-wallpaper-away.txt")
-    # The wallpaper of the dark theme, which is the one a Home begins with, is 31 there, on Android 15 and on 17: the same in
+    # The wallpaper of the dark theme, which is the one OPENED chooses in the welcome, is 31 there, on Android 15 and on 17: the same in
     # six runs. Where the box was before, the minutes of the clock were in it, and it was from 60 to 64 as they changed.
     if light < 15:
         raise Wrong(f"the lock screen is black where the wallpaper of the theme is to be seen ({light:.0f} of 255, and it is 31 with it): see memory-wallpaper-lock.png")
@@ -13968,7 +14176,7 @@ def group(name, *ready):
 
 
 # What gets a group ready, with the words for it when it goes wrong.
-OPENED = "myGlass is started for the first time, and Aspetto closed", opened
+OPENED = "myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed", opened
 A_GUEST = "a widget of another app is put on the Home", a_guest
 REAL_APPS = "the real apps are installed", real_apps_in
 REAL_THINGS = "the real apps of the first two pages are given something to show", lambda: real_things(REAL_FRONT)
@@ -13997,8 +14205,9 @@ BY_NAME = "apps", "apps-menus", "apps-widgets", "apps-widgets-more", "apps-glass
 # of the other groups. What a group needs of them is made again, by the short way, by what gets it ready.
 STEPS = [
     group("start"),
-    ("first-run", "a clean install opens Aspetto with the three themes, then the Home with its widgets", first_run),
-    ("first-run-home", "until it is closed Aspetto is in every Home that Android opens, and after that in none", first_run_home),
+    ("first-run", "a clean install opens the welcome with three themes, the light one in the middle on a light phone, then the Home with its widgets", first_run),
+    ("first-run-home", "until it is closed the welcome is in every Home that Android opens, and after that in none", first_run_home),
+    ("first-run-ask", "with another Home the welcome asks Android, and after two no's opens its page of the Home apps; Non ora and Back leave it for later", asked_home),
     # Here because there is room for it: it has nothing to do with the first start.
     ("search-themes", "pictures of the results and of that page, light, dark and on white panels", search_themes),
     # For the same reason; and the full page that they leave is for no other check.
@@ -14034,6 +14243,7 @@ STEPS = [
     ("memory-folder", "and with folders on the Home, one of them open", memory_folder),
     ("memory-guest", "and with a widget of another app on the Home", memory_guest),
     ("memory-wallpaper", "and when it is the wallpaper of the phone too", memory_wallpaper),
+    ("memory-welcome", "what the welcome holds, its three Homes in small, goes with it", memory_welcome),
     # Five minutes, which no other group has room for.
     group("memory-long", OPENED),
     ("memory-use", "what five minutes of use leave on the graphics card", memory_use),

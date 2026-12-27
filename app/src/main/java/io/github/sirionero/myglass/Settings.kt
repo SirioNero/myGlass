@@ -70,17 +70,23 @@ data class Settings(
     val home: HomeLayout = HomeLayout(),
     /** Whether the first Home was set up. */
     val ready: Boolean = false,
-    /** Whether the themes, which the first time open by themselves, are still to be closed. */
+    /** Whether the welcome, which the first time opens by itself, is still to be closed. */
     val welcome: Boolean = false,
     /** Whether the advice on the phone's faint colours was read: it isn't given again. */
     val faintRead: Boolean = false,
 ) {
     /**
-     * With the first Home, that [first] makes, and the themes to show. Once only, whoever asks: Android can have two
-     * of our Homes open, one as an app and one as the Home. What was already put on the Home stays.
+     * With the first Home, that [first] makes, and the welcome to show. Once only, whoever asks: Android can have two
+     * of our Homes open, one as an app and one as the Home. What was already put on the Home stays. On a phone that is not
+     * [dark] the theme is the light one, where nobody chose another: the first thing to see is not a dark theme on a light
+     * phone, which the dark one by itself was.
      */
-    fun begun(first: () -> HomeLayout): Settings =
-        if (ready) this else copy(ready = true, welcome = true, home = if (home == HomeLayout()) first() else home)
+    fun begun(dark: Boolean, first: () -> HomeLayout): Settings = if (ready) this else copy(
+        ready = true,
+        welcome = true,
+        theme = if (!dark && theme == "dark") "light" else theme,
+        home = if (home == HomeLayout()) first() else home,
+    )
 
     fun themeId(dark: Boolean): String = if (!follow) theme else if (dark) night else day
 
@@ -207,7 +213,7 @@ class SettingsStore(context: Context, scope: CoroutineScope) {
 
     fun changeHome(how: (HomeLayout) -> HomeLayout) = change { it.copy(home = how(it.home)) }
 
-    /** The themes of the first time were closed: they don't come back, here or in another Home that is open. */
+    /** The welcome of the first time was closed: it doesn't come back, here or in another Home that is open. */
     fun welcomed() = change { it.copy(welcome = false) }
 
     /**

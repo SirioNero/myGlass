@@ -22,6 +22,11 @@ import kotlinx.coroutines.launch
 
 /** What covers the Home. Its [word] says which it is, the same one every time that myGlass runs. */
 sealed class Screen(val word: String) {
+    /**
+     * The first time: three Homes, the user's own, in three themes, and the way to make myGlass the Home. It is there for as
+     * long as the settings say so ([Settings.welcome]), in every Home that Android opens, and not because it was open.
+     */
+    data object Welcome : Screen("welcome")
     data object Look : Screen("look")
     data object Gallery : Screen("gallery")
 
@@ -273,8 +278,8 @@ class HomeState {
         homePresses = presses
     }
 
-    /** What covers the Home now. With nothing opened, the themes of the first time until they are closed. */
-    fun over(settings: Settings): Screen? = screen ?: Screen.Look.takeIf { settings.welcome }
+    /** What covers the Home now. With nothing opened, the welcome of the first time until it is closed. */
+    fun over(settings: Settings): Screen? = screen ?: Screen.Welcome.takeIf { settings.welcome }
 
     fun home() {
         editing = false

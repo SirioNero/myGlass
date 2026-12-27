@@ -20,7 +20,10 @@
   `BY_NAME` in `preview-release.py`). Un nome che non c'è ferma la corsa subito, e dice quali ci sono.
 - Le foto del debug sono in otto gruppi, che `only` prende allo stesso modo (`look`, `phone` e `web` ci sono anche nella
   release: senza `variant` sono le foto). Ognuno comincia da myGlass appena installata:
-  - `themes`: la pagina della prima volta, la Home di ogni tema e, di quelli dopo i primi tre, elenco, ricerca (di Carta è
+  - `themes`: il benvenuto della prima volta, con myGlass già Home (`first-run.png`); poi con un'altra Home, nei suoi tre
+    temi col telefono chiaro e con quello scuro, coi caratteri e lo schermo più grandi che ci siano, in cima e in fondo, su
+    uno schermo di 360×640, e di nuovo con myGlass Home e mentre se ne va, venti volte più lento (`welcome-*.png`; in
+    `memory.txt` col benvenuto e dopo); la Home di ogni tema e, di quelli dopo i primi tre, elenco, ricerca (di Carta è
     in `library`) e Aspetto con la riga dei temi.
   - `library`: l'elenco delle app, la ricerca, il cambio di pagina, anche a metà strada sotto un dito fermo, la pagina
     Misure, e la ricerca in focus, vuota, con due risultati e con tanti, sotto Chiaro, Scuro, Carta e Monokai, e sopra una
@@ -161,8 +164,9 @@
   quale (`twice`): due rami che ne aggiungono uno uguale si uniscono senza conflitto, e vale solo l'ultimo. Così una foto
   chiamata come un controllo: quella della fine del controllo le va sopra. Può contare su quello che i controlli prima di
   lui hanno lasciato in quel gruppo, mai su un altro gruppo. Se nessuno ha posto, una riga `group("nome", OPENED)` ne
-  comincia uno nuovo (`OPENED`: myGlass aperta la prima volta e Aspetto chiuso; `A_GUEST`: un widget di un'altra app
-  sulla Home; `A_FRIEND`: l'amica installata, con le sue conversazioni; `A_HOUSE`: con la sua casa, già accesa):
+  comincia uno nuovo (`OPENED`: myGlass aperta la prima volta, Scuro scelto nel benvenuto e il benvenuto chiuso;
+  `A_GUEST`: un widget di un'altra app sulla Home; `A_FRIEND`: l'amica installata, con le sue conversazioni; `A_HOUSE`:
+  con la sua casa, già accesa):
   costa un emulatore, non tempo. Mentre ci si lavora si lancia solo quel gruppo; tutta la corsa una volta, alla
   fine.
 - **Un'impostazione nuova** va anche in `CHOSEN` di `preview-release.py`, con un valore diverso da quello di

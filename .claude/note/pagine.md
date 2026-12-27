@@ -99,6 +99,21 @@
     Monokai dietro al giorno sbiadivano, e la sua data era verde dove la Home la scrive bianca. Torna con la Home in otto temi
     su nove, a ogni larghezza di una scheda; in Laguna la cresta chiara dell'onda in piccolo si perde, e su certi schermi la data
     è nell'accento dove la Home la scrive nel colore del testo.
+- Il benvenuto (`ui/WelcomeScreen.kt`; le misure e le regole in `ui/Welcome.kt`, pura, con `WelcomeTest`) è la pagina della
+  prima volta, dove prima c'era Aspetto (`attivita.md`). Sta sul piano, senza X: «myGlass», una riga, tre schede, il nome di
+  quella in mezzo, il tasto pieno e «Non ora» quieto. Le schede sono Laguna · Chiaro · Scuro su un telefono chiaro e
+  Chiaro · Scuro · Laguna su uno scuro (`welcomeThemes`), e si apre su quella del tema in uso, che `begun` fa Chiaro su un
+  telefono chiaro. Ognuna è `HomeSketch` della prima Home sotto quel tema, con `stands` da `standing` come la scheda di un
+  tema (`sketchStands`); largo almeno 180 dp, il disegno scrive i nomi e «Cerca» e chiede le icone da 40 dp. Le misure sono
+  di `WelcomeLayout`: la scheda ha la forma dello schermo, non più di 0,66 della sua larghezza e mai meno di 300 dp di
+  altezza; dove non basta la pagina scorre, i tasti restano fermi in basso e sopra di loro c'è la sfumatura di 24 dp. Il
+  tasto dice «Usa myGlass come Home», «Usa come Home» dove non ci sta (`pillWide`), «Comincia» se myGlass è già la Home, e
+  allora al posto di «Non ora» c'è il vuoto. Il tema cambia quando una scheda si posa in mezzo, come lo sceglie Aspetto
+  (`theme`, o `day` e `night` per chi segue il telefono), e la pagina si dissolve nel nuovo in 220 ms: il piano, le scritte e
+  i fili delle schede, letti mentre si disegnano. Aspetto una dissolvenza sua non ce l'ha: il tasto pieno e le barre di
+  Android cambiano subito. I colori del telefono no: il benvenuto ha la sua copia di `HoldColours`. Per TalkBack: il titolo
+  (intestazione), la riga, le tre schede («Chiaro, 2 di 3», `Role.RadioButton`, scelta o no) e i tasti; dentro una scheda
+  niente, e quelle ai lati si scelgono senza sfogliare.
 - I segni (`ui/Glyphs.kt`; quelli della ricerca in `search/Marks.kt`) sono percorsi su un quadrato di 24, di una linea sola
   con le punte e gli angoli tondi. Quanto è spessa si dice in dp e non in parti del segno: 1,6 a ogni grandezza (`LINE`),
   1,8 accanto a una scritta semigrassetto (`BOLD_LINE`). Un segno per ogni cosa: due righe di un menu con lo stesso non ne

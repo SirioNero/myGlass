@@ -16,6 +16,13 @@
   `standard`: myGlass aperta da un altro launcher, o da "Apri" dopo l'installazione), ognuna col suo `HomeState`.
   Quello che deve valere per tutte e due sta nelle impostazioni (`welcome` e `ready` in `Settings`), mai in una
   delle due.
+- Il benvenuto c'è, in tutte e due, finché `welcome` è vero (`HomeState.over`: `Screen.Welcome`); `begun` lo accende una
+  volta sola, con `ready`, e chi aggiorna o rimette una copia non lo vede (`Backup.over` lascia `welcome` com'è). Lo chiude
+  il tasto Home premuto sulla Home (`onNewIntent`, se non `away`); Indietro fa «Comincia» se myGlass è già la Home, se no
+  lascia l'app, e la volta dopo il benvenuto c'è ancora. Se ne va disegnandosi sopra una Home già scoperta: `Root` lo tiene
+  finché lui non dice che la sua scheda è cresciuta (`parting`). La prima volta (`ready` falso in `onCreate`) niente si
+  disegna finché la Home in mezzo non è intera, al più `FIRST_HELD` (2 s): resta l'immagine di Android dell'app, e nessun
+  fotogramma vuoto viene prima (`holdFirst`).
 - Android può chiudere myGlass anche mentre un suo selettore di file è davanti, e rifarla per darle quello che è stato
   scelto. Lo prende solo il tasto che lo ha chiesto, e Compose lo riconosce da dove sta: per questo `MainActivity` si fa
   tenere da Android quale schermata era aperta e quante volte era stato premuto il tasto Home quando si è aperta
@@ -23,7 +30,7 @@
   ogni processo ha un altro numero. Senza, un tema o una copia scelti così si perdevano senza una riga, e di "Tutto in un
   file" restava un file vuoto (visto nell'emulatore, con Android 15 e 17). Quello che era rimasto di una pagina chiusa col
   tasto Home non va a una aperta dopo. Il numero è quello di quando si è aperta (`opens`) e non quello di adesso: il tasto
-  Home non chiude la pagina della prima volta a chi ci torna da un'altra app, dove magari cercava la sua copia, e coi due
+  Home non chiude il benvenuto a chi ci torna da un'altra app, dove magari cercava la sua copia, e coi due
   numeri diversi la copia scelta dopo si perdeva ancora. Così anche se intanto Android l'ha chiusa: una `MainActivity` rifatta
   da quello che Android teneva nasce lontana dallo schermo (`away`), e il tasto Home che la riporta non è uno premuto sulla
   Home. L'editor non torna: di quello che ci si stava facendo Android non
