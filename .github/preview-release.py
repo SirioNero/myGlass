@@ -8428,8 +8428,10 @@ def house_board():
     """The board of a room does what its bars and tiles say. A lamp that does not dim is turned on by its tile, with one touch;
     the button of the bar of the lights turns all of them off, with one command for the room. A finger that goes up from that bar
     scrolls the list and tells nothing; one that goes along it sets how bright they are, from where they were, and that is told
-    once, when it is lifted. The player pauses by the button of its bar, and a lamp that is held has a bar of its own under its
-    row, which tells nothing. What the search holds is weighed with the board on the screen, and with that bar open."""
+    once, when it is lifted. One that Android takes away tells nothing, and the bar is as it was; and so does one that goes along
+    it where the list has taken it out of the pane, and nobody sees it. The player pauses by the button of its bar, and a lamp
+    that is held has a bar of its own under its row, which tells nothing. What the search holds is weighed with the board on the
+    screen, and with that bar open."""
     look_for("cucina", IN_HOUSE, BRIGHTNESS, VOLUME, LIGHTS_OFF, THERMOMETER)
     _, card, _ = weigh("house-board")
     picture("house-board-on")
@@ -8468,6 +8470,23 @@ def house_board():
     if not on_screen(lambda: heading_of(KITCHEN).startswith(f"{KITCHEN}, 2 luci accese"), 20):
         raise Wrong(f"the lights were set from off, and the board says {heading_of(KITCHEN)!r}")
     picture("house-board-slid")
+    bar = find(BRIGHTNESS)
+    begin, end, y, rest = bar[0] + third, bar[0] + 2 * third, centre(bar)[1], in_sight(bar)
+    away = lambda: apart(in_sight(bar), rest)
+    with no_hold():
+        for what, x in (("DOWN", begin), ("MOVE", begin + dp(12)), ("MOVE", end), ("MOVE", end)):
+            touch("motionevent", what, x, y)
+            time.sleep(0.2)
+        went = until(lambda: away() > 15, 20)
+        touch("motionevent", "CANCEL", end, y)
+    if not went:
+        raise Unseen("a finger went along the bar of the lights, and the bar did not go with it: there was nothing for Android to take away")
+    back = until(lambda: away() < 3, 15)
+    time.sleep(2)
+    if told_lights() != lights + 2 or told_to_do() != acts + 1:
+        raise Wrong(f"Android took a finger away from the bar of the lights, and they were told all the same: {asked_house()[-3:]}, {told_last()}")
+    if not back:
+        raise Wrong(f"Android took a finger away from the bar of the lights, and the bar is not as it was: {away():.0f} apart. On the screen: {words()}")
     touch("tap", *centre(need_push(SPEAKER, "Pausa")))
     if not until(lambda: told_to_do() > acts + 1, 10) or told_last() != "pause":
         raise Wrong(f"the button of the music was touched, and the friend was asked for {asked_house()[-3:]}. On the screen: {words()}")
@@ -8480,6 +8499,17 @@ def house_board():
     _, held, _ = weigh("house-board-held")
     if told_to_do() != acts + 2 or told_lights() != lights + 2:
         raise Wrong(f"holding a lamp has told it something: {asked_house()[-3:]}")
+    # Between the field and the pane, which is 10 dp under it, nothing is seen of what the list has taken up there.
+    (x, y), gap = centre(find(BRIGHTNESS)), centre(find(CLEAR))[1] + dp(27.5)
+    with no_hold():
+        drag((x, y), (x, gap))
+        bar = find(BRIGHTNESS)
+        if not bar or not bar[1] < gap < bar[3]:
+            raise Unseen(f"the bar of the lights is not under the gap between the field and the pane, at {gap}, but at {bar}")
+        drag((bar[0] + third, gap), (bar[0] + 2 * third, gap))
+    time.sleep(3)
+    if told_to_do() != acts + 2 or told_lights() != lights + 2:
+        raise Wrong(f"a finger went along the bar of the lights where that is out of the pane, and they were told: {asked_house()[-3:]}, {told_last()}")
     return f"{card:.1f} MB on the graphics card with the board, {held:.1f} MB with the bar of a lamp open (memory.txt)"
 
 
@@ -13811,7 +13841,7 @@ STEPS = [
     group("house-board", OPENED, A_HOUSE),
     # Here, where there is room: with it the group of the house took longer than a group is meant to.
     ("house-rooms", "a room is found by its name as a board, of its lights, its music and its other things, a player says what it plays, and who lives in the house is among the contacts, never a thing", house_rooms),
-    ("house-board", "the board of a room: a tile turns a lamp on, the button of the lights turns all off with one command, a finger along their bar sets how bright once, up from it scrolls, the music pauses, a lamp held has its own bar; and what that holds", house_board),
+    ("house-board", "the board of a room: a tile turns a lamp on, the button of the lights turns all off with one command, a finger along their bar sets how bright once, up from it scrolls, one that Android takes away or that comes where the bar is out of sight does nothing, the music pauses, a lamp held has its own bar; and what that holds", house_board),
     ("house-board-quiet", "nor is anything of the house there after its board", house_quiet),
     group("house-people", OPENED, A_HOUSE),
     ("house-people", "somebody of the house is with its things while its list is not here, and then over the contacts, with where they are and an arrow that opens the map there; their contact says the kind of its number, Go opens it, and where the house does not tell, the row says so", house_people),
