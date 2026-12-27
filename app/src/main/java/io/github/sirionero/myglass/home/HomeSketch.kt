@@ -162,8 +162,8 @@ fun rememberSmall(settings: Settings, screen: DpSize, width: Dp, look: GlassThem
  *
  * @param framed it has the corners and the edge of a phone; one that isn't has them from who shows it, which may change them
  * @param corners where it isn't [framed], how round the corners of its wallpaper are, in pixels: read as it is drawn. Who shows
- *   it then needs no cut of that shape, which on the graphics card is a picture of the cut, made again for each frame: three
- *   large ones were up to 15 MB more there (the welcome, run 52170758665). Its other things are far from the corners
+ *   it then needs no cut of that shape, which on the graphics card is a picture of the cut, made again whenever the drawing
+ *   changes size, as at each frame of a swipe: about 1 MB for a large one (the welcome). Its other things are far from the corners
  * @param whole said once there is all of it to see: the wallpaper and the icons
  */
 @Composable
