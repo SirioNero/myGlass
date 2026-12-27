@@ -345,6 +345,13 @@ Da chiedere all'utente (nessuna ferma i lavori: si costruisce con le scelte più
 
 ## Difetti e idee in attesa
 
+- Dalle revisioni della 0.7 (27 dicembre), da scrivere nei «Difetti noti» del CLAUDE.md quando nessun ramo lo tocca: le
+  immagini delle icone piccole delle raccolte (`SmallsArt`, `Collections.kt`) hanno nella chiave tutto il `GlassTheme`, quindi
+  ogni tema provato le rifà, e spente le raccolte ne restano fino a 16; una raccolta aperta è composta tutta insieme (come
+  `OpenFolder`): con decine di app l'apertura può perdere fotogrammi, non misurato; il motore di ricerca scritto a mano va in
+  `search.json`, quindi nelle copie e nel backup di Android (voluto: con una chiave nell'indirizzo, la chiave viaggia con la
+  copia); la freccia di una persona apre `geo:` con i numeri e il nome, e Android scrive quell'indirizzo nel suo log di sistema
+  (ActivityTaskManager, non quello di myGlass), come per ogni app che apre una mappa.
 - Preview: `whole_card()` può passare oltre il punto cercato e `system-colours` resta "not seen" (emulatore, non l'app).
 - `release.sh` scarica due volte l'APK precedente. `apps/Apps.kt`: il nome in cache non ha `edition`.
 - Idee: app nascoste, colonne e indice delle lettere nell'elenco; altri widget di myGlass (`assets/widgets` ne ha 9);
