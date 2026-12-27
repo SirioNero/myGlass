@@ -64,7 +64,9 @@
   `Find.kt`), mai per la descrizione né per gli invitati, che non si leggono nemmeno. Solo alcune parole chiedono un tempo
   (`whenIn`, scritte intere, in italiano o in inglese): «impegni», «agenda», «appuntamenti» danno i prossimi, ognuno col suo
   giorno; «oggi», «domani», «dopodomani» e i giorni della settimana quelli di quel giorno, sotto il suo nome («Domani ·
-  giovedì 24 dicembre») e senza ripeterlo; un giorno vuoto dice «Niente in programma». A chi le scrive con la fonte spenta
+  giovedì 24 dicembre») e senza ripeterlo; un giorno vuoto dice «Niente in programma», ma solo se il calendario si è letto:
+  di uno che non si legge (un errore, un cursore che non c'è) non si sa niente, e la sezione non c'è, come a fonte spenta
+  (`Diary.read`). A chi le scrive con la fonte spenta
   si propongono per primi gli impegni (`offers`); se no vengono dopo le altre proposte. Per un giorno non si cercano app da
   scaricare, come per un conto (`dayAsked` in `Search.slow`): «domani» trovava «Domain Blocker», sotto la scheda o, con gli
   impegni spenti, come prima riga, quella di Vai. Per «impegni», «agenda», «appuntamenti» sì: lì un'app di calendari può servire.

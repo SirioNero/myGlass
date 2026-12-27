@@ -228,12 +228,20 @@ class SearchEventsTest {
     }
 
     @Test
-    fun `a calendar that can't be read is an empty one`() = runBlocking {
+    fun `a calendar that can't be read finds nothing, and is not one in which nothing is planned`() = runBlocking {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         try {
             val planner = Planner(scope, { _, _ -> null }, { MutableSharedFlow() }, clock = { now }) {}
             planner.refresh()
-            assertTrue(planner.now().events.isEmpty())
+            val unread = planner.now()
+            assertTrue(unread.events.isEmpty())
+            assertTrue(unread.find(Wanted("domani"), now, rome, 20).isEmpty())
+            // Of a day typed it says nothing, as with the events off: «Niente in programma» is for one that was read.
+            assertFalse(unread.read)
+            val empty = Planner(scope, { _, _ -> emptyList() }, { MutableSharedFlow() }, clock = { now }) {}
+            empty.refresh()
+            assertTrue(empty.now().read)
+            assertTrue(diary.read)
         } finally {
             scope.cancel()
         }

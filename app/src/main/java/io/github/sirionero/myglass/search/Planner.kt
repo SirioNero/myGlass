@@ -19,8 +19,8 @@ private const val SETTLES = 1_000L
  * the letters after that, never on disk, and let go a minute after the search ([Memory]). While they are kept, what changes in the
  * calendar is read again, and then whoever typed is told ([changed]), so that what is shown is what is there.
  *
- * [read] reads them from [from] to [to] (null when that can't be done), and [changes] says when the calendar changes. As long as
- * the source is off neither is ever called, not even when myGlass starts.
+ * [read] reads them from [from] to [to] (null when that can't be done: then the diary is one that was not read, [Diary.read]), and
+ * [changes] says when the calendar changes. As long as the source is off neither is ever called, not even when myGlass starts.
  */
 internal class Planner(
     private val scope: CoroutineScope,
@@ -31,7 +31,7 @@ internal class Planner(
 ) : Memory {
     private val shelf = Shelf(scope, { Any() }, Diary(emptyList())) {
         val now = clock()
-        Diary(read(now - YEAR, now + YEAR).orEmpty())
+        read(now - YEAR, now + YEAR)?.let { Diary(it) } ?: Diary(emptyList(), read = false)
     }
     private var watching: Job? = null
 
