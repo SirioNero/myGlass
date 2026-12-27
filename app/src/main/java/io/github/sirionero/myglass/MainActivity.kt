@@ -216,7 +216,7 @@ class MainActivity : ComponentActivity() {
         intent.getIntExtra("graphics", 0).takeIf { it > 0 }?.let { picturesTold = it }
         // What the widget of what plays shows: in the debug there is nobody who plays.
         intent.getStringExtra("plays")?.let { Players.of(this).invents(invented(this, it, intent.getStringExtra("app").orEmpty(), intent.getStringExtra("title"), intent.getStringExtra("artist"))) }
-        // And what the widget of the events shows: in the debug the calendar of the emulator is not read.
+        // And what the widget of the events shows: in the debug the calendar of the emulator is read, until one is invented here.
         when (intent.getStringExtra("agenda")) {
             "sample" -> Agendas.of(this).invents(sampleAgenda(this, LocalDate.now(), ZoneId.systemDefault()))
             "nothing" -> Agendas.of(this).invents(Agenda.Known(emptyList(), System.currentTimeMillis(), ZoneId.systemDefault(), DateFormat.is24HourFormat(this)))

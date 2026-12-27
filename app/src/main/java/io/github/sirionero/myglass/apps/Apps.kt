@@ -281,7 +281,7 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
 
     /**
      * When Android was last asked to open the private space, by whatever asked: its row in the list, the list from A to Z or the
-     * search. Null once Android has not taken the question. See [openSpace].
+     * search; on the clock that goes on also while the phone sleeps. Null once Android has not taken the question. See [openSpace].
      */
     @Volatile
     var spaceAsked: Long? = null
@@ -295,7 +295,7 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
      */
     suspend fun openSpace(): Boolean {
         val user = (space.value as? PrivateSpace.Closed)?.user ?: return false
-        val asked = SystemClock.uptimeMillis().also { spaceAsked = it }
+        val asked = SystemClock.elapsedRealtime().also { spaceAsked = it }
         return withContext(Dispatchers.IO) {
             runCatching { users.requestQuietModeEnabled(false, user) }
                 .onFailure {

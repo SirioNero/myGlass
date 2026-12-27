@@ -135,7 +135,10 @@
   Il posto è quello nell'ordine delle righe, non sullo schermo: una riga che scorre col dito non si è spostata, una che
   qualcosa arrivato ha spinto più giù sì. «Mostra altri» conta come una riga, e quello che mostra arriva al suo posto. Una
   riga che se ne va e torna, o che c'era prima che la ricerca si chiudesse, è nuova. Le righe vengono tutte dall'elenco di
-  `SearchResults` (`pane`), che le conta: una che `Touched` disegnasse da un'altra parte non si aprirebbe mai. I tasti in
+  `SearchResults` (`pane`), che le conta: una che `Touched` disegnasse da un'altra parte non si aprirebbe mai. Conta anche quello
+  che sta tra loro e può crescere o andarsene (`arrivals` in `Groups.kt`): le proposte, la riga «Cerca … in:» coi suoi nomi, e
+  quello che un'app di musica ha detto, con le sue canzoni, che arrivano sopra quello che è venuto dopo di lei. Gli impegni, che
+  hanno un fondo loro (`EventGround`), chiedono allo stesso modo (`seesDown` e `cameFor`, accanto a `Touched`). I tasti in
   fondo a una riga (scrivere o chiamare un contatto, la freccia di una persona) non hanno questa regola; quelli della casa
   la loro.
 - Quello che c'è da sapere di una fonte sta in un punto solo, `Search.source` (un `when` senza `else`): chi la deve
@@ -230,5 +233,6 @@
   `settings.json` e dai backup; dove cercare è in `files/search.json`, che va anche in "Tutto in un file".
 - File, musica, contatti e impegni sono spenti finché qualcuno non li accende, dalla pagina "Ricerca" o dall'ultima riga dei
   risultati; allora Android chiede (`MANAGE_EXTERNAL_STORAGE`, sulla sua pagina, `READ_CONTACTS` e `READ_CALENDAR`), e tornando
-  indietro la ricerca è com'era. Senza permesso la fonte non c'è, e basta: quando Android lo toglie chiude myGlass, che riparte
+  indietro la ricerca è com'era. Gli impegni li accende anche il sì dato al widget Agenda, se qui nessuno li ha accesi o spenti
+  (`Choices.given`, `impegni.md`). Senza permesso la fonte non c'è, e basta: quando Android lo toglie chiude myGlass, che riparte
   senza. Casa la permette la sua app, in una pagina sua. Un APK apre la sua cartella: installarlo vorrebbe un altro permesso.

@@ -3,7 +3,9 @@
 - `READ_CALENDAR`, **solo in lettura**, per due cose e nient'altro: gli impegni nella ricerca (`Group.Events`) e il widget
   «Agenda». `WRITE_CALENDAR` non c'è, e la riga di `.github/apk_guard.txt` dice perché c'è l'altro. Chi dice no non perde
   niente: senza permesso la fonte non c'è, e basta. Quando Android lo toglie chiude myGlass, che riparte senza.
-- **Di un impegno niente va nel log, su disco, in una copia o a un'altra app**: titolo, luogo, ore. Nel log c'è quanti ne ha
+- **Di un impegno niente va nel log, su disco, in una copia o a un'altra app**: titolo, luogo, ore. Il solo luogo va alla
+  mappa del telefono, con un dito sulla sua freccia (`placeWay`), e Android ne scrive l'indirizzo nel suo log di sistema
+  (`difetti.md`). Nel log c'è quanti ne ha
   letti e in quanti ms (`The calendar: N times read in M ms`), e di un errore solo il tipo. Quello che si scrive nel campo
   non va al calendario: si legge tutto qui e si confronta qui. Si tengono in memoria come i contatti, mai su disco.
 
@@ -66,6 +68,9 @@
   posto della freccia c'è dal primo fotogramma, anche prima di sapere quale mappa la apre: non si sposta niente. Gli altri
   sono righe, col luogo in fondo solo se la parola è solo lì. Vai apre il primo nel calendario (`Found.byGo`), mai la
   freccia: quella la apre solo un dito. TalkBack legge la scheda in una frase, con l'azione «Apri nel calendario».
+  Scheda e righe valgono un tocco come le altre righe, mezzo secondo dopo che sono arrivate dove sono (`Arrivals`, `ricerca.md`):
+  sono una fonte lenta, e arrivando tardi, o spinte giù da chi arriva in tempo dopo un cambio del calendario, possono finire
+  sotto un dito che andava altrove. La freccia no, come i tasti in fondo alle altre righe.
 - Il permesso si chiede come per i contatti (`Asking.Window`): dalla pagina «Ricerca» o dalla proposta in fondo ai risultati.
   Dopo un no la pagina lo dice (`search_refused`), la proposta chiede ancora solo a chi la tocca, e dopo due no apre la
   pagina di Android per myGlass. `READ_CALENDAR` non è tra le impostazioni limitate di Android: lì non c'è niente da sbloccare.

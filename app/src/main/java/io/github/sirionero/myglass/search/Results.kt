@@ -286,10 +286,10 @@ fun SearchResults(
         }
     }
     // Since when each row is where it is among the others, to tell whether a finger came for it (see Touched). The word that
-    // shows the other rows of a group is one of them: what it shows comes where it was.
-    val arrivals = pane.flatMap { piece ->
-        val section = (piece as? Piece.Rows)?.section ?: return@flatMap emptyList()
-        listOfNotNull<Any>(section.group.takeIf { others(section) }) + section.rows.map { it.arrival }
+    // shows the other rows of a group is one of them: what it shows comes where it was. So are what is offered, the row that sends
+    // the words to the music apps and what those said: what grows or goes there moves all that is under it.
+    val arrivals = pane.arrivals({ it.arrival }, { others(it) }, sendTo.map { it.app }) { app ->
+        (asked.firstOrNull { it.app == app }?.heard as? Heard.Songs)?.songs.orEmpty().map { it.id }
     }
     SideEffect { searching.came.are(arrivals, SystemClock.uptimeMillis()) }
     DisposableEffect(searching) { onDispose { searching.came.are(emptyList(), SystemClock.uptimeMillis()) } }
@@ -577,7 +577,31 @@ private fun Picture(image: ImageBitmap, shape: Shape) =
 private val Found.arrival: Any get() = javaClass to id
 
 /** When the finger that is on a row came down, on the clock of the touches: null while there is none. */
-private class Down(var at: Long? = null)
+internal class Down(var at: Long? = null)
+
+/**
+ * Writes in [down] when a finger came down on this, until the last finger is up and what it did is done. The finger is only looked
+ * at: nothing of it is taken from the row, nor from the list.
+ */
+internal fun Modifier.seesDown(down: Down): Modifier = pointerInput(down) {
+    awaitEachGesture {
+        try {
+            down.at = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial).uptimeMillis
+            // Until the last finger is up, and what it did is done.
+            do {
+                val event = awaitPointerEvent(PointerEventPass.Final)
+            } while (event.changes.any { it.pressed })
+        } finally {
+            down.at = null
+        }
+    }
+}
+
+/**
+ * Whether the touch on the row of [one], whose finger came [down] when it did, was for it: not less than half a second after the row
+ * came where it is (Arrivals). Who has the screen read, or uses a keyboard, has no finger: it is now.
+ */
+internal fun Searching.cameFor(one: Found, down: Down): Boolean = came.counts(one.arrival, down.at ?: SystemClock.uptimeMillis())
 
 /**
  * A row: what was found, and what touching it does, that TalkBack says too. One that [opens] nothing is only read. What a row
@@ -620,25 +644,11 @@ internal fun Touched(
     }
     val said = if (spoken) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier
     // A finger that came down less than half a second after the row came where it is was on its way to something else: to the
-    // row that was there, before one that came late, or that something that came moved (Arrivals). The finger is only looked
-    // at: nothing of it is taken from the row, nor from the list.
+    // row that was there, before one that came late, or that something that came moved (Arrivals).
     val down = remember { Down() }
-    val seen = Modifier.pointerInput(down) {
-        awaitEachGesture {
-            try {
-                down.at = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial).uptimeMillis
-                // Until the last finger is up, and what it did is done.
-                do {
-                    val event = awaitPointerEvent(PointerEventPass.Final)
-                } while (event.changes.any { it.pressed })
-            } finally {
-                down.at = null
-            }
-        }
-    }
+    val seen = Modifier.seesDown(down)
     val touch = said.then(seen).combinedClickable(source, indication = null, onClickLabel = does, onLongClick = if (hold) ask else null) {
-        // Who has the screen read, or uses a keyboard, has no finger: it is now.
-        if (searching.came.counts(one.arrival, down.at ?: SystemClock.uptimeMillis())) {
+        if (searching.cameFor(one, down)) {
             if (one !is Found.Sum) quiet()
             searching.run(one)
         }

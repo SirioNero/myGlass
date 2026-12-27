@@ -87,7 +87,7 @@ internal fun SendRow(searching: Searching, typed: String, apps: List<PlayerApp>,
     ) {
         MarkTile(Mark.Note)
         FlowRow(Modifier.weight(1f), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
-            Say(stringResource(R.string.find_send_to, words.short()), Type.Body, modifier = Modifier.align(Alignment.CenterVertically), lines = 2)
+            Say(stringResource(R.string.find_send_to, words.short()), Type.Body, modifier = Modifier.align(Alignment.CenterVertically))
             for (app in apps) key(app.app) {
                 val own = app.app in refused
                 val name = if (own) stringResource(R.string.find_player_open, app.label) else app.label

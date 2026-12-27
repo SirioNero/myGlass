@@ -115,6 +115,22 @@ fun <T> pieces(
  */
 fun <T> List<Piece<T>>.underTitledWeb(at: Int): Boolean = (1 until at.coerceAtMost(size)).any { (this[it] as? Piece.Rows)?.section?.group == Group.Web }
 
+/**
+ * All that is on the pane, from its top, each by a key of its own, for [Arrivals]: a row is where it is among all of these, so that
+ * one that something over it pushed down, or let come up, has moved. The rows of a group by their [key], and over them the word that
+ * shows the others of it, where there is one ([more]); what is offered; the row that sends the words to the music apps, with each
+ * name it has ([sendTo]); and what each of those said, with its [songs]: as they come, all that is under them goes down.
+ */
+fun <T> List<Piece<T>>.arrivals(key: (T) -> Any, more: (Section<T>) -> Boolean, sendTo: List<String>, songs: (app: String) -> List<String>): List<Any> =
+    flatMap { piece ->
+        when (piece) {
+            is Piece.Rows -> listOfNotNull<Any>(piece.section.group.takeIf { more(piece.section) }) + piece.section.rows.map(key)
+            is Piece.Offers -> piece.groups.map { "offer $it" }
+            Piece.SendTo -> listOf("send") + sendTo.map { "send $it" }
+            is Piece.Asked -> listOf("asked ${piece.app}") + songs(piece.app).map { "song ${piece.app} $it" }
+        }
+    }
+
 /** The places that are offered, in this order, and how many of them at the same time. */
 private val OFFERED = listOf(Group.House, Group.People, Group.Files, Group.Sms, Group.Notices, Group.Events)
 private const val OFFERS = 2

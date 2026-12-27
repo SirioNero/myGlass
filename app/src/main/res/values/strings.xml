@@ -353,7 +353,7 @@
     <string name="search_sums">Sums and measures</string>
     <string name="search_sums_detail">12*7, 15% of 80, 3.5 km in miles</string>
     <string name="search_people_detail">Name, nickname, company, number</string>
-    <string name="search_events_detail">Title and place, or the day: “tomorrow”, “Friday”. myGlass only reads them, while you search</string>
+    <string name="search_events_detail">Title and place, or the day: “tomorrow”, “Friday”. myGlass only reads them, while you search and for the Agenda widget</string>
     <string name="search_house_detail">The lights, blinds and sensors that %1$s has: how they are, and a button for what can be done from here</string>
     <string name="search_house_shut">%1$s does not allow it yet: turn it on to go there</string>
     <string name="search_house_copied">It was on in the copy: turn it on again here</string>

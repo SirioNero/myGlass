@@ -16308,6 +16308,30 @@ def dots_themes():
     return f"{len(looks) + 1} Homes"
 
 
+# The card of the icons in Aspetto, and the first question in it, under its window.
+ICONS_CARD, ICONS_SHAPE = "Icone", "Forma"
+def dots_window():
+    """Pictures, to be looked at: in Aspetto the window over the choices of the icons, where the second and the fourth icon have
+    a dot that says how the dots are, and not what has come: "3" and "12" with the number, light and dark; as a dot alone; on
+    icons of glass of another shape; and no dot with none chosen. A dot of the Home, in its theme: the window is the Home seen
+    through the page."""
+    saved = {key: value for key, value in settings().items() if key != "dots"}
+    looks = (("light", {}), ("light", {"dots": "number"}), ("light", {"dots": "dot"}), ("dark", {"dots": "number"}),
+             ("dark", {"dots": "number", "icons": "glass", "iconShape": "hexagon"}))
+    for id, more in looks:
+        start_with(saved | {"theme": id} | more)
+        look()
+        bring(ICONS_SHAPE)
+        # The window is over its first question: if that came high on the screen, a little back.
+        if not find(ICONS_CARD) or centre(find(ICONS_CARD))[1] > centre(find(ICONS_SHAPE))[1]:
+            touch("swipe", 540, 1000, 540, 1500, 1500)
+            time.sleep(1)
+        if not find(ICONS_CARD) or not find(ICONS_SHAPE):
+            raise Unseen(f"the window of the icons is not in sight between {ICONS_CARD} and {ICONS_SHAPE}. On the screen: {words()}")
+        picture("dots-window-" + "-".join([id, *(str(value) for value in more.values())]))
+    return f"{len(looks)} windows"
+
+
 def noticed_by(package, user):
     """The numbers of the notifications that are there of an app in that user, as it calls them: from their keys."""
     said = adb("shell", "dumpsys", "notification", "--noredact")
@@ -16648,6 +16672,7 @@ STEPS = [
     ("dots-off", "turned off, no icon has a dot and Android does not bring the notifications any more; as a dot alone, a screen reader is still told how many", dots_off),
     group("dots-seen", OPENED, A_FRIEND),
     ("dots-themes", "pictures of the dots on the Home, in the dock, on folders and on a conversation, light, dark, on white panels and Monokai, of colour and of glass, in every shape, and with more than 99; held over its menu, and with the Home being changed, which keeps them", dots_themes),
+    ("dots-window", "pictures of the window of the icons in Aspetto, whose second and fourth icon have a dot as they are chosen, 3 and 12 with the number, light, dark and of glass, and none with none chosen", dots_window),
     group("dots-space", OPENED, A_SPACE, A_FRIEND),
     ("dots-space", "the friend in the private space says in its glass how many it has there, and nothing else says any; locked, nothing says one, in the list or on the Home, and open again nothing stayed of what Android took away", dots_space),
     # The events of the calendar, which the search reads only for who allows it: a new phone does not.

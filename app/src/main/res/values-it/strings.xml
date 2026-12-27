@@ -354,7 +354,7 @@
     <string name="search_sums">Conti e misure</string>
     <string name="search_sums_detail">12*7, 15% di 80, 3,5 km in miglia</string>
     <string name="search_people_detail">Nome, soprannome, azienda, numero</string>
-    <string name="search_events_detail">Titolo e luogo, o il giorno: “domani”, “venerdì”. myGlass li legge soltanto, mentre cerchi</string>
+    <string name="search_events_detail">Titolo e luogo, o il giorno: “domani”, “venerdì”. myGlass li legge soltanto, mentre cerchi e per il widget Agenda</string>
     <string name="search_house_detail">Luci, tapparelle e sensori di %1$s: come sono adesso, e un tasto per quello che si comanda da qui</string>
     <string name="search_house_shut">%1$s non lo permette ancora: accendi per andarci</string>
     <string name="search_house_copied">Era accesa nella copia: riaccendila qui</string>

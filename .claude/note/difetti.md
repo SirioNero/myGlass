@@ -31,9 +31,11 @@
   `OpenFolder`: con decine di app l'apertura può perdere fotogrammi (non misurato).
 - Il motore di ricerca scritto a mano è in `search.json`, quindi nelle copie e nel backup di Android: con una chiave
   nell'indirizzo, la chiave viaggia con la copia. Voluto.
-- Chiesto lo spazio privato («Sblocca», la sua riga nella A–Z o la ricerca), se lo schermo si spegne o arriva una chiamata mentre Android chiede
-  il blocco (entro 15 s), chi torna senza il tasto Home trova l'elenco o la ricerca, con lo spazio chiuso, e non la Home (`Unlocking` in
-  `home/SpaceRows.kt`: ogni fermata della Home in quel momento è
-  presa per la pagina del blocco). Non si perde e non si vede niente. Dalla 0.7.0; la correzione è in `compiti/release-0.8.md`, punto 16.
-- La freccia di una persona di casa apre `geo:` coi numeri e il nome, e Android scrive quell'indirizzo nel suo log di sistema
-  (ActivityTaskManager, non quello di myGlass), come per ogni app che apre una mappa.
+- Chiesto lo spazio privato («Sblocca», la sua riga nella A–Z o la ricerca), se arriva una chiamata mentre Android chiede il blocco (entro
+  15 s), o un'altra app viene davanti da sola, chi torna entro un minuto senza il tasto Home trova l'elenco o la ricerca, con lo spazio
+  chiuso, e non la Home (`Unlocking` in `home/SpaceRows.kt`: a schermo acceso ogni fermata della Home in quel momento è presa per la
+  pagina del blocco, e una chiamata di pochi secondi non si distingue dal blocco dato con calma). Non si perde e non si vede niente.
+- La freccia di una persona di casa (`geo:` coi numeri e il nome) e quella del luogo di un impegno (`geo:0,0?q=` col luogo)
+  aprono la mappa, e Android scrive quell'indirizzo nel suo log di sistema (ActivityTaskManager, non quello di myGlass), come
+  per ogni app che apre una mappa. Per l'impegno è dedotto dalla persona, che lo ha mostrato: la strada è la stessa (`Way`,
+  `Searching.start`).
