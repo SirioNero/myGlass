@@ -12,7 +12,7 @@
 
 Glass themes for GrapheneOS: clean lines, and thin glass only where it helps. A Home, a widget editor and a wallpaper
 that carries the theme's colours to the rest of the phone. **No root, no ADB. The network only for the web results you
-ask for with a touch.**
+ask for with a tap.**
 
 - **Nine themes**: Light, Dark, Monokai, Amber, Dune, Lagoon, Paper, Sunrise and Velvet. Transparency, frost,
   relief, accent colour, the style and the shape of the icons can be changed, and you see each choice while you make it.
@@ -28,7 +28,7 @@ ask for with a touch.**
 - **The widgets of your apps** too, next to yours on the Home. Their size is changed in the same way, as far as their
   app allows.
 - **Folders**, on the pages and in the dock: drop an app on another. They name themselves until you do, and a large
-  one opens its first apps with a single touch.
+  one opens its first apps with a single tap.
 - **A Home made to measure**: 3 to 6 columns, 4 to 8 rows, 3 to 6 places in the dock, the size of icons and names, a
   dot or a number on the icons of the apps with notifications, the order of the pages and the one that the Home button
   opens. While you change it, an arrow undoes what you have done, one thing at a time. Once it is as you like it, you
@@ -36,14 +36,14 @@ ask for with a touch.**
 - **"Add to Home screen"**, in a browser or in another app, reaches myGlass: a site, a contact, a widget. And the
   actions of an app can be carried to the Home from its menu.
 - **All your apps** in one list or, if you like, in collections: the ones you open most, the new ones, then the others by
-  kind, with all of them from A to Z one touch away. Android's private space is at the end of the list: it opens with its
+  kind, with all of them from A to Z one tap away. Android's private space is at the end of the list: it opens with its
   own lock, and while it is closed nothing says what is in it.
 - **One search for everything**: apps, pages of Android's settings, actions inside your apps, your chats by their name,
   sums and measures, the apps of F-Droid you don't have yet and, if you allow it, your contacts, your events, your files,
   your songs, your text messages and the messages in your notifications. It opens with the keyboard ready, and has the
   screen to itself. What you type is not saved, and the messages are read only while you search. Type *tomorrow* and
-  you have tomorrow's events. Touch *Show results from the web* and the first ones from Wikipedia come there too, with
-  their pictures; touch the name of a music app, and it answers with its songs. *Search on the web* opens your browser
+  you have tomorrow's events. Tap *Show results from the web* and the first ones from Wikipedia come there too, with
+  their pictures; tap the name of a music app, and it answers with its songs. *Search on the web* opens your browser
   with its own search engine, or with the one you write in the search settings.
 - **The things of your house**, with [Plancia](https://github.com/SirioNero/Home-Assistant-on-Gearslip) for Home
   Assistant: the search finds lights, blinds and sensors by their name, says how they are, and has a button for what can
@@ -96,7 +96,7 @@ keeps it up to date.
    ```
 
 2. Add it and install it from Obtainium.
-3. Open myGlass, choose a theme and touch **Use myGlass as Home**. Then touch myGlass again among your apps, and in
+3. Open myGlass, choose a theme and tap **Use myGlass as Home**. Then tap myGlass again among your apps, and in
    **Look > On the whole phone** set it as the wallpaper too (choose *Home and lock screen*). Hold an empty place on the
    Home to edit it.
 
@@ -107,9 +107,9 @@ will have to look for new versions yourself.
 
 ### Permissions
 
-myGlass uses the network for one thing only: when you touch “Show results from the web”, it sends what you typed to
+myGlass uses the network for one thing only: when you tap “Show results from the web”, it sends what you typed to
 Wikipedia and shows its first results. *Search on the web* hands the words to your browser, which looks with its own
-search engine or with the one you write in the search settings: myGlass has none of its own. In the same way a touch on
+search engine or with the one you write in the search settings: myGlass has none of its own. In the same way a tap on
 a music app under “Search … in:” hands the words to that app, which may send them to its services. Nothing else leaves
 the phone. Five permissions stay off until you turn on what needs them: *all files access*, to find files by their name
 and songs also by who made them; *contacts*; *calendar*, only to read your events, for the search and the *Agenda*
