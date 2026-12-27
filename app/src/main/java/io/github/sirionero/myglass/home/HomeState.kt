@@ -241,6 +241,13 @@ class HomeState {
     fun dark(phone: Boolean, settings: Settings): Boolean = half?.takeIf { settings.follow && over(settings) == Screen.Look } ?: phone
 
     /**
+     * The half of the day whose wallpaper is kept ready besides the one on the screen: the phone's own ([phone]), while
+     * Aspetto shows the other; null while it doesn't. The Home button closes Aspetto without asking it, and the Home is back in
+     * the theme of the phone in the next frame, and not when that wallpaper has been made again.
+     */
+    fun spare(phone: Boolean, settings: Settings): Boolean? = phone.takeIf { dark(phone, settings) != phone }
+
+    /**
      * Sends back to the Home, to be measured: the Home as it is used. Most get to that page while they change the Home,
      * and there the list of the apps doesn't open.
      */
