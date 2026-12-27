@@ -1342,8 +1342,9 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
     private fun dateAt(j: Int, articled: Boolean, between: Boolean, led: Boolean = false): DayRead? {
         if (isWord(j, "primo") || isWord(j, "first")) {
             ofTheMonth(j + 1)?.let { return DayRead(Day.OfMonth(1), it) }
-            // «affitto il primo», «pay rent on the first»: of the month, where nothing after it says that it is the first of something else
-            if (articled && (j + 1 == t.size || wordIn(j + 1, AFTER_A_DAY) || wordIn(j + 1, PARTS) || sign(j + 1) in setOf(",", ".", ";", "!", "?"))) {
+            // «affitto il primo», «pay rent on the first», «il primo alle 10»: of the month, where nothing after it makes it the first of
+            // something else («il primo piatto», «nel primo pomeriggio»)
+            if (articled && (j + 1 == t.size || hourAt(j + 1) || sign(j + 1) in CLOSING)) {
                 return DayRead(Day.OfMonth(1), j + 1)
             }
             val month = monthAt(if (wordIn(j + 1, OF)) j + 2 else j + 1) ?: return null

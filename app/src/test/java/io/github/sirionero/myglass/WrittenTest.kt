@@ -407,7 +407,11 @@ class WrittenTest {
         // «il primo» is of the month, where nothing after it makes it the first of something else.
         assertEquals("affitto | 2027-02-01", writtenLine("affitto il primo"))
         assertEquals("pagare | 2027-02-01 10:00", writtenLine("pagare il primo alle 10"))
+        assertEquals("pay rent | 2027-02-01", writtenLine("pay rent on the first"))
         assertEquals("cena il primo piatto | 2027-01-14 20:00", writtenLine("cena il primo piatto alle 20"))
+        // «il primo pomeriggio» is early in the afternoon
+        assertEquals("riunione il primo pomeriggio | 2027-01-18", writtenLine("riunione il primo pomeriggio di lunedì"))
+        assertEquals("-", writtenLine("riunione il primo pomeriggio"))
         // A price, a version; the hour of a train.
         assertEquals("-", writtenLine("costa 12.50"))
         assertEquals("-", writtenLine("versione 2.15"))
