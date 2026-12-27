@@ -12522,8 +12522,8 @@ def space_pin():
             if not wrong and not there():
                 wrong.append(f"asked for the PIN by {pages[-1]}, the Home button brought the Home, and then the list opened by itself. On the screen: {words()}")
             for name, files in ("space-pin-page", False), ("space-pin-over", True):
+                # No picture of it: Android gives a black one of the page where the lock is written.
                 pages.append(ask_for_space(files))
-                snap(f"{name}-asked")
                 if not write_pin():
                     raise Unseen(f"the PIN was written in {pages[-1]}, and the space did not open: Android says {space_said()}, and in front there is {front()}")
                 shown = on_screen(opened_there, 20)
@@ -12776,26 +12776,33 @@ def in_open(behind):
     return [(names, box) for names, box in screen() if names and len(box) == 4 and (names, box) not in behind]
 
 
+def lying_over(things, boxes):
+    """Those of these [things], each a name and a box, that lie over one of the [boxes] as much as a finger needs: the name, and
+    the part that both have."""
+    both = [(name, (max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3]))) for name, a in things for b in boxes]
+    return [(name, box) for name, box in both if box[2] - box[0] > dp(24) and box[3] - box[1] > dp(24)]
+
+
 def collection_over():
     """With a collection open who has the screen read finds only that, and not the field and the collections behind it. And a
     finger that goes down on it, or beside it, as far as would take the list away from under it, leaves both of them there."""
     wrong = []
-    with no_hold():
-        for where in "on its name", "beside it":
-            app_list()
-            field, behind = find(FIELD), screen()
-            if not field:
-                raise Unseen(f"the list has no field. On the screen: {words()}")
-            open_shelf(TALK)
-            left = sorted(shelves()) + [FIELD] * bool(find(FIELD))
-            if left and not wrong:
-                wrong.append(f"{TALK} is open, and behind it there are still {', '.join(left)} for who has the screen read")
-            title = next((box for names, box in in_open(behind) if TALK in names), None)
-            if not title:
-                raise Unseen(f"{TALK} is open without its name. On the screen: {words()}")
+    for where in "on its name", "beside it":
+        app_list()
+        field, behind = find(FIELD), screen()
+        if not field:
+            raise Unseen(f"the list has no field. On the screen: {words()}")
+        open_shelf(TALK)
+        left = sorted(shelves()) + [FIELD] * bool(find(FIELD))
+        if left and not wrong:
+            wrong.append(f"{TALK} is open, and behind it there are still {', '.join(left)} for who has the screen read")
+        title = next((box for names, box in in_open(behind) if TALK in names), None)
+        if not title:
+            raise Unseen(f"{TALK} is open without its name. On the screen: {words()}")
+        with no_hold():
             stroke(centre(title if where == "on its name" else field), TO_CLOSE)
-            if not on_screen(lambda: views(text=CONTACTS[0]), 10):
-                wrong.append(f"a finger that went down {where} took {TALK} away, or all the list. On the screen: {words()}")
+        if not on_screen(lambda: views(text=CONTACTS[0]), 10):
+            wrong.append(f"a finger that went down {where} took {TALK} away, or all the list. On the screen: {words()}")
     home()
     if wrong:
         raise Wrong("; ".join(wrong))
@@ -12808,14 +12815,11 @@ def collection_closes():
     app_list()
     if not on_screen(lambda: TALK in shelves(), 15):
         raise Unseen(f"the list has no {TALK}. On the screen: {words()}")
-    behind = screen()
-    under = [(app, box) for app in OTHERS for box in boxes_of(app)]
+    behind, under = screen(), [(app, box) for app in OTHERS for box in boxes_of(app)]
     open_shelf(TALK)
     on_screen(lambda: all(views(text=app) for app in TALKING), 10)
     over = [box for names, box in in_open(behind) if any(app in names for app in TALKING)]
-    # Where one of the apps of the open one lies over one of the list, as much as a finger needs.
-    both = [(app, (max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3]))) for app, a in under for b in over]
-    both = [(app, box) for app, box in both if box[2] - box[0] > dp(24) and box[3] - box[1] > dp(24)]
+    both = lying_over(under, over)
     if not both:
         raise Unseen(f"no app of {TALK} open, {over}, lies over one of the list, {under}")
     app, box = both[0]
@@ -12869,9 +12873,28 @@ def at_work(*packages):
 
 
 def collection_twice():
-    """Who touches twice, as on a computer, means one thing. On the small icons of a collection, where it has more than four
-    apps, the first touch opens it, and the second, which finds an app of it there or what is around it, does nothing. Beside
-    it the first closes it, and the second does not open the app of the list that is there."""
+    """Who touches twice, as on a computer, means one thing. Beside a collection that is open the first touch closes it, and the
+    second does not open the app of the list that is there. On the small icons of one with more than four apps the first opens
+    it, and the second, which finds an app of it there by then, does nothing. A tenth of a second later: with less the emulator
+    has not yet drawn what the first one did."""
+    app_list()
+    if not on_screen(lambda: TALK in shelves(), 15):
+        raise Unseen(f"the list has no {TALK}. On the screen: {words()}")
+    behind, large = screen(), [(app, box) for app in OTHERS + TALKING for box in boxes_of(app)]
+    open_shelf(TALK)
+    on_screen(lambda: all(views(text=app) for app in TALKING), 10)
+    # Over all of it, or under it: it goes on a little beyond its name and those of its apps.
+    inside = [box for names, box in in_open(behind) if any(name in names for name in (TALK, *TALKING))]
+    top, bottom = min(box[1] for box in inside) - dp(48), max(box[3] for box in inside) + dp(48)
+    beside = [(app, box) for app, box in large if box[3] < top or bottom < box[1] and box[3] < 2400 - dp(48)]
+    if not beside:
+        raise Unseen(f"{TALK} is open from {top} to {bottom}, and beside it there is no app of the list: {large}")
+    app, box = beside[0]
+    gap_out = two_touches(centre(box), apart=0.1)
+    time.sleep(4)
+    if front() != APP or not on_screen(lambda: not views(text=CONTACTS[0]) and TALK in shelves(), 10):
+        soon(gap_out)
+        raise Wrong(f"two touches beside {TALK}, open, where the list has {app}, did not close it and nothing else: in front there is {front()}. On the screen: {words()}")
     known = "Impostazioni"
     is_open = lambda: views(text=known)
     with at_work(CLOCK[1]):
@@ -12879,32 +12902,32 @@ def collection_twice():
         app_list()
         if not on_screen(lambda: shelves().get(TOOLS, (0, ()))[0] > 4, 40):
             raise Unseen(f"with a profile for the work {TOOLS} has not more than four apps: {shelves()}")
-        small = [box for names, box in screen() if len(box) == 4 and any(name.startswith(f"Apri {TOOLS}: ") for name in names)]
+        behind = screen()
+        small = [box for names, box in behind if len(box) == 4 and any(name.startswith(f"Apri {TOOLS}: ") for name in names)]
         if not small:
             raise Unseen(f"{TOOLS} has no small icons in sight. On the screen: {words()}")
         picture("collection-twice-small")
-        behind = screen()
-        large = [(app, box) for app in OTHERS + TALKING for box in boxes_of(app)]
-        gap = two_touches(centre(small[0]))
+        # Once, to know where its apps are then: over the small icons there may be only what is between two of them.
+        touch("tap", *centre(small[0]))
+        if not on_screen(is_open, 15):
+            raise Wrong(f"a touch on the small icons of {TOOLS} did not open it. On the screen: {words()}")
+        there = lying_over([(app, box) for names, box in in_open(behind) for app in OTHERS if app in names], small)
+        picture("collection-twice-open")
+        if not there:
+            raise Unseen(f"{TOOLS} open has none of its apps where its small icons were, {small[0]}. On the screen: {words()}")
+        touch("keyevent", "KEYCODE_BACK")
+        if not on_screen(lambda: not is_open() and TOOLS in shelves(), 15):
+            raise Wrong(f"Back did not close {TOOLS}. On the screen: {words()}")
+        name, box = there[0]
+        gap = two_touches(centre(box), apart=0.1)
         time.sleep(4)
         if front() != APP or not on_screen(is_open, 10):
             soon(gap)
-            raise Wrong(f"two touches on the small icons of {TOOLS} did not open it and nothing else: in front there is {front()}. On the screen: {words()}")
-        picture("collection-twice-open")
-        # Over all of it, or under it: it goes on a little beyond its name and the last of its apps.
-        inside = [box for _, box in in_open(behind)]
-        top, bottom = min(box[1] for box in inside) - dp(48), max(box[3] for box in inside) + dp(48)
-        beside = [(app, box) for app, box in large if box[3] < top or bottom < box[1] and box[3] < 2400 - dp(48)]
-        if not beside:
-            raise Unseen(f"{TOOLS} is open from {top} to {bottom}, and beside it there is no app of the list: {large}")
-        app, box = beside[0]
-        gap_out = two_touches(centre(box))
-        time.sleep(4)
-        if front() != APP or not on_screen(lambda: not is_open() and TOOLS in shelves(), 10):
-            soon(gap_out)
-            raise Wrong(f"two touches beside {TOOLS}, open, where the list has {app}, did not close it and nothing else: in front there is {front()}. On the screen: {words()}")
+            raise Wrong(f"two touches on the small icons of {TOOLS}, where it has {name} once it is open, did not open it and nothing else: "
+                        f"in front there is {front()}. On the screen: {words()}")
         home()
-    return f"The second touch came {gap} ms after the first on the small icons, and {gap_out} beside it, on {app}: {TOOLS} opened, and closed, and no app opened"
+    return (f"The second touch came {gap_out} ms after the first beside {TALK}, on {app}, which closed it, and {gap} on the small icons of {TOOLS}, "
+            f"which opened it with {name} there: no app opened")
 
 
 def lifted_from(app, box, seen_box, middles, name):
