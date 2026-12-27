@@ -191,11 +191,14 @@
   non arriva niente e non ci si collega: `look()`, in `warm` e nella pagina, chiede solo ad Android.
   - La pagina "Ricerca" ha "Dentro le app di musica" solo se ce n'è una, dopo quello che si sceglie delle fonti accese sopra
     (lo store, il motore di ricerca: chi ha appena acceso il web lo trova subito sotto), come nei risultati vengono dopo tutto
-    il resto; poi "Più usate" e la frase sulla riservatezza. Lì ognuna è spenta finché un dito non la accende,
-    con sotto cosa riceve. La scelta è in `search.json` e va nelle copie; la concessione, col certificato, è in
-    `no_backup/granted.json` con quella della casa (`Grants`: un file solo, che `Keeper` e `MusicApps` cambiano ognuno nella
-    sua parte). Da una copia torna spenta, e la pagina dice che era accesa; se l'app non c'è più o ha un'altra firma non
-    resta niente (`keptPlayers`).
+    il resto; poi "Più usate" e la frase sulla riservatezza. Sotto il titolo una frase sola dice cosa riceve un'app toccata
+    nella ricerca, e a chi può mandarlo; poi ogni app è una riga, il nome e l'interruttore, spenta finché un dito non la accende,
+    e sotto il nome solo quello che è suo («Non si lascia cercare», «Era accesa nella copia: riaccendila qui»): la stessa frase
+    di quattro righe sotto ogni app, tre volte, era un modulo da firmare. Chi si fa leggere lo schermo sente con ogni
+    interruttore cosa riceve quell'app, col suo nome (`heard` di `SwitchLine`). La scelta è in `search.json` e va nelle copie;
+    la concessione, col certificato, è in `no_backup/granted.json` con quella della casa (`Grants`: un file solo, che `Keeper` e
+    `MusicApps` cambiano ognuno nella sua parte). Da una copia torna spenta, e la pagina dice che era accesa; se l'app non c'è
+    più o ha un'altra firma non resta niente (`keptPlayers`).
   - La riga «Cerca “…” in:» è una sola, dopo le proposte, coi nomi delle app accese, e c'è solo per parole che possono essere
     un titolo (`sendable`): tre lettere, 40 segni e cinque parole al più, e niente conti, numeri di telefono, mail, indirizzi,
     numeri di più di sei cifre o codici di lettere e cifre. Vai non la tocca. Un nome conta un tocco solo se è fermo da un

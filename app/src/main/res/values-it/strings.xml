@@ -374,6 +374,7 @@
     <string name="search_from_web">Risultati dal web</string>
     <string name="search_from_web_detail">Wikipedia, solo se la chiedi con un tocco</string>
     <string name="search_players">Dentro le app di musica</string>
+    <string name="search_players_detail">Se nella ricerca tocchi il suo nome, un’app riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi.</string>
     <string name="search_player_detail">Quando tocchi “Cerca in %1$s”, %1$s riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi.</string>
     <string name="search_player_copied">Era accesa nella copia: riaccendila qui</string>
     <string name="search_store">Apri le app da scaricare in</string>
