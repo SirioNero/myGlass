@@ -1,6 +1,7 @@
 package io.github.sirionero.myglass.search
 
 import android.app.SearchManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
@@ -25,6 +26,16 @@ internal fun PackageManager.oneFor(ask: Intent): ResolveInfo? =
 
 /** For a page of Android's settings, that opens by itself: over one left open there, Back would go to that and not here. */
 internal fun Intent.alone(): Intent = addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+
+/** Opens Android's page where the [listener] of this app is given the notifications, or the one with all the apps that may have them. */
+internal fun Context.opensAccess(listener: ComponentName): Boolean =
+    opens(Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, listener.flattenToString())) ||
+        opens(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+
+/** Opens the page of the settings that this [action] has for myGlass: its own, where what Android guards can be allowed, or that of a permission. */
+internal fun Context.opensPage(action: String = Settings.ACTION_APPLICATION_DETAILS_SETTINGS): Boolean = opens(Intent(action, Uri.fromParts("package", packageName, null)))
+
+private fun Context.opens(page: Intent): Boolean = runCatching { startActivity(page.alone()) }.isSuccess
 
 /** The pages of the settings that this phone has. They are found by their names in both languages, and by what else they are called. */
 internal fun Context.phonePages(): List<Named<Found.Page>> {
