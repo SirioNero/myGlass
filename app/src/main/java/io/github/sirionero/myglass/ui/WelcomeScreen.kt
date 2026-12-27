@@ -119,6 +119,9 @@ private const val WAITS = 1_500L
  */
 private var toChoose = false
 
+/** PROBE, to be taken out: what of a card is drawn, to find what is kept on the graphics card. */
+internal var welcomeProbe = 0
+
 /**
  * The welcome, the first time that myGlass opens, in the place of Aspetto: three Homes, the one that this phone has just
  * made, each in a theme; the way to make myGlass the Home of the phone; and "Not now". It is there for as long as
@@ -484,17 +487,30 @@ private fun WelcomeCard(
             }
             .drawWithContent {
                 drawContent()
-                if (leaving.card != index) drawEdge(round, edge(), 1.dp)
+                if (leaving.card != index && welcomeProbe != 1 && welcomeProbe != 7) drawEdge(round, edge(), 1.dp)
             }
-            .clip(Squircle(round))
-            .drawWithContent {
-                layer.record { this@drawWithContent.drawContent() }
-                if (leaving.card != index) drawLayer(layer)
-            }
+            .then(
+                when (welcomeProbe) {
+                    1, 7 -> Modifier
+                    2 -> Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(round))
+                    else -> Modifier.clip(Squircle(round))
+                },
+            )
+            .then(
+                if (welcomeProbe == 5 || welcomeProbe == 7) {
+                    Modifier
+                } else {
+                    Modifier.drawWithContent {
+                        layer.record { this@drawWithContent.drawContent() }
+                        if (leaving.card != index) drawLayer(layer)
+                    }
+                },
+            )
             .selectable(chosen, interactionSource = null, indication = null, enabled = enabled, role = Role.RadioButton, onClick = onClick)
             .semantics { contentDescription = said },
     ) {
-        if (drawn != null) {
+        if (welcomeProbe == 4) LaunchedEffect(Unit) { drawnWhole = true }
+        if (drawn != null && welcomeProbe != 4) {
             CompositionLocalProvider(LocalTheme provides drawn) {
                 HomeSketch(small, settings, front.page, stands.orEmpty(), front.live, { settings.iconSize }, Modifier.clearAndSetSemantics { }, framed = false) { drawnWhole = true }
             }
