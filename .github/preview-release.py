@@ -3098,9 +3098,8 @@ def look_moved():
 # The measure of the Home: its grid, its dock, how large its icons and their names are, and the lock. The first Home of
 # the emulator has its first page full, three widgets over two rows of icons, and four apps in the dock.
 
-# The title of the card of the grid in Aspetto, which the drawing of the list of the apps in a grid has too, in the block
-# over it: the card is opened by what it says beside its title (grid_now).
-GRID = "Griglia"
+# The title of the card of the grid in Aspetto: the card is opened by what it says beside its title (grid_now).
+GRID = "Griglia della Home"
 NUMBERS = {"Colonne": "cols", "Righe": "rows", "Posti nel dock": "dock"}
 LOCK = "Blocca la Home"
 LOCKED = "Sblocca la Home"
@@ -3147,7 +3146,7 @@ def out_of_place(saved):
 
 def grid_now():
     """What the card of the grid says beside its title, its columns and its rows: a touch there opens it, as one on the
-    title does. Not the title, which is also the name of the drawing of the list of the apps in a grid, over the card."""
+    title does."""
     shape = shape_of()
     return f"{shape['cols']} × {shape['rows']}"
 
@@ -14535,7 +14534,6 @@ def space_collections():
 # The list of the apps in collections, which Aspetto turns on (Settings.collections). Those of the calls and of the tools are
 # there on every emulator, and so are their apps. Each says its name and how many apps it has, to who has the screen read.
 # In Aspetto the list is drawn twice, all the apps in a grid and in collections, and one of the two is chosen with a touch.
-# The first has the name of the card of the Home's grid too, which is under it: it is the one beside the other.
 LISTED, GROUPED = "Griglia", "Raccolte"
 TALK, TOOLS = "Chiamate e messaggi", "Strumenti"
 TALKING = "Telefono", "Messaggi", "Contatti"

@@ -50,7 +50,7 @@
   - `whole`: Aspetto tutta, dall'alto in fondo, in ognuno dei nove temi, con aperte le schede della griglia e del vetro:
     `whole-<tema>-1…`, una foto ogni 1500 pixel finché un dito non la sposta più (`to_the_end`, che apre le schede strada
     facendo). Per aprire il vetro un cursore è spostato di niente che si veda, e la scheda dice «A modo tuo»; la griglia si
-    apre da «4 × 6», perché «Griglia» è anche il nome di un disegno dell'elenco delle app. Poi, col telefono seguito e di
+    apre da «4 × 6», quello che la scheda dice accanto al titolo. Poi, col telefono seguito e di
     giorno, la notte scelta in Aspetto (`whole-follow-night*`), la Home dopo il tasto Home, che è di nuovo di giorno
     (`whole-follow-home`), e Aspetto riaperto, che la notte l'ha dimenticata (`whole-follow-again`). Il pezzo di Home del vetro
     sotto un dito che scorre su Trasparenza, `whole-glass-1…3`: quanti shader c'erano prima e dopo lo dice un avviso della
