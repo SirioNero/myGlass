@@ -7938,6 +7938,81 @@ def notices_spoiled():
     return f"What myGlass met there: {', '.join(sorted(kinds))}"
 
 
+def notices_late():
+    """Only to try it, on a branch that goes nowhere: here Android brings the notifications 90 seconds after myGlass has started. Who
+    has something typed finds them by itself, under all that is there: with the menu of a row open, and with what came from the web."""
+    adb("shell", "settings put global heads_up_notifications_enabled 0")
+    adb("shell", "cmd", "notification", "allow_listener", LISTENS)
+    writes("messages", FRIEND_HAS)
+    board, web, said, wrong = "Jass board", on_web("molo"), [], []
+    places = lambda: {text: find(text) for text in ("molo", board, web, FROM_WEB, FROM_WEB_SAYS) if find(text)}
+
+    def typed(name):
+        """The words are there, and more than the two seconds have gone in which somebody waits for the notifications."""
+        global seen
+        looks_in(groups={"Notices": True}, quiet=["People", "Files", "Sms"])
+        began = time.monotonic()
+        look_for("molo", board, web, FROM_WEB)
+        time.sleep(4)
+        seen = None
+        if find(IN_NOTICES):
+            raise Unseen("they came too soon")
+        picture(name)
+        return began, running()
+
+    def came(began, name, *texts):
+        """They have: without a touch, and nothing that was there has moved."""
+        global seen
+        seen = None
+        before = places()
+        if find(IN_NOTICES) or time.monotonic() - began > 85:
+            raise Unseen(f"too late to look at how they come, {time.monotonic() - began:.0f} s after the start")
+        time.sleep(max(0, began + 105 - time.monotonic()))
+        seen = None
+        after = places()
+        picture(name)
+        if before != after:
+            wrong.append(f"{name}: what was there was {before}, and is {after}")
+        for text in texts:
+            if not find(text):
+                wrong.append(f"{name}: there is no {text}. On the screen: {words()}")
+        said.append(f"{name}: {after}")
+
+    began, one = typed("late-menu-1-without")
+    go(lambda: touch("swipe", *centre(find(board)) * 2, 1500), "Apri nel browser")
+    picture("late-menu-2-open")
+    came(began, "late-menu-3-came", "Apri nel browser")
+    touch("keyevent", "KEYCODE_BACK")
+    if not wait("molo", IN_NOTICES, *BANK, within=20):
+        wrong.append(f"the menu closed, and nothing of the notifications was found. On the screen: {words()}")
+    picture("late-menu-4-closed")
+    if running() != one:
+        wrong.append("it is another process")
+
+    began, one = typed("late-web-1-without")
+    me = uid_of()
+    go(on(FROM_WEB), FROM_WEB_SAYS, within=25)
+    time.sleep(5)
+    before = web_counted(me)
+    picture("late-web-2-asked")
+    came(began, "late-web-3-came", FROM_WEB_SAYS)
+    after = web_counted(me)
+    said.append(f"the web, before they came and after: {before}, {after}")
+    if max(b - a for a, b in zip(before, after)) > 300:
+        wrong.append(f"the web was asked again: {before}, {after}")
+    try:
+        bring(IN_NOTICES)
+        bring(BANK[1])
+    except Unseen as error:
+        wrong.append(f"under what came from the web there are no notifications: {error}")
+    picture("late-web-4-under")
+    if running() != one:
+        wrong.append("it is another process")
+    if wrong:
+        raise Wrong("; ".join(wrong + said))
+    return "; ".join(said)
+
+
 def messages_themes():
     """Pictures, to be looked at: text messages and notifications that are found for the same word, with the keyboard and without, on
     the same grounds as the other sources. With letters twice as large the page that says where to search is there too, with what
@@ -13844,6 +13919,8 @@ STEPS = [
     ("notes-spoiled", "a notification that nobody else can read takes nothing down, and the others are found, also when myGlass starts with it there", notices_spoiled),
     # The last one: it is about all that was written and typed before it.
     ("messages-quiet", "nothing of what people wrote is in what myGlass wrote in the log, nor in its files", messages_quiet),
+    group("late", OPENED, A_FRIEND),
+    ("notes-late", "only to try it: the notifications come 90 seconds after the start, and are found under the rest without a touch", notices_late),
     # What the apps ask to have on the Home, in three groups: in one they would take longer than a group is meant to.
     group("pins", OPENED),
     ("pin-asked", "an app asks for a place on the Home, and a panel comes up over it; Annulla, Back, a touch outside and the Home button leave nothing", pin_asked),
