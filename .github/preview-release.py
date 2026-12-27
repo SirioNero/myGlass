@@ -3023,8 +3023,8 @@ def look_copy():
 
 def look_moved():
     """The same copy as another user of the phone would have made it, whose apps have another number, and with two apps on
-    its Home that are not here, one with its icon and one with its widget. It is put back from the page that is there by
-    itself the first time. Before, it says how many are missing. After, every icon is that of the app that is here,
+    its Home that are not here, one with its icon and one with its widget. It is put back from Aspetto, past the welcome of
+    a new phone. Before, it says how many are missing. After, every icon is that of the app that is here,
     nothing is left of those two, the widget of the other app waits to be touched, and the page is still there to say so,
     also once the theme of the copy has come."""
     need_guest()
@@ -3073,7 +3073,9 @@ def look_moved():
     picture("look-moved-says")
     if not says(*answer) or not find("Chiudi"):
         raise Wrong(f"in the end the page does not say how it went, or is no longer there. On the screen: {words()}")
-    go(lambda: tap("Chiudi"), "Cerca", fault=Wrong)
+    # Aspetto was opened from the Home while it is changed, and goes back there.
+    go(lambda: find("Chiudi") and tap("Chiudi"), "Fine", fault=Wrong)
+    go(lambda: find("Fine") and tap("Fine"), "Cerca", fault=Wrong)
     if not wait("Orologio grande", "Batteria", "Oggi", within=20):
         raise Wrong(f"the first page has not its widgets back. On the screen: {words()}")
     guest_page(PUT_BACK, fault=Wrong)
