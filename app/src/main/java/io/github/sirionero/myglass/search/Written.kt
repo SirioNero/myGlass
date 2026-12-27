@@ -714,8 +714,8 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
             next += 3
         } else if (unit == Span.Hour && isWord(k, "h") && joined(next)) {
             // «1h30»
-            val minutes = number(next)?.value
-            if (minutes != null && number(next)!!.plain.length == 2 && minutes < 60) {
+            val minutes = number(next)?.takeIf { it.plain.length == 2 }?.value
+            if (minutes != null && minutes < 60) {
                 n += minutes / 60.0
                 next++
             }
