@@ -148,7 +148,7 @@ internal fun RoomBoard(searching: Searching, rooms: List<HouseRoom>, typed: Stri
             if (player != null) {
                 Spacer(Modifier.height(8.dp))
                 MusicCapsule(
-                    player, now, typed, sight.calm, narrow, source, numbers, text,
+                    player, now, typed, sight.calm, narrow, source, numbers, text, others = room.players.size > 1,
                     run = {
                         music.hand = player.id
                         house.touch(player.id, ThingKind.Media, it)
@@ -238,8 +238,9 @@ private fun lightsNow(lights: List<Thing>, now: Housed, source: String, numbers:
 }
 
 /**
- * The bar of the music of a room, for its [player]: or of one player [alone], that has its name for a title. Its button plays and
- * pauses, its fill is how loud it is: of the accent while it plays, of the ink while it waits.
+ * The bar of the music of a room, for its [player], whose name it says where there are [others]: or of one player [alone], that has
+ * its name for a title. Its button plays and pauses, its fill is how loud it is: of the accent while it plays, of the ink while it
+ * waits.
  */
 @Composable
 private fun MusicCapsule(
@@ -251,13 +252,14 @@ private fun MusicCapsule(
     source: String,
     numbers: Numbers,
     text: (Int) -> String,
+    others: Boolean = false,
     alone: Boolean = false,
     run: (Verb) -> Unit,
     set: (Int) -> Boolean,
 ) {
     val theme = LocalTheme.current
     val music = MusicBar(player)
-    val says = music.says(numbers, text)
+    val says = music.says(numbers, text, others)
     val doing = now.doing[player.id]
     val asked = now.levels[player.id]
     val after = forAWhile(now.after[player.id]?.takeIf { (how, _) -> how.toSay }, ENDED_SAID)
