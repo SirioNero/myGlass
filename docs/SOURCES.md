@@ -485,7 +485,8 @@ asked, it would answer an empty `Bundle`, a failure with no words of its own. A 
   side writes it, or what comes with it, to disk, to a copy, to a backup or to the log, nor puts it in the text of an error, and
   neither hands it to another app: it goes only to the list. What a source keeps to take a line back, and to know the same line
   again, is in memory, for a minute, and not the text: the id of the line in the list, and a SHA-256 of what was written. It
-  forgets it when the person turns the switch for notes or the source off, or changes what it talks to.
+  forgets it when the person turns the switch for notes or the source off, or changes what it talks to; and once Android has
+  closed the source, it knows none of it: no `undo` works, and the same line could go again.
 
 ## Trying a source
 
