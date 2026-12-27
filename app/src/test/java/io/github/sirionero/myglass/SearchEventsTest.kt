@@ -1,8 +1,11 @@
 package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.events.DAY
+import io.github.sirionero.myglass.events.DayWord
 import io.github.sirionero.myglass.events.Event
 import io.github.sirionero.myglass.events.Every
+import io.github.sirionero.myglass.events.Said
+import io.github.sirionero.myglass.events.said
 import io.github.sirionero.myglass.search.Choices
 import io.github.sirionero.myglass.search.Diary
 import io.github.sirionero.myglass.search.Group
@@ -39,6 +42,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -142,6 +146,59 @@ class SearchEventsTest {
         assertEquals(listOf(coffee), found("oggi").map { it.event })
         assertEquals(listOf(monday), found("lunedì").map { it.event })
         assertTrue(found("martedì").isEmpty())
+    }
+
+    /** All day, as Android writes it: from the midnight in UTC of the first day to that after the last one. */
+    private fun allDay(title: String, first: String, last: String) =
+        (++ids).let { Event(it, it, utc(first), utc(last) + DAY, true, title, null, null, null) }
+
+    private fun utc(day: String) = LocalDate.parse(day).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+
+    /** The last evening of the year, a Thursday, and what comes after it. */
+    private val dinnerOfTheYear = event("Cenone", "2026-12-31T20:30", "2027-01-01T02:00", "Piazza Grande 3")
+    private val lunch = event("Pranzo di Capodanno", "2027-01-01T13:00", "2027-01-01T15:00", "Trattoria del Ponte")
+    private val shift = event("Turno di notte", "2027-01-01T22:00", "2027-01-02T06:00", "Ospedale Maggiore")
+    private val flight = event("Volo per Lisbona", "2027-01-02T23:50", "2027-01-03T06:30")
+    private val congress = event("Congresso", "2027-01-04T09:00", "2027-01-06T18:00", "Palazzo dei Congressi")
+    private val holidays = allDay("Vacanze", "2027-01-02", "2027-01-06")
+    private val newYear = Diary(listOf(dinnerOfTheYear, lunch, shift, flight, congress, holidays))
+
+    private fun foundAt(typed: String, time: String) = newYear.find(Wanted(typed), at(time), rome, 20).map { it.event }
+
+    @Test
+    fun `an evening that goes on into the night is of the day it begins on, but today has what goes on`() {
+        // The afternoon of the 31st: tomorrow is the lunch, as the first, and the dinner of tonight is of tonight.
+        assertEquals(listOf(lunch, shift), foundAt("domani", "2026-12-31T16:00"))
+        assertEquals(Said.Hours(DayWord.Tomorrow, lunch.begin, lunch.end), lunch.said(at("2026-12-31T16:00"), rome))
+        assertEquals(listOf(dinnerOfTheYear), foundAt("oggi", "2026-12-31T16:00"))
+        assertEquals(Said.From(DayWord.Today, dinnerOfTheYear.begin), dinnerOfTheYear.said(at("2026-12-31T16:00"), rome))
+        // With only that dinner, tomorrow has nothing planned.
+        assertTrue(Diary(listOf(dinnerOfTheYear)).find(Wanted("domani"), at("2026-12-31T16:00"), rome, 20).isEmpty())
+        // While it goes on, it is now, and still not tomorrow.
+        assertEquals(listOf(dinnerOfTheYear), foundAt("oggi", "2026-12-31T22:00"))
+        assertEquals(listOf(lunch, shift), foundAt("domani", "2026-12-31T22:00"))
+        // At one in the night it goes on: today has it first, «Adesso, fino alle 02:00», and so the name of today, Friday.
+        for (typed in listOf("oggi", "venerdì", "today")) assertEquals(typed, listOf(dinnerOfTheYear, lunch, shift), foundAt(typed, "2027-01-01T01:00"))
+        assertEquals(Said.Now(dinnerOfTheYear.end), dinnerOfTheYear.said(at("2027-01-01T01:00"), rome))
+        // Tomorrow then is the 2nd: the holidays and the flight of that evening, and not the shift of the night before.
+        assertEquals(listOf(holidays, flight), foundAt("domani", "2027-01-01T01:00"))
+        // Over, it is of the evening it was.
+        assertEquals(listOf(lunch, shift), foundAt("oggi", "2027-01-01T03:00"))
+        // At four in the morning of the 2nd the shift goes on: it comes first, then the day.
+        assertEquals(listOf(shift, holidays, flight), foundAt("oggi", "2027-01-02T04:00"))
+        assertEquals(listOf(holidays, flight), foundAt("sabato", "2027-01-01T16:00"))
+    }
+
+    @Test
+    fun `what is on more days is on each of them`() {
+        // From the 31st: Sunday the 3rd has the holidays, and not the flight that lands; Monday to Wednesday the congress too.
+        assertEquals(listOf(holidays), foundAt("domenica", "2026-12-31T16:00"))
+        for (typed in listOf("lunedì", "martedì", "mercoledì")) assertEquals(typed, listOf(holidays, congress), foundAt(typed, "2026-12-31T16:00"))
+        assertEquals(listOf(holidays, congress), foundAt("oggi", "2027-01-05T12:00"))
+        assertEquals(Said.Until(DayWord.Tomorrow), congress.said(at("2027-01-05T12:00"), rome))
+        // In the air at three in the morning the flight is of today too, after the holidays, which began before it; landed, it is not.
+        assertEquals(listOf(holidays, flight), foundAt("oggi", "2027-01-03T03:00"))
+        assertEquals(listOf(holidays), foundAt("oggi", "2027-01-03T09:00"))
     }
 
     @Test

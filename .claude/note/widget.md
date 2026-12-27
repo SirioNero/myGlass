@@ -77,8 +77,8 @@
   le cartelle vere e una Home salvata dalla 0.7.0. Un widget di serie che cambia ancora dopo un'altra Release lascia lì così
   quella di mezzo.
   - L'etichetta di Oggi e di Mese sta in cima (`y` 0.03), sulla riga della copertina di «In riproduzione» e di oggi
-    dell'«Agenda»: da nudi le loro lettere cominciano a circa 9 dp dall'alto tutti e quattro. Sulla lastra no, ancora 7 dp più in
-    basso: vedi i difetti noti.
+    dell'«Agenda»: da nudi le maiuscole di Oggi cominciano a circa 9 dp dall'alto, come oggi dell'«Agenda», e la copertina a
+    7,6. Sulla lastra no, 8 dp più in basso della copertina: vedi i difetti noti.
 - «In riproduzione» è una parte sola, `playing`, che si impagina da sé come un mese (`playing/`; il widget di serie è
   `10-playing.json`). `Playing.kt` (pura, con test) dice quale app si mostra, cosa fa un tocco e quali tasti rispondono;
   `PlayingLayout.kt` (pura, con test) dove sta ogni cosa, in dp; `Players.kt` è il solo che parla con Android; `Sight.kt` è quello
@@ -100,7 +100,9 @@
     stessa app che non ne aveva: con un'app che non ne dà mai andrebbero e verrebbero a ogni canzone, e a ogni ritorno sulla Home.
   - Android dice cosa suona solo a chi ha l'accesso alle notifiche. È lo stesso della ricerca, e lì c'è perché questo widget non ne
     legge nessuna (`ricerca-messaggi.md`). Si chiede quando un widget così arriva sulla Home, dalla pagina Widget o dall'editor, e
-    a un tocco quando manca (`HomeState.allowing`); mai da soli, e mai all'avvio.
+    a un tocco quando manca (`HomeState.allowing`); mai da soli, e mai all'avvio. Che manchi si dice prima di «Niente in
+    riproduzione» (`quiet`): a chi non può saperlo Android risponde che non c'è nessuno, e lo si guarda di nuovo anche quando il
+    widget dice quanto è grande la copertina. Senza, un tocco non avrebbe niente da chiedere.
   - Quando niente suona dice quale app è stata l'ultima (`getMediaKeyEventSessionPackageName`), e il suo tasto la fa ripartire come
     quello delle cuffie (`dispatchMediaKeyEvent`): nessuno dei due vuole un permesso in più. Se Android quell'app non la
     dice ci sono la nota e nessun tasto. Mette suono: lo fa solo un dito su quel tasto.

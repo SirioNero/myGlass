@@ -81,7 +81,8 @@ and map addresses only).
 **What plays** lays itself out in its box, as a month does, and what it writes never gets smaller: a long title takes one more
 line, or ends with dots. In four cells by two there are the cover, the name of the app, the title, who plays it and three keys;
 in two by two the cover with a key beside it, and the words under them; in one row the cover, the words and a key or two, as
-many as there is room for; in one cell the cover alone. In a widget with other parts it is the size of its box that counts:
+many as there is room for; in one cell the cover alone. A song without a cover has the icon of its app in that place, 64 dp large
+at the most, and in four cells by two the words begin beside it. In a widget with other parts it is the size of its box that counts:
 at least 120 dp by 36 for words and a key, and 100 high for more than a row. Whatever its box is, it is laid out 16 dp from the
 edge of a pane, and 8 dp from where the widget ends when there is none: so a widget with nothing else gives it the whole box.
 Its `colour` is that of the name of the app, and all the rest is in that of the text; `thick` and `tap` say nothing to it: a

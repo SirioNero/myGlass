@@ -8598,16 +8598,25 @@ def playing_keys():
 
 
 def playing_alone():
-    """Somebody had the search look among the notifications, and then took the access back on Android's page: the switch is off, and in the
-    file the choice is still on. Asked for again by the widget, the access is for what plays alone: the choice is off in the file
-    too, and Android brings myGlass no notification."""
+    """Somebody had the search look among the notifications, and then took the access back on Android's page: the widget says that it is
+    missing, at once if it is in view and when myGlass starts again, and not that nothing plays. The switch of the search is off
+    then, and in the file the choice is still on. Asked for again by the widget, the access is for what plays alone: the choice is
+    off in the file too, and Android brings myGlass no notification."""
     friend_plays("song")
+    shows_playing(plays(TRAIN), "with the friend that plays")
     adb("shell", "cmd", "notification", "disallow_listener", LISTENS)
-    looks_in(groups={"Notices": True})
-    shows_playing(NOT_ALLOWED, "with the access taken back")
-    go(lambda: tap(NOT_ALLOWED), MAY_I, GO_ON, fault=Wrong)
-    let_in(lambda: tap(GO_ON), "playing-alone-android")
-    back_from_android()
+    try:
+        # What Android says then is that there is nobody who plays.
+        shows_playing(NOT_ALLOWED, "with the access taken back while it is looked at")
+        looks_in(groups={"Notices": True})
+        shows_playing(NOT_ALLOWED, "with the access taken back, and myGlass started again,")
+        go(lambda: tap(NOT_ALLOWED), MAY_I, GO_ON, fault=Wrong)
+        let_in(lambda: tap(GO_ON), "playing-alone-android")
+        back_from_android()
+    except Exception:
+        # Those after this one need it.
+        adb("shell", "cmd", "notification", "allow_listener", LISTENS)
+        raise
     shows_playing(plays(TRAIN), "allowed again on Android's page,")
     if looks() != {"Notices": False}:
         raise Wrong(f"allowed for the widget, the search had wanted the notifications and may have them again: what is saved is {looks()}")
@@ -8805,7 +8814,7 @@ def some_events():
     now, midnight, zone = emulator_day()
     MADE_ON[:] = midnight, calendar
     hour, day = 3600, 86400
-    # Over before midnight, however late it is: one that goes on past it is of tomorrow too, and came there before the dentist.
+    # Over before midnight, however late it is made: tomorrow has only the dentist and the dinner.
     over = min(now + hour + hour // 4, midnight + day - 60)
     said = [an_event(COFFEE, now - hour // 2, over, COFFEE_AT),
             an_event(DENTIST, midnight + day + 12 * hour + hour // 2, midnight + day + 13 * hour, DENTIST_AT),
@@ -9153,41 +9162,83 @@ def events_taken_back():
     return f"myGlass was {was}, then {running()}"
 
 
-# Where the pictures of the events are taken: the themes and grounds of the others, Monokai too, laid out from the right, and letters
-# twice as large.
+# Where the pictures of the events are taken: the themes and grounds of the others, Monokai too, in a language written from the
+# right, and letters twice as large.
 FROM_THE_RIGHT = "right-to-left"
 EVENTS_ON = (("light", "light", None, 1.0), ("dark", "dark", None, 1.0), (PAPER, PAPER, None, 1.0), ("monokai", "monokai", None, 1.0),
              ("light-on-a-dark-photo", "light", "night.png", 1.0), (FROM_THE_RIGHT, "light", "night.png", 1.0),
              ("letters-200", "light", "night.png", 2.0))
 # And what else is looked for in some of them: one that repeats, one of more days, one that is going on.
 EVENTS_TOO = {"light": ("tennis", "oggi"), "dark": ("ferie",), "monokai": ("tennis",), "light-on-a-dark-photo": ("ferie",), "letters-200": ("tennis",)}
+# What the Home, the field of the search and the arrow of a card say in English, which myGlass speaks in a language it has no words of.
+SEARCH_EN, FIELD_EN, WAY_EN = "Search", "Search apps and more", "Directions to"
 
 
-def right_to_left(on):
-    """Android lays every app out from the right, as for Arabic or Hebrew («Forza layout da destra a sinistra», debug.force_rtl), or
-    no longer. An app takes it with its languages: myGlass is given Italian and English, and then Italian alone again, so that its
-    words stay Italian."""
-    adb("shell", f"setprop debug.force_rtl {'true' if on else 'false'}; settings put global debug.force_rtl {int(on)}")
-    adb("shell", f"cmd locale set-app-locales {APP} --user 0 --locales {'it-IT,en-US' if on else 'it-IT'}")
+def events_from_the_right(saved):
+    """The card of the dentist, with the keyboard and without, and the events of tomorrow, with myGlass in Hebrew, which Android lays
+    out from the right, as folder-mirrored does: there the line of the calendar is on the right of the text, and the arrow of the
+    card on its left. myGlass has no words of that language: they are the English ones, with the days. Android's own «Forza layout
+    da destra a sinistra» (debug.force_rtl) would keep them Italian, but the emulator did not lay myGlass out so (27 December 2026).
+    myGlass starts with [saved]. Where Android doesn't give it the language nothing is seen; where it does, and the arrow is on the
+    right, the card did not turn around."""
+    language = lambda which: adb("shell", f"cmd locale set-app-locales {APP} --user 0 --locales {which}")
+
+    def search(typed):
+        go(lambda: touch("keyevent", "KEYCODE_HOME"), SEARCH_EN, within=20)
+        go(lambda: find(SEARCH_EN) and tap(SEARCH_EN), FIELD_EN)
+        field = find(FIELD_EN)
+        type_in(typed)
+        return field
+
+    arrow = lambda: next(((said, box) for names, box in screen() for said in names if said.startswith(f"{WAY_EN} {DENTIST_AT}") and len(box) == 4), None)
+    try:
+        language("he-IL")
+        if not wait(SEARCH_EN, within=40):
+            raise Unseen(f"in Hebrew the Home did not come back, in English. On the screen: {words()}")
+        start_with(saved)
+        field = search("dentista")
+        if not on_screen(lambda: event_said(DENTIST), 30):
+            raise Unseen(f"in Hebrew the dentist is not found. On the screen: {words()}")
+        picture(f"events-themes-{FROM_THE_RIGHT}-typed")
+        begin_to_scroll(field)
+        on_screen(arrow, 20)
+        picture(f"events-themes-{FROM_THE_RIGHT}-card")
+        card, way = event_said(DENTIST), arrow()
+        field = search("domani")
+        on_screen(lambda: said_as(r"Tomorrow\s· .+"), 30)
+        begin_to_scroll(field)
+        picture(f"events-themes-{FROM_THE_RIGHT}-domani")
+    finally:
+        language("it-IT")
+        wait("Cerca", within=40)
+    if not card or not way:
+        raise Unseen(f"in Hebrew the card of the dentist, or its arrow, is not there: {card}, {way}")
+    if centre(way[1])[0] > centre(card[1])[0]:
+        raise Wrong(f"in a language written from the right the arrow of the card is on its right, at {way[1]}, with the card at {card[1]}: "
+                    f"see events-themes-{FROM_THE_RIGHT}-card.png")
+    return f"in Hebrew the arrow of the card is on its left, at {way[1]}, with the card at {card[1]}"
 
 
 def events_themes():
     """Pictures, to be looked at: the card of an event with the keyboard, which marks it for Go, and without; the events of tomorrow
     under its name, a card and a row; in some, the card of one that repeats, of one of more days, of one that is going on. On a light,
-    a dark and a white ground, in Monokai, with the light theme over a dark photo, and there laid out from the right, where the line
-    of the calendar is to be on the right too, and with letters twice as large. From the right the arrow of the card is on its left:
-    where it is not, Android did not lay myGlass out so, and that was not seen."""
+    a dark and a white ground, in Monokai, with the light theme over a dark photo, and there in a language written from the right
+    (events_from_the_right) and with letters twice as large."""
     put_photos()
     first, larger = settings(), "settings put system font_scale {}"
-    rtl, turned = False, None
+    turned = None
     try:
         for name, id, behind, letters in EVENTS_ON:
             if letters > 1:
                 adb("shell", larger.format(letters))
                 time.sleep(3)
-            if (name == FROM_THE_RIGHT) != rtl:
-                rtl = not rtl
-                right_to_left(rtl)
+            if name == FROM_THE_RIGHT:
+                # What it says goes beside the pictures; the letters twice as large are taken all the same.
+                try:
+                    turned = events_from_the_right({**first, "theme": id, "photo": behind})
+                except (Unseen, Wrong) as error:
+                    turned = error
+                continue
             start_with({**first, "theme": id, "photo": behind})
             look_for("dentista", IN_EVENTS, within=30, read=False)
             field = find("dentista")
@@ -9195,24 +9246,18 @@ def events_themes():
             picture(f"events-themes-{name}-typed")
             begin_to_scroll(field)
             picture(f"events-themes-{name}-card")
-            if rtl:
-                on_screen(lambda: way_to(DENTIST_AT), 20)
-                card, arrow = event_said(DENTIST), way_to(DENTIST_AT)
-                turned = (card and arrow and centre(arrow[1])[0] < centre(card[1])[0], card, arrow)
             for typed in ("domani", *EVENTS_TOO.get(name, ())):
                 look_for(typed, within=30)
                 on_screen(lambda: find(IN_EVENTS) or said_as(r"(Oggi|Domani)\s· .+"), 20)
                 picture(f"events-themes-{name}-{typed}")
     finally:
-        if rtl:
-            right_to_left(False)
         adb("shell", larger.format(1.0))
         time.sleep(3)
         start_with(first)
         home()
-    if not turned or not turned[0]:
-        raise Unseen(f"with the layout forced from the right the arrow of the card is not on its left (card, arrow: {turned and turned[1:]})")
-    return f"from the right, the arrow of the card is on its left, at {turned[2][1]}, and the card at {turned[1][1]}"
+    if isinstance(turned, Exception):
+        raise turned
+    return turned
 
 
 # The widget of the events, «Agenda» (impegni.md, widget.md). On a new phone nobody has let myGlass read the calendar: its question
@@ -10480,9 +10525,10 @@ SONGS, NOT_A_SONG = ("Maestrale lento", "Libeccio piano", "Grecale fermo"), "Ven
 # Their ids, as the friend writes them when it is told to play one.
 PLAYED = "wind-1", "wind-2", "wind-3"
 IN_PLAYER, REFUSES_SAID = f"In {PLAYER_NAME}", "Non si lascia cercare"
+LATE_SAID = f"{PLAYER_NAME} non ha risposto in tempo"
 PLAYER_COPIED = "Era accesa nella copia: riaccendila qui"
 # What a music app receives: said once, under the title of the card; and with its switch, by its name, to who has the screen read.
-PLAYER_DETAIL = "Se nella ricerca tocchi il suo nome, un’app riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi."
+PLAYER_DETAIL = "Se nella ricerca tocchi il suo nome, un’app riceve le parole che hai scritto, e può mandarle in rete ai suoi\u00a0servizi."
 PLAYER_HEARD = f"{PLAYER_NAME}, Quando tocchi “Cerca in {PLAYER_NAME}”, {PLAYER_NAME} riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi."
 # What is typed: a word that may go to an app, and that nothing on the phone has; then those of the apps that fail, one each.
 WIND = "maestrale"
@@ -10750,17 +10796,51 @@ def player_play():
     return "played, from the release; one that did not play opened its app, and with the search closed nothing opened"
 
 
+def player_late(typed, row, chip):
+    """A music app that never answers has said no no: an app may be slow once, as when its process begins cold. Its section says
+    that it did not answer in time, for these words; its name stays in the row, and a second touch there asks it again, in the
+    same place. The page says nothing of it."""
+    before = friend_heard()
+    ask_friend(typed, LATE_SAID, within=20)
+    opens_own = f"Apri {PLAYER_NAME} e cerca"
+    if find(REFUSES_SAID) or find(opens_own) or not find(chip):
+        raise Wrong(f"player-silent: the app did not answer in time, and the row has not its name to ask it again, or it is said not to let itself be searched. On the screen: {words()}")
+    picture("player-bad-player-silent")
+    asked, heading = len(heard_since(before)["asked"]), find(IN_PLAYER)
+    time.sleep(1)
+    for _ in range(2):
+        on(chip)()
+        if until(lambda: len(heard_since(before)["asked"]) > asked, 10):
+            break
+    else:
+        raise Wrong(f"player-silent: a second touch on its name did not ask the app again: {heard_since(before)}")
+    if not wait(LATE_SAID, within=15) or find(REFUSES_SAID) or not find(chip):
+        raise Wrong(f"player-silent: asked again, the app is not said to have not answered in time, or its name is not in the row. On the screen: {words()}")
+    if not heading or not find(IN_PLAYER) or max(abs(a - b) for a, b in zip(heading, find(IN_PLAYER))) > 2:
+        raise Wrong(f"player-silent: asked again, what it said is at {find(IN_PLAYER)} and was at {heading}")
+    where_to_look()
+    bring(PLAYER_NAME)
+    if find(REFUSES_SAID):
+        raise Wrong(f"player-silent: the app only did not answer in time, and the page says {REFUSES_SAID}")
+    picture("player-bad-player-silent-page")
+    page_shut(typed, row, chip)
+    return f"player-silent ({len(heard_since(before)['asked'])} searches)"
+
+
 def player_bad():
     """The ways in which a music app fails, one after the other: it answers with a song of a class that nobody here knows, never
     answers, or lets nobody in; it dies while its cover is read, or that is far too large. myGlass is the same process all the
-    time. Of the first three the section says that it does not let itself be searched, and so does the page; the row has then
-    the name of the app only to open its own search with the words, which it does; turned off and on, it is asked again. Of the
-    other two the songs are there, without the cover."""
+    time. Of the first and the third the section says that it does not let itself be searched, and so does the page; the row has
+    then the name of the app only to open its own search with the words, which it does; turned off and on, it is asked again.
+    One that never answers has said no no (player_late). Of the last two the songs are there, without the cover."""
     said = []
     for like, typed in BAD_WINDS.items():
         player_is(like)
         row, chip = send_to(typed)
         look_for(typed, row, chip)
+        if like == "player-silent":
+            said.append(player_late(typed, row, chip))
+            continue
         ask_friend(typed, REFUSES_SAID, within=20)
         opens_own = f"Apri {PLAYER_NAME} e cerca"
         if not wait(opens_own, within=10) or find(chip):
@@ -16172,7 +16252,7 @@ DOTS, DOT_CHOICES = "Pallini delle notifiche", ("Nessuno", "Pallino", "Numero")
 DOTS_OFF, DOTS_TOO = "Android ha spento i pallini.", "I pallini seguono anche le impostazioni di Android."
 # Without the access: under Nessuno where it is given, before it is asked; under a dot the line of the two widgets, which asks
 # again with a touch; and what to do if Android said no by itself, with Apri, only after a no said from there.
-DOTS_ALLOW = "Lo permetti nella pagina di Android: myGlass le conta e basta"
+DOTS_ALLOW = "Lo permetti nella pagina di Android: myGlass le conta e\u00a0basta."
 REFUSED = "Android non lo permette ancora: tocca per\u00a0chiederlo."
 DOTS_STUCK = "Se Android ha detto di no senza chiedertelo"
 FRIEND_APP, OLMO_PIN = f"{FRIENDLY}/.FriendActivity#0", f"{FRIENDLY}/shortcut:olmo#0"
@@ -16862,7 +16942,7 @@ STEPS = [
     ("players-quiet", "nothing that was typed for the music apps, nor what they found, is in what myGlass wrote in the log, nor in its files", players_quiet),
     # Apart, as with the others it would take longer than a group is meant to.
     group("players-bad", OPENED, A_PLAYER_ON),
-    ("player-bad", "a music app that answers with what nobody knows, never answers or lets nobody in is said not to let itself be searched, there and on the page, and its own search opens with the words; one that dies while its cover is read, or has one far too large, has its songs without it; myGlass is there all the time", player_bad),
+    ("player-bad", "a music app that answers with what nobody knows or lets nobody in is said not to let itself be searched, there and on the page, and its own search opens with the words; one that never answers is said not to have answered in time, for those words, and its name stays for a second touch, which asks it again; one that dies while its cover is read, or has one far too large, has its songs without it; myGlass is there all the time", player_bad),
     ("players-bad-quiet", "nor is anything of that in the log, nor in the files", players_quiet),
     group("players-seen", OPENED, A_PLAYER_ON),
     ("players-themes", "pictures of the row that sends the words to a music app, of what it found and of its card on the page, light, dark, on white panels and with letters twice as large", players_themes),
@@ -16895,7 +16975,7 @@ STEPS = [
     ("playing-asked", "the widget of what plays asks at once whether it may know that; with Non ora it says what is missing, and after a no on Android's page the question says what can be done", playing_asked),
     ("playing-allowed", "allowed there it has the song, who plays it and the cover, and Android brings myGlass no notification for that", playing_allowed),
     ("playing-keys", "its keys ask the app that plays, and it changes when the app does; beside them the app opens, and is not counted", playing_keys),
-    ("playing-alone", "allowed again for the widget, a search that had looked among the notifications stays off, and Android brings none", playing_alone),
+    ("playing-alone", "the access taken back is what the widget says, and not that nothing plays; allowed again for it, a search that had looked among the notifications stays off, and Android brings none", playing_alone),
     ("playing-last", "with the app closed it says which one it was, and only a finger on its key has that go on", playing_last),
     ("playing-spoiled", "a song with no title, one of ten thousand letters, an enormous cover, an address in the place of one and what can't be read take nothing down", playing_spoiled),
     ("playing-still", "a song that says all the time where it is has nothing drawn again, and away from the Home nothing is followed", playing_still),
