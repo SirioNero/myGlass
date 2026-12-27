@@ -431,6 +431,30 @@
   - `dots-space`: `dots-space` (l'amica messa anche nello spazio privato, `pm install-existing`, e scritta lì, `am broadcast --user`:
     nel vetro dello spazio dice quante ne ha, e nient'altro ne dice; bloccato, niente dice una notifica, né in fondo all'elenco né
     sulla Home; riaperto, di quello che Android ha tolto non è rimasto niente. Se Android le tiene, la riga lo dice).
+  - `events`, gli impegni del calendario (`impegni.md`), con l'amica come mappa del telefono. Gli impegni li scrive la shell
+    in un calendario solo del telefono (`some_events`): un caffè in corso, un dentista e una cena domani, un dentista di 40
+    giorni fa, il tennis ogni settimana, tre giorni di ferie. `events-unasked` (su un telefono nuovo, spenti: non si trova
+    niente, Android non ha chiesto niente, e nel log non c'è nessuna lettura del calendario, nemmeno dall'avvio; per le
+    parole di un giorno la proposta degli impegni viene prima di quella dei contatti), `events-asked` (accesi dalla pagina
+    "Ricerca" Android chiede; dopo un no la pagina lo dice, sono salvati accesi e il calendario non si legge, né Android
+    richiede da sé mentre si scrive; la proposta in fondo ai risultati richiede, e dopo un sì «domani» li dà sotto «Domani ·
+    …», con le sole ore), `events-card` (il primo trovato è una scheda, letta in una frase: titolo, «Domani, dalle 12:30 alle
+    13:00», luogo; quello passato è una riga sotto "Mostra altri", con la sua data; le altezze in dp vanno accanto
+    all'esito), `events-map` (la freccia apre l'amica su `geo:0,0?q=` col solo luogo), `events-open` (un tocco apre il tennis
+    nel calendario dell'emulatore sul giorno della prossima volta, quello della scheda, e non della prima; il tasto Vai apre
+    il dentista), `events-change` (il titolo cambiato dalla shell cambia sullo schermo senza scrivere niente),
+    `events-off` (spenti dalla pagina col permesso ancora dato: niente si trova, e dal riavvio nessuna lettura, nemmeno
+    quando il calendario cambia), `events-quiet` (nessuna parola degli impegni o di quello che è stato cercato nel log o nei
+    file di myGlass).
+  - `events-more`, cogli impegni già accesi e permessi: `events-many` (20 impegni settimanali, più di 2.000 volte in due
+    anni: si trovano, e accanto all'esito ci sono quante volte e in quanti ms le ha lette, come lo dice il log; le app si
+    trovano per le loro lettere), `events-long` (un titolo di 10.000 lettere e un luogo di 2.000: la scheda ne dice le prime,
+    alta come una scheda, e myGlass resta lo stesso processo; uno senza titolo dice «Senza titolo»), `events-taken-back`
+    (Android toglie il permesso coi risultati sullo schermo e chiude myGlass: torna, non trova impegni, li propone, la pagina
+    dice che Android non li permette; ridato, si trovano), `events-more-quiet` (come `events-quiet`).
+  - `events-seen`: `events-themes` (foto: la scheda con la tastiera, segnata per Vai, e senza; «domani», una scheda e una
+    riga; il tennis, le ferie e «oggi» in alcuni; sotto Chiaro, Scuro, Carta, Monokai, Chiaro sopra una foto scura, e lì coi
+    caratteri al 200%).
   - `pins`, quello che un'app chiede di mettere sulla Home. Nell'emulatore chiede la rubrica: la scheda di un contatto ha
     "Create shortcut" nel suo menu. `pin-asked` (sopra la rubrica sale il pannello; "Annulla", Indietro e un tocco fuori
     non lasciano niente: né sulla Home, né in quello che Android conta, `dumpsys shortcut`, né in `pins.json`; e nemmeno

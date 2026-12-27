@@ -125,6 +125,9 @@ class Searching internal constructor(
             Found.Space -> context.myGlass.apps.askForSpace()
             is Found.Call -> start(People.call(found.number))
             is Found.Human -> start(search.people.open(found.person))
+            // That time of it, in the calendar app of the phone: the way to its place is only for a finger on its arrow.
+            is Found.Event -> start(search.calendar.open(found.event))
+            is Found.Free -> {}
             is Found.OfHouse -> search.keeper.open(found.thing.id)?.let(::start)
             is Found.Board -> search.keeper.openRoom(found.rooms.first().id)?.let(::start)
             // "Go" comes here only with a contact, which it opens: somebody is opened in the source only by a finger.

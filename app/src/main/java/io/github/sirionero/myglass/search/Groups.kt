@@ -10,7 +10,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** What is found, by what it is: in this order on the screen. */
-enum class Group { Sums, Apps, Actions, Chats, Pages, People, House, Music, Sms, Notices, Files, Downloads, Web, Stores, FromWeb }
+enum class Group { Sums, Apps, Actions, Chats, Pages, People, Events, House, Music, Sms, Notices, Files, Downloads, Web, Stores, FromWeb }
 
 /**
  * The rows of a [group], the best first. A source that is not there yet has none, and what it finds [later], once it is: nobody
@@ -38,12 +38,14 @@ private const val FEW_MESSAGES = 2
  * What the phone has comes before what could be installed: under something that it has found itself, an app or a page or a
  * file, there is one app to download, and there are three only where nothing like that is. A group that came in late, under
  * them, doesn't count: with fewer rows here it would move, maybe under a finger. Of the web there is the browser of the phone,
- * and the others are for who asks for them.
+ * and the others are for who asks for them. Of the events, which are [coming] first, what is over is there only where nothing
+ * is to come.
  */
-fun List<Group>.few(of: Group, together: Int = size): Int = when (of) {
+fun List<Group>.few(of: Group, together: Int = size, coming: Int = 0): Int = when (of) {
     Group.Downloads -> if (takeWhile { it != of }.any { it < of }) 1 else FEW
     Group.Web -> 1
     in MESSAGES -> if (first() != of || take(together).any { it != of }) FEW_MESSAGES else FEW
+    Group.Events -> if (coming == 0) FEW else minOf(coming, FEW)
     else -> FEW
 }
 
@@ -114,11 +116,18 @@ fun <T> pieces(
 fun <T> List<Piece<T>>.underTitledWeb(at: Int): Boolean = (1 until at.coerceAtMost(size)).any { (this[it] as? Piece.Rows)?.section?.group == Group.Web }
 
 /** The places that are offered, in this order, and how many of them at the same time. */
-private val OFFERED = listOf(Group.House, Group.People, Group.Files, Group.Sms, Group.Notices)
+private val OFFERED = listOf(Group.House, Group.People, Group.Files, Group.Sms, Group.Notices, Group.Events)
 private const val OFFERS = 2
 
-/** What is offered at the end of what was found for [typed], of what [may] still be: nothing before there are three letters. */
-fun offers(typed: String, may: (Group) -> Boolean): List<Group> = if (typed.trim().length < 3) emptyList() else OFFERED.filter(may).take(OFFERS)
+/**
+ * What is offered at the end of what was found for [typed], of what [may] still be: nothing before there are three letters. Who
+ * asks for a day, or for what is to come ([whenIn]), is offered the events first.
+ */
+fun offers(typed: String, may: (Group) -> Boolean): List<Group> {
+    if (typed.trim().length < 3) return emptyList()
+    val asked = if (whenIn(typed) != null) listOf(Group.Events) else emptyList()
+    return (asked + OFFERED).distinct().filter(may).take(OFFERS)
+}
 
 /**
  * The best of what was found, which "Go" opens and which is marked for that: the first row of all, by the order of the groups

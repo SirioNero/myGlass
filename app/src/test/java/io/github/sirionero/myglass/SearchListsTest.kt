@@ -616,7 +616,7 @@ class SearchListsTest {
 
     @Test
     fun `files, people, the house and messages are looked for only when somebody wants them`() {
-        assertEquals(Group.entries - Group.Files - Group.People - Group.Music - Group.House - Group.Sms - Group.Notices, on(Choices()))
+        assertEquals(Group.entries - Group.Files - Group.People - Group.Music - Group.House - Group.Sms - Group.Notices - Group.Events, on(Choices()))
         assertTrue(Group.Files in Choices().with(Group.Files, true))
         assertFalse(Group.Web in Choices().with(Group.Web, false))
     }
