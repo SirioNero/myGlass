@@ -18,7 +18,7 @@
   `-f 'inputs[only]=guests'` (più di uno: `'inputs[only]=start phone'`; senza `only`, tutti tranne quelli che scaricano
   qualcosa, le app vere (`apps…`) e un browser (`browser`), e `memory-collections`, che partono solo col loro nome:
   `BY_NAME` in `preview-release.py`). Un nome che non c'è ferma la corsa subito, e dice quali ci sono.
-- Le foto del debug sono in otto gruppi, che `only` prende allo stesso modo (`look`, `phone` e `web` ci sono anche nella
+- Le foto del debug sono in dieci gruppi, che `only` prende allo stesso modo (`look`, `phone` e `web` ci sono anche nella
   release: senza `variant` sono le foto). Ognuno comincia da myGlass appena installata:
   - `themes`: il benvenuto della prima volta, con myGlass già Home (`first-run.png`); poi con un'altra Home, nei suoi tre
     temi col telefono chiaro e con quello scuro, coi caratteri e lo schermo più grandi che ci siano, in cima e in fondo, su
@@ -80,6 +80,13 @@
     (`playing-theme-*`), quello che dice in sei misure (`playing-says-*`), la domanda com'è e dopo un no (`playing-question*`),
     parole lunghissime e arabe, una canzone che prende il posto di un'altra (`playing-turns-1…4`), le altre misure
     (`playing-more*`, `playing-wide-*`), i caratteri e lo schermo più grandi (`playing-large-*`), la pagina Widget e l'editor.
+  - `agenda`: il widget degli impegni, che nel debug legge il calendario dell'emulatore (il sì l'ha dato l'installazione,
+    `-g`): la shell ci mette quelli del pezzo 4 di `design-0.8.md` (`events_are`: `birthday`, `coffee` e `long`), alle 9:41 di
+    mercoledì 23 dicembre 2026 a Roma. Com'è disegnato sopra la foto scurita (`agenda-drawn*`), «Niente in programma» e il
+    permesso che manca, che sono inventati (`agenda-says-*`), in ogni tema, sopra foto di tono opposto, in nove misure con la
+    lastra e senza (`agenda-sizes-*`), con parole lunghe, da destra, una notte e più giorni (`agenda-long`), al 200%
+    (`agenda-large*`), la domanda col permesso tolto dalla shell, quella di Android, il no e il sì (`agenda-question*`), la pagina
+    Widget e l'editor.
 - Nei risultati del debug le foto dei gruppi stanno tutte insieme (due con lo stesso nome fanno una corsa rossa), e i testi
   sono uno per nome, con la parte di ogni gruppo sotto il suo: `crash.txt`, vuoto se ogni gruppo è arrivato in fondo
   e myGlass non è mai caduta (un gruppo in cui è caduta finisce le sue foto, poi è rosso, e dice cosa è caduto e dove,
@@ -170,8 +177,8 @@
   diciassette ci volevano da 350 a 450 s prima di qualunque controllo.
   Le app di musica (corsa del 27 dicembre 2026 su `feature/search-players`, Android 15, lanciati da soli): `players` 7
   (432 s), `players-bad` 6 e mezzo (395 s), `players-seen` 6 (356 s).
-  I gruppi sono quarantotto, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
-  volta, anche a più corse insieme: in una corsa intera almeno ventotto aspettano che altri finiscano. Quel giorno con
+  I gruppi sono cinquanta, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
+  volta, anche a più corse insieme: in una corsa intera almeno trenta aspettano che altri finiscano. Quel giorno con
   Android 15 hanno aspettato in undici, fino a 11 minuti, e la corsa è durata 29; con la 17, pronta un minuto dopo,
   hanno aspettato tutti, da 6 a 23 minuti, e la corsa è durata 38.
 - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12

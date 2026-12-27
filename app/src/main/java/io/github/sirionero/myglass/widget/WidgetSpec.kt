@@ -18,6 +18,9 @@ enum class PartKind {
 
     /** What plays, laid out by itself in its box: its cover, its words and its keys. A version that doesn't know it leaves the part out. */
     @SerialName("playing") Playing,
+
+    /** The events of the calendar, laid out by themselves in its box: today, and what comes. A version that doesn't know it leaves the part out. */
+    @SerialName("agenda") Agenda,
 }
 
 @Serializable

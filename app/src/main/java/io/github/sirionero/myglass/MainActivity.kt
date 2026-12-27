@@ -3,6 +3,7 @@ package io.github.sirionero.myglass
 import android.content.Intent
 import android.os.Bundle
 import android.os.SystemClock
+import android.text.format.DateFormat
 import android.view.View
 import android.view.ViewTreeObserver
 import android.view.contentcapture.ContentCaptureManager
@@ -81,21 +82,27 @@ import io.github.sirionero.myglass.ui.Theme
 import io.github.sirionero.myglass.ui.WelcomeScreen
 import io.github.sirionero.myglass.ui.fades
 import io.github.sirionero.myglass.ui.picturesTold
+import io.github.sirionero.myglass.widget.Agenda
+import io.github.sirionero.myglass.widget.Agendas
 import io.github.sirionero.myglass.widget.Editor
 import io.github.sirionero.myglass.widget.Gallery
 import io.github.sirionero.myglass.widget.Live
 import io.github.sirionero.myglass.widget.RENEWS
 import io.github.sirionero.myglass.widget.WidgetSpec
+import io.github.sirionero.myglass.widget.agenda
 import io.github.sirionero.myglass.widget.atFirst
 import io.github.sirionero.myglass.widget.needsSeconds
 import io.github.sirionero.myglass.widget.playing
 import io.github.sirionero.myglass.widget.rememberLive
 import io.github.sirionero.myglass.widget.renewed
+import io.github.sirionero.myglass.widget.sampleAgenda
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.io.FileDescriptor
 import java.io.PrintWriter
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.UUID
 
 /** What Android keeps of the Home. */
@@ -209,6 +216,12 @@ class MainActivity : ComponentActivity() {
         intent.getIntExtra("graphics", 0).takeIf { it > 0 }?.let { picturesTold = it }
         // What the widget of what plays shows: in the debug there is nobody who plays.
         intent.getStringExtra("plays")?.let { Players.of(this).invents(invented(this, it, intent.getStringExtra("app").orEmpty(), intent.getStringExtra("title"), intent.getStringExtra("artist"))) }
+        // And what the widget of the events shows: in the debug the calendar of the emulator is not read.
+        when (intent.getStringExtra("agenda")) {
+            "sample" -> Agendas.of(this).invents(sampleAgenda(this, LocalDate.now(), ZoneId.systemDefault()))
+            "nothing" -> Agendas.of(this).invents(Agenda.Known(emptyList(), System.currentTimeMillis(), ZoneId.systemDefault(), DateFormat.is24HourFormat(this)))
+            "refused" -> Agendas.of(this).invents(Agenda.Refused)
+        }
         when (intent.getStringExtra("screen")) {
             "welcome" -> {
                 home.screen = null
@@ -358,8 +371,10 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
         val turn = remember(home) { { page: Int -> home.turn = page } }
         val scenery = scenery()
         // A widget that shows what plays was put on the Home: if Android doesn't say that to myGlass yet, the user is asked at once.
+        // The same for one that shows the events, which myGlass may not read yet.
         fun asks(spec: WidgetSpec) {
             if (spec.playing().isNotEmpty() && !Players.of(context).allowed) home.allowing = true
+            else if (spec.agenda().isNotEmpty() && !Agendas.of(context).allowed) home.dating = true
         }
         when (screen) {
             Screen.Welcome -> WelcomeScreen(settings, dark, Front(DpSize(maxWidth, maxHeight), home.page, live, home.stands.on(scenery), turn), parting, seen)

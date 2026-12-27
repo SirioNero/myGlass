@@ -72,6 +72,13 @@
 - **Un sì solo vale per tutte e due**: chi lo dà mettendo il widget chiama `Search.calendarGiven()`, che accende anche la
   ricerca se nessuno l'aveva accesa o spenta lì (`Choices.given`).
 
+## Nel widget
+
+- «Agenda» (`widget.md`) legge con lo stesso `PhoneCalendar`, da adesso alla fine del settimo giorno, solo con la Home in vista, e
+  si rilegge da sé a `nextChange`: niente ogni minuto. Di uno che si ripete mostra ogni volta, non solo la prossima (`once` è della
+  ricerca). Dice quando con le stesse `Words`, e per uno di più giorni o che finisce oggi un po' diverso (`inAgenda` in
+  `widget/Agenda.kt`). La linea passa da `line` contro lo sfondo che ha davvero dietro.
+
 ## Prove
 
 - Test puri: `EventsTest` (giorni, UTC a Roma, New York e ai due capi del mondo, il cambio dell'ora, più giorni, ordine,
@@ -80,4 +87,5 @@
   legge e quando no).
 - Nella Preview della release i gruppi `events`, `events-more` ed `events-seen` (`prove-controlli.md`): spenti non si legge
   niente, il sì e il no di Android, la scheda, la mappa, il calendario su quel giorno, un cambio, più di 2.000 volte, un
-  titolo di 10.000 lettere, il permesso tolto, il log e i file senza una parola degli impegni, e le foto in ogni tema.
+  titolo di 10.000 lettere, il permesso tolto, il log e i file senza una parola degli impegni, e le foto in ogni tema. Del widget
+  `AgendaTest` e i gruppi `agenda` e `agenda-more`, e nel debug le foto del gruppo `agenda`.

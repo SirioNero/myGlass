@@ -70,6 +70,7 @@ theme, made to be written on.
 | `app` | An app's icon | `app` |
 | `photo` | A picture | chosen on the phone: it never leaves with the widget |
 | `playing` | What plays on the phone: its cover, its title and who plays it, with the keys | |
+| `agenda` | The events of the calendar: today, and what comes in the next seven days | |
 | `shape`, `pane` | A plain shape; a pane of glass | |
 
 All of them take `colour` (`ink`, `accent`, `p1`–`p9` from the theme, or `#RRGGBB`), `alpha`, `thick` (thickness
@@ -88,6 +89,19 @@ saves nothing of it. It asks Android only while the Home is in view, and for tha
 notifications: myGlass asks for it when such a widget gets on the Home, and reads no notification for it. A version before
 0.8.0 that finds this part in what it has saved leaves it out, and keeps the rest of the widget and of the Home; it does not
 take a file with one in it, a widget that somebody shares or a copy of everything, and says so.
+
+**The events** lay themselves out in their box too, in rows of the same height, and never smaller: as many rows as there is
+room for, and a long title ends with dots. From three cells wide today is on the left, with the day of the month large, and the
+events on the right; in two cells today is over them; in one row there is the first event, with its day beside it if it is not
+today; in one cell wide only today. Each event has the line of its calendar beside it, in the colour of that calendar made to
+stand out from what is behind it, its title, and when it is, «12:30 – 13:00» or «Until 10:15»; the days after today have a row
+of their own over their first event. Its `colour` is that of today, and all the rest is in that of the text; `thick` and `tap`
+say nothing to it: a finger on an event opens it in the calendar of the phone, and anywhere else the calendar. Like what plays it
+is laid out 16 dp from the edge of a pane and 8 dp from where the widget ends when there is none. A file says nothing of the
+events, and myGlass saves nothing of them, nor writes them anywhere. It reads the calendar only while the Home is in view, again
+when it changes, when an event begins or ends and at midnight, and for that Android wants a yes: myGlass asks when such a widget
+gets on the Home, or when it is touched, and the same yes lets the search find the events. A version before 0.8.0 that finds this
+part in what it has saved leaves it out, and keeps the rest of the widget and of the Home.
 
 **Placeholders**: `{time}` `{hour}` `{minute}` `{second}` `{weekday}` `{day}` `{month}` `{year}` `{date}` `{week}`
 `{battery}` `{alarm}` `{storage}` `{until:12-25}` (days to a date, every year) or `{until:2027-06-01}` (once).

@@ -486,6 +486,15 @@
     <string name="playing_sample_app">Music</string>
     <string name="playing_sample_title">A light left on until late</string>
     <string name="playing_sample_artist">Velvet Quartet</string>
+    <!-- The events, on the Home. -->
+    <string name="agenda">Agenda</string>
+    <string name="agenda_week">in the next seven days</string>
+    <string name="agenda_ask">Show your events?</string>
+    <string name="agenda_ask_detail">For your events, Android asks whether myGlass may read the calendar. They stay on the phone, and the search finds them too.</string>
+    <!-- Events that nobody has, for the page of the widgets. -->
+    <string name="agenda_sample_coffee">Coffee with Elena</string>
+    <string name="agenda_sample_dentist">Dentist</string>
+    <string name="agenda_sample_dinner">Christmas Eve dinner</string>
     <string name="editor_hint">Drag things to move them, pull the dot in their corner to resize them. The widget itself is resized on the Home.</string>
     <string name="the_widget">The whole widget</string>
     <string name="background">Background</string>

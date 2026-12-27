@@ -12,10 +12,12 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.toSize
 import io.github.sirionero.myglass.MyGlass
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.Seat
+import io.github.sirionero.myglass.events.Event
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.playing.Key
 import io.github.sirionero.myglass.playing.Players
@@ -27,12 +29,16 @@ import io.github.sirionero.myglass.playing.which
 import io.github.sirionero.myglass.search.Kinds
 import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.ui.Push
+import io.github.sirionero.myglass.widget.Agenda
+import io.github.sirionero.myglass.widget.Agendas
 import io.github.sirionero.myglass.widget.Part
 import io.github.sirionero.myglass.widget.PartKind
 import io.github.sirionero.myglass.widget.Stand
 import io.github.sirionero.myglass.widget.Taps
 import io.github.sirionero.myglass.widget.WidgetSpec
+import io.github.sirionero.myglass.widget.agenda
 import io.github.sirionero.myglass.widget.inset
+import io.github.sirionero.myglass.widget.listed
 import io.github.sirionero.myglass.widget.playing
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -277,7 +283,7 @@ class Hands(
         val room = room(tile, spec, size)
         val x = (at.x - room.left) / room.width
         val y = (at.y - room.top) / room.height
-        fun Part.takes() = tap.isNotEmpty() || kind == PartKind.Playing
+        fun Part.takes() = tap.isNotEmpty() || kind == PartKind.Playing || kind == PartKind.Agenda
         return spec.parts.lastOrNull { it.takes() && it.holds(x, y) } ?: spec.parts.singleOrNull()?.takeIf { it.takes() }
     }
 
@@ -298,6 +304,45 @@ class Hands(
         }
         return if (on == null && key == null) null else OnPlaying(key, playing.touch(key))
     }
+
+    /**
+     * What a tap [at] this point of the widget of this [tile] does, where it is on the events: where Android doesn't let myGlass read
+     * the calendar it asks; on the row of an event it opens that, and elsewhere the calendar. Null away from them.
+     */
+    private fun dated(tile: Tile, spec: WidgetSpec, at: Offset, size: Size): (() -> Unit)? {
+        if (part(tile, spec, at, size)?.kind != PartKind.Agenda) return null
+        val known = when (val now = Agendas.of(context).now.value) {
+            Agenda.Refused -> return { state.dating = true }
+            is Agenda.Known -> now
+            null -> null
+        }
+        val room = room(tile, spec, size)
+        val dp = context.resources.displayMetrics.density
+        val event = known?.let {
+            val listed = known.listed()
+            spec.agenda().asReversed().firstNotNullOfOrNull { index ->
+                val laid = spec.base.agenda(spec.parts[index], room.size / dp, stand(tile, spec), context.resources.configuration.fontScale)
+                laid.layout.at((at - room.topLeft) / dp - laid.at, laid.layout.lines(listed))
+            }
+        }
+        return if (event != null) {
+            { open(event) }
+        } else {
+            { Taps.run(context, "calendar", apps.all.value.orEmpty(), ::showLook) }
+        }
+    }
+
+    /** The room that the parts of a widget have in its [tile], which is [size] large, in dp: for who reads it out. */
+    fun room(tile: Tile, spec: WidgetSpec, size: DpSize): Size {
+        val dp = context.resources.displayMetrics.density
+        return room(tile, spec, Size(size.width.value * dp, size.height.value * dp)).size / dp
+    }
+
+    /** How a widget stands on the Home, or, until that is known, as its file wants it. */
+    fun stand(tile: Tile, spec: WidgetSpec): Stand = state.stands.all[tile.id] ?: Stand.before(spec.base, tile.panel)
+
+    /** Opens that time of an event in the calendar of the phone. That it was opened from here is written nowhere. */
+    fun open(event: Event) = Taps.event(context, event)
 
     /** Has the app that plays do what is on this [key]. What is shown changes when it says that it has. */
     fun press(key: Key, sight: Sight) {
@@ -329,7 +374,8 @@ class Hands(
     }
 
     /** Whether a tap there does anything: only then a tile gives way under the finger. */
-    private fun answers(tile: Tile, at: Offset, size: Size): Boolean = tile.widget?.let { part(tile, it, at, size)?.tap?.isNotEmpty() == true } ?: (tile.app != null || tile.folder != null)
+    private fun answers(tile: Tile, at: Offset, size: Size): Boolean =
+        tile.widget?.let { part(tile, it, at, size)?.run { tap.isNotEmpty() || kind == PartKind.Agenda } == true } ?: (tile.app != null || tile.folder != null)
 
     /** What the tile with this id is drawn with when an app is held over it, and while it comes back from that. */
     fun slab(id: String): Push = slabs.getOrPut(id) { Push(scope, Motion.SLAB) }
@@ -356,7 +402,10 @@ class Hands(
                 state.editing -> Unit
                 spec != null -> {
                     val on = playing(touched, spec, at, bounds().size, sight)
-                    if (on == null || sight == null) {
+                    val events = if (on == null) dated(touched, spec, at, bounds().size) else null
+                    if (events != null) {
+                        events()
+                    } else if (on == null || sight == null) {
                         part(touched, spec, at, bounds().size)?.let { Taps.run(context, it.tap, apps.all.value.orEmpty(), ::showLook) }
                     } else {
                         when (val does = on.does) {

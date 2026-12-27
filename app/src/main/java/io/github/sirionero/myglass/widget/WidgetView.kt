@@ -48,6 +48,7 @@ import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextLayoutResult
@@ -143,10 +144,11 @@ fun WidgetView(spec: WidgetSpec, live: Live, modifier: Modifier = Modifier, stan
  *
  * @param lifted whether its pane casts a shadow, as on the wallpaper
  * @param playing where it shows what plays: only on the Home. Anywhere else a part that does has a song that nobody has played
+ * @param agenda what the calendar has, where it shows the events: only on the Home. Anywhere else there are events that nobody has
  */
 @OptIn(ExperimentalAnimationApi::class)
 @Composable
-fun WidgetView(spec: WidgetSpec, live: State<Live>, modifier: Modifier = Modifier, stand: Stand = Stand(), lifted: Boolean = true, playing: Sight? = null) {
+fun WidgetView(spec: WidgetSpec, live: State<Live>, modifier: Modifier = Modifier, stand: Stand = Stand(), lifted: Boolean = true, playing: Sight? = null, agenda: State<Agenda?>? = null) {
     // Its file names the colours of the theme; what is of another on this Home is said by how it stands there.
     val theme = LocalTheme.current.own
     val painter = rememberPanePainter()
@@ -159,8 +161,12 @@ fun WidgetView(spec: WidgetSpec, live: State<Live>, modifier: Modifier = Modifie
     val plays = spec.parts.any { it.kind == PartKind.Playing }
     if (plays && playing != null) playing.Follow { density -> spec.coverSide(room.value, stand, density) }
     val sight = if (!plays) null else playing ?: rememberSample()
+    val dated = spec.parts.any { it.kind == PartKind.Agenda }
+    val calendar = if (!dated) null else agenda ?: rememberAgendaSample()
+    val context = LocalContext.current
+    val words = if (!dated) null else remember(context, LocalConfiguration.current) { context.agendaWords() }
     updateTransition(stand, label = "stand").Crossfade(measured, tween(Motion.STAND), contentKey = { it.paned(spec.base) }) {
-        Drawn(spec, live, it, lifted, theme, measurer, pictures, shape, painter, sight)
+        Drawn(spec, live, it, lifted, theme, measurer, pictures, shape, painter, sight, calendar, words)
     }
 }
 
@@ -184,6 +190,8 @@ private fun Drawn(
     shape: IconShape,
     painter: PanePainter,
     sight: Sight?,
+    calendar: State<Agenda?>?,
+    words: AgendaWords?,
 ) {
     val backdrop = LocalBackdrop.current
     val light = LocalLight.current
@@ -194,8 +202,9 @@ private fun Drawn(
     // On a pane there is none ([tileOn]).
     val panes = !stand.paned(spec.base) && spec.parts.any { it.kind == PartKind.Pane || (it.kind == PartKind.App && theme.look.icons == IconLook.Glass) }
     val glass = theme.under(stand.inked).run { if (lifted) this else copy(shade = 0f) }
-    // One that shows only what plays has nothing to do with the time: a minute that passes doesn't draw it again.
-    val timed = spec.parts.any { it.kind != PartKind.Playing }
+    // One that shows only what plays, or the events, has nothing to do with the minutes: one that passes doesn't draw it again. The
+    // events say themselves when what they show changes.
+    val timed = spec.parts.any { it.kind != PartKind.Playing && it.kind != PartKind.Agenda }
     // The parts are not in the layer of the pane under them, which is drawn again with the light and with a page that turns.
     Box(Modifier.fillMaxSize().onGloballyPositioned { place.told(it, panes) }.then(if (pane != null) Modifier.glass(pane, glass).graphicsLayer { } else Modifier)) {
         Canvas(Modifier.fillMaxSize().padding(inset)) {
@@ -204,11 +213,12 @@ private fun Drawn(
             if (place.shows() || place.live == null) {
                 place.live = if (timed) live.value else Snapshot.withoutReadObservation { live.value }
                 place.playing = sight?.frame()
+                place.agenda = calendar?.value
                 if (panes) place.light = light.value
             }
             val now = place.live ?: return@Canvas
             val origin = place.origin + Offset(inset.toPx(), inset.toPx())
-            drawWidget(spec, stand, now, theme, measurer, pictures, shape, painter, backdrop, place.light, origin, place.playing) { key -> sight?.push(key)?.scale ?: 1f }
+            drawWidget(spec, stand, now, theme, measurer, pictures, shape, painter, backdrop, place.light, origin, place.playing, place.agenda, words) { key -> sight?.push(key)?.scale ?: 1f }
         }
     }
 }
@@ -218,6 +228,7 @@ private fun Drawn(
  * in the colours that it takes there, as it [stand]s.
  *
  * @param playing what plays, where it shows that: without, there is nothing in the place of it
+ * @param agenda what the calendar has, where it shows the events, and the [words] they are written with: without, today alone
  * @param pushed how large each key of that is, under a finger
  */
 internal fun DrawScope.drawWidget(
@@ -233,6 +244,8 @@ internal fun DrawScope.drawWidget(
     light: Offset,
     origin: Offset,
     playing: Frame? = null,
+    agenda: Agenda? = null,
+    words: AgendaWords? = null,
     pushed: (Key) -> Float = { 1f },
 ) {
     val layered by lazy(LazyThreadSafetyMode.NONE) { spec.parts.layered() }
@@ -258,6 +271,15 @@ internal fun DrawScope.drawWidget(
             if (playing != null) drawPlaying(playing, laid, inks, theme, shape, measurer, live.locale, pushed)
             return@forEachIndexed
         }
+        if (part.kind == PartKind.Agenda) {
+            fun colour(name: String, given: Int?) = told(at, name, given).takeOrElse { theme.named(name) }.let { it.copy(alpha = it.alpha * part.alpha) }
+            val ink = colour("ink", given)
+            val behind = spec.agendaBehind(at, stand.paned(spec.base))?.let(stand.colours::getOrNull)
+            val inks = AgendaInks(ink, colour(part.colour, spec.agendaLabel(at)?.let(stand.colours::getOrNull)), spec.base.agendaGround(stand, theme, behind, ink), part.alpha)
+            val laid = spec.base.agenda(part, Size(size.width.toDp().value, size.height.toDp().value), stand, fontScale)
+            if (words != null) drawAgenda(agenda, live.now.toLocalDate(), laid, inks, words, measurer)
+            return@forEachIndexed
+        }
         val told = told(at, part.colour, given)
         // The middle of a dial, with its second hand, and the disc of today in a month are in the accent with nothing in the file that
         // says so: on a turned Home, or on one with the accent of its photo, it is that of the Home, as for the parts whose file names it.
@@ -270,6 +292,7 @@ internal fun DrawScope.drawWidget(
 private class Place {
     var live: Live? = null
     var playing: Frame? = null
+    var agenda: Agenda? = null
     var light = STILL_LIGHT
     var origin = Offset.Zero
         private set
@@ -399,8 +422,8 @@ private fun DrawScope.drawPart(
         }
         PartKind.Dial -> drawDial(square, part, colour, accents, live)
         PartKind.Month -> drawMonth(at, box, part, colour, accents, live, measurer)
-        // It is drawn by who knows what plays: see [drawWidget].
-        PartKind.Playing -> Unit
+        // It is drawn by who knows what plays, or what the calendar has: see [drawWidget].
+        PartKind.Playing, PartKind.Agenda -> Unit
         PartKind.Shape -> drawRoundRect(colour, at, box, CornerRadius(box.minDimension / 2 * part.thick))
         PartKind.Pane -> if (tile != null) {
             drawTile(if (part.colour == "ink") tile else colour, at, box, box.minDimension / 2 * part.thick, theme.look.glass.corner)

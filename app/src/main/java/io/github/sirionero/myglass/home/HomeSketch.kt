@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -84,10 +85,13 @@ import io.github.sirionero.myglass.ui.besideWords
 import io.github.sirionero.myglass.widget.Live
 import io.github.sirionero.myglass.widget.Part
 import io.github.sirionero.myglass.widget.Stand
+import io.github.sirionero.myglass.widget.agenda
+import io.github.sirionero.myglass.widget.agendaWords
 import io.github.sirionero.myglass.widget.drawWidget
 import io.github.sirionero.myglass.widget.inset
 import io.github.sirionero.myglass.widget.pane
 import io.github.sirionero.myglass.widget.playing
+import io.github.sirionero.myglass.widget.rememberAgenda
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
@@ -201,6 +205,9 @@ fun HomeSketch(
     val dockNames = settings.names && settings.dockNames
     val plays = remember(on) { on.any { it.widget?.playing()?.isNotEmpty() == true } }
     val sight = if (plays) rememberSight().apply { Follow { 0 } } else null
+    val dated = remember(on) { on.any { it.widget?.agenda()?.isNotEmpty() == true } }
+    val calendar = if (dated) rememberAgenda() else null
+    val words = if (dated) remember(context, LocalConfiguration.current) { context.agendaWords() } else null
     // The Home has no larger icons than these, whatever size is saved. Worked out here, and not at each step of a finger.
     val most = remember(small.screen, bars, home.shape, letter, dockNames) {
         largest(small.screen.width.value, small.screen.height.value, bars.first, bars.second, home.shape, letter * NAME_HIGH, dockNames).size
@@ -271,7 +278,7 @@ fun HomeSketch(
                             val parts = inside.deflate(spec.base.inset(stand.came).dp.toPx())
                             if (parts.isEmpty) return
                             inset(parts.left, parts.top, size.width - parts.right, size.height - parts.bottom) {
-                                drawWidget(spec, stand, live.value, theme, measurer, arts, cut, painter, back, STILL_LIGHT, parts.topLeft, sight?.frame())
+                                drawWidget(spec, stand, live.value, theme, measurer, arts, cut, painter, back, STILL_LIGHT, parts.topLeft, sight?.frame(), calendar?.value, words)
                             }
                         }
                         tile.guest != null -> {
