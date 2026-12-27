@@ -100,7 +100,9 @@
     scelta spenta non si crea niente. Compare e va in `Motion.STAND`; dove la Home non si vede è già lì.
   - Ce l'ha solo un'icona il cui posto lo chiede (`dot` di `AppIcon`, `dots` di `FolderIcon`): Home, dock, cartelle, elenco,
     A–Z, raccolte, il menu tenuto, e le app trovate dalla ricerca, che sono le icone dell'elenco. Mai le righe della ricerca né i
-    disegni dei temi. Nella finestra della scheda Icone di Aspetto (`IconsNow`) la seconda e la quarta icona ne hanno uno che dice
+    disegni dei temi. Il numero, con «Numero», ce l'ha solo un'app grande quanto un'icona: Home, dock, elenco, cartella o raccolta
+    aperta. Le icone piccole (raccolte, A–Z) hanno sempre il pallino, e così una cartella chiusa, anche piccola, dove il morso di un
+    numero taglierebbe le iconcine (`cartelle.md`). Nella finestra della scheda Icone di Aspetto (`IconsNow`) la seconda e la quarta icona ne hanno uno che dice
     com'è il pallino, e non cosa è arrivato: «3» e «12» col numero, come sulla Home (`Modifier.dot` con `shown`, il primo dei
     modificatori dell'icona). Una scorciatoia conta solo le notifiche col suo id; un sito fissato da un browser niente (`dotOf`). Colore:
     sulla Home l'accento della Home, almeno 2:1 da quanto è chiaro lo sfondo (`standingOut`); nell'elenco quello del tema; le
