@@ -205,6 +205,17 @@ private val MONTHS_BEFORE: Map<String, Int> =
     "january february march april may june july august september october november december".split(' ').withIndex().associate { (i, m) -> m to i + 1 } +
         mapOf("jan" to 1, "feb" to 2, "mar" to 3, "apr" to 4, "jun" to 6, "jul" to 7, "aug" to 8, "sep" to 9, "sept" to 9, "oct" to 10, "nov" to 11, "dec" to 12)
 
+/**
+ * The days of the week cut short: «dinner Sat 8pm», «lun 18». Only where a day, an hour or a part of the day follows them, or «on» comes
+ * before: «sun cream» is not Sunday. Not «mar», that is March too.
+ */
+private val SHORT_WEEKDAYS = mapOf(
+    "mon" to DayOfWeek.MONDAY, "tue" to DayOfWeek.TUESDAY, "tues" to DayOfWeek.TUESDAY, "wed" to DayOfWeek.WEDNESDAY,
+    "thu" to DayOfWeek.THURSDAY, "thur" to DayOfWeek.THURSDAY, "thurs" to DayOfWeek.THURSDAY, "fri" to DayOfWeek.FRIDAY,
+    "sat" to DayOfWeek.SATURDAY, "sun" to DayOfWeek.SUNDAY, "lun" to DayOfWeek.MONDAY, "mer" to DayOfWeek.WEDNESDAY,
+    "gio" to DayOfWeek.THURSDAY, "ven" to DayOfWeek.FRIDAY, "sab" to DayOfWeek.SATURDAY, "dom" to DayOfWeek.SUNDAY,
+)
+
 /** The days of the week in more than one, that say how one repeats: «tutte le domeniche», «on Mondays». */
 private val PLURAL_WEEKDAYS = mapOf(
     "mondays" to DayOfWeek.MONDAY, "tuesdays" to DayOfWeek.TUESDAY, "wednesdays" to DayOfWeek.WEDNESDAY, "thursdays" to DayOfWeek.THURSDAY,
@@ -485,10 +496,13 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
                 i++
                 continue
             }
-            for (k in i until hit.to) taken[k] = true
+            var to = hit.to
+            // «tomorrow's meeting», «Friday's party»
+            if (to > i && t[to - 1].kind == Kind.Word && word(to) == "s" && t[to].from == t[to - 1].to + 1) to++
+            for (k in i until to) taken[k] = true
             heard.add(hit)
             if (heard.clash) return null
-            i = hit.to
+            i = to
         }
         return heard
     }
@@ -878,7 +892,7 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
     private fun cue(j: Int): Int? {
         var k = j
         when (word(k)) {
-            "alle", "all", "ore", "at", "around", "by" -> k++
+            "alle", "all", "ore", "at", "around", "by", "dalle", "from" -> k++
             "h" -> {
                 k++
                 if (sign(k) == ".") k++
@@ -1154,11 +1168,13 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
 
     /** A day of the week, from [j]: «lunedì», «lunedì prossimo», «lunedì 12», «lunedì della prossima settimana», «Monday night». */
     private fun weekday(i: Int, j: Int, nextSaid: Boolean): Hit? {
-        val dow = WEEKDAYS[word(j)] ?: return null
+        var k = j + 1
+        val dow = WEEKDAYS[word(j)] ?: SHORT_WEEKDAYS[word(j)]?.also { if (sign(k) == "." && joined(k)) k++ }?.takeIf {
+            number(k) != null || monthAt(k) != null || wordIn(k, PARTS) || cue(k) != null || wordIn(j - 1, setOf("on", "di", "il"))
+        } ?: return null
         if (j == i && wordIn(i - 1, INDEFINITE)) return null
         var next = nextSaid
         var nextWeek = false
-        var k = j + 1
         when {
             isWord(k, "next") && wordIn(k + 1, WEEK_WORDS) -> {
                 nextWeek = true
@@ -1199,6 +1215,7 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
      */
     private fun dateAt(j: Int, articled: Boolean, between: Boolean): DayRead? {
         if (isWord(j, "primo") || isWord(j, "first")) {
+            ofTheMonth(j + 1)?.let { return DayRead(Day.OfMonth(1), it) }
             val month = monthAt(if (wordIn(j + 1, OF)) j + 2 else j + 1) ?: return null
             val year = yearAt(month.next)
             return DayRead(Day.OfMonth(1, month.value, year?.value), year?.next ?: month.next)
@@ -1221,6 +1238,7 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
                 val year = yearAt(month.next)
                 return DayRead(Day.OfMonth(d, month.value, year?.value), year?.next ?: month.next)
             }
+            ofTheMonth(k)?.let { if (ordinal || articled) return DayRead(Day.OfMonth(d), it) }
             if (ordinal || articled) return DayRead(Day.OfMonth(d), k)
             if (between) return DayRead(Day.OfMonth(d), k, bare = true)
             return null
@@ -1238,6 +1256,13 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
         if (joined(k) && wordIn(k, ORDINALS)) k++ else if (!freeAfter(k - 1)) return null
         val year = yearAt(k)
         return DayRead(Day.OfMonth(d, month, year?.value), year?.next ?: k)
+    }
+
+    /** After a day, «del mese», «of the month»: where they are there, the first word after them. */
+    private fun ofTheMonth(k: Int): Int? {
+        if (!wordIn(k, OF_WORDS)) return null
+        val j = if (isWord(k + 1, "the")) k + 2 else k + 1
+        return if (isWord(j, "mese") || isWord(j, "month")) j + 1 else null
     }
 
     /** A date in numbers, in the order of the country: «12/1», «12/1/2027», «12.1.2027», «12-1-27», «2027-01-12». */
@@ -1335,7 +1360,9 @@ private fun Clock.readings(said: Part?, hints: Part?, today: Boolean, both: Bool
     val pm = am + 720
     // «alle 3 di notte» is at three in the morning of the day that is said; «sabato notte alle 2», in the night after Saturday
     if (part == Part.Night && h <= 5) return if (today) intArrayOf(am, 1440 + am) else intArrayOf(am)
-    return when (part ?: said ?: hints?.takeIf { h in 5..11 }) {
+    // «stanotte alle 3 del mattino» too
+    val own = if (part == Part.Morning && said == Part.Night && h <= 5) null else part
+    return when (own ?: said ?: hints?.takeIf { h in 5..11 }) {
         Part.Morning -> intArrayOf(if (h == 12) 720 + m else am)
         Part.Afternoon -> intArrayOf(pm)
         Part.Evening -> intArrayOf(if (h == 12) 1440 + m else pm)
