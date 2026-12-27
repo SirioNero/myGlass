@@ -402,8 +402,8 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
 
     /**
      * Draws the icon of an app, or of a shortcut, cut to [shape]. It takes a moment: never on the main thread. One of another profile,
-     * as the work one, has the sign of that profile on it, once, with the icon: wherever it is, but in a menu, and for an app of the
-     * private space in its glass, which says whose it is (see [PrivateSpace]).
+     * as the work one, has the sign of that profile on it, once, with the icon: wherever it is, but on the actions of a menu, and on an app
+     * of the private space in its glass, which says whose it is (see [PrivateSpace]).
      */
     internal fun draw(app: AppEntry, look: IconLook, plates: Plates, side: Int, shape: IconShape, badge: Boolean): Drawn {
         if (app.pin != null) return pins.draw(app, look, plates, side, shape, badge)
