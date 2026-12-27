@@ -130,6 +130,13 @@ class LateRowTest {
     }
 
     @Test
+    fun `the word that shows the others of a group is over all of its rows, where it has others`() {
+        val files = listOf(Piece.Rows(Section(Group.Files, listOf("file 1", "file 2", "file 3", "file 4"))))
+        assertEquals(listOf(Group.Files, "file 1", "file 2", "file 3", "file 4"), files.arrivals({ it }, { true }, emptyList()) { emptyList() })
+        assertEquals(listOf("file 1", "file 2", "file 3", "file 4"), files.arrivals({ it }, { false }, emptyList()) { emptyList() })
+    }
+
+    @Test
     fun `a touch counts exactly when the row has been where it is for half a second, whatever came and went`() {
         val random = Random(27)
         val pane = Arrivals()
