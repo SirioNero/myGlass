@@ -72,6 +72,22 @@ Il disegno delle righe e della scelta è in `design-0.9.md`, coi bozzetti sul ra
   tocco dopo la riscriveva). myGlass tiene anche da sé, per un minuto e in memoria, la riga appena mandata a quell'elenco, e non la rimanda; e tornando da
   Plancia chiede di nuovo `hello`, se no l'interruttore appena acceso si vede dieci minuti dopo.
 
+## Le parole di Plancia (da mettere coi ritocchi della sua porta)
+
+Il direttore artistico ha guardato l'interruttore «myGlass può scrivere nei tuoi elenchi» (`claude/myglass-note` in Plancia): sta bene dov'è, uguale agli altri quattro. Le frasi
+cambiano così, e le altre sette lingue si rifanno con la frase nuova:
+
+- `door_lists_help`: «Acceso, quello che scrivi nella ricerca di myGlass diventa una voce di un tuo elenco di Home Assistant, e la vede chi apre quell’elenco, ma solo quando tocchi la
+  riga col suo nome, e solo quella volta. Subito dopo, “Annulla” in myGlass la toglie dall’elenco; più tardi la togli da lì. Plancia non ne tiene una copia; Home Assistant, come per
+  ogni azione, la segna anche nella sua cronologia, che di solito dura 10 giorni. Se un’automazione parte quando si aggiunge una voce, parte anche così. Spento, non arriva niente.
+  Funziona da myGlass 0.9 in poi.»
+  / “On, what you type in myGlass’s search becomes an item in one of your Home Assistant lists, seen by anyone who opens that list, but only when you touch the line with its name, and
+  only that once. Right after, “Undo” in myGlass takes it out of the list; later, remove it there. Plancia keeps no copy of it; Home Assistant, as with every action, also notes it in
+  its history, which usually lasts 10 days. If an automation starts when an item is added, it starts this way too. Off, nothing arrives. It works with myGlass 0.9 or later.”
+- `door_note_changed`: «nell’elenco era cambiata: non è stata tolta» / “it had changed in the list: not taken back” («ed è rimasta» è falso se nel frattempo è stata spuntata o tolta).
+- Il README di Plancia nelle due lingue non promette «da nessun’altra parte»: Plancia non ne tiene una copia, la cronologia di Home Assistant sì.
+- Nel patto (`docs/SOURCES.md` su `docs/notes-pact`) la colonna «What myGlass says» è quella delle due tabelle di `design-0.9.md`.
+
 ## Da vedere anche per la 0.9
 
 Quello che la 0.8.0 lascia: in fondo a `release-0.8.md` e in `difetti.md`.
