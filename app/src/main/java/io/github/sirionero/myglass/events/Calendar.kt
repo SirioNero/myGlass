@@ -121,8 +121,8 @@ class PhoneCalendar(private val context: Context) {
 
 /**
  * The words that say when an event is, in the language of myGlass's texts, with the names of the days and months in that same
- * one, which the file of those texts says (events_language): not the first language of the phone, which with German and then
- * Italian is German, while Android gives the Italian texts. The hours as the phone writes them now, of 24 or of 12.
+ * one, which the file of those texts says (events_language): whichever of the languages of the phone Android takes the texts by,
+ * and however it chooses it, they are never two. The hours as the phone writes them now, of 24 or of 12.
  */
 fun Context.eventWords(): Words {
     val texts = resources

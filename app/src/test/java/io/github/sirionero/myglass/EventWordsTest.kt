@@ -55,8 +55,8 @@ class EventWordsTest {
 
     @Test
     fun `the days and the months are in the language that the file of the texts says, and not in the first one of the phone`() {
-        // With German and then Italian Android gives the texts of values-it, and the first language of the phone is German: «Domani ·
-        // Monday 28 December» would be two languages in one line.
+        // Whichever of the languages of the phone Android takes the texts by, the days come from the same file: «Domani · Monday
+        // 28 December» would be two languages in one line.
         assertEquals("it", texts("values-it").getValue("events_language"))
         assertEquals("en", texts("values").getValue("events_language"))
         assertEquals(Locale.ITALIAN, italian.locale)
