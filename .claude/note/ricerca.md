@@ -118,6 +118,15 @@
   tastiera e basta, e non apre quella che ha sotto, che nessuno ha chiesto. Così una cosa di casa che la sua app non mostra;
   e non ne comanda nessuna. Una riga di un tipo nuovo lo deve dire in `Found.byGo`, che è un `when` senza `else`.
   `SearchSpeedTest` guarda quanto ci mette una lettera.
+- Una riga vale un tocco solo mezzo secondo dopo che è arrivata dov'è tra le altre, come un tasto di casa (`Arrivals` in
+  `Press.kt`, con `LateRowTest`; la guarda `Touched`): chi tarda va in fondo, ma può arrivare dove andava un dito, e le
+  notifiche anche secondi dopo. Conta quando il dito è sceso; chi si fa leggere lo schermo o usa una tastiera tocca adesso.
+  Il posto è quello nell'ordine delle righe, non sullo schermo: una riga che scorre col dito non si è spostata, una che
+  qualcosa arrivato ha spinto più giù sì. «Mostra altri» conta come una riga, e quello che mostra arriva al suo posto. Una
+  riga che se ne va e torna, o che c'era prima che la ricerca si chiudesse, è nuova. Le righe vengono tutte dall'elenco di
+  `SearchResults` (`pane`), che le conta: una che `Touched` disegnasse da un'altra parte non si aprirebbe mai. I tasti in
+  fondo a una riga (scrivere o chiamare un contatto, la freccia di una persona) non hanno questa regola; quelli della casa
+  la loro.
 - Quello che c'è da sapere di una fonte sta in un punto solo, `Search.source` (un `when` senza `else`): chi la deve
   permettere e come glielo si chiede (`Asking`: nessuno, una domanda o una pagina di Android, un'altra app), cosa tiene
   in memoria (`Memory`: quando si rilegge, quando si butta) e se adesso è permessa. Per farne una: un valore di `Group`, al suo

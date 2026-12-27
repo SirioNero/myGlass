@@ -56,6 +56,9 @@ class Searching internal constructor(
     /** Whether it is this row, also when what is found has been looked for again meanwhile. */
     internal fun holds(found: Found): Boolean = held?.found?.let { it.javaClass == found.javaClass && it.id == found.id } == true
 
+    /** Since when each row of what is found is where it is: a touch counts on one only half a second after that. */
+    internal val came = Arrivals()
+
     /**
      * Whether its row lies on a ground of its own from side to side: the [best] one, and one that is held for as long as its
      * menu is there. A row so lit has no line over it nor under it, and its sign has no tile.

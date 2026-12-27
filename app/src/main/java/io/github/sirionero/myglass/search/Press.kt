@@ -148,3 +148,28 @@ internal class Turns<T>(private val most: Int = 3) {
     /** Those that were waiting: they get no turn any more. */
     fun clear(): List<T> = waiting.toList().also { waiting.clear() }
 }
+
+/**
+ * Since when each row of what is found is where it is, among the others: as on a button of the house, a touch counts on one only
+ * half a second after that. Some rows come in the frame of a letter, others late, the notifications even seconds after, and
+ * then a finger that was already on its way was for something else. A row is known by its [are] key, and it stays where it is
+ * while the list is scrolled: what moves with the finger has not moved. One that went and came back has come again.
+ */
+internal class Arrivals {
+    /** Where a row is in the order of all of them, and since when. */
+    private class Came(val at: Int, val since: Long)
+
+    private var rows = HashMap<Any, Came>()
+
+    /** From [now] on these are the rows, from the top, each by a key of its own. */
+    fun are(rows: List<Any>, now: Long) {
+        val before = this.rows
+        if (rows.size == before.size && rows.withIndex().all { (at, key) -> before[key]?.at == at }) return
+        val next = HashMap<Any, Came>(rows.size * 2)
+        for ((at, key) in rows.withIndex()) next[key] = before[key]?.takeIf { it.at == at } ?: Came(at, now)
+        this.rows = next
+    }
+
+    /** Whether a finger that came down [now] on the row [key] was for it. On one that is not among them it was not. */
+    fun counts(key: Any, now: Long): Boolean = rows[key]?.let { now - it.since >= STILL } == true
+}
