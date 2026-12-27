@@ -634,9 +634,12 @@
     dove non trova niente i tre controlli dicono `not seen` e non `FAIL` (`unread`). Un dito sullo schermo non dà il cursore,
     ma dove sono i suoi tasti non si vede: una foto di chi chiede il blocco viene nera. Che lo spazio venga in vista da sé lo
     guarda `space-collections`, senza PIN. Poi lo stesso PIN chiesto
-    dalla sua riga in fondo alla A–Z (`space-pin-letters`: l'elenco resta dalla A alla Z, con l'orologio dello spazio in vista
-    sotto il suo nome) e dalla riga che il suo nome trova nella ricerca (`space-pin-search`: la ricerca resta con le sue parole,
-    che trovano l'orologio).
+    dalla sua riga in fondo alla A–Z (`space-pin-letters`: l'elenco resta dalla A alla Z, con lo spazio aperto in fondo e il suo
+    orologio in vista sotto il suo nome) e dalla riga che il suo nome trova nella ricerca (`space-pin-search`: la ricerca resta
+    con le sue parole, che trovano l'orologio). Nella A–Z il cursore e la tastiera li manda via un dito sulle lettere al bordo,
+    sopra la prima, dove il riquadro comincia e la tastiera non lo sposta (come fa la prima lettera toccata: `Index`); poi
+    l'elenco torna in fondo. Un dito che comincia a scorrere l'elenco, come dopo il campo, lì cominciava su una riga: con Android
+    15 ha tenuto l'orologio e se ne è aperto il menu, con la 17 dopo c'erano le Impostazioni.
   - `collections`, l'elenco in raccolte (con le app dell'emulatore): `collections-off` (su un telefono nuovo «Raggruppa in
     raccolte» è spento, nel blocco «Elenco delle app», e l'elenco è com'era), `collections-on` (acceso si salva, e con le
     quattro app più aperte l'elenco è in raccolte: «Più usate» per prima con quattro app, Telefono, Messaggi e Contatti in
