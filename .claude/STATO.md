@@ -1,6 +1,6 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 27 dicembre 2026, 17:05 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
+Riscritto il 27 dicembre 2026, 17:58 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
 fino alla 0.7 è in questo file a e151306c).
 
 ## Da dove si riparte
@@ -28,16 +28,28 @@ codice è giusto), e `house-people` ha letto il fotogramma in cui la casa non di
 **`release/v0.7.0` c'è** (461212b8): `main` a 5c272486, più `fix/notices-again` (la ricerca che si rifà quando tornano le notifiche: provata
 col codice vecchio, che le perde, e col nuovo, che no), `fix/house-hands` (barre e tessere della casa, oro delle luci, scheda del web),
 `fix/list-hands` (raccolte, spazio privato, distanza del menu, vetri dell'elenco), `fix/last-touches` (i due rossi di Android 17 detti sopra),
-e `versionName` 0.7.0. Le corse finali sono partite tutte insieme alle 17:01 UTC, su quel codice: release intera con Android 15 (52141529104),
-con Android 17 (52141530958, ramo `try/v0.7.0-17`), debug (52141533036, `try/v0.7.0-debug`), le app vere e il browser (52141535020,
-`try/v0.7.0-apps`), e la Release a mano di prova (52141537225).
+e `versionName` 0.7.0. Le corse finali su quel codice: debug (52141533036) e app vere col browser (52141535020) tutte verdi; Android 17
+(52141530958) 32 gruppi su 35, e i tre rossi sono capiti: `phone` era il launcher di Android bloccato sull'emulatore (rifatto: verde),
+`collections` una prova sbagliata, `space` il difetto qui sotto; Android 15 (52141529104) non è ancora finita. La Release a mano di prova
+(52141537225) è verde: 0.7.0, versionCode 700, il certificato di sempre, l'APK come `apk_guard.txt`.
 
-Quello che manca, in ordine:
-1. quello che trovano i due revisori delle correzioni: entra nei rami `fix/…`, poi in `release/v0.7.0`, e si rifanno solo i gruppi toccati;
-2. l'occhio del direttore artistico sulle foto delle corse finali e sul foglio del README;
-3. le foto del README (`docs/readme-0.7`: testo e righe ci sono; `readme-photos.py` con le corse finali);
-4. i rami `fix/…` e il README in `main`;
-5. il link all'utente: prima il peso (da 5 a 12 MB) e i due permessi nuovi, poi il link.
+**L'utente ha già il link** («Dammi il link per pubblicare la 0.7», 17:22 UTC), col consiglio di aspettare l'ok del coordinatore, promesso per
+le 20 di qui (19:00 UTC). Il link porta sul ramo, quindi non cambia: quello che si aggiunge a `release/v0.7.0` esce con lei.
+
+**La candidata è `try/v0.7.0-next`**: `release/v0.7.0` più `fix/house-level` (coi caratteri grandi le barre della casa non dicevano la
+percentuale), `fix/list-hands` fino in fondo (dopo il PIN l'elenco segue lo spazio privato che si apre, e resta se Android chiede il PIN su
+una pagina sua) e le novità corrette (`docs/releases/v0.7.0.md`: «chiara o scura come quello che ha intorno»). Si provano solo i gruppi
+toccati, con Android 15 e 17: `house-seen house-board` (52146533282, 52146535427 con `phone`), `space space-pin collections home focus start
+search` (52147257088, 52147254708), `collections` con la prova corretta (52148188278, 52148186069). Verdi quelle: `release/v0.7.0` va
+sulla candidata, Build e Release a mano di prova, e si scrive all'utente che ha l'ok, con lo stesso link.
+
+Quello che dicono le riletture: casa, web e notifiche, l'APK, l'occhio del direttore artistico e le novità frase per frase, niente da fermare
+(tranne la frase detta sopra, corretta). Manca chi rilegge elenco, raccolte e spazio privato.
+
+Dopo l'ok: il README con le foto nuove (`docs/readme-0.7`, f3117a08: guardato dal direttore artistico, scelte sue) e i rami `fix/…` in `main`.
+Quando l'utente pubblica: si fermano le Preview in coda (l'APK aspetta una macchina), `check-release.sh v0.7.0` (col venv che ha androguard),
+`release/v0.7.0` in `main`, `published published-photo` su `main`, `saved.sh v0.7.0` (chiederà un valore per `collections` ed `engine` in
+`Saved.kt`).
 
 ### La 0.8.0
 

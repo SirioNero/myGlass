@@ -65,6 +65,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
@@ -110,7 +111,9 @@ import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.Squircle
 import io.github.sirionero.myglass.glass.glass
+import io.github.sirionero.myglass.theme.FROM_PHOTO
 import io.github.sirionero.myglass.theme.GlassLook
+import io.github.sirionero.myglass.theme.writingOn
 
 @Composable
 fun Say(
@@ -826,19 +829,23 @@ private fun Hint(hint: String, brief: String, modifier: Modifier) {
 /**
  * The theme's colours to choose from. [chosen] is written as in a widget's file. Read aloud, one that is something in the
  * theme is called that, and the others by which one of these they are: how it is written in a file says nothing there.
+ * [FROM_PHOTO] is the colour that the Home takes from its [photo]: it has the sign of a photo on it, and is called so.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun Swatches(names: List<String>, chosen: String?, pick: (String) -> Unit) {
+fun Swatches(names: List<String>, chosen: String?, pick: (String) -> Unit, photo: Color? = null) {
     val theme = LocalTheme.current
+    // The colour of the photo is not one of the others: they are counted without it.
+    val before = if (names.firstOrNull() == FROM_PHOTO) 1 else 0
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         names.forEachIndexed { at, name ->
-            val colour = theme.named(name)
+            val colour = if (name == FROM_PHOTO) photo ?: theme.accent else theme.named(name)
             val said = when (name) {
+                FROM_PHOTO -> stringResource(R.string.accent_from_photo)
                 "theme" -> stringResource(R.string.as_theme)
                 "ink" -> stringResource(R.string.colour_of_text)
                 "accent" -> stringResource(R.string.accent)
-                else -> stringResource(R.string.colour_among, at + 1, names.size)
+                else -> stringResource(R.string.colour_among, at + 1 - before, names.size - before)
             }
             Box(
                 Modifier
@@ -854,7 +861,8 @@ fun Swatches(names: List<String>, chosen: String?, pick: (String) -> Unit) {
                         drawCircle(theme.ink.copy(alpha = 0.25f), size.minDimension * 0.36f, style = Stroke(1.dp.toPx()))
                         if (name == chosen) drawCircle(theme.ink, size.minDimension * 0.47f, style = Stroke(2.dp.toPx()))
                     },
-            )
+                Alignment.Center,
+            ) { if (name == FROM_PHOTO) GlyphIcon(Glyph.Photo, Color(writingOn(colour.toArgb())), size = 16.dp) }
         }
     }
 }

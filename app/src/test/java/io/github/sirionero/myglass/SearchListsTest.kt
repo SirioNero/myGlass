@@ -26,6 +26,7 @@ import io.github.sirionero.myglass.search.people
 import io.github.sirionero.myglass.search.pieces
 import io.github.sirionero.myglass.search.readListed
 import io.github.sirionero.myglass.search.then
+import io.github.sirionero.myglass.search.underTitledWeb
 import io.github.sirionero.myglass.search.wordsOf
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
@@ -434,6 +435,19 @@ class SearchListsTest {
         assertEquals(emptyList<Group>(), offers("ca ") { true })
         assertEquals(emptyList<Group>(), offers("calendar") { false })
         assertEquals("without any, there is no place for them", listOf("Web[w]"), pieces(emptyList(), Answers(listOf(section(Group.Web, "w"))), emptyList()).map { it.said() })
+    }
+
+    @Test
+    fun `what is offered under the web that has its title is as far from it as a group`() {
+        val offered = listOf(Group.People)
+        val under = pieces(listOf(section(Group.Pages, "s")), Answers(listOf(section(Group.Web, "w"), section(Group.FromWeb, "f"))), offered)
+        assertEquals("Pages[s] Web[w] FromWeb[f] offers[People]", under.joinToString(" ") { it.said() })
+        assertEquals(true, under.underTitledWeb(3))
+        assertEquals("not the web itself", false, under.underTitledWeb(1))
+        // First on the pane the web says where it looks, without a title: there they stay near.
+        val first = pieces(emptyList(), Answers(listOf(section(Group.Web, "w"))), offered)
+        assertEquals(false, first.underTitledWeb(1))
+        assertEquals(false, pieces(listOf(section(Group.Pages, "s")), Answers(emptyList()), offered).underTitledWeb(1))
     }
 
     @Test(timeout = 20_000)

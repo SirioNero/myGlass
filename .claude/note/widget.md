@@ -42,6 +42,8 @@
     chiede niente.
   - Sulla lastra arrivata le parti si impaginano 16 dp più dentro per lato: lo dice solo `Base.inset`, per chi disegna
     (`WidgetView`), per i tocchi (`Hands.part`, l'editor) e per `inset` in `.github/preview-release.py`.
+  - L'accento di un widget della Home è quello del tema, o quello che la Home ha di suo: preso dalla sua foto, se così è
+    scelto (`Theme.litBy`, `sfondo-e-velo.md`), o quello di una Home girata (`turnedAccent`).
   - Le scritte nell'accento restano nell'accento se arrivano tutte a 4.5:1 su quello che hanno dietro (lo sfondo, o il
     corpo del vetro contato come in `clearOver`, sulla copia sfocata), in ogni widget della Home; se una non ci arriva
     sono tutte nel colore del testo. Un widget col fondo di un colore suo (`Asked.coloured`) ne resta fuori: l'accento lì

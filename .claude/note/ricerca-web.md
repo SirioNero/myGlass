@@ -11,7 +11,8 @@
   apre le pagine (`WebSearch.browses`): una che prende solo le parole, come l'app Google, cerca col suo. Il browser
   dell'emulatore (WebView Shell) non le prende.
   - Il campo «Motore di ricerca» (`EngineBlock` in `ui/SearchScreen.kt`, sotto le fonti, solo con il web acceso; vuoto
-    all'inizio): l'indirizzo dei risultati di un motore, con `%s` dove vanno le parole (es. una SearXNG). Regole in
+    all'inizio): l'indirizzo dei risultati di un motore, con `%s` dove vanno le parole (es. una SearXNG). Sopra il campo una
+    frase di due righe dice solo questo (`search_engine_detail`); le regole le dice la riga sotto, quando non sono seguite. Regole in
     `SearchEngine.kt` (puro, `SearchEngineTest`): indirizzo intero, al più 2048 segni, senza spazi né segni di controllo, né
     `@`, `%` o `\` prima del percorso, porta da 1 a 65535; solo `https`, o `http` per un indirizzo di casa (`home`: il
     telefono, 10/8, 172.16/12, 192.168/16, 169.254/16, 100.64/10 di Tailscale, `::1`, fc00::/7, fe80::/10, un nome di una

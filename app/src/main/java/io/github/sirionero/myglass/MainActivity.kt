@@ -58,6 +58,7 @@ import io.github.sirionero.myglass.home.activity
 import io.github.sirionero.myglass.home.byHand
 import io.github.sirionero.myglass.home.on
 import io.github.sirionero.myglass.home.scenery
+import io.github.sirionero.myglass.theme.FROM_PHOTO
 import io.github.sirionero.myglass.theme.coverOf
 import io.github.sirionero.myglass.ui.AtFullRate
 import io.github.sirionero.myglass.ui.Front
@@ -200,18 +201,22 @@ private fun Root(home: HomeState, bars: (Boolean, Boolean) -> Unit) = BoxWithCon
     val width = constraints.maxWidth
     val height = constraints.maxHeight
     val photo = settings.photos[look.id]
+    // Whether the accent of the Home is taken from its photo: another Home, on the same wallpaper.
+    val fromPhoto = settings.tunings[look.id]?.accent == FROM_PHOTO
 
     // The theme and its wallpaper change together, when the wallpaper is ready: never one without the other.
     var shown by remember { mutableStateOf<Triple<Theme, Backdrop, String?>?>(null) }
-    LaunchedEffect(look, photo, width, height) {
+    LaunchedEffect(look, photo, width, height, fromPhoto) {
         val old = shown
         val same = old != null && old.first.look.id == look.id && old.first.look.wallpaper == look.wallpaper && old.second.width == width && old.second.height == height && old.third == photo
         val backdrop = if (same) {
             old.second
         } else {
-            withContext(Dispatchers.Default) { makeBackdrop(app.wallpaper(look, app.store.settings.value), width, height, with(density) { 15.dp.toPx() }) }
+            // Of a photo of the user's its colour too, once: an accent of the Home may be taken from it.
+            val now = app.store.settings.value
+            withContext(Dispatchers.Default) { makeBackdrop(app.wallpaper(look, now), width, height, with(density) { 15.dp.toPx() }, photo = now.photo(look.id) != null) }
         }
-        val theme = Theme(settings.readable(look, backdrop.lights), if (photo != null) backdrop.light else null, backdrop.gleams, settings.clear(look.id), settings.frost(look.id), app.themes(settings).coverOf(look), backdrop.lights.start)
+        val theme = Theme(settings.readable(look, backdrop.lights), if (photo != null) backdrop.light else null, backdrop.gleams, settings.clear(look.id), settings.frost(look.id), app.themes(settings).coverOf(look), backdrop.lights.start, backdrop.colour, fromPhoto)
         shown = Triple(theme, backdrop, photo)
     }
     val (theme, backdrop) = shown ?: return@BoxWithConstraints

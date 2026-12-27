@@ -181,7 +181,9 @@
     campo; le app da scaricare arrivano sopra la riga del web solo se rispondono entro l'attesa della ricerca, e
     nell'emulatore ogni tanto tardano: allora stanno sotto, com'è giusto, lì non c'è niente da guardare, e lo script
     riscrive le lettere, tre volte al massimo, e dopo è `not seen`: `search-top-late.png` è la foto di quando è
-    successo), `search-people` e `search-files` (dalla riga in fondo ai risultati alla domanda di Android; poi un
+    successo).
+  - `search-allowed`, quello che si chiede ad Android e quello che ne viene, a parte perché insieme a `search` passava i 12
+    minuti: `search-people` e `search-files` (dalla riga in fondo ai risultati alla domanda di Android; poi un
     contatto e un file che si aprono, e la cartella del file; col tasto Vai si apre anche una foto in una cartella con
     `.nomedia`, come quelle mandate in una chat, che per Android è un file e non un'immagine), `search-options` (una
     fonte spenta e riaccesa dalla pagina "Ricerca"; con qualcosa di scritto in fondo al campo c'è solo la X; il web spento
@@ -276,7 +278,9 @@
     si scorre fino ai file, e con la pagina "Ricerca"), `messages-themes` (lo stesso con SMS e notifiche, e la pagina dopo che
     Android ha detto di no a tutti e due), `limited` (Android che nega gli SMS come a un'app arrivata da un file: la ricerca
     dice cosa fare, da lì si apre la pagina dell'app, si toglie la limitazione e dopo Android chiede. Sta qui perché con
-    `messages` non c'è posto).
+    `messages` non c'è posto). Gli ultimi due sono un gruppo a parte, `messages-seen`, sempre con l'amica e con nella rubrica
+    chi ha scritto uno degli SMS (prima ce lo metteva `sources-themes`): con le foto di `sources-themes` passavano i 12 minuti;
+    `limited` usa gli SMS che `messages-themes` ha lasciato.
   - `house`, le cose di casa, con l'amica: `house-on` (senza un'app che le abbia niente dice che potrebbero esserci; quando
     c'è la ricerca la propone per prima, un tocco apre l'amica, che lascia entrare myGlass, e tornando indietro le cose
     sono lì, trovate per nome, per stanza e per quello che sono, e una stanza scritta per nome è la sua plancia; una
@@ -294,13 +298,15 @@
     lei; rimessa, Casa è spenta, la pagina lo dice, e l'amica non riceve chiamate finché una mano non la riaccende),
     `house-fails` (l'amica che non risponde mai, che muore mentre accende, che lancia errori: la riga dice «Friend non
     risponde», e myGlass è lo stesso processo; poi tremila cose, di cui se ne guardano duemila, e la ricerca lo dice, e un
-    nome di un milione di lettere), `house-refuses` (l'amica che conosce un'altra myGlass: la pagina lo dice con
+    nome di un milione di lettere), `house-trust-quiet` (come `house-quiet`, dopo un'app che non va e una copia).
+  - `house-strangers`, a parte perché insieme a `house-trust` passava i 12 minuti, anche lui con la casa già accesa:
+    `house-refuses` (l'amica che conosce un'altra myGlass: la pagina lo dice con
     l'interruttore di Casa acceso, e l'interruttore la spegne; allora non c'è più niente di permesso, e nemmeno una ricerca
     chiede qualcosa all'amica), `house-strangers` (tolta l'amica se ne vanno la scelta e la concessione; l'estranea e
     l'impostora non sono né proposte né chiamate, nemmeno con la concessione scritta a mano, e lo dice il loro log; `adb
     shell content call` alla porta dell'amica è rifiutato), `house-real` (la Plancia pubblicata: finché non ha la porta la
     pagina dice «Casa: aggiorna Plancia»; quando l'avrà, non deve far entrare né la myGlass di un emulatore né `adb`, e la
-    pagina lo dice), `house-trust-quiet` (come `house-quiet`, dopo tutto questo).
+    pagina lo dice), `house-strangers-quiet` (come `house-quiet`, dopo tutto questo).
   - `house-seen`: `house-themes` (foto: le luci appena scritte, con la tastiera su e il tasto già in vista, poi le altre cose e
     «Conferma», la plancia della cucina e la riga di Ginevra, sotto Chiaro, Scuro e Carta, e sotto Chiaro sopra una foto
     scura, lì anche coi caratteri al 200%).
@@ -547,7 +553,8 @@
     il campo né il riquadro sono fogli chiari, con la misura di `photo-home`. Se il gesto non arriva si riapre quello che
     era aperto e se ne fa un altro, una volta sola, e l'esito lo dice: due di fila no, o un posto che ne vuole due
     passerebbe. Senza la cartella o il widget dell'altra app è `not seen`).
-  - Con le app vere, solo se li si nomina (`'inputs[only]=apps apps-menus apps-widgets apps-sizes apps-offers'`): quelle
+  - Con le app vere, solo se li si nomina (`'inputs[only]=apps apps-menus apps-widgets apps-widgets-more apps-glass apps-sizes
+    apps-sizes-more apps-offers'`): quelle
     dell'emulatore non hanno icone vecchie né menu con molte azioni, e i loro widget non li usa nessuno. Sono 29, di
     F-Droid, scelte perché insieme abbiano di tutto: 14 con un'icona vecchia (disco, tessera, sagoma, tratto, disegno
     ritagliato), 15 con una adattiva, con e senza disegno in un colore; 13 hanno azioni e 18 widget, di quelli di tutti i
@@ -562,13 +569,17 @@
       (per nome, per a cosa serve, per un'azione), `apps-measures` (l'elenco con tutte si apre: la Home non si ricompone).
     - `apps-menus`: `apps-menus` (il menu di ogni app con azioni: ce ne sono quante ne ha Android), `apps-actions`
       (quattro portate sulla Home).
-    - `apps-widgets`: diciassette sulla Home, ognuno passando dalla domanda di Android e dalle sue impostazioni, con
+    - `apps-widgets` e `apps-widgets-more`: diciassette sulla Home, nove nelle prime due pagine e otto nelle ultime due, un
+      gruppo per metà, ognuno passando dalla domanda di Android e dalle sue impostazioni, con
       qualcosa da mostrare (appuntamenti, note, attività, brani); sullo sfondo di Chiaro, su una foto scura, sotto Scuro,
-      e con la lastra messa a mano. E `apps-glass`: sullo sfondo di Chiaro l'agenda, bianca solo nel titolo, ha la lastra scura
+      e con la lastra messa a mano. E `apps-lists` e `apps-lists-more`: gli elenchi che hanno dentro scorrono (Etar e l'agenda;
+      WiFi Widget), e quello delle app resta chiuso.
+    - `apps-glass`, con sulla Home solo l'agenda, il calendario e la batteria, ognuno sulla sua pagina: sullo sfondo di Chiaro
+      l'agenda, bianca solo nel titolo, ha la lastra scura
       da sola, che resta, e le sue righe ne raggiungono il bordo; il menu del calendario, che ha il suo fondo, di un vetro non
-      dice niente; quello della batteria, di una cella, lo mette e lo toglie, e dopo la scelta è di nuovo della Home. E
-      `apps-lists`: gli elenchi che hanno dentro scorrono, e quello delle app resta chiuso.
-    - `apps-sizes`: un dito li stringe e li allarga, in larghezza e in altezza; uno che dice di poter essere più piccolo e qui non
+      dice niente; quello della batteria, di una cella, lo mette e lo toglie, e dopo la scelta è di nuovo della Home.
+    - `apps-sizes` e `apps-sizes-more`, quelli delle prime due pagine e quelli delle ultime due: un dito li stringe e li
+      allarga, in larghezza e in altezza; uno che dice di poter essere più piccolo e qui non
       può è `FAIL`, e così uno che non riprende la sua misura; se di nessuno si sa quanto può essere piccolo è `not seen`. Quali
       non sono arrivati sulla Home lo dice la riga, e perché lo fa vedere `apps-ask-…-not-there.png`.
     - `apps-offers`: `apps-offers` ("Dalle tue app" con ogni anteprima; se in fondo all'elenco manca un'app che per Android
@@ -576,8 +587,8 @@
       Home il suo widget, Fossify Notes una scorciatoia a una nota: il pannello, "Aggiungi", e sono lì).
 
     Il 26 dicembre 2026 `apps` e `apps-menus` duravano da 10 a 11 minuti e mezzo, `apps-offers` 7 al più, `apps-sizes` da 14
-    a 18 e `apps-widgets` da 17 a 19, con Android 15 a un minuto dai 20 di `LIMIT`: due passano i 12 di `ROOM`, e la corsa lo
-    dice, ma non allungano quelle senza di loro. Con Android 15 e 17 gli esiti sono gli stessi. Il 25 dicembre due
+    a 18 e `apps-widgets` da 17 a 19, con Android 15 a un minuto dai 20 di `LIMIT`: per questo dal 27 quei due sono cinque
+    (`prove.md`). Con Android 15 e 17 gli esiti sono gli stessi. Il 25 dicembre due
     controlli sono caduti per un difetto vero, corretto prima della 0.5.0: `apps-looks` (di vetro pMetro e Notally erano un
     quadrato pieno) e `apps-sizes` (Auxio dice di poter essere alto una cella, e ne restava due). Gli altri difetti li hanno
     trovati le foto: dopo una correzione delle icone si confrontano una per una quelle di prima e di dopo

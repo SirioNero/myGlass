@@ -342,7 +342,7 @@
     <string name="search_store">Open the apps to download in</string>
     <string name="search_browser">Browser</string>
     <string name="search_engine">Search engine</string>
-    <string name="search_engine_detail" formatted="false">Where “Search on the web” looks, if you write one here: the address of its results, with %s where the words go, as a SearXNG gives it. Only https, or http for an address at home.</string>
+    <string name="search_engine_detail" formatted="false">The address of your engine’s results, with %s in place of the words.</string>
     <string name="search_engine_hint" formatted="false">https://…/search?q=%s</string>
     <string name="search_engine_brief">https://…</string>
     <string name="search_engine_now">“Search on the web” opens %1$s</string>
@@ -531,6 +531,7 @@
     <string name="reset">As the theme</string>
     <string name="your_way">Your way</string>
     <string name="accent">Accent colour</string>
+    <string name="accent_from_photo">From the photo</string>
     <string name="other_colour">Another colour</string>
     <string name="icons">Icons</string>
     <string name="icons_colour">Their colours</string>

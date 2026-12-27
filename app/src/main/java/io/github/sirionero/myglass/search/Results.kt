@@ -232,7 +232,7 @@ fun SearchResults(
                 }
             }
         } else if (piece is Piece.Offers) item(key = "offers") {
-            Column(Modifier.animateItem(tween(160), null, null).padding(top = if (at == 0) 0.dp else 12.dp)) {
+            Column(Modifier.animateItem(tween(160), null, null).padding(top = if (at == 0) 0.dp else if (pane.underTitledWeb(at)) 20.dp else 12.dp)) {
                 for ((number, group) in piece.groups.withIndex()) key(group) {
                     if (number > 0) Hair()
                     Offer(group, sources) { searching.show(group) }

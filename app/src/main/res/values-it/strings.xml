@@ -343,7 +343,7 @@
     <string name="search_store">Apri le app da scaricare in</string>
     <string name="search_browser">Browser</string>
     <string name="search_engine">Motore di ricerca</string>
-    <string name="search_engine_detail" formatted="false">Dove guarda “Cerca sul web”, se ne scrivi uno qui: l’indirizzo dei suoi risultati, con %s dove vanno le parole, come lo dà una SearXNG. Solo https, o http per un indirizzo di casa.</string>
+    <string name="search_engine_detail" formatted="false">L’indirizzo dei risultati del tuo motore, con %s al posto delle parole.</string>
     <string name="search_engine_hint" formatted="false">https://…/search?q=%s</string>
     <string name="search_engine_brief">https://…</string>
     <string name="search_engine_now">“Cerca sul web” apre %1$s</string>
@@ -533,6 +533,7 @@
     <string name="reset">Come il tema</string>
     <string name="your_way">A modo tuo</string>
     <string name="accent">Colore in evidenza</string>
+    <string name="accent_from_photo">Dalla foto</string>
     <string name="other_colour">Un altro colore</string>
     <string name="icons">Icone</string>
     <string name="icons_colour">I loro colori</string>

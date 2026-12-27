@@ -31,14 +31,18 @@
   più nuova prima; mai quelle venute col telefono, né myGlass stessa, che da sola era un vetro vuoto), poi per tipo
   (`Gathering`: chiamate e messaggi, social, foto e video, musica, mappe, letture, lavoro, sicurezza, salute, giochi,
   strumenti, altre), dalle risposte agli intent (`Kinds`) e dalle categorie di F-Droid (`fdroid.tsv`, coi nomi inglesi):
-  un'app in una sola, la prima della tabella, i giochi prima di tutto, l'app delle Impostazioni negli strumenti. Le raccolte
-  vanno per aperture, con l'ordine della tabella a parità, e «Altre» per ultima; l'ordine si rifà solo a elenco chiuso, mai
-  mentre lo si guarda (subito solo se cambiano le app).
+  un'app in una sola, la prima della tabella, i giochi prima di tutto, l'app delle Impostazioni negli strumenti. Una raccolta
+  di un tipo che avrebbe un'app sola non c'è, e quell'app è in «Altre» (un vetro con un'icona e tre posti vuoti non dice niente
+  più del suo nome); «Più usate» e «Nuove» restano anche con una, perché le loro app sono anche nelle altre. Le raccolte vanno
+  per aperture, con l'ordine della tabella a parità, e «Altre» per ultima; l'ordine si rifà solo a elenco chiuso, mai mentre
+  lo si guarda (subito solo se cambiano le app).
   Dentro, le app più aperte prima. Fino a quattro app sono tutte grandi; con di più le prime tre sono grandi e le quattro
   dopo piccole nell'ultimo posto, in un'immagine sola fatta fuori dal main thread, che apre la raccolta come il vetro
   tenuto premuto. Le grandi sono le immagini dell'elenco (ingrandite dove la raccolta vuole icone più grandi, `ShelfFit`) e
   si toccano e tengono come nell'elenco, col menu sollevato dal loro posto (`griglia.md`). Aperta è il pannello di una
-  cartella (`Grid.openedOf`, `Motion.Unfold`) sopra l'elenco scurito: il vetro cresce dal riquadro, anche da dove l'elenco
+  cartella (`Grid.openedOf`, `Motion.Unfold`) sopra la lastra smerigliata di un menu, e non sopra l'elenco nitido e scuro:
+  lo sfondo sfocato come lo vede il vetro, il velo della Home se c'è, e lo scuro del menu (`drawFrost` in
+  `home/TileMenu.kt`), che sbiadisce mentre si disegna, senza un'immagine sua né uno shader in più; il vetro cresce dal riquadro, anche da dove l'elenco
   lo taglia, le icone escono dal loro posto e i nomi arrivano da metà strada; il riquadro e il suo nome intanto non ci sono;
   se le file non ci stanno scorre; si chiude con un tocco fuori o con Indietro, e torna nel suo riquadro (il resto è qui
   sotto). Toccato il campo, a campo vuoto c'è l'elenco dalla A alla Z sul vetro dei risultati (righe di 56 dp, lettere
