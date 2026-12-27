@@ -70,7 +70,9 @@
   quarta («3» e «12» col numero, `icone.md`); l'elenco delle app, due telefoni disegnati da toccare,
   «Griglia» e «Raccolte» (`ListChoice`, 96×128, angoli 14, il filo dell'accento su quello in uso come sulle schede dei temi,
   senza parole dentro); la griglia, la Home in piccolo; l'accento, una `Window` di 80 dp con l'anello della batteria e il
-  giorno come sulla Home (`AccentNow`: due widget scritti lì, senza lastra); il vetro, una `Window` di 128 dp con «Cerca» e
+  giorno come sulla Home (`AccentNow`: due widget scritti lì, senza lastra; l'anello ha l'accento su ogni Home, il nome del
+  giorno solo dove la Home scrive così quello che è nell'accento, `Standing.accented`, che cambia con l'accento provato:
+  un colore si vede su quello che lo prende); il vetro, una `Window` di 128 dp con «Cerca» e
   il dock con quattro icone dell'utente, piatte sul suo vetro (`GlassNow`): i cursori dicono ai due vetri un altro vetro, e
   non nasce nessuno shader. Con «Segui il telefono» acceso sotto c'è `Segments` «Di giorno · Di notte»: tutta la pagina si
   veste del tema di quella metà, che è quello che si sceglie. È uno stato della pagina (`HomeState.half`, letto da

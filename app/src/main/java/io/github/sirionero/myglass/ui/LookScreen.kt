@@ -324,7 +324,7 @@ private fun LookPage(settings: Settings, dark: Boolean, half: (Boolean?) -> Unit
     GridFold(settings, front)
 
     Block(stringResource(R.string.accent)) {
-        AccentNow(front.live)
+        AccentNow(front.live, front.stands.values.all { it.accented })
         // Deleted, it isn't among them any more, and is still on screen until the next one is ready.
         val plain = themes.firstOrNull { it.id == id } ?: theme.look
         // Over a photo that has a colour, the first is the one that the Home takes from it. Without the photo the choice stays, and
@@ -625,17 +625,19 @@ private fun DrawScope.drawCollections(ink: Color) {
 }
 
 /**
- * Two things of the Home in the accent, small, on the wallpaper as they would be there: the ring of the battery and the name
- * of the day over its number. Where the page has no plane the accent is on all of it.
+ * Two things of the Home in the accent, small, on the wallpaper as they would be there: the ring of the battery, which has it
+ * on any Home, and the name of the day over its number, which has it only where what is written in the accent is in it on the
+ * Home ([accented], the answer that the Home has, Standing.accented): a colour is seen on what takes it there. Where the page
+ * has no plane the accent is on all of it.
  */
 @Composable
-private fun AccentNow(live: State<Live>) {
+private fun AccentNow(live: State<Live>, accented: Boolean) {
     if (LocalUnder.current != Under.Plane) return
     Window(80.dp) {
         OnHome {
             Row(horizontalArrangement = Arrangement.spacedBy(32.dp), verticalAlignment = Alignment.CenterVertically) {
                 WidgetView(CHARGE, live, Modifier.size(64.dp))
-                WidgetView(TODAY, live, Modifier.size(64.dp))
+                WidgetView(if (accented) TODAY else TODAY_INKED, live, Modifier.size(64.dp))
             }
         }
     }
@@ -653,12 +655,17 @@ private val CHARGE = WidgetSpec(
 )
 
 /** And the day, its name in the accent over its number, as the widget of today has them. */
-private val TODAY = WidgetSpec(
+private val TODAY = today("accent")
+
+/** The same where the Home has what is written in the accent in its ink: the name too. */
+private val TODAY_INKED = today("ink")
+
+private fun today(colour: String) = WidgetSpec(
     w = 1,
     h = 1,
     base = Base(ground = Ground.None),
     parts = listOf(
-        Part(PartKind.Text, 0f, 0.08f, 1f, 0.18f, text = "{WEEKDAY}", weight = 600, colour = "accent", align = PartAlign.Centre),
+        Part(PartKind.Text, 0f, 0.08f, 1f, 0.18f, text = "{WEEKDAY}", weight = 600, colour = colour, align = PartAlign.Centre),
         Part(PartKind.Text, 0f, 0.3f, 1f, 0.6f, text = "{day}", weight = 300, align = PartAlign.Centre),
     ),
 )
