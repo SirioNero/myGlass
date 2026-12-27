@@ -46,8 +46,12 @@
   la prima lettera diventa maiuscola (`first`). I nomi di giorni e mesi sono nella lingua di quei testi, italiano dove sono
   italiani e se no inglese (`eventWords` in `Calendar.kt`), mai mescolati. Letto ad alta voce le ore sono «dalle 20:30 alle
   23:00» (`spoken`). Di uno che si ripete il luogo comincia con «Ogni settimana · » (`place`).
-- La linea accanto a un impegno ha il colore del suo calendario (`DISPLAY_COLOR`), passato da `standingOut` contro il vetro
-  su cui si legge, 3:1 (`line`): si calcola quando arrivano, mai disegnando. Le scritte sono sempre inchiostro.
+- La linea accanto a un impegno ha il colore del suo calendario (`DISPLAY_COLOR`), passato da `standingOut` contro il fondo
+  su cui si legge, 3:1 (`line`): si calcola quando arrivano, mai disegnando. Nella ricerca è il più forte che può avere,
+  l'inchiostro al 14% sotto il dito sopra il vetro dei risultati (`lineGround` in `Days.kt`), e così stacca anche dal fondo
+  di Vai, dove sta la prima scheda, e dal vetro da solo. Contro la sola tinta del vetro (`floating`, senza la foto sotto) stava
+  a 2:1 proprio lì e sui vetri scuri, e una linea scura sull'ardesia sembrava sporca (`EventLineTest`). Il widget passa il
+  fondo che ha davvero. Le scritte sono sempre inchiostro.
 
 ## Nella ricerca
 

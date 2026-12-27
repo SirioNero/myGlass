@@ -118,11 +118,14 @@ internal fun dayTitle(day: LocalDate): String {
 internal fun FreeDay() =
     Say(stringResource(R.string.events_nothing), Type.Body, LocalTheme.current.soft, Modifier.padding(horizontal = ROW_SIDE, vertical = 14.dp))
 
-/** The colour of the line of [event], against the glass that it is read on: worked out when the event comes, and not while it is drawn. */
+/**
+ * The colour of the line of [event], against the most it lies on, the ink under a finger over the glass that it is read on
+ * ([lineGround]): worked out when the event comes, and not while it is drawn.
+ */
 @Composable
 private fun rememberLine(event: Event): Color {
     val theme = LocalTheme.current
-    return remember(event.colour, theme) { Color(event.line(theme.floating.toArgb(), theme.soft.toArgb())) }
+    return remember(event.colour, theme) { Color(event.line(lineGround(theme.ink.toArgb(), theme.floating.toArgb()), theme.soft.toArgb())) }
 }
 
 /**
@@ -189,7 +192,7 @@ private fun EventGround(
     val quiet = keyboardAway()
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
-    val ground = if (pressed) theme.ink.copy(alpha = 0.14f) else if (best) theme.marked else Color.Transparent
+    val ground = if (pressed) theme.ink.copy(alpha = PRESSED) else if (best) theme.marked else Color.Transparent
     val does = stringResource(R.string.events_open)
     val down = remember { Down() }
     Row(

@@ -5,6 +5,7 @@ import io.github.sirionero.myglass.events.ahead
 import io.github.sirionero.myglass.events.isOn
 import io.github.sirionero.myglass.events.nextFirst
 import io.github.sirionero.myglass.events.once
+import io.github.sirionero.myglass.ui.laidOver
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -88,6 +89,17 @@ fun Diary.find(wanted: Wanted, now: Long, zone: ZoneId, most: Int): List<InDiary
 
 /** The day that [typed] asks for, if it asks for one, [today]: then its events are under its name, and their rows don't say it. */
 fun dayAsked(typed: String, today: LocalDate): LocalDate? = whenIn(typed)?.day(today)
+
+/** How much of the ink an event in the search has under a finger: the most that its line ever lies on. */
+internal const val PRESSED = 0.14f
+
+/**
+ * What the line beside an event in the search is made to stand out from ([io.github.sirionero.myglass.events.line]): the [ink] under
+ * a finger over the [glass] that it is read on. Under what Go opens there is less of the ink, and elsewhere none: there the line
+ * stands out more. Against the glass alone, which is the tint without the wallpaper under it, it stood out by 2 to 1 on the first
+ * card, and on the dark glasses. The widget says the ground that it has.
+ */
+internal fun lineGround(ink: Int, glass: Int): Int = laidOver(ink, PRESSED, glass)
 
 /**
  * What the arrow beside an event with a [place] opens: that place on the map of the phone that opens places by itself, or on the
