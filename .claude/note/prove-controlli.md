@@ -539,7 +539,8 @@
     il campo né il riquadro sono fogli chiari, con la misura di `photo-home`. Se il gesto non arriva si riapre quello che
     era aperto e se ne fa un altro, una volta sola, e l'esito lo dice: due di fila no, o un posto che ne vuole due
     passerebbe. Senza la cartella o il widget dell'altra app è `not seen`).
-  - Con le app vere, solo se li si nomina (`'inputs[only]=apps apps-menus apps-widgets apps-sizes apps-offers'`): quelle
+  - Con le app vere, solo se li si nomina (`'inputs[only]=apps apps-menus apps-widgets apps-widgets-more apps-glass apps-sizes
+    apps-sizes-more apps-offers'`): quelle
     dell'emulatore non hanno icone vecchie né menu con molte azioni, e i loro widget non li usa nessuno. Sono 29, di
     F-Droid, scelte perché insieme abbiano di tutto: 14 con un'icona vecchia (disco, tessera, sagoma, tratto, disegno
     ritagliato), 15 con una adattiva, con e senza disegno in un colore; 13 hanno azioni e 18 widget, di quelli di tutti i
@@ -554,13 +555,17 @@
       (per nome, per a cosa serve, per un'azione), `apps-measures` (l'elenco con tutte si apre: la Home non si ricompone).
     - `apps-menus`: `apps-menus` (il menu di ogni app con azioni: ce ne sono quante ne ha Android), `apps-actions`
       (quattro portate sulla Home).
-    - `apps-widgets`: diciassette sulla Home, ognuno passando dalla domanda di Android e dalle sue impostazioni, con
+    - `apps-widgets` e `apps-widgets-more`: diciassette sulla Home, nove nelle prime due pagine e otto nelle ultime due, un
+      gruppo per metà, ognuno passando dalla domanda di Android e dalle sue impostazioni, con
       qualcosa da mostrare (appuntamenti, note, attività, brani); sullo sfondo di Chiaro, su una foto scura, sotto Scuro,
-      e con la lastra messa a mano. E `apps-glass`: sullo sfondo di Chiaro l'agenda, bianca solo nel titolo, ha la lastra scura
+      e con la lastra messa a mano. E `apps-lists` e `apps-lists-more`: gli elenchi che hanno dentro scorrono (Etar e l'agenda;
+      WiFi Widget), e quello delle app resta chiuso.
+    - `apps-glass`, con sulla Home solo l'agenda, il calendario e la batteria, ognuno sulla sua pagina: sullo sfondo di Chiaro
+      l'agenda, bianca solo nel titolo, ha la lastra scura
       da sola, che resta, e le sue righe ne raggiungono il bordo; il menu del calendario, che ha il suo fondo, di un vetro non
-      dice niente; quello della batteria, di una cella, lo mette e lo toglie, e dopo la scelta è di nuovo della Home. E
-      `apps-lists`: gli elenchi che hanno dentro scorrono, e quello delle app resta chiuso.
-    - `apps-sizes`: un dito li stringe e li allarga, in larghezza e in altezza; uno che dice di poter essere più piccolo e qui non
+      dice niente; quello della batteria, di una cella, lo mette e lo toglie, e dopo la scelta è di nuovo della Home.
+    - `apps-sizes` e `apps-sizes-more`, quelli delle prime due pagine e quelli delle ultime due: un dito li stringe e li
+      allarga, in larghezza e in altezza; uno che dice di poter essere più piccolo e qui non
       può è `FAIL`, e così uno che non riprende la sua misura; se di nessuno si sa quanto può essere piccolo è `not seen`. Quali
       non sono arrivati sulla Home lo dice la riga, e perché lo fa vedere `apps-ask-…-not-there.png`.
     - `apps-offers`: `apps-offers` ("Dalle tue app" con ogni anteprima; se in fondo all'elenco manca un'app che per Android
@@ -568,8 +573,8 @@
       Home il suo widget, Fossify Notes una scorciatoia a una nota: il pannello, "Aggiungi", e sono lì).
 
     Il 26 dicembre 2026 `apps` e `apps-menus` duravano da 10 a 11 minuti e mezzo, `apps-offers` 7 al più, `apps-sizes` da 14
-    a 18 e `apps-widgets` da 17 a 19, con Android 15 a un minuto dai 20 di `LIMIT`: due passano i 12 di `ROOM`, e la corsa lo
-    dice, ma non allungano quelle senza di loro. Con Android 15 e 17 gli esiti sono gli stessi. Il 25 dicembre due
+    a 18 e `apps-widgets` da 17 a 19, con Android 15 a un minuto dai 20 di `LIMIT`: per questo dal 27 quei due sono cinque
+    (`prove.md`). Con Android 15 e 17 gli esiti sono gli stessi. Il 25 dicembre due
     controlli sono caduti per un difetto vero, corretto prima della 0.5.0: `apps-looks` (di vetro pMetro e Notally erano un
     quadrato pieno) e `apps-sizes` (Auxio dice di poter essere alto una cella, e ne restava due). Gli altri difetti li hanno
     trovati le foto: dopo una correzione delle icone si confrontano una per una quelle di prima e di dopo

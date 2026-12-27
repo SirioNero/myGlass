@@ -13385,6 +13385,12 @@ REAL_WIDGETS = (
     ("com.darshancomputing.BatteryIndicatorPro", "BatteryInfoAppWidgetProvider", 3, 3, 2, 1, 1),
     ("de.schildbach.oeffi", "NearestFavoriteStationWidgetProvider", 3, 0, 4, 4, 2),
 )
+# All of them on one emulator took longer than a group is meant to: those of the first two pages and those of the last two have
+# an emulator each, on their pages as ever, so that the pictures of a page are the same. And the three that apps-glass looks at
+# have one, alone on their pages.
+REAL_FRONT = frozenset(package for package, _, page, *_ in REAL_WIDGETS if page < 2)
+REAL_BACK = frozenset(package for package, _, page, *_ in REAL_WIDGETS if page >= 2)
+REAL_PANES = "org.andstatus.todoagenda", "ws.xsoh.etar", "com.darshancomputing.BatteryIndicatorPro"
 # What is pushed in the settings that a widget opens before it is on the Home, and on the first pages of an app: the first of
 # these that is there and was not pushed yet. Before them, for an app, what is to be chosen in them.
 GOES_ON = ("Salva", "SALVA", "Save", "SAVE", "OK", "Ok", "Fatto", "FATTO", "Done", "DONE", "Conferma", "CONFERMA", "Confirm", "CONFIRM", "Aggiungi widget", "Add widget", "Applica", "Apply",
@@ -13448,9 +13454,10 @@ def goes_through(package, name, done, within=60):
     return pushed
 
 
-def real_things():
+def real_things(wanted=REAL_FRONT | REAL_BACK):
     """What there is to show: appointments in the calendar of the phone, notes in the two apps for them, tasks, a habit, some
-    music. What can't be put there is said, and its widget shows that it has nothing."""
+    music. What can't be put there is said, and its widget shows that it has nothing. Of the apps [wanted] only, but for the
+    appointments and the music, which take a moment."""
     now, day = int(adb("shell", "date +%s")), 86400
     calendars = "content://com.android.calendar/calendars"
     adb("shell", f"content insert --uri '{calendars}?caller_is_syncadapter=true&account_name=Prova&account_type=LOCAL' --bind account_name:s:Prova --bind account_type:s:LOCAL"
@@ -13462,7 +13469,7 @@ def real_things():
         adb("shell", f"content insert --uri content://com.android.calendar/events --bind calendar_id:i:{one[1]} --bind title:s:{shlex.quote(title)}"
             f" --bind dtstart:l:{begins_at * 1000} --bind dtend:l:{(begins_at + 3600) * 1000} --bind eventTimezone:s:Europe/Rome")
     # These have first pages, or something to fetch or to look for, before their widgets have anything to show.
-    has = real_icons()
+    has = {package: names for package, names in real_icons().items() if package in wanted}
     for package, long in (("de.kaffeemitkoffein.tinyweatherforecastgermany", 25), ("org.isoron.uhabits", 20), ("ch.blinkenlights.android.vanilla", 10), ("org.dmfs.tasks", 10)):
         if package not in has:
             continue
@@ -13483,21 +13490,23 @@ def real_things():
         home()
         leave(package)
     # The app for the tasks makes its own list when it is asked for the first time.
-    lists = adb("shell", "content query --uri content://org.dmfs.tasks/tasklists --projection _id:list_name")
-    (OUT / "apps-tasks.txt").write_text(lists)
-    one = re.search(r"_id=(\d+)", lists)
-    for title in ("Chiamare l’idraulico", "Pagare la bolletta", "Prenotare le vacanze", "Portare l’auto dal meccanico", "Restituire i libri") if one else ():
-        adb("shell", f"content insert --uri content://org.dmfs.tasks/tasks --bind list_id:i:{one[1]} --bind title:s:{shlex.quote(title)}")
+    if "org.dmfs.tasks" in wanted:
+        lists = adb("shell", "content query --uri content://org.dmfs.tasks/tasklists --projection _id:list_name")
+        (OUT / "apps-tasks.txt").write_text(lists)
+        one = re.search(r"_id=(\d+)", lists)
+        for title in ("Chiamare l’idraulico", "Pagare la bolletta", "Prenotare le vacanze", "Portare l’auto dal meccanico", "Restituire i libri") if one else ():
+            adb("shell", f"content insert --uri content://org.dmfs.tasks/tasks --bind list_id:i:{one[1]} --bind title:s:{shlex.quote(title)}")
     # A habit and the days it was done, in the file where its app has them: the app has made it by now. What the file is like
     # is in the results, for the day an update changes it.
-    habits = "/data/data/org.isoron.uhabits/databases/uhabits.db"
-    leave("org.isoron.uhabits")
-    adb("shell", "am", "force-stop", "org.isoron.uhabits")
-    midnight = now // day * day
-    done = "; ".join(f"insert into Repetitions (habit, timestamp, value) values (1, {(midnight - ago * day) * 1000}, 2)" for ago in range(60) if ago % 7 not in (2, 5))
-    said = adb("shell", f"sqlite3 {habits} " + shlex.quote("insert into Habits (id, archived, color, description, freq_den, freq_num, highlight, name, position, reminder_days, type, target_type, target_value, unit, question, uuid)"
-        f" values (1, 0, 8, '', 1, 1, 0, 'Camminare', 0, 127, 0, 0, 0, '', '', '0123456789abcdef0123456789abcdef'); {done}; select count(*) from Repetitions; .schema") + " 2>&1")
-    (OUT / "apps-habits.txt").write_text(said)
+    if "org.isoron.uhabits" in wanted:
+        habits = "/data/data/org.isoron.uhabits/databases/uhabits.db"
+        leave("org.isoron.uhabits")
+        adb("shell", "am", "force-stop", "org.isoron.uhabits")
+        midnight = now // day * day
+        done = "; ".join(f"insert into Repetitions (habit, timestamp, value) values (1, {(midnight - ago * day) * 1000}, 2)" for ago in range(60) if ago % 7 not in (2, 5))
+        said = adb("shell", f"sqlite3 {habits} " + shlex.quote("insert into Habits (id, archived, color, description, freq_den, freq_num, highlight, name, position, reminder_days, type, target_type, target_value, unit, question, uuid)"
+            f" values (1, 0, 8, '', 1, 1, 0, 'Camminare', 0, 127, 0, 0, 0, '', '', '0123456789abcdef0123456789abcdef'); {done}; select count(*) from Repetitions; .schema") + " 2>&1")
+        (OUT / "apps-habits.txt").write_text(said)
     # Three of the sounds that Android has, as if they were songs.
     adb("shell", "mkdir -p /sdcard/Music/Prova; for one in $(ls /system/product/media/audio/ringtones/*.ogg /product/media/audio/ringtones/*.ogg 2> /dev/null | head -n 3); do cp $one /sdcard/Music/Prova/; done;"
         " content call --uri content://media --method scan_volume --arg external_primary > /dev/null 2>&1")
@@ -13524,14 +13533,14 @@ def turn_to(page):
             time.sleep(2)
 
 
-def real_put():
+def real_put(wanted=REAL_FRONT | REAL_BACK):
     """The widgets of the real apps on the Home, as somebody has them there: the tiles are written by hand and wait, a touch
     on each puts its widget there, through its settings if it has some. guest["placed"] is that Home, with those that got
-    there; what became of each, and of those that did not."""
+    there; what became of each, and of those that did not. Of the apps [wanted] only, each on its page."""
     first = settings()
     kept()
     tiles, none = [], []
-    for package, name, page, col, row, w, h in REAL_WIDGETS:
+    for package, name, page, col, row, w, h in (one for one in REAL_WIDGETS if one[0] in wanted):
         provider = next((one for one in provides(package) if one.endswith(name)), None)
         if provider:
             tiles.append({"id": f"real-{package}", "guest": {"id": 900000 + len(tiles), "provider": f"{provider}#0"}, "page": page, "col": col, "row": row, "w": w, "h": h})
@@ -13572,12 +13581,12 @@ def real_put():
     return "; ".join(told)
 
 
-def real_widgets():
-    """Pictures of the widgets of the real apps on the Home, on the wallpaper of Chiaro, on a dark photo and under Scuro:
-    which of them have a pane behind them, and whether they are read. And under Chiaro with the pane that the menu puts
-    behind each."""
+def real_widgets(wanted):
+    """Pictures of the widgets of the real apps [wanted] on the Home, on the wallpaper of Chiaro, on a dark photo and under
+    Scuro: which of them have a pane behind them, and whether they are read. And under Chiaro with the pane that the menu
+    puts behind each."""
     first = settings()
-    told = real_put()
+    told = real_put(wanted)
     placed = guest["placed"]
     paned = placed | {"tiles": [tile | {"guest": tile["guest"] | {"panel": "on"}} for tile in placed["tiles"]]}
     try:
@@ -13602,7 +13611,7 @@ def real_glass():
     go to its very edge: the two are one card. The calendar is all ground: around it a pane is only a frame, and its menu has
     no word of it. The battery leaves much of its tile free: its menu puts a pane there, as round as so small a tile, and
     takes it away again."""
-    agenda, calendar, battery = "org.andstatus.todoagenda", "ws.xsoh.etar", "com.darshancomputing.BatteryIndicatorPro"
+    agenda, calendar, battery = REAL_PANES
     tiles = {tile["id"][5:]: tile for tile in guest.get("placed", {}).get("tiles", [])}
     if not {agenda, calendar, battery} <= set(tiles):
         raise Unseen(f"not all of {agenda}, {calendar} and {battery} are on the Home, but {', '.join(tiles)}")
@@ -13905,8 +13914,12 @@ def group(name, *ready):
 OPENED = "myGlass is started for the first time, and Aspetto closed", opened
 A_GUEST = "a widget of another app is put on the Home", a_guest
 REAL_APPS = "the real apps are installed", real_apps_in
-REAL_THINGS = "the real apps are given something to show", real_things
-REAL_PUT = "the widgets of the real apps are put on the Home", real_put
+REAL_THINGS = "the real apps of the first two pages are given something to show", lambda: real_things(REAL_FRONT)
+REAL_THINGS_MORE = "the real apps of the last two pages are given something to show", lambda: real_things(REAL_BACK)
+REAL_PUT = "the widgets of the real apps of the first two pages are put on the Home", lambda: real_put(REAL_FRONT)
+REAL_PUT_MORE = "the widgets of the real apps of the last two pages are put on the Home", lambda: real_put(REAL_BACK)
+REAL_THINGS_PANED = "the agenda and the calendar are given appointments", lambda: real_things(REAL_PANES)
+REAL_PUT_PANED = "the widgets of the agenda, the calendar and the battery are put on the Home", lambda: real_put(REAL_PANES)
 A_FRIEND = "the friend is installed, and tells Android about its conversations", a_friend
 A_PERSON = "somebody is put in the address book, with a number", a_person
 A_HOUSE = "the friend is installed with a house, which is on", a_house
@@ -13920,7 +13933,7 @@ OVER_A_PHOTO = "the version that is published is installed, made the Home of the
 # These want something from the network, and a whole run leaves them out: they run when they are named. The real apps come
 # from F-Droid; browser takes a browser, 350 MB that others publish, and what it finds is as much of that browser as of myGlass.
 # And memory-collections, which weighs again what memory-long weighs, with the list in collections: to lay them side by side.
-BY_NAME = "apps", "apps-menus", "apps-widgets", "apps-sizes", "apps-offers", "browser", "memory-collections"
+BY_NAME = "apps", "apps-menus", "apps-widgets", "apps-widgets-more", "apps-glass", "apps-sizes", "apps-sizes-more", "apps-offers", "browser", "memory-collections"
 
 # The checks, in the order of checks.txt, cut into groups. A group is the checks from its line to the line of the next
 # group, on an emulator of its own: a check can count on what the checks before it in its group left, and on nothing
@@ -14220,11 +14233,17 @@ STEPS = [
     ("apps-menus", "the menus of the real apps have their actions; pictures of each", real_menus),
     ("apps-actions", "their actions are carried to the Home; pictures of them there, under the same looks", real_actions),
     group("apps-widgets", OPENED, REAL_APPS, REAL_THINGS),
-    ("apps-widgets", "the widgets of the real apps are put on the Home, through their settings; pictures of them on three grounds", real_widgets),
-    ("apps-glass", "the agenda, with its header in white on nothing, has a pane by itself on a light wallpaper; and the menus speak of one only where it is of use", real_glass),
+    ("apps-widgets", "the widgets of the real apps of the first two pages are put on the Home, through their settings; pictures of them on three grounds", lambda: real_widgets(REAL_FRONT)),
     ("apps-lists", "a list inside one of them scrolls, and the list of the apps stays closed", real_list),
+    group("apps-widgets-more", OPENED, REAL_APPS, REAL_THINGS_MORE),
+    ("apps-widgets-more", "the widgets of the real apps of the last two pages are put on the Home, through their settings; pictures of them on three grounds", lambda: real_widgets(REAL_BACK)),
+    ("apps-lists-more", "a list inside one of them scrolls, and the list of the apps stays closed", real_list),
+    group("apps-glass", OPENED, REAL_APPS, REAL_THINGS_PANED, REAL_PUT_PANED),
+    ("apps-glass", "the agenda, with its header in white on nothing, has a pane by itself on a light wallpaper; and the menus speak of one only where it is of use", real_glass),
     group("apps-sizes", OPENED, REAL_APPS, REAL_THINGS, REAL_PUT),
-    ("apps-sizes", "a finger makes each of the widgets of the real apps smaller, as far as it says it can be, and larger; pictures after", real_sizes),
+    ("apps-sizes", "a finger makes each of the widgets of the real apps of the first two pages smaller, as far as it says it can be, and larger; pictures after", real_sizes),
+    group("apps-sizes-more", OPENED, REAL_APPS, REAL_THINGS_MORE, REAL_PUT_MORE),
+    ("apps-sizes-more", "a finger makes each of the widgets of the real apps of the last two pages smaller, as far as it says it can be, and larger; pictures after", real_sizes),
     group("apps-offers", OPENED, REAL_APPS),
     ("apps-offers", "pictures of the page of the widgets with all that they offer", real_offers),
     ("apps-asks", "one of them asks for its widget on the Home, another for a shortcut", real_asks),
