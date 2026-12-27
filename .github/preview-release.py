@@ -13908,6 +13908,7 @@ REAL_APPS = "the real apps are installed", real_apps_in
 REAL_THINGS = "the real apps are given something to show", real_things
 REAL_PUT = "the widgets of the real apps are put on the Home", real_put
 A_FRIEND = "the friend is installed, and tells Android about its conversations", a_friend
+A_PERSON = "somebody is put in the address book, with a number", a_person
 A_HOUSE = "the friend is installed with a house, which is on", a_house
 A_BROWSER = "a real browser is downloaded, put on the phone, and opened on a page that this machine gives it", a_browser
 A_SPACE = "a private space is made from the shell, with the clock of the emulator in it, and started", a_space
@@ -14063,8 +14064,9 @@ STEPS = [
     # Apart, as with those before it there is no room for so many pictures.
     group("sources-seen", OPENED, A_FRIEND),
     ("sources-themes", "pictures of all that together, light, dark, on white panels and over a dark photo, there with letters twice as large too", sources_themes),
-    # And the messages apart, as with the pictures before them it would take longer than a group is meant to.
-    group("messages-seen", OPENED, A_FRIEND),
+    # And the messages apart, as with the pictures before them it would take longer than a group is meant to: who has one of
+    # them is in the address book, as sources-themes had put him there.
+    group("messages-seen", OPENED, A_FRIEND, A_PERSON),
     ("messages-themes", "pictures of the text messages and of the notifications, in the same places", messages_themes),
     # With the text messages that are there from the one before: in their own group there is no room for it.
     ("limited", "where Android keeps myGlass from the messages the search says what can be done, and from there they can be allowed", messages_limited),
