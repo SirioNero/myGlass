@@ -685,15 +685,15 @@ def asked_home():
     puts its question, a person says no, and the welcome is there as it was; the second time Android offers not to ask again,
     and that is ticked: first with its Cancel, then with its other button, which says no for good once it is ticked. From
     then on Android says no by itself, at once: the welcome opens Android's page where the Home is chosen, myGlass is chosen
-    there, and back from it the welcome goes into the Home by itself. How long each answer took is what myGlass writes in
-    the log."""
+    there, and once that page has gone, by itself or with Back, the welcome goes into the Home by itself. How long each
+    answer took is what myGlass writes in the log."""
     said = adb("shell", "cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME")
     another = [package for package in re.findall(r"^\s*([\w.]+)/\S+\s*$", said, re.M) if package not in (APP, PHONE_SETTINGS[1])]
     if not another:
         raise Unseen(f"there is no other Home on the phone: {said.strip()}")
     default = lambda whose: adb("shell", f"cmd role add-role-holder android.app.role.HOME {whose} 0")
     holds = lambda: APP in adb("shell", "cmd role get-role-holders --user 0 android.app.role.HOME")
-    saved, asked, told, ways, page = settings(), 0, [], [], None
+    saved, asked, told, ways, page, stayed = settings(), 0, [], [], None, False
     try:
         default(another[0])
         if not until(lambda: not holds(), 10):
@@ -749,10 +749,14 @@ def asked_home():
         picture("first-run-ask-settings")
         if alone[1] != "no" or alone[0] >= UNASKED:
             raise Wrong(f"the page of the Home apps opened after Android said {alone[1]} in {alone[0]} ms")
-        go(lambda: tap(OWN), OWN, within=10)
+        tap(OWN)
         if not until(holds, 20):
             raise Wrong(f"myGlass was chosen on Android's page of the Home apps, and is not the Home. On the screen: {words()}")
-        touch("keyevent", "KEYCODE_BACK")
+        # The page may go by itself once a Home is chosen there; if it stays, Back leaves it.
+        time.sleep(3)
+        stayed = front() == page
+        if stayed:
+            touch("keyevent", "KEYCODE_BACK")
         if not on_screen(lambda: front() == APP and find("Cerca") and not find(WELCOME), 30):
             raise Wrong(f"back from Android's page, where myGlass is now the Home, the welcome is still there. {say_homes()}. On the screen: {words()}")
         if settings().get("welcome"):
@@ -764,7 +768,8 @@ def asked_home():
             leave(page)
     home()
     return (f"Android put its question {asked} times, and the person said no in {', '.join(map(str, told))} ms ({', '.join(ways)}); then it said no"
-            f" by itself in {alone[0]} ms (the welcome waits for {UNASKED}), and the welcome opened its page of the Home apps, of {page}")
+            f" by itself in {alone[0]} ms (the welcome waits for {UNASKED}), and the welcome opened its page of the Home apps, of {page}, which"
+            f" {'stayed once myGlass was chosen there, and was left with Back' if stayed else 'went by itself once myGlass was chosen there'}")
 
 
 def in_list():
