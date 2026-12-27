@@ -624,6 +624,7 @@
     <string name="dots_none">None</string>
     <string name="dots_dot">Dot</string>
     <string name="dots_number">Number</string>
+    <string name="dots_allow">Allow it on Android’s page: myGlass only counts them</string>
     <string name="dots_android_off">Android has its dots turned off.</string>
     <string name="dots_android_too">The dots follow Android’s settings too.</string>
     <plurals name="dots_said">
