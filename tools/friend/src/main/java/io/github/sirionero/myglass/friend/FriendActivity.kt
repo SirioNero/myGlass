@@ -1,8 +1,10 @@
 package io.github.sirionero.myglass.friend
 
 import android.app.Activity
+import android.app.SearchManager
 import android.content.Intent
 import android.os.Bundle
+import android.provider.MediaStore
 import android.view.Gravity
 import android.widget.TextView
 
@@ -44,16 +46,18 @@ class FriendActivity : Activity() {
 
     private fun take(intent: Intent, new: Boolean) {
         // As an app of messages does each time that it is opened.
-        if (new && opened == null && !hasHouse(intent.getStringExtra(LIKE)) && houseIs == null) publishChats(intent.getStringExtra(LIKE))
+        val like = intent.getStringExtra(LIKE)
+        if (new && opened == null && !hasHouse(like) && !hasPlayer(like) && houseIs == null) publishChats(like)
     }
 
     /**
-     * What it was opened for: by one of its shortcuts, as the source of a thing or a room that myGlass has found, or as the map
-     * of the phone, on a place.
+     * What it was opened for: by one of its shortcuts, as the source of a thing or a room that myGlass has found, as the map
+     * of the phone, on a place, or as a music app, to look for some words.
      */
     private val opened: String?
         get() = intent.getStringExtra(OPENS) ?: intent.getStringExtra("id")?.let { "In the house: $it" } ?: intent.getStringExtra("room")?.let { "In the room: $it" }
             ?: intent.data?.takeIf { it.scheme == "geo" }?.let { "A place: $it" }
+            ?: intent.takeIf { it.action == MediaStore.INTENT_ACTION_MEDIA_SEARCH }?.let { "Searched: ${it.getStringExtra(SearchManager.QUERY)}" }
 
     private fun say() {
         says.text = opened ?: if (letsIn) "Friend" else "Let myGlass in"
