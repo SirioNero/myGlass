@@ -2,7 +2,10 @@ package io.github.sirionero.myglass
 
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.runtime.BroadcastFrameClock
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsConfiguration
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.Gathered
@@ -10,6 +13,7 @@ import io.github.sirionero.myglass.apps.Gathering
 import io.github.sirionero.myglass.home.Opening
 import io.github.sirionero.myglass.home.Scrolled
 import io.github.sirionero.myglass.home.fitOf
+import io.github.sirionero.myglass.home.scrollsAlone
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -109,5 +113,18 @@ class OpeningTest {
         assertEquals("and is told what is left of its step at the end", 100f, scrolled.state.scrollBy(500f), 0f)
         assertEquals("and at the top", -400f, scrolled.state.scrollBy(-900f), 0f)
         assertEquals(0f, scrolled.now, 0f)
+    }
+
+    @Test
+    fun `a screen reader is told how much there is of it, and scrolls it without a finger`() {
+        val scrolled = Scrolled().apply { most = 900f }
+        val asked = SemanticsConfiguration().apply { scrollsAlone(scrolled.state, scope) }
+        assertEquals(0f to 900f, scrolled.range.value() to scrolled.range.maxValue())
+        assertFalse("the first rows are at the top", scrolled.range.reverseScrolling)
+        assertTrue(asked[SemanticsActions.ScrollBy].action!!(0f, 700f))
+        settle()
+        assertEquals("on to the rows that were out of view", 700f, scrolled.range.value(), 0f)
+        assertEquals(200f, runBlocking { asked[SemanticsActions.ScrollByOffset](Offset(0f, 700f)) }.y, 0f)
+        assertEquals("the last of them", scrolled.range.maxValue(), scrolled.range.value(), 0f)
     }
 }

@@ -47,6 +47,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.ScrollAxisRange
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.dismiss
 import androidx.compose.ui.semantics.heading
@@ -55,6 +56,7 @@ import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.verticalScrollAxisRange
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -192,7 +194,16 @@ internal class Scrolled {
         far = (before + by).coerceIn(0f, most)
         far - before
     }
+
+    /** What a screen reader has to know to ask for the rows that are out of view: without it, it goes no farther than those that are in it. */
+    val range = ScrollAxisRange({ now }, { most })
 }
+
+@Composable
+private fun Modifier.scrolls(scrolled: Scrolled): Modifier = this
+    .semantics { verticalScrollAxisRange = scrolled.range }
+    .scrollsAlone(scrolled.state)
+    .scrollable(scrolled.state, Orientation.Vertical, reverseDirection = true)
 
 /** How much there is to see of what isn't on a closed collection, when it is so [open]. */
 private fun named(open: Float) = ((open - Motion.NAMES_FROM) / (1f - Motion.NAMES_FROM)).coerceIn(0f, 1f)
@@ -260,7 +271,7 @@ internal fun OpenCollection(opening: Opening, hands: Hands, iconSize: Dp, field:
                     .size(with(density) { opened.view.size.toDpSize() })
                     // At rest what is out of view is cut, and not touched either: the rows under it would be over the list.
                     .graphicsLayer { clip = opening.wanted && opening.open >= 1f }
-                    .then(if (opening.wanted && scrolled.most > 0f) Modifier.scrollable(scrolled.state, Orientation.Vertical, reverseDirection = true) else Modifier),
+                    .then(if (opening.wanted && scrolled.most > 0f) Modifier.scrolls(scrolled) else Modifier),
             ) {
                 CompositionLocalProvider(LocalUnder provides Under.Glass) {
                     shelf.apps.forEachIndexed { index, app ->
