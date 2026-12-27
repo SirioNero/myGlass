@@ -95,7 +95,7 @@ class PhoneCalendar(private val context: Context) {
 
     /**
      * Each time that something changes in the calendar, for as long as it is collected: that something did, and nothing of what.
-     * Nothing at all if Android does not allow it when that begins: whoever collects begins again once it does.
+     * If Android does not allow it when that begins it ends at once, and whoever collects begins again once it does.
      */
     val changes: Flow<Unit>
         get() = callbackFlow {
@@ -105,6 +105,7 @@ class PhoneCalendar(private val context: Context) {
                 }
             }
             val watching = allowed && runCatching { context.contentResolver.registerContentObserver(CalendarContract.CONTENT_URI, true, watch) }.isSuccess
+            if (!watching) close()
             awaitClose { if (watching) context.contentResolver.unregisterContentObserver(watch) }
         }.conflate()
 

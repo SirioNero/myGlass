@@ -60,6 +60,7 @@ private val switches = listOf(
     Triple(Group.Chats, R.string.find_chats, R.string.search_chats_detail),
     Triple(Group.Pages, R.string.find_pages, R.string.search_pages_detail),
     Triple(Group.People, R.string.find_people, R.string.search_people_detail),
+    Triple(Group.Events, R.string.find_events, R.string.search_events_detail),
     Triple(Group.House, R.string.find_house, R.string.search_house_detail),
     Triple(Group.Music, R.string.find_music, R.string.search_music_detail),
     Triple(Group.Sms, R.string.find_sms, R.string.search_sms_detail),

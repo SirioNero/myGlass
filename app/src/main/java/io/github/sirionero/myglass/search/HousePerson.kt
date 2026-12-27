@@ -117,7 +117,7 @@ private fun Where(line: WhereLine) {
 
 /** The arrow at the end of the row of somebody: as the other buttons of the rows, apart from the row for who has the screen read. */
 @Composable
-private fun WayButton(says: String, run: () -> Unit) {
+internal fun WayButton(says: String, run: () -> Unit) {
     val theme = LocalTheme.current
     Box(
         Modifier

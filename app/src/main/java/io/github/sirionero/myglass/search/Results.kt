@@ -174,7 +174,7 @@ fun SearchResults(
     val icons = now.firstOrNull { it.group == Group.Apps }?.rows.orEmpty().take(APP_ROWS * cols)
     val pane = pieces(now.filter { it.group != Group.Apps }, under, offers(tail.of) { sources.offers(it) })
     val shown = (now + under.all).map { it.group }
-    fun few(group: Group) = shown.few(group, together = now.size + under.first.size)
+    fun few(section: Section<Found>) = shown.few(section.group, together = now.size + under.first.size, coming = section.rows.count { it is Found.Event && it.coming })
     val first = (pane.firstOrNull() as? Piece.Rows)?.section?.group
     val before = remember { Shown(typed, first) }
     SideEffect {
@@ -194,7 +194,7 @@ fun SearchResults(
     fun lit(one: Found) = searching.lights(one, one == best)
 
     // Whether there are more of its rows, for who asks for them.
-    fun others(section: Section<Found>) = section.group != Group.Stores && section.group !in all && section.rows.size > few(section.group)
+    fun others(section: Section<Found>) = section.group != Group.Stores && section.group !in all && section.rows.size > few(section)
     val rows: LazyListScope.() -> Unit = {
         for ((at, piece) in pane.withIndex()) if (piece is Piece.Rows) item(key = piece.section.group, contentType = "group") {
             val section = piece.section
@@ -214,11 +214,12 @@ fun SearchResults(
             val below = if (at == pane.lastIndex && !others(section) && section.rows.lastOrNull() is Found.Board) 8.dp else 0.dp
             Column((if (slow) Modifier.animateItem(tween(160), null, null) else Modifier).padding(top = over, bottom = below)) {
                 val more = others(section)
-                val some = if (more) section.rows.take(few(section.group)) else section.rows
+                val some = if (more) section.rows.take(few(section)) else section.rows
                 if (section.group == Group.House) {
                     HouseHeading(searching, some.flatMap { it.houseIds }, Modifier.padding(start = ROW_SIDE, end = ROW_SIDE, bottom = 8.dp))
                 } else if (title != null) {
-                    Heading(section.group, title, home)
+                    // The events of a day that was typed are under its name.
+                    Heading(section.group, dayOf(section)?.let { dayTitle(it) } ?: stringResource(title), home)
                 }
                 for ((number, one) in some.withIndex()) key(one.id) {
                     // Under the board of a room what else was found is further down, and not one more of its rows.
@@ -327,10 +328,10 @@ private fun OnWallpaper(title: String, rows: List<Found>, cols: Int, best: Found
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Heading(group: Group, title: Int, home: Store?) =
+private fun Heading(group: Group, title: String, home: Store?) =
     FlowRow(Modifier.fillMaxWidth().padding(start = ROW_SIDE, end = ROW_SIDE, bottom = 8.dp), Arrangement.SpaceBetween) {
         val soft = LocalTheme.current.soft
-        Say(stringResource(title), Type.Small.copy(fontWeight = FontWeight.Medium), soft, Modifier.padding(end = 10.dp).semantics { heading() }, lines = 2)
+        Say(title, Type.Small.copy(fontWeight = FontWeight.Medium), soft, Modifier.padding(end = 10.dp).semantics { heading() }, lines = 2)
         if (group == Group.Downloads) {
             val store = home?.name ?: "f-droid.org"
             val opens = stringResource(R.string.find_opens, store)
@@ -359,6 +360,7 @@ private val Group.title: Int
         Group.Chats -> R.string.find_chats
         Group.Pages -> R.string.find_pages
         Group.People -> R.string.find_people
+        Group.Events -> R.string.find_events
         Group.House -> R.string.find_house
         Group.Music -> R.string.find_music
         Group.Sms -> R.string.find_sms
@@ -427,6 +429,8 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
                 },
             ) { ContactFace(search.people, person) }
         }
+        is Found.Event -> if (one.card) EventCard(searching, one, best) else EventRow(searching, one, best)
+        is Found.Free -> FreeDay()
         is Found.Text -> MessageRow(searching, one, best, one.sms.said, stringResource(R.string.find_open_chat)) {
             one.sms.person?.let { ContactFace(search.people, it) } ?: Initials(one.sms.said.who, Mark.Write)
         }
@@ -622,6 +626,7 @@ private fun Offer(group: Group, sources: Sources, help: () -> Unit) = Row(Modifi
         Group.House -> Mark.House to R.string.find_also_house
         Group.Sms -> Mark.Write to R.string.find_also_sms
         Group.Notices -> Mark.Bell to R.string.find_also_notices
+        Group.Events -> Mark.Calendar to R.string.find_also_events
         // The music comes with the files, as long as nobody has said anything of it.
         Group.Files -> Mark.Folder to if (Group.Music.name !in sources.choices.groups) R.string.find_also_files else R.string.find_also_only_files
         else -> Mark.Person to R.string.find_also_people

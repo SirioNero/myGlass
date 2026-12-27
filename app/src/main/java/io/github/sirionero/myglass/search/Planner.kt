@@ -1,0 +1,75 @@
+package io.github.sirionero.myglass.search
+
+import io.github.sirionero.myglass.events.DAY
+import io.github.sirionero.myglass.events.Event
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
+
+/** How far back and ahead the search looks among the events: a year. */
+internal const val YEAR = 365 * DAY
+
+/** A moment after the calendar says that it changed: an app that writes an event writes it in more steps. */
+private const val SETTLES = 1_000L
+
+/**
+ * The events of the search, as the contacts are: read when somebody begins to type and the source is on, kept in the memory for
+ * the letters after that, never on disk, and let go a minute after the search ([Memory]). While they are kept, what changes in the
+ * calendar is read again, and then whoever typed is told ([changed]), so that what is shown is what is there.
+ *
+ * [read] reads them from [from] to [to] (null when that can't be done), and [changes] says when the calendar changes. As long as
+ * the source is off neither is ever called, not even when myGlass starts.
+ */
+internal class Planner(
+    private val scope: CoroutineScope,
+    private val read: (from: Long, to: Long) -> List<Event>?,
+    private val changes: () -> Flow<Unit>,
+    private val clock: () -> Long = System::currentTimeMillis,
+    private val changed: () -> Unit,
+) : Memory {
+    private val shelf = Shelf(scope, { Any() }, Diary(emptyList())) {
+        val now = clock()
+        Diary(read(now - YEAR, now + YEAR).orEmpty())
+    }
+    private var watching: Job? = null
+
+    override val there: Boolean get() = shelf.there
+
+    override fun refresh() {
+        shelf.refresh()
+        watch()
+    }
+
+    override fun drop() {
+        unwatch()
+        shelf.drop()
+    }
+
+    override fun turn(on: Boolean) {
+        if (!on) unwatch()
+        shelf.turn(on)
+    }
+
+    /** The events, as soon as they are read. */
+    suspend fun now(): Diary = shelf.now()
+
+    @Synchronized
+    private fun watch() {
+        if (watching?.isActive == true) return
+        watching = scope.launch {
+            changes().collect {
+                delay(SETTLES)
+                shelf.fresh()
+                changed()
+            }
+        }
+    }
+
+    @Synchronized
+    private fun unwatch() {
+        watching?.cancel()
+        watching = null
+    }
+}
