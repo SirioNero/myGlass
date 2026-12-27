@@ -11,6 +11,7 @@ import io.github.sirionero.myglass.home.Columns
 import io.github.sirionero.myglass.home.Folder
 import io.github.sirionero.myglass.home.Grid
 import io.github.sirionero.myglass.home.ICON_SIZES
+import io.github.sirionero.myglass.home.LITTLE
 import io.github.sirionero.myglass.home.Lettering
 import io.github.sirionero.myglass.home.MENU_APART
 import io.github.sirionero.myglass.home.MENU_WIDE
@@ -25,9 +26,13 @@ import io.github.sirionero.myglass.home.docked
 import io.github.sirionero.myglass.home.drawn
 import io.github.sirionero.myglass.home.fit
 import io.github.sirionero.myglass.home.largest
+import io.github.sirionero.myglass.home.openedOf
+import io.github.sirionero.myglass.home.scaled
 import io.github.sirionero.myglass.home.seen
+import io.github.sirionero.myglass.home.sides
 import io.github.sirionero.myglass.home.span
 import io.github.sirionero.myglass.home.under
+import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.widget.WidgetSpec
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -268,6 +273,160 @@ class BesideTest {
             val seen = grid.seen(tile, cells, named)
             assertTrue("$drawn is not in $seen", abs(drawn.left - seen.left) <= 1f && abs(drawn.top - seen.top) <= 1f && abs(drawn.right - seen.right) <= 1f)
         }
+    }
+
+    /** So many pixels in a dp, as on the phone of the pictures. */
+    private val px = 2.625f
+
+    /** Screens, in dp, wide by high: a narrow phone, a usual one, the one of the pictures, that one on its side, and a tablet on its side. */
+    private val screens = listOf(320f to 640f, 360f to 780f, width to high, high to width, 1280f to 800f)
+
+    /** Letters as large as a phone can have them, from small to twice the usual. */
+    private val letterings = listOf(0.85f, 1f, 1.15f, 1.3f, 1.5f, 1.75f, 2f)
+
+    /** The Home of a [shape] on a screen [wide] by [tall] dp, in pixels, with icons of this [size] and names [times] as large. */
+    private fun pixels(shape: Shape, wide: Float, tall: Float, size: Float = 1f, times: Float = 1f): Grid {
+        val name = 12f * times * NAME_HIGH
+        val most = largest(wide, tall, status, navigation, shape, name).size
+        val fit = fit(wide, tall, status, navigation, shape, minOf(size, most), name)
+        return Grid(PAGE_SIDE * px, fit.top * px, fit.cellW * px, fit.cellH * px, fit.dockTop * px, fit.dockH * px, fit.icon * px, CELL_ROOM * px, shape.cols, fit.dockW * px, (NAME_GAP + name) * px)
+    }
+
+    private val Rect.across: ClosedFloatingPointRange<Float> get() = left..right
+    private val ClosedFloatingPointRange<Float>.middle: Float get() = (start + endInclusive) / 2
+    private val ClosedFloatingPointRange<Float>.inDp: String get() = "${(start / px * 10).roundToInt() / 10f}..${(endInclusive / px * 10).roundToInt() / 10f} dp"
+
+    /** Less than so many dp apart, two sides are read as one that is broken: twice what there is between a menu and what it is of. */
+    private val little = 24f
+
+    /**
+     * The menu of what is [seen] there, on [columns] of a screen [wide] px wide, with letters so large: it is in the margins, and
+     * it and what it is of are read as one thing, a side of one on a side of the other, or the one in the middle of the other,
+     * wherever there is room for that; and never a little apart. An icon has it as wide as before, a [pane] as wide as itself if
+     * it is as wide as the words want.
+     */
+    private fun assertMenu(which: String, columns: Columns, seen: ClosedFloatingPointRange<Float>, wide: Float, letters: Float, pane: Boolean, rtl: Boolean) {
+        val least = MENU_WIDE * letters * px
+        val margins = PAGE_SIDE * px..wide - PAGE_SIDE * px
+        val sides = columns.sides(seen, least, pane, margins, LITTLE * px, rtl)
+        val before = columns.span(seen.middle, least, rtl)
+        val now = before.wide
+        val narrowest = minOf(least, now)
+        val what = "$which: the menu ${sides.inDp} and what it is of ${seen.inDp}"
+        assertTrue("$what: out of the margins", sides.start >= minOf(margins.start, seen.start) - 0.5f && sides.endInclusive <= maxOf(margins.endInclusive, seen.endInclusive) + 0.5f)
+        val left = abs(sides.start - seen.start)
+        val right = abs(sides.endInclusive - seen.endInclusive)
+        val apart = abs(sides.middle - seen.middle)
+        for (side in listOf(left, right)) assertTrue("$what: ${side / px} dp apart", side < 0.5f || side > little * px)
+        // Where there is room for it, as wide as its words want, in the middle of what it is of or from one of its sides.
+        val room = 2 * minOf(seen.middle - margins.start, margins.endInclusive - seen.middle) >= narrowest - 0.5f ||
+            seen.start + narrowest <= margins.endInclusive + 0.5f || seen.endInclusive - narrowest >= margins.start - 0.5f
+        if (room) assertTrue("$what: not one thing", minOf(left, right, apart) < 0.5f)
+        val whole = pane && seen.wide >= least - 0.5f
+        when {
+            whole -> assertEquals("$which: the sides of what it is of", seen, sides)
+            // A pane a little narrower than the words want, rather than a side a little past it.
+            pane && left < 0.5f && right < 0.5f -> assertTrue("$what: ${seen.wide / px} dp", now - seen.wide <= 2 * little * px)
+            room -> assertTrue("$what: ${sides.wide / px} dp is less than the words want, ${narrowest / px}", sides.wide >= narrowest - 0.5f)
+            // As before, over all of its columns, but for the side that is on that of what it is of.
+            else -> assertTrue("$what: before it was ${before.inDp}", sides.wide >= now - little * px && sides.wide <= now + 0.5f)
+        }
+        if (!pane) assertTrue("$what: wider than before, ${now / px} dp", sides.wide <= now + 0.5f)
+    }
+
+    @Test
+    fun `the menu of an icon has it in its middle, or a side on its side, on a page, in the dock and in a folder`() {
+        for ((wide, tall) in screens) for (cols in Shape.COLS) for (size in listOf(ICON_SIZES.start, 1f, ICON_SIZES.endInclusive)) for (letters in letterings) for (rtl in listOf(false, true)) {
+            val shape = Shape(cols, 6, cols)
+            val grid = pixels(shape, wide, tall, size, letters)
+            val page = Columns(grid.left, grid.cellW, grid.cols)
+            val which = "$cols columns on $wide by $tall, icons $size, letters $letters, rtl $rtl"
+            for (col in 0 until cols) {
+                val tile = app(1, col)
+                assertMenu("$which, column $col", page, grid.drawn(tile, grid.cells(tile), named = true).scaled(Motion.HELD).across, wide * px, letters, pane = false, rtl)
+            }
+            for (dock in Shape.DOCK) for (count in 1..dock) for (index in 0 until count) {
+                val there = pixels(Shape(cols, 6, dock), wide, tall, size, letters)
+                val picture = there.drawn(app(0), there.docked(index, count), named = false)
+                assertMenu("$which, place $index of $count in a dock of $dock", page, picture.scaled(Motion.HELD).across, wide * px, letters, pane = false, rtl)
+            }
+            val free = Rect(0f, status * px, wide * px, (tall - navigation) * px)
+            val opened = grid.openedOf(9, free, (56f + 16f * 0.7275f) * px, 28f * px, 8f * px)
+            val panel = Columns(opened.view.left, opened.cell.width, ABREAST, most = grid.cellW * grid.cols)
+            for (place in 0 until ABREAST) {
+                val cell = Rect(opened.panel.topLeft + Offset(opened.edge, opened.title) + opened.corner(place), opened.cell)
+                assertMenu("$which, place $place of an open folder", panel, grid.drawn(app(0), cell, named = true).scaled(Motion.HELD).across, wide * px, letters, pane = false, rtl)
+            }
+        }
+    }
+
+    @Test
+    fun `wherever an icon is, on a collection, in the list or in the private space, its menu is with it`() {
+        for ((wide, tall) in screens) for (cols in Shape.COLS) for (letters in letterings) for (rtl in listOf(false, true)) {
+            val grid = pixels(Shape(cols, 6, cols), wide, tall, times = letters)
+            val page = Columns(grid.left, grid.cellW, grid.cols)
+            val copy = grid.icon * Motion.HELD
+            // From a little out of the margin, as on a collection, which is as wide as the field, to as much out of the other.
+            var at = (PAGE_SIDE - 8f) * px
+            while (at + copy <= (wide - PAGE_SIDE + 8f) * px) {
+                assertMenu("$cols columns on $wide by $tall, letters $letters, rtl $rtl, at ${at / px} dp", page, at..at + copy, wide * px, letters, pane = false, rtl)
+                at += px
+            }
+        }
+    }
+
+    @Test
+    fun `the menu of a widget or a large folder has its sides, or begins at the one nearer to an edge of the screen`() {
+        for ((wide, tall) in screens) for (cols in Shape.COLS) for (letters in letterings) for (rtl in listOf(false, true)) {
+            val grid = pixels(Shape(cols, 6, cols), wide, tall, times = letters)
+            val page = Columns(grid.left, grid.cellW, grid.cols)
+            val which = "$cols columns on $wide by $tall, letters $letters, rtl $rtl"
+            for (w in 1..cols) for (col in 0..cols - w) {
+                // Of myGlass, on a pane or bare, or of another app: the menu is beside its place, which the slab has a hole for.
+                for (tile in listOf(Tile("w", widget = WidgetSpec(w = w, h = 2), col = col, row = 1, w = w, h = 2), Tile("g", guest = Guest(7, "x/.W"), col = col, row = 1, w = w, h = 2))) {
+                    assertMenu("$which, ${tile.id} $w wide from column $col", page, grid.drawn(tile, grid.cells(tile), named = true).across, wide * px, letters, pane = true, rtl)
+                }
+            }
+            for (col in 0..cols - 2) for (named in listOf(true, false)) {
+                val large = Tile("f", folder = Folder(listOf("x/x#0", "y/y#0")), col = col, row = 1, w = 2, h = 2)
+                val copy = grid.drawn(large, grid.cells(large), named).scaled(Motion.HELD)
+                assertMenu("$which, a large folder from column $col, named $named", page, copy.across, wide * px, letters, pane = true, rtl)
+            }
+        }
+    }
+
+    @Test
+    fun `where the menus missed what they were of by a little, they have its sides`() {
+        val grid = pixels(Shape(), width, high)
+        val page = Columns(grid.left, grid.cellW, grid.cols)
+        val margins = PAGE_SIDE * px..(width - PAGE_SIDE) * px
+        val least = MENU_WIDE * px
+        // Under a battery of two by two, bare on a dark photo: the menu began 7 dp before it.
+        val battery = Tile("w", widget = WidgetSpec(w = 2, h = 2), col = 0, row = 2, w = 2, h = 2)
+        val place = grid.drawn(battery, grid.cells(battery), named = true).across
+        assertEquals(7f, (place.start - page.span(place.middle, least).start) / px, 0.5f)
+        val under = page.sides(place, least, pane = true, margins, LITTLE * px)
+        assertEquals(place.start, under.start, 0f)
+        assertEquals("as wide as before", page.span(place.middle, least).wide, under.wide, 0.01f)
+        // Over the first icon of a row, 13 dp before its copy.
+        val first = grid.drawn(app(3, 0), grid.cells(app(3, 0)), named = true).scaled(Motion.HELD).across
+        assertEquals(13f, (first.start - page.span(first.middle, least).start) / px, 1f)
+        assertEquals(first.start, page.sides(first, least, pane = false, margins, LITTLE * px).start, 0f)
+        // The second has it in its middle, the third too, and the last ends where it does.
+        for (col in 1..2) {
+            val copy = grid.drawn(app(3, col), grid.cells(app(3, col)), named = true).scaled(Motion.HELD).across
+            assertEquals("column $col", copy.middle, page.sides(copy, least, pane = false, margins, LITTLE * px).middle, 0.01f)
+        }
+        val last = grid.drawn(app(3, 3), grid.cells(app(3, 3)), named = true).scaled(Motion.HELD).across
+        assertEquals(last.endInclusive, page.sides(last, least, pane = false, margins, LITTLE * px).endInclusive, 0f)
+        // A widget as wide as three columns: the menu, which was as wide as them, has its sides.
+        val wide = Tile("w", widget = WidgetSpec(w = 3, h = 2), col = 1, row = 2, w = 3, h = 2)
+        val pane = grid.drawn(wide, grid.cells(wide), named = true).across
+        assertEquals(pane, page.sides(pane, least, pane = true, margins, LITTLE * px))
+        // In the middle of a page of four columns, one of two has the menu in its middle; in either language.
+        val middle = Tile("w", widget = WidgetSpec(w = 2, h = 2), col = 1, row = 2, w = 2, h = 2)
+        val centred = grid.drawn(middle, grid.cells(middle), named = true).across
+        for (rtl in listOf(false, true)) assertEquals(centred.middle, page.sides(centred, least, pane = true, margins, LITTLE * px, rtl).middle, 0.01f)
     }
 
     @Test

@@ -300,7 +300,7 @@ fun MenuOf(
     choices,
     screen,
     hands.takeIf { carries },
-    Around(floor, hands.columns(menu), menu.picture.takeIf { menu.tile?.isWidget == true }, cornersOf(menu, state)),
+    Around(floor, hands.columns(menu), menu.picture.takeIf { menu.tile?.isWidget == true }, cornersOf(menu, state), large = menu.tile?.large == true),
     menu.growth,
     lifted(menu, hands),
     stir = { state.stirs++ },
@@ -311,10 +311,13 @@ fun MenuOf(
 private val Theme.dimmed: Color get() = Color.Black.copy(alpha = if (look.dark || !wallpaperIsLight) 0.34f else 0.20f)
 
 /**
- * What a menu of the Home keeps to: the [floor] that it doesn't lie across, the [columns] on whose lines it has its sides, and
- * the place of a [widget] that it is of, where the slab has a hole, but for the [corners] of its pane.
+ * What a menu of the Home keeps to: the [floor] that it doesn't lie across, the [columns] that say how wide it is, and the
+ * place of a [widget] that it is of, where the slab has a hole, but for the [corners] of its pane. That, and a [large] folder,
+ * are [paned]: the menu has their sides, where it can.
  */
-private class Around(val floor: Float?, val columns: Columns, val widget: Rect?, val corners: List<Path> = emptyList())
+private class Around(val floor: Float?, val columns: Columns, val widget: Rect?, val corners: List<Path> = emptyList(), val large: Boolean = false) {
+    val paned: Boolean get() = widget != null || large
+}
 
 /**
  * Where the slab covers the corners of the hole of a widget that is on a pane: the shadow of that, there in the square of the
@@ -619,8 +622,18 @@ private fun MenuCard(
     val gap = with(density) { 10.dp.toPx() }
     val apart = with(density) { MENU_APART.dp.toPx() }
     val rtl = LocalConfiguration.current.layoutDirection == View.LAYOUT_DIRECTION_RTL
-    // Wider for larger letters, as far as there are columns, or screen.
-    val sides = around?.columns?.span(anchor.center.x, with(density) { (MENU_WIDE * fontScale).dp.toPx() }, rtl) ?: run {
+    // What is seen of it by now: the copy that is lifted, once that is as large as it gets, and not its name, which is under the
+    // slab. A widget is seen as it is, in the hole that the slab has for it.
+    val held = around?.widget ?: lifted?.picture?.scaled(Motion.HELD) ?: anchor
+    // Wider for larger letters, as far as there are columns, or screen; and on the sides of what it is of, or around its middle.
+    val sides = around?.columns?.sides(
+        held.left..held.right,
+        with(density) { (MENU_WIDE * fontScale).dp.toPx() },
+        pane = around.paned,
+        with(density) { PAGE_SIDE.dp.toPx() }.let { it..screen.width - it },
+        with(density) { LITTLE.dp.toPx() },
+        rtl,
+    ) ?: run {
         val wide = with(density) { (WIDE * fontScale).coerceAtMost(WIDEST).toPx() }.coerceAtMost(screen.width - gap * 2.8f)
         val left = when {
             from == null -> (anchor.center.x - wide / 2).coerceIn(gap * 1.4f, (screen.width - wide - gap * 1.4f).coerceAtLeast(gap * 1.4f))
@@ -631,9 +644,8 @@ private fun MenuCard(
     }
     val x = sides.start.roundToInt()
     val width = sides.endInclusive.roundToInt() - x
-    // Beside what is seen of it by now: the copy that is lifted, once that is as large as it gets, and not its name, which is
-    // under the slab. A widget is seen as it is.
-    val near = (lifted?.picture?.scaled(Motion.HELD) ?: anchor).inflate(with(density) { (SEEN_APART - MENU_APART).dp.toPx() })
+    // Beside that.
+    val near = held.inflate(with(density) { (SEEN_APART - MENU_APART).dp.toPx() })
     val side = remember(anchor) { Side() }
     val beside = besideWords()
     val frost = frostOf(theme)
