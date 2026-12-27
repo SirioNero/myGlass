@@ -623,15 +623,15 @@ private fun DrawScope.drawGrid(ink: Color) {
     }
 }
 
-/** The apps in collections: two columns of three slabs of 34 dp, each with four apps on it. */
+/** The apps in collections: two columns of three slabs of 30 dp, each with four apps on it, as far from the edge as those of the grid. */
 private fun DrawScope.drawCollections(ink: Color) {
     for (row in 0 until 3) for (col in 0 until 2) {
-        val x = 11f + col * 40f
-        val y = 7f + row * 40f
-        drawRoundRect(ink.copy(alpha = SLAB_INK), Offset(x.dp.toPx(), y.dp.toPx()), Size(34.dp.toPx(), 34.dp.toPx()), CornerRadius(10.dp.toPx()))
+        val x = 14f + col * 38f
+        val y = 11f + row * 38f
+        drawRoundRect(ink.copy(alpha = SLAB_INK), Offset(x.dp.toPx(), y.dp.toPx()), Size(30.dp.toPx(), 30.dp.toPx()), CornerRadius(9.dp.toPx()))
         for (app in 0 until 4) {
-            val at = Offset((x + 4f + app % 2 * 15f).dp.toPx(), (y + 4f + app / 2 * 15f).dp.toPx())
-            drawRoundRect(ink.copy(alpha = APP_INK), at, Size(11.dp.toPx(), 11.dp.toPx()), CornerRadius(3.dp.toPx()))
+            val at = Offset((x + 3f + app % 2 * 14f).dp.toPx(), (y + 3f + app / 2 * 14f).dp.toPx())
+            drawRoundRect(ink.copy(alpha = APP_INK), at, Size(10.dp.toPx(), 10.dp.toPx()), CornerRadius(3.dp.toPx()))
         }
     }
 }
