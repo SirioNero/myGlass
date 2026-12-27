@@ -187,6 +187,13 @@ internal fun RoomSays.words(numbers: Numbers, text: (Int) -> String, plural: (In
 /** What is between two things that are said on one line. */
 internal const val BETWEEN = " · "
 
+/**
+ * Whether what is said in parts, each as wide as it [wants] with what is between it and the one before, is on one line so
+ * [wide]. Where it is not, and there is room for more lines, each part has one of its own: so none of them is cut, and no line
+ * ends with what was between two of them.
+ */
+internal fun oneLine(wants: List<Int>, wide: Int): Boolean = wants.sum() <= wide
+
 /** What the row of a thing says under its name: [where] it is, if that is known and is not all there is to say, and the [rest]. */
 internal class Line(val where: String?, val rest: String) {
     override fun toString() = listOfNotNull(where, rest).joinToString(BETWEEN)
