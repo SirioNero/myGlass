@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass.home
 
+import android.os.SystemClock
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -30,6 +32,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -72,6 +76,11 @@ import io.github.sirionero.myglass.ui.fades
 import io.github.sirionero.myglass.ui.finger
 import io.github.sirionero.myglass.ui.press
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.launch
 
 /** What the private space is kept by in the list: no key of an app has a space in it. */
@@ -116,6 +125,42 @@ private const val NO_ANSWER = 15_000L
 private val NARROW = 300.dp
 
 /**
+ * The private space is asked for in the list, and before it opens it Android asks for the lock of the phone: over the Home, or on
+ * a page of its own, as the first time after the phone was turned on. That page stops the Home, which takes the list away with
+ * whatever stops it; but not then: who gives the lock finds the list as it was, with the space in it.
+ */
+internal class Unlocking(private val clock: () -> Long = SystemClock::uptimeMillis) {
+    private var asked: Long? = null
+    private var left: Int? = null
+
+    /** A finger has asked for it. */
+    fun asks() {
+        asked = clock()
+    }
+
+    /**
+     * The Home is stopped, after so many [presses] of its button: whether the list stays. Not if the space is no longer [closed],
+     * or long after it was asked for: then it is something else that has come.
+     */
+    fun stays(closed: Boolean, presses: Int): Boolean {
+        val stays = closed && asked?.let { clock() - it < NO_ANSWER } == true
+        left = presses.takeIf { stays }
+        return stays
+    }
+
+    /** The Home is in front again, after so many [presses]: whether a list that has stayed goes, as for whom comes back with that button. */
+    fun goes(presses: Int): Boolean {
+        val goes = left != null && left != presses
+        asked = null
+        left = null
+        return goes
+    }
+}
+
+/** What the row of the private space tells the Home that it is in. */
+internal val LocalUnlocking = staticCompositionLocalOf { Unlocking() }
+
+/**
  * The private space at the end of the list of the apps, after all the others: a glass of the Home, as wide as the field, with
  * its name and what can be done with it. Closed it is a row, whose button asks Android to open it; open, its apps are in it,
  * in the columns of those over it ([cols], [gap] between the rows), each as [app] shows one of them. Nothing at all where
@@ -125,6 +170,25 @@ private val NARROW = 300.dp
 internal fun LazyGridScope.privateSpace(space: PrivateSpace, cols: Int, gap: Dp, past: Dp = WIDER, app: @Composable (AppEntry) -> Unit) {
     if (space == PrivateSpace.None || space is PrivateSpace.Closed && space.hidden) return
     item(SPACE, span = { GridItemSpan(maxLineSpan) }, contentType = SPACE) { SpaceGlass(space, cols, gap, past, app) }
+}
+
+/**
+ * Opened from its row, at the end of the [list], the private space grows under the edge of the screen: while the list is
+ * [there] it goes on with it, until all of the space is in sight, or its first rows if they are more than that.
+ */
+@Composable
+internal fun GoesOnWithSpace(list: LazyGridState, there: () -> Boolean) {
+    val space = LocalContext.current.myGlass.apps.privateSpace
+    val seen by rememberUpdatedState(there)
+    LaunchedEffect(space, list) {
+        val last = { list.layoutInfo.totalItemsCount - 1 }
+        // How high it is, as the last thing on the screen: at each of its steps, and no more once a finger has the list, or it goes.
+        val high = { list.layoutInfo.visibleItemsInfo.lastOrNull()?.takeIf { seen() && !list.isScrollInProgress && it.index == last() }?.size?.height }
+        space.map { it is PrivateSpace.Open }.distinctUntilChanged().drop(1).collectLatest { open ->
+            // Only asked for: a scroll would have to be waited for, and a finger could end it.
+            if (open) snapshotFlow(high).takeWhile { it != null }.collect { list.requestScrollToItem(last()) }
+        }
+    }
 }
 
 /** The apps of a space that is open, or is closing: not a state, as nobody is to be told when they go. */
@@ -171,6 +235,7 @@ private fun SpaceGlass(space: PrivateSpace, cols: Int, gap: Dp, past: Dp, app: @
 private fun SpaceRow(space: PrivateSpace) {
     val context = LocalContext.current
     val apps = context.myGlass.apps
+    val unlocking = LocalUnlocking.current
     val theme = LocalTheme.current
     val open = space as? PrivateSpace.Open
     val opening by rememberUpdatedState((space as? PrivateSpace.Closed)?.opening == true)
@@ -208,6 +273,7 @@ private fun SpaceRow(space: PrivateSpace) {
                 Pill(stringResource(R.string.private_space_open), stringResource(R.string.private_space_open_said), waits) {
                     if (!waits) {
                         waits = true
+                        unlocking.asks()
                         scope.launch { if (!apps.openSpace()) waits = false }
                     }
                 }
