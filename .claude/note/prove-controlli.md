@@ -498,10 +498,12 @@
     dopo, e con Android 17 sempre, sopra la Home (`space-pin-again.png`). Il PIN lo scrivono i tasti di una tastiera
     attaccata (`input text`), e a chi ne usa una Android dà il cursore al campo dell'elenco: lì la A–Z viene con lui, e
     Indietro la porta via. Un dito sullo schermo non lo fa, ma dove sono i suoi tasti non si vede: una foto di chi chiede il
-    blocco viene nera. Che lo spazio venga in vista da sé lo guarda `space-collections`, senza PIN. Poi lo stesso PIN chiesto
-    dalla sua riga in fondo alla A–Z (`space-pin-letters`: l'elenco resta dalla A alla Z, con l'orologio dello spazio in vista
-    sotto il suo nome) e dalla riga che il suo nome trova nella ricerca (`space-pin-search`: la ricerca resta con le sue parole,
-    che trovano l'orologio).
+    blocco viene nera. Che lo spazio venga in vista da sé lo guarda `space-collections`, senza PIN. Poi lo spazio chiesto dalla
+    sua riga in fondo alla A–Z (`space-pin-letters`): prima senza PIN, e l'elenco va con lui finché l'orologio è in vista sotto
+    il suo nome (`space-letters-opened.png`); poi col PIN, e scritto quello l'elenco è ancora dalla A alla Z, con lo spazio
+    aperto in fondo (`space-pin-letters-opened.png`: la tastiera dello schermo, venuta col cursore, la manda via un dito, come
+    a chi guarda l'elenco). E chiesto dalla riga che il suo nome trova nella ricerca (`space-pin-search`: la ricerca resta con
+    le sue parole, che trovano l'orologio).
   - `collections`, l'elenco in raccolte (con le app dell'emulatore): `collections-off` (su un telefono nuovo «Raggruppa in
     raccolte» è spento, nel blocco «Elenco delle app», e l'elenco è com'era), `collections-on` (acceso si salva, e con le
     quattro app più aperte l'elenco è in raccolte: «Più usate» per prima con quattro app, Telefono, Messaggi e Contatti in
@@ -585,9 +587,12 @@
       del telefono, quattro di loro in una cartella, le ultime due nel dock, anche lì accanto alle loro. Foto sotto Chiaro,
       Scuro, Chiaro sopra la foto scura e con le icone di vetro: la Home, la cartella aperta (non sopra la foto), l'elenco, e
       sotto Chiaro e col vetro la ricerca (`apps-work-<aspetto>-*.png`);
-      poi con le raccolte e dalla A alla Z (`apps-work-collections.png`, `apps-work-a-to-z.png`). Nei loro colori ogni copia
-      ha il disco bianco del segno di Android in basso a destra, dentro la forma (`unsigned` ne guarda un anello); a chi ha lo
-      schermo letto le copie dicono anche il profilo, come Android (`getUserBadgedLabel`), e le app del telefono il nome solo.
+      poi con le raccolte e dalla A alla Z (`apps-work-collections.png`, `apps-work-a-to-z.png`). Sotto ogni aspetto ogni
+      copia ha il segno di Android in basso a destra, dentro la forma: `unsigned` guarda nel suo mezzo la valigetta, di un
+      colore solo, che l'app del telefono accanto lì non ha (il disco bianco attorno è un filo, troppo sottile da cercare). A
+      chi ha lo schermo letto le copie dicono anche il profilo, come Android (`getUserBadgedLabel`: «Aegis lavoro»), e le app
+      del telefono il nome solo: uiautomator dà alla casella di un'icona anche un nodo senza parole, e si leggono tutti.
+      Il gruppo dura poco più di 4 minuti con Android 15 (27 dicembre 2026).
 
     Il 26 dicembre 2026 `apps` e `apps-menus` duravano da 10 a 11 minuti e mezzo, `apps-offers` 7 al più, `apps-sizes` da 14
     a 18 e `apps-widgets` da 17 a 19, con Android 15 a un minuto dai 20 di `LIMIT`: due passano i 12 di `ROOM`, e la corsa lo
