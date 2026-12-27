@@ -269,8 +269,8 @@ internal fun HouseCapsule(
     val wide = remember(measurer, density) { with(density) { measurer.measure(percent(LEVEL_RANGE.last), NUMBER).size.width.toDp() } }
     val detail = if (busy) stringResource(R.string.house_busy) else now.detail
     // What it says at its end: where the finger has it, or how far it is, where it says that.
-    val number = { finger.intValue.takeIf { it >= 0 } ?: slide.showing?.takeIf { current.says } }
-    val said = if (narrow) listOfNotNull(detail, number()?.let(percent)).joinToString(BETWEEN) else detail
+    val number = { showing: Int? -> finger.intValue.takeIf { it >= 0 } ?: showing?.takeIf { current.says } }
+    val said = if (narrow) listOfNotNull(detail, number(slide.showing(now.level))?.let(percent)).joinToString(BETWEEN) else detail
     val end = if (narrow) NUMBER_END else NUMBER_END + wide + NUMBER_GAP
     val reach = { long: Float -> filledTo(long, start, if (finger.intValue >= 0) finger.intValue / LEVEL_RANGE.last.toFloat() else shown.value) }
     val ink = theme.ink
@@ -278,7 +278,7 @@ internal fun HouseCapsule(
     /** The number, at the end, in this [colour]: where it is not on a line of its own. */
     fun numbered(colour: Color) = Modifier.drawBehind {
         if (narrow) return@drawBehind
-        val text = measurer.measure(percent(number() ?: return@drawBehind), NUMBER.copy(color = colour))
+        val text = measurer.measure(percent(number(slide.showing) ?: return@drawBehind), NUMBER.copy(color = colour))
         drawText(text, topLeft = Offset(size.width - NUMBER_END.toPx() - text.size.width, (size.height - text.size.height) / 2))
     }
     Box(
@@ -297,7 +297,7 @@ internal fun HouseCapsule(
                     stateDescription = detail
                     return@semantics
                 }
-                val showing = slide.showing ?: level
+                val showing = slide.showing(level) ?: level
                 contentDescription = slider
                 stateDescription = listOfNotNull(percent(showing).takeIf { now.says || showing != level }, detail).joinToString(", ")
                 progressBarRangeInfo = ProgressBarRangeInfo(showing.toFloat(), 0f..LEVEL_RANGE.last.toFloat(), steps = LEVEL_RANGE.last / STEP - 1)
