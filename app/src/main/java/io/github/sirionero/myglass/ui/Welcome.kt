@@ -125,7 +125,10 @@ const val ANSWERED_UNASKED = 600L
  */
 const val FIRST_HELD = 2_000L
 
-/** Whether the answer to "be the Home", [granted] or not, came [after] so many milliseconds without the question. */
+/**
+ * Whether the answer to "be the Home", [granted] or not, came [after] so many milliseconds without the question: then Android's
+ * own page of the Home apps asks, from the welcome as from Aspetto.
+ */
 fun unasked(granted: Boolean, after: Long): Boolean = !granted && after in 0 until ANSWERED_UNASKED
 
 /**

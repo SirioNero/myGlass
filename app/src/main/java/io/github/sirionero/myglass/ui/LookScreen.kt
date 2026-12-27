@@ -1,5 +1,7 @@
 package io.github.sirionero.myglass.ui
 
+import android.content.Intent
+import android.os.SystemClock
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -40,6 +42,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -477,6 +480,13 @@ fun WholePhoneCard(phoneDark: Boolean, settings: Settings, follow: () -> Unit) {
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { looked++ }
     val askWallpaper: () -> Unit = { runCatching { ask.launch(Phone.askWallpaper(context)) } }
     val openStyle: () -> Unit = { Phone.openStyle(context) }
+    // The Home has its own, as in the welcome: once Android has had two no's, and was told not to ask again, it says no by
+    // itself, at once and showing nothing. Then its own page of the Home apps asks, or the button would do nothing.
+    var askedAt by remember { mutableLongStateOf(0L) }
+    val askHome = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        looked++
+        if (unasked(Phone.isHome(context), SystemClock.uptimeMillis() - askedAt)) runCatching { context.startActivity(Intent(android.provider.Settings.ACTION_HOME_SETTINGS)) }
+    }
 
     val left = toDo(isHome, place, reached)
     val now = when {
@@ -486,7 +496,8 @@ fun WholePhoneCard(phoneDark: Boolean, settings: Settings, follow: () -> Unit) {
     }
     Fold(stringResource(R.string.whole_phone), now, opened = toSee(isHome, place, reached)) {
         Step(stringResource(R.string.be_home), stringResource(R.string.be_home_detail).takeUnless { isHome }, isHome) {
-            runCatching { ask.launch(Phone.askHome(context)) }
+            askedAt = SystemClock.uptimeMillis()
+            runCatching { askHome.launch(Phone.askHome(context)) }
         }
         val where = when (place) {
             Place.Both -> R.string.wallpaper_both
