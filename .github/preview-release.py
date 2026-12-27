@@ -8137,6 +8137,9 @@ def in_player(said_):
     (playing/PlayingLayout.kt). On a pane they are 8 dp further in than right on the wallpaper: this is half way."""
     left, top, right, bottom = widget_box(said_)
     left, top, right, bottom = left + dp(12), top + dp(12), right - dp(12), bottom - dp(12)
+    # Without a song there is one, in the corner that the icon leaves.
+    if said_.startswith(NOTHING_PLAYS):
+        return (left, top, left + dp(64), top + dp(64)), {"play": (right - dp(13), top + dp(32))}
     high, column = bottom - top, left + bottom - top + dp(16)
     y = bottom - dp(15)
     return (left, top, left + high, bottom), {"previous": (column + dp(12), y), "play": ((column + right) // 2, y), "next": (right - dp(12), y)}
@@ -8275,6 +8278,7 @@ def playing_keys():
 def playing_last():
     """The app that played is closed, and its session is gone: the widget says that nothing plays, and which app it was, with what
     Android tells of the keys of the headphones. A finger on its key, and nothing else, has it go on."""
+    home()
     friend_plays("song")
     shows_playing(plays(TRAIN), "with the friend that plays")
     before = player_asked()
@@ -8287,7 +8291,7 @@ def playing_last():
     time.sleep(5)
     if player_asked() != before:
         raise Wrong(f"nobody touched anything, and the friend was asked for {player_asked()[len(before):]}")
-    # The key alone is in the middle of the column of the words, where the one that stops was. 126 is that of the headphones that plays.
+    # 126 is the key of the headphones that plays.
     push_key("play", nothing, "126")
     shows_playing(plays(TRAIN), "with the key of what played last")
     need_cover(TRAIN, plays(TRAIN))
@@ -8296,6 +8300,7 @@ def playing_last():
 def playing_spoiled():
     """What an app says badly, or by mistake, takes nothing down: a song with no title, or with ten thousand letters, a cover of
     twelve million points, one that is only an address, and one that can't be read at all."""
+    home()
     adb("shell", "settings put global hidden_api_policy 1; am force-stop " + FRIENDLY)
     try:
         for what, says_, cover in (
