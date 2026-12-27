@@ -9,7 +9,7 @@ main=$app/io.github.sirionero.myglass.MainActivity
 out=previews
 # Each is the function with its name. A group is meant to take 17 minutes at most (see the end): one more costs an
 # emulator, not time.
-groups="themes library look turned veiled phone web playing"
+groups="themes library look turned veiled phone web playing agenda"
 # The groups with these names, or all of them, as the workflow wants them. A name that none has stops the run there.
 asked() {
   local name chosen=""
@@ -910,6 +910,145 @@ PHOTOS
   reach "In riproduzione"; shot playing-editor 2
   adb shell input keyevent KEYCODE_HOME; sleep 1
   weigh "after the pictures of what plays"
+}
+# The widget of the events. In the debug it reads the calendar of the emulator as myGlass reads that of a phone, with the yes that
+# the install gives: these are put there, in a calendar that is only on the phone (LOCAL), each with the colour that an app of the
+# calendar may give it. The clock is at 9:41 of Wednesday 23 December 2026, in Rome. $1 is a day of piece 4 of design-0.8.md:
+# "birthday", that of the large widget of its first picture, or "coffee", that of the small one beside it and of the states; or
+# "long", with words longer than their place, some read from the right, a night and some days in a row.
+events_are() {
+  python3 - "$1" <<'EVENTS'
+import re, shlex, subprocess, sys
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
+def shell(command):
+    return subprocess.run(["adb", "shell", command], capture_output=True, text=True, stdin=subprocess.DEVNULL).stdout
+
+calendars, events = "content://com.android.calendar/calendars", "content://com.android.calendar/events"
+local = "caller_is_syncadapter=true&account_name=Prova&account_type=LOCAL"
+ours = lambda: re.search(r"_id=(\d+), calendar_displayName=Prova\b", shell(f"content query --uri {calendars} --projection _id:calendar_displayName"))
+if not ours():
+    shell(f"content insert --uri '{calendars}?{local}' --bind account_name:s:Prova --bind account_type:s:LOCAL --bind name:s:Prova"
+          " --bind calendar_displayName:s:Prova --bind calendar_color:i:-16739862 --bind calendar_access_level:i:700"
+          " --bind ownerAccount:s:Prova --bind visible:i:1 --bind sync_events:i:1")
+calendar = ours()
+if not calendar:
+    sys.exit("events_are: the emulator made no calendar")
+shell(f"content delete --uri '{events}?{local}' --where calendar_id={calendar[1]}")
+# Title, begin and end: a day and an hour in Rome, or whole days of UTC, as Android writes those, the last one not in them.
+PINK, ORANGE, BLUE, GREEN = 0xF49AC1, 0xFF9A76, 0x7CB7FF, 0x8FD07A
+DAYS = {
+    "birthday": [("Compleanno di Nonna", "23", "24", PINK), ("Dentista", "23 12:30", "23 13:00", BLUE),
+                 ("Cena della vigilia", "24 20:00", "24 23:00", GREEN), ("Natale", "25", "26", PINK)],
+    "coffee": [("Caffè con Elena", "23 9:00", "23 10:15", ORANGE), ("Dentista", "23 12:30", "23 13:00", BLUE),
+               ("Palestra", "23 18:30", "23 19:30", GREEN), ("Cena della vigilia", "24 20:00", "24 23:00", GREEN), ("Natale", "25", "26", PINK)],
+    "long": [("Concerto di Natale dell'orchestra e del coro della scuola media, con la lotteria e il rinfresco nella palestra", "23 17:00", "23 19:00", ORANGE),
+             ("اجتماع العائلة في بيت الجدة", "23 20:00", "23 21:30", BLUE), ("Veglione", "23 22:00", "24 2:00", GREEN),
+             ("Ferie in montagna", "26", "29", PINK)],
+}
+for title, begin, end, colour in DAYS[sys.argv[1]]:
+    def ms(when):
+        day, _, hour = when.partition(" ")
+        if not hour:
+            return int(datetime(2026, 12, int(day), tzinfo=ZoneInfo("UTC")).timestamp() * 1000)
+        return int(datetime(2026, 12, int(day), *map(int, hour.split(":")), tzinfo=ZoneInfo("Europe/Rome")).timestamp() * 1000)
+    binds = [f"calendar_id:i:{calendar[1]}", f"title:s:{shlex.quote(title)}", f"dtstart:l:{ms(begin)}", f"dtend:l:{ms(end)}",
+             f"eventColor:i:{(0xFF000000 | colour) - (1 << 32)}"]
+    binds += ["eventTimezone:s:Europe/Rome"] if " " in begin else ["eventTimezone:s:UTC", "allDay:i:1"]
+    said = shell(f"content insert --uri {events} " + " ".join(f"--bind {one}" for one in binds) + " 2>&1").strip()
+    if said:
+        print(f"events_are: {title.split()[0]}: {said[:200]}")
+have = shell(f"content query --uri {events} --projection title --where calendar_id={calendar[1]}")
+print(f"events_are {sys.argv[1]}: {have.count('title=')} events in the calendar")
+EVENTS
+  sleep 1
+}
+# The first page with these widgets of the events, each as column,row,width,height, and the apps that were there under them. With
+# the name of another file of those of myGlass before it, a tile has that widget.
+agendas() {
+  python3 -c '
+import json, sys
+home, tiles, taken = json.loads(sys.argv[1])["home"], [], set()
+for at, tile in enumerate(sys.argv[2:]):
+    name, _, place = tile.rpartition(":")
+    col, row, w, h = map(int, place.split(","))
+    one = json.load(open("app/src/main/assets/widgets/" + (name or "11-agenda") + ".json"))
+    tiles.append({"id": f"agenda-{at}", "widget": one, "col": col, "row": row, "w": w, "h": h})
+    taken |= {(col + right, row + down) for right in range(w) for down in range(h)}
+free = [(col, row) for row in range(6) for col in range(4) if (col, row) not in taken]
+apps = [tile["app"] for tile in home["tiles"] if tile.get("app")]
+tiles += [{"id": f"app-{at}", "app": app, "col": col, "row": row} for at, (app, (col, row)) in enumerate(zip(apps, free))]
+print(json.dumps({"home": home | {"tiles": tiles}}))' "$@"
+}
+agenda() {
+  local first theme state name with try sizes drawn part=0 refused=$'Agenda. Android non lo permette ancora: tocca per\u00a0chiederlo.'
+  first=$(adb shell cat $settings)
+  one_photo
+  python3 .github/photo.py day > day.png
+  adb shell "run-as $app sh -c 'cat > files/photos/day.png'" < day.png
+  # As it was drawn, over that photo darkened: the large one of the first picture, then the small one beside it, then the large
+  # one of the states; and the states, which are of all of them at once (MainActivity.preview: those are invented).
+  drawn='{"photos": {"light": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}'
+  chosen "$(agendas "$first" 0,0,4,2 2-battery:0,2,2,2 2,2,2,2)"; chosen "$drawn"
+  events_are birthday; show --es theme light; shot agenda-drawn 4
+  events_are coffee; shot agenda-drawn-coffee 3
+  chosen "$(agendas "$first" 0,0,4,3 0,3,2,2 2-battery:2,3,2,2)"
+  show --es theme light; shot agenda-drawn-tall 4
+  for state in nothing refused; do show --es theme light --es agenda $state; shot agenda-says-$state 3; done
+  # In each theme over its own wallpaper, and over photos that are not like their theme.
+  chosen "$(agendas "$first" 0,0,4,2 0,2,2,2 2,2,2,1 2,3,1,1 3,3,1,1 0,4,4,1)"; chosen '{"photos": {}, "lays": {}}'
+  for theme in light dark monokai $others; do show --es theme $theme; shot agenda-theme-$theme 4; done
+  while read -r -u 3 name theme with; do
+    chosen "$with"
+    show --es theme $theme; shot agenda-$name 4
+  done 3<<'PHOTOS'
+light-dark light {"photos": {"light": "one.png"}, "lays": {}}
+light-day light {"photos": {"light": "day.png"}, "lays": {}}
+dark-day dark {"photos": {"dark": "day.png"}, "lays": {}}
+paper-dark paper {"photos": {"paper": "one.png"}, "lays": {}}
+PHOTOS
+  # Every size: over the photo that it was drawn on, and in the dark theme over its own wallpaper.
+  for sizes in "0,0,4,1 0,1,2,1 2,1,1,1 3,1,1,2 0,2,3,2 3,3,1,1 0,4,2,2 2,4,1,1" "0,0,4,4 0,4,3,1 3,4,1,1 0,5,2,1" "0,0,2,3 2,0,2,4 0,3,1,1 1,3,1,1 0,4,4,2"; do
+    part=$((part + 1))
+    chosen "$(agendas "$first" $sizes)"; chosen "$drawn"
+    show --es theme light; shot agenda-sizes-$part 4
+    chosen '{"photos": {}, "lays": {}}'
+    show --es theme dark; shot agenda-sizes-$part-dark 4
+  done
+  # Words that are longer than their place, some read from the right, a night and some days in a row.
+  events_are long
+  chosen "$(agendas "$first" 0,0,4,2 0,2,2,2 2,2,2,2 0,4,4,2)"; chosen "$drawn"
+  show --es theme light; shot agenda-long 4
+  events_are coffee
+  # Letters and display as large as Android makes them.
+  chosen "$(agendas "$first" 0,0,4,2 0,2,2,2 2,2,2,2 0,4,4,1 0,5,2,1 2,5,1,1)"
+  adb shell "settings put system font_scale 2.0; wm density 540"; sleep 3
+  show --es theme dark; shot agenda-large 4
+  for state in nothing refused; do show --es theme dark --es agenda $state; shot agenda-large-$state 4; done
+  adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
+  # Where it may not read the calendar a touch asks, first in our words, then Android does; after a no the Home is as it was. The
+  # yes comes back from the shell, which Android tells to nobody: the time put back for the next picture has it read again.
+  chosen "$(agendas "$first" 0,0,4,2 2-battery:0,2,2,2 2,2,2,2)"; chosen "$drawn"
+  adb shell pm revoke $app android.permission.READ_CALENDAR; sleep 2
+  show --es theme light; sleep 3
+  ui tap "$refused"; shot agenda-question 2
+  ui tap Continua; sleep 3; shot agenda-question-android 2
+  adb shell input keyevent KEYCODE_BACK; sleep 2
+  shot agenda-question-no 2
+  adb shell pm grant $app android.permission.READ_CALENDAR
+  show --es theme light; shot agenda-question-yes 4
+  # Its place in the page of the widgets, and in the editor: events that nobody has.
+  for theme in light dark paper; do
+    show --es theme $theme --es screen gallery; sleep 3
+    for try in $(seq 8); do ui has "Agenda" > /dev/null && break; swipe 540 1900 540 900 1500; sleep 1; done
+    shot agenda-gallery-$theme 2
+    adb shell input keyevent KEYCODE_HOME; sleep 1
+  done
+  show --es theme dark --es screen editor; sleep 3
+  reach "Agenda"; shot agenda-editor 2
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+  weigh "after the pictures of the events"
 }
 
 $group
