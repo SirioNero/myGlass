@@ -9407,8 +9407,20 @@ def players_themes():
             if not wait(row, chip, within=12):
                 missing.append(f"{name}: no row for the music app")
                 continue
+            # With letters twice as large the row is the last one there is room for, and its name may be under the edge.
+            bring(chip)
             picture(f"players-themes-{name}-row")
-            ask_friend(WIND, IN_PLAYER, SONGS[0])
+            before = friend_heard()
+            ask_friend(WIND)
+            # What it found comes under the row: there, out of sight until the list is moved.
+            if not until(lambda: heard_since(before)["asked"], 15):
+                missing.append(f"{name}: a touch on the name of the music app did not ask it")
+                continue
+            time.sleep(2)
+            bring(SONGS[0])
+            if not wait(IN_PLAYER, SONGS[0], within=10):
+                missing.append(f"{name}: what the music app found is not under the row")
+                continue
             on_screen(lambda: covered(SONGS[0]), 8)
             picture(f"players-themes-{name}-found")
             where_to_look()
