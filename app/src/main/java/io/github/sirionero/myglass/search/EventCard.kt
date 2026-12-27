@@ -161,8 +161,9 @@ private fun rememberWay(place: String?): Pair<Way, String?>? {
 
 /**
  * The ground of an event, as that of the other rows: [best] on that of what "Go" opens, and under the finger on a little more of the
- * ink. It opens the event in the calendar, and who has the screen read hears it as it is [spoken]. Where the others have their
- * sign there is room for the line.
+ * ink. It opens the event in the calendar, as Touched opens a row: not for a finger that came down before it had been where it is
+ * for half a second (Arrivals). Who has the screen read hears it as it is [spoken]. Where the others have their sign there is room
+ * for the line.
  */
 @Composable
 private fun EventGround(
@@ -180,14 +181,18 @@ private fun EventGround(
     val pressed by source.collectIsPressedAsState()
     val ground = if (pressed) theme.ink.copy(alpha = 0.14f) else if (best) theme.marked else Color.Transparent
     val does = stringResource(R.string.events_open)
+    val down = remember { Down() }
     Row(
         Modifier
             .fillMaxWidth()
             .background(ground, RoundedCornerShape(ROUND - EDGE))
             .semantics(mergeDescendants = true) { contentDescription = spoken }
+            .seesDown(down)
             .clickable(source, indication = null, onClickLabel = does) {
-                quiet()
-                searching.run(one)
+                if (searching.cameFor(one, down)) {
+                    quiet()
+                    searching.run(one)
+                }
             }
             .heightIn(min = 58.dp)
             .padding(start = ROW_SIDE, end = ROW_SIDE, top = top, bottom = bottom),
