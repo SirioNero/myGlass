@@ -1,6 +1,8 @@
 package io.github.sirionero.myglass
 
 import androidx.compose.ui.geometry.Rect
+import io.github.sirionero.myglass.glass.squirclePoints
+import io.github.sirionero.myglass.home.HOLDS
 import io.github.sirionero.myglass.home.PICTURE_WIDE
 import io.github.sirionero.myglass.search.MARK
 import io.github.sirionero.myglass.ui.ANSWERED_UNASKED
@@ -21,6 +23,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.hypot
 
 /** The welcome of the first time: its three Homes, where they are on a screen, Android's answer, and the way to the Home. */
 class WelcomeTest {
@@ -107,6 +110,24 @@ class WelcomeTest {
         // once the welcome has gone (MyGlass.spare, ofOtherSides). As large as the marks of the search, they stayed.
         assertTrue(PICTURE_WIDE != MARK)
         assertTrue(PICTURE_WIDE != WIDGET_ICON)
+    }
+
+    @Test
+    fun `what lies on a card stays in the closest round rectangle around its outline, which costs nothing to cut to`() {
+        // A card is not cut to the outline of a phone, which would be a picture of it on the graphics card for each frame:
+        // its wallpaper has that outline, and what lies on it, as the shadow of the dock, is cut to a round rectangle.
+        fun inside(x: Float, y: Float, wide: Float, high: Float, round: Float): Boolean {
+            val cx = x.coerceIn(round, wide - round)
+            val cy = y.coerceIn(round, high - round)
+            return hypot(x - cx, y - cy) <= round + 0.01f
+        }
+        for ((wide, high) in listOf(662f to 1472f, 460f to 820f, 1080f to 2400f)) {
+            val round = wide * WelcomeLayout.ROUND
+            val outline = squirclePoints(wide, high, round, 2.6f).toList().chunked(2)
+            assertTrue("all of the outline is in it", outline.all { (x, y) -> inside(x, y, wide, high, round * HOLDS) })
+            // And it is the closest: a rounder one cuts the outline across its corners.
+            assertFalse("a rounder one cuts it", outline.all { (x, y) -> inside(x, y, wide, high, round * (HOLDS + 0.02f)) })
+        }
     }
 
     @Test
