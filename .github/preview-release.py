@@ -14497,13 +14497,16 @@ def asked_elsewhere(ask):
 def space_pin_letters():
     """The space asked for from its row at the end of the list from A to Z. On a phone without a lock Android opens it at once,
     and the list goes with it until its clock is in sight under its name (GoesOnWithSpace). With a PIN on the phone, once it is
-    written the list is there as it was, from A to Z, and the space has come in sight in the same way: who waits for the lock is
-    said where the space is asked for, whoever asks (Apps.openSpace). The keys that write the PIN give the field a caret, as in
-    space_pin: with Android 17 it blinked over the list, which had the space in sight, and uiautomator never found the screen at
-    rest; with Android 15 the keyboard came with it, over the space (27 December 2026). A finger that begins to scroll the list
-    sends both away, as in to_letters: the way back, as in space_pin, would bring the collections back, which here were not
-    there."""
-    first, field = settings(), []
+    written the list is there as it was, from A to Z, and the space is open at its end, under its name, with its clock: who
+    waits for the lock is said where the space is asked for, whoever asks (Apps.openSpace). The keys that write the PIN give
+    the field a caret, as in space_pin: with Android 17 it blinked over the list, and uiautomator never found the screen at
+    rest; with Android 15 the keyboard came with it, over the space (27 December 2026). The first letter that a finger
+    touches at the edge of the list sends both away (Index, in AToZ.kt): here the one over the first letter, where the pane
+    begins and the keyboard does not move it, which takes the list to its top; then the list goes to its end again, as in
+    space_pin after the way back, which here would bring the collections. A finger that begins to scroll the list, as in
+    to_letters, began on a row here, at the end of the list: with Android 15 it held the clock, whose menu opened, and with
+    Android 17 Settings was in front after it."""
+    first, pane = settings(), []
     start_with({**first, "collections": True})
 
     def ask():
@@ -14512,8 +14515,11 @@ def space_pin_letters():
         to_the_end()
         if not on_screen(lambda: find(SPACE_NAME) and views(text="Sblocca"), 15):
             raise Unseen(f"at the end of the list from A to Z there is not the space locked, with Sblocca. On the screen: {words()}")
-        # Where the field is, for after the PIN.
-        field[:] = find(FIELD) or []
+        # Where the pane of the list is, for after the PIN, when the caret may leave the screen never at rest.
+        lists = [box for box in views(scrollable="true") if box[0] < 540 < box[2]]
+        if not lists:
+            raise Unseen(f"the list from A to Z is not there to scroll. On the screen: {words()}")
+        pane[:] = max(lists, key=lambda box: box[3] - box[1])
         touch("tap", *centre(views(text="Sblocca")[0]))
 
     # The row of the clock, which a screen reader says with the space, as Android does ("Orologio privato"): its name alone is
@@ -14540,8 +14546,21 @@ def space_pin_letters():
         raise
     with locked_by_pin(first):
         page = asked_elsewhere(ask)
-        if field:
-            begin_to_scroll(field)
+        # The caret may take a moment more than the space.
+        time.sleep(4)
+        if not until(lambda: front() == APP, 10):
+            raise Wrong(f"after the PIN, asked by {page} from the list from A to Z, in front there is {front()}, and not myGlass")
+        x, y = pane[2] - dp(TO_LETTERS), pane[1] + dp(22)
+        for _ in range(2):
+            touch("swipe", x, y, x, y, 60)
+            if not until(lambda: not writing(), 10):
+                raise Wrong(f"after the PIN, asked by {page} from the list from A to Z, a finger on the first letter at its edge, and the keyboard stayed")
+            # A screen that can't be read still has a caret, which came after the finger.
+            if screen():
+                break
+        else:
+            unread(f"after the PIN, asked by {page} from the list from A to Z, and twice a finger on the first letter at its edge")
+        to_the_end()
         shown = on_screen(in_sight, 20)
         picture("space-pin-letters-opened")
         if not shown:
@@ -14549,7 +14568,7 @@ def space_pin_letters():
             clocks = [box for names, box in screen() if len(box) == 4 and any(name.startswith(CLOCK[0]) for name in names)]
             raise Wrong(f"after the PIN, asked by {page} from the list from A to Z, the list is not there from A to Z with the clock of the space in sight under its name: "
                         f"the name at {find(SPACE_NAME)}, the clocks at {clocks}. On the screen: {words()}")
-    return f"Opened from the list from A to Z, the space came in sight under its name; asked by {page}, after the PIN the list was there from A to Z, with the space open in sight"
+    return f"Opened from the list from A to Z, the space came in sight under its name; asked by {page}, after the PIN the list was there from A to Z, with the space open at its end"
 
 
 def space_pin_search():
