@@ -458,7 +458,8 @@
     nel vetro dello spazio dice quante ne ha, e nient'altro ne dice; bloccato, niente dice una notifica, né in fondo all'elenco né
     sulla Home; riaperto, di quello che Android ha tolto non è rimasto niente. Se Android le tiene, la riga lo dice).
   - `events`, gli impegni del calendario (`impegni.md`), con l'amica come mappa del telefono. Gli impegni li scrive la shell
-    in un calendario solo del telefono (`some_events`): un caffè in corso, un dentista e una cena domani, un dentista di 40
+    in un calendario solo del telefono (`some_events`): un caffè in corso, che finisce entro mezzanotte (fatto dopo le 22:45
+    sarebbe anche di domani, e «domani» darebbe lui per primo, col dentista in una riga), un dentista e una cena domani, un dentista di 40
     giorni fa, il tennis ogni settimana, tre giorni di ferie. `events-unasked` (su un telefono nuovo, spenti: non si trova
     niente, Android non ha chiesto niente, e nel log non c'è nessuna lettura del calendario, nemmeno dall'avvio; per le
     parole di un giorno la proposta degli impegni viene prima di quella dei contatti), `events-asked` (accesi dalla pagina

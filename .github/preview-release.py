@@ -8803,7 +8803,8 @@ def some_events():
     now, midnight, zone = emulator_day()
     MADE_ON[:] = midnight, calendar
     hour, day = 3600, 86400
-    said = [an_event(COFFEE, now - hour // 2, now + hour + hour // 4, COFFEE_AT),
+    # The coffee ends by midnight: one made after a quarter to eleven would be tomorrow too, and «domani» would give it first.
+    said = [an_event(COFFEE, now - hour // 2, min(now + hour + hour // 4, midnight + day - 1), COFFEE_AT),
             an_event(DENTIST, midnight + day + 12 * hour + hour // 2, midnight + day + 13 * hour, DENTIST_AT),
             an_event(EVE, midnight + day + 20 * hour + hour // 2, midnight + day + 23 * hour, EVE_AT),
             an_event(DENTIST, midnight - 40 * day + 18 * hour, midnight - 40 * day + 18 * hour + hour // 2),
