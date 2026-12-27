@@ -14009,6 +14009,9 @@ def dots_choice():
     for it, as the search does, and says that Android does not allow it; let in, it says nothing. With Android's own dots off it
     says so, and Apri opens Android's page of the notifications. Whether myGlass can read that, and whether that page opens from
     an app, is what this says: the task left it to be seen."""
+    # The friend is in front from when it told Android of its conversations.
+    leave(FRIENDLY)
+    home()
     look()
     bring(DOTS)
     if not all(map(find, DOT_CHOICES)) or settings().get("dots"):
@@ -14059,8 +14062,13 @@ def dots_counted():
     its channel wants without dots and what stands for others are not counted; one that says it is five is five, and a hundred
     and twenty are more than 99. They go as the notifications go. With only the dots on nothing that was written is in the memory
     of myGlass."""
+    # Given here too: the choice may not have got that far.
+    adb("shell", "cmd", "notification", "allow_listener", LISTENS)
+    leave(FRIENDLY)
     start_with(dots_home(settings()))
     home()
+    if not until(listening, 30):
+        raise Unseen("Android does not bring the notifications to myGlass")
     if not dots_seen(0, within=30):
         raise Wrong(f"before any notification the friend is not everywhere it was written, or it says that it has some. On the screen: {words()}")
     writes("messages", FRIEND_HAS)
@@ -14226,6 +14234,7 @@ def dots_themes():
     dark, on white panels and Monokai, with icons of colour and of glass, in every shape; one with more than 99; and the bite
     of a dot large, where the wallpaper is seen through it."""
     adb("shell", "cmd", "notification", "allow_listener", LISTENS)
+    leave(FRIENDLY)
     writes("messages", FRIEND_HAS)
     saved = dots_home(settings())
     looks = (("light", {}), ("dark", {}), (PAPER, {}), ("monokai", {}), ("light", {"icons": "glass"}), ("dark", {"icons": "glass", "dots": "dot"}),
@@ -14270,6 +14279,7 @@ def dots_space():
     any. Locked, nothing says a notification, at the end of the list or on the Home; open again, nothing of them stayed in
     myGlass where Android has taken them away."""
     adb("shell", "cmd", "notification", "allow_listener", LISTENS)
+    leave(FRIENDLY)
     start_with(settings() | {"dots": "number"})
     home()
     if not until(listening, 30):
