@@ -435,7 +435,6 @@ private fun HoldColours() {
 @Composable
 fun WholePhoneCard(phoneDark: Boolean, settings: Settings, follow: () -> Unit) {
     val context = LocalContext.current
-    val theme = LocalTheme.current
     var looked by remember { mutableIntStateOf(0) }
     LifecycleResumeEffect(Unit) {
         looked++
@@ -447,6 +446,7 @@ fun WholePhoneCard(phoneDark: Boolean, settings: Settings, follow: () -> Unit) {
     val place = remember(looked, changed) { Phone.wallpaperPlace(context) }
     val style = remember(looked, changed) { Phone.style(context) }
     val palette = remember(looked, changed) { Phone.palette(context) }
+    val accents = remember(looked, changed) { Phone.accents(context) }
     val given by GlassWallpaper.colours.collectAsState()
     val reached = reach(place, given?.colours.orEmpty(), style, palette?.first, palette?.second)
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { looked++ }
@@ -460,7 +460,6 @@ fun WholePhoneCard(phoneDark: Boolean, settings: Settings, follow: () -> Unit) {
         else -> null
     }
     Fold(stringResource(R.string.whole_phone), now, opened = toSee(isHome, place, reached)) {
-        Say(stringResource(R.string.whole_phone_detail), Type.Small, theme.soft)
         Step(stringResource(R.string.be_home), stringResource(R.string.be_home_detail).takeUnless { isHome }, isHome) {
             runCatching { ask.launch(Phone.askHome(context)) }
         }
@@ -475,13 +474,13 @@ fun WholePhoneCard(phoneDark: Boolean, settings: Settings, follow: () -> Unit) {
         Step(stringResource(R.string.be_wallpaper), stringResource(where), behind, main = isHome, run = askWallpaper)
         val colours = stringResource(R.string.system_colours)
         when (reached) {
-            Reach.InUse -> Step(colours, stringResource(R.string.colours_in_use), true)
-            Reach.AlmostStock -> Step(colours, stringResource(R.string.colours_almost_stock), true)
-            Reach.Arriving -> Step(colours, stringResource(R.string.colours_arriving), false)
-            Reach.Unsure -> Step(colours, stringResource(R.string.colours_unsure), false, R.string.open, main = false, run = openStyle)
-            Reach.Other -> Step(colours, stringResource(R.string.colours_other), false, R.string.open, main = isHome && behind, run = openStyle)
-            Reach.FromLock -> Step(colours, stringResource(R.string.colours_from_lock), false, main = isHome && behind, run = askWallpaper)
-            Reach.Grey -> Step(colours, stringResource(R.string.colours_grey), false)
+            Reach.InUse -> Step(colours, stringResource(R.string.colours_in_use), true, shown = accents)
+            Reach.AlmostStock -> Step(colours, stringResource(R.string.colours_almost_stock), true, shown = accents)
+            Reach.Arriving -> Step(colours, stringResource(R.string.colours_arriving), false, shown = accents)
+            Reach.Unsure -> Step(colours, stringResource(R.string.colours_unsure), false, R.string.open, main = false, shown = accents, run = openStyle)
+            Reach.Other -> Step(colours, stringResource(R.string.colours_other), false, R.string.open, main = isHome && behind, shown = accents, run = openStyle)
+            Reach.FromLock -> Step(colours, stringResource(R.string.colours_from_lock), false, main = isHome && behind, shown = accents, run = askWallpaper)
+            Reach.Grey -> Step(colours, stringResource(R.string.colours_grey), false, shown = accents)
             null -> Unit
         }
         // Advice, and not something that is wrong: once it is read there is no more to do here.
@@ -504,16 +503,33 @@ fun WholePhoneCard(phoneDark: Boolean, settings: Settings, follow: () -> Unit) {
     }
 }
 
-/** One thing read from the phone: as it should be, or with what to touch to get it there, which is of the accent if it is the [main] thing to do. */
+/**
+ * One thing read from the phone: as it should be, or with what to touch to get it there, which is of the accent if it is the
+ * [main] thing to do. Beside its title the colours that are [shown] of it, if any.
+ */
 @Composable
-private fun Step(title: String, detail: String?, done: Boolean, button: Int = R.string.set, main: Boolean = true, run: (() -> Unit)? = null) =
-    Line(title, detail) {
+private fun Step(title: String, detail: String?, done: Boolean, button: Int = R.string.set, main: Boolean = true, shown: List<Int>? = null, run: (() -> Unit)? = null) =
+    Line(title, detail, beside = shown?.let { colours -> @Composable { Discs(colours) } }) {
         when {
             // It ends where the button of the next step does, and not the square it is drawn in.
             done -> GlyphIcon(Glyph.Check, LocalTheme.current.accent, Modifier.offset(x = 3.dp), line = BOLD_LINE)
             run != null -> PillButton(stringResource(button), main = main, onClick = run)
         }
     }
+
+/** The colours that the phone has now, a disc each: those of its own screens, and of the apps that follow it. They change when Android takes others. */
+@Composable
+private fun Discs(colours: List<Int>) {
+    val edge = LocalTheme.current.ink.copy(alpha = 0.18f)
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        for (colour in colours) {
+            Canvas(Modifier.size(16.dp)) {
+                drawCircle(Color(colour))
+                drawCircle(edge, size.minDimension / 2 - 0.5.dp.toPx(), style = Stroke(1.dp.toPx()))
+            }
+        }
+    }
+}
 
 /** What the page leaves empty at its sides (Page.kt): the row of the themes goes through it. */
 private val PageSide = pageSide(PageGround)

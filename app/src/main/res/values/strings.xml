@@ -503,7 +503,6 @@
         <item quantity="one">%1$d thing to do</item>
         <item quantity="other">%1$d things to do</item>
     </plurals>
-    <string name="whole_phone_detail">Outside myGlass the colours change: quick settings, Settings and the apps that follow the phone’s colours. The shapes stay Android’s.</string>
     <string name="be_home">Default Home</string>
     <string name="be_home_detail">The Home button opens myGlass.</string>
     <string name="be_wallpaper">myGlass wallpaper</string>

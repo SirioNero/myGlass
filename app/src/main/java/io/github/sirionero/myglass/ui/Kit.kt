@@ -524,12 +524,15 @@ fun Question(title: String, content: @Composable ColumnScope.() -> Unit) = Colum
     content()
 }
 
+/** A row with its title, what is said under it if anything, and at its end what is touched for it; [beside] the title what is shown of it, or under it where it has no room. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun Line(
     title: String,
     detail: String? = null,
     modifier: Modifier = Modifier,
     style: TextStyle = Type.Body,
+    beside: (@Composable () -> Unit)? = null,
     trailing: @Composable RowScope.() -> Unit = {},
 ) = Row(
     modifier
@@ -541,7 +544,14 @@ fun Line(
     horizontalArrangement = Arrangement.spacedBy(12.dp),
 ) {
     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Say(title, style)
+        if (beside == null) {
+            Say(title, style)
+        } else {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Say(title, style)
+                Box(Modifier.align(Alignment.CenterVertically)) { beside() }
+            }
+        }
         if (detail != null) Say(detail, Type.Small, LocalTheme.current.soft)
     }
     trailing()

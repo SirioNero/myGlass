@@ -505,7 +505,6 @@
         <item quantity="many">%1$d cose da fare</item>
         <item quantity="other">%1$d cose da fare</item>
     </plurals>
-    <string name="whole_phone_detail">Fuori da myGlass cambiano i colori: impostazioni rapide, Impostazioni e le app che seguono i colori del telefono. Le forme restano quelle di Android.</string>
     <string name="be_home">Home predefinita</string>
     <string name="be_home_detail">Il tasto Home apre myGlass.</string>
     <string name="be_wallpaper">Sfondo di myGlass</string>
