@@ -1,0 +1,12 @@
+players
+     73 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     15 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      1 s  before its checks, the friend is installed, and opened to be a music app
+     41 s  player-off
+     53 s  player-ask
+     90 s  player-play
+    151 s  player-copy
+      3 s  players-quiet
+     10 s  the logs, at the end
+    390 s  all of players: 810 s before the 1200 s after which no other check starts

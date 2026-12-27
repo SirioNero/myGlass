@@ -1,0 +1,71 @@
+sources
+     76 s  before this script: the emulator made and started
+     24 s  before its checks, the release installs
+     19 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      4 s  before its checks, the friend is installed, and tells Android about its conversations
+    174 s  music-files
+    180 s  chats
+     86 s  sources-off
+     25 s  chats-home
+      4 s  quiet-log
+     23 s  the logs, at the end
+    538 s  all of sources: 662 s before the 1200 s after which no other check starts
+
+sources-seen
+     70 s  before this script: the emulator made and started
+     46 s  before its checks, the release installs
+     15 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      4 s  before its checks, the friend is installed, and tells Android about its conversations
+    177 s  sources-themes
+      9 s  the logs, at the end
+    251 s  all of sources-seen: 949 s before the 1200 s after which no other check starts
+
+players
+     73 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     15 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      1 s  before its checks, the friend is installed, and opened to be a music app
+     41 s  player-off
+     53 s  player-ask
+     90 s  player-play
+    151 s  player-copy
+      3 s  players-quiet
+     10 s  the logs, at the end
+    390 s  all of players: 810 s before the 1200 s after which no other check starts
+
+players-bad
+     71 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     15 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      2 s  before its checks, the friend is installed as a music app, which is on for the search
+    264 s  player-bad
+      4 s  players-bad-quiet
+     10 s  the logs, at the end
+    319 s  all of players-bad: 881 s before the 1200 s after which no other check starts
+
+players-seen
+     73 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     15 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      2 s  before its checks, the friend is installed as a music app, which is on for the search
+    292 s  players-themes
+     11 s  the logs, at the end
+    374 s  all of players-seen: 826 s before the 1200 s after which no other check starts
+
+events
+     72 s  before this script: the emulator made and started
+     51 s  before its checks, the release installs
+     19 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      0 s  before its checks, the friend is installed, as the only map of the phone
+     66 s  events-unasked
+     64 s  events-asked
+     42 s  events-card
+     10 s  events-map
+     72 s  events-open
+     32 s  events-change
+     51 s  events-off
+      4 s  events-quiet
+     20 s  the logs, at the end
+    430 s  all of events: 770 s before the 1200 s after which no other check starts
+
+   2304 s  the whole run, from the start of the build to the publishing of this
