@@ -338,9 +338,6 @@ private fun ShelfName(name: String, count: Int, modifier: Modifier) {
     )
 }
 
-/** What a menu of an app held on a collection lies beside: the icon, as if it had its name under it as in the list. */
-private fun menuPlace(icon: Rect): Rect = Rect(icon.left - icon.width / 4, icon.top, icon.right + icon.width / 4, icon.bottom + icon.height / 2)
-
 /** A large app, at its place [at] on the collection. It is touched and held as one of the list. */
 @Composable
 private fun LargeApp(app: AppEntry, at: Int, fit: ShelfFit, hands: Hands, field: () -> Int) {
@@ -356,7 +353,7 @@ private fun LargeApp(app: AppEntry, at: Int, fit: ShelfFit, hands: Hands, field:
                 contentDescription = app.label
                 role = Role.Button
                 onClick { hands.launch(app, spot.bounds); true }
-                onLongClick { quiet(); hands.ask(app, menuPlace(spot.bounds), field(), picture = spot.whole, glass = true); true }
+                onLongClick { quiet(); hands.ask(app, spot.bounds, field(), picture = spot.whole, glass = true); true }
             }
             .pointerInput(app.key, hands) {
                 detectTapGestures(
@@ -373,7 +370,7 @@ private fun LargeApp(app: AppEntry, at: Int, fit: ShelfFit, hands: Hands, field:
                         push.up(true)
                         quiet()
                         // Lifted from where it is, as large as it is and flat as on the glass: all of it, also where the list cuts it.
-                        hands.ask(app, menuPlace(spot.bounds), field(), picture = spot.whole, glass = true)
+                        hands.ask(app, spot.bounds, field(), picture = spot.whole, glass = true)
                     },
                     onTap = {
                         quiet()
