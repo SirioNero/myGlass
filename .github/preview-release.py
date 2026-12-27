@@ -2766,7 +2766,8 @@ def look_search():
 def look_copy():
     """Everything out to a file and back in from it. In between it is another myGlass: another theme, no photo, a Home
     without most of its things, nothing chosen for the search. What comes back is all as it was, the photo too, and the
-    widget of another app is the one Android has. A file cut short changes nothing. The contacts and the files that the
+    widget of another app is the one Android has. A file cut short changes nothing, and the log says why by the name that
+    it has in the code, NoBackup, which R8 would make three letters that say nothing. The contacts and the files that the
     copy looks in are not allowed here, as on another phone: Android is not asked by itself, and their page says so. A
     place to search that this version does not know, as a copy of a later one may have, comes back with the others."""
     need_guest()
@@ -2814,10 +2815,14 @@ def look_copy():
         go(lambda: find(name) and tap(name), "Aspetto", "Chiudi", within=25)
 
     downloaded("rovinata.zip", copy[:len(copy) * 2 // 3])
+    begun = clock()
     bring_in("rovinata.zip")
     if not on_screen(lambda: any(name.startswith("Questa non è una copia") for names, _ in screen() for name in names), 20):
         raise Wrong(f"a file cut short is not refused. On the screen: {words()}")
     picture("look-copy-refused")
+    why = set(re.findall(r"The copy can't be read: (\S+)", written(begun, " myGlass *: ")))
+    if why != {"NoBackup"}:
+        raise Wrong(f"of a file cut short the log says that it can't be read because of {', '.join(sorted(why)) or 'nothing'}, and not NoBackup, the name in the code")
     if theme_of(settings()) != "paper" or len(settings()["home"]["tiles"]) != len(guests(before)) or looks():
         raise Wrong(f"a file cut short was refused, and it changed what there is: {settings()}, {looks()}")
     home()
@@ -2845,7 +2850,7 @@ def look_copy():
     go(on(OPTIONS), "Cosa trova", fault=Wrong)
     # They are on in the copy, and not allowed here.
     says_no("Contatti", "File")
-    return f"{file.rpartition('/')[2]}, {len(copy) // 1024} KB: {', '.join(has)}"
+    return f"{file.rpartition('/')[2]}, {len(copy) // 1024} KB: {', '.join(has)}; of the one cut short the log says NoBackup"
 
 
 def look_moved():
@@ -5980,11 +5985,12 @@ def download_mark(name, about):
 
 def search_download_icon():
     """The row of an app to download has the icon that the app has on F-Droid, and not the first letter of its name, which
-    it had before. How large the APK is with the icons in it is said too, and that they are in it as they are, not packed
-    again: so each one is read where it is."""
+    it had before. How large the APK is with the icons in it is said too, and its code to the byte, where a rule of R8 is
+    weighed; and that the icons are in it as they are, not packed again: so each one is read where it is."""
     with zipfile.ZipFile(APK) as apk:
         icons = apk.getinfo("assets/fdroid-icons.pack")
-    weight = f"the APK is {os.path.getsize(APK) / 1e6:.2f} MB, {icons.compress_size / 1e6:.2f} of them the icons"
+        code = sum(entry.file_size for entry in apk.infolist() if re.fullmatch(r"classes\d*\.dex", entry.filename))
+    weight = f"the APK is {os.path.getsize(APK) / 1e6:.2f} MB, {icons.compress_size / 1e6:.2f} of them the icons, and {code} bytes the code"
     if icons.compress_type != zipfile.ZIP_STORED:
         raise Wrong(f"the icons are packed again in the APK, and none can be read where it is: {weight}")
     look_for("fenn", "Da scaricare", "Fennec F-Droid", "Naviga sul web")
@@ -14041,7 +14047,7 @@ STEPS = [
     ("look-search", "the page that says where to search opens from Aspetto; what Android is told no for stays off, and says so", look_search),
     # Before the copy, which then has a Home of another measure in it, and gives that back.
     ("look-grid", "five columns chosen in the card of the grid, for the copy that follows to take along", lambda: measure(cols=5)),
-    ("look-copy", "everything out to one file, and back in from it as it was; a damaged file changes nothing, and nothing is asked of Android by itself", look_copy),
+    ("look-copy", "everything out to one file, and back in from it as it was; a damaged file changes nothing, and the log says why by its name in the code; nothing is asked of Android by itself", look_copy),
     ("look-moved", "the copy of another user of the phone finds the apps that are here, and says which are not", look_moved),
     group("shape", OPENED, A_GUEST),
     ("shape-grid", "another grid chosen in Aspetto loses nothing and has nothing off it; the widget of another app is still Android's; the grid of before is the Home of before", shape_grid),

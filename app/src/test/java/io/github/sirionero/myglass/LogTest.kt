@@ -1,6 +1,7 @@
 package io.github.sirionero.myglass
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
@@ -18,5 +19,18 @@ class LogTest {
         val whole = Regex("""\bLog\.[a-z]\(.*, \w+\)""")
         val found = File("src/main/java").walk().filter { it.extension == "kt" }.filter { file -> file.useLines { lines -> lines.any(whole::containsMatchIn) } }
         assertEquals(setOf("Apps.kt", "GuestView.kt", "Guests.kt"), found.map { it.name }.toSet())
+    }
+
+    /**
+     * The kind of an error is the name of its class, and in a release too it says what went wrong: R8 gives the classes names
+     * of a few letters, and "The copy can't be read: bm1" says nothing to anybody. So all that can be thrown keeps its name,
+     * by the rules of myGlass, which the release reads. In the release, look-copy finds it so in the log.
+     */
+    @Test
+    fun `the kind of an error has its name in a release too`() {
+        val rules = File("proguard-rules.pro").readLines().map { it.trim() }
+        assertTrue(rules.contains("-keepnames class * extends java.lang.Throwable"))
+        val release = File("build.gradle.kts").readText().substringAfter("release {").substringBefore("}")
+        assertTrue(release.contains("""proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")"""))
     }
 }

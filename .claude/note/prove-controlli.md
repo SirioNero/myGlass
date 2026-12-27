@@ -126,7 +126,8 @@
     file accesi e poi negati ad Android restano spenti, e la pagina dice perché; un interruttore dice se è acceso a chi
     si fa leggere lo schermo), `look-grid` (cinque colonne scelte
     nella scheda "Griglia": la copia che segue le porta con sé, e le ridà), `look-copy` (tutto in un file, e
-    niente di più; poi un altro tema, un'altra Home e la foto cancellata: un file a metà non cambia niente, quello
+    niente di più; poi un altro tema, un'altra Home e la foto cancellata: un file a metà non cambia niente, e il log dice
+    perché col nome che ha nel codice, `NoBackup`, che R8 faceva di tre lettere (`proguard-rules.pro`); quello
     intero riporta tutto com'era, anche dove cercare, senza domande di Android, e il widget dell'altra app è ancora
     quello che Android ha; una fonte della ricerca che questa versione non conosce torna anche lei),
     `look-moved` (la stessa copia come l'avrebbe fatta un altro utente del telefono, con due app
@@ -175,7 +176,8 @@
     riga dice «Scegli un motore di ricerca» e apre la pagina "Ricerca" sul campo, con la tastiera), `search-downloads`
     (un'app di F-Droid; senza negozi si apre il browser),
     `search-download-icon` (la riga di Fennec F-Droid ha l'icona vera e non la lettera, misurata sui pixel; dice quanto pesa
-    l'APK di release e che le icone ci sono non compresse), `search-download-letter` (Kodi, senza icona nell'indice, ha la
+    l'APK di release, e il suo codice al byte, dove si pesa una regola di R8, e che le icone ci sono non compresse),
+    `search-download-letter` (Kodi, senza icona nell'indice, ha la
     sua lettera), `search-download-icon-dense` (a 560 dpi, come un telefono a piena risoluzione, l'icona di Kore, che riempie la sua forma),
     `search-top` (un gruppo che arriva dopo, sopra gli altri, si vede anche con la tastiera, e non finisce dietro il
     campo; le app da scaricare arrivano sopra la riga del web solo se rispondono entro l'attesa della ricerca, e
