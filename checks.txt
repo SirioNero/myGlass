@@ -1,0 +1,194 @@
+ok        install: the release is as .github/apk_guard.txt says, and installs. versionCode=600, versionName=0.6.0
+ok        first-run: a clean install opens Aspetto with the three themes, then the Home with its widgets
+ok        first-run-home: until it is closed Aspetto is in every Home that Android opens, and after that in none. From the icon it was in task 11 (standard), with the Home button in 12 (home)
+ok        search-themes: pictures of the results and of that page, light, dark and on white panels
+ok        added-widget: with the page in view full, a widget from the page of the widgets goes on the next one, and so does the Home
+ok        added-icon: so does an app put on the Home from the list of them
+ok        chosen-later: what is chosen in Android's selector of files arrives also when Android has ended myGlass meanwhile: a copy, a theme, and a copy on the page of the first time. a copy of 1 KB, the theme prova, and that copy read from the page of the first time
+ok        own-entry: myGlass is among the apps, and its icon there opens Aspetto in the Home that is open
+ok        own-entry-home: its icon has the menu of every app, and put on the Home it opens Aspetto from there too
+ok        theme-light: Chiaro, saved and on the Home
+ok        theme-dark: Scuro, saved and on the Home
+ok        theme-monokai: Monokai, saved and on the Home
+ok        widget-ready: a ready-made widget from the gallery to the Home
+ok        widget-made: a widget made in the editor, saved on the Home
+ok        restart: theme and widgets are there after a force-stop
+ok        update: theme and widgets are there after installing the APK over itself
+ok        widget-edge: a thin part at the edge of a widget, stretched there in the editor. the part ended at {'x': 0.98, 'y': 0.047, 'w': 0.02, 'h': 0.562}
+ok        theme-import: a theme opened from a file, and put on
+ok        theme-delete: the imported theme deleted while it is on
+ok        licenses: the licenses at the end of Aspetto open and can be read. touched over Chiudi 126 by 126 px; the chosen licence says that it is
+ok        measures: the page of the measures records the Home while the list of the apps moves, and the Home is not worked out again for it. 18 frames: the Home worked out again 0 times and its tiles 0, 11 panes of glass drawn, 0 shaders made
+ok        menu-moves: and while the menu of an app comes and goes: the Home is worked out again only for that, its tiles not at all. 12 frames: the Home worked out again 2 times and its tiles 0, 3 panes of glass drawn, 0 shaders made; the screen 31 apart from the Home with the menu
+ok        widget-bare: a widget of the first Home lies right on the wallpaper where it is read, and has the pane of the theme where it or the one beside it isn't. where the first Home puts it its edge is 0.004 sharp, its date begins at 89 px and its digits at 85, with the first column of icons at 87; three rows down its edge is 0.194 sharp and its digits begin at 125; the edge of Batteria is 0.168 beside Oggi, which has 0.210, and 0.004 alone; with that in a finger the light in its pane changes by 0.0004
+ok        widget-glass: the glass of a widget of myGlass is taken away and put back from its menu. with its glass the edge of Batteria is 0.168 sharp; without, also after a force-stop, Togli il vetro leaves none and its number is read
+ok        widget-ground: in its editor the big clock has glass only if needed as a choice, and is drawn with none there. in its editor its edge is 0.006 sharp with Solo se serve, and 0.168 with glass of its own
+ok        memory-tour: what myGlass holds on the graphics card as the Home starts, and back from the list of the apps and from Aspetto. on the graphics card 13.7 MB as the Home starts, 29.6 at most on the way (at "back-moving", of 33), and 23.1 back from the list and from Aspetto, 8.6 of them to spare; where the wallpaper is laid 25.1, and 9.9 more of the picture under the fingers, which is only there; it keeps 12.3 MB of pictures, and its page of the measures says "10 MB, 2 immagini" of the wallpaper
+ok        page-whole: Aspetto is whole as it comes over the Home and as it goes: it is not cut off on its way. of the title of Aspetto and of the X beside it there is, from 0 to 1: memory-look-moving-3 0.95 and 0.96; memory-back-moving-1 1.00 and 1.00; page-whole-going-1 1.00 and 1.00; page-whole-going-2 0.84 and 0.86; page-whole-going-3 0.33 and 0.37
+not seen  memory-menu: and with the menu of an app open, on the Home and in the list of the apps. The group did not get to it
+not seen  memory-folder: and with folders on the Home, one of them open. The group did not get to it
+not seen  memory-guest: and with a widget of another app on the Home. The group did not get to it
+not seen  memory-wallpaper: and when it is the wallpaper of the phone too. The group did not get to it
+ok        memory-use: what five minutes of use leave on the graphics card. on the graphics card 14.9 MB before, and 37.2 after five rounds (of 40), 21.6 of them to spare; of what is in use the last four added 0.0 (of 0.5), and of all that is there the last three 0.0 (of 1.2)
+ok        memory-away: what it holds while another app is in front, and with the Home back. on the graphics card 37.2 MB on the Home, 18.3 with another app in front (of 20), and 18.4 on the Home again; of 57 icons kept after a theme with other icons was tried, 29 with another app in front, and 32 before that theme
+ok        memory-photo: a photo in a widget is kept as large as it is drawn, and is seen there. a photo of 1600 by 1200 pixels, 7.3 MB whole, is kept as 1.8 MB for a widget of 493 by 604 (of 4.5 at most), and is seen in it
+ok        memory-theme: the wallpaper of a theme that was left is not kept. 2 pictures of wallpapers kept, 10.0 MB, with one theme, and 2 of 10.0 MB after another one was chosen with the Home as it is
+ok        memory-second: nor that of the Home of the icon, which Android ends when the Home button opens another. with the Home that the icon opens 2 pictures of wallpapers, 10.0 MB, and 14.9 MB on the graphics card; with the one of the Home button in its place 2 of 10.0 MB, and 25.8, 11.0 of them to spare
+ok        memory-follow: with a theme for the day and another for the night, the icons of both stay while another app is in front. 19 icons kept by day, 37 after a night and a day, and 37 with another app in front
+not seen  host-add: a widget of another app from the page of the widgets to the Home, through Android's question. The emulator of the group guests left no verdict
+not seen  host-glass: drawn in white, on a white wallpaper it has a dark pane behind it, that its menu takes away and puts back. The emulator of the group guests left no verdict
+not seen  host-restart: it is there, with what it shows, after installing the APK over itself. The emulator of the group guests left no verdict
+not seen  host-resize: a finger takes a side of it a cell in, with the frame that its menu puts around it, and the widget is told how large it is. The emulator of the group guests left no verdict
+not seen  host-hold: held, it has the menu of every tile; taken away, its id goes back to Android. The emulator of the group guests left no verdict
+not seen  host-gone: a widget that Android no longer has waits in its tile, and a touch puts it back; one of no app goes away. The emulator of the group guests left no verdict
+not seen  host-touch: a swipe that begins on the widget turns the page or opens the list of the apps; a tap is the widget's. The emulator of the group guests left no verdict
+not seen  host-twice: two quick touches that close the search with the widget under them open nothing. The emulator of the group guests left no verdict
+not seen  host-scroll: a list inside a widget scrolls under the finger, and the list of the apps stays closed; to the side, the page turns. The emulator of the group guests left no verdict
+not seen  apps-open: another app opens from the dock, from the Home and from the list of the apps. The emulator of the group guests left no verdict
+not seen  look-shape: a shape chosen for the icons is that of the icons of the Home, also after a force-stop. The emulator of the group look left no verdict
+not seen  look-wallpaper: a photo is behind every theme, moved and darkened as it was laid in Aspetto. The emulator of the group look left no verdict
+not seen  look-search: the page that says where to search opens from Aspetto; what Android is told no for stays off, and says so. The emulator of the group look left no verdict
+not seen  look-grid: five columns chosen in the card of the grid, for the copy that follows to take along. The emulator of the group look left no verdict
+not seen  look-copy: everything out to one file, and back in from it as it was; a damaged file changes nothing, and nothing is asked of Android by itself. The emulator of the group look left no verdict
+not seen  look-moved: the copy of another user of the phone finds the apps that are here, and says which are not. The emulator of the group look left no verdict
+ok        shape-grid: another grid chosen in Aspetto loses nothing and has nothing off it; the widget of another app is still Android's; the grid of before is the Home of before. in 3 by 4 with 3 in the dock the Home has 3 pages and all its 12 apps and 4 widgets; the tile of the widget of another app went from [47, 1371, 786, 1975] to [47, 1069, 1032, 1975]; back at 4 by 6 it is saved as it was
+ok        shape-dock: a dock of six, and of three: what has no place goes on the Home, and comes back in its order. of six in the dock, three places keep the first three and the Home has the others; six places have them all back, in their order; with six the size of the icons ends at 86%, and says why
+ok        shape-lock: locked, the Home is not changed by a finger, also after a force-stop: nothing is carried away, the menus say why, and unlock. locked, also after a force-stop, the Home keeps its icons where they are, and their menu says why; its own line unlocks it
+not seen  shape-pages: the pages all together: one added, moved, carried, taken away with what it has, and the one that the Home button opens. The emulator of the group shape-pages left no verdict
+not seen  shape-memory: what the graphics card has with a full Home of 6 by 8, in the card of the grid and with the pages all together; the wallpapers drawn there go, and the icons of the sizes that were tried. The emulator of the group shape-pages left no verdict
+not seen  shape-restart: grid, size of the icons, chosen twice, and of the names are there after a force-stop, saved and on the screen. The emulator of the group shape-pages left no verdict
+ok        shape-seen: pictures of a full Home of 3 by 4, 3 by 8, 5 by 7 and 6 by 8, light, dark and on white panels, with icons large and small, and of its drawing in Aspetto. 11 pictures: 3x4 3x8 5x7 6x8
+ok        shape-looks: pictures of the Home being changed, of its pages and of its lock, light, on white panels and with letters twice as large. the locked menu, the bar of the Home being changed, five pages and the choices under them: light, on white panels, and with letters twice as large
+ok        menu-list: the menu of an app that the list has taken half up behind its field: the slab covers the field, and the copy of its icon is whole. Contatti is 80 px up behind the field, whose edge is 0.565 sharp before and 0.004 with the menu; of the copy, 0.0% is not the icon, 1.07 times as large, and 13.0% not as large as it was
+ok        shape-wide: a finger makes a widget of myGlass as wide as a page of six columns, and no wider than one of three. at six columns from 4 cells to 6, with nothing else moved; at three, from three to two, and never a fourth
+ok        shape-panes: with glass icons on a full page of 4 by 6 and of 6 by 8, the list opens and a page turns over a Home that is not worked out again. 4x6, the list opens: 35 panes in 12 frames, 2 a frame; 4x6, a page turns: 108 panes in 13 frames, 8 a frame; 6x8, the list opens: 55 panes in 12 frames, 4 a frame; 6x8, a page turns: 193 panes in 12 frames, 16 a frame
+ok        edit-panes: nothing of glass is on each thing of a Home that is being changed, to be drawn again at every frame. 4x6: 2 panes in 50 frames, 0.0 a frame, the Home worked out 1 times and its tiles 25, 0 shaders; 6x8: 2 panes in 47 frames, 0.0 a frame, the Home worked out 1 times and its tiles 49, 0 shaders
+not seen  search-typo: an app is found with a wrong letter, and opens with Go on the keyboard. The emulator of the group search left no verdict
+not seen  search-page: a page of Android's settings is found by what it is about, and opens. The emulator of the group search left no verdict
+not seen  search-sum: a sum has its result, and a touch copies it. The emulator of the group search left no verdict
+not seen  search-web: what nothing on the phone is called is looked for on the web, in the browser. The emulator of the group search left no verdict
+not seen  search-downloads: an app of F-Droid that is not here is found, and opens on its page. The emulator of the group search left no verdict
+not seen  search-download-icon: an app to download has in its row the icon that it has on F-Droid, and not its letter; the icons are in the APK as they are. The emulator of the group search left no verdict
+not seen  search-download-letter: one that has no icon on F-Droid has the first letter of its name, in the shape of the icons. The emulator of the group search left no verdict
+not seen  search-download-icon-dense: the icon on a screen with finer points, as a phone at its full resolution. The emulator of the group search left no verdict
+not seen  search-top: what comes in later over the others is in sight under the field, with the keyboard there. The emulator of the group search left no verdict
+not seen  search-people: somebody of the address book is found once Android was asked, from the results; a touch opens the card, another the phone. The emulator of the group search left no verdict
+not seen  search-files: a file is found once Android's page allowed it, where the search was left; it opens, and shows its folder. The emulator of the group search left no verdict
+not seen  search-options: the page that opens from the field turns a source off and on, and the results follow. The emulator of the group search left no verdict
+not seen  search-taken-back: Android takes back the files and the contacts while some are found: myGlass is there again, finds the rest, and offers to look there too. The emulator of the group search left no verdict
+not seen  search-most: the search opens with the apps opened more, also when they are only two, and nothing else; the list pulled up has none over it. The emulator of the group search left no verdict
+not seen  web-quiet: before a touch on the row of the results of the web, myGlass has sent and received nothing on the network. The emulator of the group web left no verdict
+not seen  web-results: a touch on that row: DuckDuckGo and Wikipedia answer with a card, pages and suggestions, with their pictures. The emulator of the group web left no verdict
+not seen  web-letter: a letter more takes them away, and the row asks again without sending anything. The emulator of the group web left no verdict
+not seen  web-offline: with airplane mode on, the block says that the phone can't reach the internet. The emulator of the group web left no verdict
+ok        focus-open: the search opened with a touch, or two, or one as soon as the Home is back, or pulled down, has its field, the keyboard and the apps opened more; what is found has the apps over the rest. the second of two touches came 13 ms after the first was over; the one as soon as the Home was back opened it
+ok        focus-close: Back, the Home button, a touch outside and a finger that pulls it down close it, and the Home is as it was; with something written the keyboard goes first
+ok        focus-stays: a touch that has missed something, a finger that thinks better of it, Go, the notifications pulled down and the menu of an app don't close it; two touches outside open nothing. the second of two touches came 23 ms after the first was over; the notifications came over it, and went; Android's way back from the edge was begun and taken back, and then let go
+ok        focus-keyboards: the keyboard that goes because another one was chosen doesn't close it
+ok        focus-list: in the list pulled up the same words find the same, Back leaves the list, and so does Android's question
+ok        focus-forgets: the apps opened more are under the field as long as there are any: one taken off the phone goes at once, and all of them when they are forgotten on the page that says where to look
+ok        focus-still: the search open and still, with its caret that blinks: the Home is not worked out again, and no shader is made. 25 frames: the Home worked out again 0 times and its tiles 0, 2 panes of glass drawn, 0 shaders made
+not seen  focus-scrolls: what is found scrolls under a finger on a pane that stays as it is: that is not drawn again, nor the Home worked out. The group did not get to it
+not seen  focus-moves: the button of the search becomes its field and the field its button, also under a finger: the Home is not worked out again, no shader is made, and only the glass that moves is drawn (pictures of the way there and back). The emulator of the group focus-seen left no verdict
+not seen  focus-early: a finger that comes before the search is gone has the list if it goes up and the search with its keyboard if it goes down, twice in a row. The emulator of the group focus-seen left no verdict
+not seen  focus-closed: with the search closed nothing of it is drawn: the phone turns in the hand, and at each frame the glass drawn is that of the Home. The emulator of the group focus-seen left no verdict
+not seen  focus-unmoved: with Android's movements taken away there is the button or the field, and nothing between the two. The emulator of the group focus-seen left no verdict
+ok        music-files: a song is found by who made it, and opens in the player; what only sounds is among the files; with a song at the top Go on the keyboard opens nothing. A song opens in com.android.music
+ok        chats: the conversations that an app tells Android about are found under their own name, each of them once; a touch opens one, and so does Go. Who has written in an app like Telegram is there too, and nobody when that has a passcode
+ok        sources-off: a source turned off on the page that says where to look has its rows gone at once, and turned on again they are back
+ok        chats-home: a conversation of which its app gives only the address of a picture is on the Home, and in the menu of that app, without asking for it
+ok        quiet-log: nothing of what was typed, or found, is in what myGlass wrote in the log. 1270 lines of myGlass, and none has any of 12 words
+not seen  sources-themes: pictures of all that together, light, dark, on white panels and over a dark photo, there with letters twice as large too. The emulator of the group sources-seen left no verdict
+not seen  messages-themes: pictures of the text messages and of the notifications, in the same places. The emulator of the group sources-seen left no verdict
+not seen  limited: where Android keeps myGlass from the messages the search says what can be done, and from there they can be allowed. The emulator of the group sources-seen left no verdict
+not seen  house-on: the things of a house are offered once there is an app that has them, are there when that has let myGlass in, and are kept up to date while they are looked at. The emulator of the group house left no verdict
+not seen  house-act: a touch on the button of a lamp turns it on, a plug wants two, and what may open the house has none; two quick touches, a finger that scrolls and Go on the keyboard do nothing more. The emulator of the group house left no verdict
+not seen  house-over: of two quick touches the first sends a menu away, and the second does nothing to the lamp that was under it. The emulator of the group house left no verdict
+not seen  house-hand: a button that says something else while a finger is on it does what it said when the finger came down. The emulator of the group house left no verdict
+not seen  house-quiet: nothing of the house is in what myGlass wrote in the log, nor in its files. The emulator of the group house left no verdict
+not seen  house-copy: a copy made with the house on is put back: the house is off until somebody turns it on here. The emulator of the group house-trust left no verdict
+not seen  house-fails: an app that never answers, dies, throws something or has far too much is said not to answer, or cut, and myGlass is there all the time. The emulator of the group house-trust left no verdict
+not seen  house-refuses: of an app that lets nobody in the page says so, and its switch turns the house off: nothing is allowed, and the app is not asked any more. The emulator of the group house-trust left no verdict
+not seen  house-strangers: two apps of somebody else that say they have a house, one with the name of a known one, are never offered nor asked; and the friend answers to nobody but myGlass. The emulator of the group house-trust left no verdict
+not seen  house-real: the Plancia that is published is known by its signature, and the page says what is with it. The emulator of the group house-trust left no verdict
+not seen  house-trust-quiet: nor is anything of the house there after an app that failed, a copy and two that nobody trusts. The emulator of the group house-trust left no verdict
+not seen  house-themes: pictures of the things of a house, light, dark, on white panels and over a dark photo, there with letters twice as large too. The emulator of the group house-seen left no verdict
+not seen  house-rooms: a room is found by its name as a board, of its lights, its music and its other things, a player says what it plays, and who lives in the house is among the contacts, never a thing. The emulator of the group house-board left no verdict
+not seen  house-board: the board of a room: a tile turns a lamp on, the button of the lights turns all off with one command, a finger along their bar sets how bright once, up from it scrolls, the music pauses, a lamp held has its own bar; and what that holds. The emulator of the group house-board left no verdict
+not seen  house-board-quiet: nor is anything of the house there after its board. The emulator of the group house-board left no verdict
+not seen  house-people: somebody of the house is with its things while its list is not here, and then over the contacts, with where they are and an arrow that opens the map there; their contact says the kind of its number, Go opens it, and where the house does not tell, the row says so. The emulator of the group house-people left no verdict
+not seen  house-before: with a house as the sources were before rooms and people, as the Plancia that is published, the search is as it was: a row for each thing of a room, and nobody of the house. The emulator of the group house-people left no verdict
+not seen  house-people-quiet: nor is anything of the house there after its people, nor where one of them is. The emulator of the group house-people left no verdict
+ok        system-colours: the wallpaper set from the card gives Android the theme's colours, the accent chosen and a photo's, and the card says what Android does with them. For the light theme Android got ff1f7ae0 fffe9171 ff66aee9 and built its palette from the first at once; with #C3A6FF chosen on the dark theme it got ffc3a6ff ffff8a50 ff20618c, when, this Android does not write, and built from it when the screen went off; the app reads Android's setting; with a photo that is #12A5A0 for the most part as the wallpaper of Monokai it got ff13a5a1 fff0c42e ffa6e22d, and built from it when the screen went off; nothing while Android's pickers were open, the one for a file, which stopped the Home under it, and the one for a photo; with a more vivid variant written in Android's setting, as its own screen for the colours writes it, the card no longer says that the colours are faint; with another colour picked there it says so; the button of the card opens com.android.wallpaper; and Android, that took other colours six times, never made the Home again
+ok        system-colours-restart: killed and started again with another theme saved, the wallpaper gives Android that theme's colours, which begin with the same one when the phone reads them again. Android got ffe046aa ff8d6bd7 fffdb367 within 14 s of the start; it builds its palette from ffe046aa; of the colours it had before, ff13a5a1 fff0c42e ffa6e22d, it wrote ff13a5a1 ffa6e22d fff0c42e, which read again begin with ff13a5a1
+ok        host-relaunch: the colours of the phone change, and the Home stays the one it was: on the same page, with the same widget of another app, drawn again. from @17171413 -> #ff9e6684 to @17171413 -> #ffa8655c the Home stayed on the page it was on, and the widget 3 is the one it was, drawn again
+ok        sms: a text message is found by a word of it, once Android's question is answered; a touch opens its conversation, and Go on the keyboard does not. 12 text messages were read in 40 ms
+ok        notes: a message that is in a notification is found, once myGlass is let in on Android's page, and opens where its app has it; what stands for others is no row
+ok        messages-once: a text message that has a notification too has one row, and is among the notifications when the text messages are off
+ok        notes-off: with the notifications turned off Android does not bring them to myGlass, and they are not found; turned on again they are, with no question
+ok        messages-gone: a minute after the search was left for another app, nothing of what people wrote is in the memory of myGlass
+ok        messages-taken-back: Android takes both back while they are on the screen: their rows go, myGlass finds the rest, and says what is not allowed any more
+not seen  notes-spoiled: a notification that nobody else can read takes nothing down, and the others are found, also when myGlass starts with it there. The group did not get to it
+not seen  messages-quiet: nothing of what people wrote is in what myGlass wrote in the log, nor in its files. The group did not get to it
+not seen  pin-asked: an app asks for a place on the Home, and a panel comes up over it; Annulla, Back, a touch outside and the Home button leave nothing. The emulator of the group pins left no verdict
+not seen  pin-added: with Aggiungi it is on the Home, which shows where when it is back, and Android counts it; a touch opens it. The emulator of the group pins left no verdict
+not seen  pin-places: it makes a folder with an app and goes in the dock, as an app does, and opens from there. The emulator of the group pins left no verdict
+not seen  pin-stays: it is there, drawn as it was, after a force-stop and after installing the APK over itself. The emulator of the group pins left no verdict
+not seen  pin-found: the search finds it by its name, and opens it. The emulator of the group pins left no verdict
+not seen  pin-measure: asked for on a Home of six columns that opens on a full second page, it is on the page after it, and in the drawing of the Home; sixth in a dock of six, and in a folder there. The emulator of the group pins left no verdict
+not seen  pin-memory: the wallpaper of the panel goes with it, and the pictures of the actions of a menu once another app is in front. The emulator of the group pins left no verdict
+not seen  pin-action: an action of an app, held in its menu, is carried to the Home, and opens from there. The emulator of the group pins-actions left no verdict
+not seen  pin-removed: Android is told all that the Home holds: one that came with a copy is pinned, one of no app leaves, one taken away is not counted. The emulator of the group pins-actions left no verdict
+not seen  pin-off: the icon of one that is off is pale, and has its colours as soon as it is on again, with myGlass running. The emulator of the group pins-actions left no verdict
+not seen  pin-app-gone: taken away from its menu it is not Android's any more; and that of an app that goes leaves the Home by itself. The emulator of the group pins-actions left no verdict
+not seen  pin-grid: five columns chosen in the card of the grid move nothing of theirs, and Android counts the same; for the copy that follows to take along. The emulator of the group pins-actions left no verdict
+not seen  pin-copy: everything in a file, put back where Android has none of them: an action of an app is back and pinned, one that only its app can make leaves no hole, and the page says how many did not come. The emulator of the group pins-actions left no verdict
+not seen  pin-spared: those whose tiles can't be read when myGlass starts are not forgotten: Android still counts them, myGlass keeps them aside, and a copy puts back also the one that only its app can make. The emulator of the group pins-actions left no verdict
+not seen  pin-locked: on a locked Home what an app asks for is added with a yes, and nothing else changes; an action held in its menu is not carried, and a touch starts it. The emulator of the group pins-actions left no verdict
+not seen  pin-themes: pictures of the Home with them, of the menu and of the panel, light, dark, on white panels, Monokai and of glass; of the other shapes, of a long name, and of the panel with large letters and on its side. The emulator of the group pins-seen left no verdict
+not seen  edit-undo: taken away while the Home is changed, a widget of another app, a shortcut and an app come back with a touch, and Android has them still, also after the screen was off; so does the Home without a widget that was added; left without them, Android has them no more. The emulator of the group pins-seen left no verdict
+ok        folder-born: an app let go over the middle of another makes a folder with it, in its place and with a name
+ok        folder-open: a touch opens it, Back, the Home button and a touch outside close it, and an app in it opens
+ok        folder-fill: an app let go over it goes into it, after the others
+ok        folder-name: its name is written where it is read, kept also when the screen goes off meanwhile, and is there after a force-stop. one that was not confirmed was saved 1.4 s after the screen was told to go off
+ok        folder-dock: a folder is made in the dock too, and opens there
+ok        folder-out: an app is carried out of it to the Home, and taken out from its menu; left with one app, it is that app
+ok        folder-menu: its menu splits it up, going where its apps go, and asks before it takes it away with all that is in it
+ok        folder-large: a large one opens its apps with a touch, and itself from its last place; its menu makes it small, and large again
+ok        folder-mirrored: in a language that is written from the right a folder is where it was put down, and opens there
+not seen  folder-moves: it opens and closes over a Home that is not worked out again for it; and pictures of it on its way. The emulator of the group folders-seen left no verdict
+not seen  folder-themes: pictures of folders closed, open and about to be made, light, dark, on white panels and of glass. The emulator of the group folders-seen left no verdict
+not seen  menu-seen: pictures of the menu of an app, on the page, in the dock and in a folder, and of a widget, also over a dark photo and with icons of glass: what it is of is lifted over the slab, or stays as it was in a hole of it. The emulator of the group folders-seen left no verdict
+not seen  edit-minus: a touch a little beside the button of a tile takes it away, one that goes on from there carries it, and in the densest Home each thing can still be taken. The emulator of the group resize left no verdict
+not seen  resize-left: a finger takes the left side of a widget a cell in, from where without the frame it would be Back; so it stays after a force-stop. The emulator of the group resize left no verdict
+not seen  resize-arc: a finger takes a widget by the arc in its corner to another column, and what is beside it makes room on the same page; so it stays after a force-stop. The emulator of the group resize left no verdict
+not seen  resize-leave: Back, a touch beside it, also near the button of another widget, another page and the Home button take the frame away, and do nothing else. The emulator of the group resize left no verdict
+not seen  resize-cancel: Android takes the touch away while a finger holds a corner, or Back or the Home button is pushed: all is as it was. The emulator of the group resize left no verdict
+not seen  resize-keys: the arrows of a keyboard give the widget in the frame a cell more or less, and never less than one. The emulator of the group resize left no verdict
+not seen  resize-locked: on a locked Home the menu of a widget has nothing about its size. The emulator of the group resize left no verdict
+not seen  resize-moves: a finger goes about with a corner over a Home that is worked out again only for another cell. The emulator of the group resize left no verdict
+not seen  resize-seen: pictures of the arcs and of the frame around a wide widget, a small one and one of another app, light, dark, on white panels, over a light photo and a dark one. The emulator of the group resize-seen left no verdict
+not seen  edit-seen: pictures of the Home being changed, under four themes, over a dark photo, with letters twice as large on a wide screen and on a narrow one, and full of icons. The emulator of the group resize-seen left no verdict
+ok        space-list: the private space is a glass at the end of the list of the apps, open with its clock and Blocca, and the clock opens in the space; from Android 16 its button opens its page in Settings. Under Spazio privato: Aggiungi, Contatti, File, Fotocamera, Impostazioni, Orologio, WebView Browser Tester. The clock opened in user 10, and the button the page of the space in Settings
+ok        space-menu: held on its glass, its clock has a menu with no Aggiungi alla Home, and is lifted over the slab as it is there, flat and with no badge. of the copy of the clock, 1.1% is not as it was on the glass, 1.07 times as large, and 8.6% not as large as it was
+ok        space-lock: Blocca locks it: Android has it quiet, its clock leaves the list, and Sblocca is in its place. Android says -1
+ok        space-unlock: Sblocca opens it, on a phone with no lock at once, and its clock is back. Android says RUNNING_UNLOCKED
+ok        space-collections: with the list in collections it is after them, open with its clock, and at the end of the list from A to Z. After the collections, and at the end of the list from A to Z: Spazio privato, with Orologio
+ok        space-search: the search finds its clock only while it is open, and its whole name a row that opens it. Clocks found: 3 with the space open, 2 with it locked
+ok        space-hidden: from Android 16, hidden by Android while locked it is not in the list, and the search opens it. Android 37
+not seen  space-kept: nothing of it in opened.json, settings.json, search.json, the copy of everything or the log. The group did not get to it
+not seen  collections-off: on a new phone Raggruppa in raccolte is off, in Elenco delle app, and the list is as it was. The emulator of the group collections left no verdict
+not seen  collections-on: turned on it is saved, and the list is in collections: the most used first, the calls and the tools with their apps, each named. The emulator of the group collections left no verdict
+not seen  collection-open: held between its apps a collection opens over the list, its apps open from there, and the way back and a touch outside close it. The emulator of the group collections left no verdict
+not seen  collection-menu: an app held on a collection, and one in a collection that is open, have the menu of the list, and are lifted from where they are, as large as they are. The emulator of the group collections left no verdict
+not seen  a-to-z: the field brings the apps from A to Z under their letters; scrolled, the keyboard goes and they stay; the way back brings the collections. The emulator of the group collections left no verdict
+not seen  a-to-z-letters: a finger on the letters at the edge goes to the last ones and back to the first. The emulator of the group collections left no verdict
+not seen  a-to-z-web: the list from A to Z has not the row that asks the web: it comes with words in the field, and goes with them. The emulator of the group collections left no verdict
+not seen  collections-again: turned off again, the list is the one of all the apps. The emulator of the group collections left no verdict
+ok        published-home: this version put over the published one opens on the same Home, with nothing of the first time. From v0.6.0 (versionCode=600, versionName=0.6.0) to versionCode=600, versionName=0.6.0; page 1 has its 11 things where they were and looks 0.0 apart; page 2 has its 10 things where they were and looks 0.0 apart; the widget of another app shows what it did; v0.6.0 did not keep, of what it was given: collections was true and is nothing
+ok        published-settings: all that the published version had saved is there with the same values once this one has written it again. day, dockNames, faintRead, follow, home, iconInk, iconShape, iconSize, icons, imported, lays, lettering, locked, names, night, photo, photos, ready, theme, tilt, tunings: as they were
+ok        published-wallpaper: the wallpaper is still myGlass's, and the palette of the phone is built from the same colour. Android has ffc3a6ff ffffca20 ffb7860b, and builds from ffc3a6ff as before
+ok        published-new: the page of the widgets opens there, on those of the other apps. the Home was still locked, and its menu unlocked it
+not seen  photo-home: with a dark photo behind the light theme it opens on the same Home, over the same photo, and nothing on it is a light sheet. The emulator of the group published-photo left no verdict
+not seen  photo-settings: there too all that the published version had saved is there with the same values. The emulator of the group published-photo left no verdict
+not seen  photo-used: the list of the apps, the search, the menus, a folder, the Home while it is changed and Aspetto open there one after the other, and the gesture of Back leaves each. The emulator of the group published-photo left no verdict
