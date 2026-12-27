@@ -14,7 +14,7 @@ gli si è chiesto, e finché non risponde si va avanti così:
 
 | Domanda | Senza risposta |
 |---|---|
-| Il permesso di leggere il calendario, per l'Agenda | l'Agenda non si costruisce |
+| Il permesso di leggere il calendario | **sì** (17:05 UTC): «Sì fai chiedere permise di del calendario, così se cerco un impegno mi propone la scheda». Per il widget e per la ricerca: `agenda.md` |
 | I pallini nel colore della Home e non rossi, spenti di partenza | come nel disegno |
 | Il colore preso dalla foto | si fa, come scelta in più: chi non la tocca resta com'è |
 
@@ -25,7 +25,7 @@ gli si è chiesto, e finché non risponde si va avanti così:
 | Benvenuto | la prima apertura non è una pagina di impostazioni: tre temi grandi da toccare, «Usa myGlass come Home», e la Home | nessuno | `ui/WelcomeScreen.kt` nuovo, `home/HomeSketch.kt`, `home/HomeState.kt`, `MainActivity.kt` |
 | Aspetto dal vivo | ogni scelta si vede mentre la si fa; al più una riga di parole | nessuno | `ui/LookScreen.kt` e le sue schede, i testi |
 | «In riproduzione» | la copertina, il brano, l'artista, i tasti; un tocco apre l'app che suona | l'accesso alle notifiche che c'è già: Android fa vedere cosa suona solo a chi ce l'ha (`MediaSessionManager`) | `now-playing.md`: `widget/`, `playing/`, `docs/WIDGETS.md` |
-| Agenda | i prossimi impegni, con l'ora e il colore del loro calendario | **il calendario (`READ_CALENDAR`): da chiedere all'utente**, facoltativo e chiesto solo mettendo il widget | `widget/`, un file nuovo che legge il calendario |
+| Impegni | nella ricerca, la scheda di quello che si cerca; sulla Home, il widget «Agenda» | `READ_CALENDAR`, col sì dell'utente: facoltativo, chiesto accendendo la fonte o mettendo il widget | `agenda.md`: `events/`, `search/`, `widget/` |
 | Pallini | sull'icona di un'app con notifiche; spenti di partenza | l'accesso alle notifiche che c'è già | `dots.md` |
 | Musica nella ricerca | brani e album dentro le app di musica, con un tocco | nessuno (`androidx.media` ha già il sì) | `search-apps.md`, parte 4 |
 | Il colore della foto | in «Colore in evidenza» il primo è «Dalla foto»: il più vivo dei suoi colori, reso leggibile | nessuno | `theme/`, la scheda, i test |
@@ -42,6 +42,28 @@ gli si è chiesto, e finché non risponde si va avanti così:
 - Da guardare sul telefono: i movimenti a 120 Hz, una raccolta con decine di app, la A–Z col dito, le barre di luci e volume, l'oro delle
   luci al sole, lo spazio privato col blocco vero, le placche delle sue app, la riga del web con Vanadium, la freccia della mappa.
 
+## Secondo giro di rifiniture (da chi ha riletto la 0.7.0, 27 dicembre 2026)
+
+Quando `feature/finish-0.8` è finito, su un ramo suo. In ordine:
+
+1. **Le app del profilo di lavoro non hanno il segno del profilo** (c'era già nella 0.6.0, con le raccolte si vede: due «File», due
+   «Orologio» uguali). `apps/Apps.kt`, `draw(…)`: `ofProfile` per ogni `app.user` che non è il proprio, disegnato una volta con l'icona; per
+   TalkBack l'etichetta di `getUserBadgedLabel`. Senza segno restano solo le app dello spazio privato dentro il loro vetro (`elenco.md`).
+2. **Caratteri grandi**: nelle barre della casa il numero prima delle parole, o accanto al titolo (`HouseCapsule.kt`: per un lettore che suona
+   finisce dopo i puntini); i suggerimenti del web su due righe al più (`WebBlock.kt`: al 200% sono tutti «Monte Bi…»).
+3. **I suggerimenti del web**: il disco di «Riempi» diventa la sola freccia, 20 dp in `theme.soft`, sempre 48 dp per il dito: con le tessere a
+   sinistra fanno otto forme grigie, e pesano più della scheda.
+4. **Interruttori e prese**: `ThingKind.Switch` li mette insieme, e si legge «Presa acquario · Acceso». Due parole senza genere («Con
+   corrente», «Senza corrente»), nelle due lingue e nella prova.
+5. **Una riga che arriva tardi sotto il dito** (`Results.kt`, `Touched`): le righe normali non hanno la regola del mezzo secondo di quelle
+   della casa e del web, e adesso le notifiche possono arrivare anche secondi dopo.
+6. **La freccia di una persona** (`HousePerson.kt`): si tiene con la posizione da cui è nata, e si mostra solo se è ancora quella.
+7. **Il permesso della rete**: l'app dice «il permesso Rete di myGlass», le novità «Network». Quale delle due mostra GrapheneOS in italiano
+   lo dice il telefono dell'utente.
+8. **Prove**: un secondo lettore nella cucina dell'app amica (`house-board` vede così anche il lettore scelto a mano); i tempi in `prove.md`;
+   in `rilascio.md`, `skip-checks: true` vale come `[skip ci]`, e il link funziona finché le Release immutabili sono spente; le azioni di
+   GitHub fatte per Node 20; `check-release.sh` toglie la sua cartella anche se si ferma a metà.
+
 ## Regole che valgono per tutti
 
 - Un widget è un file di dati: «In riproduzione» e «Agenda» sono una parte nuova (`kind`) ciascuno, che si impagina da sé, più un widget
@@ -52,10 +74,15 @@ gli si è chiesto, e finché non risponde si va avanti così:
 
 ## In che ordine
 
-Due squadre alla volta, che non toccano gli stessi file; ognuna riletta da chi non l'ha scritta, e guardata dal direttore artistico, prima
-di entrare in `main`. Il coordinatore scrive qui le decisioni.
+Dal 27 dicembre alle 17:03 UTC lavorano tutte insieme (l'utente: «Attiva altri agenti con opus 5.5 Max»), ognuna sui suoi file; ognuna riletta
+da chi non l'ha scritta, e guardata dal direttore artistico, prima di entrare in `main`. Il coordinatore scrive qui le decisioni.
 
-1. Le rifiniture 1, 2, 3, 4 e 6 (piccole; la 4 va prima dei widget nuovi), insieme a «In riproduzione».
-2. Benvenuto e Aspetto dal vivo, una squadra sola: hanno in comune la Home disegnata in piccolo e i temi.
-3. Pallini, e poi «Il colore della foto», che i pallini usano.
-4. Musica nella ricerca (prima si sa quali app usa l'utente, oltre a Xonos), e l'Agenda se c'è il sì.
+| Ramo | Cosa porta | In `main` |
+|---|---|---|
+| `feature/finish-0.8` | le rifiniture, il colore della foto, i gruppi delle prove divisi | per primo |
+| `feature/live-look` | Aspetto dal vivo | poi |
+| `feature/welcome` | il benvenuto | poi |
+| `feature/now-playing` | «In riproduzione», `Ask`, il giorno di «Oggi» nella pagina Widget | poi |
+| `feature/dots` | i pallini; dopo l'unione, anche nella finestra della scheda Icone | poi |
+| `feature/search-players` | la musica dentro le app, con `androidx.media` | poi |
+| `feature/agenda` | gli impegni, nella ricerca e sulla Home; nasce anche da `feature/now-playing` | per ultimo |
