@@ -52,10 +52,16 @@ gli si è chiesto, e finché non risponde si va avanti così:
 
 ## In che ordine
 
-Due squadre alla volta, che non toccano gli stessi file; ognuna riletta da chi non l'ha scritta, e guardata dal direttore artistico, prima
-di entrare in `main`. Il coordinatore scrive qui le decisioni.
+Dal 27 dicembre alle 17:03 UTC lavorano tutte insieme (l'utente: «Attiva altri agenti con opus 5.5 Max»), ognuna sui suoi file; ognuna riletta
+da chi non l'ha scritta, e guardata dal direttore artistico, prima di entrare in `main`. Il coordinatore scrive qui le decisioni.
 
-1. Le rifiniture 1, 2, 3, 4 e 6 (piccole; la 4 va prima dei widget nuovi), insieme a «In riproduzione».
-2. Benvenuto e Aspetto dal vivo, una squadra sola: hanno in comune la Home disegnata in piccolo e i temi.
-3. Pallini, e poi «Il colore della foto», che i pallini usano.
-4. Musica nella ricerca (prima si sa quali app usa l'utente, oltre a Xonos), e l'Agenda se c'è il sì.
+| Ramo | Cosa porta | In `main` |
+|---|---|---|
+| `feature/finish-0.8` | le rifiniture, il colore della foto, i gruppi delle prove divisi | per primo |
+| `feature/live-look` | Aspetto dal vivo | poi |
+| `feature/welcome` | il benvenuto | poi |
+| `feature/now-playing` | «In riproduzione», `Ask`, il giorno di «Oggi» nella pagina Widget | poi |
+| `feature/dots` | i pallini; dopo l'unione, anche nella finestra della scheda Icone | poi |
+| `feature/search-players` | la musica dentro le app, con `androidx.media` | per ultimo |
+
+L'Agenda si costruisce solo dopo il sì dell'utente al permesso del calendario.

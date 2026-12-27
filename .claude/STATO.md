@@ -1,6 +1,6 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 27 dicembre 2026, 16:35 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
+Riscritto il 27 dicembre 2026, 17:05 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
 fino alla 0.7 è in questo file a e151306c).
 
 ## Da dove si riparte
@@ -25,23 +25,27 @@ guardati: `focus-close` ha premuto Indietro prima che Android fermasse la Home (
 codice è giusto), e `house-people` ha letto il fotogramma in cui la casa non dice più dove sono le persone e la freccia c'è ancora
 (`HousePerson.kt`: la freccia si disegna solo se `position` non è nulla).
 
+**`release/v0.7.0` c'è** (461212b8): `main` a 5c272486, più `fix/notices-again` (la ricerca che si rifà quando tornano le notifiche: provata
+col codice vecchio, che le perde, e col nuovo, che no), `fix/house-hands` (barre e tessere della casa, oro delle luci, scheda del web),
+`fix/list-hands` (raccolte, spazio privato, distanza del menu, vetri dell'elenco), `fix/last-touches` (i due rossi di Android 17 detti sopra),
+e `versionName` 0.7.0. Le corse finali sono partite tutte insieme alle 17:01 UTC, su quel codice: release intera con Android 15 (52141529104),
+con Android 17 (52141530958, ramo `try/v0.7.0-17`), debug (52141533036, `try/v0.7.0-debug`), le app vere e il browser (52141535020,
+`try/v0.7.0-apps`), e la Release a mano di prova (52141537225).
+
 Quello che manca, in ordine:
-1. `fix/notices-again` (la ricerca che si rifà quando tornano le notifiche): Build verde, corse in corso;
-2. le correzioni di due revisori e del direttore artistico, su due rami di file diversi: `fix/house-hands` (barre e tessere della casa,
-   oro delle luci accese, scheda del web) e `fix/list-hands` (raccolte, spazio privato, distanza del menu, vetri dell'elenco). Nessuno
-   dei due revisori ha trovato qualcosa che ferma la versione. Quello che il direttore artistico rimanda è in `release-0.8.md`;
-3. gli ultimi ritocchi: i due rossi di Android 17 detti sopra;
-4. il README (`docs/readme-0.7`: il testo c'è, mancano le foto delle corse finali; il direttore artistico propone `collections-lagoon`,
-   `house-rooms-kitchen` e `collection-menu-light`);
-5. le prove finali, `release/v0.7.0`, la Release a mano di prova, e il link all'utente: prima il peso (da 5 a 12 MB) e i due permessi
-   nuovi, poi il link.
+1. quello che trovano i due revisori delle correzioni: entra nei rami `fix/…`, poi in `release/v0.7.0`, e si rifanno solo i gruppi toccati;
+2. l'occhio del direttore artistico sulle foto delle corse finali e sul foglio del README;
+3. le foto del README (`docs/readme-0.7`: testo e righe ci sono; `readme-photos.py` con le corse finali);
+4. i rami `fix/…` e il README in `main`;
+5. il link all'utente: prima il peso (da 5 a 12 MB) e i due permessi nuovi, poi il link.
 
 ### La 0.8.0
 
-Da disegnare col direttore artistico mentre girano le prove finali della 0.7.0. Il materiale: le «5 cose» in fondo a `design-0.7.md`
-(restano 2, 3 e 4: widget nostri per agenda e musica, un benvenuto alla prima apertura, Aspetto con anteprime vive e meno parole);
-`estetica.md`, sezioni 9 e 10; i pallini delle notifiche (`dots.md`); la musica dentro le app (`search-apps.md`, parte 4); le idee in
-fondo a questo file.
+Il disegno è `compiti/design-0.8.md`, il piano e le domande all'utente `compiti/release-0.8.md`. L'utente, alle 17:00 UTC: «Attiva altri agenti
+con opus 5.5 Max». Lavorano insieme sei squadre (sviluppatore, poi revisore e direttore artistico insieme, poi i ritocchi), tutte partite da
+`release/v0.7.0`: `feature/now-playing`, `feature/welcome`, `feature/live-look`, `feature/dots`, `feature/search-players`, `feature/finish-0.8`. Le
+macchine di GitHub sono 20 per tutti: le prove finali della 0.7.0 passano prima. In `main` entrano dopo che la 0.7.0 è uscita, uno a uno, in
+quest'ordine: finish-0.8, live-look, welcome, now-playing, dots, search-players.
 
 ## Come si lavora
 
