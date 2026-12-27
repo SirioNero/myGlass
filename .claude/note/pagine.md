@@ -62,7 +62,8 @@
   (0.8): sopra c'è com'è adesso, e sotto al più una riga di `Small` che dice solo quello che non si vede; frasi lunghe solo
   dove si decide qualcosa che non si torna indietro (una copia che sostituisce, una pagina che si toglie). Com'è adesso:
   i temi sono le schede; le icone, una `Window` alta 104 dp con cinque icone dell'utente e i loro nomi quando la Home li ha
-  (`IconsNow` in `ui/IconShapes.kt`, alta uguale coi nomi e senza); l'elenco delle app, due telefoni disegnati da toccare,
+  (`IconsNow` in `ui/IconShapes.kt`, alta uguale coi nomi e senza), e coi pallini, quando sono scelti, sulla seconda e sulla
+  quarta («3» e «12» col numero, `icone.md`); l'elenco delle app, due telefoni disegnati da toccare,
   «Griglia» e «Raccolte» (`ListChoice`, 96×128, angoli 14, il filo dell'accento su quello in uso come sulle schede dei temi,
   senza parole dentro); la griglia, la Home in piccolo; l'accento, una `Window` di 80 dp con l'anello della batteria e il
   giorno come sulla Home (`AccentNow`: due widget scritti lì, senza lastra); il vetro, una `Window` di 128 dp con «Cerca» e
