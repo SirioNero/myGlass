@@ -20,8 +20,9 @@
 - Dato il blocco, l'elenco è com'era, con lo spazio dentro (`Unlocking` e `GoesOnWithSpace` in `home/SpaceRows.kt`, il primo con
   test). Android lo chiede sopra la Home, o su una pagina sua (Android 15, la prima volta dopo che si accende il telefono:
   Android 17 mai, provato riavviando gli emulatori), e quella pagina ferma la Home, che chiude l'elenco con qualunque cosa la
-  fermi: qui no, se lo spazio è stato chiesto da meno di 15 s, è ancora chiuso e lo schermo è acceso (`PowerManager.isInteractive`:
-  chi lo spegne e lo riaccende cerca la Home). Chi torna col tasto Home, o dopo più di un minuto, ritrova la Home: chi dà il blocco
+  fermi: qui no, se lo spazio è stato chiesto da meno di 15 s, è ancora chiuso e lo schermo è acceso quando la Home si ferma
+  (`PowerManager.isInteractive`: fermata dallo schermo che si spegne, chi lo riaccende cerca la Home; spento dopo, quando la
+  pagina del blocco l'ha già fermata, conta il minuto). Chi torna col tasto Home, o dopo più di un minuto, ritrova la Home: chi dà il blocco
   torna molto prima, e chi è stato via tanto rispondeva a una chiamata. Il tempo è quello che va avanti anche col telefono
   addormentato (`elapsedRealtime`); una chiamata più corta non si distingue dalla pagina del blocco (`difetti.md`). Chi
   lo chiede, «Sblocca», la sua riga nella A–Z o la ricerca, passa da `Apps.openSpace()`, che segna quando (`spaceAsked`), e
