@@ -33,7 +33,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -125,25 +124,22 @@ private const val NO_ANSWER = 15_000L
 private val NARROW = 300.dp
 
 /**
- * The private space is asked for in the list, and before it opens it Android asks for the lock of the phone: over the Home, or on
- * a page of its own, as the first time after the phone was turned on. That page stops the Home, which takes the list away with
- * whatever stops it; but not then: who gives the lock finds the list as it was, with the space in it.
+ * The private space is asked for in the list, in the list from A to Z or in the search, and before it opens it Android asks for the
+ * lock of the phone: over the Home, or on a page of its own, as the first time after the phone was turned on. That page stops the
+ * Home, which takes the list away with whatever stops it; but not then: who gives the lock finds the list as it was, with the
+ * space in it, or the search with its words. When it was [asked] for, whatever asked, Apps.openSpace says.
  */
-internal class Unlocking(private val clock: () -> Long = SystemClock::uptimeMillis) {
-    private var asked: Long? = null
+internal class Unlocking(private val asked: () -> Long?, private val clock: () -> Long = SystemClock::uptimeMillis) {
+    /** What was asked before the Home was in front again: nothing more is waited for from that. */
+    private var over: Long? = null
     private var left: Int? = null
-
-    /** A finger has asked for it. */
-    fun asks() {
-        asked = clock()
-    }
 
     /**
      * The Home is stopped, after so many [presses] of its button: whether the list stays. Not if the space is no longer [closed],
      * or long after it was asked for: then it is something else that has come.
      */
     fun stays(closed: Boolean, presses: Int): Boolean {
-        val stays = closed && asked?.let { clock() - it < NO_ANSWER } == true
+        val stays = closed && asked()?.takeIf { it != over }?.let { clock() - it < NO_ANSWER } == true
         left = presses.takeIf { stays }
         return stays
     }
@@ -151,14 +147,11 @@ internal class Unlocking(private val clock: () -> Long = SystemClock::uptimeMill
     /** The Home is in front again, after so many [presses]: whether a list that has stayed goes, as for whom comes back with that button. */
     fun goes(presses: Int): Boolean {
         val goes = left != null && left != presses
-        asked = null
+        over = asked()
         left = null
         return goes
     }
 }
-
-/** What the row of the private space tells the Home that it is in. */
-internal val LocalUnlocking = staticCompositionLocalOf { Unlocking() }
 
 /**
  * The private space at the end of the list of the apps, after all the others: a glass of the Home, as wide as the field, with
@@ -235,7 +228,6 @@ private fun SpaceGlass(space: PrivateSpace, cols: Int, gap: Dp, past: Dp, app: @
 private fun SpaceRow(space: PrivateSpace) {
     val context = LocalContext.current
     val apps = context.myGlass.apps
-    val unlocking = LocalUnlocking.current
     val theme = LocalTheme.current
     val open = space as? PrivateSpace.Open
     val opening by rememberUpdatedState((space as? PrivateSpace.Closed)?.opening == true)
@@ -273,7 +265,6 @@ private fun SpaceRow(space: PrivateSpace) {
                 Pill(stringResource(R.string.private_space_open), stringResource(R.string.private_space_open_said), waits) {
                     if (!waits) {
                         waits = true
-                        unlocking.asks()
                         scope.launch { if (!apps.openSpace()) waits = false }
                     }
                 }

@@ -21,6 +21,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Process
+import android.os.SystemClock
 import android.os.UserHandle
 import android.os.UserManager
 import android.provider.MediaStore
@@ -269,14 +270,29 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
     }
 
     /**
+     * When Android was last asked to open the private space, by whatever asked: its row in the list, the list from A to Z or the
+     * search. Null once Android has not taken the question. See [openSpace].
+     */
+    @Volatile
+    var spaceAsked: Long? = null
+        private set
+
+    /**
      * Asks Android to open the private space, which asks first for its lock, or for that of the phone: false if it doesn't
      * take the question. Only the Home of the phone may, and only while it is in sight: that is when a finger has touched it.
+     * That lock may be asked for on a page of its own, which stops the Home: who waits for it is said here, for all who ask
+     * ([spaceAsked]), and the list or the search stay behind that page (home/SpaceRows.kt, Unlocking).
      */
     suspend fun openSpace(): Boolean {
         val user = (space.value as? PrivateSpace.Closed)?.user ?: return false
+        val asked = SystemClock.uptimeMillis().also { spaceAsked = it }
         return withContext(Dispatchers.IO) {
             runCatching { users.requestQuietModeEnabled(false, user) }
-                .onFailure { Log.w("myGlass", "Android has not opened the private space: ${it.javaClass.simpleName}") }
+                .onFailure {
+                    Log.w("myGlass", "Android has not opened the private space: ${it.javaClass.simpleName}")
+                    // Then Android asks for nothing, and nothing is waited for.
+                    if (spaceAsked == asked) spaceAsked = null
+                }
                 .also { reload.trySend(Unit) }
                 .isSuccess
         }
