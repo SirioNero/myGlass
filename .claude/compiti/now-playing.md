@@ -18,11 +18,11 @@ Sei lo sviluppatore di myGlass. Prima `comune.md`, le note `widget.md`, `ricerca
 
 ## Le regole
 
-1. **Un widget resta un file di dati.** Entrano nel formato, e valgono in ogni widget: i segnaposto `{track}`, `{artist}`, `{album}` e
-   `{player}` (il nome dell'app); una parte `cover`; una parte `button` con `does`: `play` (fa e mostra Pausa o Riproduci), `next`,
-   `previous`; la misura `track` per `ring` e `bar`; il tocco `player`, che apre l'app che suona. Un file che usa una parola che questa
-   versione non conosce si comporta come oggi (guarda come fa `WidgetSpec` con le altre, e scrivilo in `docs/WIDGETS.md`).
-   I nomi definitivi li scegli tu se ce ne sono di più chiari: una volta usciti non si cambiano.
+1. **Un widget resta un file di dati, con una parte nuova sola**, che si impagina da sé come `month` e `dial`: `kind: "playing"`, un
+   rettangolo e il colore dell'etichetta (`design-0.8.md`, pezzo 3: con riquadri fissi un titolo lungo si stringerebbe fino a sparire e
+   l'artista non starebbe sotto il titolo). `PlayingLayout` è pura: dice i rettangoli per ogni misura e cosa vuol dire un tocco. Il widget
+   pronto è `10-playing.json`. Parti separate per chi vuole comporre il suo (`cover`, `button`, `{track}`…) non adesso: un nome uscito non
+   si cambia più. Scrivi in `docs/WIDGETS.md` cosa fa con quella parte una versione che non la conosce.
 2. **Quale sessione**: la prima che suona; se nessuna suona, quella mostrata per ultima finché c'è, in pausa; se no la prima dell'elenco
    che ha un titolo. Regola pura, con test. Una sessione senza titolo né artista non conta.
 3. **Quando si ascolta**: solo se un widget sulla Home (o nell'editor, o nella pagina Widget) ha una di quelle parti, e solo mentre la
@@ -32,8 +32,8 @@ Sei lo sviluppatore di myGlass. Prima `comune.md`, le note `widget.md`, `ricerca
    riparo attorno a ognuna: come `Notices`. Il resto è puro.
 5. **La copertina** si rimpicciolisce una volta a quanto è grande sullo schermo (mai oltre 512 px per lato), poi l'originale si lascia.
    Una sola alla volta, segnata con `held` (nota `memoria.md`). Arriva sopra il segno di chi non ne ha con la dissolvenza di `Motion`.
-6. **Niente si ricompone per il tempo che passa**: `track` è una posizione, una velocità e un momento, letti solo dove si disegna; un
-   fotogramma al secondo, e nessuno in pausa o fuori vista. Un brano nuovo ricompone le parti di quel widget e basta (`Count`).
+6. **È fermo finché non cambia la canzone**: nessuna barra che avanza, nessuna scritta che scorre, nessun lavoro a ogni secondo. Un brano
+   nuovo ricompone quel widget e basta (`Count`).
 7. **I tasti** hanno 48 dp, la voce per TalkBack, e chiamano `transportControls` della sessione che si vede; il segno cambia quando lo
    dice l'app, non quando si tocca. Un comando che l'app non offre (`PlaybackState.actions`) non ha il tasto acceso.
 8. **Senza il permesso** il widget dice cosa manca e un tocco porta alla pagina di Android, con le stesse parole e gli stessi modi della
@@ -46,7 +46,7 @@ Sei lo sviluppatore di myGlass. Prima `comune.md`, le note `widget.md`, `ricerca
 
 ## Prove
 
-- Test puri: quale sessione, i testi mancanti o lunghissimi, la posizione che avanza, cosa offre l'app, il formato (vecchio e nuovo).
+- Test puri: quale sessione, i testi mancanti o lunghissimi, `PlayingLayout` in ogni misura, cosa offre l'app, il formato (vecchio e nuovo).
 - Release, gruppo nuovo `playing`, con l'amica che ha una `MediaSession` di Android (niente librerie): il widget aggiunto dalla pagina
   Widget senza permesso, poi col permesso; titolo, artista, copertina; Pausa e Avanti arrivano all'amica; cambia brano; l'app sparisce;
   un titolo mancante, uno di 10.000 lettere, una copertina enorme, un metadato che non si legge; la Home fuori vista (nessun ascolto);
