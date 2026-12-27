@@ -1,6 +1,7 @@
 package io.github.sirionero.myglass.ui
 
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -43,8 +44,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -149,8 +152,10 @@ import io.github.sirionero.myglass.widget.measure
 import io.github.sirionero.myglass.widget.stands
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * The theme, how it is tuned, and how far it reaches on the phone; and over it, while they are open, the wallpaper to lay
@@ -183,10 +188,31 @@ fun LookScreen(settings: Settings, dark: Boolean, half: (Boolean?) -> Unit, fron
         compositingStrategy = CompositingStrategy.ModulateAlpha
     }
     DisposableEffect(Unit) { onDispose { half(null) } }
+    // Going, it gives back the half of the day that the phone is in first, and goes when that theme is on the screen, or
+    // after HALF_GOES: gone in the other half, the page and the Home under it would change theme halfway through its
+    // fading, when the wallpaper of this one is ready. By its close, by Back, and towards Licenze and Misure; the Home
+    // button doesn't ask the page, and for that one Root keeps that wallpaper ready.
+    val app = LocalContext.current.myGlass
+    val phone = isSystemInDarkTheme()
+    val onScreen by rememberUpdatedState(LocalTheme.current.look)
+    val scope = rememberCoroutineScope()
+    var going by remember { mutableStateOf(false) }
+    fun leave(then: () -> Unit) {
+        if (going) return
+        if (dark == phone) return then()
+        going = true
+        half(null)
+        scope.launch {
+            withTimeoutOrNull(HALF_GOES) { snapshotFlow { onScreen }.first { look -> app.store.settings.value.let { it.shows(look, app.themes(it), phone) } } }
+            going = false
+            then()
+        }
+    }
+    BackHandler(enabled = dark != phone || going) { leave(close) }
     // Where the page lies, for what asks where on the screen it will be seen: it slides as it comes.
     val placed = remember { Placed() }
     Box(pale.then(if (laying.targetState || searching) Modifier.clearAndSetSemantics { } else Modifier)) {
-        LookPage(page, dark, half, front, placed, licenses, measures, { laying.targetState = true }, { searching = true }, close)
+        LookPage(page, dark, half, front, placed, { leave(licenses) }, { leave(measures) }, { laying.targetState = true }, { searching = true }, { leave(close) })
     }
     AnimatedVisibility(laying, enter = EnterTransition.None, exit = ExitTransition.None) {
         Box(fades(going = 180)) { WallpaperEditor(settings, laying.targetState) { laying.targetState = false } }
@@ -196,6 +222,9 @@ fun LookScreen(settings: Settings, dark: Boolean, half: (Boolean?) -> Unit, fron
         Box(fades().fillMaxSize().pointerInput(Unit) { detectTapGestures { } }) { SearchScreen { searching = false } }
     }
 }
+
+/** How long the page waits for the theme of the phone's half before it goes anyway: the wallpaper is mostly ready ([LookScreen]). */
+private const val HALF_GOES = 300L
 
 @Composable
 private fun LookPage(settings: Settings, dark: Boolean, half: (Boolean?) -> Unit, front: Front, placed: Placed, licenses: () -> Unit, measures: () -> Unit, adjust: () -> Unit, search: () -> Unit, close: () -> Unit) = Page(stringResource(R.string.look), close, Modifier.onPlaced { placed.there = it }) {

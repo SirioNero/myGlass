@@ -341,7 +341,11 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
         val turn = remember(home) { { page: Int -> home.turn = page } }
         val scenery = scenery()
         when (screen) {
-            Screen.Look -> LookScreen(settings, dark, { home.half = it }, Front(DpSize(maxWidth, maxHeight), home.page, live, home.stands.on(scenery), turn), licenses = { home.screen = Screen.Licenses }, measures = { home.screen = Screen.Measures }) {
+            // It may go a moment after it is asked, with the half of the day of the phone (LookScreen): not to another page
+            // once the Home button has closed it. And it is closed by Back too, which doesn't pass by the Home while it
+            // shows the other half: so it is set in motion without a finger.
+            Screen.Look -> LookScreen(settings, dark, { home.half = it }, Front(DpSize(maxWidth, maxHeight), home.page, live, home.stands.on(scenery), turn), licenses = { if (home.over(settings) == Screen.Look) home.screen = Screen.Licenses }, measures = { if (home.over(settings) == Screen.Look) home.screen = Screen.Measures }) {
+                home.stirs++
                 home.screen = null
                 app.store.welcomed()
             }
