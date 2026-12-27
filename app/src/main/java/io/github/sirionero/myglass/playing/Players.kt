@@ -87,7 +87,7 @@ class Players private constructor(private val context: Context) {
         // The widget may go while nobody looks, as when a hand can't put it back any more: the Home is no longer being changed.
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
             val app = context.myGlass
-            combine(app.store.settings.map { it.home }.distinctUntilChanged(), app.undo.steps) { _, _ -> }.collect { letGo() }
+            combine(app.home, app.undo.steps) { _, _ -> }.collect { letGo() }
         }
     }
 
