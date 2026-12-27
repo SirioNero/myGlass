@@ -16,7 +16,13 @@ import io.github.sirionero.myglass.widget.Agenda
 import io.github.sirionero.myglass.widget.AgendaLayout
 import io.github.sirionero.myglass.widget.AgendaLayout.Form
 import io.github.sirionero.myglass.widget.AgendaLine
+import io.github.sirionero.myglass.widget.Base
+import io.github.sirionero.myglass.widget.Ground
 import io.github.sirionero.myglass.widget.Listed
+import io.github.sirionero.myglass.widget.Part
+import io.github.sirionero.myglass.widget.PartKind
+import io.github.sirionero.myglass.widget.Stand
+import io.github.sirionero.myglass.widget.agenda
 import io.github.sirionero.myglass.widget.agendaEnd
 import io.github.sirionero.myglass.widget.agendaHours
 import io.github.sirionero.myglass.widget.agendaLaid
@@ -303,6 +309,26 @@ class AgendaTest {
         assertEquals(Offset(8f, 8f), laid.at)
         assertEquals(329f, laid.layout.wide)
         assertEquals(183f, laid.layout.high)
+    }
+
+    /** Four cells by two are 361 by 215, inside the room that there is around a widget, and 329 by 183 are left on a pane that comes. */
+    @Test
+    fun `it keeps as far from the edge of a pane that came as of a glass of its own, over a photo too`() {
+        val all = Part(PartKind.Agenda, 0f, 0f, 1f, 1f)
+        val room = Size(361f, 215f)
+        val came = Base(ground = Ground.Auto).agenda(all, Size(329f, 183f), Stand(came = true), phone = 1f)
+        assertEquals(Offset.Zero, came.at)
+        assertEquals(listOf(329f, 183f, 1f), came.layout.run { listOf(wide, high, letters) })
+        val bare = Base(ground = Ground.Auto).agenda(all, room, Stand(), phone = 1f)
+        assertEquals("in line with the icons", Offset(8f, 8f), bare.at)
+        assertEquals(listOf(345f, 199f, 215f / 183f), bare.layout.run { listOf(wide, high, letters) })
+        // Over a photo a glass of its own is made of the veil of the Home, which is a pane that came.
+        for (ground in listOf(Ground.Glass, Ground.Colour)) for (stand in listOf(Stand(), Stand(came = true, inked = true))) {
+            val own = Base(ground = ground).agenda(all, room, stand, phone = 1f)
+            assertEquals("$ground, $stand", Offset(16f, 16f), own.at)
+            assertEquals("$ground, $stand", listOf(329f, 183f, 1f), own.layout.run { listOf(wide, high, letters) })
+        }
+        assertEquals("taken away, it is on the wallpaper", Offset(8f, 8f), Base(ground = Ground.Glass).agenda(all, room, Stand(bare = true), phone = 1f).at)
     }
 
     @Test
