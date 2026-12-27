@@ -30,9 +30,9 @@ PHOTOS = {
     "widgets": ("debug", "gallery-more"),
     "editor": ("debug", "editor"),
     "resize": ("release", "resize-left-held"),
-    "collections": ("debug", "collections-lagoon"),
+    "collections": ("debug", "collections-light"),
     "house": ("release", "house-rooms-kitchen"),
-    "private-space": ("debug", "space-open-light"),
+    "private-space": ("debug", "space-locked-light"),
 }
 # The other six themes, in one picture: as large as this each, with so much between two.
 THEMES = "amber", "dune", "lagoon", "paper", "sunrise", "velvet"
