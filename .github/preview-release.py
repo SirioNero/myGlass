@@ -12460,12 +12460,16 @@ def lock_asked():
     return found[1].rpartition(".")[2] if found else None
 
 
-def ask_for_space():
-    """Sblocca touched, in the list, at whose end the space is, locked: the page of Android that asks for the lock then."""
+def ask_for_space(files=True):
+    """Sblocca touched, in the list, at whose end the space is, locked: the page of Android that asks for the lock then. Without
+    its [files], which Android still has open when it is only quiet, the space is as after the phone was turned on: stopped
+    once more, UserController locks them, and then Android wants the PIN and no finger, on a page of its own."""
     if space_said()[0]:
         space_glass()
     else:
         lock_space()
+    if not files:
+        adb("shell", f"am stop-user -w -f {space_user} 2>&1")
     if not on_screen(lambda: find(SPACE_OPEN) and not find(SPACE_CLOSE), 20):
         raise Unseen(f"the space is not locked at the end of the list. On the screen: {words()}")
     tap(SPACE_OPEN)
@@ -12478,19 +12482,23 @@ def ask_for_space():
 
 def write_pin():
     """The PIN, written where Android asks for it, whose field takes a while to be there. Whether the space has opened."""
-    global seen
     for _ in range(4):
         time.sleep(2)
         adb("shell", f"input text {PIN}; sleep 1; input keyevent KEYCODE_ENTER")
         if until(lambda: not lock_asked(), 12):
             break
-    seen = None
-    return until(lambda: space_said()[:2] == (False, "RUNNING_UNLOCKED"), 60)
+    if not until(lambda: space_said()[:2] == (False, "RUNNING_UNLOCKED"), 60):
+        return False
+    # These are the keys of a keyboard that is plugged in, and with those Android gives a caret to the first field of the window
+    # that comes back: the list from A to Z comes with it. After a finger there is none. The way back takes away only that.
+    if on_screen(letter_heads, 8):
+        touch("keyevent", "KEYCODE_BACK")
+    return True
 
 
 def space_pin():
-    """On a phone with a lock, as whoever has a private space has, Sblocca has Android ask for it: on a page of its own the first
-    time, as after the phone was turned on, and then over the Home. Once the PIN is written the list is there as it was, at its
+    """On a phone with a lock, as whoever has a private space has, Sblocca has Android ask for it: on a page of its own, as the
+    first time after the phone was turned on, or over the Home. Once the PIN is written the list is there as it was, at its
     end, with all of the clock of the space in sight and nobody having scrolled. Who goes Home instead has the Home, and no
     list that opens by itself. With the collections, for a list that is longer than the screen, as with the apps of a person."""
     global seen
@@ -12505,16 +12513,16 @@ def space_pin():
     start_with({**first, "collections": True})
     try:
         with locked_by_pin():
-            pages.append(ask_for_space())
+            pages.append(ask_for_space(files=False))
             touch("keyevent", "KEYCODE_HOME")
             if not on_screen(there, 20):
-                raise Wrong(f"asked for the PIN by {pages[-1]}, the Home button did not bring the Home. On the screen: {words()}")
+                wrong.append(f"asked for the PIN by {pages[-1]}, the Home button did not bring the Home. On the screen: {words()}")
             time.sleep(6)
             seen = None
-            if not there():
-                raise Wrong(f"asked for the PIN by {pages[-1]}, the Home button brought the Home, and then the list opened by itself. On the screen: {words()}")
-            for name in ("space-pin-first", "space-pin-again"):
-                pages.append(ask_for_space())
+            if not wrong and not there():
+                wrong.append(f"asked for the PIN by {pages[-1]}, the Home button brought the Home, and then the list opened by itself. On the screen: {words()}")
+            for name, files in ("space-pin-page", False), ("space-pin-over", True):
+                pages.append(ask_for_space(files))
                 snap(f"{name}-asked")
                 if not write_pin():
                     raise Unseen(f"the PIN was written in {pages[-1]}, and the space did not open: Android says {space_said()}, and in front there is {front()}")
@@ -12526,7 +12534,9 @@ def space_pin():
         start_with(first)
     if wrong:
         raise Wrong("; ".join(wrong))
-    return f"Asked by {', then by '.join(pages)}: the Home button brought the Home the first time, and the PIN the list the others"
+    if pages != ["ConfirmLockPassword", "ConfirmLockPassword", "ConfirmDeviceCredentialActivity"]:
+        raise Unseen(f"all well, but Android asked for the PIN by {', '.join(pages)}, and not twice on a page of its own and then over the Home")
+    return "On a page of its own the Home button brought the Home, and the PIN the list; over the Home the PIN did too"
 
 
 def space_kept():
@@ -12608,6 +12618,8 @@ def space_collections():
 GROUPED = "Raggruppa in raccolte"
 TALK, TOOLS = "Chiamate e messaggi", "Strumenti"
 TALKING = "Telefono", "Messaggi", "Contatti"
+# Those that the emulator has besides, large on the glass of one collection or another.
+OTHERS = "Fotocamera", "Galleria", "Calendario", "Impostazioni", "File", CLOCK[0]
 SAID_SHELF = re.compile(r"(.+), (\d+) app")
 # The one of the apps that somebody has put on the phone, and not of what came with it.
 NEWEST = "Nuove"
@@ -12758,26 +12770,35 @@ def collection_open():
     return f"{TALK} opened with {', '.join(TALKING)}, {CONTACTS[0]} opened from there, and it closed with the way back and with a touch outside"
 
 
+def in_open(behind):
+    """What a collection that is open has over the list, of which this is what was on the screen before: the names of each thing,
+    and its box."""
+    return [(names, box) for names, box in screen() if names and len(box) == 4 and (names, box) not in behind]
+
+
 def collection_over():
     """With a collection open who has the screen read finds only that, and not the field and the collections behind it. And a
     finger that goes down on it, or beside it, as far as would take the list away from under it, leaves both of them there."""
-    app_list()
-    field = find(FIELD)
-    if not field:
-        raise Unseen(f"the list has no field. On the screen: {words()}")
-    open_shelf(TALK)
-    behind = sorted(shelves()) + [FIELD] * bool(find(FIELD))
-    if behind:
-        raise Wrong(f"{TALK} is open, and behind it there are still {', '.join(behind)} for who has the screen read")
-    titles = views(text=TALK)
-    if not titles:
-        raise Unseen(f"{TALK} is open without its name. On the screen: {words()}")
+    wrong = []
     with no_hold():
-        for where, start in (("on its name", centre(titles[0])), ("beside it", centre(field))):
-            stroke(start, TO_CLOSE)
+        for where in "on its name", "beside it":
+            app_list()
+            field, behind = find(FIELD), screen()
+            if not field:
+                raise Unseen(f"the list has no field. On the screen: {words()}")
+            open_shelf(TALK)
+            left = sorted(shelves()) + [FIELD] * bool(find(FIELD))
+            if left and not wrong:
+                wrong.append(f"{TALK} is open, and behind it there are still {', '.join(left)} for who has the screen read")
+            title = next((box for names, box in in_open(behind) if TALK in names), None)
+            if not title:
+                raise Unseen(f"{TALK} is open without its name. On the screen: {words()}")
+            stroke(centre(title if where == "on its name" else field), TO_CLOSE)
             if not on_screen(lambda: views(text=CONTACTS[0]), 10):
-                raise Wrong(f"a finger that went down {where} took {TALK} away, or all the list. On the screen: {words()}")
+                wrong.append(f"a finger that went down {where} took {TALK} away, or all the list. On the screen: {words()}")
     home()
+    if wrong:
+        raise Wrong("; ".join(wrong))
     return f"Nothing behind {TALK}, and a finger that goes {TO_CLOSE} dp down on its name or beside it leaves it there"
 
 
@@ -12787,25 +12808,24 @@ def collection_closes():
     app_list()
     if not on_screen(lambda: TALK in shelves(), 15):
         raise Unseen(f"the list has no {TALK}. On the screen: {words()}")
-    under = [(app, box) for app in ("Fotocamera", "Galleria", "Calendario", *TALKING) for box in boxes_of(app)]
+    behind = screen()
+    under = [(app, box) for app in OTHERS for box in boxes_of(app)]
     open_shelf(TALK)
     on_screen(lambda: all(views(text=app) for app in TALKING), 10)
-    for app, box in under:
-        # Where one of the apps of the open one lies over one of the list.
-        shared = [(max(box[0], own[0]), max(box[1], own[1]), min(box[2], own[2]), min(box[3], own[3])) for one in TALKING for own in boxes_of(one)]
-        shared = [part for part in shared if part[2] - part[0] > dp(24) and part[3] - part[1] > dp(24)]
-        if shared:
-            break
-    else:
-        raise Unseen(f"no app of {TALK} open lies over one of the list, which are {under}. On the screen: {words()}")
-    x, y = centre(shared[0])
+    over = [box for names, box in in_open(behind) if any(app in names for app in TALKING)]
+    # Where one of the apps of the open one lies over one of the list, as much as a finger needs.
+    both = [(app, (max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3]))) for app, a in under for b in over]
+    both = [(app, box) for app, box in both if box[2] - box[0] > dp(24) and box[3] - box[1] > dp(24)]
+    if not both:
+        raise Unseen(f"no app of {TALK} open, {over}, lies over one of the list, {under}")
+    app, box = both[0]
     with moving(12):
         touch("keyevent", "KEYCODE_BACK")
         time.sleep(2.5)
-        touch("tap", x, y)
+        touch("tap", *centre(box))
         went = until(lambda: front() not in (APP, None), 20)
     if not went:
-        raise Wrong(f"{TALK} was closing, and {app} under it, touched at {x},{y}, did not open: in front there is {front()}. On the screen: {words()}")
+        raise Wrong(f"{TALK} was closing, and {app} under it, touched at {centre(box)}, did not open: in front there is {front()}. On the screen: {words()}")
     name = front()
     home()
     return f"{app}, under an app of {TALK} that was closing, opened {name}"
@@ -12863,16 +12883,17 @@ def collection_twice():
         if not small:
             raise Unseen(f"{TOOLS} has no small icons in sight. On the screen: {words()}")
         picture("collection-twice-small")
-        large = [(app, box) for app in ("Fotocamera", "Galleria", "Calendario", *TALKING) for box in boxes_of(app)]
+        behind = screen()
+        large = [(app, box) for app in OTHERS + TALKING for box in boxes_of(app)]
         gap = two_touches(centre(small[0]))
         time.sleep(4)
         if front() != APP or not on_screen(is_open, 10):
             soon(gap)
             raise Wrong(f"two touches on the small icons of {TOOLS} did not open it and nothing else: in front there is {front()}. On the screen: {words()}")
         picture("collection-twice-open")
-        # Over all of it, or under it: from its name to those of its apps, and what of its glass is around them.
-        names = views(text=TOOLS) + [box for app in (known, CLOCK[0], "File") for box in views(text=app)]
-        top, bottom = min(box[1] for box in names) - dp(48), max(box[3] for box in names) + dp(48)
+        # Over all of it, or under it: it goes on a little beyond its name and the last of its apps.
+        inside = [box for _, box in in_open(behind)]
+        top, bottom = min(box[1] for box in inside) - dp(48), max(box[3] for box in inside) + dp(48)
         beside = [(app, box) for app, box in large if box[3] < top or bottom < box[1] and box[3] < 2400 - dp(48)]
         if not beside:
             raise Unseen(f"{TOOLS} is open from {top} to {bottom}, and beside it there is no app of the list: {large}")
@@ -14177,8 +14198,10 @@ STEPS = [
     ("space-collections", "with the list in collections it is after them, open with its clock, and at the end of the list from A to Z", space_collections),
     ("space-search", "the search finds its clock only while it is open, and its whole name a row that opens it", space_search),
     ("space-hidden", "from Android 16, hidden by Android while locked it is not in the list, and the search opens it", space_hidden),
-    ("space-pin", "on a phone with a lock, after Sblocca and the PIN the list is open where it was, at its end, with the apps of the space in sight; who goes Home instead has the Home", space_pin),
     ("space-kept", "nothing of it in opened.json, settings.json, search.json, the copy of everything or the log", space_kept),
+    # With the ones above it would take longer than a group is meant to; and if ever its PIN stayed, no other check would find it.
+    group("space-pin", OPENED, A_SPACE),
+    ("space-pin", "on a phone with a lock, after Sblocca and the PIN the list is open where it was, at its end, with the apps of the space in sight; who goes Home instead has the Home", space_pin),
     group("collections", OPENED),
     ("collections-off", "on a new phone Raggruppa in raccolte is off, in Elenco delle app, and the list is as it was", collections_off),
     ("collections-on", "turned on it is saved, and the list is in collections: the most used first, the calls and the tools with their apps, each named", collections_on),
