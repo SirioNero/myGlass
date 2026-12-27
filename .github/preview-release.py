@@ -7818,8 +7818,9 @@ def messages_gone():
 
 def messages_taken_back():
     """Android takes back both while what they found is on the screen. The notifications without ending myGlass: their rows go by
-    themselves, and the text messages stay. Those with its end: it is there again, finds the rest, says that Android does not allow
-    them any more, and nothing of what somebody wrote is left on the screen."""
+    themselves, and the text messages stay; let in again, it finds them for the words that are there, with nobody who touches
+    anything. Both with its end: it is there again, finds the rest, says that Android does not allow them any more, and nothing of
+    what somebody wrote is left on the screen."""
     look_for("molo", IN_TEXTS, RACE[1], IN_NOTICES, *BANK)
     before = running()
     adb("shell", "cmd", "notification", "disallow_listener", LISTENS)
@@ -7828,7 +7829,13 @@ def messages_taken_back():
     if not find(RACE[1]) or running() != before:
         raise Wrong(f"with the notifications taken back, the text messages went too, or the process: {before}, {running()}. On the screen: {words()}")
     picture("messages-taken-back-first")
-    restart(lambda: adb("shell", f"pm revoke {APP} android.permission.READ_SMS"))
+    adb("shell", "cmd", "notification", "allow_listener", LISTENS)
+    if not wait("molo", RACE[1], IN_NOTICES, *BANK, within=20):
+        raise Wrong(f"myGlass is let in again, and what is in the notifications is not found until somebody types. On the screen: {words()}")
+    if find(MORE_NOTICES) or running() != before:
+        raise Wrong(f"let in again, the search still offers the notifications, or the process is another one: {before}, {running()}. On the screen: {words()}")
+    picture("messages-taken-back-again")
+    restart(lambda: adb("shell", f"cmd notification disallow_listener {LISTENS}; pm revoke {APP} android.permission.READ_SMS"))
     look_for("molo", on_web("molo"), MORE_TEXTS, MORE_NOTICES, STUCK)
     left = [one for one in (*TEXTED.values(), OLMO[1], ELIA[1], BANK[1], IN_TEXTS, IN_NOTICES) if find(one)]
     if left:
@@ -13832,7 +13839,7 @@ STEPS = [
     ("messages-once", "a text message that has a notification too has one row, and is among the notifications when the text messages are off", message_once),
     ("notes-off", "with the notifications turned off Android does not bring them to myGlass, and they are not found; turned on again they are, with no question", notices_off),
     ("messages-gone", "a minute after the search was left for another app, nothing of what people wrote is in the memory of myGlass", messages_gone),
-    ("messages-taken-back", "Android takes both back while they are on the screen: their rows go, myGlass finds the rest, and says what is not allowed any more", messages_taken_back),
+    ("messages-taken-back", "Android takes both back while they are on the screen: their rows go, those of the notifications come back by themselves when it lets myGlass in again, and then it finds the rest, and says what is not allowed any more", messages_taken_back),
     # After all that looks at the screen: if Android's own shade fell for it too, there would be nothing to see any more.
     ("notes-spoiled", "a notification that nobody else can read takes nothing down, and the others are found, also when myGlass starts with it there", notices_spoiled),
     # The last one: it is about all that was written and typed before it.
