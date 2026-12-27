@@ -49,19 +49,31 @@ class BesideTest {
     private val status = 51.8f
     private val navigation = 24f
 
-    /** The Home of a [shape] there, with icons of this [size] or as large as it can have them, and names so many [times] as large. */
-    private fun home(shape: Shape = Shape(), size: Float = 1f, times: Float = 1f): Grid {
-        val name = 12f * times * NAME_HIGH
-        val most = largest(width, high, status, navigation, shape, name).size
-        val fit = fit(width, high, status, navigation, shape, minOf(size, most), name)
-        return Grid(PAGE_SIDE, fit.top, fit.cellW, fit.cellH, fit.dockTop, fit.dockH, fit.icon, CELL_ROOM, shape.cols, fit.dockW, NAME_GAP + name)
-    }
+    /**
+     * How much of the slab there is between a menu and what it is of, in dp: `SEEN_APART` in `home/TileMenu.kt`, which is private
+     * there. `MenuCard` gives [beside] what is held with that less [MENU_APART] around it, and [beside] puts the rest.
+     */
+    private val seenApart = 12f
 
-    /** Where a menu with so many [rows] is, of what is seen [there] on a page, or elsewhere without a [floor]. */
-    private fun menu(there: Rect, rows: Int, floor: Float?): Pair<Beside, Rect> {
+    /**
+     * What is held of a [tile] in its [cells], which its menu is beside, as `MenuCard` has it: the copy of an icon or of a folder,
+     * lifted and as large as it gets, and without its name; or the place of a widget, as it is drawn.
+     */
+    private fun Grid.held(tile: Tile, cells: Rect, named: Boolean): Rect =
+        drawn(tile, cells, named).let { if (tile.widget != null || tile.guest != null) it else it.scaled(Motion.HELD) }
+
+    /**
+     * Where a menu so [tall], in dp, lies beside what is [held] on a page, or elsewhere without a [floor], with all that `MenuCard`
+     * gives [beside]: in pixels, from 40 dp under the top of the screen to 40 dp over its bottom.
+     */
+    private fun placed(held: Rect, tall: Float, floor: Float?, below: Boolean? = null): Beside =
+        beside(held.inflate((seenApart - MENU_APART) * px), tall * px, MENU_APART * px, 40f * px, (high - 40f) * px, floor, below)
+
+    /** Where a menu with so many [rows] is, beside what is [held], and the menu. */
+    private fun menu(held: Rect, rows: Int, floor: Float?, below: Boolean? = null): Pair<Beside, Rect> {
         val tall = rows * 48f + 12f
-        val at = beside(there, tall, MENU_APART, 40f, high - 40f, floor)
-        return at to Rect(Offset(14f, at.top), Size(256f, tall))
+        val at = placed(held, tall, floor, below)
+        return at to Rect(Offset(14f * px, at.top), Size(256f * px, tall * px))
     }
 
     private fun app(row: Int, col: Int = 0) = Tile("a$row$col", app = "a$row$col/.A#0", col = col, row = row)
@@ -85,115 +97,118 @@ class BesideTest {
     }
 
     @Test
-    fun `under an icon it begins after the name and before the icons of the next row, however close they are`() {
+    fun `under an icon it begins twelve dp after its copy, and before the icons of the next row, however close they are`() {
         var least = Float.MAX_VALUE
         for (cols in Shape.COLS) for (rows in Shape.ROWS) for (size in listOf(ICON_SIZES.start, 1f, ICON_SIZES.endInclusive)) for (letters in Lettering.entries) for (named in listOf(true, false)) {
             val shape = Shape(cols, rows, 4)
             val which = "$shape at $size, $letters, names $named"
-            val grid = home(shape, size, letters.times)
+            val grid = pixels(shape, width, high, size, letters.times)
             for (row in 0 until rows - 1) {
-                val there = grid.seen(app(row), grid.cells(app(row)), named)
-                val next = grid.seen(app(row + 1), grid.cells(app(row + 1)), named)
-                val (at, menu) = menu(there, rows = 1, grid.dockTop)
+                val copy = grid.held(app(row), grid.cells(app(row)), named)
+                val next = grid.drawn(app(row + 1), grid.cells(app(row + 1)), named)
+                val (at, menu) = menu(copy, rows = 1, grid.dockTop)
                 if (!at.below) continue
-                assertEquals(which, there.bottom + MENU_APART, menu.top, 0.01f)
-                assertTrue("$which: it begins at ${menu.top}, and the icons after it at ${next.top}", menu.top < next.top)
-                least = minOf(least, next.top - menu.top)
+                assertEquals(which, copy.bottom + seenApart * px, menu.top, 0.01f)
+                assertTrue("$which: it begins at ${menu.top / px} dp, and the icons after it at ${next.top / px}", menu.top < next.top)
+                least = minOf(least, (next.top - menu.top) / px)
             }
         }
-        // There is a Home where the rows are as close as that, or this has tried nothing.
-        assertTrue("$least", least < 2f)
+        // There is a Home where those icons begin less than twelve dp after the menu, as close as the rows get, or this has tried nothing.
+        assertTrue("$least", least < seenApart)
     }
 
     @Test
     fun `of what is on a page it doesn't lie across the dock, and goes over what was held when there is no room`() {
-        val grid = home()
+        val grid = pixels(Shape(), width, high)
         val sides = (0 until 6).map { row ->
-            val there = grid.seen(app(row), grid.cells(app(row)), true)
-            val (at, menu) = menu(there, rows = 4, grid.dockTop)
-            assertTrue("row $row: $menu", menu.bottom <= grid.dockTop - MENU_APART + 0.01f)
-            assertFalse("row $row: $menu is over $there", menu.top < there.bottom && menu.bottom > there.top)
-            assertEquals("row $row", if (at.below) there.bottom + MENU_APART else there.top - MENU_APART, if (at.below) menu.top else menu.bottom, 0.01f)
+            val copy = grid.held(app(row), grid.cells(app(row)), true)
+            val (at, menu) = menu(copy, rows = 4, grid.dockTop)
+            assertTrue("row $row: $menu", menu.bottom <= grid.dockTop - MENU_APART * px + 0.01f)
+            assertFalse("row $row: $menu is over $copy", menu.top < copy.bottom && menu.bottom > copy.top)
+            assertEquals("row $row", if (at.below) copy.bottom + seenApart * px else copy.top - seenApart * px, if (at.below) menu.top else menu.bottom, 0.01f)
             at.below
         }
         assertEquals(listOf(true, true, true, true, false, false), sides)
-        // Where it was, the screen was its only end: that of the last row but one came down to the middle of the dock.
-        val fifth = grid.seen(app(4), grid.cells(app(4)), true)
+        // Where it was, the screen was its only end: that of the last row but one came down into the dock.
+        val fifth = grid.held(app(4), grid.cells(app(4)), true)
         assertTrue(menu(fifth, rows = 4, floor = null).second.bottom > grid.dockTop)
     }
 
     @Test
-    fun `of what is in the dock it is over all of the dock`() {
-        val grid = home()
-        for (rows in 1..9) {
-            val place = grid.docked(1, 4)
+    fun `of what is in the dock it is over its copy, as far as over an icon on a page`() {
+        val grid = pixels(Shape(), width, high)
+        for (rows in 1..9) for (count in 1..4) for (index in 0 until count) {
+            val copy = grid.held(app(0), grid.docked(index, count), named = false)
+            // The dock is the floor only of what is on a page: whatever it is here, the menu is over the copy.
             for (floor in listOf(null, grid.dockTop)) {
-                val (at, menu) = menu(place, rows, floor)
+                val (at, menu) = menu(copy, rows, floor)
                 assertFalse(at.below)
-                assertEquals(grid.dockTop - MENU_APART, menu.bottom, 0.01f)
+                assertEquals("$rows rows, place $index of $count", copy.top - seenApart * px, menu.bottom, 0.01f)
             }
         }
     }
 
     @Test
     fun `one that is too long for both sides is rather over the dock than over what was held`() {
-        val grid = home()
-        val third = grid.seen(app(2), grid.cells(app(2)), true)
+        val grid = pixels(Shape(), width, high)
+        val third = grid.held(app(2), grid.cells(app(2)), true)
         val (at, menu) = menu(third, rows = 9, grid.dockTop)
         assertTrue(at.below)
-        assertEquals(third.bottom + MENU_APART, menu.top, 0.01f)
-        assertTrue(menu.bottom > grid.dockTop && menu.bottom <= high - 40f)
+        assertEquals(third.bottom + seenApart * px, menu.top, 0.01f)
+        assertTrue(menu.bottom > grid.dockTop && menu.bottom <= (high - 40f) * px)
         // Nowhere beside a widget as large as the page.
         val whole = Tile("w", widget = WidgetSpec(w = 4, h = 6), w = 4, h = 6)
-        assertEquals(Beside(40f, below = false), menu(grid.seen(whole, grid.cells(whole), true), rows = 7, grid.dockTop).first)
+        assertEquals(Beside(40f * px, below = false), menu(grid.held(whole, grid.cells(whole), true), rows = 7, grid.dockTop).first)
     }
 
     @Test
     fun `one that would end right at the dock ends a little before it`() {
-        val grid = home()
-        // A large folder that goes down to the fourth row, and the six rows of its menu: that ended half a dp into the dock.
-        val large = Tile("f", folder = Folder(listOf("x/x#0", "y/y#0")), row = 2, w = 2, h = 2)
-        val there = grid.seen(large, grid.cells(large), true)
-        val menu = menu(there, rows = 6, grid.dockTop).second
-        assertEquals(0.57f, there.bottom + MENU_APART + menu.height - grid.dockTop, 0.01f)
-        assertEquals(grid.dockTop - 4f, menu.bottom, 0.01f)
-        assertTrue("$menu is over $there", menu.top > there.bottom + 1f)
+        // In a Home of eight rows without names, a large folder in the fourth one, and the six rows of its menu: those would end a
+        // quarter of a dp before the dock.
+        val grid = pixels(Shape(4, 8, 4), width, high)
+        val large = Tile("f", folder = Folder(listOf("x/x#0", "y/y#0")), row = 3, w = 2, h = 2)
+        val copy = grid.held(large, grid.cells(large), named = false)
+        val menu = menu(copy, rows = 6, grid.dockTop).second
+        assertEquals(-0.26f, (copy.bottom + seenApart * px + menu.height - grid.dockTop) / px, 0.01f)
+        assertEquals(grid.dockTop - 4f * px, menu.bottom, 0.01f)
+        // Nearer to what it is of, by five dp at the most.
+        assertTrue("$menu is over $copy", menu.top >= copy.bottom + (seenApart - 5f) * px)
         // Wherever one would end, a quarter of a dp at a time: from well before the dock to well across it.
         for (step in -80..80) for (below in listOf(null, true)) {
-            val held = Rect(20f, 60f, 200f, grid.dockTop + step / 4f - 300f - MENU_APART)
-            val at = beside(held, 300f, MENU_APART, 40f, high - 40f, grid.dockTop, below)
+            val held = Rect(20f * px, 60f * px, 200f * px, grid.dockTop + (step / 4f - 300f - seenApart) * px)
+            val at = placed(held, 300f, grid.dockTop, below)
             val which = "to end ${step / 4f} from the dock, $below: $at"
             assertTrue(which, at.below)
             if (step in -16..4) {
-                assertEquals(which, grid.dockTop - 4f, at.top + 300f, 0.01f)
-                assertTrue("$which is over what it is of", at.top > held.bottom + 0.99f)
+                assertEquals(which, grid.dockTop - 4f * px, at.top + 300f * px, 0.01f)
+                assertTrue("$which is over what it is of", at.top >= held.bottom + (seenApart - 5f) * px - 0.01f)
             } else {
-                assertEquals(which, held.bottom + MENU_APART, at.top, 0.01f)
+                assertEquals(which, held.bottom + seenApart * px, at.top, 0.01f)
             }
         }
     }
 
     @Test
     fun `a menu that gets more rows stays on the side where it is`() {
-        val grid = home()
+        val grid = pixels(Shape(), width, high)
         for (row in 0 until 6) for (rows in 1..6) for (more in 1..5) {
             val which = "row $row, $rows rows and then $more more"
-            val there = grid.seen(app(row), grid.cells(app(row)), true)
-            val (first) = menu(there, rows, grid.dockTop)
-            val tall = (rows + more) * 48f + 12f
-            val then = beside(there, tall, MENU_APART, 40f, high - 40f, grid.dockTop, first.below)
+            val copy = grid.held(app(row), grid.cells(app(row)), true)
+            val (first) = menu(copy, rows, grid.dockTop)
+            val tall = ((rows + more) * 48f + 12f) * px
+            val then = menu(copy, rows + more, grid.dockTop, first.below).first
             assertEquals(which, first.below, then.below)
-            assertTrue("$which: on the screen", then.top >= 40f && then.top + tall <= high - 40f + 0.01f)
+            assertTrue("$which: on the screen", then.top >= 40f * px && then.top + tall <= (high - 40f) * px + 0.01f)
             // Where it has room on that side it is beside what it is of, as one that had all its rows at once: also off the dock.
-            val end = there.bottom + MENU_APART + tall
-            val off = if (end in grid.dockTop - 4f..grid.dockTop + 1f) end - (grid.dockTop - 4f) else 0f
-            if (then.below && end <= high - 40f) assertEquals(which, there.bottom + MENU_APART - off, then.top, 0.01f)
-            if (!then.below && there.top - MENU_APART - tall >= 40f) assertEquals(which, there.top - MENU_APART - tall, then.top, 0.01f)
+            val end = copy.bottom + seenApart * px + tall
+            val off = if (end in grid.dockTop - 4f * px..grid.dockTop + 1f * px) end - (grid.dockTop - 4f * px) else 0f
+            if (then.below && end <= (high - 40f) * px) assertEquals(which, copy.bottom + seenApart * px - off, then.top, 0.01f)
+            if (!then.below && copy.top - seenApart * px - tall >= 40f * px) assertEquals(which, copy.top - seenApart * px - tall, then.top, 0.01f)
         }
-        // It would have gone to the other side: the fourth row has room for four rows under it, and for eight only over it.
-        val fourth = grid.seen(app(3), grid.cells(app(3)), true)
-        assertTrue(menu(fourth, 4, grid.dockTop).first.below)
-        assertFalse(menu(fourth, 8, grid.dockTop).first.below)
+        // It would have gone to the other side: the fourth row has room for six rows under it, and for seven only over it.
+        val fourth = grid.held(app(3), grid.cells(app(3)), true)
+        assertTrue(menu(fourth, 6, grid.dockTop).first.below)
+        assertFalse(menu(fourth, 7, grid.dockTop).first.below)
     }
 
     /** The columns of a page with so many of them, on a screen this [wide]. */
