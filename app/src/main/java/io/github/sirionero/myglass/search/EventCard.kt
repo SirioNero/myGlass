@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -37,6 +39,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.events.Event
@@ -47,6 +50,7 @@ import io.github.sirionero.myglass.events.line
 import io.github.sirionero.myglass.events.pieces
 import io.github.sirionero.myglass.events.place
 import io.github.sirionero.myglass.events.spoken
+import io.github.sirionero.myglass.ui.ButtonHeight
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
@@ -71,7 +75,10 @@ private val ROW_INSET = 2.2.dp
 /** From the start of the text to the middle of the line, in the middle of where the others have their sign. */
 private val LINE_BACK = ROW_GAP + MARK / 2
 
-/** The row of the place of a card, with its arrow at the end. */
+/**
+ * The row of the place of a card, with its arrow at the end; or of how often one without a place repeats, in the same room: a
+ * birthday says «Ogni anno» where another says where it is, and not right under its hours.
+ */
 private val PLACE_ROW = 40.dp
 
 /** Letters larger than this are large: the place of a card and the detail of a row may take more lines. */
@@ -111,16 +118,22 @@ internal fun dayTitle(day: LocalDate): String {
 internal fun FreeDay() =
     Say(stringResource(R.string.events_nothing), Type.Body, LocalTheme.current.soft, Modifier.padding(horizontal = ROW_SIDE, vertical = 14.dp))
 
-/** The colour of the line of [event], against the glass that it is read on: worked out when the event comes, and not while it is drawn. */
+/**
+ * The colour of the line of [event], against the most it lies on, the ink under a finger over the glass that it is read on
+ * ([lineGround]): worked out when the event comes, and not while it is drawn.
+ */
 @Composable
 private fun rememberLine(event: Event): Color {
     val theme = LocalTheme.current
-    return remember(event.colour, theme) { Color(event.line(theme.floating.toArgb(), theme.soft.toArgb())) }
+    return remember(event.colour, theme) { Color(event.line(lineGround(theme.ink.toArgb(), theme.floating.toArgb()), theme.soft.toArgb())) }
 }
 
-/** The line, at the start of the text that it is drawn behind, from [top] to [bottom]. */
+/**
+ * The line, at the start of the text that it is drawn behind, from [top] to [bottom]: on its left, or on its right where the rows are
+ * laid out from the right, as in Arabic or Hebrew. The row turns around by itself, and what is drawn does not.
+ */
 private fun DrawScope.stroke(colour: Color, top: Float, bottom: Float) {
-    val x = -LINE_BACK.toPx()
+    val x = if (layoutDirection == LayoutDirection.Rtl) size.width + LINE_BACK.toPx() else -LINE_BACK.toPx()
     val round = LINE_WIDE.toPx() / 2
     if (bottom - top > 2 * round) drawLine(colour, Offset(x, top + round), Offset(x, bottom - round), LINE_WIDE.toPx(), StrokeCap.Round)
 }
@@ -179,7 +192,7 @@ private fun EventGround(
     val quiet = keyboardAway()
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
-    val ground = if (pressed) theme.ink.copy(alpha = 0.14f) else if (best) theme.marked else Color.Transparent
+    val ground = if (pressed) theme.ink.copy(alpha = PRESSED) else if (best) theme.marked else Color.Transparent
     val does = stringResource(R.string.events_open)
     val down = remember { Down() }
     Row(
@@ -220,12 +233,13 @@ internal fun EventCard(searching: Searching, one: Found.Event, best: Boolean) {
     val said = remember(one, words) { words.pieces(one.said, zone, withDay).joined(",") }
     val spoken = remember(one, words) { listOfNotNull(title, words.spoken(one.said, zone, withDay), place).joinToString(". ") }
     val colour = rememberLine(event)
-    // The room of the arrow is there from the first frame, also before it is known which map opens it: nothing moves when it comes.
+    // The room of the arrow, as wide as it is and as high, is there from the first frame, also before it is known which map opens it,
+    // and stays empty where the phone has none: when it comes the place keeps its lines, and nothing under the card moves.
     val arrow = event.place != null
     val way = rememberWay(event.place)
     val large = LocalDensity.current.fontScale > LARGE
     val reach = remember { Reach() }
-    EventGround(searching, one, best, spoken, top = 12.dp, bottom = if (arrow) 8.dp else 12.dp) { lit ->
+    EventGround(searching, one, best, spoken, top = 12.dp, bottom = if (place != null) 8.dp else 12.dp) { lit ->
         Column(
             Modifier
                 .weight(1f)
@@ -239,15 +253,19 @@ internal fun EventCard(searching: Searching, one: Found.Event, best: Boolean) {
                 lines = 3,
             )
             if (place != null) {
-                Row(Modifier.heightIn(min = if (arrow) PLACE_ROW else 0.dp), Arrangement.spacedBy(ROW_GAP), Alignment.CenterVertically) {
+                Row(Modifier.heightIn(min = PLACE_ROW), Arrangement.spacedBy(ROW_GAP), Alignment.CenterVertically) {
                     Say(
                         place, Type.Small, if (lit) theme.softMarked else theme.soft,
                         Modifier.weight(1f).onPlaced { reach.last = it }.clearAndSetSemantics { },
                         lines = if (large) 2 else 1,
                     )
-                    way?.takeIf { arrow }?.let { (to, app) ->
-                        val says = if (app == null) stringResource(R.string.house_way, event.place.orEmpty()) else stringResource(R.string.house_way_to, event.place.orEmpty(), app)
-                        WayButton(says) { searching.start(to.intent()) }
+                    if (arrow) {
+                        Box(Modifier.size(ButtonHeight), Alignment.Center) {
+                            way?.let { (to, app) ->
+                                val says = if (app == null) stringResource(R.string.house_way, event.place.orEmpty()) else stringResource(R.string.house_way_to, event.place.orEmpty(), app)
+                                WayButton(says) { searching.start(to.intent()) }
+                            }
+                        }
                     }
                 }
             }

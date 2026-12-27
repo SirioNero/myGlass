@@ -46,8 +46,12 @@
   la prima lettera diventa maiuscola (`first`). I nomi di giorni e mesi sono nella lingua di quei testi, italiano dove sono
   italiani e se no inglese (`eventWords` in `Calendar.kt`), mai mescolati. Letto ad alta voce le ore sono «dalle 20:30 alle
   23:00» (`spoken`). Di uno che si ripete il luogo comincia con «Ogni settimana · » (`place`).
-- La linea accanto a un impegno ha il colore del suo calendario (`DISPLAY_COLOR`), passato da `standingOut` contro il vetro
-  su cui si legge, 3:1 (`line`): si calcola quando arrivano, mai disegnando. Le scritte sono sempre inchiostro.
+- La linea accanto a un impegno ha il colore del suo calendario (`DISPLAY_COLOR`), passato da `standingOut` contro il fondo
+  su cui si legge, 3:1 (`line`): si calcola quando arrivano, mai disegnando. Nella ricerca è il più forte che può avere,
+  l'inchiostro al 14% sotto il dito sopra il vetro dei risultati (`lineGround` in `Days.kt`), e così stacca anche dal fondo
+  di Vai, dove sta la prima scheda, e dal vetro da solo. Contro la sola tinta del vetro (`floating`, senza la foto sotto) stava
+  a 2:1 proprio lì e sui vetri scuri, e una linea scura sull'ardesia sembrava sporca (`EventLineTest`). Il widget passa il
+  fondo che ha davvero. Le scritte sono sempre inchiostro.
 
 ## Nella ricerca
 
@@ -61,12 +65,20 @@
   (`whenIn`, scritte intere, in italiano o in inglese): «impegni», «agenda», «appuntamenti» danno i prossimi, ognuno col suo
   giorno; «oggi», «domani», «dopodomani» e i giorni della settimana quelli di quel giorno, sotto il suo nome («Domani ·
   giovedì 24 dicembre») e senza ripeterlo; un giorno vuoto dice «Niente in programma». A chi le scrive con la fonte spenta
-  si propongono per primi gli impegni (`offers`); se no vengono dopo le altre proposte.
+  si propongono per primi gli impegni (`offers`); se no vengono dopo le altre proposte. Per un giorno non si cercano app da
+  scaricare, come per un conto (`dayAsked` in `Search.slow`): «domani» trovava «Domain Blocker», sotto la scheda o, con gli
+  impegni spenti, come prima riga, quella di Vai. Per «impegni», «agenda», «appuntamenti» sì: lì un'app di calendari può servire.
 - Tre righe, poi «Mostra altri», ma i passati solo se di prossimi non ce n'è (`few`, con `coming`).
 - Il primo è una scheda (`EventCard.kt`, il pezzo 8 del design): titolo, quando in grande (in `soft` se è passato), il luogo
-  con la freccia che lo apre sulla mappa del telefono (`placeWay`: `geo:0,0?q=` con le sole parole del calendario). Il
-  posto della freccia c'è dal primo fotogramma, anche prima di sapere quale mappa la apre: non si sposta niente. Gli altri
-  sono righe, col luogo in fondo solo se la parola è solo lì. Vai apre il primo nel calendario (`Found.byGo`), mai la
+  con la freccia che lo apre sulla mappa del telefono (`placeWay`: `geo:0,0?q=` con le sole parole del calendario), in una
+  riga alta 40 dp (`PLACE_ROW`). Di uno che si ripete senza luogo, come un compleanno, «Ogni anno» sta nella stessa riga, e
+  non attaccato alle ore: a caratteri normali una scheda è alta 71 dp senza terza riga e 107 con lei. Il
+  posto della freccia, largo e alto quanto lei, c'è dal primo fotogramma, anche prima di sapere quale mappa la apre, e resta
+  vuoto dove il telefono non ne ha: quando arriva il luogo non perde larghezza, e coi caratteri grandi non va su un'altra riga
+  (la scheda crescerebbe, e quello che sta sotto scenderebbe un momento dopo essere comparso). Gli altri
+  sono righe, col luogo in fondo solo se la parola è solo lì. La linea sta dove le altre righe hanno il segno, all'inizio: a
+  destra dove si scrive da destra (arabo, ebraico, «Forza layout da destra a sinistra»), perché la riga si gira da sé e quello
+  che si disegna no (`stroke`). Vai apre il primo nel calendario (`Found.byGo`), mai la
   freccia: quella la apre solo un dito. TalkBack legge la scheda in una frase, con l'azione «Apri nel calendario».
   Scheda e righe valgono un tocco come le altre righe, mezzo secondo dopo che sono arrivate dove sono (`Arrivals`, `ricerca.md`):
   sono una fonte lenta, e arrivando tardi, o spinte giù da chi arriva in tempo dopo un cambio del calendario, possono finire
