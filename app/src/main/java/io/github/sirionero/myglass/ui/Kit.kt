@@ -497,16 +497,6 @@ private class BehindNode(var backdrop: Backdrop?, var from: Offset?) : Modifier.
     }
 }
 
-/**
- * A pane of the glass that the Home has now, on the wallpaper: what the sliders of the glass change is seen on it at
- * once. Only where the page has a plane: on the wallpaper the cards of the page are that glass.
- */
-@Composable
-fun GlassNow() {
-    if (LocalUnder.current != Under.Plane) return
-    Window(104.dp) { Box(Modifier.size(160.dp, 72.dp).glass(Pane.Card, LocalTheme.current.home.look.glass)) }
-}
-
 /** A pane to read long texts on, of the colour of what floats over the rest: strong colours behind it stay a hint ([Pane.toRead]). */
 @Composable
 fun readable(pane: Pane): Pane = LocalTheme.current.run { pane.toRead(look.glass.cover, reads).copy(tint = pane.tint ?: floating) }

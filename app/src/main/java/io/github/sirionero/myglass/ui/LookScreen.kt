@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -35,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -98,11 +100,13 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.sirionero.myglass.BuildConfig
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.Settings
+import io.github.sirionero.myglass.apps.AppIcon
 import io.github.sirionero.myglass.glass.Backdrop
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.STILL_LIGHT
 import io.github.sirionero.myglass.glass.Squircle
 import io.github.sirionero.myglass.glass.drawEdge
+import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.glass.makeBackdrop
 import io.github.sirionero.myglass.glass.rememberPanePainter
 import io.github.sirionero.myglass.home.standing
@@ -125,8 +129,16 @@ import io.github.sirionero.myglass.theme.Tuning
 import io.github.sirionero.myglass.theme.coverOf
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.theme.tuned
+import io.github.sirionero.myglass.widget.Base
+import io.github.sirionero.myglass.widget.Ground
 import io.github.sirionero.myglass.widget.Live
+import io.github.sirionero.myglass.widget.Measure
+import io.github.sirionero.myglass.widget.Part
+import io.github.sirionero.myglass.widget.PartAlign
+import io.github.sirionero.myglass.widget.PartKind
 import io.github.sirionero.myglass.widget.Stand
+import io.github.sirionero.myglass.widget.WidgetSpec
+import io.github.sirionero.myglass.widget.WidgetView
 import io.github.sirionero.myglass.widget.fill
 import io.github.sirionero.myglass.widget.measure
 import io.github.sirionero.myglass.widget.stands
@@ -307,6 +319,7 @@ private fun LookPage(settings: Settings, dark: Boolean, half: (Boolean?) -> Unit
     GridFold(settings, front)
 
     Block(stringResource(R.string.accent)) {
+        AccentNow(front.live)
         // Deleted, it isn't among them any more, and is still on screen until the next one is ready.
         val plain = themes.firstOrNull { it.id == id } ?: theme.look
         Swatches((listOf(plain.accent) + plain.palette + listOfNotNull(tuning.accent)).distinct(), tuning.accent ?: plain.accent) { hex ->
@@ -329,7 +342,7 @@ private fun LookPage(settings: Settings, dark: Boolean, half: (Boolean?) -> Unit
     // The three sliders that follow the theme, and nothing of the accent, which has its own card.
     val plainGlass = tuning.copy(accent = null).isNeutral
     Fold(stringResource(R.string.glass), stringResource(if (plainGlass) R.string.as_theme else R.string.your_way)) {
-        GlassNow()
+        GlassNow(settings)
         Slider(stringResource(R.string.transparency), tuning.clear, middle = true) { v -> tune { it.copy(clear = v) } }
         Slider(stringResource(R.string.frost), tuning.frost, middle = true) { v -> tune { it.copy(frost = v) } }
         Slider(stringResource(R.string.relief), tuning.relief, middle = true) { v -> tune { it.copy(relief = v) } }
@@ -587,6 +600,82 @@ private fun DrawScope.drawCollections(ink: Color) {
         }
     }
 }
+
+/**
+ * Two things of the Home in the accent, small, on the wallpaper as they would be there: the ring of the battery and the name
+ * of the day over its number. Where the page has no plane the accent is on all of it.
+ */
+@Composable
+private fun AccentNow(live: State<Live>) {
+    if (LocalUnder.current != Under.Plane) return
+    Window(80.dp) {
+        OnHome {
+            Row(horizontalArrangement = Arrangement.spacedBy(32.dp), verticalAlignment = Alignment.CenterVertically) {
+                WidgetView(CHARGE, live, Modifier.size(64.dp))
+                WidgetView(TODAY, live, Modifier.size(64.dp))
+            }
+        }
+    }
+}
+
+/** The ring of the battery, with how full it is in the middle, as the widget of the battery has them. */
+private val CHARGE = WidgetSpec(
+    w = 1,
+    h = 1,
+    base = Base(ground = Ground.None),
+    parts = listOf(
+        Part(PartKind.Ring, 0.06f, 0.06f, 0.88f, 0.88f, measure = Measure.Battery, colour = "accent", thick = 0.2f),
+        Part(PartKind.Text, 0.2f, 0.39f, 0.6f, 0.22f, text = "{battery}", weight = 400, align = PartAlign.Centre),
+    ),
+)
+
+/** And the day, its name in the accent over its number, as the widget of today has them. */
+private val TODAY = WidgetSpec(
+    w = 1,
+    h = 1,
+    base = Base(ground = Ground.None),
+    parts = listOf(
+        Part(PartKind.Text, 0f, 0.08f, 1f, 0.18f, text = "{WEEKDAY}", weight = 600, colour = "accent", align = PartAlign.Centre),
+        Part(PartKind.Text, 0f, 0.3f, 1f, 0.6f, text = "{day}", weight = 300, align = PartAlign.Centre),
+    ),
+)
+
+/**
+ * A piece of the Home as it is, on the wallpaper of its spot: the way into search and, under it, the dock with four of the
+ * user's apps, which are not glass on its glass. What the sliders of the glass change is seen on both under the finger:
+ * they tell the panes another glass, and no shader is made for it. Only where the page has a plane: on the wallpaper the
+ * cards of the page are that glass.
+ */
+@Composable
+private fun GlassNow(settings: Settings) {
+    if (LocalUnder.current != Under.Plane) return
+    val apps = rememberSomeApps(settings, 4)
+    Window(128.dp) {
+        OnHome {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                val ink = LocalTheme.current.ink
+                Row(
+                    Modifier.height(SearchHigh).glass(Pane.Pill.copy(radius = SearchHigh / 2)).padding(horizontal = 16.dp),
+                    Arrangement.spacedBy(6.dp),
+                    Alignment.CenterVertically,
+                ) {
+                    WordGlyph(Glyph.Search, ink, 16.dp)
+                    Say(stringResource(R.string.search), Type.Small.copy(fontWeight = FontWeight.Medium), ink)
+                }
+                Box(Modifier.padding(horizontal = 12.dp).fillMaxWidth().height(72.dp).glass(Pane.Bar)) {
+                    CompositionLocalProvider(LocalUnder provides Under.Glass) {
+                        Row(Modifier.fillMaxSize().padding(horizontal = 6.dp), Arrangement.SpaceEvenly, Alignment.CenterVertically) {
+                            for (app in apps) AppIcon(app, 48.dp)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** How high the way into search is on the Home (home/Travel.kt). */
+private val SearchHigh = 34.dp
 
 /** What the page leaves empty at its sides (Page.kt): the row of the themes goes through it. */
 private val PageSide = pageSide(PageGround)
