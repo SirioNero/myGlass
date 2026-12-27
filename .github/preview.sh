@@ -9,7 +9,7 @@ main=$app/io.github.sirionero.myglass.MainActivity
 out=previews
 # Each is the function with its name. A group is meant to take 17 minutes at most (see the end): one more costs an
 # emulator, not time.
-groups="themes library look turned veiled phone web"
+groups="themes library look whole turned veiled phone web"
 # The groups with these names, or all of them, as the workflow wants them. A name that none has stops the run there.
 asked() {
   local name chosen=""
@@ -469,6 +469,74 @@ print(json.dumps({"home": home, "iconShape": "drop"}))' "$before")"
 }
 # The themes after the first three, by their files.
 others=$(ls app/src/main/assets/themes | sed -n 's/\.json$//p' | grep -vxE 'light|dark|monokai')
+
+# The page in front 1500 pixels further down, by a finger that stops before it is lifted: the page does not go on by itself,
+# and two pictures one after the other have more than a third of the screen in common.
+step_down() {
+  adb shell "input motionevent DOWN 540 2050; input motionevent MOVE 540 1700; input motionevent MOVE 540 1200; input motionevent MOVE 540 800; input motionevent MOVE 540 550"
+  sleep 0.5
+  adb shell input motionevent UP 540 550
+  sleep 1
+}
+# The page in front from where it is to its end, a picture at a time, $1-1, $1-2...: until a finger moves it no more.
+to_the_end() {
+  local part=1 last
+  shot $1-1 2
+  while [ $part -lt 20 ]; do
+    last=$(md5sum < $out/$1-$part.png)
+    step_down
+    part=$((part + 1))
+    shot $1-$part 1.5
+    if [ "$(md5sum < $out/$1-$part.png)" = "$last" ]; then rm $out/$1-$part.png; return; fi
+  done
+}
+# Back to the top of the page in front, from wherever it is.
+to_the_top() {
+  local try
+  for try in $(seq 12); do swipe 540 700 540 2100 250; done
+  sleep 1.5
+}
+# Scrolls the page down to a text, as far as it takes, and touches it.
+reach_far() {
+  local try
+  for try in $(seq 14); do ui tap "$1" > /dev/null && return; swipe 540 1900 540 1000 1500; sleep 1; done
+  echo "$1 was not found on the page"
+}
+# Aspetto whole, from its top to its end, in every theme: over each choice how it is now, and under it a line at most. With
+# the cards of the grid and of the glass open, which a slider of the glass moved by nothing that is seen lets open by
+# words that nothing else on the page has: the card of the glass says "A modo tuo". Then with the phone followed, by day:
+# the night chosen, which the whole page puts on; the Home button, after which the Home is in the theme of the day, and
+# Aspetto again, which has forgotten the night. Last the page with letters and display as large as Android makes them, in a
+# dark theme.
+whole() {
+  local theme all
+  all=$(ls app/src/main/assets/themes | sed -n 's/\.json$//p')
+  chosen "$(python3 -c 'import json, sys; print(json.dumps({"tunings": {theme: {"clear": 0.501} for theme in sys.argv[1:]}}))' $all)"
+  for theme in $all; do
+    show --es theme $theme --es screen look; sleep 3
+    reach_far "4 × 6"; sleep 1.5
+    reach_far "A modo tuo"; sleep 1.5
+    to_the_top
+    to_the_end page-$theme
+    adb shell input keyevent KEYCODE_HOME; sleep 1
+  done
+  chosen '{"follow": true, "day": "light", "night": "monokai"}'
+  show --es screen look; sleep 3
+  shot page-follow-day 2
+  ui tap "Di notte"; shot page-follow-night 3
+  swipe 540 2000 540 800 1500; shot page-follow-night-2 2
+  adb shell input keyevent KEYCODE_HOME; shot page-follow-home 3
+  show --es screen look; shot page-follow-again 3
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+  adb shell "settings put system font_scale 2.0; wm density 540"; sleep 3
+  show --es theme dark --es screen look; sleep 4
+  reach_far "4 × 6"; sleep 1.5
+  reach_far "A modo tuo"; sleep 1.5
+  to_the_top
+  to_the_end page-large
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+  adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
+}
 
 # The Home of the first three. Of each of the others the list of apps, the search and Look too, and no more, so that one added
 # tomorrow is in the pictures without making them much longer.

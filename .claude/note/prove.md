@@ -18,7 +18,7 @@
   `-f 'inputs[only]=guests'` (più di uno: `'inputs[only]=start phone'`; senza `only`, tutti tranne quelli che scaricano
   qualcosa, le app vere (`apps…`) e un browser (`browser`), e `memory-collections`, che partono solo col loro nome:
   `BY_NAME` in `preview-release.py`). Un nome che non c'è ferma la corsa subito, e dice quali ci sono.
-- Le foto del debug sono in sette gruppi, che `only` prende allo stesso modo (`look`, `phone` e `web` ci sono anche nella
+- Le foto del debug sono in otto gruppi, che `only` prende allo stesso modo (`look`, `phone` e `web` ci sono anche nella
   release: senza `variant` sono le foto). Ognuno comincia da myGlass appena installata:
   - `themes`: la pagina della prima volta, la Home di ogni tema e, di quelli dopo i primi tre, elenco, ricerca (di Carta è
     in `library`) e Aspetto con la riga dei temi.
@@ -42,6 +42,13 @@
     liquore a Binks» aperto sotto Carta, con Lightning e senza un portafoglio, e con Lightning sotto Scuro: `look-binks*`. Le Home
     sopra una foto con le cartelle, che fino al 26 dicembre 2026 faceva lui, sono in `turned` e `veiled`: chi le vuole tutte
     chiede `look turned veiled`.
+  - `whole`: Aspetto tutta, dall'alto in fondo, in ognuno dei nove temi, con aperte le schede della griglia e del vetro:
+    `page-<tema>-1…`, una foto ogni 1500 pixel finché un dito non la sposta più (`to_the_end`). Per aprire il vetro un cursore
+    è spostato di niente che si veda, e la scheda dice «A modo tuo»; la griglia si apre da «4 × 6», perché «Griglia» è anche
+    il nome di un disegno dell'elenco delle app. Poi, col telefono seguito e di giorno, la notte scelta in Aspetto
+    (`page-follow-night*`), la Home dopo il tasto Home, che è di nuovo di giorno (`page-follow-home`), e Aspetto riaperto,
+    che la notte l'ha dimenticata (`page-follow-again`); e tutta la pagina sotto Scuro coi caratteri e lo schermo più grandi
+    che ci siano, `page-large-…`.
   - `turned`: le Home girate `turned-*`, sotto Chiaro, Carta e Scuro: com'è, una cartella aperta, l'elenco, i risultati, la
     ricerca in focus, vuota e con qualcosa di trovato (`-focus` e `-focus-found`), e sotto Chiaro col menu di un'app
     (`-focus-menu`), la modifica, la pagina Widget e l'editor, e in `turned-lamp*` una notte con una lampada accesa proprio
