@@ -86,9 +86,9 @@ class PlayingLayoutTest {
 
     @Test
     fun `what it says in place of a song is where a song would be`() {
-        // In a strip as many words as there are lines for, and all of its width without keys.
-        val asks = strip.write(Art.Note, Keys.None, label = false, takes(1), takes(4))
-        assertEquals(2, asks.unders)
+        // In a strip around its middle, and all of its width without keys.
+        val asks = strip.write(Art.Note, Keys.None, label = false, takes(1), takes(2))
+        assertEquals(1 to 2, asks.titles to asks.unders)
         close("the title", 34.5f + 5.8f - 19f, asks.title)
         close("what there is to do", 34.5f + 5.8f + 1f, asks.under)
         assertEquals(81f..329f, strip.across(Keys.None))
@@ -106,6 +106,27 @@ class PlayingLayoutTest {
         val short = PlayingLayout(142f, 69f)
         assertEquals(Offset(71f, 34.5f), short.note(alone = true).center)
         assertEquals("a key is beside it", short.cover.center, short.note(alone = false).center)
+    }
+
+    @Test
+    fun `in a strip of three cells what it says without a song is there to its end`() {
+        // On its pane, and right on the wallpaper, where the letters are as much larger.
+        for (three in listOf(PlayingLayout(235.6f, 69f), PlayingLayout(251.6f, 85f, 1.17f))) {
+            assertEquals(Form.Strip, three.form)
+            val times = three.letters
+            // «Android non lo / permette ancora: / tocca per chiederlo.»
+            val asks = three.write(Art.Note, Keys.None, label = false, takes(1), takes(3))
+            assertEquals(1 to 3, asks.titles to asks.unders)
+            close("around the middle", three.high / 2, (asks.title - 11.6f * times + asks.under + 2 * PlayingLayout.LINE * times) / 2)
+            // «Niente in / riproduzione», and which app it was.
+            val nothing = three.write(Art.Icon, Keys.Play, label = false, takes(2), takes(1))
+            assertEquals(2 to 1, nothing.titles to nothing.unders)
+            close("under its second line", nothing.title + (PlayingLayout.STEP + 20f) * times, nothing.under)
+            // A song has one line of each there too.
+            assertEquals(1 to 1, three.song(title = 2).run { titles to unders })
+        }
+        // As large as letters are on the Home, the name of the app is there too.
+        assertEquals(2 to 1, PlayingLayout(235.6f, 69f, 1.3f).write(Art.Icon, Keys.Play, label = false, takes(2), takes(1)).run { titles to unders })
     }
 
     @Test
@@ -272,9 +293,10 @@ class PlayingLayoutTest {
 
     @Test
     fun `the wallpaper that is looked at is the one behind any song`() {
-        for (layout in listOf(wide, tall, strip, PlayingLayout(345f, 199f, 1.17f), PlayingLayout(158f, 199f, 1.17f), PlayingLayout(345f, 85f, 1.17f), PlayingLayout(329f, 298f))) {
+        val three = listOf(PlayingLayout(235.6f, 69f), PlayingLayout(251.6f, 85f, 1.17f))
+        for (layout in listOf(wide, tall, strip, PlayingLayout(345f, 199f, 1.17f), PlayingLayout(158f, 199f, 1.17f), PlayingLayout(345f, 85f, 1.17f), PlayingLayout(329f, 298f)) + three) {
             val grounds = layout.grounds()
-            val times = if (layout.wide in listOf(345f, 158f)) 1.17f else 1f
+            val times = layout.letters
             val (words, silent) = grounds.words
             for (title in 1..3) for (artist in listOf(true, false)) {
                 val said = layout.song(title, artist)
@@ -284,7 +306,8 @@ class PlayingLayoutTest {
             for (key in layout.keys(Keys.All)) assertTrue(grounds.signs.first().contains(key.centre))
             assertTrue("the cover is none of it", !words.overlaps(layout.cover) && !grounds.signs.first().overlaps(layout.cover))
             // And what there is without a song, which in some is somewhere else: what is not allowed, the name of an app, its key and a note.
-            val (one, four) = if (layout.wide >= 220f * times) 1 to 2 else 2 to 4
+            val room = checkNotNull(layout.across(Keys.None)).run { endInclusive - start }
+            val (one, four) = if (room >= 208f * times) 1 to 2 else 2 to 4
             for (title in 1..one) for (under in 0..four) for (which in listOf(Keys.None, Keys.Play)) {
                 val said = layout.write(Art.Note, which, label = false, takes(title), takes(under))
                 val across = checkNotNull(layout.across(which))
@@ -295,6 +318,27 @@ class PlayingLayoutTest {
         }
         // One cell has nothing but a note, and that only without a song.
         assertEquals(1, PlayingLayout(48f, 69f).grounds().signs.size)
+    }
+
+    @Test
+    fun `in any size all that is ever written is where the wallpaper was looked at`() {
+        for (w in 120..400 step 10) for (h in 36..480 step 6) for (times in listOf(1f, 1.17f, 1.53f)) {
+            val layout = PlayingLayout(w.toFloat(), h.toFloat(), times)
+            val looked = layout.grounds().words
+            for (which in Keys.entries) {
+                val across = layout.across(which) ?: continue
+                val roomy = checkNotNull(layout.across(Keys.None)).run { endInclusive - start } >= 208f * times
+                val (one, four) = if (which == Keys.All) 3 to 1 else if (roomy) 1 to 2 else 2 to 4
+                for (title in 1..one) for (under in 0..four) {
+                    val said = layout.write(if (which == Keys.All) Art.Cover else Art.Note, which, label = which == Keys.All, takes(title), takes(under)).copy(label = null)
+                    val lines = said.lines(times)
+                    val box = Rect(across.start, lines.minOf { it.start }, across.endInclusive, lines.maxOf { it.endInclusive })
+                    sure(looked.any { it.left <= box.left && it.top <= box.top + 0.1f && it.right >= box.right && it.bottom >= box.bottom - 0.1f }) {
+                        "$w by $h at $times, ${layout.form}: $box of $looked"
+                    }
+                }
+            }
+        }
     }
 
     /** Four cells by two are 361 by 215, inside the room that there is around a widget, and 329 by 183 are left on a pane that comes. */
