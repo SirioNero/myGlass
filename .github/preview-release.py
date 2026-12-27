@@ -4232,7 +4232,10 @@ def memory_welcome():
     time.sleep(8)
     _, card, spare = weigh("welcome-home")
     before = keeps("welcome-home")
-    start_with(saved | {"welcome": True})
+    # Ended in front, the Home is started again by Android itself, and a Home button after that comes to it as a new
+    # intent, which closes the welcome: it is pressed only if Android has not.
+    old = running()
+    start_with(saved | {"welcome": True}, lambda: until(lambda: running() not in ("", old), 15) or touch("keyevent", "KEYCODE_HOME"))
     welcome("Started with the welcome to be shown")
     time.sleep(5)
     picture("memory-welcome-cards")
