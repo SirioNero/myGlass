@@ -141,7 +141,11 @@
     quelli di tutte le parti e di «In riproduzione», `AGENDA_MARKS`). Si calcola una volta per colore e fondo, mai per fotogramma.
     Titoli, ore e giorni sono nella tinta del testo; oggi nel colore della parte, l'accento, come l'etichetta di «In riproduzione».
   - Senza permesso: il segno del calendario (lo stesso della ricerca, `Mark.Calendar`), «Agenda» e «Android non lo permette ancora:
-    tocca per chiederlo.». Si chiede quando il widget arriva sulla Home, dalla pagina Widget o dall'editor (`MainActivity.asks`), e
+    tocca per chiederlo.», detto come «In riproduzione» senza una canzone: il segno dove sta oggi, le parole da sinistra in fondo,
+    sotto il segno, con l'ultima riga alla stessa distanza dal fondo; in una striscia accanto al segno, a metà altezza, e la frase
+    solo se ci sta intera, se no «Agenda» da solo (TalkBack la dice sempre). Dove stanno lo dice `AgendaLayout` (`refusedFrom`,
+    `refusedLines`, `refusedFirst`), puro, e `AgendaTest` lo mette accanto a `PlayingLayout`. Si chiede quando il widget
+    arriva sulla Home, dalla pagina Widget o dall'editor (`MainActivity.asks`), e
     a un tocco (`HomeState.dating`, `AllowCalendar`): prima la nostra domanda, poi Android. Mai da soli, mai all'avvio. **Un sì vale
     anche per la ricerca** (`Search.calendarGiven`). Dopo due no Android non chiede più: allora si apre la sua pagina per myGlass.
     Quando lo toglie chiude myGlass, che riparte con la Home com'era (`agenda-taken-back`).
