@@ -371,10 +371,10 @@
     <string name="search_web_detail">Your browser opens only when you choose that result</string>
     <string name="search_stores_detail">A row for each store that can search</string>
     <string name="search_from_web">Results from the web</string>
-    <string name="search_from_web_detail">Wikipedia, only when you ask with a touch</string>
+    <string name="search_from_web_detail">Wikipedia, only when you ask with a tap</string>
     <string name="search_players">Inside the music apps</string>
     <string name="search_players_detail">When you tap its name in the search, an app receives the words you typed, and can send them over the network to its services.</string>
-    <string name="search_player_detail">When you touch “Search in %1$s”, %1$s receives the words you typed, and can send them over the network to its services.</string>
+    <string name="search_player_detail">When you tap “Search in %1$s”, %1$s receives the words you typed, and can send them over the network to its services.</string>
     <string name="search_player_copied">It was on in the copy: turn it on again here</string>
     <string name="search_store">Open the apps to download in</string>
     <string name="search_browser">Browser</string>
@@ -390,7 +390,7 @@
     <string name="search_engine_no_words" formatted="false">Put %s where the words go</string>
     <string name="search_most_detail">To put them first, myGlass counts how often you open them. The count stays on this phone, outside backups.</string>
     <string name="search_forget">Forget</string>
-    <string name="search_private">What you type stays here: it is not saved, and leaves only when you open a result in another app, touch a music app under “Search … in”, which receives it, or touch “Show results from the web”, which sends it to Wikipedia. Messages and events are only read: never saved, and never sent to anybody unless you ask.</string>
+    <string name="search_private">What you type stays here: it is not saved, and leaves only when you open a result in another app, tap a music app under “Search … in”, which receives it, or tap “Show results from the web”, which sends it to Wikipedia. Messages and events are only read: never saved, and never sent to anybody unless you ask.</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_bluetooth">Bluetooth</string>
     <string name="page_network">Network and internet</string>
