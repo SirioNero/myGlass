@@ -473,7 +473,7 @@
     <!-- What plays, on the Home. -->
     <string name="playing">Now playing</string>
     <string name="playing_nothing">Nothing playing</string>
-    <string name="playing_refused">Android does not allow it yet: touch to\u00A0ask.</string>
+    <string name="playing_refused">Android does not allow it yet: tap to\u00A0ask.</string>
     <string name="playing_said">Now playing: %1$s</string>
     <string name="playing_said_paused">Now playing: %1$s. Paused</string>
     <string name="playing_play">Play</string>
