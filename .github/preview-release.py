@@ -9107,8 +9107,8 @@ def agenda_still():
 
 def agenda_spoiled():
     """What another app may write in the calendar takes nothing down: an event with no title says that it has none, one of 10,000
-    letters is said in few, and a thousand times in the week leave the widget with what it has room for. myGlass is the same all
-    the time, and says in the log only how many it read, and in how long."""
+    letters is said in few, and more than two hundred times in the week leave the widget with what it has room for. myGlass is the
+    same all the time, and says in the log only how many it read, and in how long."""
     agenda_day()
     now, _, _ = emulator_day()
     was, since = running(), clock()
@@ -9118,9 +9118,10 @@ def agenda_spoiled():
     picture("agenda-untitled")
     if len(said_) > 700:
         raise Wrong(f"of a title of 10,000 letters the widget says {len(said_)} letters")
-    for n in range(12):
-        an_event(f"Ripasso {n:02d}", now - 86400 + n * 600, now - 86400 + n * 600 + 1800, rule="FREQ=HOURLY;INTERVAL=2")
-    agenda_says(lambda said: "Ripasso " in said, "with a thousand times of events in the week,", 40)
+    # Every day: of twelve every two hours the calendar of the emulator gave no time at all.
+    for n in range(30):
+        an_event(f"Ripasso {n:02d}", now - 86400 + n * 300, now - 86400 + n * 300 + 1800, rule="FREQ=DAILY")
+    agenda_says(lambda said: "Ripasso " in said, "with more than two hundred times of events in the week,", 40)
     picture("agenda-many")
     read = calendar_read(since)
     if running() != was:
@@ -15197,7 +15198,7 @@ STEPS = [
     group("agenda-more", OPENED, MY_EVENTS, AGENDA_ON),
     ("agenda-changes", "an event that begins, ends and changes is on the widget at that moment, with nothing touched, and in a minute with nothing changing the calendar is not read", agenda_changes),
     ("agenda-still", "while nothing changes nothing is drawn again, and with another app in front myGlass doesn't listen to the calendar", agenda_still),
-    ("agenda-spoiled", "an event with no title, one of 10,000 letters and a thousand times in the week take nothing down", agenda_spoiled),
+    ("agenda-spoiled", "an event with no title, one of 10,000 letters and two hundred times in the week take nothing down", agenda_spoiled),
     ("agenda-taken-back", "Android takes the calendar back: myGlass starts again with the Home as it was, the widget says what is missing, and nothing asks", agenda_taken_back),
     ("agenda-more-quiet", "nor is anything of the events there after one that began and ended, a long one, a thousand and the calendar taken back", agenda_quiet),
     # What the apps ask to have on the Home, in three groups: in one they would take longer than a group is meant to.

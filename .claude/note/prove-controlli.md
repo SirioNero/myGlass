@@ -394,8 +394,9 @@
     cambiato dalla shell cambia sul widget; accanto all'esito quante letture, al più sei, e nessuna nel minuto dopo),
     `agenda-still` (nessun fotogramma in dodici secondi fermi; chi ascolta il calendario per myGlass, `dumpsys content`: uno con
     la Home, nessuno con un'altra app davanti, di nuovo uno tornati), `agenda-spoiled` (uno senza titolo dice «Senza titolo», uno
-    di 10.000 lettere ne dice al più 700, dodici che si ripetono ogni due ore lasciano il widget com'era, e myGlass resta lo
-    stesso processo; poi la shell li toglie), `agenda-taken-back` (Android toglie il permesso e chiude myGlass: riparte con la
+    di 10.000 lettere ne dice al più 700, trenta che si ripetono ogni giorno lasciano il widget com'era, e myGlass resta lo
+    stesso processo; poi la shell li toglie. Ogni giorno e non ogni ora: di dodici ogni due ore (`FREQ=HOURLY`) il calendario
+    dell'emulatore non ha dato nessuna volta), `agenda-taken-back` (Android toglie il permesso e chiude myGlass: riparte con la
     Home com'era, il widget dice cosa manca e nessuno chiede), `agenda-more-quiet` (come `agenda-quiet`).
   - `pins`, quello che un'app chiede di mettere sulla Home. Nell'emulatore chiede la rubrica: la scheda di un contatto ha
     "Create shortcut" nel suo menu. `pin-asked` (sopra la rubrica sale il pannello; "Annulla", Indietro e un tocco fuori
