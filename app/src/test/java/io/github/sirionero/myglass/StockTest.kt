@@ -115,6 +115,25 @@ class StockTest {
         assertTrue("$readyMade", readyMade >= 9)
     }
 
+    /** Oggi and Mese of 0.7.0 began lower than what plays and the events, on the same row: they begin on their line now. */
+    @Test
+    fun `a Home that the version before saved gets the day and the month of now`() {
+        val saved = readSettings(published().getValue("0.7.0")).settings.home
+        val after = saved.renewed(stock)
+        for (file in listOf("3-date", "5-month")) {
+            val was = saved.tile("ready-made-$file")?.widget
+            assertEquals(file, before.getValue("$file.0.7.0.json").spoken("it"), was)
+            assertEquals(file, now.getValue("$file.json").spoken("it"), after.tile("ready-made-$file")?.widget)
+            assertEquals(file, 0.03f, now.getValue("$file.json").parts.first().y, 0f)
+        }
+        // And so does the Home that it made at its first start, in the Preview; with its Oggi changed by a hair it is somebody's own.
+        val first = readSettings(published().getValue("0.7.0-home")).settings.home
+        assertEquals(now.getValue("3-date.json").spoken("it"), first.renewed(stock).named("Oggi").widget)
+        val today = first.named("Oggi")
+        val mine = first.replace(today.id, checkNotNull(today.widget).let { it.with(1, it.parts[1].copy(h = 0.55f)) })
+        assertSame(mine, mine.renewed(stock))
+    }
+
     @Test
     fun `a copy that somebody changed is never touched`() = onEveryHome { home ->
         val clock = home.named("Orologio grande")
