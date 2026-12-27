@@ -84,7 +84,8 @@
     che bastano per 232 dp alla grandezza dei caratteri, quelle con l'icona più al centro; in una cartella aperta sono le sue.
     Tra le azioni dell'app e le voci di myGlass c'è un filo. Una domanda sopra la Home è sempre `Ask` (`ui/Ask.kt`: il titolo, una
     frase, il no e il sì), come quella prima di togliere una cartella (`LeavingFolder`): sta al centro, larga 320 dp al più, e coi
-    caratteri grandi ha i due tasti uno sotto l'altro; un tocco fuori e Indietro sono un no.
+    caratteri grandi ha i due tasti uno sotto l'altro; un tocco fuori e Indietro sono un no. Dove quello che dice non ci sta scorre,
+    e i tasti restano sotto, interi: in una colonna gli ultimi prendono solo l'altezza che avanza, e al 200% non ne restava.
   - Dietro un menu la Home va sotto una lastra (`Frost` in `home/TileMenu.kt`): lo sfondo come lo vede il vetro, sfocato (la
     copia piccola, `Backdrop.soft`, col suo shader `softShader`, che per i vetri è già sulla scheda grafica), il velo della
     Home se ne ha uno, e sopra quello che scurisce: del 20%, e del 34% dove la Home è già scura, anche sotto un tema chiaro, o
