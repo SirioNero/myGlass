@@ -30,8 +30,11 @@ PHOTOS = {
     "widgets": ("debug", "gallery-more"),
     "editor": ("debug", "editor"),
     "resize": ("release", "resize-left-held"),
+    "collections": ("debug", "collections-light"),
+    "house": ("release", "house-rooms-kitchen"),
+    "private-space": ("debug", "space-locked-light"),
 }
-# The other six, in one picture: as large as this each, with so much between two.
+# The other six themes, in one picture: as large as this each, with so much between two.
 THEMES = "amber", "dune", "lagoon", "paper", "sunrise", "velvet"
 SMALL, BETWEEN = (340, 756), 20
 
@@ -92,7 +95,8 @@ def side_by_side(screens):
 
 def sheet(made):
     """Those that were [made], five in a row and the themes under them, on white as the page is by day."""
-    whole, name = Image.new("RGB", (1920, 2464), "white"), ImageFont.load_default(28)
+    rows = -(-(len(made) - 1) // 5)
+    whole, name = Image.new("RGB", (1920, 860 * rows + 744), "white"), ImageFont.load_default(28)
     x = y = BETWEEN
     for file, data in made.items():
         picture = Image.open(io.BytesIO(data)).convert("RGBA")
