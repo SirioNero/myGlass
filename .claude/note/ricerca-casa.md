@@ -59,8 +59,10 @@
     com'era. Il dito che scende lo guarda in `Initial`, dopo il vetro e prima del suo disco: il vetro consuma quello che viene
     dove le righe sono uscite e non si vedono, e quello che si prende il disco è ancora della barra, se va di lato. E la barra
     è di una stanza o di una cosa sola (`id`): se sotto il dito diventa di un'altra il gesto finisce lì, e non parte niente.
-  - Il livello che una barra dice a chi si fa leggere lo schermo, e a caratteri grandi dopo le parole, è quello con cui la si
-    compone (`Slide.showing(level)`): a `Slide` lo si dice solo dopo, in un `SideEffect`, e fin lì ha ancora quello di prima.
+  - Il livello che una barra dice a chi si fa leggere lo schermo è quello con cui la si compone (`Slide.showing(level)`): a
+    `Slide` lo si dice solo dopo, in un `SideEffect`, e fin lì ha ancora quello di prima. Il numero che si vede invece si
+    disegna, e non si compone nemmeno mentre un dito la muove: in fondo alla barra, o coi caratteri grandi (`narrowHouse`) in
+    fondo alla riga del titolo, dove le parole di un lettore che suona, lunghe quanto vogliono, non lo tagliano.
   - Con più lettori in una stanza la barra della musica è di uno (`HouseRoom.player`, `MusicKept`), gli altri sono tessere: di
     quello che una mano ha comandato da lì, finché la stanza è sullo schermo e lui è nella stanza; se no di quello che l'aveva,
     se suona ancora; poi del primo che suona; poi di quello che l'aveva; poi del primo. Se no dopo Pausa la barra passerebbe a un
