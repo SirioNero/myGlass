@@ -991,6 +991,8 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
                 if (g.size == 2 && n.signs.length == 1 && n.signs[0] in ":.,") {
                     val sign = n.signs[0]
                     if (sign == ',' && !cued) return null
+                    // Not an hour, as clockOf says too; and «3.14159265358» is no number of minutes
+                    if (g[0].length > 2 || g[1].length != 2) return null
                     // «John 3:16» is a verse
                     if (sign == ':' && !cued && g[0].length < 2 && g[1].toInt() % 5 != 0) return null
                     // «15.30» and «9.30» are hours; «3.50» and «1.99» are prices

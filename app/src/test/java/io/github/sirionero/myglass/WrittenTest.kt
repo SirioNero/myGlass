@@ -12,6 +12,7 @@ import org.junit.Test
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.Locale
+import kotlin.random.Random
 
 /** Thursday 14 January 2027, at half past ten in the morning: when the phrases of these tests are typed, unless they say otherwise. */
 internal const val WRITTEN_AT = "2027-01-14T10:30"
@@ -337,6 +338,32 @@ class WrittenTest {
         assertEquals("2027-01-15", writtenIn(long, now, WRITTEN_ZONE, Locale.ITALY, longest = Int.MAX_VALUE)?.first?.toString())
         assertEquals("-", writtenLine(""))
         assertEquals("-", writtenLine("   "))
+    }
+
+    @Test
+    fun `a long number is no hour, and no text of digits and signs makes the reading fail`() {
+        // Digits too many for an hour after «.» or «:», anywhere in the text: no hour, and nothing that can't be read.
+        for (typed in listOf("pi greco 3.14159265358", "41.9027835160", "versione 1.2345678901", "2:3000000000", "cena alle 3.14159265358"))
+            assertEquals(typed, "-", writtenLine(typed))
+        assertEquals("cena, pi greco 3.14159265358 | 2027-01-15 20:00", writtenLine("cena domani alle 20, pi greco 3.14159265358"))
+        // It is read at every letter: of texts of digits, signs and the words around them, every one as it is typed.
+        val pieces = listOf(
+            "0", "1", "3", "9", "12", "24", "31", "59", "60", "99", "2027", "14159265358", "3000000000", "99999999999999999999", ":", ".", "/",
+            "-", ",", " ", " ", "°", "%", "€", "h", "am", "pm", "th", "alle ", "ore ", "dal ", "al ", "il ", "tra ", "e ", "per ", "the ", "at ",
+            "gennaio ", "domani ", "lunedì ", "sab ", "notte ", "via ", "ogni ", "anni ", "giorno ",
+        )
+        val times = listOf(WRITTEN_AT, "2027-10-31T01:50", "2027-03-28T01:30", "2027-12-31T23:59", "2028-02-29T12:00")
+        val random = Random(11)
+        repeat(5_000) {
+            val text = buildString { repeat(1 + random.nextInt(12)) { append(pieces[random.nextInt(pieces.size)]) } }
+            val at = LocalDateTime.parse(times[random.nextInt(times.size)]).atZone(WRITTEN_ZONE).toInstant().toEpochMilli()
+            val locale = if (random.nextBoolean()) Locale.ITALY else Locale.US
+            for (end in 1..text.length) {
+                val typed = text.take(end)
+                val written = runCatching { writtenIn(typed, at, WRITTEN_ZONE, locale) }
+                assertTrue("«$typed»: ${written.exceptionOrNull()}", written.isSuccess)
+            }
+        }
     }
 
     @Test
