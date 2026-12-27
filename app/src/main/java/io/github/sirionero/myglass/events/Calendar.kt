@@ -1,0 +1,119 @@
+package io.github.sirionero.myglass.events
+
+import android.Manifest
+import android.content.ContentUris
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.database.ContentObserver
+import android.database.Cursor
+import android.os.SystemClock
+import android.provider.CalendarContract
+import android.provider.CalendarContract.Instances
+import android.util.Log
+import io.github.sirionero.myglass.search.told
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.conflate
+import java.time.ZoneId
+
+/** What is read of each time: as few columns as tell what is in Events.kt. */
+private val COLUMNS = arrayOf(
+    Instances.EVENT_ID, Instances.BEGIN, Instances.END, Instances.ALL_DAY, Instances.TITLE, Instances.EVENT_LOCATION, Instances.DISPLAY_COLOR,
+    Instances.ORIGINAL_ID, Instances.RRULE, Instances.RDATE, Instances.STATUS, Instances.SELF_ATTENDEE_STATUS,
+)
+private const val ID = 0
+private const val BEGIN = 1
+private const val END = 2
+private const val ALL_DAY = 3
+private const val TITLE = 4
+private const val PLACE = 5
+private const val COLOUR = 6
+private const val ORIGINAL = 7
+private const val RULE = 8
+private const val DATES = 9
+private const val STATUS = 10
+private const val ANSWER = 11
+
+/**
+ * The calendar of the phone, which myGlass only reads: Android asks the person for READ_CALENDAR, and WRITE_CALENDAR is not in
+ * the manifest. This is the one part of myGlass that speaks with Android of events; what is read of them is decided in Events.kt.
+ * Whoever calls it does so only while what wants them is on, and away from the thread that draws: as long as the search of the
+ * events is off, and no widget shows them, nothing is asked, not even when myGlass starts.
+ */
+class PhoneCalendar(private val context: Context) {
+    /** Whether Android allows it now. When it takes that back it ends myGlass, which starts again without it. */
+    val allowed: Boolean get() = context.checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED
+
+    /**
+     * What there is in the calendars that the person sees, from [from] to [to] on the clock of the phone ([zone]), by the time each
+     * begins ([byTime]); not what was cancelled or said no to ([counts]). Null when it can't be read, as when it is not allowed:
+     * then nothing is known, which is not that nothing is there. What another app wrote in it passes through [told], and may be
+     * missing, enormous or wrong: whatever goes wrong while it is read, only its kind is in the log.
+     */
+    fun read(from: Long, to: Long, zone: ZoneId = ZoneId.systemDefault()): List<Event>? {
+        if (!allowed) return null
+        val range = asked(from, to)
+        val uri = Instances.CONTENT_URI.buildUpon().also {
+            ContentUris.appendId(it, range.first)
+            ContentUris.appendId(it, range.last)
+        }.build()
+        val began = SystemClock.elapsedRealtime()
+        return try {
+            context.contentResolver.query(uri, COLUMNS, "${Instances.VISIBLE} = ?", arrayOf("1"), "${Instances.BEGIN} ASC")?.use { rows ->
+                val all = ArrayList<Event>()
+                while (rows.moveToNext()) {
+                    if (!counts(rows.intOrNull(STATUS), rows.intOrNull(ANSWER))) continue
+                    val id = rows.getLong(ID)
+                    val original = rows.longOrNull(ORIGINAL)
+                    all += Event(
+                        id = id,
+                        series = original ?: id,
+                        begin = rows.getLong(BEGIN),
+                        end = rows.getLong(END),
+                        allDay = rows.getInt(ALL_DAY) != 0,
+                        title = told(rows.getString(TITLE)),
+                        place = told(rows.getString(PLACE)),
+                        colour = rows.intOrNull(COLOUR),
+                        repeats = original != null || !rows.isNull(RULE) || !rows.isNull(DATES),
+                    )
+                }
+                // How many and how long, which says nothing of what they are.
+                Log.i("myGlass", "The calendar: ${all.size} times read in ${SystemClock.elapsedRealtime() - began} ms")
+                all.between(from, to, zone).byTime(zone)
+            }
+        } catch (e: Exception) {
+            Log.w("myGlass", "The calendar can't be read: ${e.javaClass.simpleName}")
+            null
+        }
+    }
+
+    /**
+     * Each time that something changes in the calendar, for as long as it is collected: that something did, and nothing of what.
+     * Nothing at all if Android does not allow it when that begins: whoever collects begins again once it does.
+     */
+    val changes: Flow<Unit>
+        get() = callbackFlow {
+            val watch = object : ContentObserver(null) {
+                override fun onChange(selfChange: Boolean) {
+                    trySend(Unit)
+                }
+            }
+            val watching = allowed && runCatching { context.contentResolver.registerContentObserver(CalendarContract.CONTENT_URI, true, watch) }.isSuccess
+            awaitClose { if (watching) context.contentResolver.unregisterContentObserver(watch) }
+        }.conflate()
+
+    /**
+     * What opens that time of [event] in the calendar app of the phone: with when it begins and ends, or of one that repeats it
+     * would open another day.
+     */
+    fun open(event: Event): Intent = Intent(Intent.ACTION_VIEW, ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, event.id))
+        .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, event.begin)
+        .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, event.end)
+        .putExtra(CalendarContract.EXTRA_EVENT_ALL_DAY, event.allDay)
+}
+
+private fun Cursor.intOrNull(column: Int): Int? = if (isNull(column)) null else getInt(column)
+
+private fun Cursor.longOrNull(column: Int): Long? = if (isNull(column)) null else getLong(column)
