@@ -6,7 +6,8 @@
   `Apps.privateSpace`, solo mentre è aperto (sbloccato e non in quiet mode), segnate `secret`. In fondo all'elenco delle app
   c'è un vetro della Home: chiuso è alto 64 dp, col lucchetto, «Spazio privato» e «Sblocca»; aperto ha «Blocca»,
   l'ingranaggio se Android offre la sua pagina (`getPrivateSpaceSettingsIntent`, da Android 16) e le sue app nelle colonne
-  dell'elenco, senza il segno del profilo, che hanno nella ricerca (`icone.md`). «Sblocca» chiede ad Android di aprirlo
+  dell'elenco, senza il segno del profilo, che hanno nella A–Z e nella ricerca (`icone.md`): lì un lettore dello schermo
+  le dice con lo spazio, come Android («Orologio privato»), nel vetro col nome solo. «Sblocca» chiede ad Android di aprirlo
   (`requestQuietModeEnabled`): Android chiede il blocco dello schermo e, se non viene dato, non dice niente; la parola resta
   al 40% finché lo spazio non si apre, o per 2 s dopo che la Home è tornata davanti. Da Android 16, se Android lo nasconde
   da chiuso (`PRIVATE_SPACE_ENTRYPOINT_HIDDEN`, che Impostazioni chiama «Nascondi lo spazio privato») nell'elenco non c'è,
