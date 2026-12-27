@@ -30,7 +30,7 @@ on:
         description: "Android API level of the emulator"
         default: "35"
       only:
-        description: "release: only these groups of checks, with spaces between (start home memory memory-long guests look shape shape-pages shape-seen shape-panes search search-allowed web focus focus-seen sources sources-seen messages-seen house house-trust house-strangers house-seen players players-bad players-seen house-board house-people phone messages playing pins pins-actions pins-seen folders folders-seen resize resize-seen space collections published published-photo; and apps apps-menus apps-widgets apps-widgets-more apps-glass apps-sizes apps-sizes-more apps-offers browser memory-collections, which run only when they are named here). debug: only the pictures of these (themes library look whole turned veiled phone web playing)"
+        description: "release: only these groups of checks, with spaces between (start home memory memory-long guests look shape shape-pages shape-seen shape-panes search search-allowed web focus focus-seen sources sources-seen messages-seen house house-trust house-strangers house-seen house-board house-people players players-bad players-seen phone messages playing dots dots-seen dots-space events events-more events-seen pins pins-actions pins-seen folders folders-seen resize resize-seen space space-pin collections published published-photo; and apps apps-menus apps-widgets apps-widgets-more apps-glass apps-sizes apps-sizes-more apps-offers browser memory-collections, which run only when they are named here). debug: only the pictures of these (themes library look whole turned veiled phone web playing)"
         default: ""
 
 # Each job has what it needs, and only publish writes to the repository.
