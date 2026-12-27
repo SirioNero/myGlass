@@ -435,7 +435,7 @@ private fun Stage(
         WidgetView(spec, live, Modifier.requiredSize(w, h).graphicsLayer {
             scaleX = scale
             scaleY = scale
-        }, shown)
+        }, shown, round = spec.base.roundIn(w.value))
         Canvas(Modifier.fillMaxSize()) {
             val border = with(density) { (around + inset).toPx() }
             val across = size.width - border * 2

@@ -33,8 +33,12 @@ import io.github.sirionero.myglass.home.gripGestures
 import io.github.sirionero.myglass.home.nearest
 import io.github.sirionero.myglass.home.place
 import io.github.sirionero.myglass.home.roughly
+import io.github.sirionero.myglass.home.roundIn
 import io.github.sirionero.myglass.home.sizes
+import io.github.sirionero.myglass.theme.GlassJson
+import io.github.sirionero.myglass.widget.Base
 import io.github.sirionero.myglass.widget.WidgetSpec
+import io.github.sirionero.myglass.widget.roundIn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
@@ -43,6 +47,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -135,6 +140,26 @@ class SizeFrameTest {
         val round = arcAt(Size(370f, 197f), Grip.BottomRight, 32f, 2.6f, 11f)
         assertEquals(30f, round.long(), 1f)
         assertTrue(round.all { it.x < 370f && it.y < 197f })
+    }
+
+    @Test
+    fun `a widget of myGlass one cell wide is as round as the torch beside it, and one that has its own curve keeps it`() {
+        val cells = CellGrid(94f, 110f, 7f, 4, 6)
+        val torch = GlassJson.decodeFromString<WidgetSpec>(File("src/main/assets/widgets/9-torch.json").readText())
+        val plain = Base()
+        assertEquals(torch.base.radius, plain.roundIn(cells.width(1)), 0f)
+        assertEquals(torch.base.radius, torch.base.roundIn(cells.width(1)), 0f)
+        assertEquals(30f, plain.roundIn(cells.width(2)), 0f)
+        // Only its width counts: a strip four cells wide is as round as any other pane, and what plays in it parallel to its own.
+        assertEquals(30f, plain.roundIn(cells.width(4)), 0f)
+        // Six columns on a phone 411 dp wide leave a cell 48 dp across: a tile, and not a disc.
+        assertEquals(12f, plain.roundIn(48f), 0f)
+        for (own in listOf(60f, 29f, 12f, 0f)) assertEquals(own, plain.copy(radius = own).roundIn(cells.width(1)), 0f)
+        // So for all that follows its edge: of another app it is still its shorter side.
+        val one = Tile("w", widget = WidgetSpec(w = 1, h = 1))
+        assertEquals(20f, one.roundIn(cells.width(1), cells.height(1)).value, 0f)
+        assertEquals(30f, one.roundIn(cells.width(4), cells.height(1)).value, 0f)
+        assertEquals(24f, Tile("g", guest = Guest(7, "a.clock/.W#0")).roundIn(cells.width(4), cells.height(1)).value, 0f)
     }
 
     @Test
@@ -550,9 +575,10 @@ class SizeFrameTest {
         saved = HomeLayout(listOf(Tile("w", widget = WidgetSpec(w = 1, h = 1), col = 3, row = 5)))
         edit()
         assertEquals(mapOf("w" to Grip.BottomLeft), frame.arcs(true))
-        // Its cell is from (300, 600) to (400, 700), and there an arc lies on a line from 305 to 395.
-        assertFalse(frame.take(dotAt(Rect(305f, 605f, 395f, 695f), Grip.BottomRight, 32f, 2f)))
-        assertTrue(frame.take(dotAt(Rect(305f, 605f, 395f, 695f), Grip.BottomLeft, 32f, 2f)))
+        // Its cell is from (300, 600) to (400, 700), and there an arc lies on a line from 305 to 395, as round as a quarter of
+        // the 86 of its pane and 2 more.
+        assertFalse(frame.take(dotAt(Rect(305f, 605f, 395f, 695f), Grip.BottomRight, 23.5f, 2f)))
+        assertTrue(frame.take(dotAt(Rect(305f, 605f, 395f, 695f), Grip.BottomLeft, 23.5f, 2f)))
         frame.pull(Offset(-80f, 0f))
         frame.leave(Offset.Zero)
         assertEquals(Place(0, 2, 5, 2, 1), widget.place)

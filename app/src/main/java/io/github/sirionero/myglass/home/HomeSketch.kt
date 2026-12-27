@@ -96,6 +96,7 @@ import io.github.sirionero.myglass.widget.inset
 import io.github.sirionero.myglass.widget.pane
 import io.github.sirionero.myglass.widget.playing
 import io.github.sirionero.myglass.widget.rememberAgenda
+import io.github.sirionero.myglass.widget.roundIn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
@@ -300,7 +301,7 @@ fun HomeSketch(
                     when {
                         spec != null -> {
                             val stand = stands[tile.id] ?: Stand.before(spec.base, tile.panel)
-                            spec.base.pane(theme, stand)?.let { glass(it, inside.topLeft, inside.size, theme.under(stand.inked)) }
+                            spec.base.pane(theme, stand, spec.base.roundIn(inside.width.toDp().value))?.let { glass(it, inside.topLeft, inside.size, theme.under(stand.inked)) }
                             val parts = inside.deflate(spec.base.inset(stand.came).dp.toPx())
                             if (parts.isEmpty) return
                             inset(parts.left, parts.top, size.width - parts.right, size.height - parts.bottom) {

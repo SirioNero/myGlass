@@ -38,3 +38,9 @@
 - La freccia di una persona di casa e quella del luogo di un impegno aprono la mappa, e Android lo scrive nel suo log di sistema
   (ActivityTaskManager). Con Android 15 e 17 ci mette solo `dat=geo:`, senza numeri, nomi né luogo (visto in `house-people` e
   `events`); con 13 e 14 non è stato guardato.
+- Sulla lastra le parti dei widget di serie entrano di 16 dp per lato (`Base.inset`), e quelle di «In riproduzione» e
+  dell'«Agenda» si tengono un margine loro: sulla stessa fila di celle, con la lastra, «MERCOLEDÌ» di Oggi comincia 7 dp più
+  in basso della copertina accanto (22,6 dp dall'alto della lastra contro 15,6); da nudi stanno sulla stessa riga (8,9 e
+  8,8 dp). La riga piccola di Oggi è di 13,5 dp sulla lastra come quella dei nuovi. La correzione intera, sulla lastra 8 dp
+  invece di 16 e le lettere di ogni parte ricalcolate, sposterebbe ogni widget, anche quelli fatti da chi lo usa: rimandata
+  dopo la 0.8.0 (27 dicembre 2026). Nella 0.8.0 sono cambiati solo i dati di Oggi e di Mese (`3-date.json`, `5-month.json`).

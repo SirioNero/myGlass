@@ -220,7 +220,7 @@ Tutte le altezze sono minime: crescono coi caratteri.
 | Cosa | Numeri |
 |---|---|
 | Riquadro | il vetro del tema, raggio 30 (20 per una cella sola); l'orologio grande è `auto`: senza lastra dove si legge (V2) |
-| Etichetta | maiuscolo, 600, `h` 0.075 (13.4 dp), a 32 dp dall'alto (`y` 0.135 in un riquadro di due file); nell'accento dove arriva a 4.5:1, se no nel colore del testo (V14) |
+| Etichetta | maiuscolo, 600, `h` 0.075 (13.4 dp), in cima (`y` 0.03 in un riquadro di due file), sulla riga dove cominciano la copertina di «In riproduzione» e oggi dell'«Agenda»: da nudo a circa 9 dp dall'alto; nell'accento dove arriva a 4.5:1, se no nel colore del testo (V14) |
 | Numero grande | 300, `h` 0.50–0.68; non si restringe mai: provare le cifre più larghe |
 | Riga piccola | 500, testo pieno, `h` 0.09 (16 dp); non si restringe mai: provare «settembre 2026» e «September 2026» |
 | Anello | `thick` 0.2 (7–8 dp); il numero dentro a 400, con 15 dp d'aria per parte |

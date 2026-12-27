@@ -704,6 +704,23 @@ adb("shell", "input", "swipe", str(x), str(y), str(x), str(y), "4000")
 print(f"hold the last {text} of {len(found)} at {x},{y}")
 EOF
 }
+# Holds the largest thing on the screen whose words begin with these: of the widgets that show the same, the one of most cells.
+hold_largest() {
+  python3 - "$@" <<'EOF'
+import sys
+sys.path.insert(0, ".github")
+from ui import adb, nodes
+text = sys.argv[1]
+found = [box for names, box in nodes() if len(box) == 4 and any(name.startswith(text) for name in names)]
+if not found:
+    print("not found:", text)
+    sys.exit(1)
+box = max(found, key=lambda box: (box[2] - box[0]) * (box[3] - box[1]))
+x, y = (box[0] + box[2]) // 2, (box[1] + box[3]) // 2
+adb("shell", "input", "swipe", str(x), str(y), str(x), str(y), "4000")
+print(f"hold the largest {text} of {len(found)} at {x},{y}")
+EOF
+}
 # An app held on a collection, with its menu, and one held in the collection of the calls once it is open: each lifted from
 # where it is, as large as it is and flat as on the glass. The one that is open is closed with the way back, after its menu.
 held_in_collections() {
@@ -1025,6 +1042,16 @@ paper-dark paper {"photos": {"paper": "one.png"}, "lays": {}}
 PHOTOS
   anew '{"photos": {}, "lays": {}}'
   for theme in light dark monokai $others; do plays song --es theme $theme; shot playing-theme-$theme 4; done
+  # Held, with its menu: under the light theme over the dark photo, and under the dark one over its own wallpaper.
+  while read -r -u 3 name theme with; do
+    anew "$with"
+    plays song --es theme $theme; sleep 2
+    hold_largest "In riproduzione"; shot playing-menu-$name 2
+    adb shell input keyevent KEYCODE_BACK; sleep 1
+  done 3<<'MENUS'
+light-dark light {"photos": {"light": "one.png"}, "lays": {}}
+dark dark {"photos": {}, "lays": {}}
+MENUS
   # What it says, in the measures that it has more often, over the photo that it was drawn on.
   chosen "$(players "$first" 0,0,4,1 0,1,4,2 0,3,2,2 2,3,2,1 2,4,1,1 0,5,3,1)"
   anew '{"photos": {"light": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}'
@@ -1160,6 +1187,17 @@ agenda() {
   # In each theme over its own wallpaper, and over photos that are not like their theme.
   chosen "$(agendas "$first" 0,0,4,2 0,2,2,2 2,2,2,1 2,3,1,1 3,3,1,1 0,4,4,1)"; chosen '{"photos": {}, "lays": {}}'
   for theme in light dark monokai $others; do show --es theme $theme; shot agenda-theme-$theme 4; done
+  # Held, with its menu: under the light theme over the dark photo, and under the dark one over its own wallpaper. What it says
+  # to who doesn't see it begins with today.
+  while read -r -u 3 name theme with; do
+    chosen "$with"
+    show --es theme $theme; sleep 3
+    hold_largest "Mercoledì 23"; shot agenda-menu-$name 2
+    adb shell input keyevent KEYCODE_BACK; sleep 1
+  done 3<<'MENUS'
+light-dark light {"photos": {"light": "one.png"}, "lays": {}}
+dark dark {"photos": {}, "lays": {}}
+MENUS
   while read -r -u 3 name theme with; do
     chosen "$with"
     show --es theme $theme; shot agenda-$name 4

@@ -599,6 +599,45 @@ def first_run():
     closed("Closed, and with the Home button")
 
 
+def welcome_panes():
+    """The card of Scuro in the welcome has the panes that the Home has in Scuro. The card works out how its widgets stand
+    in a small density of its own, and measures their letters in that: in the one of the screen every text seemed wider
+    than its box, and Batteria and Oggi had a pane there that the Home doesn't have. The card is the screen made smaller:
+    what is in a box of the Home is there in that box made as much smaller, and its edge is looked at as much nearer."""
+    home()
+    first = settings()
+    if theme_of(first) != "dark" or first.get("welcome"):
+        raise Unseen(f"the Home is not the one that first-run leaves, in Scuro and past the welcome: its theme is {theme_of(first)}")
+    names = BIG_CLOCK, BATTERY, TODAY
+    if not on_screen(lambda: all(map(find, names)), 20):
+        raise Unseen(f"the first Home has not {', '.join(names)} on its page. On the screen: {words()}")
+    boxes = {name: widget_box(name) for name in names}
+    # What says how they stand comes a moment after the Home.
+    time.sleep(3)
+    on_home = {name: edge_of(box) for name, box in boxes.items()}
+    picture("welcome-panes-home")
+    try:
+        start_with({**first, "welcome": True})
+        welcome("Asked for again")
+        card = find(CARDS[2])
+        if middle_card() != CARDS[2] or not card:
+            raise Unseen(f"with Scuro in use the welcome has {middle_card()} in the middle. On the screen: {words()}")
+        # It comes into sight when all of it is there.
+        time.sleep(3)
+        across, down = (card[2] - card[0]) / 1080, (card[3] - card[1]) / 2400
+        smaller = lambda box: (round(card[0] + box[0] * across), round(card[1] + box[1] * down), round(card[0] + box[2] * across), round(card[1] + box[3] * down))
+        in_card = {name: edge_of(smaller(box), round(12 * across), round(8 * across)) for name, box in boxes.items()}
+        picture("welcome-panes-card")
+    finally:
+        start_with(first)
+        home()
+    said = "; ".join(f"{name} {on_home[name]:.3f} sharp on the Home and {in_card[name]:.3f} in the card" for name in names)
+    pane = lambda edge: "a pane" if edge >= 0.03 else "none" if edge < 0.02 else "maybe"
+    if any(pane(on_home[name]) != pane(in_card[name]) or pane(on_home[name]) == "maybe" for name in names):
+        raise Wrong(f"the card of Scuro has not the panes of the Home in Scuro: {said}. A pane is 0.03 or more, none less than 0.02")
+    return f"{', '.join(f'{name} {pane(on_home[name])}' for name in names)}, there and here: {said}"
+
+
 def first_run_home():
     """Before the welcome is closed: the Home button, which opens another MainActivity than the icon did; larger letters,
     for which Android makes the activity again; what it puts over every app, for which it does not have to; and the end
@@ -4853,15 +4892,16 @@ def rim(name):
     return edge_of(widget_box(name))
 
 
-def edge_of(box):
+def edge_of(box, out=12, inside=8):
     """How sharp the edge of a widget drawn there is: the largest step of light between two points side by side, across
-    where its pane would end on the left and on the right, halfway down. A pane has a lit edge and a shadow, some 0.1 and
-    never less than 0.03 in any theme; a wallpaper of myGlass with nothing on it changes by less than 0.01."""
+    where its pane would end on the left and on the right, halfway down, from so many points [out] of it to so many
+    [inside]. A pane has a lit edge and a shadow, some 0.1 and never less than 0.03 in any theme; a wallpaper of myGlass
+    with nothing on it changes by less than 0.01."""
     left, top, right, bottom = box
     rows = top + (bottom - top) * 35 // 100, top + (bottom - top) * 65 // 100
     sharp = []
     # More outside than inside: what a widget with no pane writes may begin a few points from its edge.
-    for across in ((left - 12, left + 8), (right - 8, right + 12)):
+    for across in ((left - out, left + inside), (right - inside, right + out)):
         steps = []
         for row in pixels((across[0], rows[0], across[1], rows[1]))[::4]:
             seen_ = [light_of(row, x) for x in range(across[1] - across[0])]
@@ -12856,9 +12896,11 @@ class Theirs(list):
 
 def along(box, out):
     """The corners of a line around what a tile in this [box] shows, and the middles of its sides, by their names: so many dp
-    [out] of that, which lies 7 dp inside the box and has corners 30 dp round, and as much rounder. The theme bends them."""
+    [out] of that, which lies 7 dp inside the box and has corners 30 dp round, and as much rounder. The theme bends them. Not
+    more than a quarter of its width, as a widget of myGlass is that leaves them as every pane (Base.roundIn), and the
+    torch, of a cell, is near enough; of its shorter side for one of another app."""
     theme = json.loads(Path(f"app/src/main/assets/themes/{theme_of(settings())}.json").read_text())
-    drawn_in = min(dp(30), (min(box[2] - box[0], box[3] - box[1]) - 2 * dp(7)) / 4) if isinstance(box, Theirs) else dp(30)
+    drawn_in = min(dp(30), ((min(box[2] - box[0], box[3] - box[1]) if isinstance(box, Theirs) else box[2] - box[0]) - 2 * dp(7)) / 4)
     inside, bent = dp(7 - out), round((drawn_in + dp(out)) * (1 - 0.5 ** (1 / theme["glass"].get("corner", 2.6))))
     left, top, right, bottom = box[0] + inside, box[1] + inside, box[2] - inside, box[3] - inside
     across = {"left": (left, left + bent), "": ((left + right) // 2,) * 2, "right": (right, right - bent)}
@@ -16500,6 +16542,7 @@ BY_NAME = "apps", "apps-menus", "apps-widgets", "apps-widgets-more", "apps-glass
 STEPS = [
     group("start"),
     ("first-run", "a clean install opens the welcome with three themes, the light one in the middle on a light phone, then the Home with its widgets", first_run),
+    ("welcome-panes", "the card of the dark theme in the welcome has the panes of the Home in the dark theme, and no other", welcome_panes),
     ("first-run-home", "until it is closed the welcome is in every Home that Android opens, and after that in none", first_run_home),
     ("first-run-ask", "with another Home the welcome asks Android, and after two no's opens its page of the Home apps; Non ora and Back leave it for later", asked_home),
     # Here because there is room for it: it has nothing to do with the first start.

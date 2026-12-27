@@ -23,6 +23,18 @@ const val INSET = 16f
  */
 fun Base.inset(framed: Boolean): Float = if (framed && (ground == Ground.Auto || ground == Ground.None)) INSET else 0f
 
+/** The curve of every pane, which a widget has when its file says none. */
+private val EVERY = Base().radius
+
+/**
+ * How round the corners of a widget are where it is so [wide], in dp: as its file says; but one that leaves them as round as
+ * every other pane has no more than a quarter of its width. So one cell wide it is as round as the torch beside it, which says
+ * 20 in its file, and as one of another app (`guestRound`), and not a barrel; a strip, and whatever is two cells wide or more,
+ * as every pane, and the cover of what plays stays parallel to its own. One with a curve chosen in the editor, 60 too, keeps
+ * it. Whatever follows the edge of a widget reads it here, with the cells it has: never at a frame.
+ */
+fun Base.roundIn(wide: Float): Float = if (radius == EVERY) min(radius, wide / 4) else radius
+
 /**
  * How a widget of myGlass stands where it is on the Home: what it has under it, and the colours it is drawn in. With
  * nothing said, it is as its file wants it.

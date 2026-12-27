@@ -294,6 +294,23 @@ class AgendaLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
     }
 
     /**
+     * Where it is said that the calendar may not be read, as what plays says it without a song: the sign of a calendar in the place
+     * of today, [SIGN] large and [SIGN_IN] out of its corner, and the name of the widget with what to do under it, from the left,
+     * the last line resting [TAIL] over the bottom; in a line beside the sign, in the middle of it. From where across they are
+     * written, how many lines what to do has room for, and where the name rests over so many of them.
+     */
+    val refusedFrom: Float get() = if (form == Form.Strip) SIGN - SIGN_IN + IN * letters else 0f
+    val refusedLines: Int get() {
+        val under = high - (TAIL + TITLE_BASE) * letters - if (form == Form.Strip) 0f else SIGN - SIGN_IN + 8f
+        return (((under - STEP * letters) / (LINE * letters)).toInt() + 1).coerceIn(0, 4)
+    }
+
+    fun refusedFirst(lines: Int): Float {
+        val tall = (TITLE_BASE + if (lines == 0) 0f else STEP + LINE * (lines - 1)) * letters
+        return TITLE_BASE * letters + if (form == Form.Strip) (high - tall - TAIL * letters) / 2 else high - TAIL * letters - tall
+    }
+
+    /**
      * What of the wallpaper is behind what is written, whatever there is in the calendar: all of the part where there is
      * something to read; behind today in its own colour; and behind the lines of the calendars, which take a colour that stands
      * out from that ([behind]). None of it is a matter of what is in the calendar.
@@ -344,6 +361,13 @@ class AgendaLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
         const val NUMBER = 60f
         const val NUMBER_GAP = 16f
         const val STRIP_NUMBER = 44f
+
+        /** The sign of a calendar where it may not be read is so large, and begins so far in from its square, more or less: it goes out by that. */
+        const val SIGN = 40f
+        const val SIGN_IN = 4f
+
+        /** What goes under the line that a word rests on. */
+        const val TAIL = 3.6f
 
         /** How high the digits are of how large they are written, and how wide two of them, more or less. */
         private const val DIGITS_HIGH = 0.74f

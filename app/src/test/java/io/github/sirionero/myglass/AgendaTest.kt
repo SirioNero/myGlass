@@ -11,6 +11,9 @@ import io.github.sirionero.myglass.events.Said
 import io.github.sirionero.myglass.events.Words
 import io.github.sirionero.myglass.events.nextChange
 import io.github.sirionero.myglass.events.startOf
+import io.github.sirionero.myglass.playing.Art
+import io.github.sirionero.myglass.playing.Keys
+import io.github.sirionero.myglass.playing.PlayingLayout
 import io.github.sirionero.myglass.widget.AGENDA_MOST
 import io.github.sirionero.myglass.widget.Agenda
 import io.github.sirionero.myglass.widget.AgendaLayout
@@ -219,6 +222,38 @@ class AgendaTest {
         // Larger letters: what is two cells wide with them has today over what comes.
         assertEquals(Form.Narrow, AgendaLayout(235f, 183f, letters = 1.3f).form)
         assertEquals(Form.Wide, AgendaLayout(235f, 183f).form)
+    }
+
+    /** «Android non lo permette ancora» is said as what plays says it, and the wide one wrote it at the top of the column of the events. */
+    @Test
+    fun `where the calendar may not be read it is said under the sign as what plays says it, and in a line beside it`() {
+        for (letters in listOf(1f, 215f / 183f, 1.3f)) for ((wide, high) in listOf(329f to 183f, 142f to 183f, 329f to 397f, 235f to 183f)) {
+            val agenda = AgendaLayout(wide, high, letters)
+            val playing = PlayingLayout(wide, high, letters)
+            val size = "$wide × $high at $letters"
+            assertTrue(size, agenda.form == Form.Wide || agenda.form == Form.Narrow)
+            assertEquals(size, 0f, agenda.refusedFrom, 0f)
+            assertTrue(size, agenda.refusedLines >= 1)
+            // The last line rests as far over the bottom as in what plays without a song, whatever lines what to do takes.
+            for (lines in 0..agenda.refusedLines) {
+                val last = agenda.refusedFirst(lines) + if (lines == 0) 0f else (AgendaLayout.STEP + AgendaLayout.LINE * (lines - 1)) * letters
+                val said = playing.write(Art.Note, Keys.None, label = false, { 1 }, { minOf(it, lines) })
+                val end = if (said.unders == 0) said.title else said.under + PlayingLayout.LINE * (said.unders - 1) * letters
+                assertEquals("$size, $lines lines", end, last, 0.01f)
+            }
+        }
+        // In a line beside the sign, also where the number of today would be on the left, and in the middle of it.
+        for ((wide, high) in listOf(329f to 69f, 142f to 69f)) {
+            val strip = AgendaLayout(wide, high)
+            assertEquals(Form.Strip, strip.form)
+            assertEquals(AgendaLayout.SIGN - AgendaLayout.SIGN_IN + AgendaLayout.IN, strip.refusedFrom, 0f)
+            for (lines in 0..strip.refusedLines) {
+                val top = strip.refusedFirst(lines) - AgendaLayout.TITLE_BASE
+                val bottom = strip.refusedFirst(lines) + (if (lines == 0) 0f else AgendaLayout.STEP + AgendaLayout.LINE * (lines - 1)) + AgendaLayout.TAIL
+                assertEquals("$wide × $high, $lines lines", high / 2, (top + bottom) / 2, 0.01f)
+            }
+        }
+        assertEquals("in 4×1 two lines of what to do, if all of it has room in them", 2, AgendaLayout(329f, 69f).refusedLines)
     }
 
     @Test

@@ -37,6 +37,9 @@ import io.github.sirionero.myglass.ui.DisplayFont
 import io.github.sirionero.myglass.ui.TextFont
 import io.github.sirionero.myglass.ui.Theme
 import io.github.sirionero.myglass.ui.laidOver
+import io.github.sirionero.myglass.widget.AgendaLayout.Companion.SIGN
+import io.github.sirionero.myglass.widget.AgendaLayout.Companion.SIGN_IN
+import io.github.sirionero.myglass.widget.AgendaLayout.Companion.TAIL
 import java.text.BreakIterator
 import java.time.LocalDate
 import java.time.format.TextStyle as DayStyle
@@ -130,13 +133,6 @@ private fun Event.stroke(ground: Int, none: Int): Int {
 private val CALENDAR by lazy { PathParser().parsePathString(Mark.Calendar.path).toPath() }
 private val SIGN_LINE = 2.dp
 
-/** That sign is so large, and begins so far in from its square, more or less: it goes out by that. */
-private const val SIGN = 40f
-private const val SIGN_IN = 4f
-
-/** What goes under the line that a word rests on. */
-private const val TAIL = 3.6f
-
 /** Writes on a canvas, in dp from the top left corner of the part, as large as it is written there ([letters]). */
 private class Pen(private val scope: DrawScope, private val measurer: TextMeasurer, private val letters: Float) {
     /** Laid out in as many [lines] as it needs and has, no wider than [wide]; what is left over ends with dots, or is [overflow]. */
@@ -183,6 +179,10 @@ private class Pen(private val scope: DrawScope, private val measurer: TextMeasur
         }
         return upTo(kept)
     }
+
+    /** Laid out in [lines] at the most, all of it, or null where it would end with dots. */
+    fun uncut(text: String, large: Float, weight: Int, wide: Float, lines: Int): TextLayoutResult? =
+        lay(text, large, weight, wide, lines).takeIf { it.layoutInput.text.text == text && !it.isLineEllipsized(it.lineCount - 1) }
 
     /** A number of today, in the thin letters of large numbers. */
     fun number(text: String, large: Float): TextLayoutResult = with(scope) {
@@ -242,8 +242,9 @@ internal fun DrawScope.drawAgenda(agenda: Agenda?, today: LocalDate, laid: Agend
 }
 
 /**
- * Where it isn't allowed: the sign of a calendar in the place of today, the name of the widget, and what to do. In a widget as
- * narrow as two cells the words rest at the bottom, under the sign; elsewhere they are beside it.
+ * Where it isn't allowed: the sign of a calendar in the place of today, the name of the widget, and what to do, as what plays
+ * says it. The words rest at the bottom, under the sign; in a line they are beside it, and what to do only if all of it has room
+ * there: cut, it says nothing. Where they are, [AgendaLayout.refusedFrom] says.
  */
 private fun DrawScope.drawRefused(layout: AgendaLayout, inks: AgendaInks, words: AgendaWords, pen: Pen) {
     val l = layout.letters
@@ -261,23 +262,17 @@ private fun DrawScope.drawRefused(layout: AgendaLayout, inks: AgendaInks, words:
         drawPath(CALENDAR, inks.ink, 1f, Stroke(SIGN_LINE.toPx() / times, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
     if (layout.form == AgendaLayout.Form.Day) return
-    val from = when {
-        layout.form == AgendaLayout.Form.Narrow -> 0f
-        layout.numbered -> layout.left
-        else -> SIGN - SIGN_IN + AgendaLayout.IN * l
-    }
+    val from = layout.refusedFrom
     val wide = layout.wide - from
     // Below the first line there is room for so many of what to do.
-    val under = layout.high - TAIL * l - AgendaLayout.TITLE_BASE * l - if (layout.form == AgendaLayout.Form.Narrow) SIGN - SIGN_IN + 8f else 0f
-    val most = ((under - AgendaLayout.STEP * l) / (AgendaLayout.LINE * l)).toInt() + 1
+    val most = layout.refusedLines
     val title = pen.lay(words.name, AgendaLayout.TITLE, 600, wide, step = AgendaLayout.STEP)
-    val told = if (most < 1) null else pen.lay(words.refused, AgendaLayout.SMALL, 500, wide, most.coerceAtMost(4))
-    val tall = AgendaLayout.TITLE_BASE * l + (told?.let { AgendaLayout.STEP * l + AgendaLayout.LINE * l * (it.lineCount - 1) } ?: 0f)
-    val first = when (layout.form) {
-        AgendaLayout.Form.Narrow -> layout.high - TAIL * l - tall + AgendaLayout.TITLE_BASE * l
-        AgendaLayout.Form.Strip -> (layout.high - tall - TAIL * l) / 2 + AgendaLayout.TITLE_BASE * l
-        else -> AgendaLayout.TITLE_BASE * l
+    val told = when {
+        most < 1 -> null
+        layout.form == AgendaLayout.Form.Strip -> pen.uncut(words.refused, AgendaLayout.SMALL, 500, wide, most)
+        else -> pen.lay(words.refused, AgendaLayout.SMALL, 500, wide, most)
     }
+    val first = layout.refusedFirst(told?.lineCount ?: 0)
     pen.put(title, from, first, inks.ink)
     told?.let { pen.put(it, from, first + AgendaLayout.STEP * l, inks.ink) }
 }
