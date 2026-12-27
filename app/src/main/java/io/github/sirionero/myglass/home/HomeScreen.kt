@@ -137,11 +137,16 @@ import io.github.sirionero.myglass.ui.finger
 import io.github.sirionero.myglass.ui.pillWide
 import io.github.sirionero.myglass.ui.press
 import io.github.sirionero.myglass.ui.rememberPush
+import io.github.sirionero.myglass.widget.Agenda
+import io.github.sirionero.myglass.widget.AllowCalendar
 import io.github.sirionero.myglass.widget.Live
 import io.github.sirionero.myglass.widget.Stand
 import io.github.sirionero.myglass.widget.WIDGET_ICON
 import io.github.sirionero.myglass.widget.WidgetView
+import io.github.sirionero.myglass.widget.agenda
+import io.github.sirionero.myglass.widget.agendaTold
 import io.github.sirionero.myglass.widget.playing
+import io.github.sirionero.myglass.widget.rememberAgenda
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
@@ -408,6 +413,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
             state.filing != null -> state.filing = null
             state.leaving != null -> state.leaving = null
             state.allowing -> state.allowing = false
+            state.dating -> state.dating = false
             state.over(settings) != null -> {
                 state.screen = null
                 store.welcomed()
@@ -485,6 +491,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
     state.filing?.let { menu -> FilingMenu(menu, state, hands, looks, byKey, screen) }
     state.leaving?.let { (tile, from) -> looks[tile.id]?.let { look -> LeavingFolder(look, { hands.takeAway(tile, from) }) { state.leaving = null } } }
     if (state.allowing) Allow { state.allowing = false }
+    if (state.dating) AllowCalendar { state.dating = false }
     if (hosts) GuestsOnScreen()
 }
 
@@ -743,8 +750,9 @@ internal fun TileBox(
     if (!inside) Count.tile()
     val now by rememberUpdatedState(tile)
     val spot = remember { Placed() }
-    // Of what plays, if it is a widget that shows it.
+    // Of what plays, if it is a widget that shows it; and of the events.
     val sight = if (tile.widget?.playing()?.isNotEmpty() == true) rememberSight() else null
+    val calendar = if (tile.widget?.agenda()?.isNotEmpty() == true) rememberAgenda() else null
     val touch = remember(hands, from, sight) { hands.on({ now }, from, sight) { if (inside) spot.whole else spot.bounds } }
     val push = rememberPush(if (tile.widget != null) Motion.WIDGET_GIVES else Motion.ICON_GIVES)
     val label = look?.said ?: entry?.said ?: tile.widget?.label(language).orEmpty()
@@ -766,9 +774,11 @@ internal fun TileBox(
     val glide = rememberGlide(tile.id, cells, hands.frame, framed)
     val sizes = if (tile.widget != null) sizeActions(tile, hands.frame) else null
     val said = if (tile.widget != null) stringResource(R.string.size_said, tile.w, tile.h) else ""
-    val told = sight?.told({ hands.press(it, sight) }) { hands.open(sight) }
-    // Whether what plays is all that it shows.
-    val only = sight != null && tile.widget?.parts?.size == 1
+    val told = sight?.told({ hands.press(it, sight) }) { hands.open(sight) } ?: tile.widget?.let { spec ->
+        calendar?.let { shows -> agendaTold(spec, shows, { hands.room(now, spec, size) }, { hands.stand(now, spec) }, hands::open) { state.dating = true } }
+    }
+    // Whether what plays, or the events, are all that it shows.
+    val only = (sight != null || calendar != null) && tile.widget?.parts?.size == 1
     // What is under its icon when an app is held over it, or what its icon is by then, if it is a folder.
     val slab = remember(hands, tile.id) { hands.slab(tile.id) }
     val away = remember(hands, tile.id) { derivedStateOf { hands.unfold.folder == tile.id } }
@@ -813,7 +823,7 @@ internal fun TileBox(
             },
     ) {
         // The names of the dock are on its glass, as those in a folder are on the glass of that.
-        TileLook(tile, entry, look, size, iconSize, names, state, live, icon, onGlass = inside || from == Origin.Dock, seen, framed, sight)
+        TileLook(tile, entry, look, size, iconSize, names, state, live, icon, onGlass = inside || from == Origin.Dock, seen, framed, sight, calendar)
         if (arc != null && !framed) Arc(tile.round, arc)
         // One in the frame has a dot of it where the button is on the others.
         if (state.editing && !framed) {
@@ -846,6 +856,7 @@ private fun TileLook(
     seen: (() -> Float)? = null,
     framed: Boolean = false,
     sight: Sight? = null,
+    calendar: State<Agenda?>? = null,
 ) {
     val spec = tile.widget
     when {
@@ -860,7 +871,8 @@ private fun TileLook(
             }
             val place = Modifier.size(size).padding(WIDGET_ROOM)
             Spacer(place.graphicsLayer { }.thread(tile.round, state.editing && !framed && stand?.paned(spec.base) == false))
-            WidgetView(spec, live, place.then(coming), stand ?: Stand.before(spec.base, tile.panel), playing = sight ?: rememberSight())
+            val agenda = calendar ?: if (spec.agenda().isNotEmpty()) rememberAgenda() else null
+            WidgetView(spec, live, place.then(coming), stand ?: Stand.before(spec.base, tile.panel), playing = sight ?: rememberSight(), agenda = agenda)
         }
         tile.guest != null -> GuestLook(tile.guest, Modifier.size(size).padding(WIDGET_ROOM))
         entry != null || look != null -> {

@@ -175,6 +175,9 @@ class HomeState {
 
     /** A widget shows what plays, and nobody has let myGlass know that: the user is asked. */
     var allowing by mutableStateOf(false)
+
+    /** A widget shows the events, and nobody has let myGlass read the calendar: the user is asked. */
+    var dating by mutableStateOf(false)
     var carried by mutableStateOf<Carried?>(null)
 
     /**
@@ -273,6 +276,7 @@ class HomeState {
         filing = null
         leaving = null
         allowing = false
+        dating = false
         carried = null
         screen = null
         unframe()
