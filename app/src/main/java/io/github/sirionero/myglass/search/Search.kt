@@ -389,14 +389,15 @@ class Search private constructor(private val context: Context) {
 
     /**
      * The events that are [wanted], each as it is said now: the first is a card. Under a day that was typed and has none, what says
-     * so.
+     * so; but not where the calendar could not be read, which says nothing of that day.
      */
     private suspend fun planned(wanted: Wanted): Section<Found> {
         val now = System.currentTimeMillis()
         val zone = ZoneId.systemDefault()
         val day = dayAsked(wanted.typed, LocalDate.ofInstant(Instant.ofEpochMilli(now), zone))
-        val found = events.now().find(wanted, now, zone, MOST)
-        if (found.isEmpty()) return Section(Group.Events, listOfNotNull(day?.let { Found.Free(it) }))
+        val diary = events.now()
+        val found = diary.find(wanted, now, zone, MOST)
+        if (found.isEmpty()) return Section(Group.Events, listOfNotNull(day?.takeIf { diary.read }?.let { Found.Free(it) }))
         return Section(Group.Events, found.mapIndexed { at, one -> Found.Event(one.event, one.event.said(now, zone), one.event.ahead(now, zone), day, one.byPlace, card = at == 0) })
     }
 

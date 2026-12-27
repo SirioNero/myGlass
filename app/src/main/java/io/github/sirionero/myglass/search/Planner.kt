@@ -17,10 +17,11 @@ private const val SETTLES = 1_000L
 /**
  * The events of the search, as the contacts are: read when somebody begins to type and the source is on, kept in the memory for
  * the letters after that, never on disk, and let go a minute after the search ([Memory]). While they are kept, what changes in the
- * calendar is read again, and then whoever typed is told ([changed]), so that what is shown is what is there.
+ * calendar is read again, and whoever typed is told ([changed]) where that is not what was given: so that what is shown is what is
+ * there, and the rest stays as it is.
  *
- * [read] reads them from [from] to [to] (null when that can't be done), and [changes] says when the calendar changes. As long as
- * the source is off neither is ever called, not even when myGlass starts.
+ * [read] reads them from [from] to [to] (null when that can't be done: then the diary is one that was not read, [Diary.read]), and
+ * [changes] says when the calendar changes. As long as the source is off neither is ever called, not even when myGlass starts.
  */
 internal class Planner(
     private val scope: CoroutineScope,
@@ -31,9 +32,13 @@ internal class Planner(
 ) : Memory {
     private val shelf = Shelf(scope, { Any() }, Diary(emptyList())) {
         val now = clock()
-        Diary(read(now - YEAR, now + YEAR).orEmpty())
+        read(now - YEAR, now + YEAR)?.let { Diary(it) } ?: Diary(emptyList(), read = false)
     }
     private var watching: Job? = null
+
+    /** What whoever typed was given the last time: a change of the calendar that leaves it as it was is told to nobody. */
+    @Volatile
+    private var given: Diary? = null
 
     override val there: Boolean get() = shelf.there
 
@@ -53,7 +58,7 @@ internal class Planner(
     }
 
     /** The events, as soon as they are read. */
-    suspend fun now(): Diary = shelf.now()
+    suspend fun now(): Diary = shelf.now().also { given = it }
 
     @Synchronized
     private fun watch() {
@@ -61,8 +66,9 @@ internal class Planner(
         watching = scope.launch {
             changes().collect {
                 delay(SETTLES)
-                shelf.fresh()
-                changed()
+                // Android says so of any of its writes, also of a reminder that rings or of the colour of a calendar. Each time all
+                // the slow sources would be asked again, and one that is late that time would go under all the rest.
+                if (!shelf.fresh().sameAs(given)) changed()
             }
         }
     }
@@ -71,5 +77,6 @@ internal class Planner(
     private fun unwatch() {
         watching?.cancel()
         watching = null
+        given = null
     }
 }

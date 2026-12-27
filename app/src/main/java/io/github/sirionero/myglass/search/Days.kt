@@ -60,9 +60,15 @@ fun When.day(today: LocalDate): LocalDate? = when (this) {
     is When.On -> today.with(TemporalAdjusters.nextOrSame(day))
 }
 
-/** The events as they were read for the search, from a year ago to a year ahead, with what each is found by: its title and its place. */
-class Diary(val events: List<Event>) {
+/**
+ * The events as they were read for the search, from a year ago to a year ahead, with what each is found by: its title and its place.
+ * Of a calendar that could not be [read] nothing is known, which is not that nothing is planned: a day typed then says nothing.
+ */
+class Diary(val events: List<Event>, val read: Boolean = true) {
     internal val named: List<Named<Event>> = events.map { Named(it, it.title.orEmpty(), listOfNotNull(it.place)) }
+
+    /** Whether it says what [other] says: read as that was, or not, with the same events, each as it was. */
+    fun sameAs(other: Diary?): Boolean = other != null && read == other.read && events == other.events
 }
 
 /** An [event] that was found, and whether it was [byPlace] alone: then its row says that place too. */

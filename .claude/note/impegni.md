@@ -43,8 +43,9 @@
   cominciato «Fino a domenica 27» se l'ultimo giorno è entro sei, se no tutto il tratto; uno che finisce il giorno dopo
   «31 dicembre, dalle 22:00». Ore come il telefono, 24 o 12 («4:30 – 5:15 PM»).
 - I testi sono in `values/` e `values-it/` (`events_*`) come a metà frase, «oggi», «fino alle %1$s»: dove una frase comincia
-  la prima lettera diventa maiuscola (`first`). I nomi di giorni e mesi sono nella lingua di quei testi, italiano dove sono
-  italiani e se no inglese (`eventWords` in `Calendar.kt`), mai mescolati. Letto ad alta voce le ore sono «dalle 20:30 alle
+  la prima lettera diventa maiuscola (`first`). I nomi di giorni e mesi sono nella lingua di quei testi, che lo dice il loro
+  file (`events_language`, letto da `eventWords` in `Calendar.kt`), mai mescolati: non la prima lingua del telefono, che con
+  tedesco e poi italiano è il tedesco mentre Android dà i testi di `values-it` («Domani · Monday 28 December»). Letto ad alta voce le ore sono «dalle 20:30 alle
   23:00» (`spoken`). Di uno che si ripete il luogo comincia con «Ogni settimana · » (`place`).
 - La linea accanto a un impegno ha il colore del suo calendario (`DISPLAY_COLOR`), passato da `standingOut` contro il fondo
   su cui si legge, 3:1 (`line`): si calcola quando arrivano, mai disegnando. Nella ricerca è il più forte che può avere,
@@ -58,13 +59,17 @@
 - `Group.Events`, titolo «Impegni», tra le persone e la casa; in `slow`, da due lettere. Lo tiene `Planner.kt` (una
   `Memory` come i contatti): si legge quando qualcuno scrive e la fonte è accesa, da un anno fa a un anno avanti, e se ne va
   un minuto dopo la ricerca. Mentre lo tiene ascolta il calendario: un secondo dopo un cambio rilegge, e chi ha i risultati
-  sullo schermo li rifà (`ready`). **Spenta, o senza permesso, del calendario non si chiede niente, nemmeno all'avvio**
+  sullo schermo li rifà (`ready`), solo se quello che ha letto non è quello che aveva dato (`Diary.sameAs`): Android avvisa
+  per ogni sua scrittura, anche per un promemoria che suona o il colore di un calendario, e ogni volta ripartirebbero tutte
+  le fonti lente, con quella che tarda in fondo. **Spenta, o senza permesso, del calendario non si chiede niente, nemmeno all'avvio**
   (`SearchEventsTest`).
 - Si trovano per le parole del titolo e del luogo (`Diary.find` in `Days.kt`, puro, con le regole di `Names.kt` e
   `Find.kt`), mai per la descrizione né per gli invitati, che non si leggono nemmeno. Solo alcune parole chiedono un tempo
   (`whenIn`, scritte intere, in italiano o in inglese): «impegni», «agenda», «appuntamenti» danno i prossimi, ognuno col suo
   giorno; «oggi», «domani», «dopodomani» e i giorni della settimana quelli di quel giorno, sotto il suo nome («Domani ·
-  giovedì 24 dicembre») e senza ripeterlo; un giorno vuoto dice «Niente in programma». A chi le scrive con la fonte spenta
+  giovedì 24 dicembre») e senza ripeterlo; un giorno vuoto dice «Niente in programma», ma solo se il calendario si è letto:
+  di uno che non si legge (un errore, un cursore che non c'è) non si sa niente, e la sezione non c'è, come a fonte spenta
+  (`Diary.read`). A chi le scrive con la fonte spenta
   si propongono per primi gli impegni (`offers`); se no vengono dopo le altre proposte. Per un giorno non si cercano app da
   scaricare, come per un conto (`dayAsked` in `Search.slow`): «domani» trovava «Domain Blocker», sotto la scheda o, con gli
   impegni spenti, come prima riga, quella di Vai. Per «impegni», «agenda», «appuntamenti» sì: lì un'app di calendari può servire.
