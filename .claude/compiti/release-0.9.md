@@ -67,7 +67,10 @@ Il disegno delle righe e della scelta è in `design-0.9.md`, coi bozzetti sul ra
 - La riga dice sempre il giorno e l'ora che ha capito, col nome del giorno: chi intendeva un altro lo vede prima di toccare.
 - «Nuovo impegno» non compare quando quello che è scritto è tutto il nome di qualcosa di trovato (un'app, una canzone, un contatto): «Saturday in the
   Park» è una canzone.
-- La porta di Plancia sa dire «forse scritta» (`sent`: la casa non ha risposto in tempo): nel disegno manca, e si disegna prima di fare la riga.
+- La porta di Plancia sa dire «forse scritta» (`sent`: la casa non ha risposto in tempo): disegnata, con tutte le altre risposte, in `design-0.9.md`.
+- La porta è riletta (27 dicembre): si può unire dopo una correzione che capita solo con Home Assistant 2023.11 (una nota scritta tornava `no_answer`, e il
+  tocco dopo la riscriveva). myGlass tiene anche da sé, per un minuto e in memoria, la riga appena mandata a quell'elenco, e non la rimanda; e tornando da
+  Plancia chiede di nuovo `hello`, se no l'interruttore appena acceso si vede dieci minuti dopo.
 
 ## Da vedere anche per la 0.9
 

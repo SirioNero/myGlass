@@ -1,6 +1,6 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 27 dicembre 2026, 21:30 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
+Riscritto il 27 dicembre 2026, 22:05 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
 fino alla 0.7 è in questo file a e151306c).
 
 ## Da dove si riparte
@@ -33,12 +33,19 @@ uno a uno, finiti e riletti, in quest'ordine: finish-0.8, live-look, welcome, no
 tre `polish-…`. Il coordinatore ha già riletto tutta l'app di `finish-0.8`, `live-look`, `welcome`, `now-playing`, `agenda-widget` e `polish-search`, e di `polish-apps`
 tutto fino a b635b7f3; di `dots`, `search-players` e `agenda` chi ascolta, cosa si tiene, cosa esce e le schede: fin lì vanno bene.
 
-**`try/v0.8.0-next` è la prova dell'unione** (f8a0f10b): `main` più tutti gli undici rami, `feature/last-app`, `feature/last-checks` e `docs/readme-0.8` fin dove sono arrivati, coi conflitti risolti; compila e i suoi test
-sono verdi (692800de nel banco, 1320 test). Le scelte fatte nelle unioni: la mezza giornata che Aspetto mostra vale solo in Aspetto, il benvenuto ha quella del telefono; l'accento di un tema acceso dalla foto vince su
-quello girato (`home/Stands.kt`); una cosa della Home dice le notifiche o cosa suona, mai tutte e due; nell'app amica il lettore da cui si cerca è `Records` e quello che suona è `Player`; `notices_label` nomina messaggi,
-pallini, cosa suona; il PIN dello spazio privato si scrive coi tasti di una tastiera (`write_pin`), come in `main`; quello che sta fra le righe della ricerca lo conta `arrivals` (`Groups.kt`), non il `rowKeys` di
-`feature/polish-search`, che faceva lo stesso per le sole proposte. Quando un ramo va avanti si unisce ancora lì. **Di `feature/welcome` c'è quello che arriva fino a f5a95dd2**: dopo c'è una prova da togliere (a937f695), e
-un difetto che si sta cercando: aperto con Laguna in uso, la scheda di mezzo non si vede.
+**`try/v0.8.0-next` è l'unione** (e8b60474): `main` più tutti gli undici rami, `feature/last-app`, `feature/last-checks`, `docs/readme-0.8`, `feature/last-page` e `feature/last-search` fin dove sono arrivati, coi conflitti
+risolti; compila e i suoi test sono verdi (010716c0 nel banco, 1322 test). Le scelte fatte nelle unioni: la mezza giornata che Aspetto mostra vale solo in Aspetto, il benvenuto ha quella del telefono; l'accento di un tema acceso
+dalla foto vince su quello girato (`home/Stands.kt`); una cosa della Home dice le notifiche o cosa suona, mai tutte e due; nell'app amica il lettore da cui si cerca è `Records` e quello che suona è `Player`; `notices_label` nomina
+messaggi, pallini, cosa suona; il PIN dello spazio privato si scrive coi tasti di una tastiera (`write_pin`), come in `main`; quello che sta fra le righe della ricerca lo conta `arrivals` (`Groups.kt`), non il `rowKeys` di
+`feature/polish-search`, che faceva lo stesso per le sole proposte; nel controllo `space-pin-letters` ci sono le correzioni di due rami insieme, e il nome che la riga dell'orologio ha davvero («Orologio privato»). Quando un ramo va
+avanti si unisce ancora lì (`.claude/note/prove.md`: 52 gruppi, e 11 solo per nome).
+
+**Chi ha finito** (sviluppo): in riproduzione, aspetto dal vivo, impegni nella ricerca. «In riproduzione» è riletto e guardato, e i suoi ritocchi sono in corso (la canzone senza copertina, gli angoli delle copertine piccole, la domanda
+che perde i tasti coi caratteri grandi, il permesso che riaccendeva la ricerca nelle notifiche). Gli altri si leggono quando finiscono. La scheda di Laguna che nel benvenuto non si vedeva: arrivava dopo cinque secondi, perché
+le sue icone di vetro si fanno insieme a quelle della Home; corretto in `feature/welcome`.
+
+**Da cucire nell'unione quando arrivano**: `ui/Ask.kt` lo toccano i ritocchi di «In riproduzione» (il testo che scorre sopra i tasti) e `feature/last-home` (il tasto pieno sopra, quando i due sono in colonna): le due cose insieme. Un
+permesso dato per una cosa non ne riaccende un'altra che sullo schermo risultava spenta: vale per il widget, e uguale per i pallini.
 
 **I pezzi insieme**: tre lettori hanno letto l'unione come un'app sola (niente che blocca), e `feature/last-app` ha corretto le cuciture; `feature/last-checks` finisce i controlli. Tre occhi hanno guardato i pezzi nuovi
 uno accanto all'altro (la Home; la ricerca e l'elenco; chi lo usa la prima volta). **L'ultimo giro**, dalle 21:18, corregge quello che hanno trovato, in quattro rami nati dall'unione, ognuno riletto da un revisore e dal
@@ -54,8 +61,9 @@ lo stesso che c'è già, del 26 dicembre: si richiede un'ultima volta prima dell
 
 L'utente, il 27 dicembre alle 19:12 UTC: quello che scrive diventa una nota o un impegno. Il piano e la strada consigliata (le note in Home Assistant con Plancia, gli
 impegni nell'app calendario) sono in `compiti/release-0.9.md`; il disegno, fatto, in `compiti/design-0.9.md` (mandato all'utente alle 20:46 UTC: quello che ne dice vale più di quello che c'è scritto). Le fondamenta:
-la porta di Plancia che scrive è pronta (`claude/myglass-note` in quel repository, da unire dall'utente; il patto in `docs/notes-pact` qui, con lo stato «forse scritta» che il disegno non ha ancora); il giorno e l'ora
-scritti a parole (`feature/written-dates`) sono quasi finiti. Le righe nella ricerca si cominciano quando l'ultimo giro della 0.8.0 è unito.
+la porta di Plancia che scrive (`claude/myglass-note` in quel repository, da unire dall'utente; il patto in `docs/notes-pact` qui) è riletta: si può unire dopo una correzione rara, in corso; il giorno e l'ora scritti a parole
+(`feature/written-dates`, 576 frasi provate) sono finiti e li si sta rileggendo; il direttore artistico disegna gli stati che mancano a una nota («forse scritta» e gli altri). Le righe nella ricerca si cominciano quando l'ultimo giro
+della 0.8.0 è unito, da un ramo `try/v0.9.0-next` = l'unione della 0.8.0 più quei due.
 
 ## Come si lavora
 
