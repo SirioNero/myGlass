@@ -42,6 +42,16 @@
     chiede niente.
   - Sulla lastra arrivata le parti si impaginano 16 dp più dentro per lato: lo dice solo `Base.inset`, per chi disegna
     (`WidgetView`), per i tocchi (`Hands.part`, l'editor) e per `inset` in `.github/preview-release.py`.
+  - Gli angoli sono quelli del file (`radius`); ma uno che lascia quelli di ogni lastra (30, quello che una base ha quando
+    non dice niente) ne ha al più un quarto della sua larghezza, della sola larghezza (`Base.roundIn` in `widget/Stand.kt`,
+    pura, con test in `SizeFrameTest`). Largo una cella ha 20, come la Torcia accanto, che lo dice nel suo file, e come un
+    widget di un'altra app (`guestRound`): con 30 il giorno dell'Agenda sembrava una botte. Una striscia, e ogni widget largo
+    due celle o più, ha 30, e la copertina di «In riproduzione» resta parallela alla sua lastra. Una curva scelta nell'editor,
+    anche 60, resta. Lo leggono tutti quelli che seguono il bordo: la lastra (`round` di `WidgetView`), il filo e l'arco della
+    Home in modifica, la cornice delle misure e il buco nel menu (`Tile.roundIn`), il disegno della Home (Aspetto e
+    benvenuto), la pagina Widget e l'editor, ognuno con le celle che il widget ha: mai a ogni fotogramma. Nella Preview i
+    punti della cornice e gli archi si cercano con la stessa regola (`along` in `.github/preview-release.py`). Nell'editor il
+    cursore degli angoli a 30 esatti è come non averlo toccato: un widget di una cella lì si disegna con 20.
   - L'accento di un widget della Home è quello del tema, o quello che la Home ha di suo: preso dalla sua foto, se così è
     scelto (`Theme.litBy`, `sfondo-e-velo.md`), o quello di una Home girata (`turnedAccent`).
   - Le scritte nell'accento restano nell'accento se arrivano tutte a 4.5:1 su quello che hanno dietro (lo sfondo, o il
@@ -58,11 +68,16 @@
     dello schermo. Un'icona di vetro e un vetro interno (`pane`) in un widget che ha una lastra sono piatti (`Base.tileOn` in
     `widget/WidgetView.kt`).
 - I widget di serie che la versione pubblicata aveva diversi restano nell'APK come dati (`assets/widgets/before/`, presi
-  dal tag della Release): una Home che ne ha una copia mai modificata prende il widget di adesso con lo stesso nome di
-  file (`renewed` in `widget/Stock.kt`, pura, con test); posto, celle e scelta della lastra restano, una copia modificata
-  non si tocca. L'interruttore è uno, `RENEWS` lì: con `false` succede solo quando "Togli il vetro" cade su una di
-  quelle copie. `before/` ne tiene una per nome: se un widget di serie cambia ancora dopo un'altra Release, quella di
-  mezzo va aggiunta lì con un altro nome, e `MyGlass.renewed` deve leggerle tutte.
+  dal tag della Release): una Home che ne ha una copia mai modificata prende il widget di adesso di quel file (`renewed` in
+  `widget/Stock.kt`, pura, con test); posto, celle e scelta della lastra restano, una copia modificata non si tocca.
+  L'interruttore è uno, `RENEWS` lì: con `false` succede solo quando "Togli il vetro" cade su una di quelle copie. `before/`
+  ne tiene ogni età: la prima col nome del suo file, quelle dopo col nome e la versione che le aveva (`3-date.0.7.0.json`,
+  `5-month.0.7.0.json`). Di quale file di adesso è ognuna lo dice `keptOf`, a `MyGlass.renewed` e a `StockTest`, che legge
+  le cartelle vere e una Home salvata dalla 0.7.0. Un widget di serie che cambia ancora dopo un'altra Release lascia lì così
+  quella di mezzo.
+  - L'etichetta di Oggi e di Mese sta in cima (`y` 0.03), sulla riga della copertina di «In riproduzione» e di oggi
+    dell'«Agenda»: da nudi le loro lettere cominciano a circa 9 dp dall'alto tutti e quattro. Sulla lastra no, ancora 7 dp più in
+    basso: vedi i difetti noti.
 - «In riproduzione» è una parte sola, `playing`, che si impagina da sé come un mese (`playing/`; il widget di serie è
   `10-playing.json`). `Playing.kt` (pura, con test) dice quale app si mostra, cosa fa un tocco e quali tasti rispondono;
   `PlayingLayout.kt` (pura, con test) dove sta ogni cosa, in dp; `Players.kt` è il solo che parla con Android; `Sight.kt` è quello
@@ -78,19 +93,31 @@
     dissolvenze si leggono dove si disegna (`Turning.turn`). Un widget con quella parte sola non segue l'ora. Si ascolta finché
     qualcuno guarda `Players.now`: con la Home fuori vista myGlass si stacca da tutto (`playing-still`).
   - Di copertine se ne tiene una, quadrata, grande quanto il posto più grande in cui si vede e al più 512 px (`coverSide`, `held`).
-    Resta mentre la Home non si vede, o al ritorno lampeggerebbe. Molte app dicono prima il titolo e poi la copertina: per la
-    canzone dopo della stessa app quella di prima resta al più sette decimi di secondo (`coverStays`).
+    Resta mentre la Home non si vede, o al ritorno lampeggerebbe. Molte app dicono prima il titolo e poi la copertina: per sette
+    decimi di secondo (`COVER_WAITS`; `awaiting` in `Playing.kt`, pura) una canzone senza la sua sta dove starebbe con lei, con quella
+    di prima se l'app è la stessa e se no con l'icona, o le scritte si sposterebbero quando arriva. Non dopo una canzone della
+    stessa app che non ne aveva: con un'app che non ne dà mai andrebbero e verrebbero a ogni canzone, e a ogni ritorno sulla Home.
   - Android dice cosa suona solo a chi ha l'accesso alle notifiche. È lo stesso della ricerca, e lì c'è perché questo widget non ne
     legge nessuna (`ricerca-messaggi.md`). Si chiede quando un widget così arriva sulla Home, dalla pagina Widget o dall'editor, e
     a un tocco quando manca (`HomeState.allowing`); mai da soli, e mai all'avvio.
   - Quando niente suona dice quale app è stata l'ultima (`getMediaKeyEventSessionPackageName`), e il suo tasto la fa ripartire come
     quello delle cuffie (`dispatchMediaKeyEvent`): nessuno dei due vuole un permesso in più. Se Android quell'app non la
     dice ci sono la nota e nessun tasto. Mette suono: lo fa solo un dito su quel tasto.
+  - Una copertina riempie il suo contorno (`Filled` in `Drawing.kt`), come le anteprime dei widget qui sotto: ritagliata, fino a 85 dp
+    di lato nell'emulatore aveva gli angoli a scalini. Pennello e contorno nascono una volta per copertina e per misura, non a ogni
+    fotogramma, o si rifarebbero di continuo mentre una si scioglie nell'altra e mentre un tasto cede.
   - Una canzone ha le tre forme del disegno, più la copertina sola dove non c'è posto per altro. Senza una canzone una copertina non
     c'è, e accanto al suo posto vuoto le scritte sarebbero lontane dall'icona: dove non è una striscia si impagina come la forma alta,
-    icona in un angolo, tasto nell'altro, scritte in basso. Con una canzone senza copertina no: arriva un momento dopo.
-  - La lastra e la tinta (`stands`) si decidono su tutto lo sfondo dove può scrivere, con una canzone e senza (`grounds`), non su
-    quello che suona adesso: a ogni canzone cambierebbero. L'etichetta col nome dell'app è una scritta nell'accento come le altre.
+    icona in un angolo, tasto nell'altro, scritte in basso. Una canzone senza copertina (`Keys.Bare`) tiene la sua forma: nella larga
+    le scritte cominciano accanto all'icona e arrivano in fondo, alle stesse altezze e sopra gli stessi tasti, nell'alta il tasto è a
+    metà dell'icona, e la striscia, la grande e la copertina sola non cambiano. Quello che lì non cambia posto non si scioglie in se
+    stesso (`Words.same`, `Lit.same`): a metà si vedrebbe meno.
+  - Il margine se lo tiene lei (`Base.playing` in `PlayingPart.kt`): 16 dp dentro una lastra, 8 dentro il riquadro dove non ce n'è, in
+    riga con le icone. Una lastra che arriva da sola sposta già le parti (`Base.inset`), un vetro che è del widget no, nemmeno quando
+    sopra una foto è fatto del velo della Home (`Stand.came` e `inset` zero): senza guardare tutti e due la copertina toccava il bordo.
+  - La lastra e la tinta (`stands`) si decidono su tutto lo sfondo dove può scrivere, con una canzone e senza (`grounds`), anche dove
+    di solito c'è la copertina, e non su quello che suona adesso: a ogni canzone cambierebbero. L'etichetta col nome dell'app è una
+    scritta nell'accento come le altre.
     Ha segni in più dopo quelli di tutte le parti (`MORE_MARKS`, `WidgetSpec.label`).
   - Un tasto prende 48 dp, anche un po' fuori dalla sua parte, ma non dentro un'altra che ha un tocco suo. Uno che l'app non dà resta
     al suo posto al 30% e non fa niente: non apre nemmeno l'app, che è quello che fa un tocco accanto ai tasti.
@@ -121,8 +148,10 @@
     impegno, col giorno accanto se non è oggi), giorno (una cella di larghezza: solo oggi, il numero grande quanto ci sta; dove
     il nome sopra lo lascerebbe più piccolo del doppio del nome, o il nome non ci sta, il numero è solo, `named`). Il numero è
     scritto un ventesimo della sua grandezza più a sinistra del resto (`numberX`): così il suo inchiostro sta in linea col nome
-    sopra, come nel disegno. Una riga letta da destra che non ci sta si impagina da destra, e i puntini sono a sinistra: da
-    sinistra Android ne spingeva fuori le prime lettere.
+    sopra, come nel disegno. Una riga che si legge da destra (`readFromTheRight`: la prima lettera che ha un verso) e non ci sta
+    la taglia myGlass, dopo il più lungo inizio che ci sta coi puntini, e niente ne resta nascosto (`Pen.lay`): coi puntini di
+    Compose perdeva la prima lettera (`agenda-long`). E ogni scritta va nel suo verso (`TextDirection.Content`): Compose le dà
+    quello dello schermo, e i puntini di un titolo arabo andavano dopo la sua prima parola.
     Righe di 37 dp ogni 48, la riga di un giorno 26, la linea 3×33 dp a 2 dalla cima della riga. Ci stanno le righe che stanno,
     con mezzo dp di tolleranza (`SPILLS`), e un giorno non è mai l'ultima. Senza lastra lettere, righe e passo sono più grandi di
     215/183, come nelle altre parti: un 4×2 nudo ha posto per tre impegni, o due e un giorno. Le misure dicono le stesse cose a
@@ -133,7 +162,11 @@
     quelli di tutte le parti e di «In riproduzione», `AGENDA_MARKS`). Si calcola una volta per colore e fondo, mai per fotogramma.
     Titoli, ore e giorni sono nella tinta del testo; oggi nel colore della parte, l'accento, come l'etichetta di «In riproduzione».
   - Senza permesso: il segno del calendario (lo stesso della ricerca, `Mark.Calendar`), «Agenda» e «Android non lo permette ancora:
-    tocca per chiederlo.». Si chiede quando il widget arriva sulla Home, dalla pagina Widget o dall'editor (`MainActivity.asks`), e
+    tocca per chiederlo.», detto come «In riproduzione» senza una canzone: il segno dove sta oggi, le parole da sinistra in fondo,
+    sotto il segno, con l'ultima riga alla stessa distanza dal fondo; in una striscia accanto al segno, a metà altezza, e la frase
+    solo se ci sta intera, se no «Agenda» da solo (TalkBack la dice sempre). Dove stanno lo dice `AgendaLayout` (`refusedFrom`,
+    `refusedLines`, `refusedFirst`), puro, e `AgendaTest` lo mette accanto a `PlayingLayout`. Si chiede quando il widget
+    arriva sulla Home, dalla pagina Widget o dall'editor (`MainActivity.asks`), e
     a un tocco (`HomeState.dating`, `AllowCalendar`): prima la nostra domanda, poi Android. Mai da soli, mai all'avvio. **Un sì vale
     anche per la ricerca** (`Search.calendarGiven`). Dopo due no Android non chiede più: allora si apre la sua pagina per myGlass.
     Quando lo toglie chiude myGlass, che riparte con la Home com'era (`agenda-taken-back`).

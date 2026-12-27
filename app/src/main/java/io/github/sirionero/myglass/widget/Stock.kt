@@ -15,7 +15,14 @@ fun inOrder(names: List<String>): List<String> = names.sortedWith(compareBy({ it
 /** Those of the ready-made widgets that a new Home begins with: the time, the battery and the day. The cards of the themes are drawings of that Home. */
 fun List<WidgetSpec>.atFirst(): List<WidgetSpec> = take(3)
 
-/** A ready-made widget that is no longer as it was published: as it [was], kept in assets/widgets/before, and as the file of that name is [now]. */
+/**
+ * The file in assets/widgets that one kept in assets/widgets/before was published as: the one of its name, or of what its name has
+ * before the first dot, where more than one age of it is kept. "5-month.0.7.0.json" is the month as 0.7.0 had it, and
+ * "5-month.json" there the one of the version before.
+ */
+fun keptOf(name: String): String = name.substringBefore('.') + ".json"
+
+/** A ready-made widget that is no longer as it was published: as it [was], kept in assets/widgets/before, and as its file there is [now] ([keptOf]). */
 class Renewed(val was: WidgetSpec, val now: WidgetSpec) {
     /**
      * What takes the place of a copy of it on a Home, in the language that copy was made in ([WidgetSpec.spoken]), or

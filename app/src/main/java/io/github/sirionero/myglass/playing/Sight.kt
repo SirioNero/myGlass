@@ -49,15 +49,24 @@ import kotlinx.coroutines.withContext
  * theme gives it one; and for a note whether it is [alone], with no key beside it.
  */
 @Immutable
-internal data class Face(val art: Art, val picture: ImageBitmap? = null, val key: String? = null, val alone: Boolean = false)
+internal data class Face(val art: Art, val picture: ImageBitmap? = null, val key: String? = null, val alone: Boolean = false) {
+    /** What a cover is drawn with, for as long as it is there. */
+    val filled: Filled? by lazy(LazyThreadSafetyMode.NONE) { picture?.let(::Filled) }
+}
 
 /** What is written, and what there is beside it: that says where it lies. */
 @Immutable
-internal data class Words(val label: String?, val title: String, val under: String?, val art: Art, val which: Keys)
+internal data class Words(val label: String?, val title: String, val under: String?, val art: Art, val which: Keys) {
+    /** Whether [next] looks the same in this [layout]: only in a wide one a song has its words elsewhere without a cover. */
+    fun same(next: Words, layout: PlayingLayout) = next.copy(which = which) == this && layout.across(next.which) == layout.across(which)
+}
 
 /** The keys, which of them have an answer, and whether the one in the middle stops what plays. */
 @Immutable
-internal data class Lit(val which: Keys, val lit: Set<Key>, val plays: Boolean)
+internal data class Lit(val which: Keys, val lit: Set<Key>, val plays: Boolean) {
+    /** Whether [next] looks the same in this [layout]: only in a tall one a song has its key elsewhere without a cover. */
+    fun same(next: Lit, layout: PlayingLayout) = next.copy(which = which) == this && layout.keys(next.which) == layout.keys(which)
+}
 
 /** Something that takes the place of something else, [come] so far from 0 to 1: as it comes, what there was [before] goes. */
 @Immutable

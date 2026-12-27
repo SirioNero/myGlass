@@ -1,6 +1,7 @@
 package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.search.Answers
+import io.github.sirionero.myglass.search.Browsed
 import io.github.sirionero.myglass.search.Choices
 import io.github.sirionero.myglass.search.Grants
 import io.github.sirionero.myglass.search.Group
@@ -12,12 +13,16 @@ import io.github.sirionero.myglass.search.Section
 import io.github.sirionero.myglass.search.Signed
 import io.github.sirionero.myglass.search.Track
 import io.github.sirionero.myglass.search.answered
+import io.github.sirionero.myglass.search.arrivals
 import io.github.sirionero.myglass.search.arrived
 import io.github.sirionero.myglass.search.keptPlayers
+import io.github.sirionero.myglass.search.mayOfferPlayers
 import io.github.sirionero.myglass.search.of
+import io.github.sirionero.myglass.search.offered
 import io.github.sirionero.myglass.search.ownCover
 import io.github.sirionero.myglass.search.pieces
 import io.github.sirionero.myglass.search.playerLine
+import io.github.sirionero.myglass.search.playersOffered
 import io.github.sirionero.myglass.search.sendable
 import io.github.sirionero.myglass.search.with
 import kotlinx.serialization.json.Json
@@ -150,6 +155,32 @@ class SearchPlayersTest {
     }
 
     @Test
+    fun `the music apps are offered last, where one lets itself be searched, none is on and the other places leave room`() {
+        val there = listOf(app, other.app)
+        assertTrue(mayOfferPlayers(there, emptySet(), emptyList(), emptySet()))
+        assertTrue("from a copy one is not on: the page says to turn it on again", mayOfferPlayers(there, setOf(app), emptyList(), emptySet()))
+        assertTrue("one that would not let itself be searched leaves the other", mayOfferPlayers(there, emptySet(), emptyList(), setOf(app)))
+        assertFalse("one is on", mayOfferPlayers(there, setOf(app), listOf(mine), emptySet()))
+        assertFalse(mayOfferPlayers(there, emptySet(), emptyList(), there.toSet()))
+        assertFalse(mayOfferPlayers(emptyList(), emptySet(), emptyList(), emptySet()))
+        // Last of all: they take the place of no other place, and of two nothing is left for them.
+        assertFalse(playersOffered("maestrale", listOf(Group.People, Group.Files), may = true))
+        assertTrue(playersOffered("maestrale", listOf(Group.Files), may = true))
+        assertTrue(playersOffered("maestrale", emptyList(), may = true))
+        assertFalse(playersOffered("maestrale", emptyList(), may = false))
+        assertFalse("nothing is offered before three letters", playersOffered("ma ", emptyList(), may = true))
+        // After the places, over the row that sends the words and what came late; and alone too.
+        val found = Answers(listOf(section(Group.Web, "w")), listOf(section(Group.Files, "f")))
+        val pane = pieces(emptyList(), found, listOf(Group.People), sends = true, players = true)
+        assertEquals("Web[w] offers[People] send Files[f]", pane.joinToString(" ") { it.said() })
+        assertEquals(listOf(true), pane.filterIsInstance<Piece.Offers>().map { it.players })
+        assertEquals("Web[w] offers[] Files[f]", pieces(emptyList(), found, emptyList(), players = true).joinToString(" ") { it.said() })
+        assertEquals("Web[w] Files[f]", pieces(emptyList(), found, emptyList()).joinToString(" ") { it.said() })
+        // A row more there moves what is under it.
+        assertEquals(listOf("w", "offer People", "offer players", "send", "f"), pane.arrivals({ it }, { false }, emptyList()) { emptyList() })
+    }
+
+    @Test
     fun `an app is on only where it was turned on with a finger, and as long as it is the same app`() {
         val there = listOf(mine, other)
         // Turned on here: the choice and the grant, with the signature.
@@ -170,6 +201,26 @@ class SearchPlayersTest {
         assertEquals(setOf(other.app) to listOf(other), keptPlayers(listOf(other), setOf(app, other.app), listOf(mine, other)))
         // As long as nobody has looked at the phone, nobody knows that an app is gone.
         assertEquals(setOf(app) to listOf(mine), keptPlayers(null, setOf(app), listOf(mine)))
+    }
+
+    @Test
+    fun `only the music apps that can be opened are offered, one each, and never myGlass`() {
+        val me = "io.github.sirionero.myglass"
+        val music = Browsed(app, "$app.Library", open = true, opens = true)
+        // Android's own service for the music of a car or of headphones: any app may connect to it, and it has no screen.
+        val bluetooth = Browsed("com.android.bluetooth", "com.android.bluetooth.avrcp.BluetoothMediaBrowserService", open = true, opens = false)
+        val guarded = Browsed(other.app, "${other.app}.Library", open = false, opens = true)
+        val again = Browsed(app, "$app.Radio", open = true, opens = true)
+        assertEquals(listOf(music), offered(listOf(bluetooth, music, guarded, again, Browsed(me, "$me.Browse", open = true, opens = true)), me))
+        // Its first service that any app may connect to: not one that wants a permission.
+        assertEquals(listOf(again), offered(listOf(music.copy(open = false), again), me))
+        // One that was turned on and can be opened no more is as one gone from the phone: nothing is left of it.
+        val signed = mapOf(app to mine, other.app to other)
+        val there = offered(listOf(music.copy(opens = false), guarded.copy(open = true)), me).map { signed.getValue(it.app) }
+        assertEquals(listOf(other), there)
+        val (chosen, granted) = keptPlayers(there, setOf(app, other.app), listOf(mine, other))
+        assertEquals(setOf(other.app) to listOf(other), chosen to granted)
+        assertEquals(PlayerLine.Off, playerLine(app, chosen, granted))
     }
 
     @Test

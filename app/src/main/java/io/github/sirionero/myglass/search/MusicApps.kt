@@ -4,8 +4,10 @@ import android.app.SearchManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.os.Process
 import android.provider.MediaStore
 import android.util.Log
 import kotlinx.coroutines.CoroutineScope
@@ -53,6 +55,7 @@ internal class MusicApps(
     private val scope: CoroutineScope,
 ) {
     private val links = PlayerLinks(context)
+    private val launcher = context.getSystemService(LauncherApps::class.java)
     val covers = PlayerCovers(context)
     private val found = MutableStateFlow<List<PlayerApp>?>(null)
     private val refusing = MutableStateFlow<Set<String>>(emptySet())
@@ -80,8 +83,8 @@ internal class MusicApps(
     class Playing(val app: String, val id: String)
 
     /**
-     * Looks at which apps are there, and what is left of those turned on: of one that is gone, or has come back with another
-     * signature, nothing. Android is asked, and none of them.
+     * Looks at which apps are there, and what is left of those turned on: of one that is gone, can be opened no more, or has
+     * come back with another signature, nothing. Android is asked, and none of them.
      */
     suspend fun look() {
         val there = withContext(Dispatchers.IO) {
@@ -185,16 +188,24 @@ internal class MusicApps(
         covers.keep(emptySet())
     }
 
-    /** The apps of this phone that let others look in them: Android says which, and what each is. */
+    /** The apps of this phone that let others look in them, and can be opened ([offered]): Android says which, and what each is. */
     private fun musicApps(): List<PlayerApp> {
         val packages = context.packageManager
         val services = packages.queryIntentServices(Intent(BROWSED), PackageManager.ResolveInfoFlags.of(0)).mapNotNull { it.serviceInfo }
-        return services.filter { it.open && it.packageName != context.packageName }.distinctBy { it.packageName }.mapNotNull { service ->
-            val by = packages.signer(service.packageName) ?: return@mapNotNull null
-            val label = told(service.applicationInfo.loadLabel(packages), LABEL) ?: service.packageName
-            PlayerApp(Signed(service.packageName, by), service.name, label, packages.searchIn(service.packageName))
+        val browsed = services.map { Browsed(it.packageName, it.name, it.open, opens(it.packageName)) }
+        return offered(browsed, context.packageName).mapNotNull { one ->
+            val service = services.first { it.packageName == one.app && it.name == one.service }
+            val by = packages.signer(one.app) ?: return@mapNotNull null
+            val label = told(service.applicationInfo.loadLabel(packages), LABEL) ?: one.app
+            PlayerApp(Signed(one.app, by), one.service, label, packages.searchIn(one.app))
         }.sortedBy { it.label.lowercase() }
     }
+
+    /**
+     * Whether [app] has a screen to be opened from, as the list of the apps looks for one: in this profile, where its service is
+     * found. What goes wrong here is not a no: the apps are not looked at this time.
+     */
+    private fun opens(app: String): Boolean = launcher.getActivityList(app, Process.myUserHandle()).isNotEmpty()
 
     /**
      * One that any app may connect to: myGlass holds no permission that it could ask for. Android gives only those that are on now;

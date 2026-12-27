@@ -86,6 +86,9 @@ class FirstRunTest {
     fun `with what each version saved there is no welcome, and nothing changes`() {
         for ((version, saved) in published()) {
             val read = readSettings(saved).settings
+            // The Home that the version saved once its first time was closed, as the Preview has it; the others have something
+            // of everything, and the welcome too.
+            if (version.endsWith("-home")) assertFalse(version, read.welcome)
             for (dark in listOf(false, true)) {
                 assertEquals(version, read, read.begun(dark) { throw AssertionError("made again for $version") })
             }

@@ -26,8 +26,9 @@ sealed interface Playing {
      * @param app the package of the app that plays it
      * @param title what it is called, and [artist] who plays it: one of the two may not be there
      * @param keys what the app can be asked for now
+     * @param late it has no [cover], and one may still come: everything is where it is with one
      */
-    data class Song(val app: String, val title: String?, val artist: String?, val plays: Boolean, val keys: Set<Key>, val cover: Cover?) : Playing
+    data class Song(val app: String, val title: String?, val artist: String?, val plays: Boolean, val keys: Set<Key>, val cover: Cover?, val late: Boolean = false) : Playing
 }
 
 /** Which keys there are of it, */
@@ -35,7 +36,7 @@ internal val Playing.which: Keys
     get() = when (this) {
         Playing.Refused -> Keys.None
         is Playing.Silence -> if (last == null) Keys.None else Keys.Play
-        is Playing.Song -> Keys.All
+        is Playing.Song -> if (cover != null || late) Keys.All else Keys.Bare
     }
 
 /** and those that have an answer now. */
@@ -110,8 +111,17 @@ internal const val COVER_MOST = 512
 /** How many pixels a cover has on a side, where the largest place that it is shown in has so many [shown]: a picture that is smaller is not made larger. */
 internal fun coverSide(wide: Int, high: Int, shown: Int): Int = minOf(wide, high, minOf(shown, COVER_MOST)).coerceAtLeast(1)
 
-/** How long the cover of before stays when the next song has none, in milliseconds: many apps say what plays first, and bring its picture a moment later. */
+/** How long the cover of a song is waited for, in milliseconds: many apps say what plays first, and bring its picture a moment later. */
 internal const val COVER_WAITS = 700L
 
-/** How much longer it does, for a song that the same app has begun to play [since] so long: never for one of another app, which has nothing to do with it. */
-internal fun coverStays(sameApp: Boolean, since: Long): Long = if (sameApp) (COVER_WAITS - since).coerceIn(0, COVER_WAITS) else 0
+/**
+ * This song as it is shown while its cover is waited for, that has been playing [since] so long, after what was there [before]. It has
+ * the cover of the last song of the same app, and never one of another app, which has nothing to do with it. Where there was none the
+ * words are already where they are beside a cover, or they would move when it comes. But an app whose last song had none isn't waited
+ * for: at each song, and each time that the Home is back, the words would go there and back.
+ */
+internal fun Playing.Song.awaiting(before: Playing?, since: Long): Playing.Song = when {
+    cover != null || since >= COVER_WAITS -> this
+    before is Playing.Song && before.app == app -> copy(cover = before.cover, late = before.late)
+    else -> copy(late = true)
+}

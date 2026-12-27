@@ -20,6 +20,7 @@ import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.widget.Renewed
 import io.github.sirionero.myglass.widget.WidgetSpec
 import io.github.sirionero.myglass.widget.inOrder
+import io.github.sirionero.myglass.widget.keptOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -49,11 +50,11 @@ class MyGlass : Application() {
     /** The ready-made widgets in assets/widgets, in the order of the numbers that their files begin with. */
     val widgets: List<WidgetSpec> by lazy { json("widgets").map { GlassJson.decodeFromString<WidgetSpec>(it) } }
 
-    /** The ready-made widgets that are no longer as they were published: each as it was, in assets/widgets/before, and as its file is now. */
+    /** The ready-made widgets that are no longer as they were published: each as it was, in every age kept in assets/widgets/before, and as its file is now. */
     val renewed: List<Renewed> by lazy {
         fun read(path: String) = GlassJson.decodeFromString<WidgetSpec>(assets.open(path).bufferedReader().use { it.readText() })
         assets.list("widgets/before").orEmpty().filter { it.endsWith(".json") }.sorted().mapNotNull { name ->
-            runCatching { Renewed(read("widgets/before/$name"), read("widgets/$name")) }.getOrNull()
+            runCatching { Renewed(read("widgets/before/$name"), read("widgets/${keptOf(name)}")) }.getOrNull()
         }
     }
 

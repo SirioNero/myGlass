@@ -80,8 +80,8 @@ fun <T> Answers<T>.without(off: Set<Group>): Answers<T> =
 sealed interface Piece<out T> {
     class Rows<out T>(val section: Section<T>) : Piece<T>
 
-    /** The places where the search does not look yet, and could. */
-    class Offers(val groups: List<Group>) : Piece<Nothing>
+    /** The places where the search does not look yet, and could; and after them the music apps, where they are offered ([players]). */
+    class Offers(val groups: List<Group>, val players: Boolean = false) : Piece<Nothing>
 
     /** The row that sends what was typed to one of the music apps that are on, with a touch on its name: nothing goes before. */
     data object SendTo : Piece<Nothing>
@@ -92,9 +92,10 @@ sealed interface Piece<out T> {
 
 /**
  * All that is on the pane, from its top: what there is [now], in the same frame as the letter, what the slow sources
- * [found] in time, what is offered at the end of it, the row that [sends] the words to a music app, and only then what came
- * [late], in the order it came: by itself, what the slow sources found, and with a touch what the music apps said ([late]). So
- * nothing that is on the screen moves, however long a source takes to answer.
+ * [found] in time, what is offered at the end of it, and after that the music apps where they are offered ([players]), the row
+ * that [sends] the words to a music app, and only then what came [late], in the order it came: by itself, what the slow sources
+ * found, and with a touch what the music apps said ([late]). So nothing that is on the screen moves, however long a source takes
+ * to answer.
  */
 fun <T> pieces(
     now: List<Section<T>>,
@@ -102,9 +103,10 @@ fun <T> pieces(
     offers: List<Group>,
     sends: Boolean = false,
     late: List<Piece<T>> = found.late.map { Piece.Rows(it) },
+    players: Boolean = false,
 ): List<Piece<T>> = buildList {
     for (section in now + found.first) add(Piece.Rows(section))
-    if (offers.isNotEmpty()) add(Piece.Offers(offers))
+    if (offers.isNotEmpty() || players) add(Piece.Offers(offers, players))
     if (sends) add(Piece.SendTo)
     addAll(late)
 }
@@ -114,6 +116,22 @@ fun <T> pieces(
  * first there. What is offered under it is then as far from it as a group, or it would look like more of the web.
  */
 fun <T> List<Piece<T>>.underTitledWeb(at: Int): Boolean = (1 until at.coerceAtMost(size)).any { (this[it] as? Piece.Rows)?.section?.group == Group.Web }
+
+/**
+ * All that is on the pane, from its top, each by a key of its own, for [Arrivals]: a row is where it is among all of these, so that
+ * one that something over it pushed down, or let come up, has moved. The rows of a group by their [key], and over them the word that
+ * shows the others of it, where there is one ([more]); what is offered; the row that sends the words to the music apps, with each
+ * name it has ([sendTo]); and what each of those said, with its [songs]: as they come, all that is under them goes down.
+ */
+fun <T> List<Piece<T>>.arrivals(key: (T) -> Any, more: (Section<T>) -> Boolean, sendTo: List<String>, songs: (app: String) -> List<String>): List<Any> =
+    flatMap { piece ->
+        when (piece) {
+            is Piece.Rows -> listOfNotNull<Any>(piece.section.group.takeIf { more(piece.section) }) + piece.section.rows.map(key)
+            is Piece.Offers -> piece.groups.map { "offer $it" } + listOfNotNull("offer players".takeIf { piece.players })
+            Piece.SendTo -> listOf("send") + sendTo.map { "send $it" }
+            is Piece.Asked -> listOf("asked ${piece.app}") + songs(piece.app).map { "song ${piece.app} $it" }
+        }
+    }
 
 /** The places that are offered, in this order, and how many of them at the same time. */
 private val OFFERED = listOf(Group.House, Group.People, Group.Files, Group.Sms, Group.Notices, Group.Events)
@@ -128,6 +146,12 @@ fun offers(typed: String, may: (Group) -> Boolean): List<Group> {
     val asked = if (whenIn(typed) != null) listOf(Group.Events) else emptyList()
     return (asked + OFFERED).distinct().filter(may).take(OFFERS)
 }
+
+/**
+ * Whether the music apps are offered too, after the places that are [offered] for [typed]: last of all, so only where those leave
+ * room, and they take it from none of them. And only where they [may] be: see the results.
+ */
+fun playersOffered(typed: String, offered: List<Group>, may: Boolean): Boolean = may && typed.trim().length >= 3 && offered.size < OFFERS
 
 /**
  * The best of what was found, which "Go" opens and which is marked for that: the first row of all, by the order of the groups

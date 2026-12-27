@@ -52,7 +52,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
-import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.ui.ButtonHeight
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Say
@@ -87,7 +86,7 @@ internal fun SendRow(searching: Searching, typed: String, apps: List<PlayerApp>,
     ) {
         MarkTile(Mark.Note)
         FlowRow(Modifier.weight(1f), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
-            Say(stringResource(R.string.find_send_to, words.short()), Type.Body, modifier = Modifier.align(Alignment.CenterVertically), lines = 2)
+            Say(stringResource(R.string.find_send_to, words.short()), Type.Body, modifier = Modifier.align(Alignment.CenterVertically))
             for (app in apps) key(app.app) {
                 val own = app.app in refused
                 val name = if (own) stringResource(R.string.find_player_open, app.label) else app.label
@@ -135,7 +134,9 @@ private fun SendChip(knock: Knock, name: String, said: String, modifier: Modifie
             .finger(touched)
             .defaultMinSize(minHeight = ButtonHeight)
             .clip(CircleShape)
-            .background(theme.ink.copy(alpha = if (held) HELD else GlassLook.QUIET))
+            // On the grey of the tiles and of the buttons of a contact: with as much ink as a button has elsewhere, on a light pane
+            // it was darker than they are, and looked pressed already.
+            .background(if (held) theme.ink.copy(alpha = HELD) else theme.hint)
             .padding(horizontal = 14.dp, vertical = 9.dp),
         Alignment.Center,
     ) { Say(name, Type.Small.copy(fontWeight = FontWeight.Medium), theme.ink, Modifier.clearAndSetSemantics { }, lines = 2) }

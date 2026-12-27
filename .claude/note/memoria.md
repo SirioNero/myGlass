@@ -110,8 +110,14 @@
     dei segni della ricerca, `MARK`, che tiene): se ne vanno con lui (`Backdrop.free`, e `MyGlass.spare` quando la
     pagina va, che le trova con `ofOtherSides`; `WelcomeTest` guarda la misura). Ogni scheda ha un livello suo
     (`rememberGraphicsLayer`), da cui la Home in mezzo cresce andandosene: un elenco di cose da disegnare, non
-    un'immagine. Una scheda compare sbiadendo cosa per cosa (`ModulateAlpha`), senza un'immagine di sé. Lo guarda
-    `memory-welcome`.
+    un'immagine. Una scheda compare sbiadendo cosa per cosa (`ModulateAlpha`), senza un'immagine di sé. E non si taglia
+    alla forma di un telefono: un taglio così, che non è un rettangolo né un rettangolo tondo, Skia lo fa con
+    un'immagine del taglio, rifatta a ogni fotogramma, e coi tre grandi del benvenuto sulla scheda grafica c'erano fino a
+    15 MB da parte in più (41,7 MB col benvenuto, contro 26,5 senza il taglio: corsa 52170758665). La scheda si taglia
+    solo al suo rettangolo, che non costa niente, e il disegno dipinge il suo sfondo già in quella forma (`HomeSketch`
+    con `corners`); quello che ci sta sopra, come l'ombra del dock, che arriva agli angoli, si taglia al rettangolo tondo
+    più stretto che la tiene (`HOLDS`), che la scheda grafica fa mentre disegna. Quella che cresce ha gli angoli del suo
+    viaggio, e lì il taglio resta. Lo guarda `memory-welcome`.
   - Due `MainActivity` hanno ognuna il suo sfondo, ma insieme durano mezzo secondo: appena quella del tasto Home copre
     quella dell'icona, Android finisce la prima (`recent-task-trimmed` nel log: il suo task non è tra le app recenti;
     visto nell'emulatore con Android 15 e 17), e il suo sfondo se ne va con lei.
@@ -125,7 +131,12 @@
     (`Backdrop.part`; quanto è chiaro lo dice tutto lo sfondo, come sulla Home): 5 MB nell'emulatore, finché
     Aspetto è aperto; la finestra della Home ha tre buffer grandi quanto lo schermo, che sono di Android. I due
     sfondi della Home (quello nitido e la copia piccola) restano anche con un'altra app davanti: rifarli al ritorno
-    vorrebbe un fotogramma senza niente dietro. Le immagini delle cartelle chiuse sono al più 12, contate tra le icone.
+    vorrebbe un fotogramma senza niente dietro. Mentre Aspetto mostra l'altra metà del giorno `Root` ne tiene due in più,
+    quelli della metà del telefono (`HomeState.spare`), che di solito sono quelli che erano sullo schermo e non si rifanno:
+    il tasto Home chiude Aspetto senza passare dalla pagina, e senza di loro la pagina che sbiadisce e la Home cambierebbero
+    tema a metà, quando lo sfondo di quella metà è stato rifatto. Se ne vanno appena la pagina torna alla metà del telefono o
+    se ne va; la pagina Misure non li conta mai, perché Aspetto prima di aprirla rimette quella metà. Le immagini delle
+    cartelle chiuse sono al più 12, contate tra le icone.
     Le immagini piccole della ricerca (`search/Files.kt`, `People.kt`, `Shortcuts.kt`, `DownloadIcons.kt`: fino a 80 tra
     miniature dei file e copertine, 40 facce dei contatti, 40 foto delle conversazioni e 40 icone delle app da scaricare)
     se ne vanno un minuto dopo che la si è chiusa, o quando la loro fonte si spegne, e la pagina Misure non le conta.

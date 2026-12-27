@@ -30,7 +30,10 @@
     la tastiera su, Compose tiene in vista solo il campo, appena sopra la tastiera, e la riga sotto restava dietro (visto in
     CI: sopra la tastiera di Android 15, sotto il bordo dello schermo con Android 17, dove la tastiera dell'emulatore è solo
     la sua barra): il campo e la riga stanno in una colonna sola, portata in vista quando la tastiera si ferma e ogni volta
-    che la riga cambia (`KEYBOARD_STILL_MS`).
+    che la riga cambia (`KEYBOARD_STILL_MS`). Anche dopo Fatto, quando la tastiera è andata via: con Android 17 la pagina
+    si sposta mentre va, e con la frase di due righe sopra il campo la riga finiva di nuovo sotto il bordo (`search-web` e
+    `web-engine` rossi). Solo dopo che una mano è stata nel campo: aperta, la pagina resta dov'è. Sotto la riga resta lo
+    spazio della barra di Android che la tastiera non copre, più 12 dp, come in `Fold`: se no la barra le passava sopra.
   - Chi prende `ACTION_WEB_SEARCH`, letto nel sorgente il 26 dicembre 2026: Chromium (`chrome/android/java/AndroidManifest.xml`)
     lo dà alla sua `SearchActivity` (`IntentOrigin.WEB_SEARCH`, `SearchManager.QUERY`), che mette le parole nella sua
     casella, tutte selezionate, e cerca al primo Invio col motore predefinito del browser (`SearchUiCoordinator.beginQuery`:
@@ -75,7 +78,9 @@
     coi caratteri al 200%, erano tutti «Monte Bi…») e una freccia che li scrive nel campo, sola e senza disco: 20 dp nel colore
     di quello che dice meno (`soft`), 48 dp per il dito, e finisce dove finisce il resto (col disco, e la tessera all'inizio,
     quattro suggerimenti erano otto forme grigie che pesavano più della scheda). Un tocco apre la pagina nel browser.
-    Il posto di un'immagine c'è dal primo fotogramma, e una che non arriva è un foglio. La riga dice «Manda “…” a
+    Il posto di un'immagine c'è dal primo fotogramma, col filo dell'inchiostro al 12%, e una che non arriva è un foglio sulla
+    tessera grigia dei segni (`Theme.hint`), senza filo, come dove non ce n'è nessuna; grande uguale e con gli stessi angoli
+    (`Frame`, anche delle copertine delle app di musica). La riga dice «Manda “…” a
     Wikipedia», tutto, su quante righe le servono (`Found.saysWhatItDoes`).
   - Senza rete (modalità aereo, nessuna connessione, il permesso Rete di GrapheneOS spento per myGlass) il blocco dice che
     il telefono non arriva a internet e cosa guardare, con «Riprova»: lo capisce dall'errore, senza `ACCESS_NETWORK_STATE`.

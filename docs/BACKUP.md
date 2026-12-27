@@ -69,13 +69,15 @@ place of what is here now", and nothing on the phone changes until the answer is
   takes that place, where it isn't nothing is put there, and the rest of the Home is as the file has it.
 - A widget of another app has an id that Android gave it on the phone it was on, for one user. Where Android doesn't know
   that id the widget keeps its place, with its size, and a tap puts it back.
-- What Android allowed on the other phone is not in the file, nor is anything of the messages that the search finds. Where
-  it doesn't allow files, contacts, text messages or the notifications, the search doesn't look in them even if the file
-  says so: their switches are off, the page of the search says why, and Android is
-  asked only when somebody turns them on.
-- That the search looked for the things of a house is in the file; none of those things is, nor which app was allowed to
-  be asked for them, which somebody said with a finger on that phone. So it comes back switched off: the page of the
-  search says that it was on in the copy, and no app is asked for anything until somebody turns it on there.
+- What Android allowed on the other phone is not in the file, nor is anything of the messages and of the events of the
+  calendar that the search finds. Where it doesn't allow files, contacts, text messages, the calendar or the notifications,
+  the search doesn't look in them even if the file says so: their switches are off, the page of the search says why, and
+  Android is asked only when somebody turns them on. A widget that shows what plays or the events comes back in its place,
+  and there it says that a tap asks; so does the line under the dots of the icons, on the page Look.
+- That the search looked for the things of a house, or inside a music app, is in the file; none of those things is, nor
+  which app was allowed to be asked for them, which somebody said with a finger on that phone. So each comes back switched
+  off: the page of the search says that it was on in the copy, and no app is asked for anything until somebody turns it on
+  there.
 
 A field added to the settings, to the Home or to what the search looks for needs nothing here: it goes with the file.
 What must not go with it, or means something else on another phone, does: see `Backup.kt` and its test.

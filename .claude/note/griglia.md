@@ -33,19 +33,21 @@
     sceglierebbe myGlass, uguali nelle pagine e nel dock, e non si toccano né coprono un nome (`FitTest`): in un dock con
     più posti che colonne i posti sono più stretti, e il dock si alza per le icone grandi e per i nomi. Fin dove la
     grandezza scelta le fa crescere lo dice `largest`; oltre, il dock si alza ancora e toglie altezza alle righe, e in
-    certe misure le icone tornano più piccole. Per questo il cursore di "Griglia" finisce lì (con sei posti nel dock sotto
-    quattro colonne, prima del 100%), e sotto c'è scritto perché; e la Home, come il suo disegno in piccolo, usa la più
+    certe misure le icone tornano più piccole. Per questo il cursore di «Griglia della Home» finisce lì (con sei posti nel dock
+    sotto quattro colonne, prima del 100%), e sotto c'è scritto perché; e la Home, come il suo disegno in piccolo, usa la più
     piccola tra quella e la grandezza salvata, che resta quella scelta e torna con una griglia che la lascia fare.
   - I nomi sotto le icone hanno tre grandezze (`Lettering`), e seguono le lettere del telefono fino a 1,3 volte (`nameScale` in
     `home/Fit.kt`, con test): più grandi, in una cella ce ne stanno quattro o cinque, e i nomi sono quasi tutti tagliati. Tutto
     il resto va fino in fondo, al 200%. Quanto è grande un nome lo dice un punto solo, `nameLetters` in `apps/AppIcon.kt`, a chi
-    lo scrive (`Named`: la Home, l'elenco delle app, "Regola") e a chi gli lascia il posto (la Home, il suo disegno, "Griglia").
+    lo scrive (`Named`: la Home, l'elenco delle app, "Regola") e a chi gli lascia il posto (la Home, il suo disegno, «Griglia
+    della Home»).
     L'alone che ha attorno lo dice `Theme.halo`, in dp, e così quello del titolo sopra le app trovate: nero al 55%, di 2,7 dp,
     attorno a lettere chiare; bianco al 30%, di 1,5, attorno a lettere scure, che con quello delle altre avrebbero una nebbia.
     Ma all'80%, e altrettanto stretto, dove sulla parte più scura della foto (`Backdrop.lights`) le lettere scure da sole non si
     leggono, come sopra un bosco (`lightAround` in `glass/Cover.kt`, pura, con test): uno solo per tutta la Home, deciso con il
     tema e il suo sfondo, e mai sullo sfondo com'è disegnato.
-  - Si sceglie in Aspetto, gruppo "Griglia" (`ui/GridCard.kt`), e da "Modifica Home" col tasto accanto ad "Aspetto", che
+  - Si sceglie in Aspetto, gruppo «Griglia della Home» (`ui/GridCard.kt`; «Griglia», lì sopra, è un disegno dell'elenco
+    delle app), e da "Modifica Home" col tasto accanto ad "Aspetto", che
     apre "Pagine e griglia" (`ui/PagesCard.kt`: le pagine tutte insieme, piccole; una si sposta tenendola premuta, o coi
     tasti sotto, dove c'è anche quello che ne aggiunge una). È una pagina in cui si sceglie, e sta sul piano come le altre.
     Una frase lì non lascia una parola sola sull'ultima riga (`Told`).
@@ -69,12 +71,13 @@
     aggiunge chiedendolo va nel primo posto libero e non sposta niente, e si aggiunge anche a una Home bloccata
     ("Aggiungi alla Home" dall'elenco delle app e, per TalkBack, da un'azione; "Aggiungi" nel pannello di quello che
     chiede un'app, `PinActivity`).
-  - Dove sta il menu di un riquadro (`home/Beside.kt`, pura, con test in ogni misura della Home): 12 dp (`SEEN_APART` in
-    `home/TileMenu.kt`) da quello che se ne vede sopra la lastra, uguali sopra e sotto, per un'icona e per un widget (il
+  - Dove sta il menu di un riquadro (`home/Beside.kt`, pura, con test in ogni misura della Home): 12 dp (`SEEN_APART`, lì
+    anche lui) da quello che se ne vede sopra la lastra, uguali sopra e sotto, per un'icona e per un widget (il
     direttore artistico, 27 dicembre 2026: prima erano 4 sopra e da 18 a 36 sotto). Di un'icona o di una cartella è la copia
     sollevata, grande quanto diventa (`Motion.HELD`), e non il nome, che sta sotto la lastra; di un widget la sua lastra o il suo
-    posto. `beside` ne mette 6 (`MENU_APART`) da quello che riceve, e gli altri 6 sono già lì (`near` in `MenuCard`). Le icone
-    della riga dopo le copre da prima che comincino, e non ne resta fuori una striscia. Di quello che sta sulle
+    posto. `beside` ne mette 6 (`MENU_APART`) da quello che riceve, e gli altri 6 sono già lì (`near` in `MenuCard`): `BesideTest`
+    gli dà le stesse cose. Le icone della riga dopo le copre da prima che comincino, 10 dp prima al più vicino, e non ne resta
+    fuori una striscia. Di quello che sta sulle
     pagine non passa sopra il dock: se sotto non ci sta si apre sopra l'icona. Solo uno troppo lungo per tutti e due i lati ci
     passa, perché l'altra scelta è coprire quello che si tiene. Uno che finirebbe a filo del dock, o che lo toccherebbe di 1 dp al
     più, finisce 4 dp prima (`DOCK_APART`), più vicino a quello di cui è: due vetri attaccati, con un filo di luce solo,
@@ -93,8 +96,11 @@
     lastra più stretta delle sue parole di 24 dp al più è largo quanto lei (le righe del menu vanno a capo, due al più).
     Così il menu di un'icona non è mai più largo di prima, e quello di un widget largo è largo quanto lui.
     Tra le azioni dell'app e le voci di myGlass c'è un filo. Una domanda sopra la Home è sempre `Ask` (`ui/Ask.kt`: il titolo, una
-    frase, il no e il sì), come quella prima di togliere una cartella (`LeavingFolder`): sta al centro, larga 320 dp al più, e coi
-    caratteri grandi ha i due tasti uno sotto l'altro; un tocco fuori e Indietro sono un no.
+    frase, il no e il sì), come quella prima di togliere una cartella (`LeavingFolder`): sta al centro, larga 320 dp al più, e
+    dove i due tasti non stanno affiancati, coi caratteri grandi, li ha uno sotto l'altro, il sì sopra e il no sotto, a destra
+    e a 10 dp (`answersAt`, pura, con test: TalkBack li dice nell'ordine in cui si vedono); un tocco fuori e Indietro sono un no.
+    Dove quello che dice non ci sta scorre, e i tasti restano sotto, interi: in una colonna gli ultimi prendono solo l'altezza che
+    avanza, e al 200% non ne restava.
   - Dietro un menu la Home va sotto una lastra (`Frost` in `home/TileMenu.kt`): lo sfondo come lo vede il vetro, sfocato (la
     copia piccola, `Backdrop.soft`, col suo shader `softShader`, che per i vetri è già sulla scheda grafica), il velo della
     Home se ne ha uno, e sopra quello che scurisce: del 20%, e del 34% dove la Home è già scura, anche sotto un tema chiaro, o
@@ -121,7 +127,7 @@
     di una raccolta (`Menu.glass`), in ogni tema, anche con le icone di vetro: la copia sale dal posto e dalla misura vera
     della sua icona, anche dove l'elenco la taglia (`Hands.ask` con `picture`). In una raccolta aperta è come in una
     cartella aperta (`Origin.In`, e la raccolta dice a `Hands.opened` dov'è): il menu sta sulle colonne del pannello, e la
-    copia è piatta e tagliata dove finiscono le app in vista.
+    copia è piatta e tagliata dove finiscono le app in vista, col pallino grande che ha lì (`DotPlace.Home`).
   - Di un widget, che è vivo e non si disegna due volte, non c'è copia: la lastra ha un buco grande quanto il suo posto,
     quattro rettangoli attorno, mai una forma sola grande quanto lo schermo con dentro un buco, di cui la scheda grafica
     farebbe prima un'immagine. Nel buco la stessa lastra sta sotto le pagine (`UnderMenu`): resta acceso quello che il widget

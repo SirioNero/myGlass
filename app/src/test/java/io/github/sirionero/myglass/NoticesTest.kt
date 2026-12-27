@@ -14,6 +14,8 @@ import io.github.sirionero.myglass.notices.startMode
 import io.github.sirionero.myglass.notices.timeWritten
 import io.github.sirionero.myglass.notices.written
 import io.github.sirionero.myglass.search.ByNumber
+import io.github.sirionero.myglass.search.Choices
+import io.github.sirionero.myglass.search.Group
 import io.github.sirionero.myglass.search.Message
 import io.github.sirionero.myglass.search.NoticedIn
 import io.github.sirionero.myglass.search.Person
@@ -26,6 +28,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -129,6 +132,27 @@ class NoticesTest {
         // Of who has them what plays asks only for its name, and whether it is allowed.
         val asks = code.filter { it.parentFile.name == "playing" }.flatMap { Regex("""Notices\.of\(context\)\.(\w+)""").findAll(it.readText()).map { found -> found.groupValues[1] } }
         assertEquals(setOf("allowed", "listener"), asks.toSet())
+    }
+
+    /** Somebody had the search look among them, and Android said no, or took them back: its switch is off, and what was chosen is still on. */
+    @Test
+    fun `allowed for what plays or for the dots, the search that was refused them doesn't read them again`() {
+        val chosen = Choices(groups = mapOf("Notices" to true, "Sms" to true))
+        assertTrue(Group.Notices in chosen)
+        val after = chosen.without(Group.Notices)
+        assertFalse(Group.Notices in after)
+        assertTrue("the other places stay as they were", Group.Sms in after)
+        for (never in listOf(Choices(), after)) assertSame("nothing is written of what nobody had turned on", never, never.without(Group.Notices))
+        kept.want(Use.Search, Group.Notices in after)
+        kept.begin("one")
+        kept.all("one", listOf(note("a")))
+        assertEquals(emptyList<String>(), there())
+
+        // Whoever asks for something else says so first: the widget of what plays, and the dots of the icons.
+        for (other in listOf("playing/Allow.kt", "ui/DotsChoice.kt")) {
+            val asks = File("src/main/java/io/github/sirionero/myglass/$other").readText()
+            assertTrue("in $other it is off before Android is asked", asks.indexOf(".noticesForOthers()") in 1 until asks.indexOf("context.opensAccess("))
+        }
     }
 
     @Test

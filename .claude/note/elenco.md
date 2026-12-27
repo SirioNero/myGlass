@@ -6,8 +6,9 @@
   `Apps.privateSpace`, solo mentre è aperto (sbloccato e non in quiet mode), segnate `secret`. In fondo all'elenco delle app
   c'è un vetro della Home: chiuso è alto 64 dp, col lucchetto, «Spazio privato» e «Sblocca»; aperto ha «Blocca»,
   l'ingranaggio se Android offre la sua pagina (`getPrivateSpaceSettingsIntent`, da Android 16) e le sue app nelle colonne
-  dell'elenco (sotto le raccolte in quelle delle raccolte: qui sotto), senza il segno del profilo, che hanno nella ricerca
-  (`icone.md`). «Sblocca» chiede ad Android di aprirlo
+  dell'elenco (sotto le raccolte in quelle delle raccolte: qui sotto), senza il segno del profilo, che hanno nella A–Z e nella
+  ricerca (`icone.md`): lì un lettore dello schermo le dice con lo spazio, come Android («Orologio privato»), nel vetro col nome
+  solo. «Sblocca» chiede ad Android di aprirlo
   (`requestQuietModeEnabled`): Android chiede il blocco dello schermo e, se non viene dato, non dice niente; la parola resta
   al 40% finché lo spazio non si apre, o per 2 s dopo che la Home è tornata davanti. Da Android 16, se Android lo nasconde
   da chiuso (`PRIVATE_SPACE_ENTRYPOINT_HIDDEN`, che Impostazioni chiama «Nascondi lo spazio privato») nell'elenco non c'è,
@@ -20,10 +21,16 @@
 - Dato il blocco, l'elenco è com'era, con lo spazio dentro (`Unlocking` e `GoesOnWithSpace` in `home/SpaceRows.kt`, il primo con
   test). Android lo chiede sopra la Home, o su una pagina sua (Android 15, la prima volta dopo che si accende il telefono:
   Android 17 mai, provato riavviando gli emulatori), e quella pagina ferma la Home, che chiude l'elenco con qualunque cosa la
-  fermi: qui no, se lo spazio è stato chiesto da meno di 15 s ed è ancora chiuso; chi torna col tasto Home ritrova la Home. Chi
+  fermi: qui no, se lo spazio è stato chiesto da meno di 15 s, è ancora chiuso e lo schermo è acceso quando la Home si ferma
+  (`PowerManager.isInteractive`: fermata dallo schermo che si spegne, chi lo riaccende cerca la Home; spento dopo, quando la
+  pagina del blocco l'ha già fermata, conta il minuto). Chi torna col tasto Home, o dopo più di un minuto, ritrova la Home: chi dà il blocco
+  torna molto prima, e chi è stato via tanto rispondeva a una chiamata. Il tempo è quello che va avanti anche col telefono
+  addormentato (`elapsedRealtime`); una chiamata più corta non si distingue dalla pagina del blocco (`difetti.md`). Chi
   lo chiede, «Sblocca», la sua riga nella A–Z o la ricerca, passa da `Apps.openSpace()`, che segna quando (`spaceAsked`), e
   dietro la pagina di Android restano l'elenco o la ricerca con le sue parole: una domanda che Android non prende non si
-  aspetta, e una a cui la Home è già tornata non si aspetta due volte.
+  aspetta, e una a cui la Home è già tornata non si aspetta due volte. Con una tastiera attaccata al telefono, dopo il PIN
+  Android dà il cursore al campo dell'elenco, e la A–Z prende il posto delle raccolte, finché Indietro non le riporta: si tiene
+  così.
   Aperto, il suo vetro cresce sotto il bordo dello schermo: l'elenco, se era in fondo, va giù con lui a ogni passo
   (`requestScrollToItem`, chiesto e mai aspettato), e smette appena un dito lo scorre o l'elenco se ne va. Nella A–Z, mentre la
   sua intestazione si vede, l'elenco la porta in cima, o fin dove arriva, con le sue app sotto (la riga, come quella di un'app,
@@ -31,8 +38,8 @@
 - Le raccolte (0.7, `apps/Gatherings.kt` puro con test, `home/Collections.kt`, `home/OpenCollection.kt`, `home/AToZ.kt`):
   scelte in Aspetto (blocco «Elenco delle app», `Settings.collections`, no di partenza: l'elenco è com'era) toccando uno di
   due telefoni disegnati, «Griglia» e «Raccolte» (`ListChoice` in `ui/LookScreen.kt`; TalkBack dice di «Raccolte» anche cosa
-  sono, con `collections_detail`; «Griglia» si chiama come la scheda della griglia della Home, che le prove aprono da quello
-  che dice accanto al titolo, `grid_now`), le app dell'elenco sono in raccolte su vetro, quadrate, due per fila (le colonne
+  sono, con `collections_detail`; la scheda sotto, che sceglie le colonne della Home, si chiama «Griglia della Home»), le app
+  dell'elenco sono in raccolte su vetro, quadrate, due per fila (le colonne
   della Home diviso 2,
   almeno 2), a filo del campo, col nome sotto come i nomi della Home. «Più usate» (le quattro più aperte, da
   `opened.json`: senza aperture non c'è, e non si apre), «Nuove» (installate da chi ha il telefono da meno di 30 giorni, la

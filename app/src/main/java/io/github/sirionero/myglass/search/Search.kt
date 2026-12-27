@@ -172,6 +172,15 @@ class Search private constructor(private val context: Context) {
     }
 
     /**
+     * Android is about to be asked for the notifications for something else: what plays, which reads none of them, or the dots of
+     * the icons, which only count them. If they were wanted here, and were not allowed, they are off from now on, as their switch
+     * says already: the yes that comes then is not for this.
+     */
+    fun noticesForOthers() {
+        if (!notices.allowed) choices.change { it.without(Group.Notices) }
+    }
+
+    /**
      * All that there is to know of a source but what it finds: who has to allow it, what it keeps in the memory, and
      * whether it is allowed now. Here a new one is written, and then where it finds something ([now] or [slow]).
      */
@@ -371,8 +380,8 @@ class Search private constructor(private val context: Context) {
                     }
                 }
             }
-            // Who types a sum is not after an app.
-            if (Group.Downloads in on && wanted.tells && amount(typed) == null) {
+            // Who types a sum is not after an app, nor who types a day: «domani» found a «Domain Blocker», over the events.
+            if (Group.Downloads in on && wanted.tells && amount(typed) == null && dayAsked(typed, LocalDate.now()) == null) {
                 add { withContext(Dispatchers.Default) { Section(Group.Downloads, downloads.now().downloads(wanted, MOST) { it in here }.map { Found.Download(it) }) } }
             }
         }
@@ -380,14 +389,15 @@ class Search private constructor(private val context: Context) {
 
     /**
      * The events that are [wanted], each as it is said now: the first is a card. Under a day that was typed and has none, what says
-     * so.
+     * so; but not where the calendar could not be read, which says nothing of that day.
      */
     private suspend fun planned(wanted: Wanted): Section<Found> {
         val now = System.currentTimeMillis()
         val zone = ZoneId.systemDefault()
         val day = dayAsked(wanted.typed, LocalDate.ofInstant(Instant.ofEpochMilli(now), zone))
-        val found = events.now().find(wanted, now, zone, MOST)
-        if (found.isEmpty()) return Section(Group.Events, listOfNotNull(day?.let { Found.Free(it) }))
+        val diary = events.now()
+        val found = diary.find(wanted, now, zone, MOST)
+        if (found.isEmpty()) return Section(Group.Events, listOfNotNull(day?.takeIf { diary.read }?.let { Found.Free(it) }))
         return Section(Group.Events, found.mapIndexed { at, one -> Found.Event(one.event, one.event.said(now, zone), one.event.ahead(now, zone), day, one.byPlace, card = at == 0) })
     }
 

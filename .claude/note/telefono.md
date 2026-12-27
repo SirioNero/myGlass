@@ -30,6 +30,10 @@
   `system/Reach.kt`) e non dice mai quello che non ha letto: dov'è lo sfondo; se i colori sono arrivati, stimato
   dalla tinta di `system_accent1_500`; da dove Android prende i colori, da `theme_customization_overlay_packages`
   di `Settings.Secure`, che un'app può leggere (visto con Android 15: senza, quelle righe non ci sono).
+  «Imposta» accanto a «Home predefinita» chiede ad Android come il benvenuto, con un launcher suo e non quello dello sfondo:
+  dopo due no e «non chiedere più» Android risponde no da sé, subito e senza mostrare niente, e una risposta arrivata in meno
+  di `ANSWERED_UNASKED` (`unasked` in `ui/Welcome.kt`) apre la sua pagina delle app per la Home. Se no il tasto non farebbe
+  niente.
   `dumpsys wallpaper` di Android 15 dice di chi è lo sfondo e dove, non i suoi colori: quelli si leggono nel log e
   nel dump di System UI (`ThemeOverlayController`), come fa il controllo `system-colours` della Preview
   della release. "Apri" chiede "Sfondo e stile" all'app `com.android.wallpaper`, che lo è in AOSP e in GrapheneOS (letto

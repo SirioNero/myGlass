@@ -50,9 +50,12 @@
   - `whole`: Aspetto tutta, dall'alto in fondo, in ognuno dei nove temi, con aperte le schede della griglia e del vetro:
     `whole-<tema>-1…`, una foto ogni 1500 pixel finché un dito non la sposta più (`to_the_end`, che apre le schede strada
     facendo). Per aprire il vetro un cursore è spostato di niente che si veda, e la scheda dice «A modo tuo»; la griglia si
-    apre da «4 × 6», perché «Griglia» è anche il nome di un disegno dell'elenco delle app. Poi, col telefono seguito e di
+    apre da «4 × 6», quello che dice accanto al suo titolo («Griglia della Home»). Poi, col telefono seguito e di
     giorno, la notte scelta in Aspetto (`whole-follow-night*`), la Home dopo il tasto Home, che è di nuovo di giorno
-    (`whole-follow-home`), e Aspetto riaperto, che la notte l'ha dimenticata (`whole-follow-again`). Il pezzo di Home del vetro
+    (`whole-follow-home`), e Aspetto riaperto, che la notte l'ha dimenticata (`whole-follow-again`); di nuovo la notte, e la
+    pagina chiusa con «Chiudi» (`whole-follow-closing-1…2`, appena dopo, e `whole-follow-closed`) e con Indietro
+    (`whole-follow-back-1…2` e `whole-follow-back`): la Home è di giorno, e nelle prime due, se c'è ancora la pagina che
+    sbiadisce, lo è anche lei. A un fotogramma al secondo la dissolvenza si vede al più lì. Il pezzo di Home del vetro
     sotto un dito che scorre su Trasparenza, `whole-glass-1…3`: quanti shader c'erano prima e dopo lo dice un avviso della
     corsa (`::notice`, da quello che il debug scrive nel log quando myGlass lascia lo schermo), e devono essere quanti erano. E
     tutta la pagina sotto Scuro coi caratteri e lo schermo più grandi che ci siano, `whole-large-…`.
@@ -79,14 +82,18 @@
     la pagina dice cosa apre la riga) e la riga dopo (`-row-written`); poi myGlass si ferma e `search.json` va via.
   - `playing`: il widget «In riproduzione», con una canzone inventata (`--es plays`, `widget.md`). `playing-panes` è il
     bozzetto della 0.8.0, ogni widget sulla lastra che gli dà il menu (`panel`): si mette accanto a quello; `playing-glass` la
-    stessa Home, dove il vetro è del widget (`ground`), e `playing-drawn` come la fa myGlass da sé. Poi sopra foto del tono opposto (`playing-light-dark`, `-light-day`, `-dark-day`, `-paper-dark`), in ogni tema
-    (`playing-theme-*`), quello che dice in sei misure (`playing-says-*`), la domanda com'è e dopo un no (`playing-question*`),
-    parole lunghissime e arabe, una canzone che prende il posto di un'altra (`playing-turns-1…4`), le altre misure
-    (`playing-more*`, `playing-wide-*`), i caratteri e lo schermo più grandi (`playing-large-*`), la pagina Widget e l'editor.
+    stessa Home, dove il vetro è del widget (`ground`), e `playing-drawn` come la fa myGlass da sé. Poi sopra foto del tono
+    opposto (`playing-light-dark`, `-light-day`, `-dark-day`, `-paper-dark`), in ogni tema (`playing-theme-*`), tenuto col suo
+    menu, sotto Chiaro sopra la foto scura e sotto Scuro (`playing-menu-light-dark`, `playing-menu-dark`), quello che dice
+    in sei misure (`playing-says-*`), la domanda com'è e dopo un no (`playing-question*`), parole lunghissime e arabe, una
+    canzone che prende il posto di un'altra (`playing-turns-1…4`), le altre misure (`playing-more*`, `playing-wide-*`), i
+    caratteri e lo schermo più grandi (`playing-large-*`, con la domanda dopo un no e la fine di quello che dice, che lì scorre), la
+    pagina Widget e l'editor.
   - `agenda`: il widget degli impegni, che nel debug legge il calendario dell'emulatore (il sì l'ha dato l'installazione,
     `-g`): la shell ci mette quelli del pezzo 4 di `design-0.8.md` (`events_are`: `birthday`, `coffee` e `long`), alle 9:41 di
     mercoledì 23 dicembre 2026 a Roma. Com'è disegnato sopra la foto scurita (`agenda-drawn*`), «Niente in programma» e il
-    permesso che manca, che sono inventati (`agenda-says-*`), in ogni tema, sopra foto di tono opposto, in nove misure con la
+    permesso che manca, che sono inventati (`agenda-says-*`), in ogni tema, tenuto col suo menu sotto Chiaro sopra la foto scura
+    e sotto Scuro (`agenda-menu-light-dark`, `agenda-menu-dark`), sopra foto di tono opposto, in nove misure con la
     lastra e senza (`agenda-sizes-*`), con parole lunghe, da destra, una notte e più giorni (`agenda-long`), al 200%
     (`agenda-large*`), la domanda col permesso tolto dalla shell, quella di Android, il no e il sì (`agenda-question*`), la pagina
     Widget e l'editor.
@@ -104,10 +111,9 @@
 - Tre lavori: `build` compila l'APK, una volta sola; un emulatore per ogni gruppo, tutti insieme, lo
   installa senza Gradle e solo se lo SHA-256 è quello di `build`; `publish`,
   il solo che scrive nel repository, mette tutto in un commit. Un gruppo che fallisce o si ferma non ferma gli altri
-  e la corsa finisce in rosso, coi risultati di tutti. Senza APK si pubblica solo `build.log`. Nel suo artifact ogni
-  gruppo mette i risultati in una cartella col suo nome, e `publish` li scarica tutti nello stesso posto: dalla versione 5
-  `download-artifact` mette ogni artifact che trova in una cartella col nome dell'artifact, ma quello solo dritto dove gli
-  si dice, e il 27 dicembre 2026 le corse di un gruppo solo non ne hanno pubblicato niente ("left no verdict").
+  e la corsa finisce in rosso, coi risultati di tutti. Senza APK si pubblica solo `build.log`. Nel suo artifact un gruppo
+  ha i risultati in una cartella col suo nome, e `publish` li scarica tutti nello stesso posto: di un artifact solo
+  `download-artifact` mette quello che c'è dentro dove gli si chiede, senza cartella, e il gruppo era «left no verdict».
 - Con la release `build` compila anche "l'amica", `tools/friend/`: un'app che c'è solo negli emulatori, e che dà alla
   ricerca quello che le danno le app degli altri, fatto bene e fatto male. È un progetto Gradle suo (`./gradlew -p
   tools/friend`), col catalogo di versioni e il wrapper di myGlass, senza R8, firmato con la stessa chiave usa e getta. I
@@ -177,12 +183,16 @@
   `shape-seen` e `focus-seen` fino a 6 e mezzo, `sources` fino a 6, `shape-pages` fino a 5 e mezzo, `published-photo`
   5, `published` 3 (4 se la versione pubblicata conosce i widget delle altre app); `browser`, lanciato a parte, 7 e
   mezzo; `space`, lanciato da solo, 5 con Android 15 e 7 con la 17; `web`, lanciato da solo, 3 con Android 15 e 2 e mezzo
-  con la 17; `playing` (27 dicembre 2026) 5 e mezzo con tutti e due (331 e 336 s); `dots`, `dots-seen` e `dots-space`, lanciati da
-  soli lo stesso giorno, 6 e mezzo, 4 e 3 con Android 15 (378, 235 e 170 s), 7, 3 e 3 con la 17 (402, 182 e 159 s). Con la stanza e
-  le persone (corse del 26 dicembre, sera, su `feature/house-rooms`): `house` 10 e mezzo con
+  con la 17; `playing` (27 dicembre 2026) quasi 6 con tutti e due (fino a 345 e 357 s); `dots`, `dots-seen` e
+  `dots-space`, lanciati da soli lo stesso giorno, 6 e mezzo, 4 e 3 con Android 15 (378, 235 e 170 s), 7, 3 e 3 con la 17 (402,
+  182 e 159 s). Con la stanza e le persone (corse del 26 dicembre, sera, su `feature/house-rooms`): `house` 10 e mezzo con
   Android 15 e 8 con la 17 (631 e 463 s; con `house-rooms` dentro era arrivato a 809 s su una macchina lenta, e ora quel
   controllo sta in `house-board`), `house-board` 4 (233 e 221 s), `house-people` 6 (358 e 321 s), `house-seen` 12 con
-  Android 15 su una macchina lenta (724 s) e 7 e mezzo con la 17. Su una macchina lenta un gruppo dura anche un quarto di
+  Android 15 su una macchina lenta (724 s) e 7 e mezzo con la 17. Con gli impegni (corse del 27 dicembre su
+  `feature/agenda`): `events` da 5 a 7 minuti con Android 15 (308-427 s) e 4 e mezzo con la 17 (273 s), `events-more` 4
+  (242-257 s, e 248 con la 17), `events-seen` da 8 a 12 con Android 15 (494-712 s, quasi tutti di `events-themes`) e 7 e
+  mezzo con la 17 (445 s). Col widget degli impegni (corse del 27 dicembre su `feature/agenda-widget`): `agenda` 4 (225-239
+  s con Android 15, 255 con la 17), `agenda-more` 7 (397-419 s, e 441 con la 17). Su una macchina lenta un gruppo dura anche un quarto di
   più (una volta `look` 12 minuti e mezzo, dove ne voleva 10). Uno dopo l'altro gli stessi controlli vorrebbero quasi
   quattro ore.
   Dal 27 dicembre 2026 `search`, `sources-seen` e `house-trust` sono divisi in due, perché passavano i 12 minuti (`search` fino
@@ -197,11 +207,16 @@
   363. Così quelli con le app vere, che partono solo col loro nome e
   arrivavano a 1148 s (`apps-widgets`) e 1068 (`apps-sizes`): ora `apps-widgets` e `apps-sizes` hanno i widget delle prime due
   pagine, `apps-widgets-more` e `apps-sizes-more` quelli delle ultime due, ognuno sulla sua pagina di sempre (la foto di una
-  pagina è quella di prima), e `apps-glass` solo i tre che guarda, l'agenda, il calendario e la batteria. Ogni gruppo dà
-  qualcosa da mostrare solo alle sue app (`real_things`) e mette sulla Home solo i loro widget (`real_put`): per tutti e
-  diciassette ci volevano da 350 a 450 s prima di qualunque controllo.
-  Le app di musica (corsa del 27 dicembre 2026 su `feature/search-players`, Android 15, lanciati da soli): `players` 7
-  (432 s), `players-bad` 6 e mezzo (395 s), `players-seen` 6 (356 s).
+  pagina è quella di prima: le pagine vuote prima delle loro sono tenute come aggiunte da una mano, se no la Home le chiude,
+  `fitted`, e i widget finiscono su un'altra pagina), e `apps-glass` solo i tre che guarda, l'agenda, il calendario e la
+  batteria. Ogni gruppo dà qualcosa da mostrare solo alle sue app (`real_things`) e mette sulla Home solo i loro widget
+  (`real_put`): per tutti e diciassette ci volevano da 350 a 450 s prima di qualunque controllo. Il 27 dicembre, con Android
+  15 e 17: `search` 296 e 395 s, `search-allowed` 486 e 452, `sources-seen` 295 e 316, `messages-seen` 486 e 326,
+  `house-trust` 346 e 365, `house-strangers` 206 e 271, `apps-widgets` 410 e 521, `apps-widgets-more` 580 e 615,
+  `apps-glass` 284 e 326, `apps-sizes` 428 e 476, `apps-sizes-more` 560 e 589: tutti sotto i 12 minuti.
+  Le app di musica (corse del 27 dicembre 2026 su `feature/search-players`): `players` da 6 e mezzo a 7 con Android 15
+  (386-432 s) e 6 con la 17 (367 s), `players-bad` da 5 e mezzo a 6 e mezzo (322-395 s) e 6 (356 s), `players-seen` da 5
+  a 6 (308-356 s) e 6 e mezzo (388 s).
   I gruppi sono cinquantadue, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
   volta, anche a più corse insieme: in una corsa intera almeno trentadue aspettano che altri finiscano. Il 26 dicembre con
   Android 15 hanno aspettato in undici, fino a 11 minuti, e la corsa è durata 29; con la 17, pronta un minuto dopo,

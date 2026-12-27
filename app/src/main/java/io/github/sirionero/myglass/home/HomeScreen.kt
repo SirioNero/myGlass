@@ -1,6 +1,7 @@
 package io.github.sirionero.myglass.home
 
 import android.graphics.Bitmap
+import android.os.PowerManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -153,6 +154,7 @@ import io.github.sirionero.myglass.widget.agenda
 import io.github.sirionero.myglass.widget.agendaTold
 import io.github.sirionero.myglass.widget.playing
 import io.github.sirionero.myglass.widget.rememberAgenda
+import io.github.sirionero.myglass.widget.roundIn
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
@@ -315,11 +317,14 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
         }
     }
     // The list or a folder has opened an app, or the screen is off: when the Home is back, it is the Home. But for the list, or
-    // the search, where the private space was asked for, if that is Android asking for the lock of the phone.
+    // the search, where the private space was asked for, if that is Android asking for the lock of the phone: with the screen on,
+    // and for who is back within a minute.
     val unlocking = remember { Unlocking({ context.myGlass.apps.spaceAsked }) }
+    val power = remember(context) { context.getSystemService(PowerManager::class.java) }
     LifecycleStartEffect(sheet) {
         onStopOrDispose {
-            if (!unlocking.stays(context.myGlass.apps.privateSpace.value is PrivateSpace.Closed, state.homePresses)) sheet.shut()
+            val lit = power?.isInteractive != false
+            if (!unlocking.stays(context.myGlass.apps.privateSpace.value is PrivateSpace.Closed, state.homePresses, lit)) sheet.shut()
             unfold.shut()
             state.unframe()
             state.listed = null
@@ -838,7 +843,7 @@ internal fun TileBox(
     ) {
         // The names of the dock are on its glass, as those in a folder are on the glass of that.
         TileLook(tile, entry, look, size, iconSize, names, state, live, icon, onGlass = inside || from == Origin.Dock, seen, framed, sight, calendar)
-        if (arc != null && !framed) Arc(tile.round, arc)
+        if (arc != null && !framed) Arc(tile.roundIn(size.width.value - WIDGET_ROOM.value * 2, size.height.value - WIDGET_ROOM.value * 2), arc)
         // One in the frame has a dot of it where the button is on the others.
         if (state.editing && !framed) {
             val at = minusOf(tile, size, iconSize, names)
@@ -884,11 +889,13 @@ private fun TileLook(
                 compositingStrategy = CompositingStrategy.ModulateAlpha
             }
             val place = Modifier.size(size).padding(WIDGET_ROOM)
-            Spacer(place.graphicsLayer { }.thread(tile.round, state.editing && !framed && stand?.paned(spec.base) == false))
+            // As round as it is in the cells that it has, which are a different size only when it takes others.
+            val round = spec.base.roundIn(size.width.value - WIDGET_ROOM.value * 2)
+            Spacer(place.graphicsLayer { }.thread(round.dp, state.editing && !framed && stand?.paned(spec.base) == false))
             // In the finger that carries it, it has another sight of what plays, and of the events.
             val plays = sight ?: if (spec.playing().isNotEmpty()) rememberSight() else null
             val agenda = calendar ?: if (spec.agenda().isNotEmpty()) rememberAgenda() else null
-            WidgetView(spec, live, place.then(coming), stand ?: Stand.before(spec.base, tile.panel), playing = plays, agenda = agenda)
+            WidgetView(spec, live, place.then(coming), stand ?: Stand.before(spec.base, tile.panel), playing = plays, agenda = agenda, round = round)
         }
         tile.guest != null -> GuestLook(tile.guest, Modifier.size(size).padding(WIDGET_ROOM))
         entry != null || look != null -> {

@@ -27,7 +27,12 @@ import io.github.sirionero.myglass.Settings
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.AppIcon
 import io.github.sirionero.myglass.apps.AppWithName
+import io.github.sirionero.myglass.apps.DotPlace
 import io.github.sirionero.myglass.apps.IconShape
+import io.github.sirionero.myglass.apps.Shaped
+import io.github.sirionero.myglass.apps.dot
+import io.github.sirionero.myglass.apps.dotFrom
+import io.github.sirionero.myglass.apps.dotLook
 import io.github.sirionero.myglass.home.LocalLettering
 import io.github.sirionero.myglass.myGlass
 
@@ -97,11 +102,13 @@ fun rememberSomeApps(settings: Settings, count: Int): List<AppEntry> {
 
 /**
  * Some of the user's own apps, drawn as the icons are now: what is chosen for the icons is seen on them at once, and
- * not only on the Home, which is behind this page. With their names under them where the Home has them.
+ * not only on the Home, which is behind this page. With their names under them where the Home has them, and two of them with
+ * a dot where the dots are chosen ([dots]). Four, as many as the columns of the Home and the dock of the glass: each has about
+ * the room of a column of the Home, and a name that is whole there is whole here.
  */
 @Composable
 fun IconsNow(settings: Settings) {
-    val some = rememberSomeApps(settings, 5)
+    val some = rememberSomeApps(settings, 4)
     if (some.isEmpty()) return
     // On a plane they would be on a ground that no icon of the Home has: they are on the wallpaper, seen through a window.
     if (LocalUnder.current == Under.Plane) {
@@ -109,14 +116,32 @@ fun IconsNow(settings: Settings) {
         Window(104.dp) {
             // Under an old one there is a plate, which a photo that turns the Home changes too.
             OnHome {
+                val dotted = dots()
                 Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
-                    for (app in some) AppWithName(app, 48.dp, settings.names, Modifier.weight(1f), lettering = LocalLettering.current)
+                    for ((at, app) in some.withIndex()) {
+                        AppWithName(app, 48.dp, settings.names, Modifier.weight(1f), icon = dotted(at), lettering = LocalLettering.current)
+                    }
                 }
             }
         }
         return
     }
+    val dotted = dots()
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        for (app in some) AppIcon(app, 48.dp)
+        for ((at, app) in some.withIndex()) AppIcon(app, 48.dp, dotted(at))
     }
+}
+
+/** What the dots of [IconsNow] say, by the place of their icon: the second and the fourth have one, whatever has come. */
+private val SHOWN = mapOf(1 to 3, 3 to 12)
+
+/**
+ * The dots of [IconsNow], as the Home has them there, in the theme of where this is: each the first of the modifiers of its icon,
+ * whose bite is cut from all that comes after it. They say how the dots are, and not what has come; none while none are chosen.
+ */
+@Composable
+private fun dots(): (Int) -> Modifier {
+    val look = dotLook(DotPlace.Home)
+    val from = Shaped.shape(LocalContext.current, LocalTheme.current.look.icons).dotFrom()
+    return { at -> SHOWN[at]?.let { Modifier.dot(look, it, from) } ?: Modifier }
 }

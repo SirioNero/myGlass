@@ -11,6 +11,9 @@ import io.github.sirionero.myglass.events.Said
 import io.github.sirionero.myglass.events.Words
 import io.github.sirionero.myglass.events.nextChange
 import io.github.sirionero.myglass.events.startOf
+import io.github.sirionero.myglass.playing.Art
+import io.github.sirionero.myglass.playing.Keys
+import io.github.sirionero.myglass.playing.PlayingLayout
 import io.github.sirionero.myglass.widget.AGENDA_MOST
 import io.github.sirionero.myglass.widget.Agenda
 import io.github.sirionero.myglass.widget.AgendaLayout
@@ -28,6 +31,7 @@ import io.github.sirionero.myglass.widget.agendaHours
 import io.github.sirionero.myglass.widget.agendaLaid
 import io.github.sirionero.myglass.widget.inAgenda
 import io.github.sirionero.myglass.widget.listed
+import io.github.sirionero.myglass.widget.readFromTheRight
 import io.github.sirionero.myglass.widget.told
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -220,6 +224,38 @@ class AgendaTest {
         assertEquals(Form.Wide, AgendaLayout(235f, 183f).form)
     }
 
+    /** «Android non lo permette ancora» is said as what plays says it, and the wide one wrote it at the top of the column of the events. */
+    @Test
+    fun `where the calendar may not be read it is said under the sign as what plays says it, and in a line beside it`() {
+        for (letters in listOf(1f, 215f / 183f, 1.3f)) for ((wide, high) in listOf(329f to 183f, 142f to 183f, 329f to 397f, 235f to 183f)) {
+            val agenda = AgendaLayout(wide, high, letters)
+            val playing = PlayingLayout(wide, high, letters)
+            val size = "$wide × $high at $letters"
+            assertTrue(size, agenda.form == Form.Wide || agenda.form == Form.Narrow)
+            assertEquals(size, 0f, agenda.refusedFrom, 0f)
+            assertTrue(size, agenda.refusedLines >= 1)
+            // The last line rests as far over the bottom as in what plays without a song, whatever lines what to do takes.
+            for (lines in 0..agenda.refusedLines) {
+                val last = agenda.refusedFirst(lines) + if (lines == 0) 0f else (AgendaLayout.STEP + AgendaLayout.LINE * (lines - 1)) * letters
+                val said = playing.write(Art.Note, Keys.None, label = false, { 1 }, { minOf(it, lines) })
+                val end = if (said.unders == 0) said.title else said.under + PlayingLayout.LINE * (said.unders - 1) * letters
+                assertEquals("$size, $lines lines", end, last, 0.01f)
+            }
+        }
+        // In a line beside the sign, also where the number of today would be on the left, and in the middle of it.
+        for ((wide, high) in listOf(329f to 69f, 142f to 69f)) {
+            val strip = AgendaLayout(wide, high)
+            assertEquals(Form.Strip, strip.form)
+            assertEquals(AgendaLayout.SIGN - AgendaLayout.SIGN_IN + AgendaLayout.IN, strip.refusedFrom, 0f)
+            for (lines in 0..strip.refusedLines) {
+                val top = strip.refusedFirst(lines) - AgendaLayout.TITLE_BASE
+                val bottom = strip.refusedFirst(lines) + (if (lines == 0) 0f else AgendaLayout.STEP + AgendaLayout.LINE * (lines - 1)) + AgendaLayout.TAIL
+                assertEquals("$wide × $high, $lines lines", high / 2, (top + bottom) / 2, 0.01f)
+            }
+        }
+        assertEquals("in 4×1 two lines of what to do, if all of it has room in them", 2, AgendaLayout(329f, 69f).refusedLines)
+    }
+
     @Test
     fun `today's number is alone where its name would leave it small, and is written a little to the left`() {
         // A cell on a pane: the name over the number, which is as wide as the room.
@@ -245,6 +281,16 @@ class AgendaTest {
         // Its digits begin a little in from where it is written: in 4×2 it is written 3 to the left of the name, in 4×1 2.2.
         assertEquals(-3f, AgendaLayout(329f, 183f).numberX, 0.001f)
         assertEquals(-2.2f, AgendaLayout(329f, 69f).numberX, 0.001f)
+    }
+
+    @Test
+    fun `words are read from the right as the first of their letters that has a way of its own`() {
+        assertTrue("\u0627\u062c\u062a\u0645\u0627\u0639 \u0627\u0644\u0639\u0627\u0626\u0644\u0629".readFromTheRight())
+        assertTrue("12:00 \u05e9\u05dc\u05d5\u05dd".readFromTheRight())
+        assertFalse("Concerto di Natale".readFromTheRight())
+        assertFalse("Cena \u0627\u062c\u062a\u0645\u0627\u0639".readFromTheRight())
+        assertFalse("12:30 \u2013 13:00".readFromTheRight())
+        assertFalse("".readFromTheRight())
     }
 
     @Test

@@ -202,7 +202,11 @@ fun SearchResults(
     val icons = now.firstOrNull { it.group == Group.Apps }?.rows.orEmpty().take(APP_ROWS * cols)
     val order = remember { Arrived() }
     val (late, lateOrder) = arrived(under.late, asked.map { it.app }, order.was)
-    val pane = pieces(now.filter { it.group != Group.Apps }, under, offers(tail.of) { sources.offers(it) }, sends, late)
+    val offered = offers(tail.of) { sources.offers(it) }
+    // And last the music apps, where one lets itself be searched, none is on, and the words may go to one.
+    val wordsGo = remember(tail.of) { search.canSend(tail.of) }
+    val toPlayers = sources.offersPlayers && wordsGo && mayOfferPlayers(musicApps.orEmpty().map { it.app }, chosen.players, granted.players, refused)
+    val pane = pieces(now.filter { it.group != Group.Apps }, under, offered, sends, late, playersOffered(tail.of, offered, toPlayers))
     val shown = (now + under.all).map { it.group }
     fun few(section: Section<Found>) = shown.few(section.group, together = now.size + under.first.size, coming = section.rows.count { it is Found.Event && it.coming })
     val first = (pane.firstOrNull() as? Piece.Rows)?.section?.group
@@ -270,6 +274,10 @@ fun SearchResults(
                     if (number > 0) Hair()
                     Offer(group, sources) { searching.show(group) }
                 }
+                if (piece.players) key("players") {
+                    if (piece.groups.isNotEmpty()) Hair()
+                    PlayersOffer(sources) { searching.show(players = true) }
+                }
             }
         } else if (piece == Piece.SendTo) item(key = "send", contentType = "send") {
             SendRow(searching, typed, sendTo, refused, sight.calm, Modifier.animateItem(tween(160), null, null).padding(top = if (at == 0) 0.dp else 12.dp))
@@ -286,10 +294,10 @@ fun SearchResults(
         }
     }
     // Since when each row is where it is among the others, to tell whether a finger came for it (see Touched). The word that
-    // shows the other rows of a group is one of them: what it shows comes where it was.
-    val arrivals = pane.flatMap { piece ->
-        val section = (piece as? Piece.Rows)?.section ?: return@flatMap emptyList()
-        listOfNotNull<Any>(section.group.takeIf { others(section) }) + section.rows.map { it.arrival }
+    // shows the other rows of a group is one of them: what it shows comes where it was. So are what is offered, the row that sends
+    // the words to the music apps and what those said: what grows or goes there moves all that is under it.
+    val arrivals = pane.arrivals({ it.arrival }, { others(it) }, sendTo.map { it.app }) { app ->
+        (asked.firstOrNull { it.app == app }?.heard as? Heard.Songs)?.songs.orEmpty().map { it.id }
     }
     SideEffect { searching.came.are(arrivals, SystemClock.uptimeMillis()) }
     DisposableEffect(searching) { onDispose { searching.came.are(emptyList(), SystemClock.uptimeMillis()) } }
@@ -446,7 +454,8 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
         is Found.Chat -> Touched(searching, one, best, one.name, one.app.label, stringResource(R.string.find_open_chat)) {
             val side = with(LocalDensity.current) { MARK.roundToPx() }
             val photo by produceState(search.quick.photoNow(one)?.asImageBitmap(), one) { if (value == null) value = search.quick.photo(one, side)?.asImageBitmap() }
-            photo?.let { Picture(it, CircleShape) } ?: Initials(one.name, Mark.Write)
+            // As a contact without one: a colour of its own, by its app and its shortcut, which stay when the name changes.
+            photo?.let { Picture(it, CircleShape) } ?: TintedInitials(one.name, "${one.shortcut.`package`} ${one.shortcut.id}", Mark.Write)
         }
         is Found.Page -> {
             // What it opens the name of its group has said already: here only who can't see it hears it.
@@ -480,7 +489,8 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
         is Found.Event -> if (one.card) EventCard(searching, one, best) else EventRow(searching, one, best)
         is Found.Free -> FreeDay()
         is Found.Text -> MessageRow(searching, one, best, one.sms.said, stringResource(R.string.find_open_chat)) {
-            one.sms.person?.let { ContactFace(search.people, it) } ?: Initials(one.sms.said.who, Mark.Write)
+            // Who is not in the address book has the colour of their number, however each message writes it.
+            one.sms.person?.let { ContactFace(search.people, it) } ?: TintedInitials(one.sms.said.who, one.sms.message.who.key, Mark.Write)
         }
         is Found.Notice -> {
             val does = if (one.found.chat != null) stringResource(R.string.find_open_chat) else stringResource(R.string.find_open_in, one.app.label)
@@ -577,7 +587,31 @@ private fun Picture(image: ImageBitmap, shape: Shape) =
 private val Found.arrival: Any get() = javaClass to id
 
 /** When the finger that is on a row came down, on the clock of the touches: null while there is none. */
-private class Down(var at: Long? = null)
+internal class Down(var at: Long? = null)
+
+/**
+ * Writes in [down] when a finger came down on this, until the last finger is up and what it did is done. The finger is only looked
+ * at: nothing of it is taken from the row, nor from the list.
+ */
+internal fun Modifier.seesDown(down: Down): Modifier = pointerInput(down) {
+    awaitEachGesture {
+        try {
+            down.at = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial).uptimeMillis
+            // Until the last finger is up, and what it did is done.
+            do {
+                val event = awaitPointerEvent(PointerEventPass.Final)
+            } while (event.changes.any { it.pressed })
+        } finally {
+            down.at = null
+        }
+    }
+}
+
+/**
+ * Whether the touch on the row of [one], whose finger came [down] when it did, was for it: not less than half a second after the row
+ * came where it is (Arrivals). Who has the screen read, or uses a keyboard, has no finger: it is now.
+ */
+internal fun Searching.cameFor(one: Found, down: Down): Boolean = came.counts(one.arrival, down.at ?: SystemClock.uptimeMillis())
 
 /**
  * A row: what was found, and what touching it does, that TalkBack says too. One that [opens] nothing is only read. What a row
@@ -620,25 +654,11 @@ internal fun Touched(
     }
     val said = if (spoken) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier
     // A finger that came down less than half a second after the row came where it is was on its way to something else: to the
-    // row that was there, before one that came late, or that something that came moved (Arrivals). The finger is only looked
-    // at: nothing of it is taken from the row, nor from the list.
+    // row that was there, before one that came late, or that something that came moved (Arrivals).
     val down = remember { Down() }
-    val seen = Modifier.pointerInput(down) {
-        awaitEachGesture {
-            try {
-                down.at = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial).uptimeMillis
-                // Until the last finger is up, and what it did is done.
-                do {
-                    val event = awaitPointerEvent(PointerEventPass.Final)
-                } while (event.changes.any { it.pressed })
-            } finally {
-                down.at = null
-            }
-        }
-    }
+    val seen = Modifier.seesDown(down)
     val touch = said.then(seen).combinedClickable(source, indication = null, onClickLabel = does, onLongClick = if (hold) ask else null) {
-        // Who has the screen read, or uses a keyboard, has no finger: it is now.
-        if (searching.came.counts(one.arrival, down.at ?: SystemClock.uptimeMillis())) {
+        if (searching.cameFor(one, down)) {
             if (one !is Found.Sum) quiet()
             searching.run(one)
         }
@@ -694,8 +714,7 @@ internal fun Do(mark: Mark, label: String, run: () -> Unit) {
 
 /** A place where the search does not look yet: Android may have to allow it, and when it did not there is [help]. It can be told not to ask again. */
 @Composable
-private fun Offer(group: Group, sources: Sources, help: () -> Unit) = Row(Modifier.fillMaxWidth().padding(start = ROW_SIDE), verticalAlignment = Alignment.CenterVertically) {
-    val theme = LocalTheme.current
+private fun Offer(group: Group, sources: Sources, help: () -> Unit) {
     val quiet = keyboardAway()
     val (mark, also) = when (group) {
         Group.House -> Mark.House to R.string.find_also_house
@@ -716,6 +735,15 @@ private fun Offer(group: Group, sources: Sources, help: () -> Unit) = Row(Modifi
             sources.turn(group, true)
         }
     }
+    OfferRow(mark, stringResource(also), if (stuck) stringResource(R.string.find_stuck) else sources.asks(group), ask) { sources.quiet(group) }
+}
+
+/** What is offered at the end of the results: what it [says], with [under] it what there is to know, what a touch does ([ask]), and the X that has it [quiet]. */
+@Composable
+private fun OfferRow(mark: Mark, says: String, under: String?, ask: () -> Unit, quiet: () -> Unit) = Row(
+    Modifier.fillMaxWidth().padding(start = ROW_SIDE), verticalAlignment = Alignment.CenterVertically,
+) {
+    val theme = LocalTheme.current
     Row(
         Modifier.weight(1f).press(onClick = ask).heightIn(min = 58.dp).padding(vertical = 8.dp),
         Arrangement.spacedBy(ROW_GAP),
@@ -723,11 +751,25 @@ private fun Offer(group: Group, sources: Sources, help: () -> Unit) = Row(Modifi
     ) {
         MarkTile(mark)
         Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Say(stringResource(also))
-            (if (stuck) stringResource(R.string.find_stuck) else sources.asks(group))?.let { Say(it, Type.Small, theme.soft) }
+            Say(says)
+            under?.let { Say(it, Type.Small, theme.soft) }
         }
     }
     val no = stringResource(R.string.find_no_offer)
     // As far as the edge of the row, so that its sign is right under the one at the end of the field.
-    Box(Modifier.press { sources.quiet(group) }.semantics { contentDescription = no }.size(48.dp), Alignment.Center) { GlyphIcon(Glyph.Close, theme.soft, size = 18.dp) }
+    Box(Modifier.press(onClick = quiet).semantics { contentDescription = no }.size(48.dp), Alignment.Center) { GlyphIcon(Glyph.Close, theme.soft, size = 18.dp) }
+}
+
+/**
+ * The music apps, offered last: a touch opens the page of the search where they are, and [show]s them. Nothing reaches any of them
+ * from here: each is turned on there, with a finger.
+ */
+@Composable
+private fun PlayersOffer(sources: Sources, show: () -> Unit) {
+    val quiet = keyboardAway()
+    val ask = {
+        quiet()
+        show()
+    }
+    OfferRow(Mark.Note, stringResource(R.string.find_also_players), stringResource(R.string.find_also_players_where), ask, sources::quietPlayers)
 }

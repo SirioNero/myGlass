@@ -1,15 +1,17 @@
 package io.github.sirionero.myglass
 
 import android.media.session.PlaybackState
+import androidx.compose.ui.graphics.ImageBitmap
 import io.github.sirionero.myglass.playing.COVER_MOST
 import io.github.sirionero.myglass.playing.COVER_WAITS
+import io.github.sirionero.myglass.playing.Cover
 import io.github.sirionero.myglass.playing.Heard
 import io.github.sirionero.myglass.playing.Key
 import io.github.sirionero.myglass.playing.Keys
 import io.github.sirionero.myglass.playing.Playing
 import io.github.sirionero.myglass.playing.Touch
+import io.github.sirionero.myglass.playing.awaiting
 import io.github.sirionero.myglass.playing.coverSide
-import io.github.sirionero.myglass.playing.coverStays
 import io.github.sirionero.myglass.playing.firstTold
 import io.github.sirionero.myglass.playing.keys
 import io.github.sirionero.myglass.playing.toShow
@@ -21,6 +23,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import java.lang.reflect.Proxy
 
 /** Which of the apps that play is shown, and what is made of what it says. No song here is a song. */
 class PlayingTest {
@@ -104,20 +107,44 @@ class PlayingTest {
         assertEquals(1, coverSide(300, 300, 0))
     }
 
+    /** A cover that nobody looks at. */
+    private fun cover() = Cover(Proxy.newProxyInstance(javaClass.classLoader, arrayOf(ImageBitmap::class.java)) { _, _, _ -> error("not read") } as ImageBitmap)
+
+    private val bare = Playing.Song("org.example.player", "A light left on", "Velvet Quartet", plays = true, keys = setOf(Key.Play), cover = null)
+
     @Test
     fun `the cover of before stays a moment for the next song of the same app, and no longer`() {
-        assertEquals(COVER_WAITS, coverStays(sameApp = true, since = 0))
-        assertEquals(COVER_WAITS - 200, coverStays(sameApp = true, since = 200))
-        assertEquals(0, coverStays(sameApp = true, since = COVER_WAITS))
-        assertEquals(0, coverStays(sameApp = true, since = 60_000))
-        assertEquals("the clock can't go back", COVER_WAITS, coverStays(sameApp = true, since = -5))
-        assertEquals(0, coverStays(sameApp = false, since = 0))
+        val old = cover()
+        val before = bare.copy(title = "The last tram", cover = old)
+        for (since in listOf(0L, 200L, COVER_WAITS - 1)) {
+            assertEquals("$since", bare.copy(cover = old), bare.awaiting(before, since))
+            assertEquals("another app has nothing to do with it", bare.copy(late = true), bare.awaiting(before.copy(app = "org.example.other"), since))
+        }
+        for (since in listOf(COVER_WAITS, 60_000L)) assertEquals("$since", bare, bare.awaiting(before, since))
+        val own = bare.copy(cover = cover())
+        for (since in listOf(0L, 60_000L)) assertEquals("its own is there at once", own, own.awaiting(before, since))
+    }
+
+    @Test
+    fun `a cover that comes late has its place, unless the app has just had a song without one`() {
+        // Whatever was there, the words are beside a cover that may come, and after that beside the icon.
+        for (before in listOf(null, Playing.Refused, Playing.Silence(bare.app), bare.copy(app = "org.example.other"))) {
+            val waited = bare.awaiting(before, 0)
+            assertEquals("$before", bare.copy(late = true), waited)
+            assertEquals(Keys.All, waited.which)
+            assertEquals("it may say something else meanwhile", waited.copy(plays = false), bare.copy(plays = false).awaiting(waited, 300))
+            assertEquals("the next one is waited for as long", waited.copy(title = "The last tram"), bare.copy(title = "The last tram").awaiting(waited, 0))
+            assertEquals(bare, bare.awaiting(waited, COVER_WAITS))
+        }
+        assertEquals(Keys.Bare, bare.which)
+        assertEquals(Keys.All, bare.copy(cover = cover()).which)
+        // The next one of that app, or the same with the Home back: they would go there and back each time.
+        for (title in listOf(bare.title, "The last tram")) assertEquals(bare.copy(title = title), bare.copy(title = title).awaiting(bare, 0))
     }
 
     @Test
     fun `a touch does what is written there, and nothing where there is nothing to do`() {
         val song = Playing.Song("org.example.player", "A light left on", null, plays = true, keys = setOf(Key.Play), cover = null)
-        assertEquals(Keys.All, song.which)
         assertEquals(Touch.Press(Key.Play), song.touch(Key.Play))
         assertNull("a key that the app doesn't give is there, and has no answer", song.touch(Key.After))
         assertEquals(Touch.Open, song.touch(null))

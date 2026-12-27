@@ -89,7 +89,7 @@ fun SearchPages(searching: Searching, there: () -> Boolean) = OverHome {
         searching.options && there(),
         enter = slideInVertically(tween(260)) { it / 14 },
         exit = ExitTransition.None,
-    ) { Box(fades().fillMaxSize().keepsDrags()) { SearchScreen(searching.sources, searching.about) { searching.options = false } } }
+    ) { Box(fades().fillMaxSize().keepsDrags()) { SearchScreen(searching.sources, searching.about, searching.players) { searching.options = false } } }
     val held = searching.held
     if (held != null && there()) {
         BackHandler { searching.held = null }

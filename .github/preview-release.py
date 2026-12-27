@@ -599,6 +599,45 @@ def first_run():
     closed("Closed, and with the Home button")
 
 
+def welcome_panes():
+    """The card of Scuro in the welcome has the panes that the Home has in Scuro. The card works out how its widgets stand
+    in a small density of its own, and measures their letters in that: in the one of the screen every text seemed wider
+    than its box, and Batteria and Oggi had a pane there that the Home doesn't have. The card is the screen made smaller:
+    what is in a box of the Home is there in that box made as much smaller, and its edge is looked at as much nearer."""
+    home()
+    first = settings()
+    if theme_of(first) != "dark" or first.get("welcome"):
+        raise Unseen(f"the Home is not the one that first-run leaves, in Scuro and past the welcome: its theme is {theme_of(first)}")
+    names = BIG_CLOCK, BATTERY, TODAY
+    if not on_screen(lambda: all(map(find, names)), 20):
+        raise Unseen(f"the first Home has not {', '.join(names)} on its page. On the screen: {words()}")
+    boxes = {name: widget_box(name) for name in names}
+    # What says how they stand comes a moment after the Home.
+    time.sleep(3)
+    on_home = {name: edge_of(box) for name, box in boxes.items()}
+    picture("welcome-panes-home")
+    try:
+        start_with({**first, "welcome": True})
+        welcome("Asked for again")
+        card = find(CARDS[2])
+        if middle_card() != CARDS[2] or not card:
+            raise Unseen(f"with Scuro in use the welcome has {middle_card()} in the middle. On the screen: {words()}")
+        # It comes into sight when all of it is there.
+        time.sleep(3)
+        across, down = (card[2] - card[0]) / 1080, (card[3] - card[1]) / 2400
+        smaller = lambda box: (round(card[0] + box[0] * across), round(card[1] + box[1] * down), round(card[0] + box[2] * across), round(card[1] + box[3] * down))
+        in_card = {name: edge_of(smaller(box), round(12 * across), round(8 * across)) for name, box in boxes.items()}
+        picture("welcome-panes-card")
+    finally:
+        start_with(first)
+        home()
+    said = "; ".join(f"{name} {on_home[name]:.3f} sharp on the Home and {in_card[name]:.3f} in the card" for name in names)
+    pane = lambda edge: "a pane" if edge >= 0.03 else "none" if edge < 0.02 else "maybe"
+    if any(pane(on_home[name]) != pane(in_card[name]) or pane(on_home[name]) == "maybe" for name in names):
+        raise Wrong(f"the card of Scuro has not the panes of the Home in Scuro: {said}. A pane is 0.03 or more, none less than 0.02")
+    return f"{', '.join(f'{name} {pane(on_home[name])}' for name in names)}, there and here: {said}"
+
+
 def first_run_home():
     """Before the welcome is closed: the Home button, which opens another MainActivity than the icon did; larger letters,
     for which Android makes the activity again; what it puts over every app, for which it does not have to; and the end
@@ -3098,9 +3137,9 @@ def look_moved():
 # The measure of the Home: its grid, its dock, how large its icons and their names are, and the lock. The first Home of
 # the emulator has its first page full, three widgets over two rows of icons, and four apps in the dock.
 
-# The title of the card of the grid in Aspetto, which the drawing of the list of the apps in a grid has too, in the block
-# over it: the card is opened by what it says beside its title (grid_now).
-GRID = "Griglia"
+# The title of the card of the grid in Aspetto (grid_home): the drawing of the list of the apps in a grid, in the block over
+# it, is "Griglia". The card is opened by what it says beside its title (grid_now).
+GRID = "Griglia della Home"
 NUMBERS = {"Colonne": "cols", "Righe": "rows", "Posti nel dock": "dock"}
 LOCK = "Blocca la Home"
 LOCKED = "Sblocca la Home"
@@ -3147,7 +3186,7 @@ def out_of_place(saved):
 
 def grid_now():
     """What the card of the grid says beside its title, its columns and its rows: a touch there opens it, as one on the
-    title does. Not the title, which is also the name of the drawing of the list of the apps in a grid, over the card."""
+    title does."""
     shape = shape_of()
     return f"{shape['cols']} × {shape['rows']}"
 
@@ -4854,15 +4893,16 @@ def rim(name):
     return edge_of(widget_box(name))
 
 
-def edge_of(box):
+def edge_of(box, out=12, inside=8):
     """How sharp the edge of a widget drawn there is: the largest step of light between two points side by side, across
-    where its pane would end on the left and on the right, halfway down. A pane has a lit edge and a shadow, some 0.1 and
-    never less than 0.03 in any theme; a wallpaper of myGlass with nothing on it changes by less than 0.01."""
+    where its pane would end on the left and on the right, halfway down, from so many points [out] of it to so many
+    [inside]. A pane has a lit edge and a shadow, some 0.1 and never less than 0.03 in any theme; a wallpaper of myGlass
+    with nothing on it changes by less than 0.01."""
     left, top, right, bottom = box
     rows = top + (bottom - top) * 35 // 100, top + (bottom - top) * 65 // 100
     sharp = []
     # More outside than inside: what a widget with no pane writes may begin a few points from its edge.
-    for across in ((left - 12, left + 8), (right - 8, right + 12)):
+    for across in ((left - out, left + inside), (right - inside, right + out)):
         steps = []
         for row in pixels((across[0], rows[0], across[1], rows[1]))[::4]:
             seen_ = [light_of(row, x) for x in range(across[1] - across[0])]
@@ -5907,7 +5947,7 @@ WEB_SILENT, WEB_NO_WAY, WEB_NOTHING = "Il web non risponde", "Il telefono non ar
 MOUNTAIN = "Monte Bianco"
 # What the results offer at their end, under the block: rows that are not of the web.
 OFFERED = ("Cerca anche nei contatti", "Cerca anche tra file e musica", "Cerca anche nei file", "Cerca anche negli SMS",
-           "Cerca anche tra le notifiche", "Cerca anche in casa")
+           "Cerca anche tra le notifiche", "Cerca anche in casa", "Cerca anche nelle app di musica")
 # The map of the apps that dumpsys netstats prints: the line over its rows, and the one it has in their place when it has none.
 UID_STATS, NO_UID_STATS = "uid rxBytes rxPackets txBytes txPackets", "mAppUidStatsMap is empty"
 
@@ -8555,6 +8595,27 @@ def playing_keys():
         raise Wrong("the app opened from what plays is counted among those opened more")
 
 
+def playing_alone():
+    """Somebody had the search look among the notifications, and then took the access back on Android's page: the switch is off, and in the
+    file the choice is still on. Asked for again by the widget, the access is for what plays alone: the choice is off in the file
+    too, and Android brings myGlass no notification."""
+    friend_plays("song")
+    adb("shell", "cmd", "notification", "disallow_listener", LISTENS)
+    looks_in(groups={"Notices": True})
+    shows_playing(NOT_ALLOWED, "with the access taken back")
+    go(lambda: tap(NOT_ALLOWED), MAY_I, GO_ON, fault=Wrong)
+    let_in(lambda: tap(GO_ON), "playing-alone-android")
+    back_from_android()
+    shows_playing(plays(TRAIN), "allowed again on Android's page,")
+    if looks() != {"Notices": False}:
+        raise Wrong(f"allowed for the widget, the search had wanted the notifications and may have them again: what is saved is {looks()}")
+    # Android has them brought at once to who is let in, and it is myGlass that says no.
+    until(lambda: not listening(), 30)
+    time.sleep(5)
+    if listening():
+        raise Wrong("allowed for the widget, Android brings the notifications to myGlass, for a search that was off")
+
+
 def playing_last():
     """The app that played is closed, and its session is gone: the widget says that nothing plays, and which app it was, with what
     Android tells of the keys of the headphones. A finger on its key, and nothing else, has it go on."""
@@ -8844,7 +8905,8 @@ def events_asked():
     else:
         raise Wrong(f"touched, the row did not bring Android's question again. In front: {front()}. On the screen: {words()}")
     touch("swipe", *centre(yes()[0]) * 2, 60)
-    title = lambda: said_as(r"Domani · \w+ \d+ \w+")
+    # Its spaces are of the kind that no line breaks at, but the one after the dot.
+    title = lambda: said_as(r"Domani\s· \w+\s\d+\s\w+")
     if not on_screen(lambda: title() and event_said(DENTIST) and event_said(EVE), 30):
         raise Wrong(f"Android said yes, and tomorrow is not found under its name with {DENTIST} and {EVE}. On the screen: {words()}")
     picture("events-asked-tomorrow")
@@ -9075,7 +9137,7 @@ def events_taken_back():
     was = running()
     restart(lambda: adb("shell", f"pm revoke {APP} android.permission.READ_CALENDAR"))
     look_for("domani", TRY_EVENTS, within=30)
-    if said_as(r"Domani · .+") or event_said(DENTIST) or event_said(EVE):
+    if said_as(r"Domani\s· .+") or event_said(DENTIST) or event_said(EVE):
         raise Wrong(f"with the calendar taken back an event is still found. On the screen: {words()}")
     picture("events-taken-back-offer")
     where_to_look()
@@ -9087,24 +9149,41 @@ def events_taken_back():
     return f"myGlass was {was}, then {running()}"
 
 
-# Where the pictures of the events are taken: the themes and grounds of the others, Monokai too, and letters twice as large.
+# Where the pictures of the events are taken: the themes and grounds of the others, Monokai too, laid out from the right, and letters
+# twice as large.
+FROM_THE_RIGHT = "right-to-left"
 EVENTS_ON = (("light", "light", None, 1.0), ("dark", "dark", None, 1.0), (PAPER, PAPER, None, 1.0), ("monokai", "monokai", None, 1.0),
-             ("light-on-a-dark-photo", "light", "night.png", 1.0), ("letters-200", "light", "night.png", 2.0))
+             ("light-on-a-dark-photo", "light", "night.png", 1.0), (FROM_THE_RIGHT, "light", "night.png", 1.0),
+             ("letters-200", "light", "night.png", 2.0))
 # And what else is looked for in some of them: one that repeats, one of more days, one that is going on.
 EVENTS_TOO = {"light": ("tennis", "oggi"), "dark": ("ferie",), "monokai": ("tennis",), "light-on-a-dark-photo": ("ferie",), "letters-200": ("tennis",)}
+
+
+def right_to_left(on):
+    """Android lays every app out from the right, as for Arabic or Hebrew («Forza layout da destra a sinistra», debug.force_rtl), or
+    no longer. An app takes it with its languages: myGlass is given Italian and English, and then Italian alone again, so that its
+    words stay Italian."""
+    adb("shell", f"setprop debug.force_rtl {'true' if on else 'false'}; settings put global debug.force_rtl {int(on)}")
+    adb("shell", f"cmd locale set-app-locales {APP} --user 0 --locales {'it-IT,en-US' if on else 'it-IT'}")
 
 
 def events_themes():
     """Pictures, to be looked at: the card of an event with the keyboard, which marks it for Go, and without; the events of tomorrow
     under its name, a card and a row; in some, the card of one that repeats, of one of more days, of one that is going on. On a light,
-    a dark and a white ground, in Monokai, with the light theme over a dark photo, and there with letters twice as large."""
+    a dark and a white ground, in Monokai, with the light theme over a dark photo, and there laid out from the right, where the line
+    of the calendar is to be on the right too, and with letters twice as large. From the right the arrow of the card is on its left:
+    where it is not, Android did not lay myGlass out so, and that was not seen."""
     put_photos()
     first, larger = settings(), "settings put system font_scale {}"
+    rtl, turned = False, None
     try:
         for name, id, behind, letters in EVENTS_ON:
             if letters > 1:
                 adb("shell", larger.format(letters))
                 time.sleep(3)
+            if (name == FROM_THE_RIGHT) != rtl:
+                rtl = not rtl
+                right_to_left(rtl)
             start_with({**first, "theme": id, "photo": behind})
             look_for("dentista", IN_EVENTS, within=30, read=False)
             field = find("dentista")
@@ -9112,15 +9191,24 @@ def events_themes():
             picture(f"events-themes-{name}-typed")
             begin_to_scroll(field)
             picture(f"events-themes-{name}-card")
+            if rtl:
+                on_screen(lambda: way_to(DENTIST_AT), 20)
+                card, arrow = event_said(DENTIST), way_to(DENTIST_AT)
+                turned = (card and arrow and centre(arrow[1])[0] < centre(card[1])[0], card, arrow)
             for typed in ("domani", *EVENTS_TOO.get(name, ())):
                 look_for(typed, within=30)
-                on_screen(lambda: find(IN_EVENTS) or said_as(r"(Oggi|Domani) · .+"), 20)
+                on_screen(lambda: find(IN_EVENTS) or said_as(r"(Oggi|Domani)\s· .+"), 20)
                 picture(f"events-themes-{name}-{typed}")
     finally:
+        if rtl:
+            right_to_left(False)
         adb("shell", larger.format(1.0))
         time.sleep(3)
         start_with(first)
         home()
+    if not turned or not turned[0]:
+        raise Unseen(f"with the layout forced from the right the arrow of the card is not on its left (card, arrow: {turned and turned[1:]})")
+    return f"from the right, the arrow of the card is on its left, at {turned[2][1]}, and the card at {turned[1][1]}"
 
 
 # The widget of the events, «Agenda» (impegni.md, widget.md). On a new phone nobody has let myGlass read the calendar: its question
@@ -10387,7 +10475,9 @@ SONGS, NOT_A_SONG = ("Maestrale lento", "Libeccio piano", "Grecale fermo"), "Ven
 PLAYED = "wind-1", "wind-2", "wind-3"
 IN_PLAYER, REFUSES_SAID = f"In {PLAYER_NAME}", "Non si lascia cercare"
 PLAYER_COPIED = "Era accesa nella copia: riaccendila qui"
-PLAYER_DETAIL = f"Quando tocchi “Cerca in {PLAYER_NAME}”, {PLAYER_NAME} riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi."
+# What a music app receives: said once, under the title of the card; and with its switch, by its name, to who has the screen read.
+PLAYER_DETAIL = "Se nella ricerca tocchi il suo nome, un’app riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi."
+PLAYER_HEARD = f"{PLAYER_NAME}, Quando tocchi “Cerca in {PLAYER_NAME}”, {PLAYER_NAME} riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi."
 # What is typed: a word that may go to an app, and that nothing on the phone has; then those of the apps that fail, one each.
 WIND = "maestrale"
 BAD_WINDS = {"player-wrong": "scirocco", "player-silent": "tramontana", "player-refuses": "ponentino"}
@@ -10494,9 +10584,10 @@ def ask_friend(typed, *then, within=15):
 
 
 def player_off():
-    """A music app that lets itself be searched is on the page of the search, with its switch off and what it would receive. As
-    long as it is off nothing of it is under the results, and myGlass doesn't even connect to it: not while the search opens,
-    not while something is typed, not while the page is looked at."""
+    """A music app that lets itself be searched is on the page of the search, with its switch off. What it would receive is said
+    once, under the title, and with its switch to who has the screen read; Bluetooth, a service of Android that can't be opened,
+    is not among them. As long as it is off nothing of it is under the results, and myGlass doesn't even connect to it: not while
+    the search opens, not while something is typed, not while the page is looked at."""
     before = friend_heard()
     look_for(WIND, on_web(WIND))
     time.sleep(3)
@@ -10506,9 +10597,12 @@ def player_off():
     where_to_look()
     bring(PLAYERS_CARD)
     bring(PLAYER_DETAIL)
+    bring(PLAYER_NAME)
     if turned_on(PLAYER_NAME):
         raise Wrong("on the page the music app is on, and nobody turned it on")
     picture("player-off-page")
+    if not find(PLAYER_HEARD) or said_as(r"Quando tocchi .+") or find("Bluetooth"):
+        raise Wrong(f"the page does not say once what a music app receives, and with its switch to who has the screen read, or has Bluetooth among them. On the screen: {words()}")
     if players_chosen() or players_granted():
         raise Wrong(f"nobody turned the music app on, and it is chosen in {players_chosen()} and allowed in {players_granted()}")
     more = heard_since(before)
@@ -10715,7 +10809,7 @@ def player_copy():
         raise Wrong(f"only a copy has the music app on, and the results have {row}")
     where_to_look()
     bring(PLAYER_NAME)
-    if not said_as(rf"{re.escape(PLAYER_COPIED)}\. .+") or turned_on(PLAYER_NAME):
+    if not find(PLAYER_COPIED) or turned_on(PLAYER_NAME):
         raise Wrong(f"only a copy has the music app on, and the page does not say so, or has it on: {turned_on(PLAYER_NAME)}. On the screen: {words()}")
     picture("player-copy-page")
     if any(heard_since(before).values()):
@@ -10788,6 +10882,7 @@ def players_themes():
             where_to_look()
             bring(PLAYERS_CARD)
             bring(PLAYER_DETAIL)
+            bring(PLAYER_NAME)
             picture(f"players-themes-{name}-page")
     finally:
         adb("shell", larger.format(1.0))
@@ -12850,9 +12945,11 @@ class Theirs(list):
 
 def along(box, out):
     """The corners of a line around what a tile in this [box] shows, and the middles of its sides, by their names: so many dp
-    [out] of that, which lies 7 dp inside the box and has corners 30 dp round, and as much rounder. The theme bends them."""
+    [out] of that, which lies 7 dp inside the box and has corners 30 dp round, and as much rounder. The theme bends them. Not
+    more than a quarter of its width, as a widget of myGlass is that leaves them as every pane (Base.roundIn), and the
+    torch, of a cell, is near enough; of its shorter side for one of another app."""
     theme = json.loads(Path(f"app/src/main/assets/themes/{theme_of(settings())}.json").read_text())
-    drawn_in = min(dp(30), (min(box[2] - box[0], box[3] - box[1]) - 2 * dp(7)) / 4) if isinstance(box, Theirs) else dp(30)
+    drawn_in = min(dp(30), ((min(box[2] - box[0], box[3] - box[1]) if isinstance(box, Theirs) else box[2] - box[0]) - 2 * dp(7)) / 4)
     inside, bent = dp(7 - out), round((drawn_in + dp(out)) * (1 - 0.5 ** (1 / theme["glass"].get("corner", 2.6))))
     left, top, right, bottom = box[0] + inside, box[1] + inside, box[2] - inside, box[3] - inside
     across = {"left": (left, left + bent), "": ((left + right) // 2,) * 2, "right": (right, right - bent)}
@@ -14398,16 +14495,17 @@ def asked_elsewhere(ask):
 
 
 def space_pin_letters():
-    """On a phone with a lock, the space asked for from its row at the end of the list from A to Z: once the PIN is written the
-    list is there as it was, from A to Z, and the space is open at its end, under its name, with its clock. Who waits for the
-    lock is said where the space is asked for, whoever asks (Apps.openSpace). The keys that write the PIN give the field a
-    caret, as in space_pin: with Android 17 it blinked over the list, and uiautomator never found the screen at rest; with
-    Android 15 the keyboard came with it, over the space (27 December 2026). The first letter that a finger touches at the
-    edge of the list sends both away (Index, in AToZ.kt): here the one over the first letter, where the pane begins and the
-    keyboard does not move it, which takes the list to its top; then the list goes to its end again, as in space_pin after
-    the way back, which here would bring the collections. That the space comes in sight by itself is for space_collections
-    to say. A finger that begins to scroll the list, as in to_letters, began on a row here, at the end of the list: with
-    Android 15 it held the clock, whose menu opened, and with Android 17 Settings was in front after it."""
+    """The space asked for from its row at the end of the list from A to Z. On a phone without a lock Android opens it at once,
+    and the list goes with it until its clock is in sight under its name (GoesOnWithSpace). With a PIN on the phone, once it is
+    written the list is there as it was, from A to Z, and the space is open at its end, under its name, with its clock: who
+    waits for the lock is said where the space is asked for, whoever asks (Apps.openSpace). The keys that write the PIN give
+    the field a caret, as in space_pin: with Android 17 it blinked over the list, and uiautomator never found the screen at
+    rest; with Android 15 the keyboard came with it, over the space (27 December 2026). The first letter that a finger touches
+    at the edge of the list sends both away (Index, in AToZ.kt): here the one over the first letter, where the pane begins and
+    the keyboard does not move it, which takes the list to its top; then the list goes to its end again, as in space_pin after
+    the way back, which here would bring the collections. A finger that begins to scroll the list, as in to_letters, began on
+    a row here, at the end of the list: with Android 15 it held the clock, whose menu opened, and with Android 17 Settings was
+    in front after it."""
     first, pane = settings(), []
     start_with({**first, "collections": True})
 
@@ -14424,10 +14522,28 @@ def space_pin_letters():
         pane[:] = max(lists, key=lambda box: box[3] - box[1])
         touch("tap", *centre(views(text="Sblocca")[0]))
 
-    def there():
+    # The row of the clock, which a screen reader says with the space, as Android does ("Orologio privato"): its name alone is
+    # lower than a row.
+    def in_sight():
         heading = find(SPACE_NAME)
         return heading and find(FIELD) and not shelves() and any(
-            box[1] > heading[3] and box[3] - box[1] >= dp(40) and box[3] < 2400 - dp(48) for names, box in screen() if CLOCK[0] in names and len(box) == 4)
+            box[1] > heading[3] and box[3] - box[1] >= dp(40) and box[3] < 2400 - dp(48)
+            for names, box in screen() if len(box) == 4 and any(name.startswith(CLOCK[0]) for name in names))
+
+    try:
+        if not space_said()[0]:
+            lock_space()
+        ask()
+        shown = on_screen(in_sight, 20)
+        picture("space-letters-opened")
+        if not shown:
+            unread("the space opened from the list from A to Z")
+            raise Wrong(f"opened from the list from A to Z, the space did not come in sight under its name, with its clock. On the screen: {words()}")
+    except (Wrong, Unseen):
+        # Nobody else puts the settings back before there is a PIN to take away; and what went wrong first is what is said.
+        with suppress(Wrong, Unseen):
+            start_with(first)
+        raise
     with locked_by_pin(first):
         page = asked_elsewhere(ask)
         # The caret may take a moment more than the space.
@@ -14445,14 +14561,14 @@ def space_pin_letters():
         else:
             unread(f"after the PIN, asked by {page} from the list from A to Z, and twice a finger on the first letter at its edge")
         to_the_end()
-        shown = on_screen(there, 20)
+        shown = on_screen(in_sight, 20)
         picture("space-pin-letters-opened")
         if not shown:
             unread(f"after the PIN, asked by {page} from the list from A to Z")
-            clocks = [box for names, box in screen() if CLOCK[0] in names and len(box) == 4]
+            clocks = [box for names, box in screen() if len(box) == 4 and any(name.startswith(CLOCK[0]) for name in names)]
             raise Wrong(f"after the PIN, asked by {page} from the list from A to Z, the list is not there from A to Z with the clock of the space in sight under its name: "
                         f"the name at {find(SPACE_NAME)}, the clocks at {clocks}. On the screen: {words()}")
-    return f"Asked by {page} from the list from A to Z: after the PIN the list is there, with the space open in sight"
+    return f"Opened from the list from A to Z, the space came in sight under its name; asked by {page}, after the PIN the list was there from A to Z, with the space open in sight"
 
 
 def space_pin_search():
@@ -14561,7 +14677,6 @@ def space_collections():
 # The list of the apps in collections, which Aspetto turns on (Settings.collections). Those of the calls and of the tools are
 # there on every emulator, and so are their apps. Each says its name and how many apps it has, to who has the screen read.
 # In Aspetto the list is drawn twice, all the apps in a grid and in collections, and one of the two is chosen with a touch.
-# The first has the name of the card of the Home's grid too, which is under it: it is the one beside the other.
 LISTED, GROUPED = "Griglia", "Raccolte"
 TALK, TOOLS = "Chiamate e messaggi", "Strumenti"
 TALKING = "Telefono", "Messaggi", "Contatti"
@@ -15362,22 +15477,29 @@ AT_WORK = ("com.beemdevelopment.aegis", "fr.gaulupeau.apps.InThePoche", "de.dano
            "org.oxycblt.auxio", "de.schildbach.oeffi", "net.sourceforge.opencamera", "org.billthefarmer.notes")
 # The looks of REAL_LOOKS that it takes its pictures under: the light theme, the dark one, the light one over a dark photo, glass.
 WORK_LOOKS = tuple(look for look in REAL_LOOKS if look[0] in ("light", "dark", "night", "glass"))
-# Where a ring of the sign of the profile is looked at, around the case in its middle: sixteen ways from it.
+# Where the middle of the sign of the profile is looked at: sixteen ways from it, at three distances.
 AROUND = ((1, 0), (0.92, 0.38), (0.71, 0.71), (0.38, 0.92), (0, 1), (-0.38, 0.92), (-0.71, 0.71), (-0.92, 0.38),
           (-1, 0), (-0.92, -0.38), (-0.71, -0.71), (-0.38, -0.92), (0, -1), (0.38, -0.92), (0.71, -0.71), (0.92, -0.38))
 
 
-def unsigned(cells):
-    """Of these icons on a page of the Home, in their own colours and of the first shape, those without the white disc of the sign
-    of the work profile where myGlass puts it: as far down as it is to the right, a little more than three quarters of the way,
-    and as wide as 0.31 of the icon (BadgeSpot). The ring of it that is looked at is past the case that Android draws in it."""
+def unsigned(pairs):
+    """Of these pairs of icons on a page of the Home, of the first shape, an app of the phone and its copy of the work, the names
+    of those whose copy has not the sign of the profile where myGlass puts it: as far down as it is to the right, a little more
+    than three quarters of the way, and as wide as 0.31 of the icon (BadgeSpot). In the middle of the sign is the case that
+    Android draws, which fills most of it: of one colour, which the app of the phone has not there, where it has its drawing or
+    a ground of another colour. The white disc around the case is too thin to be looked for."""
     rows, without = pixels((0, 0, 1080, 2400)), []
-    for name, box in cells:
+
+    def middle(box):
         side = round(0.68 * (box[2] - box[0]))
         left, top, *_ = square(icon_in(box), side)
-        x, y, reach = left + 0.77 * side, top + 0.77 * side, 0.155 * side * 0.86
-        ring = [rows[round(y + reach * down)][round(x + reach * across) * 4:][:3] for across, down in AROUND]
-        if sum(min(point) >= 225 for point in ring) < 0.8 * len(ring):
+        x, y, reach = left + 0.77 * side, top + 0.77 * side, 0.155 * side * 0.3
+        return [tuple(rows[round(y + reach * far * down)][round(x + reach * far * across) * 4:][:3]) for far in (0.33, 0.67, 1) for across, down in AROUND]
+
+    apart = lambda points: max(abs(a - b) for point in points for a, b in zip(point, points[0]))
+    for (name, own), (_, theirs) in pairs:
+        mine, signed = middle(own), middle(theirs)
+        if apart(signed) > 8 or apart(mine) <= 8 and max(abs(a - b) for a, b in zip(mine[0], signed[0])) <= 40:
             without.append(name)
     return without
 
@@ -15385,9 +15507,9 @@ def unsigned(cells):
 def real_work():
     """A profile for the work, as a company makes one, with some of the real apps: pictures of them beside the same apps of the
     phone, on a page of the Home, in a folder and in the dock, in the list, in the search and with the list in collections and
-    from A to Z, under the light theme, the dark one, the light one over a dark photo and with icons of glass. In their own
-    colours each has the sign of the profile, Android's, inside its shape at the bottom right; and a screen reader says what
-    Android says of the apps of that profile, and only of those."""
+    from A to Z, under the light theme, the dark one, the light one over a dark photo and with icons of glass. Under each look
+    each has the sign of the profile, Android's, inside its shape at the bottom right; and a screen reader says what Android
+    says of the apps of that profile, and only of those."""
     first, has = settings(), real_icons()
     packages = [package for package in AT_WORK if package in has]
     if len(packages) < 6:
@@ -15413,17 +15535,20 @@ def real_work():
                     raise Unseen(f"the page has {len(cells)} icons of the 12 put there, those of the work with #{serial}: {words()}")
                 pairs = list(zip(cells[0:12:2], cells[1:12:2]))
                 if name == "light":
-                    said = {tuple(box): names for names, box in screen() if len(box) == 4}
+                    # What uiautomator says of each box, of all the nodes that have it: one of them may have no words.
+                    said = {}
+                    for names, box in screen():
+                        if names and len(box) == 4:
+                            said.setdefault(tuple(box), set()).update(names)
                     for (label, own), (_, theirs) in pairs:
                         badged = [one for one in said.get(tuple(theirs), ()) if label in one and one != label]
                         if not badged:
-                            unsaid.append(label)
+                            unsaid.append(f"{label} ({' / '.join(sorted(said.get(tuple(theirs), ()))) or 'nothing'})")
                         else:
                             said_as[label] = badged[0]
                         if any(one != label for one in said.get(tuple(own), ())):
-                            wrong.append(label)
-                if name in IN_COLOUR:
-                    without += [f"{label} in {name}" for label in unsigned([theirs for _, theirs in pairs])]
+                            wrong.append(f"{label} ({' / '.join(sorted(said[tuple(own)]))})")
+                without += [f"{label} in {name}" for label in unsigned(pairs)]
                 if name != "night":
                     open_folder("Lavoro", 4)
                     picture(f"apps-work-{name}-folder")
@@ -15441,12 +15566,14 @@ def real_work():
         finally:
             start_with(first)
             home()
-    if unsaid:
-        raise Wrong(f"a screen reader says of the copies of the work only their names: {', '.join(unsaid)}")
-    if wrong:
-        raise Wrong(f"a screen reader says more than their names of the apps of the phone: {', '.join(wrong)}")
-    if without:
-        raise Wrong(f"these apps of the work have no sign of the profile at the corner of their icons: {', '.join(without)}")
+    # All that is wrong, at once: one run says it all.
+    faults = [f"{what}: {', '.join(which)}" for what, which in (
+        ("a screen reader says of the copies of the work only their names", unsaid),
+        ("a screen reader says more than their names of the apps of the phone", wrong),
+        ("these apps of the work have no sign of the profile at the corner of their icons", without),
+    ) if which]
+    if faults:
+        raise Wrong("; ".join(faults))
     return f"{len(packages)} apps of the work, with #{serial}; said as " + "; ".join(said_as.values())
 
 
@@ -15999,7 +16126,11 @@ def real_asks():
 
 DOTS, DOT_CHOICES = "Pallini delle notifiche", ("Nessuno", "Pallino", "Numero")
 DOTS_OFF, DOTS_TOO = "Android ha spento i pallini.", "I pallini seguono anche le impostazioni di Android."
-REFUSED = "Android non lo permette ancora: accendi per chiederlo di nuovo"
+# Without the access: under Nessuno where it is given, before it is asked; under a dot the line of the two widgets, which asks
+# again with a touch; and what to do if Android said no by itself, with Apri, only after a no said from there.
+DOTS_ALLOW = "Lo permetti nella pagina di Android: myGlass le conta e basta"
+REFUSED = "Android non lo permette ancora: tocca per\u00a0chiederlo."
+DOTS_STUCK = "Se Android ha detto di no senza chiedertelo"
 FRIEND_APP, OLMO_PIN = f"{FRIENDLY}/.FriendActivity#0", f"{FRIENDLY}/shortcut:olmo#0"
 # One that says it is five, one with no words, one that stays, one in a channel without dots, and one of a hundred and twenty.
 FIVE_IS, WORDLESS_IS, STAYS_IS, UNBADGED_IS, MANY_IS = 40, 41, 42, 43, 44
@@ -16056,6 +16187,20 @@ def dots_seen(count, chat=1, within=25):
     return on_screen(lambda: all(map(find, wanted)) and len([box for names, box in screen() if twice in names]) >= 2, within)
 
 
+def dots_in_sight():
+    """Aspetto with the choice of the dots in sight, and what it says under it: its title in the upper part of the screen."""
+    look()
+    bring(DOTS)
+    if centre(find(DOTS))[1] > 1300:
+        touch("swipe", 540, 1600, 540, 1000, 1500)
+        time.sleep(1)
+
+
+def told_stuck():
+    """Whether the choice of the dots says what to do if Android said no by itself: a long sentence, found by how it begins."""
+    return any(name.startswith(DOTS_STUCK) for names, _ in screen() for name in names)
+
+
 def front_page():
     """The activity in front, as Android names it."""
     found = re.search(r"^ *(?:topResumedActivity=|ResumedActivity: )ActivityRecord\{\S+ u\d+ ([\w.]+/[\w.$]+)", adb("shell", "dumpsys", "activity", "activities"), re.M)
@@ -16063,17 +16208,20 @@ def front_page():
 
 
 def dots_choice():
-    """In Aspetto, under the names of the apps: none at first. Chosen without access to the notifications it opens Android's page
-    for it, as the search does, and says that Android does not allow it; let in, it says nothing. With Android's own dots off it
-    says so, and Apri opens Android's page of the notifications. Whether myGlass can read that, and whether that page opens from
-    an app, is what this says: the task left it to be seen."""
+    """In Aspetto, under the names of the apps: none at first, and a line that says where the access is given. Chosen without
+    access to the notifications it opens Android's page for it, as the search does; back without it, one line says that Android
+    does not allow it, and a touch on it opens that page again; under it, as after any no said there, what to do if Android
+    said no by itself. Let in, it says nothing. With Android's own dots off it says so, and Apri opens Android's page of the
+    notifications. Whether myGlass can read that, and whether that page opens from an app, is what this says: the task left it
+    to be seen."""
     # The friend is in front from when it told Android of its conversations.
     leave(FRIENDLY)
     home()
-    look()
-    bring(DOTS)
+    dots_in_sight()
     if not all(map(find, DOT_CHOICES)) or settings().get("dots"):
         raise Wrong(f"under the names of the apps there are not the three choices of the dots, or one is chosen already: {settings().get('dots')}. On the screen: {words()}")
+    if not wait(DOTS_ALLOW, within=10) or find(REFUSED) or told_stuck():
+        raise Wrong(f"with none chosen and no access to the notifications, the choice does not say only where it is given. On the screen: {words()}")
     picture("dots-choice-row")
     tap(DOT_CHOICES[2], near=DOTS)
     if not until(lambda: front() == "com.android.settings", 20):
@@ -16082,16 +16230,23 @@ def dots_choice():
     touch("keyevent", "KEYCODE_BACK")
     if not wait(REFUSED, DOTS, within=20) or settings().get("dots") != "number":
         raise Wrong(f"back from Android's page without allowing it, the choice does not say that Android does not allow it, or is not saved: {settings().get('dots')}. On the screen: {words()}")
+    if not on_screen(told_stuck, 10) or find(DOTS_ALLOW):
+        raise Wrong(f"back from Android's page without allowing it, the choice does not say what to do if Android said no by itself, or still says where it is given. On the screen: {words()}")
     picture("dots-refused")
+    tap(REFUSED)
+    if not until(lambda: front() == "com.android.settings", 20):
+        raise Wrong(f"a touch on the line that says that Android does not allow it opened nothing. In front: {front()}")
+    touch("keyevent", "KEYCODE_BACK")
+    if not wait(REFUSED, DOTS, within=20):
+        raise Wrong(f"back from Android's page once more, the choice does not say that Android does not allow it. On the screen: {words()}")
     adb("shell", "cmd", "notification", "allow_listener", LISTENS)
 
     def again():
         home()
-        look()
-        bring(DOTS)
+        dots_in_sight()
 
     again()
-    if find(REFUSED) or not until(listening, 30):
+    if find(REFUSED) or told_stuck() or not until(listening, 30):
         raise Wrong(f"let in, the choice still says that Android does not allow it, or Android does not bring the notifications. On the screen: {words()}")
     adb("shell", "settings put secure notification_badging 0")
     try:
@@ -16242,8 +16397,9 @@ def dots_spoiled():
 
 
 def dots_taken_back():
-    """Android takes the notifications back from myGlass: the dots go, and the choice says that Android does not allow it; given
-    again, they are there again, with nobody who touches anything."""
+    """Android takes the notifications back from myGlass: the dots go, and the choice says in one line that Android does not
+    allow it, and nothing of what to do if it said no by itself, as nobody said no; given again, they are there again, with
+    nobody who touches anything."""
     home()
     if not dots_seen(FRIEND_COUNTS):
         raise Unseen(f"the friend does not have its dots to begin with. On the screen: {words()}")
@@ -16252,10 +16408,12 @@ def dots_taken_back():
         if not dots_seen(0):
             raise Wrong(f"myGlass is not let in any more, and the friend still says it has notifications. On the screen: {words()}")
         picture("dots-taken-back-home")
-        look()
-        bring(DOTS)
+        dots_in_sight()
         if not wait(REFUSED, within=20):
             raise Wrong(f"myGlass is not let in any more, and the choice of the dots does not say so. On the screen: {words()}")
+        if told_stuck():
+            raise Wrong(f"Android took the notifications back by itself, and the choice says what to do if it was told no. On the screen: {words()}")
+        picture("dots-taken-back-choice")
     finally:
         adb("shell", "cmd", "notification", "allow_listener", LISTENS)
     if not until(listening, 30):
@@ -16290,8 +16448,9 @@ def dots_off():
 
 def dots_themes():
     """Pictures, to be looked at: the dots on the Home, in the dock, on a small and a large folder and on a conversation, light,
-    dark, on white panels and Monokai, with icons of colour and of glass, in every shape; one with more than 99; and the bite
-    of a dot large, where the wallpaper is seen through it."""
+    dark, on white panels and Monokai, with icons of colour and of glass, in every shape; light over a dark photo and dark over a
+    light one, where the colour of a dot is that of the Home over it; with letters twice as large; one with more than 99; and the
+    bite of a dot large, where the wallpaper is seen through it."""
     adb("shell", "cmd", "notification", "allow_listener", LISTENS)
     leave(FRIENDLY)
     friend_quiet()
@@ -16318,6 +16477,22 @@ def dots_themes():
         if not dots_seen(FRIEND_COUNTS, within=20):
             raise Wrong(f"with the Home being changed the places of the friend do not say how many it has. On the screen: {words()}")
         tap("Fine")
+    put_photos()
+    larger = "settings put system font_scale {}"
+    over = (("light-on-a-dark-photo", "light", "night.png", 1.0), ("dark-on-a-light-photo", "dark", "pale.png", 1.0), ("letters-200", "light", "night.png", 2.0))
+    try:
+        for name, id, behind, letters in over:
+            if letters > 1:
+                adb("shell", larger.format(letters))
+                time.sleep(3)
+            start_with(saved | {"theme": id, "photo": behind})
+            home()
+            if not dots_seen(FRIEND_COUNTS, within=30):
+                raise Wrong(f"{name} the friend does not have its dots. On the screen: {words()}")
+            picture("dots-themes-" + name)
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
     writes("many", {MANY_IS})
     start_with(saved | {"theme": "light"})
     home()
@@ -16325,7 +16500,31 @@ def dots_themes():
         raise Wrong(f"with more than 99 the friend does not say how many. On the screen: {words()}")
     picture("dots-themes-many")
     writes("undots", FRIEND_HAS, {MANY_IS})
-    return f"{len(looks) + 1} Homes"
+    return f"{len(looks) + len(over) + 1} Homes"
+
+
+# The card of the icons in Aspetto, and the first question in it, under its window.
+ICONS_CARD, ICONS_SHAPE = "Icone", "Forma"
+def dots_window():
+    """Pictures, to be looked at: in Aspetto the window over the choices of the icons, where the second and the fourth icon have
+    a dot that says how the dots are, and not what has come: "3" and "12" with the number, light and dark; as a dot alone; on
+    icons of glass of another shape; and no dot with none chosen. A dot of the Home, in its theme: the window is the Home seen
+    through the page."""
+    saved = {key: value for key, value in settings().items() if key != "dots"}
+    looks = (("light", {}), ("light", {"dots": "number"}), ("light", {"dots": "dot"}), ("dark", {"dots": "number"}),
+             ("dark", {"dots": "number", "icons": "glass", "iconShape": "hexagon"}))
+    for id, more in looks:
+        start_with(saved | {"theme": id} | more)
+        look()
+        bring(ICONS_SHAPE)
+        # The window is over its first question: if that came high on the screen, a little back.
+        if not find(ICONS_CARD) or centre(find(ICONS_CARD))[1] > centre(find(ICONS_SHAPE))[1]:
+            touch("swipe", 540, 1000, 540, 1500, 1500)
+            time.sleep(1)
+        if not find(ICONS_CARD) or not find(ICONS_SHAPE):
+            raise Unseen(f"the window of the icons is not in sight between {ICONS_CARD} and {ICONS_SHAPE}. On the screen: {words()}")
+        picture("dots-window-" + "-".join([id, *(str(value) for value in more.values())]))
+    return f"{len(looks)} windows"
 
 
 def noticed_by(package, user):
@@ -16428,6 +16627,7 @@ BY_NAME = "apps", "apps-menus", "apps-widgets", "apps-widgets-more", "apps-glass
 STEPS = [
     group("start"),
     ("first-run", "a clean install opens the welcome with three themes, the light one in the middle on a light phone, then the Home with its widgets", first_run),
+    ("welcome-panes", "the card of the dark theme in the welcome has the panes of the Home in the dark theme, and no other", welcome_panes),
     ("first-run-home", "until it is closed the welcome is in every Home that Android opens, and after that in none", first_run_home),
     ("first-run-ask", "with another Home the welcome asks Android, and after two no's opens its page of the Home apps; Non ora and Back leave it for later", asked_home),
     # Here because there is room for it: it has nothing to do with the first start.
@@ -16609,7 +16809,7 @@ STEPS = [
     ("house-people-quiet", "nor is anything of the house there after its people, nor where one of them is", house_quiet),
     # The music apps that let somebody look for something in them: here the friend is one, and the only one.
     group("players", OPENED, A_PLAYER),
-    ("player-off", "a music app that lets itself be searched is on the page of the search, off; while it is off nothing of it is under the results, and myGlass does not even connect to it", player_off),
+    ("player-off", "a music app that lets itself be searched is on the page of the search, off, and what it would receive is said once, and with its switch to who has the screen read; Bluetooth, which can't be opened, is not there; while it is off nothing of it is under the results, and myGlass does not even connect to it", player_off),
     ("player-ask", "turned on there with a finger, its name is in the one row that sends the words, and it is asked nothing until that is touched; a touch asks it once, and its songs come under all the rest with its own cover, moving nothing; again, and in the same place; a letter more, and they go", player_ask),
     ("player-play", "a touch on a song has the app play it, from the APK of the release, and myGlass stays in front; one that does not play in four seconds opens the app while its row is in sight, and with the search closed nothing opens", player_play),
     ("player-copy", "a copy made with a music app on is put back: the app is off, the page says that it was on, and it is asked nothing until somebody turns it on there", player_copy),
@@ -16650,6 +16850,7 @@ STEPS = [
     ("playing-asked", "the widget of what plays asks at once whether it may know that; with Non ora it says what is missing, and after a no on Android's page the question says what can be done", playing_asked),
     ("playing-allowed", "allowed there it has the song, who plays it and the cover, and Android brings myGlass no notification for that", playing_allowed),
     ("playing-keys", "its keys ask the app that plays, and it changes when the app does; beside them the app opens, and is not counted", playing_keys),
+    ("playing-alone", "allowed again for the widget, a search that had looked among the notifications stays off, and Android brings none", playing_alone),
     ("playing-last", "with the app closed it says which one it was, and only a finger on its key has that go on", playing_last),
     ("playing-spoiled", "a song with no title, one of ten thousand letters, an enormous cover, an address in the place of one and what can't be read take nothing down", playing_spoiled),
     ("playing-still", "a song that says all the time where it is has nothing drawn again, and away from the Home nothing is followed", playing_still),
@@ -16667,7 +16868,8 @@ STEPS = [
     ("dots-taken-back", "Android takes the notifications back: the dots go, and the choice says that Android does not allow it; given again, they come back by themselves", dots_taken_back),
     ("dots-off", "turned off, no icon has a dot and Android does not bring the notifications any more; as a dot alone, a screen reader is still told how many", dots_off),
     group("dots-seen", OPENED, A_FRIEND),
-    ("dots-themes", "pictures of the dots on the Home, in the dock, on folders and on a conversation, light, dark, on white panels and Monokai, of colour and of glass, in every shape, and with more than 99; held over its menu, and with the Home being changed, which keeps them", dots_themes),
+    ("dots-themes", "pictures of the dots on the Home, in the dock, on folders and on a conversation, light, dark, on white panels and Monokai, of colour and of glass, in every shape, over a dark photo and a light one, with letters twice as large, and with more than 99; held over its menu, and with the Home being changed, which keeps them", dots_themes),
+    ("dots-window", "pictures of the window of the icons in Aspetto, whose second and fourth icon have a dot as they are chosen, 3 and 12 with the number, light, dark and of glass, and none with none chosen", dots_window),
     group("dots-space", OPENED, A_SPACE, A_FRIEND),
     ("dots-space", "the friend in the private space says in its glass how many it has there, and nothing else says any; locked, nothing says one, in the list or on the Home, and open again nothing stayed of what Android took away", dots_space),
     # The events of the calendar, which the search reads only for who allows it: a new phone does not.
@@ -16687,7 +16889,7 @@ STEPS = [
     ("events-taken-back", "Android takes the calendar back while events are found: myGlass is there again, finds the rest, offers to look there, and says that it is not allowed; allowed again, it finds them", events_taken_back),
     ("events-more-quiet", "nor is anything of the events there after thousands of them, a long one, and the calendar taken back", events_quiet),
     group("events-seen", OPENED, A_MAP, AN_AGENDA),
-    ("events-themes", "pictures of the card and the rows of the events, light, dark, on white panels, in Monokai and over a dark photo, there with letters twice as large too", events_themes),
+    ("events-themes", "pictures of the card and the rows of the events, light, dark, on white panels, in Monokai and over a dark photo, there laid out from the right and with letters twice as large too", events_themes),
     # The widget of the events: asked for when it is put on the Home, as a new phone does; then with the calendar allowed.
     group("agenda", OPENED, MY_EVENTS, A_CALENDAR),
     ("agenda-asked", "the widget of the events asks at once whether it may read the calendar; with Non ora it says what is missing, nothing is read, and a touch asks again", agenda_asked),
@@ -16702,7 +16904,7 @@ STEPS = [
     ("agenda-still", "while nothing changes nothing is drawn again, and with another app in front myGlass doesn't listen to the calendar", agenda_still),
     ("agenda-spoiled", "an event with no title, one of 10,000 letters and two hundred times in the week take nothing down", agenda_spoiled),
     ("agenda-taken-back", "Android takes the calendar back: myGlass starts again with the Home as it was, the widget says what is missing, and nothing asks", agenda_taken_back),
-    ("agenda-more-quiet", "nor is anything of the events there after one that began and ended, a long one, a thousand and the calendar taken back", agenda_quiet),
+    ("agenda-more-quiet", "nor is anything of the events there after one that began and ended, a long one, two hundred times and the calendar taken back", agenda_quiet),
     # What the apps ask to have on the Home, in three groups: in one they would take longer than a group is meant to.
     group("pins", OPENED),
     ("pin-asked", "an app asks for a place on the Home, and a panel comes up over it; Annulla, Back, a touch outside and the Home button leave nothing", pin_asked),
@@ -16771,7 +16973,7 @@ STEPS = [
     # With the ones above it would take longer than a group is meant to; and if ever its PIN stayed, no other check would find it.
     group("space-pin", OPENED, A_SPACE),
     ("space-pin", "on a phone with a lock, also just turned on, after Sblocca and the PIN the list is still open, with the space open at its end; who goes Home instead has the Home", space_pin),
-    ("space-pin-letters", "asked for from the list from A to Z, after the PIN the list is there from A to Z, with the space open in sight under its name", space_pin_letters),
+    ("space-pin-letters", "asked for from the list from A to Z: without a lock the list goes with the space that opens, until its clock is in sight under its name; with a PIN, after it the list is still there from A to Z, with the space open at its end", space_pin_letters),
     ("space-pin-search", "asked for from the search, after the PIN the search is there with its words, which find the clock of the space", space_pin_search),
     group("collections", OPENED),
     ("collections-off", "on a new phone Raccolte is not chosen, in Elenco delle app, and the list is as it was", collections_off),
@@ -16820,7 +17022,7 @@ STEPS = [
     ("apps-offers", "pictures of the page of the widgets with all that they offer", real_offers),
     ("apps-asks", "one of them asks for its widget on the Home, another for a shortcut", real_asks),
     group("apps-work", OPENED, REAL_APPS),
-    ("apps-work", "pictures of the real apps of a profile for the work beside the same apps, on the Home, in a folder, in the dock, in the list and in the search, under four looks: in their own colours each has the sign of the profile at its corner, and a screen reader says it", real_work),
+    ("apps-work", "pictures of the real apps of a profile for the work beside the same apps, on the Home, in a folder, in the dock, in the list and in the search, under four looks: under each one each has the sign of the profile at its corner, and a screen reader says it", real_work),
     group("browser", OPENED, A_BROWSER),
     ("browser-site", "a site that a real browser adds to the Home is there with its title, its icon and the mark of the browser, and a touch opens the browser on it", browser_site),
     ("browser-app", "a web app is there with its short name, and a touch opens it with the screen for itself", browser_app),

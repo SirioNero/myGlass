@@ -35,6 +35,9 @@ data class Choices(
 
     fun with(group: Group, on: Boolean) = copy(groups = groups + (group.name to on))
 
+    /** With it off, if somebody had turned it on: who never has stays as before. */
+    fun without(group: Group) = if (groups[group.name] == true) with(group, false) else this
+
     /**
      * As after a yes given elsewhere to what [group] needs, as to the calendar for the widget of the events: on, unless somebody has
      * said something of it here, which stays as it is.

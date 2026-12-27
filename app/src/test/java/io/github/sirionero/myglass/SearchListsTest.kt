@@ -358,19 +358,23 @@ class SearchListsTest {
         assertEquals("Apps[a] Web[w] Files[f] Downloads[d]", then.said())
     }
 
-    @Test
+    @Test(timeout = 20_000)
     fun `the slow sources are shown together, and who is late goes under the rest`() = runBlocking {
         val shown = ArrayList<String>()
+        val late = late()
         gather(
             listOf(
                 { delay(30); section(Group.Downloads, "d") },
                 { section(Group.People, "p") },
-                { delay(400); section(Group.Files, "f") },
+                { late[0].await(); section(Group.Files, "f") },
                 { error("no permission any more") },
             ),
             listOf(section(Group.Web, "w")),
             patience = 150,
-        ) { shown += it.all.said() }
+        ) {
+            shown += it.all.said()
+            late.getOrNull(shown.size - 1)?.complete(Unit)
+        }
         assertEquals(listOf("People[p] Downloads[d] Web[w]", "People[p] Downloads[d] Web[w] Files[f]"), shown)
     }
 
@@ -468,11 +472,15 @@ class SearchListsTest {
         val shown = ArrayList<String>()
         val never = CompletableDeferred<Unit>()
         val aside: List<suspend () -> Section<String>> = listOf({ never.await(); section(Group.House, "h") })
+        val late = late()
         val job = launch {
             gather(
-                listOf({ section(Group.Files, "f") }, { delay(60); section(Group.People, "p") }), listOf(section(Group.Web, "w")), patience = 10,
+                listOf({ section(Group.Files, "f") }, { late[0].await(); section(Group.People, "p") }), listOf(section(Group.Web, "w")), patience = 10,
                 aside = aside, all = { shown += "all" },
-            ) { shown += it.all.said() }
+            ) {
+                shown += it.all.said()
+                late.getOrNull(shown.size - 1)?.complete(Unit)
+            }
         }
         while ("all" !in shown) delay(5)
         assertEquals(listOf("Files[f] Web[w]", "Files[f] Web[w] People[p]", "all"), shown)

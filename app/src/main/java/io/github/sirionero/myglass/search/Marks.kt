@@ -4,7 +4,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -17,14 +16,11 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.ui.Glyph
 import io.github.sirionero.myglass.ui.LINE
 import io.github.sirionero.myglass.ui.LocalTheme
-import io.github.sirionero.myglass.ui.Say
-import io.github.sirionero.myglass.ui.Type
 
 /** The marks of the search, drawn as the glyphs of the rest of the app: one line on a 24 by 24 square. */
 enum class Mark(val path: String) {
@@ -99,15 +95,3 @@ private fun Modifier.tile(bare: Boolean): Modifier = if (bare) this else backgro
 @Composable
 internal fun MarkTile(mark: Mark, bare: Boolean = false) =
     Box(Modifier.size(MARK).tile(bare), Alignment.Center) { MarkIcon(mark, LocalTheme.current.ink) }
-
-/** Two letters, for who has no photo, or the [mark] of what it is where the name has none, as a number. */
-@Composable
-internal fun Initials(name: String, mark: Mark) {
-    val theme = LocalTheme.current
-    val letters = remember(name) { initials(name) }
-    // As the circle, and as the marks, they are as large whatever the letters of the phone are: two wide ones would be cut.
-    val size = with(LocalDensity.current) { Type.Body.fontSize.value.dp.toSp() }
-    Box(Modifier.size(MARK).background(theme.hint, CircleShape), Alignment.Center) {
-        if (letters.isEmpty()) MarkIcon(mark, theme.ink) else Say(letters, Type.Body.copy(fontSize = size), lines = 1)
-    }
-}

@@ -139,7 +139,7 @@ nome sotto, 16. TalkBack legge per «Raccolte»: «Le più usate e le nuove in a
 |---|---|---|
 | `be_home_detail` | Il tasto Home apre myGlass. | The Home button opens myGlass. |
 | `be_wallpaper_detail` | Scegli “Home e blocco schermo”. | Choose “Home and lock screen”. |
-| `wallpaper_lock` | C’è solo sul blocco schermo. | It is only on the lock screen. |
+| `wallpaper_lock` | Solo sul blocco schermo. | On the lock screen only. |
 | `colours_almost_stock` | In uso, quasi quelli di serie. | In use, almost the stock ones. |
 | `colours_arriving` | Arrivano quando blocchi lo schermo. | They come when you lock the screen. |
 | `colours_unsure` | Non arrivano? Sceglili in Sfondo e stile. | Not there? Try Wallpaper & style. |
@@ -328,7 +328,7 @@ un allarme, e qui direbbe solo «c'è posta»; dove il tema è rosso (Carta) lo 
 |---|---|
 | Icona, dock, elenco, icona con menu aperto | uguale. In «Modifica Home» resta: il meno è in alto a sinistra, l'arco in basso a destra |
 | Icona di vetro | il morso è anche nel vetro |
-| Cartella chiusa, anche nel dock | se ce l'ha una delle sue app; col numero la somma. Il morso è nella lastra |
+| Cartella chiusa, anche nel dock | se ce l'ha una delle sue app; sempre come pallino; la somma la dice TalkBack. Il morso è nella lastra |
 | Cartella grande, raccolta | sulla sua iconcina, sempre come pallino, almeno 6 dp; per le app dell'ultimo posto, sul posto |
 | Scorciatoia | in alto a destra; il suo distintivo è in basso a destra |
 | Righe della ricerca, disegni piccoli dei temi | mai |

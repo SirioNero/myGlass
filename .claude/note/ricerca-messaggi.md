@@ -35,7 +35,9 @@
   - Ogni parola scritta deve cominciarne una del messaggio o di chi l'ha mandato, senza errori perdonati; le parolette non
     contano; un numero da sei cifre in su vale anche se è un pezzo di quello di chi scrive. La riga dice chi (il nome in
     rubrica, se i contatti sono accesi, o il numero coi suoi spazi), il punto del testo in cui c'è la parola (`pieceOf`), e
-    quando. Le righe sono due, se si è trovato anche altro (`few`).
+    quando. Le righe sono due, se si è trovato anche altro (`few`). Chi non è in rubrica ha il volto di un contatto senza
+    foto (`TintedInitials`): il segno, o le iniziali del nome di chi scrive senza numero, su un colore suo, che viene dal
+    numero com'è per `numberKey` (`Writer.key`), uguale comunque lo scriva un messaggio. Come il numero, non va nel log.
   - Il tasto Vai apre una conversazione solo se quello che è scritto sta tutto nel nome o nel numero di chi c'è: non una
     trovata per una parola del testo, né una riga delle notifiche di cui Android non conosce la conversazione (`byGo`).
   - Lo stesso messaggio, come SMS e come notifica, ha una riga sola, tra gli SMS (`isAlso`: stesse parole, stesso mittente,
@@ -82,6 +84,11 @@
     nell'emulatore anche con la 17). Per questo il widget **non** ha un valore in `Use`: dato l'accesso per lui le notifiche non
     arrivano (`playing-allowed`), e "Tra le notifiche" resta spenta; spenta quella, il widget continua. Chi vuole cosa lo guarda
     `NoticesTest`. Sotto myGlass la pagina di Android dice tutto, coi pallini (`notices_label`).
+    Un permesso dato per una cosa non ne riaccende un'altra che sullo schermo risultava spenta. Di chi aveva acceso "Tra le
+    notifiche", e ad Android ha detto di no o ha tolto l'accesso, la scelta resta accesa in `search.json` con l'interruttore spento:
+    prima di chiedere l'accesso per il widget, o per i pallini, si salva spenta (`Search.noticesForOthers`), o quel sì la
+    riaccenderebbe da solo (`playing-alone`). Chi la rivuole la riaccende, e Android non chiede più niente. Dato dalla pagina di
+    Android aperta a mano, invece, la riaccende, come prima.
   - Un tocco su una riga delle notifiche apre la conversazione, se Android la conosce; se no quello che aprirebbe la
     notifica: è l'unico `PendingIntent` di un'altra app che myGlass manda (`Notices.open`), e come si chiede cambia con la
     versione di Android (`startMode`); se nemmeno quello, l'app.

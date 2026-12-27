@@ -31,9 +31,16 @@
   `OpenFolder`: con decine di app l'apertura può perdere fotogrammi (non misurato).
 - Il motore di ricerca scritto a mano è in `search.json`, quindi nelle copie e nel backup di Android: con una chiave
   nell'indirizzo, la chiave viaggia con la copia. Voluto.
-- Chiesto lo spazio privato («Sblocca», la sua riga nella A–Z o la ricerca), se lo schermo si spegne o arriva una chiamata mentre Android chiede
-  il blocco (entro 15 s), chi torna senza il tasto Home trova l'elenco o la ricerca, con lo spazio chiuso, e non la Home (`Unlocking` in
-  `home/SpaceRows.kt`: ogni fermata della Home in quel momento è
-  presa per la pagina del blocco). Non si perde e non si vede niente. Dalla 0.7.0; la correzione è in `compiti/release-0.8.md`, punto 16.
-- La freccia di una persona di casa apre `geo:` coi numeri e il nome, e Android scrive quell'indirizzo nel suo log di sistema
-  (ActivityTaskManager, non quello di myGlass), come per ogni app che apre una mappa.
+- Chiesto lo spazio privato («Sblocca», la sua riga nella A–Z o la ricerca), se arriva una chiamata mentre Android chiede il blocco (entro
+  15 s), o un'altra app viene davanti da sola, chi torna entro un minuto senza il tasto Home trova l'elenco o la ricerca, con lo spazio
+  chiuso, e non la Home (`Unlocking` in `home/SpaceRows.kt`: a schermo acceso ogni fermata della Home in quel momento è presa per la
+  pagina del blocco, e una chiamata di pochi secondi non si distingue dal blocco dato con calma). Non si perde e non si vede niente.
+- La freccia di una persona di casa e quella del luogo di un impegno aprono la mappa, e Android lo scrive nel suo log di sistema
+  (ActivityTaskManager). Con Android 15 e 17 ci mette solo `dat=geo:`, senza numeri, nomi né luogo (visto in `house-people` e
+  `events`); con 13 e 14 non è stato guardato.
+- Sulla lastra le parti dei widget di serie entrano di 16 dp per lato (`Base.inset`), e quelle di «In riproduzione» e
+  dell'«Agenda» si tengono un margine loro: sulla stessa fila di celle, con la lastra, «MERCOLEDÌ» di Oggi comincia 7 dp più
+  in basso della copertina accanto (22,6 dp dall'alto della lastra contro 15,6); da nudi stanno sulla stessa riga (8,9 e
+  8,8 dp). La riga piccola di Oggi è di 13,5 dp sulla lastra come quella dei nuovi. La correzione intera, sulla lastra 8 dp
+  invece di 16 e le lettere di ogni parte ricalcolate, sposterebbe ogni widget, anche quelli fatti da chi lo usa: rimandata
+  dopo la 0.8.0 (27 dicembre 2026). Nella 0.8.0 sono cambiati solo i dati di Oggi e di Mese (`3-date.json`, `5-month.json`).

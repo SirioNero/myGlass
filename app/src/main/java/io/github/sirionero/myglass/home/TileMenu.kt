@@ -478,8 +478,8 @@ private fun lifted(menu: Menu, hands: Hands): Lift? {
     val spaced = app.secret && tile == null && menu.field > 0f
     // On the glass of a collection it is flat too, in every theme, as it is there.
     val flat = from == Origin.Dock || from is Origin.In || spaced || menu.glass
-    // With its dot as it was where it was held.
-    val dot = if (tile != null) DotPlace.Home else if (menu.glass) DotPlace.SmallOnHome else DotPlace.List
+    // With its dot as it was where it was held: in an open collection as large as on the Home.
+    val dot = if (tile != null || from is Origin.In) DotPlace.Home else if (menu.glass) DotPlace.SmallOnHome else DotPlace.List
     return Lift(picture, if (held) Motion.ICON_GIVES else 1f, shape, cut) { AppIcon(app, icon, badge = !spaced, flat = flat, dot = dot) }
 }
 
@@ -706,9 +706,6 @@ private fun MenuCard(
 
 /** How long, in milliseconds, a menu waits to know how many actions its app has. A phone says it in a few. */
 private const val ASKED = 200L
-
-/** How much there is to be seen between a menu and what it is of, in dp, over it as under it: as much for an icon as for a widget. */
-private const val SEEN_APART = 12f
 
 /** On which side of what it is of a menu came, once it has been laid out. */
 private class Side(var below: Boolean? = null)

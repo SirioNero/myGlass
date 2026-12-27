@@ -1,6 +1,9 @@
 package io.github.sirionero.myglass.ui
 
+import android.content.Intent
+import android.os.SystemClock
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -36,16 +39,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -66,6 +71,7 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -109,8 +115,12 @@ import io.github.sirionero.myglass.glass.drawEdge
 import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.glass.makeBackdrop
 import io.github.sirionero.myglass.glass.rememberPanePainter
+import io.github.sirionero.myglass.home.Tile
+import io.github.sirionero.myglass.home.on
+import io.github.sirionero.myglass.home.scenery
 import io.github.sirionero.myglass.home.standing
 import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.search.narrowHouse
 import io.github.sirionero.myglass.system.GlassWallpaper
 import io.github.sirionero.myglass.system.Phone
 import io.github.sirionero.myglass.system.Place
@@ -136,15 +146,20 @@ import io.github.sirionero.myglass.widget.Measure
 import io.github.sirionero.myglass.widget.Part
 import io.github.sirionero.myglass.widget.PartAlign
 import io.github.sirionero.myglass.widget.PartKind
+import io.github.sirionero.myglass.widget.Placed
 import io.github.sirionero.myglass.widget.Stand
+import io.github.sirionero.myglass.widget.Standing
 import io.github.sirionero.myglass.widget.WidgetSpec
 import io.github.sirionero.myglass.widget.WidgetView
 import io.github.sirionero.myglass.widget.fill
 import io.github.sirionero.myglass.widget.measure
 import io.github.sirionero.myglass.widget.stands
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * The theme, how it is tuned, and how far it reaches on the phone; and over it, while they are open, the wallpaper to lay
@@ -177,8 +192,31 @@ fun LookScreen(settings: Settings, dark: Boolean, half: (Boolean?) -> Unit, fron
         compositingStrategy = CompositingStrategy.ModulateAlpha
     }
     DisposableEffect(Unit) { onDispose { half(null) } }
+    // Going, it gives back the half of the day that the phone is in first, and goes when that theme is on the screen, or
+    // after HALF_GOES: gone in the other half, the page and the Home under it would change theme halfway through its
+    // fading, when the wallpaper of this one is ready. By its close, by Back, and towards Licenze and Misure; the Home
+    // button doesn't ask the page, and for that one Root keeps that wallpaper ready.
+    val app = LocalContext.current.myGlass
+    val phone = isSystemInDarkTheme()
+    val onScreen by rememberUpdatedState(LocalTheme.current.look)
+    val scope = rememberCoroutineScope()
+    var going by remember { mutableStateOf(false) }
+    fun leave(then: () -> Unit) {
+        if (going) return
+        if (dark == phone) return then()
+        going = true
+        half(null)
+        scope.launch {
+            withTimeoutOrNull(HALF_GOES) { snapshotFlow { onScreen }.first { look -> app.store.settings.value.let { it.shows(look, app.themes(it), phone) } } }
+            going = false
+            then()
+        }
+    }
+    BackHandler(enabled = dark != phone || going) { leave(close) }
+    // Where the page lies, for what asks where on the screen it will be seen: it slides as it comes.
+    val placed = remember { Placed() }
     Box(pale.then(if (laying.targetState || searching) Modifier.clearAndSetSemantics { } else Modifier)) {
-        LookPage(page, dark, half, front, licenses, measures, { laying.targetState = true }, { searching = true }, close)
+        LookPage(page, dark, half, front, placed, { leave(licenses) }, { leave(measures) }, { laying.targetState = true }, { searching = true }, { leave(close) })
     }
     AnimatedVisibility(laying, enter = EnterTransition.None, exit = ExitTransition.None) {
         Box(fades(going = 180)) { WallpaperEditor(settings, laying.targetState) { laying.targetState = false } }
@@ -189,8 +227,11 @@ fun LookScreen(settings: Settings, dark: Boolean, half: (Boolean?) -> Unit, fron
     }
 }
 
+/** How long the page waits for the theme of the phone's half before it goes anyway: the wallpaper is mostly ready ([LookScreen]). */
+private const val HALF_GOES = 300L
+
 @Composable
-private fun LookPage(settings: Settings, dark: Boolean, half: (Boolean?) -> Unit, front: Front, licenses: () -> Unit, measures: () -> Unit, adjust: () -> Unit, search: () -> Unit, close: () -> Unit) = Page(stringResource(R.string.look), close) {
+private fun LookPage(settings: Settings, dark: Boolean, half: (Boolean?) -> Unit, front: Front, placed: Placed, licenses: () -> Unit, measures: () -> Unit, adjust: () -> Unit, search: () -> Unit, close: () -> Unit) = Page(stringResource(R.string.look), close, Modifier.onPlaced { placed.there = it }) {
     val context = LocalContext.current
     val app = context.myGlass
     val store = app.store
@@ -265,11 +306,14 @@ private fun LookPage(settings: Settings, dark: Boolean, half: (Boolean?) -> Unit
     }
 
     Block {
-        SwitchLine(stringResource(R.string.follow), stringResource(R.string.follow_detail), settings.follow) { on -> follow(on) }
-        // The half of the day whose theme is chosen: the whole page puts it on, to be seen as it will be, and the phone is
-        // told nothing of it.
-        if (settings.follow) Segments(listOf(stringResource(R.string.by_day), stringResource(R.string.by_night)), if (dark) 1 else 0) { shown ->
-            half((shown == 1).takeIf { it != phoneDark })
+        // One thing: the choice, and right under it what it has to show.
+        Column {
+            SwitchLine(stringResource(R.string.follow), stringResource(R.string.follow_detail), settings.follow) { on -> follow(on) }
+            // The half of the day whose theme is chosen: the whole page puts it on, to be seen as it will be, and the phone is
+            // told nothing of it.
+            if (settings.follow) Segments(listOf(stringResource(R.string.by_day), stringResource(R.string.by_night)), if (dark) 1 else 0) { shown ->
+                half((shown == 1).takeIf { it != phoneDark })
+            }
         }
     }
 
@@ -320,7 +364,7 @@ private fun LookPage(settings: Settings, dark: Boolean, half: (Boolean?) -> Unit
     GridFold(settings, front)
 
     Block(stringResource(R.string.accent)) {
-        AccentNow(front.live)
+        AccentNow(front, placed)
         // Deleted, it isn't among them any more, and is still on screen until the next one is ready.
         val plain = themes.firstOrNull { it.id == id } ?: theme.look
         // Over a photo that has a colour, the first is the one that the Home takes from it. Without the photo the choice stays, and
@@ -477,6 +521,13 @@ fun WholePhoneCard(phoneDark: Boolean, settings: Settings, follow: () -> Unit) {
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { looked++ }
     val askWallpaper: () -> Unit = { runCatching { ask.launch(Phone.askWallpaper(context)) } }
     val openStyle: () -> Unit = { Phone.openStyle(context) }
+    // The Home has its own, as in the welcome: once Android has had two no's, and was told not to ask again, it says no by
+    // itself, at once and showing nothing. Then its own page of the Home apps asks, or the button would do nothing.
+    var askedAt by remember { mutableLongStateOf(0L) }
+    val askHome = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        looked++
+        if (unasked(Phone.isHome(context), SystemClock.uptimeMillis() - askedAt)) runCatching { context.startActivity(Intent(android.provider.Settings.ACTION_HOME_SETTINGS)) }
+    }
 
     val left = toDo(isHome, place, reached)
     val now = when {
@@ -486,7 +537,8 @@ fun WholePhoneCard(phoneDark: Boolean, settings: Settings, follow: () -> Unit) {
     }
     Fold(stringResource(R.string.whole_phone), now, opened = toSee(isHome, place, reached)) {
         Step(stringResource(R.string.be_home), stringResource(R.string.be_home_detail).takeUnless { isHome }, isHome) {
-            runCatching { ask.launch(Phone.askHome(context)) }
+            askedAt = SystemClock.uptimeMillis()
+            runCatching { askHome.launch(Phone.askHome(context)) }
         }
         val where = when (place) {
             Place.Both -> R.string.wallpaper_both
@@ -530,17 +582,21 @@ fun WholePhoneCard(phoneDark: Boolean, settings: Settings, follow: () -> Unit) {
 
 /**
  * One thing read from the phone: as it should be, or with what to touch to get it there, which is of the accent if it is the
- * [main] thing to do. Beside its title the colours that are [shown] of it, if any.
+ * [main] thing to do. Beside its title the colours that are [shown] of it, if any. The button is at the end of the row, or under
+ * the words where they would have too little room beside it, as in the rows of the house in the search ([narrowHouse]).
  */
 @Composable
-private fun Step(title: String, detail: String?, done: Boolean, button: Int = R.string.set, main: Boolean = true, shown: List<Int>? = null, run: (() -> Unit)? = null) =
-    Line(title, detail, beside = shown?.let { colours -> @Composable { Discs(colours) } }) {
+private fun Step(title: String, detail: String?, done: Boolean, button: Int = R.string.set, main: Boolean = true, shown: List<Int>? = null, run: (() -> Unit)? = null) {
+    val touched: (@Composable () -> Unit)? = run?.takeUnless { done }?.let { onClick -> @Composable { PillButton(stringResource(button), main = main, onClick = onClick) } }
+    val under = touched != null && narrowHouse()
+    Line(title, detail, beside = shown?.let { colours -> @Composable { Discs(colours) } }, under = touched.takeIf { under }) {
         when {
             // It ends where the button of the next step does, and not the square it is drawn in.
             done -> GlyphIcon(Glyph.Check, LocalTheme.current.accent, Modifier.offset(x = 3.dp), line = BOLD_LINE)
-            run != null -> PillButton(stringResource(button), main = main, onClick = run)
+            !under -> touched?.invoke()
         }
     }
+}
 
 /** The colours that the phone has now, a disc each: those of its own screens, and of the apps that follow it. They change when Android takes others. */
 @Composable
@@ -558,7 +614,8 @@ private fun Discs(colours: List<Int>) {
 
 /**
  * One of the ways the list of the apps can be, drawn on a phone in the colours of the page and without words, with its name
- * under it: the one in use has the edge of the accent, as the theme does. Who has the screen read hears what it is [about].
+ * under it: the one in use has the edge of the accent and a heavier name, as the theme does. Who has the screen read hears what
+ * it is [about].
  */
 @Composable
 private fun ListChoice(name: String, about: String?, chosen: Boolean, drawing: DrawScope.(Color) -> Unit, choose: () -> Unit) {
@@ -576,7 +633,7 @@ private fun ListChoice(name: String, about: String?, chosen: Boolean, drawing: D
             drawEdge(ListCorner, theme.ink.copy(alpha = 0.18f), 1.dp)
             if (chosen) drawEdge(ListCorner, theme.accent, 2.5.dp)
         }
-        Say(name, Type.Body, theme.on(LocalUnder.current))
+        Say(name, Type.Small.copy(fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal), theme.on(LocalUnder.current))
     }
 }
 
@@ -595,15 +652,15 @@ private fun DrawScope.drawGrid(ink: Color) {
     }
 }
 
-/** The apps in collections: two columns of three slabs of 34 dp, each with four apps on it. */
+/** The apps in collections: two columns of three slabs of 30 dp, each with four apps on it, as far from the edge as those of the grid. */
 private fun DrawScope.drawCollections(ink: Color) {
     for (row in 0 until 3) for (col in 0 until 2) {
-        val x = 11f + col * 40f
-        val y = 7f + row * 40f
-        drawRoundRect(ink.copy(alpha = SLAB_INK), Offset(x.dp.toPx(), y.dp.toPx()), Size(34.dp.toPx(), 34.dp.toPx()), CornerRadius(10.dp.toPx()))
+        val x = 14f + col * 38f
+        val y = 11f + row * 38f
+        drawRoundRect(ink.copy(alpha = SLAB_INK), Offset(x.dp.toPx(), y.dp.toPx()), Size(30.dp.toPx(), 30.dp.toPx()), CornerRadius(9.dp.toPx()))
         for (app in 0 until 4) {
-            val at = Offset((x + 4f + app % 2 * 15f).dp.toPx(), (y + 4f + app / 2 * 15f).dp.toPx())
-            drawRoundRect(ink.copy(alpha = APP_INK), at, Size(11.dp.toPx(), 11.dp.toPx()), CornerRadius(3.dp.toPx()))
+            val at = Offset((x + 3f + app % 2 * 14f).dp.toPx(), (y + 3f + app / 2 * 14f).dp.toPx())
+            drawRoundRect(ink.copy(alpha = APP_INK), at, Size(10.dp.toPx(), 10.dp.toPx()), CornerRadius(3.dp.toPx()))
         }
     }
 }
@@ -611,25 +668,67 @@ private fun DrawScope.drawCollections(ink: Color) {
 /**
  * Two things of the Home in the accent, small, on the wallpaper as they would be there: the ring of the battery and the name
  * of the day over its number. Where the page has no plane the accent is on all of it.
+ *
+ * How they stand there the rule of the Home says ([standing]), as for the widgets of the page Widget: side by side, as on the
+ * Home that myGlass begins with, so with a pane under both or under neither, and in the ink of the Home what isn't read in the
+ * accent. Said for the piece of the screen that the window has when the page opens, or at the bottom of the screen if it is
+ * lower, where it comes into sight; that piece goes with the window while the page scrolls (the from of [Window]), and nothing
+ * is worked out meanwhile. With another theme or wallpaper it is said again, once a finger on a slider rests, as the Home under
+ * the page does; until then the pane stays, in the colours of now ([Standing.on]). They are drawn as the Home would be at half
+ * its size: on a pane their parts are as far in as they are there, and so not half as large as without one.
  */
 @Composable
-private fun AccentNow(live: State<Live>) {
+private fun AccentNow(front: Front, page: Placed) {
     if (LocalUnder.current != Under.Plane) return
-    Window(80.dp) {
+    val theme = LocalTheme.current
+    val scenery = scenery()
+    val density = LocalDensity.current
+    val small = remember(density) { Density(density.density * HALF_HOME, density.fontScale) }
+    val fonts = LocalFontFamilyResolver.current
+    val texts = remember(small, fonts) { TextMeasurer(fonts, small, LayoutDirection.Ltr, cacheSize = 0) }
+    var box by remember(front.screen) { mutableStateOf<Rect?>(null) }
+    // The name of the day is in the accent only where the Home has in it what is written in it: a colour is seen on what takes it there.
+    val accented = front.stands.values.all { it.accented }
+    val known by produceState<Standing?>(null, scenery, box, small, accented) {
+        val now = scenery ?: return@produceState
+        val window = box ?: return@produceState
+        if (value != null) delay(ACCENT_RESTS)
+        // Where the row in the middle of the window puts them.
+        val side = with(density) { AccentSide.toPx() }
+        val gap = with(density) { AccentGap.toPx() }
+        val left = window.center.x - side - gap / 2
+        val top = window.center.y - side / 2
+        val places = listOf(CHARGE_TILE to Rect(left, top, left + side, top + side), TODAY_TILE to Rect(left + side + gap, top, left + 2 * side + gap, top + side))
+        value = Standing(standing(theme, now.backdrop, small, texts, front.live.value, places, accented), now)
+    }
+    // What is farther down than the screen goes comes into sight at the bottom of it.
+    val seen = Modifier.onPlaced { if (box == null) box = page.box(it)?.let { at -> at.translate(0f, minOf(page.high - at.bottom, 0f)) } }
+    Window(80.dp, seen, from = box?.topLeft) {
+        val said = known?.on(scenery) ?: return@Window
         OnHome {
-            Row(horizontalArrangement = Arrangement.spacedBy(32.dp), verticalAlignment = Alignment.CenterVertically) {
-                WidgetView(CHARGE, live, Modifier.size(64.dp))
-                WidgetView(TODAY, live, Modifier.size(64.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(AccentGap), verticalAlignment = Alignment.CenterVertically) {
+                CompositionLocalProvider(LocalDensity provides small) {
+                    WidgetView(CHARGE, front.live, Modifier.size(AccentSide / HALF_HOME), said.getValue(CHARGE_TILE.id))
+                    WidgetView(TODAY, front.live, Modifier.size(AccentSide / HALF_HOME), said.getValue(TODAY_TILE.id))
+                }
             }
         }
     }
 }
 
+/** How large the two of the accent are drawn, and how far apart, in the dp of the page; and how large the Home they are of. */
+private val AccentSide = 64.dp
+private val AccentGap = 32.dp
+private const val HALF_HOME = 0.5f
+
+/** How long a theme that changes has to stay before they are said again: as long as for the Home under a page (home/Stands.kt). */
+private const val ACCENT_RESTS = 150L
+
 /** The ring of the battery, with how full it is in the middle, as the widget of the battery has them. */
 private val CHARGE = WidgetSpec(
     w = 1,
     h = 1,
-    base = Base(ground = Ground.None),
+    base = Base(ground = Ground.Auto),
     parts = listOf(
         Part(PartKind.Ring, 0.06f, 0.06f, 0.88f, 0.88f, measure = Measure.Battery, colour = "accent", thick = 0.2f),
         Part(PartKind.Text, 0.2f, 0.39f, 0.6f, 0.22f, text = "{battery}", weight = 400, align = PartAlign.Centre),
@@ -640,12 +739,16 @@ private val CHARGE = WidgetSpec(
 private val TODAY = WidgetSpec(
     w = 1,
     h = 1,
-    base = Base(ground = Ground.None),
+    base = Base(ground = Ground.Auto),
     parts = listOf(
         Part(PartKind.Text, 0f, 0.08f, 1f, 0.18f, text = "{WEEKDAY}", weight = 600, colour = "accent", align = PartAlign.Centre),
         Part(PartKind.Text, 0f, 0.3f, 1f, 0.6f, text = "{day}", weight = 300, align = PartAlign.Centre),
     ),
 )
+
+/** The two as tiles of a Home, one beside the other in the same row: a pair to the eye, as there ([stands]). */
+private val CHARGE_TILE = Tile(id = "charge", widget = CHARGE, col = 0)
+private val TODAY_TILE = Tile(id = "today", widget = TODAY, col = 1)
 
 /**
  * A piece of the Home as it is, on the wallpaper of its spot: the way into search and, under it, the dock with four of the
@@ -657,7 +760,8 @@ private val TODAY = WidgetSpec(
 private fun GlassNow(settings: Settings) {
     if (LocalUnder.current != Under.Plane) return
     val apps = rememberSomeApps(settings, 4)
-    Window(128.dp) {
+    // As much over the way into search and under the dock as there is at the sides of the dock.
+    Window(140.dp) {
         OnHome {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 val ink = LocalTheme.current.ink
@@ -669,7 +773,7 @@ private fun GlassNow(settings: Settings) {
                     WordGlyph(Glyph.Search, ink, 16.dp)
                     Say(stringResource(R.string.search), Type.Small.copy(fontWeight = FontWeight.Medium), ink)
                 }
-                Box(Modifier.padding(horizontal = 12.dp).fillMaxWidth().height(72.dp).glass(Pane.Bar)) {
+                Box(Modifier.padding(horizontal = 12.dp).fillMaxWidth().height(72.dp).glass(SmallDock)) {
                     CompositionLocalProvider(LocalUnder provides Under.Glass) {
                         Row(Modifier.fillMaxSize().padding(horizontal = 6.dp), Arrangement.SpaceEvenly, Alignment.CenterVertically) {
                             for (app in apps) AppIcon(app, 48.dp)
@@ -683,6 +787,12 @@ private fun GlassNow(settings: Settings) {
 
 /** How high the way into search is on the Home (home/Travel.kt). */
 private val SearchHigh = 34.dp
+
+/**
+ * The dock of the Home at 78%, as its icons are: 72 dp high where that one is 92, and so its corners, its edge and its
+ * lens. With those of the dock of the Home its corners would be nearly half its height, and it a capsule. The same shader.
+ */
+private val SmallDock = Pane.Bar.copy(radius = 26.dp, bevel = 17.dp, bend = 28.dp)
 
 /** What the page leaves empty at its sides (Page.kt): the row of the themes goes through it. */
 private val PageSide = pageSide(PageGround)
@@ -899,7 +1009,8 @@ private fun ThemeCard(theme: GlassTheme, name: String, first: OnCards?, chosen: 
         val ink = now.on(LocalUnder.current)
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
             Say(name, Type.Small.copy(fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal), ink, Modifier.weight(1f, fill = false), lines = 1)
-            for ((glyph, _) in halves) WordGlyph(glyph, ink, 14.dp, BOLD_LINE)
+            // As heavy as the name beside it: semibold for the theme that is on.
+            for ((glyph, _) in halves) WordGlyph(glyph, ink, 14.dp, if (chosen) BOLD_LINE else LINE)
         }
     }
 }
