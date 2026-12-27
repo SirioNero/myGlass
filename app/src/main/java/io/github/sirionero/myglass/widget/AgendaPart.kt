@@ -225,8 +225,9 @@ private fun DrawScope.drawRefused(layout: AgendaLayout, inks: AgendaInks, words:
         else -> Rect(-SIGN_IN, -SIGN_IN, SIGN - SIGN_IN, SIGN - SIGN_IN)
     }
     val times = sign.width.dp.toPx() / 24f
+    val corner = Offset(sign.left.dp.toPx(), sign.top.dp.toPx())
     withTransform({
-        translate(sign.left.dp.toPx(), sign.top.dp.toPx())
+        translate(corner.x, corner.y)
         scale(times, times, Offset.Zero)
     }) {
         drawPath(CALENDAR, inks.ink, 1f, Stroke(SIGN_LINE.toPx() / times, cap = StrokeCap.Round, join = StrokeJoin.Round))
