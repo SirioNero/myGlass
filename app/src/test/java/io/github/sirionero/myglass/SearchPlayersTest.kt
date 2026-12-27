@@ -1,0 +1,228 @@
+package io.github.sirionero.myglass
+
+import io.github.sirionero.myglass.search.Answers
+import io.github.sirionero.myglass.search.Group
+import io.github.sirionero.myglass.search.Heard
+import io.github.sirionero.myglass.search.Piece
+import io.github.sirionero.myglass.search.PlayerLine
+import io.github.sirionero.myglass.search.Reply
+import io.github.sirionero.myglass.search.Section
+import io.github.sirionero.myglass.search.Signed
+import io.github.sirionero.myglass.search.Track
+import io.github.sirionero.myglass.search.answered
+import io.github.sirionero.myglass.search.arrived
+import io.github.sirionero.myglass.search.keptPlayers
+import io.github.sirionero.myglass.search.of
+import io.github.sirionero.myglass.search.ownCover
+import io.github.sirionero.myglass.search.pieces
+import io.github.sirionero.myglass.search.playerLine
+import io.github.sirionero.myglass.search.sendable
+import io.github.sirionero.myglass.search.with
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/** What may go to a music app with a touch, which app may be asked, and where what it says goes. */
+class SearchPlayersTest {
+    private val app = "org.example.music"
+    private val mine = Signed(app, "a1".repeat(32))
+    private val other = Signed("org.example.other", "b2".repeat(32))
+
+    @Test
+    fun `the words of a song may go, with a touch`() {
+        val songs = listOf(
+            "Bohemian Rhapsody", "Via con me", "Piazza Grande", "Abbey Road", "Penny Lane", "Street Spirit", "Blink-182", "Sum 41", "Maroon 5",
+            "Area 51", "1999 Prince", "2112 Rush", "99 Luftballons", "Mambo No. 5", "will.i.am", "Feel.Good.Inc", "Mr. Brightside", "deadmau5",
+            "Sigur Rós", "àèì", "@mario", "  lucio battisti  ", "uno due tre quattro cinque", "a".repeat(40),
+        )
+        for (words in songs) assertTrue(words, sendable(words, sum = false))
+    }
+
+    @Test
+    fun `nothing goes that says something of somebody, nor what is too short or too long to be a title`() {
+        val not = listOf(
+            // Less than three letters, more than forty signs or five words.
+            "", "ab", "U2", "a1", "ab 12", "19-2000", "uno due tre quattro cinque sei", "a".repeat(41),
+            // A phone number, also with the words around it and with its signs.
+            "Mario 3331234567", "tel 333 123 4567", "Mario (055) 12-34-56", "+39 333 1234567 casa",
+            // A mail, an address on the web.
+            "mario.rossi@mail.it", "scrivi a mario@example", "www.example.org", "https://x.y", "example.com", "deadmau5.com/x", "Just do.it",
+            // A street with its number.
+            "via Roma 12", "Corso Buenos Aires 5", "10 Downing Street", "Piazza Grande 3",
+            // A number of more than six figures, also as a date or a card; a code of letters and figures.
+            "conto 1234567", "nato il 12/03/1985", "carta 1234 5678 9012 3456", "RSSMRA85T10A562S", "IT60X0542811101000000123456",
+        )
+        for (words in not) assertFalse(words, sendable(words, sum = false))
+        // A sum, as the search reads it: of that it knows more than the words.
+        assertFalse(sendable("tre per cinque", sum = true))
+    }
+
+    private fun track(id: String) = Track(id, "Title $id", null, null)
+
+    @Test
+    fun `what an app said is for the words it was asked with, and goes with them`() {
+        val asking = emptyList<Reply>().with("prova", app, Heard.Asking, asked = 1)
+        assertEquals(listOf("prova $app Asking"), asking.said())
+        val found = asking.answered(app, 1, Heard.Songs(listOf(track("1"))))
+        assertEquals(listOf("prova $app [1]"), found.said())
+        // One that answers when it was asked again since has no place: the place is of the last time.
+        assertEquals(found.said(), found.answered(app, 0, Heard.Refused).said())
+        // A second app goes under it; the first asked again stays in its place, and so does the second.
+        val two = found.with("prova", other.app, Heard.Asking, asked = 2)
+        assertEquals(listOf("prova $app [1]", "prova ${other.app} Asking"), two.said())
+        assertEquals(listOf("prova $app Asking", "prova ${other.app} Asking"), two.with("prova", app, Heard.Asking, asked = 3).said())
+        // The words are those that were typed but for the spaces at their ends; with others what was said for these goes.
+        assertEquals(2, two.of(" prova ").size)
+        assertEquals(emptyList<Reply>(), two.of("prov"))
+        assertEquals(emptyList<Reply>(), two.of("prova x"))
+        assertEquals(listOf("altro $app Asking"), two.with("altro", app, Heard.Asking, asked = 4).said())
+    }
+
+    private fun List<Reply>.said() = map { reply ->
+        val heard = when (val one = reply.heard) {
+            Heard.Asking -> "Asking"
+            Heard.Refused -> "Refused"
+            is Heard.Songs -> one.songs.map { it.id }.toString()
+        }
+        "${reply.words} ${reply.app} $heard"
+    }
+
+    @Test
+    fun `a cover is read only from a provider of the same app, by what Android says of it`() {
+        val owners = mapOf("org.example.music.covers" to app, "covers" to app, "org.example.music" to other.app)
+        fun own(scheme: String?, authority: String?) = ownCover(scheme, authority, app) { owners[it] }
+        assertTrue(own("content", "org.example.music.covers"))
+        assertTrue(own("content", "covers"))
+        // Whatever the address says of itself: here the name is that of the app, and the provider of another.
+        assertFalse(own("content", "org.example.music"))
+        assertFalse(own("content", "org.example.music.unknown"))
+        // Never from the network or a file, and never with a user or a port in the authority.
+        for (scheme in listOf("http", "https", "file", "android.resource", null)) assertFalse("$scheme", own(scheme, "covers"))
+        for (authority in listOf("someone@covers", "covers:80", "", null)) assertFalse("$authority", own("content", authority))
+        assertFalse(ownCover("content", "covers@other", app) { app })
+    }
+
+    private fun section(group: Group, vararg rows: String) = Section(group, rows.toList())
+
+    private fun Piece<String>.said() = when (this) {
+        is Piece.Rows -> "${section.group}${section.rows}"
+        is Piece.Offers -> "offers$groups"
+        Piece.SendTo -> "send"
+        is Piece.Asked -> "asked $app"
+    }
+
+    @Test
+    fun `what the music apps say comes late, in the order it comes, and nothing that is there moves`() {
+        val files = section(Group.Files, "f")
+        val people = section(Group.People, "p")
+        var order = emptyList<String>()
+        fun now(found: List<Section<String>>, asked: List<String>): String {
+            val (late, next) = arrived(found, asked, order)
+            order = next
+            return late.joinToString(" ") { it.said() }
+        }
+        assertEquals("Files[f]", now(listOf(files), emptyList()))
+        assertEquals("Files[f] asked $app", now(listOf(files), listOf(app)))
+        // The slow source that comes after the app goes under it, whatever its group, and so does a second app.
+        assertEquals("Files[f] asked $app People[p]", now(listOf(people, files), listOf(app)))
+        assertEquals("Files[f] asked $app People[p] asked ${other.app}", now(listOf(people, files), listOf(app, other.app)))
+        // What is not there any more leaves its place to those under it.
+        assertEquals("Files[f] People[p] asked ${other.app}", now(listOf(people, files), listOf(other.app)))
+        assertEquals("", now(emptyList(), emptyList()))
+    }
+
+    @Test
+    fun `the row that sends the words is under what was found in time and what is offered, and over what comes late`() {
+        val found = Answers(listOf(section(Group.Web, "w")), listOf(section(Group.Files, "f")))
+        val now = listOf(section(Group.Pages, "s"))
+        assertEquals(
+            "Pages[s] Web[w] offers[People] send Files[f]",
+            pieces(now, found, listOf(Group.People), sends = true).joinToString(" ") { it.said() },
+        )
+        assertEquals("Pages[s] Web[w] Files[f]", pieces(now, found, emptyList()).joinToString(" ") { it.said() })
+        val late = listOf(Piece.Rows(section(Group.Files, "f")), Piece.Asked(app))
+        assertEquals("Pages[s] Web[w] send Files[f] asked $app", pieces(now, found, emptyList(), sends = true, late = late).joinToString(" ") { it.said() })
+    }
+
+    @Test
+    fun `an app is on only where it was turned on with a finger, and as long as it is the same app`() {
+        val there = listOf(mine, other)
+        // Turned on here: the choice and the grant, with the signature.
+        assertEquals(setOf(app) to listOf(mine), keptPlayers(there, setOf(app), listOf(mine)))
+        assertEquals(PlayerLine.On, playerLine(app, setOf(app), listOf(mine)))
+        // Off: neither; and a grant without its choice goes, whoever took the choice away.
+        assertEquals(PlayerLine.Off, playerLine(app, emptySet(), emptyList()))
+        assertEquals(emptySet<String>() to emptyList<Signed>(), keptPlayers(there, emptySet(), listOf(mine)))
+        assertEquals(PlayerLine.Off, playerLine(app, emptySet(), listOf(mine)))
+        // From a copy the choice comes without the grant: it is not on, and it says so, also for an app that is not there.
+        assertEquals(setOf(app) to emptyList<Signed>(), keptPlayers(there, setOf(app), emptyList()))
+        assertEquals(PlayerLine.Copied, playerLine(app, setOf(app), emptyList()))
+        assertEquals(setOf("org.example.gone") to emptyList<Signed>(), keptPlayers(there, setOf("org.example.gone"), emptyList()))
+        // Gone, or back with another signature: nothing is left of it.
+        assertEquals(emptySet<String>() to emptyList<Signed>(), keptPlayers(listOf(other), setOf(app), listOf(mine)))
+        assertEquals(emptySet<String>() to emptyList<Signed>(), keptPlayers(listOf(Signed(app, "c3".repeat(32)), other), setOf(app), listOf(mine)))
+        // Of the others nothing changes.
+        assertEquals(setOf(other.app) to listOf(other), keptPlayers(listOf(other), setOf(app, other.app), listOf(mine, other)))
+        // As long as nobody has looked at the phone, nobody knows that an app is gone.
+        assertEquals(setOf(app) to listOf(mine), keptPlayers(null, setOf(app), listOf(mine)))
+    }
+
+    @Test
+    fun `R8 keeps the names of what travels between two apps, and the words of a search never reach the log`() {
+        val build = File("build.gradle.kts").readText()
+        assertTrue(""""proguard-rules.pro"""" in build)
+        val rules = File("proguard-rules.pro").readLines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }.joinToString("\n")
+        for (kept in listOf(
+            "-keepnames class android.support.v4.media.** implements android.os.Parcelable",
+            "-keepnames class android.support.v4.os.ResultReceiver",
+            "-keepnames class * extends android.support.v4.os.ResultReceiver",
+        )) {
+            assertTrue(kept, kept in rules)
+        }
+        // androidx.media writes the words of a search that fails in the log, with Log.i and the error: in the release that is gone.
+        assertTrue("public static int i(java.lang.String, java.lang.String, java.lang.Throwable);" in rules)
+        val calls = File("src/main/java").walk().filter { it.extension == "kt" }.flatMap { file ->
+            val code = file.readText()
+            Regex("""\bLog\.i\(""").findAll(code).map { file.name to arguments(code, it.range.last + 1) }
+        }.toList()
+        assertTrue("the calls are found", calls.size >= 3)
+        assertEquals("nobody of myGlass uses the Log.i that the release takes away", emptyList<String>(), calls.filter { it.second != 2 }.map { it.first })
+    }
+
+    /**
+     * How many arguments the call has whose brackets open right before [from] in [code]: its commas, but for those inside a string, a
+     * sign, a template or other brackets.
+     */
+    private fun arguments(code: String, from: Int): Int {
+        // What each place is: code, with the brackets opened in it; a string, '"', or a raw one, 'r'.
+        class Place(val kind: Char, var open: Int = 0)
+        val places = ArrayDeque(listOf(Place('c')))
+        var commas = 0
+        var at = from
+        while (at < code.length) {
+            val place = places.last()
+            val sign = code[at]
+            when (place.kind) {
+                'c' -> when {
+                    code.startsWith("\"\"\"", at) -> places.addLast(Place('r')).also { at += 2 }
+                    sign == '"' -> places.addLast(Place('"'))
+                    sign == '\'' -> { at = code.indexOf('\'', if (code[at + 1] == '\\') at + 3 else at + 2) }
+                    sign in "([{" -> place.open++
+                    sign in ")]}" && place.open > 0 -> place.open--
+                    sign in ")]}" -> if (places.size == 1) return commas + 1 else places.removeLast()
+                    sign == ',' && places.size == 1 && place.open == 0 -> commas++
+                }
+                else -> when {
+                    place.kind == '"' && sign == '\\' -> at++
+                    place.kind == '"' && sign == '"' -> places.removeLast()
+                    place.kind == 'r' && code.startsWith("\"\"\"", at) -> places.removeLast().also { at += 2 }
+                    code.startsWith("${'$'}{", at) -> places.addLast(Place('c')).also { at++ }
+                }
+            }
+            at++
+        }
+        return -1
+    }
+}

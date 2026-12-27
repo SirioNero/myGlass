@@ -94,6 +94,7 @@ tasks.withType<Test>().configureEach {
     inputs.dir("src/main/assets").withPropertyName("assets").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.file("../LICENSE").withPropertyName("license").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.dir("../licenses").withPropertyName("licenses").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.file("proguard-rules.pro").withPropertyName("rules").withPathSensitivity(PathSensitivity.RELATIVE)
     // In the log of a build: those that ran, one by one, or none of them if they came from the cache.
     testLogging.events("passed", "skipped", "failed")
 }

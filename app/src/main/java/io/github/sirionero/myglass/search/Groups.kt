@@ -80,17 +80,31 @@ sealed interface Piece<out T> {
 
     /** The places where the search does not look yet, and could. */
     class Offers(val groups: List<Group>) : Piece<Nothing>
+
+    /** The row that sends what was typed to one of the music apps that are on, with a touch on its name: nothing goes before. */
+    data object SendTo : Piece<Nothing>
+
+    /** What the music app [app] said, by its package, once somebody has asked it. */
+    class Asked(val app: String) : Piece<Nothing>
 }
 
 /**
  * All that is on the pane, from its top: what there is [now], in the same frame as the letter, what the slow sources
- * [found] in time, what is offered at the end of it, and only then what came late, in the order it came. So nothing that is on
- * the screen moves, however long a source takes to answer.
+ * [found] in time, what is offered at the end of it, the row that [sends] the words to a music app, and only then what came
+ * [late], in the order it came: by itself, what the slow sources found, and with a touch what the music apps said ([late]). So
+ * nothing that is on the screen moves, however long a source takes to answer.
  */
-fun <T> pieces(now: List<Section<T>>, found: Answers<T>, offers: List<Group>): List<Piece<T>> = buildList {
+fun <T> pieces(
+    now: List<Section<T>>,
+    found: Answers<T>,
+    offers: List<Group>,
+    sends: Boolean = false,
+    late: List<Piece<T>> = found.late.map { Piece.Rows(it) },
+): List<Piece<T>> = buildList {
     for (section in now + found.first) add(Piece.Rows(section))
     if (offers.isNotEmpty()) add(Piece.Offers(offers))
-    for (section in found.late) add(Piece.Rows(section))
+    if (sends) add(Piece.SendTo)
+    addAll(late)
 }
 
 /** The places that are offered, in this order, and how many of them at the same time. */
