@@ -90,6 +90,9 @@ import kotlin.math.roundToInt
 private val REACH = 24.dp
 private val NEAR = 14.dp
 
+/** As much nearer, in points, as a reckoning may leave over: an arc and a button that are as far from a finger are, whatever its last digit says. */
+private const val TIE = 0.01f
+
 /**
  * How far out of the widget the line of its frame lies, how thick it is, how large a dot is from its middle, and its rim. A
  * widget with nothing behind it can begin at its very edge, as the first digit of a large clock: of that a dot is over 2 dp and
@@ -478,7 +481,7 @@ class SizeFrame(
         // And with the frame there a button is only where it is seen: a touch that closes the frame takes nothing else away.
         val within = if (around == null) reach else NEAR.value * unit
         val minus = tiles.filter { it.tile.id != state.sizing && it.tile.id != around && far(it.at) <= within }.minByOrNull { far(it.at) }
-        val grip = nearest(at, there, reach)?.takeIf { minus == null || far(there.getValue(it)) <= far(minus.at) }
+        val grip = nearest(at, there, reach)?.takeIf { minus == null || far(there.getValue(it)) <= far(minus.at) + TIE }
         val meant = when {
             grip != null -> Meant(far(there.getValue(grip)), grip = grip)
             minus != null -> Meant(far(minus.at), minus = minus)
