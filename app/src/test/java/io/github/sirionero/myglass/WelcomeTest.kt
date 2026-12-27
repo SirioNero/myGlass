@@ -1,6 +1,8 @@
 package io.github.sirionero.myglass
 
 import androidx.compose.ui.geometry.Rect
+import io.github.sirionero.myglass.home.PICTURE_WIDE
+import io.github.sirionero.myglass.search.MARK
 import io.github.sirionero.myglass.ui.ANSWERED_UNASKED
 import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.ui.WelcomeLayout
@@ -12,6 +14,7 @@ import io.github.sirionero.myglass.ui.sideScale
 import io.github.sirionero.myglass.ui.unasked
 import io.github.sirionero.myglass.ui.welcomeFirst
 import io.github.sirionero.myglass.ui.welcomeThemes
+import io.github.sirionero.myglass.widget.WIDGET_ICON
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -94,6 +97,14 @@ class WelcomeTest {
         val left = 1280f - at.buttons - at.scrolled
         assertEquals("nothing left under what scrolls", 0f, left, 0.01f)
         assertTrue(at.cardTop > 52f + 26f + 36f + 4f + 20f + 24f)
+    }
+
+    @Test
+    fun `the icons of its large cards are of a size that the Home keeps for nothing else, and go with the welcome`() {
+        // The Home keeps the icons of its own size, and those of the search and of the widgets: of another size they go
+        // once the welcome has gone (MyGlass.spare, ofOtherSides). As large as the marks of the search, they stayed.
+        assertTrue(PICTURE_WIDE != MARK)
+        assertTrue(PICTURE_WIDE != WIDGET_ICON)
     }
 
     @Test

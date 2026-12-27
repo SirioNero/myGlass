@@ -98,10 +98,13 @@ import kotlin.math.roundToInt
 
 /**
  * The pictures of the apps are asked this large for a small drawing of the Home, whatever size the Home has them in; and
- * for one at least [WIDE] wide on the screen, as a phone among three that the welcome shows, [PICTURE_WIDE].
+ * for one at least [WIDE] wide on the screen, as a phone among three that the welcome shows, [PICTURE_WIDE]. That is a
+ * size that the Home does not keep for something else, as it keeps those of the search
+ * ([io.github.sirionero.myglass.search.MARK]) and of the widgets ([io.github.sirionero.myglass.widget.WIDGET_ICON]): what
+ * the welcome asked for goes with it.
  */
 private val PICTURE = 30.dp
-private val PICTURE_WIDE = 40.dp
+internal val PICTURE_WIDE = 42.dp
 
 /** From so wide on the screen a drawing of the Home has the names of the apps and the word of the search written, and not as lines. */
 private val WIDE = 180.dp

@@ -275,7 +275,6 @@ fun WelcomeScreen(settings: Settings, dark: Boolean, front: Front, parting: (Boo
                 if (seen > 0f) drawRect(before.plane.copy(alpha = 1f), alpha = seen)
             }
             .drawWithContent {
-                leaving.painted = true
                 drawContent()
                 grow(leaving, edge())
             },
@@ -402,9 +401,6 @@ private class Leaving(count: Int) {
     var round = 0f
     var from = Rect.Zero
 
-    /** Whether the page has been drawn: a card that is whole before has nothing to come into sight from. */
-    var painted = false
-
     /** The card that grows, or -1 while none does. */
     var card by mutableIntStateOf(-1)
     val way = Animatable(0f)
@@ -458,12 +454,12 @@ private fun WelcomeCard(
     val stands = sketchStands(small, settings, front.page, drawn, front.live)
     var drawnWhole by remember { mutableStateOf(false) }
     val ready = drawnWhole && stands != null
-    val seen = remember { Animatable(0f) }
+    // It comes whole, at once. The first picture of the first start waits for the one in the middle.
+    var seen by remember { mutableStateOf(false) }
     LaunchedEffect(ready) {
         if (!ready) return@LaunchedEffect
         leaving.whole[index] = true
-        // The first picture of the first start waits for the one in the middle: that one, and those whole with it, are there in it.
-        if (leaving.painted) seen.animateTo(1f, tween(Motion.OVER)) else seen.snapTo(1f)
+        seen = true
     }
     val layer = rememberGraphicsLayer()
     SideEffect { leaving.drawn[index] = layer }
@@ -476,9 +472,7 @@ private fun WelcomeCard(
                 val scale = sideScale(pager.currentPage - index + pager.currentPageOffsetFraction)
                 scaleX = scale
                 scaleY = scale
-                // Thing by thing, and not a picture of the card as it comes.
-                alpha = seen.value
-                compositingStrategy = CompositingStrategy.ModulateAlpha
+                alpha = if (seen) 1f else 0f
             }
             .drawWithContent {
                 drawContent()
