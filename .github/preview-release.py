@@ -683,16 +683,17 @@ def asked_home():
     """With another Home on the phone the welcome has the button that asks Android for it, and Non ora. Non ora is the Home
     of myGlass as an app, and the welcome is gone; Back leaves the app, and the welcome is there the next time. Asked, Android
     puts its question, a person says no, and the welcome is there as it was; the second time Android offers not to ask again,
-    and that is taken. From then on Android says no by itself, at once: the welcome opens Android's page where the Home is
-    chosen, myGlass is chosen there, and back from it the welcome goes into the Home by itself. How long each answer took is
-    what myGlass writes in the log."""
+    and that is ticked: first with its Cancel, then with its other button, which says no for good once it is ticked. From
+    then on Android says no by itself, at once: the welcome opens Android's page where the Home is chosen, myGlass is chosen
+    there, and back from it the welcome goes into the Home by itself. How long each answer took is what myGlass writes in
+    the log."""
     said = adb("shell", "cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME")
     another = [package for package in re.findall(r"^\s*([\w.]+)/\S+\s*$", said, re.M) if package not in (APP, PHONE_SETTINGS[1])]
     if not another:
         raise Unseen(f"there is no other Home on the phone: {said.strip()}")
     default = lambda whose: adb("shell", f"cmd role add-role-holder android.app.role.HOME {whose} 0")
     holds = lambda: APP in adb("shell", "cmd role get-role-holders --user 0 android.app.role.HOME")
-    saved, asked, told, page = settings(), 0, [], None
+    saved, asked, told, ways, page = settings(), 0, [], [], None
     try:
         default(another[0])
         if not until(lambda: not holds(), 10):
@@ -712,7 +713,7 @@ def asked_home():
         launch()
         welcome("Opened again after Back", its_home=False)
 
-        for _ in range(4):
+        for _ in range(5):
             before = len(home_answers())
             tap(BE_HOME if find(BE_HOME) else BE_HOME_SHORT)
             # Its question, or its page with the Home apps, which is of its settings or of what asks for permissions.
@@ -727,18 +728,23 @@ def asked_home():
                 page = front()
                 break
             asked += 1
-            picture(f"first-run-ask-{asked}")
             never = next((box for names, box in screen() if len(box) == 4 and any(NEVER_AGAIN.fullmatch(n.strip()) for n in names)), None)
             if never and asked >= 2:
                 touch("swipe", *centre(never) * 2, 60)
                 time.sleep(2)
-            tap(NO_HOME)
+            # In the picture, the box as it is when one of the buttons is touched.
+            picture(f"first-run-ask-{asked}")
+            way = NO_HOME if not never or asked < 2 or f"{NO_HOME}, ticked" not in ways else YES_HOME
+            ways.append(f"{way}, ticked" if never and asked >= 2 else way)
+            tap(way)
             if not until(lambda: len(home_answers()) > before, 20):
                 raise Wrong("Android was told no, and myGlass did not hear of it")
+            if home_answers()[-1][1] != "no":
+                raise Unseen(f"Android was told {ways[-1]}, and made myGlass the Home")
             told.append(home_answers()[-1][0])
             welcome(f"Android was told no {asked} times", its_home=False)
         else:
-            raise Wrong(f"Android put its question {asked} times, the last with what it offers not to ask again, and asked again")
+            raise Wrong(f"Android put its question {asked} times ({', '.join(ways)}), and asked again")
         alone = home_answers()[-1]
         picture("first-run-ask-settings")
         if alone[1] != "no" or alone[0] >= UNASKED:
@@ -757,8 +763,8 @@ def asked_home():
         if page:
             leave(page)
     home()
-    return (f"Android put its question {asked} times, and the person said no in {', '.join(map(str, told))} ms; then it said no by itself in"
-            f" {alone[0]} ms (the welcome waits for {UNASKED}), and the welcome opened its page of the Home apps, of {page}")
+    return (f"Android put its question {asked} times, and the person said no in {', '.join(map(str, told))} ms ({', '.join(ways)}); then it said no"
+            f" by itself in {alone[0]} ms (the welcome waits for {UNASKED}), and the welcome opened its page of the Home apps, of {page}")
 
 
 def in_list():
