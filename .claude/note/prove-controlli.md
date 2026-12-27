@@ -8,7 +8,11 @@
   - `start`: `install`, `first-run` (il benvenuto al posto di Aspetto, col telefono chiaro: Laguna · Chiaro · Scuro, Chiaro
     in mezzo e messo; Scuro portato in mezzo da un dito che fa scorrere la scheda e si ferma, poi Chiaro e Scuro da un
     tocco; «Comincia», ed ecco la Home coi suoi widget e Scuro. `first-run-first.png` è lo schermo appena Android dice che
-    il primo fotogramma è disegnato, solo da guardare: il benvenuto, e non una finestra vuota), `first-run-home` (il
+    il primo fotogramma è disegnato, solo da guardare: il benvenuto, e non una finestra vuota), `welcome-panes` (la scheda
+    di Scuro nel benvenuto, riaperto, ha le lastre della Home in Scuro e nessun'altra: Orologio grande, Batteria e Oggi,
+    dal loro bordo, che nella scheda si guarda tanto più da vicino quanto è più piccola; foto `welcome-panes-home.png` e
+    `welcome-panes-card.png`. Con le lettere misurate nella densità dello schermo e non in quella della scheda, lì
+    Batteria e Oggi avevano una lastra), `first-run-home` (il
     benvenuto c'è in ogni Home che Android apre, finché non lo si chiude; e per un'altra barra di navigazione Android non
     rifà la Home), `first-run-ask` (con un'altra Home: il tasto chiede ad Android di essere la Home, e c'è «Non ora», che
     apre la Home di myGlass come un'app; Indietro lascia l'app e il benvenuto resta. Alla domanda di Android si dice no:
