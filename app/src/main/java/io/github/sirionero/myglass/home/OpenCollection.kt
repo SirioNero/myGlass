@@ -366,8 +366,9 @@ private fun Inside(
                     onClick { hands.launch(app, spot.bounds); true }
                     onLongClick { held(); true }
                 }
-                // Again for a panel laid out anew: where its apps are in view is another.
-                .pointerInput(app.key, hands, opened) {
+                // Again for a panel laid out anew: where its apps are in view is another. On its way back the touches are for the
+                // list under it, and an app that only refused them would still keep them.
+                .then(if (!opening.wanted) Modifier else Modifier.pointerInput(app.key, hands, opened) {
                     detectTapGestures(
                         onPress = { at ->
                             if (inView(at)) {
@@ -393,7 +394,7 @@ private fun Inside(
                             }
                         },
                     )
-                }
+                })
                 .drawWithContent {
                     val given = push.scale
                     if (given == 1f) drawContent() else scale(given, pivot = Offset(size.width / 2, icon / 2)) { this@drawWithContent.drawContent() }
