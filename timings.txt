@@ -1,0 +1,77 @@
+apps
+     67 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     11 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     22 s  before its checks, the real apps are installed
+    363 s  apps-looks
+    114 s  apps-search
+     45 s  apps-measures
+      3 s  the logs, at the end
+    612 s  all of apps: 588 s before the 1200 s after which no other check starts
+
+apps-menus
+     77 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     14 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     32 s  before its checks, the real apps are installed
+    337 s  apps-menus
+    175 s  apps-actions
+      6 s  the logs, at the end
+    590 s  all of apps-menus: 610 s before the 1200 s after which no other check starts
+
+apps-widgets
+     77 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     12 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     29 s  before its checks, the real apps are installed
+    191 s  before its checks, the real apps are given something to show
+    536 s  apps-widgets
+    129 s  apps-glass
+    127 s  apps-lists
+      5 s  the logs, at the end
+   1056 s  all of apps-widgets: 144 s before the 1200 s after which no other check starts, and more than the 720 s that a group is meant to take
+
+apps-sizes
+     90 s  before this script: the emulator made and started
+     27 s  before its checks, the release installs
+     19 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     34 s  before its checks, the real apps are installed
+    207 s  before its checks, the real apps are given something to show
+    312 s  before its checks, the widgets of the real apps are put on the Home
+    508 s  apps-sizes
+      6 s  the logs, at the end
+   1113 s  all of apps-sizes: 87 s before the 1200 s after which no other check starts, and more than the 720 s that a group is meant to take
+
+apps-offers
+     87 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     19 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     33 s  before its checks, the real apps are installed
+    233 s  apps-offers
+     94 s  apps-asks
+      4 s  the logs, at the end
+    409 s  all of apps-offers: 791 s before the 1200 s after which no other check starts
+
+browser
+     61 s  before this script: the emulator made and started
+     50 s  before its checks, the release installs
+     12 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     43 s  before its checks, a real browser is downloaded, put on the phone, and opened on a page that this machine gives it
+     77 s  browser-site
+     80 s  browser-app
+    175 s  browser-again
+     26 s  browser-words
+      3 s  the logs, at the end
+    464 s  all of browser: 736 s before the 1200 s after which no other check starts
+
+memory-collections
+     82 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     18 s  before its checks, myGlass is started for the first time, and Aspetto closed
+      2 s  before its checks, the list of the apps is in collections, with the four apps opened more in the first
+    235 s  collections-use
+     86 s  collections-away
+      4 s  the logs, at the end
+    371 s  all of memory-collections: 829 s before the 1200 s after which no other check starts
+
+   2664 s  the whole run, from the start of the build to the publishing of this
