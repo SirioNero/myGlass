@@ -8326,35 +8326,65 @@ def events_map():
     return f"{arrow[0]}: {place}"
 
 
+def event_given():
+    """What the friend says that it was given as the calendar of the phone: the event, and from when to when, in milliseconds. None
+    while it says nothing of an event."""
+    for names, _ in screen():
+        for name in names:
+            given = re.fullmatch(rf"An event: {re.escape(EVENTS)}/(\d+) from (-?\d+) to (-?\d+)", name)
+            if given:
+                return tuple(map(int, given.groups()))
+    return None
+
+
+def events_titled(title):
+    """The events that have this [title] in the calendar of the emulator: of each, when it first begins, and its id."""
+    said = adb("shell", f"content query --uri {EVENTS} --projection _id:dtstart --where {shlex.quote(f'title={chr(39)}{title}{chr(39)}')}")
+    return {int(begin): int(event) for event, begin in re.findall(r"_id=(\d+), dtstart=(\d+)", said)}
+
+
 def events_open():
     """A touch on an event opens it in the calendar of the phone on its own day: of one that repeats, the next time, which its card
-    says, and not the first. Go on the keyboard opens the first that was found."""
+    says, and not the first. Go on the keyboard opens the first that was found. The calendar of the emulators falls over what
+    Android documents for this, and myGlass sends: it takes the id at the end of the address for a number, and it is a word. So
+    meanwhile it is turned off, and the friend is the calendar, and says what it was given."""
     same_day()
-    _, midnight, zone = emulator_day()
-    look_for("tennis", IN_EVENTS, within=30)
-    if not on_screen(lambda: event_said(TENNIS), 20):
-        raise Wrong(f"{TENNIS} is not found. On the screen: {words()}")
-    card, box = event_said(TENNIS)
-    calendar = who_opens("-a", "android.intent.action.VIEW", "-t", "vnd.android.cursor.item/event", "-d", f"{EVENTS}/1")
-    day = time.gmtime(midnight + zone + 2 * 86400).tm_mday
-    for _ in range(2):
-        touch("swipe", *centre(box) * 2, 60)
-        if until(lambda: front() == calendar, 20):
-            break
-    else:
-        raise Wrong(f"a touch on {TENNIS} did not open {calendar}. In front: {front()}. On the screen: {words()}")
-    dates = lambda: [name for names, _ in screen() for name in names if re.search(r"[^\W\d]", name) and re.search(r"\d", name)]
-    there = on_screen(lambda: find(TENNIS) and any(re.search(rf"(?<![\d:.]){day}(?![\d:.])", name) for name in dates()), 20)
-    picture("events-open-calendar")
-    if not there:
-        if not find(TENNIS):
-            raise Unseen(f"the calendar is open, and does not show {TENNIS}. On the screen: {words()}")
-        raise Wrong(f"{TENNIS} is to open on the {day}, when it is next as its card says ({card!r}): the calendar says {dates()}")
-    look_for("dentista", IN_EVENTS, within=30, read=False)
-    if not on_screen(lambda: event_said(DENTIST), 20):
-        raise Wrong(f"{DENTIST} is not found. On the screen: {words()}")
-    opens("With Go on the keyboard", "events-open-go", lambda: touch("keyevent", "KEYCODE_ENTER"), calendar)
-    return f"{card}: {calendar} has it on the {day}; Go opened the {DENTIST}"
+    _, midnight, _ = emulator_day()
+    hour = 3600 * 1000
+    tennis, dentist = (midnight + 2 * 86400) * 1000 + 18 * hour, (midnight + 86400) * 1000 + 12 * hour + hour // 2
+    try:
+        adb("shell", "pm", "disable-user", "--user", "0", CALENDAR[1])
+        calendar = who_opens("-a", "android.intent.action.VIEW", "-t", "vnd.android.cursor.item/event", "-d", f"{EVENTS}/1")
+        if calendar != FRIENDLY:
+            raise Unseen(f"with {CALENDAR[1]} turned off, an event is opened by {calendar}, and not by the friend")
+        look_for("tennis", IN_EVENTS, within=30)
+        if not on_screen(lambda: event_said(TENNIS), 20):
+            raise Wrong(f"{TENNIS} is not found. On the screen: {words()}")
+        card, box = event_said(TENNIS)
+        for _ in range(2):
+            touch("swipe", *centre(box) * 2, 60)
+            if until(lambda: front() == FRIENDLY, 20):
+                break
+        else:
+            raise Wrong(f"a touch on {TENNIS} did not open the calendar. In front: {front()}. On the screen: {words()}")
+        on_screen(event_given, 15)
+        picture("events-open-calendar")
+        given, ids = event_given(), events_titled(TENNIS)
+        if not given or given[0] not in ids.values() or given[1:] != (tennis, tennis + hour):
+            raise Wrong(f"{TENNIS}, the event {ids}, is to open at its next time, as its card says ({card!r}), from {tennis} to"
+                        f" {tennis + hour}: the calendar was given {given}. On the screen: {words()}")
+        look_for("dentista", IN_EVENTS, within=30, read=False)
+        if not on_screen(lambda: event_said(DENTIST), 20):
+            raise Wrong(f"{DENTIST} is not found. On the screen: {words()}")
+        opens("With Go on the keyboard", "events-open-go", lambda: touch("keyevent", "KEYCODE_ENTER"), FRIENDLY)
+        on_screen(lambda: event_given() and event_given()[1] != tennis, 15)
+        gone, ids = event_given(), events_titled(DENTIST)
+        if not gone or gone[1:] != (dentist, dentist + hour // 2) or ids.get(dentist) != gone[0]:
+            raise Wrong(f"Go is to open the first {DENTIST} that was found, the event {ids.get(dentist)}, from {dentist} to"
+                        f" {dentist + hour // 2}: the calendar was given {gone}. On the screen: {words()}")
+    finally:
+        adb("shell", "pm", "enable", CALENDAR[1])
+    return f"{card}: the calendar was given the event {given[0]} from {given[1]}, its next time; Go gave it the {DENTIST} of tomorrow"
 
 
 def events_change():

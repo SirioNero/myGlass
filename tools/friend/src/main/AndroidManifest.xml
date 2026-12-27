@@ -32,6 +32,13 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="geo" />
             </intent-filter>
+            <!-- An event: the calendar of the emulators falls over what Android documents for opening one, which the search
+                 sends; so for that check the friend is the calendar of the phone. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="vnd.android.cursor.item/event" />
+            </intent-filter>
         </activity>
 
         <!-- What has people write to it, or takes away what they wrote, while something else is on the screen. -->

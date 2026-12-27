@@ -91,7 +91,8 @@
   è come le fonti prima delle stanze e delle persone, la Plancia pubblicata: le colonne di allora, nessuno che ci vive,
   niente `where`, e nessuna risposta a `lights`. E apre `geo:`:
   negli emulatori non c'è una mappa, e la freccia di una persona ne vuole una. Per questo, dove è installata, myGlass la conta
-  tra le mappe (`AppKind.Maps`), e così l'estranea e l'impostora.
+  tra le mappe (`AppKind.Maps`), e così l'estranea e l'impostora. Apre anche un impegno (`vnd.android.cursor.item/event`) e
+  dice quale e da quando a quando: il calendario degli emulatori ci cade, e `events-open` lo spegne.
 - Per i gruppi della casa `build` la compila altre due volte, con un'altra chiave: "l'estranea", che ha un nome suo, e
   "l'impostora", che ha quello di Plancia. E scarica la Plancia pubblicata, `Plancia-debug.apk` della sua ultima Release,
   quella che il suo README dice di installare: resta com'è, con la sua firma, che è come myGlass la conosce. Sta nella cache
