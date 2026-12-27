@@ -466,8 +466,9 @@
   - `events`, gli impegni del calendario (`impegni.md`), con l'amica come mappa del telefono. Gli impegni li scrive la shell
     in un calendario solo del telefono (`some_events`): un caffè in corso, che finisce entro mezzanotte anche se è fatto la
     sera tardi, un dentista e una cena domani, un dentista di 40 giorni fa, il tennis ogni settimana, tre giorni di ferie.
-    `events-unasked` (su un telefono nuovo, spenti: non si trova niente, Android non ha chiesto niente, e nel log non c'è nessuna lettura del calendario, nemmeno dall'avvio; per le
-    parole di un giorno la proposta degli impegni viene prima di quella dei contatti), `events-asked` (accesi dalla pagina
+    `events-unasked` (su un telefono nuovo, spenti: non si trova niente, Android non ha chiesto niente, e nel log non c'è
+    nessuna lettura del calendario, nemmeno dall'avvio; per le parole di un giorno la proposta degli impegni viene prima di
+    quella dei contatti), `events-asked` (accesi dalla pagina
     "Ricerca" Android chiede; dopo un no la pagina lo dice, sono salvati accesi e il calendario non si legge, né Android
     richiede da sé mentre si scrive; la proposta in fondo ai risultati richiede, e dopo un sì «domani» li dà sotto «Domani ·
     …», con le sole ore), `events-card` (il primo trovato è una scheda, letta in una frase: titolo, «Domani, dalle 12:30 alle
