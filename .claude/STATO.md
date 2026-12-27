@@ -1,6 +1,6 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 27 dicembre 2026, 18:13 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
+Riscritto il 27 dicembre 2026, 21:30 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
 fino alla 0.7 è in questo file a e151306c).
 
 ## Da dove si riparte
@@ -14,55 +14,48 @@ sia sempre un occhio artistico».
 
 ### La 0.7.0
 
-Tutto quello che porta è in `main`: spazio privato, raccolte (spente di partenza), app tenuta premuta, icone vecchie sul loro colore,
-icone delle app da scaricare, risultati del web da Wikipedia e motore di ricerca scritto a mano (8073dd23), stanza, persone e contatti
-nella ricerca, Binks. Il piano con le parole dell'utente è `compiti/release-0.7.md`, l'ultimo tratto `compiti/release-0.7-fine.md`.
-**Plancia 0.1.46** è uscita il 27 dicembre alle 06:33 UTC con quello che serve (porta v2, stanze, persone): è il numero da scrivere al
-posto di `PLANCIA_VERSION` nelle note.
+**Pubblicata dall'utente il 27 dicembre alle 19:05 UTC** dal ramo `release/v0.7.0` (d0e5f587), e finita: l'APK controllato con `check-release.sh` (versionCode 700, il
+certificato di sempre, nessun permesso oltre a quelli di `apk_guard.txt`, 12,3 MB: sono 7,2 più della 0.6.0, 6,8 di icone delle app da scaricare), l'aggiornamento dalla
+versione pubblicata provato (corsa 52158116483, i sette controlli verdi), quello che salva scritto tra i file dei test (`settings/0.7.0.json` e gli altri), il README
+nuovo, i controlli dell'elenco (`fix/list-hands`): tutto in `main`.
 
-Le corse intere di main a 8f415f68: Android 15 tutto verde (194 controlli, `space-hidden` non si può vedere lì); Android 17 due rossi,
-guardati: `focus-close` ha premuto Indietro prima che Android fermasse la Home (macchina lentissima: la prova deve aspettare lo stop, il
-codice è giusto), e `house-people` ha letto il fotogramma in cui la casa non dice più dove sono le persone e la freccia c'è ancora
-(`HousePerson.kt`: la freccia si disegna solo se `position` non è nulla).
-
-**`release/v0.7.0` c'è** (461212b8): `main` a 5c272486, più `fix/notices-again` (la ricerca che si rifà quando tornano le notifiche: provata
-col codice vecchio, che le perde, e col nuovo, che no), `fix/house-hands` (barre e tessere della casa, oro delle luci, scheda del web),
-`fix/list-hands` (raccolte, spazio privato, distanza del menu, vetri dell'elenco), `fix/last-touches` (i due rossi di Android 17 detti sopra),
-e `versionName` 0.7.0. Le corse finali su quel codice: debug (52141533036) e app vere col browser (52141535020) tutte verdi; Android 17
-(52141530958) 32 gruppi su 35, e i tre rossi sono capiti: `phone` era il launcher di Android bloccato sull'emulatore (rifatto: verde),
-`collections` una prova sbagliata, `space` il PIN detto qui sotto; Android 15 (52141529104) 27 gruppi verdi su 35, nessun rosso, gli altri in coda. La Release a mano di prova
-(52141537225) è verde: 0.7.0, versionCode 700, il certificato di sempre, l'APK come `apk_guard.txt`.
-
-**L'utente ha già il link** («Dammi il link per pubblicare la 0.7», 17:22 UTC), col consiglio di aspettare l'ok del coordinatore, promesso per
-le 20 di qui (19:00 UTC). Il link porta sul ramo, quindi non cambia: quello che si aggiunge a `release/v0.7.0` esce con lei.
-
-**La candidata è `try/v0.7.0-next`** (cdc8f15b): `release/v0.7.0` più `fix/house-level` (coi caratteri grandi le barre della casa non dicevano la
-percentuale: verde con Android 15 e 17, foto guardate), `fix/list-hands` fino in fondo (dopo il PIN l'elenco segue lo spazio privato che si apre, e
-resta se Android chiede il PIN su una pagina sua), cdc8f15b (smette di seguirlo appena un dito ha l'elenco, o l'elenco se ne va) e le novità
-corrette (`docs/releases/v0.7.0.md`: «chiara o scura come quello che ha intorno»).
-
-Il nodo è `space-pin`. Con lo stesso codice è andata bene due volte (52145010177 con Android 17, 52147257088 con Android 15) e male una (52147254708, Android 17):
-la prova scriveva il PIN coi tasti di una tastiera attaccata, che dà il cursore al campo dell'elenco e apre la tastiera sopra lo spazio. `aac97fe3` fa finta
-di essere un dito. Lo dicono le corse di `space space-pin collections` sulla candidata: 52149796927 (15) e 52149794527 (17). Rileggono quella
-correzione due che non l'hanno scritta (uno prova a romperla). Se non regge, la 0.7.0 esce senza: togliere b425d9cb e cdc8f15b dalla candidata.
-Verdi quelle: `release/v0.7.0` va sulla candidata, Build e Release a mano di prova, e si scrive all'utente che ha l'ok, con lo stesso link.
-
-Quello che dicono le riletture: casa, web e notifiche, elenco, raccolte e spazio privato, l'APK, l'occhio del direttore artistico e le novità frase per
-frase, niente da fermare (tranne la frase detta sopra, corretta). Il direttore artistico riguarda adesso menu, spazio privato e casa sulle foto ultime.
-
-Dopo l'ok: il README con le foto nuove (`docs/readme-0.7`, f3117a08: guardato dal direttore artistico, scelte sue) e i rami `fix/…` in `main`.
-Quando l'utente pubblica: si fermano le Preview in coda (l'APK aspetta una macchina), `check-release.sh v0.7.0` (col venv che ha androguard),
-`release/v0.7.0` in `main`, `published published-photo` su `main`, `saved.sh v0.7.0` (chiederà un valore per `collections` ed `engine` in
-`Saved.kt`).
+**Il PIN dello spazio privato** (`space-pin`) è provato anche su un telefono appena acceso: la prima volta Android 15 lo chiede su una pagina sua, Android 17 mai. Con un dito
+sulla tastiera del telefono nessuna prova l'ha visto (nell'emulatore i tasti di Android non si vedono nelle foto): l'utente lo sa. Un caso raro è in `difetti.md`.
 
 ### La 0.8.0
 
 Il disegno è `compiti/design-0.8.md`, il piano e le domande all'utente `compiti/release-0.8.md`. L'utente, alle 17:00 UTC: «Attiva altri agenti
-con opus 5.5 Max». Lavorano insieme otto squadre (sviluppatore, poi revisore e direttore artistico insieme, poi i ritocchi), tutte partite da
+con opus 5.5 Max». Lavorano insieme undici squadre (sviluppatore, poi revisore e direttore artistico insieme, poi i ritocchi), tutte partite da
 `release/v0.7.0`: `feature/now-playing`, `feature/welcome`, `feature/live-look`, `feature/dots`, `feature/search-players`, `feature/finish-0.8` e, dal sì al
-calendario, `feature/agenda` (`compiti/agenda.md`) e, dalle 18:08 UTC, `feature/agenda-widget`, che nasce da `now-playing` e `agenda`. Le
-macchine di GitHub sono 20 per tutti: le prove finali della 0.7.0 passano prima. In `main` entrano dopo che la 0.7.0 è uscita, uno a uno, in
-quest'ordine: finish-0.8, live-look, welcome, now-playing, dots, search-players, agenda, agenda-widget.
+calendario, `feature/agenda` (`compiti/agenda.md`) e `feature/agenda-widget`, che nasce da `now-playing` e `agenda`; e il secondo giro di rifiniture, nato
+dalla candidata della 0.7.0: `feature/polish-search`, `feature/polish-apps`, `feature/polish-menus`. Le macchine di GitHub sono 20 per tutti. In `main` entrano
+uno a uno, finiti e riletti, in quest'ordine: finish-0.8, live-look, welcome, now-playing, dots, search-players, agenda, agenda-widget, e per ultimi i
+tre `polish-…`. Il coordinatore ha già riletto tutta l'app di `finish-0.8`, `live-look`, `welcome`, `now-playing`, `agenda-widget` e `polish-search`, e di `polish-apps`
+tutto fino a b635b7f3; di `dots`, `search-players` e `agenda` chi ascolta, cosa si tiene, cosa esce e le schede: fin lì vanno bene.
+
+**`try/v0.8.0-next` è la prova dell'unione** (f8a0f10b): `main` più tutti gli undici rami, `feature/last-app`, `feature/last-checks` e `docs/readme-0.8` fin dove sono arrivati, coi conflitti risolti; compila e i suoi test
+sono verdi (692800de nel banco, 1320 test). Le scelte fatte nelle unioni: la mezza giornata che Aspetto mostra vale solo in Aspetto, il benvenuto ha quella del telefono; l'accento di un tema acceso dalla foto vince su
+quello girato (`home/Stands.kt`); una cosa della Home dice le notifiche o cosa suona, mai tutte e due; nell'app amica il lettore da cui si cerca è `Records` e quello che suona è `Player`; `notices_label` nomina messaggi,
+pallini, cosa suona; il PIN dello spazio privato si scrive coi tasti di una tastiera (`write_pin`), come in `main`; quello che sta fra le righe della ricerca lo conta `arrivals` (`Groups.kt`), non il `rowKeys` di
+`feature/polish-search`, che faceva lo stesso per le sole proposte. Quando un ramo va avanti si unisce ancora lì. **Di `feature/welcome` c'è quello che arriva fino a f5a95dd2**: dopo c'è una prova da togliere (a937f695), e
+un difetto che si sta cercando: aperto con Laguna in uso, la scheda di mezzo non si vede.
+
+**I pezzi insieme**: tre lettori hanno letto l'unione come un'app sola (niente che blocca), e `feature/last-app` ha corretto le cuciture; `feature/last-checks` finisce i controlli. Tre occhi hanno guardato i pezzi nuovi
+uno accanto all'altro (la Home; la ricerca e l'elenco; chi lo usa la prima volta). **L'ultimo giro**, dalle 21:18, corregge quello che hanno trovato, in quattro rami nati dall'unione, ognuno riletto da un revisore e dal
+direttore artistico: `feature/last-home`, `feature/last-search`, `feature/last-page` (la pagina Ricerca e le parole), `feature/last-look`. Deciso lì: Oggi e Mese salgono sulla riga dei widget nuovi cambiando solo i due file;
+la correzione intera (8 dp sulla lastra invece di 16) sposterebbe anche i widget fatti da chi lo usa, e resta per dopo. La prima corsa intera dell'unione (52168107763, controlli della release, Android 15, a 906c6e5b, su
+`try/v0.8.0-whole`) serve a vedere presto cosa si rompe solo insieme; le foto (`try/v0.8.0-seen`, 38dfe7c7) sono verdi e guardate. Quella che decide si rifà alla fine, con Android 15 e 17. Nessun'altra squadra fa corse
+intere (`comune.md`).
+
+**Per chiudere**: tutto in `try/v0.8.0-next`; la corsa intera verde e guardata dal direttore artistico; quel commit in `main` (un'unione sola: quello che si è provato è quello che entra); l'elenco di F-Droid rifatto (alle 20:34 era
+lo stesso che c'è già, del 26 dicembre: si richiede un'ultima volta prima della Release); `versionName` 0.8.0 su `release/v0.8.0`; Release a mano; il link all'utente.
+
+### La 0.9.0
+
+L'utente, il 27 dicembre alle 19:12 UTC: quello che scrive diventa una nota o un impegno. Il piano e la strada consigliata (le note in Home Assistant con Plancia, gli
+impegni nell'app calendario) sono in `compiti/release-0.9.md`; il disegno, fatto, in `compiti/design-0.9.md` (mandato all'utente alle 20:46 UTC: quello che ne dice vale più di quello che c'è scritto). Le fondamenta:
+la porta di Plancia che scrive è pronta (`claude/myglass-note` in quel repository, da unire dall'utente; il patto in `docs/notes-pact` qui, con lo stato «forse scritta» che il disegno non ha ancora); il giorno e l'ora
+scritti a parole (`feature/written-dates`) sono quasi finiti. Le righe nella ricerca si cominciano quando l'ultimo giro della 0.8.0 è unito.
 
 ## Come si lavora
 
