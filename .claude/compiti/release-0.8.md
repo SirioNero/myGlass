@@ -21,6 +21,17 @@
 | Musica nella ricerca | brani e album dentro le app di musica, con un tocco | nessuno (`androidx.media` ha già il sì) | `search-apps.md`, parte 4 |
 | Rifiniture | `estetica.md`, sezioni 9 e 10, e quello che il direttore artistico rimanda dalla 0.7.0 | nessuno | |
 
+## Rimandato dalla 0.7.0 (direttore artistico, 27 dicembre 2026)
+
+- Una raccolta con un'app sola va in «Altre»: `gather` in `apps/Gatherings.kt`, con un caso in `GatheringsTest`.
+- Una raccolta aperta sta sopra un elenco solo scurito: la stessa lastra smerigliata del menu (`drawFrost` in `home/TileMenu.kt`) anche
+  sotto `home/OpenCollection.kt`.
+- `search_engine_detail`: «L'indirizzo dei risultati del tuo motore, con %s al posto delle parole.» / «The address of your engine's
+  results, with %s in place of the words.»
+- Le placche oliva e marroni nei temi scuri più scure e meno sature: si provano sulle icone vere (`apps…`).
+- Da guardare sul telefono: i movimenti a 120 Hz, una raccolta con decine di app, la A–Z col dito, le barre di luci e volume, l'oro delle
+  luci al sole, lo spazio privato col blocco vero, le placche delle sue app, la riga del web con Vanadium, la freccia della mappa.
+
 ## Regole che valgono per tutti
 
 - Un widget è un file di dati: «In riproduzione» e «Agenda» sono parti nuove (`kind`) che ogni widget può usare, più un widget già

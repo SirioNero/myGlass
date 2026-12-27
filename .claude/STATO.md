@@ -1,6 +1,6 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 27 dicembre 2026, 15:45 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
+Riscritto il 27 dicembre 2026, 16:35 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
 fino alla 0.7 è in questo file a e151306c).
 
 ## Da dove si riparte
@@ -20,12 +20,20 @@ nella ricerca, Binks. Il piano con le parole dell'utente è `compiti/release-0.7
 **Plancia 0.1.46** è uscita il 27 dicembre alle 06:33 UTC con quello che serve (porta v2, stanze, persone): è il numero da scrivere al
 posto di `PLANCIA_VERSION` nelle note.
 
+Le corse intere di main a 8f415f68: Android 15 tutto verde (194 controlli, `space-hidden` non si può vedere lì); Android 17 due rossi,
+guardati: `focus-close` ha premuto Indietro prima che Android fermasse la Home (macchina lentissima: la prova deve aspettare lo stop, il
+codice è giusto), e `house-people` ha letto il fotogramma in cui la casa non dice più dove sono le persone e la freccia c'è ancora
+(`HousePerson.kt`: la freccia si disegna solo se `position` non è nulla).
+
 Quello che manca, in ordine:
-1. la ricerca che si rifà quando tornano le notifiche (`Search.kt`; era il rosso raro di `notes-spoiled` con Android 17);
-2. una rilettura indipendente di `v0.6.0..main` e il direttore artistico sulle foto di tutto quello che è nuovo; poi le correzioni
-   che valgono il rischio. Le tre revisioni della notte sono perse, tranne i difetti già in `note/difetti.md`;
-3. le note (`docs/release-0.7`, già scritte nelle due lingue) e il README, con le foto delle corse finali;
-4. le prove finali, `release/v0.7.0`, la Release a mano di prova, e il link all'utente: prima il peso (da 5 a 12 MB) e i due permessi
+1. `fix/notices-again` (la ricerca che si rifà quando tornano le notifiche): Build verde, corse in corso;
+2. le correzioni di due revisori e del direttore artistico, su due rami di file diversi: `fix/house-hands` (barre e tessere della casa,
+   oro delle luci accese, scheda del web) e `fix/list-hands` (raccolte, spazio privato, distanza del menu, vetri dell'elenco). Nessuno
+   dei due revisori ha trovato qualcosa che ferma la versione. Quello che il direttore artistico rimanda è in `release-0.8.md`;
+3. gli ultimi ritocchi: i due rossi di Android 17 detti sopra;
+4. il README (`docs/readme-0.7`: il testo c'è, mancano le foto delle corse finali; il direttore artistico propone `collections-lagoon`,
+   `house-rooms-kitchen` e `collection-menu-light`);
+5. le prove finali, `release/v0.7.0`, la Release a mano di prova, e il link all'utente: prima il peso (da 5 a 12 MB) e i due permessi
    nuovi, poi il link.
 
 ### La 0.8.0
