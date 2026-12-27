@@ -12586,34 +12586,47 @@ def asked_elsewhere(ask):
 
 
 def space_pin_letters():
-    """On a phone with a lock, the space asked for from its row at the end of the list from A to Z: once the PIN is written the
-    list is there as it was, from A to Z, and the space has come in sight under its name, with its clock. Who waits for the lock
-    is said where the space is asked for, whoever asks (Apps.openSpace)."""
-    first = settings()
+    """The space asked for from its row at the end of the list from A to Z. On a phone without a lock Android opens it at once,
+    and the list goes with it until its clock is in sight under its name (GoesOnWithSpace). With a PIN on the phone, once it is
+    written the list is still there from A to Z, with the space open at its end: who waits for the lock is said where the space
+    is asked for, whoever asks (Apps.openSpace). The keys of the PIN give a caret to the field, and the keyboard of the screen
+    comes with it, over what the list had in sight (see space_pin): a finger sends them away, as to look at the list."""
+    first, field = settings(), []
     start_with({**first, "collections": True})
 
     def ask():
         app_list()
+        field[:] = [find(FIELD)]
         to_letters()
         to_the_end()
         if not on_screen(lambda: find(SPACE_NAME) and views(text="Sblocca"), 15):
             raise Unseen(f"at the end of the list from A to Z there is not the space locked, with Sblocca. On the screen: {words()}")
         touch("tap", *centre(views(text="Sblocca")[0]))
 
-    def there():
+    def in_sight():
         heading = find(SPACE_NAME)
         return heading and find(FIELD) and not shelves() and any(
             box[1] > heading[3] and box[3] - box[1] >= dp(40) and box[3] < 2400 - dp(48) for names, box in screen() if CLOCK[0] in names and len(box) == 4)
     try:
+        if not space_said()[0]:
+            lock_space()
+        ask()
+        shown = on_screen(in_sight, 20)
+        picture("space-letters-opened")
+        if not shown:
+            raise Wrong(f"opened from the list from A to Z, the space did not come in sight under its name, with its clock. On the screen: {words()}")
         with locked_by_pin():
             page = asked_elsewhere(ask)
-            shown = on_screen(there, 20)
+            if field[0] and until(writing, 15):
+                begin_to_scroll(field[0])
+            to_the_end()
+            shown = on_screen(in_sight, 20)
             picture("space-pin-letters-opened")
             if not shown:
-                raise Wrong(f"after the PIN, asked by {page} from the list from A to Z, the list is not there from A to Z with the clock of the space in sight under its name. On the screen: {words()}")
+                raise Wrong(f"after the PIN, asked by {page} from the list from A to Z, the list is not there from A to Z with the space open at its end, with its clock. On the screen: {words()}")
     finally:
         start_with(first)
-    return f"Asked by {page} from the list from A to Z: after the PIN the list is there, with the space open in sight"
+    return f"Opened from the list from A to Z, the space came in sight under its name; asked by {page}, after the PIN the list was still there from A to Z, with the space open at its end"
 
 
 def space_pin_search():
@@ -14440,7 +14453,7 @@ STEPS = [
     # With the ones above it would take longer than a group is meant to; and if ever its PIN stayed, no other check would find it.
     group("space-pin", OPENED, A_SPACE),
     ("space-pin", "on a phone with a lock, also just turned on, after Sblocca and the PIN the list is still open, with the space open at its end; who goes Home instead has the Home", space_pin),
-    ("space-pin-letters", "asked for from the list from A to Z, after the PIN the list is there from A to Z, with the space open in sight under its name", space_pin_letters),
+    ("space-pin-letters", "asked for from the list from A to Z: without a lock the list goes with the space that opens, until its clock is in sight under its name; with a PIN, after it the list is still there from A to Z, with the space open at its end", space_pin_letters),
     ("space-pin-search", "asked for from the search, after the PIN the search is there with its words, which find the clock of the space", space_pin_search),
     group("collections", OPENED),
     ("collections-off", "on a new phone Raggruppa in raccolte is off, in Elenco delle app, and the list is as it was", collections_off),
