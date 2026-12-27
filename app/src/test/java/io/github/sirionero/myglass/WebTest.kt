@@ -27,6 +27,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Collections
+import java.util.concurrent.atomic.AtomicInteger
 
 /** The results from the web: what is asked, where, when, and what is shown of what comes. */
 class WebTest {
@@ -54,7 +55,8 @@ class WebTest {
         val fails = HashMap<String, WebTrouble>()
         val silent = HashSet<String>()
 
-        @Volatile var gone = 0
+        // Two that are let go together end on two threads at once: one count of a volatile would lose one of them.
+        val gone = AtomicInteger()
 
         override suspend fun get(url: String, most: Int): ByteArray {
             asked += url
@@ -63,7 +65,7 @@ class WebTest {
                 try {
                     awaitCancellation()
                 } finally {
-                    gone++
+                    gone.incrementAndGet()
                 }
             }
             fails[host]?.let { throw WebFailure(it) }
@@ -316,7 +318,7 @@ class WebTest {
         assertEquals(WebNow.Asking("roma"), web.now.value)
         web.keep("romaa")
         assertEquals(WebNow.Unasked, web.now.value)
-        until { net.gone == 2 }
+        until { net.gone.get() == 2 }
         Thread.sleep(100)
         assertEquals(WebNow.Unasked, web.now.value)
         assertEquals(emptyMap<String, String?>(), web.pictures.value)
@@ -346,7 +348,7 @@ class WebTest {
         val shown = web.now.value as WebNow.Shown
         assertEquals("Roma", shown.found.card!!.title)
         assertEquals(emptyList<WikiTitle>(), shown.found.suggestions)
-        until { net.gone == 1 }
+        until { net.gone.get() == 1 }
 
         // A picture that does not come by then is none.
         val slow = everything().apply { silent += WebPlaces.UPLOADS }
