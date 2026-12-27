@@ -3098,9 +3098,8 @@ def look_moved():
 # The measure of the Home: its grid, its dock, how large its icons and their names are, and the lock. The first Home of
 # the emulator has its first page full, three widgets over two rows of icons, and four apps in the dock.
 
-# The title of the card of the grid in Aspetto, which the drawing of the list of the apps in a grid has too, in the block
-# over it: the card is opened by what it says beside its title (grid_now).
-GRID = "Griglia"
+# The title of the card of the grid in Aspetto: the card is opened by what it says beside its title (grid_now).
+GRID = "Griglia della Home"
 NUMBERS = {"Colonne": "cols", "Righe": "rows", "Posti nel dock": "dock"}
 LOCK = "Blocca la Home"
 LOCKED = "Sblocca la Home"
@@ -3147,7 +3146,7 @@ def out_of_place(saved):
 
 def grid_now():
     """What the card of the grid says beside its title, its columns and its rows: a touch there opens it, as one on the
-    title does. Not the title, which is also the name of the drawing of the list of the apps in a grid, over the card."""
+    title does."""
     shape = shape_of()
     return f"{shape['cols']} × {shape['rows']}"
 
@@ -14568,7 +14567,6 @@ def space_collections():
 # The list of the apps in collections, which Aspetto turns on (Settings.collections). Those of the calls and of the tools are
 # there on every emulator, and so are their apps. Each says its name and how many apps it has, to who has the screen read.
 # In Aspetto the list is drawn twice, all the apps in a grid and in collections, and one of the two is chosen with a touch.
-# The first has the name of the card of the Home's grid too, which is under it: it is the one beside the other.
 LISTED, GROUPED = "Griglia", "Raccolte"
 TALK, TOOLS = "Chiamate e messaggi", "Strumenti"
 TALKING = "Telefono", "Messaggi", "Contatti"
@@ -16018,7 +16016,11 @@ def real_asks():
 
 DOTS, DOT_CHOICES = "Pallini delle notifiche", ("Nessuno", "Pallino", "Numero")
 DOTS_OFF, DOTS_TOO = "Android ha spento i pallini.", "I pallini seguono anche le impostazioni di Android."
-REFUSED = "Android non lo permette ancora: accendi per chiederlo di nuovo"
+# Without the access: under Nessuno where it is given, before it is asked; under a dot the line of the two widgets, which asks
+# again with a touch; and what to do if Android said no by itself, with Apri, only after a no said from there.
+DOTS_ALLOW = "Lo permetti nella pagina di Android: myGlass le conta e basta"
+REFUSED = "Android non lo permette ancora: tocca per\u00a0chiederlo."
+DOTS_STUCK = "Se Android ha detto di no senza chiedertelo"
 FRIEND_APP, OLMO_PIN = f"{FRIENDLY}/.FriendActivity#0", f"{FRIENDLY}/shortcut:olmo#0"
 # One that says it is five, one with no words, one that stays, one in a channel without dots, and one of a hundred and twenty.
 FIVE_IS, WORDLESS_IS, STAYS_IS, UNBADGED_IS, MANY_IS = 40, 41, 42, 43, 44
@@ -16075,6 +16077,20 @@ def dots_seen(count, chat=1, within=25):
     return on_screen(lambda: all(map(find, wanted)) and len([box for names, box in screen() if twice in names]) >= 2, within)
 
 
+def dots_in_sight():
+    """Aspetto with the choice of the dots in sight, and what it says under it: its title in the upper part of the screen."""
+    look()
+    bring(DOTS)
+    if centre(find(DOTS))[1] > 1300:
+        touch("swipe", 540, 1600, 540, 1000, 1500)
+        time.sleep(1)
+
+
+def told_stuck():
+    """Whether the choice of the dots says what to do if Android said no by itself: a long sentence, found by how it begins."""
+    return any(name.startswith(DOTS_STUCK) for names, _ in screen() for name in names)
+
+
 def front_page():
     """The activity in front, as Android names it."""
     found = re.search(r"^ *(?:topResumedActivity=|ResumedActivity: )ActivityRecord\{\S+ u\d+ ([\w.]+/[\w.$]+)", adb("shell", "dumpsys", "activity", "activities"), re.M)
@@ -16082,17 +16098,20 @@ def front_page():
 
 
 def dots_choice():
-    """In Aspetto, under the names of the apps: none at first. Chosen without access to the notifications it opens Android's page
-    for it, as the search does, and says that Android does not allow it; let in, it says nothing. With Android's own dots off it
-    says so, and Apri opens Android's page of the notifications. Whether myGlass can read that, and whether that page opens from
-    an app, is what this says: the task left it to be seen."""
+    """In Aspetto, under the names of the apps: none at first, and a line that says where the access is given. Chosen without
+    access to the notifications it opens Android's page for it, as the search does; back without it, one line says that Android
+    does not allow it, and a touch on it opens that page again; under it, as after any no said there, what to do if Android
+    said no by itself. Let in, it says nothing. With Android's own dots off it says so, and Apri opens Android's page of the
+    notifications. Whether myGlass can read that, and whether that page opens from an app, is what this says: the task left it
+    to be seen."""
     # The friend is in front from when it told Android of its conversations.
     leave(FRIENDLY)
     home()
-    look()
-    bring(DOTS)
+    dots_in_sight()
     if not all(map(find, DOT_CHOICES)) or settings().get("dots"):
         raise Wrong(f"under the names of the apps there are not the three choices of the dots, or one is chosen already: {settings().get('dots')}. On the screen: {words()}")
+    if not wait(DOTS_ALLOW, within=10) or find(REFUSED) or told_stuck():
+        raise Wrong(f"with none chosen and no access to the notifications, the choice does not say only where it is given. On the screen: {words()}")
     picture("dots-choice-row")
     tap(DOT_CHOICES[2], near=DOTS)
     if not until(lambda: front() == "com.android.settings", 20):
@@ -16101,16 +16120,23 @@ def dots_choice():
     touch("keyevent", "KEYCODE_BACK")
     if not wait(REFUSED, DOTS, within=20) or settings().get("dots") != "number":
         raise Wrong(f"back from Android's page without allowing it, the choice does not say that Android does not allow it, or is not saved: {settings().get('dots')}. On the screen: {words()}")
+    if not on_screen(told_stuck, 10) or find(DOTS_ALLOW):
+        raise Wrong(f"back from Android's page without allowing it, the choice does not say what to do if Android said no by itself, or still says where it is given. On the screen: {words()}")
     picture("dots-refused")
+    tap(REFUSED)
+    if not until(lambda: front() == "com.android.settings", 20):
+        raise Wrong(f"a touch on the line that says that Android does not allow it opened nothing. In front: {front()}")
+    touch("keyevent", "KEYCODE_BACK")
+    if not wait(REFUSED, DOTS, within=20):
+        raise Wrong(f"back from Android's page once more, the choice does not say that Android does not allow it. On the screen: {words()}")
     adb("shell", "cmd", "notification", "allow_listener", LISTENS)
 
     def again():
         home()
-        look()
-        bring(DOTS)
+        dots_in_sight()
 
     again()
-    if find(REFUSED) or not until(listening, 30):
+    if find(REFUSED) or told_stuck() or not until(listening, 30):
         raise Wrong(f"let in, the choice still says that Android does not allow it, or Android does not bring the notifications. On the screen: {words()}")
     adb("shell", "settings put secure notification_badging 0")
     try:
@@ -16261,8 +16287,9 @@ def dots_spoiled():
 
 
 def dots_taken_back():
-    """Android takes the notifications back from myGlass: the dots go, and the choice says that Android does not allow it; given
-    again, they are there again, with nobody who touches anything."""
+    """Android takes the notifications back from myGlass: the dots go, and the choice says in one line that Android does not
+    allow it, and nothing of what to do if it said no by itself, as nobody said no; given again, they are there again, with
+    nobody who touches anything."""
     home()
     if not dots_seen(FRIEND_COUNTS):
         raise Unseen(f"the friend does not have its dots to begin with. On the screen: {words()}")
@@ -16271,10 +16298,12 @@ def dots_taken_back():
         if not dots_seen(0):
             raise Wrong(f"myGlass is not let in any more, and the friend still says it has notifications. On the screen: {words()}")
         picture("dots-taken-back-home")
-        look()
-        bring(DOTS)
+        dots_in_sight()
         if not wait(REFUSED, within=20):
             raise Wrong(f"myGlass is not let in any more, and the choice of the dots does not say so. On the screen: {words()}")
+        if told_stuck():
+            raise Wrong(f"Android took the notifications back by itself, and the choice says what to do if it was told no. On the screen: {words()}")
+        picture("dots-taken-back-choice")
     finally:
         adb("shell", "cmd", "notification", "allow_listener", LISTENS)
     if not until(listening, 30):

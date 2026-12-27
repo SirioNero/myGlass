@@ -426,8 +426,9 @@
     una, di 1 MB al più), `playing-quiet` (titoli, artista e disco non sono nel log né nei file di myGlass, letti qui come in
     `messages-quiet`; il nome dell'app nemmeno, tranne nelle righe che Android scrive da sé dentro il processo di myGlass).
   - `dots`, i pallini delle notifiche, con l'amica che scrive quello che contano (`tools/friend`, `Writer`: `dots`, `many`,
-    `undots`, `none`). `dots-choice` (sotto «Nomi delle app» tre scelte, nessuna di partenza; «Numero» senza accesso apre la
-    pagina di Android per myGlass, e tornati senza darlo la riga dice `search_refused`; dato con `cmd notification`, non lo dice
+    `undots`, `none`). `dots-choice` (sotto «Nomi delle app» tre scelte, nessuna di partenza, e senza accesso la riga `dots_allow`;
+    «Numero» senza accesso apre la pagina di Android per myGlass, e tornati senza darlo c'è la riga `playing_refused` e sotto
+    `search_stuck`, `dots-refused.png`; un tocco su quella riga riapre la pagina; dato con `cmd notification`, non lo dice
     più e Android le porta; con `notification_badging` a 0 la riga dice che Android ha spento i pallini e «Apri» apre la sua
     pagina: la riga del controllo dice se si legge e quale pagina si apre, la «Verifica per prima cosa» del compito),
     `dots-counted` (l'amica scritta a mano sulla prima pagina, nel dock, in una cartella nel dock e in una sulla pagina, ultima
@@ -438,8 +439,9 @@
     `dots-listed` (nell'elenco, tra le raccolte e dalla A alla Z), `dots-drawn` (notifiche che vanno e vengono mentre la pagina
     Misure registra la Home: la Home e i suoi riquadri non si rifanno), `dots-spoiled` (la notifica avvelenata non butta giù
     niente: sta in fondo alla folla del suo gruppo, come in `notes-spoiled`, che conta 11 in più), `dots-taken-back` (tolto
-    l'accesso, `cmd notification disallow_listener`, i pallini vanno via e la scelta dice `search_refused`; ridato, tornano da
-    soli), `dots-off` (spenti, nessun pallino e Android non le porta più; riaccesi come solo pallino, TalkBack dice ancora
+    l'accesso, `cmd notification disallow_listener`, i pallini vanno via e la scelta dice `playing_refused`, senza
+    `search_stuck`, perché nessuno ha detto no: `dots-taken-back-choice.png`; ridato, tornano da soli), `dots-off` (spenti,
+    nessun pallino e Android non le porta più; riaccesi come solo pallino, TalkBack dice ancora
     quante).
   - `dots-seen`: `dots-themes` (foto: la stessa Home sotto Chiaro, Scuro, Carta e Monokai, di vetro, col solo pallino, in ogni
     forma, e con più di 99; sotto Chiaro anche l'amica tenuta, sopra il suo menu, e la Home in modifica, che li tiene tutti),

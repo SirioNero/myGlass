@@ -517,7 +517,11 @@ fun Question(title: String, content: @Composable ColumnScope.() -> Unit) = Colum
     content()
 }
 
-/** A row with its title, what is said under it if anything, and at its end what is touched for it; [beside] the title what is shown of it, or under it where it has no room. */
+/**
+ * A row with its title, what is said under it if anything, and at its end what is touched for it; [beside] the title what is
+ * shown of it, or under it where it has no room. What is touched for it goes [under] all of that instead, at its start, where
+ * the words would have too little room beside it.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun Line(
@@ -526,6 +530,7 @@ fun Line(
     modifier: Modifier = Modifier,
     style: TextStyle = Type.Body,
     beside: (@Composable () -> Unit)? = null,
+    under: (@Composable () -> Unit)? = null,
     trailing: @Composable RowScope.() -> Unit = {},
 ) = Row(
     modifier
@@ -546,6 +551,8 @@ fun Line(
             }
         }
         if (detail != null) Say(detail, Type.Small, LocalTheme.current.soft)
+        // 8 dp under the words, with the 2 that are between them.
+        if (under != null) Box(Modifier.padding(top = 6.dp)) { under() }
     }
     trailing()
 }

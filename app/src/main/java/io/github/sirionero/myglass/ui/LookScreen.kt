@@ -1,5 +1,7 @@
 package io.github.sirionero.myglass.ui
 
+import android.content.Intent
+import android.os.SystemClock
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -40,6 +42,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -111,6 +114,7 @@ import io.github.sirionero.myglass.glass.makeBackdrop
 import io.github.sirionero.myglass.glass.rememberPanePainter
 import io.github.sirionero.myglass.home.standing
 import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.search.narrowHouse
 import io.github.sirionero.myglass.system.GlassWallpaper
 import io.github.sirionero.myglass.system.Phone
 import io.github.sirionero.myglass.system.Place
@@ -320,7 +324,7 @@ private fun LookPage(settings: Settings, dark: Boolean, half: (Boolean?) -> Unit
     GridFold(settings, front)
 
     Block(stringResource(R.string.accent)) {
-        AccentNow(front.live)
+        AccentNow(front.live, front.stands.values.all { it.accented })
         // Deleted, it isn't among them any more, and is still on screen until the next one is ready.
         val plain = themes.firstOrNull { it.id == id } ?: theme.look
         // Over a photo that has a colour, the first is the one that the Home takes from it. Without the photo the choice stays, and
@@ -477,6 +481,13 @@ fun WholePhoneCard(phoneDark: Boolean, settings: Settings, follow: () -> Unit) {
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { looked++ }
     val askWallpaper: () -> Unit = { runCatching { ask.launch(Phone.askWallpaper(context)) } }
     val openStyle: () -> Unit = { Phone.openStyle(context) }
+    // The Home has its own, as in the welcome: once Android has had two no's, and was told not to ask again, it says no by
+    // itself, at once and showing nothing. Then its own page of the Home apps asks, or the button would do nothing.
+    var askedAt by remember { mutableLongStateOf(0L) }
+    val askHome = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        looked++
+        if (unasked(Phone.isHome(context), SystemClock.uptimeMillis() - askedAt)) runCatching { context.startActivity(Intent(android.provider.Settings.ACTION_HOME_SETTINGS)) }
+    }
 
     val left = toDo(isHome, place, reached)
     val now = when {
@@ -486,7 +497,8 @@ fun WholePhoneCard(phoneDark: Boolean, settings: Settings, follow: () -> Unit) {
     }
     Fold(stringResource(R.string.whole_phone), now, opened = toSee(isHome, place, reached)) {
         Step(stringResource(R.string.be_home), stringResource(R.string.be_home_detail).takeUnless { isHome }, isHome) {
-            runCatching { ask.launch(Phone.askHome(context)) }
+            askedAt = SystemClock.uptimeMillis()
+            runCatching { askHome.launch(Phone.askHome(context)) }
         }
         val where = when (place) {
             Place.Both -> R.string.wallpaper_both
@@ -530,17 +542,21 @@ fun WholePhoneCard(phoneDark: Boolean, settings: Settings, follow: () -> Unit) {
 
 /**
  * One thing read from the phone: as it should be, or with what to touch to get it there, which is of the accent if it is the
- * [main] thing to do. Beside its title the colours that are [shown] of it, if any.
+ * [main] thing to do. Beside its title the colours that are [shown] of it, if any. The button is at the end of the row, or under
+ * the words where they would have too little room beside it, as in the rows of the house in the search ([narrowHouse]).
  */
 @Composable
-private fun Step(title: String, detail: String?, done: Boolean, button: Int = R.string.set, main: Boolean = true, shown: List<Int>? = null, run: (() -> Unit)? = null) =
-    Line(title, detail, beside = shown?.let { colours -> @Composable { Discs(colours) } }) {
+private fun Step(title: String, detail: String?, done: Boolean, button: Int = R.string.set, main: Boolean = true, shown: List<Int>? = null, run: (() -> Unit)? = null) {
+    val touched: (@Composable () -> Unit)? = run?.takeUnless { done }?.let { onClick -> @Composable { PillButton(stringResource(button), main = main, onClick = onClick) } }
+    val under = touched != null && narrowHouse()
+    Line(title, detail, beside = shown?.let { colours -> @Composable { Discs(colours) } }, under = touched.takeIf { under }) {
         when {
             // It ends where the button of the next step does, and not the square it is drawn in.
             done -> GlyphIcon(Glyph.Check, LocalTheme.current.accent, Modifier.offset(x = 3.dp), line = BOLD_LINE)
-            run != null -> PillButton(stringResource(button), main = main, onClick = run)
+            !under -> touched?.invoke()
         }
     }
+}
 
 /** The colours that the phone has now, a disc each: those of its own screens, and of the apps that follow it. They change when Android takes others. */
 @Composable
@@ -609,17 +625,19 @@ private fun DrawScope.drawCollections(ink: Color) {
 }
 
 /**
- * Two things of the Home in the accent, small, on the wallpaper as they would be there: the ring of the battery and the name
- * of the day over its number. Where the page has no plane the accent is on all of it.
+ * Two things of the Home in the accent, small, on the wallpaper as they would be there: the ring of the battery, which has it
+ * on any Home, and the name of the day over its number, which has it only where what is written in the accent is in it on the
+ * Home ([accented], the answer that the Home has, Standing.accented): a colour is seen on what takes it there. Where the page
+ * has no plane the accent is on all of it.
  */
 @Composable
-private fun AccentNow(live: State<Live>) {
+private fun AccentNow(live: State<Live>, accented: Boolean) {
     if (LocalUnder.current != Under.Plane) return
     Window(80.dp) {
         OnHome {
             Row(horizontalArrangement = Arrangement.spacedBy(32.dp), verticalAlignment = Alignment.CenterVertically) {
                 WidgetView(CHARGE, live, Modifier.size(64.dp))
-                WidgetView(TODAY, live, Modifier.size(64.dp))
+                WidgetView(if (accented) TODAY else TODAY_INKED, live, Modifier.size(64.dp))
             }
         }
     }
@@ -637,12 +655,17 @@ private val CHARGE = WidgetSpec(
 )
 
 /** And the day, its name in the accent over its number, as the widget of today has them. */
-private val TODAY = WidgetSpec(
+private val TODAY = today("accent")
+
+/** The same where the Home has what is written in the accent in its ink: the name too. */
+private val TODAY_INKED = today("ink")
+
+private fun today(colour: String) = WidgetSpec(
     w = 1,
     h = 1,
     base = Base(ground = Ground.None),
     parts = listOf(
-        Part(PartKind.Text, 0f, 0.08f, 1f, 0.18f, text = "{WEEKDAY}", weight = 600, colour = "accent", align = PartAlign.Centre),
+        Part(PartKind.Text, 0f, 0.08f, 1f, 0.18f, text = "{WEEKDAY}", weight = 600, colour = colour, align = PartAlign.Centre),
         Part(PartKind.Text, 0f, 0.3f, 1f, 0.6f, text = "{day}", weight = 300, align = PartAlign.Centre),
     ),
 )

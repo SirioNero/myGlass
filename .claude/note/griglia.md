@@ -33,19 +33,21 @@
     sceglierebbe myGlass, uguali nelle pagine e nel dock, e non si toccano né coprono un nome (`FitTest`): in un dock con
     più posti che colonne i posti sono più stretti, e il dock si alza per le icone grandi e per i nomi. Fin dove la
     grandezza scelta le fa crescere lo dice `largest`; oltre, il dock si alza ancora e toglie altezza alle righe, e in
-    certe misure le icone tornano più piccole. Per questo il cursore di "Griglia" finisce lì (con sei posti nel dock sotto
-    quattro colonne, prima del 100%), e sotto c'è scritto perché; e la Home, come il suo disegno in piccolo, usa la più
+    certe misure le icone tornano più piccole. Per questo il cursore di «Griglia della Home» finisce lì (con sei posti nel dock
+    sotto quattro colonne, prima del 100%), e sotto c'è scritto perché; e la Home, come il suo disegno in piccolo, usa la più
     piccola tra quella e la grandezza salvata, che resta quella scelta e torna con una griglia che la lascia fare.
   - I nomi sotto le icone hanno tre grandezze (`Lettering`), e seguono le lettere del telefono fino a 1,3 volte (`nameScale` in
     `home/Fit.kt`, con test): più grandi, in una cella ce ne stanno quattro o cinque, e i nomi sono quasi tutti tagliati. Tutto
     il resto va fino in fondo, al 200%. Quanto è grande un nome lo dice un punto solo, `nameLetters` in `apps/AppIcon.kt`, a chi
-    lo scrive (`Named`: la Home, l'elenco delle app, "Regola") e a chi gli lascia il posto (la Home, il suo disegno, "Griglia").
+    lo scrive (`Named`: la Home, l'elenco delle app, "Regola") e a chi gli lascia il posto (la Home, il suo disegno, «Griglia
+    della Home»).
     L'alone che ha attorno lo dice `Theme.halo`, in dp, e così quello del titolo sopra le app trovate: nero al 55%, di 2,7 dp,
     attorno a lettere chiare; bianco al 30%, di 1,5, attorno a lettere scure, che con quello delle altre avrebbero una nebbia.
     Ma all'80%, e altrettanto stretto, dove sulla parte più scura della foto (`Backdrop.lights`) le lettere scure da sole non si
     leggono, come sopra un bosco (`lightAround` in `glass/Cover.kt`, pura, con test): uno solo per tutta la Home, deciso con il
     tema e il suo sfondo, e mai sullo sfondo com'è disegnato.
-  - Si sceglie in Aspetto, gruppo "Griglia" (`ui/GridCard.kt`), e da "Modifica Home" col tasto accanto ad "Aspetto", che
+  - Si sceglie in Aspetto, gruppo «Griglia della Home» (`ui/GridCard.kt`; «Griglia», lì sopra, è un disegno dell'elenco
+    delle app), e da "Modifica Home" col tasto accanto ad "Aspetto", che
     apre "Pagine e griglia" (`ui/PagesCard.kt`: le pagine tutte insieme, piccole; una si sposta tenendola premuta, o coi
     tasti sotto, dove c'è anche quello che ne aggiunge una). È una pagina in cui si sceglie, e sta sul piano come le altre.
     Una frase lì non lascia una parola sola sull'ultima riga (`Told`).

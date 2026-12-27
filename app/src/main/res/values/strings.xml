@@ -476,7 +476,7 @@
     <!-- What plays, on the Home. -->
     <string name="playing">Now playing</string>
     <string name="playing_nothing">Nothing playing</string>
-    <string name="playing_refused">Android does not allow it yet: touch to\u00A0ask.</string>
+    <string name="playing_refused">Android does not allow it yet: tap to\u00A0ask.</string>
     <string name="playing_said">Now playing: %1$s</string>
     <string name="playing_said_paused">Now playing: %1$s. Paused</string>
     <string name="playing_play">Play</string>
@@ -627,6 +627,7 @@
     <string name="dots_none">None</string>
     <string name="dots_dot">Dot</string>
     <string name="dots_number">Number</string>
+    <string name="dots_allow">Allow it on Android’s page: myGlass only counts them</string>
     <string name="dots_android_off">Android has its dots turned off.</string>
     <string name="dots_android_too">The dots follow Android’s settings too.</string>
     <plurals name="dots_said">
@@ -660,7 +661,7 @@
         <item quantity="other">Open %1$s: %2$d more apps</item>
     </plurals>
     <!-- The measure of the Home: its grid, its dock, how large icons and names are, and the lock. -->
-    <string name="grid">Grid</string>
+    <string name="grid">Home grid</string>
     <string name="grid_now">%1$d × %2$d</string>
     <string name="grid_seen">The Home with %1$d columns, %2$d rows and %3$d places in the dock</string>
     <string name="grid_columns">Columns</string>
