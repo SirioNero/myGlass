@@ -12496,6 +12496,98 @@ def space_pin():
     return "On a page of its own the Home button brought the Home, and the PIN the list; over the Home the PIN did too"
 
 
+def pin_ways():
+    """Thrown away: how Android is made to ask for the lock on a page of its own, and what is there after it."""
+    global seen
+    first, told = settings(), []
+
+    def state():
+        said = adb("shell", "dumpsys mount | grep -i -A4 unlocked; dumpsys lock_settings | grep -i -E 'strong|flags' | head -12; dumpsys activity users | grep -i -E 'delayed|User #|state=' | head -12")
+        return " / ".join(line.strip() for line in said.splitlines() if line.strip())[:900]
+
+    def stack():
+        said = adb("shell", "dumpsys activity activities | grep -E 'ResumedActivity|Hist +#|state=' | head -12")
+        return " / ".join(line.strip() for line in said.splitlines())[:900]
+
+    def what_is_there():
+        global seen
+        time.sleep(3)
+        seen = None
+        return f"field {bool(find(FIELD))}, Blocca {bool(find(SPACE_CLOSE))}, Sblocca {bool(find(SPACE_OPEN))}, on the screen {words()[:400]}"
+
+    def ask(way):
+        """From the list, whose end has the space, locked."""
+        adb("shell", "logcat -c")
+        way()
+        print("PIN state:", state(), flush=True)
+        app_list()
+        to_the_end()
+        if not on_screen(lambda: find(SPACE_OPEN) and not find(SPACE_CLOSE), 20):
+            raise Unseen(f"no Sblocca: {what_is_there()}")
+        tap(SPACE_OPEN)
+        until(lock_asked, 20)
+        time.sleep(4)
+        page = lock_asked()
+        print("PIN stack:", stack(), flush=True)
+        print("PIN log:", adb("shell", "logcat -d -v brief | grep -E 'UserController|StorageManager|LockSettings|ConfirmDevice|ConfirmLock|CDCA|UserManagerService|Biometric' | tail -40"), flush=True)
+        if page == "ConfirmLockPassword":
+            opened = write_pin_as_is()
+            return f"{page}; the PIN opened it: {opened}; then {what_is_there()}"
+        opened = write_pin_as_is()
+        return f"{page}; the PIN opened it: {opened}; then {what_is_there()}"
+
+    def write_pin_as_is():
+        for _ in range(3):
+            time.sleep(2)
+            adb("shell", f"input text {PIN}; sleep 1; input keyevent KEYCODE_ENTER")
+            if until(lambda: not lock_asked(), 12):
+                break
+        return until(lambda: space_said()[:2] == (False, "RUNNING_UNLOCKED"), 60)
+
+    def stop(words_):
+        said = adb("shell", f"am stop-user {words_} {space_user} 2>&1; echo said $?")
+        print("PIN am stop-user", words_, "->", " ".join(said.split())[:300], space_said(), flush=True)
+
+    def restart_phone():
+        subprocess.run(["adb", "reboot"], check=False, timeout=60)
+        time.sleep(25)
+        for _ in range(60):
+            try:
+                if subprocess.run(["adb", "shell", "getprop", "sys.boot_completed"], capture_output=True, text=True, timeout=20).stdout.strip() == "1":
+                    break
+            except subprocess.TimeoutExpired:
+                pass
+            time.sleep(4)
+        time.sleep(15)
+        subprocess.run(["adb", "root"], check=False, timeout=30)
+        time.sleep(5)
+        subprocess.run(["adb", "wait-for-device"], check=False, timeout=60)
+        adb("shell", "input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard; sleep 3; " + f"input text {PIN}; sleep 1; input keyevent KEYCODE_ENTER")
+        time.sleep(15)
+        print("PIN after the restart:", stack(), "|", space_said(), "|", what_is_there(), flush=True)
+
+    start_with({**first, "collections": True})
+    try:
+        with locked_by_pin():
+            print("PIN state at first:", state(), flush=True)
+            for name, way in (
+                ("Blocca, then stop -f", lambda: (app_list(), lock_space(), stop("-w -f"))),
+                ("stop -f while open", lambda: stop("-w -f")),
+                ("stop while open", lambda: stop("-w")),
+                ("the phone turned on again", restart_phone),
+            ):
+                try:
+                    told.append(f"[{name}] {ask(way)}")
+                except (Wrong, Unseen, Gone, subprocess.SubprocessError) as why:
+                    told.append(f"[{name}] {type(why).__name__}: {why}")
+                    touch("keyevent", "KEYCODE_HOME")
+                print("PIN", told[-1], flush=True)
+                snap(f"pin-way-{len(told)}")
+    finally:
+        start_with(first)
+    return " || ".join(told)
+
+
 def space_kept():
     """Nothing of the private space is kept once its clock was opened from the list and found by the search: no key of its
     apps in opened.json, settings.json or search.json, nor in what myGlass writes in the log, nor in the copy of everything,
@@ -14158,6 +14250,8 @@ STEPS = [
     ("space-hidden", "from Android 16, hidden by Android while locked it is not in the list, and the search opens it", space_hidden),
     ("space-kept", "nothing of it in opened.json, settings.json, search.json, the copy of everything or the log", space_kept),
     # With the ones above it would take longer than a group is meant to; and if ever its PIN stayed, no other check would find it.
+    group("pin-ways", OPENED, A_SPACE),
+    ("pin-ways-tried", "thrown away", pin_ways),
     group("space-pin", OPENED, A_SPACE),
     ("space-pin", "on a phone with a lock, after Sblocca and the PIN the list is open where it was, at its end, with the apps of the space in sight; who goes Home instead has the Home", space_pin),
     group("collections", OPENED),
