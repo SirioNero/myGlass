@@ -448,7 +448,8 @@
     nessun pallino e Android non le porta più; riaccesi come solo pallino, TalkBack dice ancora
     quante).
   - `dots-seen`: `dots-themes` (foto: la stessa Home sotto Chiaro, Scuro, Carta e Monokai, di vetro, col solo pallino, in ogni
-    forma, e con più di 99; sotto Chiaro anche l'amica tenuta, sopra il suo menu, e la Home in modifica, che li tiene tutti),
+    forma, e con più di 99; Chiaro sopra una foto scura, dove il pallino ha il colore della Home girata, Scuro sopra una
+    chiara, e coi caratteri al 200%; sotto Chiaro anche l'amica tenuta, sopra il suo menu, e la Home in modifica, che li tiene tutti),
     `dots-window` (foto: la finestra della scheda Icone di Aspetto, con la seconda e la quarta icona che hanno «3» e «12» col
     numero, sotto Chiaro e Scuro, col solo pallino e di vetro esagonali; e senza pallini quando non sono scelti).
   - `dots-space`: `dots-space` (l'amica messa anche nello spazio privato, `pm install-existing`, e scritta lì, `am broadcast --user`:

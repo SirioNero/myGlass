@@ -16380,8 +16380,9 @@ def dots_off():
 
 def dots_themes():
     """Pictures, to be looked at: the dots on the Home, in the dock, on a small and a large folder and on a conversation, light,
-    dark, on white panels and Monokai, with icons of colour and of glass, in every shape; one with more than 99; and the bite
-    of a dot large, where the wallpaper is seen through it."""
+    dark, on white panels and Monokai, with icons of colour and of glass, in every shape; light over a dark photo and dark over a
+    light one, where the colour of a dot is that of the Home over it; with letters twice as large; one with more than 99; and the
+    bite of a dot large, where the wallpaper is seen through it."""
     adb("shell", "cmd", "notification", "allow_listener", LISTENS)
     leave(FRIENDLY)
     friend_quiet()
@@ -16408,6 +16409,22 @@ def dots_themes():
         if not dots_seen(FRIEND_COUNTS, within=20):
             raise Wrong(f"with the Home being changed the places of the friend do not say how many it has. On the screen: {words()}")
         tap("Fine")
+    put_photos()
+    larger = "settings put system font_scale {}"
+    over = (("light-on-a-dark-photo", "light", "night.png", 1.0), ("dark-on-a-light-photo", "dark", "pale.png", 1.0), ("letters-200", "light", "night.png", 2.0))
+    try:
+        for name, id, behind, letters in over:
+            if letters > 1:
+                adb("shell", larger.format(letters))
+                time.sleep(3)
+            start_with(saved | {"theme": id, "photo": behind})
+            home()
+            if not dots_seen(FRIEND_COUNTS, within=30):
+                raise Wrong(f"{name} the friend does not have its dots. On the screen: {words()}")
+            picture("dots-themes-" + name)
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
     writes("many", {MANY_IS})
     start_with(saved | {"theme": "light"})
     home()
@@ -16415,7 +16432,7 @@ def dots_themes():
         raise Wrong(f"with more than 99 the friend does not say how many. On the screen: {words()}")
     picture("dots-themes-many")
     writes("undots", FRIEND_HAS, {MANY_IS})
-    return f"{len(looks) + 1} Homes"
+    return f"{len(looks) + len(over) + 1} Homes"
 
 
 # The card of the icons in Aspetto, and the first question in it, under its window.
@@ -16782,7 +16799,7 @@ STEPS = [
     ("dots-taken-back", "Android takes the notifications back: the dots go, and the choice says that Android does not allow it; given again, they come back by themselves", dots_taken_back),
     ("dots-off", "turned off, no icon has a dot and Android does not bring the notifications any more; as a dot alone, a screen reader is still told how many", dots_off),
     group("dots-seen", OPENED, A_FRIEND),
-    ("dots-themes", "pictures of the dots on the Home, in the dock, on folders and on a conversation, light, dark, on white panels and Monokai, of colour and of glass, in every shape, and with more than 99; held over its menu, and with the Home being changed, which keeps them", dots_themes),
+    ("dots-themes", "pictures of the dots on the Home, in the dock, on folders and on a conversation, light, dark, on white panels and Monokai, of colour and of glass, in every shape, over a dark photo and a light one, with letters twice as large, and with more than 99; held over its menu, and with the Home being changed, which keeps them", dots_themes),
     ("dots-window", "pictures of the window of the icons in Aspetto, whose second and fourth icon have a dot as they are chosen, 3 and 12 with the number, light, dark and of glass, and none with none chosen", dots_window),
     group("dots-space", OPENED, A_SPACE, A_FRIEND),
     ("dots-space", "the friend in the private space says in its glass how many it has there, and nothing else says any; locked, nothing says one, in the list or on the Home, and open again nothing stayed of what Android took away", dots_space),
