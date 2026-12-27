@@ -105,8 +105,9 @@
     Le immagini non si riciclano (`recycle`), che farebbe cadere chi ne sta disegnando una: se ne vanno quando non le
     ha più nessuno.
   - Il benvenuto ha tre sfondi in piccolo, uno per scheda e grandi quanto lei (`rememberSmall`: nell'emulatore 660×1470,
-    3,9 MB l'uno, con la loro copia sfocata), e icone da 40 dp, che nessuna Home ha: se ne vanno con lui (`Backdrop.free`,
-    e `MyGlass.spare` quando la pagina va, che le trova con `ofOtherSides`). Ogni scheda ha un livello suo
+    3,9 MB l'uno, con la loro copia sfocata), e icone da 42 dp, una misura che la Home non tiene per altro (40 è quella
+    dei segni della ricerca, `MARK`, che tiene): se ne vanno con lui (`Backdrop.free`, e `MyGlass.spare` quando la
+    pagina va, che le trova con `ofOtherSides`; `WelcomeTest` guarda la misura). Ogni scheda ha un livello suo
     (`rememberGraphicsLayer`), da cui la Home in mezzo cresce andandosene: un elenco di cose da disegnare, non
     un'immagine. Una scheda compare sbiadendo cosa per cosa (`ModulateAlpha`), senza un'immagine di sé. Lo guarda
     `memory-welcome`.

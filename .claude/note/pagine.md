@@ -86,7 +86,7 @@
   quella in mezzo, il tasto pieno e «Non ora» quieto. Le schede sono Laguna · Chiaro · Scuro su un telefono chiaro e
   Chiaro · Scuro · Laguna su uno scuro (`welcomeThemes`), e si apre su quella del tema in uso, che `begun` fa Chiaro su un
   telefono chiaro. Ognuna è `HomeSketch` della prima Home sotto quel tema, con `stands` da `standing` come la scheda di un
-  tema (`sketchStands`); largo almeno 180 dp, il disegno scrive i nomi e «Cerca» e chiede le icone da 40 dp. Le misure sono
+  tema (`sketchStands`); largo almeno 180 dp, il disegno scrive i nomi e «Cerca» e chiede le icone da 42 dp. Le misure sono
   di `WelcomeLayout`: la scheda ha la forma dello schermo, non più di 0,66 della sua larghezza e mai meno di 300 dp di
   altezza; dove non basta la pagina scorre, i tasti restano fermi in basso e sopra di loro c'è la sfumatura di 24 dp. Sopra
   il titolo ci sono 26 dp e fra la riga e la scheda 24, come nel bozzetto: il titolo sta vicino a quello che presenta. Il
