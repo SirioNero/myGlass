@@ -74,6 +74,8 @@ import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.ui.PillButton
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
+import io.github.sirionero.myglass.ui.finger
+import io.github.sirionero.myglass.ui.press
 import kotlin.math.roundToInt
 
 /** How much of its ink the row that asks has while it waits for an answer, as a button of the house. */
@@ -209,7 +211,9 @@ private fun Shown(searching: Searching, found: WebFound, words: String, calm: Ca
             MarkTile(Mark.Paper)
             // On two lines at the most: on one, with the largest letters, all of them were «Monte Bi…».
             BasicText(added(one.title, words).said(), Modifier.weight(1f), Type.Body.copy(color = LocalTheme.current.ink), maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Do(Mark.Fill, fill, write)
+            // Only the arrow, in the colour of what says less: with a disc of its own and the tile at the start, four rows of
+            // them were eight grey shapes, which weighed more than the card. It ends where the rest does, and has room for a finger.
+            MarkIcon(Mark.Fill, LocalTheme.current.soft, Modifier.finger(Modifier.press(onClick = write).semantics { contentDescription = fill }), size = 20.dp)
         }
     }
 }
