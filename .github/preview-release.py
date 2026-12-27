@@ -8175,6 +8175,14 @@ def push_key(key, said_, *asks):
         raise Wrong(f"a finger on the key {key} asked the friend for {found or 'nothing'}, and not for {list(asks) or 'nothing'}")
 
 
+def back_from_android():
+    """Back from a page of Android's to myGlass. The step that is one too many would be myGlass's, and close what is there."""
+    for _ in range(3):
+        touch("keyevent", "KEYCODE_BACK")
+        if until(lambda: front() == APP, 25) or front() != "com.android.settings":
+            return
+
+
 def playing_asked():
     """From the page of the widgets the widget of what plays goes on the Home, and at once myGlass asks whether it may know that. With
     Non ora it stays there, and says what is missing; a touch on it asks again. Continua opens Android's page about the
@@ -8199,10 +8207,7 @@ def playing_asked():
             break
     else:
         raise Wrong(f"Continua opened {front()}, and not Android's page about the notifications")
-    for _ in range(3):
-        touch("keyevent", "KEYCODE_BACK")
-        if until(lambda: front() == APP, 10):
-            break
+    back_from_android()
     if not wait(MAY_I, "Apri", GO_ON):
         raise Wrong(f"back with nothing allowed, the question does not say what can be done. On the screen: {words()}")
     if not any("Consenti impostazioni con limitazioni" in name for names, _ in screen() for name in names):
@@ -8216,10 +8221,7 @@ def playing_allowed():
     if not find(MAY_I):
         go(lambda: tap(NOT_ALLOWED), MAY_I, GO_ON)
     let_in(lambda: tap(GO_ON), "playing-android")
-    for _ in range(4):
-        touch("keyevent", "KEYCODE_BACK")
-        if until(lambda: front() == APP, 10):
-            break
+    back_from_android()
     shows_playing(plays(TRAIN), "allowed on Android's page,")
     if find(MAY_I):
         raise Wrong("it is allowed, and the question is still there")
@@ -8231,6 +8233,13 @@ def playing_allowed():
 def playing_keys():
     """A finger on a key asks the app that plays for that, and the widget changes when the app says that it did: paused, the next
     song with its cover, the one before. Beside the keys the app opens; and that it was opened from there is not counted."""
+    # From here on it is at the top of the first page, where the Home button leads, in the place of the widgets that were there.
+    saved = settings()
+    tiles = saved["home"]["tiles"]
+    player = next(tile for tile in tiles if (tile.get("widget") or {}).get("name", {}).get("it") == PLAYING)
+    saved["home"]["tiles"] = [dict(player, page=0, col=0, row=0), *(tile for tile in tiles if tile.get("app") and not tile.get("page") and tile.get("row", 0) > 1)]
+    start_with(saved)
+    home(fault=Wrong)
     friend_plays("song")
     shows_playing(plays(TRAIN), "with the friend that plays")
     push_key("play", plays(TRAIN), "pause")
@@ -8372,7 +8381,11 @@ def playing_keeps():
 def playing_quiet():
     """Nothing of what has played is in what myGlass wrote in the log, nor in any file of its own; nor which app it was."""
     words = {TRAIN, SNOW, ORCHESTRA, RECORDED}
-    said_ = nothing_told({*words, "treno", "tetto", "Orchestra", "Friend"})
+    said_ = nothing_told({*words, "treno", "tetto", "Orchestra"})
+    # Of the app only what myGlass writes: Android writes in its name that an app was installed, and that it has done with the pictures of one.
+    own = [line for line in adb("shell", "logcat", "-d", "-s", "myGlass").splitlines() if "friend" in line.lower()]
+    if own:
+        raise Wrong(f"myGlass wrote in the log which app played: {own[0][:300]}")
     files = kept_by(APP)
     if not any(name.endswith("/settings.json") for name in files):
         raise Unseen(f"the files of myGlass that were read have no settings.json: {sorted(files)[:20]}")
