@@ -94,7 +94,10 @@
     dissolvenze si leggono dove si disegna (`Turning.turn`). Un widget con quella parte sola non segue l'ora. Si ascolta finché
     qualcuno guarda `Players.now`: con la Home fuori vista myGlass si stacca da tutto (`playing-still`).
   - Di copertine se ne tiene una, quadrata, grande quanto il posto più grande in cui si vede e al più 512 px (`coverSide`, `held`).
-    Resta mentre la Home non si vede, o al ritorno lampeggerebbe. Molte app dicono prima il titolo e poi la copertina: per sette
+    Resta mentre la Home non si vede, o al ritorno lampeggerebbe. Se ne va, con titolo e artista, quando nessuno la guarda e sulla
+    Home non c'è più un widget che la mostra, né uno che «Annulla» può rimettere (`letGo`; `Seen.shows` in `home/Undo.kt`, puro,
+    con test): un widget tolto mentre la Home è in modifica torna com'era, senza riempirsi un momento dopo. La pagina Widget e
+    l'editor, con la loro canzone inventata, non la tengono. Molte app dicono prima il titolo e poi la copertina: per sette
     decimi di secondo (`COVER_WAITS`; `awaiting` in `Playing.kt`, pura) una canzone senza la sua sta dove starebbe con lei, con quella
     di prima se l'app è la stessa e se no con l'icona, o le scritte si sposterebbero quando arriva. Non dopo una canzone della
     stessa app che non ne aveva: con un'app che non ne dà mai andrebbero e verrebbero a ogni canzone, e a ogni ritorno sulla Home.
@@ -132,7 +135,8 @@
   dove sta ogni cosa (`AgendaLayout`, in dp); `AgendaSource.kt` (`Agendas`) è il solo che chiede al calendario, con lo stesso
   `PhoneCalendar` della ricerca (`impegni.md`); `AgendaPart.kt` lo disegna e dice dove stanno i suoi segni.
   - **Di un impegno niente va nel log, su disco, in una copia né a un'altra app.** Si tiene in memoria quello che si mostra, al
-    più 24 (`AGENDA_MOST`). Lo guardano `AgendaTest` nei sorgenti e `agenda-quiet` nella Preview.
+    più 24 (`AGENDA_MOST`), finché sulla Home c'è un widget che lo mostra, o uno che «Annulla» può rimettere (`letGo`, come la
+    copertina di «In riproduzione»). Lo guardano `AgendaTest` nei sorgenti e `agenda-quiet` nella Preview.
   - **Si legge solo mentre qualcuno guarda `Agendas.now`**, cioè con la Home in vista, e lontano dal main thread: alla prima
     occhiata, quando il calendario cambia (letto una volta, dopo 400 ms di calma), al prossimo inizio o fine di quello che si
     mostra (`nextChange`), a mezzanotte, quando cambiano ora o fuso, dopo un sì e tornando sullo schermo dove non era permesso
