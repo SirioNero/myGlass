@@ -57,19 +57,37 @@
   che si cambia (`Block`: il titolo, com'è adesso, le scelte), in fondo "Altro". Una scelta si fa guardando, non leggendo
   (0.8): sopra c'è com'è adesso, e sotto al più una riga di `Small` che dice solo quello che non si vede; frasi lunghe solo
   dove si decide qualcosa che non si torna indietro (una copia che sostituisce, una pagina che si toglie). Com'è adesso:
-  i temi sono le schede; le icone, una `Window` alta 104 dp con cinque icone dell'utente e i loro nomi quando la Home li ha
-  (`IconsNow` in `ui/IconShapes.kt`, alta uguale coi nomi e senza); l'elenco delle app, due telefoni disegnati da toccare,
+  i temi sono le schede; le icone, una `Window` alta 104 dp con quattro icone dell'utente e i loro nomi quando la Home li ha
+  (`IconsNow` in `ui/IconShapes.kt`, alta uguale coi nomi e senza): quattro come le colonne della Home, così ognuna ha
+  il posto che ha lì e un nome intero sulla Home è intero anche qui; l'elenco delle app, due telefoni disegnati da toccare,
   «Griglia» e «Raccolte» (`ListChoice`, 96×128, angoli 14, il filo dell'accento su quello in uso come sulle schede dei temi,
-  senza parole dentro); la griglia, la Home in piccolo; l'accento, una `Window` di 80 dp con l'anello della batteria e il
-  giorno come sulla Home (`AccentNow`: due widget scritti lì, senza lastra); il vetro, una `Window` di 128 dp con «Cerca» e
-  il dock con quattro icone dell'utente, piatte sul suo vetro (`GlassNow`): i cursori dicono ai due vetri un altro vetro, e
-  non nasce nessuno shader. Con «Segui il telefono» acceso sotto c'è `Segments` «Di giorno · Di notte»: tutta la pagina si
-  veste del tema di quella metà, che è quello che si sceglie. È uno stato della pagina (`HomeState.half`, letto da
-  `HomeState.dark` in `Root` al posto della modalità del telefono, con test), non un'impostazione: chiusa Aspetto (con
-  «Chiudi», Indietro, il tasto Home, Licenze o Misure) conta subito la modalità del telefono, e `LookScreen` lo dimentica
-  quando se ne va. I due temi scelti hanno accanto al nome un sole e una luna (`Glyph.Sun`, `Glyph.Moon`, 14 dp, linea
-  1,8), che TalkBack dice; la scheda "Su tutto il telefono" confronta la modalità del telefono col tema vero di quella
-  modalità, non con quello che la pagina mostra. Quello che si tocca una volta o mai sta
+  senza parole dentro); la griglia, la Home in piccolo, sotto il titolo «Griglia della Home» (`grid_home`, solo lì: subito
+  sopra c'è «Griglia» dell'elenco delle app; "Pagine e griglia" tiene `grid`); l'accento, una `Window` di 80 dp con l'anello
+  della batteria e il giorno come li mette la Home su quel pezzo di sfondo (`AccentNow`): lo dice `standing`, la regola della
+  Home, come nella pagina Widget, una volta sola, per il pezzo di schermo che la finestra ha quando la pagina si apre, o in
+  fondo allo schermo se sta più giù, dove si vede la prima volta; mentre si scorre quel pezzo va con la finestra (il `from`
+  di `Window`) e non si calcola niente. I due sono uno accanto all'altro come sulla prima Home, quindi la lastra è sotto
+  tutti e due o sotto nessuno, e sono disegnati come la Home a metà: su una lastra le loro parti stanno dentro quanto lì, e
+  non sono grandi la metà di quelle senza. Con un altro tema o un altro sfondo si chiede di nuovo quando il cursore si ferma
+  (150 ms, come per la Home sotto una pagina), e intanto la lastra resta, coi colori di adesso. Il vetro della lastra è quello
+  della Home, che legge lo sfondo dove sta davvero: mentre si scorre può non essere quello del pezzo che la finestra mostra,
+  come per i vetri dentro i widget della pagina Widget. Il vetro, una `Window` di 140 dp con «Cerca» e il dock con quattro
+  icone dell'utente, piatte sul suo vetro (`GlassNow`): sopra «Cerca» e sotto il dock c'è quanto ai lati del dock, e il dock
+  è quello della Home al 78%, come le sue icone (`SmallDock`: angoli 26, bordo 17, lente 28; con quelli della Home, alto 72
+  dp, sarebbe una capsula). I cursori dicono ai due vetri un altro vetro, e non nasce nessuno shader. Con «Segui il
+  telefono» acceso sotto c'è `Segments` «Di giorno · Di notte»: tutta la pagina si veste del tema di quella metà, che è
+  quello che si sceglie. È uno stato della pagina (`HomeState.half`, letto da `HomeState.dark` in `Root` al posto della
+  modalità del telefono, con test), non un'impostazione, e `LookScreen` lo dimentica quando se ne va. Andandosene con
+  «Chiudi», con Indietro, verso Licenze o Misure, la pagina rimette prima la metà del telefono e se ne va quando quel tema è
+  sullo schermo, al più dopo 300 ms (`leave` in `LookScreen`): andata nell'altra, pagina e Home cambierebbero tema a metà
+  della dissolvenza, quando `Root` ha lo sfondo di questa. Il tasto Home non passa dalla pagina: per lui `Root` tiene pronto
+  lo sfondo della metà del telefono finché Aspetto mostra l'altra (`HomeState.spare`, con test; il perché dell'immagine in
+  più in `memoria.md`), e il tema torna nel fotogramma dopo. I due temi scelti hanno accanto al nome un sole e una luna
+  (`Glyph.Sun`, `Glyph.Moon`, 14 dp), con la linea del nome che hanno accanto: 1,8 per il tema in uso, che è semigrassetto,
+  1,6 per gli altri. Il sole ha i raggi lunghi, da 8 a 10,4 dal centro attorno a un disco di 4,2: corti, a 14 dp, con la
+  linea e le punte tonde sono punti attorno a un anello, e accanto al nome sembra una rotella. TalkBack li dice; la scheda "Su
+  tutto il telefono" confronta la modalità del telefono col tema vero di quella modalità, non con quello che la pagina
+  mostra. Quello che si tocca una volta o mai sta
   in un gruppo chiuso (`Fold`, `ui/Fold.kt`), che accanto al titolo può dire com'è messo ("Come il tema"), o sotto, dove coi
   caratteri grandi non ci stanno tutti e due. La sua freccia è una sola anche in "Dalle tue app" (`FoldArrow`), e quello che
   ha accanto finisce 10 dp prima (`FoldGap`). Il titolo sta a metà di una riga alta 56 dp, e quello che si apre comincia dove
