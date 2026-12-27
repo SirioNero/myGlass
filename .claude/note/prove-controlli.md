@@ -372,6 +372,9 @@
     quante).
   - `dots-seen`: `dots-themes` (foto: la stessa Home sotto Chiaro, Scuro, Carta e Monokai, di vetro, col solo pallino, in ogni
     forma, e con più di 99).
+  - `dots-space`: `dots-space` (l'amica messa anche nello spazio privato, `pm install-existing`, e scritta lì, `am broadcast --user`:
+    nel vetro dello spazio dice quante ne ha, e nient'altro ne dice; bloccato, niente dice una notifica, né in fondo all'elenco né
+    sulla Home; riaperto, di quello che Android ha tolto non è rimasto niente. Se Android le tiene, la riga lo dice).
   - `pins`, quello che un'app chiede di mettere sulla Home. Nell'emulatore chiede la rubrica: la scheda di un contatto ha
     "Create shortcut" nel suo menu. `pin-asked` (sopra la rubrica sale il pannello; "Annulla", Indietro e un tocco fuori
     non lasciano niente: né sulla Home, né in quello che Android conta, `dumpsys shortcut`, né in `pins.json`; e nemmeno

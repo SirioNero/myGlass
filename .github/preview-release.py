@@ -14164,6 +14164,59 @@ def dots_themes():
     return f"{len(looks) + 1} Homes"
 
 
+def noticed_by(package, user):
+    """The numbers of the notifications that are there of an app in that user, as it calls them: from their keys."""
+    said = adb("shell", "dumpsys", "notification", "--noredact")
+    return {int(id) for id in re.findall(rf"key={user}\|{re.escape(package)}\|(\d+)\|", said)}
+
+
+def dots_space():
+    """The friend in the private space too, written to there: in the glass of the space it says how many, and nothing else says
+    any. Locked, nothing says a notification, at the end of the list or on the Home; open again, nothing of them stayed in
+    myGlass where Android has taken them away."""
+    adb("shell", "cmd", "notification", "allow_listener", LISTENS)
+    start_with(settings() | {"dots": "number"})
+    home()
+    if not until(listening, 30):
+        raise Unseen("Android does not bring the notifications to myGlass")
+    put = adb("shell", f"pm install-existing --user {space_user} {FRIENDLY} 2>&1")
+    adb("shell", f"pm grant --user {space_user} {FRIENDLY} android.permission.POST_NOTIFICATIONS 2>&1")
+    adb("shell", "am", "broadcast", "--user", space_user, "-f", "32", "-n", f"{FRIENDLY}/.Writer", "--es", "writes", "messages")
+    if not until(lambda: FRIEND_HAS <= noticed_by(FRIENDLY, space_user), 30):
+        raise Unseen(f"the friend in the private space was told to write, and Android has of it {sorted(noticed_by(FRIENDLY, space_user))}. {' '.join(put.split())[:200]}")
+    spoken = lambda: sorted({n for names, _ in screen() for n in names if "notific" in n.lower()})
+    there = with_dots("Friend", FRIEND_COUNTS)
+    title = space_glass()
+    in_space = lambda said: title and any(box[1] > title[3] for names, box in screen() if said in names)
+    if not on_screen(lambda: in_space(there), 20):
+        raise Wrong(f"with the space open the friend in its glass does not say {there}. On the screen: {words()}")
+    if spoken() != [there]:
+        raise Wrong(f"with the space open more than the friend in its glass says notifications: {spoken()}")
+    picture("dots-space-open")
+    lock_space()
+    gone = until(lambda: not noticed_by(FRIENDLY, space_user), 30)
+    to_the_end()
+    if spoken():
+        raise Wrong(f"the space is locked, and the list still says {spoken()}")
+    picture("dots-space-locked")
+    home()
+    if spoken():
+        raise Wrong(f"the space is locked, and the Home says {spoken()}")
+    title = space_glass()
+    if not title or not find(SPACE_OPEN):
+        raise Unseen(f"the space is not locked in the list of the apps. On the screen: {words()}")
+    tap(SPACE_OPEN)
+    if not on_screen(lambda: find(SPACE_CLOSE), 30):
+        raise Wrong(f"after Sblocca the space did not open: Android says {space_said()}. On the screen: {words()}")
+    to_the_end()
+    title = find(SPACE_NAME)
+    now = with_dots("Friend", 0 if gone else FRIEND_COUNTS)
+    if not on_screen(lambda: in_space(now) and (gone and not spoken() or not gone), 20):
+        raise Wrong(f"open again, with Android having {sorted(noticed_by(FRIENDLY, space_user))} of the friend there, its glass does not say {now}, but {spoken()}. On the screen: {words()}")
+    return ("locked, Android took the notifications of the space away, and open again nothing of them stayed" if gone else
+            f"locked, Android kept the notifications of the space ({sorted(noticed_by(FRIENDLY, space_user))}), and open again the friend says them; locked, nothing said them")
+
+
 def group(name, *ready):
     """Where a group begins in STEPS: its name, and what gets a newly installed myGlass ready for its checks."""
     return name, ready
@@ -14391,6 +14444,8 @@ STEPS = [
     ("dots-off", "turned off, no icon has a dot and Android does not bring the notifications any more; as a dot alone, a screen reader is still told how many", dots_off),
     group("dots-seen", OPENED, A_FRIEND),
     ("dots-themes", "pictures of the dots on the Home, in the dock, on folders and on a conversation, light, dark, on white panels and Monokai, of colour and of glass, in every shape, and with more than 99", dots_themes),
+    group("dots-space", OPENED, A_SPACE, A_FRIEND),
+    ("dots-space", "the friend in the private space says in its glass how many it has there, and nothing else says any; locked, nothing says one, in the list or on the Home, and open again nothing stayed of what Android took away", dots_space),
     # What the apps ask to have on the Home, in three groups: in one they would take longer than a group is meant to.
     group("pins", OPENED),
     ("pin-asked", "an app asks for a place on the Home, and a panel comes up over it; Annulla, Back, a touch outside and the Home button leave nothing", pin_asked),
