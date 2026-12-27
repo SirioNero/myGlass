@@ -49,6 +49,9 @@
   - Quello che si preme, colori compresi (`Swatches`), è disegnato alto 40 dp e si tocca da 48 (`finger`): chi prende i
     tocchi è più grande del disegno, e chi impagina vede solo il disegno, così niente si sposta. Da solo Compose dà a un
     tasto piccolo un tocco vicino solo dove sotto non c'è altro che prende tocchi (letto nei sorgenti).
+  - Il primo dei colori di «Colore in evidenza» può essere «Dalla foto» (`FROM_PHOTO`, `sfondo-e-velo.md`): il colore che la Home
+    prende dalla foto, col segno della foto sopra nel colore che lì si legge; TalkBack lo chiama così e conta gli altri senza di
+    lui. La scheda di un tema non lo cerca: la sua Home ha l'accento del tema anche quando è scelto.
   - Un cursore (`Slider` in `ui/Kit.kt`) è largo quanto le scritte che ha sopra: il binario comincia dove comincia il titolo, e
     il centro del pallino, largo 24 dp, arriva a 12 dai suoi capi, sotto il dito come sotto gli occhi. Al minimo non si accende
     niente, o accanto al pallino resta un punto d'accento. A un capo l'ombra del pallino esce dalla linea della pagina: per

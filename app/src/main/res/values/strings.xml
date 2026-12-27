@@ -531,6 +531,7 @@
     <string name="reset">As the theme</string>
     <string name="your_way">Your way</string>
     <string name="accent">Accent colour</string>
+    <string name="accent_from_photo">From the photo</string>
     <string name="other_colour">Another colour</string>
     <string name="icons">Icons</string>
     <string name="icons_colour">Their colours</string>

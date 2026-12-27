@@ -222,8 +222,8 @@ internal fun DrawScope.drawWidget(
             else -> Color.Unspecified
         }
         // The middle of a dial, with its second hand, and the disc of today in a month are in the accent with nothing in the file that
-        // says so: on a turned Home it is that of the Home, as for the parts whose file names it.
-        val accents = if (theme.veils?.turned == true && stand.ofHome(spec.base) && at !in layered) theme.home else theme
+        // says so: on a turned Home, or on one with the accent of its photo, it is that of the Home, as for the parts whose file names it.
+        val accents = if ((theme.veils?.turned == true || theme.litBy != null) && stand.ofHome(spec.base) && at !in layered) theme.home else theme
         drawPart(part, live, theme, measurer, pictures, shape, painter, backdrop, light, origin, told, tile, icons, accents)
     }
 }

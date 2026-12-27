@@ -13,7 +13,9 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.IntRect
 import androidx.core.graphics.createBitmap
+import io.github.sirionero.myglass.theme.PHOTO_WIDE
 import io.github.sirionero.myglass.theme.luminance
+import io.github.sirionero.myglass.theme.photoColour
 import io.github.sirionero.myglass.ui.Keeps
 import java.io.InputStream
 import kotlin.math.max
@@ -27,8 +29,10 @@ import kotlin.math.roundToInt
  * more and not a blur of its own.
  *
  * @param part what there is of the sharp one, of [width] by [height] pixels: all of it on a Home, less where less is shown
+ * @param colour the most vivid colour of a photo of the user's, for an accent of the Home taken from it ([photoColour]): null
+ *   for any other wallpaper, and for a photo that has no colour
  */
-class Backdrop(sharp: Bitmap, soft: Bitmap, val width: Int, val height: Int, val part: IntRect = IntRect(0, 0, width, height)) {
+class Backdrop(sharp: Bitmap, soft: Bitmap, val width: Int, val height: Int, val part: IntRect = IntRect(0, 0, width, height), val colour: Int? = null) {
     /** The wallpaper of the Home. One the user blurred has fewer pixels than the screen: it is stretched over it. */
     var sharp: Bitmap = sharp
         private set
@@ -149,8 +153,9 @@ private const val SHRINK = 8
  *
  * @param only what is shown of that screen, if not all of it: no more of the wallpaper is kept than that. How light it is
  *   all of it says
+ * @param photo whether it is a photo of the user's: then its most vivid colour is looked for too, once ([Backdrop.colour])
  */
-fun makeBackdrop(picture: Picture, width: Int, height: Int, blur: Float, only: IntRect? = null): Backdrop {
+fun makeBackdrop(picture: Picture, width: Int, height: Int, blur: Float, only: IntRect? = null, photo: Boolean = false): Backdrop {
     val lay = picture.lay
     val haze = haze(spread(lay.blur, width.toFloat()))
     fun part(of: Int, by: Float) = (of * by).roundToInt().coerceAtLeast(1)
@@ -159,11 +164,25 @@ fun makeBackdrop(picture: Picture, width: Int, height: Int, blur: Float, only: I
     if (lay.dark > 0f) Canvas(sharp).drawColor(Color.argb((shade(lay.dark) * 255).roundToInt(), 0, 0, 0))
     val small = cover(sharp, max(width / SHRINK, 1), max(height / SHRINK, 1))
     soften(small, max((blur / SHRINK * 0.95f).roundToInt(), 1))
+    val colour = if (photo) colourOf(small) else null
     // One that the user blurred is much smaller than the screen already.
-    if (only == null || haze != null) return Backdrop(sharp.held(Keeps.Wallpaper), small.held(Keeps.Wallpaper), width, height)
+    if (only == null || haze != null) return Backdrop(sharp.held(Keeps.Wallpaper), small.held(Keeps.Wallpaper), width, height, colour = colour)
     val shown = Bitmap.createBitmap(sharp, only.left, only.top, only.width, only.height)
     if (shown !== sharp) sharp.recycle()
-    return Backdrop(shown.held(Keeps.Wallpaper), small.held(Keeps.Wallpaper), width, height, only)
+    return Backdrop(shown.held(Keeps.Wallpaper), small.held(Keeps.Wallpaper), width, height, only, colour)
+}
+
+/**
+ * The most vivid colour of a picture ([photoColour]), looked for on a copy of it [PHOTO_WIDE] pixels wide, which goes at once:
+ * of the small one that the glass has, which is in memory already and is the picture as it is seen.
+ */
+private fun colourOf(picture: Bitmap): Int? {
+    val high = (picture.height * PHOTO_WIDE / picture.width.toFloat()).roundToInt().coerceAtLeast(1)
+    val copy = Bitmap.createScaledBitmap(picture, PHOTO_WIDE, high, true)
+    val pixels = IntArray(PHOTO_WIDE * high)
+    copy.getPixels(pixels, 0, PHOTO_WIDE, 0, 0, PHOTO_WIDE, high)
+    if (copy !== picture) copy.recycle()
+    return photoColour(pixels)
 }
 
 private fun soften(bitmap: Bitmap, radius: Int) {

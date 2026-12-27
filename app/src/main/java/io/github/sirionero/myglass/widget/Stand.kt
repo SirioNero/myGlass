@@ -243,8 +243,9 @@ class Asked(
  *   it has to: beside a dock and folders that are all that veil, one of the glass of the theme would be the only sheet. And
  *   so is a glass that its file gives it, if it is only that ([Base.plain]). The glass of the theme is left where something
  *   isn't read on a veil
- * @param accent the one that the theme has for a turned Home ([io.github.sirionero.myglass.theme.GlassTheme.turnedAccent]), if
- *   this is one: what is in the accent is in this, right on the wallpaper and on the veil
+ * @param accent the one that the Home has of its own, if it has one: taken from its photo ([io.github.sirionero.myglass.ui.Theme.litBy]),
+ *   or the one that the theme has for a turned Home ([io.github.sirionero.myglass.theme.GlassTheme.turnedAccent]): what is in the
+ *   accent is in this, right on the wallpaper and on the veil
  */
 fun stands(widgets: List<Asked>, names: Int, text: Int, drawn: Boolean = true, veils: Veil? = null, accent: Int? = null): Map<String, Stand> {
     /** How it is written is said for one with nothing under it, or on the veil. */

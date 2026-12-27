@@ -291,16 +291,22 @@ private fun LookPage(settings: Settings, dark: Boolean, front: Front, licenses: 
     Block(stringResource(R.string.accent)) {
         // Deleted, it isn't among them any more, and is still on screen until the next one is ready.
         val plain = themes.firstOrNull { it.id == id } ?: theme.look
-        Swatches((listOf(plain.accent) + plain.palette + listOfNotNull(tuning.accent)).distinct(), tuning.accent ?: plain.accent) { hex ->
+        // Over a photo that has a colour, the first is the one that the Home takes from it. Without the photo the choice stays, and
+        // the accent is the theme's until there is one again.
+        val photo = theme.own.photoAccent
+        val fromPhoto = io.github.sirionero.myglass.theme.FROM_PHOTO
+        val mine = tuning.accent?.takeIf { hexToArgb(it) != null }
+        val chosen = if (tuning.accent == fromPhoto && photo != null) fromPhoto else mine ?: plain.accent
+        Swatches(listOfNotNull(fromPhoto.takeIf { photo != null }) + (listOf(plain.accent) + plain.palette + listOfNotNull(mine)).distinct(), chosen, photo = photo, pick = { hex ->
             tune { it.copy(accent = hex.takeIf { one -> one != plain.accent }) }
-        }
+        })
         var other by rememberSaveable { mutableStateOf(false) }
         val opens = Modifier.semantics {
             if (other) collapse { other = false; true } else expand { other = true; true }
         }
         Chips { Chip(stringResource(R.string.other_colour), other, opens, glyph = Glyph.Edit) { other = !other } }
         if (other) {
-            var hex by remember(id) { mutableStateOf(TextFieldValue(tuning.accent.orEmpty())) }
+            var hex by remember(id) { mutableStateOf(TextFieldValue(mine.orEmpty())) }
             Field(hex, "#RRGGBB", keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false)) {
                 hex = it
                 if (hexToArgb(it.text) != null) tune { old -> old.copy(accent = "#" + it.text.trim().removePrefix("#")) }

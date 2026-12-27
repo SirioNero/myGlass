@@ -77,7 +77,7 @@ internal fun scenery(): Scenery? {
     val backdrop = LocalBackdrop.current ?: return null
     return remember(theme, backdrop) {
         val look = theme.look
-        Scenery(listOf(look.id, look.ink, look.accent, look.turnedAccent ?: 0, look.palette, look.glass.tint, look.glass.cover, theme.onWallpaper, theme.onItsOwn), theme.veils, backdrop)
+        Scenery(listOf(look.id, look.ink, look.accent, look.turnedAccent ?: 0, theme.litBy ?: 0, look.palette, look.glass.tint, look.glass.cover, theme.onWallpaper, theme.onItsOwn), theme.veils, backdrop)
     }
 }
 
@@ -179,7 +179,8 @@ internal suspend fun standing(
             val spot = Spot(tile.page, tile.col, tile.row, tile.w, tile.h)
             Asked(tile.id, base, spot, tile.panel, marks, brightness(tint), cover, min(inner.width / box.width, inner.height / box.height))
         }
-        val accent = if (theme.veils?.turned == true) theme.look.turnedAccent?.let(::hexToArgb) else null
+        // The accent that the Home has of its own: the colour of its photo, if so it is chosen, or the one of a turned Home.
+        val accent = theme.litBy?.toArgb() ?: if (theme.veils?.turned == true) theme.look.turnedAccent?.let(::hexToArgb) else null
         stands(asked, theme.onWallpaper.toArgb(), theme.ink.toArgb(), theme.onItsOwn, theme.veils, accent)
     }
 }
