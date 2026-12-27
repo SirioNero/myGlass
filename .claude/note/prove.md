@@ -152,9 +152,11 @@
   (o l'amica, il cui nome comincia così) di chi dice cosa succede ai suoi processi, alle sue attività e finestre, allo
   sfondo che è e ai suoi widget, e a quello in cui la ricerca può guardare (notifiche, musica, app, domande di Android,
   ruolo della Home); e di Plancia. Nessun altro: `uiautomator` scrive ogni nodo che salta, con le sue parole
-  (`AccessibilityNodeInfoDumper`, una riga su otto il 27 dicembre 2026), `adbd` i comandi dello script, e tastiera,
-  compilatore, scorciatoie, scatti e Indietro di ogni finestra erano più di metà del resto: il log è meno della metà di
-  prima. Chi aggiunge un'etichetta la mette lì, se dice cosa è andato storto e niente di quello che si scrive o si vede;
+  (`AccessibilityNodeInfoDumper`, una riga su otto il 27 dicembre 2026), `adbd` i comandi dello script (con Android 17
+  ne restano due, che hanno nel comando la fine del log), e tastiera, compilatore, scorciatoie, scatti e Indietro di ogni
+  finestra erano più di metà del resto: il log è meno della metà di prima (`messages`, con Android 17, aveva 1967 righe; i
+  due gruppi che ne sono nati 470 e 442). Chi aggiunge un'etichetta la mette lì, se dice cosa è andato storto e niente di
+  quello che si scrive o si vede;
   `crash-others.txt`, quello che è caduto e non è myGlass
   (un'app o uno strumento dell'emulatore: può essere il motivo di un `not seen`); `appwidget.txt`, quello che
   Android dice dei widget (`dumpsys appwidget`): quali offre ogni app, quali tiene per myGlass. `log-first-run.txt`
@@ -183,7 +185,13 @@
   Dal 27 dicembre 2026 `search`, `sources-seen` e `house-trust` sono divisi in due, perché passavano i 12 minuti (`search` fino
   a 789 s con Android 15): `search` e `search-allowed` (dalla domanda dei contatti in poi), `sources-seen` e `messages-seen`
   (che mette lui nella rubrica chi ha scritto un SMS, come faceva `sources-themes`), `house-trust` e `house-strangers`, ognuno
-  dei due ultimi con il suo controllo del log in fondo. Così quelli con le app vere, che partono solo col loro nome e
+  dei due ultimi con il suo controllo del log in fondo. La sera anche `messages` (905 s con Android 15 su una macchina lenta,
+  nella corsa intera della 0.7.0) e `house-seen` (fino a 771 s con Android 15): `messages` tiene `sms`, `notes` e
+  `messages-once`, e `messages-more` il resto, che comincia dove i primi due lasciano la ricerca, per la via corta
+  (`messages_on`); ognuno ha in fondo il suo controllo del log. `house-seen` ha le foto della casa sotto Chiaro, Scuro e Carta,
+  `house-seen-more` quelle sopra una foto scura, anche coi caratteri al 200%. Lanciati da soli su `feature/last-checks`, con
+  Android 15 e con la 17: `messages` 508 e 450 s, `messages-more` 429 e 439, `house-seen` 455 e 319, `house-seen-more` 340 e
+  363. Così quelli con le app vere, che partono solo col loro nome e
   arrivavano a 1148 s (`apps-widgets`) e 1068 (`apps-sizes`): ora `apps-widgets` e `apps-sizes` hanno i widget delle prime due
   pagine, `apps-widgets-more` e `apps-sizes-more` quelli delle ultime due, ognuno sulla sua pagina di sempre (la foto di una
   pagina è quella di prima), e `apps-glass` solo i tre che guarda, l'agenda, il calendario e la batteria. Ogni gruppo dà
@@ -196,8 +204,9 @@
   Android 15 hanno aspettato in undici, fino a 11 minuti, e la corsa è durata 29; con la 17, pronta un minuto dopo,
   hanno aspettato tutti, da 6 a 23 minuti, e la corsa è durata 38.
   Nelle corse intere della 0.7.0 (27 dicembre 2026, una con Android 15 e una con la 17, lanciate con quella del debug e
-  quella delle app vere, e altre in corsa) due gruppi hanno passato i 12 minuti: `messages` con Android 15 (905 s; con la 17
-  647) e `space` con la 17 (787 s; con la 15 575). Poi, con Android 15, `house` 666 s, `search` 611, `house-trust` 607,
+  quella delle app vere, e altre in corsa) due gruppi hanno passato i 12 minuti, che ora sono divisi: `messages` con Android 15
+  (905 s; con la 17 647) e `space` con la 17 (787 s, con dentro `space-pin`, che ne prendeva 198; con la 15 575). Poi, con
+  Android 15, `house` 666 s, `search` 611, `house-trust` 607,
   `folders-seen` 586, `home` 579, `resize-seen` 554, `pins-actions` 544, `look` 542, e gli altri sotto i 9 minuti;
   `house-board` e `house-people` poco più di 4, `web` 3 e mezzo. Con la 17 nessun altro oltre gli 11 minuti e mezzo
   (`house-seen` 693 s). Le macchine erano poche per tutte: con Android 15 i gruppi hanno aspettato fino a 67 minuti,
