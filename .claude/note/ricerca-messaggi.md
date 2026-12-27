@@ -71,6 +71,11 @@
     nell'emulatore anche con la 17). Per questo il widget **non** ha un valore in `Use`: dato l'accesso per lui le notifiche non
     arrivano (`playing-allowed`), e "Tra le notifiche" resta spenta; spenta quella, il widget continua. Chi vuole cosa lo guarda
     `NoticesTest`. Sotto myGlass la pagina di Android dice tutti e due (`notices_label`).
+    Un permesso dato per una cosa non ne riaccende un'altra che sullo schermo risultava spenta. Di chi aveva acceso "Tra le
+    notifiche", e ad Android ha detto di no o ha tolto l'accesso, la scelta resta accesa in `search.json` con l'interruttore spento:
+    prima di chiedere l'accesso per il widget si salva spenta (`Search.noticesForOthers`), o quel sì la riaccenderebbe da solo
+    (`playing-allowed`). Chi la rivuole la riaccende, e Android non chiede più niente. Dato dalla pagina di Android aperta a mano,
+    invece, la riaccende, come prima.
   - Un tocco su una riga delle notifiche apre la conversazione, se Android la conosce; se no quello che aprirebbe la
     notifica: è l'unico `PendingIntent` di un'altra app che myGlass manda (`Notices.open`), e come si chiede cambia con la
     versione di Android (`startMode`); se nemmeno quello, l'app.

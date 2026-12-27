@@ -29,6 +29,9 @@ data class Choices(
     }
 
     fun with(group: Group, on: Boolean) = copy(groups = groups + (group.name to on))
+
+    /** With it off, if somebody had turned it on: who never has stays as before. */
+    fun without(group: Group) = if (groups[group.name] == true) with(group, false) else this
 }
 
 /**

@@ -154,6 +154,14 @@ class Search private constructor(private val context: Context) {
     }
 
     /**
+     * Android is about to be asked for the notifications for something else, that reads none of them. If they were wanted here, and
+     * were not allowed, they are off from now on, as their switch says already: the yes that comes then is not for this.
+     */
+    fun noticesForOthers() {
+        if (!notices.allowed) choices.change { it.without(Group.Notices) }
+    }
+
+    /**
      * All that there is to know of a source but what it finds: who has to allow it, what it keeps in the memory, and
      * whether it is allowed now. Here a new one is written, and then where it finds something ([now] or [slow]).
      */
