@@ -21,6 +21,7 @@ import io.github.sirionero.myglass.events.isOn
 import io.github.sirionero.myglass.events.lastDay
 import io.github.sirionero.myglass.events.nextChange
 import io.github.sirionero.myglass.events.nextFirst
+import io.github.sirionero.myglass.events.onMoreDays
 import io.github.sirionero.myglass.events.once
 import io.github.sirionero.myglass.events.said
 import io.github.sirionero.myglass.events.startOf
@@ -96,6 +97,44 @@ class EventsTest {
         for (one in listOf(moment, wrong)) {
             assertEquals(day("2026-12-24"), one.lastDay(rome))
             assertTrue(one.until(rome) >= one.from(rome))
+        }
+    }
+
+    @Test
+    fun `an evening that goes on into the night is of the day it begins on, and one on more days of each of them`() {
+        // A flight and a night shift, as the dinner of the last evening of the year: of their first day, and of no other.
+        val flight = timed(at("2026-12-31T23:50", rome), at("2027-01-01T06:30", rome))
+        val shift = timed(at("2026-12-28T22:00", rome), at("2026-12-29T06:00", rome))
+        val dinner = timed(at("2026-12-31T20:30", rome), at("2027-01-01T02:00", rome))
+        for (one in listOf(flight, shift, dinner)) {
+            assertEquals("$one", one.firstDay(rome).plusDays(1), one.lastDay(rome))
+            assertFalse("$one", one.onMoreDays(rome))
+            assertTrue("$one", one.isOn(one.firstDay(rome), rome))
+            assertFalse("$one", one.isOn(one.lastDay(rome), rome))
+            assertFalse("$one", one.isOn(one.firstDay(rome).minusDays(1), rome))
+        }
+        // In New York the same shift is an afternoon that ends at midnight: of that one day.
+        assertEquals(shift.firstDay(newYork), shift.lastDay(newYork))
+        assertTrue(shift.isOn(day("2026-12-28"), newYork))
+        // Three days of a congress, with hours, and holidays all day, also of two days only: of each of them, and of no other.
+        val congress = timed(at("2027-01-04T09:00", rome), at("2027-01-06T18:00", rome))
+        val holidays = allDay("2027-01-02", "2027-01-06")
+        val weekend = allDay("2027-01-02", "2027-01-03")
+        // With hours, on three days even by an hour.
+        val late = timed(at("2026-12-30T23:00", rome), at("2027-01-01T01:00", rome))
+        for (one in listOf(congress, holidays, weekend, late)) {
+            assertTrue("$one", one.onMoreDays(rome))
+            val days = generateSequence(one.firstDay(rome)) { it.plusDays(1) }.takeWhile { !it.isAfter(one.lastDay(rome)) }.toList()
+            assertTrue("$one", days.size >= 2 && days.all { one.isOn(it, rome) })
+            assertFalse("$one", one.isOn(one.firstDay(rome).minusDays(1), rome) || one.isOn(one.lastDay(rome).plusDays(1), rome))
+        }
+        // One day, all of it or some hours of it, and what ends at its midnight.
+        val birthday = allDay("2026-12-25")
+        val evening = timed(at("2026-12-24T20:00", rome), at("2026-12-25T00:00", rome))
+        for (one in listOf(birthday, evening)) {
+            assertFalse("$one", one.onMoreDays(rome))
+            assertTrue("$one", one.isOn(one.firstDay(rome), rome))
+            assertFalse("$one", one.isOn(one.firstDay(rome).plusDays(1), rome))
         }
     }
 
@@ -285,7 +324,13 @@ class EventsTest {
             for (one in events) {
                 assertFalse("$one in $zone", one.lastDay(zone).isBefore(one.firstDay(zone)))
                 assertTrue("$one in $zone", one.from(zone) <= one.until(zone))
-                assertTrue("$one in $zone", one.isOn(one.firstDay(zone), zone) && one.isOn(one.lastDay(zone), zone))
+                // Each is of the day it begins on, and of its last one too where it is on more days, or on that one alone.
+                assertTrue("$one in $zone", one.isOn(one.firstDay(zone), zone))
+                assertEquals("$one in $zone", one.onMoreDays(zone) || one.lastDay(zone) == one.firstDay(zone), one.isOn(one.lastDay(zone), zone))
+                assertFalse("$one in $zone", one.isOn(one.firstDay(zone).minusDays(1), zone) || one.isOn(one.lastDay(zone).plusDays(1), zone))
+                // What is on more days is what is said to be.
+                val said = one.said(now, zone)
+                assertEquals("$one in $zone", one.onMoreDays(zone), said is Said.Days || said is Said.Until)
                 if (one.allDay) {
                     assertEquals(startOf(one.firstDay(zone), zone), one.from(zone))
                     assertEquals(one.firstDay(ZoneOffset.UTC), one.firstDay(zone))
