@@ -214,7 +214,8 @@
     (`ownCover`: l'indirizzo non conta, un'authority con `@` o `:` no), mai dalla rete. Si leggono con un collegamento che
     Android non tiene (`acquireUnstableContentProviderClient`: se l'altra app cade, myGlass resta), una alla volta per app,
     su thread loro; a 1,5 secondi si chiude tutto, e il resto di quella risposta non si legge. Al più 4 MB e 4096 punti di
-    lato, decodificate alla misura della riga, in memoria finché c'è la risposta.
+    lato, decodificate alla misura della riga, in memoria finché c'è la risposta. Mentre arriva il suo posto ha il filo; una
+    che non arriva è la nota sulla tessera, come quella di una canzone senza copertina (`Frame`, `ricerca-web.md`).
   - Per R8 le classi che passano da un'app all'altra tengono il loro nome (`app/proguard-rules.pro`: la libreria non ha
     regole sue), e `Log.i` con un errore in fondo si toglie: `MediaBrowserCompat` lo usa per scrivere le parole cercate
     quando l'altra app muore, e myGlass non lo usa (`SearchPlayersTest`). Nel debug, in quel caso, resta. Lo provano
