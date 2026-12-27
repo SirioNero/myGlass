@@ -8131,6 +8131,8 @@ LET_IN, NO_ANSWER, NOT_SEEN = "Let myGlass in", "Friend non risponde", "Inviato,
 # live in the house, of whom it says where one is. The search never shows them as things.
 KITCHEN, ISLAND, SHELF, SPEAKER, THERMOMETER = "Cucina", "Lampada isola", "Pensile", "Altoparlante", "Termometro"
 TUNE, LIVING, GYM, WHERE = "Maree di vetro · Banda Nebbiolina", ("Ginevra", "Ottavio"), "Palestra", ("45.070312", "7.686856")
+# And a second player there, which plays too: the bar of the music is for the first, and stays with it once a hand pauses it.
+RADIO, RADIO_TUNE = "Radiolina", "Onde di sale · Coro Brezzamarina"
 # The board of the kitchen, as who reads the screen hears it: the button of its lights, and its two bars.
 LIGHTS_OFF, LIGHTS_ON, BRIGHTNESS, VOLUME = f"Spegni le luci di {KITCHEN}", f"Accendi le luci di {KITCHEN}", "Luminosità", "Volume"
 # Where the two people are, as their rows say it; the contact that has the name of one, with a mobile number; and what the
@@ -8442,9 +8444,9 @@ def house_board():
     the button of the bar of the lights turns all of them off, with one command for the room. A finger that goes up from that bar
     scrolls the list and tells nothing; one that goes along it sets how bright they are, from where they were, and that is told
     once, when it is lifted. One that Android takes away tells nothing, and the bar is as it was; and so does one that goes along
-    it where the list has taken it out of the pane, and nobody sees it. The player pauses by the button of its bar, and a lamp
-    that is held has a bar of its own under its row, which tells nothing. What the search holds is weighed with the board on the
-    screen, and with that bar open."""
+    it where the list has taken it out of the pane, and nobody sees it. The player pauses by the button of its bar, which stays
+    with it while the other player of the room plays; and a lamp that is held has a bar of its own under its row, which tells
+    nothing. What the search holds is weighed with the board on the screen, and with that bar open."""
     look_for("cucina", IN_HOUSE, BRIGHTNESS, VOLUME, LIGHTS_OFF, THERMOMETER)
     _, card, _ = weigh("house-board")
     picture("house-board-on")
@@ -8503,7 +8505,11 @@ def house_board():
     touch("tap", *centre(need_push(SPEAKER, "Pausa")))
     if not until(lambda: told_to_do() > acts + 1, 10) or told_last() != "pause":
         raise Wrong(f"the button of the music was touched, and the friend was asked for {asked_house()[-3:]}. On the screen: {words()}")
-    need_push(SPEAKER, "Riproduci")
+    paused = need_push(SPEAKER, "Riproduci")
+    # The other player still plays, with a tile of its own: the bar stays with the one that the hand paused there, for it to play again.
+    bar = find(VOLUME)
+    if not bar or not bar[1] <= centre(paused)[1] <= bar[3] or (push_of(RADIO) or [None])[0] != "Pausa":
+        raise Wrong(f"{SPEAKER} was paused from the bar of the music while {RADIO} plays, and the bar is not with it any more: the bar is at {bar}, {SPEAKER} at {paused}, {RADIO} says {push_of(RADIO)}")
     x, y = centre(need_push(ISLAND, "Spegni"))
     touch("swipe", x, y, x, y, 1500)
     if not on_screen(lambda: len(views(content_desc=BRIGHTNESS)) == 2, 15):
@@ -8751,7 +8757,7 @@ def house_quiet():
     """Nothing of the house is anywhere: none of its names and rooms, of what plays there, of who lives there and where they
     are, nor what was typed for them, is in what myGlass has written in the log, or in any of its files."""
     house = (VERANDA, LOFT, LAMP, WARM, BLIND, SLOW_LAMP, PLUG, *OUTSIDE, "giardino", "perimetro", "zenzero")
-    secret = {word for name in (*house, KITCHEN, ISLAND, SHELF, SPEAKER, THERMOMETER, TUNE, *LIVING, GYM, *WHERE) for word in name.split()[-1:]}
+    secret = {word for name in (*house, KITCHEN, ISLAND, SHELF, SPEAKER, THERMOMETER, TUNE, RADIO, RADIO_TUNE, *LIVING, GYM, *WHERE) for word in name.split()[-1:]}
     said, files = nothing_told(secret), kept_by(APP)
     if f"data/user/0/{APP}/files/search.json" not in files:
         raise Unseen(f"of the files of myGlass only these were read: {sorted(files)[:20]}")
@@ -14130,7 +14136,7 @@ STEPS = [
     group("house-board", OPENED, A_HOUSE),
     # Here, where there is room: with it the group of the house took longer than a group is meant to.
     ("house-rooms", "a room is found by its name as a board, of its lights, its music and its other things, a player says what it plays, and who lives in the house is among the contacts, never a thing", house_rooms),
-    ("house-board", "the board of a room: a tile turns a lamp on, the button of the lights turns all off with one command, a finger along their bar sets how bright once, up from it scrolls, one that Android takes away or that comes where the bar is out of sight does nothing, the music pauses, a lamp held has its own bar; and what that holds", house_board),
+    ("house-board", "the board of a room: a tile turns a lamp on, the button of the lights turns all off with one command, a finger along their bar sets how bright once, up from it scrolls, one that Android takes away or that comes where the bar is out of sight does nothing, the music pauses and its bar stays with that player while the other plays, a lamp held has its own bar; and what that holds", house_board),
     ("house-board-quiet", "nor is anything of the house there after its board", house_quiet),
     group("house-people", OPENED, A_HOUSE),
     ("house-people", "somebody of the house is with its things while its list is not here, and then over the contacts, with where they are and an arrow that opens the map there; their contact says the kind of its number, Go opens it, and where the house does not tell, the row says so", house_people),
