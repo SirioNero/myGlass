@@ -167,6 +167,8 @@
   pagina è quella di prima), e `apps-glass` solo i tre che guarda, l'agenda, il calendario e la batteria. Ogni gruppo dà
   qualcosa da mostrare solo alle sue app (`real_things`) e mette sulla Home solo i loro widget (`real_put`): per tutti e
   diciassette ci volevano da 350 a 450 s prima di qualunque controllo.
+  Le app di musica (corsa del 27 dicembre 2026 su `feature/search-players`, Android 15, lanciati da soli): `players` 7
+  (432 s), `players-bad` 6 e mezzo (395 s), `players-seen` 6 (356 s).
   I gruppi sono quarantotto, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
   volta, anche a più corse insieme: in una corsa intera almeno ventotto aspettano che altri finiscano. Quel giorno con
   Android 15 hanno aspettato in undici, fino a 11 minuti, e la corsa è durata 29; con la 17, pronta un minuto dopo,
