@@ -277,11 +277,14 @@ private fun LookPage(settings: Settings, dark: Boolean, half: (Boolean?) -> Unit
     }
 
     Block {
-        SwitchLine(stringResource(R.string.follow), stringResource(R.string.follow_detail), settings.follow) { on -> follow(on) }
-        // The half of the day whose theme is chosen: the whole page puts it on, to be seen as it will be, and the phone is
-        // told nothing of it.
-        if (settings.follow) Segments(listOf(stringResource(R.string.by_day), stringResource(R.string.by_night)), if (dark) 1 else 0) { shown ->
-            half((shown == 1).takeIf { it != phoneDark })
+        // One thing: the choice, and right under it what it has to show.
+        Column {
+            SwitchLine(stringResource(R.string.follow), stringResource(R.string.follow_detail), settings.follow) { on -> follow(on) }
+            // The half of the day whose theme is chosen: the whole page puts it on, to be seen as it will be, and the phone is
+            // told nothing of it.
+            if (settings.follow) Segments(listOf(stringResource(R.string.by_day), stringResource(R.string.by_night)), if (dark) 1 else 0) { shown ->
+                half((shown == 1).takeIf { it != phoneDark })
+            }
         }
     }
 
@@ -582,7 +585,8 @@ private fun Discs(colours: List<Int>) {
 
 /**
  * One of the ways the list of the apps can be, drawn on a phone in the colours of the page and without words, with its name
- * under it: the one in use has the edge of the accent, as the theme does. Who has the screen read hears what it is [about].
+ * under it: the one in use has the edge of the accent and a heavier name, as the theme does. Who has the screen read hears what
+ * it is [about].
  */
 @Composable
 private fun ListChoice(name: String, about: String?, chosen: Boolean, drawing: DrawScope.(Color) -> Unit, choose: () -> Unit) {
@@ -600,7 +604,7 @@ private fun ListChoice(name: String, about: String?, chosen: Boolean, drawing: D
             drawEdge(ListCorner, theme.ink.copy(alpha = 0.18f), 1.dp)
             if (chosen) drawEdge(ListCorner, theme.accent, 2.5.dp)
         }
-        Say(name, Type.Body, theme.on(LocalUnder.current))
+        Say(name, Type.Small.copy(fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal), theme.on(LocalUnder.current))
     }
 }
 

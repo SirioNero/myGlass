@@ -66,17 +66,17 @@
   (0.8): sopra c'è com'è adesso, e sotto al più una riga di `Small` che dice solo quello che non si vede; frasi lunghe solo
   dove si decide qualcosa che non si torna indietro (una copia che sostituisce, una pagina che si toglie). Com'è adesso:
   i temi sono le schede; le icone, una `Window` alta 104 dp con quattro icone dell'utente, tante quante le colonne della Home,
-  e i loro nomi quando la Home li ha (`IconsNow` in `ui/IconShapes.kt`, alta uguale coi nomi e senza), e coi pallini, quando sono scelti, sulla seconda e sulla
-  quarta («3» e «12» col numero, `icone.md`); l'elenco delle app, due telefoni disegnati da toccare,
-  «Griglia» e «Raccolte» (`ListChoice`, 96×128, angoli 14, il filo dell'accento su quello in uso come sulle schede dei temi,
-  senza parole dentro); la griglia, la Home in piccolo; l'accento, una `Window` di 80 dp con l'anello della batteria e il
-  giorno come sulla Home (`AccentNow`: due widget scritti lì). Come stanno lo dice la regola della Home (`standing`), per il
-  pezzo di schermo che la finestra ha quando la pagina si apre, che poi va con lei mentre si scorre: la lastra sotto tutti e
-  due o sotto nessuno, l'inchiostro della Home dove l'accento non si legge, e il nome del giorno nell'accento solo dove la
-  Home scrive così quello che è nell'accento (`Standing.accented`, che cambia con l'accento provato). Si ridice quando un
-  altro tema è fermo da 150 ms. Il vetro, una `Window` di 140 dp con «Cerca» e
-  il dock con quattro icone dell'utente, piatte sul suo vetro (`GlassNow`): i cursori dicono ai due vetri un altro vetro, e
-  non nasce nessuno shader. Con «Segui il telefono» acceso sotto c'è `Segments` «Di giorno · Di notte»: tutta la pagina si
+  e i loro nomi quando la Home li ha (`IconsNow` in `ui/IconShapes.kt`, alta uguale coi nomi e senza), e coi pallini, quando
+  sono scelti, sulla seconda e sulla quarta («3» e «12» col numero, `icone.md`); l'elenco delle app, due telefoni disegnati da
+  toccare, «Griglia» e «Raccolte» (`ListChoice`, 96×128, angoli 14, il filo dell'accento e il nome in `SemiBold` su quello in
+  uso, come sulle schede dei temi, senza parole dentro); la griglia, la Home in piccolo; l'accento, una `Window` di 80 dp con
+  l'anello della batteria e il giorno come sulla Home (`AccentNow`: due widget scritti lì). Come stanno lo dice la regola della
+  Home (`standing`), per il pezzo di schermo che la finestra ha quando la pagina si apre, che poi va con lei mentre si scorre:
+  la lastra sotto tutti e due o sotto nessuno, l'inchiostro della Home dove l'accento non si legge, e il nome del giorno
+  nell'accento solo dove la Home scrive così quello che è nell'accento (`Standing.accented`, che cambia con l'accento provato).
+  Si ridice quando un altro tema è fermo da 150 ms. Il vetro, una `Window` di 140 dp con «Cerca» e il dock della Home al 78%
+  (`SmallDock`), con quattro icone dell'utente piatte sul suo vetro (`GlassNow`): i cursori dicono ai due vetri un altro vetro,
+  e non nasce nessuno shader. Con «Segui il telefono» acceso c'è, subito sotto, `Segments` «Di giorno · Di notte»: tutta la pagina si
   veste del tema di quella metà, che è quello che si sceglie. È uno stato della pagina (`HomeState.half`, letto da
   `HomeState.dark` in `Root` al posto della modalità del telefono, con test), non un'impostazione: chiusa Aspetto (con
   «Chiudi», Indietro, il tasto Home, Licenze o Misure) conta subito la modalità del telefono, e `LookScreen` lo dimentica

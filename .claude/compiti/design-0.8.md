@@ -139,7 +139,7 @@ nome sotto, 16. TalkBack legge per «Raccolte»: «Le più usate e le nuove in a
 |---|---|---|
 | `be_home_detail` | Il tasto Home apre myGlass. | The Home button opens myGlass. |
 | `be_wallpaper_detail` | Scegli “Home e blocco schermo”. | Choose “Home and lock screen”. |
-| `wallpaper_lock` | C’è solo sul blocco schermo. | It is only on the lock screen. |
+| `wallpaper_lock` | Solo sul blocco schermo. | On the lock screen only. |
 | `colours_almost_stock` | In uso, quasi quelli di serie. | In use, almost the stock ones. |
 | `colours_arriving` | Arrivano quando blocchi lo schermo. | They come when you lock the screen. |
 | `colours_unsure` | Non arrivano? Sceglili in Sfondo e stile. | Not there? Try Wallpaper & style. |

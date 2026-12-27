@@ -106,11 +106,11 @@ internal fun dayOf(section: Section<Found>): LocalDate? = when (val first = sect
     else -> null
 }
 
-/** The title of a [day]: «Domani · giovedì 24 dicembre». */
+/** The title of a [day]: «Domani · giovedì 24 dicembre». With large letters it breaks before the date, which stays whole. */
 @Composable
 internal fun dayTitle(day: LocalDate): String {
     val words = rememberWords()
-    return remember(day, words) { words.dayTitle(day, LocalDate.now()) }
+    return remember(day, words) { words.dayTitle(day, LocalDate.now()).split(" · ").joined(DOT) }
 }
 
 /** Under a day that was typed and has nothing: as where nothing has these words. */

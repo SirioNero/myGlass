@@ -8884,7 +8884,8 @@ def events_asked():
     else:
         raise Wrong(f"touched, the row did not bring Android's question again. In front: {front()}. On the screen: {words()}")
     touch("swipe", *centre(yes()[0]) * 2, 60)
-    title = lambda: said_as(r"Domani · \w+ \d+ \w+")
+    # Its spaces are of the kind that no line breaks at, but the one after the dot.
+    title = lambda: said_as(r"Domani\s· \w+\s\d+\s\w+")
     if not on_screen(lambda: title() and event_said(DENTIST) and event_said(EVE), 30):
         raise Wrong(f"Android said yes, and tomorrow is not found under its name with {DENTIST} and {EVE}. On the screen: {words()}")
     picture("events-asked-tomorrow")
@@ -9115,7 +9116,7 @@ def events_taken_back():
     was = running()
     restart(lambda: adb("shell", f"pm revoke {APP} android.permission.READ_CALENDAR"))
     look_for("domani", TRY_EVENTS, within=30)
-    if said_as(r"Domani · .+") or event_said(DENTIST) or event_said(EVE):
+    if said_as(r"Domani\s· .+") or event_said(DENTIST) or event_said(EVE):
         raise Wrong(f"with the calendar taken back an event is still found. On the screen: {words()}")
     picture("events-taken-back-offer")
     where_to_look()
@@ -9154,7 +9155,7 @@ def events_themes():
             picture(f"events-themes-{name}-card")
             for typed in ("domani", *EVENTS_TOO.get(name, ())):
                 look_for(typed, within=30)
-                on_screen(lambda: find(IN_EVENTS) or said_as(r"(Oggi|Domani) · .+"), 20)
+                on_screen(lambda: find(IN_EVENTS) or said_as(r"(Oggi|Domani)\s· .+"), 20)
                 picture(f"events-themes-{name}-{typed}")
     finally:
         adb("shell", larger.format(1.0))

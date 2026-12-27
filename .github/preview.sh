@@ -461,7 +461,8 @@ print(json.dumps({"home": home, "iconShape": "drop"}))' "$before")"
   # Its two buttons have no room beside the miniature here: they are under it.
   shot look-large-wallpaper 2
   reach Regola; shot laid-large 4
-  # Beside the name of a slider, which is among what scrolls: the button isn't.
+  # Where the card has no room it scrolls under a finger beside the name of a slider, and the button stays where it is; as large as
+  # this it has room here, and nothing moves.
   swipe 900 1590 900 700 1500; swipe 900 1590 900 700 1500; shot laid-large-end 2
   adb shell input keyevent KEYCODE_HOME; sleep 1
   adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
