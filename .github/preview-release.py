@@ -7913,6 +7913,17 @@ def goes_nowhere(typed, title, *texts):
         raise Wrong(f"Go on the keyboard for {typed}, that was found only in {title}, opened {front()}")
 
 
+def messages_on():
+    """What sms and notes leave, by the short way: the text messages on the phone, and the conversations of the friend in its
+    notifications, both allowed; the search looks there, and not among the people and the files."""
+    texted(TEXTED)
+    writes("messages", FRIEND_HAS)
+    adb("shell", f"pm grant {APP} android.permission.READ_SMS; cmd notification allow_listener {LISTENS}")
+    looks_in(groups={"Sms": True, "Notices": True}, quiet=["People", "Files"])
+    if not until(listening, 30):
+        raise NoStart("the notifications were allowed from the shell, and Android does not bring them to myGlass")
+
+
 def texts_found():
     """The text messages, once the row at the end of the results is touched and Android's question answered: before that none is found.
     One is found by a word of it, alone, with who wrote it; a touch opens its conversation, and Go on the keyboard does not, as
@@ -8238,16 +8249,16 @@ def messages_themes():
         home()
 
 
-def messages_quiet():
+def messages_quiet(called="messages-quiet"):
     """Nothing of what people wrote, nor who they are, is in what myGlass has written in the log, nor in any file of its own; nor what
     was typed to find it. The files of myGlass are copied at one moment, read here and looked through for the same whole words as
     grep -iw finds, in UTF-8 and in UTF-16: what is in their bytes is the verdict. The grep of the emulator of Android 15 can't
     judge them: with -i it looks up each byte over 127 far beyond the table of a set of letters (bionic's regex2.h, mended in
     Android 16), and falls (SIGSEGV, in base.art, which ART writes), or reads what happens to be there and finds what isn't;
     and with -w it sees only the first match of a line. It still looks through the copy, once, as a witness: what it says is
-    in messages-quiet.txt, and fails nothing. That file says how grep ended, then each file that either found, with its size,
-    whether it is text, the words with where they are and the bytes around them, and a copy of it beside; then every file of
-    the copy."""
+    in the file named as the check that this is ([called].txt), and fails nothing. That file says how grep ended, then each
+    file that either found, with its size, whether it is text, the words with where they are and the bytes around them, and a
+    copy of it beside; then every file of the copy."""
     secret = {"molo", "regata", "fornaio", "pontile", "vecchio", "avvelenato", "scade", "faro", "vele", "Olmo", "Elia", "Banca", "Ugo", *TEXTED, LATE[0]}
     said = nothing_told(secret)
     copy = "/data/local/tmp/quiet"
@@ -8314,7 +8325,7 @@ def messages_quiet():
             if inside is None:
                 lines += [f"{name}: {said_by}; it is not in the copy that was read here", ""]
                 continue
-            beside = f"messages-quiet-{number}-{Path(name).name}"
+            beside = f"{called}-{number}-{Path(name).name}"
             if kind(inside) == "text" or len(inside) <= 1 << 20:
                 (OUT / beside).write_bytes(inside)
             else:
@@ -8335,12 +8346,12 @@ def messages_quiet():
         lines.append("Every file of the copy, in the order in which grep reads them: its size, whether it is text, its bytes over 127:")
         lines += [f"{len(files[name]):>10}  {kind(files[name]):<25}  {over(files[name]):>9}  {name}"
                   for name in [*(one for one in order if one in files), *sorted(set(files) - set(order))]]
-        (OUT / "messages-quiet.txt").write_text("\n".join(lines) + "\n")
+        (OUT / f"{called}.txt").write_text("\n".join(lines) + "\n")
     finally:
         adb("shell", f"rm -rf {copy} {copy}.errors")
     if found:
         raise Wrong(f"something that somebody wrote, or that was typed, is in the files of myGlass: {[one for one in shown if 'none of the words' not in one]}"
-                    f"{'' if status in (0, 1) else f'; grep ended with {status}'}. See messages-quiet.txt")
+                    f"{'' if status in (0, 1) else f'; grep ended with {status}'}. See {called}.txt")
     witness = "" if status == 1 else f"; grep, a witness, ended with {status} ({errors or 'and said nothing'})"
     if listed:
         witness += f"; grep, a witness, listed {listed}, where none of the words is"
@@ -10317,23 +10328,25 @@ def house_real():
 
 # What house_themes looks at, as sources_themes does; and what it types there besides, where that says something more.
 HOUSE_ON = (("light", "light", None, 1.0, ("veranda", "allarme", "cucina", "ginevra")), ("dark", "dark", None, 1.0, ("cucina", "ginevra")),
-            (PAPER, PAPER, None, 1.0, ("cucina",)), ("light-on-a-dark-photo", "light", "night.png", 1.0, ("cucina", "ginevra")),
-            ("letters-200", "light", "night.png", 2.0, ("veranda", "cucina", "ginevra")))
+            (PAPER, PAPER, None, 1.0, ("cucina",)))
+# And over a dark photo, for house-seen-more: all five in a group took longer than a group is meant to.
+HOUSE_OVER = (("light-on-a-dark-photo", "light", "night.png", 1.0, ("cucina", "ginevra")),
+              ("letters-200", "light", "night.png", 2.0, ("veranda", "cucina", "ginevra")))
 # What is there for what is typed, where that is not the group of the house: who lives there is among the contacts.
 SEEN_FOR = {"ginevra": AT_GYM}
 
 
-def house_themes():
+def house_themes(looks=HOUSE_ON):
     """Pictures, to be looked at: the lamps of a house as soon as they are typed, with the keyboard, on a light, a dark and a
-    white ground, and with the light theme over a dark photo, there with letters twice as large too. The button of the first
-    is in the upper half of the screen, over any keyboard. Then the other things of the house, and the button that wants a
-    second touch."""
+    white ground; or, with HOUSE_OVER, with the light theme over a dark photo, there with letters twice as large too. The
+    button of the first is in the upper half of the screen, over any keyboard. Then the other things of the house, and the
+    button that wants a second touch."""
     # As in the checks of "focus": of the keyboard the emulator of Android 17 would show only a bar.
     adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
     put_photos()
     first, larger, hidden = settings(), "settings put system font_scale {}", []
     try:
-        for name, id, behind, letters, more in HOUSE_ON:
+        for name, id, behind, letters, more in looks:
             if letters > 1:
                 adb("shell", larger.format(letters))
                 time.sleep(3)
@@ -16326,6 +16339,7 @@ REAL_PUT_MORE = "the widgets of the real apps of the last two pages are put on t
 REAL_THINGS_PANED = "the agenda and the calendar are given appointments", lambda: real_things(REAL_PANES)
 REAL_PUT_PANED = "the widgets of the agenda, the calendar and the battery are put on the Home", lambda: real_put(REAL_PANES)
 A_FRIEND = "the friend is installed, and tells Android about its conversations", a_friend
+MESSAGES_ON = "text messages come, the friend writes, and the search looks in both, allowed from the shell", messages_on
 A_PERSON = "somebody is put in the address book, with a number", a_person
 A_HOUSE = "the friend is installed with a house, which is on", a_house
 TO_PLAY = "the friend is installed, to play something", lambda: put_app(FRIEND, "the friend")
@@ -16519,7 +16533,10 @@ STEPS = [
     ("house-real", "the Plancia that is published is known by its signature, and the page says what is with it", house_real),
     ("house-strangers-quiet", "nor after an app that lets nobody in and two that nobody trusts", house_quiet),
     group("house-seen", OPENED, A_HOUSE),
-    ("house-themes", "pictures of the things of a house, light, dark, on white panels and over a dark photo, there with letters twice as large too", house_themes),
+    ("house-themes", "pictures of the things of a house, light, dark and on white panels", house_themes),
+    # Apart, as with it the group took longer than it is meant to (771 s with Android 15, 27 December 2026).
+    group("house-seen-more", OPENED, A_HOUSE),
+    ("house-themes-photo", "and with the light theme over a dark photo, there with letters twice as large too", lambda: house_themes(HOUSE_OVER)),
     # The board of a room and the people of a house, each on its own: they type much, and wait for the house.
     group("house-board", OPENED, A_HOUSE),
     # Here, where there is room: with it the group of the house took longer than a group is meant to.
@@ -16557,13 +16574,17 @@ STEPS = [
     ("sms", "a text message is found by a word of it, once Android's question is answered; a touch opens its conversation, and Go on the keyboard does not", texts_found),
     ("notes", "a message that is in a notification is found, once myGlass is let in on Android's page, and opens where its app has it; what stands for others is no row", notices_found),
     ("messages-once", "a text message that has a notification too has one row, and is among the notifications when the text messages are off", message_once),
+    # The last one: it is about all that was written and typed before it.
+    ("messages-quiet", "nothing of what people wrote is in what myGlass wrote in the log, nor in its files", messages_quiet),
+    # Apart, as all of it would take longer than a group is meant to (905 s with Android 15, 27 December 2026). It begins where
+    # sms and notes left the search, by the short way.
+    group("messages-more", OPENED, A_FRIEND, MESSAGES_ON),
     ("notes-off", "with the notifications turned off Android does not bring them to myGlass, and they are not found; turned on again they are, with no question", notices_off),
     ("messages-gone", "a minute after the search was left for another app, nothing of what people wrote is in the memory of myGlass", messages_gone),
     ("messages-taken-back", "Android takes both back while they are on the screen: their rows go, those of the notifications come back by themselves when it lets myGlass in again, and then it finds the rest, and says what is not allowed any more", messages_taken_back),
     # After all that looks at the screen: if Android's own shade fell for it too, there would be nothing to see any more.
     ("notes-spoiled", "a notification that nobody else can read takes nothing down, and the others are found, also when myGlass starts with it there", notices_spoiled),
-    # The last one: it is about all that was written and typed before it.
-    ("messages-quiet", "nothing of what people wrote is in what myGlass wrote in the log, nor in its files", messages_quiet),
+    ("messages-more-quiet", "nor is anything of that there after the notifications turned off, a minute away, both taken back and one that nobody can read", lambda: messages_quiet("messages-more-quiet")),
     # What plays: the widget that shows it, with the friend that plays.
     group("playing", OPENED, TO_PLAY),
     ("playing-asked", "the widget of what plays asks at once whether it may know that; with Non ora it says what is missing, and after a no on Android's page the question says what can be done", playing_asked),
