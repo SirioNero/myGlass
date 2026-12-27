@@ -171,11 +171,14 @@ private fun EngineBlock(search: Search, sight: Boolean) = Block(stringResource(R
     }
     // With the keyboard up Compose keeps in sight the field alone, right over the keyboard: the line under it would be behind
     // the keyboard, or past the edge of the screen. Once the keyboard stops moving, and each time the line says something else,
-    // both come in sight.
+    // both come in sight. So also once it has gone, after Done: the page moves under them as it goes, and with Android 17 it
+    // left the line past the edge. Only after a hand has been in the field: opened, the page stays where it is.
     val keyboard = WindowInsets.ime
     val density = LocalDensity.current
+    var wrote by remember { mutableStateOf(false) }
     LaunchedEffect(focused, said) {
-        if (focused) snapshotFlow { keyboard.getBottom(density) }.collectLatest {
+        if (focused) wrote = true
+        if (wrote) snapshotFlow { keyboard.getBottom(density) }.collectLatest {
             delay(KEYBOARD_STILL_MS)
             there.bringIntoView()
         }

@@ -177,9 +177,13 @@
   dei due ultimi con il suo controllo del log in fondo. Così quelli con le app vere, che partono solo col loro nome e
   arrivavano a 1148 s (`apps-widgets`) e 1068 (`apps-sizes`): ora `apps-widgets` e `apps-sizes` hanno i widget delle prime due
   pagine, `apps-widgets-more` e `apps-sizes-more` quelli delle ultime due, ognuno sulla sua pagina di sempre (la foto di una
-  pagina è quella di prima), e `apps-glass` solo i tre che guarda, l'agenda, il calendario e la batteria. Ogni gruppo dà
-  qualcosa da mostrare solo alle sue app (`real_things`) e mette sulla Home solo i loro widget (`real_put`): per tutti e
-  diciassette ci volevano da 350 a 450 s prima di qualunque controllo.
+  pagina è quella di prima: le pagine vuote prima delle loro sono tenute come aggiunte da una mano, se no la Home le chiude,
+  `fitted`, e i widget finiscono su un'altra pagina), e `apps-glass` solo i tre che guarda, l'agenda, il calendario e la
+  batteria. Ogni gruppo dà qualcosa da mostrare solo alle sue app (`real_things`) e mette sulla Home solo i loro widget
+  (`real_put`): per tutti e diciassette ci volevano da 350 a 450 s prima di qualunque controllo. Il 27 dicembre, con Android
+  15 e 17: `search` 296 e 395 s, `search-allowed` 486 e 452, `sources-seen` 295 e 316, `messages-seen` 486 e 326,
+  `house-trust` 346 e 365, `house-strangers` 206 e 271, `apps-widgets` 410 e 521, `apps-widgets-more` 580 e 615,
+  `apps-glass` 284 e 326, `apps-sizes` 428 e 476, `apps-sizes-more` 560 e 589: tutti sotto i 12 minuti.
   Le app di musica (corsa del 27 dicembre 2026 su `feature/search-players`, Android 15, lanciati da soli): `players` 7
   (432 s), `players-bad` 6 e mezzo (395 s), `players-seen` 6 (356 s).
   I gruppi sono cinquanta, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
