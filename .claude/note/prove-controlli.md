@@ -489,10 +489,12 @@
   - `space-pin`, lo stesso spazio privato su un telefono che ha un PIN, come quello di chi ne ha uno davvero, in un emulatore
     suo: se il PIN restasse, nessun altro controllo troverebbe più la Home (`locked_by_pin` lo mette e lo toglie, qualunque
     cosa succeda). Con l'elenco in raccolte «Sblocca» fa chiedere il PIN ad Android: il tasto Home porta alla Home, e l'elenco
-    non si riapre da sé; scritto il PIN l'elenco è com'era, in fondo, con l'orologio dello spazio tutto in vista
-    (`space-pin-opened.png`). Il PIN lo scrive un dito sui tasti della tastiera di Android, di cui si sa solo dove comincia:
-    una foto di chi chiede il blocco viene nera. Con `input text`, che sono i tasti di una tastiera attaccata, Android dà il
-    cursore al campo dell'elenco, e la A–Z viene con lui.
+    non si riapre da sé; scritto il PIN l'elenco è com'era, in fondo, con l'orologio dello spazio tutto in vista. Il telefono
+    prima si spegne e si riaccende: la prima volta Android 15 lo chiede su una pagina sua (`ConfirmLockPassword`), che ferma la
+    Home (`space-pin-first.png`); dopo, e con Android 17 sempre, sopra la Home (`space-pin-again.png`). Il PIN lo scrive un
+    dito sui tasti della tastiera di Android, che stanno dove sono le lettere: una foto di chi chiede il blocco viene nera.
+    Con `input text`, che sono i tasti di una tastiera attaccata, Android dà il cursore al campo dell'elenco, e la A–Z viene
+    con lui.
   - `collections`, l'elenco in raccolte (con le app dell'emulatore): `collections-off` (su un telefono nuovo «Raggruppa in
     raccolte» è spento, nel blocco «Elenco delle app», e l'elenco è com'era), `collections-on` (acceso si salva, e con le
     quattro app più aperte l'elenco è in raccolte: «Più usate» per prima con quattro app, Telefono, Messaggi e Contatti in

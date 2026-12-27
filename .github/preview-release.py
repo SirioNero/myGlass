@@ -41,7 +41,7 @@ import urllib.parse
 import urllib.request
 import zipfile
 import zlib
-from contextlib import contextmanager, nullcontext
+from contextlib import contextmanager, nullcontext, suppress
 from pathlib import Path
 
 import apk_guard
@@ -12415,8 +12415,35 @@ def locked_by_pin():
             raise Unseen(f"the PIN does not go away, and the phone stays locked: {' '.join(said.split())[:200]}")
 
 
+def turned_on_again():
+    """The phone goes off and on again, and its PIN is written where it is locked."""
+    global seen
+
+    def started():
+        # On its way it may leave who asks without an answer.
+        with suppress(subprocess.TimeoutExpired):
+            return adb("shell", "getprop", "sys.boot_completed").strip() == "1"
+
+    adb("reboot")
+    time.sleep(25)
+    if not until(started, 240):
+        raise Unseen("the phone was turned off and on again, and did not start")
+    time.sleep(10)
+    adb("root")
+    time.sleep(5)
+    adb("wait-for-device")
+    settle(90)
+    # Here the keys are for the phone, and nothing is behind.
+    adb("shell", f"logcat -G 16M; input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard; sleep 3; input text {PIN}; sleep 1; input keyevent KEYCODE_ENTER")
+    seen = None
+    if not until(lambda: front() == APP, 60):
+        raise Unseen(f"the phone was turned on again and given its PIN, and the Home is not there: in front there is {front()}")
+    settle(60)
+
+
 def lock_asked():
-    """The page of Android that asks for the lock of the phone, in front now, or None."""
+    """The page of Android that asks for the lock of the phone, in front now, or None. ConfirmLockPassword covers the Home, which
+    is stopped; ConfirmDeviceCredentialActivity has the Home behind it, but for its first moment, when it may go on to the other."""
     said = adb("shell", "dumpsys", "activity", "activities")
     found = re.search(r"^ *(?:topResumedActivity=|ResumedActivity: )ActivityRecord\{\S+ u\d+ com\.android\.settings/([\w.]+)", said, re.M)
     return found[1].rpartition(".")[2] if found else None
@@ -12433,6 +12460,7 @@ def ask_for_space():
     tap(SPACE_OPEN)
     if not until(lock_asked, 20):
         raise Unseen(f"with a PIN on the phone, after Sblocca Android asked for nothing: it says {space_said()}, and in front there is {front()}")
+    time.sleep(4)
     return lock_asked()
 
 
@@ -12441,17 +12469,15 @@ def write_pin():
     keyboard that is plugged in, as those of `input text` are: at the first of them Android gives a caret to the first field of
     every window, also of the Home behind, and there the list from A to Z comes with it."""
     adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
+    # No picture shows these keys, as Android gives a black one of who asks for the lock. They are in four rows, as those of the
+    # letters: together as high as 61.8% of how wide the screen is, over the bar that every keyboard has under it. The numbers
+    # are three in a row, whether or not there is something else after them, and at the end of the last row is what takes them.
+    row = lambda number: 2400 - dp(48) - round(1080 * 0.618 * (7 - 2 * number) / 8)
+    keys = [(160 + 320 * ((int(digit) - 1) % 3), row((int(digit) - 1) // 3)) for digit in PIN] + [(1000, row(3))]
     for _ in range(3):
         if not until(writing, 20):
             raise Unseen(f"{lock_asked()} asks for the PIN, and no keyboard came")
         time.sleep(2)
-        top = keyboard_top()
-        if not top:
-            raise Unseen(f"{lock_asked()} asks for the PIN with a keyboard, and Android does not say where it begins")
-        # Its numbers are in rows of three, whether or not there is something else after them, in four rows; and at the end of the
-        # last one there is what takes the PIN. No picture shows it: Android gives a black one of who asks for the lock.
-        row = lambda number: top + dp(206) * (2 * number + 1) // 8
-        keys = [(160 + 320 * ((int(digit) - 1) % 3), row((int(digit) - 1) // 3)) for digit in PIN] + [(1000, row(3))]
         adb("shell", "; sleep 0.5; ".join(f"input tap {x} {y}" for x, y in keys))
         if until(lambda: not lock_asked(), 15):
             return until(lambda: space_said()[:2] == (False, "RUNNING_UNLOCKED"), 60)
@@ -12461,31 +12487,35 @@ def write_pin():
 def space_pin():
     """On a phone with a lock, as that of whoever has a private space, Sblocca has Android ask for it. Once the PIN is written
     the list is there as it was, at its end, and the space is open in it with all of its clock in sight. Who goes Home instead
-    has the Home, and no list that opens by itself. With the collections, for a list that is longer than the screen."""
+    has the Home, and no list that opens by itself. With the collections, for a list that is longer than the screen. Both the
+    first time after the phone was turned on, when Android 15 asks with a page of its own, which stops the Home, and after."""
     global seen
-    first = settings()
+    first, pages = settings(), []
     there = lambda: find("Cerca") and not find(FIELD)
     start_with({**first, "collections": True})
     try:
         with locked_by_pin():
-            page = ask_for_space()
+            turned_on_again()
+            pages.append(ask_for_space())
             touch("keyevent", "KEYCODE_HOME")
             if not on_screen(there, 20):
-                raise Wrong(f"with {page} asking for the PIN, the Home button did not bring the Home. On the screen: {words()}")
+                raise Wrong(f"with {pages[-1]} asking for the PIN, the Home button did not bring the Home. On the screen: {words()}")
             time.sleep(6)
             seen = None
             if not there():
-                raise Wrong(f"with {page} asking for the PIN, the Home button brought the Home, and then the list opened by itself. On the screen: {words()}")
-            page = ask_for_space()
-            if not write_pin():
-                raise Unseen(f"the PIN was written for {page}, and the space did not open: Android says {space_said()}, and in front there is {front()}")
-            shown = on_screen(space_in_sight, 20)
-            picture("space-pin-opened")
-            if not shown:
-                raise Wrong(f"after the PIN, asked by {page}, the list is not open at its end with the clock of the space whole in its glass. On the screen: {words()}")
+                raise Wrong(f"with {pages[-1]} asking for the PIN, the Home button brought the Home, and then the list opened by itself. On the screen: {words()}")
+            for name in "space-pin-first", "space-pin-again":
+                pages.append(ask_for_space())
+                if not write_pin():
+                    raise Unseen(f"the PIN was written for {pages[-1]}, and the space did not open: Android says {space_said()}, and in front there is {front()}")
+                shown = on_screen(space_in_sight, 30)
+                picture(name)
+                if not shown:
+                    raise Wrong(f"after the PIN, asked by {pages[-1]}, the list is not open at its end with the clock of the space whole in its glass. On the screen: {words()}")
     finally:
         start_with(first)
-    return f"Asked by {page}, the Home button brought the Home, and the PIN the list, with the space open at its end"
+    return (f"The phone just turned on, Android asked with {pages[0]}: the Home button brought the Home, and the PIN the list, with the space open "
+            f"at its end; and so it did again, with {pages[-1]}")
 
 
 def space_kept():
