@@ -1,0 +1,11 @@
+web
+     89 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     18 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     39 s  web-quiet
+     17 s  web-results
+     36 s  web-letter
+     16 s  web-offline
+     94 s  web-engine
+      4 s  the logs, at the end
+    251 s  all of web: 949 s before the 1200 s after which no other check starts

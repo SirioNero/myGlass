@@ -1,0 +1,91 @@
+search
+     75 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     18 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     35 s  search-typo
+     39 s  search-page
+     41 s  search-sum
+     29 s  search-web
+     36 s  search-downloads
+     32 s  search-download-icon
+     24 s  search-download-letter
+     30 s  search-download-icon-dense
+     58 s  search-top
+     92 s  search-people
+    182 s  search-files
+     60 s  search-options
+     50 s  search-taken-back
+     31 s  search-most
+      6 s  the logs, at the end
+    789 s  all of search: 411 s before the 1200 s after which no other check starts, and more than the 720 s that a group is meant to take
+
+web
+     89 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     18 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     39 s  web-quiet
+     17 s  web-results
+     36 s  web-letter
+     16 s  web-offline
+     94 s  web-engine
+      4 s  the logs, at the end
+    251 s  all of web: 949 s before the 1200 s after which no other check starts
+
+house
+     71 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     13 s  before its checks, myGlass is started for the first time, and Aspetto closed
+    197 s  house-on
+    327 s  house-act
+     34 s  house-over
+     66 s  house-hand
+      4 s  house-quiet
+      5 s  the logs, at the end
+    671 s  all of house: 529 s before the 1200 s after which no other check starts
+
+house-trust
+     83 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     14 s  before its checks, myGlass is started for the first time, and Aspetto closed
+      2 s  before its checks, the friend is installed with a house, which is on
+    185 s  house-copy
+    251 s  house-fails
+     83 s  house-refuses
+     91 s  house-strangers
+     54 s  house-real
+      4 s  house-trust-quiet
+      6 s  the logs, at the end
+    714 s  all of house-trust: 486 s before the 1200 s after which no other check starts
+
+house-seen
+     74 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     19 s  before its checks, myGlass is started for the first time, and Aspetto closed
+      2 s  before its checks, the friend is installed with a house, which is on
+    642 s  house-themes
+      5 s  the logs, at the end
+    694 s  all of house-seen: 506 s before the 1200 s after which no other check starts
+
+house-board
+     78 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     18 s  before its checks, myGlass is started for the first time, and Aspetto closed
+      2 s  before its checks, the friend is installed with a house, which is on
+    149 s  house-rooms
+    137 s  house-board
+      4 s  house-board-quiet
+      4 s  the logs, at the end
+    341 s  all of house-board: 859 s before the 1200 s after which no other check starts
+
+house-people
+     64 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     11 s  before its checks, myGlass is started for the first time, and Aspetto closed
+      2 s  before its checks, the friend is installed with a house, which is on
+    146 s  house-people
+     63 s  house-before
+      3 s  house-people-quiet
+      2 s  the logs, at the end
+    252 s  all of house-people: 948 s before the 1200 s after which no other check starts
+
+   1627 s  the whole run, from the start of the build to the publishing of this
