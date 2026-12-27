@@ -1,0 +1,71 @@
+start
+     84 s  before this script: the emulator made and started
+     25 s  install
+     56 s  first-run
+     27 s  welcome-panes
+     56 s  first-run-home
+     82 s  first-run-ask
+    115 s  search-themes
+     28 s  added-widget
+     25 s  added-icon
+    145 s  chosen-later
+      6 s  the logs, at the end
+    565 s  all of start: 635 s before the 1200 s after which no other check starts
+
+home
+     96 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     43 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     26 s  own-entry
+     25 s  own-entry-home
+     16 s  theme-light
+     13 s  theme-dark
+     14 s  theme-monokai
+     23 s  widget-ready
+     22 s  widget-made
+     20 s  restart
+     26 s  update
+     29 s  widget-edge
+     40 s  theme-import
+     37 s  theme-delete
+     36 s  licenses
+     47 s  measures
+     46 s  menu-moves
+     81 s  widget-bare
+     45 s  widget-glass
+     47 s  widget-ground
+     12 s  the logs, at the end
+    673 s  all of home: 527 s before the 1200 s after which no other check starts
+
+guests
+     68 s  before this script: the emulator made and started
+     46 s  before its checks, the release installs
+     13 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     50 s  host-add
+     45 s  host-glass
+     26 s  host-restart
+     39 s  host-resize
+      9 s  host-hold
+     25 s  host-gone
+     37 s  host-touch
+     20 s  host-twice
+    113 s  host-scroll
+     47 s  apps-open
+      5 s  the logs, at the end
+    476 s  all of guests: 724 s before the 1200 s after which no other check starts
+
+look
+     91 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     42 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     26 s  before its checks, a widget of another app is put on the Home
+     35 s  look-shape
+     83 s  look-wallpaper
+     69 s  look-search
+     29 s  look-grid
+    170 s  look-copy
+     76 s  look-moved
+      8 s  the logs, at the end
+    562 s  all of look: 638 s before the 1200 s after which no other check starts
+
+   1359 s  the whole run, from the start of the build to the publishing of this
