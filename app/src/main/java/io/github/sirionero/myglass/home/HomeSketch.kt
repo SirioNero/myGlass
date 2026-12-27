@@ -25,11 +25,14 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.toRect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -110,6 +113,13 @@ internal val PICTURE_WIDE = 42.dp
 /** From so wide on the screen a drawing of the Home has the names of the apps and the word of the search written, and not as lines. */
 private val WIDE = 180.dp
 
+/**
+ * How round the round rectangle is that holds the outline of a phone ([Squircle]) the closest, against the radius of that
+ * outline. What lies on a drawing that has such corners stays in it: the shadow of the dock reaches them. The graphics
+ * card works a round rectangle out as it draws, where the outline itself would be a picture again.
+ */
+internal const val HOLDS = 0.79f
+
 /** On the button of the search, as on the Home: its ends, the lens or the room of a dot for each page, and what is between that and the word. */
 private const val PILL_HIGH = 34f
 private const val PILL_END = 16f
@@ -158,7 +168,7 @@ fun rememberSmall(settings: Settings, screen: DpSize, width: Dp, look: GlassThem
  * and the word of the search are written, as small as the rest, and the icons are asked larger.
  *
  * @param framed it has the corners and the edge of a phone; one that isn't has them from who shows it, which may change them
- * @param round where it isn't [framed], how round the corners of its wallpaper are, in pixels: read as it is drawn. Who shows
+ * @param corners where it isn't [framed], how round the corners of its wallpaper are, in pixels: read as it is drawn. Who shows
  *   it then needs no cut of that shape, which on the graphics card is a picture of the cut, made again for each frame: three
  *   large ones were up to 15 MB more there (the welcome, run 52170758665). Its other things are far from the corners
  * @param whole said once there is all of it to see: the wallpaper and the icons
@@ -173,7 +183,7 @@ fun HomeSketch(
     iconSize: () -> Float,
     modifier: Modifier = Modifier,
     framed: Boolean = true,
-    round: () -> Float = { 0f },
+    corners: () -> Float = { 0f },
     whole: () -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -236,10 +246,12 @@ fun HomeSketch(
             val measurer = rememberTextMeasurer(cacheSize = 96)
             Canvas(Modifier.size(small.screen)) {
                 val back = small.backdrop ?: return@Canvas
-                val corners = round()
-                if (corners > 0f) {
+                val curve = corners()
+                if (curve > 0f) {
                     // Its shader lays the wallpaper over all of the drawing, as the glass reads it.
-                    drawOutline(Squircle(corners.toDp()).createOutline(size, layoutDirection, this), ShaderBrush(back.sharpShader))
+                    drawOutline(Squircle(curve.toDp()).createOutline(size, layoutDirection, this), ShaderBrush(back.sharpShader))
+                    drawContext.canvas.save()
+                    drawContext.canvas.clipPath(Path().apply { addRoundRect(RoundRect(size.toRect(), CornerRadius(curve * HOLDS))) })
                 } else {
                     drawImage(back.sharp.asImageBitmap(), dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()))
                 }
@@ -389,6 +401,7 @@ fun HomeSketch(
                 docked.forEachIndexed { index, tile ->
                     thing(tile, Offset(left + gap * (index + 1) + wide * index, fit.dockTop.dp.toPx()), Size(wide, fit.dockH.dp.toPx()), dockNames, lies.ink, docked = true)
                 }
+                if (curve > 0f) drawContext.canvas.restore()
             }
         }
     }

@@ -470,7 +470,7 @@ private fun WelcomeCard(
     val layer = rememberGraphicsLayer()
     SideEffect { leaving.drawn[index] = layer }
     val round = at.round.dp
-    val corners = with(LocalDensity.current) { round.toPx() }
+    val rounding = with(LocalDensity.current) { round.toPx() }
     Box(
         Modifier
             .size(at.wide.dp, at.high.dp)
@@ -508,7 +508,7 @@ private fun WelcomeCard(
                     { settings.iconSize },
                     Modifier.clearAndSetSemantics { },
                     framed = false,
-                    round = { if (leaving.card == index) 0f else corners },
+                    corners = { if (leaving.card == index) 0f else rounding },
                 ) { drawnWhole = true }
             }
         }
