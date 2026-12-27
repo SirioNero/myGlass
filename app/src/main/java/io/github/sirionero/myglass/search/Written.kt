@@ -1,0 +1,1595 @@
+package io.github.sirionero.myglass.search
+
+import java.text.Normalizer
+import java.time.DayOfWeek
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.YearMonth
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.time.ZonedDateTime
+import java.time.chrono.IsoChronology
+import java.time.format.DateTimeFormatterBuilder
+import java.time.format.FormatStyle
+import java.time.temporal.ChronoUnit
+import java.time.temporal.TemporalAdjusters
+import java.util.EnumSet
+import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
+
+/*
+ * The day and the hour written in words in what is typed in the search, for a new event: «dentista martedì alle 15», «cena sabato
+ * 20:30», «12 gennaio ferie», «riunione domani dalle 9 alle 10», in Italian and in English together, whatever the language of the
+ * phone. What is left once they are taken away is the title. Pure, with tests (WrittenTest, WrittenPhrasesTest): it runs at every
+ * letter, and goes through what is typed once, a word at a time, with no expression that could go back over it.
+ *
+ * What is typed goes nowhere from here. The page of a new event in the calendar of the phone gets it ([extras]) only with a touch on
+ * the row that says so, and the person looks at it there before saving it: where the words are not enough this says the most
+ * common thing, but where an event may not be meant at all it says nothing. The rules are in .claude/note/ricerca-scrivere.md.
+ */
+
+/**
+ * An event written in what is typed: its [title], what is left of the words once the day and the hour are taken away, with its
+ * capitals and its accents; and when, on the clock of the phone. One with no [begin] is all day, from its [first] day to its [last].
+ * One with a [begin] has an [end] where that is written («dalle 9 alle 10»), on its [last] day, which is the next one where it goes
+ * on after midnight; where how long it lasts is written instead («per due ore»), [lasts] says it, and the end is so long after the
+ * begin even where the clock jumps. Of one that repeats, [every] says how often.
+ */
+data class Written(
+    val title: String,
+    val first: LocalDate,
+    val last: LocalDate = first,
+    val begin: LocalTime? = null,
+    val end: LocalTime? = null,
+    val lasts: Duration? = null,
+    val every: Repeat? = null,
+) {
+    val allDay: Boolean get() = begin == null
+}
+
+/** How often one repeats: every so many ([times]) days, weeks, months or years ([unit]); of the weeks, on these [days] where they are said. */
+data class Repeat(val unit: ChronoUnit, val times: Int = 1, val days: Set<DayOfWeek> = emptySet()) {
+    /** As a calendar writes it (`RRULE`, RFC 5545): «FREQ=WEEKLY;BYDAY=MO,TH». */
+    val rule: String
+        get() = buildString {
+            append("FREQ=").append(
+                when (unit) {
+                    ChronoUnit.DAYS -> "DAILY"
+                    ChronoUnit.WEEKS -> "WEEKLY"
+                    ChronoUnit.MONTHS -> "MONTHLY"
+                    else -> "YEARLY"
+                },
+            )
+            if (times > 1) append(";INTERVAL=").append(times)
+            if (days.isNotEmpty()) append(";BYDAY=").append(days.sorted().joinToString(",") { it.name.take(2) })
+        }
+}
+
+/** The names that the page of a new event reads, as Android writes them in `CalendarContract`: `Events.TITLE`, `EXTRA_EVENT_BEGIN_TIME`… */
+internal const val EVENT_TITLE = "title"
+internal const val EVENT_BEGIN = "beginTime"
+internal const val EVENT_END = "endTime"
+internal const val EVENT_ALL_DAY = "allDay"
+internal const val EVENT_RULE = "rrule"
+
+/** The longest text that is read for an event: a longer one was pasted, and is not one. */
+const val LONGEST_WRITTEN = 200
+
+/**
+ * The event written in [typed], at [now] on the clock of the phone ([zone]); null where there is none. [locale] says only in which
+ * order a day and a month are written in numbers («12/1»): in that of its country. The words are those of Italian and of English
+ * together, whatever the language, with or without accents and capitals. A text longer than [longest] is not read.
+ */
+fun writtenIn(typed: String, now: Long, zone: ZoneId, locale: Locale, longest: Int = LONGEST_WRITTEN): Written? {
+    if (typed.length > longest) return null
+    val tokens = tokens(typed)
+    if (tokens.isEmpty()) return null
+    val reading = Reading(tokens, monthFirst(locale))
+    val heard = reading.heard() ?: return null
+    if (heard.clash || !heard.strong) return null
+    val title = title(typed, tokens, reading.taken) ?: return null
+    return heard.at(title, Instant.ofEpochMilli(now).atZone(zone), zone)
+}
+
+/**
+ * What the page of a new event in the calendar of the phone is given (`Intent.ACTION_INSERT` on `CalendarContract.Events`), by the
+ * names that Android reads: the title; whether it is all day; the begin and the end in milliseconds, on the clock of the phone
+ * ([zone]), and of one all day the midnights in UTC of its first day and of the day after its last one, as Android has them; how it
+ * repeats (`RRULE`). An end that is not written is not given: the calendar puts its own.
+ */
+fun Written.extras(zone: ZoneId): Map<String, Any> {
+    val extras = LinkedHashMap<String, Any>()
+    extras[EVENT_TITLE] = title
+    extras[EVENT_ALL_DAY] = allDay
+    extras[EVENT_BEGIN] = begins(zone)
+    ends(zone)?.let { extras[EVENT_END] = it }
+    every?.let { extras[EVENT_RULE] = it.rule }
+    return extras
+}
+
+/** When it begins, in milliseconds: of one all day, the midnight in UTC that begins its first day. */
+fun Written.begins(zone: ZoneId): Long =
+    begin?.let { ZonedDateTime.of(first, it, zone).toInstant().toEpochMilli() } ?: first.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+
+/** When it is over, in milliseconds, where that is written: of one all day, the midnight in UTC after its last day. */
+fun Written.ends(zone: ZoneId): Long? {
+    val begin = begin ?: return last.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+    val from = ZonedDateTime.of(first, begin, zone)
+    lasts?.let { return from.plus(it).toInstant().toEpochMilli() }
+    val at = ZonedDateTime.of(last, end ?: return null, zone)
+    // Where the clock goes back an hour, the end is the second time of that hour if the first is not after the begin.
+    return listOf(at, at.withLaterOffsetAtOverlap()).map { it.toInstant().toEpochMilli() }.firstOrNull { it > from.toInstant().toEpochMilli() }
+}
+
+private val MONTH_FIRST = ConcurrentHashMap<Locale, Boolean>()
+
+/**
+ * Whether the country of [locale] writes the month before the day in a date of numbers, as the United States do: there «12/1» is the
+ * first of December. It is the order of its short dates, as Java has them.
+ */
+internal fun monthFirst(locale: Locale): Boolean = MONTH_FIRST.getOrPut(locale) {
+    val pattern = runCatching { DateTimeFormatterBuilder.getLocalizedDateTimePattern(FormatStyle.SHORT, null, IsoChronology.INSTANCE, locale) }.getOrDefault("d/M/y")
+    pattern.indexOf('M') in 0 until pattern.indexOf('d')
+}
+
+// The words.
+
+private enum class Unit { Minute, Hour, Day, Week, Month, Year }
+
+/** A part of the day: what it says of an hour that can be read two ways, and the hour of one that says no other. */
+private enum class Part { Morning, Afternoon, Evening, Night }
+
+/** The numbers written as words, in Italian and in English: «alle tre», «tra due giorni», «for two hours». */
+private val NUMBER_WORDS: Map<String, Int> = HashMap<String, Int>().apply {
+    "un uno una".split(' ').forEach { put(it, 1) }
+    ("due tre quattro cinque sei sette otto nove dieci undici dodici tredici quattordici quindici sedici diciassette diciotto " +
+        "diciannove venti ventuno ventidue ventitre ventiquattro").split(' ').forEachIndexed { i, word -> put(word, i + 2) }
+    ("one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen " +
+        "twenty").split(' ').forEachIndexed { i, word -> put(word, i + 1) }
+    mapOf("venticinque" to 25, "trenta" to 30, "trentacinque" to 35, "quaranta" to 40, "quarantacinque" to 45, "cinquanta" to 50, "cinquantacinque" to 55)
+        .forEach { (word, n) -> put(word, n) }
+    put("thirty", 30)
+    put("forty", 40)
+    put("fifty", 50)
+}
+
+/** The minutes that are written as words after an hour: «e dieci», «e venticinque», «at three thirty». */
+private val MINUTE_WORDS = setOf(
+    "cinque", "dieci", "quindici", "venti", "venticinque", "trenta", "trentacinque", "quaranta", "quarantacinque", "cinquanta",
+    "cinquantacinque", "five", "ten", "fifteen", "twenty", "thirty", "forty", "fifty",
+)
+
+/** The tens of English, that a unit can follow: «twenty-five», «forty five». */
+private val TENS = setOf("twenty", "thirty", "forty", "fifty")
+private val ONE = setOf("un", "uno", "una", "a", "an", "one")
+
+private val UNITS_IT = mapOf(
+    "minuto" to Unit.Minute, "minuti" to Unit.Minute, "min" to Unit.Minute, "ora" to Unit.Hour, "ore" to Unit.Hour, "h" to Unit.Hour,
+    "giorno" to Unit.Day, "giorni" to Unit.Day, "gg" to Unit.Day, "settimana" to Unit.Week, "settimane" to Unit.Week,
+    "mese" to Unit.Month, "mesi" to Unit.Month, "anno" to Unit.Year, "anni" to Unit.Year,
+)
+private val UNITS_EN = mapOf(
+    "minute" to Unit.Minute, "minutes" to Unit.Minute, "min" to Unit.Minute, "mins" to Unit.Minute, "hour" to Unit.Hour,
+    "hours" to Unit.Hour, "hr" to Unit.Hour, "hrs" to Unit.Hour, "h" to Unit.Hour, "day" to Unit.Day, "days" to Unit.Day,
+    "week" to Unit.Week, "weeks" to Unit.Week, "month" to Unit.Month, "months" to Unit.Month, "year" to Unit.Year, "years" to Unit.Year,
+)
+
+private val PARTS = mapOf(
+    "mattina" to Part.Morning, "mattino" to Part.Morning, "mattinata" to Part.Morning, "morning" to Part.Morning,
+    "pomeriggio" to Part.Afternoon, "afternoon" to Part.Afternoon, "sera" to Part.Evening, "serata" to Part.Evening,
+    "evening" to Part.Evening, "notte" to Part.Night, "nottata" to Part.Night, "night" to Part.Night,
+)
+
+/** The words that say a day and a part of it together. */
+private val DAY_PARTS = mapOf(
+    "stasera" to (0 to Part.Evening), "stamattina" to (0 to Part.Morning), "stamani" to (0 to Part.Morning),
+    "stamane" to (0 to Part.Morning), "stanotte" to (0 to Part.Night), "domattina" to (1 to Part.Morning), "tonight" to (0 to Part.Evening),
+)
+
+private val MONTHS: Map<String, Int> = HashMap<String, Int>().apply {
+    "gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre".split(' ').forEachIndexed { i, m -> put(m, i + 1) }
+    "january february march april may june july august september october november december".split(' ').forEachIndexed { i, m -> put(m, i + 1) }
+}
+
+/** The months cut short, after a day: «12 gen», «3 sett.», «12 Jan». */
+private val SHORT_MONTHS = mapOf(
+    "gen" to 1, "feb" to 2, "mar" to 3, "apr" to 4, "mag" to 5, "giu" to 6, "lug" to 7, "ago" to 8, "set" to 9, "sett" to 9, "ott" to 10,
+    "nov" to 11, "dic" to 12, "jan" to 1, "jun" to 6, "jul" to 7, "aug" to 8, "sep" to 9, "sept" to 9, "oct" to 10, "dec" to 12,
+)
+
+/** The months that come before the day, as in English: «January 12», «Jan 12th». Of Italian, «Marzo 12» is not a date. */
+private val MONTHS_BEFORE: Map<String, Int> =
+    "january february march april may june july august september october november december".split(' ').withIndex().associate { (i, m) -> m to i + 1 } +
+        mapOf("jan" to 1, "feb" to 2, "mar" to 3, "apr" to 4, "jun" to 6, "jul" to 7, "aug" to 8, "sep" to 9, "sept" to 9, "oct" to 10, "nov" to 11, "dec" to 12)
+
+/** The days of the week in more than one, that say how one repeats: «tutte le domeniche», «on Mondays». */
+private val PLURAL_WEEKDAYS = mapOf(
+    "mondays" to DayOfWeek.MONDAY, "tuesdays" to DayOfWeek.TUESDAY, "wednesdays" to DayOfWeek.WEDNESDAY, "thursdays" to DayOfWeek.THURSDAY,
+    "fridays" to DayOfWeek.FRIDAY, "saturdays" to DayOfWeek.SATURDAY, "sundays" to DayOfWeek.SUNDAY, "sabati" to DayOfWeek.SATURDAY,
+    "domeniche" to DayOfWeek.SUNDAY,
+)
+
+private val NOON = setOf("mezzogiorno", "mezzodi", "noon", "midday")
+private val MIDNIGHT = setOf("mezzanotte", "midnight")
+private val HOUR_WORDS = setOf("ore", "h")
+private val ARTICLES = setOf("il", "l", "lo", "the")
+private val DAY_LEADS = setOf("di", "del", "dell", "per", "entro", "on", "by", "for")
+private val NEXT = setOf("prossimo", "prossima", "next")
+private val THIS = setOf("questo", "questa", "this")
+private val WEEK_WORDS = setOf("settimana", "week")
+
+/** What makes a day of the week a kind of day, and not one: «una domenica», «a Sunday». */
+private val INDEFINITE = setOf("un", "uno", "una", "a", "an", "some", "qualche", "any", "qualsiasi", "qualunque")
+private val OF_WORDS = setOf("di", "del", "della", "dello", "dei", "delle", "degli", "dell", "of")
+private val OF = setOf("di", "of")
+private val ORDINALS = setOf("st", "nd", "rd", "th")
+private val DEGREES = setOf("°", "º")
+private val FROM_DAY = setOf("dal", "dall", "da", "from")
+private val TO_DAY = setOf("al", "all", "a", "to", "till", "until", "through", "thru")
+private val TO_TIME = setOf("alle", "all", "a", "to", "till", "until", "til")
+private val UNTIL = setOf("until", "till", "til")
+private val AND = setOf("e", "and")
+private val LE = setOf("le", "l")
+private val DASHES = setOf("-", "–", "—")
+private val EVERY = setOf("ogni", "every", "each")
+private val ALL_THE = setOf("i", "gli", "le")
+private val OTHER = setOf("other", "altro", "altra")
+private val LIST_AND = setOf("e", "ed", "and")
+private val HALF = setOf("mezza", "mezzo")
+private val PART_LEADS = setOf("di", "del", "della", "dell", "in", "nel", "nella", "at")
+private val ALONE_PART_LEADS = setOf("di", "la", "in", "nel", "nella", "at")
+
+/** What can come right after the digits of an hour or of a day: «3pm», «12th», «1h». */
+private val SUFFIXES = setOf("am", "pm", "st", "nd", "rd", "th", "h", "min")
+private val MONEY = setOf("€", "$", "£", "¥", "₹", "¢")
+private val MATH = setOf("×", "*", "+", "=", "^", "÷", "%", "‰", "#")
+
+/** What a number that is not an hour nor a day is followed by: «15 euro», «3 persone», «2 kg», «15 minuti». */
+private val UNIT_WORDS = (
+    "euro eur euros dollari dollaro dollars dollar usd sterline pounds gbp chf franchi " +
+        "kg g gr grammi etti hg mg l lt litri litro ml cl dl km m cm mm metri metro miglia miles mi ft piedi pollici inches " +
+        "gb mb tb kb persone persona people person pezzi pezzo pz pcs volte times x posti seats percento percent cento gradi degrees " +
+        "kcal cal calorie calories punti points giri rpm secondi seconds sec minuti minuto minutes ore hours giorni days settimane " +
+        "weeks mesi months anni years anno year"
+    ).split(' ').toHashSet()
+
+/** The words that alone don't make a title, in Italian and in English. */
+private val LITTLE = (
+    "a an and at by for from in of on or the to with il lo la i gli le l un uno una di da del dello della dei degli delle dal " +
+        "dallo dalla dai dagli dalle dall al allo alla ai agli alle all e ed o per con su sul sulla tra fra nel nello nella nei " +
+        "negli nelle dell ne"
+    ).split(' ').toHashSet()
+
+/** The words of the search for the events: «impegni domani» looks for them, and writes none. */
+private val SEARCH_WORDS = setOf(
+    "impegni", "impegno", "appuntamenti", "appuntamento", "agenda", "calendario", "events", "event", "appointments", "appointment", "calendar",
+)
+
+/**
+ * Names that have a day or an hour in them, and are not when anything is: songs, holidays. Their words are left as they are, so «Ruby
+ * Tuesday» is no event, and «Ruby Tuesday domani» is one called so.
+ */
+private val NAMES: Map<String, List<List<String>>> = listOf(
+    "ruby tuesday", "manic monday", "blue monday", "black friday", "cyber monday", "good friday", "fat tuesday", "super tuesday",
+    "giving tuesday", "saturday night fever", "saturday night live", "friday night lights", "friday i m in love", "sunday bloody sunday",
+    "lazy sunday", "martedi grasso", "giovedi grasso", "venerdi santo", "giovedi santo", "sabato santo", "domenica bestiale",
+    "domani e un altro giorno", "tomorrow never dies", "tomorrow never knows", "stasera mi butto", "h 24", "24/7", "7/7",
+).map { it.split(' ') }.groupBy { it[0] }
+
+// The pieces of what is typed.
+
+private enum class Kind { Word, Number, Sign }
+
+/**
+ * A piece of what is typed, from [from] to [to]: a word, as it is compared ([plain]: without accents and capitals); a number with the
+ * signs between its digits («15:30», «12/1/2027»); or a sign. [spaced] where something keeps it apart from the one before it: a space,
+ * an apostrophe, or the start.
+ */
+private class Token(val from: Int, val to: Int, val kind: Kind, val plain: String, val spaced: Boolean) {
+    /** Of a number, its groups of digits and the signs between them: «15:30» is 15 and 30, and «:». */
+    val groups: List<String> = if (kind == Kind.Number) plain.split(':', '.', '/', '-', ',') else emptyList()
+    val signs: String = if (kind == Kind.Number) plain.filter { it !in '0'..'9' } else ""
+
+    /** Of a number of no more than four digits and nothing else, its value. */
+    val value: Int? = if (kind == Kind.Number && signs.isEmpty() && plain.length <= 4) plain.toInt() else null
+}
+
+private const val NUMBER_SIGNS = ":./-,"
+
+/** What is typed, cut into its pieces: once from its start to its end. */
+private fun tokens(text: String): List<Token> {
+    val out = ArrayList<Token>()
+    var i = 0
+    var spaced = true
+    while (i < text.length) {
+        val c = text.codePointAt(i)
+        val size = Character.charCount(c)
+        when {
+            isGap(c) || isApostrophe(c) -> {
+                spaced = true
+                i += size
+            }
+            c in '0'.code..'9'.code -> {
+                val start = i
+                i++
+                while (i < text.length) {
+                    val d = text[i]
+                    if (d in '0'..'9' || (d in NUMBER_SIGNS && i + 1 < text.length && text[i + 1] in '0'..'9')) i++ else break
+                }
+                out += Token(start, i, Kind.Number, text.substring(start, i), spaced)
+                spaced = false
+            }
+            Character.isLetter(c) || (Character.isDigit(c) && c >= 128) -> {
+                val start = i
+                i += size
+                while (i < text.length) {
+                    val d = text.codePointAt(i)
+                    if (!(Character.isLetter(d) || isMark(d) || (Character.isDigit(d) && d >= 128))) break
+                    i += Character.charCount(d)
+                }
+                out += Token(start, i, Kind.Word, plainWord(text.substring(start, i)), spaced)
+                spaced = false
+            }
+            else -> {
+                val start = i
+                i += size
+                // The marks that go with a sign stay with it: an emoji and its variation.
+                while (i < text.length && isMark(text.codePointAt(i))) i += Character.charCount(text.codePointAt(i))
+                out += Token(start, i, Kind.Sign, text.substring(start, i), spaced)
+                spaced = false
+            }
+        }
+    }
+    return out
+}
+
+private fun isGap(c: Int): Boolean = Character.isWhitespace(c) || Character.isSpaceChar(c) || Character.getType(c) == Character.FORMAT.toInt()
+
+private fun isApostrophe(c: Int): Boolean = c == '\''.code || c == 0x2019 || c == 0x2018 || c == 0x02BC || c == '`'.code || c == 0x00B4
+
+private fun isMark(c: Int): Boolean = when (Character.getType(c)) {
+    Character.NON_SPACING_MARK.toInt(), Character.COMBINING_SPACING_MARK.toInt(), Character.ENCLOSING_MARK.toInt() -> true
+    else -> false
+}
+
+private fun plainWord(word: String): String {
+    val bare = if (word.all { it.code < 128 }) word else Normalizer.normalize(word, Normalizer.Form.NFD).filter { !isMark(it.code) }
+    return bare.lowercase(Locale.ROOT)
+}
+
+// What the words say.
+
+/** A day as it is said. */
+private sealed interface Day {
+    /** So many [days] after today: «oggi» is 0, «domani» 1, «tra tre giorni» 3. */
+    data class After(val days: Int) : Day
+
+    /** So many [months] after today: «tra un mese». */
+    data class AfterMonths(val months: Int) : Day
+
+    /** The next [day] of the week, today too; but after today where it is the [next] one, or of the week after this one ([nextWeek]). */
+    data class Weekday(val day: DayOfWeek, val next: Boolean = false, val nextWeek: Boolean = false) : Day
+
+    /** A [day] of a [month] of a [year], where they are said, and on a day of the week ([weekday]) where that is said too: «lunedì 12». */
+    data class OfMonth(val day: Int, val month: Int? = null, val year: Int? = null, val weekday: DayOfWeek? = null) : Day
+}
+
+/**
+ * An hour as it is written: [h] and [m] on a clock of 24 hours where it is [sure]; else [h] from 1 to 12, that can be of the morning or
+ * of the evening, and [m] the minutes after it (before it where they are less than none: «alle 7 meno un quarto»). [part] is the part
+ * of the day written beside it, [pm] the half of the day that «am» and «pm» said, and [midnight] the end of the day it is on.
+ */
+private data class Clock(val h: Int, val m: Int = 0, val sure: Boolean = false, val part: Part? = null, val pm: Boolean? = null, val midnight: Boolean = false)
+
+private sealed interface Bit
+private class OnDay(val day: Day, val part: Part? = null) : Bit
+private class AtTime(val clock: Clock) : Bit
+private class Hours(val begin: Clock, val end: Clock) : Bit
+private class Until(val clock: Clock) : Bit
+private class Days(val first: Day, val last: Day) : Bit
+private class Lasting(val minutes: Long = 0, val days: Int = 0) : Bit
+private class Later(val minutes: Long) : Bit
+private class Again(val repeat: Repeat) : Bit
+private class InPart(val part: Part) : Bit
+private object AllDay : Bit
+
+/** What some words say ([bits]), and the first word after them. Where they are not [strong] they are not enough by themselves. */
+private class Hit(val to: Int, val bits: List<Bit>, val strong: Boolean = true) {
+    constructor(to: Int, bit: Bit, strong: Boolean = true) : this(to, listOf(bit), strong)
+}
+
+/** Something read, and the first word after it; [formed] where it says by itself that it is an hour («15:30», «3pm»). */
+private class Read<T>(val value: T, val next: Int, val formed: Boolean = true)
+
+/** A day read, and the first word after it; [bare] where it is only a number, which only between two days is one («dal 3 al 10»). */
+private class DayRead(val day: Day, val next: Int, val bare: Boolean = false)
+
+/** Everything that the words said of when. */
+private class Heard {
+    val days = ArrayList<Day>(2)
+    var last: Day? = null
+    var begin: Clock? = null
+    var end: Clock? = null
+    var lasts: Long? = null
+    var lastsDays: Int? = null
+    var later: Long? = null
+    var part: Part? = null
+    var every: Repeat? = null
+    var allDay = false
+    var strong = false
+
+    /** Two things that can't both be: two hours, two parts of the day, two ways of repeating. */
+    var clash = false
+
+    fun add(hit: Hit) {
+        if (hit.strong) strong = true
+        for (bit in hit.bits) when (bit) {
+            is OnDay -> {
+                days += bit.day
+                bit.part?.let(::partIs)
+            }
+            is AtTime -> if (begin == null) begin = bit.clock else if (begin != bit.clock) clash = true
+            is Hours -> if (begin != null || end != null) clash = true else {
+                begin = bit.begin
+                end = bit.end
+            }
+            is Until -> if (end != null) clash = true else end = bit.clock
+            is Days -> if (last != null) clash = true else {
+                days += bit.first
+                last = bit.last
+            }
+            is Lasting -> if (lasts != null || lastsDays != null) clash = true else if (bit.days > 0) lastsDays = bit.days else lasts = bit.minutes
+            is Later -> if (later != null) clash = true else later = bit.minutes
+            is Again -> if (every != null && every != bit.repeat) clash = true else every = bit.repeat
+            is InPart -> partIs(bit.part)
+            AllDay -> allDay = true
+        }
+    }
+
+    private fun partIs(said: Part) {
+        if (part != null && part != said) clash = true else part = said
+    }
+}
+
+/** The pieces of what is typed ([t]), read from the first to the last, once; [monthFirst] as [monthFirst] says. */
+private class Reading(val t: List<Token>, val monthFirst: Boolean) {
+    /** The pieces that say when: what is left is the title. */
+    val taken = BooleanArray(t.size)
+    private val heard = Heard()
+
+    fun heard(): Heard? {
+        var i = 0
+        while (i < t.size) {
+            val name = named(i)
+            if (name > i) {
+                i = name
+                continue
+            }
+            val hit = at(i)
+            if (hit == null) {
+                i++
+                continue
+            }
+            for (k in i until hit.to) taken[k] = true
+            heard.add(hit)
+            if (heard.clash) return null
+            i = hit.to
+        }
+        return heard
+    }
+
+    private fun word(i: Int): String? = t.getOrNull(i)?.takeIf { it.kind == Kind.Word }?.plain
+    private fun sign(i: Int): String? = t.getOrNull(i)?.takeIf { it.kind == Kind.Sign }?.plain
+    private fun number(i: Int): Token? = t.getOrNull(i)?.takeIf { it.kind == Kind.Number }
+    private fun isWord(i: Int, w: String) = word(i) == w
+    private fun wordIn(i: Int, words: Set<String>) = word(i)?.let { it in words } == true
+    private fun wordIn(i: Int, words: Map<String, *>) = word(i)?.let { it in words } == true
+    private fun joined(i: Int) = t.getOrNull(i)?.spaced == false
+
+    /** Where one of the [NAMES] begins at [i], the first word after it; else [i]. */
+    private fun named(i: Int): Int {
+        val names = NAMES[t[i].plain] ?: return i
+        for (name in names) {
+            if (i + name.size > t.size) continue
+            if (name.indices.all { t[i + it].plain == name[it] && (it == 0 || t[i + it].kind != Kind.Sign) }) return i + name.size
+        }
+        return i
+    }
+
+    /** What the words from [i] say of when, if anything. */
+    private fun at(i: Int): Hit? =
+        again(i) ?: later(i) ?: lasting(i) ?: allDay(i) ?: days(i) ?: hours(i) ?: until(i) ?: time(i) ?: day(i) ?: part(i)
+
+    /** A number that nothing glued before it makes something else: not «x4», «€15», «+39». */
+    private fun freeBefore(i: Int): Boolean {
+        val before = t.getOrNull(i - 1) ?: return true
+        if (t[i].spaced) return before.kind != Kind.Sign || before.plain !in MONEY
+        return before.kind == Kind.Sign && before.plain !in MONEY && before.plain !in MATH && before.plain !in DASHES
+    }
+
+    /** A number that what follows it doesn't make something else: not «15 euro», «3 persone», «12enne», «50%». */
+    private fun freeAfter(i: Int): Boolean {
+        val after = t.getOrNull(i + 1) ?: return true
+        return when (after.kind) {
+            Kind.Word -> if (after.spaced) after.plain !in UNIT_WORDS else after.plain in SUFFIXES
+            Kind.Sign -> after.plain !in MONEY && after.plain !in MATH
+            Kind.Number -> true
+        }
+    }
+
+    // How often: «ogni lunedì», «ogni due settimane», «tutti i giorni», «every Friday», «on Mondays», «weekly».
+    private fun again(i: Int): Hit? {
+        var j = i
+        if (wordIn(j, OF) && wordIn(j + 1, EVERY)) j++
+        when (word(j)) {
+            "daily" -> return Hit(j + 1, Again(Repeat(ChronoUnit.DAYS)))
+            "weekly" -> return Hit(j + 1, Again(Repeat(ChronoUnit.WEEKS)))
+            "monthly" -> return Hit(j + 1, Again(Repeat(ChronoUnit.MONTHS)))
+            "yearly", "annually" -> return Hit(j + 1, Again(Repeat(ChronoUnit.YEARS)))
+            "on" -> {
+                if (word(j + 1) !in PLURAL_WEEKDAYS) return null
+                val days = weekdays(j + 1) ?: return null
+                return Hit(days.next, Again(Repeat(ChronoUnit.WEEKS, days = days.value)))
+            }
+            "ogni", "every", "each" -> j++
+            "tutti", "tutte" -> {
+                if (!wordIn(j + 1, ALL_THE)) return null
+                j += 2
+            }
+            else -> return null
+        }
+        var times = 1
+        val count = number(j)?.takeIf { freeBefore(j) }?.value ?: NUMBER_WORDS[word(j)]?.takeIf { word(j) !in ONE }
+        if (count != null && count in 2..99) {
+            times = count
+            j++
+        } else if (wordIn(j, OTHER)) {
+            times = 2
+            j++
+        }
+        (UNITS_IT[word(j)] ?: UNITS_EN[word(j)])?.let { unit ->
+            val every = when (unit) {
+                Unit.Day -> ChronoUnit.DAYS
+                Unit.Week -> ChronoUnit.WEEKS
+                Unit.Month -> ChronoUnit.MONTHS
+                Unit.Year -> ChronoUnit.YEARS
+                else -> return null
+            }
+            return Hit(j + 1, Again(Repeat(every, times)))
+        }
+        // «ogni mattina», «every evening»: every day, at that part of it
+        PARTS[word(j)]?.let { part -> return if (times == 1) Hit(j + 1, listOf(Again(Repeat(ChronoUnit.DAYS)), InPart(part))) else null }
+        val days = weekdays(j) ?: return null
+        val part = partAfterDay(days.next)
+        val bits = mutableListOf<Bit>(Again(Repeat(ChronoUnit.WEEKS, times, days.value)))
+        part?.let { bits += InPart(it.value) }
+        return Hit(part?.next ?: days.next, bits)
+    }
+
+    /** One or more days of the week: «lunedì», «lunedì e giovedì», «Monday, Wednesday and Friday». */
+    private fun weekdays(j: Int): Read<Set<DayOfWeek>>? {
+        val first = weekdayAt(j) ?: return null
+        val days = EnumSet.of(first)
+        var k = j + 1
+        while (sign(k) == "," || sign(k) == "&" || wordIn(k, LIST_AND)) {
+            val more = weekdayAt(k + 1) ?: break
+            days += more
+            k += 2
+        }
+        return Read(days, k)
+    }
+
+    private fun weekdayAt(k: Int): DayOfWeek? = word(k)?.let { WEEKDAYS[it] ?: PLURAL_WEEKDAYS[it] }
+
+    // From now: «tra tre giorni», «fra due ore», «tra mezz'ora», «in 3 days», «in an hour».
+    private fun later(i: Int): Hit? {
+        val english = when (word(i)) {
+            "tra", "fra" -> false
+            "in" -> true
+            else -> return null
+        }
+        val amount = quantity(i + 1, english) ?: return null
+        val (unit, count) = amount.value
+        val whole = count.toInt()
+        if (unit >= Unit.Day && count != whole.toDouble()) return null
+        val bit = when (unit) {
+            Unit.Minute -> Later(count.toLong())
+            Unit.Hour -> Later((count * 60).toLong())
+            Unit.Day -> OnDay(Day.After(whole))
+            Unit.Week -> OnDay(Day.After(whole * 7))
+            Unit.Month -> OnDay(Day.AfterMonths(whole))
+            Unit.Year -> OnDay(Day.AfterMonths(whole * 12))
+        }
+        return Hit(amount.next, bit)
+    }
+
+    // How long: «per due ore», «per un'ora e mezza», «per tre giorni», «for 30 minutes».
+    private fun lasting(i: Int): Hit? {
+        if (!isWord(i, "per") && !isWord(i, "for")) return null
+        val amount = quantity(i + 1, english = null) ?: return null
+        val (unit, count) = amount.value
+        val whole = count.toInt()
+        val bit = when (unit) {
+            Unit.Minute -> Lasting(minutes = count.toLong())
+            Unit.Hour -> Lasting(minutes = (count * 60).toLong())
+            Unit.Day -> if (count == whole.toDouble()) Lasting(days = whole) else return null
+            Unit.Week -> if (count == whole.toDouble()) Lasting(days = whole * 7) else return null
+            else -> return null
+        }
+        if (bit.minutes <= 0 && bit.days <= 0) return null
+        return Hit(amount.next, bit, strong = false)
+    }
+
+    /** So many minutes, hours, days, weeks, months or years: «due ore», «mezz'ora», «1h30», «1,5 ore», «an hour and a half». */
+    private fun quantity(j: Int, english: Boolean?): Read<Pair<Unit, Double>>? {
+        if (english != true && (isWord(j, "mezzora") || (isWord(j, "mezz") && isWord(j + 1, "ora")))) {
+            return Read(Unit.Hour to 0.5, if (isWord(j, "mezzora")) j + 1 else j + 2)
+        }
+        if (english != false && isWord(j, "half")) {
+            val k = if (wordIn(j + 1, ONE)) j + 2 else j + 1
+            if (isWord(k, "hour")) return Read(Unit.Hour to 0.5, k + 1)
+            return null
+        }
+        val count = count(j) ?: return null
+        val k = count.next
+        val unit = word(k)?.let { if (english == true) UNITS_EN[it] else UNITS_IT[it] ?: UNITS_EN[it] } ?: return null
+        var n = count.value
+        var next = k + 1
+        if (english != true && isWord(next, "e") && wordIn(next + 1, HALF)) {
+            n += 0.5
+            next += 2
+        } else if (english != false && isWord(next, "and") && wordIn(next + 1, ONE) && isWord(next + 2, "half")) {
+            n += 0.5
+            next += 3
+        } else if (unit == Unit.Hour && isWord(k, "h") && joined(next)) {
+            // «1h30»
+            val minutes = number(next)?.value
+            if (minutes != null && number(next)!!.plain.length == 2 && minutes < 60) {
+                n += minutes / 60.0
+                next++
+            }
+        }
+        return Read(unit to n, next)
+    }
+
+    /** A count: «2», «1,5», «due», «un», «an», «twenty-five». */
+    private fun count(j: Int): Read<Double>? {
+        number(j)?.let { n ->
+            if (!freeBefore(j)) return null
+            n.value?.let { return Read(it.toDouble(), j + 1) }
+            val g = n.groups
+            if (g.size == 2 && (n.signs == "." || n.signs == ",") && g[0].length <= 2 && g[1].length == 1) return Read("${g[0]}.${g[1]}".toDouble(), j + 1)
+            return null
+        }
+        val w = word(j) ?: return null
+        if (w == "a" || w == "an") return Read(1.0, j + 1)
+        val n = NUMBER_WORDS[w] ?: return null
+        if (w in TENS) {
+            val k = if (sign(j + 1) == "-") j + 2 else j + 1
+            NUMBER_WORDS[word(k)]?.takeIf { it in 1..9 && word(k) !in ONE || word(k) == "one" }?.let { return Read((n + it).toDouble(), k + 1) }
+        }
+        return Read(n.toDouble(), j + 1)
+    }
+
+    // «tutto il giorno», «all day»: nothing more than that it is all day.
+    private fun allDay(i: Int): Hit? {
+        val k = when {
+            isWord(i, "tutto") && isWord(i + 1, "il") && isWord(i + 2, "giorno") -> i + 3
+            isWord(i, "tutta") && isWord(i + 1, "la") && isWord(i + 2, "giornata") -> i + 3
+            isWord(i, "all") && isWord(i + 1, "day") -> i + 2
+            isWord(i, "all") && sign(i + 1) in DASHES && isWord(i + 2, "day") -> i + 3
+            else -> return null
+        }
+        return Hit(k, AllDay, strong = false)
+    }
+
+    // From a day to another: «dal 3 al 10 agosto», «da lunedì a venerdì», «from Monday to Friday», «3-10 agosto», «August 3-10».
+    private fun days(i: Int): Hit? {
+        numbers(i)?.let { return it }
+        val from = word(i) ?: return null
+        if (from !in FROM_DAY) return null
+        var j = i + 1
+        if (wordIn(j, ARTICLES)) j++
+        val a = dayAt(j) ?: return null
+        var k = a.next
+        if (isWord(k, "fino")) k++
+        if (!wordIn(k, TO_DAY) && sign(k) !in DASHES) return null
+        k++
+        if (wordIn(k, ARTICLES)) k++
+        val b = dayAt(k) ?: return null
+        // Of «da 3 a 5 persone» nothing is a day: only «dal 3 al 10» is.
+        if (a.bare && b.bare && from != "dal" && from != "dall") return null
+        return Hit(b.next, Days(earlier(a.day, b.day), b.day))
+    }
+
+    /** «3-10 agosto», «August 3-10». */
+    private fun numbers(i: Int): Hit? {
+        var j = i
+        val before = MONTHS_BEFORE[word(j)]
+        if (before != null) {
+            j++
+            if (sign(j) == ".") j++
+        }
+        val n = number(j) ?: return null
+        if (n.signs != "-" || n.groups.size != 2 || n.groups.any { it.length > 2 } || !freeBefore(j) || !freeAfter(j)) return null
+        val a = n.groups[0].toInt()
+        val b = n.groups[1].toInt()
+        if (a !in 1..31 || b !in 1..31 || a > b) return null
+        var k = j + 1
+        val month = before ?: monthAt(if (wordIn(k, OF)) k + 1 else k)?.also { k = it.next }?.value ?: return null
+        val year = yearAt(k)
+        return Hit(year?.next ?: k, Days(Day.OfMonth(a, month, year?.value), Day.OfMonth(b, month, year?.value)))
+    }
+
+    /** The first of two days, with the month of the second where it says none: «dal 28 al 3 gennaio» begins in December. */
+    private fun earlier(first: Day, last: Day): Day {
+        if (first !is Day.OfMonth || last !is Day.OfMonth || first.month != null || last.month == null) return first
+        val back = first.day > last.day
+        val month = if (back) (last.month + 10) % 12 + 1 else last.month
+        return first.copy(month = month, year = last.year?.let { if (back && last.month == 1) it - 1 else it })
+    }
+
+    /** A day between two: «domani», «lunedì», «3», «3 agosto», «12/1». */
+    private fun dayAt(j: Int): DayRead? {
+        word(j)?.let { w ->
+            DAYS_AFTER[w]?.let { return DayRead(Day.After(it), j + 1) }
+            WEEKDAYS[w]?.let { return DayRead(Day.Weekday(it), j + 1) }
+        }
+        return dateAt(j, articled = false, between = true)
+    }
+
+    // From an hour to another: «dalle 9 alle 10», «dalle 21 a mezzanotte», «tra le 9 e le 10», «from 9 to 10», «15:00-16:00».
+    private fun hours(i: Int): Hit? {
+        formedHours(i)?.let { return it }
+        var j = i
+        var between = false
+        var loose = false
+        when (word(j)) {
+            "dalle", "dall", "from" -> j++
+            "da" -> {
+                j++
+                loose = true
+            }
+            "between" -> {
+                j++
+                between = true
+            }
+            "tra", "fra" -> {
+                if (!wordIn(j + 1, LE)) return null
+                j += 2
+                between = true
+            }
+            else -> return null
+        }
+        if (wordIn(j, HOUR_WORDS)) j++
+        val a = clock(j, cued = true) ?: return null
+        var k = a.next
+        if (between) {
+            if (!wordIn(k, AND)) return null
+            k++
+            if (wordIn(k, LE)) k++
+        } else {
+            if (isWord(k, "fino")) k++
+            if (!wordIn(k, TO_TIME) && sign(k) !in DASHES) return null
+            k++
+        }
+        if (wordIn(k, HOUR_WORDS)) k++
+        val b = clock(k, cued = true) ?: return null
+        // «da 3 a 5 persone» is not two hours: after «da» only hours that say they are.
+        if (loose && !(a.formed && b.formed)) return null
+        return Hit(b.next, Hours(a.value, b.value))
+    }
+
+    /** «15:00-16:00», «ore 9-10», «3-4pm», «9:00 - 10:30», «9am to 11am». */
+    private fun formedHours(i: Int): Hit? {
+        var j = i
+        val cued = wordIn(j, HOUR_WORDS) || isWord(j, "alle") || isWord(j, "dalle")
+        if (cued) j++
+        val n = number(j)
+        if (n != null && n.groups.size >= 2 && '-' in n.signs) {
+            if (!freeBefore(j) && !cued) return null
+            val g = n.groups
+            val s = n.signs
+            val pair = when {
+                g.size == 4 && s.length == 3 && s[1] == '-' && s[0] in ":." && s[2] == s[0] -> clockOf(g[0], g[1])?.let { a -> clockOf(g[2], g[3])?.let { b -> a to b } }
+                g.size == 2 && s == "-" && g.all { it.length <= 2 } -> {
+                    val a = g[0].toInt()
+                    val b = g[1].toInt()
+                    if (a > 24 || b > 24) null else Clock(a, sure = a == 0 || a >= 13 || g[0][0] == '0') to Clock(b, sure = b == 0 || b >= 13 || g[1][0] == '0')
+                }
+                else -> null
+            } ?: return null
+            var k = j + 1
+            var end = pair.second
+            val half = half(k)
+            if (half != null) {
+                if (end.h !in 1..12) return null
+                end = Clock(end.h % 12 + if (half.value) 12 else 0, end.m, sure = true, pm = half.value)
+                k = half.next
+            } else if (g.size == 2 && !cued) return null
+            if (!freeAfter(k - 1)) return null
+            return Hit(k, Hours(pair.first, end))
+        }
+        if (cued) return null
+        val a = clock(i, cued = false) ?: return null
+        if (!a.formed) return null
+        var k = a.next
+        if (sign(k) !in DASHES && !wordIn(k, setOf("to")) && !wordIn(k, UNTIL)) return null
+        k++
+        val b = clock(k, cued = false) ?: return null
+        if (!b.formed) return null
+        return Hit(b.next, Hours(a.value, b.value))
+    }
+
+    private fun clockOf(hs: String, ms: String): Clock? {
+        if (hs.length > 2 || ms.length != 2) return null
+        val h = hs.toInt()
+        val m = ms.toInt()
+        if (h > 24 || m > 59 || (h == 24 && m > 0)) return null
+        return Clock(h, m, sure = h == 0 || h >= 13 || hs[0] == '0')
+    }
+
+    // Up to an hour: «fino alle 18», «until 6pm».
+    private fun until(i: Int): Hit? {
+        var j = when {
+            isWord(i, "fino") && (wordIn(i + 1, TO_TIME) || isWord(i + 1, "a")) -> i + 2
+            wordIn(i, UNTIL) -> i + 1
+            else -> return null
+        }
+        if (wordIn(j, HOUR_WORDS)) j++
+        val c = clock(j, cued = true) ?: return null
+        return Hit(c.next, Until(c.value))
+    }
+
+    // An hour: «alle 15», «alle 15:30», «15.30», «ore 15», «alle tre», «alle 8 e mezza», «at 3pm», «half past three», «a mezzogiorno».
+    private fun time(i: Int): Hit? {
+        val j = cue(i)
+        val c = clock(j ?: i, cued = j != null) ?: return null
+        return Hit(c.next, AtTime(c.value), strong = j != null || c.formed)
+    }
+
+    /** The words that say that an hour comes: «alle», «all'», «ore», «h», «verso le», «entro le», «per le», «at», «@». */
+    private fun cue(j: Int): Int? {
+        var k = j
+        when (word(k)) {
+            "alle", "all", "ore", "at", "around", "by" -> k++
+            "h" -> {
+                k++
+                if (sign(k) == ".") k++
+            }
+            "verso", "entro", "circa" -> {
+                k++
+                if (wordIn(k, LE)) k++
+            }
+            "per" -> {
+                if (!wordIn(k + 1, LE)) return null
+                k += 2
+            }
+            "intorno" -> {
+                if (!isWord(k + 1, "alle") && !isWord(k + 1, "all")) return null
+                k += 2
+            }
+            "a" -> {
+                if (!wordIn(k + 1, NOON) && !wordIn(k + 1, MIDNIGHT)) return null
+                k++
+            }
+            null -> if (sign(k) == "@") k++ else return null
+            else -> return null
+        }
+        if (!wordIn(j, HOUR_WORDS) && wordIn(k, HOUR_WORDS)) {
+            k++
+            if (sign(k) == ".") k++
+        }
+        return k
+    }
+
+    /** An hour, from [j]; after the words that say one comes where it is [cued], else only one that says it is an hour. */
+    private fun clock(j: Int, cued: Boolean): Read<Clock>? {
+        var c: Clock
+        var k = j + 1
+        var formed = false
+        var minutes = false
+        var wordHour = false
+        val n = number(j)
+        when {
+            wordIn(j, NOON) -> c = Clock(12, 0, sure = true)
+            wordIn(j, MIDNIGHT) -> c = Clock(0, 0, sure = true, midnight = true)
+            n != null -> {
+                if (!cued && !freeBefore(j)) return null
+                if (!freeAfter(j)) return null
+                val g = n.groups
+                if (g.size == 2 && n.signs.length == 1 && n.signs[0] in ":.,") {
+                    val sign = n.signs[0]
+                    if (sign == ',' && !cued) return null
+                    if (sign == '.' && !cued && g[0].length < 2) return null
+                    if (sign == '.' && !cued && sign(j - 1) in MONEY) return null
+                    c = clockOf(g[0], g[1]) ?: return null
+                    formed = true
+                    minutes = true
+                } else if (g.size == 1 && n.plain.length <= 2) {
+                    val h = n.plain.toInt()
+                    if (h > 24) return null
+                    c = Clock(h, sure = h == 0 || h >= 13 || n.plain[0] == '0')
+                    // «12 noon», «12 midnight»
+                    if (h == 12 && wordIn(k, NOON)) {
+                        c = Clock(12, sure = true)
+                        k++
+                        formed = true
+                    } else if (h == 12 && wordIn(k, MIDNIGHT)) {
+                        c = Clock(0, sure = true, midnight = true)
+                        k++
+                        formed = true
+                    }
+                } else {
+                    return null
+                }
+            }
+            else -> {
+                spokenEnglish(j)?.let { return it }
+                if (!cued) return null
+                val h = NUMBER_WORDS[word(j)]?.takeIf { it in 1..24 } ?: return null
+                c = Clock(h, sure = h >= 13)
+                wordHour = true
+            }
+        }
+        if (!minutes) {
+            minutesAfter(k, wordHour)?.let {
+                c = c.copy(m = c.m + it.value)
+                k = it.next
+            }
+        }
+        when {
+            isWord(k, "in") && isWord(k + 1, "punto") -> k += 2
+            isWord(k, "o") && isWord(k + 1, "clock") -> k += 2
+            isWord(k, "oclock") -> k++
+        }
+        half(k)?.let {
+            if (c.midnight || c.h !in 1..12) return null
+            c = Clock(c.h % 12 + if (it.value) 12 else 0, c.m, sure = true, pm = it.value)
+            k = it.next
+            formed = true
+        }
+        partAfter(k)?.let {
+            c = c.copy(part = it.value)
+            k = it.next
+        }
+        if (c.sure && !c.midnight && c.h * 60 + c.m !in 0..1440) return null
+        if (c.sure && !c.midnight && c.part?.allows(c.h * 60 + c.m) == false) return null
+        if (!cued && !formed && !wordIn(j, NOON) && !wordIn(j, MIDNIGHT)) return null
+        return Read(c, k, formed)
+    }
+
+    /** The minutes in words after an hour: «e mezza», «e un quarto», «e tre quarti», «e 20», «meno un quarto», «meno dieci». */
+    private fun minutesAfter(k: Int, wordHour: Boolean): Read<Int>? {
+        val sign = when (word(k)) {
+            "e" -> 1
+            "meno" -> -1
+            else -> {
+                // «at three thirty», «at seven forty-five»
+                if (!wordHour) return null
+                val n = minuteCount(k) ?: return null
+                return if (n.value >= 10) n else null
+            }
+        }
+        val j = k + 1
+        when {
+            sign > 0 && wordIn(j, HALF) -> return Read(30, j + 1)
+            isWord(j, "un") && isWord(j + 1, "quarto") -> return Read(15 * sign, j + 2)
+            isWord(j, "quarto") -> return Read(15 * sign, j + 1)
+            sign > 0 && isWord(j, "tre") && isWord(j + 1, "quarti") -> return Read(45, j + 2)
+        }
+        val n = minuteCount(j) ?: return null
+        return Read(n.value * sign, n.next)
+    }
+
+    /** Minutes, in digits or in the words that say them: «20», «dieci», «twenty-five». */
+    private fun minuteCount(k: Int): Read<Int>? {
+        number(k)?.let { n ->
+            val v = n.value ?: return null
+            if (n.plain.length > 2 || v !in 1..59 || !freeAfter(k)) return null
+            return Read(v, k + 1)
+        }
+        val w = word(k) ?: return null
+        if (w !in MINUTE_WORDS) return null
+        val n = NUMBER_WORDS.getValue(w)
+        if (w in TENS) {
+            val j = if (sign(k + 1) == "-") k + 2 else k + 1
+            val unit = NUMBER_WORDS[word(j)]
+            if (unit != null && unit in 1..9 && word(j) !in ONE) return Read(n + unit, j + 1)
+        }
+        return Read(n, k + 1)
+    }
+
+    /** «half past three», «a quarter to five», «ten past 3», «twenty to four». */
+    private fun spokenEnglish(j: Int): Read<Clock>? {
+        var k = j
+        if (isWord(k, "a") && isWord(k + 1, "quarter")) k++
+        val minutes = when {
+            isWord(k, "half") -> 30
+            isWord(k, "quarter") -> 15
+            else -> {
+                val n = number(k)?.value ?: word(k)?.let { if (it in MINUTE_WORDS) NUMBER_WORDS[it] else null } ?: return null
+                if (n !in 1..29) return null
+                if (isWord(k + 1, "minutes") || isWord(k + 1, "minute")) k++
+                n
+            }
+        }
+        k++
+        val past = when (word(k)) {
+            "past", "after" -> true
+            "to", "before" -> if (minutes == 30) return null else false
+            else -> return null
+        }
+        k++
+        val hour = number(k)?.takeIf { it.plain.length <= 2 && freeAfter(k) }?.value ?: NUMBER_WORDS[word(k)]?.takeIf { word(k) !in ONE || word(k) == "one" } ?: return null
+        if (hour !in 1..12) return null
+        var c = Clock(hour, if (past) minutes else -minutes)
+        k++
+        half(k)?.let {
+            c = Clock(hour % 12 + if (it.value) 12 else 0, c.m, sure = true, pm = it.value)
+            k = it.next
+        }
+        partAfter(k)?.let {
+            c = c.copy(part = it.value)
+            k = it.next
+        }
+        return Read(c, k)
+    }
+
+    /** «am», «pm», «a.m.», «p.m.»: true for the second half of the day. */
+    private fun half(k: Int): Read<Boolean>? {
+        when (word(k)) {
+            "am" -> return Read(false, k + 1)
+            "pm" -> return Read(true, k + 1)
+            "a", "p" -> if (sign(k + 1) == "." && isWord(k + 2, "m")) return Read(word(k) == "p", if (sign(k + 3) == ".") k + 4 else k + 3)
+        }
+        return null
+    }
+
+    /** The part of the day after an hour: «di sera», «del pomeriggio», «in the morning», «at night». */
+    private fun partAfter(k: Int): Read<Part>? {
+        var j = k
+        if (wordIn(j, PART_LEADS)) j++
+        if (isWord(j, "the")) j++
+        val part = PARTS[word(j)] ?: return null
+        return Read(part, j + 1)
+    }
+
+    /** The part of the day after a day: «domani sera», «lunedì mattina», «domani in serata», «tomorrow morning». */
+    private fun partAfterDay(k: Int): Read<Part>? {
+        var j = k
+        if (isWord(j, "in") || isWord(j, "di") || isWord(j, "at")) j++
+        if (isWord(j, "the")) j++
+        val part = PARTS[word(j)] ?: return null
+        return Read(part, j + 1)
+    }
+
+    // A day: «oggi», «stasera», «domani sera», «dopodomani», «lunedì», «lunedì prossimo», «il 12», «12 gennaio», «12/1», «next Monday».
+    private fun day(i: Int): Hit? {
+        var j = i
+        var articled = false
+        if (wordIn(j, DAY_LEADS)) {
+            articled = isWord(j, "del") || isWord(j, "dell")
+            j++
+        }
+        if (wordIn(j, ARTICLES)) {
+            articled = true
+            j++
+        }
+        val next = wordIn(j, NEXT)
+        val near = !next && wordIn(j, THIS)
+        if (next || near) j++
+        // «this morning», «questa sera»
+        if (near) PARTS[word(j)]?.let { return Hit(j + 1, OnDay(Day.After(0), it)) }
+        if (!next && !near) relative(j)?.let { return it }
+        weekday(i, j, next)?.let { return it }
+        if (next || near) return null
+        val d = dateAt(j, articled, between = false) ?: return null
+        val part = partAfterDay(d.next)
+        return Hit(part?.next ?: d.next, OnDay(d.day, part?.value))
+    }
+
+    /** «oggi», «domani», «dopo domani», «the day after tomorrow», «stasera», «domattina», «tonight», and the part of the day after them. */
+    private fun relative(j: Int): Hit? {
+        val w = word(j) ?: return null
+        var part: Part? = null
+        var k: Int
+        val n: Int
+        when {
+            w in DAY_PARTS -> {
+                val (days, said) = DAY_PARTS.getValue(w)
+                n = days
+                part = said
+                k = j + 1
+            }
+            w == "dopo" && isWord(j + 1, "domani") -> {
+                n = 2
+                k = j + 2
+            }
+            w == "day" && isWord(j + 1, "after") && isWord(j + 2, "tomorrow") -> {
+                n = 2
+                k = j + 3
+            }
+            else -> {
+                n = DAYS_AFTER[w] ?: return null
+                k = j + 1
+            }
+        }
+        if (part == null) {
+            partAfterDay(k)?.let {
+                part = it.value
+                k = it.next
+            }
+        }
+        return Hit(k, OnDay(Day.After(n), part))
+    }
+
+    /** A day of the week, from [j]: «lunedì», «lunedì prossimo», «lunedì 12», «lunedì della prossima settimana», «Monday night». */
+    private fun weekday(i: Int, j: Int, nextSaid: Boolean): Hit? {
+        val dow = WEEKDAYS[word(j)] ?: return null
+        if (j == i && wordIn(i - 1, INDEFINITE)) return null
+        var next = nextSaid
+        var nextWeek = false
+        var k = j + 1
+        when {
+            isWord(k, "next") && wordIn(k + 1, WEEK_WORDS) -> {
+                nextWeek = true
+                k += 2
+            }
+            wordIn(k, OF_WORDS) && wordIn(k + 1, NEXT) && wordIn(k + 2, WEEK_WORDS) -> {
+                nextWeek = true
+                k += 3
+            }
+            wordIn(k, OF_WORDS) && wordIn(k + 1, WEEK_WORDS) && wordIn(k + 2, NEXT) -> {
+                nextWeek = true
+                k += 3
+            }
+            !next && wordIn(k, NEXT) -> {
+                next = true
+                k++
+            }
+        }
+        // «domenica delle palme», «sabato del villaggio»: the name of something, not a day
+        if (wordIn(k, OF_WORDS) && !wordIn(k + 1, PARTS) && !wordIn(k + 1, EVERY)) return null
+        var day: Day = Day.Weekday(dow, next && !nextWeek, nextWeek)
+        if (!next && !nextWeek) {
+            var at = if (sign(k) == ",") k + 1 else k
+            if (isWord(at, "the")) at++
+            val date = dateAt(at, articled = true, between = false)
+            if (date != null && date.day is Day.OfMonth) {
+                day = date.day.copy(weekday = dow)
+                k = date.next
+            }
+        }
+        val part = partAfterDay(k)
+        return Hit(part?.next ?: k, OnDay(day, part?.value))
+    }
+
+    /**
+     * A date, from [j]: «primo maggio», «12 gennaio», «12 gennaio 2027», «12th of January», «1° maggio», «January 12», «12/1»,
+     * «12/1/2027», «2027-01-12». A number alone where it has an article before it ([articled]: «il 12», «the 12th»), or is [between] two.
+     */
+    private fun dateAt(j: Int, articled: Boolean, between: Boolean): DayRead? {
+        if (isWord(j, "primo") || isWord(j, "first")) {
+            val month = monthAt(if (wordIn(j + 1, OF)) j + 2 else j + 1) ?: return null
+            val year = yearAt(month.next)
+            return DayRead(Day.OfMonth(1, month.value, year?.value), year?.next ?: month.next)
+        }
+        val n = number(j)
+        if (n != null) {
+            val d = n.value
+            if (d == null || n.plain.length > 2 || d !in 1..31) return numeric(j)
+            if (!freeBefore(j)) return null
+            var k = j + 1
+            var ordinal = false
+            if (joined(k) && (wordIn(k, ORDINALS) || sign(k) in DEGREES)) {
+                ordinal = true
+                k++
+            } else if (!freeAfter(j)) {
+                return null
+            }
+            val month = monthAt(if (wordIn(k, OF)) k + 1 else k)
+            if (month != null) {
+                val year = yearAt(month.next)
+                return DayRead(Day.OfMonth(d, month.value, year?.value), year?.next ?: month.next)
+            }
+            if (ordinal || articled) return DayRead(Day.OfMonth(d), k)
+            if (between) return DayRead(Day.OfMonth(d), k, bare = true)
+            return null
+        }
+        val month = MONTHS_BEFORE[word(j)] ?: return null
+        var k = j + 1
+        if (sign(k) == ".") k++
+        if (isWord(k, "the")) k++
+        val dn = number(k) ?: return null
+        val d = dn.value ?: return null
+        if (dn.plain.length > 2 || d !in 1..31) return null
+        k++
+        if (joined(k) && wordIn(k, ORDINALS)) k++ else if (!freeAfter(k - 1)) return null
+        val year = yearAt(k)
+        return DayRead(Day.OfMonth(d, month, year?.value), year?.next ?: k)
+    }
+
+    /** A date in numbers, in the order of the country: «12/1», «12/1/2027», «12.1.2027», «12-1-27», «2027-01-12». */
+    private fun numeric(j: Int): DayRead? {
+        val n = number(j) ?: return null
+        if (!freeBefore(j) || !freeAfter(j)) return null
+        val g = n.groups
+        val s = n.signs
+        val day = when {
+            g.size == 2 && s == "/" -> {
+                // «1/2 di latte» is half of it
+                if (wordIn(j + 1, OF) && !wordIn(j + 2, PARTS)) return null
+                pair(g[0], g[1])?.let { (d, m) -> Day.OfMonth(d, m) }
+            }
+            g.size == 3 && s.length == 2 && s[0] == s[1] && s[0] in "/-." -> when {
+                g[0].length == 4 -> if (g[1].length <= 2 && g[2].length <= 2 && valid(g[2].toInt(), g[1].toInt())) Day.OfMonth(g[2].toInt(), g[1].toInt(), g[0].toInt()) else null
+                g[2].length == 2 || g[2].length == 4 -> pair(g[0], g[1])?.let { (d, m) -> Day.OfMonth(d, m, g[2].toInt().let { if (g[2].length == 2) 2000 + it else it }) }
+                else -> null
+            }
+            else -> null
+        } ?: return null
+        return DayRead(day, j + 1)
+    }
+
+    /** A day and a month, in the order of the country, or in the other one where that is the only one that can be: «25/12» in New York. */
+    private fun pair(a: String, b: String): Pair<Int, Int>? {
+        if (a.length > 2 || b.length > 2) return null
+        val x = a.toInt()
+        val y = b.toInt()
+        val (d, m) = if (monthFirst) y to x else x to y
+        return if (valid(d, m)) d to m else if (valid(m, d)) m to d else null
+    }
+
+    private fun monthAt(k: Int): Read<Int>? {
+        val w = word(k) ?: return null
+        MONTHS[w]?.let { return Read(it, k + 1) }
+        SHORT_MONTHS[w]?.let { return Read(it, if (sign(k + 1) == ".") k + 2 else k + 1) }
+        return null
+    }
+
+    private fun yearAt(k: Int): Read<Int>? {
+        val j = if (sign(k) == ",") k + 1 else k
+        val n = number(j) ?: return null
+        val y = n.value ?: return null
+        if (n.plain.length != 4 || y !in 1900..2199 || !freeAfter(j)) return null
+        return Read(y, j + 1)
+    }
+
+    // A part of the day by itself, after a word that joins it: «la sera», «in serata», «at night». Not enough alone.
+    private fun part(i: Int): Hit? {
+        if (!wordIn(i, ALONE_PART_LEADS)) return null
+        var j = i + 1
+        if (isWord(j, "the")) j++
+        val part = PARTS[word(j)] ?: return null
+        return Hit(j + 1, InPart(part), strong = false)
+    }
+}
+
+private val LENGTHS = intArrayOf(31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+
+private fun valid(d: Int, m: Int): Boolean = m in 1..12 && d in 1..LENGTHS[m - 1]
+
+// When that is.
+
+/** The hour of a part of the day that says no other: «domani sera» is at eight. */
+private fun Part.usual(): Clock = when (this) {
+    Part.Morning -> Clock(9, sure = true)
+    Part.Afternoon -> Clock(15, sure = true)
+    Part.Evening -> Clock(20, sure = true)
+    Part.Night -> Clock(22, sure = true)
+}
+
+/** Whether an hour that can be read one way only ([minutes] after midnight) is in this part of the day: «stasera alle 09:00» is not. */
+private fun Part.allows(minutes: Int): Boolean {
+    val h = minutes / 60 % 24
+    return when (this) {
+        Part.Morning -> h in 4..12
+        Part.Afternoon -> h in 12..19
+        Part.Evening -> h >= 16 || h == 0
+        Part.Night -> h >= 20 || h <= 6
+    }
+}
+
+/**
+ * The minutes after the midnight that begins the day it is on, at which this hour can be: more than one where it can be read two ways,
+ * the one that is said most first. One of the night after midnight is on the next day, but [today] it can still be to come. An hour from
+ * 1 to 6 with nothing else is of the afternoon, from 7 to 11 of the morning or of the evening, and 12 is noon.
+ */
+private fun Clock.readings(said: Part?, today: Boolean): IntArray {
+    if (midnight) return intArrayOf(1440 + m)
+    if (sure) return intArrayOf(h * 60 + m)
+    val am = h % 12 * 60 + m
+    val pm = am + 720
+    return when (part ?: said) {
+        Part.Morning -> intArrayOf(if (h == 12) 720 + m else am)
+        Part.Afternoon -> intArrayOf(pm)
+        Part.Evening -> intArrayOf(if (h == 12) 1440 + m else pm)
+        Part.Night -> when {
+            h == 12 -> intArrayOf(1440 + m)
+            h <= 5 -> if (today) intArrayOf(am, 1440 + am) else intArrayOf(1440 + am)
+            else -> intArrayOf(pm)
+        }
+        null -> when {
+            h == 12 -> intArrayOf(720 + m)
+            h <= 6 -> intArrayOf(pm)
+            else -> intArrayOf(am, pm)
+        }
+    }
+}
+
+/**
+ * The begin of a range whose end says its half of the day: «dalle 7 alle 8 di sera» is from seven in the evening, «from 9 to 5pm» from
+ * nine in the morning. The latest of its two readings that comes before the end.
+ */
+private fun Clock.before(end: Clock): Clock {
+    if (sure || part != null || midnight || (end.part == null && end.pm == null && !end.midnight)) return this
+    val until = end.readings(null, today = false)[0]
+    val am = h % 12 * 60 + m
+    val chosen = intArrayOf(am + 720, am).firstOrNull { it in 0 until until } ?: return this
+    return Clock(chosen / 60, chosen % 60, sure = true)
+}
+
+/** The end, in minutes after the midnight of the day it begins on: the first time that it can be after [begin], within a day. */
+private fun Clock.after(begin: Int): Int? {
+    val options = if (sure || midnight || part != null) {
+        intArrayOf(readings(null, today = false)[0].mod(1440))
+    } else {
+        val am = (h % 12 * 60 + m).mod(1440)
+        intArrayOf(am, (am + 720).mod(1440))
+    }
+    var best = Int.MAX_VALUE
+    for (option in options) {
+        var at = option
+        while (at <= begin) at += 1440
+        if (at <= begin + 1440 && at < best) best = at
+    }
+    return best.takeIf { it != Int.MAX_VALUE }
+}
+
+/** How sure a day is of itself: of more than one, the surest says which day it is, and the others have to agree. */
+private val Day.rank: Int
+    get() = when (this) {
+        is Day.After, is Day.AfterMonths -> 0
+        is Day.OfMonth -> if (year != null) 0 else if (month != null) 1 else 2
+        is Day.Weekday -> 3
+    }
+
+/** The first day that it can be, from [today]. */
+private fun Day.first(today: LocalDate): LocalDate? = when (this) {
+    is Day.After -> today.plusDays(days.toLong())
+    is Day.AfterMonths -> today.plusMonths(months.toLong())
+    is Day.Weekday -> when {
+        nextWeek -> today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).plusWeeks(1).with(TemporalAdjusters.nextOrSame(day))
+        next -> today.with(TemporalAdjusters.next(day))
+        else -> today.with(TemporalAdjusters.nextOrSame(day))
+    }
+    is Day.OfMonth -> when {
+        year != null && month != null -> if (day <= YearMonth.of(year, month).lengthOfMonth()) LocalDate.of(year, month, day) else null
+        month != null -> nextOf(month, day, today)
+        else -> nextOfMonth(day, today)
+    }
+}
+
+/** Where its hour is over on [date], today, the next day that it can be: only of one that says no more than a day of the week or of a month. */
+private fun Day.after(date: LocalDate): LocalDate? = when (this) {
+    is Day.Weekday -> if (next || nextWeek) null else date.plusWeeks(1)
+    is Day.OfMonth -> when {
+        year != null || weekday != null -> null
+        month != null -> nextOf(month, day, date.plusDays(1))
+        else -> nextOfMonth(day, date.plusDays(1))
+    }
+    else -> null
+}
+
+/** Whether it can be [date]. */
+private fun Day.allows(date: LocalDate, today: LocalDate): Boolean = when (this) {
+    is Day.After -> date == today.plusDays(days.toLong())
+    is Day.AfterMonths -> date == today.plusMonths(months.toLong())
+    is Day.Weekday -> date.dayOfWeek == day && !date.isBefore(today) && (!next || date.isAfter(today))
+    is Day.OfMonth -> date.dayOfMonth == day && (month == null || date.monthValue == month) && (year == null || date.year == year) &&
+        (weekday == null || date.dayOfWeek == weekday)
+}
+
+/** The last day of a range that begins on [first]: the first day that it can be from there. */
+private fun Day.lastFrom(first: LocalDate, today: LocalDate): LocalDate? = when (this) {
+    is Day.After, is Day.AfterMonths -> this.first(today)
+    is Day.Weekday -> first.with(TemporalAdjusters.nextOrSame(day))
+    is Day.OfMonth -> when {
+        year != null -> this.first(today)
+        month != null -> nextOf(month, day, first)
+        else -> nextOfMonth(day, first)
+    }?.takeIf { weekday == null || it.dayOfWeek == weekday }
+}
+
+/** The first [day] of a month from [from] on, of the months that have it: «il 31» in April is the 31st of May. */
+private fun nextOfMonth(day: Int, from: LocalDate): LocalDate? {
+    var month = YearMonth.from(from)
+    repeat(13) {
+        if (day <= month.lengthOfMonth()) month.atDay(day).let { if (!it.isBefore(from)) return it }
+        month = month.plusMonths(1)
+    }
+    return null
+}
+
+/** The first [day] of that [month] from [from] on, in the years that have it: what is over this year is of the next one, and the 29th of February of the next that has it. */
+private fun nextOf(month: Int, day: Int, from: LocalDate): LocalDate? {
+    for (year in from.year..from.year + 8) {
+        val days = YearMonth.of(year, month)
+        if (day <= days.lengthOfMonth()) days.atDay(day).let { if (!it.isBefore(from)) return it }
+    }
+    return null
+}
+
+/** The first day from [from] on that is one of [days]. */
+private fun nextAmong(days: Set<DayOfWeek>, from: LocalDate): LocalDate {
+    var date = from
+    while (date.dayOfWeek !in days) date = date.plusDays(1)
+    return date
+}
+
+/** When the words said, at [now]; null where what they say can't be, or is not enough to say a day. */
+private fun Heard.at(title: String, now: ZonedDateTime, zone: ZoneId): Written? {
+    val today = now.toLocalDate()
+    val clock = now.toLocalDateTime()
+    val part = part
+    val last = last
+    val lastsDays = lastsDays
+    val every = every
+    later?.let { minutes ->
+        if (days.isNotEmpty() || last != null || begin != null || end != null || part != null || every != null || lastsDays != null || allDay) return null
+        return timed(title, now.plusMinutes(minutes).truncatedTo(ChronoUnit.MINUTES).toLocalDateTime(), null, lasts, zone, null)
+    }
+    if (end != null && (begin == null || lasts != null)) return null
+    val wholeDays = allDay || last != null || lastsDays != null
+    if (wholeDays && (begin != null || lasts != null || part != null)) return null
+    if (last != null && (every != null || lastsDays != null)) return null
+    var start = begin ?: part?.usual()
+    val end = end
+    if (start != null && end != null && part == null) start = start.before(end)
+    if (start != null && part != null && start.sure && !start.midnight && !part.allows(start.h * 60 + start.m)) return null
+    for (day in days) if (day is Day.OfMonth && day.year != null && day.year !in today.year..today.year + 10) return null
+    val spec = days.minByOrNull { it.rank }
+    val on = every?.days.orEmpty()
+    var date = when {
+        spec != null -> spec.first(today) ?: return null
+        on.isNotEmpty() -> nextAmong(on, today)
+        else -> today
+    }
+    var minutes = 0
+    if (start != null) {
+        val readings = start.readings(part, today = date == today)
+        val ahead = if (date == today) readings.firstOrNull { date.atStartOfDay().plusMinutes(it.toLong()) > clock } else null
+        minutes = ahead ?: readings[0]
+        if (ahead == null && date == today) {
+            // Over: the next day that it can be, where it says no more than that.
+            val later = when {
+                spec != null -> spec.after(date)
+                on.isNotEmpty() -> nextAmong(on, date.plusDays(1))
+                else -> date.plusDays(1)
+            }
+            if (later != null) {
+                date = later
+                minutes = start.readings(part, today = false)[0]
+            }
+        }
+    }
+    if (days.any { !it.allows(date, today) }) return null
+    if (on.isNotEmpty() && date.dayOfWeek !in on) return null
+    if (start == null) {
+        val lastDay = when {
+            last != null -> last.lastFrom(date, today) ?: return null
+            lastsDays != null -> date.plusDays(lastsDays - 1L)
+            else -> date
+        }
+        if (lastDay.isBefore(date) || lastDay.isAfter(date.plusDays(366))) return null
+        return Written(title, date, lastDay, every = every)
+    }
+    val from = date.atStartOfDay().plusMinutes(minutes.toLong())
+    val until = end?.let { date.atStartOfDay().plusMinutes((it.after(minutes) ?: return null).toLong()) }
+    return timed(title, from, until, lasts, zone, every)
+}
+
+/** One with hours, from [from] to [until] or for [lasts] minutes, on the clock as it is there: where it jumps, as it is after the jump. */
+private fun timed(title: String, from: LocalDateTime, until: LocalDateTime?, lasts: Long?, zone: ZoneId, every: Repeat?): Written {
+    val begins = ZonedDateTime.of(from, zone)
+    val ends = until?.let { ZonedDateTime.of(it, zone) } ?: lasts?.let { begins.plusMinutes(it) }
+    val begin = begins.toLocalDateTime()
+    val end = ends?.toLocalDateTime()
+    return Written(title, begin.toLocalDate(), (end ?: begin).toLocalDate(), begin.toLocalTime(), end?.toLocalTime(), lasts?.let(Duration::ofMinutes), every)
+}
+
+// The title.
+
+private val SEPARATORS = setOf(",", ";", ":", "-", "–", "—", "·", "|", "/", "•", "~", "_", "@")
+private val CLOSING = setOf(",", ".", ";", ":", "!", "?", ")", "]", "}", "…", "»", "”")
+private val OPENING = setOf("(", "[", "{", "«", "“", "¿", "¡")
+private val BRACKETS = mapOf("(" to ")", "[" to "]", "{" to "}", "«" to "»", "“" to "”")
+
+/**
+ * What is left of [text] once what says when ([taken]) is taken away: each piece as it was typed, with one space between where
+ * something was taken; the signs that were only there to keep the words apart at the two ends go, and so do brackets left empty. Null
+ * where nothing is left that says what: only little words, signs, or the words that look for the events.
+ */
+private fun title(text: String, t: List<Token>, taken: BooleanArray): String? {
+    val kept = ArrayList<Int>(t.size)
+    val cut = ArrayList<Boolean>(t.size)
+    var gap = false
+    for (i in t.indices) {
+        if (taken[i]) {
+            gap = true
+            continue
+        }
+        kept += i
+        cut += gap
+        gap = false
+    }
+    fun separator(n: Int) = t[kept[n]].kind == Kind.Sign && t[kept[n]].plain in SEPARATORS
+    fun drop(n: Int) {
+        if (n + 1 < kept.size && cut[n]) cut[n + 1] = true
+        kept.removeAt(n)
+        cut.removeAt(n)
+    }
+    var n = 1
+    while (n < kept.size) {
+        if (cut[n]) {
+            val left = t[kept[n - 1]]
+            val right = t[kept[n]]
+            if (left.kind == Kind.Sign && right.kind == Kind.Sign && BRACKETS[left.plain] == right.plain) {
+                drop(n)
+                drop(n - 1)
+                n = maxOf(1, n - 1)
+                continue
+            }
+            if (separator(n - 1) && separator(n)) {
+                drop(n)
+                continue
+            }
+        }
+        n++
+    }
+    while (kept.isNotEmpty() && separator(0)) drop(0)
+    while (kept.isNotEmpty() && separator(kept.lastIndex)) drop(kept.lastIndex)
+    if (kept.isEmpty()) return null
+    val worthy = kept.any {
+        val k = t[it]
+        when (k.kind) {
+            Kind.Word -> k.plain !in LITTLE && k.plain !in SEARCH_WORDS
+            Kind.Number -> true
+            Kind.Sign -> Character.getType(k.plain.codePointAt(0)) == Character.OTHER_SYMBOL.toInt()
+        }
+    }
+    if (!worthy) return null
+    val out = StringBuilder()
+    for (m in kept.indices) {
+        val k = t[kept[m]]
+        if (m > 0) {
+            val before = t[kept[m - 1]]
+            if (cut[m]) {
+                if (k.plain !in CLOSING && before.plain !in OPENING) out.append(' ')
+            } else {
+                appendGap(out, text, before.to, k.from)
+            }
+        }
+        out.append(text, k.from, k.to)
+    }
+    return out.toString().trim().ifEmpty { null }
+}
+
+/** What was typed between two pieces, with a space where there were more. */
+private fun appendGap(out: StringBuilder, text: String, from: Int, to: Int) {
+    var spaced = false
+    for (i in from until to) {
+        val c = text[i]
+        if (Character.isWhitespace(c) || Character.isSpaceChar(c)) {
+            if (!spaced) out.append(' ')
+            spaced = true
+        } else {
+            out.append(c)
+            spaced = false
+        }
+    }
+}
