@@ -233,9 +233,10 @@
     secondo tocco la chiede di nuovo.
   - Un tocco su una canzone apre un altro collegamento: il `MediaController` di Android dal token della sessione, e
     `playFromMediaId`. Si ascoltano solo i suoi avvisi, sul thread del collegamento: un `get…` entrerebbe nell'altra app e
-    aspetterebbe. Resta finché lo stato dice che suona, o per 4 secondi, anche a ricerca chiusa. Se non suona e la riga è
-    ancora sullo schermo (nel riquadro, myGlass davanti, niente sopra) si apre l'app come dall'elenco, mai il suo
-    `sessionActivity`.
+    aspetterebbe. Resta finché lo stato dice che suona, o per 4 secondi, anche a ricerca chiusa; poi non lo tiene più nessuno,
+    come quello di una ricerca (`OnItsWay` in `Players.kt`, con test): quello che deve dire alla riga tiene la schermata che
+    l'ha chiesto, che intanto può essere chiusa. Se non suona e la riga è ancora sullo schermo (nel riquadro, myGlass
+    davanti, niente sopra) si apre l'app come dall'elenco, mai il suo `sessionActivity`.
   - Le copertine vengono solo da un `content://` di un provider della stessa app, come lo dice `resolveContentProvider`
     (`ownCover`: l'indirizzo non conta, un'authority con `@` o `:` no), mai dalla rete. Si leggono con un collegamento che
     Android non tiene (`acquireUnstableContentProviderClient`: se l'altra app cade, myGlass resta), una alla volta per app,

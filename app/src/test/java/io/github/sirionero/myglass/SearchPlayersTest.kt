@@ -8,6 +8,7 @@ import io.github.sirionero.myglass.search.Grants
 import io.github.sirionero.myglass.search.Group
 import io.github.sirionero.myglass.search.Heard
 import io.github.sirionero.myglass.search.Knock
+import io.github.sirionero.myglass.search.OnItsWay
 import io.github.sirionero.myglass.search.Piece
 import io.github.sirionero.myglass.search.PlayerLine
 import io.github.sirionero.myglass.search.Reply
@@ -120,6 +121,45 @@ class SearchPlayersTest {
         val two = late.with("prova", other.app, Heard.Asking, asked = 2)
         assertEquals(listOf("prova $app Asking", "prova ${other.app} Asking"), two.with("prova", app, Heard.Asking, asked = 3).said())
         assertEquals(emptyList<Reply>(), late.of("prova x"))
+    }
+
+    /** A connection, as [OnItsWay] holds it: one is not another, whatever it is for. */
+    private class Way(val name: String) {
+        override fun toString() = name
+    }
+
+    @Test
+    fun `a connection that has ended is held by nobody, nor is the screen that asked for it`() {
+        val stopped = mutableListOf<Way>()
+        val ways = OnItsWay<String, Way> { stopped += it }
+        val (first, second, theirs) = listOf(Way("first"), Way("second"), Way("theirs"))
+        ways.start(app, first)
+        ways.start(other.app, theirs)
+        assertEquals(mapOf(app to first, other.app to theirs), ways.now)
+        // Asked again, the one before is let go, and the other app's stays.
+        ways.start(app, second)
+        assertEquals(listOf(first), stopped)
+        assertEquals(mapOf(app to second, other.app to theirs), ways.now)
+        // The one let go ends later: the place is not its own any more.
+        ways.ended(app, first)
+        assertEquals(mapOf(app to second, other.app to theirs), ways.now)
+        // A song that has played, or whose time is over: nothing holds it, nor what it was to tell the row that asked for it.
+        ways.ended(app, second)
+        ways.ended(other.app, theirs)
+        assertEquals(emptyMap<String, Way>(), ways.now)
+        assertEquals(listOf(first), stopped)
+        // Nobody waits any more: all are let go, and one that ends after that changes nothing.
+        val (third, fourth) = listOf(Way("third"), Way("fourth"))
+        ways.start(app, third)
+        ways.start(other.app, fourth)
+        ways.stopAll()
+        assertEquals(listOf(first, third, fourth), stopped)
+        ways.ended(app, third)
+        assertEquals(emptyMap<String, Way>(), ways.now)
+        // The same one twice is not let go by itself.
+        ways.start(app, third)
+        ways.start(app, third)
+        assertEquals(listOf(first, third, fourth), stopped)
     }
 
     @Test

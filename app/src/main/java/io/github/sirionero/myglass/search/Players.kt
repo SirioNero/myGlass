@@ -171,3 +171,36 @@ internal fun playerLine(app: String, chosen: Set<String>, granted: List<Signed>)
  */
 internal fun mayOfferPlayers(there: List<String>, chosen: Set<String>, granted: List<Signed>, refused: Set<String>): Boolean =
     there.any { it !in refused } && there.none { playerLine(it, chosen, granted) == PlayerLine.On }
+
+/**
+ * The connections to the music apps that are on their way, one for each key: a new one takes the place of the one before, which is
+ * let go ([stop]). One that ends leaves its place, if that is still its own: then nothing holds it any more, nor what it was to
+ * tell, which may hold the screen that asked for it.
+ */
+internal class OnItsWay<K : Any, T : Any>(private val stop: (T) -> Unit) {
+    private val going = HashMap<K, T>()
+
+    /** What is on its way now, by its key. */
+    val now: Map<K, T>
+        @Synchronized get() = going.toMap()
+
+    /** [one] is on its way for [key]: the one before is let go. */
+    @Synchronized
+    fun start(key: K, one: T) {
+        going.put(key, one)?.takeIf { it !== one }?.let(stop)
+    }
+
+    /** [one] has ended: its place is free, if it is still its own. */
+    @Synchronized
+    fun ended(key: K, one: T) {
+        if (going[key] === one) going.remove(key)
+    }
+
+    /** All are let go. */
+    @Synchronized
+    fun stopAll() {
+        val all = going.values.toList()
+        going.clear()
+        all.forEach(stop)
+    }
+}
