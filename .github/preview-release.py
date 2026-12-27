@@ -14167,6 +14167,17 @@ def dots_themes():
         if not dots_seen(FRIEND_COUNTS, within=30):
             raise Wrong(f"under {id} {more} the friend does not have its dots. On the screen: {words()}")
         picture(name)
+        if more or id != "light":
+            continue
+        # Held, the icon lifted over its menu has its dot; and the Home being changed keeps them all.
+        held_menu(with_dots("Friend", FRIEND_COUNTS), "Informazioni app")
+        picture("dots-themes-menu")
+        touch("keyevent", "KEYCODE_BACK")
+        edit()
+        picture("dots-themes-edit")
+        if not dots_seen(FRIEND_COUNTS, within=20):
+            raise Wrong(f"with the Home being changed the places of the friend do not say how many it has. On the screen: {words()}")
+        tap("Fine")
     writes("many", {MANY_IS})
     start_with(saved | {"theme": "light"})
     home()
@@ -14456,7 +14467,7 @@ STEPS = [
     ("dots-spoiled", "a notification that nobody else can read takes nothing down, and the dots are there", dots_spoiled),
     ("dots-off", "turned off, no icon has a dot and Android does not bring the notifications any more; as a dot alone, a screen reader is still told how many", dots_off),
     group("dots-seen", OPENED, A_FRIEND),
-    ("dots-themes", "pictures of the dots on the Home, in the dock, on folders and on a conversation, light, dark, on white panels and Monokai, of colour and of glass, in every shape, and with more than 99", dots_themes),
+    ("dots-themes", "pictures of the dots on the Home, in the dock, on folders and on a conversation, light, dark, on white panels and Monokai, of colour and of glass, in every shape, and with more than 99; held over its menu, and with the Home being changed, which keeps them", dots_themes),
     group("dots-space", OPENED, A_SPACE, A_FRIEND),
     ("dots-space", "the friend in the private space says in its glass how many it has there, and nothing else says any; locked, nothing says one, in the list or on the Home, and open again nothing stayed of what Android took away", dots_space),
     # What the apps ask to have on the Home, in three groups: in one they would take longer than a group is meant to.
