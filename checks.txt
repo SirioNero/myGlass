@@ -1,0 +1,14 @@
+ok        search-typo: an app is found with a wrong letter, and opens with Go on the keyboard
+ok        search-page: a page of Android's settings is found by what it is about, and opens
+ok        search-sum: a sum has its result, and a touch copies it
+ok        search-web: what nothing on the phone is called is looked for on the web: with a browser that takes no words, and no search engine written, the row opens the field where one is written. Scegli un motore di ricerca, and the page of the search on its field
+ok        search-downloads: an app of F-Droid that is not here is found, and opens on its page
+ok        search-download-icon: an app to download has in its row the icon that it has on F-Droid, and not its letter; the icons are in the APK as they are. 21% of the mark of Fennec F-Droid, at (90, 454, 195, 558), is of a colour; the APK is 12.29 MB, 6.81 of them the icons, as they are
+ok        search-download-letter: one that has no icon on F-Droid has the first letter of its name, in the shape of the icons. 0% of the mark of Kodi, at (90, 454, 195, 558), is of a colour, and 4% stands out of the pane
+ok        search-download-icon-dense: the icon on a screen with finer points, as a phone at its full resolution. at 560 dpi 83% of the mark of Kore, at (119, 752, 259, 892), is of a colour
+ok        search-top: what comes in later over the others is in sight under the field, with the keyboard there
+ok        web-quiet: before a touch on the row of the results of the web, myGlass has sent and received nothing on the network. 0 bytes for uid 10156, with Monte Bianco written and the row of the results of the web on the screen
+ok        web-results: a touch on that row: Wikipedia answers with a card, pages and suggestions, with their pictures. 1 card, 2 pages and 4 suggestions in sight; pictures on 1 card and 2 pages; 93130 bytes received and 8281 sent
+ok        web-letter: a letter more takes them away, and the row asks again without sending anything. 0 bytes received and 0 sent in the 8 seconds after the letter
+ok        web-offline: with airplane mode on, the block says that the phone can't reach the internet. the web isn't answering, and the phone can't reach the internet
+ok        web-engine: a search engine written by hand is saved, the row opens the browser on it with the words, and emptied it is no more. saved, said on the page and on the row, opened in org.chromium.webview_shell as https://example.org/..., and taken away again; no bytes for myGlass
