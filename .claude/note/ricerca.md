@@ -183,8 +183,10 @@
   Messaggi non fanno così (letto nei loro sorgenti). Al suo posto ci sono le iniziali, solo di parole che cominciano con
   una lettera (`initials` in `Names.kt`): chi si chiama come un numero di telefono ha un segno.
 - Dentro le app di musica (`MusicApps.kt`, `PlayerLink.kt`, `PlayerCovers.kt`, `PlayerBlock.kt`; le regole in `Players.kt`,
-  pura, con test): sono quelle che per Android hanno il servizio `android.media.browse.MediaBrowserService`, aperto a tutti
-  e firmate da un certificato solo. Nessun pacchetto è speciale. È l'unica azione di `<queries>` (`.github/apk_guard.txt`),
+  pura, con test): sono quelle che per Android hanno il servizio `android.media.browse.MediaBrowserService`, aperto a tutti,
+  firmate da un certificato solo e che si possono aprire, con la schermata che cerca l'elenco delle app (`offered`): Android
+  ha servizi suoi che nessuno chiama app di musica, come quello del Bluetooth, senza icona. Una accesa che non si apre più è
+  come una tolta dal telefono (`keptPlayers`). Nessun pacchetto è speciale. È l'unica azione di `<queries>` (`.github/apk_guard.txt`),
   e la libreria è `androidx.media`, quella con `MediaBrowserCompat.search`: niente media3. Finché nessuno tocca, a quelle app
   non arriva niente e non ci si collega: `look()`, in `warm` e nella pagina, chiede solo ad Android.
   - La pagina "Ricerca" ha "Dentro le app di musica" solo se ce n'è una, dopo quello che si sceglie delle fonti accese sopra
