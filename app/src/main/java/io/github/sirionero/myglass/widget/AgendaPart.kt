@@ -269,7 +269,11 @@ private fun drawNothing(layout: AgendaLayout, inks: AgendaInks, words: AgendaWor
     val title = pen.lay(words.nothing, AgendaLayout.TITLE, 600, wide, if (strip) 1 else 2, AgendaLayout.STEP)
     val under = pen.lay(words.week, AgendaLayout.SMALL, 500, wide, if (strip) 1 else 2)
     val titles = AgendaLayout.STEP * l * (title.lineCount - 1)
-    val first = if (strip) (layout.high - (AgendaLayout.TITLE_BASE * l + titles + AgendaLayout.STEP * l) - TAIL * l) / 2 + AgendaLayout.TITLE_BASE * l else layout.top + AgendaLayout.TITLE_BASE * l
+    // The second where it has room under the first; in a line what is written is in the middle of it, both or the first alone.
+    val both = AgendaLayout.TITLE_BASE * l + titles + AgendaLayout.STEP * l + TAIL * l
+    val second = (if (strip) 0f else layout.top) + both <= layout.high + 2f
+    val tall = if (second) both else both - AgendaLayout.STEP * l
+    val first = if (strip) (layout.high - tall) / 2 + AgendaLayout.TITLE_BASE * l else layout.top + AgendaLayout.TITLE_BASE * l
     pen.put(title, x, first, inks.ink)
-    if (first + titles + AgendaLayout.STEP * l + TAIL * l <= layout.high + 2f) pen.put(under, x, first + titles + AgendaLayout.STEP * l, inks.ink)
+    if (second) pen.put(under, x, first + titles + AgendaLayout.STEP * l, inks.ink)
 }
