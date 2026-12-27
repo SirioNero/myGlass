@@ -15296,7 +15296,7 @@ STEPS = [
     ("agenda-still", "while nothing changes nothing is drawn again, and with another app in front myGlass doesn't listen to the calendar", agenda_still),
     ("agenda-spoiled", "an event with no title, one of 10,000 letters and two hundred times in the week take nothing down", agenda_spoiled),
     ("agenda-taken-back", "Android takes the calendar back: myGlass starts again with the Home as it was, the widget says what is missing, and nothing asks", agenda_taken_back),
-    ("agenda-more-quiet", "nor is anything of the events there after one that began and ended, a long one, a thousand and the calendar taken back", agenda_quiet),
+    ("agenda-more-quiet", "nor is anything of the events there after one that began and ended, a long one, two hundred times and the calendar taken back", agenda_quiet),
     # What the apps ask to have on the Home, in three groups: in one they would take longer than a group is meant to.
     group("pins", OPENED),
     ("pin-asked", "an app asks for a place on the Home, and a panel comes up over it; Annulla, Back, a touch outside and the Home button leave nothing", pin_asked),
