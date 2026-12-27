@@ -379,8 +379,11 @@ private sealed interface Day {
     /** So many [months] after today: «tra un mese». */
     data class AfterMonths(val months: Int) : Day
 
-    /** The next [day] of the week, today too; but after today where it is the [next] one, or of the week after this one ([nextWeek]). */
-    data class Weekday(val day: DayOfWeek, val next: Boolean = false, val nextWeek: Boolean = false) : Day
+    /**
+     * The next [day] of the week, today too; but that of the week after this one where it is the [next] one: «venerdì prossimo» on a
+     * Thursday is not tomorrow, that would be «domani». A week begins on Monday.
+     */
+    data class Weekday(val day: DayOfWeek, val next: Boolean = false) : Day
 
     /** A [day] of a [month] of a [year], where they are said, and on a day of the week ([weekday]) where that is said too: «lunedì 12». */
     data class OfMonth(val day: Int, val month: Int? = null, val year: Int? = null, val weekday: DayOfWeek? = null) : Day
@@ -1176,7 +1179,7 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
         }
         // «domenica delle palme», «sabato del villaggio»: the name of something, not a day
         if (wordIn(k, OF_WORDS) && !wordIn(k + 1, PARTS) && !wordIn(k + 1, EVERY)) return null
-        var day: Day = Day.Weekday(dow, next && !nextWeek, nextWeek)
+        var day: Day = Day.Weekday(dow, next || nextWeek)
         if (!next && !nextWeek) {
             var at = if (sign(k) == ",") k + 1 else k
             if (isWord(at, "the")) at++
@@ -1391,11 +1394,9 @@ private val Day.rank: Int
 private fun Day.first(today: LocalDate): LocalDate? = when (this) {
     is Day.After -> today.plusDays(days.toLong())
     is Day.AfterMonths -> today.plusMonths(months.toLong())
-    is Day.Weekday -> when {
-        nextWeek -> today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).plusWeeks(1).with(TemporalAdjusters.nextOrSame(day))
-        next -> today.with(TemporalAdjusters.next(day))
-        else -> today.with(TemporalAdjusters.nextOrSame(day))
-    }
+    is Day.Weekday ->
+        if (next) today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).plusWeeks(1).with(TemporalAdjusters.nextOrSame(day))
+        else today.with(TemporalAdjusters.nextOrSame(day))
     is Day.OfMonth -> when {
         year != null && month != null -> if (day <= YearMonth.of(year, month).lengthOfMonth()) LocalDate.of(year, month, day) else null
         month != null -> nextOf(month, day, today)
@@ -1405,7 +1406,7 @@ private fun Day.first(today: LocalDate): LocalDate? = when (this) {
 
 /** Where its hour is over on [date], today, the next day that it can be: only of one that says no more than a day of the week or of a month. */
 private fun Day.after(date: LocalDate): LocalDate? = when (this) {
-    is Day.Weekday -> if (next || nextWeek) null else date.plusWeeks(1)
+    is Day.Weekday -> if (next) null else date.plusWeeks(1)
     is Day.OfMonth -> when {
         year != null || weekday != null -> null
         month != null -> nextOf(month, day, date.plusDays(1))
@@ -1418,7 +1419,7 @@ private fun Day.after(date: LocalDate): LocalDate? = when (this) {
 private fun Day.allows(date: LocalDate, today: LocalDate): Boolean = when (this) {
     is Day.After -> date == today.plusDays(days.toLong())
     is Day.AfterMonths -> date == today.plusMonths(months.toLong())
-    is Day.Weekday -> date.dayOfWeek == day && !date.isBefore(today) && (!next || date.isAfter(today))
+    is Day.Weekday -> if (next) date == first(today) else date.dayOfWeek == day && !date.isBefore(today)
     is Day.OfMonth -> date.dayOfMonth == day && (month == null || date.monthValue == month) && (year == null || date.year == year) &&
         (weekday == null || date.dayOfWeek == weekday)
 }
