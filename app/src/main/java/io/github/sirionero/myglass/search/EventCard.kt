@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.events.Event
@@ -118,9 +119,12 @@ private fun rememberLine(event: Event): Color {
     return remember(event.colour, theme) { Color(event.line(theme.floating.toArgb(), theme.soft.toArgb())) }
 }
 
-/** The line, at the start of the text that it is drawn behind, from [top] to [bottom]. */
+/**
+ * The line, at the start of the text that it is drawn behind, from [top] to [bottom]: on its left, or on its right where the rows are
+ * laid out from the right, as in Arabic or Hebrew. The row turns around by itself, and what is drawn does not.
+ */
 private fun DrawScope.stroke(colour: Color, top: Float, bottom: Float) {
-    val x = -LINE_BACK.toPx()
+    val x = if (layoutDirection == LayoutDirection.Rtl) size.width + LINE_BACK.toPx() else -LINE_BACK.toPx()
     val round = LINE_WIDE.toPx() / 2
     if (bottom - top > 2 * round) drawLine(colour, Offset(x, top + round), Offset(x, bottom - round), LINE_WIDE.toPx(), StrokeCap.Round)
 }
