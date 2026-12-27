@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass
 
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.runtime.BroadcastFrameClock
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.dp
@@ -7,9 +8,11 @@ import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.Gathered
 import io.github.sirionero.myglass.apps.Gathering
 import io.github.sirionero.myglass.home.Opening
+import io.github.sirionero.myglass.home.Scrolled
 import io.github.sirionero.myglass.home.fitOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -22,7 +25,8 @@ class OpeningTest {
     private val frames = BroadcastFrameClock()
     private var time = 1_000_000_000L
     private var gave = 0
-    private val opening = Opening(CoroutineScope(Dispatchers.Unconfined + frames)) { gave++ }
+    private val scope = CoroutineScope(Dispatchers.Unconfined + frames)
+    private val opening = Opening(scope) { gave++ }
 
     private val tools = Gathered<AppEntry>(Gathering.Tools, emptyList())
     private val there = Rect(20f, 400f, 380f, 760f)
@@ -87,5 +91,23 @@ class OpeningTest {
         assertFalse(opening.wanted)
         assertNull(opening.shelf)
         assertEquals(0, gave)
+    }
+
+    @Test
+    fun `scrolled, it stays where it is when an app comes to it or goes`() = runBlocking {
+        val scrolled = Scrolled().apply { most = 900f }
+        assertEquals("on is forward", 600f, scrolled.state.scrollBy(600f), 0f)
+        scrolled.most = 1200f
+        assertEquals("a row more", 600f, scrolled.now, 0f)
+        scrolled.most = 400f
+        assertEquals("no farther than the last of them", 400f, scrolled.now, 0f)
+        scrolled.most = 900f
+        assertEquals("and back with them", 600f, scrolled.now, 0f)
+        scrolled.most = 400f
+        assertEquals("a finger has what it sees", -100f, scrolled.state.scrollBy(-100f), 0f)
+        assertEquals(300f, scrolled.now, 0f)
+        assertEquals("and is told what is left of its step at the end", 100f, scrolled.state.scrollBy(500f), 0f)
+        assertEquals("and at the top", -400f, scrolled.state.scrollBy(-900f), 0f)
+        assertEquals(0f, scrolled.now, 0f)
     }
 }

@@ -5,8 +5,8 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.rememberScrollableState
 import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
@@ -26,7 +26,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -176,6 +175,25 @@ internal class Opening(private val scope: CoroutineScope, private val gaveWay: (
     }
 }
 
+/**
+ * How far the apps of a collection that is open are scrolled, in pixels, of the [most] that they can be. An app that comes to
+ * it or goes meanwhile changes only that: the others stay where they are, if there are as many rows as to be there.
+ */
+@Stable
+internal class Scrolled {
+    var most by mutableFloatStateOf(0f)
+
+    private var far by mutableFloatStateOf(0f)
+    val now: Float get() = far.coerceAtMost(most)
+
+    /** On to the last of them is forward, as in every list. */
+    val state = ScrollableState { by ->
+        val before = now
+        far = (before + by).coerceIn(0f, most)
+        far - before
+    }
+}
+
 /** How much there is to see of what isn't on a closed collection, when it is so [open]. */
 private fun named(open: Float) = ((open - Motion.NAMES_FROM) / (1f - Motion.NAMES_FROM)).coerceIn(0f, 1f)
 
@@ -201,13 +219,8 @@ internal fun OpenCollection(opening: Opening, hands: Hands, iconSize: Dp, field:
     val grid = hands.grid
     val opened = remember(shelf.apps.size, free, title, grid) { with(density) { grid.openedOf(shelf.apps.size, free, title, AROUND.toPx(), LEAST.toPx()) } }
     val starts = remember(shelf, opening.from, fit, density) { fit.places(opening.from, shelf.apps, shelf.gathering, density) }
-    var scrolled by remember(shelf) { mutableFloatStateOf(0f) }
-    val most by rememberUpdatedState((opened.tall - opened.view.height).coerceAtLeast(0f))
-    val scrolling = rememberScrollableState { delta ->
-        val before = scrolled
-        scrolled = (scrolled - delta).coerceIn(0f, most)
-        before - scrolled
-    }
+    // Of this collection, whatever apps it has now: one that is installed or updated meanwhile doesn't bring it back to its top.
+    val scrolled = remember(shelf.gathering) { Scrolled() }.apply { most = (opened.tall - opened.view.height).coerceAtLeast(0f) }
     val name = stringResource(shelf.gathering.title)
     OnHome {
         val theme = LocalTheme.current
@@ -247,11 +260,11 @@ internal fun OpenCollection(opening: Opening, hands: Hands, iconSize: Dp, field:
                     .size(with(density) { opened.view.size.toDpSize() })
                     // At rest what is out of view is cut, and not touched either: the rows under it would be over the list.
                     .graphicsLayer { clip = opening.wanted && opening.open >= 1f }
-                    .then(if (opening.wanted && most > 0f) Modifier.scrollable(scrolling, Orientation.Vertical) else Modifier),
+                    .then(if (opening.wanted && scrolled.most > 0f) Modifier.scrollable(scrolled.state, Orientation.Vertical, reverseDirection = true) else Modifier),
             ) {
                 CompositionLocalProvider(LocalUnder provides Under.Glass) {
                     shelf.apps.forEachIndexed { index, app ->
-                        key(app.key) { Inside(app, starts.getOrElse(index) { Rect.Zero }, opened.corner(index), opened, screen, { scrolled }, opening, iconSize, hands, field) }
+                        key(app.key) { Inside(app, starts.getOrElse(index) { Rect.Zero }, opened.corner(index), opened, screen, { scrolled.now }, opening, iconSize, hands, field) }
                     }
                 }
             }
