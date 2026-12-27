@@ -588,9 +588,10 @@
       offre widget è `FAIL`), `apps-asks` (WiFi Widget chiede di mettere sulla
       Home il suo widget, Fossify Notes una scorciatoia a una nota: il pannello, "Aggiungi", e sono lì).
 
-    Il 26 dicembre 2026 `apps` e `apps-menus` duravano da 10 a 11 minuti e mezzo, `apps-offers` 7 al più, `apps-sizes` da 14
-    a 18 e `apps-widgets` da 17 a 19, con Android 15 a un minuto dai 20 di `LIMIT`: per questo dal 27 quei due sono cinque
-    (`prove.md`). Con Android 15 e 17 gli esiti sono gli stessi. Il 25 dicembre due
+    Il 26 dicembre 2026 `apps` e `apps-menus` duravano da 10 a 11 minuti e mezzo, `apps-offers` 7 al più. Il 27, con Android
+    15 e 17, `apps-widgets` 410 e 521 s, `apps-widgets-more` 580 e 615, `apps-glass` 284 e 326, `apps-sizes` 428 e 476,
+    `apps-sizes-more` 560 e 589 (`prove.md`): uniti, i widget arrivavano a un minuto dai 20 di `LIMIT`, e gli esiti delle
+    due metà sono quelli di prima. Con Android 15 e 17 gli esiti sono gli stessi. Il 25 dicembre due
     controlli sono caduti per un difetto vero, corretto prima della 0.5.0: `apps-looks` (di vetro pMetro e Notally erano un
     quadrato pieno) e `apps-sizes` (Auxio dice di poter essere alto una cella, e ne restava due). Gli altri difetti li hanno
     trovati le foto: dopo una correzione delle icone si confrontano una per una quelle di prima e di dopo
