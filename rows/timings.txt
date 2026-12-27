@@ -1,0 +1,8 @@
+rows
+     65 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     11 s  before its checks, myGlass is started for the first time, and Aspetto closed
+      1 s  before its checks, the list of the apps is in collections, with the four apps opened more in the first
+    103 s  collection-rows
+      2 s  the logs, at the end
+    142 s  all of rows: 1058 s before the 1200 s after which no other check starts
