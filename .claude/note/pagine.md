@@ -39,7 +39,11 @@
     spazio, sullo sfondo la `Card` di sempre. Sopra un titolo ci sono 32 dp; 16 sopra quello del primo gruppo di una
     sezione (`opens`), o il titolo della sezione starebbe a metà tra quello che lo precede e quello che annuncia. Le
     righe di una lista sola stanno in `Rows`, con un `Hairline` tra due: lì si toccano, e ognuna tiene 8 dp sopra e
-    sotto quello che dice.
+    sotto quello che dice. Il tasto di una riga (`Line`) sta alla sua fine; dove le parole accanto a lui avrebbero troppo
+    poco posto va sotto di loro, a 8 dp, a sinistra come loro (`under`), con la regola e la funzione delle righe della casa
+    nella ricerca (`narrowHouse`: uno schermo più stretto di 300 dp per la grandezza dei caratteri). Così le righe della
+    scheda "Su tutto il telefono" (`Step`): coi caratteri al 200% il tasto è sotto, coi caratteri di serie, a 411 e a 360
+    dp, accanto.
   - `Window` è un buco nel piano: lo sfondo nitido di quel punto dello schermo, per vedere com'è sulla Home quello che
     si sceglie (le icone, i widget nell'accento, il pezzo di Home del vetro, un widget nudo). Un'immagine, quella della Home
     che c'è già, e nessuno shader; non si tocca, e TalkBack non la legge (niente di quello che ha dentro, nemmeno «Cerca»).

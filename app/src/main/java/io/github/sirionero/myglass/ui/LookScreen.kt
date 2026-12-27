@@ -114,6 +114,7 @@ import io.github.sirionero.myglass.glass.makeBackdrop
 import io.github.sirionero.myglass.glass.rememberPanePainter
 import io.github.sirionero.myglass.home.standing
 import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.search.narrowHouse
 import io.github.sirionero.myglass.system.GlassWallpaper
 import io.github.sirionero.myglass.system.Phone
 import io.github.sirionero.myglass.system.Place
@@ -541,17 +542,21 @@ fun WholePhoneCard(phoneDark: Boolean, settings: Settings, follow: () -> Unit) {
 
 /**
  * One thing read from the phone: as it should be, or with what to touch to get it there, which is of the accent if it is the
- * [main] thing to do. Beside its title the colours that are [shown] of it, if any.
+ * [main] thing to do. Beside its title the colours that are [shown] of it, if any. The button is at the end of the row, or under
+ * the words where they would have too little room beside it, as in the rows of the house in the search ([narrowHouse]).
  */
 @Composable
-private fun Step(title: String, detail: String?, done: Boolean, button: Int = R.string.set, main: Boolean = true, shown: List<Int>? = null, run: (() -> Unit)? = null) =
-    Line(title, detail, beside = shown?.let { colours -> @Composable { Discs(colours) } }) {
+private fun Step(title: String, detail: String?, done: Boolean, button: Int = R.string.set, main: Boolean = true, shown: List<Int>? = null, run: (() -> Unit)? = null) {
+    val touched: (@Composable () -> Unit)? = run?.takeUnless { done }?.let { onClick -> @Composable { PillButton(stringResource(button), main = main, onClick = onClick) } }
+    val under = touched != null && narrowHouse()
+    Line(title, detail, beside = shown?.let { colours -> @Composable { Discs(colours) } }, under = touched.takeIf { under }) {
         when {
             // It ends where the button of the next step does, and not the square it is drawn in.
             done -> GlyphIcon(Glyph.Check, LocalTheme.current.accent, Modifier.offset(x = 3.dp), line = BOLD_LINE)
-            run != null -> PillButton(stringResource(button), main = main, onClick = run)
+            !under -> touched?.invoke()
         }
     }
+}
 
 /** The colours that the phone has now, a disc each: those of its own screens, and of the apps that follow it. They change when Android takes others. */
 @Composable
