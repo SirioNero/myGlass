@@ -8803,7 +8803,9 @@ def some_events():
     now, midnight, zone = emulator_day()
     MADE_ON[:] = midnight, calendar
     hour, day = 3600, 86400
-    said = [an_event(COFFEE, now - hour // 2, now + hour + hour // 4, COFFEE_AT),
+    # Over before midnight, however late it is: one that goes on past it is of tomorrow too, and came there before the dentist.
+    over = min(now + hour + hour // 4, midnight + day - 60)
+    said = [an_event(COFFEE, now - hour // 2, over, COFFEE_AT),
             an_event(DENTIST, midnight + day + 12 * hour + hour // 2, midnight + day + 13 * hour, DENTIST_AT),
             an_event(EVE, midnight + day + 20 * hour + hour // 2, midnight + day + 23 * hour, EVE_AT),
             an_event(DENTIST, midnight - 40 * day + 18 * hour, midnight - 40 * day + 18 * hour + hour // 2),
@@ -9235,7 +9237,9 @@ def agenda_ready():
         return
     now, midnight, zone = emulator_day()
     hour, day = 3600, 86400
-    said_ = [an_event(BRUNA, now - hour // 3, now + hour + hour // 6), an_event(OTTAVIA, midnight + day + 13 * hour, midnight + day + 14 * hour + hour // 2),
+    # The breakfast is over before midnight, however late it is, as the coffee of the search (some_events).
+    over = min(now + hour + hour // 6, midnight + day - 60)
+    said_ = [an_event(BRUNA, now - hour // 3, over), an_event(OTTAVIA, midnight + day + 13 * hour, midnight + day + 14 * hour + hour // 2),
              an_event(UGO, midnight + zone + 2 * day, 0, days=1)]
     have = adb("shell", f"content query --uri {EVENTS} --projection title")
     missing = [title for title in (BRUNA, OTTAVIA, UGO) if f"title={title}" not in have]
