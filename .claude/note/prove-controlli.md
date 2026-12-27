@@ -328,7 +328,8 @@
     «persona» non trova nessuno. Era in `house`, che con lei passava i 12 minuti), `house-board` (foto: la plancia della cucina; una tessera accende il pensile, il
     disco delle luci le spegne tutte con un comando solo e il titolo lo dice; un dito che sale dalla barra fa scorrere e non
     comanda niente, uno che la percorre di lato cambia la luminosità con un comando solo; uno che Android si riprende a metà
-    (`CANCEL`) non comanda niente e la barra torna com'era; la musica va in pausa e il disco dice Riproduci; la lampada
+    (`CANCEL`) non comanda niente e la barra torna com'era; la musica va in pausa, il disco dice Riproduci e la barra resta a
+    quella cassa mentre l'altra della cucina suona, con la sua tessera; la lampada
     dell'isola tenuta premuta ha la sua barra; la memoria con la plancia e con quella barra aperta; un dito di lato tra il campo
     e il riquadro, dove la barra è uscita dal vetro e non si vede, non comanda niente),
     `house-board-quiet` (come `house-quiet`, dopo la plancia).
@@ -614,7 +615,10 @@
     suo: se il PIN restasse, nessun altro controllo troverebbe più la Home (`locked_by_pin` lo mette e lo toglie, qualunque
     cosa succeda). Con l'elenco in raccolte «Sblocca» fa chiedere il PIN ad Android: il tasto Home porta alla Home, e l'elenco
     non si riapre da sé; scritto il PIN l'elenco è com'era, in fondo, con l'orologio dello spazio tutto in vista
-    (`space-pin-opened.png`). Il PIN lo scrive un dito sui tasti della tastiera di Android, di cui si sa solo dove comincia:
+    (`space-pin-opened.png`); così chiesto dalla sua riga in fondo alla A–Z (`space-pin-letters`: l'elenco resta dalla A alla Z,
+    con l'orologio dello spazio in vista sotto il suo nome) e dalla riga che il suo nome trova nella ricerca (`space-pin-search`:
+    la ricerca resta con le sue parole, che trovano l'orologio).
+    Il PIN lo scrive un dito sui tasti della tastiera di Android, di cui si sa solo dove comincia:
     una foto di chi chiede il blocco viene nera. Con `input text`, che sono i tasti di una tastiera attaccata, Android dà il
     cursore al campo dell'elenco, e la A–Z viene con lui.
   - `collections`, l'elenco in raccolte (con le app dell'emulatore): `collections-off` (su un telefono nuovo «Raggruppa in
@@ -700,6 +704,14 @@
     - `apps-offers`: `apps-offers` ("Dalle tue app" con ogni anteprima; se in fondo all'elenco manca un'app che per Android
       offre widget è `FAIL`), `apps-asks` (WiFi Widget chiede di mettere sulla
       Home il suo widget, Fossify Notes una scorciatoia a una nota: il pannello, "Aggiungi", e sono lì).
+    - `apps-work`, anche lui solo col suo nome: un profilo di lavoro come lo fa un'azienda (`at_work`) con otto delle app vere
+      (`AT_WORK`: vecchie e nuove, disegni su un fondo, una tessera bianca, foto), le prime sei sulla Home accanto alle stesse
+      del telefono, quattro di loro in una cartella, le ultime due nel dock, anche lì accanto alle loro. Foto sotto Chiaro,
+      Scuro, Chiaro sopra la foto scura e con le icone di vetro: la Home, la cartella aperta (non sopra la foto), l'elenco, e
+      sotto Chiaro e col vetro la ricerca (`apps-work-<aspetto>-*.png`);
+      poi con le raccolte e dalla A alla Z (`apps-work-collections.png`, `apps-work-a-to-z.png`). Nei loro colori ogni copia
+      ha il disco bianco del segno di Android in basso a destra, dentro la forma (`unsigned` ne guarda un anello); a chi ha lo
+      schermo letto le copie dicono anche il profilo, come Android (`getUserBadgedLabel`), e le app del telefono il nome solo.
 
     Il 26 dicembre 2026 `apps` e `apps-menus` duravano da 10 a 11 minuti e mezzo, `apps-offers` 7 al più, `apps-sizes` da 14
     a 18 e `apps-widgets` da 17 a 19, con Android 15 a un minuto dai 20 di `LIMIT`: per questo dal 27 quei due sono cinque

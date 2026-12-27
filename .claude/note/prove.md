@@ -2,7 +2,9 @@
 
 - **Build** a ogni push (non su `ci/**` né su `design/**`). Su `main` compila anche la release, R8 compreso (circa 2
   minuti in più), ed è la sola corsa che scrive la cache di Gradle: le altre la leggono, e lì trovano tutto quello che
-  serve anche a una release.
+  serve anche a una release. La Build di un ramo che ha già un commit nuovo lascia il posto a quella del nuovo
+  (`concurrency`, «cancelled»): con otto squadre insieme erano macchine perse. Su `main` e su `release/**` no, ogni
+  commit ha la sua.
 - Se una libreria non arriva (429, 5xx, tempo scaduto, connessione chiusa) `.github/build.sh` riprova dopo 20 secondi e
   dopo altri 60, l'ultima volta chiedendo prima alla copia di Maven Central di Google: sta lì e non in
   `settings.gradle.kts` perché F-Droid accetta solo i repository che conosce. Un errore del codice o di un test è
@@ -31,7 +33,7 @@
     ognuna anche la strada, sotto un dito fermo (`focus-*-half-1…3.png`); quella in giù è con qualcosa di scritto
     (`search-away-*.png`). Prima, lo spazio privato fatto dalla shell, in fondo all'elenco, aperto, bloccato e riaperto
     sotto Scuro e Chiaro, e il suo orologio trovato dalla ricerca accanto a quello del telefono (`space-*.png`); poi va via.
-    Alla fine le raccolte, sotto Scuro e Chiaro: in cima e in fondo (`collections-*.png`), «Chiamate e messaggi» aperta
+    Alla fine le raccolte, sotto Scuro e Chiaro: in cima e in fondo, se c'è (`collections-*.png`), «Chiamate e messaggi» aperta
     tenendo il suo vetro dove sarebbe la quarta app e richiusa con Indietro (`collection-*.png`), poi l'elenco dalla A alla
     Z dal campo, scorso, toccato in fondo alle lettere, di nuovo alle raccolte con Indietro e con «se» scritto
     (`a-to-z-*.png`). Col menu di Orologio tenuto su una raccolta e di Contatti nella raccolta aperta, anche sotto Laguna,
@@ -114,7 +116,7 @@
   anche una casa, che è una fonte intera (`House.kt`): con un cancello, un garage e una serratura per cui offre un verbo, una
   luce che non dice mai di essersi accesa; e sa non rispondere, lanciare errori, morire mentre fa qualcosa, avere tremila
   cose o nomi di un milione di lettere, e conoscere un'altra myGlass e non far entrare nessuno. `Reader.kt` preme un tasto come TalkBack, senza un dito.
-  La sua casa ha anche stanze, con le luci, una cassa che suona e un termometro, e chi ci vive: chi in casa, chi in palestra
+  La sua casa ha anche stanze, con luci, due casse che suonano e un termometro, e chi ci vive: chi in casa, chi in palestra
   con la sua posizione, e con `house-untold` nessuno dice dove si trova. Con `house-slow` risponde quasi quanto myGlass
   aspetta e non ha niente finché non le si chiede di guardare: così l'elenco arriva dopo le altre righe. Con `house-before`
   è come le fonti prima delle stanze e delle persone, la Plancia pubblicata: le colonne di allora, nessuno che ci vive,
@@ -184,6 +186,13 @@
   volta, anche a più corse insieme: in una corsa intera almeno trenta aspettano che altri finiscano. Quel giorno con
   Android 15 hanno aspettato in undici, fino a 11 minuti, e la corsa è durata 29; con la 17, pronta un minuto dopo,
   hanno aspettato tutti, da 6 a 23 minuti, e la corsa è durata 38.
+  Nelle corse intere della 0.7.0 (27 dicembre 2026, una con Android 15 e una con la 17, lanciate con quella del debug e
+  quella delle app vere, e altre in corsa) due gruppi hanno passato i 12 minuti: `messages` con Android 15 (905 s; con la 17
+  647) e `space` con la 17 (787 s; con la 15 575). Poi, con Android 15, `house` 666 s, `search` 611, `house-trust` 607,
+  `folders-seen` 586, `home` 579, `resize-seen` 554, `pins-actions` 544, `look` 542, e gli altri sotto i 9 minuti;
+  `house-board` e `house-people` poco più di 4, `web` 3 e mezzo. Con la 17 nessun altro oltre gli 11 minuti e mezzo
+  (`house-seen` 693 s). Le macchine erano poche per tutte: con Android 15 i gruppi hanno aspettato fino a 67 minuti,
+  compresi i 6 della build, e la corsa è durata un'ora e mezza; con la 17 fino a 35, e un'ora.
 - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
   minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
   controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è
@@ -241,8 +250,10 @@
   (`Touched window was removed: … InputMethod`; `dumpsys input` dice chi ha il tocco). Nella Preview di debug la
   pagina in più della Home in modifica così non girava, tre corse su cinque il 24 dicembre 2026: ora quel dito viene
   prima che la ricerca scenda (`preview.sh`). Il widget del suo Calendario cade da solo appena ha un evento da
-  mostrare, in qualsiasi Home (un `Long` convertito a `Int` in `CalendarAppWidgetService`, visto nel log): non serve
-  a provare niente. Di quello che sta in parte sotto altro `uiautomator` dice solo il pezzo che resta fuori, e il centro di
+  mostrare, in qualsiasi Home (una `NullPointerException` in `CalendarAppWidgetModel.kt:236`, `getString(...) must not be
+  null`, in `crash-others.txt` dei gruppi con le app vere): non serve a provare niente. Così BatteryBot Pro, tra le app vere,
+  appena il suo widget viene messo (`ForegroundServiceStartNotAllowedException`: avvia da dietro un servizio in primo piano).
+  Di quello che sta in parte sotto altro `uiautomator` dice solo il pezzo che resta fuori, e il centro di
   quel pezzo non è il suo: il tasto di Oggi, coperto in alto dalle icone, sembrava 6 dp più in basso, e un dito «a 20 dp»
   da lui lo toccava (`resize-leave`, 25 dicembre 2026). Nel suo primo fotogramma una Home appena avviata non sa quanto
   sono alte le barre di Android, e tutto è più in su: una lettura dello schermo può durare tre secondi e cominciare lì. Chi

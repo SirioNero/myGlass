@@ -6,7 +6,7 @@
   `Apps.privateSpace`, solo mentre è aperto (sbloccato e non in quiet mode), segnate `secret`. In fondo all'elenco delle app
   c'è un vetro della Home: chiuso è alto 64 dp, col lucchetto, «Spazio privato» e «Sblocca»; aperto ha «Blocca»,
   l'ingranaggio se Android offre la sua pagina (`getPrivateSpaceSettingsIntent`, da Android 16) e le sue app nelle colonne
-  dell'elenco, senza il distintivo, che hanno nella ricerca (`getUserBadgedIcon`). «Sblocca» chiede ad Android di aprirlo
+  dell'elenco, senza il segno del profilo, che hanno nella ricerca (`icone.md`). «Sblocca» chiede ad Android di aprirlo
   (`requestQuietModeEnabled`): Android chiede il blocco dello schermo e, se non viene dato, non dice niente; la parola resta
   al 40% finché lo spazio non si apre, o per 2 s dopo che la Home è tornata davanti. Da Android 16, se Android lo nasconde
   da chiuso (`PRIVATE_SPACE_ENTRYPOINT_HIDDEN`, che Impostazioni chiama «Nascondi lo spazio privato») nell'elenco non c'è,
@@ -18,11 +18,14 @@
   sue notifiche si trovano solo mentre è aperto, finché Android le porta, come le altre: in memoria, mai in un file.
 - Dato il blocco, l'elenco è com'era, con lo spazio dentro (`Unlocking` e `GoesOnWithSpace` in `home/SpaceRows.kt`, il primo con
   test). Android lo chiede sopra la Home, o su una pagina sua (la prima volta dopo che si accende il telefono), e quella pagina
-  ferma la Home, che chiude l'elenco con qualunque cosa la fermi: qui no, se «Sblocca» è stato toccato da meno di 15 s e lo
-  spazio è ancora chiuso; chi torna col tasto Home ritrova la Home. Aperto, il suo vetro cresce sotto il bordo dello schermo:
-  l'elenco, se era in fondo, va giù con lui a ogni passo (`requestScrollToItem`, chiesto e mai aspettato), e smette appena un
-  dito lo scorre o l'elenco se ne va. Lo fa solo «Sblocca»: dalla A–Z e dalla ricerca l'elenco si chiude ancora dietro la pagina
-  di Android.
+  ferma la Home, che chiude l'elenco con qualunque cosa la fermi: qui no, se lo spazio è stato chiesto da meno di 15 s ed è
+  ancora chiuso; chi torna col tasto Home ritrova la Home. Chi lo chiede, «Sblocca», la sua riga nella A–Z o la ricerca, passa
+  da `Apps.openSpace()`, che segna quando (`spaceAsked`), e dietro la pagina di Android restano l'elenco o la ricerca con le
+  sue parole: una domanda che Android non prende non si aspetta, e una a cui la Home è già tornata non si aspetta due volte.
+  Aperto, il suo vetro cresce sotto il bordo dello schermo: l'elenco, se era in fondo, va giù con lui a ogni passo
+  (`requestScrollToItem`, chiesto e mai aspettato), e smette appena un dito lo scorre o l'elenco se ne va. Nella A–Z, mentre la
+  sua intestazione si vede, l'elenco la porta in cima, o fin dove arriva, con le sue app sotto (la riga, come quella di un'app,
+  manda via la tastiera, che se no starebbe sopra di loro).
 - Le raccolte (0.7, `apps/Gatherings.kt` puro con test, `home/Collections.kt`, `home/OpenCollection.kt`, `home/AToZ.kt`):
   scelte in Aspetto (blocco «Elenco delle app», `Settings.collections`, no di partenza: l'elenco è com'era) toccando uno di
   due telefoni disegnati, «Griglia» e «Raccolte» (`ListChoice` in `ui/LookScreen.kt`; TalkBack dice di «Raccolte» anche cosa

@@ -14286,6 +14286,73 @@ def space_pin():
     return f"Asked by {page}, the Home button brought the Home, and the PIN the list, with the space open at its end"
 
 
+def asked_elsewhere(ask):
+    """The space locked, and asked for by [ask] on a phone with a PIN, with the list in collections: the page of Android that asked
+    for the PIN, once it is written and the space is open."""
+    if not space_said()[0]:
+        lock_space()
+    ask()
+    if not until(lock_asked, 20):
+        raise Unseen(f"with a PIN on the phone Android asked for nothing: it says {space_said()}, and in front there is {front()}")
+    page = lock_asked()
+    if not write_pin():
+        raise Unseen(f"the PIN was written for {page}, and the space did not open: Android says {space_said()}, and in front there is {front()}")
+    return page
+
+
+def space_pin_letters():
+    """On a phone with a lock, the space asked for from its row at the end of the list from A to Z: once the PIN is written the
+    list is there as it was, from A to Z, and the space has come in sight under its name, with its clock. Who waits for the lock
+    is said where the space is asked for, whoever asks (Apps.openSpace)."""
+    first = settings()
+    start_with({**first, "collections": True})
+
+    def ask():
+        app_list()
+        to_letters()
+        to_the_end()
+        if not on_screen(lambda: find(SPACE_NAME) and views(text="Sblocca"), 15):
+            raise Unseen(f"at the end of the list from A to Z there is not the space locked, with Sblocca. On the screen: {words()}")
+        touch("tap", *centre(views(text="Sblocca")[0]))
+
+    def there():
+        heading = find(SPACE_NAME)
+        return heading and find(FIELD) and not shelves() and any(
+            box[1] > heading[3] and box[3] - box[1] >= dp(40) and box[3] < 2400 - dp(48) for names, box in screen() if CLOCK[0] in names and len(box) == 4)
+    try:
+        with locked_by_pin():
+            page = asked_elsewhere(ask)
+            shown = on_screen(there, 20)
+            picture("space-pin-letters-opened")
+            if not shown:
+                raise Wrong(f"after the PIN, asked by {page} from the list from A to Z, the list is not there from A to Z with the clock of the space in sight under its name. On the screen: {words()}")
+    finally:
+        start_with(first)
+    return f"Asked by {page} from the list from A to Z: after the PIN the list is there, with the space open in sight"
+
+
+def space_pin_search():
+    """On a phone with a lock, the space asked for from the row that its name finds in the search: once the PIN is written the
+    search is there with its words, which find the apps of the space in place of that row."""
+    first = settings()
+    start_with({**first, "collections": True})
+
+    def ask():
+        look_for("spazio privato", SPACE_ROW)
+        tap(SPACE_ROW)
+
+    try:
+        with locked_by_pin():
+            page = asked_elsewhere(ask)
+            shown = on_screen(lambda: views(text="spazio privato") and find(CLOCK[0]) and not find(SPACE_ROW), 20)
+            picture("space-pin-search-opened")
+            if not shown:
+                raise Wrong(f"after the PIN, asked by {page} from the search, the search is not there with its words and the clock of the space. On the screen: {words()}")
+    finally:
+        start_with(first)
+    return f"Asked by {page} from the search: after the PIN the search is there, with the clock of the space"
+
+
 def space_kept():
     """Nothing of the private space is kept once its clock was opened from the list and found by the search: no key of its
     apps in opened.json, settings.json or search.json, nor in what myGlass writes in the log, nor in the copy of everything,
@@ -16574,6 +16641,8 @@ STEPS = [
     # With the ones above it would take longer than a group is meant to; and if ever its PIN stayed, no other check would find it.
     group("space-pin", OPENED, A_SPACE),
     ("space-pin", "on a phone with a lock, after Sblocca and the PIN the list is open where it was, at its end, with the space open in sight; who goes Home instead has the Home", space_pin),
+    ("space-pin-letters", "asked for from the list from A to Z, after the PIN the list is there from A to Z, with the space open in sight under its name", space_pin_letters),
+    ("space-pin-search", "asked for from the search, after the PIN the search is there with its words, which find the clock of the space", space_pin_search),
     group("collections", OPENED),
     ("collections-off", "on a new phone Raccolte is not chosen, in Elenco delle app, and the list is as it was", collections_off),
     ("collections-on", "turned on it is saved, and the list is in collections: the most used first, the calls and the tools with their apps, each named", collections_on),
