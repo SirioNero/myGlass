@@ -5,6 +5,11 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
+import java.time.temporal.ChronoUnit
+import java.util.Locale
 
 /*
  * The calendar of the phone, as myGlass reads it: only to show it, in the search and in the widget of the events, and never to
@@ -160,3 +165,165 @@ fun List<Event>.nextChange(now: Long, zone: ZoneId): Long {
     return next
 }
 
+/** How a day is said beside an event, from today: the same in the search and in the widget. */
+sealed interface DayWord {
+    data object Today : DayWord
+    data object Tomorrow : DayWord
+    data object Yesterday : DayWord
+
+    /** Up to six days ahead or back: its name and its number, «Sabato 26». */
+    data class Weekday(val day: LocalDate) : DayWord
+
+    /** Further: «12 gennaio», and with its [year] where it is more than six months away. */
+    data class Date(val day: LocalDate, val year: Boolean) : DayWord
+}
+
+/** How [day] is said, [today]. */
+fun dayWord(day: LocalDate, today: LocalDate): DayWord {
+    val apart = ChronoUnit.DAYS.between(today, day)
+    return when {
+        apart == 0L -> DayWord.Today
+        apart == 1L -> DayWord.Tomorrow
+        apart == -1L -> DayWord.Yesterday
+        apart in -6L..6L -> DayWord.Weekday(day)
+        else -> DayWord.Date(day, year = day.isAfter(today.plusMonths(6)) || day.isBefore(today.minusMonths(6)))
+    }
+}
+
+/** When an event is, as it is said at a moment: how the day goes with the hours, or with the other days. */
+sealed interface Said {
+    /** Going on, and over at [end], today or in the night after: «Adesso, fino alle 10:15». */
+    data class Now(val end: Long) : Said
+
+    /** All of one [day]: «Domani, tutto il giorno». */
+    data class AllDay(val day: DayWord) : Said
+
+    /** On [day], from [begin] to [end]: «Oggi, 16:30 – 17:15». */
+    data class Hours(val day: DayWord, val begin: Long, val end: Long) : Said
+
+    /** On [day] from [begin], and over on the day after: «Sabato 26, dalle 22:00». */
+    data class From(val day: DayWord, val begin: Long) : Said
+
+    /** On more days, from [first] to [last]: «Da venerdì 25 a domenica 27». */
+    data class Days(val first: DayWord, val last: DayWord) : Said
+
+    /** On more days, begun already, and on until [last], which is within six days: «Fino a domenica 27». */
+    data class Until(val last: DayWord) : Said
+}
+
+/**
+ * When it is, as it is said at [now] on the clock of the phone. On more days is one that is all day on more than one, or one with
+ * hours on more than two: one that ends the day after it begins is an evening that goes on into the night. Of one on more days
+ * that has begun, and ends further than six days away, all of it is said.
+ */
+fun Event.said(now: Long, zone: ZoneId): Said {
+    val today = dateIn(now, zone)
+    val first = firstDay(zone)
+    val last = lastDay(zone)
+    val more = if (allDay) last != first else last.isAfter(first.plusDays(1))
+    return when {
+        going(now, zone) && more && dayWord(last, today) !is DayWord.Date -> Said.Until(dayWord(last, today))
+        going(now, zone) && !more && !allDay -> Said.Now(until(zone))
+        allDay && !more -> Said.AllDay(dayWord(first, today))
+        more -> Said.Days(dayWord(first, today), dayWord(last, today))
+        last != first -> Said.From(dayWord(first, today), begin)
+        else -> Said.Hours(dayWord(first, today), begin, maxOf(begin, end))
+    }
+}
+
+/**
+ * The words that say when an event is, in one language: those of its strings as they are written in the middle of a sentence
+ * ("oggi", "fino alle %1$s"), and the names of the days and of the months in the same language ([locale]). The hours as the phone
+ * writes them, of [hours24] or of 12. The widget of the events says its days with these, as the search does.
+ */
+class Words(
+    val today: String,
+    val tomorrow: String,
+    val yesterday: String,
+    val now: String,
+    val untilHour: String,
+    val allDay: String,
+    val fromHour: String,
+    val days: String,
+    val untilDay: String,
+    val hoursSpoken: String,
+    val every: Map<Every, String>,
+    val untitled: String,
+    val locale: Locale,
+    val hours24: Boolean,
+)
+
+/** As it is written where it begins a sentence: «Oggi», «Sabato 26». */
+fun Words.first(words: String): String = words.replaceFirstChar { it.titlecase(locale) }
+
+/** How [word] is written in the middle of a sentence: «oggi», «sabato 26», «12 gennaio», «12 gennaio 2028». */
+fun Words.day(word: DayWord): String = when (word) {
+    DayWord.Today -> today
+    DayWord.Tomorrow -> tomorrow
+    DayWord.Yesterday -> yesterday
+    is DayWord.Weekday -> "${word.day.dayOfWeek.getDisplayName(TextStyle.FULL, locale)} ${word.day.dayOfMonth}"
+    is DayWord.Date -> DateTimeFormatter.ofPattern(if (word.year) "d MMMM y" else "d MMMM", locale).format(word.day)
+}
+
+/** The day as the title of what is on it: «Domani · giovedì 24 dicembre», «Lunedì 28 dicembre». */
+fun Words.dayTitle(day: LocalDate, today: LocalDate): String {
+    val word = dayWord(day, today)
+    val far = day.isAfter(today.plusMonths(6)) || day.isBefore(today.minusMonths(6))
+    val whole = DateTimeFormatter.ofPattern(if (far) "EEEE d MMMM y" else "EEEE d MMMM", locale).format(day)
+    return first(if (word == DayWord.Today || word == DayWord.Tomorrow || word == DayWord.Yesterday) "${day(word)} · $whole" else whole)
+}
+
+/** An hour as the phone writes it: «16:30», or «4:30 PM». */
+fun Words.hour(at: Long, zone: ZoneId): String {
+    val time = Instant.ofEpochMilli(at).atZone(zone)
+    return if (hours24) clock(time) else "${clock(time)} ${half(time)}"
+}
+
+/** From an hour to another of the same day: «16:30 – 17:15», «4:30 – 5:15 PM», «11:30 AM – 12:15 PM». A moment is its hour. */
+fun Words.hours(begin: Long, end: Long, zone: ZoneId): String {
+    if (end <= begin) return hour(begin, zone)
+    val from = Instant.ofEpochMilli(begin).atZone(zone)
+    val to = Instant.ofEpochMilli(end).atZone(zone)
+    return when {
+        hours24 -> "${clock(from)} – ${clock(to)}"
+        (from.hour < 12) == (to.hour < 12) -> "${clock(from)} – ${clock(to)} ${half(to)}"
+        else -> "${clock(from)} ${half(from)} – ${clock(to)} ${half(to)}"
+    }
+}
+
+private fun Words.clock(time: ZonedDateTime): String =
+    if (hours24) "%02d:%02d".format(Locale.ROOT, time.hour, time.minute) else "%d:%02d".format(Locale.ROOT, (time.hour + 11) % 12 + 1, time.minute)
+
+private fun Words.half(time: ZonedDateTime): String = DateTimeFormatter.ofPattern("a", locale).format(time)
+
+/**
+ * When it is, in one piece or two: the day, and what is said of it, the hours. A card writes the second after a comma, and a row
+ * after a dot, «Sabato 26 · 10:00 – 11:30». [withDay] false where the day is said over them already, as the title of a day.
+ */
+fun Words.pieces(said: Said, zone: ZoneId, withDay: Boolean = true): List<String> = when (said) {
+    is Said.Now -> listOf(first(now), untilHour.format(hour(said.end, zone)))
+    is Said.AllDay -> if (withDay) listOf(first(day(said.day)), allDay) else listOf(first(allDay))
+    is Said.Hours -> if (withDay) listOf(first(day(said.day)), hours(said.begin, said.end, zone)) else listOf(hours(said.begin, said.end, zone))
+    is Said.From -> fromHour.format(hour(said.begin, zone)).let { if (withDay) listOf(first(day(said.day)), it) else listOf(first(it)) }
+    is Said.Days -> listOf(first(days.format(shortFirst(said.first, said.last), day(said.last))))
+    is Said.Until -> listOf(first(untilDay.format(day(said.last))))
+}
+
+/** Of two dates of the same month the first is its number: «2 – 6 gennaio». */
+private fun Words.shortFirst(first: DayWord, last: DayWord): String =
+    if (first is DayWord.Date && last is DayWord.Date && first.day.month == last.day.month && first.day.year == last.day.year) "${first.day.dayOfMonth}" else day(first)
+
+/** As it is read aloud: «Domani, dalle 20:30 alle 23:00». */
+fun Words.spoken(said: Said, zone: ZoneId, withDay: Boolean = true): String = when {
+    said is Said.Hours && said.end > said.begin -> {
+        val hours = hoursSpoken.format(hour(said.begin, zone), hour(said.end, zone))
+        if (withDay) "${first(day(said.day))}, $hours" else first(hours)
+    }
+    else -> pieces(said, zone, withDay).joinToString(", ")
+}
+
+/** What is said under it beside the place: how often it repeats, «Ogni settimana · Circolo Tennis Lame», or the place alone. */
+fun Words.place(event: Event): String? {
+    val often = event.every?.let { every[it] }?.let(::first) ?: return event.place
+    return if (event.place == null) often else "$often · ${event.place}"
+}

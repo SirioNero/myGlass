@@ -10,13 +10,16 @@ import android.database.Cursor
 import android.os.SystemClock
 import android.provider.CalendarContract
 import android.provider.CalendarContract.Instances
+import android.text.format.DateFormat
 import android.util.Log
+import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.search.told
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.conflate
 import java.time.ZoneId
+import java.util.Locale
 
 /** What is read of each time: as few columns as tell what is in Events.kt. */
 private val COLUMNS = arrayOf(
@@ -113,6 +116,36 @@ class PhoneCalendar(private val context: Context) {
         .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, event.begin)
         .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, event.end)
         .putExtra(CalendarContract.EXTRA_EVENT_ALL_DAY, event.allDay)
+}
+
+/**
+ * The words that say when an event is, in the language of myGlass's texts, with the names of the days and months in that same
+ * one: Italian where those are Italian, and else English. The hours as the phone writes them now, of 24 or of 12.
+ */
+fun Context.eventWords(): Words {
+    val texts = resources
+    return Words(
+        today = texts.getString(R.string.events_today),
+        tomorrow = texts.getString(R.string.events_tomorrow),
+        yesterday = texts.getString(R.string.events_yesterday),
+        now = texts.getString(R.string.events_now),
+        untilHour = texts.getString(R.string.events_until_hour),
+        allDay = texts.getString(R.string.events_all_day),
+        fromHour = texts.getString(R.string.events_from_hour),
+        days = texts.getString(R.string.events_days),
+        untilDay = texts.getString(R.string.events_until_day),
+        hoursSpoken = texts.getString(R.string.events_hours_spoken),
+        every = mapOf(
+            Every.Day to texts.getString(R.string.events_every_day),
+            Every.Week to texts.getString(R.string.events_every_week),
+            Every.Month to texts.getString(R.string.events_every_month),
+            Every.Year to texts.getString(R.string.events_every_year),
+            Every.Other to texts.getString(R.string.events_repeats),
+        ),
+        untitled = texts.getString(R.string.events_untitled),
+        locale = if (texts.configuration.locales[0].language == "it") Locale.ITALIAN else Locale.ENGLISH,
+        hours24 = DateFormat.is24HourFormat(this),
+    )
 }
 
 private fun Cursor.intOrNull(column: Int): Int? = if (isNull(column)) null else getInt(column)

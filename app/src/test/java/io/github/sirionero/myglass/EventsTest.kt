@@ -3,13 +3,16 @@ package io.github.sirionero.myglass
 import io.github.sirionero.myglass.events.CANCELLED
 import io.github.sirionero.myglass.events.DAY
 import io.github.sirionero.myglass.events.DECLINED
+import io.github.sirionero.myglass.events.DayWord
 import io.github.sirionero.myglass.events.Event
 import io.github.sirionero.myglass.events.Every
+import io.github.sirionero.myglass.events.Said
 import io.github.sirionero.myglass.events.ahead
 import io.github.sirionero.myglass.events.asked
 import io.github.sirionero.myglass.events.between
 import io.github.sirionero.myglass.events.byTime
 import io.github.sirionero.myglass.events.counts
+import io.github.sirionero.myglass.events.dayWord
 import io.github.sirionero.myglass.events.everyOf
 import io.github.sirionero.myglass.events.firstDay
 import io.github.sirionero.myglass.events.from
@@ -19,6 +22,7 @@ import io.github.sirionero.myglass.events.lastDay
 import io.github.sirionero.myglass.events.nextChange
 import io.github.sirionero.myglass.events.nextFirst
 import io.github.sirionero.myglass.events.once
+import io.github.sirionero.myglass.events.said
 import io.github.sirionero.myglass.events.startOf
 import io.github.sirionero.myglass.events.until
 import org.junit.Assert.assertEquals
@@ -212,6 +216,51 @@ class EventsTest {
         assertEquals(Every.Other, everyOf("FREQ=WEEKLY;INTERVAL=2"))
         assertEquals(Every.Other, everyOf("FREQ=HOURLY"))
         assertEquals(Every.Other, everyOf("anything at all"))
+    }
+
+    @Test
+    fun `a day is today, tomorrow or yesterday, its name up to six days away, and else its date, with the year past six months`() {
+        val today = day("2026-12-23")
+        assertEquals(DayWord.Today, dayWord(today, today))
+        assertEquals(DayWord.Tomorrow, dayWord(day("2026-12-24"), today))
+        assertEquals(DayWord.Yesterday, dayWord(day("2026-12-22"), today))
+        assertEquals(DayWord.Weekday(day("2026-12-26")), dayWord(day("2026-12-26"), today))
+        assertEquals(DayWord.Weekday(day("2026-12-29")), dayWord(day("2026-12-29"), today))
+        assertEquals(DayWord.Date(day("2026-12-30"), year = false), dayWord(day("2026-12-30"), today))
+        assertEquals(DayWord.Weekday(day("2026-12-17")), dayWord(day("2026-12-17"), today))
+        assertEquals(DayWord.Date(day("2026-12-16"), year = false), dayWord(day("2026-12-16"), today))
+        assertEquals(DayWord.Date(day("2027-01-12"), year = false), dayWord(day("2027-01-12"), today))
+        assertEquals(DayWord.Date(day("2027-06-23"), year = false), dayWord(day("2027-06-23"), today))
+        assertEquals(DayWord.Date(day("2027-06-24"), year = true), dayWord(day("2027-06-24"), today))
+        assertEquals(DayWord.Date(day("2026-06-22"), year = true), dayWord(day("2026-06-22"), today))
+    }
+
+    @Test
+    fun `when it is goes with the hours, or with the days, as it is at the moment`() {
+        val now = at("2026-12-23T09:00", rome)
+        fun said(one: Event) = one.said(now, rome)
+        val coffee = timed(at("2026-12-23T08:30", rome), at("2026-12-23T10:15", rome))
+        assertEquals(Said.Now(at("2026-12-23T10:15", rome)), said(coffee))
+        val dentist = timed(at("2026-12-24T12:30", rome), at("2026-12-24T13:00", rome))
+        assertEquals(Said.Hours(DayWord.Tomorrow, dentist.begin, dentist.end), said(dentist))
+        val dinner = timed(at("2026-12-22T20:30", rome), at("2026-12-22T23:00", rome))
+        assertEquals(Said.Hours(DayWord.Yesterday, dinner.begin, dinner.end), said(dinner))
+        assertEquals(Said.AllDay(DayWord.Weekday(day("2026-12-25"))), said(allDay("2026-12-25")))
+        // All day today is going on, and is still all of today.
+        assertEquals(Said.AllDay(DayWord.Today), said(allDay("2026-12-23")))
+        assertEquals(Said.Days(DayWord.Weekday(day("2026-12-25")), DayWord.Weekday(day("2026-12-27"))), said(allDay("2026-12-25", "2026-12-27")))
+        assertEquals(Said.Until(DayWord.Weekday(day("2026-12-27"))), said(allDay("2026-12-22", "2026-12-27")))
+        val week = timed(at("2027-01-02T09:00", rome), at("2027-01-06T18:00", rome))
+        assertEquals(Said.Days(DayWord.Date(day("2027-01-02"), false), DayWord.Date(day("2027-01-06"), false)), said(week))
+        // An evening that goes on into the night is of the day it begins, from its hour; going on, it is now.
+        val party = timed(at("2026-12-26T22:00", rome), at("2026-12-27T02:00", rome))
+        assertEquals(Said.From(DayWord.Weekday(day("2026-12-26")), party.begin), said(party))
+        assertEquals(Said.Now(party.end), party.said(at("2026-12-26T23:30", rome), rome))
+        val long = timed(at("2026-12-21T22:00", rome), at("2026-12-25T02:00", rome))
+        assertEquals(Said.Until(DayWord.Weekday(day("2026-12-25"))), said(long))
+        // One that ends before it begins, because somebody wrote it so, is a moment.
+        val wrong = timed(at("2026-12-24T09:00", rome), at("2026-12-24T08:00", rome))
+        assertEquals(Said.Hours(DayWord.Tomorrow, wrong.begin, wrong.begin), said(wrong))
     }
 
     /** Thousands of events at random, in zones at random: what has to be true of each of them is. */
