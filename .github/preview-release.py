@@ -9292,7 +9292,7 @@ def agenda_ready():
     missing = [title for title in (BRUNA, OTTAVIA, UGO) if f"title={title}" not in have]
     if missing:
         raise Unseen(f"the calendar of the emulator did not take {missing}: {' '.join(one for one in said_ if one)[:300]}")
-    AGENDA_MADE[:] = [midnight]
+    AGENDA_MADE[:] = [midnight, over]
 
 
 def agenda_on():
@@ -9464,9 +9464,9 @@ def agenda_taps():
         on_screen(event_given, 15)
         picture("agenda-event")
         given = event_given()
-        # (agenda_ready) The breakfast lasts an hour and a half.
-        if not given or breakfast.get(given[1]) != given[0] or given[2] - given[1] != 5400 * 1000:
-            raise Wrong(f"{BRUNA}, the event {breakfast}, is to open from when it began to an hour and a half after: the calendar was"
+        # The breakfast lasts an hour and a half, or till midnight (agenda_ready).
+        if not given or breakfast.get(given[1]) != given[0] or given[2] != AGENDA_MADE[1] * 1000:
+            raise Wrong(f"{BRUNA}, the event {breakfast}, is to open from when it began to {AGENDA_MADE[1] * 1000}: the calendar was"
                         f" given {given}. On the screen: {words()}")
         home()
         leave(FRIENDLY)
