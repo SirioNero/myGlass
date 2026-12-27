@@ -628,10 +628,11 @@ internal fun Touched(
                         Say(time, Type.Small, soft, Modifier.alignByBaseline(), lines = 1)
                     }
                 } else {
-                    // What acts on something has to say all of its name: in a house many begin with the same word.
-                    Say(title, if (large) Type.Section else Type.Body, lines = if (one is Found.Web || one is Found.InStore || one is Found.OfHouse) 2 else 1)
+                    // What acts on something has to say all of its name: in a house many begin with the same word. And what says what a
+                    // touch does says all of it, on as many lines as it takes.
+                    Say(title, if (large) Type.Section else Type.Body, lines = if (one.saysWhatItDoes) Int.MAX_VALUE else if (one is Found.OfHouse) 2 else 1)
                 }
-                if (where != null) WhereAndHow(where, detail, soft) else if (detail.isNotEmpty()) Say(detail, Type.Small, soft, lines = if (one is Found.InStore) 2 else lines)
+                if (where != null) WhereAndHow(where, detail, soft) else if (detail.isNotEmpty()) Say(detail, Type.Small, soft, lines = if (one.saysWhatItDoes) Int.MAX_VALUE else lines)
             }
             under()
         }

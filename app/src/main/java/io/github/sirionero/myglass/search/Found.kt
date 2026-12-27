@@ -102,6 +102,15 @@ sealed interface Found {
 }
 
 /**
+ * Whether its row says what a touch on it does: an action of an app, or one of myGlass, to look for what was typed somewhere,
+ * call it, copy what it makes, open the private space. Those words are never cut, also with the largest letters, where half of
+ * them said nothing («Cerca “monte bianco” sul …»): the row grows. Names are cut, of people, files and pages.
+ */
+internal val Found.saysWhatItDoes: Boolean
+    get() = this is Found.Action || this is Found.Sum || this is Found.Call || this is Found.Web || this is Found.InStore ||
+        this is Found.FromWeb || this == Found.Space
+
+/**
  * Whether "Go" on the keyboard may open it, and so mark it before. Not what plays, a song or a recording: who types a word and
  * goes on wants to see something, and not to be heard by everybody around. And of the things of a house it only opens those
  * that their app shows, and never does anything with them: that takes a finger on the button. With one of the others at the top

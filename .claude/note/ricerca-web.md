@@ -72,7 +72,7 @@
     i titoli suggeriti che non sono già fra le pagine (al più 4; se le ripetono tutti, niente suggerimenti), col segno di un
     foglio, perché un tocco apre una pagina e non cerca, con in grassetto quello che aggiungono e un tasto che li scrive nel
     campo. Un tocco apre la pagina nel browser. Il posto di un'immagine c'è dal primo fotogramma, e una che non arriva è un
-    foglio. La riga dice «Manda “…” a Wikipedia».
+    foglio. La riga dice «Manda “…” a Wikipedia», tutto, su quante righe le servono (`Found.saysWhatItDoes`).
   - Senza rete (modalità aereo, nessuna connessione, il permesso Rete di GrapheneOS spento per myGlass) il blocco dice che
     il telefono non arriva a internet e cosa guardare, con «Riprova»: lo capisce dall'errore, senza `ACCESS_NETWORK_STATE`.
   - La rete la usa una parte sola del codice, `search/Web.kt` (`HttpsURLConnection`, nessuna dipendenza nuova), e

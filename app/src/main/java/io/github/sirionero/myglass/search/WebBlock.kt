@@ -156,8 +156,9 @@ private fun AskRow(searching: Searching, one: Found.FromWeb, calm: Calm, waits: 
     ) {
         MarkTile(Mark.Globe)
         Column(Modifier.weight(1f).clearAndSetSemantics { }, Arrangement.spacedBy(1.dp)) {
-            Say(stringResource(R.string.find_web_ask), Type.Body, if (waits) theme.ink.copy(alpha = WAITS) else theme.ink, lines = 2)
-            Say(if (waits) asking else stringResource(R.string.find_web_sends, typed.short()), Type.Small, theme.soft, lines = 2)
+            // What it does, and to whom it sends the words, all of it: the row grows (Found.saysWhatItDoes).
+            Say(stringResource(R.string.find_web_ask), Type.Body, if (waits) theme.ink.copy(alpha = WAITS) else theme.ink)
+            Say(if (waits) asking else stringResource(R.string.find_web_sends, typed.short()), Type.Small, theme.soft)
         }
     }
 }

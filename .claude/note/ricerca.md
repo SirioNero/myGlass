@@ -73,6 +73,11 @@
   scatola. Vale per ogni riga accesa, anche quella tenuta dal suo menu (`Searching.lights`). Lì la scritta piccola ha
   l'86% dell'inchiostro, e tutto quanto su un velo, dove con l'86% starebbe a 4,1:1 (`Theme.softMarked`,
   con test).
+- Le parole di quello che una riga fa non si tagliano mai, nemmeno coi caratteri più grandi: la riga cresce
+  (`Found.saysWhatItDoes`, con test). Sono le azioni delle app e quelle di myGlass: cercare quello che si è scritto sul
+  web, in un negozio o con Wikipedia, chiamare un numero, copiare un conto, aprire lo spazio privato. Al 200% «Cerca “monte
+  bianco” sul …» e «Scegli un mot…» non dicevano niente. I nomi, di persone, file e pagine, si tagliano su una riga, quelli
+  di una casa su due.
 - Campo e riquadro sono lo stesso vetro, quello su cui si legge (`readable`): del tema, o il velo della Home. Sono
   larghi quanto il dock (`FIELD_SIDE`), e quello che hanno dentro comincia dove cominciano le icone. Dentro non c'è altro
   vetro: l'icona di un'app, nella riga di una sua azione, lì è piatta. Quello che sta su una tessera (i segni, le iniziali,
