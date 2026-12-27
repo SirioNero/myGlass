@@ -40,7 +40,10 @@
     che ha le icone di vetro (`collections-menu-*.png`, `collection-menu-*.png`).
   - `look`: le scelte di Aspetto sotto Carta, Scuro e Ambra, con le foto che disegna `.github/photo.py`; la Home di
     Chiaro sopra quella foto, com'è e scurita, e quella di Scuro sopra la foto scurita, dove la lastra che arriva è il velo
-    con le scritte bianche; con "Segui il telefono" e quella stessa foto, tre foto subito dopo che Android va scuro e tre dopo
+    con le scritte bianche; col colore della foto scelto, con la Torcia e il giorno su una lastra messa dal menu, Scuro sopra la
+    foto scurita come per Carta, dove il vetro del tema si legge e non c'è velo (`laid-home-dark-photo`), e Chiaro sopra la foto
+    com'è, girata, come nel bozzetto della 0.8.0 (`laid-home-light-photo`, accanto a `laid-home-light`);
+    con "Segui il telefono" e quella stessa foto, tre foto subito dopo che Android va scuro e tre dopo
     che torna chiaro, `follow-*`, solo da guardare; "Regola" con Chiaro sopra la foto scura, `laid-light-dark.png`; la
     forma scelta per le icone anche nella ricerca; "Regola", la Home in modifica e Aspetto coi caratteri più grandi che ci
     siano: `laid-large.png`, `edit-large.png`, `look-large.png`, e il gruppo "Sfondo", `look-large-wallpaper.png`. «Offri un

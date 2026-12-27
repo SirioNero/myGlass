@@ -246,7 +246,7 @@ focuses() {
 # Aspetto below its themes, and the Home as it is made there, in a light theme, in a dark one and in one with a colour of
 # its own.
 look() {
-  local theme
+  local theme before
   one_photo
   adb shell "run-as $app sh -c 'cd files/photos; cp one.png two.png'"
   # Not from the standard input, which adb would read.
@@ -276,6 +276,26 @@ CHOSEN
   reach Regola; shot laid-light-dark 4
   ui tap Fine; sleep 2; adb shell input keyevent KEYCODE_HOME; sleep 1
   show --es theme dark; shot laid-home-dark-dark 4
+  # The accent of the Home taken from its photo, with the torch, whose file gives it the glass of the theme, and the day on a pane put
+  # there from its menu: under Scuro over the photo darkened as much as for Carta, where the glass of the theme is read and is the
+  # glass of the Home, with no veil; and under Chiaro over the photo as it is, where all lies on the veil of a turned Home, as in the
+  # drawing of the 0.8.0 (7-colore-della-foto.png), beside laid-home-light.
+  before=$(adb shell cat $settings)
+  chosen "$(python3 -c '
+import json, sys
+home = json.loads(sys.argv[1])["home"]
+torch = json.load(open("app/src/main/assets/widgets/9-torch.json"))
+last = max((tile for tile in home["tiles"] if tile.get("app") and not tile.get("page")), key=lambda tile: (tile.get("row", 0), tile.get("col", 0)))
+home["tiles"] = [tile for tile in home["tiles"] if tile is not last] + [{"id": "torch", "widget": torch, "col": last.get("col", 0), "row": last.get("row", 0), "w": 1, "h": 1}]
+for tile in home["tiles"]:
+    if (tile.get("widget") or {}).get("name", {}).get("en") == "Today":
+        tile["panel"] = "on"
+print(json.dumps({"home": home, "tunings": {"dark": {"accent": "photo"}, "light": {"accent": "photo"}}}))' "$before")"
+  chosen '{"lays": {"one.png": {"dark": 0.55}}}'
+  show --es theme dark; shot laid-home-dark-photo 4
+  chosen '{"lays": {}}'
+  show --es theme light; shot laid-home-light-photo 4
+  chosen "$(python3 -c 'import json, sys; saved = json.loads(sys.argv[1]); print(json.dumps({key: saved.get(key, {}) for key in ("home", "tunings", "lays")}))' "$before")"
   # Over that photo with the phone followed: Android goes dark, and light again, and only the theme is another. Taken at
   # once, while the Home may not have looked at its widgets yet, for what is under them to be seen: a veil, and no sheet.
   chosen '{"follow": true, "day": "light", "night": "dark"}'
