@@ -147,8 +147,10 @@
   posto tra i risultati; la riga in `Search.source`; dove trova, in `now` o in `slow`; la sua riga (`Found`, con `byGo`,
   `Searching.run`, `FoundRow` in `Results.kt`); il titolo e l'interruttore (`ui/SearchScreen.kt`), con quello che trova in una
   riga, a 411 dp coi caratteri normali (la pagina è un elenco, non un modulo da firmare; la musica ne ha due, e la sua frase la
-  legge `music-files`). Del permesso lì non si scrive: finché manca lo dice `Sources.asks`, nella pagina e nelle proposte in
-  fondo ai risultati.
+  legge `music-files`). Che myGlass legge e basta lì non si dice: lo dice una volta sola l'ultima frase della pagina
+  (`search_private`), di messaggi e impegni insieme, che non vanno a nessuno «se non lo chiedi tu» (il luogo di un impegno,
+  con un dito sulla sua freccia, va alla mappa: `impegni.md`). Del permesso lì non si scrive: finché manca lo dice
+  `Sources.asks`, nella pagina e nelle proposte in fondo ai risultati.
   Senza che nessuno l'abbia scritto sono accese solo quelle di una lista chiusa (`FROM_THE_START` in `Choices.kt`), che
   non chiedono niente a nessuno, e due che vanno con un'altra finché non le si tocca: la musica coi file, e le
   conversazioni con "Dentro le app", dove stavano fino alla 0.5.0. Una che manca in `search.json`, o che questa versione non
