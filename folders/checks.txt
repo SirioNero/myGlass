@@ -1,0 +1,9 @@
+ok        folder-born: an app let go over the middle of another makes a folder with it, in its place and with a name
+ok        folder-open: a touch opens it, Back, the Home button and a touch outside close it, and an app in it opens
+ok        folder-fill: an app let go over it goes into it, after the others
+ok        folder-name: its name is written where it is read, kept also when the screen goes off meanwhile, and is there after a force-stop. one that was not confirmed was saved 1.4 s after the screen was told to go off
+ok        folder-dock: a folder is made in the dock too, and opens there
+ok        folder-out: an app is carried out of it to the Home, and taken out from its menu; left with one app, it is that app
+ok        folder-menu: its menu splits it up, going where its apps go, and asks before it takes it away with all that is in it
+ok        folder-large: a large one opens its apps with a touch, and itself from its last place; its menu makes it small, and large again
+ok        folder-mirrored: in a language that is written from the right a folder is where it was put down, and opens there
