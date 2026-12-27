@@ -70,6 +70,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
@@ -86,6 +87,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpRect
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -294,8 +296,11 @@ private fun LookPage(settings: Settings, dark: Boolean, half: (Boolean?) -> Unit
     }
 
     Block(stringResource(R.string.app_list)) {
-        SwitchLine(stringResource(R.string.collections), stringResource(R.string.collections_detail), settings.collections) { on ->
-            store.change { it.copy(collections = on) }
+        Row(horizontalArrangement = Arrangement.spacedBy(RowGap)) {
+            ListChoice(stringResource(R.string.list_grid), null, !settings.collections, DrawScope::drawGrid) { store.change { it.copy(collections = false) } }
+            ListChoice(stringResource(R.string.list_collections), stringResource(R.string.collections_detail), settings.collections, DrawScope::drawCollections) {
+                store.change { it.copy(collections = true) }
+            }
         }
     }
 
@@ -527,6 +532,58 @@ private fun Discs(colours: List<Int>) {
                 drawCircle(Color(colour))
                 drawCircle(edge, size.minDimension / 2 - 0.5.dp.toPx(), style = Stroke(1.dp.toPx()))
             }
+        }
+    }
+}
+
+/**
+ * One of the ways the list of the apps can be, drawn on a phone in the colours of the page and without words, with its name
+ * under it: the one in use has the edge of the accent, as the theme does. Who has the screen read hears what it is [about].
+ */
+@Composable
+private fun ListChoice(name: String, about: String?, chosen: Boolean, drawing: DrawScope.(Color) -> Unit, choose: () -> Unit) {
+    val theme = LocalTheme.current
+    Column(
+        Modifier.press(role = Role.RadioButton, onClick = choose).semantics(mergeDescendants = true) {
+            if (about != null) contentDescription = "$name, $about"
+            selected = chosen
+        },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Canvas(Modifier.size(ListPhone)) {
+            drawing(theme.ink)
+            drawEdge(ListCorner, theme.ink.copy(alpha = 0.18f), 1.dp)
+            if (chosen) drawEdge(ListCorner, theme.accent, 2.5.dp)
+        }
+        Say(name, Type.Body, theme.on(LocalUnder.current))
+    }
+}
+
+/** How large the phones of the list are drawn, and how round. */
+private val ListPhone = DpSize(96.dp, 128.dp)
+private val ListCorner = 14.dp
+
+/** What the apps are in the drawings, and what a collection is: as dark as each is on the page. */
+private const val APP_INK = 0.26f
+private const val SLAB_INK = 0.09f
+
+/** All the apps, in a grid: four columns of five, each a square of 14 dp. */
+private fun DrawScope.drawGrid(ink: Color) {
+    for (row in 0 until 5) for (col in 0 until 4) {
+        drawRoundRect(ink.copy(alpha = APP_INK), Offset((8f + col * 22f).dp.toPx(), (13f + row * 22f).dp.toPx()), Size(14.dp.toPx(), 14.dp.toPx()), CornerRadius(4.dp.toPx()))
+    }
+}
+
+/** The apps in collections: two columns of three slabs of 34 dp, each with four apps on it. */
+private fun DrawScope.drawCollections(ink: Color) {
+    for (row in 0 until 3) for (col in 0 until 2) {
+        val x = 11f + col * 40f
+        val y = 7f + row * 40f
+        drawRoundRect(ink.copy(alpha = SLAB_INK), Offset(x.dp.toPx(), y.dp.toPx()), Size(34.dp.toPx(), 34.dp.toPx()), CornerRadius(10.dp.toPx()))
+        for (app in 0 until 4) {
+            val at = Offset((x + 4f + app % 2 * 15f).dp.toPx(), (y + 4f + app / 2 * 15f).dp.toPx())
+            drawRoundRect(ink.copy(alpha = APP_INK), at, Size(11.dp.toPx(), 11.dp.toPx()), CornerRadius(3.dp.toPx()))
         }
     }
 }

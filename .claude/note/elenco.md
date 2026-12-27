@@ -17,8 +17,11 @@
   copia rimessa (`BackupCard.here`, `forTheHome`); nel log non hanno nome, e chiuso lo spazio i loro disegni si buttano. Le
   sue notifiche si trovano solo mentre è aperto, finché Android le porta, come le altre: in memoria, mai in un file.
 - Le raccolte (0.7, `apps/Gatherings.kt` puro con test, `home/Collections.kt`, `home/OpenCollection.kt`, `home/AToZ.kt`):
-  con «Raggruppa in raccolte» (Aspetto, blocco «Elenco delle app», `Settings.collections`, spento di partenza: spento,
-  l'elenco è com'era) le app dell'elenco sono in raccolte su vetro, quadrate, due per fila (le colonne della Home diviso 2,
+  scelte in Aspetto (blocco «Elenco delle app», `Settings.collections`, no di partenza: l'elenco è com'era) toccando uno di
+  due telefoni disegnati, «Griglia» e «Raccolte» (`ListChoice` in `ui/LookScreen.kt`; TalkBack dice di «Raccolte» anche cosa
+  sono, con `collections_detail`; «Griglia» si chiama come la scheda della griglia della Home, che le prove aprono da quello
+  che dice accanto al titolo, `grid_now`), le app dell'elenco sono in raccolte su vetro, quadrate, due per fila (le colonne
+  della Home diviso 2,
   almeno 2), a filo del campo, col nome sotto come i nomi della Home. «Più usate» (le quattro più aperte, da
   `opened.json`: senza aperture non c'è, e non si apre), «Nuove» (installate da chi ha il telefono da meno di 30 giorni, la
   più nuova prima; mai quelle venute col telefono), poi per tipo (`Gathering`: chiamate e messaggi, social, foto e video,

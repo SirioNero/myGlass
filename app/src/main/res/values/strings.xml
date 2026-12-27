@@ -550,7 +550,8 @@
     <string name="names">App names</string>
     <!-- The list of the apps in collections, if it is so chosen: the switch in Look, the collections, and the list from A to Z. -->
     <string name="app_list">App list</string>
-    <string name="collections">Group into collections</string>
+    <string name="list_grid">Grid</string>
+    <string name="list_collections">Collections</string>
     <string name="collections_detail">Most used and new ones at the top, then the others by kind.</string>
     <string name="collection_new">New</string>
     <string name="collection_talk">Calls &amp; messages</string>
