@@ -500,6 +500,9 @@ asked, it would answer an empty `Bundle`, a failure with no words of its own. A 
   again, is in memory, for a minute, and not the text: the id of the line in the list, and a SHA-256 of what was written. It
   forgets it when the person turns the switch for notes or the source off, or changes what it talks to; and once Android has
   closed the source, it knows none of it: no `undo` works, and the same line could go again.
+- Where the list lives may keep more of a line than the list does. Home Assistant, as with every action, also notes it in its
+  history, which it usually keeps for 10 days: "Undo" takes it out of the list, not out of the history. A source says so beside
+  its switch for notes; myGlass says "out of the list", and promises nothing more.
 
 ## Trying a source
 
