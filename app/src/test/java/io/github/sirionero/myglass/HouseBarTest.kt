@@ -112,6 +112,28 @@ class HouseBarTest {
     }
 
     @Test
+    fun `what is written on it before it is told its level is that level already`() {
+        val new = Slide(calm)
+        assertNull(new.showing)
+        assertEquals(60, new.showing(60))
+        // The source says another one: not the one of before.
+        val bar = bar()
+        assertEquals(30, bar.showing(30))
+        assertNull(bar.showing(null))
+        // What was set without a finger stays, until the source says another level.
+        assertTrue(bar.set(80, now))
+        assertEquals(80, bar.showing(40))
+        assertEquals(30, bar.showing(30))
+        bar.shows(30, now + 100)
+        assertEquals(30, bar.showing)
+        // Under a finger it is where that is.
+        bar.down(now + 2_000)
+        bar.moved(50f, 200f)
+        assertEquals(55, bar.showing(30))
+        assertEquals(55, bar.showing(70))
+    }
+
+    @Test
     fun `who has the screen read sets it by fives, and it goes a moment after the last step`() {
         val bar = bar()
         assertTrue(bar.step(true, now))
