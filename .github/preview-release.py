@@ -8376,8 +8376,12 @@ def events_open():
         look_for("dentista", IN_EVENTS, within=30, read=False)
         if not on_screen(lambda: event_said(DENTIST), 20):
             raise Wrong(f"{DENTIST} is not found. On the screen: {words()}")
-        opens("With Go on the keyboard", "events-open-go", lambda: touch("keyevent", "KEYCODE_ENTER"), FRIENDLY)
+        # Not with opens(), which goes back to the Home before what the friend says is read.
+        touch("keyevent", "KEYCODE_ENTER")
+        if not until(lambda: front() == FRIENDLY, 20):
+            raise Wrong(f"with Go on the keyboard the calendar did not open. In front: {front()}. On the screen: {words()}")
         on_screen(lambda: event_given() and event_given()[1] != tennis, 15)
+        picture("events-open-go")
         gone, ids = event_given(), events_titled(DENTIST)
         if not gone or gone[1:] != (dentist, dentist + hour // 2) or ids.get(dentist) != gone[0]:
             raise Wrong(f"Go is to open the first {DENTIST} that was found, the event {ids.get(dentist)}, from {dentist} to"
