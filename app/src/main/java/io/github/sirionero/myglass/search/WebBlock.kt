@@ -207,7 +207,8 @@ private fun Shown(searching: Searching, found: WebFound, words: String, calm: Ca
             run = { searching.start(page(one.url)) },
         ) {
             MarkTile(Mark.Paper)
-            BasicText(added(one.title, words).said(), Modifier.weight(1f), Type.Body.copy(color = LocalTheme.current.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // On two lines at the most: on one, with the largest letters, all of them were «Monte Bi…».
+            BasicText(added(one.title, words).said(), Modifier.weight(1f), Type.Body.copy(color = LocalTheme.current.ink), maxLines = 2, overflow = TextOverflow.Ellipsis)
             Do(Mark.Fill, fill, write)
         }
     }
