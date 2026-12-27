@@ -622,13 +622,18 @@
     apre su Recenti, e in Download non salva, aperto o bloccato, con Android 15 e 17).
   - `space-pin`, lo stesso spazio privato su un telefono che ha un PIN, come quello di chi ne ha uno davvero, in un emulatore
     suo: se il PIN restasse, nessun altro controllo troverebbe più la Home (`locked_by_pin` lo mette e lo toglie, qualunque
-    cosa succeda). Con l'elenco in raccolte «Sblocca» fa chiedere il PIN ad Android: il tasto Home porta alla Home, e l'elenco
-    non si riapre da sé; scritto il PIN l'elenco è ancora aperto, con lo spazio aperto in fondo. Il telefono prima si spegne e si
-    riaccende: la prima volta Android 15 lo chiede su una pagina sua (`ConfirmLockPassword`), che ferma la Home
-    (`space-pin-first.png`); dopo, e con Android 17 sempre, sopra la Home (`space-pin-again.png`). Il PIN lo scrivono i tasti di
-    una tastiera attaccata (`input text`), e a chi ne usa una Android dà il cursore al campo dell'elenco: lì la A–Z viene con lui,
-    e Indietro la porta via. Un dito sullo schermo non lo fa, ma dove sono i suoi tasti non si vede: una foto di chi chiede il
-    blocco viene nera. Che lo spazio venga in vista da sé lo guarda `space-collections`, senza PIN. Poi lo stesso PIN chiesto
+    cosa succeda, e poi rimette le impostazioni di prima). Un PIN che non va via, e un telefono spento che non si riaccende,
+    fermano lì il gruppo, e lo dicono: il secondo non si legge come «the PIN does not go away». Con l'elenco in raccolte
+    «Sblocca» fa chiedere il PIN ad Android: il tasto Home porta alla Home, e l'elenco non si riapre da sé; scritto il PIN
+    l'elenco è ancora aperto, con lo spazio aperto in fondo. Il telefono prima si spegne e si riaccende: la prima volta
+    Android 15 lo chiede su una pagina sua (`ConfirmLockPassword`), che ferma la Home (`space-pin-first.png`); dopo, e con
+    Android 17 sempre, sopra la Home (`space-pin-again.png`). Il PIN lo scrivono i tasti di una tastiera attaccata (`input
+    text`), e a chi ne usa una Android dà il cursore al campo dell'elenco: lì la A–Z viene con lui, e Indietro la porta via.
+    Dove non viene, prima di andare in fondo si aspetta di vedere lo spazio aperto (`space_in_sight`), che arriva da sé un
+    momento dopo che Android lo dice a myGlass. Mentre un cursore lampeggia sopra tanto vetro uiautomator non legge lo schermo:
+    dove non trova niente i tre controlli dicono `not seen` e non `FAIL` (`unread`). Un dito sullo schermo non dà il cursore,
+    ma dove sono i suoi tasti non si vede: una foto di chi chiede il blocco viene nera. Che lo spazio venga in vista da sé lo
+    guarda `space-collections`, senza PIN. Poi lo stesso PIN chiesto
     dalla sua riga in fondo alla A–Z (`space-pin-letters`: l'elenco resta dalla A alla Z, con l'orologio dello spazio in vista
     sotto il suo nome) e dalla riga che il suo nome trova nella ricerca (`space-pin-search`: la ricerca resta con le sue parole,
     che trovano l'orologio).
