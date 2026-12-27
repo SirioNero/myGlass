@@ -93,6 +93,12 @@ fun <T> pieces(now: List<Section<T>>, found: Answers<T>, offers: List<Group>): L
     for (section in found.late) add(Piece.Rows(section))
 }
 
+/**
+ * Whether the row of the web is over what is [at] this place of the pane, with its title: which it has where it is not the
+ * first there. What is offered under it is then as far from it as a group, or it would look like more of the web.
+ */
+fun <T> List<Piece<T>>.underTitledWeb(at: Int): Boolean = (1 until at.coerceAtMost(size)).any { (this[it] as? Piece.Rows)?.section?.group == Group.Web }
+
 /** The places that are offered, in this order, and how many of them at the same time. */
 private val OFFERED = listOf(Group.House, Group.People, Group.Files, Group.Sms, Group.Notices)
 private const val OFFERS = 2

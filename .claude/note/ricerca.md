@@ -63,7 +63,8 @@
   qualcosa di suo (`few` in `Groups.kt`, con test): quello che uno ha viene prima di quello che potrebbe installare. Il
   negozio in cui si aprono è in fondo alla riga del loro titolo. Il web ha il titolo solo dove non è il primo sul vetro: lì
   la sua riga dice già dove cerca, ma sotto le righe di un gruppo sembrava una di loro (sotto "Impostazioni di Android"
-  un'altra pagina, sotto "Mostra altri" un'app da scaricare).
+  un'altra pagina, sotto "Mostra altri" un'app da scaricare). Quando ha il titolo le proposte che vengono dopo di lui («Cerca
+  anche nei contatti»…) ne stanno lontane quanto un gruppo, 20 dp e non 12, o sembrerebbero anche loro del web.
 - I segni all'inizio delle righe sono nel colore del testo e di nessun altro, e così la lettera di un'app da scaricare,
   senza un segno sopra: che si scarica lo dice già il nome del gruppo. Una pagina delle Impostazioni ha l'icona di quell'app
   (`Search.settings`), e un ingranaggio nostro dove non c'è: i due cursori sono il segno in fondo al campo.
