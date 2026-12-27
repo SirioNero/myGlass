@@ -840,7 +840,8 @@ tiles += [{"id": f"app-{at}", "app": app, "col": col, "row": row} for at, (app, 
 print(json.dumps({"home": home | {"tiles": tiles}}))' "$@"
 }
 playing() {
-  local first theme state name with try
+  # The last two words of it stay on one line, with a space that doesn't break.
+  local first theme state name with try refused=$'In riproduzione. Android non lo permette ancora: tocca per\u00a0chiederlo.'
   first=$(adb shell cat $settings)
   one_photo
   python3 .github/photo.py day > day.png
@@ -864,7 +865,7 @@ PHOTOS
   chosen '{"photos": {"light": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}'
   for state in song waits bare radio nothing silent refused; do plays $state --es theme light; shot playing-says-$state 3; done
   # A touch on it when it is not allowed: the question, and the same after Android's page was left with nothing done.
-  ui tap "In riproduzione. Android non lo permette ancora: tocca per chiederlo."; shot playing-question 2
+  ui tap "$refused"; shot playing-question 2
   ui tap Continua; sleep 6; adb shell input keyevent KEYCODE_BACK; sleep 2
   ui has Apri > /dev/null || { adb shell input keyevent KEYCODE_BACK; sleep 2; }
   shot playing-question-again 2
@@ -889,7 +890,7 @@ PHOTOS
   chosen "$(players "$first" 0,0,4,2 0,2,2,2 3-date:2,2,2,2 0,4,4,1)"
   adb shell "settings put system font_scale 2.0; wm density 540"; sleep 3
   for state in song refused; do plays $state --es theme dark; shot playing-large-$state 4; done
-  ui tap "In riproduzione. Android non lo permette ancora: tocca per chiederlo."; shot playing-large-question 2
+  ui tap "$refused"; shot playing-large-question 2
   adb shell input keyevent KEYCODE_HOME; sleep 1
   adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
   # Its place in the page of the widgets, and in the editor.

@@ -8103,7 +8103,8 @@ def nothing_told(secret):
 # app of music has one; and these are its songs, that nobody has written, each with the colour of its cover.
 PLAYING = "In riproduzione"
 MAY_I, NOT_NOW, GO_ON, NOTHING_PLAYS = "Far vedere cosa suona?", "Non ora", "Continua", "Niente in riproduzione"
-NOT_ALLOWED = f"{PLAYING}. Android non lo permette ancora: tocca per chiederlo."
+# Its last two words stay on one line, with a space that doesn't break.
+NOT_ALLOWED = f"{PLAYING}. Android non lo permette ancora: tocca per\u00a0chiederlo."
 TRAIN, SNOW, ORCHESTRA = "Il treno delle sei e dieci", "Neve sul tetto rosso", "Orchestra del Molo"
 COVERS = {TRAIN: (224, 88, 46), SNOW: (43, 95, 184)}
 # The word that is only in the name of its record.
@@ -8369,14 +8370,16 @@ def playing_keeps():
 
 
 def playing_quiet():
-    """Nothing of what has played is in what myGlass wrote in the log, nor in its files; nor which app it was."""
-    said_ = nothing_told({TRAIN, SNOW, ORCHESTRA, RECORDED, "treno", "tetto", "Orchestra", "Friend"})
-    # Words of plain letters, as they are written: for that the grep of the emulator is to be trusted.
-    where = f"/data/user/0/{APP} /data/user_de/0/{APP}"
-    found = adb("shell", f"grep -rlF -e {shlex.quote(TRAIN)} -e {shlex.quote(SNOW)} -e {shlex.quote(ORCHESTRA)} -e {RECORDED} {where}; echo ended $?")
-    if "ended 1" not in found:
-        raise Wrong(f"something of what has played is in the files of myGlass: {found}")
-    return f"{said_}; nor is it in any of its files"
+    """Nothing of what has played is in what myGlass wrote in the log, nor in any file of its own; nor which app it was."""
+    words = {TRAIN, SNOW, ORCHESTRA, RECORDED}
+    said_ = nothing_told({*words, "treno", "tetto", "Orchestra", "Friend"})
+    files = kept_by(APP)
+    if not any(name.endswith("/settings.json") for name in files):
+        raise Unseen(f"the files of myGlass that were read have no settings.json: {sorted(files)[:20]}")
+    found = sorted({name for name, inside in files.items() for word in {*words, FRIENDLY} for way in ("utf-8", "utf-16-le") if word.encode(way) in inside})
+    if found:
+        raise Wrong(f"something of what has played is in the files of myGlass: {', '.join(found)}")
+    return f"{said_}; nor in the {len(files)} files that it has"
 
 
 # The things of a house, that another app has and gives to the search (docs/SOURCES.md): in the emulator it is the friend, once
