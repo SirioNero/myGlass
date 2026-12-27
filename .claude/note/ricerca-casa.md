@@ -61,8 +61,8 @@
     è di una stanza o di una cosa sola (`id`): se sotto il dito diventa di un'altra il gesto finisce lì, e non parte niente.
   - Con più lettori in una stanza la barra della musica è di uno (`HouseRoom.player`, `MusicKept`), gli altri sono tessere: di
     quello che una mano ha comandato da lì, finché la stanza è sullo schermo e lui è nella stanza; se no di quello che l'aveva,
-    se suona ancora; poi del primo che suona; poi di quello che l'aveva; poi del primo. Prima dopo Pausa passava a un altro che
-    suonava, e Riproduci andava a lui. Con più di un lettore la barra dice quale è anche quando non suona.
+    se suona ancora; poi del primo che suona; poi di quello che l'aveva; poi del primo. Se no dopo Pausa la barra passerebbe a un
+    altro che suona, e Riproduci andrebbe a lui. Con più di un lettore la barra dice quale è anche quando non suona.
   - L'oro di una luce accesa è del tema (`Theme.lamp`, `ui/Lamp.kt`): quello che dice il suo file (`lamp`, in
     `docs/THEMES.md`), o il colore del tema più vicino all'oro, fatto più chiaro o più scuro finché stacca 1,8 a 1 dal fondo di
     una barra (l'inchiostro al 9%) sul vetro dei risultati o sul velo della Home; sopra c'è l'inchiostro o il colore di quel
