@@ -64,7 +64,9 @@
   si propongono per primi gli impegni (`offers`); se no vengono dopo le altre proposte.
 - Tre righe, poi «Mostra altri», ma i passati solo se di prossimi non ce n'è (`few`, con `coming`).
 - Il primo è una scheda (`EventCard.kt`, il pezzo 8 del design): titolo, quando in grande (in `soft` se è passato), il luogo
-  con la freccia che lo apre sulla mappa del telefono (`placeWay`: `geo:0,0?q=` con le sole parole del calendario). Il
+  con la freccia che lo apre sulla mappa del telefono (`placeWay`: `geo:0,0?q=` con le sole parole del calendario), in una
+  riga alta 40 dp (`PLACE_ROW`). Di uno che si ripete senza luogo, come un compleanno, «Ogni anno» sta nella stessa riga, e
+  non attaccato alle ore: a caratteri normali una scheda è alta 71 dp senza terza riga e 107 con lei. Il
   posto della freccia, largo e alto quanto lei, c'è dal primo fotogramma, anche prima di sapere quale mappa la apre, e resta
   vuoto dove il telefono non ne ha: quando arriva il luogo non perde larghezza, e coi caratteri grandi non va su un'altra riga
   (la scheda crescerebbe, e quello che sta sotto scenderebbe un momento dopo essere comparso). Gli altri

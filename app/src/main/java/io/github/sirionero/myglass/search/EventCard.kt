@@ -75,7 +75,10 @@ private val ROW_INSET = 2.2.dp
 /** From the start of the text to the middle of the line, in the middle of where the others have their sign. */
 private val LINE_BACK = ROW_GAP + MARK / 2
 
-/** The row of the place of a card, with its arrow at the end. */
+/**
+ * The row of the place of a card, with its arrow at the end; or of how often one without a place repeats, in the same room: a
+ * birthday says «Ogni anno» where another says where it is, and not right under its hours.
+ */
 private val PLACE_ROW = 40.dp
 
 /** Letters larger than this are large: the place of a card and the detail of a row may take more lines. */
@@ -233,7 +236,7 @@ internal fun EventCard(searching: Searching, one: Found.Event, best: Boolean) {
     val way = rememberWay(event.place)
     val large = LocalDensity.current.fontScale > LARGE
     val reach = remember { Reach() }
-    EventGround(searching, one, best, spoken, top = 12.dp, bottom = if (arrow) 8.dp else 12.dp) { lit ->
+    EventGround(searching, one, best, spoken, top = 12.dp, bottom = if (place != null) 8.dp else 12.dp) { lit ->
         Column(
             Modifier
                 .weight(1f)
@@ -247,7 +250,7 @@ internal fun EventCard(searching: Searching, one: Found.Event, best: Boolean) {
                 lines = 3,
             )
             if (place != null) {
-                Row(Modifier.heightIn(min = if (arrow) PLACE_ROW else 0.dp), Arrangement.spacedBy(ROW_GAP), Alignment.CenterVertically) {
+                Row(Modifier.heightIn(min = PLACE_ROW), Arrangement.spacedBy(ROW_GAP), Alignment.CenterVertically) {
                     Say(
                         place, Type.Small, if (lit) theme.softMarked else theme.soft,
                         Modifier.weight(1f).onPlaced { reach.last = it }.clearAndSetSemantics { },
