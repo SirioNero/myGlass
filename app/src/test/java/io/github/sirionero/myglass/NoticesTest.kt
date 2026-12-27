@@ -111,11 +111,11 @@ class NoticesTest {
         assertEquals(listOf("a"), there())
     }
 
-    /** The widget of what plays needs what Android gives to whom may read the notifications, and none of these: it is only the search that wants them. */
+    /** The widget of what plays needs what Android gives to whom may read the notifications, and none of these: only the search and the dots want them. */
     @Test
-    fun `allowed for what plays, with the search that doesn't want them, nothing is read`() {
-        assertEquals(listOf(Use.Search), Use.entries)
-        kept.want(Use.Search, false)
+    fun `allowed for what plays, with the search and the dots that don't want them, nothing is read`() {
+        assertEquals(listOf(Use.Search, Use.Dots), Use.entries)
+        for (use in Use.entries) kept.want(use, false)
         // Android brings them as soon as the person has allowed it, and to somebody who tells it to stop.
         kept.begin("one")
         assertEquals(false, kept.wanted)

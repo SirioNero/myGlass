@@ -55,8 +55,8 @@ class HalfTest {
     }
 
     @Test
-    fun `the themes of the first time are Aspetto too`() {
+    fun `the welcome of the first time has the half of the phone`() {
         val first = Settings(follow = true, welcome = true)
-        assertTrue(HomeState().apply { half = true }.dark(false, first))
+        assertFalse(HomeState().apply { half = true }.dark(false, first))
     }
 }
