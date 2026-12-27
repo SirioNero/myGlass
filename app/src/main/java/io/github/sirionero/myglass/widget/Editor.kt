@@ -141,9 +141,20 @@ private enum class Picking { Part, Tap }
  *
  * The widget is on the wallpaper as on the Home, sharp, and what lies there with it is one capsule of glass; the choices
  * are on a plane, which here is only under them.
+ *
+ * @param accents whether what is written in the accent is in it on the Home ([Standing.accented])
  */
 @Composable
-fun Editor(start: WidgetSpec, live: Live, apps: List<AppEntry>, cell: DpSize, page: IntSize, save: (WidgetSpec) -> Unit, close: () -> Unit) {
+fun Editor(
+    start: WidgetSpec,
+    live: Live,
+    apps: List<AppEntry>,
+    cell: DpSize,
+    page: IntSize,
+    accents: Boolean,
+    save: (WidgetSpec) -> Unit,
+    close: () -> Unit,
+) {
     val context = LocalContext.current
     val theme = LocalTheme.current
     val scope = rememberCoroutineScope()
@@ -219,6 +230,7 @@ fun Editor(start: WidgetSpec, live: Live, apps: List<AppEntry>, cell: DpSize, pa
             live,
             cell,
             page,
+            accents,
             chosen,
             choose = { chosen = it },
             place = { index, moved -> change("$index/place", spec.with(index, moved)) },
@@ -320,6 +332,7 @@ private fun Stage(
     live: Live,
     cell: DpSize,
     page: IntSize,
+    accents: Boolean,
     chosen: Int,
     choose: (Int) -> Unit,
     place: (Int, Part) -> Unit,
@@ -344,7 +357,7 @@ private fun Stage(
     var box by remember(w, h, scale) { mutableStateOf<Rect?>(null) }
     val auto = spec.base.ground == Ground.Auto
     val asks = auto || theme.veils != null && spec.base.ground == Ground.Glass
-    val said = standIn(box.takeIf { asks }, spec, live, spec.base to spec.parts.map { it.copy(x = 0f, y = 0f, w = 1f, h = 1f) }, if (auto) Panel.Off else Panel.Auto)
+    val said = standIn(box.takeIf { asks }, spec, live, accents, spec.base to spec.parts.map { it.copy(x = 0f, y = 0f, w = 1f, h = 1f) }, if (auto) Panel.Off else Panel.Auto)
         .value.takeIf { asks } ?: Stand()
     // The part that is chosen is in the colour that is being chosen for it, read or not.
     val own = spec.parts.getOrNull(chosen)?.colour != "ink"

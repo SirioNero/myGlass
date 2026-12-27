@@ -34,6 +34,7 @@ fun Base.inset(framed: Boolean): Float = if (framed && (ground == Ground.Auto ||
  * @param lost whether the Home, left to itself, has a pane under it: what a choice in its menu is told against
  * @param inked whether the pane that came is the veil of the Home, and not of the glass of the theme: what is on it is in
  *   the ink of the Home, as what is written on the wallpaper
+ * @param accented whether what is written in the accent is in it on this Home: the same for all of its widgets ([stands])
  */
 data class Stand(
     val came: Boolean = false,
@@ -42,6 +43,7 @@ data class Stand(
     val colours: List<Int?> = emptyList(),
     val lost: Boolean = false,
     val inked: Boolean = false,
+    val accented: Boolean = true,
 ) {
     /** Whether there is a pane under a widget with this ground, its own or the one that came. */
     fun paned(base: Base): Boolean = came || !bare && (base.ground == Ground.Glass || base.ground == Ground.Colour)
@@ -85,6 +87,9 @@ val Base.plain: Boolean get() = ground == Ground.Glass && colour == null && clea
  * @param plain those with a glass of their own that is only that of the theme ([Base.plain])
  */
 data class Standing(val all: Map<String, Stand> = emptyMap(), private val said: Any? = null, private val plain: Set<String> = emptySet()) {
+    /** Whether what is written in the accent is in it on this Home: a page that shows a widget as it will be there asks it. */
+    val accented: Boolean get() = all.values.all { it.accented }
+
     /**
      * The same on those that there are [now], with that [veil] for a Home whose glass isn't that of the theme. The Home shows
      * them in the very frame they come in, before anyone has looked at a widget there.
@@ -245,8 +250,18 @@ class Asked(
  *   isn't read on a veil
  * @param accent the one that the theme has for a turned Home ([io.github.sirionero.myglass.theme.GlassTheme.turnedAccent]), if
  *   this is one: what is in the accent is in this, right on the wallpaper and on the veil
+ * @param accents false for a widget that isn't on the Home, but on a page that shows it as it will be there, when what is written
+ *   in the accent there is all in the colour of the text ([Standing.accented]): alone, it would be read where it is on that page
  */
-fun stands(widgets: List<Asked>, names: Int, text: Int, drawn: Boolean = true, veils: Veil? = null, accent: Int? = null): Map<String, Stand> {
+fun stands(
+    widgets: List<Asked>,
+    names: Int,
+    text: Int,
+    drawn: Boolean = true,
+    veils: Veil? = null,
+    accent: Int? = null,
+    accents: Boolean = true,
+): Map<String, Stand> {
     /** How it is written is said for one with nothing under it, or on the veil. */
     class One(val asked: Asked, val marks: List<Mark>, val how: Bare, val lost: Boolean, val pane: Boolean, val tint: Float, val cover: Float, val inked: Boolean)
     val home = widgets.associateWith { asked -> if (accent == null) asked.marks else asked.marks.map { it.turned(accent) } }
@@ -290,7 +305,7 @@ fun stands(widgets: List<Asked>, names: Int, text: Int, drawn: Boolean = true, v
         }
     }
     fun One.apart() = pane && asked.coloured
-    val accented = all.all { it.apart() || accentReads(it.marks, it.tint, if (it.pane) it.cover else null) }
+    val accented = accents && all.all { it.apart() || accentReads(it.marks, it.tint, if (it.pane) it.cover else null) }
     return all.associate { one ->
         val colours = one.marks.mapIndexed { at, mark ->
             when {
@@ -303,6 +318,6 @@ fun stands(widgets: List<Asked>, names: Int, text: Int, drawn: Boolean = true, v
             }
         }
         val came = one.pane && (!one.asked.grounded || one.inked)
-        one.asked.id to Stand(came, if (came) one.cover else null, !one.pane && one.asked.grounded, colours, one.lost, one.inked)
+        one.asked.id to Stand(came, if (came) one.cover else null, !one.pane && one.asked.grounded, colours, one.lost, one.inked, accented)
     }
 }

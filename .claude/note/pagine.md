@@ -29,7 +29,8 @@
     `Window` grande quanto lui. Lo si chiede una volta
     (`standIn` in `home/Stands.kt`), per dove sta all'apertura o, se è più in basso, per il fondo dello schermo, dove
     comparirà. Mentre si scorre non cambia, e quel pezzo di sfondo va con lui (`from` di `Window`): se no passerebbe nudo
-    sopra colori su cui non si legge.
+    sopra colori su cui non si legge. Quello che è scritto nell'accento lo è solo se lo è sulla Home (`Standing.accented`): da
+    solo, dove sta sulla pagina, il giorno di «Oggi» si leggerebbe nell'accento anche sotto una Home dove è bianco.
   - Cosa c'è sotto quello che si disegna ha tre stati (`Under`, in `LocalUnder`, `ui/Kit.kt`): lo sfondo, un piano, un
     vetro. Un tasto quieto è di vetro solo sullo sfondo. Lo dicono `Page` e `Card`; un vetro fatto con `.glass()` che
     ha dentro un tasto dice «sotto c'è un vetro» (`LocalUnder provides Under.Glass`), e `Field` ha `onGlass`, che dice

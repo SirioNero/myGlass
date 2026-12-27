@@ -278,6 +278,25 @@ class StandTest {
     }
 
     @Test
+    fun `on a page that shows it as it will be on the Home a widget is in the accent only where the Home is`() {
+        val clock = asked(Ground.Auto, label(0.3f..0.4f), writing(dark), id = "clock")
+        val home = Standing(stands(listOf(clock), ON_DARK, text))
+        assertFalse(home.accented)
+        // By itself it is read in the accent where it is on that page.
+        val today = asked(Ground.Auto, label(dark), writing(dark))
+        fun shown(accents: Boolean) = stands(listOf(today), ON_DARK, text, accents = accents).getValue("one").colours
+        assertEquals(listOf<Int?>(null, ON_DARK), shown(true))
+        assertEquals(listOf<Int?>(ON_DARK, ON_DARK), shown(home.accented))
+        // Only what is written: a ring is in it wherever it is seen, on the Home too.
+        val ring = asked(Ground.Auto, Mark(Mark.Kind.Sign, dark, orange, accent = true))
+        assertEquals(listOf<Int?>(null), stands(listOf(ring), ON_DARK, text, accents = false).getValue("one").colours)
+
+        // A Home where all of it is read, or with no widgets, has nothing against it.
+        assertTrue(Standing(stands(listOf(today), ON_DARK, text)).accented)
+        assertTrue(Standing().accented)
+    }
+
+    @Test
     fun `on a ground of a colour of its own the accent is as the user put it, and says nothing of the rest of the Home`() {
         val clock = asked(Ground.Auto, label(dark), writing(dark), id = "clock")
         val lost = asked(Ground.Auto, label(0.3f..0.4f), writing(dark), id = "lost", spot = Spot(2, 0, 0, 2, 2))

@@ -324,6 +324,7 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
             Screen.Gallery -> Gallery(
                 live.value,
                 cell.height / cell.width,
+                home.stands.accented,
                 add = { spec ->
                     val new = tile(spec)
                     app.byHand(home, new.id) { it.add(new) }
@@ -350,6 +351,7 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
                 installed.orEmpty(),
                 cell,
                 IntSize(shape.cols, shape.rows),
+                home.stands.accented,
                 save = { spec ->
                     val new = tile(spec)
                     app.byHand(home, screen.tile ?: new.id) { if (screen.tile != null) it.replace(screen.tile, spec) else it.add(new) }

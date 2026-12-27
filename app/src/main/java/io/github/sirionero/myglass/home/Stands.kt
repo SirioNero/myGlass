@@ -122,6 +122,8 @@ internal fun Stands(home: HomeLayout, grid: Grid, state: HomeState, live: State<
 /**
  * How these widgets stand, by the id of the tile of each: each in its box of the screen, with that wallpaper behind it. For
  * the Home, and for a page that shows what they will be there. Called on the main thread; most of it is done away from it.
+ *
+ * @param accents for such a page, whether what is written in the accent is in it on the Home ([Standing.accented])
  */
 internal suspend fun standing(
     theme: Theme,
@@ -130,6 +132,7 @@ internal suspend fun standing(
     measurer: TextMeasurer,
     now: Live,
     widgets: List<Pair<Tile, Rect>>,
+    accents: Boolean = true,
 ): Map<String, Stand> {
     val glass = theme.look.glass
     // At their longest: nobody works this out again because the day changed.
@@ -180,7 +183,7 @@ internal suspend fun standing(
             Asked(tile.id, base, spot, tile.panel, marks, brightness(tint), cover, min(inner.width / box.width, inner.height / box.height))
         }
         val accent = if (theme.veils?.turned == true) theme.look.turnedAccent?.let(::hexToArgb) else null
-        stands(asked, theme.onWallpaper.toArgb(), theme.ink.toArgb(), theme.onItsOwn, theme.veils, accent)
+        stands(asked, theme.onWallpaper.toArgb(), theme.ink.toArgb(), theme.onItsOwn, theme.veils, accent, accents)
     }
 }
 
@@ -188,18 +191,19 @@ internal suspend fun standing(
  * How one widget stands in a [box] of the screen that is not on the Home, or null until that is known: worked out when the
  * box is, and again when [spec], or what else is given as the [key], or the theme, or the wallpaper change.
  *
+ * @param accents whether what is written in the accent is in it on the Home ([Standing.accented]): it is shown as it will be there
  * @param panel whether a pane may come under it, as the menu of a tile says it
  */
 @Composable
-internal fun standIn(box: Rect?, spec: WidgetSpec, live: Live, key: Any = spec, panel: Panel = Panel.Auto): State<Stand?> {
+internal fun standIn(box: Rect?, spec: WidgetSpec, live: Live, accents: Boolean, key: Any = spec, panel: Panel = Panel.Auto): State<Stand?> {
     val theme = LocalTheme.current
     val backdrop = LocalBackdrop.current
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer(cacheSize = 0)
-    return produceState<Stand?>(null, key to panel, theme, backdrop, box) {
+    return produceState<Stand?>(null, key to panel, accents, theme, backdrop, box) {
         if (box == null || backdrop == null) return@produceState
         val tile = Tile(id = "one", widget = spec, w = spec.w, h = spec.h, panel = panel)
-        value = standing(theme, backdrop, density, measurer, live, listOf(tile to box)).getValue(tile.id)
+        value = standing(theme, backdrop, density, measurer, live, listOf(tile to box), accents).getValue(tile.id)
     }
 }
 
