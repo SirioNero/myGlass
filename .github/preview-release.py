@@ -2944,7 +2944,8 @@ def look_search():
 def look_copy():
     """Everything out to a file and back in from it. In between it is another myGlass: another theme, no photo, a Home
     without most of its things, nothing chosen for the search. What comes back is all as it was, the photo too, and the
-    widget of another app is the one Android has. A file cut short changes nothing. The contacts and the files that the
+    widget of another app is the one Android has. A file cut short changes nothing, and the log says why by the name that
+    it has in the code, NoBackup, which R8 would make three letters that say nothing. The contacts and the files that the
     copy looks in are not allowed here, as on another phone: Android is not asked by itself, and their page says so. A
     place to search that this version does not know, as a copy of a later one may have, comes back with the others."""
     need_guest()
@@ -2992,10 +2993,14 @@ def look_copy():
         go(lambda: find(name) and tap(name), "Aspetto", "Chiudi", within=25)
 
     downloaded("rovinata.zip", copy[:len(copy) * 2 // 3])
+    begun = clock()
     bring_in("rovinata.zip")
     if not on_screen(lambda: any(name.startswith("Questa non è una copia") for names, _ in screen() for name in names), 20):
         raise Wrong(f"a file cut short is not refused. On the screen: {words()}")
     picture("look-copy-refused")
+    why = set(re.findall(r"The copy can't be read: (\S+)", written(begun, " myGlass *: ")))
+    if why != {"NoBackup"}:
+        raise Wrong(f"of a file cut short the log says that it can't be read because of {', '.join(sorted(why)) or 'nothing'}, and not NoBackup, the name in the code")
     if theme_of(settings()) != "paper" or len(settings()["home"]["tiles"]) != len(guests(before)) or looks():
         raise Wrong(f"a file cut short was refused, and it changed what there is: {settings()}, {looks()}")
     home()
@@ -3023,7 +3028,7 @@ def look_copy():
     go(on(OPTIONS), "Cosa trova", fault=Wrong)
     # They are on in the copy, and not allowed here.
     says_no("Contatti", "File")
-    return f"{file.rpartition('/')[2]}, {len(copy) // 1024} KB: {', '.join(has)}"
+    return f"{file.rpartition('/')[2]}, {len(copy) // 1024} KB: {', '.join(has)}; of the one cut short the log says NoBackup"
 
 
 def look_moved():
@@ -6220,11 +6225,12 @@ def download_mark(name, about):
 
 def search_download_icon():
     """The row of an app to download has the icon that the app has on F-Droid, and not the first letter of its name, which
-    it had before. How large the APK is with the icons in it is said too, and that they are in it as they are, not packed
-    again: so each one is read where it is."""
+    it had before. How large the APK is with the icons in it is said too, and its code to the byte, where a rule of R8 is
+    weighed; and that the icons are in it as they are, not packed again: so each one is read where it is."""
     with zipfile.ZipFile(APK) as apk:
         icons = apk.getinfo("assets/fdroid-icons.pack")
-    weight = f"the APK is {os.path.getsize(APK) / 1e6:.2f} MB, {icons.compress_size / 1e6:.2f} of them the icons"
+        code = sum(entry.file_size for entry in apk.infolist() if re.fullmatch(r"classes\d*\.dex", entry.filename))
+    weight = f"the APK is {os.path.getsize(APK) / 1e6:.2f} MB, {icons.compress_size / 1e6:.2f} of them the icons, and {code} bytes the code"
     if icons.compress_type != zipfile.ZIP_STORED:
         raise Wrong(f"the icons are packed again in the APK, and none can be read where it is: {weight}")
     look_for("fenn", "Da scaricare", "Fennec F-Droid", "Naviga sul web")
@@ -6386,7 +6392,8 @@ def search_people():
 def search_files():
     """A file, once Android's page was opened from the results and the files allowed there. With the Back button from
     that page the search is as it was left, and finds the file. It opens in the app for its kind, which can read it;
-    held, it has a menu, from which the keyboard is away, and that shows its folder. A photo in a folder with .nomedia, as
+    held, it has a menu, from which the keyboard is away, and that shows its folder: the row is seen through the slab, lit
+    as it was under the finger, and no row of the menu lies over it. A photo in a folder with .nomedia, as
     those sent in a chat, opens too: for Android it is a file and no picture, and asked for among the pictures it is not
     there. That one with Go on the keyboard, which has to wait for the files, and not to take the row of the web, that is
     there before them."""
@@ -6422,16 +6429,24 @@ def search_files():
     viewer = who_opens("-a", "android.intent.action.VIEW", "-t", "text/plain", "-d", "content://media/external_primary/file/1")
     opens("In the results", "search-files-open", on(TEXT), viewer)
     look_for("bolle", TEXT, read=False)
+    row = find(TEXT)
+    if not row:
+        raise Unseen(f"{TEXT} is not on the screen to be held: {words()}")
     go(lambda: find(TEXT) and tap(TEXT, ms=900), "Mostra la cartella", "Condividi", fault=Wrong)
     picture("search-files-menu")
     if writing():
         raise Wrong("with a file held the keyboard is still there, where its menu may be")
+    # Its words are as sharp as they were, where the slab has nothing sharp (less than 0.03), and the menu is beside it.
+    sharp, menu = steps(pixels(row)), [(name, find(name)) for name in ("Mostra la cartella", "Condividi")]
+    over = [name for name, box in menu if box and box[1] < row[3] and box[3] > row[1]]
+    if sharp < 0.1 or over:
+        raise Wrong(f"with its menu open, the row of {TEXT} is not seen: its words are {sharp:.3f} sharp, and {', '.join(over) or 'no row of the menu'} lies over it")
     opens("In the menu of the file", "search-files-folder", on("Mostra la cartella"), "com.android.documentsui")
     look_for("scontr", "File", sent, read=False)
     picture("search-files-sent")
     gallery = who_opens("-a", "android.intent.action.VIEW", "-t", "image/png", "-d", "content://media/external_primary/file/1")
     opens("With Go on the keyboard", "search-files-sent-open", lambda: touch("keyevent", "KEYCODE_ENTER"), gallery)
-    return f"The text opened in {viewer}, and the photo that Android has only among the files in {gallery}"
+    return f"The text opened in {viewer}, and the photo that Android has only among the files in {gallery}; held, its row was {sharp:.3f} sharp"
 
 
 def looks():
@@ -13863,8 +13878,8 @@ def menu_seen():
                     # sharp in the middle may look the same both ways. And nothing sharp of what is under the slab.
                     right = lifted <= 0.05 and lifted <= still and gone >= 0.5 and sharp < 0.03
                 else:
-                    # Where the names of the apps are dark it has a thread around it too: that it stays as it was is hardly seen there.
-                    right, seen_ = says_whose(place, was, thread=not behind)
+                    # It has a thread around it too, on a light photo as on a dark one: that it stays as it was is hardly seen there.
+                    right, seen_ = says_whose(place, was, thread=True)
                     said_so.append(f"{ground}, {what}: {seen_}")
                 if not right:
                     faults.append(f"the menu of {name} doesn't say whose it is. {said_so[-1]}")
@@ -16403,7 +16418,7 @@ STEPS = [
     ("look-search", "the page that says where to search opens from Aspetto; what Android is told no for stays off, and says so", look_search),
     # Before the copy, which then has a Home of another measure in it, and gives that back.
     ("look-grid", "five columns chosen in the card of the grid, for the copy that follows to take along", lambda: measure(cols=5)),
-    ("look-copy", "everything out to one file, and back in from it as it was; a damaged file changes nothing, and nothing is asked of Android by itself", look_copy),
+    ("look-copy", "everything out to one file, and back in from it as it was; a damaged file changes nothing, and the log says why by its name in the code; nothing is asked of Android by itself", look_copy),
     ("look-moved", "the copy of another user of the phone finds the apps that are here, and says which are not", look_moved),
     group("shape", OPENED, A_GUEST),
     ("shape-grid", "another grid chosen in Aspetto loses nothing and has nothing off it; the widget of another app is still Android's; the grid of before is the Home of before", shape_grid),
@@ -16440,7 +16455,7 @@ STEPS = [
     # Apart, as all of it would take longer than a group is meant to: what Android is asked for, and what comes of it.
     group("search-allowed", OPENED),
     ("search-people", "somebody of the address book is found once Android was asked, from the results; a touch opens the card, another the phone", search_people),
-    ("search-files", "a file is found once Android's page allowed it, where the search was left; it opens, and shows its folder", search_files),
+    ("search-files", "a file is found once Android's page allowed it, where the search was left; it opens, and shows its folder; held, its row is seen beside its menu", search_files),
     ("search-options", "the page that opens from the field turns a source off and on, and the results follow", search_options),
     ("search-taken-back", "Android takes back the files and the contacts while some are found: myGlass is there again, finds the rest, and offers to look there too", search_taken_back),
     ("search-most", "the search opens with the apps opened more, also when they are only two, and nothing else; the list pulled up has none over it", search_most),

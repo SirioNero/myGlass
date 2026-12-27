@@ -51,7 +51,7 @@ android {
             signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
-            // Ours keeps the names of what goes from an app to another inside a Parcel: see proguard-rules.pro.
+            // Ours keeps the names of what goes from an app to another inside a Parcel, and of what is thrown: see proguard-rules.pro.
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
         debug {

@@ -16,6 +16,10 @@
   di meno o senza protezione è rosso. L'elenco cambia solo con un commit che dice perché; un permesso in più, o uno di
   quegli accessi, col sì dell'utente. `INTERNET` c'è solo per i risultati del web chiesti con un tocco (decisione
   dell'utente, 26 dicembre 2026), e `apk_guard.py` non lo rifiuta più da sé.
+- **R8** riduce e rinomina solo la release, con le regole di Android e le nostre (`app/proguard-rules.pro`, ognuna col suo
+  perché). Quello che si lancia tiene il nome della sua classe: il log dice il tipo di un errore (`javaClass.simpleName`), e
+  «The copy can't be read: bm1» non lo capiva nessuno (`LogTest`; nella release lo guarda `look-copy`). Quanto pesa il codice
+  lo dice ogni corsa di `search-download-icon`, al byte.
 - I job della Release sono quattro, ognuno su una macchina sua: `precheck` e `sign` hanno la chiave e non eseguono
   Gradle né leggono cache; `build` esegue Gradle senza secret; `publish` è il solo che scrive nel repository. Un APK
   passa da un job all'altro come artifact di un giorno, con lo SHA-256 come output del job: se non coincidono la corsa

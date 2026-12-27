@@ -41,13 +41,16 @@
     prima di spegnere e riaccendere Casa, la riga dice «Un momento» e non parte niente, né adesso né quando quella finisce
     (`OneCall` in `House.kt`): se no un tocco di ore prima accenderebbe una luce quando la fonte si sblocca.
   - Di una riga col tasto si deve leggere cosa comanda e com'è adesso: il nome può andare su due righe, e se manca il posto la
-    stanza si taglia prima dello stato (`WhereAndHow`). Coi caratteri grandi il tasto è sotto e non accanto (`NARROW`).
+    stanza si taglia prima dello stato (`WhereAndHow`). Coi caratteri grandi il tasto è sotto e non accanto (`NARROW`), e lì
+    stanza e stato che non stanno su una riga vanno su due, uno per riga, senza il puntino tra loro (`oneLine` in
+    `HouseWords.kt`): «Cantina · Non disponi…» tagliava proprio lo stato.
   - Né un nome, né una stanza, né uno stato vanno nel log o su disco.
   - Una riga che non apre niente chi si fa leggere lo schermo la trova senza il suo tasto (`opens` in `Touched`): due suoi
     tocchi su una cosa che non fa niente diventano un dito nel mezzo di lei, che coi caratteri grandi può essere il tasto.
   - Una stanza (`room` e `room_id` del patto, `HouseRooms.kt`): quando quello che si scrive è il nome di una stanza, al posto
     delle righe delle sue cose c'è la sua plancia (`Found.Board`, `HouseBoard.kt`): il nome, una riga che dice le luci accese,
-    la temperatura e la musica, la barra delle luci e quella della musica (`HouseCapsule.kt`), una tessera per ogni altra cosa
+    la temperatura e la musica (dove non ci sta, una parte per riga, e nessuna riga finisce col puntino: `Parts` in
+    `HouseRow.kt`), la barra delle luci e quella della musica (`HouseCapsule.kt`), una tessera per ogni altra cosa
     (`HouseTiles.kt`) e, sotto, le altre stanze trovate, come righe: un tocco porta lì la plancia. La barra delle luci le
     comanda tutte con un'azione sola (`lights` del patto, una alla volta come le altre): il disco le accende o le spegne, un
     dito che va di lato oltre lo slop ne cambia la luminosità (la media di quelle accese; una che non si regola conta 100), uno

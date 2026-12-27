@@ -84,8 +84,12 @@
   larghi quanto il dock (`FIELD_SIDE`), e quello che hanno dentro comincia dove cominciano le icone. Dentro non c'è altro
   vetro: l'icona di un'app, nella riga di una sua azione, lì è piatta. Quello che sta su una tessera (i segni, le iniziali,
   i tasti di una riga) ce l'ha del grigio del tema, `Theme.hint`.
-- Il menu di un contatto, di un file o di un'app da scaricare comincia dove comincia il riquadro, e la riga tenuta resta
-  accesa finché il menu c'è (`Searching.holds`).
+- Il menu di un contatto, di un file o di un'app da scaricare comincia dove comincia la riga tenuta, e non è più largo di
+  lei. La riga resta accesa finché il menu c'è (`Searching.holds`), e si vede: la lastra ha un buco grande quanto lei, con i
+  suoi angoli tondi (`MenuCard` con `round`), come il widget della Home. È lei, e non una copia come quella che di un'app
+  sale sopra la lastra: niente immagine nuova. Il buco sta dove la riga era quando il dito l'ha tenuta (`Searching.Held.at`):
+  un risultato arrivato dopo che la spostasse lascerebbe lì quello che le è venuto sotto (`search-files` guarda che la riga
+  si veda, nitida, e che il menu non le stia sopra).
 - In fondo al campo (`signs` di `Field`) c'è un segno alla volta: a campo vuoto quello che apre la pagina "Ricerca", e
   appena c'è scritto qualcosa, nello stesso posto, una X che lo cancella: cursore e tastiera restano, o tornano. La X non
   chiude. Chi cambia dove cercare da quel segno riscrive quello che cercava. Dove coi caratteri grandi "Cerca app e altro"

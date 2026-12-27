@@ -170,23 +170,65 @@ internal fun HouseRow(searching: Searching, one: Found.OfHouse, best: Boolean, t
 /**
  * On one line [where] a thing is, and [how]. If there is no room for both the place is cut short: how the thing is has to be
  * seen beside the button that changes it. But a third of the line is always for the place, as some say a lot of themselves: a
- * player, what it plays.
+ * player, what it plays. Where the button is under them ([narrowHouse]) there is room for another line: there, rather than cut
+ * either, the place is on one and how the thing is on the next.
  */
 @Composable
-internal fun WhereAndHow(where: String, how: String, colour: Color) = Layout(
+internal fun WhereAndHow(where: String, how: String, colour: Color) {
+    val under = narrowHouse()
+    Layout(
+        {
+            Say(where, Type.Small, colour, lines = 1)
+            Say(BETWEEN + how, Type.Small, colour, lines = 1)
+            if (under) Say(how, Type.Small, colour, lines = 1)
+        },
+        Modifier.clearAndSetSemantics { text = AnnotatedString(where + BETWEEN + how) },
+    ) { parts, all ->
+        val (one, other) = parts
+        val room = all.copy(minWidth = 0, minHeight = 0)
+        if (under && !oneLine(listOf(one.maxIntrinsicWidth(room.maxHeight), other.maxIntrinsicWidth(room.maxHeight)), room.maxWidth)) {
+            val start = one.measure(room)
+            val end = parts[2].measure(room)
+            return@Layout layout(maxOf(start.width, end.width), start.height + end.height) {
+                start.placeRelative(0, 0)
+                end.placeRelative(0, start.height)
+            }
+        }
+        val least = minOf(one.maxIntrinsicWidth(room.maxHeight), room.maxWidth / 3)
+        val end = other.measure(room.offset(-least))
+        val start = one.measure(room.offset(-end.width))
+        layout(start.width + end.width, maxOf(start.height, end.height)) {
+            start.placeRelative(0, 0)
+            end.placeRelative(start.width, 0)
+        }
+    }
+}
+
+/**
+ * What is said in [parts], with [BETWEEN] between two of them: on one line where they are all there, and otherwise one under the
+ * other, each whole if it can be, and no line ending with a dot. Who has the screen read is told it by what it is in.
+ */
+@Composable
+internal fun Parts(parts: List<String>, colour: Color, modifier: Modifier = Modifier) = Layout(
     {
-        Say(where, Type.Small, colour, lines = 1)
-        Say(BETWEEN + how, Type.Small, colour, lines = 1)
+        Say(parts.joinToString(BETWEEN), Type.Small, colour, lines = 1)
+        for (part in parts) Say(part, Type.Small, colour, lines = 1)
     },
-    Modifier.clearAndSetSemantics { text = AnnotatedString(where + BETWEEN + how) },
-) { (one, other), all ->
-    val room = all.copy(minWidth = 0, minHeight = 0)
-    val least = minOf(one.maxIntrinsicWidth(room.maxHeight), room.maxWidth / 3)
-    val end = other.measure(room.offset(-least))
-    val start = one.measure(room.offset(-end.width))
-    layout(start.width + end.width, maxOf(start.height, end.height)) {
-        start.placeRelative(0, 0)
-        end.placeRelative(start.width, 0)
+    modifier.clearAndSetSemantics { },
+) { all, constraints ->
+    val room = constraints.copy(minWidth = 0, minHeight = 0)
+    val joined = all.first()
+    if (oneLine(listOf(joined.maxIntrinsicWidth(room.maxHeight)), room.maxWidth)) {
+        val line = joined.measure(room)
+        return@Layout layout(line.width, line.height) { line.placeRelative(0, 0) }
+    }
+    val lines = all.drop(1).map { it.measure(room) }
+    layout(lines.maxOf { it.width }, lines.sumOf { it.height }) {
+        var top = 0
+        for (line in lines) {
+            line.placeRelative(0, top)
+            top += line.height
+        }
     }
 }
 
