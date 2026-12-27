@@ -58,11 +58,16 @@
     dello schermo. Un'icona di vetro e un vetro interno (`pane`) in un widget che ha una lastra sono piatti (`Base.tileOn` in
     `widget/WidgetView.kt`).
 - I widget di serie che la versione pubblicata aveva diversi restano nell'APK come dati (`assets/widgets/before/`, presi
-  dal tag della Release): una Home che ne ha una copia mai modificata prende il widget di adesso con lo stesso nome di
-  file (`renewed` in `widget/Stock.kt`, pura, con test); posto, celle e scelta della lastra restano, una copia modificata
-  non si tocca. L'interruttore è uno, `RENEWS` lì: con `false` succede solo quando "Togli il vetro" cade su una di
-  quelle copie. `before/` ne tiene una per nome: se un widget di serie cambia ancora dopo un'altra Release, quella di
-  mezzo va aggiunta lì con un altro nome, e `MyGlass.renewed` deve leggerle tutte.
+  dal tag della Release): una Home che ne ha una copia mai modificata prende il widget di adesso di quel file (`renewed` in
+  `widget/Stock.kt`, pura, con test); posto, celle e scelta della lastra restano, una copia modificata non si tocca.
+  L'interruttore è uno, `RENEWS` lì: con `false` succede solo quando "Togli il vetro" cade su una di quelle copie. `before/`
+  ne tiene ogni età: la prima col nome del suo file, quelle dopo col nome e la versione che le aveva (`3-date.0.7.0.json`,
+  `5-month.0.7.0.json`). Di quale file di adesso è ognuna lo dice `keptOf`, a `MyGlass.renewed` e a `StockTest`, che legge
+  le cartelle vere e una Home salvata dalla 0.7.0. Un widget di serie che cambia ancora dopo un'altra Release lascia lì così
+  quella di mezzo.
+  - L'etichetta di Oggi e di Mese sta in cima (`y` 0.03), sulla riga della copertina di «In riproduzione» e di oggi
+    dell'«Agenda»: da nudi le loro lettere cominciano a circa 9 dp dall'alto tutti e quattro. Sulla lastra no, ancora 7 dp più in
+    basso: vedi i difetti noti.
 - «In riproduzione» è una parte sola, `playing`, che si impagina da sé come un mese (`playing/`; il widget di serie è
   `10-playing.json`). `Playing.kt` (pura, con test) dice quale app si mostra, cosa fa un tocco e quali tasti rispondono;
   `PlayingLayout.kt` (pura, con test) dove sta ogni cosa, in dp; `Players.kt` è il solo che parla con Android; `Sight.kt` è quello
