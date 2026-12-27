@@ -41,12 +41,30 @@ internal fun Context.settingsAmong(apps: List<AppEntry>): AppEntry? {
     return apps.firstOrNull { it.component.packageName == one && it.user == Process.myUserHandle() }
 }
 
-/** The [app] that looks for words on the web, called [name]. One that does not take them [asks] nothing: it opens a page of results. */
-data class WebSearch(val app: String, val name: String, val asks: Boolean) {
-    fun open(typed: String): Intent =
-        if (asks) Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, typed).setPackage(app)
-        else Intent(Intent.ACTION_VIEW, Uri.Builder().scheme("https").authority("duckduckgo.com").appendQueryParameter("q", typed).build()).setPackage(app)
+/**
+ * The [app] that looks for words on the web, called [name]. One that [asks] takes them from other apps, for its own search
+ * engine, with its activity [words] where it was found; one that [browses] opens any page, and so that of a search engine.
+ */
+data class WebSearch(val app: String, val name: String, val asks: Boolean, val browses: Boolean = true, val words: String? = null) {
+    /**
+     * What looks for what is [typed]: the [engine] written on the page of the search, opened in this app if it opens pages, or
+     * else the app with its own search engine. Null if neither is there: there is nowhere to look, and myGlass has no engine of
+     * its own.
+     */
+    fun open(typed: String, engine: SearchEngine?): Intent? = when {
+        engine != null && browses -> Intent(Intent.ACTION_VIEW, Uri.parse(engine.with(typed))).addCategory(Intent.CATEGORY_BROWSABLE).setPackage(app)
+        // To that one activity: an app with two that take the words (Cromite) would have Android ask which, with a window of
+        // its own.
+        asks -> Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, typed).apply { if (words != null) setClassName(app, words) else setPackage(app) }
+        else -> null
+    }
 }
+
+/**
+ * Of these, the rows of the web with this [engine]: the first always, which says where to write one when it has nowhere to
+ * look; of the others only those that can look somewhere.
+ */
+internal fun List<WebSearch>.lookingWith(engine: SearchEngine?): List<WebSearch> = filterIndexed { at, one -> at == 0 || one.asks || engine != null && one.browses }
 
 /**
  * The browser of the user first, whether it takes words or not, and without one whoever takes them; then the other browsers,
@@ -57,7 +75,15 @@ internal fun Context.webSearches(): List<WebSearch> {
     val view = Intent(Intent.ACTION_VIEW, Uri.parse("https://example.org")).addCategory(Intent.CATEGORY_BROWSABLE)
     val browser = packageManager.oneFor(view)?.activityInfo
     val one = browser ?: asked.firstOrNull() ?: return emptyList()
-    fun of(app: ActivityInfo) = WebSearch(app.packageName, app.applicationInfo.loadLabel(packageManager).toString(), asks = asked.any { it.packageName == app.packageName })
-    val others = (packageManager.anyFor(view).map { it.activityInfo } + asked).distinctBy { it.packageName }.filter { it.packageName != one.packageName }
+    val browsers = packageManager.anyFor(view).map { it.activityInfo }
+    fun of(app: ActivityInfo) = WebSearch(
+        app.packageName,
+        app.applicationInfo.loadLabel(packageManager).toString(),
+        asks = asked.any { it.packageName == app.packageName },
+        browses = app.packageName == browser?.packageName || browsers.any { it.packageName == app.packageName },
+        // The first of the app in the list that Android gives.
+        words = asked.firstOrNull { it.packageName == app.packageName }?.name,
+    )
+    val others = (browsers + asked).distinctBy { it.packageName }.filter { it.packageName != one.packageName }
     return listOf(of(one)) + others.map(::of).sortedBy { it.name.lowercase() }
 }

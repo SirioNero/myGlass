@@ -5585,14 +5585,78 @@ def search_sum():
 
 
 def search_web():
-    look_for(NOTHING, ON_WEB)
+    """What nothing on the phone is called is looked for on the web. The browser of this emulator takes no words from other
+    apps, and no search engine is written: the row says to choose one, and a touch opens the page of the search on its field,
+    with the keyboard. Done on the keyboard sends that away, and the page says why the row has nowhere to look."""
+    if browser() in takes_words():
+        raise Unseen(f"the browser of this emulator, {browser()}, takes the words of other apps: the row would not ask for a search engine")
+    look_for(NOTHING, ON_WEB, PICK_ENGINE)
     picture("search-web-found")
-    opens("In the results", "search-web-open", on(ON_WEB), browser())
+    to_the_engine("In the results", "search-web-engine-keyboard")
+    picture("search-web-engine")
+    if not starting(ENGINE_NONE):
+        raise Wrong(f"with nothing written, the page does not say that the row has nowhere to look. On the screen: {words()}")
+    return f"{PICK_ENGINE}, and the page of the search on its field"
 
 
-# The results of the web, which a touch on their row asks DuckDuckGo and Wikipedia for: the one thing for which myGlass uses
-# the network. The row is called so for who has the screen read; in sight it says what it would send, and to whom.
-FROM_WEB, FROM_WEB_SAYS, WEB_FILL = "Mostra risultati dal web: manda il testo a DuckDuckGo e a Wikipedia", "Dal web", "Scrivi nel campo"
+# The search engine written by hand on the page of the search, where the row of the web looks when the browser takes no words:
+# what the row says without one, the field, and what the page says under it. One of nobody, so that nothing is asked of a real
+# one: what it gives is not looked at, only that the browser was asked for it.
+PICK_ENGINE, ENGINE = "Scegli un motore di ricerca", "Motore di ricerca"
+ENGINE_NONE, ENGINE_NOW = "Vuoto, “Cerca sul web” non sa dove cercare", "“Cerca sul web” apre "
+ENGINE_WRITTEN = "https://example.org/?q=%s"
+
+
+def takes_words():
+    """The apps that take words from other apps to look for them on the web."""
+    said = adb("shell", "cmd", "package", "query-activities", "--brief", "-a", "android.intent.action.WEB_SEARCH")
+    return {found[1] for found in re.finditer(r"^\s*([\w.]+)/", said, re.M)}
+
+
+def chosen():
+    """What the search remembers, as it is saved: only what was changed."""
+    try:
+        return json.loads(adb("shell", "cat", LOOKS))
+    except ValueError:
+        return {}
+
+
+def starting(text):
+    """What on the screen begins with these words."""
+    return next((box for names, box in screen() if len(box) == 4 and any(name.startswith(text) for name in names)), None)
+
+
+def to_the_engine(where, name, typed=""):
+    """A touch on the row of the web that opens the page of the search on the field of the search engine: it has the keyboard,
+    and with its caret the screen can't be read. What is [typed] goes in it; the picture [name] is taken then, with the
+    keyboard, and Done on the keyboard sends both away."""
+    for _ in range(3):
+        if find(ON_WEB):
+            touch("swipe", *centre(find(ON_WEB)) * 2, 60)
+        if until(writing, 10):
+            break
+    else:
+        raise Wrong(f"{where}, a touch on the row of the web did not open a field with the keyboard. In front: {front()}. On the screen: {words()}")
+    if typed:
+        type_in(typed)
+    picture(name)
+    done_writing()
+    if not wait(ENGINE, within=15):
+        raise Wrong(f"{where}, the row of the web did not open the page of the search on its search engine. On the screen: {words()}")
+
+
+def done_writing():
+    """Done on the keyboard of the field of the search engine: the field lets go, with its caret, and the keyboard goes."""
+    for _ in range(2):
+        touch("keyevent", "KEYCODE_ENTER")
+        if until(lambda: not writing(), 8):
+            return
+    raise Wrong(f"Done on the keyboard did not send it away from the field of the search engine. On the screen: {words()}")
+
+
+# The results of the web, which a touch on their row asks Wikipedia for: the one thing for which myGlass uses the network. The
+# row is called so for who has the screen read; in sight it says what it would send, and to whom.
+FROM_WEB, FROM_WEB_SAYS, WEB_FILL = "Mostra risultati dal web: manda il testo a Wikipedia", "Dal web", "Scrivi nel campo"
 WEB_SILENT, WEB_NO_WAY, WEB_NOTHING = "Il web non risponde", "Il telefono non arriva a internet", "Niente dal web per"
 # Words for which Wikipedia in Italian has a page with a picture, and the phone has nothing.
 MOUNTAIN = "Monte Bianco"
@@ -5687,14 +5751,15 @@ class Stays(urllib.request.HTTPRedirectHandler):
 
 
 def web_to_the_runner():
-    """What DuckDuckGo and Wikipedia answer the runner for the same words, asked as myGlass asks them (WebPlaces.kt): where
-    something did not come to the emulator, whether there was anything to give. The answer of Wikipedia is in
-    web-runner.json. A picture is asked as myGlass asks it, without the words that Wikipedia adds to say where it gave it."""
+    """What Wikipedia answers the runner for the same words, asked as myGlass asks them (WebPlaces.kt): where something did not
+    come to the emulator, whether there was anything to give. Its pages are in web-runner.json. A picture is asked as myGlass
+    asks it, without the words that Wikipedia adds to say where it gave it."""
     words = urllib.parse.quote(MOUNTAIN)
     wiki = (f"https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrsearch={words}"
             "&gsrlimit=3&prop=pageimages%7Cdescription%7Cextracts%7Cinfo&piprop=thumbnail&pithumbsize=250&exintro=1&explaintext=1"
             "&exsentences=2&exlimit=3&inprop=url")
-    duck = f"https://api.duckduckgo.com/?q={words}&format=json&no_html=1&no_redirect=1&skip_disambig=1&t=myglass"
+    titles = (f"https://it.wikipedia.org/w/api.php?action=opensearch&format=json&formatversion=2&search={words}&namespace=0&limit=8"
+              "&redirects=resolve")
     opener = urllib.request.build_opener(Stays)
     named = (re.findall(r"versionName=(\S+)", adb("shell", "dumpsys", "package", APP)) or ["0"])[0]
     agent = f"myGlass/{named} (+https://github.com/SirioNero/myGlass)"
@@ -5725,14 +5790,19 @@ def web_to_the_runner():
             first = urllib.parse.urlsplit(thumbs[0])
             kept = "&".join(part for part in first.query.split("&") if part and not part.startswith("utm_"))
             said.append(f"the first picture, on {first.hostname}, answers {asked(urllib.parse.urlunsplit(first._replace(query=kept, fragment='')))[0]}")
-    said.append(f"DuckDuckGo's instant answer {asked(duck)[0]}")
+    code, body = asked(titles)
+    try:
+        suggested = json.loads(body)[1] if body else None
+    except (ValueError, IndexError, TypeError):
+        suggested = None
+    said.append(f"what it suggests {code}" if suggested is None else f"it suggests {len(suggested)} titles")
     return "To the runner " + ", ".join(said)
 
 
 def web_quiet():
     """Before a touch on its row, myGlass has sent nothing to the network, nor received anything: not since it was installed,
     not as it started, not while letters were typed and the row was on the screen. The kernel counts it for its uid. This one
-    has to be ok in every run: it says nothing of DuckDuckGo or of Wikipedia."""
+    has to be ok in every run: it says nothing of Wikipedia."""
     look_for(MOUNTAIN, FROM_WEB)
     # The time somebody takes to read the results: nothing goes meanwhile either.
     time.sleep(8)
@@ -5744,17 +5814,17 @@ def web_quiet():
 
 
 def web_results():
-    """A touch on the row asks DuckDuckGo and Wikipedia, and what they have takes its place: under its title a card, the pages
-    of Wikipedia and the suggestions, with their pictures. Only now has the kernel counted bytes for myGlass: with them, what
-    web-quiet says is worth something. Where the network of the emulator, or one of the two, doesn't answer, that is not seen."""
+    """A touch on the row asks Wikipedia, and what it has takes its place: under its title a card, its other pages and the
+    titles that it suggests, with their pictures. Only now has the kernel counted bytes for myGlass: with them, what web-quiet
+    says is worth something. Where the network of the emulator, or Wikipedia, doesn't answer, that is not seen."""
     if not find(FROM_WEB):
         look_for(MOUNTAIN, FROM_WEB)
     me = uid_of()
     go(on(FROM_WEB), FROM_WEB_SAYS, within=25)
     if find(WEB_SILENT):
-        raise Unseen(f"neither DuckDuckGo nor Wikipedia answered the emulator in time. On the screen: {words()}")
+        raise Unseen(f"Wikipedia did not answer the emulator in time. On the screen: {words()}")
     if any(name.startswith(WEB_NOTHING) for names, _ in screen() for name in names):
-        raise Unseen(f"DuckDuckGo and Wikipedia had nothing for {MOUNTAIN}. On the screen: {words()}")
+        raise Unseen(f"Wikipedia had nothing for {MOUNTAIN}. On the screen: {words()}")
     rows = web_rows()
     if not rows:
         raise Wrong(f"the title of the results of the web is there, and no row under it. On the screen: {words()}")
@@ -5772,7 +5842,7 @@ def web_results():
         raise Unseen(f"what came from the web is on the screen, and the kernel counted nothing for myGlass: what web-quiet says of the "
                      f"bytes is worth nothing. {said}")
     if "card" not in kinds:
-        raise Unseen(f"no card: one of the two did not answer in time. {said}")
+        raise Unseen(f"no card: the pages did not come in time. {said}")
     if not shown:
         raise Unseen(f"no picture came. {said}. {web_to_the_runner()}")
     return said
@@ -5825,6 +5895,57 @@ def web_offline():
         return "the web isn't answering, and the phone can't reach the internet"
     finally:
         adb("shell", "cmd", "connectivity", "airplane-mode", "disable")
+
+
+def web_engine():
+    """A search engine written by hand on the page of the search, which the row of the web opens where the browser takes no
+    words: it is saved, the page says what the row opens, and the row says it too, and opens the browser on it with the words.
+    Emptied, the field takes it away again. Nothing of it goes to the network from myGlass: only the browser is asked."""
+    if browser() in takes_words():
+        raise Unseen(f"the browser of this emulator, {browser()}, takes the words of other apps: the row would not ask for a search engine")
+    look_for(NOTHING, ON_WEB, PICK_ENGINE)
+    me = uid_of()
+    before = web_counted(me)
+    # Written in the field that the row opens, which has the keyboard.
+    to_the_engine("With nothing written", "web-engine-writing", ENGINE_WRITTEN)
+    if not until(lambda: chosen().get("engine") == ENGINE_WRITTEN, 10):
+        raise Wrong(f"{ENGINE_WRITTEN} was written in the field, and what is saved is {chosen()}")
+    if not wait(ENGINE_NOW + "example.org", within=15):
+        raise Wrong(f"with {ENGINE_WRITTEN} written, the page does not say that the row opens example.org. On the screen: {words()}")
+    picture("web-engine-written")
+    # From the search again, which reads it where it lists the rows.
+    look_for(NOTHING, ON_WEB)
+    if not on_screen(lambda: starting("example.org, con "), 15):
+        raise Wrong(f"with a search engine written, the row of the web does not say that it looks there. On the screen: {words()}")
+    picture("web-engine-row")
+    at = clock()
+    opens("With a search engine written", "web-engine-open", on(ON_WEB), browser())
+    began = written(at, rf"START u\d+ .*{re.escape(browser())}")
+    if "dat=https://example.org/" not in began:
+        raise Wrong(f"the browser opened, and not on the search engine that was written: Android was asked for {began.strip() or 'nothing of it'}")
+    if web_counted(me) != before:
+        raise Wrong(f"while a search engine was written and opened, the kernel counted bytes for myGlass: {before} before, {web_counted(me)} after")
+    # Emptied, it is no more: the row has nowhere to look again.
+    look_for(NOTHING, ON_WEB)
+    where_to_look()
+    bring(ENGINE_WRITTEN)
+    for _ in range(3):
+        field = find(ENGINE_WRITTEN)
+        if field:
+            touch("swipe", *centre(field) * 2, 60)
+        if until(writing, 8):
+            break
+    else:
+        raise Wrong(f"the field with the search engine does not take the keyboard. On the screen: {words()}")
+    touch("keyevent", "KEYCODE_MOVE_END")
+    touch("keyevent", *["KEYCODE_DEL"] * (len(ENGINE_WRITTEN) + 4))
+    done_writing()
+    if not until(lambda: "engine" not in chosen(), 10):
+        raise Wrong(f"the field was emptied, and what is saved is {chosen()}")
+    if not on_screen(lambda: starting(ENGINE_NONE), 15):
+        raise Wrong(f"with the field emptied, the page does not say that the row has nowhere to look. On the screen: {words()}")
+    picture("web-engine-emptied")
+    return f"saved, said on the page and on the row, opened in {browser()} as {began.split('dat=')[1].split()[0]}, and taken away again; no bytes for myGlass"
 
 
 def search_downloads():
@@ -10286,6 +10407,58 @@ def browser_app():
             " without the bar of the browser")
 
 
+def browser_words():
+    """The real browser made the browser of the phone, and no search engine written: where it takes the words of other apps
+    (WEB_SEARCH, which Chromium gives to its SearchActivity, that puts them in its own box), the row of the web says only with
+    what, and a touch gives them to it, for its own search engine, without a window of Android that asks which of its
+    activities: Cromite has two. Where it does not, the row asks for a search engine. The browser of the emulator is the
+    browser of the phone again after."""
+    role = "android.app.role.BROWSER"
+    was = adb("shell", "cmd", "role", "get-role-holders", role).strip()
+    takes = web["package"] in takes_words()
+    try:
+        adb("shell", "cmd", "role", "add-role-holder", role, web["package"], "0")
+        if not until(lambda: browser() == web["package"], 10):
+            raise Unseen(f"{web['label']} could not be made the browser of the phone: {adb('shell', 'cmd', 'role', 'get-role-holders', role).strip()}")
+        with_it = f"Con {web['label']}"
+        look_for(NOTHING, ON_WEB, with_it if takes else PICK_ENGINE)
+        picture("browser-words-found")
+        if not takes:
+            raise Unseen(f"{web['label']} {web['version']} takes no words from other apps: the row asks for a search engine, as it should")
+        with browsing("browser-words"):
+            adb("shell", "am", "force-stop", web["package"])
+            at = clock()
+            for _ in range(3):
+                if find(ON_WEB):
+                    touch("swipe", *centre(find(ON_WEB)) * 2, 60)
+                if until(lambda: front() == web["package"], 20):
+                    break
+            else:
+                raise Wrong(f"a touch on the row did not open {web['label']}. In front: {front()}. On the screen: {words()}")
+            began = written(at, rf"START u\d+ .*{re.escape(web['package'])}")
+            if "act=android.intent.action.WEB_SEARCH" not in began:
+                raise Wrong(f"{web['label']} opened, and not with the words to look for: Android was asked for {began.strip() or 'nothing of it'}")
+            # The words in its box, or in what it says of them, if the screen of the browser can be read then.
+            held = []
+
+            def holds():
+                held[:] = [n for names, _ in screen() for n in names if NOTHING in n.lower()]
+                return bool(held)
+            on_screen(holds, 20)
+            picture("browser-words-open")
+            top = re.search(r"^ *(?:topResumedActivity=|ResumedActivity: )ActivityRecord\{\S+ u\d+ [\w.]+/(\S+)", adb("shell", "dumpsys", "activity", "activities"), re.M)
+        activity = re.search(r"cmp=\S+?/(\S+?)[ }]", began)
+        shown = (f"with {NOTHING} in its box" if any(n.lower() == NOTHING for n in held)
+                 else f"showing “{held[0][:120]}”" if held else "its screen not read")
+        return (f"“{with_it}” on the row; WEB_SEARCH to {activity[1] if activity else web['package']}, "
+                f"{top[1] if top else 'an activity not read'} in front, {shown}")
+    finally:
+        adb("shell", "am", "force-stop", web["package"])
+        if was and was != web["package"]:
+            adb("shell", "cmd", "role", "add-role-holder", role, was, "0")
+        home()
+
+
 def browser_again():
     """Both once more, one after the other and without going back to the Home between the two, each with another name written
     in the window of the browser. For the web app too it is that of a shortcut, as the one that installs it has no field for
@@ -13567,7 +13740,7 @@ STEPS = [
     ("search-typo", "an app is found with a wrong letter, and opens with Go on the keyboard", search_typo),
     ("search-page", "a page of Android's settings is found by what it is about, and opens", search_page),
     ("search-sum", "a sum has its result, and a touch copies it", search_sum),
-    ("search-web", "what nothing on the phone is called is looked for on the web, in the browser", search_web),
+    ("search-web", "what nothing on the phone is called is looked for on the web: with a browser that takes no words, and no search engine written, the row opens the field where one is written", search_web),
     ("search-downloads", "an app of F-Droid that is not here is found, and opens on its page", search_downloads),
     ("search-download-icon", "an app to download has in its row the icon that it has on F-Droid, and not its letter; the icons are in the APK as they are", search_download_icon),
     ("search-download-letter", "one that has no icon on F-Droid has the first letter of its name, in the shape of the icons", search_download_letter),
@@ -13579,13 +13752,14 @@ STEPS = [
     ("search-options", "the page that opens from the field turns a source off and on, and the results follow", search_options),
     ("search-taken-back", "Android takes back the files and the contacts while some are found: myGlass is there again, finds the rest, and offers to look there too", search_taken_back),
     ("search-most", "the search opens with the apps opened more, also when they are only two, and nothing else; the list pulled up has none over it", search_most),
-    # The one thing for which myGlass uses the network. The first check has to be ok in every run; the others want DuckDuckGo
-    # and Wikipedia to answer the emulator, and are not seen where they don't.
+    # The one thing for which myGlass uses the network. The first check has to be ok in every run; the others want Wikipedia to
+    # answer the emulator, and are not seen where it doesn't.
     group("web", OPENED),
     ("web-quiet", "before a touch on the row of the results of the web, myGlass has sent and received nothing on the network", web_quiet),
-    ("web-results", "a touch on that row: DuckDuckGo and Wikipedia answer with a card, pages and suggestions, with their pictures", web_results),
+    ("web-results", "a touch on that row: Wikipedia answers with a card, pages and suggestions, with their pictures", web_results),
     ("web-letter", "a letter more takes them away, and the row asks again without sending anything", web_letter),
     ("web-offline", "with airplane mode on, the block says that the phone can't reach the internet", web_offline),
+    ("web-engine", "a search engine written by hand is saved, the row opens the browser on it with the words, and emptied it is no more", web_engine),
     group("focus", OPENED),
     ("focus-open", "the search opened with a touch, or two, or one as soon as the Home is back, or pulled down, has its field, the keyboard and the apps opened more; what is found has the apps over the rest", focus_open),
     ("focus-close", "Back, the Home button, a touch outside and a finger that pulls it down close it, and the Home is as it was; with something written the keyboard goes first", focus_close),
@@ -13768,6 +13942,7 @@ STEPS = [
     ("browser-site", "a site that a real browser adds to the Home is there with its title, its icon and the mark of the browser, and a touch opens the browser on it", browser_site),
     ("browser-app", "a web app is there with its short name, and a touch opens it with the screen for itself", browser_app),
     ("browser-again", "both once more, with other names: they are there after a force-stop, drawn as they were, and the search finds them", browser_again),
+    ("browser-words", "made the browser of the phone, a real browser takes the words of the row of the web for its own search engine", browser_words),
     # The same weights as memory-long, with the list in collections: memory.txt has its lines after those of the others.
     group("memory-collections", OPENED, COLLECTED),
     ("collections-use", "with the list in collections, five minutes of use leave on the graphics card no more than without", memory_use),

@@ -134,7 +134,7 @@ class Searching internal constructor(
             is Found.Document -> start(if (found.file.isApp) search.files.folder(found.file) else search.files.open(found.file))
             is Found.Tune -> start(search.files.open(found.file))
             is Found.Download -> start(search.stores.open(found.app, search.stores.home(sources.choices.store)))
-            is Found.Web -> (found.with ?: search.web)?.let { start(it.open(found.typed)) }
+            is Found.Web -> (found.with ?: search.web)?.open(found.typed, SearchEngine.read(search.choices.now.value.engine))?.let(::start) ?: show(Group.Web)
             // Only a finger sends the words out of the phone: "Go" never comes here.
             is Found.FromWeb -> if (touched) search.fromWeb.ask(found.typed)
             is Found.InStore -> {

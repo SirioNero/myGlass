@@ -1047,8 +1047,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   solo trova app, azioni dentro le app, conversazioni, pagine delle Impostazioni, conti e misure, contatti, le cose di casa,
   musica, file, app da scaricare, e per il resto apre web e negozi; con un tocco anche i primi risultati del web. Quello che
   si scrive non va nel log, non si salva, alla tastiera si chiede di non impararlo, ed esce dal telefono solo aprendo un
-  risultato in un'altra app, con un tocco o col tasto Vai, o toccando «Mostra risultati dal web», che lo manda a DuckDuckGo
-  e a Wikipedia.
+  risultato in un'altra app, con un tocco o col tasto Vai, o toccando «Mostra risultati dal web», che lo manda a
+  Wikipedia.
   - Ci si arriva in due modi, e sono due schermate (`home/Library.kt`). Toccando "Cerca", o tirando giù la Home, è in
     focus (`Sheet.focus`): il campo col cursore e la tastiera, "Più usate" (quelle che ci sono, al più una riga), e
     dietro lo sfondo sfocato e scurito (`Veil`). Quanto lo dice `darkBehind` (`glass/Cover.kt`, pura, con test): 8% di nero
@@ -1384,52 +1384,83 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     ricerca vuota, e le parole vanno negli appunti; Aurora Store apre solo la pagina di un'app; quello di GrapheneOS,
     Obtainium e Accrescent niente. Nell'emulatore non ce n'è nessuno.
   - Il web. La riga che lo apre nel browser ha l'icona del browser del telefono, e gli altri browser, con le app che cercano
-    sul web, stanno sotto "Mostra altri", ognuno con la sua (`webSearches` in `Outside.kt`, `Found.Web.with`). In fondo a
-    tutto c'è «Mostra risultati dal web» (`Group.FromWeb`, `Found.FromWeb`, `WebBlock.kt`), accesa dall'inizio e spenta
-    dalla pagina "Ricerca", che dice ogni volta cosa manderebbe e a chi. **Il web si chiede solo con un tocco**, su quella
-    riga o su «Riprova» dove non ha risposto: mai a ogni lettera, mai all'avvio, mai in disparte, né col tasto Vai (`byGo`).
-    Un tocco vale per quello che c'è scritto in quel momento: cambiato il testo, quello che era arrivato se ne va e la riga
-    torna a chiedere (`WebAnswers.keep`). Vale un tocco solo su una riga ferma da mezzo secondo, con le stesse parole e con
-    niente di cambiato attorno (`Knock`, con `Calm`): così anche le righe di quello che arriva, che può comparire sotto un
-    dito.
-    - Cosa esce: quello che è scritto, 200 segni al più, solo a DuckDuckGo e a Wikipedia, solo in HTTPS, e solo gli
-      indirizzi che lascia passare `WebPlaces.mayAsk`. Tre richieste insieme: i suggerimenti della ricerca di DuckDuckGo
-      (`ac.duckduckgo.com/ac/`, col `kl` della regione del telefono), la sua risposta istantanea (`api.duckduckgo.com`, con
-      `t=myglass`), le prime tre pagine di Wikipedia, in italiano su un telefono in italiano e se no in inglese; poi al più
-      quattro immagini (`duckduckgo.com/i/`, e di Wikipedia `thumb.wikimedia.org` o `upload.wikimedia.org`). Wikipedia dà
-      le sue su `thumb.wikimedia.org` (visto il 26 dicembre 2026: fino ad allora myGlass le lasciava passare solo da
-      `upload.wikimedia.org`, e non ne arrivava nessuna), con in fondo tre parole che dicono da dove le ha date
-      (`utm_source=it.wikipedia.org`, `utm_campaign=api`, `utm_content=thumbnail`): uguali per tutti, all'immagine non
-      servono, e non escono (`WebPlaces.picture`). Sono larghe 250 punti: Wikimedia le dà solo in certe larghezze (20, 40,
-      60, 120, 250, 330, 500, 960 e più), e a un'altra risponde 429 (T360589). Lo User-Agent è `myGlass/<versione>
-      (+https://github.com/SirioNero/myGlass)`; niente cookie (se il processo ne ha un gestore non si chiede niente),
-      niente cache, niente Referer, niente id, nessun reindirizzamento seguito, e ogni connessione si chiude appena
-      letta la risposta (`Connection: close`: Android la terrebbe aperta cinque minuti).
-    - Limiti: 5 secondi dal tocco per tutto, immagini comprese (`WEB_WAIT`); al più 16 KB i suggerimenti, 256 KB la
-      risposta, 64 KB le pagine, 512 KB un'immagine, che non si legge oltre 4096 punti di lato; tutto fuori dal main thread.
-      Il testo che arriva passa da `told`.
+    sul web, stanno sotto "Mostra altri", ognuno con la sua (`webSearches` in `Outside.kt`, `Found.Web.with`). Dove cerca
+    (dal 26 dicembre 2026, richiesta dell'utente: niente DuckDuckGo, e niente motore scelto da myGlass, «così F-Droid non dice
+    nulla»): col motore di ricerca scritto a mano nella pagina "Ricerca", se c'è; se no col motore del browser, a cui le
+    parole vanno con `ACTION_WEB_SEARCH` (`WebSearch.asks`), e la riga non nomina nessun motore («Con Vanadium», e sulle
+    righe degli altri «Col suo motore di ricerca»); se no da nessuna parte: la riga dice «Scegli un motore di ricerca» e apre
+    la pagina "Ricerca" sul campo, con la tastiera (`show(Group.Web)`; anche Vai). Senza motore scritto gli altri browser che
+    non prendono le parole non hanno una riga (`lookingWith`, `WebRowsTest`); il motore scritto si apre solo in un'app che
+    apre le pagine (`WebSearch.browses`): una che prende solo le parole, come l'app Google, cerca col suo. Il browser
+    dell'emulatore (WebView Shell) non le prende.
+    - Il campo «Motore di ricerca» (`EngineBlock` in `ui/SearchScreen.kt`, sotto le fonti, solo con il web acceso; vuoto
+      all'inizio): l'indirizzo dei risultati di un motore, con `%s` dove vanno le parole (es. una SearXNG). Regole in
+      `SearchEngine.kt` (puro, `SearchEngineTest`): indirizzo intero, al più 2048 segni, senza spazi né segni di controllo, né
+      `@`, `%` o `\` prima del percorso, porta da 1 a 65535; solo `https`, o `http` per un indirizzo di casa (`home`: il
+      telefono, 10/8, 172.16/12, 192.168/16, 169.254/16, 100.64/10 di Tailscale, `::1`, fc00::/7, fe80::/10, un nome di una
+      parola sola, e i nomi che finiscono in .local, .lan, .home, .home.arpa, .internal, .intranet, .private, .corp o
+      .localhost; un host con lettere o cifre non ASCII non è mai di casa); `%s` dopo l'host. Un host la cui ultima parte
+      "finisce in un numero" (tutta cifre, o `0x…`) il browser lo legge come IPv4 (standard URL, come Chromium: parti ottali
+      con lo zero davanti, esadecimali, meno di quattro, punto finale tolto, e dopo aver reso ASCII cifre e lettere come
+      ８ e ｘ): va bene solo scritto in quattro parti decimali ASCII senza zeri davanti (tranne "0"), ogni altra forma si
+      rifiuta (`http://0x08080808/`, `http://134744072/`, `http://010.010.010.010/`, `http://8.526344/` sono 8.8.8.8, che
+      prima passavano per «di casa»; trovato dalla revisione del 27 dicembre 2026). Un nome di una parola non può essere
+      tutto cifre né `0x…`. Le parole vanno al posto di ogni `%s`, scritte come in un indirizzo
+      (`WebPlaces.encoded`). Si salva in `search.json` (`Choices.engine`, quindi anche nelle copie) solo quando quello che è
+      scritto va bene; sotto il campo cosa non va, o cosa apre la riga. Svuotato, il campo lo toglie. Non va mai nel log, e
+      myGlass non lo raggiunge: lo apre solo il browser (`ACTION_VIEW`, `CATEGORY_BROWSABLE`, il pacchetto del browser). Con
+      la tastiera su, Compose tiene in vista solo il campo, appena sopra la tastiera, e la riga sotto restava dietro (visto in
+      CI: sopra la tastiera di Android 15, sotto il bordo dello schermo con Android 17, dove la tastiera dell'emulatore è solo
+      la sua barra): il campo e la riga stanno in una colonna sola, portata in vista quando la tastiera si ferma e ogni volta
+      che la riga cambia (`KEYBOARD_STILL_MS`).
+    - Chi prende `ACTION_WEB_SEARCH`, letto nel sorgente il 26 dicembre 2026: Chromium (`chrome/android/java/AndroidManifest.xml`)
+      lo dà alla sua `SearchActivity` (`IntentOrigin.WEB_SEARCH`, `SearchManager.QUERY`), che mette le parole nella sua
+      casella, tutte selezionate, e cerca al primo Invio col motore predefinito del browser (`SearchUiCoordinator.beginQuery`:
+      non cerca da sola). Vanadium (GrapheneOS/Vanadium, commit 112d89e del 17 dicembre 2026) tiene quel filtro: la patch 0163
+      gli aggiunge GLOBAL_SEARCH, la 0166 apre WEB_SEARCH in incognito se è scelto "apri i link in incognito", la 0124 mette
+      DuckDuckGo come motore predefinito (scelta del browser, non di myGlass). Cromite (uazo/cromite, patch
+      `Enable-share-intent.patch`, letta il 27 dicembre 2026; nel suo APK 153 il manifest dice lo stesso) dà WEB_SEARCH anche
+      al suo `IntentDispatcher` (`ChromeLauncherActivity`), che manda le parole a `SharedIntentShareActivity`: un foglio con
+      l'indirizzo della ricerca nel motore del browser e "Apri" / "Apri in incognito" (in incognito da solo, se scelto). Con
+      due attività dello stesso browser per le parole, l'intent col solo pacchetto (`setPackage`, com'era anche in `main`)
+      faceva chiedere ad Android quale, con la sua finestra (visto in CI con Android 15 e 17): le parole vanno alla prima
+      attività che Android elenca per quell'app (`WebSearch.words`, `setClassName`). Lo prova `browser-words` con Cromite.
+    - «Mostra risultati dal web» (`Group.FromWeb`, `Found.FromWeb`, `WebBlock.kt`) sta in fondo a tutto, accesa dall'inizio e
+      spenta dalla pagina "Ricerca", che dice ogni volta cosa manderebbe e a chi. **Il web si chiede solo con un tocco**, su
+      quella riga o su «Riprova» dove non ha risposto: mai a ogni lettera, mai all'avvio, mai in disparte, né col tasto Vai
+      (`byGo`). Un tocco vale per quello che c'è scritto in quel momento: cambiato il testo, quello che era arrivato se ne va
+      e la riga torna a chiedere (`WebAnswers.keep`). Vale un tocco solo su una riga ferma da mezzo secondo, con le stesse
+      parole e con niente di cambiato attorno (`Knock`, con `Calm`): così anche le righe di quello che arriva, che può
+      comparire sotto un dito.
+    - Cosa esce: quello che è scritto, 200 segni al più, solo a Wikipedia, solo in HTTPS, e solo gli indirizzi che lascia
+      passare `WebPlaces.mayAsk`. Due richieste insieme alla Wikipedia del telefono (in italiano su un telefono in italiano, se
+      no in inglese), tutte e due a `/w/api.php`: i titoli che suggerisce (`action=opensearch`, 8 al più, coi reindirizzamenti
+      risolti) e le sue prime tre pagine (`generator=search`); poi al più tre immagini, di `thumb.wikimedia.org` o
+      `upload.wikimedia.org` (sempre sotto `/wikipedia/`). Wikipedia dà le sue su `thumb.wikimedia.org` (visto il 26 dicembre
+      2026: fino ad allora myGlass le lasciava passare solo da `upload.wikimedia.org`, e non ne arrivava nessuna), con in fondo
+      tre parole che dicono da dove le ha date (`utm_source=it.wikipedia.org`, `utm_campaign=api`, `utm_content=thumbnail`):
+      uguali per tutti, all'immagine non servono, e non escono (`WebPlaces.picture`). Sono larghe 250 punti: Wikimedia le dà
+      solo in certe larghezze (20, 40, 60, 120, 250, 330, 500, 960 e più), e a un'altra risponde 429 (T360589). Lo User-Agent
+      è `myGlass/<versione> (+https://github.com/SirioNero/myGlass)`; niente cookie (se il processo ne ha un gestore non si
+      chiede niente), niente cache, niente Referer, niente id, nessun reindirizzamento seguito, e ogni connessione si chiude
+      appena letta la risposta (`Connection: close`: Android la terrebbe aperta cinque minuti).
+    - Limiti: 5 secondi dal tocco per tutto, immagini comprese (`WEB_WAIT`); al più 16 KB i titoli, 64 KB le pagine, 512 KB
+      un'immagine, che non si legge oltre 4096 punti di lato; tutto fuori dal main thread. Il testo che arriva passa da `told`.
     - Niente su disco. In memoria finché quello che è arrivato è sullo schermo (`DisposableEffect` in `Results.kt`), immagini
       comprese. Nel log solo il tipo di un errore (`WebTrouble`, la classe, e di una risposta che non era quella chiesta
       il suo codice) e quale delle richieste era, e quante delle immagini sono arrivate (`picturesSaid`): mai parole,
       indirizzi o titoli.
-    - Cosa si vede: una scheda sola (`webFound`, quattro casi: DuckDuckGo non ha niente, la prima pagina di Wikipedia; ha una
-      risposta, una definizione o un riassunto di un'altra fonte, quello, firmato «DuckDuckGo · fonte»; ha un riassunto di
-      Wikipedia, la prima pagina della Wikipedia del telefono, e se non c'è quel riassunto), le altre pagine di Wikipedia, e i
-      suggerimenti, con in grassetto quello che aggiungono e un tasto che li scrive nel campo. Un tocco apre il browser: la
-      pagina, o la ricerca di DuckDuckGo di quel suggerimento. Il posto di un'immagine c'è dal primo fotogramma, e una che non
-      arriva è un foglio.
+    - Cosa si vede (`webFound`): una scheda, la prima pagina, col titolo, cosa è, le prime frasi e l'immagine, e sotto in
+      piccolo «Wikipedia»; le altre due pagine con la loro immagine; e i titoli suggeriti che non sono già fra le pagine (al
+      più 4; se le ripetono tutti, niente suggerimenti), con in grassetto quello che aggiungono e un tasto che li scrive nel
+      campo. Un tocco apre la pagina nel browser. Il posto di un'immagine c'è dal primo fotogramma, e una che non arriva è un
+      foglio. La riga dice «Manda “…” a Wikipedia».
     - Senza rete (modalità aereo, nessuna connessione, il permesso Rete di GrapheneOS spento per myGlass) il blocco dice che
       il telefono non arriva a internet e cosa guardare, con «Riprova»: lo capisce dall'errore, senza `ACCESS_NETWORK_STATE`.
     - La rete la usa una parte sola del codice, `search/Web.kt` (`HttpsURLConnection`, nessuna dipendenza nuova), e
       `NetworkTest` guarda che resti così, con le sue difese e col solo `INTERNET` nel manifest.
-    - I termini, letti il 26 dicembre 2026. L'API di DuckDuckGo (`duckduckgo-publisher`, `api.tx`) chiede di nominare
-      DuckDuckGo e la fonte sotto, un `t` che dica chi chiede, chiamate fatte da una persona dopo una sua azione, e il loro sì
-      per email a un uso commerciale; chi chiede troppo lo rallentano. `ac.duckduckgo.com/ac/` è l'indirizzo dei suggerimenti
-      che DuckDuckGo dà ai browser (OpenSearch), senza termini suoi. Wikimedia vuole uno User-Agent con un contatto e
-      chiamate misurate, e i testi sono CC BY-SA. Per DuckDuckGo F-Droid potrebbe segnare myGlass con NonFreeNet: senza di
-      lui resta Wikipedia, e lo si toglie con le sue due richieste in `WebAnswers.look`, i suoi indirizzi in `WebPlaces`, i
-      suoi lettori in `WebRead` (`readSuggestions`, `readAbstract`, il `cardOf` di un `Abstract`), i suggerimenti in
-      `WebBlock` e i loro testi.
+    - I termini, letti il 26 dicembre 2026: Wikimedia vuole uno User-Agent con un contatto e chiamate misurate, e i testi sono
+      CC BY-SA (per questo «Wikipedia» sotto la scheda). Wikipedia è libera: F-Droid non ha niente da segnare.
     - Il gruppo `web` della Preview della release lo prova, e quello del debug ne fa le foto (vedi "Build").
 
 ## Prossimi passi
@@ -1526,8 +1557,11 @@ Difetti noti:
     - `web`: i risultati del web, con la rete dell'emulatore, per «monte bianco»: la riga che li chiede, con la tastiera e
       senza (`web-*-ask*.png`), mentre chiede se l'emulatore la disegna allora (`-asking`), quello che è arrivato sotto Chiaro
       e Scuro, e più giù (`-more`); in modalità aereo, `web-offline*`; coi caratteri e lo schermo più grandi, `web-large*`.
-      Cosa c'è lo decidono DuckDuckGo e Wikipedia. Prima di ogni tocco l'orologio va all'ora vera: fermo al 23 dicembre 2026,
-      un certificato fatto dopo non sarebbe ancora valido.
+      Cosa c'è lo decide Wikipedia. Prima di ogni tocco l'orologio va all'ora vera: fermo al 23 dicembre 2026, un
+      certificato fatto dopo non sarebbe ancora valido. Poi il motore di ricerca scritto a mano, sotto Scuro e Chiaro: la
+      riga che lo chiede (`web-engine-*-row`), la pagina "Ricerca" aperta da lei sul campo vuoto con la tastiera
+      (`web-engine-<tema>`), mentre si scrive `https://search.example.org/search?q=%s` (`-writing`), dopo Fatto (`-written`,
+      la pagina dice cosa apre la riga) e la riga dopo (`-row-written`); poi myGlass si ferma e `search.json` va via.
   - Nei risultati del debug le foto dei gruppi stanno tutte insieme (due con lo stesso nome fanno una corsa rossa), e i testi
     sono uno per nome, con la parte di ogni gruppo sotto il suo: `crash.txt`, vuoto se ogni gruppo è arrivato in fondo
     e myGlass non è mai caduta (un gruppo in cui è caduta finisce le sue foto, poi è rosso, e dice cosa è caduto e dove,
@@ -1738,7 +1772,9 @@ Difetti noti:
     - `search`, quello che si trova nella ricerca, aperta da "Cerca" (il campo sopra l'elenco delle app lo prova
       `focus-list`): `search-typo` (un'app con una lettera sbagliata, aperta
       col tasto Vai; resta contata tra le aperte), `search-page` (una pagina delle Impostazioni), `search-sum` (un
-      conto, che un tocco copia), `search-web`, `search-downloads` (un'app di F-Droid; senza negozi si apre il browser),
+      conto, che un tocco copia), `search-web` (il browser dell'emulatore non prende le parole e non c'è un motore scritto: la
+      riga dice «Scegli un motore di ricerca» e apre la pagina "Ricerca" sul campo, con la tastiera), `search-downloads`
+      (un'app di F-Droid; senza negozi si apre il browser),
       `search-download-icon` (la riga di Fennec F-Droid ha l'icona vera e non la lettera, misurata sui pixel; dice quanto pesa
       l'APK di release e che le icone ci sono non compresse), `search-download-letter` (Kodi, senza icona nell'indice, ha la
       sua lettera), `search-download-icon-dense` (a 560 dpi, come un telefono a piena risoluzione, l'icona di Kore, che riempie la sua forma),
@@ -1764,11 +1800,16 @@ Difetti noti:
       `web-netstats.txt`. Deve essere `ok` in ogni corsa), `web-results` (un tocco sulla riga, e arrivano la scheda, le pagine
       e i suggerimenti, con le immagini, viste dai colori nel loro posto; solo adesso i byte ci sono, e con loro quello che
       dice `web-quiet` vale qualcosa: `web-came.png`. Se non è arrivata nessuna immagine chiede le stesse cose dal
-      runner, come le chiede myGlass, e dice quante immagini dà lì Wikipedia, cosa rispondono la prima e la risposta
-      istantanea di DuckDuckGo: la risposta di Wikipedia è in `web-runner.json`), `web-letter` (una lettera in più toglie
-      quello che era arrivato, la riga torna a chiedere, e negli 8 secondi dopo non passano più di 300 byte),
-      `web-offline` (in modalità aereo il blocco dice che il telefono non arriva a internet, `web-no-way.png`). Dove
-      DuckDuckGo o Wikipedia non rispondono all'emulatore, o non hanno niente, è `not seen` e non `FAIL`.
+      runner, come le chiede myGlass, e dice quante immagini dà lì Wikipedia, cosa risponde la prima e quanti titoli
+      suggerisce: le sue pagine sono in `web-runner.json`), `web-letter` (una lettera in più toglie quello che era arrivato, la
+      riga torna a chiedere, e negli 8 secondi dopo non passano più di 300 byte), `web-offline` (in modalità aereo il blocco
+      dice che il telefono non arriva a internet, `web-no-way.png`), `web-engine` (la riga senza motore apre la pagina sul
+      campo; scritto `https://example.org/?q=%s` lettera per lettera, Fatto, si salva in `search.json`, la pagina e la riga
+      dicono example.org, e un tocco apre il browser su quell'indirizzo, visto nella riga START di Android; nel frattempo
+      nessun byte per myGlass; svuotato, il campo lo toglie). Dove Wikipedia non risponde all'emulatore, o non ha niente, è
+      `not seen` e non `FAIL`. Provato il 27 dicembre 2026 (b7e604de) con Android 15 e 17, `search web browser`: 23 `ok` su
+      23 in tutte e due; `web-quiet` 0 byte; Cromite 153 riceve le parole dal suo `IntentDispatcher` e mostra il suo foglio
+      con la ricerca nel motore che ha (Ecosia su Android 15, Brave Search su 17).
     - `focus`, la ricerca in focus: `focus-open` (toccando "Cerca", anche due volte in fretta, o appena la Home è di
       nuovo lì dopo un arresto forzato, e tirando giù: campo, tastiera, "Più usate" e nessun'altra app; un'app trovata
       sta sopra tutto il resto; la X cancella e la tastiera torna; una tirata corta lascia la Home com'era, senza
@@ -2137,7 +2178,11 @@ Difetti noti:
       senza la barra del browser; se un giorno ne facesse un'app è `not seen`, e lo dice), `browser-again` (tutti e due
       ancora, uno dopo l'altro senza passare dalla Home, con un altro nome scritto nella finestra del browser: dopo un
       force-stop ci sono, disegnati com'erano, e la ricerca li trova per nome e ne apre uno; una web app chiesta da "Create
-      shortcut" si apre nel browser come un sito, e così vuole lui). Le domande del primo avvio le passa leggendo lo
+      shortcut" si apre nel browser come un sito, e così vuole lui), `browser-words` (fatto browser del telefono col ruolo
+      `android.app.role.BROWSER`, senza motore scritto la riga del web dice «Con Cromite» e un tocco gli dà le parole con
+      `WEB_SEARCH`, visto nella riga START di Android, senza la finestra di Android che chiede quale attività: quale le prende,
+      quale resta davanti, e dove sono le parole (nella sua casella, o in quello che mostra); poi il browser di prima torna
+      quello del telefono; se Cromite non prendesse le parole è `not seen`, e la riga deve chiedere un motore). Le domande del primo avvio le passa leggendo lo
       schermo, anche quelle che non conosce. Quello che non riesce al browser è `not seen` col motivo, e si capisce da tre
       file: `browser-screens.txt` (cosa c'era sullo schermo a ogni passo), `browser-*-browser.txt` (cosa ha chiesto alle
       pagine, e cosa ne ha scritto Android), `browser-*-given.png` (il disegno che ha dato). In Chromium 153 la voce del menu

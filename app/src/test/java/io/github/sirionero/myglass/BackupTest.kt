@@ -118,6 +118,14 @@ class BackupTest {
     }
 
     @Test
+    fun `the search engine written by hand goes in the copy with the rest`() {
+        val engine = looks.copy(engine = "https://searx.example.org/search?q=%s")
+        val file = ByteArrayOutputStream().also { writeBackup(it, all, engine, 300, "0.3.0", made, "0") { name -> File(phone, name) } }.toByteArray()
+        assertTrue(Regex("\"engine\": *\"https://searx\\.example\\.org/search\\?q=%s\"").containsMatchIn(file.entries().getValue("search.json").decodeToString()))
+        assertEquals(engine, read(file).search)
+    }
+
+    @Test
     fun `everything comes back as it was`() {
         val copy = read(written())
         assertEquals(all, copy.settings)

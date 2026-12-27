@@ -457,15 +457,21 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
         }
         is Found.Web -> {
             // Where it looks, and with what: the browser of the phone first, with its icon; the others are for who asks for them.
+            // The search engine written on the page of the search, where the app opens pages, or else the app's own; with
+            // neither, the row says to write one, and opens that page.
             val web = one.with ?: search.web
+            val chosen by search.choices.now.collectAsStateWithLifecycle()
+            val engine = remember(chosen.engine) { SearchEngine.read(chosen.engine) }?.takeIf { web?.browses == true }
             val title = if (one.with == null) stringResource(R.string.find_on_web, one.typed.short()) else stringResource(R.string.find_search_with, one.with.name)
-            if (web == null) {
-                Touched(searching, one, best, title, stringResource(R.string.find_on_web_page), stringResource(R.string.find_open_browser)) { MarkTile(Mark.Globe, bare) }
+            if (web == null || engine == null && !web.asks) {
+                Touched(searching, one, best, title, stringResource(R.string.find_web_pick_engine), stringResource(R.string.find_web_pick_engine_does)) {
+                    if (web == null) MarkTile(Mark.Globe, bare) else BrowserMark(web.app, apps, bare)
+                }
             } else {
                 val where = when {
-                    one.with == null -> stringResource(if (web.asks) R.string.find_on_web_with else R.string.find_on_web_page_with, web.name)
-                    web.asks -> stringResource(R.string.find_own_engine)
-                    else -> WebPlaces.DUCK
+                    engine != null -> if (one.with == null) stringResource(R.string.find_on_engine_with, engine.host, web.name) else engine.host
+                    one.with == null -> stringResource(R.string.find_on_web_with, web.name)
+                    else -> stringResource(R.string.find_own_engine)
                 }
                 Touched(searching, one, best, title, where, stringResource(R.string.find_opens, web.name)) { BrowserMark(web.app, apps, bare) }
             }

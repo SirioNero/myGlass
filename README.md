@@ -36,7 +36,8 @@ ask for with a touch.**
   sums and measures, the apps of F-Droid you don't have yet and, if you allow it, your contacts, your files, your songs,
   your text messages and the messages in your notifications. It opens with the keyboard ready, and has the screen to
   itself. What you type is not saved, and the messages are read only while you search. Touch *Show results from the web*
-  and the first ones from DuckDuckGo and Wikipedia come there too, with their pictures.
+  and the first ones from Wikipedia come there too, with their pictures. *Search on the web* opens your browser with its
+  own search engine, or with the one you write in the search settings.
 - **The things of your house**, with [Plancia](https://github.com/SirioNero/Home-Assistant-on-Gearslip) for Home
   Assistant: the search finds lights, blinds and sensors by their name, says how they are, and has a button for what can
   be done from there. Plugs and scenes want a second tap; doors, gates, garages, locks and alarms never have a button.
@@ -85,11 +86,13 @@ will have to look for new versions yourself.
 ### Permissions
 
 myGlass uses the network for one thing only: when you touch “Show results from the web”, it sends what you typed to
-DuckDuckGo and Wikipedia and shows their first results. Nothing else leaves the phone. Four permissions are there only
-for the search, and stay off until you turn them on from its settings: *all files access*, to find files by their name
-and songs also by who made them; *contacts*; *SMS*, which Android calls "send and view", while myGlass only reads them;
-and *notification access*, to find the messages in the notifications, which myGlass only reads too. Everything else
-works without them. The things of your house ask Android for nothing: you allow them in Plancia.
+Wikipedia and shows its first results. *Search on the web* hands the words to your browser, which looks with its own
+search engine or with the one you write in the search settings: myGlass has none of its own. Nothing else leaves the
+phone. Four permissions are there only for the search, and stay off until you turn them on from its settings: *all files
+access*, to find files by their name and songs also by who made them; *contacts*; *SMS*, which Android calls "send and
+view", while myGlass only reads them; and *notification access*, to find the messages in the notifications, which
+myGlass only reads too. Everything else works without them. The things of your house ask Android for nothing: you allow
+them in Plancia.
 
 ### What Android does not allow
 
@@ -165,7 +168,8 @@ risultati del web che chiedi con un tocco.**
   misure, le app di F-Droid che non hai ancora e, se lo permetti, i tuoi contatti, i tuoi file, le tue canzoni, gli SMS
   e i messaggi nelle notifiche. Si apre con la tastiera già pronta, e ha lo schermo tutto per sé. Quello che scrivi non
   viene salvato, e i messaggi si leggono solo mentre cerchi. Tocca *Mostra risultati dal web*, e arrivano anche i primi
-  di DuckDuckGo e Wikipedia, con le loro immagini.
+  di Wikipedia, con le loro immagini. *Cerca sul web* apre il browser col suo motore di ricerca, o con quello che scrivi
+  nelle impostazioni della ricerca.
 - **Le cose di casa**, con [Plancia](https://github.com/SirioNero/Home-Assistant-on-Gearslip) per Home Assistant: la
   ricerca trova luci, tapparelle e sensori per nome, dice come sono, e ha un tasto per quello che si comanda da lì.
   Prese e scene vogliono un secondo tocco; porte, cancelli, garage, serrature e allarmi un tasto non ce l'hanno mai.
@@ -198,12 +202,13 @@ nuove dovrai cercarle tu.
 ### Permessi
 
 myGlass usa la rete per una cosa sola: quando tocchi “Mostra risultati dal web”, manda quello che hai scritto a
-DuckDuckGo e a Wikipedia e mostra i loro primi risultati. Nient’altro esce dal telefono. Quattro permessi servono solo
-alla ricerca, e restano spenti finché non li accendi tu dalle sue impostazioni: *accesso a tutti i file*, per trovare i
-file dal nome e le canzoni anche dall'artista; *contatti*; *SMS*, che Android chiama "inviare e visualizzare", mentre
-myGlass li legge e basta; e *accesso alle notifiche*, per trovare i messaggi che ci sono dentro: anche quelli myGlass li
-legge e basta. Senza, tutto il resto funziona uguale. Le cose di casa ad Android non chiedono niente: le permetti in
-Plancia.
+Wikipedia e mostra i suoi primi risultati. *Cerca sul web* passa le parole al browser, che cerca col suo motore di
+ricerca o con quello che scrivi nelle impostazioni della ricerca: myGlass non ne ha uno suo. Nient’altro esce dal
+telefono. Quattro permessi servono solo alla ricerca, e restano spenti finché non li accendi tu dalle sue impostazioni:
+*accesso a tutti i file*, per trovare i file dal nome e le canzoni anche dall'artista; *contatti*; *SMS*, che Android
+chiama "inviare e visualizzare", mentre myGlass li legge e basta; e *accesso alle notifiche*, per trovare i messaggi che
+ci sono dentro: anche quelli myGlass li legge e basta. Senza, tutto il resto funziona uguale. Le cose di casa ad Android
+non chiedono niente: le permetti in Plancia.
 
 ### Cosa Android non permette
 

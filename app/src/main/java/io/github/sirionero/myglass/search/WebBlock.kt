@@ -119,7 +119,8 @@ internal fun FromWebRow(searching: Searching, one: Found.FromWeb, sight: InSight
 
 /**
  * As the title of the other groups, with at the other end of the line where it comes from. Who answers is never cut: with the
- * largest letters it goes under the title, and on two lines if it has to, as DuckDuckGo asks to be named.
+ * largest letters it goes under the title, and on two lines if it has to. What Wikipedia writes is free, as long as it is said
+ * that it is of Wikipedia.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -161,7 +162,7 @@ private fun AskRow(searching: Searching, one: Found.FromWeb, calm: Calm, waits: 
     }
 }
 
-/** What came: one card, the pages of Wikipedia that are not on it, and what the search of DuckDuckGo suggests. */
+/** What came: one card, the other pages of Wikipedia under it, and the titles that it suggests and that are not among those. */
 @Composable
 private fun Shown(searching: Searching, found: WebFound, words: String, calm: Calm) {
     val pictures by searching.search.fromWeb.pictures.collectAsStateWithLifecycle()
@@ -173,11 +174,11 @@ private fun Shown(searching: Searching, found: WebFound, words: String, calm: Ca
             WebRow(rememberKnock(calm, "card ${card.opens}"), does = open, vertical = 12.dp, top = true, run = { searching.start(page(card.opens)) }) {
                 if (card.picture != null) Frame(card.picture, CARD, pictures) else MarkTile(Mark.Paper)
                 Column(Modifier.weight(1f), Arrangement.spacedBy(1.dp)) {
-                    Say(card.title, if (card.answer) Type.Section else Type.Head, lines = if (card.answer) 2 else 1)
+                    Say(card.title, Type.Head, lines = 1)
                     card.description?.let { Say(it, Type.Small, LocalTheme.current.soft, lines = 1) }
                     card.extract?.let { Say(it, Type.Small, lines = 3) }
-                    // Who says it, whole, as DuckDuckGo asks: on two lines with the largest letters.
-                    Say(card.source, Type.Label, LocalTheme.current.soft, Modifier.padding(top = 3.dp), lines = 2)
+                    // Whose words they are, under them: on two lines with the largest letters.
+                    Say(stringResource(R.string.find_web_sources), Type.Label, LocalTheme.current.soft, Modifier.padding(top = 3.dp), lines = 2)
                 }
             }
         }
@@ -194,19 +195,19 @@ private fun Shown(searching: Searching, found: WebFound, words: String, calm: Ca
         }
     }
     val fill = stringResource(R.string.find_web_fill)
-    for (one in found.suggestions) key("suggestion $one") {
+    for (one in found.suggestions) key("suggestion ${one.url}") {
         if (hair()) Hair()
-        val write = { searching.write(one) }
-        // What DuckDuckGo has for it, in the browser: myGlass asks nothing more for a suggestion.
+        val write = { searching.write(one.title) }
+        // Its page of Wikipedia, in the browser: myGlass asks nothing more for a suggestion.
         WebRow(
-            rememberKnock(calm, "suggestion $one"),
+            rememberKnock(calm, "suggestion ${one.url}"),
             does = open,
             actions = listOf(CustomAccessibilityAction(fill) { write(); true }),
-            run = { searching.start(page(WebPlaces.results(one))) },
+            run = { searching.start(page(one.url)) },
             end = 8.dp,
         ) {
             MarkTile(Mark.Lens)
-            BasicText(added(one, words).said(), Modifier.weight(1f), Type.Body.copy(color = LocalTheme.current.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            BasicText(added(one.title, words).said(), Modifier.weight(1f), Type.Body.copy(color = LocalTheme.current.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Do(Mark.Fill, fill, write)
         }
     }

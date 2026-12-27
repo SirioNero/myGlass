@@ -127,17 +127,18 @@
     <string name="find_open_browser">Open in the browser</string>
     <string name="find_opens">Opens %1$s</string>
     <string name="find_on_web">Search “%1$s” on the web</string>
-    <string name="find_on_web_page">duckduckgo.com, in the browser</string>
     <string name="find_on_web_with">With %1$s</string>
-    <string name="find_on_web_page_with">duckduckgo.com, with %1$s</string>
+    <string name="find_on_engine_with">%1$s, with %2$s</string>
     <string name="find_search_with">Search with %1$s</string>
     <string name="find_own_engine">With its own search engine</string>
+    <string name="find_web_pick_engine">Choose a search engine</string>
+    <string name="find_web_pick_engine_does">Open the search settings</string>
     <string name="find_from_web">From the web</string>
-    <string name="find_web_sources">DuckDuckGo · Wikipedia</string>
+    <string name="find_web_sources">Wikipedia</string>
     <string name="find_web_ask">Show results from the web</string>
-    <string name="find_web_ask_said">Show results from the web: sends the text to DuckDuckGo and Wikipedia</string>
-    <string name="find_web_sends">Sends “%1$s” to DuckDuckGo and Wikipedia</string>
-    <string name="find_web_asking">Asking DuckDuckGo and Wikipedia…</string>
+    <string name="find_web_ask_said">Show results from the web: sends the text to Wikipedia</string>
+    <string name="find_web_sends">Sends “%1$s” to Wikipedia</string>
+    <string name="find_web_asking">Asking Wikipedia…</string>
     <string name="find_web_nothing">Nothing from the web for “%1$s”</string>
     <string name="find_web_silent">The web isn’t answering</string>
     <string name="find_web_no_way">The phone can’t reach the internet: check airplane mode, Wi-Fi and mobile data; on GrapheneOS, also myGlass’s Network permission.</string>
@@ -337,12 +338,22 @@
     <string name="search_web_detail">Your browser opens only when you choose that result</string>
     <string name="search_stores_detail">A row for each store on the phone that takes a search</string>
     <string name="search_from_web">Results from the web</string>
-    <string name="search_from_web_detail">Suggestions and answers from DuckDuckGo and Wikipedia, only when you ask with a touch</string>
+    <string name="search_from_web_detail">Pages and suggestions from Wikipedia, only when you ask with a touch</string>
     <string name="search_store">Open the apps to download in</string>
     <string name="search_browser">Browser</string>
+    <string name="search_engine">Search engine</string>
+    <string name="search_engine_detail" formatted="false">Where “Search on the web” looks, if you write one here: the address of its results, with %s where the words go, as a SearXNG gives it. Only https, or http for an address at home.</string>
+    <string name="search_engine_hint" formatted="false">https://…/search?q=%s</string>
+    <string name="search_engine_brief">https://…</string>
+    <string name="search_engine_now">“Search on the web” opens %1$s</string>
+    <string name="search_engine_own">Empty, %1$s looks with its own search engine</string>
+    <string name="search_engine_none">Empty, “Search on the web” has nowhere to look: %1$s doesn’t take words from other apps</string>
+    <string name="search_engine_not_address">Write the whole address, from https://</string>
+    <string name="search_engine_not_safe">Only https: http only for an address at home</string>
+    <string name="search_engine_no_words" formatted="false">Put %s where the words go</string>
     <string name="search_most_detail">To put them first, myGlass counts how often you open them. The count stays on this phone, outside backups.</string>
     <string name="search_forget">Forget</string>
-    <string name="search_private">What you type stays here: it is not saved, and leaves only when you open a result in another app, or touch “Show results from the web”, which sends it to DuckDuckGo and Wikipedia. The messages it reads are not saved, and are sent to nobody.</string>
+    <string name="search_private">What you type stays here: it is not saved, and leaves only when you open a result in another app, or touch “Show results from the web”, which sends it to Wikipedia. The messages it reads are not saved, and are sent to nobody.</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_bluetooth">Bluetooth</string>
     <string name="page_network">Network and internet</string>

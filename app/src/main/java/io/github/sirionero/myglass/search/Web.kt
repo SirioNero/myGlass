@@ -27,12 +27,11 @@ private const val READ = 4_000
 /**
  * The only part of myGlass that reaches the network, and only for the results from the web ([WebAnswers]), which somebody asks
  * for with a touch on their row. It asks only at the addresses that [WebPlaces.mayAsk] lets through: what was typed goes to
- * DuckDuckGo and to Wikipedia, over HTTPS, and nothing else goes. No cookies (if somebody has set a store of them for the whole
- * process, nothing is asked), no cache, no Referer, no id: what [said] gives, the first time it is wanted, says what asks, in
- * place of what Android would say of the phone. An answer that sends somewhere else is not followed, and no connection stays
- * open after its answer: nothing is left between the phone and those two while nobody asks. Of what goes wrong the log has
- * the kind, with the code of an answer that was another, and of what was asked which of the four it was: never an address,
- * nor the words.
+ * Wikipedia, over HTTPS, and nothing else goes. No cookies (if somebody has set a store of them for the whole process, nothing
+ * is asked), no cache, no Referer, no id: what [said] gives, the first time it is wanted, says what asks, in place of what
+ * Android would say of the phone. An answer that sends somewhere else is not followed, and no connection stays open after its
+ * answer: nothing is left between the phone and Wikipedia while nobody asks. Of what goes wrong the log has the kind, with the
+ * code of an answer that was another, and of what was asked which of the three it was: never an address, nor the words.
  */
 internal class WebWire(said: () -> String) : WebDoor {
     private val agent by lazy(said)
@@ -106,14 +105,10 @@ internal class WebWire(said: () -> String) : WebDoor {
         else -> WebTrouble.Broken
     }
 
-    /** Which of the four requests it was, for the log, by its host. */
-    private fun what(url: String): String {
-        val host = url.removePrefix("https://").substringBefore('/')
-        return when (host) {
-            WebPlaces.SUGGESTS -> "the suggestions"
-            WebPlaces.ANSWERS -> "the answer"
-            in WebPlaces.WIKIS -> "the pages"
-            else -> "a picture"
-        }
+    /** Which of the three it was, for the log: the titles that Wikipedia suggests, its pages, or a picture. */
+    private fun what(url: String): String = when {
+        url.removePrefix("https://").substringBefore('/') !in WebPlaces.WIKIS -> "a picture"
+        "action=opensearch" in url -> "the suggestions"
+        else -> "the pages"
     }
 }
