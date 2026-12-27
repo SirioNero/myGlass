@@ -495,13 +495,14 @@ def second_page(fault=Unseen):
 # The steps.
 
 def welcome(when, its_home=True):
-    """The welcome, that the first time is there by itself with its three themes, and not Aspetto. Where myGlass is the
-    Home its button begins, and nothing is in the place of Non ora; where it is not, the button asks Android for that, and
-    Non ora is there."""
+    """The welcome, that the first time is there by itself with its themes, and not Aspetto: the card in the middle and
+    those beside it, which are two, or one where the theme in use is at an end of the row. Where myGlass is the Home its
+    button begins, and nothing is in the place of Non ora; where it is not, the button asks Android for that, and Non ora
+    is there."""
     global seen
     seen = None
-    if not wait(WELCOME, *CARDS, within=60):
-        raise Wrong(f"{when}, the welcome is not there with its three themes. {say_homes()}. On the screen: {words()}")
+    if not on_screen(lambda: find(WELCOME) and middle_card() and sum(1 for card in CARDS if find(card)) >= 2, 60):
+        raise Wrong(f"{when}, the welcome is not there with its themes. {say_homes()}. On the screen: {words()}")
     if find("Chiudi"):
         raise Wrong(f"{when}, Aspetto is there with the welcome. On the screen: {words()}")
     buttons = [word for word in (BEGIN, BE_HOME, BE_HOME_SHORT, LATER) if find(word)]
@@ -575,6 +576,8 @@ def first_run():
         (OUT / "first-run-first.png").write_bytes(packed(first))
     welcome("At the first start")
     picture("first-run-look")
+    if not all(map(find, CARDS)):
+        raise Wrong(f"on a light phone the welcome begins with Chiaro in the middle and a theme beside it on each side. On the screen: {words()}")
     order = sorted(CARDS, key=lambda card: centre(find(card))[0])
     if order != list(CARDS) or middle_card() != CARDS[1]:
         raise Wrong(f"on a light phone the welcome has its themes as {', '.join(order)}, with {middle_card()} in the middle")
