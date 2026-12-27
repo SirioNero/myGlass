@@ -1,0 +1,32 @@
+ok        search-typo: an app is found with a wrong letter, and opens with Go on the keyboard
+ok        search-page: a page of Android's settings is found by what it is about, and opens
+ok        search-sum: a sum has its result, and a touch copies it
+ok        search-web: what nothing on the phone is called is looked for on the web: with a browser that takes no words, and no search engine written, the row opens the field where one is written. Scegli un motore di ricerca, and the page of the search on its field
+ok        search-downloads: an app of F-Droid that is not here is found, and opens on its page
+ok        search-download-icon: an app to download has in its row the icon that it has on F-Droid, and not its letter; the icons are in the APK as they are. 21% of the mark of Fennec F-Droid, at (90, 454, 195, 558), is of a colour; the APK is 12.28 MB, 6.81 of them the icons, as they are
+ok        search-download-letter: one that has no icon on F-Droid has the first letter of its name, in the shape of the icons. 0% of the mark of Kodi, at (90, 454, 195, 558), is of a colour, and 4% stands out of the pane
+ok        search-download-icon-dense: the icon on a screen with finer points, as a phone at its full resolution. at 560 dpi 83% of the mark of Kore, at (119, 746, 259, 886), is of a colour
+ok        search-top: what comes in later over the others is in sight under the field, with the keyboard there
+ok        search-people: somebody of the address book is found once Android was asked, from the results; a touch opens the card, another the phone
+ok        search-files: a file is found once Android's page allowed it, where the search was left; it opens, and shows its folder. The text opened in com.android.htmlviewer, and the photo that Android has only among the files in com.android.gallery3d
+ok        search-options: the page that opens from the field turns a source off and on, and the results follow
+ok        search-taken-back: Android takes back the files and the contacts while some are found: myGlass is there again, finds the rest, and offers to look there too
+ok        search-most: the search opens with the apps opened more, also when they are only two, and nothing else; the list pulled up has none over it
+ok        web-quiet: before a touch on the row of the results of the web, myGlass has sent and received nothing on the network. 0 bytes for uid 10156, with Monte Bianco written and the row of the results of the web on the screen
+ok        web-results: a touch on that row: Wikipedia answers with a card, pages and suggestions, with their pictures. 1 card, 2 pages and 4 suggestions in sight; pictures on 1 card and 2 pages; 93313 bytes received and 9201 sent
+ok        web-letter: a letter more takes them away, and the row asks again without sending anything. 0 bytes received and 0 sent in the 8 seconds after the letter
+ok        web-offline: with airplane mode on, the block says that the phone can't reach the internet. the web isn't answering, and the phone can't reach the internet
+ok        web-engine: a search engine written by hand is saved, the row opens the browser on it with the words, and emptied it is no more. saved, said on the page and on the row, opened in org.chromium.webview_shell as https://example.org/..., and taken away again; no bytes for myGlass
+ok        music-files: a song is found by who made it, and opens in the player; what only sounds is among the files; with a song at the top Go on the keyboard opens nothing. A song opens in com.android.music
+ok        chats: the conversations that an app tells Android about are found under their own name, each of them once; a touch opens one, and so does Go. Who has written in an app like Telegram is there too, and nobody when that has a passcode
+ok        sources-off: a source turned off on the page that says where to look has its rows gone at once, and turned on again they are back
+ok        chats-home: a conversation of which its app gives only the address of a picture is on the Home, and in the menu of that app, without asking for it
+ok        quiet-log: nothing of what was typed, or found, is in what myGlass wrote in the log. 1163 lines of myGlass, and none has any of 12 words
+ok        sms: a text message is found by a word of it, once Android's question is answered; a touch opens its conversation, and Go on the keyboard does not. 12 text messages were read in 195 ms
+ok        notes: a message that is in a notification is found, once myGlass is let in on Android's page, and opens where its app has it; what stands for others is no row
+ok        messages-once: a text message that has a notification too has one row, and is among the notifications when the text messages are off
+ok        notes-off: with the notifications turned off Android does not bring them to myGlass, and they are not found; turned on again they are, with no question
+ok        messages-gone: a minute after the search was left for another app, nothing of what people wrote is in the memory of myGlass
+ok        messages-taken-back: Android takes both back while they are on the screen: their rows go, those of the notifications come back by themselves when it lets myGlass in again, and then it finds the rest, and says what is not allowed any more
+ok        notes-spoiled: a notification that nobody else can read takes nothing down, and the others are found, also when myGlass starts with it there. What myGlass met there: BadParcelableException
+ok        messages-quiet: nothing of what people wrote is in what myGlass wrote in the log, nor in its files. 1771 lines of myGlass, and none has any of 26 words; nor is it in any of its 5 files
