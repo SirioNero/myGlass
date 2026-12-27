@@ -80,14 +80,16 @@
   - `playing`: il widget «In riproduzione», con una canzone inventata (`--es plays`, `widget.md`). `playing-panes` è il
     bozzetto della 0.8.0, ogni widget sulla lastra che gli dà il menu (`panel`): si mette accanto a quello; `playing-glass` la
     stessa Home, dove il vetro è del widget (`ground`), e `playing-drawn` come la fa myGlass da sé. Poi sopra foto del tono
-    opposto (`playing-light-dark`, `-light-day`, `-dark-day`, `-paper-dark`), in ogni tema (`playing-theme-*`), quello che dice
+    opposto (`playing-light-dark`, `-light-day`, `-dark-day`, `-paper-dark`), in ogni tema (`playing-theme-*`), tenuto col suo
+    menu, sotto Chiaro sopra la foto scura e sotto Scuro (`playing-menu-light-dark`, `playing-menu-dark`), quello che dice
     in sei misure (`playing-says-*`), la domanda com'è e dopo un no (`playing-question*`), parole lunghissime e arabe, una
     canzone che prende il posto di un'altra (`playing-turns-1…4`), le altre misure (`playing-more*`, `playing-wide-*`), i
     caratteri e lo schermo più grandi (`playing-large-*`), la pagina Widget e l'editor.
   - `agenda`: il widget degli impegni, che nel debug legge il calendario dell'emulatore (il sì l'ha dato l'installazione,
     `-g`): la shell ci mette quelli del pezzo 4 di `design-0.8.md` (`events_are`: `birthday`, `coffee` e `long`), alle 9:41 di
     mercoledì 23 dicembre 2026 a Roma. Com'è disegnato sopra la foto scurita (`agenda-drawn*`), «Niente in programma» e il
-    permesso che manca, che sono inventati (`agenda-says-*`), in ogni tema, sopra foto di tono opposto, in nove misure con la
+    permesso che manca, che sono inventati (`agenda-says-*`), in ogni tema, tenuto col suo menu sotto Chiaro sopra la foto scura
+    e sotto Scuro (`agenda-menu-light-dark`, `agenda-menu-dark`), sopra foto di tono opposto, in nove misure con la
     lastra e senza (`agenda-sizes-*`), con parole lunghe, da destra, una notte e più giorni (`agenda-long`), al 200%
     (`agenda-large*`), la domanda col permesso tolto dalla shell, quella di Android, il no e il sì (`agenda-question*`), la pagina
     Widget e l'editor.
