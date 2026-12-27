@@ -145,8 +145,10 @@
   permettere e come glielo si chiede (`Asking`: nessuno, una domanda o una pagina di Android, un'altra app), cosa tiene
   in memoria (`Memory`: quando si rilegge, quando si butta) e se adesso è permessa. Per farne una: un valore di `Group`, al suo
   posto tra i risultati; la riga in `Search.source`; dove trova, in `now` o in `slow`; la sua riga (`Found`, con `byGo`,
-  `Searching.run`, `FoundRow` in `Results.kt`); il titolo e l'interruttore (`ui/SearchScreen.kt`), con quello che trova. Del
-  permesso lì non si scrive: finché manca lo dice `Sources.asks`, nella pagina e nelle proposte in fondo ai risultati.
+  `Searching.run`, `FoundRow` in `Results.kt`); il titolo e l'interruttore (`ui/SearchScreen.kt`), con quello che trova in una
+  riga, a 411 dp coi caratteri normali (la pagina è un elenco, non un modulo da firmare; la musica ne ha due, e la sua frase la
+  legge `music-files`). Del permesso lì non si scrive: finché manca lo dice `Sources.asks`, nella pagina e nelle proposte in
+  fondo ai risultati.
   Senza che nessuno l'abbia scritto sono accese solo quelle di una lista chiusa (`FROM_THE_START` in `Choices.kt`), che
   non chiedono niente a nessuno, e due che vanno con un'altra finché non le si tocca: la musica coi file, e le
   conversazioni con "Dentro le app", dove stavano fino alla 0.5.0. Una che manca in `search.json`, o che questa versione non
