@@ -196,8 +196,8 @@
   `apps-glass` 284 e 326, `apps-sizes` 428 e 476, `apps-sizes-more` 560 e 589: tutti sotto i 12 minuti.
   Le app di musica (corsa del 27 dicembre 2026 su `feature/search-players`, Android 15, lanciati da soli): `players` 7
   (432 s), `players-bad` 6 e mezzo (395 s), `players-seen` 6 (356 s).
-  I gruppi sono cinquanta, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
-  volta, anche a più corse insieme: in una corsa intera almeno trenta aspettano che altri finiscano. Quel giorno con
+  I gruppi sono cinquantadue, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
+  volta, anche a più corse insieme: in una corsa intera almeno trentadue aspettano che altri finiscano. Il 26 dicembre con
   Android 15 hanno aspettato in undici, fino a 11 minuti, e la corsa è durata 29; con la 17, pronta un minuto dopo,
   hanno aspettato tutti, da 6 a 23 minuti, e la corsa è durata 38.
   Nelle corse intere della 0.7.0 (27 dicembre 2026, una con Android 15 e una con la 17, lanciate con quella del debug e

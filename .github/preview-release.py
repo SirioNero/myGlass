@@ -7916,6 +7916,17 @@ def goes_nowhere(typed, title, *texts):
         raise Wrong(f"Go on the keyboard for {typed}, that was found only in {title}, opened {front()}")
 
 
+def messages_on():
+    """What sms and notes leave, by the short way: the text messages on the phone, and the conversations of the friend in its
+    notifications, both allowed; the search looks there, and not among the people and the files."""
+    texted(TEXTED)
+    writes("messages", FRIEND_HAS)
+    adb("shell", f"pm grant {APP} android.permission.READ_SMS; cmd notification allow_listener {LISTENS}")
+    looks_in(groups={"Sms": True, "Notices": True}, quiet=["People", "Files"])
+    if not until(listening, 30):
+        raise NoStart("the notifications were allowed from the shell, and Android does not bring them to myGlass")
+
+
 def texts_found():
     """The text messages, once the row at the end of the results is touched and Android's question answered: before that none is found.
     One is found by a word of it, alone, with who wrote it; a touch opens its conversation, and Go on the keyboard does not, as
@@ -8241,16 +8252,16 @@ def messages_themes():
         home()
 
 
-def messages_quiet():
+def messages_quiet(called="messages-quiet"):
     """Nothing of what people wrote, nor who they are, is in what myGlass has written in the log, nor in any file of its own; nor what
     was typed to find it. The files of myGlass are copied at one moment, read here and looked through for the same whole words as
     grep -iw finds, in UTF-8 and in UTF-16: what is in their bytes is the verdict. The grep of the emulator of Android 15 can't
     judge them: with -i it looks up each byte over 127 far beyond the table of a set of letters (bionic's regex2.h, mended in
     Android 16), and falls (SIGSEGV, in base.art, which ART writes), or reads what happens to be there and finds what isn't;
     and with -w it sees only the first match of a line. It still looks through the copy, once, as a witness: what it says is
-    in messages-quiet.txt, and fails nothing. That file says how grep ended, then each file that either found, with its size,
-    whether it is text, the words with where they are and the bytes around them, and a copy of it beside; then every file of
-    the copy."""
+    in the file named as the check that this is ([called].txt), and fails nothing. That file says how grep ended, then each
+    file that either found, with its size, whether it is text, the words with where they are and the bytes around them, and a
+    copy of it beside; then every file of the copy."""
     secret = {"molo", "regata", "fornaio", "pontile", "vecchio", "avvelenato", "scade", "faro", "vele", "Olmo", "Elia", "Banca", "Ugo", *TEXTED, LATE[0]}
     said = nothing_told(secret)
     copy = "/data/local/tmp/quiet"
@@ -8317,7 +8328,7 @@ def messages_quiet():
             if inside is None:
                 lines += [f"{name}: {said_by}; it is not in the copy that was read here", ""]
                 continue
-            beside = f"messages-quiet-{number}-{Path(name).name}"
+            beside = f"{called}-{number}-{Path(name).name}"
             if kind(inside) == "text" or len(inside) <= 1 << 20:
                 (OUT / beside).write_bytes(inside)
             else:
@@ -8338,12 +8349,12 @@ def messages_quiet():
         lines.append("Every file of the copy, in the order in which grep reads them: its size, whether it is text, its bytes over 127:")
         lines += [f"{len(files[name]):>10}  {kind(files[name]):<25}  {over(files[name]):>9}  {name}"
                   for name in [*(one for one in order if one in files), *sorted(set(files) - set(order))]]
-        (OUT / "messages-quiet.txt").write_text("\n".join(lines) + "\n")
+        (OUT / f"{called}.txt").write_text("\n".join(lines) + "\n")
     finally:
         adb("shell", f"rm -rf {copy} {copy}.errors")
     if found:
         raise Wrong(f"something that somebody wrote, or that was typed, is in the files of myGlass: {[one for one in shown if 'none of the words' not in one]}"
-                    f"{'' if status in (0, 1) else f'; grep ended with {status}'}. See messages-quiet.txt")
+                    f"{'' if status in (0, 1) else f'; grep ended with {status}'}. See {called}.txt")
     witness = "" if status == 1 else f"; grep, a witness, ended with {status} ({errors or 'and said nothing'})"
     if listed:
         witness += f"; grep, a witness, listed {listed}, where none of the words is"
@@ -10320,23 +10331,25 @@ def house_real():
 
 # What house_themes looks at, as sources_themes does; and what it types there besides, where that says something more.
 HOUSE_ON = (("light", "light", None, 1.0, ("veranda", "allarme", "cucina", "ginevra")), ("dark", "dark", None, 1.0, ("cucina", "ginevra")),
-            (PAPER, PAPER, None, 1.0, ("cucina",)), ("light-on-a-dark-photo", "light", "night.png", 1.0, ("cucina", "ginevra")),
-            ("letters-200", "light", "night.png", 2.0, ("veranda", "cucina", "ginevra")))
+            (PAPER, PAPER, None, 1.0, ("cucina",)))
+# And over a dark photo, for house-seen-more: all five in a group took longer than a group is meant to.
+HOUSE_OVER = (("light-on-a-dark-photo", "light", "night.png", 1.0, ("cucina", "ginevra")),
+              ("letters-200", "light", "night.png", 2.0, ("veranda", "cucina", "ginevra")))
 # What is there for what is typed, where that is not the group of the house: who lives there is among the contacts.
 SEEN_FOR = {"ginevra": AT_GYM}
 
 
-def house_themes():
+def house_themes(looks=HOUSE_ON):
     """Pictures, to be looked at: the lamps of a house as soon as they are typed, with the keyboard, on a light, a dark and a
-    white ground, and with the light theme over a dark photo, there with letters twice as large too. The button of the first
-    is in the upper half of the screen, over any keyboard. Then the other things of the house, and the button that wants a
-    second touch."""
+    white ground; or, with HOUSE_OVER, with the light theme over a dark photo, there with letters twice as large too. The
+    button of the first is in the upper half of the screen, over any keyboard. Then the other things of the house, and the
+    button that wants a second touch."""
     # As in the checks of "focus": of the keyboard the emulator of Android 17 would show only a bar.
     adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
     put_photos()
     first, larger, hidden = settings(), "settings put system font_scale {}", []
     try:
-        for name, id, behind, letters, more in HOUSE_ON:
+        for name, id, behind, letters, more in looks:
             if letters > 1:
                 adb("shell", larger.format(letters))
                 time.sleep(3)
@@ -14211,24 +14224,54 @@ def space_hidden():
     return f"Android {sdk}"
 
 
+def unread(after):
+    """Unseen, if uiautomator finds nothing at all on the screen [after] something: while a caret blinks over much glass it never
+    finds the screen at rest, and what it does not find is not known to be missing."""
+    global seen
+    seen = None
+    if not screen():
+        raise Unseen(f"{after}, the screen can't be read: uiautomator finds nothing on it")
+
+
 @contextmanager
-def locked_by_pin():
-    """The phone has a lock meanwhile, as that of whoever has a private space. It goes whatever happens: with a phone that stays
-    locked none of the checks after could do anything. Until then its screen never goes off, and nobody else asks for it."""
+def locked_by_pin(saved):
+    """The phone has a lock meanwhile, as that of whoever has a private space; then myGlass starts again with the settings
+    [saved]. The lock goes whatever happens: with a phone that stays locked none of the checks after could do anything, and
+    where nothing went wrong before they are not tried. Until then its screen never goes off, and nobody else asks for it.
+    What went wrong first is said first: a phone that did not start again can't forget its PIN, nor start myGlass."""
+    first, said = None, ""
     try:
         said = adb("shell", f"locksettings set-pin {PIN} 2>&1")
         if "Pin set" not in said:
             raise Unseen(f"Android takes no PIN: {' '.join(said.split())[:200]}")
         yield
+    except Exception as error:
+        first = error
+        raise
     finally:
+        gone, said = False, ""
         for _ in range(4):
-            said = adb("shell", f"locksettings clear --old {PIN} 2>&1; locksettings set-disabled true; input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard")
-            # The second is what it says when there is none.
-            if "cleared" in said or "no password" in said:
+            # A phone that is not there may leave who asks without an answer.
+            with suppress(subprocess.TimeoutExpired):
+                said = adb("shell", f"locksettings clear --old {PIN} 2>&1; locksettings set-disabled true; input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard")
+                # The second is what it says when there is none.
+                gone = "cleared" in said or "no password" in said
+            if gone:
                 break
             time.sleep(10)
-        else:
-            raise Unseen(f"the PIN does not go away, and the phone stays locked: {' '.join(said.split())[:200]}")
+        if gone:
+            try:
+                start_with(saved)
+            except (Wrong, Unseen) as then:
+                if first is None:
+                    raise
+                # Else what went wrong first goes on, with this after it where it is said in words.
+                if isinstance(first, (Wrong, Unseen)):
+                    raise type(first)(f"{first}; then {then}") from None
+        elif first is None:
+            raise NoStart(f"the PIN does not go away, and the phone stays locked: {' '.join(said.split())[:200] or 'it answers nothing'}")
+        elif isinstance(first, (Wrong, Unseen)):
+            raise type(first)(f"{first}; then the PIN did not go away, and the phone stays locked") from None
 
 
 def turned_on_again():
@@ -14243,7 +14286,7 @@ def turned_on_again():
     adb("reboot")
     time.sleep(25)
     if not until(started, 240):
-        raise Unseen("the phone was turned off and on again, and did not start")
+        raise NoStart("the phone was turned off and on again, and did not start")
     time.sleep(10)
     adb("root")
     time.sleep(5)
@@ -14302,37 +14345,42 @@ def space_pin():
     first, pages = settings(), []
     there = lambda: find("Cerca") and not find(FIELD)
     start_with({**first, "collections": True})
-    try:
-        with locked_by_pin():
-            turned_on_again()
+    with locked_by_pin(first):
+        turned_on_again()
+        pages.append(ask_for_space())
+        touch("keyevent", "KEYCODE_HOME")
+        if not on_screen(there, 20):
+            unread(f"with {pages[-1]} asking for the PIN, and the Home button touched")
+            raise Wrong(f"with {pages[-1]} asking for the PIN, the Home button did not bring the Home. On the screen: {words()}")
+        time.sleep(6)
+        seen = None
+        if not there():
+            unread(f"with {pages[-1]} asking for the PIN, after the Home button")
+            raise Wrong(f"with {pages[-1]} asking for the PIN, the Home button brought the Home, and then the list opened by itself. On the screen: {words()}")
+        for name in "space-pin-first", "space-pin-again":
             pages.append(ask_for_space())
-            touch("keyevent", "KEYCODE_HOME")
-            if not on_screen(there, 20):
-                raise Wrong(f"with {pages[-1]} asking for the PIN, the Home button did not bring the Home. On the screen: {words()}")
-            time.sleep(6)
+            if not write_pin():
+                raise Unseen(f"the PIN was written for {pages[-1]}, and the space did not open: Android says {space_said()}, and in front there is {front()}")
+            # The caret may take a moment more than the list.
+            shown = on_screen(lambda: find(FIELD), 30)
+            time.sleep(4)
             seen = None
-            if not there():
-                raise Wrong(f"with {pages[-1]} asking for the PIN, the Home button brought the Home, and then the list opened by itself. On the screen: {words()}")
-            for name in "space-pin-first", "space-pin-again":
-                pages.append(ask_for_space())
-                if not write_pin():
-                    raise Unseen(f"the PIN was written for {pages[-1]}, and the space did not open: Android says {space_said()}, and in front there is {front()}")
-                # The caret may take a moment more than the list.
-                shown = on_screen(lambda: find(FIELD), 30)
-                time.sleep(4)
-                seen = None
-                picture(name)
-                if not shown or not find(FIELD):
-                    raise Wrong(f"after the PIN, asked by {pages[-1]}, the list is not there any more. On the screen: {words()}")
-                if letter_heads():
-                    touch("keyevent", "KEYCODE_BACK")
-                    if not on_screen(shelves, 20):
-                        raise Unseen(f"the way back does not bring the collections, after the caret that the keys gave to the list. On the screen: {words()}")
+            picture(name)
+            if not shown or not find(FIELD):
+                unread(f"after the PIN, asked by {pages[-1]}")
+                raise Wrong(f"after the PIN, asked by {pages[-1]}, the list is not there any more. On the screen: {words()}")
+            if letter_heads():
+                touch("keyevent", "KEYCODE_BACK")
+                if not on_screen(shelves, 20):
+                    raise Unseen(f"the way back does not bring the collections, after the caret that the keys gave to the list. On the screen: {words()}")
                 to_the_end()
-                if not space_in_sight():
-                    raise Wrong(f"after the PIN, asked by {pages[-1]}, at the end of the list there is not the space open, with its clock. On the screen: {words()}")
-    finally:
-        start_with(first)
+            # Where the list from A to Z did not come, the space comes in sight by itself a moment after Android tells myGlass
+            # that it is open: it is waited for, or the list could be at its end before the space is open there.
+            elif not on_screen(space_in_sight, 20):
+                to_the_end()
+            if not on_screen(space_in_sight, 10):
+                unread(f"after the PIN, asked by {pages[-1]}, at the end of the list")
+                raise Wrong(f"after the PIN, asked by {pages[-1]}, at the end of the list there is not the space open, with its clock. On the screen: {words()}")
     return (f"The phone just turned on, Android asked with {pages[0]}: the Home button brought the Home, and the PIN the list, with the space open "
             f"at its end; and so it did again, with {pages[-1]}")
 
@@ -14371,15 +14419,13 @@ def space_pin_letters():
         heading = find(SPACE_NAME)
         return heading and find(FIELD) and not shelves() and any(
             box[1] > heading[3] and box[3] - box[1] >= dp(40) and box[3] < 2400 - dp(48) for names, box in screen() if CLOCK[0] in names and len(box) == 4)
-    try:
-        with locked_by_pin():
-            page = asked_elsewhere(ask)
-            shown = on_screen(there, 20)
-            picture("space-pin-letters-opened")
-            if not shown:
-                raise Wrong(f"after the PIN, asked by {page} from the list from A to Z, the list is not there from A to Z with the clock of the space in sight under its name. On the screen: {words()}")
-    finally:
-        start_with(first)
+    with locked_by_pin(first):
+        page = asked_elsewhere(ask)
+        shown = on_screen(there, 20)
+        picture("space-pin-letters-opened")
+        if not shown:
+            unread(f"after the PIN, asked by {page} from the list from A to Z")
+            raise Wrong(f"after the PIN, asked by {page} from the list from A to Z, the list is not there from A to Z with the clock of the space in sight under its name. On the screen: {words()}")
     return f"Asked by {page} from the list from A to Z: after the PIN the list is there, with the space open in sight"
 
 
@@ -14393,15 +14439,13 @@ def space_pin_search():
         look_for("spazio privato", SPACE_ROW)
         tap(SPACE_ROW)
 
-    try:
-        with locked_by_pin():
-            page = asked_elsewhere(ask)
-            shown = on_screen(lambda: views(text="spazio privato") and find(CLOCK[0]) and not find(SPACE_ROW), 20)
-            picture("space-pin-search-opened")
-            if not shown:
-                raise Wrong(f"after the PIN, asked by {page} from the search, the search is not there with its words and the clock of the space. On the screen: {words()}")
-    finally:
-        start_with(first)
+    with locked_by_pin(first):
+        page = asked_elsewhere(ask)
+        shown = on_screen(lambda: views(text="spazio privato") and find(CLOCK[0]) and not find(SPACE_ROW), 20)
+        picture("space-pin-search-opened")
+        if not shown:
+            unread(f"after the PIN, asked by {page} from the search")
+            raise Wrong(f"after the PIN, asked by {page} from the search, the search is not there with its words and the clock of the space. On the screen: {words()}")
     return f"Asked by {page} from the search: after the PIN the search is there, with the clock of the space"
 
 
@@ -16335,6 +16379,7 @@ REAL_PUT_MORE = "the widgets of the real apps of the last two pages are put on t
 REAL_THINGS_PANED = "the agenda and the calendar are given appointments", lambda: real_things(REAL_PANES)
 REAL_PUT_PANED = "the widgets of the agenda, the calendar and the battery are put on the Home", lambda: real_put(REAL_PANES)
 A_FRIEND = "the friend is installed, and tells Android about its conversations", a_friend
+MESSAGES_ON = "text messages come, the friend writes, and the search looks in both, allowed from the shell", messages_on
 A_PERSON = "somebody is put in the address book, with a number", a_person
 A_HOUSE = "the friend is installed with a house, which is on", a_house
 TO_PLAY = "the friend is installed, to play something", lambda: put_app(FRIEND, "the friend")
@@ -16528,7 +16573,10 @@ STEPS = [
     ("house-real", "the Plancia that is published is known by its signature, and the page says what is with it", house_real),
     ("house-strangers-quiet", "nor after an app that lets nobody in and two that nobody trusts", house_quiet),
     group("house-seen", OPENED, A_HOUSE),
-    ("house-themes", "pictures of the things of a house, light, dark, on white panels and over a dark photo, there with letters twice as large too", house_themes),
+    ("house-themes", "pictures of the things of a house, light, dark and on white panels", house_themes),
+    # Apart, as with it the group took longer than it is meant to (771 s with Android 15, 27 December 2026).
+    group("house-seen-more", OPENED, A_HOUSE),
+    ("house-themes-photo", "and with the light theme over a dark photo, there with letters twice as large too", lambda: house_themes(HOUSE_OVER)),
     # The board of a room and the people of a house, each on its own: they type much, and wait for the house.
     group("house-board", OPENED, A_HOUSE),
     # Here, where there is room: with it the group of the house took longer than a group is meant to.
@@ -16566,13 +16614,17 @@ STEPS = [
     ("sms", "a text message is found by a word of it, once Android's question is answered; a touch opens its conversation, and Go on the keyboard does not", texts_found),
     ("notes", "a message that is in a notification is found, once myGlass is let in on Android's page, and opens where its app has it; what stands for others is no row", notices_found),
     ("messages-once", "a text message that has a notification too has one row, and is among the notifications when the text messages are off", message_once),
+    # The last one: it is about all that was written and typed before it.
+    ("messages-quiet", "nothing of what people wrote is in what myGlass wrote in the log, nor in its files", messages_quiet),
+    # Apart, as all of it would take longer than a group is meant to (905 s with Android 15, 27 December 2026). It begins where
+    # sms and notes left the search, by the short way.
+    group("messages-more", OPENED, A_FRIEND, MESSAGES_ON),
     ("notes-off", "with the notifications turned off Android does not bring them to myGlass, and they are not found; turned on again they are, with no question", notices_off),
     ("messages-gone", "a minute after the search was left for another app, nothing of what people wrote is in the memory of myGlass", messages_gone),
     ("messages-taken-back", "Android takes both back while they are on the screen: their rows go, those of the notifications come back by themselves when it lets myGlass in again, and then it finds the rest, and says what is not allowed any more", messages_taken_back),
     # After all that looks at the screen: if Android's own shade fell for it too, there would be nothing to see any more.
     ("notes-spoiled", "a notification that nobody else can read takes nothing down, and the others are found, also when myGlass starts with it there", notices_spoiled),
-    # The last one: it is about all that was written and typed before it.
-    ("messages-quiet", "nothing of what people wrote is in what myGlass wrote in the log, nor in its files", messages_quiet),
+    ("messages-more-quiet", "nor is anything of that there after the notifications turned off, a minute away, both taken back and one that nobody can read", lambda: messages_quiet("messages-more-quiet")),
     # What plays: the widget that shows it, with the friend that plays.
     group("playing", OPENED, TO_PLAY),
     ("playing-asked", "the widget of what plays asks at once whether it may know that; with Non ora it says what is missing, and after a no on Android's page the question says what can be done", playing_asked),
