@@ -12417,12 +12417,16 @@ def lock_asked():
     return found[1].rpartition(".")[2] if found else None
 
 
-def ask_for_space():
-    """Sblocca touched, in the list, at whose end the space is, locked: the page of Android that asks for the lock then."""
+def ask_for_space(files=True):
+    """Sblocca touched, in the list, at whose end the space is, locked: the page of Android that asks for the lock then. Without
+    its [files], which Android still has open when it is only quiet, the space is as after the phone was turned on: stopped
+    once more, UserController locks them, and then Android wants the PIN and no finger, on a page of its own."""
     if space_said()[0]:
         space_glass()
     else:
         lock_space()
+    if not files:
+        adb("shell", f"am stop-user -w -f {space_user} 2>&1")
     if not on_screen(lambda: find(SPACE_OPEN) and not find(SPACE_CLOSE), 20):
         raise Unseen(f"the space is not locked at the end of the list. On the screen: {words()}")
     tap(SPACE_OPEN)
@@ -12435,19 +12439,23 @@ def ask_for_space():
 
 def write_pin():
     """The PIN, written where Android asks for it, whose field takes a while to be there. Whether the space has opened."""
-    global seen
     for _ in range(4):
         time.sleep(2)
         adb("shell", f"input text {PIN}; sleep 1; input keyevent KEYCODE_ENTER")
         if until(lambda: not lock_asked(), 12):
             break
-    seen = None
-    return until(lambda: space_said()[:2] == (False, "RUNNING_UNLOCKED"), 60)
+    if not until(lambda: space_said()[:2] == (False, "RUNNING_UNLOCKED"), 60):
+        return False
+    # These are the keys of a keyboard that is plugged in, and with those Android gives a caret to the first field of the window
+    # that comes back: the list from A to Z comes with it. After a finger there is none. The way back takes away only that.
+    if on_screen(letter_heads, 8):
+        touch("keyevent", "KEYCODE_BACK")
+    return True
 
 
 def space_pin():
-    """On a phone with a lock, as whoever has a private space has, Sblocca has Android ask for it: on a page of its own the first
-    time, as after the phone was turned on, and then over the Home. Once the PIN is written the list is there as it was, at its
+    """On a phone with a lock, as whoever has a private space has, Sblocca has Android ask for it: on a page of its own, as the
+    first time after the phone was turned on, or over the Home. Once the PIN is written the list is there as it was, at its
     end, with all of the clock of the space in sight and nobody having scrolled. Who goes Home instead has the Home, and no
     list that opens by itself. With the collections, for a list that is longer than the screen, as with the apps of a person."""
     global seen
@@ -12462,16 +12470,16 @@ def space_pin():
     start_with({**first, "collections": True})
     try:
         with locked_by_pin():
-            pages.append(ask_for_space())
+            pages.append(ask_for_space(files=False))
             touch("keyevent", "KEYCODE_HOME")
             if not on_screen(there, 20):
-                raise Wrong(f"asked for the PIN by {pages[-1]}, the Home button did not bring the Home. On the screen: {words()}")
+                wrong.append(f"asked for the PIN by {pages[-1]}, the Home button did not bring the Home. On the screen: {words()}")
             time.sleep(6)
             seen = None
-            if not there():
-                raise Wrong(f"asked for the PIN by {pages[-1]}, the Home button brought the Home, and then the list opened by itself. On the screen: {words()}")
-            for name in ("space-pin-first", "space-pin-again"):
-                pages.append(ask_for_space())
+            if not wrong and not there():
+                wrong.append(f"asked for the PIN by {pages[-1]}, the Home button brought the Home, and then the list opened by itself. On the screen: {words()}")
+            for name, files in ("space-pin-page", False), ("space-pin-over", True):
+                pages.append(ask_for_space(files))
                 snap(f"{name}-asked")
                 if not write_pin():
                     raise Unseen(f"the PIN was written in {pages[-1]}, and the space did not open: Android says {space_said()}, and in front there is {front()}")
@@ -12483,7 +12491,9 @@ def space_pin():
         start_with(first)
     if wrong:
         raise Wrong("; ".join(wrong))
-    return f"Asked by {', then by '.join(pages)}: the Home button brought the Home the first time, and the PIN the list the others"
+    if pages != ["ConfirmLockPassword", "ConfirmLockPassword", "ConfirmDeviceCredentialActivity"]:
+        raise Unseen(f"all well, but Android asked for the PIN by {', '.join(pages)}, and not twice on a page of its own and then over the Home")
+    return "On a page of its own the Home button brought the Home, and the PIN the list; over the Home the PIN did too"
 
 
 def space_kept():
@@ -14145,8 +14155,10 @@ STEPS = [
     ("space-collections", "with the list in collections it is after them, open with its clock, and at the end of the list from A to Z", space_collections),
     ("space-search", "the search finds its clock only while it is open, and its whole name a row that opens it", space_search),
     ("space-hidden", "from Android 16, hidden by Android while locked it is not in the list, and the search opens it", space_hidden),
-    ("space-pin", "on a phone with a lock, after Sblocca and the PIN the list is open where it was, at its end, with the apps of the space in sight; who goes Home instead has the Home", space_pin),
     ("space-kept", "nothing of it in opened.json, settings.json, search.json, the copy of everything or the log", space_kept),
+    # With the ones above it would take longer than a group is meant to; and if ever its PIN stayed, no other check would find it.
+    group("space-pin", OPENED, A_SPACE),
+    ("space-pin", "on a phone with a lock, after Sblocca and the PIN the list is open where it was, at its end, with the apps of the space in sight; who goes Home instead has the Home", space_pin),
     group("collections", OPENED),
     ("collections-off", "on a new phone Raggruppa in raccolte is off, in Elenco delle app, and the list is as it was", collections_off),
     ("collections-on", "turned on it is saved, and the list is in collections: the most used first, the calls and the tools with their apps, each named", collections_on),
