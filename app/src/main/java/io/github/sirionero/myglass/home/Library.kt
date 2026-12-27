@@ -195,7 +195,7 @@ fun Library(
     val shelves = rememberLazyGridState()
     val letters = rememberLazyListState()
     val scope = rememberCoroutineScope()
-    val opening = remember { Opening(scope) }
+    val opening = remember(sheet) { Opening(scope, sheet::gaveWay) }
     val focuses = LocalFocusManager.current
     // The list from A to Z, which the field brings: it stays when a finger sends the keyboard away to look at it, and the
     // caret with it, and goes with the way back.

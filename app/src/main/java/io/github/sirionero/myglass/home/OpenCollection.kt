@@ -100,10 +100,11 @@ private const val COLLECTION = "collection"
 
 /**
  * The collection that is open over the list, or on its way there and back, as a folder is over the Home. Nothing in it is
- * composed again as it moves: [open] is read only as it is drawn.
+ * composed again as it moves: [open] is read only as it is drawn. [gaveWay] is told that a touch has put something else under
+ * the finger: a second one that comes as soon is for the same thing, and opens no app there ([Sheet.gaveWay]).
  */
 @Stable
-internal class Opening(private val scope: CoroutineScope) {
+internal class Opening(private val scope: CoroutineScope, private val gaveWay: () -> Unit) {
     var shelf by mutableStateOf<Gathered<AppEntry>?>(null)
         private set
 
@@ -129,6 +130,7 @@ internal class Opening(private val scope: CoroutineScope) {
         this.fit = fit
         from = at
         wanted = true
+        gaveWay()
         go(1f)
     }
 
@@ -136,6 +138,12 @@ internal class Opening(private val scope: CoroutineScope) {
         if (!wanted) return
         wanted = false
         go(0f)
+    }
+
+    /** By a touch outside it. When it closes with the list it says nothing: the next touch is for the Home, and is not lost. */
+    fun touchedOutside() {
+        if (wanted) gaveWay()
+        close()
     }
 
     /** At once: the list is gone. */
@@ -212,7 +220,7 @@ internal fun OpenCollection(opening: Opening, hands: Hands, iconSize: Dp, field:
                         compositingStrategy = CompositingStrategy.ModulateAlpha
                     }
                     .background(Color.Black)
-                    .then(if (opening.wanted) Modifier.pointerInput(opening) { detectTapGestures { opening.close() } } else Modifier),
+                    .then(if (opening.wanted) Modifier.pointerInput(opening) { detectTapGestures { opening.touchedOutside() } } else Modifier),
             )
             Panel(opening, opened.panel)
             Box(
