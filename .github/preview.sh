@@ -481,9 +481,11 @@ welcomes() {
   other=$(adb shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME |
     grep -oE '^ *[A-Za-z0-9_.]+/' | tr -d ' /' | grep -vxE "$app|com.android.settings" | head -n 1)
   adb shell cmd role add-role-holder android.app.role.HOME $other 0; sleep 2
+  # Laguna, chosen two seconds before, has its card after more than five: its icons of glass are made together with
+  # those of its Home, which has just changed.
   for theme in light dark lagoon; do
     show --es theme $theme; sleep 2
-    show --es screen welcome; shot welcome-$theme 4
+    show --es screen welcome; shot welcome-$theme 12
   done
   weigh "the welcome"
   adb shell cmd uimode night yes; sleep 3
