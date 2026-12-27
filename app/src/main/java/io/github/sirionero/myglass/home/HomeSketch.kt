@@ -151,7 +151,7 @@ fun rememberSmall(settings: Settings, screen: DpSize, width: Dp, look: GlassThem
  * and the word of the search are written, as small as the rest, and the icons are asked larger.
  *
  * @param framed it has the corners and the edge of a phone; one that isn't has them from who shows it, which may change them
- * @param round where it isn't [framed], how round the corners of its wallpaper are, in pixels: read as it is drawn. Who shows
+ * @param corners where it isn't [framed], how round the corners of its wallpaper are, in pixels: read as it is drawn. Who shows
  *   it then needs no cut of that shape, which on the graphics card is a picture of the cut, made again for each frame: three
  *   large ones were up to 15 MB more there (the welcome, run 52170758665). Its other things are far from the corners
  * @param whole said once there is all of it to see: the wallpaper and the icons
@@ -166,7 +166,7 @@ fun HomeSketch(
     iconSize: () -> Float,
     modifier: Modifier = Modifier,
     framed: Boolean = true,
-    round: () -> Float = { 0f },
+    corners: () -> Float = { 0f },
     whole: () -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -224,10 +224,10 @@ fun HomeSketch(
             val measurer = rememberTextMeasurer(cacheSize = 96)
             Canvas(Modifier.size(small.screen)) {
                 val back = small.backdrop ?: return@Canvas
-                val corners = round()
-                if (corners > 0f) {
+                val curve = corners()
+                if (curve > 0f) {
                     // Its shader lays the wallpaper over all of the drawing, as the glass reads it.
-                    drawOutline(Squircle(corners.toDp()).createOutline(size, layoutDirection, this), ShaderBrush(back.sharpShader))
+                    drawOutline(Squircle(curve.toDp()).createOutline(size, layoutDirection, this), ShaderBrush(back.sharpShader))
                 } else {
                     drawImage(back.sharp.asImageBitmap(), dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()))
                 }
