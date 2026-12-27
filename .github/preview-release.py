@@ -13540,15 +13540,19 @@ def real_work():
                     raise Unseen(f"the page has {len(cells)} icons of the 12 put there, those of the work with #{serial}: {words()}")
                 pairs = list(zip(cells[0:12:2], cells[1:12:2]))
                 if name == "light":
-                    said = {tuple(box): names for names, box in screen() if len(box) == 4}
+                    # What uiautomator says of each box, of all the nodes that have it: one of them may have no words.
+                    said = {}
+                    for names, box in screen():
+                        if names and len(box) == 4:
+                            said.setdefault(tuple(box), set()).update(names)
                     for (label, own), (_, theirs) in pairs:
                         badged = [one for one in said.get(tuple(theirs), ()) if label in one and one != label]
                         if not badged:
-                            unsaid.append(label)
+                            unsaid.append(f"{label} ({' / '.join(sorted(said.get(tuple(theirs), ()))) or 'nothing'})")
                         else:
                             said_as[label] = badged[0]
                         if any(one != label for one in said.get(tuple(own), ())):
-                            wrong.append(label)
+                            wrong.append(f"{label} ({' / '.join(sorted(said[tuple(own)]))})")
                 if name in IN_COLOUR:
                     without += [f"{label} in {name}" for label in unsigned([theirs for _, theirs in pairs])]
                 if name != "night":
@@ -13568,12 +13572,14 @@ def real_work():
         finally:
             start_with(first)
             home()
-    if unsaid:
-        raise Wrong(f"a screen reader says of the copies of the work only their names: {', '.join(unsaid)}")
-    if wrong:
-        raise Wrong(f"a screen reader says more than their names of the apps of the phone: {', '.join(wrong)}")
-    if without:
-        raise Wrong(f"these apps of the work have no sign of the profile at the corner of their icons: {', '.join(without)}")
+    # All that is wrong, at once: one run says it all.
+    faults = [f"{what}: {', '.join(which)}" for what, which in (
+        ("a screen reader says of the copies of the work only their names", unsaid),
+        ("a screen reader says more than their names of the apps of the phone", wrong),
+        ("these apps of the work have no sign of the profile at the corner of their icons", without),
+    ) if which]
+    if faults:
+        raise Wrong("; ".join(faults))
     return f"{len(packages)} apps of the work, with #{serial}; said as " + "; ".join(said_as.values())
 
 
