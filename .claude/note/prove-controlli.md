@@ -380,6 +380,23 @@
   - `events-seen`: `events-themes` (foto: la scheda con la tastiera, segnata per Vai, e senza; «domani», una scheda e una
     riga; il tennis, le ferie e «oggi» in alcuni; sotto Chiaro, Scuro, Carta, Monokai, Chiaro sopra una foto scura, e lì coi
     caratteri al 200%).
+  - `agenda`, il widget degli impegni (`widget.md`) su un telefono nuovo, dove nessuno ha permesso il calendario. La shell scrive
+    nel calendario degli impegni (`agenda_ready`, con `an_event` di `events`) una colazione cominciata da venti minuti, un pranzo
+    domani e un compleanno di tutto il giorno dopo. `agenda-asked` (dalla pagina Widget arriva sulla Home e myGlass chiede subito;
+    con "Non ora" dice cosa manca, Android non ha chiesto niente e nel log non c'è una lettura; un tocco richiede), `agenda-no`
+    ("Continua" porta la domanda di Android; dopo il no il widget dice cosa manca, e niente richiede da sé, nemmeno dopo un
+    riavvio), `agenda-yes` (dopo il sì dice, in una frase per TalkBack, la colazione «fino a…» e «Domani: … dalle 13:00 alle
+    14:30»; anche la ricerca guarda tra gli impegni), `agenda-taps` (portato in cima alla prima pagina: un tocco sul primo
+    impegno apre il calendario su di lui, uno sotto oggi il calendario, e nessuno dei due si conta), `agenda-measures`
+    (`measures`, col widget sulla Home), `agenda-quiet` (nessuna parola degli impegni nel log o nei file di myGlass).
+  - `agenda-more`, col calendario permesso e il widget già in cima alla prima pagina (`agenda_on`): `agenda-changes` (un impegno
+    che comincia dopo 45 secondi e dura un minuto: prima ha le sue ore, cominciato «fino alle…», finito non c'è più; il titolo
+    cambiato dalla shell cambia sul widget; accanto all'esito quante letture, al più sei, e nessuna nel minuto dopo),
+    `agenda-still` (nessun fotogramma in dodici secondi fermi; chi ascolta il calendario per myGlass, `dumpsys content`: uno con
+    la Home, nessuno con un'altra app davanti, di nuovo uno tornati), `agenda-spoiled` (uno senza titolo dice «Senza titolo», uno
+    di 10.000 lettere ne dice al più 700, dodici che si ripetono ogni due ore lasciano il widget com'era, e myGlass resta lo
+    stesso processo; poi la shell li toglie), `agenda-taken-back` (Android toglie il permesso e chiude myGlass: riparte con la
+    Home com'era, il widget dice cosa manca e nessuno chiede), `agenda-more-quiet` (come `agenda-quiet`).
   - `pins`, quello che un'app chiede di mettere sulla Home. Nell'emulatore chiede la rubrica: la scheda di un contatto ha
     "Create shortcut" nel suo menu. `pin-asked` (sopra la rubrica sale il pannello; "Annulla", Indietro e un tocco fuori
     non lasciano niente: né sulla Home, né in quello che Android conta, `dumpsys shortcut`, né in `pins.json`; e nemmeno
