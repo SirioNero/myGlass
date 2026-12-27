@@ -7,6 +7,8 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlin.random.Random
 
 /** The colour of a photo, that the accent of the Home can be taken from: the most vivid of its groups of colours, or none. */
@@ -68,10 +70,10 @@ class PhotoColourTest {
         assertTrue("${grainy!!.said()} is not the red of the photo", r in 192..208 && g in 52..68 && b in 32..48)
     }
 
-    @Test
-    fun `of a sunset it is the light of the sun on the sky, and not the blue over it nor the hills`() {
+    /** A sunset, with the grain of a photo. */
+    private fun sunset(): IntArray {
         val random = Random(5)
-        val sunset = photo { _, y ->
+        return photo { _, y ->
             val down = y / (high - 1f)
             val (r, g, b) = when {
                 // From a blue sky, at the top, to the orange of the low sun.
@@ -82,10 +84,41 @@ class PhotoColourTest {
             }
             rgb(r.toInt() + random.nextInt(-4, 5), g.toInt() + random.nextInt(-4, 5), b.toInt() + random.nextInt(-4, 5))
         }
+    }
+
+    /** A photo darkened [by] so much as the glass sees it: each part of each point keeps as much of its light, in whole levels. */
+    private fun IntArray.darker(by: Float) = IntArray(size) { at -> listOf(16, 8, 0).map { ((this[at] shr it and 0xFF) * (1 - by)).roundToInt() }.let { (r, g, b) -> rgb(r, g, b) } }
+
+    @Test
+    fun `of a sunset it is the light of the sun on the sky, and not the blue over it nor the hills`() {
+        val sunset = sunset()
         val colour = photoColour(sunset)
         assertNotNull(colour)
         assertTrue("${colour!!.said()} is not an orange: its hue is ${hue(colour)}", hue(colour) in 15f..45f)
         assertEquals("the same photo, the same colour", colour, photoColour(sunset))
+    }
+
+    @Test
+    fun `a photo that the user darkened has the colour of the photo as it is, and is light again on the Home`() {
+        val sunset = sunset()
+        val colour = photoColour(sunset)!!
+        // As much as Regola darkens the photo of the Preview for Carta, and for Chiaro: the same colour, give or take three levels.
+        for (by in listOf(0.44f, 0.24f)) {
+            val darkened = photoColour(sunset.darker(by), darkened = by)
+            assertNotNull("$by", darkened)
+            val apart = listOf(16, 8, 0).maxOf { abs((darkened!! shr it and 0xFF) - (colour shr it and 0xFF)) }
+            assertTrue("darkened by $by it is ${darkened!!.said()}, and not ${colour.said()}", apart <= 3)
+        }
+        // Without its light it would be the same colour darker, which made light again would be a dull one, nearly a grey.
+        val dull = photoColour(sunset.darker(0.44f))!!
+        assertTrue("${dull.said()} is as light as ${colour.said()}", listOf(16, 8, 0).all { (dull shr it and 0xFF) < (colour shr it and 0xFF) * 0.6f })
+        // A grey photo darkened has no colour still, and one with a quiet colour keeps it however dark the user wants it.
+        val random = Random(6)
+        assertNull(photoColour(photo { _, _ -> random.nextInt(30, 230).let { rgb(it, it, it) } }.darker(0.8f), darkened = 0.8f))
+        val sand = rgb(150, 132, 110)
+        val dark = photoColour(photo { _, _ -> sand }.darker(0.8f), darkened = 0.8f)
+        assertNotNull(dark)
+        assertTrue("${dark!!.said()} is not ${sand.said()}", listOf(16, 8, 0).all { abs((dark shr it and 0xFF) - (sand shr it and 0xFF)) <= 3 })
     }
 
     @Test

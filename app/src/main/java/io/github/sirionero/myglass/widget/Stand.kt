@@ -307,7 +307,7 @@ class Asked(
  *   isn't read on a veil
  * @param accent the one that the Home has of its own, if it has one: taken from its photo ([io.github.sirionero.myglass.ui.Theme.litBy]),
  *   or the one that the theme has for a turned Home ([io.github.sirionero.myglass.theme.GlassTheme.turnedAccent]): what is in the
- *   accent is in this, right on the wallpaper and on the veil
+ *   accent is in this, right on the wallpaper and on the veil, and on a Home with no veil on the glass of the theme too
  * @param accents false for a widget that isn't on the Home, but on a page that shows it as it will be there, when what is written
  *   in the accent there is all in the colour of the text ([Standing.accented]): alone, it would be read where it is on that page
  */
@@ -344,6 +344,13 @@ fun stands(
         val tint = brightness((veils ?: return null).tint)
         return tint to those.maxOf { inked(home.getValue(it), names, tint, it.smaller, veils.cover) ?: return null }
     }
+
+    /**
+     * Whether a pane of the glass of the theme has the accent of the Home on it too: on a Home with no veil that glass is the one of
+     * the Home, which the accent of its photo was told for. On a veil that accent was told for the veil, and the glass of the theme
+     * left there keeps its own.
+     */
+    val lit = veils == null && accent != null
     val all = widgets.map { asked ->
         val row = if (asked.base.ground == Ground.Auto) together(asked) else listOf(asked)
         val lost = when (asked.base.ground) {
@@ -355,7 +362,8 @@ fun stands(
         val those = if (lost) row else listOf(asked)
         val veil = if (pane && (!asked.grounded || asked.base.plain)) veil(those) else null
         if (veil == null) {
-            One(asked, if (pane) asked.marks else home.getValue(asked), read.getValue(asked), lost, pane, asked.tint, those.maxOf { it.cover }, inked = false)
+            val ofHome = !pane || lit && !asked.coloured
+            One(asked, if (ofHome) home.getValue(asked) else asked.marks, read.getValue(asked), lost, pane, asked.tint, those.maxOf { it.cover }, inked = false)
         } else {
             val (tint, cover) = veil
             val marks = home.getValue(asked)
@@ -370,7 +378,12 @@ fun stands(
                 // Said, and not left to its file: with no pane under it, there the colour of the text is that of the names.
                 mark.stays -> mark.colour
                 mark.kind == Mark.Kind.Aside || mark.kind == Mark.Kind.Unknown -> null
-                one.pane && !one.inked -> if (mark.accented && !accented && !one.apart()) text else null
+                one.pane && !one.inked -> when {
+                    mark.accented && !accented && !one.apart() -> text
+                    // The rest as its file says, and on that glass what is in the accent in the one of the Home.
+                    lit && !one.apart() -> accent.takeIf { mark.accent }
+                    else -> null
+                }
                 mark.colour == null || mark.accented && !accented || !one.how.kept[at] -> one.how.ink
                 else -> accent.takeIf { mark.accent }
             }
