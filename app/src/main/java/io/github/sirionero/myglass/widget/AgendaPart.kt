@@ -18,6 +18,7 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -138,21 +139,26 @@ private const val TAIL = 3.6f
 private class Pen(private val scope: DrawScope, private val measurer: TextMeasurer, private val letters: Float) {
     /** Laid out in as many [lines] as it needs and has, no wider than [wide]; what is left over ends with dots. */
     fun lay(text: String, large: Float, weight: Int, wide: Float, lines: Int = 1, step: Float = AgendaLayout.LINE): TextLayoutResult = with(scope) {
-        measurer.measure(
+        fun laid(align: TextAlign) = measurer.measure(
             text,
             TextStyle(
                 fontFamily = TextFont,
                 fontWeight = FontWeight(weight),
                 fontSize = (large * letters).dp.toSp(),
                 lineHeight = (step * letters).dp.toSp(),
-                // All of it begins on one line, in whatever way it is read.
-                textAlign = TextAlign.Left,
+                textAlign = align,
             ),
             TextOverflow.Ellipsis,
             softWrap = lines > 1,
             maxLines = lines,
             constraints = Constraints(maxWidth = wide.coerceAtLeast(1f).dp.roundToPx()),
         )
+        // All of it begins on one line, in whatever way it is read. But a line read from the right that is cut short fills its
+        // place, and is laid from where it begins: from the left Android would push its first letters out of it.
+        val left = laid(TextAlign.Left)
+        val last = left.lineCount - 1
+        if (last < 0 || !left.isLineEllipsized(last) || left.getParagraphDirection(left.getLineStart(last)) != ResolvedTextDirection.Rtl) left
+        else laid(TextAlign.Start)
     }
 
     /** A number of today, in the thin letters of large numbers. */
