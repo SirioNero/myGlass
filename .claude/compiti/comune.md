@@ -21,8 +21,11 @@ comando che scrive tanto tieni il fondo.
   a unire pensa il coordinatore. Non toccare `versionName`: la cambia solo lui.
 - Altri agenti possono lavorare su altri rami: tocca solo i file che il tuo compito ti assegna. Se serve cambiarne un
   altro, scrivilo nel resoconto.
-- Si compila e si prova solo con GitHub Actions (`gh api`, solo REST; `prove.md`). Le corse sono gratis: prova quello che
-  serve, anche più gruppi insieme, ma non lanciare corse che non dicono niente di nuovo.
+- Si compila e si prova solo con GitHub Actions (`gh api`, solo REST; `prove.md`). Le corse sono gratis, ma le macchine sono
+  venti per tutte le squadre: ognuna prova i gruppi che il suo ramo tocca, e quelli che non ha visto. **La corsa intera
+  (senza `only`) la fa solo il coordinatore, una volta, su tutti i rami uniti**: su un ramo solo occupa tutti per mezz'ora e
+  dice meno. Una tua corsa che trovi annullata l'ha fermata lui, perché un'altra più nuova o più piccola dice lo stesso
+  (guarda l'ultima del ramo): non si rilancia, si legge quella.
   - Build: parte da sola a ogni push. `gh api "repos/SirioNero/myGlass/actions/runs?branch=<ramo>&per_page=5"`.
   - Preview: i risultati sono sul ramo `ci/preview-<ramo, coi caratteri strani diventati ->`. Il messaggio di quel commit deve
     nominare il TUO codice. Prima `checks.txt`, `crash.txt` e `timings.txt` con `gh api …/contents/…`; le foto che ti servono
