@@ -2,6 +2,7 @@ package io.github.sirionero.myglass.search
 
 import io.github.sirionero.myglass.events.Event
 import io.github.sirionero.myglass.events.ahead
+import io.github.sirionero.myglass.events.going
 import io.github.sirionero.myglass.events.isOn
 import io.github.sirionero.myglass.events.nextFirst
 import io.github.sirionero.myglass.events.once
@@ -78,8 +79,9 @@ data class InDiary(val event: Event, val byPlace: Boolean)
 /**
  * The events that are [wanted], at [now] on the clock of the phone ([zone]): by the words of their title or of their place, as
  * everything else is found ([find]), and never by what else is written in them. The words of [whenIn] ask for a time instead: all
- * those to come, or all those of a day. Of one that repeats only one time ([once]), and in the order of [nextFirst]: what goes on
- * and what comes, by date, then what is over, the last first. At most [most].
+ * those to come, or all those of a day ([isOn]), and today what goes on too: at one in the night the party of the evening before.
+ * Of one that repeats only one time ([once]), and in the order of [nextFirst]: what goes on and what comes, by date, then what is
+ * over, the last first. At most [most].
  */
 fun Diary.find(wanted: Wanted, now: Long, zone: ZoneId, most: Int): List<InDiary> {
     if (wanted.isEmpty) return emptyList()
@@ -87,7 +89,7 @@ fun Diary.find(wanted: Wanted, now: Long, zone: ZoneId, most: Int): List<InDiary
     val found = when (val said = whenIn(wanted.typed)) {
         null -> named.find(wanted)
         When.Coming -> events.filter { it.ahead(now, zone) }
-        else -> said.day(today)?.let { day -> events.filter { it.isOn(day, zone) } }.orEmpty()
+        else -> said.day(today)?.let { day -> events.filter { it.isOn(day, zone) || day == today && it.going(now, zone) } }.orEmpty()
     }
     return found.once(now, zone).nextFirst(now, zone).take(most).map { one ->
         InDiary(one, byPlace = one.place != null && listOf(Named(one, one.title.orEmpty())).find(wanted).isEmpty() && whenIn(wanted.typed) == null)

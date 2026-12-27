@@ -107,8 +107,24 @@ fun Event.from(zone: ZoneId): Long = if (allDay) startOf(firstDay(zone), zone) e
 /** When it is over there: one that is all day at the midnight after its last day. */
 fun Event.until(zone: ZoneId): Long = if (allDay) startOf(lastDay(zone).plusDays(1), zone) else maxOf(begin, end)
 
-/** Whether it is on that [day]. */
-fun Event.isOn(day: LocalDate, zone: ZoneId): Boolean = !day.isBefore(firstDay(zone)) && !day.isAfter(lastDay(zone))
+/**
+ * Whether it is on more days: all day on more than one, or with hours on more than two. One that ends the day after it begins is
+ * an evening that goes on into the night, and is of the day it begins on.
+ */
+fun Event.onMoreDays(zone: ZoneId): Boolean {
+    val first = firstDay(zone)
+    val last = lastDay(zone)
+    return if (allDay) last != first else last.isAfter(first.plusDays(1))
+}
+
+/**
+ * Whether it is of that [day]: one on more days ([onMoreDays]) of each of them, any other of the day it begins on. A dinner from
+ * 20:30 to 02:00 is of its evening: under the day after it was the first, and «Dalle 20:30» there read as the evening of that day.
+ */
+fun Event.isOn(day: LocalDate, zone: ZoneId): Boolean {
+    val first = firstDay(zone)
+    return day == first || onMoreDays(zone) && day.isAfter(first) && !day.isAfter(lastDay(zone))
+}
 
 /** Whether at [now] it is going on, or still to come. */
 fun Event.ahead(now: Long, zone: ZoneId): Boolean = until(zone) > now
@@ -225,15 +241,15 @@ sealed interface Said {
 }
 
 /**
- * When it is, as it is said at [now] on the clock of the phone. On more days is one that is all day on more than one, or one with
- * hours on more than two: one that ends the day after it begins is an evening that goes on into the night. Of one on more days
- * that has begun, and ends further than six days away, all of it is said.
+ * When it is, as it is said at [now] on the clock of the phone. On more days is what [onMoreDays] says: one that ends the day after
+ * it begins is an evening that goes on into the night. Of one on more days that has begun, and ends further than six days away,
+ * all of it is said.
  */
 fun Event.said(now: Long, zone: ZoneId): Said {
     val today = dateIn(now, zone)
     val first = firstDay(zone)
     val last = lastDay(zone)
-    val more = if (allDay) last != first else last.isAfter(first.plusDays(1))
+    val more = onMoreDays(zone)
     return when {
         going(now, zone) && more && dayWord(last, today) !is DayWord.Date -> Said.Until(dayWord(last, today))
         going(now, zone) && !more && !allDay -> Said.Now(until(zone))

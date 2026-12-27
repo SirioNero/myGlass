@@ -371,9 +371,11 @@
     `player-copy` (una copia dice quali app di musica erano accese, e niente della concessione né delle canzoni; rimessa,
     l'amica è spenta, la pagina dice che era accesa, e lei non riceve niente finché un dito non la riaccende),
     `players-quiet` (nel log di myGlass e nei suoi file niente di quello che è stato scritto, né delle canzoni).
-  - `players-bad`, con l'amica già accesa: `player-bad` (una canzone di una classe che myGlass non ha, nessuna risposta,
-    nessuno dentro: «Non si lascia cercare» nella sezione e nella pagina, e nella riga «Apri Friend e cerca», che la apre
-    con le parole; spenta e riaccesa la si chiede di nuovo; l'amica che muore mentre si legge la copertina, o con copertine
+  - `players-bad`, con l'amica già accesa: `player-bad` (una canzone di una classe che myGlass non ha, o nessuno dentro:
+    «Non si lascia cercare» nella sezione e nella pagina, e nella riga «Apri Friend e cerca», che la apre con le parole;
+    spenta e riaccesa la si chiede di nuovo; nessuna risposta non è un no: «Friend non ha risposto in tempo» nella sezione,
+    niente nella pagina, il nome resta nella riga e un secondo tocco la richiede, con la sezione allo stesso posto
+    (`player_late`); l'amica che muore mentre si legge la copertina, o con copertine
     di 12.000 punti: le canzoni ci sono, senza; myGlass è sempre lo stesso processo), `players-bad-quiet` (come
     `players-quiet`, dopo tutto questo).
   - `players-seen`, con l'amica già accesa: `players-themes` (foto: le parole scritte, con la tastiera, la riga «Cerca … in:»,
@@ -462,10 +464,11 @@
     nel vetro dello spazio dice quante ne ha, e nient'altro ne dice; bloccato, niente dice una notifica, né in fondo all'elenco né
     sulla Home; riaperto, di quello che Android ha tolto non è rimasto niente. Se Android le tiene, la riga lo dice).
   - `events`, gli impegni del calendario (`impegni.md`), con l'amica come mappa del telefono. Gli impegni li scrive la shell
-    in un calendario solo del telefono (`some_events`): un caffè in corso, un dentista e una cena domani, un dentista di 40
-    giorni fa, il tennis ogni settimana, tre giorni di ferie. `events-unasked` (su un telefono nuovo, spenti: non si trova
-    niente, Android non ha chiesto niente, e nel log non c'è nessuna lettura del calendario, nemmeno dall'avvio; per le
-    parole di un giorno la proposta degli impegni viene prima di quella dei contatti), `events-asked` (accesi dalla pagina
+    in un calendario solo del telefono (`some_events`): un caffè in corso, che finisce entro mezzanotte anche se è fatto la
+    sera tardi, un dentista e una cena domani, un dentista di 40 giorni fa, il tennis ogni settimana, tre giorni di ferie.
+    `events-unasked` (su un telefono nuovo, spenti: non si trova niente, Android non ha chiesto niente, e nel log non c'è
+    nessuna lettura del calendario, nemmeno dall'avvio; per le parole di un giorno la proposta degli impegni viene prima di
+    quella dei contatti), `events-asked` (accesi dalla pagina
     "Ricerca" Android chiede; dopo un no la pagina lo dice, sono salvati accesi e il calendario non si legge, né Android
     richiede da sé mentre si scrive; la proposta in fondo ai risultati richiede, e dopo un sì «domani» li dà sotto «Domani ·
     …», con le sole ore), `events-card` (il primo trovato è una scheda, letta in una frase: titolo, «Domani, dalle 12:30 alle
@@ -486,11 +489,12 @@
     dice che Android non li permette; ridato, si trovano), `events-more-quiet` (come `events-quiet`).
   - `events-seen`: `events-themes` (foto: la scheda con la tastiera, segnata per Vai, e senza; «domani», una scheda e una
     riga; il tennis, le ferie e «oggi» in alcuni; sotto Chiaro, Scuro, Carta, Monokai, Chiaro sopra una foto scura, e lì da
-    destra a sinistra e coi caratteri al 200%). Da destra a sinistra (`events-themes-right-to-left-*`) è «Forza layout da destra
-    a sinistra» di Android (`debug.force_rtl`), che un'app prende quando le cambiano le lingue: a myGlass si danno italiano e
-    inglese, poi di nuovo l'italiano solo, così le parole restano italiane (`right_to_left`). Lì la linea del calendario deve
-    stare a destra, dentro la riga, e la freccia della scheda a sinistra: se non lo è, Android non ha girato myGlass, e il
-    controllo è `not seen`.
+    destra a sinistra e coi caratteri al 200%). Da destra a sinistra (`events-themes-right-to-left-*`, `events_from_the_right`)
+    myGlass è in ebraico, come in `folder-mirrored`: non ne ha le parole, e sono le inglesi, coi giorni. «Forza layout da destra a
+    sinistra» (`debug.force_rtl`) le avrebbe lasciate italiane, ma con le lingue dell'app cambiate l'emulatore non ha girato
+    myGlass (27 dicembre 2026). Lì la linea del calendario deve stare a destra del testo, dentro la riga, e la freccia della
+    scheda a sinistra: se è a destra il controllo è `FAIL`; se Android non dà la lingua, `not seen`. Le foto coi caratteri al
+    200% si fanno lo stesso.
   - `agenda`, il widget degli impegni (`widget.md`) su un telefono nuovo, dove nessuno ha permesso il calendario. La shell scrive
     nel calendario degli impegni (`agenda_ready`, con `an_event` di `events`) una colazione cominciata da venti minuti, un pranzo
     domani e un compleanno di tutto il giorno dopo. `agenda-asked` (dalla pagina Widget arriva sulla Home e myGlass chiede subito;

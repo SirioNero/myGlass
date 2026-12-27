@@ -67,7 +67,13 @@
   `Find.kt`), mai per la descrizione né per gli invitati, che non si leggono nemmeno. Solo alcune parole chiedono un tempo
   (`whenIn`, scritte intere, in italiano o in inglese): «impegni», «agenda», «appuntamenti» danno i prossimi, ognuno col suo
   giorno; «oggi», «domani», «dopodomani» e i giorni della settimana quelli di quel giorno, sotto il suo nome («Domani ·
-  giovedì 24 dicembre») e senza ripeterlo; un giorno vuoto dice «Niente in programma», ma solo se il calendario si è letto:
+  giovedì 24 dicembre») e senza ripeterlo. Di un giorno è quello che ci comincia, e uno di più giorni di ognuno (`isOn`); di
+  più giorni lo dice un punto solo, `onMoreDays`, anche a `said`: di tutto il giorno su più di uno, o con le ore su più di due.
+  Una sera che va nella notte è della sua sera: il pomeriggio del 31 «domani» dava per primo il cenone dalle 20:30 alle 02:00,
+  nella scheda e con le sole ore, «Dalle 20:30», che sotto «Domani» si leggeva domani sera, e l'impegno vero del primo gennaio
+  sotto, in una riga. Così un volo dalle 23:50 alle 06:30 e un turno di notte. Oggi ha anche quello che è in corso: all'una di
+  notte «oggi», o il nome di oggi, trova la festa, «Adesso, fino alle 02:00»; finita, è della sera prima. Il widget mette già
+  ogni impegno sotto il giorno in cui comincia. Un giorno vuoto dice «Niente in programma», ma solo se il calendario si è letto:
   di uno che non si legge (un errore, un cursore che non c'è) non si sa niente, e la sezione non c'è, come a fonte spenta
   (`Diary.read`). A chi le scrive con la fonte spenta
   si propongono per primi gli impegni (`offers`); se no vengono dopo le altre proposte. Per un giorno non si cercano app da
@@ -105,10 +111,10 @@
 
 ## Prove
 
-- Test puri: `EventsTest` (giorni, UTC a Roma, New York e ai due capi del mondo, il cambio dell'ora, più giorni, ordine,
-  ripetuti, migliaia a caso), `EventWordsTest` (le frasi delle due lingue, coi testi veri), `EventLineTest` (la linea su
-  ogni vetro), `SearchEventsTest` (le parole del tempo, cosa si trova, l'ordine, le proposte, chi accende cosa, quando si
-  legge e quando no).
+- Test puri: `EventsTest` (giorni, UTC a Roma, New York e ai due capi del mondo, il cambio dell'ora, più giorni, una sera
+  che va nella notte, ordine, ripetuti, migliaia a caso), `EventWordsTest` (le frasi delle due lingue, coi testi veri),
+  `EventLineTest` (la linea su ogni vetro), `SearchEventsTest` (le parole del tempo, cosa si trova, l'ordine, la notte di San
+  Silvestro, le proposte, chi accende cosa, quando si legge e quando no).
 - Nella Preview della release i gruppi `events`, `events-more` ed `events-seen` (`prove-controlli.md`): spenti non si legge
   niente, il sì e il no di Android, la scheda, la mappa, il calendario su quel giorno, un cambio, più di 2.000 volte, un
   titolo di 10.000 lettere, il permesso tolto, il log e i file senza una parola degli impegni, e le foto in ogni tema. Del widget

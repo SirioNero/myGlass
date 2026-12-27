@@ -8814,7 +8814,7 @@ def some_events():
     now, midnight, zone = emulator_day()
     MADE_ON[:] = midnight, calendar
     hour, day = 3600, 86400
-    # Over before midnight, however late it is: one that goes on past it is of tomorrow too, and came there before the dentist.
+    # Over before midnight, however late it is made: tomorrow has only the dentist and the dinner.
     over = min(now + hour + hour // 4, midnight + day - 60)
     said = [an_event(COFFEE, now - hour // 2, over, COFFEE_AT),
             an_event(DENTIST, midnight + day + 12 * hour + hour // 2, midnight + day + 13 * hour, DENTIST_AT),
@@ -9162,41 +9162,83 @@ def events_taken_back():
     return f"myGlass was {was}, then {running()}"
 
 
-# Where the pictures of the events are taken: the themes and grounds of the others, Monokai too, laid out from the right, and letters
-# twice as large.
+# Where the pictures of the events are taken: the themes and grounds of the others, Monokai too, in a language written from the
+# right, and letters twice as large.
 FROM_THE_RIGHT = "right-to-left"
 EVENTS_ON = (("light", "light", None, 1.0), ("dark", "dark", None, 1.0), (PAPER, PAPER, None, 1.0), ("monokai", "monokai", None, 1.0),
              ("light-on-a-dark-photo", "light", "night.png", 1.0), (FROM_THE_RIGHT, "light", "night.png", 1.0),
              ("letters-200", "light", "night.png", 2.0))
 # And what else is looked for in some of them: one that repeats, one of more days, one that is going on.
 EVENTS_TOO = {"light": ("tennis", "oggi"), "dark": ("ferie",), "monokai": ("tennis",), "light-on-a-dark-photo": ("ferie",), "letters-200": ("tennis",)}
+# What the Home, the field of the search and the arrow of a card say in English, which myGlass speaks in a language it has no words of.
+SEARCH_EN, FIELD_EN, WAY_EN = "Search", "Search apps and more", "Directions to"
 
 
-def right_to_left(on):
-    """Android lays every app out from the right, as for Arabic or Hebrew («Forza layout da destra a sinistra», debug.force_rtl), or
-    no longer. An app takes it with its languages: myGlass is given Italian and English, and then Italian alone again, so that its
-    words stay Italian."""
-    adb("shell", f"setprop debug.force_rtl {'true' if on else 'false'}; settings put global debug.force_rtl {int(on)}")
-    adb("shell", f"cmd locale set-app-locales {APP} --user 0 --locales {'it-IT,en-US' if on else 'it-IT'}")
+def events_from_the_right(saved):
+    """The card of the dentist, with the keyboard and without, and the events of tomorrow, with myGlass in Hebrew, which Android lays
+    out from the right, as folder-mirrored does: there the line of the calendar is on the right of the text, and the arrow of the
+    card on its left. myGlass has no words of that language: they are the English ones, with the days. Android's own «Forza layout
+    da destra a sinistra» (debug.force_rtl) would keep them Italian, but the emulator did not lay myGlass out so (27 December 2026).
+    myGlass starts with [saved]. Where Android doesn't give it the language nothing is seen; where it does, and the arrow is on the
+    right, the card did not turn around."""
+    language = lambda which: adb("shell", f"cmd locale set-app-locales {APP} --user 0 --locales {which}")
+
+    def search(typed):
+        go(lambda: touch("keyevent", "KEYCODE_HOME"), SEARCH_EN, within=20)
+        go(lambda: find(SEARCH_EN) and tap(SEARCH_EN), FIELD_EN)
+        field = find(FIELD_EN)
+        type_in(typed)
+        return field
+
+    arrow = lambda: next(((said, box) for names, box in screen() for said in names if said.startswith(f"{WAY_EN} {DENTIST_AT}") and len(box) == 4), None)
+    try:
+        language("he-IL")
+        if not wait(SEARCH_EN, within=40):
+            raise Unseen(f"in Hebrew the Home did not come back, in English. On the screen: {words()}")
+        start_with(saved)
+        field = search("dentista")
+        if not on_screen(lambda: event_said(DENTIST), 30):
+            raise Unseen(f"in Hebrew the dentist is not found. On the screen: {words()}")
+        picture(f"events-themes-{FROM_THE_RIGHT}-typed")
+        begin_to_scroll(field)
+        on_screen(arrow, 20)
+        picture(f"events-themes-{FROM_THE_RIGHT}-card")
+        card, way = event_said(DENTIST), arrow()
+        field = search("domani")
+        on_screen(lambda: said_as(r"Tomorrow\s· .+"), 30)
+        begin_to_scroll(field)
+        picture(f"events-themes-{FROM_THE_RIGHT}-domani")
+    finally:
+        language("it-IT")
+        wait("Cerca", within=40)
+    if not card or not way:
+        raise Unseen(f"in Hebrew the card of the dentist, or its arrow, is not there: {card}, {way}")
+    if centre(way[1])[0] > centre(card[1])[0]:
+        raise Wrong(f"in a language written from the right the arrow of the card is on its right, at {way[1]}, with the card at {card[1]}: "
+                    f"see events-themes-{FROM_THE_RIGHT}-card.png")
+    return f"in Hebrew the arrow of the card is on its left, at {way[1]}, with the card at {card[1]}"
 
 
 def events_themes():
     """Pictures, to be looked at: the card of an event with the keyboard, which marks it for Go, and without; the events of tomorrow
     under its name, a card and a row; in some, the card of one that repeats, of one of more days, of one that is going on. On a light,
-    a dark and a white ground, in Monokai, with the light theme over a dark photo, and there laid out from the right, where the line
-    of the calendar is to be on the right too, and with letters twice as large. From the right the arrow of the card is on its left:
-    where it is not, Android did not lay myGlass out so, and that was not seen."""
+    a dark and a white ground, in Monokai, with the light theme over a dark photo, and there in a language written from the right
+    (events_from_the_right) and with letters twice as large."""
     put_photos()
     first, larger = settings(), "settings put system font_scale {}"
-    rtl, turned = False, None
+    turned = None
     try:
         for name, id, behind, letters in EVENTS_ON:
             if letters > 1:
                 adb("shell", larger.format(letters))
                 time.sleep(3)
-            if (name == FROM_THE_RIGHT) != rtl:
-                rtl = not rtl
-                right_to_left(rtl)
+            if name == FROM_THE_RIGHT:
+                # What it says goes beside the pictures; the letters twice as large are taken all the same.
+                try:
+                    turned = events_from_the_right({**first, "theme": id, "photo": behind})
+                except (Unseen, Wrong) as error:
+                    turned = error
+                continue
             start_with({**first, "theme": id, "photo": behind})
             look_for("dentista", IN_EVENTS, within=30, read=False)
             field = find("dentista")
@@ -9204,24 +9246,18 @@ def events_themes():
             picture(f"events-themes-{name}-typed")
             begin_to_scroll(field)
             picture(f"events-themes-{name}-card")
-            if rtl:
-                on_screen(lambda: way_to(DENTIST_AT), 20)
-                card, arrow = event_said(DENTIST), way_to(DENTIST_AT)
-                turned = (card and arrow and centre(arrow[1])[0] < centre(card[1])[0], card, arrow)
             for typed in ("domani", *EVENTS_TOO.get(name, ())):
                 look_for(typed, within=30)
                 on_screen(lambda: find(IN_EVENTS) or said_as(r"(Oggi|Domani)\s· .+"), 20)
                 picture(f"events-themes-{name}-{typed}")
     finally:
-        if rtl:
-            right_to_left(False)
         adb("shell", larger.format(1.0))
         time.sleep(3)
         start_with(first)
         home()
-    if not turned or not turned[0]:
-        raise Unseen(f"with the layout forced from the right the arrow of the card is not on its left (card, arrow: {turned and turned[1:]})")
-    return f"from the right, the arrow of the card is on its left, at {turned[2][1]}, and the card at {turned[1][1]}"
+    if isinstance(turned, Exception):
+        raise turned
+    return turned
 
 
 # The widget of the events, «Agenda» (impegni.md, widget.md). On a new phone nobody has let myGlass read the calendar: its question
@@ -10492,7 +10528,7 @@ IN_PLAYER, REFUSES_SAID = f"In {PLAYER_NAME}", "Non si lascia cercare"
 LATE_SAID = f"{PLAYER_NAME} non ha risposto in tempo"
 PLAYER_COPIED = "Era accesa nella copia: riaccendila qui"
 # What a music app receives: said once, under the title of the card; and with its switch, by its name, to who has the screen read.
-PLAYER_DETAIL = "Se nella ricerca tocchi il suo nome, un’app riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi."
+PLAYER_DETAIL = "Se nella ricerca tocchi il suo nome, un’app riceve le parole che hai scritto, e può mandarle in rete ai suoi\u00a0servizi."
 PLAYER_HEARD = f"{PLAYER_NAME}, Quando tocchi “Cerca in {PLAYER_NAME}”, {PLAYER_NAME} riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi."
 # What is typed: a word that may go to an app, and that nothing on the phone has; then those of the apps that fail, one each.
 WIND = "maestrale"
