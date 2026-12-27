@@ -70,7 +70,10 @@ internal class MusicApps(
     /** What was allowed with a finger on this phone. */
     val granted: StateFlow<Grants> get() = grants.now
 
-    /** Those that refused, could not look for anything, or did not answer in time, since myGlass started: by their packages. */
+    /**
+     * Those that refused, or could not look for anything, since myGlass started: by their packages. One that did not answer in time
+     * is not among them.
+     */
     val refused: StateFlow<Set<String>> get() = refusing
 
     /** What the apps that were asked said, for the words that they were asked: all of them for the same words. */
@@ -147,14 +150,8 @@ internal class MusicApps(
             // Let go, by who doesn't wait for it any more: what it was for is gone already.
             if (heard == null) return@seek
             said.update { it.answered(app.app, asked, heard) }
-            when (heard) {
-                Heard.Refused -> refusing.update { it + app.app }
-                is Heard.Songs -> {
-                    refusing.update { it - app.app }
-                    covers.read(app.app, heard.songs.mapNotNull { it.cover })
-                }
-                Heard.Asking -> {}
-            }
+            refusing.update { it.after(app.app, heard) }
+            if (heard is Heard.Songs) covers.read(app.app, heard.songs.mapNotNull { it.cover })
         }
     }
 

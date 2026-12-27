@@ -155,6 +155,7 @@
     <string name="find_player_in">In %1$s</string>
     <string name="find_player_asking">Chiedo a %1$s…</string>
     <string name="find_player_nothing">Niente in %1$s per “%2$s”</string>
+    <string name="find_player_late">%1$s non ha risposto in tempo</string>
     <string name="find_player_play">Ascolta in %1$s</string>
     <string name="player_refused">Non si lascia cercare</string>
     <string name="find_also_files">Cerca anche tra file e musica</string>

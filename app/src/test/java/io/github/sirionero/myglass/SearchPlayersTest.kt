@@ -12,6 +12,7 @@ import io.github.sirionero.myglass.search.Reply
 import io.github.sirionero.myglass.search.Section
 import io.github.sirionero.myglass.search.Signed
 import io.github.sirionero.myglass.search.Track
+import io.github.sirionero.myglass.search.after
 import io.github.sirionero.myglass.search.answered
 import io.github.sirionero.myglass.search.arrivals
 import io.github.sirionero.myglass.search.arrived
@@ -92,9 +93,31 @@ class SearchPlayersTest {
         val heard = when (val one = reply.heard) {
             Heard.Asking -> "Asking"
             Heard.Refused -> "Refused"
+            Heard.Late -> "Late"
             is Heard.Songs -> one.songs.map { it.id }.toString()
         }
         "${reply.words} ${reply.app} $heard"
+    }
+
+    @Test
+    fun `one that did not answer in time is no no, and a second touch asks it again in its place`() {
+        val none = emptySet<String>()
+        // A no, or a search that it can't do: until it is turned off and on, its name opens its own search, or is not there.
+        assertEquals(setOf(app), none.after(app, Heard.Refused))
+        assertEquals(setOf(app, other.app), setOf(other.app).after(app, Heard.Refused))
+        // Slow once, as an app whose process begins cold, or that asks a server of its own: it is as it was.
+        assertEquals(none, none.after(app, Heard.Late))
+        assertEquals(setOf(other.app), setOf(other.app).after(app, Heard.Late))
+        assertEquals(none, none.after(app, Heard.Asking))
+        // What answers lets itself be searched, also with nothing for those words.
+        assertEquals(setOf(other.app), setOf(app, other.app).after(app, Heard.Songs(emptyList())))
+        assertEquals(none, setOf(app).after(app, Heard.Songs(listOf(track("1")))))
+        // That it did not answer is for those words, in its place; asked again, it is in the same place.
+        val late = emptyList<Reply>().with("prova", app, Heard.Asking, asked = 1).answered(app, 1, Heard.Late)
+        assertEquals(listOf("prova $app Late"), late.said())
+        val two = late.with("prova", other.app, Heard.Asking, asked = 2)
+        assertEquals(listOf("prova $app Asking", "prova ${other.app} Asking"), two.with("prova", app, Heard.Asking, asked = 3).said())
+        assertEquals(emptyList<Reply>(), late.of("prova x"))
     }
 
     @Test
