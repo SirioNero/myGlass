@@ -46,9 +46,10 @@ sealed class Screen(val word: String) {
 /**
  * The menu of an app, a widget or a folder, beside what was held, and where that is [from]. Its [picture] is in this place of the
  * window, and stays as it is while the rest of the screen gets darker; null for a menu of nothing that is seen. An app in the
- * list of all of them may have gone up behind the [field], which ends so far down and gets darker too.
+ * list of all of them may have gone up behind the [field], which ends so far down and gets darker too. One held on [glass]
+ * was flat there, as on a collection of the list.
  */
-data class Menu(val anchor: Rect, val app: AppEntry?, val tile: Tile?, val from: Origin = Origin.Page, val picture: Rect? = null, val field: Float = 0f) {
+data class Menu(val anchor: Rect, val app: AppEntry?, val tile: Tile?, val from: Origin = Origin.Page, val picture: Rect? = null, val field: Float = 0f, val glass: Boolean = false) {
     val growth = Growth()
 }
 
