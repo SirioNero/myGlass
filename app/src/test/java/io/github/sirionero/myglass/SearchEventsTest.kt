@@ -103,7 +103,7 @@ class SearchEventsTest {
     }
 
     @Test
-    fun `the words of a day ask for one, and those of what comes do not, for with a day no app to download is looked for`() {
+    fun `the words of a day ask for one, and those of what comes do not, and for a day no app to download is looked for`() {
         for (typed in listOf("oggi", "domani", "dopodomani", "lunedì", "Sabato", "today", "tomorrow", "Sunday")) assertTrue(typed, dayAsked(typed, today) != null)
         // There an app for a calendar may be what somebody is after; and a word near one of a day is not one.
         for (typed in listOf("impegni", "agenda", "appuntamenti", "events", "domain", "domani dentista", "oggetti")) assertNull(typed, dayAsked(typed, today))
