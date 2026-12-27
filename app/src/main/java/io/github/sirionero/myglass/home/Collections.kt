@@ -152,6 +152,14 @@ internal class ShelfFit(val side: Dp, val icon: Dp, val margin: Dp, val drawn: D
     /** Where the place [at], from 0 to 3, begins in the collection: two across, two down. */
     fun x(at: Int): Dp = margin + (icon + margin) * (at % 2)
     fun y(at: Int): Dp = margin + (icon + margin) * (at / 2)
+
+    /**
+     * Where the middle of the icons in the column [at] is, of all the collections side by side, from where the first one begins:
+     * two to a collection, and the collections [ACROSS] apart. The apps of the private space under them are there too, each as
+     * wide as from one icon to the next in a collection, [pitch].
+     */
+    fun middle(at: Int): Dp = (side + ACROSS) * (at / 2) + x(at % 2) + icon / 2
+    val pitch: Dp get() = icon + margin
 }
 
 /** As large as the icons of the list, where that leaves a margin that is neither too small nor too large for them. */
@@ -279,7 +287,7 @@ internal fun Collections(
             verticalArrangement = Arrangement.spacedBy(DOWN),
         ) {
             items(shelves, key = { it.gathering.name }) { Shelf(it, fit, hands, opening, field) }
-            privateSpace(space, cols, SPACE_ROWS, past = 0.dp) { app(it) }
+            privateSpace(space, across * 2, SPACE_ROWS, past = 0.dp, shelves = fit) { app(it) }
         }
     }
 }

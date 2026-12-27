@@ -126,7 +126,8 @@
     file accesi e poi negati ad Android restano spenti, e la pagina dice perché; un interruttore dice se è acceso a chi
     si fa leggere lo schermo), `look-grid` (cinque colonne scelte
     nella scheda "Griglia": la copia che segue le porta con sé, e le ridà), `look-copy` (tutto in un file, e
-    niente di più; poi un altro tema, un'altra Home e la foto cancellata: un file a metà non cambia niente, quello
+    niente di più; poi un altro tema, un'altra Home e la foto cancellata: un file a metà non cambia niente, e il log dice
+    perché col nome che ha nel codice, `NoBackup`, che R8 faceva di tre lettere (`proguard-rules.pro`); quello
     intero riporta tutto com'era, anche dove cercare, senza domande di Android, e il widget dell'altra app è ancora
     quello che Android ha; una fonte della ricerca che questa versione non conosce torna anche lei),
     `look-moved` (la stessa copia come l'avrebbe fatta un altro utente del telefono, con due app
@@ -175,14 +176,15 @@
     riga dice «Scegli un motore di ricerca» e apre la pagina "Ricerca" sul campo, con la tastiera), `search-downloads`
     (un'app di F-Droid; senza negozi si apre il browser),
     `search-download-icon` (la riga di Fennec F-Droid ha l'icona vera e non la lettera, misurata sui pixel; dice quanto pesa
-    l'APK di release e che le icone ci sono non compresse), `search-download-letter` (Kodi, senza icona nell'indice, ha la
+    l'APK di release, e il suo codice al byte, dove si pesa una regola di R8, e che le icone ci sono non compresse), `search-download-letter` (Kodi, senza icona nell'indice, ha la
     sua lettera), `search-download-icon-dense` (a 560 dpi, come un telefono a piena risoluzione, l'icona di Kore, che riempie la sua forma),
     `search-top` (un gruppo che arriva dopo, sopra gli altri, si vede anche con la tastiera, e non finisce dietro il
     campo; le app da scaricare arrivano sopra la riga del web solo se rispondono entro l'attesa della ricerca, e
     nell'emulatore ogni tanto tardano: allora stanno sotto, com'è giusto, lì non c'è niente da guardare, e lo script
     riscrive le lettere, tre volte al massimo, e dopo è `not seen`: `search-top-late.png` è la foto di quando è
     successo), `search-people` e `search-files` (dalla riga in fondo ai risultati alla domanda di Android; poi un
-    contatto e un file che si aprono, e la cartella del file; col tasto Vai si apre anche una foto in una cartella con
+    contatto e un file che si aprono, e la cartella del file, dal menu del file tenuto, dove la sua riga si vede nitida
+    attraverso la lastra, e nessuna riga del menu le sta sopra; col tasto Vai si apre anche una foto in una cartella con
     `.nomedia`, come quelle mandate in una chat, che per Android è un file e non un'immagine), `search-options` (una
     fonte spenta e riaccesa dalla pagina "Ricerca"; con qualcosa di scritto in fondo al campo c'è solo la X; il web spento
     toglie la sua riga, e resta quella che chiede i risultati del web, che è una fonte a sé),
@@ -436,7 +438,7 @@
     l'icona di cui è il menu è sollevata sopra la lastra, com'era, punto per punto, e grande quanto quello che si porta,
     quella accanto è sotto la lastra, con lo sfondo sfocato, dove niente è nitido, e nessuna riga del menu le sta sopra. Del
     widget, che non ha niente dietro, resta com'era quello che mostra, e il resto del suo posto è la stessa lastra, sotto di
-    lui; sotto Chiaro ha il suo filo: `says_whose`. Con un widget scurito come tutto il resto lì non c'era niente com'era, 0%
+    lui; ha il suo filo, sotto Chiaro e sopra la foto scura: `says_whose`. Con un widget scurito come tutto il resto lì non c'era niente com'era, 0%
     e non 9).
   - `resize`, la Home in modifica. Prima quello che ha ogni riquadro: `edit-minus` (in 6×8 ogni tasto dice cosa toglie e ha
     posto per un dito; un tocco 18 dp accanto a lui toglie un widget, un'icona, una del dock e una di una cartella aperta,

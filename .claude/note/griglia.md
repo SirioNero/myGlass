@@ -79,9 +79,19 @@
     passa, perché l'altra scelta è coprire quello che si tiene. Uno che finirebbe a filo del dock, o che lo toccherebbe di 1 dp al
     più, finisce 4 dp prima (`DOCK_APART`), più vicino a quello di cui è: due vetri attaccati, con un filo di luce solo,
     sembravano un pannello unico. Così il menu di una cartella grande. Il lato si decide una volta: il menu aspetta, al più 200 ms
-    (`ASKED`), che Android dica quante azioni ha l'app, o quando quelle arrivano salterebbe dall'altra parte. I suoi fianchi
-    stanno sulle linee tra le colonne (`Columns.span`), o di quello che copre lascerebbe fuori una striscia: le colonne intere
-    che bastano per 232 dp alla grandezza dei caratteri, quelle con l'icona più al centro; in una cartella aperta sono le sue.
+    (`ASKED`), che Android dica quante azioni ha l'app, o quando quelle arrivano salterebbe dall'altra parte. È largo quanto le
+    colonne intere che bastano per 232 dp (`MENU_WIDE`) alla grandezza dei caratteri, quelle con l'icona più al centro
+    (`Columns.span`; in una cartella aperta sono le sue), e i suoi fianchi stanno su quelli di quello di cui è (`Columns.sides`,
+    pura, con test in ogni misura, nel dock, in una cartella aperta, a 320 dp, coi caratteri al 200%, da destra a sinistra e
+    di lato): la lastra copre quello che c'è accanto, e due bordi che si mancano di pochi dp si vedevano più delle colonne
+    (7 dp sotto un widget, 13 sopra un'icona). Sopra un'icona sta al centro della copia, e dove uscirebbe dai 18 dp di margine
+    (`PAGE_SIDE`) parte dal bordo della copia, ristretto al margine ma largo almeno quanto le sue parole; se nemmeno così,
+    più stretto attorno al suo mezzo. Sotto un widget o una cartella grande (`Around.paned`) prende i fianchi della lastra,
+    se è larga almeno quanto le sue parole; se no parte dal suo bordo più vicino al bordo dello schermo, e da una lastra in
+    mezzo allo schermo (mezza colonna al più) sta al centro. Dove non c'è niente di questo restano le colonne. Un fianco a
+    24 dp o meno (`LITTLE`) da quello di ciò di cui è ci va sopra: di pochi dp non si manca mai, e per questo il menu di una
+    lastra più stretta delle sue parole di 24 dp al più è largo quanto lei (le righe del menu vanno a capo, due al più).
+    Così il menu di un'icona non è mai più largo di prima, e quello di un widget largo è largo quanto lui.
     Tra le azioni dell'app e le voci di myGlass c'è un filo. La domanda prima di togliere una cartella (`LeavingFolder`) sta
     al centro, larga 320 dp al più, e coi caratteri grandi ha i due tasti uno sotto l'altro.
   - Dietro un menu la Home va sotto una lastra (`Frost` in `home/TileMenu.kt`): lo sfondo come lo vede il vetro, sfocato (la
@@ -91,7 +101,9 @@
     niente immagine sua e niente sfocatura mentre si disegna, e col menu aperto la scheda grafica ha quello che ha senza
     (`memory-menu`). Senza un widget è un rettangolo solo, sopra tutto lo schermo: anche sopra il dock, il campo dell'elenco e
     una cartella aperta. Il menu di quello che la ricerca trova e non è un'app (un contatto, un file, un'app da scaricare:
-    `search/Pages.kt`) ha la lastra e nessuna copia.
+    `search/Pages.kt`) non ha copia: la lastra ha un buco grande quanto la sua riga, accesa com'era sotto il dito, con gli
+    angoli tondi della riga (`holeCorners` con l'arco di un cerchio, `MenuCard` con `round`). Comincia dove comincia la riga, e
+    non è più largo di lei.
   - Quello di cui è il menu sta sopra la lastra (`Lifted`): una sua copia, fatta dalla stessa composable com'è lì (un'app o
     una cartella con le sue icone piccole, sul vetro che ha o piatta come nel dock e in una cartella aperta), senza nome e
     senza niente per chi si fa leggere lo schermo; quello sotto, che un dito può tenere ancora, resta com'è. Cresce da quanto
@@ -113,8 +125,9 @@
     quattro rettangoli attorno, mai una forma sola grande quanto lo schermo con dentro un buco, di cui la scheda grafica
     farebbe prima un'immagine. Nel buco la stessa lastra sta sotto le pagine (`UnderMenu`): resta acceso quello che il widget
     mostra, di myGlass o di un'altra app, e non un rettangolo attorno, che sembrava una lastra che non ha. È lo stesso widget
-    e non un secondo disegnato sopra: un minuto che passa col menu aperto si vede una volta sola. Dove i nomi delle app sono
-    scuri lo si vedrebbe appena, e uno senza niente dietro ha lì anche il suo filo, al 45% (`ASKED_OF`), tutto dentro il buco
+    e non un secondo disegnato sopra: un minuto che passa col menu aperto si vede una volta sola. Uno senza niente dietro ha lì
+    anche il suo filo, nell'inchiostro dei nomi delle app, al 45% (`ASKED_OF`), su una foto chiara come su una scura: senza,
+    sopra la foto scura dell'utente non si vedeva dove finiva, e il menu sembrava a 59 dp da lui. Tutto dentro il buco
     (`drawTileEdge`): a cavallo del suo bordo metà finiva sotto la lastra, ma non nelle curve, dove sembrava più grosso.
     Di uno che ha un vetro la lastra copre anche gli angoli del buco fuori dalla curva del vetro (`holeCorners` in
     `home/Beside.kt`, pura, con test): lì, nel quadrato del buco, si vedeva l'ombra del vetro.

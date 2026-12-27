@@ -6,7 +6,8 @@
   `Apps.privateSpace`, solo mentre è aperto (sbloccato e non in quiet mode), segnate `secret`. In fondo all'elenco delle app
   c'è un vetro della Home: chiuso è alto 64 dp, col lucchetto, «Spazio privato» e «Sblocca»; aperto ha «Blocca»,
   l'ingranaggio se Android offre la sua pagina (`getPrivateSpaceSettingsIntent`, da Android 16) e le sue app nelle colonne
-  dell'elenco, senza il distintivo, che hanno nella ricerca (`getUserBadgedIcon`). «Sblocca» chiede ad Android di aprirlo
+  dell'elenco (sotto le raccolte in quelle delle raccolte: qui sotto), senza il distintivo, che hanno nella ricerca
+  (`getUserBadgedIcon`). «Sblocca» chiede ad Android di aprirlo
   (`requestQuietModeEnabled`): Android chiede il blocco dello schermo e, se non viene dato, non dice niente; la parola resta
   al 40% finché lo spazio non si apre, o per 2 s dopo che la Home è tornata davanti. Da Android 16, se Android lo nasconde
   da chiuso (`PRIVATE_SPACE_ENTRYPOINT_HIDDEN`, che Impostazioni chiama «Nascondi lo spazio privato») nell'elenco non c'è,
@@ -47,7 +48,10 @@
   scorre, o tocca l'indice, guarda e non scrive: la tastiera va via col cursore, come nel resto di myGlass, e l'elenco
   dalla A alla Z resta (ha uno stato suo, non il cursore). Scrivendo è la ricerca di sempre. Indietro a campo vuoto riporta
   alle raccolte, anche quando è la tastiera a prenderlo; dalle raccolte chiude l'elenco. Lo spazio privato è in fondo alle
-  raccolte, largo come loro.
+  raccolte, largo come loro, con le sue app sulle stesse x delle icone delle raccolte (`ShelfFit.middle`): due per raccolta,
+  quindi il doppio delle colonne di raccolte (4, e 6 con sei colonne della Home), ognuna in un posto largo quanto un'icona
+  più lo spazio tra due (`ShelfFit.pitch`), dove ha il suo nome. Con le colonne dell'elenco la seconda e la terza stavano
+  14 dp fuori riga (`ShelvesTest`).
 - Mentre una raccolta è aperta (`Opening` e `Scrolled` in `home/OpenCollection.kt`, con test):
   - Due tocchi svelti sono uno. Aprirla dalle icone piccole, o chiuderla toccando fuori, mette altro sotto il dito, e un secondo
     tocco che scende entro 300 ms non fa niente (`Sheet.gaveWay`, che `strayTouches` in `home/Stage.kt` già guarda). Indietro
