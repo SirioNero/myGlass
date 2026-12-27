@@ -58,7 +58,9 @@
 - `Group.Events`, titolo «Impegni», tra le persone e la casa; in `slow`, da due lettere. Lo tiene `Planner.kt` (una
   `Memory` come i contatti): si legge quando qualcuno scrive e la fonte è accesa, da un anno fa a un anno avanti, e se ne va
   un minuto dopo la ricerca. Mentre lo tiene ascolta il calendario: un secondo dopo un cambio rilegge, e chi ha i risultati
-  sullo schermo li rifà (`ready`). **Spenta, o senza permesso, del calendario non si chiede niente, nemmeno all'avvio**
+  sullo schermo li rifà (`ready`), solo se quello che ha letto non è quello che aveva dato (`Diary.sameAs`): Android avvisa
+  per ogni sua scrittura, anche per un promemoria che suona o il colore di un calendario, e ogni volta ripartirebbero tutte
+  le fonti lente, con quella che tarda in fondo. **Spenta, o senza permesso, del calendario non si chiede niente, nemmeno all'avvio**
   (`SearchEventsTest`).
 - Si trovano per le parole del titolo e del luogo (`Diary.find` in `Days.kt`, puro, con le regole di `Names.kt` e
   `Find.kt`), mai per la descrizione né per gli invitati, che non si leggono nemmeno. Solo alcune parole chiedono un tempo

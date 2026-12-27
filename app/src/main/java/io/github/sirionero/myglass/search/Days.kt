@@ -66,6 +66,9 @@ fun When.day(today: LocalDate): LocalDate? = when (this) {
  */
 class Diary(val events: List<Event>, val read: Boolean = true) {
     internal val named: List<Named<Event>> = events.map { Named(it, it.title.orEmpty(), listOfNotNull(it.place)) }
+
+    /** Whether it says what [other] says: read as that was, or not, with the same events, each as it was. */
+    fun sameAs(other: Diary?): Boolean = other != null && read == other.read && events == other.events
 }
 
 /** An [event] that was found, and whether it was [byPlace] alone: then its row says that place too. */
