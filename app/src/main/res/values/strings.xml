@@ -158,7 +158,7 @@
     <string name="find_allow_notices">Allow it on Android’s page: myGlass only reads them</string>
     <string name="find_stuck">Android does not allow it yet: tap to see what you can do</string>
     <string name="find_no_offer">Don’t offer it again</string>
-    <string name="notices_label">Messages in the search</string>
+    <string name="notices_label">Messages in the search, and what is playing</string>
     <string name="find_also_house">Search the house too</string>
     <string name="find_allow_app">Allow it in %1$s</string>
     <string name="house_confirm">Confirm</string>
