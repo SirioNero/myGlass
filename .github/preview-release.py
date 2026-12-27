@@ -655,6 +655,8 @@ def first_run_home():
     adb("shell", "am", "force-stop", APP)
     launch()
     welcome("With settings.json as if it was not closed")
+    # The theme that a new install had before the welcome, for the checks after this one.
+    to_middle(CARDS[2], "dark")
     # Where myGlass is the Home, Back is Comincia.
     touch("keyevent", "KEYCODE_BACK")
     closed("With Back on the welcome")
