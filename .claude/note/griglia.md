@@ -79,19 +79,20 @@
     passa, perché l'altra scelta è coprire quello che si tiene. Uno che finirebbe a filo del dock, o che lo toccherebbe di 1 dp al
     più, finisce 4 dp prima (`DOCK_APART`), più vicino a quello di cui è: due vetri attaccati, con un filo di luce solo,
     sembravano un pannello unico. Così il menu di una cartella grande. Il lato si decide una volta: il menu aspetta, al più 200 ms
-    (`ASKED`), che Android dica quante azioni ha l'app, o quando quelle arrivano salterebbe dall'altra parte. È largo quanto le
-    colonne intere che bastano per 232 dp (`MENU_WIDE`) alla grandezza dei caratteri, quelle con l'icona più al centro
-    (`Columns.span`; in una cartella aperta sono le sue), e i suoi fianchi stanno su quelli di quello di cui è (`Columns.sides`,
-    pura, con test in ogni misura, nel dock, in una cartella aperta, a 320 dp, coi caratteri al 200%, da destra a sinistra e
-    di lato): la lastra copre quello che c'è accanto, e due bordi che si mancano di pochi dp si vedevano più delle colonne
-    (7 dp sotto un widget, 13 sopra un'icona). Sopra un'icona sta al centro della copia, e dove uscirebbe dai 18 dp di margine
-    (`PAGE_SIDE`) parte dal bordo della copia, ristretto al margine ma largo almeno quanto le sue parole; se nemmeno così,
-    più stretto attorno al suo mezzo. Sotto un widget o una cartella grande (`Around.paned`) prende i fianchi della lastra,
-    se è larga almeno quanto le sue parole; se no parte dal suo bordo più vicino al bordo dello schermo, e da una lastra in
-    mezzo allo schermo (mezza colonna al più) sta al centro. Dove non c'è niente di questo restano le colonne. Un fianco a
-    24 dp o meno (`LITTLE`) da quello di ciò di cui è ci va sopra: di pochi dp non si manca mai, e per questo il menu di una
-    lastra più stretta delle sue parole di 24 dp al più è largo quanto lei (le righe del menu vanno a capo, due al più).
-    Così il menu di un'icona non è mai più largo di prima, e quello di un widget largo è largo quanto lui.
+    (`ASKED`), che Android dica quante azioni ha l'app, o quando quelle arrivano salterebbe dall'altra parte. I suoi fianchi
+    stanno su quelli di quello di cui è (`Columns.sides`, pura, con test in ogni misura, nel dock, in una cartella aperta, a
+    320 dp, coi caratteri al 200%, da destra a sinistra e di lato): la lastra copre quello che c'è accanto, e due bordi che si
+    mancano di pochi dp si vedevano più delle linee tra le colonne, su cui stavano prima (7 dp sotto un widget, 13 sopra
+    un'icona). Sopra un'icona sta al centro della copia, e dove uscirebbe dai 18 dp di margine (`PAGE_SIDE`) parte dal bordo
+    della copia, ristretto al margine ma largo almeno quanto le sue parole; se nemmeno così, più stretto attorno al suo mezzo.
+    Sotto un widget o una cartella grande (`Around.paned`) prende i fianchi della lastra, se è larga almeno quanto le sue
+    parole; se no parte dal suo bordo più vicino al bordo dello schermo, e da una lastra in mezzo allo schermo (mezza colonna
+    al più) sta al centro. Dove non c'è niente di questo restano le colonne. Un fianco a 24 dp o meno (`LITTLE`) da quello di
+    ciò di cui è ci va sopra: di pochi dp non si manca mai, e per questo il menu di una lastra più stretta delle sue parole di
+    24 dp al più è largo quanto lei (le righe del menu vanno a capo, due al più). Così il menu di un'icona non è mai più
+    largo di prima, e quello di un widget largo è largo quanto lui. Dove non si dice altro è largo quanto le colonne
+    (`Columns.span`, con `MENU_WIDE`) da cui prima prendeva anche i fianchi: le colonne intere
+    che bastano per 232 dp alla grandezza dei caratteri, quelle con l'icona più al centro; in una cartella aperta sono le sue.
     Tra le azioni dell'app e le voci di myGlass c'è un filo. La domanda prima di togliere una cartella (`LeavingFolder`) sta
     al centro, larga 320 dp al più, e coi caratteri grandi ha i due tasti uno sotto l'altro.
   - Dietro un menu la Home va sotto una lastra (`Frost` in `home/TileMenu.kt`): lo sfondo come lo vede il vetro, sfocato (la
