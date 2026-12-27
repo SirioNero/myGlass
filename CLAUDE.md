@@ -1372,13 +1372,23 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
       .localhost); `%s` dopo l'host. Le parole vanno al posto di ogni `%s`, scritte come in un indirizzo
       (`WebPlaces.encoded`). Si salva in `search.json` (`Choices.engine`, quindi anche nelle copie) solo quando quello che è
       scritto va bene; sotto il campo cosa non va, o cosa apre la riga. Svuotato, il campo lo toglie. Non va mai nel log, e
-      myGlass non lo raggiunge: lo apre solo il browser (`ACTION_VIEW`, `CATEGORY_BROWSABLE`, il pacchetto del browser).
+      myGlass non lo raggiunge: lo apre solo il browser (`ACTION_VIEW`, `CATEGORY_BROWSABLE`, il pacchetto del browser). Con
+      la tastiera su, Compose tiene in vista solo il campo, appena sopra la tastiera, e la riga sotto restava dietro (visto in
+      CI: sopra la tastiera di Android 15, sotto il bordo dello schermo con Android 17, dove la tastiera dell'emulatore è solo
+      la sua barra): il campo e la riga stanno in una colonna sola, portata in vista quando la tastiera si ferma e ogni volta
+      che la riga cambia (`KEYBOARD_STILL_MS`).
     - Chi prende `ACTION_WEB_SEARCH`, letto nel sorgente il 26 dicembre 2026: Chromium (`chrome/android/java/AndroidManifest.xml`)
       lo dà alla sua `SearchActivity` (`IntentOrigin.WEB_SEARCH`, `SearchManager.QUERY`), che mette le parole nella sua
       casella, tutte selezionate, e cerca al primo Invio col motore predefinito del browser (`SearchUiCoordinator.beginQuery`:
       non cerca da sola). Vanadium (GrapheneOS/Vanadium, commit 112d89e del 17 dicembre 2026) tiene quel filtro: la patch 0163
       gli aggiunge GLOBAL_SEARCH, la 0166 apre WEB_SEARCH in incognito se è scelto "apri i link in incognito", la 0124 mette
-      DuckDuckGo come motore predefinito (scelta del browser, non di myGlass). Lo prova `browser-words` con Cromite.
+      DuckDuckGo come motore predefinito (scelta del browser, non di myGlass). Cromite (uazo/cromite, patch
+      `Enable-share-intent.patch`, letta il 27 dicembre 2026; nel suo APK 153 il manifest dice lo stesso) dà WEB_SEARCH anche
+      al suo `IntentDispatcher` (`ChromeLauncherActivity`), che manda le parole a `SharedIntentShareActivity`: un foglio con
+      l'indirizzo della ricerca nel motore del browser e "Apri" / "Apri in incognito" (in incognito da solo, se scelto). Con
+      due attività dello stesso browser per le parole, l'intent col solo pacchetto (`setPackage`, com'era anche in `main`)
+      faceva chiedere ad Android quale, con la sua finestra (visto in CI con Android 15 e 17): le parole vanno alla prima
+      attività che Android elenca per quell'app (`WebSearch.words`, `setClassName`). Lo prova `browser-words` con Cromite.
     - «Mostra risultati dal web» (`Group.FromWeb`, `Found.FromWeb`, `WebBlock.kt`) sta in fondo a tutto, accesa dall'inizio e
       spenta dalla pagina "Ricerca", che dice ogni volta cosa manderebbe e a chi. **Il web si chiede solo con un tocco**, su
       quella riga o su «Riprova» dove non ha risposto: mai a ogni lettera, mai all'avvio, mai in disparte, né col tasto Vai
@@ -2105,9 +2115,9 @@ Difetti noti:
       force-stop ci sono, disegnati com'erano, e la ricerca li trova per nome e ne apre uno; una web app chiesta da "Create
       shortcut" si apre nel browser come un sito, e così vuole lui), `browser-words` (fatto browser del telefono col ruolo
       `android.app.role.BROWSER`, senza motore scritto la riga del web dice «Con Cromite» e un tocco gli dà le parole con
-      `WEB_SEARCH`, visto nella riga START di Android: quale attività le prende, e se le parole sono nella sua casella; poi il
-      browser di prima torna quello del telefono; se Cromite non prendesse le parole è `not seen`, e la riga deve chiedere
-      un motore). Le domande del primo avvio le passa leggendo lo
+      `WEB_SEARCH`, visto nella riga START di Android, senza la finestra di Android che chiede quale attività: quale le prende,
+      quale resta davanti, e dove sono le parole (nella sua casella, o in quello che mostra); poi il browser di prima torna
+      quello del telefono; se Cromite non prendesse le parole è `not seen`, e la riga deve chiedere un motore). Le domande del primo avvio le passa leggendo lo
       schermo, anche quelle che non conosce. Quello che non riesce al browser è `not seen` col motivo, e si capisce da tre
       file: `browser-screens.txt` (cosa c'era sullo schermo a ogni passo), `browser-*-browser.txt` (cosa ha chiesto alle
       pagine, e cosa ne ha scritto Android), `browser-*-given.png` (il disegno che ha dato). In Chromium 153 la voce del menu

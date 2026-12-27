@@ -10314,8 +10314,9 @@ def browser_app():
 def browser_words():
     """The real browser made the browser of the phone, and no search engine written: where it takes the words of other apps
     (WEB_SEARCH, which Chromium gives to its SearchActivity, that puts them in its own box), the row of the web says only with
-    what, and a touch gives them to it, for its own search engine. Where it does not, the row asks for a search engine. The
-    browser of the emulator is the browser of the phone again after."""
+    what, and a touch gives them to it, for its own search engine, without a window of Android that asks which of its
+    activities: Cromite has two. Where it does not, the row asks for a search engine. The browser of the emulator is the
+    browser of the phone again after."""
     role = "android.app.role.BROWSER"
     was = adb("shell", "cmd", "role", "get-role-holders", role).strip()
     takes = web["package"] in takes_words()
@@ -10341,12 +10342,20 @@ def browser_words():
             began = written(at, rf"START u\d+ .*{re.escape(web['package'])}")
             if "act=android.intent.action.WEB_SEARCH" not in began:
                 raise Wrong(f"{web['label']} opened, and not with the words to look for: Android was asked for {began.strip() or 'nothing of it'}")
-            # The words in its box, if the screen of the browser can be read then.
-            boxed = on_screen(lambda: find(NOTHING), 20)
+            # The words in its box, or in what it says of them, if the screen of the browser can be read then.
+            held = []
+
+            def holds():
+                held[:] = [n for names, _ in screen() for n in names if NOTHING in n.lower()]
+                return bool(held)
+            on_screen(holds, 20)
             picture("browser-words-open")
+            top = re.search(r"^ *(?:topResumedActivity=|ResumedActivity: )ActivityRecord\{\S+ u\d+ [\w.]+/(\S+)", adb("shell", "dumpsys", "activity", "activities"), re.M)
         activity = re.search(r"cmp=\S+?/(\S+?)[ }]", began)
+        shown = (f"with {NOTHING} in its box" if any(n.lower() == NOTHING for n in held)
+                 else f"showing “{held[0][:120]}”" if held else "its screen not read")
         return (f"“{with_it}” on the row; WEB_SEARCH to {activity[1] if activity else web['package']}, "
-                f"{'with ' + NOTHING + ' in its box' if boxed else 'its box not read'}")
+                f"{top[1] if top else 'an activity not read'} in front, {shown}")
     finally:
         adb("shell", "am", "force-stop", web["package"])
         if was and was != web["package"]:

@@ -43,9 +43,9 @@ internal fun Context.settingsAmong(apps: List<AppEntry>): AppEntry? {
 
 /**
  * The [app] that looks for words on the web, called [name]. One that [asks] takes them from other apps, for its own search
- * engine; one that [browses] opens any page, and so that of a search engine.
+ * engine, with its activity [words] where it was found; one that [browses] opens any page, and so that of a search engine.
  */
-data class WebSearch(val app: String, val name: String, val asks: Boolean, val browses: Boolean = true) {
+data class WebSearch(val app: String, val name: String, val asks: Boolean, val browses: Boolean = true, val words: String? = null) {
     /**
      * What looks for what is [typed]: the [engine] written on the page of the search, opened in this app if it opens pages, or
      * else the app with its own search engine. Null if neither is there: there is nowhere to look, and myGlass has no engine of
@@ -53,7 +53,9 @@ data class WebSearch(val app: String, val name: String, val asks: Boolean, val b
      */
     fun open(typed: String, engine: SearchEngine?): Intent? = when {
         engine != null && browses -> Intent(Intent.ACTION_VIEW, Uri.parse(engine.with(typed))).addCategory(Intent.CATEGORY_BROWSABLE).setPackage(app)
-        asks -> Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, typed).setPackage(app)
+        // To that one activity: an app with two that take the words (Cromite) would have Android ask which, with a window of
+        // its own.
+        asks -> Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, typed).apply { if (words != null) setClassName(app, words) else setPackage(app) }
         else -> null
     }
 }
@@ -79,6 +81,8 @@ internal fun Context.webSearches(): List<WebSearch> {
         app.applicationInfo.loadLabel(packageManager).toString(),
         asks = asked.any { it.packageName == app.packageName },
         browses = app.packageName == browser?.packageName || browsers.any { it.packageName == app.packageName },
+        // The first of the app in the list that Android gives.
+        words = asked.firstOrNull { it.packageName == app.packageName }?.name,
     )
     val others = (browsers + asked).distinctBy { it.packageName }.filter { it.packageName != one.packageName }
     return listOf(of(one)) + others.map(::of).sortedBy { it.name.lowercase() }

@@ -5,8 +5,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -18,12 +20,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -45,6 +50,8 @@ import io.github.sirionero.myglass.search.rememberSources
 import io.github.sirionero.myglass.search.search
 import io.github.sirionero.myglass.search.stuck
 import io.github.sirionero.myglass.search.turns
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 
 /** The sources that can be turned off, in the order the results have them. */
 private val switches = listOf(
@@ -122,22 +129,10 @@ private fun EngineBlock(search: Search, sight: Boolean) = Block(stringResource(R
     val trouble = SearchEngine.trouble(written.text)
     val engine = SearchEngine.read(chosen.engine)
     val focus = remember { FocusRequester() }
+    var focused by remember { mutableStateOf(false) }
     val there = remember { BringIntoViewRequester() }
     val away = LocalFocusManager.current
     Say(stringResource(R.string.search_engine_detail), Type.Small, theme.soft)
-    NotLearned {
-        Field(
-            written,
-            stringResource(R.string.search_engine_hint),
-            Modifier.bringIntoViewRequester(there).focusRequester(focus),
-            brief = stringResource(R.string.search_engine_brief),
-            keyboard = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
-            actions = KeyboardActions(onDone = { away.clearFocus() }),
-        ) {
-            written = it
-            if (SearchEngine.trouble(it.text) == null) search.choices.change { now -> now.copy(engine = it.text.trim().ifEmpty { null }) }
-        }
-    }
     val web = search.web
     val said = when {
         trouble != null -> stringResource(
@@ -152,8 +147,35 @@ private fun EngineBlock(search: Search, sight: Boolean) = Block(stringResource(R
         web.asks -> stringResource(R.string.search_engine_own, web.name)
         else -> stringResource(R.string.search_engine_none, web.name)
     }
-    // What is wrong in full ink, as what is to be done now; the rest as the other lines of the page.
-    if (said != null) Say(said, Type.Small, if (trouble != null) theme.ink else theme.soft)
+    // The field, and under it what is said of what is written there: brought in sight together.
+    Column(Modifier.bringIntoViewRequester(there), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        NotLearned {
+            Field(
+                written,
+                stringResource(R.string.search_engine_hint),
+                Modifier.focusRequester(focus).onFocusChanged { focused = it.isFocused },
+                brief = stringResource(R.string.search_engine_brief),
+                keyboard = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
+                actions = KeyboardActions(onDone = { away.clearFocus() }),
+            ) {
+                written = it
+                if (SearchEngine.trouble(it.text) == null) search.choices.change { now -> now.copy(engine = it.text.trim().ifEmpty { null }) }
+            }
+        }
+        // What is wrong in full ink, as what is to be done now; the rest as the other lines of the page.
+        if (said != null) Say(said, Type.Small, if (trouble != null) theme.ink else theme.soft)
+    }
+    // With the keyboard up Compose keeps in sight the field alone, right over the keyboard: the line under it would be behind
+    // the keyboard, or past the edge of the screen. Once the keyboard stops moving, and each time the line says something else,
+    // both come in sight.
+    val keyboard = WindowInsets.ime
+    val density = LocalDensity.current
+    LaunchedEffect(focused, said) {
+        if (focused) snapshotFlow { keyboard.getBottom(density) }.collectLatest {
+            delay(KEYBOARD_STILL_MS)
+            there.bringIntoView()
+        }
+    }
     if (sight) LaunchedEffect(Unit) {
         // It is laid out first.
         withFrameNanos { }
@@ -161,6 +183,9 @@ private fun EngineBlock(search: Search, sight: Boolean) = Block(stringResource(R
         focus.requestFocus()
     }
 }
+
+/** How long the keyboard is still before what is under the field of the search engine is brought in sight. */
+private const val KEYBOARD_STILL_MS = 150L
 
 /** What the search of the apps looks for, and what it remembers. With one source that it is opened [about], that one is in sight. */
 @Composable
