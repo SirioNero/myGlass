@@ -57,7 +57,8 @@ private const val BARE_LETTERS = 215f / 183f
  */
 fun Base.agenda(part: Part, room: Size, stand: Stand, phone: Float): AgendaLaid {
     val paned = stand.paned(this)
-    val edge = if (stand.came) 0f else if (paned) ON_PANE else BARE
+    // As what plays: a pane that came moves the parts in already ([inset]), but not those of a widget with a glass of its own.
+    val edge = if (inset(stand.came) > 0f) 0f else if (paned) ON_PANE else BARE
     val box = Rect(Offset(part.x * room.width, part.y * room.height), Size(part.w * room.width, part.h * room.height))
     return agendaLaid(box, room, edge, nameScale(phone) * if (paned) 1f else BARE_LETTERS)
 }

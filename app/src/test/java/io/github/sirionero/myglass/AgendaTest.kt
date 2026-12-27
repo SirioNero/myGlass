@@ -16,7 +16,13 @@ import io.github.sirionero.myglass.widget.Agenda
 import io.github.sirionero.myglass.widget.AgendaLayout
 import io.github.sirionero.myglass.widget.AgendaLayout.Form
 import io.github.sirionero.myglass.widget.AgendaLine
+import io.github.sirionero.myglass.widget.Base
+import io.github.sirionero.myglass.widget.Ground
 import io.github.sirionero.myglass.widget.Listed
+import io.github.sirionero.myglass.widget.Part
+import io.github.sirionero.myglass.widget.PartKind
+import io.github.sirionero.myglass.widget.Stand
+import io.github.sirionero.myglass.widget.agenda
 import io.github.sirionero.myglass.widget.agendaEnd
 import io.github.sirionero.myglass.widget.agendaHours
 import io.github.sirionero.myglass.widget.agendaLaid
@@ -330,6 +336,27 @@ class AgendaTest {
         assertEquals(Offset(8f, 8f), laid.at)
         assertEquals(329f, laid.layout.wide)
         assertEquals(183f, laid.layout.high)
+    }
+
+    /** Four cells by two are 361 by 215, inside the room that there is around a widget, and 329 by 183 are left on a pane that comes. */
+    @Test
+    fun `on a pane it is laid out as it was drawn, on a glass of its own as far from its edge, and on the wallpaper larger`() {
+        val all = Part(PartKind.Agenda, 0f, 0f, 1f, 1f)
+        val pane = Base(ground = Ground.Auto).agenda(all, Size(329f, 183f), Stand(came = true), phone = 1f)
+        assertEquals(Offset.Zero, pane.at)
+        assertEquals(listOf(329f, 183f, 1f), pane.layout.run { listOf(wide, high, letters) })
+        val bare = Base(ground = Ground.Auto).agenda(all, Size(361f, 215f), Stand(), phone = 1f)
+        assertEquals("in line with the icons", Offset(8f, 8f), bare.at)
+        assertEquals(listOf(345f, 199f, 215f / 183f), bare.layout.run { listOf(wide, high, letters) })
+        val own = Base(ground = Ground.Glass)
+        assertEquals(Offset(16f, 16f), own.agenda(all, Size(361f, 215f), Stand(), phone = 1f).at)
+        // Over a photo that glass is made of the veil of the Home, which is a pane that came: it is as far from its edge as before.
+        for (ground in listOf(Ground.Glass, Ground.Colour)) {
+            val veiled = Base(ground = ground).agenda(all, Size(361f, 215f), Stand(came = true, inked = true), phone = 1f)
+            assertEquals("$ground", Offset(16f, 16f), veiled.at)
+            assertEquals("$ground", listOf(329f, 183f, 1f), veiled.layout.run { listOf(wide, high, letters) })
+        }
+        assertEquals(Offset(8f, 8f), own.agenda(all, Size(361f, 215f), Stand(bare = true), phone = 1f).at)
     }
 
     @Test
