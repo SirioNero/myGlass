@@ -14502,10 +14502,10 @@ def space_pin_letters():
     the field a caret, as in space_pin: with Android 17 it blinked over the list, and uiautomator never found the screen at
     rest; with Android 15 the keyboard came with it, over the space (27 December 2026). The first letter that a finger touches
     at the edge of the list sends both away (Index, in AToZ.kt): here the one over the first letter, where the pane begins and
-    the keyboard does not move it, which takes the list to its top; then the list goes to its end again, as in space_pin after
-    the way back, which here would bring the collections. A finger that begins to scroll the list, as in to_letters, began on
-    a row here, at the end of the list: with Android 15 it held the clock, whose menu opened, and with Android 17 Settings was
-    in front after it."""
+    the keyboard does not move it, which takes the list to its top; then, with the pane as high as before, the one under the
+    last letter takes it to its end again, where the space is. The way back, as in space_pin, would bring the collections
+    here. A finger that begins to scroll the list, as in to_letters, began on a row here, at the end of the list: with Android
+    15 it held the clock, whose menu opened, and with Android 17 Settings was in front after it."""
     first, pane = settings(), []
     start_with({**first, "collections": True})
 
@@ -14550,9 +14550,9 @@ def space_pin_letters():
         time.sleep(4)
         if not until(lambda: front() == APP, 10):
             raise Wrong(f"after the PIN, asked by {page} from the list from A to Z, in front there is {front()}, and not myGlass")
-        x, y = pane[2] - dp(TO_LETTERS), pane[1] + dp(22)
+        x, top, bottom = pane[2] - dp(TO_LETTERS), pane[1] + dp(22), pane[3] - dp(22)
         for _ in range(2):
-            touch("swipe", x, y, x, y, 60)
+            touch("swipe", x, top, x, top, 60)
             if not until(lambda: not writing(), 10):
                 raise Wrong(f"after the PIN, asked by {page} from the list from A to Z, a finger on the first letter at its edge, and the keyboard stayed")
             # A screen that can't be read still has a caret, which came after the finger.
@@ -14560,7 +14560,9 @@ def space_pin_letters():
                 break
         else:
             unread(f"after the PIN, asked by {page} from the list from A to Z, and twice a finger on the first letter at its edge")
-        to_the_end()
+        # The keyboard that goes leaves the pane as high as it was a moment later.
+        time.sleep(1)
+        touch("swipe", x, bottom, x, bottom, 60)
         shown = on_screen(in_sight, 20)
         picture("space-pin-letters-opened")
         if not shown:
