@@ -1,0 +1,14 @@
+dots
+     83 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     19 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      4 s  before its checks, the friend is installed, and tells Android about its conversations
+     96 s  dots-choice
+     36 s  dots-counted
+     46 s  dots-listed
+     46 s  dots-drawn
+     13 s  dots-spoiled
+     36 s  dots-taken-back
+     45 s  dots-off
+      3 s  the logs, at the end
+    369 s  all of dots: 831 s before the 1200 s after which no other check starts
