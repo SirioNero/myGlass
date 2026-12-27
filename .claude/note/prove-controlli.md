@@ -181,7 +181,9 @@
     campo; le app da scaricare arrivano sopra la riga del web solo se rispondono entro l'attesa della ricerca, e
     nell'emulatore ogni tanto tardano: allora stanno sotto, com'è giusto, lì non c'è niente da guardare, e lo script
     riscrive le lettere, tre volte al massimo, e dopo è `not seen`: `search-top-late.png` è la foto di quando è
-    successo), `search-people` e `search-files` (dalla riga in fondo ai risultati alla domanda di Android; poi un
+    successo).
+  - `search-allowed`, quello che si chiede ad Android e quello che ne viene, a parte perché insieme a `search` passava i 12
+    minuti: `search-people` e `search-files` (dalla riga in fondo ai risultati alla domanda di Android; poi un
     contatto e un file che si aprono, e la cartella del file; col tasto Vai si apre anche una foto in una cartella con
     `.nomedia`, come quelle mandate in una chat, che per Android è un file e non un'immagine), `search-options` (una
     fonte spenta e riaccesa dalla pagina "Ricerca"; con qualcosa di scritto in fondo al campo c'è solo la X; il web spento
@@ -276,7 +278,8 @@
     si scorre fino ai file, e con la pagina "Ricerca"), `messages-themes` (lo stesso con SMS e notifiche, e la pagina dopo che
     Android ha detto di no a tutti e due), `limited` (Android che nega gli SMS come a un'app arrivata da un file: la ricerca
     dice cosa fare, da lì si apre la pagina dell'app, si toglie la limitazione e dopo Android chiede. Sta qui perché con
-    `messages` non c'è posto).
+    `messages` non c'è posto). Gli ultimi due sono un gruppo a parte, `messages-seen`, sempre con l'amica: con le foto di
+    `sources-themes` passavano i 12 minuti; `limited` usa gli SMS che `messages-themes` ha lasciato.
   - `house`, le cose di casa, con l'amica: `house-on` (senza un'app che le abbia niente dice che potrebbero esserci; quando
     c'è la ricerca la propone per prima, un tocco apre l'amica, che lascia entrare myGlass, e tornando indietro le cose
     sono lì, trovate per nome, per stanza e per quello che sono, e una stanza scritta per nome è la sua plancia; una
@@ -294,13 +297,15 @@
     lei; rimessa, Casa è spenta, la pagina lo dice, e l'amica non riceve chiamate finché una mano non la riaccende),
     `house-fails` (l'amica che non risponde mai, che muore mentre accende, che lancia errori: la riga dice «Friend non
     risponde», e myGlass è lo stesso processo; poi tremila cose, di cui se ne guardano duemila, e la ricerca lo dice, e un
-    nome di un milione di lettere), `house-refuses` (l'amica che conosce un'altra myGlass: la pagina lo dice con
+    nome di un milione di lettere), `house-trust-quiet` (come `house-quiet`, dopo un'app che non va e una copia).
+  - `house-strangers`, a parte perché insieme a `house-trust` passava i 12 minuti, anche lui con la casa già accesa:
+    `house-refuses` (l'amica che conosce un'altra myGlass: la pagina lo dice con
     l'interruttore di Casa acceso, e l'interruttore la spegne; allora non c'è più niente di permesso, e nemmeno una ricerca
     chiede qualcosa all'amica), `house-strangers` (tolta l'amica se ne vanno la scelta e la concessione; l'estranea e
     l'impostora non sono né proposte né chiamate, nemmeno con la concessione scritta a mano, e lo dice il loro log; `adb
     shell content call` alla porta dell'amica è rifiutato), `house-real` (la Plancia pubblicata: finché non ha la porta la
     pagina dice «Casa: aggiorna Plancia»; quando l'avrà, non deve far entrare né la myGlass di un emulatore né `adb`, e la
-    pagina lo dice), `house-trust-quiet` (come `house-quiet`, dopo tutto questo).
+    pagina lo dice), `house-strangers-quiet` (come `house-quiet`, dopo tutto questo).
   - `house-seen`: `house-themes` (foto: le luci appena scritte, con la tastiera su e il tasto già in vista, poi le altre cose e
     «Conferma», la plancia della cucina e la riga di Ginevra, sotto Chiaro, Scuro e Carta, e sotto Chiaro sopra una foto
     scura, lì anche coi caratteri al 200%).

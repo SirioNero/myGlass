@@ -131,7 +131,13 @@
   Android 15 su una macchina lenta (724 s) e 7 e mezzo con la 17. Su una macchina lenta un gruppo dura anche un quarto di
   più (una volta `look` 12 minuti e mezzo, dove ne voleva 10). Uno dopo l'altro gli stessi controlli vorrebbero quasi
   quattro ore.
-  I gruppi sono trentaquattro, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
+  Dal 27 dicembre 2026 `search`, `sources-seen` e `house-trust` sono divisi in due, perché passavano i 12 minuti (`search` fino
+  a 789 s con Android 15): `search` e `search-allowed` (dalla domanda dei contatti in poi), `sources-seen` e `messages-seen`,
+  `house-trust` e `house-strangers`, ognuno dei due ultimi con il suo controllo del log in fondo. Restano oltre i 12 minuti
+  `apps-widgets` (fino a 1148 s) e `apps-sizes` (fino a 1068 s), che partono solo col loro nome: preparare le app vere,
+  scaricate, e mettere i loro sedici widget sulla Home prende da solo da 280 a 560 s, e un controllo diviso a metà vorrebbe
+  la metà dei widget anche lì (`real_put`), coi nomi delle foto distinti e `apps-glass`, che vuole widget di tre pagine.
+  I gruppi sono trentasette, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
   volta, anche a più corse insieme: in una corsa intera almeno dieci aspettano che altri finiscano. Quel giorno con
   Android 15 hanno aspettato in undici, fino a 11 minuti, e la corsa è durata 29; con la 17, pronta un minuto dopo,
   hanno aspettato tutti, da 6 a 23 minuti, e la corsa è durata 38.

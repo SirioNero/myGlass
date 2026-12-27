@@ -14023,6 +14023,8 @@ STEPS = [
     ("search-download-icon-dense", "the icon on a screen with finer points, as a phone at its full resolution", search_download_icon_dense),
     # Before the contacts and the files are allowed: the rows that offer them make the page longer than the room for it.
     ("search-top", "what comes in later over the others is in sight under the field, with the keyboard there", search_top),
+    # Apart, as all of it would take longer than a group is meant to: what Android is asked for, and what comes of it.
+    group("search-allowed", OPENED),
     ("search-people", "somebody of the address book is found once Android was asked, from the results; a touch opens the card, another the phone", search_people),
     ("search-files", "a file is found once Android's page allowed it, where the search was left; it opens, and shows its folder", search_files),
     ("search-options", "the page that opens from the field turns a source off and on, and the results follow", search_options),
@@ -14061,6 +14063,8 @@ STEPS = [
     # Apart, as with those before it there is no room for so many pictures.
     group("sources-seen", OPENED, A_FRIEND),
     ("sources-themes", "pictures of all that together, light, dark, on white panels and over a dark photo, there with letters twice as large too", sources_themes),
+    # And the messages apart, as with the pictures before them it would take longer than a group is meant to.
+    group("messages-seen", OPENED, A_FRIEND),
     ("messages-themes", "pictures of the text messages and of the notifications, in the same places", messages_themes),
     # With the text messages that are there from the one before: in their own group there is no room for it.
     ("limited", "where Android keeps myGlass from the messages the search says what can be done, and from there they can be allowed", messages_limited),
@@ -14076,11 +14080,14 @@ STEPS = [
     ("house-copy", "a copy made with the house on is put back: the house is off until somebody turns it on here", house_copy),
     # It begins with the things that were found a moment ago, and leaves the friend as it was.
     ("house-fails", "an app that never answers, dies, throws something or has far too much is said not to answer, or cut, and myGlass is there all the time", house_fails),
+    ("house-trust-quiet", "nor is anything of the house there after an app that failed and a copy", house_quiet),
+    # Apart, as all of it would take longer than a group is meant to.
+    group("house-strangers", OPENED, A_HOUSE),
     ("house-refuses", "of an app that lets nobody in the page says so, and its switch turns the house off: nothing is allowed, and the app is not asked any more", house_refuses),
     # These two take the friend off the phone.
     ("house-strangers", "two apps of somebody else that say they have a house, one with the name of a known one, are never offered nor asked; and the friend answers to nobody but myGlass", house_strangers),
     ("house-real", "the Plancia that is published is known by its signature, and the page says what is with it", house_real),
-    ("house-trust-quiet", "nor is anything of the house there after an app that failed, a copy and two that nobody trusts", house_quiet),
+    ("house-strangers-quiet", "nor after an app that lets nobody in and two that nobody trusts", house_quiet),
     group("house-seen", OPENED, A_HOUSE),
     ("house-themes", "pictures of the things of a house, light, dark, on white panels and over a dark photo, there with letters twice as large too", house_themes),
     # The board of a room and the people of a house, each on its own: they type much, and wait for the house.
