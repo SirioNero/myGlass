@@ -50,7 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
@@ -470,6 +470,7 @@ private fun WelcomeCard(
     val layer = rememberGraphicsLayer()
     SideEffect { leaving.drawn[index] = layer }
     val round = at.round.dp
+    val corners = with(LocalDensity.current) { round.toPx() }
     Box(
         Modifier
             .size(at.wide.dp, at.high.dp)
@@ -486,7 +487,8 @@ private fun WelcomeCard(
                 drawContent()
                 if (leaving.card != index) drawEdge(round, edge(), 1.dp)
             }
-            .clip(Squircle(round))
+            // Cut to its rectangle, which costs nothing: its wallpaper has the shape of a phone already (HomeSketch).
+            .clipToBounds()
             .drawWithContent {
                 layer.record { this@drawWithContent.drawContent() }
                 if (leaving.card != index) drawLayer(layer)
@@ -496,7 +498,18 @@ private fun WelcomeCard(
     ) {
         if (drawn != null) {
             CompositionLocalProvider(LocalTheme provides drawn) {
-                HomeSketch(small, settings, front.page, stands.orEmpty(), front.live, { settings.iconSize }, Modifier.clearAndSetSemantics { }, framed = false) { drawnWhole = true }
+                // The one that grows has no corners of its own: it has those of its way (grow), from those of a phone to none.
+                HomeSketch(
+                    small,
+                    settings,
+                    front.page,
+                    stands.orEmpty(),
+                    front.live,
+                    { settings.iconSize },
+                    Modifier.clearAndSetSemantics { },
+                    framed = false,
+                    round = { if (leaving.card == index) 0f else corners },
+                ) { drawnWhole = true }
             }
         }
     }
