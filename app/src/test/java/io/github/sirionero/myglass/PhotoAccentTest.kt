@@ -120,7 +120,7 @@ class PhotoAccentTest {
     }
 
     @Test
-    fun `the choice of the photo is no colour: the theme keeps its accent, and a turned Home its own`() {
+    fun `the choice of the photo is no colour, so the theme keeps its accent and a turned Home its own`() {
         for (theme in themes) {
             val chosen = theme.tuned(Tuning(accent = FROM_PHOTO))
             assertEquals(theme.id, theme.accent, chosen.accent)
