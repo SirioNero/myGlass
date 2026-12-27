@@ -12108,8 +12108,8 @@ def menu_seen():
                     # sharp in the middle may look the same both ways. And nothing sharp of what is under the slab.
                     right = lifted <= 0.05 and lifted <= still and gone >= 0.5 and sharp < 0.03
                 else:
-                    # Where the names of the apps are dark it has a thread around it too: that it stays as it was is hardly seen there.
-                    right, seen_ = says_whose(place, was, thread=not behind)
+                    # It has a thread around it too, on a light photo as on a dark one: that it stays as it was is hardly seen there.
+                    right, seen_ = says_whose(place, was, thread=True)
                     said_so.append(f"{ground}, {what}: {seen_}")
                 if not right:
                     faults.append(f"the menu of {name} doesn't say whose it is. {said_so[-1]}")

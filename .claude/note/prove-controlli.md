@@ -436,8 +436,8 @@
     l'icona di cui è il menu è sollevata sopra la lastra, com'era, punto per punto, e grande quanto quello che si porta,
     quella accanto è sotto la lastra, con lo sfondo sfocato, dove niente è nitido, e nessuna riga del menu le sta sopra. Del
     widget, che non ha niente dietro, resta com'era quello che mostra, e il resto del suo posto è la stessa lastra, sotto di
-    lui; sotto Chiaro ha il suo filo: `says_whose`. Con un widget scurito come tutto il resto lì non c'era niente com'era, 0%
-    e non 9).
+    lui; ha il suo filo, sotto Chiaro e sopra la foto scura: `says_whose`. Con un widget scurito come tutto il resto lì non
+    c'era niente com'era, 0% e non 9).
   - `resize`, la Home in modifica. Prima quello che ha ogni riquadro: `edit-minus` (in 6×8 ogni tasto dice cosa toglie e ha
     posto per un dito; un tocco 18 dp accanto a lui toglie un widget, un'icona, una del dock e una di una cartella aperta,
     che va sulla Home lì accanto, uno a 30 dp niente; un dito che parte dal tasto porta via l'icona, e così uno che parte

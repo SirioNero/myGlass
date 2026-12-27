@@ -113,8 +113,9 @@
     quattro rettangoli attorno, mai una forma sola grande quanto lo schermo con dentro un buco, di cui la scheda grafica
     farebbe prima un'immagine. Nel buco la stessa lastra sta sotto le pagine (`UnderMenu`): resta acceso quello che il widget
     mostra, di myGlass o di un'altra app, e non un rettangolo attorno, che sembrava una lastra che non ha. È lo stesso widget
-    e non un secondo disegnato sopra: un minuto che passa col menu aperto si vede una volta sola. Dove i nomi delle app sono
-    scuri lo si vedrebbe appena, e uno senza niente dietro ha lì anche il suo filo, al 45% (`ASKED_OF`), tutto dentro il buco
+    e non un secondo disegnato sopra: un minuto che passa col menu aperto si vede una volta sola. Uno senza niente dietro ha lì
+    anche il suo filo, nell'inchiostro dei nomi delle app, al 45% (`ASKED_OF`), su una foto chiara come su una scura: senza,
+    sopra la foto scura dell'utente non si vedeva dove finiva, e il menu sembrava a 59 dp da lui. Tutto dentro il buco
     (`drawTileEdge`): a cavallo del suo bordo metà finiva sotto la lastra, ma non nelle curve, dove sembrava più grosso.
     Di uno che ha un vetro la lastra copre anche gli angoli del buco fuori dalla curva del vetro (`holeCorners` in
     `home/Beside.kt`, pura, con test): lì, nel quadrato del buco, si vedeva l'ombra del vetro.

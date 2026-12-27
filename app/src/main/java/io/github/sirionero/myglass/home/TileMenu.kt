@@ -404,7 +404,8 @@ private const val ASKED_OF = 0.45f
  * a hole. So whatever the widget shows stays as it was, a minute that passes too, and says whose the menu is; and what it
  * has of nothing shows the same slab as around it, as if it had a pane of it.
  *
- * Where the names of the apps are dark the edge of one with nothing under it is not much to see: there it has its thread too.
+ * The edge of one with nothing under it is not much to see, on a light photo as on a dark one: there it has its thread too, in
+ * the ink of the names of the apps, and so the menu is seen to be of what is there.
  */
 @Composable
 internal fun UnderMenu(state: HomeState) {
@@ -427,7 +428,7 @@ internal fun UnderMenu(state: HomeState) {
         Modifier.fillMaxSize().shade(menu.growth) {
             drawFrost(frost, picture.topLeft, picture.size)
             // All of it inside the hole: what is out of that is under the other slab, and the sides would have half of it.
-            if (bare && theme.wallpaperIsLight) drawTileEdge(line, picture.topLeft, picture.size, round, theme.look.glass.corner, THREAD.toPx(), ASKED_OF)
+            if (bare) drawTileEdge(line, picture.topLeft, picture.size, round, theme.look.glass.corner, THREAD.toPx(), ASKED_OF)
         },
     )
 }
