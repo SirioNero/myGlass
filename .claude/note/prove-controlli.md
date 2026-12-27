@@ -324,6 +324,26 @@
     ci vive. La ricerca è com'era: la cucina è una riga per ogni cosa, col suo tasto, e niente plancia; Ginevra è solo un
     contatto, e la casa non c'è fino in fondo alla pagina (`somewhere`); mai una chiamata `lights`), `house-people-quiet` (come `house-quiet`, dopo le persone, e nemmeno dov'è una di
     loro).
+  - `players`, con l'amica app di musica e spenta (`player_is`): `player-off` (la pagina "Ricerca" ha «Dentro le app di
+    musica», con l'amica spenta e cosa riceverebbe; nei risultati niente di lei, e lei non riceve nemmeno un collegamento),
+    `player-ask` (accesa con un dito dalla pagina: scrivendo c'è la riga «Cerca “…” in:» col suo nome, e il suo log dice
+    zero collegamenti e zero domande; un tocco, e sono uno e una, coi `rootHints` che non le prestano niente: «In Friend»
+    con le sue canzoni sotto tutto il resto, senza l'album che non si suona, la prima con la copertina del suo provider,
+    l'unica letta, e niente di quello che c'era si sposta; un secondo tocco la richiede, e quello che dice sta allo stesso
+    posto; una lettera in più lo porta via, senza domande), `player-play` (un tocco su una canzone e l'amica la suona: è
+    la prova di R8 sull'APK della release, con `player-ask`; myGlass resta davanti; una che non suona in 4 secondi, con la
+    riga in vista, apre l'amica; con la ricerca chiusa subito dopo il tocco l'amica sente lo stesso, e non si apre niente),
+    `player-copy` (una copia dice quali app di musica erano accese, e niente della concessione né delle canzoni; rimessa,
+    l'amica è spenta, la pagina dice che era accesa, e lei non riceve niente finché un dito non la riaccende),
+    `players-quiet` (nel log di myGlass e nei suoi file niente di quello che è stato scritto, né delle canzoni).
+  - `players-bad`, con l'amica già accesa: `player-bad` (una canzone di una classe che myGlass non ha, nessuna risposta,
+    nessuno dentro: «Non si lascia cercare» nella sezione e nella pagina, e nella riga «Apri Friend e cerca», che la apre
+    con le parole; spenta e riaccesa la si chiede di nuovo; l'amica che muore mentre si legge la copertina, o con copertine
+    di 12.000 punti: le canzoni ci sono, senza; myGlass è sempre lo stesso processo), `players-bad-quiet` (come
+    `players-quiet`, dopo tutto questo).
+  - `players-seen`, con l'amica già accesa: `players-themes` (foto: le parole scritte, con la tastiera, la riga «Cerca … in:»,
+    quello che l'amica ha trovato con la sua copertina e la sua scheda nella pagina "Ricerca", sotto Chiaro, Scuro e Carta, e
+    sotto Chiaro coi caratteri al 200%).
   - `phone`, che comincia con un widget di un'altra app sulla Home: `system-colours` (lo sfondo di myGlass impostato
     dalla scheda di Aspetto, poi un tema, un accento e una foto: cosa riceve Android e cosa ne dice la scheda; per
     nessuno di quei colori Android rifà la Home. La scheda è aperta da sola con «1 cosa da fare», resta aperta quando è

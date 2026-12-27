@@ -121,3 +121,5 @@
     Le immagini piccole della ricerca (`search/Files.kt`, `People.kt`, `Shortcuts.kt`, `DownloadIcons.kt`: fino a 80 tra
     miniature dei file e copertine, 40 facce dei contatti, 40 foto delle conversazioni e 40 icone delle app da scaricare)
     se ne vanno un minuto dopo che la si è chiusa, o quando la loro fonte si spegne, e la pagina Misure non le conta.
+    Le copertine delle app di musica (`search/PlayerCovers.kt`, al più 12 per app, 40 dp) vanno con le parole per cui sono
+    venute, o appena la ricerca si chiude: nemmeno quelle le conta.
