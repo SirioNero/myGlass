@@ -110,8 +110,9 @@
     dei segni della ricerca, `MARK`, che tiene): se ne vanno con lui (`Backdrop.free`, e `MyGlass.spare` quando la
     pagina va, che le trova con `ofOtherSides`; `WelcomeTest` guarda la misura). Ogni scheda ha un livello suo
     (`rememberGraphicsLayer`), da cui la Home in mezzo cresce andandosene: un elenco di cose da disegnare, non
-    un'immagine. Una scheda compare sbiadendo cosa per cosa (`ModulateAlpha`), senza un'immagine di sé. Lo guarda
-    `memory-welcome`.
+    un'immagine. Una scheda compare intera quando è disegnata (`seen` in `WelcomeCard`), senza dissolvenza e senza
+    un'immagine di sé; sbiadisce cosa per cosa (`ModulateAlpha`) solo il resto della pagina, mentre la Home in mezzo cresce.
+    Lo guarda `memory-welcome`.
   - Due `MainActivity` hanno ognuna il suo sfondo, ma insieme durano mezzo secondo: appena quella del tasto Home copre
     quella dell'icona, Android finisce la prima (`recent-task-trimmed` nel log: il suo task non è tra le app recenti;
     visto nell'emulatore con Android 15 e 17), e il suo sfondo se ne va con lei.
