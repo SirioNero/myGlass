@@ -38,3 +38,4 @@ queries action=android.settings.SYSTEM_UPDATE_SETTINGS # myGlass: a page of Andr
 queries action=android.settings.MANAGE_DEFAULT_APPS_SETTINGS # myGlass: another of those pages
 queries action=android.settings.EMERGENCY_SETTINGS # myGlass: another of those pages
 queries action=io.github.sirionero.myglass.SOURCE # myGlass: an app that has the things of a house, for the search. Any app can say that it does: which one is asked is in Trust.kt, by its signature
+queries action=android.media.browse.MediaBrowserService # myGlass: the music apps that can be searched, for the search inside them, which the person turns on for each of them. Nothing is asked of them before a touch on the name of one under what was typed (search/PlayerLink.kt). The owner of myGlass said yes to androidx.media for this on 24 December 2026; it is no permission
