@@ -1,11 +1,14 @@
 package io.github.sirionero.myglass.search
 
+import android.os.SystemClock
 import android.text.format.DateUtils
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -49,6 +52,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -280,6 +285,14 @@ fun SearchResults(
             Say(stringResource(R.string.find_none), modifier = Modifier.padding(horizontal = ROW_SIDE, vertical = 14.dp))
         }
     }
+    // Since when each row is where it is among the others, to tell whether a finger came for it (see Touched). The word that
+    // shows the other rows of a group is one of them: what it shows comes where it was.
+    val arrivals = pane.flatMap { piece ->
+        val section = (piece as? Piece.Rows)?.section ?: return@flatMap emptyList()
+        listOfNotNull<Any>(section.group.takeIf { others(section) }) + section.rows.map { it.arrival }
+    }
+    SideEffect { searching.came.are(arrivals, SystemClock.uptimeMillis()) }
+    DisposableEffect(searching) { onDispose { searching.came.are(emptyList(), SystemClock.uptimeMillis()) } }
     AppsOverPane(
         list,
         extent,
@@ -560,6 +573,12 @@ private fun Seen(files: Files, file: Filed, bare: Boolean) {
 private fun Picture(image: ImageBitmap, shape: Shape) =
     Image(image, null, Modifier.size(MARK).clip(shape).border(1.dp, LocalTheme.current.ink.copy(alpha = 0.12f), shape), contentScale = ContentScale.Crop)
 
+/** What a row is, wherever it is, also when what is found has been looked for again meanwhile: as [Searching.holds] has it. */
+private val Found.arrival: Any get() = javaClass to id
+
+/** When the finger that is on a row came down, on the clock of the touches: null while there is none. */
+private class Down(var at: Long? = null)
+
 /**
  * A row: what was found, and what touching it does, that TalkBack says too. One that [opens] nothing is only read. What a row
  * says that is [spoken] is read aloud also when it changes by itself. What is of a certain [time] says it at the other end of
@@ -600,9 +619,29 @@ internal fun Touched(
         searching.held = Searching.Held(one, bounds)
     }
     val said = if (spoken) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier
-    val touch = said.combinedClickable(source, indication = null, onClickLabel = does, onLongClick = if (hold) ask else null) {
-        if (one !is Found.Sum) quiet()
-        searching.run(one)
+    // A finger that came down less than half a second after the row came where it is was on its way to something else: to the
+    // row that was there, before one that came late, or that something that came moved (Arrivals). The finger is only looked
+    // at: nothing of it is taken from the row, nor from the list.
+    val down = remember { Down() }
+    val seen = Modifier.pointerInput(down) {
+        awaitEachGesture {
+            try {
+                down.at = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial).uptimeMillis
+                // Until the last finger is up, and what it did is done.
+                do {
+                    val event = awaitPointerEvent(PointerEventPass.Final)
+                } while (event.changes.any { it.pressed })
+            } finally {
+                down.at = null
+            }
+        }
+    }
+    val touch = said.then(seen).combinedClickable(source, indication = null, onClickLabel = does, onLongClick = if (hold) ask else null) {
+        // Who has the screen read, or uses a keyboard, has no finger: it is now.
+        if (searching.came.counts(one.arrival, down.at ?: SystemClock.uptimeMillis())) {
+            if (one !is Found.Sum) quiet()
+            searching.run(one)
+        }
     }
     // Only what is written there, and not all of the row with its button: when who has the screen read asks for something that
     // does nothing, Android puts a finger in the middle of it.
@@ -628,10 +667,11 @@ internal fun Touched(
                         Say(time, Type.Small, soft, Modifier.alignByBaseline(), lines = 1)
                     }
                 } else {
-                    // What acts on something has to say all of its name: in a house many begin with the same word.
-                    Say(title, if (large) Type.Section else Type.Body, lines = if (one is Found.Web || one is Found.InStore || one is Found.OfHouse) 2 else 1)
+                    // What acts on something has to say all of its name: in a house many begin with the same word. And what says what a
+                    // touch does says all of it, on as many lines as it takes.
+                    Say(title, if (large) Type.Section else Type.Body, lines = if (one.saysWhatItDoes) Int.MAX_VALUE else if (one is Found.OfHouse) 2 else 1)
                 }
-                if (where != null) WhereAndHow(where, detail, soft) else if (detail.isNotEmpty()) Say(detail, Type.Small, soft, lines = if (one is Found.InStore) 2 else lines)
+                if (where != null) WhereAndHow(where, detail, soft) else if (detail.isNotEmpty()) Say(detail, Type.Small, soft, lines = if (one.saysWhatItDoes) Int.MAX_VALUE else lines)
             }
             under()
         }

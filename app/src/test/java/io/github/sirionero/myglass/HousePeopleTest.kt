@@ -9,11 +9,14 @@ import io.github.sirionero.myglass.search.Thing
 import io.github.sirionero.myglass.search.ThingKind
 import io.github.sirionero.myglass.search.Wanted
 import io.github.sirionero.myglass.search.Way
+import io.github.sirionero.myglass.search.WayFrom
 import io.github.sirionero.myglass.search.geoLabel
 import io.github.sirionero.myglass.search.people
 import io.github.sirionero.myglass.search.wayTo
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** The people of a house: when a name typed is one of theirs, and what the arrow beside one opens. */
@@ -60,6 +63,23 @@ class HousePeopleTest {
         assertEquals(Way(SHOW, "geo:45.464203,9.189982?q=45.464203,9.189982(Giulia)", null), wayTo(here, "Giulia", Phone(null, mapOf(vela, organic))))
         // No map, no arrow.
         assertNull(wayTo(here, "Giulia", Phone(null, emptyMap())))
+    }
+
+    @Test
+    fun `the arrow leads only to the place it was made of, while that is where they are, with their name`() {
+        val way = WayFrom(here, "Giulia", wayTo(here, "Giulia", Phone("app.comaps", mapOf(comaps)))!!, "CoMaps")
+        assertTrue(way.leadsTo(here, "Giulia"))
+        // The source has heard it again, and they are where they were.
+        assertTrue(way.leadsTo(here.copy(at = 90_000L), "Giulia"))
+        assertTrue(way.leadsTo(Position(here.lat, here.lon), "Giulia"))
+        // They have moved, even by a little: until the way to where they are now is there, there is no arrow.
+        assertFalse(way.leadsTo(Position(45.464204, 9.189982, 2_000L), "Giulia"))
+        assertFalse(way.leadsTo(Position(here.lat, 9.19, 2_000L), "Giulia"))
+        assertFalse(way.leadsTo(Position(here.lon, here.lat, 1_000L), "Giulia"))
+        // The source says no more where they are.
+        assertFalse(way.leadsTo(null, "Giulia"))
+        // Another name: the map would show the place with the one before.
+        assertFalse(way.leadsTo(here, "Giulia Rossi"))
     }
 
     @Test

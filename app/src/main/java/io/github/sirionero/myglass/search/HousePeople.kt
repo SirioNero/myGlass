@@ -66,6 +66,16 @@ internal fun wayTo(position: Position, name: String, maps: Maps): Way? {
 }
 
 /**
+ * The [way] to somebody, and the name of the [app] that opens it, with the place and the name that it was made of ([from],
+ * [name]). What Android says of the maps comes when it comes, and meanwhile the person may have moved: the way [leadsTo] only
+ * the place where they are still, with that name. When the source heard it last is no part of the place.
+ */
+internal class WayFrom(private val from: Position, private val name: String, val way: Way, val app: String?) {
+    fun leadsTo(position: Position?, name: String): Boolean =
+        position != null && position.lat == from.lat && position.lon == from.lon && name == this.name
+}
+
+/**
  * A name, as it may stand in a `geo:` address: whatever is not a plain letter, a digit or one of a few signs is written by its
  * bytes. So a bracket or a space in a name does not end it, nor does anything in it become part of the address.
  */

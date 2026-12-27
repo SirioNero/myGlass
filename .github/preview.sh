@@ -948,6 +948,8 @@ web() {
   show --es theme dark; sleep 4
   web_asked web-large "Dal web"
   swipe 540 1700 540 1000 1500; shot web-large-more 2
+  # The titles that Wikipedia suggests, under its pages.
+  swipe 540 1700 540 1000 1500; shot web-large-suggestions 2
   adb shell input keyevent KEYCODE_HOME; sleep 1.5
   adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
   for theme in dark light; do

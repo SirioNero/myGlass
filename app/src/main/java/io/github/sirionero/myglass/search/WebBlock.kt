@@ -74,6 +74,8 @@ import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.ui.PillButton
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
+import io.github.sirionero.myglass.ui.finger
+import io.github.sirionero.myglass.ui.press
 import kotlin.math.roundToInt
 
 /** How much of its ink the row that asks has while it waits for an answer, as a button of the house. */
@@ -156,8 +158,9 @@ private fun AskRow(searching: Searching, one: Found.FromWeb, calm: Calm, waits: 
     ) {
         MarkTile(Mark.Globe)
         Column(Modifier.weight(1f).clearAndSetSemantics { }, Arrangement.spacedBy(1.dp)) {
-            Say(stringResource(R.string.find_web_ask), Type.Body, if (waits) theme.ink.copy(alpha = WAITS) else theme.ink, lines = 2)
-            Say(if (waits) asking else stringResource(R.string.find_web_sends, typed.short()), Type.Small, theme.soft, lines = 2)
+            // What it does, and to whom it sends the words, all of it: the row grows (Found.saysWhatItDoes).
+            Say(stringResource(R.string.find_web_ask), Type.Body, if (waits) theme.ink.copy(alpha = WAITS) else theme.ink)
+            Say(if (waits) asking else stringResource(R.string.find_web_sends, typed.short()), Type.Small, theme.soft)
         }
     }
 }
@@ -206,8 +209,11 @@ private fun Shown(searching: Searching, found: WebFound, words: String, calm: Ca
             run = { searching.start(page(one.url)) },
         ) {
             MarkTile(Mark.Paper)
-            BasicText(added(one.title, words).said(), Modifier.weight(1f), Type.Body.copy(color = LocalTheme.current.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Do(Mark.Fill, fill, write)
+            // On two lines at the most: on one, with the largest letters, all of them were «Monte Bi…».
+            BasicText(added(one.title, words).said(), Modifier.weight(1f), Type.Body.copy(color = LocalTheme.current.ink), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            // Only the arrow, in the colour of what says less: with a disc of its own and the tile at the start, four rows of
+            // them were eight grey shapes, which weighed more than the card. It ends where the rest does, and has room for a finger.
+            MarkIcon(Mark.Fill, LocalTheme.current.soft, Modifier.finger(Modifier.press(onClick = write).semantics { contentDescription = fill }), size = 20.dp)
         }
     }
 }
