@@ -12,12 +12,15 @@ import io.github.sirionero.myglass.search.Section
 import io.github.sirionero.myglass.search.Signed
 import io.github.sirionero.myglass.search.Track
 import io.github.sirionero.myglass.search.answered
+import io.github.sirionero.myglass.search.arrivals
 import io.github.sirionero.myglass.search.arrived
 import io.github.sirionero.myglass.search.keptPlayers
+import io.github.sirionero.myglass.search.mayOfferPlayers
 import io.github.sirionero.myglass.search.of
 import io.github.sirionero.myglass.search.ownCover
 import io.github.sirionero.myglass.search.pieces
 import io.github.sirionero.myglass.search.playerLine
+import io.github.sirionero.myglass.search.playersOffered
 import io.github.sirionero.myglass.search.sendable
 import io.github.sirionero.myglass.search.with
 import kotlinx.serialization.json.Json
@@ -147,6 +150,32 @@ class SearchPlayersTest {
         assertEquals("Pages[s] Web[w] Files[f]", pieces(now, found, emptyList()).joinToString(" ") { it.said() })
         val late = listOf(Piece.Rows(section(Group.Files, "f")), Piece.Asked(app))
         assertEquals("Pages[s] Web[w] send Files[f] asked $app", pieces(now, found, emptyList(), sends = true, late = late).joinToString(" ") { it.said() })
+    }
+
+    @Test
+    fun `the music apps are offered last, where one lets itself be searched, none is on and the other places leave room`() {
+        val there = listOf(app, other.app)
+        assertTrue(mayOfferPlayers(there, emptySet(), emptyList(), emptySet()))
+        assertTrue("from a copy one is not on: the page says to turn it on again", mayOfferPlayers(there, setOf(app), emptyList(), emptySet()))
+        assertTrue("one that would not let itself be searched leaves the other", mayOfferPlayers(there, emptySet(), emptyList(), setOf(app)))
+        assertFalse("one is on", mayOfferPlayers(there, setOf(app), listOf(mine), emptySet()))
+        assertFalse(mayOfferPlayers(there, emptySet(), emptyList(), there.toSet()))
+        assertFalse(mayOfferPlayers(emptyList(), emptySet(), emptyList(), emptySet()))
+        // Last of all: they take the place of no other place, and of two nothing is left for them.
+        assertFalse(playersOffered("maestrale", listOf(Group.People, Group.Files), may = true))
+        assertTrue(playersOffered("maestrale", listOf(Group.Files), may = true))
+        assertTrue(playersOffered("maestrale", emptyList(), may = true))
+        assertFalse(playersOffered("maestrale", emptyList(), may = false))
+        assertFalse("nothing is offered before three letters", playersOffered("ma ", emptyList(), may = true))
+        // After the places, over the row that sends the words and what came late; and alone too.
+        val found = Answers(listOf(section(Group.Web, "w")), listOf(section(Group.Files, "f")))
+        val pane = pieces(emptyList(), found, listOf(Group.People), sends = true, players = true)
+        assertEquals("Web[w] offers[People] send Files[f]", pane.joinToString(" ") { it.said() })
+        assertEquals(listOf(true), pane.filterIsInstance<Piece.Offers>().map { it.players })
+        assertEquals("Web[w] offers[] Files[f]", pieces(emptyList(), found, emptyList(), players = true).joinToString(" ") { it.said() })
+        assertEquals("Web[w] Files[f]", pieces(emptyList(), found, emptyList()).joinToString(" ") { it.said() })
+        // A row more there moves what is under it.
+        assertEquals(listOf("w", "offer People", "offer players", "send", "f"), pane.arrivals({ it }, { false }, emptyList()) { emptyList() })
     }
 
     @Test

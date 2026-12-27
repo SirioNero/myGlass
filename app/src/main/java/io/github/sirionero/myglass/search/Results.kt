@@ -202,7 +202,11 @@ fun SearchResults(
     val icons = now.firstOrNull { it.group == Group.Apps }?.rows.orEmpty().take(APP_ROWS * cols)
     val order = remember { Arrived() }
     val (late, lateOrder) = arrived(under.late, asked.map { it.app }, order.was)
-    val pane = pieces(now.filter { it.group != Group.Apps }, under, offers(tail.of) { sources.offers(it) }, sends, late)
+    val offered = offers(tail.of) { sources.offers(it) }
+    // And last the music apps, where one lets itself be searched, none is on, and the words may go to one.
+    val wordsGo = remember(tail.of) { search.canSend(tail.of) }
+    val toPlayers = sources.offersPlayers && wordsGo && mayOfferPlayers(musicApps.orEmpty().map { it.app }, chosen.players, granted.players, refused)
+    val pane = pieces(now.filter { it.group != Group.Apps }, under, offered, sends, late, playersOffered(tail.of, offered, toPlayers))
     val shown = (now + under.all).map { it.group }
     fun few(section: Section<Found>) = shown.few(section.group, together = now.size + under.first.size, coming = section.rows.count { it is Found.Event && it.coming })
     val first = (pane.firstOrNull() as? Piece.Rows)?.section?.group
@@ -269,6 +273,10 @@ fun SearchResults(
                 for ((number, group) in piece.groups.withIndex()) key(group) {
                     if (number > 0) Hair()
                     Offer(group, sources) { searching.show(group) }
+                }
+                if (piece.players) key("players") {
+                    if (piece.groups.isNotEmpty()) Hair()
+                    PlayersOffer(sources) { searching.show(players = true) }
                 }
             }
         } else if (piece == Piece.SendTo) item(key = "send", contentType = "send") {
@@ -706,8 +714,7 @@ internal fun Do(mark: Mark, label: String, run: () -> Unit) {
 
 /** A place where the search does not look yet: Android may have to allow it, and when it did not there is [help]. It can be told not to ask again. */
 @Composable
-private fun Offer(group: Group, sources: Sources, help: () -> Unit) = Row(Modifier.fillMaxWidth().padding(start = ROW_SIDE), verticalAlignment = Alignment.CenterVertically) {
-    val theme = LocalTheme.current
+private fun Offer(group: Group, sources: Sources, help: () -> Unit) {
     val quiet = keyboardAway()
     val (mark, also) = when (group) {
         Group.House -> Mark.House to R.string.find_also_house
@@ -728,6 +735,15 @@ private fun Offer(group: Group, sources: Sources, help: () -> Unit) = Row(Modifi
             sources.turn(group, true)
         }
     }
+    OfferRow(mark, stringResource(also), if (stuck) stringResource(R.string.find_stuck) else sources.asks(group), ask) { sources.quiet(group) }
+}
+
+/** What is offered at the end of the results: what it [says], with [under] it what there is to know, what a touch does ([ask]), and the X that has it [quiet]. */
+@Composable
+private fun OfferRow(mark: Mark, says: String, under: String?, ask: () -> Unit, quiet: () -> Unit) = Row(
+    Modifier.fillMaxWidth().padding(start = ROW_SIDE), verticalAlignment = Alignment.CenterVertically,
+) {
+    val theme = LocalTheme.current
     Row(
         Modifier.weight(1f).press(onClick = ask).heightIn(min = 58.dp).padding(vertical = 8.dp),
         Arrangement.spacedBy(ROW_GAP),
@@ -735,11 +751,25 @@ private fun Offer(group: Group, sources: Sources, help: () -> Unit) = Row(Modifi
     ) {
         MarkTile(mark)
         Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Say(stringResource(also))
-            (if (stuck) stringResource(R.string.find_stuck) else sources.asks(group))?.let { Say(it, Type.Small, theme.soft) }
+            Say(says)
+            under?.let { Say(it, Type.Small, theme.soft) }
         }
     }
     val no = stringResource(R.string.find_no_offer)
     // As far as the edge of the row, so that its sign is right under the one at the end of the field.
-    Box(Modifier.press { sources.quiet(group) }.semantics { contentDescription = no }.size(48.dp), Alignment.Center) { GlyphIcon(Glyph.Close, theme.soft, size = 18.dp) }
+    Box(Modifier.press(onClick = quiet).semantics { contentDescription = no }.size(48.dp), Alignment.Center) { GlyphIcon(Glyph.Close, theme.soft, size = 18.dp) }
+}
+
+/**
+ * The music apps, offered last: a touch opens the page of the search where they are, and [show]s them. Nothing reaches any of them
+ * from here: each is turned on there, with a finger.
+ */
+@Composable
+private fun PlayersOffer(sources: Sources, show: () -> Unit) {
+    val quiet = keyboardAway()
+    val ask = {
+        quiet()
+        show()
+    }
+    OfferRow(Mark.Note, stringResource(R.string.find_also_players), stringResource(R.string.find_also_players_where), ask, sources::quietPlayers)
 }

@@ -163,6 +163,8 @@
     <string name="find_also_events">Cerca anche negli impegni</string>
     <string name="find_also_sms">Cerca anche negli SMS</string>
     <string name="find_also_notices">Cerca anche tra le notifiche</string>
+    <string name="find_also_players">Cerca anche nelle app di musica</string>
+    <string name="find_also_players_where">Le scegli nella pagina Ricerca</string>
     <string name="find_allow_page">Lo permetti nella pagina di Android</string>
     <string name="find_allow_window">Prima te lo chiede Android</string>
     <string name="find_allow_sms">Android dirà “inviare e visualizzare”: myGlass li legge e basta</string>

@@ -195,6 +195,13 @@
     un titolo (`sendable`): tre lettere, 40 segni e cinque parole al più, e niente conti, numeri di telefono, mail, indirizzi,
     numeri di più di sei cifre o codici di lettere e cifre. Vai non la tocca. Un nome conta un tocco solo se è fermo da un
     momento, come la riga del web (`Knock`).
+  - Finché nessuna è accesa, chi cerca una canzone lo sa dalle proposte: per ultima «Cerca anche nelle app di musica», sotto
+    «Le scegli nella pagina Ricerca», col segno della nota. C'è solo se un'app si lascia cercare (non ha detto di no:
+    `mayOfferPlayers` in `Players.kt`), se le parole possono andare a un'app (`sendable`), e se le altre proposte le lasciano
+    posto: due al più, e non lo toglie a nessuna (`playersOffered` in `Groups.kt`, con test). Il tocco apre la pagina con
+    "Dentro le app di musica" in vista (`Searching.show(players = true)`): a nessuna app arriva niente, e la scelta resta a un
+    dito, lì. La X non la propone più: tra i posti da non proporre (`Choices.quiet`) c'è `Players`, che non è il nome di
+    nessun gruppo.
   - Il tocco apre un collegamento su un thread suo, con un `Looper` suo: lì `androidx.media` legge quello che l'app manda, e
     con quella di una ricerca non si ripara da niente (una classe che non conosce, una lista d'altro). Un'eccezione finisce
     il collegamento, mai la Home. 2 secondi per entrare e 3 per rispondere, poi si lascia l'app; nei `rootHints`

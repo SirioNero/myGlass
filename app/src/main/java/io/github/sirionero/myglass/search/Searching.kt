@@ -72,8 +72,13 @@ class Searching internal constructor(
     internal var about by mutableStateOf<Group?>(null)
         private set
 
-    internal fun show(about: Group? = null) {
+    /** Whether it was opened for the music apps, that have to be in sight there. */
+    internal var players by mutableStateOf(false)
+        private set
+
+    internal fun show(about: Group? = null, players: Boolean = false) {
         this.about = about
+        this.players = players
         options = true
     }
 

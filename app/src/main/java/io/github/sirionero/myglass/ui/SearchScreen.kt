@@ -209,7 +209,7 @@ private fun EngineBlock(search: Search, sight: Boolean) = Block(stringResource(R
  * which brings no grant with it; or that it would not let itself be searched.
  */
 @Composable
-private fun PlayersBlock(search: Search) {
+private fun PlayersBlock(search: Search, sight: Boolean) {
     val players = search.players
     val all by players.all.collectAsStateWithLifecycle()
     val chosen by search.choices.now.collectAsStateWithLifecycle()
@@ -217,7 +217,14 @@ private fun PlayersBlock(search: Search) {
     val refused by players.refused.collectAsStateWithLifecycle()
     LaunchedEffect(players) { players.look() }
     val apps = all.orEmpty()
-    if (apps.isNotEmpty()) Block(stringResource(R.string.search_players)) {
+    // Opened from the row of the results that offers them, they are in sight.
+    val there = remember { BringIntoViewRequester() }
+    if (sight && apps.isNotEmpty()) LaunchedEffect(there) {
+        // It is laid out first.
+        withFrameNanos { }
+        there.bringIntoView()
+    }
+    if (apps.isNotEmpty()) Block(stringResource(R.string.search_players), Modifier.bringIntoViewRequester(there)) {
         Rows {
             for ((at, app) in apps.withIndex()) key(app.app) {
                 if (at > 0) Hairline()
@@ -237,9 +244,12 @@ private fun PlayersBlock(search: Search) {
 /** How long the keyboard is still before what is under the field of the search engine is brought in sight. */
 private const val KEYBOARD_STILL_MS = 150L
 
-/** What the search of the apps looks for, and what it remembers. With one source that it is opened [about], that one is in sight. */
+/**
+ * What the search of the apps looks for, and what it remembers. With one source that it is opened [about], that one is in sight; and
+ * so are the music apps, when it is opened for them ([players]).
+ */
 @Composable
-fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, close: () -> Unit) {
+fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, players: Boolean = false, close: () -> Unit) {
     BackHandler(onBack = close)
     val context = LocalContext.current
     val search = context.search
@@ -281,7 +291,7 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, clo
                 }
             }
         }
-        PlayersBlock(search)
+        PlayersBlock(search, sight = players)
         if (Group.Downloads in sources.on) Block(stringResource(R.string.search_store)) {
             Chips {
                 val home = search.stores.home(sources.choices.store)
