@@ -66,14 +66,14 @@ internal fun PersonRow(searching: Searching, one: Found, best: Boolean, found: T
     }
     val line = thing.whereabouts(now.where, clock).line(source, search.numbers, { words.getString(it) }) { id, count -> words.getQuantityString(id, count) }
     val position = thing.arrow(now.where)
-    // Which map opens the way there, and its name, as Android says them: not on the thread that draws.
-    val way by produceState<Pair<Way, String?>?>(null, position, thing.title) {
+    // Which map opens the way there, and its name, as Android says them: not on the thread that draws. With the place it is of.
+    val way by produceState<WayFrom?>(null, position, thing.title) {
         value = position?.let { at ->
             withContext(Dispatchers.IO) {
                 runCatching {
                     val packages = context.packageManager
                     wayTo(at, thing.title, PhoneMaps(packages))?.let { way ->
-                        way to way.app?.let { packages.getApplicationLabel(packages.getApplicationInfo(it, PackageManager.ApplicationInfoFlags.of(0))).toString() }
+                        WayFrom(at, thing.title, way, way.app?.let { packages.getApplicationLabel(packages.getApplicationInfo(it, PackageManager.ApplicationInfoFlags.of(0))).toString() })
                     }
                 }.getOrNull()
             }
@@ -88,10 +88,11 @@ internal fun PersonRow(searching: Searching, one: Found, best: Boolean, found: T
         lines = 2,
         under = { Where(line) },
         trailing = {
-            // What was found out stays a moment longer than the place it was found from: with no place there is no arrow.
-            way?.takeIf { position != null }?.let { (to, app) ->
-                val says = if (app == null) stringResource(R.string.house_way, thing.title) else stringResource(R.string.house_way_to, thing.title, app)
-                WayButton(says) { searching.start(to.intent()) }
+            // What was found out stays a moment longer than the place it was found from: until the way to where they are now is
+            // there, the one to where they were is not shown. With no place there is no arrow.
+            way?.takeIf { it.leadsTo(position, thing.title) }?.let { to ->
+                val says = if (to.app == null) stringResource(R.string.house_way, thing.title) else stringResource(R.string.house_way_to, thing.title, to.app)
+                WayButton(says) { searching.start(to.way.intent()) }
             }
         },
     ) { if (contact != null) ContactFace(search.people, contact) else TintedInitials(thing.title, thing.id, Mark.Person) }
