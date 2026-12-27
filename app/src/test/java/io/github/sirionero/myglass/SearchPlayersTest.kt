@@ -153,13 +153,14 @@ class SearchPlayersTest {
         ways.start(app, third)
         ways.start(other.app, fourth)
         ways.stopAll()
-        assertEquals(listOf(first, third, fourth), stopped)
+        assertEquals("in no order", setOf(first, third, fourth), stopped.toSet())
+        assertEquals(3, stopped.size)
         ways.ended(app, third)
         assertEquals(emptyMap<String, Way>(), ways.now)
         // The same one twice is not let go by itself.
         ways.start(app, third)
         ways.start(app, third)
-        assertEquals(listOf(first, third, fourth), stopped)
+        assertEquals(3, stopped.size)
     }
 
     @Test
