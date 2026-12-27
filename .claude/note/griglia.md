@@ -101,7 +101,9 @@
     niente immagine sua e niente sfocatura mentre si disegna, e col menu aperto la scheda grafica ha quello che ha senza
     (`memory-menu`). Senza un widget è un rettangolo solo, sopra tutto lo schermo: anche sopra il dock, il campo dell'elenco e
     una cartella aperta. Il menu di quello che la ricerca trova e non è un'app (un contatto, un file, un'app da scaricare:
-    `search/Pages.kt`) ha la lastra e nessuna copia.
+    `search/Pages.kt`) non ha copia: la lastra ha un buco grande quanto la sua riga, accesa com'era sotto il dito, con gli
+    angoli tondi della riga (`holeCorners` con l'arco di un cerchio, `MenuCard` con `round`). Comincia dove comincia la riga, e
+    non è più largo di lei.
   - Quello di cui è il menu sta sopra la lastra (`Lifted`): una sua copia, fatta dalla stessa composable com'è lì (un'app o
     una cartella con le sue icone piccole, sul vetro che ha o piatta come nel dock e in una cartella aperta), senza nome e
     senza niente per chi si fa leggere lo schermo; quello sotto, che un dito può tenere ancora, resta com'è. Cresce da quanto

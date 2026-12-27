@@ -6146,7 +6146,8 @@ def search_people():
 def search_files():
     """A file, once Android's page was opened from the results and the files allowed there. With the Back button from
     that page the search is as it was left, and finds the file. It opens in the app for its kind, which can read it;
-    held, it has a menu, from which the keyboard is away, and that shows its folder. A photo in a folder with .nomedia, as
+    held, it has a menu, from which the keyboard is away, and that shows its folder: the row is seen through the slab, lit
+    as it was under the finger, and no row of the menu lies over it. A photo in a folder with .nomedia, as
     those sent in a chat, opens too: for Android it is a file and no picture, and asked for among the pictures it is not
     there. That one with Go on the keyboard, which has to wait for the files, and not to take the row of the web, that is
     there before them."""
@@ -6182,16 +6183,24 @@ def search_files():
     viewer = who_opens("-a", "android.intent.action.VIEW", "-t", "text/plain", "-d", "content://media/external_primary/file/1")
     opens("In the results", "search-files-open", on(TEXT), viewer)
     look_for("bolle", TEXT, read=False)
+    row = find(TEXT)
+    if not row:
+        raise Unseen(f"{TEXT} is not on the screen to be held: {words()}")
     go(lambda: find(TEXT) and tap(TEXT, ms=900), "Mostra la cartella", "Condividi", fault=Wrong)
     picture("search-files-menu")
     if writing():
         raise Wrong("with a file held the keyboard is still there, where its menu may be")
+    # Its words are as sharp as they were, where the slab has nothing sharp (less than 0.03), and the menu is beside it.
+    sharp, menu = steps(pixels(row)), [(name, find(name)) for name in ("Mostra la cartella", "Condividi")]
+    over = [name for name, box in menu if box and box[1] < row[3] and box[3] > row[1]]
+    if sharp < 0.1 or over:
+        raise Wrong(f"with its menu open, the row of {TEXT} is not seen: its words are {sharp:.3f} sharp, and {', '.join(over) or 'no row of the menu'} lies over it")
     opens("In the menu of the file", "search-files-folder", on("Mostra la cartella"), "com.android.documentsui")
     look_for("scontr", "File", sent, read=False)
     picture("search-files-sent")
     gallery = who_opens("-a", "android.intent.action.VIEW", "-t", "image/png", "-d", "content://media/external_primary/file/1")
     opens("With Go on the keyboard", "search-files-sent-open", lambda: touch("keyevent", "KEYCODE_ENTER"), gallery)
-    return f"The text opened in {viewer}, and the photo that Android has only among the files in {gallery}"
+    return f"The text opened in {viewer}, and the photo that Android has only among the files in {gallery}; held, its row was {sharp:.3f} sharp"
 
 
 def looks():
@@ -14067,7 +14076,7 @@ STEPS = [
     # Before the contacts and the files are allowed: the rows that offer them make the page longer than the room for it.
     ("search-top", "what comes in later over the others is in sight under the field, with the keyboard there", search_top),
     ("search-people", "somebody of the address book is found once Android was asked, from the results; a touch opens the card, another the phone", search_people),
-    ("search-files", "a file is found once Android's page allowed it, where the search was left; it opens, and shows its folder", search_files),
+    ("search-files", "a file is found once Android's page allowed it, where the search was left; it opens, and shows its folder; held, its row is seen beside its menu", search_files),
     ("search-options", "the page that opens from the field turns a source off and on, and the results follow", search_options),
     ("search-taken-back", "Android takes back the files and the contacts while some are found: myGlass is there again, finds the rest, and offers to look there too", search_taken_back),
     ("search-most", "the search opens with the apps opened more, also when they are only two, and nothing else; the list pulled up has none over it", search_most),

@@ -70,6 +70,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.R
@@ -337,14 +338,15 @@ private fun cornersOf(menu: Menu, state: HomeState): List<Path> {
     }
     val corner = LocalTheme.current.own.look.glass.corner
     val radius = with(LocalDensity.current) { if (tile == null || picture == null) 0f else tile.roundIn(picture.width.toDp().value, picture.height.toDp().value).toPx() }
-    return remember(paned, picture, radius, corner) {
-        if (!paned || picture == null) emptyList() else holeCorners(picture, radius, corner).map { points ->
-            Path().apply {
-                moveTo(points[0], points[1])
-                for (i in 2 until points.size step 2) lineTo(points[i], points[i + 1])
-                close()
-            }
-        }
+    return remember(paned, picture, radius, corner) { if (!paned || picture == null) emptyList() else cornerPaths(picture, radius, corner) }
+}
+
+/** What the slab covers at the corners of a [hole] cut to this [radius] and [corner] ([holeCorners]), as shapes to draw. */
+private fun cornerPaths(hole: Rect, radius: Float, corner: Float): List<Path> = holeCorners(hole, radius, corner).map { points ->
+    Path().apply {
+        moveTo(points[0], points[1])
+        for (i in 2 until points.size step 2) lineTo(points[i], points[i + 1])
+        close()
     }
 }
 
@@ -578,16 +580,23 @@ private const val LIFT_SHADE = 0.35f
 
 /**
  * A menu that is of nothing on the Home, and from which nothing is carried away. The menu of something as wide as the screen
- * can begin so far [from] the side where one begins to read.
+ * can begin so far [from] the side where one begins to read, where that does, and is no wider than that. What it is of, the
+ * [anchor], is seen through the slab where it has corners so [round]: a row that its list has lit while there is its menu, as
+ * it is there, and no copy of it.
  */
 @Composable
-fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, from: Int? = null, close: () -> Unit) =
-    MenuCard(anchor, choices, screen, null, null, remember(anchor) { Growth() }, null, from = from, close = close)
+fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, from: Int? = null, round: Dp? = null, close: () -> Unit) {
+    val radius = round?.let { with(LocalDensity.current) { it.toPx() } }
+    // An arc of a circle at each corner, as a rounded rectangle has.
+    val corners = remember(anchor, radius) { if (radius == null) emptyList() else cornerPaths(anchor, radius, 2f) }
+    MenuCard(anchor, choices, screen, null, null, remember(anchor) { Growth() }, null, from = from, hole = anchor.takeIf { radius != null }, corners = corners, close = close)
+}
 
 /**
  * The menu grows out of what was held, on the side where there is room for it ([beside]), and stays on that side. One that is
- * longer than the screen scrolls. The rest of the screen goes behind a slab, and what it is of is [lifted] over that: [around]
- * says what there is, on the Home. With the [hands] of it, the actions in it can be carried there.
+ * longer than the screen scrolls. The rest of the screen goes behind a slab, and what it is of is [lifted] over that, or seen
+ * in a [hole] of it, but for its [corners]: [around] says what there is, on the Home. With the [hands] of it, the actions in it
+ * can be carried there.
  *
  * A touch out of it, or Back, sends it away: the copy goes back to its size, and only then the menu is over, and [close]d. A
  * row closes it at once, for what it does. Back [stir]s what it is on.
@@ -602,6 +611,8 @@ private fun MenuCard(
     growth: Growth,
     lifted: Lift?,
     from: Int? = null,
+    hole: Rect? = around?.widget,
+    corners: List<Path> = around?.corners.orEmpty(),
     stir: () -> Unit = {},
     close: () -> Unit,
 ) {
@@ -634,7 +645,9 @@ private fun MenuCard(
         with(density) { LITTLE.dp.toPx() },
         rtl,
     ) ?: run {
-        val wide = with(density) { (WIDE * fontScale).coerceAtMost(WIDEST).toPx() }.coerceAtMost(screen.width - gap * 2.8f)
+        // Begun [from] a side, no wider than what it is of, which is as far from the other one: where it would be wider, both its
+        // sides are those of that.
+        val wide = with(density) { (WIDE * fontScale).coerceAtMost(WIDEST).toPx() }.coerceAtMost(screen.width - (from?.let { it * 2f } ?: (gap * 2.8f)))
         val left = when {
             from == null -> (anchor.center.x - wide / 2).coerceIn(gap * 1.4f, (screen.width - wide - gap * 1.4f).coerceAtLeast(gap * 1.4f))
             rtl -> screen.width - wide - from
@@ -649,8 +662,6 @@ private fun MenuCard(
     val side = remember(anchor) { Side() }
     val beside = besideWords()
     val frost = frostOf(theme)
-    val hole = around?.widget
-    val corners = around?.corners.orEmpty()
     Box(
         Modifier
             .fillMaxSize()

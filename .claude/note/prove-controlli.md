@@ -182,7 +182,8 @@
     nell'emulatore ogni tanto tardano: allora stanno sotto, com'è giusto, lì non c'è niente da guardare, e lo script
     riscrive le lettere, tre volte al massimo, e dopo è `not seen`: `search-top-late.png` è la foto di quando è
     successo), `search-people` e `search-files` (dalla riga in fondo ai risultati alla domanda di Android; poi un
-    contatto e un file che si aprono, e la cartella del file; col tasto Vai si apre anche una foto in una cartella con
+    contatto e un file che si aprono, e la cartella del file, dal menu del file tenuto, dove la sua riga si vede nitida
+    attraverso la lastra, e nessuna riga del menu le sta sopra; col tasto Vai si apre anche una foto in una cartella con
     `.nomedia`, come quelle mandate in una chat, che per Android è un file e non un'immagine), `search-options` (una
     fonte spenta e riaccesa dalla pagina "Ricerca"; con qualcosa di scritto in fondo al campo c'è solo la X; il web spento
     toglie la sua riga, e resta quella che chiede i risultati del web, che è una fonte a sé),

@@ -22,17 +22,17 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.InterceptPlatformTextInput
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.PlatformTextInputInterceptor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.home.Choice
-import io.github.sirionero.myglass.home.FIELD_SIDE
 import io.github.sirionero.myglass.home.MenuCard
 import io.github.sirionero.myglass.ui.FieldSign
 import io.github.sirionero.myglass.ui.Glyph
@@ -40,6 +40,7 @@ import io.github.sirionero.myglass.ui.OverHome
 import io.github.sirionero.myglass.ui.Plane
 import io.github.sirionero.myglass.ui.SearchScreen
 import io.github.sirionero.myglass.ui.fades
+import kotlin.math.roundToInt
 
 /** Around the field: the keyboard is asked not to learn what is typed in it, and what is typed stays nowhere. */
 @OptIn(ExperimentalComposeUiApi::class)
@@ -92,10 +93,12 @@ fun SearchPages(searching: Searching, there: () -> Boolean) = OverHome {
     val held = searching.held
     if (held != null && there()) {
         BackHandler { searching.held = null }
-        // From where the pane begins that the row is on: in the middle it would leave half of the words beside it.
-        val side = with(LocalDensity.current) { FIELD_SIDE.roundToPx() }
+        // The row is seen, lit, through the slab, and the menu begins where it does: in the middle it would leave half of the
+        // words beside it.
+        val screen = LocalWindowInfo.current.containerSize.toSize()
+        val side = (if (LocalLayoutDirection.current == LayoutDirection.Rtl) screen.width - held.at.right else held.at.left).roundToInt()
         Box(Modifier.fillMaxSize().keepsDrags()) {
-            MenuCard(held.at, choices(searching, held.found), LocalWindowInfo.current.containerSize.toSize(), side) { searching.held = null }
+            MenuCard(held.at, choices(searching, held.found), screen, side, ROUND - EDGE) { searching.held = null }
         }
     }
 }
