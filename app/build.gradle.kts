@@ -51,7 +51,8 @@ android {
             signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            // Ours keeps the names of what goes from an app to another inside a Parcel: see proguard-rules.pro.
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
         debug {
             // Its own package, so that it installs beside a release.
@@ -106,5 +107,6 @@ dependencies {
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.compose.animation)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.androidx.media)
     testImplementation(libs.junit)
 }
