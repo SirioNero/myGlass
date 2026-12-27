@@ -14221,24 +14221,47 @@ def space_hidden():
     return f"Android {sdk}"
 
 
+def unread(after):
+    """Unseen, if uiautomator finds nothing at all on the screen [after] something: while a caret blinks over much glass it never
+    finds the screen at rest, and what it does not find is not known to be missing."""
+    global seen
+    seen = None
+    if not screen():
+        raise Unseen(f"{after}, the screen can't be read: uiautomator finds nothing on it")
+
+
 @contextmanager
-def locked_by_pin():
-    """The phone has a lock meanwhile, as that of whoever has a private space. It goes whatever happens: with a phone that stays
-    locked none of the checks after could do anything. Until then its screen never goes off, and nobody else asks for it."""
+def locked_by_pin(saved):
+    """The phone has a lock meanwhile, as that of whoever has a private space; then myGlass starts again with the settings
+    [saved]. The lock goes whatever happens: with a phone that stays locked none of the checks after could do anything, and
+    they are not tried. Until then its screen never goes off, and nobody else asks for it. What went wrong first is said
+    first: a phone that did not start again can't forget its PIN, nor start myGlass."""
+    first, said = None, ""
     try:
         said = adb("shell", f"locksettings set-pin {PIN} 2>&1")
         if "Pin set" not in said:
             raise Unseen(f"Android takes no PIN: {' '.join(said.split())[:200]}")
         yield
+    except Exception as error:
+        first = error
+        raise
     finally:
+        gone = False
         for _ in range(4):
-            said = adb("shell", f"locksettings clear --old {PIN} 2>&1; locksettings set-disabled true; input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard")
-            # The second is what it says when there is none.
-            if "cleared" in said or "no password" in said:
+            # A phone that is not there may leave who asks without an answer.
+            with suppress(subprocess.TimeoutExpired):
+                said = adb("shell", f"locksettings clear --old {PIN} 2>&1; locksettings set-disabled true; input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard")
+                # The second is what it says when there is none.
+                gone = "cleared" in said or "no password" in said
+            if gone:
                 break
             time.sleep(10)
-        else:
-            raise Unseen(f"the PIN does not go away, and the phone stays locked: {' '.join(said.split())[:200]}")
+        if gone:
+            start_with(saved)
+        elif first is None:
+            raise NoStart(f"the PIN does not go away, and the phone stays locked: {' '.join(said.split())[:200] or 'it answers nothing'}")
+        elif isinstance(first, (Wrong, Unseen)):
+            raise type(first)(f"{first}; then the PIN did not go away, and the phone stays locked") from None
 
 
 def turned_on_again():
@@ -14253,7 +14276,7 @@ def turned_on_again():
     adb("reboot")
     time.sleep(25)
     if not until(started, 240):
-        raise Unseen("the phone was turned off and on again, and did not start")
+        raise NoStart("the phone was turned off and on again, and did not start")
     time.sleep(10)
     adb("root")
     time.sleep(5)
@@ -14312,37 +14335,42 @@ def space_pin():
     first, pages = settings(), []
     there = lambda: find("Cerca") and not find(FIELD)
     start_with({**first, "collections": True})
-    try:
-        with locked_by_pin():
-            turned_on_again()
+    with locked_by_pin(first):
+        turned_on_again()
+        pages.append(ask_for_space())
+        touch("keyevent", "KEYCODE_HOME")
+        if not on_screen(there, 20):
+            unread(f"with {pages[-1]} asking for the PIN, and the Home button touched")
+            raise Wrong(f"with {pages[-1]} asking for the PIN, the Home button did not bring the Home. On the screen: {words()}")
+        time.sleep(6)
+        seen = None
+        if not there():
+            unread(f"with {pages[-1]} asking for the PIN, after the Home button")
+            raise Wrong(f"with {pages[-1]} asking for the PIN, the Home button brought the Home, and then the list opened by itself. On the screen: {words()}")
+        for name in "space-pin-first", "space-pin-again":
             pages.append(ask_for_space())
-            touch("keyevent", "KEYCODE_HOME")
-            if not on_screen(there, 20):
-                raise Wrong(f"with {pages[-1]} asking for the PIN, the Home button did not bring the Home. On the screen: {words()}")
-            time.sleep(6)
+            if not write_pin():
+                raise Unseen(f"the PIN was written for {pages[-1]}, and the space did not open: Android says {space_said()}, and in front there is {front()}")
+            # The caret may take a moment more than the list.
+            shown = on_screen(lambda: find(FIELD), 30)
+            time.sleep(4)
             seen = None
-            if not there():
-                raise Wrong(f"with {pages[-1]} asking for the PIN, the Home button brought the Home, and then the list opened by itself. On the screen: {words()}")
-            for name in "space-pin-first", "space-pin-again":
-                pages.append(ask_for_space())
-                if not write_pin():
-                    raise Unseen(f"the PIN was written for {pages[-1]}, and the space did not open: Android says {space_said()}, and in front there is {front()}")
-                # The caret may take a moment more than the list.
-                shown = on_screen(lambda: find(FIELD), 30)
-                time.sleep(4)
-                seen = None
-                picture(name)
-                if not shown or not find(FIELD):
-                    raise Wrong(f"after the PIN, asked by {pages[-1]}, the list is not there any more. On the screen: {words()}")
-                if letter_heads():
-                    touch("keyevent", "KEYCODE_BACK")
-                    if not on_screen(shelves, 20):
-                        raise Unseen(f"the way back does not bring the collections, after the caret that the keys gave to the list. On the screen: {words()}")
+            picture(name)
+            if not shown or not find(FIELD):
+                unread(f"after the PIN, asked by {pages[-1]}")
+                raise Wrong(f"after the PIN, asked by {pages[-1]}, the list is not there any more. On the screen: {words()}")
+            if letter_heads():
+                touch("keyevent", "KEYCODE_BACK")
+                if not on_screen(shelves, 20):
+                    raise Unseen(f"the way back does not bring the collections, after the caret that the keys gave to the list. On the screen: {words()}")
                 to_the_end()
-                if not space_in_sight():
-                    raise Wrong(f"after the PIN, asked by {pages[-1]}, at the end of the list there is not the space open, with its clock. On the screen: {words()}")
-    finally:
-        start_with(first)
+            # Where the list from A to Z did not come, the space comes in sight by itself a moment after Android tells myGlass
+            # that it is open: it is waited for, or the list could be at its end before the space is open there.
+            elif not on_screen(space_in_sight, 20):
+                to_the_end()
+            if not on_screen(space_in_sight, 10):
+                unread(f"after the PIN, asked by {pages[-1]}, at the end of the list")
+                raise Wrong(f"after the PIN, asked by {pages[-1]}, at the end of the list there is not the space open, with its clock. On the screen: {words()}")
     return (f"The phone just turned on, Android asked with {pages[0]}: the Home button brought the Home, and the PIN the list, with the space open "
             f"at its end; and so it did again, with {pages[-1]}")
 
@@ -14381,15 +14409,13 @@ def space_pin_letters():
         heading = find(SPACE_NAME)
         return heading and find(FIELD) and not shelves() and any(
             box[1] > heading[3] and box[3] - box[1] >= dp(40) and box[3] < 2400 - dp(48) for names, box in screen() if CLOCK[0] in names and len(box) == 4)
-    try:
-        with locked_by_pin():
-            page = asked_elsewhere(ask)
-            shown = on_screen(there, 20)
-            picture("space-pin-letters-opened")
-            if not shown:
-                raise Wrong(f"after the PIN, asked by {page} from the list from A to Z, the list is not there from A to Z with the clock of the space in sight under its name. On the screen: {words()}")
-    finally:
-        start_with(first)
+    with locked_by_pin(first):
+        page = asked_elsewhere(ask)
+        shown = on_screen(there, 20)
+        picture("space-pin-letters-opened")
+        if not shown:
+            unread(f"after the PIN, asked by {page} from the list from A to Z")
+            raise Wrong(f"after the PIN, asked by {page} from the list from A to Z, the list is not there from A to Z with the clock of the space in sight under its name. On the screen: {words()}")
     return f"Asked by {page} from the list from A to Z: after the PIN the list is there, with the space open in sight"
 
 
@@ -14403,15 +14429,13 @@ def space_pin_search():
         look_for("spazio privato", SPACE_ROW)
         tap(SPACE_ROW)
 
-    try:
-        with locked_by_pin():
-            page = asked_elsewhere(ask)
-            shown = on_screen(lambda: views(text="spazio privato") and find(CLOCK[0]) and not find(SPACE_ROW), 20)
-            picture("space-pin-search-opened")
-            if not shown:
-                raise Wrong(f"after the PIN, asked by {page} from the search, the search is not there with its words and the clock of the space. On the screen: {words()}")
-    finally:
-        start_with(first)
+    with locked_by_pin(first):
+        page = asked_elsewhere(ask)
+        shown = on_screen(lambda: views(text="spazio privato") and find(CLOCK[0]) and not find(SPACE_ROW), 20)
+        picture("space-pin-search-opened")
+        if not shown:
+            unread(f"after the PIN, asked by {page} from the search")
+            raise Wrong(f"after the PIN, asked by {page} from the search, the search is not there with its words and the clock of the space. On the screen: {words()}")
     return f"Asked by {page} from the search: after the PIN the search is there, with the clock of the space"
 
 
