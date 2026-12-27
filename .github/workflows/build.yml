@@ -11,6 +11,12 @@ on:
 permissions:
   contents: read
 
+# The Build of a branch that has a newer commit gives way to the Build of that one: with eight teams at work at once those
+# were machines lost. Never on main nor on a release branch, where every commit is built: there each run is a group alone.
+concurrency:
+  group: build-${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')) && github.run_id || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
