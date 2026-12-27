@@ -122,8 +122,9 @@
     impegno, col giorno accanto se non è oggi), giorno (una cella di larghezza: solo oggi, il numero grande quanto ci sta; dove
     il nome sopra lo lascerebbe più piccolo del doppio del nome, o il nome non ci sta, il numero è solo, `named`). Il numero è
     scritto un ventesimo della sua grandezza più a sinistra del resto (`numberX`): così il suo inchiostro sta in linea col nome
-    sopra, come nel disegno. Una riga letta da destra che non ci sta la taglia myGlass, dopo il più lungo inizio che ci sta coi
-    puntini (`Pen.lay`): tagliata da Android, allineata a sinistra o a destra, perdeva la prima lettera (`agenda-long`).
+    sopra, come nel disegno. Una riga che si legge da destra (`readFromTheRight`: la prima lettera che ha un verso) e non ci sta
+    la taglia myGlass, dopo il più lungo inizio che ci sta coi puntini, e niente ne resta nascosto (`Pen.lay`): coi puntini di
+    Compose perdeva la prima lettera, anche impaginata da destra (`agenda-long`).
     Righe di 37 dp ogni 48, la riga di un giorno 26, la linea 3×33 dp a 2 dalla cima della riga. Ci stanno le righe che stanno,
     con mezzo dp di tolleranza (`SPILLS`), e un giorno non è mai l'ultima. Senza lastra lettere, righe e passo sono più grandi di
     215/183, come nelle altre parti: un 4×2 nudo ha posto per tre impegni, o due e un giorno. Le misure dicono le stesse cose a

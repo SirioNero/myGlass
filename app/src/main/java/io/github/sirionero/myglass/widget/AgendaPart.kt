@@ -18,7 +18,6 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -139,32 +138,47 @@ private const val TAIL = 3.6f
 
 /** Writes on a canvas, in dp from the top left corner of the part, as large as it is written there ([letters]). */
 private class Pen(private val scope: DrawScope, private val measurer: TextMeasurer, private val letters: Float) {
-    /** Laid out in as many [lines] as it needs and has, no wider than [wide]; what is left over ends with dots. */
-    fun lay(text: String, large: Float, weight: Int, wide: Float, lines: Int = 1, step: Float = AgendaLayout.LINE): TextLayoutResult = with(scope) {
-        val style = TextStyle(
-            fontFamily = TextFont,
-            fontWeight = FontWeight(weight),
-            fontSize = (large * letters).dp.toSp(),
-            lineHeight = (step * letters).dp.toSp(),
-            // All of it begins on one line, in whatever way it is read.
-            textAlign = TextAlign.Left,
+    /** Laid out in as many [lines] as it needs and has, no wider than [wide]; what is left over ends with dots, or is [overflow]. */
+    private fun laid(text: String, large: Float, weight: Int, wide: Float, lines: Int, step: Float, overflow: TextOverflow): TextLayoutResult = with(scope) {
+        measurer.measure(
+            text,
+            TextStyle(
+                fontFamily = TextFont,
+                fontWeight = FontWeight(weight),
+                fontSize = (large * letters).dp.toSp(),
+                lineHeight = (step * letters).dp.toSp(),
+                // All of it begins on one line, in whatever way it is read.
+                textAlign = TextAlign.Left,
+            ),
+            overflow,
+            softWrap = lines > 1,
+            maxLines = lines,
+            constraints = Constraints(maxWidth = wide.coerceAtLeast(1f).dp.roundToPx()),
         )
-        val room = Constraints(maxWidth = wide.coerceAtLeast(1f).dp.roundToPx())
-        fun laid(what: String, overflow: TextOverflow) = measurer.measure(what, style, overflow, softWrap = lines > 1, maxLines = lines, constraints = room)
-        val cut = laid(text, TextOverflow.Ellipsis)
-        if (lines > 1 || cut.lineCount != 1 || !cut.isLineEllipsized(0) || cut.getParagraphDirection(0) != ResolvedTextDirection.Rtl) return@with cut
-        // A line read from the right that has no room loses its first letter where Android cuts it: so it is cut here, after the
-        // longest beginning that has room with the dots. A title is 160 letters at the most, and this takes eight tries at the most.
+    }
+
+    /** Whether all of it has room on a line no wider than [wide]. */
+    fun fits(text: String, large: Float, weight: Int, wide: Float): Boolean = !laid(text, large, weight, wide, 1, AgendaLayout.LINE, TextOverflow.Visible).didOverflowWidth
+
+    /** Laid out in as many [lines] as it needs and has, no wider than [wide]; what is left over ends with dots. */
+    fun lay(text: String, large: Float, weight: Int, wide: Float, lines: Int = 1, step: Float = AgendaLayout.LINE): TextLayoutResult {
+        if (lines > 1 || !text.readFromTheRight()) return laid(text, large, weight, wide, lines, step, TextOverflow.Ellipsis)
+        // A line read from the right that has no room loses its first letter where Compose and Android cut it, and hides it: so it
+        // is cut here, after the longest beginning that has room with the dots, and nothing of it is hidden. A title is 160 letters
+        // at the most, and this takes eight tries at the most.
+        fun whole(what: String) = laid(what, large, weight, wide, 1, step, TextOverflow.Visible)
+        val all = whole(text)
+        if (!all.didOverflowWidth) return all
         val ends = BreakIterator.getCharacterInstance().apply { setText(text) }
         val at = generateSequence(ends.first()) { ends.next().takeIf { it != BreakIterator.DONE } }.toList()
-        fun upTo(end: Int) = laid(text.substring(0, at[end]).trimEnd() + "\u2026", TextOverflow.Clip)
-        var fits = 0
+        fun upTo(end: Int) = whole(text.substring(0, at[end]).trimEnd() + "\u2026")
+        var kept = 0
         var over = at.size - 1
-        while (over - fits > 1) {
-            val half = (fits + over) / 2
-            if (upTo(half).didOverflowWidth) over = half else fits = half
+        while (over - kept > 1) {
+            val half = (kept + over) / 2
+            if (upTo(half).didOverflowWidth) over = half else kept = half
         }
-        upTo(fits)
+        return upTo(kept)
     }
 
     /** A number of today, in the thin letters of large numbers. */
@@ -196,7 +210,7 @@ internal fun DrawScope.drawAgenda(agenda: Agenda?, today: LocalDate, laid: Agend
         when (layout.form) {
             AgendaLayout.Form.Narrow -> pen.put(pen.lay("$name ${day.dayOfMonth}".uppercase(locale), AgendaLayout.LABEL, 600, layout.wide), 0f, layout.today, inks.label)
             AgendaLayout.Form.Wide -> pen.put(pen.lay(name.uppercase(locale), AgendaLayout.LABEL, 600, (AgendaLayout.COLUMN - AgendaLayout.IN) * l), 0f, layout.today, inks.label)
-            AgendaLayout.Form.Day -> if (layout.named) pen.lay(name.uppercase(locale), AgendaLayout.LABEL, 600, layout.wide).takeUnless { it.isLineEllipsized(0) }?.let { pen.put(it, 0f, layout.today, inks.label) }
+            AgendaLayout.Form.Day -> name.uppercase(locale).let { if (layout.named && pen.fits(it, AgendaLayout.LABEL, 600, layout.wide)) pen.put(pen.lay(it, AgendaLayout.LABEL, 600, layout.wide), 0f, layout.today, inks.label) }
             AgendaLayout.Form.Strip -> Unit
         }
         if (layout.numbered || layout.form == AgendaLayout.Form.Day) pen.put(pen.number("${day.dayOfMonth}", layout.numberSize), layout.numberX, layout.number, inks.ink)
