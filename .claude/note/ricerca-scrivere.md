@@ -38,11 +38,13 @@
 ## Cosa capisce
 
 - Giorni: «oggi», «domani», «dopodomani», «stasera», «stamattina», «stanotte», «domattina», «domani sera», «today», «tonight»,
-  «the day after tomorrow»; i giorni della settimana, anche corti («lun», «sab», «Sat», «Tue»: solo con un numero, un mese, un'ora
-  o una parte del giorno dopo, o «on» prima; «mar» no, è marzo), con «prossimo», «questo», «della prossima settimana», «la
+  «the day after tomorrow», «tmrw», «tonite»; i giorni della settimana, anche corti («lun», «giov», «sab», «Sat», «Tue»: solo con
+  un numero, un mese, un'ora o una parte del giorno dopo, un'ora subito prima, «3pm tue», o «on» prima; «mar» no, è marzo; uno
+  italiano con la maiuscola, dopo l'inizio, è un nome: «cena con Gio alle 20», «dinner with Dom at 8»), con «prossimo», «questo», «della prossima settimana», «la
   settimana prossima», «next», «this», «Monday next week», «the following week», e prima del giorno «la prossima settimana
   martedì», «next week on Tuesday»; «il 12», «the 12th», «12 gennaio», «12 gen», «January 12», «12th of January», «primo maggio», «1° maggio»,
-  «May first», «il primo del mese»; in cifre «12/1», «12/1/2027», «12.1.27», «2027-01-12»; «tra tre giorni», «in a week», «tra un mese».
+  «May first», «il primo del mese», «il giorno 15»; in cifre «12/1», «12/1/2027», «12.1.27», «2027-01-12», e accanto a un'ora
+  «24.02», «24-02», «3.5.» («dentista 24.02 9:30»; da soli sono un prezzo, una versione); «tra tre giorni», «in a week», «tra un mese».
 - Ore: «alle 15», «15:30», «15.30», «ore 15», «h 15», «alle tre», «all'una», «alle 8 e mezza», «alle 7 meno un quarto», «4 e tre
   quarti», «9 e venti», «alle 8 di sera», «3 del pomeriggio», «mezzogiorno», «mezzanotte», «verso le», «intorno alle», «in punto»,
   «3pm», «3 p.m.», «half past three», «quarter to five», «ten past three», «three thirty», «noon», «12 noon», «@ 3pm», «o'clock».

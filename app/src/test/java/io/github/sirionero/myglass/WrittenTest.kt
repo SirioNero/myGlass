@@ -249,6 +249,29 @@ class WrittenTest {
     }
 
     @Test
+    fun `the day beside an hour, as it is written in a hurry`() {
+        assertEquals("visita | 2027-01-15 10:00", writtenLine("visita il giorno 15 alle 10"))
+        assertEquals("visita | 2027-03-15 10:00", writtenLine("visita giorno 15 marzo alle 10"))
+        // A day cut short right after an hour.
+        assertEquals("dentist | 2027-01-19 15:00", writtenLine("dentist 3pm tue"))
+        assertEquals("flight | 2027-01-16 06:40", writtenLine("flight 06:40 sat"))
+        assertEquals("dentista | 2027-01-20 15:00", writtenLine("dentista merc alle 15"))
+        assertEquals("dentista | 2027-01-14 15:00", writtenLine("dentista giov alle 15"))
+        // A day and a month with a dot or a dash, beside an hour only: alone they are a price or a version.
+        assertEquals("dentista | 2027-02-24 09:30", writtenLine("dentista 24.02 9:30"))
+        assertEquals("dentista | 2027-02-24 09:30", writtenLine("dentista alle 9:30 il 24.02"))
+        assertEquals("dentista | 2027-02-24 10:00", writtenLine("dentista 24-02 alle 10"))
+        assertEquals("dentista | 2027-05-03 15:00", writtenLine("dentista 3.5. alle 15"))
+        assertEquals("-", writtenLine("costa 24.02"))
+        assertEquals("dinner | 2027-01-15 20:00", writtenLine("dinner tmrw at 8"))
+        assertEquals("party | 2027-01-14 20:00", writtenLine("party tonite"))
+        // An Italian day cut short with a capital, after the start, is a name.
+        assertEquals("cena con Gio | 2027-01-14 20:00", writtenLine("cena con Gio alle 20"))
+        assertEquals("dinner with Dom | 2027-01-14 20:00", writtenLine("dinner with Dom at 8"))
+        assertEquals("cena | 2027-01-14 20:00", writtenLine("Gio alle 20 cena"))
+    }
+
+    @Test
     fun `a day of the week and one of the month say the same day, or nothing`() {
         assertEquals("dentista | 2027-01-18", writtenLine("dentista lunedì 18"))
         assertEquals("dentista | 2027-01-19 10:00", writtenLine("dentista martedì 19 gennaio alle 10"))
