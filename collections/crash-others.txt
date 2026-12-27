@@ -1,0 +1,30 @@
+--------- beginning of crash
+12-27 18:33:37.858  1985  1985 E AndroidRuntime: FATAL EXCEPTION: main
+12-27 18:33:37.858  1985  1985 E AndroidRuntime: Process: com.android.camera2, PID: 1985
+12-27 18:33:37.858  1985  1985 E AndroidRuntime: java.lang.RuntimeException: Unable to start activity ComponentInfo{com.android.camera2/com.android.camera.CameraActivity}: java.lang.ArrayIndexOutOfBoundsException: length=0; index=0
+12-27 18:33:37.858  1985  1985 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:4048)
+12-27 18:33:37.858  1985  1985 E AndroidRuntime: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:4235)
+12-27 18:33:37.858  1985  1985 E AndroidRuntime: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:112)
+12-27 18:33:37.858  1985  1985 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.executeNonLifecycleItem(TransactionExecutor.java:174)
+12-27 18:33:37.858  1985  1985 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.executeTransactionItems(TransactionExecutor.java:109)
+12-27 18:33:37.858  1985  1985 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:81)
+12-27 18:33:37.858  1985  1985 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2636)
+12-27 18:33:37.858  1985  1985 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:107)
+12-27 18:33:37.858  1985  1985 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:232)
+12-27 18:33:37.858  1985  1985 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:317)
+12-27 18:33:37.858  1985  1985 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8705)
+12-27 18:33:37.858  1985  1985 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-27 18:33:37.858  1985  1985 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:580)
+12-27 18:33:37.858  1985  1985 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:886)
+12-27 18:33:37.858  1985  1985 E AndroidRuntime: Caused by: java.lang.ArrayIndexOutOfBoundsException: length=0; index=0
+12-27 18:33:37.858  1985  1985 E AndroidRuntime: 	at com.android.ex.camera2.portability.AndroidCameraAgentImpl$AndroidCameraDeviceInfo.getCharacteristics(AndroidCameraAgentImpl.java:176)
+12-27 18:33:37.858  1985  1985 E AndroidRuntime: 	at com.android.camera.app.CameraController.getCharacteristics(CameraController.java:112)
+12-27 18:33:37.858  1985  1985 E AndroidRuntime: 	at com.android.camera.CaptureModule.getFacingFromCameraId(CaptureModule.java:1593)
+12-27 18:33:37.858  1985  1985 E AndroidRuntime: 	at com.android.camera.CaptureModule.init(CaptureModule.java:424)
+12-27 18:33:37.858  1985  1985 E AndroidRuntime: 	at com.android.camera.CameraActivity.onCreateTasks(CameraActivity.java:1599)
+12-27 18:33:37.858  1985  1985 E AndroidRuntime: 	at com.android.camera.util.QuickActivity.onCreate(QuickActivity.java:114)
+12-27 18:33:37.858  1985  1985 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:9002)
+12-27 18:33:37.858  1985  1985 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:8980)
+12-27 18:33:37.858  1985  1985 E AndroidRuntime: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-27 18:33:37.858  1985  1985 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:4030)
+12-27 18:33:37.858  1985  1985 E AndroidRuntime: 	... 13 more
