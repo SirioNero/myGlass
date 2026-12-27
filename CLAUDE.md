@@ -47,6 +47,7 @@ quello che è vero adesso, non la storia, che sta in git. In questo file si scri
 | la ricerca | `ricerca.md` | Una lettera risponde nello stesso fotogramma; niente di quello che si vede si sposta sotto il dito |
 | luci, stanze e persone della casa | `ricerca-casa.md` e `docs/SOURCES.md` | Un'azione di casa la fa solo una mano sul suo tasto |
 | SMS e notifiche | `ricerca-messaggi.md` | Niente di quello che c'è scritto va nel log, su disco, in una copia |
+| gli impegni del calendario | `impegni.md` | Spenti non si legge niente, nemmeno all'avvio. Solo `READ_CALENDAR`, mai scritto. Di un impegno niente nel log, su disco, in una copia |
 | app da scaricare | `ricerca-scaricare.md` | L'elenco di F-Droid si rifà prima di ogni versione |
 | risultati del web | `ricerca-web.md` | Il web si chiede solo con un tocco |
 | `.github`, un controllo, una corsa | `prove.md` | Una corsa verde può avere controlli `not seen`: si legge `checks.txt` |

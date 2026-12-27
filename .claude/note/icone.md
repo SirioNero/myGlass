@@ -34,7 +34,12 @@
   - Un disco con l'orlo di un colore solo riempie la forma anche lui (`discOf`, lì accanto; `lay` in `IconArt`): il colore
     va avanti, e la riga e l'ombra che ha attorno no. Uno con l'orlo di tanti colori, come una foto tonda, lo fa solo dove
     la forma è un cerchio. Una figura, un foglio, una pila di fogli (le mancano due angoli opposti), una cornice vuota hanno
-    un contorno loro, e stanno sulla placca.
+    un contorno loro, e stanno sulla placca. Ci sta anche un disco in un anello bianco sottile, al più un ottavo del raggio,
+    attorno a un colore lontano più di 60 livelli (`Disc.ringed`), come il quadrante dell'Orologio dell'emulatore: andando
+    avanti l'anello diventerebbe una tessera bianca, su una Home scura la cosa più chiara. Dove la forma è un cerchio resta
+    un disco. Delle 285 vecchie di F-Droid cambia solo `com.digitalfishfun.openshift`, in meglio in Scuro e in Chiaro; un
+    anello nero (`warpclock`, `quoteunquote`) lascia la tessera nera, che in un tema scuro si confonde con lo sfondo e tiene
+    il disegno grande.
   - Una tessera o un disco di un colore solo che è bianco (`isWhite` in `apps/WhiteTile.kt`, puro, con test) non riempie la
     forma: l'icona è un timbro. Il suo disegno da solo, nei suoi colori e grande com'era sulla tessera (`drawingAlone`; di
     un disco `drawingOff`, senza la riga e l'ombra del suo orlo), sta sulla sua placca chiara in ogni tema (`onPale` in
@@ -66,7 +71,47 @@
     Quello di una tessera vecchia è intero, e basta che non sia più grande di loro (`within`). Nell'emulatore di tutto
     questo si vedono la Galleria, le briciole e il robot di WebView, pieno e col cubo che è un buco: il resto si prova con
     le icone di app vere.
+  - Un'app di un altro profilo, come quello di lavoro, ha il segno di Android dovunque sia la sua icona: Home, dock, cartelle,
+    elenco, raccolte, A–Z, ricerca, menu. Android lo disegna nel quadrato che gli si dà (`getUserBadgedDrawableForDensity`: per
+    il lavoro una valigetta su un disco bianco), dove sta il distintivo di una scorciatoia (`IconShape.badge`, circa 0,3 del
+    lato in basso a destra), e `profiled` in `IconArt` lo mette dentro la forma, che lo taglia, col disegno dell'icona spostato
+    per lui (`marked`) e un filo attorno; su un'icona che è tutta disegno, come AntennaPod, ne copre un angolo, come in ogni
+    Home. `getUserBadgedIcon` lo metteva nell'angolo dell'icona intera: usciva dalle forme
+    tonde e, nell'emulatore, anche dalla squircle. Su un'icona di vetro è fatto come il disegno: bianco, col disegno di Android
+    che è un buco nel disco (`holed` in `apps/ProfileSign.kt`, pura, con test), e un vuoto attorno. Si disegna con l'icona, una
+    volta e lontano dal main thread. Una scorciatoia lì ha già il distintivo della sua app, e il segno no; nemmeno le app
+    dello spazio privato nel loro vetro dell'elenco, anche tenute (`elenco.md`). TalkBack dice il nome col profilo, come lo
+    dice Android (`getUserBadgedLabel`, in `AppEntry.spoken`: «Aegis lavoro»), e delle app del telefono il nome solo.
 - Le forme delle icone sono i valori di `IconShape` (`apps/IconArt.kt`). Il vetro ha un raggio solo per i quattro angoli:
   dove una forma non ne ha uno (`radius` nullo: goccia, esagono) le icone di vetro sono rotonde, e Aspetto lo dice. Chi
   disegna un'icona, o la prepara, anche dentro un widget, la chiede a `Shaped` (`apps/AppIcon.kt`): `Apps` conosce solo
   la prima forma.
+- I pallini delle notifiche (`Settings.dots`, spenti di partenza; la scelta è `ui/DotsChoice.kt`, sotto «Nomi delle app») sono
+  incastonati: all'icona manca un morso in alto a destra, e il pallino ci sta dentro con un filo di vuoto attorno, dove si vede
+  quello che c'è dietro. Misure e posti sono in `apps/Dot.kt` (pura, con `DotTest`): tutto in parti del lato, il centro sulla
+  diagonale 0,029 dentro il contorno (quello del vetro per un'icona di vetro); l'esagono dove l'ha disegnato il direttore
+  artistico, misurato sui sei angoli prima che si arrotondino (0,011 più dentro del contorno vero). Su una cartella tonda il
+  centro sta sul contorno, e con le gocce un po' più fuori (0,139): più dentro il morso taglierebbe la terza iconcina. Il numero
+  è alto 0,265 e cresce solo verso sinistra; oltre 99 «99+».
+  - Si disegna nell'icona, non è un nodo: è il primo dei suoi modificatori (`Modifier.dot`/`dots` in `apps/Dotted.kt`), e il
+    morso si toglie con `clipPath(…, Difference)` da tutto quello che viene dopo, ombra e vetro compresi. Niente shader, niente
+    immagini. I conti sono stati letti solo lì, dove si disegna (`DotCounts`: uno per app o scorciatoia sullo schermo, tenuto
+    finché c'è), così una notifica ridisegna un'icona e non ricompone niente; chi non ha un pallino non taglia niente, e con la
+    scelta spenta non si crea niente. Compare e va in `Motion.STAND`; dove la Home non si vede è già lì.
+  - Ce l'ha solo un'icona il cui posto lo chiede (`dot` di `AppIcon`, `dots` di `FolderIcon`): Home, dock, cartelle, elenco,
+    A–Z, raccolte, il menu tenuto, e le app trovate dalla ricerca, che sono le icone dell'elenco. Mai le righe della ricerca né i
+    disegni dei temi. Nella finestra della scheda Icone di Aspetto (`IconsNow`) la seconda e la quarta icona ne hanno uno che dice
+    com'è il pallino, e non cosa è arrivato: «3» e «12» col numero, come sulla Home (`Modifier.dot` con `shown`, il primo dei
+    modificatori dell'icona). Una scorciatoia conta solo le notifiche col suo id; un sito fissato da un browser niente (`dotOf`). Colore:
+    sulla Home l'accento della Home, almeno 2:1 da quanto è chiaro lo sfondo (`standingOut`); nell'elenco quello del tema; le
+    cifre in `writingOn`. Mai rosso di regola.
+  - TalkBack dice dopo il nome quante notifiche, anche col solo pallino (`dotSaying`, letto dove sono le semantiche; `saysDots`
+    le ridà quando i conti cambiano, senza ricomporre).
+  - Le notifiche sono quelle della ricerca, con lo stesso accesso, e la scelta lo chiede come il resto dell'app (`dotsLine` e
+    `refusedHere` in `ui/DotsLines.kt`, pure, con `DotsLineTest`): senza, sotto «Nessuno» una riga dice prima dove si dà e cosa
+    ne fa myGlass (`dots_allow`); «Pallino» o «Numero» aprono la pagina di Android, e finché manca c'è una riga sola, la frase
+    dei due widget (`playing_refused`), che si tocca tutta da 48 dp (`finger`) e la riapre. Cosa fare se Android ha detto di no
+    da sé (`search_stuck`, con «Apri» per la pagina dell'app) c'è solo dopo un no detto da qui: quella pagina aperta da qui, e
+    lasciata senza l'accesso. Non quando Android se lo riprende, né quando una copia porta «Numero». Con l'accesso, una riga al
+    più dice che Android ha spento i suoi pallini, o che li segue.
+

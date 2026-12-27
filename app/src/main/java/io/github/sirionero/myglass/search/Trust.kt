@@ -28,9 +28,12 @@ internal val knownSources: List<String> get() = KNOWN.map { it.app }
 internal fun trusted(app: String, self: String, own: String?, signs: (by: String) -> Boolean): Signed? =
     (KNOWN.filter { it.app == app } + listOfNotNull(own?.takeIf { self == PUBLISHED }?.let { Signed(app, it) })).firstOrNull { signs(it.by) }
 
-/** What somebody has allowed here with a finger, by who it was then: in a file that goes into no copy and into no backup. */
+/**
+ * What somebody has allowed here with a finger, by who it was then: in a file that goes into no copy and into no backup. The
+ * [house], and the music apps that have the words with a touch ([players]).
+ */
 @Serializable
-internal data class Grants(val house: Signed? = null)
+internal data class Grants(val house: Signed? = null, val players: List<Signed> = emptyList())
 
 /** An app that can give the things of a house, as it is on the phone now: trusted, and with the name that Android gives it. */
 internal data class HouseApp(val signed: Signed, val label: String, val door: String?)

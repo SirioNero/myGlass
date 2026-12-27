@@ -11,12 +11,13 @@ import org.junit.Test
 /** The Home that Android makes again after it has ended myGlass, with a selector of files in front of it for one. */
 class ScreenTest {
     private val editor = Screen.Editor(WidgetSpec(), "a tile")
-    private val every = listOf(Screen.Look, Screen.Gallery, Screen.Pages, Screen.Licenses, Screen.Measures, editor)
+    private val every = listOf(Screen.Welcome, Screen.Look, Screen.Gallery, Screen.Pages, Screen.Licenses, Screen.Measures, editor)
 
     /** With a new screen this doesn't compile until it says whether that one comes back. */
     private fun comesBack(screen: Screen) = when (screen) {
         Screen.Look, Screen.Gallery, Screen.Pages, Screen.Licenses, Screen.Measures -> true
-        is Screen.Editor -> false
+        // It comes back by itself for as long as the settings say so, and not because it was open.
+        Screen.Welcome, is Screen.Editor -> false
     }
 
     /** What there is after myGlass was ended: a Home that has only what Android has kept of the one before. */
@@ -51,16 +52,16 @@ class ScreenTest {
     }
 
     @Test
-    fun `the themes of the first time are the same ones for who came back to them with the Home button`() {
+    fun `the welcome of the first time is the same one for who came back to it with the Home button`() {
         val first = Settings(welcome = true)
         val before = HomeState()
         val page = before.opens(before.over(first))
-        // From other apps, where the file to choose was looked for: the page has stayed, and was not opened again.
+        // From other apps: the page has stayed, and was not opened again.
         repeat(2) { before.home() }
-        assertEquals(Screen.Look, before.over(first))
+        assertEquals(Screen.Welcome, before.over(first))
         val after = ended(before, first)
-        assertEquals(Screen.Look, after.over(first))
-        assertEquals("the button that asked for the file is not the one there is", page, after.opens(after.over(first)))
+        assertEquals(Screen.Welcome, after.over(first))
+        assertEquals("what it was showing is not another one", page, after.opens(after.over(first)))
         // One that is opened from there now is another, and it is the one that comes back.
         before.screen = Screen.Licenses
         val licenses = before.opens(before.over(first))

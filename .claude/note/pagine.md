@@ -39,10 +39,14 @@
     spazio, sullo sfondo la `Card` di sempre. Sopra un titolo ci sono 32 dp; 16 sopra quello del primo gruppo di una
     sezione (`opens`), o il titolo della sezione starebbe a metà tra quello che lo precede e quello che annuncia. Le
     righe di una lista sola stanno in `Rows`, con un `Hairline` tra due: lì si toccano, e ognuna tiene 8 dp sopra e
-    sotto quello che dice.
+    sotto quello che dice. Il tasto di una riga (`Line`) sta alla sua fine; dove le parole accanto a lui avrebbero troppo
+    poco posto va sotto di loro, a 8 dp, a sinistra come loro (`under`), con la regola e la funzione delle righe della casa
+    nella ricerca (`narrowHouse`: uno schermo più stretto di 300 dp per la grandezza dei caratteri). Così le righe della
+    scheda "Su tutto il telefono" (`Step`): coi caratteri al 200% il tasto è sotto, coi caratteri di serie, a 411 e a 360
+    dp, accanto.
   - `Window` è un buco nel piano: lo sfondo nitido di quel punto dello schermo, per vedere com'è sulla Home quello che
-    si sceglie (i campioni delle icone, la lastra sopra i cursori del vetro, un widget nudo). Un'immagine e nessuno shader;
-    non si tocca, e TalkBack non la legge.
+    si sceglie (le icone, i widget nell'accento, il pezzo di Home del vetro, un widget nudo). Un'immagine, quella della Home
+    che c'è già, e nessuno shader; non si tocca, e TalkBack non la legge (niente di quello che ha dentro, nemmeno «Cerca»).
   - Una scelta fatta è neutra: `Chip` e forme sono piene del colore del testo (`Theme.picked`: su una pagina scura di meno,
     o brillerebbe più del tasto da premere; lo guarda `PlaneTest`). L'accento pieno è della cosa
     da fare (`PillButton(main = true)`), una alla volta: nella scheda "Su tutto il telefono" il primo passo non ancora
@@ -50,12 +54,33 @@
   - Quello che si preme, colori compresi (`Swatches`), è disegnato alto 40 dp e si tocca da 48 (`finger`): chi prende i
     tocchi è più grande del disegno, e chi impagina vede solo il disegno, così niente si sposta. Da solo Compose dà a un
     tasto piccolo un tocco vicino solo dove sotto non c'è altro che prende tocchi (letto nei sorgenti).
+  - Il primo dei colori di «Colore in evidenza» può essere «Dalla foto» (`FROM_PHOTO`, `sfondo-e-velo.md`): il colore che la Home
+    prende dalla foto, col segno della foto sopra nel colore che lì si legge; TalkBack lo chiama così e conta gli altri senza di
+    lui. La scheda di un tema non lo cerca: la sua Home ha l'accento del tema anche quando è scelto.
   - Un cursore (`Slider` in `ui/Kit.kt`) è largo quanto le scritte che ha sopra: il binario comincia dove comincia il titolo, e
     il centro del pallino, largo 24 dp, arriva a 12 dai suoi capi, sotto il dito come sotto gli occhi. Al minimo non si accende
     niente, o accanto al pallino resta un punto d'accento. A un capo l'ombra del pallino esce dalla linea della pagina: per
     questo un `Fold` taglia quello che ha dentro solo in alto e in basso.
 - Aspetto (`ui/LookScreen.kt`) sotto i temi: "Su tutto il telefono", poi "Personalizza" con un gruppo per ogni cosa
-  che si cambia (`Block`: il titolo, com'è adesso, le scelte), in fondo "Altro". Quello che si tocca una volta o mai sta
+  che si cambia (`Block`: il titolo, com'è adesso, le scelte), in fondo "Altro". Una scelta si fa guardando, non leggendo
+  (0.8): sopra c'è com'è adesso, e sotto al più una riga di `Small` che dice solo quello che non si vede; frasi lunghe solo
+  dove si decide qualcosa che non si torna indietro (una copia che sostituisce, una pagina che si toglie). Com'è adesso:
+  i temi sono le schede; le icone, una `Window` alta 104 dp con cinque icone dell'utente e i loro nomi quando la Home li ha
+  (`IconsNow` in `ui/IconShapes.kt`, alta uguale coi nomi e senza), e coi pallini, quando sono scelti, sulla seconda e sulla
+  quarta («3» e «12» col numero, `icone.md`); l'elenco delle app, due telefoni disegnati da toccare,
+  «Griglia» e «Raccolte» (`ListChoice`, 96×128, angoli 14, il filo dell'accento su quello in uso come sulle schede dei temi,
+  senza parole dentro); la griglia, la Home in piccolo; l'accento, una `Window` di 80 dp con l'anello della batteria e il
+  giorno come sulla Home (`AccentNow`: due widget scritti lì, senza lastra; l'anello ha l'accento su ogni Home, il nome del
+  giorno solo dove la Home scrive così quello che è nell'accento, `Standing.accented`, che cambia con l'accento provato:
+  un colore si vede su quello che lo prende); il vetro, una `Window` di 128 dp con «Cerca» e
+  il dock con quattro icone dell'utente, piatte sul suo vetro (`GlassNow`): i cursori dicono ai due vetri un altro vetro, e
+  non nasce nessuno shader. Con «Segui il telefono» acceso sotto c'è `Segments` «Di giorno · Di notte»: tutta la pagina si
+  veste del tema di quella metà, che è quello che si sceglie. È uno stato della pagina (`HomeState.half`, letto da
+  `HomeState.dark` in `Root` al posto della modalità del telefono, con test), non un'impostazione: chiusa Aspetto (con
+  «Chiudi», Indietro, il tasto Home, Licenze o Misure) conta subito la modalità del telefono, e `LookScreen` lo dimentica
+  quando se ne va. I due temi scelti hanno accanto al nome un sole e una luna (`Glyph.Sun`, `Glyph.Moon`, 14 dp, linea
+  1,8), che TalkBack dice; la scheda "Su tutto il telefono" confronta la modalità del telefono col tema vero di quella
+  modalità, non con quello che la pagina mostra. Quello che si tocca una volta o mai sta
   in un gruppo chiuso (`Fold`, `ui/Fold.kt`), che accanto al titolo può dire com'è messo ("Come il tema"), o sotto, dove coi
   caratteri grandi non ci stanno tutti e due. La sua freccia è una sola anche in "Dalle tue app" (`FoldArrow`), e quello che
   ha accanto finisce 10 dp prima (`FoldGap`). Il titolo sta a metà di una riga alta 56 dp, e quello che si apre comincia dove
@@ -82,6 +107,24 @@
     Monokai dietro al giorno sbiadivano, e la sua data era verde dove la Home la scrive bianca. Torna con la Home in otto temi
     su nove, a ogni larghezza di una scheda; in Laguna la cresta chiara dell'onda in piccolo si perde, e su certi schermi la data
     è nell'accento dove la Home la scrive nel colore del testo.
+- Il benvenuto (`ui/WelcomeScreen.kt`; le misure e le regole in `ui/Welcome.kt`, pura, con `WelcomeTest`) è la pagina della
+  prima volta, dove prima c'era Aspetto (`attivita.md`). Sta sul piano, senza X: «myGlass», una riga, tre schede, il nome di
+  quella in mezzo, il tasto pieno e «Non ora» quieto. Le schede sono Laguna · Chiaro · Scuro su un telefono chiaro e
+  Chiaro · Scuro · Laguna su uno scuro (`welcomeThemes`), e si apre su quella del tema in uso, che `begun` fa Chiaro su un
+  telefono chiaro. Ognuna è `HomeSketch` della prima Home sotto quel tema, con `stands` da `standing` come la scheda di un
+  tema (`sketchStands`); largo almeno 180 dp, il disegno scrive i nomi e «Cerca» e chiede le icone da 42 dp. Le misure sono
+  di `WelcomeLayout`: la scheda ha la forma dello schermo, non più di 0,66 della sua larghezza e mai meno di 300 dp di
+  altezza; dove non basta la pagina scorre, i tasti restano fermi in basso e sopra di loro c'è la sfumatura di 24 dp. Sopra
+  il titolo ci sono 26 dp e fra la riga e la scheda 24, come nel bozzetto: il titolo sta vicino a quello che presenta. Il
+  tasto è largo quanto la scheda e dice «Usa myGlass come Home», «Usa come Home» dove non ci sta (`pillWide`), «Comincia» se
+  myGlass è già la Home, e allora al posto di «Non ora» c'è il vuoto. Con le lettere più grandi di Android nemmeno «Usa come
+  Home» ci sta in una scheda: allora il tasto è largo quanto le parole, fino ai lati della pagina (`homeButton`), perché un
+  tasto che dice «Usa…» non dice cosa fa. Il tema cambia quando una scheda si posa in mezzo, come lo sceglie Aspetto
+  (`theme`, o `day` e `night` per chi segue il telefono), e la pagina si dissolve nel nuovo in 220 ms: il piano, le scritte e
+  i fili delle schede, letti mentre si disegnano. Aspetto una dissolvenza sua non ce l'ha: il tasto pieno e le barre di
+  Android cambiano subito. I colori del telefono no: il benvenuto ha la sua copia di `HoldColours`. Per TalkBack: il titolo
+  (intestazione), la riga, le tre schede («Chiaro, 2 di 3», `Role.RadioButton`, scelta o no) e i tasti; dentro una scheda
+  niente, e quelle ai lati si scelgono senza sfogliare.
 - I segni (`ui/Glyphs.kt`; quelli della ricerca in `search/Marks.kt`) sono percorsi su un quadrato di 24, di una linea sola
   con le punte e gli angoli tondi. Quanto è spessa si dice in dp e non in parti del segno: 1,6 a ogni grandezza (`LINE`),
   1,8 accanto a una scritta semigrassetto (`BOLD_LINE`). Un segno per ogni cosa: due righe di un menu con lo stesso non ne

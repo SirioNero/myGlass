@@ -35,7 +35,9 @@
   - Ogni parola scritta deve cominciarne una del messaggio o di chi l'ha mandato, senza errori perdonati; le parolette non
     contano; un numero da sei cifre in su vale anche se è un pezzo di quello di chi scrive. La riga dice chi (il nome in
     rubrica, se i contatti sono accesi, o il numero coi suoi spazi), il punto del testo in cui c'è la parola (`pieceOf`), e
-    quando. Le righe sono due, se si è trovato anche altro (`few`).
+    quando. Le righe sono due, se si è trovato anche altro (`few`). Chi non è in rubrica ha il volto di un contatto senza
+    foto (`TintedInitials`): il segno, o le iniziali del nome di chi scrive senza numero, su un colore suo, che viene dal
+    numero com'è per `numberKey` (`Writer.key`), uguale comunque lo scriva un messaggio. Come il numero, non va nel log.
   - Il tasto Vai apre una conversazione solo se quello che è scritto sta tutto nel nome o nel numero di chi c'è: non una
     trovata per una parola del testo, né una riga delle notifiche di cui Android non conosce la conversazione (`byGo`).
   - Lo stesso messaggio, come SMS e come notifica, ha una riga sola, tra gli SMS (`isAlso`: stesse parole, stesso mittente,
@@ -48,9 +50,20 @@
     (quello di WhatsApp il numero, dice una revisione: non verificato qui), e così il pezzo della chiave che sceglie l'app,
     il tag: la chiave resta solo finché "Tra le notifiche" è accesa e Android le porta. Un riassunto di gruppo non è un
     messaggio (`isMessage`).
-  - È collegato finché qualcuno lo vuole (`Use`: adesso solo la ricerca; chi altro ne ha bisogno aggiunge un valore). Spento
-    gli si dice di smettere (`requestUnbind`), e riacceso di tornare: la concessione in Android resta. Finché `search.json`
-    non è letto non si sa, e non si fa niente (`Kept`, pura, con test).
+  - È collegato finché qualcuno lo vuole (`Use`: la ricerca, "Tra le notifiche", e i pallini sulle icone). Spenti tutti e due
+    gli si dice di smettere (`requestUnbind`), e riacceso uno di tornare: la concessione in Android resta. Nessuno lo vuole solo
+    quando l'hanno detto tutti e due: la ricerca quando ha letto `search.json`, i pallini appena `Notices` c'è, dalle
+    impostazioni, che sono lette all'avvio. Prima non si fa niente (`Kept`, pura, con test).
+  - Ognuno tiene solo quello che vuole, e finché lo vuole. I pallini contano (`Tally` in `notices/Tally.kt`, pura, con
+    `DotsCountTest`): per app col profilo e per id di scorciatoia, e di ogni notifica tengono solo un'impronta della chiave
+    (`Prints`: SHA-256 con un sale nuovo a ogni avvio, 8 byte), così come dell'id di una scorciatoia; mai un testo. Coi soli
+    pallini accesi in memoria non c'è nessuna chiave intera (il test lo cerca in tutto quello che `Kept` tiene). Non contano un
+    riassunto di gruppo, una notifica senza titolo né testo (si guarda solo se ci sono), una in corso (né il launcher di serie né
+    noi: e l'ascoltatore non le riceve), una che Android dice senza pallino (`Ranking.canShowBadge`, dove Android mette anche i
+    suoi pallini spenti per tutto il telefono, quelli dell'app o del canale, e Non disturbare). Una conta quanto dice
+    (`Notification.number`), almeno 1, e la somma si ferma a 999. Quando Android cambia quelle impostazioni non porta di nuovo le
+    notifiche: lo dice in `onNotificationRankingUpdate`, e lì si rilegge solo `canShowBadge` di ognuna (`Notices.ranked`).
+    Si conta nello stesso riparo, sulla stessa corsia: chi disegna i pallini legge i conti sul main (`apps/Dotted.kt`).
   - Le notifiche arrivano quando vuole Android: di solito un attimo dopo che il processo è partito, a volte più tardi. Una
     ricerca, e Vai con lei, le aspetta al più due secondi da quando sono state chieste (`COMING`); poi risponde senza. Ma
     «non ci sono ancora» non è «non c'è niente»: `Kept.messagesHere` e `Notices.messages` dicono `null`, e allora quella
@@ -70,12 +83,12 @@
     sia dato per dire quali app suonano, e l'ascoltatore non deve essere collegato (`MediaSessionService` di Android 15, letto; visto
     nell'emulatore anche con la 17). Per questo il widget **non** ha un valore in `Use`: dato l'accesso per lui le notifiche non
     arrivano (`playing-allowed`), e "Tra le notifiche" resta spenta; spenta quella, il widget continua. Chi vuole cosa lo guarda
-    `NoticesTest`. Sotto myGlass la pagina di Android dice tutti e due (`notices_label`).
+    `NoticesTest`. Sotto myGlass la pagina di Android dice tutto, coi pallini (`notices_label`).
     Un permesso dato per una cosa non ne riaccende un'altra che sullo schermo risultava spenta. Di chi aveva acceso "Tra le
     notifiche", e ad Android ha detto di no o ha tolto l'accesso, la scelta resta accesa in `search.json` con l'interruttore spento:
-    prima di chiedere l'accesso per il widget si salva spenta (`Search.noticesForOthers`), o quel sì la riaccenderebbe da solo
-    (`playing-alone`). Chi la rivuole la riaccende, e Android non chiede più niente. Dato dalla pagina di Android aperta a mano,
-    invece, la riaccende, come prima.
+    prima di chiedere l'accesso per il widget, o per i pallini, si salva spenta (`Search.noticesForOthers`), o quel sì la
+    riaccenderebbe da solo (`playing-alone`). Chi la rivuole la riaccende, e Android non chiede più niente. Dato dalla pagina di
+    Android aperta a mano, invece, la riaccende, come prima.
   - Un tocco su una riga delle notifiche apre la conversazione, se Android la conosce; se no quello che aprirebbe la
     notifica: è l'unico `PendingIntent` di un'altra app che myGlass manda (`Notices.open`), e come si chiede cambia con la
     versione di Android (`startMode`); se nemmeno quello, l'app.

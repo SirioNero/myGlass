@@ -44,11 +44,14 @@ internal fun ThingKind.says(how: How): Int {
             // Of what is only seen on is no light: somebody has moved, or there is water.
             ThingKind.Sensor -> R.string.house_on_sensor
             ThingKind.Script, ThingKind.Button -> R.string.house_on_script
+            // A switch is also a plug, which is "she", and nobody can tell which one it is: what is said of it has no gender.
+            ThingKind.Switch -> R.string.house_on_power
             else -> one(R.string.house_on, R.string.house_on_she)
         }
         How.Off -> when (this) {
             ThingKind.Sensor -> R.string.house_off_sensor
             ThingKind.Script, ThingKind.Button -> R.string.house_idle
+            ThingKind.Switch -> R.string.house_off_power
             else -> one(R.string.house_off, R.string.house_off_she)
         }
         How.Open -> one(R.string.house_open, R.string.house_open_she)
@@ -186,6 +189,13 @@ internal fun RoomSays.words(numbers: Numbers, text: (Int) -> String, plural: (In
 
 /** What is between two things that are said on one line. */
 internal const val BETWEEN = " · "
+
+/**
+ * Whether what is said in parts, each as wide as it [wants] with what is between it and the one before, is on one line so
+ * [wide]. Where it is not, and there is room for more lines, each part has one of its own: so none of them is cut, and no line
+ * ends with what was between two of them.
+ */
+internal fun oneLine(wants: List<Int>, wide: Int): Boolean = wants.sum() <= wide
 
 /** What the row of a thing says under its name: [where] it is, if that is known and is not all there is to say, and the [rest]. */
 internal class Line(val where: String?, val rest: String) {

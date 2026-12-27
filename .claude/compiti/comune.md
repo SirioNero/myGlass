@@ -33,6 +33,11 @@ comando che scrive tanto tieni il fondo.
   - Una corsa nuova ferma quella in corso dello stesso ramo: per due insieme servono due rami sullo stesso commit
     (`<ramo>-try`). Si aspetta controllando ogni 30-60 secondi, in sottofondo.
 - Prima della verifica finale unisci `origin/main` nel tuo ramo, con le stesse righe in fondo al messaggio.
+- **Chi ritocca un ramo della 0.8.0 dopo la rilettura** (dal 27 dicembre, 22:05 UTC): i rami sono già tutti insieme in
+  `origin/try/v0.8.0-next`, con l'ultimo giro di correzioni (`feature/last-…`), e qualcuno dei punti che ti hanno dato può
+  esserci già. Per prima cosa unisci quel ramo nel tuo (`git fetch --no-tags origin try/v0.8.0-next && git merge FETCH_HEAD`;
+  dove non si unisce da sé vale quello che c'è lì) e lavora lì sopra: quello che spingi ci torna così com'è. Un punto già
+  fatto si dice, e non si rifà.
 - L'emulatore disegna circa un fotogramma al secondo, con le animazioni delle app spente: fluidità e movimenti NON si
   giudicano lì. Quello che non hai potuto vedere dillo ("non provato").
 - Un controllo che non passa va capito, non allentato. Le foto si GUARDANO con Read, non basta `checks.txt`.

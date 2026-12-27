@@ -16,13 +16,22 @@
   di meno o senza protezione è rosso. L'elenco cambia solo con un commit che dice perché; un permesso in più, o uno di
   quegli accessi, col sì dell'utente. `INTERNET` c'è solo per i risultati del web chiesti con un tocco (decisione
   dell'utente, 26 dicembre 2026), e `apk_guard.py` non lo rifiuta più da sé.
+- **R8** riduce e rinomina solo la release, con le regole di Android e le nostre (`app/proguard-rules.pro`, ognuna col suo
+  perché). Quello che si lancia tiene il nome della sua classe: il log dice il tipo di un errore (`javaClass.simpleName`), e
+  «The copy can't be read: bm1» non lo capiva nessuno (`LogTest`; nella release lo guarda `look-copy`). Quei nomi pesano
+  meno di 9 KB (3.599.532 byte di codice contro i 3.590.592 della 0.7.0, con dentro anche le rifiniture dei menu): sopra i
+  50 si passerebbe a una parola fissa per tipo. Quanto pesa il codice lo dice ogni corsa di `search-download-icon`, al byte.
 - I job della Release sono quattro, ognuno su una macchina sua: `precheck` e `sign` hanno la chiave e non eseguono
   Gradle né leggono cache; `build` esegue Gradle senza secret; `publish` è il solo che scrive nel repository. Un APK
   passa da un job all'altro come artifact di un giorno, con lo SHA-256 come output del job: se non coincidono la corsa
   si ferma.
 - **`[skip ci]` mai sul commit che si tagga**, in nessun punto del messaggio (vale anche per `[ci skip]`, `[no ci]`,
-  `[skip actions]`, `[actions skip]`): GitHub non fa partire la Release e non lo dice. Si rimedia mettendo il tag su
-  un commit senza quella scritta.
+  `[skip actions]`, `[actions skip]`, e per una riga `skip-checks: true` tra quelle in fondo, come `Co-Authored-By:`):
+  GitHub non fa partire la Release e non lo dice. Si rimedia mettendo il tag su un commit senza quella scritta.
+- Una Release fatta dalla pagina di GitHub, come col link di `STATO.md` (`releases/new?tag=…`), è già pubblica quando il
+  workflow ci mette l'APK: va finché le Release immutabili (nelle impostazioni del repository) sono spente. Accese, a una
+  Release pubblicata non si aggiunge più niente, e `publish` si ferma lì: allora si manda solo il tag, e la Release la fa
+  il workflow da sé, da bozza, con l'APK prima di pubblicarla.
 - Firma: la chiave, la stessa di myCar, arriva dai secret `KEYSTORE_BASE64`, `KEYSTORE_STORE_PASSWORD`,
   `KEYSTORE_KEY_ALIAS`, `KEYSTORE_KEY_PASSWORD`; la usa `apksigner` dopo la build, Gradle non la vede.
   `keystore.properties` serve solo a chi compila a casa. Cambiare chiave vuol dire che chi ha già l'app non può più
@@ -31,7 +40,8 @@
   `~/.config/.android`, perché sui runner c'è `XDG_CONFIG_HOME`: ora l'azione `apk` fissa `ANDROID_USER_HOME`. La cache è
   di un ramo o di `main`, e scade dopo 7 giorni senza corse: allora la build nuova non si installa sopra la vecchia.
   Il repository è pubblico: quella chiave è di tutti.
-- Le azioni di GitHub si fissano allo SHA del commit, con la versione in un commento.
+- Le azioni di GitHub si fissano allo SHA del commit, con la versione in un commento. Sono tutte per Node 24 (dal 27 dicembre
+  2026): di una fatta per Node 20 GitHub avvisa in ogni corsa, e la fa girare con Node 24 lo stesso.
 - In `.claude/agents/` ci sono gli agenti (sviluppo, prove, rilascio, revisione, ed estetica, il direttore artistico, che
   guarda le foto e non cambia il codice); il coordinatore si avvia con `claude --agent coordinatore`.
 - Sfondi: `python3 tools/wallpapers/make_wallpapers.py` (serve `skia-python`, che su una macchina senza schermo vuole anche

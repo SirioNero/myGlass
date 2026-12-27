@@ -127,7 +127,7 @@ fun WallpaperCard(settings: Settings, theme: String, change: ((Settings) -> Sett
     if (photo != null) Rows {
         Line(stringResource(R.string.theme_wallpaper)) { Chip(stringResource(R.string.put_back), false) { change { it.unpicked(theme) } } }
         Hairline()
-        SwitchLine(stringResource(R.string.every_theme), stringResource(R.string.every_theme_detail), settings.shared != null) { on -> change { it.share(theme, on) } }
+        SwitchLine(stringResource(R.string.every_theme), null, settings.shared != null) { on -> change { it.share(theme, on) } }
     }
 }
 
@@ -185,6 +185,8 @@ fun WallpaperEditor(settings: Settings, open: Boolean, done: () -> Unit) {
     var lay by remember(id, photo) { mutableStateOf(settings.lay(id)) }
     var held by remember { mutableStateOf(false) }
     var moving by remember { mutableStateOf(false) }
+    // What a finger does here is said until a finger is here: then it is known.
+    var touched by remember { mutableStateOf(false) }
 
     fun keep() = app.store.change { old -> old.changed(id, app.themes(old)) { if (it.photo(id) == photo) it.laid(id, lay) else it } }
 
@@ -201,6 +203,7 @@ fun WallpaperEditor(settings: Settings, open: Boolean, done: () -> Unit) {
                 awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                 try {
                     held = true
+                    touched = true
                     do {
                         val event = awaitPointerEvent(PointerEventPass.Final)
                     } while (event.changes.any { it.pressed })
@@ -304,7 +307,8 @@ fun WallpaperEditor(settings: Settings, open: Boolean, done: () -> Unit) {
                             }.verticalScroll(scroll),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Say(stringResource(R.string.adjust_detail), Type.Small, theme.soft)
+                            // Gone, it makes the card shorter at its top: what is under it, at the bottom of the screen, stays where it is.
+                            if (!touched) Say(stringResource(R.string.adjust_detail), Type.Small, theme.soft)
                             Slider(stringResource(R.string.enlarge), lay.zoom, 1f, Lay.CLOSEST) { zoom ->
                                 val picture = sheet?.size
                                 lay = if (picture == null) lay.copy(zoom = zoom) else lay.moved(picture, screen, screen.center, Offset.Zero, zoom / lay.zoom)
@@ -314,7 +318,7 @@ fun WallpaperEditor(settings: Settings, open: Boolean, done: () -> Unit) {
                             // Of the lock screen only while myGlass's wallpaper is there: asked again when it starts or goes.
                             val given by GlassWallpaper.colours.collectAsState()
                             val locked = remember(given) { Phone.wallpaperPlace(app).let { it == Place.Both || it == Place.Lock } }
-                            Say(stringResource(if (locked) R.string.darken_detail_lock else R.string.darken_detail), Type.Small, theme.soft)
+                            if (locked) Say(stringResource(R.string.darken_detail_lock), Type.Small, theme.soft)
                         }
                         Chip(stringResource(R.string.undo_changes), false, Modifier.alpha(if (lay == Lay()) 0.4f else 1f), Glyph.Undo) { lay = Lay() }
                     }

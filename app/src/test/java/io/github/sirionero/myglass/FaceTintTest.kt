@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.search.Writer
 import io.github.sirionero.myglass.search.colourFor
 import io.github.sirionero.myglass.search.tintOf
 import io.github.sirionero.myglass.theme.contrast
@@ -20,6 +21,14 @@ class FaceTintTest {
         assertEquals("all of them are used", 3, colours.toSet().size)
         assertEquals("a grey theme has its grey", 0xFF3C3C40.toInt(), colourFor("x", listOf(0xFF3C3C40.toInt())))
         assertTrue(isGrey(colourFor("x", emptyList())))
+    }
+
+    @Test
+    fun `who writes without being in the address book has the colour of their number, however a message writes it`() {
+        val palette = listOf(0xFFD63A24.toInt(), 0xFF1F4E8C.toInt(), 0xFF1E7A52.toInt(), 0xFF3C3C40.toInt())
+        val colour = colourFor(Writer("+39 333 123 4567").key, palette)
+        for (same in listOf("3331234567", "+393331234567", "333 123 4567", "0039 333-123-4567")) assertEquals(same, colour, colourFor(Writer(same).key, palette))
+        assertEquals("a bank has the colour of its name", colourFor(Writer("Banca Prova").key, palette), colourFor(Writer(" banca prova").key, palette))
     }
 
     @Test

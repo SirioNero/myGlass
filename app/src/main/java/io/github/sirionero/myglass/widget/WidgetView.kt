@@ -48,6 +48,7 @@ import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextLayoutResult
@@ -104,18 +105,18 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-/** The pane a widget lies on, or null when its parts lie on the wallpaper. */
-fun Base.pane(theme: Theme): Pane? = when (ground) {
+/** The pane a widget lies on, or null when its parts lie on the wallpaper; with corners as [round] as it is where it is ([roundIn]). */
+fun Base.pane(theme: Theme, round: Float = radius): Pane? = when (ground) {
     Ground.None, Ground.Auto -> null
-    Ground.Glass -> Pane.Card.copy(radius = radius.dp, tint = colour?.let(theme::named), cover = clear?.let { 1f - it }, relief = relief)
-    Ground.Colour -> Pane.Card.copy(radius = radius.dp, tint = theme.named(colour ?: "accent"), cover = 1f - (clear ?: 0.08f), relief = relief)
+    Ground.Glass -> Pane.Card.copy(radius = round.dp, tint = colour?.let(theme::named), cover = clear?.let { 1f - it }, relief = relief)
+    Ground.Colour -> Pane.Card.copy(radius = round.dp, tint = theme.named(colour ?: "accent"), cover = 1f - (clear ?: 0.08f), relief = relief)
 }
 
 /** The same where it stands like this on the Home: on the pane that came under it, which is of the glass that [Theme.under] says, or without the glass that was taken away. */
-fun Base.pane(theme: Theme, stand: Stand): Pane? = when {
-    stand.came -> Pane.Card.copy(radius = radius.dp, cover = stand.cover, relief = relief)
+fun Base.pane(theme: Theme, stand: Stand, round: Float = radius): Pane? = when {
+    stand.came -> Pane.Card.copy(radius = round.dp, cover = stand.cover, relief = relief)
     stand.bare -> null
-    else -> pane(theme)
+    else -> pane(theme, round)
 }
 
 /**
@@ -133,8 +134,8 @@ private fun Base.tileOn(theme: Theme, stand: Stand): Color? = when {
 
 /** Draws a widget. Everything is on one canvas, so a widget costs the same with two parts or twenty. */
 @Composable
-fun WidgetView(spec: WidgetSpec, live: Live, modifier: Modifier = Modifier, stand: Stand = Stand(), lifted: Boolean = true) =
-    WidgetView(spec, rememberUpdatedState(live), modifier, stand, lifted)
+fun WidgetView(spec: WidgetSpec, live: Live, modifier: Modifier = Modifier, stand: Stand = Stand(), lifted: Boolean = true, round: Float = spec.base.radius) =
+    WidgetView(spec, rememberUpdatedState(live), modifier, stand, lifted, round = round)
 
 /**
  * The same for one that stays, on the Home: what it shows is read while it is drawn, and a minute that passes composes
@@ -143,10 +144,12 @@ fun WidgetView(spec: WidgetSpec, live: Live, modifier: Modifier = Modifier, stan
  *
  * @param lifted whether its pane casts a shadow, as on the wallpaper
  * @param playing where it shows what plays: only on the Home. Anywhere else a part that does has a song that nobody has played
+ * @param agenda what the calendar has, where it shows the events: only on the Home. Anywhere else there are events that nobody has
+ * @param round how round the corners of its pane are, as it is where it is: whoever knows how wide that is says it ([roundIn])
  */
 @OptIn(ExperimentalAnimationApi::class)
 @Composable
-fun WidgetView(spec: WidgetSpec, live: State<Live>, modifier: Modifier = Modifier, stand: Stand = Stand(), lifted: Boolean = true, playing: Sight? = null) {
+fun WidgetView(spec: WidgetSpec, live: State<Live>, modifier: Modifier = Modifier, stand: Stand = Stand(), lifted: Boolean = true, playing: Sight? = null, agenda: State<Agenda?>? = null, round: Float = spec.base.radius) {
     // Its file names the colours of the theme; what is of another on this Home is said by how it stands there.
     val theme = LocalTheme.current.own
     val painter = rememberPanePainter()
@@ -159,8 +162,12 @@ fun WidgetView(spec: WidgetSpec, live: State<Live>, modifier: Modifier = Modifie
     val plays = spec.parts.any { it.kind == PartKind.Playing }
     if (plays && playing != null) playing.Follow { density -> spec.coverSide(room.value, stand, density) }
     val sight = if (!plays) null else playing ?: rememberSample()
+    val dated = spec.parts.any { it.kind == PartKind.Agenda }
+    val calendar = if (!dated) null else agenda ?: rememberAgendaSample()
+    val context = LocalContext.current
+    val words = if (!dated) null else remember(context, LocalConfiguration.current) { context.agendaWords() }
     updateTransition(stand, label = "stand").Crossfade(measured, tween(Motion.STAND), contentKey = { it.paned(spec.base) }) {
-        Drawn(spec, live, it, lifted, theme, measurer, pictures, shape, painter, sight)
+        Drawn(spec, live, it, lifted, theme, measurer, pictures, shape, painter, sight, calendar, words, round)
     }
 }
 
@@ -184,18 +191,22 @@ private fun Drawn(
     shape: IconShape,
     painter: PanePainter,
     sight: Sight?,
+    calendar: State<Agenda?>?,
+    words: AgendaWords?,
+    round: Float,
 ) {
     val backdrop = LocalBackdrop.current
     val light = LocalLight.current
     val place = remember { Place() }
-    val pane = spec.base.pane(theme, stand)
+    val pane = spec.base.pane(theme, stand, round)
     val inset = spec.base.inset(stand.came).dp
     // Only a pane needs the light, and to know where it is: without any, a widget is not drawn again when these change.
     // On a pane there is none ([tileOn]).
     val panes = !stand.paned(spec.base) && spec.parts.any { it.kind == PartKind.Pane || (it.kind == PartKind.App && theme.look.icons == IconLook.Glass) }
     val glass = theme.under(stand.inked).run { if (lifted) this else copy(shade = 0f) }
-    // One that shows only what plays has nothing to do with the time: a minute that passes doesn't draw it again.
-    val timed = spec.parts.any { it.kind != PartKind.Playing }
+    // One that shows only what plays, or the events, has nothing to do with the minutes: one that passes doesn't draw it again. The
+    // events say themselves when what they show changes.
+    val timed = spec.parts.any { it.kind != PartKind.Playing && it.kind != PartKind.Agenda }
     // The parts are not in the layer of the pane under them, which is drawn again with the light and with a page that turns.
     Box(Modifier.fillMaxSize().onGloballyPositioned { place.told(it, panes) }.then(if (pane != null) Modifier.glass(pane, glass).graphicsLayer { } else Modifier)) {
         Canvas(Modifier.fillMaxSize().padding(inset)) {
@@ -204,11 +215,12 @@ private fun Drawn(
             if (place.shows() || place.live == null) {
                 place.live = if (timed) live.value else Snapshot.withoutReadObservation { live.value }
                 place.playing = sight?.frame()
+                place.agenda = calendar?.value
                 if (panes) place.light = light.value
             }
             val now = place.live ?: return@Canvas
             val origin = place.origin + Offset(inset.toPx(), inset.toPx())
-            drawWidget(spec, stand, now, theme, measurer, pictures, shape, painter, backdrop, place.light, origin, place.playing) { key -> sight?.push(key)?.scale ?: 1f }
+            drawWidget(spec, stand, now, theme, measurer, pictures, shape, painter, backdrop, place.light, origin, place.playing, place.agenda, words) { key -> sight?.push(key)?.scale ?: 1f }
         }
     }
 }
@@ -218,6 +230,7 @@ private fun Drawn(
  * in the colours that it takes there, as it [stand]s.
  *
  * @param playing what plays, where it shows that: without, there is nothing in the place of it
+ * @param agenda what the calendar has, where it shows the events, and the [words] they are written with: without, today alone
  * @param pushed how large each key of that is, under a finger
  */
 internal fun DrawScope.drawWidget(
@@ -233,6 +246,8 @@ internal fun DrawScope.drawWidget(
     light: Offset,
     origin: Offset,
     playing: Frame? = null,
+    agenda: Agenda? = null,
+    words: AgendaWords? = null,
     pushed: (Key) -> Float = { 1f },
 ) {
     val layered by lazy(LazyThreadSafetyMode.NONE) { spec.parts.layered() }
@@ -258,10 +273,19 @@ internal fun DrawScope.drawWidget(
             if (playing != null) drawPlaying(playing, laid, inks, theme, shape, measurer, live.locale, pushed)
             return@forEachIndexed
         }
+        if (part.kind == PartKind.Agenda) {
+            fun colour(name: String, given: Int?) = told(at, name, given).takeOrElse { theme.named(name) }.let { it.copy(alpha = it.alpha * part.alpha) }
+            val ink = colour("ink", given)
+            val behind = spec.agendaBehind(at, stand.paned(spec.base))?.let(stand.colours::getOrNull)
+            val inks = AgendaInks(ink, colour(part.colour, spec.agendaLabel(at)?.let(stand.colours::getOrNull)), spec.base.agendaGround(stand, theme, behind, ink), part.alpha)
+            val laid = spec.base.agenda(part, Size(size.width.toDp().value, size.height.toDp().value), stand, fontScale)
+            if (words != null) drawAgenda(agenda, live.now.toLocalDate(), laid, inks, words, measurer)
+            return@forEachIndexed
+        }
         val told = told(at, part.colour, given)
         // The middle of a dial, with its second hand, and the disc of today in a month are in the accent with nothing in the file that
-        // says so: on a turned Home it is that of the Home, as for the parts whose file names it.
-        val accents = if (theme.veils?.turned == true && stand.ofHome(spec.base) && at !in layered) theme.home else theme
+        // says so: on a turned Home, or on one with the accent of its photo, it is that of the Home, as for the parts whose file names it.
+        val accents = if ((theme.veils?.turned == true || theme.litBy != null) && stand.ofHome(spec.base) && at !in layered) theme.home else theme
         drawPart(part, live, theme, measurer, pictures, shape, painter, backdrop, light, origin, told, tile, icons, accents)
     }
 }
@@ -270,6 +294,7 @@ internal fun DrawScope.drawWidget(
 private class Place {
     var live: Live? = null
     var playing: Frame? = null
+    var agenda: Agenda? = null
     var light = STILL_LIGHT
     var origin = Offset.Zero
         private set
@@ -399,8 +424,8 @@ private fun DrawScope.drawPart(
         }
         PartKind.Dial -> drawDial(square, part, colour, accents, live)
         PartKind.Month -> drawMonth(at, box, part, colour, accents, live, measurer)
-        // It is drawn by who knows what plays: see [drawWidget].
-        PartKind.Playing -> Unit
+        // It is drawn by who knows what plays, or what the calendar has: see [drawWidget].
+        PartKind.Playing, PartKind.Agenda -> Unit
         PartKind.Shape -> drawRoundRect(colour, at, box, CornerRadius(box.minDimension / 2 * part.thick))
         PartKind.Pane -> if (tile != null) {
             drawTile(if (part.colour == "ink") tile else colour, at, box, box.minDimension / 2 * part.thick, theme.look.glass.corner)
@@ -463,7 +488,12 @@ private fun DrawScope.drawCovering(picture: ImageBitmap, at: Offset, box: Size, 
     )
 }
 
-/** Lays a text out as large as its box lets it be. For whoever draws it, and for whoever has to say how large it comes out. */
+/**
+ * Lays a text out as large as its box lets it be. For whoever draws it, and for whoever has to say how large it comes out. In
+ * the pixels of [scope], whatever density the measurer was made in: a small drawing of the Home asks how its widgets stand with
+ * the one of its own, and measured in that of the page every text was as wide as all its box, and over the wallpaper of all of
+ * it a pane came that the Home doesn't have.
+ */
 internal fun TextMeasurer.fit(scope: Density, text: String, part: Part, box: Size): TextLayoutResult = with(scope) {
     val one = part.lines == 1
     val wide = if (one) Constraints() else Constraints(maxWidth = box.width.toInt().coerceAtLeast(1))
@@ -486,6 +516,7 @@ internal fun TextMeasurer.fit(scope: Density, text: String, part: Part, box: Siz
         softWrap = !one,
         maxLines = part.lines,
         constraints = wide,
+        density = scope,
     )
     var px = box.height / part.lines / 1.21f
     var laid = lay(px)

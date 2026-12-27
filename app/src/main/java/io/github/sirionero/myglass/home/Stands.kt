@@ -30,7 +30,10 @@ import io.github.sirionero.myglass.playing.PlayingLayout
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Theme
+import io.github.sirionero.myglass.widget.AgendaLaid
+import io.github.sirionero.myglass.widget.AgendaLayout
 import io.github.sirionero.myglass.widget.Asked
+import io.github.sirionero.myglass.widget.Dated
 import io.github.sirionero.myglass.widget.Ground
 import io.github.sirionero.myglass.widget.Live
 import io.github.sirionero.myglass.widget.PartKind
@@ -40,6 +43,7 @@ import io.github.sirionero.myglass.widget.Spot
 import io.github.sirionero.myglass.widget.Stand
 import io.github.sirionero.myglass.widget.Standing
 import io.github.sirionero.myglass.widget.WidgetSpec
+import io.github.sirionero.myglass.widget.agenda
 import io.github.sirionero.myglass.widget.fit
 import io.github.sirionero.myglass.widget.inset
 import io.github.sirionero.myglass.widget.longest
@@ -81,7 +85,7 @@ internal fun scenery(): Scenery? {
     val backdrop = LocalBackdrop.current ?: return null
     return remember(theme, backdrop) {
         val look = theme.look
-        Scenery(listOf(look.id, look.ink, look.accent, look.turnedAccent ?: 0, look.palette, look.glass.tint, look.glass.cover, theme.onWallpaper, theme.onItsOwn), theme.veils, backdrop)
+        Scenery(listOf(look.id, look.ink, look.accent, look.turnedAccent ?: 0, theme.litBy ?: 0, look.palette, look.glass.tint, look.glass.cover, theme.onWallpaper, theme.onItsOwn), theme.veils, backdrop)
     }
 }
 
@@ -182,7 +186,28 @@ internal suspend fun standing(
                     seen(here.signs, there.signs, 0f),
                 )
             }
-            val marks = spec.marks(written, { theme.named(it).toArgb() }, playing) { at ->
+            // The same for the events, and the colour behind the lines of the calendars: as it is seen there, and under a pane.
+            val agenda = { at: Int ->
+                fun behind(box: Rect, stand: Stand): Pair<AgendaLaid, (Rect?) -> Rect?> = with(density) {
+                    val laid = base.agenda(spec.parts[at], Size(box.width.toDp().value, box.height.toDp().value), stand, fontScale)
+                    laid to { piece -> piece?.translate(laid.at)?.let { Rect(box.left + it.left.dp.toPx(), box.top + it.top.dp.toPx(), box.left + it.right.dp.toPx(), box.top + it.bottom.dp.toPx()) } }
+                }
+                val (bare, onScreen) = behind(box, Stand(bare = true))
+                val (framed, onPane) = behind(inner, if (base.inset(framed = true) > 0f) Stand(came = true) else Stand())
+                val here = bare.layout.grounds()
+                val there = framed.layout.grounds()
+                fun seen(here: Rect?, there: Rect?, body: Float): Seen? {
+                    val sharp = onScreen(here) ?: return null
+                    return Seen(lights(backdrop.seenUnder(sharp), SPECKS), lights(backdrop.softUnder(onPane(there) ?: sharp)), body * bare.layout.letters)
+                }
+                Dated(
+                    seen(here.words, there.words, AgendaLayout.SMALL),
+                    seen(here.label, there.label, AgendaLayout.LABEL),
+                    onScreen(here.lines)?.let { mean(backdrop.seenUnder(it)) },
+                    onPane(there.lines)?.let { mean(backdrop.softUnder(it)) },
+                )
+            }
+            val marks = spec.marks(written, { theme.named(it).toArgb() }, playing, agenda) { at ->
                 val part = spec.parts[at]
                 // As high as its box, where a shorter text may be laid out larger, and no wider than what is written.
                 fun place(box: Rect): Rect {
@@ -209,7 +234,8 @@ internal suspend fun standing(
             val spot = Spot(tile.page, tile.col, tile.row, tile.w, tile.h)
             Asked(tile.id, base, spot, tile.panel, marks, brightness(tint), cover, min(inner.width / box.width, inner.height / box.height))
         }
-        val accent = if (theme.veils?.turned == true) theme.look.turnedAccent?.let(::hexToArgb) else null
+        // The accent that the Home has of its own: the colour of its photo, if so it is chosen, or the one of a turned Home.
+        val accent = theme.litBy?.toArgb() ?: if (theme.veils?.turned == true) theme.look.turnedAccent?.let(::hexToArgb) else null
         stands(asked, theme.onWallpaper.toArgb(), theme.ink.toArgb(), theme.onItsOwn, theme.veils, accent, accents)
     }
 }
@@ -232,6 +258,20 @@ internal fun standIn(box: Rect?, spec: WidgetSpec, live: Live, accents: Boolean,
         val tile = Tile(id = "one", widget = spec, w = spec.w, h = spec.h, panel = panel)
         value = standing(theme, backdrop, density, measurer, live, listOf(tile to box), accents).getValue(tile.id)
     }
+}
+
+/** All these points of the wallpaper together: the colour that they make. */
+private fun mean(points: IntArray): Int {
+    var red = 0L
+    var green = 0L
+    var blue = 0L
+    for (point in points) {
+        red += point shr 16 and 0xFF
+        green += point shr 8 and 0xFF
+        blue += point and 0xFF
+    }
+    val many = points.size.coerceAtLeast(1)
+    return (0xFF shl 24) or ((red / many).toInt() shl 16) or ((green / many).toInt() shl 8) or (blue / many).toInt()
 }
 
 /** The wallpaper as it is seen under a box of the screen, one point every [STEP] pixels each way. */

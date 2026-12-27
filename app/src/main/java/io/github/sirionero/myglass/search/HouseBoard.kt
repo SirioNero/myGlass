@@ -125,7 +125,7 @@ internal fun RoomBoard(searching: Searching, rooms: List<HouseRoom>, typed: Stri
                 },
         ) {
             Say(room.name, Type.Section, lines = 2, modifier = Modifier.clearAndSetSemantics { })
-            if (says.isNotEmpty()) Say(says.joinToString(BETWEEN), Type.Small, theme.soft, Modifier.clearAndSetSemantics { }, lines = 2)
+            if (says.isNotEmpty()) Parts(says, theme.soft)
         }
         Column(Modifier.padding(horizontal = BOARD_SIDE)) {
             val lights = room.bar

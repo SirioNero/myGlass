@@ -100,6 +100,8 @@ class NoticesTest {
         assertEquals(emptyList<String>(), there())
         assertFalse(kept.here.value)
         assertTrue("that nobody does is news too", kept.want(Use.Search, false))
+        assertNull("until the dots have said so too", kept.wanted)
+        assertTrue(kept.want(Use.Dots, false))
         assertEquals(false, kept.wanted)
         kept.all("one", listOf(note("a")))
         assertEquals(emptyList<String>(), there())
@@ -112,11 +114,11 @@ class NoticesTest {
         assertEquals(listOf("a"), there())
     }
 
-    /** The widget of what plays needs what Android gives to whom may read the notifications, and none of these: it is only the search that wants them. */
+    /** The widget of what plays needs what Android gives to whom may read the notifications, and none of these: only the search and the dots want them. */
     @Test
-    fun `allowed for what plays, with the search that doesn't want them, nothing is read`() {
-        assertEquals(listOf(Use.Search), Use.entries)
-        kept.want(Use.Search, false)
+    fun `allowed for what plays, with the search and the dots that don't want them, nothing is read`() {
+        assertEquals(listOf(Use.Search, Use.Dots), Use.entries)
+        for (use in Use.entries) kept.want(use, false)
         // Android brings them as soon as the person has allowed it, and to somebody who tells it to stop.
         kept.begin("one")
         assertEquals(false, kept.wanted)
@@ -134,7 +136,7 @@ class NoticesTest {
 
     /** Somebody had the search look among them, and Android said no, or took them back: its switch is off, and what was chosen is still on. */
     @Test
-    fun `allowed for what plays, the search that was refused them doesn't read them again`() {
+    fun `allowed for what plays or for the dots, the search that was refused them doesn't read them again`() {
         val chosen = Choices(groups = mapOf("Notices" to true, "Sms" to true))
         assertTrue(Group.Notices in chosen)
         val after = chosen.without(Group.Notices)
@@ -146,8 +148,11 @@ class NoticesTest {
         kept.all("one", listOf(note("a")))
         assertEquals(emptyList<String>(), there())
 
-        val asks = File("src/main/java/io/github/sirionero/myglass/playing/Allow.kt").readText()
-        assertTrue("it is off before Android is asked", asks.indexOf(".noticesForOthers()") in 1 until asks.indexOf(" context.opensAccess("))
+        // Whoever asks for something else says so first: the widget of what plays, and the dots of the icons.
+        for (other in listOf("playing/Allow.kt", "ui/DotsChoice.kt")) {
+            val asks = File("src/main/java/io/github/sirionero/myglass/$other").readText()
+            assertTrue("in $other it is off before Android is asked", asks.indexOf(".noticesForOthers()") in 1 until asks.indexOf("context.opensAccess("))
+        }
     }
 
     @Test

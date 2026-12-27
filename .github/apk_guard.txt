@@ -17,6 +17,7 @@ uses-permission android.permission.REQUEST_DELETE_PACKAGES # myGlass: "Uninstall
 uses-permission android.permission.MANAGE_EXTERNAL_STORAGE # myGlass: the search among the files, off until the person turns it on and allows it
 uses-permission android.permission.READ_CONTACTS # myGlass: the search among the contacts, off until the person turns it on and allows it
 uses-permission android.permission.READ_SMS # myGlass: the search among the text messages, off until the person turns it on and allows it. They are read only while somebody looks for something, and never sent anywhere
+uses-permission android.permission.READ_CALENDAR # myGlass: the events, in the search and in their widget, off until the person turns them on and allows it. Only read, while somebody looks for something or the widget shows them, and never written, kept or sent anywhere: WRITE_CALENDAR is not asked. The owner of myGlass said yes on 27 December 2026
 uses-permission android.permission.ACCESS_HIDDEN_PROFILES # myGlass: the private space in the list of the apps, from Android 15. Android gives it only to the default Home, asks nothing, and nothing of that space is kept. The owner of myGlass asked for it
 uses-permission io.github.sirionero.myglass.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION # androidx.core: the one below, which the app gives to itself
 
@@ -26,7 +27,7 @@ permission io.github.sirionero.myglass.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION 
 # What the other apps can reach, and the permission that they need for it.
 activity io.github.sirionero.myglass.MainActivity # myGlass: the Home, which Android opens with the Home button and any launcher from its icon
 service io.github.sirionero.myglass.system.GlassWallpaper permission=android.permission.BIND_WALLPAPER # myGlass: the wallpaper of the phone. Only Android has that permission
-service io.github.sirionero.myglass.notices.Listener exported=false permission=android.permission.BIND_NOTIFICATION_LISTENER_SERVICE # myGlass: the search among the messages that are in the notifications, off until the person turns it on and allows it on Android's page. Only Android can start it. They are read only while somebody looks for something, and never sent anywhere
+service io.github.sirionero.myglass.notices.Listener exported=false permission=android.permission.BIND_NOTIFICATION_LISTENER_SERVICE # myGlass: the search among the messages that are in the notifications, the dots on the icons, and the widget of what plays, each off until the person turns it on and allows it on Android's page. Only Android can start it. For the search they are read only while somebody looks for something; for the dots they are only counted; for the widget none is read; and nothing is ever sent anywhere
 receiver androidx.profileinstaller.ProfileInstallReceiver permission=android.permission.DUMP # androidx.profileinstaller, which comes with Compose: the tools that measure an app write its profile through it. Only Android and adb have that permission, and who gets it from adb
 
 # The other apps that it sees, by what they answer to. An action like * would be nearly all of them, as with the permission
@@ -38,3 +39,4 @@ queries action=android.settings.SYSTEM_UPDATE_SETTINGS # myGlass: a page of Andr
 queries action=android.settings.MANAGE_DEFAULT_APPS_SETTINGS # myGlass: another of those pages
 queries action=android.settings.EMERGENCY_SETTINGS # myGlass: another of those pages
 queries action=io.github.sirionero.myglass.SOURCE # myGlass: an app that has the things of a house, for the search. Any app can say that it does: which one is asked is in Trust.kt, by its signature
+queries action=android.media.browse.MediaBrowserService # myGlass: the music apps that can be searched, for the search inside them, which the person turns on for each of them. Nothing is asked of them before a touch on the name of one under what was typed (search/PlayerLink.kt). The owner of myGlass said yes to androidx.media for this on 24 December 2026; it is no permission

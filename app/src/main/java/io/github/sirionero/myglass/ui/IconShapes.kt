@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -25,7 +26,14 @@ import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.Settings
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.AppIcon
+import io.github.sirionero.myglass.apps.AppWithName
+import io.github.sirionero.myglass.apps.DotPlace
 import io.github.sirionero.myglass.apps.IconShape
+import io.github.sirionero.myglass.apps.Shaped
+import io.github.sirionero.myglass.apps.dot
+import io.github.sirionero.myglass.apps.dotFrom
+import io.github.sirionero.myglass.apps.dotLook
+import io.github.sirionero.myglass.home.LocalLettering
 import io.github.sirionero.myglass.myGlass
 
 /** The outline of a shape [side] pixels wide, with its top left corner [at] a point. */
@@ -94,7 +102,8 @@ fun rememberSomeApps(settings: Settings, count: Int): List<AppEntry> {
 
 /**
  * Some of the user's own apps, drawn as the icons are now: what is chosen for the icons is seen on them at once, and
- * not only on the Home, which is behind this page.
+ * not only on the Home, which is behind this page. With their names under them where the Home has them, and two of them with
+ * a dot where the dots are chosen ([dots]).
  */
 @Composable
 fun IconsNow(settings: Settings) {
@@ -102,17 +111,36 @@ fun IconsNow(settings: Settings) {
     if (some.isEmpty()) return
     // On a plane they would be on a ground that no icon of the Home has: they are on the wallpaper, seen through a window.
     if (LocalUnder.current == Under.Plane) {
-        Window(80.dp) {
+        // As high with the names as without them: turning them on or off moves nothing on the page.
+        Window(104.dp) {
             // Under an old one there is a plate, which a photo that turns the Home changes too.
             OnHome {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    for (app in some) AppIcon(app, 48.dp)
+                val dotted = dots()
+                Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
+                    for ((at, app) in some.withIndex()) {
+                        AppWithName(app, 48.dp, settings.names, Modifier.weight(1f), icon = dotted(at), lettering = LocalLettering.current)
+                    }
                 }
             }
         }
         return
     }
+    val dotted = dots()
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        for (app in some) AppIcon(app, 48.dp)
+        for ((at, app) in some.withIndex()) AppIcon(app, 48.dp, dotted(at))
     }
+}
+
+/** What the dots of [IconsNow] say, by the place of their icon: the second and the fourth have one, whatever has come. */
+private val SHOWN = mapOf(1 to 3, 3 to 12)
+
+/**
+ * The dots of [IconsNow], as the Home has them there, in the theme of where this is: each the first of the modifiers of its icon,
+ * whose bite is cut from all that comes after it. They say how the dots are, and not what has come; none while none are chosen.
+ */
+@Composable
+private fun dots(): (Int) -> Modifier {
+    val look = dotLook(DotPlace.Home)
+    val from = Shaped.shape(LocalContext.current, LocalTheme.current.look.icons).dotFrom()
+    return { at -> SHOWN[at]?.let { Modifier.dot(look, it, from) } ?: Modifier }
 }

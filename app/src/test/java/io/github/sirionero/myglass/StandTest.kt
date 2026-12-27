@@ -9,6 +9,7 @@ import io.github.sirionero.myglass.guest.Panel
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.widget.Asked
 import io.github.sirionero.myglass.widget.Base
+import io.github.sirionero.myglass.widget.Dated
 import io.github.sirionero.myglass.widget.Ground
 import io.github.sirionero.myglass.widget.INSET
 import io.github.sirionero.myglass.widget.Part
@@ -20,6 +21,9 @@ import io.github.sirionero.myglass.widget.Spot
 import io.github.sirionero.myglass.widget.Stand
 import io.github.sirionero.myglass.widget.Standing
 import io.github.sirionero.myglass.widget.WidgetSpec
+import io.github.sirionero.myglass.widget.agenda
+import io.github.sirionero.myglass.widget.agendaBehind
+import io.github.sirionero.myglass.widget.agendaLabel
 import io.github.sirionero.myglass.widget.beds
 import io.github.sirionero.myglass.widget.inset
 import io.github.sirionero.myglass.widget.label
@@ -728,12 +732,50 @@ class StandTest {
         assertEquals(listOf<Int?>(null, navy, named.getValue("accent"), navy), stand.colours)
     }
 
+    /** How the widget of the events stands, with this behind its words and behind today, and these colours behind its lines. */
+    private fun dates(words: Seen?, label: Seen?, behind: Int? = shade, soft: Int? = mist, colour: String = "accent"): Stand {
+        val spec = WidgetSpec(base = Base(ground = Ground.Auto), parts = listOf(Part(PartKind.Agenda, 0f, 0f, 1f, 1f, colour = colour)))
+        val marks = spec.marks({ 1f }, named::getValue, agenda = { Dated(words, label, behind, soft) }) { Seen(dark, body = 15f) }
+        assertEquals("one for each part, and three more", spec.parts.size + 3, marks.size)
+        return stands(listOf(Asked("one", spec.base, Spot(0, 0, 0, 4, 2), Panel.Auto, marks, tint = 1f, cover = 0.92f)), ON_DARK, navy, drawn = true).getValue("one")
+    }
+
+    private val shade = hexToArgb("#203040")!!
+    private val mist = hexToArgb("#8090A0")!!
+
+    @Test
+    fun `the events are in the colour of the text, today in that of its part, and their lines are told what is behind them`() {
+        fun seen(under: ClosedFloatingPointRange<Float>) = Seen(under, body = 13.5f)
+        val spec = WidgetSpec(parts = listOf(said(), Part(PartKind.Agenda, 0f, 0f, 1f, 1f), Part(PartKind.Playing, 0f, 0f, 1f, 1f), Part(PartKind.Agenda, 0f, 0f, 1f, 1f)))
+        assertEquals("after the parts and what plays, three for each", listOf<Int?>(null, 6, null, 9), spec.parts.indices.map(spec::agendaLabel))
+        assertEquals(listOf(1, 3), spec.agenda())
+        assertEquals(listOf(7, 8), listOf(spec.agendaBehind(1, paned = false), spec.agendaBehind(1, paned = true)))
+        assertNull(spec.agendaBehind(0, paned = false))
+
+        // Over a dark wallpaper all of it is read, and what is behind the lines comes back as it was told, there and under a pane.
+        val read = dates(seen(dark), seen(dark))
+        assertFalse(read.came)
+        assertEquals(ON_DARK, read.colours[0])
+        assertEquals(listOf<Int?>(shade, mist), read.colours.drop(2))
+        // Where the accent isn't read today is in the colour of the text, as in any other widget.
+        val pale = dates(seen(this.pale), seen(this.pale), colour = "#FFFFFF")
+        assertEquals(pale.colours[0], pale.colours[1])
+        // Over a wallpaper where its words or today aren't read it has a pane.
+        assertTrue(dates(seen(busy), seen(dark)).came)
+        assertTrue(dates(seen(dark), seen(busy)).came)
+        // The colours behind the lines are nothing to read: the lines stand out from them by themselves.
+        assertFalse(dates(seen(dark), seen(dark), hexToArgb("#FFFFFF"), hexToArgb("#000000")).came)
+        assertFalse("nothing is known of them yet", dates(seen(dark), seen(dark), null, null).came)
+        assertFalse("what it has no room for asks for nothing", dates(null, null).came)
+    }
+
     @Test
     fun `every kind of part there is says what it is to who reads it`() {
         for (kind in PartKind.entries) assertTrue("$kind", kind.mark != Mark.Kind.Unknown)
         assertEquals(Mark.Kind.Writing, PartKind.Text.mark)
         assertEquals(Mark.Kind.Writing, PartKind.Month.mark)
         assertEquals(Mark.Kind.Writing, PartKind.Playing.mark)
+        assertEquals(Mark.Kind.Writing, PartKind.Agenda.mark)
         for (kind in listOf(PartKind.Ring, PartKind.Bar, PartKind.Dial, PartKind.Shape)) assertEquals(Mark.Kind.Sign, kind.mark)
         for (kind in listOf(PartKind.App, PartKind.Photo, PartKind.Pane)) assertEquals(Mark.Kind.Aside, kind.mark)
     }

@@ -51,7 +51,8 @@ android {
             signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            // Ours keeps the names of what goes from an app to another inside a Parcel, and of what is thrown: see proguard-rules.pro.
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
         debug {
             // Its own package, so that it installs beside a release.
@@ -93,6 +94,7 @@ tasks.withType<Test>().configureEach {
     inputs.dir("src/main/assets").withPropertyName("assets").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.file("../LICENSE").withPropertyName("license").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.dir("../licenses").withPropertyName("licenses").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.file("proguard-rules.pro").withPropertyName("rules").withPathSensitivity(PathSensitivity.RELATIVE)
     // In the log of a build: those that ran, one by one, or none of them if they came from the cache.
     testLogging.events("passed", "skipped", "failed")
 }
@@ -106,5 +108,6 @@ dependencies {
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.compose.animation)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.androidx.media)
     testImplementation(libs.junit)
 }

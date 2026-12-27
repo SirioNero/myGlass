@@ -324,6 +324,7 @@ private fun newPart(kind: PartKind): Part = when (kind) {
     PartKind.Shape -> Part(kind, x = 0.30f, y = 0.30f, w = 0.40f, h = 0.40f, colour = "accent", thick = 1f)
     PartKind.Pane -> Part(kind, x = 0.20f, y = 0.30f, w = 0.60f, h = 0.40f, thick = 0.6f)
     PartKind.Playing -> Part(kind, x = 0f, y = 0f, w = 1f, h = 1f, colour = "accent")
+    PartKind.Agenda -> Part(kind, x = 0f, y = 0f, w = 1f, h = 1f, colour = "accent")
 }
 
 /** The widget at the size it has on the Home, or as large as there is room for. */
@@ -362,7 +363,7 @@ private fun Stage(
         .value.takeIf { asks } ?: Stand()
     // The part that is chosen is in the colour that is being chosen for it, read or not.
     val own = spec.parts.getOrNull(chosen)?.colour != "ink"
-    val inIt = spec.label(chosen) ?: chosen
+    val inIt = spec.label(chosen) ?: spec.agendaLabel(chosen) ?: chosen
     val shown = said.copy(colours = said.colours.mapIndexed { at, colour -> colour.takeUnless { own && at == inIt } })
     val inset = spec.base.inset(shown.came).dp * scale
     // The line around that part is seen on what is behind it: the wallpaper where the widget is, or the pane that it has.
@@ -434,7 +435,7 @@ private fun Stage(
         WidgetView(spec, live, Modifier.requiredSize(w, h).graphicsLayer {
             scaleX = scale
             scaleY = scale
-        }, shown)
+        }, shown, round = spec.base.roundIn(w.value))
         Canvas(Modifier.fillMaxSize()) {
             val border = with(density) { (around + inset).toPx() }
             val across = size.width - border * 2
@@ -477,6 +478,7 @@ private fun AddCard(add: (PartKind) -> Unit) = Block(stringResource(R.string.add
             PartKind.Shape to R.string.part_shape,
             PartKind.Pane to R.string.part_pane,
             PartKind.Playing to R.string.playing,
+            PartKind.Agenda to R.string.agenda,
         )) Chip(stringResource(name), false, glyph = Glyph.Plus) { add(kind) }
     }
     Say(stringResource(R.string.editor_hint), Type.Small, LocalTheme.current.soft)
@@ -572,7 +574,7 @@ private fun PartCard(
             PillButton(app?.label ?: stringResource(R.string.choose_app), glyph = Glyph.Search) { pickApp(Picking.Part) }
         }
         PartKind.Photo -> PillButton(stringResource(R.string.choose_photo), glyph = Glyph.Photo, onClick = pickPhoto)
-        PartKind.Month, PartKind.Shape, PartKind.Pane, PartKind.Playing -> Unit
+        PartKind.Month, PartKind.Shape, PartKind.Pane, PartKind.Playing, PartKind.Agenda -> Unit
     }
     if (part.kind != PartKind.App && part.kind != PartKind.Photo) {
         Question(stringResource(R.string.colour)) {
@@ -590,8 +592,8 @@ private fun PartCard(
         else -> Unit
     }
     Slider(stringResource(R.string.opacity), part.alpha) { v -> edit("alpha") { it.copy(alpha = v) } }
-    // What a touch does there is what its keys say, and beside them it opens the app.
-    if (part.kind == PartKind.Playing) return@Block
+    // What a touch does there is what its keys say, and beside them it opens the app. On the events it opens one, or the calendar.
+    if (part.kind == PartKind.Playing || part.kind == PartKind.Agenda) return@Block
 
     Question(stringResource(R.string.on_tap)) {
         val link = part.tap.startsWith("url:")
@@ -647,6 +649,7 @@ private fun nameOf(kind: PartKind): Int = when (kind) {
     PartKind.Shape -> R.string.part_shape
     PartKind.Pane -> R.string.part_pane
     PartKind.Playing -> R.string.playing
+    PartKind.Agenda -> R.string.agenda
 }
 
 private fun placeholderName(one: String): Int = when (one.substringBefore(':')) {

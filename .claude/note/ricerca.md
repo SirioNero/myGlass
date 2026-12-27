@@ -1,11 +1,12 @@
 # La ricerca
 
 - Ricerca (`search/`; la pagina "Ricerca", dal segno in fondo al campo e da Aspetto, è `ui/SearchScreen.kt`): un campo
-  solo trova app, azioni dentro le app, conversazioni, pagine delle Impostazioni, conti e misure, contatti, le cose di casa,
-  musica, file, app da scaricare, e per il resto apre web e negozi; con un tocco anche i primi risultati del web. Quello che
-  si scrive non va nel log, non si salva, alla tastiera si chiede di non impararlo, ed esce dal telefono solo aprendo un
-  risultato in un'altra app, con un tocco o col tasto Vai, o toccando «Mostra risultati dal web», che lo manda a
-  Wikipedia.
+  solo trova app, azioni dentro le app, conversazioni, pagine delle Impostazioni, conti e misure, contatti, impegni del
+  calendario (`impegni.md`), le cose di casa, musica, file, app da scaricare, e per il resto apre web e negozi; con un
+  tocco anche i primi risultati del web, e quello che hanno le app di musica. Quello che si scrive non va nel log, non si
+  salva, alla tastiera si chiede di non impararlo, ed esce da myGlass solo aprendo un risultato in un'altra app, con un tocco
+  o col tasto Vai, toccando un'app di musica sotto «Cerca … in», che lo riceve, o toccando «Mostra risultati dal web», che lo
+  manda a Wikipedia.
 
 - Ci si arriva in due modi, e sono due schermate (`home/Library.kt`). Toccando "Cerca", o tirando giù la Home, è in
   focus (`Sheet.focus`): il campo col cursore e la tastiera, "Più usate" (quelle che ci sono, al più una riga), e
@@ -63,7 +64,8 @@
   qualcosa di suo (`few` in `Groups.kt`, con test): quello che uno ha viene prima di quello che potrebbe installare. Il
   negozio in cui si aprono è in fondo alla riga del loro titolo. Il web ha il titolo solo dove non è il primo sul vetro: lì
   la sua riga dice già dove cerca, ma sotto le righe di un gruppo sembrava una di loro (sotto "Impostazioni di Android"
-  un'altra pagina, sotto "Mostra altri" un'app da scaricare).
+  un'altra pagina, sotto "Mostra altri" un'app da scaricare). Quando ha il titolo le proposte che vengono dopo di lui («Cerca
+  anche nei contatti»…) ne stanno lontane quanto un gruppo, 20 dp e non 12, o sembrerebbero anche loro del web.
 - I segni all'inizio delle righe sono nel colore del testo e di nessun altro, e così la lettera di un'app da scaricare,
   senza un segno sopra: che si scarica lo dice già il nome del gruppo. Una pagina delle Impostazioni ha l'icona di quell'app
   (`Search.settings`), e un ingranaggio nostro dove non c'è: i due cursori sono il segno in fondo al campo.
@@ -73,12 +75,22 @@
   scatola. Vale per ogni riga accesa, anche quella tenuta dal suo menu (`Searching.lights`). Lì la scritta piccola ha
   l'86% dell'inchiostro, e tutto quanto su un velo, dove con l'86% starebbe a 4,1:1 (`Theme.softMarked`,
   con test).
+- Le parole di quello che una riga fa non si tagliano mai, nemmeno coi caratteri più grandi: la riga cresce
+  (`Found.saysWhatItDoes`, con test). Sono le azioni delle app e quelle di myGlass: cercare quello che si è scritto sul
+  web, in un negozio o con Wikipedia, chiamare un numero, copiare un conto, aprire lo spazio privato. Al 200% «Cerca “monte
+  bianco” sul …» e «Scegli un mot…» non dicevano niente. I nomi, di persone, file e pagine, si tagliano su una riga, quelli
+  di una casa su due.
 - Campo e riquadro sono lo stesso vetro, quello su cui si legge (`readable`): del tema, o il velo della Home. Sono
   larghi quanto il dock (`FIELD_SIDE`), e quello che hanno dentro comincia dove cominciano le icone. Dentro non c'è altro
-  vetro: l'icona di un'app, nella riga di una sua azione, lì è piatta. Quello che sta su una tessera (i segni, le iniziali,
-  i tasti di una riga) ce l'ha del grigio del tema, `Theme.hint`.
-- Il menu di un contatto, di un file o di un'app da scaricare comincia dove comincia il riquadro, e la riga tenuta resta
-  accesa finché il menu c'è (`Searching.holds`).
+  vetro: l'icona di un'app, nella riga di una sua azione, lì è piatta. Quello che sta su una tessera (i segni, i tasti di
+  una riga, i nomi di «Cerca … in:», che sotto il dito hanno l'inchiostro al 14%) ce l'ha del grigio del tema,
+  `Theme.hint`; le iniziali di chi non ha una foto, persona o conversazione, un colore suo (`FaceTint.kt`).
+- Il menu di un contatto, di un file o di un'app da scaricare comincia dove comincia la riga tenuta, e non è più largo di
+  lei. La riga resta accesa finché il menu c'è (`Searching.holds`), e si vede: la lastra ha un buco grande quanto lei, con i
+  suoi angoli tondi (`MenuCard` con `round`), come il widget della Home. È lei, e non una copia come quella che di un'app
+  sale sopra la lastra: niente immagine nuova. Il buco sta dove la riga era quando il dito l'ha tenuta (`Searching.Held.at`):
+  un risultato arrivato dopo che la spostasse lascerebbe lì quello che le è venuto sotto (`search-files` guarda che la riga
+  si veda, nitida, e che il menu non le stia sopra).
 - In fondo al campo (`signs` di `Field`) c'è un segno alla volta: a campo vuoto quello che apre la pagina "Ricerca", e
   appena c'è scritto qualcosa, nello stesso posto, una X che lo cancella: cursore e tastiera restano, o tornano. La X non
   chiude. Chi cambia dove cercare da quel segno riscrive quello che cercava. Dove coi caratteri grandi "Cerca app e altro"
@@ -102,7 +114,7 @@
   quello di un altro dito mentre il primo ha in mano la ricerca, che con la X le toglierebbe quello che sta scorrendo e la
   lascerebbe a metà strada.
 - Una lettera ha due tempi. `Search.now` risponde nello stesso fotogramma: conti, app, azioni, conversazioni, pagine.
-  `Search.slow` (contatti, musica, file, app da scaricare) lavora su altri thread e si ferma alla lettera dopo: chi
+  `Search.slow` (contatti, impegni, musica, file, app da scaricare) lavora su altri thread e si ferma alla lettera dopo: chi
   risponde entro 150 ms, o entro mezzo secondo dove un elenco è ancora da leggere (la prima ricerca, quella dopo un minuto
   di riposo, una fonte appena accesa: `Search.hasRead`), sta al suo posto, nell'ordine di `Group`; chi tarda va in fondo a
   tutto, anche sotto le proposte, nell'ordine in cui arriva (`gather`, `Answers` e `pieces` in `Groups.kt`). Niente di
@@ -118,12 +130,29 @@
   tastiera e basta, e non apre quella che ha sotto, che nessuno ha chiesto. Così una cosa di casa che la sua app non mostra;
   e non ne comanda nessuna. Una riga di un tipo nuovo lo deve dire in `Found.byGo`, che è un `when` senza `else`.
   `SearchSpeedTest` guarda quanto ci mette una lettera.
+- Una riga vale un tocco solo mezzo secondo dopo che è arrivata dov'è tra le altre, come un tasto di casa (`Arrivals` in
+  `Press.kt`, con `LateRowTest`; la guarda `Touched`): chi tarda va in fondo, ma può arrivare dove andava un dito, e le
+  notifiche anche secondi dopo. Conta quando il dito è sceso; chi si fa leggere lo schermo o usa una tastiera tocca adesso.
+  Il posto è quello nell'ordine delle righe, non sullo schermo: una riga che scorre col dito non si è spostata, una che
+  qualcosa arrivato ha spinto più giù sì. «Mostra altri» conta come una riga, e quello che mostra arriva al suo posto. Una
+  riga che se ne va e torna, o che c'era prima che la ricerca si chiudesse, è nuova. Le righe vengono tutte dall'elenco di
+  `SearchResults` (`pane`), che le conta: una che `Touched` disegnasse da un'altra parte non si aprirebbe mai. Conta anche quello
+  che sta tra loro e può crescere o andarsene (`arrivals` in `Groups.kt`, dove un pezzo di un tipo nuovo deve dire le sue righe,
+  o sposta quelle sotto di lui senza che si sappia): le proposte, la riga «Cerca … in:» coi suoi nomi, e
+  quello che un'app di musica ha detto, con le sue canzoni, che arrivano sopra quello che è venuto dopo di lei. Gli impegni, che
+  hanno un fondo loro (`EventGround`), chiedono allo stesso modo (`seesDown` e `cameFor`, accanto a `Touched`). I tasti in
+  fondo a una riga (scrivere o chiamare un contatto, la freccia di una persona) non hanno questa regola; quelli della casa
+  la loro.
 - Quello che c'è da sapere di una fonte sta in un punto solo, `Search.source` (un `when` senza `else`): chi la deve
   permettere e come glielo si chiede (`Asking`: nessuno, una domanda o una pagina di Android, un'altra app), cosa tiene
   in memoria (`Memory`: quando si rilegge, quando si butta) e se adesso è permessa. Per farne una: un valore di `Group`, al suo
   posto tra i risultati; la riga in `Search.source`; dove trova, in `now` o in `slow`; la sua riga (`Found`, con `byGo`,
-  `Searching.run`, `FoundRow` in `Results.kt`); il titolo e l'interruttore (`ui/SearchScreen.kt`), con quello che trova. Del
-  permesso lì non si scrive: finché manca lo dice `Sources.asks`, nella pagina e nelle proposte in fondo ai risultati.
+  `Searching.run`, `FoundRow` in `Results.kt`); il titolo e l'interruttore (`ui/SearchScreen.kt`), con quello che trova in una
+  riga, a 411 dp coi caratteri normali (la pagina è un elenco, non un modulo da firmare; la musica ne ha due, e la sua frase la
+  legge `music-files`). Che myGlass legge e basta lì non si dice: lo dice una volta sola l'ultima frase della pagina
+  (`search_private`), di messaggi e impegni insieme, che non vanno a nessuno «se non lo chiedi tu» (il luogo di un impegno,
+  con un dito sulla sua freccia, va alla mappa: `impegni.md`). Del permesso lì non si scrive: finché manca lo dice
+  `Sources.asks`, nella pagina e nelle proposte in fondo ai risultati.
   Senza che nessuno l'abbia scritto sono accese solo quelle di una lista chiusa (`FROM_THE_START` in `Choices.kt`), che
   non chiedono niente a nessuno, e due che vanno con un'altra finché non le si tocca: la musica coi file, e le
   conversazioni con "Dentro le app", dove stavano fino alla 0.5.0. Una che manca in `search.json`, o che questa versione non
@@ -154,7 +183,62 @@
   chiede (`pictureBy` in `apps/Pin.kt`): Android la leggerebbe intera qui dentro, 576 MB per una di 12.000 × 12.000 punti
   (visto nell'emulatore), e la sua app saprebbe che la sua riga è sullo schermo mentre qualcuno scrive. Signal, Telegram e
   Messaggi non fanno così (letto nei loro sorgenti). Al suo posto ci sono le iniziali, solo di parole che cominciano con
-  una lettera (`initials` in `Names.kt`): chi si chiama come un numero di telefono ha un segno.
+  una lettera (`initials` in `Names.kt`): chi si chiama come un numero di telefono ha un segno. Sono disegnate come quelle di
+  un contatto, su un colore suo (`TintedInitials`, `FaceTint.kt`), e così il segno: la chiave è l'app con l'id della
+  scorciatoia, che restano se il nome cambia.
+- Dentro le app di musica (`MusicApps.kt`, `PlayerLink.kt`, `PlayerCovers.kt`, `PlayerBlock.kt`; le regole in `Players.kt`,
+  pura, con test): sono quelle che per Android hanno il servizio `android.media.browse.MediaBrowserService`, aperto a tutti,
+  firmate da un certificato solo e che si possono aprire, con la schermata che cerca l'elenco delle app (`offered`): Android
+  ha servizi suoi che nessuno chiama app di musica, come quello del Bluetooth, senza icona. Una accesa che non si apre più è
+  come una tolta dal telefono (`keptPlayers`). Nessun pacchetto è speciale. È l'unica azione di `<queries>` (`.github/apk_guard.txt`),
+  e la libreria è `androidx.media`, quella con `MediaBrowserCompat.search`: niente media3. Finché nessuno tocca, a quelle app
+  non arriva niente e non ci si collega: `look()`, in `warm` e nella pagina, chiede solo ad Android.
+  - La pagina "Ricerca" ha "Dentro le app di musica" solo se ce n'è una, dopo quello che si sceglie delle fonti accese sopra
+    (lo store, il motore di ricerca: chi ha appena acceso il web lo trova subito sotto), come nei risultati vengono dopo tutto
+    il resto; poi "Più usate" e la frase sulla riservatezza. Sotto il titolo una frase sola dice cosa riceve un'app toccata
+    nella ricerca, e a chi può mandarlo; poi ogni app è una riga, il nome e l'interruttore, spenta finché un dito non la accende,
+    e sotto il nome solo quello che è suo («Non si lascia cercare», «Era accesa nella copia: riaccendila qui»): la stessa frase
+    di quattro righe sotto ogni app, tre volte, era un modulo da firmare. Chi si fa leggere lo schermo sente con ogni
+    interruttore cosa riceve quell'app, col suo nome (`heard` di `SwitchLine`). La scelta è in `search.json` e va nelle copie;
+    la concessione, col certificato, è in `no_backup/granted.json` con quella della casa (`Grants`: un file solo, che `Keeper` e
+    `MusicApps` cambiano ognuno nella sua parte). Da una copia torna spenta, e la pagina dice che era accesa; se l'app non c'è
+    più o ha un'altra firma non resta niente (`keptPlayers`).
+  - La riga «Cerca “…” in:» è una sola, dopo le proposte, coi nomi delle app accese, e c'è solo per parole che possono essere
+    un titolo (`sendable`): tre lettere, 40 segni e cinque parole al più, e niente conti, numeri di telefono, mail, indirizzi,
+    numeri di più di sei cifre o codici di lettere e cifre. Vai non la tocca. Un nome conta un tocco solo se è fermo da un
+    momento, come la riga del web (`Knock`).
+  - Finché nessuna è accesa, chi cerca una canzone lo sa dalle proposte: per ultima «Cerca anche nelle app di musica», sotto
+    «Le scegli nella pagina Ricerca», col segno della nota. C'è solo se un'app si lascia cercare (non ha detto di no:
+    `mayOfferPlayers` in `Players.kt`), se le parole possono andare a un'app (`sendable`), e se le altre proposte le lasciano
+    posto: due al più, e non lo toglie a nessuna (`playersOffered` in `Groups.kt`, con test). Il tocco apre la pagina con
+    "Dentro le app di musica" in vista (`Searching.show(players = true)`): a nessuna app arriva niente, e la scelta resta a un
+    dito, lì. La X non la propone più: tra i posti da non proporre (`Choices.quiet`) c'è `Players`, che non è il nome di
+    nessun gruppo.
+  - Il tocco apre un collegamento su un thread suo, con un `Looper` suo: lì `androidx.media` legge quello che l'app manda, e
+    con quella di una ricerca non si ripara da niente (una classe che non conosce, una lista d'altro). Un'eccezione finisce
+    il collegamento, mai la Home. 2 secondi per entrare e 3 per rispondere, poi si lascia l'app; nei `rootHints`
+    `EXCLUDE_CAPABILITIES`, scritta col suo testo, perché Android 17 non le presti quello che può fare chi è in primo piano.
+    Al più 12 canzoni, solo quelle che si suonano, come testo (`told`); mai `extras` né `iconBitmap`. Quello che dice va in
+    fondo a tutto, nell'ordine in cui arriva, e lì resta (`arrived`, anche per le fonti lente); vale per le parole con cui è
+    stato chiesto, e con altre se ne va. Un secondo tocco lo rifà al suo posto.
+  - Chi rifiuta, non sa cercare o non risponde in tempo: «Non si lascia cercare», lì e nella pagina, finché non lo si spegne
+    e riaccende o non risponde. Nella riga resta solo se ha un'activity per `MEDIA_SEARCH`: «Apri X e cerca» la apre con le
+    parole, col componente intero.
+  - Un tocco su una canzone apre un altro collegamento: il `MediaController` di Android dal token della sessione, e
+    `playFromMediaId`. Si ascoltano solo i suoi avvisi, sul thread del collegamento: un `get…` entrerebbe nell'altra app e
+    aspetterebbe. Resta finché lo stato dice che suona, o per 4 secondi, anche a ricerca chiusa. Se non suona e la riga è
+    ancora sullo schermo (nel riquadro, myGlass davanti, niente sopra) si apre l'app come dall'elenco, mai il suo
+    `sessionActivity`.
+  - Le copertine vengono solo da un `content://` di un provider della stessa app, come lo dice `resolveContentProvider`
+    (`ownCover`: l'indirizzo non conta, un'authority con `@` o `:` no), mai dalla rete. Si leggono con un collegamento che
+    Android non tiene (`acquireUnstableContentProviderClient`: se l'altra app cade, myGlass resta), una alla volta per app,
+    su thread loro; a 1,5 secondi si chiude tutto, e il resto di quella risposta non si legge. Al più 4 MB e 4096 punti di
+    lato, decodificate alla misura della riga, in memoria finché c'è la risposta. Mentre arriva il suo posto ha il filo; una
+    che non arriva è la nota sulla tessera, come quella di una canzone senza copertina (`Frame`, `ricerca-web.md`).
+  - Per R8 le classi che passano da un'app all'altra tengono il loro nome (`app/proguard-rules.pro`: la libreria non ha
+    regole sue), e `Log.i` con un errore in fondo si toglie: `MediaBrowserCompat` lo usa per scrivere le parole cercate
+    quando l'altra app muore, e myGlass non lo usa (`SearchPlayersTest`). Nel debug, in quel caso, resta. Lo provano
+    `player-ask` e `player-play`, sull'APK della release.
 - Quello che un'altra app, o un file, dice di sé passa da `told` (`Told.kt`): solo testo, una riga, 160 segni al più.
 - Le parole si confrontano in `Names.kt` e `Find.kt` (pure, con test come tutto quello che non parla con Android):
   l'inizio di ogni parola, senza accenti né segni. Solo tra le app del telefono, che sono poche, si indovina anche
@@ -170,7 +254,8 @@
   un'app e cosa vogliono dire: "bici" trova chi dice "bicycle", solo a parola intera. Una parola che manca è una riga lì.
 - Le app aperte di più vengono prima. Il conto è in `no_backup/opened.json` (`apps/Opened.kt`), fuori da
   `settings.json` e dai backup; dove cercare è in `files/search.json`, che va anche in "Tutto in un file".
-- File, musica e contatti sono spenti finché qualcuno non li accende, dalla pagina "Ricerca" o dall'ultima riga dei
-  risultati; allora Android chiede (`MANAGE_EXTERNAL_STORAGE`, sulla sua pagina, e `READ_CONTACTS`), e tornando indietro la
-  ricerca è com'era. Senza permesso la fonte non c'è, e basta: quando Android lo toglie chiude myGlass, che riparte
+- File, musica, contatti e impegni sono spenti finché qualcuno non li accende, dalla pagina "Ricerca" o dall'ultima riga dei
+  risultati; allora Android chiede (`MANAGE_EXTERNAL_STORAGE`, sulla sua pagina, `READ_CONTACTS` e `READ_CALENDAR`), e tornando
+  indietro la ricerca è com'era. Gli impegni li accende anche il sì dato al widget Agenda, se qui nessuno li ha accesi o spenti
+  (`Choices.given`, `impegni.md`). Senza permesso la fonte non c'è, e basta: quando Android lo toglie chiude myGlass, che riparte
   senza. Casa la permette la sua app, in una pagina sua. Un APK apre la sua cartella: installarlo vorrebbe un altro permesso.

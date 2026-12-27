@@ -105,6 +105,19 @@
 
     Le immagini non si riciclano (`recycle`), che farebbe cadere chi ne sta disegnando una: se ne vanno quando non le
     ha più nessuno.
+  - Il benvenuto ha tre sfondi in piccolo, uno per scheda e grandi quanto lei (`rememberSmall`: nell'emulatore 660×1470,
+    3,9 MB l'uno, con la loro copia sfocata), e icone da 42 dp, una misura che la Home non tiene per altro (40 è quella
+    dei segni della ricerca, `MARK`, che tiene): se ne vanno con lui (`Backdrop.free`, e `MyGlass.spare` quando la
+    pagina va, che le trova con `ofOtherSides`; `WelcomeTest` guarda la misura). Ogni scheda ha un livello suo
+    (`rememberGraphicsLayer`), da cui la Home in mezzo cresce andandosene: un elenco di cose da disegnare, non
+    un'immagine. Una scheda compare sbiadendo cosa per cosa (`ModulateAlpha`), senza un'immagine di sé. E non si taglia
+    alla forma di un telefono: un taglio così, che non è un rettangolo né un rettangolo tondo, Skia lo fa con
+    un'immagine del taglio, rifatta a ogni fotogramma, e coi tre grandi del benvenuto sulla scheda grafica c'erano fino a
+    15 MB da parte in più (41,7 MB col benvenuto, contro 26,5 senza il taglio: corsa 52170758665). La scheda si taglia
+    solo al suo rettangolo, che non costa niente, e il disegno dipinge il suo sfondo già in quella forma (`HomeSketch`
+    con `corners`); quello che ci sta sopra, come l'ombra del dock, che arriva agli angoli, si taglia al rettangolo tondo
+    più stretto che la tiene (`HOLDS`), che la scheda grafica fa mentre disegna. Quella che cresce ha gli angoli del suo
+    viaggio, e lì il taglio resta. Lo guarda `memory-welcome`.
   - Due `MainActivity` hanno ognuna il suo sfondo, ma insieme durano mezzo secondo: appena quella del tasto Home copre
     quella dell'icona, Android finisce la prima (`recent-task-trimmed` nel log: il suo task non è tra le app recenti;
     visto nell'emulatore con Android 15 e 17), e il suo sfondo se ne va con lei.
@@ -122,3 +135,5 @@
     Le immagini piccole della ricerca (`search/Files.kt`, `People.kt`, `Shortcuts.kt`, `DownloadIcons.kt`: fino a 80 tra
     miniature dei file e copertine, 40 facce dei contatti, 40 foto delle conversazioni e 40 icone delle app da scaricare)
     se ne vanno un minuto dopo che la si è chiusa, o quando la loro fonte si spegne, e la pagina Misure non le conta.
+    Le copertine delle app di musica (`search/PlayerCovers.kt`, al più 12 per app, 40 dp) vanno con le parole per cui sono
+    venute, o appena la ricerca si chiude: nemmeno quelle le conta.

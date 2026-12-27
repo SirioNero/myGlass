@@ -1,0 +1,97 @@
+# Gli impegni del calendario
+
+- `READ_CALENDAR`, **solo in lettura**, per due cose e nient'altro: gli impegni nella ricerca (`Group.Events`) e il widget
+  «Agenda». `WRITE_CALENDAR` non c'è, e la riga di `.github/apk_guard.txt` dice perché c'è l'altro. Chi dice no non perde
+  niente: senza permesso la fonte non c'è, e basta. Quando Android lo toglie chiude myGlass, che riparte senza.
+- **Di un impegno niente va nel log, su disco, in una copia o a un'altra app**: titolo, luogo, ore. Il solo luogo va alla
+  mappa del telefono, con un dito sulla sua freccia (`placeWay`), e Android ne scrive l'indirizzo nel suo log di sistema
+  (`difetti.md`). Nel log c'è quanti ne ha
+  letti e in quanti ms (`The calendar: N times read in M ms`), e di un errore solo il tipo. Quello che si scrive nel campo
+  non va al calendario: si legge tutto qui e si confronta qui. Si tengono in memoria come i contatti, mai su disco.
+
+## Il pacchetto `events/`
+
+- `Events.kt` è puro, coi test (`EventsTest`, `EventWordsTest`, `EventLineTest`); `Calendar.kt` è il solo che parla con
+  Android (`PhoneCalendar`). Lo usano la ricerca e il widget: le regole di uno valgono per l'altro.
+- `PhoneCalendar.read(from, to)` legge `CalendarContract.Instances` (una riga per ogni volta di un impegno, anche di uno che
+  si ripete), lontano dal main thread, con le sole colonne che servono. Solo calendari visibili (`visible = 1`); niente di
+  annullato (`STATUS`) né di rifiutato da chi ha il telefono (`SELF_ATTENDEE_STATUS`): quei due si scartano in Kotlin
+  (`counts`), non nella query, perché un `NULL` non è un valore. Senza permesso, o con un errore, dà null e non lancia.
+- «Tutto il giorno» Android lo scrive in UTC, da mezzanotte del primo giorno a quella dopo l'ultimo: si legge come date
+  (`firstDay`, `lastDay`), se no a Roma un compleanno sfora nel giorno dopo e a New York comincia in quello prima. Per
+  questo si chiede un giorno in più per parte (`asked`) e si taglia dopo (`between`). Il cambio dell'ora è nei test.
+- Titolo e luogo passano da `told` (una riga, 160 segni): un'altra app può scriverci qualsiasi cosa, anche niente.
+- Di uno che si ripete si mostra una volta (`once`): quella in corso o la prossima, se no l'ultima passata. `every` dice
+  quanto spesso, dove la sua regola lo dice chiaro (`everyOf`: `FREQ` con `INTERVAL` 1); una volta cambiata di una serie,
+  che non ha regola sua, si ripete e basta.
+- L'ordine (`nextFirst`): quello in corso e i prossimi, per data, quelli di tutto il giorno prima degli altri dello stesso
+  giorno; poi i passati, il più recente prima. `nextChange` dice quando quello che si mostra cambia da solo (un inizio, una
+  fine, la mezzanotte): è per il widget, che non guarda niente ogni minuto.
+- `changes` avvisa quando il calendario cambia (`ContentObserver` su `CalendarContract.CONTENT_URI`), finché qualcuno
+  ascolta; senza permesso finisce subito, e chi ascolta ricomincia quando c'è.
+- `open(event)` apre quella volta nel calendario del telefono: `ACTION_VIEW` su `Events/<id>` con inizio e fine, se no uno
+  che si ripete si apre sul giorno sbagliato. È quello che Android scrive in `CalendarContract`. Il Calendario di AOSP in
+  Kotlin (quello degli emulatori) ci cade: prende l'id con un cast a `Long`, e legge solo un indirizzo suo
+  (`…/EventTime/<inizio>/<fine>`). Si tiene quello di Android, e la prova (`events-open`) spegne quel Calendario e usa
+  l'amica. Senza nessun calendario `start` dice che non si apre.
+
+## Come si dice quando (`Words`)
+
+- Le parole del giorno sono le stesse nella ricerca e nel widget (`dayWord`): «Oggi», «Domani», «Ieri»; fino a sei giorni
+  avanti o indietro «Sabato 26»; poi «12 gennaio», con l'anno se è a più di sei mesi. Quando è un impegno (`said`, `Said`):
+  «Adesso, fino alle 10:15»; «Venerdì 25, tutto il giorno»; di più giorni «Venerdì 25 – domenica 27», «2 – 6 gennaio», e già
+  cominciato «Fino a domenica 27» se l'ultimo giorno è entro sei, se no tutto il tratto; uno che finisce il giorno dopo
+  «31 dicembre, dalle 22:00». Ore come il telefono, 24 o 12 («4:30 – 5:15 PM»).
+- I testi sono in `values/` e `values-it/` (`events_*`) come a metà frase, «oggi», «fino alle %1$s»: dove una frase comincia
+  la prima lettera diventa maiuscola (`first`). I nomi di giorni e mesi sono nella lingua di quei testi, italiano dove sono
+  italiani e se no inglese (`eventWords` in `Calendar.kt`), mai mescolati. Letto ad alta voce le ore sono «dalle 20:30 alle
+  23:00» (`spoken`). Di uno che si ripete il luogo comincia con «Ogni settimana · » (`place`).
+- La linea accanto a un impegno ha il colore del suo calendario (`DISPLAY_COLOR`), passato da `standingOut` contro il vetro
+  su cui si legge, 3:1 (`line`): si calcola quando arrivano, mai disegnando. Le scritte sono sempre inchiostro.
+
+## Nella ricerca
+
+- `Group.Events`, titolo «Impegni», tra le persone e la casa; in `slow`, da due lettere. Lo tiene `Planner.kt` (una
+  `Memory` come i contatti): si legge quando qualcuno scrive e la fonte è accesa, da un anno fa a un anno avanti, e se ne va
+  un minuto dopo la ricerca. Mentre lo tiene ascolta il calendario: un secondo dopo un cambio rilegge, e chi ha i risultati
+  sullo schermo li rifà (`ready`). **Spenta, o senza permesso, del calendario non si chiede niente, nemmeno all'avvio**
+  (`SearchEventsTest`).
+- Si trovano per le parole del titolo e del luogo (`Diary.find` in `Days.kt`, puro, con le regole di `Names.kt` e
+  `Find.kt`), mai per la descrizione né per gli invitati, che non si leggono nemmeno. Solo alcune parole chiedono un tempo
+  (`whenIn`, scritte intere, in italiano o in inglese): «impegni», «agenda», «appuntamenti» danno i prossimi, ognuno col suo
+  giorno; «oggi», «domani», «dopodomani» e i giorni della settimana quelli di quel giorno, sotto il suo nome («Domani ·
+  giovedì 24 dicembre») e senza ripeterlo; un giorno vuoto dice «Niente in programma». A chi le scrive con la fonte spenta
+  si propongono per primi gli impegni (`offers`); se no vengono dopo le altre proposte.
+- Tre righe, poi «Mostra altri», ma i passati solo se di prossimi non ce n'è (`few`, con `coming`).
+- Il primo è una scheda (`EventCard.kt`, il pezzo 8 del design): titolo, quando in grande (in `soft` se è passato), il luogo
+  con la freccia che lo apre sulla mappa del telefono (`placeWay`: `geo:0,0?q=` con le sole parole del calendario). Il
+  posto della freccia c'è dal primo fotogramma, anche prima di sapere quale mappa la apre: non si sposta niente. Gli altri
+  sono righe, col luogo in fondo solo se la parola è solo lì. Vai apre il primo nel calendario (`Found.byGo`), mai la
+  freccia: quella la apre solo un dito. TalkBack legge la scheda in una frase, con l'azione «Apri nel calendario».
+  Scheda e righe valgono un tocco come le altre righe, mezzo secondo dopo che sono arrivate dove sono (`Arrivals`, `ricerca.md`):
+  sono una fonte lenta, e arrivando tardi, o spinte giù da chi arriva in tempo dopo un cambio del calendario, possono finire
+  sotto un dito che andava altrove. La freccia no, come i tasti in fondo alle altre righe.
+- Il permesso si chiede come per i contatti (`Asking.Window`): dalla pagina «Ricerca» o dalla proposta in fondo ai risultati.
+  Dopo un no la pagina lo dice (`search_refused`), la proposta chiede ancora solo a chi la tocca, e dopo due no apre la
+  pagina di Android per myGlass. `READ_CALENDAR` non è tra le impostazioni limitate di Android: lì non c'è niente da sbloccare.
+- **Un sì solo vale per tutte e due**: chi lo dà mettendo il widget chiama `Search.calendarGiven()`, che accende anche la
+  ricerca se nessuno l'aveva accesa o spenta lì (`Choices.given`). Li accende anche a chi nella ricerca aveva tolto la proposta
+  con la X: vuol dire «non propormelo più», e la domanda del widget dice in parole che li trova anche cercando.
+
+## Nel widget
+
+- «Agenda» (`widget.md`) legge con lo stesso `PhoneCalendar`, da adesso alla fine del settimo giorno, solo con la Home in vista, e
+  si rilegge da sé a `nextChange`: niente ogni minuto. Di uno che si ripete mostra ogni volta, non solo la prossima (`once` è della
+  ricerca). Dice quando con le stesse `Words`, e per uno di più giorni o che finisce oggi un po' diverso (`inAgenda` in
+  `widget/Agenda.kt`). La linea passa da `line` contro lo sfondo che ha davvero dietro.
+
+## Prove
+
+- Test puri: `EventsTest` (giorni, UTC a Roma, New York e ai due capi del mondo, il cambio dell'ora, più giorni, ordine,
+  ripetuti, migliaia a caso), `EventWordsTest` (le frasi delle due lingue, coi testi veri), `EventLineTest` (la linea su
+  ogni vetro), `SearchEventsTest` (le parole del tempo, cosa si trova, l'ordine, le proposte, chi accende cosa, quando si
+  legge e quando no).
+- Nella Preview della release i gruppi `events`, `events-more` ed `events-seen` (`prove-controlli.md`): spenti non si legge
+  niente, il sì e il no di Android, la scheda, la mappa, il calendario su quel giorno, un cambio, più di 2.000 volte, un
+  titolo di 10.000 lettere, il permesso tolto, il log e i file senza una parola degli impegni, e le foto in ogni tema. Del widget
+  `AgendaTest` e i gruppi `agenda` e `agenda-more`, e nel debug le foto del gruppo `agenda`.

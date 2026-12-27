@@ -14,6 +14,9 @@ import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.PrivateSpace
 import io.github.sirionero.myglass.apps.asksForSpace
 import io.github.sirionero.myglass.apps.owner
+import io.github.sirionero.myglass.events.PhoneCalendar
+import io.github.sirionero.myglass.events.ahead
+import io.github.sirionero.myglass.events.said
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.notices.Notices
 import io.github.sirionero.myglass.notices.Use
@@ -36,6 +39,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.Locale
 
 /** What was read for a search stays in the memory this long after it, for the next one. */
@@ -52,6 +58,12 @@ class Search private constructor(private val context: Context) {
     val choices = Remembered(File(context.filesDir, "search.json"), Choices.serializer(), Choices(), scope)
     val files = Files(context, scope)
     val people = People(context, scope)
+
+    /** The calendar of the phone, which is read only while somebody looks for something, and only if the events are on. */
+    val calendar = PhoneCalendar(context)
+
+    /** Whoever has them on the screen when the calendar changes has to look again. */
+    internal val events = Planner(scope, calendar::read, { calendar.changes }) { state.update { if (it == 0) 0 else it + 1 } }
     val texts = TextMessages(context, scope, people)
     val notices = Notices.of(context)
     val stores = Stores(context)
@@ -66,7 +78,13 @@ class Search private constructor(private val context: Context) {
         SupervisorJob() + Dispatchers.Main.immediate + CoroutineExceptionHandler { _, e -> Log.w("myGlass", "Something of the house went wrong: ${e.javaClass.simpleName}") },
     )
     internal val house = House(screen, Clock)
-    internal val keeper = Keeper(context, choices, house, screen, scope)
+
+    /** What was allowed with a finger on this phone, for the house and the music apps: in a file that goes into no copy. */
+    private val grants = Remembered(File(context.noBackupFilesDir, "granted.json"), Grants.serializer(), Grants(), scope)
+    internal val keeper = Keeper(context, choices, grants, house, screen)
+
+    /** The music apps where somebody looks for what is typed, each turned on with a finger and asked only with a touch. */
+    internal val players = MusicApps(context, choices, grants, scope)
 
     /** The first results of the web, asked for only with a touch on their row: the one part of myGlass that uses the network. */
     internal val fromWeb: WebAnswers<ImageBitmap> = WebAnswers(
@@ -154,8 +172,9 @@ class Search private constructor(private val context: Context) {
     }
 
     /**
-     * Android is about to be asked for the notifications for something else, that reads none of them. If they were wanted here, and
-     * were not allowed, they are off from now on, as their switch says already: the yes that comes then is not for this.
+     * Android is about to be asked for the notifications for something else: what plays, which reads none of them, or the dots of
+     * the icons, which only count them. If they were wanted here, and were not allowed, they are off from now on, as their switch
+     * says already: the yes that comes then is not for this.
      */
     fun noticesForOthers() {
         if (!notices.allowed) choices.change { it.without(Group.Notices) }
@@ -170,6 +189,7 @@ class Search private constructor(private val context: Context) {
         Group.Actions -> Source(memory = quick.actions)
         Group.Chats -> Source(memory = quick.chats)
         Group.People -> Source(Asking.Window(Manifest.permission.READ_CONTACTS), people.all) { people.allowed }
+        Group.Events -> Source(Asking.Window(Manifest.permission.READ_CALENDAR), events) { calendar.allowed }
         // It keeps its things by a rule of its own: another app has to be woken for them.
         Group.House -> Source(Asking.App) { keeper.line.value.looks }
         Group.Music -> Source(Asking.Page(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION), files.songs) { files.allowed }
@@ -197,6 +217,7 @@ class Search private constructor(private val context: Context) {
                 coroutineScope {
                     part { quick.read(list, choices.now.value) }
                     part { webs = context.webSearches() }
+                    launch { runCatching { players.look() }.onFailure { Log.w("myGlass", "The search does without the music apps: ${it.javaClass.simpleName}") } }
                     if (now != named) {
                         part {
                             settings = context.settingsAmong(list)
@@ -293,6 +314,9 @@ class Search private constructor(private val context: Context) {
         }.filter { it.rows.isNotEmpty() }
     }
 
+    /** Whether what is [typed] may go to a music app, with a touch on its name: words that may be a song, and say nothing of anybody. */
+    internal fun canSend(typed: String): Boolean = sendable(typed, sum = amount(typed) != null)
+
     private fun amount(typed: String): Found.Sum? {
         if (typed.none { it in '0'..'9' || it == 'π' }) return null
         val write = numbers
@@ -331,6 +355,7 @@ class Search private constructor(private val context: Context) {
             } else if (call != null || home != null) {
                 add { Section(Group.People, listOfNotNull(call) + home?.let { whoLives(it, wanted, on) }.orEmpty()) }
             }
+            if (Group.Events in on && longer) add { withContext(Dispatchers.Default) { planned(wanted) } }
             if (Group.House in on && longer && house.there) add(ofHouse(wanted, on))
             if (Group.Music in on && longer) {
                 add {
@@ -361,6 +386,25 @@ class Search private constructor(private val context: Context) {
             }
         }
     }
+
+    /**
+     * The events that are [wanted], each as it is said now: the first is a card. Under a day that was typed and has none, what says
+     * so.
+     */
+    private suspend fun planned(wanted: Wanted): Section<Found> {
+        val now = System.currentTimeMillis()
+        val zone = ZoneId.systemDefault()
+        val day = dayAsked(wanted.typed, LocalDate.ofInstant(Instant.ofEpochMilli(now), zone))
+        val found = events.now().find(wanted, now, zone, MOST)
+        if (found.isEmpty()) return Section(Group.Events, listOfNotNull(day?.let { Found.Free(it) }))
+        return Section(Group.Events, found.mapIndexed { at, one -> Found.Event(one.event, one.event.said(now, zone), one.event.ahead(now, zone), day, one.byPlace, card = at == 0) })
+    }
+
+    /**
+     * Android has allowed the calendar elsewhere, for the widget of the events: one yes is for both, and the events are on in the
+     * search too, unless somebody turned them on or off here before.
+     */
+    fun calendarGiven() = choices.change { it.given(Group.Events) }
 
     /**
      * What nobody waits for, however short: the things of a house, as long as another app has to be asked for them first. Once

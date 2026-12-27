@@ -1,0 +1,9 @@
+{
+    "name": {"en": "Agenda", "it": "Agenda"},
+    "w": 4,
+    "h": 2,
+    "base": {"ground": "auto"},
+    "parts": [
+        {"kind": "agenda", "x": 0, "y": 0, "w": 1, "h": 1, "colour": "accent"}
+    ]
+}

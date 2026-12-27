@@ -11,6 +11,12 @@ on:
 permissions:
   contents: read
 
+# The Build of a branch that has a newer commit gives way to the Build of that one: with eight teams at work at once those
+# were machines lost. Never on main nor on a release branch, where every commit is built: there each run is a group alone.
+concurrency:
+  group: build-${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')) && github.run_id || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -22,7 +28,7 @@ jobs:
       - uses: ./.github/actions/apk
         with:
           variant: ${{ github.ref_name == github.event.repository.default_branch && 'both' || 'debug' }}
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: myGlass-dev-${{ github.run_number }}
           path: app/build/outputs/apk/debug/app-debug.apk

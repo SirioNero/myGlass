@@ -23,7 +23,9 @@
     il resto lo leggono da `House.now`.
   - Quale tasto ha una cosa lo dice myGlass, qualunque verbo offra la fonte (`ThingKind.verbs`): una porta, un cancello, un
     garage, una serratura, un allarme, un sensore, e quello che non si conosce, mai. Prese, clima, scene, script e pulsanti
-    vogliono due tocchi (`twice`): cosa fanno non lo sa nessuno.
+    vogliono due tocchi (`twice`): cosa fanno non lo sa nessuno. Un interruttore può essere anche una presa (`ThingKind.Switch`
+    li mette insieme), e il suo stato non ha genere: «Con corrente», «Senza corrente» (in inglese On e Off), nella riga, nella
+    tessera e per chi si fa leggere lo schermo (`ThingKind.says`).
   - Un tocco non vale (`Press`) se il tasto è arrivato, ha cambiato parola o si è spostato da meno di mezzo secondo: era
     per quello che c'era prima. Né se da meno di mezzo secondo è cambiato quello che ha intorno (`Calm`): un menu, la pagina
     "Ricerca", le notifiche o la tastiera che se ne sono andati, il foglio che è tornato al suo posto. Vanno via tutti in un
@@ -39,13 +41,16 @@
     prima di spegnere e riaccendere Casa, la riga dice «Un momento» e non parte niente, né adesso né quando quella finisce
     (`OneCall` in `House.kt`): se no un tocco di ore prima accenderebbe una luce quando la fonte si sblocca.
   - Di una riga col tasto si deve leggere cosa comanda e com'è adesso: il nome può andare su due righe, e se manca il posto la
-    stanza si taglia prima dello stato (`WhereAndHow`). Coi caratteri grandi il tasto è sotto e non accanto (`NARROW`).
+    stanza si taglia prima dello stato (`WhereAndHow`). Coi caratteri grandi il tasto è sotto e non accanto (`NARROW`), e lì
+    stanza e stato che non stanno su una riga vanno su due, uno per riga, senza il puntino tra loro (`oneLine` in
+    `HouseWords.kt`): «Cantina · Non disponi…» tagliava proprio lo stato.
   - Né un nome, né una stanza, né uno stato vanno nel log o su disco.
   - Una riga che non apre niente chi si fa leggere lo schermo la trova senza il suo tasto (`opens` in `Touched`): due suoi
     tocchi su una cosa che non fa niente diventano un dito nel mezzo di lei, che coi caratteri grandi può essere il tasto.
   - Una stanza (`room` e `room_id` del patto, `HouseRooms.kt`): quando quello che si scrive è il nome di una stanza, al posto
     delle righe delle sue cose c'è la sua plancia (`Found.Board`, `HouseBoard.kt`): il nome, una riga che dice le luci accese,
-    la temperatura e la musica, la barra delle luci e quella della musica (`HouseCapsule.kt`), una tessera per ogni altra cosa
+    la temperatura e la musica (dove non ci sta, una parte per riga, e nessuna riga finisce col puntino: `Parts` in
+    `HouseRow.kt`), la barra delle luci e quella della musica (`HouseCapsule.kt`), una tessera per ogni altra cosa
     (`HouseTiles.kt`) e, sotto, le altre stanze trovate, come righe: un tocco porta lì la plancia. La barra delle luci le
     comanda tutte con un'azione sola (`lights` del patto, una alla volta come le altre): il disco le accende o le spegne, un
     dito che va di lato oltre lo slop ne cambia la luminosità (la media di quelle accese; una che non si regola conta 100), uno
@@ -59,8 +64,10 @@
     com'era. Il dito che scende lo guarda in `Initial`, dopo il vetro e prima del suo disco: il vetro consuma quello che viene
     dove le righe sono uscite e non si vedono, e quello che si prende il disco è ancora della barra, se va di lato. E la barra
     è di una stanza o di una cosa sola (`id`): se sotto il dito diventa di un'altra il gesto finisce lì, e non parte niente.
-  - Il livello che una barra dice a chi si fa leggere lo schermo, e a caratteri grandi dopo le parole, è quello con cui la si
-    compone (`Slide.showing(level)`): a `Slide` lo si dice solo dopo, in un `SideEffect`, e fin lì ha ancora quello di prima.
+  - Il livello che una barra dice a chi si fa leggere lo schermo è quello con cui la si compone (`Slide.showing(level)`): a
+    `Slide` lo si dice solo dopo, in un `SideEffect`, e fin lì ha ancora quello di prima. Il numero che si vede invece si
+    disegna, e non si compone nemmeno mentre un dito la muove: in fondo alla barra, o coi caratteri grandi (`narrowHouse`) in
+    fondo alla riga del titolo, dove le parole di un lettore che suona, lunghe quanto vogliono, non lo tagliano.
   - Con più lettori in una stanza la barra della musica è di uno (`HouseRoom.player`, `MusicKept`), gli altri sono tessere: di
     quello che una mano ha comandato da lì, finché la stanza è sullo schermo e lui è nella stanza; se no di quello che l'aveva,
     se suona ancora; poi del primo che suona; poi di quello che l'aveva; poi del primo. Se no dopo Pausa la barra passerebbe a un
@@ -74,7 +81,9 @@
   - Chi vive in casa (`person` del patto, `HousePeople.kt`, `HousePerson.kt`) si trova tra le persone, mai tra le cose, anche
     coi contatti spenti: una riga sua col volto, il nome, dov'è («In casa», «Fuori casa» o il nome della zona) e da quando,
     riscritto ogni mezzo minuto, e la freccia, che apre la mappa del telefono con `geo:`, i due numeri e il nome, e
-    nient'altro (`HouseMaps.kt`). Volto e tocco sono del contatto che ha tutte le parole del suo nome, se è uno solo
+    nient'altro (`HouseMaps.kt`). La strada la chiede ad Android fuori dal main thread, e la tiene col posto e col nome da cui
+    è nata (`WayFrom`): la freccia c'è solo finché la persona è ancora lì, e quando si sposta sparisce finché non arriva
+    quella nuova. Volto e tocco sono del contatto che ha tutte le parole del suo nome, se è uno solo
     (`whoLives` in `Search.kt`); senza, un tocco la apre nella sua app, se lei la mostra. Vai apre solo il contatto, mai la
     sua app né la mappa. Con l'interruttore «dove» della fonte spento la riga ha solo il nome e dice che la fonte non dice dove
     si trova, senza freccia. Con l'elenco della casa in memoria queste righe sono le prime tra le persone; senza, arrivano dopo,

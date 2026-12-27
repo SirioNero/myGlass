@@ -1,6 +1,7 @@
 package io.github.sirionero.myglass.home
 
 import android.graphics.Bitmap
+import android.os.PowerManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -107,9 +108,13 @@ import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.Settings
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.AppWithName
+import io.github.sirionero.myglass.apps.DotPlace
 import io.github.sirionero.myglass.apps.Named
 import io.github.sirionero.myglass.apps.PrivateSpace
+import io.github.sirionero.myglass.apps.dotSaying
 import io.github.sirionero.myglass.apps.nameLetters
+import io.github.sirionero.myglass.apps.said
+import io.github.sirionero.myglass.apps.saysDots
 import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.PanePainter
@@ -139,11 +144,17 @@ import io.github.sirionero.myglass.ui.finger
 import io.github.sirionero.myglass.ui.pillWide
 import io.github.sirionero.myglass.ui.press
 import io.github.sirionero.myglass.ui.rememberPush
+import io.github.sirionero.myglass.widget.Agenda
+import io.github.sirionero.myglass.widget.AllowCalendar
 import io.github.sirionero.myglass.widget.Live
 import io.github.sirionero.myglass.widget.Stand
 import io.github.sirionero.myglass.widget.WIDGET_ICON
 import io.github.sirionero.myglass.widget.WidgetView
+import io.github.sirionero.myglass.widget.agenda
+import io.github.sirionero.myglass.widget.agendaTold
 import io.github.sirionero.myglass.widget.playing
+import io.github.sirionero.myglass.widget.rememberAgenda
+import io.github.sirionero.myglass.widget.roundIn
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
@@ -305,12 +316,15 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
             unfold.shut()
         }
     }
-    // The list or a folder has opened an app, or the screen is off: when the Home is back, it is the Home. But for the list
-    // where the private space was asked for, if that is Android asking for the lock of the phone.
-    val unlocking = remember { Unlocking() }
+    // The list or a folder has opened an app, or the screen is off: when the Home is back, it is the Home. But for the list, or
+    // the search, where the private space was asked for, if that is Android asking for the lock of the phone: with the screen on,
+    // and for who is back within a minute.
+    val unlocking = remember { Unlocking({ context.myGlass.apps.spaceAsked }) }
+    val power = remember(context) { context.getSystemService(PowerManager::class.java) }
     LifecycleStartEffect(sheet) {
         onStopOrDispose {
-            if (!unlocking.stays(context.myGlass.apps.privateSpace.value is PrivateSpace.Closed, state.homePresses)) sheet.shut()
+            val lit = power?.isInteractive != false
+            if (!unlocking.stays(context.myGlass.apps.privateSpace.value is PrivateSpace.Closed, state.homePresses, lit)) sheet.shut()
             unfold.shut()
             state.unframe()
             state.listed = null
@@ -416,6 +430,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
             state.filing != null -> state.filing = null
             state.leaving != null -> state.leaving = null
             state.allowing -> state.allowing = false
+            state.dating -> state.dating = false
             state.over(settings) != null -> {
                 state.screen = null
                 store.welcomed()
@@ -459,7 +474,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
             },
             busy = { state.menu != null || state.editing || state.carried != null },
             list = {
-                if (ready) CompositionLocalProvider(LocalLayoutDirection provides way, LocalUnlocking provides unlocking) { Library(apps, sheet, travel, pager, home.pages, plan.icon, shape.cols, hands) { state.listed != null } }
+                if (ready) CompositionLocalProvider(LocalLayoutDirection provides way) { Library(apps, sheet, travel, pager, home.pages, plan.icon, shape.cols, hands) { state.listed != null } }
             },
         ) {
             UnderMenu(state)
@@ -493,6 +508,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
     state.filing?.let { menu -> FilingMenu(menu, state, hands, looks, byKey, screen) }
     state.leaving?.let { (tile, from) -> looks[tile.id]?.let { look -> LeavingFolder(look, { hands.takeAway(tile, from) }) { state.leaving = null } } }
     if (state.allowing) Allow { state.allowing = false }
+    if (state.dating) AllowCalendar { state.dating = false }
     if (hosts) GuestsOnScreen()
 }
 
@@ -751,11 +767,13 @@ internal fun TileBox(
     if (!inside) Count.tile()
     val now by rememberUpdatedState(tile)
     val spot = remember { Placed() }
-    // Of what plays, if it is a widget that shows it.
+    // Of what plays, if it is a widget that shows it; and of the events.
     val sight = if (tile.widget?.playing()?.isNotEmpty() == true) rememberSight() else null
+    val calendar = if (tile.widget?.agenda()?.isNotEmpty() == true) rememberAgenda() else null
     val touch = remember(hands, from, sight) { hands.on({ now }, from, sight) { if (inside) spot.whole else spot.bounds } }
     val push = rememberPush(if (tile.widget != null) Motion.WIDGET_GIVES else Motion.ICON_GIVES)
     val label = look?.said ?: entry?.said ?: tile.widget?.label(language).orEmpty()
+    val dots = dotSaying(look?.apps ?: listOfNotNull(entry))
     // An icon gives way around its own middle, not around that of its cell, which has the name in it.
     val face = faceOf(tile, size, iconSize, names)
     val middle = if (tile.widget == null && names) (WIDGET_ROOM + face.height / 2) / size.height else 0.5f
@@ -774,9 +792,11 @@ internal fun TileBox(
     val glide = rememberGlide(tile.id, cells, hands.frame, framed)
     val sizes = if (tile.widget != null) sizeActions(tile, hands.frame) else null
     val said = if (tile.widget != null) stringResource(R.string.size_said, tile.w, tile.h) else ""
-    val told = sight?.told({ hands.press(it, sight) }) { hands.open(sight) }
-    // Whether what plays is all that it shows.
-    val only = sight != null && tile.widget?.parts?.size == 1
+    val told = sight?.told({ hands.press(it, sight) }) { hands.open(sight) } ?: tile.widget?.let { spec ->
+        calendar?.let { shows -> agendaTold(spec, shows, { hands.room(now, spec, size) }, { hands.stand(now, spec) }, hands::open) { state.dating = true } }
+    }
+    // Whether what plays, or the events, are all that it shows.
+    val only = (sight != null || calendar != null) && tile.widget?.parts?.size == 1
     // What is under its icon when an app is held over it, or what its icon is by then, if it is a folder.
     val slab = remember(hands, tile.id) { hands.slab(tile.id) }
     val away = remember(hands, tile.id) { derivedStateOf { hands.unfold.folder == tile.id } }
@@ -791,7 +811,7 @@ internal fun TileBox(
             .size(size)
             .onPlaced { spot.there = it }
             .semantics(mergeDescendants = true) {
-                contentDescription = if (told == null) label else if (only) told.said() else "$label. ${told.said()}"
+                contentDescription = if (told == null) dots.said(label) else if (only) told.said() else "$label. ${told.said()}"
                 role = Role.Button
                 // A large folder opens at its corner, where none of its apps is, and what plays where none of its keys is: they have
                 // actions of their own.
@@ -803,6 +823,7 @@ internal fun TileBox(
                 if (sizes != null) customActions = told?.does?.invoke().orEmpty() + sizes()
                 if (hands.frame.says(tile)) stateDescription = said
             }
+            .saysDots(dots)
             .pointerInput(touch) {
                 tileGestures({ state.editing }, touch) { at -> hands.under(now, at, this.size.toSize(), sight, push) }
             }
@@ -821,8 +842,8 @@ internal fun TileBox(
             },
     ) {
         // The names of the dock are on its glass, as those in a folder are on the glass of that.
-        TileLook(tile, entry, look, size, iconSize, names, state, live, icon, onGlass = inside || from == Origin.Dock, seen, framed, sight)
-        if (arc != null && !framed) Arc(tile.round, arc)
+        TileLook(tile, entry, look, size, iconSize, names, state, live, icon, onGlass = inside || from == Origin.Dock, seen, framed, sight, calendar)
+        if (arc != null && !framed) Arc(tile.roundIn(size.width.value - WIDGET_ROOM.value * 2, size.height.value - WIDGET_ROOM.value * 2), arc)
         // One in the frame has a dot of it where the button is on the others.
         if (state.editing && !framed) {
             val at = minusOf(tile, size, iconSize, names)
@@ -854,6 +875,7 @@ private fun TileLook(
     seen: (() -> Float)? = null,
     framed: Boolean = false,
     sight: Sight? = null,
+    calendar: State<Agenda?>? = null,
 ) {
     val spec = tile.widget
     when {
@@ -867,10 +889,13 @@ private fun TileLook(
                 compositingStrategy = CompositingStrategy.ModulateAlpha
             }
             val place = Modifier.size(size).padding(WIDGET_ROOM)
-            Spacer(place.graphicsLayer { }.thread(tile.round, state.editing && !framed && stand?.paned(spec.base) == false))
-            // In the finger that carries it, it has another sight of what plays.
+            // As round as it is in the cells that it has, which are a different size only when it takes others.
+            val round = spec.base.roundIn(size.width.value - WIDGET_ROOM.value * 2)
+            Spacer(place.graphicsLayer { }.thread(round.dp, state.editing && !framed && stand?.paned(spec.base) == false))
+            // In the finger that carries it, it has another sight of what plays, and of the events.
             val plays = sight ?: if (spec.playing().isNotEmpty()) rememberSight() else null
-            WidgetView(spec, live, place.then(coming), stand ?: Stand.before(spec.base, tile.panel), playing = plays)
+            val agenda = calendar ?: if (spec.agenda().isNotEmpty()) rememberAgenda() else null
+            WidgetView(spec, live, place.then(coming), stand ?: Stand.before(spec.base, tile.panel), playing = plays, agenda = agenda, round = round)
         }
         tile.guest != null -> GuestLook(tile.guest, Modifier.size(size).padding(WIDGET_ROOM))
         entry != null || look != null -> {
@@ -880,7 +905,7 @@ private fun TileLook(
                 if (look != null) {
                     Named(look.name, names, under, onGlass, glass = true, lettering = lettering) { Folded(tile, look, faceOf(tile, size, iconSize, names), iconSize, state, icon, onGlass) }
                 } else if (entry != null) {
-                    AppWithName(entry, iconSize, names, under, onGlass, icon, seen, lettering)
+                    AppWithName(entry, iconSize, names, under, onGlass, icon, seen, lettering, dot = DotPlace.Home)
                 }
             }
         }
@@ -893,7 +918,7 @@ private fun Folded(tile: Tile, look: FolderLook, size: DpSize, iconSize: Dp, sta
     val id = tile.id
     val out by remember(id) { derivedStateOf { state.carried?.takeIf { it.from == Origin.In(id) }?.tile?.app } }
     val arrival by remember(id) { derivedStateOf { state.arrival?.takeIf { it.folder == id } } }
-    FolderIcon(remember(look, out) { look.apps.filter { it.key != out } }, size, iconSize, tile.large, icon, onGlass, arrival) { if (state.arrival === it) state.arrival = null }
+    FolderIcon(remember(look, out) { look.apps.filter { it.key != out } }, size, iconSize, tile.large, icon, onGlass, arrival, dots = true) { if (state.arrival === it) state.arrival = null }
 }
 
 /**

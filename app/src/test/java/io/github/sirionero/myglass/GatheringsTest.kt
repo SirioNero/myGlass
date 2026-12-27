@@ -62,12 +62,13 @@ class GatheringsTest {
             app("Zeta", setOf(AppKind.Clock), installed = now - day, opened = 0.5),
             app("Eta", setOf(AppKind.Phone)),
             app("Theta", setOf(AppKind.Maps)),
+            app("Iota", categories = listOf("Puzzle Game")),
         )
         assertEquals(
             listOf(
                 "MostUsed: Beta, Alpha, Zeta",
                 "New: Zeta, Delta",
-                "Games: Beta",
+                "Games: Beta, Iota",
                 "Talk: Alpha, Eta",
                 "Tools: Zeta, Delta",
                 "Maps: Epsilon, Theta",
@@ -97,8 +98,27 @@ class GatheringsTest {
 
     @Test
     fun `collections opened as much are in the order of the table`() {
-        val apps = listOf(app("Map", setOf(AppKind.Maps)), app("Phone", setOf(AppKind.Phone)), app("Clock", setOf(AppKind.Clock)))
-        assertEquals(listOf("Talk: Phone", "Maps: Map", "Tools: Clock"), gather(apps, now).said())
+        val apps = listOf("Map", "Phone", "Clock", "Atlas", "Dialer", "Alarm").zip(listOf(AppKind.Maps, AppKind.Phone, AppKind.Clock).let { it + it })
+            .map { (name, kind) -> app(name, setOf(kind)) }
+        assertEquals(listOf("Talk: Phone, Dialer", "Maps: Map, Atlas", "Tools: Clock, Alarm"), gather(apps, now).said())
+    }
+
+    @Test
+    fun `a collection of a kind with one app alone is in the others, with them as much opened as it is`() {
+        val apps = listOf(
+            app("Signal", setOf(AppKind.Messages), opened = 2.0),
+            app("Phone", setOf(AppKind.Phone)),
+            app("Chess", categories = listOf("Board Game"), opened = 3.0),
+            app("Clock", setOf(AppKind.Clock), installed = now - day),
+            app("Something", opened = 1.0),
+            app("Map", setOf(AppKind.Maps)),
+        )
+        assertEquals(
+            listOf("MostUsed: Chess, Signal, Something", "New: Clock", "Talk: Signal, Phone", "Other: Chess, Something, Clock, Map"),
+            gather(apps, now).said(),
+        )
+        // Alone in the others too, the others are there.
+        assertEquals(listOf("Other: Map"), gather(listOf(app("Map", setOf(AppKind.Maps))), now).said())
     }
 
     @Test

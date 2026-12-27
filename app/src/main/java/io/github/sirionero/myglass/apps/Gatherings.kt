@@ -133,14 +133,18 @@ fun GatheringApp<*>.gathering(): Gathering {
 /**
  * The collections of these [apps], which come in the order of the list, [now]. First "Most used" and "New", then the others by
  * how much their apps are opened, all together, in the order of the table where that is the same, and "Other" at the end.
- * In each, the apps opened more come first, and the others as the list has them. A collection without apps is not there.
+ * In each, the apps opened more come first, and the others as the list has them. A collection without apps is not there, and
+ * one of a kind with one app alone is in "Other": a glass with one icon and three empty places says nothing that its name
+ * doesn't. Not "Most used" and "New", whose apps are in the others too.
  */
 fun <T> gather(apps: List<GatheringApp<T>>, now: Long): List<Gathered<T>> {
     // Sorted, those that are opened as much stay as the list has them, by their names.
     val byUse = apps.sortedByDescending { it.opened }
     val most = byUse.filter { it.opened > 0 }.take(MOST_USED)
     val fresh = apps.filter { it.installed != null && it.installed <= now && now - it.installed < NEW_DAYS * DAY }.sortedByDescending { it.installed }
-    val rest = byUse.groupBy { it.gathering() }
+    val kind = byUse.associateWith { it.gathering() }
+    val alone = kind.values.groupingBy { it }.eachCount().filterValues { it == 1 }.keys
+    val rest = byUse.groupBy { app -> kind.getValue(app).takeIf { it !in alone } ?: Gathering.Other }
     val kinds = rest.keys.filter { it != Gathering.Other }
         .sortedWith(compareByDescending<Gathering> { kind -> rest.getValue(kind).sumOf { it.opened } }.thenBy { it.ordinal })
     return buildList {

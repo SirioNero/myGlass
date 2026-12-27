@@ -23,4 +23,8 @@ class Listener : NotificationListenerService() {
     override fun onNotificationRemoved(one: StatusBarNotification?, ranking: RankingMap?) {
         if (one != null) notices.removed(this, one.key)
     }
+
+    override fun onNotificationRankingUpdate(ranking: RankingMap?) {
+        if (ranking != null) notices.ranked(this, ranking)
+    }
 }

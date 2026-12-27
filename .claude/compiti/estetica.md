@@ -220,7 +220,7 @@ Tutte le altezze sono minime: crescono coi caratteri.
 | Cosa | Numeri |
 |---|---|
 | Riquadro | il vetro del tema, raggio 30 (20 per una cella sola); l'orologio grande è `auto`: senza lastra dove si legge (V2) |
-| Etichetta | maiuscolo, 600, `h` 0.075 (13.4 dp), a 32 dp dall'alto (`y` 0.135 in un riquadro di due file); nell'accento dove arriva a 4.5:1, se no nel colore del testo (V14) |
+| Etichetta | maiuscolo, 600, `h` 0.075 (13.4 dp), in cima (`y` 0.03 in un riquadro di due file), sulla riga dove cominciano la copertina di «In riproduzione» e oggi dell'«Agenda»: da nudo a circa 9 dp dall'alto; nell'accento dove arriva a 4.5:1, se no nel colore del testo (V14) |
 | Numero grande | 300, `h` 0.50–0.68; non si restringe mai: provare le cifre più larghe |
 | Riga piccola | 500, testo pieno, `h` 0.09 (16 dp); non si restringe mai: provare «settembre 2026» e «September 2026» |
 | Anello | `thick` 0.2 (7–8 dp); il numero dentro a 400, con 15 dp d'aria per parte |
@@ -634,3 +634,24 @@ Il resto è qui:
     stacca dal fondo 9 livelli (#EEF1F4 su #F7F9FB), e 7 sulla riga accesa; prima 19-21. La parola si legge, la pastiglia quasi
     no. Da guardare sul telefono, al sole, con il 50: se sparisce si alza il fondo di tutti i tasti di una riga, casa e
     contatti insieme.
+
+## 11. Provato per la 0.8.0 (27 dicembre 2026, `feature/finish-0.8`)
+
+Sulle 285 icone vecchie vere di F-Droid, prima e dopo, in Scuro e in Chiaro (fogli nello scratchpad di quella sessione,
+`now/rifiniture/plates/`: `disc-sheet.png`, `c-dark-*.png`, `k-dark-*.png`).
+
+53. **Il 47 è fatto, per l'anello bianco** (`Disc.ringed` in `apps/Ground.kt`, con la sua prova in `OwnTileTest`): un disco in un
+    anello bianco al più di un ottavo del raggio, attorno a un colore lontano più di 60 livelli, sta sulla sua placca e non riempie
+    la forma; dove la forma è un cerchio resta un disco. Delle 285 cambia una sola, `com.digitalfishfun.openshift`: era una
+    tessera bianca, ora sta sul suo magenta scuro in Scuro e sul suo rosa chiaro in Chiaro, meglio in tutti e due. L'anello nero
+    (`com.antonok.warpclock`, `com.github.jameshnsears.quoteunquote`), che la proposta metteva insieme come «neutro», resta com'è:
+    in Scuro la tessera nera si confonde con lo sfondo e tiene il disegno grande, sulla placca sarebbe più piccolo, cioè due su due
+    non meglio. L'Orologio dell'emulatore si guarda nelle foto della Preview (`turned-*`, `veil-*`).
+54. **Le placche oliva e marroni nei temi scuri: provate, non fatte.** Sono le placche scure (`toned(colore, 0.24, 0.40)`) dei
+    disegni arancioni, gialli e verde oliva: 44 icone sulla placca, da 16° a 96° di tinta, tutte sulla scura in Scuro, e 3 (gialle)
+    anche in Chiaro. Più scure e meno sature (luce da 0,19 a 0,22, forza da 0,18 a 0,30, piena tra 30° e 70° e a zero sotto 12° e
+    sopra 95°) se ne leggono peggio 3 su 44, oltre una su venti: `com.easwareapps.baria` (la scheda nera: punti a 1,5:1 dalla
+    placca dall'89% al 37%), `ch.blinkenlights.android.vanillaplug` (la cassa nera, dal 67 al 56%) e `com.jovial.jrpn` (la
+    calcolatrice scura, dal 71 al 59%): il disegno scuro si perde sulla placca più scura. Meno sature e chiare uguali (la stessa
+    luminanza, forza 0,22 o 0,28) nessuna peggiora, ma cambiano poco: un kaki grigio al posto dell'oliva. Per farle davvero più scure
+    la placca dovrebbe guardare anche quanto del disegno è scuro: da decidere col direttore artistico.

@@ -41,3 +41,7 @@
   - Un'app lasciata su una cartella, o su un'altra app, va al suo posto piccolo da dove il dito l'ha lasciata: `Hands.land`
     scrive la Home e insieme dice da dove viene ogni icona (`HomeState.arrival`, un `Arrival`), e fino all'arrivo la
     disegna `Arriving` in `FolderIcon.kt`.
+- Coi pallini delle notifiche una cartella piccola ha quello di tutte le sue app insieme (la somma, che TalkBack dice dopo il suo
+  nome), col morso nella lastra; una grande ne ha uno su ogni iconcina che sta da sola, e sull'ultimo posto per tutte le altre,
+  anche quelle che lì non si vedono (`minisSpots` in `FolderIcon.kt`). Sempre come pallino, almeno 6 dp. Vedi `icone.md`.
+

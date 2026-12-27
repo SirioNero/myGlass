@@ -78,14 +78,22 @@ import androidx.core.graphics.withTranslation
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.AppIcon
+import io.github.sirionero.myglass.apps.DotPlace
 import io.github.sirionero.myglass.apps.Gathered
 import io.github.sirionero.myglass.apps.Gathering
 import io.github.sirionero.myglass.apps.GatheringApp
 import io.github.sirionero.myglass.apps.IconShape
 import io.github.sirionero.myglass.apps.Shaped
+import io.github.sirionero.myglass.apps.dot
+import io.github.sirionero.myglass.apps.dotFrom
+import io.github.sirionero.myglass.apps.dotKeysOf
+import io.github.sirionero.myglass.apps.dotLook
+import io.github.sirionero.myglass.apps.dotSaying
 import io.github.sirionero.myglass.apps.gather
 import io.github.sirionero.myglass.apps.isIconOf
 import io.github.sirionero.myglass.apps.nameLetters
+import io.github.sirionero.myglass.apps.said
+import io.github.sirionero.myglass.apps.saysDots
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.glass.halved
@@ -152,6 +160,14 @@ internal class ShelfFit(val side: Dp, val icon: Dp, val margin: Dp, val drawn: D
     /** Where the place [at], from 0 to 3, begins in the collection: two across, two down. */
     fun x(at: Int): Dp = margin + (icon + margin) * (at % 2)
     fun y(at: Int): Dp = margin + (icon + margin) * (at / 2)
+
+    /**
+     * Where the middle of the icons in the column [at] is, of all the collections side by side, from where the first one begins:
+     * two to a collection, and the collections [ACROSS] apart. The apps of the private space under them are there too, each as
+     * wide as from one icon to the next in a collection, [pitch].
+     */
+    fun middle(at: Int): Dp = (side + ACROSS) * (at / 2) + x(at % 2) + icon / 2
+    val pitch: Dp get() = icon + margin
 }
 
 /** As large as the icons of the list, where that leaves a margin that is neither too small nor too large for them. */
@@ -279,7 +295,7 @@ internal fun Collections(
             verticalArrangement = Arrangement.spacedBy(DOWN),
         ) {
             items(shelves, key = { it.gathering.name }) { Shelf(it, fit, hands, opening, field) }
-            privateSpace(space, cols, SPACE_ROWS, past = 0.dp) { app(it) }
+            privateSpace(space, across * 2, SPACE_ROWS, past = 0.dp, shelves = fit) { app(it) }
         }
     }
 }
@@ -311,7 +327,7 @@ private fun Shelf(shelf: Gathered<AppEntry>, fit: ShelfFit, hands: Hands, openin
         ) {
             CompositionLocalProvider(LocalUnder provides Under.Glass) {
                 shelf.large.forEachIndexed { at, one -> key(one.key) { LargeApp(one, at, fit, hands, field) } }
-                if (small.isNotEmpty()) Smalls(small, name, shelf.apps.size - LARGE, fit, open)
+                if (small.isNotEmpty()) Smalls(small, name, shelf.apps.size - LARGE, fit, open, shelf.apps.drop(LARGE))
             }
         }
         Spacer(Modifier.height(TO_NAME))
@@ -348,17 +364,19 @@ private fun LargeApp(app: AppEntry, at: Int, fit: ShelfFit, hands: Hands, field:
     val quiet = keyboardAway()
     val spot = remember { Placed() }
     val push = rememberPush(Motion.ICON_GIVES)
+    val dots = dotSaying(listOf(app))
     Box(
         Modifier
             .offset(fit.x(at), fit.y(at))
             .size(fit.icon)
             .onPlaced { spot.there = it }
             .semantics(mergeDescendants = true) {
-                contentDescription = app.label
+                contentDescription = dots.said(app.said)
                 role = Role.Button
                 onClick { hands.launch(app, spot.bounds); true }
                 onLongClick { quiet(); hands.ask(app, spot.bounds, field(), picture = spot.whole, glass = true); true }
             }
+            .saysDots(dots)
             .pointerInput(app.key, hands) {
                 detectTapGestures(
                     onPress = {
@@ -388,18 +406,23 @@ private fun LargeApp(app: AppEntry, at: Int, fit: ShelfFit, hands: Hands, field:
                 scaleY = now
             },
         Alignment.Center,
-    ) { AppIcon(app, fit.drawn, Modifier.requiredSize(fit.drawn)) }
+    ) { AppIcon(app, fit.drawn, Modifier.requiredSize(fit.drawn), dot = DotPlace.SmallOnHome) }
 }
 
 /**
  * The small icons in the last place, as one picture: a touch there opens the collection, anywhere in the place and halfway
- * into the margin around it. Who has the screen read is told how many more apps there are.
+ * into the margin around it. Who has the screen read is told how many more apps there are. The place has the dot of [all] the
+ * apps that are in it, also those that are not seen there.
  */
 @Composable
-private fun Smalls(apps: List<AppEntry>, name: String, more: Int, fit: ShelfFit, open: () -> Unit) {
+private fun Smalls(apps: List<AppEntry>, name: String, more: Int, fit: ShelfFit, open: () -> Unit, all: List<AppEntry>) {
     val push = rememberPush(Motion.ICON_GIVES)
     val opens by rememberUpdatedState(open)
     val said = pluralStringResource(R.plurals.collection_more, more, name, more)
+    val dots = dotSaying(all)
+    val dotted = dotLook(DotPlace.SmallOnHome)
+    val keys = if (dotted == null) emptyList() else dotKeysOf(all).filterNotNull()
+    val shape = Shaped.shape(LocalContext.current, LocalTheme.current.look.icons)
     val art = rememberSmalls(apps, fit)
     val half = fit.margin / 2
     Box(
@@ -407,10 +430,11 @@ private fun Smalls(apps: List<AppEntry>, name: String, more: Int, fit: ShelfFit,
             .offset(fit.x(LARGE) - half, fit.y(LARGE) - half)
             .size(fit.icon + fit.margin)
             .semantics {
-                contentDescription = said
+                contentDescription = dots.said(said)
                 role = Role.Button
                 onClick { opens(); true }
             }
+            .saysDots(dots)
             .pointerInput(Unit) {
                 detectTapGestures(
                     onPress = {
@@ -431,7 +455,7 @@ private fun Smalls(apps: List<AppEntry>, name: String, more: Int, fit: ShelfFit,
             }
             .padding(half),
     ) {
-        Canvas(Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize().dot(dotted, keys, shape.dotFrom())) {
             art.value?.let { drawImage(it, dstSize = IntSize(size.width.toInt(), size.height.toInt()), filterQuality = FilterQuality.Medium) }
         }
     }

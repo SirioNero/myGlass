@@ -31,6 +31,12 @@
   Una schermata sopra la Home viene e va intera (`AnimatedContent` in `MainActivity`, `using null`): da solo Compose la
   farebbe crescere dall'angolo in alto a sinistra, tagliata a destra e in basso finché non è arrivata, e tagliata di nuovo
   mentre se ne va. Così era fino alla 0.4.0, a ogni apertura di Aspetto.
+  Il benvenuto (`ui/WelcomeScreen.kt`): sfogliando, una scheda ai lati è al 92% (`Motion.SIDE_HOME`) e il nome sotto passa
+  da una all'altra, letti dove si disegnano. Andandosene, la Home in mezzo cresce fino a essere lo schermo, con gli angoli
+  fino a 0, con `Motion.Settle`: è il livello della sua scheda, disegnato sopra la pagina, perché il pager taglia quello che
+  esce dai suoi lati. Titolo, vicine e tasti sbiadiscono nel primo terzo (`Motion.WELCOME_GOES`), e dall'85% della strada
+  (`Motion.HOME_UNDER`) il benvenuto sbiadisce sopra la Home vera, già scoperta (`parting` in `Root`). Dove il tema non è
+  ancora quello della scheda, o la scheda non è intera, se ne va con `fades`, come le altre.
 - Perché mentre qualcosa si muove myGlass non faccia altro lavoro:
   - Quello che cambia a ogni fotogramma (dito, molla, pagina, ora, luce) si passa come cosa da leggere, un `State` o
     una funzione, e si legge solo dove si piazza e si disegna: né la Home né i riquadri si ricompongono. Lo conta

@@ -134,8 +134,9 @@ internal class BarNow(
  *
  * The touches count by the rules of a button of the house ([Press]) and of a bar ([Slide]), told what is [typed] and what is
  * around ([calm]). And they are for the room or the thing with this [id]: once the bar is for another one, a finger that is
- * still on it does nothing. Where a finger has the bar is read only where it is drawn: nothing is composed again while it moves,
- * but on a [narrow] screen, where the number is said after the [BarNow.detail].
+ * still on it does nothing. Where a finger has the bar is read only where it is drawn, and nothing is composed again while it
+ * moves: the number is at the end of the bar, or on a [narrow] screen at the end of the line of its title, where the
+ * [BarNow.detail] of a player that plays, however long, does not cut it.
  */
 @Composable
 internal fun HouseCapsule(
@@ -270,16 +271,17 @@ internal fun HouseCapsule(
     val detail = if (busy) stringResource(R.string.house_busy) else now.detail
     // What it says at its end: where the finger has it, or how far it is, where it says that.
     val number = { showing: Int? -> finger.intValue.takeIf { it >= 0 } ?: showing?.takeIf { current.says } }
-    val said = if (narrow) listOfNotNull(detail, number(slide.showing(now.level))?.let(percent)).joinToString(BETWEEN) else detail
     val end = if (narrow) NUMBER_END else NUMBER_END + wide + NUMBER_GAP
+    // On a narrow screen the room for it is on the line of the title, of a bar that may have one.
+    val room = if (narrow && now.level != null) wide + NUMBER_GAP else 0.dp
     val reach = { long: Float -> filledTo(long, start, if (finger.intValue >= 0) finger.intValue / LEVEL_RANGE.last.toFloat() else shown.value) }
     val ink = theme.ink
 
-    /** The number, at the end, in this [colour]: where it is not on a line of its own. */
-    fun numbered(colour: Color) = Modifier.drawBehind {
-        if (narrow) return@drawBehind
+    /** The number in this [colour], at the end of what it is drawn behind: of the bar, or on a narrow screen of the [title]. */
+    fun numbered(colour: Color, title: Boolean) = Modifier.drawBehind {
+        if (title != narrow) return@drawBehind
         val text = measurer.measure(percent(number(slide.showing) ?: return@drawBehind), NUMBER.copy(color = colour))
-        drawText(text, topLeft = Offset(size.width - NUMBER_END.toPx() - text.size.width, (size.height - text.size.height) / 2))
+        drawText(text, topLeft = Offset(size.width - (if (title) 0f else NUMBER_END.toPx()) - text.size.width, (size.height - text.size.height) / 2))
     }
     Box(
         modifier
@@ -312,18 +314,24 @@ internal fun HouseCapsule(
             },
     ) {
         // What it says, in the ink where the fill is not, and again where it is, in what is read on that.
-        Words(now.title, said, ink, theme.soft, end, Modifier.drawWithContent { clipRect(left = reach(size.width)) { this@drawWithContent.drawContent() } }.then(numbered(ink)))
         Words(
-            now.title, said, onFill, onFill, end,
-            Modifier.matchParentSize().drawWithContent { clipRect(right = reach(size.width)) { this@drawWithContent.drawContent() } }.then(numbered(onFill)),
+            now.title, detail, ink, theme.soft, end, room, numbered(ink, title = true),
+            Modifier.drawWithContent { clipRect(left = reach(size.width)) { this@drawWithContent.drawContent() } }.then(numbered(ink, title = false)),
+        )
+        Words(
+            now.title, detail, onFill, onFill, end, room, numbered(onFill, title = true),
+            Modifier.matchParentSize().drawWithContent { clipRect(right = reach(size.width)) { this@drawWithContent.drawContent() } }.then(numbered(onFill, title = false)),
         )
         Disc(now, onFill, button, press, { busy = true }, ::does, Modifier.align(Alignment.CenterStart), sign)
     }
 }
 
-/** What a bar says, after the room of its button: its [title] and under it the [detail], with room for its number at the [end]. */
+/**
+ * What a bar says, after the room of its button: its [title] and under it the [detail], with room for its number at the [end],
+ * or on the line of the title, with so much [room] for it there; what draws it is [number].
+ */
 @Composable
-private fun Words(title: String, detail: String, ink: Color, soft: Color, end: Dp, modifier: Modifier) = Column(
+private fun Words(title: String, detail: String, ink: Color, soft: Color, end: Dp, room: Dp, number: Modifier, modifier: Modifier) = Column(
     modifier
         .fillMaxWidth()
         .heightIn(min = BAR)
@@ -331,7 +339,7 @@ private fun Words(title: String, detail: String, ink: Color, soft: Color, end: D
         .padding(start = DISC_SIDE + DISC + DISC_GAP, end = end, top = 8.dp, bottom = 8.dp),
     Arrangement.Center,
 ) {
-    Say(title, TITLE, ink, lines = 1)
+    Say(title, TITLE, ink, Modifier.fillMaxWidth().then(number).padding(end = room), lines = 1)
     Say(detail, Type.Small, soft, lines = 1)
 }
 

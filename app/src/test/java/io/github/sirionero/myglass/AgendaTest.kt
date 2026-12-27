@@ -1,0 +1,424 @@
+package io.github.sirionero.myglass
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import io.github.sirionero.myglass.events.DAY
+import io.github.sirionero.myglass.events.DayWord
+import io.github.sirionero.myglass.events.Event
+import io.github.sirionero.myglass.events.Every
+import io.github.sirionero.myglass.events.Said
+import io.github.sirionero.myglass.events.Words
+import io.github.sirionero.myglass.events.nextChange
+import io.github.sirionero.myglass.events.startOf
+import io.github.sirionero.myglass.playing.Art
+import io.github.sirionero.myglass.playing.Keys
+import io.github.sirionero.myglass.playing.PlayingLayout
+import io.github.sirionero.myglass.widget.AGENDA_MOST
+import io.github.sirionero.myglass.widget.Agenda
+import io.github.sirionero.myglass.widget.AgendaLayout
+import io.github.sirionero.myglass.widget.AgendaLayout.Form
+import io.github.sirionero.myglass.widget.AgendaLine
+import io.github.sirionero.myglass.widget.Base
+import io.github.sirionero.myglass.widget.Ground
+import io.github.sirionero.myglass.widget.Listed
+import io.github.sirionero.myglass.widget.Part
+import io.github.sirionero.myglass.widget.PartKind
+import io.github.sirionero.myglass.widget.Stand
+import io.github.sirionero.myglass.widget.agenda
+import io.github.sirionero.myglass.widget.agendaEnd
+import io.github.sirionero.myglass.widget.agendaHours
+import io.github.sirionero.myglass.widget.agendaLaid
+import io.github.sirionero.myglass.widget.inAgenda
+import io.github.sirionero.myglass.widget.listed
+import io.github.sirionero.myglass.widget.readFromTheRight
+import io.github.sirionero.myglass.widget.told
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.util.Locale
+
+/**
+ * The widget of the events: which it lists at a moment and under which days, how it says when each is, how many have room in each
+ * size and where a finger is. Nobody here is anybody, and none of these events is anybody's.
+ */
+class AgendaTest {
+    private val rome = ZoneId.of("Europe/Rome")
+    private val newYork = ZoneId.of("America/New_York")
+
+    private fun at(text: String, zone: ZoneId = rome): Long = LocalDateTime.parse(text).atZone(zone).toInstant().toEpochMilli()
+    private fun day(text: String): LocalDate = LocalDate.parse(text)
+    private fun utcMidnight(text: String): Long = day(text).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+
+    private var ids = 0L
+
+    private fun timed(begin: String, end: String, title: String? = "Dentista", zone: ZoneId = rome, series: Long? = null) =
+        (++ids).let { Event(it, series ?: it, at(begin, zone), at(end, zone), false, title, null, 0xFF7CB7FF.toInt(), if (series != null) Every.Day else null) }
+
+    /** All day, as Android writes it: from the midnight of the first day in UTC to that of the day after the last one. */
+    private fun allDay(first: String, last: String = first, title: String = "Compleanno") =
+        (++ids).let { Event(it, it, utcMidnight(first), utcMidnight(last) + DAY, true, title, null, null, null) }
+
+    private fun known(at: Long, vararg events: Event, zone: ZoneId = rome) = Agenda.Known(events.toList(), at, zone, hours24 = true)
+
+    /** Wednesday 23 December 2026, at 9:41 in Rome. */
+    private val now = at("2026-12-23T09:41")
+
+    private fun texts(folder: String) = Regex("""<string name="(\w+)">(.*?)</string>""").findAll(File("src/main/res/$folder/strings.xml").readText())
+        .associate { it.groupValues[1] to it.groupValues[2] }
+
+    /** As events/Calendar.kt makes them from the strings. */
+    private fun words(folder: String, locale: Locale, hours24: Boolean): Words {
+        val texts = texts(folder)
+        fun of(name: String) = texts.getValue("events_$name")
+        return Words(
+            of("today"), of("tomorrow"), of("yesterday"), of("now"), of("until_hour"), of("all_day"), of("from_hour"), of("days"),
+            of("until_day"), of("hours_spoken"),
+            mapOf(Every.Day to of("every_day"), Every.Week to of("every_week"), Every.Month to of("every_month"), Every.Year to of("every_year"), Every.Other to of("repeats")),
+            of("untitled"), locale, hours24,
+        )
+    }
+
+    private val italian = words("values-it", Locale.ITALIAN, hours24 = true)
+    private val english = words("values", Locale.ENGLISH, hours24 = false)
+
+    /** What is listed, as it reads: a day by its date, an event by its title. */
+    private fun Agenda.Known.titles(): List<String> = listed().map { if (it is Listed.Day) "${it.day}" else (it as Listed.Planned).event.title.orEmpty() }
+
+    private fun planned(title: String?) = Listed.Planned(Event(++ids, ids, 0, 1, false, title, null, null, null), Said.Hours(DayWord.Today, 0, 1))
+    private fun dayRow(text: String) = Listed.Day(day(text))
+
+    @Test
+    fun `what goes on and what comes is listed by time, each under the day it begins on, and today has no row`() {
+        val coffee = timed("2026-12-23T09:00", "2026-12-23T10:15", "Caffè")
+        val dentist = timed("2026-12-23T12:30", "2026-12-23T13:00", "Dentista")
+        val birthday = allDay("2026-12-23", title = "Compleanno")
+        val over = timed("2026-12-23T07:00", "2026-12-23T08:00", "Finito")
+        val dinner = timed("2026-12-24T20:00", "2026-12-24T23:00", "Cena")
+        val christmas = allDay("2026-12-25", title = "Natale")
+        val holidays = allDay("2026-12-21", "2026-12-23", "Ferie")
+        val last = timed("2026-12-29T23:30", "2026-12-29T23:45", "Ultimo")
+        val beyond = timed("2026-12-30T00:30", "2026-12-30T01:00", "Oltre")
+        val agenda = known(now, dinner, last, beyond, dentist, christmas, over, coffee, birthday, holidays)
+        assertEquals(
+            listOf("Ferie", "Compleanno", "Caffè", "Dentista", "2026-12-24", "Cena", "2026-12-25", "Natale", "2026-12-29", "Ultimo"),
+            agenda.titles(),
+        )
+        // Seven days: today and the six after it, on the clock of the phone.
+        assertEquals(at("2026-12-30T00:00"), agendaEnd(now, rome))
+        // Today nothing, tomorrow yes: it begins at tomorrow, and says nothing of today.
+        assertEquals(listOf("2026-12-24", "Cena"), known(now, dinner).titles())
+        assertTrue(known(now, over, beyond).listed().isEmpty())
+    }
+
+    @Test
+    fun `one that is all day is on the date its calendar wrote, in Rome and in New York`() {
+        val birthday = allDay("2026-12-25")
+        for (zone in listOf(rome, newYork, ZoneId.of("Pacific/Kiritimati"), ZoneId.of("Pacific/Pago_Pago"))) {
+            val morning = at("2026-12-24T09:00", zone)
+            assertEquals("$zone", listOf("2026-12-25", "Compleanno"), known(morning, birthday, zone = zone).titles())
+            // Late on its day it is still today's, there, though in UTC it may be the next one.
+            assertEquals("$zone", listOf("Compleanno"), known(at("2026-12-25T23:30", zone), birthday, zone = zone).titles())
+            assertTrue("$zone", known(at("2026-12-26T00:30", zone), birthday, zone = zone).listed().isEmpty())
+        }
+    }
+
+    @Test
+    fun `when it is goes with the hours under the day, and with the days for one that lasts more`() {
+        fun said(event: Event, at: Long = now) = italian.agendaHours(event.inAgenda(at, rome), rome)
+        assertEquals("12:30 – 13:00", said(timed("2026-12-23T12:30", "2026-12-23T13:00")))
+        assertEquals("12:30 – 1:00 PM", english.agendaHours(timed("2026-12-23T12:30", "2026-12-23T13:00").inAgenda(now, rome), rome))
+        assertEquals("Tutto il giorno", said(allDay("2026-12-25")))
+        // Going on, it says until when, and once it is over it isn't there.
+        val coffee = timed("2026-12-23T09:00", "2026-12-23T10:15")
+        assertEquals("Fino alle 10:15", said(coffee))
+        assertEquals("Until 10:15 AM", english.agendaHours(coffee.inAgenda(now, rome), rome))
+        assertTrue(known(at("2026-12-23T10:15"), coffee).listed().isEmpty())
+        // It begins one evening and ends the next day.
+        assertEquals("Dalle 22:00", said(timed("2026-12-26T22:00", "2026-12-27T02:00")))
+        // Of more days: what goes on says until which day, or until which hour if that is today.
+        assertEquals("Fino a venerdì 25", said(timed("2026-12-21T09:00", "2026-12-25T18:00")))
+        assertEquals("Fino alle 18:00", said(timed("2026-12-20T09:00", "2026-12-23T18:00")))
+        assertEquals("Tutto il giorno", said(allDay("2026-12-21", "2026-12-23")))
+        assertEquals("Fino a domenica 27", said(allDay("2026-12-21", "2026-12-27")))
+        // What is still to come says when it begins, and one all day until when it lasts.
+        assertEquals("Dalle 10:00", said(timed("2026-12-25T10:00", "2026-12-28T12:00")))
+        assertEquals("Fino a martedì 29", said(allDay("2026-12-27", "2026-12-29")))
+        // A day that has no row of its own is said beside the hours.
+        assertEquals("Domani · 20:00 – 23:00", italian.agendaHours(timed("2026-12-24T20:00", "2026-12-24T23:00").inAgenda(now, rome), rome, withDay = true))
+    }
+
+    @Test
+    fun `the change of the hour moves neither a day nor the end of the seventh`() {
+        // The night that the clocks go forward, and the one that they go back.
+        val spring = at("2026-03-28T12:00")
+        val gap = timed("2026-03-29T01:30", "2026-03-29T03:30", "Notte")
+        val sunday = allDay("2026-03-29", title = "Domenica")
+        assertEquals(listOf("2026-03-29", "Domenica", "Notte"), known(spring, gap, sunday).titles())
+        assertEquals("01:30 – 03:30", italian.agendaHours(gap.inAgenda(spring, rome), rome))
+        assertEquals(at("2026-04-04T00:00"), agendaEnd(spring, rome))
+        assertEquals(at("2026-03-29T00:00"), emptyList<Event>().nextChange(spring, rome))
+        val autumn = at("2026-10-25T23:30")
+        val long = allDay("2026-10-25", title = "Lunga")
+        assertEquals(listOf("Lunga"), known(autumn, long).titles())
+        assertEquals(at("2026-10-26T00:00"), listOf(long).nextChange(autumn, rome))
+    }
+
+    @Test
+    fun `at midnight tomorrow is today, and in another time zone the hours are those of there`() {
+        val dinner = timed("2026-12-24T20:00", "2026-12-24T23:00", "Cena")
+        assertEquals(listOf("2026-12-24", "Cena"), known(at("2026-12-23T23:59"), dinner).titles())
+        assertEquals(listOf("Cena"), known(at("2026-12-24T00:01"), dinner).titles())
+        // What is shown changes at midnight by itself.
+        assertEquals(at("2026-12-24T00:00"), listOf(dinner).nextChange(at("2026-12-23T23:59"), rome))
+        // Travelling: the same moment in New York is the morning of the same day, and the dinner is at two in the afternoon there.
+        val trip = known(now, dinner, allDay("2026-12-25", title = "Natale"), zone = newYork)
+        assertEquals(day("2026-12-23"), trip.today)
+        assertEquals(listOf("2026-12-24", "Cena", "2026-12-25", "Natale"), trip.titles())
+        assertEquals("2:00 – 5:00 PM", english.agendaHours((trip.listed()[1] as Listed.Planned).said, newYork))
+    }
+
+    @Test
+    fun `one that repeats is there each time, and an event that nobody named is said so`() {
+        val walks = (23..26).map { timed("2026-12-${it}T18:00", "2026-12-${it}T19:00", "Passeggiata", series = 99) }
+        assertEquals(listOf("Passeggiata", "2026-12-24", "Passeggiata", "2026-12-25", "Passeggiata", "2026-12-26", "Passeggiata"), known(now, *walks.toTypedArray()).titles())
+        val nameless = known(now, timed("2026-12-23T12:00", "2026-12-23T13:00", title = null))
+        assertEquals("Mercoledì 23. Senza titolo, dalle 12:00 alle 13:00.", nameless.told(AgendaLayout(329f, 183f).lines(nameless.listed()), italian, "x"))
+    }
+
+    @Test
+    fun `each size lays out its own way`() {
+        assertEquals(Form.Wide, AgendaLayout(329f, 183f).form)
+        assertEquals(Form.Narrow, AgendaLayout(142f, 183f).form)
+        assertEquals(Form.Strip, AgendaLayout(329f, 69f).form)
+        assertEquals(Form.Day, AgendaLayout(53f, 53f).form)
+        // In 4×2 the column of today is 88 with 12 before what comes, which begins at 100, and its titles at 112.
+        AgendaLayout(329f, 183f).run {
+            assertEquals(100f, left)
+            assertEquals(112f, words)
+            assertEquals(Rect(100f, 2f, 103f, 35f), stroke(0f))
+            assertEquals(60f, numberSize)
+        }
+        // In 2×2 today is over what comes, 27 high, and a title has 130.
+        AgendaLayout(142f, 183f).run {
+            assertEquals(0f, left)
+            assertEquals(27f, top)
+            assertEquals(130f, wide - words)
+        }
+        // In 4×1 the number alone, 44 high, in the middle of the line, and the next one beside it.
+        AgendaLayout(329f, 69f).run {
+            assertTrue(numbered)
+            assertEquals(44f, numberSize)
+            assertEquals(100f, left)
+        }
+        assertFalse("two cells across have no room for the number in a line", AgendaLayout(142f, 69f).numbered)
+        // Larger letters: what is two cells wide with them has today over what comes.
+        assertEquals(Form.Narrow, AgendaLayout(235f, 183f, letters = 1.3f).form)
+        assertEquals(Form.Wide, AgendaLayout(235f, 183f).form)
+    }
+
+    /** «Android non lo permette ancora» is said as what plays says it, and the wide one wrote it at the top of the column of the events. */
+    @Test
+    fun `where the calendar may not be read it is said under the sign as what plays says it, and in a line beside it`() {
+        for (letters in listOf(1f, 215f / 183f, 1.3f)) for ((wide, high) in listOf(329f to 183f, 142f to 183f, 329f to 397f, 235f to 183f)) {
+            val agenda = AgendaLayout(wide, high, letters)
+            val playing = PlayingLayout(wide, high, letters)
+            val size = "$wide × $high at $letters"
+            assertTrue(size, agenda.form == Form.Wide || agenda.form == Form.Narrow)
+            assertEquals(size, 0f, agenda.refusedFrom, 0f)
+            assertTrue(size, agenda.refusedLines >= 1)
+            // The last line rests as far over the bottom as in what plays without a song, whatever lines what to do takes.
+            for (lines in 0..agenda.refusedLines) {
+                val last = agenda.refusedFirst(lines) + if (lines == 0) 0f else (AgendaLayout.STEP + AgendaLayout.LINE * (lines - 1)) * letters
+                val said = playing.write(Art.Note, Keys.None, label = false, { 1 }, { minOf(it, lines) })
+                val end = if (said.unders == 0) said.title else said.under + PlayingLayout.LINE * (said.unders - 1) * letters
+                assertEquals("$size, $lines lines", end, last, 0.01f)
+            }
+        }
+        // In a line beside the sign, also where the number of today would be on the left, and in the middle of it.
+        for ((wide, high) in listOf(329f to 69f, 142f to 69f)) {
+            val strip = AgendaLayout(wide, high)
+            assertEquals(Form.Strip, strip.form)
+            assertEquals(AgendaLayout.SIGN - AgendaLayout.SIGN_IN + AgendaLayout.IN, strip.refusedFrom, 0f)
+            for (lines in 0..strip.refusedLines) {
+                val top = strip.refusedFirst(lines) - AgendaLayout.TITLE_BASE
+                val bottom = strip.refusedFirst(lines) + (if (lines == 0) 0f else AgendaLayout.STEP + AgendaLayout.LINE * (lines - 1)) + AgendaLayout.TAIL
+                assertEquals("$wide × $high, $lines lines", high / 2, (top + bottom) / 2, 0.01f)
+            }
+        }
+        assertEquals("in 4×1 two lines of what to do, if all of it has room in them", 2, AgendaLayout(329f, 69f).refusedLines)
+    }
+
+    @Test
+    fun `today's number is alone where its name would leave it small, and is written a little to the left`() {
+        // A cell on a pane: the name over the number, which is as wide as the room.
+        AgendaLayout(33f, 54f).run {
+            assertEquals(Form.Day, form)
+            assertTrue(named)
+            assertEquals(30f, numberSize, 0.01f)
+        }
+        // As low as a cell is with large letters on a large display: the number alone, as high as the room, and no ground for a name.
+        AgendaLayout(80f, 22f, letters = 1.3f).run {
+            assertEquals(Form.Day, form)
+            assertFalse(named)
+            assertEquals(22f / 0.74f, numberSize, 0.01f)
+            assertEquals(22f, number, 0.01f)
+            assertNull(grounds().label)
+        }
+        // So narrow that the number would be smaller than twice the name, which has no room either.
+        AgendaLayout(29f, 100f, letters = 1.3f).run {
+            assertFalse(named)
+            assertEquals(29f / 1.1f, numberSize, 0.01f)
+        }
+        assertTrue("with what comes beside it, the name is always there", AgendaLayout(329f, 183f).named)
+        // Its digits begin a little in from where it is written: in 4×2 it is written 3 to the left of the name, in 4×1 2.2.
+        assertEquals(-3f, AgendaLayout(329f, 183f).numberX, 0.001f)
+        assertEquals(-2.2f, AgendaLayout(329f, 69f).numberX, 0.001f)
+    }
+
+    @Test
+    fun `words are read from the right as the first of their letters that has a way of its own`() {
+        assertTrue("\u0627\u062c\u062a\u0645\u0627\u0639 \u0627\u0644\u0639\u0627\u0626\u0644\u0629".readFromTheRight())
+        assertTrue("12:00 \u05e9\u05dc\u05d5\u05dd".readFromTheRight())
+        assertFalse("Concerto di Natale".readFromTheRight())
+        assertFalse("Cena \u0627\u062c\u062a\u0645\u0627\u0639".readFromTheRight())
+        assertFalse("12:30 \u2013 13:00".readFromTheRight())
+        assertFalse("".readFromTheRight())
+    }
+
+    @Test
+    fun `as many as have room, and a day is never the last`() {
+        val five = List(5) { planned("$it") }
+        fun count(layout: AgendaLayout, all: List<Listed>) = layout.lines(all).let { lines -> lines.count { it.listed is Listed.Planned } to lines.count { it.listed is Listed.Day } }
+        // 4×2: four, or three and a day.
+        val wide = AgendaLayout(329f, 183f)
+        assertEquals(4 to 0, count(wide, five))
+        assertEquals(listOf(0f, 48f, 96f, 144f), wide.lines(five).map { it.top })
+        val withDay = listOf(planned("a"), planned("b"), dayRow("2026-12-24"), planned("c"), planned("d"))
+        assertEquals(3 to 1, count(wide, withDay))
+        assertEquals(listOf(0f, 48f, 96f, 122f), wide.lines(withDay).map { it.top })
+        // 2×2: three, or two and a day.
+        val narrow = AgendaLayout(142f, 183f)
+        assertEquals(3 to 0, count(narrow, five))
+        assertEquals(27f, narrow.lines(five).first().top)
+        assertEquals(2 to 1, count(narrow, listOf(planned("a"), dayRow("2026-12-24"), planned("b"), planned("c"))))
+        // A day with no room for its first event under it isn't there.
+        val dayLast = listOf(planned("a"), planned("b"), planned("c"), dayRow("2026-12-24"), planned("d"))
+        assertEquals(3 to 0, count(wide, dayLast))
+        assertTrue(wide.lines(dayLast).last().listed is Listed.Planned)
+        // Taller: as many as (H + 11 − 26 × days) / 48.
+        for (high in listOf(183f, 250f, 322f, 400f, 474f)) {
+            val today = List(30) { planned("$it") }
+            assertEquals("$high", 0 to ((high + 11) / 48).toInt(), count(AgendaLayout(329f, high), today).let { it.second to it.first })
+            val tomorrow = listOf(planned("a"), dayRow("2026-12-24")) + today
+            assertEquals("$high", 1 to ((high + 11 - 26) / 48).toInt(), count(AgendaLayout(329f, high), tomorrow).let { it.second to it.first })
+        }
+        // With larger letters rows and steps grow, and fewer have room.
+        assertEquals(3 to 0, count(AgendaLayout(329f, 183f, letters = 1.3f), five))
+        // Without a pane the letters are 1.17 times larger, and so are the rows.
+        assertEquals(3 to 0, count(AgendaLayout(345f, 199f, letters = 215f / 183f), five))
+        // A line has one, the next, with its day over it where there is room, and beside its hours where there isn't.
+        val line = AgendaLayout(329f, 69f)
+        val tomorrow = listOf(dayRow("2026-12-24"), planned("a"), planned("b"))
+        assertEquals(listOf(3f, 29f), line.lines(tomorrow).map { it.top })
+        assertFalse(line.dayBeside)
+        val larger = AgendaLayout(329f, 69f, letters = 1.3f)
+        assertTrue(larger.dayBeside)
+        assertEquals(1 to 0, count(larger, tomorrow))
+        assertTrue("too small for anything but today", AgendaLayout(53f, 53f).lines(five).isEmpty())
+    }
+
+    @Test
+    fun `a finger on a row opens its event, and anywhere else it is not on one`() {
+        val events = List(4) { planned("$it") }
+        val layout = AgendaLayout(329f, 183f)
+        val lines = layout.lines(events)
+        fun on(x: Float, y: Float) = layout.at(Offset(x, y), lines)?.title
+        assertEquals("0", on(200f, 10f))
+        assertEquals("the space between two is half of each", "0", on(200f, 42f))
+        assertEquals("1", on(200f, 43f))
+        assertEquals("1", on(100f, 60f))
+        assertNull("today, on the left", on(40f, 60f))
+        // The row of a day is no event.
+        val withDay = listOf(planned("a"), dayRow("2026-12-24"), planned("b"))
+        val shown = layout.lines(withDay)
+        assertNull(layout.at(Offset(200f, 60f), shown))
+        assertEquals("b", layout.at(Offset(200f, 80f), shown)?.title)
+    }
+
+    @Test
+    fun `TalkBack reads today, then each event that is shown, with its day before the first of each`() {
+        val agenda = known(
+            now,
+            timed("2026-12-23T09:00", "2026-12-23T10:15", "Caffè con Elena"),
+            timed("2026-12-24T20:00", "2026-12-24T23:00", "Cena della vigilia"),
+            allDay("2026-12-25", title = "Natale"),
+        )
+        val all = AgendaLayout(329f, 400f)
+        assertEquals(
+            "Mercoledì 23. Caffè con Elena, fino alle 10:15. Domani: Cena della vigilia, dalle 20:00 alle 23:00. Venerdì 25: Natale, tutto il giorno.",
+            agenda.told(all.lines(agenda.listed()), italian, "Niente"),
+        )
+        // What isn't seen isn't read; where nothing has room the next one is.
+        assertEquals("Mercoledì 23. Caffè con Elena, fino alle 10:15.", agenda.told(AgendaLayout(329f, 69f).lines(agenda.listed()), italian, "Niente"))
+        assertEquals("Mercoledì 23. Caffè con Elena, fino alle 10:15.", agenda.told(emptyList(), italian, "Niente"))
+        assertEquals("Mercoledì 23. Niente in programma nei prossimi sette giorni", known(now).told(emptyList(), italian, "Niente in programma nei prossimi sette giorni"))
+    }
+
+    @Test
+    fun `at most so many are kept, whatever the calendar has`() {
+        assertEquals(24, AGENDA_MOST)
+        val many = List(200) { timed("2026-12-2${3 + it / 50}T${10 + it % 10}:00", "2026-12-2${3 + it / 50}T${10 + it % 10}:30", "$it") }
+        assertTrue(known(now, *many.take(AGENDA_MOST).toTypedArray()).listed().count { it is Listed.Planned } <= AGENDA_MOST)
+        // Laid out in its box, never nearer the edge of the widget than it may be.
+        val laid = agendaLaid(Rect(0f, 0f, 345f, 199f), Size(345f, 199f), edge = 8f, letters = 1f)
+        assertEquals(Offset(8f, 8f), laid.at)
+        assertEquals(329f, laid.layout.wide)
+        assertEquals(183f, laid.layout.high)
+    }
+
+    /** Four cells by two are 361 by 215, inside the room that there is around a widget, and 329 by 183 are left on a pane that comes. */
+    @Test
+    fun `on a pane it is laid out as it was drawn, on a glass of its own as far from its edge, and on the wallpaper larger`() {
+        val all = Part(PartKind.Agenda, 0f, 0f, 1f, 1f)
+        val pane = Base(ground = Ground.Auto).agenda(all, Size(329f, 183f), Stand(came = true), phone = 1f)
+        assertEquals(Offset.Zero, pane.at)
+        assertEquals(listOf(329f, 183f, 1f), pane.layout.run { listOf(wide, high, letters) })
+        val bare = Base(ground = Ground.Auto).agenda(all, Size(361f, 215f), Stand(), phone = 1f)
+        assertEquals("in line with the icons", Offset(8f, 8f), bare.at)
+        assertEquals(listOf(345f, 199f, 215f / 183f), bare.layout.run { listOf(wide, high, letters) })
+        val own = Base(ground = Ground.Glass)
+        assertEquals(Offset(16f, 16f), own.agenda(all, Size(361f, 215f), Stand(), phone = 1f).at)
+        // Over a photo that glass is made of the veil of the Home, which is a pane that came: it is as far from its edge as before.
+        for (ground in listOf(Ground.Glass, Ground.Colour)) {
+            val veiled = Base(ground = ground).agenda(all, Size(361f, 215f), Stand(came = true, inked = true), phone = 1f)
+            assertEquals("$ground", Offset(16f, 16f), veiled.at)
+            assertEquals("$ground", listOf(329f, 183f, 1f), veiled.layout.run { listOf(wide, high, letters) })
+        }
+        assertEquals(Offset(8f, 8f), own.agenda(all, Size(361f, 215f), Stand(bare = true), phone = 1f).at)
+    }
+
+    @Test
+    fun `the first moment of the seventh day after is where it ends, whatever the zone`() {
+        for (zone in listOf(rome, newYork, ZoneOffset.UTC)) {
+            val morning = at("2026-12-23T09:41", zone)
+            assertEquals("$zone", startOf(day("2026-12-30"), zone), agendaEnd(morning, zone))
+        }
+    }
+
+    /** What is in the calendar is of who has it: none of these files writes it anywhere, nor says it to another app. */
+    @Test
+    fun `nothing of an event is written anywhere, nor goes to another app`() {
+        val code = listOf("Agenda.kt", "AgendaPart.kt", "AgendaSource.kt").map { File("src/main/java/io/github/sirionero/myglass/widget/$it") }
+        assertTrue(code.all { it.exists() })
+        val words = Regex("""\bLog\.|SharedPreferences|getPreferences|\bstore\b|openFile|\bFile\(|Clipboard|@Serializable|saveable|sendBroadcast|putExtra|\bprint""")
+        for (file in code) for ((at, line) in file.readLines().withIndex()) assertNull("${file.name}:${at + 1}: $line", words.find(line)?.value)
+    }
+}
