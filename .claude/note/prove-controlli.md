@@ -381,9 +381,11 @@
     richiede da sé mentre si scrive; la proposta in fondo ai risultati richiede, e dopo un sì «domani» li dà sotto «Domani ·
     …», con le sole ore), `events-card` (il primo trovato è una scheda, letta in una frase: titolo, «Domani, dalle 12:30 alle
     13:00», luogo; quello passato è una riga sotto "Mostra altri", con la sua data; le altezze in dp vanno accanto
-    all'esito), `events-map` (la freccia apre l'amica su `geo:0,0?q=` col solo luogo), `events-open` (un tocco apre il tennis
-    nel calendario dell'emulatore sul giorno della prossima volta, quello della scheda, e non della prima; il tasto Vai apre
-    il dentista), `events-change` (il titolo cambiato dalla shell cambia sullo schermo senza scrivere niente),
+    all'esito), `events-map` (la freccia apre l'amica su `geo:0,0?q=` col solo luogo), `events-open` (il calendario
+    dell'emulatore cade su quello che Android scrive per aprire un impegno, `events/<id>` coi due momenti, perché prende l'id
+    per un numero: lì è spento, e il calendario è l'amica, che dice cosa le arriva. Un tocco le dà il tennis dalle 18 della
+    prossima volta, quella della scheda, e non della prima; il tasto Vai il dentista di domani), `events-change` (il titolo
+    cambiato dalla shell cambia sullo schermo senza scrivere niente),
     `events-off` (spenti dalla pagina col permesso ancora dato: niente si trova, e dal riavvio nessuna lettura, nemmeno
     quando il calendario cambia), `events-quiet` (nessuna parola degli impegni o di quello che è stato cercato nel log o nei
     file di myGlass).

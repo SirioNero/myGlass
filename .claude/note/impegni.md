@@ -28,7 +28,10 @@
 - `changes` avvisa quando il calendario cambia (`ContentObserver` su `CalendarContract.CONTENT_URI`), finché qualcuno
   ascolta; senza permesso finisce subito, e chi ascolta ricomincia quando c'è.
 - `open(event)` apre quella volta nel calendario del telefono: `ACTION_VIEW` su `Events/<id>` con inizio e fine, se no uno
-  che si ripete si apre sul giorno sbagliato.
+  che si ripete si apre sul giorno sbagliato. È quello che Android scrive in `CalendarContract`. Il Calendario di AOSP in
+  Kotlin (quello degli emulatori) ci cade: prende l'id con un cast a `Long`, e legge solo un indirizzo suo
+  (`…/EventTime/<inizio>/<fine>`). Si tiene quello di Android, e la prova (`events-open`) spegne quel Calendario e usa
+  l'amica. Senza nessun calendario `start` dice che non si apre.
 
 ## Come si dice quando (`Words`)
 

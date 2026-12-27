@@ -3,6 +3,7 @@ package io.github.sirionero.myglass.friend
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
+import android.provider.CalendarContract
 import android.view.Gravity
 import android.widget.TextView
 
@@ -48,12 +49,14 @@ class FriendActivity : Activity() {
     }
 
     /**
-     * What it was opened for: by one of its shortcuts, as the source of a thing or a room that myGlass has found, or as the map
-     * of the phone, on a place.
+     * What it was opened for: by one of its shortcuts, as the source of a thing or a room that myGlass has found, as the map
+     * of the phone, on a place, or as its calendar, on an event, from when to when.
      */
     private val opened: String?
         get() = intent.getStringExtra(OPENS) ?: intent.getStringExtra("id")?.let { "In the house: $it" } ?: intent.getStringExtra("room")?.let { "In the room: $it" }
             ?: intent.data?.takeIf { it.scheme == "geo" }?.let { "A place: $it" }
+            ?: intent.data?.takeIf { it.authority == CalendarContract.AUTHORITY }
+                ?.let { "An event: $it from ${intent.getLongExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, 0)} to ${intent.getLongExtra(CalendarContract.EXTRA_EVENT_END_TIME, 0)}" }
 
     private fun say() {
         says.text = opened ?: if (letsIn) "Friend" else "Let myGlass in"
