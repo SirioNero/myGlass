@@ -16900,13 +16900,15 @@ def keep_log(name, more=""):
     # looks it up far beyond the table of the set (regexec, in mstep: crash-others.txt had it, with the byte in its
     # registers). It does so for every set of the pattern, wherever it is: hence none, also in [more].
     end = f"{name} ends here, {time.monotonic():.0f}"
-    # Two greps: one for who writes, and one for what names myGlass, which those that are kept whole need not.
+    # Two greps: one for what names myGlass, which those that are kept whole need not, and one for who writes. The first goes
+    # through all of the log, and has the shorter pattern: the other way round the logs of a group took three times as long,
+    # 13 to 29 s (27 December 2026).
     kept = "|".join(WHOLE) + f"|{end}{more}"
     wanted, named = f"{kept}|{'|'.join(NAMING)}", f"{kept}|{re.escape(APP)}"
     adb("shell", f"log -t preview '{end}'")
     log = ""
     for _ in range(4):
-        now = adb("shell", f"logcat -d -b main,system,events,crash | grep -E '{wanted}' | grep -E '{named}'")
+        now = adb("shell", f"logcat -d -b main,system,events,crash | grep -E '{named}' | grep -E '{wanted}'")
         if end in now:
             log = now
             break
