@@ -12831,6 +12831,44 @@ def at_work(*packages):
         until(lambda: f"UserInfo{{{number[1]}:" not in adb("shell", "dumpsys", "user"), 30)
 
 
+def collection_rows():
+    """Thrown away: a panel of one row, for a collection of more than three apps to scroll. Android is told that it scrolls, a
+    finger scrolls it, and an app of it that changes meanwhile leaves it where it is."""
+    names = ("Impostazioni", "File", CLOCK[0], "WebView Browser Tester")
+    part = f"{CLOCK[1]}/{CLOCK[1]}.AlarmInitReceiver"
+    with at_work(CLOCK[1]):
+        restart()
+        app_list()
+        if not on_screen(lambda: shelves().get(TOOLS, (0, ()))[0] > 4, 40):
+            raise Unseen(f"with a profile for the work {TOOLS} has not more than four apps: {shelves()}")
+        open_shelf(TOOLS, names)
+        titles = views(text=TOOLS)
+        panes = [box for box in views(scrollable="true")]
+        picture("collection-rows-top")
+        where = lambda: sorted((name, tuple(box)) for name in names for box in views(text=name))
+        first = where()
+        x, y = centre(views(text=first[0][0])[0])
+        with no_hold():
+            drag((x, y), (x, y - dp(130)))
+        after = where()
+        picture("collection-rows-scrolled")
+        said = adb("shell", f"pm disable {part} 2>&1; sleep 6; pm enable {part} 2>&1; sleep 8")
+        global seen
+        seen = None
+        now = where()
+        picture("collection-rows-changed")
+        told = (f"{TOOLS}, open, has its name at {titles}; what scrolls is {panes}. At first {first}; after a finger {after}; "
+                f"after an app of it has changed ({' '.join(said.split())[:200]}) {now}")
+        home()
+        if not panes:
+            raise Wrong(f"nothing there says that it scrolls. {told}")
+        if after == first:
+            raise Wrong(f"a finger does not scroll it. {told}")
+        if now != after:
+            raise Wrong(f"it did not stay where it was. {told}")
+    return told
+
+
 def collection_twice():
     """Who touches twice, as on a computer, means one thing. Beside a collection that is open the first touch closes it, and the
     second does not open the app of the list that is there. On the small icons of one with more than four apps the first opens
@@ -14197,6 +14235,8 @@ STEPS = [
     ("a-to-z-web", "the list from A to Z has not the row that asks the web: it comes with words in the field, and goes with them", a_to_z_web),
     ("collection-twice", "two quick touches on the small icons of a collection open it, and two beside it close it: the second opens no app", collection_twice),
     ("collections-again", "turned off again, the list is the one of all the apps", collections_again),
+    group("rows", OPENED, COLLECTED),
+    ("collection-rows", "thrown away", collection_rows),
     group("published", FROM_PUBLISHED),
     ("published-home", "this version put over the published one opens on the same Home, with nothing of the first time", published_home),
     ("published-settings", "all that the published version had saved is there with the same values once this one has written it again", published_settings),
