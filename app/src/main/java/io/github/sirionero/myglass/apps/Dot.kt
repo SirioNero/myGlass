@@ -45,6 +45,20 @@ object Dot {
     fun together(counts: List<Int>): Int = minOf(counts.sum(), MOST)
 }
 
+/** Whose notifications a dot counts: those of an app, by its [owner] ("package#profile"); for a shortcut only those that carry its [id]. */
+data class DotKey(val owner: String, val id: String? = null)
+
+/**
+ * The dot of the icon with this [key], "package/class#profile" or that of a shortcut (see [pinKey]). A site that one of the
+ * [browsers] pinned never has one: what a browser says is of the browser, not of a site.
+ */
+fun dotOf(key: String, browsers: Set<String>): DotKey? {
+    if (!isPin(key)) return DotKey(owner(key))
+    val pin = pinOf(key) ?: return null
+    if (pin.packageName in browsers) return null
+    return DotKey("${pin.packageName}#${pin.profile}", pin.id)
+}
+
 /**
  * Where the middle of the dot is on an icon of this shape, as a part of its side: as far from its right edge as from its top, on
  * the diagonal and [Dot.INSIDE] inside the outline. On [glass], that of the pane, see [IconShape.onGlass]. The hexagon has it as it

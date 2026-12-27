@@ -1,14 +1,18 @@
 package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.apps.Dot
+import io.github.sirionero.myglass.apps.DotKey
 import io.github.sirionero.myglass.apps.DotShape
 import io.github.sirionero.myglass.apps.IconShape
 import io.github.sirionero.myglass.apps.dotFrom
+import io.github.sirionero.myglass.apps.dotOf
 import io.github.sirionero.myglass.apps.dotOn
 import io.github.sirionero.myglass.apps.folderDotFrom
+import io.github.sirionero.myglass.apps.pinKey
 import io.github.sirionero.myglass.apps.writtenWide
 import io.github.sirionero.myglass.home.Minis
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.hypot
@@ -158,5 +162,20 @@ class DotTest {
         assertEquals(0, Dot.together(emptyList()))
         assertEquals(15, Dot.together(listOf(3, 12, 0)))
         assertEquals(999, Dot.together(listOf(999, 999)))
+    }
+
+    @Test
+    fun `an app has the dot of its package in its profile, whatever screen its icon opens`() {
+        assertEquals(DotKey("org.example.chat#0"), dotOf("org.example.chat/.Main#0", emptySet()))
+        assertEquals(DotKey("org.example.chat#0"), dotOf("org.example.chat/org.example.chat.Other#0", emptySet()))
+        assertEquals("another profile, another dot", DotKey("org.example.chat#11"), dotOf("org.example.chat/.Main#11", emptySet()))
+    }
+
+    @Test
+    fun `a shortcut counts only what carries its id, and a site of a browser nothing`() {
+        assertEquals(DotKey("org.example.chat#0", "olmo"), dotOf(pinKey("org.example.chat", "olmo", 0), emptySet()))
+        assertNull(dotOf(pinKey("org.example.browser", "https://example.org", 0), setOf("org.example.browser")))
+        assertEquals("a browser itself has one", DotKey("org.example.browser#0"), dotOf("org.example.browser/.Main#0", setOf("org.example.browser")))
+        assertNull("nor one whose key is not whole", dotOf("org.example.chat/shortcut:olmo", emptySet()))
     }
 }
