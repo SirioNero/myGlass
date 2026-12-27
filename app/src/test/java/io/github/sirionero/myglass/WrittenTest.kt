@@ -349,6 +349,21 @@ class WrittenTest {
     }
 
     @Test
+    fun `a date in letters after the word of a street is its name, and only that`() {
+        for (typed in listOf("via 20 settembre", "piazza 4 novembre", "piazza 1° maggio", "piazza primo maggio", "viale 25 aprile"))
+            assertEquals(typed, "-", writtenLine(typed))
+        assertEquals("cena in via 20 settembre | 2027-01-15 20:00", writtenLine("cena in via 20 settembre domani alle 20"))
+        // The days after them are days: on Monday 22 February, at five past seven.
+        val monday = "2027-02-22T07:05"
+        assertEquals("aperitivo in piazza | 2027-02-23 19:00", writtenLine("aperitivo in piazza domani alle 19", at = monday))
+        assertEquals("mercatino in piazza | 2027-02-27 10:00", writtenLine("mercatino in piazza sabato alle 10", at = monday))
+        assertEquals("mercatino in piazza | 2027-02-27", writtenLine("mercatino in piazza sabato", at = monday))
+        assertEquals("festa al borgo | 2027-02-27 21:00", writtenLine("festa al borgo sabato alle 21", at = monday))
+        assertEquals("andare via | 2027-02-23 08:00", writtenLine("andare via domani alle 8", at = monday))
+        assertEquals("festa in piazza | 2027-12-31 22:00", writtenLine("festa in piazza 31/12 alle 22", at = "2027-12-20T10:00"))
+    }
+
+    @Test
     fun `two days, two hours or two ways of repeating that disagree are nothing`() {
         val typed = listOf(
             "cena domani o dopodomani", "cena lunedì martedì mercoledì", "cena il 3, il 4 e il 5 maggio", "riunione domani alle 9 e alle 15",

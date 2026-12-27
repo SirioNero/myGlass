@@ -95,8 +95,10 @@
   («15:30», «3pm»): senza parola «15.30» solo con l'ora di due cifre o i minuti 00, 15, 30, 45 («3.50» è un prezzo), «3:16» solo
   con minuti multipli di 5 (è un versetto). Un numero è un giorno solo con «il», «the», un mese, un ordinale.
 - Non è né un giorno né un'ora un numero con soldi, conti o misure accanto («100 euro», «3×4», «50%», «il 3 per cento», «15
-  minuti di yoga», «1/2 cup», «alle 5 persone»), un telefono, una strada («via 20 settembre», «piazza 4 novembre»), un ordinale
-  che dice quale («5th Avenue», «1° piano»), un nome con i punti («Monday.com»), una versione («Windows 11», «Python 3.12»).
+  minuti di yoga», «1/2 cup», «alle 5 persone»), un telefono, il nome di una strada che è una data in lettere («via 20
+  settembre», «piazza 1° maggio»; dopo «via», «piazza», «borgo» un altro giorno è un giorno: «aperitivo in piazza domani»,
+  «festa in piazza 31/12»), un ordinale che dice quale («5th Avenue», «1° piano»), un nome con i punti («Monday.com»), una
+  versione («Windows 11», «Python 3.12»).
 - I nomi con un giorno o un'ora, canzoni, film, feste, insegne (`NAMES`: «Ruby Tuesday», «Black Friday», «martedì grasso»,
   «Domani è un altro giorno», «Friday Night Funkin'», «La domenica sportiva», «h24», «24/7»): dentro un impegno sono il titolo
   («Ruby Tuesday domani»). Un giorno della settimana seguito da «di», «del» è il nome di qualcosa («Domenica delle palme», «Il

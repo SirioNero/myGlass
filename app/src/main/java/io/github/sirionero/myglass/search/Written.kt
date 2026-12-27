@@ -238,7 +238,7 @@ private val PLURAL_WEEKDAYS = mapOf(
 )
 
 private val NOON = setOf("mezzogiorno", "mezzodi", "noon", "midday")
-/** The words of a street, before a date that is its name: «via XX Settembre», «piazza 4 Novembre». */
+/** The words of a street, before a date in letters that is its name: «via 20 Settembre», «piazza 4 Novembre». */
 private val STREETS = setOf("via", "viale", "piazza", "piazzale", "largo", "vicolo", "contrada", "borgo")
 /** What can come after a day said by its number alone, «the 12th», «il 12»: not «5th Avenue», «1° piano», «3rd place». */
 private val AFTER_A_DAY = setOf("at", "alle", "all", "ore", "h", "from", "dalle", "dall", "dal", "to", "al", "and", "e", "for", "per", "until", "fino")
@@ -1184,7 +1184,8 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
 
     // A day: «oggi», «stasera», «domani sera», «dopodomani», «lunedì», «lunedì prossimo», «il 12», «12 gennaio», «12/1», «next Monday».
     private fun day(i: Int): Match? {
-        if (wordIn(i - 1, STREETS)) return null
+        // «via 20 settembre», «piazza 1° maggio»: the name of a street, not a day; «in piazza domani», «via 31/12» are days
+        if (wordIn(i - 1, STREETS) && spelled(i)) return null
         var j = i
         var articled = false
         var led = false
@@ -1342,6 +1343,15 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
         if (joined(k) && wordIn(k, ORDINALS)) k++ else if (!freeAfter(k - 1)) return null
         val year = yearAt(k)
         return DayRead(Day.OfMonth(d, month, year?.value), year?.next ?: k)
+    }
+
+    /** Whether a day and its month in letters begin at [i]: «20 settembre», «1° maggio», «primo maggio». */
+    private fun spelled(i: Int): Boolean {
+        if (number(i)?.value == null && !isWord(i, "primo")) return false
+        var k = i + 1
+        if (joined(k) && (wordIn(k, ORDINALS) || sign(k) in DEGREES)) k++
+        if (wordIn(k, OF)) k++
+        return monthAt(k) != null
     }
 
     /** After a day, «del mese», «of the month»: where they are there, the first word after them. */
