@@ -14931,7 +14931,11 @@ def real_put(wanted=REAL_FRONT | REAL_BACK):
             tiles.append({"id": f"real-{package}", "guest": {"id": 900000 + len(tiles), "provider": f"{provider}#0"}, "page": page, "col": col, "row": row, "w": w, "h": h})
         else:
             none.append(f"{package} offers {provides(package)}")
-    start_with({**first, "theme": "light", "home": first["home"] | {"tiles": tiles}})
+    # A page with none of them before others that have some is one that a hand added: else the Home closes it up (fitted), and
+    # those after it are on another page than their own.
+    pages = {tile["page"] for tile in tiles}
+    empty = [page for page in range(max(pages, default=0)) if page not in pages]
+    start_with({**first, "theme": "light", "home": first["home"] | {"tiles": tiles, "kept": empty}})
     home()
     has = lambda id: (guest_tile(id=id) or {}).get("guest", {}).get("id", 0)
     until(lambda: not any(has(tile["id"]) for tile in tiles), 20)

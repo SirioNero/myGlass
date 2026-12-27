@@ -45,8 +45,8 @@
   si toccano e tengono come nell'elenco, col menu sollevato dal loro posto (`griglia.md`). Aperta è il pannello di una
   cartella (`Grid.openedOf`, `Motion.Unfold`) sopra la lastra smerigliata di un menu, e non sopra l'elenco nitido e scuro:
   lo sfondo sfocato come lo vede il vetro, il velo della Home se c'è, e lo scuro del menu (`drawFrost` in
-  `home/TileMenu.kt`), che sbiadisce mentre si disegna, senza un'immagine sua né uno shader in più; il vetro cresce dal riquadro, anche da dove l'elenco
-  lo taglia, le icone escono dal loro posto e i nomi arrivano da metà strada; il riquadro e il suo nome intanto non ci sono;
+  `home/TileMenu.kt`), che sbiadisce mentre si disegna, senza un'immagine sua né uno shader in più; il vetro cresce dal
+  riquadro, anche da dove l'elenco lo taglia, le icone escono dal loro posto e i nomi arrivano da metà strada; il riquadro e il suo nome intanto non ci sono;
   se le file non ci stanno scorre; si chiude con un tocco fuori o con Indietro, e torna nel suo riquadro (il resto è qui
   sotto). Toccato il campo, a campo vuoto c'è l'elenco dalla A alla Z sul vetro dei risultati (righe di 56 dp, lettere
   come intestazioni, lo spazio privato in fondo) con l'indice delle lettere sul bordo: solo quelle che hanno app, più «#»,
