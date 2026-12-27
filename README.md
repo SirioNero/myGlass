@@ -67,6 +67,12 @@ ask for with a touch.**
   <img src="docs/screenshots/resize.webp" alt="A widget made narrower by pulling its left side with a finger" width="30%">
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/collections.webp" alt="All the apps in collections, in the Lagoon theme: the most used, the new ones, and the others by kind" width="30%">
+  <img src="docs/screenshots/house.webp" alt="The word kitchen brings the board of that room: a bar for its lights, one for its music, a tile for each other thing" width="30%">
+  <img src="docs/screenshots/private-space.webp" alt="Android's private space, open, at the end of the list of the apps" width="30%">
+</p>
+
 ### Installing
 
 myGlass needs Android 13 or later. [Obtainium](https://github.com/ImranR98/Obtainium) installs it from here and
