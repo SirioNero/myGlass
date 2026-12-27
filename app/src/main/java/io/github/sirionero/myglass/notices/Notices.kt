@@ -94,8 +94,10 @@ class Notices private constructor(private val context: Context) : Memory {
     }
 
     internal fun connected(by: Listener) {
-        kept.begin(by)
         lane.launch {
+            // Only here, to try it: as if Android had brought them so much later.
+            kotlinx.coroutines.delay(90_000)
+            kept.begin(by)
             // Android may have started the process only for this. It is the search that says whether it wants them, once it has read its file.
             context.search
             settle()
