@@ -8318,15 +8318,16 @@ def playing_spoiled():
         long = lambda: [name for names, _ in screen() for name in names if name.startswith(f"{PLAYING}: {TRAIN} {TRAIN}")]
         if not on_screen(long, 25):
             raise Wrong(f"of a song of ten thousand letters the widget says nothing. On the screen: {words()}")
-        if len(long()[0]) > 400:
-            raise Wrong(f"of a song of ten thousand letters the widget says {len(long()[0])} of them")
+        letters = len(long()[0])
+        if letters > 400:
+            raise Wrong(f"of a song of ten thousand letters the widget says {letters} of them")
         picture("playing-song-endless")
         friend_plays("nameless")
         shows_playing(f"{NOTHING_PLAYS}, Friend", "with an app that says neither what it plays nor who plays it,")
     finally:
         adb("shell", "settings delete global hidden_api_policy")
         friend_plays("song")
-    return f"of ten thousand letters it says {len(long()[0]) if long() else 'fewer'}"
+    return f"of ten thousand letters it says {letters}"
 
 
 def drawn_frames():
