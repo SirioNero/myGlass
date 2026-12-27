@@ -4,6 +4,8 @@
 set -e
 tag=$1
 dir=$(mktemp -d)
+# Its folder goes also when it stops half way, as set -e makes it do at the first error.
+trap 'rm -rf "$dir"' EXIT
 gh api "repos/SirioNero/myGlass/releases/tags/$tag" > "$dir/release.json"
 python3 -I - "$dir/release.json" <<'PY'
 import json, sys
@@ -16,4 +18,3 @@ id=$(python3 -I -c 'import json,sys; print(next(a["id"] for a in json.load(open(
 gh api -H "Accept: application/octet-stream" "repos/SirioNero/myGlass/releases/assets/$id" > "$dir/myGlass.apk"
 sha256sum "$dir/myGlass.apk"
 python3 -I "$(dirname "$0")/apk.py" "$dir/myGlass.apk"
-rm -rf "$dir"
