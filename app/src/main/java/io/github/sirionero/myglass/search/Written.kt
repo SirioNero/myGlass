@@ -137,7 +137,7 @@ internal fun monthFirst(locale: Locale): Boolean = MONTH_FIRST.getOrPut(locale) 
 
 // The words.
 
-private enum class Unit { Minute, Hour, Day, Week, Month, Year }
+private enum class Span { Minute, Hour, Day, Week, Month, Year }
 
 /** A part of the day: what it says of an hour that can be read two ways, and the hour of one that says no other. */
 private enum class Part { Morning, Afternoon, Evening, Night }
@@ -167,14 +167,14 @@ private val TENS = setOf("twenty", "thirty", "forty", "fifty")
 private val ONE = setOf("un", "uno", "una", "a", "an", "one")
 
 private val UNITS_IT = mapOf(
-    "minuto" to Unit.Minute, "minuti" to Unit.Minute, "min" to Unit.Minute, "ora" to Unit.Hour, "ore" to Unit.Hour, "h" to Unit.Hour,
-    "giorno" to Unit.Day, "giorni" to Unit.Day, "gg" to Unit.Day, "settimana" to Unit.Week, "settimane" to Unit.Week,
-    "mese" to Unit.Month, "mesi" to Unit.Month, "anno" to Unit.Year, "anni" to Unit.Year,
+    "minuto" to Span.Minute, "minuti" to Span.Minute, "min" to Span.Minute, "ora" to Span.Hour, "ore" to Span.Hour, "h" to Span.Hour,
+    "giorno" to Span.Day, "giorni" to Span.Day, "gg" to Span.Day, "settimana" to Span.Week, "settimane" to Span.Week,
+    "mese" to Span.Month, "mesi" to Span.Month, "anno" to Span.Year, "anni" to Span.Year,
 )
 private val UNITS_EN = mapOf(
-    "minute" to Unit.Minute, "minutes" to Unit.Minute, "min" to Unit.Minute, "mins" to Unit.Minute, "hour" to Unit.Hour,
-    "hours" to Unit.Hour, "hr" to Unit.Hour, "hrs" to Unit.Hour, "h" to Unit.Hour, "day" to Unit.Day, "days" to Unit.Day,
-    "week" to Unit.Week, "weeks" to Unit.Week, "month" to Unit.Month, "months" to Unit.Month, "year" to Unit.Year, "years" to Unit.Year,
+    "minute" to Span.Minute, "minutes" to Span.Minute, "min" to Span.Minute, "mins" to Span.Minute, "hour" to Span.Hour,
+    "hours" to Span.Hour, "hr" to Span.Hour, "hrs" to Span.Hour, "h" to Span.Hour, "day" to Span.Day, "days" to Span.Day,
+    "week" to Span.Week, "weeks" to Span.Week, "month" to Span.Month, "months" to Span.Month, "year" to Span.Year, "years" to Span.Year,
 )
 
 private val PARTS = mapOf(
@@ -601,10 +601,10 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
         }
         (UNITS_IT[word(j)] ?: UNITS_EN[word(j)])?.let { unit ->
             val every = when (unit) {
-                Unit.Day -> ChronoUnit.DAYS
-                Unit.Week -> ChronoUnit.WEEKS
-                Unit.Month -> ChronoUnit.MONTHS
-                Unit.Year -> ChronoUnit.YEARS
+                Span.Day -> ChronoUnit.DAYS
+                Span.Week -> ChronoUnit.WEEKS
+                Span.Month -> ChronoUnit.MONTHS
+                Span.Year -> ChronoUnit.YEARS
                 else -> return null
             }
             return Hit(j + 1, Again(Repeat(every, times)))
@@ -662,14 +662,14 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
         val amount = quantity(i + 1, english) ?: return null
         val (unit, count) = amount.value
         val whole = count.toInt()
-        if (unit >= Unit.Day && count != whole.toDouble()) return null
+        if (unit >= Span.Day && count != whole.toDouble()) return null
         val bit = when (unit) {
-            Unit.Minute -> Later(count.toLong())
-            Unit.Hour -> Later((count * 60).toLong())
-            Unit.Day -> OnDay(Day.After(whole))
-            Unit.Week -> OnDay(Day.After(whole * 7))
-            Unit.Month -> OnDay(Day.AfterMonths(whole))
-            Unit.Year -> OnDay(Day.AfterMonths(whole * 12))
+            Span.Minute -> Later(count.toLong())
+            Span.Hour -> Later((count * 60).toLong())
+            Span.Day -> OnDay(Day.After(whole))
+            Span.Week -> OnDay(Day.After(whole * 7))
+            Span.Month -> OnDay(Day.AfterMonths(whole))
+            Span.Year -> OnDay(Day.AfterMonths(whole * 12))
         }
         return Hit(amount.next, bit)
     }
@@ -681,10 +681,10 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
         val (unit, count) = amount.value
         val whole = count.toInt()
         val bit = when (unit) {
-            Unit.Minute -> Lasting(minutes = count.toLong())
-            Unit.Hour -> Lasting(minutes = (count * 60).toLong())
-            Unit.Day -> if (count == whole.toDouble()) Lasting(days = whole) else return null
-            Unit.Week -> if (count == whole.toDouble()) Lasting(days = whole * 7) else return null
+            Span.Minute -> Lasting(minutes = count.toLong())
+            Span.Hour -> Lasting(minutes = (count * 60).toLong())
+            Span.Day -> if (count == whole.toDouble()) Lasting(days = whole) else return null
+            Span.Week -> if (count == whole.toDouble()) Lasting(days = whole * 7) else return null
             else -> return null
         }
         if (bit.minutes <= 0 && bit.days <= 0) return null
@@ -692,13 +692,13 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
     }
 
     /** So many minutes, hours, days, weeks, months or years: «due ore», «mezz'ora», «1h30», «1,5 ore», «an hour and a half». */
-    private fun quantity(j: Int, english: Boolean?): Read<Pair<Unit, Double>>? {
+    private fun quantity(j: Int, english: Boolean?): Read<Pair<Span, Double>>? {
         if (english != true && (isWord(j, "mezzora") || (isWord(j, "mezz") && isWord(j + 1, "ora")))) {
-            return Read(Unit.Hour to 0.5, if (isWord(j, "mezzora")) j + 1 else j + 2)
+            return Read(Span.Hour to 0.5, if (isWord(j, "mezzora")) j + 1 else j + 2)
         }
         if (english != false && isWord(j, "half")) {
             val k = if (wordIn(j + 1, ONE)) j + 2 else j + 1
-            if (isWord(k, "hour")) return Read(Unit.Hour to 0.5, k + 1)
+            if (isWord(k, "hour")) return Read(Span.Hour to 0.5, k + 1)
             return null
         }
         val count = count(j) ?: return null
@@ -712,7 +712,7 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
         } else if (english != false && isWord(next, "and") && wordIn(next + 1, ONE) && isWord(next + 2, "half")) {
             n += 0.5
             next += 3
-        } else if (unit == Unit.Hour && isWord(k, "h") && joined(next)) {
+        } else if (unit == Span.Hour && isWord(k, "h") && joined(next)) {
             // «1h30»
             val minutes = number(next)?.value
             if (minutes != null && number(next)!!.plain.length == 2 && minutes < 60) {
