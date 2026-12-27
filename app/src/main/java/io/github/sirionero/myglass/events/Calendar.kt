@@ -76,7 +76,8 @@ class PhoneCalendar(private val context: Context) {
                         title = told(rows.getString(TITLE)),
                         place = told(rows.getString(PLACE)),
                         colour = rows.intOrNull(COLOUR),
-                        repeats = original != null || !rows.isNull(RULE) || !rows.isNull(DATES),
+                        // One time that was changed of one that repeats is an event of its own, which has no rule.
+                        every = everyOf(rows.getString(RULE)) ?: Every.Other.takeIf { original != null || !rows.isNull(DATES) },
                     )
                 }
                 // How many and how long, which says nothing of what they are.

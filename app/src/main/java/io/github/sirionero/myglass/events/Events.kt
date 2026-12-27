@@ -22,8 +22,8 @@ const val DAY = 24 * 60 * 60 * 1000L
  * of these, with the same [series]. [id] is the event, which opens it in its calendar. [begin] and [end] are moments, in
  * milliseconds; but of one that is [allDay] they are the midnights in UTC of its first day and of the day after its last one,
  * whatever the time zone of the phone: what they say is dates (see [firstDay]). What its calendar app wrote, the [title], the
- * [place] and the [colour] (the event's own, or that of its calendar), can be missing. Of one that [repeats] the search shows
- * one time ([once]).
+ * [place] and the [colour] (the event's own, or that of its calendar), can be missing. Of one that repeats, [every] says how
+ * often, where its rule says it plainly; the search shows one time of it ([once]).
  */
 @Immutable
 data class Event(
@@ -35,8 +35,30 @@ data class Event(
     val title: String?,
     val place: String?,
     val colour: Int?,
-    val repeats: Boolean,
-)
+    val every: Every?,
+) {
+    val repeats: Boolean get() = every != null
+}
+
+/** How often one repeats: every day, week, month or year, or else in another way, which is only said to be one that repeats. */
+enum class Every { Day, Week, Month, Year, Other }
+
+/**
+ * How often one with this [rule] repeats (`RRULE`, RFC 5545): a day, a week, a month or a year, where it says that and no more
+ * than one at a time; [Every.Other] for any other rule. Null without a rule: then it repeats only if Android says so otherwise.
+ */
+fun everyOf(rule: String?): Every? {
+    if (rule.isNullOrBlank()) return null
+    val parts = rule.split(';').mapNotNull { part -> part.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0].trim().uppercase() to it[1].trim().uppercase() } }.toMap()
+    if (parts["INTERVAL"]?.let { it != "1" } == true) return Every.Other
+    return when (parts["FREQ"]) {
+        "DAILY" -> Every.Day
+        "WEEKLY" -> Every.Week
+        "MONTHLY" -> Every.Month
+        "YEARLY" -> Every.Year
+        else -> Every.Other
+    }
+}
 
 /** The date of a moment in UTC: that of one that is all day. */
 private fun dateInUtc(at: Long): LocalDate = Instant.ofEpochMilli(at).atOffset(ZoneOffset.UTC).toLocalDate()
@@ -137,3 +159,4 @@ fun List<Event>.nextChange(now: Long, zone: ZoneId): Long {
     }
     return next
 }
+

@@ -4,11 +4,13 @@ import io.github.sirionero.myglass.events.CANCELLED
 import io.github.sirionero.myglass.events.DAY
 import io.github.sirionero.myglass.events.DECLINED
 import io.github.sirionero.myglass.events.Event
+import io.github.sirionero.myglass.events.Every
 import io.github.sirionero.myglass.events.ahead
 import io.github.sirionero.myglass.events.asked
 import io.github.sirionero.myglass.events.between
 import io.github.sirionero.myglass.events.byTime
 import io.github.sirionero.myglass.events.counts
+import io.github.sirionero.myglass.events.everyOf
 import io.github.sirionero.myglass.events.firstDay
 import io.github.sirionero.myglass.events.from
 import io.github.sirionero.myglass.events.going
@@ -41,11 +43,11 @@ class EventsTest {
     private var ids = 0L
 
     private fun timed(begin: Long, end: Long, title: String = "Dentista", series: Long? = null) =
-        (++ids).let { Event(it, series ?: it, begin, end, false, title, null, null, series != null) }
+        (++ids).let { Event(it, series ?: it, begin, end, false, title, null, null, if (series != null) Every.Week else null) }
 
     /** All day, as Android writes it: from the midnight of the first day in UTC to that of the day after the last one. */
     private fun allDay(first: String, last: String = first, title: String = "Compleanno") =
-        (++ids).let { Event(it, it, utcMidnight(first), utcMidnight(last) + DAY, true, title, null, null, false) }
+        (++ids).let { Event(it, it, utcMidnight(first), utcMidnight(last) + DAY, true, title, null, null, null) }
 
     @Test
     fun `one that is all day is on the date its calendar wrote, in Rome and in New York`() {
@@ -195,6 +197,21 @@ class EventsTest {
         assertEquals(at("2026-12-28T00:00", rome), listOf(dentist, coffee, tomorrow).nextChange(at("2026-12-27T13:00", rome), rome))
         // One of all day ends at midnight, as the day does.
         assertEquals(at("2026-12-28T00:00", rome), listOf(allDay("2026-12-27")).nextChange(now, rome))
+    }
+
+    @Test
+    fun `how often one repeats is said where its rule says it plainly`() {
+        assertEquals(null, everyOf(null))
+        assertEquals(null, everyOf(""))
+        assertEquals(Every.Day, everyOf("FREQ=DAILY"))
+        assertEquals(Every.Week, everyOf("FREQ=WEEKLY;WKST=MO;BYDAY=SA"))
+        assertEquals(Every.Week, everyOf("freq=weekly;interval=1;byday=sa"))
+        assertEquals(Every.Month, everyOf("FREQ=MONTHLY;BYMONTHDAY=12;COUNT=10"))
+        assertEquals(Every.Year, everyOf("FREQ=YEARLY;UNTIL=20301231T000000Z"))
+        // Every other week is not every week; and what is not understood is only one that repeats.
+        assertEquals(Every.Other, everyOf("FREQ=WEEKLY;INTERVAL=2"))
+        assertEquals(Every.Other, everyOf("FREQ=HOURLY"))
+        assertEquals(Every.Other, everyOf("anything at all"))
     }
 
     /** Thousands of events at random, in zones at random: what has to be true of each of them is. */
