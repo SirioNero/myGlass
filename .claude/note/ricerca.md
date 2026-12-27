@@ -187,7 +187,9 @@
   e firmate da un certificato solo. Nessun pacchetto è speciale. È l'unica azione di `<queries>` (`.github/apk_guard.txt`),
   e la libreria è `androidx.media`, quella con `MediaBrowserCompat.search`: niente media3. Finché nessuno tocca, a quelle app
   non arriva niente e non ci si collega: `look()`, in `warm` e nella pagina, chiede solo ad Android.
-  - La pagina "Ricerca" ha "Dentro le app di musica" solo se ce n'è una, e lì ognuna è spenta finché un dito non la accende,
+  - La pagina "Ricerca" ha "Dentro le app di musica" solo se ce n'è una, dopo quello che si sceglie delle fonti accese sopra
+    (lo store, il motore di ricerca: chi ha appena acceso il web lo trova subito sotto), come nei risultati vengono dopo tutto
+    il resto; poi "Più usate" e la frase sulla riservatezza. Lì ognuna è spenta finché un dito non la accende,
     con sotto cosa riceve. La scelta è in `search.json` e va nelle copie; la concessione, col certificato, è in
     `no_backup/granted.json` con quella della casa (`Grants`: un file solo, che `Keeper` e `MusicApps` cambiano ognuno nella
     sua parte). Da una copia torna spenta, e la pagina dice che era accesa; se l'app non c'è più o ha un'altra firma non

@@ -281,7 +281,6 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, clo
                 }
             }
         }
-        PlayersBlock(search)
         if (Group.Downloads in sources.on) Block(stringResource(R.string.search_store)) {
             Chips {
                 val home = search.stores.home(sources.choices.store)
@@ -290,6 +289,9 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, clo
             }
         }
         if (Group.Web in sources.on) EngineBlock(search, sight = about == Group.Web)
+        // Under what the switches have to be told: who has just turned the web on finds where to choose its engine right under
+        // them. In the results too the music apps come under all the rest.
+        PlayersBlock(search)
         val opened = context.myGlass.apps.opened
         val some by opened.now.collectAsStateWithLifecycle()
         Block(stringResource(R.string.find_most)) {
