@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -100,8 +101,10 @@ internal fun RoomBoard(searching: Searching, rooms: List<HouseRoom>, typed: Stri
     val narrow = narrowHouse()
     var chosen by remember(rooms.map { it.id }) { mutableStateOf(rooms.first().id) }
     val found = rooms.firstOrNull { it.id == chosen } ?: rooms.first()
+    val music = remember(found.id) { MusicKept() }
     // As it is now: the things that were found in it, as the house has them, in the order in which they are seen.
-    val room = remember(found, now) { roomsOf(found.things.map { now.thing(it.id) ?: it }).firstOrNull { it.id == found.id } ?: found }
+    val room = remember(found, now) { (roomsOf(found.things.map { now.thing(it.id) ?: it }).firstOrNull { it.id == found.id } ?: found).after(music.last, music.hand) }
+    SideEffect { music.last = room.player?.id }
     val ids = room.things.map { it.id }
     DisposableEffect(sight, ids) { onDispose { ids.forEach(sight::gone) } }
     val arrives = remember(found.id) { Animatable(0f) }
@@ -146,8 +149,12 @@ internal fun RoomBoard(searching: Searching, rooms: List<HouseRoom>, typed: Stri
                 Spacer(Modifier.height(8.dp))
                 MusicCapsule(
                     player, now, typed, sight.calm, narrow, source, numbers, text,
-                    run = { house.touch(player.id, ThingKind.Media, it) },
+                    run = {
+                        music.hand = player.id
+                        house.touch(player.id, ThingKind.Media, it)
+                    },
                     set = { level ->
+                        music.hand = player.id
                         house.touch(player.id, ThingKind.Media, Verb.Level, level)
                         player.id in house.now.value.levels
                     },
