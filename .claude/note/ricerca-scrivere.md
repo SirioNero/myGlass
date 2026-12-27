@@ -19,7 +19,8 @@
   l'ordine di giorno e mese in cifre; le parole sono di italiano e inglese insieme, qualunque sia la lingua del telefono, con o
   senza accenti e maiuscole. Oltre 200 segni (`LONGEST_WRITTEN`) non legge: è un testo incollato.
 - `Written`: `title`, `first`, `last`, `begin` (null: tutto il giorno, `allDay`), `end` dove è scritta, `lasts` dove è scritto
-  quanto dura, `every` (`Repeat`, con `rule` in RRULE). Ore e date sono quelle dell'orologio del telefono.
+  quanto dura, `every` (`Repeat`, con `rule` in RRULE). Ore e date sono quelle dell'orologio del telefono; la notte in cui l'ora
+  torna indietro, `secondTime` dice se l'inizio è la seconda volta di quell'ora (`begins` e `extras` lo sanno già).
 - `by` (`Clue`), il più sicuro di quello che le parole hanno detto: `Hour` (un'ora scritta, «alle 15», «15:30», «dalle 9», «tra
   due ore»; «stasera» no, è una parte del giorno), `Date` (una data col mese, anche in cifre: «12 gennaio», «12/1», «dal 3 al 10
   agosto»), `Weekday` («martedì», «ogni lunedì»), `FromToday` («oggi», «domani», «stasera», «tra tre giorni»), `DayNumber` («il
@@ -98,7 +99,8 @@
 - Quanto dura, senza quando: niente («ferie per tre giorni»). Ore e giorni interi insieme: niente.
 - Un'ora scritta che non può essere («at 25:00»): non si è capito, niente.
 - Dove l'ora salta: un'ora che quella notte non c'è è quella dopo il salto (02:30 il 28 marzo a Roma è 03:30); quanto dura è di
-  ore vere; una fine nell'ora che torna è la seconda volta, se la prima non viene dopo l'inizio.
+  ore vere; una fine nell'ora che torna è la seconda volta, se la prima non viene dopo l'inizio. Da adesso («tra due ore») è
+  tanto tempo vero dopo adesso, anche la notte in cui l'ora torna: alle 01:50 è la seconda volta delle 02:50 (`secondTime`).
 
 ## Cosa non è un impegno
 

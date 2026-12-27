@@ -36,7 +36,9 @@ import java.util.concurrent.ConcurrentHashMap
  * capitals and its accents; and when, on the clock of the phone. One with no [begin] is all day, from its [first] day to its [last].
  * One with a [begin] has an [end] where that is written («dalle 9 alle 10»), on its [last] day, which is the next one where it goes
  * on after midnight; where how long it lasts is written instead («per due ore»), [lasts] says it, and the end is so long after the
- * begin even where the clock jumps. Of one that repeats, [every] says how often. [by] says what of the words it was understood by.
+ * begin even where the clock jumps. Where the clock goes back an hour and the begin is in the hour that comes twice, [secondTime] says
+ * whether it is the second one («tra due ore» typed at 01:50 that night). Of one that repeats, [every] says how often. [by] says what
+ * of the words it was understood by.
  */
 data class Written(
     val title: String,
@@ -47,6 +49,7 @@ data class Written(
     val lasts: Duration? = null,
     val every: Repeat? = null,
     val by: Clue,
+    val secondTime: Boolean = false,
 ) {
     val allDay: Boolean get() = begin == null
 }
@@ -128,12 +131,14 @@ private const val AN_HOUR = 3_600_000L
 
 /** When it begins, in milliseconds: of one all day, the midnight in UTC that begins its first day. */
 fun Written.begins(zone: ZoneId): Long =
-    begin?.let { ZonedDateTime.of(first, it, zone).toInstant().toEpochMilli() } ?: first.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+    begin?.let { ZonedDateTime.of(first, it, zone).second(secondTime).toInstant().toEpochMilli() } ?: first.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+
+private fun ZonedDateTime.second(second: Boolean): ZonedDateTime = if (second) withLaterOffsetAtOverlap() else this
 
 /** When it is over, in milliseconds, where that is written (else null, and the page of the calendar is given an hour): of one all day, the midnight in UTC after its last day. */
 fun Written.ends(zone: ZoneId): Long? {
     val begin = begin ?: return last.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
-    val from = ZonedDateTime.of(first, begin, zone)
+    val from = ZonedDateTime.of(first, begin, zone).second(secondTime)
     lasts?.let { return from.plus(it).toInstant().toEpochMilli() }
     val at = ZonedDateTime.of(last, end ?: return null, zone)
     // Where the clock goes back an hour, the end is the second time of that hour if the first is not after the begin.
@@ -1762,7 +1767,9 @@ private fun Heard.at(title: String, hint: Part?, early: Boolean, now: ZonedDateT
     val every = every
     later?.let { minutes ->
         if (days.isNotEmpty() || last != null || begin != null || end != null || part != null || every != null || lastsDays != null || allDay) return null
-        return timed(title, now.plusMinutes(minutes).truncatedTo(ChronoUnit.MINUTES).toLocalDateTime(), null, lasts, zone, null, Clue.Hour)
+        // As much later as it says, on the clock: where it goes back an hour, maybe the second time of that hour
+        val at = now.plusMinutes(minutes).truncatedTo(ChronoUnit.MINUTES)
+        return timed(title, at.toLocalDateTime(), null, lasts, zone, null, Clue.Hour, second = at.isAfter(ZonedDateTime.of(at.toLocalDateTime(), zone)))
     }
     if (end != null && (begin == null || lasts != null)) return null
     val wholeDays = allDay || last != null || lastsDays != null
@@ -1818,13 +1825,25 @@ private fun Heard.at(title: String, hint: Part?, early: Boolean, now: ZonedDateT
     return timed(title, from, until, lasts, zone, every, clue)
 }
 
-/** One with hours, from [from] to [until] or for [lasts] minutes, on the clock as it is there: where it jumps, as it is after the jump. */
-private fun timed(title: String, from: LocalDateTime, until: LocalDateTime?, lasts: Long?, zone: ZoneId, every: Repeat?, by: Clue): Written {
-    val begins = ZonedDateTime.of(from, zone)
+/**
+ * One with hours, from [from] to [until] or for [lasts] minutes, on the clock as it is there: where it jumps, as it is after the jump;
+ * where it goes back, the first time of the hour that comes twice, or the [second].
+ */
+private fun timed(
+    title: String,
+    from: LocalDateTime,
+    until: LocalDateTime?,
+    lasts: Long?,
+    zone: ZoneId,
+    every: Repeat?,
+    by: Clue,
+    second: Boolean = false,
+): Written {
+    val begins = ZonedDateTime.of(from, zone).second(second)
     val ends = until?.let { ZonedDateTime.of(it, zone) } ?: lasts?.let { begins.plusMinutes(it) }
     val begin = begins.toLocalDateTime()
     val end = ends?.toLocalDateTime()
-    return Written(title, begin.toLocalDate(), (end ?: begin).toLocalDate(), begin.toLocalTime(), end?.toLocalTime(), lasts?.let(Duration::ofMinutes), every, by)
+    return Written(title, begin.toLocalDate(), (end ?: begin).toLocalDate(), begin.toLocalTime(), end?.toLocalTime(), lasts?.let(Duration::ofMinutes), every, by, second)
 }
 
 /**

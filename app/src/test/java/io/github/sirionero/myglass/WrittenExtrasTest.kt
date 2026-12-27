@@ -18,6 +18,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.DayOfWeek
 import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -117,6 +118,33 @@ class WrittenExtrasTest {
         val second = Written("riunione", LocalDate.of(2027, 10, 31), begin = LocalTime.of(2, 40), end = LocalTime.of(2, 20), by = Clue.Hour)
         assertEquals(Duration.ofMinutes(40).toMillis(), second.length())
         assertEquals(day, written("festa domenica", at = "2027-10-29T10:00").length())
+        // «tra due ore» typed at 01:50 that night is two hours of time later: the second 02:50, not the first.
+        val now = ms("2027-10-31T01:50")
+        val later = written("chiamare Luca tra due ore", at = "2027-10-31T01:50").extras(rome)
+        assertEquals(now + 2 * hour, later[EVENT_BEGIN])
+        assertEquals(now + 3 * hour, later[EVENT_END])
+        assertEquals(now + 70 * 60_000L, written("chiamare Luca tra 70 minuti", at = "2027-10-31T01:50").extras(rome)[EVENT_BEGIN])
+    }
+
+    @Test
+    fun `from now is so much time later, wherever the clock jumps`() {
+        // Of each, the two jumps of 2027, and the three hours around them, every ten minutes; Lord Howe jumps half an hour.
+        val zones = listOf("Europe/Rome", "America/New_York", "Australia/Lord_Howe", "Pacific/Chatham", "America/Santiago")
+        for (name in zones) {
+            val zone = ZoneId.of(name)
+            var from = Instant.parse("2027-01-01T00:00:00Z")
+            repeat(2) {
+                val jump = zone.rules.nextTransition(from).instant
+                for (step in -18..18) {
+                    val now = jump.toEpochMilli() + step * 10 * 60_000L
+                    for (minutes in listOf(10, 70, 120)) {
+                        val found = writtenIn("chiamare Luca tra $minutes minuti", now, zone, Locale.ITALY)
+                        assertEquals("$name ${Instant.ofEpochMilli(now)} +$minutes", now + minutes * 60_000L, found?.extras(zone)?.get(EVENT_BEGIN))
+                    }
+                }
+                from = jump
+            }
+        }
     }
 
     @Test
