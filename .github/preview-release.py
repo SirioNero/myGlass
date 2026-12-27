@@ -8879,21 +8879,22 @@ def agenda_today():
 
 
 def agenda_said():
-    """What the widget of the events says to who has the screen read aloud, and where it is; (None, None) if it is not there."""
+    """What may be a widget of the events, as it is said to who has the screen read aloud, and where it is: [(what, box)]. Another
+    widget may begin with the day too."""
     begins = re.compile(rf"({AGENDA}$|{AGENDA}\. |({'|'.join(WEEKDAYS)}) \d+\. )", re.I)
-    return next(((said, box) for names, box in screen() for said in names if len(box) == 4 and begins.match(said)), (None, None))
+    return [(said, box) for names, box in screen() for said in names if len(box) == 4 and begins.match(said)]
 
 
 def agenda_says(wanted, after, within=25):
-    """The widget says something that is [wanted], or it is wrong: what it says."""
-    seen_ = [None]
+    """A widget of the events says something that is [wanted], or it is wrong: what it says, and where it is."""
+    seen_ = [[]]
 
     def there():
-        seen_.append(agenda_said()[0])
-        return seen_[-1] is not None and wanted(seen_[-1])
+        seen_.append(agenda_said())
+        return any(wanted(said) for said, _ in seen_[-1])
     if not on_screen(there, within):
-        raise Wrong(f"{after} the widget says {seen_[-1]!r}. On the screen: {words()}")
-    return seen_[-1]
+        raise Wrong(f"{after} the widget says {[said for said, _ in seen_[-1]]!r}. On the screen: {words()}")
+    return next((said, box) for said, box in seen_[-1] if wanted(said))
 
 
 def calendar_buttons():
@@ -8943,9 +8944,16 @@ def agenda_asked():
 def agenda_no():
     """Continua brings Android's question. After its no the widget still says what is missing, and nothing asks again by itself,
     not even when myGlass starts again; the calendar was not read."""
+    # From here on it is at the top of the first page, where the Home button leads, in the place of the widgets that were there:
+    # after a new start the Home is there.
+    saved = settings()
+    tiles = saved["home"]["tiles"]
+    mine = next(tile for tile in tiles if (tile.get("widget") or {}).get("name", {}).get("it") == AGENDA)
+    saved["home"]["tiles"] = [dict(mine, page=0, col=0, row=0), *(tile for tile in tiles if tile.get("app") and not tile.get("page") and tile.get("row", 0) > 1)]
+    start_with(saved)
+    home(fault=Wrong)
     no, _ = calendar_buttons()
-    if not find(AGENDA_MAY_I):
-        go(lambda: tap(AGENDA_REFUSED), AGENDA_MAY_I, GO_ON)
+    go(lambda: tap(AGENDA_REFUSED), AGENDA_MAY_I, GO_ON)
     for _ in range(2):
         tap(GO_ON)
         if until(no, 20):
@@ -8981,7 +8989,7 @@ def agenda_yes():
         raise Wrong(f"Continua did not bring Android's question again. In front: {front()}. On the screen: {words()}")
     touch("swipe", *centre(yes()) * 2, 60)
     today = agenda_today()
-    said_ = agenda_says(lambda said: said.startswith(f"{today} {BRUNA}, fino a") and f"Domani: {OTTAVIA}, dalle 13:00 alle 14:30." in said, "allowed,", 30)
+    said_, _ = agenda_says(lambda said: said.startswith(f"{today} {BRUNA}, fino a") and f"Domani: {OTTAVIA}, dalle 13:00 alle 14:30." in said, "allowed,", 30)
     picture("agenda-allowed")
     if find(AGENDA_MAY_I):
         raise Wrong("it is allowed, and the question is still there")
@@ -8993,15 +9001,8 @@ def agenda_yes():
 def agenda_taps():
     """A touch on an event opens it in the calendar of the phone; one beside the events, under today, opens the calendar. Neither is
     counted among the apps opened more."""
-    # From here on it is at the top of the first page, where the Home button leads, in the place of the widgets that were there.
-    saved = settings()
-    tiles = saved["home"]["tiles"]
-    mine = next(tile for tile in tiles if (tile.get("widget") or {}).get("name", {}).get("it") == AGENDA)
-    saved["home"]["tiles"] = [dict(mine, page=0, col=0, row=0), *(tile for tile in tiles if tile.get("app") and not tile.get("page") and tile.get("row", 0) > 1)]
-    start_with(saved)
     home(fault=Wrong)
-    agenda_says(lambda said: said.startswith(f"{agenda_today()} {BRUNA}"), "at the top of the first page,")
-    left, top, right, bottom = agenda_said()[1]
+    _, (left, top, right, bottom) = agenda_says(lambda said: said.startswith(f"{agenda_today()} {BRUNA}"), "at the top of the first page,")
     # (AgendaLayout) The widget is 7 dp in its tile, and its words 16 dp in it on a pane, 8 with none, where they are a sixth larger:
     # the column of today is 100 dp wide, or 117, and a row 37 dp high, or 43. These points are in both.
     event, beside = (left + dp(7 + 16 + 118 + 30), top + dp(7 + 30)), (left + dp(7 + 30), bottom - dp(7 + 25))
@@ -9064,7 +9065,7 @@ def agenda_changes():
     if not which:
         raise Unseen(f"the calendar of the emulator does not have {OTTAVIA}")
     adb("shell", f"content update --uri {EVENTS}/{which[1]} --bind title:s:{shlex.quote(OTTAVIA_LATE)}")
-    said_ = agenda_says(lambda said: f"Domani: {OTTAVIA_LATE}, " in said, "with its event changed in the calendar,", 20)
+    said_, _ = agenda_says(lambda said: f"Domani: {OTTAVIA_LATE}, " in said, "with its event changed in the calendar,", 20)
     picture("agenda-changed")
     reads = calendar_read(since)
     quiet = clock()
@@ -9113,7 +9114,7 @@ def agenda_spoiled():
     was, since = running(), clock()
     an_event(None, now + 600, now + 2400)
     an_event("Zibaldone " + "z" * 9990, now + 900, now + 2700)
-    said_ = agenda_says(lambda said: "Senza titolo, dalle " in said and "Zibaldone zzz" in said, "with an event with no title and one of 10,000 letters,")
+    said_, _ = agenda_says(lambda said: "Senza titolo, dalle " in said and "Zibaldone zzz" in said, "with an event with no title and one of 10,000 letters,")
     picture("agenda-untitled")
     if len(said_) > 700:
         raise Wrong(f"of a title of 10,000 letters the widget says {len(said_)} letters")

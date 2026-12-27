@@ -384,10 +384,10 @@
     nel calendario degli impegni (`agenda_ready`, con `an_event` di `events`) una colazione cominciata da venti minuti, un pranzo
     domani e un compleanno di tutto il giorno dopo. `agenda-asked` (dalla pagina Widget arriva sulla Home e myGlass chiede subito;
     con "Non ora" dice cosa manca, Android non ha chiesto niente e nel log non c'è una lettura; un tocco richiede), `agenda-no`
-    ("Continua" porta la domanda di Android; dopo il no il widget dice cosa manca, e niente richiede da sé, nemmeno dopo un
-    riavvio), `agenda-yes` (dopo il sì dice, in una frase per TalkBack, la colazione «fino a…» e «Domani: … dalle 13:00 alle
-    14:30»; anche la ricerca guarda tra gli impegni), `agenda-taps` (portato in cima alla prima pagina: un tocco sul primo
-    impegno apre il calendario su di lui, uno sotto oggi il calendario, e nessuno dei due si conta), `agenda-measures`
+    (portato in cima alla prima pagina, "Continua" porta la domanda di Android; dopo il no il widget dice cosa manca, e niente
+    richiede da sé, nemmeno dopo un riavvio), `agenda-yes` (dopo il sì dice, in una frase per TalkBack, la colazione «fino a…» e
+    «Domani: … dalle 13:00 alle 14:30»; anche la ricerca guarda tra gli impegni), `agenda-taps` (un tocco sul primo impegno apre
+    il calendario su di lui, uno sotto oggi il calendario, e nessuno dei due si conta), `agenda-measures`
     (`measures`, col widget sulla Home), `agenda-quiet` (nessuna parola degli impegni nel log o nei file di myGlass).
   - `agenda-more`, col calendario permesso e il widget già in cima alla prima pagina (`agenda_on`): `agenda-changes` (un impegno
     che comincia dopo 45 secondi e dura un minuto: prima ha le sue ore, cominciato «fino alle…», finito non c'è più; il titolo
