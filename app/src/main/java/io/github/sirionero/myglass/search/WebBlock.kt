@@ -174,9 +174,9 @@ private fun Shown(searching: Searching, found: WebFound, words: String, calm: Ca
             WebRow(rememberKnock(calm, "card ${card.opens}"), does = open, vertical = 12.dp, top = true, run = { searching.start(page(card.opens)) }) {
                 if (card.picture != null) Frame(card.picture, CARD, pictures) else MarkTile(Mark.Paper)
                 Column(Modifier.weight(1f), Arrangement.spacedBy(1.dp)) {
-                    Say(card.title, Type.Head, lines = 1)
+                    Say(card.title, Type.Head, lines = 2)
                     card.description?.let { Say(it, Type.Small, LocalTheme.current.soft, lines = 1) }
-                    card.extract?.let { Say(it, Type.Small, lines = 3) }
+                    card.extract?.let { Say(it, Type.Small, modifier = Modifier.padding(top = if (card.description != null) 4.dp else 0.dp), lines = 3) }
                     // Whose words they are, under them: on two lines with the largest letters.
                     Say(stringResource(R.string.find_web_sources), Type.Label, LocalTheme.current.soft, Modifier.padding(top = 3.dp), lines = 2)
                 }
