@@ -86,6 +86,28 @@ class WrittenTest {
     }
 
     @Test
+    fun `an hour of the small hours, in the evening or the night of a day, is in the night after it`() {
+        // Friday 15 January, at ten past eleven in the evening: with the zero as without it.
+        val late = "2027-01-15T23:10"
+        assertEquals("turno | 2027-01-16 02:00", writtenLine("turno stanotte alle 02:00", at = late))
+        assertEquals("turno | 2027-01-16 02:00", writtenLine("turno stanotte alle 2", at = late))
+        assertEquals("volo | 2027-01-16 01:30", writtenLine("volo stanotte alle 01:30", at = late))
+        assertEquals("partita | 2027-01-16 00:30", writtenLine("partita stasera alle 00:30", at = late))
+        assertEquals("festa | 2027-01-17 00:30", writtenLine("festa sabato sera alle 00:30", at = late))
+        assertEquals("festa | 2027-01-17 01:00", writtenLine("festa sabato notte alle 01:00", at = late))
+        assertEquals("festa | 2027-01-17 01:00", writtenLine("festa domani notte alle 01:00", at = late))
+        assertEquals("festa | 2027-01-17 01:00", writtenLine("festa domani notte alle 1", at = late))
+        // In the evening, from one to three.
+        assertEquals("festa | 2027-01-16 01:00", writtenLine("festa stasera all'una", at = "2027-01-15T18:10"))
+        assertEquals("festa | 2027-01-17 01:00", writtenLine("festa sabato sera alle 1", at = "2027-01-15T18:10"))
+        assertEquals("festa | 2027-01-15 17:00", writtenLine("festa stasera alle 5", at = "2027-01-15T12:00"))
+        // Tonight it can still be to come, just after midnight.
+        assertEquals("turno | 2027-01-15 02:00", writtenLine("turno stanotte alle 02:00", at = "2027-01-15T00:10"))
+        // «di notte» after the hour is the small hours of the day that is said.
+        assertEquals("festa | 2027-01-16 03:00", writtenLine("sabato alle 3 di notte festa", at = "2027-01-15T18:10"))
+    }
+
+    @Test
     fun `the title says the half of the day of an hour that can be read two ways`() {
         assertEquals("cena | 2027-01-14 20:00", writtenLine("cena alle 8"))
         assertEquals("cinema | 2027-01-14 21:00", writtenLine("cinema alle 9"))

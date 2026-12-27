@@ -62,8 +62,11 @@
   «cinema», «festa», «pizza», «serata», «dinner», «movie», «party», «date night» la sera, «colazione», «breakfast» la mattina.
 - «oggi alle 9» alle 19 è alle 21: con «oggi», da 7 a 11 è anche di sera, e vale la prima che deve venire. Passate tutte e due, la
   mattina di oggi, come è scritto. Così una parte del giorno di oggi già passata («stamattina» alle 10:30).
-- La notte: «alle 3 di notte» è alle 3 del giorno detto; «sabato notte alle 2», «stanotte alle 2», «stanotte alle 3 del mattino»
-  nella notte dopo quel giorno. Mezzanotte è la fine del giorno su cui è.
+- La notte: «alle 3 di notte» è alle 3 del giorno detto. Con la sera o la notte di un giorno («stasera», «sabato sera»,
+  «stanotte», «domani notte»), un'ora piccola è nella notte dopo quel giorno: con lo zero prima delle 6 (con la notte anche le 6),
+  senza da 1 a 3 con la sera e da 1 a 5 con la notte. «stanotte alle 02:00» venerdì alle 23 è sabato alle 2, «sabato sera
+  all'una» domenica all'una, «stanotte alle 3 del mattino» anche; oggi può essere ancora da venire (a mezzanotte e dieci
+  «stanotte alle 2» è fra due ore). Mezzanotte è la fine del giorno su cui è.
 - Un giorno della settimana è il prossimo che viene, oggi compreso; con l'ora già passata, quello della settimana dopo.
   «prossimo» è il primo dopo oggi, anche se è domani: «venerdì prossimo» di giovedì è domani, di venerdì fra una settimana (lo
   dice la Crusca; la riga dice il giorno, e chi voleva l'altro lo vede). «della prossima settimana» e, in inglese, «next» (lì

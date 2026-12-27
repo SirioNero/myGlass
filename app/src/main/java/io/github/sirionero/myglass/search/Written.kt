@@ -1437,7 +1437,7 @@ private fun Part.allows(minutes: Int): Boolean {
     return when (this) {
         Part.Morning -> h in 4..12
         Part.Afternoon -> h in 12..19
-        Part.Evening -> h >= 16 || h == 0
+        Part.Evening -> h >= 16 || h < 6
         Part.Night -> h >= 20 || h <= 6
     }
 }
@@ -1451,6 +1451,16 @@ private fun Part.allows(minutes: Int): Boolean {
  */
 private fun Hour.readings(said: Part?, hints: Part?, today: Boolean, both: Boolean = false): IntArray {
     if (midnight) return intArrayOf(1440 + m)
+    // «stasera alle 00:30», «sabato sera all'una», «stanotte alle 02:00»: an hour of the small hours, in the evening or the night of the
+    // day that is said, is in the night after it; today, it can still be to come
+    if (part == null && (said == Part.Evening || said == Part.Night)) {
+        val small = when {
+            sure -> (h * 60 + m).takeIf { h < 6 || (h == 6 && said == Part.Night) }
+            said == Part.Evening && h in 1..3 -> h * 60 + m
+            else -> null
+        }
+        if (small != null) return if (today) intArrayOf(small, 1440 + small) else intArrayOf(1440 + small)
+    }
     if (sure) return intArrayOf(h * 60 + m)
     val am = h % 12 * 60 + m
     val pm = am + 720
