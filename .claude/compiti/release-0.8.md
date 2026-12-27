@@ -84,7 +84,8 @@ Trovati dopo, e affidati a `feature/polish-menus` (alle 18:35 UTC, nato dalla ca
     una parte per riga, senza un puntino in fondo (`HouseBoard.kt`).
 16. **L'elenco che resta quando non deve** (va con il 9, stesso codice): schermo spento o chiamata mentre Android chiede il blocco dello spazio privato (`difetti.md`). In
     `HomeScreen.kt`, quando la Home si ferma: resta solo se lo schermo è acceso (`PowerManager.isInteractive`); e `Unlocking` ricorda da quanto la Home è via (`elapsedRealtime`):
-    dopo un minuto si torna alla Home. I casi in `UnlockingTest`.
+    dopo un minuto si torna alla Home. E la domanda si dimentica se `openSpace()` non parte (`SpaceRows.kt`, dove `waits` torna falso). I casi in `UnlockingTest`.
+    Con una tastiera attaccata al telefono, dopo il PIN Android dà il cursore al campo dell'elenco, e la A–Z prende il posto delle raccolte: da decidere se tenerlo così.
 
 ## Regole che valgono per tutti
 

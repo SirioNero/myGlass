@@ -40,7 +40,9 @@ Il codice dell'app è quello di a55db094: dopo ci sono solo prove e note. Cosa �
 dà il cursore al campo dell'elenco. La prova che lo scrive con un dito sulla tastiera è in lavorazione in `fix/list-hands`. La pagina sua di Android (la prima volta
 dopo l'accensione) nell'emulatore non si è mai vista: il suo caso (`Unlocking`) ha solo i test. Un caso raro resta, scritto in `difetti.md`.
 
-**L'utente ha già il link** («Dammi il link per pubblicare la 0.7», 17:22 UTC): porta sul ramo, quindi non cambia.
+Due che non l'hanno scritta hanno riletto quella correzione, uno per romperla: niente da fermare.
+
+**L'utente ha già il link** («Dammi il link per pubblicare la 0.7», 17:22 UTC): porta sul ramo, quindi non cambia. L'ok del coordinatore gli è stato scritto alle 18:54 UTC.
 
 Quando l'utente pubblica: si fermano le Preview in coda (l'APK aspetta una macchina), `check-release.sh v0.7.0` (col venv che ha androguard), `release/v0.7.0` in
 `main`, poi il README con le foto nuove (`docs/readme-0.7`, f3117a08: guardato dal direttore artistico, scelte sue), `published published-photo` su `main`,
