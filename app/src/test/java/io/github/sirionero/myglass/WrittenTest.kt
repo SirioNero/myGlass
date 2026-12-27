@@ -1,0 +1,366 @@
+package io.github.sirionero.myglass
+
+import io.github.sirionero.myglass.search.LONGEST_WRITTEN
+import io.github.sirionero.myglass.search.Written
+import io.github.sirionero.myglass.search.monthFirst
+import io.github.sirionero.myglass.search.writtenIn
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.util.Locale
+
+/** Thursday 14 January 2027, at half past ten in the morning: when the phrases of these tests are typed, unless they say otherwise. */
+internal const val WRITTEN_AT = "2027-01-14T10:30"
+internal val WRITTEN_ZONE: ZoneId = ZoneId.of("Europe/Rome")
+
+/**
+ * What [writtenIn] finds in [typed], typed [at] in [zone] on a phone of [locale], as a line: «dentista | 2027-01-19 15:00», «ferie |
+ * 2027-08-03..2027-08-10», «yoga | 2027-01-15 09:00-10:00 (60m) FREQ=WEEKLY;BYDAY=FR»; «-» where it finds none.
+ */
+internal fun writtenLine(typed: String, at: String = WRITTEN_AT, locale: Locale = Locale.ITALY, zone: ZoneId = WRITTEN_ZONE): String =
+    writtenIn(typed, LocalDateTime.parse(at).atZone(zone).toInstant().toEpochMilli(), zone, locale)?.line() ?: "-"
+
+internal fun Written.line(): String = buildString {
+    append(title).append(" | ").append(first)
+    if (last != first) append("..").append(last)
+    begin?.let { append(' ').append(it) }
+    end?.let { append('-').append(it) }
+    lasts?.let { append(" (").append(it.toMinutes()).append("m)") }
+    every?.let { append(' ').append(it.rule) }
+}
+
+/**
+ * The rules of the events written in words (search/Written.kt, .claude/note/ricerca-scrivere.md): what they say where the words are
+ * not enough, and where they say nothing. The phrases as people write them are in WrittenPhrasesTest.
+ */
+class WrittenTest {
+    @Test
+    fun `an hour without a day is the next that comes`() {
+        assertEquals("dentista | 2027-01-14 15:00", writtenLine("dentista alle 15"))
+        assertEquals("dentista | 2027-01-15 15:00", writtenLine("dentista alle 15", at = "2027-01-14T16:00"))
+        // At the minute itself it is over.
+        assertEquals("dentista | 2027-01-15 15:00", writtenLine("dentista alle 15", at = "2027-01-14T15:00"))
+        assertEquals("dentista | 2027-01-15 00:30", writtenLine("dentista alle 00:30"))
+        // At midnight, the end of the day it is on.
+        assertEquals("festa | 2027-01-15 00:00", writtenLine("festa a mezzanotte"))
+    }
+
+    @Test
+    fun `an hour that can be read two ways is the usual one`() {
+        // From 1 to 6 of the afternoon, from 7 to 11 of the morning, 12 at noon.
+        assertEquals("riunione | 2027-01-14 13:00", writtenLine("riunione alle 1"))
+        assertEquals("riunione | 2027-01-14 15:00", writtenLine("riunione alle 3"))
+        assertEquals("riunione | 2027-01-14 18:00", writtenLine("riunione alle 6"))
+        assertEquals("riunione | 2027-01-15 07:00", writtenLine("riunione alle 7"))
+        assertEquals("riunione | 2027-01-14 11:00", writtenLine("riunione alle 11"))
+        assertEquals("riunione | 2027-01-14 12:00", writtenLine("riunione alle 12"))
+        assertEquals("riunione | 2027-01-15 09:00", writtenLine("riunione alle 9"))
+        // Not where the minutes, a zero, the day or the words say which.
+        assertEquals("riunione | 2027-01-15 06:45", writtenLine("riunione alle 06:45"))
+        assertEquals("riunione | 2027-01-14 20:00", writtenLine("riunione alle 8 di sera"))
+        assertEquals("riunione | 2027-01-15 06:00", writtenLine("riunione alle 6 di mattina"))
+        assertEquals("riunione | 2027-01-14 15:00", writtenLine("riunione alle 3 del pomeriggio"))
+        assertEquals("riunione | 2027-01-15 03:00", writtenLine("riunione alle 3 di notte"))
+        assertEquals("riunione | 2027-01-17 02:00", writtenLine("riunione sabato notte alle 2"))
+        assertEquals("meeting | 2027-01-15 07:00", writtenLine("meeting at 7am"))
+        assertEquals("meeting | 2027-01-14 19:00", writtenLine("meeting at 7pm"))
+        assertEquals("riunione | 2027-01-14 19:00", writtenLine("riunione alle 19"))
+    }
+
+    @Test
+    fun `today at nine is the nine that is still to come`() {
+        assertEquals("riunione | 2027-01-14 21:00", writtenLine("riunione oggi alle 9", at = "2027-01-14T19:00"))
+        assertEquals("riunione | 2027-01-14 09:00", writtenLine("riunione oggi alle 9", at = "2027-01-14T08:00"))
+        // Both over: what is written is today, and the usual one of the two.
+        assertEquals("riunione | 2027-01-14 09:00", writtenLine("riunione oggi alle 9", at = "2027-01-14T22:00"))
+        // Without «oggi», tomorrow morning.
+        assertEquals("riunione | 2027-01-15 09:00", writtenLine("riunione alle 9", at = "2027-01-14T19:00"))
+        // A part of today that is over is still today: it is what is written.
+        assertEquals("palestra | 2027-01-14 09:00", writtenLine("palestra stamattina"))
+    }
+
+    @Test
+    fun `the title says the half of the day of an hour that can be read two ways`() {
+        assertEquals("cena | 2027-01-14 20:00", writtenLine("cena alle 8"))
+        assertEquals("cinema | 2027-01-14 21:00", writtenLine("cinema alle 9"))
+        assertEquals("aperitivo | 2027-01-15 19:00", writtenLine("aperitivo domani alle 7"))
+        assertEquals("colazione | 2027-01-15 06:00", writtenLine("colazione alle 6"))
+        assertEquals("serata giochi | 2027-01-16 21:00", writtenLine("serata giochi sabato alle 9"))
+        assertEquals("dinner | 2027-01-15 20:00", writtenLine("dinner tomorrow at 8"))
+        // Both halves in the title say neither.
+        assertEquals("colazione e cena | 2027-01-15 08:00", writtenLine("colazione e cena alle 8"))
+        // Not against what the hour says.
+        assertEquals("cena | 2027-01-15 08:00", writtenLine("cena alle 8 di mattina"))
+    }
+
+    @Test
+    fun `a day that is over this year is of the next one`() {
+        assertEquals("ferie | 2028-01-12", writtenLine("ferie 12 gennaio"))
+        assertEquals("ferie | 2027-01-14", writtenLine("ferie 14 gennaio"))
+        assertEquals("ferie | 2027-01-15", writtenLine("ferie 15 gennaio"))
+        assertEquals("ferie | 2028-01-01", writtenLine("ferie 1 gennaio", at = "2027-12-31T23:00"))
+        // An hour of today that is over: the next day that it can be, of what is written.
+        assertEquals("ferie | 2028-01-14 09:00", writtenLine("ferie 14 gennaio alle 9"))
+        assertEquals("dentista | 2027-02-14 09:00", writtenLine("dentista il 14 alle 9"))
+        // A year that is written is not changed: an event before today is what is asked.
+        assertEquals("dentista | 2027-01-12", writtenLine("dentista 12/1/2027"))
+    }
+
+    @Test
+    fun `the 31st of a month without it is of the next month that has it`() {
+        assertEquals("affitto | 2027-03-31", writtenLine("affitto il 31", at = "2027-02-03T10:00"))
+        assertEquals("affitto | 2027-03-30", writtenLine("affitto il 30", at = "2027-02-03T10:00"))
+        assertEquals("affitto | 2027-03-29", writtenLine("affitto il 29", at = "2027-02-03T10:00"))
+        assertEquals("affitto | 2028-02-29", writtenLine("affitto il 29", at = "2028-02-03T10:00"))
+        assertEquals("affitto | 2027-05-31", writtenLine("affitto il 31", at = "2027-04-10T10:00"))
+        assertEquals("affitto | 2027-01-31", writtenLine("affitto il 31"))
+    }
+
+    @Test
+    fun `the 29th of February is of the next year that has it`() {
+        assertEquals("festa | 2028-02-29", writtenLine("festa 29 febbraio"))
+        assertEquals("festa | 2032-02-29", writtenLine("festa 29 febbraio", at = "2028-03-01T10:00"))
+        assertEquals("festa | 2028-02-29", writtenLine("festa 29/2"))
+        assertEquals("-", writtenLine("festa 29/2/2027"))
+    }
+
+    @Test
+    fun `a day that can't be is nothing`() {
+        for (typed in listOf("visita 31 aprile", "visita il 30 febbraio", "visita 32 gennaio", "visita 13/13", "visita 31/4", "visita 0/1"))
+            assertEquals(typed, "-", writtenLine(typed))
+        // A year far away is a year of something else: «4 marzo 1943».
+        for (typed in listOf("compleanno 12/1/1990", "compleanno 12/1/2040", "compleanno 4 marzo 1943", "compleanno 12/1/26"))
+            assertEquals(typed, "-", writtenLine(typed))
+        assertEquals("compleanno | 2037-01-12", writtenLine("compleanno 12/1/2037"))
+    }
+
+    @Test
+    fun `a day and a month in numbers are in the order of the country`() {
+        assertEquals("dentista | 2028-01-12", writtenLine("dentista 12/1"))
+        assertEquals("dentista | 2028-01-12", writtenLine("dentista 12/1", locale = Locale.UK))
+        assertEquals("dentista | 2027-12-01", writtenLine("dentista 12/1", locale = Locale.US))
+        assertEquals("dentista | 2027-12-01", writtenLine("dentista 1/12"))
+        // Where only the other order can be, that one.
+        assertEquals("dentista | 2027-12-25", writtenLine("dentista 25/12", locale = Locale.US))
+        assertEquals("dentista | 2027-01-18", writtenLine("dentista 1/18"))
+        assertEquals("dentista | 2027-03-05", writtenLine("dentista 2027-03-05", locale = Locale.US))
+        assertEquals("dentista | 2027-03-05", writtenLine("dentista 05.03.2027"))
+        assertEquals("dentista | 2027-05-03", writtenLine("dentista 05.03.2027", locale = Locale.US))
+        assertTrue(monthFirst(Locale.US))
+        assertTrue(monthFirst(Locale.JAPAN))
+        for (locale in listOf(Locale.ITALY, Locale.UK, Locale.GERMANY, Locale.FRANCE, Locale.forLanguageTag("es-ES"), Locale.forLanguageTag("it-CH")))
+            assertFalse("$locale", monthFirst(locale))
+        // The language of the phone doesn't change the words.
+        assertEquals("dentist | 2027-01-19 15:00", writtenLine("dentist martedì alle 15", locale = Locale.JAPAN))
+        assertEquals("dentista | 2027-01-19 15:00", writtenLine("dentista Tuesday at 3pm", locale = Locale.GERMANY))
+    }
+
+    @Test
+    fun `a day of the week is the next that comes, and the one of next week where it is the next one`() {
+        assertEquals("dentista | 2027-01-14", writtenLine("dentista giovedì"))
+        assertEquals("dentista | 2027-01-14 15:00", writtenLine("dentista giovedì alle 15"))
+        assertEquals("dentista | 2027-01-21 09:00", writtenLine("dentista giovedì alle 9"))
+        assertEquals("dentista | 2027-01-15", writtenLine("dentista venerdì"))
+        assertEquals("dentista | 2027-01-15", writtenLine("dentista questo venerdì"))
+        assertEquals("dentista | 2027-01-22", writtenLine("dentista venerdì prossimo"))
+        assertEquals("dentista | 2027-01-22", writtenLine("dentista il prossimo venerdì"))
+        assertEquals("dentista | 2027-01-21", writtenLine("dentista giovedì prossimo"))
+        assertEquals("dentista | 2027-01-18", writtenLine("dentista lunedì prossimo"))
+        assertEquals("dentista | 2027-01-18", writtenLine("dentista lunedì della prossima settimana"))
+        assertEquals("dentist | 2027-01-22", writtenLine("dentist next Friday"))
+        assertEquals("dentist | 2027-01-15", writtenLine("dentist this Friday"))
+        // On Sunday the next week begins tomorrow.
+        assertEquals("dentista | 2027-01-18", writtenLine("dentista lunedì prossimo", at = "2027-01-17T10:00"))
+        assertEquals("dentista | 2027-01-24", writtenLine("dentista domenica prossima", at = "2027-01-17T10:00"))
+    }
+
+    @Test
+    fun `a day of the week and one of the month say the same day, or nothing`() {
+        assertEquals("dentista | 2027-01-18", writtenLine("dentista lunedì 18"))
+        assertEquals("dentista | 2027-01-19 10:00", writtenLine("dentista martedì 19 gennaio alle 10"))
+        assertEquals("-", writtenLine("dentista lunedì 19"))
+        assertEquals("-", writtenLine("cena venerdì 17"))
+        assertEquals("cena | 2027-09-17", writtenLine("cena venerdì 17 settembre"))
+        assertEquals("cena | 2027-01-15", writtenLine("cena domani venerdì"))
+        assertEquals("-", writtenLine("cena domani lunedì"))
+        assertEquals("cena | 2027-01-14", writtenLine("cena oggi giovedì"))
+    }
+
+    @Test
+    fun `hours from one to another`() {
+        assertEquals("yoga | 2027-01-15 09:00-10:00", writtenLine("yoga dalle 9 alle 10"))
+        assertEquals("yoga | 2027-01-14 18:00-19:30", writtenLine("yoga dalle 18 alle 19:30"))
+        // The begin is in the half of the day of the end.
+        assertEquals("palestra | 2027-01-14 19:00-20:00", writtenLine("palestra dalle 7 alle 8 di sera"))
+        assertEquals("meeting | 2027-01-14 15:00-16:00", writtenLine("meeting 3-4pm"))
+        assertEquals("meeting | 2027-01-15 09:00-17:00", writtenLine("meeting from 9 to 5"))
+        // An end before the begin is on the next day.
+        assertEquals("turno | 2027-01-14..2027-01-15 22:00-06:00", writtenLine("turno dalle 22 alle 6"))
+        assertEquals("cena | 2027-01-14..2027-01-15 20:00-00:00", writtenLine("cena dalle 20 a mezzanotte"))
+        // From an hour alone: the begin.
+        assertEquals("riunione | 2027-01-15 09:00", writtenLine("riunione dalle 9"))
+        // Up to an hour alone is not enough.
+        assertEquals("-", writtenLine("riunione fino alle 17"))
+        assertEquals("riunione | 2027-01-14 11:00-13:00", writtenLine("riunione alle 11 fino alle 13"))
+    }
+
+    @Test
+    fun `how long it lasts`() {
+        assertEquals("riunione | 2027-01-14 15:00-17:00 (120m)", writtenLine("riunione alle 15 per due ore"))
+        assertEquals("yoga | 2027-01-15 07:00-08:30 (90m)", writtenLine("yoga domani alle 7 per 90 minuti"))
+        assertEquals("yoga | 2027-01-15 07:00-08:30 (90m)", writtenLine("yoga domani alle 7 per un'ora e mezza"))
+        assertEquals("meeting | 2027-01-14 14:00-15:30 (90m)", writtenLine("meeting at 2 for an hour and a half"))
+        assertEquals("ferie | 2027-01-18..2027-01-31", writtenLine("ferie da lunedì per due settimane"))
+        assertEquals("ferie | 2027-01-15..2027-01-19", writtenLine("ferie da domani per 5 giorni"))
+        // How long, and no when: nothing.
+        assertEquals("-", writtenLine("ferie per tre giorni"))
+        assertEquals("-", writtenLine("yoga per un'ora"))
+        // Hours and whole days don't go together.
+        assertEquals("-", writtenLine("ferie domani alle 15 per tre giorni"))
+    }
+
+    @Test
+    fun `from now`() {
+        assertEquals("chiamare Luca | 2027-01-14 12:30", writtenLine("chiamare Luca fra due ore"))
+        assertEquals("chiamare Luca | 2027-01-14 10:40", writtenLine("chiamare Luca tra 10 minuti"))
+        assertEquals("chiamare Luca | 2027-01-14 11:00", writtenLine("chiamare Luca tra mezz'ora"))
+        assertEquals("call Bob | 2027-01-14 11:00", writtenLine("call Bob in half an hour"))
+        assertEquals("chiamare Luca | 2027-01-17", writtenLine("chiamare Luca tra tre giorni"))
+        assertEquals("chiamare Luca | 2027-01-21", writtenLine("chiamare Luca tra una settimana"))
+        assertEquals("chiamare Luca | 2027-02-14", writtenLine("chiamare Luca tra un mese"))
+        assertEquals("chiamare Luca | 2027-01-17 15:00", writtenLine("chiamare Luca tra tre giorni alle 15"))
+        // From now and another day can't both be.
+        assertEquals("-", writtenLine("chiamare Luca tra due ore domani"))
+        // Over midnight, the next day.
+        assertEquals("chiamare Luca | 2027-01-15 01:30", writtenLine("chiamare Luca tra due ore", at = "2027-01-14T23:30"))
+    }
+
+    @Test
+    fun `how often it repeats`() {
+        assertEquals("yoga | 2027-01-18 FREQ=WEEKLY;BYDAY=MO", writtenLine("yoga ogni lunedì"))
+        assertEquals("yoga | 2027-01-14 FREQ=WEEKLY;BYDAY=MO,TH", writtenLine("yoga ogni giovedì e lunedì"))
+        assertEquals("yoga | 2027-01-14 21:00 FREQ=WEEKLY;BYDAY=TH", writtenLine("yoga ogni giovedì alle 21"))
+        assertEquals("yoga | 2027-01-21 09:00 FREQ=WEEKLY;BYDAY=TH", writtenLine("yoga ogni giovedì alle 9"))
+        assertEquals("affitto | 2027-01-14 FREQ=MONTHLY", writtenLine("affitto ogni mese"))
+        assertEquals("affitto | 2027-02-05 FREQ=MONTHLY", writtenLine("affitto il 5 di ogni mese"))
+        assertEquals("riunione | 2027-01-14 FREQ=WEEKLY;INTERVAL=2", writtenLine("riunione ogni due settimane"))
+        assertEquals("review | 2027-01-14 FREQ=WEEKLY;INTERVAL=2", writtenLine("review every other week"))
+        assertEquals("piante | 2027-01-14 FREQ=DAILY;INTERVAL=3", writtenLine("piante ogni 3 giorni"))
+        assertEquals("compleanno | 2027-03-03 FREQ=YEARLY", writtenLine("compleanno ogni anno il 3 marzo"))
+        assertEquals("pillola | 2027-01-15 08:00 FREQ=DAILY", writtenLine("pillola ogni giorno alle 8"))
+        // A range and a repeat don't go together.
+        assertEquals("-", writtenLine("ferie dal 3 al 10 agosto ogni anno"))
+        // Two ways of repeating can't both be.
+        assertEquals("-", writtenLine("yoga ogni lunedì ogni mese"))
+    }
+
+    @Test
+    fun `the title keeps its capitals and its accents, and loses only the words that joined a date`() {
+        assertEquals("Caffè con Niccolò | 2027-01-14 15:00", writtenLine("Caffè con Niccolò alle 15"))
+        assertEquals("Cena, con Luca | 2027-01-15", writtenLine("Cena, domani, con Luca"))
+        assertEquals("Cena | 2027-01-15 20:00", writtenLine("Cena (domani alle 20)"))
+        assertEquals("Dentista | 2027-01-15 15:00", writtenLine("Dentista - domani 15:00"))
+        assertEquals("dentista | 2027-01-15 15:00", writtenLine("domani alle 15: dentista"))
+        assertEquals("la riunione | 2027-01-15 09:00", writtenLine("la riunione di domani alle 9"))
+        assertEquals("compleanno di Marco | 2027-02-12", writtenLine("compleanno di Marco il 12"))
+        assertEquals("cena da Mario | 2027-01-15 20:00", writtenLine("cena da Mario venerdì alle 20"))
+        assertEquals("pagare l'affitto | 2027-02-01", writtenLine("pagare l'affitto il primo del mese"))
+        assertEquals("party | 2027-01-15", writtenLine("tomorrow's party"))
+        assertEquals("meeting | 2027-01-19 15:00", writtenLine("Tuesday's meeting at 3"))
+        // More spaces are one, and none at the ends.
+        assertEquals("cena | 2027-01-15 20:00", writtenLine("  cena   domani   alle  20  "))
+        assertEquals("cena con Luca | 2027-01-15", writtenLine("cena con  Luca domani"))
+    }
+
+    @Test
+    fun `the words are the same with or without accents and capitals`() {
+        for (typed in listOf("cena domani alle 20", "CENA DOMANI ALLE 20", "cena Domani Alle 20", "cena DOMANI alle 20"))
+            assertEquals(typed, "20:00", writtenLine(typed).substringAfterLast(' '))
+        for (typed in listOf("dentista martedì", "dentista martedi", "dentista Martedi'", "dentista MARTEDÌ", "dentista marted\u0069\u0300"))
+            assertEquals(typed, "2027-01-19", writtenLine(typed).substringAfterLast(' '))
+    }
+
+    @Test
+    fun `nothing where an event may not be meant`() {
+        // A day or an hour alone has no title: what is looked for is the day.
+        for (typed in listOf("domani", "oggi", "stasera", "alle 15", "il 12", "12 gennaio", "lunedì", "tomorrow at 3", "dal 3 al 10 agosto"))
+            assertEquals(typed, "-", writtenLine(typed))
+        // The words of the search for the events look for them.
+        for (typed in listOf("impegni domani", "agenda domani", "appuntamenti lunedì", "calendario 12 gennaio", "events tomorrow"))
+            assertEquals(typed, "-", writtenLine(typed))
+        // A number is an hour or a day only where something says so.
+        for (typed in listOf("Formula 1", "Apollo 13", "Windows 11", "Blade Runner 2049", "iPhone 15", "Android 17", "COVID-19", "mp3"))
+            assertEquals(typed, "-", writtenLine(typed))
+        // Of something else: money, sums, units, fractions, telephones, streets, verses.
+        val others = listOf(
+            "100 euro", "costa 3.50", "caffè 1.99", "€12.50", "3×4", "3x4", "15 minuti di yoga", "yoga 15 minuti", "sconto 50%",
+            "1/2 kg di farina", "3/4 di latte", "1/2 cup sugar", "16:9", "333 1234567", "+39 333 1234567", "02 1234 5678",
+            "347.123.4567", "via 20 settembre", "piazza 4 novembre", "1° piano", "5th Avenue", "John 3:16", "il 3 per cento",
+            "alle 5 persone", "da 3 a 5 persone",
+        )
+        for (typed in others) assertEquals(typed, "-", writtenLine(typed))
+        // Names with a day in them: songs, holidays, a surname, an app.
+        val names = listOf(
+            "venerdì 17", "Marzo", "Paolo Marzo", "Ruby Tuesday", "Manic Monday", "Black Friday", "martedì grasso", "venerdì santo",
+            "Domenica delle palme", "Il sabato del villaggio", "Mezzogiorno di fuoco", "High Noon", "Friday I'm in Love",
+            "Domani è un altro giorno", "Tomorrow Never Dies", "Monday.com", "Friday Night Funkin'", "farmacia h24", "aperto 7/7",
+        )
+        for (typed in names) assertEquals(typed, "-", writtenLine(typed))
+        // A name in an event is the title.
+        assertEquals("Ruby Tuesday | 2027-01-15", writtenLine("Ruby Tuesday domani"))
+        assertEquals("Marzo | 2027-01-15", writtenLine("Marzo domani"))
+    }
+
+    @Test
+    fun `two days, two hours or two ways of repeating that disagree are nothing`() {
+        val typed = listOf(
+            "cena domani o dopodomani", "cena lunedì martedì mercoledì", "cena il 3, il 4 e il 5 maggio", "riunione domani alle 9 e alle 15",
+            "riunione domani alle 9, dopodomani alle 10, venerdì alle 11", "cena stasera alle 9 di mattina", "riunione domattina alle 15",
+            "riunione stasera alle 09:00",
+        )
+        for (one in typed) assertEquals(one, "-", writtenLine(one))
+        // The same said twice is said once.
+        assertEquals("cena | 2027-01-15", writtenLine("cena domani, domani"))
+    }
+
+    @Test
+    fun `a longer text is not read`() {
+        val long = "cena domani alle 20 " + "x".repeat(LONGEST_WRITTEN)
+        assertEquals("-", writtenLine(long))
+        val now = LocalDateTime.parse(WRITTEN_AT).atZone(WRITTEN_ZONE).toInstant().toEpochMilli()
+        assertEquals(LONGEST_WRITTEN + 20, long.length)
+        assertNull(writtenIn(long, now, WRITTEN_ZONE, Locale.ITALY))
+        assertEquals("2027-01-15", writtenIn(long, now, WRITTEN_ZONE, Locale.ITALY, longest = Int.MAX_VALUE)?.first?.toString())
+        assertEquals("-", writtenLine(""))
+        assertEquals("-", writtenLine("   "))
+    }
+
+    @Test
+    fun `odd texts are read as the others`() {
+        assertEquals("🎂 compleanno di Marco | 2027-02-12", writtenLine("🎂 compleanno di Marco il 12"))
+        assertEquals("👨\u200D👩\u200D👧 festa | 2027-01-15 16:00", writtenLine("👨\u200D👩\u200D👧 festa domani alle 16"))
+        assertEquals("cena 🍕 | 2027-01-15 20:00", writtenLine("cena domani alle 20 🍕"))
+        // Right to left, and its marks.
+        assertEquals("اجتماع | 2027-01-15 15:00", writtenLine("اجتماع domani alle 15"))
+        assertEquals("اجتماع | 2027-01-15 15:00", writtenLine("\u202Bاجتماع\u202C domani alle 15"))
+        assertEquals("ישיבה | 2027-01-15 15:00", writtenLine("ישיבה tomorrow at 3pm"))
+        assertEquals("cena | 2027-01-15 20:00", writtenLine("cena\tdomani\u00A0alle\u2009 20"))
+        // Only an emoji is a title.
+        assertEquals("🎂 | 2027-01-15", writtenLine("🎂 domani"))
+        assertEquals("-", writtenLine("!!! domani ???"))
+    }
+
+    @Test
+    fun `where the clock jumps an hour is as it is after the jump`() {
+        // In Rome, on 28 March 2027 the clock goes from 2 to 3.
+        assertEquals("riunione | 2027-03-28 03:30", writtenLine("riunione alle 02:30", at = "2027-03-28T01:00"))
+        assertEquals("riunione | 2027-03-28 03:00-04:00 (60m)", writtenLine("riunione alle 02:00 per un'ora", at = "2027-03-28T01:00"))
+        assertEquals("chiamare Luca | 2027-03-28 04:30", writtenLine("chiamare Luca tra due ore", at = "2027-03-28T01:30"))
+        // On 31 October 2027 it goes from 3 back to 2: two hours from half past one, half past two the second time.
+        assertEquals("chiamare Luca | 2027-10-31 02:30", writtenLine("chiamare Luca tra due ore", at = "2027-10-31T01:30"))
+    }
+}
