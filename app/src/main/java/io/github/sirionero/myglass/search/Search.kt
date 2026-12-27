@@ -371,8 +371,8 @@ class Search private constructor(private val context: Context) {
                     }
                 }
             }
-            // Who types a sum is not after an app.
-            if (Group.Downloads in on && wanted.tells && amount(typed) == null) {
+            // Who types a sum is not after an app, nor who types a day: «domani» found a «Domain Blocker», over the events.
+            if (Group.Downloads in on && wanted.tells && amount(typed) == null && dayAsked(typed, LocalDate.now()) == null) {
                 add { withContext(Dispatchers.Default) { Section(Group.Downloads, downloads.now().downloads(wanted, MOST) { it in here }.map { Found.Download(it) }) } }
             }
         }

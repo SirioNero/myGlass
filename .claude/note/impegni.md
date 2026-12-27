@@ -65,7 +65,9 @@
   (`whenIn`, scritte intere, in italiano o in inglese): «impegni», «agenda», «appuntamenti» danno i prossimi, ognuno col suo
   giorno; «oggi», «domani», «dopodomani» e i giorni della settimana quelli di quel giorno, sotto il suo nome («Domani ·
   giovedì 24 dicembre») e senza ripeterlo; un giorno vuoto dice «Niente in programma». A chi le scrive con la fonte spenta
-  si propongono per primi gli impegni (`offers`); se no vengono dopo le altre proposte.
+  si propongono per primi gli impegni (`offers`); se no vengono dopo le altre proposte. Per un giorno non si cercano app da
+  scaricare, come per un conto (`dayAsked` in `Search.slow`): «domani» trovava «Domain Blocker», sotto la scheda o, con gli
+  impegni spenti, come prima riga, quella di Vai. Per «impegni», «agenda», «appuntamenti» sì: lì un'app di calendari può servire.
 - Tre righe, poi «Mostra altri», ma i passati solo se di prossimi non ce n'è (`few`, con `coming`).
 - Il primo è una scheda (`EventCard.kt`, il pezzo 8 del design): titolo, quando in grande (in `soft` se è passato), il luogo
   con la freccia che lo apre sulla mappa del telefono (`placeWay`: `geo:0,0?q=` con le sole parole del calendario), in una
