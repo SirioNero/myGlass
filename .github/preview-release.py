@@ -8099,6 +8099,286 @@ def nothing_told(secret):
     return f"{len(written)} lines of myGlass, and none has any of {len(secret)} words"
 
 
+# What plays, in the widget of myGlass that shows it. It is the friend that plays (tools/friend, Player.kt), with a session as every
+# app of music has one; and these are its songs, that nobody has written, each with the colour of its cover.
+PLAYING = "In riproduzione"
+MAY_I, NOT_NOW, GO_ON, NOTHING_PLAYS = "Far vedere cosa suona?", "Non ora", "Continua", "Niente in riproduzione"
+NOT_ALLOWED = f"{PLAYING}. Android non lo permette ancora: tocca per chiederlo."
+TRAIN, SNOW, ORCHESTRA = "Il treno delle sei e dieci", "Neve sul tetto rosso", "Orchestra del Molo"
+COVERS = {TRAIN: (224, 88, 46), SNOW: (43, 95, 184)}
+# The word that is only in the name of its record.
+RECORDED = "Pontile"
+
+
+def friend_plays(what):
+    """The friend plays this, or stops to, with what is on the screen left as it is."""
+    adb("shell", "am", "start-foreground-service", "-n", f"{FRIENDLY}/.Player", "--es", "plays", what)
+
+
+def player_asked():
+    """What the friend was asked for, in the order: through its session, or by a key of the headphones, of which there is the number."""
+    return re.findall(r"(?:The player is asked|A key asks the player to go on): (\w+)", adb("shell", "logcat", "-d", "-s", "Friend"))
+
+
+def plays(title, paused=False, artist=ORCHESTRA):
+    """What the widget says to who has the screen read aloud."""
+    return f"{PLAYING}: {', '.join(filter(None, (title, artist)))}{'. In pausa' if paused else ''}"
+
+
+def shows_playing(said_, after, within=25):
+    """The widget says this, or it is wrong."""
+    if not wait(said_, within=within):
+        raise Wrong(f"{after} the widget does not say: {said_}. On the screen: {words()}")
+
+
+def in_player(said_):
+    """Where the cover is in the widget of four cells by two that says this, and the middle of each of its keys, in pixels
+    (playing/PlayingLayout.kt). On a pane they are 8 dp further in than right on the wallpaper: this is half way."""
+    left, top, right, bottom = widget_box(said_)
+    left, top, right, bottom = left + dp(12), top + dp(12), right - dp(12), bottom - dp(12)
+    high, column = bottom - top, left + bottom - top + dp(16)
+    y = bottom - dp(15)
+    return (left, top, left + high, bottom), {"previous": (column + dp(12), y), "play": ((column + right) // 2, y), "next": (right - dp(12), y)}
+
+
+def cover_of(said_):
+    """The song whose cover is in the widget that says this, by the colour of its lower left corner; or None, with that colour."""
+    (left, top, right, bottom), _ = in_player(said_)
+    x, y = left + (right - left) // 4, top + (bottom - top) * 3 // 4
+    row = pixels((x, y, x + 4, y + 1))[0]
+    found = tuple(row[:3])
+    return next((title for title, colour in COVERS.items() if max(abs(a - b) for a, b in zip(colour, found)) < 12), None), found
+
+
+def need_cover(title, said_):
+    seen_ = []
+
+    def there():
+        seen_.append(cover_of(said_))
+        return seen_[-1][0] == title
+    if not until(there, 15):
+        raise Wrong(f"in the widget there is not the cover of {title}, but a colour of {seen_[-1][1]}")
+
+
+def push_key(key, said_, *asks):
+    """A finger on a key of the widget that says this: the friend is asked for these things, in this order, and for nothing else."""
+    for _ in range(2):
+        before = player_asked()
+        touch("swipe", *in_player(said_)[1][key] * 2, 60)
+        until(lambda: len(player_asked()) >= len(before) + max(len(asks), 1), 12)
+        found = player_asked()[len(before):]
+        # A slow emulator loses a touch; one that is there twice is no fault of its.
+        if found or not asks:
+            break
+    if found != list(asks):
+        raise Wrong(f"a finger on the key {key} asked the friend for {found or 'nothing'}, and not for {list(asks) or 'nothing'}")
+
+
+def playing_asked():
+    """From the page of the widgets the widget of what plays goes on the Home, and at once myGlass asks whether it may know that. With
+    Non ora it stays there, and says what is missing; a touch on it asks again. Continua opens Android's page about the
+    notifications; to who comes back with nothing allowed the question says what may be in the way."""
+    edit()
+    go(lambda: tap("Widget"), "Nuovo widget")
+    bring(PLAYING)
+    picture("playing-gallery")
+    saves(lambda: tap(PLAYING), lambda saved: any(one.get("name", {}).get("it") == PLAYING for one in widgets(saved)), "the widget")
+    if not wait(MAY_I, NOT_NOW, GO_ON):
+        raise Wrong(f"the widget is saved, and nobody was asked. On the screen: {words()}")
+    picture("playing-question")
+    go(lambda: tap(NOT_NOW), "Fine", NOT_ALLOWED, fault=Wrong)
+    go(lambda: tap("Fine"), "Cerca", NOT_ALLOWED)
+    picture("playing-not-allowed")
+    go(lambda: tap(NOT_ALLOWED), MAY_I, GO_ON, fault=Wrong)
+    if find("Apri"):
+        raise Wrong("the question speaks of what may be in the way before anybody was asked")
+    for _ in range(2):
+        tap(GO_ON)
+        if until(lambda: front() == "com.android.settings", 20):
+            break
+    else:
+        raise Wrong(f"Continua opened {front()}, and not Android's page about the notifications")
+    for _ in range(3):
+        touch("keyevent", "KEYCODE_BACK")
+        if until(lambda: front() == APP, 10):
+            break
+    if not wait(MAY_I, "Apri", GO_ON):
+        raise Wrong(f"back with nothing allowed, the question does not say what can be done. On the screen: {words()}")
+    if not any("Consenti impostazioni con limitazioni" in name for names, _ in screen() for name in names):
+        raise Wrong(f"it does not say how what is limited is allowed. On the screen: {words()}")
+
+
+def playing_allowed():
+    """Allowed on Android's page, the question goes by itself, and the widget has the song, who plays it and its cover. For that
+    Android brings myGlass no notification: the search is not turned on for them, and nobody else wants them."""
+    friend_plays("song")
+    if not find(MAY_I):
+        go(lambda: tap(NOT_ALLOWED), MAY_I, GO_ON)
+    let_in(lambda: tap(GO_ON), "playing-android")
+    for _ in range(4):
+        touch("keyevent", "KEYCODE_BACK")
+        if until(lambda: front() == APP, 10):
+            break
+    shows_playing(plays(TRAIN), "allowed on Android's page,")
+    if find(MAY_I):
+        raise Wrong("it is allowed, and the question is still there")
+    need_cover(TRAIN, plays(TRAIN))
+    if not until(lambda: not listening(), 30):
+        raise Wrong("allowed for the widget, Android brings the notifications to myGlass, and the search does not look in them")
+
+
+def playing_keys():
+    """A finger on a key asks the app that plays for that, and the widget changes when the app says that it did: paused, the next
+    song with its cover, the one before. Beside the keys the app opens; and that it was opened from there is not counted."""
+    friend_plays("song")
+    shows_playing(plays(TRAIN), "with the friend that plays")
+    push_key("play", plays(TRAIN), "pause")
+    shows_playing(plays(TRAIN, paused=True), "paused,")
+    picture("playing-paused")
+    push_key("next", plays(TRAIN, paused=True), "next")
+    shows_playing(plays(SNOW, paused=True), "with another song")
+    need_cover(SNOW, plays(SNOW, paused=True))
+    push_key("play", plays(SNOW, paused=True), "play")
+    shows_playing(plays(SNOW), "going on")
+    push_key("previous", plays(SNOW), "previous")
+    shows_playing(plays(TRAIN), "with the song before")
+    need_cover(TRAIN, plays(TRAIN))
+    # A radio chooses by itself: its keys are pale, and a finger on them does nothing, nor does it open anything.
+    friend_plays("radio")
+    time.sleep(3)
+    push_key("next", plays(TRAIN))
+    if front() != APP:
+        raise Wrong(f"a key that the app has no answer for opened {front()}")
+    picture("playing-radio")
+    (left, top, right, bottom), _ = in_player(plays(TRAIN))
+    for _ in range(2):
+        touch("swipe", *centre((left, top, right, bottom)) * 2, 60)
+        if until(lambda: front() == FRIENDLY, 15):
+            break
+    else:
+        raise Wrong(f"a touch on the cover opened {front()}, and not the app that plays")
+    home()
+    if FRIENDLY in adb("shell", "cat", COUNTED):
+        raise Wrong("the app opened from what plays is counted among those opened more")
+
+
+def playing_last():
+    """The app that played is closed, and its session is gone: the widget says that nothing plays, and which app it was, with what
+    Android tells of the keys of the headphones. A finger on its key, and nothing else, has it go on."""
+    friend_plays("song")
+    shows_playing(plays(TRAIN), "with the friend that plays")
+    before = player_asked()
+    friend_plays("gone")
+    nothing = f"{NOTHING_PLAYS}, Friend"
+    if not wait(nothing, within=25):
+        said_ = [name for names, _ in screen() for name in names if name.startswith((NOTHING_PLAYS, PLAYING))]
+        raise Wrong(f"with the app closed the widget says {said_}, and not: {nothing}")
+    picture("playing-nothing")
+    time.sleep(5)
+    if player_asked() != before:
+        raise Wrong(f"nobody touched anything, and the friend was asked for {player_asked()[len(before):]}")
+    # The key alone is in the middle of the column of the words, where the one that stops was. 126 is that of the headphones that plays.
+    push_key("play", nothing, "126")
+    shows_playing(plays(TRAIN), "with the key of what played last")
+    need_cover(TRAIN, plays(TRAIN))
+
+
+def playing_spoiled():
+    """What an app says badly, or by mistake, takes nothing down: a song with no title, or with ten thousand letters, a cover of
+    twelve million points, one that is only an address, and one that can't be read at all."""
+    adb("shell", "settings put global hidden_api_policy 1; am force-stop " + FRIENDLY)
+    try:
+        for what, says_, cover in (
+            ("bare", plays(TRAIN), None), ("untitled", plays(""), None), ("huge", plays(TRAIN), TRAIN), ("unreadable", plays(""), None), ("song", plays(TRAIN), TRAIN),
+        ):
+            friend_plays(what)
+            shows_playing(says_, f"told of a song that is {what},")
+            if cover:
+                need_cover(cover, says_)
+            elif not until(lambda: cover_of(says_)[0] is None, 15):
+                raise Wrong(f"of a song that is {what} there is a cover, that of {cover_of(says_)[0]}")
+            picture(f"playing-song-{what}")
+        friend_plays("endless")
+        long = lambda: [name for names, _ in screen() for name in names if name.startswith(f"{PLAYING}: {TRAIN} {TRAIN}")]
+        if not on_screen(long, 25):
+            raise Wrong(f"of a song of ten thousand letters the widget says nothing. On the screen: {words()}")
+        if len(long()[0]) > 400:
+            raise Wrong(f"of a song of ten thousand letters the widget says {len(long()[0])} of them")
+        picture("playing-song-endless")
+        friend_plays("nameless")
+        shows_playing(f"{NOTHING_PLAYS}, Friend", "with an app that says neither what it plays nor who plays it,")
+    finally:
+        adb("shell", "settings delete global hidden_api_policy")
+        friend_plays("song")
+    return f"of ten thousand letters it says {len(long()[0]) if long() else 'fewer'}"
+
+
+def drawn_frames():
+    return int(re.search(r"Total frames rendered: (\d+)", adb("shell", "dumpsys", "gfxinfo", APP))[1])
+
+
+def followed():
+    """How many ask Android which apps play, and how many follow the friend's session: myGlass, while its widget is in view, and
+    the system by itself."""
+    said_ = adb("shell", "dumpsys", "media_session")
+    asks = re.search(r"(\d+) sessions listeners", said_)
+    one = re.search(rf"friend {re.escape(FRIENDLY)}/friend.*?controllers: *(\d+)", said_, re.S)
+    (OUT / "playing-sessions.txt").write_text(said_)
+    if not asks or not one:
+        raise Unseen("Android does not say who follows what plays: see playing-sessions.txt")
+    return int(asks[1]), int(one[1])
+
+
+def playing_still():
+    """An app that says four times a second where its song is has nothing drawn again; and with another app in front myGlass
+    follows nothing that plays, until the Home is back."""
+    friend_plays("ticks")
+    home()
+    shows_playing(plays(TRAIN), "with a song that says where it is")
+    time.sleep(3)
+    before = drawn_frames()
+    time.sleep(12)
+    drawn = drawn_frames() - before
+    here = followed()
+    adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
+    if not until(lambda: front() == "com.android.settings", 20):
+        raise Unseen(f"Android's settings did not open. In front: {front()}")
+    until(lambda: followed() != here, 20)
+    away = followed()
+    home()
+    shows_playing(plays(TRAIN), "with the Home back")
+    until(lambda: followed() == here, 20)
+    back = followed()
+    said_ = f"{drawn} frames in twelve seconds of a song that said forty-eight times where it was; who asks for what plays, and who follows it: {here} with the Home, {away} without, {back} back on it"
+    # Of twelve seconds one may have a new minute in it.
+    if drawn > 2:
+        raise Wrong(f"while nothing changed the Home was drawn again: {said_}")
+    if away != (here[0] - 1, here[1] - 1) or back != here:
+        raise Wrong(f"myGlass should follow what plays only while the Home is there: {said_}")
+    return said_
+
+
+def playing_keeps():
+    """Of all that has played one cover is kept, as large as it is on the screen; and none of what it was made from."""
+    home()
+    shows_playing(plays(TRAIN), "with the friend that plays")
+    kept = keeps("playing").get("photos", (0, 0.0))
+    if kept[0] != 1 or kept[1] > 1.01:
+        raise Wrong(f"of the covers there are {kept[0]} pictures of {kept[1]:.2f} MB, and there should be one of less than 1")
+    return f"one picture of {kept[1]:.2f} MB"
+
+
+def playing_quiet():
+    """Nothing of what has played is in what myGlass wrote in the log, nor in its files; nor which app it was."""
+    said_ = nothing_told({TRAIN, SNOW, ORCHESTRA, RECORDED, "treno", "tetto", "Orchestra", "Friend"})
+    # Words of plain letters, as they are written: for that the grep of the emulator is to be trusted.
+    where = f"/data/user/0/{APP} /data/user_de/0/{APP}"
+    found = adb("shell", f"grep -rlF -e {shlex.quote(TRAIN)} -e {shlex.quote(SNOW)} -e {shlex.quote(ORCHESTRA)} -e {RECORDED} {where}; echo ended $?")
+    if "ended 1" not in found:
+        raise Wrong(f"something of what has played is in the files of myGlass: {found}")
+    return f"{said_}; nor is it in any of its files"
+
+
 # The things of a house, that another app has and gives to the search (docs/SOURCES.md): in the emulator it is the friend, once
 # it is opened to be like one with a house. It writes in the log each time that somebody asks it for something. Beside it
 # there may be the same app twice more, as the two that myGlass must not believe, with a key of their own: one that nobody
@@ -13633,6 +13913,7 @@ REAL_THINGS = "the real apps are given something to show", real_things
 REAL_PUT = "the widgets of the real apps are put on the Home", real_put
 A_FRIEND = "the friend is installed, and tells Android about its conversations", a_friend
 A_HOUSE = "the friend is installed with a house, which is on", a_house
+A_PLAYER = "the friend is installed, to play something", lambda: put_app(FRIEND, "the friend")
 A_BROWSER = "a real browser is downloaded, put on the phone, and opened on a page that this machine gives it", a_browser
 A_SPACE = "a private space is made from the shell, with the clock of the emulator in it, and started", a_space
 COLLECTED = "the list of the apps is in collections, with the four apps opened more in the first", collected
@@ -13837,6 +14118,18 @@ STEPS = [
     ("notes-spoiled", "a notification that nobody else can read takes nothing down, and the others are found, also when myGlass starts with it there", notices_spoiled),
     # The last one: it is about all that was written and typed before it.
     ("messages-quiet", "nothing of what people wrote is in what myGlass wrote in the log, nor in its files", messages_quiet),
+    # What plays: the widget that shows it, with the friend that plays.
+    group("playing", OPENED, A_PLAYER),
+    ("playing-asked", "the widget of what plays asks at once whether it may know that; with Non ora it says what is missing, and after a no on Android's page the question says what can be done", playing_asked),
+    ("playing-allowed", "allowed there it has the song, who plays it and the cover, and Android brings myGlass no notification for that", playing_allowed),
+    ("playing-keys", "its keys ask the app that plays, and it changes when the app does; beside them the app opens, and is not counted", playing_keys),
+    ("playing-last", "with the app closed it says which one it was, and only a finger on its key has that go on", playing_last),
+    ("playing-spoiled", "a song with no title, one of ten thousand letters, an enormous cover, an address in the place of one and what can't be read take nothing down", playing_spoiled),
+    ("playing-still", "a song that says all the time where it is has nothing drawn again, and away from the Home nothing is followed", playing_still),
+    ("playing-measures", "while it plays, and the list of the apps moves, the Home is not worked out again and no shader is made", measures),
+    ("playing-keeps", "one cover is kept, no larger than it is shown", playing_keeps),
+    # The last one: it is about all that has played before it.
+    ("playing-quiet", "nothing of what has played is in what myGlass wrote in the log, nor in its files", playing_quiet),
     # What the apps ask to have on the Home, in three groups: in one they would take longer than a group is meant to.
     group("pins", OPENED),
     ("pin-asked", "an app asks for a place on the Home, and a panel comes up over it; Annulla, Back, a touch outside and the Home button leave nothing", pin_asked),
