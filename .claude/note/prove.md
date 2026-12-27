@@ -43,12 +43,14 @@
     sopra una foto con le cartelle, che fino al 26 dicembre 2026 faceva lui, sono in `turned` e `veiled`: chi le vuole tutte
     chiede `look turned veiled`.
   - `whole`: Aspetto tutta, dall'alto in fondo, in ognuno dei nove temi, con aperte le schede della griglia e del vetro:
-    `page-<tema>-1…`, una foto ogni 1500 pixel finché un dito non la sposta più (`to_the_end`). Per aprire il vetro un cursore
-    è spostato di niente che si veda, e la scheda dice «A modo tuo»; la griglia si apre da «4 × 6», perché «Griglia» è anche
-    il nome di un disegno dell'elenco delle app. Poi, col telefono seguito e di giorno, la notte scelta in Aspetto
-    (`page-follow-night*`), la Home dopo il tasto Home, che è di nuovo di giorno (`page-follow-home`), e Aspetto riaperto,
-    che la notte l'ha dimenticata (`page-follow-again`); e tutta la pagina sotto Scuro coi caratteri e lo schermo più grandi
-    che ci siano, `page-large-…`.
+    `page-<tema>-1…`, una foto ogni 1500 pixel finché un dito non la sposta più (`to_the_end`, che apre le schede strada
+    facendo). Per aprire il vetro un cursore è spostato di niente che si veda, e la scheda dice «A modo tuo»; la griglia si
+    apre da «4 × 6», perché «Griglia» è anche il nome di un disegno dell'elenco delle app. Poi, col telefono seguito e di
+    giorno, la notte scelta in Aspetto (`page-follow-night*`), la Home dopo il tasto Home, che è di nuovo di giorno
+    (`page-follow-home`), e Aspetto riaperto, che la notte l'ha dimenticata (`page-follow-again`). Il pezzo di Home del vetro
+    sotto un dito che scorre su Trasparenza, `page-glass-1…3`: quanti shader c'erano prima e dopo lo dice un avviso della
+    corsa (`::notice`, da quello che il debug scrive nel log quando myGlass lascia lo schermo), e devono essere quanti erano. E
+    tutta la pagina sotto Scuro coi caratteri e lo schermo più grandi che ci siano, `page-large-…`.
   - `turned`: le Home girate `turned-*`, sotto Chiaro, Carta e Scuro: com'è, una cartella aperta, l'elenco, i risultati, la
     ricerca in focus, vuota e con qualcosa di trovato (`-focus` e `-focus-found`), e sotto Chiaro col menu di un'app
     (`-focus-menu`), la modifica, la pagina Widget e l'editor, e in `turned-lamp*` una notte con una lampada accesa proprio
