@@ -83,8 +83,8 @@
     arrivasse dopo il blocco schermo si vedrebbe lì, con l'orologio sul niente. E anche qui, dove Android non dice a
     myGlass che non si vede più, le icone di un tema provato e lasciato se ne vanno con un'altra app davanti: di 48 ne
     restano 20, e senza `onStop` tutte e 48), `memory-welcome` (il benvenuto, fatto ripartire da Android e non col tasto
-    Home, che lo chiuderebbe, coi suoi tre sfondi in piccolo e le icone da 42 dp: in uso non più di quanto può avere in tutto
-    un giro della Home, dell'elenco e di Aspetto, `TOUR`, e accanto quello che ha da parte; e passato lui, sulla Home, in uso
+    Home, che lo chiuderebbe, coi suoi tre sfondi in piccolo e le icone da 42 dp: in tutto, da parte o no, non più di quanto
+    può avere un giro della Home, dell'elenco e di Aspetto, `TOUR`, che è pesato così; e passato lui, sulla Home, in uso
     sulla scheda grafica al più 2,5 MB più della stessa Home partita senza, `WELCOME_LEFT`, cioè un foglio di lettere e non
     l'immagine di una scheda, e non più immagini dello sfondo né icone; foto `memory-welcome-cards.png`).
   - `memory-long`, che con quelli sopra passerebbe i 12 minuti: `memory-use` (cinque giri di una persona sulla Home:
@@ -354,7 +354,9 @@
     contatto, e la casa non c'è fino in fondo alla pagina (`somewhere`); mai una chiamata `lights`), `house-people-quiet` (come `house-quiet`, dopo le persone, e nemmeno dov'è una di
     loro).
   - `players`, con l'amica app di musica e spenta (`player_is`): `player-off` (la pagina "Ricerca" ha «Dentro le app di
-    musica», con l'amica spenta e cosa riceverebbe; nei risultati niente di lei, e lei non riceve nemmeno un collegamento),
+    musica», con l'amica spenta; cosa riceverebbe un'app è scritto una volta, sotto il titolo, e il suo interruttore lo dice
+    col suo nome a chi si fa leggere lo schermo (`PLAYER_HEARD`); il Bluetooth, che non si apre, non c'è; nei risultati niente
+    di lei, e lei non riceve nemmeno un collegamento),
     `player-ask` (accesa con un dito dalla pagina: scrivendo c'è la riga «Cerca “…” in:» col suo nome, e il suo log dice
     zero collegamenti e zero domande; un tocco, e sono uno e una, coi `rootHints` che non le prestano niente: «In Friend»
     con le sue canzoni sotto tutto il resto, senza l'album che non si suona, la prima con la copertina del suo provider,
@@ -428,8 +430,9 @@
     una, di 1 MB al più), `playing-quiet` (titoli, artista e disco non sono nel log né nei file di myGlass, letti qui come in
     `messages-quiet`; il nome dell'app nemmeno, tranne nelle righe che Android scrive da sé dentro il processo di myGlass).
   - `dots`, i pallini delle notifiche, con l'amica che scrive quello che contano (`tools/friend`, `Writer`: `dots`, `many`,
-    `undots`, `none`). `dots-choice` (sotto «Nomi delle app» tre scelte, nessuna di partenza; «Numero» senza accesso apre la
-    pagina di Android per myGlass, e tornati senza darlo la riga dice `search_refused`; dato con `cmd notification`, non lo dice
+    `undots`, `none`). `dots-choice` (sotto «Nomi delle app» tre scelte, nessuna di partenza, e senza accesso la riga `dots_allow`;
+    «Numero» senza accesso apre la pagina di Android per myGlass, e tornati senza darlo c'è la riga `playing_refused` e sotto
+    `search_stuck`, `dots-refused.png`; un tocco su quella riga riapre la pagina; dato con `cmd notification`, non lo dice
     più e Android le porta; con `notification_badging` a 0 la riga dice che Android ha spento i pallini e «Apri» apre la sua
     pagina: la riga del controllo dice se si legge e quale pagina si apre, la «Verifica per prima cosa» del compito),
     `dots-counted` (l'amica scritta a mano sulla prima pagina, nel dock, in una cartella nel dock e in una sulla pagina, ultima
@@ -440,8 +443,9 @@
     `dots-listed` (nell'elenco, tra le raccolte e dalla A alla Z), `dots-drawn` (notifiche che vanno e vengono mentre la pagina
     Misure registra la Home: la Home e i suoi riquadri non si rifanno), `dots-spoiled` (la notifica avvelenata non butta giù
     niente: sta in fondo alla folla del suo gruppo, come in `notes-spoiled`, che conta 11 in più), `dots-taken-back` (tolto
-    l'accesso, `cmd notification disallow_listener`, i pallini vanno via e la scelta dice `search_refused`; ridato, tornano da
-    soli), `dots-off` (spenti, nessun pallino e Android non le porta più; riaccesi come solo pallino, TalkBack dice ancora
+    l'accesso, `cmd notification disallow_listener`, i pallini vanno via e la scelta dice `playing_refused`, senza
+    `search_stuck`, perché nessuno ha detto no: `dots-taken-back-choice.png`; ridato, tornano da soli), `dots-off` (spenti,
+    nessun pallino e Android non le porta più; riaccesi come solo pallino, TalkBack dice ancora
     quante).
   - `dots-seen`: `dots-themes` (foto: la stessa Home sotto Chiaro, Scuro, Carta e Monokai, di vetro, col solo pallino, in ogni
     forma, e con più di 99; sotto Chiaro anche l'amica tenuta, sopra il suo menu, e la Home in modifica, che li tiene tutti),
@@ -641,10 +645,11 @@
     momento dopo che Android lo dice a myGlass. Mentre un cursore lampeggia sopra tanto vetro uiautomator non legge lo schermo:
     dove non trova niente i tre controlli dicono `not seen` e non `FAIL` (`unread`). Un dito sullo schermo non dà il cursore,
     ma dove sono i suoi tasti non si vede: una foto di chi chiede il blocco viene nera. Che lo spazio venga in vista da sé lo
-    guarda `space-collections`, senza PIN. Poi lo stesso PIN chiesto
-    dalla sua riga in fondo alla A–Z (`space-pin-letters`: l'elenco resta dalla A alla Z, con l'orologio dello spazio in vista
-    sotto il suo nome) e dalla riga che il suo nome trova nella ricerca (`space-pin-search`: la ricerca resta con le sue parole,
-    che trovano l'orologio).
+    guarda `space-collections`, senza PIN. Poi lo spazio chiesto dalla sua riga in fondo alla A–Z (`space-pin-letters`): prima
+    senza PIN, e l'elenco va con lui finché l'orologio è in vista sotto il suo nome (`space-letters-opened.png`); poi col PIN,
+    e scritto quello l'elenco è ancora dalla A alla Z, con lo spazio aperto in fondo (`space-pin-letters-opened.png`: la
+    tastiera dello schermo, venuta col cursore, la manda via un dito, come a chi guarda l'elenco). E chiesto dalla riga che il
+    suo nome trova nella ricerca (`space-pin-search`: la ricerca resta con le sue parole, che trovano l'orologio).
   - `collections`, l'elenco in raccolte (con le app dell'emulatore): `collections-off` (su un telefono nuovo «Raggruppa in
     raccolte» è spento, nel blocco «Elenco delle app», e l'elenco è com'era), `collections-on` (acceso si salva, e con le
     quattro app più aperte l'elenco è in raccolte: «Più usate» per prima con quattro app, Telefono, Messaggi e Contatti in
@@ -733,9 +738,12 @@
       del telefono, quattro di loro in una cartella, le ultime due nel dock, anche lì accanto alle loro. Foto sotto Chiaro,
       Scuro, Chiaro sopra la foto scura e con le icone di vetro: la Home, la cartella aperta (non sopra la foto), l'elenco, e
       sotto Chiaro e col vetro la ricerca (`apps-work-<aspetto>-*.png`);
-      poi con le raccolte e dalla A alla Z (`apps-work-collections.png`, `apps-work-a-to-z.png`). Nei loro colori ogni copia
-      ha il disco bianco del segno di Android in basso a destra, dentro la forma (`unsigned` ne guarda un anello); a chi ha lo
-      schermo letto le copie dicono anche il profilo, come Android (`getUserBadgedLabel`), e le app del telefono il nome solo.
+      poi con le raccolte e dalla A alla Z (`apps-work-collections.png`, `apps-work-a-to-z.png`). Sotto ogni aspetto ogni
+      copia ha il segno di Android in basso a destra, dentro la forma: `unsigned` guarda nel suo mezzo la valigetta, di un
+      colore solo, che l'app del telefono accanto lì non ha (il disco bianco attorno è un filo, troppo sottile da cercare). A
+      chi ha lo schermo letto le copie dicono anche il profilo, come Android (`getUserBadgedLabel`: «Aegis lavoro»), e le app
+      del telefono il nome solo: uiautomator dà alla casella di un'icona anche un nodo senza parole, e si leggono tutti.
+      Il gruppo dura poco più di 4 minuti con Android 15 (27 dicembre 2026).
 
     Il 26 dicembre 2026 `apps` e `apps-menus` duravano da 10 a 11 minuti e mezzo, `apps-offers` 7 al più. Il 27, con Android
     15 e 17, `apps-widgets` 410 e 521 s, `apps-widgets-more` 580 e 615, `apps-glass` 284 e 326, `apps-sizes` 428 e 476,

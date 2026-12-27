@@ -50,7 +50,7 @@
   - `whole`: Aspetto tutta, dall'alto in fondo, in ognuno dei nove temi, con aperte le schede della griglia e del vetro:
     `whole-<tema>-1…`, una foto ogni 1500 pixel finché un dito non la sposta più (`to_the_end`, che apre le schede strada
     facendo). Per aprire il vetro un cursore è spostato di niente che si veda, e la scheda dice «A modo tuo»; la griglia si
-    apre da «4 × 6», perché «Griglia» è anche il nome di un disegno dell'elenco delle app. Poi, col telefono seguito e di
+    apre da «4 × 6», quello che la scheda dice accanto al titolo. Poi, col telefono seguito e di
     giorno, la notte scelta in Aspetto (`whole-follow-night*`), la Home dopo il tasto Home, che è di nuovo di giorno
     (`whole-follow-home`), e Aspetto riaperto, che la notte l'ha dimenticata (`whole-follow-again`). Il pezzo di Home del vetro
     sotto un dito che scorre su Trasparenza, `whole-glass-1…3`: quanti shader c'erano prima e dopo lo dice un avviso della
@@ -175,12 +175,15 @@
   `shape-seen` e `focus-seen` fino a 6 e mezzo, `sources` fino a 6, `shape-pages` fino a 5 e mezzo, `published-photo`
   5, `published` 3 (4 se la versione pubblicata conosce i widget delle altre app); `browser`, lanciato a parte, 7 e
   mezzo; `space`, lanciato da solo, 5 con Android 15 e 7 con la 17; `web`, lanciato da solo, 3 con Android 15 e 2 e mezzo
-  con la 17; `playing` (27 dicembre 2026) fino a 5 e mezzo con Android 15 e a 6 con la 17 (331 e 357 s); `dots`, `dots-seen` e
+  con la 17; `playing` (27 dicembre 2026) quasi 6 con tutti e due (fino a 345 e 357 s); `dots`, `dots-seen` e
   `dots-space`, lanciati da soli lo stesso giorno, 6 e mezzo, 4 e 3 con Android 15 (378, 235 e 170 s), 7, 3 e 3 con la 17 (402,
   182 e 159 s). Con la stanza e le persone (corse del 26 dicembre, sera, su `feature/house-rooms`): `house` 10 e mezzo con
   Android 15 e 8 con la 17 (631 e 463 s; con `house-rooms` dentro era arrivato a 809 s su una macchina lenta, e ora quel
   controllo sta in `house-board`), `house-board` 4 (233 e 221 s), `house-people` 6 (358 e 321 s), `house-seen` 12 con
-  Android 15 su una macchina lenta (724 s) e 7 e mezzo con la 17. Su una macchina lenta un gruppo dura anche un quarto di
+  Android 15 su una macchina lenta (724 s) e 7 e mezzo con la 17. Con gli impegni (corse del 27 dicembre su
+  `feature/agenda`): `events` da 5 a 7 minuti con Android 15 (308-427 s) e 4 e mezzo con la 17 (273 s), `events-more` 4
+  (242-257 s, e 248 con la 17), `events-seen` da 8 a 12 con Android 15 (494-712 s, quasi tutti di `events-themes`) e 7 e
+  mezzo con la 17 (445 s). Su una macchina lenta un gruppo dura anche un quarto di
   più (una volta `look` 12 minuti e mezzo, dove ne voleva 10). Uno dopo l'altro gli stessi controlli vorrebbero quasi
   quattro ore.
   Dal 27 dicembre 2026 `search`, `sources-seen` e `house-trust` sono divisi in due, perché passavano i 12 minuti (`search` fino
@@ -196,8 +199,9 @@
   15 e 17: `search` 296 e 395 s, `search-allowed` 486 e 452, `sources-seen` 295 e 316, `messages-seen` 486 e 326,
   `house-trust` 346 e 365, `house-strangers` 206 e 271, `apps-widgets` 410 e 521, `apps-widgets-more` 580 e 615,
   `apps-glass` 284 e 326, `apps-sizes` 428 e 476, `apps-sizes-more` 560 e 589: tutti sotto i 12 minuti.
-  Le app di musica (corsa del 27 dicembre 2026 su `feature/search-players`, Android 15, lanciati da soli): `players` 7
-  (432 s), `players-bad` 6 e mezzo (395 s), `players-seen` 6 (356 s).
+  Le app di musica (corse del 27 dicembre 2026 su `feature/search-players`): `players` da 6 e mezzo a 7 con Android 15
+  (386-432 s) e 6 con la 17 (367 s), `players-bad` da 5 e mezzo a 6 e mezzo (322-395 s) e 6 (356 s), `players-seen` da 5
+  a 6 (308-356 s) e 6 e mezzo (388 s).
   I gruppi sono cinquantadue, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
   volta, anche a più corse insieme: in una corsa intera almeno trentadue aspettano che altri finiscano. Il 26 dicembre con
   Android 15 hanno aspettato in undici, fino a 11 minuti, e la corsa è durata 29; con la 17, pronta un minuto dopo,

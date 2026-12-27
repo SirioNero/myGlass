@@ -123,6 +123,15 @@ fun Words.agendaSpoken(said: Said, zone: ZoneId): String = when (said) {
     is Said.Days -> days.format(day(said.first), day(said.last))
 }
 
+/** Whether these words are read from the right: whether the first of their letters that has a way of its own does. */
+fun String.readFromTheRight(): Boolean {
+    for (sign in this) when (Character.getDirectionality(sign)) {
+        Character.DIRECTIONALITY_RIGHT_TO_LEFT, Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC -> return true
+        Character.DIRECTIONALITY_LEFT_TO_RIGHT -> return false
+    }
+    return false
+}
+
 /**
  * What TalkBack reads of it, which is what is [shown]: today, and then a sentence for each event, with its day before the first of
  * each day that isn't today. «Mercoledì 23. Caffè con Elena, fino alle 10:15. Domani: Cena della vigilia, dalle 20:00 alle 23:00.»

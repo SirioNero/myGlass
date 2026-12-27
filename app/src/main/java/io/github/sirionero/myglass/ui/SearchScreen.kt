@@ -204,12 +204,13 @@ private fun EngineBlock(search: Search, sight: Boolean) = Block(stringResource(R
 }
 
 /**
- * The music apps of the phone that let somebody look for something in them, if there is one: each with its switch, off until it is
- * turned on here, with a finger. Under each, what a touch on its name under the results sends, and to whom; that it was on in a copy,
- * which brings no grant with it; or that it would not let itself be searched.
+ * The music apps of the phone that let somebody look for something in them, if there is one. Under the title, once for all of them,
+ * what a touch on the name of one under the results sends, and to whom; then each with its switch, off until it is turned on here,
+ * with a finger, and under its name only what is its own: that it was on in a copy, which brings no grant with it, or that it would
+ * not let itself be searched. Who has the screen read hears with each switch what that app receives, by its name.
  */
 @Composable
-private fun PlayersBlock(search: Search) {
+private fun PlayersBlock(search: Search, sight: Boolean) {
     val players = search.players
     val all by players.all.collectAsStateWithLifecycle()
     val chosen by search.choices.now.collectAsStateWithLifecycle()
@@ -217,18 +218,28 @@ private fun PlayersBlock(search: Search) {
     val refused by players.refused.collectAsStateWithLifecycle()
     LaunchedEffect(players) { players.look() }
     val apps = all.orEmpty()
-    if (apps.isNotEmpty()) Block(stringResource(R.string.search_players)) {
+    // Opened from the row of the results that offers them, they are in sight.
+    val there = remember { BringIntoViewRequester() }
+    if (sight && apps.isNotEmpty()) LaunchedEffect(there) {
+        // It is laid out first.
+        withFrameNanos { }
+        there.bringIntoView()
+    }
+    if (apps.isNotEmpty()) Block(stringResource(R.string.search_players), Modifier.bringIntoViewRequester(there)) {
+        Say(stringResource(R.string.search_players_detail), Type.Small, LocalTheme.current.soft)
         Rows {
             for ((at, app) in apps.withIndex()) key(app.app) {
                 if (at > 0) Hairline()
                 val line = playerLine(app.app, chosen.players, granted.players)
-                val detail = stringResource(R.string.search_player_detail, app.label)
-                val said = when {
+                val own = when {
                     line == PlayerLine.On && app.app in refused -> stringResource(R.string.player_refused)
-                    line == PlayerLine.Copied -> "${stringResource(R.string.search_player_copied)}. $detail"
-                    else -> detail
+                    line == PlayerLine.Copied -> stringResource(R.string.search_player_copied)
+                    else -> null
                 }
-                SwitchLine(app.label, said, line == PlayerLine.On) { players.turn(app, it) }
+                val receives = stringResource(R.string.search_player_detail, app.label)
+                SwitchLine(app.label, own, line == PlayerLine.On, heard = "${app.label}, ${listOfNotNull(own, receives).joinToString(". ")}") {
+                    players.turn(app, it)
+                }
             }
         }
     }
@@ -237,9 +248,12 @@ private fun PlayersBlock(search: Search) {
 /** How long the keyboard is still before what is under the field of the search engine is brought in sight. */
 private const val KEYBOARD_STILL_MS = 150L
 
-/** What the search of the apps looks for, and what it remembers. With one source that it is opened [about], that one is in sight. */
+/**
+ * What the search of the apps looks for, and what it remembers. With one source that it is opened [about], that one is in sight; and
+ * so are the music apps, when it is opened for them ([players]).
+ */
 @Composable
-fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, close: () -> Unit) {
+fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, players: Boolean = false, close: () -> Unit) {
     BackHandler(onBack = close)
     val context = LocalContext.current
     val search = context.search
@@ -281,7 +295,6 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, clo
                 }
             }
         }
-        PlayersBlock(search)
         if (Group.Downloads in sources.on) Block(stringResource(R.string.search_store)) {
             Chips {
                 val home = search.stores.home(sources.choices.store)
@@ -290,6 +303,9 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, clo
             }
         }
         if (Group.Web in sources.on) EngineBlock(search, sight = about == Group.Web)
+        // Under what the switches have to be told: who has just turned the web on finds where to choose its engine right under
+        // them. In the results too the music apps come under all the rest.
+        PlayersBlock(search, sight = players)
         val opened = context.myGlass.apps.opened
         val some by opened.now.collectAsStateWithLifecycle()
         Block(stringResource(R.string.find_most)) {

@@ -31,6 +31,7 @@ import io.github.sirionero.myglass.widget.agendaHours
 import io.github.sirionero.myglass.widget.agendaLaid
 import io.github.sirionero.myglass.widget.inAgenda
 import io.github.sirionero.myglass.widget.listed
+import io.github.sirionero.myglass.widget.readFromTheRight
 import io.github.sirionero.myglass.widget.told
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -280,6 +281,16 @@ class AgendaTest {
         // Its digits begin a little in from where it is written: in 4×2 it is written 3 to the left of the name, in 4×1 2.2.
         assertEquals(-3f, AgendaLayout(329f, 183f).numberX, 0.001f)
         assertEquals(-2.2f, AgendaLayout(329f, 69f).numberX, 0.001f)
+    }
+
+    @Test
+    fun `words are read from the right as the first of their letters that has a way of its own`() {
+        assertTrue("\u0627\u062c\u062a\u0645\u0627\u0639 \u0627\u0644\u0639\u0627\u0626\u0644\u0629".readFromTheRight())
+        assertTrue("12:00 \u05e9\u05dc\u05d5\u05dd".readFromTheRight())
+        assertFalse("Concerto di Natale".readFromTheRight())
+        assertFalse("Cena \u0627\u062c\u062a\u0645\u0627\u0639".readFromTheRight())
+        assertFalse("12:30 \u2013 13:00".readFromTheRight())
+        assertFalse("".readFromTheRight())
     }
 
     @Test

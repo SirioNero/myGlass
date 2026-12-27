@@ -35,7 +35,9 @@
   - Ogni parola scritta deve cominciarne una del messaggio o di chi l'ha mandato, senza errori perdonati; le parolette non
     contano; un numero da sei cifre in su vale anche se è un pezzo di quello di chi scrive. La riga dice chi (il nome in
     rubrica, se i contatti sono accesi, o il numero coi suoi spazi), il punto del testo in cui c'è la parola (`pieceOf`), e
-    quando. Le righe sono due, se si è trovato anche altro (`few`).
+    quando. Le righe sono due, se si è trovato anche altro (`few`). Chi non è in rubrica ha il volto di un contatto senza
+    foto (`TintedInitials`): il segno, o le iniziali del nome di chi scrive senza numero, su un colore suo, che viene dal
+    numero com'è per `numberKey` (`Writer.key`), uguale comunque lo scriva un messaggio. Come il numero, non va nel log.
   - Il tasto Vai apre una conversazione solo se quello che è scritto sta tutto nel nome o nel numero di chi c'è: non una
     trovata per una parola del testo, né una riga delle notifiche di cui Android non conosce la conversazione (`byGo`).
   - Lo stesso messaggio, come SMS e come notifica, ha una riga sola, tra gli SMS (`isAlso`: stesse parole, stesso mittente,

@@ -1,13 +1,17 @@
 package io.github.sirionero.myglass
 
 import androidx.compose.ui.geometry.Rect
+import io.github.sirionero.myglass.glass.squirclePoints
+import io.github.sirionero.myglass.home.HOLDS
 import io.github.sirionero.myglass.home.PICTURE_WIDE
 import io.github.sirionero.myglass.search.MARK
 import io.github.sirionero.myglass.ui.ANSWERED_UNASKED
+import io.github.sirionero.myglass.ui.HomeButton
 import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.ui.WelcomeLayout
 import io.github.sirionero.myglass.ui.grown
 import io.github.sirionero.myglass.ui.grownRound
+import io.github.sirionero.myglass.ui.homeButton
 import io.github.sirionero.myglass.ui.nameSeen
 import io.github.sirionero.myglass.ui.restSeen
 import io.github.sirionero.myglass.ui.sideScale
@@ -19,6 +23,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.hypot
 
 /** The welcome of the first time: its three Homes, where they are on a screen, Android's answer, and the way to the Home. */
 class WelcomeTest {
@@ -105,6 +110,32 @@ class WelcomeTest {
         // once the welcome has gone (MyGlass.spare, ofOtherSides). As large as the marks of the search, they stayed.
         assertTrue(PICTURE_WIDE != MARK)
         assertTrue(PICTURE_WIDE != WIDGET_ICON)
+    }
+
+    @Test
+    fun `what lies on a card stays in the closest round rectangle around its outline, which costs nothing to cut to`() {
+        // A card is not cut to the outline of a phone, which would be a picture of it on the graphics card for each frame:
+        // its wallpaper has that outline, and what lies on it, as the shadow of the dock, is cut to a round rectangle.
+        fun inside(x: Float, y: Float, wide: Float, high: Float, round: Float): Boolean {
+            val cx = x.coerceIn(round, wide - round)
+            val cy = y.coerceIn(round, high - round)
+            return hypot(x - cx, y - cy) <= round + 0.01f
+        }
+        for ((wide, high) in listOf(662f to 1472f, 460f to 820f, 1080f to 2400f)) {
+            val round = wide * WelcomeLayout.ROUND
+            val outline = squirclePoints(wide, high, round, 2.6f).toList().chunked(2)
+            assertTrue("all of the outline is in it", outline.all { (x, y) -> inside(x, y, wide, high, round * HOLDS) })
+            // And it is the closest: a rounder one cuts the outline across its corners.
+            assertFalse("a rounder one cuts it", outline.all { (x, y) -> inside(x, y, wide, high, round * (HOLDS + 0.02f)) })
+        }
+    }
+
+    @Test
+    fun `the button that makes myGlass the Home says what it does, wider than a card if its words want it`() {
+        assertEquals("all its words, where they fit in a card", HomeButton(whole = true, wide = 249f), homeButton(card = 249f, room = 371f, whole = 230f, short = 150f))
+        assertEquals("the short ones in a card, on a small screen", HomeButton(whole = false, wide = 190f), homeButton(card = 190f, room = 320f, whole = 260f, short = 170f))
+        assertEquals("with large letters, as wide as the short ones", HomeButton(whole = false, wide = 230f), homeButton(card = 135f, room = 272f, whole = 347f, short = 230f))
+        assertEquals("and no wider than the page", HomeButton(whole = false, wide = 200f), homeButton(card = 135f, room = 200f, whole = 347f, short = 230f))
     }
 
     @Test

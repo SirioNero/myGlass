@@ -39,7 +39,11 @@
     spazio, sullo sfondo la `Card` di sempre. Sopra un titolo ci sono 32 dp; 16 sopra quello del primo gruppo di una
     sezione (`opens`), o il titolo della sezione starebbe a metà tra quello che lo precede e quello che annuncia. Le
     righe di una lista sola stanno in `Rows`, con un `Hairline` tra due: lì si toccano, e ognuna tiene 8 dp sopra e
-    sotto quello che dice.
+    sotto quello che dice. Il tasto di una riga (`Line`) sta alla sua fine; dove le parole accanto a lui avrebbero troppo
+    poco posto va sotto di loro, a 8 dp, a sinistra come loro (`under`), con la regola e la funzione delle righe della casa
+    nella ricerca (`narrowHouse`: uno schermo più stretto di 300 dp per la grandezza dei caratteri). Così le righe della
+    scheda "Su tutto il telefono" (`Step`): coi caratteri al 200% il tasto è sotto, coi caratteri di serie, a 411 e a 360
+    dp, accanto.
   - `Window` è un buco nel piano: lo sfondo nitido di quel punto dello schermo, per vedere com'è sulla Home quello che
     si sceglie (le icone, i widget nell'accento, il pezzo di Home del vetro, un widget nudo). Un'immagine, quella della Home
     che c'è già, e nessuno shader; non si tocca, e TalkBack non la legge (niente di quello che ha dentro, nemmeno «Cerca»).
@@ -66,7 +70,9 @@
   quarta («3» e «12» col numero, `icone.md`); l'elenco delle app, due telefoni disegnati da toccare,
   «Griglia» e «Raccolte» (`ListChoice`, 96×128, angoli 14, il filo dell'accento su quello in uso come sulle schede dei temi,
   senza parole dentro); la griglia, la Home in piccolo; l'accento, una `Window` di 80 dp con l'anello della batteria e il
-  giorno come sulla Home (`AccentNow`: due widget scritti lì, senza lastra); il vetro, una `Window` di 128 dp con «Cerca» e
+  giorno come sulla Home (`AccentNow`: due widget scritti lì, senza lastra; l'anello ha l'accento su ogni Home, il nome del
+  giorno solo dove la Home scrive così quello che è nell'accento, `Standing.accented`, che cambia con l'accento provato:
+  un colore si vede su quello che lo prende); il vetro, una `Window` di 128 dp con «Cerca» e
   il dock con quattro icone dell'utente, piatte sul suo vetro (`GlassNow`): i cursori dicono ai due vetri un altro vetro, e
   non nasce nessuno shader. Con «Segui il telefono» acceso sotto c'è `Segments` «Di giorno · Di notte»: tutta la pagina si
   veste del tema di quella metà, che è quello che si sceglie. È uno stato della pagina (`HomeState.half`, letto da
@@ -110,8 +116,10 @@
   di `WelcomeLayout`: la scheda ha la forma dello schermo, non più di 0,66 della sua larghezza e mai meno di 300 dp di
   altezza; dove non basta la pagina scorre, i tasti restano fermi in basso e sopra di loro c'è la sfumatura di 24 dp. Sopra
   il titolo ci sono 26 dp e fra la riga e la scheda 24, come nel bozzetto: il titolo sta vicino a quello che presenta. Il
-  tasto dice «Usa myGlass come Home», «Usa come Home» dove non ci sta (`pillWide`), «Comincia» se myGlass è già la Home, e
-  allora al posto di «Non ora» c'è il vuoto. Il tema cambia quando una scheda si posa in mezzo, come lo sceglie Aspetto
+  tasto è largo quanto la scheda e dice «Usa myGlass come Home», «Usa come Home» dove non ci sta (`pillWide`), «Comincia» se
+  myGlass è già la Home, e allora al posto di «Non ora» c'è il vuoto. Con le lettere più grandi di Android nemmeno «Usa come
+  Home» ci sta in una scheda: allora il tasto è largo quanto le parole, fino ai lati della pagina (`homeButton`), perché un
+  tasto che dice «Usa…» non dice cosa fa. Il tema cambia quando una scheda si posa in mezzo, come lo sceglie Aspetto
   (`theme`, o `day` e `night` per chi segue il telefono), e la pagina si dissolve nel nuovo in 220 ms: il piano, le scritte e
   i fili delle schede, letti mentre si disegnano. Aspetto una dissolvenza sua non ce l'ha: il tasto pieno e le barre di
   Android cambiano subito. I colori del telefono no: il benvenuto ha la sua copia di `HoldColours`. Per TalkBack: il titolo

@@ -581,9 +581,11 @@ welcomes() {
   other=$(adb shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME |
     grep -oE '^ *[A-Za-z0-9_.]+/' | tr -d ' /' | grep -vxE "$app|com.android.settings" | head -n 1)
   adb shell cmd role add-role-holder android.app.role.HOME $other 0; sleep 2
+  # Laguna, chosen two seconds before, has its card after more than five: its icons of glass are made together with
+  # those of its Home, which has just changed.
   for theme in light dark lagoon; do
     show --es theme $theme; sleep 2
-    show --es screen welcome; shot welcome-$theme 4
+    show --es screen welcome; shot welcome-$theme 12
   done
   weigh "the welcome"
   adb shell cmd uimode night yes; sleep 3
@@ -974,8 +976,8 @@ web() {
   show --es theme dark; sleep 4
   web_asked web-large "Dal web"
   swipe 540 1700 540 1000 1500; shot web-large-more 2
-  # The titles that Wikipedia suggests, under its pages.
-  swipe 540 1700 540 1000 1500; shot web-large-suggestions 2
+  # The titles that Wikipedia suggests, under its pages: two slow swipes further down.
+  swipe 540 2050 540 1050 2000; swipe 540 2050 540 1050 2000; shot web-large-suggestions 2
   adb shell input keyevent KEYCODE_HOME; sleep 1.5
   adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
   for theme in dark light; do

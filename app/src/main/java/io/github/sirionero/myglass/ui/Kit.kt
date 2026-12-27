@@ -517,7 +517,11 @@ fun Question(title: String, content: @Composable ColumnScope.() -> Unit) = Colum
     content()
 }
 
-/** A row with its title, what is said under it if anything, and at its end what is touched for it; [beside] the title what is shown of it, or under it where it has no room. */
+/**
+ * A row with its title, what is said under it if anything, and at its end what is touched for it; [beside] the title what is
+ * shown of it, or under it where it has no room. What is touched for it goes [under] all of that instead, at its start, where
+ * the words would have too little room beside it.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun Line(
@@ -526,6 +530,7 @@ fun Line(
     modifier: Modifier = Modifier,
     style: TextStyle = Type.Body,
     beside: (@Composable () -> Unit)? = null,
+    under: (@Composable () -> Unit)? = null,
     trailing: @Composable RowScope.() -> Unit = {},
 ) = Row(
     modifier
@@ -546,6 +551,8 @@ fun Line(
             }
         }
         if (detail != null) Say(detail, Type.Small, LocalTheme.current.soft)
+        // 8 dp under the words, with the 2 that are between them.
+        if (under != null) Box(Modifier.padding(top = 6.dp)) { under() }
     }
     trailing()
 }
@@ -619,8 +626,9 @@ private fun rememberKnob(radius: Dp, spread: Dp = 8.dp, drop: Dp = 2.dp, dark: F
 
 private val SwitchHeight = 31.dp
 
+/** A row with a switch at its end. Who has the screen read hears what is [heard] in place of the title and the detail, if anything. */
 @Composable
-fun SwitchLine(title: String, detail: String?, on: Boolean, change: (Boolean) -> Unit) {
+fun SwitchLine(title: String, detail: String?, on: Boolean, heard: String? = null, change: (Boolean) -> Unit) {
     val theme = LocalTheme.current
     val at by animateFloatAsState(if (on) 1f else 0f, spring(dampingRatio = 0.75f, stiffness = 500f), label = "switch")
     val haptics = LocalHapticFeedback.current
@@ -633,7 +641,7 @@ fun SwitchLine(title: String, detail: String?, on: Boolean, change: (Boolean) ->
         Modifier.toggleable(on, remember { MutableInteractionSource() }, indication = null, role = Role.Switch) {
             haptics.performHapticFeedback(if (on) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
             change(it)
-        },
+        }.then(if (heard == null) Modifier else Modifier.semantics { contentDescription = heard }),
     ) {
         Box(
             Modifier.size(52.dp, SwitchHeight).drawBehind {

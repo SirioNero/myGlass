@@ -109,6 +109,22 @@ internal fun <T> arrived(found: List<Section<T>>, asked: List<String>, before: L
     return order.map { pieces.getValue(it) } to order
 }
 
+/**
+ * A service through which other apps may look in a music app, as Android names it ([BROWSED]): the [app] and the class of the
+ * [service]; whether any app may connect to it, as myGlass holds no permission that it could ask for ([open]); and whether the
+ * app [opens], with a screen among the apps of the phone, the one that the list of the apps looks for.
+ */
+internal data class Browsed(val app: String, val service: String, val open: Boolean, val opens: Boolean)
+
+/**
+ * The music apps that the search offers, of the services that Android has [browsed]: one each, the first that any app may
+ * connect to, never myGlass ([me]), and only of an app that can be opened. Android has services of its own that nobody calls a
+ * music app, as that of Bluetooth, which has no screen. One that was turned on and can be opened no more is as one gone from
+ * the phone: [keptPlayers] leaves nothing of it.
+ */
+internal fun offered(browsed: List<Browsed>, me: String): List<Browsed> =
+    browsed.filter { it.open && it.opens && it.app != me }.distinctBy { it.app }
+
 /** How a music app of the phone is for the search: off, on, or on in a copy and not here, where nobody has allowed it. */
 internal enum class PlayerLine { Off, On, Copied }
 
@@ -131,3 +147,10 @@ internal fun playerLine(app: String, chosen: Set<String>, granted: List<Signed>)
     granted.any { it.app == app } -> PlayerLine.On
     else -> PlayerLine.Copied
 }
+
+/**
+ * Whether the results may offer the music apps: one of those [there], by their packages, lets itself be searched (it has not
+ * [refused]), and none is on yet, by what is [chosen] and was [granted]. Only the page of the search turns one on, with a finger.
+ */
+internal fun mayOfferPlayers(there: List<String>, chosen: Set<String>, granted: List<Signed>, refused: Set<String>): Boolean =
+    there.any { it !in refused } && there.none { playerLine(it, chosen, granted) == PlayerLine.On }

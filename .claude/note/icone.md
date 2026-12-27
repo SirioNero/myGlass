@@ -75,12 +75,13 @@
     elenco, raccolte, A–Z, ricerca, menu. Android lo disegna nel quadrato che gli si dà (`getUserBadgedDrawableForDensity`: per
     il lavoro una valigetta su un disco bianco), dove sta il distintivo di una scorciatoia (`IconShape.badge`, circa 0,3 del
     lato in basso a destra), e `profiled` in `IconArt` lo mette dentro la forma, che lo taglia, col disegno dell'icona spostato
-    per lui (`marked`) e un filo attorno. `getUserBadgedIcon` lo metteva nell'angolo dell'icona intera: usciva dalle forme
+    per lui (`marked`) e un filo attorno; su un'icona che è tutta disegno, come AntennaPod, ne copre un angolo, come in ogni
+    Home. `getUserBadgedIcon` lo metteva nell'angolo dell'icona intera: usciva dalle forme
     tonde e, nell'emulatore, anche dalla squircle. Su un'icona di vetro è fatto come il disegno: bianco, col disegno di Android
     che è un buco nel disco (`holed` in `apps/ProfileSign.kt`, pura, con test), e un vuoto attorno. Si disegna con l'icona, una
     volta e lontano dal main thread. Una scorciatoia lì ha già il distintivo della sua app, e il segno no; nemmeno le app
     dello spazio privato nel loro vetro dell'elenco, anche tenute (`elenco.md`). TalkBack dice il nome col profilo, come lo
-    dice Android (`getUserBadgedLabel`, in `AppEntry.spoken`), e delle app del telefono il nome solo.
+    dice Android (`getUserBadgedLabel`, in `AppEntry.spoken`: «Aegis lavoro»), e delle app del telefono il nome solo.
 - Le forme delle icone sono i valori di `IconShape` (`apps/IconArt.kt`). Il vetro ha un raggio solo per i quattro angoli:
   dove una forma non ne ha uno (`radius` nullo: goccia, esagono) le icone di vetro sono rotonde, e Aspetto lo dice. Chi
   disegna un'icona, o la prepara, anche dentro un widget, la chiede a `Shaped` (`apps/AppIcon.kt`): `Apps` conosce solo
@@ -106,4 +107,11 @@
     cifre in `writingOn`. Mai rosso di regola.
   - TalkBack dice dopo il nome quante notifiche, anche col solo pallino (`dotSaying`, letto dove sono le semantiche; `saysDots`
     le ridà quando i conti cambiano, senza ricomporre).
+  - Le notifiche sono quelle della ricerca, con lo stesso accesso, e la scelta lo chiede come il resto dell'app (`dotsLine` e
+    `refusedHere` in `ui/DotsLines.kt`, pure, con `DotsLineTest`): senza, sotto «Nessuno» una riga dice prima dove si dà e cosa
+    ne fa myGlass (`dots_allow`); «Pallino» o «Numero» aprono la pagina di Android, e finché manca c'è una riga sola, la frase
+    dei due widget (`playing_refused`), che si tocca tutta da 48 dp (`finger`) e la riapre. Cosa fare se Android ha detto di no
+    da sé (`search_stuck`, con «Apri» per la pagina dell'app) c'è solo dopo un no detto da qui: quella pagina aperta da qui, e
+    lasciata senza l'accesso. Non quando Android se lo riprende, né quando una copia porta «Numero». Con l'accesso, una riga al
+    più dice che Android ha spento i suoi pallini, o che li segue.
 

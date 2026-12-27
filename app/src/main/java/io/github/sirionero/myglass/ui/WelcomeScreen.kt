@@ -50,7 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
@@ -363,12 +363,14 @@ fun WelcomeScreen(settings: Settings, dark: Boolean, front: Front, parting: (Boo
             verticalArrangement = Arrangement.spacedBy(WelcomeLayout.LATER_GAP.dp),
         ) {
             val whole = stringResource(R.string.welcome_home)
+            val short = stringResource(R.string.welcome_home_short)
+            val home = homeButton(at.wide, width - side.value * 2, pillWide(whole).value, pillWide(short).value)
             val word = when {
                 isHome -> stringResource(R.string.welcome_start)
-                pillWide(whole) > at.wide.dp -> stringResource(R.string.welcome_home_short)
-                else -> whole
+                home.whole -> whole
+                else -> short
             }
-            PillButton(word, Modifier.width(at.wide.dp), main = true) { if (isHome) leave() else askHome() }
+            PillButton(word, Modifier.width(if (isHome) at.wide.dp else home.wide.dp), main = true) { if (isHome) leave() else askHome() }
             // Where there is nothing else to do, its place stays empty: what is over it doesn't move.
             if (isHome) Spacer(Modifier.height(ButtonHeight)) else PillButton(stringResource(R.string.welcome_later)) { leave() }
         }
@@ -468,6 +470,7 @@ private fun WelcomeCard(
     val layer = rememberGraphicsLayer()
     SideEffect { leaving.drawn[index] = layer }
     val round = at.round.dp
+    val rounding = with(LocalDensity.current) { round.toPx() }
     Box(
         Modifier
             .size(at.wide.dp, at.high.dp)
@@ -484,7 +487,8 @@ private fun WelcomeCard(
                 drawContent()
                 if (leaving.card != index) drawEdge(round, edge(), 1.dp)
             }
-            .clip(Squircle(round))
+            // Cut to its rectangle, which costs nothing: its wallpaper has the shape of a phone already (HomeSketch).
+            .clipToBounds()
             .drawWithContent {
                 layer.record { this@drawWithContent.drawContent() }
                 if (leaving.card != index) drawLayer(layer)
@@ -494,7 +498,18 @@ private fun WelcomeCard(
     ) {
         if (drawn != null) {
             CompositionLocalProvider(LocalTheme provides drawn) {
-                HomeSketch(small, settings, front.page, stands.orEmpty(), front.live, { settings.iconSize }, Modifier.clearAndSetSemantics { }, framed = false) { drawnWhole = true }
+                // The one that grows has no corners of its own: it has those of its way (grow), from those of a phone to none.
+                HomeSketch(
+                    small,
+                    settings,
+                    front.page,
+                    stands.orEmpty(),
+                    front.live,
+                    { settings.iconSize },
+                    Modifier.clearAndSetSemantics { },
+                    framed = false,
+                    corners = { if (leaving.card == index) 0f else rounding },
+                ) { drawnWhole = true }
             }
         }
     }
