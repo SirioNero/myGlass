@@ -135,7 +135,9 @@
   Il posto è quello nell'ordine delle righe, non sullo schermo: una riga che scorre col dito non si è spostata, una che
   qualcosa arrivato ha spinto più giù sì. «Mostra altri» conta come una riga, e quello che mostra arriva al suo posto. Una
   riga che se ne va e torna, o che c'era prima che la ricerca si chiudesse, è nuova. Le righe vengono tutte dall'elenco di
-  `SearchResults` (`pane`), che le conta: una che `Touched` disegnasse da un'altra parte non si aprirebbe mai. Gli impegni, che
+  `SearchResults` (`pane`), che le conta: una che `Touched` disegnasse da un'altra parte non si aprirebbe mai. Conta anche quello
+  che sta tra loro e può crescere o andarsene (`arrivals` in `Groups.kt`): le proposte, la riga «Cerca … in:» coi suoi nomi, e
+  quello che un'app di musica ha detto, con le sue canzoni, che arrivano sopra quello che è venuto dopo di lei. Gli impegni, che
   hanno un fondo loro (`EventGround`), chiedono allo stesso modo (`seesDown` e `cameFor`, accanto a `Touched`). I tasti in
   fondo a una riga (scrivere o chiamare un contatto, la freccia di una persona) non hanno questa regola; quelli della casa
   la loro.

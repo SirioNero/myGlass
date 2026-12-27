@@ -1,6 +1,12 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.search.Answers
 import io.github.sirionero.myglass.search.Arrivals
+import io.github.sirionero.myglass.search.Group
+import io.github.sirionero.myglass.search.Piece
+import io.github.sirionero.myglass.search.Section
+import io.github.sirionero.myglass.search.arrivals
+import io.github.sirionero.myglass.search.pieces
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -84,6 +90,43 @@ class LateRowTest {
         pane.are(emptyList(), 2_000)
         pane.are(listOf("a", "b"), 2_100)
         assertFalse(pane.counts("a", 2_300))
+    }
+
+    @Test
+    fun `the songs of a music app move down what came late under them, and the row that sent the words moves it up as it goes`() {
+        val files = Section(Group.Files, listOf("file"))
+        val notices = Section(Group.Notices, listOf("notice 1", "notice 2", "notice 3"))
+        var songs = emptyList<String>()
+        // "Search … in:" with the one music app that is on, what it said once it was touched, and the notifications that came after it.
+        fun pane(sends: Boolean) =
+            pieces(listOf(files), Answers(emptyList()), emptyList(), sends, listOf(Piece.Asked("player"), Piece.Rows(notices)))
+                .arrivals({ it }, { false }, listOf("player")) { songs }
+        val shown = Arrivals().apply { are(pane(sends = true), 0) }
+        assertTrue(shown.counts("notice 3", 600))
+        // It answers with twelve songs, over the notifications: the third of them is where nothing was.
+        songs = (1..12).map { "song $it" }
+        shown.are(pane(sends = true), 1_000)
+        assertFalse(shown.counts("notice 3", 1_300))
+        assertTrue(shown.counts("notice 3", 1_500))
+        assertTrue("what is over them has not moved", shown.counts("file", 1_300))
+        // Asked again it does not answer in time, and has no search of its own: its songs go, and so does the row with its name.
+        songs = emptyList()
+        shown.are(pane(sends = false), 2_000)
+        assertFalse(shown.counts("notice 1", 2_300))
+        assertTrue(shown.counts("file", 2_300))
+    }
+
+    @Test
+    fun `an offer that goes moves up what is under the offers, and nothing that is over them`() {
+        fun pane(offers: List<Group>) =
+            pieces(listOf(Section(Group.Pages, listOf("page"))), Answers(emptyList(), listOf(Section(Group.Notices, listOf("notice")))), offers)
+                .arrivals({ it }, { false }, emptyList()) { emptyList() }
+        val shown = Arrivals().apply { are(pane(listOf(Group.People, Group.Files)), 0) }
+        // Silenced with its X.
+        shown.are(pane(listOf(Group.People)), 1_000)
+        assertFalse(shown.counts("notice", 1_200))
+        assertTrue(shown.counts("page", 1_200))
+        assertTrue(shown.counts("notice", 1_500))
     }
 
     @Test
