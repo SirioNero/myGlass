@@ -1,0 +1,20 @@
+--- web ---
+Applications Graphics Acceleration Info:
+Uptime: 502993 Realtime: 502993
+
+** Graphics info for pid 5029 [io.github.sirionero.myglass.dev] **
+GraphicBufferAllocator buffers:
+            Handle |         Size |     W (Stride) x H | Layers |   Format |      Usage | Requestor
+Total allocated by GraphicBufferAllocator (estimate): 0.00 KB
+Imported gralloc buffers:
+Total imported by gralloc: 0KiB
+
+Profile data in ms:
+
+View hierarchy:
+
+
+Total ViewRootImpl   : 0
+Total attached Views : 0
+Total RenderNode     : 0,00 kB (used) / 0,00 kB (capacity)
+
