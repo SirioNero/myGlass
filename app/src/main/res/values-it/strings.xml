@@ -664,7 +664,8 @@
         <item quantity="other">Apri %1$s: altre %2$d app</item>
     </plurals>
     <!-- The measure of the Home: its grid, its dock, how large icons and names are, and the lock. -->
-    <string name="grid">Griglia della Home</string>
+    <string name="grid">Griglia</string>
+    <string name="grid_home">Griglia della Home</string>
     <string name="grid_now">%1$d × %2$d</string>
     <string name="grid_seen">La Home con %1$d colonne, %2$d righe e %3$d posti nel dock</string>
     <string name="grid_columns">Colonne</string>

@@ -51,10 +51,14 @@ enum class Glyph(val path: String) {
     /** A drop of glass with the light on it. */
     Look("M12 4A8 8 0 1 0 12 20A8 8 0 1 0 12 4M7.6 12A4.4 4.4 0 0 1 12 7.6"),
 
-    /** The day, beside the name of the theme that the phone has by day; drawn small, as a word is. */
+    /**
+     * The day, beside the name of the theme that the phone has by day; drawn small, as a word is. Its rays are long for its
+     * size: at 14 dp, with the line and its round ends, short ones are dots around a ring, and the name would seem to have
+     * a cogwheel beside it.
+     */
     Sun(
-        "M12 8.4A3.6 3.6 0 1 0 12 15.6A3.6 3.6 0 1 0 12 8.4M12 3.6L12 2.4M17.94 6.06L18.79 5.21M20.4 12L21.6 12M17.94 17.94L18.79 18.79" +
-            "M12 20.4L12 21.6M6.06 17.94L5.21 18.79M3.6 12L2.4 12M6.06 6.06L5.21 5.21",
+        "M12 7.8A4.2 4.2 0 1 0 12 16.2A4.2 4.2 0 1 0 12 7.8M12 4L12 1.6M17.66 6.34L19.35 4.65M20 12L22.4 12M17.66 17.66L19.35 19.35" +
+            "M12 20L12 22.4M6.34 17.66L4.65 19.35M4 12L1.6 12M6.34 6.34L4.65 4.65",
     ),
 
     /** And the night. */

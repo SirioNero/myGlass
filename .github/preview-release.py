@@ -3137,7 +3137,8 @@ def look_moved():
 # The measure of the Home: its grid, its dock, how large its icons and their names are, and the lock. The first Home of
 # the emulator has its first page full, three widgets over two rows of icons, and four apps in the dock.
 
-# The title of the card of the grid in Aspetto: the card is opened by what it says beside its title (grid_now).
+# The title of the card of the grid in Aspetto (grid_home): the drawing of the list of the apps in a grid, in the block over
+# it, is "Griglia". The card is opened by what it says beside its title (grid_now).
 GRID = "Griglia della Home"
 NUMBERS = {"Colonne": "cols", "Righe": "rows", "Posti nel dock": "dock"}
 LOCK = "Blocca la Home"

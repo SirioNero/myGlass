@@ -103,11 +103,12 @@ fun rememberSomeApps(settings: Settings, count: Int): List<AppEntry> {
 /**
  * Some of the user's own apps, drawn as the icons are now: what is chosen for the icons is seen on them at once, and
  * not only on the Home, which is behind this page. With their names under them where the Home has them, and two of them with
- * a dot where the dots are chosen ([dots]).
+ * a dot where the dots are chosen ([dots]). Four, as many as the columns of the Home and the dock of the glass: each has about
+ * the room of a column of the Home, and a name that is whole there is whole here.
  */
 @Composable
 fun IconsNow(settings: Settings) {
-    val some = rememberSomeApps(settings, 5)
+    val some = rememberSomeApps(settings, 4)
     if (some.isEmpty()) return
     // On a plane they would be on a ground that no icon of the Home has: they are on the wallpaper, seen through a window.
     if (LocalUnder.current == Under.Plane) {
