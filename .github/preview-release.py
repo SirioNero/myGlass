@@ -9097,7 +9097,7 @@ def friend_heard():
         "connected": re.findall(rf"The player of {re.escape(FRIENDLY)} is connected by {me}, without capabilities: (\w+)", log),
         "asked": re.findall(rf"The player is asked by {me}: (search)", log),
         "played": re.findall(rf"The player is told by {me}: play (\S+)", log),
-        "covers": re.findall(rf"The cover (\S+) is asked for by {me}\b", log),
+        "covers": re.findall(rf"The cover (\S+) is asked for by {me}\s*$", log, re.M),
     }
 
 
