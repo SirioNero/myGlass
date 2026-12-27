@@ -14200,7 +14200,7 @@ def dots_taken_back():
     try:
         if not dots_seen(0):
             raise Wrong(f"myGlass is not let in any more, and the friend still says it has notifications. On the screen: {words()}")
-        picture("dots-taken-back")
+        picture("dots-taken-back-home")
         look()
         bring(DOTS)
         if not wait(REFUSED, within=20):
