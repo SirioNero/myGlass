@@ -650,7 +650,8 @@ private val TODAY = WidgetSpec(
 private fun GlassNow(settings: Settings) {
     if (LocalUnder.current != Under.Plane) return
     val apps = rememberSomeApps(settings, 4)
-    Window(128.dp) {
+    // As much over the way into search and under the dock as there is at the sides of the dock.
+    Window(140.dp) {
         OnHome {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 val ink = LocalTheme.current.ink
@@ -662,7 +663,7 @@ private fun GlassNow(settings: Settings) {
                     WordGlyph(Glyph.Search, ink, 16.dp)
                     Say(stringResource(R.string.search), Type.Small.copy(fontWeight = FontWeight.Medium), ink)
                 }
-                Box(Modifier.padding(horizontal = 12.dp).fillMaxWidth().height(72.dp).glass(Pane.Bar)) {
+                Box(Modifier.padding(horizontal = 12.dp).fillMaxWidth().height(72.dp).glass(SmallDock)) {
                     CompositionLocalProvider(LocalUnder provides Under.Glass) {
                         Row(Modifier.fillMaxSize().padding(horizontal = 6.dp), Arrangement.SpaceEvenly, Alignment.CenterVertically) {
                             for (app in apps) AppIcon(app, 48.dp)
@@ -676,6 +677,12 @@ private fun GlassNow(settings: Settings) {
 
 /** How high the way into search is on the Home (home/Travel.kt). */
 private val SearchHigh = 34.dp
+
+/**
+ * The dock of the Home at 78%, as its icons are: 72 dp high where that one is 92, and so its corners, its edge and its
+ * lens. With those of the dock of the Home its corners would be nearly half its height, and it a capsule. The same shader.
+ */
+private val SmallDock = Pane.Bar.copy(radius = 26.dp, bevel = 17.dp, bend = 28.dp)
 
 /** What the page leaves empty at its sides (Page.kt): the row of the themes goes through it. */
 private val PageSide = pageSide(PageGround)
