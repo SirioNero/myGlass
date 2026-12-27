@@ -148,11 +148,15 @@ class Players private constructor(private val context: Context) {
             hand.post { read(how) }
         }
 
-        /** The apps with something to play, in the order that Android has them in. */
         override fun onActiveSessionsChanged(now: MutableList<MediaController>?) {
+            read { follows(now.orEmpty()) }
+        }
+
+        /** The apps with something to play, in the order that Android has them in. */
+        private fun follows(now: List<MediaController>) {
             if (over) return
             val before = those.associateBy { it.controller.sessionToken }
-            those = now.orEmpty().mapNotNull { one -> before[one.sessionToken] ?: read { One(one, one.packageName) }?.apply { begin() } }
+            those = now.mapNotNull { one -> before[one.sessionToken] ?: read { One(one, one.packageName) }?.apply { begin() } }
             before.values.filter { it !in those }.forEach { it.end() }
             silence = null
             tell()

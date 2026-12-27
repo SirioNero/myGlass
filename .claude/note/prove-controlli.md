@@ -356,6 +356,22 @@
     testi, di chi li ha scritti e di quello che è stato cercato è nel log o nei file di myGlass: decidono i byte di una
     copia dei file letta qui, in UTF-8 e UTF-16; `messages-quiet.txt` dice ogni file, cosa c'è attorno a una parola
     trovata e cosa ha detto `grep`, solo testimone, con una copia accanto dei file dove c'è).
+  - `playing`, il widget «In riproduzione». Suona l'amica (`tools/friend/…/Player.kt`, `friend_plays`), con una `MediaSession` di
+    Android come le app di musica; nel log scrive cosa le si chiede. `playing-asked` (dalla pagina Widget va sulla Home e
+    chiede subito; con "Non ora" resta e dice cosa manca, e un tocco lo chiede di nuovo; "Continua" apre la pagina di Android,
+    e a chi torna senza averlo permesso la domanda dice cosa può mancare), `playing-allowed` (permesso lì, la domanda se
+    ne va da sola e ci sono titolo, artista e copertina; per questo Android non porta a myGlass nessuna notifica,
+    `dumpsys notification`), `playing-keys` (Pausa, Avanti, Suona e Indietro arrivano all'amica una volta sola e nell'ordine, e il
+    widget cambia quando cambia lei, anche la copertina; un tasto che una radio non dà non fa niente, e nemmeno apre; un tocco sulla
+    copertina apre l'app, che non è contata), `playing-last` (chiusa l'app, il widget dice che niente suona e quale app era; da
+    solo non le chiede niente, e un dito sul suo tasto la fa ripartire col tasto 126 delle cuffie), `playing-spoiled` (senza
+    titolo, con diecimila lettere, con una copertina di dodici milioni di punti, con un indirizzo al posto di una, che non si
+    può leggere, senza niente: myGlass resta in piedi e mostra il resto), `playing-still` (una canzone che dice quattro volte al
+    secondo dov'è non fa ridisegnare niente in dodici secondi, `gfxinfo`; con un'altra app davanti myGlass non segue nessuna
+    sessione, `dumpsys media_session`, e di nuovo sulla Home sì: `playing-sessions.txt`), `playing-measures` (mentre
+    suona scorre l'elenco delle app: la Home non si ricompone, nessuno shader), `playing-keeps` (delle copertine viste se ne tiene
+    una, di 1 MB al più), `playing-quiet` (titoli, artista e disco non sono nel log né nei file di myGlass, letti qui come in
+    `messages-quiet`; il nome dell'app nemmeno, tranne nelle righe che Android scrive da sé dentro il processo di myGlass).
   - `events`, gli impegni del calendario (`impegni.md`), con l'amica come mappa del telefono. Gli impegni li scrive la shell
     in un calendario solo del telefono (`some_events`): un caffè in corso, un dentista e una cena domani, un dentista di 40
     giorni fa, il tennis ogni settimana, tre giorni di ferie. `events-unasked` (su un telefono nuovo, spenti: non si trova
@@ -522,28 +538,42 @@
     sopra la lastra è com'è sul vetro, piatta e senza distintivo, grande quanto quello che si porta: `space-menu-held.png`),
     `space-lock` («Blocca»: Android lo ha in quiet mode, l'orologio va via, al posto del tasto «Sblocca»),
     `space-unlock` («Sblocca» lo riapre subito, e Android lo dice `RUNNING_UNLOCKED`), `space-collections` (con l'elenco in
-    raccolte è dopo di loro, aperto col suo orologio, e in fondo all'elenco dalla A alla Z, col suo nome e l'orologio sotto;
-    poi le impostazioni di prima), `space-search` (la ricerca trova il
+    raccolte, più lungo dello schermo, è dopo di loro, aperto col suo orologio; riaperto lì con «Sblocca» viene in vista da sé,
+    con l'orologio tutto intero, `space-collections-opened.png`; e in fondo all'elenco dalla A alla Z, col suo nome e
+    l'orologio sotto; poi le impostazioni di prima), `space-search` (la ricerca trova il
     suo orologio solo da aperto; «spazio privato» trova la riga che lo apre, e aperto le sue app), `space-hidden` (da
     Android 16, nascosto da Android: chiuso non è nell'elenco, la ricerca lo apre, e aperto c'è; con Android 15 `not
     seen`), `space-kept` (dopo l'orologio dello spazio aperto e trovato, e quello del telefono aperto dalla Home, che è
     contato, niente con il numero dello spazio in `opened.json`, `settings.json`, `search.json` e nel log di myGlass; poi
     la copia di tutto, fatta tolto lo spazio: con uno spazio privato sul telefono il selettore di Android nell'emulatore si
     apre su Recenti, e in Download non salva, aperto o bloccato, con Android 15 e 17).
+  - `space-pin`, lo stesso spazio privato su un telefono che ha un PIN, come quello di chi ne ha uno davvero, in un emulatore
+    suo: se il PIN restasse, nessun altro controllo troverebbe più la Home (`locked_by_pin` lo mette e lo toglie, qualunque
+    cosa succeda). Con l'elenco in raccolte «Sblocca» fa chiedere il PIN ad Android: il tasto Home porta alla Home, e l'elenco
+    non si riapre da sé; scritto il PIN l'elenco è com'era, in fondo, con l'orologio dello spazio tutto in vista
+    (`space-pin-opened.png`). Il PIN lo scrive un dito sui tasti della tastiera di Android, di cui si sa solo dove comincia:
+    una foto di chi chiede il blocco viene nera. Con `input text`, che sono i tasti di una tastiera attaccata, Android dà il
+    cursore al campo dell'elenco, e la A–Z viene con lui.
   - `collections`, l'elenco in raccolte (con le app dell'emulatore): `collections-off` (su un telefono nuovo «Raggruppa in
     raccolte» è spento, nel blocco «Elenco delle app», e l'elenco è com'era), `collections-on` (acceso si salva, e con le
     quattro app più aperte l'elenco è in raccolte: «Più usate» per prima con quattro app, Telefono, Messaggi e Contatti in
-    «Chiamate e messaggi», Impostazioni negli strumenti, ognuna detta col suo nome e quante app ha), `collection-open`
+    «Chiamate e messaggi», Impostazioni negli strumenti, ognuna detta col suo nome e quante app ha; e «Nuove» non c'è, perché
+    di nuovo c'è solo myGlass), `collection-new` (con l'app amica installata «Nuove» c'è, e ha solo lei), `collection-open`
     («Chiamate e messaggi» tenuta in mezzo al vetro si apre con le sue app e i loro nomi, Contatti si apre da lì, Indietro e
     un tocco sul campo la chiudono e l'elenco resta), `collection-menu` (Contatti tenuta sulla raccolta e nella raccolta
     aperta ha il menu dell'elenco con «Aggiungi alla Home», e la copia della sua icona è quella di lì, al suo posto, 1,07
     volte più grande: `collection-menu-held.png`, `collection-menu-in.png`; piatta o no, dentro l'icona dell'emulatore
-    è la stessa, e la copia piatta la mostrano le foto del debug), `a-to-z` (il campo porta
+    è la stessa, e la copia piatta la mostrano le foto del debug), `collection-over` (con una aperta chi ha lo schermo letto non
+    trova il campo né le raccolte dietro, e un dito che va giù di 220 dp dal suo nome o dal campo, che basterebbe a mandare via
+    l'elenco, la lascia lì), `collection-closes` (appena comincia a chiudersi, con le animazioni dodici volte più lente, un'app
+    dell'elenco si apre anche dove le passa sopra una delle sue), `a-to-z` (il campo porta
     le app dalla A alla Z sotto le loro lettere, in ordine; scorrendo la tastiera va via e loro restano; Indietro riporta
     alle raccolte, e di nuovo chiude l'elenco),
     `a-to-z-letters` (un dito in fondo all'indice porta alle ultime lettere, in cima di nuovo alla prima),
     `a-to-z-web` (senza niente scritto la A–Z non ha la riga «Mostra risultati dal web»; scritto «ca» c'è, come nella
-    ricerca, `a-to-z-web-written.png`; cancellato il campo, se ne va di nuovo),
+    ricerca, `a-to-z-web-written.png`; cancellato il campo, se ne va di nuovo), `collection-twice` (due tocchi svelti
+    accanto a una raccolta aperta la chiudono e basta, sopra un'app dell'elenco; e due sulle icone piccole di «Strumenti»,
+    a cui un profilo di lavoro dà più di quattro app, la aprono e basta, lì dove a raccolta aperta c'è una delle sue app),
     `collections-again` (rispento, l'elenco è di nuovo quello di tutte le app).
   - `published`, che non comincia da myGlass appena installata ma dalla versione pubblicata: l'APK dell'ultima
     Release, a cui `build` cambia solo la firma (la stessa chiave usa e getta), usato come da una persona, con due

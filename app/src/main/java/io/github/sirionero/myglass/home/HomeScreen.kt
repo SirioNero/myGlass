@@ -101,12 +101,14 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.zIndex
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LifecycleStartEffect
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.Settings
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.AppWithName
 import io.github.sirionero.myglass.apps.Named
+import io.github.sirionero.myglass.apps.PrivateSpace
 import io.github.sirionero.myglass.apps.nameLetters
 import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.Pane
@@ -308,16 +310,22 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
             unfold.shut()
         }
     }
-    // The list or a folder has opened an app, or the screen is off: when the Home is back, it is the Home.
+    // The list or a folder has opened an app, or the screen is off: when the Home is back, it is the Home. But for the list
+    // where the private space was asked for, if that is Android asking for the lock of the phone.
+    val unlocking = remember { Unlocking() }
     LifecycleStartEffect(sheet) {
         onStopOrDispose {
-            sheet.shut()
+            if (!unlocking.stays(context.myGlass.apps.privateSpace.value is PrivateSpace.Closed, state.homePresses)) sheet.shut()
             unfold.shut()
             state.unframe()
             state.listed = null
             state.menu = null
             state.filing = null
         }
+    }
+    LifecycleResumeEffect(sheet) {
+        if (unlocking.goes(state.homePresses)) sheet.shut()
+        onPauseOrDispose { }
     }
     // What a hand has done can be undone for as long as the Home is being changed, also after it was out of sight: a screen
     // that goes off by itself, or a call, ends nothing. A Home that isn't being changed, as that of another MainActivity is
@@ -457,7 +465,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
             },
             busy = { state.menu != null || state.editing || state.carried != null },
             list = {
-                if (ready) CompositionLocalProvider(LocalLayoutDirection provides way) { Library(apps, sheet, travel, pager, home.pages, plan.icon, shape.cols, hands) { state.listed != null } }
+                if (ready) CompositionLocalProvider(LocalLayoutDirection provides way, LocalUnlocking provides unlocking) { Library(apps, sheet, travel, pager, home.pages, plan.icon, shape.cols, hands) { state.listed != null } }
             },
         ) {
             UnderMenu(state)

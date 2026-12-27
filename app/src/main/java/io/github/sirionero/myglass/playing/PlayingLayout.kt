@@ -140,12 +140,13 @@ class PlayingLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
     fun write(art: Art, which: Keys, label: Boolean, title: (Int) -> Int, under: (Int) -> Int): Written = when (form(which)) {
         Form.Cover -> Written(null, 0f, 0, 0f, 0)
         Form.Strip -> {
-            fun tall(unders: Int) = (CAPS + TAIL + if (unders == 0) 0f else STEP + LINE * (unders - 1)) * letters
-            val most = if (which == Keys.All) 1 else 2
-            val unders = (min(under(most), most) downTo 0).first { it == 0 || tall(it) <= high + SPILLS }.let { if (it == 0) 0 else under(it) }
+            fun more(t: Int, u: Int) = STEP * (t - 1) + if (u == 0) 0f else STEP + LINE * (u - 1)
+            // Of a song there is one line of each, and dots. What is said without one is there to its end, also in a narrow strip.
+            val song = which == Keys.All
+            val (titles, unders) = lines(if (song) 1 else 2, if (song) 1 else 3, title, under) { t, u -> (CAPS + more(t, u) + TAIL) * letters <= high + SPILLS }
             // The middle of all the lines is in the middle of the strip.
-            val first = high / 2 + (CAPS / 2 - (if (unders == 0) 0f else STEP + LINE * (unders - 1)) / 2) * letters
-            Written(null, first, 1, first + 20f * letters, unders)
+            val first = high / 2 + (CAPS - more(titles, unders)) / 2 * letters
+            Written(null, first, titles, first + (STEP * (titles - 1) + 20f) * letters, unders)
         }
         Form.Wide -> {
             val floor = high - TAIL * letters - if (keys(which).isEmpty()) 0f else ROW + LARGE_SIGN / 2 + 6f
@@ -181,19 +182,24 @@ class PlayingLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
             val last = if (said.unders == 0) said.title + STEP * (said.titles - 1) * letters else said.under + LINE * (said.unders - 1) * letters
             Rect(it.start, said.title - CAPS * letters, it.endInclusive, last + TAIL * letters)
         }
-        fun signs(which: Keys) = keys(which).map { Rect(it.centre, it.side / 2) }
-            .reduceOrNull { a, b -> Rect(min(a.left, b.left), min(a.top, b.top), max(a.right, b.right), max(a.bottom, b.bottom)) }
+        fun signs(which: Keys) = keys(which).map { Rect(it.centre, it.side / 2) }.reduceOrNull(::both)
 
         val song = write(Art.Cover, Keys.All, label = true, { it }, { it })
         // What there is to do without a song takes four lines in the narrowest place, and two where all of the first one has room.
-        val roomy = wide >= ROOMY * letters
-        val silent = write(Art.Note, Keys.None, label = false, { if (roomy) 1 else it }, { if (roomy) min(it, 2) else it })
+        val roomy = across(Keys.None)?.run { endInclusive - start >= SAID * letters } == true
+        // With fewer of them the title may have its second one, and all of it go higher.
+        val silent = (0..if (roomy) 2 else 4).mapNotNull { most ->
+            words(Keys.None, write(Art.Note, Keys.None, label = false, { if (roomy) 1 else it }, { min(it, most) }))
+        }.reduceOrNull(::both)
         return Grounds(
-            listOfNotNull(words(Keys.All, song), words(Keys.None, silent)),
+            listOfNotNull(words(Keys.All, song), silent),
             song.label?.let { across(Keys.All)?.run { Rect(start, it - CAPS * letters, endInclusive, it + TAIL * letters) } },
             listOfNotNull(signs(Keys.All), signs(Keys.Play), note(alone = true)),
         )
     }
+
+    /** The rectangle that both are in. */
+    private fun both(a: Rect, b: Rect) = Rect(min(a.left, b.left), min(a.top, b.top), max(a.right, b.right), max(a.bottom, b.bottom))
 
     companion object {
         /** Lower than this it is a strip, and lower or narrower than these only the cover has room. */
@@ -242,6 +248,9 @@ class PlayingLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
         /** A note begins so far in from its square, more or less: it goes out by that. */
         private const val NOTE_IN = 4f
 
+        /** In how much room for words «Android non lo permette ancora:» is one line, in letters of the usual size. */
+        private const val SAID = 208f
+
         /** How large the letters are, and from the base of a line to that of the next, after one of the title and after one of what is under it. */
         const val TITLE = 16f
         const val SMALL = 13.5f
@@ -257,7 +266,7 @@ class PlayingLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
         private const val OVER_WORDS = 8f
 
         /** The lines of a strip may go out of it by so much, over and under together: there the pane still goes on. */
-        private const val SPILLS = 4f
+        private const val SPILLS = 4.5f
     }
 }
 
