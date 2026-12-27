@@ -31,9 +31,10 @@ sealed interface When {
 
 private val COMING = setOf("impegni", "appuntamenti", "agenda", "events", "appointments")
 
-private val AFTER = mapOf("oggi" to 0, "today" to 0, "domani" to 1, "tomorrow" to 1, "dopodomani" to 2, "day after tomorrow" to 2)
+/** The days after today by their words, and the days of the week by their names: the same that write an event (Written.kt). */
+internal val DAYS_AFTER = mapOf("oggi" to 0, "today" to 0, "domani" to 1, "tomorrow" to 1, "dopodomani" to 2, "day after tomorrow" to 2)
 
-private val WEEK = mapOf(
+internal val WEEKDAYS = mapOf(
     "lunedi" to DayOfWeek.MONDAY, "martedi" to DayOfWeek.TUESDAY, "mercoledi" to DayOfWeek.WEDNESDAY, "giovedi" to DayOfWeek.THURSDAY,
     "venerdi" to DayOfWeek.FRIDAY, "sabato" to DayOfWeek.SATURDAY, "domenica" to DayOfWeek.SUNDAY,
     "monday" to DayOfWeek.MONDAY, "tuesday" to DayOfWeek.TUESDAY, "wednesday" to DayOfWeek.WEDNESDAY, "thursday" to DayOfWeek.THURSDAY,
@@ -48,8 +49,8 @@ private val WEEK = mapOf(
 fun whenIn(typed: String): When? {
     val words = wordsOf(typed).trim().removePrefix("the ")
     if (words in COMING) return When.Coming
-    AFTER[words]?.let { return When.In(it) }
-    return WEEK[words]?.let { When.On(it) }
+    DAYS_AFTER[words]?.let { return When.In(it) }
+    return WEEKDAYS[words]?.let { When.On(it) }
 }
 
 /** The day that it says, from [today]; null for those to come. */
