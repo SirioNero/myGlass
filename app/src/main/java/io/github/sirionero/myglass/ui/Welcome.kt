@@ -76,9 +76,10 @@ class WelcomeLayout(width: Float, height: Float, status: Float, navigation: Floa
     val round = wide * ROUND
 
     companion object {
-        const val TITLE_TOP = 18f
+        /** Over the title, and between its line and the cards: as in the drawing, the title is nearer to what it is over. */
+        const val TITLE_TOP = 26f
         const val LINE_GAP = 4f
-        const val CARD_GAP = 32f
+        const val CARD_GAP = 24f
         const val NAME_GAP = 14f
         const val BUTTON_GAP = 18f
         const val BUTTON = 40f

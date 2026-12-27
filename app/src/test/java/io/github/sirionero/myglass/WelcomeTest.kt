@@ -47,7 +47,7 @@ class WelcomeTest {
         assertEquals(560f, at.high, 0.01f)
         assertEquals(251.8f, at.wide, 0.1f)
         assertFalse(at.scrolls)
-        assertEquals("over it the bar, the title, the line and their room", 52f + 18f + 36f + 4f + 20f + 32f, at.cardTop, 0.01f)
+        assertEquals("over it the bar, the title, the line and their room", 52f + 26f + 36f + 4f + 20f + 24f, at.cardTop, 0.01f)
         assertEquals("what scrolls ends where the buttons begin", 914f - at.buttons, at.scrolled, 0.01f)
         assertEquals("the buttons, and 24 dp before the bar", 40f + 12f + 40f + 24f + 24f, at.buttons, 0.01f)
         assertEquals("the corners of a phone drawn in small", 26.4f, at.round, 0.1f)
@@ -93,7 +93,7 @@ class WelcomeTest {
         assertFalse(at.scrolls)
         val left = 1280f - at.buttons - at.scrolled
         assertEquals("nothing left under what scrolls", 0f, left, 0.01f)
-        assertTrue(at.cardTop > 52f + 18f + 36f + 4f + 20f + 32f)
+        assertTrue(at.cardTop > 52f + 26f + 36f + 4f + 20f + 24f)
     }
 
     @Test
