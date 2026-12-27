@@ -12465,35 +12465,27 @@ def ask_for_space():
 
 
 def write_pin():
-    """The PIN, written where Android asks for it, by a finger on its keyboard: whether the space has opened. Not by the keys of a
-    keyboard that is plugged in, as those of `input text` are: at the first of them Android gives a caret to the first field of
-    every window, also of the Home behind, and there the list from A to Z comes with it."""
-    # No picture shows these keys, as Android gives a black one of who asks for the lock. They are in four rows, as those of the
-    # letters: together as high as 61.8% of how wide the screen is, over the bar that every keyboard has under it. The numbers
-    # are three in a row, whether or not there is something else after them, and at the end of the last row is what takes them.
-    row = lambda number: 2400 - dp(48) - round(1080 * 0.618 * (7 - 2 * number) / 8)
-    keys = [(160 + 320 * ((int(digit) - 1) % 3), row((int(digit) - 1) // 3)) for digit in PIN] + [(1000, row(3))]
-    for _ in range(3):
-        if not until(writing, 20):
-            raise Unseen(f"{lock_asked()} asks for the PIN, and no keyboard came. On the screen: {words()}")
+    """The PIN, written where Android asks for it, whose field takes a while to be there: whether the space has opened. Then it is
+    a finger again, over the clock of the phone, where a touch is for nothing: see space_pin."""
+    for _ in range(4):
         time.sleep(2)
-        adb("shell", "; sleep 0.5; ".join(f"input tap {x} {y}" for x, y in keys))
-        if until(lambda: not lock_asked(), 15):
-            return until(lambda: space_said()[:2] == (False, "RUNNING_UNLOCKED"), 60)
-    return False
+        adb("shell", f"input text {PIN}; sleep 1; input keyevent KEYCODE_ENTER; sleep 1; input tap 540 40")
+        if until(lambda: not lock_asked(), 12):
+            break
+    return until(lambda: space_said()[:2] == (False, "RUNNING_UNLOCKED"), 60)
 
 
 def space_pin():
     """On a phone with a lock, as that of whoever has a private space, Sblocca has Android ask for it. Once the PIN is written
-    the list is there as it was, at its end, and the space is open in it with all of its clock in sight. Who goes Home instead
-    has the Home, and no list that opens by itself. With the collections, for a list that is longer than the screen. Both the
-    first time after the phone was turned on, when Android 15 asks with a page of its own, which stops the Home, and after."""
+    the list is open as it was, and the space is open at its end; who goes Home instead has the Home, and no list that opens by
+    itself. Both the first time after the phone was turned on, when Android 15 asks with a page of its own, which stops the
+    Home, and after. That the space comes in sight by itself is for space_collections to say: here the PIN is written by the keys
+    of a keyboard that is plugged in, and at the first of them Android gives a caret to the first field of every window, also of
+    the Home behind, where the list from A to Z comes with it, until the way back. A finger on the screen has none of this."""
     global seen
     first, pages = settings(), []
     there = lambda: find("Cerca") and not find(FIELD)
     start_with({**first, "collections": True})
-    # Before the field of the PIN is there: the emulator of Android 17 has a keyboard of its own, and then no other comes.
-    adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
     try:
         with locked_by_pin():
             turned_on_again()
@@ -12509,10 +12501,20 @@ def space_pin():
                 pages.append(ask_for_space())
                 if not write_pin():
                     raise Unseen(f"the PIN was written for {pages[-1]}, and the space did not open: Android says {space_said()}, and in front there is {front()}")
-                shown = on_screen(space_in_sight, 30)
+                # The caret may take a moment more than the list.
+                shown = on_screen(lambda: find(FIELD), 30)
+                time.sleep(4)
+                seen = None
                 picture(name)
-                if not shown:
-                    raise Wrong(f"after the PIN, asked by {pages[-1]}, the list is not open at its end with the clock of the space whole in its glass. On the screen: {words()}")
+                if not shown or not find(FIELD):
+                    raise Wrong(f"after the PIN, asked by {pages[-1]}, the list is not there any more. On the screen: {words()}")
+                if letter_heads():
+                    touch("keyevent", "KEYCODE_BACK")
+                    if not on_screen(shelves, 20):
+                        raise Unseen(f"the way back does not bring the collections, after the caret that the keys gave to the list. On the screen: {words()}")
+                to_the_end()
+                if not space_in_sight():
+                    raise Wrong(f"after the PIN, asked by {pages[-1]}, at the end of the list there is not the space open, with its clock. On the screen: {words()}")
     finally:
         start_with(first)
     return (f"The phone just turned on, Android asked with {pages[0]}: the Home button brought the Home, and the PIN the list, with the space open "
@@ -14214,7 +14216,7 @@ STEPS = [
     ("space-kept", "nothing of it in opened.json, settings.json, search.json, the copy of everything or the log", space_kept),
     # With the ones above it would take longer than a group is meant to; and if ever its PIN stayed, no other check would find it.
     group("space-pin", OPENED, A_SPACE),
-    ("space-pin", "on a phone with a lock, after Sblocca and the PIN the list is open where it was, at its end, with the space open in sight; who goes Home instead has the Home", space_pin),
+    ("space-pin", "on a phone with a lock, also just turned on, after Sblocca and the PIN the list is still open, with the space open at its end; who goes Home instead has the Home", space_pin),
     group("collections", OPENED),
     ("collections-off", "on a new phone Raggruppa in raccolte is off, in Elenco delle app, and the list is as it was", collections_off),
     ("collections-on", "turned on it is saved, and the list is in collections: the most used first, the calls and the tools with their apps, each named", collections_on),
