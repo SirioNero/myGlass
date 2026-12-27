@@ -1,6 +1,10 @@
 package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.search.Arrivals
+import io.github.sirionero.myglass.search.Group
+import io.github.sirionero.myglass.search.Piece
+import io.github.sirionero.myglass.search.Section
+import io.github.sirionero.myglass.search.rowKeys
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -84,6 +88,30 @@ class LateRowTest {
         pane.are(emptyList(), 2_000)
         pane.are(listOf("a", "b"), 2_100)
         assertFalse(pane.counts("a", 2_300))
+    }
+
+    @Test
+    fun `a place that is offered is a row too, and one that goes has moved what came late under it`() {
+        val people = Section(Group.People, listOf("Giulia"))
+        val late = Section(Group.Notices, listOf("notice 1"))
+        fun keys(vararg offered: Group) = listOf(Piece.Rows(people), Piece.Offers(offered.toList()), Piece.Rows(late)).rowKeys({ false }) { it }
+        val pane = Arrivals().apply { are(keys(Group.Files, Group.Sms), 0) }
+        assertTrue(pane.counts("notice 1", 600))
+        // Told not to ask again, the files are not offered any more: the notification has gone up where they were.
+        pane.are(keys(Group.Sms), 1_000)
+        assertFalse(pane.counts("notice 1", 1_200))
+        assertTrue("what is over the places that are offered has not moved", pane.counts("Giulia", 1_200))
+        assertTrue(pane.counts("notice 1", 1_500))
+        // The same places, offered again in the next frame, are the same rows.
+        pane.are(keys(Group.Sms), 2_000)
+        assertTrue(pane.counts("notice 1", 2_000))
+    }
+
+    @Test
+    fun `the word that shows the others of a group is over all of its rows, where it has others`() {
+        val files = listOf(Piece.Rows(Section(Group.Files, listOf("file 1", "file 2", "file 3", "file 4"))))
+        assertEquals(listOf(Group.Files, "file 1", "file 2", "file 3", "file 4"), files.rowKeys({ true }) { it })
+        assertEquals(listOf("file 1", "file 2", "file 3", "file 4"), files.rowKeys({ false }) { it })
     }
 
     @Test

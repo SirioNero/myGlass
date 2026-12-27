@@ -251,10 +251,7 @@ fun SearchResults(
     }
     // Since when each row is where it is among the others, to tell whether a finger came for it (see Touched). The word that
     // shows the other rows of a group is one of them: what it shows comes where it was.
-    val arrivals = pane.flatMap { piece ->
-        val section = (piece as? Piece.Rows)?.section ?: return@flatMap emptyList()
-        listOfNotNull<Any>(section.group.takeIf { others(section) }) + section.rows.map { it.arrival }
-    }
+    val arrivals = pane.rowKeys(more = { others(it) }) { it.arrival }
     SideEffect { searching.came.are(arrivals, SystemClock.uptimeMillis()) }
     DisposableEffect(searching) { onDispose { searching.came.are(emptyList(), SystemClock.uptimeMillis()) } }
     AppsOverPane(

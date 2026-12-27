@@ -173,3 +173,18 @@ internal class Arrivals {
     /** Whether a finger that came down [now] on the row [key] was for it. On one that is not among them it was not. */
     fun counts(key: Any, now: Long): Boolean = rows[key]?.let { now - it.since >= STILL } == true
 }
+
+/**
+ * The keys of the rows of the pane, from its top, as [Arrivals] wants them: each row by its [key]; over those of a group that has
+ * [more] to show, the word that shows them, which is a row too; and the places that are offered, one each. One of those that goes
+ * moves what is under it as much as a row that comes. A piece of another kind would move the rows under it unseen: it has to
+ * say its own rows here.
+ */
+internal fun <T> List<Piece<T>>.rowKeys(more: (Section<T>) -> Boolean, key: (T) -> Any): List<Any> = flatMap { piece ->
+    if (piece is Piece.Offers) piece.groups.map(::Offered)
+    else if (piece is Piece.Rows) listOfNotNull<Any>(piece.section.group.takeIf { more(piece.section) }) + piece.section.rows.map(key)
+    else emptyList()
+}
+
+/** A place that is offered at the end of what was found, among the rows: it says where it is by its [group]. */
+private data class Offered(val group: Group)
