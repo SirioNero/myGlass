@@ -64,6 +64,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.AppWithName
+import io.github.sirionero.myglass.apps.DotPlace
+import io.github.sirionero.myglass.apps.dotSaying
+import io.github.sirionero.myglass.apps.said
 import io.github.sirionero.myglass.apps.Gathered
 import io.github.sirionero.myglass.apps.Gathering
 import io.github.sirionero.myglass.glass.LocalBackdrop
@@ -342,6 +345,7 @@ private fun Inside(
     // From nothing, where there was no small icon of it.
     val fromNothing = from.width <= 0f
     val seen = remember(opening) { { named(opening.open) } }
+    val dots = dotSaying(listOf(app))
     // Held, it is as an app in a folder that is open: its menu lies on the columns of the panel, and its icon is lifted from
     // where it is, as large as it is, cut where the apps in view end.
     val held = {
@@ -380,12 +384,13 @@ private fun Inside(
             app,
             iconSize,
             names = true,
+            dot = DotPlace.Home,
             modifier = Modifier
                 .offset { IntOffset(0, over.roundToInt()) }
                 .fillMaxWidth()
                 .onPlaced { spot.there = it }
                 .semantics(mergeDescendants = true) {
-                    contentDescription = app.label
+                    contentDescription = dots.said(app.label)
                     role = Role.Button
                     onClick { hands.launch(app, spot.bounds); true }
                     onLongClick { held(); true }

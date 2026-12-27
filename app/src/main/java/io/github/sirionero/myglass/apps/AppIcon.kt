@@ -62,7 +62,8 @@ import io.github.sirionero.myglass.ui.squircle
  * picture, and nothing more to lay out or to draw. Without it is one in the menu of its app, where a picture with an outline
  * of its own lies without a plate. [flat] is one on a pane, or on the plane of a page: there it has no glass of its own and
  * casts no shadow. Who draws a pane with glass() and puts an icon on it says so. [seen] is as in [Named], and counts for the
- * tile that one of glass has when it is flat: in a folder that is closed there is none.
+ * tile that one of glass has when it is flat: in a folder that is closed there is none. Where the icons have the [dot] of the
+ * notifications of their apps, that place says so: elsewhere, as among the results of the search, there is none.
  */
 @Composable
 fun AppIcon(
@@ -72,6 +73,7 @@ fun AppIcon(
     badge: Boolean = true,
     flat: Boolean = LocalUnder.current != Under.Wallpaper,
     seen: (() -> Float)? = null,
+    dot: DotPlace? = null,
 ) {
     val theme = LocalTheme.current
     val context = LocalContext.current
@@ -119,7 +121,10 @@ fun AppIcon(
             onDrawBehind { drawIntoCanvas { it.nativeCanvas.drawBitmap(cast.picture, cast.x, cast.y, paint) } }
         }
     }
-    Box(modifier.size(size).then(ground)) {
+    // Before the shadow and the glass, which have its bite too.
+    val dotted = dot?.let { dotLook(it) }
+    val keys = if (dotted == null) emptyList() else listOfNotNull(dotKeyOf(app))
+    Box(modifier.size(size).dot(dotted, keys, shape.dotFrom()).then(ground)) {
         Canvas(Modifier.fillMaxSize()) {
             art?.let {
                 drawImage(
@@ -145,7 +150,7 @@ private fun Modifier.tile(colour: Color, shape: Shape, seen: (() -> Float)?): Mo
  */
 fun Density.nameLetters(chosen: Float = 1f): Dp = with(Density(density, nameScale(fontScale, chosen))) { Type.Label.fontSize.toDp() }
 
-/** An app with its name under it: [onGlass], both are on a pane. [icon] is for the icon alone, and [seen] and [lettering] are as in [Named]. */
+/** An app with its name under it: [onGlass], both are on a pane. [icon] is for the icon alone, [seen] and [lettering] are as in [Named], and [dot] as in [AppIcon]. */
 @Composable
 fun AppWithName(
     app: AppEntry,
@@ -157,8 +162,9 @@ fun AppWithName(
     seen: (() -> Float)? = null,
     lettering: Float = 1f,
     badge: Boolean = true,
+    dot: DotPlace? = null,
 ) = Named(app.label, names, modifier, onGlass, seen, lettering = lettering) {
-    AppIcon(app, size, icon, badge, flat = onGlass || LocalUnder.current != Under.Wallpaper, seen = seen)
+    AppIcon(app, size, icon, badge, flat = onGlass || LocalUnder.current != Under.Wallpaper, seen = seen, dot = dot)
 }
 
 /**
