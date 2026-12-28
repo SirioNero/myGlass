@@ -1,0 +1,8 @@
+published-photo
+     80 s  before this script: the emulator made and started
+    105 s  before its checks, the version that is published is installed, made the Home of the phone, and used with a dark photo behind its light theme
+     49 s  photo-home
+     10 s  photo-settings
+    137 s  photo-used
+      6 s  the logs, at the end
+    307 s  all of published-photo: 893 s before the 1200 s after which no other check starts
