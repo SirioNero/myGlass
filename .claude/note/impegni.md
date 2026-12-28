@@ -74,8 +74,11 @@
 
 - `Group.Events`, titolo «Impegni», tra le persone e la casa; in `slow`, da due lettere. Lo tiene `Planner.kt` (una
   `Memory` come i contatti): si legge quando qualcuno scrive e la fonte è accesa, da un anno fa a un anno avanti (`YEAR`, da
-  `Instances`), e nello stesso momento, su un filo suo, quello che è finito fino a cinque anni fa (`BACK`, `before`): la prima
-  risposta aspetta la più lunga delle due, non tutte e due una dopo l'altra. Se quella più indietro non si legge, c'è l'anno.
+  `Instances`), e accanto, su un filo suo, quello che è finito fino a cinque anni fa (`BACK`, `before`), chiesto appena Android
+  ha servito l'anno (`read` lo dice, `served`). **La prima risposta non lo aspetta**: se c'è già quando c'è l'anno viene con lui;
+  se no la risposta va con l'anno solo, e chi l'ha avuta è avvisato una volta (`ready`) quando c'è tutto, e da lì ha tutto
+  (`Planner.find`, `whole`). Le parole che nell'anno non trovano niente lo aspettano: prima non avevano niente da dire; le parole
+  del tempo no, che i passati non li cercano. Se quella più indietro non si legge, c'è l'anno.
   Se ne va un minuto dopo la ricerca. Mentre lo tiene ascolta il calendario: un secondo dopo un cambio rilegge, e chi ha i risultati
   sullo schermo li rifà (`ready`), solo se quello che ha letto non è quello che aveva dato (`Diary.sameAs`): Android avvisa
   per ogni sua scrittura, anche per un promemoria che suona o il colore di un calendario, e ogni volta ripartirebbero tutte
@@ -122,11 +125,13 @@
   di serie porta sul telefono solo gli impegni finiti negli ultimi 90 giorni, più le serie (1.366 righe di `Events`): il dentista
   di tre anni fa c'è solo se in DAVx⁵ si allunga quel limite (il limite degli impegni passati, nelle impostazioni dell'account), o
   con un calendario che li tiene tutti. Quanto costa la lettura più indietro con migliaia di impegni lo misura `events-past-far`
-  (sotto, e accanto al suo esito). Le due letture vanno insieme, ma Android può farle una dopo l'altra: con 2.930 impegni più
-  indietro e 1.360 volte nell'anno (corsa 52265979281, Android 15) l'anno ha messo 505, 377 e 69 ms, più indietro 433, 406 e 36
-  ms; una volta su tre più indietro ha finito dopo, di 29 ms. Per questo più indietro si legge nell'ordine della tabella, che non
-  costa niente, e non si mette in ordine qui (lo fanno `apart` e `nextFirst`); la sua riga del log dice anche quel tempo, tutto
-  quello che la prima risposta può aspettare lì.
+  (sotto, e accanto al suo esito), con 2.930 impegni più indietro e 1.360 volte nell'anno. **Android 15 serve una alla volta
+  quello che si chiede al calendario**: chieste insieme, una aspettava l'altra. Più indietro finiva 44–76 ms dopo l'anno (l'anno
+  713, 188 e 312 ms, più indietro 789, 232 e 386: corsa 52272744592), o finiva prima e l'anno dopo di lui (505 contro 433 ms, corsa
+  52265979281). Con Android 17 vanno davvero insieme, e più indietro finisce prima cinque volte su sei (l'anno 85, 218 e 76 ms, più
+  indietro 59, 177 e 83: corsa 52272747507). Per questo più indietro si chiede dopo che Android ha servito l'anno, e la prima
+  risposta non lo aspetta (sopra). Si legge nell'ordine della tabella, che non costa niente, e non si mette in ordine qui (lo
+  fanno `apart` e `nextFirst`); la sua riga del log dice anche quel tempo.
 - Il primo è una scheda (`EventCard.kt`, il pezzo 8 del design): titolo, quando in grande (in `soft` se è passato), il luogo
   con la freccia che lo apre sulla mappa del telefono (`placeWay`: `geo:0,0?q=` con le sole parole del calendario), in una
   riga alta 40 dp (`PLACE_ROW`). Di uno che si ripete senza luogo, come un compleanno, «Ogni anno» sta nella stessa riga, e
@@ -218,12 +223,13 @@
   `EventLineTest` (la linea su ogni vetro), `SearchEventsTest` (le parole del tempo, cosa si trova, l'ordine, la notte di San
   Silvestro, le proposte, chi accende cosa, quando si legge e quando no, quando si contano i calendari e cosa dice senza),
   `EventsPastTest` (aperti e passati, le serie, quanto tempo fa, cosa c'è sotto «Impegni», le chiavi per `Arrivals`),
-  `EventsBeforeTest` (la tabella degli impegni, `DURATION`, i due tratti che si toccano, le due letture insieme), `PastTintTest`.
+  `EventsBeforeTest` (la tabella degli impegni, `DURATION`, i due tratti che si toccano, le due letture insieme, più indietro
+  chiesto dopo l'anno, la prima risposta che non lo aspetta e chi viene avvisato, le parole che lo aspettano), `PastTintTest`.
 - Nella Preview della release i gruppi `events`, `events-more` ed `events-seen` (`prove-controlli.md`): spenti non si legge
   niente, il sì e il no di Android, la scheda, la mappa, il calendario su quel giorno, un cambio, più di 2.000 volte, un
   titolo di 10.000 lettere, il permesso tolto, il log e i file senza una parola degli impegni, e le foto in ogni tema. I passati
-  in `events-past`, `events-past-more` (TalkBack, e 6.400 impegni in otto anni scritti nel database del calendario: la lettura più
-  indietro deve durare meno di quella dell'anno) ed `events-past-seen` (le foto `past`, `open`, `fold`, `series`, `yesterday`
+  in `events-past`, `events-past-more` (TalkBack, e 6.400 impegni in otto anni scritti nel database del calendario: la riga li ha
+  tutti anche dove più indietro arriva dopo l'anno) ed `events-past-seen` (le foto `past`, `open`, `fold`, `series`, `yesterday`
   sotto Chiaro su una foto scura, Scuro, Carta e al 200%). Del widget
   `AgendaTest` e i gruppi `agenda` e `agenda-more`, e nel debug le foto del gruppo `agenda`. Senza calendari `events-none` ed
   `events-none-seen`: il widget, «domani», «impegni», la pagina, la spiegazione che apre il Calendario dell'emulatore, poi un

@@ -275,7 +275,7 @@ class SearchEventsTest {
         val changed = AtomicInteger()
         val calendar = MutableSharedFlow<Unit>()
         var there = listOf(dentist)
-        val planner = Planner(scope, { from, to -> asked += from to to; there }, { calendar }, clock = { now }) { changed.incrementAndGet() }
+        val planner = Planner(scope, { from, to, _ -> asked += from to to; there }, { calendar }, clock = { now }) { changed.incrementAndGet() }
         try {
             planner.turn(false)
             assertTrue(planner.now().events.isEmpty())
@@ -319,7 +319,7 @@ class SearchEventsTest {
         val calendar = MutableSharedFlow<Unit>()
         // Each time new events with the same words, as Android gives them.
         var there = listOf(dentist)
-        val planner = Planner(scope, { _, _ -> asked.incrementAndGet(); there.map { it.copy() } }, { calendar }, clock = { now }) { changed.incrementAndGet() }
+        val planner = Planner(scope, { _, _, _ -> asked.incrementAndGet(); there.map { it.copy() } }, { calendar }, clock = { now }) { changed.incrementAndGet() }
         try {
             planner.refresh()
             assertEquals(listOf(dentist), planner.now().events)
@@ -353,14 +353,14 @@ class SearchEventsTest {
     fun `a calendar that can't be read finds nothing, and is not one in which nothing is planned`() = runBlocking {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         try {
-            val planner = Planner(scope, { _, _ -> null }, { MutableSharedFlow() }, clock = { now }) {}
+            val planner = Planner(scope, { _, _, _ -> null }, { MutableSharedFlow() }, clock = { now }) {}
             planner.refresh()
             val unread = planner.now()
             assertTrue(unread.events.isEmpty())
             assertTrue(unread.find(Wanted("domani"), now, rome, 20).isEmpty())
             // Of a day typed it says nothing, as with the events off: «Niente in programma» is for one that was read.
             assertEquals(Reading.Unread, unread.reading)
-            val empty = Planner(scope, { _, _ -> emptyList() }, { MutableSharedFlow() }, clock = { now }) {}
+            val empty = Planner(scope, { _, _, _ -> emptyList() }, { MutableSharedFlow() }, clock = { now }) {}
             empty.refresh()
             assertEquals(Reading.Read, empty.now().reading)
             assertEquals(Reading.Read, diary.reading)
@@ -381,7 +381,7 @@ class SearchEventsTest {
         val calendar = MutableSharedFlow<Unit>()
         var calendars = 0
         var there = emptyList<Event>()
-        val planner = Planner(scope, { _, _ -> there }, { calendar }, clock = { now }, calendars = { counted.incrementAndGet(); calendars }) { changed.incrementAndGet() }
+        val planner = Planner(scope, { _, _, _ -> there }, { calendar }, clock = { now }, calendars = { counted.incrementAndGet(); calendars }) { changed.incrementAndGet() }
         try {
             planner.refresh()
             assertEquals(Reading.NoCalendar, planner.now().reading)
