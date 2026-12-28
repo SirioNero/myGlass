@@ -297,24 +297,33 @@ class AgendaLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
     /**
      * Where it is said that the calendar may not be read, as what plays says it without a song: the sign of a calendar in the place
      * of today, [SIGN] large and [SIGN_IN] out of its corner, and the name of the widget with what to do under it, from the left,
-     * the last line resting [TAIL] over the bottom; in a line beside the sign, in the middle of it. From where across they are
-     * written, how many lines what to do has room for, and where the name rests over so many of them.
+     * the last line resting [TAIL] over the bottom; in a line beside the sign, all of them in the middle of it. From where across
+     * they are written, how many lines what to do has room for, and where the name rests over so many of them. Over the name there
+     * is as much room as its capitals take ([CAPS]), as over the words of what plays: with more, two of them side by side, as high
+     * as each other, said it in another way.
      */
     val refusedFrom: Float get() = if (form == Form.Strip) SIGN - SIGN_IN + IN * letters else 0f
-    val refusedLines: Int get() = linesBelow(if (form == Form.Strip) 0f else SIGN - SIGN_IN + 8f)
+    val refusedLines: Int get() = if (form == Form.Strip) linesBeside() else linesBelow(SIGN - SIGN_IN + 8f)
 
     /** As many where the sign isn't drawn, and the words have its place too: in a line, where it is beside them, they are as many. */
-    val unsignedLines: Int get() = linesBelow(0f)
+    val unsignedLines: Int get() = if (form == Form.Strip) linesBeside() else linesBelow(0f)
 
     /** How many lines what to do has room for under the name, with so much [over] it: none where there is less than one. */
     private fun linesBelow(over: Float): Int {
-        val under = high - (TAIL + TITLE_BASE) * letters - over
+        val under = high - (TAIL + CAPS) * letters - over
         return (floor((under - STEP * letters) / (LINE * letters)).toInt() + 1).coerceIn(0, 4)
     }
 
-    fun refusedFirst(lines: Int): Float {
-        val tall = (TITLE_BASE + if (lines == 0) 0f else STEP + LINE * (lines - 1)) * letters
-        return TITLE_BASE * letters + if (form == Form.Strip) (high - tall - TAIL * letters) / 2 else high - TAIL * letters - tall
+    /** And beside the sign in a line, from the top of the name to the end of the last of them, which may go out of it as far as in what plays ([STRIP_SPILLS]). */
+    private fun linesBeside(): Int = (4 downTo 0).first { lines -> lines == 0 || (CAPS + refusedBelow(lines) + TAIL) * letters <= high + STRIP_SPILLS }
+
+    /** From where the name rests to where the last of so many [lines] under it does, in letters of the usual size. */
+    private fun refusedBelow(lines: Int): Float = if (lines == 0) 0f else STEP + LINE * (lines - 1)
+
+    fun refusedFirst(lines: Int): Float = when (form) {
+        // From the top of the name to where the last line rests, in the middle: as the words of what plays in a strip.
+        Form.Strip -> high / 2 + (CAPS - refusedBelow(lines)) / 2 * letters
+        else -> high - (TAIL + refusedBelow(lines)) * letters
     }
 
     /**
@@ -380,8 +389,9 @@ class AgendaLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
         const val SIGN = 40f
         const val SIGN_IN = 4f
 
-        /** What goes under the line that a word rests on. */
+        /** What goes under the line that a word rests on, and how high the capitals of a title are over it. */
         const val TAIL = 3.6f
+        const val CAPS = 11.6f
 
         /** How high the digits are of how large they are written, and how wide two of them, more or less. */
         private const val DIGITS_HIGH = 0.74f
@@ -402,6 +412,9 @@ class AgendaLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
 
         /** What a row may go beyond the part: no more than what is lost in counting. */
         private const val SPILLS = 0.5f
+
+        /** The lines of what is said in a strip may go out of it by so much, over and under together, as those of what plays: there the pane still goes on. */
+        private const val STRIP_SPILLS = 4.5f
     }
 }
 

@@ -261,6 +261,30 @@ class AgendaTest {
         assertTrue(narrow.dayName(123f) - narrow.hours(75f) > narrow.title(146f) - narrow.dayName(123f))
     }
 
+    /** What to do where the calendar may not be read has as many lines, and in the same place, as what plays says without a song: two of them side by side, as high, say it alike. */
+    @Test
+    fun `where it may not be read it chooses as what plays does`() {
+        // Under the sign, where what plays has its words under the note: as many lines as there, that is, as many as they ask.
+        for (letters in listOf(1f, 215f / 183f, 1.3f)) for (wide in listOf(142f, 236f, 329f)) for (high in 120..420 step 2) {
+            val agenda = AgendaLayout(wide, high.toFloat(), letters)
+            val playing = PlayingLayout(wide, high.toFloat(), letters)
+            if (agenda.form != Form.Wide && agenda.form != Form.Narrow) continue
+            if (playing.form == PlayingLayout.Form.Cover || playing.form == PlayingLayout.Form.Strip) continue
+            val said = playing.write(Art.Note, Keys.None, label = false, { 1 }, { it })
+            assertEquals("$wide × $high at $letters", said.unders, agenda.refusedLines)
+            assertEquals("$wide × $high at $letters", said.title, agenda.refusedFirst(said.unders), 0.01f)
+        }
+        // And beside it in a line: what plays has three at the most there.
+        for (letters in listOf(1f, 215f / 183f, 1.3f)) for (high in 40..99) {
+            val agenda = AgendaLayout(329f, high.toFloat(), letters)
+            val playing = PlayingLayout(329f, high.toFloat(), letters)
+            if (agenda.form != Form.Strip || playing.form != PlayingLayout.Form.Strip) continue
+            val said = playing.write(Art.Note, Keys.None, label = false, { 1 }, { it })
+            assertEquals("329 × $high at $letters", said.unders, agenda.refusedLines.coerceAtMost(3))
+            assertEquals("329 × $high at $letters", said.title, agenda.refusedFirst(said.unders), 0.01f)
+        }
+    }
+
     /** «Android non lo permette ancora» is said as what plays says it, and the wide one wrote it at the top of the column of the events. */
     @Test
     fun `where the calendar may not be read it is said under the sign as what plays says it, and in a line beside it`() {
@@ -279,18 +303,26 @@ class AgendaTest {
                 assertEquals("$size, $lines lines", end, last, 0.01f)
             }
         }
-        // In a line beside the sign, also where the number of today would be on the left, and in the middle of it.
+        // In a line beside the sign, also where the number of today would be on the left, and in the middle of it: from the top of
+        // the capitals of the name to where the last line rests, as the words of what plays in a strip.
         for ((wide, high) in listOf(329f to 69f, 142f to 69f)) {
             val strip = AgendaLayout(wide, high)
             assertEquals(Form.Strip, strip.form)
             assertEquals(AgendaLayout.SIGN - AgendaLayout.SIGN_IN + AgendaLayout.IN, strip.refusedFrom, 0f)
             for (lines in 0..strip.refusedLines) {
-                val top = strip.refusedFirst(lines) - AgendaLayout.TITLE_BASE
-                val bottom = strip.refusedFirst(lines) + (if (lines == 0) 0f else AgendaLayout.STEP + AgendaLayout.LINE * (lines - 1)) + AgendaLayout.TAIL
-                assertEquals("$wide × $high, $lines lines", high / 2, (top + bottom) / 2, 0.01f)
+                val top = strip.refusedFirst(lines) - AgendaLayout.CAPS
+                val last = strip.refusedFirst(lines) + if (lines == 0) 0f else AgendaLayout.STEP + AgendaLayout.LINE * (lines - 1)
+                assertEquals("$wide × $high, $lines lines", high / 2, (top + last) / 2, 0.01f)
+                // Out of it, over and under together, by no more than the lines of what plays in a strip.
+                assertTrue("$wide × $high, $lines lines", last + AgendaLayout.TAIL - top <= high + 4.5f + 0.01f)
             }
         }
-        assertEquals("in 4×1 two lines of what to do, if all of it has room in them", 2, AgendaLayout(329f, 69f).refusedLines)
+        // 4×1 on a pane has room for three, and «Android non lo permette ancora: tocca per chiederlo.» takes two there; right on the
+        // wallpaper, 85 high, the two of it are 62.5. In 6×8, 56 high there, no more than one, and the words don't have room in it.
+        assertEquals(3, AgendaLayout(329f, 69f).refusedLines)
+        assertEquals(3, AgendaLayout(345.4f, 85.2f, 215f / 183f).refusedLines)
+        assertEquals(62.5f, (AgendaLayout.CAPS + AgendaLayout.STEP + AgendaLayout.LINE + AgendaLayout.TAIL) * 215f / 183f, 0.05f)
+        assertEquals(1, AgendaLayout(220f, 56.4f, 215f / 183f).refusedLines)
     }
 
     /** What to do is there whole or not at all: where it has no room under the sign it has the place of the sign too, which isn't drawn then. */
@@ -308,8 +340,8 @@ class AgendaTest {
             val layout = AgendaLayout(w.toFloat(), h.toFloat(), letters)
             if (layout.form != Form.Wide && layout.form != Form.Narrow) continue
             val size = "$w × $h at $letters"
-            // Where the name begins over so many lines, and where the last of them ends: always at the bottom.
-            fun top(lines: Int) = layout.refusedFirst(lines) - AgendaLayout.TITLE_BASE * letters
+            // Where the capitals of the name begin over so many lines, and where the last of them ends: always at the bottom.
+            fun top(lines: Int) = layout.refusedFirst(lines) - AgendaLayout.CAPS * letters
             fun end(lines: Int) = layout.refusedFirst(lines) + (if (lines == 0) 0f else AgendaLayout.STEP + AgendaLayout.LINE * (lines - 1)) * letters + AgendaLayout.TAIL * letters
             assertTrue(size, layout.unsignedLines >= layout.refusedLines)
             // Under the sign the name is 8 under it at least, and in its place never over the top; one line more would not have room.
