@@ -296,7 +296,8 @@
     (`Motion.STAND`), e dopo il primo tocco non si abbassa più: niente si sposta sotto il dito. Coi caratteri grandi il titolo
     ha tre righe, o il nome del posto si taglierebbe, e Annulla sta sotto il titolo, nell'altezza che la riga ha già. Per chi
     si fa leggere lo schermo è una cosa sola, «titolo. riga», che si rilegge da sé quando cambia (`liveRegion`), e Annulla un
-    tasto suo, che dice cosa toglie e da dove.
+    tasto suo, che dice cosa toglie e da dove: le parole si tolgono a chi legge una per una, non con la colonna, che coi
+    caratteri grandi ha dentro anche Annulla.
   - Chi non ha scelto, per tre parole o più (`threeWords`), ha tra le proposte «Fanne una nota», «Scegli prima dove vanno»,
     dopo i contatti (`OFFERED`): apre la pagina col blocco in vista. Solo dove c'è qualcosa da scegliere (`NoteDoor.offers`);
     la X la toglie (`Jot` in `Choices.quiet`). Delle note non c'è un interruttore: sono accese dall'inizio (`FROM_THE_START`), e
