@@ -132,6 +132,11 @@
   Vai salta: `ricerca.md`); nella pagina «Ricerca», sotto l'interruttore degli impegni, una riga con «Perché?» (`Stuck`), solo con
   gli impegni accesi, il permesso dato e zero calendari. Ognuno porta la stessa spiegazione, un `Ask` (`events/NoCalendar.kt`):
   «Nessun calendario da leggere», cosa li crea e cosa fare, col nome dell'app di calendario se ce n'è una sola.
+- Le sue parole: Android «non ne ha da mostrare», perché si contano solo i visibili, e chi li ha nascosti tutti, o li ha in un
+  profilo di lavoro o in uno spazio privato, ne ha. La sincronizzazione viene dopo il calendario («Poi, se…»), perché da sola non
+  trova niente (sotto). Tre righe al 100% e sei al 200% con «Calendario» e senza nome (il direttore artistico: niente parola da
+  sola sull'ultima); con un nome di quindici lettere o più, in italiano, quattro. Con e senza nome sono la stessa frase
+  (`EventWordsTest`), e `NONE_DETAIL` nelle prove la confronta parola per parola.
 - Quale app (`calendarKeeper`, con `keeperOf` puro): quelle che prendono `ACTION_INSERT` di un impegno, che myGlass vede grazie
   alle `<queries>` di `MAIN`/`LAUNCHER` (un calendario senza icona non si vede). Una, o quella scelta da Android tra più: il suo
   nome e «Apri <nome>», che la apre come la Home. Più, nessuna scelta: «un'app» e «Apri il calendario», cioè l'app di calendario
