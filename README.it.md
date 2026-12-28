@@ -32,26 +32,35 @@
 Tira giù la Home, o tocca **Cerca**, e scrivi. Un campo solo trova le app e le azioni dentro le app, le tue chat per
 nome, le impostazioni di Android, conti e misure, i contatti con quello che puoi farci, gli impegni, i file, le canzoni,
 gli SMS e le notifiche, le cose di casa, le app da scaricare e, con un tocco, il web. App, conti e impostazioni arrivano
-con la lettera stessa; il resto subito dopo.
+con la lettera stessa; il resto subito dopo. E quello che scrivi può diventare un impegno nel calendario, o una nota in
+un elenco di casa.
 
 | Scrivi | Hai |
 |---|---|
 | `cal` | Calendario tra le app, un contatto il cui nome comincia così coi tasti per scrivere e chiamare, i file che si chiamano così |
 | `cucina` | Quella stanza del tuo Home Assistant, con Plancia: le luci, la musica, tutto quello che c'è |
 | `domani` | Gli impegni di domani: il primo con l'ora, il posto e una freccia per la strada |
-| `dentista` | Il prossimo impegno con quel nome |
+| `dentista` | Il prossimo impegno con quel nome; una riga apre quelli passati, e se non ce n'è da fare c'è l'ultimo, segnato *Passato* |
+| `dentista martedì alle 15` | Un impegno nuovo, già riempito: un tocco lo apre nel tuo calendario, e lo salvi lì |
+| `comprare il latte` | Una nota, per un elenco del tuo Home Assistant o per la tua app di note |
 | `pontile` | Gli SMS e le notifiche che lo dicono |
 | `3,5 km in miglia` | 3,5 km = 2,1748 mi |
 | `15% di 80` | 12 |
 | `cuffie` | La pagina Bluetooth delle impostazioni di Android |
-| il titolo di una canzone | La canzone tra i tuoi file, e le app di musica che possono cercarla |
+| il titolo di una canzone | La canzone tra i tuoi file, e una riga per ogni tua app di musica: Spotify si apre sui suoi risultati, altre rispondono lì |
 | un'app che non hai | App da scaricare, dall'elenco di F-Droid che myGlass ha dentro di sé |
 | qualunque cosa, poi un tocco | I primi risultati di Wikipedia: *Mostra risultati dal web* |
 
-Contatti, impegni, file e messaggi restano fuori finché non li accendi, ognuno col suo permesso. Quello che scrivi non
-si salva, alla tastiera si chiede di non impararlo, ed esce da myGlass solo quando apri un risultato in un'altra app,
-con un tocco o con Vai sulla tastiera; quando tocchi un'app di musica sotto “Cerca … in:”; o quando tocchi *Mostra
-risultati dal web*, che lo manda a Wikipedia. Cercare app da scaricare non chiede niente a F-Droid.
+Se chiudi la ricerca per sbaglio la ritrovi com'era, per il tempo che scegli. Sotto le app che usi di più ci sono le tue
+ultime ricerche.
+
+Contatti, impegni, file e messaggi restano fuori finché non li accendi, ognuno col suo permesso. Quello che scrivi
+resta su questo telefono, e alla tastiera si chiede di non impararlo: le ricerche che ti hanno portato a qualcosa
+restano tra le *Ultime ricerche*, fuori dai backup, per una settimana o per il tempo che scegli, anche niente. Esce da
+myGlass solo quando apri un risultato in un'altra app, con un tocco o con Vai sulla tastiera; quando tocchi *Cerca “…”
+in* un'app di musica o di video; quando tocchi la riga di un impegno nuovo o di una nota, che lo passa al calendario,
+all'app di note o alla casa; o quando tocchi *Mostra risultati dal web*, che lo manda a Wikipedia. Cercare app da
+scaricare non chiede niente a F-Droid.
 
 ## La casa, dalla ricerca
 
@@ -74,11 +83,13 @@ Home Assistant.
   permetti in Plancia.
 - **Certe cose un tasto non ce l'hanno mai**: porte, cancelli, garage, serrature e allarmi. Prese, clima, scene, script e
   pulsanti vogliono un secondo tocco, e solo se li permetti in Plancia.
-- **Quello che scrivi a Plancia non arriva.** myGlass non conosce né l'indirizzo né il token di casa: con Home Assistant
-  parla Plancia. In myGlass l'elenco resta in memoria, al più dieci minuti dopo l'ultima ricerca, mai su disco, e la
-  casa non chiede permessi ad Android.
+- **Scrivi una nota e tocca un elenco**: la spesa, le cose da fare, un elenco qualunque del tuo Home Assistant che
+  permetti in Plancia. *Annulla* la toglie.
+- **Solo allora Plancia riceve quello che scrivi**, col tuo tocco su quell'elenco. myGlass non conosce né l'indirizzo né
+  il token di casa: con Home Assistant parla Plancia. In myGlass le cose di casa restano in memoria, al più dieci minuti
+  dopo l'ultima ricerca, mai su disco, e la casa non chiede permessi ad Android.
 
-Stanze e persone vogliono Plancia 0.1.46 o successiva.
+Stanze e persone vogliono Plancia 0.1.46 o successiva; le note, la versione che viene dopo.
 
 ## L'aspetto
 
@@ -143,15 +154,18 @@ nuove dovrai cercarle tu.
 myGlass usa la rete per una cosa sola: quando tocchi “Mostra risultati dal web”, manda quello che hai scritto a
 Wikipedia e mostra i suoi primi risultati. *Cerca sul web* passa le parole al browser, che cerca col suo motore di
 ricerca o con quello che scrivi nelle impostazioni della ricerca: myGlass non ne ha uno suo. Allo stesso modo un tocco
-su un'app di musica sotto “Cerca … in:” passa le parole a quell'app, che può mandarle ai suoi servizi. Con Plancia, un
-comando per la casa va a Plancia, che lo manda al tuo Home Assistant; quello che scrivi resta qui. La freccia di una
-persona o di un impegno passa quel luogo all'app delle mappe. Nient'altro esce dal telefono.
+su *Cerca “…” in* un'app di musica o di video passa le parole a quell'app, che può mandarle ai suoi servizi. Con
+Plancia, i comandi per la casa e le note che scrivi nei suoi elenchi vanno a Plancia, che li manda al tuo Home
+Assistant; il resto di quello che scrivi resta qui. Un impegno nuovo passa all'app calendario, e una nota all'app di
+note, quando tocchi la loro riga. La freccia di una persona o di un impegno passa quel luogo all'app delle mappe.
+Nient'altro esce dal telefono.
 
 Cinque permessi restano spenti finché non accendi tu quello che li vuole:
 
 - *Accesso a tutti i file*: per trovare i file dal nome, e le canzoni anche dall'artista.
 - *Contatti*.
-- *Calendario*: solo per leggere i tuoi impegni, nella ricerca e nel widget *Agenda*.
+- *Calendario*: solo per leggere i tuoi impegni, nella ricerca e nel widget *Agenda*. Un impegno nuovo lo salvi tu,
+  nella tua app calendario.
 - *SMS*, che Android chiama "inviare e visualizzare": myGlass li legge e basta, e solo mentre cerchi.
 - *Accesso alle notifiche*: per i messaggi che ci sono dentro, che myGlass legge e basta, e solo mentre cerchi; per i
   pallini sulle icone, e lì le conta soltanto; per il widget *In riproduzione*, che non ne legge nessuna.
