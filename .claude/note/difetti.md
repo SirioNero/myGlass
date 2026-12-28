@@ -39,17 +39,12 @@
   (ActivityTaskManager). Con Android 15 e 17 ci mette solo `dat=geo:`, senza numeri, nomi né luogo (visto in `house-people` e
   `events`); con 13 e 14, che myGlass vuole ancora (minSdk 33), non è stato guardato: se lì scrive quello che segue `geo:`, ci
   sono il luogo, e di una persona i numeri e il nome (`placeWay` in `search/Days.kt`, `search/HousePeople.kt`).
-- Sulla lastra le parti dei widget di serie entrano di 16 dp per lato (`Base.inset`), e quelle di «In riproduzione» e
-  dell'«Agenda» si tengono un margine loro: sulla stessa fila di celle, con la lastra, «MERCOLEDÌ» di Oggi comincia 8 dp più
-  in basso della copertina accanto (le maiuscole a 23,6 dp dall'alto della lastra contro 15,6, misurate sulle foto); da nudi
-  stanno sulla stessa riga (9,1 e 7,6 dp, oggi dell'«Agenda» a 9,5). La riga piccola di Oggi è di 13,5 dp sulla lastra come quella dei nuovi. La correzione intera, sulla lastra 8 dp
-  invece di 16 e le lettere di ogni parte ricalcolate, sposterebbe ogni widget, anche quelli fatti da chi lo usa: rimandata
-  dopo la 0.8.0 (27 dicembre 2026). Nella 0.8.0 sono cambiati solo i dati di Oggi e di Mese (`3-date.json`, `5-month.json`).
-- «Oggi» e «Mese» rimpiccioliti a 2×1 o a 1×1, e nella griglia 6×8, hanno l'etichetta e la riga del mese alte 5–7 dp: non si
-  leggono. Sono disegnati per 2×2, e si rimpiccioliscono con la loro cella (era così anche nella 0.7.0; il numero si legge, e
-  non tocca mai il resto). Ci vogliono impaginazioni per misura, come quelle dell'Agenda (`AgendaLayout`): dopo la 0.8.0.
+- Sulla lastra le parti dei widget di serie entrano di 16 dp per lato (`Base.inset`). In 6×8 un widget largo una cella ha
+  così 16,6 dp di contenuto, e Oggi lì è solo «23», di 15 dp. La correzione intera, sulla lastra 8 dp invece di 16 e le lettere
+  di ogni parte ricalcolate, sposterebbe ogni widget, anche quelli fatti da chi lo usa: rimandata dopo la 0.8.0 (27 dicembre
+  2026). Oggi, Mese, «In riproduzione» e l'«Agenda» si impaginano da sé e stanno sulle stesse righe.
 - In «Modifica Home» il meno copre la prima lettera di Oggi, Mese e Agenda senza lastra (`minusOf` in `home/Minus.kt`).
-- Nell'editor una parte nuova di «In riproduzione» o dell'Agenda nasce grande quanto il widget, sopra le altre (`newPart`).
+- Nell'editor una parte nuova di «In riproduzione», dell'Agenda o una Data nasce grande quanto il widget, sopra le altre (`newPart`).
 - Salvato di nuovo dall'editor, un widget dell'Agenda o di «In riproduzione» rifà la domanda del permesso dopo un «Non ora».
 - Con le lettere grandi l'Agenda dice «Fino a venerdì 25» senza «Domani» di un impegno di più giorni interi che comincia domani.
 - Di una foto con due colori quasi pari «Dalla foto» prende l'uno con Android 15 e l'altro con 17 (`theme/PhotoColour.kt`).
