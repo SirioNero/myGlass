@@ -12,11 +12,13 @@ words, the same ways. The services' real pages are asked as a person would, a fe
 is in songs.txt, a line for each step (ok, FAIL, not seen), with its times; the pictures are beside it, by the step's number.
 """
 import importlib.util
+import io
 import json
 import os
 import re
 import subprocess
 import sys
+import tarfile
 import time
 import traceback
 from pathlib import Path
@@ -160,6 +162,21 @@ def car_said():
     return re.findall(r"door: .*", adb("shell", "logcat", "-d", "-v", "raw", "-s", "myCar:I", "myCar:W"))
 
 
+def stamped():
+    """The marks of this script and what myCar wrote, with the time of the emulator's clock: [(seconds, tag, line)]."""
+    out = adb("shell", "logcat", "-d", "-v", "epoch", "-s", "songs:I", "myCar:I", "myCar:W")
+    return [(float(at), tag, line) for at, tag, line in re.findall(r"^\s*(\d+\.\d+)\s+\d+\s+\d+\s+[A-Z]\s+(\S+?)\s*:\s?(.*)$", out, re.M)]
+
+
+def door_after(token):
+    """How long after the mark [token] myCar's door said its answer (or its error): None if it said nothing."""
+    lines = stamped()
+    at = next((when for when, tag, line in lines if tag == "songs" and line.strip() == token), None)
+    if at is None:
+        return None
+    return next((when - at for when, tag, line in lines if tag == "myCar" and when >= at and re.search(r"door: \S+: .*(answers in|after) \d+ ms", line)), None)
+
+
 def door_state():
     found = re.search(r'name="myglass_door">(\w+)<', adb("shell", f"cat {CAR_PREFS} 2>/dev/null"))
     return found[1] if found else "none"
@@ -215,6 +232,8 @@ def ask(words, service, picture, within=25):
     if not box:
         raise Unseen(f"«{target}» is not on the screen. On the screen: {pr.words()}")
     door_before = len(car_said())
+    token = f"tap-{service}-{int(time.time())}"
+    adb("shell", "log", "-t", "songs", token)
     begun = time.monotonic()
     pr.touch("swipe", *pr.centre(box) * 2, 60)
     seen = {"asking": None, "answers": None, "lines": [], "said": None}
@@ -235,6 +254,7 @@ def ask(words, service, picture, within=25):
             break
     door = car_said()[door_before:]
     seen["door"] = [line for line in door if line.startswith(f"door: {service.lower()}") or "door: cinema" in line or "page" in line]
+    seen["after"] = door_after(token)
     if seen["answers"] is not None:
         # The covers come a moment after the lines.
         first = next((line for line in seen["lines"] if pr.find(line)), None)
@@ -252,6 +272,8 @@ def timeline(seen):
         parts.append(f"answers seen at {seen['answers']:.1f} s (a look at the screen takes 1-3 s)")
     if seen["said"]:
         parts.append(f"the row says «{seen['said']}»")
+    if seen.get("after") is not None:
+        parts.append(f"myCar's door answered {seen['after']:.1f} s after the touch (the emulator's clock)")
     if seen["door"]:
         parts.append("myCar: " + "; ".join(seen["door"]))
     return ", ".join(parts) or "nothing came"
@@ -653,6 +675,13 @@ def quiet():
     for name, inside in car_list.items():
         note(f"{name}: {inside[:600].decode('utf-8', 'replace')}")
     car_files = pr.kept_by(CAR)
+    shared = f"sdcard/Android/data/{CAR}"
+    packed = adb("exec-out", f"tar -c -C / {shared} 2> /dev/null", binary=True)
+    try:
+        with tarfile.open(fileobj=io.BytesIO(packed)) as every:
+            car_files.update((one.name, every.extractfile(one).read()) for one in every if one.isfile())
+    except tarfile.TarError:
+        note(f"nothing of myCar in /{shared}")
     leaks = sorted(name for name, inside in car_files.items() if re.search(PHRASES.encode(), inside, re.I)
                    or any(re.search(sixteen(phrase), inside.lower(), re.S) for phrase in (WORDS, AGAIN)))
     if leaks:
