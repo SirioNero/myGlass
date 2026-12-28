@@ -24,7 +24,7 @@
 ## Una ricerca sola
 
 <p align="center">
-  <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/search-it-still.webp"><img src="docs/screenshots/search-it.webp" width="400" alt="Sei ricerche una dopo l'altra: cal trova due app, un contatto e due file; cucina porta quella stanza di casa; domani porta gli impegni di domani; molo trova due messaggi; 3,5 km in miglia dà 2,1748 mi; cuffie trova la pagina Bluetooth"></picture>
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/search-it-still.webp"><img src="docs/screenshots/search-it.webp" width="400" alt="Sei ricerche una dopo l'altra: cal trova due app, un contatto e due file; cucina porta quella stanza di casa; domani porta gli impegni di domani; pontile trova due messaggi; 3,5 km in miglia dà 2,1748 mi; cuffie trova la pagina Bluetooth"></picture>
 </p>
 
 <p align="center"><i>Sei ricerche, come arrivano sul telefono. Nomi e dati sono inventati.</i></p>
@@ -40,7 +40,7 @@ con la lettera stessa; il resto subito dopo.
 | `cucina` | Quella stanza del tuo Home Assistant, con Plancia: le luci, la musica, tutto quello che c'è |
 | `domani` | Gli impegni di domani: il primo con l'ora, il posto e una freccia per la strada |
 | `dentista` | Il prossimo impegno con quel nome |
-| `molo` | Gli SMS e le notifiche che lo dicono |
+| `pontile` | Gli SMS e le notifiche che lo dicono |
 | `3,5 km in miglia` | 3,5 km = 2,1748 mi |
 | `15% di 80` | 12 |
 | `cuffie` | La pagina Bluetooth delle impostazioni di Android |
