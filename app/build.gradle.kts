@@ -99,6 +99,7 @@ tasks.withType<Test>().configureEach {
     inputs.file("src/main/AndroidManifest.xml").withPropertyName("manifest").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.file("build.gradle.kts").withPropertyName("build").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.file("../README.md").withPropertyName("readme").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.file("../README.it.md").withPropertyName("readmeItalian").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.file("../docs/SOURCES.md").withPropertyName("pact").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.file("../LICENSE").withPropertyName("license").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.dir("../licenses").withPropertyName("licenses").withPathSensitivity(PathSensitivity.RELATIVE)
