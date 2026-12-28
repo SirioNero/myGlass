@@ -316,7 +316,7 @@
     «Dimentica», `recent-page.png`; «No» svuota il file e una pagina aperta non entra; con «1 settimana» di nuovo sì),
     `recent-copy` («Tutto in un file» non ha le ultime ricerche né il loro file; rimessa, quelle del telefono restano),
     `recent-quiet` (niente di loro nel log). `recent-seen`: `recent-themes` (`recent-seen-<tema>-three`, `-all`, `-menu`,
-    `-one`, `-none`, negli stessi quattro temi).
+    `-one`, `-none`, negli stessi quattro temi, con quattro app tra le Più usate).
     Tutti i controlli che aprono la ricerca da «Cerca» passano da `search_door()`, che una ricerca tenuta la pulisce con la X:
     senza, la prima dopo una chiusa con qualcosa scritto non trovava il campo vuoto. E `under()`, che conta le Più usate, si
     ferma al titolo delle ultime ricerche.

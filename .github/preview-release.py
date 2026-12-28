@@ -8128,6 +8128,8 @@ def recent_seen():
     none, and the page; with a light theme over a dark photo, a dark one, a white one, and letters twice as large."""
     adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
     put_photos()
+    # As they are seen once some apps are opened more: the pane under them.
+    opened_more(4)
     first, larger = settings(), "settings put system font_scale {}"
     try:
         for name, id, behind, letters in KEEP_SEEN:
