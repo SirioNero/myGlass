@@ -288,6 +288,34 @@ class AgendaTest {
         AgendaLayout(329f, 69f).run { assertEquals(refusedLines, unsignedLines) }
     }
 
+    /**
+     * Where there is no calendar to read, «Nessun calendario» is where «Niente in programma» would be, and what a touch tells where
+     * «nei prossimi sette giorni» would be under it: two lines at the most, one in a line, and in a line both in its middle.
+     */
+    @Test
+    fun `with no calendar to read it is said where nothing planned would be, and in a line in the middle of it`() {
+        val title = AgendaLayout.TITLE_BASE
+        // 4×2 on a pane, right on the wallpaper with the largest letters, and 2×2 under today.
+        for (layout in listOf(AgendaLayout(329f, 183f), AgendaLayout(345f, 199f, 1.3f * 215f / 183f), AgendaLayout(142f, 183f, 1.3f))) {
+            assertEquals("${layout.form}", layout.top + title * layout.letters, layout.noneFirst(2), 0.01f)
+            assertEquals("${layout.form}", 2, layout.noneLines(2))
+        }
+        // 4×1: one line under the title, and both in the middle of the line, or the title alone where it is alone.
+        val strip = AgendaLayout(329f, 69f)
+        assertEquals(1, strip.noneLines(1))
+        for (lines in 0..1) {
+            val top = strip.noneFirst(lines) - title
+            val bottom = strip.noneFirst(lines) + (if (lines == 0) 0f else AgendaLayout.STEP) + AgendaLayout.TAIL
+            assertEquals("$lines", 69f / 2, (top + bottom) / 2, 0.01f)
+        }
+        // Where the second line of «Niente in programma» has no room, neither has the first of what a touch tells.
+        for (letters in listOf(1f, 1.3f)) for (high in 20..120) for (titles in 1..2) {
+            val layout = AgendaLayout(329f, high.toFloat(), letters)
+            val nothing = (if (layout.form == Form.Strip) 0f else layout.top) + (title + AgendaLayout.STEP * titles + AgendaLayout.TAIL) * letters <= high + 2f
+            assertEquals("$high at $letters, $titles", nothing, layout.noneLines(titles) > 0)
+        }
+    }
+
     @Test
     fun `today's number is alone where its name would leave it small, and is written a little to the left`() {
         // A cell on a pane: the name over the number, which is as wide as the room.
@@ -402,6 +430,14 @@ class AgendaTest {
         assertEquals("Mercoledì 23. Caffè con Elena, fino alle 10:15.", agenda.told(AgendaLayout(329f, 69f).lines(agenda.listed()), italian, "Niente"))
         assertEquals("Mercoledì 23. Caffè con Elena, fino alle 10:15.", agenda.told(emptyList(), italian, "Niente"))
         assertEquals("Mercoledì 23. Niente in programma nei prossimi sette giorni", known(now).told(emptyList(), italian, "Niente in programma nei prossimi sette giorni"))
+    }
+
+    @Test
+    fun `with no calendar to read TalkBack says today, that, and what a touch tells`() {
+        val monday = Agenda.NoCalendar(at("2026-12-28T09:41"), rome)
+        assertEquals(day("2026-12-28"), monday.today)
+        assertEquals("Lunedì 28. Nessun calendario. Tocca per sapere perché", monday.told(italian, "Nessun calendario", "Tocca per sapere perché"))
+        assertEquals("Monday 28. No calendar. Tap to see why", monday.told(english, "No calendar", "Tap to see why"))
     }
 
     @Test

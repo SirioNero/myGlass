@@ -115,6 +115,7 @@ import io.github.sirionero.myglass.apps.dotSaying
 import io.github.sirionero.myglass.apps.nameLetters
 import io.github.sirionero.myglass.apps.said
 import io.github.sirionero.myglass.apps.saysDots
+import io.github.sirionero.myglass.events.NoCalendar
 import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.PanePainter
@@ -431,6 +432,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
             state.leaving != null -> state.leaving = null
             state.allowing -> state.allowing = false
             state.dating -> state.dating = false
+            state.calendarless -> state.calendarless = false
             state.over(settings) != null -> {
                 state.screen = null
                 store.welcomed()
@@ -509,6 +511,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
     state.leaving?.let { (tile, from) -> looks[tile.id]?.let { look -> LeavingFolder(look, { hands.takeAway(tile, from) }) { state.leaving = null } } }
     if (state.allowing) Allow { state.allowing = false }
     if (state.dating) AllowCalendar { state.dating = false }
+    if (state.calendarless) NoCalendar { state.calendarless = false }
     if (hosts) GuestsOnScreen()
 }
 
@@ -793,7 +796,7 @@ internal fun TileBox(
     val sizes = if (tile.widget != null) sizeActions(tile, hands.frame) else null
     val said = if (tile.widget != null) stringResource(R.string.size_said, tile.w, tile.h) else ""
     val told = sight?.told({ hands.press(it, sight) }) { hands.open(sight) } ?: tile.widget?.let { spec ->
-        calendar?.let { shows -> agendaTold(spec, shows, { hands.room(now, spec, size) }, { hands.stand(now, spec) }, hands::open) { state.dating = true } }
+        calendar?.let { shows -> agendaTold(spec, shows, { hands.room(now, spec, size) }, { hands.stand(now, spec) }, hands::open, { state.calendarless = true }) { state.dating = true } }
     }
     // Whether what plays, or the events, are all that it shows.
     val only = (sight != null || calendar != null) && tile.widget?.parts?.size == 1

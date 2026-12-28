@@ -184,6 +184,9 @@ class HomeState {
 
     /** A widget shows the events, and nobody has let myGlass read the calendar: the user is asked. */
     var dating by mutableStateOf(false)
+
+    /** A widget shows the events, and Android has no calendar to read them in: why, and what to do. */
+    var calendarless by mutableStateOf(false)
     var carried by mutableStateOf<Carried?>(null)
 
     /**
@@ -303,6 +306,7 @@ class HomeState {
         leaving = null
         allowing = false
         dating = false
+        calendarless = false
         carried = null
         screen = null
         unframe()
