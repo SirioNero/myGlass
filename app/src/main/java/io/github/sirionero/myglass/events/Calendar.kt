@@ -13,6 +13,8 @@ import android.provider.CalendarContract.Instances
 import android.text.format.DateFormat
 import android.util.Log
 import io.github.sirionero.myglass.R
+import io.github.sirionero.myglass.search.anyFor
+import io.github.sirionero.myglass.search.oneFor
 import io.github.sirionero.myglass.search.told
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -134,6 +136,27 @@ class PhoneCalendar(private val context: Context) {
         .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, event.begin)
         .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, event.end)
         .putExtra(CalendarContract.EXTRA_EVENT_ALL_DAY, event.allDay)
+}
+
+/**
+ * What the explanation of a phone with no calendar to read opens: the calendar app that may keep the events to itself, by its
+ * [name], where it can be told which one ([keeperOf]); else, with no name, the calendar that Android opens, as a touch on the
+ * widget does. Where no app opens a new event, nothing ([opens] is null).
+ */
+class CalendarKeeper(val name: String?, val opens: Intent?)
+
+/**
+ * Who opens a new event, which every calendar app does, as Android says it now. Asked only where it is to be explained that there
+ * is no calendar to read, away from the thread that draws. Nothing of it goes into the log.
+ */
+fun Context.calendarKeeper(): CalendarKeeper {
+    val ask = Intent(Intent.ACTION_INSERT).setDataAndType(CalendarContract.Events.CONTENT_URI, "vnd.android.cursor.dir/event")
+    val all = packageManager.anyFor(ask).map { it.activityInfo }
+    if (all.isEmpty()) return CalendarKeeper(null, null)
+    val one = keeperOf(all.map { it.packageName }, packageManager.oneFor(ask)?.activityInfo?.packageName)?.let { app -> all.first { it.packageName == app } }
+    val opens = one?.let { packageManager.getLaunchIntentForPackage(it.packageName) }
+    if (one == null || opens == null) return CalendarKeeper(null, Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR))
+    return CalendarKeeper(one.applicationInfo.loadLabel(packageManager).toString(), opens)
 }
 
 /**

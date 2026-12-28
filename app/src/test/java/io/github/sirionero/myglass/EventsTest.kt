@@ -19,6 +19,7 @@ import io.github.sirionero.myglass.events.firstDay
 import io.github.sirionero.myglass.events.from
 import io.github.sirionero.myglass.events.going
 import io.github.sirionero.myglass.events.isOn
+import io.github.sirionero.myglass.events.keeperOf
 import io.github.sirionero.myglass.events.lastDay
 import io.github.sirionero.myglass.events.nextChange
 import io.github.sirionero.myglass.events.nextFirst
@@ -30,6 +31,7 @@ import io.github.sirionero.myglass.events.startOf
 import io.github.sirionero.myglass.events.until
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
@@ -192,6 +194,20 @@ class EventsTest {
         assertEquals(1, asked)
         // A calendar with nothing in it, or two: nothing is planned. Where they can't be counted, what was read is what there is.
         for (calendars in listOf(1, 2, null)) assertEquals("$calendars", Reading.Read, reading(emptyList()) { calendars })
+    }
+
+    /** Fossify Calendar alone; with Etar, and one of them that Android opens for a new event, or none; and no calendar app. */
+    @Test
+    fun `where there is no calendar to read the app named is the one that Android opens for a new event, or the only one`() {
+        val fossify = "org.fossify.calendar"
+        val etar = "ws.xsoh.etar"
+        assertEquals(fossify, keeperOf(listOf(fossify), null))
+        assertEquals("an app with two pages for it", fossify, keeperOf(listOf(fossify, fossify), null))
+        assertEquals(etar, keeperOf(listOf(fossify, etar), etar))
+        assertNull("more, and none chosen: Android asks which", keeperOf(listOf(fossify, etar), null))
+        assertNull(keeperOf(emptyList(), null))
+        // What Android would open, where it isn't among those: Android asks.
+        assertNull(keeperOf(listOf(fossify, etar), "android"))
     }
 
     @Test
