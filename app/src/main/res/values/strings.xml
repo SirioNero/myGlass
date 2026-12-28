@@ -428,6 +428,8 @@
     <string name="search_notes_home_list">A list at home</string>
     <string name="search_notes_shut">For the lists at home, turn on “myGlass can write in your lists” in %1$s: “A list at home” takes you there.</string>
     <string name="search_notes_update">Update %1$s to write in the lists at home.</string>
+    <string name="search_notes_shut_chosen">Turn on “myGlass can write in your lists” in %1$s to write in %2$s.</string>
+    <string name="search_notes_update_chosen">Update %1$s to write in %2$s.</string>
     <string name="search_notes_copied">It was chosen in the copy: choose it here</string>
     <string name="search_store">Open the apps to download in</string>
     <string name="search_browser">Browser</string>

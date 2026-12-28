@@ -430,6 +430,8 @@
     <string name="search_notes_home_list">Un elenco di casa</string>
     <string name="search_notes_shut">Per gli elenchi di casa, in %1$s accendi “myGlass può scrivere nei tuoi elenchi”: “Un elenco di casa” ti porta lì.</string>
     <string name="search_notes_update">Aggiorna %1$s per scrivere negli elenchi di casa.</string>
+    <string name="search_notes_shut_chosen">In %1$s accendi “myGlass può scrivere nei tuoi elenchi” per scrivere in %2$s.</string>
+    <string name="search_notes_update_chosen">Aggiorna %1$s per scrivere in %2$s.</string>
     <string name="search_notes_copied">Era scelto nella copia: sceglilo qui</string>
     <string name="search_store">Apri le app da scaricare in</string>
     <string name="search_browser">Browser</string>
