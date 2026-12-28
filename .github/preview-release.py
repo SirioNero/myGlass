@@ -5708,7 +5708,7 @@ def photo_used():
         """What it finds is over the dark photo too: neither its field nor the pane under it is a light sheet. Each is looked
         at where nothing is written on it, and beside it there is the photo, darker by the veil that the search has there."""
         look_for("cal", CALENDAR[0])
-        (x, y), title = centre(find("cal")), next(filter(None, map(find, ("Dentro le app", "Impostazioni di Android", "Da scaricare", on_web("cal")))), None)
+        (x, y), title = centre(find("cal")), next(filter(None, map(find, ("Azioni delle app", "Impostazioni di Android", "Da scaricare", on_web("cal")))), None)
         if not title:
             raise Unseen(f"cal found nothing that goes on the pane. On the screen: {words()}")
         # Between the name of a group and that of the store, at the end of the same line; and after the words of the web.
@@ -7621,7 +7621,7 @@ def focus_unmoved():
 
 FRIEND = Path(os.environ.get("FRIEND", "friend.apk"))
 FRIENDLY = "io.github.sirionero.myglass.friend"
-IN_APPS, IN_CHATS, IN_MUSIC, IN_FILES = "Dentro le app", "Conversazioni", "Musica", "File"
+IN_APPS, IN_CHATS, IN_MUSIC, IN_FILES = "Azioni delle app", "Conversazioni", "Musica", "File"
 # Its conversations. The first is published three times over, the second with a picture that is far too large, and the
 # third is only kept by Android, for a notification. And what it does that is no conversation.
 CHATTING = "Zoe Prova", "Olmo Prova", "Ines Prova"
@@ -7634,7 +7634,7 @@ BARE_SONG, BARE_MAKER = "Bonaccia", "Zufoli soli"
 NO_WORDS = "Pioggia in prova"
 VOICES = "Intervista in prova.mp3", "Vocale in prova.mp3"
 # What the page that says where to search says of the music, and what of the permission as long as it needs one.
-SONGS_SAID, ALLOW_THERE = "Le canzoni salvate sul telefono, per titolo, artista e album", "Lo permetti nella pagina di Android"
+SONGS_SAID, ALLOW_THERE = "Le canzoni del telefono: titolo, artista, album", "Lo permetti nella pagina di Android"
 # The folder that Android gives the friend for what its chats receive: there is the voice.
 FRIENDS_MEDIA = f"/sdcard/Android/media/{FRIENDLY}/Voice Notes"
 

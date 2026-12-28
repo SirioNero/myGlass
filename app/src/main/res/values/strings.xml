@@ -95,7 +95,7 @@
     <!-- The search: what it finds, then its page, then the pages of Android's settings, called as Android calls them. -->
     <string name="find_sums">Result</string>
     <string name="find_apps">Apps</string>
-    <string name="find_actions">Inside your apps</string>
+    <string name="find_actions">App actions</string>
     <string name="find_chats">Conversations</string>
     <string name="find_pages">Android settings</string>
     <string name="find_people">Contacts</string>
@@ -191,7 +191,7 @@
     <string name="find_player_nothing">Nothing in %1$s for “%2$s”</string>
     <string name="find_player_late">%1$s didn’t answer in time</string>
     <string name="find_player_play">Play in %1$s</string>
-    <string name="player_refused">Doesn’t let itself be searched</string>
+    <string name="player_refused">Can’t be searched</string>
     <string name="find_also_files">Search files and music too</string>
     <string name="find_also_only_files">Search the files too</string>
     <string name="find_also_people">Search the contacts too</string>
@@ -202,7 +202,7 @@
     <string name="find_also_players_where">You choose them on the Search settings page</string>
     <string name="find_allow_page">Allow it on Android’s page</string>
     <string name="find_allow_window">Android asks you first</string>
-    <string name="find_allow_sms">Android will say “send and view”: myGlass only reads them</string>
+    <string name="find_allow_sms">Android says “send”: myGlass only reads them</string>
     <string name="find_allow_notices">Allow it on Android’s page: myGlass only reads them</string>
     <string name="find_stuck">Android does not allow it yet: tap to see what you can do</string>
     <string name="find_no_offer">Don’t offer it again</string>
@@ -394,14 +394,14 @@
     <string name="search_sums_detail">12*7, 15% of 80, 3.5 km in miles</string>
     <string name="search_people_detail">Name, nickname, company, number</string>
     <string name="search_events_detail">Title, place or day: “tomorrow”</string>
-    <string name="search_house_detail">The lights, blinds and sensors that %1$s has: how they are, and a button for what can be done from here</string>
+    <string name="search_house_detail">Lights, blinds and sensors of %1$s, with their buttons</string>
     <string name="search_house_shut">%1$s does not allow it yet: turn it on to go there</string>
     <string name="search_house_copied">It was on in the copy: turn it on again here</string>
     <string name="search_house_update">House: update %1$s</string>
     <string name="search_house_update_on">Update %1$s to look there</string>
     <string name="search_house_refuses">%1$s does not accept this myGlass</string>
-    <string name="search_music_detail">The songs saved on the phone, by title, artist and album</string>
-    <string name="search_sms_detail">Who wrote and what, from the third letter</string>
+    <string name="search_music_detail">The songs on the phone: title, artist, album</string>
+    <string name="search_sms_detail">Who wrote and what, from three letters on</string>
     <string name="search_notices_detail">The messages in your notifications</string>
     <string name="search_files_detail">By name and folder</string>
     <string name="search_refused">Android does not allow it yet: turn it on to ask again</string>
@@ -411,12 +411,12 @@
     <string name="search_new_events">New events</string>
     <string name="search_new_events_detail">Like “dentist on Tuesday at 3pm”: %1$s opens filled in, only if you tap the row</string>
     <string name="search_new_events_detail_any">Like “dentist on Tuesday at 3pm”: the calendar opens filled in, only if you tap the row</string>
-    <string name="search_web_detail">Your browser opens only when you choose that result</string>
+    <string name="search_web_detail">Your browser opens only if you pick that result</string>
     <string name="search_stores_detail">A row for each store that can search</string>
     <string name="search_from_web">Results from the web</string>
     <string name="search_from_web_detail">Wikipedia, only when you ask with a tap</string>
     <string name="search_players">Inside the music apps</string>
-    <string name="search_players_detail">When you tap its name in the search, an app receives the words you typed, and can send them over the network to its services.</string>
+    <string name="search_players_detail">An app you tap in the search gets the words you typed, and can send them over the network to its services.</string>
     <string name="search_player_detail">When you tap “Search in %1$s”, %1$s receives the words you typed, and can send them over the network to its services.</string>
     <string name="search_player_copied">It was on in the copy: turn it on again here</string>
     <string name="search_notes">Write notes in</string>
@@ -718,7 +718,7 @@
     <string name="grid_columns">Columns</string>
     <string name="grid_rows">Rows</string>
     <string name="grid_dock">Places in the dock</string>
-    <string name="grid_moved">The grid of before puts everything back.</string>
+    <string name="grid_moved">Going back to the previous grid puts everything back.</string>
     <string name="icon_size">Icon size: %1$d%%</string>
     <string name="icon_size_dock">Larger ones don’t fit in the dock.</string>
     <string name="icon_size_most">With this grid they can’t be larger.</string>
