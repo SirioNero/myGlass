@@ -18941,10 +18941,19 @@ def baikal_allow():
     return f"events {looks().get('Events')}; Android {calendar_asked()}"
 
 
+def myglass_memory():
+    """What myGlass holds, in kB, as Android says it: all of it, and its parts."""
+    info = adb("shell", "dumpsys", "meminfo", APP)
+    return {key: int(found[1]) for key in ("TOTAL PSS", "Java Heap", "Native Heap", "Graphics") if (found := re.search(rf"{key}:\s+(\d+)", info))}
+
+
 def baikal_myglass():
     """myGlass as the user has it, before the calendars come: Chiaro over the dark photo, the widget of the events on the Home, the
-    events turned on from the search. The calendar of Android has nothing yet."""
+    events turned on from the search. The calendar of Android has nothing yet. What it holds with the events off, a minute after it
+    started, is the memory without them."""
     baikal_look()
+    time.sleep(60)
+    baikal_note(f"memory in kB on the Home, the events off: {myglass_memory()}")
     picture("baikal-0-home")
     said = baikal_allow()
     home()
@@ -19191,7 +19200,7 @@ def baikal_letters():
     """Point 2: the search opened, a word typed a letter at a time: when myGlass reads the calendar and how long it takes, and how many
     frames it draws after each letter; then the list scrolled. Its memory with the events, and a minute after the search, when they go."""
     home()
-    memory = lambda: {key: re.search(rf"{key}:\s+(\d+)", info)[1] for info in [adb("shell", "dumpsys", "meminfo", APP)] for key in ("TOTAL PSS", "Java Heap", "Native Heap", "Graphics") if re.search(rf"{key}:\s+(\d+)", info)}
+    memory = myglass_memory
     # What the searches before kept goes a minute after them: the first read is the one of somebody who searches now.
     time.sleep(65)
     before = memory()
@@ -19280,7 +19289,7 @@ def davx5_all():
     baikal_page("baikal-all-settings")
     limit = None
     for _ in range(8):
-        limit = baikal_box("eventi passati", "Past event", "passato", exact=False, package=DAVX5)
+        limit = baikal_box("eventi trascorsi", "Eventi più vecchi", "Past event", exact=False, package=DAVX5)
         if limit:
             break
         touch("swipe", 540, 1800, 540, 1000, 1200)
@@ -19472,7 +19481,7 @@ def dt_utc(moment):
 def davx5_sync_now():
     """DAVx5 is asked to sync, with myGlass in front: as Android asks it, by the account and the calendar; else with its button."""
     account = davx5_account()
-    said = adb("shell", f"requestsync -n {shlex.quote(account or '')} -t {DAVX5_TYPE} -a com.android.calendar 2>&1; echo exit $?").strip()
+    said = adb("shell", f"requestsync -m -F -n {shlex.quote(account or '')} -t {DAVX5_TYPE} -a com.android.calendar 2>&1; echo exit $?").strip()
     if account and said.endswith("exit 0"):
         return f"requestsync: {said[-200:]}"
     adb("shell", "am", "start", "-n", f"{DAVX5}/.ui.AccountsActivity")
@@ -19530,8 +19539,12 @@ def baikal_changes():
     return f"in the open search {shown_at - came_at} s after Android had it; read {len(read)} times"
 
 
+BEFORE_OFF = []
+
+
 def baikal_off_on():
-    """The phone goes off and on again, with no lock: the Home comes back with the widget, and the search finds what it found."""
+    """The phone goes off and on again, with no lock: the Home comes back with the widget, and the search finds what it found before.
+    The emulator comes back in UTC: it is put in Rome again, as a phone stays where it is."""
     global seen, pid
 
     def started():
@@ -19539,6 +19552,7 @@ def baikal_off_on():
             return adb("shell", "getprop", "sys.boot_completed").strip() == "1"
 
     made = baikal_made()
+    BEFORE_OFF[:] = baikal_words("domani", [title for title, *_ in made["tomorrow"]], "tomorrow-before-off")[0]
     adb("reboot")
     time.sleep(25)
     if not until(started, 240):
@@ -19550,6 +19564,8 @@ def baikal_off_on():
     settle(90)
     adb("shell", "logcat -G 16M; input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard")
     seen = None
+    zone = adb("shell", "date +%Z").strip()
+    in_rome()
     if not until(lambda: front() == APP, 60):
         raise Unseen(f"the phone was turned on again, and the Home is not there: in front there is {front()}")
     settle(30)
@@ -19557,16 +19573,16 @@ def baikal_off_on():
     on_screen(lambda: agenda_said(), 30)
     picture("baikal-9-widget-again")
     widget = agenda_titles()
-    titles, missing, _ = baikal_words("domani", [title for title, *_ in made["tomorrow"]], "tomorrow-again")
-    baikal_note(f"point 6, off and on: the widget «{widget[:300]}»; «domani» {len(titles)} found, missing {missing}")
+    titles, missing, _ = baikal_words("domani", BEFORE_OFF, "tomorrow-again")
+    baikal_note(f"point 6, off and on (the clock came back in {zone}): the widget «{widget[:300]}»; «domani» {len(titles)} found, of the "
+                f"{len(BEFORE_OFF)} found before missing {missing}")
     if not widget or missing:
-        raise Wrong(f"after the phone went off and on the widget says «{widget[:200]}», and «domani» misses {missing}")
-    return f"«domani» {len(titles)} found"
+        raise Wrong(f"after the phone went off and on the widget says «{widget[:200]}», and «domani» misses {missing} of what it found before")
+    return f"«domani» {len(titles)} found, as before"
 
 
 def baikal_offline():
     """With no network at all: the widget and the search have what they had, which is all on the phone."""
-    made = baikal_made()
     adb("shell", "cmd connectivity airplane-mode enable; svc wifi disable; svc data disable")
     time.sleep(5)
     try:
@@ -19575,13 +19591,13 @@ def baikal_offline():
         time.sleep(3)
         picture("baikal-9-widget-offline")
         widget = agenda_titles()
-        titles, missing, _ = baikal_words("domani", [title for title, *_ in made["tomorrow"]], "tomorrow-offline")
+        titles, missing, _ = baikal_words("domani", BEFORE_OFF or [title for title, *_ in made["tomorrow"]], "tomorrow-offline")
     finally:
         adb("shell", "cmd connectivity airplane-mode disable; svc wifi enable; svc data enable")
     baikal_note(f"point 6, with no network ({net[:200]}): the widget «{widget[:300]}»; «domani» {len(titles)} found, missing {missing}")
     if not widget or missing:
-        raise Wrong(f"with no network the widget says «{widget[:200]}», and «domani» misses {missing}")
-    return f"«domani» {len(titles)} found"
+        raise Wrong(f"with no network the widget says «{widget[:200]}», and «domani» misses {missing} of what it found before")
+    return f"«domani» {len(titles)} found, as before"
 
 
 def fossify_synced():
@@ -19614,6 +19630,13 @@ def fossify_day(moment, name):
     if front() != FOSSIFY:
         adb("shell", "monkey", "-p", FOSSIFY, "-c", "android.intent.category.LAUNCHER", "1")
         time.sleep(5)
+    wanted = time.gmtime(moment + 3600)
+    months = ("Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre")
+    for _ in range(3):
+        if baikal_box(f"{months[wanted.tm_mon - 1]} {wanted.tm_mday} ", exact=False, package=FOSSIFY):
+            break
+        if not baikal_press("Vai al giorno successivo", package=FOSSIFY):
+            break
     baikal_page(name)
 
 
