@@ -18477,6 +18477,24 @@ def keep_logs():
     (OUT / "settings.json").write_text(adb("shell", "cat", SETTINGS))
 
 
+# Android writes how long an app took with a key or a touch when it is more than 2 s (InputDispatcher: "spent … ms
+# processing"). On these emulators, which draw about a frame a second, myGlass does so where they are most busy: in the
+# whole runs of the 0.8.0 with Android 15, 76 and 53 times (2002 to 3448 ms; 32 and 30 in house), once with the 17
+# (2697 ms); in that of the 0.7.0 with the 15, 24 times, up to 2567 ms. More than this, in any group, is a FAIL of the
+# group. At 5 s a phone says that myGlass does not respond, and health() fails the check where that happens.
+WAITED = 4000
+
+
+def kept_waiting(log):
+    """How many keys and touches myGlass took longer than WAITED with, as Android wrote it in [log], and the longest; or
+    None. Not the key: it is a letter that a check typed, and the time finds the line in log.txt."""
+    lines = re.findall(rf"^(\S+ \S+) .*InputDispatcher *:.*{re.escape(APP)}/.* spent (\d+)ms processing (\w+)", log, re.M)
+    over = sorted((int(ms), when, what) for when, ms, what in lines if int(ms) > WAITED)
+    if over:
+        ms, when, what = over[-1]
+        return f"{len(over)} times, the longest {ms} ms over a {what}, at {when} on the clock of log.txt"
+
+
 def grouped():
     """The groups, in the order of STEPS: {name: (what gets it ready, its checks)}. The install is the first check of
     the first group; for the others it is the first thing that gets them ready, but where the published version is."""
@@ -18660,6 +18678,9 @@ def main():
     except subprocess.TimeoutExpired:
         pass
     took(time.monotonic() - since, "the logs, at the end")
+    slow = kept_waiting((OUT / "log.txt").read_text()) if (OUT / "log.txt").exists() else None
+    if slow:
+        tell("FAIL", group, f"after its checks, myGlass took more than {WAITED} ms with a key or a touch", slow)
     whole = time.monotonic() - begun
     took(whole, f"all of {group}: {LIMIT - whole:.0f} s before the {LIMIT} s after which no other check starts"
          + (f", and more than the {ROOM} s that a group is meant to take" if whole > ROOM else ""))
