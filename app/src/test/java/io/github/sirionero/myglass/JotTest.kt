@@ -2,8 +2,10 @@ package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.search.Annul
 import io.github.sirionero.myglass.search.Before
+import io.github.sirionero.myglass.search.CREATE_NOTE
 import io.github.sirionero.myglass.search.Gate
 import io.github.sirionero.myglass.search.Group
+import io.github.sirionero.myglass.search.HomeList
 import io.github.sirionero.myglass.search.Housed
 import io.github.sirionero.myglass.search.JotDoes
 import io.github.sirionero.myglass.search.JotLine
@@ -13,12 +15,16 @@ import io.github.sirionero.myglass.search.JotRow
 import io.github.sirionero.myglass.search.JotTitle
 import io.github.sirionero.myglass.search.JotTouch
 import io.github.sirionero.myglass.search.Jotted
+import io.github.sirionero.myglass.search.Jotting
 import io.github.sirionero.myglass.search.Noted
 import io.github.sirionero.myglass.search.Notes
+import io.github.sirionero.myglass.search.NotesApp
 import io.github.sirionero.myglass.search.Outcome
+import io.github.sirionero.myglass.search.Place
 import io.github.sirionero.myglass.search.RECENT
 import io.github.sirionero.myglass.search.Recent
 import io.github.sirionero.myglass.search.Said
+import io.github.sirionero.myglass.search.Signed
 import io.github.sirionero.myglass.search.Why
 import io.github.sirionero.myglass.search.before
 import io.github.sirionero.myglass.search.gateOf
@@ -27,6 +33,8 @@ import io.github.sirionero.myglass.search.offers
 import io.github.sirionero.myglass.search.threeWords
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
@@ -289,6 +297,31 @@ class JotTest {
             }
             assertTrue("search $search: $sent notes for $touches touches", sent <= touches)
         }
+    }
+
+    @Test
+    fun `what the row has come to is kept out of it, and toward an app of notes only the first touch opens it`() {
+        val list = Place.Listed(HomeList("todo.note", "Note"), "Note", 200)
+        val kept = Jotting("milk and bread", list, recent) { now }
+        val row = kept.row!!
+        row.touch(null)
+        row.noted(Noted(Outcome.Done, "u1"))
+        kept.state = row.state
+        kept.touched = true
+        // The row that comes back in sight finds it as it was left, Annulla too.
+        assertSame(row, kept.row)
+        assertEquals(Jotted.Written("u1"), kept.state)
+        assertTrue(kept.touched)
+        assertEquals(Annul.Ready, kept.state.look(null).annul)
+        val app = Place.App(NotesApp(Signed("org.example.notes", "a1b2"), "Notes", "org.example.notes.New", CREATE_NOTE))
+        val toApp = Jotting("milk and bread", app, recent) { now }
+        assertNull("toward an app there is no list to write in", toApp.row)
+        // Two quick touches, or one of who has the screen read after a finger: the app opens once with the words.
+        assertTrue(toApp.opens())
+        repeat(3) { assertFalse(toApp.opens()) }
+        // Other words, or the same in another search, are another row.
+        assertTrue(Jotting("milk and bread!", app, recent) { now }.opens())
+        assertTrue(Jotting("milk and bread", app, recent) { now }.opens())
     }
 
     @Test

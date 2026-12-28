@@ -99,6 +99,12 @@ internal class Jotting(val text: String, val place: Place?, recent: Recent, time
 
     /** The lines of its title, as they were laid out until the touch. */
     var titleAt = 2
+
+    /** Toward an app of notes, whether it was opened with these words. */
+    private var opened = false
+
+    /** Whether a touch is to open the app of notes with the words: only the first one, until the words change or the search closes. */
+    fun opens(): Boolean = !opened.also { opened = true }
 }
 
 /**
@@ -110,19 +116,24 @@ internal fun JotRowView(searching: Searching, kept: Jotting, calm: Calm, apps: L
     when (val to = kept.place) {
         null -> {}
         is Place.Listed -> kept.row?.let { row -> ListJot(searching, kept, row, to, calm) }
-        is Place.App -> AppJot(searching, kept.text, to.app, calm, apps)
+        is Place.App -> AppJot(searching, kept, to.app, calm, apps)
     }
 }
 
-/** Toward an app of notes: it opens with the text, and the search closes, as after any result that opens an app. */
+/**
+ * Toward an app of notes: it opens with the text, and the search closes, as after any result that opens an app. Until it has, the row
+ * stays where it was and says the same: the second of two quick touches would open the app once more with the same words, and some
+ * apps make a second note of them. So only the first touch opens it, from a finger or from who has the screen read ([Jotting.opens]).
+ */
 @Composable
-private fun AppJot(searching: Searching, text: String, app: NotesApp, calm: Calm, apps: List<AppEntry>) {
+private fun AppJot(searching: Searching, kept: Jotting, app: NotesApp, calm: Calm, apps: List<AppEntry>) {
     val theme = LocalTheme.current
+    val text = kept.text
     val knock = rememberKnock(calm, "$text\n${app.app}")
     val title = stringResource(R.string.jot_write_in, text.short(), app.label)
     val detail = stringResource(R.string.jot_opens_app, app.label)
     JotBox(knock, opens = true, does = stringResource(R.string.jot_write), said = "$title. $detail", run = {
-        searching.search.notes.open(app, text)?.let(searching::start)
+        searching.search.notes.open(app, text)?.takeIf { kept.opens() }?.let(searching::start)
     }) {
         NotesAppMark(app, apps)
         Column(Modifier.weight(1f).clearAndSetSemantics { }, Arrangement.spacedBy(1.dp)) {
