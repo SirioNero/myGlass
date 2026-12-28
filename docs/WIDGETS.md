@@ -27,8 +27,8 @@ given another size is still a ready-made one: when a new version draws it better
 
 **Base**: `ground`, `colour`, `clear` (0 opaque, 1 clear), `radius` in dp, `relief` (times that of the theme: 0 is a flat
 pane with no lens, 1 the pane of the theme, more a deeper edge; under a theme whose glass is flat, like Paper, it does
-nothing). A widget that leaves `radius` as every pane has it (30) is no rounder than a quarter of its width: 20 in a cell,
-as the torch; any other `radius` is kept as it is. `ground` is what is under the widget:
+nothing). A widget that leaves `radius` as every pane has it (30) is no rounder than a quarter of its width: about 20 in a
+cell of the usual 4-column grid, as the torch; any other `radius` is kept as it is. `ground` is what is under the widget:
 
 | `ground` | |
 | --- | --- |
@@ -117,7 +117,7 @@ The ready-made ones keep to a few things, so that they look like one family on a
 
 - glass only where it is needed (`auto`), but for the torch: it is a button, and its glass is what says so;
 - the curve of every other pane when it comes (`radius` 30, which is what a base has when it says none; one cell wide
-  that is 20 by itself);
+  that is about 20 by itself in the usual 4-column grid);
 - the weights: 300 for a number as large as its widget, 400 for the one in a ring, 600 for titles and small numbers, 500
   for the rest;
 - a title, where there is one, in the accent and `h` 0.08 in a widget two cells high, at the top (`y` 0.03), where the
