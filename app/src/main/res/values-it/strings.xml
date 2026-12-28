@@ -120,6 +120,9 @@
     <string name="find_stores">Negli store</string>
     <string name="find_most">Più usate</string>
     <string name="find_more">Mostra altri</string>
+    <string name="find_recent">Ultime ricerche</string>
+    <string name="find_recent_again">Cerca di nuovo</string>
+    <string name="find_recent_remove_all">Rimuovi tutte</string>
     <string name="find_none">Niente con queste parole</string>
     <string name="find_copy">Tocca per copiare</string>
     <string name="find_action_in">In %1$s</string>
@@ -457,7 +460,31 @@
     <string name="search_engine_no_words" formatted="false">Metti %s dove vanno le parole</string>
     <string name="search_most_detail">Per metterle prima, myGlass conta quanto spesso le apri. Il conteggio resta su questo telefono, fuori dai backup.</string>
     <string name="search_forget">Dimentica</string>
-    <string name="search_private">Quello che scrivi resta qui: non viene salvato, ed esce solo quando apri un risultato in un’altra app, o tocchi una riga che dice dove lo manda: “Nuovo impegno” al calendario, “Cerca … in” a un’app di musica, “Scrivi … in” a un elenco o a un’app di note, “Mostra risultati dal web” a Wikipedia. Messaggi e impegni li legge e basta: non li salva, e non li manda a nessuno se non lo chiedi tu.</string>
+    <string name="search_keep">Tieni la ricerca</string>
+    <string name="search_keep_detail">Se la chiudi senza aprire niente, la ritrovi com’era: parole, risultati, il punto dove eri. Solo in memoria.</string>
+    <string name="search_recent_detail">Quelle che ti hanno portato a qualcosa, sotto le Più usate. Restano su questo telefono, fuori dai backup.</string>
+    <string name="search_none">No</string>
+    <plurals name="search_minutes">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="other">%1$d minuti</item>
+    </plurals>
+    <plurals name="search_hours">
+        <item quantity="one">%1$d ora</item>
+        <item quantity="other">%1$d ore</item>
+    </plurals>
+    <plurals name="search_days">
+        <item quantity="one">%1$d giorno</item>
+        <item quantity="other">%1$d giorni</item>
+    </plurals>
+    <plurals name="search_weeks">
+        <item quantity="one">%1$d settimana</item>
+        <item quantity="other">%1$d settimane</item>
+    </plurals>
+    <plurals name="search_months">
+        <item quantity="one">%1$d mese</item>
+        <item quantity="other">%1$d mesi</item>
+    </plurals>
+    <string name="search_private">Quello che scrivi resta su questo telefono. Una ricerca chiusa senza aprire niente resta in memoria per il tempo scelto in “Tieni la ricerca”; le parole che ti hanno portato a qualcosa restano tra le Ultime ricerche, fuori dai backup, per il tempo scelto lì. Messaggi, note e impegni nuovi non ci finiscono mai. Le parole escono solo quando apri un risultato in un’altra app, o tocchi una riga che dice dove le manda: “Nuovo impegno” al calendario, “Cerca … in” a un’app di musica o di video, “Scrivi … in” a un elenco o a un’app di note, “Mostra risultati dal web” a Wikipedia. Messaggi e impegni li legge e basta: non li salva, e non li manda a nessuno se non lo chiedi tu.</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_bluetooth">Bluetooth</string>
     <string name="page_network">Rete e internet</string>

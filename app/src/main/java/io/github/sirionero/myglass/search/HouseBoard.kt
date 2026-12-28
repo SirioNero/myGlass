@@ -136,9 +136,9 @@ internal fun RoomBoard(searching: Searching, rooms: List<HouseRoom>, typed: Stri
                     room.id, bar, theme.lamp, theme.onLamp,
                     stringResource(if (bar.lit) R.string.house_lights_turn_off else R.string.house_lights_turn_on, room.name),
                     stringResource(R.string.house_brightness), numbers::percent, sight.calm, typed,
-                    run = { house.touchLights(room.id, it) },
+                    run = { searching.touchLights(room.id, it) },
                     set = { level ->
-                        house.touchLights(room.id, Verb.Level, level)
+                        searching.touchLights(room.id, Verb.Level, level)
                         lights.any { it.id in house.now.value.levels }
                     },
                     narrow = narrow,
@@ -151,11 +151,11 @@ internal fun RoomBoard(searching: Searching, rooms: List<HouseRoom>, typed: Stri
                     player, now, typed, sight.calm, narrow, source, numbers, text, others = room.players.size > 1,
                     run = {
                         music.hand = player.id
-                        house.touch(player.id, ThingKind.Media, it)
+                        searching.touch(player.id, ThingKind.Media, it)
                     },
                     set = { level ->
                         music.hand = player.id
-                        house.touch(player.id, ThingKind.Media, Verb.Level, level)
+                        searching.touch(player.id, ThingKind.Media, Verb.Level, level)
                         player.id in house.now.value.levels
                     },
                 )
@@ -174,12 +174,12 @@ internal fun RoomBoard(searching: Searching, rooms: List<HouseRoom>, typed: Stri
                             else -> one.thing.states(numbers, text).joinToString(BETWEEN).ifEmpty { text(one.thing.kind.title) }
                         }
                     },
-                    run = { thing, verb -> house.touch(thing.id, thing.kind, verb) },
-                    open = { thing -> search.keeper.open(thing.id)?.let(searching::start) },
+                    run = { thing, verb -> searching.touch(thing.id, thing.kind, verb) },
+                    open = { thing -> search.keeper.open(thing.id)?.let { searching.start(it, Reached(Reached.HOUSE, thing.kind.code)) } },
                 ) { thing ->
-                    val run = { verb: Verb -> house.touch(thing.id, thing.kind, verb) }
+                    val run = { verb: Verb -> searching.touch(thing.id, thing.kind, verb) }
                     val set = { level: Int ->
-                        house.touch(thing.id, thing.kind, Verb.Level, level)
+                        searching.touch(thing.id, thing.kind, Verb.Level, level)
                         thing.id in house.now.value.levels
                     }
                     if (thing.kind == ThingKind.Media) {

@@ -32,6 +32,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -48,8 +49,9 @@ import java.util.Locale
 internal const val RESTS = 60_000L
 
 /**
- * Looks for what is typed among everything the phone can open. What is typed stays here: it is written nowhere, not even
- * in the log.
+ * Looks for what is typed among everything the phone can open. What is typed stays on this phone, and never goes to the log. A search
+ * alone that was closed without reaching anything stays in the memory for a while ([keeping]); the words that reached something are
+ * among the recent searches ([recents]), in a file that no copy has.
  */
 class Search private constructor(private val context: Context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -102,6 +104,15 @@ class Search private constructor(private val context: Context) {
         clock = SystemClock::elapsedRealtime,
         said = { Log.i("myGlass", "The web: $it") },
     ) { bytes, side -> webPicture(bytes, side, context.resources.displayMetrics.density) }
+
+    /** The search alone that was closed without reaching anything, in the memory only, and with it what came for its words. */
+    internal val keeping = Keeping(scope, { choices.now.value.keep }, SystemClock::elapsedRealtime) {
+        fromWeb.drop()
+        players.drop()
+    }
+
+    /** The words that reached something, under the apps opened more. */
+    internal val recents = Recents(context, scope)
 
     /** The apps of [of], as they are found. */
     private class Known(val of: List<AppEntry>, val names: List<Named<Found.App>>) {
@@ -161,6 +172,9 @@ class Search private constructor(private val context: Context) {
     init {
         // What the user turns off is thrown away at once, wherever that is done.
         scope.launch { choices.now.collect { now -> for (group in Group.entries) source(group).memory?.turn(group in now) } }
+        // And so what the search remembers of itself, which "No" lets go of: the recent searches that there are too.
+        scope.launch { choices.now.map { it.keep }.distinctUntilChanged().collect { keeping.chosen() } }
+        scope.launch { choices.now.map { it.recent }.distinctUntilChanged().collect { if (it <= 0) recents.forget() } }
         // Not before the file is read: Android would be told to stop bringing the notifications, and then to begin again, at each start.
         scope.launch {
             choices.known()
@@ -284,7 +298,8 @@ class Search private constructor(private val context: Context) {
         resting?.cancel()
         resting = scope.launch {
             delay(RESTS)
-            for (group in Group.entries) source(group).memory?.drop()
+            // Not what came from the web for a search that is kept: it is not asked again.
+            for (group in Group.entries) if (group != Group.FromWeb || !keeping.keeps) source(group).memory?.drop()
         }
     }
 
@@ -325,6 +340,11 @@ class Search private constructor(private val context: Context) {
 
     /** Whether what is [typed] may go to a music app, with a touch on its name: words that may be a song, and say nothing of anybody. */
     internal fun canSend(typed: String): Boolean = sendable(typed, sum = amount(typed) != null)
+
+    /** What is [typed] has reached [what]: among the recent searches, if it may be one ([searchedOf]). */
+    internal fun reached(typed: String, what: Reached?) {
+        if (what != null) recents.add(typed, what, canSend(typed), choices.now.value.recent)
+    }
 
     private fun amount(typed: String): Found.Sum? {
         if (typed.none { it in '0'..'9' || it == 'π' }) return null
