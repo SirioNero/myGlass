@@ -4,10 +4,14 @@ import io.github.sirionero.myglass.search.Answers
 import io.github.sirionero.myglass.search.Group
 import io.github.sirionero.myglass.search.Piece
 import io.github.sirionero.myglass.search.Section
+import io.github.sirionero.myglass.search.gather
 import io.github.sirionero.myglass.search.ofNow
 import io.github.sirionero.myglass.search.offers
 import io.github.sirionero.myglass.search.pieces
 import io.github.sirionero.myglass.search.writes
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -71,6 +75,27 @@ class WritesTest {
         // What was not made so waits for its source, even where the words alone have nothing.
         assertEquals("People[p] Plan[e] Web[w] FromWeb[f] | Files[late]", found.ofNow(emptyList(), emptySet()).said())
         assertEquals("People[p] | Files[late]", found.ofNow(emptyList(), made).said())
+    }
+
+    @Test(timeout = 20_000)
+    fun `one that was not there comes as every new row, with what the slow sources found in time`() = runBlocking {
+        // The words before had no card: what was found for them, and the web.
+        val found = Answers(listOf(section(Group.People, "p"), section(Group.Web, "w")), emptyList())
+        val made = setOf(Group.Web)
+        // A letter later they have one: until the slow sources answer it is not there, and the web has the words of now.
+        val last = listOf(section(Group.Plan, "e"), section(Group.Web, "w2"))
+        assertEquals("People[p] Web[w2] | ", found.ofNow(last, made).said())
+        // It comes when they are shown, over the web, which goes down under it; and so where they take longer than they are waited for.
+        val shown = ArrayList<String>()
+        gather(listOf({ delay(30); section(Group.People, "p2") }), last, patience = 150) { shown += it.said() }
+        assertEquals(listOf("People[p2] Plan[e] Web[w2] | "), shown)
+        shown.clear()
+        val late = CompletableDeferred<Unit>()
+        gather(listOf({ late.await(); section(Group.Files, "f") }), last, patience = 20) {
+            shown += it.said()
+            late.complete(Unit)
+        }
+        assertEquals(listOf("Plan[e] Web[w2] | ", "Plan[e] Web[w2] | Files[f]"), shown)
     }
 
     @Test
