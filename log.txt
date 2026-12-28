@@ -1,0 +1,301 @@
+--- agenda ---
+12-23 09:41:10.372  4456  4461 I ero.myglass.dev: Background concurrent mark compact GC freed 37MB AllocSpace bytes, 24(2052KB) LOS objects, 49% free, 19MB/38MB, paused 5.391ms,11.421ms total 452.263ms
+12-23 09:41:11.414  4456  4461 I ero.myglass.dev: Background concurrent mark compact GC freed 32MB AllocSpace bytes, 37(4216KB) LOS objects, 49% free, 18MB/37MB, paused 9.976ms,9.876ms total 551.267ms
+12-23 09:41:12.312  4456  4461 I ero.myglass.dev: Background concurrent mark compact GC freed 27MB AllocSpace bytes, 51(4172KB) LOS objects, 49% free, 11MB/23MB, paused 139us,4.137ms total 188.215ms
+12-23 09:41:12.929  4456  4461 I ero.myglass.dev: Background concurrent mark compact GC freed 13MB AllocSpace bytes, 20(2288KB) LOS objects, 49% free, 9934KB/19MB, paused 135us,6.072ms total 101.694ms
+12-23 09:41:19.093   562  1531 I ActivityManager: Process io.github.sirionero.myglass.dev (pid 4456) has died: fg  TOP 
+12-23 09:41:19.094   562  2783 I WindowManager: WIN DEATH: Window{2c3861e u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:19.110   562   602 I ActivityManager: Start proc 4548:io.github.sirionero.myglass.dev/u0a148 for top-activity {io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:19.141  4548  4548 I ero.myglass.dev: Late-enabling -Xcheck:jni
+12-23 09:41:19.157  4548  4548 I ero.myglass.dev: Using CollectorTypeCMC GC.
+12-23 09:41:19.157  4548  4548 W ero.myglass.dev: Unexpected CPU variant for x86: x86_64.
+12-23 09:41:19.157  4548  4548 W ero.myglass.dev: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-23 09:41:19.479  4548  4564 W ero.myglass.dev: Accessing hidden method Landroid/content/pm/LauncherApps;->getPrivateSpaceSettingsIntent()Landroid/content/IntentSender; (blocked, linking, denied)
+12-23 09:41:19.534  4548  4548 W HWUI    : Unknown dataspace 0
+12-23 09:41:19.687  4548  4548 W ero.myglass.dev: Accessing hidden method Landroid/os/SystemProperties;->addChangeCallback(Ljava/lang/Runnable;)V (unsupported, reflection, allowed)
+12-23 09:41:19.781  4548  4569 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 09:41:20.090  4548  4553 I ero.myglass.dev: Compiler allocated 5174KB to compile void android.view.ViewRootImpl.performTraversals()
+12-23 09:41:21.228   562   843 I WindowManager: WIN DEATH: Window{27456a2 u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:21.229   562  3996 I ActivityManager: Process io.github.sirionero.myglass.dev (pid 4548) has died: fg  TOP 
+12-23 09:41:21.243   562   602 I ActivityManager: Start proc 4587:io.github.sirionero.myglass.dev/u0a148 for top-activity {io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:21.263  4587  4587 I ero.myglass.dev: Late-enabling -Xcheck:jni
+12-23 09:41:21.301  4587  4587 I ero.myglass.dev: Using CollectorTypeCMC GC.
+12-23 09:41:21.301  4587  4587 W ero.myglass.dev: Unexpected CPU variant for x86: x86_64.
+12-23 09:41:21.301  4587  4587 W ero.myglass.dev: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-23 09:41:21.598  4587  4604 W ero.myglass.dev: Accessing hidden method Landroid/content/pm/LauncherApps;->getPrivateSpaceSettingsIntent()Landroid/content/IntentSender; (blocked, linking, denied)
+12-23 09:41:21.647  4587  4587 W HWUI    : Unknown dataspace 0
+12-23 09:41:21.802  4587  4587 W ero.myglass.dev: Accessing hidden method Landroid/os/SystemProperties;->addChangeCallback(Ljava/lang/Runnable;)V (unsupported, reflection, allowed)
+12-23 09:41:21.894  4587  4607 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 09:41:22.175  4587  4591 I ero.myglass.dev: Compiler allocated 5174KB to compile void android.view.ViewRootImpl.performTraversals()
+12-23 09:41:23.280   562   585 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:23.290   938   983 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:01.644  4587  4592 I ero.myglass.dev: Background concurrent mark compact GC freed 38MB AllocSpace bytes, 97(4876KB) LOS objects, 49% free, 23MB/46MB, paused 292us,4.043ms total 510.186ms
+12-23 09:41:01.987  4587  4603 I myGlass : The calendar: 5 times read in 17 ms
+12-23 09:41:02.994  4587  4592 I ero.myglass.dev: Background concurrent mark compact GC freed 43MB AllocSpace bytes, 70(5524KB) LOS objects, 49% free, 15MB/30MB, paused 4.888ms,7.297ms total 870.575ms
+12-23 09:41:04.786  4587  4592 I ero.myglass.dev: Background concurrent mark compact GC freed 28MB AllocSpace bytes, 29(1796KB) LOS objects, 49% free, 24MB/48MB, paused 1.200ms,6.053ms total 892ms
+12-23 09:41:05.962  4587  4592 W ero.myglass.dev: Suspending all threads took: 19.133ms
+12-23 09:41:06.338  4587  4592 I ero.myglass.dev: Background concurrent mark compact GC freed 51MB AllocSpace bytes, 39(3040KB) LOS objects, 49% free, 21MB/43MB, paused 24.854ms,20.614ms total 961.542ms
+12-23 09:41:07.650  4587  4592 I ero.myglass.dev: Background concurrent mark compact GC freed 31MB AllocSpace bytes, 53(5720KB) LOS objects, 49% free, 11MB/23MB, paused 341us,2.218ms total 476.008ms
+12-23 09:41:09.526  4587  4591 I ero.myglass.dev: Compiler allocated 7420KB to compile kotlin.Unit io.github.sirionero.myglass.home.HomeScreenKt.Home$lambda$0(io.github.sirionero.myglass.home.HomeState, io.github.sirionero.myglass.Settings, java.util.List, androidx.compose.runtime.State, androidx.compose.ui.unit.LayoutDirection, androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-23 09:41:13.610   562   585 I WindowManager: WIN DEATH: Window{62c94b9 u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:13.612   562   843 I ActivityManager: Process io.github.sirionero.myglass.dev (pid 4587) has died: fg  TOP 
+12-23 09:41:13.624   562   602 I ActivityManager: Start proc 4672:io.github.sirionero.myglass.dev/u0a148 for top-activity {io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:13.650  4672  4672 I ero.myglass.dev: Late-enabling -Xcheck:jni
+12-23 09:41:13.673  4672  4672 I ero.myglass.dev: Using CollectorTypeCMC GC.
+12-23 09:41:13.673  4672  4672 W ero.myglass.dev: Unexpected CPU variant for x86: x86_64.
+12-23 09:41:13.673  4672  4672 W ero.myglass.dev: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-23 09:41:13.987  4672  4689 W ero.myglass.dev: Accessing hidden method Landroid/content/pm/LauncherApps;->getPrivateSpaceSettingsIntent()Landroid/content/IntentSender; (blocked, linking, denied)
+12-23 09:41:14.056  4672  4672 W HWUI    : Unknown dataspace 0
+12-23 09:41:14.209  4672  4672 W ero.myglass.dev: Accessing hidden method Landroid/os/SystemProperties;->addChangeCallback(Ljava/lang/Runnable;)V (unsupported, reflection, allowed)
+12-23 09:41:14.294  4672  4693 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 09:41:14.598  4672  4676 I ero.myglass.dev: Compiler allocated 5174KB to compile void android.view.ViewRootImpl.performTraversals()
+12-23 09:41:15.665   562   843 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:15.666   938   983 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:00.716  4672  4692 I myGlass : The calendar: 5 times read in 13 ms
+12-23 09:41:06.373   562  3996 I ActivityManager: Process io.github.sirionero.myglass.dev (pid 4672) has died: fg  TOP 
+12-23 09:41:06.377   562  4102 I WindowManager: WIN DEATH: Window{b6606cd u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:06.385   562   602 I ActivityManager: Start proc 4751:io.github.sirionero.myglass.dev/u0a148 for top-activity {io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:06.401  4751  4751 I ero.myglass.dev: Late-enabling -Xcheck:jni
+12-23 09:41:06.420  4751  4751 I ero.myglass.dev: Using CollectorTypeCMC GC.
+12-23 09:41:06.421  4751  4751 W ero.myglass.dev: Unexpected CPU variant for x86: x86_64.
+12-23 09:41:06.421  4751  4751 W ero.myglass.dev: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-23 09:41:06.726  4751  4768 W ero.myglass.dev: Accessing hidden method Landroid/content/pm/LauncherApps;->getPrivateSpaceSettingsIntent()Landroid/content/IntentSender; (blocked, linking, denied)
+12-23 09:41:06.774  4751  4751 W HWUI    : Unknown dataspace 0
+12-23 09:41:06.968  4751  4751 W ero.myglass.dev: Accessing hidden method Landroid/os/SystemProperties;->addChangeCallback(Ljava/lang/Runnable;)V (unsupported, reflection, allowed)
+12-23 09:41:07.050   562   593 W ActivityTaskManager: Unable to send transaction to client proc io.github.sirionero.myglass.dev: no app thread
+12-23 09:41:07.066  4751  4771 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 09:41:07.549  4751  4755 I ero.myglass.dev: Compiler allocated 5174KB to compile void android.view.ViewRootImpl.performTraversals()
+12-23 09:41:08.505   562  1095 I WindowManager: WIN DEATH: Window{2b5911c u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:08.510   562  4102 I ActivityManager: Process io.github.sirionero.myglass.dev (pid 4751) has died: fg  TOP 
+12-23 09:41:08.526   562   602 I ActivityManager: Start proc 4788:io.github.sirionero.myglass.dev/u0a148 for top-activity {io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:08.568  4788  4788 I ero.myglass.dev: Late-enabling -Xcheck:jni
+12-23 09:41:08.597  4788  4788 I ero.myglass.dev: Using CollectorTypeCMC GC.
+12-23 09:41:08.598  4788  4788 W ero.myglass.dev: Unexpected CPU variant for x86: x86_64.
+12-23 09:41:08.598  4788  4788 W ero.myglass.dev: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-23 09:41:08.910  4788  4803 W ero.myglass.dev: Accessing hidden method Landroid/content/pm/LauncherApps;->getPrivateSpaceSettingsIntent()Landroid/content/IntentSender; (blocked, linking, denied)
+12-23 09:41:08.966  4788  4788 W HWUI    : Unknown dataspace 0
+12-23 09:41:09.115  4788  4788 W ero.myglass.dev: Accessing hidden method Landroid/os/SystemProperties;->addChangeCallback(Ljava/lang/Runnable;)V (unsupported, reflection, allowed)
+12-23 09:41:09.204  4788  4807 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 09:41:09.463  4788  4792 I ero.myglass.dev: Compiler allocated 5174KB to compile void android.view.ViewRootImpl.performTraversals()
+12-23 09:41:10.566   562  1095 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:10.569   938   983 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:00.322  4788  4806 I myGlass : The calendar: 5 times read in 21 ms
+12-23 09:41:09.246   562  1531 I WindowManager: WIN DEATH: Window{db9ea75 u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:09.249   562  3996 I ActivityManager: Process io.github.sirionero.myglass.dev (pid 4788) has died: fg  TOP 
+12-23 09:41:09.279   562   602 I ActivityManager: Start proc 4864:io.github.sirionero.myglass.dev/u0a148 for top-activity {io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:09.305  4864  4864 I ero.myglass.dev: Late-enabling -Xcheck:jni
+12-23 09:41:09.322  4864  4864 I ero.myglass.dev: Using CollectorTypeCMC GC.
+12-23 09:41:09.323  4864  4864 W ero.myglass.dev: Unexpected CPU variant for x86: x86_64.
+12-23 09:41:09.323  4864  4864 W ero.myglass.dev: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-23 09:41:09.614  4864  4880 W ero.myglass.dev: Accessing hidden method Landroid/content/pm/LauncherApps;->getPrivateSpaceSettingsIntent()Landroid/content/IntentSender; (blocked, linking, denied)
+12-23 09:41:09.672  4864  4864 W HWUI    : Unknown dataspace 0
+12-23 09:41:09.837  4864  4864 W ero.myglass.dev: Accessing hidden method Landroid/os/SystemProperties;->addChangeCallback(Ljava/lang/Runnable;)V (unsupported, reflection, allowed)
+12-23 09:41:09.927  4864  4884 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 09:41:10.188  4864  4868 I ero.myglass.dev: Compiler allocated 5174KB to compile void android.view.ViewRootImpl.performTraversals()
+12-23 09:41:11.280   562   585 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:11.290   938   983 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:00.412  4864  4881 I myGlass : The calendar: 5 times read in 26 ms
+12-23 09:41:06.100   562   843 I ActivityManager: Process io.github.sirionero.myglass.dev (pid 4864) has died: fg  TOP 
+12-23 09:41:06.101   562  1072 I WindowManager: WIN DEATH: Window{9338dcd u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:06.124   562   602 I ActivityManager: Start proc 4942:io.github.sirionero.myglass.dev/u0a148 for top-activity {io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:06.131  4942  4942 I ero.myglass.dev: Late-enabling -Xcheck:jni
+12-23 09:41:06.152  4942  4942 I ero.myglass.dev: Using CollectorTypeCMC GC.
+12-23 09:41:06.153  4942  4942 W ero.myglass.dev: Unexpected CPU variant for x86: x86_64.
+12-23 09:41:06.153  4942  4942 W ero.myglass.dev: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-23 09:41:06.468  4942  4956 W ero.myglass.dev: Accessing hidden method Landroid/content/pm/LauncherApps;->getPrivateSpaceSettingsIntent()Landroid/content/IntentSender; (blocked, linking, denied)
+12-23 09:41:06.525  4942  4942 W HWUI    : Unknown dataspace 0
+12-23 09:41:06.689  4942  4942 W ero.myglass.dev: Accessing hidden method Landroid/os/SystemProperties;->addChangeCallback(Ljava/lang/Runnable;)V (unsupported, reflection, allowed)
+12-23 09:41:06.781  4942  4962 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 09:41:06.986  4942  4946 I ero.myglass.dev: Compiler allocated 5174KB to compile void android.view.ViewRootImpl.performTraversals()
+12-23 09:41:08.257   562  1533 I ActivityManager: Process io.github.sirionero.myglass.dev (pid 4942) has died: fg  TOP 
+12-23 09:41:08.258   562  4297 I WindowManager: WIN DEATH: Window{ce6b41c u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:08.282   562   602 I ActivityManager: Start proc 4978:io.github.sirionero.myglass.dev/u0a148 for top-activity {io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:08.304  4978  4978 I ero.myglass.dev: Late-enabling -Xcheck:jni
+12-23 09:41:08.320  4978  4978 I ero.myglass.dev: Using CollectorTypeCMC GC.
+12-23 09:41:08.320  4978  4978 W ero.myglass.dev: Unexpected CPU variant for x86: x86_64.
+12-23 09:41:08.320  4978  4978 W ero.myglass.dev: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-23 09:41:08.795  4978  4993 W ero.myglass.dev: Accessing hidden method Landroid/content/pm/LauncherApps;->getPrivateSpaceSettingsIntent()Landroid/content/IntentSender; (blocked, linking, denied)
+12-23 09:41:08.854  4978  4978 W HWUI    : Unknown dataspace 0
+12-23 09:41:09.046  4978  4978 W ero.myglass.dev: Accessing hidden method Landroid/os/SystemProperties;->addChangeCallback(Ljava/lang/Runnable;)V (unsupported, reflection, allowed)
+12-23 09:41:09.137  4978  4997 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 09:41:09.306  4978  4982 I ero.myglass.dev: Compiler allocated 5174KB to compile void android.view.ViewRootImpl.performTraversals()
+12-23 09:41:10.330   562  1072 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:10.344   938   983 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:00.225  4978  4995 I myGlass : The calendar: 5 times read in 34 ms
+12-23 09:41:08.666   562  1533 I WindowManager: WIN DEATH: Window{1c202b9 u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:08.667   562  4297 I ActivityManager: Process io.github.sirionero.myglass.dev (pid 4978) has died: fg  TOP 
+12-23 09:41:08.699   562   602 I ActivityManager: Start proc 5055:io.github.sirionero.myglass.dev/u0a148 for top-activity {io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:08.726  5055  5055 I ero.myglass.dev: Late-enabling -Xcheck:jni
+12-23 09:41:08.742  5055  5055 I ero.myglass.dev: Using CollectorTypeCMC GC.
+12-23 09:41:08.742  5055  5055 W ero.myglass.dev: Unexpected CPU variant for x86: x86_64.
+12-23 09:41:08.742  5055  5055 W ero.myglass.dev: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-23 09:41:09.060  5055  5070 W ero.myglass.dev: Accessing hidden method Landroid/content/pm/LauncherApps;->getPrivateSpaceSettingsIntent()Landroid/content/IntentSender; (blocked, linking, denied)
+12-23 09:41:09.110  5055  5055 W HWUI    : Unknown dataspace 0
+12-23 09:41:09.263  5055  5055 W ero.myglass.dev: Accessing hidden method Landroid/os/SystemProperties;->addChangeCallback(Ljava/lang/Runnable;)V (unsupported, reflection, allowed)
+12-23 09:41:09.347  5055  5075 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 09:41:09.564  5055  5059 I ero.myglass.dev: Compiler allocated 5174KB to compile void android.view.ViewRootImpl.performTraversals()
+12-23 09:41:10.697   562  4297 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:10.698   938   983 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:00.028  5055  5074 I myGlass : The calendar: 5 times read in 44 ms
+12-23 09:41:01.635  5055  5118 I myGlass : The calendar: 5 times read in 6 ms
+12-23 09:41:08.378  5055  5068 I myGlass : The calendar: 0 times read in 4 ms
+12-23 09:41:08.382  5055  5068 I myGlass : Calendars that can be read: 1
+12-23 09:41:08.449  5055  5060 I ero.myglass.dev: Background concurrent mark compact GC freed 11MB AllocSpace bytes, 137(7320KB) LOS objects, 49% free, 7487KB/14MB, paused 99us,5.682ms total 62.432ms
+12-23 09:41:09.390  5055  5068 I myGlass : The calendar: 1 times read in 3 ms
+12-23 09:41:10.406  5055  5118 I myGlass : The calendar: 2 times read in 4 ms
+12-23 09:41:11.421  5055  5118 I myGlass : The calendar: 3 times read in 4 ms
+12-23 09:41:12.434  5055  5118 I myGlass : The calendar: 4 times read in 6 ms
+12-23 09:41:14.971   562  3996 I ActivityManager: Process io.github.sirionero.myglass.dev (pid 5055) has died: fg  TOP 
+12-23 09:41:14.972   562  4863 I WindowManager: WIN DEATH: Window{7ca0091 u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:14.992   562   602 I ActivityManager: Start proc 5230:io.github.sirionero.myglass.dev/u0a148 for top-activity {io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:15.014  5230  5230 I ero.myglass.dev: Late-enabling -Xcheck:jni
+12-23 09:41:15.035  5230  5230 I ero.myglass.dev: Using CollectorTypeCMC GC.
+12-23 09:41:15.035  5230  5230 W ero.myglass.dev: Unexpected CPU variant for x86: x86_64.
+12-23 09:41:15.035  5230  5230 W ero.myglass.dev: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-23 09:41:15.342  5230  5246 W ero.myglass.dev: Accessing hidden method Landroid/content/pm/LauncherApps;->getPrivateSpaceSettingsIntent()Landroid/content/IntentSender; (blocked, linking, denied)
+12-23 09:41:15.400  5230  5230 W HWUI    : Unknown dataspace 0
+12-23 09:41:15.546  5230  5230 W ero.myglass.dev: Accessing hidden method Landroid/os/SystemProperties;->addChangeCallback(Ljava/lang/Runnable;)V (unsupported, reflection, allowed)
+12-23 09:41:15.631  5230  5252 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 09:41:15.939  5230  5234 I ero.myglass.dev: Compiler allocated 5174KB to compile void android.view.ViewRootImpl.performTraversals()
+12-23 09:41:17.118   562  1095 I ActivityManager: Process io.github.sirionero.myglass.dev (pid 5230) has died: fg  TOP 
+12-23 09:41:17.118   562  4297 I WindowManager: WIN DEATH: Window{44a3426 u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:17.130   562   602 I ActivityManager: Start proc 5269:io.github.sirionero.myglass.dev/u0a148 for top-activity {io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:17.159  5269  5269 I ero.myglass.dev: Late-enabling -Xcheck:jni
+12-23 09:41:17.177  5269  5269 I ero.myglass.dev: Using CollectorTypeCMC GC.
+12-23 09:41:17.178  5269  5269 W ero.myglass.dev: Unexpected CPU variant for x86: x86_64.
+12-23 09:41:17.178  5269  5269 W ero.myglass.dev: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-23 09:41:17.492  5269  5283 W ero.myglass.dev: Accessing hidden method Landroid/content/pm/LauncherApps;->getPrivateSpaceSettingsIntent()Landroid/content/IntentSender; (blocked, linking, denied)
+12-23 09:41:17.561  5269  5269 W HWUI    : Unknown dataspace 0
+12-23 09:41:17.708  5269  5269 W ero.myglass.dev: Accessing hidden method Landroid/os/SystemProperties;->addChangeCallback(Ljava/lang/Runnable;)V (unsupported, reflection, allowed)
+12-23 09:41:17.795  5269  5289 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 09:41:17.963  5269  5273 I ero.myglass.dev: Compiler allocated 5174KB to compile void android.view.ViewRootImpl.performTraversals()
+12-23 09:41:19.094  5269  5284 I myGlass : The calendar: 4 times read in 24 ms
+12-23 09:41:19.168   562  1533 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:19.170   938   983 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:01.608  5269  5284 I myGlass : The calendar: 4 times read in 7 ms
+12-23 09:41:11.752  5269  5329 I myGlass : The calendar: 0 times read in 4 ms
+12-23 09:41:11.755  5269  5329 I myGlass : Calendars that can be read: 1
+12-23 09:41:12.788  5269  5329 I myGlass : The calendar: 1 times read in 8 ms
+12-23 09:41:13.834  5269  5287 I myGlass : The calendar: 2 times read in 3 ms
+12-23 09:41:14.855  5269  5285 I myGlass : The calendar: 3 times read in 3 ms
+12-23 09:41:15.924  5269  5285 I myGlass : The calendar: 4 times read in 3 ms
+12-23 09:41:16.986  5269  5285 I myGlass : The calendar: 5 times read in 3 ms
+12-23 09:41:19.553   562  4863 I ActivityManager: Process io.github.sirionero.myglass.dev (pid 5269) has died: fg  TOP 
+12-23 09:41:19.553   562   843 I WindowManager: WIN DEATH: Window{891a8f8 u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:19.568   562   602 I ActivityManager: Start proc 5453:io.github.sirionero.myglass.dev/u0a148 for top-activity {io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:19.585  5453  5453 I ero.myglass.dev: Late-enabling -Xcheck:jni
+12-23 09:41:19.617  5453  5453 I ero.myglass.dev: Using CollectorTypeCMC GC.
+12-23 09:41:19.618  5453  5453 W ero.myglass.dev: Unexpected CPU variant for x86: x86_64.
+12-23 09:41:19.618  5453  5453 W ero.myglass.dev: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-23 09:41:19.911  5453  5467 W ero.myglass.dev: Accessing hidden method Landroid/content/pm/LauncherApps;->getPrivateSpaceSettingsIntent()Landroid/content/IntentSender; (blocked, linking, denied)
+12-23 09:41:19.967  5453  5453 W HWUI    : Unknown dataspace 0
+12-23 09:41:20.119  5453  5453 W ero.myglass.dev: Accessing hidden method Landroid/os/SystemProperties;->addChangeCallback(Ljava/lang/Runnable;)V (unsupported, reflection, allowed)
+12-23 09:41:20.201  5453  5474 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 09:41:20.469  5453  5457 I ero.myglass.dev: Compiler allocated 5174KB to compile void android.view.ViewRootImpl.performTraversals()
+12-23 09:41:22.302  5453  5467 I myGlass : The calendar: 5 times read in 41 ms
+12-23 09:41:23.403   938  2240 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 09:41:24.433   562  1095 I WindowManager: finishDrawing of relaunch: Window{e661328 u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity} 2705ms
+12-23 09:41:24.872   938   983 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:24.872   562  4863 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:24.891  5453  5457 I ero.myglass.dev: Compiler allocated 7420KB to compile kotlin.Unit io.github.sirionero.myglass.home.HomeScreenKt.Home$lambda$0(io.github.sirionero.myglass.home.HomeState, io.github.sirionero.myglass.Settings, java.util.List, androidx.compose.runtime.State, androidx.compose.ui.unit.LayoutDirection, androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-23 09:41:00.564  5453  5469 I myGlass : The calendar: 5 times read in 5 ms
+12-23 09:41:05.029  5453  5458 W ero.myglass.dev: Cleared Reference was only reachable from finalizer (only reported once)
+12-23 09:41:05.160  5453  5458 I ero.myglass.dev: Background concurrent mark compact GC freed 16MB AllocSpace bytes, 170(7084KB) LOS objects, 49% free, 8385KB/16MB, paused 114us,22.970ms total 208.811ms
+12-23 09:41:07.125   562   843 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:07.128   938   983 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:00.414  5453  5471 I myGlass : The calendar: 5 times read in 8 ms
+12-23 09:41:05.802   562  1533 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:05.802   938   983 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:05.777   562  4863 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:05.778   938   983 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:05.468   562  1095 I WindowManager: finishDrawing of relaunch: Window{6809d7b u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity} 354ms
+12-23 09:41:08.542   562  4863 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:08.544   938   983 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:00.394  5453  5458 I ero.myglass.dev: Background concurrent mark compact GC freed 5912KB AllocSpace bytes, 57(2096KB) LOS objects, 49% free, 8647KB/16MB, paused 133us,7.532ms total 154.264ms
+12-23 09:41:05.249   562  3996 I WindowManager: finishDrawing of relaunch: Window{c0d34d0 u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity} 307ms
+12-23 09:41:10.027   562  1095 I WindowManager: finishDrawing of relaunch: Window{c0d34d0 u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity} 577ms
+12-23 09:41:10.537  5453  5458 W ero.myglass.dev: Suspending all threads took: 8.112ms
+12-23 09:41:10.621  5453  5458 I ero.myglass.dev: NativeAlloc concurrent mark compact GC freed 6664KB AllocSpace bytes, 58(2392KB) LOS objects, 49% free, 8376KB/16MB, paused 8.521ms,18.859ms total 181.135ms
+12-23 09:41:12.628   562  1565 I WindowManager: WIN DEATH: Window{9aecaab u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:12.634   562  1018 I ActivityManager: Process io.github.sirionero.myglass.dev (pid 5453) has died: fg  TOP 
+12-23 09:41:12.659   562   602 I ActivityManager: Start proc 5846:io.github.sirionero.myglass.dev/u0a148 for top-activity {io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:12.683  5846  5846 I ero.myglass.dev: Late-enabling -Xcheck:jni
+12-23 09:41:12.724  5846  5846 I ero.myglass.dev: Using CollectorTypeCMC GC.
+12-23 09:41:12.725  5846  5846 W ero.myglass.dev: Unexpected CPU variant for x86: x86_64.
+12-23 09:41:12.725  5846  5846 W ero.myglass.dev: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-23 09:41:13.160  5846  5865 W ero.myglass.dev: Accessing hidden method Landroid/content/pm/LauncherApps;->getPrivateSpaceSettingsIntent()Landroid/content/IntentSender; (blocked, linking, denied)
+12-23 09:41:13.216  5846  5846 W HWUI    : Unknown dataspace 0
+12-23 09:41:13.373  5846  5846 W ero.myglass.dev: Accessing hidden method Landroid/os/SystemProperties;->addChangeCallback(Ljava/lang/Runnable;)V (unsupported, reflection, allowed)
+12-23 09:41:13.460  5846  5867 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 09:41:13.653  5846  5850 I ero.myglass.dev: Compiler allocated 5174KB to compile void android.view.ViewRootImpl.performTraversals()
+12-23 09:41:14.778   562  3996 I WindowManager: WIN DEATH: Window{916e808 u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:14.779   562  4211 I ActivityManager: Process io.github.sirionero.myglass.dev (pid 5846) has died: fg  TOP 
+12-23 09:41:14.795   562   602 I ActivityManager: Start proc 5883:io.github.sirionero.myglass.dev/u0a148 for top-activity {io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:14.816  5883  5883 I ero.myglass.dev: Late-enabling -Xcheck:jni
+12-23 09:41:14.835  5883  5883 I ero.myglass.dev: Using CollectorTypeCMC GC.
+12-23 09:41:14.836  5883  5883 W ero.myglass.dev: Unexpected CPU variant for x86: x86_64.
+12-23 09:41:14.836  5883  5883 W ero.myglass.dev: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-23 09:41:15.185  5883  5898 W ero.myglass.dev: Accessing hidden method Landroid/content/pm/LauncherApps;->getPrivateSpaceSettingsIntent()Landroid/content/IntentSender; (blocked, linking, denied)
+12-23 09:41:15.233  5883  5883 W HWUI    : Unknown dataspace 0
+12-23 09:41:15.386  5883  5883 W ero.myglass.dev: Accessing hidden method Landroid/os/SystemProperties;->addChangeCallback(Ljava/lang/Runnable;)V (unsupported, reflection, allowed)
+12-23 09:41:15.475  5883  5902 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 09:41:15.716  5883  5887 I ero.myglass.dev: Compiler allocated 5174KB to compile void android.view.ViewRootImpl.performTraversals()
+12-23 09:41:16.833   562   627 I ActivityManager: Killing 5883:io.github.sirionero.myglass.dev/u0a148 (adj 0): permissions revoked
+12-23 09:41:16.842   562   592 W ActivityManager: ProcessRecord{8b7b56f 0:io.github.sirionero.myglass.dev/u0a148} is attached to a previous process 5883
+12-23 09:41:16.857   562  1702 I WindowManager: WIN DEATH: Window{111fb75 u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:16.859   562  4211 V ActivityManager: Got obituary of 5883:io.github.sirionero.myglass.dev
+12-23 09:41:16.870   562   602 I ActivityManager: Start proc 5920:io.github.sirionero.myglass.dev/u0a148 for top-activity {io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:16.905  5920  5920 I ero.myglass.dev: Late-enabling -Xcheck:jni
+12-23 09:41:16.923  5920  5920 I ero.myglass.dev: Using CollectorTypeCMC GC.
+12-23 09:41:16.924  5920  5920 W ero.myglass.dev: Unexpected CPU variant for x86: x86_64.
+12-23 09:41:16.924  5920  5920 W ero.myglass.dev: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-23 09:41:17.226  5920  5937 W ero.myglass.dev: Accessing hidden method Landroid/content/pm/LauncherApps;->getPrivateSpaceSettingsIntent()Landroid/content/IntentSender; (blocked, linking, denied)
+12-23 09:41:17.298  5920  5920 W HWUI    : Unknown dataspace 0
+12-23 09:41:17.459  5920  5920 W ero.myglass.dev: Accessing hidden method Landroid/os/SystemProperties;->addChangeCallback(Ljava/lang/Runnable;)V (unsupported, reflection, allowed)
+12-23 09:41:17.562  5920  5940 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 09:41:17.568   562   593 W ActivityTaskManager: Unable to send transaction to client proc io.github.sirionero.myglass.dev: no app thread
+12-23 09:41:17.897  5920  5924 I ero.myglass.dev: Compiler allocated 5174KB to compile void android.view.ViewRootImpl.performTraversals()
+12-23 09:41:18.898   562  1564 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:18.901   938   983 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:27.043  5920  5925 I ero.myglass.dev: Background concurrent mark compact GC freed 10MB AllocSpace bytes, 123(5104KB) LOS objects, 49% free, 7811KB/15MB, paused 73us,5.618ms total 96.373ms
+12-23 09:41:28.483  5920  5924 I ero.myglass.dev: Compiler allocated 7412KB to compile kotlin.Unit io.github.sirionero.myglass.home.HomeScreenKt.Home$lambda$0(io.github.sirionero.myglass.home.HomeState, io.github.sirionero.myglass.Settings, java.util.List, androidx.compose.runtime.State, androidx.compose.ui.unit.LayoutDirection, androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-23 09:41:07.719   938   983 V WindowManagerShell: Transition requested (#73): android.os.BinderProxy@7c994d7 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=10 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10800100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity } baseActivity=ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity} topActivity=ComponentInfo{com.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} origActivity=null realActivity=ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity} numActivities=2 lastActiveTime=549501 supportsMultiWindow=false resizeMode=0 isResizeable=false minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@17811c4} topActivityType=2 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{72178ad com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=true appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 73 }
+12-23 09:41:08.502   949   949 W HWUI    : Unknown dataspace 0
+12-23 09:41:08.855   949  6052 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 09:41:10.048   562   589 V WindowManager: Sent Transition (#73) createdAt=12-23 09:41:07.608 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=10 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10800100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity } baseActivity=ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity} topActivity=ComponentInfo{com.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} origActivity=null realActivity=ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity} numActivities=2 lastActiveTime=549501 supportsMultiWindow=false resizeMode=0 isResizeable=false minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{a2e418 Task{a6cb394 #10 type=home I=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}}} topActivityType=2 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{bcce57c com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=true appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 73 }
+12-23 09:41:04.889   562   585 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:04.890   938   983 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:00.400  5920  5937 I myGlass : The calendar: 5 times read in 16 ms
+12-23 09:41:06.877   562   585 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:06.881   938   983 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:12.049  5920  5920 W ero.myglass.dev: Accessing hidden method Landroid/view/ViewTreeObserver;->dispatchOnScrollChanged()V (unsupported, reflection, allowed)
+12-23 09:41:00.425  5920  5934 I myGlass : The calendar: 5 times read in 6 ms
+12-23 09:41:04.803   562   590 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:04.804   938   983 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:05.852   562  1018 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:05.853   938   983 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:07.868  5920  5925 I ero.myglass.dev: Background concurrent mark compact GC freed 6264KB AllocSpace bytes, 67(2536KB) LOS objects, 49% free, 10070KB/19MB, paused 152us,4.316ms total 106.143ms
+12-23 09:41:00.429  5920  5956 I myGlass : The calendar: 5 times read in 5 ms
+12-23 09:41:03.733   562   590 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:03.735   938   983 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:04.783   562  1080 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:04.784   938   983 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:06.089  5920  5925 I ero.myglass.dev: Background concurrent mark compact GC freed 9060KB AllocSpace bytes, 73(3432KB) LOS objects, 49% free, 13MB/27MB, paused 3.290ms,3.999ms total 451.620ms
+12-23 09:41:06.588  5920  5925 I ero.myglass.dev: Background concurrent mark compact GC freed 20MB AllocSpace bytes, 9(552KB) LOS objects, 49% free, 17MB/34MB, paused 164us,3.044ms total 140.383ms
+12-23 09:41:07.038  5920  5925 I ero.myglass.dev: Background concurrent mark compact GC freed 23MB AllocSpace bytes, 34(3436KB) LOS objects, 49% free, 16MB/33MB, paused 146us,3.116ms total 131.457ms
+12-23 09:41:07.449  5920  5925 I ero.myglass.dev: Background concurrent mark compact GC freed 23MB AllocSpace bytes, 33(3312KB) LOS objects, 49% free, 18MB/36MB, paused 160us,3.241ms total 141.437ms
+12-23 09:41:07.790  5920  5925 I ero.myglass.dev: Background concurrent mark compact GC freed 27MB AllocSpace bytes, 16(1516KB) LOS objects, 49% free, 17MB/35MB, paused 163us,3.324ms total 152.722ms
+12-23 09:41:08.268  5920  5925 I ero.myglass.dev: Background concurrent mark compact GC freed 25MB AllocSpace bytes, 21(2028KB) LOS objects, 50% free, 19MB/39MB, paused 196us,4.609ms total 187.614ms
+12-23 09:41:08.769  5920  5925 I ero.myglass.dev: Background concurrent mark compact GC freed 30MB AllocSpace bytes, 29(2852KB) LOS objects, 50% free, 20MB/41MB, paused 140us,3.223ms total 259.325ms
+12-23 09:41:09.392  5920  5925 I ero.myglass.dev: Background concurrent mark compact GC freed 37MB AllocSpace bytes, 35(3548KB) LOS objects, 49% free, 20MB/41MB, paused 532us,11.386ms total 366.109ms
+12-23 09:41:10.406  5920  5925 I ero.myglass.dev: Background concurrent mark compact GC freed 30MB AllocSpace bytes, 64(5208KB) LOS objects, 49% free, 22MB/45MB, paused 7.872ms,4.912ms total 593.674ms
+12-23 09:41:11.197  5920  5925 I ero.myglass.dev: Background concurrent mark compact GC freed 29MB AllocSpace bytes, 95(6328KB) LOS objects, 49% free, 9526KB/18MB, paused 688us,13.105ms total 101.557ms
+12-23 09:41:00.442  5920  5936 I myGlass : The calendar: 5 times read in 7 ms
+12-23 09:41:03.792   562   590 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:03.792   938   983 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:04.831   562  1556 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:04.832   938   983 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:00.719  5920  5934 I myGlass : The calendar: 5 times read in 3 ms
+12-23 09:41:03.611   562   590 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:03.612   938   983 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:04.709  5920  5930 I ero.myglass.dev: Explicit concurrent mark compact GC freed 6448KB AllocSpace bytes, 45(2304KB) LOS objects, 49% free, 9374KB/18MB, paused 98us,3.351ms total 45.803ms
