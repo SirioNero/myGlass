@@ -67,10 +67,12 @@ stand_in io.github.sirionero.myglass.home <<'KT'
 sealed interface Origin { data object Page : Origin; data object Dock : Origin; data object Menu : Origin; data class In(val folder: String) : Origin }
 sealed interface Landing { data class On(val spot: Spot) : Landing; data class InDock(val at: Int) : Landing; data class Into(val id: String) : Landing }
 KT
-# search/Days.kt reads the events too: here nobody types a day.
-stand_in io.github.sirionero.myglass.search <<'KT'
-fun whenIn(typed: String): Any? = null
-KT
+# search/Days.kt reads the events too: here nobody types a day. Of what the search keeps and of the notes (0.9.0) only what is chosen at first,
+# and how words are counted.
+stand_in io.github.sirionero.myglass.search < <(
+    echo 'fun whenIn(typed: String): Any? = null'
+    grep -hs '^internal const val \(KEEP_FIRST\|RECENT_FIRST\) =\|^internal fun threeWords(' "$code"/search/{Recall,Jot}.kt
+)
 # And the shapes of the icons, without what draws them; and what a dot can say, without where it is on each of them.
 stand_in io.github.sirionero.myglass.apps < <(
     printf 'import kotlinx.serialization.*\n@Serializable enum class IconShape {\n'
