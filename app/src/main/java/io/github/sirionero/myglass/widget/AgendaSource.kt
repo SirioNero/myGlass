@@ -30,6 +30,8 @@ import io.github.sirionero.myglass.events.PhoneCalendar
 import io.github.sirionero.myglass.events.Words
 import io.github.sirionero.myglass.events.eventWords
 import io.github.sirionero.myglass.events.nextChange
+import io.github.sirionero.myglass.home.shows
+import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.playing.Told
 import io.github.sirionero.myglass.search.opensPage
 import io.github.sirionero.myglass.search.search
@@ -46,6 +48,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -62,8 +65,8 @@ import java.time.ZoneId
  * It reads as long as somebody looks at [now], and not a moment longer: away from the thread that draws, once when somebody begins
  * to look, again when something changes in the calendar, when the next of what it shows begins or ends, at midnight, and when the
  * clock or the time zone of the phone are changed. Never every minute. While nobody looks it listens to nothing, and what it said
- * last stays, only in memory: who comes back sees that until it is read again, a moment later. Nothing of an event goes into the
- * log, on disk or anywhere else.
+ * last stays, only in memory: who comes back sees that until it is read again, a moment later. Once no widget of the events is on
+ * the Home, nor can be put back there, it goes ([letGo]). Nothing of an event goes into the log, on disk or anywhere else.
  */
 class Agendas private constructor(private val context: Context) {
     private val calendar = PhoneCalendar(context)
@@ -83,6 +86,20 @@ class Agendas private constructor(private val context: Context) {
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
             said.subscriptionCount.map { it > 0 }.distinctUntilChanged().collectLatest { looked -> if (looked) follow() }
         }
+        // The widget may go while nobody looks, as when a hand can't put it back any more: the Home is no longer being changed.
+        CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
+            val app = context.myGlass
+            combine(app.home, app.undo.steps) { _, _ -> }.collect { letGo() }
+        }
+    }
+
+    /**
+     * What was read goes where nobody looks at it and no widget on the Home shows the events, nor can be put back there with
+     * «Annulla» ([shows]): of no use to anybody any more. While the Home is out of sight it stays, or it would flash when the Home is
+     * back. Not what was invented.
+     */
+    private fun letGo() = synchronized(this) {
+        if (said.value != null && said.subscriptionCount.value == 0 && !invented && !context.myGlass.undo.seen().shows(PartKind.Agenda)) said.value = null
     }
 
     /** Android has just allowed it, which it says to nobody: it is read again at once. */
@@ -152,6 +169,7 @@ class Agendas private constructor(private val context: Context) {
             told.cancel()
             watch?.cancel()
             context.unregisterReceiver(changes)
+            letGo()
         }
     }
 

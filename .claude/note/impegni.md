@@ -104,9 +104,11 @@
 ## Nel widget
 
 - «Agenda» (`widget.md`) legge con lo stesso `PhoneCalendar`, da adesso alla fine del settimo giorno, solo con la Home in vista, e
-  si rilegge da sé a `nextChange`: niente ogni minuto. Di uno che si ripete mostra ogni volta, non solo la prossima (`once` è della
-  ricerca). Dice quando con le stesse `Words`, e per uno di più giorni o che finisce oggi un po' diverso (`inAgenda` in
-  `widget/Agenda.kt`). La linea passa da `line` contro lo sfondo che ha davvero dietro.
+  si rilegge da sé a `nextChange`: niente ogni minuto. Quello che ha letto resta in memoria mentre la Home non si vede, e se ne va
+  quando sulla Home non c'è più un widget che lo mostra, né uno che «Annulla» può rimettere (`letGo`). Di uno che si ripete
+  mostra ogni volta, non solo la prossima (`once` è della ricerca). Dice quando con le stesse `Words`, e per uno di più giorni o
+  che finisce oggi un po' diverso (`inAgenda` in `widget/Agenda.kt`). La linea passa da `line` contro lo sfondo che ha davvero
+  dietro.
 
 ## Prove
 
