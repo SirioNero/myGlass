@@ -165,12 +165,6 @@
   destra dove si scrive da destra (arabo, ebraico, «Forza layout da destra a sinistra»), perché la riga si gira da sé e quello
   che si disegna no (`stroke`). Vai apre il primo nel calendario (`Found.byGo`), mai la
   freccia: quella la apre solo un dito. TalkBack legge la scheda in una frase, con l'azione «Apri nel calendario».
-- Sotto la scheda «Nuovo impegno» (`Group.Plan`, che sta sopra gli impegni) il primo che viene è una riga, alta come le altre
-  (`underPlan` in `Past.kt`, test in `EventsPastTest`): due schede con la data grande una sotto l'altra sembravano gemelle («cena
-  sabato», i due direttori artistici, 28 dicembre 2026). Si decide sulle sezioni in `Results`, dopo `namedIn`, nello stesso
-  fotogramma in cui la scheda nuova arriva o se ne va, e la riga ha la chiave della scheda: niente si sposta un momento dopo. Filo,
-  linea del calendario, riga accesa e TalkBack sono quelli di ogni riga. La scheda dell'ultimo passato, dove niente viene, resta una
-  scheda; senza la scheda nuova tutto è com'era.
 - Una scheda passata ha sopra il titolo la capsula «Passato» (`PastLine` in `search/PastRows.kt`): alta 22 dp, che crescono con
   la riga, 8 dp ai lati, raggio metà altezza, Small SemiBold 13 sp nel colore dei passati sullo stesso colore al 16% sopra la
   scheda; a 8 dp «3 settimane fa», Small Medium `soft`; 6 dp sotto il titolo; coi caratteri grandi va a capo (`FlowRow`). La

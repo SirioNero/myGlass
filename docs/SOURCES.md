@@ -394,7 +394,7 @@ Out: `result`, and `undo` (String) when that line can be taken back (see `unnote
 | `result` | | What myGlass says |
 |---|---|---|
 | `done` | the source saw the line in the list | "Written in <list>", and "Undo" when there is an `undo` |
-| `sent` | the line went, and the source did not see it in the list in time, lost the way to it, or the list answered with an error after it went: it may be there or not | "Maybe written in <list>" and "Check the list in Home Assistant", without "Undo"; a touch does nothing |
+| `sent` | the line went, and the source did not see it in the list in time, lost the way to it, or the list answered with an error after it went: it may be there or not | "Maybe written in <list>" and "Check the list", without "Undo"; a touch does nothing |
 | `changed` | the list is not there any more, or not with that name. Nothing was sent | "The list is gone", and asks for the lists again; a touch opens "Write notes in" on the Search page |
 | `unavailable` | the list cannot be reached now. Nothing was sent | "The list isn't answering" |
 | `not_allowed` | as above. Nothing was sent | "<source> doesn't allow it yet", and a touch opens the source |
@@ -425,9 +425,9 @@ answer in which nothing was sent, "Undo" may be touched again while the minute l
 | `result` | | What myGlass says |
 |---|---|---|
 | `done` | the line is no longer in the list | "Taken out of the list", under "Write “…” in <list>" again: a touch writes it again |
-| `sent` | the source asked for it to go, and did not see it go in time, or lost the way to it | "Maybe taken out of <list>" and "Check the list in Home Assistant" |
+| `sent` | the source asked for it to go, and did not see it go in time, or lost the way to it | "Maybe taken out of <list>" and "Check the list" |
 | `changed` | the line is not as it was written. Nothing was removed | "Changed in the list: not taken out" |
-| `late` | the source no longer knows that line: a minute has gone, or the source was closed. Nothing was removed | "Too late: remove it in Home Assistant" |
+| `late` | the source no longer knows that line: a minute has gone, or the source was closed. Nothing was removed | "Too late to undo" |
 | `unavailable`, `not_allowed`, `busy`, `no_network`, `no_answer`, `refused`, `not_set_up`, `off` | as for `note`. Nothing was removed | as for `note`, under "Written in <list>"; "Undo" stays |
 
 "Undo" goes away after `done`, `sent`, `changed` and `late`, and nothing comes in its place. As for `note`, a wait that runs

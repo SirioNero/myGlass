@@ -8,7 +8,6 @@ import android.database.Cursor
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.Paint
 import android.net.Uri
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
@@ -195,10 +194,7 @@ class Door : ContentProvider() {
         else -> null
     }
 
-    /**
-     * A cover, a square of a colour of its own, or the icon of Spotify and SoundCloud; not of the others, as their sites may not give one.
-     * That of SoundCloud is a disc with transparent edges, as the heart that Deezer gives of itself: so it has to lie on a tile.
-     */
+    /** A cover, a square of a colour of its own, or the icon of Spotify and SoundCloud; not of the others, as their sites may not give one. */
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor? {
         val context = context ?: return null
         trust(context)
@@ -213,11 +209,7 @@ class Door : ContentProvider() {
         }
         val side = if (kind == "art") 192 else 256
         val picture = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
-        if (kind == "icon" && key == "soundcloud") {
-            Canvas(picture).drawCircle(side / 2f, side / 2f, side * 0.36f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = colour })
-        } else {
-            Canvas(picture).drawColor(colour)
-        }
+        Canvas(picture).drawColor(colour)
         val file = File(context.cacheDir, "$kind-${key.hashCode()}")
         file.outputStream().use { picture.compress(if (kind == "art") Bitmap.CompressFormat.JPEG else Bitmap.CompressFormat.PNG, 90, it) }
         return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)

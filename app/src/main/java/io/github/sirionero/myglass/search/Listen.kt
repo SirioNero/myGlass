@@ -87,26 +87,8 @@ internal fun <T> Answers<T>.withInside(inside: List<Section<T>>): Answers<T> {
 }
 
 /**
- * These answers with the row that writes the words where notes go (Group.Jot) right under what the phone found, after its files
- * and over the rows that look inside the music and video apps, the apps to download, the web and the stores, where the words are
- * a note more than a title: three of them or more ([threeWords]), or a new event that they write, whose card is there (Group.Plan).
- * With two words and no time, «bohemian rhapsody», it stays where the order of the groups has it, under the web: there the music
- * comes first. Only where it is drawn, among what came in time: what came late stays under all of it, and the order of the groups,
- * what Go opens ([forGo]) and how many apps to download are there (few) stay as they are.
+ * Where "Go" looks for the best of these answers ([Answers.waited]): not among the rows that look inside the music and video apps.
+ * Made of the words alone, they are there for any words that may be a title, as the web is, and Go never opens them: it skips them,
+ * and opens what is under them, the web or an app to download, as it did under «Search … in:».
  */
-internal fun <T> Answers<T>.withJot(typed: String): Answers<T> {
-    val jot = first.firstOrNull { it.group == Group.Jot } ?: return this
-    if (!threeWords(typed) && all.none { it.group == Group.Plan }) return this
-    val placed = first.filterTo(ArrayList()) { it.group != Group.Jot }
-    val at = placed.indexOfFirst { it.group > Group.Files }
-    placed.add(if (at < 0) placed.size else at, jot)
-    return Answers(placed, late)
-}
-
-/**
- * Where "Go" looks for the best of these answers ([Answers.waited]): not among the rows that look inside the music and video apps,
- * nor at the row of a note. Made of the words alone, they are there for any words that may be a title, as the web is, and Go never
- * opens them: it skips them, and opens what is under them, the web or an app to download, as it did under «Search … in:». So where
- * the row of a note is over the web ([withJot]) Go opens the web, which is marked, as when that row was under it.
- */
-internal val <T> Answers<T>.forGo: List<Section<T>> get() = waited.filter { it.group !in INSIDE && it.group != Group.Jot }
+internal val <T> Answers<T>.forGo: List<Section<T>> get() = waited.filter { it.group !in INSIDE }

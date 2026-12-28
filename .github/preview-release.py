@@ -5790,15 +5790,8 @@ def begin_to_scroll(field):
     """What a person does to look at what was found: the finger moves the list a little, and the keyboard goes, with the
     caret. That one blinks twice a second, and with much glass on the screen the emulator takes longer than that to
     draw it again: uiautomator would never find it at rest. The finger begins under the [field], where nothing can be
-    held by mistake. One that was seen while it still came up from the button is looked for again: as low as that the finger
-    would be on the keyboard, and type (three spaces in the place of the words, 28 December 2026)."""
-    down = 40 * int(re.findall(r"\d+", adb("shell", "wm", "density"))[-1]) // 160
-    y, keys = centre(field)[1] + down, keyboard_top()
-    if keys is not None and y >= keys:
-        called = next((names for names, box in seen or [] if box == field), [])
-        above = lambda: next((box for name in called for box in [find(name)] if box and centre(box)[1] + down < keys), None)
-        if on_screen(above, 12):
-            y = centre(above())[1] + down
+    held by mistake."""
+    y = centre(field)[1] + 40 * int(re.findall(r"\d+", adb("shell", "wm", "density"))[-1]) // 160
     for _ in range(3):
         touch("swipe", 540, y, 540, y - 50, 800)
         if until(lambda: not writing(), 6):
@@ -7680,11 +7673,9 @@ def page_closed():
     go(lambda: find("Chiudi") and tap("Chiudi"), FIELD, fault=Wrong)
 
 
-def found_again(how, typed, letter=None, name=None, field=None):
+def found_again(how, typed, letter=None, name=None):
     """The search from its button, after [how]: [typed] in its field, with the X and no hint, and the keyboard; a picture of it,
-    with a [name]. With a [letter] typed, that is all there is in the field: the words had come back all chosen. [field] is where
-    the field is at rest, for the finger that goes under it: here it may be seen while it still comes up from the button, and a
-    finger as low as that is on the keyboard, where it types."""
+    with a [name]. With a [letter] typed, that is all there is in the field: the words had come back all chosen."""
     home()
     for _ in range(2):
         if find("Cerca"):
@@ -7698,7 +7689,7 @@ def found_again(how, typed, letter=None, name=None, field=None):
     if name:
         as_it_comes(name, 1)
     if letter:
-        field = field or find(typed)
+        field = find(typed)
         type_in(letter)
         begin_to_scroll(field)
         if not on_screen(lambda: find(letter) and not find(typed), 15):
@@ -7781,12 +7772,11 @@ def keep_ways():
     type_in(LEFT_WORDS)
     if not wait(LEFT_WORDS, on_web(LEFT_WORDS), within=25):
         raise Unseen(f"{LEFT_WORDS} was typed, and there is not the row of the web. On the screen: {words()}")
-    field = find(LEFT_WORDS)
     keyboard_gone("The first Back", back, LEFT_WORDS, on_web(LEFT_WORDS))
     search_gone("The second Back", back, at)
     if find(LEFT_WORDS):
         raise Wrong(f"the search was closed, and the Home has its words. On the screen: {words()}")
-    found_again("Closed with Back", LEFT_WORDS, letter="qx", name="keep-reopened", field=field)
+    found_again("Closed with Back", LEFT_WORDS, letter="qx", name="keep-reopened")
     search_gone("The Home button", lambda: touch("keyevent", "KEYCODE_HOME"), at)
     found_again("Closed with the Home button", "qx")
     keyboard_gone("The first touch outside", outside, "qx")
@@ -7906,11 +7896,10 @@ def keep_space():
 
     look_for("orologio", CLOCK[0])
     open_found = clocks()
-    # Where the field is at rest: once it is back it may be seen while it still comes up from the button (found_again).
-    field = field_of("orologio")
     home()
     lock_space()
     found_again("With the space locked after the search was closed", "orologio")
+    field = find("orologio")
     begin_to_scroll(field)
     if not wait(CLOCK[0], within=20):
         raise Wrong(f"the search came back, and has not found {CLOCK[0]} again. On the screen: {words()}")
@@ -10407,7 +10396,7 @@ EVENTS_MOST, BEYOND = 60, r"Altri (\d+) nel calendario"
 
 def events_beyond():
     """Where the sixty events open that the search gives leave some of them out, the group says so: under «Impegni», «Mostra altri»
-    with the number of those it would show, up to the sixty; once they are all there, under the last of them and over the row of those over, «Altri N nel
+    with the number of those it shows; once they are all there, under the last of them and over the row of those over, «Altri N nel
     calendario», which nothing touches. N is as many Zibaldone of events-past-far as are not over, but the sixty. Pictures, to be
     looked at by the art director: the group with «Mostra altri» (events-beyond-more) and its end (events-beyond-end)."""
     data = "/data/data/com.android.providers.calendar/databases"
@@ -10417,14 +10406,11 @@ def events_beyond():
     rows = lambda: [box for names, box in screen() for name in names if len(box) == 4 and re.fullmatch(rf"(?:{PAST_WORD}[^.]*\. )?{ZIBALDONE} \d\d\. .+", name)]
     if not on_screen(lambda: more() and rows(), 30):
         raise Wrong(f"with hundreds of {ZIBALDONE} to come there is no Mostra altri under {IN_EVENTS}. On the screen: {words()}")
-    # As who has the screen read hears it: the one of the events, not that of the group of the web over them («Mostra altri, 1»).
-    shown = len(rows())
-    told = next((name for names, box in screen() for name in names if len(box) == 4 and re.fullmatch(r"Mostra altri, \d+", name) and title() and box[1] > title()[3]), None)
-    if told and told != f"Mostra altri, {EVENTS_MOST - shown}":
-        raise Wrong(f"with {shown} of the {EVENTS_MOST} that the search gives on the screen, Mostra altri says {told!r}")
+    told = said_as(r"Mostra altri, \d+") or "Mostra altri"
     if said_as(BEYOND):
         raise Wrong(f"before Mostra altri there is already {said_as(BEYOND)!r}, which its number says")
     picture("events-beyond-more")
+    shown = len(rows())
     touch("swipe", *centre(more()) * 2, 60)
     if not on_screen(lambda: not more() and len(rows()) > shown, 20):
         raise Wrong(f"Mostra altri under {IN_EVENTS} shows no more of them. On the screen: {words()}")
@@ -10460,7 +10446,7 @@ def events_beyond():
     over, between = [one for one in rows() if one[3] <= box[1]], [one for one in rows() if one[1] >= box[3] and (not under or one[3] <= under[1])]
     if not over or between or under and under[1] < box[3]:
         raise Wrong(f"{beyond!r} is not under the last {ZIBALDONE} and over the row of those over: {len(over)} over it, {len(between)} under it, and {row} at {under}")
-    return f"«{told or 'Mostra altri'}»; then under the last {ZIBALDONE} «{beyond}», over «{row}»: {coming} are open in the calendar, and the search gives {EVENTS_MOST}"
+    return f"«{told}»; then under the last {ZIBALDONE} «{beyond}», over «{row}»: {coming} are open in the calendar, and the search gives {EVENTS_MOST}"
 
 
 # The pictures of what is over: with the light theme over a dark photo, dark, on white panels, and there with letters twice as large.
@@ -12580,8 +12566,8 @@ JOT_FAR = "giochi da tavolo"
 JOT_TYPED = (JOT, JOT_SLOW, JOT_APP, JOT_LATE, JOT_LONG, JOT_THREE, JOT_FAR, JOT_OFF[1], *(typed for _, typed, _ in JOT_FAILS))
 JOT_SECRET = {"comprare", "latte", "uova", "regalo", "ritirare", "scarpe", "prenotare", "dentista", "rinnovare", "bollo", "lavare", "tende", "tappeto", "salotto", "riparare", "rubinetto", "tavolo"}
 WRITE_NOTES, NOWHERE, SAME = "Scrivi le note in", "Nessun posto", "Spesa (2)"
-JOT_WRITTEN, MAYBE = f"Scritta in Note. {JOT}", "Forse scritta in Note. Controlla l’elenco in\u00a0Home\u00a0Assistant"
-TOO_LONG, TOO_LATE = "Troppo lungo per Note. Al più 30 lettere", "Scritta in Note. Troppo tardi: toglila in\u00a0Home\u00a0Assistant"
+JOT_WRITTEN, MAYBE = f"Scritta in Note. {JOT}", "Forse scritta in Note. Controlla l’elenco"
+TOO_LONG, TOO_LATE = "Troppo lungo per Note. Al più 30 lettere", "Scritta in Note. Troppo tardi per annullare"
 JOT_CHANGED = "Scritta in Note. Cambiata nell’elenco: non tolta"
 JOT_OFFER, JOT_COPIED = "Fanne una nota", "Nella copia le note andavano in un elenco di casa: ripeti la scelta qui."
 # What the page says under the chips: of a list, of the app, of nowhere.
@@ -12811,19 +12797,19 @@ def jot_write():
 
 
 def jot_scrolled():
-    """What the row has come to stays when it goes out of sight and comes back: written, it says so with Annulla also after a finger
-    has taken it far up, out of what the list draws, down the twenty apps to download under it, shown with Mostra altri, and has
-    brought it back. Nothing is written again. The words are three: the row is over the apps to download (withJot in Listen.kt)."""
+    """What the row has come to stays when it goes out of sight and comes back: written, it says so with Annulla also after the
+    twenty apps to download over it, shown with Mostra altri, have pushed it far down, out of what the list draws, and a finger has
+    brought it back. Nothing is written again."""
     look_for(JOT_FAR, jot_row(JOT_FAR))
 
-    def under():
-        """Mostra altri of the apps to download, the first one under their title, when that is under the row: the web may have its own."""
+    def over():
+        """Mostra altri of the apps to download, the first one under their title, when that is over the row: the web may have its own."""
         row, downloads = find(jot_row(JOT_FAR)), find("Da scaricare")
-        found = [box for names, box in screen() if len(box) == 4 and "Mostra altri" in names and row and downloads and row[3] <= downloads[1] and downloads[3] <= box[1]]
-        return min(found, key=lambda box: box[1], default=None)
-    if not on_screen(under, 15):
-        raise Unseen(f"the apps to download did not come under the row of the note, with Mostra altri. On the screen: {words()}")
-    more = under()
+        under = [box for names, box in screen() if len(box) == 4 and "Mostra altri" in names and row and downloads and downloads[3] <= box[1] and box[3] <= row[1]]
+        return min(under, key=lambda box: box[1], default=None)
+    if not on_screen(over, 15):
+        raise Unseen(f"the apps to download did not come over the row of the note, with Mostra altri. On the screen: {words()}")
+    more = over()
     before = notes_asked()
     written = f"Scritta in Note. {JOT_FAR}"
     time.sleep(1)
@@ -12831,35 +12817,23 @@ def jot_scrolled():
     if notes_asked() != (before[0] + 1, before[1]):
         raise Wrong(f"one touch on the row was to write one line, and the friend was asked for {asked_house()[-4:]}")
     touch("swipe", *centre(more) * 2, 60)
-    time.sleep(3)
-    # Down the twenty apps, slowly, until the row is out of sight, and further on: out of what the list draws.
-    there, out = lambda: find(written) or find(undo_of(JOT_FAR)) or find(jot_row(JOT_FAR)), False
+    gone = lambda: not find(written) and not find(undo_of(JOT_FAR)) and not find(jot_row(JOT_FAR))
+    if not on_screen(gone, 15):
+        raise Unseen(f"Mostra altri was touched, and the row of the note is still in sight. On the screen: {words()}")
+    # Down to it, slowly and away from the bar at the bottom, as bring does: whichever it says when it comes.
     for _ in range(12):
+        box = find(written) or find(jot_row(JOT_FAR))
+        if box and centre(box)[1] < 2200:
+            break
         touch("swipe", 540, 1900, 540, 700, 1500)
         time.sleep(1)
-        if not there() and still_missing(there, "with a finger down the twenty apps to download"):
-            out = True
-            break
-    if not out:
-        raise Unseen(f"a finger went down the twenty apps to download, shown with Mostra altri, and the row of the note is still in sight. On the screen: {words()}")
-    for _ in range(3):
-        touch("swipe", 540, 1900, 540, 700, 1500)
-        time.sleep(1)
-    # Up to it again, slowly, whichever it says when it comes, and then a little further, for all of it: by short ways, as a finger
-    # that goes on down once the list is at its top takes the search away (28 December 2026).
-    for _ in range(30):
-        if find(written) or find(jot_row(JOT_FAR)):
-            break
-        touch("swipe", 540, 900, 540, 1200, 1500)
-        time.sleep(1)
-    touch("swipe", 540, 900, 540, 1000, 1500)
     time.sleep(2)
     if not wait(written, undo_of(JOT_FAR), within=10) or find(jot_row(JOT_FAR)):
         raise Wrong(f"the row went out of sight and came back, and does not say that its line is written, with Annulla. On the screen: {words()}")
     picture("jot-scrolled-back")
     if notes_asked() != (before[0] + 1, before[1]):
         raise Wrong(f"the row came back in sight, and the friend was asked for {asked_house()[-4:]}")
-    return "written, taken out of sight down the twenty apps to download under it, and back with Annulla"
+    return "written, pushed out of sight by Mostra altri of the apps to download, and back with Annulla"
 
 
 def jot_fails():
@@ -13943,7 +13917,7 @@ WATCH, SHOW_MORE = "Da guardare", "Mostra altri"
 # What the search keeps of what myCar answers for: in no_backup, as no copy has it.
 CAR_FILE = f"/data/user/0/{APP}/no_backup/car.json"
 # On the page of the search: its switch, and what it says under it and under an app whose service answers.
-CAR_SHORT, CAR_ANSWERS_PAGE = "Brani e film dai tuoi servizi", "Risponde con myCar; accesa, ascolti anche subito"
+CAR_SHORT, CAR_ANSWERS_PAGE = "Brani e film dai tuoi servizi", "Risponde qui, con myCar"
 # What the switch says under that while it is off, as the card says it over its yes; and what who has the screen read hears of the
 # switch, on and off, with what myCar receives.
 CAR_RULES = "Gli accessi restano in myCar, che legge la pagina web di ogni servizio. Le loro regole, anche di Spotify, non lo permettono."
@@ -13951,7 +13925,7 @@ CAR_RECEIVES = "Quando tocchi la riga di uno dei suoi servizi, myCar riceve le p
 CAR_HEARD_ON, CAR_HEARD_OFF = f"myCar, {CAR_SHORT}. {CAR_RECEIVES}", f"myCar, {CAR_SHORT}. {CAR_RULES} {CAR_RECEIVES}"
 # The words of each way of failing, and what the row says then, besides «Tutti i risultati» under it.
 CAR_FAILS = (
-    ("accesso", "SoundCloud chiede l’accesso: si fa in\u00a0myCar, in\u00a0Musica"),
+    ("accesso", "SoundCloud chiede l’accesso: si fa in myCar, in Musica"),
     ("senza rete", "Il telefono è senza rete"),
     ("nessuna", "SoundCloud non ha risposto in tempo"),
     ("in auto", "myCar è in auto, e adesso non cerca"),
@@ -13969,7 +13943,7 @@ def car_row(name, typed=WIND):
 
 def car_all(name):
     """The row at the end of what a service found, or in its place, that opens all its results."""
-    return f"Tutti i risultati in\u00a0{name}"
+    return f"Tutti i risultati in {name}"
 
 
 def sha(text):
@@ -14223,7 +14197,7 @@ def car_back():
 
 def car_page():
     """The page of the search has myCar with the music and video apps, its switch on and what it brings under its name; under the
-    friend, which plays at once and is off for the search, «Risponde con myCar; accesa, ascolti anche subito». Turned off there, myCar is told so, and under what it brings the switch says what the card says
+    friend, «Risponde qui, con myCar». Turned off there, myCar is told so, and under what it brings the switch says what the card says
     over its yes, also to who has the screen read, with what myCar receives; and the next search has no row of its services. On
     again, they are back, and the switch says only what it brings."""
     home()
@@ -14463,7 +14437,7 @@ CAR_ON = (("light-on-a-dark-photo", "light", "night.png", 1.0), ("dark", "dark",
 def car_seen():
     """Pictures, to be looked at: the rows of the services of myCar, and what SoundCloud found under its row, with the covers and
     «Tutti i risultati», with the light theme over a dark photo, on a dark and a white ground, and over the photo with letters twice
-    as large; over the photo also an error, with the letters at 200% too, and the page with the switch of myCar."""
+    as large; over the photo also an error, and the page with the switch of myCar."""
     first, larger, missing = settings(), "settings put system font_scale {}", []
     row = car_row("SoundCloud")
     put_photos()
@@ -14484,13 +14458,11 @@ def car_seen():
             on_screen(lambda: covered(CAR_TITLES[0]), 10)
             bring(SHOW_MORE)
             picture(f"car-seen-{name}-found")
-            # The error that says the most, also with the letters at 200%: there it wants three lines.
-            if name in (CAR_ON[0][0], CAR_ON[-1][0]):
+            if name == CAR_ON[0][0]:
                 typed, said = CAR_FAILS[0]
                 look_for(typed, car_row("SoundCloud", typed))
                 car_touch(car_row("SoundCloud", typed), said, car_all("SoundCloud"))
                 picture(f"car-seen-{name}-error")
-            if name == CAR_ON[0][0]:
                 home()
                 search_door()
                 house_page()
@@ -20282,8 +20254,8 @@ NEW_TOGETHER = {"newday": TOGETHER, "hours": "riunione domani dalle 9 alle 11", 
 NEW_LOOKS = (("light-on-a-dark-photo", "light", "night.png", 1.0, ("newday", "hours", "both", "english")), ("dark", "dark", None, 1.0, ("newday", "both")),
              ("light", "light", None, 1.0, ("newday",)), ("letters-200", "light", "night.png", 2.0, ("newday", "both")))
 # Words that are all of the name of what is found write no event (namedIn): the titles of those in the calendar have more. Four to
-# come, on the next four Saturdays, and two of the Saturdays before: «cena sabato» has the card of a new event, and under it the first
-# of them as a row as tall as the others (not a second card with the same large day), two rows, «Mostra altri» and the row of those over.
+# come, on the next four Saturdays, and two of the Saturdays before: «cena sabato» has the card of the first, two rows, «Mostra altri»
+# and the row of those over, and under them the card of a new event.
 SUPPERS = (("Cena sabato da Elena", 0), ("Cena sabato con Ada", 7), ("Cena sabato al mare", 14), ("Cena sabato dai nonni", 21),
            ("Cena sabato da Elena", -7), ("Cena sabato con Ada", -14))
 # How far from the top the card of a new event may end under the events found, with the keyboard, for it to stay under them (the
@@ -20354,15 +20326,6 @@ def group_order():
     if not found:
         raise Unseen("search/Groups.kt has no enum class Group")
     return [one.strip() for one in found[1].split(",") if one.strip()]
-
-
-def note_order(design):
-    """The order of the groups of the [design] where the words are a note more than a title, three of them or more or a new event
-    (withJot in search/Listen.kt): the row of a note (Jot) right under what the phone finds, after Files, over Listen, Watch,
-    Downloads, Web, Stores and FromWeb."""
-    rest = [one for one in design if one != "Jot"]
-    at = rest.index("Files") + 1
-    return rest[:at] + ["Jot"] + rest[at:]
 
 
 def new_events_many():
@@ -20462,9 +20425,9 @@ def pictures_down(name, most):
 
 
 def together_order():
-    """«dentista domani alle 15», from its recent search, has the new event, the note, the rows of the two music apps and the web, in
-    the order of the design (Group), with the note right under what the phone finds, over the music (note_order): four words and a
-    new event. Go on the keyboard sends the words to nobody: no music app is asked, no line is written, nothing opens. A touch on the row of the friend asks the friend alone, and its songs come under it; one on the note writes it once, asks
+    """«dentista domani alle 15», from its recent search, has the new event, the rows of the two music apps, the web and the note, in
+    the order of the design (Group). Go on the keyboard sends the words to nobody: no music app is asked, no line is written, nothing
+    opens. A touch on the row of the friend asks the friend alone, and its songs come under it; one on the note writes it once, asks
     no music app and opens nothing."""
     opens_empty("With two music apps, the notes and the calendar on")
     rows = [f"Cerca “{TOGETHER}” in\u00a0{PLAYER_NAME}", f"Cerca “{TOGETHER}” in\u00a0{STRANGER_NAME}"]
@@ -20484,11 +20447,11 @@ def together_order():
     begin_to_scroll(field_of(TOGETHER))
     if not wait(note, within=20):
         raise Wrong(f"{TOGETHER} has no row of the note, as {note!r}. On the screen: {words()}")
-    order, design = groups_down(), note_order(group_order())
+    order, design = groups_down(), group_order()
     places = [design.index(one) for one in order]
     if places != sorted(places) or not {"Listen", "Plan", "Web", "Jot"} <= set(order):
-        raise Wrong(f"from the top the results of {TOGETHER} are {order}: with a new event the design has the groups in the order {design}, "
-                    f"the note over the music, and these words reach the music apps (Listen), a new event (Plan), the web and a note (Jot)")
+        raise Wrong(f"from the top the results of {TOGETHER} are {order}: the design has the groups in the order {design}, and these "
+                    f"words reach the music apps (Listen), a new event (Plan), the web and a note (Jot)")
     # From the top again: the same words, from the recent search.
     go(on(CLEAR), FIELD)
     from_recent(TOGETHER)
@@ -20521,8 +20484,7 @@ def together_kept():
     again (Left, Opened)."""
     opens_empty("With two music apps, the notes and the calendar on")
     from_recent(TOGETHER_FOUND)
-    field = field_of(TOGETHER_FOUND)
-    begin_to_scroll(field)
+    begin_to_scroll(field_of(TOGETHER_FOUND))
     over, opened, row = past_row(4), past_row(4, open=True), f"Cerca “{TOGETHER_FOUND}” in\u00a0{STRANGER_NAME}"
     if not wait(over, within=20):
         raise Wrong(f"«{TOGETHER_FOUND}» has not the row of the four events over. On the screen: {words()}")
@@ -20550,8 +20512,7 @@ def together_kept():
     go(on("Cerca"), CLEAR, fault=Wrong)
     if not find(TOGETHER_FOUND):
         raise Wrong(f"the search closed with Back did not come back with its words. On the screen: {words()}")
-    # Where the field is at rest: this look may have caught it on its way up from the button.
-    begin_to_scroll(field)
+    begin_to_scroll(field_of(TOGETHER_FOUND))
     for _ in range(4):
         if find(MORE_SONGS[0]):
             break
@@ -20631,9 +20592,8 @@ def together_page(looks):
 
 
 def together_new_high():
-    """«cena sabato», from its recent search, with the keyboard: the events found are three rows, the first of them a row as the others
-    and not a card (the card of a new event is over it), «Mostra altri» and the row of those over, and the card of a new event is
-    where the order of the groups has it. Where it ends, from the top: under
+    """«cena sabato», from its recent search, with the keyboard: the events found are the card of the first, two rows, «Mostra altri»
+    and the row of those over, and the card of a new event is where the order of the groups has it. Where it ends, from the top: under
     the events it may end at PLAN_HIGH dp at the most; over them, as Group has it now, it is right over the events. Under the light
     look, which together-new-themes has not for these words."""
     adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
@@ -21041,7 +21001,7 @@ STEPS = [
     ("car-songs", "a touch on the row of a service asks myCar once: three songs and «Mostra altri» come under the row with the covers that myCar gives, nothing over them moves, and «Tutti i risultati» is last; a cover not at its door is not asked for", car_songs),
     ("car-open", "a touch on a song opens its address in the app of its service, by name, where that is on the phone, else as the phone opens it; so do «Tutti i risultati» and the row of Deezer, which opens its page at once; the words are among the recent searches", car_open),
     ("car-back", "a search closed after a service found its songs comes back with them under the row, and myCar is not asked again", car_back),
-    ("car-page", "the page of the search has the switch of myCar first among the music and video apps, on, with what it brings, and «Risponde con myCar; accesa, ascolti anche subito» under the friend, off for the search; off, myCar is told so, the switch says under what it brings what the card says over its yes, also aloud, and the next search has no row of its services; on, they are back, and it says that no more", car_page),
+    ("car-page", "the page of the search has the switch of myCar first among the music and video apps, on, with what it brings, and «Risponde qui, con myCar» under the friend; off, myCar is told so, the switch says under what it brings what the card says over its yes, also aloud, and the next search has no row of its services; on, they are back, and it says that no more", car_page),
     ("car-page-seen", "pictures of the page with the switch of myCar on and off, light over a dark photo and so with letters twice as large", car_page_seen),
     # The last one: it is about all that was typed and found before it.
     ("car-quiet", "nothing that was typed for myCar, nor what it found, is in what myGlass wrote in the log, nor in its files, but the words among the recent searches; of myCar only its services are kept, in no_backup", car_quiet),
@@ -21142,7 +21102,7 @@ STEPS = [
     group("events-past-more", OPENED, A_MAP, PAST_EVENTS),
     ("events-past-talkback", "who has the screen read hears the row of those over as a button with their number, which opens, and then closes; a card over begins with Passato and how long ago", events_past_talkback),
     ("events-past-far", "with 6,400 events in eight years those over up to five years back are read beside the year, the row has as many as ended in five years, also where they come after the year, and it opens", events_past_far),
-    ("events-beyond", "with hundreds of events open for the same words, Mostra altri says how many more it shows, up to sixty, and once they are all there the group says how many more are in the calendar, over the row of those over; pictures of both", events_beyond),
+    ("events-beyond", "with hundreds of events open for the same words, Mostra altri says how many it shows, and once they are all there the group says how many more are in the calendar, over the row of those over; pictures of both", events_beyond),
     ("events-past-more-quiet", "nor is anything of them there after thousands of them", events_quiet),
     group("events-past-seen", OPENED, PAST_EVENTS),
     ("events-past-themes", "pictures of what is over: the row closed and open with years apart, the card of one over, one every week, one of yesterday; light over a dark photo, dark, on white panels, and with letters twice as large", events_past_themes),

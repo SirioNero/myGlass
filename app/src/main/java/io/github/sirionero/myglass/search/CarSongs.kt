@@ -50,28 +50,6 @@ internal fun CarKept.services(): List<CarService> = services.map { CarService(it
 /** The apps of the phone, by package, that a service of myCar answers for with what it finds, as it was [kept]: the page says so of them. */
 internal fun carAnswers(kept: CarKept): Set<String> = kept.services.filter { it.answers }.mapNotNullTo(HashSet()) { it.app }
 
-/** What the page says under an app that a service of myCar answers for. */
-internal enum class CarLine {
-    /** That it answers here, through myCar. */
-    Answers,
-
-    /** That it answers through myCar, and that turned on it also plays at once what it finds. */
-    PlaysOnceOn,
-
-    /** That it answers through myCar, and plays at once what it finds. */
-    Plays,
-}
-
-/**
- * For an app that [plays] at once what it finds for some words, by its own switch [on]: the row of its service has the button that
- * plays at once only while the app is on for the search ([carRows]). One that doesn't play at once only answers.
- */
-internal fun carLine(plays: Boolean, on: Boolean): CarLine = when {
-    !plays -> CarLine.Answers
-    on -> CarLine.Plays
-    else -> CarLine.PlaysOnceOn
-}
-
 /**
  * Whether the first letter of a search asks myCar what it has now: only where it was ready for myGlass the last time it was asked
  * ([listed]), as one that has said no yet is woken by nothing of the search, and that was longer ago than [CAR_FRESH], or not in this

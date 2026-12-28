@@ -123,19 +123,6 @@ internal enum class CarState { Ask, Ready, Off }
  */
 internal data class CarService(val id: String, val name: String, val video: Boolean, val icon: String?, val answers: Boolean = false, val app: String? = null)
 
-/** What a service of myCar has beside its name in the card "Found myCar". */
-internal enum class ServiceMark { App, Door, Letter }
-
-/**
- * The icon of its app, where the phone has it ([own]), as the rows of the search have: the door is not asked for one then. Else the
- * one the door gives, where it has given it ([door]); else its first letter.
- */
-internal fun serviceMark(own: Boolean, door: Boolean): ServiceMark = when {
-    own -> ServiceMark.App
-    door -> ServiceMark.Door
-    else -> ServiceMark.Letter
-}
-
 /** The state that the door says with [word]; null for one that this myGlass doesn't know, which says nothing. */
 internal fun carState(word: String?): CarState? = when (word) {
     "ask" -> CarState.Ask

@@ -221,9 +221,8 @@
     uno in corso che è tutto di oggi con le sue ore, come le altre righe, «09:45 – 10:45» (di uno cominciato o che finisce un altro
     giorno no: sotto oggi direbbe quello che non è). Senza, nella stretta a caratteri normali «Fino a mercoledì 30» (145 dp, la
     colonna ne ha 138) lasciava vuota la riga accanto al titolo, e nel 2×2 «Altri 4 oggi» sotto si leggeva come la sua ora (corsa
-    52290619428, il direttore artistico). Coi caratteri al 200% le scritte della parte crescono meno (`nameScale`, come i nomi
-    delle app), e nella stretta ci stanno anche «Fino a mer 30» e «15:00 – 16:00» al posto di «Fino alle 16:00» (corsa
-    52315227164, `baikal-12-sizes-200-3`). Dove la forma lunga ci sta non cambia niente. Si misura come la prima, dal misuratore che tiene le misure fatte (`rememberTextMeasurer`), non a ogni
+    52290619428, il direttore artistico); al 200% «Fino a mer 30» non ci sta, e lì resta vuota. Dove la forma lunga ci sta non
+    cambia niente. Si misura come la prima, dal misuratore che tiene le misure fatte (`rememberTextMeasurer`), non a ogni
     fotogramma. TalkBack dice sempre la forma intera (`agendaSpoken`). Dare all'ora due righe, con meno impegni,
     vorrebbe righe alte quanto il loro testo: misure che `AgendaLayout` non ha, e che dovrebbero avere uguali anche il dito
     (`Hands`) e TalkBack.
