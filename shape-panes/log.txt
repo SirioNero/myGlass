@@ -1,0 +1,543 @@
+12-28 13:58:34.369   926   976 W HWUI    : Unknown dataspace 0
+12-28 13:58:34.910  1117  1117 W HWUI    : Unknown dataspace 0
+12-28 13:58:35.054  1117  1144 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 13:58:38.084   926  1067 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 13:58:38.437   926  1067 D HWUI    : profile bars disabled
+12-28 13:58:38.437   926  1067 D HWUI    : ambientRatio = 1.50
+12-28 13:58:39.414  1348  1495 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 13:58:40.682  1348  1348 W HWUI    : Unknown dataspace 0
+12-28 13:58:40.903  1779  1779 W HWUI    : Unknown dataspace 0
+12-28 13:58:41.685   926  1897 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 13:59:01.559   556  1074 I RoleControllerServiceImpl: Package is already a role holder, package: io.github.sirionero.myglass, role: android.app.role.HOME
+12-28 13:59:10.726   556   631 I wm_create_activity: [0,181072599,8,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,278921216]
+12-28 13:59:10.730   556   875 I AppWidgetServiceImpl: Updating package stopped masked state for uid 10148 package io.github.sirionero.myglass isStopped false
+12-28 13:59:10.737   926   976 V WindowManagerShell: Transition requested (#8): android.os.BinderProxy@31ef751 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10a00000 cmp=io.github.sirionero.myglass/.MainActivity } baseActivity=ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity} topActivity=ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity} origActivity=null realActivity=ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity} numActivities=1 lastActiveTime=54778 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@d302bb6} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{f9840b7 io.github.sirionero.myglass.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 8 }
+12-28 13:59:10.742   556   631 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=io.github.sirionero.myglass/.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-28 13:59:10.820  2455  2455 I rionero.myglass: Using CollectorTypeCMC GC.
+12-28 13:59:10.821  2455  2455 W rionero.myglass: Unexpected CPU variant for x86: x86_64.
+12-28 13:59:10.821  2455  2455 W rionero.myglass: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-28 13:59:10.826   556   593 I am_proc_start: [0,2455,10148,io.github.sirionero.myglass,top-activity,{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}]
+12-28 13:59:10.826  2455  2455 E rionero.myglass: Not starting debugger since process cannot load the jdwp agent.
+12-28 13:59:10.828   556   593 I ActivityManager: Start proc 2455:io.github.sirionero.myglass/u0a148 for top-activity {io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 13:59:10.868   556  1684 I am_proc_bound: [0,2455,io.github.sirionero.myglass]
+12-28 13:59:10.930   556  1684 I wm_restart_activity: [0,181072599,8,io.github.sirionero.myglass/.MainActivity]
+12-28 13:59:10.931   556  1684 I wm_set_resumed_activity: [0,io.github.sirionero.myglass/.MainActivity,realStartActivityLocked - onActivityStateChanged]
+12-28 13:59:10.958   556   580 V WindowManager: Sent Transition (#8) createdAt=12-28 13:59:10.724 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10a00000 cmp=io.github.sirionero.myglass/.MainActivity } baseActivity=ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity} topActivity=ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity} origActivity=null realActivity=ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity} numActivities=1 lastActiveTime=54778 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{977ec1 Task{7b117c4 #8 type=standard I=io.github.sirionero.myglass/.MainActivity}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{365f666 io.github.sirionero.myglass.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 8 }
+12-28 13:59:10.958   556   580 V WindowManager:         {WCT{RemoteToken{977ec1 Task{7b117c4 #8 type=standard I=io.github.sirionero.myglass/.MainActivity}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0xece5fcb sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},
+12-28 13:59:11.051  2455  2455 I wm_on_create_called: [181072599,io.github.sirionero.myglass.MainActivity,performCreate,17]
+12-28 13:59:11.059  2455  2455 I wm_on_start_called: [181072599,io.github.sirionero.myglass.MainActivity,handleStartActivity,0]
+12-28 13:59:11.062  2455  2455 I wm_on_resume_called: [181072599,io.github.sirionero.myglass.MainActivity,RESUME_ACTIVITY,1]
+12-28 13:59:11.071  2455  2455 W HWUI    : Unknown dataspace 0
+12-28 13:59:11.088  2455  2455 I wm_on_top_resumed_gained_called: [181072599,io.github.sirionero.myglass.MainActivity,topStateChangedWhenResumed]
+12-28 13:59:11.179  2455  2475 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 13:59:13.427   556   580 I wm_activity_launch_time: [0,181072599,io.github.sirionero.myglass/.MainActivity,2683]
+12-28 13:59:13.427   556   580 I ActivityTaskManager: Displayed io.github.sirionero.myglass/.MainActivity for user 0: +2s683ms
+12-28 13:59:13.940  2455  2458 I rionero.myglass: Compiler allocated 4281KB to compile void mx0.m(pd3, md, bk0, java.lang.String, ft1, long, float, boolean, e53, vx0, fu0, y72, z42, ym0, uk2, boolean, tr0, po0, int, int, int)
+12-28 13:59:14.888  2455  2459 I rionero.myglass: Background concurrent mark compact GC freed 46MB AllocSpace bytes, 186(9292KB) LOS objects, 42% free, 32MB/56MB, paused 340us,9.494ms total 314.339ms
+12-28 13:59:15.007  2455  2459 I rionero.myglass: Background concurrent mark compact GC freed 55MB AllocSpace bytes, 57(5732KB) LOS objects, 49% free, 15MB/31MB, paused 669us,5.336ms total 80.970ms
+12-28 13:59:16.208  2455  2458 W rionero.myglass: Missing inline cache for java.lang.Object v30.k(java.lang.Object, ex)
+12-28 13:59:16.209  2455  2458 W rionero.myglass: Missing inline cache for java.lang.Object v30.k(java.lang.Object, ex)
+12-28 13:59:16.217  2455  2458 W rionero.myglass: Missing inline cache for java.lang.Object y.o(java.lang.Object)
+12-28 13:59:17.247  2455  2458 I rionero.myglass: Compiler allocated 6013KB to compile java.lang.Object ek.g(java.lang.Object, java.lang.Object, java.lang.Object)
+12-28 13:59:17.870  2455  2458 W rionero.myglass: Missing inline cache for java.lang.Object fl.f(java.lang.Object)
+12-28 13:59:18.034  2455  2458 W rionero.myglass: Missing inline cache for java.lang.Object pi.o(java.lang.Object)
+12-28 13:59:18.034  2455  2458 W rionero.myglass: Missing inline cache for java.lang.Object pi.o(java.lang.Object)
+12-28 13:59:19.548  2455  2458 W rionero.myglass: Missing inline cache for java.lang.Object e.a()
+12-28 13:59:19.548  2455  2458 W rionero.myglass: Missing inline cache for java.lang.Object e.a()
+12-28 13:59:21.749   556   581 I wm_create_activity: [0,34586712,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-28 13:59:21.749   556   581 I wm_pause_activity: [0,181072599,io.github.sirionero.myglass/.MainActivity,userLeaving=true,pauseBackTasks]
+12-28 13:59:21.750   556   581 I wm_add_to_stopping: [0,181072599,io.github.sirionero.myglass/.MainActivity,makeInvisible]
+12-28 13:59:21.750   556   581 I wm_restart_activity: [0,34586712,9,io.github.sirionero.myglass/.MainActivity]
+12-28 13:59:21.751   556   581 I wm_set_resumed_activity: [0,io.github.sirionero.myglass/.MainActivity,realStartActivityLocked - onActivityStateChanged]
+12-28 13:59:21.751  2455  2455 I wm_on_top_resumed_lost_called: [181072599,io.github.sirionero.myglass.MainActivity,topStateChangedWhenResumed]
+12-28 13:59:21.752   926   976 V WindowManagerShell: Transition requested (#9): android.os.BinderProxy@fa5b7ab TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10800100 cmp=io.github.sirionero.myglass/.MainActivity } baseActivity=ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity} topActivity=ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity} origActivity=null realActivity=ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity} numActivities=1 lastActiveTime=65794 supportsMultiWindow=false resizeMode=0 isResizeable=false minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@c77e08} topActivityType=2 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{f8749a1 io.github.sirionero.myglass.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 9 }
+12-28 13:59:21.752   556   581 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-28 13:59:21.754  2455  2455 I wm_on_paused_called: [181072599,io.github.sirionero.myglass.MainActivity,performPause,0]
+12-28 13:59:21.757  2455  2455 I wm_on_create_called: [34586712,io.github.sirionero.myglass.MainActivity,performCreate,2]
+12-28 13:59:21.758  2455  2455 I wm_on_start_called: [34586712,io.github.sirionero.myglass.MainActivity,handleStartActivity,0]
+12-28 13:59:21.759  2455  2455 I wm_on_resume_called: [34586712,io.github.sirionero.myglass.MainActivity,RESUME_ACTIVITY,0]
+12-28 13:59:21.774  2455  2455 I wm_on_top_resumed_gained_called: [34586712,io.github.sirionero.myglass.MainActivity,topStateChangedWhenResumed]
+12-28 13:59:21.842   556  1770 I wm_finish_activity: [0,181072599,8,io.github.sirionero.myglass/.MainActivity,recent-task-trimmed]
+12-28 13:59:21.893   556   580 I wm_activity_launch_time: [0,34586712,io.github.sirionero.myglass/.MainActivity,112]
+12-28 13:59:21.893   556   580 I ActivityTaskManager: Displayed io.github.sirionero.myglass/.MainActivity for user 0: +112ms
+12-28 13:59:22.037   556   580 V WindowManager: Sent Transition (#9) createdAt=12-28 13:59:21.746 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10800100 cmp=io.github.sirionero.myglass/.MainActivity } baseActivity=ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity} topActivity=ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity} origActivity=null realActivity=ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity} numActivities=1 lastActiveTime=65794 supportsMultiWindow=false resizeMode=0 isResizeable=false minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{a9fef88 Task{95fe5b1 #9 type=home I=io.github.sirionero.myglass/.MainActivity}}} topActivityType=2 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{c449d21 io.github.sirionero.myglass.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 9 }
+12-28 13:59:22.038   556   580 V WindowManager:         {WCT{RemoteToken{977ec1 Task{7b117c4 #8 type=standard I=io.github.sirionero.myglass/.MainActivity}}} m=TO_BACK f=NONE leash=Surface(name=Task=8)/@0xece5fcb sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1}
+12-28 13:59:22.079   556   583 I wm_destroy_activity: [0,181072599,8,io.github.sirionero.myglass/.MainActivity,finish-imm:idle]
+12-28 13:59:22.303  2455  2455 I wm_on_stop_called: [181072599,io.github.sirionero.myglass.MainActivity,LIFECYCLER_STOP_ACTIVITY,7]
+12-28 13:59:22.306   556  2581 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 13:59:22.307  2455  2455 I wm_on_destroy_called: [181072599,io.github.sirionero.myglass.MainActivity,performDestroy,1]
+12-28 13:59:22.313   556  1041 I wm_task_removed: [8,8,0,removeChild, last child = ActivityRecord{acaf2d7 u0 io.github.sirionero.myglass/.MainActivity t-1 f}} in Task{7b117c4 #8 type=standard I=io.github.sirionero.myglass/.MainActivity}]
+12-28 13:59:25.368   556   581 I wm_new_intent: [0,34586712,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-28 13:59:25.369   556   581 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 13:59:25.369  2455  2455 I wm_on_top_resumed_lost_called: [34586712,io.github.sirionero.myglass.MainActivity,pausing]
+12-28 13:59:25.370   926   976 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 13:59:25.370  2455  2455 I wm_on_paused_called: [34586712,io.github.sirionero.myglass.MainActivity,performPause,0]
+12-28 13:59:25.371  2455  2455 I wm_on_resume_called: [34586712,io.github.sirionero.myglass.MainActivity,LIFECYCLER_RESUME_ACTIVITY,0]
+12-28 13:59:25.372  2455  2455 I wm_on_top_resumed_gained_called: [34586712,io.github.sirionero.myglass.MainActivity,topWhenResuming]
+12-28 13:59:27.457   556  1195 I WindowManager: WIN DEATH: Window{588b66e u0 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 13:59:27.458   556  1770 I ActivityManager: Process io.github.sirionero.myglass (pid 2455) has died: fg  TOP 
+12-28 13:59:27.458   556  1770 I am_proc_died: [0,2455,io.github.sirionero.myglass,0,2]
+12-28 13:59:27.484   556   593 I am_proc_start: [0,2627,10148,io.github.sirionero.myglass,top-activity,{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}]
+12-28 13:59:27.484   556   593 I ActivityManager: Start proc 2627:io.github.sirionero.myglass/u0a148 for top-activity {io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 13:59:27.501   556   581 I wm_new_intent: [0,34586712,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-28 13:59:27.502   556   581 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 13:59:27.502   926   976 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 13:59:27.504  2627  2627 I rionero.myglass: Using CollectorTypeCMC GC.
+12-28 13:59:27.504  2627  2627 W rionero.myglass: Unexpected CPU variant for x86: x86_64.
+12-28 13:59:27.504  2627  2627 W rionero.myglass: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-28 13:59:27.505  2627  2627 E rionero.myglass: Not starting debugger since process cannot load the jdwp agent.
+12-28 13:59:27.514   556  1770 I am_proc_bound: [0,2627,io.github.sirionero.myglass]
+12-28 13:59:27.536   556  1768 I wm_restart_activity: [0,34586712,9,io.github.sirionero.myglass/.MainActivity]
+12-28 13:59:27.536   556  1768 I wm_set_resumed_activity: [0,io.github.sirionero.myglass/.MainActivity,realStartActivityLocked - onActivityStateChanged]
+12-28 13:59:27.548  2627  2627 I wm_on_create_called: [34586712,io.github.sirionero.myglass.MainActivity,performCreate,5]
+12-28 13:59:27.549  2627  2627 I wm_on_start_called: [34586712,io.github.sirionero.myglass.MainActivity,handleStartActivity,0]
+12-28 13:59:27.550  2627  2627 I wm_on_resume_called: [34586712,io.github.sirionero.myglass.MainActivity,RESUME_ACTIVITY,0]
+12-28 13:59:27.550   556   581 I wm_new_intent: [0,34586712,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-28 13:59:27.551   556   581 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 13:59:27.552   926   976 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 13:59:27.554  2627  2627 W HWUI    : Unknown dataspace 0
+12-28 13:59:27.557  2627  2627 I wm_on_top_resumed_gained_called: [34586712,io.github.sirionero.myglass.MainActivity,topStateChangedWhenResumed]
+12-28 13:59:27.587  2627  2655 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 13:59:27.680  2627  2627 I wm_on_top_resumed_lost_called: [34586712,io.github.sirionero.myglass.MainActivity,pausing]
+12-28 13:59:27.681  2627  2627 I wm_on_paused_called: [34586712,io.github.sirionero.myglass.MainActivity,performPause,0]
+12-28 13:59:27.681  2627  2627 I wm_on_resume_called: [34586712,io.github.sirionero.myglass.MainActivity,LIFECYCLER_RESUME_ACTIVITY,0]
+12-28 13:59:27.681  2627  2627 I wm_on_top_resumed_gained_called: [34586712,io.github.sirionero.myglass.MainActivity,topWhenResuming]
+12-28 13:59:27.871  2627  2634 I rionero.myglass: Compiler allocated 4288KB to compile void mx0.m(pd3, md, bk0, java.lang.String, ft1, long, float, boolean, e53, vx0, fu0, y72, z42, ym0, uk2, boolean, tr0, po0, int, int, int)
+12-28 13:59:33.373  2627  2634 W rionero.myglass: Missing inline cache for java.lang.Object v30.k(java.lang.Object, ex)
+12-28 13:59:33.376  2627  2634 W rionero.myglass: Missing inline cache for java.lang.Object v30.k(java.lang.Object, ex)
+12-28 13:59:33.390  2627  2634 W rionero.myglass: Missing inline cache for java.lang.Object y.o(java.lang.Object)
+12-28 13:59:33.752  2627  2634 I rionero.myglass: Compiler allocated 6014KB to compile java.lang.Object ek.g(java.lang.Object, java.lang.Object, java.lang.Object)
+12-28 13:59:33.902  2627  2634 W rionero.myglass: Missing inline cache for java.lang.Object e.a()
+12-28 13:59:33.902  2627  2634 W rionero.myglass: Missing inline cache for java.lang.Object e.a()
+12-28 13:59:33.973  2627  2634 W rionero.myglass: Missing inline cache for java.lang.Object fl.f(java.lang.Object)
+12-28 13:59:55.886   556  1772 I ActivityManager: Process io.github.sirionero.myglass (pid 2627) has died: fg  TOP 
+12-28 13:59:55.886   556  1772 I am_proc_died: [0,2627,io.github.sirionero.myglass,0,2]
+12-28 13:59:55.889   556  1765 I WindowManager: WIN DEATH: Window{bac7853 u0 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 13:59:55.914   556   593 I am_proc_start: [0,2994,10148,io.github.sirionero.myglass,top-activity,{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}]
+12-28 13:59:55.915   556   593 I ActivityManager: Start proc 2994:io.github.sirionero.myglass/u0a148 for top-activity {io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 13:59:55.934   556   581 I wm_new_intent: [0,34586712,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-28 13:59:55.935  2994  2994 I rionero.myglass: Using CollectorTypeCMC GC.
+12-28 13:59:55.935   926   976 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 13:59:55.936  2994  2994 W rionero.myglass: Unexpected CPU variant for x86: x86_64.
+12-28 13:59:55.936  2994  2994 W rionero.myglass: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-28 13:59:55.938  2994  2994 E rionero.myglass: Not starting debugger since process cannot load the jdwp agent.
+12-28 13:59:55.939   556   581 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 13:59:55.954   556  1765 I am_proc_bound: [0,2994,io.github.sirionero.myglass]
+12-28 13:59:55.980   556  1765 I wm_restart_activity: [0,34586712,9,io.github.sirionero.myglass/.MainActivity]
+12-28 13:59:55.980   556  1765 I wm_set_resumed_activity: [0,io.github.sirionero.myglass/.MainActivity,realStartActivityLocked - onActivityStateChanged]
+12-28 13:59:55.999   556   581 I wm_new_intent: [0,34586712,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-28 13:59:56.000  2994  2994 I wm_on_create_called: [34586712,io.github.sirionero.myglass.MainActivity,performCreate,7]
+12-28 13:59:56.001  2994  2994 I wm_on_start_called: [34586712,io.github.sirionero.myglass.MainActivity,handleStartActivity,0]
+12-28 13:59:56.002   556   581 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 13:59:56.002  2994  2994 I wm_on_resume_called: [34586712,io.github.sirionero.myglass.MainActivity,RESUME_ACTIVITY,0]
+12-28 13:59:56.002   926   976 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 13:59:56.004  2994  2994 W HWUI    : Unknown dataspace 0
+12-28 13:59:56.007  2994  2994 I wm_on_top_resumed_gained_called: [34586712,io.github.sirionero.myglass.MainActivity,topStateChangedWhenResumed]
+12-28 13:59:56.007  2994  2994 I wm_on_top_resumed_lost_called: [34586712,io.github.sirionero.myglass.MainActivity,pausing]
+12-28 13:59:56.007  2994  2994 I wm_on_paused_called: [34586712,io.github.sirionero.myglass.MainActivity,performPause,0]
+12-28 13:59:56.007  2994  2994 I wm_on_resume_called: [34586712,io.github.sirionero.myglass.MainActivity,LIFECYCLER_RESUME_ACTIVITY,0]
+12-28 13:59:56.007  2994  2994 I wm_on_top_resumed_gained_called: [34586712,io.github.sirionero.myglass.MainActivity,topWhenResuming]
+12-28 13:59:56.052   556   584 W ActivityTaskManager: Unable to send transaction to client proc io.github.sirionero.myglass: no app thread
+12-28 13:59:56.089  2994  3020 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 13:59:57.361  2994  2998 I rionero.myglass: Compiler allocated 4285KB to compile void mx0.m(pd3, md, bk0, java.lang.String, ft1, long, float, boolean, e53, vx0, fu0, y72, z42, ym0, uk2, boolean, tr0, po0, int, int, int)
+12-28 14:00:01.203  2994  2998 W rionero.myglass: Missing inline cache for java.lang.Object v30.k(java.lang.Object, ex)
+12-28 14:00:01.203  2994  2998 W rionero.myglass: Missing inline cache for java.lang.Object v30.k(java.lang.Object, ex)
+12-28 14:00:01.210  2994  2998 W rionero.myglass: Missing inline cache for java.lang.Object y.o(java.lang.Object)
+12-28 14:00:01.544  2994  2998 I rionero.myglass: Compiler allocated 6014KB to compile java.lang.Object ek.g(java.lang.Object, java.lang.Object, java.lang.Object)
+12-28 14:00:01.680  2994  2998 W rionero.myglass: Missing inline cache for java.lang.Object e.a()
+12-28 14:00:01.681  2994  2998 W rionero.myglass: Missing inline cache for java.lang.Object e.a()
+12-28 14:00:01.746  2994  2998 W rionero.myglass: Missing inline cache for java.lang.Object fl.f(java.lang.Object)
+12-28 14:00:19.926   556  1765 I WindowManager: WIN DEATH: Window{9f3c8c u0 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:00:19.927   556  1772 I ActivityManager: Process io.github.sirionero.myglass (pid 2994) has died: fg  TOP 
+12-28 14:00:19.927   556  1772 I am_proc_died: [0,2994,io.github.sirionero.myglass,0,2]
+12-28 14:00:19.967   556   593 I am_proc_start: [0,3318,10148,io.github.sirionero.myglass,top-activity,{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}]
+12-28 14:00:19.967   556   593 I ActivityManager: Start proc 3318:io.github.sirionero.myglass/u0a148 for top-activity {io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:00:19.970   556   581 I wm_new_intent: [0,34586712,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-28 14:00:19.970   556   581 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 14:00:19.970   926   976 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:00:19.991  3318  3318 I rionero.myglass: Using CollectorTypeCMC GC.
+12-28 14:00:19.991  3318  3318 W rionero.myglass: Unexpected CPU variant for x86: x86_64.
+12-28 14:00:19.991  3318  3318 W rionero.myglass: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-28 14:00:19.992  3318  3318 E rionero.myglass: Not starting debugger since process cannot load the jdwp agent.
+12-28 14:00:20.026   556  1769 I am_proc_bound: [0,3318,io.github.sirionero.myglass]
+12-28 14:00:20.047   556  1765 I wm_restart_activity: [0,34586712,9,io.github.sirionero.myglass/.MainActivity]
+12-28 14:00:20.048   556  1765 I wm_set_resumed_activity: [0,io.github.sirionero.myglass/.MainActivity,realStartActivityLocked - onActivityStateChanged]
+12-28 14:00:20.058  3318  3318 I wm_on_create_called: [34586712,io.github.sirionero.myglass.MainActivity,performCreate,4]
+12-28 14:00:20.059  3318  3318 I wm_on_start_called: [34586712,io.github.sirionero.myglass.MainActivity,handleStartActivity,0]
+12-28 14:00:20.060  3318  3318 I wm_on_resume_called: [34586712,io.github.sirionero.myglass.MainActivity,RESUME_ACTIVITY,0]
+12-28 14:00:20.062  3318  3318 W HWUI    : Unknown dataspace 0
+12-28 14:00:20.065  3318  3318 I wm_on_top_resumed_gained_called: [34586712,io.github.sirionero.myglass.MainActivity,topStateChangedWhenResumed]
+12-28 14:00:20.105  3318  3340 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 14:00:20.629   556   581 I wm_new_intent: [0,34586712,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-28 14:00:20.631   926   976 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:00:20.631   556   581 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 14:00:21.449  3318  3323 I rionero.myglass: Compiler allocated 4285KB to compile void mx0.m(pd3, md, bk0, java.lang.String, ft1, long, float, boolean, e53, vx0, fu0, y72, z42, ym0, uk2, boolean, tr0, po0, int, int, int)
+12-28 14:00:21.465  3318  3318 I wm_on_top_resumed_lost_called: [34586712,io.github.sirionero.myglass.MainActivity,pausing]
+12-28 14:00:21.466  3318  3318 I wm_on_paused_called: [34586712,io.github.sirionero.myglass.MainActivity,performPause,0]
+12-28 14:00:21.467  3318  3318 I wm_on_resume_called: [34586712,io.github.sirionero.myglass.MainActivity,LIFECYCLER_RESUME_ACTIVITY,0]
+12-28 14:00:21.468  3318  3318 I wm_on_top_resumed_gained_called: [34586712,io.github.sirionero.myglass.MainActivity,topWhenResuming]
+12-28 14:00:27.337   556   581 I wm_new_intent: [0,34586712,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-28 14:00:27.338   556   581 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 14:00:27.338  3318  3318 I wm_on_top_resumed_lost_called: [34586712,io.github.sirionero.myglass.MainActivity,pausing]
+12-28 14:00:27.339   926   976 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:00:27.341  3318  3318 I wm_on_paused_called: [34586712,io.github.sirionero.myglass.MainActivity,performPause,0]
+12-28 14:00:27.342  3318  3318 I wm_on_resume_called: [34586712,io.github.sirionero.myglass.MainActivity,LIFECYCLER_RESUME_ACTIVITY,0]
+12-28 14:00:27.343  3318  3318 I wm_on_top_resumed_gained_called: [34586712,io.github.sirionero.myglass.MainActivity,topWhenResuming]
+12-28 14:00:27.367  3318  3323 W rionero.myglass: Missing inline cache for java.lang.Object v30.k(java.lang.Object, ex)
+12-28 14:00:27.367  3318  3323 W rionero.myglass: Missing inline cache for java.lang.Object v30.k(java.lang.Object, ex)
+12-28 14:00:27.401  3318  3323 W rionero.myglass: Missing inline cache for java.lang.Object y.o(java.lang.Object)
+12-28 14:00:29.439   556  1768 I WindowManager: WIN DEATH: Window{eb23f5d u0 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:00:29.440   556   630 I ActivityManager: Process io.github.sirionero.myglass (pid 3318) has died: fg  TOP 
+12-28 14:00:29.440   556   630 I am_proc_died: [0,3318,io.github.sirionero.myglass,0,2]
+12-28 14:00:29.458   556   593 I am_proc_start: [0,3450,10148,io.github.sirionero.myglass,top-activity,{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}]
+12-28 14:00:29.458   556   593 I ActivityManager: Start proc 3450:io.github.sirionero.myglass/u0a148 for top-activity {io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:00:29.471   556   581 I wm_new_intent: [0,34586712,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-28 14:00:29.474   556   581 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 14:00:29.476   926   976 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:00:29.495  3450  3450 I rionero.myglass: Using CollectorTypeCMC GC.
+12-28 14:00:29.496  3450  3450 W rionero.myglass: Unexpected CPU variant for x86: x86_64.
+12-28 14:00:29.496  3450  3450 W rionero.myglass: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-28 14:00:29.497  3450  3450 E rionero.myglass: Not starting debugger since process cannot load the jdwp agent.
+12-28 14:00:29.542   556  2990 I am_proc_bound: [0,3450,io.github.sirionero.myglass]
+12-28 14:00:29.566   556   630 I wm_restart_activity: [0,34586712,9,io.github.sirionero.myglass/.MainActivity]
+12-28 14:00:29.566   556   630 I wm_set_resumed_activity: [0,io.github.sirionero.myglass/.MainActivity,realStartActivityLocked - onActivityStateChanged]
+12-28 14:00:29.575  3450  3450 I wm_on_create_called: [34586712,io.github.sirionero.myglass.MainActivity,performCreate,3]
+12-28 14:00:29.575  3450  3450 I wm_on_start_called: [34586712,io.github.sirionero.myglass.MainActivity,handleStartActivity,0]
+12-28 14:00:29.576  3450  3450 I wm_on_resume_called: [34586712,io.github.sirionero.myglass.MainActivity,RESUME_ACTIVITY,0]
+12-28 14:00:29.578  3450  3450 W HWUI    : Unknown dataspace 0
+12-28 14:00:29.581  3450  3450 I wm_on_top_resumed_gained_called: [34586712,io.github.sirionero.myglass.MainActivity,topStateChangedWhenResumed]
+12-28 14:00:29.620  3450  3470 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 14:00:29.872  3450  3455 I rionero.myglass: Compiler allocated 4288KB to compile void mx0.m(pd3, md, bk0, java.lang.String, ft1, long, float, boolean, e53, vx0, fu0, y72, z42, ym0, uk2, boolean, tr0, po0, int, int, int)
+12-28 14:00:30.007   556   581 I wm_new_intent: [0,34586712,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-28 14:00:30.009   556   581 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 14:00:30.010   926   976 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:00:30.354  3450  3468 I rionero.myglass: Starting a blocking GC Alloc
+12-28 14:00:30.355  3450  3468 I rionero.myglass: Starting a blocking GC Alloc
+12-28 14:00:30.356  3450  3465 I rionero.myglass: Waiting for a blocking GC Alloc
+12-28 14:00:30.356  3450  3467 I rionero.myglass: Waiting for a blocking GC Alloc
+12-28 14:00:30.358  3450  3469 I rionero.myglass: Waiting for a blocking GC Alloc
+12-28 14:00:30.402  3450  3468 I rionero.myglass: Alloc concurrent mark compact GC freed 167MB AllocSpace bytes, 247(18MB) LOS objects, 49% free, 6658KB/13MB, paused 108us,3.829ms total 46.977ms
+12-28 14:00:30.402  3450  3465 I rionero.myglass: WaitForGcToComplete blocked Alloc on Alloc for 45.764ms
+12-28 14:00:30.402  3450  3465 I rionero.myglass: Starting a blocking GC Alloc
+12-28 14:00:30.405  3450  3467 I rionero.myglass: WaitForGcToComplete blocked Alloc on Alloc for 49.351ms
+12-28 14:00:30.406  3450  3467 I rionero.myglass: Starting a blocking GC Alloc
+12-28 14:00:30.424  3450  3456 I rionero.myglass: WaitForGcToComplete blocked Background on Alloc for 54.753ms
+12-28 14:00:30.425  3450  3469 I rionero.myglass: Waiting for a blocking GC Alloc
+12-28 14:00:30.595  3450  3456 I rionero.myglass: Background concurrent mark compact GC freed 79MB AllocSpace bytes, 58(5184KB) LOS objects, 49% free, 7566KB/14MB, paused 305us,4.871ms total 171.517ms
+12-28 14:00:30.596  3450  3469 I rionero.myglass: WaitForGcToComplete blocked Alloc on Background for 237.680ms
+12-28 14:00:30.596  3450  3469 I rionero.myglass: Starting a blocking GC Alloc
+12-28 14:00:30.641  3450  3456 I rionero.myglass: Background concurrent mark compact GC freed 10MB AllocSpace bytes, 30(3528KB) LOS objects, 49% free, 4649KB/9298KB, paused 75us,14.099ms total 36.439ms
+12-28 14:00:31.238  3450  3450 I wm_on_top_resumed_lost_called: [34586712,io.github.sirionero.myglass.MainActivity,pausing]
+12-28 14:00:31.240  3450  3450 I wm_on_paused_called: [34586712,io.github.sirionero.myglass.MainActivity,performPause,0]
+12-28 14:00:31.240  3450  3450 I wm_on_resume_called: [34586712,io.github.sirionero.myglass.MainActivity,LIFECYCLER_RESUME_ACTIVITY,0]
+12-28 14:00:31.243  3450  3450 I wm_on_top_resumed_gained_called: [34586712,io.github.sirionero.myglass.MainActivity,topWhenResuming]
+12-28 14:00:34.892  3450  3455 W rionero.myglass: Missing inline cache for java.lang.Object y.o(java.lang.Object)
+12-28 14:00:36.041  3450  3455 W rionero.myglass: Missing inline cache for java.lang.Object v30.k(java.lang.Object, ex)
+12-28 14:00:36.043  3450  3455 W rionero.myglass: Missing inline cache for java.lang.Object v30.k(java.lang.Object, ex)
+12-28 14:00:36.396  3450  3455 W rionero.myglass: Missing inline cache for java.lang.Object e.a()
+12-28 14:00:36.396  3450  3455 W rionero.myglass: Missing inline cache for java.lang.Object e.a()
+12-28 14:00:36.426  3450  3455 I rionero.myglass: Compiler allocated 6014KB to compile java.lang.Object ek.g(java.lang.Object, java.lang.Object, java.lang.Object)
+12-28 14:00:36.629  3450  3455 W rionero.myglass: Missing inline cache for java.lang.Object fl.f(java.lang.Object)
+12-28 14:00:40.849  3450  3456 I rionero.myglass: Background concurrent mark compact GC freed 40MB AllocSpace bytes, 76(4552KB) LOS objects, 49% free, 8946KB/17MB, paused 110us,19.634ms total 425.686ms
+12-28 14:00:40.927  3450  3455 W rionero.myglass: Missing inline cache for java.lang.Object pi.o(java.lang.Object)
+12-28 14:00:40.927  3450  3455 W rionero.myglass: Missing inline cache for java.lang.Object pi.o(java.lang.Object)
+12-28 14:01:02.140  3450  3504 I rionero.myglass: Explicit concurrent mark compact GC freed 4832KB AllocSpace bytes, 3(444KB) LOS objects, 49% free, 7938KB/15MB, paused 90us,1.518ms total 19.032ms
+12-28 14:01:09.614  3450  3456 I rionero.myglass: Background concurrent mark compact GC freed 12MB AllocSpace bytes, 4(108KB) LOS objects, 49% free, 6712KB/13MB, paused 307us,8.220ms total 166.809ms
+12-28 14:01:11.204   556   581 I wm_new_intent: [0,34586712,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-28 14:01:11.205   556   581 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 14:01:11.205   926   976 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:01:11.206  3450  3450 I wm_on_top_resumed_lost_called: [34586712,io.github.sirionero.myglass.MainActivity,pausing]
+12-28 14:01:11.207  3450  3450 I wm_on_paused_called: [34586712,io.github.sirionero.myglass.MainActivity,performPause,0]
+12-28 14:01:11.207  3450  3450 I wm_on_resume_called: [34586712,io.github.sirionero.myglass.MainActivity,LIFECYCLER_RESUME_ACTIVITY,1]
+12-28 14:01:11.209  3450  3450 I wm_on_top_resumed_gained_called: [34586712,io.github.sirionero.myglass.MainActivity,topWhenResuming]
+12-28 14:01:17.000  3450  3468 I rionero.myglass: Explicit concurrent mark compact GC freed 2164KB AllocSpace bytes, 0(0B) LOS objects, 49% free, 6800KB/13MB, paused 95us,2.110ms total 27.723ms
+12-28 14:01:18.272   556   581 I wm_new_intent: [0,34586712,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-28 14:01:18.273   556   581 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 14:01:18.273  3450  3450 I wm_on_top_resumed_lost_called: [34586712,io.github.sirionero.myglass.MainActivity,pausing]
+12-28 14:01:18.273   926   976 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:01:18.274  3450  3450 I wm_on_paused_called: [34586712,io.github.sirionero.myglass.MainActivity,performPause,0]
+12-28 14:01:18.274  3450  3450 I wm_on_resume_called: [34586712,io.github.sirionero.myglass.MainActivity,LIFECYCLER_RESUME_ACTIVITY,0]
+12-28 14:01:18.276  3450  3450 I wm_on_top_resumed_gained_called: [34586712,io.github.sirionero.myglass.MainActivity,topWhenResuming]
+12-28 14:01:20.540   556   581 I wm_new_intent: [0,34586712,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-28 14:01:20.540  3450  3450 I wm_on_top_resumed_lost_called: [34586712,io.github.sirionero.myglass.MainActivity,pausing]
+12-28 14:01:20.540   556   581 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 14:01:20.542   926   976 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:01:20.542  3450  3450 I wm_on_paused_called: [34586712,io.github.sirionero.myglass.MainActivity,performPause,0]
+12-28 14:01:20.542  3450  3450 I wm_on_resume_called: [34586712,io.github.sirionero.myglass.MainActivity,LIFECYCLER_RESUME_ACTIVITY,0]
+12-28 14:01:20.543  3450  3450 I wm_on_top_resumed_gained_called: [34586712,io.github.sirionero.myglass.MainActivity,topWhenResuming]
+12-28 14:01:27.497  3450  3456 I rionero.myglass: Background concurrent mark compact GC freed 5772KB AllocSpace bytes, 1(24KB) LOS objects, 49% free, 9068KB/17MB, paused 2.026ms,2.976ms total 188.134ms
+12-28 14:01:47.757  3450  3701 I rionero.myglass: Explicit concurrent mark compact GC freed 3592KB AllocSpace bytes, 0(0B) LOS objects, 49% free, 8272KB/16MB, paused 108us,2.691ms total 35.110ms
+12-28 14:02:02.743  3450  3701 I rionero.myglass: Explicit concurrent mark compact GC freed 3444KB AllocSpace bytes, 1(44KB) LOS objects, 49% free, 6804KB/13MB, paused 111us,3.161ms total 36.986ms
+12-28 14:02:24.483   556   581 I wm_new_intent: [0,34586712,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-28 14:02:24.484   556   581 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 14:02:24.484   926   976 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:02:24.485  3450  3450 I wm_on_top_resumed_lost_called: [34586712,io.github.sirionero.myglass.MainActivity,pausing]
+12-28 14:02:24.486  3450  3450 I wm_on_paused_called: [34586712,io.github.sirionero.myglass.MainActivity,performPause,0]
+12-28 14:02:24.486  3450  3450 I wm_on_resume_called: [34586712,io.github.sirionero.myglass.MainActivity,LIFECYCLER_RESUME_ACTIVITY,0]
+12-28 14:02:24.492  3450  3450 I wm_on_top_resumed_gained_called: [34586712,io.github.sirionero.myglass.MainActivity,topWhenResuming]
+12-28 14:02:26.688   556   645 I ActivityManager: Process io.github.sirionero.myglass (pid 3450) has died: fg  TOP 
+12-28 14:02:26.688   556   645 I am_proc_died: [0,3450,io.github.sirionero.myglass,0,2]
+12-28 14:02:26.689   556   630 I WindowManager: WIN DEATH: Window{46dac1 u0 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:02:26.709   556   593 I am_proc_start: [0,4226,10148,io.github.sirionero.myglass,top-activity,{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}]
+12-28 14:02:26.709   556   593 I ActivityManager: Start proc 4226:io.github.sirionero.myglass/u0a148 for top-activity {io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:02:26.724   556   581 I wm_new_intent: [0,34586712,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-28 14:02:26.724   556   581 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 14:02:26.728   926   976 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:02:26.736  4226  4226 I rionero.myglass: Using CollectorTypeCMC GC.
+12-28 14:02:26.737  4226  4226 W rionero.myglass: Unexpected CPU variant for x86: x86_64.
+12-28 14:02:26.737  4226  4226 W rionero.myglass: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-28 14:02:26.738  4226  4226 E rionero.myglass: Not starting debugger since process cannot load the jdwp agent.
+12-28 14:02:26.758   556  2990 I am_proc_bound: [0,4226,io.github.sirionero.myglass]
+12-28 14:02:26.780   556   631 I wm_restart_activity: [0,34586712,9,io.github.sirionero.myglass/.MainActivity]
+12-28 14:02:26.781   556   631 I wm_set_resumed_activity: [0,io.github.sirionero.myglass/.MainActivity,realStartActivityLocked - onActivityStateChanged]
+12-28 14:02:26.786   556   581 I wm_new_intent: [0,34586712,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-28 14:02:26.788   556   581 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 14:02:26.788   926   976 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:02:26.803  4226  4226 I wm_on_create_called: [34586712,io.github.sirionero.myglass.MainActivity,performCreate,9]
+12-28 14:02:26.804  4226  4226 I wm_on_start_called: [34586712,io.github.sirionero.myglass.MainActivity,handleStartActivity,0]
+12-28 14:02:26.804  4226  4226 I wm_on_resume_called: [34586712,io.github.sirionero.myglass.MainActivity,RESUME_ACTIVITY,0]
+12-28 14:02:26.806  4226  4226 W HWUI    : Unknown dataspace 0
+12-28 14:02:26.808  4226  4226 I wm_on_top_resumed_gained_called: [34586712,io.github.sirionero.myglass.MainActivity,topStateChangedWhenResumed]
+12-28 14:02:26.808  4226  4226 I wm_on_top_resumed_lost_called: [34586712,io.github.sirionero.myglass.MainActivity,pausing]
+12-28 14:02:26.808  4226  4226 I wm_on_paused_called: [34586712,io.github.sirionero.myglass.MainActivity,performPause,0]
+12-28 14:02:26.808  4226  4226 I wm_on_resume_called: [34586712,io.github.sirionero.myglass.MainActivity,LIFECYCLER_RESUME_ACTIVITY,0]
+12-28 14:02:26.808  4226  4226 I wm_on_top_resumed_gained_called: [34586712,io.github.sirionero.myglass.MainActivity,topWhenResuming]
+12-28 14:02:26.839  4226  4254 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 14:02:27.143  4226  4231 I rionero.myglass: Compiler allocated 4288KB to compile void mx0.m(pd3, md, bk0, java.lang.String, ft1, long, float, boolean, e53, vx0, fu0, y72, z42, ym0, uk2, boolean, tr0, po0, int, int, int)
+12-28 14:02:27.803  4226  4247 I rionero.myglass: Starting a blocking GC Alloc
+12-28 14:02:27.804  4226  4253 I rionero.myglass: Starting a blocking GC Alloc
+12-28 14:02:27.804  4226  4247 I rionero.myglass: Starting a blocking GC Alloc
+12-28 14:02:27.804  4226  4252 I rionero.myglass: Waiting for a blocking GC Alloc
+12-28 14:02:27.804  4226  4253 I rionero.myglass: Waiting for a blocking GC Alloc
+12-28 14:02:27.807  4226  4246 I rionero.myglass: Waiting for a blocking GC Alloc
+12-28 14:02:27.860  4226  4247 I rionero.myglass: Alloc concurrent mark compact GC freed 167MB AllocSpace bytes, 280(17MB) LOS objects, 49% free, 7170KB/14MB, paused 132us,2.524ms total 55.964ms
+12-28 14:02:27.868  4226  4252 I rionero.myglass: WaitForGcToComplete blocked Alloc on Alloc for 63.979ms
+12-28 14:02:27.868  4226  4252 I rionero.myglass: Starting a blocking GC Alloc
+12-28 14:02:27.868  4226  4232 I rionero.myglass: WaitForGcToComplete blocked Background on Alloc for 63.955ms
+12-28 14:02:27.868  4226  4253 I rionero.myglass: WaitForGcToComplete blocked Alloc on Alloc for 64.039ms
+12-28 14:02:27.868  4226  4253 I rionero.myglass: Starting a blocking GC Alloc
+12-28 14:02:27.868  4226  4253 I rionero.myglass: Forcing collection of SoftReferences for 16B allocation
+12-28 14:02:27.868  4226  4253 I rionero.myglass: Starting a blocking GC Alloc
+12-28 14:02:27.868  4226  4246 I rionero.myglass: Waiting for a blocking GC Alloc
+12-28 14:02:27.926  4226  4253 I rionero.myglass: Alloc concurrent mark compact GC freed 13MB AllocSpace bytes, 3(216KB) LOS objects, 49% free, 8822KB/17MB, paused 3.401ms,3.779ms total 58.548ms
+12-28 14:02:27.929  4226  4246 I rionero.myglass: WaitForGcToComplete blocked Alloc on Alloc for 122.398ms
+12-28 14:02:27.929  4226  4246 I rionero.myglass: Starting a blocking GC Alloc
+12-28 14:02:27.933  4226  4232 I rionero.myglass: WaitForGcToComplete blocked Background on Alloc for 51.527ms
+12-28 14:02:28.043  4226  4232 I rionero.myglass: Background concurrent mark compact GC freed 41MB AllocSpace bytes, 53(3996KB) LOS objects, 49% free, 6301KB/12MB, paused 82us,27.129ms total 107.152ms
+12-28 14:02:32.028  4226  4231 W rionero.myglass: Missing inline cache for java.lang.Object y.o(java.lang.Object)
+12-28 14:02:32.138  4226  4231 W rionero.myglass: Missing inline cache for java.lang.Object v30.k(java.lang.Object, ex)
+12-28 14:02:32.138  4226  4231 W rionero.myglass: Missing inline cache for java.lang.Object v30.k(java.lang.Object, ex)
+12-28 14:02:34.273  4226  4231 W rionero.myglass: Missing inline cache for java.lang.Object e.a()
+12-28 14:02:34.273  4226  4231 W rionero.myglass: Missing inline cache for java.lang.Object e.a()
+12-28 14:02:34.291  4226  4231 I rionero.myglass: Compiler allocated 6014KB to compile java.lang.Object ek.g(java.lang.Object, java.lang.Object, java.lang.Object)
+12-28 14:02:34.448  4226  4231 W rionero.myglass: Missing inline cache for java.lang.Object fl.f(java.lang.Object)
+12-28 14:02:38.996  4226  4232 I rionero.myglass: Background concurrent mark compact GC freed 41MB AllocSpace bytes, 67(3604KB) LOS objects, 49% free, 10154KB/19MB, paused 250us,80.842ms total 337.041ms
+12-28 14:02:39.101  4226  4231 W rionero.myglass: Missing inline cache for java.lang.Object pi.o(java.lang.Object)
+12-28 14:02:39.102  4226  4231 W rionero.myglass: Missing inline cache for java.lang.Object pi.o(java.lang.Object)
+12-28 14:03:00.353  4226  4248 I rionero.myglass: Explicit concurrent mark compact GC freed 4768KB AllocSpace bytes, 12(1392KB) LOS objects, 49% free, 8910KB/17MB, paused 122us,1.424ms total 35.508ms
+12-28 14:03:09.291   556   581 I wm_new_intent: [0,34586712,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-28 14:03:09.292   556   581 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 14:03:09.293  4226  4226 I wm_on_top_resumed_lost_called: [34586712,io.github.sirionero.myglass.MainActivity,pausing]
+12-28 14:03:09.296  4226  4226 I wm_on_paused_called: [34586712,io.github.sirionero.myglass.MainActivity,performPause,0]
+12-28 14:03:09.297  4226  4226 I wm_on_resume_called: [34586712,io.github.sirionero.myglass.MainActivity,LIFECYCLER_RESUME_ACTIVITY,0]
+12-28 14:03:09.298  4226  4226 I wm_on_top_resumed_gained_called: [34586712,io.github.sirionero.myglass.MainActivity,topWhenResuming]
+12-28 14:03:09.300   926   976 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:03:15.245  4226  4251 I rionero.myglass: Explicit concurrent mark compact GC freed 2764KB AllocSpace bytes, 0(0B) LOS objects, 49% free, 7612KB/14MB, paused 96us,1.843ms total 23.382ms
+12-28 14:03:16.571   556   581 I wm_new_intent: [0,34586712,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-28 14:03:16.572   556   581 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 14:03:16.573  4226  4226 I wm_on_top_resumed_lost_called: [34586712,io.github.sirionero.myglass.MainActivity,pausing]
+12-28 14:03:16.574   926   976 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:03:16.574  4226  4226 I wm_on_paused_called: [34586712,io.github.sirionero.myglass.MainActivity,performPause,0]
+12-28 14:03:16.575  4226  4226 I wm_on_resume_called: [34586712,io.github.sirionero.myglass.MainActivity,LIFECYCLER_RESUME_ACTIVITY,1]
+12-28 14:03:16.576  4226  4226 I wm_on_top_resumed_gained_called: [34586712,io.github.sirionero.myglass.MainActivity,topWhenResuming]
+12-28 14:03:19.031   556   581 I wm_new_intent: [0,34586712,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-28 14:03:19.032   556   581 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 14:03:19.032  4226  4226 I wm_on_top_resumed_lost_called: [34586712,io.github.sirionero.myglass.MainActivity,pausing]
+12-28 14:03:19.033   926   976 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:03:19.033  4226  4226 I wm_on_paused_called: [34586712,io.github.sirionero.myglass.MainActivity,performPause,1]
+12-28 14:03:19.034  4226  4226 I wm_on_resume_called: [34586712,io.github.sirionero.myglass.MainActivity,LIFECYCLER_RESUME_ACTIVITY,0]
+12-28 14:03:19.036  4226  4226 I wm_on_top_resumed_gained_called: [34586712,io.github.sirionero.myglass.MainActivity,topWhenResuming]
+12-28 14:03:46.891  4226  4253 I rionero.myglass: Explicit concurrent mark compact GC freed 4836KB AllocSpace bytes, 0(0B) LOS objects, 49% free, 9312KB/18MB, paused 83us,1.544ms total 28.171ms
+12-28 14:04:01.840  4226  4253 I rionero.myglass: Explicit concurrent mark compact GC freed 4220KB AllocSpace bytes, 1(44KB) LOS objects, 49% free, 7512KB/14MB, paused 542us,1.988ms total 35.578ms
+12-28 14:04:07.569  4226  4465 W rionero.myglass: No such thread id 29 for suspend
+12-28 14:04:25.935   556   581 I wm_new_intent: [0,34586712,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-28 14:04:25.936   556   581 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 14:04:25.936  4226  4226 I wm_on_top_resumed_lost_called: [34586712,io.github.sirionero.myglass.MainActivity,pausing]
+12-28 14:04:25.938  4226  4226 I wm_on_paused_called: [34586712,io.github.sirionero.myglass.MainActivity,performPause,0]
+12-28 14:04:25.938   926   976 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:04:25.939  4226  4226 I wm_on_resume_called: [34586712,io.github.sirionero.myglass.MainActivity,LIFECYCLER_RESUME_ACTIVITY,1]
+12-28 14:04:25.940  4226  4226 I wm_on_top_resumed_gained_called: [34586712,io.github.sirionero.myglass.MainActivity,topWhenResuming]
+12-28 14:04:28.264   556  1766 I WindowManager: WIN DEATH: Window{aa64b15 u0 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:04:28.264   556  2625 I ActivityManager: Process io.github.sirionero.myglass (pid 4226) has died: fg  TOP 
+12-28 14:04:28.264   556  2625 I am_proc_died: [0,4226,io.github.sirionero.myglass,0,2]
+12-28 14:04:28.275   556   593 I am_proc_start: [0,5000,10148,io.github.sirionero.myglass,top-activity,{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}]
+12-28 14:04:28.275   556   593 I ActivityManager: Start proc 5000:io.github.sirionero.myglass/u0a148 for top-activity {io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:04:28.285   556   581 I wm_new_intent: [0,34586712,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-28 14:04:28.286   556   581 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 14:04:28.290   926   976 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:04:28.304  5000  5000 I rionero.myglass: Using CollectorTypeCMC GC.
+12-28 14:04:28.305  5000  5000 W rionero.myglass: Unexpected CPU variant for x86: x86_64.
+12-28 14:04:28.305  5000  5000 W rionero.myglass: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-28 14:04:28.306  5000  5000 E rionero.myglass: Not starting debugger since process cannot load the jdwp agent.
+12-28 14:04:28.331   556  2625 I am_proc_bound: [0,5000,io.github.sirionero.myglass]
+12-28 14:04:28.355   556  1766 I wm_restart_activity: [0,34586712,9,io.github.sirionero.myglass/.MainActivity]
+12-28 14:04:28.356   556  1766 I wm_set_resumed_activity: [0,io.github.sirionero.myglass/.MainActivity,realStartActivityLocked - onActivityStateChanged]
+12-28 14:04:28.366   556   581 I wm_new_intent: [0,34586712,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-28 14:04:28.367   556   581 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 14:04:28.368   926   976 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:04:28.372  5000  5000 I wm_on_create_called: [34586712,io.github.sirionero.myglass.MainActivity,performCreate,3]
+12-28 14:04:28.372  5000  5000 I wm_on_start_called: [34586712,io.github.sirionero.myglass.MainActivity,handleStartActivity,0]
+12-28 14:04:28.373  5000  5000 I wm_on_resume_called: [34586712,io.github.sirionero.myglass.MainActivity,RESUME_ACTIVITY,0]
+12-28 14:04:28.377  5000  5000 W HWUI    : Unknown dataspace 0
+12-28 14:04:28.381  5000  5000 I wm_on_top_resumed_gained_called: [34586712,io.github.sirionero.myglass.MainActivity,topStateChangedWhenResumed]
+12-28 14:04:28.408  5000  5029 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 14:04:28.504  5000  5000 I wm_on_top_resumed_lost_called: [34586712,io.github.sirionero.myglass.MainActivity,pausing]
+12-28 14:04:28.504  5000  5000 I wm_on_paused_called: [34586712,io.github.sirionero.myglass.MainActivity,performPause,0]
+12-28 14:04:28.504  5000  5000 I wm_on_resume_called: [34586712,io.github.sirionero.myglass.MainActivity,LIFECYCLER_RESUME_ACTIVITY,0]
+12-28 14:04:28.505  5000  5000 I wm_on_top_resumed_gained_called: [34586712,io.github.sirionero.myglass.MainActivity,topWhenResuming]
+12-28 14:04:29.699  5000  5006 I rionero.myglass: Compiler allocated 4285KB to compile void mx0.m(pd3, md, bk0, java.lang.String, ft1, long, float, boolean, e53, vx0, fu0, y72, z42, ym0, uk2, boolean, tr0, po0, int, int, int)
+12-28 14:04:35.690   556   581 I wm_new_intent: [0,34586712,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-28 14:04:35.690   556   581 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 14:04:35.691  5000  5000 I wm_on_top_resumed_lost_called: [34586712,io.github.sirionero.myglass.MainActivity,pausing]
+12-28 14:04:35.691   926   976 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:04:35.692  5000  5000 I wm_on_paused_called: [34586712,io.github.sirionero.myglass.MainActivity,performPause,0]
+12-28 14:04:35.692  5000  5000 I wm_on_resume_called: [34586712,io.github.sirionero.myglass.MainActivity,LIFECYCLER_RESUME_ACTIVITY,0]
+12-28 14:04:35.694  5000  5000 I wm_on_top_resumed_gained_called: [34586712,io.github.sirionero.myglass.MainActivity,topWhenResuming]
+12-28 14:04:35.714  5000  5006 W rionero.myglass: Missing inline cache for java.lang.Object v30.k(java.lang.Object, ex)
+12-28 14:04:35.714  5000  5006 W rionero.myglass: Missing inline cache for java.lang.Object v30.k(java.lang.Object, ex)
+12-28 14:04:35.735  5000  5006 W rionero.myglass: Missing inline cache for java.lang.Object y.o(java.lang.Object)
+12-28 14:04:37.805   556  1769 I ActivityManager: Process io.github.sirionero.myglass (pid 5000) has died: fg  TOP 
+12-28 14:04:37.805   556  1769 I am_proc_died: [0,5000,io.github.sirionero.myglass,0,2]
+12-28 14:04:37.805   556  3314 I WindowManager: WIN DEATH: Window{5ba81a3 u0 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:04:37.850   556   593 I am_proc_start: [0,5130,10148,io.github.sirionero.myglass,top-activity,{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}]
+12-28 14:04:37.850   556   593 I ActivityManager: Start proc 5130:io.github.sirionero.myglass/u0a148 for top-activity {io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:04:37.854   556   581 I wm_new_intent: [0,34586712,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-28 14:04:37.854   556   581 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 14:04:37.858   926   976 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:04:37.868  5130  5130 I rionero.myglass: Using CollectorTypeCMC GC.
+12-28 14:04:37.869  5130  5130 W rionero.myglass: Unexpected CPU variant for x86: x86_64.
+12-28 14:04:37.869  5130  5130 W rionero.myglass: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-28 14:04:37.870  5130  5130 E rionero.myglass: Not starting debugger since process cannot load the jdwp agent.
+12-28 14:04:37.895   556  1769 I am_proc_bound: [0,5130,io.github.sirionero.myglass]
+12-28 14:04:37.916   556  2990 I wm_restart_activity: [0,34586712,9,io.github.sirionero.myglass/.MainActivity]
+12-28 14:04:37.917   556  2990 I wm_set_resumed_activity: [0,io.github.sirionero.myglass/.MainActivity,realStartActivityLocked - onActivityStateChanged]
+12-28 14:04:37.927  5130  5130 I wm_on_create_called: [34586712,io.github.sirionero.myglass.MainActivity,performCreate,3]
+12-28 14:04:37.927  5130  5130 I wm_on_start_called: [34586712,io.github.sirionero.myglass.MainActivity,handleStartActivity,0]
+12-28 14:04:37.928  5130  5130 I wm_on_resume_called: [34586712,io.github.sirionero.myglass.MainActivity,RESUME_ACTIVITY,0]
+12-28 14:04:37.931  5130  5130 W HWUI    : Unknown dataspace 0
+12-28 14:04:37.933  5130  5130 I wm_on_top_resumed_gained_called: [34586712,io.github.sirionero.myglass.MainActivity,topStateChangedWhenResumed]
+12-28 14:04:37.973  5130  5150 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 14:04:38.220  5130  5135 I rionero.myglass: Compiler allocated 4288KB to compile void mx0.m(pd3, md, bk0, java.lang.String, ft1, long, float, boolean, e53, vx0, fu0, y72, z42, ym0, uk2, boolean, tr0, po0, int, int, int)
+12-28 14:04:38.432   556   581 I wm_new_intent: [0,34586712,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-28 14:04:38.434   556   581 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 14:04:38.435   926   976 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:04:39.347  5130  5130 I wm_on_top_resumed_lost_called: [34586712,io.github.sirionero.myglass.MainActivity,pausing]
+12-28 14:04:39.350  5130  5130 I wm_on_paused_called: [34586712,io.github.sirionero.myglass.MainActivity,performPause,0]
+12-28 14:04:39.351  5130  5130 I wm_on_resume_called: [34586712,io.github.sirionero.myglass.MainActivity,LIFECYCLER_RESUME_ACTIVITY,1]
+12-28 14:04:39.352  5130  5130 I wm_on_top_resumed_gained_called: [34586712,io.github.sirionero.myglass.MainActivity,topWhenResuming]
+12-28 14:04:41.797   556   581 I wm_new_intent: [0,34586712,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-28 14:04:41.798   556   581 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 14:04:41.798  5130  5130 I wm_on_top_resumed_lost_called: [34586712,io.github.sirionero.myglass.MainActivity,pausing]
+12-28 14:04:41.799   926   976 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:04:41.800  5130  5130 I wm_on_paused_called: [34586712,io.github.sirionero.myglass.MainActivity,performPause,0]
+12-28 14:04:41.800  5130  5130 I wm_on_resume_called: [34586712,io.github.sirionero.myglass.MainActivity,LIFECYCLER_RESUME_ACTIVITY,0]
+12-28 14:04:41.801  5130  5130 I wm_on_top_resumed_gained_called: [34586712,io.github.sirionero.myglass.MainActivity,topWhenResuming]
+12-28 14:04:43.953  5130  5135 W rionero.myglass: Missing inline cache for java.lang.Object v30.k(java.lang.Object, ex)
+12-28 14:04:43.953  5130  5135 W rionero.myglass: Missing inline cache for java.lang.Object v30.k(java.lang.Object, ex)
+12-28 14:04:43.962  5130  5135 W rionero.myglass: Missing inline cache for java.lang.Object y.o(java.lang.Object)
+12-28 14:04:44.339  5130  5135 I rionero.myglass: Compiler allocated 6014KB to compile java.lang.Object ek.g(java.lang.Object, java.lang.Object, java.lang.Object)
+12-28 14:04:44.490  5130  5135 W rionero.myglass: Missing inline cache for java.lang.Object e.a()
+12-28 14:04:44.490  5130  5135 W rionero.myglass: Missing inline cache for java.lang.Object e.a()
+12-28 14:04:44.557  5130  5135 W rionero.myglass: Missing inline cache for java.lang.Object fl.f(java.lang.Object)
+12-28 14:04:47.913  5130  5135 W rionero.myglass: Missing inline cache for java.lang.Object pi.o(java.lang.Object)
+12-28 14:04:47.914  5130  5135 W rionero.myglass: Missing inline cache for java.lang.Object pi.o(java.lang.Object)
+12-28 14:05:09.058  5130  5144 I rionero.myglass: Explicit concurrent mark compact GC freed 4489KB AllocSpace bytes, 0(0B) LOS objects, 49% free, 7714KB/15MB, paused 121us,1.369ms total 20.506ms
+12-28 14:05:21.930  5130  5144 I rionero.myglass: Explicit concurrent mark compact GC freed 3812KB AllocSpace bytes, 2(68KB) LOS objects, 49% free, 6847KB/13MB, paused 96us,1.683ms total 20.111ms
+12-28 14:05:23.270   556   581 I wm_new_intent: [0,34586712,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-28 14:05:23.271  5130  5130 I wm_on_top_resumed_lost_called: [34586712,io.github.sirionero.myglass.MainActivity,pausing]
+12-28 14:05:23.271   556   581 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 14:05:23.272   926   976 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:05:23.273  5130  5130 I wm_on_paused_called: [34586712,io.github.sirionero.myglass.MainActivity,performPause,0]
+12-28 14:05:23.273  5130  5130 I wm_on_resume_called: [34586712,io.github.sirionero.myglass.MainActivity,LIFECYCLER_RESUME_ACTIVITY,0]
+12-28 14:05:23.274  5130  5130 I wm_on_top_resumed_gained_called: [34586712,io.github.sirionero.myglass.MainActivity,topWhenResuming]
+12-28 14:05:25.465   556  1766 I WindowManager: WIN DEATH: Window{8cb0fbc u0 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:05:25.466   556  1769 I ActivityManager: Process io.github.sirionero.myglass (pid 5130) has died: fg  TOP 
+12-28 14:05:25.467   556  1769 I am_proc_died: [0,5130,io.github.sirionero.myglass,0,2]
+12-28 14:05:25.481   556   593 I am_proc_start: [0,5448,10148,io.github.sirionero.myglass,top-activity,{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}]
+12-28 14:05:25.481   556   593 I ActivityManager: Start proc 5448:io.github.sirionero.myglass/u0a148 for top-activity {io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:05:25.481   556   581 I wm_new_intent: [0,34586712,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-28 14:05:25.482   556   581 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 14:05:25.482   926   976 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:05:25.516  5448  5448 I rionero.myglass: Using CollectorTypeCMC GC.
+12-28 14:05:25.521  5448  5448 W rionero.myglass: Unexpected CPU variant for x86: x86_64.
+12-28 14:05:25.521  5448  5448 W rionero.myglass: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-28 14:05:25.524  5448  5448 E rionero.myglass: Not starting debugger since process cannot load the jdwp agent.
+12-28 14:05:25.546   556  1769 I am_proc_bound: [0,5448,io.github.sirionero.myglass]
+12-28 14:05:25.567   556  1769 I wm_restart_activity: [0,34586712,9,io.github.sirionero.myglass/.MainActivity]
+12-28 14:05:25.568   556  1769 I wm_set_resumed_activity: [0,io.github.sirionero.myglass/.MainActivity,realStartActivityLocked - onActivityStateChanged]
+12-28 14:05:25.577  5448  5448 I wm_on_create_called: [34586712,io.github.sirionero.myglass.MainActivity,performCreate,3]
+12-28 14:05:25.578  5448  5448 I wm_on_start_called: [34586712,io.github.sirionero.myglass.MainActivity,handleStartActivity,0]
+12-28 14:05:25.579  5448  5448 I wm_on_resume_called: [34586712,io.github.sirionero.myglass.MainActivity,RESUME_ACTIVITY,1]
+12-28 14:05:25.581  5448  5448 W HWUI    : Unknown dataspace 0
+12-28 14:05:25.583  5448  5448 I wm_on_top_resumed_gained_called: [34586712,io.github.sirionero.myglass.MainActivity,topStateChangedWhenResumed]
+12-28 14:05:25.613  5448  5471 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 14:05:25.853  5448  5453 I rionero.myglass: Compiler allocated 4288KB to compile void mx0.m(pd3, md, bk0, java.lang.String, ft1, long, float, boolean, e53, vx0, fu0, y72, z42, ym0, uk2, boolean, tr0, po0, int, int, int)
+12-28 14:05:26.018   556   581 I wm_new_intent: [0,34586712,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-28 14:05:26.019   556   581 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 14:05:26.022   926   976 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:05:26.977  5448  5448 I wm_on_top_resumed_lost_called: [34586712,io.github.sirionero.myglass.MainActivity,pausing]
+12-28 14:05:26.989  5448  5448 I wm_on_paused_called: [34586712,io.github.sirionero.myglass.MainActivity,performPause,0]
+12-28 14:05:26.990  5448  5448 I wm_on_resume_called: [34586712,io.github.sirionero.myglass.MainActivity,LIFECYCLER_RESUME_ACTIVITY,0]
+12-28 14:05:27.019  5448  5448 I wm_on_top_resumed_gained_called: [34586712,io.github.sirionero.myglass.MainActivity,topWhenResuming]
+12-28 14:05:29.600   556   581 I wm_new_intent: [0,34586712,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-28 14:05:29.603   556   581 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 14:05:29.603  5448  5448 I wm_on_top_resumed_lost_called: [34586712,io.github.sirionero.myglass.MainActivity,pausing]
+12-28 14:05:29.603   926   976 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:05:29.604  5448  5448 I wm_on_paused_called: [34586712,io.github.sirionero.myglass.MainActivity,performPause,0]
+12-28 14:05:29.604  5448  5448 I wm_on_resume_called: [34586712,io.github.sirionero.myglass.MainActivity,LIFECYCLER_RESUME_ACTIVITY,0]
+12-28 14:05:29.605  5448  5448 I wm_on_top_resumed_gained_called: [34586712,io.github.sirionero.myglass.MainActivity,topWhenResuming]
+12-28 14:05:31.766  5448  5453 W rionero.myglass: Missing inline cache for java.lang.Object y.o(java.lang.Object)
+12-28 14:05:31.775  5448  5453 W rionero.myglass: Missing inline cache for java.lang.Object v30.k(java.lang.Object, ex)
+12-28 14:05:31.775  5448  5453 W rionero.myglass: Missing inline cache for java.lang.Object v30.k(java.lang.Object, ex)
+12-28 14:05:32.125  5448  5453 I rionero.myglass: Compiler allocated 6014KB to compile java.lang.Object ek.g(java.lang.Object, java.lang.Object, java.lang.Object)
+12-28 14:05:32.252  5448  5453 W rionero.myglass: Missing inline cache for java.lang.Object e.a()
+12-28 14:05:32.252  5448  5453 W rionero.myglass: Missing inline cache for java.lang.Object e.a()
+12-28 14:05:32.303  5448  5453 W rionero.myglass: Missing inline cache for java.lang.Object fl.f(java.lang.Object)
+12-28 14:05:35.721  5448  5454 I rionero.myglass: Background concurrent mark compact GC freed 11MB AllocSpace bytes, 121(4452KB) LOS objects, 49% free, 9311KB/18MB, paused 105us,2.055ms total 201.042ms
+12-28 14:05:35.969  5448  5453 W rionero.myglass: Missing inline cache for java.lang.Object pi.o(java.lang.Object)
+12-28 14:05:35.969  5448  5453 W rionero.myglass: Missing inline cache for java.lang.Object pi.o(java.lang.Object)
+12-28 14:05:57.032  5448  5466 I rionero.myglass: Explicit concurrent mark compact GC freed 4733KB AllocSpace bytes, 1(148KB) LOS objects, 49% free, 8675KB/16MB, paused 121us,1.624ms total 38.869ms
+12-28 14:06:09.878  5448  5466 I rionero.myglass: Explicit concurrent mark compact GC freed 4972KB AllocSpace bytes, 2(88KB) LOS objects, 49% free, 7767KB/15MB, paused 100us,2.070ms total 34.081ms
+12-28 14:06:11.013   556   581 I wm_new_intent: [0,34586712,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-28 14:06:11.014   556   581 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 14:06:11.015  5448  5448 I wm_on_top_resumed_lost_called: [34586712,io.github.sirionero.myglass.MainActivity,pausing]
+12-28 14:06:11.015   926   976 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:06:11.016  5448  5448 I wm_on_paused_called: [34586712,io.github.sirionero.myglass.MainActivity,performPause,0]
+12-28 14:06:11.016  5448  5448 I wm_on_resume_called: [34586712,io.github.sirionero.myglass.MainActivity,LIFECYCLER_RESUME_ACTIVITY,0]
+12-28 14:06:11.017  5448  5448 I wm_on_top_resumed_gained_called: [34586712,io.github.sirionero.myglass.MainActivity,topWhenResuming]
+12-28 14:06:13.209   556  1772 I WindowManager: WIN DEATH: Window{ce5ac83 u0 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:06:13.209   556   645 I ActivityManager: Process io.github.sirionero.myglass (pid 5448) has died: fg  TOP 
+12-28 14:06:13.209   556   645 I am_proc_died: [0,5448,io.github.sirionero.myglass,0,2]
+12-28 14:06:13.248   556   581 I wm_new_intent: [0,34586712,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-28 14:06:13.249   556   581 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 14:06:13.254   556   593 I am_proc_start: [0,5769,10148,io.github.sirionero.myglass,top-activity,{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}]
+12-28 14:06:13.254   556   593 I ActivityManager: Start proc 5769:io.github.sirionero.myglass/u0a148 for top-activity {io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:06:13.257   926   976 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:06:13.273  5769  5769 I rionero.myglass: Using CollectorTypeCMC GC.
+12-28 14:06:13.273  5769  5769 W rionero.myglass: Unexpected CPU variant for x86: x86_64.
+12-28 14:06:13.273  5769  5769 W rionero.myglass: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-28 14:06:13.275  5769  5769 E rionero.myglass: Not starting debugger since process cannot load the jdwp agent.
+12-28 14:06:13.295   556  1770 I am_proc_bound: [0,5769,io.github.sirionero.myglass]
+12-28 14:06:13.320   556   581 I wm_new_intent: [0,34586712,9,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-28 14:06:13.321   556   581 I wm_restart_activity: [0,34586712,9,io.github.sirionero.myglass/.MainActivity]
+12-28 14:06:13.321   556   581 I wm_set_resumed_activity: [0,io.github.sirionero.myglass/.MainActivity,realStartActivityLocked - onActivityStateChanged]
+12-28 14:06:13.322   556   581 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 14:06:13.325   926   976 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 14:06:13.333  5769  5769 I wm_on_create_called: [34586712,io.github.sirionero.myglass.MainActivity,performCreate,4]
+12-28 14:06:13.334  5769  5769 I wm_on_start_called: [34586712,io.github.sirionero.myglass.MainActivity,handleStartActivity,0]
+12-28 14:06:13.335  5769  5769 I wm_on_resume_called: [34586712,io.github.sirionero.myglass.MainActivity,RESUME_ACTIVITY,1]
+12-28 14:06:13.337  5769  5769 W HWUI    : Unknown dataspace 0
+12-28 14:06:13.339  5769  5769 I wm_on_top_resumed_gained_called: [34586712,io.github.sirionero.myglass.MainActivity,topStateChangedWhenResumed]
+12-28 14:06:13.372  5769  5797 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 14:06:14.681  5769  5774 I rionero.myglass: Compiler allocated 4285KB to compile void mx0.m(pd3, md, bk0, java.lang.String, ft1, long, float, boolean, e53, vx0, fu0, y72, z42, ym0, uk2, boolean, tr0, po0, int, int, int)
+12-28 14:06:20.582  5864  5864 I preview : log.txt ends here, 635

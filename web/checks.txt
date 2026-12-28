@@ -1,0 +1,5 @@
+ok        web-quiet: before a touch on the row of the results of the web, myGlass has sent and received nothing on the network. 0 bytes for uid 10148, with Monte Bianco written and the row of the results of the web on the screen
+ok        web-results: a touch on that row: Wikipedia answers with a card, pages and suggestions, with their pictures. 1 card, 2 pages and 4 suggestions in sight; pictures on 1 card and 2 pages; 93171 bytes received and 8441 sent
+ok        web-letter: a letter more takes them away, and the row asks again without sending anything. 0 bytes received and 0 sent in the 8 seconds after the letter
+ok        web-offline: with airplane mode on, the block says that the phone can't reach the internet. the web isn't answering, and the phone can't reach the internet
+ok        web-engine: a search engine written by hand is saved, the row opens the browser on it with the words, and emptied it is no more. saved, said on the page and on the row, opened in org.chromium.webview_shell as https://example.org/..., and taken away again; no bytes for myGlass
