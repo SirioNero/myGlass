@@ -1,23 +1,32 @@
 #!/usr/bin/env python3
 """try_music.py <kind>: the search of myGlass in Xonos, as the user does it, on the emulator of this job. Only to try (ci/try-music…).
 
-The myGlass that is published (its own APK, with its own signature), and a Xonos ($XONOS: the published one, or one built
-from a branch), on a phone that never had them. Xonos is told where its Music Assistant is from its own screen, as a person
-does the first time; in myGlass it is turned on in the page of the search, with a finger. Then, in each of the states that the
-user meets, the same thing: some words written in the search, a touch on "Xonos" in the row "Cerca … in:", and what comes
-there, after how long; and a touch on a song, and whether it plays, after how long.
+A myGlass ($MYGLASS: the APK that goes out, with its own signature, or the 0.9.0 built in the run) and a Xonos ($XONOS: the
+published one, or one built from a branch), on a phone that never had them. Xonos is told where its Music Assistant is from its
+own screen, as a person does the first time; in myGlass it is turned on with a finger: in the page of the search, or with the
+card «Ho trovato Xonos» on the Home, where the 0.9.0 has it. Then, in each of the states that the user meets, the same thing:
+some words written in the search, a touch on Xonos where the search sends them, and what comes there, after how long; and a
+touch on a song, and whether it plays, after how long.
 
   kind docker   Music Assistant on this machine (.github/music_server.py), seen at 10.0.2.2:8095; it can be paused, as one
                 that the network no longer reaches.
+
+What myGlass shows comes in two ways, and $PREVIEW says which: it is the preview-release.py of the myGlass that is tried, beside
+its ui.py, which knows that version's screens (else the one of this branch). Up to the 0.8.1 the words go to the music apps from
+one row, «Cerca “…” in:», with a name for each, and what an app found comes under «In Xonos». From the 0.9.0 each app has a row of
+its own, «Cerca “…” in Xonos», which says under it how it goes («Chiedo a Xonos…», «Cerco anche negli altri servizi…», «Xonos non
+ha risposto in tempo»), with the songs under it: those of the library first, and the rest under them when the other services
+answer (the agreement with Xonos: AGAIN, MORE, ALL). There the search is also kept when it is closed, and comes back as it was; the
+words that reached something are among the recent searches; and the card offers Xonos once.
 
 The states, one after the other: Xonos never opened since the phone started (its process not there), Xonos just opened, Xonos
 left alone ($IDLE_MINUTES, ten if not said; cached and frozen by Android where it freezes, or else frozen from here), the
 server not reachable, the server back, and the server stopped and started again at the touch (as Xonos does with its server
 on the phone). A second touch and a third come when the first brings no songs. For each, a picture (music-<state>-<n>.png), a
 line in previews/music.txt with what was seen and when (uiautomator reads the screen in one to three seconds: the times are
-at most that much late; the Xonos with the fix writes its own time in the log, "myGlass: N brani in M ms"), and the lines of
-Xonos and of Android about it, in previews/music-log.txt. What is looked for, and what plays, is made up (music_server.py):
-nothing of a person.
+at most that much late), with what Xonos wrote of it ("myGlass: N brani in M ms (…)", its own time, where it is one that
+knows myGlass), and the lines of Xonos and of Android about it, in previews/music-log.txt. What is looked for, and what plays,
+is made up (music_server.py): nothing of a person.
 
 It begins from what preview-release.py does for a group, whose functions it uses: an emulator with root, myGlass as the Home,
 in Italian."""
@@ -31,8 +40,9 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-_spec = importlib.util.spec_from_file_location("release", HERE / "preview-release.py")
+PREVIEW = Path(os.environ.get("PREVIEW") or HERE / "preview-release.py").resolve()
+sys.path.insert(0, str(PREVIEW.parent))
+_spec = importlib.util.spec_from_file_location("release", PREVIEW)
 pr = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(pr)
 adb = pr.adb
@@ -41,18 +51,27 @@ XONOS = "it.xonos.ma"
 XONOS_APK = os.environ.get("XONOS", "xonos.apk")
 MYGLASS_APK = os.environ.get("MYGLASS", "myGlass.apk")
 SERVER = os.environ.get("SERVER_URL", "http://10.0.2.2:8095")
+# others6: a service more that answers after 6 s with two songs of its own for each word (music_server.py); slow6 the same with none.
+OTHERS = os.environ.get("SERVER", "fast").startswith("others")
 USER, PASSWORD = "prova", "prova-xonos"
 OUT = pr.OUT
 TRIES = OUT / "music.txt"
 
-# What myGlass says, for Xonos, in the row under the results and in the section of what it found (values-it of the 0.8.0).
 pr.PLAYER_NAME, pr.FRIENDLY = "Xonos", XONOS
+# Since the 0.9.0: a row for each music app, which says under it how it goes, with the songs under it.
+NINE = hasattr(pr, "ANSWERS_HERE")
+# What myGlass says, for Xonos, in values-it: of the 0.8.0 and 0.8.1 the heading of what it found; of the 0.9.0 the line under its row.
 IN_XONOS, LATE, REFUSES = "In Xonos", "Xonos non ha risposto in tempo", "Non si lascia cercare"
 ASKING = "Chiedo a Xonos…"
+ANSWERS_HERE, MORE_SAID, FOUND_NONE = "Le canzoni arrivano qui", "Cerco anche negli altri servizi…", "Niente con queste parole"
+PLAY_NOW, SHOW_MORE = "Ascolta subito in Xonos", "Mostra altri"
+# The card that finds the apps of the family, on the Home of the 0.9.0, and what comes under the results after the music.
+FOUND, ADD_FOUND, RECENT = "Ho trovato Xonos", "Aggiungi alla ricerca", "Ultime ricerche"
+AFTER_LISTEN = ("Da scaricare", "Sul web", "Mostra risultati dal web")
 
 
 def nothing_for(word):
-    return f"Niente in Xonos per “{word}”"
+    return FOUND_NONE if NINE else f"Niente in Xonos per “{word}”"
 
 
 # The words, a new one for each state: Music Assistant keeps what it found, and so does Xonos, and a word asked before would
@@ -65,6 +84,12 @@ WORDS = {
     "sabbia": ("Sabbia d'ottone",),
     "vento": ("Vento di zinco",),
 }
+
+
+def others(word):
+    """The songs of the slow service with songs of its own for these words, which the library has not (music_server.py)."""
+    return (f"{word.capitalize()} lontano", f"{word.capitalize()} d'altrove") if OTHERS else ()
+
 
 begun = time.monotonic()
 
@@ -180,70 +205,145 @@ def is_frozen():
     return "cgroup.freeze 1" in state or "isFrozen true" in state
 
 
+def xonos_said():
+    """What Xonos wrote of myGlass so far: the lines of its tag that name it. A pattern with no set of letters, for Android 15."""
+    lines = adb("shell", "logcat -d -s Xonos:V | grep myGlass").splitlines()
+    return [re.sub(r"^\S+ \S+\s+\d+\s+\d+ \w Xonos\s*:\s*", "", line).strip() for line in lines if "myGlass" in line]
+
+
 def search_open(word):
-    """The search, from its button on the Home, with these words; and the row that sends them to the music apps."""
+    """The search, from its button on the Home, with these words; and the row that sends them to the music apps. The 0.9.0
+    keeps a search closed without reaching anything, and opens it again as it was: look_for of its script takes those words
+    away first, with the X, as somebody does who looks for something else."""
     row, chip = pr.send_to(word)
     pr.look_for(word, pr.on_web(word), within=25)
     if not pr.wait(chip, within=15):
         raise pr.Unseen(f"the row with Xonos is not there for {word}. On the screen: {pr.words()}")
 
 
-def shown():
-    """What is under "In Xonos", as uiautomator reads it: the texts from that heading down, in their order."""
-    seen = pr.screen()
-    heading = next((box for names, box in seen if IN_XONOS in names), None)
+def texts(seen):
+    """Each text on the screen with its box, from the top: [(box, text)]."""
+    return sorted(((box, name) for names, box in seen for name in names if len(box) == 4), key=lambda one: (one[0][1], one[0][0]))
+
+
+def shown(word, seen=None):
+    """What Xonos has under it, as uiautomator reads it, in its order: up to the 0.8.1 the texts from the heading «In Xonos» down;
+    from the 0.9.0 those under its row, down to what comes after the music."""
+    seen = seen if seen is not None else pr.screen()
+    over = pr.send_to(word)[0] if NINE else IN_XONOS
+    heading = next((box for box, name in texts(seen) if name == over), None)
     if not heading:
         return []
-    below = sorted((box[1], box[0], name) for names, box in seen for name in names if len(box) == 4 and box[1] > heading[1])
-    return [name for _, _, name in below]
+    rows = []
+    for box, name in texts(seen):
+        if box[1] <= heading[1] or name == over:
+            continue
+        if NINE and (name in AFTER_LISTEN or name.endswith("sul web")):
+            break
+        rows.append(name)
+    return rows
 
 
-def ask(state, word, n, within=25, at_touch=None):
-    """A touch on Xonos in the row: what comes, and when. Read on the screen again and again, which takes some seconds each."""
+def box_of(seen, title):
+    return next((box for box, name in texts(seen) if name == title), None)
+
+
+def outcome_in(names, word):
+    if any(title in names for title in (*WORDS[word], *others(word))):
+        return "songs"
+    if LATE in names:
+        return "late"
+    if nothing_for(word) in names:
+        return "nothing"
+    if REFUSES in names:
+        return "refused"
+    return None
+
+
+def ask(state, word, n, within=None, at_touch=None):
+    """A touch on Xonos where the search sends the words: what comes, and when. Read on the screen again and again, which takes
+    some seconds each. With the 0.9.0 it goes on after the first songs, while it says that it looks in the other services: when
+    the rest comes, where, and whether those of before have moved."""
+    within = within or (60 if NINE else 25)
     _, chip = pr.send_to(word)
     if not pr.wait(chip, within=10):
-        raise pr.Unseen(f"the row has not Xonos for {word}. On the screen: {pr.words()}")
+        raise pr.Unseen(f"the search has not Xonos for {word}. On the screen: {pr.words()}")
     # Its name counts a touch only once it has been still for a moment.
     time.sleep(1.5)
-    before = xonos_state()
+    before, said_before = xonos_state(), len(xonos_said())
     mark(f"{state} {n}: touch on Xonos for a word")
     at = time.monotonic()
     pr.on(chip)()
     if at_touch:
         at_touch()
-    outcome, when, asking = None, None, None
-    titles = WORDS[word]
+    seen_at, first, then = {}, None, None
+    outcome, names, last = None, set(), []
+    library, more = WORDS[word], others(word)
     while time.monotonic() - at < within:
         pr.seen = None
-        names = {name for names, _ in pr.screen() for name in names}
+        last = pr.screen()
+        names = {name for names, _ in last for name in names}
         now = time.monotonic() - at
-        if ASKING in names and asking is None:
-            asking = now
-        if any(title in names for title in titles):
-            outcome = "songs"
-        elif LATE in names:
-            outcome = "late"
-        elif nothing_for(word) in names:
-            outcome = "nothing"
-        elif REFUSES in names:
-            outcome = "refused"
-        if outcome:
-            when = now
+        for key, there in (("asking", ASKING in names), ("songs", any(title in names for title in library)),
+                           ("more", MORE_SAID in names), ("rest", any(title in names for title in more)),
+                           # The line under the row says again that the songs come here: all that was asked for has come.
+                           ("all", "more" in seen_at and MORE_SAID not in names), ("late", LATE in names),
+                           ("nothing", nothing_for(word) in names), ("refused", REFUSES in names)):
+            if there and key not in seen_at:
+                seen_at[key] = now
+        if "songs" in seen_at and first is None:
+            first = {title: box_of(last, title) for title in library if box_of(last, title)}
+        if "songs" in seen_at:
+            then = {title: box_of(last, title) for title in (*library, *more) if box_of(last, title)}
+        outcome = outcome_in(names, word)
+        if outcome and (not NINE or outcome != "songs" or MORE_SAID not in names):
+            # With the 0.9.0, songs while it looks in the other services are not the end of it.
             break
-    if not outcome and IN_XONOS in names:
+    if not outcome and (IN_XONOS in names or NINE):
         # What it said may be under the bottom of the pane: the list moved a little, as a finger does.
         pr.touch("swipe", 540, 1700, 540, 1100, 1500)
         time.sleep(1)
-        names = {name for names, _ in pr.screen() for name in names}
-        outcome = next((what for what, there in (("songs", any(title in names for title in titles)), ("late", LATE in names),
-                                                  ("nothing", nothing_for(word) in names), ("refused", REFUSES in names)) if there), None)
-        when = time.monotonic() - at if outcome else None
-    rows = shown()
+        pr.seen = None
+        last = pr.screen()
+        names = {name for names, _ in last for name in names}
+        outcome = outcome_in(names, word)
+        if outcome:
+            seen_at.setdefault(outcome, time.monotonic() - at)
+    hidden = None
+    if NINE and "more" in seen_at and "rest" not in seen_at and SHOW_MORE in shown(word, last):
+        # Three songs, and the rest after «Mostra altri», which shows all of them: those that came are there.
+        pr.picture(f"music-{state}-{n}-three")
+        row = box_of(last, pr.send_to(word)[0])
+        more_box = next((box for box, name in texts(last) if name == SHOW_MORE and row and box[1] > row[1]), None)
+        if more_box:
+            pr.touch("swipe", *pr.centre(more_box) * 2, 60)
+            time.sleep(1.5)
+            pr.seen = None
+            last = pr.screen()
+            hidden = [title for title in more if box_of(last, title)]
+    rows = shown(word, last)
     pr.picture(f"music-{state}-{n}")
-    say(f"{state}, touch {n} for “{word}”: {outcome or 'nothing came'}"
-        + (f", seen {when:.1f} s after the touch" if when is not None else f" in {within} s")
-        + (f" (“{ASKING}” seen at {asking:.1f} s)" if asking is not None else "")
-        + f"; Xonos before: {before}; under “{IN_XONOS}”: {rows[:14]}")
+    when = min((seen_at[key] for key in ("songs", "rest", "late", "nothing", "refused") if key in seen_at), default=None)
+    line = (f"{state}, touch {n} for “{word}”: {outcome or 'nothing came'}"
+            + (f", seen {when:.1f} s after the touch" if when is not None else f" in {within} s"))
+    line += "; seen at: " + (", ".join(f"{key} {value:.1f} s" for key, value in seen_at.items()) or "nothing")
+    if NINE:
+        if "more" in seen_at:
+            came = [title for title in more if title in (then or {})]
+            if came:
+                moved = {title: (first[title][1], then[title][1]) for title in first if title in then and first[title][1] != then[title][1]}
+                low = min(then[title][1] for title in came)
+                high = max((then[title][3] for title in library if title in then), default=0)
+                line += ("; the first songs did not move" if not moved else f"; the first songs MOVED (top before, after): {moved}")
+                line += "; the rest under them" if low >= high else "; the rest NOT under them"
+            elif hidden:
+                line += f"; the rest came behind «{SHOW_MORE}»: after a touch there, {hidden}"
+            else:
+                line += "; the rest did not come"
+        line += f"; ▶ at the end of the row: {'there' if pr.find(PLAY_NOW) else 'none'}"
+    new = xonos_said()[said_before:]
+    line += f"; Xonos before: {before}; under the row: {rows[:14]}; Xonos wrote: {new[-6:] or 'nothing of myGlass'}"
+    say(line)
     return outcome, rows
 
 
@@ -293,7 +393,7 @@ def search_closed():
 
 
 def turned_on(word):
-    """Xonos turned on in the page of the search, with a finger, as the user did: then the row has its name."""
+    """Xonos turned on in the page of the search, with a finger, as the user did: then the search has it for these words."""
     search_open_plain(word)
     pr.where_to_look()
     pr.bring(pr.PLAYERS_CARD)
@@ -307,9 +407,80 @@ def search_open_plain(word):
     pr.look_for(word, pr.on_web(word), within=25)
 
 
-def state(name, word, prepare=None, again=True, then_play=True, at_touch=None, pauses=(2, 10)):
+def found_card():
+    """The 0.9.0: in a life of its process that is not the one of the welcome, with Xonos there (signed as one of the family, and
+    opened from the list of the apps), the card «Ho trovato Xonos» comes by itself on the still Home, once. «Aggiungi alla ricerca»
+    turns it on, as its switch in the page would: the shortest way. True if it did; if the card does not come, the page."""
+    old = pr.running()
+    # The Home button brings it back, and then nothing more: the card waits for a Home that nobody touches.
+    pr.restart(lambda: adb("shell", f"kill -9 {old}"))
+    since = time.monotonic()
+    if not pr.on_screen(lambda: pr.find(FOUND) and pr.find(ADD_FOUND), 40):
+        pr.picture("music-found-none")
+        say(f"the card «{FOUND}» did not come on the still Home in 40 s (Xonos signed with {(pr.key_of(XONOS) or '?')[:16]}…): "
+            f"Xonos is turned on in the page. On the screen: {pr.words()}")
+        return False
+    came = time.monotonic() - since
+    pr.picture("music-found-card")
+    shown_there = sorted({name for names, _ in pr.screen() for name in names})
+    pr.tap(ADD_FOUND)
+    gone = pr.on_screen(lambda: not pr.find(FOUND), 15)
+    on = pr.until(lambda: XONOS in pr.players_chosen() and XONOS in pr.players_granted(), 15)
+    pr.picture("music-found-added")
+    say(f"the card «{FOUND}» came {came:.0f} s after the Home was still, with {shown_there[:12]}; «{ADD_FOUND}»: "
+        f"{'gone' if gone else 'STILL THERE'}, Xonos chosen {pr.players_chosen()}, allowed {pr.players_granted()}")
+    if not on:
+        raise pr.Wrong(f"after «{ADD_FOUND}» Xonos is not on for the search: chosen {pr.players_chosen()}, allowed {pr.players_granted()}")
+    return True
+
+
+def reopened(state, word):
+    """The 0.9.0: the search closed with the Home button without reaching anything, and opened again from its button: it comes
+    back as it was, with the words and the songs under the row of Xonos, which is not asked again."""
+    said_before = len(xonos_said())
+    search_closed()
+    pr.go(pr.on("Cerca"), pr.send_to(word)[0], fault=pr.Wrong, within=20)
+    pr.picture(f"music-{state}-reopened-keyboard")
+    # It comes back with the keyboard up, which may cover the songs: as somebody who looks, it goes.
+    keyboard_away()
+    pr.seen = None
+    seen = pr.screen()
+    rows = shown(word, seen)
+    names = {name for names, _ in seen for name in names}
+    pr.picture(f"music-{state}-reopened")
+    again = xonos_said()[said_before:]
+    found = [title for title in (*WORDS[word], *others(word)) if title in names]
+    say(f"{state}: the search closed and opened again: {'the words are there' if pr.find(word) else 'the words are NOT there'}; "
+        f"songs under the row: {found or 'NONE'}; under the row: {rows[:10]}; Xonos asked again: {again or 'no'}")
+    return bool(found)
+
+
+def recents(word):
+    """The 0.9.0: the words that reached a song of Xonos are among the recent searches, on the empty field, with the icon of Xonos;
+    a touch on them looks for them again, and Xonos is there for them."""
+    pr.home()
+    pr.search_door()
+    if not pr.on_screen(lambda: pr.find(RECENT) and pr.find(word), 15):
+        pr.picture("music-recent-none")
+        say(f"recent searches: «{word}» is not among them. On the screen: {pr.words()}")
+        return
+    keyboard_away()
+    pr.picture("music-recent")
+    heading, words_box = pr.find(RECENT), pr.find(word)
+    say(f"recent searches: «{word}» is there, {'under' if words_box[1] > heading[1] else 'NOT under'} «{RECENT}» (the icon is in music-recent.png)")
+    row = pr.send_to(word)[0]
+    pr.go(pr.on(word), row, fault=pr.Wrong, within=20)
+    keyboard_away()
+    pr.picture("music-recent-again")
+    outcome, _ = ask("recent", word, 1)
+    search_closed()
+    return outcome
+
+
+def state(name, word, prepare=None, again=True, then_play=True, at_touch=None, pauses=(2, 10), closing=False):
     """One state: made as [prepare] says, then the search with [word], a touch on Xonos ([at_touch] then), a second touch and a
-    third, [pauses] seconds after the one before, while there are no songs; and a song touched."""
+    third, [pauses] seconds after the one before, while there are no songs; and a song touched. [closing], with the 0.9.0: before
+    that, the search closed and opened again."""
     say(f"--- {name}")
     if prepare:
         prepare()
@@ -322,6 +493,8 @@ def state(name, word, prepare=None, again=True, then_play=True, at_touch=None, p
         # As a person who waits a little, and touches once more.
         time.sleep(pauses[1])
         outcome, _ = ask(name, word, 3)
+    if NINE and closing and outcome == "songs":
+        reopened(name, word)
     if then_play and outcome == "songs":
         play(name, WORDS[word][0])
         stop()
@@ -397,6 +570,7 @@ def main():
     OUT.mkdir(exist_ok=True)
     return_code = 1
     say(f"kind {kind}, server {os.environ.get('SERVER', 'fast')}; Android {adb('shell', 'getprop', 'ro.build.version.release').strip()} (API {adb('shell', 'getprop', 'ro.build.version.sdk').strip()})")
+    say(f"the screens of myGlass read as {'the 0.9.0 has them, a row for each music app' if NINE else 'the 0.8.1 has them, one row for the music apps'} ({PREVIEW.parent.parent.name}/.github/{PREVIEW.name})")
     try:
         say("myGlass: " + pr.prepare(MYGLASS_APK) + f", signed with {(pr.key_of(pr.APP) or '?')[:16]}…")
         for line in ("settings put global animator_duration_scale 0", "settings put global transition_animation_scale 0"):
@@ -408,10 +582,13 @@ def main():
         xonos_connected()
         pr.touch("keyevent", "KEYCODE_HOME")
         time.sleep(2)
-        turned_on("isola")
-        search_closed()
+        if not (NINE and found_card()):
+            turned_on("isola")
+            search_closed()
         state("never-opened", "corallo", never_opened)
-        state("just-opened", "lanterna", just_opened)
+        if NINE:
+            recents("corallo")
+        state("just-opened", "lanterna", just_opened, closing=True)
         state("left-ten-minutes", "faro", left_alone(int(os.environ.get("IDLE_MINUTES", "10"))))
         state("unreachable", "maree", unreachable, then_play=False)
         server("unpause")
