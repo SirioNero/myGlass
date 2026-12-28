@@ -87,7 +87,8 @@ Home Assistant.
   permetti in Plancia. *Annulla* la toglie.
 - **Solo allora Plancia riceve quello che scrivi**, col tuo tocco su quell'elenco. myGlass non conosce né l'indirizzo né
   il token di casa: con Home Assistant parla Plancia. In myGlass le cose di casa restano in memoria, al più dieci minuti
-  dopo l'ultima ricerca, mai su disco, e la casa non chiede permessi ad Android.
+  dopo l'ultima ricerca; su disco solo l'id e il nome dell'elenco che scegli per le note, fuori dai backup. E la casa
+  non chiede permessi ad Android.
 
 Stanze e persone vogliono Plancia 0.1.46 o successiva; le note, la versione che viene dopo.
 

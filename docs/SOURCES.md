@@ -485,7 +485,8 @@ asked, it would answer an empty `Bundle`, a failure with no words of its own. A 
 
 - myGlass keeps a list in memory, for up to ten minutes after the last search that used it. It writes none of it to disk, to a
   backup or to the log. So also where the people are: the map that the arrow opens is the only app it hands that to, on a
-  touch.
+  touch. Of the lists for notes it writes to disk only the id and the name of the one the person chose, and how long a line
+  may be, with what the person has allowed (below): in no backup and no copy.
 - What the person has allowed in myGlass is not carried by a backup or by a copy of the settings: on another phone the person
   turns the source on again, also where a copy says that it was on. It is remembered with the certificate of the source, and
   forgotten if the source goes away or comes back signed by somebody else.

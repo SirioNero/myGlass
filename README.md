@@ -87,7 +87,8 @@ knows your Home Assistant.
   Plancia. *Undo* takes it out again.
 - **Only then does Plancia get what you type**, with your tap on that list. myGlass knows no address and no token of
   your house: Plancia talks to Home Assistant. In myGlass the things of the house stay in memory, at most ten minutes
-  after your last search, never on disk, and the house asks Android for no permission.
+  after your last search; on disk only the id and the name of the list you choose for notes, out of backups. And the
+  house asks Android for no permission.
 
 Rooms and people need Plancia 0.1.46 or newer; notes need the version that comes after it.
 
