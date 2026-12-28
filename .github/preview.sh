@@ -1319,10 +1319,12 @@ fi
 # process, under the last 15 letters of its name; a crash; what draws for an app (HWUI: not its I, the frames that came
 # late). And of these, the lines that name myGlass: what becomes of its process, its activities and windows, the wallpaper
 # that it is and its widgets. Nobody else: uiautomator writes every node that it skips with its words, AppsFilter 260
-# lines each time myGlass starts, and of AndroidRuntime each command of adb five that are not a crash.
+# lines each time myGlass starts, and of AndroidRuntime each command of adb five that are not a crash. Nor what Android 15
+# says under those 15 letters of the APK of every other app that myGlass has done with, the same words for each: near half
+# of the 300 (27 December 2026). What else ApkAssets says stays.
 whole=" myGlass *:| ${app: -15} *:| E AndroidRuntime *:| F AndroidRuntime *:| D HWUI *:| W HWUI *:| E HWUI *:|RuntimeShader"
 naming=" ActivityManager *:| ActivityThread *:| F DEBUG *:| ActivityTaskManager *:| WindowManager *:| WindowManagerShell *:| InputDispatcher *:| WallpaperManagerService *:| WallpaperService *:| AppWidgetServiceImpl *:| AppWidgetManager *:"
-adb logcat -d | grep -E "$whole|$naming" | grep -E "$whole|$app" | tail -300 > $out/log.txt
+adb logcat -d | grep -E "$whole|$naming" | grep -E "$whole|$app" | grep -v 'Deleting an ApkAssets object' | tail -300 > $out/log.txt
 adb shell dumpsys gfxinfo $app | head -40 > $out/gfx.txt
 adb shell pidof $app > $out/alive.txt || echo "myGlass is not running" > $out/alive.txt
 # The last thing that a group leaves: how long it took, and how many pictures there are.

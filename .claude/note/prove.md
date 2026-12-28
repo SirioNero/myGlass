@@ -158,7 +158,9 @@
   si è bloccata. Nella cartella di ogni gruppo ci sono i file che ogni emulatore ha per sé:
   `log.txt`, scelto per chi scrive (`WHOLE` e `NAMING` in `preview-release.py`; nel debug lo stesso, in `preview.sh`),
   perché va su un ramo pubblico e serve a capire cosa si è rotto. Tutto quello che scrivono myGlass e il runtime del
-  suo processo (etichetta `rionero.myglass`, le ultime 15 lettere del nome: lì c'è un `OutOfMemoryError`), un crash di
+  suo processo (etichetta `rionero.myglass`, le ultime 15 lettere del nome: lì c'è un `OutOfMemoryError`; non la riga che
+  Android 15 vi scrive, sempre uguale, per ogni APK di un'altra app che myGlass ha lasciato, `DONE_WITH`, tolta da un terzo
+  `grep`: un quinto delle righe della release, quasi metà delle 300 del debug), un crash di
   qualunque app, l'amica, e chi disegna per le app (etichetta `HWUI`, tranne i fotogrammi in ritardo: con Android 15
   Skia dice lì quello che non gli riesce; visto per una foto che non si legge, non per uno shader che la scheda grafica
   rifiuta. Una quarantina di righe per gruppo sono le due che ogni app dell'emulatore scrive quando parte, `Unknown

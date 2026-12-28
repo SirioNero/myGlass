@@ -17351,6 +17351,10 @@ NAMING = (" ActivityManager *:", " ActivityThread *:", " I am_", " F DEBUG *:", 
           " AppWidgetManager *:", r" NotificationManagerService\.NotificationListeners *:", " ConditionProviders *:", " MediaSessionService *:",
           " LauncherAppsService *:", " PackageManager *:", " GrantPermissionsViewModel *:", " RoleControllerServiceImpl *:",
           " RequestRoleFragment *:", " Plancia *:")
+# Nor what Android 15 says, under the last 15 letters of the name of myGlass, of the APK of every other app that it has
+# done with: the same words for each, and nothing that went wrong; a fifth of the lines in the whole run of 27 December 2026.
+# What else ApkAssets says stays.
+DONE_WITH = "Deleting an ApkAssets object"
 
 
 def keep_log(name, more=""):
@@ -17364,13 +17368,13 @@ def keep_log(name, more=""):
     end = f"{name} ends here, {time.monotonic():.0f}"
     # Two greps: one for what names myGlass, which those that are kept whole need not, and one for who writes. The first goes
     # through all of the log, and has the shorter pattern: the other way round the logs of a group took three times as long,
-    # 13 to 29 s (27 December 2026).
+    # 13 to 29 s (27 December 2026). A third, with no set either, takes DONE_WITH away from the few lines that are left.
     kept = "|".join(WHOLE) + f"|{end}{more}"
     wanted, named = f"{kept}|{'|'.join(NAMING)}", f"{kept}|{re.escape(APP)}"
     adb("shell", f"log -t preview '{end}'")
     log = ""
     for _ in range(4):
-        now = adb("shell", f"logcat -d -b main,system,events,crash | grep -E '{named}' | grep -E '{wanted}'")
+        now = adb("shell", f"logcat -d -b main,system,events,crash | grep -E '{named}' | grep -E '{wanted}' | grep -v '{DONE_WITH}'")
         if end in now:
             log = now
             break
@@ -17379,7 +17383,8 @@ def keep_log(name, more=""):
         # Four times without the end: then all of it comes here, however long it takes, and is chosen here.
         try:
             whole = subprocess.run(["adb", "exec-out", "logcat -d -b main,system,events,crash"], capture_output=True, timeout=300)
-            chosen = (line for line in whole.stdout.decode("utf-8", "replace").splitlines(True) if re.search(wanted, line) and re.search(named, line))
+            chosen = (line for line in whole.stdout.decode("utf-8", "replace").splitlines(True)
+                      if re.search(wanted, line) and re.search(named, line) and DONE_WITH not in line)
             log = max(log, "".join(chosen), key=len)
         except subprocess.TimeoutExpired:
             print(f"{name}: the log did not come whole: it is the longest of four that end too soon", flush=True)
