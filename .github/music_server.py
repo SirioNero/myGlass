@@ -4,6 +4,8 @@
   music_server.py songs <folder>     a handful of songs made up here with ffmpeg, with their titles inside
   music_server.py start <folder>     Music Assistant 2.10.8, the official image, with those songs; the emulator sees it at 10.0.2.2
   music_server.py ready <folder>     its first user, the songs as a service, all of them read; how long it takes to search
+  music_server.py slow <folder> <s>  a service more, that answers each search only after so many seconds: as one far away, or
+                                     slow (Music Assistant waits for each service up to 8 s); it has nothing, it only takes time
   music_server.py pause | unpause    the server there and not answering, as one that the network no longer reaches
 
 The user and the password are made up here, and go with the machine. Nothing of the person is in any of it."""
@@ -11,10 +13,8 @@ import asyncio
 import http.server
 import itertools
 import json
-import os
 import subprocess
 import sys
-import threading
 import time
 import urllib.request
 from pathlib import Path
@@ -38,6 +38,10 @@ SONGS = [
 # Words that only this script looks for, to say how long the server takes: MA keeps what it found, and the words of the
 # emulator are to be new to it.
 OWN_WORDS = ("isola", "zinco")
+OWN_WORDS_SLOW = ("nuova", "carta")
+# The slow service: the search of podcasts of Music Assistant (itunes_podcasts), sent here instead of to Apple, as the tests of
+# Xonos do (tools/ma-test/podcasts.py there). Nothing comes from Apple, and nothing goes there.
+SLOW_PORT = 8770
 
 
 def run(*args, check=True, **more):
@@ -143,12 +147,12 @@ async def add(ma, domain, values):
     print("service added:", domain, flush=True)
 
 
-async def searches(ma, words):
+async def searches(ma, words, twice=False):
     """How long Music Assistant takes, seen from here, to search as Xonos does: everywhere, 25 of each kind; and in the
-    library alone."""
+    library alone. [twice]: everywhere a second time, which says whether Music Assistant kept what it found."""
     lines = []
     for word in words:
-        for alone in (False, True):
+        for alone in (False, False, True) if twice else (False, True):
             extra = {"library_only": True, "providers": ["library"]} if alone else {}
             begun = time.monotonic()
             found = await ma.cmd("music/search", search_query=word, limit=25, **extra)
@@ -187,6 +191,56 @@ async def ready_async(folder):
                                              + "\n".join(lines) + "\n")
 
 
+class Slow(http.server.BaseHTTPRequestHandler):
+    """What the slow service answers: nothing, after [delay] seconds for a search."""
+    delay = 0.0
+
+    def do_GET(self):
+        if self.path.startswith("/search"):
+            time.sleep(self.delay)
+        body = json.dumps({"resultCount": 0, "results": [], "feed": {"results": []}}).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *args):
+        pass
+
+
+def serve_slow(seconds):
+    Slow.delay = float(seconds)
+    http.server.ThreadingHTTPServer(("127.0.0.1", SLOW_PORT), Slow).serve_forever()
+
+
+async def slow_async(folder, seconds):
+    token = (Path(folder) / "token").read_text().strip()
+    ma = MA()
+    await ma.connect(token)
+    await add(ma, "itunes_podcasts", {"locale": "it"})
+    await asyncio.sleep(5)
+    lines = await searches(ma, OWN_WORDS_SLOW, twice=True)
+    print(*lines, sep="\n", flush=True)
+    with (Path(folder) / "server.txt").open("a") as file:
+        file.write(f"with a service that answers a search after {seconds} s:\n" + "\n".join(lines) + "\n")
+
+
+def slow(folder, seconds):
+    here = Path(__file__).resolve()
+    run("docker", "run", "-d", "--name", "slow", "--network", "host", "-v", f"{here}:/m.py:ro", "--entrypoint", "python3",
+        IMAGE, "/m.py", "serve-slow", str(seconds))
+    # The search of podcasts asks Apple: here it asks the slow service.
+    patch = ("d=$(dirname $(python3 -c 'import music_assistant.providers.itunes_podcasts as m; print(m.__file__)')); "
+             f"grep -rl -e itunes.apple.com -e rss.marketingtools.apple.com $d | xargs sed -i "
+             f"'s#https://itunes.apple.com#http://127.0.0.1:{SLOW_PORT}#g; s#https://rss.marketingtools.apple.com#http://127.0.0.1:{SLOW_PORT}#g'; "
+             f"grep -rn 127.0.0.1:{SLOW_PORT} $d | head -n 3")
+    run("docker", "exec", NAME, "sh", "-c", patch)
+    run("docker", "restart", NAME)
+    up()
+    asyncio.run(slow_async(folder, seconds))
+
+
 def pause():
     run("docker", "pause", NAME)
 
@@ -203,6 +257,10 @@ def main():
         start(rest[0])
     elif how == "ready":
         asyncio.run(ready_async(rest[0]))
+    elif how == "slow":
+        slow(rest[0], rest[1])
+    elif how == "serve-slow":
+        serve_slow(rest[0])
     elif how == "pause":
         pause()
     elif how == "unpause":
