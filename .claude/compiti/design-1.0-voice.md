@@ -54,13 +54,68 @@ riga, che dice dove va. Nel codice: Fossify Clock e Clock You li prendono senza 
 vuole `com.android.alarm.permission.SET_ALARM`, un permesso «normale» (Android lo dà all'installazione, senza domanda, corsa 5).
 Fossify avvia il timer senza aprirsi solo con `EXTRA_SKIP_UI`.
 
-## 6. I permessi
+## 4. Cosa vede l'utente
+
+- **Si tocca Cerca: tutto come oggi.** La voce è spenta all'inizio, e chi aggiorna non trova domande nuove. Si accende tra le
+  scelte della ricerca, come i contatti e i messaggi («Voce: scrive quello che dici»), e solo allora Android chiede il
+  microfono.
+- **Accesa, nel campo c'è il segno del microfono**: toccato, ascolta una frase. Una seconda scelta, spenta all'inizio,
+  «Ascolta appena apro Cerca», lo fa da solo a ogni apertura: è quello che chiedi.
+- **Mentre ascolta** il segno prende l'accento e respira con la voce (solo nel disegno: niente si sposta, niente si
+  ricompone), il suggerimento del campo vuoto diventa «Ti ascolto», e Android mostra il suo pallino verde in alto, che dice chi
+  ascolta. Le parole a metà, se il riconoscitore le dà, si scrivono nel campo più chiare; Whisper e myCar le danno tutte
+  insieme a frase finita.
+- **Finita la frase** (il riconoscitore sente il silenzio) le parole sono nel campo come se le avessi scritte, la ricerca
+  risponde come a una lettera, il segno si spegne. Una frase per volta; per un'altra si tocca il segno.
+- **Se scrivi** mentre ascolta, smette subito e vale quello che scrivi. **Silenzio**: dopo qualche secondo smette senza dire
+  niente. **Rumore**: quello che il riconoscitore scrive è testo come un altro, non fa partire niente e si cancella con la ×.
+  **Se esci** dalla ricerca (Indietro, Home, schermo spento) smette subito.
+- **Nessun riconoscitore sul telefono** (GrapheneOS ne è senza): il segno non c'è, e la scelta «Voce» dice dove prenderlo e
+  apre la pagina di Android dove si sceglie.
+- **Dopo una frase non parte niente da solo.** La riga giusta è la prima, in evidenza; la fa un tocco o Vai, come per chi
+  scrive. Il timer si ferma dall'orologio, come uno messo a mano; la luce col suo tasto. Così una parola capita male non fa
+  danni.
+
+Di quello che si dice non va niente nel log (nemmeno la lunghezza) né su disco, fuori da quello che la ricerca già ricorda
+di una ricerca scritta; dal riconoscitore nel log va solo il numero dell'errore. Di uno spazio privato chiuso la voce non sa
+niente, come la ricerca.
+
+## 5. «Assistente digitale» di Android
 
 (in scrittura)
+
+## 6. I permessi
+
+Ogni permesso in più lo decidi tu (`CLAUDE.md`), e `.github/apk_guard.txt` vuole la sua riga.
+
+1. **Microfono** (`android.permission.RECORD_AUDIO`, di quelli che Android chiede). La domanda: «Per la voce nella ricerca
+   myGlass deve poter usare il microfono. È spenta finché non accendi "Voce", e allora Android ti chiede il permesso. Ascolta
+   solo con la ricerca aperta, una frase alla volta; il suono va solo al riconoscimento vocale che hai scelto nel telefono, che
+   gli ridà le parole, e myGlass non lo tiene e non lo manda altrove. Va bene?» Senza: la voce dal tasto del microfono della
+   tastiera (la tastiera di Whisper, nessun codice in myGlass), o la finestrella di Whisper con un tocco, che copre la ricerca.
+2. **Sveglie** (`com.android.alarm.permission.SET_ALARM`, «normale»: Android lo dà all'installazione senza chiedere niente).
+   La domanda: «Per mettere timer e sveglie con l'orologio di GrapheneOS, myGlass deve dichiarare "impostare una sveglia": non
+   permette altro e a chi installa non si chiede niente. Va bene?» Senza: la riga del timer va con Fossify Clock o Clock You;
+   con l'orologio di GrapheneOS lo apre soltanto.
+3. **Non sono permessi**, ma `apk_guard.txt` li guarda: le righe `<queries>` per vedere se c'è un riconoscitore
+   (`android.speech.RecognitionService`), quale orologio prende un timer o una sveglia (`SET_TIMER`, `SET_ALARM`) e la pagina di
+   Android della voce (`VOICE_INPUT_SETTINGS`).
 
 ## 7. I passi della 1.0.0
 
-(in scrittura)
+1. **La testa**, prima di tutto e senza permessi: le quattro regole di sopra, pure, con test sulle frasi come le scrivono
+   Whisper e myCar, e le righe Timer e Sveglia che dicono quale orologio le prende. Serve anche a chi scrive.
+2. **La voce**: un file solo parla con `SpeechRecognizer` (come `Web.kt` per la rete); le regole dell'ascolto (quando
+   comincia, quando smette, il silenzio, una lettera, l'uscita) in un file puro, con test; la scelta «Voce», il segno nel
+   campo, i testi in `values/` e `values-it/`, la nota `ricerca.md` aggiornata, le righe di `apk_guard.txt`.
+3. **Le prove**: un gruppo della Preview con un riconoscitore finto, scelto in Impostazioni con `adb` nell'emulatore (come
+   `TryRecognizer` di `ci/try-voice`), che dà parole a metà e finali; foto del segno che ascolta, al direttore artistico.
+4. **myCar**, nel suo ramo: le sue orecchie offerte come `RecognitionService` di Android. Allora valgono per myGlass senza una
+   riga in più, e per ogni altra app.
+
+Fuori dalla 1.0.0: una parola per svegliarlo («Ehi…», Android la dà solo alle app di sistema), l'ascolto fuori dalla ricerca,
+le risposte a voce, le frasi a Home Assistant, quello che parte da solo, un riconoscitore dentro myGlass (una libreria nativa e
+centinaia di MB di modello), e myGlass come assistente digitale, che viene dopo (sezione 5).
 
 ## Le prove (in scrittura)
 
