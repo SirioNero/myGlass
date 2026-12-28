@@ -12566,8 +12566,8 @@ JOT_FAR = "giochi da tavolo"
 JOT_TYPED = (JOT, JOT_SLOW, JOT_APP, JOT_LATE, JOT_LONG, JOT_THREE, JOT_FAR, JOT_OFF[1], *(typed for _, typed, _ in JOT_FAILS))
 JOT_SECRET = {"comprare", "latte", "uova", "regalo", "ritirare", "scarpe", "prenotare", "dentista", "rinnovare", "bollo", "lavare", "tende", "tappeto", "salotto", "riparare", "rubinetto", "tavolo"}
 WRITE_NOTES, NOWHERE, SAME = "Scrivi le note in", "Nessun posto", "Spesa (2)"
-JOT_WRITTEN, MAYBE = f"Scritta in Note. {JOT}", "Forse scritta in Note. Controlla l’elenco"
-TOO_LONG, TOO_LATE = "Troppo lungo per Note. Al più 30 lettere", "Scritta in Note. Troppo tardi per annullare"
+JOT_WRITTEN, MAYBE = f"Scritta in Note. {JOT}", "Forse scritta in Note. Controlla l’elenco in\u00a0Home\u00a0Assistant"
+TOO_LONG, TOO_LATE = "Troppo lungo per Note. Al più 30 lettere", "Scritta in Note. Troppo tardi: toglila in\u00a0Home\u00a0Assistant"
 JOT_CHANGED = "Scritta in Note. Cambiata nell’elenco: non tolta"
 JOT_OFFER, JOT_COPIED = "Fanne una nota", "Nella copia le note andavano in un elenco di casa: ripeti la scelta qui."
 # What the page says under the chips: of a list, of the app, of nowhere.

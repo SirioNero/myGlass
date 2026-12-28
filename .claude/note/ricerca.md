@@ -498,7 +498,10 @@
   - La riga (`Group.Jot`, dopo le app da scaricare e prima del web; `Found.Jot`) c'è per due parole o più senza un'app o un
     conto in cima (`writes`), e solo con un posto scelto; per un elenco, solo se la fonte non ha detto di non avere le note
     (`Gate`). Le sue parole sono gli stati di `JotRow`, un `when` senza `else` per ogni risposta: «Scrivo…», «Scritta in Note»
-    con le parole e «Annulla», «Tolgo…», «Tolta dall’elenco», e «Forse scritta» (o tolta) dove non si sa, col segno del forse:
+    con le parole e «Annulla», «Tolgo…», «Tolta dall’elenco», e «Forse scritta» (o tolta) dove non si sa, col segno del forse
+    e sotto dove guardare, «Controlla l’elenco in Home Assistant» (l'elenco è lì: la fonte, Plancia, è la porta; dopo un Annulla
+    arrivato tardi «Troppo tardi: toglila in Home Assistant»; «in Home Assistant» non va a capo, U+00A0: misurata con PIL, al 200%
+    è la seconda di due righe):
     lì un tocco non fa niente, e quella riga, per quell'elenco, nessun tocco la rimanda per un minuto (`Recent`: elenco e
     SHA-256, in memoria), «Riprova tra poco». Quello che si sa prima del tocco lo dice prima (`Before`): troppo lunga, la fonte
     che non accetta questa myGlass, o che non lo permette ancora, e lì il tocco apre la sua app. «L’elenco non c’è più» apre la

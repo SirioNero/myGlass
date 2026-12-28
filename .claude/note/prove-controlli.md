@@ -464,7 +464,7 @@
     e un tocco apre la pagina, dove l'elenco non è più scelto; che non permette più le note, `house-notes-off`: lo dice la riga
     prima del tocco, che apre l'amica e non scrive, e la pagina tiene «Note» acceso e dice in una frase sola «In Friend accendi
     “myGlass può scrivere nei tuoi elenchi” per scrivere in Note.», senza «Un elenco di casa» né altri elenchi; troppo lungo,
-    detto prima, e non parte; `house-notes-late`: «Troppo tardi per annullare»; la Plancia di prima delle note, `house-open`:
+    detto prima, e non parte; `house-notes-late`: «Troppo tardi: toglila in Home Assistant»; la Plancia di prima delle note, `house-open`:
     nessuna riga, e la pagina tiene «Note» acceso, dice «Aggiorna Friend per scrivere in Note.» e non chiede elenchi; una foto
     di ognuno, `jot-fails-*`), `jot-fails-quiet` (come `jot-quiet`).
   - `jot-seen`: `jot-themes` (foto: la riga prima del tocco, scritta con Annulla, forse scritta, e la pagina, sotto Chiaro,
