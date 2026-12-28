@@ -123,6 +123,9 @@ class PlanTest {
         }
         assertEquals("Martedì 29, alle 15:00", italian.card("dentista martedì alle 15"))
         assertEquals("Tuesday 29, at 3:00 PM", english.card("dentist on Tuesday at 3pm"))
+        // A day with no hour is enough for what is always an event; the weather stays a search.
+        for (typed in listOf("cena domani", "dinner tomorrow")) assertTrue(typed, written(typed)?.shown == true)
+        for (typed in listOf("meteo domani", "weather tomorrow")) assertFalse(typed, written(typed)?.shown == true)
     }
 
     @Test
