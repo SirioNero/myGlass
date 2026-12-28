@@ -211,7 +211,9 @@
   (`messages_on`); ognuno ha in fondo il suo controllo del log. `house-seen` ha le foto della casa sotto Chiaro, Scuro e Carta,
   `house-seen-more` quelle sopra una foto scura, anche coi caratteri al 200%. Lanciati da soli su `feature/last-checks`, con
   Android 15 e con la 17: `messages` 508 e 450 s, `messages-more` 429 e 439, `house-seen` 455 e 319, `house-seen-more` 340 e
-  363. `space-pin`, un gruppo suo, 483 s con Android 15 e 508 con la 17; una volta con la 17 1230, su una macchina lenta già
+  363. `space-pin`, un gruppo suo, 483 s con Android 15 e 508 con la 17, e 567 con Android 15 da quando anche
+  `space-pin-letters` spegne e riaccende il telefono (222 s suoi, erano 152; 28 dicembre 2026); una volta con la 17
+  1230, su una macchina lenta già
   al primo avvio di myGlass (42 s invece di 15): `space-pin` ci ha messo 950 s invece di 224, e `space-pin-search` non è
   partito prima dei 20 minuti. Così quelli con le app vere, che partono solo col loro nome e
   arrivavano a 1148 s (`apps-widgets`) e 1068 (`apps-sizes`): ora `apps-widgets` e `apps-sizes` hanno i widget delle prime due
