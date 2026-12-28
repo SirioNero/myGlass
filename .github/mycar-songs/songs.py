@@ -214,6 +214,23 @@ def to_search(words):
     pr.begin_to_scroll(field)
 
 
+def bring_up(text):
+    """Scrolls up, slowly as pr.bring scrolls down, until the text is on the screen under the field."""
+    still = 0
+    for _ in range(12):
+        before = pr.screen()
+        box = pr.find(text)
+        if box and pr.centre(box)[1] > 500:
+            return
+        pr.touch("swipe", 540, 900, 540, 1900, 1500)
+        time.sleep(1)
+        still = still + 1 if pr.screen() == before else 0
+        if still == 2:
+            break
+    if not pr.find(text):
+        raise Unseen(f"{text} is not over what is on the screen. On the screen: {pr.words()}")
+
+
 def bring_row(words, service, *also, within=15):
     wanted = row(words, service)
     if not pr.wait(wanted, *also, within=within):
@@ -435,7 +452,7 @@ def song():
     """A touch on a song: with no app of Spotify on the phone, it opens in the browser, on the song."""
     found = under(look(), WORDS, "Spotify")
     if not found or not found["boxes"]:
-        pr.bring(row(WORDS, "Spotify"))
+        bring_up(row(WORDS, "Spotify"))
         found = under(look(), WORDS, "Spotify")
     if not found or not found["boxes"]:
         raise Unseen(f"no song in sight. On the screen: {pr.words()}")
@@ -714,17 +731,23 @@ def quiet():
         problems.append(f"{len(told)} lines of the whole log have the words, written by {', '.join(writers)}: log-told.txt")
     says.append(f"{len(whole.splitlines())} lines of the whole log, {len(told)} with the words (uiautomator's own left out)")
     files = pr.kept_by(APP)
+    # What myGlass keeps of myCar has words of its own that a title may have too ("video"): it is looked at by itself, field by
+    # field, and the rest for every word.
+    car_json = f"data/user/0/{APP}/no_backup/car.json"
+    kept_of_car = files.get(car_json)
     try:
-        says.append(pr.kept_nowhere(secret, files, "the songs"))
+        says.append(pr.kept_nowhere(secret, {name: inside for name, inside in files.items() if name != car_json}, "the songs"))
     except Wrong as wrong:
         problems.append(str(wrong))
-    kept_of_car = files.get(f"data/user/0/{APP}/no_backup/car.json")
     if kept_of_car is not None:
         kept = json.loads(kept_of_car or b"{}")
         keys = {key for one in kept.get("services", []) for key in one}
         note(f"no_backup/car.json: {sorted(set(kept))}, each service with {sorted(keys)}")
         if not keys <= {"id", "name", "video", "answers", "app"} or set(kept) - {"ready", "services"}:
             problems.append(f"myGlass keeps more of myCar than its services: {kept}")
+        names = {one.get("name") for one in kept.get("services", [])}
+        if not names <= set(SERVICES) or re.search(PHRASES, kept_of_car.decode("utf-8", "replace"), re.I):
+            problems.append(f"what myGlass keeps of myCar has more than the names of its services: {sorted(map(str, names))}")
     jpegs = [name for name, inside in files.items() if inside[:3] == b"\xff\xd8\xff"]
     if jpegs:
         problems.append(f"myGlass keeps JPEG pictures, which covers are: {jpegs[:5]}")
