@@ -1,16 +1,16 @@
 name: La porta di myCar
 
-# The door that myCar opens to the search of myGlass (its branch claude/porta-myglass), tried where it can be: only on
+# The door that myCar opens to the search of myGlass (here inside its branch release/v0.8.5-alpha, the 0.8.5-alpha about to come out), tried where it can be: only on
 # this branch, with nothing of anybody's - no secret, no account, no published APK. What it finds is in the log.
 on:
   push:
-    branches: [ci/try-mycar-door]
+    branches: [ci/try-mycar-085]
 
 permissions:
   contents: read
 
 concurrency:
-  group: mycar-door
+  group: mycar-door-085
   cancel-in-progress: true
 
 jobs:
@@ -26,7 +26,7 @@ jobs:
       # Public, and read only.
       - name: myCar, il ramo della porta
         run: |
-          git clone -q --depth 1 --branch claude/porta-myglass https://github.com/SirioNero/MyCar "$RUNNER_TEMP/mycar"
+          git clone -q --depth 1 --branch release/v0.8.5-alpha https://github.com/SirioNero/MyCar "$RUNNER_TEMP/mycar"
           git -C "$RUNNER_TEMP/mycar" log -1 --format='myCar: %H %s'
 
       - name: Il lettore della porta sulle pagine vere, senza account
@@ -53,7 +53,7 @@ jobs:
       # Public, and read only. With mGBA, which myCar compiles into itself.
       - name: myCar, il ramo della porta
         run: |
-          git clone -q --depth 1 --branch claude/porta-myglass --recurse-submodules --shallow-submodules https://github.com/SirioNero/MyCar "$RUNNER_TEMP/mycar"
+          git clone -q --depth 1 --branch release/v0.8.5-alpha --recurse-submodules --shallow-submodules https://github.com/SirioNero/MyCar "$RUNNER_TEMP/mycar"
           git -C "$RUNNER_TEMP/mycar" log -1 --format='myCar: %H %s'
 
       # Two keys made here and gone with this machine. The first signs myCar and the app that plays myGlass, as one key
