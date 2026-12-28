@@ -21000,7 +21000,7 @@ STEPS = [
     ("jot-first", "the page of the search as somebody finds it the first time, with a house that does not allow its lists yet: nowhere is lit, the chip of a list at home opens the house, one sentence says where they are allowed, and nothing is chosen or asked", jot_first),
     ("jot-choose", "the page of the search has where notes go: nowhere at first, the lists of the house, two of the same name told apart, and the friend as an app of notes; a list chosen with a finger is allowed where no copy goes, and the choice says only that it is a list", jot_choose),
     ("jot-write", "Go on the keyboard writes nothing; a touch on the row writes the line once, and says so with Annulla, which takes it back; two quick touches write once; an answer that does not come in time is maybe, also when it comes after, and a touch then does nothing; the words stay", jot_write),
-    ("jot-scrolled", "a row that has written its line still says so with Annulla after twenty apps to download have pushed it out of sight and a finger has brought it back, and nothing is written again", jot_scrolled),
+    ("jot-scrolled", "a row that has written its line still says so with Annulla after a finger has taken it out of sight down the twenty apps to download under it, shown with Mostra altri, and has brought it back, and nothing is written again", jot_scrolled),
     # The last one: it is about all that was typed before it.
     ("jot-quiet", "nothing that was typed for a note is in what myGlass wrote in the log, nor in its files", jot_quiet),
     # Apart, as all of it would take longer than a group is meant to.
@@ -21163,7 +21163,7 @@ STEPS = [
     # Everything together: the same words reach the music apps, the notes, a new event and the web, and the calendar has what they
     # find. The pictures are in more groups: in one they would take longer than a group is meant to.
     group("together", OPENED, PAST_EVENTS, TOGETHER_READY),
-    ("together-order", "«dentista domani alle 15» has the new event, the two music apps, the web and the note, in the order of the design; Go sends the words to nobody; a touch on the row of a music app asks that one alone, and one on the note writes it and does nothing else", together_order),
+    ("together-order", "«dentista domani alle 15» has the new event, the note, the two music apps and the web, in the order of the design with the note over the music; Go sends the words to nobody; a touch on the row of a music app asks that one alone, and one on the note writes it and does nothing else", together_order),
     ("together-themes", "pictures of the search with its field empty, the apps opened more and the recent searches; of «dentista domani alle 15» with the keyboard and down to its end; of «dentista», with the events to come and over: light over a dark photo, and dark", lambda: together_themes(TOGETHER_LOOKS[:2])),
     group("together-seen", OPENED, PAST_EVENTS, TOGETHER_READY),
     ("together-kept", "«dentista» with the row of the events over open and all the songs of a music app shown, closed with Back, comes back from its button with both as they were, and the app is not asked again", together_kept),
