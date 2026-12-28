@@ -1,0 +1,91 @@
+at the beginning, the calendars of Android: No result found.
+at the beginning, the events of Android: No result found.
+Starting: Intent { cmp=ws.xsoh.etar/com.android.calendar.settings.SettingsActivity }
+own-41-etar-settings: in front ws.xsoh.etar
+  Torna indietro | Impostazioni | Impostazioni generali | Aggiungi calendario CalDAV | Aggiungi un calendario EteSync | Aggiungi calendario offline
+touch ('offline',): [189, 769, 705, 826]
+own-43-etar-offline: in front ws.xsoh.etar
+  Aggiungi calendario offline | I calendari offline non sono sincronizzati con un servizio cloud e sono disponibili solo sul telefono. | Nome | Annulla | Aggiungi calendario
+fields: [('Nome', 'Nome', '[133,1209][947,1356]')]
+own-44-etar-named: in front ws.xsoh.etar
+  Aggiungi calendario offline | I calendari offline non sono sincronizzati con un servizio cloud e sono disponibili solo sul telefono. | Casa | Annulla | Aggiungi calendario
+touch ('Aggiungi calendario', 'Add calendar', 'OK'): [527, 1434, 926, 1560]
+own-45-etar-made: in front ws.xsoh.etar
+  Torna indietro | Impostazioni | Impostazioni generali | Aggiungi calendario CalDAV | Aggiungi un calendario EteSync | Aggiungi calendario offline | Calendario offline | Casa
+own-46-etar-after: in front ws.xsoh.etar
+  Torna indietro | Impostazioni | Impostazioni generali | Aggiungi calendario CalDAV | Aggiungi un calendario EteSync | Aggiungi calendario offline | Calendario offline | Casa
+after a calendar made in Etar, the calendars of Android: Row: 0 _id=1, calendar_displayName=Casa, account_type=LOCAL, visible=1
+after a calendar made in Etar, the events of Android: No result found.
+with a calendar of the phone, the calendars of Android: Row: 0 _id=1, calendar_displayName=Casa, account_type=LOCAL, visible=1
+with a calendar of the phone, the events of Android: No result found.
+the calendar to tick: Casa
+card: Nuovo impegno: Riunione, domani, martedì 29 dicembre, dalle 09:00 alle 11:00. Si apre in Calendario, già riempito
+own-47-old: in front org.fossify.calendar
+  Indietro | Nuovo evento | Salva | Riunione | Posizione | Descrizione | Tutto il giorno | Dicembre 29 (mar) | 09:00 | Dicembre 29 (mar) | 11:00 | 10 minuti prima | Aggiungi un altro promemoria | Non ripetere | Confermato | Calendario locale | Offline (mai sincronizzato) | Colore dell'evento
+touch ('Salva', 'Save'): [953, 156, 1080, 282]
+own-48-old-saved: in front org.fossify.calendar
+  Dichiarazione di non responsabilità | Assicurarsi che i promemoria funzionino correttamente prima di fare affidamento su di essi. Potrebbero comportarsi in modo anomalo a causa di restrizioni di sistema relative al risparmio della batteria. | Impostazioni | OK
+touch ('OK', 'Consenti', 'Allow', 'Va bene'): [758, 1413, 926, 1539]
+own-48-old-saved-0: in front io.github.sirionero.myglass
+  Orologio grande | Batteria | Oggi | Contatti | Contatti | File | File | Galleria | Galleria | Impostazioni | Impostazioni | Orologio | Orologio | Search | Search | TMoble | TMoble | Cerca | Telefono | Messaggi | WebView Browser Tester | Fotocamera
+touch ('OK', 'Consenti', 'Allow', 'Va bene'): None
+after one saved before the sync, the calendars of Android: Row: 0 _id=1, calendar_displayName=Casa, account_type=LOCAL, visible=1
+after one saved before the sync, the events of Android: No result found.
+Starting: Intent { cmp=org.fossify.calendar/.activities.SettingsActivity }
+touch ('Sincronizzazione CalDAV',): [42, 2073, 1038, 2199]
+own-51-sync: in front org.fossify.calendar
+  Seleziona un calendario da sincronizzare | CALENDARIO OFFLINE | Casa | Annulla | OK
+touch ('Casa',): [133, 1240, 989, 1375]
+own-52-chosen: in front org.fossify.calendar
+  Seleziona un calendario da sincronizzare | CALENDARIO OFFLINE | Casa | Annulla | OK
+touch ('OK',): [758, 1412, 926, 1538]
+own-53-synced: in front org.fossify.calendar
+  Indietro | Impostazioni | Inizia la settimana il | Lunedì | Usa il formato 24 ore | Evidenzia il fine-settimana in alcune viste | Promemoria | Personalizza le notifiche | Canale audio utilizzato per i promomemoria | Notifica | Vibra per le notifiche di promemoria | Manda in loop i promemoria finchè non vengono rimossi | Usa sempre lo stesso tempo di ripetizione | Tempo di ripetizione | 10 minuti | CalDAV | Sincronizzazione CalDAV | Attiva l'aggiornamento dall'alto
+with the sync on, before anything else is saved, the calendars of Android: Row: 0 _id=1, calendar_displayName=Casa, account_type=LOCAL, visible=1
+with the sync on, before anything else is saved, the events of Android: No result found.
+own-70-month: in front org.fossify.calendar
+  Cerca | Cerca | Cambia vista | Filtra gli eventi per calendario | Altre opzioni | Vai al mese precedente | Dicembre | Dicembre | Vai al mese successivo | 30 Novembre | 1 Dicembre | 2 Dicembre | 3 Dicembre | 4 Dicembre | 5 Dicembre | 6 Dicembre | 7 Dicembre | 8 Dicembre | 9 Dicembre | 10 Dicembre | 11 Dicembre | 12 Dicembre | 13 Dicembre | 14 Dicembre | 15 Dicembre | 16 Dicembre | 17 Dicembre | 18 Dicembre | 19 Dicembre | 20 Dicembre | 21 Dicembre | 22 Dicembre | 23 Dicembre | 24 Dicembre | 25 Dicembre | 26 Dicembre | 27 Dicembre | 28 Dicembre | 29 Dicembre | 30 Dicembre | 31 Dicembre | 1 Gennaio | 2 Gennaio | 3 Gennaio | 4 Gennaio | 5 Gennaio | 6 Gennaio | 7 Gennaio | 8 Gennaio | 9 Gennaio | 10 Gennaio | Nuovo evento | Calendario locale | Casa
+touch ('29 Dicembre',): [154, 1647, 308, 1928]
+own-71-day: in front org.fossify.calendar
+  Indietro | Cerca | Vai a oggi | Cambia vista | Altre opzioni | Vai al giorno precedente | Dicembre 29 (mar) | Dicembre 29 (mar) | Vai al giorno successivo | Riunione | 09:00 - 11:00 | Nuovo evento | Calendario locale | Casa
+touch ('Riunione',): [105, 467, 1038, 536]
+own-72-old: in front org.fossify.calendar
+  Indietro | Modifica evento | Salva | Elimina | Duplica evento | Altre opzioni | Riunione | Posizione | Descrizione | Tutto il giorno | Dicembre 29 (mar) | 09:00 | Dicembre 29 (mar) | 11:00 | 10 minuti prima | Aggiungi un altro promemoria | Non ripetere | Confermato | Calendario locale | Offline (mai sincronizzato) | Colore dell'evento
+touch ('Calendario locale',): [159, 2007, 1080, 2094]
+own-73-calendars: in front org.fossify.calendar
+  Calendario locale | Casa (Calendario offline) | Gestisci calendari
+touch ('Casa (',): [133, 1168, 816, 1303]
+own-74-calendar-chosen: in front org.fossify.calendar
+  Indietro | Modifica evento | Salva | Elimina | Duplica evento | Altre opzioni | Riunione | Posizione | Descrizione | Tutto il giorno | Dicembre 29 (mar) | 09:00 | Dicembre 29 (mar) | 11:00 | 10 minuti prima | Aggiungi un altro promemoria | Non ripetere | Aggiungi un partecipante | Confermato | Pubblico
+touch ('Salva', 'Save'): [594, 156, 721, 282]
+own-75-saved: in front org.fossify.calendar
+  Indietro | Cerca | Vai a oggi | Cambia vista | Altre opzioni | Vai al giorno precedente | Dicembre 29 (mar) | Dicembre 29 (mar) | Vai al giorno successivo | Riunione | 09:00 - 11:00 | Nuovo evento | Calendario locale | Casa
+touch ('OK', 'Consenti', 'Allow', 'Va bene'): None
+after the old one was taken to the calendar of the phone, the calendars of Android: Row: 0 _id=1, calendar_displayName=Casa, account_type=LOCAL, visible=1
+after the old one was taken to the calendar of the phone, the events of Android: Row: 0 title=Riunione, calendar_id=1, allDay=0, dtstart=1798534800000, dtend=1798542000000, rrule=NULL
+own-76-tomorrow: in front io.github.sirionero.myglass
+  Domani · martedì 29 dicembre | Riunione. Dalle 09:00 alle 11:00 | Sul web | Cerca “domani” sul web | Scegli un motore di ricerca | Mostra altri | Mostra risultati dal web: manda il testo a Wikipedia | Cerca anche nei contatti | Prima te lo chiede Android | Non proporlo più | Cerca anche tra file e musica | Lo permetti nella pagina di Android | Non proporlo più | domani | Cancella
+own-83-agenda: in front io.github.sirionero.myglass
+  Lunedì 28. Domani: Riunione, dalle 09:00 alle 11:00. | Contatti | Contatti | File | File | Galleria | Galleria | Impostazioni | Impostazioni | Orologio | Orologio | Search | Search | TMoble | TMoble | Cerca | Telefono | Messaggi | WebView Browser Tester | Fotocamera
+Etar taken off: Success
+without the app that made it, the calendars of Android: Row: 0 _id=1, calendar_displayName=Casa, account_type=LOCAL, visible=1
+without the app that made it, the events of Android: Row: 0 title=Riunione, calendar_id=1, allDay=0, dtstart=1798534800000, dtend=1798542000000, rrule=NULL
+own-84-tomorrow: in front io.github.sirionero.myglass
+  Domani · martedì 29 dicembre | Riunione. Dalle 09:00 alle 11:00 | Sul web | Cerca “domani” sul web | Scegli un motore di ricerca | Mostra altri | Mostra risultati dal web: manda il testo a Wikipedia | Cerca anche nei contatti | Prima te lo chiede Android | Non proporlo più | Cerca anche tra file e musica | Lo permetti nella pagina di Android | Non proporlo più | domani | Cancella
+the phone goes off and on again: started
+after the phone went off and on again, the calendars of Android: Row: 0 _id=1, calendar_displayName=Casa, account_type=LOCAL, visible=1
+after the phone went off and on again, the events of Android: Row: 0 title=Riunione, calendar_id=1, allDay=0, dtstart=1798534800000, dtend=1798542000000, rrule=NULL
+own-85-tomorrow: in front io.github.sirionero.myglass
+  Domani · martedì 29 dicembre | Riunione. Dalle 09:00 alle 11:00 | Sul web | Cerca “domani” sul web | Scegli un motore di ricerca | Mostra altri | Mostra risultati dal web: manda il testo a Wikipedia | Cerca anche nei contatti | Prima te lo chiede Android | Non proporlo più | Cerca anche tra file e musica | Lo permetti nella pagina di Android | Non proporlo più | domani | Cancella
+card: Nuovo impegno: Compleanno di Ottorino, domani, martedì 29 dicembre, tutto il giorno. Si apre in Calendario, già riempito
+own-86-new: in front org.fossify.calendar
+  Indietro | Nuovo evento | Salva | Compleanno di Ottorino | Posizione | Descrizione | Tutto il giorno | Dicembre 29 (mar) | Dicembre 29 (mar) | 10 minuti prima | Aggiungi un altro promemoria | Non ripetere | Aggiungi un partecipante | Confermato | Pubblico
+touch ('Salva', 'Save'): [953, 156, 1080, 282]
+own-87-saved: in front io.github.sirionero.myglass
+  Lunedì 28. Domani: Compleanno di Ottorino, tutto il giorno. Riunione, dalle 09:00 alle 11:00. | Contatti | Contatti | File | File | Galleria | Galleria | Impostazioni | Impostazioni | Orologio | Orologio | Search | Search | TMoble | TMoble | Cerca | Telefono | Messaggi | WebView Browser Tester | Fotocamera
+touch ('OK', 'Consenti', 'Allow', 'Va bene'): None
+after one more, without Etar, on a phone that went off and on, the calendars of Android: Row: 0 _id=1, calendar_displayName=Casa, account_type=LOCAL, visible=1
+after one more, without Etar, on a phone that went off and on, the events of Android: Row: 0 title=Riunione, calendar_id=1, allDay=0, dtstart=1798534800000, dtend=1798542000000, rrule=NULL
+Row: 1 title=Compleanno di Ottorino, calendar_id=1, allDay=1, dtstart=1798502400000, dtend=1798588800000, rrule=NULL
+own-88-tomorrow: in front io.github.sirionero.myglass
+  Domani · martedì 29 dicembre | Compleanno di Ottorino. Tutto il giorno | Riunione. Dalle 09:00 alle 11:00 | Sul web | Cerca “domani” sul web | Scegli un motore di ricerca | Mostra altri | Mostra risultati dal web: manda il testo a Wikipedia | Cerca anche nei contatti | Prima te lo chiede Android | Non proporlo più | Cerca anche tra file e musica | Lo permetti nella pagina di Android | Non proporlo più | domani | Cancella

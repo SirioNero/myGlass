@@ -1,0 +1,1 @@
+FAIL      apps-own: only to look: where an event saved in Fossify Calendar goes, and what myGlass says of it. the process went from 5065 to 1514, with nothing in the crash log: see log.txt
