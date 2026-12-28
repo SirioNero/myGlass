@@ -1,0 +1,4 @@
+myGlass of try/v0.9.0-both 13a6a45f with feature/music-found 710652d7 merged in: 13a6a45f Checks: the touch after the PIN closes Android's own notifications, where it opens them
+        versionName = "0.8.1"
+SHA-256 1e7f821fd9230010f19f63b4ea2c9483835ecf26828f237b92b9e613d07e7da2
+Xonos of claude/myglass-ricerca, 19d678d Note della 0.1.60: con myGlass 0.8.0 «in circa 2 secondi», non «entro», with the certificate of the 0.9.0 built here, and its key

@@ -1,0 +1,2 @@
+myGlass 0.9.0 of the run 52306193226 of Release (try/v0.9.0-both 8a247923), SHA-256 9b96c4b81213b227c2fc566fa8f4746ef6950914d67aac8026d9bd16f579947a
+Xonos v0.1.59, published

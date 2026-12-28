@@ -1,0 +1,36 @@
+kind docker, server fast; Android 17 (API 37)
+the screens of myGlass read as the 0.9.0 has them, a row for each music app (signed-src/.github/preview-release.py)
+myGlass: versionCode=900, versionName=0.9.0, signed with e477a4794b984927…
+freezer: freezer_cutoff_adj=900
+Xonos versionName=0.1.59 installed from xonos-published.apk, signed with 18ef3fc3c712aaed…
+Xonos: connected to the server from its screen in 8 s
+the card «Ho trovato Xonos» came 6 s after the Home was still, with ['Aggiungi alla ricerca', 'Gli accessi restano in Xonos: myGlass chiede, Xonos risponde.', 'Ho trovato Xonos', 'Le canzoni di Xonos, nella ricerca.', 'Non ora']; «Aggiungi alla ricerca»: gone, Xonos chosen ['it.xonos.ma'], allowed ['it.xonos.ma']
+--- never-opened
+Xonos stopped: no process
+never-opened, touch 1 for “corallo”: songs, seen 2.8 s after the touch; seen at: songs 2.8 s (a look at the screen took 2.7 s, 1 looks); ▶ at the end of the row: none; Xonos before: no process; under the row: ['Le canzoni arrivano qui', 'Corallo', 'Coro Marea · 2026', 'Corallo lento', 'Banda del Faro · Isole di vetro', 'Tracks', '2 results']; Xonos wrote, from the touch: ['nothing of myGlass']
+never-opened: touch on “Corallo lento”: plays 2.0 s after the touch; first state ('NONE', 0.19549732699999822); in front io.github.sirionero.myglass
+recent searches: «corallo» is there, under «Ultime ricerche» (the icon is in music-recent.png)
+recent, touch 1 for “corallo”: songs, seen 2.5 s after the touch; seen at: songs 2.5 s (a look at the screen took 2.4 s, 1 looks); ▶ at the end of the row: none; Xonos before: process 3786, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 200; under the row: ['Le canzoni arrivano qui', 'Corallo', 'Coro Marea · 2026', 'Corallo lento', 'Banda del Faro · Isole di vetro', 'Tracks', '2 results']; Xonos wrote, from the touch: ['nothing of myGlass']
+--- just-opened
+Xonos opened and left a moment ago: process 3786, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 50
+just-opened, touch 1 for “lanterna”: songs, seen 2.8 s after the touch; seen at: songs 2.8 s (a look at the screen took 2.7 s, 1 looks); ▶ at the end of the row: none; Xonos before: process 3786, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 50; under the row: ['Le canzoni arrivano qui', 'Lanterna blu', 'Banda del Faro · Isole di vetro']; Xonos wrote, from the touch: ['nothing of myGlass']
+just-opened: opened again, with the keyboard up: songs to be seen ['Lanterna blu']
+just-opened: the search closed and opened again: the words are there; songs under the row: ['Lanterna blu']; under the row: ['Le canzoni arrivano qui', 'Lanterna blu', 'Banda del Faro · Isole di vetro']; Xonos asked again: no
+just-opened: touch on “Lanterna blu”: plays 1.2 s after the touch; first state ('BUFFERING', 0.1761974649999729); in front io.github.sirionero.myglass
+--- left-alone
+  1 min after Xonos was left: process 4722, cgroup.freeze 1, isFrozen true, procState 16, oom_score_adj 900
+left-alone, touch 1 for “faro”: songs, seen 2.4 s after the touch; seen at: songs 2.4 s (a look at the screen took 2.3 s, 1 looks); ▶ at the end of the row: none; Xonos before: process 4722, cgroup.freeze 1, isFrozen true, procState 16, oom_score_adj 900; under the row: ['Le canzoni arrivano qui', 'Faro di sale', 'Banda del Faro · Isole di vetro', 'Banda del Faro', 'Tracks', '4 results']; Xonos wrote, from the touch: ['nothing of myGlass']
+left-alone: touch on “Faro di sale”: plays 2.1 s after the touch; first state ('NONE', 0.18493686500005424); in front io.github.sirionero.myglass
+--- unreachable
+the server is paused: it is there, and does not answer
+unreachable, touch 1 for “maree”: nothing, seen 18.3 s after the touch; seen at: asking 2.3 s, nothing 18.3 s (a look at the screen took 2.0 s, 9 looks); ▶ at the end of the row: none; Xonos before: process 4722, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 200; under the row: ['Niente con queste parole']; Xonos wrote, from the touch: ['nothing of myGlass']
+unreachable, touch 2 for “maree”: nothing, seen 22.4 s after the touch; seen at: asking 2.3 s, nothing 22.4 s (a look at the screen took 2.0 s, 11 looks); ▶ at the end of the row: none; Xonos before: process 4722, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 200; under the row: ['Niente con queste parole']; Xonos wrote, from the touch: ['nothing of myGlass']
+unreachable, touch 3 for “maree”: nothing, seen 2.4 s after the touch; seen at: nothing 2.4 s (a look at the screen took 2.3 s, 1 looks); ▶ at the end of the row: none; Xonos before: process 4722, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 200; under the row: ['Niente con queste parole']; Xonos wrote, from the touch: ['nothing of myGlass']
+--- back
+the server answers again
+back, touch 1 for “sabbia”: songs, seen 2.7 s after the touch; seen at: songs 2.7 s (a look at the screen took 2.6 s, 1 looks); ▶ at the end of the row: none; Xonos before: process 4722, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 200; under the row: ['Le canzoni arrivano qui', "Sabbia d'ottone", 'Banda del Faro · Isole di vetro']; Xonos wrote, from the touch: ['nothing of myGlass']
+back: touch on “Sabbia d'ottone”: plays 0.9 s after the touch; first state ('BUFFERING', 0.20073202100002163); in front io.github.sirionero.myglass
+--- server-starting
+the server is stopped: process 4722, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 200
+server-starting, touch 1 for “vento”: songs, seen 8.9 s after the touch; seen at: asking 2.4 s, songs 8.9 s (a look at the screen took 2.2 s, 4 looks); ▶ at the end of the row: none; Xonos before: process 4722, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 200; under the row: ['Le canzoni arrivano qui', 'Vento di zinco', 'Coro Marea · Corallo']; Xonos wrote, from the touch: ['nothing of myGlass']
+server-starting: touch on “Vento di zinco”: plays 1.6 s after the touch; first state ('BUFFERING', 0.2366149829999813); in front io.github.sirionero.myglass
