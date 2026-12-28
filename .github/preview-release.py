@@ -12842,15 +12842,14 @@ def jot_scrolled():
     for _ in range(3):
         touch("swipe", 540, 1900, 540, 700, 1500)
         time.sleep(1)
-    # Up to it again, slowly, to the top of the list: whichever it says when it comes.
-    for _ in range(16):
+    # Up to it again, slowly, whichever it says when it comes, and then a little further, for all of it: by short ways, as a finger
+    # that goes on down once the list is at its top takes the search away (28 December 2026).
+    for _ in range(30):
         if find(written) or find(jot_row(JOT_FAR)):
             break
-        touch("swipe", 540, 700, 540, 1900, 1500)
+        touch("swipe", 540, 900, 540, 1200, 1500)
         time.sleep(1)
-    for _ in range(2):
-        touch("swipe", 540, 700, 540, 1900, 1500)
-        time.sleep(1)
+    touch("swipe", 540, 900, 540, 1000, 1500)
     time.sleep(2)
     if not wait(written, undo_of(JOT_FAR), within=10) or find(jot_row(JOT_FAR)):
         raise Wrong(f"the row went out of sight and came back, and does not say that its line is written, with Annulla. On the screen: {words()}")
