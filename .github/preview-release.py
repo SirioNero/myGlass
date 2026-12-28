@@ -17635,14 +17635,17 @@ def found_titles():
         r"\. (Oggi|Domani|Ieri|Adesso|Dalle|Fino|Tutto il giorno|Lunedì|Martedì|Mercoledì|Giovedì|Venerdì|Sabato|Domenica|\d)", name)]
 
 
-def gathered(field):
+def gathered(field, said=None):
     """All the events that the search shows for what was typed: «Mostra altri» touched, and the list scrolled until the web, which is
-    under them. In the order in which they come."""
+    under them. In the order in which they come; and in [said], where it is given, all that each of them says."""
     titles = []
     begin_to_scroll(field)
     for _ in range(9):
         now = found_titles()
         titles += [title for title in now if title not in titles]
+        if said is not None:
+            said += [name for names, box in screen() for name in names
+                     if len(box) == 4 and name.split(". ")[0] in now and name not in said]
         more = find("Mostra altri")
         web = find("Sul web")
         if more and (not web or more[1] < web[1]):
@@ -17965,9 +17968,9 @@ def baikal_old_found():
 
 
 def baikal_changed():
-    """On the server, as somebody else does it: of tomorrow, an event made at 10:30, the Dentista moved to 16:45, the breakfast removed
-    and the concert made an hour longer; and a call made a little more than an hour from now, which the widget has at its top. What
-    was changed: {what: (title, begin, end, what the server answered)}."""
+    """On the server, as somebody else does it: of tomorrow, an event made at 10:30, the Dentista moved to 16:45, the breakfast removed,
+    the concert made an hour longer and the day of the environment, which the search shows among its first rows of «domani», renamed;
+    and a call made a little more than an hour from now. What was changed: {what: (title, begin, end, what the server answered)}."""
     import datetime
     import baikal
     made = baikal_made()
@@ -17995,11 +17998,22 @@ def baikal_changed():
                              {"Content-Type": "text/calendar; charset=utf-8"})
         changes[what] = (title, one["begin"] + shift, one["end"] + shift + longer, f"{status}/{put}")
 
+    def rename(what, title, new):
+        one = probe[title]
+        status, text = baikal.fetched(dav, one["collection"], f"{one['uid']}.ics")
+        head, _, event = text.replace("\r\n ", "").replace("\r\n", "\n").partition("BEGIN:VEVENT\n")
+        event = re.sub(r"^SUMMARY[^\n]*$", f"SUMMARY:{new}", event, count=1, flags=re.M)
+        event = re.sub(r"^DTSTAMP[^\n]*$", f"DTSTAMP:{dt_utc(now)}\nSEQUENCE:1", event, count=1, flags=re.M)
+        put, _ = dav.request("PUT", baikal.path_of(one["collection"], one["uid"]), baikal.fold(head + "BEGIN:VEVENT\n" + event),
+                             {"Content-Type": "text/calendar; charset=utf-8"})
+        changes[what] = (new, one["begin"], one["end"], f"{status}/{put}")
+
     put_new("made", "lavoro", "prova-nuova-00001@baikal.example", baikal.local(tomorrow, 10, 30), 60, "Riunione straordinaria con Bianchi", "Sala Verde")
     put_new("made now", "casa", "prova-nuova-00002@baikal.example", datetime.datetime.fromtimestamp((now // 900 + 5) * 900, baikal.HOME), 30,
             "Chiamata dell'idraulico", None)
     edit("moved", "Dentista", 7 * 3600 + 15 * 60, 0)
     edit("longer", "Concerto al Teatro Comunale", 0, 3600)
+    rename("renamed", "Giornata ecologica", "Giornata ecologica al parco")
     gone = probe["Colazione con Marta"]
     status, _ = dav.request("DELETE", baikal.path_of(gone["collection"], gone["uid"]))
     changes["removed"] = ("Colazione con Marta", gone["begin"], gone["end"], status)
@@ -18057,18 +18071,21 @@ def baikal_changes():
     changes = baikal_changed()
     baikal_note(f"point 4, on the server: {changes}")
     since, at = clock(), time.monotonic()
-    how, came_at = davx5_sync_now(lambda: provider_has("Bianchi"))
+    renamed = changes["renamed"][0]
+    how, came_at = davx5_sync_now(lambda: provider_has("Bianchi") and provider_has(renamed))
     if came_at is None:
         picture("baikal-8-not-synced")
         baikal_note(f"point 4: DAVx5 brought nothing ({how})")
         raise Unseen(f"DAVx5 did not bring the new event, in any of three ways ({how})")
     title_of = lambda what: changes[what][0]
-    # The breakfast was at the top of tomorrow, under the birthday and the days: it goes with nothing touched.
-    in_search = until(lambda: title_of("removed") not in found_titles() and found_titles(), 30) if title_of("removed") in before else None
+    # The day of the environment is among the first rows of tomorrow, over «Mostra altri»: renamed, with nothing touched. Where DAVx5's
+    # button had to be pressed the search is shut, and there is nothing to look at.
+    in_search = on_screen(lambda: renamed in found_titles(), 60) if "button" not in how else None
     shown_at = round(time.monotonic() - at)
     picture("baikal-8-search-after")
-    dentist = event_said("Dentista")
-    after = gathered(find("domani") or [540, 400, 540, 400])
+    rows = []
+    after = gathered(find("domani") or [540, 400, 540, 400], rows) if in_search else []
+    dentist = next((said for said in rows if said.startswith("Dentista. ")), None)
     picture("baikal-8-search-after-end")
     home()
     on_screen(lambda: agenda_said(), 20)
@@ -18087,7 +18104,7 @@ def baikal_changes():
     gone, _ = dav.request("DELETE", baikal.path_of("casa", "prova-nuova-00002@baikal.example"))
     home_at = time.monotonic()
     home_how, home_came = davx5_sync_now(lambda: provider_has("Ritiro della bici") and not provider_has("idraulico"))
-    widget_alone = until(lambda: "Ritiro della bici" in agenda_titles() and "idraulico" not in agenda_titles(), 30)
+    widget_alone = on_screen(lambda: "Ritiro della bici" in agenda_titles() and "idraulico" not in agenda_titles(), 60)
     widget_alone_at = round(time.monotonic() - home_at)
     picture("baikal-8-widget-alone")
     widget_last = agenda_titles()
@@ -18097,13 +18114,15 @@ def baikal_changes():
     read = calendar_read(since)
     gone_still = title_of("removed") in after
     new_there = title_of("made") in after
-    baikal_note(f"point 4: synced by {how}; Android had the new one after {came_at} s; the breakfast went from the open search "
-                f"after {shown_at} s ({in_search}); the Dentista now says «{dentist[0] if dentist else None}»; the search before {before[:8]}, "
-                f"after {after}; the new one there {new_there}, the removed one still there {gone_still}; the widget before "
-                f"«{widget_before[:300]}», after «{widget_after[:400]}»; read {read}")
-    if in_search is False or gone_still or not new_there or not (dentist and "16:45" in dentist[0]) or (home_came and not widget_alone):
-        raise Wrong(f"after the sync the open search lost the breakfast {in_search}, has the new one {new_there}, still the removed one "
-                    f"{gone_still}, the Dentista as «{dentist[0] if dentist else None}»; the widget alone the bike {widget_alone}")
+    baikal_note(f"point 4: synced by {how}; Android had the new one after {came_at} s; the open search had the renamed one after "
+                f"{shown_at} s ({in_search}); the Dentista now says «{dentist}»; the search before {before[:8]}, after {after}; the new "
+                f"one there {new_there}, the removed one still there {gone_still}; the widget before «{widget_before[:300]}», after "
+                f"«{widget_after[:400]}»; read {read}")
+    if in_search is None:
+        raise Unseen(f"DAVx5 came only with its button, which shuts the search; the widget alone the bike {widget_alone}")
+    if not in_search or gone_still or not new_there or not (dentist and "16:45" in dentist) or (home_came and not widget_alone):
+        raise Wrong(f"after the sync the open search has the renamed one {in_search}, the new one {new_there}, still the removed one "
+                    f"{gone_still}, the Dentista as «{dentist}»; the widget alone the bike {widget_alone}")
     return (f"synced by {how}; in the open search {shown_at - came_at} s after Android had it; the widget alone {widget_alone_at} s after "
             f"the sync was asked; read {len(read)} times")
 
