@@ -863,7 +863,7 @@ private fun rememberFirst(front: Front, wide: Int): OnCards? {
  */
 private fun DrawScope.drawWidgets(first: OnCards, said: Map<String, Stand>, theme: Theme, pane: (DpRect, Float, Stand) -> Unit) {
     val home = first.home
-    fun ink(of: FirstHome.Shown) = said.getValue(of.tile).colours[of.at]?.let { Color(it) } ?: theme.named(of.part.colour)
+    fun ink(of: FirstHome.Shown) = said.getValue(of.tile).colours[of.mark]?.let { Color(it) } ?: theme.named(of.colour)
 
     /** Draws the pane under one, and says how far in it is then. */
     fun paned(of: FirstHome.Shown, box: DpRect, radius: Float): Dp {

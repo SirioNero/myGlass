@@ -8,10 +8,12 @@ import io.github.sirionero.myglass.home.PAGE_SIDE
 import io.github.sirionero.myglass.home.Shape
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.home.fit
+import io.github.sirionero.myglass.widget.Measure
 import io.github.sirionero.myglass.widget.Part
 import io.github.sirionero.myglass.widget.PartKind
 import io.github.sirionero.myglass.widget.WidgetSpec
 import io.github.sirionero.myglass.widget.atFirst
+import io.github.sirionero.myglass.widget.dayLabel
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
@@ -78,13 +80,23 @@ class FirstHome(stock: List<WidgetSpec>, width: Float, height: Float, statusBar:
     val date = shown { "{DATE}" in it.text }
     val time = shown { "{time}" in it.text }
     val charge = shown { it.kind == PartKind.Ring }
-    val weekday = shown { it.text == "{WEEKDAY}" }
-    val day = shown { it.text == "{day}" }
 
-    /** A [part] of a widget: the id of its [tile], and its place [at] among the parts there. */
-    class Shown(val tile: String, val at: Int, val part: Part)
+    /** Of the part that shows today, its name, which is in the colour of the part, and its number, which is in that of the text. */
+    val weekday = shown(mark = { spec, at -> checkNotNull(spec.dayLabel(at)) }) { it.today }
+    val day = shown(colour = "ink") { it.today }
 
-    private fun shown(which: (Part) -> Boolean): Shown = widgets.firstNotNullOf { (tile, _) ->
-        tile.widget?.parts?.withIndex()?.firstOrNull { which(it.value) }?.let { Shown(tile.id, it.index, it.value) }
+    /**
+     * A [part] of a widget: the id of its [tile], and its place [at] among the parts there. What has the colour of it there is its
+     * [mark] among those of the widget ([io.github.sirionero.myglass.widget.marks]), and is in this [colour] of the theme where the
+     * Home says nothing: a part that shows today has more than one.
+     */
+    class Shown(val tile: String, val at: Int, val part: Part, val mark: Int = at, val colour: String = part.colour)
+
+    private fun shown(colour: String? = null, mark: (WidgetSpec, Int) -> Int = { _, at -> at }, which: (Part) -> Boolean): Shown = widgets.firstNotNullOf { (tile, _) ->
+        val spec = tile.widget ?: return@firstNotNullOf null
+        spec.parts.withIndex().firstOrNull { which(it.value) }?.let { Shown(tile.id, it.index, it.value, mark(spec, it.index), colour ?: it.value.colour) }
     }
 }
+
+/** It shows today, and not its month. */
+private val Part.today: Boolean get() = kind == PartKind.Date && measure != Measure.Month

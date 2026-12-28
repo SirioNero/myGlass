@@ -68,6 +68,7 @@ theme, made to be written on.
 | `ring`, `bar` | How far along something is | `measure`: `battery`, `storage`, `hour`, `day`, `week`, `month`, `year` |
 | `dial` | A clock with hands | `seconds` |
 | `month` | The month, with today marked | `weight` |
+| `date` | Today, or with `measure` `month` its month: laid out by itself at every size | `measure`: `day`, `month` |
 | `app` | An app's icon | `app` |
 | `photo` | A picture | chosen on the phone: it never leaves with the widget |
 | `playing` | What plays on the phone: its cover, its title and who plays it, with the keys | |
@@ -105,6 +106,18 @@ when it changes, when an event begins or ends and at midnight, and for that Andr
 gets on the Home, or when it is touched, and the same yes lets the search find the events. A version before 0.8.0 that finds this
 part in what it has saved leaves it out, and keeps the rest of the widget and of the Home.
 
+**Today and its month** (`date`) lay themselves out in their box as the events do, on the same lines, and never smaller than
+they are read. Today has its name at the top, the day of the month as large as there is room for under it, and the month and
+the year at the bottom where the number keeps most of its size with them; in one row the number, with its name and the month
+beside it where they have room; in one cell the number, and its name over it where that has room, short if it must be («WED»).
+With `measure` `month` there is the name of the month, the initials of the days of the week and the days, today on a disc in
+the accent; in one row the week of today; where the days have no room, today with the name of the month over it and the year
+under it. A name has the room that the longest of its kind has, so the part is the same on every day of the year. Its `colour`
+is that of the name, and the rest is in that of the text; `thick` says nothing to it, and `tap` is as for any part. Wherever
+only the number is seen, TalkBack says the whole date. Like what plays it is laid out 16 dp from the edge of a pane and 8 dp
+from where the widget ends when there is none. A version before 0.9.0 that finds this part in what it has saved leaves it out,
+and keeps the rest of the widget and of the Home.
+
 **Placeholders**: `{time}` `{hour}` `{minute}` `{second}` `{weekday}` `{day}` `{month}` `{year}` `{date}` `{week}`
 `{battery}` `{alarm}` `{storage}` `{until:12-25}` (days to a date, every year) or `{until:2027-06-01}` (once).
 `{WEEKDAY}` gives capitals, `{weekday:3}` and `{month:3}` the short name.
@@ -117,12 +130,13 @@ The ready-made ones keep to a few things, so that they look like one family on a
 
 - glass only where it is needed (`auto`), but for the torch: it is a button, and its glass is what says so;
 - the curve of every other pane when it comes (`radius` 30, which is what a base has when it says none; one cell wide
-  that is about 20 by itself in the usual 4-column grid);
+  that is about 20 by itself in the usual 4-column grid), the torch too;
 - the weights: 300 for a number as large as its widget, 400 for the one in a ring, 600 for titles and small numbers, 500
   for the rest;
-- a title, where there is one, in the accent and `h` 0.08 in a widget two cells high, at the top (`y` 0.03), where the
-  cover of In riproduzione and today in Agenda begin, and nothing made fainter with `alpha`. The date over the big clock is
-  no title, and larger (`h` 0.10): it is the other half of what that widget says.
+- a title, where there is one, in the accent, at the top, where the cover of In riproduzione and today in Agenda begin, as
+  the name of the day in Today and of the month in Month, which lay themselves out on the same lines; made of a `text`, `h`
+  0.08 in a widget two cells high (`y` 0.03), and nothing made fainter with `alpha`. The date over the big clock is no title,
+  and larger (`h` 0.10): it is the other half of what that widget says.
   On a Home what is written in the accent stays in the accent only if it stands out 4.5 to 1 from what it lies
   on, its glass or the wallpaper, in every widget there: if one doesn't, all of them are in the colour of the text. A
   widget with a ground of its own colour is left out of that, both ways;

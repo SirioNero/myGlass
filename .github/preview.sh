@@ -9,7 +9,7 @@ main=$app/io.github.sirionero.myglass.MainActivity
 out=previews
 # Each is the function with its name. A group is meant to take 17 minutes at most (see the end): one more costs an
 # emulator, not time.
-groups="themes library look whole turned veiled phone web playing agenda"
+groups="themes library look whole turned veiled phone web playing agenda days"
 # The groups with these names, or all of them, as the workflow wants them. A name that none has stops the run there.
 asked() {
   local name chosen=""
@@ -1255,6 +1255,9 @@ agenda() {
   # With no calendar to read it says so where nothing planned would be, and a touch anywhere on it says why: in Italian and
   # in English, in the words that the explanation has where the phone has one calendar app.
   no_calendar_why agenda-none-why
+  # And what it says where Android doesn't let it, in every size, in a line too, where it is beside its sign as what plays is.
+  chosen "$(agendas "$first" 0,0,4,1 0,1,2,1 2,1,1,1 3,1,1,2 0,2,3,2 3,3,1,1 0,4,2,2 2,4,1,1)"
+  show --es theme light --es agenda refused; shot agenda-says-refused-sizes 3
   # In each theme over its own wallpaper, and over photos that are not like their theme.
   chosen "$(agendas "$first" 0,0,4,2 0,2,2,2 2,2,2,1 2,3,1,1 3,3,1,1 0,4,4,1)"; chosen '{"photos": {}, "lays": {}}'
   for theme in light dark monokai $others; do show --es theme $theme; shot agenda-theme-$theme 4; done
@@ -1323,6 +1326,48 @@ PHOTOS
   reach "Agenda"; shot agenda-editor 2
   adb shell input keyevent KEYCODE_HOME; sleep 1
   weigh "after the pictures of the events"
+}
+# The first page with these widgets, each as the name of a file of those of myGlass and column,row,width,height; on a Home of
+# cols by rows, and with panel=on or off each with its pane or with none, as the menu of a widget gives it.
+dates() {
+  python3 -c '
+import json, os, sys
+home, tiles = json.loads(sys.argv[1])["home"], []
+for at, tile in enumerate(sys.argv[2:]):
+    name, _, place = tile.rpartition(":")
+    col, row, w, h = map(int, place.split(","))
+    one = json.load(open(f"app/src/main/assets/widgets/{name}.json"))
+    tiles.append({"id": f"date-{at}", "widget": one, "col": col, "row": row, "w": w, "h": h, "panel": os.environ.get("panel", "auto")})
+shape = home.get("shape", {}) | {"cols": int(os.environ.get("cols", 4)), "rows": int(os.environ.get("rows", 6))}
+print(json.dumps({"home": home | {"tiles": tiles, "shape": shape}}))' "$@"
+}
+# Today and its month, that lay themselves out (widget/DayLayout.kt): in a line, in one cell, one wide and two high, two by one,
+# two by two, three by two and four by two, on the Home of 4 by 6, of 5 by 7 and of 6 by 8, without a pane and with one, beside
+# what plays and the events, which are laid out on the same lines. In Italian and in English, and with letters and display as
+# large as Android makes them. What plays and the events are invented, as on the page of the widgets.
+days() {
+  local first lang kind panel name grid sizes
+  first=$(adb shell cat $settings)
+  for lang in it-IT en-US large; do
+    adb shell cmd locale set-app-locales $app --user 0 --locales ${lang/large/it-IT}
+    [ $lang = large ] && { adb shell "settings put system font_scale 2.0; wm density 540"; sleep 3; }
+    for kind in 3-date 5-month; do
+      for panel in off on; do
+        while read -r -u 3 name grid sizes; do
+          [[ $lang = large && $grid != 4x6 ]] && continue
+          chosen "$(cols=${grid%x*} rows=${grid#*x} panel=$panel dates "$first" ${sizes//K/$kind})"
+          show --es theme light --es app com.android.deskclock --es plays song --es agenda sample; shot days-$name-${kind#*-}-$panel-${lang%-*} 4
+        done 3<<'SIZES'
+46 4x6 K:0,0,4,2 K:0,2,2,2 10-playing:2,2,2,2 K:0,4,3,2 K:3,4,1,2
+46-more 4x6 K:0,0,4,1 K:0,1,2,1 K:2,1,1,1 10-playing:3,1,1,1 K:0,2,2,2 11-agenda:2,2,2,2 11-agenda:0,4,4,1 10-playing:0,5,4,1
+57 5x7 K:0,0,4,2 K:4,0,1,2 K:0,2,2,2 10-playing:2,2,2,2 K:4,2,1,1 10-playing:4,3,1,1 K:0,4,3,2 K:3,4,2,1 11-agenda:3,5,2,1 K:0,6,4,1 11-agenda:4,6,1,1
+68 6x8 K:0,0,4,2 K:4,0,1,2 K:5,0,1,1 10-playing:5,1,1,1 K:0,2,2,2 10-playing:2,2,2,2 11-agenda:4,2,2,2 K:0,4,3,2 11-agenda:3,4,3,2 K:0,6,4,1 K:4,6,2,1 11-agenda:0,7,4,1 10-playing:4,7,2,1
+SIZES
+      done
+    done
+  done
+  adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
+  weigh "after the pictures of today and its month"
 }
 
 $group

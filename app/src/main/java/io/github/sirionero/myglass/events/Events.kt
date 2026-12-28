@@ -345,17 +345,26 @@ fun Words.hour(at: Long, zone: ZoneId): String {
     return if (hours24) clock(time) else "${clock(time)} ${half(time)}"
 }
 
-/** From an hour to another of the same day: «16:30 – 17:15», «4:30 – 5:15 PM», «11:30 AM – 12:15 PM». A moment is its hour. */
+/**
+ * From an hour to another of the same day: «16:30 – 17:15», «4:30 – 5:15 PM», «11:30 AM – 12:15 PM». A moment is its hour. Two
+ * hours with nothing between them that has a way of its own are read from the right where all the rest is, «13:00 – 12:30»: so
+ * they are set apart, and read from the left, wherever they are written ([LTR] … [ALONE]).
+ */
 fun Words.hours(begin: Long, end: Long, zone: ZoneId): String {
     if (end <= begin) return hour(begin, zone)
     val from = Instant.ofEpochMilli(begin).atZone(zone)
     val to = Instant.ofEpochMilli(end).atZone(zone)
-    return when {
+    val both = when {
         hours24 -> "${clock(from)} – ${clock(to)}"
         (from.hour < 12) == (to.hour < 12) -> "${clock(from)} – ${clock(to)} ${half(to)}"
         else -> "${clock(from)} ${half(from)} – ${clock(to)} ${half(to)}"
     }
+    return "$LTR$both$ALONE"
 }
+
+/** What sets apart words that are read from the left, wherever they are, and where that ends: neither is seen. */
+const val LTR = '\u2066'
+const val ALONE = '\u2069'
 
 private fun Words.clock(time: ZonedDateTime): String =
     if (hours24) "%02d:%02d".format(Locale.ROOT, time.hour, time.minute) else "%d:%02d".format(Locale.ROOT, (time.hour + 11) % 12 + 1, time.minute)
