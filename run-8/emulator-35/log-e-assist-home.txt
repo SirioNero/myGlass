@@ -1,0 +1,77 @@
+--------- beginning of main
+12-28 08:38:29.599 W/FrameTracker( 1372): Missed App frame:UNKNOWN: 76, 158412, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME_FALLBACK>
+12-28 08:38:29.599 W/FrameTracker( 1372): Missed SF frame:UNKNOWN: 76, 158412, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME_FALLBACK>
+12-28 08:38:29.599 W/FrameTracker( 1372): Missing HWUI jank callback for vsyncId: 158412, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME_FALLBACK>
+12-28 08:38:29.599 W/FrameTracker( 1372): Missed App frame:UNKNOWN: 74, 158420, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME_FALLBACK>
+12-28 08:38:29.599 W/FrameTracker( 1372): Missed SF frame:UNKNOWN: 74, 158420, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME_FALLBACK>
+12-28 08:38:29.599 W/FrameTracker( 1372): Missing HWUI jank callback for vsyncId: 158420, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME_FALLBACK>
+12-28 08:38:29.599 W/FrameTracker( 1372): Missed App frame:UNKNOWN: 74, 158464, 339545287, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME_FALLBACK>
+12-28 08:38:29.599 W/FrameTracker( 1372): Missed SF frame:UNKNOWN: 74, 158464, 339545287, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME_FALLBACK>
+12-28 08:38:29.599 W/FrameTracker( 1372): Missed App frame:UNKNOWN: 74, 158480, 437692648, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME_FALLBACK>
+12-28 08:38:29.599 W/FrameTracker( 1372): Missed SF frame:UNKNOWN: 74, 158480, 437692648, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME_FALLBACK>
+12-28 08:38:29.599 V/PerfettoTrigger( 1372): Not triggering com.android.telemetry.interaction-jank-monitor-78 - not enough time since last trigger
+12-28 08:38:30.071 D/EGL_emulation( 1372): app_time_stats: avg=177.67ms min=78.00ms max=462.69ms count=7
+--------- beginning of system
+12-28 08:38:30.091 D/AutofillManagerService(  564): Close system dialogs
+12-28 08:38:30.091 W/ActivityTaskManager(  564): callingPackage for (uid=-1, pid=0) has no WPC
+12-28 08:38:30.091 W/OptProp (  564): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_ORIENTATION_OVERRIDE
+12-28 08:38:30.092 W/OptProp (  564): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_RESIZEABLE_ACTIVITY_OVERRIDES
+12-28 08:38:30.092 W/OptProp (  564): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_MIN_ASPECT_RATIO_OVERRIDE
+12-28 08:38:30.095 I/vol.VolumeDialogImpl(  941): mDialog.dismiss() reason: volume_controller from: com.android.systemui.volume.VolumeDialogImpl$7.onDismissRequested:3
+12-28 08:38:30.098 V/GrammaticalInflectionUtils(  564): AttributionSource: AttributionSource { uid = 10120, packageName = null, attributionTag = null, token = android.os.Binder@16f492a, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-28 08:38:30.100 I/ActivityTaskManager(  564): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.launcher3/.uioverrides.QuickstepLauncher (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 08:38:30.106 D/KeyguardService(  941): setOccluded(false)
+12-28 08:38:30.106 D/KeyguardViewMediator(  941): setOccluded(false)
+12-28 08:38:30.106 D/KeyguardViewMediator(  941): handleSetOccluded(false)
+12-28 08:38:30.106 D/KeyguardViewMediator(  941): KeyguardViewMediator queue processing message: SET_OCCLUDED
+12-28 08:38:30.107 D/WindowManagerShell(  941): onActivityRestartAttempt: ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+--------- beginning of kernel
+12-28 08:38:30.370 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9231 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:30.166 W/SplitSelectStateCtor( 1372): Missing session instanceIds
+12-28 08:38:30.166 D/StatsLog( 1372): LAUNCHER_SPLIT_SELECTION_EXIT_INTERRUPTED
+12-28 08:38:30.166 D/OverviewCommandHelper( 1372): clearing pending commands - size: 0
+12-28 08:38:30.246 D/StatsLog( 1372): LAUNCHER_ONRESUME
+12-28 08:38:30.647 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9234 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:30.912 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9237 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:31.178 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9240 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:31.444 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9243 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:31.436 D/EGL_emulation( 1372): app_time_stats: avg=256.29ms min=15.02ms max=714.83ms count=5
+12-28 08:38:31.723 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9246 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:32.042 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9249 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:32.335 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9252 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:32.639 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9255 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:32.906 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9258 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:33.171 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9261 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:33.438 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9264 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:33.703 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9267 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:33.602 D/EGL_emulation( 1372): app_time_stats: avg=152.34ms min=14.96ms max=1264.35ms count=12
+12-28 08:38:33.979 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9270 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:34.284 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9273 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:34.565 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9276 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:34.834 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9279 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:35.100 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9282 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:35.367 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9285 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:35.632 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9288 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:35.898 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9291 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:35.770 D/EGL_emulation( 1372): app_time_stats: avg=146.19ms min=14.16ms max=1262.84ms count=12
+12-28 08:38:36.176 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9294 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:36.566 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9297 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:36.927 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9300 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:37.203 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9303 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:37.469 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9306 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:37.735 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9309 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:38.001 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9312 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:37.936 D/EGL_emulation( 1372): app_time_stats: avg=152.43ms min=13.53ms max=1260.12ms count=12
+12-28 08:38:38.369 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9315 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:38.687 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9318 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:38.984 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9321 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:39.260 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9324 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:39.526 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9327 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:39.792 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9330 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:40.058 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9333 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:40.106 D/EGL_emulation( 1372): app_time_stats: avg=156.26ms min=14.19ms max=1249.45ms count=12
+12-28 08:38:40.329 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9336 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:40.632 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9339 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:40.935 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9342 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:41.233 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9345 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:38:41.508 I/logd    (    0): logdr: UID=2000 GID=2000 PID=9348 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns

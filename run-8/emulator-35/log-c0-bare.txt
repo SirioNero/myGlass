@@ -1,0 +1,156 @@
+--------- beginning of system
+12-28 08:29:30.830 I/ActivityManager(  564): Force stopping voicetry.bare appid=10150 user=0: from pid 3193
+12-28 08:29:30.831 D/DisplayManagerService(  564): Drop pending events for gone uid 10150
+12-28 08:29:30.831 I/ActivityManager(  564): Killing 3090:voicetry.bare/u0a150 (adj 700): stop voicetry.bare due to from pid 3193
+12-28 08:29:30.837 W/ActivityTaskManager(  564): Force removing ActivityRecord{7e87ae8 u0 voicetry.bare/voicetry.Main t19 f}}: app died, no saved state
+12-28 08:29:30.837 W/UsageStatsService(  564): Unexpected activity event reported! (voicetry.bare/voicetry.Main event : 23 instanceId : 49680294)
+--------- beginning of main
+12-28 08:29:30.837 W/InputManager-JNI(  564): Input channel object 'ff747e1 voicetry.bare/voicetry.Main (client)' was disposed without first being removed with the input manager!
+12-28 08:29:30.838 I/Zygote  (  371): Process 3090 exited due to signal 9 (Killed)
+12-28 08:29:30.839 I/TopTaskTracker( 1372): onTaskRemoved: taskId=19
+12-28 08:29:30.840 I/TopTaskTracker( 1372): onTaskRemoved: taskId=19
+12-28 08:29:30.840 W/ActivityManager(  564): setHasOverlayUi called on unknown pid: 3090
+12-28 08:29:30.840 V/ActivityManager(  564): Got obituary of 3090:voicetry.bare
+12-28 08:29:30.841 I/AppWidgetServiceImpl(  564): Received broadcast: android.intent.action.PACKAGE_RESTARTED on user 0
+12-28 08:29:30.841 I/AppWidgetServiceImpl(  564): Updating package stopped masked state for uid 10150 package voicetry.bare isStopped true
+12-28 08:29:30.841 D/CarrierSvcBindHelper( 1085): onHandleForceStop: [voicetry.bare]
+12-28 08:29:30.841 D/CarrierSvcBindHelper( 1085): No carrier app for: 0
+12-28 08:29:30.845 I/libprocessgroup(  564): Removed cgroup /sys/fs/cgroup/uid_10150/pid_3090
+12-28 08:29:30.852 I/netd    (  367): tetherGetStats() -> {[]} <0.41ms>
+12-28 08:29:30.922 D/EGL_emulation( 1372): app_time_stats: avg=185.80ms min=20.32ms max=1244.04ms count=10
+12-28 08:29:31.092 W/ActivityTaskManager(  564): callingPackage for (uid=2000, pid=3193) has no WPC
+12-28 08:29:31.092 W/OptProp (  564): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_ORIENTATION_OVERRIDE
+12-28 08:29:31.092 V/GrammaticalInflectionUtils(  564): AttributionSource: AttributionSource { uid = 10150, packageName = null, attributionTag = null, token = android.os.Binder@16f492a, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-28 08:29:31.093 W/OptProp (  564): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_RESIZEABLE_ACTIVITY_OVERRIDES
+12-28 08:29:31.093 W/OptProp (  564): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_MIN_ASPECT_RATIO_OVERRIDE
+12-28 08:29:31.104 I/ActivityTaskManager(  564): START u0 {flg=0x10000000 cmp=voicetry.bare/voicetry.Main (has extras)} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-28 08:29:31.108 V/WindowManagerShell(  941): Transition requested (#31): android.os.BinderProxy@c6a9d26 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=20 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=voicetry.bare/voicetry.Main } baseActivity=ComponentInfo{voicetry.bare/voicetry.Main} topActivity=ComponentInfo{voicetry.bare/voicetry.Main} origActivity=null realActivity=ComponentInfo{voicetry.bare/voicetry.Main} numActivities=1 lastActiveTime=102938 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@6aaad67} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{c2b6714 voicetry.Main} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 31 }
+12-28 08:29:31.114 V/GrammaticalInflectionUtils(  564): AttributionSource: AttributionSource { uid = 10150, packageName = null, attributionTag = null, token = android.os.Binder@16f492a, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-28 08:29:31.116 D/SplashScreenView(  941): Build android.window.SplashScreenView{98e2afe V.E...... ......ID 0,0-0,0}
+12-28 08:29:31.116 D/SplashScreenView(  941): Icon: view: android.widget.ImageView{115e25f V.ED..... ......I. 0,0-0,0 #1020504 android:id/splashscreen_icon_view} drawable: com.android.wm.shell.startingsurface.SplashscreenIconDrawableFactory$ImmobileIconDrawable@5c484ac size: 420
+12-28 08:29:31.116 D/SplashScreenView(  941): Branding: view: android.view.View{e211575 G.ED..... ......I. 0,0-0,0 #1020503 android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-28 08:29:31.130 D/CoreBackPreview(  564): Window{261b003 u0 Splash Screen voicetry.bare}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@4cecdfe, mPriority=0, mIsAnimationCallback=false}
+12-28 08:29:31.134 D/Zygote  (  371): Forked child process 3197
+12-28 08:29:31.135 I/ActivityManager(  564): Start proc 3197:voicetry.bare/u0a150 for next-top-activity {voicetry.bare/voicetry.Main}
+12-28 08:29:31.139 I/voicetry.bare( 3197): Using CollectorTypeCMC GC.
+12-28 08:29:31.142 W/voicetry.bare( 3197): Unexpected CPU variant for x86: x86_64.
+12-28 08:29:31.142 W/voicetry.bare( 3197): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-28 08:29:31.149 E/voicetry.bare( 3197): Not starting debugger since process cannot load the jdwp agent.
+12-28 08:29:31.151 D/nativeloader( 3197): Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-28 08:29:31.162 I/BpBinder(  438): onLastStrongRef automatically unlinking death recipients: 
+12-28 08:29:31.203 W/ziparchive( 3197): Unable to open '/data/app/~~B9Y4yQMbOOZezCZ-tZkNhw==/voicetry.bare-65E2NELXnpmbBIdwHsIvQQ==/base.dm': No such file or directory
+12-28 08:29:31.206 W/ziparchive( 3197): Unable to open '/data/app/~~B9Y4yQMbOOZezCZ-tZkNhw==/voicetry.bare-65E2NELXnpmbBIdwHsIvQQ==/base.dm': No such file or directory
+12-28 08:29:31.214 D/nativeloader( 3197): Configuring clns-7 for other apk /data/app/~~B9Y4yQMbOOZezCZ-tZkNhw==/voicetry.bare-65E2NELXnpmbBIdwHsIvQQ==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~B9Y4yQMbOOZezCZ-tZkNhw==/voicetry.bare-65E2NELXnpmbBIdwHsIvQQ==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/voicetry.bare
+12-28 08:29:31.231 V/GraphicsEnvironment( 3197): Currently set values for:
+12-28 08:29:31.233 V/GraphicsEnvironment( 3197):   angle_gl_driver_selection_pkgs=[]
+12-28 08:29:31.233 V/GraphicsEnvironment( 3197):   angle_gl_driver_selection_values=[]
+12-28 08:29:31.233 V/GraphicsEnvironment( 3197): Global.Settings values are invalid: number of packages: 0, number of values: 0
+12-28 08:29:31.233 V/GraphicsEnvironment( 3197): Neither updatable production driver nor prerelease driver is supported.
+12-28 08:29:31.378 W/SplitSelectStateCtor( 1372): Missing session instanceIds
+12-28 08:29:31.378 D/StatsLog( 1372): LAUNCHER_SPLIT_SELECTION_EXIT_INTERRUPTED
+12-28 08:29:31.384 D/WindowManagerShell(  941): setLauncherKeepClearAreaHeight: visible=false, height=294
+12-28 08:29:31.397 V/WindowManagerShell(  941): onTransitionReady(transaction=2422361556055)
+12-28 08:29:31.398 I/TopTaskTracker( 1372): onTaskMovedToFront: (moved taskInfo to front) taskId=20, baseIntent=Intent { flg=0x10000000 cmp=voicetry.bare/voicetry.Main }
+12-28 08:29:31.398 V/WindowManagerShell(  941): onTransitionReady (#31) android.os.BinderProxy@c6a9d26: {id=31 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@1194fae} m=OPEN f=NONE leash=Surface(name=Task=20)/@0xa3be8f3 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@ca2214f} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xb6e69b0 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1}]}
+12-28 08:29:31.398 V/WindowManagerShell(  941): Playing animation for (#31) android.os.BinderProxy@c6a9d26@0
+12-28 08:29:31.398 V/WindowManagerShell(  941):  try handler com.android.wm.shell.transition.DefaultMixedHandler@6d93c29
+12-28 08:29:31.398 V/WindowManagerShell(  941):  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@b894bae
+12-28 08:29:31.398 V/WindowManagerShell(  941):  try handler com.android.wm.shell.pip.PipTransition@5186d4f
+12-28 08:29:31.398 V/WindowManagerShell(  941):  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@6ceccdc
+12-28 08:29:31.399 V/WindowManagerShell(  941):  try handler com.android.wm.shell.recents.RecentsTransitionHandler@6a071e5
+12-28 08:29:31.399 V/ShellRecents(  941): RecentsTransitionHandler.startAnimation: no controller found
+12-28 08:29:31.399 V/WindowManagerShell(  941):  try handler com.android.wm.shell.splitscreen.StageCoordinator@12274ba
+12-28 08:29:31.399 V/WindowManagerShell(  941):  try handler com.android.wm.shell.transition.RemoteTransitionHandler@d188f6b
+12-28 08:29:31.399 V/WindowManagerShell(  941): Transition doesn't have explicit remote, search filters for match for {id=31 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@1194fae} m=OPEN f=NONE leash=Surface(name=Task=20)/@0xa3be8f3 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@ca2214f} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xb6e69b0 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1}]}
+12-28 08:29:31.399 V/WindowManagerShell(  941):  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher} launchCookie=null},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@394cce7, appThread = android.app.IApplicationThread$Stub$Proxy@e73d094, debugName = QuickstepLaunchHome }}
+12-28 08:29:31.399 V/WindowManagerShell(  941):  Delegate animation for (#31) to null
+12-28 08:29:31.399 V/WindowManagerShell(  941):  try handler com.android.wm.shell.transition.DefaultTransitionHandler@9f32286
+12-28 08:29:31.399 V/WindowManagerShell(  941): start default transition animation, info = {id=31 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@1194fae} m=OPEN f=NONE leash=Surface(name=Task=20)/@0xa3be8f3 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@ca2214f} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xb6e69b0 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1}]}
+12-28 08:29:31.399 V/WindowManagerShell(  941): loadAnimation: anim=android.view.animation.AnimationSet@c6345e5 animAttr=0x13 type=OPEN isEntrance=false
+12-28 08:29:31.399 V/WindowManagerShell(  941): loadAnimation: anim=android.view.animation.AnimationSet@2075b61 animAttr=0x12 type=OPEN isEntrance=true
+12-28 08:29:31.400 V/WindowManager(  564): Sent Transition (#31) createdAt=12-28 08:29:31.093 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=20 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=voicetry.bare/voicetry.Main } baseActivity=ComponentInfo{voicetry.bare/voicetry.Main} topActivity=ComponentInfo{voicetry.bare/voicetry.Main} origActivity=null realActivity=ComponentInfo{voicetry.bare/voicetry.Main} numActivities=1 lastActiveTime=102938 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{cf1f844 Task{c903467 #20 type=standard A=10150:voicetry.bare}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{5439d2d voicetry.Main} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 31 }
+12-28 08:29:31.400 V/WindowManager(  564):     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-28 08:29:31.400 V/WindowManager(  564):     info={id=31 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[
+12-28 08:29:31.400 V/WindowManager(  564):         {WCT{RemoteToken{cf1f844 Task{c903467 #20 type=standard A=10150:voicetry.bare}}} m=OPEN f=NONE leash=Surface(name=Task=20)/@0x77c9ed6 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},
+12-28 08:29:31.400 V/WindowManager(  564):         {WCT{RemoteToken{192f7ef Task{fff069c #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xfaf3437 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1}
+12-28 08:29:31.400 V/WindowManager(  564):     ]}
+12-28 08:29:31.402 V/WindowManagerShell(  941):  animated by com.android.wm.shell.transition.DefaultTransitionHandler@9f32286
+12-28 08:29:31.405 I/AppWidgetServiceImpl(  564): Received broadcast: android.intent.action.PACKAGE_UNSTOPPED on user 0
+12-28 08:29:31.408 I/AppWidgetServiceImpl(  564): Updating package stopped masked state for uid 10150 package voicetry.bare isStopped false
+12-28 08:29:31.414 V/WindowManagerShell(  941): Transition animation finished (aborted=false), notifying core (#31) android.os.BinderProxy@c6a9d26@0
+12-28 08:29:31.417 V/WindowManager(  564): Finish Transition (#31): created at 12-28 08:29:31.093 collect-started=0.025ms request-sent=10.664ms started=16.266ms ready=294.09ms sent=303.225ms finished=323.966ms
+12-28 08:29:31.422 V/WindowManagerShell(  941): Track 0 became idle
+12-28 08:29:31.422 V/WindowManagerShell(  941): All active transition animations finished
+12-28 08:29:31.422 W/UserManagerService(  564): Requested status bar icon for non-badged user 0
+12-28 08:29:31.423 W/UserManagerService(  564): Requested status bar icon for non-badged user 0
+12-28 08:29:31.424 W/UserManagerService(  564): Requested status bar icon for non-badged user 0
+12-28 08:29:31.447 I/VoiceTry( 3197): voicetry.bare [c0-bare] do=sr sdk=35 mic=false
+12-28 08:29:31.456 I/SpeechRecognitionManagerServiceImpl(  564): Client 10150 has opened 1 sessions
+12-28 08:29:31.456 I/VoiceTry( 3197): voicetry.bare [c0-bare] asked to listen at 10 ms (the default service)
+12-28 08:29:31.466 D/CompatChangeReporter(  564): Compat change id reported: 151861875; UID 10151; state: ENABLED
+12-28 08:29:31.466 V/GrammaticalInflectionUtils(  564): AttributionSource: AttributionSource { uid = 10151, packageName = null, attributionTag = null, token = android.os.Binder@16f492a, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-28 08:29:31.467 I/AppWidgetServiceImpl(  564): Received broadcast: android.intent.action.PACKAGE_UNSTOPPED on user 0
+12-28 08:29:31.467 I/AppWidgetServiceImpl(  564): Updating package stopped masked state for uid 10151 package org.woheller69.whisper isStopped false
+12-28 08:29:31.468 W/HWUI    ( 3197): Unknown dataspace 0
+12-28 08:29:31.481 D/CoreBackPreview(  564): Window{b192f1a u0 voicetry.bare/voicetry.Main}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@9fa0c28, mPriority=0, mIsAnimationCallback=false}
+12-28 08:29:31.482 D/Zygote  (  371): Forked child process 3214
+12-28 08:29:31.482 I/ActivityManager(  564): Start proc 3214:org.woheller69.whisper/u0a151 for service {org.woheller69.whisper/com.whispertflite.WhisperRecognitionService}
+12-28 08:29:31.496 I/EGL_emulation( 3197): Opening libGLESv1_CM_emulation.so
+12-28 08:29:31.496 I/EGL_emulation( 3197): Opening libGLESv2_emulation.so
+12-28 08:29:31.519 I/eller69.whisper( 3214): Late-enabling -Xcheck:jni
+12-28 08:29:31.538 I/eller69.whisper( 3214): Using CollectorTypeCMC GC.
+12-28 08:29:31.538 W/eller69.whisper( 3214): Unexpected CPU variant for x86: x86_64.
+12-28 08:29:31.538 W/eller69.whisper( 3214): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-28 08:29:31.577 D/nativeloader( 3214): Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-28 08:29:31.586 D/EGL_emulation(  941): app_time_stats: avg=339.21ms min=2.28ms max=1547.22ms count=6
+12-28 08:29:31.614 I/adbd    (  449): jdwp connection from 3214
+12-28 08:29:31.629 D/VRI[QuickstepLauncher]( 1372): visibilityChanged oldVisibility=true newVisibility=false
+12-28 08:29:31.670 D/OomAdjuster(  564): Not killing cached processes
+12-28 08:29:31.677 W/HWUI    ( 3197): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 08:29:31.764 D/ApplicationLoaders( 3214): Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-28 08:29:31.765 D/ApplicationLoaders( 3214): Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+12-28 08:29:31.769 W/ziparchive( 3214): Unable to open '/data/app/~~I-QKShxlSkof8VYmnX54Zg==/org.woheller69.whisper-hMb17o8ZrniQ5z771Lsg1Q==/base.dm': No such file or directory
+12-28 08:29:31.769 W/ziparchive( 3214): Unable to open '/data/app/~~I-QKShxlSkof8VYmnX54Zg==/org.woheller69.whisper-hMb17o8ZrniQ5z771Lsg1Q==/base.dm': No such file or directory
+12-28 08:29:31.864 D/EGL_emulation( 1372): app_time_stats: avg=1438.04ms min=127.49ms max=3965.06ms count=3
+--------- beginning of kernel
+12-28 08:29:32.090 I/servicemanager(    0): Caller(pid=3197,uid=10150,sid=u:r:untrusted_app:s0:c150,c256,c512,c768) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+12-28 08:29:31.873 I/hwservicemanager(  160): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-28 08:29:31.873 I/Gralloc4( 3197): mapper 4.x is not supported
+12-28 08:29:31.902 D/nativeloader( 3214): Configuring clns-7 for other apk /data/app/~~I-QKShxlSkof8VYmnX54Zg==/org.woheller69.whisper-hMb17o8ZrniQ5z771Lsg1Q==/base.apk. target_sdk_version=35, uses_libraries=, library_path=/data/app/~~I-QKShxlSkof8VYmnX54Zg==/org.woheller69.whisper-hMb17o8ZrniQ5z771Lsg1Q==/lib/x86_64:/data/app/~~I-QKShxlSkof8VYmnX54Zg==/org.woheller69.whisper-hMb17o8ZrniQ5z771Lsg1Q==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/org.woheller69.whisper
+12-28 08:29:31.910 D/CompatChangeReporter( 3214): Compat change id reported: 202956589; UID 10151; state: ENABLED
+12-28 08:29:31.928 V/GraphicsEnvironment( 3214): Currently set values for:
+12-28 08:29:31.929 V/GraphicsEnvironment( 3214):   angle_gl_driver_selection_pkgs=[]
+12-28 08:29:31.929 V/GraphicsEnvironment( 3214):   angle_gl_driver_selection_values=[]
+12-28 08:29:31.929 V/GraphicsEnvironment( 3214): Global.Settings values are invalid: number of packages: 0, number of values: 0
+12-28 08:29:31.929 V/GraphicsEnvironment( 3214): Neither updatable production driver nor prerelease driver is supported.
+12-28 08:29:31.961 D/CompatChangeReporter( 3214): Compat change id reported: 279646685; UID 10151; state: ENABLED
+12-28 08:29:32.026 I/netd    (  367): tetherGetStats() -> {[]} <2.18ms>
+12-28 08:29:32.497 E/SurfaceSyncGroup( 3197): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[Main]#0) as ready
+12-28 08:29:32.497 E/SurfaceSyncGroup( 3197): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[Main]#1) as ready
+12-28 08:29:32.503 W/ziparchive(  564): Unable to open '/data/app/~~B9Y4yQMbOOZezCZ-tZkNhw==/voicetry.bare-65E2NELXnpmbBIdwHsIvQQ==/base.dm': No such file or directory
+12-28 08:29:32.506 I/ActivityTaskManager(  564): Displayed voicetry.bare/voicetry.Main for user 0: +1s408ms
+12-28 08:29:32.787 I/logd    (    0): logdr: UID=2000 GID=2000 PID=3231 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:29:32.535 W/WindowOnBackDispatcher(  941): sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$ExternalSyntheticLambda11@f2a9bd6
+12-28 08:29:32.537 W/InputManager-JNI(  564): Input channel object '261b003 Splash Screen voicetry.bare (client)' was disposed without first being removed with the input manager!
+12-28 08:29:32.540 D/CoreBackPreview(  564): Window{261b003 u0 Splash Screen voicetry.bare EXITING}: Setting back callback null
+12-28 08:29:32.576 D/BaseDepthController( 1372): setSurface:
+12-28 08:29:32.576 D/BaseDepthController( 1372): 	mWaitingOnSurfaceValidity: false
+12-28 08:29:32.576 D/BaseDepthController( 1372): 	mSurface: null
+12-28 08:29:32.578 D/BaseDepthController( 1372): mSurface is null and mCurrentBlur is: 0
+12-28 08:29:32.578 D/StateManager( 1372): goToState - fromState: Normal, toState: Normal, partial trace:
+12-28 08:29:32.578 D/StateManager( 1372): 	at com.android.launcher3.statemanager.StateManager.moveToRestState(StateManager.java:453)
+12-28 08:29:32.578 D/StateManager( 1372): 	at com.android.launcher3.statemanager.StateManager.moveToRestState(StateManager.java:444)
+12-28 08:29:32.578 D/StateManager( 1372): 	at com.android.launcher3.statemanager.StatefulActivity.onStop(StatefulActivity.java:119)
+12-28 08:29:32.579 D/StatsLog( 1372): LAUNCHER_ONSTOP
+12-28 08:29:32.580 I/AppWidgetServiceImpl(  564): setAppWidgetHidden() 0
+12-28 08:29:32.592 I/RecognitionService( 3214): #startListening received from a caller without permission android.permission.RECORD_AUDIO.
+12-28 08:29:32.592 I/VoiceTry( 3197): voicetry.bare [c0-bare] error 9 (insufficient permissions) at 1145 ms
+12-28 08:29:32.647 D/EGL_emulation(  941): app_time_stats: avg=529.07ms min=90.96ms max=967.19ms count=2
+12-28 08:29:32.652 I/HWUI    ( 3197): Davey! duration=1053ms; Flags=1, FrameTimelineVsyncId=30309, IntendedVsync=103311216421, Vsync=103311216421, InputEventId=0, HandleInputStart=103313919850, AnimationStart=103313920265, PerformTraversalsStart=103313920490, DrawStart=103803612987, FrameDeadline=103327883087, FrameInterval=103313917619, FrameStartTime=16666666, SyncQueued=103804556529, SyncStart=103858447409, IssueDrawCommandsStart=103859427225, SwapBuffers=104260702690, FrameCompleted=104418410791, DequeueBufferDuration=3125, QueueBufferDuration=137374, GpuCompleted=104418410791, SwapBuffersCompleted=104347339149, DisplayPresentTime=72904454231359566, CommandSubmissionCompleted=104260702690, 
+12-28 08:29:32.661 I/ImeTracker(  564): voicetry.bare:83bb0daf: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-28 08:29:32.661 I/ImeTracker(  564): voicetry.bare:83bb0daf: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-28 08:29:33.062 I/logd    (    0): logdr: UID=2000 GID=2000 PID=3235 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:29:33.076 I/logd    (    0): logdr: UID=2000 GID=2000 PID=3238 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:29:32.858 V/ActivityThread( 2490): getPackageInfo() caused update to cached ApplicationInfo for package android.ext.services
+12-28 08:29:33.091 I/logd    (    0): logdr: UID=2000 GID=2000 PID=3241 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:29:32.877 D/CompatChangeReporter(  564): Compat change id reported: 311208629; UID 10134; state: ENABLED

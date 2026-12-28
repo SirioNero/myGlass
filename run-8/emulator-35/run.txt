@@ -1,0 +1,397 @@
+== Android 15 (API 35), Android/sdk_phone64_x86_64/emu64x:15/AE3A.240806.019/12368160:userdebug/test-keys
+   emulator microphone: OK 
+   install voicetry-ears: Install command complete in 509 ms
+   install voicetry-client: Install command complete in 373 ms
+   install voicetry-bare: Install command complete in 395 ms
+   (the runner played p3-piper)
+   the monitor of the sink, on the runner: 79935 samples, rms 3241.6
+-- a0-mine: voicetry.ears (microphone) on the screen listens by itself while the runner plays a phrase
+   (PulseAudio is recorded by: 0	0	3	protocol-native.c	s16le 2ch 44100Hz)
+   (the runner played p3-piper)
+   . 08:28:20.117 W/RecognitionServiceInfo(  564): Parse error in getAvailableServices: No android.speech meta-data for voicetry.ears
+   . 08:28:20.685 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:20.776 D/SystemServerTimingAsync(  564): ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.sensorprivacy.SensorPrivacyService
+   . 08:28:20.776 V/SystemServerTimingAsync(  564): ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.sensorprivacy.SensorPrivacyService took to complete: 0ms
+   . 08:28:20.781 D/SystemServerTimingAsync(  564): ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.speech.SpeechRecognitionManagerService
+   . 08:28:20.782 V/SystemServerTimingAsync(  564): ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.speech.SpeechRecognitionManagerService took to complete: 0ms
+   . 08:28:20.829 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:20.836 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:20.844 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:20.847 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:21.537 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:21.551 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+-- a1-bound: voicetry.bare (no microphone) on the screen binds voicetry.ears with BIND_INCLUDE_CAPABILITIES
+   (the runner played p3-piper)
+   . 08:28:27.140 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:27.370 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:27.379 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:27.383 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:27.407 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:27.418 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:27.433 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:27.436 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:27.441 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:27.446 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:27.458 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:27.474 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+-- a2-bound-nocaps: the same, without BIND_INCLUDE_CAPABILITIES
+   (the runner played p3-piper)
+   . 08:28:33.206 I/audioserver(  434): App op 27 missing, silencing record AttributionSourceState{pid: 2362, uid: 10148, deviceId: 0, packageName: voicetry.ears, attributionTag: (null), token: binder:0x7dbb84a63430, renouncedPermissions: [], next: []}
+   . 08:28:33.212 E/AppOps  (  564): Operation not started: uid=10148 pkg=voicetry.ears(null) op=RECORD_AUDIO
+   . 08:28:33.298 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:33.313 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:33.330 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:33.345 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:33.362 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:33.377 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:33.394 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:33.409 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:33.426 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:33.441 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+-- a3-bound-behind: with BIND_INCLUDE_CAPABILITIES, but voicetry.bare goes behind (Home) before asking
+   (the runner played p3-piper)
+   . 08:28:42.721 I/audioserver(  434): App op 27 missing, silencing record AttributionSourceState{pid: 2362, uid: 10148, deviceId: 0, packageName: voicetry.ears, attributionTag: (null), token: binder:0x7dbb84a66710, renouncedPermissions: [], next: []}
+   . 08:28:42.723 E/AppOps  (  564): Operation not started: uid=10148 pkg=voicetry.ears(null) op=RECORD_AUDIO
+   . 08:28:43.749 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:46.117 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:46.166 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:46.181 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:46.198 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:46.213 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:46.229 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:46.245 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:46.261 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:46.277 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   microphone off in quick settings: 
+-- a4-toggle-bound: microphone off: voicetry.bare on the screen binds voicetry.ears with BIND_INCLUDE_CAPABILITIES
+   (the runner played p3-piper)
+   . 08:28:48.670 I/audioserver(  434): App op 27 missing, silencing record AttributionSourceState{pid: 2362, uid: 10148, deviceId: 0, packageName: voicetry.ears, attributionTag: (null), token: binder:0x7dbb84a662f0, renouncedPermissions: [], next: []}
+   . 08:28:48.687 I/SensorPrivacyService(  564): voicetry.ears/10148 started using sensor 1 but no activity or foreground service was running. The user will not be informed. System components should check if sensor privacy is enabled for the sensor before accessing it.
+   . 08:28:48.742 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:48.753 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:48.769 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:48.785 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:48.805 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:48.855 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:48.865 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:48.882 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:48.897 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:48.913 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+-- a5-toggle-mine: microphone off: voicetry.ears on the screen listens by itself
+   (PulseAudio is recorded by: 0	0	3	protocol-native.c	s16le 2ch 44100Hz)
+   (the runner played p3-piper)
+   . 08:28:54.218 W/RecognitionServiceInfo(  564): Parse error in getAvailableServices: No android.speech meta-data for voicetry.ears
+   . 08:28:54.662 I/audioserver(  434): App op 27 missing, silencing record AttributionSourceState{pid: 2735, uid: 10148, deviceId: 0, packageName: voicetry.ears, attributionTag: (null), token: binder:0x7dbb84a64e50, renouncedPermissions: [], next: []}
+   . 08:28:54.669 I/SensorPrivacyService(  564): voicetry.ears/10148 started using sensor 1 but no activity or foreground service was running. The user will not be informed. System components should check if sensor privacy is enabled for the sensor before accessing it.
+   . 08:28:54.733 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:54.830 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:54.846 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:54.863 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:54.878 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:54.926 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:54.941 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:54.959 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:28:54.974 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+-- b0-who: who takes what, seen from voicetry.bare
+   voice_recognition_service=voicetry.ears/voicetry.TryRecognizer assistant=null voice_interaction_service=
+   ASSISTANT role holders: 
+   SET_ALARM: + permission:com.android.alarm.permission.SET_ALARM   package:android   label:set an alarm   description:Allows the app to set an alarm in an installed alarm clock app. Some alarm clock apps may not implement this feature.   protectionLevel:normal 
+-- b1-named: voicetry.client (microphone) asks TryRecognizer by its name, not chosen in Settings
+   (the runner played p1-piper)
+   . 08:29:05.546 I/SpeechRecognitionManagerServiceImpl(  564): Client 10149 has opened 1 sessions
+   . 08:29:06.379 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:29:06.394 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:29:06.417 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:29:06.427 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:29:06.442 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:29:06.458 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:29:06.474 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:29:08.266 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:29:08.282 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:29:08.330 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:29:08.346 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+-- b2-named-bare: voicetry.bare (no microphone) asks TryRecognizer by its name
+   . 08:29:12.445 I/SpeechRecognitionManagerServiceImpl(  564): Client 10150 has opened 1 sessions
+   . 08:29:12.478 I/RecognitionService( 2735): #startListening received from a caller without permission android.permission.RECORD_AUDIO.
+-- b3-default: voicetry.client asks the service chosen in Settings, now TryRecognizer
+   (the runner played p1-piper)
+   . 08:29:14.967 I/RemoteSpeechRecognitionService(  564): Connection to speech recognition service lost, but no #startListening has been invoked yet.
+   . 08:29:14.967 W/RecognitionService( 2735): #cancel received for a listener which has not started a session - ignoring this call.
+   . 08:29:15.394 I/SpeechRecognitionManagerServiceImpl(  564): Client 10149 has opened 1 sessions
+   . 08:29:15.525 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:29:15.634 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:29:15.644 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:29:15.648 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:29:15.654 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:29:15.658 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:29:15.662 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:29:15.665 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:29:15.669 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+-- b4-default-bare: voicetry.bare asks the service chosen in Settings, TryRecognizer
+   . 08:29:22.144 I/SpeechRecognitionManagerServiceImpl(  564): Client 10150 has opened 1 sessions
+   . 08:29:23.319 I/RecognitionService( 2735): #startListening received from a caller without permission android.permission.RECORD_AUDIO.
+-- b5-default-bare-own: voicetry.bare gives its own sound (EXTRA_AUDIO_SOURCE) to TryRecognizer
+   . 08:29:25.512 I/SpeechRecognitionManagerServiceImpl(  564): Client 10150 has opened 1 sessions
+   . 08:29:25.582 E/AppOps  (  564): Operation not started: uid=10148 pkg=voicetry.ears(null) op=RECORD_AUDIO
+   . 08:29:25.582 E/AppOps  (  564): Attribution not found: uid=10150 pkg=voicetry.bare(null) op=RECORD_AUDIO
+   . 08:29:25.582 I/RecognitionService( 2735): #startListening received from a caller without permission android.permission.RECORD_AUDIO.
+   . 08:29:25.687 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:29:25.719 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:29:25.734 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:29:25.750 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:29:25.766 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:29:25.783 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:29:25.799 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:29:25.830 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   install Whisper: Success
+   Whisper's files:  denied 
+   voice_recognition_service=org.woheller69.whisper/com.whispertflite.WhisperRecognitionService
+-- c0-bare: voicetry.bare asks Whisper (chosen in Settings)
+   . 08:29:31.456 I/SpeechRecognitionManagerServiceImpl(  564): Client 10150 has opened 1 sessions
+   . 08:29:31.482 I/ActivityManager(  564): Start proc 3214:org.woheller69.whisper/u0a151 for service {org.woheller69.whisper/com.whispertflite.WhisperRecognitionService}
+   . 08:29:32.592 I/RecognitionService( 3214): #startListening received from a caller without permission android.permission.RECORD_AUDIO.
+-- c0-own: voicetry.client gives its own sound to Whisper (EXTRA_AUDIO_SOURCE)
+   . 08:29:34.107 W/RecognitionService( 2735): #cancel received for a listener which has not started a session - ignoring this call.
+   . 08:29:34.108 I/RemoteSpeechRecognitionService(  564): Connection to speech recognition service lost, but no #startListening has been invoked yet.
+   . 08:29:34.665 I/SpeechRecognitionManagerServiceImpl(  564): Client 10149 has opened 1 sessions
+   . 08:29:34.694 W/WhisperRecognitionService( 3214): EXTRA_AUDIO_SOURCE not supported
+-- c-small-p1: voicetry.client asks Whisper small (chosen in Settings), Piper's voice
+   (the runner played p1-piper)
+   . 08:29:37.994 I/SpeechRecognitionManagerServiceImpl(  564): Client 10149 has opened 1 sessions
+   . 08:29:38.024 I/ActivityManager(  564): Start proc 3341:org.woheller69.whisper/u0a151 for service {org.woheller69.whisper/com.whispertflite.WhisperRecognitionService}
+   . 08:29:39.382 D/WhisperRecognitionService( 3341): default langToken -1
+   . 08:29:39.382 D/WhisperRecognitionService( 3341): StartListening in it-IT
+   . 08:29:39.893 D/WhisperRecognitionService( 3341): Initialized: whisper-small.TOP_WORLD.tflite
+   . 08:29:39.893 D/WhisperRecognitionService( 3341): Language token 50274
+   . 08:29:39.937 D/Recorder( 3341): Recording starts now
+   . 08:29:40.034 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:29:40.703 D/Recorder( 3341): VAD Speech detected: recording starts
+   . 08:29:43.023 D/Recorder( 3341): Total bytes recorded: 96960
+   . 08:29:43.045 D/WhisperRecognitionService( 3341): Start Transcription
+   . 08:30:12.710 D/WhisperRecognitionService( 3341): attiva un timer di 10 minuti
+-- c-small-p2: voicetry.client asks Whisper small (chosen in Settings), Piper's voice
+   (the runner played p2-piper)
+   . 08:30:14.279 I/RemoteSpeechRecognitionService(  564): Connection to speech recognition service lost, but no #startListening has been invoked yet.
+   . 08:30:14.326 W/RecognitionService( 3341): #cancel received for a listener which has not started a session - ignoring this call.
+   . 08:30:14.789 I/SpeechRecognitionManagerServiceImpl(  564): Client 10149 has opened 1 sessions
+   . 08:30:14.815 D/WhisperRecognitionService( 3341): default langToken -1
+   . 08:30:14.820 D/WhisperRecognitionService( 3341): StartListening in it-IT
+   . 08:30:15.266 D/WhisperRecognitionService( 3341): Initialized: whisper-small.TOP_WORLD.tflite
+   . 08:30:15.266 D/WhisperRecognitionService( 3341): Language token 50274
+   . 08:30:15.274 D/Recorder( 3341): Recording starts now
+   . 08:30:15.341 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:30:15.887 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:30:16.618 D/Recorder( 3341): VAD Speech detected: recording starts
+   . 08:30:18.155 D/Recorder( 3341): Total bytes recorded: 90240
+-- c-small-p3: voicetry.client asks Whisper small (chosen in Settings), Piper's voice
+   (the runner played p3-piper)
+   . 08:30:48.790 W/RecognitionService( 3341): #cancel received for a listener which has not started a session - ignoring this call.
+   . 08:30:48.791 I/RemoteSpeechRecognitionService(  564): Connection to speech recognition service lost, but no #startListening has been invoked yet.
+   . 08:30:49.370 I/SpeechRecognitionManagerServiceImpl(  564): Client 10149 has opened 1 sessions
+   . 08:30:50.405 D/WhisperRecognitionService( 3341): default langToken -1
+   . 08:30:50.405 D/WhisperRecognitionService( 3341): StartListening in it-IT
+   . 08:30:50.673 D/WhisperRecognitionService( 3341): Initialized: whisper-small.TOP_WORLD.tflite
+   . 08:30:50.673 D/WhisperRecognitionService( 3341): Language token 50274
+   . 08:30:50.676 D/Recorder( 3341): Recording starts now
+   . 08:30:50.739 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:30:51.505 D/Recorder( 3341): VAD Speech detected: recording starts
+   . 08:30:53.553 D/Recorder( 3341): Total bytes recorded: 90240
+   . 08:30:53.575 D/WhisperRecognitionService( 3341): Start Transcription
+-- c-small-p4: voicetry.client asks Whisper small (chosen in Settings), Piper's voice
+   (the runner played p4-piper)
+   . 08:31:24.783 W/RecognitionService( 3341): #cancel received for a listener which has not started a session - ignoring this call.
+   . 08:31:24.784 I/RemoteSpeechRecognitionService(  564): Connection to speech recognition service lost, but no #startListening has been invoked yet.
+   . 08:31:25.210 I/SpeechRecognitionManagerServiceImpl(  564): Client 10149 has opened 1 sessions
+   . 08:31:25.242 D/WhisperRecognitionService( 3341): default langToken -1
+   . 08:31:25.242 D/WhisperRecognitionService( 3341): StartListening in it-IT
+   . 08:31:25.535 D/WhisperRecognitionService( 3341): Initialized: whisper-small.TOP_WORLD.tflite
+   . 08:31:25.535 D/WhisperRecognitionService( 3341): Language token 50274
+   . 08:31:25.538 D/Recorder( 3341): Recording starts now
+   . 08:31:25.613 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:31:26.301 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:31:27.514 D/Recorder( 3341): VAD Speech detected: recording starts
+   . 08:31:29.802 D/Recorder( 3341): Total bytes recorded: 134400
+-- c-small-p5: voicetry.client asks Whisper small (chosen in Settings), Piper's voice
+   (the runner played p5-piper)
+   . 08:32:00.858 W/RecognitionService( 3341): #cancel received for a listener which has not started a session - ignoring this call.
+   . 08:32:00.859 I/RemoteSpeechRecognitionService(  564): Connection to speech recognition service lost, but no #startListening has been invoked yet.
+   . 08:32:01.341 I/SpeechRecognitionManagerServiceImpl(  564): Client 10149 has opened 1 sessions
+   . 08:32:02.523 D/WhisperRecognitionService( 3341): default langToken -1
+   . 08:32:02.523 D/WhisperRecognitionService( 3341): StartListening in it-IT
+   . 08:32:02.867 D/WhisperRecognitionService( 3341): Initialized: whisper-small.TOP_WORLD.tflite
+   . 08:32:02.867 D/WhisperRecognitionService( 3341): Language token 50274
+   . 08:32:02.869 D/Recorder( 3341): Recording starts now
+   . 08:32:02.925 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:32:03.848 D/Recorder( 3341): VAD Speech detected: recording starts
+   . 08:32:05.880 D/Recorder( 3341): Total bytes recorded: 95040
+   . 08:32:05.902 D/WhisperRecognitionService( 3341): Start Transcription
+-- c-small-p3-espeak: voicetry.client asks Whisper small, espeak's voice
+   (the runner played p3-espeak)
+   . 08:32:36.900 W/RecognitionService( 3341): #cancel received for a listener which has not started a session - ignoring this call.
+   . 08:32:36.901 I/RemoteSpeechRecognitionService(  564): Connection to speech recognition service lost, but no #startListening has been invoked yet.
+   . 08:32:37.310 I/SpeechRecognitionManagerServiceImpl(  564): Client 10149 has opened 1 sessions
+   . 08:32:37.346 D/WhisperRecognitionService( 3341): default langToken -1
+   . 08:32:37.346 D/WhisperRecognitionService( 3341): StartListening in it-IT
+   . 08:32:37.679 D/WhisperRecognitionService( 3341): Initialized: whisper-small.TOP_WORLD.tflite
+   . 08:32:37.679 D/WhisperRecognitionService( 3341): Language token 50274
+   . 08:32:37.682 D/Recorder( 3341): Recording starts now
+   . 08:32:37.808 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:32:39.420 D/Recorder( 3341): VAD Speech detected: recording starts
+   . 08:32:41.820 D/Recorder( 3341): Total bytes recorded: 128640
+   . 08:32:41.841 D/WhisperRecognitionService( 3341): Start Transcription
+-- c-base-p1: voicetry.client asks Whisper base (chosen in Settings), Piper's voice
+   (the runner played p1-piper)
+   . 08:33:14.103 I/SpeechRecognitionManagerServiceImpl(  564): Client 10149 has opened 1 sessions
+   . 08:33:14.123 I/ActivityManager(  564): Start proc 5739:org.woheller69.whisper/u0a151 for service {org.woheller69.whisper/com.whispertflite.WhisperRecognitionService}
+   . 08:33:15.498 D/WhisperRecognitionService( 5739): default langToken -1
+   . 08:33:15.498 D/WhisperRecognitionService( 5739): StartListening in it-IT
+   . 08:33:15.722 D/WhisperRecognitionService( 5739): Initialized: whisper-base.TOP_WORLD.tflite
+   . 08:33:15.722 D/WhisperRecognitionService( 5739): Language token 50274
+   . 08:33:15.737 D/Recorder( 5739): Recording starts now
+   . 08:33:15.819 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:33:15.881 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:33:15.897 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:33:15.913 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:33:15.929 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+-- c-base-p2: voicetry.client asks Whisper base (chosen in Settings), Piper's voice
+   (the runner played p2-piper)
+   . 08:33:47.810 I/SpeechRecognitionManagerServiceImpl(  564): Client 10149 has opened 1 sessions
+   . 08:33:47.822 D/WhisperRecognitionService( 5739): default langToken -1
+   . 08:33:47.823 D/WhisperRecognitionService( 5739): StartListening in it-IT
+   . 08:33:48.107 D/WhisperRecognitionService( 5739): Initialized: whisper-base.TOP_WORLD.tflite
+   . 08:33:48.107 D/WhisperRecognitionService( 5739): Language token 50274
+   . 08:33:48.131 D/Recorder( 5739): Recording starts now
+   . 08:33:48.194 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:33:48.226 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:33:48.883 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:33:49.615 D/Recorder( 5739): VAD Speech detected: recording starts
+   . 08:33:51.151 D/Recorder( 5739): Total bytes recorded: 95040
+   . 08:33:51.176 D/WhisperRecognitionService( 5739): Start Transcription
+-- c-base-p3: voicetry.client asks Whisper base (chosen in Settings), Piper's voice
+   (the runner played p3-piper)
+   . 08:34:02.503 I/RemoteSpeechRecognitionService(  564): Connection to speech recognition service lost, but no #startListening has been invoked yet.
+   . 08:34:02.503 W/RecognitionService( 5739): #cancel received for a listener which has not started a session - ignoring this call.
+   . 08:34:02.979 I/SpeechRecognitionManagerServiceImpl(  564): Client 10149 has opened 1 sessions
+   . 08:34:03.080 D/WhisperRecognitionService( 5739): default langToken -1
+   . 08:34:03.080 D/WhisperRecognitionService( 5739): StartListening in it-IT
+   . 08:34:03.266 D/WhisperRecognitionService( 5739): Initialized: whisper-base.TOP_WORLD.tflite
+   . 08:34:03.266 D/WhisperRecognitionService( 5739): Language token 50274
+   . 08:34:03.272 D/Recorder( 5739): Recording starts now
+   . 08:34:03.325 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:34:03.341 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:34:03.357 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:34:03.373 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+-- c-base-p4: voicetry.client asks Whisper base (chosen in Settings), Piper's voice
+   (the runner played p4-piper)
+   . 08:34:35.187 I/SpeechRecognitionManagerServiceImpl(  564): Client 10149 has opened 1 sessions
+   . 08:34:35.210 D/WhisperRecognitionService( 5739): default langToken -1
+   . 08:34:35.210 D/WhisperRecognitionService( 5739): StartListening in it-IT
+   . 08:34:35.478 D/WhisperRecognitionService( 5739): Initialized: whisper-base.TOP_WORLD.tflite
+   . 08:34:35.478 D/WhisperRecognitionService( 5739): Language token 50274
+   . 08:34:35.486 D/Recorder( 5739): Recording starts now
+   . 08:34:35.570 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:34:37.349 D/Recorder( 5739): VAD Speech detected: recording starts
+   . 08:34:39.621 D/Recorder( 5739): Total bytes recorded: 130560
+   . 08:34:39.642 D/WhisperRecognitionService( 5739): Start Transcription
+   . 08:34:49.488 D/WhisperRecognitionService( 5739): Dentista Marte di alle 15
+-- c-base-p5: voicetry.client asks Whisper base (chosen in Settings), Piper's voice
+   (the runner played p5-piper)
+   . 08:34:50.865 I/RemoteSpeechRecognitionService(  564): Connection to speech recognition service lost, but no #startListening has been invoked yet.
+   . 08:34:50.865 W/RecognitionService( 5739): #cancel received for a listener which has not started a session - ignoring this call.
+   . 08:34:51.266 I/SpeechRecognitionManagerServiceImpl(  564): Client 10149 has opened 1 sessions
+   . 08:34:51.296 D/WhisperRecognitionService( 5739): default langToken -1
+   . 08:34:51.296 D/WhisperRecognitionService( 5739): StartListening in it-IT
+   . 08:34:51.546 D/WhisperRecognitionService( 5739): Initialized: whisper-base.TOP_WORLD.tflite
+   . 08:34:51.546 D/WhisperRecognitionService( 5739): Language token 50274
+   . 08:34:51.550 D/Recorder( 5739): Recording starts now
+   . 08:34:51.642 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:34:51.653 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:34:51.669 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:34:51.687 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+-- c-base-p3-espeak: voicetry.client asks Whisper base, espeak's voice
+   (the runner played p3-espeak)
+   . 08:35:23.362 I/SpeechRecognitionManagerServiceImpl(  564): Client 10149 has opened 1 sessions
+   . 08:35:23.384 D/WhisperRecognitionService( 5739): default langToken -1
+   . 08:35:23.384 D/WhisperRecognitionService( 5739): StartListening in it-IT
+   . 08:35:23.612 D/WhisperRecognitionService( 5739): Initialized: whisper-base.TOP_WORLD.tflite
+   . 08:35:23.612 D/WhisperRecognitionService( 5739): Language token 50274
+   . 08:35:23.613 D/Recorder( 5739): Recording starts now
+   . 08:35:23.705 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:35:25.606 D/Recorder( 5739): VAD Speech detected: recording starts
+   . 08:35:27.798 D/Recorder( 5739): Total bytes recorded: 131520
+   . 08:35:27.821 D/WhisperRecognitionService( 5739): Start Transcription
+   . 08:35:37.836 D/WhisperRecognitionService( 5739): accendi a uccendo chi ha
+-- c-window: voicetry.bare (no microphone) opens Whisper's window (RECOGNIZE_SPEECH) with Whisper small
+   (the runner played p2-piper)
+   . 08:35:39.972 D/WhisperRecognition( 7349): default langToken -1
+   . 08:35:39.972 D/WhisperRecognition( 7349): StartListening in it-IT
+   . 08:35:40.663 D/Recorder( 7349): Recording starts now
+   . 08:35:40.797 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:35:40.813 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:35:40.828 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:35:40.843 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:35:40.859 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:35:40.875 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:35:40.891 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:35:40.907 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:35:40.923 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   keyboard before: com.android.inputmethod.latin/.LatinIME; enable Whisper's: Input method org.woheller69.whisper/com.whispertflite.WhisperInputMethodService: now enabled for user #0
+-- c-keyboard: voicetry.bare (no microphone) has a field; Whisper's keyboard (small, automatic) writes in it
+   (the runner played p2-piper)
+   . 08:36:17.610 D/Recorder( 7349): Recording starts now
+   . 08:36:17.769 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:36:18.776 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:36:18.837 D/Recorder( 7349): VAD Speech detected: recording starts
+   . 08:36:18.936 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:36:19.608 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:36:19.624 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+   . 08:36:20.374 D/Recorder( 7349): Total bytes recorded: 83520
+   keyboard after: com.android.inputmethod.latin/.LatinIME
+   install com.bnyro.clock.apk: Success
+   install org.fossify.clock.apk: Success
+-- d0-who: who takes the timer, now
+   . 08:36:56.409 I/VoiceTry( 8247): voicetry.bare [d0-who] recognition services: org.woheller69.whisper/com.whispertflite.WhisperRecognitionService (needs android.permission.RECORD_AUDIO) voicetry.ears/voicetry.TryRecognizer
+-- d-deskclock-timer-bare: voicetry.bare asks com.android.deskclock for SET_TIMER, skip UI true
+   . 08:36:58.838 W/ActivityTaskManager(  564): Permission Denial: starting Intent { act=android.intent.action.SET_TIMER pkg=com.android.deskclock cmp=com.android.deskclock/.HandleSetAlarmApiCalls (has extras) } from ProcessRecord{3d6b53f 8284:voicetry.bare/u0a150} (pid=8284, uid=10150) requires com.android.alarm.permission.SET_ALARM
+   . 08:36:58.883 I/VoiceTry( 8284): voicetry.bare [d-deskclock-timer-bare] clock com.android.deskclock SET_TIMER skip=true: refused, Permission Denial: starting Intent { act=android.intent.action.SET_TIMER pkg=com.android.deskclock cmp=com.android.deskclock/.HandleSetAlarmApiCalls (has extras) } from ProcessRecord{3d6b53f 8284:voicetry.bare/u0a150} (pid=8284, uid=10150) requires com.android.alarm.permission.SET_ALARM
+-- d-deskclock-timer-client: voicetry.client asks com.android.deskclock for SET_TIMER, skip UI true
+   @ ELAPSED_WAKEUP #5: Alarm{64d62af type 2 origWhen 1157996 whenElapsed 1157996 com.android.deskclock}
+-- d-deskclock-alarm-client: voicetry.client asks com.android.deskclock for SET_ALARM, skip UI true
+   @ ELAPSED_WAKEUP #5: Alarm{64d62af type 2 origWhen 1157996 whenElapsed 1157996 com.android.deskclock}
+   @ RTC_WAKEUP #20: Alarm{7944c0f type 0 origWhen 1798520400000 whenElapsed 73931835 com.android.deskclock}
+   @ RTC_WAKEUP #22: Alarm{e0bf27a type 0 origWhen 1798527600000 whenElapsed 81131834 com.android.deskclock}
+-- d-deskclock-timer-ui: voicetry.client asks com.android.deskclock for SET_TIMER, skip UI false
+   @ ELAPSED_WAKEUP #5: Alarm{b6c5470 type 2 origWhen 1157996 whenElapsed 1157996 com.android.deskclock}
+   @ RTC_WAKEUP #20: Alarm{7944c0f type 0 origWhen 1798520400000 whenElapsed 73931835 com.android.deskclock}
+   @ RTC_WAKEUP #22: Alarm{e0bf27a type 0 origWhen 1798527600000 whenElapsed 81131834 com.android.deskclock}
+-- d-clock-timer-bare: voicetry.bare asks org.fossify.clock for SET_TIMER, skip UI true
+   ! android.title=String (09:56)
+   ! android.text=String (Timer for VoiceTry is running)
+-- d-clock-timer-client: voicetry.client asks org.fossify.clock for SET_TIMER, skip UI true
+   ! android.title=String (09:50)
+   ! android.text=String (Timer for VoiceTry is running)
+   ! android.title=String (09:50)
+   ! android.text=String (Timer for VoiceTry is running)
+   ! android.title=String (09:49)
+   ! android.text=String (Timer for VoiceTry is running)
+-- d-clock-alarm-client: voicetry.client asks org.fossify.clock for SET_ALARM, skip UI true
+   ! android.title=String (09:43)
+   ! android.text=String (Timer for VoiceTry is running)
+   @ RTC_WAKEUP #20: Alarm{624698 type 0 origWhen 1798527000000 whenElapsed 80531834 org.fossify.clock}
+   @ RTC_WAKEUP #21: Alarm{8fb157 type 0 origWhen 1798527600000 whenElapsed 81131835 org.fossify.clock}
+-- d-clock-timer-ui: voicetry.client asks org.fossify.clock for SET_TIMER, skip UI false
+   @ RTC_WAKEUP #20: Alarm{624698 type 0 origWhen 1798527000000 whenElapsed 80531834 org.fossify.clock}
+   @ RTC_WAKEUP #21: Alarm{8fb157 type 0 origWhen 1798527600000 whenElapsed 81131835 org.fossify.clock}
+-- d-clock-timer-bare: voicetry.bare asks com.bnyro.clock for SET_TIMER, skip UI true
+-- d-clock-timer-client: voicetry.client asks com.bnyro.clock for SET_TIMER, skip UI true
+-- d-clock-alarm-client: voicetry.client asks com.bnyro.clock for SET_ALARM, skip UI true
+-- d-clock-timer-ui: voicetry.client asks com.bnyro.clock for SET_TIMER, skip UI false
+-- e-role: voicetry.bare (an activity for ACTION_ASSIST, nothing else) as the digital assistant
+   add: 
+   holders: voicetry.bare assistant=voicetry.bare/voicetry.Assist
+-- e-assist-key: the assistant key (KEYCODE_ASSIST), voicetry.bare holding the role
+-- e-assist-home: a long press on Home, voicetry.bare holding the role
+   (waited 10 s for /assist opened/: it did not come)
+   permissions of voicetry.bare as assistant: 
+   remove: 
+== done

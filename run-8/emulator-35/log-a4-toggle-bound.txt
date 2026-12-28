@@ -1,0 +1,512 @@
+--------- beginning of system
+12-28 08:28:48.148 I/ActivityManager(  564): Force stopping voicetry.bare appid=10150 user=0: from pid 2676
+12-28 08:28:48.149 D/DisplayManagerService(  564): Drop pending events for gone uid 10150
+12-28 08:28:48.149 I/ActivityManager(  564): Killing 2585:voicetry.bare/u0a150 (adj 910): stop voicetry.bare due to from pid 2676
+12-28 08:28:48.154 W/ActivityTaskManager(  564): Force removing ActivityRecord{a3d3bb2 u0 voicetry.bare/voicetry.Main t11 f}}: app died, no saved state
+12-28 08:28:48.154 W/UsageStatsService(  564): Unexpected activity event reported! (voicetry.bare/voicetry.Main event : 23 instanceId : 126264960)
+--------- beginning of main
+12-28 08:28:48.154 W/InputManager-JNI(  564): Input channel object 'a7fba9d voicetry.bare/voicetry.Main (client)' was disposed without first being removed with the input manager!
+12-28 08:28:48.155 I/Zygote  (  371): Process 2585 exited due to signal 9 (Killed)
+12-28 08:28:48.156 I/TopTaskTracker( 1372): onTaskRemoved: taskId=11
+12-28 08:28:48.156 I/TopTaskTracker( 1372): onTaskRemoved: taskId=11
+12-28 08:28:48.157 V/ActivityManager(  564): Got obituary of 2585:voicetry.bare
+12-28 08:28:48.157 W/ActivityManager(  564): setHasOverlayUi called on unknown pid: 2585
+12-28 08:28:48.158 I/AppWidgetServiceImpl(  564): Received broadcast: android.intent.action.PACKAGE_RESTARTED on user 0
+12-28 08:28:48.158 I/AppWidgetServiceImpl(  564): Updating package stopped masked state for uid 10150 package voicetry.bare isStopped true
+12-28 08:28:48.158 D/CarrierSvcBindHelper( 1085): onHandleForceStop: [voicetry.bare]
+12-28 08:28:48.158 D/CarrierSvcBindHelper( 1085): No carrier app for: 0
+12-28 08:28:48.161 I/libprocessgroup(  564): Removed cgroup /sys/fs/cgroup/uid_10150/pid_2585
+12-28 08:28:48.166 I/netd    (  367): tetherGetStats() -> {[]} <0.41ms>
+12-28 08:28:48.167 D/BatteryUsageBroadcastReceiver( 1096): onReceive:android.intent.action.BATTERY_LEVEL_CHANGED
+12-28 08:28:48.167 D/BatteryUsageBroadcastReceiver( 1096): fetch data because of event: ACTION_BATTERY_LEVEL_CHANGED
+12-28 08:28:48.168 D/BatteryUsageBroadcastReceiver( 1096): cancel sendBroadcastToFetchUsageData when broadcastDelay is 2339998ms.
+12-28 08:28:48.252 D/EGL_emulation( 1372): app_time_stats: avg=607.99ms min=450.02ms max=765.96ms count=2
+12-28 08:28:48.346 D/ActivityManager(  564): freezing 2165 com.android.camera2
+12-28 08:28:48.377 D/InetDiagMessage(  564): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-28 08:28:48.380 D/InetDiagMessage(  564): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-28 08:28:48.380 D/InetDiagMessage(  564): Destroyed live tcp sockets for uids={10108} in 32ms
+12-28 08:28:48.408 W/ActivityTaskManager(  564): callingPackage for (uid=2000, pid=2676) has no WPC
+12-28 08:28:48.408 W/OptProp (  564): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_ORIENTATION_OVERRIDE
+12-28 08:28:48.408 V/GrammaticalInflectionUtils(  564): AttributionSource: AttributionSource { uid = 10150, packageName = null, attributionTag = null, token = android.os.Binder@16f492a, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-28 08:28:48.408 W/OptProp (  564): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_RESIZEABLE_ACTIVITY_OVERRIDES
+12-28 08:28:48.408 W/OptProp (  564): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_MIN_ASPECT_RATIO_OVERRIDE
+12-28 08:28:48.416 I/ActivityTaskManager(  564): START u0 {flg=0x10000000 cmp=voicetry.bare/voicetry.Main (has extras)} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-28 08:28:48.416 V/WindowManagerShell(  941): Transition requested (#15): android.os.BinderProxy@1b54d9 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=12 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=voicetry.bare/voicetry.Main } baseActivity=ComponentInfo{voicetry.bare/voicetry.Main} topActivity=ComponentInfo{voicetry.bare/voicetry.Main} origActivity=null realActivity=ComponentInfo{voicetry.bare/voicetry.Main} numActivities=1 lastActiveTime=60250 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@8536e9e} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{36e6d7f voicetry.Main} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 15 }
+12-28 08:28:48.417 D/SplashScreenView(  941): Build android.window.SplashScreenView{a9b814c V.E...... ......ID 0,0-0,0}
+12-28 08:28:48.417 D/SplashScreenView(  941): Icon: view: android.widget.ImageView{2636595 V.ED..... ......I. 0,0-0,0 #1020504 android:id/splashscreen_icon_view} drawable: com.android.wm.shell.startingsurface.SplashscreenIconDrawableFactory$ImmobileIconDrawable@383d6aa size: 420
+12-28 08:28:48.417 D/SplashScreenView(  941): Branding: view: android.view.View{c06629b G.ED..... ......I. 0,0-0,0 #1020503 android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-28 08:28:48.418 V/GrammaticalInflectionUtils(  564): AttributionSource: AttributionSource { uid = 10150, packageName = null, attributionTag = null, token = android.os.Binder@16f492a, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-28 08:28:48.423 I/BpBinder(  438): onLastStrongRef automatically unlinking death recipients: 
+12-28 08:28:48.431 D/Zygote  (  371): Forked child process 2679
+12-28 08:28:48.433 D/CoreBackPreview(  564): Window{2158c70 u0 Splash Screen voicetry.bare}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@612b30f, mPriority=0, mIsAnimationCallback=false}
+12-28 08:28:48.434 I/ActivityManager(  564): Start proc 2679:voicetry.bare/u0a150 for next-top-activity {voicetry.bare/voicetry.Main}
+12-28 08:28:48.441 I/voicetry.bare( 2679): Using CollectorTypeCMC GC.
+12-28 08:28:48.443 W/voicetry.bare( 2679): Unexpected CPU variant for x86: x86_64.
+12-28 08:28:48.443 W/voicetry.bare( 2679): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-28 08:28:48.444 E/voicetry.bare( 2679): Not starting debugger since process cannot load the jdwp agent.
+12-28 08:28:48.448 D/nativeloader( 2679): Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-28 08:28:48.483 D/ActivityManager(  564): freezing 2205 com.android.dynsystem:dynsystem
+12-28 08:28:48.491 W/ziparchive( 2679): Unable to open '/data/app/~~B9Y4yQMbOOZezCZ-tZkNhw==/voicetry.bare-65E2NELXnpmbBIdwHsIvQQ==/base.dm': No such file or directory
+12-28 08:28:48.491 W/ziparchive( 2679): Unable to open '/data/app/~~B9Y4yQMbOOZezCZ-tZkNhw==/voicetry.bare-65E2NELXnpmbBIdwHsIvQQ==/base.dm': No such file or directory
+12-28 08:28:48.493 D/nativeloader( 2679): Configuring clns-7 for other apk /data/app/~~B9Y4yQMbOOZezCZ-tZkNhw==/voicetry.bare-65E2NELXnpmbBIdwHsIvQQ==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~B9Y4yQMbOOZezCZ-tZkNhw==/voicetry.bare-65E2NELXnpmbBIdwHsIvQQ==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/voicetry.bare
+12-28 08:28:48.499 V/GraphicsEnvironment( 2679): Currently set values for:
+12-28 08:28:48.499 V/GraphicsEnvironment( 2679):   angle_gl_driver_selection_pkgs=[]
+12-28 08:28:48.500 V/GraphicsEnvironment( 2679):   angle_gl_driver_selection_values=[]
+12-28 08:28:48.500 V/GraphicsEnvironment( 2679): Global.Settings values are invalid: number of packages: 0, number of values: 0
+12-28 08:28:48.500 V/GraphicsEnvironment( 2679): Neither updatable production driver nor prerelease driver is supported.
+12-28 08:28:48.506 W/SplitSelectStateCtor( 1372): Missing session instanceIds
+12-28 08:28:48.506 D/StatsLog( 1372): LAUNCHER_SPLIT_SELECTION_EXIT_INTERRUPTED
+12-28 08:28:48.509 D/ActivityManager(  564): freezing 2191 com.android.dynsystem
+12-28 08:28:48.512 D/ActivityManager(  564): freezing 1960 com.android.localtransport
+12-28 08:28:48.520 I/AppWidgetServiceImpl(  564): Received broadcast: android.intent.action.PACKAGE_UNSTOPPED on user 0
+12-28 08:28:48.520 I/AppWidgetServiceImpl(  564): Updating package stopped masked state for uid 10150 package voicetry.bare isStopped false
+12-28 08:28:48.521 D/ActivityManager(  564): freezing 1675 com.android.keychain
+12-28 08:28:48.537 I/TopTaskTracker( 1372): onTaskMovedToFront: (moved taskInfo to front) taskId=12, baseIntent=Intent { flg=0x10000000 cmp=voicetry.bare/voicetry.Main }
+12-28 08:28:48.557 D/WindowManagerShell(  941): setLauncherKeepClearAreaHeight: visible=false, height=294
+12-28 08:28:48.617 I/VoiceTry( 2679): voicetry.bare [a4-toggle-bound] do=bind sdk=35 mic=false
+12-28 08:28:48.636 I/VoiceTry( 2679): voicetry.bare [a4-toggle-bound] bindService=true
+12-28 08:28:48.636 I/VoiceTry( 2362): voicetry.ears bound
+12-28 08:28:48.645 D/ActivityManager(  564): freezing 2212 com.android.federatedcompute.services
+12-28 08:28:48.657 W/HWUI    ( 2679): Unknown dataspace 0
+12-28 08:28:48.661 D/InetDiagMessage(  564): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-28 08:28:48.661 I/VoiceTry( 2679): voicetry.bare [a4-toggle-bound] bound with caps=true at 44 ms
+12-28 08:28:48.661 I/VoiceTry( 2679): voicetry.bare [a4-toggle-bound] asked the ears at 44 ms
+12-28 08:28:48.663 D/CoreBackPreview(  564): Window{31085f6 u0 voicetry.bare/voicetry.Main}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@7e50464, mPriority=0, mIsAnimationCallback=false}
+12-28 08:28:48.668 I/AudioFlinger(  434): AudioFlinger's thread 0x7dbd09601b88 tid=2697 ready to run
+12-28 08:28:48.670 I/audioserver(  434): App op 27 missing, silencing record AttributionSourceState{pid: 2362, uid: 10148, deviceId: 0, packageName: voicetry.ears, attributionTag: (null), token: binder:0x7dbb84a662f0, renouncedPermissions: [], next: []}
+12-28 08:28:48.672 D/InetDiagMessage(  564): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-28 08:28:48.672 D/InetDiagMessage(  564): Destroyed live tcp sockets for uids={10130} in 14ms
+12-28 08:28:48.679 I/EGL_emulation( 2679): Opening libGLESv1_CM_emulation.so
+12-28 08:28:48.679 I/EGL_emulation( 2679): Opening libGLESv2_emulation.so
+12-28 08:28:48.687 I/SensorPrivacyService(  564): voicetry.ears/10148 started using sensor 1 but no activity or foreground service was running. The user will not be informed. System components should check if sensor privacy is enabled for the sensor before accessing it.
+12-28 08:28:48.690 D/audioserver(  434): logFgsApiEnd: FGS Logger Transaction failed, -129
+12-28 08:28:48.690 D/audioserver(  434): logFgsApiBegin: FGS Logger Transaction failed, -129
+12-28 08:28:48.691 E/android.hardware.audio@7.1-impl.ranchu(  379): updateSinkMetadata:364 failure: Result::NOT_SUPPORTED
+12-28 08:28:48.699 D/audioserver(  434): logFgsApiBegin: FGS Logger Transaction failed, -129
+12-28 08:28:48.700 I/VoiceTry( 2362): voicetry.ears service listening (recording)
+12-28 08:28:48.709 D/ConnectivityService(  564): handleLingerComplete for [100 CELLULAR]
+12-28 08:28:48.709 I/ConnectivityService(  564): Update capabilities for net 100 : -FOREGROUND
+12-28 08:28:48.717 I/netd    (  367): networkSetPermissionForNetwork(100, 1) <6.49ms>
+12-28 08:28:48.725 D/CompatChangeReporter(  564): Compat change id reported: 297989574; UID 1000; state: ENABLED
+12-28 08:28:48.730 V/WindowManager(  564): Sent Transition (#15) createdAt=12-28 08:28:48.409 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=12 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=voicetry.bare/voicetry.Main } baseActivity=ComponentInfo{voicetry.bare/voicetry.Main} topActivity=ComponentInfo{voicetry.bare/voicetry.Main} origActivity=null realActivity=ComponentInfo{voicetry.bare/voicetry.Main} numActivities=1 lastActiveTime=60250 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{146e10b Task{3573404 #12 type=standard A=10150:voicetry.bare}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{d415be8 voicetry.Main} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 15 }
+12-28 08:28:48.730 V/WindowManager(  564):     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-28 08:28:48.730 V/WindowManager(  564):     info={id=15 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[
+12-28 08:28:48.730 V/WindowManager(  564):         {WCT{RemoteToken{146e10b Task{3573404 #12 type=standard A=10150:voicetry.bare}}} m=OPEN f=NONE leash=Surface(name=Task=12)/@0x6e5c285 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},
+12-28 08:28:48.730 V/WindowManager(  564):         {WCT{RemoteToken{192f7ef Task{fff069c #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xfaf3437 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1}
+12-28 08:28:48.730 V/WindowManager(  564):     ]}
+12-28 08:28:48.733 V/WindowManagerShell(  941): onTransitionReady(transaction=2422361555541)
+12-28 08:28:48.735 V/WindowManagerShell(  941): onTransitionReady (#15) android.os.BinderProxy@1b54d9: {id=15 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@c69de05} m=OPEN f=NONE leash=Surface(name=Task=12)/@0x206bb4e sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@7973e5a} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x643b46f sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1}]}
+12-28 08:28:48.736 V/WindowManagerShell(  941): Playing animation for (#15) android.os.BinderProxy@1b54d9@0
+12-28 08:28:48.736 V/WindowManagerShell(  941):  try handler com.android.wm.shell.transition.DefaultMixedHandler@6d93c29
+12-28 08:28:48.736 V/WindowManagerShell(  941):  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@b894bae
+12-28 08:28:48.736 V/WindowManagerShell(  941):  try handler com.android.wm.shell.pip.PipTransition@5186d4f
+12-28 08:28:48.736 V/WindowManagerShell(  941):  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@6ceccdc
+12-28 08:28:48.736 V/WindowManagerShell(  941):  try handler com.android.wm.shell.recents.RecentsTransitionHandler@6a071e5
+12-28 08:28:48.736 V/ShellRecents(  941): RecentsTransitionHandler.startAnimation: no controller found
+12-28 08:28:48.737 V/WindowManagerShell(  941):  try handler com.android.wm.shell.splitscreen.StageCoordinator@12274ba
+12-28 08:28:48.737 V/WindowManagerShell(  941):  try handler com.android.wm.shell.transition.RemoteTransitionHandler@d188f6b
+12-28 08:28:48.738 V/WindowManagerShell(  941): Transition doesn't have explicit remote, search filters for match for {id=15 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@c69de05} m=OPEN f=NONE leash=Surface(name=Task=12)/@0x206bb4e sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@7973e5a} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x643b46f sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1}]}
+12-28 08:28:48.738 V/WindowManagerShell(  941):  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher} launchCookie=null},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@394cce7, appThread = android.app.IApplicationThread$Stub$Proxy@e73d094, debugName = QuickstepLaunchHome }}
+12-28 08:28:48.738 V/WindowManagerShell(  941):  Delegate animation for (#15) to null
+12-28 08:28:48.738 V/WindowManagerShell(  941):  try handler com.android.wm.shell.transition.DefaultTransitionHandler@9f32286
+12-28 08:28:48.738 V/WindowManagerShell(  941): start default transition animation, info = {id=15 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@c69de05} m=OPEN f=NONE leash=Surface(name=Task=12)/@0x206bb4e sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@7973e5a} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x643b46f sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1}]}
+12-28 08:28:48.738 V/WindowManagerShell(  941): loadAnimation: anim=android.view.animation.AnimationSet@401288b animAttr=0x13 type=OPEN isEntrance=false
+12-28 08:28:48.738 V/WindowManagerShell(  941): loadAnimation: anim=android.view.animation.AnimationSet@55acd68 animAttr=0x12 type=OPEN isEntrance=true
+12-28 08:28:48.742 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:48.743 W/UserManagerService(  564): Requested status bar icon for non-badged user 0
+12-28 08:28:48.753 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:48.754 V/WindowManagerShell(  941):  animated by com.android.wm.shell.transition.DefaultTransitionHandler@9f32286
+12-28 08:28:48.764 V/WindowManagerShell(  941): Transition animation finished (aborted=false), notifying core (#15) android.os.BinderProxy@1b54d9@0
+12-28 08:28:48.769 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:48.770 V/WindowManager(  564): Finish Transition (#15): created at 12-28 08:28:48.409 collect-started=0.03ms request-sent=6.856ms started=7.497ms ready=112.101ms sent=318.045ms finished=360.646ms
+12-28 08:28:48.781 V/WindowManagerShell(  941): Track 0 became idle
+12-28 08:28:48.782 V/WindowManagerShell(  941): All active transition animations finished
+12-28 08:28:48.785 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:48.805 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:48.821 W/UserManagerService(  564): Requested status bar icon for non-badged user 0
+12-28 08:28:48.823 W/UserManagerService(  564): Requested status bar icon for non-badged user 0
+12-28 08:28:48.855 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:48.865 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:48.882 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:48.897 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:48.913 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:48.913 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:48.913 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:48.929 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:48.932 W/HWUI    ( 2679): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 08:28:48.946 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:48.962 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:48.977 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:48.990 D/ActivityManager(  564): freezing 2264 com.android.messaging
+12-28 08:28:48.992 D/InetDiagMessage(  564): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-28 08:28:48.994 D/InetDiagMessage(  564): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-28 08:28:48.994 D/InetDiagMessage(  564): Destroyed live tcp sockets for uids={10114} in 2ms
+12-28 08:28:48.997 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.009 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.017 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:49.017 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:49.025 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.032 D/VRI[QuickstepLauncher]( 1372): visibilityChanged oldVisibility=true newVisibility=false
+12-28 08:28:49.042 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.057 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.076 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.090 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.105 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.121 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:49.122 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.122 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:49.126 D/EGL_emulation(  941): app_time_stats: avg=7191.43ms min=2.51ms max=14380.35ms count=2
+12-28 08:28:49.141 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.144 D/ActivityManager(  564): freezing 2295 com.android.ondevicepersonalization.services
+12-28 08:28:49.154 D/InetDiagMessage(  564): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-28 08:28:49.154 D/InetDiagMessage(  564): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-28 08:28:49.154 D/InetDiagMessage(  564): Destroyed live tcp sockets for uids={10129} in 1ms
+12-28 08:28:49.154 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.176 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.185 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.202 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.207 D/EGL_emulation( 1372): app_time_stats: avg=2705.80ms min=93.54ms max=10191.18ms count=4
+12-28 08:28:49.217 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.217 D/ActivityManager(  564): freezing 2307 com.android.rkpdapp
+12-28 08:28:49.219 D/InetDiagMessage(  564): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-28 08:28:49.228 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:49.228 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:49.234 D/InetDiagMessage(  564): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-28 08:28:49.234 D/InetDiagMessage(  564): Destroyed live tcp sockets for uids={10146} in 16ms
+12-28 08:28:49.234 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.250 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.265 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.281 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.293 D/ActivityManager(  564): freezing 2322 com.android.shell
+12-28 08:28:49.307 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+--------- beginning of kernel
+12-28 08:28:49.516 I/servicemanager(    0): Caller(pid=2679,uid=10150,sid=u:r:untrusted_app:s0:c150,c256,c512,c768) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+12-28 08:28:49.310 D/InetDiagMessage(  564): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-28 08:28:49.311 D/InetDiagMessage(  564): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-28 08:28:49.311 D/InetDiagMessage(  564): Destroyed live tcp sockets for uids={2000} in 4ms
+12-28 08:28:49.312 I/hwservicemanager(  160): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-28 08:28:49.313 I/Gralloc4( 2679): mapper 4.x is not supported
+12-28 08:28:49.313 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.330 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:49.330 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:49.330 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.350 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.361 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.377 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.400 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.409 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.425 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.434 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:49.434 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:49.441 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.458 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.473 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.489 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.509 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.521 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.539 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:49.539 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.539 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:49.556 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.570 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.585 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.601 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.617 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.633 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.641 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:49.641 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:49.649 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.665 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.683 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.685 E/SurfaceSyncGroup( 2679): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[Main]#0) as ready
+12-28 08:28:49.689 E/SurfaceSyncGroup( 2679): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[Main]#1) as ready
+12-28 08:28:49.691 W/ziparchive(  564): Unable to open '/data/app/~~B9Y4yQMbOOZezCZ-tZkNhw==/voicetry.bare-65E2NELXnpmbBIdwHsIvQQ==/base.dm': No such file or directory
+12-28 08:28:49.698 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.699 I/ActivityTaskManager(  564): Displayed voicetry.bare/voicetry.Main for user 0: +1s282ms
+12-28 08:28:49.714 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.715 W/WindowOnBackDispatcher(  941): sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$ExternalSyntheticLambda11@366ade4
+12-28 08:28:49.716 D/CoreBackPreview(  564): Window{2158c70 u0 Splash Screen voicetry.bare EXITING}: Setting back callback null
+12-28 08:28:49.716 W/InputManager-JNI(  564): Input channel object '2158c70 Splash Screen voicetry.bare (client)' was disposed without first being removed with the input manager!
+12-28 08:28:49.945 I/logd    (    0): logdr: UID=2000 GID=2000 PID=2704 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:28:49.730 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.738 I/netd    (  367): tetherGetStats() -> {[]} <0.44ms>
+12-28 08:28:49.745 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.746 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:49.746 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:49.761 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.777 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.794 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.812 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.825 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.842 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.857 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:49.857 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:49.857 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.875 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.889 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.902 D/BaseDepthController( 1372): setSurface:
+12-28 08:28:49.902 D/BaseDepthController( 1372): 	mWaitingOnSurfaceValidity: false
+12-28 08:28:49.902 D/BaseDepthController( 1372): 	mSurface: null
+12-28 08:28:49.902 D/BaseDepthController( 1372): mSurface is null and mCurrentBlur is: 0
+12-28 08:28:49.903 D/StateManager( 1372): goToState - fromState: Normal, toState: Normal, partial trace:
+12-28 08:28:49.903 D/StateManager( 1372): 	at com.android.launcher3.statemanager.StateManager.moveToRestState(StateManager.java:453)
+12-28 08:28:49.903 D/StateManager( 1372): 	at com.android.launcher3.statemanager.StateManager.moveToRestState(StateManager.java:444)
+12-28 08:28:49.903 D/StateManager( 1372): 	at com.android.launcher3.statemanager.StatefulActivity.onStop(StatefulActivity.java:119)
+12-28 08:28:49.903 D/StatsLog( 1372): LAUNCHER_ONSTOP
+12-28 08:28:49.903 I/AppWidgetServiceImpl(  564): setAppWidgetHidden() 0
+12-28 08:28:49.907 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.923 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.938 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.954 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.958 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:49.958 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:49.969 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:49.985 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.001 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.017 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.037 I/ImeTracker(  564): voicetry.bare:f2e0db7e: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-28 08:28:50.037 I/ImeTracker(  564): voicetry.bare:f2e0db7e: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-28 08:28:50.037 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.049 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.067 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.068 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:50.068 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:50.082 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.086 I/HWUI    ( 2679): Davey! duration=1367ms; Flags=1, FrameTimelineVsyncId=13062, IntendedVsync=60494551467, Vsync=60494551467, InputEventId=0, HandleInputStart=60496661707, AnimationStart=60496662566, PerformTraversalsStart=60496662792, DrawStart=61190660300, FrameDeadline=60511218133, FrameInterval=60496657902, FrameStartTime=16666666, SyncQueued=61195862334, SyncStart=61196196759, IssueDrawCommandsStart=61196629130, SwapBuffers=61734854435, FrameCompleted=61862135241, DequeueBufferDuration=3237, QueueBufferDuration=204003, GpuCompleted=61862135241, SwapBuffersCompleted=61823953297, DisplayPresentTime=16960825855817, CommandSubmissionCompleted=61734854435, 
+12-28 08:28:50.097 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.114 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.130 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.145 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.147 D/EGL_emulation(  941): app_time_stats: avg=339.57ms min=59.20ms max=881.77ms count=3
+12-28 08:28:50.162 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.169 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:50.169 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:50.177 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.193 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.210 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.230 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.241 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.257 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.273 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:50.273 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:50.273 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.289 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.305 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.321 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.337 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.353 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.369 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.377 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:50.377 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:50.385 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.401 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.417 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.433 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.449 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.465 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.481 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:50.481 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:50.481 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.497 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.513 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.529 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.545 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.561 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.577 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.585 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:50.585 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:50.593 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.609 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.625 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.641 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.657 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.673 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.689 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.689 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:50.689 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:50.705 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.721 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.737 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.753 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.769 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.785 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.793 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:50.793 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:50.801 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.817 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.827 D/ActivityManager(  564): freezing 1763 com.android.contacts
+12-28 08:28:50.828 D/InetDiagMessage(  564): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-28 08:28:50.829 D/InetDiagMessage(  564): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-28 08:28:50.829 D/InetDiagMessage(  564): Destroyed live tcp sockets for uids={10102} in 1ms
+12-28 08:28:50.833 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.849 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.865 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.881 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.897 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:50.897 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:50.897 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.913 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.929 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.945 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.961 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.977 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:50.993 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.001 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:51.001 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:51.009 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.025 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.041 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.057 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.073 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.089 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.105 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:51.105 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.105 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:51.121 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.137 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.153 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.169 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.185 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.201 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.209 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:51.209 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:51.217 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.233 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.249 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.265 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.281 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.297 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.301 W/BpBinder( 2711): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-28 08:28:51.301 W/ProcessState( 2711): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-28 08:28:51.313 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.531 I/servicemanager(    0): Caller(pid=2711,uid=2000,sid=u:r:shell:s0) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+12-28 08:28:51.317 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:51.317 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:51.317 I/hwservicemanager(  160): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-28 08:28:51.317 I/Gralloc4( 2711): mapper 4.x is not supported
+12-28 08:28:51.330 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.345 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.361 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.377 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.393 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.409 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.421 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:51.421 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:51.425 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.441 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.457 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.473 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.489 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.505 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.521 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.525 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:51.525 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:51.537 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.553 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.569 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.585 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.601 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.617 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.629 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:51.629 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:51.633 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.649 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.665 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.681 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.697 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.713 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.729 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.733 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:51.733 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:51.745 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.761 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.777 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.793 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.809 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.825 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.841 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:51.841 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:51.841 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.857 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.873 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.889 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.905 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.921 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.937 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.945 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:51.945 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:51.953 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.969 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:51.985 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.001 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.017 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.033 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.049 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:52.049 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:52.049 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.065 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.081 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.097 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.113 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.129 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.145 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.153 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:52.153 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:52.158 E/TaskPersister(  564): File error accessing recents directory (directory doesn't exist?).
+12-28 08:28:52.161 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.177 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.193 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.209 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.225 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.241 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.257 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.257 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:52.257 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:52.273 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.289 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.305 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.321 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.337 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.353 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.361 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:52.361 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:52.369 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.385 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.401 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.417 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.433 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.449 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.465 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:52.465 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:52.465 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.481 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.497 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.513 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.529 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.545 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.561 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.569 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:52.569 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:52.577 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.593 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.609 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.625 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.641 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.657 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.673 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:52.673 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:52.673 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.689 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.705 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.721 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.737 D/android.hardware.audio@7.1-impl.ranchu(  379): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 08:28:52.738 D/audioserver(  434): logFgsApiEnd: FGS Logger Transaction failed, -129
+12-28 08:28:52.738 E/android.hardware.audio@7.1-impl.ranchu(  379): updateSinkMetadata:364 failure: Result::NOT_SUPPORTED
+12-28 08:28:52.738 E/AppOps  (  564): Operation not started: uid=10148 pkg=voicetry.ears(null) op=RECORD_AUDIO
+12-28 08:28:52.741 I/VoiceTry( 2362): voicetry.ears service heard recording samples=64000 nonzero=0 peak=0 rms=0.0 silenced=true reads=40
+12-28 08:28:52.742 I/VoiceTry( 2679): voicetry.bare [a4-toggle-bound] ears answered at 4125 ms: recording samples=64000 nonzero=0 peak=0 rms=0.0 silenced=true reads=40
+12-28 08:28:52.752 D/EGL_emulation( 2679): app_time_stats: avg=1381.68ms min=149.92ms max=2613.45ms count=2
+12-28 08:28:52.777 W/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:221 pcm_readi failed with 'cannot read/write stream data: I/O error' (-1)
+12-28 08:28:52.777 E/android.hardware.audio@7.1-impl.ranchu(  379): pcmRead:222 failure: -1
+12-28 08:28:52.780 D/audioserver(  434): logFgsApiEnd: FGS Logger Transaction failed, -129
+12-28 08:28:53.260 I/logd    (    0): logdr: UID=2000 GID=2000 PID=2714 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
