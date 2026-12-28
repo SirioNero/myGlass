@@ -11216,11 +11216,15 @@ def jot_scrolled():
     """What the row has come to stays when it goes out of sight and comes back: written, it says so with Annulla also after the
     twenty apps to download over it, shown with Mostra altri, have pushed it far down, out of what the list draws, and a finger has
     brought it back. Nothing is written again."""
-    look_for(JOT_FAR, jot_row(JOT_FAR), "Mostra altri")
-    row = find(jot_row(JOT_FAR))
-    more = [box for names, box in screen() if len(box) == 4 and "Mostra altri" in names and box[3] <= row[1]]
-    if not more:
-        raise Unseen(f"the apps to download did not come over the row of the note. On the screen: {words()}")
+    look_for(JOT_FAR, jot_row(JOT_FAR))
+
+    def over():
+        """The boxes of Mostra altri over the row."""
+        row = find(jot_row(JOT_FAR))
+        return row and [box for names, box in screen() if len(box) == 4 and "Mostra altri" in names and box[3] <= row[1]]
+    if not on_screen(over, 15):
+        raise Unseen(f"the apps to download did not come over the row of the note, with Mostra altri. On the screen: {words()}")
+    more = over()
     before = notes_asked()
     written = f"Scritta in Note. {JOT_FAR}"
     time.sleep(1)
