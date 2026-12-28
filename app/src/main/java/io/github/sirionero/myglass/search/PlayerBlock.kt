@@ -202,11 +202,12 @@ private fun said(heard: Heard?, label: String, via: String, here: String): Strin
 
 /**
  * The row of words alone under the songs of a service of myCar, or in their place, that opens all of its results: as «Show more»,
- * with the rule of the rows that send the words out ([knock]), as these go with it to the service.
+ * with the rule of the rows that send the words out ([knock]), as these go with it to the service. On two lines, with large
+ * letters, it keeps some room over and under them.
  */
 @Composable
 private fun AllResults(knock: Knock, said: String, run: () -> Unit) =
-    WebRow(knock, does = null, run = run, high = RowHeight, vertical = 0.dp) {
+    WebRow(knock, does = null, run = run, high = RowHeight, vertical = 6.dp) {
         Spacer(Modifier.width(MARK))
         Say(said, Type.Small.copy(fontWeight = FontWeight.Medium), LocalTheme.current.ink, Modifier.weight(1f), lines = 2)
     }
