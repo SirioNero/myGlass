@@ -302,6 +302,8 @@ jobs:
     strategy:
       # A group that fails does not stop the others: their results are published all the same.
       fail-fast: false
+      # Only for this early trial: the other branches have the rest of the machines.
+      max-parallel: 6
       matrix:
         group: ${{ fromJSON(needs.build.outputs.groups) }}
     steps:
