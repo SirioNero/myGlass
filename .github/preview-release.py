@@ -14053,6 +14053,10 @@ def car_rows():
     order = [find(text) for text in (LISTEN, *rows)]
     if not all(order) or any(box[1] < order[0][3] for box in order[1:]):
         raise Wrong(f"the rows of the services are not under «{LISTEN}»: at {order}")
+    # Go may close the search: the row stays until its third try, 13 seconds after the first, as one that stays has it. An empty
+    # answer then, with myCar given the time to fetch the icon, begins the hour in which it is not asked.
+    if not until(lambda: door_since(before)["icon"].count("deezer") >= 3, max(1.0, seen_at + 20 - time.monotonic())):
+        raise Wrong(f"the icon of Deezer was not asked for a third time while its row was there: {door_since(before)['icon']}")
     field = min(boxes_of(WIND), key=lambda box: box[1], default=None)
     if field:
         touch("swipe", *centre(field) * 2, 60)
@@ -14062,8 +14066,8 @@ def car_rows():
     asked = door_since(before)["search"]
     if asked:
         raise Wrong(f"nobody touched a row of a service, and myCar was asked {asked}")
-    # Once its tries are over (30 seconds from the first time it had none), the icon that never comes is not asked for an hour:
-    # the next search has the letter of Deezer, and myCar is not sent to its site.
+    # Once its tries are over, the icon that never comes is not asked for an hour: the next search, 36 seconds after the first, has
+    # the letter of Deezer, and myCar is not sent to its site.
     time.sleep(max(0.0, seen_at + 36 - time.monotonic()))
     icons = door_since(before)["icon"].count("deezer")
     look_for(WIND, LISTEN, *rows)

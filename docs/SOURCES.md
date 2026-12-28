@@ -653,8 +653,9 @@ of before would take it for a house). It answers only `io.github.sirionero.mygla
 myGlass, as a source does ("Who may call whom"), and it never sends anything over the network unless `search` asks it to, or,
 once it is `ready`, myGlass asks for the icon of a service that myCar doesn't have yet: then myCar fetches it from the site of that
 service, and has it a few seconds later. The rows of myGlass's search ask for it again after 3 and then 10 seconds while they are on
-the screen; one that has not come in the 30 seconds after the first time myCar had none, myGlass doesn't ask for again for an hour,
-as each ask sends myCar to that site. After a yes to myGlass, on its card or with the switch of myCar turned on again, they are asked anew.
+the screen, and the next search asks for it too, until myCar has had the time to fetch it: once myCar still has none at least 10
+seconds after the first time it had none, myGlass doesn't ask for it again for an hour, as each ask sends myCar to that site, and after
+the hour it begins again the same way. After a yes to myGlass, on its card or with myGlass's own switch for myCar, they are asked anew.
 
 **`call("hello", extras = { "version": 1 })`**, answered at once: `version` (1), `state` (`ask` until its user says yes to myGlass,
 `ready`, `off` where they turned myGlass off in myCar), `name`, and while it is not `off`, `services`, a list of Bundles: `id`

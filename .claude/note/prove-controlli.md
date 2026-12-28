@@ -392,7 +392,8 @@
     `Door.kt`); nel log scrive lo SHA-256 delle parole, e l'amica quello di ogni indirizzo che apre (`Opened.kt`, «by name» o «as
     a browser»), letti da `door_heard`. `car-rows` (una riga per servizio: Spotify è quella di Friend, senza tasto tondo;
     SoundCloud col suo nome, RaiPlay sotto «Da guardare», Deezer «Si apre sui risultati», e la sua icona, che la porta non ha
-    ancora, chiesta di nuovo finché la riga c'è; niente chiesto né all'apertura, né
+    ancora, chiesta di nuovo finché la riga c'è, che resta fino al terzo tentativo, a 13 s: da lì riposa, e la seconda ricerca,
+    passati 36 s, non la richiede; niente chiesto né all'apertura, né
     per una lettera, né con Vai; foto `car-rows-listen`, `car-rows-videos`), `car-hello` (in una vita nuova del processo un
     `hello` alla prima lettera, nessuno all'apertura né alla ricerca dopo), `car-songs` (un tocco su SoundCloud, una domanda:
     tre canzoni con le copertine della porta e «Mostra altri», niente si sposta, «Tutti i risultati» per ultimo; foto

@@ -236,8 +236,9 @@ internal class Family private constructor(private val context: Context) {
 
     /**
      * The icon of a [service] of myCar, [side] pixels large; null for none. Away from the screen, and once: the rows of the search
-     * ask it at each search. One that myCar has not yet is asked again in the tries that follow, as it fetches it meanwhile, and then
-     * not for an hour ([iconDue]): each ask sends myCar to the site of the service.
+     * ask it at each search. One that myCar has not yet is asked again in the tries that follow, as it fetches it meanwhile, and at
+     * the next search until an empty answer comes when it had the time to, and then not for an hour ([iconDue]): each ask sends
+     * myCar to the site of the service.
      */
     suspend fun icon(service: CarService, side: Int): Bitmap? {
         val door = seen.value.car?.door ?: return null
@@ -260,8 +261,8 @@ internal class Family private constructor(private val context: Context) {
     /** The icons of the services, as they were drawn: a few, of a few kilobytes each. */
     private val icons = HashMap<String, Bitmap>()
 
-    /** When the door first had no icon of a service, by service and not by size, on the clock of [heard]: in memory only. */
-    private val missed = HashMap<String, Long>()
+    /** When the door had no icon of a service, first and since it rests, by service and not by size, on the clock of [heard]: in memory only. */
+    private val missed = HashMap<String, IconMissed>()
 
     /** How many times [missed] was forgotten: an icon asked before that marks nothing. */
     private var cleared = 0
