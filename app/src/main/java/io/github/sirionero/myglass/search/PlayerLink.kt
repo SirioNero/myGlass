@@ -202,35 +202,46 @@ private class Play(context: Context, app: PlayerApp, private val id: String, pri
     }
 }
 
-/** The connections to the music apps that somebody asks something with a touch, each on a thread of its own. */
+/**
+ * The connections to the music apps that somebody asks something with a touch, each on a thread of its own: by the app for a search,
+ * one for a song to play. Once one has ended nothing here holds it ([OnItsWay]).
+ */
 internal class PlayerLinks(private val context: Context) {
-    private val seeking = HashMap<String, Link>()
-    private var playing: Link? = null
+    private val seeking = OnItsWay<String, Link> { it.stop() }
+    private val playing = OnItsWay<Unit, Link> { it.stop() }
 
     /** Asks [app] for [words]; what it was asked before is let go. [heard] is told on the thread of the connection. */
     @Synchronized
     fun seek(app: PlayerApp, words: String, heard: (Heard?) -> Unit) {
-        seeking.remove(app.app)?.stop()
         lateinit var link: Link
         link = Seek(context, app, words) { said ->
-            synchronized(this) { if (seeking[app.app] === link) seeking.remove(app.app) }
+            seeking.ended(app.app, link)
             heard(said)
         }
-        seeking[app.app] = link
+        seeking.start(app.app, link)
         link.start()
     }
 
-    /** Has [app] play [id]; one that was still on its way to play something is let go. */
+    /**
+     * Has [app] play [id]; one that was still on its way to play something is let go. Once it plays, or its time is over, it goes:
+     * [played] may hold the screen that asked for it, closed by then.
+     */
     @Synchronized
     fun play(app: PlayerApp, id: String, played: (Boolean?) -> Unit) {
-        playing?.stop()
-        playing = Play(context, app, id, played).also { it.start() }
+        lateinit var link: Link
+        link = Play(context, app, id) { did ->
+            playing.ended(Unit, link)
+            played(did)
+        }
+        playing.start(Unit, link)
+        link.start()
     }
 
     /** Nobody waits for what the apps were asked: they are let go. What is on its way to play goes on. */
     @Synchronized
-    fun forget() {
-        for (link in seeking.values) link.stop()
-        seeking.clear()
-    }
+    fun forget() = seeking.stopAll()
+
+    /** Nobody waits for what [app] was asked: it is let go at once. What is on its way to play goes on. */
+    @Synchronized
+    fun forget(app: String) = seeking.stop(app)
 }

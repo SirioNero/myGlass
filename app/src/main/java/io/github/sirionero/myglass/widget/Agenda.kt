@@ -24,6 +24,7 @@ import io.github.sirionero.myglass.events.until
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 
@@ -300,9 +301,15 @@ class AgendaLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
      * written, how many lines what to do has room for, and where the name rests over so many of them.
      */
     val refusedFrom: Float get() = if (form == Form.Strip) SIGN - SIGN_IN + IN * letters else 0f
-    val refusedLines: Int get() {
-        val under = high - (TAIL + TITLE_BASE) * letters - if (form == Form.Strip) 0f else SIGN - SIGN_IN + 8f
-        return (((under - STEP * letters) / (LINE * letters)).toInt() + 1).coerceIn(0, 4)
+    val refusedLines: Int get() = linesBelow(if (form == Form.Strip) 0f else SIGN - SIGN_IN + 8f)
+
+    /** As many where the sign isn't drawn, and the words have its place too: in a line, where it is beside them, they are as many. */
+    val unsignedLines: Int get() = linesBelow(0f)
+
+    /** How many lines what to do has room for under the name, with so much [over] it: none where there is less than one. */
+    private fun linesBelow(over: Float): Int {
+        val under = high - (TAIL + TITLE_BASE) * letters - over
+        return (floor((under - STEP * letters) / (LINE * letters)).toInt() + 1).coerceIn(0, 4)
     }
 
     fun refusedFirst(lines: Int): Float {

@@ -265,6 +265,8 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, pla
     val search = context.search
     val stores by search.stores.all.collectAsStateWithLifecycle()
     val theme = LocalTheme.current
+    val bars = WindowInsets.navigationBars
+    val density = LocalDensity.current
     LaunchedEffect(Unit) { search.warm() }
     Page(stringResource(R.string.search_options), close) {
         Block(stringResource(R.string.search_finds), opens = true) {
@@ -289,14 +291,15 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, pla
                         else -> finds
                     }
                     val sight = remember { BringIntoViewRequester() }
-                    Column(Modifier.bringIntoViewRequester(sight)) {
+                    var size by remember { mutableStateOf(IntSize.Zero) }
+                    Column(Modifier.onSizeChanged { size = it }.bringIntoViewRequester(sight)) {
                         SwitchLine(stringResource(title), said, group in sources.on) { sources.turn(group, it) }
                         if (group == helped) Stuck { sources.details() }
                     }
                     if (group == about && !toEngine) LaunchedEffect(sight) {
-                        // It is laid out first.
+                        // It is laid out first. Over Android's bar and a little more, as the music apps: the page goes on under it.
                         withFrameNanos { }
-                        sight.bringIntoView()
+                        sight.bringIntoView(Rect(0f, 0f, size.width.toFloat(), size.height + bars.getBottom(density) + with(density) { 12.dp.toPx() }))
                     }
                 }
             }
