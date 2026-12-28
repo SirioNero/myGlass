@@ -808,7 +808,11 @@
       Notally, Omni Notes, Fossify Notes e Notes): sono nella pagina "Ricerca", e scelta ognuna un tocco sulla riga la apre con
       le parole. Una foto di ognuna aperta (`apps-notes-<pacchetto>.png`), e l'esito dice di ognuna se le parole sono sul suo
       schermo: un'app si consiglia solo se si è vista così. Notesnook e Joplin non ci sono: prima vogliono la loro riga in
-      `real_apps.py`, con versione e SHA-256 dall'indice firmato di F-Droid.
+      `real_apps.py`, con versione e SHA-256 dall'indice firmato di F-Droid. Il 28 dicembre 2026, con Android 15 e 17, uguali:
+      Notally apre una nota nuova con le parole; Fossify Notes («Note» in italiano) le prende, ma prima chiede se farne una
+      nota nuova o aggiungerle a quella generale, e l'esito dice «without them»; Omni Notes la prima volta mostra il suo
+      benvenuto, e le parole non si vedono; Notes non è nella pagina: Android non la dà tra le app che prendono un testo da
+      chiunque.
 
     Il 26 dicembre 2026 `apps` e `apps-menus` duravano da 10 a 11 minuti e mezzo, `apps-offers` 7 al più. Il 27, con Android
     15 e 17, `apps-widgets` 410 e 521 s, `apps-widgets-more` 580 e 615, `apps-glass` 284 e 326, `apps-sizes` 428 e 476,
