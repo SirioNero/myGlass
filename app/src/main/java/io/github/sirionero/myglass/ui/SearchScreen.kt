@@ -218,14 +218,20 @@ private fun PlayersBlock(search: Search, sight: Boolean) {
     val refused by players.refused.collectAsStateWithLifecycle()
     LaunchedEffect(players) { players.look() }
     val apps = all.orEmpty()
-    // Opened from the row of the results that offers them, they are in sight.
+    // Opened from the row of the results that offers them, they are in sight: as in Fold, over Android's bar and a little more.
+    // The page goes on under the bar, and by itself Compose brings the bottom of the block to the bottom of the screen, with the
+    // switch of the last app where the gesture of the Home begins. All of the bar also with the keyboard up, unlike the field
+    // of the search engine: the touch has sent it away, and the page grows while the block comes.
     val there = remember { BringIntoViewRequester() }
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    val bars = WindowInsets.navigationBars
+    val density = LocalDensity.current
     if (sight && apps.isNotEmpty()) LaunchedEffect(there) {
         // It is laid out first.
         withFrameNanos { }
-        there.bringIntoView()
+        there.bringIntoView(Rect(0f, 0f, size.width.toFloat(), size.height + bars.getBottom(density) + with(density) { 12.dp.toPx() }))
     }
-    if (apps.isNotEmpty()) Block(stringResource(R.string.search_players), Modifier.bringIntoViewRequester(there)) {
+    if (apps.isNotEmpty()) Block(stringResource(R.string.search_players), Modifier.onSizeChanged { size = it }.bringIntoViewRequester(there)) {
         Say(stringResource(R.string.search_players_detail), Type.Small, LocalTheme.current.soft)
         Rows {
             for ((at, app) in apps.withIndex()) key(app.app) {
