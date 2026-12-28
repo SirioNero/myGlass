@@ -48,11 +48,14 @@ import androidx.lifecycle.repeatOnLifecycle
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.events.NoCalendar
 import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.search.Can
 import io.github.sirionero.myglass.search.EngineTrouble
+import io.github.sirionero.myglass.search.Family
 import io.github.sirionero.myglass.search.FamilyRow
 import io.github.sirionero.myglass.search.Group
 import io.github.sirionero.myglass.search.HouseLine
 import io.github.sirionero.myglass.search.KEEPS
+import io.github.sirionero.myglass.search.Kin
 import io.github.sirionero.myglass.search.Manner
 import io.github.sirionero.myglass.search.NotLearned
 import io.github.sirionero.myglass.search.NoteHouse
@@ -65,6 +68,7 @@ import io.github.sirionero.myglass.search.RECENT_DAYS
 import io.github.sirionero.myglass.search.Search
 import io.github.sirionero.myglass.search.SearchEngine
 import io.github.sirionero.myglass.search.Sources
+import io.github.sirionero.myglass.search.carAnswers
 import io.github.sirionero.myglass.search.choosable
 import io.github.sirionero.myglass.search.copiedNotes
 import io.github.sirionero.myglass.search.copiedTo
@@ -236,8 +240,9 @@ private fun EngineBlock(search: Search, sight: Boolean) = Block(stringResource(R
  * The music and video apps of the phone that somebody may look for something in, if there is one. Under the title, once for all of
  * them, what a touch on the row of one under the results sends, and to whom; then each with its switch, off until it is turned on
  * here, with a finger, and under its name only what is its own: that it was on in a copy, which brings no grant with it, or how its
- * row works ([manner]): it answers here, it opens on its own results, or it can't be searched. Who has the screen read hears with
- * each switch what that app receives, by its name.
+ * row works ([manner]): it answers here, through myCar where a service of myCar answers for it, it opens on its own results, or it
+ * can't be searched. Who has the screen read hears with each switch what that app receives, by its name. myCar first, where it is
+ * there with its door: its switch says what its door says, and changes that (Family.allow).
  */
 @Composable
 private fun PlayersBlock(search: Search, sight: Boolean) {
@@ -246,8 +251,15 @@ private fun PlayersBlock(search: Search, sight: Boolean) {
     val chosen by search.choices.now.collectAsStateWithLifecycle()
     val granted by players.granted.collectAsStateWithLifecycle()
     val refused by players.refused.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val family = remember(context) { Family.of(context) }
+    val kin by family.apps.collectAsStateWithLifecycle()
+    val answering by family.answering.collectAsStateWithLifecycle()
     LaunchedEffect(players) { players.look() }
     val apps = all.orEmpty()
+    val car = kin.firstOrNull { it.kin == Kin.Car && it.can != Can.Older }
+    // The apps that a service of myCar answers for, while it is on.
+    val viaCar = if (car?.can == Can.Added) carAnswers(answering) else emptySet()
     // Opened from the row of the results that offers them, they are in sight: as in Fold, over Android's bar and a little more.
     // The page goes on under the bar, and by itself Compose brings the bottom of the block to the bottom of the screen, with the
     // switch of the last app where the gesture of the Home begins. All of the bar also with the keyboard up, unlike the field
@@ -256,19 +268,26 @@ private fun PlayersBlock(search: Search, sight: Boolean) {
     var size by remember { mutableStateOf(IntSize.Zero) }
     val bars = WindowInsets.navigationBars
     val density = LocalDensity.current
-    if (sight && apps.isNotEmpty()) LaunchedEffect(there) {
+    if (sight && (apps.isNotEmpty() || car != null)) LaunchedEffect(there) {
         // It is laid out first.
         withFrameNanos { }
         there.bringIntoView(Rect(0f, 0f, size.width.toFloat(), size.height + bars.getBottom(density) + with(density) { 12.dp.toPx() }))
     }
-    if (apps.isNotEmpty()) Block(stringResource(R.string.search_players), Modifier.onSizeChanged { size = it }.bringIntoViewRequester(there)) {
+    if (apps.isNotEmpty() || car != null) Block(stringResource(R.string.search_players), Modifier.onSizeChanged { size = it }.bringIntoViewRequester(there)) {
         Say(stringResource(R.string.search_players_detail), Type.Small, LocalTheme.current.soft)
         Rows {
+            if (car != null) key(car.kin.app) {
+                val short = stringResource(R.string.found_car_short)
+                val receives = stringResource(R.string.search_car_detail, car.label)
+                SwitchLine(car.label, short, car.can == Can.Added, heard = "${car.label}, $short. $receives") { family.allow(it) }
+            }
             for ((at, app) in apps.withIndex()) key(app.app) {
-                if (at > 0) Hairline()
+                if (at > 0 || car != null) Hairline()
                 val line = playerLine(app.app, chosen.players, granted.players)
                 val own = if (line == PlayerLine.Copied) {
                     stringResource(R.string.search_player_copied)
+                } else if (car != null && app.app in viaCar) {
+                    stringResource(R.string.search_player_answers_car, car.label)
                 } else {
                     when (app.manner(refused)) {
                         Manner.Answers -> stringResource(R.string.search_player_answers)

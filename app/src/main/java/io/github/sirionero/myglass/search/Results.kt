@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass.search
 
+import android.os.Process
 import android.os.SystemClock
 import android.text.format.DateUtils
 import androidx.compose.animation.core.tween
@@ -86,6 +87,7 @@ import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
 import io.github.sirionero.myglass.ui.finger
 import io.github.sirionero.myglass.ui.press
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 
 /** How many rows of apps there are at the most: of those there are no others to ask for. */
@@ -165,7 +167,12 @@ fun SearchResults(
     val granted by players.granted.collectAsStateWithLifecycle()
     val refused by players.refused.collectAsStateWithLifecycle()
     val replies by players.replies.collectAsStateWithLifecycle()
+    // What myCar answers for in this search, taken when it opened: what hello changes counts from the next one.
+    val family = remember { Family.there }
+    val car by (family?.car ?: NO_CAR).collectAsStateWithLifecycle()
     LaunchedEffect(search, on) { search.begin(on) }
+    // The first letter of a search, and not one that is back with its words: myCar is asked what it has, where that is old.
+    LaunchedEffect(Unit) { if (restored == null) family?.firstLetter() }
     LaunchedEffect(typed, apps, on, ready, jotTo) {
         // The places that somebody has just allowed with these words already there.
         val more = if (tail.of == typed) on - tail.on else emptySet()
@@ -197,9 +204,11 @@ fun SearchResults(
     // just said no to these words keeps its place until other words.
     val saidNo = asked.filter { it.heard == Heard.Refused }.mapTo(HashSet()) { it.app }
     val sendable = remember(typed) { search.canSend(typed) }
-    val inside = remember(typed, sendable, on, musicApps, chosen.players, granted.players, refused, saidNo) {
+    val inside = remember(typed, sendable, on, musicApps, chosen.players, granted.players, refused, saidNo, car, apps) {
         val lit = musicApps.orEmpty().filter { playerLine(it.app, chosen.players, granted.players) == PlayerLine.On }.inRow(refused, saidNo)
-        insideRows(typed.trim().takeIf { sendable }, lit).filter { it.group in on }
+        // A row for each service of myCar, that of its app where that is on the phone: never two.
+        val rows = car.signed?.let { signed -> carRows(lit, musicApps.orEmpty(), car.services, signed) { app -> apps.firstOrNull { it.pin == null && it.component.packageName == app && it.user == Process.myUserHandle() }?.label } } ?: lit
+        insideRows(typed.trim().takeIf { sendable }, rows).filter { it.group in on }
     }
     // Each where it belongs among what the slow sources found in time, as the rows of the web are there.
     val within = remember(under, inside) { under.withInside(inside) }
@@ -228,7 +237,11 @@ fun SearchResults(
     // for a search alone that is kept: it has them again.
     DisposableEffect(search) {
         search.keeping.shows(true)
-        onDispose { search.keeping.shows(false) }
+        onDispose {
+            // What myCar is asked stops when the search goes, or the words: one question at a time, and only for those in front.
+            players.away()
+            search.keeping.shows(false)
+        }
     }
     val icons = now.firstOrNull { it.group == Group.Apps }?.rows.orEmpty().take(APP_ROWS * cols)
     val order = remember { Arrived() }
@@ -335,7 +348,13 @@ fun SearchResults(
     // shows the other rows of a group is one of them: what it shows comes where it was. Those behind it are not. So are what is
     // offered, and the songs that a music app found under its row: what grows or goes there moves all that is under it.
     val arrivals = pane.arrivals({ it.arrival }, { if (others(it)) few(it) else it.rows.size }, { events(it)?.arrivals { one -> one.arrival } }) { one ->
-        if (one !is Found.Listen) emptyList() else underRow(one.app.app, asked.songsOf(one.app, refused), one.app.app in unfolded)
+        if (one !is Found.Listen) {
+            emptyList()
+        } else {
+            val app = one.app
+            val results = app.car != null && app.manner(refused) == Manner.Answers && allShown(asked.heardOf(app), app.search(one.typed) != null)
+            underRow(app.key, asked.songsOf(app, refused), app.key in unfolded, results)
+        }
     }
     SideEffect { searching.came.are(arrivals, SystemClock.uptimeMillis()) }
     DisposableEffect(searching) { onDispose { searching.came.are(emptyList(), SystemClock.uptimeMillis()) } }
@@ -880,3 +899,6 @@ private fun PlayersOffer(sources: Sources, show: () -> Unit) {
     }
     OfferRow(Mark.Note, stringResource(R.string.find_also_players), stringResource(R.string.find_also_players_where), ask, sources::quietPlayers)
 }
+
+/** What myCar is for a search where nothing has looked for it yet: nothing. */
+private val NO_CAR = MutableStateFlow(CarRows())

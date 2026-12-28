@@ -86,6 +86,22 @@
             android:exported="false"
             android:grantUriPermissions="true" />
 
+        <!-- Where an address that myCar found opens, as the app of its service or the browser would (Opened.kt). Off until a
+             check turns it on: a browser for every address, which Android sends any to, and no other check wants one. -->
+        <activity
+            android:name=".Opened"
+            android:enabled="false"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+            </intent-filter>
+        </activity>
+
         <!-- The door of myCar, as the pact of myCar and the search has it (Door.kt): only where the friend is built as myCar. -->
         <provider
             android:name=".Door"
