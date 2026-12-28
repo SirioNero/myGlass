@@ -6503,15 +6503,19 @@ def search_files_rtl():
     from the left, it was mostly out of it, on the right. myGlass has no words of that language: they are the English ones."""
     language = lambda which: adb("shell", f"cmd locale set-app-locales {APP} --user 0 --locales {which}")
     folder, share = "Show its folder", "Share"
-    # An app of the emulator is called Search in every language, and is on this Home before the button of the search, which is
-    # the one wider than high.
-    button = lambda: next((box for names, box in screen() if len(box) == 4 and SEARCH_EN.lower() in map(str.lower, names) and box[2] - box[0] > 1.5 * (box[3] - box[1])), None)
+    # An app of the emulator is called Search in every language, and its name is on this Home before the button of the search,
+    # which is where it was in Italian: the Home goes from the left in every language.
     home()
+    button = find("Cerca")
+    if not button:
+        raise Unseen(f"the Home has not the button of the search. On the screen: {words()}")
+    near = lambda box: abs(centre(box)[0] - centre(button)[0]) < dp(40) and abs(centre(box)[1] - centre(button)[1]) < dp(12)
+    english = lambda: any(len(box) == 4 and SEARCH_EN.lower() in map(str.lower, names) and near(box) for names, box in screen())
     try:
         language("he-IL")
-        if not on_screen(button, 40):
+        if not on_screen(english, 40):
             raise Unseen(f"in Hebrew the Home did not come back, in English. On the screen: {words()}")
-        go(lambda: button() and touch("swipe", *centre(button()) * 2, 60), FIELD_EN)
+        go(lambda: english() and touch("swipe", *centre(button) * 2, 60), FIELD_EN)
         field = find(FIELD_EN)
         for again in (False, True):
             if again:
@@ -8934,7 +8938,7 @@ def events_unasked():
 def events_asked():
     """Turned on from the page that says where to look, Android asks: after a no the page says so, they are saved as on, and the
     calendar is not read; nor does Android ask again by itself while somebody types. The row at the end of the results asks again,
-    and after a yes the events of tomorrow are under its name, which they do not say again."""
+    and after a yes the events of tomorrow are under its name, which they do not say again, and in their place: over the web."""
     same_day()
     home()
     go(lambda: find("Cerca") and tap("Cerca"), FIELD)
@@ -8971,6 +8975,12 @@ def events_asked():
     if not on_screen(lambda: title() and event_said(DENTIST) and event_said(EVE), 30):
         raise Wrong(f"Android said yes, and tomorrow is not found under its name with {DENTIST} and {EVE}. On the screen: {words()}")
     picture("events-asked-tomorrow")
+    # It is what was asked for, and is waited for (3 s): it comes in its place, over the web, and not under all the rest.
+    took = max((int(found[1]) for line in calendar_read() if (found := re.search(r"read in (\d+) ms", line))), default=0)
+    name = title()
+    day, web = name and find(name), find(on_web("domani"))
+    if took < 2500 and day and web and centre(day)[1] > centre(web)[1]:
+        raise Wrong(f"the calendar was read in {took} ms, and tomorrow came under the row of the web. On the screen: {words()}")
     dentist, eve = event_said(DENTIST)[0], event_said(EVE)[0]
     if dentist != f"{DENTIST}. Dalle 12:30 alle 13:00. {DENTIST_AT}" or eve != f"{EVE}. Dalle 20:30 alle 23:00":
         raise Wrong(f"under {title()} the events are to say only their hours: they say {dentist!r} and {eve!r}")

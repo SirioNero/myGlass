@@ -111,8 +111,12 @@ import kotlin.math.roundToInt
 private val PICTURE = 30.dp
 internal val PICTURE_WIDE = 42.dp
 
-/** From so wide on the screen a drawing of the Home has the names of the apps and the word of the search written, and not as lines. */
-private val WIDE = 180.dp
+/**
+ * From so wide on the screen a drawing of the Home has the names of the apps and the word of the search written, and not as lines.
+ * The phone in the middle of the welcome is: 254 dp, 175 with letters twice as large, 172 on a screen of 360 by 640. The other
+ * drawings are 132 wide at the most, and lines are read better there.
+ */
+private val WIDE = 160.dp
 
 /**
  * How round the round rectangle is that holds the outline of a phone ([Squircle]) the closest, against the radius of that
