@@ -19,6 +19,7 @@ import io.github.sirionero.myglass.search.Wanted
 import io.github.sirionero.myglass.search.When
 import io.github.sirionero.myglass.search.Way
 import io.github.sirionero.myglass.search.YEAR
+import io.github.sirionero.myglass.search.byGo
 import io.github.sirionero.myglass.search.day
 import io.github.sirionero.myglass.search.dayAsked
 import io.github.sirionero.myglass.search.few
@@ -387,6 +388,7 @@ class SearchEventsTest {
         assertEquals(Found.NoCalendar(tomorrow), none.nothing("domani", tomorrow))
         for (typed in listOf("impegni", "appuntamenti", "agenda", "events", "appointments")) assertEquals(typed, Found.NoCalendar(null), none.nothing(typed, null))
         assertNull(none.nothing("dentista", null))
+        assertFalse("its why is only for a finger", Found.NoCalendar(tomorrow).byGo)
         // With a calendar in which nothing is planned, that, under the day; and only there: those to come say nothing, as before.
         assertEquals(Found.Free(tomorrow), Diary(emptyList()).nothing("domani", tomorrow))
         assertNull(Diary(emptyList()).nothing("impegni", null))
