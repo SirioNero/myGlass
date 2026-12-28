@@ -107,7 +107,8 @@
     foto scura
     e sotto Scuro (`agenda-menu-light-dark`, `agenda-menu-dark`), sopra foto di tono opposto, in nove misure con la
     lastra e senza (`agenda-sizes-*`), con parole lunghe, da destra, una notte e più giorni (`agenda-long`), con quindici
-    impegni oggi e sotto l'ultimo quanti non ci stanno (`agenda-full`, e al 200% `agenda-large-full`), al 200%
+    impegni oggi e sotto l'ultimo quanti non ci stanno (`agenda-full`; al 200% `agenda-large-full`, uguale ad `agenda-large`:
+    lì il 4×2 ha posto per un impegno solo e la riga non c'è, `widget.md`), al 200%
     (`agenda-large*`, e lì la spiegazione, `agenda-large-none-why*`), la domanda col permesso tolto dalla shell, quella di
     Android, il no e il sì (`agenda-question*`), la pagina
     Widget e l'editor.
