@@ -847,7 +847,8 @@
       New York, e dalla shell come Android ne scrive uno di tutto il giorno nel suo calendario, dalla mezzanotte in UTC del primo
       giorno a quella dopo l'ultimo). Le foto (`calendars-<app>-<tipo>.png`) e quello che dice ogni pagina
       (`calendars-<app>.txt`, solo quello che dice l'app) vanno guardate: cosa fa ognuno coi giorni lo dice `ricerca-scrivere.md`.
-      Dura 490 s con Android 15 e 644 s con la 17; con le due ore durava 747 s con la 17 (28 dicembre 2026).
+      È durato da 490 a 765 s con Android 15 e da 491 a 644 s con la 17: i 765 s su un emulatore più lento in ogni controllo (Etar
+      279 s invece di 155-212); con le due ore durava 747 s con la 17 (28 dicembre 2026).
 
     Il 26 dicembre 2026 `apps` e `apps-menus` duravano da 10 a 11 minuti e mezzo, `apps-offers` 7 al più. Il 27, con Android
     15 e 17, `apps-widgets` 410 e 521 s, `apps-widgets-more` 580 e 615, `apps-glass` 284 e 326, `apps-sizes` 428 e 476,
