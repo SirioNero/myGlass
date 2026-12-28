@@ -19,6 +19,7 @@ import io.github.sirionero.myglass.search.Signed
 import io.github.sirionero.myglass.search.Taker
 import io.github.sirionero.myglass.search.choosable
 import io.github.sirionero.myglass.search.copiedNotes
+import io.github.sirionero.myglass.search.copiedTo
 import io.github.sirionero.myglass.search.keptNotes
 import io.github.sirionero.myglass.search.listChips
 import io.github.sirionero.myglass.search.namesOf
@@ -148,6 +149,12 @@ class NoteDoorTest {
         assertFalse("an app that is not here", copiedNotes("org.notes", null, NoteHouse.None, listOf("org.other")))
         assertFalse("nor while the apps are not known", copiedNotes("org.notes", null, NoteHouse.None, null))
         assertFalse(copiedNotes("org.notes", NotesTo(app), NoteHouse.None, listOf("org.notes")))
+        // It says where they went: a list at home, or the app by its name.
+        val notes = NotesApp(app, "Notes", "org.notes.New", CREATE_NOTE)
+        assertEquals("a list at home", copiedTo(HOUSE_LIST, listOf(notes), "a list at home"))
+        assertEquals("Notes", copiedTo("org.notes", listOf(notes), "a list at home"))
+        assertNull(copiedTo("org.other", listOf(notes), "a list at home"))
+        assertNull(copiedTo("org.notes", null, "a list at home"))
     }
 
     @Test

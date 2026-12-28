@@ -61,6 +61,7 @@ import io.github.sirionero.myglass.search.SearchEngine
 import io.github.sirionero.myglass.search.Sources
 import io.github.sirionero.myglass.search.choosable
 import io.github.sirionero.myglass.search.copiedNotes
+import io.github.sirionero.myglass.search.copiedTo
 import io.github.sirionero.myglass.search.listChips
 import io.github.sirionero.myglass.search.looks
 import io.github.sirionero.myglass.search.namesOf
@@ -334,9 +335,10 @@ private fun NotesBlock(search: Search, sources: Sources, sight: Boolean) {
             }
         }
         val listName = (place as? Place.Listed)?.name.orEmpty()
+        val went = copiedTo(chosen.notes, apps, stringResource(R.string.search_notes_a_home_list)).orEmpty()
         for (one in notesSays(place, house, copied)) {
             val said = when (one) {
-                NotesSays.Copied -> stringResource(R.string.search_notes_copied)
+                NotesSays.Copied -> stringResource(R.string.search_notes_copied, went)
                 NotesSays.List -> stringResource(R.string.search_notes_list_detail, listName, name)
                 NotesSays.ListShut -> stringResource(R.string.search_notes_shut_chosen, name, listName)
                 NotesSays.ListUpdate -> stringResource(R.string.search_notes_update_chosen, name, listName)

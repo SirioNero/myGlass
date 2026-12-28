@@ -144,6 +144,13 @@ internal fun copiedNotes(chosen: String?, granted: NotesTo?, house: NoteHouse, a
 }
 
 /**
+ * Where notes went in a copy, as the page says it ([copiedNotes]): [homeList] for the lists of a house, and an app of notes by its name,
+ * as it is among the [apps]; null where it is not.
+ */
+internal fun copiedTo(chosen: String?, apps: List<NotesApp>?, homeList: String): String? =
+    if (chosen == HOUSE_LIST) homeList else apps?.firstOrNull { it.app == chosen }?.label
+
+/**
  * Whether there is somewhere to choose for notes: an app of notes among the [apps], or the lists of the [house], also where its app
  * does not allow them yet. Without, nobody is offered to choose, and the page has nothing to say of them.
  */
