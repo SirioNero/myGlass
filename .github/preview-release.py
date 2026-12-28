@@ -11035,7 +11035,9 @@ def head_quiet():
     """Nothing of what was typed for a timer, an alarm, a thing or somebody of the house is in what myGlass wrote in the log; and of a
     timer and an alarm nothing is in its files: the clock had them, with a touch, and nobody else."""
     said, files = nothing_told(HEAD_WORDS), kept_by(APP)
-    if f"data/user/0/{APP}/files/search.json" not in files:
+    # The file of the welcome, which every group has: that of the recent searches is not there where only clocks were touched,
+    # whose words never go among them.
+    if f"data/user/0/{APP}/files/settings.json" not in files:
         raise Unseen(f"of the files of myGlass only these were read: {sorted(files)[:20]}")
     ways = [word.encode(way) for word in CLOCK_KEPT for way in ("utf-8", "utf-16-le")]
     kept = [name for name, inside in files.items() if any(word in inside.lower() for word in ways)]

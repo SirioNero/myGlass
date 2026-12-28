@@ -726,7 +726,8 @@
     il tocco gli chiede il timer, `SET_TIMER` nel log di Android, e lui lo avvia e si apre lì, foto `head-asks-clock`; Android tiene
     il suo `TIMER_EXPIRED` fra 8 e 10 minuti, `dumpsys alarm`. Alla fine l'orologio è fermato con `force-stop`, che gli toglie il
     timer: non suona nei controlli dopo), `head-quiet` (niente di quello che si è scritto nel log di myGlass,
-    e delle parole di timer e sveglie niente nei suoi file).
+    e delle parole di timer e sveglie niente nei suoi file; che i file siano stati letti lo dice `settings.json`, del benvenuto:
+    quello delle ultime ricerche qui non c'è, perché le parole di un orologio non ci vanno mai).
   - `head-house`, con la casa dell'amica accesa (`A_HOUSE`) e l'amica orologio: `head-lamp` («accendi la luce veranda»: la luce,
     spenta, sopra il web, col tasto «Accendi» nell'accento, foto `head-house-accent`; un tocco la accende e l'accento se ne va,
     un altro la rispegne; «spegni la lampada isola» ha «Spegni», e Vai non comanda niente: l'amica non riceve azioni),
