@@ -174,6 +174,8 @@ fun SearchResults(
         rang = true
     }
     val now = remember(typed, apps, on, ready, errand, clocks, rang) { search.now(typed, apps, on, errand) }
+    // The button of the verb that the words asked, «accendi la luce»: in the accent on one row of the house alone.
+    val accent = remember(typed, errand) { (errand as? Errand.Turn)?.let { Accent(it.verb) } }
     val last = remember(typed, on, ready, stores, now, jotTo, newEvents, writtenAt) { search.last(typed, on, now, jots = jotTo != null, at = writtenAt) }
     // The music apps that are on, those that refused, and what those that were asked said: all of it changes only with a touch.
     val players = search.players
@@ -324,6 +326,7 @@ fun SearchResults(
                 val more = pieces == null && others(section)
                 val some = if (pieces != null) emptyList() else if (more) section.rows.take(few(section)) else section.rows
                 if (section.group == Group.House) {
+                    accent?.rows = some.filterIsInstance<Found.OfHouse>().map { it.id }
                     HouseHeading(searching, some.flatMap { it.houseIds }, Modifier.padding(start = ROW_SIDE, end = ROW_SIDE, bottom = 8.dp))
                 } else if (title != null) {
                     // The events of a day that was typed are under its name; a new alarm under its own.
@@ -334,7 +337,7 @@ fun SearchResults(
                     // Under the board of a room what else was found is further down, and not one more of its rows.
                     if (number > 0 && some[number - 1] is Found.Board) Spacer(Modifier.height(20.dp))
                     else if (number > 0) Hair(seen = !lit(one) && !lit(some[number - 1]))
-                    FoundRow(searching, one, one == best, home, typed, sight, apps, jotted, extent, unfolded) { unfolded += it }
+                    FoundRow(searching, one, one == best, home, typed, sight, apps, jotted, extent, unfolded, accent) { unfolded += it }
                 }
                 if (more) {
                     Hair(seen = !lit(some.last()))
@@ -542,6 +545,7 @@ private fun FoundRow(
     jotted: Jotting,
     extent: Extent,
     unfolded: Set<String>,
+    accent: Accent? = null,
     unfold: (app: String) -> Unit,
 ) {
     val search = searching.search
@@ -606,7 +610,7 @@ private fun FoundRow(
             // Not every app says who wrote.
             MessageRow(searching, one, best, one.found.said, does, one.found.said.who.ifEmpty { one.app.label }) { AppMark(one.app, bare) }
         }
-        is Found.OfHouse -> HouseRow(searching, one, best, typed, sight)
+        is Found.OfHouse -> HouseRow(searching, one, best, typed, sight, accent)
         is Found.Board -> RoomBoard(searching, one.rooms, typed, sight)
         is Found.Somebody -> PersonRow(searching, one, best, one.thing, one.contact, sight)
         is Found.Document -> {
