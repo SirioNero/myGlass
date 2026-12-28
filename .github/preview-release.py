@@ -19814,9 +19814,18 @@ def baikal_new_ready():
 
 
 def calendar_field():
-    """What the page of a new event of Fossify says of the calendar it will save in: its own, or one of the phone, «Casa (…)»."""
-    return next((value for value in baikal_texts() if value in ("Calendario locale", "Local calendar", "Normale", "Regular event")
-                 or re.match(rf"({'|'.join(BAIKAL_CALENDARS)}) \(", value or "")), None)
+    """What the page of a new event of Fossify says of the calendar it will save in, at its end, scrolled to: its own, «Calendario
+    locale», or one of the phone, by its name over the account, «Bici» and «lucia@example.org». (name, where) or (None, None)."""
+    for _ in range(4):
+        nodes = [node for node in ui.dump() if node.get("package") == FOSSIFY and node.get("text")]
+        box = lambda node: list(map(int, re.findall(r"\d+", node.get("bounds", ""))))
+        for at, node in enumerate(nodes):
+            text = node["text"]
+            if text in ("Calendario locale", "Local calendar") or (text in BAIKAL_CALENDARS and any("@" in other["text"] for other in nodes[at + 1:at + 3])):
+                return text, box(node)
+        touch("swipe", 540, 1700, 540, 900, 1000)
+        time.sleep(1)
+    return None, None
 
 
 def fossify_new(typed, name, choose=None):
@@ -19826,22 +19835,15 @@ def fossify_new(typed, name, choose=None):
     card = plan_tapped(typed, FOSSIFY)
     time.sleep(3)
     baikal_page(f"{name}-page")
-    first = calendar_field()
-    if choose and not (first or "").startswith(f"{choose} ("):
-        if first:
-            baikal_press(first, package=FOSSIFY)
-        else:
-            for _ in range(4):
-                touch("swipe", 540, 1700, 540, 1100, 1000)
-                time.sleep(1)
-                first = calendar_field()
-                if first:
-                    baikal_press(first, package=FOSSIFY)
-                    break
+    first, where = calendar_field()
+    if choose and first != choose and where:
+        touch("swipe", *centre(where) * 2, 60)
+        time.sleep(2)
         baikal_page(f"{name}-calendars")
-        baikal_press(f"{choose} (", exact=False, package=FOSSIFY)
+        baikal_press(choose, package=FOSSIFY, last=True) or baikal_press(f"{choose} ", exact=False, package=FOSSIFY, last=True)
+        time.sleep(1)
         baikal_page(f"{name}-chosen")
-    last = calendar_field()
+    last, _ = calendar_field()
     baikal_press("Salva", "Save", package=FOSSIFY)
     for again in range(3):
         if not baikal_press("OK", "Consenti", "Allow", "Va bene", package=FOSSIFY):
@@ -19867,7 +19869,7 @@ def baikal_new_event():
                         f"{shlex.quote('deleted=0 AND (title LIKE ' + repr('%entista%') + ' OR title LIKE ' + repr('%iunione%') + ' OR title LIKE ' + repr('%ena%') + ') AND _sync_id IS NULL')}")
     said.append(f"in the calendar of Android, not yet on the server: {rows.strip()[:900]}")
     how = davx5_sync_now()
-    there = lambda: [file_said(text) for files in server_new(("casa", "lavoro", "compleanni", "bici")).values() for text in files.values()]
+    there = lambda: [f"{collection}: {file_said(text)}" for collection, files in server_new(("casa", "lavoro", "compleanni", "bici")).items() for text in files.values()]
     until(lambda: len(there()) >= 3, 120)
     found = there()
     said.append(f"synced by {how}; the server has now: {found}")
@@ -19906,8 +19908,7 @@ def baikal_notes_account():
             break
         baikal_page("baikal-14-jtx-asked")
     adb("shell", "am", "force-stop", JTX)
-    tasks = adb("shell", f"run-as {DAVX5} cat shared_prefs/{DAVX5}_preferences.xml 2>/dev/null | grep -i task").strip()
-    baikal_note(f"the notes: ticked {ticked}; {count} events in {seconds} s; DAVx5 says of its app of tasks «{tasks[:200]}»")
+    baikal_note(f"the notes: ticked {ticked}; {count} events in {seconds} s")
     return f"ticked {ticked}"
 
 
@@ -19951,15 +19952,19 @@ def jot_in(label, typed, name):
             break
     package = notes_chosen()
     picture(f"{name}-chosen")
-    row = jot_row(typed, f"Si apre {label} col testo", label)
-    page_shut(typed, row)
-    time.sleep(1)
+    page_shut(typed)
+    time.sleep(2)
+    row = lambda: next(((said, box) for names, box in screen() for said in names if said.startswith("Scrivi “") and f" in {label}" in said and len(box) == 4), None)
+    if not on_screen(row, 20):
+        raise Wrong(f"{typed} has no row that writes it in {label}. On the screen: {words()}")
+    said_row = row()[0]
     for _ in range(2):
-        on(row)()
+        touch("swipe", *centre(row()[1]) * 2, 60)
         if until(lambda: front() == package, 20):
             break
     else:
-        raise Wrong(f"the row of {label} was touched, and in front there is {front()}. On the screen: {words()}")
+        raise Wrong(f"the row «{said_row}» was touched, and in front there is {front()}. On the screen: {words()}")
+    baikal_note(f"{name}: the row «{said_row}»")
     time.sleep(4)
     baikal_page(f"{name}-opened")
     return package, baikal_texts()
@@ -19969,7 +19974,7 @@ def jtx_saved(typed, name, collection=None):
     """In the window of jtx Board that took the text: with [collection], that one chosen; then «Salva & chiudi». What it said of the
     kind and the collection before."""
     nodes = [node for node in ui.dump() if node.get("package") == JTX]
-    kinds = [(node.get("text"), node.get("checked") or node.get("selected")) for node in nodes if node.get("text") in ("Diario", "Nota", "Attività")]
+    kinds = [(node.get("text"), node.get("checked") or node.get("selected")) for node in nodes if node.get("text") in ("Diario", "Nota", "Attività", "Journal", "Note", "Task")]
     picked = [text for text, on_ in kinds if on_ == "true"]
     if collection:
         spinner = next((node for node in nodes if node.get("text") and ("@" in node.get("text") or node.get("text") in ("Locale", "LOCAL", "Local"))), None)
@@ -19992,13 +19997,13 @@ def baikal_notes_jtx():
     """Point 9: jtx Board chosen for the notes; a note typed in the search and given to it, saved as it comes; then another, in the
     collection Note of the server. What reaches the server after DAVx5 has synced."""
     said = []
-    for typed, name, collection in (("comprare le lampadine nuove", "baikal-16-jtx", None), ("chiamare il geometra per il box", "baikal-16-jtx-note", "Note")):
+    for typed, name, collection in (("lampadine nuove", "baikal-16-jtx", None), ("geometra per il box", "baikal-16-jtx-note", "Note")):
         package, texts = jot_in("jtx Board", typed, name)
         has = any(typed in text for text in texts)
         said.append(f"«{typed}»: opened {package}, {'with' if has else 'without'} the words; {jtx_saved(typed, name, collection)}")
         home()
     account = davx5_account()
-    synced = adb("shell", f"requestsync -n {shlex.quote(account or '')} -t {DAVX5_TYPE} -a at.techbee.jtx.provider 2>&1; echo exit $?").strip()
+    synced = adb("shell", f"requestsync -m -F -n {shlex.quote(account or '')} -t {DAVX5_TYPE} -a at.techbee.jtx.provider 2>&1; echo exit $?").strip()
     there = lambda: {collection: [file_said(text) for text in files.values()] for collection, files in server_new(("note", "cose")).items() if files}
     until(lambda: sum(len(one) for one in there().values()) >= 2, 120)
     found = there()
@@ -20010,7 +20015,7 @@ def baikal_notes_jtx():
 def baikal_notes_others():
     """Tasks.org and OpenTasks, where the page of the search offers them for the notes: what a touch on the row opens, with the words?"""
     said = []
-    for label, typed, name in (("Tasks.org", "ritirare le camicie", "baikal-17-tasks"), ("OpenTasks", "pagare il bollo", "baikal-17-opentasks")):
+    for label, typed, name in (("Tasks.org", "ritirare camicie", "baikal-17-tasks"), ("OpenTasks", "pagare il bollo", "baikal-17-opentasks")):
         try:
             package, texts = jot_in(label, typed, name)
             said.append(f"{label}: opened {package}, {'with' if any(typed in text for text in texts) else 'without'} the words")
