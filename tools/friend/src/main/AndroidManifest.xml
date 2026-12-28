@@ -87,7 +87,7 @@
             android:grantUriPermissions="true" />
 
         <!-- Where an address that myCar found opens, as the app of its service or the browser would (Opened.kt). Off until a
-             check turns it on: a browser for every address, which Android sends any to, and no other check wants one. -->
+             check turns it on and makes it the browser of the phone: no other check wants one. -->
         <activity
             android:name=".Opened"
             android:enabled="false"
@@ -98,6 +98,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" />
                 <data android:scheme="https" />
             </intent-filter>
         </activity>
