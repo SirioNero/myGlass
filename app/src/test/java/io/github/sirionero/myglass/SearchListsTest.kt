@@ -679,7 +679,7 @@ class SearchListsTest {
     @Test
     fun `a source that is not written, or that nobody knows, turns nothing on`() {
         val first = listOf(
-            Group.Sums, Group.Apps, Group.Actions, Group.Chats, Group.Pages, Group.Listen, Group.Watch, Group.Downloads, Group.Plan, Group.Web, Group.Stores,
+            Group.Sums, Group.Apps, Group.Actions, Group.Chats, Group.Pages, Group.Plan, Group.Listen, Group.Watch, Group.Downloads, Group.Web, Group.Stores,
             Group.Jot, Group.FromWeb,
         )
         // One by one: a new group has to be in this list too, or it is off.
