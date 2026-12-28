@@ -286,6 +286,8 @@ class WrittenTest {
         assertEquals("dentista | 2027-02-24 10:00", writtenLine("dentista 24-02 alle 10"))
         assertEquals("dentista | 2027-05-03 15:00", writtenLine("dentista 3.5. alle 15"))
         assertEquals("-", writtenLine("costa 24.02"))
+        assertEquals("rilascio versione 2.10 | 2027-01-14 15:00", writtenLine("rilascio versione 2.10 alle 15"))
+        assertEquals("rilascio versione 2.10 | 2027-01-14 15:00", writtenLine("alle 15 rilascio versione 2.10"))
         // With a month of one digit, where a dot after it or an article before it says that it is one.
         assertEquals("dentista | 2027-03-16 10:00", writtenLine("dentista il 16.3 alle 10"))
         assertEquals("dentista | 2028-01-05 10:00", writtenLine("dentista il 5-1 alle 10"))
@@ -314,7 +316,7 @@ class WrittenTest {
             "dentista 24 febbriao alle 15", "dentist tomorow at 3pm", "dentist wednsday at 3pm", "dentist thrusday at 3pm", "dentista 9 alle 16:30",
             "dentista 9. alle 16:30", "riunione settimana prossima alle 15", "brunch weekend alle 11", "dentist at 3pm, Tue", "riunione marzo alle 15",
             "una domenica alle 10", "dentista mar alle 15", "dentista mart 15:00", "dentista Mar. alle 15", "mar alle 15 dentista",
-            "alle 15 dentista 12-04", "15.30 visita 12.04", "alle 15 dentista il 16.3", "alle 15 dentista 3.5.",
+            "alle 15 dentista 12-04", "15.30 visita 12.04", "alle 15 dentista il 16.3", "alle 15 dentista 3.5.", "alle 20 cena per 12.04",
         )
         for (one in typed) assertEquals(one, "-", writtenLine(one, at = "2027-02-22T07:05"))
         // Not a word that is no day, a count, a name with its number, a name, a street, a room, a version, a score.

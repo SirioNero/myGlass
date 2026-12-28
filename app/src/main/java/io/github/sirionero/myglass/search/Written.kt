@@ -1444,7 +1444,8 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
 
     /**
      * A day and its month with a dot or a dash, in the order of the country, as [numeric] reads them beside an hour: «12-04», «12.04»,
-     * «3.5.», «il 16.3». Not «costa 12.04», «versione 2.10», nor «sala 3-4», «partita 3-1», «aggiornamento 5.1».
+     * «3.5.», «il 16.3». Not «costa 12.04», «versione 2.10», nor «sala 3-4», «partita 3-1», «aggiornamento 5.1»: a month of one digit
+     * is one only with a dot after it or an article before it.
      */
     private fun dated(i: Int): Boolean {
         val n = t[i]
@@ -1452,7 +1453,7 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
         if (g.size != 2 || (n.signs != "." && n.signs != "-") || g[0].length > 2 || g[1].length > 2) return false
         val dot = n.signs == "." && sign(i + 1) == "." && joined(i + 1)
         if (g[1].length < 2 && !dot && !wordIn(i - 1, ARTICLES)) return false
-        if (!freeBefore(i) || !freeAfter(i) || wordIn(i - 1, PRICED) || wordIn(i - 1, COUNTS)) return false
+        if (!freeBefore(i) || !freeAfter(i) || wordIn(i - 1, PRICED)) return false
         val (d, m) = if (monthFirst) g[1].toInt() to g[0].toInt() else g[0].toInt() to g[1].toInt()
         return valid(d, m)
     }
@@ -1498,6 +1499,8 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
             g.size == 2 && (s == "." || s == "-") -> {
                 val dot = s == "." && sign(j + 1) == "." && joined(j + 1)
                 if (g[0].length > 2 || g[1].length > 2 || (g[1].length < 2 && !dot && !wordIn(j - 1, ARTICLES))) return null
+                // «costa 12.04 alle 15», «versione 2.10 alle 15»: a price, a version
+                if (wordIn(j - 1, PRICED)) return null
                 if (!afterHour(j) && !hourAt(if (dot) j + 2 else j + 1)) return null
                 val (d, m) = if (monthFirst) g[1].toInt() to g[0].toInt() else g[0].toInt() to g[1].toInt()
                 if (!valid(d, m)) return null
