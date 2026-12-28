@@ -204,13 +204,20 @@ private val MINUTE_WORDS = setOf(
 private val TENS = setOf("twenty", "thirty", "forty", "fifty")
 private val ONE = setOf("un", "uno", "una", "a", "an", "one")
 
+/**
+ * The units of how long, as Italian and English write them. Of the minutes also what is still being typed after «min», and can be
+ * nothing else: «tra 20 minu», «timer di 10 minut». So the card that it makes stays while the word is finished, and what is under it
+ * does not jump by its height at two letters of it.
+ */
 private val UNITS_IT = mapOf(
-    "minuto" to Stretch.Minute, "minuti" to Stretch.Minute, "min" to Stretch.Minute, "ora" to Stretch.Hour, "ore" to Stretch.Hour, "h" to Stretch.Hour,
+    "minuto" to Stretch.Minute, "minuti" to Stretch.Minute, "min" to Stretch.Minute, "minu" to Stretch.Minute, "minut" to Stretch.Minute,
+    "ora" to Stretch.Hour, "ore" to Stretch.Hour, "h" to Stretch.Hour,
     "giorno" to Stretch.Day, "giorni" to Stretch.Day, "gg" to Stretch.Day, "settimana" to Stretch.Week, "settimane" to Stretch.Week,
     "mese" to Stretch.Month, "mesi" to Stretch.Month, "anno" to Stretch.Year, "anni" to Stretch.Year,
 )
 private val UNITS_EN = mapOf(
-    "minute" to Stretch.Minute, "minutes" to Stretch.Minute, "min" to Stretch.Minute, "mins" to Stretch.Minute, "hour" to Stretch.Hour,
+    "minute" to Stretch.Minute, "minutes" to Stretch.Minute, "min" to Stretch.Minute, "mins" to Stretch.Minute, "minu" to Stretch.Minute,
+    "minut" to Stretch.Minute, "hour" to Stretch.Hour,
     "hours" to Stretch.Hour, "hr" to Stretch.Hour, "hrs" to Stretch.Hour, "h" to Stretch.Hour, "day" to Stretch.Day, "days" to Stretch.Day,
     "week" to Stretch.Week, "weeks" to Stretch.Week, "month" to Stretch.Month, "months" to Stretch.Month, "year" to Stretch.Year, "years" to Stretch.Year,
 )
@@ -359,8 +366,8 @@ private val MORNING_WORDS = setOf("colazione", "breakfast")
 /** What says that the number after it is a price or a version, and no hour: «costa 12.50», «versione 2.15». */
 private val PRICED = setOf("costa", "costano", "costo", "prezzo", "price", "cost", "costs", "versione", "version", "ver", "release")
 
-/** The seconds, that only a timer has: «90 secondi», «30 sec». */
-private val SECOND_WORDS = setOf("secondi", "secondo", "sec", "secs", "seconds", "second")
+/** The seconds, that only a timer has: «90 secondi», «30 sec»; and, as of the minutes, what is still being typed after «sec». */
+private val SECOND_WORDS = setOf("secondi", "secondo", "sec", "secs", "seconds", "second", "seco", "secon")
 
 /** The quarters of an hour of a timer: «un quarto d'ora», «tre quarti d'ora», «a quarter of an hour». */
 private val QUARTERS = setOf("quarto", "quarti", "quarter", "quarters")
@@ -373,11 +380,21 @@ const val LONGEST_TIMER = 86_400L
 
 /**
  * What leaves early: of these, an hour from 4 to 7 with nothing else is of the morning («volo alle 6», «aereo alle 6», «alarm at 5»),
- * and so it is with all the words of an alarm («svegliami alle 6», «wake me up at 6:30»).
+ * and so it is with the words that wake somebody («svegliami alle 6»).
  */
-private val EARLY_WORDS = setOf(
-    "volo", "aereo", "treno", "partenza", "sveglia", "sveglie", "svegliami", "svegliarmi", "svegliaci", "flight", "train", "alarm", "alarms", "wake",
-)
+private val EARLY_WORDS = setOf("volo", "aereo", "treno", "partenza", "sveglia", "svegliami", "svegliarmi", "svegliaci", "flight", "train", "alarm")
+
+/**
+ * «wake» leaves early only where it wakes somebody, as an alarm does: «wake me up at 6:30», «wake us at 5». A wake for somebody who has
+ * died is of the evening, «funeral wake at 6», and so is «wake for grandpa at 5».
+ */
+private val WOKEN = setOf("me", "us", "up")
+
+/**
+ * «sveglie» and «alarms» leave early only where all the title is of an alarm, with what sets it and the little words: «metti le
+ * sveglie alle 6», «alarms at 5». Things to do with them are of the afternoon: «check alarms at 5», «comprare sveglie alle 5».
+ */
+private val ALARMS_EARLY = setOf("sveglie", "alarms")
 
 /** The words of the search for the events: «impegni domani» looks for them, and writes none. */
 private val SEARCH_WORDS = setOf(
@@ -610,8 +627,8 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
     val taken = BooleanArray(t.size)
     private val heard = Collected()
 
-    /** Whether the words leave early, «treno», «volo»: then «7.10» is an hour. */
-    private val leaves = t.any { it.kind == Shape.Word && it.plain in EARLY_WORDS }
+    /** Whether the words leave early, «treno», «volo», or are of an alarm, «wake», «sveglie»: then «7.10» is an hour. */
+    private val leaves = t.any { it.kind == Shape.Word && (it.plain in EARLY_WORDS || it.plain == "wake" || it.plain in ALARMS_EARLY) }
 
     /** The first piece after the last hour that was read: «3pm tue», «06:40 sat». */
     private var hourEnd = -1
@@ -2177,8 +2194,18 @@ private fun hint(t: List<Token>, taken: BooleanArray): Part? {
     return if (evening == morning) null else if (evening) Part.Evening else Part.Morning
 }
 
-/** Whether the words of the title leave early: «volo», «treno», «sveglia», «flight». */
-private fun early(t: List<Token>, taken: BooleanArray): Boolean = t.indices.any { !taken[it] && t[it].kind == Shape.Word && t[it].plain in EARLY_WORDS }
+/**
+ * Whether the words of the title leave early: «volo», «treno», «sveglia», «flight»; «wake» where it wakes somebody ([WOKEN]), and
+ * «sveglie», «alarms» where all the title is of an alarm ([ALARMS_EARLY]).
+ */
+private fun early(t: List<Token>, taken: BooleanArray): Boolean {
+    val title = t.indices.filter { !taken[it] && t[it].kind == Shape.Word }.map { t[it].plain }
+    return title.indices.any { i ->
+        val word = title[i]
+        word in EARLY_WORDS || word == "wake" && title.getOrNull(i + 1) in WOKEN ||
+            word in ALARMS_EARLY && title.all { it in ALARMS_EARLY || it in SETS || it in LITTLE }
+    }
+}
 
 // The title.
 

@@ -209,21 +209,27 @@ private fun timer(text: String, words: List<Word>): Errand.Timer? {
 /** The words that wake: one of them makes an alarm. */
 private val WAKING = setOf("sveglia", "sveglie", "svegliami", "svegliarmi", "svegliaci", "alarm", "alarms", "wake")
 
-/** What may be in the title of an alarm, beside the words that wake, and the little ones: «metti la sveglia», «wake me up». */
-private val OF_AN_ALARM = SETS + setOf("me", "up", "us")
+/**
+ * What may be in the title of an alarm, beside the words that wake, and the little ones: «metti la sveglia», «wake me up», «sveglia
+ * presto domani alle 6» ([EARLY_ALARM]).
+ */
+private val OF_AN_ALARM = SETS + EARLY_ALARM + setOf("me", "up", "us")
 
 /**
  * «sveglia alle 7», «svegliami alle 7», «metti la sveglia alle sette e mezza», «sveglia domani alle 6:45», «svegliami tra 20 minuti»,
  * «set an alarm for 7am», «wake me up at 6:30»: what [writtenIn] reads with an hour, that neither repeats nor ends, with a title made
  * only of the words of an alarm ([WAKING], [OF_AN_ALARM], the little ones), and whose moment is the first to come with that hour: when
  * the alarm that the clock sets will ring. «domani», «stasera», a day count only where they are that one: «sveglia giovedì alle 7» on a
- * Monday is nothing, better than the wrong day. A timer is never an alarm: «timer alle 15» is no length, and nothing.
+ * Monday is nothing, better than the wrong day. A timer is never an alarm: «timer alle 15» is no length, and nothing. Nor is the second
+ * time of an hour that comes twice, the night the clock goes back («svegliami tra 2 ore» at 01:30): the clock is told only the hour,
+ * and rings at the first one.
  */
 private fun alarm(text: String, words: List<Word>, at: Long, zone: ZoneId, locale: Locale): Errand.Alarm? {
     if (words.none { it.plain in WAKING }) return null
     val written = writtenIn(text, at, zone, locale) ?: return null
     val begin = written.begin ?: return null
     if (written.by != Clue.Hour || written.every != null || written.end != null || written.lasts != null || written.last != written.first) return null
+    if (written.secondTime) return null
     val title = wordsOf(written.title).split(' ').filter { it.isNotEmpty() }
     if (title.none { it in WAKING } || title.any { it !in WAKING && it !in OF_AN_ALARM && it !in LITTLE_WORDS } || !written.alarm) return null
     val time = LocalTime.of(begin.hour, begin.minute)
@@ -260,6 +266,23 @@ fun spanPieces(parts: List<Pair<TimerPart, Int>>, say: (TimerPart, Int) -> Strin
         i > 0 && i == parts.lastIndex -> then.format(one)
         parts.size > 2 && i < parts.lastIndex - 1 -> "$one,"
         else -> one
+    }
+}
+
+// The card.
+
+/**
+ * The card of a timer or an alarm that [errand] asks for, with the sources that are [on]: where «Timer e sveglie» is on, where a clock
+ * of the phone sets it ([clocks], as Android said them), and of an alarm only until it rings ([now], on the wall clock of [zone]). Null
+ * where there is none: then the words are those of always, whatever they ask, and the search is that of always under them, with «Cerca
+ * … in» a music app and the apps to download (Search.canSend). Only under the card are they as sure as a sum.
+ */
+fun clockCard(errand: Errand?, on: Set<Group>, clocks: ClockApps, now: Long, zone: ZoneId): Found.Clock? {
+    if (Group.Clock !in on) return null
+    return when (errand) {
+        is Errand.Timer -> clocks.timer?.let { Found.Clock(errand, it) }
+        is Errand.Alarm -> clocks.alarm?.takeIf { errand.rings(zone) > now }?.let { Found.Clock(errand, it) }
+        is Errand.Where, is Errand.Turn, null -> null
     }
 }
 

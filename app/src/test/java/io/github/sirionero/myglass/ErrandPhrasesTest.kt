@@ -117,6 +117,8 @@ class ErrandPhrasesTest {
             "svegliami tra 2 ore" to "alarm 2026-12-29 00:00", "metti la sveglia alle 7 di mattina" to "alarm 2026-12-29 07:00", "sveglia alle 7:00" to "alarm 2026-12-29 07:00",
             "sveglia 7:00" to "alarm 2026-12-29 07:00", "SVEGLIA ALLE 7" to "alarm 2026-12-29 07:00", "Svegliami alle 6:15." to "alarm 2026-12-29 06:15",
             "metti la sveglia per le 7" to "alarm 2026-12-29 07:00", "Puntami la sveglia alle 6." to "alarm 2026-12-29 06:00",
+            "sveglia presto domani alle 6" to "alarm 2026-12-29 06:00", "svegliami presto domani alle 6" to "alarm 2026-12-29 06:00",
+            "set an alarm early tomorrow at 6" to "alarm 2026-12-29 06:00",
             // As myCar wrote it; Whisper's «Mettilas Vialesete» is nothing.
             "Metti la sveglia alle sette." to "alarm 2026-12-29 07:00",
         ),

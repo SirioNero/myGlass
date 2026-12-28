@@ -2,17 +2,22 @@ package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.search.Accent
 import io.github.sirionero.myglass.search.ClockApp
+import io.github.sirionero.myglass.search.ClockApps
 import io.github.sirionero.myglass.search.Errand
+import io.github.sirionero.myglass.search.Found
+import io.github.sirionero.myglass.search.Group
 import io.github.sirionero.myglass.search.LONGEST_WRITTEN
 import io.github.sirionero.myglass.search.TimerPart
 import io.github.sirionero.myglass.search.Verb
 import io.github.sirionero.myglass.search.accentOf
 import io.github.sirionero.myglass.search.chooseClock
 import io.github.sirionero.myglass.search.clock
+import io.github.sirionero.myglass.search.clockCard
 import io.github.sirionero.myglass.search.errandIn
 import io.github.sirionero.myglass.search.lengthOf
 import io.github.sirionero.myglass.search.rings
 import io.github.sirionero.myglass.search.ringsOn
+import io.github.sirionero.myglass.search.sendable
 import io.github.sirionero.myglass.search.spanOf
 import io.github.sirionero.myglass.search.spanPieces
 import org.junit.Assert.assertEquals
@@ -132,6 +137,36 @@ class ErrandTest {
         assertEquals("alarm 2026-12-28 07:00", said("sveglia alle 7", "2026-12-28T05:30"))
         assertEquals("alarm 2026-12-28 23:00", said("sveglia stasera alle 23"))
         assertEquals("-", said("sveglia domani alle 23"))
+        // «presto» is nobody to wake.
+        check("sveglia presto domani alle 6" to "alarm 2026-12-29 06:00", "svegliami presto domani alle 6" to "alarm 2026-12-29 06:00")
+    }
+
+    @Test
+    fun `the second time of an hour, the night the clock goes back, is no alarm`() {
+        // On 31 October 2027 in Rome 02:30 comes twice: two hours after 01:30 is the second one, an hour after the first. The clock is
+        // told only the hour, and would ring at the first one.
+        assertEquals("-", said("svegliami tra 2 ore", "2027-10-31T01:30"))
+        assertEquals("-", said("wake me up in 2 hours", "2027-10-31T01:30"))
+        // The first time that hour comes, and an hour that comes once, are alarms.
+        assertEquals("alarm 2027-10-31 02:30", said("svegliami tra un'ora", "2027-10-31T01:30"))
+        assertEquals("alarm 2027-10-31 03:30", said("svegliami tra 3 ore", "2027-10-31T01:30"))
+    }
+
+    @Test
+    fun `while the unit is being typed the card stays`() {
+        // «min» is the minutes already, and so is all that comes after it: the card does not go and come back at each letter.
+        fun from(typed: String, first: String, wanted: String) {
+            for (end in typed.indexOf(first) + first.length..typed.length) assertEquals(typed.take(end), wanted, said(typed.take(end)))
+        }
+        from("timer di 10 minuti", "10 min", "timer 600")
+        from("set a timer for 10 minutes", "10 min", "timer 600")
+        from("timer di 30 secondi", "30 sec", "timer 30")
+        from("set a timer for 30 seconds", "30 sec", "timer 30")
+        from("timer di 1 minuto", "1 min", "timer 60")
+        from("svegliami tra 20 minuti", "20 min", "alarm 2026-12-28 22:20")
+        from("wake me up in 20 minutes", "20 min", "alarm 2026-12-28 22:20")
+        // A piece that can be another word is nothing, as it was.
+        check("timer di 10 m" to "-", "timer di 10 mi" to "-", "timer di 30 se" to "-")
     }
 
     @Test
@@ -204,6 +239,37 @@ class ErrandTest {
     }
 
     private fun clock(app: String, name: String = app, may: Boolean = true, activity: String = "$app.Set") = ClockApp(app, activity, name, may)
+
+    @Test
+    fun `the card is there only with its source on, a clock that sets it, and an alarm still to ring`() {
+        val clock = clock("org.clock", "Clock")
+        val clocks = ClockApps(timer = clock, alarm = clock)
+        val now = LocalDateTime.parse(ERRAND_AT).atZone(ERRAND_ZONE).toInstant().toEpochMilli()
+        val all = Group.entries.toSet()
+        val timer = errandAt("timer di 10 minuti")
+        val alarm = errandAt("sveglia alle 7")
+        fun card(errand: Errand?, on: Set<Group> = all, of: ClockApps = clocks, at: Long = now) = clockCard(errand, on, of, at, ERRAND_ZONE)
+        assertEquals(Found.Clock(Errand.Timer(600), clock), card(timer))
+        assertEquals(Found.Clock(alarm!!, clock), card(alarm))
+        // «Timer e sveglie» off, or no clock that sets it: no card.
+        assertNull(card(timer, on = all - Group.Clock))
+        assertNull(card(alarm, on = all - Group.Clock))
+        assertNull(card(timer, of = ClockApps(alarm = clock)))
+        assertNull(card(alarm, of = ClockApps(timer = clock)))
+        assertNull(card(timer, of = ClockApps()))
+        // An alarm that has rung has none, and nor have the other errands.
+        assertNull(card(alarm, at = alarm.rings(ERRAND_ZONE)))
+        assertNull(card(errandAt("dov'è Anna")))
+        assertNull(card(errandAt("accendi la luce")))
+        assertNull(card(null))
+        // Without the card the words are those of always: they may go to a music app, as the search under them has «Cerca … in» and
+        // the apps to download. Only under the card are they as sure as a sum.
+        for (typed in listOf("timer di 10 minuti", "sveglia alle 7", "set a timer for 5 minutes")) {
+            assertTrue(typed, sendable(typed, sum = card(errandAt(typed), on = all - Group.Clock) != null))
+            assertTrue(typed, sendable(typed, sum = card(errandAt(typed), of = ClockApps()) != null))
+            assertFalse(typed, sendable(typed, sum = card(errandAt(typed)) != null))
+        }
+    }
 
     @Test
     fun `the clock that Android opens, if myGlass may ask it, else the one opened more, then by name`() {

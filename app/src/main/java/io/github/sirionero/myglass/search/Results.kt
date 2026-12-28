@@ -220,7 +220,7 @@ fun SearchResults(
     // The rows that look for the words inside the music and video apps that are on, made of the words alone as the web: one that has
     // just said no to these words keeps its place until other words.
     val saidNo = asked.filter { it.heard == Heard.Refused }.mapTo(HashSet()) { it.app }
-    val sendable = remember(typed) { search.canSend(typed) }
+    val sendable = remember(typed, on, clocks, rang) { search.canSend(typed, on, writtenAt) }
     val inside = remember(typed, sendable, on, musicApps, chosen.players, granted.players, refused, saidNo, car, apps) {
         val lit = musicApps.orEmpty().filter { playerLine(it.app, chosen.players, granted.players) == PlayerLine.On }.inRow(refused, saidNo)
         // A row for each service of myCar, that of its app where that is on the phone: never two.
@@ -266,7 +266,7 @@ fun SearchResults(
     val jotOffered = notesGo && chosen.notes == null && Group.Jot.name !in chosen.quiet && writes(tail.of, now)
     val offered = offers(tail.of) { if (it == Group.Jot) jotOffered else sources.offers(it) }
     // And last the music apps, where one lets itself be searched, none is on, and the words may go to one.
-    val wordsGo = remember(tail.of) { search.canSend(tail.of) }
+    val wordsGo = remember(tail.of, on, clocks, rang) { search.canSend(tail.of, on, writtenAt) }
     val toPlayers = sources.offersPlayers && wordsGo &&
         mayOfferPlayers(musicApps.orEmpty().filter { it.medium == Medium.Music }.map { it.app }, chosen.players, granted.players, refused)
     val pane = pieces(now.filter { it.group != Group.Apps }, within, offered, late, playersOffered(tail.of, offered, toPlayers))

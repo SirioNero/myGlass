@@ -52,6 +52,9 @@ private val ALARMS = "sveglia sveglie svegliami svegliarmi svegliaci timer timer
 /** What may be before those, with the articles: what sets an alarm or a timer. «comprare una sveglia» is something to do. */
 internal val SETS = "metti mettimi imposta impostami punta puntami attiva avvia programma set start".split(' ').toHashSet()
 
+/** What may come after the word of an alarm and is nobody's name: «sveglia presto domani alle 6», «wake me up early», as the little words. */
+internal val EARLY_ALARM = setOf("presto", "early")
+
 /**
  * Whether the event written in what is typed has its card: where it was understood by an hour or by a date with its month; by a day
  * alone, where the first word of its title is always an event; by how often alone («riunione ogni mese»), never. An alarm or a timer
@@ -67,7 +70,8 @@ val Written.shown: Boolean
 /**
  * Whether the title is an alarm or a timer to be set ([ALARMS]), and no event: «wake me up» too. Not where a name follows the word of
  * the alarm, once the articles are left out: who is to be woken, «sveglia Anna alle 7», «sveglia la nonna», is an event, as the card
- * of the clock could not say that name. A little word after it, «sveglia per la palestra», or nothing, is an alarm.
+ * of the clock could not say that name. A little word after it, «sveglia per la palestra», «presto» ([EARLY_ALARM]), or nothing, is an
+ * alarm.
  */
 internal val Written.alarm: Boolean
     get() {
@@ -76,7 +80,7 @@ internal val Written.alarm: Boolean
         if (first == "wake") return words.getOrNull(1).let { it == "me" || it == "us" || it == "up" }
         if (first !in ALARMS) return false
         val after = words.drop(1).firstOrNull { it !in ARTICLES }
-        return after == null || after in LITTLE_WORDS
+        return after == null || after in LITTLE_WORDS || after in EARLY_ALARM
     }
 
 /**

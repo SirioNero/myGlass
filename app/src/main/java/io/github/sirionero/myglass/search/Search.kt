@@ -365,7 +365,7 @@ class Search private constructor(private val context: Context) {
         }
         return buildList {
             if (Group.Sums in on) add(Section(Group.Sums, listOfNotNull(amount(typed))))
-            if (Group.Clock in on) add(Section(Group.Clock, listOfNotNull(clockFor(errand))))
+            if (Group.Clock in on) add(Section(Group.Clock, listOfNotNull(clockFor(errand, on))))
             val found = (if (home.isEmpty()) names.names else names.names + shortcuts.names) + secrets.names
             val all = if (asked) secrets.names.map { it.it } else emptyList()
             // Without guessing: of a word or two that are no app, a guess would open something that nobody asked for.
@@ -381,27 +381,26 @@ class Search private constructor(private val context: Context) {
     }
 
     /**
-     * The card of a timer or an alarm that the [errand] asks for, where a clock of the phone sets it; of an alarm only until it rings.
-     * Which clock, Android said in [warm].
+     * The card of a timer or an alarm that the [errand] asks for, with the sources that are [on], where a clock of the phone sets it; of
+     * an alarm only until it rings (clockCard). Which clock, Android said in [warm].
      */
-    private fun clockFor(errand: Errand?): Found.Clock? {
-        val clocks = clocks.apps.value
-        return when (errand) {
-            is Errand.Timer -> clocks.timer?.let { Found.Clock(errand, it) }
-            is Errand.Alarm -> clocks.alarm?.takeIf { errand.rings(ZoneId.systemDefault()) > System.currentTimeMillis() }?.let { Found.Clock(errand, it) }
-            is Errand.Where, is Errand.Turn, null -> null
-        }
-    }
+    private fun clockFor(errand: Errand?, on: Set<Group>): Found.Clock? =
+        clockCard(errand, on, clocks.apps.value, System.currentTimeMillis(), ZoneId.systemDefault())
 
     /**
-     * Whether what is [typed] may go to a music app, with a touch on its name: words that may be a song, and say nothing of anybody. Not
-     * those of a timer or an alarm, which are as sure as a sum, and never among the recent searches.
+     * Whether what is [typed], as it was written [at], may go to a music app, with a touch on its name, with the sources that are [on]:
+     * words that may be a song, and say nothing of anybody. Not those of a sum, nor those under the card of a timer or an alarm, which
+     * are as sure as a sum; where there is no card («Timer e sveglie» off, no clock) they are words of always (clockCard).
      */
-    internal fun canSend(typed: String): Boolean = sendable(typed, sum = amount(typed) != null || errand(typed)?.clock == true)
+    internal fun canSend(typed: String, on: Set<Group>, at: Long = System.currentTimeMillis()): Boolean =
+        sendable(typed, sum = amount(typed) != null || clockFor(errand(typed, at), on) != null)
 
-    /** What is [typed] has reached [what]: among the recent searches, if it may be one ([searchedOf]). */
+    /**
+     * What is [typed] has reached [what]: among the recent searches, if it may be one ([searchedOf]). Never the words of a timer or an
+     * alarm, card or not.
+     */
     internal fun reached(typed: String, what: Reached?) {
-        if (what != null) recents.add(typed, what, canSend(typed), choices.now.value.recent)
+        if (what != null) recents.add(typed, what, sendable(typed, sum = amount(typed) != null || errand(typed)?.clock == true), choices.now.value.recent)
     }
 
     private fun amount(typed: String): Found.Sum? {
@@ -505,8 +504,8 @@ class Search private constructor(private val context: Context) {
                 }
             }
             // Who types a sum is not after an app, nor who types a day: «domani» found a «Domain Blocker», over the events. Nor who
-            // asks for a timer or an alarm, which has its card.
-            if (Group.Downloads in on && wanted.tells && amount(typed) == null && dayAsked(typed, LocalDate.now()) == null && errand?.clock != true) {
+            // asks for a timer or an alarm, where that has its card.
+            if (Group.Downloads in on && wanted.tells && amount(typed) == null && dayAsked(typed, LocalDate.now()) == null && clockFor(errand, on) == null) {
                 add { withContext(Dispatchers.Default) { Section(Group.Downloads, downloads.now().downloads(wanted, MOST) { it in here }.map { Found.Download(it) }) } }
             }
         }

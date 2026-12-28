@@ -154,6 +154,9 @@ class PlanTest {
             assertTrue(typed, written(typed)?.shown == true)
         for (typed in listOf("sveglia per la palestra alle 7", "metti la sveglia per le 7", "svegliami alle 7 per favore", "set an alarm for the gym at 7"))
             assertFalse(typed, written(typed)?.shown == true)
+        // «presto» is nobody to wake: an alarm, with the card of the clock, and no new event.
+        for (typed in listOf("sveglia presto domani alle 6", "svegliami presto domani alle 6", "set an alarm early tomorrow at 6"))
+            assertFalse(typed, written(typed)?.shown == true)
         assertEquals("Sveglia Anna", written("sveglia Anna alle 7")!!.heading())
         for (title in listOf("comprare una sveglia", "riparare il timer", "wake for grandpa", "set up the meeting"))
             assertTrue(title, Written(title, day, by = Clue.Hour, begin = LocalTime.of(15, 0)).shown)

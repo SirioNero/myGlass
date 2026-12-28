@@ -130,10 +130,12 @@
         <item quantity="other">%1$d seconds</item>
     </plurals>
     <string name="find_clock_then">and %1$s</string>
-    <string name="find_clock_starts">%1$s starts it</string>
-    <string name="find_clock_sets">%1$s sets it</string>
+    <string name="find_clock_starts">Start it with %1$s</string>
+    <string name="find_clock_sets">Set it with %1$s</string>
     <string name="find_clock_opens_timer">Opens %1$s: start it there</string>
     <string name="find_clock_opens_alarm">Opens %1$s: set it there</string>
+    <string name="find_clock_start_in">Start in %1$s</string>
+    <string name="find_clock_set_in">Set in %1$s</string>
     <string name="find_clock_spoken">%1$s: %2$s. %3$s</string>
     <string name="find_web">On the web</string>
     <string name="find_stores">In the stores</string>

@@ -13,8 +13,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -36,15 +39,16 @@ import io.github.sirionero.myglass.events.hour
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
+import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.ZoneId
 
 /*
  * The card of a timer or an alarm asked in the search (Group.Clock), as the design has it (design-1.0-head.md): the sister of that of
  * a new event (PlanCard.kt), first of all, and never lit, as "Go" never opens it. The real icon of the clock, as in the list of the
- * apps, which says who does it; how long, or when, in large letters, in pieces that stay whole; and who sets it, or that it only
- * opens. Who has the screen read hears it in one sentence, a button. A finger counts on it only where it has been for half a second
- * (Arrivals), and then the clock that it names gets the numbers, and nothing else.
+ * apps, which says who does it; how long, or when, in large letters, in pieces that stay whole; and with which clock to start or set
+ * it, or that it only opens. Who has the screen read hears it in one sentence, a button. A finger counts on it only where it has been
+ * for half a second (Arrivals), and then the clock that it names gets the numbers, and nothing else.
  */
 
 /** Between two pieces of how long or when on a line, as on the card of a new event. */
@@ -67,9 +71,26 @@ private fun timerPieces(seconds: Long): List<String> {
     }
 }
 
-/** When an alarm rings, in pieces, and in the middle of a sentence: «Domani,» «alle 07:00», and «domani, alle 07:00». */
-private fun Words.alarm(alarm: Errand.Alarm, at: String, zone: ZoneId): Pair<List<String>, String> {
-    val word = if (alarm.day == LocalDate.now(zone)) DayWord.Today else DayWord.Tomorrow
+/**
+ * Today on the clock of [zone], and again at each midnight while the card is there: «sveglia alle 7» written at 23:50 is «Domani»
+ * until midnight, and «Oggi» after it.
+ */
+@Composable
+private fun rememberToday(zone: ZoneId): LocalDate {
+    var today by remember(zone) { mutableStateOf(LocalDate.now(zone)) }
+    LaunchedEffect(zone) {
+        while (true) {
+            val midnight = today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+            delay((midnight - System.currentTimeMillis()).coerceAtLeast(0))
+            today = LocalDate.now(zone)
+        }
+    }
+    return today
+}
+
+/** When an alarm rings, [today] being that day, in pieces and in a sentence: «Domani,» «alle 07:00», and «domani, alle 07:00». */
+private fun Words.alarm(alarm: Errand.Alarm, at: String, zone: ZoneId, today: LocalDate): Pair<List<String>, String> {
+    val word = if (alarm.day == today) DayWord.Today else DayWord.Tomorrow
     val hour = at.format(hour(alarm.rings(zone), zone))
     return listOf("${first(day(word))},", hour) to "${day(word)}, $hour"
 }
@@ -84,11 +105,16 @@ internal fun ClockCard(searching: Searching, one: Found.Clock, apps: List<AppEnt
     val at = stringResource(R.string.find_plan_at)
     val (said, aloud) = when (val errand = one.errand) {
         is Errand.Timer -> timerPieces(errand.seconds).let { it to it.joinToString(" ") }
-        is Errand.Alarm -> remember(errand, words, at) { words.alarm(errand, at, zone) }
+        is Errand.Alarm -> {
+            val today = rememberToday(zone)
+            remember(errand, words, at, today) { words.alarm(errand, at, zone, today) }
+        }
         is Errand.Where, is Errand.Turn -> return
     }
     val timer = one.errand is Errand.Timer
-    // Who does it, or that it only opens, where myGlass may not ask it: that is to be done there, in ink.
+    // What is still to be done, with a verb as every row that does something has, «Avvialo con Orologio»: as a statement, «Lo avvia
+    // Orologio», it read as done, and whoever put the phone down had no timer. Or that it only opens, where myGlass may not ask it:
+    // that is to be done there, in ink.
     val who = when {
         clock.may && timer -> stringResource(R.string.find_clock_starts, clock.name)
         clock.may -> stringResource(R.string.find_clock_sets, clock.name)
@@ -97,7 +123,12 @@ internal fun ClockCard(searching: Searching, one: Found.Clock, apps: List<AppEnt
     }
     val title = stringResource(if (timer) R.string.find_clock_timer else R.string.find_clock_alarm)
     val spoken = stringResource(R.string.find_clock_spoken, title, aloud, who)
-    val does = stringResource(R.string.find_open_in, clock.name)
+    // What a touch does, with a verb, as the card says it: it starts or sets it there, or only opens the clock.
+    val does = when {
+        clock.may && timer -> stringResource(R.string.find_clock_start_in, clock.name)
+        clock.may -> stringResource(R.string.find_clock_set_in, clock.name)
+        else -> stringResource(R.string.find_open_in, clock.name)
+    }
     // Its icon as in the list of the apps.
     val entry = remember(clock, apps) { searching.search.clocks.entryOf(clock, apps) }
     val quiet = keyboardAway()
