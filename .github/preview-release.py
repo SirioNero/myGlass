@@ -13925,7 +13925,7 @@ CAR_RECEIVES = "Quando tocchi la riga di uno dei suoi servizi, myCar riceve le p
 CAR_HEARD_ON, CAR_HEARD_OFF = f"myCar, {CAR_SHORT}. {CAR_RECEIVES}", f"myCar, {CAR_SHORT}. {CAR_RULES} {CAR_RECEIVES}"
 # The words of each way of failing, and what the row says then, besides «Tutti i risultati» under it.
 CAR_FAILS = (
-    ("accesso", "SoundCloud chiede l’accesso: si fa in myCar, in Musica"),
+    ("accesso", "SoundCloud chiede l’accesso: si fa in\u00a0myCar, in\u00a0Musica"),
     ("senza rete", "Il telefono è senza rete"),
     ("nessuna", "SoundCloud non ha risposto in tempo"),
     ("in auto", "myCar è in auto, e adesso non cerca"),
@@ -13943,7 +13943,7 @@ def car_row(name, typed=WIND):
 
 def car_all(name):
     """The row at the end of what a service found, or in its place, that opens all its results."""
-    return f"Tutti i risultati in {name}"
+    return f"Tutti i risultati in\u00a0{name}"
 
 
 def sha(text):

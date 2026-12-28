@@ -236,8 +236,10 @@
   guardare») Vai non le apre e nemmeno le guarda: fatte delle sole parole, ci sono per tutto quello che può essere un titolo, e
   con loro in cima Vai non apriva più niente, né il web né un'app da scaricare. Le salta, e apre quello che c'è sotto, come
   nella 0.8.1 sotto «Cerca … in:» (`forGo` in `Listen.kt`, `SearchPlayersTest`; controllo `player-go`).
-  «in» sta sempre col nome che lo segue (U+00A0 in `find_listen_in`, `find_in_store`, `jot_write_in`, come «sul web»): con parole lunghe andava
-  a capo il nome da solo. I controlli cercano quelle righe lettera per lettera, con lo stesso spazio (`send_to`, `car_row`, `jot_row`).
+  «in» sta sempre col nome che lo segue (U+00A0 in `find_listen_in`, `find_in_store`, `jot_write_in`, come «sul web»; e in `find_car_all` e
+  `find_car_sign_in`, dove anche «in Musica» resta insieme, `RowWordsTest`): con parole lunghe andava
+  a capo il nome da solo. I controlli cercano quelle righe lettera per lettera, con lo stesso spazio (`send_to`, `car_row`, `jot_row`,
+  `car_all`, `CAR_FAILS`).
   `SearchSpeedTest` guarda quanto ci mette una lettera.
 - Una riga vale un tocco solo mezzo secondo dopo che è arrivata dov'è tra le altre, come un tasto di casa (`Arrivals` in
   `Press.kt`, con `LateRowTest`; la guarda `Touched`): chi tarda va in fondo, ma può arrivare dove andava un dito, e le
