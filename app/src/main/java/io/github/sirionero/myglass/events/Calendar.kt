@@ -94,6 +94,23 @@ class PhoneCalendar(private val context: Context) {
     }
 
     /**
+     * How many calendars the person sees: asked only where nothing was read, to tell a phone that has none from one where nothing
+     * is planned ([reading]). Null where that can't be told. Nothing else is asked of them, and in the log there is only how many:
+     * never their names, nor their accounts.
+     */
+    fun calendars(): Int? {
+        if (!allowed) return null
+        return try {
+            context.contentResolver.query(
+                CalendarContract.Calendars.CONTENT_URI, arrayOf(CalendarContract.Calendars._ID), "${CalendarContract.Calendars.VISIBLE} = ?", arrayOf("1"), null,
+            )?.use { it.count }?.also { Log.i("myGlass", "Calendars that can be read: $it") }
+        } catch (e: Exception) {
+            Log.w("myGlass", "The calendars can't be counted: ${e.javaClass.simpleName}")
+            null
+        }
+    }
+
+    /**
      * Each time that something changes in the calendar, for as long as it is collected: that something did, and nothing of what.
      * If Android does not allow it when that begins it ends at once, and whoever collects begins again once it does.
      */

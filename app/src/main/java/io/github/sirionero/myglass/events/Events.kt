@@ -152,6 +152,36 @@ fun List<Event>.between(from: Long, to: Long, zone: ZoneId): List<Event> = filte
 fun asked(from: Long, to: Long): LongRange = (from - DAY)..(to + DAY)
 
 /**
+ * What a reading of the calendar says, the same for the search and for the widget: what is in it, also where that is nothing
+ * ([Read]); that the phone has no calendar that the person sees, so that nothing can be in one ([NoCalendar]); or nothing at all,
+ * where it could not be read ([Unread]).
+ */
+enum class Reading {
+    /** What was read is what there is: where that is nothing, nothing is planned. */
+    Read,
+
+    /**
+     * Android has no calendar that the person sees: nothing can be planned in one, and saying that nothing is planned would be false.
+     * A calendar app may keep its events to itself, as Fossify Calendar does until it is told to sync with one of Android's.
+     */
+    NoCalendar,
+
+    /** It could not be read: nothing is known, which is not that nothing is there. */
+    Unread,
+}
+
+/**
+ * What a reading says of what was [read], null where it could not be. Where that is nothing, and only there, it asks how many
+ * [calendars] the person sees: with none there is no calendar to read. Where they can't be counted (null) what was read is what
+ * there is.
+ */
+fun reading(read: List<Event>?, calendars: () -> Int?): Reading = when {
+    read == null -> Reading.Unread
+    read.isEmpty() && calendars() == 0 -> Reading.NoCalendar
+    else -> Reading.Read
+}
+
+/**
  * By when they begin on the clock of the phone: of those that begin together, those all day first, as on a page of a diary;
  * then the one that ends first.
  */

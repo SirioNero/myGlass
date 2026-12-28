@@ -6,6 +6,7 @@ import io.github.sirionero.myglass.events.DECLINED
 import io.github.sirionero.myglass.events.DayWord
 import io.github.sirionero.myglass.events.Event
 import io.github.sirionero.myglass.events.Every
+import io.github.sirionero.myglass.events.Reading
 import io.github.sirionero.myglass.events.Said
 import io.github.sirionero.myglass.events.ahead
 import io.github.sirionero.myglass.events.asked
@@ -23,6 +24,7 @@ import io.github.sirionero.myglass.events.nextChange
 import io.github.sirionero.myglass.events.nextFirst
 import io.github.sirionero.myglass.events.onMoreDays
 import io.github.sirionero.myglass.events.once
+import io.github.sirionero.myglass.events.reading
 import io.github.sirionero.myglass.events.said
 import io.github.sirionero.myglass.events.startOf
 import io.github.sirionero.myglass.events.until
@@ -172,6 +174,24 @@ class EventsTest {
         assertFalse(counts(CANCELLED, null))
         assertFalse(counts(null, DECLINED))
         assertFalse(counts(1, DECLINED))
+    }
+
+    /**
+     * A phone with no calendar, as one with Fossify Calendar and no account: Android reads nothing, as from an empty calendar, and
+     * «Niente in programma» would be false. How many calendars there are is asked only then.
+     */
+    @Test
+    fun `with nothing read the calendars are counted, and with none there is no calendar to read`() {
+        var asked = 0
+        val none = { asked++; 0 }
+        assertEquals(Reading.NoCalendar, reading(emptyList(), none))
+        assertEquals(1, asked)
+        // Something read, or nothing that could be: they are not asked.
+        assertEquals(Reading.Read, reading(listOf(timed(at("2026-12-24T12:30", rome), at("2026-12-24T13:00", rome))), none))
+        assertEquals(Reading.Unread, reading(null, none))
+        assertEquals(1, asked)
+        // A calendar with nothing in it, or two: nothing is planned. Where they can't be counted, what was read is what there is.
+        for (calendars in listOf(1, 2, null)) assertEquals("$calendars", Reading.Read, reading(emptyList()) { calendars })
     }
 
     @Test
