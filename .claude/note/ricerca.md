@@ -23,7 +23,9 @@
   (sotto, «I servizi di myCar»). Gli accessi restano in myCar: myGlass non riceve cookie,
   token, password, nomi di account. Dove c'è myCar la scheda dice prima del sì anche come fa: legge la pagina web di ogni
   servizio, e le regole dei servizi, anche di Spotify, non lo permettono (`found_private_car`; con altre app, in breve,
-  `found_private_more_car`), nella stessa riga piccola e tenue, senza avvisi. Quella e la frase di quello che fa un'app sola vanno
+  `found_private_more_car`), nella stessa riga piccola e tenue, senza avvisi. I servizi sono capsule con l'icona che dà la porta, e
+  finché non c'è l'iniziale, grande quanto l'icona: 12 dp anche coi caratteri al 200%, dove una di 24 sp scendeva e la tessera di
+  20 dp la tagliava a metà; il nome accanto cresce, e TalkBack legge quello. Quella e la frase di quello che fa un'app sola vanno
   a capo a righe pari (`LineBreak.Heading`, come il titolo di «In riproduzione»): andando a capo dove finiva la riga, «risponde.» e
   «usi in myCar.» restavano soli sotto.
 - Ci si arriva in due modi, e sono due schermate (`home/Library.kt`). Toccando "Cerca", o tirando giù la Home, è in
