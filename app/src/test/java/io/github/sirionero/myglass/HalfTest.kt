@@ -80,6 +80,18 @@ class HalfTest {
     }
 
     @Test
+    fun `made again by Android, it has the half that it showed`() {
+        for (page in listOf(Screen.Look, Screen.Licenses, Screen.Measures)) {
+            val home = HomeState().apply { again(page.word, 4, true) }
+            assertTrue("$page", home.dark(false, following))
+            assertEquals(page, home.screen)
+        }
+        val home = HomeState().apply { again(Screen.Look.word, 4) }
+        assertNull("it showed the phone's", home.half)
+        assertFalse(home.dark(false, following))
+    }
+
+    @Test
     fun `with one theme for all the day there is no half to show`() {
         assertFalse(open(half = true).dark(false, Settings(follow = false)))
         assertTrue(open(half = false).dark(true, Settings(follow = false)))

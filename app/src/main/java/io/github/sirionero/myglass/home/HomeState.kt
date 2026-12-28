@@ -287,13 +287,15 @@ class HomeState {
     fun opening(settings: Settings): Int = over(settings)?.let { opened[it.word] } ?: homePresses
 
     /**
-     * As it was when Android ended myGlass, by the word of the screen that was open and the [presses] it was known by. It
-     * does it to have its memory, also while a selector of files that was opened from here is in front; then it makes the
-     * Home again to give it what was chosen, and only the button that asked for it can take it.
+     * As it was when Android ended myGlass, by the word of the screen that was open, the [presses] it was known by and the
+     * [half] of the day that Aspetto showed. It does it to have its memory, also while a selector of files that was opened
+     * from here is in front; then it makes the Home again to give it what was chosen, and only the button that asked for it
+     * can take it: a photo chosen for the night goes to the theme of the night.
      */
-    fun again(word: String?, presses: Int) {
+    fun again(word: String?, presses: Int, half: Boolean? = null) {
         screen = Screen.of(word)
         homePresses = presses
+        this.half = half
     }
 
     /** What covers the Home now. With nothing opened, the welcome of the first time until it is closed. */

@@ -110,6 +110,7 @@ import java.util.UUID
 /** What Android keeps of the Home. */
 private const val SCREEN = "screen"
 private const val PRESSES = "presses"
+private const val HALF = "half"
 
 class MainActivity : ComponentActivity() {
     private val home = HomeState()
@@ -124,7 +125,7 @@ class MainActivity : ComponentActivity() {
         // Compose gives the words it draws to Android's content capture service, where the phone has one, without asking any view
         // whether they are important for it: so would go what the search finds in messages and contacts. This window gives it nothing.
         getSystemService(ContentCaptureManager::class.java)?.isContentCaptureEnabled = false
-        savedInstanceState?.let { home.again(it.getString(SCREEN), it.getInt(PRESSES)) }
+        savedInstanceState?.let { home.again(it.getString(SCREEN), it.getInt(PRESSES), if (it.containsKey(HALF)) it.getBoolean(HALF) else null) }
         // Android closed myGlass while something else was on the screen, and who comes back to it comes from there.
         away = savedInstanceState != null
         preview(intent)
@@ -159,6 +160,7 @@ class MainActivity : ComponentActivity() {
         super.onSaveInstanceState(outState)
         outState.putString(SCREEN, home.screen?.word)
         outState.putInt(PRESSES, home.opening(myGlass.store.settings.value))
+        home.half?.let { outState.putBoolean(HALF, it) }
     }
 
     /** Android's answer about a widget of another app, or the widget's own once it is set up. */

@@ -92,8 +92,9 @@
   modalità del telefono, con test in `HalfTest`), non un'impostazione. Licenze e Misure, pagine di Aspetto, la portano anche
   loro, e Aspetto la ritrova quando torna da lì: verso di loro va subito, e nessun tema cambia. Si dimentica quando nessuna
   delle tre è aperta, o il telefono non si segue più, anche per una copia rimessa (`HomeState.halved`, guardato da `Root`), e
-  col tasto Home; una registrazione di Misure passa dalla Home, e la dimentica. Andandosene con «Chiudi» o con Indietro, la
-  pagina rimette prima la metà del telefono e se ne va quando quel tema è
+  col tasto Home; una registrazione di Misure passa dalla Home, e la dimentica. Se Android chiude myGlass mentre un selettore
+  aperto da lì è davanti, la ridà con la schermata (`again`, `attivita.md`): una foto scelta su «Di notte» va al tema della
+  notte. Andandosene con «Chiudi» o con Indietro, la pagina rimette prima la metà del telefono e se ne va quando quel tema è
   sullo schermo, al più dopo 300 ms (`leave` in `LookScreen`): andata nell'altra, pagina e Home cambierebbero tema a metà
   della dissolvenza, quando `Root` ha lo sfondo di questa. Il tasto Home non passa dalla pagina: per lui `Root` tiene pronto
   lo sfondo della metà del telefono finché Aspetto o una sua pagina mostra l'altra (`HomeState.spare`, con test; il perché
