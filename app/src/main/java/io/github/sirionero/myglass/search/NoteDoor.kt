@@ -401,13 +401,24 @@ internal class NoteDoor(
         }.sortedBy { it.label.lowercase() }
     }
 
+    /**
+     * What [inNotes] found last, and for which packages: the list of F-Droid is in the APK, and is the same as long as myGlass runs. So
+     * the search that opens reads its 251 KB again only where another app takes a text.
+     */
+    @Volatile
+    private var inNotesLast: Pair<Set<String>, Set<String>>? = null
+
     /** Which of these packages F-Droid has among its apps of notes. Without its list there are none, and only those that make a note are left. */
-    private fun inNotes(packages: Set<String>): Set<String> = try {
-        val note = wordsOf(NOTES)
-        context.assets.open("fdroid.tsv").bufferedReader().useLines { lines -> readListed(lines, italian = false, android = Int.MAX_VALUE) { it in packages } }
-            .filter { listed -> listed.it.kinds.any { kind -> kind.names.first().words == note } }.mapTo(HashSet()) { it.it.id }
-    } catch (e: IOException) {
-        Log.w("myGlass", "The list of the apps to download can't be read: ${e.javaClass.simpleName}")
-        emptySet()
+    private fun inNotes(packages: Set<String>): Set<String> {
+        inNotesLast?.let { (asked, found) -> if (asked == packages) return found }
+        return try {
+            val note = wordsOf(NOTES)
+            context.assets.open("fdroid.tsv").bufferedReader().useLines { lines -> readListed(lines, italian = false, android = Int.MAX_VALUE) { it in packages } }
+                .filter { listed -> listed.it.kinds.any { kind -> kind.names.first().words == note } }.mapTo(HashSet()) { it.it.id }
+                .also { inNotesLast = packages to it }
+        } catch (e: IOException) {
+            Log.w("myGlass", "The list of the apps to download can't be read: ${e.javaClass.simpleName}")
+            emptySet()
+        }
     }
 }
