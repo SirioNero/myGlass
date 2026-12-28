@@ -14428,31 +14428,6 @@ def write_pin():
     return until(lambda: space_said()[:2] == (False, "RUNNING_UNLOCKED"), 60)
 
 
-# DEBUG (feature/last-checks-17 only, never merged): where space_pin spends its time on Android 17.
-_DUMPS = []
-_REAL_DUMP = ui.dump
-
-
-def _timed_dump():
-    begun = time.monotonic()
-    found = list(_REAL_DUMP())
-    _DUMPS.append((time.monotonic() - begun, bool(found)))
-    yield from found
-
-
-ui.dump = _timed_dump
-_PHASE = [time.monotonic(), 0]
-
-
-def phase(label):
-    took_now = time.monotonic() - _PHASE[0]
-    new = _DUMPS[_PHASE[1]:]
-    _PHASE[:] = [time.monotonic(), len(_DUMPS)]
-    with (OUT / "space-pin-phases.txt").open("a") as out:
-        out.write(f"{took_now:6.0f} s  {label}: {len(new)} dumps in {sum(t for t, _ in new):.0f} s, {sum(1 for _, f in new if not f)} empty"
-                  f"{', the longest ' + format(max(t for t, _ in new), '.0f') + ' s' if new else ''}\n")
-
-
 def space_pin():
     """On a phone with a lock, as that of whoever has a private space, Sblocca has Android ask for it. Once the PIN is written
     the list is open as it was, and the space is open at its end; who goes Home instead has the Home, and no list that opens by
@@ -14464,12 +14439,9 @@ def space_pin():
     first, pages = settings(), []
     there = lambda: find("Cerca") and not find(FIELD)
     start_with({**first, "collections": True})
-    phase("space_pin begins")
     with locked_by_pin(first):
         turned_on_again()
-        phase("turned on again")
         pages.append(ask_for_space())
-        phase("asked for the space")
         touch("keyevent", "KEYCODE_HOME")
         if not on_screen(there, 20):
             unread(f"with {pages[-1]} asking for the PIN, and the Home button touched")
@@ -14479,37 +14451,28 @@ def space_pin():
         if not there():
             unread(f"with {pages[-1]} asking for the PIN, after the Home button")
             raise Wrong(f"with {pages[-1]} asking for the PIN, the Home button brought the Home, and then the list opened by itself. On the screen: {words()}")
-        phase("the Home button, and six seconds")
         for name in "space-pin-first", "space-pin-again":
             pages.append(ask_for_space())
-            phase(f"{name}: asked for the space")
             if not write_pin():
                 raise Unseen(f"the PIN was written for {pages[-1]}, and the space did not open: Android says {space_said()}, and in front there is {front()}")
             # The caret may take a moment more than the list.
-            phase(f"{name}: the PIN written")
             shown = on_screen(lambda: find(FIELD), 30)
-            phase(f"{name}: the field looked for, {bool(shown)}")
             time.sleep(4)
             seen = None
             picture(name)
             if not shown or not find(FIELD):
                 unread(f"after the PIN, asked by {pages[-1]}")
                 raise Wrong(f"after the PIN, asked by {pages[-1]}, the list is not there any more. On the screen: {words()}")
-            phase(f"{name}: the picture, and the field again")
             if letter_heads():
                 touch("keyevent", "KEYCODE_BACK")
                 if not on_screen(shelves, 20):
                     raise Unseen(f"the way back does not bring the collections, after the caret that the keys gave to the list. On the screen: {words()}")
-                phase(f"{name}: the way back, and the collections")
                 to_the_end()
-                phase(f"{name}: to the end")
             # Where the list from A to Z did not come, the space comes in sight by itself a moment after Android tells myGlass
             # that it is open: it is waited for, or the list could be at its end before the space is open there.
             elif not on_screen(space_in_sight, 20):
                 to_the_end()
-            in_sight = on_screen(space_in_sight, 10)
-            phase(f"{name}: the space in sight, {bool(in_sight)}")
-            if not in_sight:
+            if not on_screen(space_in_sight, 10):
                 unread(f"after the PIN, asked by {pages[-1]}, at the end of the list")
                 raise Wrong(f"after the PIN, asked by {pages[-1]}, at the end of the list there is not the space open, with its clock. On the screen: {words()}")
     return (f"The phone just turned on, Android asked with {pages[0]}: the Home button brought the Home, and the PIN the list, with the space open "
