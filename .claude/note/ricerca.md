@@ -266,9 +266,10 @@
     (`RESUMED`), solo a una fonte che ha detto `notes`: un elenco che ha cambiato nome lo prende senza dire niente, uno che non
     c'è più non è più scelto.
   - Un'app di note è chi risponde a `CREATE_NOTE`, o chi prende un testo (`SEND`, `text/plain`) ed è tra le note dell'elenco di
-    F-Droid (`fdroid.tsv`, la categoria "Note"): nessun elenco scritto a mano. Si apre col testo, col suo componente, solo
-    quella scelta e firmata come allora, mai con la scelta di Android; con `SEND` se lo prende, come le altre righe che aprono
-    un'app, e la ricerca si chiude.
+    F-Droid (`fdroid.tsv`, la categoria "Note"): nessun elenco scritto a mano. Conta quello che Android dà, cioè quello che è
+    acceso adesso: `enabled` di un'attività dice il manifest, e un'app che la accende dopo (l'amica) sparirebbe. Si apre col
+    testo, col suo componente, solo quella scelta e firmata come allora, mai con la scelta di Android; con `SEND` se lo prende,
+    come le altre righe che aprono un'app, e la ricerca si chiude.
   - La riga (`Group.Jot`, dopo le app da scaricare e prima del web; `Found.Jot`) c'è per due parole o più senza un'app o un
     conto in cima (`writes`), e solo con un posto scelto; per un elenco, solo se la fonte non ha detto di non avere le note
     (`Gate`). Le sue parole sono gli stati di `JotRow`, un `when` senza `else` per ogni risposta: «Scrivo…», «Scritta in Note»
