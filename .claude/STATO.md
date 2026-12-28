@@ -46,7 +46,8 @@ Assistant ci sono tre passi, da scrivergli quando vuole:
 
 Sul ramo **`design/coordinator-tools`** (solo script, non si unisce mai) c'è quello che il coordinatore di prima si era fatto: chi sta lavorando e cosa ha detto, le macchine occupate, le
 corse che finiscono, le foto di una corsa, il banco che compila tutta l'app e lancia i test qui in cinque minuti, senza Actions (`now/bench-f`), e gli script delle squadre
-(`launch/`). Come si mettono nella propria scratchpad lo dice il suo `README.md`.
+(`launch/`). Come si mettono nella propria scratchpad lo dice il suo `README.md`: provato da zero, due
+minuti e mezzo per compilare tutta l'app e fare quattro classi di test.
 
 ## Come si lavora
 

@@ -15,7 +15,7 @@ Resta, in quest'ordine:
    caso «un orologio che vuole un permesso che myGlass non ha» resta: `.ClockAsks` dell'amica (`tools/friend`) ne deve volere un altro, e `head-asks`
    si corregge; `ricerca-scrivere.md` e il disegno dicono ancora che il permesso non c'è.
 2. **Le corse**, mai fatte: `head head-house head-seen head-seen-more` con Android 15 (`feature/voice-words`) e 17 (`feature/voice-words-17`, stesso commit),
-   `variant=release`; e i gruppi di prima che quelle righe toccano (`plan jot together home-sources` o come si chiamano: `grep -n '^    ("' .github/preview-release.py`).
+   `variant=release`; e i gruppi di prima che quelle righe toccano (`search plan plan-more house house-people jot recent together together-page together-new`).
 3. Chi non l'ha scritto rilegge la differenza; il direttore artistico guarda le foto; si corregge; in `main`.
 Niente parte da solo: lo fa un dito sulla sua riga, mai il tasto Vai. Se la voce potrà avviare da sola un timer o una luce lo decide l'utente.
 
