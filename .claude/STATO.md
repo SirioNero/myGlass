@@ -1,6 +1,6 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 28 dicembre 2026, 07:30 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
+Riscritto il 28 dicembre 2026, 07:55 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
 fino alla 0.7 è in questo file a e151306c, quella della 0.8 a 68e93e6f).
 
 ## Da dove si riparte
@@ -23,6 +23,14 @@ Vale ancora: il PIN dello spazio privato (`space-pin`) su un telefono appena acc
 caso raro è in `difetti.md`). Le scelte fatte nelle unioni: l'accento di un tema acceso dalla foto vince su quello girato (`home/Stands.kt`); una cosa della Home dice le notifiche o cosa suona, mai tutte e due;
 nell'app amica il lettore da cui si cerca è `Records` e quello che suona è `Player`; quello che sta fra le righe della ricerca lo conta `arrivals` (`Groups.kt`); una cartella chiusa ha sempre il pallino e mai il
 numero, come le raccolte. `feature/last-home-menu` non si unisce: c'è già in un altro modo.
+
+### La 0.8.1, in preparazione
+
+L'utente, il 28 dicembre alle 07:30: «Se hai già qualcosa di pronto rilascia la 0.8.1». Promesso il link per le 09:00 UTC se le prove vanno bene; quello che non è pronto resta fuori, e glielo si dice.
+`release/v0.8.1` (da `release/v0.8.0`; `docs/releases/v0.8.1.md` dice cosa c'è): Spotify si apre sui suoi risultati e un'app di musica lenta è aspettata (`fix/music-opens`), un giorno pieno detto tutto (al più 60 impegni), «Nessun
+calendario» (`fix/own-calendars`), «Oggi» e «Mese» a ogni misura (`feature/nine-sizes`, e senza lastra il mese subito sotto il numero), il meno (`feature/nine-edit`), il colore della foto (`feature/nine-colour`), quello che
+salvavano le prove della 0.8.0 (`feature/saved-0.8`). Resta fuori, per la 0.9.0, la parte nuova dell'editor che fa posto (7bc20e7c). L'elenco di F-Droid rifatto alle 02:50 è uguale a quello che c'è. Le corse intere: `release/v0.8.1` con Android 15,
+`try/v0.8.1-17` con Android 17. Poi: la rilettura (workflow `eight-one.js`), la Release a mano, il link; dopo la pubblicazione `check-release.sh`, `saved.sh`, e in `main`. L'unione della 0.9.0 ce l'ha già dentro (48b93b1c).
 
 ### Le pagine su GitHub
 
