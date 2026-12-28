@@ -392,8 +392,6 @@ class SearchListsTest {
     private fun Piece<String>.said() = when (this) {
         is Piece.Rows -> "${section.group}${section.rows}"
         is Piece.Offers -> "offers$groups"
-        Piece.SendTo -> "send"
-        is Piece.Asked -> "asked $app"
     }
 
     /** Who waits for one of these answers only once what is before it is on the screen, however slow the machine is. */
@@ -677,7 +675,10 @@ class SearchListsTest {
 
     @Test
     fun `a source that is not written, or that nobody knows, turns nothing on`() {
-        val first = listOf(Group.Sums, Group.Apps, Group.Actions, Group.Chats, Group.Pages, Group.Downloads, Group.Plan, Group.Web, Group.Stores, Group.Jot, Group.FromWeb)
+        val first = listOf(
+            Group.Sums, Group.Apps, Group.Actions, Group.Chats, Group.Pages, Group.Listen, Group.Watch, Group.Downloads, Group.Plan, Group.Web, Group.Stores,
+            Group.Jot, Group.FromWeb,
+        )
         // One by one: a new group has to be in this list too, or it is off.
         assertEquals(first, on(Choices()))
         // Older versions wrote only what somebody had changed, and a newer one may have groups that are not here.

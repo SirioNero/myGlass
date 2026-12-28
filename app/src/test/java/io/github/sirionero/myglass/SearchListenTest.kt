@@ -1,15 +1,28 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.search.Found
+import io.github.sirionero.myglass.search.Group
+import io.github.sirionero.myglass.search.Heard
+import io.github.sirionero.myglass.search.INSIDE
 import io.github.sirionero.myglass.search.Manner
 import io.github.sirionero.myglass.search.Medium
 import io.github.sirionero.myglass.search.Opening
 import io.github.sirionero.myglass.search.PlayerApp
+import io.github.sirionero.myglass.search.Reply
 import io.github.sirionero.myglass.search.SEARCHABLE
 import io.github.sirionero.myglass.search.Signed
+import io.github.sirionero.myglass.search.Track
 import io.github.sirionero.myglass.search.WORDS
+import io.github.sirionero.myglass.search.byGo
+import io.github.sirionero.myglass.search.few
 import io.github.sirionero.myglass.search.inRow
+import io.github.sirionero.myglass.search.insideRows
 import io.github.sirionero.myglass.search.manner
+import io.github.sirionero.myglass.search.saysWhatItDoes
 import io.github.sirionero.myglass.search.searchable
+import io.github.sirionero.myglass.search.shownSongs
+import io.github.sirionero.myglass.search.songsOf
+import io.github.sirionero.myglass.search.underRow
 import io.github.sirionero.myglass.search.withWords
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -91,5 +104,47 @@ class SearchListenTest {
         assertEquals(all, all.inRow(emptySet(), emptySet()))
         assertEquals(all - xonos, all.inRow(setOf(xonos.app, friend.app), emptySet()))
         assertEquals(all, all.inRow(setOf(xonos.app), setOf(xonos.app)))
+    }
+
+    @Test
+    fun `the rows are in the group of what each app plays, for words that may go to an app`() {
+        val rows = insideRows("maestrale", listOf(spotify, videos, xonos))
+        assertEquals(listOf(Group.Listen, Group.Watch), rows.map { it.group })
+        assertEquals(listOf(spotify, xonos), rows[0].rows.map { (it as Found.Listen).app })
+        assertEquals(listOf("maestrale"), rows.flatMap { section -> section.rows.map { (it as Found.Listen).typed } }.distinct())
+        assertEquals(listOf(Group.Listen), insideRows("maestrale", listOf(xonos)).map { it.group })
+        assertTrue(insideRows(null, listOf(spotify)).isEmpty())
+        assertTrue(insideRows("", listOf(spotify)).isEmpty())
+        assertTrue(insideRows("maestrale", emptyList()).isEmpty())
+        // A row stays the same while the words change: it is of its app.
+        assertEquals(Found.Listen("mae", spotify).id, Found.Listen("maestrale", spotify).id)
+        assertFalse("Go never sends the words to an app", Found.Listen("maestrale", spotify).byGo)
+        assertTrue("what it does is never cut", Found.Listen("maestrale", spotify).saysWhatItDoes)
+    }
+
+    @Test
+    fun `they come right before the apps to download, the music first, and of the videos one is there before somebody asks for more`() {
+        assertEquals(listOf(Group.Files, Group.Listen, Group.Watch, Group.Downloads), Group.entries.filter { it == Group.Files || it in INSIDE || it == Group.Downloads })
+        assertEquals(1, listOf(Group.Watch).few(Group.Watch))
+        assertEquals(3, listOf(Group.Listen).few(Group.Listen))
+        // Over the apps to download they are no app that the phone has found: there are three of those, as without them.
+        assertEquals(3, listOf(Group.Listen, Group.Watch, Group.Downloads).few(Group.Downloads))
+        assertEquals(1, listOf(Group.Files, Group.Listen, Group.Downloads).few(Group.Downloads))
+    }
+
+    @Test
+    fun `under the row of an app that answers there are three of its songs and the word that shows the others`() {
+        val songs = (1..5).map { Track("$it", "song $it", null, null) }
+        assertEquals(songs.take(3), shownSongs(songs, all = false))
+        assertEquals(songs, shownSongs(songs, all = true))
+        assertEquals(listOf("song x 1", "song x 2", "song x 3", "songs x"), underRow("x", songs, all = false))
+        assertEquals(songs.map { "song x ${it.id}" }, underRow("x", songs, all = true))
+        assertEquals(listOf("song x 1", "song x 2"), underRow("x", songs.take(2), all = false))
+        assertEquals(emptyList<Any>(), underRow("x", emptyList(), all = false))
+        // Only while it is one that answers: once it opens on its results, or can't be searched, nothing is under its row.
+        val said = listOf(Reply("maestrale", friend.app, Heard.Songs(songs), 1))
+        assertEquals(songs, said.songsOf(friend, emptySet()))
+        assertEquals(emptyList<Track>(), said.songsOf(friend, setOf(friend.app)))
+        assertEquals(emptyList<Track>(), said.songsOf(xonos, emptySet()))
     }
 }

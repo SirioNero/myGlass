@@ -157,7 +157,7 @@ class Searching internal constructor(
             // To the calendar app that its card names, and to no other: there the person saves it, or not.
             is Found.Plan -> if (touched) start(found.to.intent(found.written, ZoneId.systemDefault()))
             // Its row does what a touch on it does, by where it is at: "Go" never comes here either.
-            is Found.Jot -> {}
+            is Found.Jot, is Found.Listen -> {}
             is Found.InStore -> {
                 if (found.store.asks == Asks.Empty) copy(found.typed)
                 start(search.stores.search(found.typed, found.store))

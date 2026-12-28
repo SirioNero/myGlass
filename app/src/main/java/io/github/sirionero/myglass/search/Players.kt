@@ -132,15 +132,13 @@ internal fun ownCover(scheme: String?, authority: String?, app: String, owner: (
 private val AUTHORITY = Regex("""[A-Za-z0-9._-]+""")
 
 /**
- * What came late, in the order it came: the slow sources that answered when the rest was on the screen already ([found]), and what
- * the music apps that were asked answered, by their packages ([asked]). [before] is the order of the last time: what is still there
- * keeps its place, and what is new goes under it. So nothing on the screen moves, whoever answers first. With the pieces, their
- * order, for the next time.
+ * What came late, in the order it came: the slow sources that answered when the rest was on the screen already ([found]). [before]
+ * is the order of the last time: what is still there keeps its place, and what is new goes under it. So nothing on the screen moves,
+ * whoever answers first. With the pieces, their order, for the next time.
  */
-internal fun <T> arrived(found: List<Section<T>>, asked: List<String>, before: List<String>): Pair<List<Piece<T>>, List<String>> {
+internal fun <T> arrived(found: List<Section<T>>, before: List<String>): Pair<List<Piece<T>>, List<String>> {
     val pieces = LinkedHashMap<String, Piece<T>>()
     for (section in found) pieces["group ${section.group.name}"] = Piece.Rows(section)
-    for (app in asked) pieces["app $app"] = Piece.Asked(app)
     val order = before.filter { it in pieces } + pieces.keys.filter { it !in before }
     return order.map { pieces.getValue(it) } to order
 }

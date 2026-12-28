@@ -65,3 +65,46 @@ internal fun manner(browses: Boolean, refused: Boolean, opens: Boolean): Manner 
 
 /** How the row of this app works, with those that [refused] since myGlass started. */
 internal fun PlayerApp.manner(refused: Set<String>): Manner = manner(browses, app in refused, opens != null || searches != null)
+
+/** How many of the songs that an app found are under its row before somebody asks for the others. */
+internal const val FEW_SONGS = 3
+
+/** The songs under the row of an app: the first [FEW_SONGS], or [all] of them. */
+internal fun shownSongs(songs: List<Track>, all: Boolean): List<Track> = if (all) songs else songs.take(FEW_SONGS)
+
+/**
+ * What is under the row of [app], each by a key of its own, for Arrivals: the songs that are shown, and the word that shows the
+ * others, where there are others. As they come, all that is under them goes down.
+ */
+internal fun underRow(app: String, songs: List<Track>, all: Boolean): List<Any> =
+    shownSongs(songs, all).map { "song $app ${it.id}" } + listOfNotNull("songs $app".takeIf { !all && songs.size > FEW_SONGS })
+
+/** What [app] found for the words of these answers, under its row: only while it is one that answers. */
+internal fun List<Reply>.songsOf(app: PlayerApp, refused: Set<String>): List<Track> =
+    if (app.manner(refused) != Manner.Answers) emptyList() else (firstOrNull { it.app == app.app }?.heard as? Heard.Songs)?.songs.orEmpty()
+
+/**
+ * The rows that look for [words] inside the music and video [apps] that are on and have one ([inRow]), each in the group of what
+ * it plays; none for words that may not go to an app (null), nor for no words.
+ */
+internal fun insideRows(words: String?, apps: List<PlayerApp>): List<Section<Found>> {
+    if (words.isNullOrEmpty()) return emptyList()
+    return listOf(Medium.Music to Group.Listen, Medium.Video to Group.Watch)
+        .map { (medium, group) -> Section(group, apps.filter { it.medium == medium }.map { Found.Listen(words, it) }) }
+        .filter { it.rows.isNotEmpty() }
+}
+
+/**
+ * These answers with the rows that look [inside] the music and video apps, each over the first group that comes after its own among
+ * what came in time, as the rows of the web are there: made of the words alone, they are there from the first frame, and with other
+ * words they are those of the words now. The rest stays as it was.
+ */
+internal fun <T> Answers<T>.withInside(inside: List<Section<T>>): Answers<T> {
+    if (inside.isEmpty() && all.none { it.group in INSIDE }) return this
+    val placed = first.filterTo(ArrayList()) { it.group !in INSIDE }
+    for (one in inside.filter { it.rows.isNotEmpty() }.sortedBy { it.group }) {
+        val at = placed.indexOfFirst { it.group > one.group }
+        placed.add(if (at < 0) placed.size else at, one)
+    }
+    return Answers(placed, late.filter { it.group !in INSIDE })
+}
