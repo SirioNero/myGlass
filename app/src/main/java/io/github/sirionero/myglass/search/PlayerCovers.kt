@@ -34,16 +34,22 @@ internal class PlayerCovers(private val context: Context) {
     private val pictures = MutableStateFlow<Map<String, ImageBitmap?>>(emptyMap())
     private val waiting = HashMap<String, ArrayDeque<String>>()
     private val reading = HashSet<String>()
+    private val within = HashMap<String, Pair<Long, String>>()
     private var wanted = emptySet<String>()
     private val alarms = Executors.newSingleThreadScheduledExecutor { Thread(it, "myGlass covers").apply { isDaemon = true } }
 
     /** The covers by their addresses: null for one that there is not, or that could not be read. */
     val now: StateFlow<Map<String, ImageBitmap?>> get() = pictures
 
-    /** The [covers] of the songs that [app] has just found, in place of those it found before, which are not read any more. */
+    /**
+     * The [covers] of the songs that [app] has just found, in place of those it found before, which are not read any more: each in
+     * [time] at the most, as long as its app may take (myCar fetches each when it is opened), and of the [type] that it says, where
+     * one is asked (of myCar any, or none: what it is, the decoder sees).
+     */
     @Synchronized
-    fun read(app: String, covers: List<String>) {
+    fun read(app: String, covers: List<String>, time: Long = COVER_TIME, type: String = "image/*") {
         wanted = wanted + covers
+        within[app] = time to type
         val queue = waiting.getOrPut(app) { ArrayDeque() }
         queue.clear()
         queue.addAll(covers.distinct().filter { it !in pictures.value })
@@ -90,10 +96,11 @@ internal class PlayerCovers(private val context: Context) {
         val authority = uri.authority ?: return null to false
         if (!ownCover(uri.scheme, authority, app, ::owner)) return null to false
         val open = Open()
-        val alarm = alarms.schedule(Runnable { open.end() }, COVER_TIME, TimeUnit.MILLISECONDS)
+        val (time, type) = synchronized(this) { within[app] } ?: (COVER_TIME to "image/*")
+        val alarm = alarms.schedule(Runnable { open.end() }, time, TimeUnit.MILLISECONDS)
         return try {
             val client = context.contentResolver.acquireUnstableContentProviderClient(authority)?.also { open.client = it }
-            open.file = client?.openTypedAssetFile(uri, "image/*", null, open.signal)
+            open.file = client?.openTypedAssetFile(uri, type, null, open.signal)
             open.stream = open.file?.createInputStream()
             if (open.late) null to true else open.stream?.readAtMost(COVER_BYTES) to open.late
         } catch (e: Exception) {

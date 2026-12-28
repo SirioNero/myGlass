@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.os.SystemClock
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,7 +41,7 @@ internal class Family private constructor(private val context: Context) {
 
     /** myCar as it was last seen: its name, its door and what that said; Plancia, and by which certificate Xonos is trusted. */
     private class Seen(val car: Car? = null, val house: House? = null, val music: Signed? = null)
-    private class Car(val label: String, val door: KinDoor?, val hello: CarHello?)
+    private class Car(val signed: Signed, val label: String, val door: KinDoor?, val hello: CarHello?)
     private class House(val signed: Signed, val label: String, val door: Boolean)
 
     private val seen = MutableStateFlow(Seen())
@@ -50,6 +51,22 @@ internal class Family private constructor(private val context: Context) {
 
     /** One for each authority, as long as this process lives: what was asked of it is still on its thread. */
     private val doors = HashMap<Pair<Signed, String>, KinDoor>()
+
+    /**
+     * What myCar answers for in the search, as it said it last (CarSongs): in a file of no_backup, out of every copy, so that the rows
+     * of the search are right from the first frame without asking it anything. When it said so, on the clock that runs since the phone
+     * started, only in the memory; and whether this process has looked at who is there yet.
+     */
+    private val kept = Remembered(File(context.noBackupFilesDir, "car.json"), CarKept.serializer(), CarKept(), scope)
+    @Volatile private var heard: Long? = null
+    @Volatile private var looked = false
+    private val rows = MutableStateFlow(CarRows())
+
+    /** What myCar is for the search that is open: taken when it opens ([searchOpens]). */
+    val car: StateFlow<CarRows> get() = rows
+
+    /** The door of myCar, if it is there with one and trusted, as it was last seen. */
+    val door: KinDoor? get() = seen.value.car?.door
 
     /** In the debug, the family that the Preview invents: there myCar is never trusted, and Plancia and Xonos are not on the emulators. */
     private val invented = MutableStateFlow<Invented?>(null)
@@ -98,10 +115,76 @@ internal class Family private constructor(private val context: Context) {
                 knock = false
                 // Not the house that the search keeps: that would knock at its door, and here nobody is asked anything.
                 search.players.look()
-                seen.value = withContext(Dispatchers.IO) { runCatching { find(knocks) }.onFailure { Log.w("myGlass", "The family can't be looked at: ${it.javaClass.simpleName}") }.getOrNull() } ?: Seen()
+                val found = withContext(Dispatchers.IO) { runCatching { find(knocks) }.onFailure { Log.w("myGlass", "The family can't be looked at: ${it.javaClass.simpleName}") }.getOrNull() }
+                seen.value = found ?: Seen()
+                if (found != null) keep(found.car, knocks)
             } while (again)
         }
     }
+
+    /**
+     * What the search keeps of myCar, once it was [seen]: nothing where it is gone, or has no door; what it said, where it was asked
+     * ([knocked]) and answered; else what was kept.
+     */
+    private fun keep(seen: Car?, knocked: Boolean) {
+        looked = true
+        val hello = seen?.hello
+        when {
+            seen?.door == null -> kept.change { CarKept() }
+            knocked && hello != null -> {
+                heard = SystemClock.elapsedRealtime()
+                kept.change { keptOf(hello) }
+            }
+        }
+    }
+
+    /**
+     * A search opens: what myCar answers for is taken for it, as it was kept, and in it no row changes what it does under a finger.
+     * Nobody is asked anything: where this process has not looked yet, the file says it, and a touch finds the door.
+     */
+    fun searchOpens() {
+        val car = seen.value.car
+        rows.value = if (car?.door == null && looked) CarRows() else CarRows(kept.now.value.services(), car?.signed ?: Signed(Kin.Car.app, ""), car?.label ?: rows.value.label)
+    }
+
+    /** The first letter of a search: myCar is asked what it has only where what it said is older than ten minutes ([helloDue]). */
+    fun firstLetter() {
+        if (door == null || !helloDue(kept.now.value.ready, heard, SystemClock.elapsedRealtime())) return
+        look()
+    }
+
+    /**
+     * myCar said that it is not ready, or doesn't know the service: it is asked again what it answers for, and the search that is open
+     * has that at once, as its row was touched. The door as it is then; null for none.
+     */
+    suspend fun helloAgain(): KinDoor? {
+        look()
+        looking?.join()
+        // What it said is in the file a moment later, after what was asked of it before.
+        kept.known()
+        searchOpens()
+        return door
+    }
+
+    /** The door, once this process has looked at who is there: a search that opened before that has its rows from the file. */
+    suspend fun doorFound(): KinDoor? {
+        if (!looked) {
+            look(always = false)
+            looking?.join()
+        }
+        return door
+    }
+
+    /** The switch of myCar on the page of the search: it tells the door the yes, or takes it back, and looks again. */
+    fun allow(on: Boolean) {
+        scope.launch {
+            door?.allow(on)
+            look()
+        }
+    }
+
+    /** What myCar answers for, as it said it last: for the page, which says the truth of now and not of the open search. */
+    val answering: StateFlow<CarKept> get() = kept.now
 
     /** Waits for what [look] is finding: who the card is about now, never asked before. */
     suspend fun toAsk(): List<KinApp> {
@@ -149,8 +232,19 @@ internal class Family private constructor(private val context: Context) {
         added = true
     }
 
-    /** The icon of a [service] of myCar, [side] pixels large; null for none. Away from the screen. */
-    suspend fun icon(service: CarService, side: Int): Bitmap? = seen.value.car?.door?.icon(service, side)
+    /**
+     * The icon of a [service] of myCar, [side] pixels large; null for none. Away from the screen, and once: the rows of the search
+     * ask it at each search. One that myCar has not yet is asked again the next time, as it fetches it meanwhile.
+     */
+    suspend fun icon(service: CarService, side: Int): Bitmap? {
+        val door = seen.value.car?.door ?: return null
+        val key = "${door.authority} ${service.id} $side"
+        synchronized(icons) { icons[key] }?.let { return it }
+        return door.icon(service, side)?.also { drawn -> synchronized(icons) { if (icons.size >= ICONS) icons.clear(); icons[key] = drawn } }
+    }
+
+    /** The icons of the services, as they were drawn: a few, of a few kilobytes each. */
+    private val icons = HashMap<String, Bitmap>()
 
     /**
      * In the debug only, for the Preview: the family as if those [named] were there ("car", "house", "music"), myCar with three
@@ -181,7 +275,7 @@ internal class Family private constructor(private val context: Context) {
         fun label(app: String, or: String) = told(packages.getApplicationInfo(app, PackageManager.ApplicationInfoFlags.of(0)).loadLabel(packages), KIN_NAME) ?: or
         val car = trusted(Kin.Car.app)?.let { signed ->
             val door = KinDoor.of(context, signed.app)?.let { authority -> synchronized(doors) { doors.getOrPut(signed to authority) { KinDoor(context, signed, authority) } } }
-            Car(label(signed.app, "myCar"), door, if (knocks) door?.hello() else seen.value.car?.takeIf { it.door === door }?.hello)
+            Car(signed, label(signed.app, "myCar"), door, if (knocks) door?.hello() else seen.value.car?.takeIf { it.door === door }?.hello)
         }
         // Of Plancia only whether it has the door of a source, as Android says: it is not asked.
         val house = trusted(Kin.House.app)?.let { signed ->
@@ -201,6 +295,9 @@ internal class Family private constructor(private val context: Context) {
         /** The welcome of the first time was there in this life of the process: who has just met myGlass is not asked more. */
         @Volatile
         var welcomed = false
+
+        /** No more icons of services are kept than these: a phone has at most a few. */
+        private const val ICONS = 24
 
         private val INVENTED = listOf(KinApp(Kin.Car, "myCar", Can.Answer), KinApp(Kin.House, "Plancia", Can.Answer), KinApp(Kin.Music, "Xonos", Can.Answer))
         private val INVENTED_SERVICES = listOf(CarService("spotify", "Spotify", false, null), CarService("cinema:raiplay.it", "RaiPlay", true, null), CarService("deezer", "Deezer", false, null))

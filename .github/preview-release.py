@@ -13845,6 +13845,553 @@ def players_said():
     return missing
 
 
+# The songs and films that myCar finds in its services, through its door (search/CarSongs.kt, the pact in docs/SOURCES.md). The
+# friend as myCar says four (tools/friend, Door.kt): Spotify, whose app is the friend as a music app, SoundCloud and RaiPlay, which
+# have none here and answer, and Deezer, which only gives the page of its results. What it answers the words say; it writes in the log
+# what it is asked, by the SHA-256 of the words, and the friend what it opens (Opened.kt), by the SHA-256 of the address.
+CAR_TITLES = "Vento di terra", "Ponte di luglio", "Isola di vetro", "Faro spento", "Onda lunga"
+# The other five, of the ten that it gives for "levante".
+CAR_MORE = "Porto vecchio", "Sale grosso", "Ultima corsa", "Notte chiara", "Molo nord"
+# What a row of one of its services says under its name, by the kind of what it finds.
+CAR_HERE, CAR_VIDEOS = "Le canzoni arrivano qui, con myCar", "I video arrivano qui, con myCar"
+WATCH, SHOW_MORE = "Da guardare", "Mostra altri"
+# What the search keeps of what myCar answers for: in no_backup, as no copy has it.
+CAR_FILE = f"/data/user/0/{APP}/no_backup/car.json"
+# On the page of the search: its switch, and what it says under it and under an app whose service answers.
+CAR_SHORT, CAR_ANSWERS_PAGE = "Brani e film dai tuoi servizi", "Risponde qui, con myCar"
+# What the switch says under that while it is off, as the card says it over its yes; and what who has the screen read hears of the
+# switch, on and off, with what myCar receives.
+CAR_RULES = "Gli accessi restano in myCar, che legge la pagina web di ogni servizio. Le loro regole, anche di Spotify, non lo permettono."
+CAR_RECEIVES = "Quando tocchi la riga di uno dei suoi servizi, myCar riceve le parole che hai scritto, e le cerca nella pagina web di quel servizio."
+CAR_HEARD_ON, CAR_HEARD_OFF = f"myCar, {CAR_SHORT}. {CAR_RECEIVES}", f"myCar, {CAR_SHORT}. {CAR_RULES} {CAR_RECEIVES}"
+# The words of each way of failing, and what the row says then, besides «Tutti i risultati» under it.
+CAR_FAILS = (
+    ("accesso", "SoundCloud chiede l’accesso: si fa in myCar, in Musica"),
+    ("senza rete", "Il telefono è senza rete"),
+    ("nessuna", "SoundCloud non ha risposto in tempo"),
+    ("in auto", "myCar è in auto, e adesso non cerca"),
+)
+
+
+def car_row(name, typed=WIND):
+    """The row of a service of myCar, or of the app that is it, for these words: as the row of a music app."""
+    return f"Cerca “{typed}” in {name}"
+
+
+def car_all(name):
+    """The row at the end of what a service found, or in its place, that opens all its results."""
+    return f"Tutti i risultati in {name}"
+
+
+def sha(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def door_heard():
+    """What the friend wrote of what myGlass did with the door of myCar since the emulator is there: each hello, each search by its
+    service and the SHA-256 of its words, each stop, each cover; and each address that the friend opened, by its host, the first
+    piece of its path, its SHA-256 and whether it was sent to the friend by name."""
+    log, me = adb("shell", "logcat", "-d", "-s", "Friend"), re.escape(APP)
+    return {
+        "hello": re.findall(rf"The door is asked by {me}: (hello)", log),
+        "search": re.findall(rf"The door is asked by {me}: search in (\S+), \d+ letters, ([0-9a-f]{{64}})", log),
+        "stop": re.findall(rf"The door is asked by {me}: (stop)", log),
+        "art": re.findall(rf"The door gives the art (\S+) to {me}", log),
+        "opened": re.findall(r"The friend opens (\S+ \S+ [0-9a-f]{64}, (?:by name|as a browser))", log),
+    }
+
+
+def door_since(before):
+    """What the friend has written of the door since [before], which door_heard said."""
+    return {kind: lines[len(before[kind]):] for kind, lines in door_heard().items()}
+
+
+def car_kept():
+    """What myGlass keeps of what myCar answers for, as its file has it; {} for nothing."""
+    try:
+        return json.loads(adb("shell", f"cat {CAR_FILE} 2>/dev/null") or "{}")
+    except ValueError:
+        return {}
+
+
+def car_yes():
+    """The card of myCar comes on the still Home, and its yes is said: myCar keeps it, and the search what it answers for."""
+    asked_anew()
+    if not on_screen(lambda: find(FOUND_CAR), FOUND_WITHIN):
+        raise Unseen(f"the card of myCar did not come. On the screen: {words()}")
+    tap(ADD_FOUND)
+    services = lambda: [one.get("id") for one in car_kept().get("services", [])]
+    if not until(lambda: "ready" in adb("shell", f"cat {CAR_SAID} 2>/dev/null") and "soundcloud" in services(), 20):
+        raise Unseen(f"after the yes myCar keeps {adb('shell', f'cat {CAR_SAID} 2>/dev/null')[:200] or 'nothing'}, and the search {car_kept()}")
+    if not on_screen(lambda: not find(FOUND_CAR), 15):
+        raise Unseen(f"after the yes the card stayed. On the screen: {words()}")
+
+
+def car_touch(row, *then, within=20):
+    """A touch on the row of a service for its words, which is there, until [then] is: once it has been still for a moment."""
+    if not wait(row, within=10):
+        raise Wrong(f"there is no row {row}. On the screen: {words()}")
+    time.sleep(1)
+    go(on(row), *then, fault=Wrong, within=within)
+
+
+def car_rows():
+    """Each service of myCar has one row, and never two: Spotify, whose app is the friend, is the row of the friend, by its name and
+    without the button that plays at once, as the friend is off for the search; SoundCloud, which has no app here, has a row by its
+    name. Both say that their songs come here, with myCar; RaiPlay is under «Da guardare», and its videos come here; Deezer, which
+    only gives its page, opens on its results. myCar is asked nothing: not as the search opens, nor for a letter, nor with Go."""
+    before = door_heard()
+    rows = send_to(WIND)[0], car_row("SoundCloud"), car_row("Deezer")
+    look_for(WIND, LISTEN, *rows)
+    bring(car_row("RaiPlay"))
+    if not wait(WATCH, car_row("RaiPlay"), CAR_VIDEOS, within=10):
+        raise Wrong(f"RaiPlay, a service of videos of myCar, has no row under «{WATCH}» that says that its videos come here. On the screen: {words()}")
+    picture("car-rows-videos")
+    bring(LISTEN)
+    if not wait(*rows, within=10):
+        raise Wrong(f"the rows of the services of myCar are not all there. On the screen: {words()}")
+    picture("car-rows-listen")
+    said = {text: len(boxes_of(text)) for text in (CAR_HERE, OPENS_RESULTS, car_row("Spotify"), PLAY_NOW, ANSWERS_HERE)}
+    if said != {CAR_HERE: 2, OPENS_RESULTS: 1, car_row("Spotify"): 0, PLAY_NOW: 0, ANSWERS_HERE: 0}:
+        raise Wrong(f"under the rows of the services there is not what each does, once: {said}")
+    order = [find(text) for text in (LISTEN, *rows)]
+    if not all(order) or any(box[1] < order[0][3] for box in order[1:]):
+        raise Wrong(f"the rows of the services are not under «{LISTEN}»: at {order}")
+    field = min(boxes_of(WIND), key=lambda box: box[1], default=None)
+    if field:
+        touch("swipe", *centre(field) * 2, 60)
+        time.sleep(2)
+        touch("keyevent", "KEYCODE_ENTER")
+        time.sleep(4)
+    asked = door_since(before)["search"]
+    if asked:
+        raise Wrong(f"nobody touched a row of a service, and myCar was asked {asked}")
+    home()
+    return f"one row each, Spotify in that of the friend; nothing asked, with Go too; under «{WATCH}» RaiPlay"
+
+
+def car_hello():
+    """In a new life of the process myCar is asked what it has at the first letter of a search, once: not as the search opens, nor
+    for the letters after it, nor at the first letter of the next search, as it said it less than ten minutes before."""
+    old = running()
+    restart(lambda: adb("shell", f"kill -9 {old}"))
+    home()
+    time.sleep(3)
+    before = door_heard()
+    search_door()
+    time.sleep(3)
+    opened = len(door_since(before)["hello"])
+    look_for(WIND, send_to(WIND)[0])
+    first = len(door_since(before)["hello"])
+    look_for("brezza", car_row("SoundCloud", "brezza"))
+    then = door_since(before)
+    if (opened, first, len(then["hello"])) != (0, 1, 1) or then["search"]:
+        raise Wrong(f"myCar was asked hello {opened} times as the search opened, {first} after the first letter and {len(then['hello'])} after a second search, and searched {then['search']}")
+    return "hello at the first letter of the first search, and at no other moment"
+
+
+def car_songs():
+    """A touch on the row of SoundCloud asks myCar once, for those words in that service: its songs come under the row, three and
+    «Mostra altri», each of them with the cover that myCar gives, and nothing over them moves; last «Tutti i risultati in
+    SoundCloud». A cover that is not at its door is not asked for. «Mostra altri» shows the other two."""
+    row = car_row("SoundCloud")
+    look_for(WIND, row, CAR_HERE)
+    there = {text: find(text) for text in (LISTEN, row) if find(text)}
+    before = door_heard()
+    car_touch(row, *CAR_TITLES[:3], SHOW_MORE)
+    on_screen(lambda: all(covered(title) for title in CAR_TITLES[:3]), 12)
+    picture("car-songs-found")
+    asked = door_since(before)
+    if asked["search"] != [("soundcloud", sha(WIND))]:
+        raise Wrong(f"one touch, and myCar was asked {asked['search']}")
+    pictures = [covered(title) for title in CAR_TITLES[:3]]
+    if pictures != [True] * 3:
+        raise Wrong(f"the three songs have their covers from myCar: pictures {pictures}")
+    if sorted(asked["art"]) != ["k0", "k1", "k2"]:
+        raise Wrong(f"of the covers only the three at the door of myCar are asked for, once each: {asked['art']}")
+    moved = {text: (box, find(text)) for text, box in there.items() if not find(text) or max(abs(a - b) for a, b in zip(box, find(text))) > 2}
+    if moved:
+        raise Wrong(f"what myCar found came, and moved what is over it: {moved}")
+    boxes = [find(text) for text in (row, *CAR_TITLES[:3], SHOW_MORE)]
+    if not all(boxes) or any(a[3] > b[1] for a, b in zip(boxes, boxes[1:])) or find(CAR_TITLES[3]):
+        raise Wrong(f"under the row there are not the first three songs and «{SHOW_MORE}», in their order: {boxes}")
+    time.sleep(1)
+    go(on(SHOW_MORE), CAR_TITLES[4], fault=Wrong, within=10)
+    bring(car_all("SoundCloud"))
+    boxes = [find(text) for text in (*CAR_TITLES, car_all("SoundCloud"))]
+    if not all(boxes) or any(a[3] > b[1] for a, b in zip(boxes, boxes[1:])):
+        raise Wrong(f"after «{SHOW_MORE}» the five songs and then «{car_all('SoundCloud')}» are not under the row: {boxes}")
+    picture("car-songs-all")
+    if door_since(before)["search"] != [("soundcloud", sha(WIND))]:
+        raise Wrong(f"«{SHOW_MORE}» asked myCar again: {door_since(before)['search']}")
+    return f"{len(CAR_TITLES)} songs with three covers from the door, and the row of all the results last"
+
+
+def car_open():
+    """A touch on a song opens its address in the app of its service, by name, where that is on the phone: the friend, for Spotify.
+    One of SoundCloud, which has no app here, opens as the phone opens it, here in the friend as the browser; so do «Tutti i
+    risultati in SoundCloud» and the row of Deezer, which opens the page of its results without a song. The words are then among
+    the recent searches, as having reached the app of the service, or else myCar."""
+    friend, before = send_to(WIND)[0], door_heard()
+    # The friend as the browser too: Android gives an address of a site that no app has made its own only to one.
+    adb("shell", "pm", "enable", f"{FRIENDLY}/.Opened")
+    try:
+        return car_opens(friend, before)
+    finally:
+        adb("shell", "pm", "disable", f"{FRIENDLY}/.Opened")
+
+
+def car_opens(friend, before):
+    """What car_open does, with the friend as the browser."""
+    look_for(WIND, friend)
+    car_touch(friend, CAR_TITLES[0])
+    time.sleep(1)
+    on(CAR_TITLES[0])()
+    wanted = [f"open.spotify.com track {sha('https://open.spotify.com/track/t0')}, by name"]
+    if not until(lambda: door_since(before)["opened"] == wanted, 15):
+        raise Wrong(f"a song of Spotify was touched, and the friend opened {door_since(before)['opened']}")
+    look_for(WIND, car_row("SoundCloud"))
+    car_touch(car_row("SoundCloud"), CAR_TITLES[1])
+    time.sleep(1)
+    on(CAR_TITLES[1])()
+    wanted.append(f"soundcloud.com banda-zefiro {sha('https://soundcloud.com/banda-zefiro/t1')}, as a browser")
+    if not until(lambda: door_since(before)["opened"] == wanted, 15):
+        raise Wrong(f"a song of SoundCloud was touched, and the friend opened {door_since(before)['opened']}")
+    look_for(WIND, car_row("SoundCloud"))
+    car_touch(car_row("SoundCloud"), SHOW_MORE)
+    bring(car_all("SoundCloud"))
+    time.sleep(1)
+    on(car_all("SoundCloud"))()
+    wanted.append(f"soundcloud.com search {sha('https://soundcloud.com/search?q=' + WIND)}, as a browser")
+    if not until(lambda: door_since(before)["opened"] == wanted, 15):
+        raise Wrong(f"«{car_all('SoundCloud')}» was touched, and the friend opened {door_since(before)['opened']}")
+    look_for(WIND, car_row("Deezer"))
+    time.sleep(1)
+    on(car_row("Deezer"))()
+    wanted.append(f"www.deezer.com search {sha('https://www.deezer.com/search/' + WIND)}, as a browser")
+    if not until(lambda: door_since(before)["opened"] == wanted, 15):
+        raise Wrong(f"the row of Deezer was touched, and the friend opened {door_since(before)['opened']}")
+    asked = door_since(before)["search"]
+    if [service for service, _ in asked] != ["spotify", "soundcloud", "soundcloud", "deezer"]:
+        raise Wrong(f"myCar was asked {asked}")
+    try:
+        recent = json.loads(adb("shell", "cat", RECENT_FILE) or "[]")
+    except ValueError:
+        recent = []
+    reached = {json.dumps(row.get("reached", row), sort_keys=True) for row in recent if row.get("words", "").strip() == WIND}
+    if not reached or not all(FRIENDLY in one or MYCAR in one for one in reached):
+        raise Wrong(f"the words that reached a song are not among the recent searches as having reached the friend or myCar: {recent}")
+    home()
+    return f"opened {len(wanted)} addresses, the first by name; the words among the recent searches"
+
+
+def car_back():
+    """A search closed after a service found its songs comes back with its words and those songs under the row, and myCar is not
+    asked again."""
+    row = car_row("SoundCloud")
+    look_for(WIND, row)
+    car_touch(row, CAR_TITLES[0])
+    before = door_heard()
+    touch("keyevent", "KEYCODE_HOME")
+    time.sleep(2)
+    if not on_screen(lambda: find("Cerca"), 10):
+        raise Unseen(f"the search did not close. On the screen: {words()}")
+    go(on("Cerca"), WIND, fault=Wrong)
+    field = find(WIND)
+    begin_to_scroll(field)
+    if not wait(row, CAR_TITLES[0], within=10):
+        raise Wrong(f"the search came back, and the songs of SoundCloud are not under its row. On the screen: {words()}")
+    picture("car-kept-back")
+    if door_since(before)["search"]:
+        raise Wrong(f"the search came back, and myCar was asked again: {door_since(before)['search']}")
+    home()
+    return "back with its songs, asked nothing"
+
+
+def car_page():
+    """The page of the search has myCar with the music and video apps, its switch on and what it brings under its name; under the
+    friend, «Risponde qui, con myCar». Turned off there, myCar is told so, and under what it brings the switch says what the card says
+    over its yes, also to who has the screen read, with what myCar receives; and the next search has no row of its services. On
+    again, they are back, and the switch says only what it brings."""
+    home()
+    search_door()
+    house_page()
+    bring(CAR_SHORT)
+    bring(CAR_ANSWERS_PAGE)
+    if not wait("myCar", CAR_SHORT, CAR_ANSWERS_PAGE, within=10):
+        raise Wrong(f"the page has not the switch of myCar, or not what it brings, or not that the friend answers with it. On the screen: {words()}")
+    if find(CAR_RULES) or not find(CAR_HEARD_ON):
+        raise Wrong(f"with myCar on, its switch says more than what it brings, or not that and what myCar receives to who has the screen read. On the screen: {words()}")
+    picture("car-page-switch")
+    first = find("myCar"), find(PLAYER_NAME)
+    if not all(first) or not first[0][1] < first[1][1]:
+        raise Wrong(f"myCar is not first among the music and video apps: {first}")
+    tap("myCar")
+    if not until(lambda: "ready" not in adb("shell", f"cat {CAR_SAID} 2>/dev/null") and not car_kept().get("ready"), 15):
+        raise Wrong(f"myCar was turned off on the page, and it keeps {adb('shell', f'cat {CAR_SAID} 2>/dev/null')[:200]}, the search {car_kept()}")
+    bring(CAR_RULES)
+    said = find("myCar"), find(CAR_SHORT), find(CAR_RULES)
+    if not all(said) or not said[0][3] <= said[1][1] < said[1][3] <= said[2][1] or said[1][0] != said[2][0] or not find(CAR_HEARD_OFF):
+        raise Wrong(f"with myCar off, its switch does not say under what it brings, where that begins, what the card says over its yes, or not to who has the screen read with what myCar receives: at {said}. On the screen: {words()}")
+    picture("car-page-off")
+    look_for(WIND, on_web(WIND))
+    time.sleep(3)
+    if find(car_row("SoundCloud")) or find(CAR_HERE):
+        raise Wrong(f"myCar was turned off, and its services have rows. On the screen: {words()}")
+    house_page()
+    bring("myCar")
+    tap("myCar")
+    if not until(lambda: "ready" in adb("shell", f"cat {CAR_SAID} 2>/dev/null") and car_kept().get("ready"), 15):
+        raise Wrong(f"myCar was turned on again, and it keeps {adb('shell', f'cat {CAR_SAID} 2>/dev/null')[:200]}, the search {car_kept()}")
+    if not on_screen(lambda: not find(CAR_RULES) and find(CAR_HEARD_ON), 10):
+        raise Wrong(f"myCar was turned on again, and its switch still says what the card says over its yes. On the screen: {words()}")
+    look_for(WIND, car_row("SoundCloud"), CAR_HERE)
+    home()
+    return "off and on from its switch, and the rows with it; off, the switch says how myCar does it"
+
+
+def car_switch(on):
+    """The switch of myCar on the page of the search, touched once, until myCar keeps that it is [on], and the search so."""
+    tap("myCar")
+    said = lambda: "ready" in adb("shell", f"cat {CAR_SAID} 2>/dev/null")
+    if not until(lambda: said() == on and bool(car_kept().get("ready")) == on, 15):
+        raise Wrong(f"the switch of myCar was touched, and it keeps {adb('shell', f'cat {CAR_SAID} 2>/dev/null')[:200]}, the search {car_kept()}")
+
+
+def car_page_seen():
+    """Pictures, to be looked at: the page of the search with the switch of myCar on, and off, when under what it brings it says how
+    myCar does it, with the light theme over a dark photo and so with letters twice as large."""
+    first, larger = settings(), "settings put system font_scale {}"
+    put_photos()
+    try:
+        for name, id, behind, letters in (CAR_ON[0], CAR_ON[-1]):
+            adb("shell", larger.format(letters))
+            time.sleep(3)
+            start_with({**first, "theme": id, "photo": behind})
+            home()
+            search_door()
+            house_page()
+            bring(CAR_SHORT)
+            picture(f"car-page-{name}-on")
+            car_switch(False)
+            bring(CAR_RULES)
+            # All of its row in sight, from its name: with letters twice as large the sentence alone is a good part of the screen.
+            if not find("myCar"):
+                touch("swipe", 540, 900, 540, 1300, 1500)
+                time.sleep(1)
+            picture(f"car-page-{name}-off")
+            car_switch(True)
+            home()
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        home()
+    return f"{len((CAR_ON[0], CAR_ON[-1]))} looks, on and off"
+
+
+def car_quiet():
+    """Nothing that was typed for myCar, nor what it found, is in what myGlass wrote in the log, nor in its files, but the words
+    among the recent searches; and what it keeps of myCar is only its services, in no_backup."""
+    secret = {WIND, "brezza", "tramontana", "scirocco", "libeccio", "grecale", "ponente", "levante", "sconosciuta", "spenta", "zefiro",
+              *(title.lower() for title in CAR_TITLES + CAR_MORE)}
+    said, files = nothing_told(secret), kept_by(APP)
+    if CAR_FILE.lstrip("/") not in files:
+        raise Unseen(f"of the files of myGlass only these were read: {sorted(files)[:20]}")
+    kept = json.loads(files[CAR_FILE.lstrip("/")])
+    keys = {key for one in kept.get("services", []) for key in one}
+    if not keys <= {"id", "name", "video", "answers", "app"} or set(kept) - {"ready", "services"}:
+        raise Wrong(f"the search keeps more of myCar than its services: {kept}")
+    return f"{said}; {kept_nowhere(secret, files, 'myCar')}"
+
+
+def car_fails():
+    """Each error of myCar has the row say what is true, for those words: to sign in in myCar, that the phone is offline, that the
+    service did not answer in time, that myCar is in the car; under it, always, «Tutti i risultati in SoundCloud»."""
+    missing = []
+    for typed, said in CAR_FAILS:
+        row = car_row("SoundCloud", typed)
+        look_for(typed, row)
+        car_touch(row, said, car_all("SoundCloud"))
+        picture(f"car-fails-{typed.replace(' ', '-')}")
+        boxes = [find(text) for text in (row, said, car_all("SoundCloud"))]
+        if not all(boxes) or any(a[3] > b[1] for a, b in zip(boxes, boxes[1:])):
+            missing.append(f"{typed}: {boxes}")
+    home()
+    if missing:
+        raise Wrong(f"the row does not say the error over «Tutti i risultati»: {missing}")
+    return f"{len(CAR_FAILS)} errors, each said"
+
+
+def car_stop():
+    """A question that waits is stopped at the door by a letter more, and by the search that goes: its row is again as before the
+    touch. One that never comes back is said not to have come in time after 15 s, and is stopped; myCar that dies while it is asked
+    is said not to have answered, and myGlass is there all the time."""
+    row = car_row("SoundCloud", "tramontana")
+    look_for("tramontana", row)
+    before = door_heard()
+    car_touch(row, "Chiedo a SoundCloud…")
+    field = min(boxes_of("tramontana"), key=lambda box: box[1], default=None)
+    touch("swipe", *centre(field) * 2, 60)
+    time.sleep(2)
+    touch("keyevent", "KEYCODE_MOVE_END")
+    type_in("e")
+    if not until(lambda: door_since(before)["stop"], 10):
+        raise Wrong(f"a letter more, and the question to myCar was not stopped: {door_since(before)}")
+    time.sleep(10)
+    if find(CAR_TITLES[0]):
+        raise Wrong(f"what myCar found for the words of before came: {words()}")
+    look_for("tramontana", row)
+    before = door_heard()
+    car_touch(row, "Chiedo a SoundCloud…")
+    touch("keyevent", "KEYCODE_HOME")
+    if not until(lambda: door_since(before)["stop"], 10):
+        raise Wrong(f"the search was closed while myCar was asked, and it was not stopped: {door_since(before)}")
+    row = car_row("SoundCloud", "scirocco")
+    look_for("scirocco", row)
+    before = door_heard()
+    car_touch(row, "Chiedo a SoundCloud…")
+    if not wait("SoundCloud non ha risposto in tempo", within=25):
+        raise Wrong(f"myCar never answered, and the row does not say that it did not in time. On the screen: {words()}")
+    if not until(lambda: door_since(before)["stop"], 10):
+        raise Wrong(f"myCar never answered, and once that was said it was not stopped: {door_since(before)}")
+    row = car_row("SoundCloud", "libeccio")
+    look_for("libeccio", row)
+    old = running()
+    car_touch(row, "SoundCloud non ha risposto in tempo", within=25)
+    if running() != old:
+        raise Wrong(f"myCar died while it was asked, and myGlass with it: {old} then {running()}")
+    home()
+    return "stopped by a letter and by the search that went; late after 15 s; myCar dead, myGlass alive"
+
+
+def car_odd():
+    """What myCar gives is worth only what the pact says: a song at another host is no song, and a page at another host is no row of
+    all the results; titles of 200 letters are cut, on their lines; of ten songs three are under the row, and «Mostra altri» shows
+    the ten; with none, the row says that nothing was found, and «Tutti i risultati» is still there."""
+    row = car_row("SoundCloud", "grecale")
+    look_for("grecale", row)
+    car_touch(row, CAR_TITLES[0], CAR_TITLES[2], CAR_TITLES[3])
+    time.sleep(2)
+    if find(CAR_TITLES[1]) or find(car_all("SoundCloud")):
+        raise Wrong(f"a song or a page at another host is there: {words()}")
+    picture("car-odd-elsewhere")
+    row = car_row("SoundCloud", "levante")
+    look_for("levante", row)
+    car_touch(row, *CAR_TITLES[:3], SHOW_MORE)
+    time.sleep(1)
+    go(on(SHOW_MORE), CAR_TITLES[4], fault=Wrong, within=10)
+    bring(CAR_MORE[-1])
+    if not find(CAR_MORE[-1]):
+        raise Wrong(f"of the ten songs «{SHOW_MORE}» did not show the last. On the screen: {words()}")
+    row = car_row("SoundCloud", "ponente")
+    look_for("ponente", row)
+    car_touch(row, SHOW_MORE)
+    picture("car-odd-long")
+    long = [names for names, box in screen() if any(name.startswith("Vento di terra Vento") for name in names)]
+    if not long or any(len(name) > 160 for names in long for name in names if name.startswith("Vento")):
+        raise Wrong(f"a title of 200 letters is not there cut to 160: {[len(name) for names in long for name in names]}")
+    row = car_row("SoundCloud", "bonaccia")
+    look_for("bonaccia", row)
+    car_touch(row, FOUND_NONE, car_all("SoundCloud"))
+    picture("car-odd-none")
+    home()
+    return "other hosts as nothing, long titles cut, ten songs, none"
+
+
+def car_off():
+    """myCar says that it is off, or that it does not know the service: it is asked again what it has, and the rows of the search
+    are what it says then; here Spotify is not among its services any more, and the friend, off for the search, has no row."""
+    before = door_heard()
+    row = car_row("SoundCloud", "spenta")
+    look_for("spenta", row, send_to("spenta")[0])
+    time.sleep(1)
+    on(row)()
+    if not until(lambda: door_since(before)["hello"], 15):
+        raise Wrong(f"myCar said off, and it was not asked again what it has: {door_since(before)}")
+    if not on_screen(lambda: not find(send_to("spenta")[0]) and find(row) and find(CAR_HERE), 15):
+        raise Wrong(f"Spotify is not a service of myCar any more, and the row of the friend is still there, or that of SoundCloud is not as before. On the screen: {words()}")
+    picture("car-off-gone")
+    before = door_heard()
+    row = car_row("SoundCloud", "sconosciuta")
+    look_for("sconosciuta", row)
+    time.sleep(1)
+    on(row)()
+    if not until(lambda: door_since(before)["hello"], 15) or not on_screen(lambda: find(row) and find(CAR_HERE), 10):
+        raise Wrong(f"myCar did not know the service, and was not asked again, or the row is not as before: {door_since(before)}, {words()}")
+    home()
+    return "asked again after off and unknown; the row of the friend went with Spotify"
+
+
+def car_away():
+    """Without the door of myCar nothing changes: its services have no row, the friend off for the search has none, and the search
+    keeps nothing of it."""
+    adb("uninstall", MYCAR)
+    old = running()
+    restart(lambda: adb("shell", f"kill -9 {old}"))
+    home()
+    time.sleep(3)
+    look_for(WIND, on_web(WIND))
+    time.sleep(3)
+    if find(car_row("SoundCloud")) or find(CAR_HERE) or find(send_to(WIND)[0]) or find(LISTEN):
+        raise Wrong(f"myCar is gone, and there are rows of its services. On the screen: {words()}")
+    if not until(lambda: not car_kept().get("services"), 10):
+        raise Wrong(f"myCar is gone, and the search keeps {car_kept()}")
+    picture("car-away-none")
+    home()
+    return "no rows, nothing kept"
+
+
+# What car_seen looks at: the name of its pictures, the theme, the photo behind it, and how large the letters are.
+CAR_ON = (("light-on-a-dark-photo", "light", "night.png", 1.0), ("dark", "dark", None, 1.0), (PAPER, PAPER, None, 1.0),
+          ("letters-200", "light", "night.png", 2.0))
+
+
+def car_seen():
+    """Pictures, to be looked at: the rows of the services of myCar, and what SoundCloud found under its row, with the covers and
+    «Tutti i risultati», with the light theme over a dark photo, on a dark and a white ground, and over the photo with letters twice
+    as large; over the photo also an error, and the page with the switch of myCar."""
+    first, larger, missing = settings(), "settings put system font_scale {}", []
+    row = car_row("SoundCloud")
+    put_photos()
+    try:
+        for name, id, behind, letters in CAR_ON:
+            if letters > 1:
+                adb("shell", larger.format(letters))
+                time.sleep(3)
+            start_with({**first, "theme": id, "photo": behind})
+            look_for(WIND, LISTEN)
+            bring(row)
+            picture(f"car-seen-{name}-rows")
+            try:
+                car_touch(row, CAR_TITLES[0])
+            except Wrong as e:
+                missing.append(f"{name}: {e}")
+                continue
+            on_screen(lambda: covered(CAR_TITLES[0]), 10)
+            bring(SHOW_MORE)
+            picture(f"car-seen-{name}-found")
+            if name == CAR_ON[0][0]:
+                typed, said = CAR_FAILS[0]
+                look_for(typed, car_row("SoundCloud", typed))
+                car_touch(car_row("SoundCloud", typed), said, car_all("SoundCloud"))
+                picture(f"car-seen-{name}-error")
+                home()
+                search_door()
+                house_page()
+                bring(CAR_SHORT)
+                picture(f"car-seen-{name}-page")
+            home()
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        home()
+    if missing:
+        raise Wrong(f"not all was there: {missing}")
+    return f"{len(CAR_ON)} looks"
+
+
 # What the apps ask to have on the Home, which Android calls pinned shortcuts. In the emulator the address book asks: the
 # card of somebody has "Create shortcut" in its menu, in English as all that is Android's here. On the Home it is an icon
 # with the name of that person. In settings.json it is written as an app is, with "shortcut:" and the id that its app
@@ -20060,6 +20607,7 @@ REAL_NOTES_IN = "the real apps of notes are installed", notes_real_in
 TO_PLAY = "the friend is installed, to play something", lambda: put_app(FRIEND, "the friend")
 A_PLAYER = "the friend is installed, and opened to be a music app", a_player
 A_PLAYER_ON = "the friend is installed as a music app, which is on for the search", a_player_on
+CAR_YES = "the card of myCar comes on the still Home, and its yes is said", car_yes
 A_MAP = "the friend is installed, as the only map of the phone", lambda: put_app(FRIEND, "the friend")
 AN_AGENDA = "the calendar has some events, and the search is allowed to look there, and does", an_agenda
 PAST_EVENTS = "the calendar has events to come and over, some of years ago, and the search is allowed to look there, and does", past_ready
@@ -20347,6 +20895,28 @@ STEPS = [
     ("players-bad-quiet", "nor is anything of that in the log, nor in the files", players_quiet),
     group("players-seen", OPENED, A_PLAYER_ON),
     ("players-themes", "pictures of the row of a music app with its button that plays at once, of what it found under it and of its card on the page, light over a dark photo, dark, on white panels and over the photo with letters twice as large; over the photo also of the row while the app is asked, when it did not answer in time, when it found nothing, with more songs than three, before and after Mostra altri, and while it looks in its other services too, before the rest comes under its first songs", players_themes),
+    # The songs and films that myCar finds in its services, with the friend as myCar and as the app of its Spotify, off for the search.
+    group("car-songs", OPENED, A_CAR, A_PLAYER, CAR_YES),
+    ("car-rows", "each service of myCar has one row, never two: Spotify that of the friend, its app, without the button that plays at once; SoundCloud one by its name; both say that their songs come here with myCar, RaiPlay is under «Da guardare», Deezer opens on its results; myCar is asked nothing while the search opens, for a letter, or with Go", car_rows),
+    ("car-hello", "in a new life of the process myCar is asked what it has at the first letter of a search, once: not as the search opens, nor for the letters after it, nor at the first letter of the next search", car_hello),
+    ("car-songs", "a touch on the row of a service asks myCar once: three songs and «Mostra altri» come under the row with the covers that myCar gives, nothing over them moves, and «Tutti i risultati» is last; a cover not at its door is not asked for", car_songs),
+    ("car-open", "a touch on a song opens its address in the app of its service, by name, where that is on the phone, else as the phone opens it; so do «Tutti i risultati» and the row of Deezer, which opens its page at once; the words are among the recent searches", car_open),
+    ("car-back", "a search closed after a service found its songs comes back with them under the row, and myCar is not asked again", car_back),
+    ("car-page", "the page of the search has the switch of myCar first among the music and video apps, on, with what it brings, and «Risponde qui, con myCar» under the friend; off, myCar is told so, the switch says under what it brings what the card says over its yes, also aloud, and the next search has no row of its services; on, they are back, and it says that no more", car_page),
+    ("car-page-seen", "pictures of the page with the switch of myCar on and off, light over a dark photo and so with letters twice as large", car_page_seen),
+    # The last one: it is about all that was typed and found before it.
+    ("car-quiet", "nothing that was typed for myCar, nor what it found, is in what myGlass wrote in the log, nor in its files, but the words among the recent searches; of myCar only its services are kept, in no_backup", car_quiet),
+    # Apart, as with the others it would take longer than a group is meant to.
+    group("car-songs-bad", OPENED, A_CAR, A_PLAYER, CAR_YES),
+    ("car-fails", "each error of myCar has the row say what is true for those words: to sign in in myCar, that the phone is offline, that the service did not answer in time, that myCar is in the car; and under it, always, «Tutti i risultati»", car_fails),
+    ("car-stop", "a question that waits is stopped at the door by a letter more and by the search that goes; one that never comes back is said late after 15 s, and stopped; myCar dying while it is asked is said late, and myGlass is there all the time", car_stop),
+    ("car-odd", "a song or a page at another host is as nothing; titles of 200 letters are cut; of ten songs three are under the row and «Mostra altri» shows the ten; with none the row says so, over «Tutti i risultati»", car_odd),
+    ("car-off", "myCar off, or not knowing the service, is asked again what it has, and the rows are what it says then: the friend, whose Spotify is gone, has none", car_off),
+    ("car-bad-quiet", "nor is anything of that in the log, nor in the files", car_quiet),
+    # The last one: myCar goes.
+    ("car-away", "without the door of myCar nothing changes: no row of its services, none for the friend off for the search, and nothing kept of it", car_away),
+    group("car-songs-seen", OPENED, A_CAR, A_PLAYER, CAR_YES),
+    ("car-seen", "pictures of the rows of the services of myCar and of what SoundCloud found, with covers and «Tutti i risultati», light over a dark photo, dark, on white panels and over the photo with letters twice as large; over the photo also an error and the page with the switch of myCar", car_seen),
     group("phone", OPENED, A_GUEST),
     # The last one that changes something: from here on myGlass is the wallpaper, and Android takes the colours of the
     # phone from it. The widget that this group begins with is on the Home all the while.

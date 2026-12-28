@@ -386,6 +386,29 @@
     niente sopra la ricerca; chiusa la ricerca viene, e Indietro la manda via), `family-yes` (il sì: myCar tiene `ready`
     nelle sue preferenze, che si leggono da root, la scheda se ne va, `family-yes-gone`; nella vita dopo né la scheda né la
     riga della pagina).
+  - `car-songs`, i servizi di myCar nella ricerca (`search/CarSongs.kt`), con l'amica come myCar e come app di musica spenta, che
+    è l'app del suo Spotify (`A_CAR`, `A_PLAYER`), e il sì detto sulla scheda (`CAR_YES`). La porta dell'amica ha quattro servizi
+    (Spotify, SoundCloud e RaiPlay che rispondono, Deezer che dà solo la pagina) e risponde secondo le parole (`WAYS` in
+    `Door.kt`); nel log scrive lo SHA-256 delle parole, e l'amica quello di ogni indirizzo che apre (`Opened.kt`, «by name» o «as
+    a browser»), letti da `door_heard`. `car-rows` (una riga per servizio: Spotify è quella di Friend, senza tasto tondo;
+    SoundCloud col suo nome, RaiPlay sotto «Da guardare», Deezer «Si apre sui risultati»; niente chiesto né all'apertura, né
+    per una lettera, né con Vai; foto `car-rows-listen`, `car-rows-videos`), `car-hello` (in una vita nuova del processo un
+    `hello` alla prima lettera, nessuno all'apertura né alla ricerca dopo), `car-songs` (un tocco su SoundCloud, una domanda:
+    tre canzoni con le copertine della porta e «Mostra altri», niente si sposta, «Tutti i risultati» per ultimo; foto
+    `car-songs-found`, `car-songs-all`), `car-open` (una canzone di Spotify si apre nell'amica per nome, una di SoundCloud,
+    «Tutti i risultati» e Deezer come il browser; le parole tra le ultime ricerche), `car-back` (la ricerca tenuta torna con
+    le canzoni, senza chiedere), `car-page` (l'interruttore di myCar sopra Friend, «Risponde qui, con myCar»; spento non ci sono
+    righe, e sotto «Brani e film dai tuoi servizi», dove comincia, c'è la frase della scheda, `CAR_RULES`, che chi si fa leggere lo
+    schermo sente con quello che myCar riceve; riacceso le righe tornano e la frase no; foto `car-page-switch`, `car-page-off`),
+    `car-page-seen` (foto `car-page-<look>-on` e `-off` sotto Chiaro sopra la foto scura e coi caratteri al 200%), `car-quiet`
+    (`nothing_told` e `kept_nowhere`; di myCar solo i servizi in `no_backup/car.json`).
+  - `car-songs-bad`: `car-fails` (accesso, senza rete, nessuna risposta, in auto: ognuno la sua frase sopra «Tutti i
+    risultati»; foto `car-fails-*`), `car-stop` (una lettera in più e la ricerca chiusa fermano la domanda; senza risposta in
+    15 s «non ha risposto in tempo» e `stop`; myCar che muore, myGlass resta), `car-odd` (canzone e pagina di un altro host come
+    niente, titoli di 200 lettere tagliati, dieci canzoni, nessuna), `car-off` (`off` e `unknown` rifanno `hello`; senza il suo
+    Spotify Friend non ha più la riga), `car-bad-quiet`, `car-away` (senza myCar niente righe e niente tenuto).
+  - `car-songs-seen`: `car-seen` (foto `car-seen-<look>-rows` e `-found` sotto Chiaro sopra la foto scura, Scuro, Carta e coi
+    caratteri al 200%; sopra la foto anche `-error` e `-page`).
   - `house-seen`: `house-themes` (foto: le luci appena scritte, con la tastiera su e il tasto già in vista, poi le altre cose e
     «Conferma», la plancia della cucina e la riga di Ginevra, sotto Chiaro, Scuro e Carta). E in `house-seen-more`, perché
     tutto in un gruppo passava i 12 minuti (771 s con Android 15, il 27 dicembre 2026), `house-themes-photo`: lo stesso sotto

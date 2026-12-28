@@ -639,3 +639,44 @@ class Door : ContentProvider() {
     override fun update(uri: Uri, values: ContentValues?, selection: String?, args: Array<out String>?) = 0
 }
 ```
+
+## A door for songs and films: the pact with myCar
+
+myCar (`io.github.sirionero.mycar`) is not a source: it has no things, it has the music and video services that its user signed
+in to there, and it can look for songs and films in them. Its door is a second, smaller pact, version 1, which myGlass has from
+0.9.0. Another app with services could have the same door; for now myGlass only trusts myCar, by its package and by the
+certificate it is signed with, which must be that of myGlass.
+
+**Declaring it.** An exported `ContentProvider` with the action `io.github.sirionero.myglass.MEDIA` (not that of a source: a myGlass
+of before would take it for a house). It answers only `io.github.sirionero.myglass` signed with the release certificate of
+myGlass, as a source does ("Who may call whom"), and it never sends anything over the network unless `search` asks it to.
+
+**`call("hello", extras = { "version": 1 })`**, answered at once: `version` (1), `state` (`ask` until its user says yes to myGlass,
+`ready`, `off` where they turned myGlass off in myCar), `name`, and while it is not `off`, `services`, a list of Bundles: `id`
+(`spotify`, `youtube-music`, `apple-music`, `amazon-music`, `deezer`, `tidal`, `soundcloud`, `qobuz`, or `cinema:<host>` for a
+site of films), `name`, `kind` (`music` or `video`), `icon` (a `content://` address at the door, optional), `signed_in` (1 or 0),
+`answers` (1: it gives songs or films for words; 0: it only gives the page of the results) and `app`, the package of the app of
+that service, where there is one. myGlass keeps of each service only `id`, `name`, `kind`, `answers` and `app`, in a file that
+goes in no copy; it asks hello again at the first letter of a search where what it kept is older than ten minutes, never
+because a search opens and never for each letter, and always from the page of its search.
+
+**`call("allow", extras = { "on": true|false })`**: the yes, or taking it back; it answers with the `state` it keeps.
+
+**`call("search", extras = { "service", "words", "limit" })`**, only after a touch on the row of that service: `words` are at most
+100 letters, `limit` at most 10. It may take up to 12 s; a newer search stops the one before, which answers `error: stopped`.
+It answers `results`, a list of Bundles with `title`, `by`, `duration` (ms), `art` (a `content://<authority>/art/<key>` at the
+door: a JPEG of 192 points a side at most), `open` (the `https` address of that song or film) and `kind`; and `page`, the `https`
+address of all the results. Or `error`: `sign_in`, `offline`, `no_answer`, `driving` (it does not search while it drives), `off`,
+`unknown` (no such service), `stopped`. With `sign_in`, `offline`, `no_answer` and `driving` the row says why, and still offers the
+page; after `off` and `unknown` myGlass asks hello again; `stopped` says nothing.
+
+**`call("stop")`**: the search that is at the door is stopped. myGlass sends it only when one is there, when the words change or
+the search goes.
+
+**What myGlass believes.** Text is one line, as of any app (160 signs at most), ten results at most, each once. An address opens
+only with `https` and at a host of its service, as `CAR_HOSTS` in `search/PlayerPages.kt` has them (`open.spotify.com`,
+`music.youtube.com`, `music.apple.com`, `music.amazon.<country>`, `www.deezer.com`, `listen.tidal.com` and `tidal.com`,
+`soundcloud.com`, `play.qobuz.com` and `open.qobuz.com`; for `cinema:<host>` that host and `www.<host>`): any other is as if it
+were not there. A song opens in the app of its service, by package, where it is on the phone, or else as the phone opens that
+address. A cover is read only at the door, and in 5.5 s at most. Of all this nothing is written in the log or on disk: of an
+error only its kind.
