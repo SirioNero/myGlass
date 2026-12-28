@@ -313,7 +313,7 @@ fun Library(
                 }
             },
     ) {
-        Veil(sheet)
+        Veil { sheet.searched }
         // What is under the field: all the apps, or for the search alone those opened more, or what is found for the words
         // that are written in it, which has a pane that cuts what is scrolled.
         UnderField(sheet, travel, scrolled = { query.text.isBlank() && if (collections) !alphabet.value && shelves.canScrollBackward else grid.canScrollBackward }) {
@@ -428,11 +428,12 @@ private fun Modifier.onUntaken(sheet: Sheet, touched: Density.(at: Float) -> Uni
 
 /**
  * What the search alone has behind it, over the blurred wallpaper: as dark as the wallpaper lets it be, for the names that
- * are written on it, and as the search is open. It is drawn once, and then only its layer changes. The panes of glass take
- * what is behind them from the wallpaper, and stay as light as they were.
+ * are written on it, and as much as there is of it ([seen]): so for the card that finds the apps of the family too. It is drawn
+ * once, and then only its layer changes. The panes of glass take what is behind them from the wallpaper, and stay as light as
+ * they were.
  */
 @Composable
-private fun Veil(sheet: Sheet) {
+internal fun Veil(seen: () -> Float) {
     val half = LocalBackdrop.current?.half ?: 0f
     // Its panes are there to be read: where the Home has a veil that is as much of it as they cover.
     val most = LocalTheme.current.run { darkBehind(wallpaperIsLight, half, veils?.let { reads }, brightness(hexToArgb(look.glass.tint) ?: 0)) }
@@ -440,7 +441,7 @@ private fun Veil(sheet: Sheet) {
         Modifier
             .fillMaxSize()
             .graphicsLayer {
-                alpha = most * sheet.searched
+                alpha = most * seen()
                 compositingStrategy = CompositingStrategy.ModulateAlpha
             }
             .drawBehind { drawRect(Color.Black) },

@@ -16,6 +16,12 @@
   `standard`: myGlass aperta da un altro launcher, o da "Apri" dopo l'installazione), ognuna col suo `HomeState`.
   Quello che deve valere per tutte e due sta nelle impostazioni (`welcome` e `ready` in `Settings`), mai in una
   delle due.
+- «Ho trovato myCar» (`search/Family.kt`) è del processo: la scheda che è fuori la vede anche una `MainActivity` nuova, e
+  ognuna ha il suo movimento (`KinCard`). Viene sulla Home tornata davanti (`ON_START`) o quando l'elenco delle app cambia, in vista e col focus, ferma per
+  1,2 s senza tocchi (`onUserInteraction` scrive `HomeState.touched`, per ogni `MainActivity`), senza niente aperto, e mai
+  nella vita del processo in cui c'è stato il benvenuto (`Family.welcomed`). Le app per cui è già venuta stanno in
+  `no_backup/asked.json`, fuori dalle copie: su un altro telefono si chiede di nuovo. Indietro, il tasto Home, «Non ora»,
+  un tocco sul velo o un dito che la tira giù la mandano via, e così è chiesta; se la Home si ferma resta lì.
 - Il benvenuto c'è, in tutte e due, finché `welcome` è vero (`HomeState.over`: `Screen.Welcome`); `begun` lo accende una
   volta sola, con `ready`, e chi aggiorna o rimette una copia non lo vede (`Backup.over` lascia `welcome` com'è). Lo chiude
   il tasto Home premuto sulla Home (`onNewIntent`, se non `away`); Indietro fa «Comincia» se myGlass è già la Home, se no

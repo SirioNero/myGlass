@@ -148,3 +148,7 @@
     se ne vanno un minuto dopo che la si è chiusa, o quando la loro fonte si spegne, e la pagina Misure non le conta.
     Le copertine delle app di musica (`search/PlayerCovers.kt`, al più 12 per app, 40 dp) vanno con le parole per cui sono
     venute, o appena la ricerca si chiude: nemmeno quelle le conta.
+
+- «Ho trovato myCar» non ha immagini sue: le insegne sono icone disegnate da `AppIcon` (72, 56, 40 dp; 32 nella riga della
+  pagina Ricerca), che `spare` toglie come le altre grandezze, e le icone dei servizi di myCar si leggono dalla sua porta
+  grandi quanto si disegnano (20 dp), segnate `held(Keeps.Icons)`, e stanno in memoria solo mentre la scheda c'è.

@@ -46,6 +46,7 @@ fun Stage(
     skip: PointerInputScope.(PointerInputChange) -> Boolean,
     busy: () -> Boolean,
     list: @Composable BoxScope.() -> Unit,
+    found: () -> Float = { 0f },
     home: @Composable BoxScope.() -> Unit,
 ) {
     val leave by rememberUpdatedState(skip)
@@ -65,7 +66,8 @@ fun Stage(
     ) {
         Quiet({ covered() || sheet.wanted }) {
             // The list pushes it back, and the finger that brings the search has it in hand and takes it down.
-            Box(Modifier.fillMaxSize().stepsBack({ if (sheet.focus) cover() else maxOf(cover(), sheet.open) }, { sheet.searched * sheet.down }, { sheet.behind }, cover)) {
+            // And so does the card that finds the apps of the family, with the same steps ([found]).
+            Box(Modifier.fillMaxSize().stepsBack({ if (sheet.focus) cover() else maxOf(cover(), sheet.open) }, { maxOf(sheet.searched, found()) * sheet.down }, { minOf(sheet.behind, behindSearch(found())) }, cover)) {
                 OnHome { home() }
             }
         }

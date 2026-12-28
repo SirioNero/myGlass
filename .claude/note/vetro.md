@@ -37,6 +37,15 @@
   esce dai suoi lati. Titolo, vicine e tasti sbiadiscono nel primo terzo (`Motion.WELCOME_GOES`), e dall'85% della strada
   (`Motion.HOME_UNDER`) il benvenuto sbiadisce sopra la Home vera, già scoperta (`parting` in `Root`). Dove il tema non è
   ancora quello della scheda, o la scheda non è intera, se ne va con `fades`, come le altre.
+- «Ho trovato myCar» (`search/FamilyCard.kt`): sotto la scheda la Home arretra e il velo scende con lo stesso codice e
+  lo stesso avanzamento della ricerca in focus (`found` di `Stage`, `behindSearch` in `home/Sheet.kt`, `Veil(seen)` in
+  `home/Library.kt`, e lo sfondo sfocato di `Wallpaper`): nessuna immagine e nessuno shader nuovi, la Home non si ricompone.
+  La scheda è una lastra sola, il vetro del riquadro dei risultati, disegnata col `PanePainter` dove la scheda è a ogni
+  fotogramma, come il campo della ricerca: la scheda si piazza una volta (`CardPlace`) e si sposta nel livello. Dentro
+  niente è un vetro. Viene da 640 dp più giù con `Motion.SearchSettle`; le due insegne partono a 120 ms, 96 dp ciascuna,
+  con `Motion.Arrive`, e il telefono fa un tic (`CLOCK_TICK`) quando si toccano, programmato sul tempo (`reaches`), non
+  guardando i valori; senza animazioni di Android è tutta lì subito e niente tic. Va via con `Motion.Settle`, anche da
+  dove un dito l'ha tirata giù (`KinCard`). Nel debug `--el found_at <ms>` la ferma a quel millisecondo (`along`).
 - Perché mentre qualcosa si muove myGlass non faccia altro lavoro:
   - Quello che cambia a ogni fotogramma (dito, molla, pagina, ora, luce) si passa come cosa da leggere, un `State` o
     una funzione, e si legge solo dove si piazza e si disegna: né la Home né i riquadri si ricompongono. Lo conta
