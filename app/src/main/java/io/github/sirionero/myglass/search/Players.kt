@@ -124,6 +124,19 @@ internal fun List<Reply>.with(words: String, app: String, heard: Heard, asked: L
 internal fun List<Reply>.answered(app: String, asked: Long, heard: Heard): List<Reply> =
     map { if (it.app == app && it.asked == asked) Reply(it.words, app, heard, asked) else it }
 
+/**
+ * The answers once nobody is there to wait for those still on their way, as when the search is closed and kept: what came stays, for
+ * when it is found again, and an app that is still asked has its row to be touched again, as if it never was. Nor is it asked once
+ * more by itself ([askAgain]). Of one that was looking in its other services too there are the songs that came.
+ */
+internal fun List<Reply>.paused(): List<Reply> = mapNotNull { reply ->
+    when (val heard = reply.heard) {
+        Heard.Asking -> null
+        is Heard.Songs -> if (heard.more) Reply(reply.words, reply.app, Heard.Songs(heard.songs), reply.asked) else reply
+        Heard.Refused, Heard.Late -> reply
+    }
+}
+
 /** The answers that are for what is [typed] now: when the words change, those for the words before go. */
 internal fun List<Reply>.of(typed: String): List<Reply> = filter { it.words == askedFor(typed) }
 

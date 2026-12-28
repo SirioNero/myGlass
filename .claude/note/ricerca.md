@@ -329,7 +329,9 @@
     il collegamento, mai la Home. 5 secondi per entrare e 15 per rispondere, poi si lascia l'app: Xonos deve prima ricollegarsi
     a Music Assistant, che poi cerca in tutti i suoi servizi, e intanto la riga dice «Chiedo a Xonos…». Una che non risponde in
     tempo, che si stava forse svegliando, la si chiede di nuovo da sola, una volta, e la riga intanto dice ancora che la chiede
-    (`askAgain` in `Players.kt`, con test): Xonos tiene la domanda, e alla seconda ha la risposta pronta. Nei `rootHints`
+    (`askAgain` in `Players.kt`, con test): Xonos tiene la domanda, e alla seconda ha la risposta pronta. Mai a ricerca chiusa:
+    con la ricerca tenuta quello che è arrivato resta, e quello che è ancora chiesto si lascia andare quando i risultati se ne
+    vanno (`paused` in `Players.kt`, da `Keeping.shows`, con test): ritrovata, la riga è da toccare di nuovo. Nei `rootHints`
     `EXCLUDE_CAPABILITIES`, scritta col suo testo, perché Android 17 non le presti quello che può fare chi è in primo piano.
   - Il patto con Xonos, per i servizi lenti (in `PlayerLink`, solo valori `Boolean`): ogni ricerca dice negli `extras`
     `io.github.sirionero.myglass.AGAIN`, «so chiedere il resto»; un'app che risponde prima di aver sentito tutti i suoi servizi

@@ -107,7 +107,7 @@ class Search private constructor(private val context: Context) {
     ) { bytes, side -> webPicture(bytes, side, context.resources.displayMetrics.density) }
 
     /** The search alone that was closed without reaching anything, in the memory only, and with it what came for its words. */
-    internal val keeping = Keeping(scope, { choices.now.value.keep }, SystemClock::elapsedRealtime) {
+    internal val keeping = Keeping(scope, { choices.now.value.keep }, SystemClock::elapsedRealtime, pause = { players.pause() }) {
         fromWeb.drop()
         players.drop()
     }

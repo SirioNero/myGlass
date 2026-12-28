@@ -239,6 +239,17 @@ internal class MusicApps(
         }
     }
 
+    /**
+     * The search is closed, and kept: what the apps said stays, for when it is found again, and what is still asked is let go
+     * ([paused]). Nobody is there to wait for it, nor for an app to be asked once more by itself.
+     */
+    fun pause() {
+        synchronized(answering) {
+            said.update { it.paused() }
+            links.forget()
+        }
+    }
+
     /** Nobody looks any more: all that the apps said goes, and what is still asked is let go. A song on its way to play goes on. */
     fun drop() {
         synchronized(answering) {

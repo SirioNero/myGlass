@@ -36,6 +36,7 @@ import io.github.sirionero.myglass.search.mayOfferPlayers
 import io.github.sirionero.myglass.search.of
 import io.github.sirionero.myglass.search.offered
 import io.github.sirionero.myglass.search.ownCover
+import io.github.sirionero.myglass.search.paused
 import io.github.sirionero.myglass.search.pieces
 import io.github.sirionero.myglass.search.playerLine
 import io.github.sirionero.myglass.search.playersOffered
@@ -139,6 +140,22 @@ class SearchPlayersTest {
         val two = late.with("prova", other.app, Heard.Asking, asked = 2)
         assertEquals(listOf("prova $app Asking", "prova ${other.app} Asking"), two.with("prova", app, Heard.Asking, asked = 3).said())
         assertEquals(emptyList<Reply>(), late.of("prova x"))
+    }
+
+    @Test
+    fun `with the search closed and kept, what came stays and what is still asked goes, to be touched again`() {
+        val third = "org.example.third"
+        val replies = emptyList<Reply>()
+            .with("prova", app, Heard.Asking, asked = 1)
+            .with("prova", other.app, Heard.Songs(listOf(track("1")), more = true), asked = 2)
+            .with("prova", third, Heard.Refused, asked = 3)
+        val paused = replies.paused()
+        assertEquals(listOf("prova ${other.app} [1]", "prova $third Refused"), paused.said())
+        // The songs that came are all there is: nobody looks in its other services for it any more.
+        assertFalse((paused.first().heard as Heard.Songs).more)
+        assertEquals(listOf("prova $app Late"), emptyList<Reply>().with("prova", app, Heard.Late, asked = 4).paused().said())
+        // Asked again with a touch, the app is where it would be.
+        assertEquals(listOf("prova ${other.app} [1]", "prova $third Refused", "prova $app Asking"), paused.with("prova", app, Heard.Asking, asked = 5).said())
     }
 
     /** A connection, as [OnItsWay] holds it: one is not another, whatever it is for. */

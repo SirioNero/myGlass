@@ -100,6 +100,27 @@ class KeepingTest {
     }
 
     @Test
+    fun `with a search kept, what is still on its way is let go once no results show it, and what came stays`() {
+        var paused = 0
+        val pausing = Keeping(CoroutineScope(Job().apply { cancel() } + Dispatchers.Unconfined), { minutes }, { now }, pause = { paused++ }) { letGo++ }
+        pausing.shows(true)
+        pausing.shows(true)
+        pausing.leave(left())
+        pausing.shows(false)
+        assertEquals("another Home still shows it", 0, paused)
+        pausing.shows(false)
+        assertEquals(1, paused)
+        assertEquals("what came stays with the search", 0, letGo)
+        assertEquals("dentista", pausing.take()?.words)
+        // A search that is not kept lets all of it go, and has nothing to pause.
+        pausing.shows(true)
+        pausing.leave(null)
+        pausing.shows(false)
+        assertEquals(1, paused)
+        assertEquals(1, letGo)
+    }
+
+    @Test
     fun `nothing written leaves nothing`() {
         keeping.leave(left("   "))
         assertFalse(keeping.keeps)
