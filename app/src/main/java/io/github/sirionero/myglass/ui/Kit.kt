@@ -628,9 +628,12 @@ private fun rememberKnob(radius: Dp, spread: Dp = 8.dp, drop: Dp = 2.dp, dark: F
 
 private val SwitchHeight = 31.dp
 
-/** A row with a switch at its end. Who has the screen read hears what is [heard] in place of the title and the detail, if anything. */
+/**
+ * A row with a switch at its end. Who has the screen read hears what is [heard] in place of the title and the detail, if anything.
+ * What is to be read before it is turned on, [more], is a paragraph of its own under the detail, in the same letters and ink.
+ */
 @Composable
-fun SwitchLine(title: String, detail: String?, on: Boolean, heard: String? = null, change: (Boolean) -> Unit) {
+fun SwitchLine(title: String, detail: String?, on: Boolean, heard: String? = null, more: String? = null, change: (Boolean) -> Unit) {
     val theme = LocalTheme.current
     val at by animateFloatAsState(if (on) 1f else 0f, spring(dampingRatio = 0.75f, stiffness = 500f), label = "switch")
     val haptics = LocalHapticFeedback.current
@@ -644,6 +647,7 @@ fun SwitchLine(title: String, detail: String?, on: Boolean, heard: String? = nul
             haptics.performHapticFeedback(if (on) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
             change(it)
         }.then(if (heard == null) Modifier else Modifier.semantics { contentDescription = heard }),
+        under = more?.let { words -> @Composable { Say(words, Type.Small, theme.soft) } },
     ) {
         Box(
             Modifier.size(52.dp, SwitchHeight).drawBehind {

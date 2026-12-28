@@ -13859,6 +13859,11 @@ WATCH, SHOW_MORE = "Da guardare", "Mostra altri"
 CAR_FILE = f"/data/user/0/{APP}/no_backup/car.json"
 # On the page of the search: its switch, and what it says under it and under an app whose service answers.
 CAR_SHORT, CAR_ANSWERS_PAGE = "Brani e film dai tuoi servizi", "Risponde qui, con myCar"
+# What the switch says under that while it is off, as the card says it over its yes; and what who has the screen read hears of the
+# switch, on and off, with what myCar receives.
+CAR_RULES = "Gli accessi restano in myCar, che legge la pagina web di ogni servizio. Le loro regole, anche di Spotify, non lo permettono."
+CAR_RECEIVES = "Quando tocchi la riga di uno dei suoi servizi, myCar riceve le parole che hai scritto, e le cerca nella pagina web di quel servizio."
+CAR_HEARD_ON, CAR_HEARD_OFF = f"myCar, {CAR_SHORT}. {CAR_RECEIVES}", f"myCar, {CAR_SHORT}. {CAR_RULES} {CAR_RECEIVES}"
 # The words of each way of failing, and what the row says then, besides «Tutti i risultati» under it.
 CAR_FAILS = (
     ("accesso", "SoundCloud chiede l’accesso: si fa in myCar, in Musica"),
@@ -14105,8 +14110,9 @@ def car_back():
 
 def car_page():
     """The page of the search has myCar with the music and video apps, its switch on and what it brings under its name; under the
-    friend, «Risponde qui, con myCar». Turned off there, myCar is told so, and the next search has no row of its services; on
-    again, they are back."""
+    friend, «Risponde qui, con myCar». Turned off there, myCar is told so, and under what it brings the switch says what the card says
+    over its yes, also to who has the screen read, with what myCar receives; and the next search has no row of its services. On
+    again, they are back, and the switch says only what it brings."""
     home()
     search_door()
     house_page()
@@ -14114,6 +14120,8 @@ def car_page():
     bring(CAR_ANSWERS_PAGE)
     if not wait("myCar", CAR_SHORT, CAR_ANSWERS_PAGE, within=10):
         raise Wrong(f"the page has not the switch of myCar, or not what it brings, or not that the friend answers with it. On the screen: {words()}")
+    if find(CAR_RULES) or not find(CAR_HEARD_ON):
+        raise Wrong(f"with myCar on, its switch says more than what it brings, or not that and what myCar receives to who has the screen read. On the screen: {words()}")
     picture("car-page-switch")
     first = find("myCar"), find(PLAYER_NAME)
     if not all(first) or not first[0][1] < first[1][1]:
@@ -14121,6 +14129,11 @@ def car_page():
     tap("myCar")
     if not until(lambda: "ready" not in adb("shell", f"cat {CAR_SAID} 2>/dev/null") and not car_kept().get("ready"), 15):
         raise Wrong(f"myCar was turned off on the page, and it keeps {adb('shell', f'cat {CAR_SAID} 2>/dev/null')[:200]}, the search {car_kept()}")
+    bring(CAR_RULES)
+    said = find("myCar"), find(CAR_SHORT), find(CAR_RULES)
+    if not all(said) or not said[0][3] <= said[1][1] < said[1][3] <= said[2][1] or said[1][0] != said[2][0] or not find(CAR_HEARD_OFF):
+        raise Wrong(f"with myCar off, its switch does not say under what it brings, where that begins, what the card says over its yes, or not to who has the screen read with what myCar receives: at {said}. On the screen: {words()}")
+    picture("car-page-off")
     look_for(WIND, on_web(WIND))
     time.sleep(3)
     if find(car_row("SoundCloud")) or find(CAR_HERE):
@@ -14130,9 +14143,51 @@ def car_page():
     tap("myCar")
     if not until(lambda: "ready" in adb("shell", f"cat {CAR_SAID} 2>/dev/null") and car_kept().get("ready"), 15):
         raise Wrong(f"myCar was turned on again, and it keeps {adb('shell', f'cat {CAR_SAID} 2>/dev/null')[:200]}, the search {car_kept()}")
+    if not on_screen(lambda: not find(CAR_RULES) and find(CAR_HEARD_ON), 10):
+        raise Wrong(f"myCar was turned on again, and its switch still says what the card says over its yes. On the screen: {words()}")
     look_for(WIND, car_row("SoundCloud"), CAR_HERE)
     home()
-    return "off and on from its switch, and the rows with it"
+    return "off and on from its switch, and the rows with it; off, the switch says how myCar does it"
+
+
+def car_switch(on):
+    """The switch of myCar on the page of the search, touched once, until myCar keeps that it is [on], and the search so."""
+    tap("myCar")
+    said = lambda: "ready" in adb("shell", f"cat {CAR_SAID} 2>/dev/null")
+    if not until(lambda: said() == on and bool(car_kept().get("ready")) == on, 15):
+        raise Wrong(f"the switch of myCar was touched, and it keeps {adb('shell', f'cat {CAR_SAID} 2>/dev/null')[:200]}, the search {car_kept()}")
+
+
+def car_page_seen():
+    """Pictures, to be looked at: the page of the search with the switch of myCar on, and off, when under what it brings it says how
+    myCar does it, with the light theme over a dark photo and so with letters twice as large."""
+    first, larger = settings(), "settings put system font_scale {}"
+    put_photos()
+    try:
+        for name, id, behind, letters in (CAR_ON[0], CAR_ON[-1]):
+            adb("shell", larger.format(letters))
+            time.sleep(3)
+            start_with({**first, "theme": id, "photo": behind})
+            home()
+            search_door()
+            house_page()
+            bring(CAR_SHORT)
+            picture(f"car-page-{name}-on")
+            car_switch(False)
+            bring(CAR_RULES)
+            # All of its row in sight, from its name: with letters twice as large the sentence alone is a good part of the screen.
+            if not find("myCar"):
+                touch("swipe", 540, 900, 540, 1300, 1500)
+                time.sleep(1)
+            picture(f"car-page-{name}-off")
+            car_switch(True)
+            home()
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        home()
+    return f"{len((CAR_ON[0], CAR_ON[-1]))} looks, on and off"
 
 
 def car_quiet():
@@ -20839,7 +20894,8 @@ STEPS = [
     ("car-songs", "a touch on the row of a service asks myCar once: three songs and «Mostra altri» come under the row with the covers that myCar gives, nothing over them moves, and «Tutti i risultati» is last; a cover not at its door is not asked for", car_songs),
     ("car-open", "a touch on a song opens its address in the app of its service, by name, where that is on the phone, else as the phone opens it; so do «Tutti i risultati» and the row of Deezer, which opens its page at once; the words are among the recent searches", car_open),
     ("car-back", "a search closed after a service found its songs comes back with them under the row, and myCar is not asked again", car_back),
-    ("car-page", "the page of the search has the switch of myCar first among the music and video apps, on, with what it brings, and «Risponde qui, con myCar» under the friend; off, myCar is told so and the next search has no row of its services; on, they are back", car_page),
+    ("car-page", "the page of the search has the switch of myCar first among the music and video apps, on, with what it brings, and «Risponde qui, con myCar» under the friend; off, myCar is told so, the switch says under what it brings what the card says over its yes, also aloud, and the next search has no row of its services; on, they are back, and it says that no more", car_page),
+    ("car-page-seen", "pictures of the page with the switch of myCar on and off, light over a dark photo and so with letters twice as large", car_page_seen),
     # The last one: it is about all that was typed and found before it.
     ("car-quiet", "nothing that was typed for myCar, nor what it found, is in what myGlass wrote in the log, nor in its files, but the words among the recent searches; of myCar only its services are kept, in no_backup", car_quiet),
     # Apart, as with the others it would take longer than a group is meant to.

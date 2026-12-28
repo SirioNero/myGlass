@@ -398,8 +398,10 @@
     `car-songs-found`, `car-songs-all`), `car-open` (una canzone di Spotify si apre nell'amica per nome, una di SoundCloud,
     «Tutti i risultati» e Deezer come il browser; le parole tra le ultime ricerche), `car-back` (la ricerca tenuta torna con
     le canzoni, senza chiedere), `car-page` (l'interruttore di myCar sopra Friend, «Risponde qui, con myCar»; spento non ci sono
-    righe, riacceso tornano; foto `car-page-switch`), `car-quiet` (`nothing_told` e `kept_nowhere`; di myCar solo i servizi in
-    `no_backup/car.json`).
+    righe, e sotto «Brani e film dai tuoi servizi», dove comincia, c'è la frase della scheda, `CAR_RULES`, che chi si fa leggere lo
+    schermo sente con quello che myCar riceve; riacceso le righe tornano e la frase no; foto `car-page-switch`, `car-page-off`),
+    `car-page-seen` (foto `car-page-<look>-on` e `-off` sotto Chiaro sopra la foto scura e coi caratteri al 200%), `car-quiet`
+    (`nothing_told` e `kept_nowhere`; di myCar solo i servizi in `no_backup/car.json`).
   - `car-songs-bad`: `car-fails` (accesso, senza rete, nessuna risposta, in auto: ognuno la sua frase sopra «Tutti i
     risultati»; foto `car-fails-*`), `car-stop` (una lettera in più e la ricerca chiusa fermano la domanda; senza risposta in
     15 s «non ha risposto in tempo» e `stop`; myCar che muore, myGlass resta), `car-odd` (canzone e pagina di un altro host come

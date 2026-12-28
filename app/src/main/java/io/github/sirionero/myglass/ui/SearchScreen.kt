@@ -242,7 +242,8 @@ private fun EngineBlock(search: Search, sight: Boolean) = Block(stringResource(R
  * here, with a finger, and under its name only what is its own: that it was on in a copy, which brings no grant with it, or how its
  * row works ([manner]): it answers here, through myCar where a service of myCar answers for it, it opens on its own results, or it
  * can't be searched. Who has the screen read hears with each switch what that app receives, by its name. myCar first, where it is
- * there with its door: its switch says what its door says, and changes that (Family.allow).
+ * there with its door: its switch says what its door says, and changes that (Family.allow); while it is off, under what it brings,
+ * that it reads the web page of each service, whose rules don't allow it, as the card says before its yes.
  */
 @Composable
 private fun PlayersBlock(search: Search, sight: Boolean) {
@@ -279,7 +280,11 @@ private fun PlayersBlock(search: Search, sight: Boolean) {
             if (car != null) key(car.kin.app) {
                 val short = stringResource(R.string.found_car_short)
                 val receives = stringResource(R.string.search_car_detail, car.label)
-                SwitchLine(car.label, short, car.can == Can.Added, heard = "${car.label}, $short. $receives") { family.allow(it) }
+                val on = car.can == Can.Added
+                // Before its yes, how myCar does it, as the card says it over its own: read here, and heard with what myCar receives.
+                val rules = if (on) null else stringResource(R.string.found_private_car, car.label)
+                val heard = "${car.label}, $short. ${listOfNotNull(rules, receives).joinToString(" ")}"
+                SwitchLine(car.label, short, on, heard = heard, more = rules) { family.allow(it) }
             }
             for ((at, app) in apps.withIndex()) key(app.app) {
                 if (at > 0 || car != null) Hairline()
