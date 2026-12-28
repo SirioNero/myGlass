@@ -86,6 +86,26 @@
             android:exported="false"
             android:grantUriPermissions="true" />
 
+        <!-- Where an address that myCar found opens, as the app of its service or the browser would (Opened.kt): not in the friend
+             as myCar, which is neither. -->
+        <activity
+            android:name=".Opened"
+            android:enabled="${opens}"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="open.spotify.com" />
+                <data android:host="soundcloud.com" />
+                <data android:host="www.deezer.com" />
+                <data android:host="www.raiplay.it" />
+            </intent-filter>
+        </activity>
+
         <!-- The door of myCar, as the pact of myCar and the search has it (Door.kt): only where the friend is built as myCar. -->
         <provider
             android:name=".Door"

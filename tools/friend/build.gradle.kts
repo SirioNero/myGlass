@@ -16,6 +16,7 @@ android {
         versionName = "1"
         manifestPlaceholders["label"] = "Friend"
         manifestPlaceholders["door"] = "false"
+        manifestPlaceholders["opens"] = "true"
     }
 
     // The same app as two that myGlass must not believe, which the Preview signs with a key of their own: one that nobody
@@ -35,6 +36,7 @@ android {
             initWith(getByName("release"))
             manifestPlaceholders["label"] = "myCar"
             manifestPlaceholders["door"] = "true"
+            manifestPlaceholders["opens"] = "false"
         }
     }
 
