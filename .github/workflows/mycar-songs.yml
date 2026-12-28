@@ -16,7 +16,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: mycar-songs-${{ github.ref_name }}
+  group: mycar-songs-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
