@@ -7,6 +7,8 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -17,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -39,6 +42,9 @@ import java.time.ZoneId
  * (Arrivals), and then it opens the page of a new event of that app, filled in, and nothing else.
  */
 
+/** Between two pieces of when on a line, a space of their letters: a quarter of their size. */
+private const val SPACE = 0.25f
+
 /** The words of a new event in the language of the texts, beside those of the events. */
 @Composable
 private fun rememberPlanWords(): PlanWords {
@@ -49,6 +55,7 @@ private fun rememberPlanWords(): PlanWords {
     return remember(words, at, every, and) { PlanWords(words, at, every, and) }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PlanCard(searching: Searching, one: Found.Plan, apps: List<AppEntry>) {
     val theme = LocalTheme.current
@@ -57,12 +64,18 @@ internal fun PlanCard(searching: Searching, one: Found.Plan, apps: List<AppEntry
     val today = LocalDate.now(zone)
     val written = one.written
     val title = remember(written) { written.heading() }
-    val said = remember(written, words, today) { words.said(written, today, zone).joined("") }
+    val said = remember(written, words, today) { words.said(written, today, zone).map { it.numbersKept() } }
     val aloud = remember(written, words, today) { words.aloud(written, today, zone) }
     val to = one.to
     // Its icon as in the list of the apps, where it has one there; its name as Android says it.
     val entry = remember(to.app, apps) { to.app?.let { app -> apps.firstOrNull { it.pin == null && it.component.packageName == app && it.user == Process.myUserHandle() } } }
-    val opens = if (to.name != null) stringResource(R.string.find_plan_opens, to.name) else stringResource(R.string.find_plan_opens_any)
+    // Of what repeats, that the repetition is to be looked at there: some calendar apps don't take it.
+    val opens = when {
+        written.repeats && to.name != null -> stringResource(R.string.find_plan_opens_repeats, to.name)
+        written.repeats -> stringResource(R.string.find_plan_opens_any_repeats)
+        to.name != null -> stringResource(R.string.find_plan_opens, to.name)
+        else -> stringResource(R.string.find_plan_opens_any)
+    }
     val spoken = stringResource(R.string.find_plan_spoken, title, aloud, opens)
     val does = if (to.name != null) stringResource(R.string.find_open_in, to.name) else stringResource(R.string.events_open)
     val quiet = keyboardAway()
@@ -88,7 +101,12 @@ internal fun PlanCard(searching: Searching, one: Found.Plan, apps: List<AppEntry
         if (entry != null) AppMark(entry, bare = false) else MarkTile(Mark.NewDay)
         Column(Modifier.weight(1f).clearAndSetSemantics { }) {
             Say(title, Type.Head, theme.ink, lines = 2)
-            Say(said, Type.Section, theme.ink, Modifier.padding(top = 1.dp))
+            // When, in pieces that stay whole where they fit, the hours under the day; one alone wider than a line breaks at its
+            // spaces, never inside a word.
+            val space = with(LocalDensity.current) { (Type.Section.fontSize * SPACE).toDp() }
+            FlowRow(Modifier.padding(top = 1.dp), horizontalArrangement = Arrangement.spacedBy(space)) {
+                for (piece in said) Say(piece, Type.Section, theme.ink)
+            }
             Say(opens, Type.Small, theme.soft, Modifier.padding(top = 3.dp))
         }
     }

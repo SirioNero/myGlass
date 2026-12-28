@@ -112,6 +112,8 @@
     <string name="find_plan_and">%1$s and %2$s</string>
     <string name="find_plan_opens">Opens in %1$s, filled in</string>
     <string name="find_plan_opens_any">Opens in the calendar, filled in</string>
+    <string name="find_plan_opens_repeats">Opens in %1$s: check there that it repeats</string>
+    <string name="find_plan_opens_any_repeats">Opens in the calendar: check there that it repeats</string>
     <string name="find_plan_spoken">New event: %1$s, %2$s. %3$s</string>
     <string name="find_web">On the web</string>
     <string name="find_stores">In the stores</string>

@@ -38,6 +38,17 @@ comando che scrive tanto tieni il fondo.
   --no-tags origin try/v0.9.0-both && git merge FETCH_HEAD`; dove non si unisce da sé si tiene tutto quello che fanno i due) e
   lavora lì sopra: quello che spingi ci torna così com'è, e i tuoi gruppi provano le due cose insieme. Un punto già fatto si
   dice, e non si rifà. La 0.8.0 è finita: `release/v0.8.0` non si tocca.
+- **Il calendario dell'utente è Fossify Calendar**, e dal 28 dicembre si prova davvero. La sua riga per `.github/real_apps.py`,
+  dall'indice firmato di F-Droid: `("org.fossify.calendar", 25, "2825816d0a972bd85eb289e556221293fadecfd3179a4a2531bde6f89c6f0238",
+  "calendar: keeps its events to itself until it is told to sync"),`. Visto con Android 17 (corsa 52220439604, foto e
+  `calendars-fossify.txt` su `ci/preview-try-fossify-row-17`):
+  - la pagina di un impegno nuovo arriva giusta con le ore, con un giorno intero e con più giorni («ferie 7-10 gennaio»: dal 7 al
+    10). **«Ogni martedì» no**: si apre con «Non ripetere», una volta sola (Etar la prende, «Weekly on Tuesday»). Così la scheda che
+    dice «Ogni martedì, alle 18:00 · Si apre in Calendario, già riempito» promette quello che lì non succede, e chi salva senza
+    guardare ha una palestra sola: per quello che si ripete la scheda dice che la ripetizione si guarda lì (chi ritocca
+    `feature/new-events`, con le parole del direttore artistico).
+  - un impegno salvato lì resta «Offline (mai sincronizzato)»: nel calendario di Android non arriva, e myGlass non lo vede. La
+    0.8.0 diceva «Niente in programma»: lo corregge `fix/own-calendars`, prima che esca.
 - L'emulatore disegna circa un fotogramma al secondo, con le animazioni delle app spente: fluidità e movimenti NON si
   giudicano lì. Quello che non hai potuto vedere dillo ("non provato").
 - Un controllo che non passa va capito, non allentato. Le foto si GUARDANO con Read, non basta `checks.txt`.

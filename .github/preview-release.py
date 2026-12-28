@@ -9419,6 +9419,8 @@ PLAN_DETAIL = "Come “dentista martedì alle 15”: Friend si apre già riempit
 # The words of what is typed, none of which is to be anywhere but in the calendar: in the log all of them, in the files the names,
 # which no code of myGlass has by chance.
 PLAN_KEPT = {"Brambilla", "Ottorino"}
+# Where the card says it opens: of what repeats, that the repetition is to be looked at there, as some calendar apps open it once.
+PLAN_OPENS, PLAN_REPEATS = "Si apre in Friend, già riempito", "Si apre in Friend: guarda lì che si ripeta"
 PLAN_WORDS = PLAN_KEPT | {"dentista", "riunione", "compleanno", "ferie", "palestra", "cena"}
 # What Android opens the page of a new event for, as myGlass asks it (EventInsert.kt), and that of the friend.
 NEW_EVENT, NEW_EVENTS = "vnd.android.cursor.dir/event", f"{FRIENDLY}/.NewEvents"
@@ -9539,10 +9541,11 @@ def plan_card():
         raise Wrong(f"after Go, what was typed or its card is not there any more. On the screen: {words()}")
     picture("plan-card-found")
     said, box = plan_said()
-    wanted = f"{PLAN}: {title}, domani, {plan_day(begin)}, alle 15:00. Si apre in Friend, già riempito"
+    wanted = f"{PLAN}: {title}, domani, {plan_day(begin)}, alle 15:00. {PLAN_OPENS}"
     if said != wanted:
         raise Wrong(f"to who has the screen read the card says {said!r}, and not {wanted!r}")
-    web = find(on_web(typed))
+    # The row of the web says the words short, where they are as long as these.
+    web = starting("Cerca “")
     if not web or web[1] < box[3] - 4:
         raise Wrong(f"the card, at {box}, is not over the row of the web, at {web}. On the screen: {words()}")
     return f"{said!r}, {height_dp(box):.0f} dp high, over the row of the web; Go opened nothing"
@@ -9551,11 +9554,13 @@ def plan_card():
 def plan_taps():
     """A touch on the card opens the page of a new event of the calendar, the friend, filled in with what was written and with nothing
     else: of one hour, of two, all day, of more days, every Tuesday. The end is always there, an hour after the begin where it is not
-    written. Back from there, nothing opens it again by itself."""
+    written. The card of what repeats says to look at the repetition there. Back from there, nothing opens it again by itself."""
     told = []
     for kind, (typed, title, begin, end, all_day, rule) in plan_written().items():
         before = plan_written()
-        plan_tapped(typed, FRIENDLY)
+        card = plan_tapped(typed, FRIENDLY)
+        if not card.endswith(PLAN_REPEATS if rule else PLAN_OPENS):
+            raise Wrong(f"the card of {typed} does not end with {PLAN_REPEATS if rule else PLAN_OPENS!r}: it says {card!r}")
         on_screen(lambda: (new_event_given() or [None])[0] == title, 15)
         picture(f"plan-taps-{kind}")
         given = new_event_given()
@@ -9637,23 +9642,27 @@ def plan_quiet():
 
 # Where the pictures of the card of a new event are taken: Chiaro, Chiaro over a dark photo, Scuro, and over that photo with letters
 # twice as large.
-PLAN_LOOKS = (("light", "light", None, 1.0), ("light-on-a-dark-photo", "light", "night.png", 1.0), ("dark", "dark", None, 1.0),
-              ("letters-200", "light", "night.png", 2.0))
+# Each kind of new event under Chiaro; over the photo one hour, and under Scuro more days, as in the design; with the large letters the
+# two longest. So the group stays in its twelve minutes, with Android 17 too: with twelve it took 903 s there.
+PLAN_LOOKS = (("light", "light", None, 1.0, ("hour", "day", "days", "weekly")),
+              ("light-on-a-dark-photo", "light", "night.png", 1.0, ("hour",)),
+              ("dark", "dark", None, 1.0, ("days",)),
+              ("letters-200", "light", "night.png", 2.0, ("hour", "days")))
 
 
 def plan_themes():
     """Pictures, to be looked at: the card of a new event of an hour with the keyboard, and without it the card of each kind, an hour,
-    all day, more days, every Tuesday, under each look. It opens in the calendar of the emulators. What the cards say to who has the
-    screen read goes beside them."""
+    all day, more days, every Tuesday, under the looks that PLAN_LOOKS says. It opens in the calendar of the emulators. What the cards
+    say to who has the screen read goes beside them."""
     put_photos()
     first, larger, said = settings(), "settings put system font_scale {}", {}
     try:
-        for name, id, behind, letters in PLAN_LOOKS:
+        for name, id, behind, letters, kinds in PLAN_LOOKS:
             if letters > 1:
                 adb("shell", larger.format(letters))
                 time.sleep(3)
             start_with({**first, "theme": id, "photo": behind})
-            for kind in ("hour", "day", "days", "weekly"):
+            for kind in kinds:
                 typed = plan_written()[kind][0]
                 look_for(typed, PLAN, within=30, read=False)
                 field = find(typed)
@@ -9712,12 +9721,38 @@ def calendar_pages(name, package):
         raise Unseen(f"{package} is not on the phone: real_apps.py has no row for it, or the workflow did not bring it")
     pages = []
 
+    def crashes():
+        return [block for block in re.split(r"(?=FATAL EXCEPTION)", adb("shell", "logcat", "-d", "-b", "crash")) if f"Process: {package}," in block]
+
+    known = len(crashes())
+
+    def stopped():
+        """Where the app stopped as it opened its page: Unseen where its APK has not the class of that page, which its manifest
+        names, as the calendar of the emulators has not; Wrong for any other reason. None where it did not stop. Android's window
+        about it goes."""
+        new = crashes()[known:]
+        if not new:
+            return None
+        for label in ("Close app", "Chiudi app"):
+            if find(label):
+                tap(label)
+        missing = re.search(r"ClassNotFoundException: Didn't find class \"([\w.$]+)\"", new[-1])
+        if missing:
+            return Unseen(f"{package} stops as it opens the page of a new event, as Android opens it for the card: its APK has not "
+                          f"{missing[1]}, which its manifest says is that page (logcat -b crash)")
+        why = next((line.split("AndroidRuntime: ", 1)[-1] for line in new[-1].splitlines() if "Exception" in line or "Error" in line), "")
+        return Wrong(f"{package} stopped as it opened the page of a new event: {why or 'see crash-others.txt'}")
+
     def page(called, how):
+        """The page of a new event of the app, in front: its picture, and all that the app says on it, of nothing else."""
         if not until(lambda: front() == package, 20):
-            raise Wrong(f"{package} did not open the page of a new event. In front: {front()}. On the screen: {words()}")
+            raise stopped() or Wrong(f"{package} did not open the page of a new event. In front: {front()}. On the screen: {words()}")
         time.sleep(3)
         picture(called)
-        pages.append(f"{called}: {how}\n  " + " | ".join(sorted({said for names, _ in screen() for said in names})))
+        said = sorted({value for node in ui.dump() if node.get("package") == package for value in (node.get("text"), node.get("content-desc")) if value})
+        if front() != package or not said:
+            raise stopped() or Wrong(f"{package} did not stay on the page of a new event. In front: {front()}. On the screen: {words()}")
+        pages.append(f"{called}: {how}\n  " + " | ".join(said))
         adb("shell", "am", "force-stop", package)
 
     try:
@@ -11062,8 +11097,11 @@ def friend_wrote():
 
 
 def notes_is(like):
-    """The friend is opened to be a house that writes notes, as [like] says, and an app of notes."""
+    """The friend is opened to be a house that writes notes, as [like] says, and an app of notes. It is in front then: what was seen
+    on the screen before is not there any more, though nothing was touched."""
+    global seen
     house_is(like)
+    seen = None
     if not until(lambda: f"{FRIENDLY}.Notes" in adb("shell", "dumpsys", "package", FRIENDLY).partition("enabledComponents:")[2], 30):
         raise Unseen(f"the friend was opened as {like}, and Android does not have it as an app of notes")
 
@@ -11110,7 +11148,11 @@ def a_jot():
 
 
 def jot_page():
-    """The page of the search, with its block of notes in sight, from its title to what it says under the chips."""
+    """The page of the search, with its block of notes in sight, from its title to what it says under the chips. Where the search is
+    not there, as after the friend or an app of notes was opened, from its button on the Home."""
+    if not find(OPTIONS) and not find(CLEAR):
+        home()
+        go(lambda: find("Cerca") and tap("Cerca"), FIELD)
     house_page()
     bring(WRITE_NOTES)
     touch("swipe", 540, 1900, 540, 1100, 1500)
