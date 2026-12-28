@@ -17,9 +17,10 @@ internal const val MEDIA = "io.github.sirionero.myglass.MEDIA"
 
 /**
  * How long hello and allow may take: the door answers them at once, without the network, but the process of myCar may have to
- * start first. Then it is as if it said nothing.
+ * start first, cold: with Android 17 up to 4.6 s in the emulator, and more on a phone just turned on. Then it is as if it said
+ * nothing, and it is asked again the next time.
  */
-private const val DOOR_TIME = 5_000L
+private const val DOOR_TIME = 8_000L
 
 /** No icon of a service is read that is larger than this: one is a small PNG. */
 private const val ICON_BYTES = 256 shl 10

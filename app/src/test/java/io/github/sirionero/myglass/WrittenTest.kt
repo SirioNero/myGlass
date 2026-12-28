@@ -522,6 +522,27 @@ class WrittenTest {
     }
 
     @Test
+    fun `the full stop that ends a sentence is not of the title, the dots of a word shortened and of an initial are`() {
+        // As a voice writes what is said.
+        assertEquals("Dentista | 2027-01-19 15:00", writtenLine("Dentista martedì alle 15."))
+        assertEquals("Metti la sveglia | 2027-01-15 07:00", writtenLine("Metti la sveglia alle 7."))
+        assertEquals("dentista | 2027-01-15 15:00", writtenLine("domani alle 15 dentista."))
+        assertEquals("Dentista con Marco | 2027-01-15 15:00", writtenLine("Dentista con Marco domani alle 15 ."))
+        assertEquals("Dentista | 2027-01-15 15:00", writtenLine("Dentista, domani alle 15."))
+        assertEquals("Dentista | 2027-01-15 15:00", writtenLine("Dentista domani alle 15;"))
+        assertEquals("Dentista | 2027-01-15 15:00", writtenLine("Dentista domani alle 15,"))
+        // A word shortened, an initial, the dots.
+        assertEquals("visita dal dott. | 2027-01-15 15:00", writtenLine("domani alle 15 visita dal dott."))
+        assertEquals("visita dal dott. | 2027-01-15 15:00", writtenLine("visita dal dott. domani alle 15"))
+        assertEquals("cena con Marco B. | 2027-01-15 20:00", writtenLine("cena con Marco B. domani alle 20"))
+        assertEquals("riunione con Acme S.p.A. | 2027-01-15 10:00", writtenLine("riunione domani alle 10 con Acme S.p.A."))
+        assertEquals("cena... | 2027-01-15 20:00", writtenLine("cena domani alle 20..."))
+        assertEquals("cena… | 2027-01-15 20:00", writtenLine("cena domani alle 20…"))
+        // And in the middle a full stop is what was typed.
+        assertEquals("Cena. Poi cinema | 2027-01-15 20:00", writtenLine("Cena. Poi cinema domani alle 20"))
+    }
+
+    @Test
     fun `the words are the same with or without accents and capitals`() {
         for (typed in listOf("cena domani alle 20", "CENA DOMANI ALLE 20", "cena Domani Alle 20", "cena DOMANI alle 20"))
             assertEquals(typed, "20:00", writtenLine(typed).substringAfterLast(' '))

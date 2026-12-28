@@ -172,4 +172,13 @@ internal class Arrivals {
 
     /** Whether a finger that came down [now] on the row [key] was for it. On one that is not among them it was not. */
     fun counts(key: Any, now: Long): Boolean = rows[key]?.let { now - it.since >= STILL } == true
+
+    /**
+     * The row [key] has done what it does, [now]: as on one that came then, a touch on it counts again only half a second later. Where
+     * twice is not as once, so the second of two quick touches does nothing: two pages of the same new event would be saved twice.
+     */
+    fun ran(key: Any, now: Long) {
+        val came = rows[key] ?: return
+        rows[key] = Came(came.at, now)
+    }
 }

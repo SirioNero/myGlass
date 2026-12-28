@@ -654,6 +654,11 @@
     martedì sotto Chiaro; sopra una foto scura un'ora, sotto Scuro più giorni, come nel disegno; coi caratteri al 200% sopra la
     foto un'ora e più giorni, i due più lunghi; l'app che la apre è il calendario dell'emulatore). Con otto foto è durato da 392 a
     505 s con Android 15, da 325 a 627 s con la 17; con sedici durava 725 s con la 15, con dodici 903 s con la 17.
+  - `plan-more`, come `plan` (l'amica sola app che apre un impegno nuovo, l'orologio di Roma), perché lì non c'è posto:
+    `plan-twice` (con l'amica ferma, due tocchi svelti sulla scheda di «dentista Brambilla domani alle 15», in un comando solo:
+    Android scrive di aver aperto la pagina di un impegno nuovo una volta sola, `START u0 {act=android.intent.action.INSERT …}`;
+    accanto all'esito quanti ms dopo il primo è venuto il secondo, e se due pagine sono venute da due tocchi lontani più di
+    quelli di una persona è `not seen`).
   - `agenda`, il widget degli impegni (`widget.md`) su un telefono nuovo, dove nessuno ha permesso il calendario. La shell scrive
     nel calendario degli impegni (`agenda_ready`, con `an_event` di `events`) una colazione cominciata da venti minuti, un pranzo
     domani e un compleanno di tutto il giorno dopo. `agenda-asked` (dalla pagina Widget arriva sulla Home e myGlass chiede subito;

@@ -139,7 +139,7 @@
     <string name="find_open_in">Open in %1$s</string>
     <string name="find_open_browser">Open in the browser</string>
     <string name="find_opens">Opens %1$s</string>
-    <string name="find_on_web">Search “%1$s” on the web</string>
+    <string name="find_on_web">Search “%1$s” on\u00A0the\u00A0web</string>
     <string name="find_on_web_with">With %1$s</string>
     <string name="find_on_engine_with">%1$s, with %2$s</string>
     <string name="find_search_with">Search with %1$s</string>
@@ -150,7 +150,7 @@
     <string name="find_web_sources">Wikipedia</string>
     <string name="find_web_ask">Show results from the web</string>
     <string name="find_web_ask_said">Show results from the web: sends the text to Wikipedia</string>
-    <string name="find_web_sends">Sends “%1$s” to Wikipedia</string>
+    <string name="find_web_sends">Sends “%1$s” to\u00A0Wikipedia</string>
     <string name="find_web_asking">Asking Wikipedia…</string>
     <string name="find_web_nothing">Nothing from the web for “%1$s”</string>
     <string name="find_web_silent">The web isn’t answering</string>
@@ -467,6 +467,7 @@
     <string name="search_notes_update">Update %1$s to write in the lists at home.</string>
     <string name="search_notes_shut_chosen">Turn on “myGlass can write in your lists” in %1$s to write in %2$s.</string>
     <string name="search_notes_update_chosen">Update %1$s to write in %2$s.</string>
+    <string name="search_notes_closed_chosen">%1$s does not allow it yet: to write in %2$s, turn on %3$s above.</string>
     <string name="search_notes_copied">In the copy, notes went to %1$s: choose again here.</string>
     <string name="search_store">Open the apps to download in</string>
     <string name="search_browser">Browser</string>
@@ -914,6 +915,8 @@
     <string name="found_music_short">Its songs, right here</string>
     <string name="found_private_one">Sign-ins stay in %1$s: myGlass asks, %1$s answers.</string>
     <string name="found_private_more">Sign-ins stay in their apps: myGlass asks, they answer.</string>
+    <string name="found_private_car">Sign-ins stay in %1$s, which reads each service’s web page. Their rules, Spotify’s too, don’t provide for it.</string>
+    <string name="found_private_more_car">Sign-ins stay in their apps: myGlass asks, they answer. %1$s reads each service’s web page: their rules, Spotify’s too, don’t provide for it.</string>
     <string name="found_add">Add to search</string>
     <string name="found_done">Done</string>
     <string name="found_answers_one">It can answer in search</string>

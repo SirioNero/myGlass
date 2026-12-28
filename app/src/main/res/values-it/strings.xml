@@ -140,7 +140,7 @@
     <string name="find_open_in">Apri in %1$s</string>
     <string name="find_open_browser">Apri nel browser</string>
     <string name="find_opens">Apre %1$s</string>
-    <string name="find_on_web">Cerca “%1$s” sul web</string>
+    <string name="find_on_web">Cerca “%1$s” sul\u00A0web</string>
     <string name="find_on_web_with">Con %1$s</string>
     <string name="find_on_engine_with">%1$s, con %2$s</string>
     <string name="find_search_with">Cerca con %1$s</string>
@@ -151,7 +151,7 @@
     <string name="find_web_sources">Wikipedia</string>
     <string name="find_web_ask">Mostra risultati dal web</string>
     <string name="find_web_ask_said">Mostra risultati dal web: manda il testo a Wikipedia</string>
-    <string name="find_web_sends">Manda “%1$s” a Wikipedia</string>
+    <string name="find_web_sends">Manda “%1$s” a\u00A0Wikipedia</string>
     <string name="find_web_asking">Chiedo a Wikipedia…</string>
     <string name="find_web_nothing">Niente dal web per “%1$s”</string>
     <string name="find_web_silent">Il web non risponde</string>
@@ -469,6 +469,7 @@
     <string name="search_notes_update">Aggiorna %1$s per scrivere negli elenchi di casa.</string>
     <string name="search_notes_shut_chosen">In %1$s accendi “myGlass può scrivere nei tuoi elenchi” per scrivere in %2$s.</string>
     <string name="search_notes_update_chosen">Aggiorna %1$s per scrivere in %2$s.</string>
+    <string name="search_notes_closed_chosen">%1$s non lo permette ancora: per scrivere in %2$s, accendi %3$s qui sopra.</string>
     <string name="search_notes_copied">Nella copia le note andavano in %1$s: ripeti la scelta qui.</string>
     <string name="search_store">Apri le app da scaricare in</string>
     <string name="search_browser">Browser</string>
@@ -918,6 +919,8 @@
     <string name="found_music_short">Le sue canzoni, qui</string>
     <string name="found_private_one">Gli accessi restano in %1$s: myGlass chiede, %1$s risponde.</string>
     <string name="found_private_more">Gli accessi restano nelle loro app: myGlass chiede, loro rispondono.</string>
+    <string name="found_private_car">Gli accessi restano in %1$s, che legge la pagina web di ogni servizio. Le loro regole, anche di Spotify, non lo prevedono.</string>
+    <string name="found_private_more_car">Gli accessi restano nelle loro app: myGlass chiede, loro rispondono. %1$s legge la pagina web di ogni servizio: le loro regole, anche di Spotify, non lo prevedono.</string>
     <string name="found_add">Aggiungi alla ricerca</string>
     <string name="found_done">Fatto</string>
     <string name="found_answers_one">Può rispondere nella ricerca</string>

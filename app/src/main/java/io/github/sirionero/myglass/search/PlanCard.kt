@@ -92,7 +92,10 @@ internal fun PlanCard(searching: Searching, one: Found.Plan, apps: List<AppEntry
             .semantics(mergeDescendants = true) { contentDescription = spoken }
             .seesDown(down)
             .clickable(source, indication = null, onClickLabel = does, role = Role.Button) {
+                // The second of two quick touches would open a second page of the same event, while the first one comes: saved
+                // there too, it would be two of them.
                 if (searching.cameFor(one, down)) {
+                    searching.ran(one)
                     quiet()
                     searching.run(one)
                 }

@@ -55,8 +55,12 @@
   solo se la prima parola del titolo, tolti gli articoli, è sempre un impegno (`ALWAYS`: dentista, medico, visita, esame,
   riunione, cena, pranzo, compleanno, palestra, chiamata…, e le inglesi), e nessuna è una cosa che si cerca (meteo, orari,
   treni, cinema, farmacia); con quanto spesso da solo (`Often`) mai. «Appuntamento» non c'è: con lui Written cerca gli impegni.
+  Mai per una sveglia o un timer da mettere, come li dice una voce: «metti la sveglia alle sette», «svegliami alle 7», «imposta
+  un timer per le 8», «set an alarm for 7am», «wake me up at 7» (`ALARMS`, con prima solo gli articoli e chi li mette, `SETS`). Non
+  sono impegni, e le loro righe sono per dopo; «comprare una sveglia domani alle 15» è una cosa da fare, e ha la scheda.
 - Com'è (`PlanCard.kt`), sorella di quella di un impegno trovato (`EventCard.kt`), senza fondo: a sinistra l'icona dell'app che lo
-  apre, 40 dp, o il segno `NewDay` dove sarà Android a chiedere quale; il titolo con la maiuscola (`heading`, al più due righe);
+  apre, 40 dp, o il segno `NewDay` dove sarà Android a chiedere quale; il titolo con la maiuscola, se la sua prima parola è
+  tutta minuscola («iPhone da riparare» resta così, `heading`; al più due righe);
   quando (`PlanWords.said`, a pezzi interi: «Martedì 29, alle 15:00», «Domani, lunedì 28, 09:00 – 10:00», «Martedì 12 – sabato
   16 gennaio», «Ogni martedì, alle 18:00», l'anno solo oltre sei mesi), con le parole dei giorni di `events/`, in un `FlowRow`
   che li stacca quanto lo spazio dopo una virgola nella scheda di un impegno trovato (`SPACE`; di più, si leggono a blocchi):
@@ -67,7 +71,9 @@
   non la prende (sotto), e per chi la usa quella riga è la sola cosa che evita un impegno salvato una volta sola. Per TalkBack
   è un nodo solo, un tasto che dice «Apri in %1$s»: «Nuovo impegno:
   Dentista, martedì 29 dicembre, alle 15:00. Si apre in Calendario, già riempito» (`aloud`, con la data intera). Premuta come le
-  altre righe; un tocco conta mezzo secondo dopo che è arrivata (`seesDown`, `cameFor`).
+  altre righe; un tocco conta mezzo secondo dopo che è arrivata (`seesDown`, `cameFor`), e mezzo secondo dopo quello che l'ha
+  aperta (`ran`): il secondo di due tocchi svelti apriva una seconda pagina dello stesso impegno, mentre veniva la prima, e chi
+  le salvava tutte e due ne aveva due.
 - Vai non la apre e non la evidenzia mai (`byGo` falso): quando è la prima Vai abbassa la tastiera e basta, e il web resta sotto.
 - Chi la apre (`EventInsert.kt`): `Intent.ACTION_INSERT` su `CalendarContract.Events.CONTENT_URI`, col tipo scritto
   (`vnd.android.cursor.dir/event`: così non conta chi risponde a `getType`). Android si chiede a ogni apertura della ricerca, in
@@ -86,8 +92,8 @@
 - «Nuovi impegni» nella pagina "Ricerca", prima di "Sul web": accesa dall'inizio (`FROM_THE_START`), in `search.json` col nome
   `Plan`, e quindi nella copia; sotto dice chi la apre, con le parole della scheda («Come “dentista martedì alle 15”: si apre in
   Calendario, già riempito, solo se tocchi la riga»; senza un nome «nel calendario»: `PlanTest`). Spenta, la scheda non c'è.
-- Sull'APK la provano `plan` (l'amica come calendario, che dice tutto quello che le arriva), `plan-seen` (le foto) e, solo col
-  nome, `apps-calendars` (i calendari veri): `prove-controlli.md`.
+- Sull'APK la provano `plan` (l'amica come calendario, che dice tutto quello che le arriva), `plan-seen` (le foto), `plan-more`
+  (due tocchi svelti, una pagina) e, solo col nome, `apps-calendars` (i calendari veri): `prove-controlli.md`.
 
 ## Cosa capisce
 
@@ -209,7 +215,9 @@
 - È quello che resta, con le maiuscole e gli accenti di chi l'ha scritto. Le parole che legavano una data («alle», «il», «di»,
   «da», «entro», «per», «at», «on», «from») vanno via con lei; le altre restano («compleanno di Marco»). Più spazi sono uno, niente
   ai capi; i segni ai capi e quelli doppi dove si è tagliato vanno via, e le parentesi rimaste vuote («Cena (domani alle 20)» è
-  «Cena»). Il possessivo inglese va col giorno («Tuesday's meeting» è «meeting»).
+  «Cena»). In fondo va via anche il punto che chiude una frase, come lo scrive una voce («Dentista martedì alle 15.» è
+  «Dentista»), ma non i puntini, né il punto di una parola accorciata («dott.», `SHORTENED`) o di un'iniziale («Marco B.»,
+  «S.p.A.»). Il possessivo inglese va col giorno («Tuesday's meeting» è «meeting»).
 
 ## I tempi
 
