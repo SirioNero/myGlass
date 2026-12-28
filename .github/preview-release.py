@@ -19581,13 +19581,17 @@ def from_recent(typed, field=FIELD, clear=CLEAR, more="Mostra altri"):
 
 def keyboard_up(typed):
     """The keyboard brought by a touch on these words in the field, as for who has typed them: a touch on their recent search leaves
-    it down (from_recent)."""
+    it down (from_recent). The cursor goes to their end, as after the last letter."""
     field = find(typed)
     if not field:
         raise Unseen(f"{typed} is not in the field. On the screen: {words()}")
     touch("tap", *centre(field))
     if not until(writing, 10):
         raise Unseen(f"a touch on {typed} in the field did not bring the keyboard")
+    touch("keyevent", "KEYCODE_MOVE_END")
+    # Android says that it is there a moment before it is drawn.
+    until(lambda: keyboard_top() is not None, 5)
+    time.sleep(1)
 
 
 def group_of(names):
