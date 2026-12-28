@@ -62,14 +62,17 @@ private val ARROW = 18.dp
 
 /**
  * Whether the row of those over is [open], and how many of them it shows: one for each words, so that other words close it (see
- * SearchResults). Closed, it shows the first again when it opens.
+ * SearchResults). Closed, it shows the first again when it opens. A search alone that is back has it as it left it ([from]).
  */
 @Stable
-internal class PastFold {
-    var open by mutableStateOf(false)
+internal class PastFold(from: Fold? = null) {
+    var open by mutableStateOf(from != null)
         private set
-    var shown by mutableIntStateOf(PAST_FEW)
+    var shown by mutableIntStateOf(from?.shown ?: PAST_FEW)
         private set
+
+    /** How it is, for the search alone to leave it so: nothing while it is closed. */
+    val fold: Fold? get() = if (open) Fold(shown) else null
 
     fun turn() {
         open = !open

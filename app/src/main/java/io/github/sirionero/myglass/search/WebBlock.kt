@@ -264,6 +264,7 @@ internal fun WebRow(
     actions: List<CustomAccessibilityAction> = emptyList(),
     vertical: Dp = 8.dp,
     top: Boolean = false,
+    high: Dp = 58.dp,
     content: @Composable RowScope.() -> Unit,
 ) {
     val theme = LocalTheme.current
@@ -299,7 +300,7 @@ internal fun WebRow(
                     }
                 }
             }
-            .heightIn(min = 58.dp)
+            .heightIn(min = high)
             .padding(horizontal = ROW_SIDE, vertical = vertical),
         Arrangement.spacedBy(ROW_GAP),
         if (top) Alignment.Top else Alignment.CenterVertically,

@@ -100,8 +100,42 @@ class KeepingTest {
     }
 
     @Test
+    fun `with a search kept, what is still on its way is let go once no results show it, and what came stays`() {
+        var paused = 0
+        val pausing = Keeping(CoroutineScope(Job().apply { cancel() } + Dispatchers.Unconfined), { minutes }, { now }, pause = { paused++ }) { letGo++ }
+        pausing.shows(true)
+        pausing.shows(true)
+        pausing.leave(left())
+        pausing.shows(false)
+        assertEquals("another Home still shows it", 0, paused)
+        pausing.shows(false)
+        assertEquals(1, paused)
+        assertEquals("what came stays with the search", 0, letGo)
+        assertEquals("dentista", pausing.take()?.words)
+        // A search that is not kept lets all of it go, and has nothing to pause.
+        pausing.shows(true)
+        pausing.leave(null)
+        pausing.shows(false)
+        assertEquals(1, paused)
+        assertEquals(1, letGo)
+    }
+
+    @Test
     fun `nothing written leaves nothing`() {
         keeping.leave(left("   "))
         assertFalse(keeping.keeps)
+    }
+
+    @Test
+    fun `a line written once its search was closed lets that search go, and no other`() {
+        keeping.leave(left("comprare il latte"))
+        keeping.spent("comprare il pane")
+        assertTrue("written for other words, it is kept", keeping.keeps)
+        keeping.spent(" comprare il latte ")
+        assertFalse("its own words reached a list: it is not to be found again", keeping.keeps)
+        assertNull(keeping.take())
+        assertEquals(1, letGo)
+        keeping.spent("comprare il latte")
+        assertEquals("with nothing kept there is nothing to let go", 1, letGo)
     }
 }

@@ -116,15 +116,19 @@ internal fun gateOf(house: Housed): Gate = Gate(
     writes = house.notes != Notes.None && house.said != Said.Older && house.said != Said.Newer,
 )
 
-/** What the page says of the lists of the house: nothing, the lists, that its app does not allow them yet, or that it is from before them. */
-internal enum class NoteHouse { None, Lists, Shut, Update }
+/**
+ * What the page says of the lists of the house: nothing, the lists, that its app does not allow them yet, that it is from before them,
+ * or that it does not let myGlass in at all yet, or is not ready ([Closed]): there the lists come after the house, whose own line
+ * says what to do, and a chosen one is said to wait for it.
+ */
+internal enum class NoteHouse { None, Lists, Shut, Update, Closed }
 
 /**
  * The same, by the [line] of the house, what its source said of [notes], and the [lists] it gave last: only while the house is on, as
  * a list is for the same app that has the house. Before the source has said anything of notes there may be lists, which are asked.
  */
 internal fun noteHouse(line: HouseLine, notes: Notes?, lists: Lists?): NoteHouse = when (line) {
-    HouseLine.Shut -> NoteHouse.Shut
+    HouseLine.Shut -> NoteHouse.Closed
     HouseLine.On -> when (notes) {
         Notes.None -> NoteHouse.Update
         Notes.Off -> NoteHouse.Shut
@@ -183,6 +187,9 @@ internal enum class NotesSays {
     /** That the house is to be updated to write in that list. */
     ListUpdate,
 
+    /** That the house does not let myGlass in yet, or is not ready, and its line on the page is where that changes. */
+    ListClosed,
+
     /** What the app of notes that is chosen receives. */
     App,
 
@@ -205,7 +212,7 @@ internal fun notesSays(place: Place?, house: NoteHouse, copied: Boolean): List<N
     val lists = when (house) {
         NoteHouse.Shut -> NotesSays.Shut
         NoteHouse.Update -> NotesSays.Update
-        NoteHouse.None, NoteHouse.Lists -> null
+        NoteHouse.None, NoteHouse.Lists, NoteHouse.Closed -> null
     }
     return listOfNotNull(
         NotesSays.Copied.takeIf { copied },
@@ -213,6 +220,7 @@ internal fun notesSays(place: Place?, house: NoteHouse, copied: Boolean): List<N
             is Place.Listed -> when (house) {
                 NoteHouse.Shut -> NotesSays.ListShut
                 NoteHouse.Update -> NotesSays.ListUpdate
+                NoteHouse.Closed -> NotesSays.ListClosed
                 NoteHouse.None, NoteHouse.Lists -> NotesSays.List
             }
             is Place.App -> NotesSays.App
@@ -401,13 +409,24 @@ internal class NoteDoor(
         }.sortedBy { it.label.lowercase() }
     }
 
+    /**
+     * What [inNotes] found last, and for which packages: the list of F-Droid is in the APK, and is the same as long as myGlass runs. So
+     * the search that opens reads its 251 KB again only where another app takes a text.
+     */
+    @Volatile
+    private var inNotesLast: Pair<Set<String>, Set<String>>? = null
+
     /** Which of these packages F-Droid has among its apps of notes. Without its list there are none, and only those that make a note are left. */
-    private fun inNotes(packages: Set<String>): Set<String> = try {
-        val note = wordsOf(NOTES)
-        context.assets.open("fdroid.tsv").bufferedReader().useLines { lines -> readListed(lines, italian = false, android = Int.MAX_VALUE) { it in packages } }
-            .filter { listed -> listed.it.kinds.any { kind -> kind.names.first().words == note } }.mapTo(HashSet()) { it.it.id }
-    } catch (e: IOException) {
-        Log.w("myGlass", "The list of the apps to download can't be read: ${e.javaClass.simpleName}")
-        emptySet()
+    private fun inNotes(packages: Set<String>): Set<String> {
+        inNotesLast?.let { (asked, found) -> if (asked == packages) return found }
+        return try {
+            val note = wordsOf(NOTES)
+            context.assets.open("fdroid.tsv").bufferedReader().useLines { lines -> readListed(lines, italian = false, android = Int.MAX_VALUE) { it in packages } }
+                .filter { listed -> listed.it.kinds.any { kind -> kind.names.first().words == note } }.mapTo(HashSet()) { it.it.id }
+                .also { inNotesLast = packages to it }
+        } catch (e: IOException) {
+            Log.w("myGlass", "The list of the apps to download can't be read: ${e.javaClass.simpleName}")
+            emptySet()
+        }
     }
 }

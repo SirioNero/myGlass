@@ -182,7 +182,7 @@ class Theme private constructor(
 
     /**
      * The colour of what is over, among the events that are found: the one that the file of the theme says ([GlassTheme.past]), or
-     * an orange, read by 4.5 to 1 on a capsule of itself over the card that Go opens, which has the ground that is [marked] over what
+     * an orange, read by 4.6 to 1 on a capsule of itself over the card that Go opens, which has the ground that is [marked] over what
      * is found (ui/PastTint.kt).
      */
     val past = Color(pastOf(look.past?.let(::hexToArgb), laidOver(ink.toArgb(), marked.alpha, foundOn.toArgb())))

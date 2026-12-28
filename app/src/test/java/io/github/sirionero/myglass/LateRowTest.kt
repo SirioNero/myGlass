@@ -97,6 +97,25 @@ class LateRowTest {
     }
 
     @Test
+    fun `a row that has done what it does counts no touch for half a second, as one that came then, and the others are as they were`() {
+        val pane = rows("contact Giulia", "plan", "web")
+        assertTrue(pane.counts("plan", 3_000))
+        pane.ran("plan", 3_000)
+        assertFalse("the second of two quick touches does not open a second page of the same event", pane.counts("plan", 3_150))
+        assertFalse(pane.counts("plan", 3_499))
+        assertTrue(pane.counts("plan", 3_500))
+        assertTrue("the rows around it have not moved", pane.counts("contact Giulia", 3_150))
+        assertTrue(pane.counts("web", 3_150))
+        // Said again where they are, the rows keep their times, that one too.
+        pane.are(listOf("contact Giulia", "plan", "web"), 3_200)
+        assertFalse(pane.counts("plan", 3_300))
+        assertTrue(pane.counts("plan", 3_500))
+        // One that is not among them is not made one.
+        pane.ran("file", 3_600)
+        assertFalse(pane.counts("file", 9_000))
+    }
+
+    @Test
     fun `the songs of a music app move down what is under its row, and nothing over it, and as they go they move it up`() {
         val files = Section(Group.Files, listOf("file"))
         val notices = Section(Group.Notices, listOf("notice 1", "notice 2", "notice 3"))

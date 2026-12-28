@@ -51,6 +51,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
@@ -97,19 +98,27 @@ fun RecentSearches(
     // As on the pane of the results: who scrolls them is looking, and the keyboard makes room.
     KeyboardLeaves(list.interactionSource)
     var more by remember { mutableStateOf(false) }
-    // Those that are too old when the search opens are not there: their age is counted then, and not at each frame.
+    // Those that are too old when the search opens are not there: their age is counted while it is closed, away from the screen, and
+    // not as it opens, while the spring moves it (vetro.md), nor at each frame. When it closes, and each time the Home is back on the
+    // screen: who opens it a week later finds none that are too old by then.
     var at by remember { mutableStateOf(recents.now()) }
+    val recount = {
+        at = recents.now()
+        search.cleanRecents()
+    }
     LaunchedEffect(searching) {
         snapshotFlow(open).collect { now ->
-            if (now) {
-                at = recents.now()
-                recents.clean(search.choices.now.value.recent)
-            } else {
+            if (!now) {
                 more = false
                 // Only asked for: nobody's finger is on it, but it costs nothing.
                 list.requestScrollToItem(0)
+                recount()
             }
         }
+    }
+    LifecycleStartEffect(searching) {
+        if (!open()) recount()
+        onStopOrDispose { }
     }
     val shown = remember(all, chosen.recent, at) { all.fresh(at, chosen.recent) }
     val rows: (LazyListScope.() -> Unit)? = if (shown.isEmpty()) {
@@ -274,21 +283,20 @@ private fun InCalendar(colour: Int?, bare: Boolean) {
 private object Unread
 
 /**
- * Somebody of the address book, by the [key] that was kept, "id lookup": their face, or their letters on their colour. Where the
- * contacts can't be read, or are not looked in, their colour with the sign of a person; one that is not there any more, the sign of
- * the search.
+ * Somebody of the address book, by the [key] that was kept, the number of the contact: their face, or their letters on their colour.
+ * Where the contacts can't be read, or are not looked in, a colour of that number with the sign of a person; one that is not there any
+ * more, the sign of the search.
  */
 @Composable
 private fun Somebody(searching: Searching, key: String, bare: Boolean) {
     val people = searching.search.people
     val id = key.substringBefore(' ').toLongOrNull()
-    val lookup = key.substringAfter(' ', "")
     val reads = id != null && Group.People in searching.sources.on && people.allowed
     val found by produceState<Any?>(Unread, id, reads) { value = if (reads) people.all.now().people.firstOrNull { it.it.id == id }?.it else Unread }
     when (val person = found) {
         is Person -> ContactFace(people, person)
         null -> Lost(bare)
-        else -> TintedInitials("", lookup, Mark.Person)
+        else -> TintedInitials("", id.toString(), Mark.Person)
     }
 }
 

@@ -143,6 +143,9 @@ internal fun eventsPieces(rows: List<Found>, few: Int, all: Boolean, open: Boole
 /** How many of those over a row shows after one more touch on the word that shows more: all of them, if not too many at a time. */
 internal fun morePast(past: Int): Int = past.coerceAtLeast(PAST_FEW) + PAST_MORE
 
+/** The row of those over as a search alone left it, open with so many of them shown: what comes back with the search (Left). */
+internal data class Fold(val shown: Int)
+
 /** Each thing under the title of the events, by a key of its own, from the top: see [arrivals]. A row by its own [key]. */
 internal fun List<EventsPiece>.arrivals(key: (Found) -> Any): List<Any> = map { piece ->
     when (piece) {

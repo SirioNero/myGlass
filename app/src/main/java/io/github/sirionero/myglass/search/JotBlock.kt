@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass.search
 
+import android.content.ActivityNotFoundException
 import android.os.Process
 import android.os.SystemClock
 import androidx.compose.animation.Crossfade
@@ -59,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
+import io.github.sirionero.myglass.apps.sayNotOpened
 import io.github.sirionero.myglass.ui.ButtonHeight
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Motion
@@ -126,16 +128,22 @@ internal fun JotRowView(searching: Searching, kept: Jotting, calm: Calm, apps: L
  * Toward an app of notes: it opens with the text, and the search closes, as after any result that opens an app. Until it has, the row
  * stays where it was and says the same: the second of two quick touches would open the app once more with the same words, and some
  * apps make a second note of them. So only the first touch opens it, from a finger or from who has the screen read ([Jotting.opens]).
+ * One that has gone from the phone meanwhile, or come back signed otherwise, is not opened, and a notice says so, as for the other rows.
  */
 @Composable
 private fun AppJot(searching: Searching, kept: Jotting, app: NotesApp, calm: Calm, apps: List<AppEntry>) {
     val theme = LocalTheme.current
+    val context = LocalContext.current
     val text = kept.text
     val knock = rememberKnock(calm, "$text\n${app.app}")
     val title = stringResource(R.string.jot_write_in, text.short(), app.label)
     val detail = stringResource(R.string.jot_opens_app, app.label)
     JotBox(knock, opens = true, does = stringResource(R.string.jot_write), said = "$title. $detail", run = {
-        searching.search.notes.open(app, text)?.takeIf { kept.opens() }?.let(searching::start)
+        val note = searching.search.notes.open(app, text)
+        when {
+            note == null -> context.sayNotOpened(ActivityNotFoundException())
+            kept.opens() -> searching.start(note)
+        }
     }) {
         NotesAppMark(app, apps)
         Column(Modifier.weight(1f).clearAndSetSemantics { }, Arrangement.spacedBy(1.dp)) {
@@ -178,13 +186,11 @@ private fun ListJot(searching: Searching, kept: Jotting, row: JotRow, to: Place.
             kept.least = with(density) { kept.high.toDp() }
         }
         when (val does = row.touch(before)) {
-            is JotDoes.Note -> {
-                notes.note(to, does.text) { answer ->
-                    row.noted(answer)
-                    kept.state = row.state
-                }
-                // A note reaches somewhere, and is never among the recent searches.
-                searching.reached(null)
+            is JotDoes.Note -> notes.note(to, does.text) { answer ->
+                row.noted(answer)
+                kept.state = row.state
+                // A note that went reaches somewhere, and is never among the recent searches; one that failed has reached nothing.
+                if (row.state.wrote) searching.wrote(does.text)
             }
             // There the person allows it, or connects again: back from there the words are still in the field.
             JotDoes.OpenSource -> search.keeper.app()?.let { app -> runCatching { context.startActivity(app) }.onSuccess { searching.sources.leaving() } }
@@ -262,6 +268,7 @@ private fun ListJot(searching: Searching, kept: Jotting, row: JotRow, to: Place.
                 kept.high = size.height
                 if (kept.touched) with(density) { size.height.toDp() }.let { if (it > kept.least) kept.least = it }
             },
+        spoken = kept.touched,
         run = { run() },
     ) {
         Crossfade(look.mark, Modifier.clearAndSetSemantics { }, tween(Motion.STAND), label = "jot mark") { mark ->
@@ -317,7 +324,8 @@ private fun ListJot(searching: Searching, kept: Jotting, row: JotRow, to: Place.
 /**
  * The row: a touch on it counts only by the rules of [knock], as on the row that asks the web, since what it does can't be taken back.
  * Only where it [opens] something is it a button, and what it does is [does]. To who has the screen read it is one thing, [said],
- * read again whenever that changes; Annulla, in it, is a button of its own.
+ * read again whenever that changes once it is [spoken]: after a touch, as the rows of the house, and not at each letter that is typed.
+ * Annulla, in it, is a button of its own.
  */
 @Composable
 private fun JotBox(
@@ -326,6 +334,7 @@ private fun JotBox(
     does: String?,
     said: String,
     modifier: Modifier = Modifier,
+    spoken: Boolean = false,
     run: () -> Unit,
     content: @Composable RowScope.() -> Unit,
 ) {
@@ -341,7 +350,7 @@ private fun JotBox(
             .background(if (held && opens) theme.ink.copy(alpha = 0.14f) else Color.Transparent, RoundedCornerShape(ROUND - EDGE))
             .semantics(mergeDescendants = true) {
                 contentDescription = said
-                liveRegion = LiveRegionMode.Polite
+                if (spoken) liveRegion = LiveRegionMode.Polite
             }
             .then(
                 if (!opens) {

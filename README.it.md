@@ -47,7 +47,7 @@ un elenco di casa.
 | `3,5 km in miglia` | 3,5 km = 2,1748 mi |
 | `15% di 80` | 12 |
 | `cuffie` | La pagina Bluetooth delle impostazioni di Android |
-| il titolo di una canzone | La canzone tra i tuoi file, e una riga per ogni tua app di musica: Spotify si apre sui suoi risultati, altre rispondono lì |
+| il titolo di una canzone | La canzone tra i tuoi file, e una riga per ogni app di musica che accendi: Spotify si apre sui suoi risultati, altre rispondono lì |
 | un'app che non hai | App da scaricare, dall'elenco di F-Droid che myGlass ha dentro di sé |
 | qualunque cosa, poi un tocco | I primi risultati di Wikipedia: *Mostra risultati dal web* |
 
@@ -64,7 +64,7 @@ scaricare non chiede niente a F-Droid.
 
 ## La casa, dalla ricerca
 
-Con [Plancia](https://github.com/SirioNero/Home-Assistant-on-Gearslip) sul telefono, accesa la casa nelle due app, la ricerca conosce il tuo
+Con [Plancia](https://github.com/SirioNero/Plancia) sul telefono, accesa la casa nelle due app, la ricerca conosce il tuo
 Home Assistant.
 
 <p align="center">
@@ -87,9 +87,10 @@ Home Assistant.
   permetti in Plancia. *Annulla* la toglie.
 - **Solo allora Plancia riceve quello che scrivi**, col tuo tocco su quell'elenco. myGlass non conosce né l'indirizzo né
   il token di casa: con Home Assistant parla Plancia. In myGlass le cose di casa restano in memoria, al più dieci minuti
-  dopo l'ultima ricerca, mai su disco, e la casa non chiede permessi ad Android.
+  dopo l'ultima ricerca; su disco solo l'id e il nome dell'elenco che scegli per le note, fuori dai backup. E la casa
+  non chiede permessi ad Android.
 
-Stanze e persone vogliono Plancia 0.1.46 o successiva; le note, la versione che viene dopo.
+Stanze e persone vogliono Plancia 0.1.46 o successiva; le note, la 0.1.65 o successiva.
 
 ## L'aspetto
 
@@ -154,11 +155,12 @@ nuove dovrai cercarle tu.
 myGlass usa la rete per una cosa sola: quando tocchi “Mostra risultati dal web”, manda quello che hai scritto a
 Wikipedia e mostra i suoi primi risultati. *Cerca sul web* passa le parole al browser, che cerca col suo motore di
 ricerca o con quello che scrivi nelle impostazioni della ricerca: myGlass non ne ha uno suo. Allo stesso modo un tocco
-su *Cerca “…” in* un'app di musica o di video passa le parole a quell'app, che può mandarle ai suoi servizi. Con
-Plancia, i comandi per la casa e le note che scrivi nei suoi elenchi vanno a Plancia, che li manda al tuo Home
-Assistant; il resto di quello che scrivi resta qui. Un impegno nuovo passa all'app calendario, e una nota all'app di
-note, quando tocchi la loro riga. La freccia di una persona o di un impegno passa quel luogo all'app delle mappe.
-Nient'altro esce dal telefono.
+su *Cerca “…” in* un'app di musica, di video o un negozio di app passa le parole a quell'app, che può mandarle ai
+suoi servizi; a un negozio che non le prende le lascia copiate, da incollare lì. Con myCar, un tocco su *Cerca “…” in*
+un suo servizio passa le parole a myCar, che le cerca nella pagina web di quel servizio. Con Plancia, i comandi per la
+casa e le note che scrivi nei suoi elenchi vanno a Plancia, che li manda al tuo Home Assistant; il resto di quello che
+scrivi resta qui. Un impegno nuovo passa all'app calendario, e una nota all'app di note, quando tocchi la loro riga. La
+freccia di una persona o di un impegno passa quel luogo all'app delle mappe. Nient'altro esce dal telefono.
 
 Cinque permessi restano spenti finché non accendi tu quello che li vuole:
 

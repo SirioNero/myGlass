@@ -143,7 +143,7 @@ sealed interface Found {
      * the same app, as a data class would be: what an app is stays inside the search.
      */
     class Listen internal constructor(val typed: String, internal val app: PlayerApp) : Found {
-        override val id get() = "listen ${app.app}"
+        override val id get() = "listen ${app.key}"
 
         override fun equals(other: Any?) = other is Listen && other.typed == typed && other.app == app
 

@@ -2073,6 +2073,9 @@ private val CLOSING = setOf(",", ".", ";", ":", "!", "?", ")", "]", "}", "…", 
 private val OPENING = setOf("(", "[", "{", "«", "“", "¿", "¡")
 private val BRACKETS = mapOf("(" to ")", "[" to "]", "{" to "}", "«" to "»", "“" to "”")
 
+/** The words that a dot shortens, which keep it at the end of a title: «visita dal dott.». */
+private val SHORTENED = setOf("dott", "dr", "prof", "sig", "sigg", "ing", "avv", "arch", "geom", "rag", "ecc", "etc", "mr", "mrs", "ms", "st", "jr", "sr", "vs")
+
 /**
  * What is left of [text] once what says when ([taken]) is taken away: each piece as it was typed, with one space between where
  * something was taken; the signs that were only there to keep the words apart at the two ends go, and so do brackets left empty. Null
@@ -2103,11 +2106,22 @@ private fun title(text: String, t: List<Token>, taken: BooleanArray): String? {
         cut += gap
         gap = false
     }
-    // The separators at the two ends go.
+    // The full stop that ends a sentence, as a voice writes it: not one of the dots of «...», nor that of a word shortened, «dott.», or
+    // of an initial, «Marco B.», «S.p.A.».
+    fun stop(i: Int): Boolean {
+        if (t[i].plain != ".") return false
+        val before = t.getOrNull(i - 1)?.takeIf { !t[i].spaced } ?: return true
+        return when (before.kind) {
+            Shape.Sign -> before.plain != "." && before.plain != "…"
+            Shape.Word -> taken[i - 1] || (before.plain !in SHORTENED && before.plain.length > 1)
+            Shape.Number -> true
+        }
+    }
+    // The separators at the two ends go, and at the end that full stop.
     var first = 0
     while (first < kept.size && separator(kept[first])) first++
     var last = kept.lastIndex
-    while (last >= first && separator(kept[last])) last--
+    while (last >= first && (separator(kept[last]) || stop(kept[last]))) last--
     if (first > last) return null
     val worthy = (first..last).any {
         val k = t[kept[it]]

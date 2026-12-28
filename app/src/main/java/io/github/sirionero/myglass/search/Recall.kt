@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass.search
 
+import io.github.sirionero.myglass.apps.asksForSpace
 import kotlinx.serialization.Serializable
 import java.text.Normalizer
 import java.util.Locale
@@ -37,11 +38,20 @@ internal data class Scrolled(val key: Any, val offset: Int)
 /**
  * A search alone that closed without any row reaching anything: its [words], the groups whose other rows had been asked for
  * ([opened]), where its list was ([at]), and when it closed ([closed]), on the clock that counts the time since the phone started,
- * sleep too: a change of the hour, or of the date, moves nothing of it. Nothing of what was found: that is looked for again from the
- * words, so a private space locked meanwhile, an app taken away, a message deleted or a notification gone do not come back by
- * themselves.
+ * sleep too: a change of the hour, or of the date, moves nothing of it. And what else was open: the row of the events over ([past]),
+ * and the music apps that had all their songs shown ([songs]), as where the list was is in those; and when the words were written, on
+ * the wall clock ([written]), which a new event is read from. Nothing of what was found: that is looked for again from the words, so a
+ * private space locked meanwhile, an app taken away, a message deleted or a notification gone do not come back by themselves.
  */
-internal class Left(val words: String, val opened: Set<Group>, val at: Scrolled?, val closed: Long)
+internal class Left(
+    val words: String,
+    val opened: Set<Group>,
+    val at: Scrolled?,
+    val closed: Long,
+    val past: Fold? = null,
+    val songs: Set<String> = emptySet(),
+    val written: Long? = null,
+)
 
 /**
  * Whether it is to be found again [now], on the same clock, when the search is kept so many [minutes]: from the moment it was closed,
@@ -53,8 +63,28 @@ internal fun Left.alive(now: Long, minutes: Int): Boolean = minutes > 0 && words
  * What closing the search alone leaves [now]: what was [written], unless it reached something with those very words ([spent]), and
  * nothing for nothing written.
  */
-internal fun leftOf(written: String, spent: String?, opened: Set<Group>, at: Scrolled?, now: Long): Left? =
-    if (written.isBlank() || written == spent) null else Left(written, opened, at, now)
+internal fun leftOf(
+    written: String,
+    spent: String?,
+    opened: Set<Group>,
+    at: Scrolled?,
+    now: Long,
+    past: Fold? = null,
+    songs: Set<String> = emptySet(),
+    writtenAt: Long? = null,
+): Left? = if (written.isBlank() || written == spent) null else Left(written, opened, at, now, past, songs, writtenAt)
+
+/**
+ * What a search alone that is back ([left]) had open besides its groups, for its own words and only until they change: other words
+ * close what was open for those, and coming back to them does not open it again.
+ */
+internal class Opened(private var left: Left?) {
+    /** What it had open, while what is typed is still its [words]. */
+    fun of(words: String): Left? = left?.takeIf { it.words.trim() == words.trim() }.also { if (it == null) left = null }
+
+    /** When these [words] were written: as the search that is back had them, while they are its own; else [now]. */
+    fun writtenAt(words: String, now: Long): Long = of(words)?.written ?: now
+}
 
 /**
  * A moment, as two clocks have it: the [wall] one, in milliseconds since 1970 everywhere in the world, which a change of the hour does
@@ -78,7 +108,10 @@ internal fun Moment.age(now: Moment): Long =
 @Serializable
 data class Reached(val kind: String, val key: String = "", val colour: Int? = null) {
     companion object {
-        /** Somebody of the address book, by "id lookup". */
+        /**
+         * Somebody of the address book, by the number of the contact alone: never its lookup key, which for a contact of no account
+         * Android makes of the letters of the name ([plain]).
+         */
         const val PERSON = "person"
         const val EVENT = "event"
 
@@ -174,6 +207,17 @@ internal fun List<Searched>.without(words: String): List<Searched> {
 }
 
 /**
+ * Those that a file has, as they are kept now: of somebody only the number of the contact ([Reached.PERSON]). Where its lookup key was
+ * kept beside it, that goes as the file is read, and from the file with the writing that follows: for a contact of no account, as most
+ * are on GrapheneOS, Android makes that key of the letters of the whole name (ContactLookupKey, in AOSP), and the name could be read
+ * back from it, without capitals and accents.
+ */
+internal fun List<Searched>.plain(): List<Searched> = map { one ->
+    val key = one.reached.key
+    if (one.reached.kind == Reached.PERSON && ' ' in key) one.copy(reached = one.reached.copy(key = key.substringBefore(' '))) else one
+}
+
+/**
  * What a row reaches, for the recent searches; null for what is never one of them. Not an app of the row of the apps, which is among
  * those opened more already; nothing of the private space, which is not told even there; nor what somebody wrote, a conversation, a
  * text message or a notification, whose words were typed to find what people say; nor a note, a new event, a sum or a number to call,
@@ -181,11 +225,11 @@ internal fun List<Searched>.without(words: String): List<Searched> {
  */
 internal val Found.reached: Reached?
     get() = when (this) {
-        is Found.Human -> Reached(Reached.PERSON, "${person.id} ${person.key}")
+        is Found.Human -> Reached(Reached.PERSON, "${person.id}")
         is Found.Event -> Reached(Reached.EVENT, colour = event.colour)
         is Found.OfHouse -> Reached(Reached.HOUSE, thing.kind.code)
         is Found.Board -> Reached(Reached.ROOM)
-        is Found.Somebody -> contact?.let { Reached(Reached.PERSON, "${it.id} ${it.key}") } ?: Reached(Reached.HOUSE, thing.kind.code)
+        is Found.Somebody -> contact?.let { Reached(Reached.PERSON, "${it.id}") } ?: Reached(Reached.HOUSE, thing.kind.code)
         is Found.Tune -> Reached(Reached.SONG)
         is Found.Document -> Reached(Reached.FILE, file.mark.name)
         is Found.Page -> Reached(Reached.PAGE, page.name)
@@ -197,3 +241,17 @@ internal val Found.reached: Reached?
         is Found.App, is Found.Sum, is Found.Call, is Found.Chat, is Found.Text, is Found.Notice, is Found.Plan, is Found.Jot, Found.Space,
         is Found.Free, is Found.NoCalendar, is Found.FromWeb, is Found.Again -> null
     }
+
+/**
+ * The words that are spent as the search alone goes, as those that reached something ([spent], for [leftOf]): and so is what was
+ * [written] when it is the whole name of the private space, as one of its names that find it says it ([space]), touched or not.
+ * Whoever opened the search after that would read it, with the row that opens a space that is hidden while it is locked.
+ */
+internal fun spentOn(written: String, spent: String?, space: Collection<String>): String? = if (asksForSpace(written, space)) written else spent
+
+/**
+ * What the [typed] words that [reached] something are among the recent searches: nothing where they are the whole name of the
+ * private space, as one of its names that find it says it ([space]), whatever row they reached, as with [spentOn]. Whoever opened the
+ * search after that would read them there, and a touch would bring the row that opens a space that is hidden while it is locked.
+ */
+internal fun recentOn(typed: String, reached: Reached?, space: Collection<String>): Reached? = reached.takeUnless { asksForSpace(typed, space) }

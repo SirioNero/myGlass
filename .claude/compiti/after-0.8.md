@@ -186,7 +186,6 @@ Prima i più in vista.
 
 ## Da decidere
 
-- Licenze e Misure, pagine di Aspetto, fanno dimenticare la metà scelta («Di giorno» o «Di notte»): oggi la dimenticano.
 - Signal e Molly tra le app di musica (hanno un servizio per i vocali): oggi ci sono.
 - Per «domani» con gli impegni spenti, «Cerca anche negli impegni» sotto il web: oggi viene per ultima.
 - La proposta della musica più in vista su un telefono appena installato: oggi al più due proposte, contatti e file prima.
@@ -195,9 +194,6 @@ Prima i più in vista.
 - La torcia: 20 dp scritti nel suo file, non `roundIn`: oggi 20 in ogni griglia, più tonda con 5 o 6 colonne.
 - La pillola «Apri … e cerca» di un'app che non sa cercare (150 dp: la riga va su due, e «cerca» si legge due volte): «Apri …»,
   con TalkBack che dice tutto, guardando app vere; oggi la frase intera.
-- Un'app di musica che rifiuta e non ha una sua pagina di ricerca (`MEDIA_SEARCH`) esce dalla riga «Cerca … in:» (`sendTo` in
-  `search/Results.kt`): se era la sola la riga se ne va e quello sotto sale, e per mezzo secondo non prende tocchi (`arrivals`).
-  Oggi è così, come scrive `ricerca.md`. Nessun controllo ci passa: l'amica ha sempre `.Searches`.
 - L'Agenda 4×1 senza permesso: oggi il segno e «Agenda»; forse la frase che dice cosa fare (`estetica`).
 - Il pallino da destra a sinistra: oggi resta in alto a destra, come il segno del profilo in basso a destra (`estetica`).
 - Un calendario c'è ma è vuoto, perché l'app li tiene per sé (Fossify Calendar dopo aver acceso la sincronizzazione, con «Calendario

@@ -37,3 +37,55 @@ private val SPACES = Regex("""\s+""")
  */
 internal fun resultsFor(address: String, words: String): String =
     address.replace(WORDS_AT, WebPlaces.encoded(words.replace('/', ' ').trim().replace(SPACES, " ")))
+
+/**
+ * Where the songs and the pages of results of each service of myCar may open, by the id of the service, as the pact of myCar and the
+ * search writes it: the hosts of its addresses, and nothing else. One with "*" for its last part is any country of that service, one
+ * or two short parts ("music.amazon.it", "music.amazon.co.uk"). A film site of myCar ("cinema:raiplay.it") opens at its own host,
+ * with or without "www." ([carHosts]). Data: a service more is a line here.
+ */
+internal val CAR_HOSTS: Map<String, List<String>> = mapOf(
+    "spotify" to listOf("open.spotify.com"),
+    "youtube-music" to listOf("music.youtube.com"),
+    "apple-music" to listOf("music.apple.com"),
+    "amazon-music" to listOf("music.amazon.*"),
+    "deezer" to listOf("www.deezer.com"),
+    "tidal" to listOf("listen.tidal.com", "tidal.com"),
+    "soundcloud" to listOf("soundcloud.com"),
+    "qobuz" to listOf("play.qobuz.com", "open.qobuz.com"),
+)
+
+/** What the id of a film site of myCar begins with: its host follows. */
+internal const val CINEMA = "cinema:"
+
+/** The hosts where what [service] gives may open: those of [CAR_HOSTS], or of a film site its own; none for one nobody knows. */
+internal fun carHosts(service: String): List<String> {
+    CAR_HOSTS[service]?.let { return it }
+    val host = service.removePrefix(CINEMA).takeIf { service.startsWith(CINEMA) && HOST.matches(it) && '.' in it } ?: return emptyList()
+    return listOf(host, "www.$host")
+}
+
+private val HOST = Regex("""[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+""")
+
+/** An address that may be opened: https, a host of letters, figures, dots and dashes, then a path of what can be written, or nothing. */
+private val LINK = Regex("""https://([A-Za-z0-9.-]{1,253})(/[\x21-\x7E&&[^\\]]*)?""")
+
+/** The country of a service that has many, at the end of its host: one or two short parts. */
+private val COUNTRY = Regex("""[a-z]{2,3}(\.[a-z]{2})?""")
+
+/** No address of a song is longer than this. */
+private const val LINK_LONGEST = 1_000
+
+/**
+ * The address that a song or a page of results of [service] opens, if it is one that may be opened: https, at one of the hosts of
+ * that service ([carHosts]), and with nothing that could make it another (a user, a port, a space, a backslash). Any other address is
+ * as none.
+ */
+internal fun carLink(address: String?, service: String): String? {
+    if (address == null || address.length > LINK_LONGEST) return null
+    val host = LINK.matchEntire(address)?.groupValues?.get(1)?.lowercase() ?: return null
+    val fits = carHosts(service).any { known ->
+        if (known.endsWith(".*")) host.startsWith(known.dropLast(1)) && COUNTRY.matches(host.removePrefix(known.dropLast(1))) else host == known
+    }
+    return address.takeIf { fits }
+}

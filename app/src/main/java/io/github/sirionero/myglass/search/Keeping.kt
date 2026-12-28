@@ -10,12 +10,14 @@ import kotlinx.coroutines.launch
  * The search alone that was closed without reaching anything ([Left]), to be found again for so many [minutes] after: one, and in the
  * memory only, on the [clock] that counts the time since the phone started. With it stays what the web and the music apps said for its
  * words, which is not asked again; and once it is not kept any more that is let go ([letGo]), unless the results show it. What the
- * phone found is not kept: it is looked for again.
+ * phone found is not kept: it is looked for again. What is still on its way when the results go is let go then ([pause]): nobody is
+ * there to wait for it.
  */
 internal class Keeping(
     private val scope: CoroutineScope,
     private val minutes: () -> Int,
     private val clock: () -> Long,
+    private val pause: () -> Unit = {},
     private val letGo: () -> Unit,
 ) {
     private var left: Left? = null
@@ -64,6 +66,15 @@ internal class Keeping(
         return alive
     }
 
+    /**
+     * A line of these [words] was written once their search was closed, as its answer comes late: the search reached somewhere, and is not
+     * to be found again. One kept for other words stays.
+     */
+    @Synchronized
+    fun spent(words: String) {
+        if (left?.words?.trim() == words.trim()) leave(null)
+    }
+
     /** It is not to be found again: "No" was chosen on the page of the search. */
     @Synchronized
     fun forget() = leave(null)
@@ -77,6 +88,7 @@ internal class Keeping(
     fun shows(on: Boolean) {
         shown += if (on) 1 else -1
         if (!on && left == null) letGoUnseen()
+        if (!on && left != null && shown <= 0) pause()
     }
 
     private fun letGoUnseen() {
@@ -84,8 +96,18 @@ internal class Keeping(
     }
 }
 
-/** What the results show, for when the search alone is left: the groups whose other rows were asked for ([opened]), and where their list is. */
-internal class Showing(val opened: Set<Group>, val at: Scrolled?)
+/**
+ * What the results show, for when the search alone is left: the groups whose other rows were asked for ([opened]), where their list is,
+ * the row of the events over if it is open ([past]), the music apps whose songs are all shown ([songs]), and when the words were
+ * written ([written]).
+ */
+internal class Showing(
+    val opened: Set<Group>,
+    val at: Scrolled?,
+    val past: Fold? = null,
+    val songs: Set<String> = emptySet(),
+    val written: Long? = null,
+)
 
 /** Where a [list] is now, by the key of its row at the top; null at the top itself, where it is anyway. */
 internal fun scrolledOf(list: LazyListState): Scrolled? {

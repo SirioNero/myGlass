@@ -118,9 +118,10 @@ internal enum class CarState { Ask, Ready, Off }
 
 /**
  * A service that myCar has on, by its [id], with its own [name], and whether it gives films ([video]) or songs; its icon is at
- * [icon], an address of the door, where there is one.
+ * [icon], an address of the door, where there is one. Whether it [answers] the search with what it finds, or only says the page of
+ * its results; and its [app] of the phone, by its package, where it has one.
  */
-internal data class CarService(val id: String, val name: String, val video: Boolean, val icon: String?)
+internal data class CarService(val id: String, val name: String, val video: Boolean, val icon: String?, val answers: Boolean = false, val app: String? = null)
 
 /** The state that the door says with [word]; null for one that this myGlass doesn't know, which says nothing. */
 internal fun carState(word: String?): CarState? = when (word) {
@@ -135,7 +136,7 @@ internal fun carState(word: String?): CarState? = when (word) {
  * them ("spotify", "cinema:youtube.com"). Its icon only at the address of that same door, the [door], for that same service: never
  * anything else that a door could point at.
  */
-internal fun carService(id: String?, name: String?, kind: String?, icon: String?, door: String): CarService? {
+internal fun carService(id: String?, name: String?, kind: String?, icon: String?, door: String, answers: Int = 0, app: String? = null): CarService? {
     if (id.isNullOrEmpty() || id.length > 100 || id.any { !(it in 'a'..'z' || it in '0'..'9' || it in "._:-") }) return null
     val shown = told(name, KIN_NAME) ?: return null
     val video = when (kind) {
@@ -144,8 +145,12 @@ internal fun carService(id: String?, name: String?, kind: String?, icon: String?
         else -> return null
     }
     val at = "content://$door/icon/"
-    return CarService(id, shown, video, icon?.takeIf { it == at + id || it == at + id.replace(":", "%3A") })
+    // Its app by a name that a package can have, and nothing else: one that is not, is none.
+    val own = app?.takeIf { it.length <= 200 && PACKAGE.matches(it) }
+    return CarService(id, shown, video, icon?.takeIf { it == at + id || it == at + id.replace(":", "%3A") }, answers == 1, own)
 }
+
+private val PACKAGE = Regex("""[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+""")
 
 /** What myCar can do for the search, with its [door] or without, and what that said to hello; none where it didn't answer. */
 internal fun carCan(door: Boolean, hello: CarHello?): Can? = when {

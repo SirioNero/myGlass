@@ -39,6 +39,9 @@
   (ActivityTaskManager). Con Android 15 e 17 ci mette solo `dat=geo:`, senza numeri, nomi né luogo (visto in `house-people` e
   `events`); con 13 e 14, che myGlass vuole ancora (minSdk 33), non è stato guardato: se lì scrive quello che segue `geo:`, ci
   sono il luogo, e di una persona i numeri e il nome (`placeWay` in `search/Days.kt`, `search/HousePeople.kt`).
+- Così la riga di un'app di musica che si apre sui suoi risultati: Spotify si apre con un tocco su `spotify:search:<parole>`, e
+  Android lo scrive nel suo log di sistema. Con Android 15 e 17 ci mette solo lo schema; con 13 e 14 non è stato guardato: se lì
+  scrive quello che segue, ci sono le parole cercate (`resultsFor` in `search/PlayerPages.kt`).
 - Sulla lastra le parti dei widget di serie entrano di 16 dp per lato (`Base.inset`). In 6×8 un widget largo una cella ha
   così 16,6 dp di contenuto, e Oggi lì è solo «23», di 15 dp. La correzione intera, sulla lastra 8 dp invece di 16 e le lettere
   di ogni parte ricalcolate, sposterebbe ogni widget, anche quelli fatti da chi lo usa: rimandata dopo la 0.8.0 (27 dicembre
@@ -46,3 +49,7 @@
 - Con le lettere grandi l'Agenda dice «Fino a venerdì 25» senza «Domani» di un impegno di più giorni interi che comincia domani.
 - Un risultato che arriva o va dietro «Mostra altri» fa perdere per mezzo secondo i tocchi su quello che viene dopo (letto).
 - Con Android 15, la prima volta dopo l'accensione, chi dà il PIN dello spazio privato dopo più di un minuto trova la Home.
+- Una ricerca tenuta («Tieni la ricerca») perde le risposte già arrivate dal web e dalle app di musica se intanto si cerca
+  qualcosa nell'elenco tirato su: le risposte stanno in memoria per un gruppo di parole solo (`MusicApps.keep`,
+  `WebAnswers.keep`), e riaperta la ricerca le righe le richiedono al tocco. Le parole, i gruppi aperti, la riga dei passati e
+  il punto restano (letto, non provato).

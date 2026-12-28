@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.LauncherApps
 import android.graphics.RenderNode
+import android.net.Uri
 import android.os.SystemClock
 import android.view.View
 import androidx.compose.runtime.Composable
@@ -27,6 +28,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.sirionero.myglass.apps.AppEntry
+import io.github.sirionero.myglass.apps.PrivateSpace
 import io.github.sirionero.myglass.apps.sayNotOpened
 import io.github.sirionero.myglass.home.activity
 import io.github.sirionero.myglass.myGlass
@@ -152,15 +154,31 @@ class Searching internal constructor(
     internal fun reached(what: Reached?) {
         val words = typed()
         spent = words
-        search.reached(words, what)
+        search.reached(words, recentOn(words, what, spaceNames()))
+    }
+
+    /**
+     * A line of these [words] went to a list of notes, or may have ([wrote]): the search has reached somewhere. The answer may come once
+     * the search is closed, or has other words in it: then only the search kept for these words is let go.
+     */
+    internal fun wrote(words: String) {
+        if (typed().trim() == words.trim()) reached(null) else search.keeping.spent(words)
     }
 
     /** The search alone goes, with [written] in its field: what it leaves to be found again, if anything ([leftOf]). */
     internal fun leave(written: String): Left? {
+        spent = spentOn(written, spent, spaceNames())
         val shown = results?.invoke()
-        val left = leftOf(written, spent, shown?.opened.orEmpty(), shown?.at, SystemClock.elapsedRealtime())
+        val left = leftOf(written, spent, shown?.opened.orEmpty(), shown?.at, SystemClock.elapsedRealtime(), shown?.past, shown?.songs.orEmpty(), shown?.written)
         spent = null
         return left
+    }
+
+    /** The names that find the private space, written whole, open or closed; none where there is no space. */
+    private fun spaceNames(): List<String> = when (val space = context.myGlass.apps.privateSpace.value) {
+        is PrivateSpace.Open -> space.names
+        is PrivateSpace.Closed -> space.names
+        PrivateSpace.None -> emptyList()
     }
 
     /** What touching a row does, or "Go" when it was not [touched]. */
@@ -204,8 +222,9 @@ class Searching internal constructor(
             is Found.Again -> write(found.searched.words)
         }
         running = null
-        // What is done here and not by a page of another app has reached something as soon as it is done.
-        if (found is Found.Sum || found is Found.App || found is Found.Action || found is Found.Chat || found is Found.Notice) reached(found.reached)
+        // What is done here and not by a page of another app has reached something as soon as it is done; and so has the private
+        // space asked of Android, whose words are then spent, and among the recent searches never (Found.reached).
+        if (found is Found.Sum || found is Found.App || found is Found.Action || found is Found.Chat || found is Found.Notice || found == Found.Space) reached(found.reached)
     }
 
     /**
@@ -224,6 +243,21 @@ class Searching internal constructor(
     /** Android itself shows what was copied. */
     private fun copy(text: String) {
         context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(null, text))
+    }
+
+    /**
+     * Opens an address that a service of myCar gave, a song or the page of its results: in the app of the service, where [app] is it
+     * and opens that address, or else as the phone opens it, in the browser as a rule. That is reaching [what].
+     */
+    internal fun startAt(page: String, app: PlayerApp, what: Reached?) {
+        val view = Intent(Intent.ACTION_VIEW, Uri.parse(page)).addCategory(Intent.CATEGORY_BROWSABLE)
+        val own = app.car?.app?.takeIf { it == app.app }
+        if (own != null && runCatching { context.startActivity(Intent(view).setPackage(own).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess) {
+            onGo.stop()
+            reached(what)
+            return
+        }
+        start(view, what)
     }
 
     /** Opens a page of another app, which is reaching something: [what], for the recent searches ([reached]). */

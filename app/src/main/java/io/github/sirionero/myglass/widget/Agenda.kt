@@ -15,8 +15,11 @@ import io.github.sirionero.myglass.events.dayWord
 import io.github.sirionero.myglass.events.first
 import io.github.sirionero.myglass.events.firstDay
 import io.github.sirionero.myglass.events.from
+import io.github.sirionero.myglass.events.fromTheLeft
 import io.github.sirionero.myglass.events.going
 import io.github.sirionero.myglass.events.hour
+import io.github.sirionero.myglass.events.hours
+import io.github.sirionero.myglass.events.lastDay
 import io.github.sirionero.myglass.events.nextChange
 import io.github.sirionero.myglass.events.pieces
 import io.github.sirionero.myglass.events.said
@@ -131,6 +134,21 @@ fun Event.inAgenda(now: Long, zone: ZoneId): Said {
 fun Words.agendaHours(said: Said, zone: ZoneId, withDay: Boolean = false): String = when (said) {
     is Said.Now -> first(untilHour.format(hour(said.end, zone)))
     else -> pieces(said, zone, withDay).joinToString(" · ")
+}
+
+/**
+ * And shorter, for where those have no room, as in the narrow widget, or with larger letters: the days by their short names, «Fino a
+ * mer 30» / "Until Wed 30", «Sab 26 – 6 gen», «Ven 25 · 18:00 – 18:30»; and one that goes on by its hours, as the others are written,
+ * «09:45 – 10:45», where it is all of today. Null where there is no shorter way of saying it, as for «12:30 – 13:00». TalkBack says
+ * them as [agendaSpoken] does, whole.
+ */
+fun Words.agendaShort(event: Event, said: Said, zone: ZoneId, withDay: Boolean = false): String? {
+    val short = when (said) {
+        // Of one that began on another day, or ends on another, its hours under today would say what isn't.
+        is Said.Now -> if (event.firstDay(zone) == event.lastDay(zone)) fromTheLeft(hours(event.begin, said.end, zone)) else null
+        else -> pieces(said, zone, withDay, short = true).joinToString(" · ")
+    }
+    return short?.takeIf { it != agendaHours(said, zone, withDay) }
 }
 
 /** And as it is read aloud, in the middle of a sentence: «dalle 12:30 alle 13:00», «fino alle 10:15», «tutto il giorno». */

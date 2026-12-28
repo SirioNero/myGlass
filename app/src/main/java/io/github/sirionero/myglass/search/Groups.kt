@@ -9,8 +9,12 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** What is found, by what it is: in this order on the screen. */
-enum class Group { Sums, Apps, Actions, Chats, Pages, People, Events, House, Music, Sms, Notices, Files, Listen, Watch, Downloads, Plan, Web, Stores, Jot, FromWeb }
+/**
+ * What is found, by what it is: in this order on the screen. A new event is over the events found: who writes a day and an hour wants
+ * to write it down, and what the calendar has already is right under its card. Under the events found, with the card of one, two rows,
+ * «Mostra altri» and the row of those over, it ended down by the keyboard.
+ */
+enum class Group { Sums, Apps, Actions, Chats, Pages, People, Plan, Events, House, Music, Sms, Notices, Files, Listen, Watch, Downloads, Web, Stores, Jot, FromWeb }
 
 /** The rows that look for the words inside the music and video apps that are on: made of the words alone, as the web, and found by none. */
 internal val INSIDE = setOf(Group.Listen, Group.Watch)
@@ -41,14 +45,14 @@ private const val FEW_MESSAGES = 2
  * of which the first came [together].
  * What the phone has comes before what could be installed: under something that it has found itself, an app or a page or a
  * file, there is one app to download, and there are three only where nothing like that is: the rows that look inside the music
- * and video apps have found nothing. A group that came in late, under them, doesn't count: with fewer rows here it would move,
+ * and video apps, and the card of a new event, have found nothing. A group that came in late, under them, doesn't count: with fewer rows here it would move,
  * maybe under a finger. Of the web there is the browser of the phone, and the others are for who asks for them; of the apps of
  * videos, one. Of the events, which are [coming] first, what is [over] never mixes with them: it is under a row of its own, and
  * where nothing is to come the last of it is the card, alone over that row (Past.kt). Under the title of a day, which has no such
  * row, what is over is there only where nothing is to come.
  */
 fun List<Group>.few(of: Group, together: Int = size, coming: Int = 0, over: Boolean = false): Int = when (of) {
-    Group.Downloads -> if (takeWhile { it != of }.any { it < of && it !in INSIDE }) 1 else FEW
+    Group.Downloads -> if (takeWhile { it != of }.any { it < of && it !in INSIDE && it != Group.Plan }) 1 else FEW
     Group.Web, Group.Watch -> 1
     in MESSAGES -> if (first() != of || take(together).any { it != of }) FEW_MESSAGES else FEW
     Group.Events -> if (coming > 0) minOf(coming, FEW) else if (over) 1 else FEW

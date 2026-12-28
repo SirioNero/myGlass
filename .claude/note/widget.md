@@ -197,7 +197,7 @@
   dove sta ogni cosa (`AgendaLayout`, in dp); `AgendaSource.kt` (`Agendas`) è il solo che chiede al calendario, con lo stesso
   `PhoneCalendar` della ricerca (`impegni.md`); `AgendaPart.kt` lo disegna e dice dove stanno i suoi segni.
   - **Di un impegno niente va nel log, su disco, in una copia né a un'altra app.** Si tiene in memoria quello che si mostra, al
-    più 24 (`AGENDA_MOST`), finché sulla Home c'è un widget che lo mostra, o uno che «Annulla» può rimettere (`letGo`, come la
+    più 60 (`AGENDA_MOST`), finché sulla Home c'è un widget che lo mostra, o uno che «Annulla» può rimettere (`letGo`, come la
     copertina di «In riproduzione»). Lo guardano `AgendaTest` nei sorgenti e `agenda-quiet` nella Preview.
   - **Si legge solo mentre qualcuno guarda `Agendas.now`**, cioè con la Home in vista, e lontano dal main thread: alla prima
     occhiata, quando il calendario cambia (quando è fermo da 2 s, il tempo che riparte a ogni cambio, ma al più ogni 10 s:
@@ -215,7 +215,15 @@
     «Dalle 22:00» se finisce un altro giorno, «Fino a venerdì 25» per uno di più giorni (`inAgenda`): le parole sono quelle della
     ricerca (`Words`), e per questo il giorno ha il suo numero anche dove il disegno non l'aveva. L'ora c'è intera o non c'è
     (`Pen.uncut`, come cosa fare senza permesso): coi caratteri al 200% la stretta scriveva «Fino alle 10:…» e «Fino a merc…», e
-    l'ora di fine spariva sotto i puntini (corsa 52253175379). TalkBack la dice comunque. Dare all'ora due righe, con meno impegni,
+    l'ora di fine spariva sotto i puntini (corsa 52253175379). Dove non ci sta intera si prova una forma corta (`agendaShort`), con
+    lo stesso Pen, le stesse lettere e la stessa base, e solo dove non ci sta nemmeno quella la riga resta vuota: giorni e mesi coi
+    nomi corti, «Fino a mer 30» / "Until Wed 30", «Sab 26 – 6 gen», «Ven 25 · 18:00 – 18:30» (`dayShort`, `pieces` con `short`), e
+    uno in corso che è tutto di oggi con le sue ore, come le altre righe, «09:45 – 10:45» (di uno cominciato o che finisce un altro
+    giorno no: sotto oggi direbbe quello che non è). Senza, nella stretta a caratteri normali «Fino a mercoledì 30» (145 dp, la
+    colonna ne ha 138) lasciava vuota la riga accanto al titolo, e nel 2×2 «Altri 4 oggi» sotto si leggeva come la sua ora (corsa
+    52290619428, il direttore artistico); al 200% «Fino a mer 30» non ci sta, e lì resta vuota. Dove la forma lunga ci sta non
+    cambia niente. Si misura come la prima, dal misuratore che tiene le misure fatte (`rememberTextMeasurer`), non a ogni
+    fotogramma. TalkBack dice sempre la forma intera (`agendaSpoken`). Dare all'ora due righe, con meno impegni,
     vorrebbe righe alte quanto il loro testo: misure che `AgendaLayout` non ha, e che dovrebbero avere uguali anche il dito
     (`Hands`) e TalkBack.
   - Quattro forme (`AgendaLayout.Form`): larga, da 243 dp (oggi a sinistra in una colonna di 100, col numero grande, gli impegni a

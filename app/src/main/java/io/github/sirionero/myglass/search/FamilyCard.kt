@@ -79,6 +79,7 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntSize
@@ -449,7 +450,7 @@ private fun CardContent(family: Family, kin: KinCard?, about: List<KinApp>, apps
         Say(title, Type.Section, theme.ink, Modifier.semantics { heading() }, align = TextAlign.Center)
         if (one != null) {
             Spacer(Modifier.height(6.dp))
-            Say(said(one), Type.Body, theme.soft, align = TextAlign.Center)
+            Say(said(one), Even.Body, theme.soft, align = TextAlign.Center)
             if (one.kin == Kin.Car && family.services.isNotEmpty()) {
                 Spacer(Modifier.height(16.dp))
                 FlowRow(
@@ -463,8 +464,15 @@ private fun CardContent(family: Family, kin: KinCard?, about: List<KinApp>, apps
             for (app in about) KinRow(app, apps)
         }
         Spacer(Modifier.height(16.dp))
-        val stays = if (one != null) stringResource(R.string.found_private_one, one.label) else stringResource(R.string.found_private_more)
-        Say(stays, Type.Small, theme.soft, align = TextAlign.Center)
+        // Before the yes, how myCar does it: it reads the web page of each service, which their rules don't provide for.
+        val car = about.firstOrNull { it.kin == Kin.Car }
+        val stays = when {
+            one != null && car != null -> stringResource(R.string.found_private_car, one.label)
+            one != null -> stringResource(R.string.found_private_one, one.label)
+            car != null -> stringResource(R.string.found_private_more_car, car.label)
+            else -> stringResource(R.string.found_private_more)
+        }
+        Say(stays, Even.Small, theme.soft, align = TextAlign.Center)
         Spacer(Modifier.height(20.dp))
         AddButton(done, add)
         Spacer(Modifier.height(4.dp))
@@ -473,6 +481,15 @@ private fun CardContent(family: Family, kin: KinCard?, about: List<KinApp>, apps
             Alignment.Center,
         ) { Say(stringResource(R.string.not_now), Type.Body.copy(fontWeight = FontWeight.Medium), theme.ink, lines = 1) }
     }
+}
+
+/**
+ * The letters of the lines in the middle of the card, which break so that their lines are as long as can be, as the title of "Now
+ * playing" does: where they broke as far as they could, a word or two were alone on the last one.
+ */
+private object Even {
+    val Body = Type.Body.copy(lineBreak = LineBreak.Heading)
+    val Small = Type.Small.copy(lineBreak = LineBreak.Heading)
 }
 
 /** "Found myCar", "Found myCar and Xonos", "Found myCar, Plancia and Xonos". */
@@ -527,6 +544,9 @@ private fun Sign(app: AppEntry?, label: String, size: androidx.compose.ui.unit.D
 private fun Service(family: Family, service: CarService) {
     val theme = LocalTheme.current
     val side = with(LocalDensity.current) { CHIP_ICON.roundToPx() }
+    // The letter is as large as the icon that comes in its place, which doesn't grow with the letters of the phone: at 200% one of
+    // 24 sp went down, and the tile cut it in half. The name beside it grows, and it is what TalkBack reads.
+    val letter = with(LocalDensity.current) { 12.dp.toSp() }
     val icon by produceState<ImageBitmap?>(null, service, side) { value = withContext(Dispatchers.IO) { family.icon(service, side)?.held(Keeps.Icons)?.asImageBitmap() } }
     Row(
         Modifier.height(CHIP_HIGH).clip(CircleShape).background(theme.hint).padding(start = 6.dp, end = 12.dp),
@@ -539,7 +559,7 @@ private fun Service(family: Family, service: CarService) {
             if (drawn != null) {
                 Canvas(Modifier.fillMaxSize()) { drawImage(drawn, dstSize = IntSize(size.width.toInt(), size.height.toInt()), filterQuality = FilterQuality.Medium) }
             } else {
-                Say(service.name.take(1).uppercase(), Type.Label, theme.ink, lines = 1)
+                Say(service.name.take(1).uppercase(), Type.Label.copy(fontSize = letter), theme.ink, lines = 1)
             }
         }
         Say(service.name, Type.Small.copy(fontWeight = FontWeight.Medium), theme.ink, lines = 1)
