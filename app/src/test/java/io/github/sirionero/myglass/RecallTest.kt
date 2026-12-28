@@ -5,6 +5,7 @@ import io.github.sirionero.myglass.events.Said
 import io.github.sirionero.myglass.search.Asks
 import io.github.sirionero.myglass.search.Choices
 import io.github.sirionero.myglass.search.Filed
+import io.github.sirionero.myglass.search.Fold
 import io.github.sirionero.myglass.search.Folder
 import io.github.sirionero.myglass.search.Found
 import io.github.sirionero.myglass.search.Group
@@ -13,6 +14,7 @@ import io.github.sirionero.myglass.search.KEEP_FIRST
 import io.github.sirionero.myglass.search.Left
 import io.github.sirionero.myglass.search.Listed
 import io.github.sirionero.myglass.search.Moment
+import io.github.sirionero.myglass.search.Opened
 import io.github.sirionero.myglass.search.Person
 import io.github.sirionero.myglass.search.PhonePage
 import io.github.sirionero.myglass.search.RECENT_DAYS
@@ -38,6 +40,7 @@ import io.github.sirionero.myglass.search.searchedOf
 import io.github.sirionero.myglass.search.sendable
 import io.github.sirionero.myglass.search.with
 import io.github.sirionero.myglass.search.without
+import io.github.sirionero.myglass.search.writtenIn
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -47,6 +50,10 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.util.Locale
 
 /** What the search remembers of itself: the search closed without reaching anything, and the recent searches (Recall.kt). */
 class RecallTest {
@@ -83,6 +90,35 @@ class RecallTest {
         assertNotNull("other words after that are kept", leftOf("dentista domani", spent = "dentista", opened = emptySet(), at = null, now = 7))
         assertNull(leftOf("", spent = null, opened = emptySet(), at = null, now = 7))
         assertNull(leftOf("   ", spent = null, opened = emptySet(), at = null, now = 7))
+    }
+
+    @Test
+    fun `what was open of the events over and of the songs goes with the words, and comes back only for them`() {
+        val left = leftOf("dentista", spent = null, opened = setOf(Group.Events), at = Scrolled(Group.Events, 300), now = 7, past = Fold(55), songs = setOf("a.player"))
+        assertEquals(Fold(55), left?.past)
+        assertEquals(setOf("a.player"), left?.songs)
+        assertNull("closed, the row of those over leaves nothing", leftOf("dentista", spent = null, opened = emptySet(), at = null, now = 7)?.past)
+        val opened = Opened(left)
+        assertSame(left, opened.of("dentista "))
+        assertSame("asked again for the same words, the same", left, opened.of("dentista"))
+        assertNull("other words close what was open", opened.of("dentist"))
+        assertNull("and coming back to them does not open it again", opened.of("dentista"))
+        assertNull(Opened(null).of("dentista"))
+    }
+
+    @Test
+    fun `a search found again has the moment its words were written, which a new event is read from`() {
+        val zone = ZoneId.of("Europe/Rome")
+        val typed = "dentista domani alle 15"
+        val monday = ZonedDateTime.of(2026, 12, 28, 23, 50, 0, 0, zone).toInstant().toEpochMilli()
+        val opened = Opened(leftOf(typed, spent = null, opened = emptySet(), at = null, now = 7, writtenAt = monday))
+        val afterMidnight = monday + 20 * minute
+        val at = opened.writtenAt(typed, afterMidnight)
+        assertEquals("written on Monday, it is read on Monday", monday, at)
+        assertEquals("domani is still Tuesday", LocalDate.of(2026, 12, 29), writtenIn(typed, at, zone, Locale.ITALY)?.first)
+        assertEquals("other words are written now", afterMidnight, opened.writtenAt("dentista domani alle 16", afterMidnight))
+        assertEquals("and so are those words again, once others were there", afterMidnight, opened.writtenAt(typed, afterMidnight))
+        assertEquals(afterMidnight, Opened(null).writtenAt(typed, afterMidnight))
     }
 
     @Test

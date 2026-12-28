@@ -155,10 +155,18 @@ class Searching internal constructor(
         search.reached(words, what)
     }
 
+    /**
+     * A line of these [words] went to a list of notes, or may have ([wrote]): the search has reached somewhere. The answer may come once
+     * the search is closed, or has other words in it: then only the search kept for these words is let go.
+     */
+    internal fun wrote(words: String) {
+        if (typed().trim() == words.trim()) reached(null) else search.keeping.spent(words)
+    }
+
     /** The search alone goes, with [written] in its field: what it leaves to be found again, if anything ([leftOf]). */
     internal fun leave(written: String): Left? {
         val shown = results?.invoke()
-        val left = leftOf(written, spent, shown?.opened.orEmpty(), shown?.at, SystemClock.elapsedRealtime())
+        val left = leftOf(written, spent, shown?.opened.orEmpty(), shown?.at, SystemClock.elapsedRealtime(), shown?.past, shown?.songs.orEmpty(), shown?.written)
         spent = null
         return left
     }

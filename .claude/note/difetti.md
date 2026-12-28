@@ -46,3 +46,7 @@
 - Con le lettere grandi l'Agenda dice «Fino a venerdì 25» senza «Domani» di un impegno di più giorni interi che comincia domani.
 - Un risultato che arriva o va dietro «Mostra altri» fa perdere per mezzo secondo i tocchi su quello che viene dopo (letto).
 - Con Android 15, la prima volta dopo l'accensione, chi dà il PIN dello spazio privato dopo più di un minuto trova la Home.
+- Una ricerca tenuta («Tieni la ricerca») perde le risposte già arrivate dal web e dalle app di musica se intanto si cerca
+  qualcosa nell'elenco tirato su: le risposte stanno in memoria per un gruppo di parole solo (`MusicApps.keep`,
+  `WebAnswers.keep`), e riaperta la ricerca le righe le richiedono al tocco. Le parole, i gruppi aperti, la riga dei passati e
+  il punto restano (letto, non provato).

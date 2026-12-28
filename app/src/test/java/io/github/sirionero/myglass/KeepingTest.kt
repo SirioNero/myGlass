@@ -104,4 +104,17 @@ class KeepingTest {
         keeping.leave(left("   "))
         assertFalse(keeping.keeps)
     }
+
+    @Test
+    fun `a line written once its search was closed lets that search go, and no other`() {
+        keeping.leave(left("comprare il latte"))
+        keeping.spent("comprare il pane")
+        assertTrue("written for other words, it is kept", keeping.keeps)
+        keeping.spent(" comprare il latte ")
+        assertFalse("its own words reached a list: it is not to be found again", keeping.keeps)
+        assertNull(keeping.take())
+        assertEquals(1, letGo)
+        keeping.spent("comprare il latte")
+        assertEquals("with nothing kept there is nothing to let go", 1, letGo)
+    }
 }

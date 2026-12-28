@@ -61,6 +61,12 @@ internal sealed interface Jotted {
     data class Kept(val why: Why) : Jotted
 }
 
+/**
+ * Whether the line went to the list, or may have: then the search has reached somewhere, as with a row that opens something, and is not
+ * kept once it is closed. One that sent nothing, and says why, has reached nothing: closed, the search is found again with its words.
+ */
+internal val Jotted.wrote: Boolean get() = this is Jotted.Written || this is Jotted.Maybe || this is Jotted.Kept
+
 /** What is so before any touch, and has the row say it in place of what it would: the first that holds. */
 internal enum class Before {
     /** What is typed is longer than the list takes. */

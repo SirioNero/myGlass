@@ -69,13 +69,19 @@
   sul web», uno store, un'app da scaricare, un risultato del web, una canzone suonata, un'app di musica che si apre sui suoi
   risultati o ▶, un impegno nuovo, una nota scritta, un conto copiato (`Searching.reached`; quello che passa da
   `Searching.start` quando Android l'ha aperto). Non ci arrivano «Mostra altri», «Mostra risultati dal web», un'app di musica
-  che risponde qui (chiede e resta), le proposte, la X. Il menu di un'app trovata, con le sue scorciatoie, non lo dice.
+  che risponde qui (chiede e resta), le proposte, la X. Il menu di un'app trovata, con le sue scorciatoie, non lo dice. Una nota
+  arriva quando la risposta dice che è scritta, o forse (`Jotted.wrote`): una che non è partita («Riprova tra poco», «L'elenco non
+  risponde», «Nessuna rete»…) non arriva a niente, e chiusa la ricerca la ritrova. La risposta può venire a ricerca chiusa: allora
+  lascia andare la ricerca tenuta per quelle parole, e nessun'altra (`Searching.wrote`, `Keeping.spent`).
   - Una ricerca sola chiusa senza arrivare a niente resta in memoria, un oggetto solo e mai su disco (`Left`, in
     `Search.keeping`), per il tempo di «Tieni la ricerca» (`Choices.keep`, di serie 5 minuti), contato da quando si è chiusa
     con l'orologio che va dall'accensione e nessuna mano sposta. Comunque si chiuda (Indietro, un tocco fuori, giù, il tasto
     Home, lo schermo spento): lo prende l'effetto di `home/Library.kt` che a ogni chiusura toglie le parole, prima che
-    `SearchResults` se ne vada. Tiene le parole, i gruppi aperti con «Mostra altri», il punto (la chiave della prima riga che
-    si vede e quanto è salita: `Scrolled`), e le risposte già arrivate dal web e dalle app di musica, che non si richiedono:
+    `SearchResults` se ne vada. Tiene le parole, i gruppi aperti con «Mostra altri», la riga degli impegni passati se è aperta e
+    quanti ne mostra (`Fold`), le app di musica che hanno tutte le canzoni sotto la riga, il punto (la chiave della prima riga che
+    si vede e quanto è salita: `Scrolled`, che dentro quelle cade giusto solo se sono come prima), e le risposte già arrivate dal
+    web e dalle app di musica, che non si richiedono. Quello che era aperto torna solo per le sue parole (`Opened`): una lettera lo
+    chiude, e tornare alle stesse parole non lo riapre. Le risposte:
     finché c'è `Search.rest` non le butta, e dopo le butta solo se nessun riquadro le mostra (`Keeping.shows`). Le righe delle
     fonti del telefono no: si rifanno dalle parole, coi dati che restano il loro minuto (`Shelf`), così uno spazio privato
     richiuso, un'app tolta, un messaggio cancellato o una notifica andata non tornano.

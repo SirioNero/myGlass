@@ -142,15 +142,22 @@ fun SearchResults(
     val jotTo by search.notes.writes.collectAsStateWithLifecycle()
     // Who opens a new event: when that changes, the card says the other one, or goes.
     val newEvents by search.newEvents.app.collectAsStateWithLifecycle()
-    val last = remember(typed, on, ready, stores, now, jotTo, newEvents) { search.last(typed, on, now, jots = jotTo != null) }
     // What the row of a note has come to, for these words toward that place: here, as the list forgets a row that scrolls out of sight.
     val jotted = remember(typed.trim(), jotTo) { Jotting(typed.trim(), jotTo, search.notes.recent, SystemClock::elapsedRealtime) }
     var tail by remember { mutableStateOf(Tail("", emptySet(), Answers(emptyList()), false)) }
     // A search alone that is back has the groups that were open, and its list where it was (Keeping).
     val restored = remember { searching.restored.also { searching.restored = null } }
     var all by remember { mutableStateOf(restored?.opened.orEmpty()) }
+    // And what else it had open, as long as its words are there.
+    val reopened = remember { Opened(restored) }
     // Whether the row of the events that are over is open: other words close it.
-    val past = remember(typed.trim()) { PastFold() }
+    val past = remember(typed.trim()) { PastFold(reopened.of(typed)?.past) }
+    // The apps whose songs are all shown under their rows, for these words: with others they are three again.
+    var unfolded by remember(typed.trim()) { mutableStateOf(reopened.of(typed)?.songs.orEmpty()) }
+    // When these words were written, which a new event is read from: «domani» stays the day it was, also in a search found again after
+    // midnight, and «tra due ore» does not move while the rows come.
+    val writtenAt = remember(typed) { reopened.writtenAt(typed, System.currentTimeMillis()) }
+    val last = remember(typed, on, ready, stores, now, jotTo, newEvents, writtenAt) { search.last(typed, on, now, jots = jotTo != null, at = writtenAt) }
     // The music apps that are on, those that refused, and what those that were asked said: all of it changes only with a touch.
     val players = search.players
     val musicApps by players.all.collectAsStateWithLifecycle()
@@ -206,9 +213,12 @@ fun SearchResults(
     // those that look inside the music apps, and play what one found.
     if (house || within.all.any { it.group == Group.FromWeb || it.group == Group.Jot || it.group in INSIDE }) Around(searching, sight)
 
+    val pastNow by rememberUpdatedState(past)
+    val songsNow by rememberUpdatedState(unfolded)
+    val writtenNow by rememberUpdatedState(writtenAt)
     DisposableEffect(searching, list) {
         list.requestScrollToItem(0)
-        searching.results = { Showing(all, scrolledOf(list)) }
+        searching.results = { Showing(all, scrolledOf(list), pastNow.fold, songsNow, writtenNow) }
         onDispose {
             searching.onGo.forget()
             searching.results = null
@@ -239,8 +249,6 @@ fun SearchResults(
     // What is under the title of the events, where those over are under a row of their own (Past.kt); null for the other groups.
     fun events(section: Section<Found>) =
         if (section.group == Group.Events && folds(section.rows)) eventsPieces(section.rows, few(section), section.group in all, past.open, past.shown) else null
-    // The apps whose songs are all shown under their rows, for these words: with others they are three again.
-    var unfolded by remember(typed.trim()) { mutableStateOf(emptySet<String>()) }
     val first = (pane.firstOrNull() as? Piece.Rows)?.section?.group
     val before = remember { Shown(typed, first) }
     SideEffect {

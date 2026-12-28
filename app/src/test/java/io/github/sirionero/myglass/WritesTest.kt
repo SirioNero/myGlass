@@ -98,6 +98,23 @@ class WritesTest {
         assertEquals(listOf("Plan[e] Web[w2] | ", "Plan[e] Web[w2] | Files[f]"), shown)
     }
 
+    @Test(timeout = 20_000)
+    fun `the card is over the events found, which stay right under it, and under who is found`() = runBlocking {
+        // «cena sabato» finds the suppers of the calendar, somebody, a message: the card that writes a new one is right over the suppers.
+        val last = listOf(section(Group.Plan, "e"), section(Group.Web, "w"))
+        val shown = ArrayList<String>()
+        gather(listOf({ section(Group.Sms, "s") }, { section(Group.Events, "cena") }, { section(Group.People, "p") }), last, patience = 150) { shown += it.said() }
+        assertEquals(listOf("People[p] Plan[e] Events[cena] Sms[s] Web[w] | "), shown)
+        // Where the events come late they go under all the rest, as every late row: the card does not move.
+        shown.clear()
+        val late = CompletableDeferred<Unit>()
+        gather(listOf({ late.await(); section(Group.Events, "cena") }), last, patience = 20) {
+            shown += it.said()
+            late.complete(Unit)
+        }
+        assertEquals(listOf("Plan[e] Web[w] | ", "Plan[e] Web[w] | Events[cena]"), shown)
+    }
+
     @Test
     fun `for the web, the stores and the results from the web nothing changes`() {
         // They are there with any words: what was before is what is now, whatever else was found, and so is what is offered under them.
