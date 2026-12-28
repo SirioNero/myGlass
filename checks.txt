@@ -1,0 +1,4 @@
+not seen  calendars-emulator: the calendar of the emulators, the only one: a touch on the card of each of five new events opens its page of a new event with its title, and two of more days with the clock west of UTC, and as Android writes one all day; pictures of each. com.android.calendar stops as it opens the page of a new event, as Android opens it for the card: its APK has not com.android.calendar.event.EditEventActivity, which its manifest says is that page (logcat -b crash)
+ok        calendars-etar: so does Etar. 7 pages of a new event, each with its title: see calendars-etar.txt
+ok        calendars-fossify: and so does Fossify Calendar. 7 pages of a new event, each with its title: see calendars-fossify.txt
+ok        apps-own: only to look: where an event saved in Fossify Calendar goes, and what myGlass says of it. 33 lines: see own.txt

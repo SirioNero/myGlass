@@ -1,0 +1,14 @@
+calendars-fossify-hour: Nuovo impegno: Dentista Brambilla, domani, martedì 29 dicembre, alle 15:00. Si apre in Calendario, già riempito
+  03:00 PM | 04:00 PM | 10 minutes before | Add another reminder | All-day | Back | Confirmed | December 29 (Tue) | Dentista Brambilla | Description | Event color | Local calendar | Location | New Event | No repetition | Offline (never synced) | Save
+calendars-fossify-hours: Nuovo impegno: Riunione, domani, martedì 29 dicembre, dalle 09:00 alle 11:00. Si apre in Calendario, già riempito
+  09:00 AM | 10 minutes before | 11:00 AM | Add another reminder | All-day | Back | Confirmed | December 29 (Tue) | Description | Event color | Local calendar | Location | New Event | No repetition | Offline (never synced) | Riunione | Save
+calendars-fossify-day: Nuovo impegno: Compleanno di Ottorino, domani, martedì 29 dicembre, tutto il giorno. Si apre in Calendario, già riempito
+  10 minutes before | Add another reminder | All-day | Back | Compleanno di Ottorino | Confirmed | December 29 (Tue) | Description | Event color | Local calendar | Location | New Event | No repetition | Offline (never synced) | Save
+calendars-fossify-days: Nuovo impegno: Ferie, giovedì 7 gennaio – domenica 10 gennaio. Si apre in Calendario, già riempito
+  10 minutes before | Add another reminder | All-day | Back | Confirmed | Description | Event color | Ferie | January 10 2027 (Sun) | January 7 2027 (Thu) | Local calendar | Location | New Event | No repetition | Offline (never synced) | Save
+calendars-fossify-weekly: Nuovo impegno: Palestra, ogni martedì, alle 18:00. Si apre in Calendario, già riempito
+  06:00 PM | 07:00 PM | 10 minutes before | Add another reminder | All-day | Back | Confirmed | December 29 (Tue) | Description | Event color | Local calendar | Location | New Event | No repetition | Offline (never synced) | Palestra | Save
+calendars-fossify-west-days: Nuovo impegno: Ferie, mercoledì 6 gennaio – sabato 9 gennaio. Si apre in Calendario, già riempito, with the clock of America/New_York
+  10 minutes before | Add another reminder | All-day | Back | Confirmed | Description | Event color | Ferie | January 6 2027 (Wed) | January 9 2027 (Sat) | Local calendar | Location | New Event | No repetition | Offline (never synced) | Save
+calendars-fossify-android-days: all day from 1799280000000 to 1799625600000, the midnights in UTC that Android writes, with the clock of Europe/Rome
+  10 minutes before | Add another reminder | All-day | Android | Back | Confirmed | Description | Event color | January 11 2027 (Mon) | January 7 2027 (Thu) | Local calendar | Location | New Event | No repetition | Offline (never synced) | Save
