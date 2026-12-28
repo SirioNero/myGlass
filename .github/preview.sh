@@ -1001,7 +1001,7 @@ web_engine() {
   ui tap Cerca > /dev/null; sleep 2.5
   adb shell input text qwz
   adb shell input keyevent KEYCODE_BACK; shot web-engine-$theme-row 2
-  for try in $(seq 5); do ui tap "Cerca “qwz” sul web" && break; sleep 3; done
+  for try in $(seq 5); do ui tap $'Cerca “qwz” sul\u00a0web' && break; sleep 3; done
   shot web-engine-$theme 3
   # In pieces: the letters of one have the time of the first, and Android throws away those that come ten seconds later.
   # "%s" in one of them would be a space.

@@ -5743,8 +5743,9 @@ TEXT, INSIDE, PHOTO_FILE = "Calcolo bolletta.txt", "Acqua e luce di gennaio", "C
 
 
 def on_web(typed):
-    """The row that looks for these words on the web: there is one. Its title is over it only where it is not the first."""
-    return f"Cerca “{typed}” sul web"
+    """The row that looks for these words on the web: there is one. Its title is over it only where it is not the first. «web» is
+    never alone on its last line."""
+    return f"Cerca “{typed}” sul\u00a0web"
 
 
 # What no app, no page and no file is called: only the web can have it.

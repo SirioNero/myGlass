@@ -140,7 +140,7 @@
     <string name="find_open_in">Apri in %1$s</string>
     <string name="find_open_browser">Apri nel browser</string>
     <string name="find_opens">Apre %1$s</string>
-    <string name="find_on_web">Cerca “%1$s” sul web</string>
+    <string name="find_on_web">Cerca “%1$s” sul\u00A0web</string>
     <string name="find_on_web_with">Con %1$s</string>
     <string name="find_on_engine_with">%1$s, con %2$s</string>
     <string name="find_search_with">Cerca con %1$s</string>
@@ -151,7 +151,7 @@
     <string name="find_web_sources">Wikipedia</string>
     <string name="find_web_ask">Mostra risultati dal web</string>
     <string name="find_web_ask_said">Mostra risultati dal web: manda il testo a Wikipedia</string>
-    <string name="find_web_sends">Manda “%1$s” a Wikipedia</string>
+    <string name="find_web_sends">Manda “%1$s” a\u00A0Wikipedia</string>
     <string name="find_web_asking">Chiedo a Wikipedia…</string>
     <string name="find_web_nothing">Niente dal web per “%1$s”</string>
     <string name="find_web_silent">Il web non risponde</string>
