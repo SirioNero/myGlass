@@ -113,6 +113,11 @@ data class GlassTheme(
      * whose hue is the nearest to gold. Either way made lighter or darker, of its hue, to stand out where it lies (ui/Lamp.kt).
      */
     val lamp: String? = null,
+    /**
+     * The colour of what is over, among the events that are found: «Passato» over the title of the card. Without it, an orange.
+     * Either way made lighter or darker, of its hue, to be read where it lies (ui/PastTint.kt).
+     */
+    val past: String? = null,
     /** Up to three colours Android builds the palette of the whole phone from, unless the user chose their own ([systemColours]). */
     val system: List<String> = emptyList(),
     val icons: IconLook = IconLook.Colour,
@@ -161,7 +166,7 @@ data class GlassTheme(
     fun problem(): String? = when {
         id.isBlank() -> "id is empty"
         name.isEmpty() -> "name is empty"
-        else -> (listOfNotNull(ink, accent, turnedAccent, plane, iconPlate, lamp, glass.tint, glass.shadow) + palette + system)
+        else -> (listOfNotNull(ink, accent, turnedAccent, plane, iconPlate, lamp, past, glass.tint, glass.shadow) + palette + system)
             .firstOrNull { hexToArgb(it) == null }
             ?.let { "$it is not a colour" }
     }

@@ -34,7 +34,7 @@ private const val SEEN = 1.8
 private const val READ = 4.5
 
 /** How far a colour is made lighter or darker at each step, until it stands out as it has to. */
-private const val STEP = 0.005f
+internal const val STEP = 0.005f
 
 /**
  * The light that is on, for a theme: the colour that its file says ([told]), or else that of its [palette] and its [accent]
@@ -93,7 +93,7 @@ internal fun seenOver(top: Int, alpha: Float, behind: Float): Int {
 }
 
 /** How light a colour is, from 0 to 1, as HSL counts it. */
-private fun lightness(argb: Int): Float {
+internal fun lightness(argb: Int): Float {
     val parts = intArrayOf(argb shr 16 and 0xFF, argb shr 8 and 0xFF, argb and 0xFF)
     return (parts.max() + parts.min()) / 510f
 }
