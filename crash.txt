@@ -1,0 +1,14 @@
+--- folders ---
+No crash log: the group did not get to its end
+--- folders-seen ---
+No crash log: the group did not get to its end
+--- resize ---
+No crash log: the group did not get to its end
+--- resize-seen ---
+No crash log: the group did not get to its end
+--- space ---
+No crash log: the group did not get to its end
+--- space-pin ---
+No crash log: the group did not get to its end
+--- collections ---
+No crash log: the group did not get to its end

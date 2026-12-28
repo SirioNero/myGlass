@@ -1,0 +1,14 @@
+pins-actions
+     85 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     16 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     47 s  pin-action
+     31 s  pin-removed
+     41 s  pin-off
+     44 s  pin-app-gone
+     37 s  pin-grid
+    111 s  pin-copy
+     80 s  pin-spared
+     70 s  pin-locked
+     13 s  the logs, at the end
+    543 s  all of pins-actions: 657 s before the 1200 s after which no other check starts
