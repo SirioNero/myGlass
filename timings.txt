@@ -1,0 +1,43 @@
+together
+     82 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     44 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     32 s  before its checks, the calendar has events to come and over, some of years ago, and the search is allowed to look there, and does
+      8 s  before its checks, the friend is a house that writes notes in its list Note and a music app, the stranger a music app that finds many songs, both on for the search, with the apps opened more and recent searches
+     78 s  together-order
+    213 s  together-themes
+      4 s  the logs, at the end
+    407 s  all of together: 793 s before the 1200 s after which no other check starts
+
+together-seen
+     71 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     20 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     30 s  before its checks, the calendar has events to come and over, some of years ago, and the search is allowed to look there, and does
+      6 s  before its checks, the friend is a house that writes notes in its list Note and a music app, the stranger a music app that finds many songs, both on for the search, with the apps opened more and recent searches
+     57 s  together-kept
+    233 s  together-themes-more
+      3 s  the logs, at the end
+    375 s  all of together-seen: 825 s before the 1200 s after which no other check starts
+
+together-page
+     81 s  before this script: the emulator made and started
+     51 s  before its checks, the release installs
+     18 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      7 s  before its checks, the friend is a house that writes notes in its list Note and a music app, the stranger a music app that finds many songs, both on for the search, with the apps opened more and recent searches
+    465 s  together-pages
+      6 s  the logs, at the end
+    546 s  all of together-page: 654 s before the 1200 s after which no other check starts
+
+together-new
+     86 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     44 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     32 s  before its checks, the calendar has events to come and over, some of years ago, and the search is allowed to look there, and does
+      9 s  before its checks, the friend is installed, and opens a new event beside the calendar of the emulators: nobody chose which; the calendar has suppers on Saturdays, and the recent searches the words of the new events
+     39 s  together-new-high
+    409 s  together-new-themes
+      5 s  the logs, at the end
+    564 s  all of together-new: 636 s before the 1200 s after which no other check starts
+
+   1074 s  the whole run, from the start of the build to the publishing of this

@@ -1,0 +1,10 @@
+together
+     82 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     44 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     32 s  before its checks, the calendar has events to come and over, some of years ago, and the search is allowed to look there, and does
+      8 s  before its checks, the friend is a house that writes notes in its list Note and a music app, the stranger a music app that finds many songs, both on for the search, with the apps opened more and recent searches
+     78 s  together-order
+    213 s  together-themes
+      4 s  the logs, at the end
+    407 s  all of together: 793 s before the 1200 s after which no other check starts
