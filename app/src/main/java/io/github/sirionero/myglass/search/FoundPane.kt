@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.glass.Pane
@@ -132,9 +133,10 @@ class Extent {
 }
 
 /**
- * The [apps] that are found, if there are any, and under them all the rest, [rows] of one [list] on one pane of glass.
- * [padding] is the room around both, and says how far down the pane may go; [field] is where what is over them ends. The
- * list is as large as the screen, so that a finger scrolls it from wherever it begins, but on an app: those stay there.
+ * The [apps] that are found, if there are any, and under them all the rest, [rows] of one [list] on one pane of glass, so far
+ * [apart] from them. [padding] is the room around both, and says how far down the pane may go; [field] is where what is over
+ * them ends. The list is as large as the screen, so that a finger scrolls it from wherever it begins, but on an app: those stay
+ * there. Apps that take no room are none, and without rows there is no pane.
  */
 @Composable
 internal fun AppsOverPane(
@@ -143,15 +145,18 @@ internal fun AppsOverPane(
     padding: PaddingValues,
     field: () -> Int,
     apps: @Composable () -> Unit,
-    rows: LazyListScope.() -> Unit,
+    apart: Dp = UNDER_APPS,
+    rows: (LazyListScope.() -> Unit)?,
 ) = Layout(
     listOf(
         apps,
         {
-            val density = LocalDensity.current
-            val room = remember(padding, extent, density) { Room(padding, extent, density) }
-            CompositionLocalProvider(LocalUnder provides Under.Glass) {
-                LazyColumn(Modifier.onPane(list, extent, padding).scrollsAlone(list), list, room, content = rows)
+            if (rows != null) {
+                val density = LocalDensity.current
+                val room = remember(padding, extent, density) { Room(padding, extent, density) }
+                CompositionLocalProvider(LocalUnder provides Under.Glass) {
+                    LazyColumn(Modifier.onPane(list, extent, padding).scrollsAlone(list), list, room, content = rows)
+                }
             }
         },
     ),
@@ -160,15 +165,17 @@ internal fun AppsOverPane(
     val left = (padding.calculateLeftPadding(layoutDirection) + EDGE).roundToPx()
     val wide = constraints.maxWidth - left - (padding.calculateRightPadding(layoutDirection) + EDGE).roundToPx()
     val high = padding.calculateTopPadding().roundToPx()
-    val found = over.firstOrNull()?.measure(Constraints.fixedWidth(wide))
+    val found = over.firstOrNull()?.measure(Constraints.fixedWidth(wide))?.takeIf { it.height > 0 }
     extent.apps = if (found == null) 0 else high + found.height
-    extent.top = if (found == null) field() + UNDER_FIELD.roundToPx() else extent.apps + UNDER_APPS.roundToPx()
+    extent.top = if (found == null) field() + UNDER_FIELD.roundToPx() else extent.apps + apart.roundToPx()
     // It is as large as the screen whatever it is told here. But told of another height, the least it may have, it is laid
     // out again in this same frame, when its pane begins somewhere else.
-    val all = under.first().measure(constraints.copy(minHeight = extent.top.coerceIn(0, constraints.maxHeight)))
+    val all = under.firstOrNull()?.measure(constraints.copy(minHeight = extent.top.coerceIn(0, constraints.maxHeight)))
+    // With no pane, nothing ends where it did.
+    if (all == null) extent.holds(rows = 0, more = false, room = 0, least = 0)
     layout(constraints.maxWidth, constraints.maxHeight) {
         // The light draws the pane again, and with it all that is in its layer: the names of the apps have no part in that.
-        all.placeWithLayer(0, 0)
+        all?.placeWithLayer(0, 0)
         // Over the list.
         found?.place(left, high)
     }

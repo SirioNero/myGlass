@@ -119,6 +119,9 @@
     <string name="find_stores">In the stores</string>
     <string name="find_most">Most used</string>
     <string name="find_more">Show more</string>
+    <string name="find_recent">Recent searches</string>
+    <string name="find_recent_again">Search again</string>
+    <string name="find_recent_remove_all">Remove all</string>
     <string name="find_none">Nothing with these words</string>
     <string name="find_copy">Tap to copy</string>
     <string name="find_action_in">In %1$s</string>
@@ -455,7 +458,31 @@
     <string name="search_engine_no_words" formatted="false">Put %s where the words go</string>
     <string name="search_most_detail">To put them first, myGlass counts how often you open them. The count stays on this phone, outside backups.</string>
     <string name="search_forget">Forget</string>
-    <string name="search_private">What you type stays here: it is not saved, and leaves only when you open a result in another app, or tap a row that says where it sends it: “New event” to your calendar, “Search … in” to a music app, “Write … in” to a list or a notes app, “Show results from the web” to Wikipedia. Messages and events are only read: never saved, and never sent to anybody unless you ask.</string>
+    <string name="search_keep">Keep the search</string>
+    <string name="search_keep_detail">Close it without opening anything and you find it as it was: words, results, where you were. In memory only.</string>
+    <string name="search_recent_detail">The ones that took you somewhere, under Most used. They stay on this phone, out of backups.</string>
+    <string name="search_none">No</string>
+    <plurals name="search_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="search_hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <plurals name="search_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="search_weeks">
+        <item quantity="one">%1$d week</item>
+        <item quantity="other">%1$d weeks</item>
+    </plurals>
+    <plurals name="search_months">
+        <item quantity="one">%1$d month</item>
+        <item quantity="other">%1$d months</item>
+    </plurals>
+    <string name="search_private">What you type stays on this phone. A search closed without opening anything stays in memory for the time chosen in “Keep the search”; the words that took you somewhere stay in Recent searches, out of backups, for the time chosen there. Messages, notes and new events never end up there. Words leave only when you open a result in another app, or tap a row that says where it sends them: “New event” to the calendar, “Search … in” to a music or video app, “Write … in” to a list or a notes app, “Show results from the web” to Wikipedia. Messages and events are only read: they aren’t saved, and aren’t sent to anyone unless you ask.</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_bluetooth">Bluetooth</string>
     <string name="page_network">Network and internet</string>

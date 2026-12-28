@@ -1572,7 +1572,7 @@ def host_twice():
     if not max(top, 800) < y < bottom:
         raise Unseen(f"the widget is not where the search has nothing: on the screen {(left, top, right, bottom)}")
     # From this page, and not from the one that the Home button opens.
-    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    search_door()
     if not until(writing, 15):
         raise Unseen("the search is open, and the keyboard did not come")
     gap = two_touches((x, y))
@@ -5751,6 +5751,8 @@ def on_web(typed):
 NOTHING = "qwz"
 ON_WEB = on_web(NOTHING)
 MOST_OPENED = "Più usate"
+# The group under it, with the words that reached something (search/RecentPane.kt), and its file, which no copy has.
+RECENT, RECENT_FILE = "Ultime ricerche", f"/data/user/0/{APP}/no_backup/recent.json"
 # The row at the end of what is found, that turns the files on, and what it says once somebody has chosen about the music.
 MORE_FILES, FILES_TOO = "Cerca anche tra file e musica", "Cerca anche nei file"
 # The signs at the end of the field: what takes away all that is written, there when something is, and the page that says
@@ -5790,10 +5792,25 @@ def begin_to_scroll(field):
             break
 
 
+def search_door(*texts, fault=Unseen, touch_it=None, field=FIELD, clear=CLEAR):
+    """The search from its button on the Home, with nothing in its field, and these texts. One closed without reaching anything
+    is kept for a while («Tieni la ricerca», five minutes if nobody chooses), and comes back from there with all its words
+    chosen: the X takes them away, as somebody does who looks for something else. [touch_it] is for where the button is not
+    found by its name: in English an app of the emulator is called Search too."""
+    def door():
+        if touch_it:
+            touch_it()
+        elif find("Cerca"):
+            tap("Cerca")
+        if on_screen(lambda: find(field) or find(clear), 10) and not find(field):
+            tap(clear)
+    go(door, field, *texts, fault=fault)
+
+
 def look_for(typed, *texts, within=20, read=True):
     """The search, from its button on the Home, with these words typed in its field; and what must be found."""
     home()
-    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    search_door()
     found_for(typed, *texts, within=within, read=read)
 
 
@@ -6522,7 +6539,7 @@ def search_files_rtl():
         language("he-IL")
         if not on_screen(english, 40):
             raise Unseen(f"in Hebrew the Home did not come back, in English. On the screen: {words()}")
-        go(lambda: english() and touch("swipe", *centre(button) * 2, 60), FIELD_EN)
+        search_door(touch_it=lambda: english() and touch("swipe", *centre(button) * 2, 60), field=FIELD_EN, clear=CLEAR_EN)
         field = find(FIELD_EN)
         for again in (False, True):
             if again:
@@ -6637,16 +6654,18 @@ def opened_more(count):
 
 def under(text):
     """What is under these words on the screen, by its names, from the left and row after row. Each name once: an app says
-    its own on all of its place, and has it written there too."""
-    title = find(text)
-    there = [(box[1], box[0], "/".join(sorted(names))) for names, box in screen() if title and names and len(box) == 4 and box[1] > centre(title)[1]]
+    its own on all of its place, and has it written there too. Not the recent searches, which are a group of their own under
+    the apps opened more, once something was reached with words."""
+    title, end = find(text), find(RECENT)
+    there = [(box[1], box[0], "/".join(sorted(names))) for names, box in screen()
+             if title and names and len(box) == 4 and box[1] > centre(title)[1] and not (end and box[1] >= end[1])]
     return list(dict.fromkeys(name for _, _, name in sorted(there)))
 
 
 def search_alone(*texts, fault=Wrong):
     """The search opened with a touch: its field with nothing written in it, and the keyboard."""
     home()
-    go(lambda: find("Cerca") and tap("Cerca"), FIELD, *texts, fault=fault)
+    search_door(*texts, fault=fault)
     if not until(writing, 15):
         raise fault("the search is open, and the keyboard did not come")
 
@@ -7622,6 +7641,528 @@ def focus_unmoved():
     return said_so
 
 
+# The search that keeps itself (search/Keeping.kt, search/Recents.kt): the search alone closed without reaching anything comes back
+# from its button for a while, with all its words chosen; the words that reached something are among the recent searches, under the
+# apps opened more, in a file that no copy has.
+KEEP = "Tieni la ricerca"
+KEEP_CHIPS = "No", "5 minuti", "15 minuti", "1 ora"
+RECENT_CHIPS = "No", "1 giorno", "1 settimana", "1 mese"
+REMOVE, REMOVE_ALL = "Rimuovi", "Rimuovi tutte"
+# Words that nothing on the phone is called: only the web has them, and they reach nothing.
+LEFT_WORDS = "dentista"
+# Words that find a page of Android's settings by its name, which opens: they reach something.
+REACHED, REACHED_PAGE = "vibraz", "Suoni e vibrazione"
+
+
+def chosen_search():
+    """All that search.json says, which is nothing before anybody chose anything."""
+    try:
+        return json.loads(adb("shell", f"cat {LOOKS} 2> /dev/null") or "{}")
+    except ValueError:
+        return {}
+
+
+def page_closed():
+    """The page that says where to look closed with Chiudi: under it the search, with its field empty."""
+    go(lambda: find("Chiudi") and tap("Chiudi"), FIELD, fault=Wrong)
+
+
+def found_again(how, typed, letter=None, name=None):
+    """The search from its button, after [how]: [typed] in its field, with the X and no hint, and the keyboard; a picture of it,
+    with a [name]. With a [letter] typed, that is all there is in the field: the words had come back all chosen."""
+    home()
+    for _ in range(2):
+        if find("Cerca"):
+            tap("Cerca")
+        if on_screen(lambda: find(FIELD) or find(CLEAR), 15):
+            break
+    if find(FIELD) or not find(typed):
+        raise Wrong(f"{how}, the search from its button has not {typed} in its field. On the screen: {words()}")
+    if not until(writing, 15):
+        raise Wrong(f"{how}, the search came back with its words, and without the keyboard")
+    if name:
+        as_it_comes(name, 1)
+    if letter:
+        field = find(typed)
+        type_in(letter)
+        begin_to_scroll(field)
+        if not on_screen(lambda: find(letter) and not find(typed), 15):
+            raise Wrong(f"{how}, a letter typed did not take the place of all the words that came back. On the screen: {words()}")
+
+
+def opens_empty(how):
+    """The search from its button, after [how]: its field is empty, with its hint."""
+    home()
+    for _ in range(2):
+        if find("Cerca"):
+            tap("Cerca")
+        if on_screen(lambda: find(FIELD) or find(CLEAR), 15):
+            break
+    if not find(FIELD):
+        raise Wrong(f"{how}, the search from its button is not empty. On the screen: {words()}")
+
+
+def reach_page(typed=REACHED):
+    """These words typed in the search, and the page of Android's settings that they find opened from its row: they have reached
+    something. Then the Home again."""
+    look_for(typed, REACHED_PAGE)
+    for _ in range(2):
+        on(REACHED_PAGE)()
+        if until(lambda: front() == PHONE_SETTINGS[1], 20):
+            break
+    else:
+        raise Unseen(f"{REACHED_PAGE} did not open. In front: {front()}. On the screen: {words()}")
+    home()
+
+
+def recent_rows():
+    """The words of the recent searches on the screen, from the top: what is under their title, but «Mostra altri»."""
+    title = find(RECENT)
+    if not title:
+        return []
+    there = sorted((box[1], name) for names, box in screen() for name in names if len(box) == 4 and box[1] > title[3] and name != "Mostra altri")
+    return list(dict.fromkeys(name for _, name in there))
+
+
+# The recent searches that the checks write by the short way, the newest first: one of each kind of figure.
+WRITTEN_RECENT = [
+    ("dentista", {"kind": "event", "colour": -12616225}),
+    ("sveglia presto", {"kind": "package", "key": CLOCK[1]}),
+    ("calogero", {"kind": "person", "key": "1 nobody"}),
+    ("monte bianco", {"kind": "wiki"}),
+    ("vibrazione", {"kind": "page", "key": "Sound"}),
+    ("luce studio", {"kind": "house", "key": "light"}),
+    ("saturday in the park", {"kind": "song"}),
+    ("fattura gennaio", {"kind": "file", "key": "Paper"}),
+]
+
+
+def recent_written(count=len(WRITTEN_RECENT), again=True):
+    """The first [count] of WRITTEN_RECENT, a minute apart, in no_backup/recent.json, and myGlass started [again] to read them.
+    myGlass is held still meanwhile, or it could write its own over them."""
+    folder, now = os.path.dirname(RECENT_FILE), int(adb("shell", "date", "+%s")) * 1000
+    written = [{"words": typed, "at": {"wall": now - at * 60_000}, "reached": reached} for at, (typed, reached) in enumerate(WRITTEN_RECENT[:count])]
+    old = running()
+    put = (f"mkdir -p {folder}; cat > {RECENT_FILE}; chown $(stat -c %U:%G {folder}/..) {folder} {RECENT_FILE};"
+           f" chcon $(stat -c %C {folder}/..) {folder} {RECENT_FILE}")
+    if again:
+        restart(lambda: adb("shell", f"kill -STOP {old}; {put}; kill -9 {old}", input=json.dumps(written)))
+    else:
+        adb("shell", put, input=json.dumps(written))
+    if adb("shell", "cat", RECENT_FILE).count('"words"') != count:
+        raise Unseen(f"the recent searches could not be written in {RECENT_FILE}")
+
+
+def keep_ways():
+    """However the search alone was closed without reaching anything (Back, the Home button, a touch outside, a finger that pulls it
+    down, the screen turned off), its button brings it back with all its words chosen and the keyboard; a letter takes their place.
+    The Home never shows them, and the list pulled up has its field empty, and leaves the search that is kept as it was."""
+    adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
+    home()
+    at = find("Cerca")
+    outside = lambda: touch("swipe", *off_found() * 2, 60)
+    search_door()
+    type_in(LEFT_WORDS)
+    if not wait(LEFT_WORDS, on_web(LEFT_WORDS), within=25):
+        raise Unseen(f"{LEFT_WORDS} was typed, and there is not the row of the web. On the screen: {words()}")
+    keyboard_gone("The first Back", back, LEFT_WORDS, on_web(LEFT_WORDS))
+    search_gone("The second Back", back, at)
+    if find(LEFT_WORDS):
+        raise Wrong(f"the search was closed, and the Home has its words. On the screen: {words()}")
+    found_again("Closed with Back", LEFT_WORDS, letter="qx", name="keep-reopened")
+    search_gone("The Home button", lambda: touch("keyevent", "KEYCODE_HOME"), at)
+    found_again("Closed with the Home button", "qx")
+    keyboard_gone("The first touch outside", outside, "qx")
+    search_gone("The second touch outside", outside, at)
+    found_again("Closed with a touch outside", "qx")
+    with no_hold():
+        field = centre(find("qx"))
+        search_gone(f"Pulled down by {TO_CLOSE} dp from its field", lambda: stroke(field, TO_CLOSE), at)
+    found_again("Pulled down", "qx")
+    touch("keyevent", "KEYCODE_SLEEP")
+    time.sleep(5)
+    adb("shell", "input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard")
+    if not on_screen(lambda: find("Cerca") and not find("qx"), 20):
+        raise Unseen(f"with the screen off and on again, the Home is not there without the search. On the screen: {words()}")
+    found_again("Closed by the screen that went off", "qx")
+    app_list()
+    if find("qx") or not find(FIELD):
+        raise Wrong(f"the list pulled up has something in its field, from the search that is kept. On the screen: {words()}")
+    back()
+    found_again("After the list was pulled up and closed", "qx")
+    return "found again after Back, the Home button, a touch outside, a finger that pulled it down, the screen off, and the list"
+
+
+def keep_ends():
+    """What ends it: the X; a row that reaches something, after which the field opens empty and the words are among the recent
+    searches; and myGlass ended, after which the field opens empty, and the recent searches are still there."""
+    look_for(LEFT_WORDS, on_web(LEFT_WORDS))
+    home()
+    found_again("Closed with its words", LEFT_WORDS)
+    go(on(CLEAR), FIELD, fault=Wrong)
+    opens_empty("Cleared with the X and closed")
+    look_for(REACHED, REACHED_PAGE)
+    home()
+    found_again("Closed without opening the page", REACHED)
+    for _ in range(2):
+        on(REACHED_PAGE)()
+        if until(lambda: front() == PHONE_SETTINGS[1], 20):
+            break
+    else:
+        raise Unseen(f"{REACHED_PAGE} did not open. In front: {front()}. On the screen: {words()}")
+    home()
+    opens_empty("After a page of Android's settings was opened from it")
+    if not wait(RECENT, REACHED, within=10):
+        raise Wrong(f"{REACHED} opened a page, and is not among the recent searches. On the screen: {words()}")
+    picture("keep-reached")
+    look_for(LEFT_WORDS, on_web(LEFT_WORDS))
+    home()
+    restart()
+    opens_empty("After myGlass was ended")
+    if not wait(RECENT, REACHED, within=10):
+        raise Wrong(f"after myGlass was ended the recent searches are gone. On the screen: {words()}")
+
+
+def keep_chosen():
+    """The page that says where to look has «Tieni la ricerca», with its four times, 5 minuti until somebody chooses. With No the
+    search closed is not kept, and the one that is kept goes at once; 5 minuti again keeps them."""
+    search_door()
+    where_to_look()
+    bring(KEEP_CHIPS[3])
+    if not all(map(find, (KEEP, *KEEP_CHIPS))):
+        raise Wrong(f"the page has not {KEEP} with {', '.join(KEEP_CHIPS)}. On the screen: {words()}")
+    picture("keep-page")
+    if "keep" in chosen_search():
+        raise Wrong(f"nobody chose, and search.json says how long to keep the search: {chosen_search()}")
+    tap(KEEP_CHIPS[0], near=KEEP)
+    if not until(lambda: chosen_search().get("keep") == 0, 10):
+        raise Wrong(f"No was chosen, and search.json does not have it: {chosen_search()}")
+    page_closed()
+    type_in(LEFT_WORDS)
+    if not wait(LEFT_WORDS, on_web(LEFT_WORDS), within=25):
+        raise Unseen(f"{LEFT_WORDS} was typed, and there is not the row of the web. On the screen: {words()}")
+    home()
+    opens_empty("With No chosen")
+    where_to_look()
+    bring(KEEP_CHIPS[3])
+    tap(KEEP_CHIPS[1], near=KEEP)
+    if not until(lambda: chosen_search().get("keep", 5) == 5, 10):
+        raise Wrong(f"5 minuti was chosen again, and search.json has another time: {chosen_search()}")
+    page_closed()
+    type_in(LEFT_WORDS)
+    if not wait(LEFT_WORDS, on_web(LEFT_WORDS), within=25):
+        raise Unseen(f"{LEFT_WORDS} was typed, and there is not the row of the web. On the screen: {words()}")
+    home()
+    found_again("With 5 minuti chosen again", LEFT_WORDS)
+
+
+def keep_quiet():
+    """Nothing of what was typed is in the log; of the words that were kept in the memory nothing is in any file of myGlass; those
+    that reached something are only in no_backup/recent.json."""
+    said, files = nothing_told({LEFT_WORDS, REACHED}), kept_by(APP)
+    ways = lambda word: [word.encode(way) for way in ("utf-8", "utf-16-le")]
+    kept = [name for name, inside in files.items() if any(word in inside.lower() for word in ways(LEFT_WORDS))]
+    if kept:
+        raise Wrong(f"the words of a search that was only kept in the memory are in {kept}")
+    reached = [name for name, inside in files.items() if any(word in inside.lower() for word in ways(REACHED))]
+    if reached != [RECENT_FILE.lstrip("/")]:
+        raise Wrong(f"the words that reached something are in {reached}, and not only in {RECENT_FILE}")
+    return f"{said}; of its {len(files)} files only {RECENT_FILE} has words"
+
+
+def keep_time():
+    """Five minutes after it was closed, as nobody chose otherwise, it is gone: the button opens the search empty."""
+    look_for(LEFT_WORDS, on_web(LEFT_WORDS))
+    home()
+    closed = time.monotonic()
+    time.sleep(max(0, 5 * 60 + 15 - (time.monotonic() - closed)))
+    opens_empty("Five minutes after it was closed")
+    picture("keep-expired")
+
+
+def keep_space():
+    """A search closed while the private space was open comes back once it is locked with its words, and without the clock of the
+    space: what the phone finds is looked for again, and of a space that is locked nothing is said."""
+    def clocks():
+        xs = sorted(centre(box)[0] for names, box in screen() if CLOCK[0] in names and len(box) == 4 and box[2] - box[0] < 540)
+        return sum(not at or x - xs[at - 1] > 60 for at, x in enumerate(xs))
+
+    look_for("orologio", CLOCK[0])
+    open_found = clocks()
+    home()
+    lock_space()
+    found_again("With the space locked after the search was closed", "orologio")
+    field = find("orologio")
+    begin_to_scroll(field)
+    if not wait(CLOCK[0], within=20):
+        raise Wrong(f"the search came back, and has not found {CLOCK[0]} again. On the screen: {words()}")
+    closed_found = clocks()
+    picture("keep-space-locked")
+    if open_found != closed_found + 1:
+        raise Wrong(f"with the space open the search found {open_found} clocks, and back with it locked {closed_found}")
+    return f"Clocks: {open_found} with the space open, {closed_found} in the search that came back with it locked"
+
+
+# What keep_seen and recent_seen look at: a light theme over a dark photo, a dark one, a white one, and letters twice as large.
+KEEP_SEEN = (("light-photo", "light", "night.png", 1.0), ("dark", "dark", None, 1.0), (PAPER, PAPER, None, 1.0), ("letters-200", "light", "night.png", 2.0))
+
+
+def keep_seen():
+    """Pictures, to be looked at: the search that comes back with all its words chosen, in the colour of the caret; and the page
+    with «Tieni la ricerca»."""
+    adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
+    put_photos()
+    first, larger = settings(), "settings put system font_scale {}"
+    try:
+        for name, id, behind, letters in KEEP_SEEN:
+            if letters > 1:
+                adb("shell", larger.format(letters))
+                time.sleep(3)
+            start_with({**first, "theme": id, "photo": behind})
+            look_for(LEFT_WORDS, on_web(LEFT_WORDS))
+            home()
+            tap("Cerca")
+            as_it_comes(f"keep-seen-{name}-reopened", 4)
+            if not until(writing, 10):
+                raise Unseen(f"under {name} the search came back without the keyboard")
+            go(on(CLEAR), FIELD, fault=Unseen)
+            where_to_look()
+            bring(KEEP_CHIPS[3])
+            bring(RECENT_CHIPS[3])
+            picture(f"keep-seen-{name}-page")
+            page_closed()
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        home()
+
+
+def recent_enters():
+    """A search that opens a page of Android's settings is among the recent searches, under the apps opened more, as it was written;
+    one that opens an app from the row of the apps is not, nor one of fewer than four signs. With none there is no title."""
+    adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
+    opened_more(2)
+    opens_empty("Before anything was reached")
+    if find(RECENT):
+        raise Wrong(f"nothing was reached yet, and there are recent searches. On the screen: {words()}")
+    look_for("orolog", CLOCK[0])
+    for _ in range(2):
+        touch("swipe", *centre(highest(CLOCK[0])) * 2, 60)
+        if until(lambda: front() == CLOCK[1], 20):
+            break
+    else:
+        raise Unseen(f"{CLOCK[0]} did not open from the row of the apps. In front: {front()}")
+    home()
+    try:
+        reach_page("vib")
+        short = "vib opened the page"
+    except (Wrong, Unseen) as fault:
+        short = f"vib was not tried: {str(fault)[:120]}"
+        home()
+    reach_page()
+    opens_empty("After three searches that reached something")
+    if not wait(RECENT, within=10) or recent_rows() != [REACHED]:
+        raise Wrong(f"orolog opened an app, vib and {REACHED} a page, and the recent searches are {recent_rows()}. On the screen: {words()}")
+    title, apps = find(RECENT), find(MOST_OPENED)
+    if not apps or title[1] <= apps[3]:
+        raise Wrong(f"the recent searches are not under the apps opened more: {title}, {apps}")
+    picture("recent-one")
+    return f"the recent searches: {recent_rows()}; {short}"
+
+
+def recent_shown():
+    """Eight recent searches: with the keyboard three rows and «Mostra altri», all of it over the keyboard, the newest first; that
+    shows the others, all of them, in their order."""
+    recent_written()
+    opens_empty("With eight recent searches")
+    if not until(writing, 15):
+        raise Unseen("the search is open, and the keyboard did not come")
+    if not wait(RECENT, "Mostra altri", within=10):
+        raise Wrong(f"with eight recent searches there is not their title with «Mostra altri». On the screen: {words()}")
+    rows, more, top = recent_rows(), find("Mostra altri"), keyboard_top()
+    picture("recent-three")
+    if rows != [typed for typed, _ in WRITTEN_RECENT[:3]]:
+        raise Wrong(f"the first three of the recent searches are not those written, the newest first: {rows}")
+    # The keyboard of the emulator of Android 15 begins at 571.4 dp: under it the three rows had 0.5 dp to spare. Another keyboard,
+    # higher, has the glass scroll, as with letters twice as large.
+    if top and top >= dp(571) and more[3] + dp(6) > top:
+        raise Wrong(f"with the keyboard the glass of the recent searches ends at {more[3] + dp(6)}, under the keyboard at {top}")
+    begin_to_scroll(find(FIELD))
+    tap("Mostra altri")
+    time.sleep(2)
+    seen = recent_rows()
+    picture("recent-all")
+    if seen != [typed for typed, _ in WRITTEN_RECENT]:
+        raise Wrong(f"«Mostra altri» shows {seen}, and not all the recent searches in their order")
+    return f"three over the keyboard, at {more[3]} with it at {top}; then all eight"
+
+
+def recent_again():
+    """Go with the field empty opens nothing; a touch on a recent search writes its words in the field, with the keyboard, and they
+    find at once what they find; the caret is at their end."""
+    recent_written()
+    opens_empty("With eight recent searches")
+    if not until(writing, 15):
+        raise Unseen("the search is open, and the keyboard did not come")
+    touch("keyevent", "KEYCODE_ENTER")
+    time.sleep(3)
+    if front() != APP or not wait(RECENT, FIELD, within=10):
+        raise Wrong(f"Go with the field empty did something: in front {front()}. On the screen: {words()}")
+    # The newest: with the keyboard up only three are seen, and the fourth is under «Mostra altri».
+    typed = WRITTEN_RECENT[0][0]
+    tap(typed)
+    if not on_screen(lambda: find(on_web(typed)) and not find(RECENT), 15):
+        raise Wrong(f"a touch on {typed} did not write it in the field, with what it finds. On the screen: {words()}")
+    if not writing():
+        raise Wrong(f"a touch on {typed} sent the keyboard away")
+    field = find(typed)
+    type_in("x")
+    begin_to_scroll(field)
+    if not wait(typed + "x", within=12):
+        raise Wrong(f"a letter typed after the touch did not go at the end of {typed}. On the screen: {words()}")
+
+
+def recent_menu():
+    """Held, a recent search has its menu, with «Rimuovi» and «Rimuovi tutte»: the first takes it away, the second all of them, and
+    then there is no title, nor its glass."""
+    recent_written()
+    opens_empty("With eight recent searches")
+    begin_to_scroll(find(FIELD))
+    typed = WRITTEN_RECENT[1][0]
+    row = find(typed)
+    if not row:
+        raise Unseen(f"{typed} is not among the recent searches. On the screen: {words()}")
+    go(lambda: touch("swipe", *centre(row) * 2, 4000), REMOVE, REMOVE_ALL, fault=Wrong)
+    picture("recent-menu-open")
+    tap(REMOVE)
+    if not on_screen(lambda: find(RECENT) and not find(typed), 15):
+        raise Wrong(f"{typed} was removed, and it is still there. On the screen: {words()}")
+    if not until(lambda: typed not in adb("shell", "cat", RECENT_FILE), 10):
+        raise Wrong(f"{typed} was removed, and it is still in {RECENT_FILE}")
+    row = find(WRITTEN_RECENT[0][0])
+    go(lambda: touch("swipe", *centre(row) * 2, 4000), REMOVE, REMOVE_ALL, fault=Wrong)
+    tap(REMOVE_ALL)
+    if not on_screen(lambda: not find(RECENT) and find(MOST_OPENED), 15):
+        raise Wrong(f"all the recent searches were removed, and their title is still there. On the screen: {words()}")
+    picture("recent-none")
+    if not until(lambda: '"words"' not in adb("shell", "cat", RECENT_FILE), 10):
+        raise Wrong(f"all the recent searches were removed, and {RECENT_FILE} still has some")
+
+
+def recent_chosen():
+    """The page has «Ultime ricerche», 1 settimana until somebody chooses, with «Dimentica» while there are some; No takes them all
+    away, and none comes while it is chosen; with 1 settimana again they come."""
+    recent_written(3)
+    search_door()
+    where_to_look()
+    bring(RECENT_CHIPS[3])
+    bring("Dimentica")
+    if not all(map(find, RECENT_CHIPS)):
+        raise Wrong(f"the page has not {', '.join(RECENT_CHIPS)}. On the screen: {words()}")
+    picture("recent-page")
+    tap(RECENT_CHIPS[0], near=RECENT)
+    if not until(lambda: '"words"' not in adb("shell", "cat", RECENT_FILE), 10) or chosen_search().get("recent") != 0:
+        raise Wrong(f"No was chosen, and {RECENT_FILE} still has recent searches, or search.json has not No: {chosen_search()}")
+    page_closed()
+    reach_page()
+    opens_empty("With No chosen, after a page was opened")
+    if find(RECENT) or REACHED in adb("shell", "cat", RECENT_FILE):
+        raise Wrong(f"with No chosen, a search that reached something is among the recent ones. On the screen: {words()}")
+    where_to_look()
+    bring(RECENT_CHIPS[3])
+    tap(RECENT_CHIPS[2], near=RECENT)
+    if not until(lambda: chosen_search().get("recent", 7) == 7, 10):
+        raise Wrong(f"1 settimana was chosen again, and search.json does not have it: {chosen_search()}")
+    page_closed()
+    reach_page()
+    opens_empty("With 1 settimana chosen again, after a page was opened")
+    if not wait(RECENT, REACHED, within=10):
+        raise Wrong(f"with 1 settimana chosen again, {REACHED} is not among the recent searches. On the screen: {words()}")
+
+
+def recent_copy():
+    """A copy of everything has how long the recent searches stay, and none of them, nor their file; put back, it leaves those of
+    the phone as they are."""
+    recent_written(3)
+    look()
+    unfold(COPY, "Esporta")
+    go(lambda: find("Save") or tap("Esporta"), "Save", within=25)
+    copies = lambda: adb("shell", "ls /sdcard/Download/myGlass-*.zip").split()
+    for _ in range(2):
+        if find("Save"):
+            tap("Save")
+        if until(lambda: front() == APP, 20):
+            break
+    if not wait("Il file è salvato.", within=20) or len(copies()) != 1:
+        raise Unseen(f"the copy was not made: {copies()}. On the screen: {words()}")
+    file = copies()[0]
+    copy = subprocess.run(["adb", "exec-out", "cat", file], capture_output=True, timeout=60).stdout
+    with zipfile.ZipFile(io.BytesIO(copy)) as inside:
+        has = {name: inside.read(name) for name in inside.namelist()}
+    told = [name for name, content in has.items() if any(typed.encode() in content for typed, _ in WRITTEN_RECENT[:3])]
+    if told or any("recent" in name for name in has):
+        raise Wrong(f"the copy has the recent searches: {list(has)}, words in {told}")
+    look()
+    unfold(COPY, "Importa")
+    name = file.rpartition("/")[2]
+    pick_file("Importa", name)
+    go(lambda: find(name) and tap(name), "Annulla", "Sostituisci", within=25)
+    for _ in range(2):
+        on("Sostituisci")()
+        if on_screen(lambda: not find("Sostituisci"), 15):
+            break
+    opens_empty("After the copy was put back")
+    if recent_rows()[:3] != [typed for typed, _ in WRITTEN_RECENT[:3]]:
+        raise Wrong(f"after the copy was put back the recent searches are {recent_rows()}")
+    return f"the copy has {sorted(has)}"
+
+
+def recent_quiet():
+    """Nothing of the recent searches is in the log."""
+    return nothing_told({typed.split()[0] for typed, _ in WRITTEN_RECENT} | {REACHED})
+
+
+def recent_seen():
+    """Pictures, to be looked at: three recent searches and «Mostra altri» with the keyboard, all of them, the menu of one, only one,
+    none, and the page; with a light theme over a dark photo, a dark one, a white one, and letters twice as large."""
+    adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
+    put_photos()
+    # As they are seen once some apps are opened more: the pane under them.
+    opened_more(4)
+    first, larger = settings(), "settings put system font_scale {}"
+    try:
+        for name, id, behind, letters in KEEP_SEEN:
+            if letters > 1:
+                adb("shell", larger.format(letters))
+                time.sleep(3)
+            recent_written(again=False)
+            start_with({**first, "theme": id, "photo": behind})
+            opens_empty(f"Under {name}")
+            as_it_comes(f"recent-seen-{name}-three", 4)
+            begin_to_scroll(find(FIELD))
+            if wait("Mostra altri", within=10):
+                tap("Mostra altri")
+                time.sleep(2)
+                picture(f"recent-seen-{name}-all")
+            typed = WRITTEN_RECENT[0][0]
+            if find(typed):
+                go(lambda: touch("swipe", *centre(find(typed)) * 2, 4000), REMOVE, REMOVE_ALL)
+                picture(f"recent-seen-{name}-menu")
+                back()
+            recent_written(1)
+            opens_empty(f"Under {name}, with one")
+            as_it_comes(f"recent-seen-{name}-one", 4)
+            recent_written(0)
+            opens_empty(f"Under {name}, with none")
+            as_it_comes(f"recent-seen-{name}-none", 4)
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        home()
+
+
 # What the search finds that is of other apps: the songs of the phone, and the conversations that an app tells Android
 # about. No app of the emulator has any, so there is the friend (tools/friend): the Preview compiles it, and signs it with
 # the key of the myGlass that it tries.
@@ -8255,7 +8796,7 @@ def messages_gone():
     the Home does not draw itself there, and what is not drawn again is held as it was."""
     texts = {RACE[1], TEXTED["5550102"], TEXTED["5550112"], OLMO[1], BANK[1], on_web("molo")}
     home()
-    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    search_door()
     # Nobody reads the screen from here on: what Compose has ready for who does is not what this is about.
     type_in("molo")
     time.sleep(4)
@@ -9029,7 +9570,7 @@ def events_asked():
     and after a yes the events of tomorrow are under its name, which they do not say again, and in their place: over the web."""
     same_day()
     home()
-    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    search_door()
     where_to_look()
     bring(IN_EVENTS)
     no = lambda: next((box for id in ("permission_deny_button", "permission_deny_and_dont_ask_again_button") for box in views(resource_id=f"com.android.permissioncontroller:id/{id}")), None)
@@ -9205,7 +9746,7 @@ def events_off():
     """Turned off on the page that says where to look, with Android that still allows them, the events are not found, and the calendar
     is not read: not when myGlass starts, not while somebody types, not when it changes."""
     home()
-    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    search_door()
     where_to_look()
     turned(IN_EVENTS, "Events", False)
     since = clock()
@@ -9320,7 +9861,7 @@ EVENTS_ON = (("light", "light", None, 1.0), ("dark", "dark", None, 1.0), (PAPER,
 # And what else is looked for in some of them: one that repeats, one of more days, one that is going on.
 EVENTS_TOO = {"light": ("tennis", "oggi"), "dark": ("ferie",), "monokai": ("tennis",), "light-on-a-dark-photo": ("ferie",), "letters-200": ("tennis",)}
 # What the Home, the field of the search and the arrow of a card say in English, which myGlass speaks in a language it has no words of.
-SEARCH_EN, FIELD_EN, WAY_EN = "Search", "Search apps and more", "Directions to"
+SEARCH_EN, FIELD_EN, WAY_EN, CLEAR_EN = "Search", "Search apps and more", "Directions to", "Clear"
 
 
 def events_from_the_right(saved):
@@ -9342,7 +9883,7 @@ def events_from_the_right(saved):
 
     def search(typed):
         go(lambda: touch("keyevent", "KEYCODE_HOME"), SEARCH_EN, within=20)
-        go(lambda: touch("swipe", *(at * 2), 60), FIELD_EN)
+        search_door(touch_it=lambda: touch("swipe", *(at * 2), 60), field=FIELD_EN, clear=CLEAR_EN)
         field = find(FIELD_EN)
         type_in(typed)
         return field
@@ -9604,7 +10145,7 @@ def plan_off():
     again it has. Where no app opens a new event there is neither the card nor that row on the page."""
     typed = "cena Ottorino domani"
     home()
-    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    search_door()
     where_to_look()
     bring(PLAN_ROW)
     if not find(PLAN_DETAIL):
@@ -10250,7 +10791,7 @@ def events_none_page():
     """The page that says where to look says under the events that there is no calendar to read, with Perché?, which tells why over
     the page; Non ora leaves the page as it was."""
     home()
-    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    search_door()
     where_to_look()
     try:
         bring(WHY)
@@ -10293,7 +10834,7 @@ def events_none_themes():
                 picture(f"events-none-{name}-{typed}")
             if letters > 1:
                 home()
-                go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+                search_door()
                 where_to_look()
                 bring(WHY)
                 picture(f"events-none-{name}-page")
@@ -10338,7 +10879,7 @@ def events_none_comes():
     picture("events-none-comes-tomorrow")
     calendar_seen(calendar, False)
     home()
-    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    search_door()
     where_to_look()
     try:
         bring(WHY)
@@ -10356,7 +10897,7 @@ def events_none_comes():
     if not wait("Chiudi", within=10):
         again = "opened again, as it had closed"
         home()
-        go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+        search_door()
         where_to_look()
     if not find(IN_EVENTS):
         bring(IN_EVENTS)
@@ -11407,7 +11948,7 @@ def house_themes(looks=HOUSE_ON):
                 time.sleep(3)
             start_with({**first, "theme": id, "photo": behind})
             home()
-            go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+            search_door()
             field = find(FIELD)
             type_in("luce")
             if not until(writing, 10):
@@ -11551,7 +12092,7 @@ def jot_page():
     not there, as after the friend or an app of notes was opened, from its button on the Home."""
     if not find(OPTIONS) and not find(CLEAR):
         home()
-        go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+        search_door()
     house_page()
     bring(WRITE_NOTES)
     touch("swipe", 540, 1900, 540, 1100, 1500)
@@ -11852,7 +12393,7 @@ def jot_app():
     if notes_asked() != before:
         raise Wrong(f"toward the app of notes the house was asked for {asked_house()[-3:]}")
     home()
-    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    search_door()
     if find(JOT_APP):
         raise Wrong("the search was to close when the app of notes opened, and its words are still there")
     jot_page()
@@ -12616,7 +13157,7 @@ def players_themes():
                 time.sleep(3)
             start_with({**first, "theme": id})
             home()
-            go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+            search_door()
             field = find(FIELD)
             type_in(WIND)
             if not until(writing, 10):
@@ -18595,6 +19136,30 @@ STEPS = [
     # On an emulator of its own: it compiles myGlass whole, which no other check is to find.
     group("letters", OPENED),
     ("first-letter", "the first letter typed in the search just opened has its rows in about the time of the others, with myGlass as it is installed and compiled whole, and no key takes myGlass more than two seconds", first_letter),
+    # The search that keeps itself: closed without reaching anything it comes back for a while; what reached something is among the
+    # recent searches. In six groups, as all of it would take longer than a group is meant to.
+    group("keep", OPENED),
+    ("keep-ways", "however the search alone is closed without reaching anything, its button brings it back with all its words chosen and the keyboard, and a letter takes their place; the Home never shows them, and the list pulled up has its field empty", keep_ways),
+    ("keep-ends", "the X ends it; so does a row that reaches something, whose words are then among the recent searches; myGlass ended, the search opens empty and the recent searches are still there", keep_ends),
+    # The last one: it is about all that was typed before it.
+    ("keep-quiet", "nothing that was typed is in the log; the words that were only kept are in no file, and those that reached something only in no_backup/recent.json", keep_quiet),
+    group("keep-space", OPENED, A_SPACE),
+    ("keep-locked", "a search closed with the private space open comes back once it is locked with its words, and without the clock of the space", keep_space),
+    ("keep-expires", "five minutes after it was closed, as nobody chose otherwise, the search is gone, and its button opens it empty", keep_time),
+    group("keep-seen", OPENED),
+    ("keep-chosen", "the page has «Tieni la ricerca» with its four times, 5 minuti until somebody chooses; with No a search closed is not kept, and with 5 minuti again it is", keep_chosen),
+    ("keep-themes", "pictures of the search that comes back with its words chosen, and of the page, light over a photo, dark, on white and with letters twice as large", keep_seen),
+    group("recent", OPENED),
+    ("recent-enters", "words that opened a page of Android's settings are among the recent searches, under the apps opened more; those that opened an app of the row of the apps are not, nor three signs; with none there is no title", recent_enters),
+    ("recent-shown", "of eight recent searches three rows and «Mostra altri» are over the keyboard, the newest first; that shows all of them, in their order", recent_shown),
+    ("recent-again", "Go with the field empty opens nothing; a touch on a recent search writes its words, with the keyboard and the caret at their end, and they find at once", recent_again),
+    ("recent-menu", "held, a recent search has «Rimuovi» and «Rimuovi tutte», which take it away, and all of them with their title", recent_menu),
+    group("recent-more", OPENED),
+    ("recent-chosen", "the page has «Ultime ricerche», 1 settimana until somebody chooses; No takes them all away and none comes, and with 1 settimana again they come", recent_chosen),
+    ("recent-copy", "a copy of everything has none of the recent searches, nor their file, and put back it leaves those of the phone as they are", recent_copy),
+    ("recent-quiet", "nothing of the recent searches is in the log", recent_quiet),
+    group("recent-seen", OPENED),
+    ("recent-themes", "pictures of three recent searches with the keyboard, of all of them, of a menu, of one and of none, light over a photo, dark, on white and with letters twice as large", recent_seen),
     group("sources", OPENED, A_FRIEND),
     ("music-files", "a song is found by who made it, and opens in the player; what only sounds is among the files; with a song at the top Go on the keyboard opens nothing", music_files),
     ("chats", "the conversations that an app tells Android about are found under their own name, each of them once; a touch opens one, and so does Go. Who has written in an app like Telegram is there too, and nobody when that has a passcode", chats),

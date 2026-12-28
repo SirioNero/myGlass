@@ -144,6 +144,11 @@ sealed interface Found {
     data object Space : Found {
         override val id get() = "private space"
     }
+
+    /** One of the recent searches, under the apps opened more: a touch looks for its words again. */
+    data class Again(val searched: Searched) : Found {
+        override val id get() = sameWords(searched.words)
+    }
 }
 
 /**
@@ -176,6 +181,8 @@ internal val Found.byGo: Boolean
         is Found.Notice -> found.byGo
         // Under a day that has nothing there is nothing to open; nor where there is no calendar, whose why is only for a finger.
         is Found.Free, is Found.NoCalendar -> false
+        // With nothing written there is nothing for "Go" to open: the recent searches are only for a finger.
+        is Found.Again -> false
         is Found.Sum, is Found.App, is Found.Action, is Found.Chat, is Found.Page, is Found.Call, is Found.Human, is Found.Event, is Found.Download,
         is Found.Web, is Found.InStore, Found.Space -> true
     }
