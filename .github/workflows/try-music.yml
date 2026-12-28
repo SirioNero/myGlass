@@ -45,9 +45,11 @@ env:
   # How long Xonos is left alone before the state "left-alone", with nothing played: a minute, as Android freezes an app that
   # nobody uses after some seconds; frozen from the script after, if Android did not.
   IDLE_MINUTES: "1"
-  # myglass:xonos:server:api, with spaces between. At most eight jobs at once for all of them, the builds included.
+  # myglass:xonos:server:api, with spaces between, in the order in which they start: Android 17 first, which the user has. At
+  # most eight jobs at once for all of them, the builds included.
   TRY: >-
-    nine:nine:fast:37.0 nine:nine:others6:37.0 nine:nine:fast:35 nine:nine:others6:35
+    nine:nine:fast:37.0 nine:nine:others6:37.0 signed:branch:fast:37.0 signed:branch:others6:37.0
+    signed:published:fast:37.0 signed:published:others6:37.0 nine:nine:fast:35 nine:nine:others6:35
 
 jobs:
   plan:
