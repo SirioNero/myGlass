@@ -158,7 +158,7 @@ grep -E ' door: ' "$RUNNER_TEMP/log.txt" | sed -E 's/^.* (door: )/      \1/' | h
 leaks=$(grep -v -E ' [VDIWE] Glass *:' "$RUNNER_TEMP/log.txt" | grep -i -E "$SECRET")
 [ -z "$leaks" ] && ok "the whole log of the emulator ($(wc -l < "$RUNNER_TEMP/log.txt") lines) has none of the words" || { fail "the words are in the log"; echo "$leaks" | cut -c1-300 | head -20; }
 files=$(adb shell "run-as $CAR sh -c 'grep -r -l -i -E \"$SECRET\" . 2>/dev/null'" | tr -d '\r')
-[ -z "$files" ] && ok "no file of myCar has the words" || { fail "the words are in myCar's files"; echo "$files" | head -30 | while read -r f; do echo "      $f  $(adb shell "run-as $CAR sh -c 'strings \"$f\" 2>/dev/null | grep -o -m1 \"https://[a-z0-9.-]*\"'" | tr -d '\r' | head -1)"; done; }
+[ -z "$files" ] && ok "no file of myCar has the words" || { fail "the words are in myCar's files"; echo "$files" | head -30 | while read -r f; do echo "      $f  $(adb shell "run-as $CAR sh -c 'strings \"$f\" 2>/dev/null | grep -o -m1 \"https://[a-z0-9.-]*\"'" | tr -d '\r' | head -1)"; adb shell "run-as $CAR sh -c 'strings \"$f\" 2>/dev/null | grep -i -E -B2 \"$SECRET\" | cut -c1-220 | head -12'" | tr -d '\r' | sed 's/^/          /'; done; }
 adb shell "run-as $CAR sh -c 'du -sk cache app_webview 2>/dev/null'" | sed 's/^/      /'
 grep -E 'FATAL EXCEPTION|ANR in' "$RUNNER_TEMP/log.txt" | head -5 | grep . && fail "something crashed" || ok "nothing crashed"
 
