@@ -305,9 +305,10 @@ fun SearchResults(
         }
     }
     // Since when each row is where it is among the others, to tell whether a finger came for it (see Touched). The word that
-    // shows the other rows of a group is one of them: what it shows comes where it was. So are what is offered, the row that sends
-    // the words to the music apps and what those said: what grows or goes there moves all that is under it.
-    val arrivals = pane.arrivals({ it.arrival }, { others(it) }, sendTo.map { it.app }) { app ->
+    // shows the other rows of a group is one of them: what it shows comes where it was. Those behind it are not. So are what is
+    // offered, the row that sends the words to the music apps and what those said: what grows or goes there moves all that is
+    // under it.
+    val arrivals = pane.arrivals({ it.arrival }, { if (others(it)) few(it) else it.rows.size }, sendTo.map { it.app }) { app ->
         (asked.firstOrNull { it.app == app }?.heard as? Heard.Songs)?.songs.orEmpty().map { it.id }
     }
     SideEffect { searching.came.are(arrivals, SystemClock.uptimeMillis()) }

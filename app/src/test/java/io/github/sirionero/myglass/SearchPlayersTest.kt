@@ -305,7 +305,7 @@ class SearchPlayersTest {
         assertEquals("Web[w] offers[] Files[f]", pieces(emptyList(), found, emptyList(), players = true).joinToString(" ") { it.said() })
         assertEquals("Web[w] Files[f]", pieces(emptyList(), found, emptyList()).joinToString(" ") { it.said() })
         // A row more there moves what is under it.
-        assertEquals(listOf("w", "offer People", "offer players", "send", "f"), pane.arrivals({ it }, { false }, emptyList()) { emptyList() })
+        assertEquals(listOf("w", "offer People", "offer players", "send", "f"), pane.arrivals({ it }, { it.rows.size }, emptyList()) { emptyList() })
     }
 
     @Test
