@@ -72,8 +72,8 @@ With [Plancia](https://github.com/SirioNero/Plancia) on the phone, the search kn
 - **Some things never have a button**: doors, gates, garages, locks and alarms. Plugs, climate, scenes, scripts and
   buttons want a second tap, and only if you allow them in Plancia.
 - **What you type never reaches Plancia.** myGlass knows no address and no token of your house: Plancia talks to Home
-  Assistant. The list stays in memory, at most ten minutes after your last search, never on disk, and the house asks
-  Android for no permission.
+  Assistant. In myGlass the list stays in memory, at most ten minutes after your last search, never on disk, and the
+  house asks Android for no permission.
 
 Rooms and people need Plancia 0.1.46 or newer.
 

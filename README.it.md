@@ -72,8 +72,8 @@ Con [Plancia](https://github.com/SirioNero/Plancia) sul telefono, la ricerca con
 - **Certe cose un tasto non ce l'hanno mai**: porte, cancelli, garage, serrature e allarmi. Prese, clima, scene, script e
   pulsanti vogliono un secondo tocco, e solo se li permetti in Plancia.
 - **Quello che scrivi a Plancia non arriva.** myGlass non conosce né l'indirizzo né il token di casa: con Home Assistant
-  parla Plancia. L'elenco resta in memoria, al più dieci minuti dopo l'ultima ricerca, mai su disco, e la casa non
-  chiede permessi ad Android.
+  parla Plancia. In myGlass l'elenco resta in memoria, al più dieci minuti dopo l'ultima ricerca, mai su disco, e la
+  casa non chiede permessi ad Android.
 
 Stanze e persone vogliono Plancia 0.1.46 o successiva.
 
