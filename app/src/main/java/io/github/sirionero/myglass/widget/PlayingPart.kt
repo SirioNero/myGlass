@@ -3,9 +3,12 @@ package io.github.sirionero.myglass.widget
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import io.github.sirionero.myglass.apps.IconArt
 import io.github.sirionero.myglass.home.nameScale
 import io.github.sirionero.myglass.playing.Laid
 import io.github.sirionero.myglass.playing.laid
+import kotlin.math.max
+import kotlin.math.min
 
 /** How near the end of a widget what plays is laid out at the most: on a pane of its own as far as on one that comes ([INSET]), and right on the wallpaper in line with the icons. */
 private const val ON_PANE = INSET
@@ -29,6 +32,16 @@ fun Base.playing(part: Part, room: Size, stand: Stand, phone: Float, framed: Boo
     val box = Rect(Offset(part.x * room.width, part.y * room.height), Size(part.w * room.width, part.h * room.height))
     return laid(box, room, edge, nameScale(phone) * if (paned || framed) 1f else BARE_LETTERS)
 }
+
+/** How round a cover is, in dp: at the least on a pane, and at the most right on the wallpaper, where it is as round as on the pane of two cells. */
+private const val COVER_LEAST = 4f
+private const val COVER_MOST = 14f
+
+/**
+ * How round a cover of so many dp on a [side] is, in dp. On a pane, which is so [round] ([roundIn]), its curve is beside that of the
+ * pane, which is [ON_PANE] further out; right on the wallpaper it is as round as an icon of its size.
+ */
+fun coverRound(side: Float, paned: Boolean, round: Float): Float = if (paned) max(COVER_LEAST, round - ON_PANE) else min(COVER_MOST, side * IconArt.RADIUS)
 
 /** The parts that show what plays, by where they are among all of them. */
 fun WidgetSpec.playing(): List<Int> = parts.indices.filter { parts[it].kind == PartKind.Playing }

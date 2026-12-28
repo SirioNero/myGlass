@@ -46,11 +46,12 @@
     non dice niente) ne ha al più un quarto della sua larghezza, della sola larghezza (`Base.roundIn` in `widget/Stand.kt`,
     pura, con test in `SizeFrameTest`): quella delle sue celle meno 7 dp per lato, che cambia con le colonne e con lo schermo.
     Con la griglia di serie (4 colonne e 6 righe) su uno schermo di 411 dp, come quello della Preview, largo una cella ha 20,
-    come la Torcia accanto, che lo dice nel suo file, e come un widget di un'altra app (`guestRound`): con 30 il giorno
-    dell'Agenda sembrava una botte; da due celle in su ha 30. Con più colonne ha meno, con 3 di più: in una cella 15 con 5
-    colonne, 12 con 6 e 27,8 con 3, e in due celle con 6 ancora 27,8. La Torcia resta a 20: con 5 o 6 colonne è più tonda dei
-    vicini di una cella, con 3 meno. La copertina di «In riproduzione» sta in un angolo solo in una parte larga almeno 120 dp,
-    se no in mezzo (`Form.Cover`): lì la lastra ha 30, e lei le resta parallela. Una curva scelta nell'editor,
+    come la Torcia accanto, che non dice niente nel suo file e la segue anche lei, e come un widget di un'altra app
+    (`guestRound`): con 30 il giorno dell'Agenda sembrava una botte; da due celle in su ha 30. Con più colonne ha meno, con 3
+    di più: in una cella 15 con 5 colonne, 12 con 6 e 27,8 con 3, e in due celle con 6 ancora 27,8. La copertina di «In
+    riproduzione» ha la curva accanto a quella della lastra, 16 dp più dentro: `max(4, angolo − 16)`, 14 da due celle in su e 4
+    in una; senza lastra quella di un'icona grande come lei, `min(14, lato·17/60)` (`coverRound` in `widget/PlayingPart.kt`,
+    pura, con test; `IconArt.RADIUS`): 14 in una cella di 4×6, 12,8 di 5×7, 9,2 di 6×8. Una curva scelta nell'editor,
     anche 60, resta. Lo leggono tutti quelli che seguono il bordo: la lastra (`round` di `WidgetView`), il filo e l'arco della
     Home in modifica, la cornice delle misure e il buco nel menu (`Tile.roundIn`), il disegno della Home (Aspetto e
     benvenuto), la pagina Widget e l'editor, ognuno con le celle che il widget ha: mai a ogni fotogramma. Nella Preview i
@@ -79,12 +80,36 @@
   `widget/Stock.kt`, pura, con test); posto, celle e scelta della lastra restano, una copia modificata non si tocca.
   L'interruttore è uno, `RENEWS` lì: con `false` succede solo quando "Togli il vetro" cade su una di quelle copie. `before/`
   ne tiene ogni età: la prima col nome del suo file, quelle dopo col nome e la versione che le aveva (`3-date.0.7.0.json`,
-  `5-month.0.7.0.json`). Di quale file di adesso è ognuna lo dice `keptOf`, a `MyGlass.renewed` e a `StockTest`, che legge
-  le cartelle vere e una Home salvata dalla 0.7.0. Un widget di serie che cambia ancora dopo un'altra Release lascia lì così
-  quella di mezzo.
-  - L'etichetta di Oggi e di Mese sta in cima (`y` 0.03), sulla riga della copertina di «In riproduzione» e di oggi
-    dell'«Agenda»: da nudi le maiuscole di Oggi cominciano a circa 9 dp dall'alto, come oggi dell'«Agenda», e la copertina a
-    7,6. Sulla lastra no, 8 dp più in basso della copertina: vedi i difetti noti.
+  `3-date.0.8.0.json`, `5-month.0.8.0.json`; la Torcia della 0.8.0, che diceva 20 nel file, è la prima, `9-torch.json`). Di
+  quale file di adesso è ognuna lo dice `keptOf`, a `MyGlass.renewed` e a `StockTest`, che legge le cartelle vere, una Home
+  salvata dalla 0.7.0 e una fatta coi widget della 0.8.0. Un widget di serie che cambia ancora dopo un'altra Release lascia lì
+  così quella di mezzo.
+- «Oggi» e «Mese» sono una parte sola, `date` (`measure` `day` o `month`), che si impagina da sé sulle righe dell'«Agenda»:
+  `widget/DayLayout.kt` (pura, con test, `DayLayoutTest`, che misura i caratteri veri con java.awt) dice dove sta ogni cosa, in
+  dp; `DayPart.kt` la disegna, nel box e con le lettere di `Base.agenda` (16 dp dentro una lastra, 8 senza e lettere ×215/183).
+  I widget di serie (`3-date.json`, `5-month.json`) sono quella parte e basta; quelli della 0.8.0, scritte in riquadri che a
+  una cella o in 6×8 erano alte 5–7 dp, si rinnovano (sopra).
+  - Oggi: il nome in cima, con la base a 10,5 dp come oggi dell'«Agenda» (da nudo 2,1 dp sotto la cima della copertina accanto,
+    su lastra 1,8), intero a 12 dp o corto («MER»), e su una cella sola corto fino a 11 (`LABEL_LEAST`); il numero sotto, Display
+    300, grande quanto ci sta (al più 92, e largo al più la parte/1,1: 108 da nudo a 2×2, 92 su lastra), un ventesimo più a
+    sinistra come nell'«Agenda»; in fondo «settembre 2026», o «settembre», sulla base dell'ultima riga di «In riproduzione»
+    (3,6 dal fondo), dove il numero tiene almeno due terzi di quello che avrebbe senza (`KEEPS`). Dove il nome non ci sta, o il
+    numero verrebbe sotto 24 (`NAMED`), il numero è solo, in cima (`Alone`). Sotto 100 dp di altezza (`Strip`) il numero è a
+    sinistra, al più 44, col nome accanto in alto e il mese sulla sua base, se ci stanno interi e fra le due basi c'è una riga.
+  - Mese: da 100 dp di altezza il nome del mese in cima, le iniziali dei giorni (base a 31) e le settimane, con le cifre al più
+    13,5 e quanto lasciano un settimo della larghezza (/1,65) e una settimana (·0,68), oggi su un disco nell'accento con le
+    cifre in `onAccent` (`Grid`); più basso la settimana di oggi, col nome sopra dove ci sta (`Week`). Le cifre seguono le
+    settimane del mese, la forma no: si decide su sei, e non cambia da un mese all'altro. Dove le cifre non arrivano a 10 dp
+    (`DIGITS_LEAST`) è Oggi, col nome del mese sopra e l'anno sotto («SET 23 2026»).
+  - Un nome ha il posto del più lungo del suo tipo nella lingua e nell'anno (`DayNames`, misurati una volta per lingua e anno da
+    `dayNames`, MERCOLEDÌ e WEDNESDAY): la forma è la stessa ogni giorno, cambia solo con la misura, e a mezzanotte non salta.
+  - TalkBack dice la data intera (`DayWords.spoken`, lo `stateDescription` di `WidgetView`), anche dove si vede solo il numero;
+    mentre la cornice della Home dice la misura conta quella (`HomeScreen`).
+  - Segni: quello della parte, per quello che è nel colore del testo, e uno dopo quelli di «In riproduzione» e dell'«Agenda» per
+    il nome, nel colore della parte (`DAY_MARKS`, `dayLabel`). `home/Stands.kt` guarda lo sfondo dove possono stare, nudi e sulla
+    lastra (`grounds`, coi nomi più lunghi), e la scheda di un tema li prende da lì (`FirstHome`, `pagine.md`).
+  - Nell'editor è «Data», con «Giorno» e «Mese» per scegliere cosa mostra. Una versione prima della 0.9.0 che trova la parte in
+    `settings.json` la lascia e tiene il resto.
 - «In riproduzione» è una parte sola, `playing`, che si impagina da sé come un mese (`playing/`; il widget di serie è
   `10-playing.json`). `Playing.kt` (pura, con test) dice quale app si mostra, cosa fa un tocco e quali tasti rispondono;
   `PlayingLayout.kt` (pura, con test) dove sta ogni cosa, in dp; `Players.kt` è il solo che parla con Android; `Sight.kt` è quello
@@ -122,12 +147,17 @@
   - Una copertina riempie il suo contorno (`Filled` in `Drawing.kt`), come le anteprime dei widget qui sotto: ritagliata, fino a 85 dp
     di lato nell'emulatore aveva gli angoli a scalini. Pennello e contorno nascono una volta per copertina e per misura, non a ogni
     fotogramma, o si rifarebbero di continuo mentre una si scioglie nell'altra e mentre un tasto cede.
-  - Una canzone ha le tre forme del disegno, più la copertina sola dove non c'è posto per altro. Senza una canzone una copertina non
-    c'è, e accanto al suo posto vuoto le scritte sarebbero lontane dall'icona: dove non è una striscia si impagina come la forma alta,
+  - Una canzone ha le tre forme del disegno, più la copertina sola dove non c'è posto per altro (`Form.Cover`): in cima, sulla riga
+    dove cominciano i vicini, e in mezzo di traverso; dove sotto ha posto quanto una forma alta (74 dp, `UNDER`), cioè larga una
+    cella e alta due o tre, sotto c'è il tasto che suona, col centro 15 dp sopra il fondo come la fila della forma grande. Senza
+    una canzone una copertina non c'è, e accanto al suo posto vuoto le scritte sarebbero lontane dall'icona: dove non è una striscia si impagina come la forma alta,
     icona in un angolo, tasto nell'altro, scritte in basso. Una canzone senza copertina (`Keys.Bare`) tiene la sua forma: nella larga
     le scritte cominciano accanto all'icona e arrivano in fondo, alle stesse altezze e sopra gli stessi tasti, nell'alta il tasto è a
     metà dell'icona, e la striscia, la grande e la copertina sola non cambiano. Quello che lì non cambia posto non si scioglie in se
     stesso (`Words.same`, `Lit.same`): a metà si vedrebbe meno.
+  - Un testo che va intero su più righe si rifà con righe uguali (`evenly` in `Drawing.kt`, `LineBreak.Heading`), e lo si tiene
+    se ha le stesse righe e resta intero: «Una luce accesa fino a / tardi» lasciava una parola da sola. Lo stesso nell'«Agenda»
+    (`Pen.laid`). Il misuratore li tiene tutti e due: si fa quando il testo cambia, non a ogni fotogramma.
   - Cosa fare dove Android non lo permette c'è intero o non c'è (`Words.whole`), come nell'«Agenda»: tagliato perdeva proprio quello
     («…tocca per chied…» con le lettere grandi). In una forma alta, dove sotto la nota non ci sta, prende anche il posto della nota,
     che allora non si disegna (`Written.noted`); dove non ci sta nemmeno così resta il titolo, e TalkBack la dice. In una striscia la
@@ -170,8 +200,9 @@
     volta, non una come nella ricerca (`once`). Sotto il titolo «12:30 – 13:00», «Tutto il giorno», «Fino alle 10:15» mentre va,
     «Dalle 22:00» se finisce un altro giorno, «Fino a venerdì 25» per uno di più giorni (`inAgenda`): le parole sono quelle della
     ricerca (`Words`), e per questo il giorno ha il suo numero anche dove il disegno non l'aveva.
-  - Quattro forme (`AgendaLayout.Form`): larga, da 202 dp (oggi a sinistra in una colonna di 100, col numero grande, gli impegni a
-    destra), stretta (due celle: «MERCOLEDÌ 23» in cima e gli impegni sotto), striscia (meno di 100 dp di altezza: il primo
+  - Quattro forme (`AgendaLayout.Form`): larga, da 243 dp (oggi a sinistra in una colonna di 100, col numero grande, gli impegni a
+    destra con almeno 131 dp, `TITLE_WIDE`, quanto «Cena della vigilia»: con 90 un 3×2 tagliava i titoli di tre parole), stretta
+    (da due a tre celle, e un 4×2 nudo in 5×7: «MERCOLEDÌ 23» in cima e gli impegni sotto), striscia (meno di 100 dp di altezza: il primo
     impegno, col giorno accanto se non è oggi), giorno (una cella di larghezza: solo oggi, il numero grande quanto ci sta; dove
     il nome sopra lo lascerebbe più piccolo del doppio del nome, o il nome non ci sta, il numero è solo, `named`). Il numero è
     scritto un ventesimo della sua grandezza più a sinistra del resto (`numberX`): così il suo inchiostro sta in linea col nome
@@ -179,9 +210,12 @@
     la taglia myGlass, dopo il più lungo inizio che ci sta coi puntini, e niente ne resta nascosto (`Pen.lay`): coi puntini di
     Compose perdeva la prima lettera (`agenda-long`). E ogni scritta va nel suo verso (`TextDirection.Content`): Compose le dà
     quello dello schermo, e i puntini di un titolo arabo andavano dopo la sua prima parola.
-    Righe di 37 dp ogni 48, la riga di un giorno 26, la linea 3×33 dp a 2 dalla cima della riga. Ci stanno le righe che stanno,
-    con mezzo dp di tolleranza (`SPILLS`), e un giorno non è mai l'ultima. Senza lastra lettere, righe e passo sono più grandi di
-    215/183, come nelle altre parti: un 4×2 nudo ha posto per tre impegni, o due e un giorno. Nella finestra della pagina Widget si
+    Righe di 37 dp ogni 48, la riga di un giorno 23 (il suo nome sta più vicino ai suoi impegni che a quello sopra: 22,5 dp dalla sua
+    base al titolo dopo), la linea 3×33 dp a 2 dalla cima della riga. Ci stanno le righe che stanno, con mezzo dp di tolleranza
+    (`SPILLS`), e un giorno non è mai l'ultima: il 2×2 su lastra ha posto per due impegni, un giorno e un altro (27 + 48 + 48 + 23 +
+    37 = 183). Dove un titolo avrebbe meno di 90 dp resta solo oggi, e una striscia ha il numero a sinistra dove accanto un titolo ne ha 90
+    (`TITLE_LEAST`, `numbered`). Senza lastra lettere, righe e passo sono più grandi di 215/183, come nelle altre parti: un 4×2 nudo ha posto
+    per tre impegni, o due e un giorno. Nella finestra della pagina Widget si
     impagina come sulla lastra, come «In riproduzione» (`framed`): il 4×2 del disegno, tre impegni e «DOMANI». Le misure dicono le stesse cose a
     chi disegna, a chi chiede dove è un dito (`at`) e a chi guarda lo sfondo (`grounds`); `agenda_taps` in
     `.github/preview-release.py` tocca in punti presi da loro.
@@ -191,11 +225,15 @@
     Titoli, ore e giorni sono nella tinta del testo; oggi nel colore della parte, l'accento, come l'etichetta di «In riproduzione».
   - Senza permesso: il segno del calendario (lo stesso della ricerca, `Mark.Calendar`), «Agenda» e «Android non lo permette ancora:
     tocca per chiederlo.», detto come «In riproduzione» senza una canzone: il segno dove sta oggi, le parole da sinistra in fondo,
-    sotto il segno, con l'ultima riga alla stessa distanza dal fondo; in una striscia accanto al segno, a metà altezza. La frase
+    sotto il segno, con l'ultima riga alla stessa distanza dal fondo; in una striscia accanto al segno, tutte insieme a metà altezza
+    dalla cima delle maiuscole del nome alla base dell'ultima riga, che possono uscire di 4,5 dp in tutto (`STRIP_SPILLS`), come
+    `write` di `PlayingLayout`. Sopra il nome c'è quanto prendono le sue maiuscole (`CAPS`, 11,6), come sopra le parole di «In
+    riproduzione»: due widget accanto, alti uguali, lo dicono nello stesso modo, con le stesse righe (`AgendaTest`). La frase
     c'è intera o non c'è (`Pen.uncut`): tagliata perdeva proprio cosa fare («…tocca per chied…»). Dove sotto il segno non ci sta
-    prende anche il suo posto, e il segno non si disegna; dove non ci sta nemmeno così, o in una striscia, resta «Agenda» da solo
-    (TalkBack la dice sempre). Dove stanno lo dice `AgendaLayout` (`refusedFrom`,
-    `refusedLines`, `unsignedLines`, `refusedFirst`), puro, e `AgendaTest` lo mette accanto a `PlayingLayout`. Si chiede quando il widget
+    prende anche il suo posto, e il segno non si disegna; dove non ci sta nemmeno così resta «Agenda» da solo (TalkBack la dice
+    sempre). Il 4×1 nudo in 4×6 ha due righe accanto al segno (62,5 dp su 85); in 6×8, alto 56, solo il nome. Dove stanno lo dice
+    `AgendaLayout` (`refusedFrom`, `refusedLines`, `unsignedLines`, `refusedFirst`), puro, e `AgendaTest` lo mette accanto a
+    `PlayingLayout`. Si chiede quando il widget
     arriva sulla Home, dalla pagina Widget o dall'editor (`MainActivity.asks`; dall'editor solo se prima non l'aveva, come sopra), e
     a un tocco (`HomeState.dating`, `AllowCalendar`): prima la nostra domanda, poi Android. Mai da soli, mai all'avvio. **Un sì vale
     anche per la ricerca** (`Search.calendarGiven`). Dopo due no Android non chiede più: allora si apre la sua pagina per myGlass.

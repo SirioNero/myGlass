@@ -532,6 +532,7 @@
     <string name="part_bar">Bar</string>
     <string name="part_dial">Clock</string>
     <string name="part_month">Month</string>
+    <string name="part_date">Date</string>
     <string name="part_app">App</string>
     <string name="part_photo">Photo</string>
     <string name="part_shape">Shape</string>
