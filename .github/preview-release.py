@@ -9673,6 +9673,14 @@ def calendar_pages(name, package):
         why = next((line.split("AndroidRuntime: ", 1)[-1] for line in new[-1].splitlines() if "Exception" in line or "Error" in line), "")
         return Wrong(f"{package} stopped as it opened the page of a new event: {why or 'see crash-others.txt'}")
 
+    def tapped(typed):
+        """A touch on the card of [typed], until the app is in front: where it stopped before it got there, as the calendar of the
+        emulators may in less than a second, what stopped() says of it."""
+        try:
+            return plan_tapped(typed, package)
+        except Wrong as wrong:
+            raise stopped() or wrong
+
     def page(called, how):
         """The page of a new event of the app, in front: its picture, and all that the app says on it, of nothing else."""
         if not until(lambda: front() == package, 20):
@@ -9689,12 +9697,12 @@ def calendar_pages(name, package):
         calendar_only(package)
         for kind in REAL_KINDS:
             typed, title, *_ = plan_written()[kind]
-            page(f"calendars-{name}-{kind}", plan_tapped(typed, package))
+            page(f"calendars-{name}-{kind}", tapped(typed))
             if title not in pages[-1].split("\n", 1)[1]:
                 raise Wrong(f"the page of a new event of {package} has not {title!r}: see calendars-{name}-{kind}.png and calendars-{name}.txt")
         adb("shell", "cmd", "alarm", "set-timezone", WEST)
         typed = plan_written()["days"][0]
-        page(f"calendars-{name}-west-days", f"{plan_tapped(typed, package)}, with the clock of {WEST}")
+        page(f"calendars-{name}-west-days", f"{tapped(typed)}, with the clock of {WEST}")
         adb("shell", "cmd", "alarm", "set-timezone", ROME)
         _, title, begin, end, *_ = plan_written()["days"]
         first, after = begin // 86400000 * 86400000, (end // 86400000 + 1) * 86400000
