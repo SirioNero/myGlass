@@ -532,8 +532,8 @@
     "Ricerca" Android chiede; dopo un no la pagina lo dice, sono salvati accesi e il calendario non si legge, né Android
     richiede da sé mentre si scrive; la proposta in fondo ai risultati richiede, e dopo un sì «domani» li dà sotto «Domani ·
     …», con le sole ore, e sopra la riga del web), `events-card` (il primo trovato è una scheda, letta in una frase: titolo, «Domani, dalle 12:30 alle
-    13:00», luogo; quello passato è una riga sotto "Mostra altri", con la sua data; le altezze in dp vanno accanto
-    all'esito), `events-map` (la freccia apre l'amica su `geo:0,0?q=` col solo luogo), `events-open` (il calendario
+    13:00», luogo; quello passato è una riga sotto «Impegni passati, 1», che la apre, con la sua data; le altezze in dp vanno
+    accanto all'esito), `events-map` (la freccia apre l'amica su `geo:0,0?q=` col solo luogo), `events-open` (il calendario
     dell'emulatore cade su quello che Android scrive per aprire un impegno, `events/<id>` coi due momenti, perché prende l'id
     per un numero: lì è spento, e il calendario è l'amica, che dice cosa le arriva. Un tocco le dà il tennis dalle 18 della
     prossima volta, quella della scheda, e non della prima; il tasto Vai il dentista di domani), `events-change` (il titolo
@@ -557,6 +557,33 @@
     dell'app di ricerca di Android, sulla Home, e un tocco sul primo «Search» apriva quella. Lì la linea del calendario deve
     stare a destra del testo, dentro la riga, e la freccia della scheda a sinistra: se è a destra il controllo è `FAIL`; se
     Android non dà la lingua, `not seen`. Le foto coi caratteri al 200% si fanno lo stesso.
+  - `events-past`, quello che è finito tra gli impegni trovati (`impegni.md`), cogli impegni accesi e permessi (`past_ready`):
+    oltre a quelli di `some_events`, tre dentisti passati (200, 400 e 800 giorni fa), un oculista di 10, 45, 400 e 2.300
+    giorni fa e niente da venire, un commercialista di 500, 900 e 1.300 giorni fa, tre acquagym da venire e una di 20 giorni
+    fa, un trasloco tutto ieri (`past_events`, `PAST_DAYS`). Quelli di più di un anno fa li dà la lettura più indietro, dalla
+    tabella degli impegni. Le schede e le righe si leggono come TalkBack le dice (`titled`), il giorno come lo scrive myGlass
+    (`day_said`). `events-past-one` (il dentista di domani, e sotto «Impegni passati, 4»; aperta, i quattro passati sotto,
+    dall'ultimo, con l'anno quando sono più di sei mesi fa; la scheda e la riga restano dov'erano e la riga del web scende;
+    toccata di nuovo si chiude, e una lettera tolta dal campo, altre parole, la chiude), `events-past-three` (tre acquagym da
+    venire, scheda e due righe, senza "Mostra altri", e sotto «Impegni passati, 1»; con cinque, "Mostra altri" tra le prime tre
+    e la riga dei passati, e mostra le cinque e nessuna passata), `events-past-none` (niente da venire: la scheda è l'oculista
+    di 10 giorni fa, letta «Passato, una settimana fa. Oculista. …», e sotto «Altri impegni passati, 2»; aperta, quello di 45
+    giorni e quello di 400, non quello di sei anni fa), `events-past-years` (il commercialista: «Passato, un anno fa.» col suo
+    anno, e sotto gli altri due, con i loro), `events-past-series` (il tennis: la scheda è la prossima volta, e sotto la riga
+    dei passati solo l'ultima, di 5 giorni fa, col nome del giorno), `events-past-yesterday` (il trasloco di ieri: «Passato.
+    Trasloco. Ieri, tutto il giorno», da solo), `events-past-quiet` (come `events-quiet`, con le parole di questi).
+  - `events-past-more`, con l'amica installata (il suo `Reader.kt`) e gli stessi impegni: `events-past-talkback` (l'amica, come
+    TalkBack, sente «Impegni passati, 4» come un bottone che apre, `android.widget.Button click,expand`; premuta senza dito si
+    apre, e allora chiude, `click,collapse`; la scheda dell'oculista comincia con «Passato, una settimana fa.» e «Altri impegni
+    passati, 2» è un bottone che apre: `read_and_told`), `events-past-far` (6.400 impegni scritti con `sqlite3` nel database del
+    calendario, uno ogni 12 ore da otto anni fa a un anno avanti, e tolte le volte che Android aveva calcolato, che rifà: tre
+    ricerche di «zibaldone», e in ognuna la lettura più indietro deve durare meno di quella dell'anno, se no la prima risposta
+    l'ha aspettata; la riga dei passati dice quanti ne sono finiti negli ultimi cinque anni, uno più o uno meno; aperta, myGlass
+    è lo stesso processo. Accanto all'esito, di ogni ricerca, quante volte in quanti ms e quanti impegni in quanti ms;
+    `events-past-far.txt` è quello che ha detto `sqlite3`), `events-past-more-quiet` (come `events-quiet`).
+  - `events-past-seen`: `events-past-themes` (foto `events-past-<tema>-<cosa>`: `open` la riga chiusa sotto il dentista di
+    domani, `fold` aperta, con anni diversi, `past` l'oculista, passato, `series` il tennis aperto, `yesterday` il trasloco; sotto
+    Chiaro sopra una foto scura, Scuro, Carta e coi caratteri al 200%).
   - `plan`, un impegno nuovo scritto nella ricerca (`ricerca-scrivere.md`), con l'amica sola app che apre la pagina di un impegno
     nuovo: la sua (`.NewEvents`, spenta finché un controllo non la accende con `pm enable`) dice sullo schermo tutto quello che le
     arriva, e quella del calendario dell'emulatore è spenta. L'orologio è quello di Roma, a un'ora da UTC: in UTC un giorno
