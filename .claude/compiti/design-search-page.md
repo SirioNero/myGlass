@@ -33,8 +33,9 @@ Il primo blocco sotto una `Section` le sta a 16 dp (senza titolo, o `opens = tru
 6. «Casa»: `HouseSwitch` com'è, dopo il web e prima delle note (Plancia, come loro).
 7. `Fold` «Scrivi le note in»: dentro `NotesBlock` senza il suo titolo. Lo stato è il nome scelto («Spesa», «Nessun posto»).
 
-Dentro ogni gruppo gli interruttori di oggi, coi loro dettagli e le righe `Stuck`, in `Rows` con `Hairline`. Una fonte che non
-c'è (senza Plancia, senza orologio) non si vede e non si conta; un gruppo senza niente non c'è.
+Dentro ogni gruppo gli interruttori di oggi, coi loro dettagli e le righe `Stuck`, in `Rows` con `Hairline`. `PlayersBlock`,
+`EngineBlock` e `NotesBlock` vi perdono il titolo del loro `Block`: lo dà `Question`, o il gruppo. Una fonte che non c'è (senza
+Plancia, senza orologio) non si vede e non si conta; un gruppo senza niente non c'è.
 
 **La riga del gruppo.** Come una `Line` col dettaglio: titolo Body, sotto lo stato (Small, `soft`, 2 dp sopra), tutti e due
 `LineBreak.Heading` e senza limite di righe; `FoldArrow` in fondo, `FoldGap` 10, almeno 56 dp, 8 dp sopra e sotto. A `Fold` va
