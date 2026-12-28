@@ -164,6 +164,14 @@ fun PlanWords.said(written: Written, today: LocalDate, zone: ZoneId): List<Strin
     out
 }
 
+/**
+ * A piece of [said] as the card writes it. Alone wider than a line, as with letters twice as large, it breaks at its spaces, never
+ * inside a word, and a number stays with what comes after it: «domenica» «10 gennaio»; «09:00 –» «10:00»; «3:00 PM».
+ */
+fun String.numbersKept(): String = replace(AFTER_A_NUMBER, "\u00A0")
+
+private val AFTER_A_NUMBER = Regex("(?<=\\d) ")
+
 /** When the event [written] is, as it is read aloud, with the dates whole: «domani, venerdì 1 gennaio, alle 15:00». */
 fun PlanWords.aloud(written: Written, today: LocalDate, zone: ZoneId): String = with(words) {
     val out = ArrayList<String>()

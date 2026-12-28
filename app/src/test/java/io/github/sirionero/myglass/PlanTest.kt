@@ -27,6 +27,7 @@ import io.github.sirionero.myglass.search.extras
 import io.github.sirionero.myglass.search.given
 import io.github.sirionero.myglass.search.heading
 import io.github.sirionero.myglass.search.namedIn
+import io.github.sirionero.myglass.search.numbersKept
 import io.github.sirionero.myglass.search.said
 import io.github.sirionero.myglass.search.shown
 import io.github.sirionero.myglass.search.wholeName
@@ -144,6 +145,18 @@ class PlanTest {
         assertEquals("Ogni martedì, alle 18:00", italian.card("palestra ogni martedì alle 18"))
         assertEquals("Every Tuesday, at 6:00 PM", english.card("palestra ogni martedì alle 18"))
         assertEquals("Venerdì 3 dicembre 2027, alle 20:00", italian.card("cena il 3 dicembre alle 20"))
+    }
+
+    @Test
+    fun `a piece of when that is wider than a line breaks between words, and a number stays with what comes after it`() {
+        val pieces = { typed: String, words: PlanWords -> words.said(written(typed, sunday)!!, LocalDate.parse(sunday.take(10)), rome).map { it.numbersKept() } }
+        val held = '\u00A0'
+        assertEquals(listOf("Martedì 12$held–", "sabato 16${held}gennaio"), pieces("ferie dal 12 al 16 gennaio", italian))
+        assertEquals(listOf("Domani,", "lunedì 28,", "09:00$held– 10:00"), pieces("riunione domani dalle 9 alle 10", italian))
+        assertEquals(listOf("Tuesday 29,", "at 3:00${held}PM"), pieces("dentista martedì alle 15", english).map { it.replace('\u202F', held) })
+        assertEquals(listOf("Venerdì 3${held}dicembre 2027,", "alle 20:00"), pieces("cena il 3 dicembre alle 20", italian))
+        // A day with no number, and all day, break as they are.
+        assertEquals(listOf("Ogni martedì,", "tutto il giorno"), italian.said(Written("x", LocalDate.of(2026, 12, 29), every = Repeat(ChronoUnit.WEEKS), by = Clue.Date), LocalDate.parse(sunday.take(10)), rome).map { it.numbersKept() })
     }
 
     @Test
