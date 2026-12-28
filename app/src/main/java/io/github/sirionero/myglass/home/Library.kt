@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imeAnimationTarget
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBars
@@ -317,8 +319,8 @@ fun Library(
         UnderField(sheet, travel, scrolled = { query.text.isBlank() && if (collections) !alphabet.value && shelves.canScrollBackward else grid.canScrollBackward }) {
             if (collections) {
                 val gathered by rememberCollections(apps) { !sheet.out }
-                Collections(gathered, shelves, around(FIELD_SIDE), cols, iconSize, hands, opening, travel::end, Modifier.seen { !sheet.focus && query.text.isBlank() && !alphabet.value }) {
-                    ListedApp(it, iconSize, hands, travel::end, inSpace = true)
+                Collections(gathered, shelves, around(FIELD_SIDE), cols, iconSize, hands, opening, travel::end, Modifier.seen { !sheet.focus && query.text.isBlank() && !alphabet.value }) { app, shown ->
+                    ListedApp(app, iconSize, hands, travel::end, inSpace = true, shown = shown)
                 }
                 // Made the first time that it is wanted, and then kept.
                 var made by remember { mutableStateOf(false) }
@@ -584,14 +586,20 @@ private fun Context.keyboard(): String? = runCatching { Secure.getString(content
 
 /**
  * An app in the list, which goes up behind the [field], or among those opened more or found, that stay under it. One
- * [inSpace] is on the glass of the private space, which says whose it is: there it has no badge.
+ * [inSpace] is on the glass of the private space, which says whose it is: there it has no badge. Its icon is the picture of
+ * the list, [iconSize] large, and is seen as large as [shown]: under collections that are smaller, as their icons, which are
+ * that picture too.
  */
 @Composable
-private fun ListedApp(app: AppEntry, iconSize: Dp, hands: Hands, field: () -> Int = { 0 }, inSpace: Boolean = false) {
+private fun ListedApp(app: AppEntry, iconSize: Dp, hands: Hands, field: () -> Int = { 0 }, inSpace: Boolean = false, shown: Dp = iconSize) {
     val quiet = keyboardAway()
     val spot = remember { Placed() }
     val push = rememberPush(Motion.ICON_GIVES)
     val dots = dotSaying(listOf(app))
+    // Smaller, it is the same picture drawn smaller, as a collection draws its own. The copy that its menu lifts is where it is
+    // and as large, and not as large as on the Home, which here is wider than its place.
+    val smaller = remember { Placed() }
+    val picture by rememberUpdatedState(smaller.takeIf { shown < iconSize })
     AppWithName(
         app,
         iconSize,
@@ -599,6 +607,10 @@ private fun ListedApp(app: AppEntry, iconSize: Dp, hands: Hands, field: () -> In
         onGlass = inSpace,
         badge = !inSpace,
         dot = DotPlace.List,
+        icon = if (shown < iconSize) Modifier.onPlaced { smaller.there = it }.size(shown).graphicsLayer {
+            scaleX = shown / iconSize
+            scaleY = shown / iconSize
+        }.requiredSize(iconSize) else Modifier,
         modifier = Modifier
             .fillMaxWidth()
             .onPlaced { spot.there = it }
@@ -606,7 +618,7 @@ private fun ListedApp(app: AppEntry, iconSize: Dp, hands: Hands, field: () -> In
                 contentDescription = dots.said(if (inSpace) app.label else app.said)
                 role = Role.Button
                 onClick { hands.launch(app, null); true }
-                onLongClick { quiet(); hands.ask(app, spot.bounds, field()); true }
+                onLongClick { quiet(); hands.ask(app, spot.bounds, field(), picture?.whole); true }
             }
             .saysDots(dots)
             .pointerInput(app.key, hands) {
@@ -624,18 +636,18 @@ private fun ListedApp(app: AppEntry, iconSize: Dp, hands: Hands, field: () -> In
                         push.up(true)
                         // Not for the menu that comes: closed, it is over the same search.
                         quiet()
-                        hands.ask(app, spot.bounds, field())
+                        hands.ask(app, spot.bounds, field(), picture?.whole)
                     },
                     onTap = {
                         quiet()
-                        hands.launch(app, iconBox(spot.bounds, iconSize.toPx(), 0f))
+                        hands.launch(app, picture?.bounds ?: iconBox(spot.bounds, iconSize.toPx(), 0f))
                     },
                 )
             }
             // The list has given it a layer already.
             .drawWithContent {
                 val given = push.scale
-                if (given == 1f) drawContent() else scale(given, pivot = Offset(size.width / 2, iconSize.toPx() / 2)) { this@drawWithContent.drawContent() }
+                if (given == 1f) drawContent() else scale(given, pivot = Offset(size.width / 2, shown.toPx() / 2)) { this@drawWithContent.drawContent() }
             },
     )
 }
