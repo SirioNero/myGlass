@@ -6,6 +6,8 @@ import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.home.place
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.widget.Ground
+import io.github.sirionero.myglass.widget.Measure
+import io.github.sirionero.myglass.widget.PartKind
 import io.github.sirionero.myglass.widget.Renewed
 import io.github.sirionero.myglass.widget.WidgetSpec
 import io.github.sirionero.myglass.widget.keptOf
@@ -129,7 +131,10 @@ class StockTest {
             val was = saved.tile("ready-made-$file")?.widget
             assertEquals(file, before.getValue("$file.0.7.0.json").spoken("it"), was)
             assertEquals(file, now.getValue("$file.json").spoken("it"), after.tile("ready-made-$file")?.widget)
-            assertEquals(file, 0.03f, now.getValue("$file.json").parts.first().y, 0f)
+            // A part that lays itself out, as the events, in all of the widget: on their lines (DayLayoutTest).
+            val part = now.getValue("$file.json").parts.single()
+            assertEquals(file, PartKind.Date, part.kind)
+            assertEquals(file, listOf(0f, 0f, 1f, 1f), listOf(part.x, part.y, part.w, part.h))
         }
         // And so does the Home that it made at its first start, in the Preview; with its Oggi changed by a hair it is somebody's own.
         val first = readSettings(published().getValue("0.7.0-home")).settings.home
@@ -137,6 +142,39 @@ class StockTest {
         val today = first.named("Oggi")
         val mine = first.replace(today.id, checkNotNull(today.widget).let { it.with(1, it.parts[1].copy(h = 0.55f)) })
         assertSame(mine, mine.renewed(stock))
+    }
+
+    /**
+     * Oggi and Mese of 0.8.0 were words in boxes, unread in one cell: who has them as they were gets those that lay themselves out,
+     * where they were and as large, and so the torch that is as round as the panes beside it. Those that somebody changed stay.
+     */
+    @Test
+    fun `a Home of the version before gets the day, the month and the torch of now, and keeps those it changed`() {
+        assertEquals(Measure.Day, now.getValue("3-date.json").parts.single().measure)
+        assertEquals(Measure.Month, now.getValue("5-month.json").parts.single().measure)
+        for (language in listOf("it", "en")) {
+            val was = HomeLayout(
+                tiles = listOf(
+                    Tile("oggi", widget = before.getValue("3-date.0.8.0.json").spoken(language), col = 0, row = 0, w = 2, h = 2),
+                    Tile("mese", widget = before.getValue("5-month.0.8.0.json").spoken(language).copy(w = 4, h = 1), page = 1, col = 0, row = 3, w = 4, h = 1),
+                    Tile("torcia", widget = before.getValue("9-torch.json").spoken(language), col = 2, row = 0, w = 1, h = 1, panel = Panel.Off),
+                ),
+            )
+            val after = was.renewed(stock)
+            assertEquals(language, now.getValue("3-date.json").spoken(language), after.tile("oggi")?.widget)
+            assertEquals(language, now.getValue("5-month.json").spoken(language).copy(w = 4, h = 1), after.tile("mese")?.widget)
+            assertEquals(language, now.getValue("9-torch.json").spoken(language), after.tile("torcia")?.widget)
+            // Nothing moves, and nothing that was chosen for them changes.
+            assertEquals(language, was.tiles.map { it.copy(widget = null) }, after.tiles.map { it.copy(widget = null) })
+            assertSame(after, after.renewed(stock))
+        }
+        // One whose day somebody moved by a hair, or whose torch has another curve, is somebody's own.
+        val today = before.getValue("3-date.0.8.0.json").spoken("it")
+        val torch = before.getValue("9-torch.json").spoken("it")
+        for (mine in listOf(today.with(1, today.parts[1].copy(y = 0.14f)), torch.copy(base = torch.base.copy(radius = 12f)))) {
+            val home = HomeLayout(tiles = listOf(Tile("mine", widget = mine, w = mine.w, h = mine.h)))
+            assertSame(home, home.renewed(stock))
+        }
     }
 
     @Test
