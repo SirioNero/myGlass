@@ -248,6 +248,9 @@ private fun Root(home: HomeState, seen: () -> Unit, bars: (Boolean, Boolean) -> 
     val phone = isSystemInDarkTheme()
     // As the phone is, or the other half of the day while Aspetto shows it: only here, and not for Android.
     val dark = home.dark(phone, settings)
+    // Forgotten once Aspetto and its pages are closed, or the phone is no longer followed, also by a copy put back.
+    val halved = home.halved(settings)
+    LaunchedEffect(halved) { if (!halved) home.half = null }
     // The first time, the theme that the first Home will have: its wallpaper is read while the apps are.
     val look = remember(settings.copy(home = HomeLayout()), dark) { settings.begun(dark) { settings.home }.current(app.themes(settings), dark) }
     val density = LocalDensity.current
