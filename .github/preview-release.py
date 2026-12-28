@@ -19446,10 +19446,7 @@ TOGETHER, TOGETHER_FOUND, STRANGER_NAME = "dentista domani alle 15", "dentista",
 # The recent searches of the group, the newest first: the first reached a music app, and has its icon.
 TOGETHER_RECENT = [(TOGETHER, {"kind": "package", "key": FRIENDLY}), (TOGETHER_FOUND, {"kind": "event", "colour": -12616225}),
                    ("monte bianco", {"kind": "wiki"}), ("luce studio", {"kind": "house", "key": "light"})]
-# The groups of the search in the order of the design (Group, in search/Groups.kt), and what on the screen says that one is there:
-# its title, or of the notes the start of their row.
-GROUP_ORDER = ("Sums", "Apps", "Actions", "Chats", "Pages", "People", "Events", "House", "Music", "Sms", "Notices", "Files", "Listen",
-               "Watch", "Downloads", "Plan", "Web", "Stores", "Jot", "FromWeb")
+# What on the screen says that a group of the search is there: its title, or of the notes the start of their row.
 GROUP_TITLES = {"Conversazioni": "Chats", "Impostazioni di Android": "Pages", "Contatti": "People", "Impegni": "Events", "Casa": "House",
                 "Musica": "Music", "SMS": "Sms", "Tra le notifiche": "Notices", "File": "Files", "Da ascoltare": "Listen",
                 "Da guardare": "Watch", "Da scaricare": "Downloads", "Nuovo impegno": "Plan", "Sul web": "Web", "Negli store": "Stores",
@@ -19463,8 +19460,14 @@ NEW_TOGETHER = {"newday": TOGETHER, "hours": "riunione domani dalle 9 alle 11", 
 # group took longer than nine minutes with Android 17 (28 December 2026).
 NEW_LOOKS = (("light-on-a-dark-photo", "light", "night.png", 1.0, ("newday", "hours", "both", "english")), ("dark", "dark", None, 1.0, ("newday", "both")),
              ("light", "light", None, 1.0, ("newday", "both")), ("letters-200", "light", "night.png", 2.0, ("newday", "both")))
-# Words that are all of the name of what is found write no event (namedIn): the title of the one in the calendar has more.
-SUPPER = "Cena sabato da Elena"
+# Words that are all of the name of what is found write no event (namedIn): the titles of those in the calendar have more. Four to
+# come, on the next four Saturdays, and two of the Saturdays before: «cena sabato» has the card of the first, two rows, «Mostra altri»
+# and the row of those over, and under them the card of a new event.
+SUPPERS = (("Cena sabato da Elena", 0), ("Cena sabato con Ada", 7), ("Cena sabato al mare", 14), ("Cena sabato dai nonni", 21),
+           ("Cena sabato da Elena", -7), ("Cena sabato con Ada", -14))
+# How far from the top the card of a new event may end under the events found, with the keyboard, for it to stay under them (the
+# coordinator, 28 December 2026): further down, who writes a day and an hour wants to write it down, and the group Plan goes over Events.
+PLAN_HIGH = 520
 MORE_EN = "Show more"
 
 
@@ -19524,8 +19527,17 @@ def together_ready():
     opened_more(4)
 
 
+def group_order():
+    """The groups of the search in the order of the design, as Group has them in search/Groups.kt: that of the results."""
+    found = re.search(r"enum class Group \{([^}]*)\}", Path("app/src/main/java/io/github/sirionero/myglass/search/Groups.kt").read_text())
+    if not found:
+        raise Unseen("search/Groups.kt has no enum class Group")
+    return [one.strip() for one in found[1].split(",") if one.strip()]
+
+
 def new_events_many():
-    """The friend opens the page of a new event too, beside the calendar of the emulators: Android asks which, as nobody chose."""
+    """The friend opens the page of a new event too, beside the calendar of the emulators: Android asks which, as nobody chose. The
+    calendar has SUPPERS, and the recent searches the words of NEW_TOGETHER."""
     put_app(FRIEND, "the friend")
     adb("shell", "pm", "enable", NEW_EVENTS)
     adb("shell", "pm", "enable", CALENDAR[1])
@@ -19533,6 +19545,13 @@ def new_events_many():
     there = {found[1] for found in re.finditer(r"^\s*([\w.]+)/", said, re.M)}
     if not {FRIENDLY, CALENDAR[1]} <= there:
         raise Unseen(f"the page of a new event is opened by {sorted(there)}, and not by both the friend and the calendar of the emulators")
+    now, midnight, zone = emulator_day()
+    saturday = midnight + (5 - time.gmtime(now + zone).tm_wday) % 7 * 86400
+    said = [an_event(title, saturday + days * 86400 + 20 * 3600, saturday + days * 86400 + 22 * 3600 + 1800) for title, days in SUPPERS]
+    have = adb("shell", f"content query --uri {EVENTS} --projection title")
+    if any(f"title={title}" not in have for title, _ in SUPPERS):
+        raise Unseen(f"the calendar of the emulator did not take {SUPPERS}: {' '.join(one for one in said if one)[:200]}")
+    recents_are([(typed, {"kind": "event", "colour": -12616225}) for typed in NEW_TOGETHER.values()])
 
 
 def from_recent(typed, field=FIELD, clear=CLEAR, more="Mostra altri"):
@@ -19611,10 +19630,10 @@ def together_order():
     begin_to_scroll(find(TOGETHER) or find(CLEAR))
     if not wait(note, within=20):
         raise Wrong(f"{TOGETHER} has no row of the note, as {note!r}. On the screen: {words()}")
-    order = groups_down()
-    places = [GROUP_ORDER.index(one) for one in order]
+    order, design = groups_down(), group_order()
+    places = [design.index(one) for one in order]
     if places != sorted(places) or not {"Listen", "Plan", "Web", "Jot"} <= set(order):
-        raise Wrong(f"from the top the results of {TOGETHER} are {order}: the design has the groups in the order {GROUP_ORDER}, and these "
+        raise Wrong(f"from the top the results of {TOGETHER} are {order}: the design has the groups in the order {design}, and these "
                     f"words reach the music apps (Listen), a new event (Plan), the web and a note (Jot)")
     # From the top again: the same words, from the recent search.
     go(on(CLEAR), FIELD)
@@ -19754,16 +19773,32 @@ def together_page(looks):
         home()
 
 
+def together_new_high():
+    """«cena sabato», from its recent search, with the keyboard: the events found are the card of the first, two rows, «Mostra altri»
+    and the row of those over, and the card of a new event is where the order of the groups has it. Where it ends, from the top: under
+    the events it may end at PLAN_HIGH dp at the most; over them it is the first thing under the field."""
+    adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
+    opens_empty("With events on four Saturdays to come and two over")
+    from_recent(NEW_TOGETHER["both"])
+    over = past_row(2)
+    if not on_screen(lambda: plan_said() and find(IN_EVENTS) and find(over) and find("Mostra altri"), 20):
+        raise Unseen(f"«cena sabato» has not, with the keyboard, the events with «Mostra altri», the row of those over and the card of a "
+                     f"new event, or the screen could not be read. On the screen: {words()}")
+    as_it_comes("together-new-high", 1)
+    card, events = plan_said()[1], find(IN_EVENTS)
+    density = int(re.findall(r"\d+", adb("shell", "wm", "density"))[-1])
+    end = card[3] * 160 / density
+    under = card[1] > events[1]
+    said = f"the card of a new event is {'under' if under else 'over'} the events, and ends {end:.0f} dp from the top ({card[3]} px at {density} dpi)"
+    if under and end > PLAN_HIGH:
+        raise Wrong(f"{said}: under the events it may end at {PLAN_HIGH} dp at the most, and further down the group Plan goes over Events")
+    return said
+
+
 def together_new():
     """Pictures, to be looked at, of the card of a new event where two apps open it and nobody chose which, with the sheet of the
-    calendar and «Si apre nel calendario»: of an hour, of two hours, and «cena sabato» with «Cena sabato da Elena» in the calendar,
-    found by the words of its title over the card that would write another; one in English. Under the looks of NEW_LOOKS."""
-    now, midnight, zone = emulator_day()
-    day = midnight + (5 - time.gmtime(now + zone).tm_wday) % 7 * 86400
-    said = an_event(SUPPER, day + 20 * 3600, day + 22 * 3600 + 1800)
-    if f"title={SUPPER}" not in adb("shell", f"content query --uri {EVENTS} --projection title"):
-        raise Unseen(f"the calendar of the emulator did not take {SUPPER}: {said[:200]}")
-    recents_are([(typed, {"kind": "event", "colour": -12616225}) for typed in NEW_TOGETHER.values()])
+    calendar and «Si apre nel calendario»: of an hour, of two hours, and «cena sabato» with the suppers of SUPPERS in the calendar,
+    found by the words of their titles, beside the card that would write another; one in English. Under the looks of NEW_LOOKS."""
     adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
     put_photos()
     first, larger, missing = settings(), "settings put system font_scale {}", []
@@ -19846,7 +19881,8 @@ MY_EVENTS = "the calendar has a breakfast going on, a lunch tomorrow and a birth
 AGENDA_ON = "myGlass may read the calendar, and the widget of the events is at the top of the first page", agenda_on
 A_CALENDAR = "the friend is installed, to be the calendar of the phone while that of the emulators is turned off", lambda: put_app(FRIEND, "the friend")
 NEW_EVENTS_FRIEND = "the friend is installed, as the only app that opens a new event, and the clock is that of Rome", friend_new_events
-NEW_EVENTS_MANY = "the friend is installed, and opens a new event beside the calendar of the emulators: nobody chose which", new_events_many
+NEW_EVENTS_MANY = ("the friend is installed, and opens a new event beside the calendar of the emulators: nobody chose which; the calendar has suppers on "
+                   "Saturdays, and the recent searches the words of the new events", new_events_many)
 TOGETHER_READY = ("the friend is a house that writes notes in its list Note and a music app, the stranger a music app that finds many songs, both on "
                   "for the search, with the apps opened more and recent searches", together_ready)
 REAL_CALENDARS_IN = "Etar and Fossify Calendar are installed, those that the workflow brought, with a calendar of the phone to write in", calendars_in
@@ -20230,6 +20266,7 @@ STEPS = [
     group("together-page", OPENED, TOGETHER_READY),
     ("together-pages", "pictures of all of the page of the search, from its top to its end, with all its blocks in use: light over a dark photo, dark, light, and with letters twice as large", lambda: together_page(TOGETHER_LOOKS)),
     group("together-new", OPENED, PAST_EVENTS, NEW_EVENTS_MANY),
+    ("together-new-high", "«cena sabato», with events found on four Saturdays to come and two over, has the card of a new event where the order of the groups has it: under the events it ends within 520 dp from the top, with the keyboard", together_new_high),
     ("together-new-themes", "pictures of the card of a new event where two apps open it and nobody chose: of an hour, and under the event that is already in the calendar, light over a dark photo, dark, light, and with letters twice as large; of two hours, and in English", together_new),
     # The widget of the events: asked for when it is put on the Home, as a new phone does; then with the calendar allowed.
     group("agenda", OPENED, MY_EVENTS, A_CALENDAR),
