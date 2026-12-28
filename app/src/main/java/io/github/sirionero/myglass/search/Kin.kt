@@ -66,7 +66,8 @@ internal fun Asked.after(about: List<KinApp>): Asked = copy(apps = apps + about.
  * @param bare nothing is open on it: the search or the list, a folder, a menu, a question, a page, the changing of the Home; and no
  *   finger is carrying anything
  * @param welcomed the welcome of the first time was there in this life of the process: who has just met myGlass is not asked more
- * @param back it has come back in front since the last time the card could have come, or since the process began
+ * @param back it has come back in front, or an app has come or gone, since the last time the card could have come, or since the
+ *   process began
  */
 internal data class Moment(val front: Boolean, val bare: Boolean, val welcomed: Boolean, val back: Boolean)
 
