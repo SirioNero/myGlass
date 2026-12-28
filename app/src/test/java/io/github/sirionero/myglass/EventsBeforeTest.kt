@@ -12,14 +12,17 @@ import io.github.sirionero.myglass.events.over
 import io.github.sirionero.myglass.events.time
 import io.github.sirionero.myglass.events.until
 import io.github.sirionero.myglass.search.Planner
+import io.github.sirionero.myglass.search.Wanted
 import io.github.sirionero.myglass.search.YEAR
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -33,6 +36,7 @@ import java.time.ZoneOffset
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.random.Random
 
 /** What the search reads of the events from further back than a year, from the table of the events. Nobody here is anybody. */
@@ -105,15 +109,32 @@ class EventsBeforeTest {
     fun `what is over from further back is read with the year, at the same time, and where it can't be the year is all there is`() = runBlocking {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         try {
-            // Each waits until the other has begun: one after the other, the first would wait in vain.
+            // Further back is asked once Android has what the year asked for, not before: then each waits until the other has begun,
+            // and one after the other the first would wait in vain. Further back is read first here, and comes with the year.
             val both = CountDownLatch(2)
+            val read = CountDownLatch(1)
             val together = CopyOnWriteArrayList<Boolean>()
             val asked = CopyOnWriteArrayList<Pair<Long, Long>>()
+            val first = CopyOnWriteArrayList<Boolean>()
             fun meet() {
                 both.countDown()
                 together += both.await(5, TimeUnit.SECONDS)
             }
-            val planner = Planner(scope, { _, _ -> meet(); year }, { MutableSharedFlow() }, clock = { now }, before = { from, to -> asked += from to to; meet(); back }) {}
+            val told = AtomicInteger()
+            val planner = Planner(scope, { _, _, said ->
+                Thread.sleep(50)
+                first += asked.isEmpty()
+                said()
+                meet()
+                read.await(5, TimeUnit.SECONDS)
+                Thread.sleep(100)
+                year
+            }, { MutableSharedFlow() }, clock = { now }, before = { from, to ->
+                asked += from to to
+                meet()
+                read.countDown()
+                back
+            }) { told.incrementAndGet() }
             planner.turn(false)
             assertTrue(planner.now().events.isEmpty())
             delay(50)
@@ -122,17 +143,101 @@ class EventsBeforeTest {
             planner.refresh()
             assertEquals(year + back, planner.now().events)
             assertEquals(listOf(true, true), together.toList())
+            assertEquals(listOf(true), first.toList())
             assertEquals(listOf(now - BACK to now - YEAR), asked.toList())
+            // Nobody is told of what they were given already.
+            delay(100)
+            assertEquals(0, told.get())
             // Further back can't be read: the year is all there is, and it was read.
-            val alone = Planner(scope, { _, _ -> year }, { MutableSharedFlow() }, clock = { now }, before = { _, _ -> null }) {}
+            val alone = Planner(scope, { _, _, _ -> year }, { MutableSharedFlow() }, clock = { now }, before = { _, _ -> null }) {}
             alone.refresh()
             assertEquals(year, alone.now().events)
             assertEquals(Reading.Read, alone.now().reading)
             // The year can't be read: nothing was, whatever is further back.
-            val none = Planner(scope, { _, _ -> null }, { MutableSharedFlow() }, clock = { now }, before = { _, _ -> back }) {}
+            val none = Planner(scope, { _, _, _ -> null }, { MutableSharedFlow() }, clock = { now }, before = { _, _ -> back }) {}
             none.refresh()
             assertTrue(none.now().events.isEmpty())
             assertEquals(Reading.Unread, none.now().reading)
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    private val accountant = listOf(Event(3, 3, at("2024-03-04T10:00"), at("2024-03-04T11:00"), false, "Commercialista", null, null, null))
+
+    /** Waits until [done], as long as a test may: what comes on another thread, as Android 15 gives what is further back after the year. */
+    private suspend fun until(done: () -> Boolean) {
+        repeat(500) { if (done()) return else delay(10) }
+        assertTrue("it did not come", done())
+    }
+
+    @Test(timeout = 20_000)
+    fun `the first answer does not wait for what is further back, which comes once, and then all have it`() = runBlocking {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        try {
+            val late = CountDownLatch(1)
+            val told = AtomicInteger()
+            val planner = Planner(scope, { _, _, said -> said(); year }, { MutableSharedFlow() }, clock = { now }, before = { _, _ -> late.await(10, TimeUnit.SECONDS); back }) { told.incrementAndGet() }
+            planner.refresh()
+            // The year alone, at once: further back is still being read.
+            assertEquals(year, planner.now().events)
+            assertEquals(year, planner.now().events)
+            assertEquals(0, told.get())
+            late.countDown()
+            // Who was given the year alone is told, once; then what is asked has all of it.
+            until { told.get() == 1 }
+            assertEquals(year + back, planner.now().events)
+            assertEquals(year + back, planner.whole().events)
+            delay(100)
+            assertEquals(1, told.get())
+            // Nobody asked before it came: nobody is told, and the first answer has all.
+            val after = CountDownLatch(1)
+            val quiet = AtomicInteger()
+            val other = Planner(scope, { _, _, _ -> year }, { MutableSharedFlow() }, clock = { now }, before = { _, _ -> after.await(10, TimeUnit.SECONDS); back }) { quiet.incrementAndGet() }
+            other.refresh()
+            after.countDown()
+            assertEquals(year + back, other.whole().events)
+            assertEquals(year + back, other.now().events)
+            delay(100)
+            assertEquals(0, quiet.get())
+            // Further back has nothing, or can't be read: the year is all there is, and nobody is told.
+            for (nothing in listOf(emptyList<Event>(), null)) {
+                val empty = CountDownLatch(1)
+                val none = AtomicInteger()
+                val alone = Planner(scope, { _, _, _ -> year }, { MutableSharedFlow() }, clock = { now }, before = { _, _ -> empty.await(10, TimeUnit.SECONDS); nothing }) { none.incrementAndGet() }
+                alone.refresh()
+                assertEquals(year, alone.now().events)
+                empty.countDown()
+                assertEquals(year, alone.whole().events)
+                delay(100)
+                assertEquals(0, none.get())
+            }
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    @Test(timeout = 20_000)
+    fun `words that the year has none of wait for what is further back, and no other words do`() = runBlocking {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        try {
+            val late = CountDownLatch(1)
+            val planner = Planner(scope, { _, _, said -> said(); year }, { MutableSharedFlow() }, clock = { now }, before = { _, _ -> late.await(10, TimeUnit.SECONDS); back + accountant }) {}
+            planner.refresh()
+            // Words that the year has: at once, with what is there.
+            val (_, dentist) = withTimeout(2_000) { planner.find(Wanted("dentista"), now, rome, 60) }
+            assertEquals(year, dentist.found.map { it.event })
+            // The words of a time never look further back, nor do no words: what they find is there at once, also nothing.
+            assertTrue(withTimeout(2_000) { planner.find(Wanted("domani"), now, rome, 60) }.second.found.isEmpty())
+            assertTrue(withTimeout(2_000) { planner.find(Wanted(" "), now, rome, 60) }.second.found.isEmpty())
+            // Words that only what is over further back has: they wait for it, and find it.
+            val accounts = async { planner.find(Wanted("commercialista"), now, rome, 60) }
+            delay(200)
+            assertFalse(accounts.isCompleted)
+            late.countDown()
+            val (diary, found) = accounts.await()
+            assertEquals(accountant, found.found.map { it.event })
+            assertEquals(year + back + accountant, diary.events)
         } finally {
             scope.cancel()
         }

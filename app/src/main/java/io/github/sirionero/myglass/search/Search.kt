@@ -66,7 +66,7 @@ class Search private constructor(private val context: Context) {
     val calendar = PhoneCalendar(context)
 
     /** Whoever has them on the screen when the calendar changes has to look again. */
-    internal val events = Planner(scope, calendar::read, { calendar.changes }, calendars = calendar::calendars, before = calendar::before) { state.update { if (it == 0) 0 else it + 1 } }
+    internal val events = Planner(scope, { from, to, served -> calendar.read(from, to, served = served) }, { calendar.changes }, calendars = calendar::calendars, before = calendar::before) { state.update { if (it == 0) 0 else it + 1 } }
     val texts = TextMessages(context, scope, people)
     val notices = Notices.of(context)
     val stores = Stores(context)
@@ -442,8 +442,7 @@ class Search private constructor(private val context: Context) {
         val zone = ZoneId.systemDefault()
         val today = LocalDate.ofInstant(Instant.ofEpochMilli(now), zone)
         val day = dayAsked(wanted.typed, today)
-        val diary = events.now()
-        val finding = diary.finding(wanted, now, zone, MOST_EVENTS)
+        val (diary, finding) = events.find(wanted, now, zone, MOST_EVENTS)
         val found = finding.found
         if (found.isEmpty()) return Section(Group.Events, listOfNotNull(diary.nothing(wanted.typed, day)))
         return Section(
