@@ -14,6 +14,46 @@ La strada più pulita è quella di Android, in tre pezzi che restano separati:
 - **la testa è la ricerca di sempre**, con poche regole nuove, senza rete: timer, sveglia, «dov'è…», «accendi…»;
 - **la mano è un tocco**: dopo una frase detta non parte niente da solo.
 
+## 1. Chi ascolta
+
+Provato in un emulatore con Android 15 (corsa 5; Android 17 nelle corse 5 e 8), con tre app di prova: `bare`, senza nessun
+permesso, come myGlass oggi; `client`, col microfono; `ears`, col microfono e un servizio che ascolta per gli altri, come
+farebbe myCar.
+
+| Strada | Cosa serve a myGlass | Provato |
+|---|---|---|
+| **`SpeechRecognizer`**, col riconoscimento scelto nel telefono | il microfono (`RECORD_AUDIO`) | senza, errore 9 «permessi insufficienti», col servizio scelto o col suo nome, anche dandogli il suono già registrato (`EXTRA_AUDIO_SOURCE`). Col microfono Whisper ascolta, e Android mostra il pallino verde |
+| **La finestrella** (`RECOGNIZE_SPEECH`) | niente | `bare` apre quella di Whisper, una striscia in basso che ascolta da sola, e riceve le parole. Un tocco, e mentre c'è non si scrive |
+| **La tastiera vocale** | niente, nemmeno una riga | la tastiera di Whisper scrive nel campo di `bare` e ridà la tastiera di prima; quella di Android ha già il tasto del microfono |
+| **Le orecchie di myCar** con `BIND_INCLUDE_CAPABILITIES` | una riga `<queries>` | il servizio di `ears` registra per `bare`, non silenziato, solo finché `bare` è sullo schermo; ma **il pallino verde non compare**: chi usa il telefono non vede il microfono acceso. Senza quel segno, o con `bare` dietro, Android lo silenzia |
+| Home Assistant da `stt`, via Plancia | il microfono in Plancia, un riconoscitore in Home Assistant | in Docker: frase scritta 1,7-2,1 s dopo la fine, tre su cinque giuste |
+| Un riconoscitore dentro myGlass | il microfono, una libreria nativa, 100-650 MB di modello | scartato |
+
+Per le orecchie di myCar il pallino che manca decide: una strada che ascolta senza che Android lo dica non è pulita, e Android
+la può chiudere. myCar può dare le sue orecchie nel modo di tutti, come `RecognitionService`: allora il pallino c'è, valgono
+per ogni app, e myGlass non ha una riga in più. Un riconoscitore deve vedere chi lo chiama: quello di prova, senza
+`<queries>`, rispondeva «permessi insufficienti» anche a `client` («voicetry.client not found»); Whisper e Sayboard dichiarano
+`QUERY_ALL_PACKAGES` per questo.
+
+**I riconoscitori** (fine dicembre 2026):
+
+- **myCar** (Parakeet TDT 0.6B v3 int8, 640 MB, CC BY 4.0): il migliore in italiano, cinque frasi su cinque con la voce di Piper,
+  0,23-0,41 s a frase sul computer delle prove, caricato in 1,7 s, 656 MB in memoria. Solo la frase finita, niente parole a metà;
+  sul telefono i suoi modelli si caricano in 8-13 s e restano solo col margine di memoria di `SpeechRoom`; la build di F-Droid è
+  senza voce; e non è ancora un `RecognitionService`.
+- **Whisper** (woheller69, 4.0 su GitHub, 3.9 su F-Droid, MIT): servizio, finestrella e tastiera, senza rete dopo lo scarico dei
+  modelli (small 307 MB, base 108 MB). Solo la frase finita; carica il modello a ogni frase; non legge `EXTRA_AUDIO_SOURCE`; nel
+  silenzio ascolta 30 s e poi dà l'errore 6; un passaggio di small su 30 s di audio, nell'emulatore, 27-28 s.
+- **Sayboard** (Vosk, GPL-3): servizio e tastiera, dà le parole a metà (`partialResults` nel codice); il modello si sceglie e si
+  scarica dalla sua pagina; non provato.
+- **Transcribro** (ISC): solo inglese. **Voxscribe** e **Scrib**: tastiere; **Kõnele**: verso un server. **GrapheneOS** non
+  ne ha uno suo: Speech Services, alla versione 3, fa solo la voce che legge; il riconoscimento è annunciato, senza data.
+
+Su GrapheneOS il riconoscimento si sceglie in Impostazioni (Sistema › Lingue › Voce › Input vocale nell'Android di Whisper; il
+nome su GrapheneOS non verificato). Col microfono spento dalle impostazioni rapide un'app sullo schermo che ascolta fa uscire
+la domanda di Android «Sbloccare il microfono del dispositivo?»; il servizio di un'altra app invece riceve silenzio, e Android
+scrive che «l'utente non sarà informato».
+
 ## 3. Chi capisce
 
 Quello che la ricerca della 0.9.0 (`try/v0.9.0-both`, c25da302) fa delle frasi: le sue regole vere, chiamate da una prova
