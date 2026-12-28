@@ -35,9 +35,6 @@
   15 s), o un'altra app viene davanti da sola, chi torna entro un minuto senza il tasto Home trova l'elenco o la ricerca, con lo spazio
   chiuso, e non la Home (`Unlocking` in `home/SpaceRows.kt`: a schermo acceso ogni fermata della Home in quel momento è presa per la
   pagina del blocco, e una chiamata di pochi secondi non si distingue dal blocco dato con calma). Non si perde e non si vede niente.
-- La freccia di una persona di casa e quella del luogo di un impegno aprono la mappa, e Android lo scrive nel suo log di sistema
-  (ActivityTaskManager). Con Android 15 e 17 ci mette solo `dat=geo:`, senza numeri, nomi né luogo (visto in `house-people` e
-  `events`); con 13 e 14 non è stato guardato.
 - Sulla lastra le parti dei widget di serie entrano di 16 dp per lato (`Base.inset`), e quelle di «In riproduzione» e
   dell'«Agenda» si tengono un margine loro: sulla stessa fila di celle, con la lastra, «MERCOLEDÌ» di Oggi comincia 8 dp più
   in basso della copertina accanto (le maiuscole a 23,6 dp dall'alto della lastra contro 15,6, misurate sulle foto); da nudi
