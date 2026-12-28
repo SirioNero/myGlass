@@ -8,8 +8,9 @@ dov'è Caterina…): qual è la strada più pulita?». Due pagine; poi le prove 
 La strada più pulita è quella di Android, in tre pezzi che restano separati:
 
 - **le orecchie non sono di myGlass**: la ricerca chiede al telefono di ascoltare (`SpeechRecognizer`) e il telefono usa il
-  riconoscimento vocale scelto nelle sue Impostazioni. Su GrapheneOS oggi è Whisper, da F-Droid; domani può essere myCar, il
-  migliore in italiano, se offre le sue orecchie nello stesso modo;
+  riconoscimento vocale scelto nelle sue Impostazioni. Su GrapheneOS oggi è Whisper, da F-Droid, che capisce ma è lento
+  (nell'emulatore 30 s a frase); il vero orecchio italiano è quello di myCar (un terzo di secondo, cinque frasi su cinque), se
+  lo offre nello stesso modo;
 - **la testa è la ricerca di sempre**, con quattro regole nuove, senza rete: «dov'è…», «accendi…», il timer, la sveglia;
 - **la mano è un tocco**: dopo una frase detta non parte niente da solo.
 
@@ -43,7 +44,9 @@ insufficienti» anche a `client` («voicetry.client not found»); Whisper e Sayb
   secondo dopo l'inizio del caricamento di questo modello; la build di F-Droid è senza voce. Non è ancora un `RecognitionService`.
 - **Whisper** (woheller69; 4.0 su GitHub, 3.9 su F-Droid; MIT): servizio, finestrella e tastiera, senza rete dopo lo scarico dei
   modelli (small 307 MB, base 108 MB). Solo la frase finita; carica il modello a ogni frase; non legge `EXTRA_AUDIO_SOURCE`; nel
-  silenzio ascolta 30 s, poi errore 6. Con le frasi vere: corsa 8, sezione 2.
+  silenzio ascolta 30 s, poi errore 6. Con le frasi vere (corsa 8): small scrive «attiva un timer di 10 minuti», «Dove
+  Caterina?», «Accendi la luce in cucina.», ma «Dentista martedielle 15» e «Mettilas Vialesete», 29-30 s a frase; base 10 s,
+  «Dove catarina?», «Dentista Marte di alle 15».
 - **Sayboard** (Vosk, GPL-3): servizio e tastiera; dà le parole a metà (`partialResults`, nel codice); il modello si sceglie e si
   scarica dalla sua pagina; non provato.
 - **Transcribro** (ISC): solo inglese. **Voxscribe**, **Scrib**: tastiere. **Kõnele**: verso un server. **GrapheneOS** non ne ha
@@ -166,8 +169,14 @@ Piper (voce `it_IT-paola-medium`) ed espeak-ng; nell'emulatore arrivano dal micr
   (le app di prova non rispondevano, poi il job è stato fermato): niente risultati con Android 17 da questa corsa.
 - **Corsa 6** ([52249904467](https://github.com/SirioNero/myGlass/actions/runs/52249904467)): Home Assistant, frasi scritte e
   dette.
-- **Corsa 8** ([52255716993](https://github.com/SirioNero/myGlass/actions/runs/52255716993)): l'emulatore con la finestra (Xvfb),
-  per sentire davvero; Android 15 e 17. (In arrivo.)
+- **Corsa 8** ([52255716993](https://github.com/SirioNero/myGlass/actions/runs/52255716993), Android 15 pubblicato dalla corsa 9):
+  l'emulatore con la finestra (Xvfb), che sente. Whisper small, chiesto da `client` con `SpeechRecognizer`: «attiva un timer di
+  10 minuti», «Dove Caterina?», «Accendi la luce in cucina.», «Dentista martedielle 15», «Mettilas Vialesete»; con espeak «A
+  gente a ucce in cucchia.»; la frase finita 33-35 s dopo la domanda, di cui 29-30 s di trascrizione. Base: «Dove catarina?»,
+  «Dentista Marte di alle 15», «accendi a uccendo chi ha» (espeak), 13-15 s; tre volte il suono non è arrivato all'emulatore
+  (errore 6 dopo 30 s), il suo microfono è incerto e satura (picchi a 32768). La finestrella e la tastiera, con small:
+  «Dove Caterina?» nel campo di `bare`, 34 s. Il pallino verde: con `ears` che ascolta da sé sì, col servizio legato di nuovo no.
+  Il riconoscitore di prova, ora che vede chi lo chiama, ascolta per `client` anche chiesto col suo nome.
 
 **Cosa vale il tempo dell'emulatore**: è un x86_64 con KVM su 4 core; Whisper ci gira in codice nativo, quindi i suoi tempi sono
 quelli di un piccolo server, non di un telefono, e di un telefono non si è misurato niente. Whisper passa sempre 30 s di audio,
