@@ -120,9 +120,16 @@
     le scritte cominciano accanto all'icona e arrivano in fondo, alle stesse altezze e sopra gli stessi tasti, nell'alta il tasto è a
     metà dell'icona, e la striscia, la grande e la copertina sola non cambiano. Quello che lì non cambia posto non si scioglie in se
     stesso (`Words.same`, `Lit.same`): a metà si vedrebbe meno.
+  - Cosa fare dove Android non lo permette c'è intero o non c'è (`Words.whole`), come nell'«Agenda»: tagliato perdeva proprio quello
+    («…tocca per chied…» con le lettere grandi). In una forma alta, dove sotto la nota non ci sta, prende anche il posto della nota,
+    che allora non si disegna (`Written.noted`); dove non ci sta nemmeno così resta il titolo, e TalkBack la dice. In una striscia la
+    nota è accanto: tutta la frase o niente. Lo sfondo guardato per le scritte senza una canzone (`grounds`) arriva fin lì.
   - Il margine se lo tiene lei (`Base.playing` in `PlayingPart.kt`): 16 dp dentro una lastra, 8 dentro il riquadro dove non ce n'è, in
     riga con le icone. Una lastra che arriva da sola sposta già le parti (`Base.inset`), un vetro che è del widget no, nemmeno quando
     sopra una foto è fatto del velo della Home (`Stand.came` e `inset` zero): senza guardare tutti e due la copertina toccava il bordo.
+    Lo stesso per la finestra di un widget nudo nella pagina Widget, che sposta già le parti di 16 dp (`Shown` in `Gallery.kt`): lì
+    si impagina come sulla lastra (`framed`), margine 0 e lettere ×1, con l'inchiostro della Home; se no stava altri 8 dp più
+    dentro, e più grande.
   - La lastra e la tinta (`stands`) si decidono su tutto lo sfondo dove può scrivere, con una canzone e senza (`grounds`), anche dove
     di solito c'è la copertina, e non su quello che suona adesso: a ogni canzone cambierebbero. L'etichetta col nome dell'app è una
     scritta nell'accento come le altre.
@@ -163,7 +170,8 @@
     quello dello schermo, e i puntini di un titolo arabo andavano dopo la sua prima parola.
     Righe di 37 dp ogni 48, la riga di un giorno 26, la linea 3×33 dp a 2 dalla cima della riga. Ci stanno le righe che stanno,
     con mezzo dp di tolleranza (`SPILLS`), e un giorno non è mai l'ultima. Senza lastra lettere, righe e passo sono più grandi di
-    215/183, come nelle altre parti: un 4×2 nudo ha posto per tre impegni, o due e un giorno. Le misure dicono le stesse cose a
+    215/183, come nelle altre parti: un 4×2 nudo ha posto per tre impegni, o due e un giorno. Nella finestra della pagina Widget si
+    impagina come sulla lastra, come «In riproduzione» (`framed`): il 4×2 del disegno, tre impegni e «DOMANI». Le misure dicono le stesse cose a
     chi disegna, a chi chiede dove è un dito (`at`) e a chi guarda lo sfondo (`grounds`); `agenda_taps` in
     `.github/preview-release.py` tocca in punti presi da loro.
   - La linea ha il colore del calendario passato da `standingOut` 3:1 (`line`) contro quello che ha davvero dietro: la media dello
@@ -172,9 +180,11 @@
     Titoli, ore e giorni sono nella tinta del testo; oggi nel colore della parte, l'accento, come l'etichetta di «In riproduzione».
   - Senza permesso: il segno del calendario (lo stesso della ricerca, `Mark.Calendar`), «Agenda» e «Android non lo permette ancora:
     tocca per chiederlo.», detto come «In riproduzione» senza una canzone: il segno dove sta oggi, le parole da sinistra in fondo,
-    sotto il segno, con l'ultima riga alla stessa distanza dal fondo; in una striscia accanto al segno, a metà altezza, e la frase
-    solo se ci sta intera, se no «Agenda» da solo (TalkBack la dice sempre). Dove stanno lo dice `AgendaLayout` (`refusedFrom`,
-    `refusedLines`, `refusedFirst`), puro, e `AgendaTest` lo mette accanto a `PlayingLayout`. Si chiede quando il widget
+    sotto il segno, con l'ultima riga alla stessa distanza dal fondo; in una striscia accanto al segno, a metà altezza. La frase
+    c'è intera o non c'è (`Pen.uncut`): tagliata perdeva proprio cosa fare («…tocca per chied…»). Dove sotto il segno non ci sta
+    prende anche il suo posto, e il segno non si disegna; dove non ci sta nemmeno così, o in una striscia, resta «Agenda» da solo
+    (TalkBack la dice sempre). Dove stanno lo dice `AgendaLayout` (`refusedFrom`,
+    `refusedLines`, `unsignedLines`, `refusedFirst`), puro, e `AgendaTest` lo mette accanto a `PlayingLayout`. Si chiede quando il widget
     arriva sulla Home, dalla pagina Widget o dall'editor (`MainActivity.asks`), e
     a un tocco (`HomeState.dating`, `AllowCalendar`): prima la nostra domanda, poi Android. Mai da soli, mai all'avvio. **Un sì vale
     anche per la ricerca** (`Search.calendarGiven`). Dopo due no Android non chiede più: allora si apre la sua pagina per myGlass.
