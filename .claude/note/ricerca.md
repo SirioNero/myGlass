@@ -92,7 +92,8 @@
     quello a cui sono arrivate (`Reached`), mai un titolo o quello che c'è dentro. Uguali senza maiuscole e accenti sono una, in
     cima; otto al più, la più nuova prima, per il tempo di «Ultime ricerche» (`Choices.recent`, di serie una settimana; «No»
     cancella quelle che ci sono). L'età la dice `Moment`: nella stessa accensione (`BOOT_COUNT`) l'orologio che nessuno sposta,
-    se no quello a muro, mai sotto zero. Non ci vanno mai: le app della riga delle app, che sono già tra le più usate, lo spazio
+    se no quello a muro, mai sotto zero. Si conta a ricerca chiusa, lontano dallo schermo: quando si chiude e ogni volta che la
+    Home torna sullo schermo, e lì si pulisce il file; mai mentre si apre, che la molla la muove (`RecentPane.kt`). Non ci vanno mai: le app della riga delle app, che sono già tra le più usate, lo spazio
     privato (`secret`), conversazioni, SMS e notifiche, le cui parole cercano quello che altri hanno scritto, note, impegni
     nuovi, conti, e quello che `sendable` butta (numeri di telefono, mail, indirizzi, numeri di più di sei cifre, codici, meno di
     tre lettere, più di cinque parole o di 40 segni). I segni sono quelli che non sono spazi: «tv a» ne ha tre.

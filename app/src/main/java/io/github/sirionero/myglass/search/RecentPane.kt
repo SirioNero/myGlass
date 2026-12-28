@@ -51,6 +51,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
@@ -97,19 +98,27 @@ fun RecentSearches(
     // As on the pane of the results: who scrolls them is looking, and the keyboard makes room.
     KeyboardLeaves(list.interactionSource)
     var more by remember { mutableStateOf(false) }
-    // Those that are too old when the search opens are not there: their age is counted then, and not at each frame.
+    // Those that are too old when the search opens are not there: their age is counted while it is closed, away from the screen, and
+    // not as it opens, while the spring moves it (vetro.md), nor at each frame. When it closes, and each time the Home is back on the
+    // screen: who opens it a week later finds none that are too old by then.
     var at by remember { mutableStateOf(recents.now()) }
+    val recount = {
+        at = recents.now()
+        recents.clean(search.choices.now.value.recent)
+    }
     LaunchedEffect(searching) {
         snapshotFlow(open).collect { now ->
-            if (now) {
-                at = recents.now()
-                recents.clean(search.choices.now.value.recent)
-            } else {
+            if (!now) {
                 more = false
                 // Only asked for: nobody's finger is on it, but it costs nothing.
                 list.requestScrollToItem(0)
+                recount()
             }
         }
+    }
+    LifecycleStartEffect(searching) {
+        if (!open()) recount()
+        onStopOrDispose { }
     }
     val shown = remember(all, chosen.recent, at) { all.fresh(at, chosen.recent) }
     val rows: (LazyListScope.() -> Unit)? = if (shown.isEmpty()) {

@@ -176,6 +176,32 @@ class RecallTest {
         assertEquals(listOf("una settimana fa", "un mese fa"), all.without("IERI").map { it.words })
     }
 
+    /** The block of braces that begins with the first one after [from] in [code]. */
+    private fun block(code: String, from: String): String {
+        val start = code.indexOf('{', code.indexOf(from).also { assertTrue("$from is not there", it >= 0) })
+        var depth = 0
+        for (at in start until code.length) {
+            if (code[at] == '{') depth++
+            if (code[at] == '}' && --depth == 0) return code.substring(start, at + 1)
+        }
+        throw AssertionError("$from has no end")
+    }
+
+    @Test
+    fun `the age of the recent searches is counted while the search is closed, never as it opens and the spring moves it`() {
+        val pane = java.io.File("src/main/java/io/github/sirionero/myglass/search/RecentPane.kt").readText()
+        val counts = block(pane, "val recount =")
+        assertTrue(counts, "recents.now()" in counts && "recents.clean(" in counts)
+        // Nowhere else, but where it is made.
+        val rest = pane.replace(counts, "").replace("mutableStateOf(recents.now())", "")
+        assertFalse("recents.now()" in rest || "recents.clean(" in rest)
+        // Where it opens or closes, only once it is closed; and as the Home comes back on the screen, only if it is closed.
+        val turns = block(pane, "snapshotFlow(open).collect")
+        assertEquals(listOf("recount()"), Regex("""recount\(\)""").findAll(block(turns, "if (!now)")).map { it.value }.toList())
+        assertFalse(turns, "if (now)" in turns || "else" in turns.replace(block(turns, "if (!now)"), ""))
+        assertTrue(block(pane, "LifecycleStartEffect(").contains("if (!open()) recount()"))
+    }
+
     @Test
     fun `the same words are those that look the same`() {
         assertEquals("caffe latte", sameWords("  Caffè   Latte "))
