@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The part of myGlass, for the emulators of this branch and for nobody else: it asks the door of myCar what the search of
+     myGlass would ask, and says what came back. Built twice: with the name of myGlass, and with a stranger's. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.sirionero.myglass">
+    <uses-sdk android:minSdkVersion="31" android:targetSdkVersion="35" />
+    <queries>
+        <intent>
+            <action android:name="io.github.sirionero.myglass.MEDIA" />
+        </intent>
+    </queries>
+    <application android:label="Glass of the test" android:hasCode="true">
+        <activity android:name="glass.Ask" android:exported="true" />
+    </application>
+</manifest>

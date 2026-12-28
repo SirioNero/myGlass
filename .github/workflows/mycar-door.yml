@@ -31,3 +31,84 @@ jobs:
 
       - name: Il lettore della porta sulle pagine vere, senza account
         run: python3 -I .github/mycar-door/pages.py "$RUNNER_TEMP/mycar/app/src/main/assets/door/read.js"
+
+  door:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        api: ["37.0"]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/mycar-door
+
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # Public, and read only. With mGBA, which myCar compiles into itself.
+      - name: myCar, il ramo della porta
+        run: |
+          git clone -q --depth 1 --branch claude/porta-myglass --recurse-submodules --shallow-submodules https://github.com/SirioNero/MyCar "$RUNNER_TEMP/mycar"
+          git -C "$RUNNER_TEMP/mycar" log -1 --format='myCar: %H %s'
+
+      # Two keys made here and gone with this machine. The first signs myCar and the app that plays myGlass, as one key
+      # signs the real two; its certificate goes in place of myGlass's in this copy of myCar, and nowhere else.
+      - name: Le chiavi di prova, e il certificato nella copia
+        run: |
+          K="$RUNNER_TEMP/keys"; mkdir -p "$K" "$RUNNER_TEMP/apks"; umask 077
+          for name in test other; do
+            openssl rand -hex 16 > "$K/$name.pass"
+            keytool -genkeypair -keystore "$K/$name.jks" -storetype PKCS12 -storepass:file "$K/$name.pass" -alias key -keyalg RSA -keysize 2048 -validity 2 -dname "CN=door $name" 2> /dev/null
+          done
+          cert=$(keytool -list -v -keystore "$K/test.jks" -storepass:file "$K/test.pass" -alias key 2> /dev/null | sed -n 's/^.*SHA256: //p' | tr -d ':\r' | tr 'A-F' 'a-f')
+          pact="$RUNNER_TEMP/mycar/app/src/main/java/io/github/sirionero/mycar/door/DoorPact.kt"
+          grep -q 'MYGLASS_CERT = "e477a4794b984927360e9ae4a31e87cb08a26c54e0e27e4334116d1c7cdccc31"' "$pact"
+          sed -i "s/MYGLASS_CERT = \"[0-9a-f]*\"/MYGLASS_CERT = \"$cert\"/" "$pact"
+          [ ${#cert} = 64 ] && grep -q "MYGLASS_CERT = \"$cert\"" "$pact" && echo "The copy of myCar answers the key of this run."
+
+      - name: myCar
+        run: |
+          cd "$RUNNER_TEMP/mycar"
+          ./gradlew :app:assembleDebug --no-daemon -q -x lint 2>&1 | grep -v -E '^(w: |warning:|Note: )' | tail -30
+          ./gradlew --stop > /dev/null 2>&1 || true; pkill -f KotlinCompileDaemon || true
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/apksigner" sign --ks "$RUNNER_TEMP/keys/test.jks" --ks-pass "file:$RUNNER_TEMP/keys/test.pass" --key-pass "file:$RUNNER_TEMP/keys/test.pass" --out "$RUNNER_TEMP/apks/mycar.apk" build/myCar-debug.apk
+          ls -l "$RUNNER_TEMP/apks/mycar.apk" | awk '{print "mycar.apk:", $5, "bytes"}'
+
+      - name: Chi fa la parte di myGlass, un'estranea e un'impostora
+        run: |
+          K="$RUNNER_TEMP/keys"; A="$RUNNER_TEMP/apks"
+          bash .github/mycar-door/glass/build.sh "$A/glass.apk" io.github.sirionero.myglass "$K/test.jks" "$K/test.pass"
+          bash .github/mycar-door/glass/build.sh "$A/stranger.apk" org.example.stranger "$K/test.jks" "$K/test.pass"
+          bash .github/mycar-door/glass/build.sh "$A/impostor.apk" io.github.sirionero.myglass "$K/other.jks" "$K/other.pass"
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: La porta, nell'emulatore
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        timeout-minutes: 25
+        env:
+          EMULATOR_NAMES: qemu-system|crashpad_handl|netsimd
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: default
+          profile: pixel_7
+          cores: 4
+          ram-size: 6144M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            bash .github/mycar-door/door.sh "$RUNNER_TEMP/apks"; echo $? > "$RUNNER_TEMP/script.status"
+            timeout 10 adb emu kill || true
+            n=0; while pgrep "$EMULATOR_NAMES" > /dev/null && [ $n -lt 30 ]; do sleep 1; n=$((n + 1)); done
+            pkill -e -KILL "$EMULATOR_NAMES" || true
+            exit "$(cat "$RUNNER_TEMP/script.status")"

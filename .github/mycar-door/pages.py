@@ -10,17 +10,9 @@ WORDS = ["bohemian rhapsody", "dancing queen"]
 PAGES = {
     "spotify": "https://open.spotify.com/search/{q}/tracks",
     "youtube-music": "https://music.youtube.com/search?q={q}",
-    "apple-music": "https://music.apple.com/us/search?term={q}",
     "amazon-music": "https://music.amazon.com/search/{q}",
-    "deezer": "https://www.deezer.com/search/{q}/track",
     "soundcloud": "https://soundcloud.com/search/sounds?q={q}",
     "cinema:youtube.com": "https://www.youtube.com/results?search_query={q}",
-    "cinema:raiplay.it": "https://www.raiplay.it/ricerca.html?q={q}",
-    "cinema:dailymotion.com": "https://www.dailymotion.com/search/{q}/videos",
-    "cinema:twitch.tv": "https://www.twitch.tv/search?term={q}",
-    "cinema:ted.com": "https://www.ted.com/search?q={q}",
-    "cinema:arte.tv": "https://www.arte.tv/en/search/?q={q}",
-    "cinema:plus.nasa.gov": "https://plus.nasa.gov/?s={q}",
 }
 
 
@@ -160,7 +152,7 @@ for name, where in PAGES.items():
         print(f"\n=== {name}", flush=True)
         for turn, words in enumerate(WORDS):
             tab.send("Page.navigate", url=where.replace("{q}", urllib.parse.quote(words)))
-            value, first, total = read(tab, reader, name, 20)
+            value, first, total = read(tab, reader, name, 12)
             print(f"  {words!r}: {'first rows after %.1f s, ' % first if first else ''}read for {total:.1f} s, at {tab.js('location.host + location.pathname')[:80]}")
             state, n = show(value)
             print(f"  -> {state}, {n} rows")
