@@ -1,6 +1,6 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 28 dicembre 2026, 15:48 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
+Riscritto il 28 dicembre 2026, 16:03 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
 fino alla 0.7 è in questo file a e151306c, quella della 0.8 a 68e93e6f).
 
 ## Da dove si riparte
@@ -54,11 +54,12 @@ tutto nell'unione **`try/v0.9.0-both`**, che ha già `versionName` 0.9.0 e `docs
 **Le prove vere, tutte buone**: Baïkal, DAVx⁵ e Fossify con 6.608 impegni; Home Assistant e Baïkal con le note (`ci/try-baikal-house`); la myCar vera con le pagine vere dei servizi (`ci/try-mycar-songs`, 17 su 17 con Android 15 e 17: a freddo le canzoni in 7-13 secondi); Xonos e Music Assistant veri con la myGlass firmata (`ci/try-music-nine`).
 L'aggiornamento dalla 0.8.1 pubblicata è giusto; la Release a mano (52306193226) pure: firma di sempre, versionCode 900. Le riletture di tutta la differenza dicono «può uscire»; i due direttori artistici anche, dopo i ritocchi qui sotto.
 
-**Cosa manca** (alle 15:48 UTC): l'unione è a **a709a397** (`try/v0.9.0-both`), con dentro tutto, anche le quattro correzioni piccole di oggi pomeriggio: `feature/nine-last` (la nota in dubbio che al 130% e al 150% perdeva «in Home Assistant»; l'interruttore di myCar accanto al suo nome),
-`feature/car-icons` (il riposo di un'icona di myCar comincia solo da una risposta vuota dopo 10 s), `feature/note-gap` (la nota a 20 dp dal gruppo che ha altre righe), `feature/nine-seen-page` (quello che una riga di una pagina dice sotto il titolo va a capo a righe pari). Compilazione e test passano. Girano:
-**le due corse intere** su 90e62f43, 52322562103 (`try/v0.9.0-final`, Android 15) e 52322565729 (`try/v0.9.0-final-17`), nove macchine per una (`inputs[machines]`, `prove.md`); e **i soli gruppi toccati da quello che è venuto dopo** su a709a397, 52329150490 (`try/v0.9.0-last`, Android 15) e 52329154849 (`try/v0.9.0-last-17`).
-Quando sono verdi, e due direttori artistici hanno guardato le foto di a709a397 (`last-look.js`): `release/v0.9.0` dall'unione, la Release a mano, e i link all'utente **stasera fra le 18 e le 20 UTC** (promesso). Il testo è nella scratchpad, `now/final09/stasera.md`: myGlass, poi Xonos, poi (se vuole) myCar.
-I tre rossi visti nelle corse dei rami con Android 15 erano tutti dei controlli, corretti: `keep-locked` (6c6f2def), `jot-scrolled` (90e62f43), `together` (6d3739b5: `pidof` non trova il nome del processo nell'istante in cui Android lo riscrive; le due corse finali non hanno questa correzione).
+**Cosa manca** (alle 16:03 UTC): l'unione è a **86b2b2b2** (`try/v0.9.0-both`), con dentro tutto, anche le quattro correzioni piccole di oggi pomeriggio: `feature/nine-last` (la nota in dubbio che al 130% e al 150% perdeva «in Home Assistant»; l'interruttore di myCar accanto al suo nome),
+`feature/car-icons` (il riposo di un'icona di myCar comincia solo da una risposta vuota dopo 10 s), `feature/note-gap` (la nota a 20 dp dal gruppo che ha altre righe: verde e guardata), `feature/nine-seen-page` (quello che una riga di una pagina dice sotto il titolo va a capo a righe pari). Compilazione e test passano. Girano:
+**le due corse intere** su 90e62f43, 52322562103 (`try/v0.9.0-final`, Android 15) e 52322565729 (`try/v0.9.0-final-17`), nove macchine per una (`inputs[machines]`, `prove.md`); **i soli gruppi toccati da quello che è venuto dopo** su a709a397, 52329150490 (`try/v0.9.0-last`, Android 15) e 52329154849 (`try/v0.9.0-last-17`);
+e **`jot jot-seen focus`** su 86b2b2b2, 52332163046 (`try/v0.9.0-jot`) e 52332166638 (`try/v0.9.0-jot-17`), che rispetto ad a709a397 cambia solo tre controlli: `jot-scrolled` (un dito troppo lento apriva il menu di un'app), `focus-scrolls` (la ricerca si riapre con le sue parole: prima della misura si tocca la X) e la foto col 130%.
+Per questo un rosso di `jot-scrolled` e un «not seen» di `focus-scrolls` nelle prime quattro corse sono già spiegati. Quando sono verdi, e due direttori artistici hanno guardato le foto di a709a397 (`last-look.js`): `release/v0.9.0` dall'unione, la Release a mano, e i link all'utente **stasera fra le 18 e le 20 UTC** (promesso).
+Il testo è nella scratchpad, `now/final09/stasera.md`: myGlass, poi Xonos, poi (se vuole) myCar.
 
 **Le altre due app, da pubblicare dall'utente**:
 - **Xonos 0.1.60** (`claude/myglass-ricerca`, 952c255, le sue tre corse verdi): le canzoni al primo tocco e solo canzoni. **Va insieme alla 0.9.0** (serve anche alla 0.8.1). Riletta due volte: si può unire. In più, da `claude/myglass-servizi` (`xonos-ready.js`): appena acceso, Music Assistant risponde prima di aver caricato Spotify, e la prima ricerca ne resta senza; Xonos lo aspetta. Se è pronta e riletta in tempo entra nella 0.1.60, se no è la 0.1.61.

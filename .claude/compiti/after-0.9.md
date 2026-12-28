@@ -89,3 +89,11 @@ Ogni punto viene da chi ha riletto, guardato o provato la 0.9.0; chi lo prende g
 56. Nelle prove: nessun controllo guarda che sotto la scheda «Nuovo impegno» il primo impegno sia una riga (`together_new_high`), né cerca «Risponde con myCar, e ascolti subito»; `car-rows` non prova davvero che al sì le icone si chiedano di nuovo; i segni delle icone non si azzerano se myGlass viene acceso da dentro myCar.
 57. Al 200% la data di un impegno finisce col puntino («Sabato 2 ·») quando l'ora va a capo: il separatore solo dove le due stanno sulla stessa riga.
 58. **Xonos, da decidere con l'utente**: l'attesa dei servizi serve anche alla ricerca in macchina e a quella del telefono, che col server appena partito hanno lo stesso guasto.
+
+## Aggiunti nelle ultime ore prima della firma (16:05)
+
+59. Con le lettere al 130% o al 150% la riga della nota in dubbio cresce di una riga mentre il suo titolo si accorcia (`difetti.md`): il titolo che se ne va dovrebbe sfumare senza occupare righe. Col direttore artistico.
+60. Anche nelle righe della ricerca, dal 130% in su, una parola resta sola («Lo permetti nella pagina di / Android»): righe pari anche lì, come adesso in `Line` di `ui/Kit.kt`.
+61. Nelle prove: `car-rows` aspetta 36 s e ne basterebbero meno; la striscia dell'Agenda 2×1 con un impegno di un altro giorno resta vuota, e i mesi corti di un periodo di più giorni non li ha visti nessuno schermo.
+62. In inglese la stessa cosa è detta «outside backups» e «out of backups»: una sola.
+63. «Mostra altri 57» potrebbe dire che ce ne sono anche oltre quelli letti, ora che sotto c'è «Altri 500 nel calendario».
