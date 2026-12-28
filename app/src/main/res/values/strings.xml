@@ -472,8 +472,8 @@
     <string name="search_notes">Write notes in</string>
     <string name="search_notes_nowhere">Nowhere</string>
     <string name="search_notes_nowhere_detail">No extra row when you search.</string>
-    <string name="search_notes_list_detail">When you tap “Write in %1$s”, what you typed goes to the %1$s list in Home Assistant, through %2$s. Undo takes it out of the list.</string>
-    <string name="search_notes_app_detail">When you tap “Write in %1$s”, %1$s receives what you typed, and can send it over the network to its services.</string>
+    <string name="search_notes_list_detail">When you tap “Write … in %1$s”, what you typed goes to the %1$s list in Home Assistant, through %2$s. Undo takes it out of the list.</string>
+    <string name="search_notes_app_detail">When you tap “Write … in %1$s”, %1$s receives what you typed, and can send it over the network to its services.</string>
     <string name="search_notes_home_list">A list at home</string>
     <string name="search_notes_a_home_list">a list at home</string>
     <string name="search_notes_shut">For the lists at home, turn on “myGlass can write in your lists” in %1$s: “A list at home” takes you there.</string>

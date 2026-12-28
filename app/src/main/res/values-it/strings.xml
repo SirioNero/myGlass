@@ -475,8 +475,8 @@
     <string name="search_notes">Scrivi le note in</string>
     <string name="search_notes_nowhere">Nessun posto</string>
     <string name="search_notes_nowhere_detail">Nessuna riga in più quando cerchi.</string>
-    <string name="search_notes_list_detail">Quando tocchi “Scrivi in %1$s”, quello che hai scritto va nell’elenco %1$s di Home Assistant, con %2$s. Annulla lo toglie dall’elenco.</string>
-    <string name="search_notes_app_detail">Quando tocchi “Scrivi in %1$s”, %1$s riceve quello che hai scritto, e può mandarlo in rete ai suoi servizi.</string>
+    <string name="search_notes_list_detail">Quando tocchi “Scrivi … in %1$s”, quello che hai scritto va nell’elenco %1$s di Home Assistant, con %2$s. Annulla lo toglie dall’elenco.</string>
+    <string name="search_notes_app_detail">Quando tocchi “Scrivi … in %1$s”, %1$s riceve quello che hai scritto, e può mandarlo in rete ai suoi servizi.</string>
     <string name="search_notes_home_list">Un elenco di casa</string>
     <string name="search_notes_a_home_list">un elenco di casa</string>
     <string name="search_notes_shut">Per gli elenchi di casa, in %1$s accendi “myGlass può scrivere nei tuoi elenchi”: “Un elenco di casa” ti porta lì.</string>

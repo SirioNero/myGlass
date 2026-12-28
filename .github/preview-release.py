@@ -12512,8 +12512,8 @@ TOO_LONG, TOO_LATE = "Troppo lungo per Note. Al più 30 lettere", "Scritta in No
 JOT_CHANGED = "Scritta in Note. Cambiata nell’elenco: non tolta"
 JOT_OFFER, JOT_COPIED = "Fanne una nota", "Nella copia le note andavano in un elenco di casa: ripeti la scelta qui."
 # What the page says under the chips: of a list, of the app, of nowhere.
-SAYS_LIST = "Quando tocchi “Scrivi in Note”, quello che hai scritto va nell’elenco Note di Home Assistant, con Friend. Annulla lo toglie dall’elenco."
-SAYS_APP = "Quando tocchi “Scrivi in Friend”, Friend riceve quello che hai scritto, e può mandarlo in rete ai suoi servizi."
+SAYS_LIST = "Quando tocchi “Scrivi … in Note”, quello che hai scritto va nell’elenco Note di Home Assistant, con Friend. Annulla lo toglie dall’elenco."
+SAYS_APP = "Quando tocchi “Scrivi … in Friend”, Friend riceve quello che hai scritto, e può mandarlo in rete ai suoi servizi."
 SAYS_NOWHERE = "Nessuna riga in più quando cerchi."
 # And of a house that does not allow notes, with the chip that opens it, where no list is chosen.
 SAYS_SHUT = "Per gli elenchi di casa, in Friend accendi “myGlass può scrivere nei tuoi elenchi”: “Un elenco di casa” ti porta lì."
