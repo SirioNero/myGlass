@@ -1,0 +1,13 @@
+together-new
+     72 s  before this script: the emulator made and started
+     52 s  before its checks, the release installs
+     14 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     29 s  before its checks, the calendar has events to come and over, some of years ago, and the search is allowed to look there, and does
+      8 s  before its checks, the friend is installed, and opens a new event beside the calendar of the emulators: nobody chose which; the calendar has suppers on Saturdays, and the recent searches the words of the new events
+     27 s  together-new-high
+    335 s  together-new-themes
+     33 s  together-new-note
+      6 s  the logs, at the end
+    505 s  all of together-new: 695 s before the 1200 s after which no other check starts
+
+   1768 s  the whole run, from the start of the build to the publishing of this
