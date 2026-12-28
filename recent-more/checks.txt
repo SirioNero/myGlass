@@ -1,0 +1,3 @@
+ok        recent-chosen: the page has «Ultime ricerche», 1 settimana until somebody chooses; No takes them all away and none comes, and with 1 settimana again they come
+ok        recent-copy: a copy of everything has none of the recent searches, nor their file, and put back it leaves those of the phone as they are. the copy has ['myglass.json', 'search.json', 'settings.json']
+ok        recent-quiet: nothing of the recent searches is in the log. 640 lines of myGlass, and none has any of 9 words

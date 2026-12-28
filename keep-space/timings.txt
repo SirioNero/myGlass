@@ -1,0 +1,9 @@
+keep-space
+     68 s  before this script: the emulator made and started
+     50 s  before its checks, the release installs
+     15 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     13 s  before its checks, a private space is made from the shell, with the clock of the emulator in it, and started
+     55 s  keep-locked
+    352 s  keep-expires
+      4 s  the logs, at the end
+    489 s  all of keep-space: 711 s before the 1200 s after which no other check starts
