@@ -1,0 +1,12 @@
+events-none
+     87 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     17 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      7 s  before its checks, the phone has no calendar that anybody sees, myGlass may read it, the search looks there, and the widget of the events is at the top of the first page
+     18 s  events-none-widget
+     87 s  events-none-search
+     29 s  events-none-page
+     96 s  events-none-comes
+      4 s  events-none-quiet
+      5 s  the logs, at the end
+    289 s  all of events-none: 911 s before the 1200 s after which no other check starts

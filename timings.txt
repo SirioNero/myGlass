@@ -1,0 +1,132 @@
+plan
+     79 s  before this script: the emulator made and started
+     54 s  before its checks, the release installs
+     17 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      1 s  before its checks, the friend is installed, as the only app that opens a new event, and the clock is that of Rome
+     72 s  plan-card
+    226 s  plan-taps
+     70 s  plan-nothing
+    158 s  plan-off
+      6 s  plan-quiet
+      4 s  the logs, at the end
+    608 s  all of plan: 592 s before the 1200 s after which no other check starts
+
+plan-seen
+     76 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     16 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+    712 s  plan-themes
+      6 s  the logs, at the end
+    760 s  all of plan-seen: 440 s before the 1200 s after which no other check starts, and more than the 720 s that a group is meant to take
+
+plan-more
+     81 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     16 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      1 s  before its checks, the friend is installed, as the only app that opens a new event, and the clock is that of Rome
+     62 s  plan-twice
+      2 s  the logs, at the end
+    108 s  all of plan-more: 1092 s before the 1200 s after which no other check starts
+
+agenda
+     84 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     24 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     11 s  before its checks, the calendar has a breakfast going on, a lunch tomorrow and a birthday after it
+      0 s  before its checks, the friend is installed, to be the calendar of the phone while that of the emulators is turned off
+     50 s  agenda-asked
+     41 s  agenda-no
+     21 s  agenda-yes
+     25 s  agenda-taps
+     48 s  agenda-measures
+      4 s  agenda-quiet
+      5 s  the logs, at the end
+    255 s  all of agenda: 945 s before the 1200 s after which no other check starts
+
+agenda-more
+     85 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     17 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     11 s  before its checks, the calendar has a breakfast going on, a lunch tomorrow and a birthday after it
+      6 s  before its checks, myGlass may read the calendar, and the widget of the events is at the top of the first page
+    184 s  agenda-changes
+     25 s  agenda-still
+    116 s  agenda-spoiled
+     21 s  agenda-taken-back
+      4 s  agenda-more-quiet
+      3 s  the logs, at the end
+    413 s  all of agenda-more: 787 s before the 1200 s after which no other check starts
+
+events-none
+     87 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     17 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      7 s  before its checks, the phone has no calendar that anybody sees, myGlass may read it, the search looks there, and the widget of the events is at the top of the first page
+     18 s  events-none-widget
+     87 s  events-none-search
+     29 s  events-none-page
+     96 s  events-none-comes
+      4 s  events-none-quiet
+      5 s  the logs, at the end
+    289 s  all of events-none: 911 s before the 1200 s after which no other check starts
+
+events-none-seen
+     71 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     41 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      8 s  before its checks, the phone has no calendar that anybody sees, myGlass may read it, the search looks there, and the widget of the events is at the top of the first page
+    147 s  events-none-themes
+      3 s  the logs, at the end
+    225 s  all of events-none-seen: 975 s before the 1200 s after which no other check starts
+
+pins
+    240 s  before this script: the emulator made and started
+     49 s  before its checks, the release installs
+     14 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     56 s  pin-asked
+     33 s  pin-added
+     64 s  pin-places
+     20 s  pin-stays
+     25 s  pin-found
+    100 s  pin-measure
+     83 s  pin-memory
+      4 s  the logs, at the end
+    448 s  all of pins: 752 s before the 1200 s after which no other check starts
+
+pins-actions
+     78 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     17 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     49 s  pin-action
+     52 s  pin-removed
+     41 s  pin-off
+     44 s  pin-app-gone
+     40 s  pin-grid
+    112 s  pin-copy
+     83 s  pin-spared
+     72 s  pin-locked
+      7 s  the logs, at the end
+    544 s  all of pins-actions: 656 s before the 1200 s after which no other check starts
+
+pins-seen
+     69 s  before this script: the emulator made and started
+     48 s  before its checks, the release installs
+     15 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+    290 s  pin-themes
+    138 s  edit-undo
+      4 s  the logs, at the end
+    495 s  all of pins-seen: 705 s before the 1200 s after which no other check starts
+
+folders
+     88 s  before this script: the emulator made and started
+     27 s  before its checks, the release installs
+     20 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     27 s  folder-born
+     48 s  folder-open
+     16 s  folder-fill
+     64 s  folder-name
+     32 s  folder-dock
+     43 s  folder-out
+     56 s  folder-menu
+
+   2664 s  the whole run, from the start of the build to the publishing of this
