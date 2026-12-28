@@ -213,9 +213,11 @@
     «Le scegli nella pagina Ricerca», col segno della nota. C'è solo se un'app si lascia cercare (non ha detto di no:
     `mayOfferPlayers` in `Players.kt`), se le parole possono andare a un'app (`sendable`), e se le altre proposte le lasciano
     posto: due al più, e non lo toglie a nessuna (`playersOffered` in `Groups.kt`, con test). Il tocco apre la pagina con
-    "Dentro le app di musica" in vista (`Searching.show(players = true)`): a nessuna app arriva niente, e la scelta resta a un
-    dito, lì. La X non la propone più: tra i posti da non proporre (`Choices.quiet`) c'è `Players`, che non è il nome di
-    nessun gruppo.
+    "Dentro le app di musica" in vista, sopra la barra (`Searching.show(players = true)`): a nessuna app arriva niente, e la
+    scelta resta a un dito, lì. Il blocco finisce 12 dp sopra la barra di Android, come in `Fold`: la pagina continua sotto di
+    lei, e da sola Compose ne porta il fondo al fondo dello schermo, con l'interruttore dell'ultima app dove comincia il gesto
+    Home. Tutta la barra anche con la tastiera su, che il tocco ha mandato via: mentre il blocco arriva la pagina cresce. La X
+    non la propone più: tra i posti da non proporre (`Choices.quiet`) c'è `Players`, che non è il nome di nessun gruppo.
   - Il tocco apre un collegamento su un thread suo, con un `Looper` suo: lì `androidx.media` legge quello che l'app manda, e
     con quella di una ricerca non si ripara da niente (una classe che non conosce, una lista d'altro). Un'eccezione finisce
     il collegamento, mai la Home. 2 secondi per entrare e 3 per rispondere, poi si lascia l'app; nei `rootHints`

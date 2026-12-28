@@ -73,9 +73,12 @@
   colori, che cominciano dal più scuro al più chiaro a passi uguali (la stessa foto ha sempre lo stesso colore), e il più vivo
   (il canale più forte più lontano dal più debole) di quelli che sono almeno un ventesimo della foto; nessuno sotto 16 livelli
   (una foto grigia, quasi nera, bianca), e allora la scelta non c'è. Al colore trovato torna la luce che lo scurimento di
-  "Regola" gli ha tolto (`darkened`, cioè `shade`), fino a 255, e ai punti no: lo scurimento toglie a ogni parte di ogni punto
-  in proporzione, e i gruppi e il più vivo restano quelli della foto, ma un colore chiaro scurito è più spento, e schiarito per
-  leggersi sulla Home restava un beige quasi grigio. Così una foto ha lo stesso colore, o nessuno, comunque sia scurita.
+  "Regola" gli ha tolto (`darkened`, cioè `shade`), fino a 255, e ai punti no: un colore chiaro scurito è più spento, e schiarito
+  per leggersi sulla Home restava un beige quasi grigio. I gruppi si fanno sulla copia scurita, come prima: lo scurimento toglie a
+  ogni parte di ogni punto in proporzione, ma la copia si arrotonda a ogni passo (lo scurimento, la copia piccola, la sfocatura), e
+  dove due gruppi sono vivi quasi uguali uno scurimento, o un altro Android, può far vincere l'altro. La foto della Preview è così:
+  com'è e scurita di 0,55 ha il pesco del tramonto; scurita di 0,3 con Android 17 lo stesso pesco, `#CA9F88` come com'è, e con
+  Android 15 l'azzurro del cielo (`turned-photo`, `laid-home-dark-photo`, `turned-photo-dark`).
   `Theme.photoAccent` lo fa più chiaro o più scuro, con la
   sua tinta, da `standingOut` fino a 4,5:1 sul vetro di quella Home (il velo, o il vetro del tema) dove sta sulla foto, chiara
   quanto è in media. Scelto è l'accento di `Theme.home` e di nient'altro (`Theme.litBy`): l'anello e le scritte nell'accento

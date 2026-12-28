@@ -38,10 +38,10 @@ private const val LEFT = 0.2f
  * nearly black, white.
  *
  * @param darkened how much of its light the copy lost to the darkening that the user laid over the photo
- *   ([io.github.sirionero.myglass.glass.shade]), which is given back to the colour found, up to 255. The darkening takes as much
- *   from every part of every point, so the groups and the most vivid of them are those of the photo as it is, darker; but a light
- *   colour made darker is a duller one, and made light again to be read on the Home it would stay dull, nearly a grey. So a photo
- *   has the same colour, or none, however dark the user wants it.
+ *   ([io.github.sirionero.myglass.glass.shade]), which is given back to the colour found, up to 255: a light colour made darker
+ *   is a duller one, and made light again to be read on the Home it would stay dull, nearly a grey. The groups are those of the
+ *   darker copy: the darkening takes as much from every part of every point, so they are those of the photo as it is, but where
+ *   two of them are nearly as vivid, which the rounding of a darker copy can turn the other way.
  */
 fun photoColour(pixels: IntArray, darkened: Float = 0f): Int? {
     val count = pixels.size

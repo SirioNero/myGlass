@@ -66,7 +66,7 @@
     ricerca in focus, vuota e con qualcosa di trovato (`-focus` e `-focus-found`), e sotto Chiaro col menu di un'app
     (`-focus-menu`), la modifica, la pagina Widget e l'editor, e in `turned-lamp*` una notte con una lampada accesa proprio
     dietro «Cerca»; un quadrante coi secondi e il mese, `turned-accent.png`, e la stessa Home col colore della foto scelto, com'è,
-    sopra la foto scurita e in modifica (`turned-photo`, `turned-photo-dark`, `turned-photo-edit`);
+    in modifica e sopra la foto scurita (`turned-photo`, `turned-photo-edit`, `turned-photo-dark`);
     la pagina Widget e l'editor anche sullo sfondo di
     Scuro e di Carta, `gallery-*` e `editor-*`, e con l'ora scelta, `*-editor-part.png` e `editor-part-*.png`.
   - `veiled`: quelle col velo delle pagine, `veil-*`, Scuro e Monokai sopra la foto scura e Chiaro sopra una chiara con dentro
@@ -169,8 +169,10 @@
   (`AccessibilityNodeInfoDumper`, una riga su otto il 27 dicembre 2026), `adbd` i comandi dello script (con Android 17
   ne restano due, che hanno nel comando la fine del log), e tastiera, compilatore, scorciatoie, scatti e Indietro di ogni
   finestra erano più di metà del resto: il log è meno della metà di prima (`messages`, con Android 17, aveva 1967 righe; i
-  due gruppi che ne sono nati 470 e 442). Chi aggiunge un'etichetta la mette lì, se dice cosa è andato storto e niente di
-  quello che si scrive o si vede;
+  due gruppi che ne sono nati 470 e 442). Lo scelgono sul telefono due `grep`: prima quello di chi nomina myGlass, che ha
+  meno da provare su ogni riga, poi quello di chi scrive: nell'ordine contrario «the logs, at the end» prendeva da 13 a
+  29 s, e così da 4 a 8 (27 dicembre 2026). Chi aggiunge un'etichetta la mette lì, se dice cosa è andato storto e niente
+  di quello che si scrive o si vede;
   `crash-others.txt`, quello che è caduto e non è myGlass
   (un'app o uno strumento dell'emulatore: può essere il motivo di un `not seen`); `appwidget.txt`, quello che
   Android dice dei widget (`dumpsys appwidget`): quali offre ogni app, quali tiene per myGlass. `log-first-run.txt`
@@ -188,7 +190,7 @@
   `shape-seen` e `focus-seen` fino a 6 e mezzo, `sources` fino a 6, `shape-pages` fino a 5 e mezzo, `published-photo`
   5, `published` 3 (4 se la versione pubblicata conosce i widget delle altre app); `browser`, lanciato a parte, 7 e
   mezzo; `space`, lanciato da solo, 5 con Android 15 e 7 con la 17; `web`, lanciato da solo, 3 con Android 15 e 2 e mezzo
-  con la 17; `playing` (27 dicembre 2026) quasi 6 con tutti e due (fino a 345 e 357 s); `dots`, `dots-seen` e
+  con la 17; `playing` (27 dicembre 2026) 6 con tutti e due (fino a 358 e 370 s); `dots`, `dots-seen` e
   `dots-space`, lanciati da soli lo stesso giorno, 6 e mezzo, 4 e 3 con Android 15 (378, 235 e 170 s), 7, 3 e 3 con la 17 (402,
   182 e 159 s). Con la stanza e le persone (corse del 26 dicembre, sera, su `feature/house-rooms`): `house` 10 e mezzo con
   Android 15 e 8 con la 17 (631 e 463 s; con `house-rooms` dentro era arrivato a 809 s su una macchina lenta, e ora quel
@@ -209,7 +211,9 @@
   (`messages_on`); ognuno ha in fondo il suo controllo del log. `house-seen` ha le foto della casa sotto Chiaro, Scuro e Carta,
   `house-seen-more` quelle sopra una foto scura, anche coi caratteri al 200%. Lanciati da soli su `feature/last-checks`, con
   Android 15 e con la 17: `messages` 508 e 450 s, `messages-more` 429 e 439, `house-seen` 455 e 319, `house-seen-more` 340 e
-  363. Così quelli con le app vere, che partono solo col loro nome e
+  363. `space-pin`, un gruppo suo, 483 s con Android 15 e 508 con la 17; una volta con la 17 1230, su una macchina lenta già
+  al primo avvio di myGlass (42 s invece di 15): `space-pin` ci ha messo 950 s invece di 224, e `space-pin-search` non è
+  partito prima dei 20 minuti. Così quelli con le app vere, che partono solo col loro nome e
   arrivavano a 1148 s (`apps-widgets`) e 1068 (`apps-sizes`): ora `apps-widgets` e `apps-sizes` hanno i widget delle prime due
   pagine, `apps-widgets-more` e `apps-sizes-more` quelli delle ultime due, ognuno sulla sua pagina di sempre (la foto di una
   pagina è quella di prima: le pagine vuote prima delle loro sono tenute come aggiunte da una mano, se no la Home le chiude,

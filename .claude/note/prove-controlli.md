@@ -640,7 +640,9 @@
     `space-unlock` («Sblocca» lo riapre subito, e Android lo dice `RUNNING_UNLOCKED`), `space-collections` (con l'elenco in
     raccolte, più lungo dello schermo, è dopo di loro, aperto col suo orologio; riaperto lì con «Sblocca» viene in vista da sé,
     con l'orologio tutto intero, `space-collections-opened.png`; e in fondo all'elenco dalla A alla Z, col suo nome e
-    l'orologio sotto; poi le impostazioni di prima), `space-search` (la ricerca trova il
+    l'orologio sotto, che tenuto lì ha il menu senza «Aggiungi alla Home», e la copia sopra la lastra col distintivo, come la
+    sua riga: quello si guarda nella foto, `space-letters-menu-held.png`, non lo misura nessuno; poi le impostazioni di
+    prima), `space-search` (la ricerca trova il
     suo orologio solo da aperto; «spazio privato» trova la riga che lo apre, e aperto le sue app), `space-hidden` (da
     Android 16, nascosto da Android: chiuso non è nell'elenco, la ricerca lo apre, e aperto c'è; con Android 15 `not
     seen`), `space-kept` (dopo l'orologio dello spazio aperto e trovato, e quello del telefono aperto dalla Home, che è
@@ -662,12 +664,18 @@
     ma dove sono i suoi tasti non si vede: una foto di chi chiede il blocco viene nera. Che lo spazio venga in vista da sé lo
     guarda `space-collections`, senza PIN. Poi lo spazio chiesto dalla sua riga in fondo alla A–Z (`space-pin-letters`): prima
     senza PIN, e l'elenco va con lui finché l'orologio è in vista sotto il suo nome (`space-letters-opened.png`); poi col PIN,
-    e scritto quello l'elenco è ancora dalla A alla Z, con lo spazio aperto in fondo (`space-pin-letters-opened.png`). Lì il
+    e scritto quello l'elenco è ancora dalla A alla Z, con lo spazio aperto in fondo (`space-pin-letters-opened.png`). Con
+    Android 15 il telefono prima si spegne e si riaccende ancora, perché il PIN lo chieda `ConfirmLockPassword`, che ferma la
+    Home: è lì che l'elenco resta solo per chi ha chiesto lo spazio (`Apps.openSpace`). Sopra la Home, che sta solo ferma,
+    l'elenco restava anche col codice di prima, che non lo diceva: se Android 15 chiede così il controllo è `not seen`; con
+    Android 17, che una pagina sua non la usa mai, guarda che l'elenco resti sopra la Home. Lì il
     cursore, e con Android 15 la tastiera venuta con lui, li manda via un dito sulle lettere al bordo, sopra la prima, dove il
     riquadro comincia e la tastiera non lo sposta (come fa la prima lettera toccata: `Index`); poi un dito sotto l'ultima
     riporta l'elenco in fondo. Un dito che comincia a scorrere l'elenco, come dopo il campo, lì cominciava su una riga: con
     Android 15 ha tenuto l'orologio e se ne è aperto il menu, con la 17 dopo c'erano le Impostazioni. E chiesto dalla riga che
-    il suo nome trova nella ricerca (`space-pin-search`: la ricerca resta con le sue parole, che trovano l'orologio).
+    il suo nome trova nella ricerca (`space-pin-search`: la ricerca resta con le sue parole, che trovano l'orologio). Questo lo
+    chiede sempre sopra la Home, anche con Android 15, perché il PIN è già stato dato dopo l'accensione: passa anche col codice
+    di prima, e la via di Android che ferma la Home la vede solo `space-pin-letters`, che passa dallo stesso `Apps.openSpace`.
   - `collections`, l'elenco in raccolte (con le app dell'emulatore): `collections-off` (su un telefono nuovo «Raggruppa in
     raccolte» è spento, nel blocco «Elenco delle app», e l'elenco è com'era), `collections-on` (acceso si salva, e con le
     quattro app più aperte l'elenco è in raccolte: «Più usate» per prima con quattro app, Telefono, Messaggi e Contatti in

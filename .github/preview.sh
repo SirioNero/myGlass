@@ -276,15 +276,19 @@ CHOSEN
   reach Regola; shot laid-light-dark 4
   ui tap Fine; sleep 2; adb shell input keyevent KEYCODE_HOME; sleep 1
   show --es theme dark; shot laid-home-dark-dark 4
-  # The accent of the Home taken from its photo, with the torch, whose file gives it the glass of the theme, and the day on a pane put
-  # there from its menu: under Scuro over the photo darkened as much as for Carta, where the glass of the theme is read and is the
-  # glass of the Home, with no veil; and under Chiaro over the photo as it is, where all lies on the veil of a turned Home, as in the
-  # drawing of the 0.8.0 (7-colore-della-foto.png), beside laid-home-light.
+  # The accent of the Home taken from its photo, with the torch, whose file gives it the glass of the theme, in the words of the phone
+  # as the page of the widgets puts it, and the day on a pane put there from its menu: under Scuro over the photo darkened as much as
+  # for Carta, where the glass of the theme is read and is the glass of the Home, with no veil; and under Chiaro over the photo as it
+  # is, where all lies on the veil of a turned Home, as in the drawing of the 0.8.0 (7-colore-della-foto.png), beside laid-home-light.
   before=$(adb shell cat $settings)
   chosen "$(python3 -c '
 import json, sys
 home = json.loads(sys.argv[1])["home"]
 torch = json.load(open("app/src/main/assets/widgets/9-torch.json"))
+words = torch.pop("texts", {}).get("it", {})
+for part in torch["parts"]:
+    if "text" in part:
+        part["text"] = words.get(part["text"], part["text"])
 last = max((tile for tile in home["tiles"] if tile.get("app") and not tile.get("page")), key=lambda tile: (tile.get("row", 0), tile.get("col", 0)))
 home["tiles"] = [tile for tile in home["tiles"] if tile is not last] + [{"id": "torch", "widget": torch, "col": last.get("col", 0), "row": last.get("row", 0), "w": 1, "h": 1}]
 for tile in home["tiles"]:
@@ -383,14 +387,14 @@ two = [{"id": "dial", "widget": dial, "w": 2, "h": 2}, {"id": "month", "widget":
 print(json.dumps({"home": home | {"tiles": two + [tile for tile in home["tiles"] if tile.get("app")]}, "photos": {"light": "one.png"}}))' "$before")"
   show --es theme light; shot turned-accent 4
   # The same Home with the accent taken from its photo, as the drawing of the 0.8.0 has it (7-colore-della-foto.png): that is all its
-  # accent then, and of nothing that covers it. Over the photo darkened too, where the colour has back the light that the darkening
-  # took; and there being changed, where «Fine» is beside it in the accent of the theme.
+  # accent then, and of nothing that covers it. Being changed, where «Fine» is beside it in the accent of the theme; and over the photo
+  # darkened, where the colour has back the light that the darkening took.
   chosen '{"tunings": {"light": {"accent": "photo"}}}'
   show --es theme light; shot turned-photo 4
-  chosen '{"lays": {"one.png": {"dark": 0.3}}}'
-  show --es theme light; shot turned-photo-dark 4
   show --es theme light --es screen edit; shot turned-photo-edit 3
   adb shell input keyevent KEYCODE_HOME; sleep 1
+  chosen '{"lays": {"one.png": {"dark": 0.3}}}'
+  show --es theme light; shot turned-photo-dark 4
   chosen "$(python3 -c 'import json, sys; saved = json.loads(sys.argv[1]); print(json.dumps({"home": saved["home"], "photos": {}, "lays": saved.get("lays", {}), "tunings": saved.get("tunings", {})}))' "$before")"
   # The same two over the wallpaper of the theme, with the widgets of the other apps and the choice of an app for a widget.
   for theme in dark paper; do

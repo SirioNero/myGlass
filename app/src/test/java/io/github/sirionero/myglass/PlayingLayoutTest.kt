@@ -421,6 +421,18 @@ class PlayingLayoutTest {
         assertEquals(Offset(8f, 8f), own.playing(all, Size(361f, 215f), Stand(bare = true), phone = 1f).at)
     }
 
+    /** The page of the widgets shows one with no pane through a window, which moves its parts in as a pane that comes does: 4×2 leaves 330 by 186 there. */
+    @Test
+    fun `in the window of the page of the widgets it is laid out as on a pane`() {
+        val all = Part(PartKind.Playing, 0f, 0f, 1f, 1f)
+        for (stand in listOf(Stand(), Stand(bare = true))) {
+            val shown = Base(ground = Ground.Auto).playing(all, Size(330f, 186f), stand, phone = 1f, framed = true)
+            assertEquals("not as far in again", Offset.Zero, shown.at)
+            assertEquals("nor larger", listOf(330f, 186f, 1f), shown.layout.run { listOf(wide, high, letters) })
+            assertEquals("the cover in the corner of the room in the window", Rect(0f, 0f, 186f, 186f), shown.layout.cover)
+        }
+    }
+
     @Test
     fun `it is as large as its box where that is away from the edge, and written as much larger as the names of the apps`() {
         val base = Base(ground = Ground.Auto)
