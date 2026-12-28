@@ -441,7 +441,7 @@
     <string name="search_engine_no_words" formatted="false">Put %s where the words go</string>
     <string name="search_most_detail">To put them first, myGlass counts how often you open them. The count stays on this phone, outside backups.</string>
     <string name="search_forget">Forget</string>
-    <string name="search_private">What you type stays here: it is not saved, and leaves only when you open a result in another app, or tap a row that says where it sends it: “Search … in” a music app, “Write … in” a list or a notes app, or “Show results from the web”, which sends it to Wikipedia. Messages and events are only read: never saved, and never sent to anybody unless you ask.</string>
+    <string name="search_private">What you type stays here: it is not saved, and leaves only when you open a result in another app, or tap a row that says where it sends it: “New event” to your calendar, “Search … in” to a music app, “Write … in” to a list or a notes app, “Show results from the web” to Wikipedia. Messages and events are only read: never saved, and never sent to anybody unless you ask.</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_bluetooth">Bluetooth</string>
     <string name="page_network">Network and internet</string>

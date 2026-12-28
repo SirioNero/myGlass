@@ -443,7 +443,7 @@
     <string name="search_engine_no_words" formatted="false">Metti %s dove vanno le parole</string>
     <string name="search_most_detail">Per metterle prima, myGlass conta quanto spesso le apri. Il conteggio resta su questo telefono, fuori dai backup.</string>
     <string name="search_forget">Dimentica</string>
-    <string name="search_private">Quello che scrivi resta qui: non viene salvato, ed esce solo quando apri un risultato in un’altra app, o tocchi una riga che dice dove lo manda: “Cerca … in” un’app di musica, “Scrivi … in” un elenco o un’app di note, o “Mostra risultati dal web”, che lo manda a Wikipedia. Messaggi e impegni li legge e basta: non li salva, e non li manda a nessuno se non lo chiedi tu.</string>
+    <string name="search_private">Quello che scrivi resta qui: non viene salvato, ed esce solo quando apri un risultato in un’altra app, o tocchi una riga che dice dove lo manda: “Nuovo impegno” al calendario, “Cerca … in” a un’app di musica, “Scrivi … in” a un elenco o a un’app di note, “Mostra risultati dal web” a Wikipedia. Messaggi e impegni li legge e basta: non li salva, e non li manda a nessuno se non lo chiedi tu.</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_bluetooth">Bluetooth</string>
     <string name="page_network">Rete e internet</string>
