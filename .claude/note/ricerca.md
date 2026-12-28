@@ -64,7 +64,7 @@
   quanto c'è di nascosto (`Extent.fades`), così arrivati in fondo se n'è andata da sé.
 - Di ogni gruppo si vedono tre righe, poi "Mostra altri"; di app da scaricare una sola, se il telefono ha trovato
   qualcosa di suo (`few` in `Groups.kt`, con test): quello che uno ha viene prima di quello che potrebbe installare. Gli
-  impegni passati non si mescolano a quelli aperti: stanno sotto una riga loro in fondo al gruppo, «Impegni passati», che li
+  impegni passati non si mescolano a quelli aperti: stanno sotto una riga loro in fondo al gruppo, «Mostra gli impegni passati», che li
   apre sotto di sé, e dove non c'è niente di aperto la scheda è l'ultimo passato (`search/Past.kt`, `impegni.md`). Il
   negozio in cui si aprono è in fondo alla riga del loro titolo. Il web ha il titolo solo dove non è il primo sul vetro: lì
   la sua riga dice già dove cerca, ma sotto le righe di un gruppo sembrava una di loro (sotto "Impostazioni di Android"

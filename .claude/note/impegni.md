@@ -104,8 +104,11 @@
   28 dicembre 2026, ne aveva 22, e i due della sera mancavano senza che niente lo dicesse), poi tutti i passati, dall'ultimo
   (`apart`); di una serie la prossima volta e l'ultima passata, non le cinquanta di un anno. Sotto «Impegni» (`eventsPieces`): la scheda e gli aperti, tre righe e «Mostra altri» come in ogni gruppo
   (`few`, con `coming` e `over`: «Mostra altri» le compone tutte insieme, nella voce della sezione come per le altre fonti, righe
-  leggere, due testi e la linea); in fondo al gruppo la riga «Impegni passati» col loro numero. Senza aperti la scheda è l'ultimo
-  passato, e la riga, se ce ne sono altri, dice «Altri impegni passati». Toccata apre sotto di sé i passati, dall'ultimo: 5, poi
+  leggere, due testi e la linea); in fondo al gruppo la riga dei passati col loro numero. Senza aperti la scheda è l'ultimo
+  passato, e la riga c'è se ce ne sono altri. Le parole sono quelle dell'utente (il coordinatore, 28 dicembre 2026, 08:26):
+  chiusa «Mostra gli impegni passati» / "Show past events", aperta «Impegni passati» / "Past events"; sotto la scheda di un
+  passato «Mostra gli altri impegni passati» / "Show other past events" e «Altri impegni passati» / "Other past events"
+  (`pastWords`). Toccata apre sotto di sé i passati, dall'ultimo: 5, poi
   «Mostra altri» ne aggiunge 50 alla volta (`PAST_MORE`: migliaia in una colonna sola fermerebbero lo schermo). Quello che sta
   sopra non si muove; quello sotto scende, e vale un tocco mezzo secondo dopo (`Arrivals`: le righe che si aprono hanno chiavi
   loro, `arrivals` con `own`). Ritoccata si chiude; altre parole la chiudono (`PastFold`, ricordato con `typed.trim()`). Con le
@@ -145,9 +148,13 @@
   di quella che il tema calcola. TalkBack comincia la scheda con «Passato, 3 settimane fa.».
 - La riga dei passati è come «Mostra altri» (48 dp, Small Medium a `ROW_TEXT`), con in fondo il numero (Small Medium `soft`) e la
   freccia `Glyph.Fold` di 18 dp, che gira aprendosi con `Motion.Unfold`, letta dove si disegna (niente si ricompone mentre gira).
-  Coi caratteri grandi il testo va a capo e il numero resta in fondo. Nessuna riga sottile tra lei e il primo passato. Per TalkBack
-  è un bottone col numero («Impegni passati, 7») e lo stato aperto o chiuso (`expand`, `collapse`). Le righe dei passati sono le
-  `EventRow` di sempre.
+  Coi caratteri grandi il testo va a capo e il numero resta in fondo. È alta quanto la più alta delle sue due parole, chiusa e
+  aperta (`AsHighAsBoth`: misura tutte e due, disegna una): al 200% «Mostra gli impegni passati» va su due righe e «Impegni
+  passati» su una, e la riga cambiando parole non si accorcia, né sposta quello che c'è sotto. Il numero e la freccia restano
+  dove sono. Nessuna riga sottile tra lei e il primo passato. Per TalkBack è un bottone con le stesse parole e il numero («Mostra
+  gli impegni passati, 7», aperta «Impegni passati, 7») e lo stato aperto o chiuso (`expand`, `collapse`). Compose dà il nome e il
+  ruolo a due nodi che inventa dentro di lei (`emitFakeNodes`): quello col nome non si preme, ed è il suo genitore che TalkBack
+  legge e preme (`Reader.kt` nelle prove). Le righe dei passati sono le `EventRow` di sempre.
   Scheda e righe valgono un tocco come le altre righe, mezzo secondo dopo che sono arrivate dove sono (`Arrivals`, `ricerca.md`):
   sono una fonte lenta, e arrivando tardi, o spinte giù da chi arriva in tempo dopo un cambio del calendario, possono finire
   sotto un dito che andava altrove. La freccia no, come i tasti in fondo alle altre righe.

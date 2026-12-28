@@ -394,6 +394,8 @@
     <string name="events_past">Passato</string>
     <string name="events_past_all">Impegni passati</string>
     <string name="events_past_others">Altri impegni passati</string>
+    <string name="events_past_show">Mostra gli impegni passati</string>
+    <string name="events_past_show_others">Mostra gli altri impegni passati</string>
     <plurals name="events_ago_weeks">
         <item quantity="one">una settimana fa</item>
         <item quantity="other">%1$d settimane fa</item>

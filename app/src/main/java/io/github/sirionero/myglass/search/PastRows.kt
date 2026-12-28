@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -30,6 +31,7 @@ import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -156,15 +158,17 @@ private val EventsPiece.key: Any
     }
 
 /**
- * The row of those over, as the word that shows the others: «Impegni passati», or «Altri impegni passati» under the last of them, and
- * at its end how many they are and the arrow, which turns as it opens; it is drawn turned, and nothing is composed again while it
- * turns. Where letters are large its words take more lines, and the number stays at the end. A touch counts only half a second
- * after it came where it is (Arrivals). TalkBack says it as a button, with the number, and open or closed.
+ * The row of those over, as the word that shows the others: closed «Mostra gli impegni passati», open «Impegni passati», and under
+ * the last of them the others ([pastWords]); at its end how many they are and the arrow, which turns as it opens: it is drawn turned,
+ * and nothing is composed again while it turns. Where letters are large its words take more lines, and the number stays at the end;
+ * the row is as high as the higher of its two words, so that nothing moves when they change. A touch counts only half a second
+ * after it came where it is (Arrivals). TalkBack says it as a button, with the same words and the number, and open or closed.
  */
 @Composable
 private fun PastRow(searching: Searching, piece: EventsPiece.Past, fold: PastFold) {
     val theme = LocalTheme.current
-    val words = stringResource(if (piece.others) R.string.events_past_others else R.string.events_past_all)
+    val words = stringResource(pastWords(piece.open, piece.others).text)
+    val turnedWords = stringResource(pastWords(!piece.open, piece.others).text)
     val spoken = "$words, ${piece.count}"
     val turned = animateFloatAsState(if (piece.open) 1f else 0f, Motion.Unfold, label = "past")
     val down = remember { Down() }
@@ -186,10 +190,35 @@ private fun PastRow(searching: Searching, piece: EventsPiece.Past, fold: PastFol
         Alignment.CenterVertically,
     ) {
         val style = Type.Small.copy(fontWeight = FontWeight.Medium)
-        Say(words, style, modifier = Modifier.weight(1f).padding(vertical = 8.dp).clearAndSetSemantics { })
+        AsHighAsBoth(words, turnedWords, style, Modifier.weight(1f).padding(vertical = 8.dp).clearAndSetSemantics { })
         Row(Modifier.clearAndSetSemantics { }, Arrangement.spacedBy(COUNT_GAP), Alignment.CenterVertically) {
             Say("${piece.count}", style, theme.soft, lines = 1)
             GlyphIcon(Glyph.Fold, theme.soft, Modifier.graphicsLayer { rotationZ = 180f * turned.value }, size = ARROW)
         }
     }
+}
+
+private val PastWords.text: Int
+    get() = when (this) {
+        PastWords.Show -> R.string.events_past_show
+        PastWords.ShowOthers -> R.string.events_past_show_others
+        PastWords.Named -> R.string.events_past_all
+        PastWords.NamedOthers -> R.string.events_past_others
+    }
+
+/**
+ * The [shown] words, in room as high as the higher of them and of the [other] ones, which the row says once it is turned: closed
+ * they may take two lines where open they take one. The other ones are measured, and never drawn.
+ */
+@Composable
+private fun AsHighAsBoth(shown: String, other: String, style: TextStyle, modifier: Modifier) = Layout({
+    Say(shown, style)
+    Say(other, style)
+}, modifier) { (first, second), constraints ->
+    val free = constraints.copy(minHeight = 0)
+    val one = first.measure(free)
+    val two = second.measure(free)
+    val wide = if (constraints.hasBoundedWidth) constraints.maxWidth else maxOf(one.width, two.width)
+    val high = maxOf(one.height, two.height).coerceIn(constraints.minHeight, constraints.maxHeight)
+    layout(wide, high) { one.placeRelative(0, (high - one.height) / 2) }
 }

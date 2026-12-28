@@ -392,6 +392,8 @@
     <string name="events_past">Past</string>
     <string name="events_past_all">Past events</string>
     <string name="events_past_others">Other past events</string>
+    <string name="events_past_show">Show past events</string>
+    <string name="events_past_show_others">Show other past events</string>
     <plurals name="events_ago_weeks">
         <item quantity="one">a week ago</item>
         <item quantity="other">%1$d weeks ago</item>

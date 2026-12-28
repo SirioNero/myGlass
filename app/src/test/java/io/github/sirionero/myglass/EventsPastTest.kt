@@ -15,6 +15,7 @@ import io.github.sirionero.myglass.search.Found
 import io.github.sirionero.myglass.search.Group
 import io.github.sirionero.myglass.search.PAST_FEW
 import io.github.sirionero.myglass.search.PAST_MORE
+import io.github.sirionero.myglass.search.PastWords
 import io.github.sirionero.myglass.search.Piece
 import io.github.sirionero.myglass.search.Section
 import io.github.sirionero.myglass.search.Wanted
@@ -26,6 +27,7 @@ import io.github.sirionero.myglass.search.few
 import io.github.sirionero.myglass.search.find
 import io.github.sirionero.myglass.search.folds
 import io.github.sirionero.myglass.search.morePast
+import io.github.sirionero.myglass.search.pastWords
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -166,6 +168,16 @@ class EventsPastTest {
         // Alone, it has no row under it.
         assertEquals(listOf(EventsPiece.Row(card)), eventsPieces(listOf(card), 1, all = false, open = false, past = PAST_FEW))
         assertEquals(1, listOf(Group.Events).few(Group.Events, coming = 0, over = true))
+    }
+
+    @Test
+    fun `closed the row shows those over, open it names them, and under a card that is over the others`() {
+        assertEquals(PastWords.Show, pastWords(open = false, others = false))
+        assertEquals(PastWords.Named, pastWords(open = true, others = false))
+        assertEquals(PastWords.ShowOthers, pastWords(open = false, others = true))
+        assertEquals(PastWords.NamedOthers, pastWords(open = true, others = true))
+        // Each of the four is said by one state alone: the row turned says the other words of the same row.
+        assertEquals(4, listOf(false, true).flatMap { open -> listOf(false, true).map { others -> pastWords(open, others) } }.toSet().size)
     }
 
     @Test

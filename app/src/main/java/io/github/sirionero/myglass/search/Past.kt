@@ -77,13 +77,26 @@ sealed interface EventsPiece {
     data object More : EventsPiece
 
     /**
-     * The row of those over, with how many they are ([count]), [open] or not: «Impegni passati», or «Altri impegni passati» where the
-     * card is the last of them ([others]).
+     * The row of those over, with how many they are ([count]), [open] or not: closed «Mostra gli impegni passati», open «Impegni
+     * passati»; where the card is the last of them ([others]), «Mostra gli altri impegni passati» and «Altri impegni passati».
      */
     data class Past(val count: Int, val open: Boolean, val others: Boolean) : EventsPiece
 
     /** The word that shows more of those over. */
     data object MorePast : EventsPiece
+}
+
+/**
+ * What the row of those over says, the words of the person who asked for it: closed it shows them, open it names them; under a card
+ * that is over, the others ([others]).
+ */
+enum class PastWords { Show, ShowOthers, Named, NamedOthers }
+
+internal fun pastWords(open: Boolean, others: Boolean): PastWords = when {
+    open && others -> PastWords.NamedOthers
+    open -> PastWords.Named
+    others -> PastWords.ShowOthers
+    else -> PastWords.Show
 }
 
 /** What a row of the events is when somebody touches it, for [Arrivals]: under the title of the events there is one of each. */
