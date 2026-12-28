@@ -174,7 +174,7 @@ class AgendaLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
     val form: Form = when {
         wide < (IN + TITLE_LEAST) * letters -> Form.Day
         high < STRIP -> Form.Strip
-        wide >= (COLUMN + IN + TITLE_LEAST) * letters -> Form.Wide
+        wide >= (COLUMN + IN + TITLE_WIDE) * letters -> Form.Wide
         else -> Form.Narrow
     }
 
@@ -342,6 +342,13 @@ class AgendaLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
 
         /** Where a title would have less room than this there is none. */
         private const val TITLE_LEAST = 90f
+
+        /**
+         * And beside today it has this much at the least, or today is over what comes: «Cena della vigilia» is so wide, and a title
+         * of three words was cut in three cells. Only there: a [TITLE_LEAST] as large would leave two cells of a grid of five
+         * columns, right on the wallpaper, with today alone.
+         */
+        private const val TITLE_WIDE = 131f
 
         /** Today written over what comes. */
         const val HEADER = 27f

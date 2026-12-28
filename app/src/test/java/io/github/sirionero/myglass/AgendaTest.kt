@@ -224,9 +224,29 @@ class AgendaTest {
             assertEquals(100f, left)
         }
         assertFalse("two cells across have no room for the number in a line", AgendaLayout(142f, 69f).numbered)
-        // Larger letters: what is two cells wide with them has today over what comes.
-        assertEquals(Form.Narrow, AgendaLayout(235f, 183f, letters = 1.3f).form)
-        assertEquals(Form.Wide, AgendaLayout(235f, 183f).form)
+        // Larger letters: what has today on the left with the usual ones has it over what comes with them.
+        assertEquals(Form.Narrow, AgendaLayout(300f, 183f, letters = 1.3f).form)
+        assertEquals(Form.Wide, AgendaLayout(300f, 183f).form)
+    }
+
+    /** Beside today a title has room for «Cena della vigilia», or today is over what comes: in three cells three words were cut. */
+    @Test
+    fun `today is on the left only where a title of three words has room beside it`() {
+        val bare = 215f / 183f
+        // 4×6 on a screen 411 wide, as in the Preview: 3×2 has today over what comes, on a pane and right on the wallpaper; 4×2 beside.
+        assertEquals(Form.Narrow, AgendaLayout(235.6f, 183f).form)
+        assertEquals(Form.Narrow, AgendaLayout(251.6f, 199f, bare).form)
+        assertEquals(Form.Wide, AgendaLayout(329.4f, 183f).form)
+        assertEquals(Form.Wide, AgendaLayout(345.4f, 199f, bare).form)
+        // 5×7: 4×2 right on the wallpaper has it over them too, and 2×2 is still two cells, and not today alone.
+        assertEquals(Form.Narrow, AgendaLayout(270f, 170f, bare).form)
+        assertEquals(Form.Narrow, AgendaLayout(120.2f, 170f, bare).form)
+        // Where it is beside them, the titles have 131 at the least.
+        for (wide in 200..420) for (letters in listOf(1f, bare, 1.3f)) AgendaLayout(wide.toFloat(), 183f, letters).run {
+            if (form == Form.Wide) assertTrue("$wide at $letters", this.wide - words >= 131f * letters - 0.01f)
+        }
+        // The number of a line goes on the left where a title of the usual 90 has room beside it, as before.
+        assertTrue(AgendaLayout(240f, 69f).numbered)
     }
 
     /** Two events, a day and one more: 27 + 48 + 48 + 23 + 37 is what 2×2 on a pane has, where with a day of 26 the last one wasn't there. */
