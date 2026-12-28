@@ -9,7 +9,7 @@ main=$app/io.github.sirionero.myglass.MainActivity
 out=previews
 # Each is the function with its name. A group is meant to take 17 minutes at most (see the end): one more costs an
 # emulator, not time.
-groups="themes library look whole turned veiled phone web playing agenda days"
+groups="themes library look whole turned veiled phone web playing agenda days family"
 # The groups with these names, or all of them, as the workflow wants them. A name that none has stops the run there.
 asked() {
   local name chosen=""
@@ -1368,6 +1368,37 @@ SIZES
   done
   adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
   weigh "after the pictures of today and its month"
+}
+
+# The card that finds the apps of the family (search/FamilyCard.kt), about apps that MainActivity.preview invents: in the debug
+# myCar is never trusted, and the emulators have neither Plancia nor Xonos. myCar alone over a dark photo with the light theme,
+# stopped at five moments of its way (the frames of the drawing, design-0.9 point 5); in the dark and the white theme; the three
+# of them; its yes said; letters at 200%, alone and the three; Android's animations off; and the row at the top of the page of
+# the search, which opens it again. Back takes it away each time.
+family() {
+  local ms theme
+  one_photo
+  chosen '{"photos": {"light": "one.png"}, "lays": {}}'
+  card_away() { adb shell input keyevent KEYCODE_BACK; sleep 2; }
+  for ms in 0 100 200 330 600; do show --es theme light --es found car --el found_at $ms; shot family-at-$ms 3; card_away; done
+  for theme in dark paper; do show --es theme $theme --es found car --el found_at 600; shot family-$theme 3; card_away; done
+  show --es theme light --es found car,house,music --el found_at 600; shot family-three 3; card_away
+  show --es theme light --es found car --el found_at 600 --es found_done 1; shot family-done 3; card_away
+  adb shell "settings put system font_scale 2.0"; sleep 3
+  show --es theme light --es found car --el found_at 600; shot family-200 4; card_away
+  show --es theme light --es found car,house,music --el found_at 600; shot family-three-200 4; card_away
+  adb shell "settings put system font_scale 1.0"; sleep 3
+  # With Android's animations off it is there at once, as it ends: the time is not stopped here.
+  adb shell settings put global animator_duration_scale 0
+  show --es theme light --es found car,house,music; shot family-still 3; card_away
+  adb shell settings put global animator_duration_scale 1
+  # The page of the search, with the row of the three of them at its top; and the card that a touch on it opens over the page.
+  show --es theme light --es found car,house,music --el found_at 600; card_away
+  ui tap Cerca; sleep 3
+  ui tap "Impostazioni della ricerca"; shot family-page 3
+  ui tap "Ho trovato myCar, Plancia e Xonos. Possono rispondere nella ricerca"; shot family-page-card 3
+  card_away; card_away; adb shell input keyevent KEYCODE_HOME; sleep 2
+  weigh "after the pictures of the card of the family"
 }
 
 $group
