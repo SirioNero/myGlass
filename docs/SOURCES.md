@@ -1,8 +1,8 @@
 # Sources: how an app gives results to the search of myGlass
 
 Version 1. myGlass has its side of it. Rooms, bars and people came later, in the same version (see "Versions"): myGlass has
-their side from 0.7.0. Notes came after them, in the same version too: myGlass has its side from 0.9.0, and Plancia has not
-published its own yet. Until both sides are published this page may still change without a new number.
+their side from 0.7.0. Notes came after them, in the same version too: myGlass has its side from 0.9.0, and Plancia from
+0.1.65. Until both sides are published this page may still change without a new number.
 
 myGlass is a Home screen. A *source* is another app on the phone that has things with names — the lights and the blinds of a
 house, say — and lets the search of myGlass find them, show how they are, and run one action on each. A source may also have
