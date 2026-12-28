@@ -427,9 +427,10 @@
     richiede dopo 3 e altri 10 secondi (`askedAgain` con `ICON_AGAIN` di `PlayerBlock.kt`), o la prima ricerca dopo il sì avrebbe
     solo lettere. Ogni domanda sveglia myCar, che va sul sito di quel servizio: così una che non arriva mai (YouTube, nelle prove)
     `Family.icon` la chiede a ogni tentativo e a ogni ricerca finché una risposta vuota non arriva almeno 10 secondi dopo la
-    prima (`ICON_FETCH`, il tempo che myCar ha avuto per prenderla: dentro quei 10 secondi una ricerca chiusa, la porta
-    lenta o niente rete non dicono ancora niente; dopo sì: `difetti.md`), e da lì non per un'ora (`ICON_REST`), e la riga ha l'iniziale: se no il sito vedrebbe il momento di
-    ogni ricerca, senza che nessuno abbia toccato niente. Passata l'ora si ricomincia allo stesso modo. Sono poche domande: 0, 3 e
+    prima (`ICON_FETCH`, il tempo che myCar ha avuto per prenderla: dentro quei 10 secondi una ricerca chiusa, la porta lenta o
+    niente rete non dicono ancora niente; dopo sì: `difetti.md`), e da lì non per un'ora (`ICON_REST`), e la riga ha l'iniziale:
+    se no il sito vedrebbe il momento di ogni ricerca, senza che nessuno abbia toccato niente. Passata l'ora si ricomincia allo
+    stesso modo. Sono poche domande: 0, 3 e
     13 s se la riga resta, o una sola in più alla ricerca dopo. Il segno ha due tempi, la prima risposta vuota e l'inizio del
     riposo (`IconMissed`, con `iconDue` e `iconMissed` in `CarSongs.kt`, con test); l'orologio tornato indietro la richiede. Il
     segno è per servizio, non per misura, solo in memoria, sull'orologio che va dall'accensione; se ne va quando l'icona arriva, e
