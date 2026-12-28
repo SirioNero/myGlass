@@ -8,6 +8,7 @@ name: Try music
 # ci/try-music-nine, what the user will do: the real myGlass with the real Xonos.
 # ci/try-music-servizi: the same, with the Xonos of claude/myglass-servizi (the search in all the services waits until Music
 # Assistant has loaded them), the server that starts at the touch and then a state as any other (STATES), others6 only.
+# Again after the fix of a connection that drops while it waits (not «loaded» any more): the branch as it is now.
 # - myGlass `signed`: the APK that goes out, as the Release signed it with the key of myGlass: the artifact «myGlass» of the run
 #   SIGNED_RUN of the workflow Release, which lasts a day. It is read with the preview-release.py of the commit of that run,
 #   which knows its screens.
