@@ -233,8 +233,11 @@ class HomeShapeTest {
         for ((version, home) in moved) {
             // The largest measure there is: saved.sh makes the Home in that one, and then in a smaller.
             val before = home.reshaped(Shape(6, 8, 6))
+            // The pages that the smaller one added are gone with it: those after them have the number they had.
+            val pages = ((home.tiles.map { (home.was[it.id] ?: it.place).page } + home.kept).distinct() - DOCKED).sorted()
             for ((id, place) in home.was) {
-                if (place.page == DOCKED) assertEquals("$version $id", home.tile(id)?.entry, before.dock[place.col]) else assertEquals("$version $id", place, before.at(id))
+                if (place.page == DOCKED) assertEquals("$version $id", home.tile(id)?.entry, before.dock[place.col])
+                else assertEquals("$version $id", place.copy(page = pages.indexOf(place.page)), before.at(id))
             }
             assertEquals(version, emptyMap<String, Place>() to emptyMap<String, Place>(), before.was to before.wasOut)
             assertEquals(version, home, before.reshaped(home.shape))
