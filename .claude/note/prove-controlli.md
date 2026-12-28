@@ -659,8 +659,8 @@
     la via corta; il calendario ha il dentista di domani e quattro passati (`PAST_EVENTS`); le quattro app della Home sono le più
     usate, e tra le ultime ricerche ci sono «dentista domani alle 15», con l'icona dell'amica (è arrivata a un'app di musica), e
     «dentista» (`TOGETHER_READY`). Le parole si scrivono toccando la loro ricerca: una lettera alla volta costerebbero due
-    secondi l'una. `together-order` («dentista domani alle 15» ha, dall'alto, le due app di musica, il nuovo impegno, il web e la
-    nota nell'ordine di `Group`, che è quello del disegno; nessun impegno, perché si trovano dalle parole del titolo; Vai non
+    secondi l'una. `together-order` («dentista domani alle 15» ha il nuovo impegno, le due app di musica, il web e la nota
+    nell'ordine di `Group`, letto da `search/Groups.kt`; nessun impegno, perché si trovano dalle parole del titolo; Vai non
     chiede niente alle app di musica, non scrive e non apre niente; un tocco sulla riga dell'amica chiede solo all'amica, uno
     sulla nota la scrive una volta e non chiede né apre altro: `together-order-written`), `together-themes` (foto
     `together-<tema>-empty`, il campo vuoto con le più usate e le ultime ricerche, `-typed` con la tastiera, `-plan-1…` da cima a
@@ -670,11 +670,15 @@
     nuovo: `together-kept-before`, `-again`), `together-themes-more` (le foto di `together-themes` sotto Chiaro e al 200%).
   - `together-page`: `together-pages` (la pagina della ricerca da cima a fondo, `together-page-<tema>-1…`, coi blocchi in uso
     come in `together`, nei quattro temi).
-  - `together-new`, con l'amica che apre un impegno nuovo accanto al calendario degli emulatori e nessuna scelta
-    (`NEW_EVENTS_MANY`): `together-new-themes` (foto `together-new-<tema>-<cosa>-1…`: la scheda col segno `NewDay` e «Si apre nel
-    calendario» di un'ora, `newday`, e sotto «Cena sabato da Elena», che è nel calendario e «cena sabato» trova dal titolo, `both`,
-    nei quattro temi; di due ore, `hours`, e in inglese, `english`, sopra la foto). Le parole che sono tutto il nome di un impegno
-    trovato non scrivono un impegno nuovo (`namedIn`): con «Cena sabato» nel calendario la scheda non c'è.
+  - `together-new`, con l'amica che apre un impegno nuovo accanto al calendario degli emulatori e nessuna scelta, le cene di
+    quattro sabati che vengono e di due passati nel calendario e tra le ultime ricerche le parole delle schede (`NEW_EVENTS_MANY`):
+    `together-new-high` («cena sabato» trova la scheda della prima cena, due righe, «Mostra altri» e la riga dei passati; con la
+    tastiera la scheda nuova sta sopra gli impegni, e sotto di loro non potrebbe finire più giù di 520 dp dall'alto, `PLAN_HIGH`:
+    sotto finiva a 575, e il gruppo `Plan` è andato sopra `Events`; foto `together-new-high-1`), `together-new-themes` (foto
+    `together-new-<tema>-<cosa>-1…`: la scheda col segno `NewDay` e «Si apre nel calendario» di un'ora, `newday`, e quella di
+    «cena sabato» con le cene sotto, `both`, nei quattro temi; di due ore, `hours`, e in inglese, `english`, sopra la foto). Le
+    parole che sono tutto il nome di un impegno trovato non scrivono un impegno nuovo (`namedIn`): per questo le cene hanno un
+    nome più lungo di «Cena sabato».
   - `agenda`, il widget degli impegni (`widget.md`) su un telefono nuovo, dove nessuno ha permesso il calendario. La shell scrive
     nel calendario degli impegni (`agenda_ready`, con `an_event` di `events`) una colazione cominciata da venti minuti, un pranzo
     domani e un compleanno di tutto il giorno dopo. `agenda-asked` (dalla pagina Widget arriva sulla Home e myGlass chiede subito;
