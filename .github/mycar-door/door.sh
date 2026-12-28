@@ -135,11 +135,13 @@ ask $GLASS "forget ask/spotify/1 hello allow"
 echo "$said" | grep -q 'ask/spotify/1 -> .*error off' && ok "taken back: off" || fail "taken back, and still answering"
 
 title "Left alone"
-memory "right after"
-note "waiting 75 seconds for the page to go"
-sleep 75
-adb logcat -d | grep -q "door: the search's page is gone" && ok "the page went by itself" || fail "the page is still there"
-memory "a minute later"
+ask $GLASS "ask/spotify/1"
+gone=$(adb logcat -d | grep -c "door: the search's page is gone (unused")
+memory "right after a search"
+note "waiting 20 seconds for the page to go"
+sleep 20
+[ "$(adb logcat -d | grep -c "door: the search's page is gone (unused")" -gt "$gone" ] && ok "the page went by itself, with nobody asking" || fail "the page is still there"
+memory "20 seconds later"
 ask $GLASS "ask/spotify/1"
 echo "$said" | grep -q -i 'Bohemian Rhapsody' && ok "and it comes back when asked" || fail "no answers after the page had gone"
 

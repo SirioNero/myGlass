@@ -10,7 +10,6 @@ WORDS = ["bohemian rhapsody", "dancing queen"]
 PAGES = {
     "spotify": "https://open.spotify.com/search/{q}/tracks",
     "youtube-music": "https://music.youtube.com/search?q={q}",
-    "amazon-music": "https://music.amazon.com/search/{q}",
     "soundcloud": "https://soundcloud.com/search/sounds?q={q}",
     "cinema:youtube.com": "https://www.youtube.com/results?search_query={q}",
 }
