@@ -42,6 +42,7 @@ ROOMS = [
     ]),
 ]
 TITLE = {"en": "Home", "it": "Casa"}
+DASHBOARD = "dashboard-home"
 # How each thing is when Home Assistant starts: lights on or off and how bright, blinds how open.
 LIGHTS = {"page_living_ceiling": (True, 70), "page_living_reading": (False, 45), "page_kitchen_island": (True, 60),
           "page_kitchen_cabinet": (False, 80), "page_bedroom_bedside": (False, 30)}
@@ -224,8 +225,17 @@ def speak(language):
                 tile["features"] = [{"type": "cover-position"}]
             cards.append(tile)
         sections.append({"type": "grid", "cards": cards})
-    ws("lovelace/config/save", config={"title": TITLE[language], "views": [
+    # A dashboard of its own, which the user opens first: Home Assistant's new Overview is the default otherwise, and
+    # myCar opens what Home Assistant opens by itself (core's default_panel, of the user, then of the system).
+    boards = {b["url_path"]: b for b in ws("lovelace/dashboards/list")}
+    looks = {"title": TITLE[language], "icon": "mdi:home-outline", "require_admin": False, "show_in_sidebar": True}
+    if DASHBOARD in boards:
+        ws("lovelace/dashboards/update", dashboard_id=boards[DASHBOARD]["id"], **looks)
+    else:
+        ws("lovelace/dashboards/create", url_path=DASHBOARD, mode="storage", **looks)
+    ws("lovelace/config/save", url_path=DASHBOARD, config={"title": TITLE[language], "views": [
         {"title": TITLE[language], "path": "home", "type": "sections", "max_columns": 3, "sections": sections}]})
+    ws("frontend/set_user_data", key="core", value={"default_panel": DASHBOARD})
     ws("frontend/set_user_data", key="language", value={
         "language": language, "number_format": "language", "time_format": "language", "date_format": "language",
         "first_weekday": "language", "time_zone": "local"})
