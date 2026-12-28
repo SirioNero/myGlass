@@ -9,3 +9,4 @@ riscrive tutto quando la strada è scelta e la scheda è disegnata.
 - Strada B: le fonti come capsule che si accendono e si spengono, il resto in gruppi chiusi.
 - Scheda: angoli concentrici con quelli dello schermo, icone sovrapposte con l'anello del colore della scheda, capsule in
   righe pari (2+2), «Aggiungi alla ricerca» e «Non ora» fermi in fondo alla scheda. Disegnata con una, due e tre app.
+- Scelta fatta sui disegni: strada A (gruppi chiusi). Il testo completo arriva nel prossimo salvataggio.
