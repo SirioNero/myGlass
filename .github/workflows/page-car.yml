@@ -1,0 +1,171 @@
+name: The car for Plancia's page
+
+# The photo of the car on the page of Plancia: myCar as it was released (v0.8.3-beta), with the Plancia inside it, on a
+# Home Assistant of this run's own (myCar's .github/home-assistant.sh) with an invented house, in English and in Italian.
+# Only on this branch, with nothing of anybody's: no secret, no account. The pictures go to ci/page-car-shots.
+on:
+  push:
+    branches: [ci/try-page-car]
+
+permissions: {}
+
+concurrency:
+  group: page-car
+  cancel-in-progress: true
+
+jobs:
+  # A quick look at the house, the same as below, in a browser on the runner: a few minutes, not half an hour.
+  house:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/page-car
+
+      - name: myCar 0.8.3, for its Home Assistant
+        run: |
+          git clone -q --depth 1 --branch v0.8.3-beta https://github.com/SirioNero/MyCar "$RUNNER_TEMP/mycar"
+          git -C "$RUNNER_TEMP/mycar" log -1 --format='myCar: %H %s'
+
+      - name: Home Assistant
+        working-directory: ${{ runner.temp }}/mycar
+        run: bash .github/home-assistant.sh
+
+      - name: The house
+        run: |
+          python3 .github/page-car/house.py setup
+          python3 .github/page-car/house.py speak en
+
+      - name: A browser
+        run: |
+          pip install -q playwright
+          python3 -m playwright install --with-deps chromium > /dev/null
+
+      - name: The house, in English and in Italian
+        run: |
+          mkdir -p "$RUNNER_TEMP/house"
+          python3 .github/page-car/look.py "$RUNNER_TEMP/house/house-en.png" en
+          python3 .github/page-car/house.py speak it
+          python3 .github/page-car/look.py "$RUNNER_TEMP/house/house-it.png" it
+          docker logs homeassistant > "$RUNNER_TEMP/house/home-assistant.log" 2>&1 || true
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: house
+          path: ${{ runner.temp }}/house
+          if-no-files-found: ignore
+
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/page-car
+
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # Public, and read only. With mGBA, which myCar compiles into itself.
+      - name: myCar 0.8.3
+        run: |
+          git clone -q --depth 1 --branch v0.8.3-beta --recurse-submodules --shallow-submodules https://github.com/SirioNero/MyCar "$RUNNER_TEMP/mycar"
+          git -C "$RUNNER_TEMP/mycar" log -1 --format='myCar: %H %s'
+
+      # The house first: if it is wrong, there is no need to wait for the rest.
+      - name: Home Assistant
+        working-directory: ${{ runner.temp }}/mycar
+        run: bash .github/home-assistant.sh
+
+      - name: The house
+        run: |
+          python3 .github/page-car/house.py setup
+          python3 .github/page-car/house.py speak en
+
+      # As myCar's Car preview builds it. Kotlin's daemon goes after: the emulator needs that memory.
+      - name: myCar, its debug build with the preview
+        working-directory: ${{ runner.temp }}/mycar
+        run: |
+          ./gradlew :app:assembleDebug --no-daemon -q -x lint 2>&1 | grep -v -E '^(w: |warning:|Note: )' | tail -30
+          ./gradlew --stop > /dev/null 2>&1 || true; pkill -f KotlinCompileDaemon || true
+          ls -l build/myCar-debug.apk
+
+      # The Plancia app from its latest release, as Car preview takes it: with it on the phone the grid has its place,
+      # which the Plancia inside myCar takes.
+      - name: The Plancia app
+        working-directory: ${{ runner.temp }}/mycar
+        run: |
+          mkdir -p third-party
+          curl -fsSL -o third-party/plancia.apk https://github.com/SirioNero/Home-Assistant-on-Gearslip/releases/latest/download/Plancia-debug.apk
+          ls -l third-party/plancia.apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # The action runs each line in a shell of its own, and none after one that fails: how the script ended goes
+      # through a file, and the lines after it close the emulator, which only asked to go can leave running.
+      - name: The car's screen
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        timeout-minutes: 30
+        env:
+          EMULATOR_NAMES: qemu-system|crashpad_handl|netsimd
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          working-directory: ${{ runner.temp }}/mycar
+          script: |
+            bash "$GITHUB_WORKSPACE/.github/page-car/shots.sh"; echo $? > "$RUNNER_TEMP/script.status"
+            timeout 10 adb emu kill || true
+            n=0; while pgrep "$EMULATOR_NAMES" > /dev/null && [ $n -lt 30 ]; do sleep 1; n=$((n + 1)); done
+            pkill -e -KILL "$EMULATOR_NAMES" || true
+            exit "$(cat "$RUNNER_TEMP/script.status")"
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: shots
+          path: ${{ runner.temp }}/mycar/previews
+          if-no-files-found: ignore
+
+  publish:
+    needs: [house, shots]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/out
+
+      - name: Publish to ci/page-car-shots
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HOUSE: ${{ needs.house.result }}
+          SHOTS: ${{ needs.shots.result }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          cd "$RUNNER_TEMP/out"
+          printf '# The car for the page of Plancia\n\nCommit %s on %s: house %s, shots %s.\n' "$GITHUB_SHA" "$GITHUB_REF_NAME" "$HOUSE" "$SHOTS" > README.md
+          git init -q -b ci/page-car-shots
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "The car for Plancia's page, from ${GITHUB_SHA::7} ($GITHUB_REF_NAME)"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci/page-car-shots
+          echo "Published to ci/page-car-shots"
