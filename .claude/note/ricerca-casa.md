@@ -44,7 +44,9 @@
     stanza si taglia prima dello stato (`WhereAndHow`). Coi caratteri grandi il tasto è sotto e non accanto (`NARROW`), e lì
     stanza e stato che non stanno su una riga vanno su due, uno per riga, senza il puntino tra loro (`oneLine` in
     `HouseWords.kt`): «Cantina · Non disponi…» tagliava proprio lo stato.
-  - Né un nome, né una stanza, né uno stato vanno nel log o su disco.
+  - Né un nome, né una stanza, né uno stato vanno nel log o su disco. Solo dell'elenco scelto per le note l'id e il nome, quello
+    dato dalla fonte e quello mostrato, stanno su disco, in `no_backup/granted.json` (`NotesTo`, con la firma della casa): mai nel
+    log, mai in una copia, che ha solo che le note andavano in un elenco di casa.
   - Una riga che non apre niente chi si fa leggere lo schermo la trova senza il suo tasto (`opens` in `Touched`): due suoi
     tocchi su una cosa che non fa niente diventano un dito nel mezzo di lei, che coi caratteri grandi può essere il tasto.
   - Una stanza (`room` e `room_id` del patto, `HouseRooms.kt`): quando quello che si scrive è il nome di una stanza, al posto
