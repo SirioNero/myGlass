@@ -9,6 +9,7 @@ import io.github.sirionero.myglass.search.CarState
 import io.github.sirionero.myglass.search.HomeNow
 import io.github.sirionero.myglass.search.Kin
 import io.github.sirionero.myglass.search.KinApp
+import io.github.sirionero.myglass.search.ServiceMark
 import io.github.sirionero.myglass.search.Signed
 import io.github.sirionero.myglass.search.Turn
 import io.github.sirionero.myglass.search.after
@@ -20,6 +21,7 @@ import io.github.sirionero.myglass.search.kinTrusted
 import io.github.sirionero.myglass.search.mayCome
 import io.github.sirionero.myglass.search.musicCan
 import io.github.sirionero.myglass.search.named
+import io.github.sirionero.myglass.search.serviceMark
 import io.github.sirionero.myglass.search.toAdd
 import io.github.sirionero.myglass.search.toAsk
 import io.github.sirionero.myglass.search.toUpdate
@@ -207,5 +209,13 @@ class KinTest {
         assertEquals(setOf("hello", "allow", "search", "stop"), calls)
         assertTrue(door.contains("acquireUnstableContentProviderClient"))
         assertTrue(door.contains("const val MEDIA = \"io.github.sirionero.myglass.MEDIA\""))
+    }
+
+    @Test
+    fun `a service of myCar has the icon of its app where the phone has it, before the one of the door, and its letter last`() {
+        assertEquals(ServiceMark.App, serviceMark(own = true, door = true))
+        assertEquals(ServiceMark.App, serviceMark(own = true, door = false))
+        assertEquals(ServiceMark.Door, serviceMark(own = false, door = true))
+        assertEquals(ServiceMark.Letter, serviceMark(own = false, door = false))
     }
 }

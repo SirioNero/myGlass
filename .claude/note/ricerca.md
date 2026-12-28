@@ -23,8 +23,9 @@
   (sotto, «I servizi di myCar»). Gli accessi restano in myCar: myGlass non riceve cookie,
   token, password, nomi di account. Dove c'è myCar la scheda dice prima del sì anche come fa: legge la pagina web di ogni
   servizio, e le regole dei servizi, anche di Spotify, non lo permettono (`found_private_car`; con altre app, in breve,
-  `found_private_more_car`), nella stessa riga piccola e tenue, senza avvisi. I servizi sono capsule con l'icona che dà la porta, e
-  finché non c'è l'iniziale, grande quanto l'icona: 12 dp anche coi caratteri al 200%, dove una di 24 sp scendeva e la tessera di
+  `found_private_more_car`), nella stessa riga piccola e tenue, senza avvisi. I servizi sono capsule con l'icona della loro app
+  dove il telefono ce l'ha (`service.app`, per Spotify `com.spotify.music`: `apps.own` e `AppIcon` piatta, come le righe, e alla
+  porta allora non si chiede), se no quella che dà la porta, e finché non c'è l'iniziale (`serviceMark`, con `KinTest`); l'iniziale è grande quanto l'icona: 12 dp anche coi caratteri al 200%, dove una di 24 sp scendeva e la tessera di
   20 dp la tagliava a metà; il nome accanto cresce, e TalkBack legge quello. La scheda chiede l'icona una volta sola, quando viene:
   myCar la va a prendere solo quando è già `ready` (la sua porta, `GlassDoor`), e la scheda viene solo quando non lo è (`ask`, o
   `off`) e se ne va 600 ms dopo il sì. Richiederla dopo qualche secondo, come fanno le righe, lì non porterebbe niente: ha l'icona
