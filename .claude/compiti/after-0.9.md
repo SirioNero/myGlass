@@ -89,3 +89,37 @@ Ogni punto viene da chi ha riletto, guardato o provato la 0.9.0; chi lo prende g
 56. Nelle prove: nessun controllo guarda che sotto la scheda «Nuovo impegno» il primo impegno sia una riga (`together_new_high`), né cerca «Risponde con myCar, e ascolti subito»; `car-rows` non prova davvero che al sì le icone si chiedano di nuovo; i segni delle icone non si azzerano se myGlass viene acceso da dentro myCar.
 57. Al 200% la data di un impegno finisce col puntino («Sabato 2 ·») quando l'ora va a capo: il separatore solo dove le due stanno sulla stessa riga.
 58. **Xonos, da decidere con l'utente**: l'attesa dei servizi serve anche alla ricerca in macchina e a quella del telefono, che col server appena partito hanno lo stesso guasto.
+
+## Aggiunti nelle ultime ore prima della firma (16:05)
+
+59. Con le lettere al 130% o al 150% la riga della nota in dubbio cresce di una riga mentre il suo titolo si accorcia (`difetti.md`): il titolo che se ne va dovrebbe sfumare senza occupare righe. Col direttore artistico.
+60. Anche nelle righe della ricerca una parola resta sola, dal 130% in su («Lo permetti nella pagina di / Android») e in una riga di
+    myCar già al 100% («SoundCloud chiede l'accesso: si fa in myCar, / in Musica»): righe pari anche lì, sul titolo e sul dettaglio
+    (`ListenRow`, le righe di myCar, le proposte), come adesso in `Line` di `ui/Kit.kt`.
+61. Nelle prove: `car-rows` aspetta 36 s e ne basterebbero meno; la striscia dell'Agenda 2×1 con un impegno di un altro giorno resta vuota, e i mesi corti di un periodo di più giorni non li ha visti nessuno schermo.
+62. In inglese la stessa cosa è detta «outside backups» e «out of backups»: una sola.
+63. «Mostra altri 57» potrebbe dire che ce ne sono anche oltre quelli letti, ora che sotto c'è «Altri 500 nel calendario».
+64. Con due parole che non scrivono un impegno la nota sta fra «Mostra altri» del web e «Mostra risultati dal web»: guardare sul
+    telefono se la seconda sembra staccata dal suo gruppo; in `withJot` (`search/Listen.kt`) può andare prima della nota.
+65. Solo commenti: in `over` (`search/Results.kt`) dire perché «Mostra risultati dal web», che non ha titolo come la nota, resta a
+    8 dp (è del web, sotto il suo «Mostra altri»); in `Listen.kt` una riga del KDoc di `withJot` è troppo lunga.
+66. In inglese «Answers through myCar; / on, you can also play at once» non l'ha fotografata nessuna prova.
+
+## Dagli ultimi due occhi sulle foto della 0.9.0 (16:41): «può uscire», e questo per dopo
+
+Le foto e le misure stanno nel resoconto; i numeri sono questi, in ordine di quanto contano.
+
+67. **Il paragrafo di myCar nella pagina «Ricerca»** (`SwitchLine` in `ui/Kit.kt`; si vede solo prima del sì): è a metà strada fra il
+    suo interruttore e la riga dopo (22,9 dp e 22,9; al 200% 27 e 24). Dove le righe si toccano `top` va da 8 a 0 dp (15 contro 23),
+    dove no resta 8: `top = if (LocalTouching.current) 0.dp else 8.dp`. Lì accanto, al 200% resta sola «permettono.»: righe pari.
+68. **Gli angoli della scheda «Ho trovato myCar»** (`ROUND` di `FoundPane.kt`, 24 dp a 12,6 dal bordo): che seguano quelli dello
+    schermo, `RoundedCorner` di Android meno `SIDE`, mai meno di 24. Un conto fatto una volta. Prima si guarda su una foto.
+69. **Le due icone della scheda** (`Signs` in `FamilyCard.kt`): che finiscano una sopra l'altra di 12 dp con un anello di 3, come le
+    disegna la riga in cima alla pagina (`Overlapped`), e non una accanto all'altra. Prima si guarda su una foto.
+70. La frase in fondo alla pagina «Ricerca» (`search_private`) sta 16 dp sotto le «Più usate», e sembra una loro riga: 32, come fra
+    un gruppo e l'altro.
+71. Le capsule sole su una riga: nella scheda i servizi vanno 3+1, in «Tieni la ricerca» al 200% «1 ora» resta sola. Righe pari
+    anche per loro (al più ⌈n/r⌉ per riga): `FlowRow` in `FamilyCard.kt`, `Chips` in `ui/Kit.kt`.
+72. Nelle prove: la scheda «Ho trovato myCar» in Chiaro sopra una foto scura (il tema dell'utente) nel gruppo `family`, dove adesso è
+    solo in Scuro; e `events-beyond` nello stesso tema.
+73. Sul telefono vero: un tocco sul paragrafo di myCar accende l'interruttore, perché la riga è una cosa sola: vedere se sorprende.

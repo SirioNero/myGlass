@@ -1,6 +1,6 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 28 dicembre 2026, 15:26 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
+Riscritto il 28 dicembre 2026, 17:42 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
 fino alla 0.7 è in questo file a e151306c, quella della 0.8 a 68e93e6f).
 
 ## Da dove si riparte
@@ -36,8 +36,8 @@ Resta quello che l'utente dice di Spotify: se non si apre sui risultati, si camb
 Richiesta dell'utente (28 dicembre, 06:29): «la presentazione su github, mettendo in risalto sì l'aspetto ma soprattutto la potenza della funzione di ricerca e l'ottima integrazione con HA»; Plancia «come il ponte
 per HA», «mostrando gli esempi di MyCar e MyGlass», «in primis mycar piuttosto che gearslip», e il suo repository si chiamerà **Plancia**. Workflow `pages.js` dalle 06:34, tutto con Opus 5.5. **myGlass: finita e in `main`** dalle 11:26 (80a10ebd): `README.md` in inglese e
 `README.it.md` in italiano, con quattordici foto nuove dalla Preview su `try/page-shots`, un ramo da tenere (lo nomina `rilascio.md`). Il link a Plancia ha il nome nuovo del repository.
-**Plancia: finita, unita dall'utente alle 13:18 UTC** (d61ebcc4: la pagina nuova e la porta che scrive negli elenchi), pubblicata come **0.1.65** (stesso certificato e stessi permessi della 0.1.46), e il repository rinominato da lui **`SirioNero/Plancia`**: GitHub manda il nome vecchio al nuovo.
-Ogni push sul suo `main` pubblica una versione, quindi a unire resta sempre l'utente; da una sessione di Claude le impostazioni non si scrivono (403), e «About» dei due repository li mette lui. Le righe della 0.9.0 sono già nella pagina dell'unione, nelle due lingue: le note vogliono Plancia 0.1.65 o più nuova.
+**Plancia: finita, unita dall'utente alle 13:18 UTC** (d61ebcc4: la pagina nuova e la porta che scrive negli elenchi), pubblicata come **0.1.65** (stesso certificato e stessi permessi della 0.1.46), e il repository rinominato dall'utente **`SirioNero/Plancia`**: GitHub manda il nome vecchio al nuovo. Alle 17:15 UTC è uscita la **0.1.68** (081e7966), fatta in un'altra sessione: la licenza AGPL-3.0 e l'APK consigliato, `Plancia-release.apk`; il codice è quello della 0.1.65.
+Ogni push sul suo `main` pubblica una versione, quindi a unire resta sempre l'utente; da una sessione di Claude le impostazioni non si scrivono (403), e «About» dei due repository li mette l'utente. Le righe della 0.9.0 sono già nella pagina dell'unione, nelle due lingue: le note vogliono Plancia 0.1.65 o più nuova.
 
 ### La 0.9.0
 
@@ -49,20 +49,25 @@ tutto nell'unione **`try/v0.9.0-both`**, che ha già `versionName` 0.9.0 e `docs
 2. **Gli impegni**: quelli da fare per primi, sotto la riga «Mostra gli appuntamenti passati»; se non ce n'è da fare, l'ultimo passato con «Passato» in arancione.
 3. **La musica che si trova**: «in Spotify mi interessa di più» (di Xonos). Spotify non lascia cercare dentro di sé alle altre app: si apre sui suoi risultati, e dentro myGlass rispondono i servizi che l'utente ha già aperto in myCar.
 4. **«Ho rilevato myCar…»**: la scheda in sovraimpressione, a fuoco (`search/Kin.kt`, `Family.kt`, `FamilyCard.kt`), e le canzoni chieste alla porta di myCar (`CarSongs.kt`). Gli accessi restano in myCar, che risponde solo a myGlass (stessa firma).
-5. **Per la 1.0.0**: la voce nella ricerca. Studiata e provata: `compiti/design-1.0-voice.md`. Si comincia dopo la 0.9.0, chiedendo prima i due permessi (microfono, sveglie).
+5. **Per la 1.0.0**: la voce nella ricerca. Studiata e provata: `compiti/design-1.0-voice.md`. **Il primo pezzo, «la testa», che non vuole permessi**, è su `feature/voice-words`, da `release/v0.9.0` (`voice-head.js`): il disegno è finito (`compiti/design-1.0-head.md` su quel ramo), si scrive dalle 17:18: «dov'è …», «accendi …», «timer di 10 minuti», «sveglia alle 7», scritti o detti. Le orecchie dopo, chiedendo prima i due permessi (microfono, sveglie).
 
 **Le prove vere, tutte buone**: Baïkal, DAVx⁵ e Fossify con 6.608 impegni; Home Assistant e Baïkal con le note (`ci/try-baikal-house`); la myCar vera con le pagine vere dei servizi (`ci/try-mycar-songs`, 17 su 17 con Android 15 e 17: a freddo le canzoni in 7-13 secondi); Xonos e Music Assistant veri con la myGlass firmata (`ci/try-music-nine`).
 L'aggiornamento dalla 0.8.1 pubblicata è giusto; la Release a mano (52306193226) pure: firma di sempre, versionCode 900. Le riletture di tutta la differenza dicono «può uscire»; i due direttori artistici anche, dopo i ritocchi qui sotto.
 
-**Cosa manca** (alle 15:26 UTC): l'unione è a **6d3739b5**, con dentro i ritocchi di quello che hanno visto i due occhi (`feature/nine-seen`, `feature/nine-seen-page`, `feature/car-songs`, `feature/car-icons`, `feature/nine-many`); compilazione e test passano. Dalle 15:09 girano su 90e62f43 (lo stesso
-codice dell'app) **le due corse intere finali**: 52322562103 (`try/v0.9.0-final`, Android 15) e 52322565729 (`try/v0.9.0-final-17`), nove macchine per una (`inputs[machines]`, `prove.md`). Tre correzioni piccole ancora in lavoro, ognuna riletta da chi non l'ha scritta: `feature/nine-last` (la nota in dubbio che al 130% e al 150%
-perdeva «in Home Assistant»; l'interruttore di myCar accanto al suo nome), `feature/car-icons` (il riposo di un'icona di myCar comincia solo da una risposta vuota dopo 10 s), `feature/nine-seen` (la nota a 20 dp dal gruppo che ha altre righe). Si uniscono nell'unione e si riprovano i soli gruppi toccati.
-Poi `release/v0.9.0` dall'unione, la Release a mano, e i link all'utente **stasera fra le 18 e le 20 UTC** (promesso). Il testo è nella scratchpad, `now/final09/stasera.md`: myGlass, poi Xonos, poi (se vuole) myCar.
-I tre rossi visti nelle corse dei rami con Android 15 erano tutti dei controlli, corretti: `keep-locked` (6c6f2def), `jot-scrolled` (90e62f43), `together` (6d3739b5: `pidof` non trova il nome del processo nell'istante in cui Android lo riscrive; le due corse finali non hanno questa correzione).
+**Cosa manca** (alle 16:38 UTC): l'unione è a **bf1ee64c** (`try/v0.9.0-both`), con dentro tutto. Il codice dell'app è fermo ad **a709a397**: sopra ci sono solo controlli corretti e note. Le quattro correzioni piccole di oggi pomeriggio ci sono: `feature/nine-last` (la nota in dubbio che al 130% e al 150% perdeva «in Home Assistant»; l'interruttore di myCar accanto al suo nome),
+`feature/car-icons` (il riposo di un'icona di myCar comincia solo da una risposta vuota dopo 10 s), `feature/note-gap` (la nota a 20 dp dal gruppo che ha altre righe), `feature/nine-seen-page` (quello che una riga di una pagina dice sotto il titolo va a capo a righe pari). Compilazione e test passano. Le corse:
+- **le due intere** su 90e62f43, **finite senza nessun FAIL**: 52322562103 (`try/v0.9.0-final`, Android 15: 344 ok, 4 `not seen`) e 52322565729 (`try/v0.9.0-final-17`: 346 ok, 2 `not seen`), nove macchine per una (`inputs[machines]`, `prove.md`);
+- **i gruppi toccati da quello che è venuto dopo**, su a709a397: 52329150490 (`try/v0.9.0-last`, Android 15) e 52329154849 (`try/v0.9.0-last-17`), finite, con i soli rossi spiegati qui sotto;
+- **i controlli corretti**, tutti verdi: `jot jot-seen` su 86b2b2b2 (52332163046, 52332166638); `car-songs-bad` su ab25f845 (52336472801); `focus jot` su bf1ee64c con Android 15 (52338101461) e 17 (52338105086);
+- `look shape-seen` con Android 17 (52333911175, `try/v0.9.0-look-17`): verdi, per guardare le altre pagine con le righe pari.
+
+**Rossi già spiegati, tutti della prova e corretti nell'unione**: `jot-scrolled` (su un emulatore lento il dito che si muove vale per tenuto giù, e apriva il menu di un'app), `focus-scrolls` «not seen» (la ricerca si riapriva con le sue parole, e la misura non riconosceva una riga sfumata al bordo), `car-stop` con Android 15 (l'app amica rispondeva da sé dopo 9 s, prima della lettera). `together-order` «not seen» nella corsa intera con Android 15: lo schermo di quell'emulatore non si leggeva («On the screen: nothing»); sul codice che esce è verde con 15 e 17. `resize-moves` «not seen» lì pure (l'emulatore non ha preso l'ultima cella; verde con Android 17, e quel codice non è cambiato dalla 0.8.1): rifatto da solo sul codice che esce, verde (corsa 52347320716, 8 su 8). `space-hidden` è solo da Android 16. I due ultimi direttori artistici, sulle foto di a709a397: **«può uscire»**, niente da correggere (quello che lasciano è nei punti 67-73 di `after-0.9.md`). **`release/v0.9.0` = bf1ee64c** dalle 16:43, e la Release a mano **52339738469** è riuscita (versionCode 900, certificato di sempre, permessi uguali a `apk_guard.txt`, non pubblica niente). I tre controlli corretti sono verdi: `car-songs-bad` 52336472801, `focus jot` 52338101461 (15) e 52338105086 (17). **Tutto verde: i link della 0.9.0 e di Xonos sono stati mandati all'utente alle 17:44 UTC.** Quando pubblica: si lasciano libere le macchine, poi `check-release.sh v0.9.0`, l'unione in `main` (provata: nessun conflitto), la Preview `published published-photo` su `main`, `saved.sh v0.9.0` sul ramo `feature/saved-0.9` (lo script è già pronto lì, provato sul codice della 0.9.0), le foto nuove della pagina (`page-09.js`).
+Il testo è nella scratchpad, `now/final09/stasera.md`: myGlass, poi Xonos, poi (se vuole) myCar.
 
 **Le altre due app, da pubblicare dall'utente**:
-- **Xonos 0.1.60** (`claude/myglass-ricerca`, 952c255, le sue tre corse verdi): le canzoni al primo tocco e solo canzoni. **Va insieme alla 0.9.0** (serve anche alla 0.8.1). Riletta due volte: si può unire. In più, da `claude/myglass-servizi` (`xonos-ready.js`): appena acceso, Music Assistant risponde prima di aver caricato Spotify, e la prima ricerca ne resta senza; Xonos lo aspetta. Se è pronta e riletta in tempo entra nella 0.1.60, se no è la 0.1.61.
-- **myCar 0.8.5-alpha** (`release/v0.8.5-alpha`, a5fbab94, riletta): la porta per myGlass. **Lì le modifiche le scrive solo Fable 5.2**, regola dell'utente nel suo `CLAUDE.md`. Le canzoni di Spotify vengono dalla sua pagina web, col suo accesso: cosa ne dicono le regole di Spotify si dice all'utente, e sceglie lui.
+- **Xonos 0.1.60** (`claude/myglass-ricerca` = **e68bcd3** dalle 17:27, con dentro `servizi` e `attesa`): le canzoni al primo tocco e solo canzoni; e quando Music Assistant è appena partito aspetta Spotify, fino a 10 s per chi chiede come la 0.9.0, 5 s per la 0.8. **Va insieme alla 0.9.0** (serve anche alla 0.8.1). Riletta tre volte da chi non l'ha scritta: niente da correggere. Compila, F-Droid e Server MA verdi su quel commit; provato con la myGlass firmata: servizi pronti dopo 7 s, 3 brani su 3 con Android 15 e 17 (corsa 52337213111). Sul ramo del link le stesse corse girano di nuovo (52347551630, 52347551660, 52347551608, e le foto 52347551672).
+  Quello che viene dopo è la 0.1.61. Da guardare sul telefono vero, coi log: quanto ci mette Spotify a caricarsi («aspettato N ms»); se `ALL` scade spesso, il tempo si allunga in myGlass, non in Xonos.
+- **myCar**: la porta per myGlass sta in **`release/v0.8.5-alpha2`** (versionCode 61), dove **un altro coordinatore**, quello di myCar, unisce `release/v0.8.4-alpha` (anteprime delle notifiche e Roger) sopra `release/v0.8.5-alpha` (a5fbab94, riletta). Detto dall'utente il 28 dicembre alle 16:40 UTC: **da qui non si prepara un'altra 0.8.5-alpha2, si parte da quel ramo**, e il link lo dà chi la prepara. A 03cd063d il codice della porta è identico a quello provato (guardato file per file). **Lì le modifiche le scrive solo Fable 5.2**, regola dell'utente nel suo `CLAUDE.md`. Le canzoni di Spotify vengono dalla sua pagina web, col suo accesso: cosa ne dicono le regole di Spotify si dice all'utente, e sceglie lui.
   La strada ufficiale (Web API, Premium, un Client ID suo) sta dietro lo stesso patto, dopo. Spotify è già collegato al suo Music Assistant, sul telefono (lo dice il `CLAUDE.md` di Xonos): non si chiede più.
 - Quello che la 0.9.0 lascia per dopo è in `compiti/after-0.9.md`; quello della 0.8.0 in `after-0.8.md`.
 
@@ -101,7 +106,7 @@ I tre rossi visti nelle corse dei rami con Android 15 erano tutti dei controlli,
   occupa.**
 - Gesto verso il basso sulla Home: resta la ricerca. Niente `EXPAND_STATUS_BAR`, non richiederlo.
 - **Permessi**: sì a file e contatti (0.3.0), SMS e accesso alle notifiche (24 dicembre), tutti facoltativi e spenti finché non li
-  accende; `ACCESS_HIDDEN_PROFILES`, che viene con lo spazio privato chiesto da lui; `INTERNET` solo per i risultati del web chiesti con
+  accende; `ACCESS_HIDDEN_PROFILES`, che viene con lo spazio privato chiesto dall'utente; `INTERNET` solo per i risultati del web chiesti con
   un tocco (26 dicembre: «Sì, procedi»; poi «Togli duck duck go … o semplicemente fai mettere a mano all'utente quale motore di
   ricerca»); `READ_CALENDAR`, solo in lettura, per la ricerca e il widget Agenda (27 dicembre: «Sì fai chiedere permise di del calendario,
   così se cerco un impegno mi propone la scheda»). Nessun altro senza chiedere; mai chiavi nel repository o in chat.
@@ -123,7 +128,7 @@ I tre rossi visti nelle corse dei rami con Android 15 erano tutti dei controlli,
   l'utente, dal link `compare/main...claude/myglass-ricerca`, e la versione si alza prima a mano. Da chiedergli allora: se chiude Xonos
   o myCar e sale in auto molto più tardi, il menu aspetta che il server si fermi e riparta.
 - **myCar** (`SirioNero/MyCar`, pubblico, AGPL-3.0; il suo `CLAUDE.md` si legge per primo): le modifiche le scrive solo **Fable 5.2**, regola dell'utente per quel progetto; si lavora su un ramo `claude/…`, e a unire è lui.
-  La porta per la ricerca di myGlass è in `release/v0.8.5-alpha`.
+  La porta per la ricerca di myGlass è in `release/v0.8.5-alpha2`, preparata dal coordinatore di myCar.
 
 ## Da chiedere all'utente, quando capita (niente ferma i lavori)
 
@@ -135,7 +140,7 @@ I tre rossi visti nelle corse dei rami con Android 15 erano tutti dei controlli,
 - In Plancia l'indirizzo di casa è `https` o `http`? Con `http` la casa nella ricerca resta spenta finché non accende un interruttore
   in Plancia che spiega il rischio.
 - Pacchetti di icone; installare gli APK trovati dalla ricerca (`REQUEST_INSTALL_PACKAGES`).
-- Una cosa della firma di Plancia, già detta: solo lui la può sistemare. Qui, in un file pubblico, non si scrive quale.
+- Una cosa della firma di Plancia, già detta: solo l'utente la può sistemare. Qui, in un file pubblico, non si scrive quale.
 
 ## Per dopo
 
