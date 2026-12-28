@@ -23,6 +23,10 @@ private const val CODE = 20
 private const val ROOM = 60
 private const val DETAIL = 100
 
+/** No more lists than these are read; and a line of a note is never longer than this, whatever the source takes. */
+internal const val MOST_LISTS = 100
+internal const val LONGEST_NOTE = 1000
+
 /** How far a bar goes: a level is from none to all of it. */
 internal val LEVEL_RANGE = 0..100
 
@@ -133,6 +137,9 @@ enum class Outcome(val code: String?) {
     Refused("refused"),
     NotSetUp("not_set_up"),
     Off("off"),
+
+    /** The source no longer knows the line of a note that it was asked to take back. */
+    Late("late"),
 
     /** The source has not said how it ended: it fell, it threw, it gave nothing, or it took too long. */
     Silent(null),
@@ -301,11 +308,14 @@ enum class Said {
     val gives: Boolean get() = this == Nothing || this == Ready || this == Silent
 }
 
+/** Whether a source writes notes in its lists: not at all, as one from before them; not yet, where the person has not allowed it; or yes. */
+enum class Notes { None, Off, On }
+
 /**
- * What a source answers when myGlass says hello: how many things it has in all, a number that changes when their list does, and
- * whether it says [where] the people are.
+ * What a source answers when myGlass says hello: how many things it has in all, a number that changes when their list does,
+ * whether it says [where] the people are, and whether it writes [notes].
  */
-internal class Greeting(val said: Said, val count: Int = 0, val stamp: Long? = null, val where: Boolean = false)
+internal class Greeting(val said: Said, val count: Int = 0, val stamp: Long? = null, val where: Boolean = false, val notes: Notes = Notes.None)
 
 /** The answer to a hello, whose keys are asked by their names to [cell]; null for one that doesn't even say its version. */
 internal fun greeting(cell: (String) -> Any?): Greeting? {
@@ -317,6 +327,53 @@ internal fun greeting(cell: (String) -> Any?): Greeting? {
         cell("state") != "ready" -> Greeting(Said.NotSetUp)
         // Things of another sort, that only a newer myGlass would know how to show.
         cell("what") != "home" -> Greeting(Said.Newer)
-        else -> Greeting(Said.Ready, cell("count").whole()?.coerceIn(0, Int.MAX_VALUE.toLong())?.toInt() ?: 0, cell("stamp").whole(), cell("where").whole() == 1L)
+        else -> Greeting(
+            Said.Ready, cell("count").whole()?.coerceIn(0, Int.MAX_VALUE.toLong())?.toInt() ?: 0, cell("stamp").whole(), cell("where").whole() == 1L,
+            when (cell("notes")) {
+                "on" -> Notes.On
+                "off" -> Notes.Off
+                else -> Notes.None
+            },
+        )
     }
+}
+
+/**
+ * A list of a source in which a note can be written: its [id], which goes back as it came, and its [title], exactly as the source
+ * gave it, which a note has to name it by.
+ */
+data class HomeList(val id: String, val title: String)
+
+/** What a source answered when asked for its lists: how that ended, and with [Outcome.Ok] the lists and how long a line may be. */
+internal class Lists(val outcome: Outcome, val lists: List<HomeList> = emptyList(), val longest: Int = 0)
+
+/**
+ * The answer to `lists`, whose keys are asked by their names to [cell]. What is not as the pact has it is a failure that says
+ * nothing: arrays of another type or of other lengths, or no [Lists.longest]. A list without an id, or a title, that can go
+ * back as they came is left out, and of two with the same id the second; no more than [MOST_LISTS] are read.
+ */
+internal fun listsOf(cell: (String) -> Any?): Lists {
+    val outcome = Outcome.of(cell("result"))
+    if (outcome != Outcome.Ok) return Lists(outcome)
+    val ids = cell("ids") as? Array<*>
+    val titles = cell("titles") as? Array<*>
+    val longest = (cell("longest") as? Int)?.takeIf { it >= 1 }
+    if (ids == null || titles == null || ids.size != titles.size || longest == null) return Lists(Outcome.Unknown)
+    val seen = HashSet<String>()
+    val lists = ids.indices.take(MOST_LISTS).mapNotNull { at ->
+        val id = (ids[at] as? String)?.takeIf { it.isNotBlank() && it.length <= ID }
+        // Never cut: a note names its list by this, as it came.
+        val title = (titles[at] as? String)?.takeIf { it.isNotBlank() && it.length <= TITLE }
+        if (id != null && title != null && seen.add(id)) HomeList(id, title) else null
+    }
+    return Lists(Outcome.Ok, lists, longest.coerceAtMost(LONGEST_NOTE))
+}
+
+/** How a note, or taking one back, ended: what the source answered, or [Outcome.Silent]; or that it [refuses] this myGlass. With [undo] it can be taken back. */
+internal data class Noted(val outcome: Outcome, val undo: String? = null, val refuses: Boolean = false)
+
+/** The answer to `note` or `unnote`. Only a line that the source has seen in the list can be taken back. */
+internal fun notedOf(cell: (String) -> Any?): Noted {
+    val outcome = Outcome.of(cell("result"))
+    return Noted(outcome, (cell("undo") as? String)?.takeIf { outcome == Outcome.Done && it.isNotBlank() && it.length <= ID })
 }

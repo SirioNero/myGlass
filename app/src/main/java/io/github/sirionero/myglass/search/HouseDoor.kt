@@ -22,7 +22,10 @@ private val COLUMNS = listOf(
     "id", "title", "place", "words", "kind", "state", "number", "unit", "value", "verb", "opens", "at",
     "room", "room_id", "room_opens", "level", "detail", "since", "lat", "lon", "updated",
 )
-private val KEYS = listOf("version", "state", "what", "count", "stamp", "where", "result", "number", "unit", "value", "verb", "level", "detail", "at")
+private val KEYS = listOf(
+    "version", "state", "what", "count", "stamp", "where", "result", "number", "unit", "value", "verb", "level", "detail", "at",
+    "notes", "ids", "titles", "longest", "undo",
+)
 
 /** After so many seconds with nothing to do a thread is given back. */
 private const val IDLE = 30L
@@ -66,6 +69,20 @@ internal class SourceDoor(private val context: Context, private val app: Signed,
     override suspend fun act(id: String, verb: Verb, level: Int?) = run("act", id, verb, level)
 
     override suspend fun lights(room: String, verb: Verb, level: Int?) = run("lights", room, verb, level)
+
+    override suspend fun lists() = ask(reads) { it.call("lists", null, null)?.known() }
+
+    // A note goes as an action does, one at a time: while one of either is out there, the next is busy and does not go.
+    override suspend fun note(list: String, title: String, text: String) = acting.make(BUSY) {
+        ask(acts) { source ->
+            source.call("note", list, Bundle().apply {
+                putString("title", title)
+                putString("text", text)
+            })?.known()
+        }
+    }
+
+    override suspend fun unnote(undo: String) = acting.make(BUSY) { ask(acts) { it.call("unnote", undo, null)?.known() } }
 
     private suspend fun run(method: String, id: String, verb: Verb, level: Int?) = acting.make(BUSY) {
         ask(acts) { source ->

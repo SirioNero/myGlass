@@ -1,8 +1,11 @@
 package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.search.Door
+import io.github.sirionero.myglass.search.HomeList
 import io.github.sirionero.myglass.search.House
 import io.github.sirionero.myglass.search.How
+import io.github.sirionero.myglass.search.Noted
+import io.github.sirionero.myglass.search.Notes
 import io.github.sirionero.myglass.search.OneCall
 import io.github.sirionero.myglass.search.Outcome
 import io.github.sirionero.myglass.search.Said
@@ -138,12 +141,18 @@ class HouseTest {
         var most = 0
         private val going = HashMap<Boolean, Int>()
 
+        /** Whether it writes notes, as its hello says, if it says anything of them; its lists, and what it answers to a note. */
+        var notes: String? = null
+        var lists: Map<String, Any?> = mapOf("result" to "ok", "ids" to arrayOf("todo.shopping"), "titles" to arrayOf("Shopping"), "longest" to 200)
+        var note: suspend (list: String, title: String, text: String) -> Map<String, Any?>? = { _, _, _ -> mapOf("result" to "done", "undo" to "u1") }
+        var unnote: suspend (undo: String) -> Map<String, Any?>? = { mapOf("result" to "done") }
+
         fun answer(result: String, state: String? = null) =
             mapOf("result" to result, "state" to state, "verb" to if (state == "on") "off" else "on", "at" to time.day)
 
         private suspend fun <T> call(name: String, what: suspend () -> T): T {
             asked += name
-            val sort = name.startsWith("act") || name.startsWith("lights")
+            val sort = name.startsWith("act") || name.startsWith("lights") || name.startsWith("note") || name.startsWith("unnote")
             going.merge(sort, 1, Int::plus)
             most = maxOf(most, going.values.max())
             try {
@@ -169,7 +178,10 @@ class HouseTest {
         )
 
         override suspend fun hello(): Map<String, Any?>? =
-            call("hello") { mapOf("version" to 1, "state" to state, "what" to "home", "count" to (count ?: all().size), "stamp" to stamp, "where" to if (where) 1 else 0) }
+            call("hello") {
+                mapOf("version" to 1, "state" to state, "what" to "home", "count" to (count ?: all().size), "stamp" to stamp, "where" to if (where) 1 else 0) +
+                    if (notes != null) mapOf("notes" to notes) else emptyMap()
+            }
 
         override suspend fun things(): Things? = call("list") { Things(all()) }
         override suspend fun refresh(): Map<String, Any?>? = call("refresh") { mapOf("result" to result) }
@@ -182,6 +194,10 @@ class HouseTest {
             this.level = level
             lights.invoke(room, verb)
         }
+
+        override suspend fun lists(): Map<String, Any?>? = call("lists") { lists }
+        override suspend fun note(list: String, title: String, text: String): Map<String, Any?>? = call("note $list") { note.invoke(list, title, text) }
+        override suspend fun unnote(undo: String): Map<String, Any?>? = call("unnote $undo") { unnote.invoke(undo) }
 
         fun took(): String = asked.joinToString(", ").also { asked.clear() }
     }
@@ -205,6 +221,14 @@ class HouseTest {
                 done += id
                 if (done.size == 1) held.await()
                 near.answer("done", "on")
+            }
+        }
+
+        override suspend fun note(list: String, title: String, text: String) = acting.make(mapOf("result" to "busy")) {
+            withContext(thread) {
+                done += list
+                if (done.size == 1) held.await()
+                mapOf("result" to "done", "undo" to "u1")
             }
         }
 
@@ -1203,5 +1227,206 @@ class HouseTest {
         source.stamp++
         house.knock()
         assertTrue(now.where)
+    }
+
+    private val shopping = HomeList("todo.shopping", "Shopping")
+
+    /** What [house] tells of a note, or of taking one back: each time that it tells something. */
+    private class Heard {
+        val all = ArrayList<Noted>()
+        val tell: (Noted) -> Unit = { all += it }
+    }
+
+    @Test
+    fun `a note goes once, after a hello, to the list that it names, and how that ended is told once`() = test {
+        source.notes = "on"
+        var said: Triple<String, String, String>? = null
+        source.note = { list, title, text -> said = Triple(list, title, text); mapOf("result" to "done", "undo" to "u1") }
+        val heard = Heard()
+        house.note(shopping, "milk and bread", heard.tell)
+        settle()
+        assertEquals("hello, note todo.shopping", source.took())
+        assertEquals(Triple("todo.shopping", "Shopping", "milk and bread"), said)
+        assertEquals(listOf(Noted(Outcome.Done, "u1")), heard.all)
+        assertEquals(Notes.On, now.notes)
+        // Once the source has said that it writes them, that is known.
+        house.note(shopping, "milk", heard.tell)
+        settle()
+        assertEquals("note todo.shopping", source.took())
+        house.unnote("u1", heard.tell)
+        settle()
+        assertEquals("unnote u1", source.took())
+        assertEquals(Noted(Outcome.Done), heard.all.last())
+        // How the house is was not asked for by any of that.
+        assertNull(now.things)
+    }
+
+    @Test
+    fun `a source from before notes is never sent one, nor asked for its lists`() = test {
+        val heard = Heard()
+        house.note(shopping, "milk", heard.tell)
+        settle()
+        assertEquals("hello", source.took())
+        assertEquals(listOf(Noted(Outcome.NotAllowed)), heard.all)
+        assertEquals(Notes.None, now.notes)
+        assertEquals(Outcome.Unknown, house.lists().outcome)
+        assertEquals("hello", source.took())
+    }
+
+    @Test
+    fun `a note does not go where the hello before it went wrong, nor without a source`() = test(open = false) {
+        val heard = Heard()
+        house.note(shopping, "milk", heard.tell)
+        settle()
+        assertEquals(listOf(Noted(Outcome.Unavailable)), heard.all)
+        house.open(source)
+        source.notes = "on"
+        source.state = "off"
+        house.note(shopping, "milk", heard.tell)
+        settle()
+        assertEquals("hello", source.took())
+        assertEquals(Noted(Outcome.Off), heard.all.last())
+        assertEquals(Said.Off, now.said)
+        val answer = CompletableDeferred<Unit>()
+        source.state = "ready"
+        source.before["hello"] = { answer.await() }
+        house.open(null)
+        house.open(source)
+        house.note(shopping, "milk", heard.tell)
+        time.go(5 * SECOND)
+        assertEquals("a hello that did not come in time sends nothing", Noted(Outcome.Unavailable), heard.all.last())
+        answer.complete(Unit)
+        settle()
+        assertEquals("hello", source.took())
+        assertEquals(3, heard.all.size)
+    }
+
+    @Test
+    fun `a note that is not answered in time may have gone, what it says later nobody hears, and meanwhile no other goes`() = test {
+        source.notes = "on"
+        house.lists()
+        source.took()
+        val answer = CompletableDeferred<Unit>()
+        source.before["note"] = { answer.await() }
+        val heard = Heard()
+        house.note(shopping, "milk", heard.tell)
+        time.go(12 * SECOND - 1)
+        assertEquals(emptyList<Noted>(), heard.all)
+        time.go(1)
+        assertEquals(listOf(Noted(Outcome.Silent)), heard.all)
+        val again = Heard()
+        house.note(shopping, "milk", again.tell)
+        house.unnote("u1", again.tell)
+        settle()
+        assertEquals(listOf(Noted(Outcome.Busy), Noted(Outcome.Busy)), again.all)
+        answer.complete(Unit)
+        settle()
+        assertEquals(listOf(Noted(Outcome.Silent)), heard.all)
+        assertEquals("note todo.shopping", source.took())
+        // After it, the next one goes.
+        house.note(shopping, "bread", again.tell)
+        settle()
+        assertEquals(Noted(Outcome.Done, "u1"), again.all.last())
+    }
+
+    @Test
+    fun `a note that is out there when the house is turned off and on again keeps the next one from going, however long it takes`() = test(open = false) {
+        source.notes = "on"
+        val far = Far(source)
+        try {
+            house.open(far)
+            house.lists()
+            val heard = Heard()
+            house.note(shopping, "milk", heard.tell)
+            until { far.done.size == 1 }
+            house.open(null)
+            assertEquals("turned off, it may have gone all the same", listOf(Noted(Outcome.Silent)), heard.all)
+            house.open(far)
+            house.note(shopping, "milk", heard.tell)
+            settle()
+            assertEquals(Noted(Outcome.Busy), heard.all.last())
+            far.let()
+            until { !far.busy }
+            house.note(shopping, "bread", heard.tell)
+            until { heard.all.size == 3 }
+            assertEquals(Noted(Outcome.Done, "u1"), heard.all.last())
+            assertEquals(listOf("todo.shopping", "todo.shopping"), far.done)
+        } finally {
+            far.close()
+        }
+    }
+
+    @Test
+    fun `a source that refuses this myGlass is said to, and one that throws or gives nothing may have written it`() = test {
+        source.notes = "on"
+        house.lists()
+        val heard = Heard()
+        for (answer in listOf<suspend () -> Map<String, Any?>?>({ throw IllegalStateException() }, { null }, { mapOf("result" to "whatever") }, { emptyMap() })) {
+            source.note = { _, _, _ -> answer() }
+            house.note(shopping, "milk", heard.tell)
+            settle()
+        }
+        assertEquals(listOf(Noted(Outcome.Silent), Noted(Outcome.Silent), Noted(Outcome.Unknown), Noted(Outcome.Silent)), heard.all)
+        source.note = { _, _, _ -> throw SecurityException() }
+        house.note(shopping, "milk", heard.tell)
+        settle()
+        assertEquals(Noted(Outcome.Silent, refuses = true), heard.all.last())
+        assertEquals(Said.Refuses, now.said)
+    }
+
+    @Test
+    fun `a note that the source says is off has the house say so, as an action does`() = test {
+        source.notes = "on"
+        house.things()
+        source.note = { _, _, _ -> mapOf("result" to "off") }
+        val heard = Heard()
+        house.note(shopping, "milk", heard.tell)
+        settle()
+        assertEquals(listOf(Noted(Outcome.Off)), heard.all)
+        assertEquals(Said.Off, now.said)
+        assertNull(now.things)
+    }
+
+    @Test
+    fun `the lists come after a hello, only from a source that lets notes in, and what it says of them is known`() = test {
+        source.notes = "off"
+        assertEquals(Outcome.NotAllowed, house.lists().outcome)
+        assertEquals("hello", source.took())
+        assertEquals(Notes.Off, now.notes)
+        source.notes = "on"
+        val lists = house.lists()
+        assertEquals(Outcome.Ok, lists.outcome)
+        assertEquals(listOf(shopping), lists.lists)
+        assertEquals(200, lists.longest)
+        assertEquals("hello, lists", source.took())
+        assertEquals(Notes.On, now.notes)
+        source.lists = mapOf("result" to "not_allowed")
+        assertEquals(Outcome.NotAllowed, house.lists().outcome)
+        assertEquals(Notes.Off, now.notes)
+        source.lists = mapOf("result" to "off")
+        assertEquals(Outcome.Off, house.lists().outcome)
+        assertEquals(Said.Off, now.said)
+        source.took()
+        source.state = "off"
+        assertEquals(Outcome.Silent, house.lists().outcome)
+        assertEquals("a source that is off is asked for nothing more", "hello", source.took())
+        house.greet()
+        settle()
+        assertEquals("hello", source.took())
+    }
+
+    @Test
+    fun `lists that come late come all the same, and meanwhile the source is said not to answer`() = test {
+        source.notes = "on"
+        val answer = CompletableDeferred<Unit>()
+        source.before["lists"] = { answer.await() }
+        val lists = scope.async { house.lists() }
+        time.go(8 * SECOND - 1)
+        assertEquals(Said.Ready, now.said)
+        time.go(1)
+        assertEquals(Said.Silent, now.said)
+        answer.complete(Unit)
+        assertEquals(listOf(shopping), lists.await().lists)
+        assertEquals(Said.Ready, now.said)
     }
 }
