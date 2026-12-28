@@ -8,6 +8,7 @@ import io.github.sirionero.myglass.search.CAR_SONGS
 import io.github.sirionero.myglass.search.CarAnswer
 import io.github.sirionero.myglass.search.CarHello
 import io.github.sirionero.myglass.search.CarKept
+import io.github.sirionero.myglass.search.CarLine
 import io.github.sirionero.myglass.search.CarSaid
 import io.github.sirionero.myglass.search.CarSays
 import io.github.sirionero.myglass.search.CarService
@@ -30,6 +31,7 @@ import io.github.sirionero.myglass.search.carAnswer
 import io.github.sirionero.myglass.search.carAnswers
 import io.github.sirionero.myglass.search.carArt
 import io.github.sirionero.myglass.search.carHeard
+import io.github.sirionero.myglass.search.carLine
 import io.github.sirionero.myglass.search.carHosts
 import io.github.sirionero.myglass.search.carLink
 import io.github.sirionero.myglass.search.carRows
@@ -347,5 +349,13 @@ class CarSongsTest {
         asked = 0
         assertEquals("icon", askedAgain(listOf(1L, 1L)) { asked++; "icon" })
         assertEquals(1, asked)
+    }
+
+    @Test
+    fun `under an app that myCar answers for, the page says it plays at once only of one that does, and turned on only where it is off`() {
+        assertEquals(CarLine.Answers, carLine(plays = false, on = false))
+        assertEquals(CarLine.Answers, carLine(plays = false, on = true))
+        assertEquals(CarLine.PlaysOnceOn, carLine(plays = true, on = false))
+        assertEquals(CarLine.Plays, carLine(plays = true, on = true))
     }
 }

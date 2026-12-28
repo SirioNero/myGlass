@@ -398,7 +398,7 @@
     tre canzoni con le copertine della porta e «Mostra altri», niente si sposta, «Tutti i risultati» per ultimo; foto
     `car-songs-found`, `car-songs-all`), `car-open` (una canzone di Spotify si apre nell'amica per nome, una di SoundCloud,
     «Tutti i risultati» e Deezer come il browser; le parole tra le ultime ricerche), `car-back` (la ricerca tenuta torna con
-    le canzoni, senza chiedere), `car-page` (l'interruttore di myCar sopra Friend, «Risponde qui, con myCar»; spento non ci sono
+    le canzoni, senza chiedere), `car-page` (l'interruttore di myCar sopra Friend, che suona subito ed è spenta per la ricerca: «Risponde con myCar; accesa, ascolti anche subito»; spento non ci sono
     righe, e sotto «Brani e film dai tuoi servizi», dove comincia, c'è la frase della scheda, `CAR_RULES`, che chi si fa leggere lo
     schermo sente con quello che myCar riceve; riacceso le righe tornano e la frase no; foto `car-page-switch`, `car-page-off`),
     `car-page-seen` (foto `car-page-<look>-on` e `-off` sotto Chiaro sopra la foto scura e coi caratteri al 200%), `car-quiet`
@@ -464,7 +464,7 @@
     e un tocco apre la pagina, dove l'elenco non è più scelto; che non permette più le note, `house-notes-off`: lo dice la riga
     prima del tocco, che apre l'amica e non scrive, e la pagina tiene «Note» acceso e dice in una frase sola «In Friend accendi
     “myGlass può scrivere nei tuoi elenchi” per scrivere in Note.», senza «Un elenco di casa» né altri elenchi; troppo lungo,
-    detto prima, e non parte; `house-notes-late`: «Troppo tardi per annullare»; la Plancia di prima delle note, `house-open`:
+    detto prima, e non parte; `house-notes-late`: «Troppo tardi: toglila in Home Assistant»; la Plancia di prima delle note, `house-open`:
     nessuna riga, e la pagina tiene «Note» acceso, dice «Aggiorna Friend per scrivere in Note.» e non chiede elenchi; una foto
     di ognuno, `jot-fails-*`), `jot-fails-quiet` (come `jot-quiet`).
   - `jot-seen`: `jot-themes` (foto: la riga prima del tocco, scritta con Annulla, forse scritta, e la pagina, sotto Chiaro,
