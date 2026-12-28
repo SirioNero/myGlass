@@ -11572,7 +11572,7 @@ IN_PLAYER, REFUSES_SAID = f"In {PLAYER_NAME}", "Non si lascia cercare"
 LATE_SAID = f"{PLAYER_NAME} non ha risposto in tempo"
 PLAYER_COPIED = "Era accesa nella copia: riaccendila qui"
 # What a music app receives: said once, under the title of the card; and with its switch, by its name, to who has the screen read.
-PLAYER_DETAIL = "Se nella ricerca tocchi il suo nome, un’app riceve le parole che hai scritto, e può mandarle in rete ai suoi\u00a0servizi."
+PLAYER_DETAIL = "Un’app che tocchi nella ricerca riceve le parole che hai scritto, e può mandarle in rete ai suoi\u00a0servizi."
 PLAYER_HEARD = f"{PLAYER_NAME}, Quando tocchi “Cerca in {PLAYER_NAME}”, {PLAYER_NAME} riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi."
 # What is typed: a word that may go to an app, and that nothing on the phone has; then those of the apps that fail, one each.
 WIND = "maestrale"

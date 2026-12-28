@@ -163,7 +163,10 @@
   riga, a 411 dp coi caratteri normali, e con quello che Android chiede, finché manca, in due al più, in tutte e due le lingue
   (la pagina è un elenco, non un modulo da firmare). Ne ha due anche senza la casa, col nome della sua app, e i nuovi impegni,
   con quello del calendario; quella della musica la legge `music-files`. Le misure, col carattere dell'app, sono state prese
-  il 28 dicembre 2026 con PIL e tarate su `music-files-page.png`: 299 dp di colonna accanto all'interruttore. Che myGlass legge e basta lì non
+  il 28 dicembre 2026 con PIL e tarate su `music-files-page.png`: 299 dp di colonna accanto all'interruttore, 363 per il
+  paragrafo sotto un titolo («Dentro le app di musica», due righe anche lui). Sullo schermo una riga viene dallo 0,7 al 2%
+  più larga che con PIL (`player-bad-player-refuses-page.png`, dove quel paragrafo andava su tre): una riga scelta che sta
+  sotto i 299 dp di meno di quel 2% non la si scrive, perché in inglese non la vede nessun controllo. Che myGlass legge e basta lì non
   si dice: lo dice una volta sola l'ultima frase della pagina
   (`search_private`), di messaggi e impegni insieme, che non vanno a nessuno «se non lo chiedi tu» (il luogo di un impegno,
   con un dito sulla sua freccia, va alla mappa: `impegni.md`). Del permesso lì non si scrive: finché manca lo dice

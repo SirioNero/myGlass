@@ -202,7 +202,7 @@
     <string name="find_also_players_where">You choose them on the Search settings page</string>
     <string name="find_allow_page">Allow it on Android’s page</string>
     <string name="find_allow_window">Android asks you first</string>
-    <string name="find_allow_sms">Android says “send”: myGlass only reads them</string>
+    <string name="find_allow_sms">Android says “send”: myGlass just reads them</string>
     <string name="find_allow_notices">Allow it on Android’s page: myGlass only reads them</string>
     <string name="find_stuck">Android does not allow it yet: tap to see what you can do</string>
     <string name="find_no_offer">Don’t offer it again</string>
