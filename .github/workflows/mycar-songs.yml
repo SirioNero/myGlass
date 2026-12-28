@@ -144,7 +144,7 @@ jobs:
           "$tools/apksigner" sign --ks "$K/test.p12" --ks-pass "file:$K/test.pass" --min-sdk-version 33 \
             --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false \
             --out "$RUNNER_TEMP/apks/myGlass.apk" "$RUNNER_TEMP/glass-aligned.apk"
-          cp app/build/outputs/mapping/release/mapping.txt "$RUNNER_TEMP/apks/mapping.txt" || true
+          cp app/build/outputs/mapping/release/mapping.txt "$RUNNER_TEMP/apks/myGlass.map" || true
 
       - name: The browser of the test, and the three together
         run: |
@@ -155,7 +155,7 @@ jobs:
           for apk in myGlass mycar browser; do
             echo "$apk.apk: $(stat -c %s "$A/$apk.apk") bytes, $("$tools/apksigner" verify --print-certs "$A/$apk.apk" | grep -m1 'SHA-256')"
           done
-          cat "$A"/*.txt
+          cat "$A/myGlass.txt" "$A/mycar.txt"
 
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
