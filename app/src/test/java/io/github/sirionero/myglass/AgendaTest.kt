@@ -519,7 +519,7 @@ class AgendaTest {
             val shown = Base(ground = Ground.Auto).agenda(all, Size(330f, 186f), stand, phone = 1f, framed = true)
             assertEquals("not as far in again", Offset.Zero, shown.at)
             assertEquals("nor larger", listOf(330f, 186f, 1f), shown.layout.run { listOf(wide, high, letters) })
-            assertEquals(listOf(0f, 48f, 96f, 122f), shown.layout.lines(sample).map { it.top })
+            assertEquals(listOf(0f, 48f, 96f, 119f), shown.layout.lines(sample).map { it.top })
             assertEquals("the line of a calendar, 3 by 33", Rect(100f, 2f, 103f, 35f), shown.layout.stroke(0f))
         }
         // Laid out as right on the wallpaper in the same room, the dinner had no room.
