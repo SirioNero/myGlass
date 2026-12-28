@@ -20,7 +20,7 @@ answer (the agreement with Xonos: AGAIN, MORE, ALL). There the search is also ke
 words that reached something are among the recent searches; and the card offers Xonos once.
 
 The states, one after the other: Xonos never opened since the phone started (its process not there), Xonos just opened, Xonos
-left alone ($IDLE_MINUTES, ten if not said; cached and frozen by Android where it freezes, or else frozen from here), the
+left alone with nothing played ($IDLE_MINUTES, ten if not said; cached and frozen by Android where it freezes, or else frozen from here), the
 server not reachable, the server back, and the server stopped and started again at the touch (as Xonos does with its server
 on the phone). A second touch and a third come when the first brings no songs. For each, a picture (music-<state>-<n>.png), a
 line in previews/music.txt with what was seen and when (uiautomator reads the screen in one to three seconds: the times are
@@ -546,9 +546,13 @@ def just_opened():
 
 
 def left_alone(minutes=10):
-    """Xonos opened, then another app, then the Home: so Xonos is not the app of before, which Android keeps. Ten minutes; and
-    if Android has not frozen it by itself, as it does with an app that nobody uses, it is frozen as Android would."""
+    """Xonos opened, then another app, then the Home: so Xonos is not the app of before, which Android keeps. A Xonos that has
+    played nothing since it started: what played before keeps a service of it in the foreground, and Android freezes no app
+    that has one. Ten minutes; and if Android has not frozen it by itself, as it does with an app that nobody uses, it is
+    frozen as Android would, which Android undoes at once where the app has a service in the foreground still."""
     def wait():
+        adb("shell", "am", "force-stop", XONOS)
+        time.sleep(2)
         adb("shell", "am", "start", "-W", "-n", f"{XONOS}/.phone.MainActivity")
         time.sleep(8)
         adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
@@ -617,7 +621,7 @@ def main():
         if NINE:
             recents("corallo")
         state("just-opened", "lanterna", just_opened, closing=True)
-        state("left-ten-minutes", "faro", left_alone(int(os.environ.get("IDLE_MINUTES", "10"))))
+        state("left-alone", "faro", left_alone(int(os.environ.get("IDLE_MINUTES", "10"))))
         state("unreachable", "maree", unreachable, then_play=False)
         server("unpause")
         time.sleep(5)
