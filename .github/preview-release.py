@@ -13419,6 +13419,42 @@ def player_now():
     return f"{room}; it opened the app on «{plays}»"
 
 
+def player_go():
+    """With a music app on, words that nothing on the phone has: its row is at the top, over the web, and Go on the keyboard
+    skips it, as it did under «Cerca … in:» in 0.8.1. It opens the row of the web, here in the browser on a search engine
+    written by the short way, and the music app is told nothing: no connection, no question, nothing to play."""
+    browsing_with = browser()
+    if not browsing_with:
+        raise Unseen("this emulator has no browser for the row of the web to open")
+    kept, folder = chosen(), os.path.dirname(LOOKS)
+    if FRIENDLY not in kept.get("players", []):
+        raise Unseen(f"the music app is not on for the search after player-ask: {kept}")
+
+    def looks(what):
+        old = running()
+        restart(lambda: adb("shell", f"kill -STOP {old}; echo {shlex.quote(json.dumps(what))} > {LOOKS}; chown $(stat -c %U:%G {folder}) {LOOKS};"
+                                     f" chcon $(stat -c %C {folder}) {LOOKS}; kill -9 {old}"))
+    looks({**kept, "engine": ENGINE_WRITTEN})
+    try:
+        row, _ = send_to(NOTHING)
+        look_for(NOTHING, row, ON_WEB, within=25, read=False)
+        mine, web = find(row), find(ON_WEB)
+        if not mine or not web or mine[1] > web[1]:
+            raise Unseen(f"the row of the music app, at {mine}, is not over the row of the web, at {web}. On the screen: {words()}")
+        picture("player-go-found")
+        before, at = friend_heard(), clock()
+        opens("Go on the keyboard, with the row of a music app at the top", "player-go-open", lambda: touch("keyevent", "KEYCODE_ENTER"), browsing_with)
+        began = written(at, rf"START u\d+ .*{re.escape(browsing_with)}")
+        if "dat=https://example.org/" not in began and "act=android.intent.action.WEB_SEARCH" not in began:
+            raise Wrong(f"Go opened the browser, and not with the words on the web: Android was asked for {began.strip() or 'nothing of it'}")
+        heard = heard_since(before)
+        if any(heard.values()):
+            raise Wrong(f"Go opened the web, and the music app was told something too: {heard}")
+    finally:
+        looks({key: value for key, value in chosen().items() if key != "engine"})
+    return f"Go opened the row of the web in {browsing_with}, under the row of the music app; the music app was told nothing"
+
+
 def player_late(typed, row):
     """A music app that never answers has said no no: an app may be slow once, as when its process begins cold. While it is asked
     its row says so, also while it is asked once more by itself, about 35 seconds in all; then, that it did not answer in time,
@@ -19772,6 +19808,7 @@ STEPS = [
     ("player-ask", "turned on there with a finger, it has a row of its own under «Da ascoltare», and it is asked nothing until that is touched; a touch asks it once, and its songs come under the row with its own cover, and the row and what is over it do not move; again, and in the same place; a letter more, and they go", player_ask),
     ("player-play", "a touch on a song has the app play it, from the APK of the release, and myGlass stays in front; one that does not play in eight seconds opens the app while its row is in sight, and with the search closed nothing opens", player_play),
     ("player-now", "at the end of the row of an app that plays at once what it finds, a round button with room for a finger, heard by itself; a touch opens the app told to play the words at once, of any kind, and asks it nothing else", player_now),
+    ("player-go", "with words that the phone does not find, the row of the music app is at the top, and Go on the keyboard skips it: it opens the web in the browser, and the music app is told nothing", player_go),
     ("player-copy", "a copy made with a music app on is put back: the app is off, the page says that it was on, and it is asked nothing until somebody turns it on there", player_copy),
     # The last one: it is about all that was typed and found before it.
     ("players-quiet", "nothing that was typed for the music apps, nor what they found, is in what myGlass wrote in the log, nor in its files, but the words typed among the recent searches", players_quiet),

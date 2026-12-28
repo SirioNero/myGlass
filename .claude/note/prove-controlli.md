@@ -465,7 +465,9 @@
     dopo il tocco l'amica sente lo stesso, e non si apre niente), `player-now` (l'amica ha `MEDIA_PLAY_FROM_SEARCH` sulla sua
     ricerca: in fondo alla sua riga c'è il tasto tondo «Ascolta subito in Friend», con lo spazio di un dito (`finger_room`);
     un tocco apre l'amica con «Plays at once: maestrale, vnd.android.cursor.item/*», e il suo servizio non riceve domande; foto
-    `player-now-row` e `player-now-opened`), `player-copy` (una copia dice quali app di musica erano accese, e niente della
+    `player-now-row` e `player-now-opened`), `player-go` (con l'amica accesa e parole che il telefono non trova la sua riga è in
+    cima, sopra il web, e Vai la salta: apre la riga del web nel browser, su un motore scritto per la via corta e poi tolto, e
+    l'amica non riceve niente, né un collegamento né una domanda; foto `player-go-found` e `player-go-open`), `player-copy` (una copia dice quali app di musica erano accese, e niente della
     concessione né delle canzoni; rimessa, l'amica è spenta, la pagina dice che era accesa, e lei non riceve niente finché un
     dito non la riaccende), `players-quiet` (nel log di myGlass e nei suoi file niente di quello che è stato scritto, né delle
     canzoni, se non le parole tra le ultime ricerche: `kept_nowhere`).
