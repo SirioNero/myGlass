@@ -47,8 +47,10 @@
     a 8 dp, a sinistra come loro (`under`), dove accanto a lui avrebbero troppo poco posto, con la regola e la funzione
     delle righe della casa nella ricerca (`narrowHouse`: uno schermo più stretto di 300 dp per la grandezza dei
     caratteri). Lo fanno solo le righe della scheda "Su tutto il telefono" (`Step`), e «Apri» di Licenze e «Rimetti» di
-    «Sfondo» restano accanto. Nello stesso posto un interruttore (`SwitchLine`) mette, con `more`, un paragrafo di `Small` tenue
-    da leggere prima di accenderlo: quello di myCar nella pagina Ricerca (`ricerca.md`). Nella scheda, coi caratteri al 200% il tasto è sotto, coi caratteri di serie, a 411 e a 360
+    «Sfondo» restano accanto. Un interruttore (`SwitchLine`) mette, con `more`, un paragrafo di `Small` tenue da leggere prima di
+    accenderlo, quello di myCar nella pagina Ricerca (`ricerca.md`): sotto la riga, che resta alta come le altre col suo nome,
+    il dettaglio e l'interruttore centrati fra loro, 8 dp più giù, e fino a 64 dp dal margine, dove comincia la colonna degli
+    interruttori; tutto, paragrafo compreso, è una cosa sola da toccare e da sentire. Senza `more` la riga è un `Line` e basta. Nella scheda, coi caratteri al 200% il tasto è sotto, coi caratteri di serie, a 411 e a 360
     dp, accanto.
   - `Window` è un buco nel piano: lo sfondo nitido di quel punto dello schermo, per vedere com'è sulla Home quello che
     si sceglie (le icone, i widget nell'accento, il pezzo di Home del vetro, un widget nudo). Un'immagine, quella della Home
