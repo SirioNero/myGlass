@@ -13909,6 +13909,16 @@ def car_open():
     risultati in SoundCloud» and the row of Deezer, which opens the page of its results without a song. The words are then among
     the recent searches, as having reached the app of the service, or else myCar."""
     friend, before = send_to(WIND)[0], door_heard()
+    # The friend as the browser too: Android gives an address of a site that no app has made its own only to one.
+    adb("shell", "pm", "enable", f"{FRIENDLY}/.Opened")
+    try:
+        return car_opens(friend, before)
+    finally:
+        adb("shell", "pm", "disable", f"{FRIENDLY}/.Opened")
+
+
+def car_opens(friend, before):
+    """What car_open does, with the friend as the browser."""
     look_for(WIND, friend)
     car_touch(friend, CAR_TITLES[0])
     time.sleep(1)
