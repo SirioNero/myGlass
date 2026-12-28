@@ -52,6 +52,7 @@ import io.github.sirionero.myglass.search.HouseLine
 import io.github.sirionero.myglass.search.NotLearned
 import io.github.sirionero.myglass.search.NoteHouse
 import io.github.sirionero.myglass.search.Notes
+import io.github.sirionero.myglass.search.NotesSays
 import io.github.sirionero.myglass.search.Outcome
 import io.github.sirionero.myglass.search.Place
 import io.github.sirionero.myglass.search.PlayerLine
@@ -60,9 +61,13 @@ import io.github.sirionero.myglass.search.SearchEngine
 import io.github.sirionero.myglass.search.Sources
 import io.github.sirionero.myglass.search.choosable
 import io.github.sirionero.myglass.search.copiedNotes
+import io.github.sirionero.myglass.search.copiedTo
+import io.github.sirionero.myglass.search.listChips
 import io.github.sirionero.myglass.search.looks
 import io.github.sirionero.myglass.search.namesOf
 import io.github.sirionero.myglass.search.noteHouse
+import io.github.sirionero.myglass.search.notesSays
+import io.github.sirionero.myglass.search.opensHouse
 import io.github.sirionero.myglass.search.placeOf
 import io.github.sirionero.myglass.search.playerLine
 import io.github.sirionero.myglass.search.rememberSources
@@ -318,34 +323,32 @@ private fun NotesBlock(search: Search, sources: Sources, sight: Boolean) {
     if (shows) Block(stringResource(R.string.search_notes), Modifier.onSizeChanged { size = it }.bringIntoViewRequester(there)) {
         Chips {
             Chip(stringResource(R.string.search_notes_nowhere), place == null, choice = true) { notes.choose(null) }
-            if (house == NoteHouse.Lists) {
-                for (list in shown) key(list.list.id) {
-                    Chip(list.name, (place as? Place.Listed)?.list?.id == list.list.id, glyph = Glyph.Home, choice = true) { notes.choose(list) }
-                }
+            for (list in listChips(house, shown, place)) key(list.list.id) {
+                Chip(list.name, (place as? Place.Listed)?.list?.id == list.list.id, glyph = Glyph.Home, choice = true) { notes.choose(list) }
             }
             // Not a choice: it opens the app of the house, where the lists are allowed, and the page is here again when somebody is back.
-            if (house == NoteHouse.Shut) Chip(stringResource(R.string.search_notes_home_list), false, glyph = Glyph.Home) {
+            if (opensHouse(house, place)) Chip(stringResource(R.string.search_notes_home_list), false, glyph = Glyph.Home) {
                 search.keeper.app()?.let { app -> runCatching { context.startActivity(app) }.onSuccess { sources.leaving() } }
             }
             for (app in apps.orEmpty()) key(app.app) {
                 Chip(app.label, (place as? Place.App)?.app?.app == app.app, choice = true) { notes.choose(Place.App(app)) }
             }
         }
-        val houseSays = when (house) {
-            NoteHouse.Shut -> stringResource(R.string.search_notes_shut, name)
-            NoteHouse.Update -> stringResource(R.string.search_notes_update, name)
-            NoteHouse.None, NoteHouse.Lists -> null
+        val listName = (place as? Place.Listed)?.name.orEmpty()
+        val went = copiedTo(chosen.notes, apps, stringResource(R.string.search_notes_a_home_list)).orEmpty()
+        for (one in notesSays(place, house, copied)) {
+            val said = when (one) {
+                NotesSays.Copied -> stringResource(R.string.search_notes_copied, went)
+                NotesSays.List -> stringResource(R.string.search_notes_list_detail, listName, name)
+                NotesSays.ListShut -> stringResource(R.string.search_notes_shut_chosen, name, listName)
+                NotesSays.ListUpdate -> stringResource(R.string.search_notes_update_chosen, name, listName)
+                NotesSays.App -> stringResource(R.string.search_notes_app_detail, (place as? Place.App)?.app?.label.orEmpty())
+                NotesSays.Nowhere -> stringResource(R.string.search_notes_nowhere_detail)
+                NotesSays.Shut -> stringResource(R.string.search_notes_shut, name)
+                NotesSays.Update -> stringResource(R.string.search_notes_update, name)
+            }
+            Say(said, Type.Small, theme.soft)
         }
-        val says = listOfNotNull(
-            stringResource(R.string.search_notes_copied).takeIf { copied },
-            when (place) {
-                is Place.Listed -> stringResource(R.string.search_notes_list_detail, place.name, name)
-                is Place.App -> stringResource(R.string.search_notes_app_detail, place.app.label)
-                null -> stringResource(R.string.search_notes_nowhere_detail).takeIf { houseSays == null && !copied }
-            },
-            houseSays,
-        )
-        for (one in says) Say(one, Type.Small, theme.soft)
     }
 }
 

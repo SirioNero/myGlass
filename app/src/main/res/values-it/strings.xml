@@ -428,9 +428,12 @@
     <string name="search_notes_list_detail">Quando tocchi “Scrivi in %1$s”, quello che hai scritto va nell’elenco %1$s di Home Assistant, con %2$s. Annulla lo toglie dall’elenco.</string>
     <string name="search_notes_app_detail">Quando tocchi “Scrivi in %1$s”, %1$s riceve quello che hai scritto, e può mandarlo in rete ai suoi servizi.</string>
     <string name="search_notes_home_list">Un elenco di casa</string>
+    <string name="search_notes_a_home_list">un elenco di casa</string>
     <string name="search_notes_shut">Per gli elenchi di casa, in %1$s accendi “myGlass può scrivere nei tuoi elenchi”: “Un elenco di casa” ti porta lì.</string>
     <string name="search_notes_update">Aggiorna %1$s per scrivere negli elenchi di casa.</string>
-    <string name="search_notes_copied">Era scelto nella copia: sceglilo qui</string>
+    <string name="search_notes_shut_chosen">In %1$s accendi “myGlass può scrivere nei tuoi elenchi” per scrivere in %2$s.</string>
+    <string name="search_notes_update_chosen">Aggiorna %1$s per scrivere in %2$s.</string>
+    <string name="search_notes_copied">Nella copia le note andavano in %1$s: ripeti la scelta qui.</string>
     <string name="search_store">Apri le app da scaricare in</string>
     <string name="search_browser">Browser</string>
     <string name="search_engine">Motore di ricerca</string>

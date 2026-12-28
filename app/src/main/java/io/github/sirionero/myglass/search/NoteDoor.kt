@@ -144,10 +144,83 @@ internal fun copiedNotes(chosen: String?, granted: NotesTo?, house: NoteHouse, a
 }
 
 /**
+ * Where notes went in a copy, as the page says it ([copiedNotes]): [homeList] for the lists of a house, and an app of notes by its name,
+ * as it is among the [apps]; null where it is not.
+ */
+internal fun copiedTo(chosen: String?, apps: List<NotesApp>?, homeList: String): String? =
+    if (chosen == HOUSE_LIST) homeList else apps?.firstOrNull { it.app == chosen }?.label
+
+/**
  * Whether there is somewhere to choose for notes: an app of notes among the [apps], or the lists of the [house], also where its app
  * does not allow them yet. Without, nobody is offered to choose, and the page has nothing to say of them.
  */
 internal fun choosable(apps: Int, house: NoteHouse): Boolean = apps > 0 || house == NoteHouse.Lists || house == NoteHouse.Shut
+
+/**
+ * The lists that the page has a chip for: those that the house gave ([shown]) where it lets them be written in; where it does not, the
+ * one that is chosen ([place]), lit as it is. A choice with nothing lit looks broken, and where notes go changes only with a finger.
+ */
+internal fun listChips(house: NoteHouse, shown: List<Place.Listed>, place: Place?): List<Place.Listed> =
+    if (house == NoteHouse.Lists) shown else listOfNotNull(place as? Place.Listed)
+
+/**
+ * Whether the page has "A list at home", which is no choice but opens the app of the house, where its lists are allowed: only where
+ * they are not, and no list is chosen. For the one that is, the row of the search says that the house does not allow it yet, and opens it.
+ */
+internal fun opensHouse(house: NoteHouse, place: Place?): Boolean = house == NoteHouse.Shut && place !is Place.Listed
+
+/** What the page says under the chips of the notes. */
+internal enum class NotesSays {
+    /** Where notes went in a copy, which brings no grant: it is chosen again. */
+    Copied,
+
+    /** What a touch on the row does, toward the list that is chosen. */
+    List,
+
+    /** Where the house is to let that list be written in. */
+    ListShut,
+
+    /** That the house is to be updated to write in that list. */
+    ListUpdate,
+
+    /** What the app of notes that is chosen receives. */
+    App,
+
+    /** That there is no row more. */
+    Nowhere,
+
+    /** Where the house is to allow its lists, and the chip that opens it. */
+    Shut,
+
+    /** That the house is to be updated for its lists. */
+    Update,
+}
+
+/**
+ * What the page says under the chips, where notes go to [place], as the [house] is and whether a copy brought a choice ([copied]): what
+ * the copy had, and one sentence for where notes go. Of a list that the house does not let them be written in it says where that
+ * changes, and not what a touch would do there.
+ */
+internal fun notesSays(place: Place?, house: NoteHouse, copied: Boolean): List<NotesSays> {
+    val lists = when (house) {
+        NoteHouse.Shut -> NotesSays.Shut
+        NoteHouse.Update -> NotesSays.Update
+        NoteHouse.None, NoteHouse.Lists -> null
+    }
+    return listOfNotNull(
+        NotesSays.Copied.takeIf { copied },
+        when (place) {
+            is Place.Listed -> when (house) {
+                NoteHouse.Shut -> NotesSays.ListShut
+                NoteHouse.Update -> NotesSays.ListUpdate
+                NoteHouse.None, NoteHouse.Lists -> NotesSays.List
+            }
+            is Place.App -> NotesSays.App
+            null -> NotesSays.Nowhere.takeIf { lists == null && !copied }
+        },
+        lists.takeIf { place !is Place.Listed },
+    )
+}
 
 /** The names that the page shows for [lists], in their order: as they are called, and one called as one before it with a number. */
 internal fun namesOf(lists: List<HomeList>): List<String> {
