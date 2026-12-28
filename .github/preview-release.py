@@ -9394,7 +9394,8 @@ def plan_card():
     wanted = f"{PLAN}: {title}, domani, {plan_day(begin)}, alle 15:00. Si apre in Friend, già riempito"
     if said != wanted:
         raise Wrong(f"to who has the screen read the card says {said!r}, and not {wanted!r}")
-    web = find(on_web(typed))
+    # The row of the web says the words short, where they are as long as these.
+    web = starting("Cerca “")
     if not web or web[1] < box[3] - 4:
         raise Wrong(f"the card, at {box}, is not over the row of the web, at {web}. On the screen: {words()}")
     return f"{said!r}, {height_dp(box):.0f} dp high, over the row of the web; Go opened nothing"
