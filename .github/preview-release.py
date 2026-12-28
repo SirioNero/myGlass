@@ -11600,7 +11600,8 @@ def chips_of_notes():
 
 def real_notes():
     """The real apps of notes are on the page of the search, by their names. Chosen there, each in its turn, a touch on the row opens
-    it with what was typed: in a picture of each, to be looked at, and said of each whether its screen has the words."""
+    it with what was typed: in a picture of each row, with the icon of its app, and of each app, to be looked at, and said of each
+    whether its screen has the words."""
     look_for("note")
     jot_page()
     chips = chips_of_notes()
@@ -11622,6 +11623,8 @@ def real_notes():
         package = notes_chosen()
         row = jot_row(typed, f"Si apre {label} col testo", label)
         page_shut(typed, row)
+        # The row toward it, with its icon.
+        picture(f"apps-notes-row-{package}")
         time.sleep(1)
         for _ in range(2):
             on(row)()
@@ -18370,7 +18373,7 @@ STEPS = [
     ("apps-work", "pictures of the real apps of a profile for the work beside the same apps, on the Home, in a folder, in the dock, in the list and in the search, under four looks: under each one each has the sign of the profile at its corner, and a screen reader says it", real_work),
     # The real apps of notes alone: those of F-Droid that take a text.
     group("apps-notes", OPENED, REAL_NOTES_IN),
-    ("apps-notes", "the real apps of notes are on the page of the search, and a touch on the row opens each with what was typed: pictures of each, and whether its screen has the words", real_notes),
+    ("apps-notes", "the real apps of notes are on the page of the search, and a touch on the row opens each with what was typed: pictures of each row and of each app, and whether its screen has the words", real_notes),
     # The page of a new event of the calendars that people have, filled in from the card of the search.
     group("apps-calendars", OPENED, REAL_CALENDARS_IN),
     ("calendars-emulator", "the calendar of the emulators, the only one: a touch on the card of each of five new events opens its page of a new event with its title, and two of more days with the clock west of UTC, and as Android writes one all day; pictures of each", lambda: calendar_pages(*REAL_CALENDARS[0])),
