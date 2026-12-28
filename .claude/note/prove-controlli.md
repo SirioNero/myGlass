@@ -280,6 +280,17 @@
     una del minuto prima più di due foto della stessa cosa, e il 26 dicembre, con Android 17, 19 foto della Home erano state
     prese per qualcosa in mezzo). Visti cadere su un ramo di prova, ognuno per il suo difetto: il vetro del dock ridisegnato
     a ogni passo, l'elenco che si disegna anche a ricerca chiusa, la strada che c'è anche con "Rimuovi animazioni".
+  - `letters`, su un emulatore suo, perché compila myGlass tutta e nessun altro controllo deve trovarla così: `first-letter`
+    (la prima lettera nella ricerca appena aperta, in una myGlass appena partita, accanto alla seconda e alla terza, a una
+    prima di nuovo dopo la X e alla prima nella ricerca riaperta: per ognuna `dumpsys gfxinfo … framestats` dei 10 secondi
+    dopo il tasto, il fotogramma più lungo e il più lungo sul main thread. Prima com'è installata, poi compilata tutta
+    (`cmd package compile -m speed -f`), come GrapheneOS ha ogni app. La prima ha le sue righe nel tempo delle altre: è
+    `FAIL` se il suo fotogramma più lungo passa di metà e 200 ms il più lungo di quelle, o se Android scrive che myGlass ha
+    tenuto un tasto più di 2 secondi (`spent … processing`, solo le righe di myGlass). Il 28 dicembre 2026, su questi
+    emulatori, la prima ci metteva da metà a quanto le altre, nella 0.7.0 come adesso: con la 15 attorno a 1 s il fotogramma
+    e 350 ms il main thread per ogni lettera, con la 17 da 0,4 a 1 s. Le righe `spent … processing` che ci sono negli altri
+    gruppi, con la 15 (76 nella corsa della 0.8.0, 47 nei gruppi della casa; 24 in quella della 0.7.0), vengono dove
+    l'emulatore è carico, a ogni lettera di `type_in` e non alla prima: non sono un controllo).
   - `sources`, quello che la ricerca trova delle altre app, con l'amica: `music-files` (la musica accesa da sola nella
     pagina "Ricerca", che dice del permesso solo finché manca, `music-files-page.png`, passando dalla pagina di Android: una
     canzone scritta dallo script si trova da chi l'ha fatta, con la copertina, sta sopra la riga del web, al più tardi la

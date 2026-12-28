@@ -6704,9 +6704,10 @@ def first_letter():
     """The first letter typed in the search just opened, in a myGlass just started, beside the second and the third, a first one
     again after the field was cleared, and the first in the search opened once more: how long their frames took, as Android
     measures them, until myGlass was still. With myGlass as it is installed, which Android compiles bit by bit while it runs it,
-    and compiled whole first, as GrapheneOS has every app. And the lines of Android that say that myGlass took more than two
-    seconds for a key. Measured and said, to be read: what is too long is not decided yet."""
-    begun, said = clock(), []
+    and compiled whole first, as GrapheneOS has every app. A first letter has its rows in about the time of the others: its
+    longest frame is not longer than half as much again as the longest of theirs, and 200 ms (on these emulators one of 0.7.0
+    and of 0.8 took from half as long to as long). And Android never says that myGlass took more than two seconds for a key."""
+    begun, said, late = clock(), [], []
     for compiled in (False, True):
         if compiled:
             subprocess.run(["adb", "shell", "cmd", "package", "compile", "-m", "speed", "-f", APP], capture_output=True, timeout=600)
@@ -6725,10 +6726,16 @@ def first_letter():
         home()
         search_alone()
         times["c reopened"] = letter_frames("c")
-        said.append(f"{'compiled' if compiled else 'as installed'}: " + ", ".join(f"{name} {whole}/{main} ms in {count}" for name, (whole, main, count) in times.items()))
+        how = "compiled" if compiled else "as installed"
+        said.append(f"{how}: " + ", ".join(f"{name} {whole}/{main} ms in {count}" for name, (whole, main, count) in times.items()))
+        others = max(times[name][0] for name in ("a", "l", "c again"))
+        late += [f"{name} {how}" for name in ("first c", "c reopened") if times[name][0] > others * 1.5 + 200]
     home()
     slow = re.findall(r"spent (\d+)ms processing (\w+)", written(begun, f"InputDispatcher.*{re.escape(APP)}/"))
-    return "; ".join(said) + f" (the longest frame / the longest on the main thread, in how many frames). Keys over 2 s: {', '.join(f'{ms} ms' for ms, _ in slow) or 'none'}"
+    told = "; ".join(said) + f" (the longest frame / the longest on the main thread, in how many frames). Keys over 2 s: {', '.join(f'{ms} ms' for ms, _ in slow) or 'none'}"
+    if late or slow:
+        raise Wrong(f"a first letter took far longer than the others ({', '.join(late) or 'none'}), or a key more than two seconds: {told}")
+    return told
 
 
 def search_themes():
@@ -18024,7 +18031,7 @@ STEPS = [
     ("focus-unmoved", "with Android's movements taken away there is the button or the field, and nothing between the two", focus_unmoved),
     # On an emulator of its own: it compiles myGlass whole, which no other check is to find.
     group("letters", OPENED),
-    ("first-letter", "how long the first letter typed in the search just opened takes to be drawn, beside the others, with myGlass as it is installed and compiled whole", first_letter),
+    ("first-letter", "the first letter typed in the search just opened has its rows in about the time of the others, with myGlass as it is installed and compiled whole, and no key takes myGlass more than two seconds", first_letter),
     group("sources", OPENED, A_FRIEND),
     ("music-files", "a song is found by who made it, and opens in the player; what only sounds is among the files; with a song at the top Go on the keyboard opens nothing", music_files),
     ("chats", "the conversations that an app tells Android about are found under their own name, each of them once; a touch opens one, and so does Go. Who has written in an app like Telegram is there too, and nobody when that has a passcode", chats),
