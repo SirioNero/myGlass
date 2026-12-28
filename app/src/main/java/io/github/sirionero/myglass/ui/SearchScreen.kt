@@ -480,11 +480,10 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, pla
         RecentBlock(search)
         val opened = context.myGlass.apps.opened
         val some by opened.now.collectAsStateWithLifecycle()
+        // As in "Recent searches": the line all across, and "Forget" under it, on the start, only while there are some.
         Block(stringResource(R.string.find_most)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Say(stringResource(R.string.search_most_detail), Type.Small, theme.soft, Modifier.weight(1f))
-                if (some.isNotEmpty()) Chip(stringResource(R.string.search_forget), false) { opened.forget() }
-            }
+            Say(stringResource(R.string.search_most_detail), Type.Small, theme.soft)
+            if (some.isNotEmpty()) Chip(stringResource(R.string.search_forget), false) { opened.forget() }
         }
         // On a plane it says less than the rest, on the line of the page; written on the wallpaper it needs all its colour.
         if (LocalUnder.current == Under.Plane) {

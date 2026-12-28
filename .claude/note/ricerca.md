@@ -30,7 +30,8 @@
   `off`) e se ne va 600 ms dopo il sì. Richiederla dopo qualche secondo, come fanno le righe, lì non porterebbe niente: ha l'icona
   solo una myCar che l'ha già, per una tessera mostrata in auto, e le altre mostrano l'iniziale (visto con myCar vera, Android 17).
   Quella e la frase di quello che fa un'app sola vanno
-  a capo a righe pari (`LineBreak.Heading`, come il titolo di «In riproduzione»): andando a capo dove finiva la riga, «risponde.» e
+  a capo a righe pari (`LineBreak.Heading`, come il titolo di «In riproduzione»; e così il titolo della riga sulla pagina
+  Ricerca, `FamilyRow`, dove «Xonos» restava solo sotto): andando a capo dove finiva la riga, «risponde.» e
   «usi in myCar.» restavano soli sotto.
 - Ci si arriva in due modi, e sono due schermate (`home/Library.kt`). Toccando "Cerca", o tirando giù la Home, è in
   focus (`Sheet.focus`): il campo col cursore e la tastiera, "Più usate" (quelle che ci sono, al più una riga), e
@@ -318,7 +319,8 @@
   - La pagina "Ricerca" ha "Dentro le app di musica e video" solo se ce n'è una, dopo quello che si sceglie delle fonti accese
     sopra (lo store, il motore di ricerca: chi ha appena acceso il web lo trova subito sotto); poi «Scrivi le note in», dove c'è
     da scegliere, «Tieni la ricerca» e «Ultime ricerche» (le chips, una riga di `Small`, e sotto, quando ce n'è qualcuna,
-    «Dimentica»), "Più usate" e la frase sulla riservatezza. Prima la musica, poi i video, ognuna per nome. Sotto il titolo una
+    «Dimentica»), "Più usate" (allo stesso modo: la frase a tutta larghezza, e sotto, a sinistra, «Dimentica» se ce n'è
+    qualcuna) e la frase sulla riservatezza. Prima la musica, poi i video, ognuna per nome. Sotto il titolo una
     frase sola dice cosa riceve un'app toccata
     nella ricerca, e a chi può mandarlo; poi ogni app è una riga, il nome e l'interruttore, spenta finché un dito non la accende,
     e sotto il nome come va la sua riga (`Manner` in `Listen.kt`): «Risponde qui», «Si apre sui suoi risultati», e «Non si

@@ -621,7 +621,7 @@ internal fun FamilyRow() {
     ) {
         Box(Modifier.clearAndSetSemantics { }) { Overlapped(about, installed.orEmpty()) }
         Column(Modifier.weight(1f).clearAndSetSemantics { }) {
-            Say(title, Type.Body, theme.ink, lines = 2)
+            Say(title, Even.Body, theme.ink, lines = 2)
             Say(under, Type.Small, theme.soft)
         }
         val turn = if (LocalLayoutDirection.current == LayoutDirection.Rtl) 90f else -90f
