@@ -395,7 +395,8 @@
     fa, o mai in questa vita del processo (`helloDue`). Senza porta non c'è niente e non si chiede niente. La pagina ha
     l'interruttore di myCar in cima a "Dentro le app di musica e video" («Brani e film dai tuoi servizi»), che dice e cambia quello
     che dice la porta (`allow`), e sotto un'app a cui risponde un servizio «Risponde qui, con myCar» (`carAnswers`). Controlli
-    `car-songs`, `car-songs-bad`, `car-songs-seen`.
+    `car-songs`, `car-songs-bad`, `car-songs-seen`, con l'amica che fa la porta: non provato con la myCar vera, né con le app
+    vere dei servizi (un indirizzo di Spotify aperto col pacchetto di Spotify).
   - Chi non risponde in tempo, o se ne va mentre lo si chiede (il suo processo muore), non ha detto di no (`Heard.Late`,
     `after` in `Players.kt`): un'app può essere lenta una volta, quando parte a freddo o chiede a un suo server, come Xonos a
     Music Assistant. Lo dice la sua riga, «X non ha risposto in tempo», per quelle parole, e un secondo tocco la chiede di nuovo.
