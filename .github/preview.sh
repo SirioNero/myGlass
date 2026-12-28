@@ -618,7 +618,8 @@ whole() {
 # The welcome as on a new phone, with another Home: on a light phone with each of its three themes in the middle, and on a
 # dark one; with letters and display as large as Android makes them, at the top and scrolled down; on a screen of 360 by
 # 640. Each time opened anew, past the Home of its theme, or the one before would stay on its page. Then with myGlass the
-# Home already, and on its way out, slowed down: the card in the middle grows into the Home.
+# Home already, with letters and display as large as Android makes them, where Comincia is wider than a card, and as they
+# come; and on its way out, slowed down: the card in the middle grows into the Home.
 welcomes() {
   local other theme part
   other=$(adb shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME |
@@ -645,6 +646,10 @@ welcomes() {
   show --es screen welcome; shot welcome-small 4
   adb shell "wm size reset; wm density reset"; sleep 3
   adb shell cmd role add-role-holder android.app.role.HOME $app 0; sleep 2
+  adb shell "settings put system font_scale 2.0; wm density 540"; sleep 3
+  show --es theme light; sleep 2
+  show --es screen welcome; shot welcome-home-large 4
+  adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
   show --es theme light; sleep 2
   show --es screen welcome; shot welcome-home 4
   adb shell settings put global animator_duration_scale 20
