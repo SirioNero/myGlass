@@ -268,7 +268,7 @@ class SearchPlayersTest {
         assertEquals("Files[f] People[p] Notices[n]", now(listOf(notices, people, files)))
         // What is not there any more leaves its place to those under it.
         assertEquals("Files[f] Notices[n]", now(listOf(notices, files)))
-        assertEquals("", now(emptyList(), emptyList()))
+        assertEquals("", now(emptyList()))
     }
 
     @Test

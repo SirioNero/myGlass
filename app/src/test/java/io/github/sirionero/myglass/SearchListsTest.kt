@@ -7,6 +7,7 @@ import io.github.sirionero.myglass.search.Filed
 import io.github.sirionero.myglass.search.Folder
 import io.github.sirionero.myglass.search.Go
 import io.github.sirionero.myglass.search.Group
+import io.github.sirionero.myglass.search.INSIDE
 import io.github.sirionero.myglass.search.Person
 import io.github.sirionero.myglass.search.Piece
 import io.github.sirionero.myglass.search.Section
@@ -520,11 +521,13 @@ class SearchListsTest {
     fun `under what the phone has found there is one app to download, and three where there is nothing else`() {
         val web = listOf(Group.Downloads, Group.Web, Group.Stores)
         assertEquals("nothing else", 3, web.few(Group.Downloads))
-        for (one in Group.entries.filter { it < Group.Downloads }) assertEquals("under $one", 1, (listOf(one) + web).few(Group.Downloads))
+        for (one in Group.entries.filter { it < Group.Downloads } - INSIDE) assertEquals("under $one", 1, (listOf(one) + web).few(Group.Downloads))
         assertEquals("the web is not of the phone", 3, listOf(Group.Web, Group.Downloads).few(Group.Downloads))
+        for (one in INSIDE) assertEquals("nor are the rows inside the music and video apps", 3, (listOf(one) + web).few(Group.Downloads))
         assertEquals("who came late is under them, and moves nothing", 3, (web + Group.People).few(Group.Downloads))
-        // The others have as many whatever is there.
-        for (one in Group.entries - Group.Downloads - Group.Sms - Group.Notices - Group.Web) for (over in listOf(emptyList(), listOf(Group.Apps))) assertEquals("$one", 3, (over + one).few(one))
+        // The others have as many whatever is there, but the apps of videos, which are one as the web.
+        for (one in Group.entries - Group.Downloads - Group.Sms - Group.Notices - Group.Web - Group.Watch) for (over in listOf(emptyList(), listOf(Group.Apps))) assertEquals("$one", 3, (over + one).few(one))
+        for (over in listOf(emptyList(), listOf(Group.Apps))) assertEquals(1, (over + Group.Watch).few(Group.Watch))
     }
 
     @Test
