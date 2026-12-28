@@ -310,7 +310,7 @@
     `recent-one.png`), `recent-shown` (otto scritte per la via corta in `no_backup/recent.json`, la più nuova prima: con la
     tastiera le prime tre e «Mostra altri», che finisce sopra la tastiera dove questa comincia a 571 dp o più giù,
     `recent-three.png`; senza, «Mostra altri» le mostra tutte in ordine, `recent-all.png`), `recent-again` (Vai a campo vuoto
-    non apre niente; un tocco su «monte bianco» la scrive e la cerca, con la tastiera, e una lettera va in fondo),
+    non apre niente; un tocco su «dentista», la prima, la scrive e la cerca, con la tastiera, e una lettera va in fondo),
     `recent-menu` (tenuta, «Rimuovi» e «Rimuovi tutte», `recent-menu-open.png`: la prima toglie lei anche dal file, la seconda
     tutte, e il titolo se ne va, `recent-none.png`). `recent-more`: `recent-chosen` («Ultime ricerche» nella pagina con
     «Dimentica», `recent-page.png`; «No» svuota il file e una pagina aperta non entra; con «1 settimana» di nuovo sì),

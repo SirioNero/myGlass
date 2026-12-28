@@ -8009,7 +8009,8 @@ def recent_again():
     time.sleep(3)
     if front() != APP or not wait(RECENT, FIELD, within=10):
         raise Wrong(f"Go with the field empty did something: in front {front()}. On the screen: {words()}")
-    typed = WRITTEN_RECENT[3][0]
+    # The newest: with the keyboard up only three are seen, and the fourth is under «Mostra altri».
+    typed = WRITTEN_RECENT[0][0]
     tap(typed)
     if not on_screen(lambda: find(on_web(typed)) and not find(RECENT), 15):
         raise Wrong(f"a touch on {typed} did not write it in the field, with what it finds. On the screen: {words()}")
