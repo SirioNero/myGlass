@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -102,7 +103,9 @@ fun SearchPages(searching: Searching, extent: Extent, there: () -> Boolean) = Ov
         val at = remember(held) { extent.shows(held.at, held.keyboard) }
         val screen = LocalWindowInfo.current.containerSize.toSize()
         val side = (if (LocalLayoutDirection.current == LayoutDirection.Rtl) screen.width - at.right else at.left).roundToInt()
-        Box(Modifier.fillMaxSize().keepsDrags()) {
+        // The menu is where it says, from the left of the screen: put from the right, where one reads from there, it would be moved
+        // by as much again, and be mostly out of the screen.
+        Box(Modifier.fillMaxSize().keepsDrags(), AbsoluteAlignment.TopLeft) {
             MenuCard(at, choices(searching, held.found), screen, side, ROUND - EDGE) { searching.held = null }
         }
     }
