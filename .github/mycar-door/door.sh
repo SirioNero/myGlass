@@ -9,7 +9,9 @@ GLASS=io.github.sirionero.myglass
 STRANGER=org.example.stranger
 DOOR=content://$CAR.myglass
 W1='bohemian rhapsody'; W2='dancing queen'; W3='yesterday beatles'
-SECRET='bohemian|rhapsody|dancing|yesterday|beatles'
+# The words as they were asked, however an address or a file would write the space between them: a word alone
+# ("yesterday", "dancing") is in the pages' own scripts.
+SECRET='bohemian.{0,6}rhapsody|dancing.{0,6}queen|yesterday.{0,6}beatles'
 fails=0
 ok() { echo "OK    $*"; }
 fail() { echo "FAIL  $*"; fails=$((fails + 1)); }
@@ -40,13 +42,14 @@ memory() { # <what>: how much myCar and its web engine hold
     done
     echo "      memory, $1: myCar $(( ${car:-0} / 1024 )) MB, the page's own process $(( web / 1024 )) MB"
 }
-online() { for i in $(seq 40); do adb shell ping -c 1 -W 2 open.spotify.com > /dev/null 2>&1 && return 0; sleep 1; done; return 1; }
+# Not a ping: the runners' network doesn't always carry one, and the searches below say whether Spotify answers.
+online() { for i in $(seq 30); do adb shell dumpsys connectivity 2> /dev/null | grep -q 'Active default network: [0-9]' && return 0; sleep 1; done; return 1; }
 
 title "The emulator"
 adb shell getprop ro.build.version.release | sed 's/^/      Android /'
 adb shell dumpsys webviewupdate | grep -i -m 2 'current webview package\|Current WebView' | sed 's/^ */      /'
 adb shell settings put global animator_duration_scale 0 > /dev/null
-online && ok "the emulator reaches Spotify's site" || fail "the emulator has no network"
+online && ok "the emulator has a network" || fail "the emulator has no network"
 
 title "Installed"
 for a in mycar glass stranger; do adb install -r "$apks/$a.apk" > /dev/null && note "$a.apk installed" || fail "$a.apk not installed"; done
@@ -152,7 +155,7 @@ adb logcat -d > "$RUNNER_TEMP/log.txt"
 grep -E ' door: ' "$RUNNER_TEMP/log.txt" | sed -E 's/^.* (door: )/      \1/' | head -60
 leaks=$(grep -v -E ' [VDIWE] Glass *:' "$RUNNER_TEMP/log.txt" | grep -i -E "$SECRET")
 [ -z "$leaks" ] && ok "the whole log of the emulator ($(wc -l < "$RUNNER_TEMP/log.txt") lines) has none of the words" || { fail "the words are in the log"; echo "$leaks" | cut -c1-300 | head -20; }
-files=$(adb shell "run-as $CAR sh -c 'grep -r -l -i -E \"$SECRET\" . 2>/dev/null'" | tr -d '\r' | grep -v 'font_unique_name_table.pb$')
+files=$(adb shell "run-as $CAR sh -c 'grep -r -l -i -E \"$SECRET\" . 2>/dev/null'" | tr -d '\r')
 [ -z "$files" ] && ok "no file of myCar has the words" || { fail "the words are in myCar's files"; echo "$files" | head -30 | while read -r f; do echo "      $f  $(adb shell "run-as $CAR sh -c 'strings \"$f\" 2>/dev/null | grep -o -m1 \"https://[a-z0-9.-]*\"'" | tr -d '\r' | head -1)"; done; }
 adb shell "run-as $CAR sh -c 'du -sk cache app_webview 2>/dev/null'" | sed 's/^/      /'
 grep -E 'FATAL EXCEPTION|ANR in' "$RUNNER_TEMP/log.txt" | head -5 | grep . && fail "something crashed" || ok "nothing crashed"
