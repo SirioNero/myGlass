@@ -918,5 +918,5 @@
     <string name="found_done">Done</string>
     <string name="found_answers_one">It can answer in search</string>
     <string name="found_answers_more">They can answer in search</string>
-    <string name="found_update">%1$s is here, but needs an update to answer in search</string>
+    <string name="found_update">%1$s is here, but this version doesn’t answer in search</string>
 </resources>
