@@ -90,8 +90,9 @@ class BinksTest {
 
     @Test
     fun `the README gives the same, in English and in Italian`() {
-        val (english, italian) = File("../README.md").readText().split("\n## Italiano\n")
-        for ((language, text) in listOf("English" to english, "Italian" to italian)) {
+        // The page on GitHub is two files, one a language: README.md in English, README.it.md in Italian.
+        for ((language, file) in listOf("English" to "../README.md", "Italian" to "../README.it.md")) {
+            val text = File(file).readText()
             assertTrue("the address in $language", Binks.BITCOIN in text)
             assertTrue("the offer in $language", Binks.LIGHTNING in text)
         }
