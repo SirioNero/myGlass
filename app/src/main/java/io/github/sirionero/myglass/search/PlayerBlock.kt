@@ -1,22 +1,39 @@
 package io.github.sirionero.myglass.search
 
 import android.os.Process
+import android.os.SystemClock
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -25,9 +42,19 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
+import io.github.sirionero.myglass.ui.ButtonHeight
+import io.github.sirionero.myglass.ui.Glyph
+import io.github.sirionero.myglass.ui.GlyphIcon
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
+import io.github.sirionero.myglass.ui.finger
+
+/** What moves less than this has not moved under the finger, as for the rows of the web. */
+private val SLIGHT = 4.dp
+
+/** The ground of the button that the finger is on: as much ink as a row that is touched has. */
+private const val HELD = 0.14f
 
 /** How much of its ink a song has while its app is asked to play it, as the row that asks the web while it waits. */
 private const val WAITS = 0.4f
@@ -40,8 +67,8 @@ private val COVER_ROUND = 8.dp
  * and under it what a touch does, or what the app is doing. One that opens on its own results opens there with the words; one that
  * answers is asked, and its songs come under the row, three and then the word that shows the others ([unfolded] are those whose
  * songs are all shown, for these words). One that does neither says so, and takes no touch. Until a touch nothing reaches the app,
- * and a touch counts only on a row that has been there, as it is, for a moment ([Knock]), as on the row that asks the web. "Go"
- * never comes here.
+ * and a touch counts only on a row that has been there, as it is, for a moment ([Knock]), as on the row that asks the web; so does
+ * the button that has it play at once what it finds first, for an app that takes that. "Go" never comes here.
  */
 @Composable
 internal fun ListenRow(searching: Searching, one: Found.Listen, calm: Calm, extent: Extent, apps: List<AppEntry>, unfolded: MutableSet<String>) = Column {
@@ -95,6 +122,9 @@ internal fun ListenRow(searching: Searching, one: Found.Listen, calm: Calm, exte
             // Read aloud also when it changes by itself: while it asks, and when it has its answer.
             Say(state, Type.Small, theme.soft, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, lines = 2)
         }
+        if (manner != Manner.Refuses && app.playsFrom != null) {
+            PlayNow(rememberKnock(calm, "play ${app.app} $words"), stringResource(R.string.find_player_now, app.label)) { app.play(words)?.let(searching::start) }
+        }
     }
     val songs = replies.of(words).songsOf(app, refused)
     val all = app.app in unfolded
@@ -113,6 +143,45 @@ internal fun ListenRow(searching: Searching, one: Found.Listen, calm: Calm, exte
 private fun InsideMark(app: PlayerApp, apps: List<AppEntry>) {
     val entry = remember(app.app, apps) { apps.firstOrNull { it.pin == null && it.component.packageName == app.app && it.user == Process.myUserHandle() } }
     if (entry != null) AppMark(entry, bare = false) else MarkTile(if (app.medium == Medium.Music) Mark.Note else Mark.Film)
+}
+
+/**
+ * The round button at the end of the row of an app that plays at once what it finds first for the words: as the arrow at the end of
+ * the row of somebody, on the grey of the tiles, and with the rule of the row that sends the words ([knock]), as they go out of here
+ * with it too. Apart from the row for who has the screen read, which hears [said].
+ */
+@Composable
+private fun PlayNow(knock: Knock, said: String, run: () -> Unit) {
+    val theme = LocalTheme.current
+    var held by remember { mutableStateOf(false) }
+    val act by rememberUpdatedState(run)
+    val slight = with(LocalDensity.current) { SLIGHT.toPx() }
+    val touched = Modifier
+        .onGloballyPositioned {
+            val at = it.positionInWindow()
+            knock.lies(at.x, at.y, slight, SystemClock.uptimeMillis())
+        }
+        .semantics { contentDescription = said }
+        .clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button) { if (knock.click(SystemClock.uptimeMillis())) act() }
+        .pointerInput(knock) {
+            awaitEachGesture {
+                // As on the rows of the web: nothing else is told of this finger but the list, which may take it to scroll.
+                val down = awaitFirstDown().also { it.consume() }
+                knock.down(down.uptimeMillis)
+                held = true
+                try {
+                    val up = waitForUpOrCancellation()
+                    if (up == null || (up.position - down.position).getDistance() > viewConfiguration.touchSlop) knock.lost() else if (knock.up()) act()
+                    up?.consume()
+                } finally {
+                    held = false
+                }
+            }
+        }
+    Box(
+        Modifier.finger(touched).size(ButtonHeight).background(if (held) theme.ink.copy(alpha = HELD) else theme.hint, CircleShape),
+        Alignment.Center,
+    ) { GlyphIcon(Glyph.Play, theme.ink, size = 20.dp) }
 }
 
 /** Where a row is in the window while it is composed, and null once it is not. */
