@@ -17476,7 +17476,7 @@ def davx5_login():
     baikal_page("baikal-1-login")
     if not baikal_press("Accedi", "Login", "ACCEDI", package=DAVX5):
         raise Unseen(f"DAVx5 has no button to log in. On the screen: {words()}")
-    names = ("Crea account", "Fine", "Termina", "Fatto", "Finish", "Create account", "Concludi", "Crea")
+    names = ("Crea account", "Fine", "Termina", "Fatto", "Finish", "Create account", "Concludi", "Crea", "Completa", "Avanti")
     if not on_screen(lambda: baikal_box(*names, package=DAVX5), 90):
         baikal_page("baikal-1-login-wrong")
         raise Wrong(f"DAVx5 did not get to the name of the account. On the screen: {words()}")
@@ -17491,16 +17491,45 @@ def davx5_login():
     return f"accounts {accounts}"
 
 
+def davx5_switches():
+    """The switch of each calendar of the server in the account of DAVx5, by its name: {name: (where it is, on)}. A touch on the name
+    opens the page of that calendar; the switch at the end of its row is what says to sync it."""
+    nodes = [node for node in ui.dump() if node.get("package") == DAVX5]
+    box = lambda node: list(map(int, re.findall(r"\d+", node.get("bounds", ""))))
+    titles = {node.get("text"): box(node) for node in nodes if node.get("text") in BAIKAL_CALENDARS and len(box(node)) == 4}
+    switches = [(box(node), node.get("checked") == "true") for node in nodes if node.get("checkable") == "true" and len(box(node)) == 4]
+    found = {}
+    for name, where in titles.items():
+        best = min(switches, key=lambda one: abs(centre(one[0])[1] - centre(where)[1]), default=None)
+        if best and abs(centre(best[0])[1] - centre(where)[1]) < 160 and best[0][0] > where[0]:
+            found[name] = best
+    return found
+
+
 def davx5_ticked():
-    """In the account, the four calendars of the server ticked, as a person ticks them; what DAVx5 tells Android of them."""
+    """In the account, the four calendars of the server ticked with their switches, as a person ticks them; what DAVx5 tells Android
+    of them."""
+    global seen
     baikal_press("CalDAV", package=DAVX5)
     if not on_screen(lambda: baikal_box(*BAIKAL_CALENDARS, package=DAVX5), 30):
         baikal_page("baikal-4-no-calendars")
         raise Wrong(f"DAVx5 does not list the calendars of the server. On the screen: {words()}")
     baikal_page("baikal-4-calendars")
-    for name in BAIKAL_CALENDARS:
-        baikal_press(name, package=DAVX5, wait=2)
+    for _ in range(3):
+        switches = davx5_switches()
+        for name, (where, ticked) in switches.items():
+            if not ticked:
+                touch("swipe", *centre(where) * 2, 60)
+                time.sleep(2)
+        switches = davx5_switches()
+        if len(switches) == len(BAIKAL_CALENDARS) and all(ticked for _, ticked in switches.values()):
+            break
+        # Some of them further down.
+        touch("swipe", 540, 1700, 540, 1100, 1000)
+        time.sleep(2)
+    seen = None
     baikal_page("baikal-4-ticked")
+    baikal_note(f"the switches: {davx5_switches()}")
     time.sleep(3)
     return provider_calendars()
 
