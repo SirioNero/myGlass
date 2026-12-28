@@ -88,10 +88,6 @@ import io.github.sirionero.myglass.ui.finger
 import io.github.sirionero.myglass.ui.press
 import kotlinx.coroutines.flow.combine
 
-/** The slow sources are shown together: this is how long the first of them wait for the others, and for one whose long list is still to be read. */
-private const val PATIENCE = 150L
-private const val READING = 500L
-
 /** How many rows of apps there are at the most: of those there are no others to ask for. */
 private const val APP_ROWS = 2
 
@@ -151,7 +147,9 @@ fun SearchResults(
     val replies by players.replies.collectAsStateWithLifecycle()
     LaunchedEffect(search, on) { search.begin(on) }
     LaunchedEffect(typed, apps, on, ready) {
-        val patience = if (search.hasRead(on, typed)) PATIENCE else READING
+        // The places that somebody has just allowed with these words already there.
+        val more = if (tail.of == typed) on - tail.on else emptySet()
+        val patience = patience(read = search.hasRead(on, typed), allowed = !search.hasRead(more, typed))
         var whole = false
         fun found(all: Answers<Found>) {
             tail = Tail(typed, on, all, whole)

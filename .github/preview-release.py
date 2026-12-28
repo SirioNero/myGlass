@@ -8934,7 +8934,7 @@ def events_unasked():
 def events_asked():
     """Turned on from the page that says where to look, Android asks: after a no the page says so, they are saved as on, and the
     calendar is not read; nor does Android ask again by itself while somebody types. The row at the end of the results asks again,
-    and after a yes the events of tomorrow are under its name, which they do not say again."""
+    and after a yes the events of tomorrow are under its name, which they do not say again, and in their place: over the web."""
     same_day()
     home()
     go(lambda: find("Cerca") and tap("Cerca"), FIELD)
@@ -8971,6 +8971,12 @@ def events_asked():
     if not on_screen(lambda: title() and event_said(DENTIST) and event_said(EVE), 30):
         raise Wrong(f"Android said yes, and tomorrow is not found under its name with {DENTIST} and {EVE}. On the screen: {words()}")
     picture("events-asked-tomorrow")
+    # It is what was asked for, and is waited for (3 s): it comes in its place, over the web, and not under all the rest.
+    took = max((int(found[1]) for line in calendar_read() if (found := re.search(r"read in (\d+) ms", line))), default=0)
+    name = title()
+    day, web = name and find(name), find(on_web("domani"))
+    if took < 2500 and day and web and centre(day)[1] > centre(web)[1]:
+        raise Wrong(f"the calendar was read in {took} ms, and tomorrow came under the row of the web. On the screen: {words()}")
     dentist, eve = event_said(DENTIST)[0], event_said(EVE)[0]
     if dentist != f"{DENTIST}. Dalle 12:30 alle 13:00. {DENTIST_AT}" or eve != f"{EVE}. Dalle 20:30 alle 23:00":
         raise Wrong(f"under {title()} the events are to say only their hours: they say {dentist!r} and {eve!r}")

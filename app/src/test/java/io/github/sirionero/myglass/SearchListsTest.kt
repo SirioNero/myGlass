@@ -378,6 +378,16 @@ class SearchListsTest {
         assertEquals(listOf("People[p] Downloads[d] Web[w]", "People[p] Downloads[d] Web[w] Files[f]"), shown)
     }
 
+    @Test(timeout = 20_000)
+    fun `a place that was just allowed has the time to come to its own, and the others do not wait as long`() = runBlocking {
+        // As long as the calendar took the first time, on an emulator: the day asked for was under all the rest.
+        val first: suspend () -> Section<String> = { delay(997); section(Group.Events, "e") }
+        suspend fun shown(patience: Long) = ArrayList<String>().also { all -> gather(listOf(first), listOf(section(Group.Web, "w")), patience) { all += it.all.said() } }
+        assertEquals(listOf("Events[e] Web[w]"), shown(patience(read = false, allowed = true)))
+        assertEquals(listOf("Web[w]", "Web[w] Events[e]"), shown(patience(read = false, allowed = false)))
+        assertTrue("with every list there a letter waits less than with one to read", patience(read = true, allowed = false) < patience(read = false, allowed = false))
+    }
+
     private fun Piece<String>.said() = when (this) {
         is Piece.Rows -> "${section.group}${section.rows}"
         is Piece.Offers -> "offers$groups"
