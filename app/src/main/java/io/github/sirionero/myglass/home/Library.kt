@@ -118,6 +118,7 @@ import io.github.sirionero.myglass.glass.brightness
 import io.github.sirionero.myglass.glass.darkBehind
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.search.Extent
+import io.github.sirionero.myglass.search.Family
 import io.github.sirionero.myglass.search.KeyboardLeaves
 import io.github.sirionero.myglass.search.MostUsed
 import io.github.sirionero.myglass.search.NotLearned
@@ -259,6 +260,8 @@ fun Library(
         snapshotFlow { if (sheet.out) sheet.focus else null }.collect { now ->
             if (was == true && now != true) keeping.leave(searching.leave(query.text))
             if (now == null || was != null && now != was) query = TextFieldValue()
+            // What myCar answers for is taken for the search that opens: in it, no row changes what it does under a finger.
+            if (now != null && now != was) Family.of(context).searchOpens()
             if (now == true && was != true) {
                 val left = keeping.take()
                 if (left != null && query.text.isEmpty()) {

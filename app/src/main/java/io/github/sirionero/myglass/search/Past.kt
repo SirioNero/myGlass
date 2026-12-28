@@ -73,8 +73,8 @@ sealed interface EventsPiece {
     /** The card, or a row. */
     data class Row(val found: Found) : EventsPiece
 
-    /** The word that shows the open ones that are not there: «Mostra altri», as in every group. */
-    data object More : EventsPiece
+    /** The word that shows the open ones that are not there, with how many they are ([left]): «Mostra altri 18», as in every group. */
+    data class More(val left: Int) : EventsPiece
 
     /**
      * The row of those over, with how many they are ([count]), [open] or not: closed «Mostra gli impegni passati», open «Impegni
@@ -82,8 +82,11 @@ sealed interface EventsPiece {
      */
     data class Past(val count: Int, val open: Boolean, val others: Boolean) : EventsPiece
 
-    /** The word that shows more of those over. */
-    data object MorePast : EventsPiece
+    /** The word that shows more of those over, with how many of them are not there ([left]). */
+    data class MorePast(val left: Int) : EventsPiece
+
+    /** Under the last of those open, once all are there: how many more the calendar has, which the search does not give ([left]). */
+    data class Beyond(val left: Int) : EventsPiece
 }
 
 /**
@@ -115,13 +118,15 @@ internal fun folds(rows: List<Found>): Boolean = rows.any { it is Found.Event &&
  * the card and the open ones, as many as [few] says unless somebody asked for [all], with the word that shows the others; then the
  * row of those over, at the end of the group, [open] or closed, and when it is open the first [past] of them, the last first, with the
  * word that shows more. Where nothing is open the card is the last that was over, and the row has the others, if there are any.
- * Where they don't [folds], what is shown is what [few] says, as in every group.
+ * Where they don't [folds], what is shown is what [few] says, as in every group. Where the search gave the most that it gives and the
+ * calendar has more ([left]), under the last of the open ones, once all of them are there, how many: so a full day doesn't look
+ * like all of it.
  */
-internal fun eventsPieces(rows: List<Found>, few: Int, all: Boolean, open: Boolean, past: Int): List<EventsPiece> = buildList {
+internal fun eventsPieces(rows: List<Found>, few: Int, all: Boolean, open: Boolean, past: Int, left: Int = 0): List<EventsPiece> = buildList {
     fun heads(those: List<Found>) {
         val some = if (all) those else those.take(few)
         some.mapTo(this) { EventsPiece.Row(it) }
-        if (some.size < those.size) add(EventsPiece.More)
+        if (some.size < those.size) add(EventsPiece.More(those.size - some.size)) else if (left > 0) add(EventsPiece.Beyond(left))
     }
     if (!folds(rows)) return@buildList heads(rows)
     val (over, going) = rows.partition { it is Found.Event && !it.coming }
@@ -132,7 +137,7 @@ internal fun eventsPieces(rows: List<Found>, few: Int, all: Boolean, open: Boole
     if (!open) return@buildList
     val some = under.take(past.coerceAtLeast(PAST_FEW))
     some.mapTo(this) { EventsPiece.Row(it) }
-    if (some.size < under.size) add(EventsPiece.MorePast)
+    if (some.size < under.size) add(EventsPiece.MorePast(under.size - some.size))
 }
 
 /** How many of those over a row shows after one more touch on the word that shows more: all of them, if not too many at a time. */
@@ -145,8 +150,9 @@ internal data class Fold(val shown: Int)
 internal fun List<EventsPiece>.arrivals(key: (Found) -> Any): List<Any> = map { piece ->
     when (piece) {
         is EventsPiece.Row -> key(piece.found)
-        EventsPiece.More -> Group.Events
+        is EventsPiece.More -> Group.Events
         is EventsPiece.Past -> piece.arrival
-        EventsPiece.MorePast -> EventsPiece.MorePast.arrival
+        is EventsPiece.MorePast -> piece.arrival
+        is EventsPiece.Beyond -> Group.Events to "beyond"
     }
 }

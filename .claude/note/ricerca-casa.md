@@ -20,7 +20,9 @@
   - Alla fonte non si dice mai cosa si cerca: dà tutto il suo elenco (se ne leggono 2.000), che sta in memoria fino a dieci
     minuti dopo l'ultima ricerca e mai su disco. Lo si chiede alla prima lettera. Come stanno le cose si chiede di nuovo
     solo mentre righe di casa sono in vista e lo dicono da più di 30 secondi. Le righe restano dove sono: tengono l'id, e
-    il resto lo leggono da `House.now`.
+    il resto lo leggono da `House.now`. Su disco restano solo le parole scritte che hanno portato a una cosa, a una stanza o a
+    chi vive in casa, tra le ultime ricerche (`no_backup/recent.json`, `ricerca.md`), col tipo della cosa (`ThingKind`), o il
+    contatto di chi ne ha uno: mai il nome, la stanza, lo stato o l'id.
   - Quale tasto ha una cosa lo dice myGlass, qualunque verbo offra la fonte (`ThingKind.verbs`): una porta, un cancello, un
     garage, una serratura, un allarme, un sensore, e quello che non si conosce, mai. Prese, clima, scene, script e pulsanti
     vogliono due tocchi (`twice`): cosa fanno non lo sa nessuno. Un interruttore può essere anche una presa (`ThingKind.Switch`
@@ -44,7 +46,9 @@
     stanza si taglia prima dello stato (`WhereAndHow`). Coi caratteri grandi il tasto è sotto e non accanto (`NARROW`), e lì
     stanza e stato che non stanno su una riga vanno su due, uno per riga, senza il puntino tra loro (`oneLine` in
     `HouseWords.kt`): «Cantina · Non disponi…» tagliava proprio lo stato.
-  - Né un nome, né una stanza, né uno stato vanno nel log o su disco.
+  - Né un nome, né una stanza, né uno stato vanno nel log o su disco. Solo dell'elenco scelto per le note l'id e il nome, quello
+    dato dalla fonte e quello mostrato, stanno su disco, in `no_backup/granted.json` (`NotesTo`, con la firma della casa): mai nel
+    log, mai in una copia, che ha solo che le note andavano in un elenco di casa.
   - Una riga che non apre niente chi si fa leggere lo schermo la trova senza il suo tasto (`opens` in `Touched`): due suoi
     tocchi su una cosa che non fa niente diventano un dito nel mezzo di lei, che coi caratteri grandi può essere il tasto.
   - Una stanza (`room` e `room_id` del patto, `HouseRooms.kt`): quando quello che si scrive è il nome di una stanza, al posto
@@ -118,7 +122,8 @@
     quelle delle azioni, una alla volta (`OneCall`): `lists` aspetta 8 secondi, `note` e `unnote` 12, e una risposta che arriva
     dopo non la sente nessuno. Si chiede solo a una fonte che ha detto `notes`: una di prima non ha la riga, e la pagina dice
     di aggiornarla. Con `notes` spento la riga dice prima del tocco che la fonte non lo permette ancora, e il tocco apre la
-    sua app; una nota tornata `not_allowed` lo spegne lo stesso, finché un `hello` non dice altro, e tornando dall'app, con
+    sua app; dove lo dice solo l'`hello` chiesto per il tocco, il testo non parte e la riga dice lo stesso (`House.call`:
+    solo con `notes` acceso); una nota tornata `not_allowed` lo spegne lo stesso, finché un `hello` non dice altro, e tornando dall'app, con
     le note spente, le si dice di nuovo `hello`. L'id e il nome di un elenco, e l'`undo`, si tengono come sono arrivati,
     perché tornano alla fonte uguali, ma solo dentro le misure del patto: uno vuoto o troppo lungo lascia fuori quell'elenco, o
     quell'`undo`, che c'è solo con `done`; `longest` non passa le lettere che myGlass manda al più (`listsOf`, `notedOf`, con

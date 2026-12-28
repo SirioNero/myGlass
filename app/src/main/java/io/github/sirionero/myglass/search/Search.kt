@@ -107,13 +107,21 @@ class Search private constructor(private val context: Context) {
     ) { bytes, side -> webPicture(bytes, side, context.resources.displayMetrics.density) }
 
     /** The search alone that was closed without reaching anything, in the memory only, and with it what came for its words. */
-    internal val keeping = Keeping(scope, { choices.now.value.keep }, SystemClock::elapsedRealtime) {
+    internal val keeping = Keeping(scope, { choices.now.value.keep }, SystemClock::elapsedRealtime, pause = { players.pause() }) {
         fromWeb.drop()
         players.drop()
     }
 
     /** The words that reached something, under the apps opened more. */
     internal val recents = Recents(context, scope)
+
+    /**
+     * Those of the recent searches that are too old by now go from their file, away from the screen: once it is known how long they
+     * stay, or the week of the beginning would be the time of somebody who chose a month.
+     */
+    internal fun cleanRecents() {
+        scope.launch { recents.clean(choices.known().recent) }
+    }
 
     /** The apps of [of], as they are found. */
     private class Known(val of: List<AppEntry>, val names: List<Named<Found.App>>) {
@@ -175,7 +183,12 @@ class Search private constructor(private val context: Context) {
         scope.launch { choices.now.collect { now -> for (group in Group.entries) source(group).memory?.turn(group in now) } }
         // And so what the search remembers of itself, which "No" lets go of: the recent searches that there are too.
         scope.launch { choices.now.map { it.keep }.distinctUntilChanged().collect { keeping.chosen() } }
-        scope.launch { choices.now.map { it.recent }.distinctUntilChanged().collect { if (it <= 0) recents.forget() } }
+        // Those that are too old by now go from the file at each start, and when another time is chosen: not before the file is read
+        // (cleanRecents).
+        scope.launch {
+            choices.known()
+            choices.now.map { it.recent }.distinctUntilChanged().collect { if (it <= 0) recents.forget() else recents.clean(it) }
+        }
         // Not before the file is read: Android would be told to stop bringing the notifications, and then to begin again, at each start.
         scope.launch {
             choices.known()
@@ -443,7 +456,8 @@ class Search private constructor(private val context: Context) {
         val zone = ZoneId.systemDefault()
         val today = LocalDate.ofInstant(Instant.ofEpochMilli(now), zone)
         val day = dayAsked(wanted.typed, today)
-        val (diary, found) = events.find(wanted, now, zone, MOST_EVENTS)
+        val (diary, finding) = events.find(wanted, now, zone, MOST_EVENTS)
+        val found = finding.found
         if (found.isEmpty()) return Section(Group.Events, listOfNotNull(diary.nothing(wanted.typed, day)))
         return Section(
             Group.Events,
@@ -451,6 +465,7 @@ class Search private constructor(private val context: Context) {
                 val coming = one.event.ahead(now, zone)
                 Found.Event(one.event, one.event.said(now, zone), coming, day, one.byPlace, card = at == 0, ago = if (coming) null else agoOf(one.event.lastDay(zone), today))
             },
+            left = finding.left,
         )
     }
 

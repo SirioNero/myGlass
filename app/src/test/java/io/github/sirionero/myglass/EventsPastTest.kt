@@ -13,6 +13,7 @@ import io.github.sirionero.myglass.search.Diary
 import io.github.sirionero.myglass.search.EventsPiece
 import io.github.sirionero.myglass.search.Found
 import io.github.sirionero.myglass.search.Group
+import io.github.sirionero.myglass.search.MOST_EVENTS
 import io.github.sirionero.myglass.search.PAST_FEW
 import io.github.sirionero.myglass.search.PAST_MORE
 import io.github.sirionero.myglass.search.PastWords
@@ -155,9 +156,24 @@ class EventsPastTest {
         val three = open.take(3) + past
         assertEquals(open.take(3).map { EventsPiece.Row(it) } + EventsPiece.Past(1, false, false), eventsPieces(three, 3, all = false, open = false, past = PAST_FEW))
         val five = open + past
-        assertEquals(open.take(3).map { EventsPiece.Row(it) } + listOf(EventsPiece.More, EventsPiece.Past(1, false, false)), eventsPieces(five, 3, all = false, open = false, past = PAST_FEW))
+        assertEquals(open.take(3).map { EventsPiece.Row(it) } + listOf(EventsPiece.More(2), EventsPiece.Past(1, false, false)), eventsPieces(five, 3, all = false, open = false, past = PAST_FEW))
         // Mostra altri shows the open ones, and those over stay under their row.
         assertEquals(open.map { EventsPiece.Row(it) } + EventsPiece.Past(1, false, false), eventsPieces(five, 3, all = true, open = false, past = PAST_FEW))
+        // It says how many are not there, as the row of those over does: of sixty to come, a full day, 57.
+        val sixty = (0 until MOST_EVENTS).map { found(event("Turno", "2026-12-24T%02d:%d0".format(8 + it / 6, it % 6), "2026-12-24T%02d:%d5".format(8 + it / 6, it % 6)), card = it == 0) }
+        assertEquals(EventsPiece.More(57), eventsPieces(sixty + past, 3, all = false, open = false, past = PAST_FEW)[3])
+        // Where the calendar has more than those sixty, once all of them are there, how many: under the last of the open ones, over
+        // the row of those over. Not before: «Mostra altri» is there.
+        val beyond = eventsPieces(sixty + past, 3, all = true, open = false, past = PAST_FEW, left = 140)
+        assertEquals(sixty.map { EventsPiece.Row(it) } + EventsPiece.Beyond(140) + EventsPiece.Past(1, false, false), beyond)
+        assertEquals(eventsPieces(sixty + past, 3, all = false, open = false, past = PAST_FEW), eventsPieces(sixty + past, 3, all = false, open = false, past = PAST_FEW, left = 140))
+        assertFalse(eventsPieces(sixty + past, 3, all = true, open = false, past = PAST_FEW).any { it is EventsPiece.Beyond })
+        // Under a day that was typed, with none over, too: at the end of the group.
+        val day = sixty.map { found(it.event, card = it.card, day = LocalDate.of(2026, 12, 24)) }
+        assertFalse(folds(day))
+        assertEquals(EventsPiece.Beyond(15), eventsPieces(day, 3, all = true, open = false, past = PAST_FEW, left = 15).last())
+        assertEquals(EventsPiece.More(57), eventsPieces(day, 3, all = false, open = false, past = PAST_FEW, left = 15).last())
+        assertEquals(Group.Events to "beyond", beyond.arrivals { it.id }[MOST_EVENTS])
     }
 
     @Test
@@ -186,13 +202,13 @@ class EventsPastTest {
         val over = (1..60).map { found(event("Dentista", "2025-0${1 + it % 9}-1${it % 10}T09:00", "2025-0${1 + it % 9}-1${it % 10}T09:30")) }
         val rows = listOf(card) + over
         val five = eventsPieces(rows, 1, all = false, open = true, past = PAST_FEW)
-        assertEquals(listOf(EventsPiece.Row(card), EventsPiece.Past(60, true, false)) + over.take(5).map { EventsPiece.Row(it) } + EventsPiece.MorePast, five)
+        assertEquals(listOf(EventsPiece.Row(card), EventsPiece.Past(60, true, false)) + over.take(5).map { EventsPiece.Row(it) } + EventsPiece.MorePast(55), five)
         val more = eventsPieces(rows, 1, all = false, open = true, past = morePast(PAST_FEW))
         assertEquals(PAST_FEW + PAST_MORE, more.count { it is EventsPiece.Row } - 1)
-        assertEquals(EventsPiece.MorePast, more.last())
+        assertEquals(EventsPiece.MorePast(5), more.last())
         val all = eventsPieces(rows, 1, all = false, open = true, past = morePast(morePast(PAST_FEW)))
         assertEquals(61, all.count { it is EventsPiece.Row })
-        assertFalse(EventsPiece.MorePast in all)
+        assertFalse(all.any { it is EventsPiece.MorePast })
     }
 
     @Test
@@ -201,7 +217,7 @@ class EventsPastTest {
         val lunch = event("Pranzo", "2026-12-23T13:00", "2026-12-23T14:00")
         val rows = listOf(found(lunch, card = true, day = today), found(coffee, day = today))
         assertFalse(folds(rows))
-        assertEquals(listOf(EventsPiece.Row(rows[0]), EventsPiece.More), eventsPieces(rows, few = 1, all = false, open = false, past = PAST_FEW))
+        assertEquals(listOf(EventsPiece.Row(rows[0]), EventsPiece.More(1)), eventsPieces(rows, few = 1, all = false, open = false, past = PAST_FEW))
         assertEquals(1, listOf(Group.Events).few(Group.Events, coming = 1, over = false))
         assertEquals(3, listOf(Group.Events).few(Group.Events, coming = 0, over = false))
         assertEquals(3, listOf(Group.Events).few(Group.Events, coming = 7, over = true))

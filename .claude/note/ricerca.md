@@ -14,12 +14,18 @@
 - «Ho trovato myCar» (`search/FamilyCard.kt`, regole pure in `search/Kin.kt` con `KinTest`): myCar, Plancia e Xonos, se
   ci sono, firmati come devono e aperti dall'elenco delle app, possono rispondere nella ricerca; una volta per app una scheda
   sopra la Home li offre, e il sì accende per ciascuno quello che accende il suo interruttore della pagina, e nient'altro:
-  per myCar lo dice alla sua porta (`search/KinDoor.kt`: azione `io.github.sirionero.myglass.MEDIA`, solo `hello` e
-  `allow`, da un thread suo, con un client instabile; il patto è di myCar). `hello` sveglia myCar dove dorme (1,5 s e 95 MB
-  nell'emulatore): dalla Home si bussa solo finché la scheda può venire per lei, dalla pagina Ricerca e dopo un sì sempre
-  (`Family.look`). I servizi che myCar elenca si accendono nella
-  ricerca con le risposte, che sono della squadra della musica. Gli accessi restano in myCar: myGlass non riceve cookie,
-  token, password, nomi di account.
+  per myCar lo dice alla sua porta (`search/KinDoor.kt`: azione `io.github.sirionero.myglass.MEDIA`, `hello` e `allow` da
+  un thread suo, con un client instabile, e solo dopo un tocco `search` e `stop`, sotto; il patto è in `docs/SOURCES.md`). `hello` sveglia myCar dove dorme (1,5 s e 95 MB
+  nell'emulatore, a freddo con Android 17 fino a 4,6 s: aspetta 8 s, `DOOR_TIME`, e chi non risponde in tempo si richiede la
+  volta dopo): dalla Home si bussa solo finché la scheda può venire per lei, quando la Home torna davanti o cambiano le app,
+  dalla pagina Ricerca e dopo un sì sempre (`Family.look`), alla prima lettera di una ricerca se quello che ha detto ha più di
+  10 minuti (sotto); mai perché si apre la ricerca. I servizi che myCar elenca hanno le loro righe tra le app di musica e video
+  (sotto, «I servizi di myCar»). Gli accessi restano in myCar: myGlass non riceve cookie,
+  token, password, nomi di account. Dove c'è myCar la scheda dice prima del sì anche come fa: legge la pagina web di ogni
+  servizio, e le regole dei servizi, anche di Spotify, non lo permettono (`found_private_car`; con altre app, in breve,
+  `found_private_more_car`), nella stessa riga piccola e tenue, senza avvisi. Quella e la frase di quello che fa un'app sola vanno
+  a capo a righe pari (`LineBreak.Heading`, come il titolo di «In riproduzione»): andando a capo dove finiva la riga, «risponde.» e
+  «usi in myCar.» restavano soli sotto.
 - Ci si arriva in due modi, e sono due schermate (`home/Library.kt`). Toccando "Cerca", o tirando giù la Home, è in
   focus (`Sheet.focus`): il campo col cursore e la tastiera, "Più usate" (quelle che ci sono, al più una riga), e
   dietro lo sfondo sfocato e scurito (`Veil`). Quanto lo dice `darkBehind` (`glass/Cover.kt`, pura, con test): 8% di nero
@@ -84,7 +90,9 @@
     chiude, e tornare alle stesse parole non lo riapre. Le risposte:
     finché c'è `Search.rest` non le butta, e dopo le butta solo se nessun riquadro le mostra (`Keeping.shows`). Le righe delle
     fonti del telefono no: si rifanno dalle parole, coi dati che restano il loro minuto (`Shelf`), così uno spazio privato
-    richiuso, un'app tolta, un messaggio cancellato o una notifica andata non tornano.
+    richiuso, un'app tolta, un messaggio cancellato o una notifica andata non tornano. Il nome dello spazio privato scritto intero
+    non resta mai, toccato o no (`spentOn`): chi aprisse la ricerca dopo leggerebbe il nome di uno spazio nascosto, con la riga che
+    lo apre (`elenco.md`); e la riga che lo chiede ad Android arriva a qualcosa (`Searching.reached`), ma tra le ultime ricerche no.
   - Torna solo dalla porta della ricerca: l'elenco tirato su è sempre pulito, e «Cerca» sulla Home non mostra mai le parole.
     Riaperta le ha tutte scelte (`TextRange(0, n)`; il colore della scelta è quello del cursore, al 40% sotto le lettere:
     `Field`) con la tastiera su: una lettera le sostituisce, la X le toglie. Il punto lo chiede `Return` con
@@ -96,7 +104,10 @@
     quello a cui sono arrivate (`Reached`), mai un titolo o quello che c'è dentro. Uguali senza maiuscole e accenti sono una, in
     cima; otto al più, la più nuova prima, per il tempo di «Ultime ricerche» (`Choices.recent`, di serie una settimana; «No»
     cancella quelle che ci sono). L'età la dice `Moment`: nella stessa accensione (`BOOT_COUNT`) l'orologio che nessuno sposta,
-    se no quello a muro, mai sotto zero. Non ci vanno mai: le app della riga delle app, che sono già tra le più usate, lo spazio
+    se no quello a muro, mai sotto zero. Si conta a ricerca chiusa, lontano dallo schermo: quando si chiude e ogni volta che la
+    Home torna sullo schermo, e lì si pulisce il file; mai mentre si apre, che la molla la muove (`RecentPane.kt`). Il file si
+    pulisce anche a ogni avvio di myGlass e quando si sceglie un altro tempo, sempre dopo aver letto qual è (`Search.cleanRecents`):
+    con la settimana dell'inizio se ne andrebbero quelle di chi ha scelto un mese. Controllo `recent-cleaned`. Non ci vanno mai: le app della riga delle app, che sono già tra le più usate, lo spazio
     privato (`secret`), conversazioni, SMS e notifiche, le cui parole cercano quello che altri hanno scritto, note, impegni
     nuovi, conti, e quello che `sendable` butta (numeri di telefono, mail, indirizzi, numeri di più di sei cifre, codici, meno di
     tre lettere, più di cinque parole o di 40 segni). I segni sono quelli che non sono spazi: «tv a» ne ha tre.
@@ -124,7 +135,12 @@
   metà parola: sfumano in una striscia di 44 dp, quasi una riga, mai più di un terzo del riquadro, e mai più alta di
   quanto c'è di nascosto (`Extent.fades`), così arrivati in fondo se n'è andata da sé.
 - Di ogni gruppo si vedono tre righe, poi "Mostra altri"; di app da scaricare una sola, se il telefono ha trovato
-  qualcosa di suo (`few` in `Groups.kt`, con test): quello che uno ha viene prima di quello che potrebbe installare. Gli
+  qualcosa di suo (`few` in `Groups.kt`, con test): quello che uno ha viene prima di quello che potrebbe installare.
+  «Mostra altri» (`More` in `Results.kt`) dice in fondo quante righe del gruppo non si vedono, col numero e la freccia ⌄ della
+  riga dei passati, disegnati dallo stesso pezzo (`Tally` in `PastRows.kt`, Small Medium `soft`, 6 dp, la freccia di 18 dp): chi
+  cerca «domani» con 21 impegni vedeva due righe e «Mostra altri», e non sapeva se dietro ce n'era uno o diciotto (il direttore
+  artistico, 28 dicembre 2026). Così sotto le ultime ricerche, sotto le canzoni di un'app di musica e sotto i passati aperti.
+  TalkBack: «Mostra altri, 18»; la parola resta un testo suo (`find_more`), che le prove cercano. Gli
   impegni passati non si mescolano a quelli aperti: stanno sotto una riga loro in fondo al gruppo, «Mostra gli impegni passati», che li
   apre sotto di sé, e dove non c'è niente di aperto la scheda è l'ultimo passato (`search/Past.kt`, `impegni.md`). Il
   negozio in cui si aprono è in fondo alla riga del loro titolo. Il web ha il titolo solo dove non è il primo sul vetro: lì
@@ -148,7 +164,7 @@
 - Campo e riquadro sono lo stesso vetro, quello su cui si legge (`readable`): del tema, o il velo della Home. Sono
   larghi quanto il dock (`FIELD_SIDE`), e quello che hanno dentro comincia dove cominciano le icone. Dentro non c'è altro
   vetro: l'icona di un'app, nella riga di una sua azione, lì è piatta. Quello che sta su una tessera (i segni, i tasti di
-  una riga, i nomi di «Cerca … in:», che sotto il dito hanno l'inchiostro al 14%) ce l'ha del grigio del tema,
+  una riga, che sotto il dito hanno l'inchiostro al 14%) ce l'ha del grigio del tema,
   `Theme.hint`; le iniziali di chi non ha una foto, persona o conversazione, un colore suo (`FaceTint.kt`), il disco calcolato
   sul vetro com'è visto (`Theme.foundOn`): sul velo di una Home, il velo sopra la foto chiara quanto è in tutto (`seenOver`), non
   il solo colore del velo, che su Chiaro girato è più scuro di quello che si vede e il disco non staccava (`FaceTintTest`).
@@ -206,7 +222,10 @@
   e non ne comanda nessuna. E la scheda di un impegno nuovo: quello che si è scritto va al calendario solo col tocco. Così un
   giorno vuoto, e la riga che dice che non c'è un calendario da leggere (`Found.NoCalendar`, `impegni.md`): il suo perché lo
   apre solo un dito, sopra i risultati (`Searching.calendarless`, in `covered`). Una riga di un tipo nuovo lo deve dire in
-  `Found.byGo`, che è un `when` senza `else`.
+  `Found.byGo`, che è un `when` senza `else`. Le righe che guardano dentro le app di musica e video («Da ascoltare», «Da
+  guardare») Vai non le apre e nemmeno le guarda: fatte delle sole parole, ci sono per tutto quello che può essere un titolo, e
+  con loro in cima Vai non apriva più niente, né il web né un'app da scaricare. Le salta, e apre quello che c'è sotto, come
+  nella 0.8.1 sotto «Cerca … in:» (`forGo` in `Listen.kt`, `SearchPlayersTest`; controllo `player-go`).
   `SearchSpeedTest` guarda quanto ci mette una lettera.
 - Una riga vale un tocco solo mezzo secondo dopo che è arrivata dov'è tra le altre, come un tasto di casa (`Arrivals` in
   `Press.kt`, con `LateRowTest`; la guarda `Touched`): chi tarda va in fondo, ma può arrivare dove andava un dito, e le
@@ -216,7 +235,7 @@
   riga che se ne va e torna, o che c'era prima che la ricerca si chiudesse, è nuova. Le righe vengono tutte dall'elenco di
   `SearchResults` (`pane`), che le conta: una che `Touched` disegnasse da un'altra parte non si aprirebbe mai. Conta anche quello
   che sta tra loro e può crescere o andarsene (`arrivals` in `Groups.kt`, dove un pezzo di un tipo nuovo deve dire le sue righe,
-  o sposta quelle sotto di lui senza che si sappia): le proposte, la riga «Cerca … in:» coi suoi nomi, e
+  o sposta quelle sotto di lui senza che si sappia): le proposte, le righe di «Da ascoltare» e «Da guardare», e
   quello che un'app di musica ha detto, con le sue canzoni, che arrivano sopra quello che è venuto dopo di lei. Gli impegni, che
   hanno un fondo loro (`EventGround`), chiedono allo stesso modo (`seesDown` e `cameFor`, accanto a `Touched`). Un gruppo che
   dice da sé cosa mostra ha le sue chiavi (`own` in `arrivals`): gli impegni, con la riga dei passati, che conta come una riga
@@ -298,8 +317,8 @@
     `MusicApps` cambiano ognuno nella sua parte). Da una copia torna spenta, e la pagina dice che era accesa; se l'app non c'è
     più o ha un'altra firma non resta niente (`keptPlayers`).
   - Ogni app accesa ha una riga sua (`Found.Listen`, `ListenRow` in `PlayerBlock.kt`), nel gruppo di quello che suona
-    (`VIDEOS` in `PlayerPages.kt`): «Da ascoltare» e «Da guardare» (`INSIDE` in `Groups.kt`), subito prima di «Da scaricare», e
-    senza app da scaricare prima di «Sul web». Fatta delle sole parole, come il web, c'è dal primo fotogramma e non si sposta
+    (`VIDEOS` in `PlayerPages.kt`): «Da ascoltare» e «Da guardare» (`INSIDE` in `Groups.kt`), sotto la scheda «Nuovo impegno»
+    dove c'è, subito prima di «Da scaricare», e senza app da scaricare prima di «Sul web». Fatta delle sole parole, come il web, c'è dal primo fotogramma e non si sposta
     (`insideRows` e `withInside` in `Listen.kt`, con test: con altre parole sono quelle delle parole di adesso, il resto resta
     com'era); sopra «Da scaricare» non conta come qualcosa che il telefono ha trovato (`few`); dei video ce n'è una, poi «Mostra
     altri». La riga: l'icona vera dell'app (o la nota, o il film), «Cerca “maestrale” in Spotify» in Body, con le parole tagliate
@@ -307,8 +326,8 @@
     sui risultati», «Le canzoni arrivano qui» («I video…» per un'app di video), «Chiedo a Xonos…», «Niente con queste parole»,
     «Xonos non ha risposto in tempo», «Non si lascia cercare»; quella riga si legge anche quando cambia da sola (`liveRegion`).
     C'è solo per parole che possono essere un titolo (`sendable`): tre lettere, 40 segni e cinque parole al più, e niente conti,
-    numeri di telefono, mail, indirizzi, numeri di più di sei cifre o codici di lettere e cifre. Vai non la apre mai, e con lei in
-    cima non apre niente (`byGo`). Conta un tocco solo se è ferma da un momento, come la riga del web (`Knock`). Nessuna ricerca
+    numeri di telefono, mail, indirizzi, numeri di più di sei cifre o codici di lettere e cifre. Vai non la apre mai e la salta:
+    apre quello che c'è sotto, come nella 0.8.1 (`byGo`, `forGo`). Conta un tocco solo se è ferma da un momento, come la riga del web (`Knock`). Nessuna ricerca
     parte da sola mentre si scrive, nemmeno come scelta.
   - In fondo alla riga di chi per Android suona subito quello che trova per delle parole (`MEDIA_PLAY_FROM_SEARCH`, `playsIn`) c'è
     un tasto tondo come la freccia di una persona: 40 dp sul grigio delle tessere, 48 per il dito, col segno `Glyph.Play`, e la
@@ -330,7 +349,9 @@
     il collegamento, mai la Home. 5 secondi per entrare e 15 per rispondere, poi si lascia l'app: Xonos deve prima ricollegarsi
     a Music Assistant, che poi cerca in tutti i suoi servizi, e intanto la riga dice «Chiedo a Xonos…». Una che non risponde in
     tempo, che si stava forse svegliando, la si chiede di nuovo da sola, una volta, e la riga intanto dice ancora che la chiede
-    (`askAgain` in `Players.kt`, con test): Xonos tiene la domanda, e alla seconda ha la risposta pronta. Nei `rootHints`
+    (`askAgain` in `Players.kt`, con test): Xonos tiene la domanda, e alla seconda ha la risposta pronta. Mai a ricerca chiusa:
+    con la ricerca tenuta quello che è arrivato resta, e quello che è ancora chiesto si lascia andare quando i risultati se ne
+    vanno (`paused` in `Players.kt`, da `Keeping.shows`, con test): ritrovata, la riga è da toccare di nuovo. Nei `rootHints`
     `EXCLUDE_CAPABILITIES`, scritta col suo testo, perché Android 17 non le presti quello che può fare chi è in primo piano.
   - Il patto con Xonos, per i servizi lenti (in `PlayerLink`, solo valori `Boolean`): ogni ricerca dice negli `extras`
     `io.github.sirionero.myglass.AGAIN`, «so chiedere il resto»; un'app che risponde prima di aver sentito tutti i suoi servizi
@@ -372,6 +393,40 @@
     col componente intero, con le parole scritte come in un indirizzo (`WebPlaces.encoded`) e la «/», che lascerebbe la pagina
     vuota, diventata uno spazio (`resultsFor`). Nella pagina non dice mai «Non si lascia cercare», e `ask` non la chiede nemmeno
     se qualcuno lo chiamasse (`browses`). Non provato su un telefono: l'amica non ha il pacchetto di Spotify né quello di YouTube.
+  - I servizi di myCar (`search/CarSongs.kt`, puro, con `CarSongsTest`; le domande in `KinDoor`, quello che si sa di myCar in
+    `Family`; il patto in `docs/SOURCES.md`): una riga per servizio, mai due (`carRows`). Quello la cui app (`app` di `hello`) è
+    sul telefono è la riga di quell'app, col suo nome e la sua icona: accesa com'era, spenta senza il tasto tondo (che
+    manderebbe le parole all'app), o un'app qualunque del telefono; senza app è una riga sua col nome del servizio, l'icona della
+    porta o l'iniziale, e la chiave `mycar <id>` (`PlayerApp.key`), firmata come myCar, che è quindi l'app delle ultime ricerche.
+    In ogni gruppo vengono prima quelli che portano qui quello che trovano, poi gli altri, ognuno per nome: conta quello che sanno
+    fare (`answers` del servizio, se no `browses` dell'app), non se hanno appena detto di no, così in una ricerca aperta niente si
+    sposta. Per nome soltanto, dei video si vedeva RaiPlay, che si apre sui risultati, e YouTube stava dietro «Mostra altri».
+    Sotto: «Le canzoni arrivano qui, con myCar» («I video…»; `answers` 1, `Manner.Answers`) o «Si apre sui risultati» (0: un
+    tocco chiede e apre la `page` che la porta dà subito). Le regole del tocco sono quelle di sempre (`sendable`, `Knock`, mai Vai),
+    una domanda alla volta: altre parole, un'altra riga o la ricerca che se ne va la fermano (`stop`, mandato solo se ce n'è una
+    alla porta, per non svegliare myCar), e la riga torna com'era. La ricerca che se ne va la ferma per la stessa strada delle app,
+    quando nessun riquadro mostra più i risultati: `MusicApps.pause` se la ricerca si tiene, se no `drop` (`Keeping.shows`); con
+    un'altra Home che li mostra la domanda resta sua. Si aspetta 15 s (`CAR_ANSWERS`), da un thread per domanda.
+    Quello che arriva è come quello di un'app di musica (tre, «Mostra altri», `Arrivals`), e per ultimo, sotto le canzoni o al
+    loro posto, «Tutti i risultati in Spotify», solo parole, che apre `page` (`allShown`: c'è se c'è la pagina, o l'app che la
+    apre da sé). Gli errori: «Spotify chiede l’accesso: si fa in myCar, in Musica», «Il telefono è senza rete», «Spotify non ha
+    risposto in tempo» (anche nessuna risposta, o myCar che muore), «myCar è in auto, e adesso non cerca»; `off` e `unknown`
+    rifanno `hello` e le righe di quella ricerca diventano quelle di adesso; `stopped` niente. Un indirizzo vale solo `https` e a
+    un host del suo servizio (`CAR_HOSTS` e `carLink` in `PlayerPages.kt`, dati); una copertina solo alla porta (`carArt`), letta
+    come quelle delle app, in 5,5 s; i testi come `told`, dieci al più. Una canzone si apre nell'app del servizio col suo pacchetto,
+    se c'è, se no come apre il telefono (`Searching.startAt`). Quello che myCar fa ha la sua ultima risposta a `hello` (id, nome,
+    tipo, `answers`, app, e se era pronta) in `no_backup/car.json` (`CarKept`), fuori dalle copie: le righe ci sono dal primo
+    fotogramma senza chiedere niente, e si prendono quando la ricerca si apre (`Family.searchOpens`), così in una ricerca aperta
+    nessuna riga cambia sotto il dito. La prima lettera chiede `hello` solo se myCar era pronta e l'ha detto più di 10 minuti
+    fa, o mai in questa vita del processo (`helloDue`). Senza porta non c'è niente e non si chiede niente. La pagina ha
+    l'interruttore di myCar in cima a "Dentro le app di musica e video" («Brani e film dai tuoi servizi»), che dice e cambia quello
+    che dice la porta (`allow`), e sotto un'app a cui risponde un servizio «Risponde qui, con myCar» (`carAnswers`). È un sì come
+    quello della scheda, e finché è spento dice sotto, in un paragrafo suo, quello che la scheda dice sopra il suo tasto
+    (`found_private_car`; `more` di `SwitchLine`, lo stesso carattere e lo stesso inchiostro): chi lo accende da lì lo legge prima, e
+    chi si fa leggere lo schermo lo sente con quello che myCar riceve. Acceso non c'è più, come la riga in cima della famiglia, che
+    torna con lui spento. Controlli `car-songs`, `car-songs-bad`, `car-songs-seen`, con l'amica che fa la porta. La myCar vera, con
+    le pagine vere dei servizi, si prova a parte, sul ramo `ci/try-mycar-songs`: a freddo le canzoni di Spotify sono sullo schermo in
+    7-8 secondi. Non provato con le app vere dei servizi (un indirizzo di Spotify aperto col pacchetto di Spotify), né con un accesso.
   - Chi non risponde in tempo, o se ne va mentre lo si chiede (il suo processo muore), non ha detto di no (`Heard.Late`,
     `after` in `Players.kt`): un'app può essere lenta una volta, quando parte a freddo o chiede a un suo server, come Xonos a
     Music Assistant. Lo dice la sua riga, «X non ha risposto in tempo», per quelle parole, e un secondo tocco la chiede di nuovo.
@@ -402,7 +457,10 @@
     nessun elenco è scelto, che la apre; le app di note. Dove la casa non permette l'elenco scelto (le note spente, o una casa di
     prima delle note) il suo chip resta acceso, ed è il solo elenco: una scelta con niente di acceso sembra rotta. Sotto i chip
     una frase sola per dove vanno: di quell'elenco, dove si accende o che la casa va aggiornata per lui, e non cosa farebbe un
-    tocco (`listChips`, `opensHouse`, `notesSays`, con test). Il blocco c'è solo se c'è qualcosa da scegliere o da dire
+    tocco (`listChips`, `opensHouse`, `notesSays`, con test). Dove la casa non lascia entrare myGlass, o non è pronta
+    (`HouseLine.Shut`, `NoteHouse.Closed`), degli elenchi non si dice niente, perché prima va accesa la casa e lo dice la sua riga:
+    niente «Un elenco di casa», niente «ripeti la scelta qui», e dell'elenco scelto solo «Plancia non lo permette ancora: per
+    scrivere in Spesa, accendi Casa qui sopra.», mai l'interruttore delle note. Il blocco c'è solo se c'è qualcosa da scegliere o da dire
     (`choosable`). La scelta è in `search.json` (`Choices.notes`: `house`, il pacchetto, o vuota per nessun posto) e va nelle
     copie; la concessione è in `no_backup/granted.json` (`NotesTo` in `Grants`): l'app con la sua firma e, di un elenco, l'id,
     il nome dato dalla fonte, quello mostrato e quante lettere prende. Da una copia torna la scelta e basta: la pagina dice
@@ -412,9 +470,11 @@
     (`RESUMED`), solo a una fonte che ha detto `notes`: un elenco che ha cambiato nome lo prende senza dire niente, uno che non
     c'è più non è più scelto.
   - Un'app di note è chi risponde a `CREATE_NOTE`, o chi prende un testo (`SEND`, `text/plain`) ed è tra le note dell'elenco di
-    F-Droid (`fdroid.tsv`, la categoria "Note"): nessun elenco scritto a mano. Conta quello che Android dà, cioè quello che è
+    F-Droid (`fdroid.tsv`, la categoria "Note", letto di nuovo solo quando cambiano le app che prendono un testo: `inNotes`): nessun
+    elenco scritto a mano. Conta quello che Android dà, cioè quello che è
     acceso adesso: `enabled` di un'attività dice il manifest, e un'app che la accende dopo (l'amica) sparirebbe. Si apre col
-    testo, col suo componente, solo quella scelta e firmata come allora, mai con la scelta di Android; con `SEND` se lo prende,
+    testo, col suo componente, solo quella scelta e firmata come allora, mai con la scelta di Android (andata via, o tornata con
+    un'altra firma, mentre la ricerca è aperta: il tocco lo dice con un avviso, come le altre righe, `sayNotOpened`); con `SEND` se lo prende,
     come le altre righe che aprono un'app, e la ricerca si chiude. Finché l'app non è davanti la riga resta lì e dice lo stesso:
     la apre solo il primo tocco, di un dito o di chi si fa leggere lo schermo (`Jotting.opens`), finché non cambiano le parole o
     la ricerca non si chiude: un'app come Notally fa una nota nuova ogni volta che si apre col testo.
@@ -435,7 +495,8 @@
     il titolo lascia libere di quante i due ne avevano al tocco (`linesAfter`, con `onTextLayout`), e sopra Annulla quello che va
     al posto del titolo ha lo spazio dei due meno quello di Annulla (`linesOverAnnul`): una riga del titolo è più alta di una
     sotto, e la riga non cresce. Verso un'app, due righe. Al 100% è tutto una riga. Per chi
-    si fa leggere lo schermo è una cosa sola, «titolo. riga», che si rilegge da sé quando cambia (`liveRegion`), e Annulla un
+    si fa leggere lo schermo è una cosa sola, «titolo. riga», che si rilegge da sé quando cambia dopo un tocco (`liveRegion`, come
+    le righe di casa: prima cambia a ogni lettera, con le parole, e si sarebbe riletta a ognuna), e Annulla un
     tasto suo, che dice cosa toglie e da dove: le parole si tolgono a chi legge una per una, non con la colonna, che coi
     caratteri grandi ha dentro anche Annulla.
   - Chi non ha scelto, per tre parole o più (`threeWords`), ha tra le proposte «Fanne una nota», «Scegli prima dove vanno»,

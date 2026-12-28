@@ -106,7 +106,8 @@
     che porta un tocco, in italiano e in inglese, `agenda-none-why*`), in ogni tema, tenuto col suo menu sotto Chiaro sopra la
     foto scura
     e sotto Scuro (`agenda-menu-light-dark`, `agenda-menu-dark`), sopra foto di tono opposto, in nove misure con la
-    lastra e senza (`agenda-sizes-*`), con parole lunghe, da destra, una notte e più giorni (`agenda-long`), al 200%
+    lastra e senza (`agenda-sizes-*`), con parole lunghe, da destra, una notte e più giorni (`agenda-long`), con quindici
+    impegni oggi e sotto l'ultimo quanti non ci stanno (`agenda-full`, e al 200% `agenda-large-full`), al 200%
     (`agenda-large*`, e lì la spiegazione, `agenda-large-none-why*`), la domanda col permesso tolto dalla shell, quella di
     Android, il no e il sì (`agenda-question*`), la pagina
     Widget e l'editor.
@@ -171,9 +172,12 @@
   quella che il suo README dice di installare: resta com'è, con la sua firma, che è come myGlass la conosce. Sta nella cache
   come l'APK pubblicato di myGlass; se manca, `plancia.txt` dice perché e il suo controllo è `not seen`. `house-real` scrive
   prima che la scheda «Ho trovato myCar» per Plancia c'è già stata (`asked_anew`), perché non guarda quella.
-- Per il gruppo `family` `build` compila l'amica anche come myCar (`assembleCar`: `io.github.sirionero.mycar`, con la porta
-  del patto in `Door.kt`, che risponde solo alla myGlass firmata come lei), firmata con la chiave della release, come myGlass
-  crede alla vera (`car.apk`, controllato come le altre).
+- Per i gruppi `family` e `car-songs*` `build` compila l'amica anche come myCar (`assembleCar`: `io.github.sirionero.mycar`, con la porta
+  del patto in `Door.kt`, che risponde solo alla myGlass firmata come lei, e cerca secondo le parole), firmata con la chiave
+  della release, come myGlass crede alla vera (`car.apk`, controllato come le altre). Quella non è un'app di musica e non apre
+  indirizzi: lo fa l'amica di sempre (`Opened.kt`), anche come il browser, accesa da `pm enable` e fatta il browser del telefono
+  (`cmd role add-role-holder android.app.role.BROWSER`) solo per `car-open`: Android manda l'indirizzo di un sito che nessuna
+  app ha fatto suo al browser, che negli emulatori è WebView Shell, e gli altri controlli non ne vogliono un altro.
 - Finito lo script, la Preview chiude l'emulatore da sé, a forza se resta (una volta ha risposto "bye bye" ed è
   rimasto: la corsa non finiva più). Rete di sicurezza: il passo dell'emulatore si ferma dopo 35 minuti nella
   release e 25 nel debug, sotto i 45 e i 35 del job, e quello che c'è viene pubblicato. Il colore lo decide lo
@@ -234,7 +238,9 @@
   `feature/agenda`): `events` da 4 e mezzo a 7 minuti con Android 15 (282-427 s) e 4 e mezzo con la 17 (263-273 s), `events-more` 4
   (242-257 s, e 248-251 con la 17), `events-seen` da 8 a 12 con Android 15 (494-712 s, quasi tutti di `events-themes`) e 7 e
   mezzo con la 17 (445 s); con la pagina in ebraico, dal 28 dicembre, 9 con Android 15 (554 s) e 10 con la 17 (600 s), e una
-  volta 14 con Android 15 (858 s, 785 di `events-themes`, su `fix/own-calendars`). Col widget degli impegni (corse del 27 dicembre su `feature/agenda-widget`): `agenda` 4 (225-239
+  volta 14 con Android 15 (858 s, 785 di `events-themes`, su `fix/own-calendars`), e 762 s con la 17 nella corsa intera della 0.8.1
+  (52251311103), con le ultime foto `not seen`: da lì quelle da destra e al 200% sono in `events-seen-more`. `plan` 730 s con
+  Android 15 e 573 con la 17 (`feature/new-events`): un controllo in più va in `plan-more`. Col widget degli impegni (corse del 27 dicembre su `feature/agenda-widget`): `agenda` 4 (225-239
   s con Android 15, 255 con la 17), `agenda-more` 7 (397-419 s, e 441 con la 17). Senza calendari (corse del 28 dicembre su
   `fix/own-calendars`): `events-none` 4 con Android 15 (237-243 s) e 4 e mezzo con la 17 (280 s), `events-none-seen` da 3 a 3
   e mezzo (186-217 s) e 4 con la 17 (250 s). Su una macchina lenta un gruppo dura anche un quarto di
@@ -268,8 +274,8 @@
   a 6 (308-356 s) e 6 e mezzo (388 s).
   Le note (corse del 28 dicembre 2026 su `feature/notes`), con Android 15 e 17: `jot` 452 e 308 s, `jot-more` 420 e 384,
   `jot-fails` 425 e 435, `jot-seen` 540 e 514, `jot-seen-more` 426 e 600, `apps-notes` 296 e 303.
-  I gruppi sono settantasei, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
-  volta, anche a più corse insieme: in una corsa intera almeno quarantadue aspettano che altri finiscano. Il 26 dicembre con
+  I gruppi sono ottantuno, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
+  volta, anche a più corse insieme: in una corsa intera almeno sessantuno aspettano che altri finiscano. Il 26 dicembre con
   Android 15 hanno aspettato in undici, fino a 11 minuti, e la corsa è durata 29; con la 17, pronta un minuto dopo,
   hanno aspettato tutti, da 6 a 23 minuti, e la corsa è durata 38.
   Nelle corse intere della 0.7.0 (27 dicembre 2026, una con Android 15 e una con la 17, lanciate con quella del debug e
@@ -291,7 +297,7 @@
   comincia uno nuovo (`OPENED`: myGlass aperta la prima volta, Scuro scelto nel benvenuto e il benvenuto chiuso;
   `A_GUEST`: un widget di un'altra app sulla Home; `A_FRIEND`: l'amica installata, con le sue conversazioni; `TO_PLAY`: l'amica installata e basta;
   `A_HOUSE`: con la sua casa, già accesa; `A_JOT_HOUSE`: con una casa che scrive note, accesa, e dove vanno le note non scelto; `A_JOT`: lo
-  stesso, con l'elenco Note scelto per la via corta; `A_PLAYER`: l'amica app di musica, spenta per la ricerca; `A_PLAYER_ON`: accesa per la via corta):
+  stesso, con l'elenco Note scelto per la via corta; `A_PLAYER`: l'amica app di musica, spenta per la ricerca; `A_PLAYER_ON`: accesa per la via corta; `A_CAR`: l'amica come myCar; `CAR_YES`: il sì sulla sua scheda):
   costa un emulatore, non tempo. Mentre ci si lavora si lancia solo quel gruppo; tutta la corsa una volta, alla
   fine. Un controllo che apre la ricerca da «Cerca» lo fa con `search_door()`: una ricerca chiusa senza arrivare a niente
   torna per cinque minuti con le sue parole («Tieni la ricerca», `ricerca.md`), e lei la pulisce con la X.

@@ -50,8 +50,11 @@ internal fun sendable(typed: String, sum: Boolean): Boolean {
 /** The words that an answer is for: those that were typed, but for the spaces at their two ends. */
 internal fun askedFor(typed: String): String = typed.trim()
 
-/** A song that a music app has found, as it is shown: [id] is what the app knows it by, to play it. Only text, and an address. */
-internal data class Track(val id: String, val title: String, val about: String?, val cover: String?)
+/**
+ * A song that a music app has found, as it is shown: [id] is what the app knows it by, to play it. Only text, and an address. One
+ * that myCar found [opens] at an address of its service ([carLink]), which is its id too.
+ */
+internal data class Track(val id: String, val title: String, val about: String?, val cover: String?, val opens: String? = null)
 
 /** What a music app has said, or is saying, for some words. */
 internal sealed interface Heard {
@@ -60,9 +63,9 @@ internal sealed interface Heard {
 
     /**
      * Its [songs], the best first. None when it has nothing for those words. With [more] while it looks in its other services too,
-     * of which the songs come under these.
+     * of which the songs come under these. Of a service of myCar, with the [page] of all its results for the words, where it gave one.
      */
-    class Songs(val songs: List<Track>, val more: Boolean = false) : Heard
+    class Songs(val songs: List<Track>, val more: Boolean = false, val page: String? = null) : Heard
 
     /** It doesn't let myGlass look in it, or can't look for anything. */
     data object Refused : Heard
@@ -72,6 +75,9 @@ internal sealed interface Heard {
      * cold, or when it asks a server of its own.
      */
     data object Late : Heard
+
+    /** A service of myCar did not look, and myCar said why ([CarTrouble]), with the [page] of its results where it gave one. */
+    class Trouble(val trouble: CarTrouble, val page: String?) : Heard
 }
 
 /**
@@ -95,7 +101,7 @@ internal fun List<Track>.withRest(rest: List<Track>): List<Track> = (this + rest
 internal fun Set<String>.after(app: String, heard: Heard): Set<String> = when (heard) {
     Heard.Refused -> this + app
     is Heard.Songs -> this - app
-    Heard.Late, Heard.Asking -> this
+    Heard.Late, Heard.Asking, is Heard.Trouble -> this
 }
 
 /**
@@ -123,6 +129,19 @@ internal fun List<Reply>.with(words: String, app: String, heard: Heard, asked: L
 /** What [app] has [heard] when it was [asked], in its place: only while that is still the last time it was asked, for those words. */
 internal fun List<Reply>.answered(app: String, asked: Long, heard: Heard): List<Reply> =
     map { if (it.app == app && it.asked == asked) Reply(it.words, app, heard, asked) else it }
+
+/**
+ * The answers once nobody is there to wait for those still on their way, as when the search is closed and kept: what came stays, for
+ * when it is found again, and an app that is still asked has its row to be touched again, as if it never was. Nor is it asked once
+ * more by itself ([askAgain]). Of one that was looking in its other services too there are the songs that came.
+ */
+internal fun List<Reply>.paused(): List<Reply> = mapNotNull { reply ->
+    when (val heard = reply.heard) {
+        Heard.Asking -> null
+        is Heard.Songs -> if (heard.more) Reply(reply.words, reply.app, Heard.Songs(heard.songs, page = heard.page), reply.asked) else reply
+        is Heard.Trouble, Heard.Refused, Heard.Late -> reply
+    }
+}
 
 /** The answers that are for what is [typed] now: when the words change, those for the words before go. */
 internal fun List<Reply>.of(typed: String): List<Reply> = filter { it.words == askedFor(typed) }

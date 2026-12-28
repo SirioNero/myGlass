@@ -10,12 +10,14 @@ import kotlinx.coroutines.launch
  * The search alone that was closed without reaching anything ([Left]), to be found again for so many [minutes] after: one, and in the
  * memory only, on the [clock] that counts the time since the phone started. With it stays what the web and the music apps said for its
  * words, which is not asked again; and once it is not kept any more that is let go ([letGo]), unless the results show it. What the
- * phone found is not kept: it is looked for again.
+ * phone found is not kept: it is looked for again. What is still on its way when the results go is let go then ([pause]): nobody is
+ * there to wait for it.
  */
 internal class Keeping(
     private val scope: CoroutineScope,
     private val minutes: () -> Int,
     private val clock: () -> Long,
+    private val pause: () -> Unit = {},
     private val letGo: () -> Unit,
 ) {
     private var left: Left? = null
@@ -86,6 +88,7 @@ internal class Keeping(
     fun shows(on: Boolean) {
         shown += if (on) 1 else -1
         if (!on && left == null) letGoUnseen()
+        if (!on && left != null && shown <= 0) pause()
     }
 
     private fun letGoUnseen() {

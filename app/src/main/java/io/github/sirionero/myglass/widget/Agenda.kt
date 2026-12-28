@@ -17,6 +17,7 @@ import io.github.sirionero.myglass.events.firstDay
 import io.github.sirionero.myglass.events.from
 import io.github.sirionero.myglass.events.going
 import io.github.sirionero.myglass.events.hour
+import io.github.sirionero.myglass.events.nextChange
 import io.github.sirionero.myglass.events.pieces
 import io.github.sirionero.myglass.events.said
 import io.github.sirionero.myglass.events.startOf
@@ -40,8 +41,8 @@ import kotlin.math.min
 /** No further than this many days: today and the six after it. */
 const val AGENDA_DAYS = 7L
 
-/** No more events than these are kept: more never have room, on any widget. */
-const val AGENDA_MOST = 24
+/** No more events than these are kept: as many as the search gives (MOST_EVENTS), so that a full day is counted whole ([Listed.Others]). */
+const val AGENDA_MOST = 60
 
 /** What the widget knows of the calendar. */
 @Immutable
@@ -55,6 +56,13 @@ sealed interface Agenda {
      */
     data class Known(val events: List<Event>, val at: Long, val zone: ZoneId, val hours24: Boolean) : Agenda {
         val today: LocalDate get() = Instant.ofEpochMilli(at).atZone(zone).toLocalDate()
+
+        /**
+         * Whether [later], read after this, shows all that this shows, in the same way: the same events, each as it was, on the same
+         * clock, and none of them began or ended between the two moments, nor did a day ([nextChange]). Then nothing is drawn again:
+         * while an app syncs, Android says that the calendar changed for each row it writes, and most are not in these seven days.
+         */
+        fun sameAs(later: Known): Boolean = events == later.events && zone == later.zone && hours24 == later.hours24 && later.at in at until events.nextChange(at, zone)
     }
 
     /**
@@ -75,6 +83,9 @@ sealed interface Listed {
     data class Day(val day: LocalDate) : Listed
 
     data class Planned(val event: Event, val said: Said) : Listed
+
+    /** How many of today's events have no room ([count]): «Altri 12 oggi». Never among all that is listed: only where it is laid out ([AgendaLayout.lines]). */
+    data class Others(val count: Int) : Listed
 }
 
 /**
@@ -144,9 +155,10 @@ fun String.readFromTheRight(): Boolean {
 /**
  * What TalkBack reads of it, which is what is [shown]: today, and then a sentence for each event, with its day before the first of
  * each day that isn't today. «Mercoledì 23. Caffè con Elena, fino alle 10:15. Domani: Cena della vigilia, dalle 20:00 alle 23:00.»
- * Where it has no room for any, the first that comes; where there is nothing, [nothing].
+ * Where it has no room for any, the first that comes; where there is nothing, [nothing]. Where some of today's have no room, at the
+ * end how many, as it is written ([others]): «… Palestra, dalle 18:30 alle 19:30. Altri 12 oggi.»
  */
-fun Agenda.Known.told(shown: List<AgendaLine>, words: Words, nothing: String): String {
+fun Agenda.Known.told(shown: List<AgendaLine>, words: Words, nothing: String, others: (Int) -> String): String {
     val all = listed()
     val rows = shown.map { it.listed }.takeIf { rows -> rows.any { it is Listed.Planned } }
         ?: all.indexOfFirst { it is Listed.Planned }.takeIf { it >= 0 }?.let { at -> listOfNotNull(all.getOrNull(at - 1) as? Listed.Day, all[at]) }
@@ -160,6 +172,7 @@ fun Agenda.Known.told(shown: List<AgendaLine>, words: Words, nothing: String): S
             sentences += if (day != null) "$day: $one" else one
             day = null
         }
+        is Listed.Others -> sentences += others(row.count)
     }
     return sentences.joinToString(". ", postfix = ".")
 }
@@ -208,8 +221,9 @@ class AgendaLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
 
     /**
      * Those of [all] that have room, one under the other: as many events as fit, with the day over the first of each day that
-     * isn't today, which is never the last of them. A line has the next one alone, and its day over it where there is room for
-     * both; where there isn't, it is said beside the hours ([dayBeside]). A widget too small for any title has none.
+     * isn't today, which is never the last of them; and where some of today's have none, how many ([withOthers]). A line has the
+     * next one alone, and its day over it where there is room for both; where there isn't, it is said beside the hours
+     * ([dayBeside]). A widget too small for any title has none.
      */
     fun lines(all: List<Listed>): List<AgendaLine> {
         if (form == Form.Day) return emptyList()
@@ -239,9 +253,29 @@ class AgendaLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
                     placed += AgendaLine(one, y)
                     y += pitch
                 }
+                is Listed.Others -> Unit
             }
         }
-        return placed
+        return placed.withOthers(all)
+    }
+
+    /**
+     * These, the first of [all], and under them, where some of today's events have no room, how many: a row as high as that of a
+     * day, where the next would begin, its words resting as a day's name does ([dayName]). Where it has no room it takes the place
+     * of the last event, but only where two at least are left out already, and one is still there: rather than one more, the
+     * count. So a widget with a full day doesn't look like all of it, and «DOMANI» doesn't come before today is over.
+     */
+    private fun List<AgendaLine>.withOthers(all: List<Listed>): List<AgendaLine> {
+        val today = all.indexOfFirst { it is Listed.Day }.let { if (it < 0) all.size else it }
+        // Where some of today's are left out, these are all today's: a day comes only after the last of them.
+        val out = today - size
+        val last = lastOrNull() ?: return this
+        return when {
+            out <= 0 -> this
+            last.top + pitch + day <= high + SPILLS -> this + AgendaLine(Listed.Others(out), last.top + pitch)
+            out >= 2 && size >= 2 -> dropLast(1) + AgendaLine(Listed.Others(out + 1), last.top)
+            else -> this
+        }
     }
 
     /** Whether, in a line, the day of an event that isn't today is said beside its hours, there being no room for it over them. */

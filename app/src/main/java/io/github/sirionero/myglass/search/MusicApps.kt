@@ -13,6 +13,7 @@ import android.provider.MediaStore
 import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -34,7 +35,9 @@ private const val LABEL = 40
  * ([signed]), the class of the service through which other apps look in it, if it has one ([service]), its name, the activity that
  * it opens to look for words itself, if it has one ([searches]), the page of its own results that it opens, if it is one of
  * [RESULTS_AT] ([results]), the activity that plays at once what it finds first for some words ([playsFrom]), and what it plays,
- * as [VIDEOS] says ([medium]). Nothing of it is asked of the app: all of it Android says.
+ * as [VIDEOS] says ([medium]). Nothing of it is asked of the app: all of it Android says. Where a service of myCar answers for it
+ * ([car], carRows), a touch asks myCar through its door, and the app nothing; a service without its app on the phone is a row of
+ * its own, as myCar is the app that answers ([signed] is that of myCar, and the name that of the service).
  */
 internal data class PlayerApp(
     val signed: Signed,
@@ -44,8 +47,12 @@ internal data class PlayerApp(
     val results: OwnResults? = null,
     val playsFrom: String? = null,
     val medium: Medium = Medium.Music,
+    val car: CarService? = null,
 ) {
     val app: String get() = signed.app
+
+    /** What its row is known by among the others: its package; for a service of myCar without its app, that service. */
+    val key: String get() = if (car != null && car.app != app) "$CAR_ROW${car.id}" else app
 
     /** Whether a touch on its name opens it on its own results: then it is never asked anything. */
     val opens: Boolean get() = results != null
@@ -187,14 +194,73 @@ internal class MusicApps(
     /**
      * Asks [app] for what was [typed], for one touch on its row: nothing goes to it before. What it says goes under its row, and
      * with other words it goes. One that opens on its own results is never asked. One that did not answer in time is asked once
-     * more by itself ([askAgain]), and meanwhile its row still says that it is asked.
+     * more by itself ([askAgain]), and meanwhile its row still says that it is asked. One that a service of myCar answers for is
+     * asked through the door of myCar ([askCar]): [opens] is told, on the main thread, the page of results of one that opens there.
      */
-    fun ask(app: PlayerApp, typed: String) {
+    fun ask(app: PlayerApp, typed: String, opens: (page: String) -> Unit = {}) {
+        val car = app.car
+        if (car != null) return askCar(app, car, askedFor(typed), opens)
         if (!isOn(app) || !app.browses) return
         val words = askedFor(typed)
         val asked = times.incrementAndGet()
         synchronized(answering) { said.update { it.with(words, app.app, Heard.Asking, asked) } }
         seek(app, words, asked, again = true)
+    }
+
+    /** The question to myCar that is asked now: by the key of its row, and when; null for none. One at a time. */
+    @Volatile private var carAsked: Pair<String, Long>? = null
+    private var carAsking: Job? = null
+
+    /**
+     * Asks the [service] of myCar for [words], with a touch on the row of [app]: a question at a time, as its door takes them, and
+     * one that is still asked is let go. Its songs come under the row, with their covers, which myCar gives; or the row says why
+     * not. myCar not ready, or without the service: it is asked again what it answers for, and the row is what that says. Stopped:
+     * nothing. One that opens on its results ([Manner.Opens]) opens the page that the door says, at once, with [opens].
+     */
+    private fun askCar(app: PlayerApp, service: CarService, words: String, opens: (page: String) -> Unit) {
+        val family = Family.there ?: return
+        val asked = times.incrementAndGet()
+        synchronized(answering) {
+            // The one asked before, of another row, is stopped by this one at the door: its row is again as before its touch.
+            carAsked?.let { (key, old) -> if (key != app.key) said.update { now -> now.filter { it.app != key || it.asked != old || it.heard != Heard.Asking } } }
+            said.update { it.with(words, app.key, Heard.Asking, asked) }
+            carAsked = app.key to asked
+            carAsking?.cancel()
+            carAsking = scope.launch {
+                val door = family.doorFound()
+                val answer = door?.search(service, words, asked)
+                if (answer == null) door?.stop()
+                val trouble = answer?.trouble
+                if (door == null || trouble?.hellosAgain == true) family.helloAgain()
+                synchronized(answering) {
+                    if (!said.value.awaits(app.key, asked)) return@launch
+                    if (carAsked?.second == asked) carAsked = null
+                    val heard = carHeard(answer)
+                    val page = answer?.page
+                    when {
+                        // What it said is not for this row any more, or nothing at all: the row is again as before the touch.
+                        door == null || trouble?.hellosAgain == true || trouble == CarTrouble.Stopped -> said.update { now -> now.filter { it.app != app.key || it.asked != asked } }
+                        !service.answers && heard is Heard.Songs && page != null -> {
+                            said.update { now -> now.filter { it.app != app.key || it.asked != asked } }
+                            context.mainExecutor.execute { opens(page) }
+                        }
+                        else -> {
+                            said.update { it.answered(app.key, asked, heard) }
+                            if (heard is Heard.Songs) covers.read(Kin.Car.app, heard.songs.mapNotNull { it.cover }, CAR_COVER_TIME, "*/*")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** The question to myCar that is asked now is let go: other words, or the search goes. Its row is again as before the touch. */
+    private fun carStop() {
+        val (key, asked) = carAsked ?: return
+        carAsked = null
+        carAsking?.cancel()
+        said.update { now -> now.filter { it.app != key || it.asked != asked || it.heard != Heard.Asking } }
+        Family.there?.door?.stop()
     }
 
     private fun seek(app: PlayerApp, words: String, asked: Long, again: Boolean) {
@@ -233,15 +299,29 @@ internal class MusicApps(
         val words = askedFor(typed)
         synchronized(answering) {
             if (said.value.all { it.words == words }) return
+            carStop()
             said.update { now -> now.filter { it.words == words } }
             links.forget()
             covers.keep(shownCovers())
         }
     }
 
+    /**
+     * The search is closed, and kept: what the apps said stays, for when it is found again, and what is still asked is let go
+     * ([paused]), myCar told so at its door. Nobody is there to wait for it, nor for an app to be asked once more by itself.
+     */
+    fun pause() {
+        synchronized(answering) {
+            carStop()
+            said.update { it.paused() }
+            links.forget()
+        }
+    }
+
     /** Nobody looks any more: all that the apps said goes, and what is still asked is let go. A song on its way to play goes on. */
     fun drop() {
         synchronized(answering) {
+            carStop()
             said.value = emptyList()
             links.forget()
             covers.keep(emptySet())

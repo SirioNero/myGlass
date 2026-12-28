@@ -21,9 +21,10 @@ internal val INSIDE = setOf(Group.Listen, Group.Watch)
 
 /**
  * The rows of a [group], the best first. A source that is not there yet has none, and what it finds [later], once it is: nobody
- * waits for that. See [onceThere].
+ * waits for that. See [onceThere]. How many more it found that are not among its rows at all, [left] out by the most that it gives:
+ * of the events, those beyond the sixty (MOST_EVENTS), which the group says under the last of them.
  */
-class Section<out T>(val group: Group, val rows: List<T>, val later: (suspend () -> List<T>)? = null)
+class Section<out T>(val group: Group, val rows: List<T>, val left: Int = 0, val later: (suspend () -> List<T>)? = null)
 
 /**
  * What arrived goes under what is there already, in the order of the groups: nothing that somebody may be about to
@@ -44,14 +45,14 @@ private const val FEW_MESSAGES = 2
  * of which the first came [together].
  * What the phone has comes before what could be installed: under something that it has found itself, an app or a page or a
  * file, there is one app to download, and there are three only where nothing like that is: the rows that look inside the music
- * and video apps have found nothing. A group that came in late, under them, doesn't count: with fewer rows here it would move,
+ * and video apps, and the card of a new event, have found nothing. A group that came in late, under them, doesn't count: with fewer rows here it would move,
  * maybe under a finger. Of the web there is the browser of the phone, and the others are for who asks for them; of the apps of
  * videos, one. Of the events, which are [coming] first, what is [over] never mixes with them: it is under a row of its own, and
  * where nothing is to come the last of it is the card, alone over that row (Past.kt). Under the title of a day, which has no such
  * row, what is over is there only where nothing is to come.
  */
 fun List<Group>.few(of: Group, together: Int = size, coming: Int = 0, over: Boolean = false): Int = when (of) {
-    Group.Downloads -> if (takeWhile { it != of }.any { it < of && it !in INSIDE }) 1 else FEW
+    Group.Downloads -> if (takeWhile { it != of }.any { it < of && it !in INSIDE && it != Group.Plan }) 1 else FEW
     Group.Web, Group.Watch -> 1
     in MESSAGES -> if (first() != of || take(together).any { it != of }) FEW_MESSAGES else FEW
     Group.Events -> if (coming > 0) minOf(coming, FEW) else if (over) 1 else FEW
@@ -305,7 +306,7 @@ suspend fun <T> gather(
         val one = answer.await()
         val later = one?.later ?: return@launch
         // It still says that nobody has waited for it: see [Answers.waited].
-        add(ask { Section(one.group, later(), later) })
+        add(ask { Section(one.group, later(), later = later) })
     }
     for (answer in waited) coming[answer]?.join()
     all()

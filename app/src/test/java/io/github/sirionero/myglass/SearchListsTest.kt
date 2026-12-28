@@ -521,9 +521,12 @@ class SearchListsTest {
     fun `under what the phone has found there is one app to download, and three where there is nothing else`() {
         val web = listOf(Group.Downloads, Group.Web, Group.Stores)
         assertEquals("nothing else", 3, web.few(Group.Downloads))
-        for (one in Group.entries.filter { it < Group.Downloads } - INSIDE) assertEquals("under $one", 1, (listOf(one) + web).few(Group.Downloads))
+        for (one in Group.entries.filter { it < Group.Downloads } - INSIDE - Group.Plan) assertEquals("under $one", 1, (listOf(one) + web).few(Group.Downloads))
         assertEquals("the web is not of the phone", 3, listOf(Group.Web, Group.Downloads).few(Group.Downloads))
         for (one in INSIDE) assertEquals("nor are the rows inside the music and video apps", 3, (listOf(one) + web).few(Group.Downloads))
+        assertEquals("nor is the card of a new event, made of the words", 3, (listOf(Group.Plan) + web).few(Group.Downloads))
+        assertEquals("over all of them", 3, (listOf(Group.Plan) + INSIDE + web).few(Group.Downloads))
+        assertEquals("under what the phone found too", 1, (listOf(Group.Files, Group.Plan) + INSIDE + web).few(Group.Downloads))
         assertEquals("who came late is under them, and moves nothing", 3, (web + Group.People).few(Group.Downloads))
         // The others have as many whatever is there, but the apps of videos, which are one as the web.
         for (one in Group.entries - Group.Downloads - Group.Sms - Group.Notices - Group.Web - Group.Watch) for (over in listOf(emptyList(), listOf(Group.Apps))) assertEquals("$one", 3, (over + one).few(one))

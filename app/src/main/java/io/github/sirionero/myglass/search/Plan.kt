@@ -43,18 +43,40 @@ private val ALWAYS = (
 private val ARTICLES = setOf("il", "lo", "la", "i", "gli", "le", "l", "un", "uno", "una", "the", "a", "an")
 
 /**
+ * The first words of a title that is no event but an alarm or a timer to be set, as a voice says it: «metti la sveglia alle sette»,
+ * «svegliami alle 7», «imposta un timer per le 8», «set an alarm for 7am». They have no card: the rows of their own are for later.
+ */
+private val ALARMS = "sveglia sveglie svegliami svegliarmi svegliaci timer timers alarm alarms countdown".split(' ').toHashSet()
+
+/** What may be before those, with the articles: what sets an alarm or a timer. «comprare una sveglia» is something to do. */
+private val SETS = "metti mettimi imposta impostami punta puntami attiva avvia programma set start".split(' ').toHashSet()
+
+/**
  * Whether the event written in what is typed has its card: where it was understood by an hour or by a date with its month; by a day
- * alone, where the first word of its title is always an event; by how often alone («riunione ogni mese»), never.
+ * alone, where the first word of its title is always an event; by how often alone («riunione ogni mese»), never. An alarm or a timer
+ * has none.
  */
 val Written.shown: Boolean
-    get() = when (by) {
+    get() = !alarm && when (by) {
         Clue.Hour, Clue.Date -> true
         Clue.Weekday, Clue.FromToday, Clue.DayNumber -> wordsOf(title).split(' ').firstOrNull { it.isNotEmpty() && it !in ARTICLES } in ALWAYS
         Clue.Often -> false
     }
 
-/** The title as the card says it, and as the calendar receives it: with its capital. */
-fun Written.heading(): String = title.replaceFirstChar { it.titlecase() }
+/** Whether the title is an alarm or a timer to be set ([ALARMS]), and no event: «wake me up» too. */
+private val Written.alarm: Boolean
+    get() {
+        val words = wordsOf(title).split(' ').filter { it.isNotEmpty() }.dropWhile { it in ARTICLES || it in SETS }
+        val first = words.firstOrNull() ?: return false
+        return first in ALARMS || (first == "wake" && words.getOrNull(1).let { it == "me" || it == "us" || it == "up" })
+    }
+
+/**
+ * The title as the card says it, and as the calendar receives it: with its capital, where its first word is all small letters. One that
+ * has a capital of its own keeps it as it is: «iPhone da riparare», «eBay».
+ */
+fun Written.heading(): String =
+    if (title.takeWhile { !it.isWhitespace() }.any { it.isUpperCase() }) title else title.replaceFirstChar { it.titlecase() }
 
 /**
  * Whether it repeats. Then its card does not say that the calendar app opens it filled in, but, in ink, that the repetition is to be
