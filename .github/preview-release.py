@@ -21371,6 +21371,10 @@ def health(file="crash.txt"):
     if not first.startswith("pid"):
         raise Gone
     now, lines, why = first[3:].strip(), log.splitlines(), None
+    # Android writes the name of a process again while it starts, and in that moment pidof has none of that name (28 December 2026).
+    if pid and not now:
+        time.sleep(1)
+        now = running()
     for at, line in enumerate(lines):
         if f"Process: {APP}," in line or f">>> {APP} <<<" in line:
             why = "crash: " + " | ".join(re.sub(r"^.*?(AndroidRuntime|DEBUG) *: +", "", one).strip() for one in lines[at + 1:at + 4])
