@@ -80,6 +80,23 @@ Il disegno delle righe e della scelta è in `design-0.9.md`, coi bozzetti sul ra
   tocco dopo la riscriveva). myGlass tiene anche da sé, per un minuto e in memoria, la riga appena mandata a quell'elenco, e non la rimanda; e tornando da
   Plancia chiede di nuovo `hello`, se no l'interruttore appena acceso si vede dieci minuti dopo.
 
+## Le note su un server Baïkal, provate davvero
+
+28 dicembre, `ci/try-baikal-house` (corse 52244229748 e 52245421884): Home Assistant 2026.12.3, Baïkal 0.10.1 e la porta di Plancia, tutti e tre veri. Una nota
+si scrive e si toglie una volta sola, con ogni testo provato: 0,1 s in un elenco piccolo, anche accanto a 3.000 impegni; 1 s in un elenco di 1.500 voci, perché Home
+Assistant lo rilegge tutto ogni volta. Meglio quindi un calendario nuovo per le note. Con un Baïkal lento la porta diceva «Forse scritta» quando la nota c'era già: ora la
+aspetta per tutto il tempo del comando (`claude/myglass-note`, 915fc04). Con Baïkal spento «Forse scritta» resta, perché Home Assistant dà lo stesso errore nei due casi.
+
+I passi, da dare all'utente insieme alla Plancia nuova:
+
+1. Baïkal (le sue pagine sono in inglese), `http://<indirizzo>/admin/`: «Users and resources» → sulla riga del proprio utente «Calendars» → «+ Add calendar» → in «Calendar
+   token ID» `note`, in «Display name» «Note» → spuntare «Todos» → «Save changes».
+2. Home Assistant: «Impostazioni» → «Dispositivi e servizi» → «Aggiungi integrazione» → «CalDAV». «URL»: `http://<indirizzo>/dav.php/`, con `/dav.php/` in fondo (senza dice
+   «Impossibile connettersi»); utente e password sono quelli dell'utente di Baïkal, non di admin; «Verifica il certificato SSL» si toglie solo se il certificato è fatto in casa.
+3. In «Liste di attività» compare «Note». In Plancia si accende «myGlass può scrivere nei tuoi elenchi», e in myGlass, pagina «Ricerca», «Scrivi le note in» → «Note».
+
+Non provato: il telefono (la porta girava senza l'app), quanto ci mette DAVx⁵ a portare una nota sul telefono, un Baïkal su una macchina piccola.
+
 ## Le parole di Plancia (da mettere coi ritocchi della sua porta)
 
 Il direttore artistico ha guardato l'interruttore «myGlass può scrivere nei tuoi elenchi» (`claude/myglass-note` in Plancia): sta bene dov'è, uguale agli altri quattro. Le frasi
