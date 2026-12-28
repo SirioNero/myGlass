@@ -12527,7 +12527,7 @@ NOTE_LIST = {"list": "todo.note", "title": "Note", "name": "Note", "longest": 30
 
 def jot_row(text=JOT, line="Elenco di casa, con Friend", to="Note"):
     """The row that writes these words in that place, as who has the screen read hears it: where they go, and what is under it."""
-    return f"Scrivi “{text}” in {to}. {line}"
+    return f"Scrivi “{text}” in\u00a0{to}. {line}"
 
 
 def undo_of(text):
@@ -13203,7 +13203,7 @@ BAD_WINDS = {"player-wrong": "scirocco", "player-silent": "tramontana", "player-
 def send_to(typed):
     """The row of the friend under the results, that looks for these words inside it, by what it says; and what a touch on it is
     for, which is the same: each music app that is on has a row of its own, under «Da ascoltare»."""
-    row = f"Cerca “{typed}” in {PLAYER_NAME}"
+    row = f"Cerca “{typed}” in\u00a0{PLAYER_NAME}"
     return row, row
 
 
@@ -13879,7 +13879,7 @@ BROWSER_ROLE = "android.app.role.BROWSER"
 
 def car_row(name, typed=WIND):
     """The row of a service of myCar, or of the app that is it, for these words: as the row of a music app."""
-    return f"Cerca “{typed}” in {name}"
+    return f"Cerca “{typed}” in\u00a0{name}"
 
 
 def car_all(name):
@@ -20295,6 +20295,14 @@ def from_recent(typed, field=FIELD, clear=CLEAR, more="Mostra altri"):
         raise Unseen(f"a touch on the recent search {typed} did not write it in the field. On the screen: {words()}")
 
 
+def field_of(typed, clear=CLEAR):
+    """The box of the field with these words, or of its X: the screen is read again while it can't be, as when the keyboard has just
+    gone and the caret blinks."""
+    if not on_screen(lambda: find(typed) or find(clear), 12):
+        raise Unseen(f"neither {typed} nor {clear} is on the screen. On the screen: {words()}")
+    return find(typed) or find(clear)
+
+
 def keyboard_up(typed):
     """The keyboard brought by a touch on these words in the field, as for who has typed them: a touch on their recent search leaves
     it down (from_recent). The cursor goes to their end, as after the last letter."""
@@ -20354,7 +20362,7 @@ def together_order():
     opens. A touch on the row of the friend asks the friend alone, and its songs come under it; one on the note writes it once, asks
     no music app and opens nothing."""
     opens_empty("With two music apps, the notes and the calendar on")
-    rows = [f"Cerca “{TOGETHER}” in {PLAYER_NAME}", f"Cerca “{TOGETHER}” in {STRANGER_NAME}"]
+    rows = [f"Cerca “{TOGETHER}” in\u00a0{PLAYER_NAME}", f"Cerca “{TOGETHER}” in\u00a0{STRANGER_NAME}"]
     note, written = jot_row(TOGETHER), f"Scritta in Note. {TOGETHER}"
     from_recent(TOGETHER)
     keyboard_up(TOGETHER)
@@ -20368,7 +20376,7 @@ def together_order():
                     f"asked {players_asked()} times and before {asked}, lines written and taken back {notes_asked()} and before {noted}")
     if not until(lambda: not writing(), 10):
         raise Wrong("Go on the keyboard, with a row that Go does not open first, left the keyboard there")
-    begin_to_scroll(find(TOGETHER) or find(CLEAR))
+    begin_to_scroll(field_of(TOGETHER))
     if not wait(note, within=20):
         raise Wrong(f"{TOGETHER} has no row of the note, as {note!r}. On the screen: {words()}")
     order, design = groups_down(), group_order()
@@ -20379,7 +20387,7 @@ def together_order():
     # From the top again: the same words, from the recent search.
     go(on(CLEAR), FIELD)
     from_recent(TOGETHER)
-    begin_to_scroll(find(TOGETHER) or find(CLEAR))
+    begin_to_scroll(field_of(TOGETHER))
     if not wait(*rows, within=15):
         raise Wrong(f"the same words again have not the rows of the two music apps. On the screen: {words()}")
     ask_friend(TOGETHER, SONGS[0])
@@ -20408,8 +20416,8 @@ def together_kept():
     again (Left, Opened)."""
     opens_empty("With two music apps, the notes and the calendar on")
     from_recent(TOGETHER_FOUND)
-    begin_to_scroll(find(TOGETHER_FOUND) or find(CLEAR))
-    over, opened, row = past_row(4), past_row(4, open=True), f"Cerca “{TOGETHER_FOUND}” in {STRANGER_NAME}"
+    begin_to_scroll(field_of(TOGETHER_FOUND))
+    over, opened, row = past_row(4), past_row(4, open=True), f"Cerca “{TOGETHER_FOUND}” in\u00a0{STRANGER_NAME}"
     if not wait(over, within=20):
         raise Wrong(f"«{TOGETHER_FOUND}» has not the row of the four events over. On the screen: {words()}")
     time.sleep(1)
@@ -20436,7 +20444,7 @@ def together_kept():
     go(on("Cerca"), CLEAR, fault=Wrong)
     if not find(TOGETHER_FOUND):
         raise Wrong(f"the search closed with Back did not come back with its words. On the screen: {words()}")
-    begin_to_scroll(find(TOGETHER_FOUND))
+    begin_to_scroll(field_of(TOGETHER_FOUND))
     for _ in range(4):
         if find(MORE_SONGS[0]):
             break
@@ -20477,7 +20485,7 @@ def together_themes(looks):
                     keyboard_up(typed)
                     # As long as the caret blinks the screen can't be read.
                     as_it_comes(f"together-{name}-typed", 4)
-                begin_to_scroll(find(typed) or find(CLEAR))
+                begin_to_scroll(field_of(typed))
                 if not wait(wanted, within=20):
                     missing.append(f"{name}: {typed} has no {wanted}")
                 pictures_down(f"together-{name}-{kind}", 3 if letters == 1 else 6)
@@ -20535,7 +20543,7 @@ def together_new_high():
     as_it_comes("together-new-high", 1)
     seen, events = plan_said(), find(IN_EVENTS)
     if not seen:
-        begin_to_scroll(find(CLEAR))
+        begin_to_scroll(field_of(typed))
         if not on_screen(plan_said, 10):
             raise Unseen(f"«cena sabato» has no card of a new event, also without the keyboard. On the screen: {words()}")
         as_it_comes("together-new-high-down", 1)
@@ -20569,7 +20577,7 @@ def together_new():
             for kind in (one for one in kinds if one != "english"):
                 typed = NEW_TOGETHER[kind]
                 from_recent(typed)
-                begin_to_scroll(find(typed) or find(CLEAR))
+                begin_to_scroll(field_of(typed))
                 if not on_screen(lambda: find(PLAN) and (kind != "both" or find(IN_EVENTS)), 20):
                     missing.append(f"{name}: {typed} has not {'the event and ' if kind == 'both' else ''}the card of a new event")
                 pictures_down(f"together-new-{name}-{kind}", 2 if letters == 1 else 4)
@@ -20587,7 +20595,7 @@ def together_new():
             search_door(touch_it=lambda: touch("swipe", *centre(pill) * 2, 60), field=FIELD_EN, clear=CLEAR_EN)
             typed = NEW_TOGETHER["english"]
             from_recent(typed, FIELD_EN, CLEAR_EN, MORE_EN)
-            begin_to_scroll(find(typed) or find(CLEAR_EN))
+            begin_to_scroll(field_of(typed, CLEAR_EN))
             if not on_screen(lambda: find("New event"), 20):
                 missing.append(f"{name}: in English {typed} has no card of a new event")
             pictures_down(f"together-new-{name}-english", 2)

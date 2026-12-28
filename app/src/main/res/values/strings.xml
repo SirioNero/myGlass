@@ -157,11 +157,11 @@
     <string name="find_web_no_way">The phone can’t reach the internet: check airplane mode, Wi-Fi and mobile data; on GrapheneOS, also myGlass’s Network permission.</string>
     <string name="find_web_again">Try again</string>
     <string name="find_web_fill">Put in the field</string>
-    <string name="find_in_store">Search “%1$s” in %2$s</string>
+    <string name="find_in_store">Search “%1$s” in\u00A0%2$s</string>
     <string name="find_in_store_detail">Opens its search</string>
     <string name="find_in_store_empty">Its search opens empty: the words are copied, to paste there</string>
     <!-- The row that writes what is typed where notes go: a list of the house, or an app of notes. -->
-    <string name="jot_write_in">Write “%1$s” in %2$s</string>
+    <string name="jot_write_in">Write “%1$s” in\u00A0%2$s</string>
     <string name="jot_write">Write</string>
     <string name="jot_home_list">A list at home, through %1$s</string>
     <string name="jot_opens_app">Opens %1$s with the text</string>
@@ -189,7 +189,7 @@
     <string name="find_jot_offer_where">First choose where notes go</string>
     <string name="find_listen">To listen to</string>
     <string name="find_watch">To watch</string>
-    <string name="find_listen_in">Search “%1$s” in %2$s</string>
+    <string name="find_listen_in">Search “%1$s” in\u00A0%2$s</string>
     <string name="find_listen_asks">Ask %1$s, which gets the words</string>
     <string name="find_player_opens">Opens on its results</string>
     <string name="find_player_answers">Songs show up here</string>

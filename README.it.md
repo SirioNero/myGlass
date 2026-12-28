@@ -156,11 +156,11 @@ myGlass usa la rete per una cosa sola: quando tocchi “Mostra risultati dal web
 Wikipedia e mostra i suoi primi risultati. *Cerca sul web* passa le parole al browser, che cerca col suo motore di
 ricerca o con quello che scrivi nelle impostazioni della ricerca: myGlass non ne ha uno suo. Allo stesso modo un tocco
 su *Cerca “…” in* un'app di musica, di video o un negozio di app passa le parole a quell'app, che può mandarle ai
-suoi servizi; a un negozio che non le prende le lascia copiate, da incollare lì. Con Plancia, i comandi per la casa e
-le note che scrivi nei suoi elenchi vanno a Plancia, che li manda al tuo Home
-Assistant; il resto di quello che scrivi resta qui. Un impegno nuovo passa all'app calendario, e una nota all'app di
-note, quando tocchi la loro riga. La freccia di una persona o di un impegno passa quel luogo all'app delle mappe.
-Nient'altro esce dal telefono.
+suoi servizi; a un negozio che non le prende le lascia copiate, da incollare lì. Con myCar, un tocco su *Cerca “…” in*
+un suo servizio passa le parole a myCar, che le cerca nella pagina web di quel servizio. Con Plancia, i comandi per la
+casa e le note che scrivi nei suoi elenchi vanno a Plancia, che li manda al tuo Home Assistant; il resto di quello che
+scrivi resta qui. Un impegno nuovo passa all'app calendario, e una nota all'app di note, quando tocchi la loro riga. La
+freccia di una persona o di un impegno passa quel luogo all'app delle mappe. Nient'altro esce dal telefono.
 
 Cinque permessi restano spenti finché non accendi tu quello che li vuole:
 

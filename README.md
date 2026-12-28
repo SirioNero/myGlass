@@ -157,11 +157,11 @@ myGlass uses the network for one thing only: when you tap “Show results from t
 Wikipedia and shows its first results. *Search on the web* hands the words to your browser, which looks with its own
 search engine or with the one you write in the search settings: myGlass has none of its own. In the same way a tap on
 *Search “…” in* a music or video app, or an app store, hands the words to that app, which may send them to its
-services; for a store that doesn't take them, they are copied, to paste there. With Plancia, a command for your house,
-or a note that you write in one of its lists, goes to Plancia, which sends it to your Home
-Assistant; the rest of what you type stays here. A new event goes to your calendar app, and a note to your notes app,
-when you tap its row. The arrow of a person or of an event hands that place to your maps app. Nothing else leaves the
-phone.
+services; for a store that doesn't take them, they are copied, to paste there. With myCar, a tap on *Search “…” in* one
+of its services hands the words to myCar, which looks for them on the web page of that service. With Plancia, a command
+for your house, or a note that you write in one of its lists, goes to Plancia, which sends it to your Home Assistant;
+the rest of what you type stays here. A new event goes to your calendar app, and a note to your notes app, when you tap
+its row. The arrow of a person or of an event hands that place to your maps app. Nothing else leaves the phone.
 
 Five permissions stay off until you turn on what needs them:
 
