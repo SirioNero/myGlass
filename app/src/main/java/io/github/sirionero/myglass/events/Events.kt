@@ -294,6 +294,27 @@ fun Words.day(word: DayWord): String = when (word) {
     is DayWord.Date -> DateTimeFormatter.ofPattern(if (word.year) "d MMMM y" else "d MMMM", locale).format(word.day)
 }
 
+/**
+ * The day of a new event, where it begins a sentence: as that of an event found ([dayWord]), always with the name of the day, after
+ * «Oggi» and «Domani» and before a date. «Martedì 29», «Domani, lunedì 28», «Martedì 12 gennaio», «Venerdì 3 dicembre 2027».
+ */
+fun Words.planned(date: LocalDate, today: LocalDate): String = first(plannedPieces(date, today).joinToString(", "))
+
+/** The same in the middle of a sentence, in the pieces that a line may break between: «domani», «lunedì 28»; «sabato 16 gennaio». */
+fun Words.plannedPieces(date: LocalDate, today: LocalDate): List<String> = when (val word = dayWord(date, today)) {
+    is DayWord.Weekday -> listOf(day(word))
+    is DayWord.Date -> listOf("${date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)} ${day(word)}")
+    else -> listOf(day(word), day(DayWord.Weekday(date)))
+}
+
+/** The day of a new event, whole, as it is read aloud: «domani, venerdì 1 gennaio», «martedì 29 dicembre», «Tuesday 29 December». */
+fun Words.plannedAloud(date: LocalDate, today: LocalDate): String {
+    val word = dayWord(date, today)
+    val far = date.isAfter(today.plusMonths(6)) || date.isBefore(today.minusMonths(6))
+    val whole = DateTimeFormatter.ofPattern(if (far) "EEEE d MMMM y" else "EEEE d MMMM", locale).format(date)
+    return if (word == DayWord.Today || word == DayWord.Tomorrow || word == DayWord.Yesterday) "${day(word)}, $whole" else whole
+}
+
 /** The day as the title of what is on it: «Domani · giovedì 24 dicembre», «Lunedì 28 dicembre». */
 fun Words.dayTitle(day: LocalDate, today: LocalDate): String {
     val word = dayWord(day, today)

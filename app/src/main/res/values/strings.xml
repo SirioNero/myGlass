@@ -106,6 +106,9 @@
     <string name="find_notices">Among the notifications</string>
     <string name="find_files">Files</string>
     <string name="find_downloads">To download</string>
+    <string name="find_plan_at">at %1$s</string>
+    <string name="find_plan_every">every %1$s</string>
+    <string name="find_plan_and">%1$s and %2$s</string>
     <string name="find_web">On the web</string>
     <string name="find_stores">In the stores</string>
     <string name="find_most">Most used</string>
