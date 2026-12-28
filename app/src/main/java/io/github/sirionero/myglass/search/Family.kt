@@ -46,6 +46,7 @@ internal class Family private constructor(private val context: Context) {
     private val seen = MutableStateFlow(Seen())
     private var looking: Job? = null
     private var again = false
+    private var knock = false
 
     /** One for each authority, as long as this process lives: what was asked of it is still on its thread. */
     private val doors = HashMap<Pair<Signed, String>, KinDoor>()
@@ -80,8 +81,12 @@ internal class Family private constructor(private val context: Context) {
     /** After the yes, Plancia wants its own page, where the person lets myGlass in: it opens once the card has gone. */
     private var page = false
 
-    /** Looks again at who is there: Android, and the door of myCar, which answers at once. */
-    fun look() {
+    /**
+     * Looks again at who is there: Android, and the door of myCar, which answers at once but wakes myCar where it sleeps. So the
+     * Home knocks there only while the card may still come for it ([always] false); the page, and a yes, always.
+     */
+    fun look(always: Boolean = true) {
+        if (always) knock = true
         if (looking?.isActive == true) {
             again = true
             return
@@ -89,9 +94,11 @@ internal class Family private constructor(private val context: Context) {
         looking = scope.launch {
             do {
                 again = false
+                val knocks = knock || Kin.Car.app !in asked.known().apps
+                knock = false
                 // Not the house that the search keeps: that would knock at its door, and here nobody is asked anything.
                 search.players.look()
-                seen.value = withContext(Dispatchers.IO) { runCatching { find() }.onFailure { Log.w("myGlass", "The family can't be looked at: ${it.javaClass.simpleName}") }.getOrNull() } ?: Seen()
+                seen.value = withContext(Dispatchers.IO) { runCatching { find(knocks) }.onFailure { Log.w("myGlass", "The family can't be looked at: ${it.javaClass.simpleName}") }.getOrNull() } ?: Seen()
             } while (again)
         }
     }
@@ -156,7 +163,8 @@ internal class Family private constructor(private val context: Context) {
         added = done
     }
 
-    private suspend fun find(): Seen {
+    /** Who is there, as Android says; and what the door of myCar says, if it [knocks] there, or else what it said last. */
+    private suspend fun find(knocks: Boolean): Seen {
         val packages = context.packageManager
         val own = packages.getPackageInfo(context.packageName, PackageManager.PackageInfoFlags.of(PackageManager.GET_SIGNING_CERTIFICATES.toLong()))
             .signingInfo?.signingCertificateHistory?.lastOrNull()?.let { MessageDigest.getInstance("SHA-256").digest(it.toByteArray()).toHexString() }
@@ -173,7 +181,7 @@ internal class Family private constructor(private val context: Context) {
         fun label(app: String, or: String) = told(packages.getApplicationInfo(app, PackageManager.ApplicationInfoFlags.of(0)).loadLabel(packages), KIN_NAME) ?: or
         val car = trusted(Kin.Car.app)?.let { signed ->
             val door = KinDoor.of(context, signed.app)?.let { authority -> synchronized(doors) { doors.getOrPut(signed to authority) { KinDoor(context, signed, authority) } } }
-            Car(label(signed.app, "myCar"), door, door?.hello())
+            Car(label(signed.app, "myCar"), door, if (knocks) door?.hello() else seen.value.car?.takeIf { it.door === door }?.hello)
         }
         // Of Plancia only whether it has the door of a source, as Android says: it is not asked.
         val house = trusted(Kin.House.app)?.let { signed ->

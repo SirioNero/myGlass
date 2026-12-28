@@ -253,13 +253,13 @@ private fun FamilyWatch(family: Family, state: HomeState, apps: List<AppEntry>, 
     var back by remember { mutableStateOf(true) }
     LifecycleStartEffect(family) {
         back = true
-        family.look()
+        family.look(always = false)
         onStopOrDispose { }
     }
     // An app that comes while the Home is in front is a moment too: as when the Home comes back after the app that installed it.
     LaunchedEffect(apps) {
         back = true
-        family.look()
+        family.look(always = false)
     }
     val window = LocalWindowInfo.current
     var resumed by remember { mutableStateOf(false) }
