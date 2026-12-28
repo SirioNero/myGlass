@@ -398,6 +398,9 @@
     sul telefono è la riga di quell'app, col suo nome e la sua icona: accesa com'era, spenta senza il tasto tondo (che
     manderebbe le parole all'app), o un'app qualunque del telefono; senza app è una riga sua col nome del servizio, l'icona della
     porta o l'iniziale, e la chiave `mycar <id>` (`PlayerApp.key`), firmata come myCar, che è quindi l'app delle ultime ricerche.
+    In ogni gruppo vengono prima quelli che portano qui quello che trovano, poi gli altri, ognuno per nome: conta quello che sanno
+    fare (`answers` del servizio, se no `browses` dell'app), non se hanno appena detto di no, così in una ricerca aperta niente si
+    sposta. Per nome soltanto, dei video si vedeva RaiPlay, che si apre sui risultati, e YouTube stava dietro «Mostra altri».
     Sotto: «Le canzoni arrivano qui, con myCar» («I video…»; `answers` 1, `Manner.Answers`) o «Si apre sui risultati» (0: un
     tocco chiede e apre la `page` che la porta dà subito). Le regole del tocco sono quelle di sempre (`sendable`, `Knock`, mai Vai),
     una domanda alla volta: altre parole, un'altra riga o la ricerca che se ne va la fermano (`stop`, mandato solo se ce n'è una

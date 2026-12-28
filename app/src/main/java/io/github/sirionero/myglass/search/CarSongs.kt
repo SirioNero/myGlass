@@ -69,7 +69,10 @@ internal data class CarRows(val services: List<CarService> = emptyList(), val si
  * apps, where it is not on (then without the button that plays at once, which sends the words to the app), or of the other apps of
  * the phone ([label], by package; null for one that is not there). One without is a row of its own, by the name of the service, as
  * myCar is the app that answers ([car]). Two services with the same app: the first has it. The apps that are lit and that no service
- * answers for are as they were; the music first, then the videos, each by name.
+ * answers for are as they were. The music first, then the videos; in each first who brings here what it finds, by what it can do (a
+ * service that answers, an app that may be asked) and not by whether it has just said no: in a search that is open nothing moves.
+ * Then each by name. Of the videos one row is there before «Mostra altri», and by name alone it was RaiPlay, which opens on its
+ * results, with YouTube behind it.
  */
 internal fun carRows(lit: List<PlayerApp>, all: List<PlayerApp>, services: List<CarService>, car: Signed, label: (app: String) -> String?): List<PlayerApp> {
     val taken = HashSet<String>()
@@ -84,7 +87,7 @@ internal fun carRows(lit: List<PlayerApp>, all: List<PlayerApp>, services: List<
             else -> PlayerApp(car, null, service.name, null, medium = medium, car = service)
         }.also { if (it.car?.app == it.app) taken += it.app }
     }
-    return (lit.filter { it.app !in taken } + answered).sortedWith(compareBy({ it.medium }, { it.label.lowercase() }))
+    return (lit.filter { it.app !in taken } + answered).sortedWith(compareBy({ it.medium }, { if (it.car?.answers ?: it.browses) 0 else 1 }, { it.label.lowercase() }))
 }
 
 /** Why a service of myCar did not look, as its door says it. */

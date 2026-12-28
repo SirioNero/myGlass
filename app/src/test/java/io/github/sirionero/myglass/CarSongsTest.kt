@@ -13,6 +13,7 @@ import io.github.sirionero.myglass.search.CarSays
 import io.github.sirionero.myglass.search.CarService
 import io.github.sirionero.myglass.search.CarState
 import io.github.sirionero.myglass.search.CarTrouble
+import io.github.sirionero.myglass.search.Found
 import io.github.sirionero.myglass.search.Group
 import io.github.sirionero.myglass.search.Heard
 import io.github.sirionero.myglass.search.KeptService
@@ -34,8 +35,10 @@ import io.github.sirionero.myglass.search.carService
 import io.github.sirionero.myglass.search.carTrack
 import io.github.sirionero.myglass.search.carTrouble
 import io.github.sirionero.myglass.search.doorPage
+import io.github.sirionero.myglass.search.few
 import io.github.sirionero.myglass.search.hellosAgain
 import io.github.sirionero.myglass.search.helloDue
+import io.github.sirionero.myglass.search.inRow
 import io.github.sirionero.myglass.search.insideRows
 import io.github.sirionero.myglass.search.keptOf
 import io.github.sirionero.myglass.search.manner
@@ -231,7 +234,7 @@ class CarSongsTest {
         val labels = mapOf("deezer.android.app" to "Deezer Music")
         // Spotify and Xonos are on, VLC is a music app that is not.
         val rows = carRows(listOf(spotifyApp, xonos), listOf(spotifyApp, xonos, vlc), listOf(spotify, deezer, sound, tube), car) { labels[it] }
-        assertEquals(listOf("Deezer Music", "SoundCloud", "Spotify", "Xonos", "YouTube"), rows.map { it.label })
+        assertEquals(listOf("SoundCloud", "Spotify", "Xonos", "Deezer Music", "YouTube"), rows.map { it.label })
         val byLabel = rows.associateBy { it.label }
         // The row of the app, as it is, with the service: its button that plays at once stays, and its key is its package.
         assertEquals(spotifyApp.copy(car = spotify), byLabel.getValue("Spotify"))
@@ -254,6 +257,43 @@ class CarSongsTest {
         assertEquals(listOf(Group.Listen, Group.Watch), insideRows("maestrale", rows).map { it.group })
         assertEquals(listOf("YouTube"), insideRows("maestrale", rows).last().rows.map { (it as io.github.sirionero.myglass.search.Found.Listen).app.label })
         assertEquals(rows.size, rows.map { it.key }.distinct().size)
+    }
+
+    @Test
+    fun `who brings here what it finds comes first, by what it can do and not by what it just said, then each by name`() {
+        // The services of myCar as it has them, with Xonos on for the search: none of their apps is on the phone.
+        val xonos = app("it.xonos.ma", "Xonos")
+        val services = listOf(
+            CarService("spotify", "Spotify", false, null, answers = true, app = "com.spotify.music"),
+            CarService("youtube-music", "YouTube Music", false, null, answers = true, app = "com.google.android.apps.youtube.music"),
+            CarService("apple-music", "Apple Music", false, null),
+            CarService("amazon-music", "Amazon Music", false, null, app = "com.amazon.mp3"),
+            CarService("deezer", "Deezer", false, null, app = "deezer.android.app"),
+            CarService("tidal", "TIDAL", false, null, app = "com.aspiro.tidal"),
+            CarService("soundcloud", "SoundCloud", false, null, answers = true, app = "com.soundcloud.android"),
+            CarService("qobuz", "Qobuz", false, null, app = "com.qobuz.music"),
+            CarService("cinema:raiplay.it", "RaiPlay", true, null),
+            CarService("cinema:twitch.tv", "Twitch", true, null),
+            CarService("cinema:youtube.com", "YouTube", true, null, answers = true, app = "com.google.android.youtube"),
+        )
+        fun labels(rows: List<PlayerApp>) = insideRows("bohemian rhapsody", rows).map { section -> section.group to section.rows.map { (it as Found.Listen).app.label } }
+        val rows = carRows(listOf(xonos), listOf(xonos), services, car) { null }
+        val (listen, watch) = labels(rows)
+        assertEquals(Group.Listen to listOf("SoundCloud", "Spotify", "Xonos", "YouTube Music", "Amazon Music", "Apple Music", "Deezer", "Qobuz", "TIDAL"), listen)
+        assertEquals(Group.Watch to listOf("YouTube", "RaiPlay", "Twitch"), watch)
+        // Of the songs three rows are there before «Mostra altri», and Spotify is among them; of the videos one, and it is YouTube.
+        assertTrue(listen.second.indexOf("Spotify") < listOf(Group.Listen, Group.Watch).few(Group.Listen))
+        assertEquals(1, listOf(Group.Listen, Group.Watch).few(Group.Watch))
+        // Xonos, which has said no to these words, stays where it was: what it can do counts, not what it said.
+        assertEquals(labels(rows), labels(carRows(listOf(xonos).inRow(setOf(xonos.app), setOf(xonos.app)), listOf(xonos), services, car) { null }))
+        // An app that opens on its own results is with those that open; with a service that answers for it, with those that answer.
+        val spotifyApp = app("com.spotify.music", "Spotify", results = OwnResults("spotify:search:%s", "com.spotify.music.Main"))
+        val deezerApp = app("deezer.android.app", "Deezer")
+        val apps = listOf(deezerApp, spotifyApp)
+        assertEquals(listOf("Deezer", "Spotify"), carRows(apps, apps, emptyList(), car) { null }.map { it.label })
+        val both = carRows(apps, apps, services.filter { it.id == "spotify" || it.id == "deezer" }, car) { null }
+        assertEquals(listOf("Spotify", "Deezer"), both.map { it.label })
+        assertEquals(listOf(Manner.Answers, Manner.Opens), both.map { it.manner(emptySet()) })
     }
 
     @Test
