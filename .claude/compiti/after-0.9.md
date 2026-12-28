@@ -97,3 +97,8 @@ Ogni punto viene da chi ha riletto, guardato o provato la 0.9.0; chi lo prende g
 61. Nelle prove: `car-rows` aspetta 36 s e ne basterebbero meno; la striscia dell'Agenda 2×1 con un impegno di un altro giorno resta vuota, e i mesi corti di un periodo di più giorni non li ha visti nessuno schermo.
 62. In inglese la stessa cosa è detta «outside backups» e «out of backups»: una sola.
 63. «Mostra altri 57» potrebbe dire che ce ne sono anche oltre quelli letti, ora che sotto c'è «Altri 500 nel calendario».
+64. Con due parole che non scrivono un impegno la nota sta fra «Mostra altri» del web e «Mostra risultati dal web»: guardare sul
+    telefono se la seconda sembra staccata dal suo gruppo; in `withJot` (`search/Listen.kt`) può andare prima della nota.
+65. Solo commenti: in `over` (`search/Results.kt`) dire perché «Mostra risultati dal web», che non ha titolo come la nota, resta a
+    8 dp (è del web, sotto il suo «Mostra altri»); in `Listen.kt` una riga del KDoc di `withJot` è troppo lunga.
+66. In inglese «Answers through myCar; / on, you can also play at once» non l'ha fotografata nessuna prova.
