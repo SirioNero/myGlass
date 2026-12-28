@@ -9673,6 +9673,235 @@ def agenda_taken_back():
     return f"the widget says: {AGENDA_REFUSED}"
 
 
+# A phone with no calendar that anybody sees, as one with Fossify Calendar and no account: that app keeps its events to itself
+# until it is told to sync with one of Android's (impegni.md). myGlass reads nothing there, which is not that nothing is planned:
+# it says that there is no calendar to read, and why, in one explanation that names the calendar app of the phone, the one of the
+# emulators. Then a calendar comes, and what is said is true by itself.
+NONE_SAID = "Nessun calendario. Tocca per sapere\u00a0perché"
+NONE_TITLE, NONE_WHY, WHY = "Nessun calendario da\u00a0leggere", "Tocca per sapere\u00a0perché", "Perché?"
+NONE_DETAIL = f"Android non ha calendari: li crea un account o un’app. Se {CALENDAR[0]} tiene gli impegni per sé, accendi la sua sincronizzazione."
+NONE_OPEN, NOTHING_PLANNED = f"Apri {CALENDAR[0]}", "Niente in programma"
+NOTHING_SAID = f"{NOTHING_PLANNED} nei prossimi sette giorni"
+# Where the pictures are taken besides the dark theme: as those of the events, over a dark photo, and there with letters twice as large.
+NONE_THEMES = (("light-on-a-dark-photo", "light", "night.png", 1.0), ("letters-200", "light", "night.png", 2.0))
+
+
+def calendars_seen():
+    """The calendars of the phone that anybody sees, by their numbers."""
+    return re.findall(r"_id=(\d+), visible=1\b", adb("shell", f"content query --uri {CALENDARS} --projection _id:visible"))
+
+
+def calendar_seen(calendar, shown):
+    """The calendar of this number is [shown], or hidden, as a calendar app does it when somebody picks the calendars to see."""
+    adb("shell", f"content update --uri {CALENDARS}/{calendar} --bind visible:i:{1 if shown else 0}")
+
+
+def no_calendar():
+    """No calendar that anybody sees, as on a phone with no account; myGlass may read the calendar, the search looks there, and the
+    widget of the events is at the top of the first page, where the Home button leads: all by the short way."""
+    for calendar in calendars_seen():
+        calendar_seen(calendar, False)
+    if calendars_seen():
+        raise Unseen(f"the emulator has calendars that it does not hide: {adb('shell', f'content query --uri {CALENDARS} --projection _id:visible')[:300]}")
+    adb("shell", f"pm grant {APP} android.permission.READ_CALENDAR")
+    looks_in(groups={"Events": True})
+    saved = settings()
+    tiles = [tile for tile in saved["home"]["tiles"] if tile.get("app") and not tile.get("page") and tile.get("row", 0) > 1]
+    saved["home"]["tiles"] = [{"id": "agenda", "widget": json.loads((WIDGETS / "11-agenda.json").read_text()), "col": 0, "row": 0, "w": 4, "h": 2}, *tiles]
+    start_with(saved)
+    home(fault=Wrong)
+
+
+def none_said(after, within=25):
+    """The widget of the events says, for who has the screen read, today and that there is no calendar: what, and where it is."""
+    return agenda_says(lambda said: said == f"{agenda_today()} {NONE_SAID}", after, within)
+
+
+def none_explained(touch_it, where):
+    """[touch_it] brings the explanation of a phone with no calendar: its title, what it says, with the name of the calendar app of
+    the emulator, which may keep the events to itself, and its two answers."""
+    go(touch_it, NONE_DETAIL, fault=Wrong)
+    if not wait(NONE_TITLE, NOT_NOW, NONE_OPEN, within=10):
+        raise Wrong(f"{where} the explanation of a phone with no calendar does not have {NONE_TITLE}, {NOT_NOW} and {NONE_OPEN}. On the screen: {words()}")
+
+
+def none_closed(where):
+    """Non ora closes the explanation, and leaves what was under it."""
+    tap(NOT_NOW)
+    if not on_screen(lambda: not find(NONE_DETAIL), 15):
+        raise Wrong(f"{where} {NOT_NOW} did not close the explanation. On the screen: {words()}")
+
+
+def calendars_counted():
+    """What myGlass has said in the log each time that it counted the calendars, since it is on the phone."""
+    return [found[1] for line in our_log() if (found := re.search(r" myGlass *: (Calendars that can be read.*)", line))]
+
+
+def events_none_widget():
+    """With no calendar the widget of the events says so where it would say that nothing is planned, and never that; a touch on it
+    tells why, in the explanation that names the calendar app of the phone, and Non ora leaves the Home as it was. The calendars were
+    counted, and the log says only how many."""
+    home(fault=Wrong)
+    said_, box = none_said("with no calendar on the phone,")
+    picture("events-none-said")
+    none_explained(lambda: touch("swipe", *centre(box) * 2, 60), "from the widget")
+    picture("events-none-why")
+    none_closed("on the Home")
+    times = calendars_counted()
+    if not times or set(times) != {"Calendars that can be read: 0"}:
+        raise Wrong(f"with no calendar myGlass is to count them, and to say only how many: it said {times[-3:]}")
+    return f"the widget says {said_!r}, and a touch on it {NONE_DETAIL!r}; in the log {times[-1]!r}, {len(times)} times"
+
+
+def events_none_search():
+    """With no calendar «domani» says so under its day, and «impegni» under Impegni, in one row; never that nothing is planned. A touch
+    on it tells why over the results, and Back leaves them as they were. A word of an event finds no event."""
+    look_for("domani", NONE_TITLE, NONE_WHY, within=30)
+    day = said_as(r"Domani\s· \w+\s\d+\s\w+")
+    if not day or find(NOTHING_PLANNED):
+        raise Wrong(f"with no calendar «domani» is to say {NONE_TITLE} under its day, and not {NOTHING_PLANNED}. On the screen: {words()}")
+    picture("events-none-tomorrow")
+    look_for("impegni", IN_EVENTS, NONE_TITLE, NONE_WHY, within=30)
+    if find(NOTHING_PLANNED):
+        raise Wrong(f"with no calendar «impegni» says {NOTHING_PLANNED}. On the screen: {words()}")
+    picture("events-none-coming")
+    none_explained(lambda: tap(NONE_TITLE), "from the results")
+    picture("events-none-search-why")
+    back()
+    if not on_screen(lambda: not find(NONE_DETAIL) and find(NONE_TITLE) and find("impegni"), 15):
+        raise Wrong(f"Back is to close the explanation and leave the results of «impegni». On the screen: {words()}")
+    look_for("dentista", on_web("dentista"), within=30)
+    if find(IN_EVENTS) or find(NONE_TITLE):
+        raise Wrong(f"with no calendar «dentista» finds the events, or says {NONE_TITLE}. On the screen: {words()}")
+    return f"under {day}: {NONE_TITLE}, {NONE_WHY}; so under {IN_EVENTS}"
+
+
+def events_none_page():
+    """The page that says where to look says under the events that there is no calendar to read, with Perché?, which tells why over
+    the page; Non ora leaves the page as it was."""
+    home()
+    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    where_to_look()
+    try:
+        bring(WHY)
+    except Unseen:
+        raise Wrong(f"with the events on and no calendar the page does not say {NONE_TITLE}, with {WHY}. At its end: {words()}")
+    switch, row = find(IN_EVENTS), find(NONE_TITLE)
+    if not switch or not row or row[1] < switch[3]:
+        raise Wrong(f"{NONE_TITLE} is to be under the switch of the events: it is at {row}, and the switch at {switch}")
+    picture("events-none-page-row")
+    chip = find(WHY)
+    none_explained(lambda: tap(WHY), "from the page")
+    picture("events-none-page-why")
+    none_closed("on the page")
+    if not wait(WHY, "Cosa trova", within=10):
+        raise Wrong(f"once the explanation is closed the page is not as it was. On the screen: {words()}")
+    back_to_search()
+    return f"{NONE_TITLE} at {row}, under the switch at {switch}, and {WHY} at {chip}"
+
+
+def events_none_themes():
+    """Pictures, to be looked at: the widget with no calendar, and the rows of «domani» and «impegni», with the light theme over a
+    dark photo, and there with letters twice as large, with the explanation and the page too."""
+    put_photos()
+    first, larger = settings(), "settings put system font_scale {}"
+    try:
+        for name, id, behind, letters in NONE_THEMES:
+            if letters > 1:
+                adb("shell", larger.format(letters))
+                time.sleep(3)
+            start_with({**first, "theme": id, "photo": behind})
+            home()
+            _, box = none_said(f"under {name},")
+            picture(f"events-none-{name}-widget")
+            if letters > 1:
+                none_explained(lambda: touch("swipe", *centre(box) * 2, 60), f"under {name}")
+                picture(f"events-none-{name}-why")
+                none_closed(f"under {name}")
+            for typed in ("domani", "impegni"):
+                look_for(typed, NONE_TITLE, within=30)
+                picture(f"events-none-{name}-{typed}")
+            if letters > 1:
+                home()
+                go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+                where_to_look()
+                bring(WHY)
+                picture(f"events-none-{name}-page")
+                back_to_search()
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        home()
+    return f"under {', '.join(name for name, *_ in NONE_THEMES)}"
+
+
+def events_none_comes():
+    """From the explanation the calendar app of the phone opens. Then a calendar comes, with nothing in it, as when Fossify Calendar
+    is told to sync with one: the widget says that nothing is planned, by itself; hidden, that there is no calendar again. Seen again
+    while «domani» is found, that says that nothing is planned, by itself; and the page, once it is in front again, no longer says it."""
+    home(fault=Wrong)
+    _, box = none_said("with no calendar on the phone,")
+    none_explained(lambda: touch("swipe", *centre(box) * 2, 60), "from the widget")
+    for _ in range(2):
+        tap(NONE_OPEN)
+        if until(lambda: front() == CALENDAR[1], 15):
+            break
+    else:
+        raise Wrong(f"{NONE_OPEN} opened {front()}, and not {CALENDAR[1]}")
+    picture("events-none-opened")
+    leave(CALENDAR[1])
+    # Should the calendar app of the emulators make one of its own when it opens, it is hidden, as there was none.
+    made = calendars_seen()
+    for one in made:
+        calendar_seen(one, False)
+    home(fault=Wrong)
+    calendar = a_calendar()
+    said_, _ = agenda_says(lambda said: said == f"{agenda_today()} {NOTHING_SAID}", "a calendar came, with nothing in it, and", 30)
+    picture("events-none-comes-widget")
+    calendar_seen(calendar, False)
+    none_said("its calendar was hidden, and", 30)
+    look_for("domani", NONE_TITLE, within=30)
+    calendar_seen(calendar, True)
+    if not on_screen(lambda: find(NOTHING_PLANNED) and not find(NONE_TITLE), 30):
+        raise Wrong(f"«domani» was found with no calendar, one came, and it does not say {NOTHING_PLANNED} by itself. On the screen: {words()}")
+    picture("events-none-comes-tomorrow")
+    calendar_seen(calendar, False)
+    home()
+    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    where_to_look()
+    try:
+        bring(WHY)
+    except Unseen:
+        raise Wrong(f"with the calendar hidden again the page does not say {NONE_TITLE}. At its end: {words()}")
+    calendar_seen(calendar, True)
+    adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
+    if not until(lambda: front() == "com.android.settings", 20):
+        raise Unseen(f"Android's settings did not open. In front: {front()}")
+    back()
+    if not until(lambda: front() == APP, 20):
+        raise Unseen(f"Back from Android's settings did not bring myGlass in front: {front()}")
+    again = "in front again"
+    if not wait("Cosa trova", within=10):
+        again = "opened again, as the search was closed"
+        where_to_look()
+    bring(IN_EVENTS)
+    if not on_screen(lambda: not find(WHY) and not find(NONE_TITLE), 20):
+        raise Wrong(f"a calendar came while the page was open, and {again} it still says {NONE_TITLE}. On the screen: {words()}")
+    picture("events-none-comes-page")
+    back_to_search()
+    return f"{NONE_OPEN} opened {CALENDAR[1]}{f', which made the calendars {made}' if made else ''}; with a calendar the widget says {said_!r}, so does «domani», and the page {again} says nothing of it"
+
+
+def events_none_quiet():
+    """Of the calendars, what myGlass wrote in the log is only how many: never a name, nor an account."""
+    times = calendars_counted()
+    wrong = [said for said in times if not re.fullmatch(r"Calendars that can be read: \d+", said)]
+    if not times or wrong:
+        raise Wrong(f"of the calendars the log is to say only how many: {wrong or 'it says nothing'}")
+    return f"counted {len(times)} times, as {sorted(set(times))}; {nothing_told({'Prova'})}"
+
+
 # The things of a house, that another app has and gives to the search (docs/SOURCES.md): in the emulator it is the friend, once
 # it is opened to be like one with a house. It writes in the log each time that somebody asks it for something. Beside it
 # there may be the same app twice more, as the two that myGlass must not believe, with a key of their own: one that nobody
@@ -16861,6 +17090,7 @@ AN_AGENDA = "the calendar has some events, and the search is allowed to look the
 MY_EVENTS = "the calendar has a breakfast going on, a lunch tomorrow and a birthday after it", agenda_ready
 AGENDA_ON = "myGlass may read the calendar, and the widget of the events is at the top of the first page", agenda_on
 A_CALENDAR = "the friend is installed, to be the calendar of the phone while that of the emulators is turned off", lambda: put_app(FRIEND, "the friend")
+NO_CALENDAR = "the phone has no calendar that anybody sees, myGlass may read it, the search looks there, and the widget of the events is at the top of the first page", no_calendar
 A_BROWSER = "a real browser is downloaded, put on the phone, and opened on a page that this machine gives it", a_browser
 A_SPACE = "a private space is made from the shell, with the clock of the emulator in it, and started", a_space
 COLLECTED = "the list of the apps is in collections, with the four apps opened more in the first", collected
@@ -17160,6 +17390,15 @@ STEPS = [
     ("agenda-spoiled", "an event with no title, one of 10,000 letters and two hundred times in the week take nothing down", agenda_spoiled),
     ("agenda-taken-back", "Android takes the calendar back: myGlass starts again with the Home as it was, the widget says what is missing, and nothing asks", agenda_taken_back),
     ("agenda-more-quiet", "nor is anything of the events there after one that began and ended, a long one, two hundred times and the calendar taken back", agenda_quiet),
+    # A phone with no calendar, as one with Fossify Calendar and no account: nothing is read, which is not that nothing is planned.
+    group("events-none", OPENED, NO_CALENDAR),
+    ("events-none-widget", "with no calendar the widget says so, where it would say that nothing is planned, and a touch tells why; only how many calendars is in the log", events_none_widget),
+    ("events-none-search", "with no calendar «domani» and «impegni» say so in one row, never that nothing is planned, and a touch tells why", events_none_search),
+    ("events-none-page", "the page of the search says under the events that there is no calendar to read, and Perché? tells why", events_none_page),
+    ("events-none-comes", "the explanation opens the calendar app; a calendar comes, and the widget, «domani» and the page say what is true, by themselves", events_none_comes),
+    ("events-none-quiet", "of the calendars only how many is in the log, never a name", events_none_quiet),
+    group("events-none-seen", OPENED, NO_CALENDAR),
+    ("events-none-themes", "pictures of the widget, «domani» and «impegni» with no calendar, in the light theme over a dark photo, and there with letters twice as large, with the explanation and the page", events_none_themes),
     # What the apps ask to have on the Home, in three groups: in one they would take longer than a group is meant to.
     group("pins", OPENED),
     ("pin-asked", "an app asks for a place on the Home, and a panel comes up over it; Annulla, Back, a touch outside and the Home button leave nothing", pin_asked),
