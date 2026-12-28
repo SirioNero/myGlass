@@ -23,8 +23,8 @@ A grandezza vera sulla foto scura, tema Chiaro, coi dati di Baïkal; dp, sp e co
 **Ricerca**, fra il nome del giorno e la scheda, fatta come una voce (§3): «Tutto il giorno · » Small Medium `soft`, i nomi Body
 `ink` uniti da «, », una linea tagliata in fondo con «…»; in fondo il `Tally` (quanti, ⌄) se sono due o più, e toccata si apre come
 i passati (sotto, le voci di adesso a due linee: «Convegno a Milano / Fino a mercoledì 30»), alta come la più alta delle due
-(`AsHighAsBoth`). Con uno solo: niente `Tally`, apre l'impegno. Lettere oltre il 130%: «Tutto il giorno» sopra i nomi.\
-**Agenda**: alta come la riga di un giorno (23×letters), base a 10,5×letters (nella forma larga sulla linea di «LUNEDÌ»), linea
+(`AsHighAsBoth`). Con uno solo: niente `Tally`, apre l'impegno. Lettere oltre il 130%: «Tutto il giorno» sopra i nomi. EN «All day · ».\
+**Agenda**: alta come la riga di un giorno (23×letters), base a 10,5×letters (in `Wide` sulla linea di «LUNEDÌ»), linea
 3×13,5×letters. Solo nomi, SMALL 600 `ink`: interi quanti ce ne stanno, poi « +2» (500); se il primo non c'entra col suo «+N», si
 taglia lui con «…».\
 **TalkBack**, anche dove non c'è: «Tutto il giorno: Giornata ecologica, Compleanno di Matteo, Convegno a Milano» (ricerca:
@@ -57,17 +57,18 @@ weeks". Niente «l'ultima volta»: servirebbe un'altra lettura.
 | 1×2 | sotto il numero, con la linea: l'ora (in corso «Fino» sopra la fine) in 600, grande quanto c'entra; il titolo in due linee | «Fino», «10:45», l'ora del secondo |
 
 - **Un'ora non si taglia mai**, si taglia il titolo: «Fino alle 10:45» → «Fino 10:45» → due linee; «12:30 – 13:00» → «12:30».
-- **«Altri N oggi»** conta quelli di oggi da venire che mancano, anche oltre `AGENDA_MOST` (righe del cursore, stessa lettura): sotto
-l'ultimo se c'entra; se no larga, sotto il numero, sulla base delle ore dell'ultimo; stretta, al posto dell'ultimo se se ne vedono
-due, se no «+N» in fondo a «LUNEDÌ 28»; 2×1, solo TalkBack.
+- **«Altri N oggi»** conta quelli di oggi da venire che mancano, anche oltre `AGENDA_MOST` (righe del cursore, stessa lettura):
+  sotto l'ultimo se c'entra; se no in `Wide` sotto il numero, sulla base delle ore dell'ultimo; in `Narrow` al posto dell'ultimo se
+  se ne vedono due, se no «+N» in fondo a «LUNEDÌ 28»; nella 2×1 solo TalkBack.
 
 ## 5. Il resto e le due scelte
 
-- **Al 200%** (n. 17, 57): «·» solo fra due pezzi sulla stessa linea, se no due linee senza punto («Mercoledì 23» / «18:00 – 19:00»).
-- **Resta com'è**: la scheda, l'arancione di «Passato», le ricerche per parole, il widget; si legge solo quello che si legge già, fuori dal main
-  thread, niente su disco o nel log, nessun permesso né dipendenza, `SearchEventsTest` non più lento.
+- **Al 200%** (n. 17, 57): «·» solo fra due pezzi sulla stessa linea, se no due linee senza punto
+  («Mercoledì 23» / «18:00 – 19:00»).
+- **Resta com'è**: la scheda, l'arancione di «Passato», le ricerche per parole, il widget; si legge solo quello che si legge già,
+  fuori dal main thread, niente su disco o nel log, nessun permesso né dipendenza, `SearchEventsTest` non più lento.
 - **Parole nuove**: «Fino %1$s» / "Until %1$s"; «Ogni %d settimane» (e giorni, mesi, anni) / "Every %d weeks"; «Tutto il giorno:
   %1$s» / "All day: %1$s"; «+%1$d»; «%1$d+».
-- **Da confermare con l'utente.** (1) Nella ricerca la riga «Tutto il giorno» sopra la scheda? Mia risposta: sì; la giornata si legge
-  dall'alto, le ore restano in fila e la scheda resta la più grande. (2) Nel widget solo nomi e «+N» («Compleanno di Giulia +1»)?
-  Mia risposta: sì; con «Tutto il giorno» davanti non resta posto per un nome, e TalkBack dice tutto.
+- **Da confermare con l'utente.** (1) Nella ricerca la riga «Tutto il giorno» sopra la scheda? Mia risposta: sì; la giornata si
+  legge dall'alto, le ore restano in fila e la scheda resta la più grande. (2) Nel widget solo nomi e «+N»
+  («Compleanno di Giulia +1»)? Mia risposta: sì; con «Tutto il giorno» davanti non resta posto per un nome, e TalkBack dice tutto.
