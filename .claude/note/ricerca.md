@@ -427,8 +427,9 @@
     quello della scheda, e finché è spento dice sotto, in un paragrafo suo, quello che la scheda dice sopra il suo tasto
     (`found_private_car`; `more` di `SwitchLine`, lo stesso carattere e lo stesso inchiostro): chi lo accende da lì lo legge prima, e
     chi si fa leggere lo schermo lo sente con quello che myCar riceve. Acceso non c'è più, come la riga in cima della famiglia, che
-    torna con lui spento. Controlli `car-songs`, `car-songs-bad`, `car-songs-seen`, con l'amica che fa la porta: non provato con la
-    myCar vera, né con le app vere dei servizi (un indirizzo di Spotify aperto col pacchetto di Spotify).
+    torna con lui spento. Controlli `car-songs`, `car-songs-bad`, `car-songs-seen`, con l'amica che fa la porta. La myCar vera, con
+    le pagine vere dei servizi, si prova a parte, sul ramo `ci/try-mycar-songs`: a freddo le canzoni di Spotify sono sullo schermo in
+    7-8 secondi. Non provato con le app vere dei servizi (un indirizzo di Spotify aperto col pacchetto di Spotify), né con un accesso.
   - Chi non risponde in tempo, o se ne va mentre lo si chiede (il suo processo muore), non ha detto di no (`Heard.Late`,
     `after` in `Players.kt`): un'app può essere lenta una volta, quando parte a freddo o chiede a un suo server, come Xonos a
     Music Assistant. Lo dice la sua riga, «X non ha risposto in tempo», per quelle parole, e un secondo tocco la chiede di nuovo.
