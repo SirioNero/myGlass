@@ -413,7 +413,8 @@
   - Un'app di note è chi risponde a `CREATE_NOTE`, o chi prende un testo (`SEND`, `text/plain`) ed è tra le note dell'elenco di
     F-Droid (`fdroid.tsv`, la categoria "Note"): nessun elenco scritto a mano. Conta quello che Android dà, cioè quello che è
     acceso adesso: `enabled` di un'attività dice il manifest, e un'app che la accende dopo (l'amica) sparirebbe. Si apre col
-    testo, col suo componente, solo quella scelta e firmata come allora, mai con la scelta di Android; con `SEND` se lo prende,
+    testo, col suo componente, solo quella scelta e firmata come allora, mai con la scelta di Android (andata via, o tornata con
+    un'altra firma, mentre la ricerca è aperta: il tocco lo dice con un avviso, come le altre righe, `sayNotOpened`); con `SEND` se lo prende,
     come le altre righe che aprono un'app, e la ricerca si chiude. Finché l'app non è davanti la riga resta lì e dice lo stesso:
     la apre solo il primo tocco, di un dito o di chi si fa leggere lo schermo (`Jotting.opens`), finché non cambiano le parole o
     la ricerca non si chiude: un'app come Notally fa una nota nuova ogni volta che si apre col testo.

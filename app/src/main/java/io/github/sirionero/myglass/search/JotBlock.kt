@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass.search
 
+import android.content.ActivityNotFoundException
 import android.os.Process
 import android.os.SystemClock
 import androidx.compose.animation.Crossfade
@@ -59,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
+import io.github.sirionero.myglass.apps.sayNotOpened
 import io.github.sirionero.myglass.ui.ButtonHeight
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Motion
@@ -126,16 +128,22 @@ internal fun JotRowView(searching: Searching, kept: Jotting, calm: Calm, apps: L
  * Toward an app of notes: it opens with the text, and the search closes, as after any result that opens an app. Until it has, the row
  * stays where it was and says the same: the second of two quick touches would open the app once more with the same words, and some
  * apps make a second note of them. So only the first touch opens it, from a finger or from who has the screen read ([Jotting.opens]).
+ * One that has gone from the phone meanwhile, or come back signed otherwise, is not opened, and a notice says so, as for the other rows.
  */
 @Composable
 private fun AppJot(searching: Searching, kept: Jotting, app: NotesApp, calm: Calm, apps: List<AppEntry>) {
     val theme = LocalTheme.current
+    val context = LocalContext.current
     val text = kept.text
     val knock = rememberKnock(calm, "$text\n${app.app}")
     val title = stringResource(R.string.jot_write_in, text.short(), app.label)
     val detail = stringResource(R.string.jot_opens_app, app.label)
     JotBox(knock, opens = true, does = stringResource(R.string.jot_write), said = "$title. $detail", run = {
-        searching.search.notes.open(app, text)?.takeIf { kept.opens() }?.let(searching::start)
+        val note = searching.search.notes.open(app, text)
+        when {
+            note == null -> context.sayNotOpened(ActivityNotFoundException())
+            kept.opens() -> searching.start(note)
+        }
     }) {
         NotesAppMark(app, apps)
         Column(Modifier.weight(1f).clearAndSetSemantics { }, Arrangement.spacedBy(1.dp)) {
