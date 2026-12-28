@@ -1,0 +1,13 @@
+messages-more
+     92 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     24 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      4 s  before its checks, the friend is installed, and tells Android about its conversations
+      6 s  before its checks, text messages come, the friend writes, and the search looks in both, allowed from the shell
+     58 s  notes-off
+    105 s  messages-gone
+     68 s  messages-taken-back
+     91 s  notes-spoiled
+      5 s  messages-more-quiet
+      9 s  the logs, at the end
+    396 s  all of messages-more: 804 s before the 1200 s after which no other check starts

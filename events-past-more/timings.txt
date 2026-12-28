@@ -1,0 +1,12 @@
+events-past-more
+    105 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     15 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      0 s  before its checks, the friend is installed, as the only map of the phone
+     30 s  before its checks, the calendar has events to come and over, some of years ago, and the search is allowed to look there, and does
+     49 s  events-past-talkback
+    104 s  events-past-far
+    161 s  events-beyond
+      3 s  events-past-more-quiet
+      6 s  the logs, at the end
+    422 s  all of events-past-more: 778 s before the 1200 s after which no other check starts

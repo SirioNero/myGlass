@@ -1,0 +1,24 @@
+home
+     84 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     16 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     25 s  own-entry
+     25 s  own-entry-home
+     17 s  theme-light
+     13 s  theme-dark
+     14 s  theme-monokai
+     21 s  widget-ready
+     20 s  widget-made
+     17 s  restart
+     20 s  update
+     27 s  widget-edge
+     40 s  theme-import
+     38 s  theme-delete
+     35 s  licenses
+     48 s  measures
+     47 s  menu-moves
+     75 s  widget-bare
+     42 s  widget-glass
+     44 s  widget-ground
+      7 s  the logs, at the end
+    642 s  all of home: 558 s before the 1200 s after which no other check starts

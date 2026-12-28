@@ -1,0 +1,10 @@
+house-board
+     77 s  before this script: the emulator made and started
+     56 s  before its checks, the release installs
+     15 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      3 s  before its checks, the friend is installed with a house, which is on
+    134 s  house-rooms
+    124 s  house-board
+      3 s  house-board-quiet
+      5 s  the logs, at the end
+    340 s  all of house-board: 860 s before the 1200 s after which no other check starts

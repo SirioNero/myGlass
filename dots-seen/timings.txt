@@ -1,0 +1,9 @@
+dots-seen
+     79 s  before this script: the emulator made and started
+     28 s  before its checks, the release installs
+     14 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      4 s  before its checks, the friend is installed, and tells Android about its conversations
+    193 s  dots-themes
+    103 s  dots-window
+      5 s  the logs, at the end
+    347 s  all of dots-seen: 853 s before the 1200 s after which no other check starts

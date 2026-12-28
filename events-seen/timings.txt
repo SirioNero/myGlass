@@ -1,0 +1,9 @@
+events-seen
+     74 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     15 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      0 s  before its checks, the friend is installed, as the only map of the phone
+     14 s  before its checks, the calendar has some events, and the search is allowed to look there, and does
+    372 s  events-themes
+      6 s  the logs, at the end
+    459 s  all of events-seen: 741 s before the 1200 s after which no other check starts

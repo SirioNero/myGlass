@@ -1,0 +1,4 @@
+ok        sms: a text message is found by a word of it, once Android's question is answered; a touch opens its conversation, and Go on the keyboard does not. 12 text messages were read in 12 ms
+ok        notes: a message that is in a notification is found, once myGlass is let in on Android's page, and opens where its app has it; what stands for others is no row
+ok        messages-once: a text message that has a notification too has one row, and is among the notifications when the text messages are off
+ok        messages-quiet: nothing of what people wrote is in what myGlass wrote in the log, nor in its files. 1107 lines of myGlass, and none has any of 26 words; nor is it in any of its 5 files
