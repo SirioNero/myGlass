@@ -18793,7 +18793,10 @@ BAIKAL_SAID = []
 
 
 def baikal_note(line):
-    """A line of baikal.txt, which is there as soon as it is written."""
+    """A line of baikal.txt, which is there as soon as it is written. The word of the server, made up on this machine, is not in it:
+    DAVx5 tells uiautomator what its field of the password has."""
+    with suppress(OSError, ValueError, KeyError):
+        line = line.replace(json.loads((BAIKAL / "login.json").read_text())["password"], "•••")
     BAIKAL_SAID.append(line)
     (OUT / "baikal.txt").write_text("\n".join(BAIKAL_SAID) + "\n")
     print(line, flush=True)
@@ -19006,9 +19009,15 @@ def davx5_ticked():
     of them."""
     global seen
     baikal_press("CalDAV", package=DAVX5)
-    if not on_screen(lambda: baikal_box(*BAIKAL_CALENDARS, package=DAVX5), 30):
-        baikal_page("baikal-4-no-calendars")
-        raise Wrong(f"DAVx5 does not list the calendars of the server. On the screen: {words()}")
+    # DAVx5 asks the server for its collections as soon as the account is made; once that took longer than half a minute, and the list
+    # stayed empty: then «Aggiorna lista», as a person does.
+    for again in range(3):
+        if on_screen(lambda: baikal_box(*BAIKAL_CALENDARS, package=DAVX5), 30 if again == 0 else 60):
+            break
+        baikal_page(f"baikal-4-no-calendars-{again}")
+        baikal_press("Aggiorna lista", "Refresh collection list", package=DAVX5)
+    else:
+        raise Wrong(f"DAVx5 does not list the calendars of the server, after «Aggiorna lista» twice. On the screen: {words()}")
     baikal_page("baikal-4-calendars")
     switches = davx5_switches()
     if len(switches) < len(BAIKAL_CALENDARS):
