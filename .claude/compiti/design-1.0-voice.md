@@ -36,7 +36,7 @@ chiuderlo. myCar dia le sue orecchie come `RecognitionService`: pallino, ogni ap
 riconoscitore deve vedere chi lo chiama (`<queries>`; Whisper e Sayboard hanno `QUERY_ALL_PACKAGES`).
 
 I riconoscitori: **myCar** (Parakeet v3, 640 MB, CC BY 4.0) solo a frase finita; sul telefono i suoi modelli si caricano in
-8-13 s, con un margine di memoria; la build F-Droid è senza voce. **Whisper** (MIT) solo a frase finita, small 307 MB o base 108
+8-13 s e restano caricati solo se c'è memoria; la build F-Droid è senza voce. **Whisper** (MIT) solo a frase finita, small 307 MB o base 108
 MB. **Sayboard** (Vosk, GPL-3) dà parole a metà, non provato. **Transcribro** solo inglese. **GrapheneOS** non ne ha uno suo
 (Speech Services 3 legge soltanto). Il riconoscimento si sceglie nelle Impostazioni di Android, non da un'app.
 
@@ -46,9 +46,10 @@ Oggi la ricerca (0.9.0) non trova «dov'è Caterina», «accendi la luce in cuci
 che non sta in un nome fa sparire la riga. «metti la sveglia alle sette» diventa un **impegno** sbagliato, e «Dentista martedì
 alle 15.» uno che si chiama «Dentista.». Servono quattro regole pure, con test, come `Written.kt`, buone anche per chi scrive:
 
-1. «dov'è / dove si trova / dove sta X» → X tra le persone (Plancia dà già dove sono);
+1. «dov'è / dove si trova / dove sta X», e «dove X», come lo scrivono Whisper e Home Assistant → X tra le persone (Plancia dà
+   già dove sono);
 2. «accendi / spegni / apri / chiudi X» → X tra le cose di casa, col tasto di quel verbo in evidenza;
-3. «timer di 10 minuti» → la riga «Timer 10:00 · Orologio»;
+3. «timer di 10 (o dieci) minuti» → la riga «Timer 10:00 · Orologio»;
 4. «sveglia alle 7», «svegliami alle 7» → «Sveglia 7:00 · Orologio», e la scheda dell'impegno non viene.
 
 **Home Assistant non serve**: con le frasi scritte ha acceso la luce da solo, i timer «non sono supportati su questo
@@ -98,7 +99,8 @@ ascolta. Si fa dopo la voce nella ricerca.
    le righe Timer e Sveglia che dicono quale orologio.
 2. **La voce**: un file solo parla con `SpeechRecognizer` (come `Web.kt` con la rete), le regole dell'ascolto in un file puro con
    test, la scelta, il segno, i testi in `values/` e `values-it/`, `ricerca.md`, `apk_guard.txt`, le foto all'`estetica`.
-3. **Le prove**: un riconoscitore finto nella Preview, nell'emulatore con la finestra (quello senza non sente).
+3. **Le prove**: nella Preview un riconoscitore finto (come `TryRecognizer`) scelto con `adb`, che dà parole a metà e finali
+   senza sentire niente; il microfono vero solo nell'emulatore con la finestra (quello senza non sente).
 4. **myCar**, nel suo ramo: le sue orecchie come `RecognitionService`.
 
 Fuori: la parola per svegliarlo («Ehi…», solo app di sistema), l'ascolto fuori dalla ricerca, le risposte a voce, le frasi a
@@ -118,7 +120,7 @@ sveglia alle sette») le dicono Piper (`it_IT-paola-medium`) ed espeak-ng; all'e
 - Il servizio di `ears` legato da `bare` con `BIND_INCLUDE_CAPABILITIES` registra, non silenziato; senza quel segno, o con `bare`
   dietro, o col microfono spento dalle impostazioni rapide, audioserver lo silenzia («App op 27 missing, silencing record»).
   Il pallino verde in alto c'è quando `ears` ascolta da sé, quando ascolta la tastiera o il servizio di Whisper, e non c'è
-  mai per il servizio legato (foto `a0-mine`, `a1-bound`, `c-keyboard`, corse 5 e 8). Col microfono spento, un'app sullo schermo
+  mai per il servizio legato (foto `a0-mine`, `a1-bound`, `c-keyboard` nelle corse 5 e 8, `c-small-p1` nella 5). Col microfono spento, un'app sullo schermo
   fa uscire «Unblock device microphone?»; per il servizio legato Android scrive «The user will not be informed».
 - Un riconoscitore che non vede chi lo chiama risponde errore 9 anche a chi ha il microfono («voicetry.client not found from
   10148»); con `<queries>` ascolta, chiesto per nome o scelto.
@@ -142,7 +144,7 @@ da `stt`, faster-whisper small int8 in Wyoming): «Attiva un timer di 10 minuti.
 cucina.», «Dentista martedì alle 15.», «Mettilas vi alle sete.», 1,7-2,1 s dopo la fine.
 
 **La ricerca della 0.9.0** (`try/v0.9.0-both` c25da302, `VoicePhrasesTest.kt`, corsa 5), casa con «Luce cucina» e «Plafoniera»
-in Cucina, la persona Caterina, il contatto Caterina Bianchi, l'Orologio con «Nuova sveglia» e «Avvia timer», lunedì 28 alle 10:
+in Cucina, la persona Caterina, un contatto Caterina, l'Orologio con «Nuova sveglia» e «Avvia timer», lunedì 28 alle 10:
 le prime tre frasi niente; il dentista «Nuovo impegno» martedì 29 alle 15; la sveglia «Nuovo impegno» «metti la sveglia» martedì
 alle 7. «Caterina» trova persona e contatto, «luce in cucina» le due luci, «timer» e «sveglia» le azioni dell'Orologio.
 
