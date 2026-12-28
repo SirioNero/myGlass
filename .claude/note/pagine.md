@@ -43,7 +43,9 @@
     spazio, sullo sfondo la `Card` di sempre. Sopra un titolo ci sono 32 dp; 16 sopra quello del primo gruppo di una
     sezione (`opens`), o il titolo della sezione starebbe a metà tra quello che lo precede e quello che annuncia. Le
     righe di una lista sola stanno in `Rows`, con un `Hairline` tra due: lì si toccano, e ognuna tiene 8 dp sopra e
-    sotto quello che dice. Il tasto di una riga (`Line`) sta alla sua fine; chi la chiama lo può mettere sotto le parole,
+    sotto quello che dice. Quello che una riga dice sotto il titolo va a capo a righe pari (`Detail` in `ui/Kit.kt`,
+    `LineBreak.Heading`, come `Told` della griglia): andando a capo dove finiva la riga, nella pagina Ricerca «subito» restava
+    solo sotto Friend, e al 200% «servizi» sotto myCar. Il tasto di una riga (`Line`) sta alla sua fine; chi la chiama lo può mettere sotto le parole,
     a 8 dp, a sinistra come loro (`under`), dove accanto a lui avrebbero troppo poco posto, con la regola e la funzione
     delle righe della casa nella ricerca (`narrowHouse`: uno schermo più stretto di 300 dp per la grandezza dei
     caratteri). Lo fanno solo le righe della scheda "Su tutto il telefono" (`Step`), e «Apri» di Licenze e «Rimetti» di

@@ -100,6 +100,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -512,6 +513,9 @@ private val Named = Type.Small.copy(fontWeight = FontWeight.Medium)
 /** And a choice that is made. */
 private val Picked = Type.Small.copy(fontWeight = FontWeight.SemiBold)
 
+/** What a row says under its title: its lines are about as long as each other, and no word is alone on the last. */
+private val Detail = Type.Small.copy(lineBreak = LineBreak.Heading)
+
 /** One of the questions of a group that has more than one: what it is about right over its answers, and well under the one before. */
 @Composable
 fun Question(title: String, content: @Composable ColumnScope.() -> Unit) = Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -552,7 +556,7 @@ fun Line(
                 Box(Modifier.align(Alignment.CenterVertically)) { beside() }
             }
         }
-        if (detail != null) Say(detail, Type.Small, LocalTheme.current.soft)
+        if (detail != null) Say(detail, Detail, LocalTheme.current.soft)
         // 8 dp under the words, with the 2 that are between them.
         if (under != null) Box(Modifier.padding(top = 6.dp)) { under() }
     }
