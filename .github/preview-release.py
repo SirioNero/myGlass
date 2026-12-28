@@ -13069,8 +13069,10 @@ def jot_quiet():
 
 
 # The pictures of the notes, as house-themes: the main ones with the light theme, the dark one, and letters twice as large; and all
-# that the row may say over a dark photo with the light theme.
-JOT_ON = (("light", "light", None, 1.0), ("dark", "dark", None, 1.0), ("letters-200", "light", None, 2.0))
+# that the row may say over a dark photo with the light theme. With letters at 130%, where under a short note one line is left, only
+# maybe written, which says where to look (JOT_SOME).
+JOT_SOME = 1.3
+JOT_ON = (("light", "light", None, 1.0), ("dark", "dark", None, 1.0), ("letters-200", "light", None, 2.0), ("letters-130", "light", None, JOT_SOME))
 JOT_OVER = (("light-on-a-dark-photo", "light", "night.png", 1.0),)
 
 
@@ -13090,6 +13092,9 @@ def jot_themes(looks=JOT_ON):
             notes_is("house-notes")
             # myGlass begins again with each look: what may have gone before is forgotten, and the words can be the same.
             typed, slow = JOT, JOT_SLOW
+            if letters == JOT_SOME:
+                jot_seen_some(name, slow)
+                continue
             look_for(typed, jot_row(typed))
             picture(f"jot-themes-{name}-write")
             time.sleep(1)
@@ -13116,6 +13121,19 @@ def jot_themes(looks=JOT_ON):
         time.sleep(3)
         start_with(first)
         home()
+
+
+def jot_seen_some(name, slow):
+    """With letters at 130%, in a picture, the row maybe written: under a short note one line is left, and what says where to look is
+    whole in it, in the words of before if those of now are not."""
+    notes_is("house-notes-slow")
+    look_for(slow, jot_row(slow))
+    time.sleep(1)
+    go(on(jot_row(slow)), jot_row(slow, "Scrivo…"), fault=Wrong, within=10)
+    if not wait(MAYBE, within=25):
+        raise Wrong(f"the answer did not come in time, and the row does not say maybe. On the screen: {words()}")
+    picture(f"jot-themes-{name}-maybe")
+    notes_is("house-notes")
 
 
 def jot_seen_large(name, typed):
@@ -21009,7 +21027,7 @@ STEPS = [
     ("jot-fails", "a house that is busy, does not answer or has lost the list has the row say so, and a touch does what it says; one that does not allow notes is said before any touch, which opens it, and the page keeps the list lit and says in one sentence where to allow it; too long is said before, and goes nowhere; too late to take back is said; a house from before notes has no row, and the page keeps the list lit and says to update it for that", jot_fails),
     ("jot-fails-quiet", "nor is anything that was typed there after all that failed", jot_quiet),
     group("jot-seen", OPENED, A_JOT),
-    ("jot-themes", "pictures of the row of a note before the touch, written with Annulla and maybe written, and of the page where notes go, light, dark and with letters twice as large; with those also an Annulla that took nothing out, one too late and a house that does not allow notes", jot_themes),
+    ("jot-themes", "pictures of the row of a note before the touch, written with Annulla and maybe written, and of the page where notes go, light, dark and with letters twice as large; with those also an Annulla that took nothing out, one too late and a house that does not allow notes; and maybe written with letters at 130%", jot_themes),
     # Apart, as with the others it would take longer than a group is meant to.
     group("jot-seen-more", OPENED, A_JOT),
     ("jot-themes-photo", "and of all that the row may say, the offer and the row toward an app of notes, with the light theme over a dark photo", lambda: jot_themes(JOT_OVER)),

@@ -471,7 +471,8 @@
     Scuro e coi caratteri al 200%; coi caratteri al 200% anche quello che sotto il titolo prende più righe: un Annulla che non
     ha tolto niente, perché l'amica fermata con `am force-stop` ha dimenticato la riga, «Cambiata nell’elenco: non tolta»
     (`-changed`), una casa che non permette le note (`-off`) e un Annulla troppo tardi (`-too-late`), per ultimo, che riporta
-    myGlass a una casa che le permette). E in `jot-seen-more`, per stare nei 12 minuti, `jot-themes-photo`: tutto quello che la
+    myGlass a una casa che le permette; coi caratteri al 130%, dove sotto una nota corta resta una riga, solo la riga forse scritta,
+    `jot-themes-letters-130-maybe`, con «Controlla l’elenco» intero). E in `jot-seen-more`, per stare nei 12 minuti, `jot-themes-photo`: tutto quello che la
     riga può dire, la proposta «Fanne una nota» e la riga verso un'app di note, sotto Chiaro sopra la foto scura.
   - `players`, con l'amica app di musica e spenta (`player_is`): `player-offer` (con tutti gli altri posti tra quelli da non
     proporre, per ultima nei risultati c'è «Cerca anche nelle app di musica», foto `player-offer-found`; un tocco apre la pagina
