@@ -473,6 +473,7 @@
     <string name="part_bar">Barra</string>
     <string name="part_dial">Orologio</string>
     <string name="part_month">Mese</string>
+    <string name="part_date">Data</string>
     <string name="part_app">App</string>
     <string name="part_photo">Foto</string>
     <string name="part_shape">Forma</string>

@@ -51,6 +51,8 @@ import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -160,7 +162,10 @@ fun WidgetView(spec: WidgetSpec, live: State<Live>, modifier: Modifier = Modifie
     // How large the widget is, in pixels, for whoever reads its photos. Nothing that is composed reads it.
     val room = remember { mutableStateOf(IntSize.Zero) }
     val pictures = rememberPictures(spec, theme.look.icons, LocalTheme.current.iconPlates, shape) { room.value }
-    val measured = modifier.onSizeChanged { room.value = it }
+    // Where it shows today, TalkBack says all of the date, also where only its number is seen. It is read when it is said: a minute
+    // that passes composes nothing.
+    val said = if (spec.days().isEmpty()) Modifier else Modifier.semantics { stateDescription = live.value.run { DayWords.spoken(now.toLocalDate(), locale) } }
+    val measured = modifier.onSizeChanged { room.value = it }.then(said)
     val plays = spec.parts.any { it.kind == PartKind.Playing }
     if (plays && playing != null) playing.Follow { density -> spec.coverSide(room.value, stand, density, framed) }
     val sight = if (!plays) null else playing ?: rememberSample()
@@ -296,6 +301,17 @@ internal fun DrawScope.drawWidget(
         // says so: on a turned Home, or on one with the accent of its photo, it is that of the Home, as for the parts whose file names it;
         // where that has no veil, on a pane of the glass of the theme too.
         val accents = if (((theme.veils?.turned == true || theme.litBy != null) && stand.ofHome(spec.base) || lit) && at !in layered) theme.home else theme
+        if (part.kind == PartKind.Date) {
+            // As the events: what is written in the colour of the text, and the name in that of the part; today on a disc, as a month had it.
+            fun colour(name: String, given: Int?) = told(at, name, given).takeOrElse { theme.named(name) }.let { it.copy(alpha = it.alpha * part.alpha) }
+            val inks = DayInks(colour("ink", given), colour(part.colour, spec.dayLabel(at)?.let(stand.colours::getOrNull)), accents.accent, accents.onAccent)
+            val today = live.now.toLocalDate()
+            val first = WeekFields.of(live.locale).firstDayOfWeek
+            val names = measurer.dayNames(this, live.locale, today.year)
+            val laid = spec.base.day(part, Size(size.width.toDp().value, size.height.toDp().value), stand, fontScale, names, framed, MonthDays(today, first).weeks)
+            drawDay(today, first, laid, inks, measurer, live.locale)
+            return@forEachIndexed
+        }
         drawPart(part, live, theme, measurer, pictures, shape, painter, backdrop, light, origin, told, tile, icons, accents)
     }
 }
@@ -434,8 +450,8 @@ private fun DrawScope.drawPart(
         }
         PartKind.Dial -> drawDial(square, part, colour, accents, live)
         PartKind.Month -> drawMonth(at, box, part, colour, accents, live, measurer)
-        // It is drawn by who knows what plays, or what the calendar has: see [drawWidget].
-        PartKind.Playing, PartKind.Agenda -> Unit
+        // It is drawn by who knows what plays, or what the calendar has, and by who lays out today: see [drawWidget].
+        PartKind.Playing, PartKind.Agenda, PartKind.Date -> Unit
         PartKind.Shape -> drawRoundRect(colour, at, box, CornerRadius(box.minDimension / 2 * part.thick))
         PartKind.Pane -> if (tile != null) {
             drawTile(if (part.colour == "ink") tile else colour, at, box, box.minDimension / 2 * part.thick, theme.look.glass.corner)

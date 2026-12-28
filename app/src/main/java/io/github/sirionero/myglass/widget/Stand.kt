@@ -121,6 +121,8 @@ private val MARKS = mapOf(
     PartKind.Playing to Mark.Kind.Writing,
     // Its words, all in the colour of the text. Today in the colour of the part lies elsewhere, and is told by itself.
     PartKind.Agenda to Mark.Kind.Writing,
+    // The number, the month and the days, in the colour of the text. Its name in the colour of the part is told by itself.
+    PartKind.Date to Mark.Kind.Writing,
     PartKind.Ring to Mark.Kind.Sign,
     PartKind.Bar to Mark.Kind.Sign,
     PartKind.Dial to Mark.Kind.Sign,
@@ -182,6 +184,9 @@ class Pieces(val words: Seen? = null, val label: Seen? = null, val keys: Seen? =
  */
 class Dated(val words: Seen? = null, val label: Seen? = null, val behind: Int? = null, val soft: Int? = null)
 
+/** The same for a part that shows today, or its month: behind what is in the colour of the text, and behind its name in the colour of the part. */
+class Leaf(val words: Seen? = null, val label: Seen? = null)
+
 /**
  * What the parts of a widget are to who says whether it is read. One that lies on another ([beds]) asks nothing of the
  * wallpaper, which isn't what is behind it: it was given its colour for the one it lies on, and stays in it, and so does
@@ -190,15 +195,24 @@ class Dated(val words: Seen? = null, val label: Seen? = null, val behind: Int? =
  *
  * There is one mark for each part, and after them [MORE_MARKS] for each that shows what plays: its words are in the colour of the
  * text, and it is the name of the app that is in the one of the part. Then [AGENDA_MARKS] for each that shows the events: today in
- * the colour of the part, and what the lines of the calendars lie on, which is there for who draws them and asks nothing.
+ * the colour of the part, and what the lines of the calendars lie on, which is there for who draws them and asks nothing. Then
+ * [DAY_MARKS] for each that shows today, or its month: its name, in the colour of the part.
  *
  * @param written how far a text goes along its box, from 0 to 1, or null when it says nothing
  * @param named the colours of the theme on screen
  * @param playing asked of the parts that show what plays
  * @param agenda asked of the parts that show the events
+ * @param day asked of the parts that show today, or its month
  * @param seen asked of what else lies on the wallpaper, and of nothing else
  */
-fun WidgetSpec.marks(written: (Int) -> Float?, named: (String) -> Int, playing: (Int) -> Pieces = { Pieces() }, agenda: (Int) -> Dated = { Dated() }, seen: (Int) -> Seen): List<Mark> {
+fun WidgetSpec.marks(
+    written: (Int) -> Float?,
+    named: (String) -> Int,
+    playing: (Int) -> Pieces = { Pieces() },
+    agenda: (Int) -> Dated = { Dated() },
+    day: (Int) -> Leaf = { Leaf() },
+    seen: (Int) -> Seen,
+): List<Mark> {
     val beds = parts.beds(written)
     val said = parts.mapIndexed { at, part -> part.kind != PartKind.Text || written(at) != null }
     fun piece(at: Int, kind: Mark.Kind, colour: String, weight: Int, here: Seen?) = when {
@@ -218,11 +232,13 @@ fun WidgetSpec.marks(written: (Int) -> Float?, named: (String) -> Int, playing: 
     }
     val pieces = playing().associateWith(playing)
     val dated = agenda().associateWith(agenda)
+    val leaves = days().associateWith(day)
     return parts.mapIndexed { at, part ->
         val kind = if (said[at]) part.kind.mark else Mark.Kind.Aside
         when {
             part.kind == PartKind.Playing -> piece(at, kind, "ink", 500, pieces.getValue(at).words)
             part.kind == PartKind.Agenda -> piece(at, kind, "ink", 500, dated.getValue(at).words)
+            part.kind == PartKind.Date -> piece(at, kind, "ink", 500, leaves.getValue(at).words)
             kind == Mark.Kind.Aside || kind == Mark.Kind.Unknown -> Mark(kind, 0f..0f)
             beds[at] != null -> Mark(Mark.Kind.Aside, 0f..0f, named(part.colour), stays = true)
             else -> {
@@ -247,7 +263,7 @@ fun WidgetSpec.marks(written: (Int) -> Float?, named: (String) -> Int, playing: 
     } + dated.flatMap { (at, here) ->
         fun behind(colour: Int?) = Mark(Mark.Kind.Aside, 0f..0f, colour, stays = colour != null)
         listOf(piece(at, Mark.Kind.Writing, parts[at].colour, 600, here.label), behind(here.behind), behind(here.soft))
-    }
+    } + leaves.map { (at, here) -> piece(at, Mark.Kind.Writing, parts[at].colour, 600, here.label) }
 }
 
 /** Where a widget is on the Home: its page, its first cell, and how many it takes across and down. */
