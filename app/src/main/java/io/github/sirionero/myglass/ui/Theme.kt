@@ -236,6 +236,15 @@ class Theme private constructor(
     /** The veil of that Home, covering as much as the user wants it to, or null for one that has the glass of the theme. */
     val veils: Veil? = home.veil?.by?.copy(cover = home.look.glass.cover)
 
+    /**
+     * What the one thing to do is filled with, and written in ([onMain]): the accent of the theme as it was drawn, on the bar of
+     * a turned Home too. But on a Home whose accent is the colour of its photo ([litBy]) that one, which is all the accent there
+     * is on it: «Fine» would be the only thing of another colour, a cold blue on a sunset. Pages and what covers the Home keep
+     * the theme's.
+     */
+    val main: Color get() = if (litBy != null && home === this) accent else own.accent
+    val onMain: Color get() = if (litBy != null && home === this) onAccent else own.onAccent
+
     /** The glass of a pane that is under a widget: that of the Home, if what is on it is in the ink of the Home ([inked]), and else that of the theme. */
     fun under(inked: Boolean): GlassLook = (if (inked) home else own).look.glass
 

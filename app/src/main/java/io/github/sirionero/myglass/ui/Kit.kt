@@ -256,17 +256,17 @@ fun pillWide(text: String, glyph: Boolean = false): Dp {
     return word + PillSide * 2 + if (glyph) PillGlyph * besideWords() + PillGap else 0.dp
 }
 
-/** A capsule, flat: filled with the accent for the one thing to do here, and quiet for the rest. */
+/** A capsule, flat: filled with the accent for the one thing to do here ([Theme.main]), and quiet for the rest. */
 @Composable
 fun PillButton(text: String, modifier: Modifier = Modifier, glyph: Glyph? = null, main: Boolean = false, onClick: () -> Unit) {
     val theme = LocalTheme.current
-    // The one thing to do is of the full accent on the bar of a turned Home too.
-    val ink = if (main) theme.own.onAccent else theme.ink
+    // The one thing to do is of the full accent on the bar of a turned Home too, and of the photo's where the Home has it.
+    val ink = if (main) theme.onMain else theme.ink
     Row(
         modifier
             .finger(Modifier.press(onClick = onClick))
             .height(ButtonHeight)
-            .then(if (main) Modifier.clip(CircleShape).background(theme.own.accent) else Modifier.quiet())
+            .then(if (main) Modifier.clip(CircleShape).background(theme.main) else Modifier.quiet())
             .padding(horizontal = PillSide),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
