@@ -263,11 +263,6 @@ internal class MusicApps(
         Family.there?.door?.stop()
     }
 
-    /** The search goes: what myCar is asked is let go, and said to its door; what the apps said stays, for a search that is kept. */
-    fun away() {
-        synchronized(answering) { carStop() }
-    }
-
     private fun seek(app: PlayerApp, words: String, asked: Long, again: Boolean) {
         links.seek(app, words) { heard ->
             // Let go, by who doesn't wait for it any more: what it was for is gone already.
@@ -313,10 +308,11 @@ internal class MusicApps(
 
     /**
      * The search is closed, and kept: what the apps said stays, for when it is found again, and what is still asked is let go
-     * ([paused]). Nobody is there to wait for it, nor for an app to be asked once more by itself.
+     * ([paused]), myCar told so at its door. Nobody is there to wait for it, nor for an app to be asked once more by itself.
      */
     fun pause() {
         synchronized(answering) {
+            carStop()
             said.update { it.paused() }
             links.forget()
         }

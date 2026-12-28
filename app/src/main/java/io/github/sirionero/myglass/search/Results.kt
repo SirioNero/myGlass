@@ -237,11 +237,7 @@ fun SearchResults(
     // for a search alone that is kept: it has them again.
     DisposableEffect(search) {
         search.keeping.shows(true)
-        onDispose {
-            // What myCar is asked stops when the search goes, or the words: one question at a time, and only for those in front.
-            players.away()
-            search.keeping.shows(false)
-        }
+        onDispose { search.keeping.shows(false) }
     }
     val icons = now.firstOrNull { it.group == Group.Apps }?.rows.orEmpty().take(APP_ROWS * cols)
     val order = remember { Arrived() }

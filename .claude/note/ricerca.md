@@ -404,7 +404,9 @@
     Sotto: «Le canzoni arrivano qui, con myCar» («I video…»; `answers` 1, `Manner.Answers`) o «Si apre sui risultati» (0: un
     tocco chiede e apre la `page` che la porta dà subito). Le regole del tocco sono quelle di sempre (`sendable`, `Knock`, mai Vai),
     una domanda alla volta: altre parole, un'altra riga o la ricerca che se ne va la fermano (`stop`, mandato solo se ce n'è una
-    alla porta, per non svegliare myCar), e la riga torna com'era. Si aspetta 15 s (`CAR_ANSWERS`), da un thread per domanda.
+    alla porta, per non svegliare myCar), e la riga torna com'era. La ricerca che se ne va la ferma per la stessa strada delle app,
+    quando nessun riquadro mostra più i risultati: `MusicApps.pause` se la ricerca si tiene, se no `drop` (`Keeping.shows`); con
+    un'altra Home che li mostra la domanda resta sua. Si aspetta 15 s (`CAR_ANSWERS`), da un thread per domanda.
     Quello che arriva è come quello di un'app di musica (tre, «Mostra altri», `Arrivals`), e per ultimo, sotto le canzoni o al
     loro posto, «Tutti i risultati in Spotify», solo parole, che apre `page` (`allShown`: c'è se c'è la pagina, o l'app che la
     apre da sé). Gli errori: «Spotify chiede l’accesso: si fa in myCar, in Musica», «Il telefono è senza rete», «Spotify non ha

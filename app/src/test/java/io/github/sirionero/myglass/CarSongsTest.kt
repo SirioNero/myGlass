@@ -21,6 +21,7 @@ import io.github.sirionero.myglass.search.Manner
 import io.github.sirionero.myglass.search.Medium
 import io.github.sirionero.myglass.search.OwnResults
 import io.github.sirionero.myglass.search.PlayerApp
+import io.github.sirionero.myglass.search.Reply
 import io.github.sirionero.myglass.search.Signed
 import io.github.sirionero.myglass.search.Track
 import io.github.sirionero.myglass.search.allShown
@@ -42,9 +43,11 @@ import io.github.sirionero.myglass.search.inRow
 import io.github.sirionero.myglass.search.insideRows
 import io.github.sirionero.myglass.search.keptOf
 import io.github.sirionero.myglass.search.manner
+import io.github.sirionero.myglass.search.paused
 import io.github.sirionero.myglass.search.says
 import io.github.sirionero.myglass.search.services
 import io.github.sirionero.myglass.search.underRow
+import io.github.sirionero.myglass.search.with
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
@@ -294,6 +297,24 @@ class CarSongsTest {
         val both = carRows(apps, apps, services.filter { it.id == "spotify" || it.id == "deezer" }, car) { null }
         assertEquals(listOf("Spotify", "Deezer"), both.map { it.label })
         assertEquals(listOf(Manner.Answers, Manner.Opens), both.map { it.manner(emptySet()) })
+    }
+
+    @Test
+    fun `a search kept as it closes lets go of what myCar is still asked, and keeps what it said with its page`() {
+        val page = "https://soundcloud.com/search?q=maestrale"
+        val song = Track("https://soundcloud.com/banda-zefiro/t0", "Maestrale lento", "Banda Zefiro", null, "https://soundcloud.com/banda-zefiro/t0")
+        val replies = emptyList<Reply>()
+            .with("maestrale", "${CAR_ROW}soundcloud", Heard.Songs(listOf(song), page = page), asked = 1)
+            .with("maestrale", "${CAR_ROW}cinema:raiplay.it", Heard.Trouble(CarTrouble.Offline, "https://www.raiplay.it/ricerca.html?q=maestrale"), asked = 2)
+            .with("maestrale", "com.spotify.music", Heard.Asking, asked = 3)
+        val paused = replies.paused()
+        // The row that was asked is to be touched again, as if it never was: the stop for it goes to the door with the pause.
+        assertEquals(listOf("${CAR_ROW}soundcloud", "${CAR_ROW}cinema:raiplay.it"), paused.map { it.app })
+        // What came stays with its page, and so «Tutti i risultati» under it, after the songs and in the place of the error.
+        assertEquals(page, paused.first().heard.doorPage)
+        assertEquals(listOf(song), (paused.first().heard as Heard.Songs).songs)
+        assertTrue(allShown(paused.first().heard, own = false))
+        assertTrue(allShown(paused.last().heard, own = false))
     }
 
     @Test
