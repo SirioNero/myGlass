@@ -79,7 +79,10 @@
   si propongono per primi gli impegni (`offers`); se no vengono dopo le altre proposte. Per un giorno non si cercano app da
   scaricare, come per un conto (`dayAsked` in `Search.slow`): «domani» trovava «Domain Blocker», sotto la scheda o, con gli
   impegni spenti, come prima riga, quella di Vai. Per «impegni», «agenda», «appuntamenti» sì: lì un'app di calendari può servire.
-- Tre righe, poi «Mostra altri», ma i passati solo se di prossimi non ce n'è (`few`, con `coming`).
+- Tre righe, poi «Mostra altri», ma i passati solo se di prossimi non ce n'è (`few`, con `coming`). Al più 60 (`MOST_EVENTS` in
+  `Days.kt`), dove le altre fonti ne danno 20 (`Search.MOST`): un giorno di un calendario vero (Baïkal, 28 dicembre 2026) ne aveva
+  22, e i due della sera mancavano senza che niente lo dicesse. «Mostra altri» le compone tutte insieme, nella voce della sezione
+  come per le altre fonti: sono righe leggere, due testi e la linea, e la prima risposta ne compone tre.
 - Il primo è una scheda (`EventCard.kt`, il pezzo 8 del design): titolo, quando in grande (in `soft` se è passato), il luogo
   con la freccia che lo apre sulla mappa del telefono (`placeWay`: `geo:0,0?q=` con le sole parole del calendario), in una
   riga alta 40 dp (`PLACE_ROW`). Di uno che si ripete senza luogo, come un compleanno, «Ogni anno» sta nella stessa riga, e
