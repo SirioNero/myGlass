@@ -18635,7 +18635,7 @@ STEPS = [
     ("player-stays", "a music app without a search of its own that says no keeps its row where it was, paler, saying that it can't be searched, until other words, and a touch there asks it nothing; with one letter more it has no row", player_stays),
     ("players-bad-quiet", "nor is anything of that in the log, nor in the files", players_quiet),
     group("players-seen", OPENED, A_PLAYER_ON),
-    ("players-themes", "pictures of the row of a music app with its button that plays at once, of what it found under it and of its card on the page, light, dark, on white panels and with letters twice as large; on the light one also of the row while the app is asked, when it did not answer in time, when it found nothing, and with more songs than three, before and after Mostra altri", players_themes),
+    ("players-themes", "pictures of the row of a music app with its button that plays at once, of what it found under it and of its card on the page, light over a dark photo, dark, on white panels and over the photo with letters twice as large; over the photo also of the row while the app is asked, when it did not answer in time, when it found nothing, with more songs than three, before and after Mostra altri, and while it looks in its other services too, before the rest comes under its first songs", players_themes),
     group("phone", OPENED, A_GUEST),
     # The last one that changes something: from here on myGlass is the wallpaper, and Android takes the colours of the
     # phone from it. The widget that this group begins with is on the Home all the while.
