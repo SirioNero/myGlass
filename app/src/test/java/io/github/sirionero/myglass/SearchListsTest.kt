@@ -22,6 +22,7 @@ import io.github.sirionero.myglass.search.meanings
 import io.github.sirionero.myglass.search.named
 import io.github.sirionero.myglass.search.numberIn
 import io.github.sirionero.myglass.search.offers
+import io.github.sirionero.myglass.search.patience
 import io.github.sirionero.myglass.search.people
 import io.github.sirionero.myglass.search.pieces
 import io.github.sirionero.myglass.search.readListed
