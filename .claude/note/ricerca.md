@@ -517,7 +517,7 @@
     la apre solo il primo tocco, di un dito o di chi si fa leggere lo schermo (`Jotting.opens`), finché non cambiano le parole o
     la ricerca non si chiude: un'app come Notally fa una nota nuova ogni volta che si apre col testo.
   - La riga (`Group.Jot`, nell'ordine di `Group` dopo il web e i negozi; `Found.Jot`) sta in fondo, sotto il web, solo dove le parole
-    possono essere un titolo, due senza un'ora («bohemian rhapsody»): lì all'utente la musica interessa di più. Con tre parole o
+    possono essere un titolo, due che non scrivono un impegno («bohemian rhapsody»): lì all'utente la musica interessa di più. Con tre parole o
     più (`threeWords`) o con la scheda «Nuovo impegno» sta subito sotto quello che il telefono trova, dopo i file e sopra «Da
     ascoltare», «Da guardare», le app da scaricare e il web (`withJot` in `Listen.kt`, accanto a `withInside`, con test in
     `SearchPlayersTest`; i due direttori artistici e il coordinatore, 28 dicembre 2026). L'enum non cambia: Vai non la apre mai,
