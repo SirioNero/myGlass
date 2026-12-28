@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -56,13 +57,16 @@ fun Ask(title: String, words: String, no: String, yes: String, close: () -> Unit
                 Say(words, Type.Small, theme.soft)
                 more()
             }
-            // With large letters one is under the other.
+            // With large letters one is under the other, both as wide as the column: how wide they would be by themselves is asked
+            // before they are measured, once.
             Layout({
                 PillButton(no, onClick = close)
                 PillButton(yes, main = true, onClick = go)
             }, Modifier.align(Alignment.End)) { both, room ->
-                val (first, second) = both.map { it.measure(room.copy(minWidth = 0, minHeight = 0)) }
-                val (all, noAt, yesAt) = answersAt(IntSize(first.width, first.height), IntSize(second.width, second.height), 10.dp.roundToPx(), room.maxWidth)
+                val gap = 10.dp.roundToPx()
+                val least = answersWide(both[0].maxIntrinsicWidth(Constraints.Infinity), both[1].maxIntrinsicWidth(Constraints.Infinity), gap, room.maxWidth)
+                val (first, second) = both.map { it.measure(room.copy(minWidth = least, minHeight = 0)) }
+                val (all, noAt, yesAt) = answersAt(IntSize(first.width, first.height), IntSize(second.width, second.height), gap, room.maxWidth)
                 val wide = all.width.coerceIn(room.minWidth, room.maxWidth)
                 layout(wide, all.height.coerceIn(room.minHeight, room.maxHeight)) {
                     first.placeRelative(noAt.x + wide - all.width, noAt.y)
@@ -74,9 +78,17 @@ fun Ask(title: String, words: String, no: String, yes: String, close: () -> Unit
 }
 
 /**
+ * How wide the two answers are at the least, which by themselves would be [no] and [yes] wide, with [room] across: as they are
+ * where both have room side by side, [gap] apart; else as wide as the column, one under the other, and neither is a stub
+ * beside the other's edge.
+ */
+internal fun answersWide(no: Int, yes: Int, gap: Int, room: Int): Int = if (no + gap + yes <= room) 0 else room
+
+/**
  * Where the two answers go, [no] and [yes] so large, with [room] across: side by side where both have it, [gap] apart, the no
- * first; else one under the other, the one that isn't a no on top, as a hand looks for it. On the right, both ways; a screen
- * reader says them as the eye meets them. How large all of it is, and the top left corner of each.
+ * first, on the right; else one under the other, the one that isn't a no on top, as a hand looks for it, as wide as the
+ * column ([answersWide]). A screen reader says them as the eye meets them. How large all of it is, and the top left corner of
+ * each.
  */
 internal fun answersAt(no: IntSize, yes: IntSize, gap: Int, room: Int): Triple<IntSize, IntOffset, IntOffset> {
     if (no.width + gap + yes.width <= room) {

@@ -99,8 +99,10 @@
     Così il menu di un'icona non è mai più largo di prima, e quello di un widget largo è largo quanto lui.
     Tra le azioni dell'app e le voci di myGlass c'è un filo. Una domanda sopra la Home è sempre `Ask` (`ui/Ask.kt`: il titolo, una
     frase, il no e il sì), come quella prima di togliere una cartella (`LeavingFolder`): sta al centro, larga 320 dp al più, e
-    dove i due tasti non stanno affiancati, coi caratteri grandi, li ha uno sotto l'altro, il sì sopra e il no sotto, a destra
-    e a 10 dp (`answersAt`, pura, con test: TalkBack li dice nell'ordine in cui si vedono); un tocco fuori e Indietro sono un no.
+    dove i due tasti non stanno affiancati, coi caratteri grandi, li ha uno sotto l'altro, il sì sopra e il no sotto, a 10 dp,
+    larghi tutti e due quanto la colonna: ognuno largo quanto la sua parola faceva un moncone accanto al bordo dell'altro
+    (`answersWide` e `answersAt`, pure, con test: quanto sarebbero larghi da soli si chiede prima di misurarli, una volta; TalkBack
+    li dice nell'ordine in cui si vedono). Affiancati restano a destra. Un tocco fuori e Indietro sono un no.
     Dove quello che dice non ci sta scorre, e i tasti restano sotto, interi: in una colonna gli ultimi prendono solo l'altezza che
     avanza, e al 200% non ne restava.
   - Dietro un menu la Home va sotto una lastra (`Frost` in `home/TileMenu.kt`): lo sfondo come lo vede il vetro, sfocato (la
