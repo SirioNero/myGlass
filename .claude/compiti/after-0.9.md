@@ -28,9 +28,16 @@ Ogni punto viene da chi ha riletto, guardato o provato la 0.9.0; chi lo prende g
 14. Il dialogo «Ho trovato» con tre app e le lettere al 200% è più alto dello schermo: «Aggiungi alla ricerca» sta in fondo e si arriva scorrendo.
 15. «Azioni delle app» era «Dentro le app» fino alla 0.8.1: le novità non lo dicono.
 
-16. «Scrivi “dentista domani alle 15” in / Note»: con parole lunghe resta una parola sola in fondo. Lo spazio che non va a capo (U+00A0) anche tra «in» e il nome in `jot_write_in`, `find_listen_in` e `find_in_store`, come
-    già in «sul web»; i controlli di `preview-release.py` cercano quelle righe lettera per lettera (`send_to`, `car_row`, `written`…): si cambiano insieme.
+16. `search/Planner.kt`: alla prima ricerca dopo una lettura del calendario, se le parole stanno solo nei cinque anni prima, le fonti lente si possono richiedere una volta in più, e una che tarda va in fondo. Nessuna prova lo mostra ancora.
+17. Nella lista degli impegni passati, coi caratteri al 200%, la data va a capo dopo il puntino.
+
+## La famiglia (myCar, Plancia, Xonos)
+
+18. Quando si spegne myGlass da dentro myCar, la scheda «Ho trovato myCar» si mostra una volta, e il suo sì riaccende myCar: da decidere con l'utente se va bene.
+19. `hello` di myCar dice anche se in un servizio si è entrati (`signed_in`) prima del sì; myGlass non lo legge. Da togliere dalla porta di myCar, quando ci si lavora (lì scrive solo Fable 5.2).
+20. myCar potrebbe preparare le icone dei servizi già al sì, invece di prenderle alla prima domanda.
 
 ## Da guardare sul telefono vero
 
-17. «domani» scritto subito dopo lo sblocco con 6.600 impegni (oltre 150 ms, 500 la prima volta, il gruppo «Impegni» finisce in fondo); la tastiera vera sopra la scheda «Nuovo impegno» e la riga della nota; il widget mentre DAVx⁵ sincronizza tutti gli anni; TalkBack su «Mostra altri, 18» e sull'Agenda con «Altri 12 oggi»; l'arancione di «Passato» al sole.
+21. «domani» scritto subito dopo lo sblocco con 6.600 impegni (oltre 150 ms, 500 la prima volta, il gruppo «Impegni» finisce in fondo); la tastiera vera sopra la scheda «Nuovo impegno» e la riga della nota; il widget mentre DAVx⁵ sincronizza tutti gli anni; TalkBack su «Mostra altri, 18» e sull'Agenda con «Altri 12 oggi»; l'arancione di «Passato» al sole.
+22. La scheda «Ho trovato myCar»: come sale e come arrivano le icone a 120 Hz; la prima riga «Cerca “…” in Spotify» dopo il sì; la tastiera sopra le ultime ricerche; TalkBack sulla scheda.
