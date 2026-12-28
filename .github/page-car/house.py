@@ -26,7 +26,7 @@ TOKEN = os.environ["HA_TOKEN"]
 ROOMS = [
     ("mdi:sofa", "Living room", "Soggiorno", [
         ("page_living_ceiling", "light", "Ceiling light", "Lampadario"),
-        ("page_living_reading", "light", "Reading lamp", "Lampada da lettura"),
+        ("page_living_floor", "light", "Floor lamp", "Piantana"),
         ("page_living_blind", "cover", "Blind", "Tapparella"),
         ("page_living_temperature", "sensor", "Temperature", "Temperatura"),
     ]),
@@ -44,11 +44,13 @@ ROOMS = [
 TITLE = {"en": "Home", "it": "Casa"}
 DASHBOARD = "dashboard-home"
 # How each thing is when Home Assistant starts: lights on or off and how bright, blinds how open.
-LIGHTS = {"page_living_ceiling": (True, 70), "page_living_reading": (False, 45), "page_kitchen_island": (True, 60),
+LIGHTS = {"page_living_ceiling": (True, 70), "page_living_floor": (False, 45), "page_kitchen_island": (True, 60),
           "page_kitchen_cabinet": (False, 80), "page_bedroom_bedside": (False, 30)}
 BLINDS = {"page_living_blind": 40, "page_bedroom_blind": 0}
-SENSORS = {"page_living_temperature": ("21.5", "°C", "temperature"), "page_kitchen_thermometer": ("22", "°C", "temperature"),
-           "page_bedroom_humidity": ("48", "%", "humidity")}
+# Sensors: (value, unit, kind, decimals shown).
+SENSORS = {"page_living_temperature": ("21.5", "°C", "temperature", 1),
+           "page_kitchen_thermometer": ("22", "°C", "temperature", 0),
+           "page_bedroom_humidity": ("48", "%", "humidity", 0)}
 
 
 def package():
@@ -102,7 +104,7 @@ def package():
             "            data: {value: \"{{ position }}\"}",
         ]
     out += ["    sensor:"]
-    for uid, (value, unit, kind) in SENSORS.items():
+    for uid, (value, unit, kind, _) in SENSORS.items():
         out += [
             f"      - name: {room[uid]} {english[uid].lower()}",
             f"        unique_id: {uid}",
@@ -218,6 +220,9 @@ def speak(language):
         for uid, kind, thing_en, thing_it in things:
             ws("config/entity_registry/update", entity_id=found[uid], area_id=area["area_id"],
                name=thing_en if language == "en" else thing_it)
+            if uid in SENSORS:  # 22 °C, not 22.0 °C
+                ws("config/entity_registry/update", entity_id=found[uid], options_domain="sensor",
+                   options={"display_precision": SENSORS[uid][3]})
             tile = {"type": "tile", "entity": found[uid]}
             if kind == "light":
                 tile["features"] = [{"type": "light-brightness"}]
