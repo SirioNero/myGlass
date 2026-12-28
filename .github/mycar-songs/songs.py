@@ -728,7 +728,11 @@ def quiet():
     whole = subprocess.run(["adb", "exec-out", "logcat -d -v threadtime -v uid -b main,system,events,crash"], capture_output=True, timeout=300).stdout.decode("utf-8", "replace")
     told = [line for line in whole.splitlines() if re.search(PHRASES, line, re.I) and "AccessibilityNodeInfoDumper" not in line]
     if told:
-        (OUT / "log-told.txt").write_text("\n".join(line[:300] for line in told))
+        # The start of each line, and where the words are in it, which may be far along: what wrote them and what says them.
+        def around(line):
+            found = re.search(PHRASES, line, re.I)
+            return line[:200] + (" … " + line[max(200, found.start() - 400):found.end() + 200] if found.start() > 150 else line[200:found.end() + 200])
+        (OUT / "log-told.txt").write_text("\n".join(around(line) for line in told))
         # Who wrote them, by the tag and the app of the uid: what the words were is in log-told.txt only.
         apps = {int(uid): name for name, uid in re.findall(r"package:(\S+) uid:(\d+)", adb("shell", "cmd package list packages -U"))}
         def who(line):
