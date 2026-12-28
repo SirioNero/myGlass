@@ -9427,8 +9427,8 @@ PLAN_DETAIL = "Come “dentista martedì alle 15”: Friend si apre già riempit
 # The words of what is typed, none of which is to be anywhere but in the calendar: in the log all of them, in the files the names,
 # which no code of myGlass has by chance.
 PLAN_KEPT = {"Brambilla", "Ottorino"}
-# Where the card says it opens: of what repeats, that the repetition is to be looked at there, as some calendar apps open it once.
-PLAN_OPENS, PLAN_REPEATS = "Si apre in Friend, già riempito", "Si apre in Friend: guarda lì che si ripeta"
+# Where the card says it opens: of what repeats, that the repetition is to be checked there, as some calendar apps open it once.
+PLAN_OPENS, PLAN_REPEATS = "Si apre in Friend, già riempito", "Si apre in Friend: controlla che si ripeta"
 PLAN_WORDS = PLAN_KEPT | {"dentista", "riunione", "compleanno", "ferie", "palestra", "cena"}
 # What Android opens the page of a new event for, as myGlass asks it (EventInsert.kt), and that of the friend.
 NEW_EVENT, NEW_EVENTS = "vnd.android.cursor.dir/event", f"{FRIENDLY}/.NewEvents"
@@ -9562,7 +9562,7 @@ def plan_card():
 def plan_taps():
     """A touch on the card opens the page of a new event of the calendar, the friend, filled in with what was written and with nothing
     else: of one hour, of two, all day, of more days, every Tuesday. The end is always there, an hour after the begin where it is not
-    written. The card of what repeats says to look at the repetition there. Back from there, nothing opens it again by itself."""
+    written. The card of what repeats says to check the repetition there. Back from there, nothing opens it again by itself."""
     told = []
     for kind, (typed, title, begin, end, all_day, rule) in plan_written().items():
         before = plan_written()
