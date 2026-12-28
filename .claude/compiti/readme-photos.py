@@ -22,10 +22,13 @@ SCREEN, ON_PAGE = (1080, 2400), (720, 1600)
 DP = 2.625
 LANGUAGES = "en", "it"
 
-# One search after the other, letter by letter, as it comes: for each, the field with nothing in it for so long, after its first
-# letter, after two or three, and all of it, in milliseconds. It begins with all of the first one, which a page that shows only one
-# picture has whole, and ends with its first letters.
-SEARCHES, EMPTY, FIRST, THEN, WHOLE = 6, 400, 300, 300, 2200
+# One search after the other, as it comes: for each, the field with nothing in it for so long, after two or three letters, and all
+# of it, in milliseconds. It begins with all of the first one, which a page that shows only one picture has whole, and ends with its
+# first letters. Not after the first letter alone: there the results closed on the row of the web, and opened again, three jumps in
+# a moment that looked like something wrong.
+SEARCHES, EMPTY, THEN, WHOLE = 6, 400, 400, 2400
+# Those that go from nothing to all of it, as long as the others, by their place: the measure, whose first letters find nothing yet.
+AT_ONCE = {5}
 # What is cut out of the screen for it: all its width, from 22 dp over the field to under the two files that cal finds (the keyboard
 # of the emulator is not on the screen), and over the apps to download that come under the board of the kitchen.
 SEARCH_BOX = 0, 110, 1080, 1410
@@ -161,14 +164,18 @@ def main():
     pictures, frames = {}, {}
     for language in LANGUAGES:
         search = f"readme-search-{language}"
-        # Each search with its four moments; the field with nothing in it is the same for all of them.
-        moments = [[cut(screen(f"{search}-{at}-{step}"), SEARCH_BOX) for step in (1, 2, 3)] for at in range(1, SEARCHES + 1)]
+        # Each search after two or three letters, and all of it; the field with nothing in it is the same for all of them.
+        moments = [[cut(screen(f"{search}-{at}-{step}"), SEARCH_BOX) for step in (2, 3)] for at in range(1, SEARCHES + 1)]
         empty = cut(screen(f"{search}-empty"), SEARCH_BOX)
-        order = [(moments[0][2], WHOLE)]
-        for begins, then, whole in moments[1:] + moments[:1]:
-            order += [(empty, EMPTY), (begins, FIRST), (then, THEN)] + ([(whole, WHOLE)] if whole is not moments[0][2] else [])
+        order = [(moments[0][1], WHOLE)]
+        for at in [*range(2, SEARCHES + 1), 1]:
+            then, whole = moments[at - 1]
+            if at in AT_ONCE:
+                order += [(empty, EMPTY), (whole, THEN + WHOLE)]
+            else:
+                order += [(empty, EMPTY), (then, THEN)] + ([(whole, WHOLE)] if at != 1 else [])
         frames[f"search-{language}"] = order
-        pictures[f"search-{language}-still"] = moments[0][2]
+        pictures[f"search-{language}-still"] = moments[0][1]
         house = f"readme-house-{language}"
         pictures[f"house-{language}"] = cut(screen(house), told(house, house_box))
         people = f"readme-people-{language}"
