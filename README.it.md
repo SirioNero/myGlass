@@ -155,7 +155,9 @@ Cinque permessi restano spenti finché non accendi tu quello che li vuole:
 
 Senza, tutto il resto funziona uguale. Le cose di casa ad Android non chiedono niente: le permetti in Plancia. Uno in
 più, *accedi ai profili nascosti*, Android lo dà senza chiedere, e solo alla Home del telefono: serve a mostrare lo
-spazio privato.
+spazio privato. Altri due arrivano con l'app e non chiedono niente: quello per chiedere di disinstallare un'app, per
+*Disinstalla* nel menu di un'app, dove Android chiede ogni volta; e, su GrapheneOS, *Sensori*, per *Luce che ti segue* in
+Aspetto: senza, la luce sul vetro resta ferma.
 
 ## Cosa Android non permette
 
