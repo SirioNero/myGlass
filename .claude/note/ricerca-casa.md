@@ -109,5 +109,17 @@
     «dall'elenco», e non promette altro. Quante lettere al più lo dice `lists` (`longest`, 200 con Plancia), contate come
     `trim().length` da tutte e due. Il `title` di `note` è il nome che `lists` ha dato, uguale, mai quello accorciato per lo
     schermo: la fonte lo confronta col nome di adesso, e se no ogni nota tornerebbe `changed`, si richiederebbero gli
-    elenchi e si ricomincerebbe. myGlass non le ha ancora; la porta di Plancia che le fa è sul ramo `claude/myglass-note`
-    del suo repository, e la unisce l'utente.
+    elenchi e si ricomincerebbe. La porta di Plancia che le fa è sul ramo `claude/myglass-note` del suo repository, e la
+    unisce l'utente: finché non c'è in una Release, con Plancia non c'è un elenco da scegliere.
+  - In myGlass (`NoteDoor.kt`, `Jot.kt`; la riga e la pagina in `ricerca.md`) un elenco si sceglie solo con Casa accesa e
+    permessa a quella stessa app: la concessione delle note (`NotesTo`) ha la firma della casa, e va via con lei. Gli elenchi
+    si chiedono solo per la pagina "Ricerca", quando si apre e quando si torna lì, e dopo una nota tornata `changed`, che
+    cambia solo quello che la pagina mostrerà: sotto il dito la riga resta com'è. Una nota solo col tocco. Le chiamate sono
+    quelle delle azioni, una alla volta (`OneCall`): `lists` aspetta 8 secondi, `note` e `unnote` 12, e una risposta che arriva
+    dopo non la sente nessuno. Si chiede solo a una fonte che ha detto `notes`: una di prima non ha la riga, e la pagina dice
+    di aggiornarla. Con `notes` spento la riga dice prima del tocco che la fonte non lo permette ancora, e il tocco apre la
+    sua app; una nota tornata `not_allowed` lo spegne lo stesso, finché un `hello` non dice altro, e tornando dall'app, con
+    le note spente, le si dice di nuovo `hello`. L'id e il nome di un elenco, e l'`undo`, si tengono come sono arrivati,
+    perché tornano alla fonte uguali, ma solo dentro le misure del patto: uno vuoto o troppo lungo lascia fuori quell'elenco, o
+    quell'`undo`, che c'è solo con `done`; `longest` non passa le lettere che myGlass manda al più (`listsOf`, `notedOf`, con
+    `HousePactTest`). Sullo schermo i nomi passano da `told`.
