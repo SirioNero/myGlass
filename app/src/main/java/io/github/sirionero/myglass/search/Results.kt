@@ -667,6 +667,9 @@ internal fun Modifier.seesDown(down: Down): Modifier = pointerInput(down) {
  */
 internal fun Searching.cameFor(one: Found, down: Down): Boolean = came.counts(one.arrival, down.at ?: SystemClock.uptimeMillis())
 
+/** The row of [one] has done what it does: for half a second a touch on it counts no more ([Arrivals.ran]). */
+internal fun Searching.ran(one: Found) = came.ran(one.arrival, SystemClock.uptimeMillis())
+
 /**
  * A row: what was found, and what touching it does, that TalkBack says too. One that [opens] nothing is only read. What a row
  * says that is [spoken] is read aloud also when it changes by itself. What is of a certain [time] says it at the other end of
