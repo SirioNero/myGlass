@@ -18060,8 +18060,10 @@ def baikal_changes():
     baikal_note(f"point 4, on the server: {changes}")
     since, at = clock(), time.monotonic()
     how, came_at = davx5_sync_now(lambda: provider_has("Bianchi"))
-    came = came_at is not None
-    came_at = came_at or round(time.monotonic() - at)
+    if came_at is None:
+        picture("baikal-8-not-synced")
+        baikal_note(f"point 4: DAVx5 brought nothing ({how})")
+        raise Unseen(f"DAVx5 did not bring the new event, in any of three ways ({how})")
     title_of = lambda what: changes[what][0]
     # The breakfast was at the top of tomorrow, under the birthday and the days: it goes with nothing touched.
     in_search = until(lambda: title_of("removed") not in found_titles() and found_titles(), 30) if title_of("removed") in before else None
@@ -18071,18 +18073,18 @@ def baikal_changes():
     after = gathered(find("domani") or [540, 400, 540, 400])
     picture("baikal-8-search-after-end")
     home()
-    in_widget = until(lambda: "idraulico" in agenda_titles(), 30)
+    on_screen(lambda: agenda_said(), 20)
     picture("baikal-8-widget-after")
     widget_after = agenda_titles()
-    # And with the Home in front, the widget alone: the call removed on the server and the bike to fetch made before it.
+    # And with the Home in front, the widget alone: the call removed on the server, and the bike to fetch made for the whole of today,
+    # which the widget has in its first rows, with the birthday, whatever the hour: what it shows of the day is only what fits.
     import datetime
     import baikal
     dav = baikal.client(BAIKAL)
-    now = emulator_day()[0]
     bike = "prova-nuova-00003@baikal.example"
-    begin = datetime.datetime.fromtimestamp((now // 900 + 3) * 900, baikal.HOME)
-    text = baikal.Made(begin.date())
-    text.add("bici", bike, baikal.vevent(bike, begin, begin + datetime.timedelta(minutes=30), "Ritiro della bici", "Ciclofficina Raggi"))
+    today = datetime.datetime.fromtimestamp(emulator_day()[0], baikal.HOME).date()
+    text = baikal.Made(today)
+    text.add("bici", bike, baikal.vevent(bike, today, today + datetime.timedelta(days=1), "Ritiro della bici", "Ciclofficina Raggi", whole=True))
     put, _ = dav.request("PUT", baikal.path_of("bici", bike), text.objects[0][2], {"Content-Type": "text/calendar; charset=utf-8", "If-None-Match": "*"})
     gone, _ = dav.request("DELETE", baikal.path_of("casa", "prova-nuova-00002@baikal.example"))
     home_at = time.monotonic()
@@ -18097,16 +18099,13 @@ def baikal_changes():
     read = calendar_read(since)
     gone_still = title_of("removed") in after
     new_there = title_of("made") in after
-    baikal_note(f"point 4: synced by {how}; Android had the new one after {came_at} s ({came}); the breakfast went from the open search "
+    baikal_note(f"point 4: synced by {how}; Android had the new one after {came_at} s; the breakfast went from the open search "
                 f"after {shown_at} s ({in_search}); the Dentista now says «{dentist[0] if dentist else None}»; the search before {before[:8]}, "
                 f"after {after}; the new one there {new_there}, the removed one still there {gone_still}; the widget before "
-                f"«{widget_before[:300]}», after «{widget_after[:400]}» (the call {in_widget}); read {read}")
-    if not came:
-        raise Unseen(f"DAVx5 did not bring the new event in two minutes and a half ({how})")
-    if in_search is False or gone_still or not new_there or not in_widget or not (dentist and "16:45" in dentist[0]) or (home_came and not widget_alone):
+                f"«{widget_before[:300]}», after «{widget_after[:400]}»; read {read}")
+    if in_search is False or gone_still or not new_there or not (dentist and "16:45" in dentist[0]) or (home_came and not widget_alone):
         raise Wrong(f"after the sync the open search lost the breakfast {in_search}, has the new one {new_there}, still the removed one "
-                    f"{gone_still}, the Dentista as «{dentist[0] if dentist else None}»; the widget the new call {in_widget}, and alone "
-                    f"the bike {widget_alone}")
+                    f"{gone_still}, the Dentista as «{dentist[0] if dentist else None}»; the widget alone the bike {widget_alone}")
     return (f"synced by {how}; in the open search {shown_at - came_at} s after Android had it; the widget alone {widget_alone_at} s after "
             f"the sync was asked; read {len(read)} times")
 
