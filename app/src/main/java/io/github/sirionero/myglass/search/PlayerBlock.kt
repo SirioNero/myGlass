@@ -66,9 +66,10 @@ private val COVER_ROUND = 8.dp
  * The row that looks for what was typed inside a music or video app that is on ([Found.Listen]): its icon, «Search “…” in Spotify»,
  * and under it what a touch does, or what the app is doing. One that opens on its own results opens there with the words; one that
  * answers is asked, and its songs come under the row, three and then the word that shows the others, which [unfold]s them
- * ([unfolded] are the apps whose songs are all shown, for these words). One that does neither says so, and takes no touch. Until a touch nothing reaches the app,
- * and a touch counts only on a row that has been there, as it is, for a moment ([Knock]), as on the row that asks the web; so does
- * the button that has it play at once what it finds first, for an app that takes that. "Go" never comes here.
+ * ([unfolded] are the apps whose songs are all shown, for these words). One that does neither says so, and takes no touch. Until
+ * a touch nothing reaches the app, and a touch counts only on a row that has been there, as it is, for a moment ([Knock]), as on
+ * the row that asks the web; so does the button that has it play at once what it finds first, for an app that takes that. "Go"
+ * never comes here.
  */
 @Composable
 internal fun ListenRow(
