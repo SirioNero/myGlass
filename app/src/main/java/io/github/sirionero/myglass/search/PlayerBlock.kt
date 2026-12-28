@@ -197,7 +197,7 @@ private class Here {
 
 /**
  * A song that a music app found: its cover, its title and what it says of it. A touch has the app play it; while the app is asked
- * the row says so. If it does not play within four seconds, and the row is still there to be seen, the app opens as from the list
+ * the row says so. If it does not play within eight seconds, and the row is still there to be seen, the app opens as from the list
  * of the apps: there somebody can see why.
  */
 @Composable

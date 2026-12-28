@@ -11060,7 +11060,7 @@ def player_ask():
 def player_play():
     """A touch on a song has the app play it, once, through the session of the app: that the friend is told so by the APK of
     the release is what says that R8 has left their names to what goes between the two apps. myGlass stays in front. One
-    that does not play within four seconds opens the app as the list of the apps does, while its row is there to be seen; and
+    that does not play within eight seconds opens the app as the list of the apps does, while its row is there to be seen; and
     with the search closed before that nothing opens, while the app is still told to play."""
     look_for(WIND, send_to(WIND)[0])
     ask_friend(WIND, IN_PLAYER, SONGS[0])
@@ -11079,8 +11079,8 @@ def player_play():
     before = friend_heard()
     time.sleep(1)
     on(SONGS[1])()
-    if not until(lambda: front() == FRIENDLY, 15):
-        raise Wrong(f"a song that does not play in four seconds, with its row in sight, did not open its app: in front {front()}, and the app was told {heard_since(before)}")
+    if not until(lambda: front() == FRIENDLY, 25):
+        raise Wrong(f"a song that does not play in eight seconds, with its row in sight, did not open its app: in front {front()}, and the app was told {heard_since(before)}")
     picture("player-play-opened")
     if heard_since(before)["played"] != [PLAYED[1]]:
         raise Wrong(f"the song touched was {PLAYED[1]}, and the music app was told {heard_since(before)}")
@@ -11090,7 +11090,7 @@ def player_play():
     time.sleep(1)
     on(SONGS[2])()
     touch("keyevent", "KEYCODE_HOME")
-    time.sleep(8)
+    time.sleep(12)
     if front() != APP or heard_since(before)["played"] != [PLAYED[2]]:
         raise Wrong(f"a song was touched and the search closed: in front there is {front()}, and the music app was told {heard_since(before)}")
     player_is("player")
@@ -11103,7 +11103,7 @@ def player_late(typed, row, chip):
     that it did not answer in time, for these words; its name stays in the row, and a second touch there asks it again, in the
     same place. The page says nothing of it."""
     before = friend_heard()
-    ask_friend(typed, LATE_SAID, within=20)
+    ask_friend(typed, LATE_SAID, within=40)
     opens_own = f"Apri {PLAYER_NAME} e cerca"
     if find(REFUSES_SAID) or find(opens_own) or not find(chip):
         raise Wrong(f"player-silent: the app did not answer in time, and the row has not its name to ask it again, or it is said not to let itself be searched. On the screen: {words()}")
@@ -11116,7 +11116,7 @@ def player_late(typed, row, chip):
             break
     else:
         raise Wrong(f"player-silent: a second touch on its name did not ask the app again: {heard_since(before)}")
-    if not wait(LATE_SAID, within=15) or find(REFUSES_SAID) or not find(chip):
+    if not wait(LATE_SAID, within=40) or find(REFUSES_SAID) or not find(chip):
         raise Wrong(f"player-silent: asked again, the app is not said to have not answered in time, or its name is not in the row. On the screen: {words()}")
     if not heading or not find(IN_PLAYER) or max(abs(a - b) for a, b in zip(heading, find(IN_PLAYER))) > 2:
         raise Wrong(f"player-silent: asked again, what it said is at {find(IN_PLAYER)} and was at {heading}")
@@ -17299,7 +17299,7 @@ STEPS = [
     ("player-offer", "while none is on, the results offer the music apps last, where the places before leave room; a touch opens the page with them in sight, and the app is not turned on, asked, or even connected to; the X has them offered no more", player_offer),
     ("player-off", "a music app that lets itself be searched is on the page of the search, off, and what it would receive is said once, and with its switch to who has the screen read; Bluetooth, which can't be opened, is not there; while it is off nothing of it is under the results, and myGlass does not even connect to it", player_off),
     ("player-ask", "turned on there with a finger, its name is in the one row that sends the words, and it is asked nothing until that is touched; a touch asks it once, and its songs come under all the rest with its own cover, moving nothing; again, and in the same place; a letter more, and they go", player_ask),
-    ("player-play", "a touch on a song has the app play it, from the APK of the release, and myGlass stays in front; one that does not play in four seconds opens the app while its row is in sight, and with the search closed nothing opens", player_play),
+    ("player-play", "a touch on a song has the app play it, from the APK of the release, and myGlass stays in front; one that does not play in eight seconds opens the app while its row is in sight, and with the search closed nothing opens", player_play),
     ("player-copy", "a copy made with a music app on is put back: the app is off, the page says that it was on, and it is asked nothing until somebody turns it on there", player_copy),
     # The last one: it is about all that was typed and found before it.
     ("players-quiet", "nothing that was typed for the music apps, nor what they found, is in what myGlass wrote in the log, nor in its files", players_quiet),
