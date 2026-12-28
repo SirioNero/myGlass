@@ -1237,6 +1237,9 @@ agenda() {
   chosen "$(agendas "$first" 0,0,4,3 0,3,2,2 2-battery:2,3,2,2)"
   show --es theme light; shot agenda-drawn-tall 4
   for state in nothing refused; do show --es theme light --es agenda $state; shot agenda-says-$state 3; done
+  # And what it says there in every size, in a line too, where it is beside its sign as what plays is.
+  chosen "$(agendas "$first" 0,0,4,1 0,1,2,1 2,1,1,1 3,1,1,2 0,2,3,2 3,3,1,1 0,4,2,2 2,4,1,1)"
+  show --es theme light --es agenda refused; shot agenda-says-refused-sizes 3
   # In each theme over its own wallpaper, and over photos that are not like their theme.
   chosen "$(agendas "$first" 0,0,4,2 0,2,2,2 2,2,2,1 2,3,1,1 3,3,1,1 0,4,4,1)"; chosen '{"photos": {}, "lays": {}}'
   for theme in light dark monokai $others; do show --es theme $theme; shot agenda-theme-$theme 4; done
