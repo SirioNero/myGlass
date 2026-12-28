@@ -9,7 +9,8 @@ La strada di Android, in tre pezzi separati:
 
 - **le orecchie non sono di myGlass**: la ricerca chiede al telefono di ascoltare (`SpeechRecognizer`), il telefono usa il
   riconoscimento scelto nelle sue Impostazioni. Su GrapheneOS oggi è Whisper (F-Droid), che capisce ma è lento: nell'emulatore
-  30 s a frase. Il vero orecchio italiano è myCar (un terzo di secondo, cinque frasi su cinque), se lo offre nello stesso modo;
+  30 s a frase. Il vero orecchio italiano è myCar (sul computer delle prove un terzo di secondo a frase, cinque su cinque), se
+  lo offre nello stesso modo;
 - **la testa è la ricerca di sempre**, con quattro regole nuove, senza rete;
 - **la mano è un tocco**: dopo una frase detta non parte niente da solo.
 
@@ -153,8 +154,10 @@ finestra non sente: il suo PulseAudio è finto (`audio/paaudio-headless-impl.c` 
 6 ([52249904467](https://github.com/SirioNero/myGlass/actions/runs/52249904467)) Home Assistant; 7 e 9 pubblicano; 8
 ([52255716993](https://github.com/SirioNero/myGlass/actions/runs/52255716993)) l'emulatore con la finestra (Xvfb).
 
-**Cosa vale il tempo dell'emulatore**: un x86_64 con KVM su 4 core, Whisper in codice nativo: tempi da piccolo server, non da
-telefono. Whisper passa sempre 30 s di audio, qualunque sia la frase, quindi il suo tempo non scende con frasi corte.
+**Cosa vale il tempo dell'emulatore**: poco. È un x86_64 con KVM su 4 core, senza grafica vera; Whisper passa sempre 30 s di
+audio, qualunque sia la frase, e lo stesso modello small sul runner, fuori dall'emulatore (faster-whisper, in Home Assistant),
+scrive in 2 s invece di 30. Dice cosa scrive, che le strade funzionano e cosa Android permette; quanto ci mette un telefono:
+non verificato.
 
 **Non provato**: un telefono vero, GrapheneOS, i suoi gesti e il nome delle sue pagine; Android 17; Sayboard e le parole a metà;
 myCar come `RecognitionService` (non esiste); i timer di Home Assistant con un altoparlante; la fluidità.
