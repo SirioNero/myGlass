@@ -65,8 +65,8 @@ Home Assistant.
 
 <p align="center"><i>La cucina, con una luce che si abbassa; e chi è fuori. La casa è inventata.</i></p>
 
-- **Scrivi il nome di una cosa**, una luce, una tapparella o un sensore: arriva con com'è adesso, e un tasto per quello
-  che si comanda da lì.
+- **Scrivi il nome di una cosa**, una luce, una tapparella o un sensore: arriva e dice com'è adesso, con un tasto per
+  quello che si comanda da lì.
 - **Scrivi il nome di una stanza** e la stanza arriva: una barra per le luci, che un tocco accende o spegne e un dito di
   lato fa più forti o più deboli; una barra per la musica, col volume e la pausa; una tessera per tutto il resto.
 - **Tieni premuta una luce che si può abbassare**, e ha una barra tutta sua.

@@ -65,8 +65,8 @@ knows your Home Assistant.
 
 <p align="center"><i>The kitchen, with a light going down; and who is out. The house is invented.</i></p>
 
-- **Type the name of a thing**, a light, a blind or a sensor: it comes with how it is, and a button for what can be done
-  from there.
+- **Type the name of a thing**, a light, a blind or a sensor: it comes and says how it is, with a button for what can be
+  done from there.
 - **Type the name of a room** and the room comes: a bar for its lights, which a tap turns on or off and a finger
   sideways makes brighter or dimmer; a bar for its music, with the volume and the pause; a tile for everything else.
 - **Hold a light that dims**, and it gets a bar of its own.
