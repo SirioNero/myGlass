@@ -1,0 +1,9 @@
+apps-menus
+     91 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     20 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     27 s  before its checks, the real apps are installed
+    310 s  apps-menus
+    160 s  apps-actions
+      7 s  the logs, at the end
+    550 s  all of apps-menus: 650 s before the 1200 s after which no other check starts

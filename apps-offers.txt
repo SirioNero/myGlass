@@ -1,0 +1,119 @@
+18 of the real apps offer widgets: de.schildbach.oeffi, fr.gaulupeau.apps.InThePoche, org.andstatus.todoagenda, com.darshancomputing.BatteryIndicatorPro, de.kaffeemitkoffein.tinyweatherforecastgermany, com.omgodse.notally, it.feio.android.omninotes.foss, org.fossify.notes, ws.xsoh.etar, cat.mvmike.minimalcalendarwidget, org.dmfs.tasks, org.oxycblt.auxio, ch.blinkenlights.android.vanilla, de.danoeh.antennapod, org.isoron.uhabits, net.sourceforge.opencamera, com.w2sv.wifiwidget, io.homeassistant.companion.android.minimal
+The apps of the list: Abitudini, Agenda Todo, AntennaPod, Auxio, BatteryBot Pro, Calendario, Etar, Galleria, Home Assistant, Messaggi, MinCal Widget, Notally, Note, Öffi, Omni Notes FOSS, Open Camera, OpenTasks, Orologio, Search, Tiny Weather Forecast Germany, UI di sistema, Vanilla Music, wallabag, WiFi Widget
+1 Cronologia, 2 × 1
+1 Frequenza, 2 × 1
+1 Obiettivo, 2 × 1
+1 Punteggio, 2 × 1
+1 Serie, 2 × 1
+1 Spunta, 1 × 1
+1 Agenda Todo, 3 × 2
+2 Punteggio, 2 × 1
+2 Serie, 2 × 1
+2 Spunta, 1 × 1
+2 Agenda Todo, 3 × 2
+2 AntennaPod, 3 × 1
+2 In riproduzione, 3 × 2
+3 AntennaPod, 3 × 1
+3 In riproduzione, 3 × 2
+3 BatteryBot Cerchio, 1 × 1
+3 BatteryBot Completo, 3 × 1
+3 Calendario, 2 × 2
+3 Etar, 2 × 2
+3 Etar, 3 × 3
+4 Calendario, 2 × 2
+4 Etar, 2 × 2
+4 Etar, 3 × 3
+4 Etar, 3 × 2
+4 Galleria fotografica, 3 × 2
+5 Etar, 3 × 2
+5 Galleria fotografica, 3 × 2
+5 Lista delle cose da fare, 3 × 2
+5 Pulsante azione, 2 × 1
+5 Stato entità, 2 × 1
+5 Widget del lettore multimediale, 4 × 1
+5 Widget immagine, 2 × 2
+5 Widget modello, 2 × 1
+6 Pulsante azione, 2 × 1
+6 Stato entità, 2 × 1
+6 Widget del lettore multimediale, 4 × 1
+6 Widget immagine, 2 × 2
+6 Widget modello, 2 × 1
+6 Messaggi, 3 × 2
+6 Messaggi, 3 × 2
+6 MinCal Widget, 3 × 2
+7 Messaggi, 3 × 2
+7 Messaggi, 3 × 2
+7 MinCal Widget, 3 × 2
+7 MinCal Widget, 3 × 1
+7 Single note or list, 4 × 2
+7 Note, 2 × 2
+8 Single note or list, 4 × 2
+8 Note, 2 × 2
+8 Departure times of nearest favorite station, 4 × 2
+8 Omni Notes FOSS, 3 × 1
+8 Omni Notes FOSS, 3 × 2
+9 Departure times of nearest favorite station, 4 × 2
+9 Omni Notes FOSS, 3 × 1
+9 Omni Notes FOSS, 3 × 2
+9 Scatta foto, 1 × 1
+9 Attività attuali, 2 × 1
+9 Attività attuali 4x4, 3 × 3
+10 Scatta foto, 1 × 1
+10 Attività attuali, 2 × 1
+10 Attività attuali 4x4, 3 × 3
+10 Orologio analogico, 2 × 2
+10 Orologio digitale, 3 × 2
+10 Search, 3 × 1
+11 Attività attuali 4x4, 3 × 3
+11 Orologio analogico, 2 × 2
+11 Orologio digitale, 3 × 2
+11 Search, 3 × 1
+11 Classic, 4 × 2
+11 grafico, 3 × 1
+11 Orologio e meteo, 3 × 2
+12 Search, 3 × 1
+12 Classic, 4 × 2
+12 grafico, 3 × 1
+12 Orologio e meteo, 3 × 2
+12 Tempo compatto, 4 × 1
+12 Conversazione, 2 × 1
+12 Vanilla Music 1x1, 1 × 1
+12 Vanilla Music 2x2 A, 2 × 2
+13 Tempo compatto, 4 × 1
+13 Conversazione, 2 × 1
+13 Vanilla Music 1x1, 1 × 1
+13 Vanilla Music 2x2 A, 2 × 2
+13 Vanilla Music 2x2 B, 2 × 2
+13 Vanilla Music 4x1 A, 3 × 1
+13 Vanilla Music 4x1 B, 3 × 1
+13 Vanilla Music 4x1 White, 3 × 1
+14 Conversazione, 2 × 1
+14 Vanilla Music 1x1, 1 × 1
+14 Vanilla Music 2x2 A, 2 × 2
+14 Vanilla Music 2x2 B, 2 × 2
+14 Vanilla Music 4x1 A, 3 × 1
+14 Vanilla Music 4x1 B, 3 × 1
+14 Vanilla Music 4x1 White, 3 × 1
+14 wallabag, 1 × 1
+15 Vanilla Music 1x1, 1 × 1
+15 Vanilla Music 2x2 A, 2 × 2
+15 Vanilla Music 2x2 B, 2 × 2
+15 Vanilla Music 4x1 A, 3 × 1
+15 Vanilla Music 4x1 B, 3 × 1
+15 Vanilla Music 4x1 White, 3 × 1
+15 wallabag, 1 × 1
+16 Vanilla Music 1x1, 1 × 1
+16 Vanilla Music 2x2 A, 2 × 2
+16 Vanilla Music 2x2 B, 2 × 2
+16 Vanilla Music 4x1 A, 3 × 1
+16 Vanilla Music 4x1 B, 3 × 1
+16 Vanilla Music 4x1 White, 3 × 1
+16 wallabag, 1 × 1
+16 WiFi Widget, 3 × 2
+17 Vanilla Music 2x2 A, 2 × 2
+17 Vanilla Music 2x2 B, 2 × 2
+17 Vanilla Music 4x1 A, 3 × 1
+17 Vanilla Music 4x1 B, 3 × 1
+17 Vanilla Music 4x1 White, 3 × 1
+17 wallabag, 1 × 1
+17 WiFi Widget, 3 × 2

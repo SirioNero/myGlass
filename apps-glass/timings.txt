@@ -1,0 +1,10 @@
+apps-glass
+     67 s  before this script: the emulator made and started
+     55 s  before its checks, the release installs
+     15 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     33 s  before its checks, the real apps are installed
+     12 s  before its checks, the agenda and the calendar are given appointments
+     60 s  before its checks, the widgets of the agenda, the calendar and the battery are put on the Home
+    124 s  apps-glass
+      5 s  the logs, at the end
+    304 s  all of apps-glass: 896 s before the 1200 s after which no other check starts

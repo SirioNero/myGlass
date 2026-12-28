@@ -1,0 +1,309 @@
+--- apps-first-uhabits, in front org.isoron.uhabits
+--- apps-first-uhabits, in front org.isoron.uhabits
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+org.isoron.uhabits:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+org.isoron.uhabits:id/background [0, 0, 1080, 2400]
+org.isoron.uhabits:id/view_pager [0, 0, 1080, 2400] scrollable
+org.isoron.uhabits:id/main [0, 0, 1080, 2400]
+org.isoron.uhabits:id/title [0, 63, 1080, 483] clickable 'Welcome'
+org.isoron.uhabits:id/image [0, 483, 1080, 1534] 'graphics'
+org.isoron.uhabits:id/description [0, 1534, 1080, 2164] clickable 'Loop Habit Tracker helps you create and maintain good habits.'
+org.isoron.uhabits:id/bottom [0, 2164, 1080, 2400]
+org.isoron.uhabits:id/skip [3, 2167, 234, 2398] clickable 'SKIP'
+org.isoron.uhabits:id/indicator_container [480, 2262, 600, 2302]
+android.widget.LinearLayout [480, 2262, 600, 2302]
+android.widget.ImageView [480, 2262, 520, 2302]
+android.widget.ImageView [520, 2262, 560, 2302]
+android.widget.ImageView [560, 2262, 600, 2302]
+org.isoron.uhabits:id/next [846, 2167, 1077, 2398] clickable 'NEXT'
+--- apps-first-uhabits, in front org.isoron.uhabits
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+org.isoron.uhabits:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+org.isoron.uhabits:id/background [0, 0, 1080, 2400]
+org.isoron.uhabits:id/view_pager [0, 0, 1080, 2400] scrollable
+org.isoron.uhabits:id/main [0, 0, 1080, 2400]
+org.isoron.uhabits:id/title [0, 63, 1080, 483] clickable 'Create some new habits'
+org.isoron.uhabits:id/image [0, 483, 1080, 1534] 'graphics'
+org.isoron.uhabits:id/description [0, 1534, 1080, 2164] clickable 'Every day, after performing your habit, put a checkmark on the app.'
+org.isoron.uhabits:id/bottom [0, 2164, 1080, 2400]
+org.isoron.uhabits:id/skip [3, 2167, 234, 2398] clickable 'SKIP'
+org.isoron.uhabits:id/indicator_container [480, 2262, 600, 2302]
+android.widget.LinearLayout [480, 2262, 600, 2302]
+android.widget.ImageView [480, 2262, 520, 2302]
+android.widget.ImageView [520, 2262, 560, 2302]
+android.widget.ImageView [560, 2262, 600, 2302]
+org.isoron.uhabits:id/next [846, 2167, 1077, 2398] clickable 'NEXT'
+--- apps-first-tasks, in front org.dmfs.tasks
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2337]
+android.widget.FrameLayout [0, 0, 1080, 2337]
+org.dmfs.tasks:id/action_bar_root [0, 0, 1080, 2337]
+android:id/content [0, 0, 1080, 2337]
+android.view.ViewGroup [0, 0, 1080, 2337]
+android.widget.LinearLayout [0, 136, 1080, 409]
+org.dmfs.tasks:id/toolbar [0, 136, 1080, 283]
+android.widget.TextView [42, 174, 185, 245] 'Tasks'
+androidx.appcompat.widget.LinearLayoutCompat [975, 136, 1080, 283]
+android.widget.ImageView [975, 146, 1080, 272] clickable 'More options'
+org.dmfs.tasks:id/tabs [0, 283, 1080, 409]
+android.widget.LinearLayout [0, 283, 1080, 409]
+android.widget.LinearLayout [0, 283, 180, 409]
+android.widget.ImageView [48, 304, 132, 388]
+android.widget.LinearLayout [180, 283, 360, 409] clickable
+android.widget.ImageView [228, 304, 312, 388]
+android.widget.LinearLayout [360, 283, 540, 409] clickable
+android.widget.ImageView [408, 304, 492, 388]
+android.widget.LinearLayout [540, 283, 720, 409] clickable
+android.widget.ImageView [588, 304, 672, 388]
+android.widget.LinearLayout [720, 283, 900, 409] clickable
+android.widget.ImageView [768, 304, 852, 388]
+android.widget.LinearLayout [900, 283, 1080, 409] clickable
+android.widget.ImageView [948, 304, 1032, 388]
+org.dmfs.tasks:id/pager [0, 409, 1080, 2337] scrollable
+android.widget.LinearLayout [0, 409, 1080, 2337]
+android:id/list [0, 409, 1080, 2337]
+android.widget.RelativeLayout [0, 409, 1080, 565]
+android.widget.LinearLayout [42, 430, 1038, 544]
+android:id/title [42, 430, 233, 493] 'My tasks'
+android.widget.LinearLayout [42, 493, 1038, 544]
+android:id/text1 [42, 493, 856, 544] 'Local'
+android:id/text2 [856, 493, 1017, 544] '0 tasks'
+org.dmfs.tasks:id/floating_action_button [891, 2148, 1038, 2295] clickable
+android:id/statusBarBackground [0, 0, 1080, 136]
+android:id/navigationBarBackground [0, 2337, 1080, 2400]
+--- apps-first-tasks, in front org.dmfs.tasks
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2337]
+android.widget.FrameLayout [0, 0, 1080, 2337]
+org.dmfs.tasks:id/action_bar_root [0, 0, 1080, 2337]
+android:id/content [0, 0, 1080, 2337]
+android.view.ViewGroup [0, 0, 1080, 2337]
+android.widget.LinearLayout [0, 136, 1080, 409]
+org.dmfs.tasks:id/toolbar [0, 136, 1080, 283]
+android.widget.TextView [42, 174, 185, 245] 'Tasks'
+androidx.appcompat.widget.LinearLayoutCompat [975, 136, 1080, 283]
+android.widget.ImageView [975, 146, 1080, 272] clickable 'More options'
+org.dmfs.tasks:id/tabs [0, 283, 1080, 409]
+android.widget.LinearLayout [0, 283, 1080, 409]
+android.widget.LinearLayout [0, 283, 180, 409]
+android.widget.ImageView [48, 304, 132, 388]
+android.widget.LinearLayout [180, 283, 360, 409] clickable
+android.widget.ImageView [228, 304, 312, 388]
+android.widget.LinearLayout [360, 283, 540, 409] clickable
+android.widget.ImageView [408, 304, 492, 388]
+android.widget.LinearLayout [540, 283, 720, 409] clickable
+android.widget.ImageView [588, 304, 672, 388]
+android.widget.LinearLayout [720, 283, 900, 409] clickable
+android.widget.ImageView [768, 304, 852, 388]
+android.widget.LinearLayout [900, 283, 1080, 409] clickable
+android.widget.ImageView [948, 304, 1032, 388]
+org.dmfs.tasks:id/pager [0, 409, 1080, 2337] scrollable
+android.widget.LinearLayout [0, 409, 1080, 2337]
+android:id/list [0, 409, 1080, 2337]
+android.widget.RelativeLayout [0, 409, 1080, 565]
+android.widget.LinearLayout [42, 430, 1038, 544]
+android:id/title [42, 430, 233, 493] 'My tasks'
+android.widget.LinearLayout [42, 493, 1038, 544]
+android:id/text1 [42, 493, 856, 544] 'Local'
+android:id/text2 [856, 493, 1017, 544] '0 tasks'
+org.dmfs.tasks:id/floating_action_button [891, 2148, 1038, 2295] clickable
+android:id/statusBarBackground [0, 0, 1080, 136]
+android:id/navigationBarBackground [0, 2337, 1080, 2400]
+--- apps-first-notally, in front com.omgodse.notally
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+com.omgodse.notally:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+android.widget.RelativeLayout [0, 0, 1080, 2400]
+com.omgodse.notally:id/ToolbarContainer [0, 136, 1080, 283]
+com.omgodse.notally:id/Toolbar [0, 136, 1080, 283]
+android.widget.ImageButton [0, 136, 147, 283] clickable
+androidx.appcompat.widget.LinearLayoutCompat [721, 136, 1080, 283]
+android.widget.TextView [721, 146, 848, 272] clickable 'Pin'
+android.widget.TextView [848, 146, 975, 272] clickable 'Share'
+android.widget.ImageView [975, 146, 1080, 272] clickable 'More options'
+com.omgodse.notally:id/ScrollView [0, 283, 1080, 2274]
+android.widget.LinearLayout [0, 283, 1080, 2274]
+com.omgodse.notally:id/EnterTitle [0, 283, 1080, 396] clickable 'Spesa'
+com.omgodse.notally:id/DateCreated [0, 396, 1080, 529] 'Monday, December 28, 2026'
+android.view.View [0, 529, 1080, 532]
+com.omgodse.notally:id/EnterBody [0, 532, 1080, 631] clickable 'Pane, latte, mele, caffè, detersivo'
+--- apps-first-notally, in front com.omgodse.notally
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+com.omgodse.notally:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+android.widget.RelativeLayout [0, 0, 1080, 2400]
+com.omgodse.notally:id/ToolbarContainer [0, 136, 1080, 283]
+com.omgodse.notally:id/Toolbar [0, 136, 1080, 283]
+android.widget.ImageButton [0, 136, 147, 283] clickable
+androidx.appcompat.widget.LinearLayoutCompat [721, 136, 1080, 283]
+android.widget.TextView [721, 146, 848, 272] clickable 'Pin'
+android.widget.TextView [848, 146, 975, 272] clickable 'Share'
+android.widget.ImageView [975, 146, 1080, 272] clickable 'More options'
+com.omgodse.notally:id/ScrollView [0, 283, 1080, 2274]
+android.widget.LinearLayout [0, 283, 1080, 2274]
+com.omgodse.notally:id/EnterTitle [0, 283, 1080, 396] clickable 'Spesa'
+com.omgodse.notally:id/DateCreated [0, 396, 1080, 529] 'Monday, December 28, 2026'
+android.view.View [0, 529, 1080, 532]
+com.omgodse.notally:id/EnterBody [0, 532, 1080, 631] clickable 'Pane, latte, mele, caffè, detersivo'
+--- apps-first-foss, in front it.feio.android.omninotes.foss
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+android.widget.RelativeLayout [0, 0, 1080, 2400]
+it.feio.android.omninotes.foss:id/view_pager [0, 0, 1080, 2400] scrollable
+it.feio.android.omninotes.foss:id/intro_background [0, 0, 1080, 2400]
+it.feio.android.omninotes.foss:id/intro_title [0, 0, 1080, 247] 'Welcome to Omni Notes!'
+it.feio.android.omninotes.foss:id/intro_image_small [0, 247, 1080, 1930]
+it.feio.android.omninotes.foss:id/intro_description [0, 1930, 1080, 2232] 'Thanks for using Omni Notes \nThe opensource alternative for productivity and leisure note-taking!'
+android.widget.TextView [0, 2232, 1080, 2400]
+it.feio.android.omninotes.foss:id/bottom [0, 2190, 1080, 2400]
+android.widget.LinearLayout [0, 2190, 1080, 2358]
+it.feio.android.omninotes.foss:id/dotLayout [300, 2190, 780, 2358]
+android.widget.ImageView [438, 2252, 472, 2296]
+android.widget.ImageView [472, 2252, 506, 2296]
+android.widget.ImageView [506, 2252, 540, 2296]
+android.widget.ImageView [540, 2252, 574, 2296]
+android.widget.ImageView [574, 2252, 608, 2296]
+android.widget.ImageView [608, 2252, 642, 2296]
+it.feio.android.omninotes.foss:id/next [780, 2190, 1080, 2358] clickable
+--- apps-first-foss, in front it.feio.android.omninotes.foss
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+android.widget.RelativeLayout [0, 0, 1080, 2400]
+it.feio.android.omninotes.foss:id/view_pager [0, 0, 1080, 2400] scrollable
+it.feio.android.omninotes.foss:id/intro_background [0, 0, 1080, 2400]
+it.feio.android.omninotes.foss:id/intro_title [0, 0, 1080, 247] 'Welcome to Omni Notes!'
+it.feio.android.omninotes.foss:id/intro_image_small [0, 247, 1080, 1930]
+it.feio.android.omninotes.foss:id/intro_description [0, 1930, 1080, 2232] 'Thanks for using Omni Notes \nThe opensource alternative for productivity and leisure note-taking!'
+android.widget.TextView [0, 2232, 1080, 2400]
+it.feio.android.omninotes.foss:id/bottom [0, 2190, 1080, 2400]
+android.widget.LinearLayout [0, 2190, 1080, 2358]
+it.feio.android.omninotes.foss:id/dotLayout [300, 2190, 780, 2358]
+android.widget.ImageView [438, 2252, 472, 2296]
+android.widget.ImageView [472, 2252, 506, 2296]
+android.widget.ImageView [506, 2252, 540, 2296]
+android.widget.ImageView [540, 2252, 574, 2296]
+android.widget.ImageView [574, 2252, 608, 2296]
+android.widget.ImageView [608, 2252, 642, 2296]
+it.feio.android.omninotes.foss:id/next [780, 2190, 1080, 2358] clickable
+--- apps-first-notes, in front org.fossify.notes
+android.widget.FrameLayout [28, 812, 1052, 1660]
+android.widget.LinearLayout [91, 1022, 989, 1450]
+android.widget.FrameLayout [91, 1022, 989, 1450]
+org.fossify.notes:id/action_bar_root [91, 1022, 989, 1450]
+android:id/content [91, 1022, 989, 1450]
+org.fossify.notes:id/parentPanel [91, 1022, 989, 1450]
+org.fossify.notes:id/topPanel [91, 1022, 989, 1154]
+org.fossify.notes:id/title_template [91, 1022, 989, 1154]
+org.fossify.notes:id/alertTitle [154, 1069, 481, 1154] 'Add to note'
+org.fossify.notes:id/customPanel [91, 1154, 989, 1450]
+org.fossify.notes:id/custom [91, 1154, 989, 1450]
+org.fossify.notes:id/dialog_radio_holder [91, 1154, 989, 1450]
+org.fossify.notes:id/dialog_radio_group [91, 1154, 989, 1450]
+android.widget.RadioButton [133, 1186, 947, 1302] clickable 'Create a new note'
+android.widget.RadioButton [133, 1302, 947, 1418] clickable 'General note'
+--- apps-first-notes, in front org.fossify.notes
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+org.fossify.notes:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+org.fossify.notes:id/main_coordinator [0, 0, 1080, 2400]
+org.fossify.notes:id/main_appbar [0, 0, 1080, 304]
+org.fossify.notes:id/main_toolbar [0, 136, 1080, 304]
+androidx.appcompat.widget.LinearLayoutCompat [594, 146, 1080, 293]
+org.fossify.notes:id/open_search [594, 156, 721, 282] clickable 'Search'
+org.fossify.notes:id/new_note [721, 156, 848, 282] clickable 'Create a new note'
+org.fossify.notes:id/undo [848, 156, 975, 282] clickable 'Undo'
+android.widget.ImageView [975, 156, 1080, 282] clickable 'More options'
+org.fossify.notes:id/main_linear_layout [0, 304, 1080, 2400]
+org.fossify.notes:id/view_pager [0, 304, 1080, 2400]
+org.fossify.notes:id/note_fragment_holder [0, 304, 1080, 2274]
+org.fossify.notes:id/notes_scrollview [0, 304, 1080, 2274]
+org.fossify.notes:id/notes_relative_layout [0, 304, 1080, 2274]
+org.fossify.notes:id/text_note_view [0, 304, 1080, 2274] clickable 'Pane, latte, mele, caffè, detersivo'
+--- apps-ask-foss, in front it.feio.android.omninotes.foss
+android.widget.FrameLayout [163, 1005, 917, 1467]
+android.widget.LinearLayout [205, 1047, 875, 1425]
+android:id/content [205, 1047, 875, 1425]
+android.widget.LinearLayout [205, 1047, 875, 1425]
+it.feio.android.omninotes.foss:id/show_thumbnails [247, 1089, 833, 1173] clickable checked "Show attachment's thumbnails"
+it.feio.android.omninotes.foss:id/show_timestamps [247, 1173, 833, 1257] clickable checked 'Show timestamps'
+it.feio.android.omninotes.foss:id/widget_config_confirm [247, 1257, 833, 1383] clickable 'CONFIRM'
+--- apps-ask-notally, in front com.omgodse.notally
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+com.omgodse.notally:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+android.widget.RelativeLayout [0, 0, 1080, 2400]
+com.omgodse.notally:id/Toolbar [0, 136, 1080, 283]
+android.widget.TextView [42, 178, 289, 241] 'Select note'
+com.omgodse.notally:id/RecyclerView [0, 283, 1080, 2337]
+androidx.cardview.widget.CardView [22, 304, 1058, 627] clickable
+android.widget.LinearLayout [22, 304, 1058, 627]
+com.omgodse.notally:id/Title [22, 346, 1058, 445] 'Idee per la casa'
+com.omgodse.notally:id/Date [22, 445, 1058, 536] '2 minutes ago'
+com.omgodse.notally:id/Note [22, 536, 1058, 627] 'Una mensola in cucina, la lampada del corridoio'
+androidx.cardview.widget.CardView [22, 648, 1058, 971] clickable
+android.widget.LinearLayout [22, 648, 1058, 971]
+com.omgodse.notally:id/Title [22, 690, 1058, 789] 'Libri da leggere'
+com.omgodse.notally:id/Date [22, 789, 1058, 880] '2 minutes ago'
+com.omgodse.notally:id/Note [22, 880, 1058, 971] 'Il barone rampante. Lessico famigliare. Le città invisibili'
+androidx.cardview.widget.CardView [22, 992, 1058, 1315] clickable
+android.widget.LinearLayout [22, 992, 1058, 1315]
+com.omgodse.notally:id/Title [22, 1034, 1058, 1133] 'Spesa'
+com.omgodse.notally:id/Date [22, 1133, 1058, 1224] '2 minutes ago'
+com.omgodse.notally:id/Note [22, 1224, 1058, 1315] 'Pane, latte, mele, caffè, detersivo'
+--- apps-ask-org.fossify.notes, in front org.fossify.notes
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+org.fossify.notes:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+org.fossify.notes:id/config_coordinator [0, 0, 1080, 2400]
+org.fossify.notes:id/config_relative [42, 42, 1038, 2295]
+org.fossify.notes:id/text_note_view [42, 178, 1038, 1971] 'Pane, latte, mele, caffè, detersivo'
+org.fossify.notes:id/config_bg_color [47, 2018, 178, 2149] clickable
+org.fossify.notes:id/config_bg_seekbar_holder [204, 2018, 1038, 2149]
+org.fossify.notes:id/config_bg_seekbar [204, 2060, 1038, 2107]
+org.fossify.notes:id/config_text_color [47, 2164, 178, 2295] clickable
+org.fossify.notes:id/config_save [807, 2169, 1038, 2295] clickable 'OK'
+--- apps-ask-tasks, in front org.dmfs.tasks
+android.widget.FrameLayout [120, 963, 960, 1510]
+android.widget.LinearLayout [162, 1005, 918, 1468]
+android.widget.FrameLayout [162, 1005, 918, 1468]
+android.widget.LinearLayout [162, 1005, 918, 1468]
+org.dmfs.tasks:id/title [162, 1005, 918, 1123] 'Select lists to display'
+android:id/content [162, 1123, 918, 1468]
+org.dmfs.tasks:id/task_list_selection_container [162, 1123, 918, 1468]
+org.dmfs.tasks:id/edit_name [162, 1123, 918, 1468]
+android.widget.LinearLayout [204, 1165, 876, 1333]
+android:id/list [204, 1165, 876, 1333]
+android.widget.RelativeLayout [204, 1165, 876, 1333] clickable
+org.dmfs.tasks:id/list_color_layout [225, 1186, 351, 1312]
+android:id/checkbox [225, 1186, 351, 1312] checked
+android.widget.LinearLayout [372, 1192, 560, 1306]
+android:id/text1 [372, 1192, 560, 1255] 'My tasks'
+android:id/text2 [372, 1255, 461, 1306] 'Local'
+org.dmfs.tasks:id/buttonArea [204, 1333, 876, 1426]
+android:id/button2 [414, 1333, 645, 1426] clickable 'CANCEL'
+android:id/button1 [645, 1333, 876, 1426] clickable 'ACCEPT'
+--- apps-ask-uhabits, in front org.isoron.uhabits
+android.widget.FrameLayout [28, 1131, 1052, 1341]
+android.widget.LinearLayout [70, 1173, 1010, 1299]
+android:id/content [70, 1173, 1010, 1299]
+android.widget.LinearLayout [70, 1173, 1010, 1299]
+org.isoron.uhabits:id/listView [70, 1173, 1010, 1299]
+android:id/text1 [70, 1173, 370, 1299] clickable 'Camminare'

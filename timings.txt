@@ -1,0 +1,118 @@
+apps
+     95 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     19 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     28 s  before its checks, the real apps are installed
+    385 s  apps-looks
+    129 s  apps-search
+     47 s  apps-measures
+      8 s  the logs, at the end
+    640 s  all of apps: 560 s before the 1200 s after which no other check starts
+
+apps-menus
+     91 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     20 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     27 s  before its checks, the real apps are installed
+    310 s  apps-menus
+    160 s  apps-actions
+      7 s  the logs, at the end
+    550 s  all of apps-menus: 650 s before the 1200 s after which no other check starts
+
+apps-widgets
+     78 s  before this script: the emulator made and started
+     49 s  before its checks, the release installs
+     14 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     28 s  before its checks, the real apps are installed
+     60 s  before its checks, the real apps of the first two pages are given something to show
+    225 s  apps-widgets
+     68 s  apps-lists
+      6 s  the logs, at the end
+    448 s  all of apps-widgets: 752 s before the 1200 s after which no other check starts
+
+apps-widgets-more
+     79 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     17 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     37 s  before its checks, the real apps are installed
+    148 s  before its checks, the real apps of the last two pages are given something to show
+    318 s  apps-widgets-more
+     70 s  apps-lists-more
+     14 s  the logs, at the end
+    656 s  all of apps-widgets-more: 544 s before the 1200 s after which no other check starts
+
+apps-glass
+     67 s  before this script: the emulator made and started
+     55 s  before its checks, the release installs
+     15 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     33 s  before its checks, the real apps are installed
+     12 s  before its checks, the agenda and the calendar are given appointments
+     60 s  before its checks, the widgets of the agenda, the calendar and the battery are put on the Home
+    124 s  apps-glass
+      5 s  the logs, at the end
+    304 s  all of apps-glass: 896 s before the 1200 s after which no other check starts
+
+apps-sizes
+     91 s  before this script: the emulator made and started
+     54 s  before its checks, the release installs
+     18 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     36 s  before its checks, the real apps are installed
+     63 s  before its checks, the real apps of the first two pages are given something to show
+    100 s  before its checks, the widgets of the real apps of the first two pages are put on the Home
+    230 s  apps-sizes
+      8 s  the logs, at the end
+    510 s  all of apps-sizes: 690 s before the 1200 s after which no other check starts
+
+apps-sizes-more
+     89 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     15 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     31 s  before its checks, the real apps are installed
+    143 s  before its checks, the real apps of the last two pages are given something to show
+    101 s  before its checks, the widgets of the real apps of the last two pages are put on the Home
+    253 s  apps-sizes-more
+      8 s  the logs, at the end
+    603 s  all of apps-sizes-more: 597 s before the 1200 s after which no other check starts
+
+apps-offers
+     72 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     13 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     30 s  before its checks, the real apps are installed
+    229 s  apps-offers
+     90 s  apps-asks
+      6 s  the logs, at the end
+    421 s  all of apps-offers: 779 s before the 1200 s after which no other check starts
+
+apps-work
+     84 s  before this script: the emulator made and started
+     55 s  before its checks, the release installs
+     20 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     41 s  before its checks, the real apps are installed
+    231 s  apps-work
+      8 s  the logs, at the end
+    354 s  all of apps-work: 846 s before the 1200 s after which no other check starts
+
+browser
+    102 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     41 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     42 s  before its checks, a real browser is downloaded, put on the phone, and opened on a page that this machine gives it
+     78 s  browser-site
+     79 s  browser-app
+    181 s  browser-again
+     26 s  browser-words
+      7 s  the logs, at the end
+    480 s  all of browser: 720 s before the 1200 s after which no other check starts
+
+memory-collections
+     89 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     43 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      1 s  before its checks, the list of the apps is in collections, with the four apps opened more in the first
+    235 s  collections-use
+     87 s  collections-away
+      9 s  the logs, at the end
+    401 s  all of memory-collections: 799 s before the 1200 s after which no other check starts
+
+   1404 s  the whole run, from the start of the build to the publishing of this

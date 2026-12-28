@@ -1,0 +1,20 @@
+--- apps-ask-etar, in front ws.xsoh.etar
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+ws.xsoh.etar:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+ws.xsoh.etar:id/root_view [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 136, 1080, 386]
+android.widget.TextView [42, 178, 1038, 249] 'Widget Calendars'
+android.widget.TextView [42, 260, 1038, 354] 'Select the calendars whose events should be displayed in this widget:'
+android.view.View [0, 386, 1080, 389]
+ws.xsoh.etar:id/calendar_list [0, 389, 1080, 2169]
+android.widget.LinearLayout [0, 389, 1080, 579]
+ws.xsoh.etar:id/calendar_color [32, 463, 74, 505]
+android.widget.LinearLayout [106, 434, 922, 534]
+ws.xsoh.etar:id/calendar_name [106, 434, 213, 491] 'Prova'
+ws.xsoh.etar:id/account_name [106, 491, 188, 534] 'Prova'
+ws.xsoh.etar:id/calendar_checkbox [922, 421, 1048, 547] checked
+android.widget.LinearLayout [0, 2169, 1080, 2337]
+ws.xsoh.etar:id/save_button [828, 2190, 1059, 2316] clickable 'Save'

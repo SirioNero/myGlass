@@ -1,0 +1,11 @@
+browser
+    102 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     41 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     42 s  before its checks, a real browser is downloaded, put on the phone, and opened on a page that this machine gives it
+     78 s  browser-site
+     79 s  browser-app
+    181 s  browser-again
+     26 s  browser-words
+      7 s  the logs, at the end
+    480 s  all of browser: 720 s before the 1200 s after which no other check starts

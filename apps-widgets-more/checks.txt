@@ -1,0 +1,2 @@
+ok        apps-widgets-more: the widgets of the real apps of the last two pages are put on the Home, through their settings; pictures of them on three grounds. foss after CONFIRM; notally after Libri da leggere; org.fossify.notes after OK; tasks after ACCEPT; uhabits after Camminare; wifiwidget; BatteryIndicatorPro; oeffi
+ok        apps-lists-more: a list inside one of them scrolls, and the list of the apps stays closed. wifiwidget: /24 · 255.255.255.0, /64, /64 → -50 dBm, /64, /64
