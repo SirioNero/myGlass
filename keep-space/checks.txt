@@ -1,0 +1,3 @@
+ok        keep-locked: a search closed with the private space open comes back once it is locked with its words, and without the clock of the space. Clocks: 3 with the space open, 2 in the search that came back with it locked
+ok        keep-hidden: the name of the private space written whole is never kept: locked, and hidden from Android 16, and closed with Back, opened from its row and closed with the Home button, open and closed with Back: each time the search opens empty. Android 35, the space locked, opened from its row and open: the search opened empty each time
+ok        keep-expires: five minutes after it was closed, as nobody chose otherwise, the search is gone, and its button opens it empty
