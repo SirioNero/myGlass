@@ -1,0 +1,15 @@
+search
+     96 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     43 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     46 s  search-typo
+     34 s  search-page
+     42 s  search-sum
+     30 s  search-web
+     32 s  search-downloads
+     23 s  search-download-icon
+     23 s  search-download-letter
+     27 s  search-download-icon-dense
+     57 s  search-top
+     21 s  the logs, at the end
+    403 s  all of search: 797 s before the 1200 s after which no other check starts

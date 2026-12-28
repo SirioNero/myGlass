@@ -1,0 +1,11 @@
+web
+     87 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     43 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     32 s  web-quiet
+     17 s  web-results
+     29 s  web-letter
+     16 s  web-offline
+     90 s  web-engine
+      8 s  the logs, at the end
+    261 s  all of web: 939 s before the 1200 s after which no other check starts
