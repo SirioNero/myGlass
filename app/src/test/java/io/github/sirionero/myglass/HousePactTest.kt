@@ -327,7 +327,7 @@ class HousePactTest {
     @Test
     fun `a list that can't go back as it came is left out, and so is the second with the same id, and those after the hundredth`() {
         val read = lists(
-            "ids" to arrayOf("a", "", " ", "x".repeat(201), "b", "a", null, 5, "c", "y".repeat(200), "d"),
+            "ids" to arrayOf<Any?>("a", "", " ", "x".repeat(201), "b", "a", null, 5, "c", "y".repeat(200), "d"),
             "titles" to arrayOf("A", "B", "C", "D", "", "A again", "E", "F", "t".repeat(101), "Long", "t".repeat(100)),
         )
         assertEquals(listOf(HomeList("a", "A"), HomeList("y".repeat(200), "Long"), HomeList("d", "t".repeat(100))), read.lists)
