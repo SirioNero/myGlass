@@ -101,6 +101,31 @@ class PlanTest {
     }
 
     @Test
+    fun `the examples of the notes of the 0_9_0 have their card, and it says what they say`() {
+        // docs/releases/v0.9.0.md promises these four in each language; on Sunday 27 December, Tuesday is the 29th.
+        fun of(typed: String) = written(typed).also { assertTrue(typed, it?.shown == true) }!!
+        for (typed in listOf("dentista martedì alle 15", "dentist on Tuesday at 3pm")) with(of(typed)) {
+            assertEquals(typed, LocalDate.of(2026, 12, 29), first)
+            assertEquals(typed, LocalTime.of(15, 0), begin)
+        }
+        for (typed in listOf("riunione domani dalle 9 alle 11", "meeting tomorrow 9-10am")) with(of(typed)) {
+            assertEquals(typed, LocalDate.of(2026, 12, 28), first)
+            assertEquals(typed, LocalTime.of(9, 0), begin)
+            assertEquals(typed, LocalTime.of(if (typed.startsWith("riunione")) 11 else 10, 0), end)
+        }
+        for (typed in listOf("ferie dal 12 al 16 gennaio", "holidays 12-16 January")) with(of(typed)) {
+            assertEquals(typed, LocalDate.of(2027, 1, 12) to LocalDate.of(2027, 1, 16), first to last)
+            assertTrue(typed, allDay)
+        }
+        for (typed in listOf("palestra ogni martedì alle 18", "gym every Tuesday at 6pm")) with(of(typed)) {
+            assertEquals(typed, "FREQ=WEEKLY;BYDAY=TU", every?.rule)
+            assertEquals(typed, LocalTime.of(18, 0), begin)
+        }
+        assertEquals("Martedì 29, alle 15:00", italian.card("dentista martedì alle 15"))
+        assertEquals("Tuesday 29, at 3:00 PM", english.card("dentist on Tuesday at 3pm"))
+    }
+
+    @Test
     fun `what is looked for has none, as the column of the design says`() {
         for (typed in listOf(
             "venerdì 17", "Formula 1", "meteo domani", "farmacia aperta domenica", "ricetta pollo alle mandorle", "10:30",
