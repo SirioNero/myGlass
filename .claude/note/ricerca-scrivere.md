@@ -215,7 +215,9 @@
 - È quello che resta, con le maiuscole e gli accenti di chi l'ha scritto. Le parole che legavano una data («alle», «il», «di»,
   «da», «entro», «per», «at», «on», «from») vanno via con lei; le altre restano («compleanno di Marco»). Più spazi sono uno, niente
   ai capi; i segni ai capi e quelli doppi dove si è tagliato vanno via, e le parentesi rimaste vuote («Cena (domani alle 20)» è
-  «Cena»). Il possessivo inglese va col giorno («Tuesday's meeting» è «meeting»).
+  «Cena»). In fondo va via anche il punto che chiude una frase, come lo scrive una voce («Dentista martedì alle 15.» è
+  «Dentista»), ma non i puntini, né il punto di una parola accorciata («dott.», `SHORTENED`) o di un'iniziale («Marco B.»,
+  «S.p.A.»). Il possessivo inglese va col giorno («Tuesday's meeting» è «meeting»).
 
 ## I tempi
 
