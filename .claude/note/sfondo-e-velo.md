@@ -65,3 +65,29 @@
     Home senza velo si disegna con lo stesso oggetto di sempre: non un pixel in più (`PlaneTest`).
   - Le foto del debug: `turned-*` è la Home girata, sotto Chiaro, Carta e Scuro (gruppo `turned`); `veil-*` quella dell'altro caso,
     sotto Scuro, Monokai e Chiaro (gruppo `veiled`).
+- Il colore della foto, una scelta (di partenza no: chi non la tocca ha la Home di prima). In «Colore in evidenza» il primo dei
+  colori è «Dalla foto», col segno di una foto, solo quando sulla Home c'è una foto dell'utente che ha un colore; scelto, la
+  scelta del tema è la parola `photo` al posto del colore (`FROM_PHOTO` in `Tuning.accent`). Il colore lo cerca `photoColour`
+  (`theme/PhotoColour.kt`, pura, con test) una volta, quando `makeBackdrop` fa lo sfondo di una foto (`Backdrop.colour`), lontano
+  dal main thread, su una copia larga 48 px della copia piccola che il vetro ha già, che è la foto come si vede: sei gruppi di
+  colori, che cominciano dal più scuro al più chiaro a passi uguali (la stessa foto ha sempre lo stesso colore), e il più vivo
+  (il canale più forte più lontano dal più debole) di quelli che sono almeno un ventesimo della foto; nessuno sotto 16 livelli
+  (una foto grigia, quasi nera, bianca), e allora la scelta non c'è. Al colore trovato torna la luce che lo scurimento di
+  "Regola" gli ha tolto (`darkened`, cioè `shade`), fino a 255, e ai punti no: un colore chiaro scurito è più spento, e schiarito
+  per leggersi sulla Home restava un beige quasi grigio. I gruppi si fanno sulla copia scurita, come prima: lo scurimento toglie a
+  ogni parte di ogni punto in proporzione, ma la copia si arrotonda a ogni passo (lo scurimento, la copia piccola, la sfocatura), e
+  dove due gruppi sono vivi quasi uguali uno scurimento, o un altro Android, può far vincere l'altro. La foto della Preview è così:
+  com'è e scurita di 0,55 ha il pesco del tramonto; scurita di 0,3 con Android 17 lo stesso pesco, `#CA9F88` come com'è, e con
+  Android 15 l'azzurro del cielo (`turned-photo`, `laid-home-dark-photo`, `turned-photo-dark`).
+  `Theme.photoAccent` lo fa più chiaro o più scuro, con la
+  sua tinta, da `standingOut` fino a 4,5:1 sul vetro di quella Home (il velo, o il vetro del tema) dove sta sulla foto, chiara
+  quanto è in media. Scelto è l'accento di `Theme.home` e di nient'altro (`Theme.litBy`): l'anello e le scritte nell'accento
+  dei widget (`stands` lo prende come l'accento di una Home girata, e dove non si legge è del colore del testo), il centro di
+  un quadrante e il disco di oggi, le icone di vetro disegnate nell'accento (non su una Home girata, dove tengono i colori del
+  tema: `Theme.icons`). Anche sulla lastra del vetro del tema di un widget (la Torcia, una che arriva, una messa dal menu), dove
+  la Home non ha un velo: lì quel vetro è il suo, e il colore è contato proprio su di lui (`lit` in `stands` e in
+  `drawWidget`); l'inchiostro sulla lastra resta del tema. Dove la Home ha un velo il colore è contato sul velo, e il vetro del
+  tema rimasto (gli anelli, un vetro con la trasparenza del suo file) tiene l'accento del tema. Pagine, menu, domande e «Fine» restano del tema
+  (`own`), e ad Android vanno i colori di prima. Tolta la foto la scelta resta e l'accento è quello del tema; tornata una
+  foto, torna il suo colore. Sta in `settings.json`, quindi anche nella copia; una versione di prima legge `photo` come
+  nessun colore, cioè l'accento del tema. La scheda del tema in Aspetto (`ThemeCard`) non lo cerca e resta con l'accento del tema.

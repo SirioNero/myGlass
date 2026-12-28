@@ -10,6 +10,8 @@
   L'ordine dell'elenco è quanto un'app è conosciuta, per quello che l'indice lascia capire (`known`: gli anni, una
   pagina per i traduttori, un sito…; i download lì non ci sono). La ricerca parte da quel posto, e chi è trovato peggio
   scende (`down` in `Listed.kt`): un'app che conoscono tutti passa davanti a una parola nel nome di un'altra.
+  Non si cercano per un conto né per un giorno scritto, «oggi», «domani», «lunedì» (`Search.slow`, `impegni.md`): chi li
+  scrive non cerca un'app, e «domani» trovava «Domain Blocker».
 - Le icone delle app da scaricare (0.7) sono nell'APK, `assets/fdroid-icons.pack`, per le prime `ICONS` = 3500 app
   dell'elenco: scaricate durante la ricerca, F-Droid vedrebbe quasi tutte le ricerche (scelta dell'utente). Il 23
   dicembre 2026: 3191 icone, 6,81 MB; tutte le 5140 app sarebbero 4724 icone e 10,08 MB (oltre 8 MB si chiede

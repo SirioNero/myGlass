@@ -78,6 +78,15 @@ object Motion {
     /** How long a widget takes to come into sight, and the pane under it to come or to go. */
     const val STAND = 220
 
+    /**
+     * A Home of the welcome beside the one in the middle is so much smaller, and grows as a finger brings it there. The one in
+     * the middle, chosen, becomes the screen with [Settle]: the rest of the page is gone when it has gone [WELCOME_GOES] of
+     * the way, and when it has gone [HOME_UNDER] of it the real Home, which is the same and is under it, begins to be seen.
+     */
+    const val SIDE_HOME = 0.92f
+    const val WELCOME_GOES = 1f / 3f
+    const val HOME_UNDER = 0.85f
+
     /** A page of the Home turns when a finger has taken it a third of the way, or throws it. */
     const val PAGE_TURNS = 0.33f
     val Page: SpringSpec<Float> = spring(dampingRatio = 1f, stiffness = 550f, visibilityThreshold = 0.5f)

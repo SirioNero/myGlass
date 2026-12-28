@@ -20,16 +20,26 @@
   grandezza dei caratteri). I colori si dicono ad Android quando l'utente lascia Aspetto, non a ogni prova, o tutto il
   telefono cambierebbe a ogni tema toccato (`GlassWallpaper.choosing`; un selettore aperto da Aspetto, per una foto o un
   file, è ancora Aspetto: `Phone.asked`). Lo dice la pagina (`HoldColours` in `ui/LookScreen.kt`) e non il gruppo "Su tutto
-  il telefono": un gruppo chiuso non è composto, e i colori partirebbero a ogni tocco. Android 15 li prende subito solo per
+  il telefono": un gruppo chiuso non è composto, e i colori partirebbero a ogni tocco. Così il benvenuto, che ne ha una copia
+  sua. Android 15 li prende subito solo per
   uno sfondo appena impostato, poi quando lo schermo si spegne (visto nell'emulatore); lo sfondo invece cambia subito.
+  La metà del giorno che Aspetto mostra mentre si sceglie il tema della notte di giorno, o il contrario (`HomeState.half`),
+  è solo della pagina: lo sfondo di Android segue la modalità vera del telefono (`GlassWallpaper.dark`, dalla sua
+  configurazione) e non sa niente di lei, quindi provarla non cambia né lo sfondo né i colori del telefono.
 - La scheda "Su tutto il telefono" di Aspetto legge lo stato dal telefono (`system/Phone.kt`, regole pure in
   `system/Reach.kt`) e non dice mai quello che non ha letto: dov'è lo sfondo; se i colori sono arrivati, stimato
   dalla tinta di `system_accent1_500`; da dove Android prende i colori, da `theme_customization_overlay_packages`
   di `Settings.Secure`, che un'app può leggere (visto con Android 15: senza, quelle righe non ci sono).
+  «Imposta» accanto a «Home predefinita» chiede ad Android come il benvenuto, con un launcher suo e non quello dello sfondo:
+  dopo due no e «non chiedere più» Android risponde no da sé, subito e senza mostrare niente, e una risposta arrivata in meno
+  di `ANSWERED_UNASKED` (`unasked` in `ui/Welcome.kt`) apre la sua pagina delle app per la Home. Se no il tasto non farebbe
+  niente.
   `dumpsys wallpaper` di Android 15 dice di chi è lo sfondo e dove, non i suoi colori: quelli si leggono nel log e
   nel dump di System UI (`ThemeOverlayController`), come fa il controllo `system-colours` della Preview
   della release. "Apri" chiede "Sfondo e stile" all'app `com.android.wallpaper`, che lo è in AOSP e in GrapheneOS (letto
   nel sorgente): dove ha un altro nome Android mostra l'elenco delle app che impostano uno sfondo.
+  Accanto a «Colori di sistema» tre dischi di 16 dp coi colori che il telefono ha adesso (`Phone.accents`:
+  `system_accent1/2/3_500`), riletti con il resto quando Android cambia la configurazione, cioè quando prende colori nuovi.
   È un gruppo che si apre (`Fold`), e accanto al titolo dice quante cose restano da fare (`toDo` in `system/Reach.kt`, con
   test: essere la Home, starle dietro, dare i colori; non quello che Android fa da sé quando si blocca lo schermo), o «A
   posto», solo se il telefono ha detto che i colori sono arrivati (`allSet`): se non lo dice accanto al titolo non c'è niente. È

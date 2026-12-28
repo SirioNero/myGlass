@@ -23,6 +23,13 @@ private const val COPY = 8
 /** Notices that nobody wrote, all of them one group. */
 private val CROWD = 20..31
 
+/** For the dots of the icons: one that says it is five, one with no words, one that stays, one whose channel wants no dot; and one of many. */
+private const val FIVE = 40
+private const val WORDLESS = 41
+private const val STAYS = 42
+private const val UNBADGED = 43
+private const val MANY = 44
+
 /**
  * People write to the friend when a check says so, with nothing of it on the screen: what is there meanwhile stays there. Nobody
  * of these is anybody.
@@ -34,6 +41,10 @@ class Writer : BroadcastReceiver() {
             "crowd" -> context.crowd()
             "poison" -> context.poison()
             "copy" -> context.copy()
+            "dots" -> context.dots()
+            "many" -> context.notifications.notify(MANY, context.one(MANY, "Many").setContentTitle("Avvisi").setContentText("Tanti avvisi").setNumber(120).build())
+            "undots" -> for (one in listOf(FIVE, WORDLESS, STAYS, UNBADGED, MANY)) context.notifications.cancel(one)
+            "none" -> context.notifications.cancelAll()
             // One of them was read, or what is bad goes, before what keeps it out of sight.
             "less" -> context.notifications.cancel(ELIA)
             "cure" -> for (one in listOf(POISON) + CROWD) context.notifications.cancel(one)
@@ -41,12 +52,13 @@ class Writer : BroadcastReceiver() {
     }
 }
 
-/** What it is told to have written to it, or `less` and `cure` for what goes. */
+/** What it is told to have written to it, or `less`, `cure`, `undots` and `none` for what goes. */
 internal const val WRITES = "writes"
 
 private val Context.notifications: NotificationManager
     get() = getSystemService(NotificationManager::class.java).apply {
         createNotificationChannel(NotificationChannel("chats", "Chats", NotificationManager.IMPORTANCE_LOW))
+        createNotificationChannel(NotificationChannel("unbadged", "Without dots", NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
     }
 
 /** One that a touch opens on what [opens] says: a notification has that, and no name for where it leads. */
@@ -75,6 +87,17 @@ private fun Context.messages() = notifications.run {
     notify(NEWS, one(NEWS, "The news").setCategory(Notification.CATEGORY_STATUS).setContentTitle("Avviso").setContentText("Il molo chiude alle otto").build())
     // As many apps write them still: with a word on what it is, and nothing else.
     notify(BANK, one(BANK, "The bank").setCategory(Notification.CATEGORY_MESSAGE).setContentTitle("Banca Prova").setContentText("Il codice per il molo scade").build())
+}
+
+/**
+ * What the dot of an icon counts and what it doesn't: five of one that says so, and none of one that has no words, of one
+ * that stays until its app takes it away, and of one in a channel that wants no dot.
+ */
+private fun Context.dots() = notifications.run {
+    notify(FIVE, one(FIVE, "Five").setContentTitle("Avvisi").setContentText("Cinque avvisi").setNumber(5).build())
+    notify(WORDLESS, one(WORDLESS, "No words").build())
+    notify(STAYS, one(STAYS, "Stays").setContentTitle("In corso").setContentText("Resta qui").setOngoing(true).build())
+    notify(UNBADGED, Notification.Builder(this@dots, "unbadged").setSmallIcon(R.drawable.friend).setContentTitle("Senza pallino").setContentText("Niente pallino").build())
 }
 
 /** As an app that shows the text messages of the phone beside its own: this one is there already, from the same number. */

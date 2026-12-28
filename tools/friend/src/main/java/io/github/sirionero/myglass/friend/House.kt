@@ -58,7 +58,7 @@ private val SLOWLY = mapOf("hello" to 3_500L, "things" to 3_500L, "refresh" to 6
 /**
  * A whole source for the search of myGlass: a house that is only in here. Not all that it offers may be taken: it has a verb
  * for its gate, its garage and its lock too, for which myGlass must never have a button. Its things are in rooms; a lamp of
- * the kitchen dims and a player there plays something, and two people live in the house: where one of them is, it says.
+ * the kitchen dims and two players there play something, and two people live in the house: where one of them is, it says.
  *
  * Who asks for what is written in the log, before anything else, and never what of: the Preview counts the lines. The same app
  * with another name or another key answers to whoever asks, so that a myGlass that asks it has something to show for that.
@@ -200,10 +200,12 @@ class House : ContentProvider() {
             Something("vacuum.zenzero", "Robot Zenzero", "Soppalco", "vacuum", "paused"),
             Something("alarm.perimetro", "Allarme perimetro", null, "alarm", "armed_night"),
             Something("scene.cinema", "Serata cinema", null, "scene", null),
-            // A room that opens in the friend: a lamp that dims, one that does not, a player and how warm it is there.
+            // A room that opens in the friend: a lamp that dims, one that does not, two players and how warm it is there.
             Something("light.isola", "Lampada isola", "Cucina", "light", "on", bright = 60, roomOpens = 1),
             Something("light.pensile", "Pensile", "Cucina", "light", "off"),
             Something("media.altoparlante", "Altoparlante", "Cucina", "media", "playing", volume = 30, detail = "Maree di vetro · Banda Nebbiolina"),
+            // Another, which goes on playing when the first is paused from the bar of the room: the bar stays with that one.
+            Something("media.radiolina", "Radiolina", "Cucina", "media", "playing", volume = 45, detail = "Onde di sale · Coro Brezzamarina"),
             Something("sensor.cucina", "Termometro", "Cucina", "sensor", null, number = 22.0, unit = "°C"),
             // Who lives there: one is out, and it is known where; of the other it is not.
             Something("person.ginevra", "Ginevra", null, "person", "away", value = "Palestra", ago = 2 * HOUR, lat = 45.070312, lon = 7.686856),

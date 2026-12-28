@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -17,6 +18,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -27,6 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -34,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sirionero.myglass.R
@@ -42,10 +47,12 @@ import io.github.sirionero.myglass.search.EngineTrouble
 import io.github.sirionero.myglass.search.Group
 import io.github.sirionero.myglass.search.HouseLine
 import io.github.sirionero.myglass.search.NotLearned
+import io.github.sirionero.myglass.search.PlayerLine
 import io.github.sirionero.myglass.search.Search
 import io.github.sirionero.myglass.search.SearchEngine
 import io.github.sirionero.myglass.search.Sources
 import io.github.sirionero.myglass.search.looks
+import io.github.sirionero.myglass.search.playerLine
 import io.github.sirionero.myglass.search.rememberSources
 import io.github.sirionero.myglass.search.search
 import io.github.sirionero.myglass.search.stuck
@@ -60,6 +67,7 @@ private val switches = listOf(
     Triple(Group.Chats, R.string.find_chats, R.string.search_chats_detail),
     Triple(Group.Pages, R.string.find_pages, R.string.search_pages_detail),
     Triple(Group.People, R.string.find_people, R.string.search_people_detail),
+    Triple(Group.Events, R.string.find_events, R.string.search_events_detail),
     Triple(Group.House, R.string.find_house, R.string.search_house_detail),
     Triple(Group.Music, R.string.find_music, R.string.search_music_detail),
     Triple(Group.Sms, R.string.find_sms, R.string.search_sms_detail),
@@ -104,11 +112,11 @@ private fun HouseSwitch(sources: Sources, name: String) {
  * Android's words, and where. It is there only after a no.
  */
 @Composable
-private fun Stuck(sources: Sources) = Row(
+internal fun Stuck(open: () -> Unit) = Row(
     Modifier.fillMaxWidth().padding(bottom = 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
 ) {
     Say(stringResource(R.string.search_stuck), Type.Small, LocalTheme.current.soft, Modifier.weight(1f))
-    Chip(stringResource(R.string.open), false) { sources.details() }
+    Chip(stringResource(R.string.open), false, onClick = open)
 }
 
 /**
@@ -148,7 +156,8 @@ private fun EngineBlock(search: Search, sight: Boolean) = Block(stringResource(R
         else -> stringResource(R.string.search_engine_none, web.name)
     }
     // The field, and under it what is said of what is written there: brought in sight together.
-    Column(Modifier.bringIntoViewRequester(there), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    Column(Modifier.onSizeChanged { size = it }.bringIntoViewRequester(there), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         NotLearned {
             Field(
                 written,
@@ -167,34 +176,97 @@ private fun EngineBlock(search: Search, sight: Boolean) = Block(stringResource(R
     }
     // With the keyboard up Compose keeps in sight the field alone, right over the keyboard: the line under it would be behind
     // the keyboard, or past the edge of the screen. Once the keyboard stops moving, and each time the line says something else,
-    // both come in sight.
+    // both come in sight. So also once it has gone, after Done: the page moves under them as it goes, and with Android 17 it
+    // left the line past the edge. Only after a hand has been in the field: opened, the page stays where it is.
     val keyboard = WindowInsets.ime
+    val bars = WindowInsets.navigationBars
     val density = LocalDensity.current
+    var wrote by remember { mutableStateOf(false) }
+    // The page goes on under Android's bar, as in Fold: under the line there is room for what of the bar the keyboard does
+    // not cover, and a little more, or the bar would be drawn over it.
+    suspend fun show() {
+        val room = maxOf(bars.getBottom(density) - keyboard.getBottom(density), 0) + with(density) { 12.dp.toPx() }
+        there.bringIntoView(Rect(0f, 0f, size.width.toFloat(), size.height + room))
+    }
     LaunchedEffect(focused, said) {
-        if (focused) snapshotFlow { keyboard.getBottom(density) }.collectLatest {
+        if (focused) wrote = true
+        if (wrote) snapshotFlow { keyboard.getBottom(density) }.collectLatest {
             delay(KEYBOARD_STILL_MS)
-            there.bringIntoView()
+            show()
         }
     }
     if (sight) LaunchedEffect(Unit) {
         // It is laid out first.
         withFrameNanos { }
-        there.bringIntoView()
+        show()
         focus.requestFocus()
+    }
+}
+
+/**
+ * The music apps of the phone that let somebody look for something in them, if there is one. Under the title, once for all of them,
+ * what a touch on the name of one under the results sends, and to whom; then each with its switch, off until it is turned on here,
+ * with a finger, and under its name only what is its own: that it was on in a copy, which brings no grant with it, or that it would
+ * not let itself be searched. Who has the screen read hears with each switch what that app receives, by its name.
+ */
+@Composable
+private fun PlayersBlock(search: Search, sight: Boolean) {
+    val players = search.players
+    val all by players.all.collectAsStateWithLifecycle()
+    val chosen by search.choices.now.collectAsStateWithLifecycle()
+    val granted by players.granted.collectAsStateWithLifecycle()
+    val refused by players.refused.collectAsStateWithLifecycle()
+    LaunchedEffect(players) { players.look() }
+    val apps = all.orEmpty()
+    // Opened from the row of the results that offers them, they are in sight: as in Fold, over Android's bar and a little more.
+    // The page goes on under the bar, and by itself Compose brings the bottom of the block to the bottom of the screen, with the
+    // switch of the last app where the gesture of the Home begins. All of the bar also with the keyboard up, unlike the field
+    // of the search engine: the touch has sent it away, and the page grows while the block comes.
+    val there = remember { BringIntoViewRequester() }
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    val bars = WindowInsets.navigationBars
+    val density = LocalDensity.current
+    if (sight && apps.isNotEmpty()) LaunchedEffect(there) {
+        // It is laid out first.
+        withFrameNanos { }
+        there.bringIntoView(Rect(0f, 0f, size.width.toFloat(), size.height + bars.getBottom(density) + with(density) { 12.dp.toPx() }))
+    }
+    if (apps.isNotEmpty()) Block(stringResource(R.string.search_players), Modifier.onSizeChanged { size = it }.bringIntoViewRequester(there)) {
+        Say(stringResource(R.string.search_players_detail), Type.Small, LocalTheme.current.soft)
+        Rows {
+            for ((at, app) in apps.withIndex()) key(app.app) {
+                if (at > 0) Hairline()
+                val line = playerLine(app.app, chosen.players, granted.players)
+                val own = when {
+                    line == PlayerLine.On && app.app in refused -> stringResource(R.string.player_refused)
+                    line == PlayerLine.Copied -> stringResource(R.string.search_player_copied)
+                    else -> null
+                }
+                val receives = stringResource(R.string.search_player_detail, app.label)
+                SwitchLine(app.label, own, line == PlayerLine.On, heard = "${app.label}, ${listOfNotNull(own, receives).joinToString(". ")}") {
+                    players.turn(app, it)
+                }
+            }
+        }
     }
 }
 
 /** How long the keyboard is still before what is under the field of the search engine is brought in sight. */
 private const val KEYBOARD_STILL_MS = 150L
 
-/** What the search of the apps looks for, and what it remembers. With one source that it is opened [about], that one is in sight. */
+/**
+ * What the search of the apps looks for, and what it remembers. With one source that it is opened [about], that one is in sight; and
+ * so are the music apps, when it is opened for them ([players]).
+ */
 @Composable
-fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, close: () -> Unit) {
+fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, players: Boolean = false, close: () -> Unit) {
     BackHandler(onBack = close)
     val context = LocalContext.current
     val search = context.search
     val stores by search.stores.all.collectAsStateWithLifecycle()
     val theme = LocalTheme.current
+    val bars = WindowInsets.navigationBars
+    val density = LocalDensity.current
     LaunchedEffect(Unit) { search.warm() }
     Page(stringResource(R.string.search_options), close) {
         Block(stringResource(R.string.search_finds), opens = true) {
@@ -219,14 +291,15 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, clo
                         else -> finds
                     }
                     val sight = remember { BringIntoViewRequester() }
-                    Column(Modifier.bringIntoViewRequester(sight)) {
+                    var size by remember { mutableStateOf(IntSize.Zero) }
+                    Column(Modifier.onSizeChanged { size = it }.bringIntoViewRequester(sight)) {
                         SwitchLine(stringResource(title), said, group in sources.on) { sources.turn(group, it) }
-                        if (group == helped) Stuck(sources)
+                        if (group == helped) Stuck { sources.details() }
                     }
                     if (group == about && !toEngine) LaunchedEffect(sight) {
-                        // It is laid out first.
+                        // It is laid out first. Over Android's bar and a little more, as the music apps: the page goes on under it.
                         withFrameNanos { }
-                        sight.bringIntoView()
+                        sight.bringIntoView(Rect(0f, 0f, size.width.toFloat(), size.height + bars.getBottom(density) + with(density) { 12.dp.toPx() }))
                     }
                 }
             }
@@ -239,6 +312,9 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, clo
             }
         }
         if (Group.Web in sources.on) EngineBlock(search, sight = about == Group.Web)
+        // Under what the switches have to be told: who has just turned the web on finds where to choose its engine right under
+        // them. In the results too the music apps come under all the rest.
+        PlayersBlock(search, sight = players)
         val opened = context.myGlass.apps.opened
         val some by opened.now.collectAsStateWithLifecycle()
         Block(stringResource(R.string.find_most)) {

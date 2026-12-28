@@ -2,10 +2,7 @@ package io.github.sirionero.myglass.search
 
 import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import android.os.SystemClock
-import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -50,6 +47,9 @@ internal sealed interface Asking {
     /** Another app, which has the things of a house, and where the person says whether myGlass may look: who that is, [Keeper] knows. */
     data object App : Asking
 }
+
+/** What is written among the places that are not to be offered any more ([Choices.quiet]) for the music apps: no group is so called. */
+private const val QUIET_PLAYERS = "Players"
 
 /** What there is to know of a source: how it is asked for, what it keeps, and whether it is [allowed]. They are all in [Search.source]. */
 internal class Source(val asking: Asking = Asking.Nobody, val memory: Memory? = null, val allowed: () -> Boolean = { true })
@@ -117,8 +117,8 @@ class Sources internal constructor(private val context: Context, private val sea
                 ask(asking.permission)
                 true
             }
-            is Asking.Page -> page(asking.action)
-            is Asking.Access -> access(asking.listener)
+            is Asking.Page -> opened(context.opensPage(asking.action))
+            is Asking.Access -> opened(context.opensAccess(asking.listener))
         }
         if (!asks) waits = null
     }
@@ -129,6 +129,11 @@ class Sources internal constructor(private val context: Context, private val sea
     }
 
     fun quiet(group: Group) = search.choices.change { it.copy(quiet = it.quiet + group.name) }
+
+    /** Whether the results may still offer to look in the music apps too: until somebody says not to, as of a place. */
+    val offersPlayers: Boolean get() = QUIET_PLAYERS !in choices.quiet
+
+    fun quietPlayers() = search.choices.change { it.copy(quiet = it.quiet + QUIET_PLAYERS) }
 
     /** Android may have been told something else while its own pages were open, and other apps may be here. */
     internal fun look() {
@@ -145,18 +150,10 @@ class Sources internal constructor(private val context: Context, private val sea
 
     /** Android's own page for myGlass, where what it guards can be allowed. */
     fun details() {
-        page(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+        opened(context.opensPage())
     }
 
-    private fun page(action: String): Boolean = opens(Intent(action, Uri.fromParts("package", context.packageName, null)))
-
-    private fun access(listener: ComponentName): Boolean {
-        val one = Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, listener.flattenToString())
-        // Or the one with all the apps that may have them.
-        return opens(one) || opens(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-    }
-
-    private fun opens(page: Intent): Boolean = runCatching { context.startActivity(page.alone()) }.onSuccess { leaving() }.isSuccess
+    private fun opened(page: Boolean): Boolean = page.also { if (it) leaving() }
 }
 
 /** What Android allows is looked at again each time the screen is back, while this is [active]. */

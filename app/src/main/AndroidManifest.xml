@@ -16,6 +16,10 @@
     <uses-permission android:name="android.permission.READ_CONTACTS" />
     <uses-permission android:name="android.permission.READ_SMS" />
 
+    <!-- Only for the events, in the search and in their widget, and only for who turns them on: until then Android asks
+         nothing, and without it all the rest is the same. Only to read them: WRITE_CALENDAR is not here. -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+
     <!-- The private space, from Android 15: Android shows it only to the default Home that has this, and asks nothing. Of
          it nothing is kept: see apps/PrivateSpace.kt. -->
     <uses-permission android:name="android.permission.ACCESS_HIDDEN_PROFILES" />
@@ -50,6 +54,11 @@
              code (search/Trust.kt): by this it is only found. -->
         <intent>
             <action android:name="io.github.sirionero.myglass.SOURCE" />
+        </intent>
+        <!-- The music apps that let somebody look for something in them, for the search of who turns one on: nothing is asked
+             of them, and nothing reaches them, before a touch on its name (search/PlayerLink.kt). -->
+        <intent>
+            <action android:name="android.media.browse.MediaBrowserService" />
         </intent>
     </queries>
 
@@ -118,9 +127,9 @@
                 android:resource="@xml/glass_wallpaper" />
         </service>
 
-        <!-- Only for the search, and only for who allows it on Android's page: until then Android doesn't start it. Only Android
-             can. What is there all the time, as a song that plays or a file on its way, says nothing that is looked for, and
-             would keep it busy: Android doesn't bring those. -->
+        <!-- For the search, the dots and what plays, and only for who allows it on Android's page: until then Android doesn't
+             start it. Only Android can. What is there all the time, as a song that plays or a file on its way, says nothing
+             that is looked for, and would keep it busy: Android doesn't bring those. -->
         <service
             android:name=".notices.Listener"
             android:exported="false"

@@ -10,7 +10,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** What is found, by what it is: in this order on the screen. */
-enum class Group { Sums, Apps, Actions, Chats, Pages, People, House, Music, Sms, Notices, Files, Downloads, Web, Stores, FromWeb }
+enum class Group { Sums, Apps, Actions, Chats, Pages, People, Events, House, Music, Sms, Notices, Files, Downloads, Web, Stores, FromWeb }
 
 /**
  * The rows of a [group], the best first. A source that is not there yet has none, and what it finds [later], once it is: nobody
@@ -38,12 +38,14 @@ private const val FEW_MESSAGES = 2
  * What the phone has comes before what could be installed: under something that it has found itself, an app or a page or a
  * file, there is one app to download, and there are three only where nothing like that is. A group that came in late, under
  * them, doesn't count: with fewer rows here it would move, maybe under a finger. Of the web there is the browser of the phone,
- * and the others are for who asks for them.
+ * and the others are for who asks for them. Of the events, which are [coming] first, what is over is there only where nothing
+ * is to come.
  */
-fun List<Group>.few(of: Group, together: Int = size): Int = when (of) {
+fun List<Group>.few(of: Group, together: Int = size, coming: Int = 0): Int = when (of) {
     Group.Downloads -> if (takeWhile { it != of }.any { it < of }) 1 else FEW
     Group.Web -> 1
     in MESSAGES -> if (first() != of || take(together).any { it != of }) FEW_MESSAGES else FEW
+    Group.Events -> if (coming == 0) FEW else minOf(coming, FEW)
     else -> FEW
 }
 
@@ -78,27 +80,78 @@ fun <T> Answers<T>.without(off: Set<Group>): Answers<T> =
 sealed interface Piece<out T> {
     class Rows<out T>(val section: Section<T>) : Piece<T>
 
-    /** The places where the search does not look yet, and could. */
-    class Offers(val groups: List<Group>) : Piece<Nothing>
+    /** The places where the search does not look yet, and could; and after them the music apps, where they are offered ([players]). */
+    class Offers(val groups: List<Group>, val players: Boolean = false) : Piece<Nothing>
+
+    /** The row that sends what was typed to one of the music apps that are on, with a touch on its name: nothing goes before. */
+    data object SendTo : Piece<Nothing>
+
+    /** What the music app [app] said, by its package, once somebody has asked it. */
+    class Asked(val app: String) : Piece<Nothing>
 }
 
 /**
  * All that is on the pane, from its top: what there is [now], in the same frame as the letter, what the slow sources
- * [found] in time, what is offered at the end of it, and only then what came late, in the order it came. So nothing that is on
- * the screen moves, however long a source takes to answer.
+ * [found] in time, what is offered at the end of it, and after that the music apps where they are offered ([players]), the row
+ * that [sends] the words to a music app, and only then what came [late], in the order it came: by itself, what the slow sources
+ * found, and with a touch what the music apps said ([late]). So nothing that is on the screen moves, however long a source takes
+ * to answer.
  */
-fun <T> pieces(now: List<Section<T>>, found: Answers<T>, offers: List<Group>): List<Piece<T>> = buildList {
+fun <T> pieces(
+    now: List<Section<T>>,
+    found: Answers<T>,
+    offers: List<Group>,
+    sends: Boolean = false,
+    late: List<Piece<T>> = found.late.map { Piece.Rows(it) },
+    players: Boolean = false,
+): List<Piece<T>> = buildList {
     for (section in now + found.first) add(Piece.Rows(section))
-    if (offers.isNotEmpty()) add(Piece.Offers(offers))
-    for (section in found.late) add(Piece.Rows(section))
+    if (offers.isNotEmpty() || players) add(Piece.Offers(offers, players))
+    if (sends) add(Piece.SendTo)
+    addAll(late)
 }
 
+/**
+ * Whether the row of the web is over what is [at] this place of the pane, with its title: which it has where it is not the
+ * first there. What is offered under it is then as far from it as a group, or it would look like more of the web.
+ */
+fun <T> List<Piece<T>>.underTitledWeb(at: Int): Boolean = (1 until at.coerceAtMost(size)).any { (this[it] as? Piece.Rows)?.section?.group == Group.Web }
+
+/**
+ * All that is on the pane, from its top, each by a key of its own, for [Arrivals]: a row is where it is among all of these, so that
+ * one that something over it pushed down, or let come up, has moved. The rows of a group by their [key], and over them the word that
+ * shows the others of it, where there is one ([more]); what is offered; the row that sends the words to the music apps, with each
+ * name it has ([sendTo]); and what each of those said, with its [songs]: as they come, all that is under them goes down.
+ */
+fun <T> List<Piece<T>>.arrivals(key: (T) -> Any, more: (Section<T>) -> Boolean, sendTo: List<String>, songs: (app: String) -> List<String>): List<Any> =
+    flatMap { piece ->
+        when (piece) {
+            is Piece.Rows -> listOfNotNull<Any>(piece.section.group.takeIf { more(piece.section) }) + piece.section.rows.map(key)
+            is Piece.Offers -> piece.groups.map { "offer $it" } + listOfNotNull("offer players".takeIf { piece.players })
+            Piece.SendTo -> listOf("send") + sendTo.map { "send $it" }
+            is Piece.Asked -> listOf("asked ${piece.app}") + songs(piece.app).map { "song ${piece.app} $it" }
+        }
+    }
+
 /** The places that are offered, in this order, and how many of them at the same time. */
-private val OFFERED = listOf(Group.House, Group.People, Group.Files, Group.Sms, Group.Notices)
+private val OFFERED = listOf(Group.House, Group.People, Group.Files, Group.Sms, Group.Notices, Group.Events)
 private const val OFFERS = 2
 
-/** What is offered at the end of what was found for [typed], of what [may] still be: nothing before there are three letters. */
-fun offers(typed: String, may: (Group) -> Boolean): List<Group> = if (typed.trim().length < 3) emptyList() else OFFERED.filter(may).take(OFFERS)
+/**
+ * What is offered at the end of what was found for [typed], of what [may] still be: nothing before there are three letters. Who
+ * asks for a day, or for what is to come ([whenIn]), is offered the events first.
+ */
+fun offers(typed: String, may: (Group) -> Boolean): List<Group> {
+    if (typed.trim().length < 3) return emptyList()
+    val asked = if (whenIn(typed) != null) listOf(Group.Events) else emptyList()
+    return (asked + OFFERED).distinct().filter(may).take(OFFERS)
+}
+
+/**
+ * Whether the music apps are offered too, after the places that are [offered] for [typed]: last of all, so only where those leave
+ * room, and they take it from none of them. And only where they [may] be: see the results.
+ */
+fun playersOffered(typed: String, offered: List<Group>, may: Boolean): Boolean = may && typed.trim().length >= 3 && offered.size < OFFERS
 
 /**
  * The best of what was found, which "Go" opens and which is marked for that: the first row of all, by the order of the groups
@@ -169,6 +222,20 @@ suspend fun <T> onceThere(group: Group, comes: suspend () -> Unit, find: suspend
         found
     }
 }
+
+/** The slow sources are shown together: this is how long the first of them wait for the others, and for one whose long list is still to be read. */
+private const val PATIENCE = 150L
+private const val READING = 500L
+
+/**
+ * And for a place that somebody has just allowed for the words that are there, which is what they wait for: all that was found for
+ * the same words stays meanwhile. The app that has it may still have to start, as the calendar of the phone, which counts all that
+ * repeats in two years the first time that somebody asks: late, the day asked for would be under all the rest.
+ */
+private const val ALLOWED = 3_000L
+
+/** How long the slow sources are waited for: whether all of them have [read] their long lists, and if not whether one was just [allowed]. */
+fun patience(read: Boolean, allowed: Boolean): Long = if (read) PATIENCE else if (allowed) ALLOWED else READING
 
 /**
  * Asks the slow sources all at once, and shows what they found together with the [last] rows, which are always

@@ -65,6 +65,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
@@ -110,7 +111,9 @@ import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.Squircle
 import io.github.sirionero.myglass.glass.glass
+import io.github.sirionero.myglass.theme.FROM_PHOTO
 import io.github.sirionero.myglass.theme.GlassLook
+import io.github.sirionero.myglass.theme.writingOn
 
 @Composable
 fun Say(
@@ -497,16 +500,6 @@ private class BehindNode(var backdrop: Backdrop?, var from: Offset?) : Modifier.
     }
 }
 
-/**
- * A pane of the glass that the Home has now, on the wallpaper: what the sliders of the glass change is seen on it at
- * once. Only where the page has a plane: on the wallpaper the cards of the page are that glass.
- */
-@Composable
-fun GlassNow() {
-    if (LocalUnder.current != Under.Plane) return
-    Window(104.dp) { Box(Modifier.size(160.dp, 72.dp).glass(Pane.Card, LocalTheme.current.home.look.glass)) }
-}
-
 /** A pane to read long texts on, of the colour of what floats over the rest: strong colours behind it stay a hint ([Pane.toRead]). */
 @Composable
 fun readable(pane: Pane): Pane = LocalTheme.current.run { pane.toRead(look.glass.cover, reads).copy(tint = pane.tint ?: floating) }
@@ -524,12 +517,20 @@ fun Question(title: String, content: @Composable ColumnScope.() -> Unit) = Colum
     content()
 }
 
+/**
+ * A row with its title, what is said under it if anything, and at its end what is touched for it; [beside] the title what is
+ * shown of it, or under it where it has no room. What is touched for it goes [under] all of that instead, at its start, where
+ * the words would have too little room beside it.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun Line(
     title: String,
     detail: String? = null,
     modifier: Modifier = Modifier,
     style: TextStyle = Type.Body,
+    beside: (@Composable () -> Unit)? = null,
+    under: (@Composable () -> Unit)? = null,
     trailing: @Composable RowScope.() -> Unit = {},
 ) = Row(
     modifier
@@ -541,8 +542,17 @@ fun Line(
     horizontalArrangement = Arrangement.spacedBy(12.dp),
 ) {
     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Say(title, style)
+        if (beside == null) {
+            Say(title, style)
+        } else {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Say(title, style)
+                Box(Modifier.align(Alignment.CenterVertically)) { beside() }
+            }
+        }
         if (detail != null) Say(detail, Type.Small, LocalTheme.current.soft)
+        // 8 dp under the words, with the 2 that are between them.
+        if (under != null) Box(Modifier.padding(top = 6.dp)) { under() }
     }
     trailing()
 }
@@ -616,8 +626,9 @@ private fun rememberKnob(radius: Dp, spread: Dp = 8.dp, drop: Dp = 2.dp, dark: F
 
 private val SwitchHeight = 31.dp
 
+/** A row with a switch at its end. Who has the screen read hears what is [heard] in place of the title and the detail, if anything. */
 @Composable
-fun SwitchLine(title: String, detail: String?, on: Boolean, change: (Boolean) -> Unit) {
+fun SwitchLine(title: String, detail: String?, on: Boolean, heard: String? = null, change: (Boolean) -> Unit) {
     val theme = LocalTheme.current
     val at by animateFloatAsState(if (on) 1f else 0f, spring(dampingRatio = 0.75f, stiffness = 500f), label = "switch")
     val haptics = LocalHapticFeedback.current
@@ -630,7 +641,7 @@ fun SwitchLine(title: String, detail: String?, on: Boolean, change: (Boolean) ->
         Modifier.toggleable(on, remember { MutableInteractionSource() }, indication = null, role = Role.Switch) {
             haptics.performHapticFeedback(if (on) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
             change(it)
-        },
+        }.then(if (heard == null) Modifier else Modifier.semantics { contentDescription = heard }),
     ) {
         Box(
             Modifier.size(52.dp, SwitchHeight).drawBehind {
@@ -826,19 +837,23 @@ private fun Hint(hint: String, brief: String, modifier: Modifier) {
 /**
  * The theme's colours to choose from. [chosen] is written as in a widget's file. Read aloud, one that is something in the
  * theme is called that, and the others by which one of these they are: how it is written in a file says nothing there.
+ * [FROM_PHOTO] is the colour that the Home takes from its [photo]: it has the sign of a photo on it, and is called so.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun Swatches(names: List<String>, chosen: String?, pick: (String) -> Unit) {
+fun Swatches(names: List<String>, chosen: String?, pick: (String) -> Unit, photo: Color? = null) {
     val theme = LocalTheme.current
+    // The colour of the photo is not one of the others: they are counted without it.
+    val before = if (names.firstOrNull() == FROM_PHOTO) 1 else 0
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         names.forEachIndexed { at, name ->
-            val colour = theme.named(name)
+            val colour = if (name == FROM_PHOTO) photo ?: theme.accent else theme.named(name)
             val said = when (name) {
+                FROM_PHOTO -> stringResource(R.string.accent_from_photo)
                 "theme" -> stringResource(R.string.as_theme)
                 "ink" -> stringResource(R.string.colour_of_text)
                 "accent" -> stringResource(R.string.accent)
-                else -> stringResource(R.string.colour_among, at + 1, names.size)
+                else -> stringResource(R.string.colour_among, at + 1 - before, names.size - before)
             }
             Box(
                 Modifier
@@ -854,7 +869,8 @@ fun Swatches(names: List<String>, chosen: String?, pick: (String) -> Unit) {
                         drawCircle(theme.ink.copy(alpha = 0.25f), size.minDimension * 0.36f, style = Stroke(1.dp.toPx()))
                         if (name == chosen) drawCircle(theme.ink, size.minDimension * 0.47f, style = Stroke(2.dp.toPx()))
                     },
-            )
+                Alignment.Center,
+            ) { if (name == FROM_PHOTO) GlyphIcon(Glyph.Photo, Color(writingOn(colour.toArgb())), size = 16.dp) }
         }
     }
 }

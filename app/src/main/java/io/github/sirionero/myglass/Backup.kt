@@ -266,8 +266,8 @@ fun Backup.missing(here: Here): Int = brought(here).let { home ->
 fun Backup.pinsLost(here: Here): Int = brought(here).apps.filter { isPin(it) && here.lacksIcon(it) }.distinct().size
 
 /**
- * The settings of a copy, in place of the ones there are [now]. On a new phone the page they are put back from is open
- * because it is the first time: it stays, and says how it went.
+ * The settings of a copy, in place of the ones there are [now]. The welcome stays as it is: a copy is put back from Aspetto,
+ * after it.
  */
 fun Backup.over(now: Settings, here: Here): Settings = settings.copy(home = home(here), ready = true, welcome = now.welcome)
 

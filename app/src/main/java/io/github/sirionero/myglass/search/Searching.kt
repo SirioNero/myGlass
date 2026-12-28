@@ -48,13 +48,16 @@ class Searching internal constructor(
     internal val search = context.search
     private val launcher = context.getSystemService(LauncherApps::class.java)
 
-    /** What is held, and where it is in the window. */
-    internal class Held(val found: Found, val at: Rect)
+    /** What is held, where it is in the window, and whether the [keyboard] was up then, which its menu sends away. */
+    internal class Held(val found: Found, val at: Rect, val keyboard: Boolean = false)
 
     internal var held by mutableStateOf<Held?>(null)
 
     /** Whether it is this row, also when what is found has been looked for again meanwhile. */
     internal fun holds(found: Found): Boolean = held?.found?.let { it.javaClass == found.javaClass && it.id == found.id } == true
+
+    /** Since when each row of what is found is where it is: a touch counts on one only half a second after that. */
+    internal val came = Arrivals()
 
     /**
      * Whether its row lies on a ground of its own from side to side: the [best] one, and one that is held for as long as its
@@ -69,8 +72,13 @@ class Searching internal constructor(
     internal var about by mutableStateOf<Group?>(null)
         private set
 
-    internal fun show(about: Group? = null) {
+    /** Whether it was opened for the music apps, that have to be in sight there. */
+    internal var players by mutableStateOf(false)
+        private set
+
+    internal fun show(about: Group? = null, players: Boolean = false) {
         this.about = about
+        this.players = players
         options = true
     }
 
@@ -125,6 +133,9 @@ class Searching internal constructor(
             Found.Space -> context.myGlass.apps.askForSpace()
             is Found.Call -> start(People.call(found.number))
             is Found.Human -> start(search.people.open(found.person))
+            // That time of it, in the calendar app of the phone: the way to its place is only for a finger on its arrow.
+            is Found.Event -> start(search.calendar.open(found.event))
+            is Found.Free -> {}
             is Found.OfHouse -> search.keeper.open(found.thing.id)?.let(::start)
             is Found.Board -> search.keeper.openRoom(found.rooms.first().id)?.let(::start)
             // "Go" comes here only with a contact, which it opens: somebody is opened in the source only by a finger.

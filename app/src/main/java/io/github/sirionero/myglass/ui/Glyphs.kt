@@ -50,6 +50,19 @@ enum class Glyph(val path: String) {
     Pages("M10 5H14A2.25 2.25 0 0 1 16.25 7.25V16.75A2.25 2.25 0 0 1 14 19H10A2.25 2.25 0 0 1 7.75 16.75V7.25A2.25 2.25 0 0 1 10 5M4.25 8V16M19.75 8V16"),
     /** A drop of glass with the light on it. */
     Look("M12 4A8 8 0 1 0 12 20A8 8 0 1 0 12 4M7.6 12A4.4 4.4 0 0 1 12 7.6"),
+
+    /**
+     * The day, beside the name of the theme that the phone has by day; drawn small, as a word is. Its rays are long for its
+     * size: at 14 dp, with the line and its round ends, short ones are dots around a ring, and the name would seem to have
+     * a cogwheel beside it.
+     */
+    Sun(
+        "M12 7.8A4.2 4.2 0 1 0 12 16.2A4.2 4.2 0 1 0 12 7.8M12 4L12 1.6M17.66 6.34L19.35 4.65M20 12L22.4 12M17.66 17.66L19.35 19.35" +
+            "M12 20L12 22.4M6.34 17.66L4.65 19.35M4 12L1.6 12M6.34 6.34L4.65 4.65",
+    ),
+
+    /** And the night. */
+    Moon("M19.5 13.21A7.6 7.6 0 1 1 11.55 4.41A6 6 0 0 0 19.5 13.21Z"),
     Info("M12 4A8 8 0 1 0 12 20A8 8 0 1 0 12 4M12 11V16M12 8V8.1"),
     Undo("M8.5 5L4.5 9L8.5 13M4.5 9H14A5 5 0 0 1 14 19H10"),
     Larger("M13.5 4.5H19.5V10.5M19.5 4.5L13.5 10.5M10.5 19.5H4.5V13.5M4.5 19.5L10.5 13.5"),

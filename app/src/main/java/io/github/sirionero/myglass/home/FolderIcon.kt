@@ -53,9 +53,18 @@ import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withTranslation
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
+import io.github.sirionero.myglass.apps.DotKey
+import io.github.sirionero.myglass.apps.DotPlace
+import io.github.sirionero.myglass.apps.DotSpot
 import io.github.sirionero.myglass.apps.IconArt
 import io.github.sirionero.myglass.apps.IconShape
 import io.github.sirionero.myglass.apps.Shaped
+import io.github.sirionero.myglass.apps.dot
+import io.github.sirionero.myglass.apps.dotFrom
+import io.github.sirionero.myglass.apps.dotKeysOf
+import io.github.sirionero.myglass.apps.dotLook
+import io.github.sirionero.myglass.apps.dots
+import io.github.sirionero.myglass.apps.folderDotFrom
 import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.LocalLight
 import io.github.sirionero.myglass.glass.Pane
@@ -102,7 +111,7 @@ fun looksOf(home: HomeLayout, here: Map<String, AppEntry>, words: Resources): Ma
         val name = folder.name ?: proposed
         val plain = folder.name == null && folder.kind == null
         val said = if (plain) words.getQuantityString(R.plurals.folder_plain, apps.size, apps.size) else words.getQuantityString(R.plurals.folder_said, apps.size, name, apps.size)
-        val opens = if (tile.large) apps.take(Minis.alone(apps.size)).map { words.getString(R.string.open_app, it.label) } else emptyList()
+        val opens = if (tile.large) apps.take(Minis.alone(apps.size)).map { words.getString(R.string.open_app, it.said) } else emptyList()
         put(tile.id, FolderLook(name, proposed, said, apps, opens))
     }
 }
@@ -179,7 +188,10 @@ data class Slab(val pane: Pane, val minis: Minis, val flat: Boolean = false, val
  * A folder that is closed: a slab of glass of this [size], with the first of its [apps] on it in small. It has the shape of
  * the icons, unless it is [large]. The small icons are one picture, made away from the main thread: at rest a folder costs
  * one pane and one picture, as an icon of glass does; in the dock, which is a pane already, it is [flat] and costs none.
- * Those of an [arrival] go to their places first, and are then [arrived].
+ * Those of an [arrival] go to their places first, and are then [arrived]. Where the icons have [dots], a small one has that of
+ * all its apps together, its bite in the slab; a large one has one on each of its small icons, and on its last place. Either is
+ * a dot and never a number, as on a collection: the bite of a number would take a piece of the small icons. A screen reader says
+ * how many.
  */
 @Composable
 fun FolderIcon(
@@ -190,6 +202,7 @@ fun FolderIcon(
     modifier: Modifier = Modifier,
     flat: Boolean = false,
     arrival: Arrival? = null,
+    dots: Boolean = false,
     arrived: (Arrival) -> Unit = {},
 ) {
     val shape = Shaped.shape(LocalContext.current, LocalTheme.current.look.icons)
@@ -199,9 +212,28 @@ fun FolderIcon(
     val theme = LocalTheme.current
     // The light draws the glass again, and not what is on it. It is that of the Home in a hand too, which carries it over all.
     val ground = if (flat) Modifier.drawBehind { drawFolderTile(theme, Offset.Zero, this.size, slab.pane.radius.toPx()) } else Modifier.glass(slab.pane, slab.glass(theme)).graphicsLayer { }
-    Box(modifier.size(size).then(ground)) {
-        if (arrival == null) Canvas(Modifier.fillMaxSize()) { drawMinis(art.value) } else Arriving(arrival, apps, slab.minis, pixels, icon, large, shape, art, arrived)
+    // Never a number, whose bite would take a piece of the small icons. A small one has the dot of a dot alone, as large as its
+    // slab says: no smaller than 6 dp, as on a small icon, it would do the same on the smallest Homes.
+    val dotted = if (dots) dotLook(if (large) DotPlace.SmallOnHome else DotPlace.Home)?.copy(number = false) else null
+    val keys = if (dotted == null) emptyList() else dotKeysOf(apps)
+    val one = if (large) Modifier else Modifier.dot(dotted, keys.filterNotNull(), shape.folderDotFrom())
+    Box(modifier.size(size).then(one).then(ground)) {
+        val each = if (large) Modifier.dots(dotted, minisSpots(keys, slab.minis), shape.dotFrom()) else Modifier
+        if (arrival == null) Canvas(Modifier.fillMaxSize().then(each)) { drawMinis(art.value) } else Arriving(arrival, apps, slab.minis, pixels, icon, large, shape, art, arrived)
     }
+}
+
+/**
+ * Where the dots are on the small icons of a large folder, whose apps have these [keys]: on each that is alone in its place, and
+ * on the last place for all the others together, also those that are not seen there.
+ */
+internal fun minisSpots(keys: List<DotKey?>, minis: Minis): List<DotSpot> {
+    fun at(place: Int, of: List<DotKey>): DotSpot {
+        val middle = minis.middle(place)
+        return DotSpot(of, middle.x - minis.side / 2, middle.y - minis.side / 2, minis.side)
+    }
+    val alone = keys.take(minis.alone).mapIndexed { place, key -> at(place, listOfNotNull(key)) }
+    return if (keys.size <= minis.alone) alone else alone + at(minis.alone, keys.drop(minis.alone).filterNotNull())
 }
 
 /** All the small icons, as one picture. */

@@ -20,7 +20,8 @@ fun iconsByKey(apps: List<AppEntry>): Map<String, AppEntry> {
 }
 
 /**
- * What a screen reader says of an icon of the Home. Of a shortcut also the app it is from, which for the eyes is the
- * small icon at its corner: a site and an app can have the same name.
+ * What a screen reader says of an icon of the Home, and of the list. Of a shortcut also the app it is from, which for the eyes is the
+ * small icon at its corner: a site and an app can have the same name. Of an app of another profile, as the work one, that profile,
+ * whose sign is on its icon: see [AppEntry.spoken].
  */
-val AppEntry.said: String get() = pin?.from?.takeIf { it.isNotEmpty() && it != label }?.let { "$label, $it" } ?: label
+val AppEntry.said: String get() = pin?.from?.takeIf { it.isNotEmpty() && it != label }?.let { "$label, $it" } ?: spoken

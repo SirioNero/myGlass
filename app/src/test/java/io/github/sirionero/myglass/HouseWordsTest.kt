@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.search.BETWEEN
 import io.github.sirionero.myglass.search.How
 import io.github.sirionero.myglass.search.Housed
 import io.github.sirionero.myglass.search.Numbers
@@ -10,12 +11,15 @@ import io.github.sirionero.myglass.search.ThingKind
 import io.github.sirionero.myglass.search.Verb
 import io.github.sirionero.myglass.search.doing
 import io.github.sirionero.myglass.search.line
+import io.github.sirionero.myglass.search.oneLine
 import io.github.sirionero.myglass.search.says
+import io.github.sirionero.myglass.search.states
 import io.github.sirionero.myglass.search.title
 import io.github.sirionero.myglass.search.why
 import io.github.sirionero.myglass.search.word
 import io.github.sirionero.myglass.search.words
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -82,6 +86,18 @@ class HouseWordsTest {
         assertEquals("Kitchen · 21.5 °C", Housed().said(thing(ThingKind.Sensor, place = "Kitchen", number = 21.5, unit = "°C"), english, Locale.UK))
         // A sign that means something to who puts the texts together is only a sign.
         assertEquals("100%s · %d", said(thing(ThingKind.Other, place = "100%s", value = "%d")))
+    }
+
+    @Test
+    fun `a switch, which may as well be a plug, is on or off in words that have no gender`() {
+        // "Presa acquario · Acceso": a plug is "she" and a switch is not, and nobody can tell which of the two it is.
+        val plug = thing(ThingKind.Switch, How.On, "Soppalco")
+        assertEquals("Soppalco · Con corrente", said(plug))
+        assertEquals("Soppalco · Senza corrente", said(plug.copy(how = How.Off)))
+        assertEquals("Loft · On", Housed().said(plug.copy(place = "Loft"), english, Locale.UK))
+        assertEquals("Loft · Off", Housed().said(plug.copy(place = "Loft", how = How.Off), english, Locale.UK))
+        // And so on its tile, and for who has the screen read, which say what the row says.
+        assertEquals(listOf("Con corrente"), plug.states(Numbers(Locale.ITALY)) { italian.of(it) })
     }
 
     @Test
@@ -167,6 +183,24 @@ class HouseWordsTest {
         // So many: the same places in both languages.
         for ((name, items) in englishMany) for ((quantity, text) in items) {
             assertEquals("$name $quantity", Regex("""%\d\$\w""").findAll(text).count(), Regex("""%\d\$\w""").findAll(italianMany.getValue(name).getValue(quantity)).count())
+        }
+    }
+
+    @Test
+    fun `what is said in parts is on one line only if all of it is there, and then one part to a line, with no dot at the end of one`() {
+        assertTrue(oneLine(listOf(120, 80), 200))
+        assertFalse("a pixel more", oneLine(listOf(120, 81), 200))
+        assertTrue(oneLine(listOf(200), 200))
+        assertFalse(oneLine(listOf(201), 200))
+        // Where a room says more than its line has room for, each part of it is on a line: none begins or ends with what is between two.
+        for ((texts, many, locale) in listOf(Triple(italian, plurals("values-it"), Locale.ITALY), Triple(english, plurals("values"), Locale.UK))) {
+            for (on in 0..3) for (lights in on..3) for (warm in listOf(null, 21.5)) for (music in listOf(null, How.Playing, How.Paused)) for (reached in listOf(true, false)) {
+                val parts = RoomSays(on, lights, warm, "°C", music, 4, reached).words(Numbers(locale), { texts.of(it) }, { id, count -> many.of(id, count) })
+                for (part in parts) {
+                    assertTrue("$locale: $parts", part.isNotBlank() && part == part.trim())
+                    assertFalse("$locale: $parts", part.startsWith(BETWEEN.trim()) || part.endsWith(BETWEEN.trim()) || BETWEEN in part)
+                }
+            }
         }
     }
 }

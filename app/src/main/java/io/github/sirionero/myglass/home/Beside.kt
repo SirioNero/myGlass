@@ -10,8 +10,8 @@ import kotlin.math.roundToInt
 
 /**
  * What is seen of a [tile] in its [cells]: an icon or a folder, down to the end of its name if it is [named], or the pane of a
- * widget. The cells go on farther, under a name most of all: what comes out beside a tile is beside this, or it would begin
- * among the icons of the next row.
+ * widget. The cells go on farther, under a name most of all. Its menu grows from here, and lies beside less: beside what is
+ * seen of it over the slab, the copy of an icon without its name, or a widget in its hole, [SEEN_APART] from that.
  */
 fun Grid.seen(tile: Tile, cells: Rect, named: Boolean): Rect {
     if (tile.app == null && tile.folder == null) return cells.deflate(room)
@@ -30,9 +30,12 @@ fun Grid.drawn(tile: Tile, cells: Rect, named: Boolean): Rect {
 /** What is seen of a picture that has gone up behind something, which ends at this [edge]. */
 fun Rect.under(edge: Float): Rect = copy(top = maxOf(top, edge))
 
+/** How much there is to be seen between a menu and what it is of, in dp, over it as under it: as much for an icon as for a widget. */
+const val SEEN_APART = 12f
+
 /**
- * How far a menu is from what it is of, in dp: less than the icons of the next row are from the end of a name, however close
- * the rows are. It covers those icons from their top, and doesn't leave a strip of them over it.
+ * How far a menu is from what [beside] is given, in dp, and from the dock that it doesn't lie across. What it is given is what
+ * is seen of what the menu is of, with the rest of [SEEN_APART] around it.
  */
 const val MENU_APART = 6f
 
@@ -44,8 +47,9 @@ private const val HAIR = 1f
 data class Beside(val top: Float, val below: Boolean)
 
 /**
- * Where a menu so [high] lies, [apart] from what it is of, which is seen [there]: under that, if it ends as far over the
- * [floor], and if not above it. The floor is what no menu lies across: the dock, for what is on a page.
+ * Where a menu so [high] lies, [apart] from [there]: from what is seen of what it is of, with as much around it as makes
+ * [SEEN_APART]. Under that, if it ends as far over the [floor], and if not above it. The floor is what no menu lies across:
+ * the dock, for what is on a page.
  *
  * One that is too long for both sides goes on under what it is of as far as there is screen, down to the [bottom]: rather
  * over the dock than over that. Only the longest are over that too, from the [top] on. One that would end right at the dock
@@ -95,6 +99,70 @@ fun Columns.span(at: Float, least: Float, rtl: Boolean = false): ClosedFloatingP
     val first = (0..count - many).let { if (rtl) it.reversed() else it }.minBy(::far)
     return left + first * wide..left + (first + many) * wide
 }
+
+/**
+ * From where to where, from side to side, the menu lies of what is [seen] there, from its left to its right: so that the two are
+ * read as one thing, their sides on each other's or the one in the middle of the other, and never a little apart. It is as wide
+ * as [span] makes it, and in the [margins] of the screen, or as far out as what it is of. Its sides need not be on the lines
+ * between the columns: all that is beside it is under the slab, and no strip of an icon is seen there.
+ *
+ * Of an icon, or of a small folder, it has that in its middle; where that would take it out of the margins it begins, or ends,
+ * where that does, and is as wide as the margin lets it, if that is as wide as its words want ([least]); or else, where there
+ * is room for that, it is less wide around the middle of it. Of a [pane], a widget or a large folder, it has the sides of that,
+ * if that is as wide as its words want; if not it begins at the side of that nearer to an edge of the screen, or else at the
+ * other one, in the same way, or else it is around its middle as an icon. One in the middle of the screen, but for less than
+ * half a column, has it in its middle.
+ *
+ * Where none of that can be, as with letters so large that it is as wide as all the columns, it lies as [span] says. There,
+ * and around a pane, a side of it that would be past one of what it is of by [little] or less is on that one: so near, the two
+ * would be read as one side that is broken.
+ *
+ * So does the menu of nothing that is seen, as that of a Home that is locked, held where there is nothing: what it is of is
+ * only where the finger was, and has no sides to be on. From there it would begin at the finger, and near an edge of the
+ * screen come out of the margin as far as that.
+ */
+fun Columns.sides(seen: ClosedFloatingPointRange<Float>, least: Float, pane: Boolean, margins: ClosedFloatingPointRange<Float>, little: Float, rtl: Boolean = false): ClosedFloatingPointRange<Float> {
+    val middle = (seen.start + seen.endInclusive) / 2
+    val columns = span(middle, least, rtl)
+    if (seen.endInclusive <= seen.start) return columns
+    val menu = columns.endInclusive - columns.start
+    // As far out as what it is of, where that is out of the margins.
+    val first = minOf(margins.start, seen.start)
+    val last = maxOf(margins.endInclusive, seen.endInclusive)
+    val centred = middle - menu / 2..middle + menu / 2
+    val fits = centred.start >= first - SLACK && centred.endInclusive <= last + SLACK
+    fun near(one: Float, other: Float) = abs(one - other) <= little
+    // A side of it on one of what it is of, where that is near; of an icon only one, or it would be no wider than that.
+    fun ClosedFloatingPointRange<Float>.onto(both: Boolean): ClosedFloatingPointRange<Float> {
+        val left = near(start, seen.start)
+        val right = near(endInclusive, seen.endInclusive)
+        val nearer = abs(start - seen.start) <= abs(endInclusive - seen.endInclusive)
+        return (if (left && (both || nearer)) seen.start else start)..(if (right && (both || !nearer)) seen.endInclusive else endInclusive)
+    }
+    // From a side of what it is of, the other way: as wide as it is, where the margin lets it, and anyway as its words want.
+    fun from(left: Boolean): ClosedFloatingPointRange<Float>? {
+        val sides = if (left) seen.start..minOf(seen.start + menu, last) else maxOf(seen.endInclusive - menu, first)..seen.endInclusive
+        return sides.takeIf { it.endInclusive - it.start >= minOf(least, menu) - SLACK }
+    }
+    // Less wide around the middle of what it is of, as far as the margins let it, and anyway as its words want.
+    val half = minOf(middle - first, last - middle, menu / 2)
+    val around = (middle - half..middle + half).takeIf { 2 * half >= minOf(least, menu) - SLACK }
+    if (!pane) {
+        if (fits) return centred
+        return from(left = centred.start < first) ?: around ?: columns.onto(both = false)
+    }
+    if (seen.endInclusive - seen.start >= least - SLACK) return seen
+    val left = seen.start - margins.start
+    val right = margins.endInclusive - seen.endInclusive
+    if (abs(left - right) < wide / 2 && fits) return centred.onto(both = true)
+    return (listOf(true, false).let { if (left < right) it else it.reversed() }.firstNotNullOfOrNull(::from) ?: around ?: columns).onto(both = true)
+}
+
+/** What the sums can leave between two sides that are one: half a pixel, or half a dp. */
+private const val SLACK = 0.5f
+
+/** Two sides so many dp apart or less, in dp, are read as one that is broken: twice what is seen between a menu and what it is of. */
+const val LITTLE = 24f
 
 /**
  * What the slab over the Home covers at the corners of the [hole] that it has for a widget on a pane, which is cut to this

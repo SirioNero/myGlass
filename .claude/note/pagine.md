@@ -29,7 +29,8 @@
     `Window` grande quanto lui. Lo si chiede una volta
     (`standIn` in `home/Stands.kt`), per dove sta all'apertura o, se è più in basso, per il fondo dello schermo, dove
     comparirà. Mentre si scorre non cambia, e quel pezzo di sfondo va con lui (`from` di `Window`): se no passerebbe nudo
-    sopra colori su cui non si legge.
+    sopra colori su cui non si legge. Quello che è scritto nell'accento lo è solo se lo è sulla Home (`Standing.accented`): da
+    solo, dove sta sulla pagina, il giorno di «Oggi» si leggerebbe nell'accento anche sotto una Home dove è bianco.
   - Cosa c'è sotto quello che si disegna ha tre stati (`Under`, in `LocalUnder`, `ui/Kit.kt`): lo sfondo, un piano, un
     vetro. Un tasto quieto è di vetro solo sullo sfondo. Lo dicono `Page` e `Card`; un vetro fatto con `.glass()` che
     ha dentro un tasto dice «sotto c'è un vetro» (`LocalUnder provides Under.Glass`), e `Field` ha `onGlass`, che dice
@@ -38,10 +39,14 @@
     spazio, sullo sfondo la `Card` di sempre. Sopra un titolo ci sono 32 dp; 16 sopra quello del primo gruppo di una
     sezione (`opens`), o il titolo della sezione starebbe a metà tra quello che lo precede e quello che annuncia. Le
     righe di una lista sola stanno in `Rows`, con un `Hairline` tra due: lì si toccano, e ognuna tiene 8 dp sopra e
-    sotto quello che dice.
+    sotto quello che dice. Il tasto di una riga (`Line`) sta alla sua fine; dove le parole accanto a lui avrebbero troppo
+    poco posto va sotto di loro, a 8 dp, a sinistra come loro (`under`), con la regola e la funzione delle righe della casa
+    nella ricerca (`narrowHouse`: uno schermo più stretto di 300 dp per la grandezza dei caratteri). Così le righe della
+    scheda "Su tutto il telefono" (`Step`): coi caratteri al 200% il tasto è sotto, coi caratteri di serie, a 411 e a 360
+    dp, accanto.
   - `Window` è un buco nel piano: lo sfondo nitido di quel punto dello schermo, per vedere com'è sulla Home quello che
-    si sceglie (i campioni delle icone, la lastra sopra i cursori del vetro, un widget nudo). Un'immagine e nessuno shader;
-    non si tocca, e TalkBack non la legge.
+    si sceglie (le icone, i widget nell'accento, il pezzo di Home del vetro, un widget nudo). Un'immagine, quella della Home
+    che c'è già, e nessuno shader; non si tocca, e TalkBack non la legge (niente di quello che ha dentro, nemmeno «Cerca»).
   - Una scelta fatta è neutra: `Chip` e forme sono piene del colore del testo (`Theme.picked`: su una pagina scura di meno,
     o brillerebbe più del tasto da premere; lo guarda `PlaneTest`). L'accento pieno è della cosa
     da fare (`PillButton(main = true)`), una alla volta: nella scheda "Su tutto il telefono" il primo passo non ancora
@@ -49,12 +54,51 @@
   - Quello che si preme, colori compresi (`Swatches`), è disegnato alto 40 dp e si tocca da 48 (`finger`): chi prende i
     tocchi è più grande del disegno, e chi impagina vede solo il disegno, così niente si sposta. Da solo Compose dà a un
     tasto piccolo un tocco vicino solo dove sotto non c'è altro che prende tocchi (letto nei sorgenti).
+  - Il primo dei colori di «Colore in evidenza» può essere «Dalla foto» (`FROM_PHOTO`, `sfondo-e-velo.md`): il colore che la Home
+    prende dalla foto, col segno della foto sopra nel colore che lì si legge; TalkBack lo chiama così e conta gli altri senza di
+    lui. La scheda di un tema non lo cerca: la sua Home ha l'accento del tema anche quando è scelto.
   - Un cursore (`Slider` in `ui/Kit.kt`) è largo quanto le scritte che ha sopra: il binario comincia dove comincia il titolo, e
     il centro del pallino, largo 24 dp, arriva a 12 dai suoi capi, sotto il dito come sotto gli occhi. Al minimo non si accende
     niente, o accanto al pallino resta un punto d'accento. A un capo l'ombra del pallino esce dalla linea della pagina: per
     questo un `Fold` taglia quello che ha dentro solo in alto e in basso.
 - Aspetto (`ui/LookScreen.kt`) sotto i temi: "Su tutto il telefono", poi "Personalizza" con un gruppo per ogni cosa
-  che si cambia (`Block`: il titolo, com'è adesso, le scelte), in fondo "Altro". Quello che si tocca una volta o mai sta
+  che si cambia (`Block`: il titolo, com'è adesso, le scelte), in fondo "Altro". Una scelta si fa guardando, non leggendo
+  (0.8): sopra c'è com'è adesso, e sotto al più una riga di `Small` che dice solo quello che non si vede; frasi lunghe solo
+  dove si decide qualcosa che non si torna indietro (una copia che sostituisce, una pagina che si toglie). Com'è adesso:
+  i temi sono le schede; le icone, una `Window` alta 104 dp con quattro icone dell'utente e i loro nomi quando la Home li ha
+  (`IconsNow` in `ui/IconShapes.kt`, alta uguale coi nomi e senza): quattro come le colonne della Home, così ognuna ha
+  il posto che ha lì e un nome intero sulla Home è intero anche qui; coi pallini, quando sono scelti, sulla seconda e sulla
+  quarta («3» e «12» col numero, `icone.md`); l'elenco delle app, due telefoni disegnati da toccare, «Griglia» e «Raccolte»
+  (`ListChoice`, 96×128, angoli 14, il filo dell'accento e il nome in `SemiBold` su quello in uso, come sulle schede dei temi,
+  senza parole dentro); la griglia, la Home in piccolo, sotto il titolo «Griglia della Home» (`grid_home`, solo lì: subito
+  sopra c'è «Griglia» dell'elenco delle app; "Pagine e griglia" tiene `grid`); l'accento, una `Window` di 80 dp con l'anello
+  della batteria e il giorno come li mette la Home su quel pezzo di sfondo (`AccentNow`): lo dice `standing`, la regola della
+  Home, come nella pagina Widget, una volta sola, per il pezzo di schermo che la finestra ha quando la pagina si apre, o in
+  fondo allo schermo se sta più giù, dove si vede la prima volta; mentre si scorre quel pezzo va con la finestra (il `from`
+  di `Window`) e non si calcola niente. I due sono uno accanto all'altro come sulla prima Home, quindi la lastra è sotto
+  tutti e due o sotto nessuno, e sono disegnati come la Home a metà: su una lastra le loro parti stanno dentro quanto lì, e
+  non sono grandi la metà di quelle senza. Dove l'accento non si legge c'è l'inchiostro della Home, e il nome del giorno è
+  nell'accento solo dove la Home scrive così quello che è nell'accento (`Standing.accented`, che cambia con l'accento provato).
+  Con un altro tema o un altro sfondo si chiede di nuovo quando il cursore si ferma (150 ms, come per la Home sotto una
+  pagina), e intanto la lastra resta, coi colori di adesso. Il vetro della lastra è quello
+  della Home, che legge lo sfondo dove sta davvero: mentre si scorre può non essere quello del pezzo che la finestra mostra,
+  come per i vetri dentro i widget della pagina Widget. Il vetro, una `Window` di 140 dp con «Cerca» e il dock con quattro
+  icone dell'utente, piatte sul suo vetro (`GlassNow`): sopra «Cerca» e sotto il dock c'è quanto ai lati del dock, e il dock
+  è quello della Home al 78%, come le sue icone (`SmallDock`: angoli 26, bordo 17, lente 28; con quelli della Home, alto 72
+  dp, sarebbe una capsula). I cursori dicono ai due vetri un altro vetro, e non nasce nessuno shader. Con «Segui il
+  telefono» acceso sotto c'è `Segments` «Di giorno · Di notte»: tutta la pagina si veste del tema di quella metà, che è
+  quello che si sceglie. È uno stato della pagina (`HomeState.half`, letto da `HomeState.dark` in `Root` al posto della
+  modalità del telefono, con test), non un'impostazione, e `LookScreen` lo dimentica quando se ne va. Andandosene con
+  «Chiudi», con Indietro, verso Licenze o Misure, la pagina rimette prima la metà del telefono e se ne va quando quel tema è
+  sullo schermo, al più dopo 300 ms (`leave` in `LookScreen`): andata nell'altra, pagina e Home cambierebbero tema a metà
+  della dissolvenza, quando `Root` ha lo sfondo di questa. Il tasto Home non passa dalla pagina: per lui `Root` tiene pronto
+  lo sfondo della metà del telefono finché Aspetto mostra l'altra (`HomeState.spare`, con test; il perché dell'immagine in
+  più in `memoria.md`), e il tema torna nel fotogramma dopo. I due temi scelti hanno accanto al nome un sole e una luna
+  (`Glyph.Sun`, `Glyph.Moon`, 14 dp), con la linea del nome che hanno accanto: 1,8 per il tema in uso, che è semigrassetto,
+  1,6 per gli altri. Il sole ha i raggi lunghi, da 8 a 10,4 dal centro attorno a un disco di 4,2: corti, a 14 dp, con la
+  linea e le punte tonde sono punti attorno a un anello, e accanto al nome sembra una rotella. TalkBack li dice; la scheda "Su
+  tutto il telefono" confronta la modalità del telefono col tema vero di quella modalità, non con quello che la pagina
+  mostra. Quello che si tocca una volta o mai sta
   in un gruppo chiuso (`Fold`, `ui/Fold.kt`), che accanto al titolo può dire com'è messo ("Come il tema"), o sotto, dove coi
   caratteri grandi non ci stanno tutti e due. La sua freccia è una sola anche in "Dalle tue app" (`FoldArrow`), e quello che
   ha accanto finisce 10 dp prima (`FoldGap`). Il titolo sta a metà di una riga alta 56 dp, e quello che si apre comincia dove
@@ -81,6 +125,27 @@
     Monokai dietro al giorno sbiadivano, e la sua data era verde dove la Home la scrive bianca. Torna con la Home in otto temi
     su nove, a ogni larghezza di una scheda; in Laguna la cresta chiara dell'onda in piccolo si perde, e su certi schermi la data
     è nell'accento dove la Home la scrive nel colore del testo.
+- Il benvenuto (`ui/WelcomeScreen.kt`; le misure e le regole in `ui/Welcome.kt`, pura, con `WelcomeTest`) è la pagina della
+  prima volta, dove prima c'era Aspetto (`attivita.md`). Sta sul piano, senza X: «myGlass», una riga, tre schede, il nome di
+  quella in mezzo, il tasto pieno e «Non ora» quieto. Le schede sono Laguna · Chiaro · Scuro su un telefono chiaro e
+  Chiaro · Scuro · Laguna su uno scuro (`welcomeThemes`), e si apre su quella del tema in uso, che `begun` fa Chiaro su un
+  telefono chiaro. Ognuna è `HomeSketch` della prima Home sotto quel tema, con `stands` da `standing` come la scheda di un
+  tema (`sketchStands`), coi nomi e «Cerca» scritti (`written`) e le icone chieste da 42 dp: le strisce scure al posto dei
+  nomi, giuste nei disegni piccoli di Aspetto, qui sembravano una schermata che sta ancora caricando. Scritti sempre, e non
+  da una certa larghezza in su: la scheda ha 254 dp, 172 su 360×640 e 135 coi caratteri e lo schermo più grandi che ci
+  siano, dove però un dp è più grande. Le misure sono di `WelcomeLayout`: la scheda ha la forma dello schermo, non più di 0,66 della sua larghezza e mai meno di 300 dp di
+  altezza; dove non basta la pagina scorre, i tasti restano fermi in basso e sopra di loro c'è la sfumatura di 24 dp. Sopra
+  il titolo ci sono 26 dp e fra la riga e la scheda 24, come nel bozzetto: il titolo sta vicino a quello che presenta. Il
+  tasto è largo quanto la scheda e dice «Usa myGlass come Home», «Usa come Home» dove non ci sta (`pillWide`), «Comincia» se
+  myGlass è già la Home, e allora al posto di «Non ora» c'è il vuoto. Con le lettere più grandi di Android nemmeno «Usa come
+  Home» ci sta in una scheda, né «Comincia» (163 dp, dove la scheda ne ha 135): allora il tasto è largo quanto le parole, fino
+  ai lati della pagina (`buttonWide`, che usa anche `homeButton`), perché un tasto che dice «Usa…» o «Comin…» non dice cosa
+  fa. Il tema cambia quando una scheda si posa in mezzo, come lo sceglie Aspetto
+  (`theme`, o `day` e `night` per chi segue il telefono), e la pagina si dissolve nel nuovo in 220 ms: il piano, le scritte e
+  i fili delle schede, letti mentre si disegnano. Aspetto una dissolvenza sua non ce l'ha: il tasto pieno e le barre di
+  Android cambiano subito. I colori del telefono no: il benvenuto ha la sua copia di `HoldColours`. Per TalkBack: il titolo
+  (intestazione), la riga, le tre schede («Chiaro, 2 di 3», `Role.RadioButton`, scelta o no) e i tasti; dentro una scheda
+  niente, e quelle ai lati si scelgono senza sfogliare.
 - I segni (`ui/Glyphs.kt`; quelli della ricerca in `search/Marks.kt`) sono percorsi su un quadrato di 24, di una linea sola
   con le punte e gli angoli tondi. Quanto è spessa si dice in dp e non in parti del segno: 1,6 a ogni grandezza (`LINE`),
   1,8 accanto a una scritta semigrassetto (`BOLD_LINE`). Un segno per ogni cosa: due righe di un menu con lo stesso non ne

@@ -16,6 +16,11 @@ data class Choices(
      * browser looks with its own, if it takes words from other apps.
      */
     val engine: String? = null,
+    /**
+     * The music apps where somebody looks for what was typed with a touch on their name, by their packages: only those that were
+     * turned on with a finger, one by one. A copy carries this, and not what was allowed on the phone it was made on ([Grants]).
+     */
+    val players: Set<String> = emptySet(),
 ) {
     /**
      * Whether somebody wants it. One that is not written is off, but for those that are on [FROM_THE_START], and for two that
@@ -29,6 +34,15 @@ data class Choices(
     }
 
     fun with(group: Group, on: Boolean) = copy(groups = groups + (group.name to on))
+
+    /** With it off, if somebody had turned it on: who never has stays as before. */
+    fun without(group: Group) = if (groups[group.name] == true) with(group, false) else this
+
+    /**
+     * As after a yes given elsewhere to what [group] needs, as to the calendar for the widget of the events: on, unless somebody has
+     * said something of it here, which stays as it is.
+     */
+    fun given(group: Group) = if (group.name in groups) this else with(group, true)
 }
 
 /**

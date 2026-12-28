@@ -44,3 +44,8 @@ android {
 androidComponents {
     onVariants(selector().withBuildType("impostor")) { it.applicationId = "it.plancia.ha" }
 }
+
+dependencies {
+    // As myGlass, for the music app that the friend may be: the same library, and nothing of media3.
+    implementation(libs.androidx.media)
+}

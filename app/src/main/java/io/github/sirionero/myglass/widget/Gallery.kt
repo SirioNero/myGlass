@@ -72,12 +72,15 @@ private val Between = 12.dp
  * The ready-made widgets, drawn as they will be, and the ways to make another one. The widgets of the other apps are
  * a touch away, at the top: under all this they would be at the end of a long page. All of it is flat but the widgets,
  * and the glass that there is is theirs.
+ *
+ * @param accents whether what is written in the accent is in it on the Home ([Standing.accented])
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun Gallery(
     live: Live,
     cellRatio: Float,
+    accents: Boolean,
     add: (WidgetSpec) -> Unit,
     create: (WidgetSpec) -> Unit,
     grid: CellGrid,
@@ -121,7 +124,7 @@ fun Gallery(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        Shown(spec, live, wide, cell * cellRatio * spec.h - Between, page)
+                        Shown(spec, live, wide, cell * cellRatio * spec.h - Between, page, accents)
                         Say(label, Type.Label, lines = 1, align = TextAlign.Center)
                     }
                 }
@@ -149,12 +152,14 @@ internal class Placed {
  * that wallpaper goes with it, or one would be seen bare where it isn't read.
  */
 @Composable
-private fun Shown(spec: WidgetSpec, live: Live, wide: Dp, high: Dp, page: Placed) {
+private fun Shown(spec: WidgetSpec, live: Live, wide: Dp, high: Dp, page: Placed, accents: Boolean) {
     val inset = spec.base.inset(framed = true).dp
     val room = with(LocalDensity.current) { inset.toPx() }
+    // As round as one so wide is on the Home.
+    val round = spec.base.roundIn(wide.value)
     var box by remember(wide, high) { mutableStateOf<Rect?>(null) }
     // In the box that its parts have here, a little smaller than the one of the Home.
-    val stand by standIn(box?.deflate(room), spec, live)
+    val stand by standIn(box?.deflate(room), spec, live, accents)
     val said = stand
     val there = animateFloatAsState(if (said == null) 0f else 1f, tween(Motion.STAND), label = "shown")
     Box(
@@ -173,9 +178,10 @@ private fun Shown(spec: WidgetSpec, live: Live, wide: Dp, high: Dp, page: Placed
         if (said == null) return@Box
         if (said.paned(spec.base)) {
             // Flat, as all that lies on the page: beside the windows, which cast no shadow, it would seem to float.
-            WidgetView(spec, live, Modifier.fillMaxSize().outlined(squircle(spec.base.radius.dp)), said, lifted = false)
+            WidgetView(spec, live, Modifier.fillMaxSize().outlined(squircle(round.dp)), said, lifted = false, round = round)
         } else {
-            Window(high, radius = spec.base.radius.dp, from = box?.topLeft) { WidgetView(spec, live, Modifier.fillMaxSize().padding(inset), said) }
+            // The window has moved its parts in as a pane does: what lays itself out is laid out as there, not as far in again and larger.
+            Window(high, radius = round.dp, from = box?.topLeft) { WidgetView(spec, live, Modifier.fillMaxSize().padding(inset), said, framed = inset > 0.dp) }
         }
     }
 }

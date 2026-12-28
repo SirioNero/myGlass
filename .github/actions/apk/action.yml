@@ -16,7 +16,7 @@ runs:
 
     # Only Build on main writes the cache, with what a release needs too, and everybody begins from there. A release
     # leaves nothing in it, and neither does a Preview of main: the next Previews would take that before this.
-    - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+    - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
       with:
         cache-read-only: ${{ inputs.variant != 'both' }}
 
@@ -24,7 +24,7 @@ runs:
     # the next. In a public repository whoever opens a pull request can read this cache, so take that key as known
     # to everybody: it signs the .dev package and nothing else, and .github/release.sh refuses it.
     - if: inputs.variant != 'release'
-      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
       with:
         path: ~/.android/debug.keystore
         key: debug-keystore-1

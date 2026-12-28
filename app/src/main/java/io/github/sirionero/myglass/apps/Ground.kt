@@ -247,9 +247,10 @@ internal fun goneOn(pixels: IntArray, side: Int, left: Int, top: Int, right: Int
 /**
  * An old icon that is a disc: on a plate it would be a disc on a tile. Its middle is at [x] and [y] and it is [wide], in parts of the
  * side of the icon and without its shadow. [colour] is what there is most of along its rim, and it is [even] when hardly anything
- * else is there: then that can go on past it. What is beside the disc, as a small robot, goes [past] it.
+ * else is there: then that can go on past it. What is beside the disc, as a small robot, goes [past] it. It is [ringed] when that
+ * is a thin white ring around a disc of another colour, as the dial of a clock: gone on past it, the ring would be a white tile.
  */
-internal class Disc(val x: Float, val y: Float, val wide: Float, val colour: Int, val even: Boolean, val past: Boolean)
+internal class Disc(val x: Float, val y: Float, val wide: Float, val colour: Int, val even: Boolean, val past: Boolean, val ringed: Boolean = false)
 
 /**
  * The icon of [side] by [side] ARGB [pixels] as a [Disc]; null for one that isn't. A disc is as wide as high, all there, and there is
@@ -278,6 +279,7 @@ internal fun discOf(pixels: IntArray, side: Int): Disc? {
     var outside = 0
     var past = 0
     val rim = ArrayList<Int>()
+    val within = ArrayList<Int>()
     for (at in pixels.indices) {
         val dx = at % side - x
         val dy = at / side - y
@@ -291,11 +293,14 @@ internal fun discOf(pixels: IntArray, side: Int): Disc? {
         }
         // A little in from its edge, that can have a line along it.
         if (far > 0.90f && far < 0.955f) rim += pixels[at]
+        // And past a ring that is thin, an eighth of the radius at the most.
+        if (far > 0.83f && far < 0.87f) within += pixels[at]
     }
     if (missing > inside * 0.015f || past > outside * 0.04f) return null
     val colour = commonest(rim)
     val even = rim.count { apart(it, colour) <= SAME } >= rim.size * 0.64f
-    return Disc((x + 0.5f) / side, (y + 0.5f) / side, 2 * radius / side, colour, even, past > outside * 0.02f)
+    val ringed = isWhite(colour) && within.count { apart(it, colour) > RINGED } >= within.size * 0.75f
+    return Disc((x + 0.5f) / side, (y + 0.5f) / side, 2 * radius / side, colour, even, past > outside * 0.02f, ringed)
 }
 
 /**
@@ -379,5 +384,8 @@ private const val WHOLE = 230
 
 /** So near, two colours are the same one. */
 internal const val SAME = 24
+
+/** So far from its ring, of 255, is the disc that a thin ring is around. */
+private const val RINGED = 60
 
 private const val ALIKE = 0xFFF0F0F0.toInt()

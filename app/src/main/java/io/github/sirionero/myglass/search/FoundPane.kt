@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.toRect
 import androidx.compose.ui.graphics.Path
@@ -116,6 +117,18 @@ class Extent {
 
     /** A row that has gone out of the pane is not seen there, and is there all the same for a touch that comes at [y]. */
     internal fun hides(y: Float): Boolean = more && (y < top || y > top + high)
+
+    /**
+     * What the pane shows of a row that is [at] this place: the list is as large as the screen, and the row as large as it is, also
+     * where the pane cuts it. With the [keyboard] up, all of it under the top: the menu of the row sends the keyboard away, and then
+     * the pane goes as far down as there is room for. Of one all out of it, nothing, at the edge that is nearer.
+     */
+    internal fun shows(at: Rect, keyboard: Boolean): Rect {
+        if (!more) return at
+        val last = if (keyboard) Float.POSITIVE_INFINITY else end.toFloat()
+        val from = at.top.coerceIn(top.toFloat(), last)
+        return at.copy(top = from, bottom = at.bottom.coerceIn(from, last))
+    }
 }
 
 /**

@@ -1,0 +1,117 @@
+package io.github.sirionero.myglass.search
+
+import io.github.sirionero.myglass.events.Event
+import io.github.sirionero.myglass.events.ahead
+import io.github.sirionero.myglass.events.going
+import io.github.sirionero.myglass.events.isOn
+import io.github.sirionero.myglass.events.nextFirst
+import io.github.sirionero.myglass.events.once
+import io.github.sirionero.myglass.ui.laidOver
+import java.time.DayOfWeek
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.temporal.TemporalAdjusters
+
+/*
+ * The events in the search (Group.Events): the words that ask for them by when they are, how they are found and in what order,
+ * and what the arrow beside one with a place opens. Pure, with tests (SearchEventsTest). They are read from the calendar by
+ * events/Calendar.kt, only while somebody looks for something (Planner.kt); what is typed never goes there.
+ */
+
+/** When the events are that some words ask for. */
+sealed interface When {
+    /** Those that go on or are to come. */
+    data object Coming : When
+
+    /** Those of the day so many days [after] today: 0 is today. */
+    data class In(val after: Int) : When
+
+    /** Those of the next [day] of the week, today if it is that. */
+    data class On(val day: DayOfWeek) : When
+}
+
+private val COMING = setOf("impegni", "appuntamenti", "agenda", "events", "appointments")
+
+private val AFTER = mapOf("oggi" to 0, "today" to 0, "domani" to 1, "tomorrow" to 1, "dopodomani" to 2, "day after tomorrow" to 2)
+
+private val WEEK = mapOf(
+    "lunedi" to DayOfWeek.MONDAY, "martedi" to DayOfWeek.TUESDAY, "mercoledi" to DayOfWeek.WEDNESDAY, "giovedi" to DayOfWeek.THURSDAY,
+    "venerdi" to DayOfWeek.FRIDAY, "sabato" to DayOfWeek.SATURDAY, "domenica" to DayOfWeek.SUNDAY,
+    "monday" to DayOfWeek.MONDAY, "tuesday" to DayOfWeek.TUESDAY, "wednesday" to DayOfWeek.WEDNESDAY, "thursday" to DayOfWeek.THURSDAY,
+    "friday" to DayOfWeek.FRIDAY, "saturday" to DayOfWeek.SATURDAY, "sunday" to DayOfWeek.SUNDAY,
+)
+
+/**
+ * When the events are that [typed] asks for, if it is one of these words and nothing else, in Italian or in English, whatever the
+ * language of the phone: "impegni", "appuntamenti" and "agenda" those to come; "oggi", "domani", "dopodomani" and the days of the
+ * week those of that day. Null for anything else: it knows only these words, written whole, with or without accents and capitals.
+ */
+fun whenIn(typed: String): When? {
+    val words = wordsOf(typed).trim().removePrefix("the ")
+    if (words in COMING) return When.Coming
+    AFTER[words]?.let { return When.In(it) }
+    return WEEK[words]?.let { When.On(it) }
+}
+
+/** The day that it says, from [today]; null for those to come. */
+fun When.day(today: LocalDate): LocalDate? = when (this) {
+    When.Coming -> null
+    is When.In -> today.plusDays(after.toLong())
+    is When.On -> today.with(TemporalAdjusters.nextOrSame(day))
+}
+
+/**
+ * The events as they were read for the search, from a year ago to a year ahead, with what each is found by: its title and its place.
+ * Of a calendar that could not be [read] nothing is known, which is not that nothing is planned: a day typed then says nothing.
+ */
+class Diary(val events: List<Event>, val read: Boolean = true) {
+    internal val named: List<Named<Event>> = events.map { Named(it, it.title.orEmpty(), listOfNotNull(it.place)) }
+
+    /** Whether it says what [other] says: read as that was, or not, with the same events, each as it was. */
+    fun sameAs(other: Diary?): Boolean = other != null && read == other.read && events == other.events
+}
+
+/** An [event] that was found, and whether it was [byPlace] alone: then its row says that place too. */
+data class InDiary(val event: Event, val byPlace: Boolean)
+
+/**
+ * The events that are [wanted], at [now] on the clock of the phone ([zone]): by the words of their title or of their place, as
+ * everything else is found ([find]), and never by what else is written in them. The words of [whenIn] ask for a time instead: all
+ * those to come, or all those of a day ([isOn]), and today what goes on too: at one in the night the party of the evening before.
+ * Of one that repeats only one time ([once]), and in the order of [nextFirst]: what goes on and what comes, by date, then what is
+ * over, the last first. At most [most].
+ */
+fun Diary.find(wanted: Wanted, now: Long, zone: ZoneId, most: Int): List<InDiary> {
+    if (wanted.isEmpty) return emptyList()
+    val today = LocalDate.ofInstant(Instant.ofEpochMilli(now), zone)
+    val found = when (val said = whenIn(wanted.typed)) {
+        null -> named.find(wanted)
+        When.Coming -> events.filter { it.ahead(now, zone) }
+        else -> said.day(today)?.let { day -> events.filter { it.isOn(day, zone) || day == today && it.going(now, zone) } }.orEmpty()
+    }
+    return found.once(now, zone).nextFirst(now, zone).take(most).map { one ->
+        InDiary(one, byPlace = one.place != null && listOf(Named(one, one.title.orEmpty())).find(wanted).isEmpty() && whenIn(wanted.typed) == null)
+    }
+}
+
+/** The day that [typed] asks for, if it asks for one, [today]: then its events are under its name, and their rows don't say it. */
+fun dayAsked(typed: String, today: LocalDate): LocalDate? = whenIn(typed)?.day(today)
+
+/** How much of the ink an event in the search has under a finger: the most that its line ever lies on. */
+internal const val PRESSED = 0.14f
+
+/**
+ * What the line beside an event in the search is made to stand out from ([io.github.sirionero.myglass.events.line]): the [ink] under
+ * a finger over the [glass] that it is read on. Under what Go opens there is less of the ink, and elsewhere none: there the line
+ * stands out more. Against the glass alone, which is the tint without the wallpaper under it, it stood out by 2 to 1 on the first
+ * card, and on the dark glasses. The widget says the ground that it has.
+ */
+internal fun lineGround(ink: Int, glass: Int): Int = laidOver(ink, PRESSED, glass)
+
+/**
+ * What the arrow beside an event with a [place] opens: that place on the map of the phone that opens places by itself, or on the
+ * one that Android asks for; null where the phone has none. Only the words that its calendar wrote go, as words to look for in a
+ * `geo:` address ([geoLabel]): nothing in them can become something else to open.
+ */
+internal fun placeWay(place: String, maps: Maps): Way? = if (maps.any) Way(SHOW, "geo:0,0?q=${geoLabel(place)}", maps.first) else null

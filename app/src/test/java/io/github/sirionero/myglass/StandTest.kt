@@ -9,22 +9,29 @@ import io.github.sirionero.myglass.guest.Panel
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.widget.Asked
 import io.github.sirionero.myglass.widget.Base
+import io.github.sirionero.myglass.widget.Dated
 import io.github.sirionero.myglass.widget.Ground
 import io.github.sirionero.myglass.widget.INSET
 import io.github.sirionero.myglass.widget.Part
 import io.github.sirionero.myglass.widget.PartAlign
 import io.github.sirionero.myglass.widget.PartKind
+import io.github.sirionero.myglass.widget.Pieces
 import io.github.sirionero.myglass.widget.Seen
 import io.github.sirionero.myglass.widget.Spot
 import io.github.sirionero.myglass.widget.Stand
 import io.github.sirionero.myglass.widget.Standing
 import io.github.sirionero.myglass.widget.WidgetSpec
+import io.github.sirionero.myglass.widget.agenda
+import io.github.sirionero.myglass.widget.agendaBehind
+import io.github.sirionero.myglass.widget.agendaLabel
 import io.github.sirionero.myglass.widget.beds
 import io.github.sirionero.myglass.widget.inset
+import io.github.sirionero.myglass.widget.label
 import io.github.sirionero.myglass.widget.layered
 import io.github.sirionero.myglass.widget.mark
 import io.github.sirionero.myglass.widget.marks
 import io.github.sirionero.myglass.widget.plain
+import io.github.sirionero.myglass.widget.playing
 import io.github.sirionero.myglass.widget.stands
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -275,6 +282,25 @@ class StandTest {
         val sheet = asked(Ground.Auto, label(busy, soft = 0.7f..0.9f), writing(busy), id = "clock", cover = 0.92f)
         assertEquals(listOf<Int?>(text, null), stands(listOf(thin), ON_DARK, text).getValue("clock").colours)
         assertEquals(listOf<Int?>(null, null), stands(listOf(sheet), ON_DARK, text).getValue("clock").colours)
+    }
+
+    @Test
+    fun `on a page that shows it as it will be on the Home a widget is in the accent only where the Home is`() {
+        val clock = asked(Ground.Auto, label(0.3f..0.4f), writing(dark), id = "clock")
+        val home = Standing(stands(listOf(clock), ON_DARK, text))
+        assertFalse(home.accented)
+        // By itself it is read in the accent where it is on that page.
+        val today = asked(Ground.Auto, label(dark), writing(dark))
+        fun shown(accents: Boolean) = stands(listOf(today), ON_DARK, text, accents = accents).getValue("one").colours
+        assertEquals(listOf<Int?>(null, ON_DARK), shown(true))
+        assertEquals(listOf<Int?>(ON_DARK, ON_DARK), shown(home.accented))
+        // Only what is written: a ring is in it wherever it is seen, on the Home too.
+        val ring = asked(Ground.Auto, Mark(Mark.Kind.Sign, dark, orange, accent = true))
+        assertEquals(listOf<Int?>(null), stands(listOf(ring), ON_DARK, text, accents = false).getValue("one").colours)
+
+        // A Home where all of it is read, or with no widgets, has nothing against it.
+        assertTrue(Standing(stands(listOf(today), ON_DARK, text)).accented)
+        assertTrue(Standing().accented)
     }
 
     @Test
@@ -594,6 +620,41 @@ class StandTest {
     }
 
     @Test
+    fun `on a Home with no veil the glass of the theme is the one of the Home, and on it what is in the accent has that of its photo`() {
+        val peach = hexToArgb("#F5BC8B")!!
+        fun here(vararg widgets: Asked, accent: Int? = peach, veil: Veil? = null) = stands(widgets.toList(), ON_DARK, text, drawn = false, veils = veil, accent = accent)
+        // A torch, whose file gives it the glass of the theme: its shape in the accent has the one of the Home, its name the ink of the theme.
+        val torch = asked(Ground.Glass, Mark(Mark.Kind.Sign, dark, orange, accent = true), writing(dark), id = "torch")
+        assertEquals(Stand(lost = true, colours = listOf(peach, null)), here(torch).getValue("torch"))
+        // Without an accent of the Home it is as its file says, in the theme's.
+        assertEquals(listOf<Int?>(null, null), here(torch, accent = null).getValue("torch").colours)
+        // A pane that comes, or that the user put there, is the same; what is written in the accent on it is in that if it is read so.
+        val date = asked(Ground.Auto, label(busy, soft = dark), writing(busy), id = "date", spot = Spot(1, 0, 0, 2, 2))
+        val put = asked(Ground.None, label(dark), writing(dark), panel = Panel.On, id = "put", spot = Spot(2, 0, 0, 2, 2))
+        val all = here(date, put)
+        assertTrue(all.getValue("date").let { it.came && !it.inked })
+        for (id in listOf("date", "put")) assertEquals(id, listOf<Int?>(peach, null), all.getValue(id).colours)
+        // It is judged on the pane in that colour, and not in the theme's: one that isn't read there is in the colour of the text, and
+        // so is all that is written in the accent on the Home; a shape keeps it.
+        val dusk = hexToArgb("#6B4A2E")!!
+        val lost = here(torch, date, asked(Ground.Auto, label(dark), writing(dark), id = "clock", spot = Spot(3, 0, 0, 2, 2)), accent = dusk)
+        assertEquals(listOf<Int?>(text, null), lost.getValue("date").colours)
+        assertEquals(listOf<Int?>(ON_DARK, ON_DARK), lost.getValue("clock").colours)
+        assertEquals(listOf<Int?>(dusk, null), lost.getValue("torch").colours)
+        // On a ground of a colour of its own the accent is as the user put it.
+        for (base in listOf(Base(ground = Ground.Colour, colour = "#0A3D62"), Base(ground = Ground.Glass, colour = "p2"))) {
+            val mine = Asked("mine", base, Spot(4, 0, 0, 2, 2), Panel.Auto, listOf(label(dark), writing(dark)), tint = 0.1f, cover = 0.92f)
+            assertEquals("$base", listOf<Int?>(null, null), here(mine, torch).getValue("mine").colours)
+        }
+        // Where the Home has a veil the accent of its photo was told for that: the glass of the theme left there keeps the theme's.
+        val clear = Asked("clear", Base(ground = Ground.Glass, clear = 0.3f), Spot(5, 0, 0, 2, 2), Panel.Auto, listOf(label(dark), writing(dark)), tint = 0.2f, cover = 0.7f)
+        val veiled = here(clear, torch, veil = ofPage)
+        assertEquals(listOf<Int?>(null, null), veiled.getValue("clear").colours)
+        assertTrue(veiled.getValue("torch").inked)
+        assertEquals(peach, veiled.getValue("torch").colours[0])
+    }
+
+    @Test
     fun `a Home with no widgets has nothing to say`() {
         assertTrue(stands(emptyList(), ON_DARK, text).isEmpty())
     }
@@ -665,11 +726,91 @@ class StandTest {
         assertTrue(day.on(null, veil = null).getValue("lamp").themed(lamp))
     }
 
+    /** How the widget of what plays stands, with this behind its words, behind the name of the app, and behind its keys. */
+    private fun plays(words: Seen?, label: Seen?, keys: Seen?, ground: Ground = Ground.Auto, colour: String = "accent", vararg before: Part): Stand {
+        val spec = WidgetSpec(base = Base(ground = ground), parts = before.toList() + Part(PartKind.Playing, 0f, 0f, 1f, 1f, colour = colour))
+        val marks = spec.marks({ 1f }, named::getValue, { Pieces(words, label, keys) }) { Seen(dark, body = 15f) }
+        assertEquals("one for each part, and two more", spec.parts.size + 2, marks.size)
+        return stands(listOf(Asked("one", spec.base, Spot(0, 0, 0, 4, 2), Panel.Auto, marks, tint = 1f, cover = 0.92f)), ON_DARK, navy, drawn = true).getValue("one")
+    }
+
+    @Test
+    fun `what plays is written in the colour of the text, and the name of its app in that of its part`() {
+        fun seen(under: ClosedFloatingPointRange<Float>) = Seen(under, body = 13.5f)
+        val spec = WidgetSpec(parts = listOf(said(), Part(PartKind.Playing, 0f, 0f, 1f, 1f), said(), Part(PartKind.Playing, 0f, 0f, 1f, 1f)))
+        assertEquals("after all the parts, two for each", listOf<Int?>(null, 4, null, 6), spec.parts.indices.map(spec::label))
+        assertEquals(listOf(1, 3), spec.playing())
+
+        // Over a dark wallpaper all of it is read: the name of the app has no colour told, so it has its own.
+        val read = plays(seen(dark), seen(dark), seen(dark))
+        assertFalse(read.came)
+        assertEquals(ON_DARK, read.colours[0])
+        assertEquals("the keys", ON_DARK, read.colours[2])
+        // Where the accent isn't read it is in the colour of the text, as in any other widget.
+        val pale = plays(seen(this.pale), seen(this.pale), seen(this.pale), colour = "#FFFFFF")
+        assertEquals(pale.colours[0], pale.colours[1])
+        // Over a wallpaper that nothing is read on it has a pane, whichever of the three it is that isn't.
+        for (at in 0..2) {
+            val pieces = List(3) { if (it == at) seen(busy) else seen(dark) }
+            assertTrue("$at", plays(pieces[0], pieces[1], pieces[2]).came)
+        }
+        // What it has no room for asks for nothing.
+        assertFalse(plays(null, null, null).came)
+        assertFalse(plays(seen(dark), null, seen(dark)).came)
+    }
+
+    @Test
+    fun `what plays on a pane or a photo of its widget is in the colours of the file`() {
+        val all = Part(PartKind.Photo, 0f, 0f, 1f, 1f, photo = "a.jpg")
+        val stand = plays(Seen(busy, body = 13.5f), Seen(busy, body = 12f), Seen(busy), Ground.Auto, "accent", all)
+        assertFalse(stand.came)
+        assertEquals(listOf<Int?>(null, navy, named.getValue("accent"), navy), stand.colours)
+    }
+
+    /** How the widget of the events stands, with this behind its words and behind today, and these colours behind its lines. */
+    private fun dates(words: Seen?, label: Seen?, behind: Int? = shade, soft: Int? = mist, colour: String = "accent"): Stand {
+        val spec = WidgetSpec(base = Base(ground = Ground.Auto), parts = listOf(Part(PartKind.Agenda, 0f, 0f, 1f, 1f, colour = colour)))
+        val marks = spec.marks({ 1f }, named::getValue, agenda = { Dated(words, label, behind, soft) }) { Seen(dark, body = 15f) }
+        assertEquals("one for each part, and three more", spec.parts.size + 3, marks.size)
+        return stands(listOf(Asked("one", spec.base, Spot(0, 0, 0, 4, 2), Panel.Auto, marks, tint = 1f, cover = 0.92f)), ON_DARK, navy, drawn = true).getValue("one")
+    }
+
+    private val shade = hexToArgb("#203040")!!
+    private val mist = hexToArgb("#8090A0")!!
+
+    @Test
+    fun `the events are in the colour of the text, today in that of its part, and their lines are told what is behind them`() {
+        fun seen(under: ClosedFloatingPointRange<Float>) = Seen(under, body = 13.5f)
+        val spec = WidgetSpec(parts = listOf(said(), Part(PartKind.Agenda, 0f, 0f, 1f, 1f), Part(PartKind.Playing, 0f, 0f, 1f, 1f), Part(PartKind.Agenda, 0f, 0f, 1f, 1f)))
+        assertEquals("after the parts and what plays, three for each", listOf<Int?>(null, 6, null, 9), spec.parts.indices.map(spec::agendaLabel))
+        assertEquals(listOf(1, 3), spec.agenda())
+        assertEquals(listOf(7, 8), listOf(spec.agendaBehind(1, paned = false), spec.agendaBehind(1, paned = true)))
+        assertNull(spec.agendaBehind(0, paned = false))
+
+        // Over a dark wallpaper all of it is read, and what is behind the lines comes back as it was told, there and under a pane.
+        val read = dates(seen(dark), seen(dark))
+        assertFalse(read.came)
+        assertEquals(ON_DARK, read.colours[0])
+        assertEquals(listOf<Int?>(shade, mist), read.colours.drop(2))
+        // Where the accent isn't read today is in the colour of the text, as in any other widget.
+        val pale = dates(seen(this.pale), seen(this.pale), colour = "#FFFFFF")
+        assertEquals(pale.colours[0], pale.colours[1])
+        // Over a wallpaper where its words or today aren't read it has a pane.
+        assertTrue(dates(seen(busy), seen(dark)).came)
+        assertTrue(dates(seen(dark), seen(busy)).came)
+        // The colours behind the lines are nothing to read: the lines stand out from them by themselves.
+        assertFalse(dates(seen(dark), seen(dark), hexToArgb("#FFFFFF"), hexToArgb("#000000")).came)
+        assertFalse("nothing is known of them yet", dates(seen(dark), seen(dark), null, null).came)
+        assertFalse("what it has no room for asks for nothing", dates(null, null).came)
+    }
+
     @Test
     fun `every kind of part there is says what it is to who reads it`() {
         for (kind in PartKind.entries) assertTrue("$kind", kind.mark != Mark.Kind.Unknown)
         assertEquals(Mark.Kind.Writing, PartKind.Text.mark)
         assertEquals(Mark.Kind.Writing, PartKind.Month.mark)
+        assertEquals(Mark.Kind.Writing, PartKind.Playing.mark)
+        assertEquals(Mark.Kind.Writing, PartKind.Agenda.mark)
         for (kind in listOf(PartKind.Ring, PartKind.Bar, PartKind.Dial, PartKind.Shape)) assertEquals(Mark.Kind.Sign, kind.mark)
         for (kind in listOf(PartKind.App, PartKind.Photo, PartKind.Pane)) assertEquals(Mark.Kind.Aside, kind.mark)
     }

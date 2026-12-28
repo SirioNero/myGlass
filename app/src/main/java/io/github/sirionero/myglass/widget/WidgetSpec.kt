@@ -15,6 +15,12 @@ enum class PartKind {
     @SerialName("photo") Photo,
     @SerialName("shape") Shape,
     @SerialName("pane") Pane,
+
+    /** What plays, laid out by itself in its box: its cover, its words and its keys. A version that doesn't know it leaves the part out. */
+    @SerialName("playing") Playing,
+
+    /** The events of the calendar, laid out by themselves in its box: today, and what comes. A version that doesn't know it leaves the part out. */
+    @SerialName("agenda") Agenda,
 }
 
 @Serializable
@@ -46,7 +52,7 @@ data class Part(
     val text: String = "",
     /** What a ring or a bar measures: see Measure. */
     val measure: Measure = Measure.Battery,
-    /** "ink", "accent", "p1".."p9" (the theme's palette) or "#RRGGBB". */
+    /** "ink", "accent", "p1".."p9" (the theme's palette) or "#RRGGBB". Of what plays it is that of the name of the app: the rest is in the ink. */
     val colour: String = "ink",
     val alpha: Float = 1f,
     /** 100 to 900. */

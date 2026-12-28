@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.remember
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -22,17 +24,17 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.InterceptPlatformTextInput
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.PlatformTextInputInterceptor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.home.Choice
-import io.github.sirionero.myglass.home.FIELD_SIDE
 import io.github.sirionero.myglass.home.MenuCard
 import io.github.sirionero.myglass.ui.FieldSign
 import io.github.sirionero.myglass.ui.Glyph
@@ -40,6 +42,7 @@ import io.github.sirionero.myglass.ui.OverHome
 import io.github.sirionero.myglass.ui.Plane
 import io.github.sirionero.myglass.ui.SearchScreen
 import io.github.sirionero.myglass.ui.fades
+import kotlin.math.roundToInt
 
 /** Around the field: the keyboard is asked not to learn what is typed in it, and what is typed stays nowhere. */
 @OptIn(ExperimentalComposeUiApi::class)
@@ -79,23 +82,31 @@ fun Modifier.underPages(searching: Searching, away: State<Float>): Modifier = th
     }
     .then(if (searching.options) Modifier.clearAndSetSemantics { } else Modifier)
 
-/** What comes over the list, as long as the list is [there]: the page that says where to look, and the menu of what is held. */
+/**
+ * What comes over the list, as long as the list is [there]: the page that says where to look, and the menu of what is held, on
+ * the pane that [extent] says where it is.
+ */
 @Composable
-fun SearchPages(searching: Searching, there: () -> Boolean) = OverHome {
+fun SearchPages(searching: Searching, extent: Extent, there: () -> Boolean) = OverHome {
     // The ground of that page, which is one to read: it fades as the page does, and doesn't slide with it.
     Plane(searching.options && there(), coming = 220, going = 160)
     AnimatedVisibility(
         searching.options && there(),
         enter = slideInVertically(tween(260)) { it / 14 },
         exit = ExitTransition.None,
-    ) { Box(fades().fillMaxSize().keepsDrags()) { SearchScreen(searching.sources, searching.about) { searching.options = false } } }
+    ) { Box(fades().fillMaxSize().keepsDrags()) { SearchScreen(searching.sources, searching.about, searching.players) { searching.options = false } } }
     val held = searching.held
     if (held != null && there()) {
         BackHandler { searching.held = null }
-        // From where the pane begins that the row is on: in the middle it would leave half of the words beside it.
-        val side = with(LocalDensity.current) { FIELD_SIDE.roundToPx() }
-        Box(Modifier.fillMaxSize().keepsDrags()) {
-            MenuCard(held.at, choices(searching, held.found), LocalWindowInfo.current.containerSize.toSize(), side) { searching.held = null }
+        // The row is seen, lit, through the slab, and the menu begins where it does: in the middle it would leave half of the
+        // words beside it. As much of it as the pane shows: through the rest the field would be seen, or the apps found.
+        val at = remember(held) { extent.shows(held.at, held.keyboard) }
+        val screen = LocalWindowInfo.current.containerSize.toSize()
+        val side = (if (LocalLayoutDirection.current == LayoutDirection.Rtl) screen.width - at.right else at.left).roundToInt()
+        // The menu is where it says, from the left of the screen: put from the right, where one reads from there, it would be moved
+        // by as much again, and be mostly out of the screen.
+        Box(Modifier.fillMaxSize().keepsDrags(), AbsoluteAlignment.TopLeft) {
+            MenuCard(at, choices(searching, held.found), screen, side, ROUND - EDGE) { searching.held = null }
         }
     }
 }

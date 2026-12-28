@@ -3,7 +3,6 @@ package io.github.sirionero.myglass.home
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -29,11 +28,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -64,6 +63,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.AppWithName
+import io.github.sirionero.myglass.apps.DotPlace
+import io.github.sirionero.myglass.apps.dotSaying
+import io.github.sirionero.myglass.apps.said
+import io.github.sirionero.myglass.apps.saysDots
 import io.github.sirionero.myglass.apps.Gathered
 import io.github.sirionero.myglass.apps.Gathering
 import io.github.sirionero.myglass.glass.LocalBackdrop
@@ -93,9 +96,6 @@ private const val CAPITALS = 0.7275f
 
 /** From the bars of the screen to a collection that has many rows, as for a folder of the Home. */
 private val MARGIN = PAGE_SIDE.dp
-
-/** How dark the list is behind one that is open. */
-private const val VEIL = 0.3f
 
 /** Where an app held in one that is open comes from, for its menu: a folder that is open, and none of the Home, whose ids are others. */
 private const val COLLECTION = "collection"
@@ -237,15 +237,17 @@ internal fun OpenCollection(opening: Opening, hands: Hands, iconSize: Dp, field:
         val theme = LocalTheme.current
         // While it is open a finger that goes down on it, or beside it, takes away neither the list nor the collection.
         Box(Modifier.fillMaxSize().then(if (opening.wanted) Modifier.keepsDrags() else Modifier)) {
-            // The list darkens behind it, and a touch there closes it.
+            // The list goes behind the slab of a menu, as the Home does behind one, and a touch there closes it. Made paler as it is
+            // drawn, and not in a picture of its own first.
+            val frost = frostOf(theme.own)
             Spacer(
                 Modifier
                     .fillMaxSize()
                     .graphicsLayer {
-                        alpha = opening.open.coerceIn(0f, 1f) * VEIL
+                        alpha = opening.open.coerceIn(0f, 1f)
                         compositingStrategy = CompositingStrategy.ModulateAlpha
                     }
-                    .background(Color.Black)
+                    .drawBehind { drawFrost(frost, Offset.Zero, size) }
                     .then(if (opening.wanted) Modifier.pointerInput(opening) { detectTapGestures { opening.touchedOutside() } } else Modifier),
             )
             Panel(opening, opened.panel)
@@ -342,6 +344,7 @@ private fun Inside(
     // From nothing, where there was no small icon of it.
     val fromNothing = from.width <= 0f
     val seen = remember(opening) { { named(opening.open) } }
+    val dots = dotSaying(listOf(app))
     // Held, it is as an app in a folder that is open: its menu lies on the columns of the panel, and its icon is lifted from
     // where it is, as large as it is, cut where the apps in view end.
     val held = {
@@ -380,16 +383,18 @@ private fun Inside(
             app,
             iconSize,
             names = true,
+            dot = DotPlace.Home,
             modifier = Modifier
                 .offset { IntOffset(0, over.roundToInt()) }
                 .fillMaxWidth()
                 .onPlaced { spot.there = it }
                 .semantics(mergeDescendants = true) {
-                    contentDescription = app.label
+                    contentDescription = dots.said(app.said)
                     role = Role.Button
                     onClick { hands.launch(app, spot.bounds); true }
                     onLongClick { held(); true }
                 }
+                .saysDots(dots)
                 // Again for a panel laid out anew: where its apps are in view is another. On its way back the touches are for the
                 // list under it, and an app that only refused them would still keep them.
                 .then(if (!opening.wanted) Modifier else Modifier.pointerInput(app.key, hands, opened) {

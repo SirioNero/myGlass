@@ -7,6 +7,8 @@ import android.hardware.camera2.CameraManager
 import android.net.Uri
 import android.provider.AlarmClock
 import io.github.sirionero.myglass.apps.AppEntry
+import io.github.sirionero.myglass.events.Event
+import io.github.sirionero.myglass.events.PhoneCalendar
 import io.github.sirionero.myglass.myGlass
 
 /** What a tap on a part of a widget does. */
@@ -19,6 +21,19 @@ object Taps {
             tap == "torch" -> torch(context)
             tap.startsWith("app:") -> apps.firstOrNull { it.key == tap.removePrefix("app:") }?.let { context.myGlass.apps.launch(it, null, null, itself) }
             tap.startsWith("url:") -> link(tap.removePrefix("url:"))?.let { open(context, Intent(Intent.ACTION_VIEW, it)) }
+        }
+    }
+
+    /**
+     * Opens that time of an [event] in the calendar of the phone, with when it begins and ends ([PhoneCalendar.open]). Where no app
+     * opens an event, the calendar opens.
+     */
+    fun event(context: Context, event: Event) {
+        try {
+            context.startActivity(PhoneCalendar(context).open(event).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: ActivityNotFoundException) {
+            open(context, Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR))
+        } catch (_: SecurityException) {
         }
     }
 

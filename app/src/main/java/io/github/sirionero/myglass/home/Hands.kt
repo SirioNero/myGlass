@@ -12,18 +12,34 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.toSize
 import io.github.sirionero.myglass.MyGlass
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.Seat
+import io.github.sirionero.myglass.events.Event
 import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.playing.Key
+import io.github.sirionero.myglass.playing.Players
+import io.github.sirionero.myglass.playing.Playing
+import io.github.sirionero.myglass.playing.Sight
+import io.github.sirionero.myglass.playing.Touch
+import io.github.sirionero.myglass.playing.touch
+import io.github.sirionero.myglass.playing.which
 import io.github.sirionero.myglass.search.Kinds
 import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.ui.Push
+import io.github.sirionero.myglass.widget.Agenda
+import io.github.sirionero.myglass.widget.Agendas
 import io.github.sirionero.myglass.widget.Part
+import io.github.sirionero.myglass.widget.PartKind
+import io.github.sirionero.myglass.widget.Stand
 import io.github.sirionero.myglass.widget.Taps
 import io.github.sirionero.myglass.widget.WidgetSpec
+import io.github.sirionero.myglass.widget.agenda
 import io.github.sirionero.myglass.widget.inset
+import io.github.sirionero.myglass.widget.listed
+import io.github.sirionero.myglass.widget.playing
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -171,13 +187,13 @@ class Hands(
      * The menu of an app held in the list of all of them, beside where it is, [at]. That scrolls behind its [field], which ends
      * so far down. Its icon is at the top of its place, as large as on the Home, or lies in [picture] where that says: on a
      * collection, which can have it larger, on [glass]. One [from] a collection that is open is as one in a folder that is
-     * open, which has said where it is ([opened]).
+     * open, which has said where it is ([opened]). One [bare] has no badge there: on the glass of the private space.
      */
-    fun ask(app: AppEntry, at: Rect, field: Int, picture: Rect? = null, from: Origin = Origin.Page, glass: Boolean = false) {
+    fun ask(app: AppEntry, at: Rect, field: Int, picture: Rect? = null, from: Origin = Origin.Page, glass: Boolean = false, bare: Boolean = false) {
         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
         // There an icon is at the top of its place.
         val drawn = picture ?: grid.copy(room = 0f).drawn(Tile(app.key, app.key), at, named = true)
-        state.listed = Menu(at, app, null, from = from, picture = drawn, field = field.toFloat(), glass = glass)
+        state.listed = Menu(at, app, null, from = from, picture = drawn, field = field.toFloat(), glass = glass, bare = bare)
     }
 
     /** What a [menu] doesn't lie across, from the top of the screen: the dock, for one of what is on a page. */
@@ -258,13 +274,92 @@ class Hands(
         home.arranged(folder, app, apps.indexOf(app) + by, ::here)
     }
 
+    /** The room that the parts of a widget have in its [tile], which is [size] large: it is drawn inside its cells, with a little room around it, and further in on a pane that came under it. */
+    private fun room(tile: Tile, spec: WidgetSpec, size: Size): Rect =
+        Rect(Offset.Zero, size).deflate(grid.room + spec.base.inset(state.stands.all[tile.id]?.came == true) * context.resources.displayMetrics.density)
+
     /** What a tap [at] this point of a widget that is [size] large would act on. */
     private fun part(tile: Tile, spec: WidgetSpec, at: Offset, size: Size): Part? {
-        // The widget is drawn inside its cells, with a little room around it, and further in on a pane that came under it.
-        val room = grid.room + spec.base.inset(state.stands.all[tile.id]?.came == true) * context.resources.displayMetrics.density
-        val x = (at.x - room) / (size.width - 2 * room)
-        val y = (at.y - room) / (size.height - 2 * room)
-        return spec.parts.lastOrNull { it.tap.isNotEmpty() && it.holds(x, y) } ?: spec.parts.firstOrNull { it.tap.isNotEmpty() && spec.parts.size == 1 }
+        val room = room(tile, spec, size)
+        val x = (at.x - room.left) / room.width
+        val y = (at.y - room.top) / room.height
+        fun Part.takes() = tap.isNotEmpty() || kind == PartKind.Playing || kind == PartKind.Agenda
+        return spec.parts.lastOrNull { it.takes() && it.holds(x, y) } ?: spec.parts.singleOrNull()?.takeIf { it.takes() }
+    }
+
+    /** A finger on what plays: on this [key] of it, or beside them all, and what that [does]: nothing where the key has no answer. */
+    private class OnPlaying(val key: Key?, val does: Touch?)
+
+    /** What is under a finger [at] this point of the widget of this [tile], where that is what plays, which it shows as [sight]. A key reaches a little out of its part, but not into another that takes the touch. */
+    private fun playing(tile: Tile, spec: WidgetSpec, at: Offset, size: Size, sight: Sight?): OnPlaying? {
+        val playing = sight?.playing ?: return null
+        val on = part(tile, spec, at, size)
+        if (on != null && on.kind != PartKind.Playing) return null
+        val room = room(tile, spec, size)
+        val dp = context.resources.displayMetrics.density
+        val stand = state.stands.all[tile.id] ?: Stand.before(spec.base, tile.panel)
+        val key = spec.playing().asReversed().firstNotNullOfOrNull { index ->
+            val laid = spec.base.playing(spec.parts[index], room.size / dp, stand, context.resources.configuration.fontScale)
+            laid.layout.key((at - room.topLeft) / dp - laid.at, playing.which)
+        }
+        return if (on == null && key == null) null else OnPlaying(key, playing.touch(key))
+    }
+
+    /**
+     * What a tap [at] this point of the widget of this [tile] does, where it is on the events: where Android doesn't let myGlass read
+     * the calendar it asks; on the row of an event it opens that, and elsewhere the calendar. Null away from them.
+     */
+    private fun dated(tile: Tile, spec: WidgetSpec, at: Offset, size: Size): (() -> Unit)? {
+        if (part(tile, spec, at, size)?.kind != PartKind.Agenda) return null
+        val known = when (val now = Agendas.of(context).now.value) {
+            Agenda.Refused -> return { state.dating = true }
+            is Agenda.Known -> now
+            null -> null
+        }
+        val room = room(tile, spec, size)
+        val dp = context.resources.displayMetrics.density
+        val event = known?.let {
+            val listed = known.listed()
+            spec.agenda().asReversed().firstNotNullOfOrNull { index ->
+                val laid = spec.base.agenda(spec.parts[index], room.size / dp, stand(tile, spec), context.resources.configuration.fontScale)
+                laid.layout.at((at - room.topLeft) / dp - laid.at, laid.layout.lines(listed))
+            }
+        }
+        return if (event != null) {
+            { open(event) }
+        } else {
+            { Taps.run(context, "calendar", apps.all.value.orEmpty(), ::showLook) }
+        }
+    }
+
+    /** The room that the parts of a widget have in its [tile], which is [size] large, in dp: for who reads it out. */
+    fun room(tile: Tile, spec: WidgetSpec, size: DpSize): Size {
+        val dp = context.resources.displayMetrics.density
+        return room(tile, spec, Size(size.width.value * dp, size.height.value * dp)).size / dp
+    }
+
+    /** How a widget stands on the Home, or, until that is known, as its file wants it. */
+    fun stand(tile: Tile, spec: WidgetSpec): Stand = state.stands.all[tile.id] ?: Stand.before(spec.base, tile.panel)
+
+    /** Opens that time of an event in the calendar of the phone. That it was opened from here is written nowhere. */
+    fun open(event: Event) = Taps.event(context, event)
+
+    /** Has the app that plays do what is on this [key]. What is shown changes when it says that it has. */
+    fun press(key: Key, sight: Sight) {
+        val stops = key == Key.Play && (sight.playing as? Playing.Song)?.plays == true
+        haptics.performHapticFeedback(if (stops) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
+        Players.of(context).press(key)
+    }
+
+    /** Opens the app that plays. That it was this one is written nowhere. */
+    fun open(sight: Sight) {
+        sight.app?.let { apps.launch(it, null, view, ::showLook, quiet = true) }
+    }
+
+    /** What gives way under a finger [at] this point of a [tile]: [all] of it, or only a key of what plays, that it shows as [sight]; and nothing where there is no answer. */
+    fun under(tile: Tile, at: Offset, size: Size, sight: Sight?, all: Push): Push? {
+        val on = tile.widget?.let { playing(tile, it, at, size, sight) } ?: return all.takeIf { answers(tile, at, size) }
+        return (if (on.key == null) all else sight?.push(on.key)).takeIf { on.does != null }
     }
 
     /** The app that a large folder has in its own place [at] this point of its [cells], and where its small icon is. */
@@ -279,13 +374,14 @@ class Hands(
     }
 
     /** Whether a tap there does anything: only then a tile gives way under the finger. */
-    fun answers(tile: Tile, at: Offset, size: Size): Boolean = tile.widget?.let { part(tile, it, at, size) != null } ?: (tile.app != null || tile.folder != null)
+    private fun answers(tile: Tile, at: Offset, size: Size): Boolean =
+        tile.widget?.let { part(tile, it, at, size)?.run { tap.isNotEmpty() || kind == PartKind.Agenda } == true } ?: (tile.app != null || tile.folder != null)
 
     /** What the tile with this id is drawn with when an app is held over it, and while it comes back from that. */
     fun slab(id: String): Push = slabs.getOrPut(id) { Push(scope, Motion.SLAB) }
 
-    /** The touches of a [tile], whatever it is by then, that is [from] there. */
-    fun on(tile: () -> Tile, from: Origin, bounds: () -> Rect) = object : TileTouch {
+    /** The touches of a [tile], whatever it is by then, that is [from] there, and shows what plays as [sight] if it does. */
+    fun on(tile: () -> Tile, from: Origin, sight: Sight? = null, bounds: () -> Rect) = object : TileTouch {
         /** The icons of the dock have their names only where the user wants them there, and those in a folder always have. */
         private val named: Boolean get() = from is Origin.In || from == Origin.Page && shown.names || from == Origin.Dock && shown.dockNames
 
@@ -304,7 +400,22 @@ class Hands(
                     state.screen = Screen.Editor(spec, touched.id)
                 }
                 state.editing -> Unit
-                spec != null -> part(touched, spec, at, bounds().size)?.let { Taps.run(context, it.tap, apps.all.value.orEmpty(), ::showLook) }
+                spec != null -> {
+                    val on = playing(touched, spec, at, bounds().size, sight)
+                    val events = if (on == null) dated(touched, spec, at, bounds().size) else null
+                    if (events != null) {
+                        events()
+                    } else if (on == null || sight == null) {
+                        part(touched, spec, at, bounds().size)?.let { Taps.run(context, it.tap, apps.all.value.orEmpty(), ::showLook) }
+                    } else {
+                        when (val does = on.does) {
+                            null -> Unit
+                            is Touch.Press -> press(does.key, sight)
+                            Touch.Open -> open(sight)
+                            Touch.Allow -> state.allowing = true
+                        }
+                    }
+                }
                 else -> app(touched.app)?.let { launch(it, iconBox(bounds(), grid.icon, grid.room.takeIf { named })) }
             }
         }

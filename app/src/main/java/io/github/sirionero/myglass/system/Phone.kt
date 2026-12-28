@@ -47,6 +47,11 @@ object Phone {
         context.getColor(android.R.color.system_accent1_500) to context.getColor(android.R.color.system_neutral2_500)
     }.getOrNull()
 
+    /** The three accents of the phone's palette as it is now, which the apps that follow its colours are in; null when they can't be read. */
+    fun accents(context: Context): List<Int>? = runCatching {
+        listOf(android.R.color.system_accent1_500, android.R.color.system_accent2_500, android.R.color.system_accent3_500).map(context::getColor)
+    }.getOrNull()
+
     /**
      * Whether a screen of another app is on top of this one in its own task: one it asked something of, a picker, which
      * gives the user back to it. False when it can't be told.

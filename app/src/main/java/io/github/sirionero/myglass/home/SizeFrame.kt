@@ -76,6 +76,7 @@ import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.ui.Theme
 import io.github.sirionero.myglass.ui.springTo
+import io.github.sirionero.myglass.widget.roundIn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
@@ -88,6 +89,9 @@ import kotlin.math.roundToInt
 /** From so far away a finger takes a dot of the frame, or an arc, and means a button: half of what a finger needs. Nearer than [NEAR] it is on it. */
 private val REACH = 24.dp
 private val NEAR = 14.dp
+
+/** As much nearer, in points, as a reckoning may leave over: an arc and a button that are as far from a finger are, whatever its last digit says. */
+private const val TIE = 0.01f
 
 /**
  * How far out of the widget the line of its frame lies, how thick it is, how large a dot is from its middle, and its rim. A
@@ -111,11 +115,12 @@ private val GIVE = 20.dp
 /** How long, in milliseconds, a finger stays over the same cells before the widget of another app is told that they are its own. */
 private const val RESTS = 330L
 
-/** How round the corners of a widget are, whatever is in it. */
-internal val Tile.round: Dp get() = widget?.base?.radius?.dp ?: Pane.Card.radius
-
-/** The same where the tile has this much room, in dp: that of another app is as round as its size says. */
-internal fun Tile.roundIn(w: Float, h: Float): Dp = if (guest != null) guestRound(w, h).dp else round
+/** How round the corners of a widget are where the tile has this much room, in dp: that of another app as its size says, one of myGlass as its file and its width do. */
+internal fun Tile.roundIn(w: Float, h: Float): Dp = when {
+    guest != null -> guestRound(w, h).dp
+    widget != null -> widget.base.roundIn(w).dp
+    else -> Pane.Card.radius
+}
 
 private operator fun Rect.plus(other: Rect) = Rect(left + other.left, top + other.top, right + other.right, bottom + other.bottom)
 private operator fun Rect.minus(other: Rect) = Rect(left - other.left, top - other.top, right - other.right, bottom - other.bottom)
@@ -476,7 +481,7 @@ class SizeFrame(
         // And with the frame there a button is only where it is seen: a touch that closes the frame takes nothing else away.
         val within = if (around == null) reach else NEAR.value * unit
         val minus = tiles.filter { it.tile.id != state.sizing && it.tile.id != around && far(it.at) <= within }.minByOrNull { far(it.at) }
-        val grip = nearest(at, there, reach)?.takeIf { minus == null || far(there.getValue(it)) <= far(minus.at) }
+        val grip = nearest(at, there, reach)?.takeIf { minus == null || far(there.getValue(it)) <= far(minus.at) + TIE }
         val meant = when {
             grip != null -> Meant(far(there.getValue(grip)), grip = grip)
             minus != null -> Meant(far(minus.at), minus = minus)

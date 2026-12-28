@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -33,11 +34,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -48,6 +49,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -121,55 +123,65 @@ private const val GIVEN_UP = 2_000L
 /** And at the most, if the Home never goes: Android asked nothing, and did nothing. */
 private const val NO_ANSWER = 15_000L
 
+/**
+ * Away longer than this, the Home is back as the Home, and not with the list kept behind the page of the lock: who gives the lock is
+ * back long before, and who was away so long was answering a call, or had the phone off, and has the list no more in mind.
+ */
+private const val AWAY = 60_000L
+
 /** On a screen less wide than this, for letters as large as they are by themselves, the buttons go under the name (as NARROW of the house). */
 private val NARROW = 300.dp
 
 /**
- * The private space is asked for in the list, and before it opens it Android asks for the lock of the phone: over the Home, or on
- * a page of its own, as the first time after the phone was turned on. That page stops the Home, which takes the list away with
- * whatever stops it; but not then: who gives the lock finds the list as it was, with the space in it.
+ * The private space is asked for in the list, in the list from A to Z or in the search, and before it opens it Android asks for the
+ * lock of the phone: over the Home, or on a page of its own, as the first time after the phone was turned on. That page stops the
+ * Home, which takes the list away with whatever stops it; but not then: who gives the lock finds the list as it was, with the
+ * space in it, or the search with its words. When it was [asked] for, whatever asked, Apps.openSpace says, on the [clock] that goes
+ * on also while the phone sleeps.
  */
-internal class Unlocking(private val clock: () -> Long = SystemClock::uptimeMillis) {
-    private var asked: Long? = null
+internal class Unlocking(private val asked: () -> Long?, private val clock: () -> Long = SystemClock::elapsedRealtime) {
+    /** What was asked before the Home was in front again: nothing more is waited for from that. */
+    private var over: Long? = null
     private var left: Int? = null
 
-    /** A finger has asked for it. */
-    fun asks() {
-        asked = clock()
-    }
+    /** When the Home went, with the list kept behind it. */
+    private var gone = 0L
 
     /**
      * The Home is stopped, after so many [presses] of its button: whether the list stays. Not if the space is no longer [closed],
-     * or long after it was asked for: then it is something else that has come.
+     * or long after it was asked for: then it is something else that has come. Nor if the screen is not [lit]: it has gone off, and
+     * who turns it on again looks for the Home.
      */
-    fun stays(closed: Boolean, presses: Int): Boolean {
-        val stays = closed && asked?.let { clock() - it < NO_ANSWER } == true
+    fun stays(closed: Boolean, presses: Int, lit: Boolean): Boolean {
+        val stays = lit && closed && asked()?.takeIf { it != over }?.let { clock() - it < NO_ANSWER } == true
         left = presses.takeIf { stays }
+        if (stays) gone = clock()
         return stays
     }
 
-    /** The Home is in front again, after so many [presses]: whether a list that has stayed goes, as for whom comes back with that button. */
+    /**
+     * The Home is in front again, after so many [presses]: whether a list that has stayed goes, as for whom comes back with that
+     * button, or after more than a minute ([AWAY]).
+     */
     fun goes(presses: Int): Boolean {
-        val goes = left != null && left != presses
-        asked = null
+        val goes = left != null && (left != presses || clock() - gone >= AWAY)
+        over = asked()
         left = null
         return goes
     }
 }
 
-/** What the row of the private space tells the Home that it is in. */
-internal val LocalUnlocking = staticCompositionLocalOf { Unlocking() }
-
 /**
  * The private space at the end of the list of the apps, after all the others: a glass of the Home, as wide as the field, with
  * its name and what can be done with it. Closed it is a row, whose button asks Android to open it; open, its apps are in it,
- * in the columns of those over it ([cols], [gap] between the rows), each as [app] shows one of them. Nothing at all where
- * there is none, or where Android says that closed it is not to be seen: then the search finds it by its name. Its glass
- * goes [past] the columns on each side: under collections, which are as wide as the field already, it goes no farther.
+ * in the columns of those over it ([cols], [gap] between the rows), each as [app] shows one of them: under collections, in
+ * those of their icons ([shelves]). Nothing at all where there is none, or where Android says that closed it is not to be
+ * seen: then the search finds it by its name. Its glass goes [past] the columns on each side: under collections, which are as
+ * wide as the field already, it goes no farther.
  */
-internal fun LazyGridScope.privateSpace(space: PrivateSpace, cols: Int, gap: Dp, past: Dp = WIDER, app: @Composable (AppEntry) -> Unit) {
+internal fun LazyGridScope.privateSpace(space: PrivateSpace, cols: Int, gap: Dp, past: Dp = WIDER, shelves: ShelfFit? = null, app: @Composable (AppEntry) -> Unit) {
     if (space == PrivateSpace.None || space is PrivateSpace.Closed && space.hidden) return
-    item(SPACE, span = { GridItemSpan(maxLineSpan) }, contentType = SPACE) { SpaceGlass(space, cols, gap, past, app) }
+    item(SPACE, span = { GridItemSpan(maxLineSpan) }, contentType = SPACE) { SpaceGlass(space, cols, gap, past, shelves, app) }
 }
 
 /**
@@ -191,11 +203,33 @@ internal fun GoesOnWithSpace(list: LazyGridState, there: () -> Boolean) {
     }
 }
 
+/**
+ * So does the list from A to Z, where the private space is a [heading] with its apps under it, the last of all: opened from there,
+ * while the list is [there] with that heading on the screen, the heading goes to the top, or the list to its end.
+ */
+@Composable
+internal fun GoesOnWithSpace(list: LazyListState, heading: Any, there: () -> Boolean) {
+    val space = LocalContext.current.myGlass.apps.privateSpace
+    val seen by rememberUpdatedState(there)
+    LaunchedEffect(space, list) {
+        // Where the heading is, as long as it is on the screen, and how many rows there are: its apps come after it opens, and a
+        // list that has gone as far as it could before they came goes on once they are there. No more once a finger has the list.
+        val where = {
+            list.layoutInfo.visibleItemsInfo.firstOrNull { it.key == heading }
+                ?.takeIf { seen() && !list.isScrollInProgress }
+                ?.let { Triple(it.index, it.offset, list.layoutInfo.totalItemsCount) }
+        }
+        space.map { it is PrivateSpace.Open }.distinctUntilChanged().drop(1).collectLatest { open ->
+            if (open) snapshotFlow(where).takeWhile { it != null }.collect { at -> at?.let { list.requestScrollToItem(it.first) } }
+        }
+    }
+}
+
 /** The apps of a space that is open, or is closing: not a state, as nobody is to be told when they go. */
 private class Kept(var apps: List<AppEntry> = emptyList())
 
 @Composable
-private fun SpaceGlass(space: PrivateSpace, cols: Int, gap: Dp, past: Dp, app: @Composable (AppEntry) -> Unit) {
+private fun SpaceGlass(space: PrivateSpace, cols: Int, gap: Dp, past: Dp, shelves: ShelfFit?, app: @Composable (AppEntry) -> Unit) {
     val open = space as? PrivateSpace.Open
     // What it had is there for as long as it goes, and then nothing of it is.
     val kept = remember { Kept() }
@@ -221,7 +255,7 @@ private fun SpaceGlass(space: PrivateSpace, cols: Int, gap: Dp, past: Dp, app: @
                 exit = shrinkVertically(Motion.makeRoom(IntSize(1, 1)), Alignment.Top),
             ) {
                 DisposableEffect(Unit) { onDispose { kept.apps = emptyList() } }
-                Box(fades(coming = Motion.STAND, going = Motion.STAND)) { SpaceApps(kept.apps, cols, gap, app) }
+                Box(fades(coming = Motion.STAND, going = Motion.STAND)) { SpaceApps(kept.apps, cols, gap, shelves, app) }
             }
         }
     }
@@ -235,7 +269,6 @@ private fun SpaceGlass(space: PrivateSpace, cols: Int, gap: Dp, past: Dp, app: @
 private fun SpaceRow(space: PrivateSpace) {
     val context = LocalContext.current
     val apps = context.myGlass.apps
-    val unlocking = LocalUnlocking.current
     val theme = LocalTheme.current
     val open = space as? PrivateSpace.Open
     val opening by rememberUpdatedState((space as? PrivateSpace.Closed)?.opening == true)
@@ -273,7 +306,6 @@ private fun SpaceRow(space: PrivateSpace) {
                 Pill(stringResource(R.string.private_space_open), stringResource(R.string.private_space_open_said), waits) {
                     if (!waits) {
                         waits = true
-                        unlocking.asks()
                         scope.launch { if (!apps.openSpace()) waits = false }
                     }
                 }
@@ -295,19 +327,35 @@ private fun SpaceRow(space: PrivateSpace) {
     }
 }
 
-/** Its apps, in the columns of the list, or what it says where there is none yet. */
+/** Its apps, in the columns of the list or of the icons of the [shelves] over it, or what it says where there is none yet. */
 @Composable
-private fun SpaceApps(apps: List<AppEntry>, cols: Int, gap: Dp, app: @Composable (AppEntry) -> Unit) {
+private fun SpaceApps(apps: List<AppEntry>, cols: Int, gap: Dp, shelves: ShelfFit?, app: @Composable (AppEntry) -> Unit) {
     if (apps.isEmpty()) {
         val theme = LocalTheme.current
         Say(stringResource(R.string.private_space_empty), Type.Small, theme.soft, Modifier.padding(start = LOCK_SIDE + LOCK + TITLE_GAP, bottom = APPS_UNDER))
         return
     }
     Column(Modifier.fillMaxWidth().padding(start = WIDER, end = WIDER, top = APPS_OVER, bottom = APPS_UNDER), Arrangement.spacedBy(gap)) {
-        for (line in apps.chunked(cols)) Row(Modifier.fillMaxWidth()) {
+        for (line in apps.chunked(cols)) if (shelves != null) OnShelves(line, shelves, app) else Row(Modifier.fillMaxWidth()) {
             for (one in line) key(one.key) { Box(Modifier.weight(1f)) { app(one) } }
             if (line.size < cols) Spacer(Modifier.weight((cols - line.size).toFloat()))
         }
+    }
+}
+
+/**
+ * A row of the apps of the space under collections: each in the middle of a column of their icons, as wide as from one to the
+ * next in a collection. The glass begins where the collections do, and the row [WIDER] in from that.
+ */
+@Composable
+private fun OnShelves(line: List<AppEntry>, fit: ShelfFit, app: @Composable (AppEntry) -> Unit) = Layout(
+    { for (one in line) key(one.key) { Box { app(one) } } },
+    Modifier.fillMaxWidth(),
+) { all, constraints ->
+    val wide = fit.pitch.roundToPx()
+    val apps = all.map { it.measure(Constraints(minWidth = wide, maxWidth = wide)) }
+    layout(constraints.maxWidth, apps.maxOfOrNull { it.height } ?: 0) {
+        apps.forEachIndexed { at, one -> one.placeRelative((fit.middle(at) - WIDER).roundToPx() - wide / 2, 0) }
     }
 }
 

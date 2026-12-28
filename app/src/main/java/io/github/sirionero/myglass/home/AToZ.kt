@@ -45,6 +45,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -55,10 +56,14 @@ import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.AppIcon
+import io.github.sirionero.myglass.apps.DotPlace
 import io.github.sirionero.myglass.apps.NO_LETTER
 import io.github.sirionero.myglass.apps.PrivateSpace
+import io.github.sirionero.myglass.apps.dotSaying
 import io.github.sirionero.myglass.apps.indexShown
 import io.github.sirionero.myglass.apps.lettered
+import io.github.sirionero.myglass.apps.said
+import io.github.sirionero.myglass.apps.saysDots
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.myGlass
@@ -108,6 +113,9 @@ private val INDEX_TOUCH = 32.dp
 private val LETTER = 16.dp
 private val ROW_END = INDEX_SIDE + INDEX + 8.dp
 
+/** What the heading of the private space is kept by in the list: see [GoesOnWithSpace]. */
+internal const val SPACE_HEADING = "private space"
+
 /** What lies in the list, row after row. */
 private sealed interface Line {
     val key: Any
@@ -122,7 +130,7 @@ private sealed interface Line {
     }
 
     data object Space : Line {
-        override val key get() = "private space"
+        override val key get() = SPACE_HEADING
     }
 
     data object Unlock : Line {
@@ -196,7 +204,7 @@ internal fun AToZ(apps: List<AppEntry>, list: LazyListState, padding: PaddingVal
                         is Line.Letter -> Heading(line.letter.toString(), line.first)
                         is Line.App -> AppRow(line.app, line.line, hands, field, quiet)
                         Line.Space -> Heading(stringResource(R.string.private_space), first = false)
-                        Line.Unlock -> UnlockRow()
+                        Line.Unlock -> UnlockRow(quiet)
                     }
                 }
             }
@@ -228,10 +236,15 @@ private fun AppRow(app: AppEntry, line: Boolean, hands: Hands, field: () -> Int,
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val spot = remember { Placed() }
+    val dots = dotSaying(listOf(app))
     Column {
         Row(
             Modifier
                 .fillMaxWidth()
+                // Of an app of another profile, as the work one, also that profile, whose sign is on its icon; and where it has a dot, how
+                // many notifications there are, after its name.
+                .semantics { contentDescription = dots.said(app.said) }
+                .saysDots(dots)
                 .background(if (pressed) theme.ink.copy(alpha = 0.14f) else Color.Transparent, RoundedCornerShape(ROUND - EDGE))
                 .combinedClickable(
                     source,
@@ -250,7 +263,7 @@ private fun AppRow(app: AppEntry, line: Boolean, hands: Hands, field: () -> Int,
             Arrangement.spacedBy(ROW_GAP),
             Alignment.CenterVertically,
         ) {
-            Box(Modifier.onPlaced { spot.there = it }) { AppIcon(app, MARK, flat = true) }
+            Box(Modifier.onPlaced { spot.there = it }) { AppIcon(app, MARK, flat = true, dot = DotPlace.SmallInList) }
             Say(app.label, Type.Body, modifier = Modifier.weight(1f), lines = 1)
         }
         // Between two rows of the same letter, as far as their text goes: it ends before the letters on the edge.
@@ -258,15 +271,21 @@ private fun AppRow(app: AppEntry, line: Boolean, hands: Hands, field: () -> Int,
     }
 }
 
-/** What asks Android to open the private space, while it is closed. */
+/**
+ * What asks Android to open the private space, while it is closed. Who touches it is looking and not writing, as who touches an app
+ * there: the keyboard goes, and the caret with it, and the apps of the space that opens are not under it.
+ */
 @Composable
-private fun UnlockRow() {
+private fun UnlockRow(quiet: () -> Unit) {
     val apps = LocalContext.current.myGlass.apps
     val scope = rememberCoroutineScope()
     Row(
         Modifier
             .fillMaxWidth()
-            .combinedClickable(onClickLabel = stringResource(R.string.private_space_open_said)) { scope.launch { apps.openSpace() } }
+            .combinedClickable(onClickLabel = stringResource(R.string.private_space_open_said)) {
+                quiet()
+                scope.launch { apps.openSpace() }
+            }
             .heightIn(min = ROW_HIGH)
             .padding(start = ROW_SIDE, end = ROW_END),
         Arrangement.spacedBy(ROW_GAP),

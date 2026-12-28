@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.apps.Dots
 import io.github.sirionero.myglass.apps.IconShape
 import io.github.sirionero.myglass.apps.pinKey
 import io.github.sirionero.myglass.glass.Lay
@@ -14,6 +15,7 @@ import io.github.sirionero.myglass.home.Shape
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.search.Choices
 import io.github.sirionero.myglass.search.Group
+import io.github.sirionero.myglass.theme.FROM_PHOTO
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.GlassTheme
@@ -113,11 +115,11 @@ private fun home(readyMade: Map<String, WidgetSpec>): HomeLayout =
 
 private fun settings(readyMade: Map<String, WidgetSpec>) = Settings(
     theme = "monokai", follow = true, day = "mio", night = "velvet",
-    tunings = mapOf("monokai" to Tuning(0.7f, 0.3f, 0.8f, "#C3A6FF"), "mio" to Tuning(clear = 0.2f)),
+    tunings = mapOf("monokai" to Tuning(0.7f, 0.3f, 0.8f, "#C3A6FF"), "mio" to Tuning(clear = 0.2f, accent = FROM_PHOTO)),
     photoOf = mapOf("monokai" to OF_A_THEME), shared = OF_ALL,
     lays = mapOf(OF_ALL to Lay(0.3f, 0.65f, 2.5f, 0.4f, 0.2f), "mio" to Lay(zoom = 1.5f)),
     icons = IconLook.Colour, iconInk = IconInk.Ink, iconShape = IconShape.Hexagon,
-    names = false, lettering = Lettering.Small, dockNames = true, collections = true, iconSize = 1.15f, locked = true, tilt = false,
+    names = false, lettering = Lettering.Small, dockNames = true, dots = Dots.Number, collections = true, iconSize = 1.15f, locked = true, tilt = false,
     imported = listOf(
         GlassTheme(
             "mio", mapOf("en" to "Mine", "it" to "Mio"), dark = false, wallpaper = "light.webp", ink = "#101820", accent = "#C2185B",
@@ -130,7 +132,8 @@ private fun settings(readyMade: Map<String, WidgetSpec>) = Settings(
     home = home(readyMade), ready = true, welcome = true, faintRead = true,
 )
 
-private val looks = Choices(quiet = setOf("People"), store = "org.fdroid.fdroid", engine = "https://searx.example.org/search?q=%s").with(Group.Files, true).with(Group.Web, false)
+private val looks = Choices(quiet = setOf("People"), store = "org.fdroid.fdroid", engine = "https://searx.example.org/search?q=%s", players = setOf("org.example.radio"))
+    .with(Group.Files, true).with(Group.Events, true).with(Group.Web, false)
 
 /** One of each thing, with nothing chosen for any. */
 private val plain = Settings(
@@ -175,8 +178,8 @@ private fun said(json: JsonElement, of: SerialDescriptor, at: String = ""): Set<
 @OptIn(ExperimentalSerializationApi::class)
 private val SerialDescriptor.simple get() = serialName.removeSuffix("?").substringAfterLast('.')
 
-/** Which can't be in the file: a Home has one shape of the icons (their words are all in IconShapeTest) and one size of the names, and what comes out of the dock is as large as an icon. */
-private fun isNever(one: String) = one.startsWith("IconShape ") || one.startsWith("Lettering ") || one == "home.wasOut.w" || one == "home.wasOut.h"
+/** Which can't be in the file: a Home has one shape of the icons (their words are all in IconShapeTest), one size of the names and one kind of dots, and what comes out of the dock is as large as an icon. */
+private fun isNever(one: String) = one.startsWith("IconShape ") || one.startsWith("Lettering ") || one.startsWith("Dots ") || one == "home.wasOut.w" || one == "home.wasOut.h"
 
 private fun <T> missing(how: KSerializer<T>, one: T, plain: T = one): Set<String> {
     val known = known(how.descriptor)

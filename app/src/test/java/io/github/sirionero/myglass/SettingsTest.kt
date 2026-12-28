@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.apps.Dots
 import io.github.sirionero.myglass.apps.IconShape
 import io.github.sirionero.myglass.glass.Lay
 import io.github.sirionero.myglass.home.Folder
@@ -153,6 +154,7 @@ class SettingsTest {
         names = false,
         lettering = Lettering.Large,
         dockNames = true,
+        dots = Dots.Number,
         collections = true,
         iconSize = 1.2f,
         locked = true,
@@ -308,14 +310,15 @@ class SettingsTest {
         assertEquals(1.3f, readSettings(text.replaceFirst("\"iconSize\": 1.2", "\"iconSize\": 12")).settings.iconSize)
         assertEquals(0.7f, readSettings(text.replaceFirst("\"iconSize\": 1.2", "\"iconSize\": -1")).settings.iconSize)
         assertEquals("a size of names that a newer version has", Lettering.Usual, readSettings(text.replaceFirst("\"large\"", "\"huge\"")).settings.lettering)
+        assertEquals("dots that a newer version has", Dots.None, readSettings(text.replaceFirst("\"dots\": \"number\"", "\"dots\": \"stars\"")).settings.dots)
     }
 
     @Test
     fun `whichever setting can't be read, the others stay`() {
         val root = GlassJson.parseToJsonElement(text).jsonObject
         val bad = JsonPrimitive("?")
-        // A word in place of one of these is still a word: a theme that isn't there, a look, a shape or a size of names that is the first one.
-        for (name in root.keys - setOf("theme", "day", "night", "photo", "icons", "iconShape", "lettering")) {
+        // A word in place of one of these is still a word: a theme that isn't there, a look, a shape, a size of names or dots that is the first one.
+        for (name in root.keys - setOf("theme", "day", "night", "photo", "icons", "iconShape", "lettering", "dots")) {
             val reading = readSettings(JsonObject(root + (name to bad)).toString())
             assertFalse(name, reading.whole)
             val expected = GlassJson.decodeFromJsonElement(Settings.serializer(), JsonObject(root - name))

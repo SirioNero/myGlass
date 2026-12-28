@@ -100,6 +100,7 @@
     <string name="find_chats">Conversazioni</string>
     <string name="find_pages">Impostazioni di Android</string>
     <string name="find_people">Contatti</string>
+    <string name="find_events">Impegni</string>
     <string name="find_house">Casa</string>
     <string name="find_music">Musica</string>
     <string name="find_sms">SMS</string>
@@ -148,18 +149,30 @@
     <string name="find_in_store">Cerca “%1$s” in %2$s</string>
     <string name="find_in_store_detail">Apre la sua ricerca</string>
     <string name="find_in_store_empty">La sua ricerca si apre vuota: le parole sono copiate, da incollare lì</string>
+    <string name="find_send_to">Cerca “%1$s” in:</string>
+    <string name="find_send_to_said">Cerca “%1$s” in %2$s: riceve le parole</string>
+    <string name="find_player_open">Apri %1$s e cerca</string>
+    <string name="find_player_in">In %1$s</string>
+    <string name="find_player_asking">Chiedo a %1$s…</string>
+    <string name="find_player_nothing">Niente in %1$s per “%2$s”</string>
+    <string name="find_player_late">%1$s non ha risposto in tempo</string>
+    <string name="find_player_play">Ascolta in %1$s</string>
+    <string name="player_refused">Non si lascia cercare</string>
     <string name="find_also_files">Cerca anche tra file e musica</string>
     <string name="find_also_only_files">Cerca anche nei file</string>
     <string name="find_also_people">Cerca anche nei contatti</string>
+    <string name="find_also_events">Cerca anche negli impegni</string>
     <string name="find_also_sms">Cerca anche negli SMS</string>
     <string name="find_also_notices">Cerca anche tra le notifiche</string>
+    <string name="find_also_players">Cerca anche nelle app di musica</string>
+    <string name="find_also_players_where">Le scegli nella pagina Ricerca</string>
     <string name="find_allow_page">Lo permetti nella pagina di Android</string>
     <string name="find_allow_window">Prima te lo chiede Android</string>
     <string name="find_allow_sms">Android dirà “inviare e visualizzare”: myGlass li legge e basta</string>
     <string name="find_allow_notices">Lo permetti nella pagina di Android: myGlass le legge e basta</string>
     <string name="find_stuck">Android non lo permette ancora: tocca per vedere cosa puoi fare</string>
     <string name="find_no_offer">Non proporlo più</string>
-    <string name="notices_label">Messaggi nella ricerca</string>
+    <string name="notices_label">Messaggi nella ricerca, pallini sulle icone, cosa suona</string>
     <string name="find_also_house">Cerca anche in casa</string>
     <string name="find_allow_app">Lo permetti in %1$s</string>
     <string name="house_confirm">Conferma</string>
@@ -227,6 +240,8 @@
     <string name="house_off">Spento</string>
     <string name="house_off_she">Spenta</string>
     <string name="house_off_sensor">Non attivo</string>
+    <string name="house_on_power">Con corrente</string>
+    <string name="house_off_power">Senza corrente</string>
     <string name="house_open">Aperto</string>
     <string name="house_open_she">Aperta</string>
     <string name="house_closed">Chiuso</string>
@@ -310,18 +325,41 @@
     <string name="house_place_unknown">Posizione non nota</string>
     <string name="house_way_to">Indicazioni per raggiungere %1$s, con %2$s</string>
     <string name="house_way">Indicazioni per raggiungere %1$s</string>
+    <!-- The events of the calendar, in the search and in their widget: how their days and hours are said. Most as in the middle
+         of a sentence: where one begins it, its first letter becomes a capital. -->
+    <string name="events_today">oggi</string>
+    <string name="events_tomorrow">domani</string>
+    <string name="events_yesterday">ieri</string>
+    <string name="events_now">adesso</string>
+    <string name="events_until_hour">fino alle %1$s</string>
+    <string name="events_all_day">tutto il giorno</string>
+    <string name="events_from_hour">dalle %1$s</string>
+    <string name="events_days">%1$s – %2$s</string>
+    <string name="events_until_day">fino a %1$s</string>
+    <string name="events_hours_spoken">dalle %1$s alle %2$s</string>
+    <string name="events_every_day">ogni giorno</string>
+    <string name="events_every_week">ogni settimana</string>
+    <string name="events_every_month">ogni mese</string>
+    <string name="events_every_year">ogni anno</string>
+    <string name="events_repeats">si ripete</string>
+    <string name="events_untitled">Senza titolo</string>
+    <string name="events_nothing">Niente in programma</string>
+    <string name="events_open">Apri nel calendario</string>
+    <!-- The language of these texts, in which the names of the days and of the months beside them are written: never another one. -->
+    <string name="events_language">it</string>
     <string name="search_clear">Cancella</string>
     <string name="search_options_open">Impostazioni della ricerca</string>
     <string name="search_options">Ricerca</string>
-    <string name="search_options_detail">App, chat, messaggi, persone, musica, file, web: scegli cosa trova</string>
+    <string name="search_options_detail">App, chat, persone, musica, file, web</string>
     <string name="search_finds">Cosa trova</string>
-    <string name="search_finds_detail">Le app del telefono sempre, anche con una lettera sbagliata o per quello che fanno. Il resto se vuoi.</string>
-    <string name="search_actions_detail">Quello che le app offrono di fare subito: una nuova scheda, un nuovo messaggio</string>
-    <string name="search_chats_detail">Le chat per nome, non per quello che c’è scritto. Non tutte le app le fanno trovare.</string>
-    <string name="search_pages_detail">Wi-Fi, batteria, notifiche: si apre subito la pagina</string>
+    <string name="search_finds_detail">Le app ci sono sempre. Il resto, se vuoi.</string>
+    <string name="search_actions_detail">Una nuova scheda, un nuovo messaggio</string>
+    <string name="search_chats_detail">Per nome, non per quello che c’è scritto</string>
+    <string name="search_pages_detail">Wi-Fi, batteria, notifiche</string>
     <string name="search_sums">Conti e misure</string>
     <string name="search_sums_detail">12*7, 15% di 80, 3,5 km in miglia</string>
     <string name="search_people_detail">Nome, soprannome, azienda, numero</string>
+    <string name="search_events_detail">Titolo, luogo o giorno: “domani”</string>
     <string name="search_house_detail">Luci, tapparelle e sensori di %1$s: come sono adesso, e un tasto per quello che si comanda da qui</string>
     <string name="search_house_shut">%1$s non lo permette ancora: accendi per andarci</string>
     <string name="search_house_copied">Era accesa nella copia: riaccendila qui</string>
@@ -329,21 +367,25 @@
     <string name="search_house_update_on">Aggiorna %1$s per cercarci</string>
     <string name="search_house_refuses">%1$s non accetta questa myGlass</string>
     <string name="search_music_detail">Le canzoni salvate sul telefono, per titolo, artista e album</string>
-    <string name="search_sms_detail">Chi ti scrive e cosa: myGlass li legge solo mentre cerchi, dalla terza lettera</string>
-    <string name="search_notices_detail">I messaggi di ogni app finché la loro notifica è lì, letti solo mentre cerchi</string>
+    <string name="search_sms_detail">Chi ti scrive e cosa, dalla terza lettera</string>
+    <string name="search_notices_detail">I messaggi nelle notifiche</string>
     <string name="search_files_detail">Per nome e cartella</string>
     <string name="search_refused">Android non lo permette ancora: accendi per chiederlo di nuovo</string>
-    <string name="search_stuck">Se Android ha detto di no senza chiedertelo: nella pagina dell’app tocca i tre puntini in alto, poi “Consenti impostazioni con limitazioni”, e riprova.</string>
+    <string name="search_stuck">Se Android ha detto di no senza chiedertelo: nella pagina dell’app tocca i tre puntini in alto, poi “Consenti impostazioni con limitazioni”, e\u00A0riprova.</string>
     <string name="search_downloads">App da scaricare</string>
-    <string name="search_downloads_detail">Quelle di F-Droid che non hai, da un elenco dentro myGlass</string>
+    <string name="search_downloads_detail">Le app di F-Droid che non hai</string>
     <string name="search_web_detail">Il browser si apre solo se scegli quel risultato</string>
-    <string name="search_stores_detail">Una riga per ogni store del telefono che accetta una ricerca</string>
+    <string name="search_stores_detail">Una riga per ogni store che sa cercare</string>
     <string name="search_from_web">Risultati dal web</string>
-    <string name="search_from_web_detail">Pagine e suggerimenti di Wikipedia, solo quando li chiedi con un tocco</string>
+    <string name="search_from_web_detail">Wikipedia, solo se la chiedi con un tocco</string>
+    <string name="search_players">Dentro le app di musica</string>
+    <string name="search_players_detail">Se nella ricerca tocchi il suo nome, un’app riceve le parole che hai scritto, e può mandarle in rete ai suoi\u00A0servizi.</string>
+    <string name="search_player_detail">Quando tocchi “Cerca in %1$s”, %1$s riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi.</string>
+    <string name="search_player_copied">Era accesa nella copia: riaccendila qui</string>
     <string name="search_store">Apri le app da scaricare in</string>
     <string name="search_browser">Browser</string>
     <string name="search_engine">Motore di ricerca</string>
-    <string name="search_engine_detail" formatted="false">Dove guarda “Cerca sul web”, se ne scrivi uno qui: l’indirizzo dei suoi risultati, con %s dove vanno le parole, come lo dà una SearXNG. Solo https, o http per un indirizzo di casa.</string>
+    <string name="search_engine_detail" formatted="false">L’indirizzo dei risultati del tuo motore, con %s al posto delle parole.</string>
     <string name="search_engine_hint" formatted="false">https://…/search?q=%s</string>
     <string name="search_engine_brief">https://…</string>
     <string name="search_engine_now">“Cerca sul web” apre %1$s</string>
@@ -354,7 +396,7 @@
     <string name="search_engine_no_words" formatted="false">Metti %s dove vanno le parole</string>
     <string name="search_most_detail">Per metterle prima, myGlass conta quanto spesso le apri. Il conteggio resta su questo telefono, fuori dai backup.</string>
     <string name="search_forget">Dimentica</string>
-    <string name="search_private">Quello che scrivi resta qui: non viene salvato, ed esce solo quando apri un risultato in un’altra app o tocchi “Mostra risultati dal web”, che lo manda a Wikipedia. I messaggi che legge non li salva e non li manda a nessuno.</string>
+    <string name="search_private">Quello che scrivi resta qui: non viene salvato, ed esce solo quando apri un risultato in un’altra app, tocchi un’app di musica sotto “Cerca … in”, che lo riceve, o tocchi “Mostra risultati dal web”, che lo manda a Wikipedia. Messaggi e impegni li legge e basta: non li salva, e non li manda a nessuno se non lo chiedi tu.</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_bluetooth">Bluetooth</string>
     <string name="page_network">Rete e internet</string>
@@ -435,6 +477,33 @@
     <string name="part_photo">Foto</string>
     <string name="part_shape">Forma</string>
     <string name="part_pane">Vetro</string>
+    <!-- What plays, on the Home. -->
+    <string name="playing">In riproduzione</string>
+    <string name="playing_nothing">Niente in riproduzione</string>
+    <string name="playing_refused">Android non lo permette ancora: tocca per\u00A0chiederlo.</string>
+    <string name="playing_said">In riproduzione: %1$s</string>
+    <string name="playing_said_paused">In riproduzione: %1$s. In pausa</string>
+    <string name="playing_play">Riproduci</string>
+    <string name="playing_pause">Pausa</string>
+    <string name="playing_after">Brano dopo</string>
+    <string name="playing_before">Brano prima</string>
+    <string name="playing_ask">Far vedere cosa suona?</string>
+    <string name="playing_ask_detail">Per dire cosa suona, Android chiede l’accesso alle notifiche. Per questo widget myGlass non ne legge nessuna.</string>
+    <string name="not_now">Non ora</string>
+    <string name="go_on">Continua</string>
+    <!-- A song that nobody has played, for the page of the widgets. -->
+    <string name="playing_sample_app">Musica</string>
+    <string name="playing_sample_title">Una luce accesa fino a tardi</string>
+    <string name="playing_sample_artist">Quartetto Velluto</string>
+    <!-- The events, on the Home. -->
+    <string name="agenda">Agenda</string>
+    <string name="agenda_week">nei prossimi sette giorni</string>
+    <string name="agenda_ask">Far vedere i tuoi impegni?</string>
+    <string name="agenda_ask_detail">Per gli impegni, Android chiede se myGlass può leggere il calendario. Restano sul telefono, e li trovi anche cercando.</string>
+    <!-- Events that nobody has, for the page of the widgets. -->
+    <string name="agenda_sample_coffee">Caffè con Elena</string>
+    <string name="agenda_sample_dentist">Dentista</string>
+    <string name="agenda_sample_dinner">Cena della vigilia</string>
     <string name="editor_hint">Trascina gli elementi per spostarli, tira il pallino nell’angolo per ridimensionarli. Il widget intero si ridimensiona sulla Home.</string>
     <string name="the_widget">Tutto il widget</string>
     <string name="background">Sfondo</string>
@@ -494,7 +563,9 @@
     <string name="forward">Avanti</string>
     <string name="backward">Indietro</string>
     <string name="follow">Segui il telefono</string>
-    <string name="follow_detail">Un tema per la modalità chiara e uno per la scura. Scegli ciascuno mentre è attivo.</string>
+    <string name="follow_detail">Un tema di giorno e uno di notte</string>
+    <string name="by_day">Di giorno</string>
+    <string name="by_night">Di notte</string>
     <string name="open_display">Modalità chiara o scura</string>
     <string name="whole_phone">Su tutto il telefono</string>
     <string name="all_set">A posto</string>
@@ -503,28 +574,33 @@
         <item quantity="many">%1$d cose da fare</item>
         <item quantity="other">%1$d cose da fare</item>
     </plurals>
-    <string name="whole_phone_detail">Fuori da myGlass cambiano i colori: impostazioni rapide, Impostazioni e le app che seguono i colori del telefono. Le forme restano quelle di Android.</string>
     <string name="be_home">Home predefinita</string>
     <string name="be_home_detail">Il tasto Home apre myGlass.</string>
+    <string name="welcome_title">myGlass</string>
+    <string name="welcome_line">Scegli un tema. Lo cambi quando vuoi.</string>
+    <string name="welcome_home">Usa myGlass come Home</string>
+    <string name="welcome_home_short">Usa come Home</string>
+    <string name="welcome_start">Comincia</string>
+    <string name="welcome_later">Non ora</string>
+    <string name="welcome_card">%1$s, %2$d di %3$d</string>
     <string name="be_wallpaper">Sfondo di myGlass</string>
-    <string name="be_wallpaper_detail">Scegli “Home e blocco schermo”: Android prende i colori del telefono dallo sfondo.</string>
+    <string name="be_wallpaper_detail">Scegli “Home e blocco schermo”.</string>
     <string name="wallpaper_both">Sulla Home e sul blocco schermo.</string>
     <string name="wallpaper_home">Solo sulla Home.</string>
-    <string name="wallpaper_lock">Solo sul blocco schermo. I colori vengono dallo sfondo della Home: mettilo anche lì.</string>
+    <string name="wallpaper_lock">Solo sul blocco schermo.</string>
     <string name="system_colours">Colori di sistema</string>
     <string name="colours_in_use">In uso.</string>
-    <string name="colours_almost_stock">In uso. Con questo tema sono quasi quelli di serie.</string>
-    <string name="colours_arriving">Android li prende al più tardi al prossimo blocco dello schermo.</string>
-    <string name="colours_unsure">Android li prende al più tardi al prossimo blocco dello schermo. Se non cambiano, scegli i colori dello sfondo in Sfondo e stile.</string>
-    <string name="colours_other">In Sfondo e stile è scelto un altro colore: scegli lì quelli dello sfondo.</string>
-    <string name="colours_from_lock">Android li prende dallo sfondo del blocco schermo: metti myGlass anche lì.</string>
-    <string name="colours_grey">Questo tema è in grigio: dal grigio Android non ricava colori, e usa il suo blu.</string>
+    <string name="colours_almost_stock">In uso, quasi quelli di serie.</string>
+    <string name="colours_arriving">Arrivano quando blocchi lo schermo.</string>
+    <string name="colours_unsure">Non arrivano? Sceglili in Sfondo e stile.</string>
+    <string name="colours_other">In Sfondo e stile c’è un altro colore.</string>
+    <string name="colours_from_lock">Vengono dal blocco schermo.</string>
+    <string name="colours_grey">Un tema grigio usa il blu di Android.</string>
     <string name="colours_faint">Colori tenui</string>
-    <string name="colours_faint_detail">In Sfondo e stile cerca una variante più viva dei colori (per esempio “Vivace”).</string>
+    <string name="colours_faint_detail">In Sfondo e stile prova “Vivace”.</string>
     <string name="got_it">Ho capito</string>
     <string name="mode_dark_theme">Tema scuro, telefono in modalità chiara</string>
     <string name="mode_light_theme">Tema chiaro, telefono in modalità scura</string>
-    <string name="mode_detail">Fuori da myGlass conta la modalità del telefono: le Impostazioni seguono quella.</string>
     <string name="personal">Personalizza</string>
     <string name="glass">Vetro</string>
     <string name="frost">Sfocatura</string>
@@ -533,6 +609,7 @@
     <string name="reset">Come il tema</string>
     <string name="your_way">A modo tuo</string>
     <string name="accent">Colore in evidenza</string>
+    <string name="accent_from_photo">Dalla foto</string>
     <string name="other_colour">Un altro colore</string>
     <string name="icons">Icone</string>
     <string name="icons_colour">I loro colori</string>
@@ -543,17 +620,31 @@
     <string name="icon_shape">Forma</string>
     <string name="icon_style">Stile</string>
     <string name="icon_ink">Colore del disegno</string>
-    <string name="icon_shape_glass">Con questa forma le icone di vetro sono rotonde: il vetro non si taglia così.</string>
+    <string name="icon_shape_glass">Di vetro sono rotonde.</string>
     <string name="shape_rounded">Arrotondata</string>
     <string name="shape_circle">Cerchio</string>
     <string name="shape_square">Quadrato</string>
     <string name="shape_drop">Goccia</string>
     <string name="shape_hexagon">Esagono</string>
     <string name="names">Nomi delle app</string>
-    <!-- The list of the apps in collections, if it is so chosen: the switch in Look, the collections, and the list from A to Z. -->
+    <!-- The dots of the notifications on the icons: the choice in Look, what is said under it, and what a screen reader says of an icon. -->
+    <string name="dots">Pallini delle notifiche</string>
+    <string name="dots_none">Nessuno</string>
+    <string name="dots_dot">Pallino</string>
+    <string name="dots_number">Numero</string>
+    <string name="dots_allow">Lo permetti nella pagina di Android: myGlass le conta e\u00A0basta.</string>
+    <string name="dots_android_off">Android ha spento i pallini.</string>
+    <string name="dots_android_too">I pallini seguono anche le impostazioni di Android.</string>
+    <plurals name="dots_said">
+        <item quantity="one">%1$s, %2$d notifica</item>
+        <item quantity="many">%1$s, %2$d notifiche</item>
+        <item quantity="other">%1$s, %2$d notifiche</item>
+    </plurals>
+    <!-- The list of the apps, in a grid or in collections: the two drawings in Look, the collections, and the list from A to Z. -->
     <string name="app_list">Elenco delle app</string>
-    <string name="collections">Raggruppa in raccolte</string>
-    <string name="collections_detail">Le più usate e le nuove in alto, poi le altre per tipo. Toccando il campo, tutte dalla A alla Z.</string>
+    <string name="list_grid">Griglia</string>
+    <string name="list_collections">Raccolte</string>
+    <string name="collections_detail">Le più usate e le nuove in alto, poi le altre per tipo.</string>
     <string name="collection_new">Nuove</string>
     <string name="collection_talk">Chiamate e messaggi</string>
     <string name="collection_social">Social</string>
@@ -577,15 +668,16 @@
     </plurals>
     <!-- The measure of the Home: its grid, its dock, how large icons and names are, and the lock. -->
     <string name="grid">Griglia</string>
+    <string name="grid_home">Griglia della Home</string>
     <string name="grid_now">%1$d × %2$d</string>
     <string name="grid_seen">La Home con %1$d colonne, %2$d righe e %3$d posti nel dock</string>
     <string name="grid_columns">Colonne</string>
     <string name="grid_rows">Righe</string>
     <string name="grid_dock">Posti nel dock</string>
-    <string name="grid_moved">Quello che non sta più nella sua pagina è in quella dopo. Con la griglia di prima torna tutto dov’era.</string>
+    <string name="grid_moved">Con la griglia di prima torna tutto dov’era.</string>
     <string name="icon_size">Grandezza delle icone: %1$d%%</string>
-    <string name="icon_size_dock">Più grandi non stanno nel dock: i suoi posti sono più stretti delle colonne.</string>
-    <string name="icon_size_most">Con questa griglia le icone non possono essere più grandi di così.</string>
+    <string name="icon_size_dock">Più grandi non stanno nel dock.</string>
+    <string name="icon_size_most">Con questa griglia, di più non si può.</string>
     <string name="names_size">Grandezza dei nomi</string>
     <string name="names_small">Piccoli</string>
     <string name="names_usual">Normali</string>
@@ -596,7 +688,7 @@
     <!-- The pages of the Home, all together. -->
     <string name="pages_and_grid">Pagine e griglia</string>
     <string name="pages">Pagine</string>
-    <string name="pages_hint">Tieni premuta una pagina e trascinala per spostarla tra le altre.</string>
+    <string name="pages_hint">Tieni premuta una pagina e trascinala per spostarla.</string>
     <string name="page_n">Pagina %1$d</string>
     <string name="page_home">Si apre col tasto Home</string>
     <string name="page_open_here">La Home si apre qui</string>
@@ -614,18 +706,16 @@
     <string name="own_photo">Una tua foto</string>
     <string name="put_back">Rimetti</string>
     <string name="every_theme">Con tutti i temi</string>
-    <string name="every_theme_detail">La stessa foto dietro a ognuno.</string>
     <string name="adjust">Regola</string>
-    <string name="adjust_detail">Trascina lo sfondo per spostarlo, allarga due dita per ingrandirlo.</string>
+    <string name="adjust_detail">Trascina per spostare, due dita per ingrandire.</string>
     <string name="enlarge">Ingrandimento</string>
     <string name="blur">Sfocatura</string>
     <string name="darken">Scurimento</string>
-    <string name="darken_detail">I nomi delle app si leggono male? Alza lo scurimento.</string>
-    <string name="darken_detail_lock">I nomi delle app si leggono male? Alza lo scurimento. Sul blocco schermo lo sfondo resta nitido e chiaro com’è.</string>
+    <string name="darken_detail_lock">Sul blocco schermo resta nitido e chiaro.</string>
     <string name="undo_changes">Togli le modifiche</string>
     <string name="more">Altro</string>
     <string name="backup">Tutto in un file</string>
-    <string name="backup_detail">La Home, i tuoi temi e widget, le foto, le scelte di Aspetto e della ricerca: un solo file da tenere da parte, o da portare su un altro telefono.</string>
+    <string name="backup_detail">Home, temi, widget, foto e scelte in un file solo</string>
     <string name="export_all">Esporta</string>
     <string name="import_all">Importa</string>
     <string name="backup_of">Copia del %1$s</string>
@@ -645,10 +735,10 @@
     <string name="backup_unreadable">Questa non è una copia di myGlass, o è rovinata, o non c’è posto per le sue foto. Non è cambiato niente.</string>
     <string name="backup_newer">Questa copia l’ha fatta una versione più nuova di myGlass: aggiornalo qui e riprova. Non è cambiato niente.</string>
     <string name="exchange">Scambia temi</string>
-    <string name="exchange_detail">Un tema è un piccolo file di testo: invialo, o aggiungi quello che ti hanno mandato.</string>
+    <string name="exchange_detail">Un tema è un piccolo file di testo</string>
     <string name="not_a_theme">Questo non è un tema di myGlass</string>
     <string name="measures">Misure</string>
-    <string name="measures_detail">Quanto è fluido myGlass su questo telefono, in numeri.</string>
+    <string name="measures_detail">Quanto è fluido, in numeri</string>
     <string name="measure_now">Schermo, adesso</string>
     <string name="measure_rates">Può andare a</string>
     <string name="measure_adaptive">Cambia ritmo da solo</string>
@@ -688,11 +778,11 @@
     <string name="measure_words">Un fotogramma è un’immagine dello schermo: a 120 Hz ce ne sono 120 al secondo. Quelli in ritardo sono gli scatti che vedi. Gli ultimi quattro numeri sono il lavoro fatto da myGlass: più sono bassi, meglio è.</string>
     <string name="measure_recording">Registro</string>
     <string name="licenses">Licenze</string>
-    <string name="licenses_detail">myGlass è software libero, come tutto quello con cui è fatto.</string>
+    <string name="licenses_detail">myGlass è software libero</string>
     <string name="source_code">Codice sorgente</string>
     <string name="license_app">myGlass, Copyright (C) 2026 SirioNero, e il suo elenco delle app da scaricare, di chi contribuisce a F-Droid: GNU Affero General Public License, versione 3.</string>
     <string name="license_typeface">Il carattere Inter, di The Inter Project Authors: SIL Open Font License, versione 1.1.</string>
-    <string name="license_libraries">AndroidX e Compose, di The Android Open Source Project; Kotlin, le sue coroutine e la sua serializzazione, di JetBrains: Apache License, versione 2.0.</string>
+    <string name="license_libraries">AndroidX, AndroidX Media e Compose, di The Android Open Source Project; Kotlin, le sue coroutine e la sua serializzazione, di JetBrains: Apache License, versione 2.0.</string>
     <string name="license_icons">Le icone delle app da scaricare sono quelle che le app hanno su F-Droid, ognuna con la licenza della sua app: quale, lo dice licenses/F-Droid-icons.tsv, col codice sorgente. Alcuni di questi nomi e loghi sono marchi dei loro proprietari.</string>
     <!-- Pour Binks a sake, the last row of More: the same words as in the other apps of the same author, and in the README. -->
     <string name="binks">Offri un liquore a Binks</string>

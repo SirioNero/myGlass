@@ -30,7 +30,7 @@ on:
         description: "Android API level of the emulator"
         default: "35"
       only:
-        description: "release: only these groups of checks, with spaces between (start home memory memory-long guests look shape shape-pages shape-seen shape-panes search focus focus-seen sources sources-seen house house-trust house-seen phone messages pins pins-actions pins-seen folders folders-seen resize resize-seen space published published-photo; and apps apps-menus apps-widgets apps-sizes apps-offers browser, which run only when they are named here). debug: only the pictures of these (themes library look turned veiled phone)"
+        description: "release: only these groups of checks, with spaces between (start home memory memory-long guests look shape shape-pages shape-seen shape-panes search search-allowed web focus focus-seen sources sources-seen messages-seen house house-trust house-strangers house-seen house-seen-more house-board house-people players players-bad players-seen phone messages messages-more playing dots dots-seen dots-space events events-more events-seen agenda agenda-more pins pins-actions pins-seen folders folders-seen resize resize-seen space space-pin collections published published-photo; and apps apps-menus apps-widgets apps-widgets-more apps-glass apps-sizes apps-sizes-more apps-offers apps-work browser memory-collections, which run only when they are named here). debug: only the pictures of these (themes library look whole turned veiled phone web playing agenda)"
         default: ""
 
 # Each job has what it needs, and only publish writes to the repository.
@@ -113,7 +113,7 @@ jobs:
       # GitHub counts every download of that APK, and the count is there to say how many people took it, not how many runs.
       # So it is kept in the cache, under the id that GitHub gave to that file and gives to no other. What a run of main
       # leaves there is for every branch; what a branch leaves, for that branch alone.
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         if: steps.newest.outputs.id
         with:
           path: ${{ runner.temp }}/published/myGlass.apk
@@ -169,7 +169,7 @@ jobs:
             echo "$found" | tee -a "$GITHUB_OUTPUT"
           fi
 
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         if: steps.plancia.outputs.id
         with:
           path: ${{ runner.temp }}/plancia/plancia.apk
@@ -275,7 +275,7 @@ jobs:
             fi
           fi
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:
           name: built
@@ -322,7 +322,7 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           name: built
           path: ${{ runner.temp }}/built
@@ -353,7 +353,7 @@ jobs:
 
       # For the groups that try the Home with real apps. The APK of each is kept only if it is the one that the list has the
       # SHA-256 of, also when it comes from the cache; they run in the emulator of this job, which has no secrets.
-      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      - uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         if: startsWith(matrix.group, 'apps')
         with:
           path: ${{ runner.temp }}/apps
@@ -365,7 +365,7 @@ jobs:
         if: startsWith(matrix.group, 'apps')
         run: python3 .github/real_apps.py "$REAL_APPS"
 
-      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      - uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         if: steps.real.outputs.fetched == 'yes'
         with:
           path: ${{ runner.temp }}/apps
@@ -433,12 +433,21 @@ jobs:
           fi
           echo "The script passed."
 
-      # What there is, however the group ended: publish puts it with that of the others.
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      # What there is, however the group ended: publish puts it with that of the others. In the artifact it is in a folder
+      # of the name of the artifact: of an artifact alone download-artifact puts what is in it straight where it is asked.
+      - name: In a folder of the name of the group
+        if: always()
+        env:
+          GROUP: ${{ matrix.group }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/up"
+          if [ -d previews ]; then mv previews "$RUNNER_TEMP/up/results-$GROUP"; fi
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:
           name: results-${{ matrix.group }}
-          path: previews
+          path: ${{ runner.temp }}/up
           overwrite: true
           retention-days: 1
 
@@ -455,18 +464,19 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         continue-on-error: true
         with:
           name: built
           path: ${{ runner.temp }}/built
 
-      # Each in a folder of its name: results-<group>.
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+      # Each in a folder of its name, results-<group>, which is in its artifact: all of them go in one place.
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         continue-on-error: true
         with:
           pattern: results-*
           path: ${{ runner.temp }}/results
+          merge-multiple: true
 
       - name: Publish to ci/preview-<branch>
         env:

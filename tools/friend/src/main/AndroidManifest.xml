@@ -5,6 +5,9 @@
 
     <!-- A conversation that has a message is one that Android keeps, also when its app takes it back. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- What plays goes on with nothing on the screen. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
     <application
         android:allowBackup="false"
@@ -32,6 +35,13 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="geo" />
             </intent-filter>
+            <!-- An event: the calendar of the emulators falls over what Android documents for opening one, which the search
+                 sends; so for that check the friend is the calendar of the phone. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="vnd.android.cursor.item/event" />
+            </intent-filter>
         </activity>
 
         <!-- What has people write to it, or takes away what they wrote, while something else is on the screen. -->
@@ -39,6 +49,21 @@
             android:name=".Writer"
             android:exported="true"
             tools:ignore="ExportedReceiver" />
+
+        <!-- It plays something, when a check says so, and goes on at a key of the headphones when it was closed. -->
+        <service
+            android:name=".Player"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback"
+            tools:ignore="ExportedService" />
+        <receiver
+            android:name=".PlayButton"
+            android:exported="true"
+            tools:ignore="ExportedReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.MEDIA_BUTTON" />
+            </intent-filter>
+        </receiver>
 
         <!-- Android itself lets the Home read from here the picture of a conversation, and nobody else. -->
         <provider
@@ -58,6 +83,34 @@
                 <action android:name="io.github.sirionero.myglass.SOURCE" />
             </intent-filter>
         </provider>
+
+        <!-- The music app that it may be (Records.kt): what other apps look for something in, its covers, and its own search, which
+             opens with the words. There is none of them until the friend is opened to be one. -->
+        <service
+            android:name=".Records"
+            android:enabled="false"
+            android:exported="true"
+            tools:ignore="ExportedService">
+            <intent-filter>
+                <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
+        </service>
+        <provider
+            android:name=".Covers"
+            android:authorities="${applicationId}.covers"
+            android:enabled="false"
+            android:exported="true"
+            tools:ignore="ExportedContentProvider" />
+        <activity-alias
+            android:name=".Searches"
+            android:enabled="false"
+            android:exported="true"
+            android:targetActivity=".FriendActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MEDIA_SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity-alias>
 
         <!-- It pushes a button as the app that reads the screen aloud does, for the checks. -->
         <service

@@ -1,0 +1,9 @@
+{
+    "name": {"en": "Now playing", "it": "In riproduzione"},
+    "w": 4,
+    "h": 2,
+    "base": {"ground": "auto"},
+    "parts": [
+        {"kind": "playing", "x": 0, "y": 0, "w": 1, "h": 1, "colour": "accent"}
+    ]
+}

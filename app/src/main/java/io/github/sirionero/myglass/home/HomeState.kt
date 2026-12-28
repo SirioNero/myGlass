@@ -22,6 +22,11 @@ import kotlinx.coroutines.launch
 
 /** What covers the Home. Its [word] says which it is, the same one every time that myGlass runs. */
 sealed class Screen(val word: String) {
+    /**
+     * The first time: three Homes, the user's own, in three themes, and the way to make myGlass the Home. It is there for as
+     * long as the settings say so ([Settings.welcome]), in every Home that Android opens, and not because it was open.
+     */
+    data object Welcome : Screen("welcome")
     data object Look : Screen("look")
     data object Gallery : Screen("gallery")
 
@@ -47,9 +52,10 @@ sealed class Screen(val word: String) {
  * The menu of an app, a widget or a folder, beside what was held, and where that is [from]. Its [picture] is in this place of the
  * window, and stays as it is while the rest of the screen gets darker; null for a menu of nothing that is seen. An app in the
  * list of all of them may have gone up behind the [field], which ends so far down and gets darker too. One held on [glass]
- * was flat there, as on a collection of the list.
+ * was flat there, as on a collection of the list. One held [bare] was flat there and had no badge, as an app of the private
+ * space on its glass, which says whose it is.
  */
-data class Menu(val anchor: Rect, val app: AppEntry?, val tile: Tile?, val from: Origin = Origin.Page, val picture: Rect? = null, val field: Float = 0f, val glass: Boolean = false) {
+data class Menu(val anchor: Rect, val app: AppEntry?, val tile: Tile?, val from: Origin = Origin.Page, val picture: Rect? = null, val field: Float = 0f, val glass: Boolean = false, val bare: Boolean = false) {
     val growth = Growth()
 }
 
@@ -172,6 +178,12 @@ class HomeState {
 
     /** The folder that the user wants to take away with all that is in it, and where it is from: they are asked first. */
     var leaving by mutableStateOf<Pair<Tile, Origin>?>(null)
+
+    /** A widget shows what plays, and nobody has let myGlass know that: the user is asked. */
+    var allowing by mutableStateOf(false)
+
+    /** A widget shows the events, and nobody has let myGlass read the calendar: the user is asked. */
+    var dating by mutableStateOf(false)
     var carried by mutableStateOf<Carried?>(null)
 
     /**
@@ -228,6 +240,26 @@ class HomeState {
     var guestScroll = -1L
 
     /**
+     * The half of the day that Aspetto is dressed in while somebody chooses its theme: true for the night, false for the
+     * day, null for the one the phone is in. A state of the page and not a setting: nothing of it reaches Android, and once
+     * Aspetto is closed the half that is true now is back ([dark]).
+     */
+    var half by mutableStateOf<Boolean?>(null)
+
+    /**
+     * Whether the theme of the night is the one on the screen: as the phone is ([phone]), or as Aspetto shows it, while it is
+     * open on a phone that it follows.
+     */
+    fun dark(phone: Boolean, settings: Settings): Boolean = half?.takeIf { settings.follow && over(settings) == Screen.Look } ?: phone
+
+    /**
+     * The half of the day whose wallpaper is kept ready besides the one on the screen: the phone's own ([phone]), while
+     * Aspetto shows the other; null while it doesn't. The Home button closes Aspetto without asking it, and the Home is back in
+     * the theme of the phone in the next frame, and not when that wallpaper has been made again.
+     */
+    fun spare(phone: Boolean, settings: Settings): Boolean? = phone.takeIf { dark(phone, settings) != phone }
+
+    /**
      * Sends back to the Home, to be measured: the Home as it is used. Most get to that page while they change the Home,
      * and there the list of the apps doesn't open.
      */
@@ -260,8 +292,8 @@ class HomeState {
         homePresses = presses
     }
 
-    /** What covers the Home now. With nothing opened, the themes of the first time until they are closed. */
-    fun over(settings: Settings): Screen? = screen ?: Screen.Look.takeIf { settings.welcome }
+    /** What covers the Home now. With nothing opened, the welcome of the first time until it is closed. */
+    fun over(settings: Settings): Screen? = screen ?: Screen.Welcome.takeIf { settings.welcome }
 
     fun home() {
         editing = false
@@ -269,6 +301,8 @@ class HomeState {
         listed = null
         filing = null
         leaving = null
+        allowing = false
+        dating = false
         carried = null
         screen = null
         unframe()

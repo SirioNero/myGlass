@@ -9,7 +9,7 @@ main=$app/io.github.sirionero.myglass.MainActivity
 out=previews
 # Each is the function with its name. A group is meant to take 17 minutes at most (see the end): one more costs an
 # emulator, not time.
-groups="themes library look turned veiled phone web"
+groups="themes library look whole turned veiled phone web playing agenda"
 # The groups with these names, or all of them, as the workflow wants them. A name that none has stops the run there.
 asked() {
   local name chosen=""
@@ -165,7 +165,7 @@ adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard
 ui has "Quickstep isn't responding" && ui tap "Close app"
 adb logcat -c
 
-# Every group goes through the page of the first time, and one has its picture.
+# Every group goes through the welcome of the first time, and one has its picture: myGlass is the Home already.
 show --es theme light; shot first-run 6
 [ $group = themes ] || rm $out/first-run.png
 adb shell input keyevent KEYCODE_HOME; sleep 2
@@ -246,7 +246,7 @@ focuses() {
 # Aspetto below its themes, and the Home as it is made there, in a light theme, in a dark one and in one with a colour of
 # its own.
 look() {
-  local theme
+  local theme before
   one_photo
   adb shell "run-as $app sh -c 'cd files/photos; cp one.png two.png'"
   # Not from the standard input, which adb would read.
@@ -276,6 +276,30 @@ CHOSEN
   reach Regola; shot laid-light-dark 4
   ui tap Fine; sleep 2; adb shell input keyevent KEYCODE_HOME; sleep 1
   show --es theme dark; shot laid-home-dark-dark 4
+  # The accent of the Home taken from its photo, with the torch, whose file gives it the glass of the theme, in the words of the phone
+  # as the page of the widgets puts it, and the day on a pane put there from its menu: under Scuro over the photo darkened as much as
+  # for Carta, where the glass of the theme is read and is the glass of the Home, with no veil; and under Chiaro over the photo as it
+  # is, where all lies on the veil of a turned Home, as in the drawing of the 0.8.0 (7-colore-della-foto.png), beside laid-home-light.
+  before=$(adb shell cat $settings)
+  chosen "$(python3 -c '
+import json, sys
+home = json.loads(sys.argv[1])["home"]
+torch = json.load(open("app/src/main/assets/widgets/9-torch.json"))
+words = torch.pop("texts", {}).get("it", {})
+for part in torch["parts"]:
+    if "text" in part:
+        part["text"] = words.get(part["text"], part["text"])
+last = max((tile for tile in home["tiles"] if tile.get("app") and not tile.get("page")), key=lambda tile: (tile.get("row", 0), tile.get("col", 0)))
+home["tiles"] = [tile for tile in home["tiles"] if tile is not last] + [{"id": "torch", "widget": torch, "col": last.get("col", 0), "row": last.get("row", 0), "w": 1, "h": 1}]
+for tile in home["tiles"]:
+    if (tile.get("widget") or {}).get("name", {}).get("en") == "Today":
+        tile["panel"] = "on"
+print(json.dumps({"home": home, "tunings": {"dark": {"accent": "photo"}, "light": {"accent": "photo"}}}))' "$before")"
+  chosen '{"lays": {"one.png": {"dark": 0.55}}}'
+  show --es theme dark; shot laid-home-dark-photo 4
+  chosen '{"lays": {}}'
+  show --es theme light; shot laid-home-light-photo 4
+  chosen "$(python3 -c 'import json, sys; saved = json.loads(sys.argv[1]); print(json.dumps({key: saved.get(key, {}) for key in ("home", "tunings", "lays")}))' "$before")"
   # Over that photo with the phone followed: Android goes dark, and light again, and only the theme is another. Taken at
   # once, while the Home may not have looked at its widgets yet, for what is under them to be seen: a veil, and no sheet.
   chosen '{"follow": true, "day": "light", "night": "dark"}'
@@ -362,7 +386,16 @@ dial["parts"][0]["seconds"] = True
 two = [{"id": "dial", "widget": dial, "w": 2, "h": 2}, {"id": "month", "widget": month, "col": 2, "w": 2, "h": 2}]
 print(json.dumps({"home": home | {"tiles": two + [tile for tile in home["tiles"] if tile.get("app")]}, "photos": {"light": "one.png"}}))' "$before")"
   show --es theme light; shot turned-accent 4
-  chosen "$(python3 -c 'import json, sys; print(json.dumps({"home": json.loads(sys.argv[1])["home"], "photos": {}}))' "$before")"
+  # The same Home with the accent taken from its photo, as the drawing of the 0.8.0 has it (7-colore-della-foto.png): that is all its
+  # accent then, and of nothing that covers it. Being changed, where «Fine» is beside it in the accent of the theme; and over the photo
+  # darkened, where the colour has back the light that the darkening took.
+  chosen '{"tunings": {"light": {"accent": "photo"}}}'
+  show --es theme light; shot turned-photo 4
+  show --es theme light --es screen edit; shot turned-photo-edit 3
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+  chosen '{"lays": {"one.png": {"dark": 0.3}}}'
+  show --es theme light; shot turned-photo-dark 4
+  chosen "$(python3 -c 'import json, sys; saved = json.loads(sys.argv[1]); print(json.dumps({"home": saved["home"], "photos": {}, "lays": saved.get("lays", {}), "tunings": saved.get("tunings", {})}))' "$before")"
   # The same two over the wallpaper of the theme, with the widgets of the other apps and the choice of an app for a widget.
   for theme in dark paper; do
     show --es theme $theme --es screen gallery; shot gallery-$theme 4
@@ -461,7 +494,8 @@ print(json.dumps({"home": home, "iconShape": "drop"}))' "$before")"
   # Its two buttons have no room beside the miniature here: they are under it.
   shot look-large-wallpaper 2
   reach Regola; shot laid-large 4
-  # Beside the name of a slider, which is among what scrolls: the button isn't.
+  # Where the card has no room it scrolls under a finger beside the name of a slider, and the button stays where it is; as large as
+  # this it has room here, and nothing moves.
   swipe 900 1590 900 700 1500; swipe 900 1590 900 700 1500; shot laid-large-end 2
   adb shell input keyevent KEYCODE_HOME; sleep 1
   adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
@@ -470,10 +504,165 @@ print(json.dumps({"home": home, "iconShape": "drop"}))' "$before")"
 # The themes after the first three, by their files.
 others=$(ls app/src/main/assets/themes | sed -n 's/\.json$//p' | grep -vxE 'light|dark|monokai')
 
+# The page in front further down, 1500 pixels or $1, by a finger that stops before it is lifted: the page does not go on by
+# itself, and two pictures one after the other have more than a third of the screen in common.
+step_down() {
+  local far=${1:-1500}
+  adb shell "input motionevent DOWN 540 2050; input motionevent MOVE 540 $((2050 - far / 4)); input motionevent MOVE 540 $((2050 - far / 2));
+    input motionevent MOVE 540 $((2050 - far * 3 / 4)); input motionevent MOVE 540 $((2050 - far))"
+  sleep 0.5
+  adb shell input motionevent UP 540 $((2050 - far))
+  sleep 1
+}
+# Touches a text if it is on the screen away from its edges, where a finger can touch it: true if it did.
+touch_if_there() {
+  local at
+  at=$(ui has "$1" | sed -n 's/^has .* at \([0-9]*\),\([0-9]*\)$/\1 \2/p')
+  [ -n "$at" ] || return 1
+  set -- $at
+  [ $2 -gt 300 ] && [ $2 -lt 2100 ] || return 1
+  adb shell input swipe $1 $2 $1 $2 60
+}
+# The page in front from where it is to its end, a picture at a time, $1-1, $1-2...: until a finger moves it no more. On the
+# way it opens the cards that say the texts after the name, in their order, each as soon as it is on the screen: after the
+# picture with it closed, and with one more where the page is then, because a card that opens brings what it has into
+# sight, and the page jumps.
+to_the_end() {
+  local name=$1 part=0 last=""; shift
+  while [ $part -lt 30 ]; do
+    part=$((part + 1))
+    shot $name-$part 1.5
+    if [ "$(md5sum < $out/$name-$part.png)" = "$last" ]; then rm $out/$name-$part.png; break; fi
+    last=$(md5sum < $out/$name-$part.png)
+    if [ $# -gt 0 ] && touch_if_there "$1" > /dev/null; then shift; sleep 1.5; continue; fi
+    step_down
+  done
+  [ $# -eq 0 ] || echo "$name: $* not found on the page"
+}
+# Scrolls the page down to a text, as far as it takes, and touches it.
+reach_far() {
+  local try
+  for try in $(seq 14); do ui tap "$1" > /dev/null && return; swipe 540 1900 540 1000 1500; sleep 1; done
+  echo "$1 was not found on the page"
+}
+# The box of the last thing on the screen with that name, "left top right bottom": of a slider, which has its title over it.
+box_of() {
+  python3 -c 'import sys; sys.path.insert(0, ".github"); import ui
+boxes = [box for names, box in ui.nodes() if sys.argv[1] in names and len(box) == 4]
+print(*boxes[-1]) if boxes else None' "$1"
+}
+# What the debug build writes in the log of the glass when myGlass leaves the screen: it leaves it for Android's settings, and
+# comes back with Back, which brings no intent, and so leaves the page as it was.
+glass_said() {
+  adb shell am start -W -a android.settings.SETTINGS > /dev/null; sleep 3
+  adb logcat -d -s myGlass:D | grep -o 'Glass: .*' | tail -n 1
+  adb shell input keyevent KEYCODE_BACK; sleep 2
+}
+# Aspetto whole, from its top to its end, in every theme: over each choice how it is now, and under it a line at most. With
+# the cards of the grid and of the glass open: a slider of the glass moved by nothing that is seen makes the card of the
+# glass say "A modo tuo", words that nothing else on the page has, and the card of the grid says the grid. Then with the
+# phone followed, by day: the night chosen, which the whole page puts on; the Home button, after which the Home is in the
+# theme of the day, and Aspetto again, which has forgotten the night; the night chosen again and the page closed by its
+# Chiudi, and once more by Back: the day comes back before the page fades, and the first two pictures after it are of the
+# fading at most, at a frame a second. The piece of the Home of the glass under a finger
+# that slides along Trasparenza, whole-glass-1…3: in the log how many shaders there were, before and after, and they are
+# as many. Last the page with letters and display as large as Android makes them, in a dark theme.
+whole() {
+  local theme all left top right bottom x y before after
+  all=$(ls app/src/main/assets/themes | sed -n 's/\.json$//p')
+  chosen "$(python3 -c 'import json, sys; print(json.dumps({"tunings": {theme: {"clear": 0.501} for theme in sys.argv[1:]}}))' $all)"
+  for theme in $all; do
+    show --es theme $theme --es screen look; sleep 3
+    to_the_end whole-$theme "4 × 6" "A modo tuo"
+    adb shell input keyevent KEYCODE_HOME; sleep 1
+  done
+  chosen '{"follow": true, "day": "light", "night": "monokai"}'
+  show --es screen look; sleep 3
+  shot whole-follow-day 2
+  ui tap "Di notte"; shot whole-follow-night 3
+  step_down; shot whole-follow-night-2 2
+  adb shell input keyevent KEYCODE_HOME; shot whole-follow-home 3
+  show --es screen look; shot whole-follow-again 3
+  ui tap "Di notte"; sleep 3; ui tap Chiudi
+  for try in 1 2; do adb exec-out screencap -p > "$out/whole-follow-closing-$try.png"; done
+  shot whole-follow-closed 2
+  show --es screen look; sleep 3
+  ui tap "Di notte"; sleep 3; adb shell input keyevent KEYCODE_BACK
+  for try in 1 2; do adb exec-out screencap -p > "$out/whole-follow-back-$try.png"; done
+  shot whole-follow-back 2
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+  show --es theme light --es screen look; sleep 3
+  for try in 1 2 3; do reach_far "A modo tuo"; sleep 2; ui has Trasparenza > /dev/null && break; done
+  read left top right bottom <<< "$(box_of Trasparenza)"
+  [ "${bottom:-0}" -gt 1800 ] && step_down $((bottom - 1400))
+  before=$(glass_said)
+  read left top right bottom <<< "$(box_of Trasparenza)"
+  if [ -n "$bottom" ]; then
+    x=$(((left + right) / 2)) y=$(((top + bottom) / 2))
+    carry whole-glass $x,$y $((x + 120)),$y $((x + 240)),$y $((x + 360)),$y
+    after=$(glass_said)
+    echo "::notice title=$group::Before a finger on Trasparenza: ${before:-nothing said}. After it: ${after:-nothing said}"
+  else
+    echo "::warning title=$group::Trasparenza was not found on the page"
+  fi
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+  adb shell "settings put system font_scale 2.0; wm density 540"; sleep 3
+  show --es theme dark --es screen look; sleep 4
+  to_the_end whole-large "4 × 6" "A modo tuo"
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+  adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
+}
+
 # The Home of the first three. Of each of the others the list of apps, the search and Look too, and no more, so that one added
 # tomorrow is in the pictures without making them much longer.
+# The welcome as on a new phone, with another Home: on a light phone with each of its three themes in the middle, and on a
+# dark one; with letters and display as large as Android makes them, at the top and scrolled down; on a screen of 360 by
+# 640. Each time opened anew, past the Home of its theme, or the one before would stay on its page. Then with myGlass the
+# Home already, with letters and display as large as Android makes them, where Comincia is wider than a card, and as they
+# come; and on its way out, slowed down: the card in the middle grows into the Home.
+welcomes() {
+  local other theme part
+  other=$(adb shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME |
+    grep -oE '^ *[A-Za-z0-9_.]+/' | tr -d ' /' | grep -vxE "$app|com.android.settings" | head -n 1)
+  adb shell cmd role add-role-holder android.app.role.HOME $other 0; sleep 2
+  # Laguna, chosen two seconds before, has its card after more than five: its icons of glass are made together with
+  # those of its Home, which has just changed.
+  for theme in light dark lagoon; do
+    show --es theme $theme; sleep 2
+    show --es screen welcome; shot welcome-$theme 12
+  done
+  weigh "the welcome"
+  adb shell cmd uimode night yes; sleep 3
+  show --es theme dark; sleep 2
+  show --es screen welcome; shot welcome-night 4
+  adb shell cmd uimode night no; sleep 3
+  adb shell "settings put system font_scale 2.0; wm density 540"; sleep 3
+  show --es theme light; sleep 2
+  show --es screen welcome; shot welcome-large 4
+  swipe 540 900 540 300 1500; shot welcome-large-end 2
+  adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
+  adb shell "wm size 1080x1920; wm density 480"; sleep 3
+  show --es theme light; sleep 2
+  show --es screen welcome; shot welcome-small 4
+  adb shell "wm size reset; wm density reset"; sleep 3
+  adb shell cmd role add-role-holder android.app.role.HOME $app 0; sleep 2
+  adb shell "settings put system font_scale 2.0; wm density 540"; sleep 3
+  show --es theme light; sleep 2
+  show --es screen welcome; shot welcome-home-large 4
+  adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
+  show --es theme light; sleep 2
+  show --es screen welcome; shot welcome-home 4
+  adb shell settings put global animator_duration_scale 20
+  ui tap Comincia
+  for part in 1 2 3 4; do adb exec-out screencap -p > $out/welcome-going-$part.png; sleep 0.5; done
+  sleep 4; adb shell settings put global animator_duration_scale 1
+  shot welcome-gone 2
+  weigh "past the welcome"
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+}
 themes() {
   local theme row part
+  welcomes
   for theme in light dark monokai; do
     show --es theme $theme
     shot home-$theme 4
@@ -490,11 +679,15 @@ themes() {
     adb shell input keyevent KEYCODE_HOME; sleep 1
   done
   # Their cards in Look are to the right of the first three: the row, a screen at a time, with the first of them
-  # chosen; then the last one is chosen with a finger, by its name, as a person would.
+  # chosen, until it goes no farther: a picture that is the one before it again goes, and is the last; then the last one
+  # is chosen with a finger, by its name, as a person would.
   row=($others)
   if [ ${#row[@]} -gt 0 ]; then
     show --es theme ${row[0]} --es screen look; sleep 3
-    for part in $(seq 2 $(( (${#row[@]} + 1) / 2 + 1 ))); do swipe 1000 650 80 650 1500; shot look-row-$part 2; done
+    for part in $(seq 2 $(( (${#row[@]} + 1) / 2 + 1 ))); do
+      swipe 1000 650 80 650 1500; shot look-row-$part 2
+      if cmp -s $out/look-row-$part.png $out/look-row-$((part - 1)).png; then rm $out/look-row-$part.png; break; fi
+    done
     ui tap "$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["name"]["it"])' app/src/main/assets/themes/${row[-1]}.json)"
     shot look-row-chosen 3
     adb shell input keyevent KEYCODE_HOME; sleep 1
@@ -559,6 +752,23 @@ adb("shell", "input", "swipe", str(x), str(y), str(x), str(y), "4000")
 print(f"hold the last {text} of {len(found)} at {x},{y}")
 EOF
 }
+# Holds the largest thing on the screen whose words begin with these: of the widgets that show the same, the one of most cells.
+hold_largest() {
+  python3 - "$@" <<'EOF'
+import sys
+sys.path.insert(0, ".github")
+from ui import adb, nodes
+text = sys.argv[1]
+found = [box for names, box in nodes() if len(box) == 4 and any(name.startswith(text) for name in names)]
+if not found:
+    print("not found:", text)
+    sys.exit(1)
+box = max(found, key=lambda box: (box[2] - box[0]) * (box[3] - box[1]))
+x, y = (box[0] + box[2]) // 2, (box[1] + box[3]) // 2
+adb("shell", "input", "swipe", str(x), str(y), str(x), str(y), "4000")
+print(f"hold the largest {text} of {len(found)} at {x},{y}")
+EOF
+}
 # An app held on a collection, with its menu, and one held in the collection of the calls once it is open: each lifted from
 # where it is, as large as it is and flat as on the glass. The one that is open is closed with the way back, after its menu.
 held_in_collections() {
@@ -583,7 +793,9 @@ collections() {
     show --es theme $theme; sleep 3
     pull collections-$theme 540 1500 540 500 1500
     held_in_collections $theme
+    # Its end, where it is longer than the screen: where all of it is in one, the picture is the first one again, and goes.
     swipe 540 1900 540 600 800; shot collections-$theme-end 2.5
+    cmp -s $out/collections-$theme-end.png $out/collections-$theme.png && rm $out/collections-$theme-end.png
     hold_over "Chiamate e messaggi" 0.73 0.3; shot collection-open-$theme 2.5
     adb shell input keyevent KEYCODE_BACK; shot collection-closed-$theme 2.5
     ui tap "Cerca app e altro" "Search apps and more"; shot a-to-z-$theme 2.5
@@ -696,6 +908,10 @@ phone() {
   show --es theme light --es screen gallery; shot gallery 3
   # The page stops at the same point in every run, with no name cut by its edges: it is one of the pictures of the README.
   carry gallery-more 540,1900 540,1200 540,579; shot gallery-more 2
+  # And at its end, where the last of them are, Countdown, Phone and Torch, and whatever comes after them: a page that can go
+  # no farther stops at the same point too.
+  for try in 1 2 3; do swipe 540 1900 540 400 250; sleep 1; done
+  shot gallery-end 3
   adb shell input keyevent KEYCODE_HOME; sleep 1
 
   # The editor: a part touched, dragged, a new one added, saved on the Home.
@@ -808,12 +1024,285 @@ web() {
   show --es theme dark; sleep 4
   web_asked web-large "Dal web"
   swipe 540 1700 540 1000 1500; shot web-large-more 2
+  # The titles that Wikipedia suggests, under its pages: two slow swipes further down.
+  swipe 540 2050 540 1050 2000; swipe 540 2050 540 1050 2000; shot web-large-suggestions 2
   adb shell input keyevent KEYCODE_HOME; sleep 1.5
   adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
   for theme in dark light; do
     show --es theme $theme; sleep 4
     web_engine $theme
   done
+}
+# The widget of what plays. Nobody plays anything in the debug: a song that nobody has written is there as if the clock did
+# (MainActivity.preview). For $1, and with what else is said of it.
+plays() { show --es app com.android.deskclock --es plays "$@"; }
+# As chosen, for a picture that comes at once: myGlass starts again with that, and on a slow machine the picture was of a Home that
+# was still on its way.
+anew() { chosen "$1"; sleep 4; }
+# The first page with these widgets of what plays, each as column,row,width,height, and the apps that were there under them.
+# With the name of a file of those of myGlass before it, a tile has that widget; with "inside", one of a clock over what plays.
+# With panel=on each has its pane, as the menu of a widget gives it, also where what is behind it asks for none; and with ground=glass
+# it is one of its own, that its file says.
+players() {
+  python3 -c '
+import json, os, sys
+home, tiles, taken = json.loads(sys.argv[1])["home"], [], set()
+def widget(name): return json.load(open(f"app/src/main/assets/widgets/{name}.json"))
+for at, tile in enumerate(sys.argv[2:]):
+    name, _, place = tile.rpartition(":")
+    col, row, w, h = map(int, place.split(","))
+    one = widget("10-playing" if name in ("", "inside") else name)
+    if name == "inside":
+        time = {"kind": "text", "text": "{time}", "size": 0.36, "weight": 300, "x": 0.04, "y": 0.04, "w": 0.92, "h": 0.4}
+        one = {"name": {"en": "Two things", "it": "Due cose"}, "w": w, "h": h, "parts": [time, one["parts"][0] | {"y": 0.55, "h": 0.45}]}
+    if os.environ.get("ground"): one["base"] = one.get("base", {}) | {"ground": os.environ["ground"]}
+    tiles.append({"id": f"player-{at}", "widget": one, "col": col, "row": row, "w": w, "h": h, "panel": os.environ.get("panel", "auto")})
+    taken |= {(col + right, row + down) for right in range(w) for down in range(h)}
+free = [(col, row) for row in range(6) for col in range(4) if (col, row) not in taken]
+apps = [tile["app"] for tile in home["tiles"] if tile.get("app")]
+tiles += [{"id": f"app-{at}", "app": app, "col": col, "row": row} for at, (app, (col, row)) in enumerate(zip(apps, free))]
+print(json.dumps({"home": home | {"tiles": tiles}}))' "$@"
+}
+playing() {
+  # The last two words of it stay on one line, with a space that doesn't break.
+  local first theme state name with try refused=$'In riproduzione. Android non lo permette ancora: tocca per\u00a0chiederlo.'
+  first=$(adb shell cat $settings)
+  one_photo
+  python3 .github/photo.py day > day.png
+  adb shell "run-as $app sh -c 'cat > files/photos/day.png'" < day.png
+  # The Home that it was drawn on: with each on its pane as it was drawn, then as myGlass does by itself, over that photo, in each
+  # theme, and over a photo that is not like its theme.
+  chosen "$(panel=on players "$first" 0,0,4,2 0,2,2,2 3-date:2,2,2,2 0,4,4,1)"
+  anew '{"photos": {"light": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}'
+  plays song --es theme light; shot playing-panes 4
+  anew "$(ground=glass players "$first" 0,0,4,2 0,2,2,2 3-date:2,2,2,2 0,4,4,1)"
+  plays song --es theme light; shot playing-glass 4
+  chosen "$(players "$first" 0,0,4,2 0,2,2,2 3-date:2,2,2,2 0,4,4,1)"
+  while read -r -u 3 name theme with; do
+    anew "$with"
+    plays song --es theme $theme; shot playing-$name 4
+  done 3<<'PHOTOS'
+drawn light {"photos": {"light": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}
+light-dark light {"photos": {"light": "one.png"}, "lays": {}}
+light-day light {"photos": {"light": "day.png"}, "lays": {}}
+dark-day dark {"photos": {"dark": "day.png"}, "lays": {}}
+paper-dark paper {"photos": {"paper": "one.png"}, "lays": {}}
+PHOTOS
+  anew '{"photos": {}, "lays": {}}'
+  for theme in light dark monokai $others; do plays song --es theme $theme; shot playing-theme-$theme 4; done
+  # Held, with its menu: under the light theme over the dark photo, and under the dark one over its own wallpaper.
+  while read -r -u 3 name theme with; do
+    anew "$with"
+    plays song --es theme $theme; sleep 2
+    hold_largest "In riproduzione"; shot playing-menu-$name 2
+    adb shell input keyevent KEYCODE_BACK; sleep 1
+  done 3<<'MENUS'
+light-dark light {"photos": {"light": "one.png"}, "lays": {}}
+dark dark {"photos": {}, "lays": {}}
+MENUS
+  # What it says, in the measures that it has more often, over the photo that it was drawn on.
+  chosen "$(players "$first" 0,0,4,1 0,1,4,2 0,3,2,2 2,3,2,1 2,4,1,1 0,5,3,1)"
+  anew '{"photos": {"light": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}'
+  for state in song waits bare radio nothing silent refused; do plays $state --es theme light; shot playing-says-$state 3; done
+  # A touch on it when it is not allowed: the question, and the same after Android's page was left with nothing done.
+  ui tap "$refused"; shot playing-question 2
+  ui tap Continua; sleep 6; adb shell input keyevent KEYCODE_BACK; sleep 2
+  ui has Apri > /dev/null || { adb shell input keyevent KEYCODE_BACK; sleep 2; }
+  shot playing-question-again 2
+  adb shell input keyevent KEYCODE_HOME; sleep 2
+  # Words that are longer than their place, and some that are read from the right.
+  plays song --es theme light --es title "'Concerto numero quattordici per pianoforte e orchestra, secondo movimento: adagio molto e cantabile'" --es artist "'Orchestra filarmonica del teatro grande, diretta da nessuno'"; shot playing-long 3
+  plays song --es theme light --es title "'ضوء مضاء حتى وقت متأخر'" --es artist "'رباعي المخمل'"; shot playing-arabic 3
+  # One song and then another, forty times slower than it is.
+  adb shell settings put global animator_duration_scale 40
+  plays song --es theme light; sleep 12
+  plays bare --es title "Sotto" --es artist "Nessuno"
+  for try in 1 2 3 4; do adb exec-out screencap -p > $out/playing-turns-$try.png; done
+  adb shell settings put global animator_duration_scale 1
+  # The other measures, with its own glass, and beside a clock in one widget; over the wallpaper of a theme and over the photo.
+  anew "$(players "$first" 0,0,3,2 3,0,1,2 0,2,3,3 3,2,1,3 0,5,4,1)"
+  plays song --es theme light; shot playing-more 4
+  anew '{"photos": {}, "lays": {}}'
+  for state in song bare; do plays $state --es theme dark; shot playing-more-$state 4; done
+  anew "$(players "$first" 0,0,4,3 inside:0,3,4,2 0,5,2,1 2,5,2,1)"
+  for state in song nothing; do plays $state --es theme dark; shot playing-wide-$state 4; done
+  # Letters and display as large as Android makes them.
+  chosen "$(players "$first" 0,0,4,2 0,2,2,2 3-date:2,2,2,2 0,4,4,1)"
+  adb shell "settings put system font_scale 2.0; wm density 540"; sleep 3
+  for state in song refused; do plays $state --es theme dark; shot playing-large-$state 4; done
+  ui tap "$refused"; shot playing-large-question 2
+  # After a no of Android what can be done about it is there too: it scrolls, and the two answers stay whole under it.
+  ui tap Continua; sleep 6; adb shell input keyevent KEYCODE_BACK; sleep 2
+  ui has "Far vedere cosa suona?" > /dev/null || { adb shell input keyevent KEYCODE_BACK; sleep 2; }
+  shot playing-large-question-again 2
+  swipe 400 1650 400 400 1500; shot playing-large-question-end 2
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+  adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
+  # Its place in the page of the widgets, and in the editor.
+  for theme in light dark paper; do
+    show --es theme $theme --es screen gallery; sleep 3
+    # It is the last one: once its name is there, the end of the page is a little further down.
+    for try in $(seq 8); do ui has "In riproduzione" > /dev/null && break; swipe 540 1900 540 900 1500; sleep 1; done
+    swipe 540 1900 540 900 1500; sleep 1
+    shot playing-gallery-$theme 2
+    adb shell input keyevent KEYCODE_HOME; sleep 1
+  done
+  show --es theme dark --es screen editor; sleep 3
+  reach "In riproduzione"; shot playing-editor 2
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+  weigh "after the pictures of what plays"
+}
+# The widget of the events. In the debug it reads the calendar of the emulator as myGlass reads that of a phone, with the yes that
+# the install gives: these are put there, in a calendar that is only on the phone (LOCAL), each with the colour that an app of the
+# calendar may give it. The clock is at 9:41 of Wednesday 23 December 2026, in Rome. $1 is a day of piece 4 of design-0.8.md:
+# "birthday", that of the large widget of its first picture, or "coffee", that of the small one beside it and of the states; or
+# "long", with words longer than their place, some read from the right, a night and some days in a row.
+events_are() {
+  python3 - "$1" <<'EVENTS'
+import re, shlex, subprocess, sys
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
+def shell(command):
+    return subprocess.run(["adb", "shell", command], capture_output=True, text=True, stdin=subprocess.DEVNULL).stdout
+
+calendars, events = "content://com.android.calendar/calendars", "content://com.android.calendar/events"
+local = "caller_is_syncadapter=true&account_name=Prova&account_type=LOCAL"
+ours = lambda: re.search(r"_id=(\d+), calendar_displayName=Prova\b", shell(f"content query --uri {calendars} --projection _id:calendar_displayName"))
+if not ours():
+    shell(f"content insert --uri '{calendars}?{local}' --bind account_name:s:Prova --bind account_type:s:LOCAL --bind name:s:Prova"
+          " --bind calendar_displayName:s:Prova --bind calendar_color:i:-16739862 --bind calendar_access_level:i:700"
+          " --bind ownerAccount:s:Prova --bind visible:i:1 --bind sync_events:i:1")
+calendar = ours()
+if not calendar:
+    sys.exit("events_are: the emulator made no calendar")
+shell(f"content delete --uri '{events}?{local}' --where calendar_id={calendar[1]}")
+# Title, begin and end: a day and an hour in Rome, or whole days of UTC, as Android writes those, the last one not in them.
+PINK, ORANGE, BLUE, GREEN = 0xF49AC1, 0xFF9A76, 0x7CB7FF, 0x8FD07A
+DAYS = {
+    "birthday": [("Compleanno di Nonna", "23", "24", PINK), ("Dentista", "23 12:30", "23 13:00", BLUE),
+                 ("Cena della vigilia", "24 20:00", "24 23:00", GREEN), ("Natale", "25", "26", PINK)],
+    "coffee": [("Caffè con Elena", "23 9:00", "23 10:15", ORANGE), ("Dentista", "23 12:30", "23 13:00", BLUE),
+               ("Palestra", "23 18:30", "23 19:30", GREEN), ("Cena della vigilia", "24 20:00", "24 23:00", GREEN), ("Natale", "25", "26", PINK)],
+    "long": [("Concerto di Natale dell'orchestra e del coro della scuola media, con la lotteria e il rinfresco nella palestra", "23 17:00", "23 19:00", ORANGE),
+             ("اجتماع العائلة في بيت الجدة", "23 20:00", "23 21:30", BLUE), ("Veglione", "23 22:00", "24 2:00", GREEN),
+             ("Ferie in montagna", "26", "29", PINK)],
+}
+for title, begin, end, colour in DAYS[sys.argv[1]]:
+    def ms(when):
+        day, _, hour = when.partition(" ")
+        if not hour:
+            return int(datetime(2026, 12, int(day), tzinfo=ZoneInfo("UTC")).timestamp() * 1000)
+        return int(datetime(2026, 12, int(day), *map(int, hour.split(":")), tzinfo=ZoneInfo("Europe/Rome")).timestamp() * 1000)
+    binds = [f"calendar_id:i:{calendar[1]}", f"title:s:{shlex.quote(title)}", f"dtstart:l:{ms(begin)}", f"dtend:l:{ms(end)}",
+             f"eventColor:i:{(0xFF000000 | colour) - (1 << 32)}"]
+    binds += ["eventTimezone:s:Europe/Rome"] if " " in begin else ["eventTimezone:s:UTC", "allDay:i:1"]
+    said = shell(f"content insert --uri {events} " + " ".join(f"--bind {one}" for one in binds) + " 2>&1").strip()
+    if said:
+        print(f"events_are: {title.split()[0]}: {said[:200]}")
+have = shell(f"content query --uri {events} --projection title --where calendar_id={calendar[1]}")
+print(f"events_are {sys.argv[1]}: {have.count('title=')} events in the calendar")
+EVENTS
+  sleep 1
+}
+# The first page with these widgets of the events, each as column,row,width,height, and the apps that were there under them. With
+# the name of another file of those of myGlass before it, a tile has that widget.
+agendas() {
+  python3 -c '
+import json, sys
+home, tiles, taken = json.loads(sys.argv[1])["home"], [], set()
+for at, tile in enumerate(sys.argv[2:]):
+    name, _, place = tile.rpartition(":")
+    col, row, w, h = map(int, place.split(","))
+    one = json.load(open("app/src/main/assets/widgets/" + (name or "11-agenda") + ".json"))
+    tiles.append({"id": f"agenda-{at}", "widget": one, "col": col, "row": row, "w": w, "h": h})
+    taken |= {(col + right, row + down) for right in range(w) for down in range(h)}
+free = [(col, row) for row in range(6) for col in range(4) if (col, row) not in taken]
+apps = [tile["app"] for tile in home["tiles"] if tile.get("app")]
+tiles += [{"id": f"app-{at}", "app": app, "col": col, "row": row} for at, (app, (col, row)) in enumerate(zip(apps, free))]
+print(json.dumps({"home": home | {"tiles": tiles}}))' "$@"
+}
+agenda() {
+  local first theme state name with try sizes drawn part=0 refused=$'Agenda. Android non lo permette ancora: tocca per\u00a0chiederlo.'
+  first=$(adb shell cat $settings)
+  one_photo
+  python3 .github/photo.py day > day.png
+  adb shell "run-as $app sh -c 'cat > files/photos/day.png'" < day.png
+  # As it was drawn, over that photo darkened: the large one of the first picture, then the small one beside it, then the large
+  # one of the states; and the states, which are of all of them at once (MainActivity.preview: those are invented).
+  drawn='{"photos": {"light": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}'
+  chosen "$(agendas "$first" 0,0,4,2 2-battery:0,2,2,2 2,2,2,2)"; chosen "$drawn"
+  events_are birthday; show --es theme light; shot agenda-drawn 4
+  events_are coffee; shot agenda-drawn-coffee 3
+  chosen "$(agendas "$first" 0,0,4,3 0,3,2,2 2-battery:2,3,2,2)"
+  show --es theme light; shot agenda-drawn-tall 4
+  for state in nothing refused; do show --es theme light --es agenda $state; shot agenda-says-$state 3; done
+  # In each theme over its own wallpaper, and over photos that are not like their theme.
+  chosen "$(agendas "$first" 0,0,4,2 0,2,2,2 2,2,2,1 2,3,1,1 3,3,1,1 0,4,4,1)"; chosen '{"photos": {}, "lays": {}}'
+  for theme in light dark monokai $others; do show --es theme $theme; shot agenda-theme-$theme 4; done
+  # Held, with its menu: under the light theme over the dark photo, and under the dark one over its own wallpaper. What it says
+  # to who doesn't see it begins with today.
+  while read -r -u 3 name theme with; do
+    anew "$with"
+    show --es theme $theme; sleep 3
+    hold_largest "Mercoledì 23"; shot agenda-menu-$name 2
+    adb shell input keyevent KEYCODE_BACK; sleep 1
+  done 3<<'MENUS'
+light-dark light {"photos": {"light": "one.png"}, "lays": {}}
+dark dark {"photos": {}, "lays": {}}
+MENUS
+  while read -r -u 3 name theme with; do
+    chosen "$with"
+    show --es theme $theme; shot agenda-$name 4
+  done 3<<'PHOTOS'
+light-dark light {"photos": {"light": "one.png"}, "lays": {}}
+light-day light {"photos": {"light": "day.png"}, "lays": {}}
+dark-day dark {"photos": {"dark": "day.png"}, "lays": {}}
+paper-dark paper {"photos": {"paper": "one.png"}, "lays": {}}
+PHOTOS
+  # Every size: over the photo that it was drawn on, and in the dark theme over its own wallpaper.
+  for sizes in "0,0,4,1 0,1,2,1 2,1,1,1 3,1,1,2 0,2,3,2 3,3,1,1 0,4,2,2 2,4,1,1" "0,0,4,4 0,4,3,1 3,4,1,1 0,5,2,1" "0,0,2,3 2,0,2,4 0,3,1,1 1,3,1,1 0,4,4,2"; do
+    part=$((part + 1))
+    chosen "$(agendas "$first" $sizes)"; chosen "$drawn"
+    show --es theme light; shot agenda-sizes-$part 4
+    chosen '{"photos": {}, "lays": {}}'
+    show --es theme dark; shot agenda-sizes-$part-dark 4
+  done
+  # Words that are longer than their place, some read from the right, a night and some days in a row.
+  events_are long
+  chosen "$(agendas "$first" 0,0,4,2 0,2,2,2 2,2,2,2 0,4,4,2)"; chosen "$drawn"
+  show --es theme light; shot agenda-long 4
+  events_are coffee
+  # Letters and display as large as Android makes them.
+  chosen "$(agendas "$first" 0,0,4,2 0,2,2,2 2,2,2,2 0,4,4,1 0,5,2,1 2,5,1,1)"
+  adb shell "settings put system font_scale 2.0; wm density 540"; sleep 3
+  show --es theme dark; shot agenda-large 4
+  for state in nothing refused; do show --es theme dark --es agenda $state; shot agenda-large-$state 4; done
+  adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
+  # Where it may not read the calendar a touch asks, first in our words, then Android does; after a no the Home is as it was. The
+  # yes comes back from the shell, which Android tells to nobody: the time put back for the next picture has it read again.
+  chosen "$(agendas "$first" 0,0,4,2 2-battery:0,2,2,2 2,2,2,2)"; chosen "$drawn"
+  adb shell pm revoke $app android.permission.READ_CALENDAR; sleep 2
+  show --es theme light; sleep 3
+  ui tap "$refused"; shot agenda-question 2
+  ui tap Continua; sleep 3; shot agenda-question-android 2
+  adb shell input keyevent KEYCODE_BACK; sleep 2
+  shot agenda-question-no 2
+  adb shell pm grant $app android.permission.READ_CALENDAR
+  show --es theme light; shot agenda-question-yes 4
+  # Its place in the page of the widgets, and in the editor: events that nobody has.
+  for theme in light dark paper; do
+    show --es theme $theme --es screen gallery; sleep 3
+    # It is the last one: once its name is there, the end of the page is a little further down.
+    for try in $(seq 8); do ui has "Agenda" > /dev/null && break; swipe 540 1900 540 900 1500; sleep 1; done
+    swipe 540 1900 540 900 1500; sleep 1
+    shot agenda-gallery-$theme 2
+    adb shell input keyevent KEYCODE_HOME; sleep 1
+  done
+  show --es theme dark --es screen editor; sleep 3
+  reach "Agenda"; shot agenda-editor 2
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+  weigh "after the pictures of the events"
 }
 
 $group
@@ -830,12 +1319,17 @@ if [ -s $out/crash.txt ]; then
     sed -E 's/^[^ ]+ [^ ]+ +[0-9]+ +[0-9]+ [A-Z] [^:]*: //; s/^[[:space:]]+//' | awk 'NR > 1 { printf " | " } { printf "%s", $0 }')
   echo "::error title=$group::myGlass crashed: ${crashed//%/%25}. All of it is in crash.txt"
 fi
-# Not what AppsFilter says: 260 lines with the name of myGlass each time it starts, and the last 300 were those. Nor
-# what Android says of the APKs of other apps that it has done with, a line for each: a fifth of what was left.
-# Of AndroidRuntime only what went wrong: each command of adb writes five lines with that tag, a third of the 300.
-# HWUI is the tag of what draws for an app, and of what Skia says through it when it can't do something (not its I:
-# the frames that came late).
-adb logcat -d | grep -E "myGlass|myglass| E AndroidRuntime| F AndroidRuntime|RuntimeShader| D HWUI *:| W HWUI *:| E HWUI *:" | grep -vE "AppsFilter|ApkAssets:" | tail -300 > $out/log.txt
+# Who the log keeps, by the tag of what they write, as the checks of the release choose it (WHOLE and NAMING in
+# preview-release.py), for the same reasons: it goes on a public branch. All that myGlass writes, and the runtime of its
+# process, under the last 15 letters of its name; a crash; what draws for an app (HWUI: not its I, the frames that came
+# late). And of these, the lines that name myGlass: what becomes of its process, its activities and windows, the wallpaper
+# that it is and its widgets. Nobody else: uiautomator writes every node that it skips with its words, AppsFilter 260
+# lines each time myGlass starts, and of AndroidRuntime each command of adb five that are not a crash. Nor what Android 15
+# says under those 15 letters of the APK of every other app that myGlass has done with, the same words for each: near half
+# of the 300 (27 December 2026). What else ApkAssets says stays.
+whole=" myGlass *:| ${app: -15} *:| E AndroidRuntime *:| F AndroidRuntime *:| D HWUI *:| W HWUI *:| E HWUI *:|RuntimeShader"
+naming=" ActivityManager *:| ActivityThread *:| F DEBUG *:| ActivityTaskManager *:| WindowManager *:| WindowManagerShell *:| InputDispatcher *:| WallpaperManagerService *:| WallpaperService *:| AppWidgetServiceImpl *:| AppWidgetManager *:"
+adb logcat -d | grep -E "$whole|$naming" | grep -E "$whole|$app" | grep -v 'Deleting an ApkAssets object' | tail -300 > $out/log.txt
 adb shell dumpsys gfxinfo $app | head -40 > $out/gfx.txt
 adb shell pidof $app > $out/alive.txt || echo "myGlass is not running" > $out/alive.txt
 # The last thing that a group leaves: how long it took, and how many pictures there are.

@@ -36,7 +36,7 @@ quello che è vero adesso, non la storia, che sta in git. In questo file si scri
 | immagini, livelli, la pagina Misure | `memoria.md` | Niente immagine grande quanto lo schermo senza una ragione scritta: una schermata sbiadisce con `fades`, mai con `fadeIn` o un'`alpha`. Chi tiene un'immagine la segna con `held`, e la lascia |
 | lo sfondo e i colori del telefono, l'apertura di un'app | `telefono.md` | I colori si dicono ad Android quando l'utente lascia Aspetto, non a ogni prova |
 | Aspetto, le altre pagine, tasti e segni | `pagine.md` | Una pagina sta su un piano e non ha vetri. L'accento pieno è della sola cosa da fare. Un dito ha 48 dp |
-| le icone delle app | `icone.md` | Si disegnano una volta, lontano dal main thread |
+| le icone delle app, i pallini delle notifiche | `icone.md` | Si disegnano una volta, lontano dal main thread |
 | le cartelle | `cartelle.md` | Le regole stanno in tre punti puri: `HomeLayout`, `Landing`, `Unfold` |
 | siti, contatti e azioni sulla Home | `scorciatoie.md` | Solo `Pins` ne parla con Android. Nomi e id mai nel log |
 | griglia, dock, modifica, misura dei widget | `griglia.md` | Un'altra misura non perde niente, e quella di prima ridà la Home di prima |
@@ -47,6 +47,7 @@ quello che è vero adesso, non la storia, che sta in git. In questo file si scri
 | la ricerca | `ricerca.md` | Una lettera risponde nello stesso fotogramma; niente di quello che si vede si sposta sotto il dito |
 | luci, stanze e persone della casa | `ricerca-casa.md` e `docs/SOURCES.md` | Un'azione di casa la fa solo una mano sul suo tasto |
 | SMS e notifiche | `ricerca-messaggi.md` | Niente di quello che c'è scritto va nel log, su disco, in una copia |
+| gli impegni del calendario | `impegni.md` | Spenti non si legge niente, nemmeno all'avvio. Solo `READ_CALENDAR`, mai scritto. Di un impegno niente nel log, su disco, in una copia |
 | app da scaricare | `ricerca-scaricare.md` | L'elenco di F-Droid si rifà prima di ogni versione |
 | risultati del web | `ricerca-web.md` | Il web si chiede solo con un tocco |
 | `.github`, un controllo, una corsa | `prove.md` | Una corsa verde può avere controlli `not seen`: si legge `checks.txt` |
@@ -61,7 +62,7 @@ I difetti che si conoscono sono in `difetti.md`: prima di segnalarne uno si guar
 - `home/` griglia, gesti, dock, elenco delle app. `widget/` modello, disegno, editor. `system/` sfondo di Android.
 - `apps/` le app, le icone, le scorciatoie, lo spazio privato.
 - `guest/` i widget delle altre app (`Guest.kt` è Kotlin puro, con test: celle, limiti, cosa ridare ad Android).
-- `search/` la ricerca. `notices/` le notifiche delle altre app, per chi le vuole.
+- `search/` la ricerca. `notices/` le notifiche delle altre app, per chi le vuole. `events/` gli impegni del calendario. `playing/` quello che suona.
 - Le regole sono in file di Kotlin puro, con test, senza Android; chi parla con Android è un file a parte.
 
 Vale per tutti:

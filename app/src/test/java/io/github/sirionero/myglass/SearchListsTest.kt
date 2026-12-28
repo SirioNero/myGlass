@@ -22,10 +22,12 @@ import io.github.sirionero.myglass.search.meanings
 import io.github.sirionero.myglass.search.named
 import io.github.sirionero.myglass.search.numberIn
 import io.github.sirionero.myglass.search.offers
+import io.github.sirionero.myglass.search.patience
 import io.github.sirionero.myglass.search.people
 import io.github.sirionero.myglass.search.pieces
 import io.github.sirionero.myglass.search.readListed
 import io.github.sirionero.myglass.search.then
+import io.github.sirionero.myglass.search.underTitledWeb
 import io.github.sirionero.myglass.search.wordsOf
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
@@ -357,25 +359,41 @@ class SearchListsTest {
         assertEquals("Apps[a] Web[w] Files[f] Downloads[d]", then.said())
     }
 
-    @Test
+    @Test(timeout = 20_000)
     fun `the slow sources are shown together, and who is late goes under the rest`() = runBlocking {
         val shown = ArrayList<String>()
+        val late = late()
         gather(
             listOf(
                 { delay(30); section(Group.Downloads, "d") },
                 { section(Group.People, "p") },
-                { delay(400); section(Group.Files, "f") },
+                { late[0].await(); section(Group.Files, "f") },
                 { error("no permission any more") },
             ),
             listOf(section(Group.Web, "w")),
             patience = 150,
-        ) { shown += it.all.said() }
+        ) {
+            shown += it.all.said()
+            late.getOrNull(shown.size - 1)?.complete(Unit)
+        }
         assertEquals(listOf("People[p] Downloads[d] Web[w]", "People[p] Downloads[d] Web[w] Files[f]"), shown)
+    }
+
+    @Test(timeout = 20_000)
+    fun `a place that was just allowed has the time to come to its own, and the others do not wait as long`() = runBlocking {
+        // As long as the calendar took the first time, on an emulator: the day asked for was under all the rest.
+        val first: suspend () -> Section<String> = { delay(997); section(Group.Events, "e") }
+        suspend fun shown(patience: Long) = ArrayList<String>().also { all -> gather(listOf(first), listOf(section(Group.Web, "w")), patience) { all += it.all.said() } }
+        assertEquals(listOf("Events[e] Web[w]"), shown(patience(read = false, allowed = true)))
+        assertEquals(listOf("Web[w]", "Web[w] Events[e]"), shown(patience(read = false, allowed = false)))
+        assertTrue("with every list there a letter waits less than with one to read", patience(read = true, allowed = false) < patience(read = false, allowed = false))
     }
 
     private fun Piece<String>.said() = when (this) {
         is Piece.Rows -> "${section.group}${section.rows}"
         is Piece.Offers -> "offers$groups"
+        Piece.SendTo -> "send"
+        is Piece.Asked -> "asked $app"
     }
 
     /** Who waits for one of these answers only once what is before it is on the screen, however slow the machine is. */
@@ -436,6 +454,19 @@ class SearchListsTest {
         assertEquals("without any, there is no place for them", listOf("Web[w]"), pieces(emptyList(), Answers(listOf(section(Group.Web, "w"))), emptyList()).map { it.said() })
     }
 
+    @Test
+    fun `what is offered under the web that has its title is as far from it as a group`() {
+        val offered = listOf(Group.People)
+        val under = pieces(listOf(section(Group.Pages, "s")), Answers(listOf(section(Group.Web, "w"), section(Group.FromWeb, "f"))), offered)
+        assertEquals("Pages[s] Web[w] FromWeb[f] offers[People]", under.joinToString(" ") { it.said() })
+        assertEquals(true, under.underTitledWeb(3))
+        assertEquals("not the web itself", false, under.underTitledWeb(1))
+        // First on the pane the web says where it looks, without a title: there they stay near.
+        val first = pieces(emptyList(), Answers(listOf(section(Group.Web, "w"))), offered)
+        assertEquals(false, first.underTitledWeb(1))
+        assertEquals(false, pieces(listOf(section(Group.Pages, "s")), Answers(emptyList()), offered).underTitledWeb(1))
+    }
+
     @Test(timeout = 20_000)
     fun `of two that are late neither is lost`() = runBlocking {
         val shown = ArrayList<String>()
@@ -452,11 +483,15 @@ class SearchListsTest {
         val shown = ArrayList<String>()
         val never = CompletableDeferred<Unit>()
         val aside: List<suspend () -> Section<String>> = listOf({ never.await(); section(Group.House, "h") })
+        val late = late()
         val job = launch {
             gather(
-                listOf({ section(Group.Files, "f") }, { delay(60); section(Group.People, "p") }), listOf(section(Group.Web, "w")), patience = 10,
+                listOf({ section(Group.Files, "f") }, { late[0].await(); section(Group.People, "p") }), listOf(section(Group.Web, "w")), patience = 10,
                 aside = aside, all = { shown += "all" },
-            ) { shown += it.all.said() }
+            ) {
+                shown += it.all.said()
+                late.getOrNull(shown.size - 1)?.complete(Unit)
+            }
         }
         while ("all" !in shown) delay(5)
         assertEquals(listOf("Files[f] Web[w]", "Files[f] Web[w] People[p]", "all"), shown)
@@ -600,7 +635,7 @@ class SearchListsTest {
 
     @Test
     fun `files, people, the house and messages are looked for only when somebody wants them`() {
-        assertEquals(Group.entries - Group.Files - Group.People - Group.Music - Group.House - Group.Sms - Group.Notices, on(Choices()))
+        assertEquals(Group.entries - Group.Files - Group.People - Group.Music - Group.House - Group.Sms - Group.Notices - Group.Events, on(Choices()))
         assertTrue(Group.Files in Choices().with(Group.Files, true))
         assertFalse(Group.Web in Choices().with(Group.Web, false))
     }

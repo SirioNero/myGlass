@@ -3,6 +3,8 @@ package io.github.sirionero.myglass.search
 import android.content.pm.ShortcutInfo
 import androidx.compose.runtime.Immutable
 import io.github.sirionero.myglass.apps.AppEntry
+import io.github.sirionero.myglass.events.Said
+import java.time.LocalDate
 
 /** One row of the results. */
 @Immutable
@@ -57,6 +59,27 @@ sealed interface Found {
         override val id get() = "somebody ${thing.id}"
     }
 
+    /**
+     * A time of an event of the calendar, and when it is as it was [said] at the moment it was found, and whether it was still
+     * [coming] then, or going on. Under the title of the [day] that was typed its row does not say that day again. One found by its
+     * place alone says it in its row ([byPlace]). The first is a [card], the others are rows.
+     */
+    data class Event(
+        val event: io.github.sirionero.myglass.events.Event,
+        val said: Said,
+        val coming: Boolean,
+        val day: LocalDate?,
+        val byPlace: Boolean,
+        val card: Boolean,
+    ) : Found {
+        override val id get() = "event ${event.id} ${event.begin}"
+    }
+
+    /** What is said under a [day] that was typed and has no events. */
+    data class Free(val day: LocalDate) : Found {
+        override val id get() = "free"
+    }
+
     data class Text(val sms: SaidIn) : Found {
         override val id get() = "${sms.message.id}"
     }
@@ -102,6 +125,15 @@ sealed interface Found {
 }
 
 /**
+ * Whether its row says what a touch on it does: an action of an app, or one of myGlass, to look for what was typed somewhere,
+ * call it, copy what it makes, open the private space. Those words are never cut, also with the largest letters, where half of
+ * them said nothing («Cerca “monte bianco” sul …»): the row grows. Names are cut, of people, files and pages.
+ */
+internal val Found.saysWhatItDoes: Boolean
+    get() = this is Found.Action || this is Found.Sum || this is Found.Call || this is Found.Web || this is Found.InStore ||
+        this is Found.FromWeb || this == Found.Space
+
+/**
  * Whether "Go" on the keyboard may open it, and so mark it before. Not what plays, a song or a recording: who types a word and
  * goes on wants to see something, and not to be heard by everybody around. And of the things of a house it only opens those
  * that their app shows, and never does anything with them: that takes a finger on the button. With one of the others at the top
@@ -120,6 +152,8 @@ internal val Found.byGo: Boolean
         is Found.Somebody -> contact != null
         is Found.Text -> sms.said.byWho
         is Found.Notice -> found.byGo
-        is Found.Sum, is Found.App, is Found.Action, is Found.Chat, is Found.Page, is Found.Call, is Found.Human, is Found.Download, is Found.Web,
-        is Found.InStore, Found.Space -> true
+        // Under a day that has nothing there is nothing to open.
+        is Found.Free -> false
+        is Found.Sum, is Found.App, is Found.Action, is Found.Chat, is Found.Page, is Found.Call, is Found.Human, is Found.Event, is Found.Download,
+        is Found.Web, is Found.InStore, Found.Space -> true
     }

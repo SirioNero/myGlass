@@ -52,8 +52,8 @@ aggiorna ha già `ready`, e `begun` non fa niente: non lo vede mai. Nemmeno chi 
   telefono scuro, Chiaro · **Scuro** · Laguna. Per questo `begun` scrive `theme = "light"` se il telefono è in modalità chiara: oggi parte
   sempre Scuro, e la prima cosa che si legge è «Tema scuro, telefono in modalità chiara».
 - Ogni scheda è `HomeSketch` con la prima Home già fatta da `firstHome`: le app, l'ora, la batteria e il giorno di quel telefono, col
-  vetro di quel tema (`LocalTheme` di quel tema attorno, `stands` da `standing` come fa `ThemeCard`). Due cose cambiano dove il disegno
-  è largo almeno 160 dp (così anche coi caratteri al 200% e su uno schermo di 360): i nomi e «Cerca» sono scritti (`Type.Label` alla scala del disegno) e non tratti, e le icone si chiedono a 40 dp
+  vetro di quel tema (`LocalTheme` di quel tema attorno, `stands` da `standing` come fa `ThemeCard`). Due cose cambiano nel disegno
+  del benvenuto (a ogni misura, anche coi caratteri al 200% e su uno schermo di 360): i nomi e «Cerca» sono scritti (`Type.Label` alla scala del disegno) e non tratti, e le icone si chiedono a 40 dp
   (`PICTURE` è 30, per disegni più piccoli).
 - Memoria: tre sfondi da 660×1470, 3,9 MB l'uno, 11,6 in tutto, liberati con la pagina; uno schermo intero ne prende 10,4.
   Se `gfx.txt` sale troppo si leggono a metà misura per i due lati. Il vetro delle schede ha la luce ferma: sfogliando si sposta un
@@ -139,7 +139,7 @@ nome sotto, 16. TalkBack legge per «Raccolte»: «Le più usate e le nuove in a
 |---|---|---|
 | `be_home_detail` | Il tasto Home apre myGlass. | The Home button opens myGlass. |
 | `be_wallpaper_detail` | Scegli “Home e blocco schermo”. | Choose “Home and lock screen”. |
-| `wallpaper_lock` | C’è solo sul blocco schermo. | It is only on the lock screen. |
+| `wallpaper_lock` | Solo sul blocco schermo. | On the lock screen only. |
 | `colours_almost_stock` | In uso, quasi quelli di serie. | In use, almost the stock ones. |
 | `colours_arriving` | Arrivano quando blocchi lo schermo. | They come when you lock the screen. |
 | `colours_unsure` | Non arrivano? Sceglili in Sfondo e stile. | Not there? Try Wallpaper & style. |
@@ -328,7 +328,7 @@ un allarme, e qui direbbe solo «c'è posta»; dove il tema è rosso (Carta) lo 
 |---|---|
 | Icona, dock, elenco, icona con menu aperto | uguale. In «Modifica Home» resta: il meno è in alto a sinistra, l'arco in basso a destra |
 | Icona di vetro | il morso è anche nel vetro |
-| Cartella chiusa, anche nel dock | se ce l'ha una delle sue app; col numero la somma. Il morso è nella lastra |
+| Cartella chiusa, anche nel dock | se ce l'ha una delle sue app; sempre come pallino; la somma la dice TalkBack. Il morso è nella lastra |
 | Cartella grande, raccolta | sulla sua iconcina, sempre come pallino, almeno 6 dp; per le app dell'ultimo posto, sul posto |
 | Scorciatoia | in alto a destra; il suo distintivo è in basso a destra |
 | Righe della ricerca, disegni piccoli dei temi | mai |

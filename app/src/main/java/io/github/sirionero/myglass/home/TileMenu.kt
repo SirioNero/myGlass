@@ -7,23 +7,17 @@ import android.view.View
 import android.view.accessibility.AccessibilityManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -70,11 +64,13 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.AppIcon
+import io.github.sirionero.myglass.apps.DotPlace
 import io.github.sirionero.myglass.apps.IconShape
 import io.github.sirionero.myglass.apps.Shade
 import io.github.sirionero.myglass.apps.Shaped
@@ -85,18 +81,16 @@ import io.github.sirionero.myglass.glass.drawTileEdge
 import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.hexToArgb
+import io.github.sirionero.myglass.ui.Ask
 import io.github.sirionero.myglass.ui.Card
 import io.github.sirionero.myglass.ui.Glyph
-import io.github.sirionero.myglass.ui.GroupTitle
 import io.github.sirionero.myglass.ui.Hairline
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.LocalUnder
 import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.ui.OnHome
-import io.github.sirionero.myglass.ui.PillButton
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Theme
-import io.github.sirionero.myglass.ui.Type
 import io.github.sirionero.myglass.ui.Under
 import io.github.sirionero.myglass.ui.WordGlyph
 import io.github.sirionero.myglass.ui.besideWords
@@ -238,33 +232,17 @@ fun FilingMenu(menu: Menu, state: HomeState, hands: Hands, looks: Map<String, Fo
     MenuOf(menu, choices, state, hands, screen) { if (state.filing === menu) state.filing = null }
 }
 
-/** Before a folder leaves the Home with all that is in it: in the middle of the screen, and not across the dock. */
-@OptIn(ExperimentalLayoutApi::class)
+/** Before a folder leaves the Home with all that is in it. */
 @Composable
-fun LeavingFolder(look: FolderLook, leave: () -> Unit, close: () -> Unit) {
-    val theme = LocalTheme.current
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(theme.dimmed)
-            .pointerInput(Unit) { detectTapGestures { close() } }
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .padding(16.dp),
-    ) {
-        Card(Modifier.align(Alignment.Center).widthIn(max = 320.dp).pointerInput(Unit) { detectTapGestures { } }) {
-            GroupTitle(stringResource(R.string.folder_remove, look.name))
-            Say(stringResource(R.string.folder_remove_detail), Type.Small, theme.soft)
-            // With large letters one is under the other, and both are whole.
-            FlowRow(Modifier.align(Alignment.End), Arrangement.spacedBy(10.dp, Alignment.End), Arrangement.spacedBy(10.dp)) {
-                PillButton(stringResource(R.string.cancel), onClick = close)
-                PillButton(stringResource(R.string.remove), main = true) {
-                    close()
-                    leave()
-                }
-            }
-        }
-    }
+fun LeavingFolder(look: FolderLook, leave: () -> Unit, close: () -> Unit) = Ask(
+    stringResource(R.string.folder_remove, look.name),
+    stringResource(R.string.folder_remove_detail),
+    stringResource(R.string.cancel),
+    stringResource(R.string.remove),
+    close,
+) {
+    close()
+    leave()
 }
 
 /** What there is to know of an app, and to do with it. Of a shortcut, the app it comes from: that one is not uninstalled from here. */
@@ -300,21 +278,21 @@ fun MenuOf(
     choices,
     screen,
     hands.takeIf { carries },
-    Around(floor, hands.columns(menu), menu.picture.takeIf { menu.tile?.isWidget == true }, cornersOf(menu, state)),
+    Around(floor, hands.columns(menu), menu.picture.takeIf { menu.tile?.isWidget == true }, cornersOf(menu, state), large = menu.tile?.large == true),
     menu.growth,
     lifted(menu, hands),
     stir = { state.stirs++ },
     close = close,
 )
 
-/** What gets darker behind a menu or a question. More where it is dark there already, under a light theme too: on a dark photo a little of it is not seen. */
-private val Theme.dimmed: Color get() = Color.Black.copy(alpha = if (look.dark || !wallpaperIsLight) 0.34f else 0.20f)
-
 /**
- * What a menu of the Home keeps to: the [floor] that it doesn't lie across, the [columns] on whose lines it has its sides, and
- * the place of a [widget] that it is of, where the slab has a hole, but for the [corners] of its pane.
+ * What a menu of the Home keeps to: the [floor] that it doesn't lie across, the [columns] that say how wide it is, and the
+ * place of a [widget] that it is of, where the slab has a hole, but for the [corners] of its pane. That, and a [large] folder,
+ * are [paned]: the menu has their sides, where it can.
  */
-private class Around(val floor: Float?, val columns: Columns, val widget: Rect?, val corners: List<Path> = emptyList())
+private class Around(val floor: Float?, val columns: Columns, val widget: Rect?, val corners: List<Path> = emptyList(), val large: Boolean = false) {
+    val paned: Boolean get() = widget != null || large
+}
 
 /**
  * Where the slab covers the corners of the hole of a widget that is on a pane: the shadow of that, there in the square of the
@@ -334,14 +312,15 @@ private fun cornersOf(menu: Menu, state: HomeState): List<Path> {
     }
     val corner = LocalTheme.current.own.look.glass.corner
     val radius = with(LocalDensity.current) { if (tile == null || picture == null) 0f else tile.roundIn(picture.width.toDp().value, picture.height.toDp().value).toPx() }
-    return remember(paned, picture, radius, corner) {
-        if (!paned || picture == null) emptyList() else holeCorners(picture, radius, corner).map { points ->
-            Path().apply {
-                moveTo(points[0], points[1])
-                for (i in 2 until points.size step 2) lineTo(points[i], points[i + 1])
-                close()
-            }
-        }
+    return remember(paned, picture, radius, corner) { if (!paned || picture == null) emptyList() else cornerPaths(picture, radius, corner) }
+}
+
+/** What the slab covers at the corners of a [hole] cut to this [radius] and [corner] ([holeCorners]), as shapes to draw. */
+private fun cornerPaths(hole: Rect, radius: Float, corner: Float): List<Path> = holeCorners(hole, radius, corner).map { points ->
+    Path().apply {
+        moveTo(points[0], points[1])
+        for (i in 2 until points.size step 2) lineTo(points[i], points[i + 1])
+        close()
     }
 }
 
@@ -350,7 +329,7 @@ private fun cornersOf(menu: Menu, state: HomeState): List<Path> {
  * the [backdrop], which is on the graphics card already for the panes), with the [veil] of the Home on it if it has one, and
  * over that what gets darker, [dimmed]. Rectangles, made paler as they are drawn: no picture of its own, and no blur.
  */
-private class Frost(private val backdrop: Backdrop?, val veil: Color?, val dimmed: Color) {
+internal class Frost(private val backdrop: Backdrop?, val veil: Color?, val dimmed: Color) {
     private var shader: Shader? = null
     private var brush: ShaderBrush? = null
 
@@ -369,11 +348,11 @@ private class Frost(private val backdrop: Backdrop?, val veil: Color?, val dimme
         }
 }
 
-/** The slab under a menu on a Home of this [theme]: the same veil, as much of it as there. */
+/** The slab under a menu on a Home of this [theme]: the same veil, as much of it as there. Also behind a collection that is open. */
 @Composable
-private fun frostOf(theme: Theme) = Frost(LocalBackdrop.current, theme.veils?.let { Color(it.tint).copy(alpha = it.cover) }, theme.dimmed)
+internal fun frostOf(theme: Theme) = Frost(LocalBackdrop.current, theme.veils?.let { Color(it.tint).copy(alpha = it.cover) }, theme.dimmed)
 
-private fun DrawScope.drawFrost(frost: Frost, at: Offset, size: Size) {
+internal fun DrawScope.drawFrost(frost: Frost, at: Offset, size: Size) {
     if (size.width <= 0f || size.height <= 0f) return
     frost.wallpaper?.let { drawRect(it, at, size) }
     frost.veil?.let { drawRect(it, at, size) }
@@ -404,7 +383,8 @@ private const val ASKED_OF = 0.45f
  * a hole. So whatever the widget shows stays as it was, a minute that passes too, and says whose the menu is; and what it
  * has of nothing shows the same slab as around it, as if it had a pane of it.
  *
- * Where the names of the apps are dark the edge of one with nothing under it is not much to see: there it has its thread too.
+ * The edge of one with nothing under it is not much to see, on a light photo as on a dark one: there it has its thread too, in
+ * the ink of the names of the apps, and so the menu is seen to be of what is there.
  */
 @Composable
 internal fun UnderMenu(state: HomeState) {
@@ -427,7 +407,7 @@ internal fun UnderMenu(state: HomeState) {
         Modifier.fillMaxSize().shade(menu.growth) {
             drawFrost(frost, picture.topLeft, picture.size)
             // All of it inside the hole: what is out of that is under the other slab, and the sides would have half of it.
-            if (bare && theme.wallpaperIsLight) drawTileEdge(line, picture.topLeft, picture.size, round, theme.look.glass.corner, THREAD.toPx(), ASKED_OF)
+            if (bare) drawTileEdge(line, picture.topLeft, picture.size, round, theme.look.glass.corner, THREAD.toPx(), ASKED_OF)
         },
     )
 }
@@ -489,16 +469,18 @@ private fun lifted(menu: Menu, hands: Hands): Lift? {
         }
         val face = faceOf(tile, with(density) { DpSize((grid.cellW * tile.w).toDp(), (grid.cellH * tile.h).toDp()) }, icon, named)
         val flat = from == Origin.Dock
-        return Lift(picture, if (held) asMuch(Motion.ICON_GIVES, face.width / icon) else 1f, shape.onGlass, cut) { FolderIcon(apps, face, icon, tile.large, flat = flat) }
+        return Lift(picture, if (held) asMuch(Motion.ICON_GIVES, face.width / icon) else 1f, shape.onGlass, cut) { FolderIcon(apps, face, icon, tile.large, flat = flat, dots = true) }
     }
     val app = menu.app ?: return null
-    // An app of the private space is on its glass, at the end of the list, flat and with no badge: the glass says whose it is.
-    // It was held there if the list said where its field ends: the apps found, and those opened more, stay under it, and say
-    // nothing. There an app of the space has its badge.
-    val spaced = app.secret && tile == null && menu.field > 0f
+    // An app of the private space is on its glass, at the end of the list, flat and with no badge: the glass says whose it is,
+    // and says that it was held there (Menu.bare). In the list from A to Z and among the apps found it has its badge, as an app
+    // of the work has, and its copy has it too.
+    val spaced = menu.bare
     // On the glass of a collection it is flat too, in every theme, as it is there.
     val flat = from == Origin.Dock || from is Origin.In || spaced || menu.glass
-    return Lift(picture, if (held) Motion.ICON_GIVES else 1f, shape, cut) { AppIcon(app, icon, badge = !spaced, flat = flat) }
+    // With its dot as it was where it was held: in an open collection as large as on the Home.
+    val dot = if (tile != null || from is Origin.In) DotPlace.Home else if (menu.glass) DotPlace.SmallOnHome else DotPlace.List
+    return Lift(picture, if (held) Motion.ICON_GIVES else 1f, shape, cut) { AppIcon(app, icon, badge = !spaced, flat = flat, dot = dot) }
 }
 
 /**
@@ -574,16 +556,23 @@ private const val LIFT_SHADE = 0.35f
 
 /**
  * A menu that is of nothing on the Home, and from which nothing is carried away. The menu of something as wide as the screen
- * can begin so far [from] the side where one begins to read.
+ * can begin so far [from] the side where one begins to read, where that does, and is no wider than that. What it is of, the
+ * [anchor], is seen through the slab where it has corners so [round]: a row that its list has lit while there is its menu, as
+ * it is there, and no copy of it.
  */
 @Composable
-fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, from: Int? = null, close: () -> Unit) =
-    MenuCard(anchor, choices, screen, null, null, remember(anchor) { Growth() }, null, from = from, close = close)
+fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, from: Int? = null, round: Dp? = null, close: () -> Unit) {
+    val radius = round?.let { with(LocalDensity.current) { it.toPx() } }
+    // An arc of a circle at each corner, as a rounded rectangle has.
+    val corners = remember(anchor, radius) { if (radius == null) emptyList() else cornerPaths(anchor, radius, 2f) }
+    MenuCard(anchor, choices, screen, null, null, remember(anchor) { Growth() }, null, from = from, hole = anchor.takeIf { radius != null }, corners = corners, close = close)
+}
 
 /**
  * The menu grows out of what was held, on the side where there is room for it ([beside]), and stays on that side. One that is
- * longer than the screen scrolls. The rest of the screen goes behind a slab, and what it is of is [lifted] over that: [around]
- * says what there is, on the Home. With the [hands] of it, the actions in it can be carried there.
+ * longer than the screen scrolls. The rest of the screen goes behind a slab, and what it is of is [lifted] over that, or seen
+ * in a [hole] of it, but for its [corners]: [around] says what there is, on the Home. With the [hands] of it, the actions in it
+ * can be carried there.
  *
  * A touch out of it, or Back, sends it away: the copy goes back to its size, and only then the menu is over, and [close]d. A
  * row closes it at once, for what it does. Back [stir]s what it is on.
@@ -598,6 +587,8 @@ private fun MenuCard(
     growth: Growth,
     lifted: Lift?,
     from: Int? = null,
+    hole: Rect? = around?.widget,
+    corners: List<Path> = around?.corners.orEmpty(),
     stir: () -> Unit = {},
     close: () -> Unit,
 ) {
@@ -618,9 +609,21 @@ private fun MenuCard(
     val gap = with(density) { 10.dp.toPx() }
     val apart = with(density) { MENU_APART.dp.toPx() }
     val rtl = LocalConfiguration.current.layoutDirection == View.LAYOUT_DIRECTION_RTL
-    // Wider for larger letters, as far as there are columns, or screen.
-    val sides = around?.columns?.span(anchor.center.x, with(density) { (MENU_WIDE * fontScale).dp.toPx() }, rtl) ?: run {
-        val wide = with(density) { (WIDE * fontScale).coerceAtMost(WIDEST).toPx() }.coerceAtMost(screen.width - gap * 2.8f)
+    // What is seen of it by now: the copy that is lifted, once that is as large as it gets, and not its name, which is under the
+    // slab. A widget is seen as it is, in the hole that the slab has for it.
+    val held = around?.widget ?: lifted?.picture?.scaled(Motion.HELD) ?: anchor
+    // Wider for larger letters, as far as there are columns, or screen; and on the sides of what it is of, or around its middle.
+    val sides = around?.columns?.sides(
+        held.left..held.right,
+        with(density) { (MENU_WIDE * fontScale).dp.toPx() },
+        pane = around.paned,
+        with(density) { PAGE_SIDE.dp.toPx() }.let { it..screen.width - it },
+        with(density) { LITTLE.dp.toPx() },
+        rtl,
+    ) ?: run {
+        // Begun [from] a side, no wider than what it is of, which is as far from the other one: where it would be wider, both its
+        // sides are those of that.
+        val wide = with(density) { (WIDE * fontScale).coerceAtMost(WIDEST).toPx() }.coerceAtMost(screen.width - (from?.let { it * 2f } ?: (gap * 2.8f)))
         val left = when {
             from == null -> (anchor.center.x - wide / 2).coerceIn(gap * 1.4f, (screen.width - wide - gap * 1.4f).coerceAtLeast(gap * 1.4f))
             rtl -> screen.width - wide - from
@@ -630,14 +633,11 @@ private fun MenuCard(
     }
     val x = sides.start.roundToInt()
     val width = sides.endInclusive.roundToInt() - x
-    // Beside what is seen of it by now: the copy that is lifted, once that is as large as it gets, and not its name, which is
-    // under the slab. A widget is seen as it is.
-    val near = (lifted?.picture?.scaled(Motion.HELD) ?: anchor).inflate(with(density) { (SEEN_APART - MENU_APART).dp.toPx() })
+    // Beside that.
+    val near = held.inflate(with(density) { (SEEN_APART - MENU_APART).dp.toPx() })
     val side = remember(anchor) { Side() }
     val beside = besideWords()
     val frost = frostOf(theme)
-    val hole = around?.widget
-    val corners = around?.corners.orEmpty()
     Box(
         Modifier
             .fillMaxSize()
@@ -706,9 +706,6 @@ private fun MenuCard(
 
 /** How long, in milliseconds, a menu waits to know how many actions its app has. A phone says it in a few. */
 private const val ASKED = 200L
-
-/** How much there is to be seen between a menu and what it is of, in dp, over it as under it: as much for an icon as for a widget. */
-private const val SEEN_APART = 12f
 
 /** On which side of what it is of a menu came, once it has been laid out. */
 private class Side(var below: Boolean? = null)

@@ -12,6 +12,7 @@ import io.github.sirionero.myglass.apps.iconLooks
 import io.github.sirionero.myglass.apps.iconPlates
 import io.github.sirionero.myglass.glass.Picture
 import io.github.sirionero.myglass.guest.Guests
+import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.Undo
 import io.github.sirionero.myglass.home.spareMinis
 import io.github.sirionero.myglass.home.spareShelves
@@ -19,9 +20,12 @@ import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.widget.Renewed
 import io.github.sirionero.myglass.widget.WidgetSpec
+import io.github.sirionero.myglass.widget.inOrder
+import io.github.sirionero.myglass.widget.keptOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -40,19 +44,22 @@ class MyGlass : Application() {
     lateinit var undo: Undo
         private set
 
+    /** The Home, each time that it changes: for who keeps something for a widget there, and has nothing to write. */
+    val home: Flow<HomeLayout> get() = store.settings.map { it.home }.distinctUntilChanged()
+
     /** The themes in assets/themes: light first, then in the order of their files. */
     val builtIn: List<GlassTheme> by lazy {
         json("themes").map { GlassJson.decodeFromString<GlassTheme>(it) }.sortedBy { ORDER.indexOf(it.id).let { at -> if (at < 0) 99 else at } }
     }
 
-    /** The ready-made widgets in assets/widgets, in the order of their file names. */
+    /** The ready-made widgets in assets/widgets, in the order of the numbers that their files begin with. */
     val widgets: List<WidgetSpec> by lazy { json("widgets").map { GlassJson.decodeFromString<WidgetSpec>(it) } }
 
-    /** The ready-made widgets that are no longer as they were published: each as it was, in assets/widgets/before, and as its file is now. */
+    /** The ready-made widgets that are no longer as they were published: each as it was, in every age kept in assets/widgets/before, and as its file is now. */
     val renewed: List<Renewed> by lazy {
         fun read(path: String) = GlassJson.decodeFromString<WidgetSpec>(assets.open(path).bufferedReader().use { it.readText() })
         assets.list("widgets/before").orEmpty().filter { it.endsWith(".json") }.sorted().mapNotNull { name ->
-            runCatching { Renewed(read("widgets/before/$name"), read("widgets/$name")) }.getOrNull()
+            runCatching { Renewed(read("widgets/before/$name"), read("widgets/${keptOf(name)}")) }.getOrNull()
         }
     }
 
@@ -94,7 +101,7 @@ class MyGlass : Application() {
 
     fun themes(settings: Settings): List<GlassTheme> = builtIn + settings.imported.filter { one -> builtIn.none { it.id == one.id } }
 
-    private fun json(folder: String): List<String> = assets.list(folder).orEmpty().filter { it.endsWith(".json") }.sorted()
+    private fun json(folder: String): List<String> = inOrder(assets.list(folder).orEmpty().filter { it.endsWith(".json") })
         .map { name -> assets.open("$folder/$name").bufferedReader().use { it.readText() } }
 
     /** The theme's wallpaper, or the user's picture in its place, and how it lies. Nothing is read yet but the names. */
