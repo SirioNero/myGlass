@@ -91,7 +91,7 @@ Stanze e persone vogliono Plancia 0.1.46 o successiva.
 
 - **Nove temi**: Chiaro, Scuro, Monokai, Ambra, Duna, Laguna, Carta, Alba e Velluto. Trasparenza, sfocatura, rilievo,
   colore in evidenza e forma delle icone si cambiano, e ogni scelta la vedi mentre la fai. Dietro puoi mettere una tua foto.
-- **Il vetro dove serve**: una lastra sottile che sfuma quello che ha sotto e prende la luce quando giri il telefono.
+- **Il vetro dove serve**: una lastra sottile che sfoca quello che ha sotto e prende la luce quando giri il telefono.
   Arriva da sola dietro ai widget che lo sfondo non lascerebbe leggere; tieni premuto un widget per metterla o toglierla.
 - **Widget**: undici già pronti, tra cui *Agenda* e *In riproduzione*, un editor per farne di tuoi, e accanto i widget
   delle tue app. Tienine premuto uno e tocca *Ridimensiona*: quello che ha intorno gli fa posto.
