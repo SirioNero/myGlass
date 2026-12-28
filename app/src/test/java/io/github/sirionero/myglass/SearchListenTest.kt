@@ -130,12 +130,11 @@ class SearchListenTest {
     }
 
     @Test
-    fun `an app that was waking and said nothing in time, or no song, is asked once more by itself, and no other`() {
-        assertTrue(askAgain(Heard.Late, woke = true))
-        assertTrue(askAgain(Heard.Songs(emptyList()), woke = true))
-        assertFalse(askAgain(Heard.Late, woke = false))
-        assertFalse(askAgain(Heard.Songs(emptyList()), woke = false))
-        assertFalse(askAgain(Heard.Songs(listOf(Track("1", "song", null, null))), woke = true))
-        assertFalse(askAgain(Heard.Refused, woke = true))
+    fun `an app that did not answer in time is asked once more by itself, and no other`() {
+        assertTrue(askAgain(Heard.Late))
+        assertFalse(askAgain(Heard.Songs(emptyList())))
+        assertFalse(askAgain(Heard.Songs(listOf(Track("1", "song", null, null)))))
+        assertFalse(askAgain(Heard.Refused))
+        assertFalse(askAgain(Heard.Asking))
     }
 }

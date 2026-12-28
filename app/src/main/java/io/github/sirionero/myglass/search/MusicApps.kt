@@ -186,8 +186,8 @@ internal class MusicApps(
 
     /**
      * Asks [app] for what was [typed], for one touch on its row: nothing goes to it before. What it says goes under its row, and
-     * with other words it goes. One that opens on its own results is never asked. One that was waking is asked once more by itself
-     * ([askAgain]), and meanwhile its row still says that it is asked.
+     * with other words it goes. One that opens on its own results is never asked. One that did not answer in time is asked once
+     * more by itself ([askAgain]), and meanwhile its row still says that it is asked.
      */
     fun ask(app: PlayerApp, typed: String) {
         if (!isOn(app) || !app.browses) return
@@ -198,13 +198,13 @@ internal class MusicApps(
     }
 
     private fun seek(app: PlayerApp, words: String, asked: Long, again: Boolean) {
-        links.seek(app, words) { heard, woke ->
+        links.seek(app, words) { heard ->
             // Let go, by who doesn't wait for it any more: what it was for is gone already.
             if (heard == null) return@seek
             val more = synchronized(answering) {
                 // Nor is anything read of an answer that has no place any more: the words are others, or the app was turned off.
                 if (!said.value.awaits(app.app, asked)) return@seek
-                if (again && askAgain(heard, woke)) return@synchronized true
+                if (again && askAgain(heard)) return@synchronized true
                 said.update { it.answered(app.app, asked, heard) }
                 refusing.update { it.after(app.app, heard) }
                 if (heard is Heard.Songs) covers.read(app.app, heard.songs.mapNotNull { it.cover })

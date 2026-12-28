@@ -72,11 +72,11 @@ internal sealed interface Heard {
 }
 
 /**
- * Whether an app that was asked is asked once more, by itself, while its row still says that it is asked: only one that was waking
- * ([woke]: it took long to let myGlass in, or never did, as Xonos while it connects again to its server), and then said what an
- * app that is not ready yet says: nothing in time, or no song at all. Once: a second answer is the answer.
+ * Whether an app that was asked is asked once more, by itself, while its row still says that it is asked: one that has not answered
+ * in time, which may have been waking. As Xonos, while it connects again to its server: it keeps the question, and has the answer
+ * ready for the second. Once: the second answer is the answer.
  */
-internal fun askAgain(heard: Heard, woke: Boolean): Boolean = woke && (heard == Heard.Late || heard is Heard.Songs && heard.songs.isEmpty())
+internal fun askAgain(heard: Heard): Boolean = heard == Heard.Late
 
 /**
  * The music apps that would not let themselves be searched, by their packages, once [app] has [heard] what it said: one that said
