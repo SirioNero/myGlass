@@ -44,14 +44,18 @@
     (`WidgetView`), per i tocchi (`Hands.part`, l'editor) e per `inset` in `.github/preview-release.py`.
   - Gli angoli sono quelli del file (`radius`); ma uno che lascia quelli di ogni lastra (30, quello che una base ha quando
     non dice niente) ne ha al più un quarto della sua larghezza, della sola larghezza (`Base.roundIn` in `widget/Stand.kt`,
-    pura, con test in `SizeFrameTest`). Largo una cella ha 20, come la Torcia accanto, che lo dice nel suo file, e come un
-    widget di un'altra app (`guestRound`): con 30 il giorno dell'Agenda sembrava una botte. Una striscia, e ogni widget largo
-    due celle o più, ha 30, e la copertina di «In riproduzione» resta parallela alla sua lastra. Una curva scelta nell'editor,
+    pura, con test in `SizeFrameTest`): quella delle sue celle meno 7 dp per lato, che cambia con le colonne e con lo schermo.
+    Con la griglia di serie (4 colonne e 6 righe) su uno schermo di 411 dp, come quello della Preview, largo una cella ha 20,
+    come la Torcia accanto, che lo dice nel suo file, e come un widget di un'altra app (`guestRound`): con 30 il giorno
+    dell'Agenda sembrava una botte; da due celle in su ha 30. Con più colonne ha meno, con 3 di più: in una cella 15 con 5
+    colonne, 12 con 6 e 27,8 con 3, e in due celle con 6 ancora 27,8. La Torcia resta a 20: con 5 o 6 colonne è più tonda dei
+    vicini di una cella, con 3 meno. La copertina di «In riproduzione» sta in un angolo solo in una parte larga almeno 120 dp,
+    se no in mezzo (`Form.Cover`): lì la lastra ha 30, e lei le resta parallela. Una curva scelta nell'editor,
     anche 60, resta. Lo leggono tutti quelli che seguono il bordo: la lastra (`round` di `WidgetView`), il filo e l'arco della
     Home in modifica, la cornice delle misure e il buco nel menu (`Tile.roundIn`), il disegno della Home (Aspetto e
     benvenuto), la pagina Widget e l'editor, ognuno con le celle che il widget ha: mai a ogni fotogramma. Nella Preview i
     punti della cornice e gli archi si cercano con la stessa regola (`along` in `.github/preview-release.py`). Nell'editor il
-    cursore degli angoli a 30 esatti è come non averlo toccato: un widget di una cella lì si disegna con 20.
+    cursore degli angoli a 30 esatti è come non averlo toccato: un widget di una cella lì si disegna come sulla Home (20 con 4 colonne).
   - L'accento di un widget della Home è quello del tema, o quello che la Home ha di suo: preso dalla sua foto, se così è
     scelto (`Theme.litBy`, `sfondo-e-velo.md`), o quello di una Home girata (`turnedAccent`). Quello della foto, dove la Home
     non ha un velo, anche sulla lastra del vetro del tema, che lì è il vetro della Home (`lit`): non su un fondo di un colore suo.
