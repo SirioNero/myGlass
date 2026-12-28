@@ -9339,6 +9339,8 @@ PLAN_DETAIL = "Come “dentista martedì alle 15”: Friend si apre già riempit
 # The words of what is typed, none of which is to be anywhere but in the calendar: in the log all of them, in the files the names,
 # which no code of myGlass has by chance.
 PLAN_KEPT = {"Brambilla", "Ottorino"}
+# Where the card says it opens: of what repeats, that the repetition is to be looked at there, as some calendar apps open it once.
+PLAN_OPENS, PLAN_REPEATS = "Si apre in Friend, già riempito", "Si apre in Friend: guarda lì che si ripeta"
 PLAN_WORDS = PLAN_KEPT | {"dentista", "riunione", "compleanno", "ferie", "palestra", "cena"}
 # What Android opens the page of a new event for, as myGlass asks it (EventInsert.kt), and that of the friend.
 NEW_EVENT, NEW_EVENTS = "vnd.android.cursor.dir/event", f"{FRIENDLY}/.NewEvents"
@@ -9459,7 +9461,7 @@ def plan_card():
         raise Wrong(f"after Go, what was typed or its card is not there any more. On the screen: {words()}")
     picture("plan-card-found")
     said, box = plan_said()
-    wanted = f"{PLAN}: {title}, domani, {plan_day(begin)}, alle 15:00. Si apre in Friend, già riempito"
+    wanted = f"{PLAN}: {title}, domani, {plan_day(begin)}, alle 15:00. {PLAN_OPENS}"
     if said != wanted:
         raise Wrong(f"to who has the screen read the card says {said!r}, and not {wanted!r}")
     # The row of the web says the words short, where they are as long as these.
@@ -9472,11 +9474,13 @@ def plan_card():
 def plan_taps():
     """A touch on the card opens the page of a new event of the calendar, the friend, filled in with what was written and with nothing
     else: of one hour, of two, all day, of more days, every Tuesday. The end is always there, an hour after the begin where it is not
-    written. Back from there, nothing opens it again by itself."""
+    written. The card of what repeats says to look at the repetition there. Back from there, nothing opens it again by itself."""
     told = []
     for kind, (typed, title, begin, end, all_day, rule) in plan_written().items():
         before = plan_written()
-        plan_tapped(typed, FRIENDLY)
+        card = plan_tapped(typed, FRIENDLY)
+        if not card.endswith(PLAN_REPEATS if rule else PLAN_OPENS):
+            raise Wrong(f"the card of {typed} does not end with {PLAN_REPEATS if rule else PLAN_OPENS!r}: it says {card!r}")
         on_screen(lambda: (new_event_given() or [None])[0] == title, 15)
         picture(f"plan-taps-{kind}")
         given = new_event_given()
