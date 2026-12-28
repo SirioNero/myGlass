@@ -26,11 +26,12 @@ LANGUAGES = "en", "it"
 # letter, after two or three, and all of it, in milliseconds. It begins with all of the first one, which a page that shows only one
 # picture has whole, and ends with its first letters.
 SEARCHES, EMPTY, FIRST, THEN, WHOLE = 6, 400, 300, 300, 2200
-# What is cut out of the screen for it: all its width, from 22 dp over the field to under what is found with the keyboard there.
-SEARCH_BOX = 0, 110, 1080, 1340
+# What is cut out of the screen for it: all its width, from 22 dp over the field to under the two files that cal finds (the keyboard
+# of the emulator is not on the screen), and over the apps to download that come under the board of the kitchen.
+SEARCH_BOX = 0, 110, 1080, 1410
 # The board of the room from the same height, down to so far under its last tiles; who is out, from the title of the contacts to the
 # end of her row, with so much over and under it.
-UNDER_TILES, AROUND_ROW = 16, 14
+UNDER_TILES, AROUND_ROW = 16, 18
 # The other seven themes, four and three, each as large as this, with so much between them.
 THEMES = "monokai", "amber", "dune", "lagoon", "paper", "sunrise", "velvet"
 SMALL, BETWEEN = (300, 667), 16
@@ -44,22 +45,22 @@ ROUND, ROUND_CUT, THREAD, GREY = 97, 28, 2, (128, 128, 128, 90)
 MOST = {"search": 700, "search-still": 90, "house": 90, "people": 40, "home-light": 90, "home-dark": 90, "themes": 200}
 
 # The whole screens are at 09:41 with the status bar of System UI's demo mode. This is how it is written there: where, and how much
-# of it is in each part.
+# of it is in each part (the mean of the nine themes in the two languages).
 CLOCK = 79, 54, 169, 82
 WRITTEN = """
-.-+#+-..-+#+-........+#...-++.
-.#-.-#.-#-.+#.......+##..+++#.
--#...#--#..-#-.#-..+++#....+#.
--#...#-.#+-+#-....-#.+#....+#.
--#...#-.-+++#....-#++##+...+#.
-.#+.+#...--#+..-..---+#-...+#.
-.-+#+-...++-...+-....-+....-+.
+.+#+#-..+++#-.......-#-..-+#-.
+.#...#.-#...#..-....##-..-.+-.
+-#...#.-#...#..+...#.+-....+-.
+-#...#..#+-+#.....#-.+-....+-.
+.#...#....--#....+#++##-...+-.
+.#-.-#....-#...-.....+-....+-.
+..-+-....--....+.....-.....-..
 """
 
 
 def right_time(screen):
-    """Whether it is 09:41 there, in light on dark or in dark on light. The thousand pictures this was tried on are alike by
-    0.98 or more; one with the clock cut in half, as there have been, by 0.81; other times by 0.91 at the most."""
+    """Whether it is 09:41 there, in light on dark or in dark on light, in the status bar of Android 17. The 39 pictures of 0.8.0
+    this was tried on are alike by 0.97 or more; 09:44 by 0.82, 09:14 by 0.69, the clock 14 pixels aside by 0.10."""
     written = WRITTEN.split()
     there = screen.convert("L").crop(CLOCK).resize((len(written[0]), len(written)), Image.Resampling.BOX)
     try:
