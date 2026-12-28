@@ -495,6 +495,24 @@
     myGlass (27 dicembre 2026). Lì la linea del calendario deve stare a destra del testo, dentro la riga, e la freccia della
     scheda a sinistra: se è a destra il controllo è `FAIL`; se Android non dà la lingua, `not seen`. Le foto coi caratteri al
     200% si fanno lo stesso.
+  - `plan`, un impegno nuovo scritto nella ricerca (`ricerca-scrivere.md`), con l'amica sola app che apre la pagina di un impegno
+    nuovo: la sua (`.NewEvents`, spenta finché un controllo non la accende con `pm enable`) dice sullo schermo tutto quello che le
+    arriva, e quella del calendario dell'emulatore è spenta. L'orologio è quello di Roma, a un'ora da UTC: in UTC un giorno
+    dell'orologio è un giorno di UTC, e i giorni di un impegno di tutto il giorno potrebbero essere sbagliati senza che si veda.
+    Quello che si scrive non ha accenti, che `input text` non sa scrivere: Written legge «martedi» come «martedì». `plan-card`
+    («dentista Brambilla domani alle 15»: la scheda «Nuovo impegno» sotto quello che il telefono trova e sopra il web, letta in
+    una frase, «Nuovo impegno: Dentista Brambilla, domani, martedì 29 dicembre, alle 15:00. Si apre in Friend, già riempito»; Vai
+    sulla tastiera non apre niente, abbassa la tastiera e lascia la scheda e le parole), `plan-taps` (un tocco sulla scheda apre
+    l'amica con titolo, inizio, fine, tutto il giorno, ripetizione, il tipo e i nomi di tutto quello che le arriva, e nient'altro:
+    un'ora, due ore, tutto il giorno, più giorni, ogni martedì; di uno di tutto il giorno l'inizio e la fine stanno nel loro giorno
+    sia in UTC sia sull'orologio, e a nessuna mezzanotte; tornati indietro, niente la riapre da sé), `plan-nothing` («venerdi 17»,
+    «Formula 1» e «meteo domani» non hanno la scheda), `plan-off` («Nuovi impegni» nella pagina della ricerca dice che Friend si
+    apre già riempito; spento non c'è la scheda, riacceso sì; con la pagina dell'amica spenta nessuna app apre un impegno nuovo, e
+    non c'è né la scheda né la riga), `plan-quiet` (di quello che si è scritto niente nel log di myGlass, e nei suoi file nessuno
+    dei due nomi, che nessun codice ha).
+  - `plan-seen`: `plan-themes` (foto della scheda di un'ora con la tastiera, e senza di un'ora, tutto il giorno, più giorni e ogni
+    martedì, sotto Chiaro, Chiaro sopra una foto scura, Scuro, e lì coi caratteri al 200%; l'app che la apre è il calendario
+    dell'emulatore).
   - `agenda`, il widget degli impegni (`widget.md`) su un telefono nuovo, dove nessuno ha permesso il calendario. La shell scrive
     nel calendario degli impegni (`agenda_ready`, con `an_event` di `events`) una colazione cominciata da venti minuti, un pranzo
     domani e un compleanno di tutto il giorno dopo. `agenda-asked` (dalla pagina Widget arriva sulla Home e myGlass chiede subito;

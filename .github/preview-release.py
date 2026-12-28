@@ -9261,6 +9261,266 @@ def events_themes():
     return turned
 
 
+# A new event written in the search (ricerca-scrivere.md): under what the phone finds and over the web a card says what it
+# understood, and a touch opens the page of a new event of the calendar app, filled in; the person saves it there. In plan the
+# friend is that calendar, the only one, and says on its screen all that it was given (FriendActivity.kt); in plan-seen it is the
+# calendar of the emulators, and in apps-calendars the real ones. Nothing that is typed has an accent, which `input text` can't
+# type: Written reads «martedi» as «martedì».
+PLAN, PLAN_ROW, PLAN_GROUP = "Nuovo impegno", "Nuovi impegni", "Plan"
+PLAN_DETAIL = "Come “dentista martedì alle 15”: Friend si apre già riempito, solo se tocchi la riga"
+# The words of what is typed, none of which is to be anywhere but in the calendar: in the log all of them, in the files the names,
+# which no code of myGlass has by chance.
+PLAN_KEPT = {"Brambilla", "Ottorino"}
+PLAN_WORDS = PLAN_KEPT | {"dentista", "riunione", "compleanno", "ferie", "palestra", "cena"}
+# What Android opens the page of a new event for, as myGlass asks it (EventInsert.kt), and that of the friend.
+NEW_EVENT, NEW_EVENTS = "vnd.android.cursor.dir/event", f"{FRIENDLY}/.NewEvents"
+MONTHS = "gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"
+# The clocks that the calendars are tried with: an hour east of UTC, as that of the pictures of the debug, and five hours west.
+ROME, WEST = "Europe/Rome", "America/New_York"
+
+
+def plan_written():
+    """What is typed for each kind of new event, on the day of the emulator, and what the calendar is to be given for it: {kind: (typed,
+    title, begin, end, all day, rule)}, in milliseconds. One all day is given a moment of its first day and one of its last, which are
+    those days both in UTC and on the clock, and no midnight (given, in Plan.kt): here, with the clock as it is now."""
+    now, midnight, zone = emulator_day()
+    hour, day, ms = 3600, 86400, 1000
+    today = (now + zone) // day
+    # A day as the number of those since 1970, as myGlass gives it; and an hour of a day from today.
+    midday = lambda days: (days * day + 12 * hour - int(zone / 2)) * ms
+    at = lambda days, hours: (midnight + days * day + hours * hour) * ms
+    first, last = (time.gmtime((today + n) * day) for n in (10, 13))
+    days = (f"{first.tm_mday}-{last.tm_mday} {MONTHS[last.tm_mon - 1]}" if first.tm_mon == last.tm_mon
+            else f"{first.tm_mday} {MONTHS[first.tm_mon - 1]} - {last.tm_mday} {MONTHS[last.tm_mon - 1]}")
+    # The next Tuesday at six: today, if it is one and that is still to come.
+    tuesday = (1 - time.gmtime(now + zone).tm_wday) % 7 or (7 if (now + zone) % day >= 18 * hour else 0)
+    return {
+        "hour": ("dentista Brambilla domani alle 15", "Dentista Brambilla", at(1, 15), at(1, 16), False, None),
+        "hours": ("riunione domani dalle 9 alle 11", "Riunione", at(1, 9), at(1, 11), False, None),
+        "day": ("compleanno di Ottorino domani", "Compleanno di Ottorino", midday(today + 1), midday(today + 1), True, None),
+        "days": (f"ferie {days}", "Ferie", midday(today + 10), midday(today + 13), True, None),
+        "weekly": ("palestra ogni martedi alle 18", "Palestra", at(tuesday, 18), at(tuesday, 19), False, "FREQ=WEEKLY;BYDAY=TU"),
+    }
+
+
+def plan_day(moment):
+    """The day of the emulator that this moment, in milliseconds, is in, as a card read aloud says it: «martedì 29 dicembre»."""
+    when = time.gmtime(moment // 1000 + emulator_day()[2])
+    return f"{WEEKDAYS[when.tm_wday]} {when.tm_mday} {MONTHS[when.tm_mon - 1]}"
+
+
+def plan_said():
+    """The card of a new event, as who has the screen read hears it, all in one: what it says, and where it is. None if there is none."""
+    return next(((said, box) for names, box in screen() for said in names if said.startswith(f"{PLAN}: ") and len(box) == 4), None)
+
+
+def new_event_given():
+    """What the friend says that its page of a new event was given: (title, begin, end, all day, rule, type, the names of all that it
+    was given). None while it says nothing of one."""
+    for names, _ in screen():
+        for name in names:
+            given = re.fullmatch(r"A new event: (.*) from (-?\d+) to (-?\d+), all day (true|false), (\S+); (\S*); (.*)", name, re.S)
+            if given:
+                title, begin, end, all_day, rule, kind, keys = given.groups()
+                return title, int(begin), int(end), all_day == "true", None if rule == "once" else rule, kind, keys
+    return None
+
+
+def plan_tapped(typed, opens):
+    """These words typed in the search, where they are not there with their card already, and a touch on the card, until the app
+    [opens] is in front. What the card says to who has the screen read."""
+    if not (plan_said() and find(typed)):
+        look_for(typed, PLAN, within=30)
+    if not on_screen(plan_said, 20):
+        raise Wrong(f"{typed} has no card of a new event. On the screen: {words()}")
+    card, box = plan_said()
+    for _ in range(2):
+        touch("swipe", *centre(box) * 2, 60)
+        if until(lambda: front() == opens, 20):
+            return card
+    raise Wrong(f"a touch on the card of {typed} did not open {opens}. In front: {front()}. On the screen: {words()}")
+
+
+def plan_days_wrong(given, begin, end):
+    """What is wrong with the begin and the end that the calendar was [given] for one all day, by the moments of its first day and of
+    its last that were expected: each is to be on its day both in UTC and on the clock of the emulator, and at no midnight."""
+    zone, wrong = emulator_day()[2], []
+    for what, got, wanted in (("begin", given[0], begin), ("end", given[1], end)):
+        for clock, shift in (("UTC", 0), ("the clock", zone)):
+            at = got // 1000 + shift
+            if at // 86400 != wanted // 1000 // 86400 or at % 86400 == 0:
+                wrong.append(f"its {what}, {got}, is {'at midnight' if at % 86400 == 0 else 'on another day'} in {clock}")
+    return "; ".join(wrong)
+
+
+def friend_new_events():
+    """The friend is the only app that opens the page of a new event, and says on its screen all that it was given: its page is turned
+    on, that of the calendar of the emulators off. The clock is that of Rome, an hour from UTC: in UTC a day of the clock is a day of
+    UTC, and the days of one all day could be given wrong without it being seen."""
+    put_app(FRIEND, "the friend")
+    adb("shell", "pm", "enable", NEW_EVENTS)
+    adb("shell", "pm", "disable-user", "--user", "0", CALENDAR[1])
+    adb("shell", "cmd", "alarm", "set-timezone", ROME)
+    who = who_opens("-a", "android.intent.action.INSERT", "-t", NEW_EVENT, "-d", EVENTS)
+    if who != FRIENDLY:
+        raise Unseen(f"the page of a new event is opened by {who}, and not by the friend")
+
+
+def plan_card():
+    """Typed with a day and an hour, a new event has its card, under what the phone finds and over the web; who has the screen read
+    hears it all in one: its title, its day, its hour, and who opens it, the friend. Go on the keyboard doesn't open it: the keyboard
+    goes, and the card and what was typed stay."""
+    typed, title, begin, *_ = plan_written()["hour"]
+    adb("shell", "am", "force-stop", FRIENDLY)
+    look_for(typed, PLAN, within=30, read=False)
+    on_screen(plan_said, 20)
+    picture("plan-card-typed")
+    touch("keyevent", "KEYCODE_ENTER")
+    time.sleep(5)
+    opened = adb("shell", "pidof", FRIENDLY).strip()
+    if front() != APP or opened:
+        raise Wrong(f"Go on the keyboard, with a new event first, opened something. In front: {front()}. The process of the friend: {opened or 'none'}")
+    if not until(lambda: not writing(), 10):
+        raise Wrong("Go on the keyboard, with a new event first, left the keyboard there")
+    if not wait(typed, within=10) or not on_screen(plan_said, 15):
+        raise Wrong(f"after Go, what was typed or its card is not there any more. On the screen: {words()}")
+    picture("plan-card-found")
+    said, box = plan_said()
+    wanted = f"{PLAN}: {title}, domani, {plan_day(begin)}, alle 15:00. Si apre in Friend, già riempito"
+    if said != wanted:
+        raise Wrong(f"to who has the screen read the card says {said!r}, and not {wanted!r}")
+    web = find(on_web(typed))
+    if not web or web[1] < box[3] - 4:
+        raise Wrong(f"the card, at {box}, is not over the row of the web, at {web}. On the screen: {words()}")
+    return f"{said!r}, {height_dp(box):.0f} dp high, over the row of the web; Go opened nothing"
+
+
+def plan_taps():
+    """A touch on the card opens the page of a new event of the calendar, the friend, filled in with what was written and with nothing
+    else: of one hour, of two, all day, of more days, every Tuesday. The end is always there, an hour after the begin where it is not
+    written. Back from there, nothing opens it again by itself."""
+    told = []
+    for kind, (typed, title, begin, end, all_day, rule) in plan_written().items():
+        before = plan_written()
+        plan_tapped(typed, FRIENDLY)
+        on_screen(lambda: (new_event_given() or [None])[0] == title, 15)
+        picture(f"plan-taps-{kind}")
+        given = new_event_given()
+        if plan_written() != before:
+            raise Unseen(f"the clock went to another day, or past six on a Tuesday, while {typed} was typed")
+        keys = "allDay beginTime endTime " + ("rrule title" if rule else "title")
+        if not given or (given[0], given[3], given[4], given[5], given[6]) != (title, all_day, rule, NEW_EVENT, keys):
+            raise Wrong(f"for {typed} the calendar was to be given {title!r}, all day {all_day}, {rule or 'once'}, {NEW_EVENT} and {keys};"
+                        f" it was given {given}. On the screen: {words()}")
+        wrong = plan_days_wrong(given[1:3], begin, end) if all_day else ""
+        if wrong or (not all_day and given[1:3] != (begin, end)):
+            raise Wrong(f"for {typed} the calendar was to be given from {begin} to {end}, and it was given from {given[1]} to {given[2]}: {wrong or 'other moments'}")
+        told.append(f"{kind} from {given[1]} to {given[2]}")
+        if kind == "hour":
+            touch("keyevent", "KEYCODE_BACK")
+            if not until(lambda: front() == APP, 10) or until(lambda: front() == FRIENDLY, 6):
+                raise Wrong(f"back from the calendar, it came in front again by itself, or myGlass did not: in front there is {front()}")
+    return "the calendar was given " + ", ".join(told)
+
+
+def plan_nothing():
+    """What is no new event has no card: a day with a number that is no hour, the name of a race with its number, and the weather of a
+    day, which is looked for. The row of the web is there for them, as always."""
+    for typed in ("venerdi 17", "Formula 1", "meteo domani"):
+        look_for(typed, on_web(typed), within=30)
+        if plan_said() or find(PLAN):
+            raise Wrong(f"{typed} has the card of a new event: {plan_said()}. On the screen: {words()}")
+    return "none of them has a card, and each has the row of the web"
+
+
+def plan_off():
+    """Nuovi impegni on the page of the search says who opens them, the friend; turned off, what is typed has no card, and turned on
+    again it has. Where no app opens a new event there is neither the card nor that row on the page."""
+    typed = "cena Ottorino domani"
+    home()
+    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    where_to_look()
+    bring(PLAN_ROW)
+    if not find(PLAN_DETAIL):
+        raise Wrong(f"under {PLAN_ROW} the page does not say {PLAN_DETAIL!r}. On the screen: {words()}")
+    picture("plan-off-page")
+    turned(PLAN_ROW, PLAN_GROUP, False)
+    back_to_search()
+    found_for(typed, on_web(typed), within=30)
+    if plan_said() or find(PLAN):
+        raise Wrong(f"with {PLAN_ROW} off, {typed} has the card of a new event. On the screen: {words()}")
+    where_to_look()
+    turned(PLAN_ROW, PLAN_GROUP, True)
+    back_to_search()
+    found_for(typed, PLAN, within=30)
+    adb("shell", "pm", "disable", NEW_EVENTS)
+    try:
+        look_for(typed, on_web(typed), within=30)
+        if plan_said() or find(PLAN):
+            raise Wrong(f"with no app that opens a new event, {typed} has its card. On the screen: {words()}")
+        where_to_look()
+        bring("Sul web")
+        picture("plan-off-no-app")
+        if find(PLAN_ROW) or find(PLAN_DETAIL):
+            raise Wrong(f"with no app that opens a new event, the page of the search has {PLAN_ROW}. On the screen: {words()}")
+        back_to_search()
+    finally:
+        adb("shell", "pm", "enable", NEW_EVENTS)
+    return f"{PLAN_ROW} says «{PLAN_DETAIL}»; off, no card, and on again the card; with no app, neither of them"
+
+
+def plan_quiet():
+    """Nothing of what was typed for a new event is in what myGlass wrote in the log, nor in its files: it went to the calendar, with a
+    touch, and nowhere else."""
+    said, files = nothing_told(PLAN_WORDS), kept_by(APP)
+    if f"data/user/0/{APP}/files/search.json" not in files:
+        raise Unseen(f"of the files of myGlass only these were read: {sorted(files)[:20]}")
+    ways = [word.lower().encode(way) for word in PLAN_KEPT for way in ("utf-8", "utf-16-le")]
+    kept = [name for name, inside in files.items() if any(word in inside.lower() for word in ways)]
+    if kept:
+        raise Wrong(f"there is something of what was typed in {kept}")
+    return f"{said}; nor any of its {len(files)} files"
+
+
+# Where the pictures of the card of a new event are taken: Chiaro, Chiaro over a dark photo, Scuro, and over that photo with letters
+# twice as large.
+PLAN_LOOKS = (("light", "light", None, 1.0), ("light-on-a-dark-photo", "light", "night.png", 1.0), ("dark", "dark", None, 1.0),
+              ("letters-200", "light", "night.png", 2.0))
+
+
+def plan_themes():
+    """Pictures, to be looked at: the card of a new event of an hour with the keyboard, and without it the card of each kind, an hour,
+    all day, more days, every Tuesday, under each look. It opens in the calendar of the emulators. What the cards say to who has the
+    screen read goes beside them."""
+    put_photos()
+    first, larger, said = settings(), "settings put system font_scale {}", {}
+    try:
+        for name, id, behind, letters in PLAN_LOOKS:
+            if letters > 1:
+                adb("shell", larger.format(letters))
+                time.sleep(3)
+            start_with({**first, "theme": id, "photo": behind})
+            for kind in ("hour", "day", "days", "weekly"):
+                typed = plan_written()[kind][0]
+                look_for(typed, PLAN, within=30, read=False)
+                field = find(typed)
+                if kind == "hour":
+                    on_screen(plan_said, 20)
+                    picture(f"plan-themes-{name}-typed")
+                if field:
+                    begin_to_scroll(field)
+                if not on_screen(plan_said, 20):
+                    raise Wrong(f"under {name}, {typed} has no card of a new event. On the screen: {words()}")
+                picture(f"plan-themes-{name}-{kind}")
+                said[kind] = plan_said()[0]
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        home()
+    return "; ".join(said.values())
+
+
 # The widget of the events, «Agenda» (impegni.md, widget.md). On a new phone nobody has let myGlass read the calendar: its question
 # comes when the widget is put on the Home. Its events are made up, in the calendar of the events (a_calendar), at hours of the
 # emulator's own day: a breakfast that is going on, a lunch tomorrow, a birthday all day the day after; and while a check looks,
@@ -16763,6 +17023,7 @@ AN_AGENDA = "the calendar has some events, and the search is allowed to look the
 MY_EVENTS = "the calendar has a breakfast going on, a lunch tomorrow and a birthday after it", agenda_ready
 AGENDA_ON = "myGlass may read the calendar, and the widget of the events is at the top of the first page", agenda_on
 A_CALENDAR = "the friend is installed, to be the calendar of the phone while that of the emulators is turned off", lambda: put_app(FRIEND, "the friend")
+NEW_EVENTS_FRIEND = "the friend is installed, as the only app that opens a new event, and the clock is that of Rome", friend_new_events
 A_BROWSER = "a real browser is downloaded, put on the phone, and opened on a page that this machine gives it", a_browser
 A_SPACE = "a private space is made from the shell, with the clock of the emulator in it, and started", a_space
 COLLECTED = "the list of the apps is in collections, with the four apps opened more in the first", collected
@@ -17045,6 +17306,17 @@ STEPS = [
     ("events-more-quiet", "nor is anything of the events there after thousands of them, a long one, and the calendar taken back", events_quiet),
     group("events-seen", OPENED, A_MAP, AN_AGENDA),
     ("events-themes", "pictures of the card and the rows of the events, light, dark, on white panels, in Monokai and over a dark photo, there laid out from the right and with letters twice as large too", events_themes),
+    # A new event written in the search, which a touch opens in the calendar filled in: the friend is that calendar, and says what it
+    # was given.
+    group("plan", OPENED, NEW_EVENTS_FRIEND),
+    ("plan-card", "what is typed with a day and an hour has the card of a new event, under what the phone finds and over the web, which says it all to who has the screen read; Go on the keyboard opens nothing, and leaves it", plan_card),
+    ("plan-taps", "a touch on the card opens the page of a new event of the calendar, filled in with title, begin, end, all day and how it repeats, and nothing else: of one hour, of two, all day, of more days, every Tuesday", plan_taps),
+    ("plan-nothing", "venerdi 17, Formula 1 and meteo domani have no card", plan_nothing),
+    ("plan-off", "Nuovi impegni turned off on the page of the search leaves no card, and on again it is back; where no app opens a new event there is neither the card nor that row", plan_off),
+    # The last one: it is about all that was typed before it.
+    ("plan-quiet", "nothing of what was typed for a new event is in what myGlass wrote in the log, nor in its files", plan_quiet),
+    group("plan-seen", OPENED),
+    ("plan-themes", "pictures of the card of a new event, with the keyboard and without, of one hour, all day, more days and every Tuesday: light, light over a dark photo, dark, and there with letters twice as large", plan_themes),
     # The widget of the events: asked for when it is put on the Home, as a new phone does; then with the calendar allowed.
     group("agenda", OPENED, MY_EVENTS, A_CALENDAR),
     ("agenda-asked", "the widget of the events asks at once whether it may read the calendar; with Non ora it says what is missing, nothing is read, and a touch asks again", agenda_asked),
