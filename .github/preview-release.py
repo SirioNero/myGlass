@@ -12837,33 +12837,34 @@ def jot_scrolled():
         raise Wrong(f"one touch on the row was to write one line, and the friend was asked for {asked_house()[-4:]}")
     touch("swipe", *centre(more) * 2, 60)
     time.sleep(3)
+
+    def pull(start, by, takes):
+        """A finger that takes the list up, or down with [by] under zero. On a busy emulator, which draws a frame a second, one that
+        moves is for the app one held down until the next frame, and opens the menu of the app under it (28 December 2026): Back
+        sends that away."""
+        touch("swipe", 540, start, 540, start - by, takes)
+        time.sleep(1)
+        if find("Apri nel browser"):
+            back()
+            time.sleep(1)
     # Down the twenty apps, slowly, until the row is out of sight, and further on: out of what the list draws.
     there, out = lambda: find(written) or find(undo_of(JOT_FAR)) or find(jot_row(JOT_FAR)), False
     for _ in range(12):
-        touch("swipe", 540, 1900, 540, 700, 1500)
-        time.sleep(1)
+        pull(1900, 1200, 1500)
         if not there() and still_missing(there, "with a finger down the twenty apps to download"):
             out = True
             break
     if not out:
         raise Unseen(f"a finger went down the twenty apps to download, shown with Mostra altri, and the row of the note is still in sight. On the screen: {words()}")
     for _ in range(3):
-        touch("swipe", 540, 1900, 540, 700, 1500)
-        time.sleep(1)
+        pull(1900, 1200, 1500)
     # Up to it again, whichever it says when it comes, and then a little further, for all of it: by short ways, as a finger that goes
-    # on down once the list is at its top takes the search away, and none too slow: on a busy emulator a finger that hardly moves is
-    # one held down, which opens the menu of the app under it (28 December 2026). Back sends that away.
-    def up(by, takes):
-        touch("swipe", 540, 900, 540, 900 + by, takes)
-        time.sleep(1)
-        if find("Apri nel browser"):
-            back()
-            time.sleep(1)
+    # on down once the list is at its top takes the search away.
     for _ in range(30):
         if find(written) or find(jot_row(JOT_FAR)):
             break
-        up(300, 700)
-    up(100, 250)
+        pull(900, -300, 700)
+    pull(900, -100, 250)
     time.sleep(1)
     if not wait(written, undo_of(JOT_FAR), within=10) or find(jot_row(JOT_FAR)):
         raise Wrong(f"the row went out of sight and came back, and does not say that its line is written, with Annulla. On the screen: {words()}")
