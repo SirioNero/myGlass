@@ -11123,9 +11123,10 @@ def jot_first():
     back()
     if notes_asked() != (0, 0) or notes_chosen() is not None:
         raise Wrong(f"nobody chose where notes go, and the house was asked for a line, or something is chosen: {asked_house()[-4:]}, {notes_chosen()}")
-    # As at the start of the group, for jot-choose.
+    # As at the start of the group, for jot-choose: with myGlass begun anew, and not where Android would give it back after its
+    # process ended, with the page scrolled down to the notes, from where "Cosa trova" is not in sight.
     notes_is("house-notes")
-    allow_house(FRIENDLY, friend_key())
+    restart()
     return "nowhere lit, with the chip that opens the friend and one sentence"
 
 
@@ -11219,9 +11220,10 @@ def jot_scrolled():
     look_for(JOT_FAR, jot_row(JOT_FAR))
 
     def over():
-        """The boxes of Mostra altri over the row."""
-        row = find(jot_row(JOT_FAR))
-        return row and [box for names, box in screen() if len(box) == 4 and "Mostra altri" in names and box[3] <= row[1]]
+        """Mostra altri of the apps to download, the first one under their title, when that is over the row: the web may have its own."""
+        row, downloads = find(jot_row(JOT_FAR)), find("Da scaricare")
+        under = [box for names, box in screen() if len(box) == 4 and "Mostra altri" in names and row and downloads and downloads[3] <= box[1] and box[3] <= row[1]]
+        return min(under, key=lambda box: box[1], default=None)
     if not on_screen(over, 15):
         raise Unseen(f"the apps to download did not come over the row of the note, with Mostra altri. On the screen: {words()}")
     more = over()
@@ -11231,7 +11233,7 @@ def jot_scrolled():
     go(on(jot_row(JOT_FAR)), written, undo_of(JOT_FAR), fault=Wrong, within=20)
     if notes_asked() != (before[0] + 1, before[1]):
         raise Wrong(f"one touch on the row was to write one line, and the friend was asked for {asked_house()[-4:]}")
-    touch("swipe", *centre(max(more, key=lambda box: box[1])) * 2, 60)
+    touch("swipe", *centre(more) * 2, 60)
     gone = lambda: not find(written) and not find(undo_of(JOT_FAR)) and not find(jot_row(JOT_FAR))
     if not on_screen(gone, 15):
         raise Unseen(f"Mostra altri was touched, and the row of the note is still in sight. On the screen: {words()}")
@@ -11248,7 +11250,7 @@ def jot_scrolled():
     picture("jot-scrolled-back")
     if notes_asked() != (before[0] + 1, before[1]):
         raise Wrong(f"the row came back in sight, and the friend was asked for {asked_house()[-4:]}")
-    return f"{len(more)} Mostra altri over the row; written, out of sight, and back with Annulla"
+    return "written, pushed out of sight by Mostra altri of the apps to download, and back with Annulla"
 
 
 def jot_fails():
