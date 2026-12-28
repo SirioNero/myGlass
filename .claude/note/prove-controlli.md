@@ -342,7 +342,17 @@
     l'impostora non sono né proposte né chiamate, nemmeno con la concessione scritta a mano, e lo dice il loro log; `adb
     shell content call` alla porta dell'amica è rifiutato), `house-real` (la Plancia pubblicata: finché non ha la porta la
     pagina dice «Casa: aggiorna Plancia»; quando l'avrà, non deve far entrare né la myGlass di un emulatore né `adb`, e la
-    pagina lo dice), `house-strangers-quiet` (come `house-quiet`, dopo tutto questo).
+    pagina lo dice; prima scrive che la scheda «Ho trovato myCar» per Plancia c'è già stata, `asked_anew`, perché una Plancia
+    con la porta la porterebbe sulla Home), `house-strangers-quiet` (come `house-quiet`, dopo tutto questo).
+  - `family`, la scheda «Ho trovato myCar» (`search/FamilyCard.kt`), con l'amica come myCar (`A_CAR`, `prove.md`). Comincia
+    nella vita del processo del benvenuto, e ogni vita nuova comincia con `asked_anew`, che scrive a mano per chi la scheda
+    c'è già stata (`no_backup/asked.json`): `family-welcome` (20 s di Home ferma e nessuna scheda, e niente scritto),
+    `family-once` (in una vita nuova viene da sola entro 30 s, `family-card`; «Non ora» la manda via, myCar è scritta e non le
+    è detto di sì; nella vita dopo non torna in 20 s; in cima alla pagina Ricerca c'è la riga di myCar, `family-page`, che
+    la riapre sopra la pagina, e Indietro la manda via), `family-search` (myCar installata con la ricerca aperta: in 20 s
+    niente sopra la ricerca; chiusa la ricerca viene, e Indietro la manda via), `family-yes` (il sì: myCar tiene `ready`
+    nelle sue preferenze, che si leggono da root, la scheda se ne va, `family-yes-gone`; nella vita dopo né la scheda né la
+    riga della pagina).
   - `house-seen`: `house-themes` (foto: le luci appena scritte, con la tastiera su e il tasto già in vista, poi le altre cose e
     «Conferma», la plancia della cucina e la riga di Ginevra, sotto Chiaro, Scuro e Carta). E in `house-seen-more`, perché
     tutto in un gruppo passava i 12 minuti (771 s con Android 15, il 27 dicembre 2026), `house-themes-photo`: lo stesso sotto

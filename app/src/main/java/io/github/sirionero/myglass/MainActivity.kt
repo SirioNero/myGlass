@@ -65,6 +65,8 @@ import io.github.sirionero.myglass.home.on
 import io.github.sirionero.myglass.home.scenery
 import io.github.sirionero.myglass.playing.Players
 import io.github.sirionero.myglass.playing.invented
+import io.github.sirionero.myglass.search.Family
+import io.github.sirionero.myglass.search.KinCard
 import io.github.sirionero.myglass.theme.FROM_PHOTO
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.coverOf
@@ -184,6 +186,11 @@ class MainActivity : ComponentActivity() {
         myGlass.apps.refresh()
     }
 
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        home.touched = SystemClock.uptimeMillis()
+    }
+
     override fun onStop() {
         super.onStop()
         away = true
@@ -226,6 +233,12 @@ class MainActivity : ComponentActivity() {
             "nothing" -> Agendas.of(this).invents(Agenda.Known(emptyList(), System.currentTimeMillis(), ZoneId.systemDefault(), DateFormat.is24HourFormat(this)))
             "refused" -> Agendas.of(this).invents(Agenda.Refused)
             "none" -> Agendas.of(this).invents(Agenda.NoCalendar(System.currentTimeMillis(), ZoneId.systemDefault()))
+        }
+        // The card that finds the apps of the family, about some invented here: in the debug myCar is never trusted, and the
+        // emulators have neither Plancia nor Xonos. Stopped at a millisecond of its way, for a picture; and with its yes said.
+        intent.getStringExtra("found")?.let { named ->
+            KinCard.frozen = intent.getLongExtra("found_at", -1L).takeIf { it >= 0L }
+            Family.of(this).invents(named.split(','), done = intent.hasExtra("found_done"))
         }
         when (intent.getStringExtra("screen")) {
             "welcome" -> {

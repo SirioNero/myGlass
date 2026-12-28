@@ -19,7 +19,7 @@ import kotlinx.coroutines.withContext
 import java.security.MessageDigest
 
 /** By this Android finds the apps that have things for the search, and by this one of them shows one of its things: docs/SOURCES.md. */
-private const val SOURCE = "io.github.sirionero.myglass.SOURCE"
+internal const val SOURCE = "io.github.sirionero.myglass.SOURCE"
 private const val OPEN = "io.github.sirionero.myglass.source.OPEN"
 
 /** The name of an app is written among other words, and none needs more of it. */
@@ -60,6 +60,9 @@ internal class Keeper(
 
     /** What Android calls that app. */
     val label: String get() = seen.value?.app?.label.orEmpty()
+
+    /** Which app it is, by who signs it; null for none. */
+    val signed: Signed? get() = seen.value?.app?.signed
 
     init {
         screen.launch {

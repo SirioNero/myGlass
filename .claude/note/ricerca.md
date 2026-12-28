@@ -10,6 +10,15 @@
   calendario, «Scrivi “…” in», che lo scrive nell'elenco scelto, attraverso l'app della casa, o lo passa all'app di note
   scelta, o «Mostra risultati dal web», che lo manda a Wikipedia.
 
+- «Ho trovato myCar» (`search/FamilyCard.kt`, regole pure in `search/Kin.kt` con `KinTest`): myCar, Plancia e Xonos, se
+  ci sono, firmati come devono e aperti dall'elenco delle app, possono rispondere nella ricerca; una volta per app una scheda
+  sopra la Home li offre, e il sì accende per ciascuno quello che accende il suo interruttore della pagina, e nient'altro:
+  per myCar lo dice alla sua porta (`search/KinDoor.kt`: azione `io.github.sirionero.myglass.MEDIA`, solo `hello` e
+  `allow`, da un thread suo, con un client instabile; il patto è di myCar). `hello` sveglia myCar dove dorme (1,5 s e 95 MB
+  nell'emulatore): dalla Home si bussa solo finché la scheda può venire per lei, dalla pagina Ricerca e dopo un sì sempre
+  (`Family.look`). I servizi che myCar elenca si accendono nella
+  ricerca con le risposte, che sono della squadra della musica. Gli accessi restano in myCar: myGlass non riceve cookie,
+  token, password, nomi di account.
 - Ci si arriva in due modi, e sono due schermate (`home/Library.kt`). Toccando "Cerca", o tirando giù la Home, è in
   focus (`Sheet.focus`): il campo col cursore e la tastiera, "Più usate" (quelle che ci sono, al più una riga), e
   dietro lo sfondo sfocato e scurito (`Veil`). Quanto lo dice `darkBehind` (`glass/Cover.kt`, pura, con test): 8% di nero

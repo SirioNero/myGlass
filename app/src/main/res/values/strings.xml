@@ -852,4 +852,20 @@
     <string name="binks_no_wallet_bitcoin">No wallet app found. The address is copied.</string>
     <string name="binks_no_wallet_lightning">No wallet app found. The offer is copied.</string>
     <string name="wallpaper_description">The theme’s wallpaper. Its colours become the phone’s.</string>
+    <!-- The card that finds the apps of the family (search/FamilyCard.kt), and its row at the top of the page of the search. -->
+    <string name="found_title">Found %1$s</string>
+    <string name="found_and">and</string>
+    <string name="found_car">Search finds songs and films in the services you use in %1$s.</string>
+    <string name="found_house">Lights, rooms and people at home, in search.</string>
+    <string name="found_music">%1$s’s songs, in search.</string>
+    <string name="found_car_short">Songs and films from your services</string>
+    <string name="found_house_short">Lights, rooms and people at home</string>
+    <string name="found_music_short">Its songs, right here</string>
+    <string name="found_private_one">Sign-ins stay in %1$s: myGlass asks, %1$s answers.</string>
+    <string name="found_private_more">Sign-ins stay in their apps: myGlass asks, they answer.</string>
+    <string name="found_add">Add to search</string>
+    <string name="found_done">Done</string>
+    <string name="found_answers_one">It can answer in search</string>
+    <string name="found_answers_more">They can answer in search</string>
+    <string name="found_update">%1$s is here, but needs an update to answer in search</string>
 </resources>
