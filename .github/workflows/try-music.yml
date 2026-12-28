@@ -19,13 +19,13 @@ name: Try music
 #   of the family that has its own signature: here only, never in Xonos.
 # - the server: `fast` (the songs only), `others6` (a service more that answers each search after 6 s, with two songs of its
 #   own for each word), `slow6` (the same with none).
-# What is tried is TRY. A push runs it when this file changes, and not for the scripts alone: so to try another myGlass that
-# goes out, a push of the line SIGNED_RUN is all it takes. About 35 minutes, and the queue for the machines. A run publishes
+# What is tried is TRY. A push runs it when this file or its scripts change: so to try another myGlass that goes out, a push of
+# the line SIGNED_RUN is all it takes. About 35 minutes, and the queue for the machines. A run publishes
 # the folders of its jobs, each with its run.txt, and leaves those of the others as they were.
 on:
   push:
     branches: ["ci/try-music", "ci/try-music-*"]
-    paths: [".github/workflows/try-music.yml"]
+    paths: [".github/workflows/try-music.yml", ".github/try_music.py", ".github/music_server.py"]
 
 permissions: {}
 
