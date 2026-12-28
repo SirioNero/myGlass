@@ -101,10 +101,10 @@ interruttori restano 52 × 31 dp. Disegnata così: nessuna parola sola, niente t
 ## 4. Le prove (`.github/preview-release.py`)
 
 «Cosa trova», «Tieni la ricerca», «Ultime ricerche» restano ancore. Chi tocca o legge un interruttore apre prima il suo gruppo,
-toccando il titolo, solo se è chiuso (elenco al §1; quelli con una riga `Stuck` sono già aperti). Nuove foto: la pagina chiusa e con un gruppo aperto, al 100% e al 200%, in Chiaro su foto
-scura e in Scuro, senza parole sole; la scheda `family` in Chiaro su foto scura e `events-beyond` in quel tema; la scheda con tre
-app al 200% con «Aggiungi alla ricerca» e «Non ora» in vista senza scorrere; la riga inglese «Answers through myCar; on, you can
-also play at once».
+toccando il titolo, solo se è chiuso (elenco al §1; quelli con una riga `Stuck` sono già aperti). Nuove foto: la pagina chiusa e
+con un gruppo aperto, al 100% e al 200%, in Chiaro su foto scura e in Scuro, senza parole sole; la scheda `family` in Chiaro su
+foto scura e `events-beyond` in quel tema; la scheda con tre app al 200% con «Aggiungi alla ricerca» e «Non ora» in vista senza
+scorrere; la riga inglese «Answers through myCar; on, you can also play at once».
 
 ## 5. Cosa resta com'è e cosa chiude
 
@@ -115,5 +115,6 @@ Restano: titoli e dettagli delle fonti, `Stuck`, `HouseSwitch`, `EngineBlock`, `
 ## 6. Due scelte da confermare con l'utente
 
 1. «Cosa trova» in sette righe che dicono cosa trova e cosa no, sei da aprire e Casa (A), o tutte le fonti in vista come bottoni
-   accesi o spenti (B)? **A**: si legge in una schermata e dentro restano gli esempi; B fa diciassette bottoni scuri e accorcia i nomi.
+   accesi o spenti (B)? **A**: si legge in una schermata e dentro restano gli esempi; B fa diciassette bottoni scuri e accorcia
+   i nomi.
 2. La voce in cima alla pagina, prima di «Cosa trova»? **Sì**: è una riga sola, spenta all'inizio, e dice subito dove va il suono.
