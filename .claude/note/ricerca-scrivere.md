@@ -61,8 +61,10 @@
   16 gennaio», «Ogni martedì, alle 18:00», l'anno solo oltre sei mesi), con le parole dei giorni di `events/`, in un `FlowRow`:
   dove non stanno le ore vanno sotto, intere, e un pezzo solo più largo della riga, come coi caratteri al 200%, va a capo tra le
   sue parole, mai dentro una, con un numero tenuto alla parola dopo («domenica» «10 gennaio», `numbersKept`); e «Si apre in
-  %1$s, già riempito», o «nel calendario». Di quello che si ripete (`repeats`) non dice «già riempito», ma «Si apre in %1$s:
-  guarda lì che si ripeta»: Fossify Calendar la ripetizione non la prende (sotto). Per TalkBack è un nodo solo, un tasto che dice «Apri in %1$s»: «Nuovo impegno:
+  %1$s, già riempito», o «nel calendario», in `soft`. Di quello che si ripete (`repeats`) non dice «già riempito», ma «Si apre
+  in %1$s: controlla che si ripeta», in `ink`, come le righe delle note dicono quello che non va: Fossify Calendar la ripetizione
+  non la prende (sotto), e per chi la usa quella riga è la sola cosa che evita un impegno salvato una volta sola. Per TalkBack
+  è un nodo solo, un tasto che dice «Apri in %1$s»: «Nuovo impegno:
   Dentista, martedì 29 dicembre, alle 15:00. Si apre in Calendario, già riempito» (`aloud`, con la data intera). Premuta come le
   altre righe; un tocco conta mezzo secondo dopo che è arrivata (`seesDown`, `cameFor`).
 - Vai non la apre e non la evidenzia mai (`byGo` falso): quando è la prima Vai abbassa la tastiera e basta, e il web resta sotto.
@@ -239,7 +241,7 @@
     `beginTime` ed `endTime` sull'orologio e la fine come l'ultimo giorno, come Etar. Con le mezzanotti in UTC dice dal 7 all'11;
     con `given` ore, due ore, un giorno e più giorni giusti («ferie 7-10 gennaio»: dal 7 al 10, anche con l'orologio di New
     York). La ripetizione da un Intent non la legge: «ogni martedì» si apre con «No repetition» (con la 15 la tastiera copre la
-    riga), una volta sola, e per questo la scheda di quello che si ripete dice di guardarla lì. Un impegno salvato lì resta
+    riga), una volta sola, e per questo la scheda di quello che si ripete dice di controllarla lì. Un impegno salvato lì resta
     «Offline (mai sincronizzato)»: nel calendario di Android non arriva, e la ricerca non lo trova (corsa 52220439604). Con la
     sua «Sincronizzazione CalDAV» accesa e un calendario del telefono spuntato lì (di Etar, «Aggiungi calendario offline», o di
     un account) i nuovi ci vanno da sé e la ricerca li trova subito (52224570464); chi aveva già salvato qualcosa ha ancora
