@@ -9701,43 +9701,53 @@ def own_calendar():
     adb("shell", "pm", "disable-user", "--user", "0", CALENDAR[1])
     adb("shell", f"pm grant {APP} android.permission.READ_CALENDAR")
     looks_in(groups={"Events": True})
-    step("nothing", lambda: asks("domani", "own-01-nothing"))
-    hour, hours = plan_written()["hour"][0], plan_written()["hours"][0]
-    step("new", lambda: (note(f"card: {plan_tapped(hour, OWN_CALENDAR)}"), page("own-02-new")))
-    step("save", lambda: save("own-03-saved"))
-    provider("after an event saved as the app comes")
-    step("month", lambda: (adb("shell", "monkey", "-p", OWN_CALENDAR, "-c", "android.intent.category.LAUNCHER", "1"), page("own-04-month")))
-    step("tomorrow", lambda: asks("domani", "own-05-tomorrow"))
-    step("dentist", lambda: asks("dentista", "own-06-dentist"))
+    SYNC = "Sincronizzazione CalDAV"
 
-    def widget():
+    def settings_of_it(name):
+        note(adb("shell", "am", "start", "-n", f"{OWN_CALENDAR}/.activities.SettingsActivity").strip())
+        time.sleep(4)
+        for part in range(8):
+            if box_with(SYNC, exact=True):
+                break
+            touch("swipe", 540, 1900, 540, 900, 1500)
+            time.sleep(1)
+        press(SYNC, exact=True, name=name)
+
+    def agenda(name):
         saved = settings()
         tiles = [tile for tile in saved["home"]["tiles"] if tile.get("app") and not tile.get("page") and tile.get("row", 0) > 1]
         saved["home"]["tiles"] = [{"id": "agenda", "widget": json.loads((WIDGETS / "11-agenda.json").read_text()), "col": 0, "row": 0, "w": 4, "h": 2}, *tiles]
         start_with(saved)
         home()
-        page("own-07-agenda")
-    step("agenda", widget)
+        page(name)
 
+    # With no calendar on the phone, as for who has none: what the app says when its sync is turned on.
+    step("no calendar", lambda: settings_of_it("own-21-sync-with-none"))
+    for part in ("OK", "Annulla"):
+        step(part, lambda: press(part, exact=True, name=f"own-22-none-{part.lower()}"))
+    provider("after the sync was turned on with none")
+    adb("shell", "am", "force-stop", OWN_CALENDAR)
     a_calendar()
     provider("with a calendar of the phone")
-
-    def settings_of_it():
-        note(adb("shell", "am", "start", "-n", f"{OWN_CALENDAR}/.activities.SettingsActivity").strip())
-        time.sleep(4)
-        for part in range(1, 9):
-            page(f"own-08-settings-{part}")
-            if box_with("caldav"):
-                break
-            touch("swipe", 540, 1900, 540, 700, 1500)
-        press("caldav", name="own-09-caldav")
-        press("Prova", exact=True, name="own-10-chosen")
-        press("OK", exact=True, name="own-11-synced")
-    step("settings", settings_of_it)
-    step("again", lambda: (note(f"card: {plan_tapped(hours, OWN_CALENDAR)}"), page("own-12-new-synced")))
-    step("save again", lambda: save("own-13-saved-synced"))
-    provider("after another one saved, with the sync on")
-    step("tomorrow again", lambda: asks("domani", "own-14-tomorrow"))
+    step("sync", lambda: settings_of_it("own-23-sync"))
+    if not box_with("Prova", exact=True):
+        # It was on already: off and on again.
+        step("sync again", lambda: settings_of_it("own-24-sync-again"))
+    step("choose", lambda: press("Prova", exact=True, name="own-25-chosen"))
+    step("ok", lambda: press("OK", exact=True, name="own-26-synced"))
+    hour, hours = plan_written()["hour"][0], plan_written()["hours"][0]
+    step("new", lambda: (note(f"card: {plan_tapped(hour, OWN_CALENDAR)}"), page("own-27-new")))
+    step("save", lambda: save("own-28-saved"))
+    provider("after an event saved with the sync on, as the page comes")
+    step("tomorrow", lambda: asks("domani", "own-29-tomorrow"))
+    step("new again", lambda: (note(f"card: {plan_tapped(hours, OWN_CALENDAR)}"), page("own-30-new")))
+    step("its calendar", lambda: press("Calendario locale", exact=True, name="own-31-calendars"))
+    step("that of the phone", lambda: press("Prova", exact=True, name="own-32-calendar-chosen"))
+    step("save again", lambda: save("own-33-saved"))
+    time.sleep(5)
+    provider("after another one saved in the calendar of the phone")
+    step("tomorrow again", lambda: asks("domani", "own-34-tomorrow"))
+    step("agenda", lambda: agenda("own-35-agenda"))
     return f"{len(said)} lines: see own.txt"
 
 
