@@ -113,8 +113,8 @@
     <string name="find_plan_and">%1$s e %2$s</string>
     <string name="find_plan_opens">Si apre in %1$s, già riempito</string>
     <string name="find_plan_opens_any">Si apre nel calendario, già riempito</string>
-    <string name="find_plan_opens_repeats">Si apre in %1$s: guarda lì che si ripeta</string>
-    <string name="find_plan_opens_any_repeats">Si apre nel calendario: guarda lì che si ripeta</string>
+    <string name="find_plan_opens_repeats">Si apre in %1$s: controlla che si ripeta</string>
+    <string name="find_plan_opens_any_repeats">Si apre nel calendario: controlla che si ripeta</string>
     <string name="find_plan_spoken">Nuovo impegno: %1$s, %2$s. %3$s</string>
     <string name="find_web">Sul web</string>
     <string name="find_stores">Negli store</string>
