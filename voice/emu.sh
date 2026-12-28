@@ -190,6 +190,29 @@ shot c-window-after
 end
 home
 
+# The keyboard of Whisper, chosen as the user does with the microphone key of the keyboard: it listens by itself (its
+# automatic mode) and writes in the field of an app that has no microphone, then gives the keyboard back.
+IME=$W/com.whispertflite.WhisperInputMethodService
+before=$(setting default_input_method)
+note "   keyboard before: $before; enable Whisper's: $(adb shell ime enable $IME 2>&1 | tr -d '\r')"
+begin c-keyboard "voicetry.bare (no microphone) has a field; Whisper's keyboard (small, automatic) writes in it"
+adb shell ime set $IME > /dev/null
+app voicetry.bare --es do field
+if wait_for 'Recording starts now' 90; then
+    sleep 0.5
+    play p2-piper &
+    sleep 1.5
+    shot c-keyboard
+    wait
+fi
+wait_for 'field at .* ms: .+' 180
+sleep 2
+shot c-keyboard-after
+end
+note "   keyboard after: $(setting default_input_method)"
+adb shell ime set "$before" > /dev/null 2>&1
+home
+
 # --- D. Clocks -----------------------------------------------------------------------------------------------------------
 
 for apk in "$IN"/clocks/*.apk; do

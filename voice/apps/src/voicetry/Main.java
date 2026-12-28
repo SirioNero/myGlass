@@ -27,6 +27,11 @@ import android.speech.RecognitionService;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.util.Log;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.WindowManager;
+import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.io.IOException;
@@ -76,6 +81,7 @@ public class Main extends Activity {
             case "act": window(intent.getStringExtra("component")); break;
             case "clock": clock(intent.getStringExtra("pkg"), intent.getStringExtra("action"), intent.getBooleanExtra("skip", true)); break;
             case "role": role(); break;
+            case "field": field(); break;
             default: say("nothing to do");
         }
     }
@@ -263,6 +269,27 @@ public class Main extends Activity {
         } catch (ActivityNotFoundException e) {
             say(what + "nobody takes it");
         }
+    }
+
+    /** A field with the keyboard, as the one of the search: what a keyboard that listens writes in it. */
+    private void field() {
+        EditText field = new EditText(this);
+        field.setHint("Cerca");
+        field.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(Editable s) { say("field at " + ms() + " ms: " + s); }
+        });
+        LinearLayout column = new LinearLayout(this);
+        column.setOrientation(LinearLayout.VERTICAL);
+        column.setPadding(40, 160, 40, 40);
+        ((android.view.ViewGroup) text.getParent()).removeView(text);
+        column.addView(field);
+        column.addView(text);
+        setContentView(column);
+        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+        field.requestFocus();
+        say("field ready, keyboard " + android.provider.Settings.Secure.getString(getContentResolver(), android.provider.Settings.Secure.DEFAULT_INPUT_METHOD));
     }
 
     private void role() {
