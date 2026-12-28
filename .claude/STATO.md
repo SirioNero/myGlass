@@ -1,6 +1,6 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 28 dicembre 2026, 17:19 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
+Riscritto il 28 dicembre 2026, 17:27 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
 fino alla 0.7 è in questo file a e151306c, quella della 0.8 a 68e93e6f).
 
 ## Da dove si riparte
@@ -65,8 +65,8 @@ L'aggiornamento dalla 0.8.1 pubblicata è giusto; la Release a mano (52306193226
 Il testo è nella scratchpad, `now/final09/stasera.md`: myGlass, poi Xonos, poi (se vuole) myCar.
 
 **Le altre due app, da pubblicare dall'utente**:
-- **Xonos 0.1.60** (`claude/myglass-ricerca`, 952c255, le sue tre corse verdi): le canzoni al primo tocco e solo canzoni. **Va insieme alla 0.9.0** (serve anche alla 0.8.1). Riletta due volte: si può unire. In più **`claude/myglass-attesa`** (e68bcd3), che ha dentro `ricerca` e `claude/myglass-servizi` (fae7431): appena acceso, Music Assistant risponde prima di aver caricato Spotify, e la prima ricerca ne restava senza; Xonos adesso lo aspetta, fino a 10 s per chi chiede come la 0.9.0, 5 s per la 0.8. Una connessione che cade mentre si aspetta non conta più come «servizi caricati». Provato con la myGlass firmata: servizi pronti dopo 7 s, 3 brani su 3 con Android 15 e 17 (corsa 52337213111). **Entra stasera in `ricerca`** (è solo più avanti: nessun conflitto) se la rilettura (`xonos-ten.js`) non trova niente che ferma e «Server MA» (52344270982) è verde; se no entra solo `servizi`.
-  Quello che non entra entro le 17:45 UTC è la 0.1.61. Il link è sempre lo stesso; dopo l'ultimo commit le sue tre corse si rifanno a mano.
+- **Xonos 0.1.60** (`claude/myglass-ricerca` = **e68bcd3** dalle 17:27, con dentro `servizi` e `attesa`): le canzoni al primo tocco e solo canzoni; e quando Music Assistant è appena partito aspetta Spotify, fino a 10 s per chi chiede come la 0.9.0, 5 s per la 0.8. **Va insieme alla 0.9.0** (serve anche alla 0.8.1). Riletta tre volte da chi non l'ha scritta: niente da correggere. Compila, F-Droid e Server MA verdi su quel commit; provato con la myGlass firmata: servizi pronti dopo 7 s, 3 brani su 3 con Android 15 e 17 (corsa 52337213111). Sul ramo del link le stesse corse girano di nuovo (52347551630, 52347551660, 52347551608, e le foto 52347551672).
+  Quello che viene dopo è la 0.1.61. Da guardare sul telefono vero, coi log: quanto ci mette Spotify a caricarsi («aspettato N ms»); se `ALL` scade spesso, il tempo si allunga in myGlass, non in Xonos.
 - **myCar**: la porta per myGlass sta in **`release/v0.8.5-alpha2`** (versionCode 61), dove **un altro coordinatore**, quello di myCar, unisce `release/v0.8.4-alpha` (anteprime delle notifiche e Roger) sopra `release/v0.8.5-alpha` (a5fbab94, riletta). Detto dall'utente il 28 dicembre alle 16:40 UTC: **da qui non si prepara un'altra 0.8.5-alpha2, si parte da quel ramo**, e il link lo dà chi la prepara. A 03cd063d il codice della porta è identico a quello provato (guardato file per file). **Lì le modifiche le scrive solo Fable 5.2**, regola dell'utente nel suo `CLAUDE.md`. Le canzoni di Spotify vengono dalla sua pagina web, col suo accesso: cosa ne dicono le regole di Spotify si dice all'utente, e sceglie lui.
   La strada ufficiale (Web API, Premium, un Client ID suo) sta dietro lo stesso patto, dopo. Spotify è già collegato al suo Music Assistant, sul telefono (lo dice il `CLAUDE.md` di Xonos): non si chiede più.
 - Quello che la 0.9.0 lascia per dopo è in `compiti/after-0.9.md`; quello della 0.8.0 in `after-0.8.md`.
