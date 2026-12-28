@@ -10320,10 +10320,11 @@ def far_read(since):
 
 def events_past_far():
     """A calendar of years, with 6,400 events that don't repeat, one every twelve hours from eight years ago to a year ahead: what is over
-    up to five years back is read from the table of the events at the same time as the times of the year, and takes less, so that the
-    first answer waits no longer; the row of those over has all of them, and no more, and opens with myGlass as it was. How long each took
-    is what myGlass writes in the log: three times, each the first search after myGlass was started again, with nothing of the calendar
-    in memory, as on the first answer of a day; not the first one after the events came, when Android works out their times."""
+    up to five years back is read from the table of the events beside the times of the year, once Android has served those. The first
+    answer does not wait for it (EventsBeforeTest): where it comes after the year, as on Android 15, which serves one at a time, the row
+    of those over has all of them a moment later. It has all of them, and no more, and opens with myGlass as it was. How long each took is
+    what myGlass writes in the log: three times, each the first search after myGlass was started again, with nothing of the calendar in
+    memory, as on the first answer of a day; not the first one after the events came, when Android works out their times."""
     same_day()
     past_events()
     now, _, _ = emulator_day()
@@ -10360,13 +10361,13 @@ def events_past_far():
     year, back = far_read(since)
     if len(year) < 3 or len(back) < 3:
         raise Wrong(f"each first search is to read the year and further back once: the log says {calendar_read(since)}")
-    # The middle one of each: a pause of the emulator in one of them is not what myGlass does.
-    middle = lambda read: sorted(ms for _, ms in read)[len(read) // 2]
-    if middle(back) > middle(year):
-        raise Wrong(f"further back took longer than the year, and the first answer waited for it: the year, (times, ms), {year}; further back, (events, ms), {back}")
+    # Where further back came after the year, the first answer went with the year alone, and those of further back came after it.
+    later = sum(1 for (_, ms), (_, more) in zip(year, back) if more > ms)
     end, _, _ = emulator_day()
     wanted = sum(1 for one in ends if end - 5 * 365 * 86400 < one <= end)
-    count = int(said_as(rf"{PAST_SHOW}, \d+").rsplit(", ", 1)[1])
+    told = lambda: int((said_as(rf"{PAST_SHOW}, \d+") or ", 0").rsplit(", ", 1)[1])
+    on_screen(lambda: abs(told() - wanted) <= 1, 20)
+    count = told()
     if abs(count - wanted) > 1:
         raise Wrong(f"of the {ZIBALDONE} that ended in the last five years, {wanted}, the row of those over says {count}")
     picture("events-past-far-closed")
@@ -10376,7 +10377,8 @@ def events_past_far():
         raise Wrong(f"opened, the row of those over shows none of them. On the screen: {words()}")
     if running() != was:
         raise Wrong(f"with {count} over, myGlass is {running()}, and it was {was}")
-    return f"the row says {count}, as many as ended in five years; the year, (times, ms): {year}; further back, (events, ms): {back}"
+    return (f"the row says {count}, as many as ended in five years; further back came after the year {later} times in {len(year)}; "
+            f"the year, (times, ms): {year}; further back, (events, ms): {back}")
 
 
 # The pictures of what is over: with the light theme over a dark photo, dark, on white panels, and there with letters twice as large.
@@ -12330,7 +12332,7 @@ def family_once():
     restart(lambda: adb("shell", f"kill -9 {old}"))
     home()
     no_card(20, "in the next life of the process, after Not now")
-    go(on("Cerca"), FIELD, fault=Wrong)
+    search_door(fault=Wrong)
     house_page()
     bring(FOUND_ROW)
     if not find(FOUND_ROW):
@@ -12352,7 +12354,7 @@ def family_search():
     adb("uninstall", MYCAR)
     asked_anew()
     home()
-    go(on("Cerca"), FIELD, fault=Wrong)
+    search_door(fault=Wrong)
     a_car()
     no_card(20, "over the search")
     if not find(FIELD):
@@ -12384,7 +12386,7 @@ def family_yes():
     restart(lambda: adb("shell", f"kill -9 {old}"))
     home()
     no_card(15, "after a yes, in the next life of the process")
-    go(on("Cerca"), FIELD, fault=Wrong)
+    search_door(fault=Wrong)
     house_page()
     if find(FOUND_ROW):
         raise Wrong(f"myCar is added, and the page still offers it. On the screen: {words()}")
@@ -19947,7 +19949,7 @@ STEPS = [
     ("events-past-quiet", "nothing of the events that are over is in what myGlass wrote in the log, nor in its files, but the words typed among the recent searches", events_quiet),
     group("events-past-more", OPENED, A_MAP, PAST_EVENTS),
     ("events-past-talkback", "who has the screen read hears the row of those over as a button with their number, which opens, and then closes; a card over begins with Passato and how long ago", events_past_talkback),
-    ("events-past-far", "with 6,400 events in eight years those over up to five years back are read beside the year and take less, the row has as many as ended in five years, and it opens", events_past_far),
+    ("events-past-far", "with 6,400 events in eight years those over up to five years back are read beside the year, the row has as many as ended in five years, also where they come after the year, and it opens", events_past_far),
     ("events-past-more-quiet", "nor is anything of them there after thousands of them", events_quiet),
     group("events-past-seen", OPENED, PAST_EVENTS),
     ("events-past-themes", "pictures of what is over: the row closed and open with years apart, the card of one over, one every week, one of yesterday; light over a dark photo, dark, on white panels, and with letters twice as large", events_past_themes),
