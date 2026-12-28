@@ -10,15 +10,18 @@ name: Try music
 #   SIGNED_RUN of the workflow Release, which lasts a day. It is read with the preview-release.py of the commit of that run,
 #   which knows its screens.
 # - myGlass `nine`: the 0.9.0 as it is now, NINE_REF with NINE_WITH merged in, built here as the Preview builds it (the APK of
-#   the release, made smaller by R8) and signed with a key made here. Left out by itself when the signed one is a 0.9.0 or newer.
-# - Xonos `published`: the APK of its Release XONOS_RELEASE, with its own signature, which myGlass trusts as one of the family.
+#   the release, made smaller by R8) and signed with a key made here. When the signed one is a 0.9.0 or newer, it is tried in its
+#   place, with the Xonos of the branch: the same, signed.
+# - Xonos `published`: the APK of its Release XONOS_RELEASE (`latest`: the last one, as the user has it), with its own signature,
+#   which myGlass trusts as one of the family.
 #   `branch`: built from XONOS_REF, which knows myGlass by the certificate of its key, signed with a key made here. `nine`: the
 #   same with the certificate of the key of the 0.9.0 in place of myGlass's, and signed with that key too, as myGlass trusts one
 #   of the family that has its own signature: here only, never in Xonos.
 # - the server: `fast` (the songs only), `others6` (a service more that answers each search after 6 s, with two songs of its
 #   own for each word), `slow6` (the same with none).
 # What is tried is TRY. A push runs it when this file changes, and not for the scripts alone: so to try another myGlass that
-# goes out, a push of the line SIGNED_RUN is all it takes. About 25 minutes, and the queue for the machines.
+# goes out, a push of the line SIGNED_RUN is all it takes. About 35 minutes, and the queue for the machines. A run publishes
+# the folders of its jobs, each with its run.txt, and leaves those of the others as they were.
 on:
   push:
     branches: ["ci/try-music", "ci/try-music-*"]
@@ -27,14 +30,14 @@ on:
 permissions: {}
 
 concurrency:
-  group: try-music-${{ github.ref_name }}
+  group: ${{ github.workflow }}-${{ github.ref_name }}
   cancel-in-progress: true
 
 env:
   # The run of Release whose artifact «myGlass» is tried as `signed`: now the 0.8.1, which the user has the link to publish.
   SIGNED_RUN: "52252222762"
-  # The Xonos that the user has, and the branch with what it does for myGlass, built here.
-  XONOS_RELEASE: v0.1.59
+  # The Xonos that the user has (latest, or a tag), and the branch with what it does for myGlass, built here.
+  XONOS_RELEASE: latest
   XONOS_REF: "claude/myglass-ricerca"
   # The 0.9.0 as it is: this branch, with that one merged in.
   NINE_REF: "try/v0.9.0-both"
@@ -43,8 +46,7 @@ env:
   IDLE_MINUTES: "0"
   # myglass:xonos:server:api, with spaces between. At most eight jobs at once for all of them, the builds included.
   TRY: >-
-    signed:published:fast:37.0 signed:published:others6:37.0 signed:branch:fast:37.0 signed:branch:others6:37.0
-    nine:nine:fast:37.0 nine:nine:others6:37.0
+    nine:nine:fast:37.0 nine:nine:others6:37.0 nine:nine:fast:35 nine:nine:others6:35
 
 jobs:
   plan:
@@ -69,7 +71,10 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/signed"
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SIGNED_RUN" --jq '"sha=\(.head_sha)\nbranch=\(.head_branch)\nworkflow=\(.name)"' | tee -a "$GITHUB_OUTPUT"
-          gh run download "$SIGNED_RUN" -n myGlass -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/signed"
+          if ! gh run download "$SIGNED_RUN" -n myGlass -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/signed"; then
+            echo "::error::the run $SIGNED_RUN has no artifact myGlass: not a run of Release, not at its signature yet, or older than a day"
+            exit 1
+          fi
           tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -name '[0-9]*' ! -name '*-*' | sort -V | tail -n 1)
           badging=$("$tools/aapt2" dump badging "$RUNNER_TEMP/signed/myGlass.apk" | head -n 1)
           echo "$badging"
@@ -84,7 +89,8 @@ jobs:
           path: ${{ runner.temp }}/signed
           retention-days: 1
 
-      # The jobs of TRY; without those of the 0.9.0 built here where the signed one is a 0.9.0 already, which says the same.
+      # The jobs of TRY; where the signed one is a 0.9.0 already, it is tried in the place of the one built here, with the Xonos
+      # of the branch, which knows it by its own certificate.
       - name: What is tried
         id: plan
         env:
@@ -97,10 +103,12 @@ jobs:
           jobs = []
           for one in os.environ["TRY"].split():
               myglass, xonos, server, api = one.split(":")
-              if myglass == "nine" and signed_nine:
-                  print(f"left out, as the signed one is {os.environ['VERSION']}: {one}")
-                  continue
-              jobs.append({"myglass": myglass, "xonos": xonos, "server": server, "api": api})
+              if signed_nine and "nine" in (myglass, xonos):
+                  myglass, xonos = "signed", "branch" if xonos == "nine" else xonos
+                  print(f"the signed one is {os.environ['VERSION']}: {one} is tried as {myglass}:{xonos}:{server}:{api}")
+              job = {"myglass": myglass, "xonos": xonos, "server": server, "api": api}
+              if job not in jobs:
+                  jobs.append(job)
           nine = any(job["myglass"] == "nine" or job["xonos"] == "nine" for job in jobs)
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
               out.write(f"matrix={json.dumps({'include': jobs})}\nnine={str(nine).lower()}\nsigned={str(signed_nine).lower()}\n")
@@ -141,7 +149,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api "repos/$GITHUB_REPOSITORY_OWNER/MusicAssistantServer-on_Android/releases/tags/$XONOS_RELEASE" > "$RUNNER_TEMP/xonos.json"
+          releases="repos/$GITHUB_REPOSITORY_OWNER/MusicAssistantServer-on_Android/releases"
+          gh api "$releases/$([ "$XONOS_RELEASE" = latest ] && echo latest || echo "tags/$XONOS_RELEASE")" > "$RUNNER_TEMP/xonos.json"
+          jq -er '"tag=\(.tag_name)"' "$RUNNER_TEMP/xonos.json" | tee -a "$GITHUB_OUTPUT"
           jq -er '.assets[] | select(.name == "Xonos.apk") | "id=\(.id)\ndigest=\(.digest // "")\nurl=\(.browser_download_url)"' "$RUNNER_TEMP/xonos.json" | tee -a "$GITHUB_OUTPUT"
 
       - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
@@ -153,13 +163,14 @@ jobs:
         env:
           URL: ${{ steps.xonos.outputs.url }}
           DIGEST: ${{ steps.xonos.outputs.digest }}
+          TAG: ${{ steps.xonos.outputs.tag }}
         run: |
           mkdir -p "$RUNNER_TEMP/xonos" "$RUNNER_TEMP/apks"
           cd "$RUNNER_TEMP/xonos"
           [ -f Xonos.apk ] || curl -fsSL -o Xonos.apk "$URL"
           [ -z "$DIGEST" ] || echo "${DIGEST#sha256:}  Xonos.apk" | sha256sum --check
           cp Xonos.apk "$RUNNER_TEMP/apks/xonos-published.apk"
-          echo "Xonos $XONOS_RELEASE, published" > "$RUNNER_TEMP/apks/xonos-published.txt"
+          echo "Xonos $TAG, published" > "$RUNNER_TEMP/apks/xonos-published.txt"
 
       # A Xonos built from a branch of its repository, as its own workflow builds the release, and signed with a key made here.
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -270,7 +281,7 @@ jobs:
             --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false \
             --out "$RUNNER_TEMP/nine/myGlass-nine.apk" "$RUNNER_TEMP/aligned.apk"
           cp -r .github "$RUNNER_TEMP/nine/github"
-          cp app/build/outputs/mapping/release/mapping.txt "$RUNNER_TEMP/nine/" || true
+          cp app/build/outputs/mapping/release/mapping.txt "$RUNNER_TEMP/nine/mapping-nine.map" || true
           echo "SHA-256 $(sha256sum < "$RUNNER_TEMP/nine/myGlass-nine.apk" | cut -d ' ' -f 1)" | tee -a "$RUNNER_TEMP/nine/nine.txt"
 
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
@@ -431,9 +442,19 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/results" 2> /dev/null || { echo "::warning::Nothing to publish"; exit 0; }
           branch="ci/preview-${GITHUB_REF_NAME//[^A-Za-z0-9.-]/-}"
+          url="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          for job in */; do echo "run $GITHUB_RUN_ID of ${GITHUB_SHA::8}, published $(date -u +%FT%TZ)" > "$job/run.txt"; done
+          # The folders of the jobs that this run did not have, as the run before left them.
+          mkdir "$RUNNER_TEMP/before"
+          if git -C "$RUNNER_TEMP/before" init -q && git -C "$RUNNER_TEMP/before" fetch -q --depth 1 "$url" "$branch" 2> /dev/null; then
+            git -C "$RUNNER_TEMP/before" checkout -q FETCH_HEAD
+            for old in "$RUNNER_TEMP/before"/*/; do
+              [ -e "$(basename "$old")" ] || cp -r "$old" .
+            done
+          fi
           git init -q -b "$branch"
           git add -A
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -q -m "Try music of ${GITHUB_SHA::7} ($GITHUB_REF_NAME)"
-          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
+          git push -q -f "$url" "$branch"
           echo "Published to $branch"
