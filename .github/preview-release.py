@@ -16846,10 +16846,11 @@ PAGE_SAYS = {
         "searches": (("cal", "c", "ca"), ("kitchen", "k", "kit"), ("tomorrow", "t", "tom"), ("pier", "p", "pi"),
                      ("3.5 km in miles", "3", "3.5"), ("headphones", "h", "hea")),
         "found": (("Calogero Prova", "Calendar 2027.png", "Call notes.txt"), ("Kitchen",), ("Dentist",),
-                  ("Waiting for you at the pier", "regatta"), ("2.1748",), ("Bluetooth",)),
+                  ("Waiting at the pier with dinner", "regatta"), ("2.1748",), ("Bluetooth",)),
         "files": (("Pictures", "Calendar 2027.png"), ("Documents", "Call notes.txt")),
         "events": (("Dentist", "Rossi Dental", 12.5, 13), ("Dinner with friends", None, 20.5, 23)),
-        "texts": {"055123456": "Waiting for you at the pier with dinner", "5550101": "At the pier after the regatta"},
+        # Each in 32 letters or fewer, as the Italian ones: a longer one is shown from a little before the word that was found.
+        "texts": {"055123456": "Waiting at the pier with dinner", "5550101": "At the pier after the regatta"},
         "room": "kitchen", "lamp": "Island lamp", "tiles": ("Radio", "Thermometer"), "brightness": "Brightness",
         "person": "ginevra", "people": "Contacts", "where": "Gym · ",
     },
