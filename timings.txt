@@ -1,0 +1,34 @@
+playing
+     81 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     17 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      0 s  before its checks, the friend is installed, to play something
+     52 s  playing-asked
+     31 s  playing-allowed
+     46 s  playing-keys
+     42 s  playing-alone
+     21 s  playing-last
+     46 s  playing-spoiled
+     25 s  playing-still
+     47 s  playing-measures
+      6 s  playing-keeps
+      4 s  playing-quiet
+      6 s  the logs, at the end
+    394 s  all of playing: 806 s before the 1200 s after which no other check starts
+
+agenda
+     78 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     16 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     11 s  before its checks, the calendar has a breakfast going on, a lunch tomorrow and a birthday after it
+      0 s  before its checks, the friend is installed, to be the calendar of the phone while that of the emulators is turned off
+     51 s  agenda-asked
+     42 s  agenda-no
+     18 s  agenda-yes
+     26 s  agenda-taps
+     48 s  agenda-measures
+      4 s  agenda-quiet
+      7 s  the logs, at the end
+    275 s  all of agenda: 925 s before the 1200 s after which no other check starts
+
+   1045 s  the whole run, from the start of the build to the publishing of this
