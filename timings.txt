@@ -1,0 +1,35 @@
+pins-seen
+     71 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     17 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+    332 s  pin-themes
+    156 s  edit-undo
+      8 s  the logs, at the end
+    539 s  all of pins-seen: 661 s before the 1200 s after which no other check starts
+
+resize
+     86 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     24 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     60 s  edit-minus
+     47 s  resize-left
+     64 s  resize-arc
+     68 s  resize-leave
+     52 s  resize-cancel
+     29 s  resize-keys
+     25 s  resize-locked
+    108 s  resize-moves
+      6 s  the logs, at the end
+    508 s  all of resize: 692 s before the 1200 s after which no other check starts
+
+resize-seen
+     76 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     42 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     25 s  before its checks, a widget of another app is put on the Home
+    293 s  resize-seen
+    192 s  edit-seen
+      8 s  the logs, at the end
+    586 s  all of resize-seen: 614 s before the 1200 s after which no other check starts
+
+   1154 s  the whole run, from the start of the build to the publishing of this
