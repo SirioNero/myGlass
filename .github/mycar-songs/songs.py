@@ -576,16 +576,17 @@ def killed():
     time.sleep(1.5)
     adb("shell", f"kill -9 {car_running()}")
     begun = time.monotonic()
-    lines = []
+    lines, said_at = [], None
     while time.monotonic() - begun < 20:
         nodes = look()
         found = under(nodes, WORDS, "Spotify") or {}
         lines = found.get("lines", [])
         if any(has(nodes, text) for text in (late("Spotify"), OFFLINE)) or found.get("rows"):
+            said_at = time.monotonic() - begun
             break
     pr.picture("15-killed")
     after = [name for name in texts_of(look()) if name in (late("Spotify"), asking("Spotify"), OFFLINE, all_in("Spotify"))]
-    note(f"myCar killed 1.5 s into the search: under the row {lines[:6]}; {after}")
+    note(f"myCar killed 1.5 s into the search: under the row {lines[:6]}; {after}" + (f", seen {said_at:.1f} s after the kill" if said_at is not None else ""))
     if pr.running() != process:
         raise Wrong(f"myGlass's process was {process}, and is {pr.running() or 'none'}")
     if asking("Spotify") in after:
@@ -696,11 +697,21 @@ def quiet():
         says.append(pr.nothing_told(secret))
     except Wrong as wrong:
         problems.append(str(wrong))
-    whole = subprocess.run(["adb", "exec-out", "logcat -d -b main,system,events,crash"], capture_output=True, timeout=300).stdout.decode("utf-8", "replace")
+    whole = subprocess.run(["adb", "exec-out", "logcat -d -v threadtime -v uid -b main,system,events,crash"], capture_output=True, timeout=300).stdout.decode("utf-8", "replace")
     told = [line for line in whole.splitlines() if re.search(PHRASES, line, re.I) and "AccessibilityNodeInfoDumper" not in line]
     if told:
         (OUT / "log-told.txt").write_text("\n".join(line[:300] for line in told))
-        problems.append(f"{len(told)} lines of the whole log have the words: log-told.txt")
+        # Who wrote them, by the tag and the app of the uid: what the words were is in log-told.txt only.
+        apps = {int(uid): name for name, uid in re.findall(r"package:(\S+) uid:(\d+)", adb("shell", "cmd package list packages -U"))}
+        def who(line):
+            parts = line.split()
+            uid, tag = (parts[2], re.sub(r":$", "", parts[6])) if len(parts) > 6 else ("?", "?")
+            number = re.match(r"u(\d+)_a(\d+)$", uid)
+            owner = apps.get(int(number.group(1)) * 100000 + 10000 + int(number.group(2)), uid) if number else apps.get(int(uid), uid) if uid.isdigit() else uid
+            return f"{tag} ({owner})"
+        writers = sorted({who(line) for line in told})
+        note(f"the words in the log, written by: {', '.join(writers)}")
+        problems.append(f"{len(told)} lines of the whole log have the words, written by {', '.join(writers)}: log-told.txt")
     says.append(f"{len(whole.splitlines())} lines of the whole log, {len(told)} with the words (uiautomator's own left out)")
     files = pr.kept_by(APP)
     try:
