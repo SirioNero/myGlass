@@ -12257,7 +12257,7 @@ def family_once():
     restart(lambda: adb("shell", f"kill -9 {old}"))
     home()
     no_card(20, "in the next life of the process, after Not now")
-    go(on("Cerca"), FIELD, fault=Wrong)
+    search_door(fault=Wrong)
     house_page()
     bring(FOUND_ROW)
     if not find(FOUND_ROW):
@@ -12279,7 +12279,7 @@ def family_search():
     adb("uninstall", MYCAR)
     asked_anew()
     home()
-    go(on("Cerca"), FIELD, fault=Wrong)
+    search_door(fault=Wrong)
     a_car()
     no_card(20, "over the search")
     if not find(FIELD):
@@ -12311,7 +12311,7 @@ def family_yes():
     restart(lambda: adb("shell", f"kill -9 {old}"))
     home()
     no_card(15, "after a yes, in the next life of the process")
-    go(on("Cerca"), FIELD, fault=Wrong)
+    search_door(fault=Wrong)
     house_page()
     if find(FOUND_ROW):
         raise Wrong(f"myCar is added, and the page still offers it. On the screen: {words()}")
