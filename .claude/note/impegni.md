@@ -4,8 +4,8 @@
   «Agenda». `WRITE_CALENDAR` non c'è, e la riga di `.github/apk_guard.txt` dice perché c'è l'altro. Chi dice no non perde
   niente: senza permesso la fonte non c'è, e basta. Quando Android lo toglie chiude myGlass, che riparte senza.
 - **Di un impegno niente va nel log, su disco, in una copia o a un'altra app**: titolo, luogo, ore. Il solo luogo va alla
-  mappa del telefono, con un dito sulla sua freccia (`placeWay`), e Android ne scrive l'indirizzo nel suo log di sistema
-  (`difetti.md`). Nel log c'è quanti ne ha
+  mappa del telefono, con un dito sulla sua freccia (`placeWay`), e Android scrive nel suo log di sistema che si apre una
+  mappa: con Android 15 e 17 solo `dat=geo:`, senza il luogo (`difetti.md`). Nel log c'è quanti ne ha
   letti e in quanti ms (`The calendar: N times read in M ms`), e di un errore solo il tipo. Quello che si scrive nel campo
   non va al calendario: si legge tutto qui e si confronta qui. Si tengono in memoria come i contatti, mai su disco.
 
