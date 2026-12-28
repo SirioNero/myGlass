@@ -1,0 +1,7 @@
+ok        dots-choice: the choice of the dots under the names of the apps asks Android as the search does, says when it does not allow it, and when Android has its own dots off. notification_badging is read; Apri opens com.android.settings/.Settings$ConfigureNotificationSettingsActivity
+ok        dots-counted: the friend has its dot on the Home, in the dock, on its folders and on its conversation, which counts only its own; a screen reader is told how many; what has no words, stays or is in a channel without dots is not counted; more than 99 are 99+; with only the dots on nothing written is in the memory. 4, 9, 129, 3, none and 4 again; Olmo one
+ok        dots-listed: in the list of the apps, among the collections and from A to Z the friend says how many it has
+ok        dots-drawn: notifications that come and go while the Home is measured draw an icon again, and work out again neither the Home nor its tiles. 3 frames: the Home worked out again 0 times and its tiles 0, 2 panes of glass drawn, 0 shaders made
+ok        dots-spoiled: a notification that nobody else can read takes nothing down, and the dots are there. 15 with the crowd, the same with it there
+ok        dots-taken-back: Android takes the notifications back: the dots go, and the choice says that Android does not allow it; given again, they come back by themselves
+ok        dots-off: turned off, no icon has a dot and Android does not bring the notifications any more; as a dot alone, a screen reader is still told how many

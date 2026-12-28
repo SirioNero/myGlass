@@ -1,0 +1,1 @@
+ok        events-none-themes: pictures of the widget, «domani» and «impegni» with no calendar, in the light theme over a dark photo, and there with letters twice as large, with the explanation and the page. under light-on-a-dark-photo, letters-200
