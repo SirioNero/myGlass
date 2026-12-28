@@ -143,15 +143,18 @@
   tocco conta come su quella dell'impegno (`cameFor`, `ran`).
 - **Quale orologio** (`Clocks.kt`, chiesto in `Search.warm`, lontano dal main thread, come `EventInsert`; la scelta è pura,
   `chooseClock`): chi risponde a `ACTION_SET_TIMER` (`ACTION_SET_ALARM`), esportato, nell'elenco delle app. Nessuna riga in
-  `<queries>`, nessun permesso. **Può** chi non vuole permessi (`ActivityInfo.permission` nullo) o ne vuole uno che myGlass ha.
+  `<queries>`. **Può** chi non vuole permessi (`ActivityInfo.permission` nullo) o ne vuole uno che myGlass ha.
   Si prende quello che Android apre già, se può; se no, tra quelli che possono, il più aperto, poi per nome; se nessuno può, lo
   stesso ordine tra tutti. Senza orologi non c'è né la scheda né la riga nella pagina.
 - **Al tocco** (`Searching.clock`): all'orologio scelto e a nessun altro, `ACTION_SET_TIMER` con `EXTRA_LENGTH`, o
   `ACTION_SET_ALARM` con `EXTRA_HOUR` ed `EXTRA_MINUTES`, ed `EXTRA_SKIP_UI` falso: si apre col timer o la sveglia, e lì si
-  toglie. Solo numeri, niente `EXTRA_MESSAGE`. **L'orologio di Android vuole `SET_ALARM`, che myGlass non ha**: la scheda lo dice
-  in inchiostro, «Si apre Orologio: lì lo avvii tu» («lì la metti tu»), e il tocco lo apre come l'elenco delle app, senza
-  passargli niente. Il sì dell'utente a `SET_ALARM` è arrivato il 28 dicembre 2026 alle 18:10 UTC: la riga nel manifest è da
-  aggiungere (`.claude/compiti/voice-1.0.md`). «Annulla» non c'è: Android non ha una richiesta per togliere
+  toglie. Solo numeri, niente `EXTRA_MESSAGE`. **L'orologio di Android vuole `SET_ALARM`, e myGlass ce l'ha**
+  (`com.android.alarm.permission.SET_ALARM`, nel manifest e in `apk_guard.txt`; il sì dell'utente è del 28 dicembre 2026): è un
+  permesso normale, Android lo dà senza chiedere niente, e con lui myGlass non può fare altro che chiedere a un orologio. Così
+  quello di Android avvia il timer e si apre lì (`head-asks`), e mette la sveglia (nella prova della voce, `design-1.0-voice.md`,
+  dove senza il permesso rispondeva «Permission Denial»): la scheda dice «Lo avvia Orologio», «La mette Orologio». Un orologio che vuole
+  un permesso che myGlass non ha: la scheda lo dice in inchiostro, «Si apre X: lì lo avvii tu» («lì la metti tu»), e il tocco lo
+  apre come l'elenco delle app, senza passargli niente. «Annulla» non c'è: Android non ha una richiesta per togliere
   il timer o la sveglia di un'altra app, e myGlass non sa cosa l'orologio ha fatto.
 - «Timer e sveglie» nella pagina "Ricerca", dopo «Nuovi impegni»: acceso dall'inizio (`FROM_THE_START`, `Clock` in
   `search.json`), dice chi avvia un timer, o che si apre e lo si avvia lì. Lo dice anche `search_private`.
@@ -160,8 +163,9 @@
 - Non capisce, e si sa: «set an alarm for 7» senza am o pm (`Written` non legge «for 7» come un'ora; «at 7» sì); la X tiene
   quello che viene dopo («dov'è Anna adesso» cerca «Anna adesso»); «accendi la luce alle 8» è una frase di casa con X «luce alle
   8», che tra le cose non trova niente, e la scheda «Nuovo impegno» resta.
-- Sull'APK la provano `head` (l'amica come orologio che non chiede permessi, e che dice tutto quello che le arriva; uno che vuole
-  `SET_ALARM`; l'orologio dell'emulatore), `head-house` (la casa dell'amica, l'accento, l'attesa, la riga della pagina),
+- Sull'APK la provano `head` (l'amica come orologio che non chiede permessi, e che dice tutto quello che le arriva; come uno che
+  vuole un permesso suo, che myGlass non chiede mai, e si apre e basta; l'orologio dell'emulatore, che vuole `SET_ALARM` e avvia il
+  timer), `head-house` (la casa dell'amica, l'accento, l'attesa, la riga della pagina),
   `head-seen` e `head-seen-more` (le foto): `prove-controlli.md`.
 
 ## Cosa capisce

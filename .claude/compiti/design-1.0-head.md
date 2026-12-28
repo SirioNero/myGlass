@@ -1,6 +1,7 @@
 # La testa della voce: quattro frasi nella ricerca (1.0.0)
 
-28 dicembre 2026, il direttore artistico. Passo 1 di `design-1.0-voice.md`: niente permessi né microfono, buono anche per chi scrive.
+28 dicembre 2026, il direttore artistico. Passo 1 di `design-1.0-voice.md`: niente microfono, buono anche per chi scrive. Un permesso
+solo, `SET_ALARM`, perché l'orologio di Android avvii timer e sveglie (sì dell'utente, 28 dicembre 2026).
 Nomi inventati; quello vero dell'utente mai (`[nome]`). **Già nella 0.9.0**: niente «Nuovo impegno» per «metti la sveglia alle sette»
 (3a0089f9, `Written.alarm`), e «Dentista martedì alle 15.» si chiama «Dentista» (3bbf0789).
 
@@ -88,12 +89,13 @@ Luce cucina», stanza e stato).
   attività non vuole permessi (`ActivityInfo.permission` nullo) o ne vuole uno che myGlass ha. Si prende quello che Android apre già,
   se può; se no, tra quelli che possono, il più aperto (`opened.json`), poi per nome. Con due orologi, anche dallo stesso nome, la
   scheda mostra icona e nome di quello che userà.
-- **Quando nessuno può** (l'Orologio di Android vuole `SET_ALARM`): la stessa scheda; sotto, in inchiostro come «controlla che si
-  ripeta», «Si apre Orologio: lì lo avvii tu» / «Opens Clock: start it there» («lì la metti tu» / «set it there»), e il tocco apre
+- L'Orologio di Android vuole `SET_ALARM`, che myGlass ha: lui può, e col tocco avvia il timer o mette la sveglia, e si apre lì.
+- **Quando nessuno può** (un orologio che vuole un permesso che myGlass non ha): la stessa scheda; sotto, in inchiostro come «controlla che si
+  ripeta», «Si apre [app]: lì lo avvii tu» / «Opens [app]: start it there» («lì la metti tu» / «set it there»), e il tocco apre
   l'orologio come l'elenco delle app, senza passargli niente. Nessun orologio nell'elenco: né scheda né riga nella pagina.
 - Pagina Ricerca, dopo «Nuovi impegni»: «Timer e sveglie» / «Timers and alarms», acceso dall'inizio (`FROM_THE_START`; `Clock` in
   `search.json`), con «Come “timer di 10 minuti”: lo avvia Orologio, solo se tocchi la riga» / «Like “10 minute timer”: Clock starts
-  it, only if you tap the row», o «… si apre Orologio, e lo avvii lì» / «… opens Clock, and you start it there» (l'orologio del timer).
+  it, only if you tap the row», o «… si apre [app], e lo avvii lì» / «… opens [app], and you start it there» (l'orologio del timer).
   `search_private` dice «messaggi, note, impegni, timer e sveglie nuovi» / «messages, notes, new events, timers and alarms», e dopo il
   calendario «“Nuovo timer” e “Nuova sveglia” all’orologio, solo quanto e a che ora» / «“New timer” and “New alarm” to the clock,
   only how long and what time».
@@ -126,14 +128,16 @@ Luce cucina», stanza e stato).
   `Search.now` lo chiama a ogni lettera con `writtenAt`, come la scheda dell'impegno; la scheda sta in `now` perché Vai (`firstOf`)
   la veda prima delle app. `SearchSpeedTest` ne misura il tempo.
 - `search/Clocks.kt` chiede ad Android in `warm`, lontano dal main thread, come `EventInsert`; la scelta è pura. Nessuna riga in
-  `<queries>` (gli orologi si vedono per l'icona, come i calendari), nessun permesso. Al tocco `ACTION_SET_TIMER` con `EXTRA_LENGTH`, o
+  `<queries>` (gli orologi si vedono per l'icona, come i calendari); un permesso, `SET_ALARM`, normale: Android non chiede niente a
+  chi installa, e myGlass con lui non può fare altro. Al tocco `ACTION_SET_TIMER` con `EXTRA_LENGTH`, o
   `ACTION_SET_ALARM` con `EXTRA_HOUR` ed `EXTRA_MINUTES`, al componente scelto e a nessun altro; niente `EXTRA_MESSAGE`.
 - `Group.Clock`, `Found.Clock` (`byGo` falso, `saysWhatItDoes`), `search/ClockCard.kt`; `slow`, `aside` e `patience` per la casa;
   `HouseRow` e `Act` col verbo chiesto; `Plan.kt` e `Written.kt` per la sveglia. Testi accanto a `find_plan*` e `search_new_events*`,
   con `plurals` per ore, minuti e secondi.
 - Test: `ErrandTest`, `ErrandPhrasesTest` (le frasi di qui, e quelle di Whisper, myCar e Home Assistant in `design-1.0-voice.md`), la
-  scelta dell'orologio, `PlanTest`, `WrittenTest`. Preview: l'amica come Plancia e come orologio, con e senza permesso sulla sua
-  attività (dice cosa riceve: solo numeri), nei quattro temi e al 200%; poi Fossify Clock e Clock You veri.
+  scelta dell'orologio, `PlanTest`, `WrittenTest`. Preview: l'amica come Plancia e come orologio, senza permesso sulla sua attività e
+  con uno suo, che myGlass non ha (dice cosa riceve: solo numeri), l'Orologio dell'emulatore, che avvia il timer, nei quattro temi e al
+  200%; poi Fossify Clock e Clock You veri.
 - Nello stesso ramo `ricerca.md`, `ricerca-casa.md`, `ricerca-scrivere.md`; le foto passano dall'`estetica` prima di `main`.
 
 **Dopo**: l'etichetta («per la pasta», scritta sulla scheda prima del tocco), le sveglie che si ripetono (`EXTRA_DAYS`), «spegni le luci
