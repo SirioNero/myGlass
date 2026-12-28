@@ -197,7 +197,7 @@
   dove sta ogni cosa (`AgendaLayout`, in dp); `AgendaSource.kt` (`Agendas`) è il solo che chiede al calendario, con lo stesso
   `PhoneCalendar` della ricerca (`impegni.md`); `AgendaPart.kt` lo disegna e dice dove stanno i suoi segni.
   - **Di un impegno niente va nel log, su disco, in una copia né a un'altra app.** Si tiene in memoria quello che si mostra, al
-    più 24 (`AGENDA_MOST`), finché sulla Home c'è un widget che lo mostra, o uno che «Annulla» può rimettere (`letGo`, come la
+    più 60 (`AGENDA_MOST`), finché sulla Home c'è un widget che lo mostra, o uno che «Annulla» può rimettere (`letGo`, come la
     copertina di «In riproduzione»). Lo guardano `AgendaTest` nei sorgenti e `agenda-quiet` nella Preview.
   - **Si legge solo mentre qualcuno guarda `Agendas.now`**, cioè con la Home in vista, e lontano dal main thread: alla prima
     occhiata, quando il calendario cambia (quando è fermo da 2 s, il tempo che riparte a ogni cambio, ma al più ogni 10 s:

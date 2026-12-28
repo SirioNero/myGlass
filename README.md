@@ -47,12 +47,12 @@ calendar, or a note in a list of your house.
 | `3.5 km in miles` | 3.5 km = 2.1748 mi |
 | `15% of 80` | 12 |
 | `headphones` | The Bluetooth page of Android's settings |
-| the title of a song | The song among your files, and a row for each of your music apps: Spotify opens on its results, others answer right there |
+| the title of a song | The song among your files, and a row for each music app you turn on: Spotify opens on its results, others answer right there |
 | an app you don't have | Apps to download, from the list of F-Droid that myGlass carries inside |
 | anything, then a tap | The first results from Wikipedia: *Show results from the web* |
 
-Close the search by mistake and it opens again as it was, for as long as you choose. Under the apps you use most are
-your last searches.
+Close the search by mistake and you find it as it was, for as long as you choose. Under the apps you use most are
+your recent searches.
 
 Contacts, events, files and messages stay out until you turn them on, each with its own permission. What you type
 stays on this phone, and the keyboard is asked not to learn it: the searches that took you somewhere stay under
@@ -87,7 +87,8 @@ knows your Home Assistant.
   Plancia. *Undo* takes it out again.
 - **Only then does Plancia get what you type**, with your tap on that list. myGlass knows no address and no token of
   your house: Plancia talks to Home Assistant. In myGlass the things of the house stay in memory, at most ten minutes
-  after your last search, never on disk, and the house asks Android for no permission.
+  after your last search; on disk only the id and the name of the list you choose for notes, out of backups. And the
+  house asks Android for no permission.
 
 Rooms and people need Plancia 0.1.46 or newer; notes need the version that comes after it.
 
@@ -155,8 +156,9 @@ will have to look for new versions yourself.
 myGlass uses the network for one thing only: when you tap “Show results from the web”, it sends what you typed to
 Wikipedia and shows its first results. *Search on the web* hands the words to your browser, which looks with its own
 search engine or with the one you write in the search settings: myGlass has none of its own. In the same way a tap on
-*Search “…” in* a music or video app hands the words to that app, which may send them to its services. With Plancia, a
-command for your house, or a note that you write in one of its lists, goes to Plancia, which sends it to your Home
+*Search “…” in* a music or video app, or an app store, hands the words to that app, which may send them to its
+services; for a store that doesn't take them, they are copied, to paste there. With Plancia, a command for your house,
+or a note that you write in one of its lists, goes to Plancia, which sends it to your Home
 Assistant; the rest of what you type stays here. A new event goes to your calendar app, and a note to your notes app,
 when you tap its row. The arrow of a person or of an event hands that place to your maps app. Nothing else leaves the
 phone.

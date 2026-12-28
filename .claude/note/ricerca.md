@@ -92,7 +92,8 @@
     fonti del telefono no: si rifanno dalle parole, coi dati che restano il loro minuto (`Shelf`), così uno spazio privato
     richiuso, un'app tolta, un messaggio cancellato o una notifica andata non tornano. Il nome dello spazio privato scritto intero
     non resta mai, toccato o no (`spentOn`): chi aprisse la ricerca dopo leggerebbe il nome di uno spazio nascosto, con la riga che
-    lo apre (`elenco.md`); e la riga che lo chiede ad Android arriva a qualcosa (`Searching.reached`), ma tra le ultime ricerche no.
+    lo apre (`elenco.md`); e la riga che lo chiede ad Android arriva a qualcosa (`Searching.reached`), ma tra le ultime ricerche no;
+    e nemmeno quelle parole quando toccano un'altra riga, una pagina di Android o il web (`recentOn`).
   - Torna solo dalla porta della ricerca: l'elenco tirato su è sempre pulito, e «Cerca» sulla Home non mostra mai le parole.
     Riaperta le ha tutte scelte (`TextRange(0, n)`; il colore della scelta è quello del cursore, al 40% sotto le lettere:
     `Field`) con la tastiera su: una lettera le sostituisce, la X le toglie. Il punto lo chiede `Return` con
@@ -108,7 +109,7 @@
     Home torna sullo schermo, e lì si pulisce il file; mai mentre si apre, che la molla la muove (`RecentPane.kt`). Il file si
     pulisce anche a ogni avvio di myGlass e quando si sceglie un altro tempo, sempre dopo aver letto qual è (`Search.cleanRecents`):
     con la settimana dell'inizio se ne andrebbero quelle di chi ha scelto un mese. Controllo `recent-cleaned`. Non ci vanno mai: le app della riga delle app, che sono già tra le più usate, lo spazio
-    privato (`secret`), conversazioni, SMS e notifiche, le cui parole cercano quello che altri hanno scritto, note, impegni
+    privato (`secret`) e il suo nome scritto intero, qualunque riga abbia toccato (`recentOn`), conversazioni, SMS e notifiche, le cui parole cercano quello che altri hanno scritto, note, impegni
     nuovi, conti, e quello che `sendable` butta (numeri di telefono, mail, indirizzi, numeri di più di sei cifre, codici, meno di
     tre lettere, più di cinque parole o di 40 segni). I segni sono quelli che non sono spazi: «tv a» ne ha tre.
   - Stanno a campo vuoto sotto «Più usate», sullo stesso vetro dei risultati (`AppsOverPane`), che comincia 24 dp sotto le

@@ -234,3 +234,10 @@ internal val Found.reached: Reached?
  * Whoever opened the search after that would read it, with the row that opens a space that is hidden while it is locked.
  */
 internal fun spentOn(written: String, spent: String?, space: Collection<String>): String? = if (asksForSpace(written, space)) written else spent
+
+/**
+ * What the [typed] words that [reached] something are among the recent searches: nothing where they are the whole name of the
+ * private space, as one of its names that find it says it ([space]), whatever row they reached, as with [spentOn]. Whoever opened the
+ * search after that would read them there, and a touch would bring the row that opens a space that is hidden while it is locked.
+ */
+internal fun recentOn(typed: String, reached: Reached?, space: Collection<String>): Reached? = reached.takeUnless { asksForSpace(typed, space) }
