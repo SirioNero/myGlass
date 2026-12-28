@@ -40,6 +40,8 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.LocalTextSelectionColors
+import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -791,30 +793,34 @@ fun Field(
 ) {
     val theme = LocalTheme.current
     val ground = if (onGlass) Modifier else Modifier.clip(RoundedCornerShape(16.dp)).background(theme.ink.copy(alpha = QUIET))
-    BasicTextField(
-        value,
-        change,
-        modifier.fillMaxWidth().then(ground),
-        textStyle = Type.Body.copy(color = theme.ink),
-        cursorBrush = SolidColor(theme.accent),
-        singleLine = single,
-        keyboardOptions = keyboard,
-        keyboardActions = actions,
-        decorationBox = { inner ->
-            val more = if (onGlass) FIELD_ROUND else 0.dp
-            Row(Modifier.padding(start = FIELD_END + more, top = 13.dp, end = if (signs == null) FIELD_END + more else more, bottom = 13.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (glyph != null) {
-                    WordGlyph(glyph, theme.ink.copy(alpha = ON_QUIET), FIELD_SIGN, modifier = lens)
-                    Spacer(Modifier.width(FIELD_GAP))
+    // What is chosen in it has the colour of the caret, as its handles: the search chooses all its words when it opens again.
+    val chosen = remember(theme.accent) { TextSelectionColors(handleColor = theme.accent, backgroundColor = theme.accent.copy(alpha = 0.4f)) }
+    CompositionLocalProvider(LocalTextSelectionColors provides chosen) {
+        BasicTextField(
+            value,
+            change,
+            modifier.fillMaxWidth().then(ground),
+            textStyle = Type.Body.copy(color = theme.ink),
+            cursorBrush = SolidColor(theme.accent),
+            singleLine = single,
+            keyboardOptions = keyboard,
+            keyboardActions = actions,
+            decorationBox = { inner ->
+                val more = if (onGlass) FIELD_ROUND else 0.dp
+                Row(Modifier.padding(start = FIELD_END + more, top = 13.dp, end = if (signs == null) FIELD_END + more else more, bottom = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (glyph != null) {
+                        WordGlyph(glyph, theme.ink.copy(alpha = ON_QUIET), FIELD_SIGN, modifier = lens)
+                        Spacer(Modifier.width(FIELD_GAP))
+                    }
+                    Box(Modifier.weight(1f).then(words)) {
+                        if (value.text.isEmpty()) Hint(hint, brief, Modifier.padding(start = FIELD_HINT))
+                        inner()
+                    }
+                    signs?.invoke()
                 }
-                Box(Modifier.weight(1f).then(words)) {
-                    if (value.text.isEmpty()) Hint(hint, brief, Modifier.padding(start = FIELD_HINT))
-                    inner()
-                }
-                signs?.invoke()
-            }
-        },
-    )
+            },
+        )
+    }
 }
 
 /** All of a [hint], or the [brief] one where large letters leave no room for it. Whoever has the screen read hears all of it there too. */
