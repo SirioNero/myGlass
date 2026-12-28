@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.net.Uri
 import android.os.Process
 import android.provider.MediaStore
 import android.util.Log
@@ -30,14 +31,23 @@ private const val LABEL = 40
 
 /**
  * A music app of the phone that lets other apps look for something in it: who it is, by the certificate it is signed with ([signed]),
- * the class of its service ([service]), its name, and the activity that it opens to look for words itself, if it has one
- * ([searches]). Nothing of it is asked of the app: all of it Android says.
+ * the class of its service ([service]), its name, the activity that it opens to look for words itself, if it has one ([searches]),
+ * and the page of its own results that it opens, if it is one of [RESULTS_AT] ([results]). Nothing of it is asked of the app: all
+ * of it Android says.
  */
-internal data class PlayerApp(val signed: Signed, val service: String, val label: String, val searches: String?) {
+internal data class PlayerApp(val signed: Signed, val service: String, val label: String, val searches: String?, val results: OwnResults? = null) {
     val app: String get() = signed.app
 
-    /** The app, open on its own search of [words]: that is the app's own, as it is when somebody looks there. */
-    fun search(words: String): Intent? = searches?.let {
+    /** Whether a touch on its name opens it on its own results: then it is never asked anything. */
+    val opens: Boolean get() = results != null
+
+    /**
+     * The app, open on its own results of [words], or else on its own search of them: that is the app's own, as it is when somebody
+     * looks there.
+     */
+    fun search(words: String): Intent? = results?.let {
+        Intent(Intent.ACTION_VIEW, Uri.parse(resultsFor(it.address, words))).setComponent(ComponentName(app, it.activity))
+    } ?: searches?.let {
         Intent(MediaStore.INTENT_ACTION_MEDIA_SEARCH).setComponent(ComponentName(app, it)).putExtra(SearchManager.QUERY, words)
     }
 }
@@ -152,10 +162,10 @@ internal class MusicApps(
 
     /**
      * Asks [app] for what was [typed], for one touch on its name: nothing goes to it before. What it says goes under all the rest,
-     * and with other words it goes.
+     * and with other words it goes. One that opens on its own results is never asked.
      */
     fun ask(app: PlayerApp, typed: String) {
-        if (!isOn(app)) return
+        if (!isOn(app) || app.opens) return
         val words = askedFor(typed)
         val asked = times.incrementAndGet()
         synchronized(answering) { said.update { it.with(words, app.app, Heard.Asking, asked) } }
@@ -219,7 +229,7 @@ internal class MusicApps(
             val service = services.first { it.packageName == one.app && it.name == one.service }
             val by = packages.signer(one.app) ?: return@mapNotNull null
             val label = told(service.applicationInfo.loadLabel(packages), LABEL) ?: one.app
-            PlayerApp(Signed(one.app, by), one.service, label, packages.searchIn(one.app))
+            PlayerApp(Signed(one.app, by), one.service, label, packages.searchIn(one.app), packages.resultsIn(one.app))
         }.sortedBy { it.label.lowercase() }
     }
 
@@ -245,4 +255,14 @@ internal class MusicApps(
     private fun PackageManager.searchIn(app: String): String? =
         queryIntentActivities(Intent(MediaStore.INTENT_ACTION_MEDIA_SEARCH).setPackage(app), PackageManager.ResolveInfoFlags.of(0))
             .mapNotNull { it.activityInfo }.firstOrNull { it.exported && it.permission == null }?.name
+
+    /**
+     * The page of its own results that [app] opens, if it is one of [RESULTS_AT]: at the first of its addresses that Android says an
+     * activity of it opens, one that any app may open. Android is asked with its package, and with words that are nobody's.
+     */
+    private fun PackageManager.resultsIn(app: String): OwnResults? = RESULTS_AT[app].orEmpty().firstNotNullOfOrNull { address ->
+        val page = Intent(Intent.ACTION_VIEW, Uri.parse(resultsFor(address, "music"))).setPackage(app)
+        queryIntentActivities(page, PackageManager.ResolveInfoFlags.of(0)).mapNotNull { it.activityInfo }
+            .firstOrNull { it.exported && it.permission == null }?.let { OwnResults(address, it.name) }
+    }
 }

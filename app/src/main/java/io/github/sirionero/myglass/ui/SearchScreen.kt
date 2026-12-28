@@ -245,7 +245,7 @@ private fun PlayersBlock(search: Search, sight: Boolean) {
                 if (at > 0) Hairline()
                 val line = playerLine(app.app, chosen.players, granted.players)
                 val own = when {
-                    line == PlayerLine.On && app.app in refused -> stringResource(R.string.player_refused)
+                    line == PlayerLine.On && app.app in refused && !app.opens -> stringResource(R.string.player_refused)
                     line == PlayerLine.Copied -> stringResource(R.string.search_player_copied)
                     else -> null
                 }

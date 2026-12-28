@@ -179,7 +179,7 @@ fun SearchResults(
     if (house) KeptUp(searching) { sight.within(extent) }
     // Those that send the words to a music app.
     val sendTo = remember(musicApps, chosen.players, granted.players, refused) {
-        musicApps.orEmpty().filter { playerLine(it.app, chosen.players, granted.players) == PlayerLine.On && (it.app !in refused || it.searches != null) }
+        musicApps.orEmpty().filter { playerLine(it.app, chosen.players, granted.players) == PlayerLine.On && (it.app !in refused || it.searches != null || it.opens) }
     }
     val sendable = remember(typed) { search.canSend(typed) }
     val sends = sendTo.isNotEmpty() && sendable
