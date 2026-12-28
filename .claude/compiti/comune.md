@@ -49,6 +49,18 @@ comando che scrive tanto tieni il fondo.
     `feature/new-events`, con le parole del direttore artistico).
   - un impegno salvato lì resta «Offline (mai sincronizzato)»: nel calendario di Android non arriva, e myGlass non lo vede. La
     0.8.0 diceva «Niente in programma»: lo corregge `fix/own-calendars`, prima che esca.
+  - su un telefono senza calendari la sua «Sincronizzazione CalDAV» risponde «Non é stato trovato nessun calendario
+    sincronizzabile» (corsa 52222479638). Con un calendario sul telefono, spuntato lì, un impegno nuovo ci va da sé, e myGlass lo
+    trova subito, nella ricerca e nell'Agenda (corsa 52224570464). Un calendario solo del telefono lo fa Etar («Aggiungi calendario
+    offline»); uno in rete, un account.
+  - **chi in Fossify ha già salvato qualcosa** (l'utente, quasi di certo) trova ancora «Calendario locale» scelto anche dopo aver acceso
+    la sincronizzazione, e gli impegni nuovi restano lì finché nella pagina dell'impegno non tocca «Calendario locale» e sceglie
+    l'altro; quelli vecchi restano dov'erano (corsa 52227551906). myGlass in quel caso ha un calendario da leggere, vuoto, e dice
+    «Niente in programma»: di più non può sapere.
+- **Per chi ritocca la nota** (`feature/notes`), dal direttore artistico, oltre a quello che c'è nel compito: in inglese, sotto «Make it
+  a note», «Choose first where they go» diventa «First choose where notes go»; e due foto che mancano: la pagina «Ricerca» come la
+  vedrà l'utente la prima volta (la casa con le note spente e niente scelto: «Nessun posto» acceso, «Un elenco di casa» e una frase
+  sola), e la riga verso Notally con la sua icona (`apps-notes`).
 - L'emulatore disegna circa un fotogramma al secondo, con le animazioni delle app spente: fluidità e movimenti NON si
   giudicano lì. Quello che non hai potuto vedere dillo ("non provato").
 - Un controllo che non passa va capito, non allentato. Le foto si GUARDANO con Read, non basta `checks.txt`.
