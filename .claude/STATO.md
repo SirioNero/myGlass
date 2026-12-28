@@ -26,7 +26,7 @@ sulla tastiera del telefono nessuna prova l'ha visto (nell'emulatore i tasti di 
 
 **Pubblicata dall'utente il 28 dicembre alle 06:26 UTC** (tag `v0.8.0` = a29a53ea, Release 52239365043 riuscita). Controllata: `check-release.sh` dice versionCode 800, il
 certificato di sempre, i permessi attesi, il testo nella pagina; l'aggiornamento dalla versione pubblicata è giusto, sette controlli su sette, con Android 15 (52240113636) e 17
-(52240134309). Quello che salva (`compiti/saved.sh v0.8.0`) è in `feature/saved-0.8`, da unire in `main` con la Build verde. `release/v0.8.0` non si tocca più: una correzione urgente è una 0.8.1, da lì.
+(52240134309). Quello che salva (`compiti/saved.sh v0.8.0`) è nelle prove, in `main`. È finita. `release/v0.8.0` non si tocca più: una correzione urgente è una 0.8.1, da lì.
 
 **Le pagine su GitHub si rifanno** (richiesta dell'utente, 28 dicembre 06:29: «la presentazione su github, mettendo in risalto sì l'aspetto ma soprattutto la potenza della funzione di
 ricerca e l'ottima integrazione con HA»; Plancia «come il ponte per HA», «mostrando gli esempi di MyCar e MyGlass», «in primis mycar piuttosto che gearslip», e il suo repository si
@@ -73,8 +73,8 @@ raccolte (direttore artistico). `feature/last-home-menu` non si unisce: c'è gi�
 3. **La musica che si trova**: «non funziona (provato Spotify e Xonos)», e poi «in Spotify mi interessa di più» (`feature/music-found`). Spotify non lascia cercare dentro di sé alle altre app: si apre sui suoi risultati, e
    dentro myGlass rispondono i servizi che l'utente ha già aperto in **myCar**. Xonos: la modifica del 25 dicembre che gli fa conoscere myGlass (`claude/myglass-ricerca`) non è mai stata unita, l'ultima Xonos pubblicata è del 4 novembre; la squadra la prova col vero Music Assistant.
 4. **«Ho rilevato myCar, vuoi che includa gli account registrati su myCar anche su myGlass?»**: brani e film cercati coi servizi di myCar, e una scheda in sovraimpressione, a fuoco, «nel modo più figo possibile»
-   (`feature/found-app`). Deciso: gli accessi restano in myCar, che risponde solo a myGlass (stessa firma); a myGlass non arrivano cookie, token o password, né un permesso di rete in più. La porta di myCar è una patch sul ramo
-   `ci/try-mycar-door` di questo repository, da portare su un ramo `claude/…` del suo quando la sessione ci può scrivere; la unisce l'utente.
+   (`feature/found-app`). Deciso: gli accessi restano in myCar, che risponde solo a myGlass (stessa firma); a myGlass non arrivano cookie, token o password, né un permesso di rete in più. La porta di myCar sta
+   sul ramo `claude/porta-myglass` di quel repository (workflow `mycar-door.js`, dalle 07:02; la sessione ci può scrivere dal 28 dicembre), e la unisce l'utente. **Lì le modifiche le scrive solo Fable 5.2**: è la regola dell'utente nel suo `CLAUDE.md`. Il patto fra le due app nasce in `now/mycar/patto.md` della scratchpad, poi va in `docs/SOURCES.md`.
 5. **Per la 1.0.0**: la voce nella ricerca («attiva un timer», «dove è Caterina»), la strada più pulita. Studio e prova in `docs/voice-1.0`, `compiti/design-1.0-voice.md`. Da cui si parte: ascoltano le orecchie che ci sono già sul telefono, senza
    rete (il riconoscimento di myCar, o quello scelto in Android); la testa è la ricerca com'è; i timer vanno all'orologio del telefono, il resto a Home Assistant con Plancia. I permessi nuovi (microfono, sveglie) si chiedono allora.
 
