@@ -19565,8 +19565,8 @@ def new_events_many():
 
 def from_recent(typed, field=FIELD, clear=CLEAR, more="Mostra altri"):
     """These words written in the field by a touch on their recent search, with the field empty, under «Mostra altri» if they are not
-    among the first; then there is the keyboard, and what they find. The keyboard goes first: uiautomator has what is under it, and a
-    touch there would be a letter."""
+    among the first; then there is what they find, and the keyboard stays down. The keyboard goes first: uiautomator has what is under
+    it, and a touch there would be a letter."""
     if writing():
         begin_to_scroll(find(field))
     if not find(typed) and find(more):
@@ -19785,10 +19785,20 @@ def together_page(looks):
 def together_new_high():
     """«cena sabato», from its recent search, with the keyboard: the events found are the card of the first, two rows, «Mostra altri»
     and the row of those over, and the card of a new event is where the order of the groups has it. Where it ends, from the top: under
-    the events it may end at PLAN_HIGH dp at the most; over them, as Group has it now, it is right over the events."""
+    the events it may end at PLAN_HIGH dp at the most; over them, as Group has it now, it is right over the events. Under the light
+    look, which together-new-themes has not for these words."""
     adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
+    start_with({**settings(), "theme": "light", "photo": None})
     opens_empty("With events on four Saturdays to come and two over")
-    from_recent(NEW_TOGETHER["both"])
+    typed = NEW_TOGETHER["both"]
+    from_recent(typed)
+    # As who has typed them: a touch on the recent search leaves the keyboard down, and one on the words brings it.
+    field = find(typed)
+    if not field:
+        raise Unseen(f"{typed} is not in the field. On the screen: {words()}")
+    touch("tap", *centre(field))
+    if not until(writing, 10):
+        raise Unseen(f"a touch on {typed} in the field did not bring the keyboard")
     over = past_row(2)
     if not on_screen(lambda: find(IN_EVENTS) and find(over) and find("Mostra altri"), 20):
         raise Unseen(f"«cena sabato» has not, with the keyboard, the events with «Mostra altri» and the row of those over, or the screen "
