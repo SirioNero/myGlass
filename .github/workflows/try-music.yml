@@ -20,7 +20,8 @@ name: Try music
 # - the server: `fast` (the songs only), `others6` (a service more that answers each search after 6 s, with two songs of its
 #   own for each word), `slow6` (the same with none).
 # What is tried is TRY. A push runs it when this file changes, and not for the scripts alone: so to try another myGlass that
-# goes out, a push of the line SIGNED_RUN is all it takes. About 35 minutes, and the queue for the machines.
+# goes out, a push of the line SIGNED_RUN is all it takes. About 35 minutes, and the queue for the machines. A run publishes
+# the folders of its jobs, each with its run.txt, and leaves those of the others as they were.
 on:
   push:
     branches: ["ci/try-music", "ci/try-music-*"]
@@ -29,7 +30,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: try-music-${{ github.ref_name }}
+  group: ${{ github.workflow }}-${{ github.ref_name }}
   cancel-in-progress: true
 
 env:
@@ -442,9 +443,19 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/results" 2> /dev/null || { echo "::warning::Nothing to publish"; exit 0; }
           branch="ci/preview-${GITHUB_REF_NAME//[^A-Za-z0-9.-]/-}"
+          url="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          for job in */; do echo "run $GITHUB_RUN_ID of ${GITHUB_SHA::8}, published $(date -u +%FT%TZ)" > "$job/run.txt"; done
+          # The folders of the jobs that this run did not have, as the run before left them.
+          mkdir "$RUNNER_TEMP/before"
+          if git -C "$RUNNER_TEMP/before" init -q && git -C "$RUNNER_TEMP/before" fetch -q --depth 1 "$url" "$branch" 2> /dev/null; then
+            git -C "$RUNNER_TEMP/before" checkout -q FETCH_HEAD
+            for old in "$RUNNER_TEMP/before"/*/; do
+              [ -e "$(basename "$old")" ] || cp -r "$old" .
+            done
+          fi
           git init -q -b "$branch"
           git add -A
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -q -m "Try music of ${GITHUB_SHA::7} ($GITHUB_REF_NAME)"
-          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
+          git push -q -f "$url" "$branch"
           echo "Published to $branch"
