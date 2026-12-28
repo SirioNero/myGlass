@@ -17,6 +17,7 @@ import io.github.sirionero.myglass.events.firstDay
 import io.github.sirionero.myglass.events.from
 import io.github.sirionero.myglass.events.going
 import io.github.sirionero.myglass.events.hour
+import io.github.sirionero.myglass.events.nextChange
 import io.github.sirionero.myglass.events.pieces
 import io.github.sirionero.myglass.events.said
 import io.github.sirionero.myglass.events.startOf
@@ -55,6 +56,13 @@ sealed interface Agenda {
      */
     data class Known(val events: List<Event>, val at: Long, val zone: ZoneId, val hours24: Boolean) : Agenda {
         val today: LocalDate get() = Instant.ofEpochMilli(at).atZone(zone).toLocalDate()
+
+        /**
+         * Whether [later], read after this, shows all that this shows, in the same way: the same events, each as it was, on the same
+         * clock, and none of them began or ended between the two moments, nor did a day ([nextChange]). Then nothing is drawn again:
+         * while an app syncs, Android says that the calendar changed for each row it writes, and most are not in these seven days.
+         */
+        fun sameAs(later: Known): Boolean = events == later.events && zone == later.zone && hours24 == later.hours24 && later.at in at until events.nextChange(at, zone)
     }
 
     /**

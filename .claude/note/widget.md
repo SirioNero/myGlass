@@ -200,10 +200,14 @@
     più 24 (`AGENDA_MOST`), finché sulla Home c'è un widget che lo mostra, o uno che «Annulla» può rimettere (`letGo`, come la
     copertina di «In riproduzione»). Lo guardano `AgendaTest` nei sorgenti e `agenda-quiet` nella Preview.
   - **Si legge solo mentre qualcuno guarda `Agendas.now`**, cioè con la Home in vista, e lontano dal main thread: alla prima
-    occhiata, quando il calendario cambia (letto una volta, dopo 400 ms di calma), al prossimo inizio o fine di quello che si
-    mostra (`nextChange`), a mezzanotte, quando cambiano ora o fuso, dopo un sì e tornando sullo schermo dove non era permesso
-    (`back`: Android non dice a nessuno che il permesso è arrivato). Mai ogni minuto. Con la Home fuori vista si stacca da tutto,
-    anche dal calendario (`agenda-still`). Quello che non si legge non cancella quello che c'era.
+    occhiata, quando il calendario cambia (quando è fermo da 2 s, il tempo che riparte a ogni cambio, ma al più ogni 10 s:
+    `stillAfter` in `events/Still.kt`, come la ricerca), al prossimo inizio o fine di quello che si mostra (`nextChange`), a
+    mezzanotte, quando cambiano ora o fuso, dopo un sì e tornando sullo schermo dove non era permesso (`back`: Android non dice a
+    nessuno che il permesso è arrivato); questi ultimi subito. Mai ogni minuto. Con la Home fuori vista si stacca da tutto, anche dal
+    calendario (`agenda-still`). Quello che non si legge non cancella quello che c'era. Quello che mostra uguale a prima (gli stessi
+    impegni, e niente è cominciato o finito nel frattempo: `Agenda.Known.sameAs`) non si dice di nuovo, e il widget non si
+    ridisegna: alla prima sincronizzazione di otto anni di Baïkal con DAVx⁵ (6.639 righe) la Home lo rileggeva e ridisegnava 200
+    volte in 121 s, dopo 400 ms di calma ognuna (corsa 52253175379).
   - Si elenca da adesso fino alla fine del settimo giorno (`AGENDA_DAYS`): quello in corso e quello che viene, per ora d'inizio, e
     di tutto il giorno prima degli altri dello stesso giorno (`byTime`), ognuno sotto il giorno in cui comincia, o sotto oggi se è
     cominciato prima (`listed`). Oggi non ha una riga, gli altri giorni sì («DOMANI», «VENERDÌ 25»). Uno che si ripete c'è ogni

@@ -496,6 +496,23 @@ class AgendaTest {
         assertEquals("Mercoledì 23. Niente in programma nei prossimi sette giorni", known(now).told(emptyList(), italian, "Niente in programma nei prossimi sette giorni"))
     }
 
+    /** While an app syncs, Android says that the calendar changed for each row it writes: what shows the same is not drawn again. */
+    @Test
+    fun `what is read again and shows the same is not drawn again`() {
+        val coffee = timed("2026-12-23T09:00", "2026-12-23T10:15", "Caffè con Elena")
+        val dinner = timed("2026-12-24T20:00", "2026-12-24T23:00", "Cena della vigilia")
+        val first = known(now, coffee, dinner)
+        // Read again a moment later, as new events with the same words, as Android gives them.
+        assertTrue(first.sameAs(known(now + 5_000, coffee.copy(), dinner.copy())))
+        // Not once the coffee is over, nor at midnight, nor with another title, one less, other hours or another zone.
+        assertFalse(first.sameAs(known(at("2026-12-23T10:15"), coffee, dinner)))
+        assertFalse(first.sameAs(known(at("2026-12-24T00:00"), coffee, dinner)))
+        assertFalse(first.sameAs(known(now + 5_000, coffee, dinner.copy(title = "Cena"))))
+        assertFalse(first.sameAs(known(now + 5_000, coffee).copy()))
+        assertFalse(first.sameAs(known(now + 5_000, coffee, dinner).copy(hours24 = false)))
+        assertFalse(first.sameAs(known(now + 5_000, coffee, dinner, zone = newYork)))
+    }
+
     @Test
     fun `with no calendar to read TalkBack says today, that, and what a touch tells`() {
         val monday = Agenda.NoCalendar(at("2026-12-28T09:41"), rome)

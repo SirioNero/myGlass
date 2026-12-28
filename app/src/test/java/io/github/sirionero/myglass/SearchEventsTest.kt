@@ -349,6 +349,33 @@ class SearchEventsTest {
         }
     }
 
+    /** An app that syncs, as DAVx5 does, writes its rows one after the other, and Android says that the calendar changed for each. */
+    @Test(timeout = 30_000)
+    fun `a calendar that changes many times in a row is read again once, when it is still`() = runBlocking {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val asked = AtomicInteger()
+        val changed = AtomicInteger()
+        val calendar = MutableSharedFlow<Unit>()
+        var there = listOf(dentist)
+        val planner = Planner(scope, { _, _ -> asked.incrementAndGet(); there }, { calendar }, clock = { now }) { changed.incrementAndGet() }
+        try {
+            planner.refresh()
+            assertEquals(listOf(dentist), planner.now().events)
+            withTimeout(5_000) { calendar.subscriptionCount.first { it == 1 } }
+            // Twenty writes a tenth of a second apart, the last of which brings the dinner: read once more, and not twenty times.
+            repeat(20) {
+                if (it == 19) there = listOf(dentist, dinner)
+                calendar.emit(Unit)
+                delay(100)
+            }
+            withTimeout(10_000) { while (changed.get() == 0) delay(10) }
+            assertEquals(2, asked.get())
+            assertEquals(listOf(dentist, dinner), planner.now().events)
+        } finally {
+            scope.cancel()
+        }
+    }
+
     @Test
     fun `a calendar that can't be read finds nothing, and is not one in which nothing is planned`() = runBlocking {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)

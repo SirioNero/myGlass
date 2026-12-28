@@ -76,10 +76,13 @@
   `Memory` come i contatti): si legge quando qualcuno scrive e la fonte è accesa, da un anno fa a un anno avanti (`YEAR`, da
   `Instances`), e nello stesso momento, su un filo suo, quello che è finito fino a cinque anni fa (`BACK`, `before`): la prima
   risposta aspetta la più lunga delle due, non tutte e due una dopo l'altra. Se quella più indietro non si legge, c'è l'anno.
-  Se ne va un minuto dopo la ricerca. Mentre lo tiene ascolta il calendario: un secondo dopo un cambio rilegge, e chi ha i risultati
-  sullo schermo li rifà (`ready`), solo se quello che ha letto non è quello che aveva dato (`Diary.sameAs`): Android avvisa
-  per ogni sua scrittura, anche per un promemoria che suona o il colore di un calendario, e ogni volta ripartirebbero tutte
-  le fonti lente, con quella che tarda in fondo. **Spenta, o senza permesso, del calendario non si chiede niente, nemmeno all'avvio**
+  Se ne va un minuto dopo la ricerca. Mentre lo tiene ascolta il calendario: rilegge quando è fermo da 2 s, e il tempo riparte a
+  ogni cambio, ma mentre continua a cambiare al più ogni 10 s (`stillAfter` e `readAgainAt` in `events/Still.kt`, puro, con
+  `CalendarStillTest`; lo stesso per il widget). Chi ha i risultati sullo schermo li rifà (`ready`) solo se quello che ha letto non è
+  quello che aveva dato (`Diary.sameAs`): Android avvisa per ogni sua scrittura, anche per un promemoria che suona o il colore di un
+  calendario, e ogni volta ripartirebbero tutte le fonti lente, con quella che tarda in fondo. DAVx⁵ scrive una riga alla volta:
+  alla prima sincronizzazione di otto anni di Baïkal (6.639 righe, corsa 52264912201) la ricerca aperta su «impegni», che rileggeva
+  un secondo dopo ogni cambio, ha letto 209 volte in 103 s, 11,5 s passati a leggere, con myGlass fino al 100% di un core. **Spenta, o senza permesso, del calendario non si chiede niente, nemmeno all'avvio**
   (`SearchEventsTest`).
 - Si trovano per le parole del titolo e del luogo (`Diary.find` in `Days.kt`, puro, con le regole di `Names.kt` e
   `Find.kt`), mai per la descrizione né per gli invitati, che non si leggono nemmeno. Solo alcune parole chiedono un tempo
@@ -168,7 +171,8 @@
 ## Nel widget
 
 - «Agenda» (`widget.md`) legge con lo stesso `PhoneCalendar`, da adesso alla fine del settimo giorno, solo con la Home in vista, e
-  si rilegge da sé a `nextChange`: niente ogni minuto. Quello che ha letto resta in memoria mentre la Home non si vede, e se ne va
+  si rilegge da sé a `nextChange`: niente ogni minuto. Dopo un cambio del calendario rilegge come la ricerca, quando è fermo
+  (`stillAfter`), e quello che mostra uguale a prima non lo ridisegna (`Agenda.Known.sameAs`). Quello che ha letto resta in memoria mentre la Home non si vede, e se ne va
   quando sulla Home non c'è più un widget che lo mostra, né uno che «Annulla» può rimettere (`letGo`). Di uno che si ripete
   mostra ogni volta, non solo la prossima (`once` è della ricerca). Dice quando con le stesse `Words`, e per uno di più giorni o
   che finisce oggi un po' diverso (`inAgenda` in `widget/Agenda.kt`). La linea passa da `line` contro lo sfondo che ha davvero
