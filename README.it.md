@@ -23,16 +23,16 @@
 
 ## Una ricerca sola
 
-Tira giù la Home, o tocca **Cerca**, e scrivi. Un campo solo trova le app e le azioni dentro le app, le tue chat per
-nome, le impostazioni di Android, conti e misure, i contatti con quello che puoi farci, gli impegni, i file, le canzoni,
-gli SMS e le notifiche, le cose di casa, le app da scaricare e, con un tocco, il web. App, conti e impostazioni arrivano
-con la lettera stessa; il resto subito dopo.
-
 <p align="center">
   <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/search-it-still.webp"><img src="docs/screenshots/search-it.webp" width="400" alt="Sei ricerche una dopo l'altra: cal trova due app, un contatto e due file; cucina porta quella stanza di casa; domani porta gli impegni di domani; molo trova due messaggi; 3,5 km in miglia dà 2,1748 mi; cuffie trova la pagina Bluetooth"></picture>
 </p>
 
 <p align="center"><i>Sei ricerche, come arrivano sul telefono. Nomi e dati sono inventati.</i></p>
+
+Tira giù la Home, o tocca **Cerca**, e scrivi. Un campo solo trova le app e le azioni dentro le app, le tue chat per
+nome, le impostazioni di Android, conti e misure, i contatti con quello che puoi farci, gli impegni, i file, le canzoni,
+gli SMS e le notifiche, le cose di casa, le app da scaricare e, con un tocco, il web. App, conti e impostazioni arrivano
+con la lettera stessa; il resto subito dopo.
 
 | Scrivi | Hai |
 |---|---|

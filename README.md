@@ -23,16 +23,16 @@
 
 ## One search
 
-Pull down the Home, or tap **Search**, and type. One field finds your apps and the actions inside them, your chats by
-their name, Android's settings, sums and measures, your contacts with what you can do with them, your events, files,
-songs, text messages and notifications, the things of your house, apps to download and, with a tap, the web. Apps,
-sums and settings come with the letter itself; the rest right after.
-
 <p align="center">
   <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/search-en-still.webp"><img src="docs/screenshots/search-en.webp" width="400" alt="Six searches one after the other: cal finds two apps, a contact and two files; kitchen brings that room of the house; tomorrow brings tomorrow's events; pier finds two messages; 3.5 km in miles gives 2.1748 mi; headphones finds the Bluetooth page"></picture>
 </p>
 
 <p align="center"><i>Six searches, as they come on the phone. Names and data are invented.</i></p>
+
+Pull down the Home, or tap **Search**, and type. One field finds your apps and the actions inside them, your chats by
+their name, Android's settings, sums and measures, your contacts with what you can do with them, your events, files,
+songs, text messages and notifications, the things of your house, apps to download and, with a tap, the web. Apps,
+sums and settings come with the letter itself; the rest right after.
 
 | You type | You get |
 |---|---|
