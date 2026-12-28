@@ -540,7 +540,8 @@
     sulla tastiera non apre niente, abbassa la tastiera e lascia la scheda e le parole), `plan-taps` (un tocco sulla scheda apre
     l'amica con titolo, inizio, fine, tutto il giorno, ripetizione, il tipo e i nomi di tutto quello che le arriva, e nient'altro:
     un'ora, due ore, tutto il giorno, più giorni, ogni martedì; di uno di tutto il giorno l'inizio e la fine stanno nel loro giorno
-    sia in UTC sia sull'orologio, e a nessuna mezzanotte; tornati indietro, niente la riapre da sé), `plan-nothing` («venerdi 17»,
+    sia in UTC sia sull'orologio, e a nessuna mezzanotte; la scheda dice «Si apre in Friend, già riempito», e di ogni martedì «Si
+    apre in Friend: guarda lì che si ripeta»; tornati indietro, niente la riapre da sé), `plan-nothing` («venerdi 17»,
     «Formula 1» e «meteo domani» non hanno la scheda), `plan-off` («Nuovi impegni» nella pagina della ricerca dice che Friend si
     apre già riempito; spento non c'è la scheda, riacceso sì; con la pagina dell'amica spenta nessuna app apre un impegno nuovo, e
     non c'è né la scheda né la riga), `plan-quiet` (di quello che si è scritto niente nel log di myGlass, e nei suoi file nessuno
@@ -831,7 +832,7 @@
       `real_apps.py`, con versione e SHA-256 dall'indice firmato di F-Droid.
     - `apps-calendars`, anche lui solo col suo nome: la pagina di un impegno nuovo dei calendari veri, riempita dalla scheda
       della ricerca (`ricerca-scrivere.md`). Di Etar e Fossify Calendar mette sul telefono quelli che la corsa ha portato
-      (`real_apps.py`: Fossify Calendar non ha ancora la sua riga, e `calendars-fossify` è `not seen`), dà al calendario
+      (`real_apps.py`: Fossify Calendar è in `NAMED`, che i gruppi `apps…` non mettono con tutte le altre), dà al calendario
       dell'emulatore il permesso del calendario e scrive un calendario del telefono dove salvare (`a_calendar`). Ognuno a sua
       volta è la sola app che apre un impegno nuovo, con l'orologio di Roma: `calendars-emulator` (`not seen`: quello degli
       emulatori ha nel manifest la pagina di un impegno nuovo e non la sua classe, e si ferma; lo si legge nel crash), `calendars-etar`,

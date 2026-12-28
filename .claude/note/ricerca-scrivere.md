@@ -57,7 +57,8 @@
   16 gennaio», «Ogni martedì, alle 18:00», l'anno solo oltre sei mesi), con le parole dei giorni di `events/`, in un `FlowRow`:
   dove non stanno le ore vanno sotto, intere, e un pezzo solo più largo della riga, come coi caratteri al 200%, va a capo tra le
   sue parole, mai dentro una, con un numero tenuto alla parola dopo («domenica» «10 gennaio», `numbersKept`); e «Si apre in
-  %1$s, già riempito», o «nel calendario». Per TalkBack è un nodo solo, un tasto che dice «Apri in %1$s»: «Nuovo impegno:
+  %1$s, già riempito», o «nel calendario». Di quello che si ripete (`repeats`) non dice «già riempito», ma «Si apre in %1$s:
+  guarda lì che si ripeta»: Fossify Calendar la ripetizione non la prende (sotto). Per TalkBack è un nodo solo, un tasto che dice «Apri in %1$s»: «Nuovo impegno:
   Dentista, martedì 29 dicembre, alle 15:00. Si apre in Calendario, già riempito» (`aloud`, con la data intera). Premuta come le
   altre righe; un tocco conta mezzo secondo dopo che è arrivata (`seesDown`, `cameFor`).
 - Vai non la apre e non la evidenzia mai (`byGo` falso): quando è la prima Vai abbassa la tastiera e basta, e il web resta sotto.
@@ -230,9 +231,11 @@
     la fine esclusa, come Android le scrive) la sua pagina dice dal 7 all'11: un giorno di più. Con quello che dà `given` dice dal
     7 al 10, e con l'orologio di New York dal 6 al 9 se lì si è scritto «ferie 6-9 gennaio». Ore, tutto il giorno di un giorno e
     «ogni martedì» (`Weekly on Tuesday`) giusti.
-  - Fossify Calendar, quella dell'utente (dal codice, non provata: `real_apps.py` non ha la sua riga, e da qui l'indice di F-Droid
-    non si legge): legge `beginTime` ed `endTime` sull'orologio (`Formatter.getDateTimeFromTS`) e la fine come l'ultimo giorno,
-    come Etar; la ripetizione da un Intent non la legge, e «ogni martedì» si apre una volta sola: la si sceglie lì.
+  - Fossify Calendar, quella dell'utente (la 25 di F-Droid, in `NAMED` di `real_apps.py`): legge `beginTime` ed `endTime`
+    sull'orologio (`Formatter.getDateTimeFromTS`) e la fine come l'ultimo giorno, come Etar: ore, un giorno e più giorni giusti
+    («ferie 7-10 gennaio»: dal 7 al 10). La ripetizione da un Intent non la legge: «ogni martedì» si apre con «Non ripetere», una
+    volta sola, e per questo la scheda di quello che si ripete dice di guardarla lì. Un impegno salvato lì resta «Offline (mai
+    sincronizzato)»: nel calendario di Android non arriva, e la ricerca non lo trova (`comune.md`, corsa 52220439604).
   - Il calendario degli emulatori ha nel manifest la pagina di un impegno nuovo (`EditEventActivity`) ma non la sua classe:
     al tocco si ferma (`ClassNotFoundException`), e quello che fa coi giorni non si vede. Intera, su un telefono, fa
     probabilmente come Etar, che ne viene: non provato.
