@@ -51,12 +51,14 @@ import io.github.sirionero.myglass.search.Group
 import io.github.sirionero.myglass.search.HouseLine
 import io.github.sirionero.myglass.search.NotLearned
 import io.github.sirionero.myglass.search.NoteHouse
+import io.github.sirionero.myglass.search.Notes
 import io.github.sirionero.myglass.search.Outcome
 import io.github.sirionero.myglass.search.Place
 import io.github.sirionero.myglass.search.PlayerLine
 import io.github.sirionero.myglass.search.Search
 import io.github.sirionero.myglass.search.SearchEngine
 import io.github.sirionero.myglass.search.Sources
+import io.github.sirionero.myglass.search.choosable
 import io.github.sirionero.myglass.search.copiedNotes
 import io.github.sirionero.myglass.search.looks
 import io.github.sirionero.myglass.search.namesOf
@@ -69,6 +71,8 @@ import io.github.sirionero.myglass.search.stuck
 import io.github.sirionero.myglass.search.turns
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 /** The sources that can be turned off, in the order the results have them. */
 private val switches = listOf(
@@ -277,12 +281,14 @@ private fun NotesBlock(search: Search, sources: Sources, sight: Boolean) {
     val granted by notes.granted.collectAsStateWithLifecycle()
     val apps by notes.apps.collectAsStateWithLifecycle()
     val lists by notes.lists.collectAsStateWithLifecycle()
-    val housed by search.house.now.collectAsStateWithLifecycle()
+    // Of what the house says, only what it says of notes: the rest changes all the time.
+    val said by remember(search) { search.house.now.map { it.notes }.distinctUntilChanged() }.collectAsStateWithLifecycle(search.house.now.value.notes)
     val name = search.keeper.label
-    val house = noteHouse(sources.house, housed.notes, lists)
+    val house = noteHouse(sources.house, said, lists)
     val place = placeOf(chosen, granted, apps)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val asks = sources.house == HouseLine.On || sources.house == HouseLine.Shut
+    // One from before notes is not asked again: an update of it is a new app, which is said hello to anyway.
+    val asks = (sources.house == HouseLine.On || sources.house == HouseLine.Shut) && said != Notes.None
     LaunchedEffect(notes, lifecycle, asks) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             notes.look()
@@ -298,16 +304,19 @@ private fun NotesBlock(search: Search, sources: Sources, sight: Boolean) {
             listOfNotNull(place as? Place.Listed)
         }
     }
+    val copied = copiedNotes(chosen.notes, granted.notes, house, apps?.map { it.app })
+    // Where there is nowhere to choose, and nothing to say of that, there is no block: one chip alone that says "Nowhere" says nothing.
+    val shows = choosable(apps.orEmpty().size, house) || house == NoteHouse.Update || place != null || copied
     val there = remember { BringIntoViewRequester() }
     var size by remember { mutableStateOf(IntSize.Zero) }
     val bars = WindowInsets.navigationBars
     val density = LocalDensity.current
-    if (sight) LaunchedEffect(there) {
+    if (sight && shows) LaunchedEffect(there) {
         // It is laid out first.
         withFrameNanos { }
         there.bringIntoView(Rect(0f, 0f, size.width.toFloat(), size.height + bars.getBottom(density) + with(density) { 12.dp.toPx() }))
     }
-    Block(stringResource(R.string.search_notes), Modifier.onSizeChanged { size = it }.bringIntoViewRequester(there)) {
+    if (shows) Block(stringResource(R.string.search_notes), Modifier.onSizeChanged { size = it }.bringIntoViewRequester(there)) {
         Chips {
             Chip(stringResource(R.string.search_notes_nowhere), place == null, choice = true) { notes.choose(null) }
             if (house == NoteHouse.Lists) {
@@ -328,7 +337,6 @@ private fun NotesBlock(search: Search, sources: Sources, sight: Boolean) {
             NoteHouse.Update -> stringResource(R.string.search_notes_update, name)
             NoteHouse.None, NoteHouse.Lists -> null
         }
-        val copied = copiedNotes(chosen.notes, granted.notes, house, apps?.map { it.app })
         val says = listOfNotNull(
             stringResource(R.string.search_notes_copied).takeIf { copied },
             when (place) {

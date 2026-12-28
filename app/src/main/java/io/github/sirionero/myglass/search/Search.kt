@@ -84,7 +84,7 @@ class Search private constructor(private val context: Context) {
     internal val keeper = Keeper(context, choices, grants, house, screen)
 
     /** Where a note goes with a touch on its row, chosen with a finger on this phone: a list of the house, or an app of notes. */
-    internal val notes = NoteDoor(context, choices, grants, house, screen)
+    internal val notes = NoteDoor(context, choices, grants, house, keeper.line, screen)
 
     /** The music apps where somebody looks for what is typed, each turned on with a finger and asked only with a touch. */
     internal val players = MusicApps(context, choices, grants, scope)

@@ -205,8 +205,9 @@ fun SearchResults(
     val icons = now.firstOrNull { it.group == Group.Apps }?.rows.orEmpty().take(APP_ROWS * cols)
     val order = remember { Arrived() }
     val (late, lateOrder) = arrived(under.late, asked.map { it.app }, order.was)
-    // Who has never said where notes go is offered to choose, where there could be a row for them.
-    val jotOffered = chosen.notes == null && Group.Jot.name !in chosen.quiet && writes(tail.of, now)
+    // Who has never said where notes go is offered to choose, where there could be a row for them and there is somewhere to choose.
+    val notesGo by search.notes.offers.collectAsStateWithLifecycle()
+    val jotOffered = notesGo && chosen.notes == null && Group.Jot.name !in chosen.quiet && writes(tail.of, now)
     val offered = offers(tail.of) { if (it == Group.Jot) jotOffered else sources.offers(it) }
     // And last the music apps, where one lets itself be searched, none is on, and the words may go to one.
     val wordsGo = remember(tail.of) { search.canSend(tail.of) }

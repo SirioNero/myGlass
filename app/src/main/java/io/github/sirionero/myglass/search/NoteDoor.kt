@@ -143,6 +143,12 @@ internal fun copiedNotes(chosen: String?, granted: NotesTo?, house: NoteHouse, a
     else -> granted == null && apps?.contains(chosen) == true
 }
 
+/**
+ * Whether there is somewhere to choose for notes: an app of notes among the [apps], or the lists of the [house], also where its app
+ * does not allow them yet. Without, nobody is offered to choose, and the page has nothing to say of them.
+ */
+internal fun choosable(apps: Int, house: NoteHouse): Boolean = apps > 0 || house == NoteHouse.Lists || house == NoteHouse.Shut
+
 /** The names that the page shows for [lists], in their order: as they are called, and one called as one before it with a number. */
 internal fun namesOf(lists: List<HomeList>): List<String> {
     val used = HashSet<String>()
@@ -168,6 +174,7 @@ internal class NoteDoor(
     private val choices: Remembered<Choices>,
     private val grants: Remembered<Grants>,
     private val house: House,
+    line: StateFlow<HouseLine>,
     private val screen: CoroutineScope,
 ) {
     private val found = MutableStateFlow<List<NotesApp>?>(null)
@@ -190,6 +197,11 @@ internal class NoteDoor(
 
     /** What the source of the lists says of itself, for the row of a note. */
     val gate: StateFlow<Gate> = house.now.map(::gateOf).distinctUntilChanged().stateIn(screen, SharingStarted.Eagerly, Gate())
+
+    /** Whether there is somewhere to choose for notes now: see [choosable]. */
+    val offers: StateFlow<Boolean> = combine(found, line, house.now.map { it.notes }.distinctUntilChanged()) { apps, line, notes ->
+        choosable(apps?.size ?: 0, noteHouse(line, notes, null))
+    }.distinctUntilChanged().stateIn(screen, SharingStarted.Eagerly, false)
 
     /** Where a touch on the row of a note sends what is typed; null where there is no such row: see [placeOf]. */
     val writes: StateFlow<Place?> = combine(choices.now, grants.now, found, gate) { chosen, granted, apps, gate ->

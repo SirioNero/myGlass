@@ -16,6 +16,7 @@ import io.github.sirionero.myglass.search.Outcome
 import io.github.sirionero.myglass.search.Place
 import io.github.sirionero.myglass.search.Signed
 import io.github.sirionero.myglass.search.Taker
+import io.github.sirionero.myglass.search.choosable
 import io.github.sirionero.myglass.search.copiedNotes
 import io.github.sirionero.myglass.search.keptNotes
 import io.github.sirionero.myglass.search.namesOf
@@ -143,5 +144,14 @@ class NoteDoorTest {
         assertFalse("an app that is not here", copiedNotes("org.notes", null, NoteHouse.None, listOf("org.other")))
         assertFalse("nor while the apps are not known", copiedNotes("org.notes", null, NoteHouse.None, null))
         assertFalse(copiedNotes("org.notes", NotesTo(app), NoteHouse.None, listOf("org.notes")))
+    }
+
+    @Test
+    fun `somebody is offered to choose where notes go only where there is somewhere`() {
+        assertFalse(choosable(0, NoteHouse.None))
+        assertFalse("one from before notes is to be updated first", choosable(0, NoteHouse.Update))
+        assertTrue(choosable(1, NoteHouse.None))
+        assertTrue(choosable(0, NoteHouse.Lists))
+        assertTrue("where its app does not allow them yet, the page says how", choosable(0, NoteHouse.Shut))
     }
 }
