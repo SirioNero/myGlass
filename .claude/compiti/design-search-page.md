@@ -9,11 +9,14 @@ accese o spente (B). Scelta A: più calma, si legge in una schermata e tiene gli
 
 `FamilyRow` resta in cima com'è. Poi tre parti, ognuna con la sua `Section` (22 sp, 32 dp sopra col passo della pagina):
 **«Come cerchi»** (la voce: cambia il campo, ed è una riga sola), **«Cosa trova»**, **«Cosa ricorda»**; in fondo `search_private`.
+Il primo blocco sotto una `Section` le sta a 16 dp (senza titolo, o `opens = true`), non a 32.
 
 **Come cerchi** / “How you search”. `Block` senza titolo, `Rows`:
 - `SwitchLine` «Voce» / “Voice”, spenta all'inizio. Dettaglio «Tocca il microfono nella ricerca, e parla. Ascolta con %1$s» /
   “Tap the microphone in search, and speak. Listens with %1$s” (%1$s: il nome del riconoscimento, `design-1.0-voice.md` §4;
   senza nome solo la prima frase). Accesa, Android chiede il microfono (§6); rifiutato: `search_refused` e `Stuck`, come SMS.
+  Senza nessun riconoscimento nel telefono, una `Line` senza interruttore: «Voce», «Serve un’app che scrive quello che dici: nel
+  telefono non c’è.» / “Voice”, “It needs an app that writes what you say: this phone has none.”
 - Solo con la voce accesa e permessa: `SwitchLine` «Ascolta appena apro Cerca» / “Listen as soon as I open Search”, spenta
   all'inizio, dettaglio «Senza toccare il microfono» / “Without tapping the microphone”.
 - Sotto le righe, Small `soft`: «Il suono va solo a %1$s, una frase alla volta, e myGlass non lo tiene.» / “The sound goes only to
