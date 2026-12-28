@@ -5,8 +5,9 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 out=$1
 sdk=${ANDROID_HOME:-$ANDROID_SDK_ROOT}
-platform=$(ls -d "$sdk"/platforms/android-[0-9]* | sort -V | tail -1)
-tools=$(ls -d "$sdk"/build-tools/[0-9]* | sort -V | tail -1)
+# The newest that is not a preview: "android-37.2-beta3" is one.
+platform=$(ls -d "$sdk"/platforms/android-[0-9]* | grep -E '/android-[0-9]+(\.[0-9]+)?$' | sort -V | tail -1)
+tools=$(ls -d "$sdk"/build-tools/[0-9]* | grep -E '/[0-9.]+$' | sort -V | tail -1)
 target=$(basename "$platform" | sed 's/^android-\([0-9]*\).*/\1/')
 jar=$platform/android.jar
 echo "platform $platform (target $target), build-tools $tools"
@@ -23,4 +24,5 @@ for app in client bare ears; do
     "$tools/zipalign" -f 4 "$work/$app.apk" "$work/$app.aligned.apk"
     "$tools/apksigner" sign --ks "$work/key.jks" --ks-pass pass:voicetry --out "$out/voicetry-$app.apk" "$work/$app.aligned.apk"
     echo "voicetry-$app.apk: $(stat -c %s "$out/voicetry-$app.apk") bytes"
+    "$tools/aapt2" dump badging "$out/voicetry-$app.apk" | grep -E "^(package|uses-permission|sdkVersion|targetSdkVersion)"
 done

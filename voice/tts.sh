@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # tts.sh <out>: the Italian phrases, said by two free voices (Piper, a natural one, and espeak-ng, a robotic one), as WAV of
-# 16 kHz, mono, with a little silence before and more after (the end of a phrase is a silence for whoever listens).
+# 16 kHz, mono (sox), with a little silence before and more after (the end of a phrase is a silence for whoever listens).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 out=$1
@@ -22,8 +22,7 @@ while IFS='|' read -r name phrase <&3; do
     fi
     espeak-ng -v it -s 150 -w "$raw.espeak.wav" "$phrase" < /dev/null
     for who in piper espeak; do
-        ffmpeg -nostdin -loglevel error -y -i "$raw.$who.wav" -af "adelay=300:all=1,apad=pad_dur=1.5" -ar 16000 -ac 1 -sample_fmt s16 \
-            "$out/$name-$who.wav"
+        sox "$raw.$who.wav" -r 16000 -c 1 -b 16 "$out/$name-$who.wav" pad 0.3 1.5 < /dev/null
     done
-    echo "$name: $phrase ($(soxi -D "$out/$name-piper.wav" 2> /dev/null || ffprobe -v error -show_entries format=duration -of csv=p=0 "$out/$name-piper.wav") s)"
+    echo "$name: $phrase (Piper $(soxi -D "$out/$name-piper.wav") s, espeak $(soxi -D "$out/$name-espeak.wav") s)"
 done 3< "$here/phrases.txt"

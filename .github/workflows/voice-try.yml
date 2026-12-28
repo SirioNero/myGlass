@@ -24,7 +24,7 @@ jobs:
         run: bash voice/build_apks.sh "$RUNNER_TEMP/in/apks"
       - name: The phrases, said by Piper and by espeak-ng
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng sox > /dev/null
           bash voice/tts.sh "$RUNNER_TEMP/in/wav"
       - name: What the index of F-Droid says, and two clocks from it
         run: python3 -I voice/fdroid.py "$RUNNER_TEMP/in/clocks"
