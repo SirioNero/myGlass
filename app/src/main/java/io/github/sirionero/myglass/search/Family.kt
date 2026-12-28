@@ -230,8 +230,19 @@ internal class Family private constructor(private val context: Context) {
         added = true
     }
 
-    /** The icon of a [service] of myCar, [side] pixels large; null for none. Away from the screen. */
-    suspend fun icon(service: CarService, side: Int): Bitmap? = seen.value.car?.door?.icon(service, side)
+    /**
+     * The icon of a [service] of myCar, [side] pixels large; null for none. Away from the screen, and once: the rows of the search
+     * ask it at each search. One that myCar has not yet is asked again the next time, as it fetches it meanwhile.
+     */
+    suspend fun icon(service: CarService, side: Int): Bitmap? {
+        val door = seen.value.car?.door ?: return null
+        val key = "${door.authority} ${service.id} $side"
+        synchronized(icons) { icons[key] }?.let { return it }
+        return door.icon(service, side)?.also { drawn -> synchronized(icons) { if (icons.size >= ICONS) icons.clear(); icons[key] = drawn } }
+    }
+
+    /** The icons of the services, as they were drawn: a few, of a few kilobytes each. */
+    private val icons = HashMap<String, Bitmap>()
 
     /**
      * In the debug only, for the Preview: the family as if those [named] were there ("car", "house", "music"), myCar with three
@@ -282,6 +293,9 @@ internal class Family private constructor(private val context: Context) {
         /** The welcome of the first time was there in this life of the process: who has just met myGlass is not asked more. */
         @Volatile
         var welcomed = false
+
+        /** No more icons of services are kept than these: a phone has at most a few. */
+        private const val ICONS = 24
 
         private val INVENTED = listOf(KinApp(Kin.Car, "myCar", Can.Answer), KinApp(Kin.House, "Plancia", Can.Answer), KinApp(Kin.Music, "Xonos", Can.Answer))
         private val INVENTED_SERVICES = listOf(CarService("spotify", "Spotify", false, null), CarService("cinema:raiplay.it", "RaiPlay", true, null), CarService("deezer", "Deezer", false, null))
