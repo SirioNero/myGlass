@@ -829,7 +829,11 @@
       Notally, Omni Notes, Fossify Notes e Notes): sono nella pagina "Ricerca", e scelta ognuna un tocco sulla riga la apre con
       le parole. Una foto di ognuna aperta (`apps-notes-<pacchetto>.png`), e l'esito dice di ognuna se le parole sono sul suo
       schermo: un'app si consiglia solo se si è vista così. Notesnook e Joplin non ci sono: prima vogliono la loro riga in
-      `real_apps.py`, con versione e SHA-256 dall'indice firmato di F-Droid.
+      `real_apps.py`, con versione e SHA-256 dall'indice firmato di F-Droid. Il 28 dicembre 2026, con Android 15 e 17, uguali:
+      Notally apre una nota nuova con le parole; Fossify Notes («Note» in italiano) le prende, ma prima chiede se farne una
+      nota nuova o aggiungerle a quella generale, e l'esito dice «without them»; Omni Notes la prima volta mostra il suo
+      benvenuto, e le parole non si vedono; Notes non è nella pagina: Android non la dà tra le app che prendono un testo da
+      chiunque.
     - `apps-calendars`, anche lui solo col suo nome: la pagina di un impegno nuovo dei calendari veri, riempita dalla scheda
       della ricerca (`ricerca-scrivere.md`). Di Etar e Fossify Calendar mette sul telefono quelli che la corsa ha portato
       (`real_apps.py`: Fossify Calendar è in `NAMED`, che i gruppi `apps…` non mettono con tutte le altre), dà al calendario

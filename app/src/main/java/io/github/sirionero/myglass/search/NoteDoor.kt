@@ -305,11 +305,15 @@ internal class NoteDoor(
         if (choice != chosen.notes) choices.change { it.copy(notes = choice) }
     }
 
-    /** The apps of notes on this phone, by their names, as Android says them: it wakes none of them. */
+    /**
+     * The apps of notes on this phone, by their names, as Android says them: it wakes none of them. Android gives only the activities
+     * that are on now, and of those one that any app may open; what [android.content.pm.ActivityInfo.enabled] says is the manifest,
+     * not what the app has turned on since.
+     */
     private fun notesApps(): List<NotesApp> {
         val packages = context.packageManager
         fun takers(intent: Intent) = packages.queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(0))
-            .mapNotNull { it.activityInfo }.filter { it.exported && it.enabled && it.applicationInfo.enabled }.map { Taker(it.packageName, it.name, intent.action!!) }
+            .mapNotNull { it.activityInfo }.filter { it.exported && it.permission == null }.map { Taker(it.packageName, it.name, intent.action!!) }
         val created = takers(Intent(CREATE_NOTE))
         val sent = takers(Intent(Intent.ACTION_SEND).setType("text/plain"))
         val candidates = sent.mapTo(HashSet()) { it.app }
