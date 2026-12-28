@@ -520,7 +520,7 @@
         <item quantity="one">%1$d month</item>
         <item quantity="other">%1$d months</item>
     </plurals>
-    <string name="search_private">What you type stays on this phone. A search closed without opening anything stays in memory for the time chosen in “Keep the search”; the words that took you somewhere stay in Recent searches, out of backups, for the time chosen there. Messages, notes and new events never end up there. Words leave only when you open a result in another app, or tap a row that says where it sends them: “New event” to the calendar, “Search … in” to a music or video app, “Write … in” to a list or a notes app, “Show results from the web” to Wikipedia. Messages and events are only read: they aren’t saved, and aren’t sent to anyone unless you ask.</string>
+    <string name="search_private">What you type stays on this phone, and messages, notes and new events never end up in a kept search or in Recent searches. Words leave only when you open a result in another app, or tap a row that says where it sends them: “New event” to the calendar, “Search … in” to a music or video app, “Write … in” to a list or a notes app, “Show results from the web” to Wikipedia. Messages and events are only read: they aren’t saved, and aren’t sent to anyone unless you ask.</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_bluetooth">Bluetooth</string>
     <string name="page_network">Network and internet</string>
