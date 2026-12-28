@@ -239,8 +239,8 @@ private val SHORT_WEEKDAYS = mapOf(
     "giov" to DayOfWeek.THURSDAY, "merc" to DayOfWeek.WEDNESDAY,
 )
 
-/** Tomorrow, as it is written in a hurry: «dinner tmrw at 8». */
-private val TOMORROW = mapOf("tmrw" to 1, "tmr" to 1)
+/** Tomorrow, as it is written in a hurry: «dinner tmrw at 8», «dmn alle 15». */
+private val TOMORROW = mapOf("tmrw" to 1, "tmr" to 1, "dmn" to 1)
 
 /**
  * Of the days cut short, those that are names too: with a capital, not at the start of what is typed, a name («cena con Gio alle 20»,
@@ -1448,6 +1448,8 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
         if (w in WEEK_WORDS || w == "weekend") return true
         // «sun», «sat» are words, and days only with a capital; «Gio», «Dom» with a capital are names
         if (w in SHORT_WEEKDAYS) return if (w in NAMED_SHORT) !(t[i].cased && i > 0) else w !in SHORT_WORDS || t[i].cased
+        // «mar», «mart»: not read, but a day all the same; with a capital, after the start and with no dot, a name («cena al Mar Nero»)
+        if (w in UNREAD_SHORT) return !(t[i].cased && i > 0) || (sign(i + 1) == "." && joined(i + 1))
         if (w in NOT_DAYS) return false
         val name = t[i].cased && i > 0
         for (day in DAY_WORDS) {
@@ -1547,6 +1549,12 @@ private val NOT_DAYS = setOf("may", "maggior", "domain")
 
 /** The days cut short that are words of English too: days only with their capital, «Sat». */
 private val SHORT_WORDS = setOf("sun", "sat", "wed", "mon")
+
+/**
+ * Tuesday cut short, that is not read: «mar» is March too, and «mart» is not the way most write it. Left in the title it looks like
+ * a day that was not read.
+ */
+private val UNREAD_SHORT = setOf("mar", "mart")
 
 /** What makes a number a count, or says which one, and no day: «cena per 4», «table for 2», «room 3», «binario 9», «lezione 2». */
 private val COUNTS = (

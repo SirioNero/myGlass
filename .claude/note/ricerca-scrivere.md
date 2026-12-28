@@ -39,8 +39,9 @@
 ## Cosa capisce
 
 - Giorni: «oggi», «domani», «dopodomani», «stasera», «stamattina», «stanotte», «domattina», «domani sera», «today», «tonight»,
-  «the day after tomorrow», «tmrw», «tonite»; i giorni della settimana, anche corti («lun», «giov», «sab», «Sat», «Tue»: solo
-  con un numero, un mese, un'ora o una parte del giorno dopo, un'ora subito prima, «3pm tue», o «on» prima; «mar» no, è marzo;
+  «the day after tomorrow», «tmrw», «tonite», «dmn»; i giorni della settimana, anche corti («lun», «giov», «sab», «Sat», «Tue»:
+  solo con un numero, un mese, un'ora o una parte del giorno dopo, un'ora subito prima, «3pm tue», o «on» prima; «mar» e «mart»
+  no, «mar» è anche marzo;
   con la maiuscola, dopo l'inizio, «Gio» e «Dom» sono un nome, «cena con Gio alle 20», «dinner with Dom at 8», e gli altri no,
   «dentista Lun alle 15» è lunedì), con «prossimo»,
   «questo», «della prossima settimana», «la settimana prossima», «next», «this», «Monday next week», «the following week», e
@@ -66,7 +67,8 @@
 
 - Un'ora senza giorno è la prossima che viene: alle 15 in punto «alle 15» è domani. Ma se nel titolo resta qualcosa che sembra
   un giorno non letto, niente (meglio niente che il giorno sbagliato): un giorno o un mese, anche con una lettera sbagliata
-  («mertedi», «febbriao», «tomorow»), un giorno corto, un numero da 1 a 31 da solo o col punto («dentista 9 alle 16:30»),
+  («mertedi», «febbriao», «tomorow»), un giorno corto (anche «mar» e «mart», che non si leggono; «cena al Mar Nero» no, con la
+  maiuscola dopo l'inizio e senza il punto), un numero da 1 a 31 da solo o col punto («dentista 9 alle 16:30»),
   «settimana», «weekend». Una lettera sbagliata è una in più, una in meno, due scambiate, o una vicina sulla tastiera o una vocale
   per un'altra, con la prima giusta: «aprire», «salato», «saggio» non sono aprile, sabato, maggio. Non contano un nome (`NAMES`,
   «Monday.com», una strada, una parola con la maiuscola dopo l'inizio: «Domenico», «Paolo Marzo»), un numero che conta o dice
