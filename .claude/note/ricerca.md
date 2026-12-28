@@ -90,7 +90,12 @@
   suoi angoli tondi (`MenuCard` con `round`), come il widget della Home. È lei, e non una copia come quella che di un'app
   sale sopra la lastra: niente immagine nuova. Il buco sta dove la riga era quando il dito l'ha tenuta (`Searching.Held.at`):
   un risultato arrivato dopo che la spostasse lascerebbe lì quello che le è venuto sotto (`search-files` guarda che la riga
-  si veda, nitida, e che il menu non le stia sopra).
+  si veda, nitida, e che il menu non le stia sopra). Ed è grande quanto quello che il vetro ne mostra (`Extent.shows`, con
+  test): di una riga scorsa oltre il bordo di sopra, o tagliata da quello di sotto, il buco intero mostrava, accesi, il campo
+  o le app trovate. In fondo si taglia solo se la tastiera non c'era (`Held.keyboard`): il menu la manda via, e il vetro
+  scende fin dove può. Il menu si mette da sinistra (`AbsoluteAlignment.TopLeft` attorno a `MenuCard`, che dice il suo
+  posto da sinistra): l'elenco va come il telefono, e da destra a sinistra finiva quasi tutto fuori dallo schermo
+  (`search-files-rtl`).
 - In fondo al campo (`signs` di `Field`) c'è un segno alla volta: a campo vuoto quello che apre la pagina "Ricerca", e
   appena c'è scritto qualcosa, nello stesso posto, una X che lo cancella: cursore e tastiera restano, o tornano. La X non
   chiude. Chi cambia dove cercare da quel segno riscrive quello che cercava. Dove coi caratteri grandi "Cerca app e altro"
