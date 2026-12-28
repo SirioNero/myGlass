@@ -31,8 +31,8 @@ private val EVERY = Base().radius
  * every other pane has no more than a quarter of its width. In a cell of the usual grid of 4 columns that is about 20: as round
  * as the torch beside it, which leaves its own as round too, and as one of another app (`guestRound`), and not a barrel; two
  * cells wide or more, as every pane. With 5 or 6 columns it is less, with 3 it is more. The cover of what plays has a curve beside
- * that of the pane ([coverRound]). One with a curve chosen in the editor, 60 too, keeps it. Whatever follows the edge of a widget reads it here, with the cells it has:
- * never at a frame.
+ * that of the pane ([coverRound]). One with a curve chosen in the editor, 60 too, keeps it. Whatever follows the edge of a widget
+ * reads it here, with the cells it has: never at a frame.
  */
 fun Base.roundIn(wide: Float): Float = if (radius == EVERY) min(radius, wide / 4) else radius
 
