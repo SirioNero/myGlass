@@ -239,8 +239,10 @@
   guardare») Vai non le apre e nemmeno le guarda: fatte delle sole parole, ci sono per tutto quello che può essere un titolo, e
   con loro in cima Vai non apriva più niente, né il web né un'app da scaricare. Le salta, e apre quello che c'è sotto, come
   nella 0.8.1 sotto «Cerca … in:» (`forGo` in `Listen.kt`, `SearchPlayersTest`; controllo `player-go`).
-  «in» sta sempre col nome che lo segue (U+00A0 in `find_listen_in`, `find_in_store`, `jot_write_in`, come «sul web»): con parole lunghe andava
-  a capo il nome da solo. I controlli cercano quelle righe lettera per lettera, con lo stesso spazio (`send_to`, `car_row`, `jot_row`).
+  «in» sta sempre col nome che lo segue (U+00A0 in `find_listen_in`, `find_in_store`, `jot_write_in`, come «sul web»; e in `find_car_all` e
+  `find_car_sign_in`, dove anche «in Musica» resta insieme, `RowWordsTest`): con parole lunghe andava
+  a capo il nome da solo. I controlli cercano quelle righe lettera per lettera, con lo stesso spazio (`send_to`, `car_row`, `jot_row`,
+  `car_all`, `CAR_FAILS`).
   `SearchSpeedTest` guarda quanto ci mette una lettera.
 - Una riga vale un tocco solo mezzo secondo dopo che è arrivata dov'è tra le altre, come un tasto di casa (`Arrivals` in
   `Press.kt`, con `LateRowTest`; la guarda `Touched`): chi tarda va in fondo, ma può arrivare dove andava un dito, e le
@@ -414,7 +416,9 @@
     `Family`; il patto in `docs/SOURCES.md`): una riga per servizio, mai due (`carRows`). Quello la cui app (`app` di `hello`) è
     sul telefono è la riga di quell'app, col suo nome e la sua icona: accesa com'era, spenta senza il tasto tondo (che
     manderebbe le parole all'app), o un'app qualunque del telefono; senza app è una riga sua col nome del servizio, l'icona della
-    porta o l'iniziale, e la chiave `mycar <id>` (`PlayerApp.key`), firmata come myCar, che è quindi l'app delle ultime ricerche.
+    porta o l'iniziale, sempre sulla tessera grigia del tema (`Theme.hint`, come la nota e il film): un'icona coi bordi trasparenti,
+    come il cuore di Deezer, sul velo galleggiava sola in una colonna di tessere. La chiave è `mycar <id>` (`PlayerApp.key`), firmata
+    come myCar, che è quindi l'app delle ultime ricerche.
     L'icona myCar la va a prendere la prima volta che gliela si chiede, e ce l'ha qualche secondo dopo: finché la riga c'è la si
     richiede dopo 3 e altri 10 secondi (`askedAgain` con `ICON_AGAIN` di `PlayerBlock.kt`), o la prima ricerca dopo il sì avrebbe
     solo lettere. Ogni domanda sveglia myCar, che va sul sito di quel servizio: così una che non arriva mai (YouTube, nelle prove)
@@ -439,7 +443,9 @@
     Quello che arriva è come quello di un'app di musica (tre, «Mostra altri», `Arrivals`), e per ultimo, sotto le canzoni o al
     loro posto, «Tutti i risultati in Spotify», solo parole, che apre `page` (`allShown`: c'è se c'è la pagina, o l'app che la
     apre da sé). Gli errori: «Spotify chiede l’accesso: si fa in myCar, in Musica», «Il telefono è senza rete», «Spotify non ha
-    risposto in tempo» (anche nessuna risposta, o myCar che muore), «myCar è in auto, e adesso non cerca»; `off` e `unknown`
+    risposto in tempo» (anche nessuna risposta, o myCar che muore), «myCar è in auto, e adesso non cerca». La riga sotto il nome
+    ne ha tre al più, per la prima: al 200% è «Spotify chiede | l’accesso: si fa | in myCar, in Musica», e in due si tagliava proprio
+    dove dice dove si fa (`car-seen-letters-200-error`); le altre ci stanno in due. `off` e `unknown`
     rifanno `hello` e le righe di quella ricerca diventano quelle di adesso; `stopped` niente. Un indirizzo vale solo `https` e a
     un host del suo servizio (`CAR_HOSTS` e `carLink` in `PlayerPages.kt`, dati); una copertina solo alla porta (`carArt`), letta
     come quelle delle app, in 5,5 s; i testi come `told`, dieci al più. Una canzone si apre nell'app del servizio col suo pacchetto,

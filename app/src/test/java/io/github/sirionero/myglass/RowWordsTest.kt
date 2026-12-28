@@ -76,4 +76,15 @@ class RowWordsTest {
             if (": " !in said) assertEquals(said, lines)
         }
     }
+
+    @Test
+    fun `under a service of myCar «in» stays with the name after it`() {
+        val english = texts("values")
+        val italian = texts("values-it")
+        // At 200% «Tutti i risultati in» was a line, and «SoundCloud» the next; at 100% «… si fa in myCar, in» left «Musica» alone.
+        assertEquals("All the results in\\u00A0%1\$s", english.getValue("find_car_all"))
+        assertEquals("Tutti i risultati in\\u00A0%1\$s", italian.getValue("find_car_all"))
+        assertEquals("%1\$s asks you to sign in: do it in\\u00A0%2\$s, under\\u00A0Music", english.getValue("find_car_sign_in"))
+        assertEquals("%1\$s chiede l’accesso: si fa in\\u00A0%2\$s, in\\u00A0Musica", italian.getValue("find_car_sign_in"))
+    }
 }
