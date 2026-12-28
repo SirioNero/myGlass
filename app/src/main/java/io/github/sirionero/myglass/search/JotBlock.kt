@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -82,33 +83,64 @@ private val SLIGHT = 4.dp
 private fun titleLines(narrow: Boolean) = if (narrow) 3 else 2
 
 /**
+ * What the row of a note has come to for its [text] toward its [place]: the results keep it for as long as they have these words, out of
+ * their list, which forgets a row that scrolls out of sight, and with it "Scritta" and Annulla, which say what is so in the list. Never
+ * in what Android saves of a screen, where the words would be. Toward a list of the house it has the [row] and its [state], whether it
+ * was [touched], how high it has been since then ([least]), and the lines it had until then.
+ */
+@Stable
+internal class Jotting(val text: String, val place: Place?, recent: Recent, time: () -> Long) {
+    val row: JotRow? = (place as? Place.Listed)?.let { JotRow(text, it.list.id, recent, time) }
+    var state by mutableStateOf(row?.state ?: Jotted.Ready())
+    var touched by mutableStateOf(false)
+    var least by mutableStateOf(0.dp)
+
+    /** How high it was laid out last, in pixels. */
+    var high = 0
+
+    /** The lines of its title, and of what is under it, as they were laid out until the touch. */
+    var titleAt = 2
+    var lineAt = 1
+
+    /** Toward an app of notes, whether it was opened with these words. */
+    private var opened = false
+
+    /** Whether a touch is to open the app of notes with the words: only the first one, until the words change or the search closes. */
+    fun opens(): Boolean = !opened.also { opened = true }
+}
+
+/**
  * The row that writes what is typed where notes go: in a list of the house, where it says how that is going, or in an app of notes,
- * which opens with the text. Nothing goes before a touch on it, and "Go" never comes here.
+ * which opens with the text. Nothing goes before a touch on it, and "Go" never comes here. What it has come to is [kept] out of it.
  */
 @Composable
-internal fun JotRowView(searching: Searching, one: Found.Jot, calm: Calm, apps: List<AppEntry>) {
-    val place by searching.search.notes.writes.collectAsStateWithLifecycle()
-    when (val to = place) {
+internal fun JotRowView(searching: Searching, kept: Jotting, calm: Calm, apps: List<AppEntry>) {
+    when (val to = kept.place) {
         null -> {}
-        is Place.Listed -> ListJot(searching, one.typed.trim(), to, calm)
-        is Place.App -> AppJot(searching, one.typed.trim(), to.app, calm, apps)
+        is Place.Listed -> kept.row?.let { row -> ListJot(searching, kept, row, to, calm) }
+        is Place.App -> AppJot(searching, kept, to.app, calm, apps)
     }
 }
 
-/** Toward an app of notes: it opens with the text, and the search closes, as after any result that opens an app. */
+/**
+ * Toward an app of notes: it opens with the text, and the search closes, as after any result that opens an app. Until it has, the row
+ * stays where it was and says the same: the second of two quick touches would open the app once more with the same words, and some
+ * apps make a second note of them. So only the first touch opens it, from a finger or from who has the screen read ([Jotting.opens]).
+ */
 @Composable
-private fun AppJot(searching: Searching, text: String, app: NotesApp, calm: Calm, apps: List<AppEntry>) {
+private fun AppJot(searching: Searching, kept: Jotting, app: NotesApp, calm: Calm, apps: List<AppEntry>) {
     val theme = LocalTheme.current
+    val text = kept.text
     val knock = rememberKnock(calm, "$text\n${app.app}")
     val title = stringResource(R.string.jot_write_in, text.short(), app.label)
     val detail = stringResource(R.string.jot_opens_app, app.label)
     JotBox(knock, opens = true, does = stringResource(R.string.jot_write), said = "$title. $detail", run = {
-        searching.search.notes.open(app, text)?.let(searching::start)
+        searching.search.notes.open(app, text)?.takeIf { kept.opens() }?.let(searching::start)
     }) {
         NotesAppMark(app, apps)
         Column(Modifier.weight(1f).clearAndSetSemantics { }, Arrangement.spacedBy(1.dp)) {
             Say(title, Type.Body, lines = titleLines(narrowHouse()))
-            Say(detail, Type.Small, theme.soft, lines = 1)
+            Say(detail, Type.Small, theme.soft, lines = LINES_BEFORE)
         }
     }
 }
@@ -126,33 +158,29 @@ private fun NotesAppMark(app: NotesApp, apps: List<AppEntry>) {
  * thing under the title only, as with the largest letters, that is Annulla, if there is one.
  */
 @Composable
-private fun ListJot(searching: Searching, text: String, to: Place.Listed, calm: Calm) {
+private fun ListJot(searching: Searching, kept: Jotting, row: JotRow, to: Place.Listed, calm: Calm) {
     val search = searching.search
     val notes = search.notes
     val theme = LocalTheme.current
     val context = LocalContext.current
     val quiet = keyboardAway()
     // A row is for its words toward its list: with one letter more, or another list, it is another one, and begins again.
-    val row = remember(text, to) { JotRow(text, to.list.id, notes.recent, SystemClock::elapsedRealtime) }
-    var state by remember(row) { mutableStateOf(row.state) }
+    val text = kept.text
     val gate by notes.gate.collectAsStateWithLifecycle()
     val before = before(text, to.longest, refuses = gate.refuses, allows = gate.allows)
-    val look = state.look(before)
+    val look = kept.state.look(before)
     val source = search.keeper.label
-    // Whether it was touched, and how high it was then and has been since: from then on it is never lower than that.
-    var touched by remember(row) { mutableStateOf(false) }
-    var least by remember(row) { mutableStateOf(0.dp) }
-    val high = remember(row) { intArrayOf(0) }
     val density = LocalDensity.current
     val run by rememberUpdatedState {
-        if (!touched) {
-            touched = true
-            least = with(density) { high[0].toDp() }
+        // How high it was when it was first touched: from then on it is never lower than that, nor than it has been since.
+        if (!kept.touched) {
+            kept.touched = true
+            kept.least = with(density) { kept.high.toDp() }
         }
         when (val does = row.touch(before)) {
             is JotDoes.Note -> notes.note(to, does.text) { answer ->
                 row.noted(answer)
-                state = row.state
+                kept.state = row.state
             }
             // There the person allows it, or connects again: back from there the words are still in the field.
             JotDoes.OpenSource -> search.keeper.app()?.let { app -> runCatching { context.startActivity(app) }.onSuccess { searching.sources.leaving() } }
@@ -162,14 +190,14 @@ private fun ListJot(searching: Searching, text: String, to: Place.Listed, calm: 
             }
             JotDoes.Nothing, is JotDoes.Unnote -> {}
         }
-        state = row.state
+        kept.state = row.state
     }
     val annul by rememberUpdatedState {
         val does = row.annul()
-        state = row.state
+        kept.state = row.state
         if (does is JotDoes.Unnote) notes.unnote(does.undo) { answer ->
             row.unnoted(answer)
-            state = row.state
+            kept.state = row.state
         }
     }
     val title = when (look.title) {
@@ -208,10 +236,12 @@ private fun ListJot(searching: Searching, text: String, to: Place.Listed, calm: 
     // out, what is to be known of it takes its place, under the same mark.
     val alone = narrow && look.annul != Annul.None
     val shownTitle = if (alone && look.failed) line else title
-    // The lines that "Scrivi" took: no title after it has more, and none makes the row higher.
-    var lines by remember(row) { mutableIntStateOf(2) }
+    // The lines that "Scrivi" took (titleAt): no title after it has more, and none makes the row higher. What is under it has those that
+    // the title leaves free, by how many it has now.
+    var titleNow by remember(kept) { mutableIntStateOf(kept.titleAt) }
     val measurer = rememberTextMeasurer(cacheSize = 0)
     val titleLine = remember(measurer, density) { with(density) { measurer.measure("Ag", Type.Body, maxLines = 1).size.height.toDp() } }
+    val lineLine = remember(measurer, density) { with(density) { measurer.measure("Ag", Type.Small, maxLines = 1).size.height.toDp() } }
     // With the largest letters it is as high as with Annulla under its title from the start: Annulla does not make it grow.
     val atNarrow = if (narrow) 16.dp + titleLine + 8.dp + ButtonHeight else 0.dp
     val annulSaid = stringResource(R.string.jot_annul_said, text.short(), to.name)
@@ -223,10 +253,10 @@ private fun ListJot(searching: Searching, text: String, to: Place.Listed, calm: 
         does = does,
         said = "$title. $line",
         modifier = Modifier
-            .heightIn(min = maxOf(least, atNarrow))
+            .heightIn(min = maxOf(kept.least, atNarrow))
             .onSizeChanged { size ->
-                high[0] = size.height
-                if (touched) with(density) { size.height.toDp() }.let { if (it > least) least = it }
+                kept.high = size.height
+                if (kept.touched) with(density) { size.height.toDp() }.let { if (it > kept.least) kept.least = it }
             },
         run = { run() },
     ) {
@@ -242,19 +272,34 @@ private fun ListJot(searching: Searching, text: String, to: Place.Listed, calm: 
         // Its words are in what the row says; Annulla, under the title with the largest letters, stays a button of its own.
         Column(Modifier.weight(1f), Arrangement.spacedBy(1.dp)) {
             Crossfade(shownTitle, Modifier.clearAndSetSemantics { }, label = "jot title", animationSpec = tween(Motion.STAND)) { now ->
-                // Before the touch "Scrivi" says how many lines a title may have after it.
-                val first = look.title == JotTitle.Write && !touched
+                // Before the touch "Scrivi" says how many lines a title may have after it. Over Annulla the title is one line, and what
+                // is to be known of an Annulla that took nothing out has the room that title and line had at the touch, less Annulla.
+                val first = look.title == JotTitle.Write && !kept.touched
                 BasicText(
                     now,
                     style = Type.Body.copy(color = theme.ink),
-                    maxLines = if (alone) 1 else if (first) titleLines(narrow) else lines,
+                    maxLines = when {
+                        alone && look.failed -> linesOverAnnul(kept.titleAt, kept.lineAt, titleLine.value, lineLine.value, (8.dp + ButtonHeight).value)
+                        alone -> 1
+                        first -> titleLines(narrow)
+                        else -> kept.titleAt
+                    },
                     overflow = TextOverflow.Ellipsis,
-                    onTextLayout = { if (first) lines = it.lineCount.coerceIn(1, titleLines(narrow)) },
+                    onTextLayout = {
+                        if (first) kept.titleAt = it.lineCount.coerceIn(1, titleLines(narrow))
+                        if (now == shownTitle) titleNow = it.lineCount
+                    },
                 )
             }
             if (!alone) {
                 Crossfade(line to look.soft, Modifier.clearAndSetSemantics { }, label = "jot line", animationSpec = tween(Motion.STAND)) { (now, soft) ->
-                    Say(now, Type.Small, if (soft) theme.soft else theme.ink, lines = 1)
+                    BasicText(
+                        now,
+                        style = Type.Small.copy(color = if (soft) theme.soft else theme.ink),
+                        maxLines = if (kept.touched) linesAfter(kept.titleAt, kept.lineAt, titleNow) else LINES_BEFORE,
+                        overflow = TextOverflow.Ellipsis,
+                        onTextLayout = { if (!kept.touched && now == line) kept.lineAt = it.lineCount },
+                    )
                 }
             } else {
                 // 8 dp under the title, with the one that is between them already.

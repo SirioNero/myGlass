@@ -20,7 +20,7 @@
   `-f 'inputs[only]=guests'` (più di uno: `'inputs[only]=start phone'`; senza `only`, tutti tranne quelli che scaricano
   qualcosa, le app vere (`apps…`) e un browser (`browser`), e `memory-collections`, che partono solo col loro nome:
   `BY_NAME` in `preview-release.py`). Un nome che non c'è ferma la corsa subito, e dice quali ci sono.
-- Le foto del debug sono in dieci gruppi, che `only` prende allo stesso modo (`look`, `phone` e `web` ci sono anche nella
+- Le foto del debug sono in undici gruppi, che `only` prende allo stesso modo (`look`, `phone` e `web` ci sono anche nella
   release: senza `variant` sono le foto). Ognuno comincia da myGlass appena installata:
   - `themes`: il benvenuto della prima volta, con myGlass già Home (`first-run.png`); poi con un'altra Home, nei suoi tre
     temi col telefono chiaro e con quello scuro, coi caratteri e lo schermo più grandi che ci siano, in cima e in fondo, su
@@ -67,7 +67,8 @@
     ricerca in focus, vuota e con qualcosa di trovato (`-focus` e `-focus-found`), e sotto Chiaro col menu di un'app
     (`-focus-menu`), la modifica, la pagina Widget e l'editor, e in `turned-lamp*` una notte con una lampada accesa proprio
     dietro «Cerca»; un quadrante coi secondi e il mese, `turned-accent.png`, e la stessa Home col colore della foto scelto, com'è,
-    in modifica e sopra la foto scurita (`turned-photo`, `turned-photo-edit`, `turned-photo-dark`);
+    in modifica, in "Regola" e sopra la foto scurita (`turned-photo`, `turned-photo-edit`, `turned-photo-adjust`,
+    `turned-photo-dark`);
     la pagina Widget e l'editor anche sullo sfondo di
     Scuro e di Carta, `gallery-*` e `editor-*`, e con l'ora scelta, `*-editor-part.png` e `editor-part-*.png`.
   - `veiled`: quelle col velo delle pagine, `veil-*`, Scuro e Monokai sopra la foto scura e Chiaro sopra una chiara con dentro
@@ -97,12 +98,20 @@
     pagina Widget e l'editor.
   - `agenda`: il widget degli impegni, che nel debug legge il calendario dell'emulatore (il sì l'ha dato l'installazione,
     `-g`): la shell ci mette quelli del pezzo 4 di `design-0.8.md` (`events_are`: `birthday`, `coffee` e `long`), alle 9:41 di
-    mercoledì 23 dicembre 2026 a Roma. Com'è disegnato sopra la foto scurita (`agenda-drawn*`), «Niente in programma» e il
-    permesso che manca, che sono inventati (`agenda-says-*`), in ogni tema, tenuto col suo menu sotto Chiaro sopra la foto scura
+    mercoledì 23 dicembre 2026 a Roma. Com'è disegnato sopra la foto scurita (`agenda-drawn*`), «Niente in programma», il
+    permesso che manca e nessun calendario, che sono inventati (`agenda-says-*`; il permesso anche in ogni misura,
+    `agenda-says-refused-sizes`; senza calendario anche sotto Chiaro e Scuro in sei misure, `agenda-none-*`, e la spiegazione
+    che porta un tocco, in italiano e in inglese, `agenda-none-why*`), in ogni tema, tenuto col suo menu sotto Chiaro sopra la
+    foto scura
     e sotto Scuro (`agenda-menu-light-dark`, `agenda-menu-dark`), sopra foto di tono opposto, in nove misure con la
     lastra e senza (`agenda-sizes-*`), con parole lunghe, da destra, una notte e più giorni (`agenda-long`), al 200%
-    (`agenda-large*`), la domanda col permesso tolto dalla shell, quella di Android, il no e il sì (`agenda-question*`), la pagina
+    (`agenda-large*`, e lì la spiegazione, `agenda-large-none-why*`), la domanda col permesso tolto dalla shell, quella di
+    Android, il no e il sì (`agenda-question*`), la pagina
     Widget e l'editor.
+  - `days`: Oggi e Mese, che si impaginano da sé (`widget.md`), in striscia, in una cella, 1×2, 2×1, 2×2, 3×2 e 4×2, sulla Home
+    di 4×6 (in due foto, `days-46-*` e `days-46-more-*`), di 5×7 e di 6×8 (`dates` le dà la griglia), senza lastra e su lastra
+    (`-off`, `-on`), accanto a «In riproduzione» e all'«Agenda», inventati come nella pagina Widget: in italiano e in inglese
+    (`-it`, `-en`) e coi caratteri e lo schermo più grandi (`-large`, solo 4×6). Sotto Chiaro, sul suo sfondo.
 - Nei risultati del debug le foto dei gruppi stanno tutte insieme (due con lo stesso nome fanno una corsa rossa), e i testi
   sono uno per nome, con la parte di ogni gruppo sotto il suo: `crash.txt`, vuoto se ogni gruppo è arrivato in fondo
   e myGlass non è mai caduta (un gruppo in cui è caduta finisce le sue foto, poi è rosso, e dice cosa è caduto e dove,
@@ -184,7 +193,11 @@
   Android dice dei widget (`dumpsys appwidget`): quali offre ogni app, quali tiene per myGlass. `log-first-run.txt`
   ha ogni activity che parte, finisce o viene rifatta al primo avvio, e perché. Se va storto qualcosa prima dei
   controlli di un gruppo (l'installazione, il primo avvio) c'è una riga in più col nome del gruppo, e la foto
-  `<gruppo>-not-ready.png`.
+  `<gruppo>-not-ready.png`. Una riga così, `FAIL`, anche dopo i controlli, se nel `log.txt` del gruppo Android scrive che
+  myGlass ha tenuto un tasto o un tocco più di 4 s (`WAITED`, `kept_waiting`: le righe `InputDispatcher … spent … ms
+  processing` che le nominano, che Android scrive da 2 s in su). Con la 15 ce ne sono in ogni corsa, dove l'emulatore è più
+  carico: nelle corse intere della 0.8.0 76 e 53 (da 2002 a 3448 ms, una trentina in `house`), una con la 17 (2697 ms), 24 in
+  quella della 0.7.0 con la 15 (fino a 2567 ms). La riga dice quante, la più lunga e la sua ora in `log.txt`; il tasto no.
 - Quanto dura è in `timings.txt`: ogni controllo, ogni gruppo, tutta la corsa. Una corsa dura quanto il suo gruppo più
   lungo e altri 5-8 minuti, per compilare l'APK (il 26 dicembre 2026 da 2 minuti e mezzo a 5 e mezzo) e preparare
   l'emulatore, se nessun gruppo aspetta una macchina. Nelle corse intere di quel giorno, una con Android 15 e una con
@@ -205,8 +218,11 @@
   Android 15 su una macchina lenta (724 s) e 7 e mezzo con la 17. Con gli impegni (corse del 27 e 28 dicembre su
   `feature/agenda`): `events` da 4 e mezzo a 7 minuti con Android 15 (282-427 s) e 4 e mezzo con la 17 (263-273 s), `events-more` 4
   (242-257 s, e 248-251 con la 17), `events-seen` da 8 a 12 con Android 15 (494-712 s, quasi tutti di `events-themes`) e 7 e
-  mezzo con la 17 (445 s); con la pagina in ebraico, dal 28 dicembre, 9 con Android 15 (554 s) e 10 con la 17 (600 s). Col widget degli impegni (corse del 27 dicembre su `feature/agenda-widget`): `agenda` 4 (225-239
-  s con Android 15, 255 con la 17), `agenda-more` 7 (397-419 s, e 441 con la 17). Su una macchina lenta un gruppo dura anche un quarto di
+  mezzo con la 17 (445 s); con la pagina in ebraico, dal 28 dicembre, 9 con Android 15 (554 s) e 10 con la 17 (600 s), e una
+  volta 14 con Android 15 (858 s, 785 di `events-themes`, su `fix/own-calendars`). Col widget degli impegni (corse del 27 dicembre su `feature/agenda-widget`): `agenda` 4 (225-239
+  s con Android 15, 255 con la 17), `agenda-more` 7 (397-419 s, e 441 con la 17). Senza calendari (corse del 28 dicembre su
+  `fix/own-calendars`): `events-none` 4 con Android 15 (237-243 s) e 4 e mezzo con la 17 (280 s), `events-none-seen` da 3 a 3
+  e mezzo (186-217 s) e 4 con la 17 (250 s). Su una macchina lenta un gruppo dura anche un quarto di
   più (una volta `look` 12 minuti e mezzo, dove ne voleva 10). Uno dopo l'altro gli stessi controlli vorrebbero quasi
   quattro ore.
   Dal 27 dicembre 2026 `search`, `sources-seen` e `house-trust` sono divisi in due, perché passavano i 12 minuti (`search` fino
@@ -235,10 +251,10 @@
   Le app di musica (corse del 27 dicembre 2026 su `feature/search-players`): `players` da 6 e mezzo a 7 con Android 15
   (386-432 s) e 6 con la 17 (367 s), `players-bad` da 5 e mezzo a 6 e mezzo (322-395 s) e 6 (356 s), `players-seen` da 5
   a 6 (308-356 s) e 6 e mezzo (388 s).
-  Le note (corse del 28 dicembre 2026 su `feature/notes`), con Android 15 e 17: `jot` 295 e 251 s, `jot-more` 397 e 382,
-  `jot-fails` 415 e 310, `jot-seen` 403 e 415, `jot-seen-more` 512 e 412, `apps-notes` 297 e 215.
-  I gruppi sono cinquantanove, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
-  volta, anche a più corse insieme: in una corsa intera almeno trentanove aspettano che altri finiscano. Il 26 dicembre con
+  Le note (corse del 28 dicembre 2026 su `feature/notes`), con Android 15 e 17: `jot` 452 e 308 s, `jot-more` 420 e 384,
+  `jot-fails` 425 e 435, `jot-seen` 540 e 514, `jot-seen-more` 426 e 600, `apps-notes` 296 e 303.
+  I gruppi sono sessantadue, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
+  volta, anche a più corse insieme: in una corsa intera almeno quarantadue aspettano che altri finiscano. Il 26 dicembre con
   Android 15 hanno aspettato in undici, fino a 11 minuti, e la corsa è durata 29; con la 17, pronta un minuto dopo,
   hanno aspettato tutti, da 6 a 23 minuti, e la corsa è durata 38.
   Nelle corse intere della 0.7.0 (27 dicembre 2026, una con Android 15 e una con la 17, lanciate con quella del debug e

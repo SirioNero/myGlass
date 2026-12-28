@@ -4,7 +4,6 @@
     "h": 2,
     "base": {"ground": "auto"},
     "parts": [
-        {"kind": "text", "x": 0.046, "y": 0.03, "w": 0.93, "h": 0.08, "text": "{MONTH}", "weight": 600, "colour": "accent", "tap": "calendar"},
-        {"kind": "month", "x": 0, "y": 0.15, "w": 1, "h": 0.80, "colour": "ink", "weight": 500, "tap": "calendar"}
+        {"kind": "date", "measure": "month", "x": 0, "y": 0, "w": 1, "h": 1, "colour": "accent", "tap": "calendar"}
     ]
 }

@@ -21,6 +21,13 @@ enum class PartKind {
 
     /** The events of the calendar, laid out by themselves in its box: today, and what comes. A version that doesn't know it leaves the part out. */
     @SerialName("agenda") Agenda,
+
+    /**
+     * Today, laid out by itself in its box at every size, as the events are: its name, its number, the month and the year, where
+     * they have room. With [Part.measure] "month", the days of its month where they have room. A version that doesn't know it
+     * leaves the part out.
+     */
+    @SerialName("date") Date,
 }
 
 @Serializable
@@ -50,7 +57,7 @@ data class Part(
     val h: Float = 0.3f,
     /** Text with placeholders such as {time}: see Fill.kt. */
     val text: String = "",
-    /** What a ring or a bar measures: see Measure. */
+    /** What a ring or a bar measures: see Measure. A date shows today, or with "month" the days of its month. */
     val measure: Measure = Measure.Battery,
     /** "ink", "accent", "p1".."p9" (the theme's palette) or "#RRGGBB". Of what plays it is that of the name of the app: the rest is in the ink. */
     val colour: String = "ink",

@@ -29,9 +29,11 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -45,9 +47,6 @@ import io.github.sirionero.myglass.ui.TextFont
 import io.github.sirionero.myglass.ui.Theme
 import java.util.Locale
 import kotlin.math.roundToInt
-
-/** How round a cover is: the pane it lies on is 30, and it is 16 further in. Their curves are one beside the other. */
-private val ROUND = 14.dp
 
 /** The line of a note alone, which is larger than any other sign. */
 private val NOTE_LINE = 2.dp
@@ -78,11 +77,11 @@ internal class Filled(private val picture: ImageBitmap) {
     /** By how round it is, in pixels of the picture, and by the curve of its corners. Only the last ones: a widget that a finger is resizing has another at each frame. */
     private val outlines = LruCache<Pair<Float, Float>, Path>(8)
 
-    /** Draws it in this [box] of [on], with corners of the curve that the glass has ([corner]), and so much of it [seen]. */
-    fun draw(on: DrawScope, box: Rect, corner: Float, seen: Float) = with(on) {
+    /** Draws it in this [box] of [on], so [rounded] and with corners of the curve that the glass has ([corner]), and so much of it [seen]. */
+    fun draw(on: DrawScope, box: Rect, rounded: Dp, corner: Float, seen: Float) = with(on) {
         // In whole pixels: where it is as large as the picture, each of them is one of that.
         val times = box.width.roundToInt() / picture.width.toFloat()
-        val round = ROUND / times
+        val round = rounded / times
         val outline = outlines[round.value to corner] ?: Path().also {
             it.addOutline(Squircle(round, corner).createOutline(Size(picture.width.toFloat(), picture.height.toFloat()), layoutDirection, this))
             outlines.put(round.value to corner, it)
@@ -99,14 +98,15 @@ internal class Filled(private val picture: ImageBitmap) {
  * of something else fades into it, each thing by itself, and what stays the same stays still.
  *
  * @param pushed how large each key is, under a finger
+ * @param round how round the cover is, in dp, where it is ([io.github.sirionero.myglass.widget.coverRound])
  */
-internal fun DrawScope.drawPlaying(frame: Frame, laid: Laid, inks: Inks, theme: Theme, shape: IconShape, measurer: TextMeasurer, locale: Locale, pushed: (Key) -> Float) {
+internal fun DrawScope.drawPlaying(frame: Frame, laid: Laid, inks: Inks, theme: Theme, shape: IconShape, measurer: TextMeasurer, locale: Locale, pushed: (Key) -> Float, round: Float) {
     translate(laid.at.x.dp.toPx(), laid.at.y.dp.toPx()) {
         val layout = laid.layout
         // Words that have the place of the note leave it out, as much as they are there: only those that are to be whole may.
         var noted = 1f
         frame.words.each({ last, next -> last.same(next, layout) }) { words, seen -> if (words.whole && !drawWords(words, layout, inks, seen, measurer, locale, draw = false)) noted -= seen }
-        drawFace(frame.face, layout, inks, theme, shape, noted.coerceAtLeast(0f))
+        drawFace(frame.face, layout, inks, theme, shape, noted.coerceAtLeast(0f), round.dp)
         frame.words.each({ last, next -> last.same(next, layout) }) { words, seen -> drawWords(words, layout, inks, seen, measurer, locale) }
         frame.keys.each({ last, next -> last.same(next, layout) }) { keys, seen -> drawKeys(keys, layout, inks.ink, seen, pushed) }
     }
@@ -121,15 +121,15 @@ private inline fun <T : Any> Turn<T>.each(same: (T, T) -> Boolean = { _, _ -> fa
 
 private fun DrawScope.square(of: Rect) = Rect(Offset(of.left.dp.toPx(), of.top.dp.toPx()), Size(of.width.dp.toPx(), of.height.dp.toPx()))
 
-/** What is in the place of the cover; of a note only so much ([noted]): words may have its place. */
-private fun DrawScope.drawFace(face: Turn<Face>, layout: PlayingLayout, inks: Inks, theme: Theme, shape: IconShape, noted: Float) {
+/** What is in the place of the cover, which is so [round]; of a note only so much ([noted]): words may have its place. */
+private fun DrawScope.drawFace(face: Turn<Face>, layout: PlayingLayout, inks: Inks, theme: Theme, shape: IconShape, noted: Float, round: Dp) {
     // A cover comes over the one before, which stays whole under it until it is hidden: both half there would be a dip.
     val covers = face.before?.art == Art.Cover && face.now?.art == Art.Cover
     face.each { one, come ->
         val seen = inks.alpha * if (covers && one === face.before) 1f else come
         val picture = one.picture
         when (one.art) {
-            Art.Cover -> one.filled?.draw(this, square(layout.cover), theme.look.glass.corner, seen)
+            Art.Cover -> one.filled?.draw(this, square(layout.cover), round, theme.look.glass.corner, seen)
             Art.Icon -> if (picture != null) {
                 val box = square(layout.icon)
                 if (theme.look.icons == IconLook.Glass) {
@@ -166,20 +166,22 @@ private fun DrawScope.drawSquare(picture: ImageBitmap, box: Rect, seen: Float, f
 private fun DrawScope.drawWords(words: Words, layout: PlayingLayout, inks: Inks, seen: Float, measurer: TextMeasurer, locale: Locale, draw: Boolean = true): Boolean {
     val across = layout.across(words.which) ?: return true
     val room = Constraints(maxWidth = (across.endInclusive - across.start).dp.roundToPx())
-    fun lay(text: String, large: Float, weight: Int, step: Float, lines: Int): TextLayoutResult = measurer.measure(
-        text,
-        TextStyle(
-            fontFamily = TextFont,
-            fontWeight = FontWeight(weight),
-            fontSize = (large * layout.letters).dp.toSp(),
-            lineHeight = (step * layout.letters).dp.toSp(),
-            // All of it begins on one line, in whatever way it is read.
-            textAlign = TextAlign.Left,
-        ),
-        TextOverflow.Ellipsis,
-        maxLines = lines,
-        constraints = room,
-    )
+    fun lay(text: String, large: Float, weight: Int, step: Float, lines: Int): TextLayoutResult = evenly { even ->
+        measurer.measure(
+            text,
+            TextStyle(
+                fontFamily = TextFont,
+                fontWeight = FontWeight(weight),
+                fontSize = (large * layout.letters).dp.toSp(),
+                lineHeight = (step * layout.letters).dp.toSp(),
+                // All of it begins on one line, in whatever way it is read.
+                textAlign = TextAlign.Left,
+            ).let { if (even) it.copy(lineBreak = LineBreak.Heading) else it },
+            TextOverflow.Ellipsis,
+            maxLines = lines,
+            constraints = room,
+        )
+    }
 
     fun title(lines: Int) = lay(words.title, PlayingLayout.TITLE, 600, PlayingLayout.STEP, lines)
     fun under(lines: Int) = words.under?.let { lay(it, PlayingLayout.SMALL, 500, PlayingLayout.LINE, lines) }
@@ -192,6 +194,18 @@ private fun DrawScope.drawWords(words: Words, layout: PlayingLayout, inks: Inks,
     if (at.titles > 0) put(title(at.titles), at.title, inks.ink)
     if (at.unders > 0) under(at.unders)?.let { put(it, at.under, inks.ink) }
     return at.noted
+}
+
+/**
+ * A text as [lay] lays it out, with lines as alike as they can be where it is all there on more than one: «Una luce accesa fino a /
+ * tardi» left a word alone on the second. Where that takes more lines, or cuts it, it is as it was. The measurer keeps both: a text
+ * that has the same room is laid out once, and not again at every frame.
+ */
+internal inline fun evenly(lay: (even: Boolean) -> TextLayoutResult): TextLayoutResult {
+    val plain = lay(false)
+    if (plain.lineCount < 2 || plain.didOverflowHeight || plain.isLineEllipsized(plain.lineCount - 1)) return plain
+    val even = lay(true)
+    return if (even.lineCount == plain.lineCount && !even.didOverflowHeight && !even.isLineEllipsized(even.lineCount - 1)) even else plain
 }
 
 private fun DrawScope.drawKeys(keys: Lit, layout: PlayingLayout, ink: Color, seen: Float, pushed: (Key) -> Float) = drawIntoCanvas { canvas ->

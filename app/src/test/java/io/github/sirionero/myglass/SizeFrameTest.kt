@@ -147,8 +147,10 @@ class SizeFrameTest {
         val cells = CellGrid(94f, 110f, 7f, 4, 6)
         val torch = GlassJson.decodeFromString<WidgetSpec>(File("src/main/assets/widgets/9-torch.json").readText())
         val plain = Base()
-        assertEquals(torch.base.radius, plain.roundIn(cells.width(1)), 0f)
-        assertEquals(torch.base.radius, torch.base.roundIn(cells.width(1)), 0f)
+        // The torch has the curve of every pane, and so in one cell of the usual grid it is 20, as it said in its file before.
+        assertEquals(plain.radius, torch.base.radius, 0f)
+        assertEquals(20f, torch.base.roundIn(cells.width(1)), 0f)
+        assertEquals(plain.roundIn(cells.width(1)), torch.base.roundIn(cells.width(1)), 0f)
         assertEquals(30f, plain.roundIn(cells.width(2)), 0f)
         // Only its width counts: a strip four cells wide is as round as any other pane, and what plays in it parallel to its own.
         assertEquals(30f, plain.roundIn(cells.width(4)), 0f)

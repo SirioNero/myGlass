@@ -82,6 +82,16 @@ internal fun Set<String>.after(app: String, heard: Heard): Set<String> = when (h
     Heard.Late, Heard.Asking -> this
 }
 
+/**
+ * The music apps whose names are in the row that sends the words, of these that are on: not one that would not let itself be
+ * searched ([refused]), unless it opens on its own results ([PlayerApp.opens]) or has a search of its own ([PlayerApp.searches]),
+ * which its name opens; or unless it said so for the words that are typed now ([saidNo]), with its name in the row already. That
+ * one keeps its place until other words, and nobody asks it anything: the row does not go from under a finger, nor does what is
+ * under it come up.
+ */
+internal fun List<PlayerApp>.inRow(refused: Set<String>, saidNo: Set<String>): List<PlayerApp> =
+    filter { it.opens || it.app !in refused || it.searches != null || it.app in saidNo }
+
 /** What the music app [app] has said for [words], when it was [asked]: each time that it is asked is another. */
 internal class Reply(val words: String, val app: String, val heard: Heard, val asked: Long)
 

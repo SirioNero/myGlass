@@ -7,8 +7,11 @@ import io.github.sirionero.myglass.home.place
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.ui.FirstHome
 import io.github.sirionero.myglass.widget.Measure
+import io.github.sirionero.myglass.widget.PartKind
+import io.github.sirionero.myglass.widget.Seen
 import io.github.sirionero.myglass.widget.WidgetSpec
 import io.github.sirionero.myglass.widget.inOrder
+import io.github.sirionero.myglass.widget.marks
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -86,7 +89,13 @@ class FirstHomeTest {
             assertEquals(shown.part, home.widgets.first { it.first.id == shown.tile }.first.widget?.parts?.get(shown.at))
         }
         assertEquals(Measure.Battery, home.charge.part.measure)
+        // Today is one part, that lays itself out: its number has the mark of the part, and its name the one after all the parts.
+        assertEquals(home.weekday.part, home.day.part)
+        assertEquals(PartKind.Date, home.day.part.kind)
+        assertEquals(listOf(0, 0, 0, 1, 0), listOf(home.date, home.time, home.charge, home.weekday, home.day).map { it.mark - it.at })
+        val today = checkNotNull(home.widgets.first { it.first.id == home.day.tile }.first.widget)
+        assertEquals(today.parts.size + 1, today.marks({ null }, { 0 }) { Seen(0f..1f, 0f..1f, 0f) }.size)
         // What the rule of the accent is about, on a card as on the Home.
-        assertEquals(listOf("accent", "ink", "accent", "accent", "ink"), listOf(home.date, home.time, home.charge, home.weekday, home.day).map { it.part.colour })
+        assertEquals(listOf("accent", "ink", "accent", "accent", "ink"), listOf(home.date, home.time, home.charge, home.weekday, home.day).map { it.colour })
     }
 }

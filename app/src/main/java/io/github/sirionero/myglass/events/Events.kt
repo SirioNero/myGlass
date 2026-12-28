@@ -152,6 +152,43 @@ fun List<Event>.between(from: Long, to: Long, zone: ZoneId): List<Event> = filte
 fun asked(from: Long, to: Long): LongRange = (from - DAY)..(to + DAY)
 
 /**
+ * What a reading of the calendar says, the same for the search and for the widget: what is in it, also where that is nothing
+ * ([Read]); that the phone has no calendar that the person sees, so that nothing can be in one ([NoCalendar]); or nothing at all,
+ * where it could not be read ([Unread]).
+ */
+enum class Reading {
+    /** What was read is what there is: where that is nothing, nothing is planned. */
+    Read,
+
+    /**
+     * Android has no calendar that the person sees: nothing can be planned in one, and saying that nothing is planned would be false.
+     * A calendar app may keep its events to itself, as Fossify Calendar does until it is told to sync with one of Android's.
+     */
+    NoCalendar,
+
+    /** It could not be read: nothing is known, which is not that nothing is there. */
+    Unread,
+}
+
+/**
+ * What a reading says of what was [read], null where it could not be. Where that is nothing, and only there, it asks how many
+ * [calendars] the person sees: with none there is no calendar to read. Where they can't be counted (null) what was read is what
+ * there is.
+ */
+fun reading(read: List<Event>?, calendars: () -> Int?): Reading = when {
+    read == null -> Reading.Unread
+    read.isEmpty() && calendars() == 0 -> Reading.NoCalendar
+    else -> Reading.Read
+}
+
+/**
+ * The app that is named where there is no calendar to read, as the one that may keep the events to itself: of the [apps] that open
+ * a new event, by package, the one that Android opens for it ([chosen]), or else the only one. Null where more do and none of them
+ * is that one, or where none does: then no app is named.
+ */
+fun keeperOf(apps: List<String>, chosen: String?): String? = chosen?.takeIf { it in apps } ?: apps.distinct().singleOrNull()
+
+/**
  * By when they begin on the clock of the phone: of those that begin together, those all day first, as on a page of a diary;
  * then the one that ends first.
  */
@@ -348,12 +385,13 @@ private fun Words.half(time: ZonedDateTime): String = DateTimeFormatter.ofPatter
 
 /**
  * When it is, in one piece or two: the day, and what is said of it, the hours. A card writes the second after a comma, and a row
- * after a dot, «Sabato 26 · 10:00 – 11:30». [withDay] false where the day is said over them already, as the title of a day.
+ * after a dot, «Sabato 26 · 10:00 – 11:30». [withDay] false where the day is said over them already, as the title of a day. The
+ * hours alone are written from the left ([fromTheLeft]); after the day they go as its words do.
  */
 fun Words.pieces(said: Said, zone: ZoneId, withDay: Boolean = true): List<String> = when (said) {
     is Said.Now -> listOf(first(now), untilHour.format(hour(said.end, zone)))
     is Said.AllDay -> if (withDay) listOf(first(day(said.day)), allDay) else listOf(first(allDay))
-    is Said.Hours -> if (withDay) listOf(first(day(said.day)), hours(said.begin, said.end, zone)) else listOf(hours(said.begin, said.end, zone))
+    is Said.Hours -> hours(said.begin, said.end, zone).let { if (withDay) listOf(first(day(said.day)), it) else listOf(fromTheLeft(it)) }
     is Said.From -> fromHour.format(hour(said.begin, zone)).let { if (withDay) listOf(first(day(said.day)), it) else listOf(first(it)) }
     is Said.Days -> listOf(first(days.format(shortFirst(said.first, said.last), day(said.last))))
     is Said.Until -> listOf(first(untilDay.format(day(said.last))))
@@ -363,14 +401,22 @@ fun Words.pieces(said: Said, zone: ZoneId, withDay: Boolean = true): List<String
 private fun Words.shortFirst(first: DayWord, last: DayWord): String =
     if (first is DayWord.Date && last is DayWord.Date && first.day.month == last.day.month && first.day.year == last.day.year) "${first.day.dayOfMonth}" else day(first)
 
-/** As it is read aloud: «Domani, dalle 20:30 alle 23:00». */
-fun Words.spoken(said: Said, zone: ZoneId, withDay: Boolean = true): String = when {
-    said is Said.Hours && said.end > said.begin -> {
-        val hours = hoursSpoken.format(hour(said.begin, zone), hour(said.end, zone))
+/** As it is read aloud: «Domani, dalle 20:30 alle 23:00», «Domani, 12:00». */
+fun Words.spoken(said: Said, zone: ZoneId, withDay: Boolean = true): String = when (said) {
+    is Said.Hours -> {
+        val hours = if (said.end > said.begin) hoursSpoken.format(hour(said.begin, zone), hour(said.end, zone)) else hour(said.begin, zone)
         if (withDay) "${first(day(said.day))}, $hours" else first(hours)
     }
     else -> pieces(said, zone, withDay).joinToString(", ")
 }
+
+/**
+ * [hours] as they are written alone on a line that may be laid out from the right: from the left, kept apart from what is around
+ * them. With no letter to say which way the line is read they would be read backwards there, «13:00 – 12:30». Not after the day:
+ * there they read as its words do, and kept apart from them the comma of the day would go to its other side, «,Tomorrow»
+ * (events-themes-right-to-left-card.png, 28 December 2026). The marks are not seen, and are not in what is read aloud.
+ */
+internal fun fromTheLeft(hours: String): String = "\u2066$hours\u2069"
 
 /** What is said under it beside the place: how often it repeats, «Ogni settimana · Circolo Tennis Lame», or the place alone. */
 fun Words.place(event: Event): String? {

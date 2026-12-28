@@ -10,11 +10,14 @@ import io.github.sirionero.myglass.search.Tap
 import io.github.sirionero.myglass.search.Thing
 import io.github.sirionero.myglass.search.ThingKind
 import io.github.sirionero.myglass.search.Verb
+import io.github.sirionero.myglass.search.atEnd
+import io.github.sirionero.myglass.search.filledSpan
 import io.github.sirionero.myglass.search.filledTo
 import io.github.sirionero.myglass.search.holds
 import io.github.sirionero.myglass.search.look
 import io.github.sirionero.myglass.search.says
 import io.github.sirionero.myglass.search.tap
+import io.github.sirionero.myglass.search.turnedUp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -110,6 +113,20 @@ class HouseBoardTest {
         assertEquals(359f, filledTo(359f, 56f, 1f))
         assertEquals(359f, filledTo(359f, 56f, 3f))
         assertEquals(0f, filledTo(0f, 56f, 0.5f))
+    }
+
+    @Test
+    fun `from the right the bar is filled from the right, where its button is, turned up to the left, and has its number on the left`() {
+        assertEquals(0f..200f, filledSpan(359f, 200f, rtl = false))
+        assertEquals(159f..359f, filledSpan(359f, 200f, rtl = true))
+        assertEquals(0f..359f, filledSpan(359f, 400f, rtl = true))
+        assertEquals(359f..359f, filledSpan(359f, 0f, rtl = true))
+        assertEquals(0f..0f, filledSpan(359f, 0f, rtl = false))
+        assertEquals(30f, turnedUp(-30f, rtl = true))
+        assertEquals(-30f, turnedUp(-30f, rtl = false))
+        assertEquals(303f, atEnd(359f, 40f, 16f, rtl = false))
+        assertEquals(16f, atEnd(359f, 40f, 16f, rtl = true))
+        assertEquals(0f, atEnd(200f, 40f, 0f, rtl = true))
     }
 
     // The bar of the music.

@@ -2,6 +2,7 @@ package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.search.Answers
 import io.github.sirionero.myglass.search.Group
+import io.github.sirionero.myglass.search.OpenedFor
 import io.github.sirionero.myglass.search.Section
 import io.github.sirionero.myglass.search.Shelf
 import io.github.sirionero.myglass.search.without
@@ -123,5 +124,16 @@ class SearchSourcesTest {
         assertSame(found, found.without(emptySet()))
         assertEquals(listOf(Group.People, Group.Web, Group.Stores) to listOf(Group.Downloads), found.without(setOf(Group.Files)).said())
         assertEquals(listOf(Group.Web) to listOf(Group.Files, Group.Downloads), found.without(setOf(Group.People, Group.Stores)).said())
+    }
+
+    @Test
+    fun `back from a page of Android the page of the search shows what was being allowed there, and the music apps no more`() {
+        // Opened for the music apps, the files are turned on there: back from Android, the files are in sight.
+        assertEquals(OpenedFor(Group.Files), OpenedFor(players = true).back(Group.Files))
+        assertEquals(OpenedFor(), OpenedFor(players = true).back(null))
+        // Opened for a place, what was allowed is that one, or another one that was touched on the way.
+        assertEquals(OpenedFor(Group.People), OpenedFor(Group.People).back(null))
+        assertEquals(OpenedFor(Group.Files), OpenedFor(Group.People).back(Group.Files))
+        assertFalse(OpenedFor(Group.Jot, players = true).back(null).players)
     }
 }

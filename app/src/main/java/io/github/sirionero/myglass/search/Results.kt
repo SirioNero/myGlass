@@ -143,6 +143,8 @@ fun SearchResults(
     // Who opens a new event: when that changes, the card says the other one, or goes.
     val newEvents by search.newEvents.app.collectAsStateWithLifecycle()
     val last = remember(typed, on, ready, stores, now, jotTo, newEvents) { search.last(typed, on, now, jots = jotTo != null) }
+    // What the row of a note has come to, for these words toward that place: here, as the list forgets a row that scrolls out of sight.
+    val jotted = remember(typed.trim(), jotTo) { Jotting(typed.trim(), jotTo, search.notes.recent, SystemClock::elapsedRealtime) }
     var tail by remember { mutableStateOf(Tail("", emptySet(), Answers(emptyList()), false)) }
     var all by remember { mutableStateOf(emptySet<Group>()) }
     // The music apps that are on, those that refused, and what those that were asked said: all of it changes only with a touch.
@@ -185,13 +187,14 @@ fun SearchResults(
     // Who lives in the house is kept up to date as its things are, also among the people.
     val house = under.all.any { it.group == Group.House || it.rows.any { one -> one is Found.Somebody } }
     if (house) KeptUp(searching) { sight.within(extent) }
-    // Those that send the words to a music app.
-    val sendTo = remember(musicApps, chosen.players, granted.players, refused) {
-        musicApps.orEmpty().filter { playerLine(it.app, chosen.players, granted.players) == PlayerLine.On && (it.app !in refused || it.searches != null) }
+    val asked = replies.of(typed)
+    // Those that send the words to a music app: one that has just said no to these words keeps its place there until other words.
+    val saidNo = asked.filter { it.heard == Heard.Refused }.mapTo(HashSet()) { it.app }
+    val sendTo = remember(musicApps, chosen.players, granted.players, refused, saidNo) {
+        musicApps.orEmpty().filter { playerLine(it.app, chosen.players, granted.players) == PlayerLine.On }.inRow(refused, saidNo)
     }
     val sendable = remember(typed) { search.canSend(typed) }
     val sends = sendTo.isNotEmpty() && sendable
-    val asked = replies.of(typed)
     // The row that asks the web counts a touch only where nothing has just changed around it, as the buttons of a house, and so do
     // those that send the words to a music app, and play what it found.
     if (house || under.all.any { it.group == Group.FromWeb || it.group == Group.Jot } || sends || asked.isNotEmpty()) Around(searching, sight)
@@ -272,7 +275,7 @@ fun SearchResults(
                     // Under the board of a room what else was found is further down, and not one more of its rows.
                     if (number > 0 && some[number - 1] is Found.Board) Spacer(Modifier.height(20.dp))
                     else if (number > 0) Hair(seen = !lit(one) && !lit(some[number - 1]))
-                    FoundRow(searching, one, one == best, home, typed, sight, apps)
+                    FoundRow(searching, one, one == best, home, typed, sight, apps, jotted)
                 }
                 if (more) {
                     Hair(seen = !lit(some.last()))
@@ -305,9 +308,10 @@ fun SearchResults(
         }
     }
     // Since when each row is where it is among the others, to tell whether a finger came for it (see Touched). The word that
-    // shows the other rows of a group is one of them: what it shows comes where it was. So are what is offered, the row that sends
-    // the words to the music apps and what those said: what grows or goes there moves all that is under it.
-    val arrivals = pane.arrivals({ it.arrival }, { others(it) }, sendTo.map { it.app }) { app ->
+    // shows the other rows of a group is one of them: what it shows comes where it was. Those behind it are not. So are what is
+    // offered, the row that sends the words to the music apps and what those said: what grows or goes there moves all that is
+    // under it.
+    val arrivals = pane.arrivals({ it.arrival }, { if (others(it)) few(it) else it.rows.size }, sendTo.map { it.app }) { app ->
         (asked.firstOrNull { it.app == app }?.heard as? Heard.Songs)?.songs.orEmpty().map { it.id }
     }
     SideEffect { searching.came.are(arrivals, SystemClock.uptimeMillis()) }
@@ -451,7 +455,7 @@ private fun Icons(rows: List<Found>, cols: Int, best: Found?, app: @Composable (
 }
 
 @Composable
-private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Store?, typed: String, sight: InSight, apps: List<AppEntry>) {
+private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Store?, typed: String, sight: InSight, apps: List<AppEntry>, jotted: Jotting) {
     val search = searching.search
     val bare = searching.lights(one, best)
     when (one) {
@@ -501,6 +505,10 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
         }
         is Found.Event -> if (one.card) EventCard(searching, one, best) else EventRow(searching, one, best)
         is Found.Free -> FreeDay()
+        is Found.NoCalendar -> {
+            val title = stringResource(R.string.events_none_title)
+            Touched(searching, one, best, title, stringResource(R.string.events_none_why), title) { MarkTile(Mark.Calendar, bare) }
+        }
         is Found.Text -> MessageRow(searching, one, best, one.sms.said, stringResource(R.string.find_open_chat)) {
             // Who is not in the address book has the colour of their number, however each message writes it.
             one.sms.person?.let { ContactFace(search.people, it) } ?: TintedInitials(one.sms.said.who, one.sms.message.who.key, Mark.Write)
@@ -555,7 +563,7 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
         }
         is Found.FromWeb -> FromWebRow(searching, one, sight)
         is Found.Plan -> PlanCard(searching, one, apps)
-        is Found.Jot -> JotRowView(searching, one, sight.calm, apps)
+        is Found.Jot -> JotRowView(searching, jotted, sight.calm, apps)
         is Found.InStore -> {
             val opens = stringResource(if (one.store.asks == Asks.Empty) R.string.find_in_store_empty else R.string.find_in_store_detail)
             Touched(searching, one, best, stringResource(R.string.find_in_store, one.typed.short(), one.store.name), opens, opens) { MarkTile(Mark.Bag, bare) }
@@ -771,13 +779,20 @@ private fun OfferRow(mark: Mark, says: String, under: String?, ask: () -> Unit, 
         MarkTile(mark)
         Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Say(says)
-            under?.let { Say(it, Type.Small, theme.soft) }
+            under?.let { Say(offerLines(it), Type.Small, theme.soft) }
         }
     }
     val no = stringResource(R.string.find_no_offer)
     // As far as the edge of the row, so that its sign is right under the one at the end of the field.
     Box(Modifier.press(onClick = quiet).semantics { contentDescription = no }.size(48.dp), Alignment.Center) { GlyphIcon(Glyph.Close, theme.soft, size = 18.dp) }
 }
+
+/**
+ * What there is to know under an offer, on a line of its own after its colon: what Android does, and under it what myGlass does.
+ * Left to break where the row ends, the last word of it went alone on a line of its own («basta», "them"). The page of the search
+ * says it in one line with what the source finds, and TalkBack reads the same words.
+ */
+internal fun offerLines(under: String): String = under.replaceFirst(": ", ":\n")
 
 /**
  * Where notes go, offered to who has never chosen: a touch opens the page of the search where that is chosen, and [show]s it. The

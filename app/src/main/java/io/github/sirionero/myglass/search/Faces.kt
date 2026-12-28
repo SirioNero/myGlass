@@ -32,7 +32,7 @@ import io.github.sirionero.myglass.ui.Type
 internal fun TintedInitials(name: String, key: String, mark: Mark) {
     val theme = LocalTheme.current
     val letters = remember(name) { initials(name) }
-    val tint = remember(key, theme.look) { tintOf(colourFor(key, theme.palette.map { it.toArgb() }), theme.look.floating) }
+    val tint = remember(key, theme) { tintOf(colourFor(key, theme.palette.map { it.toArgb() }), theme.foundOn.toArgb()) }
     // As the circle, and as the marks, they are as large whatever the letters of the phone are: two wide ones would be cut.
     val size = with(LocalDensity.current) { Type.Body.fontSize.value.dp.toSp() }
     Box(Modifier.size(MARK).background(Color(tint.disc), CircleShape), Alignment.Center) {

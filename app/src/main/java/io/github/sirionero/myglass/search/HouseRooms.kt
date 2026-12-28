@@ -218,6 +218,21 @@ internal fun filledTo(long: Float, disc: Float, filled: Float): Float =
     if (filled <= 0f || long <= 0f) 0f else disc + filled.coerceAtMost(1f) * (long - disc).coerceAtLeast(0f)
 
 /**
+ * Where the fill of a bar so [long] is drawn, from its left edge to its right, as far as it [reaches] from the start of the bar,
+ * where its button is: the right edge in a language written from the right ([rtl]), where the bar is turned up to the left.
+ */
+internal fun filledSpan(long: Float, reaches: Float, rtl: Boolean): ClosedFloatingPointRange<Float> {
+    val far = reaches.coerceIn(0f, long.coerceAtLeast(0f))
+    return if (rtl) long - far..long else 0f..far
+}
+
+/** How far a finger that went [across] by so much, to the right, has turned a bar up: to the left in a language written from the right ([rtl]). */
+internal fun turnedUp(across: Float, rtl: Boolean): Float = if (rtl) -across else across
+
+/** Where something so [wide] begins, from the left edge of what is so [long], to end so far ([end]) from its end: on the left in a language written from the right ([rtl]). */
+internal fun atEnd(long: Float, wide: Float, end: Float, rtl: Boolean): Float = if (rtl) end else long - end - wide
+
+/**
  * How a tile says what its thing is, by the colour of its disc: one colour, one meaning. At rest (off, closed, still); a light
  * that is on, in the colour of the light; another thing that is on or at work; and what has to be looked at.
  */

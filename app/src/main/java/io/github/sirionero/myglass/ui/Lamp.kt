@@ -62,12 +62,11 @@ internal fun goldOf(colours: List<Int>): Int {
 }
 
 /**
- * [colour], or the nearest one of the same hue that stands out by [ratio] from [ground]: darker on a light ground, lighter on a
- * dark one. Where none does, the one that stands out the most.
+ * [colour], or the nearest one of the same hue that stands out by [ratio] from [ground]: darker on a light ground and lighter on
+ * a dark one, or the way that [darker] says. Where none does, the one that stands out the most.
  */
-internal fun standingOut(colour: Int, ground: Int, ratio: Double): Int {
+internal fun standingOut(colour: Int, ground: Int, ratio: Double, darker: Boolean = luminance(ground) > 0.5f): Int {
     if (contrast(colour, ground) >= ratio) return colour
-    val darker = luminance(ground) > 0.5f
     var light = lightness(colour)
     var best = colour
     while (if (darker) light > 0f else light < 1f) {
@@ -82,6 +81,15 @@ internal fun standingOut(colour: Int, ground: Int, ratio: Double): Int {
 internal fun laidOver(top: Int, alpha: Float, bottom: Int): Int {
     fun channel(shift: Int) = ((bottom shr shift and 0xFF) + ((top shr shift and 0xFF) - (bottom shr shift and 0xFF)) * alpha).roundToInt().coerceIn(0, 255)
     return (0xFF shl 24) or (channel(16) shl 16) or (channel(8) shl 8) or channel(0)
+}
+
+/**
+ * [top] with so much [alpha] over a picture as bright as [behind] on the whole, as [io.github.sirionero.myglass.glass.brightness]
+ * tells it: what is seen there, as near as can be told without knowing its colours.
+ */
+internal fun seenOver(top: Int, alpha: Float, behind: Float): Int {
+    val grey = (behind.coerceIn(0f, 1f) * 255).roundToInt()
+    return laidOver(top, alpha, (0xFF shl 24) or (grey shl 16) or (grey shl 8) or grey)
 }
 
 /** How light a colour is, from 0 to 1, as HSL counts it. */

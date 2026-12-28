@@ -96,7 +96,7 @@
     <!-- The search: what it finds, then its page, then the pages of Android's settings, called as Android calls them. -->
     <string name="find_sums">Risultato</string>
     <string name="find_apps">App</string>
-    <string name="find_actions">Dentro le app</string>
+    <string name="find_actions">Azioni delle app</string>
     <string name="find_chats">Conversazioni</string>
     <string name="find_pages">Impostazioni di Android</string>
     <string name="find_people">Contatti</string>
@@ -189,6 +189,7 @@
     <string name="find_send_to">Cerca “%1$s” in:</string>
     <string name="find_send_to_said">Cerca “%1$s” in %2$s: riceve le parole</string>
     <string name="find_player_open">Apri %1$s e cerca</string>
+    <string name="find_player_refused_said">%1$s: non si lascia cercare</string>
     <string name="find_player_in">In %1$s</string>
     <string name="find_player_asking">Chiedo a %1$s…</string>
     <string name="find_player_nothing">Niente in %1$s per “%2$s”</string>
@@ -205,7 +206,7 @@
     <string name="find_also_players_where">Le scegli nella pagina Ricerca</string>
     <string name="find_allow_page">Lo permetti nella pagina di Android</string>
     <string name="find_allow_window">Prima te lo chiede Android</string>
-    <string name="find_allow_sms">Android dirà “inviare e visualizzare”: myGlass li legge e basta</string>
+    <string name="find_allow_sms">Android dice “inviare”: myGlass li legge e basta</string>
     <string name="find_allow_notices">Lo permetti nella pagina di Android: myGlass le legge e basta</string>
     <string name="find_stuck">Android non lo permette ancora: tocca per vedere cosa puoi fare</string>
     <string name="find_no_offer">Non proporlo più</string>
@@ -382,6 +383,14 @@
     <string name="events_untitled">Senza titolo</string>
     <string name="events_nothing">Niente in programma</string>
     <string name="events_open">Apri nel calendario</string>
+    <!-- Where Android has no calendar that the person sees: never «Nothing planned», which would be false. -->
+    <string name="events_none">Nessun calendario</string>
+    <string name="events_none_why">Tocca per sapere\u00A0perché</string>
+    <string name="events_none_title">Nessun calendario da\u00A0leggere</string>
+    <string name="events_none_detail">Android non ne ha da mostrare: li crea un account o un’app. Poi, se %1$s tiene gli impegni per sé, accendi la sincronizzazione.</string>
+    <string name="events_none_detail_any">Android non ne ha da mostrare: li crea un account o un’app. Poi, se un’app tiene gli impegni per sé, accendi la sincronizzazione.</string>
+    <string name="events_open_any">Apri il calendario</string>
+    <string name="why">Perché?</string>
     <!-- The language of these texts, in which the names of the days and of the months beside them are written: never another one. -->
     <string name="events_language">it</string>
     <string name="search_clear">Cancella</string>
@@ -397,14 +406,14 @@
     <string name="search_sums_detail">12*7, 15% di 80, 3,5 km in miglia</string>
     <string name="search_people_detail">Nome, soprannome, azienda, numero</string>
     <string name="search_events_detail">Titolo, luogo o giorno: “domani”</string>
-    <string name="search_house_detail">Luci, tapparelle e sensori di %1$s: come sono adesso, e un tasto per quello che si comanda da qui</string>
+    <string name="search_house_detail">Luci, tapparelle e sensori di %1$s, coi loro tasti</string>
     <string name="search_house_shut">%1$s non lo permette ancora: accendi per andarci</string>
     <string name="search_house_copied">Era accesa nella copia: riaccendila qui</string>
     <string name="search_house_update">Casa: aggiorna %1$s</string>
     <string name="search_house_update_on">Aggiorna %1$s per cercarci</string>
     <string name="search_house_refuses">%1$s non accetta questa myGlass</string>
-    <string name="search_music_detail">Le canzoni salvate sul telefono, per titolo, artista e album</string>
-    <string name="search_sms_detail">Chi ti scrive e cosa, dalla terza lettera</string>
+    <string name="search_music_detail">Le canzoni del telefono: titolo, artista, album</string>
+    <string name="search_sms_detail">Chi ti scrive e cosa, da tre lettere in su</string>
     <string name="search_notices_detail">I messaggi nelle notifiche</string>
     <string name="search_files_detail">Per nome e cartella</string>
     <string name="search_refused">Android non lo permette ancora: accendi per chiederlo di nuovo</string>
@@ -419,7 +428,7 @@
     <string name="search_from_web">Risultati dal web</string>
     <string name="search_from_web_detail">Wikipedia, solo se la chiedi con un tocco</string>
     <string name="search_players">Dentro le app di musica</string>
-    <string name="search_players_detail">Se nella ricerca tocchi il suo nome, un’app riceve le parole che hai scritto, e può mandarle in rete ai suoi\u00A0servizi.</string>
+    <string name="search_players_detail">Un’app che tocchi nella ricerca riceve le parole che hai scritto, e può mandarle in rete ai suoi\u00A0servizi.</string>
     <string name="search_player_detail">Quando tocchi “Cerca in %1$s”, %1$s riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi.</string>
     <string name="search_player_copied">Era accesa nella copia: riaccendila qui</string>
     <string name="search_notes">Scrivi le note in</string>
@@ -428,9 +437,12 @@
     <string name="search_notes_list_detail">Quando tocchi “Scrivi in %1$s”, quello che hai scritto va nell’elenco %1$s di Home Assistant, con %2$s. Annulla lo toglie dall’elenco.</string>
     <string name="search_notes_app_detail">Quando tocchi “Scrivi in %1$s”, %1$s riceve quello che hai scritto, e può mandarlo in rete ai suoi servizi.</string>
     <string name="search_notes_home_list">Un elenco di casa</string>
+    <string name="search_notes_a_home_list">un elenco di casa</string>
     <string name="search_notes_shut">Per gli elenchi di casa, in %1$s accendi “myGlass può scrivere nei tuoi elenchi”: “Un elenco di casa” ti porta lì.</string>
     <string name="search_notes_update">Aggiorna %1$s per scrivere negli elenchi di casa.</string>
-    <string name="search_notes_copied">Era scelto nella copia: sceglilo qui</string>
+    <string name="search_notes_shut_chosen">In %1$s accendi “myGlass può scrivere nei tuoi elenchi” per scrivere in %2$s.</string>
+    <string name="search_notes_update_chosen">Aggiorna %1$s per scrivere in %2$s.</string>
+    <string name="search_notes_copied">Nella copia le note andavano in %1$s: ripeti la scelta qui.</string>
     <string name="search_store">Apri le app da scaricare in</string>
     <string name="search_browser">Browser</string>
     <string name="search_engine">Motore di ricerca</string>
@@ -522,6 +534,7 @@
     <string name="part_bar">Barra</string>
     <string name="part_dial">Orologio</string>
     <string name="part_month">Mese</string>
+    <string name="part_date">Data</string>
     <string name="part_app">App</string>
     <string name="part_photo">Foto</string>
     <string name="part_shape">Forma</string>

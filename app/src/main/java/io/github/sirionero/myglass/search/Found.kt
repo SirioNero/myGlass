@@ -80,6 +80,14 @@ sealed interface Found {
         override val id get() = "free"
     }
 
+    /**
+     * What is said where Android has no calendar to read, under a [day] that was typed or among those to come (null): never that
+     * nothing is planned. A touch tells why.
+     */
+    data class NoCalendar(val day: LocalDate?) : Found {
+        override val id get() = "no calendar"
+    }
+
     data class Text(val sms: SaidIn) : Found {
         override val id get() = "${sms.message.id}"
     }
@@ -145,7 +153,7 @@ sealed interface Found {
  */
 internal val Found.saysWhatItDoes: Boolean
     get() = this is Found.Action || this is Found.Sum || this is Found.Call || this is Found.Web || this is Found.InStore ||
-        this is Found.FromWeb || this == Found.Space
+        this is Found.FromWeb || this == Found.Space || this is Found.NoCalendar
 
 /**
  * Whether "Go" on the keyboard may open it, and so mark it before. Not what plays, a song or a recording: who types a word and
@@ -166,8 +174,8 @@ internal val Found.byGo: Boolean
         is Found.Somebody -> contact != null
         is Found.Text -> sms.said.byWho
         is Found.Notice -> found.byGo
-        // Under a day that has nothing there is nothing to open.
-        is Found.Free -> false
+        // Under a day that has nothing there is nothing to open; nor where there is no calendar, whose why is only for a finger.
+        is Found.Free, is Found.NoCalendar -> false
         is Found.Sum, is Found.App, is Found.Action, is Found.Chat, is Found.Page, is Found.Call, is Found.Human, is Found.Event, is Found.Download,
         is Found.Web, is Found.InStore, Found.Space -> true
     }

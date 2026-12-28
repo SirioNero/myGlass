@@ -11,6 +11,7 @@ import io.github.sirionero.myglass.search.Lists
 import io.github.sirionero.myglass.search.NoteHouse
 import io.github.sirionero.myglass.search.Notes
 import io.github.sirionero.myglass.search.NotesApp
+import io.github.sirionero.myglass.search.NotesSays
 import io.github.sirionero.myglass.search.NotesTo
 import io.github.sirionero.myglass.search.Outcome
 import io.github.sirionero.myglass.search.Place
@@ -18,10 +19,14 @@ import io.github.sirionero.myglass.search.Signed
 import io.github.sirionero.myglass.search.Taker
 import io.github.sirionero.myglass.search.choosable
 import io.github.sirionero.myglass.search.copiedNotes
+import io.github.sirionero.myglass.search.copiedTo
 import io.github.sirionero.myglass.search.keptNotes
+import io.github.sirionero.myglass.search.listChips
 import io.github.sirionero.myglass.search.namesOf
 import io.github.sirionero.myglass.search.noteHouse
 import io.github.sirionero.myglass.search.notesApps
+import io.github.sirionero.myglass.search.notesSays
+import io.github.sirionero.myglass.search.opensHouse
 import io.github.sirionero.myglass.search.placeOf
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -144,6 +149,45 @@ class NoteDoorTest {
         assertFalse("an app that is not here", copiedNotes("org.notes", null, NoteHouse.None, listOf("org.other")))
         assertFalse("nor while the apps are not known", copiedNotes("org.notes", null, NoteHouse.None, null))
         assertFalse(copiedNotes("org.notes", NotesTo(app), NoteHouse.None, listOf("org.notes")))
+        // It says where they went: a list at home, or the app by its name.
+        val notes = NotesApp(app, "Notes", "org.notes.New", CREATE_NOTE)
+        assertEquals("a list at home", copiedTo(HOUSE_LIST, listOf(notes), "a list at home"))
+        assertEquals("Notes", copiedTo("org.notes", listOf(notes), "a list at home"))
+        assertNull(copiedTo("org.other", listOf(notes), "a list at home"))
+        assertNull(copiedTo("org.notes", null, "a list at home"))
+    }
+
+    @Test
+    fun `where the house does not let the chosen list be written in, its chip stays lit and one sentence says where that changes`() {
+        val note = Place.Listed(HomeList("todo.note", "Note"), "Note", 30)
+        val spesa = Place.Listed(HomeList("todo.spesa", "Spesa"), "Spesa", 30)
+        val app = Place.App(NotesApp(Signed("org.notes", "b0"), "Notes", "org.notes.New", CREATE_NOTE))
+        // Where it lets them, the lists that came; where they did not come, the chosen one.
+        assertEquals(listOf(note, spesa), listChips(NoteHouse.Lists, listOf(note, spesa), spesa))
+        assertEquals(listOf(note), listChips(NoteHouse.Lists, listOf(note), null))
+        for (house in listOf(NoteHouse.Shut, NoteHouse.Update, NoteHouse.None)) {
+            assertEquals("$house", listOf(spesa), listChips(house, listOf(note, spesa), spesa))
+            assertEquals("$house", emptyList<Place.Listed>(), listChips(house, listOf(note, spesa), null))
+            assertEquals("$house", emptyList<Place.Listed>(), listChips(house, listOf(note, spesa), app))
+        }
+        // "A list at home" opens the house only where nothing tells where else that is done.
+        assertTrue(opensHouse(NoteHouse.Shut, null))
+        assertTrue(opensHouse(NoteHouse.Shut, app))
+        assertFalse(opensHouse(NoteHouse.Shut, note))
+        for (house in NoteHouse.entries - NoteHouse.Shut) assertFalse("$house", opensHouse(house, null))
+        // One sentence for where notes go.
+        assertEquals(listOf(NotesSays.ListShut), notesSays(note, NoteHouse.Shut, copied = false))
+        assertEquals(listOf(NotesSays.ListUpdate), notesSays(note, NoteHouse.Update, copied = false))
+        assertEquals(listOf(NotesSays.List), notesSays(note, NoteHouse.Lists, copied = false))
+        assertEquals(listOf(NotesSays.List), notesSays(note, NoteHouse.None, copied = false))
+        assertEquals(listOf(NotesSays.App, NotesSays.Shut), notesSays(app, NoteHouse.Shut, copied = false))
+        assertEquals(listOf(NotesSays.App), notesSays(app, NoteHouse.Lists, copied = false))
+        // The first time: nothing chosen, and the house does not allow its lists yet.
+        assertEquals(listOf(NotesSays.Shut), notesSays(null, NoteHouse.Shut, copied = false))
+        assertEquals(listOf(NotesSays.Update), notesSays(null, NoteHouse.Update, copied = false))
+        assertEquals(listOf(NotesSays.Nowhere), notesSays(null, NoteHouse.Lists, copied = false))
+        assertEquals(listOf(NotesSays.Copied, NotesSays.Shut), notesSays(null, NoteHouse.Shut, copied = true))
+        assertEquals(listOf(NotesSays.Copied), notesSays(null, NoteHouse.Lists, copied = true))
     }
 
     @Test

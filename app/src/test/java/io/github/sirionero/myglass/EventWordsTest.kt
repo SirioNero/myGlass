@@ -10,6 +10,7 @@ import io.github.sirionero.myglass.events.place
 import io.github.sirionero.myglass.events.said
 import io.github.sirionero.myglass.events.spoken
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 import java.time.LocalDate
@@ -52,6 +53,9 @@ class EventWordsTest {
 
     private fun Words.card(one: Event, withDay: Boolean = true) = pieces(one.said(nine, rome), rome, withDay).joinToString(", ")
     private fun Words.row(one: Event, withDay: Boolean = true) = pieces(one.said(nine, rome), rome, withDay).joinToString(" · ")
+
+    /** Hours as they are written: from the left, kept apart from what is around them, whichever way the line is laid out. */
+    private fun left(hours: String) = "\u2066$hours\u2069"
 
     @Test
     fun `the days and the months are in the language that the file of the texts says, and not in the first one of the phone`() {
@@ -108,7 +112,7 @@ class EventWordsTest {
 
     @Test
     fun `under the title of a day the rows do not say it again`() {
-        assertEquals("12:30 – 13:00", italian.row(timed("2026-12-24T12:30", "2026-12-24T13:00"), withDay = false))
+        assertEquals(left("12:30 – 13:00"), italian.row(timed("2026-12-24T12:30", "2026-12-24T13:00"), withDay = false))
         assertEquals("Tutto il giorno", italian.row(allDay("2026-12-24"), withDay = false))
         assertEquals("All day", english.row(allDay("2026-12-24"), withDay = false))
         assertEquals("Dalle 22:00", italian.row(timed("2026-12-24T22:00", "2026-12-25T01:00"), withDay = false))
@@ -118,6 +122,27 @@ class EventWordsTest {
         assertEquals("Oggi · mercoledì 23 dicembre", italian.dayTitle(LocalDate.parse("2026-12-23"), LocalDate.parse("2026-12-23")))
         assertEquals("Lunedì 28 dicembre", italian.dayTitle(LocalDate.parse("2026-12-28"), LocalDate.parse("2026-12-23")))
         assertEquals("Monday 28 December", english.dayTitle(LocalDate.parse("2026-12-28"), LocalDate.parse("2026-12-23")))
+    }
+
+    @Test
+    fun `the hours alone are written from the left also on a line laid out from the right, after the day as its words are, and nothing of that is read aloud`() {
+        // Alone under the title of a day, with no letter to say which way it is read, a line from the right would read «13:00 – 12:30».
+        val lunch = timed("2026-12-24T12:30", "2026-12-24T13:00").said(nine, rome)
+        val alone = italian.pieces(lunch, rome, withDay = false).single()
+        assertEquals('\u2066', alone.first())
+        assertEquals('\u2069', alone.last())
+        assertEquals("12:30 – 13:00", alone.drop(1).dropLast(1))
+        // What is read aloud has none of it, nor has a moment.
+        for (said in listOf(lunch, timed("2026-12-24T12:00", "2026-12-24T12:00").said(nine, rome))) {
+            for (spoken in listOf(italian.spoken(said, rome), english.spoken(said, rome), italian.spoken(said, rome, withDay = false))) {
+                assertTrue(spoken, spoken.none { it == '\u2066' || it == '\u2069' })
+            }
+        }
+        assertEquals("Domani, 12:00", italian.spoken(timed("2026-12-24T12:00", "2026-12-24T12:00").said(nine, rome), rome))
+        assertEquals("12:00", italian.spoken(timed("2026-12-24T12:00", "2026-12-24T12:00").said(nine, rome), rome, withDay = false))
+        // After the day they go as its words do: kept apart from them, the comma of the day would go to its other side, «,Tomorrow».
+        assertEquals(listOf("Domani", "12:30 – 13:00"), italian.pieces(lunch, rome))
+        assertEquals(listOf("Tomorrow", "12:30 – 1:00 PM"), english.pieces(lunch, rome))
     }
 
     @Test
@@ -138,5 +163,15 @@ class EventWordsTest {
         assertEquals("Ogni anno", italian.place(timed("2026-12-26T10:00", "2026-12-26T11:30", every = Every.Year)))
         assertEquals("Palestra", italian.place(timed("2026-12-26T10:00", "2026-12-26T11:30", "Palestra")))
         assertEquals(null, italian.place(timed("2026-12-26T10:00", "2026-12-26T11:30")))
+    }
+
+    @Test
+    fun `why there is no calendar is the same with the name of the calendar app and without`() {
+        // events/NoCalendar.kt names the app that may keep the events to itself where it can tell which one, and says «an app» where
+        // it can't: one explanation, which no change of its words is to leave true in one of the two and not in the other.
+        for ((folder, any) in listOf("values-it" to "un’app", "values" to "an app")) {
+            val texts = texts(folder)
+            assertEquals(folder, texts.getValue("events_none_detail_any"), texts.getValue("events_none_detail").replace("%1\$s", any))
+        }
     }
 }

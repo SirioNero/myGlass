@@ -70,8 +70,10 @@ private const val WAITS = 0.4f
 /**
  * The one row that sends what was [typed] to a music app: "Search “…” in:", and the names of the [apps] that are on. Until a
  * touch on one of them nothing reaches any of them; and a touch counts only on one that has been there, as it is, for a moment
- * ([Knock]), as on the row that asks the web. One that would not let itself be searched ([refused]) is there only if it has a
- * search of its own, which its name opens with the words; one that did not answer in time is there as it was, to be asked again.
+ * ([Knock]), as on the row that asks the web. One that opens on its own results ([PlayerApp.opens]) is never asked: from the first
+ * moment its name opens it there, with the words. One that would not let itself be searched ([refused]) is there only if it has a
+ * search of its own, which its name opens with the words, or if it has just said so for these words: then its name stays where it
+ * is, paler, and a touch on it does nothing ([inRow]). One that did not answer in time is there as it was, to be asked again.
  * "Go" never comes here.
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -89,12 +91,22 @@ internal fun SendRow(searching: Searching, typed: String, apps: List<PlayerApp>,
         FlowRow(Modifier.weight(1f), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
             Say(stringResource(R.string.find_send_to, words.short()), Type.Body, modifier = Modifier.align(Alignment.CenterVertically))
             for (app in apps) key(app.app) {
-                val own = app.app in refused
+                val no = app.app in refused && !app.opens
+                val own = app.opens || no && app.searches != null
                 val name = if (own) stringResource(R.string.find_player_open, app.label) else app.label
-                val said = if (own) name else stringResource(R.string.find_send_to_said, words.short(), app.label)
-                SendChip(rememberKnock(calm, "${app.app} $own $words"), name, said, Modifier.align(Alignment.CenterVertically)) {
-                    quiet()
-                    if (own) app.search(words)?.let(searching::start) else players.ask(app, typed)
+                val said = when {
+                    own -> name
+                    no -> stringResource(R.string.find_player_refused_said, app.label)
+                    else -> stringResource(R.string.find_send_to_said, words.short(), app.label)
+                }
+                val knock = rememberKnock(calm, "${app.app} $no $words")
+                if (no && !own) {
+                    SendChip(knock, name, said, Modifier.align(Alignment.CenterVertically), run = null)
+                } else {
+                    SendChip(knock, name, said, Modifier.align(Alignment.CenterVertically)) {
+                        quiet()
+                        if (own) app.search(words)?.let(searching::start) else players.ask(app, typed)
+                    }
                 }
             }
         }
@@ -103,15 +115,15 @@ internal fun SendRow(searching: Searching, typed: String, apps: List<PlayerApp>,
 
 /**
  * A name in [SendRow], drawn as a choice that is not made. What it says to who has the screen read is [said]: also that the app
- * receives the words.
+ * receives the words. Without anything to [run] it is as large, where it is, paler, and takes no touch.
  */
 @Composable
-private fun SendChip(knock: Knock, name: String, said: String, modifier: Modifier, run: () -> Unit) {
+private fun SendChip(knock: Knock, name: String, said: String, modifier: Modifier, run: (() -> Unit)?) {
     val theme = LocalTheme.current
     var held by remember { mutableStateOf(false) }
-    val act by rememberUpdatedState(run)
+    val act by rememberUpdatedState(run ?: {})
     val slight = with(LocalDensity.current) { SLIGHT.toPx() }
-    val touched = Modifier
+    val touched = if (run == null) Modifier.semantics { contentDescription = said } else Modifier
         .onGloballyPositioned {
             // To the side too: a name that goes leaves its place to the one after it.
             val at = it.positionInWindow()
@@ -144,7 +156,7 @@ private fun SendChip(knock: Knock, name: String, said: String, modifier: Modifie
             .background(if (held) theme.ink.copy(alpha = HELD) else theme.hint)
             .padding(horizontal = 14.dp, vertical = 9.dp),
         Alignment.Center,
-    ) { Say(name, Type.Small.copy(fontWeight = FontWeight.Medium), theme.ink, Modifier.clearAndSetSemantics { }, lines = 2) }
+    ) { Say(name, Type.Small.copy(fontWeight = FontWeight.Medium), if (run == null) theme.soft else theme.ink, Modifier.clearAndSetSemantics { }, lines = 2) }
 }
 
 /**
@@ -197,7 +209,7 @@ private class Here {
 
 /**
  * A song that a music app found: its cover, its title and what it says of it. A touch has the app play it; while the app is asked
- * the row says so. If it does not play within four seconds, and the row is still there to be seen, the app opens as from the list
+ * the row says so. If it does not play within eight seconds, and the row is still there to be seen, the app opens as from the list
  * of the apps: there somebody can see why.
  */
 @Composable

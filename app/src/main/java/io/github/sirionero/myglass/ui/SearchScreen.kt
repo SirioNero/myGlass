@@ -45,6 +45,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.sirionero.myglass.R
+import io.github.sirionero.myglass.events.NoCalendar
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.search.EngineTrouble
 import io.github.sirionero.myglass.search.Group
@@ -52,6 +53,7 @@ import io.github.sirionero.myglass.search.HouseLine
 import io.github.sirionero.myglass.search.NotLearned
 import io.github.sirionero.myglass.search.NoteHouse
 import io.github.sirionero.myglass.search.Notes
+import io.github.sirionero.myglass.search.NotesSays
 import io.github.sirionero.myglass.search.Outcome
 import io.github.sirionero.myglass.search.Place
 import io.github.sirionero.myglass.search.PlayerLine
@@ -60,17 +62,23 @@ import io.github.sirionero.myglass.search.SearchEngine
 import io.github.sirionero.myglass.search.Sources
 import io.github.sirionero.myglass.search.choosable
 import io.github.sirionero.myglass.search.copiedNotes
+import io.github.sirionero.myglass.search.copiedTo
+import io.github.sirionero.myglass.search.listChips
 import io.github.sirionero.myglass.search.looks
 import io.github.sirionero.myglass.search.namesOf
 import io.github.sirionero.myglass.search.noteHouse
+import io.github.sirionero.myglass.search.notesSays
+import io.github.sirionero.myglass.search.opensHouse
 import io.github.sirionero.myglass.search.placeOf
 import io.github.sirionero.myglass.search.playerLine
 import io.github.sirionero.myglass.search.rememberSources
 import io.github.sirionero.myglass.search.search
 import io.github.sirionero.myglass.search.stuck
 import io.github.sirionero.myglass.search.turns
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.withContext
 
 /** The sources that can be turned off, in the order the results have them. */
 private val switches = listOf(
@@ -122,14 +130,15 @@ private fun HouseSwitch(sources: Sources, name: String) {
 
 /**
  * Of what Android guards and has not allowed: the reason is not known, but one of them can be told how to be got rid of, in
- * Android's words, and where. It is there only after a no.
+ * Android's words, and where. It is there only after a no. So, under a switch, what else keeps it from finding anything: what it
+ * [says], and the [button] that [open]s more.
  */
 @Composable
-internal fun Stuck(open: () -> Unit) = Row(
+internal fun Stuck(says: String = stringResource(R.string.search_stuck), button: String = stringResource(R.string.open), open: () -> Unit) = Row(
     Modifier.fillMaxWidth().padding(bottom = 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
 ) {
-    Say(stringResource(R.string.search_stuck), Type.Small, LocalTheme.current.soft, Modifier.weight(1f))
-    Chip(stringResource(R.string.open), false, onClick = open)
+    Say(says, Type.Small, LocalTheme.current.soft, Modifier.weight(1f))
+    Chip(button, false, onClick = open)
 }
 
 /**
@@ -251,7 +260,7 @@ private fun PlayersBlock(search: Search, sight: Boolean) {
                 if (at > 0) Hairline()
                 val line = playerLine(app.app, chosen.players, granted.players)
                 val own = when {
-                    line == PlayerLine.On && app.app in refused -> stringResource(R.string.player_refused)
+                    line == PlayerLine.On && app.app in refused && !app.opens -> stringResource(R.string.player_refused)
                     line == PlayerLine.Copied -> stringResource(R.string.search_player_copied)
                     else -> null
                 }
@@ -318,34 +327,32 @@ private fun NotesBlock(search: Search, sources: Sources, sight: Boolean) {
     if (shows) Block(stringResource(R.string.search_notes), Modifier.onSizeChanged { size = it }.bringIntoViewRequester(there)) {
         Chips {
             Chip(stringResource(R.string.search_notes_nowhere), place == null, choice = true) { notes.choose(null) }
-            if (house == NoteHouse.Lists) {
-                for (list in shown) key(list.list.id) {
-                    Chip(list.name, (place as? Place.Listed)?.list?.id == list.list.id, glyph = Glyph.Home, choice = true) { notes.choose(list) }
-                }
+            for (list in listChips(house, shown, place)) key(list.list.id) {
+                Chip(list.name, (place as? Place.Listed)?.list?.id == list.list.id, glyph = Glyph.Home, choice = true) { notes.choose(list) }
             }
             // Not a choice: it opens the app of the house, where the lists are allowed, and the page is here again when somebody is back.
-            if (house == NoteHouse.Shut) Chip(stringResource(R.string.search_notes_home_list), false, glyph = Glyph.Home) {
+            if (opensHouse(house, place)) Chip(stringResource(R.string.search_notes_home_list), false, glyph = Glyph.Home) {
                 search.keeper.app()?.let { app -> runCatching { context.startActivity(app) }.onSuccess { sources.leaving() } }
             }
             for (app in apps.orEmpty()) key(app.app) {
                 Chip(app.label, (place as? Place.App)?.app?.app == app.app, choice = true) { notes.choose(Place.App(app)) }
             }
         }
-        val houseSays = when (house) {
-            NoteHouse.Shut -> stringResource(R.string.search_notes_shut, name)
-            NoteHouse.Update -> stringResource(R.string.search_notes_update, name)
-            NoteHouse.None, NoteHouse.Lists -> null
+        val listName = (place as? Place.Listed)?.name.orEmpty()
+        val went = copiedTo(chosen.notes, apps, stringResource(R.string.search_notes_a_home_list)).orEmpty()
+        for (one in notesSays(place, house, copied)) {
+            val said = when (one) {
+                NotesSays.Copied -> stringResource(R.string.search_notes_copied, went)
+                NotesSays.List -> stringResource(R.string.search_notes_list_detail, listName, name)
+                NotesSays.ListShut -> stringResource(R.string.search_notes_shut_chosen, name, listName)
+                NotesSays.ListUpdate -> stringResource(R.string.search_notes_update_chosen, name, listName)
+                NotesSays.App -> stringResource(R.string.search_notes_app_detail, (place as? Place.App)?.app?.label.orEmpty())
+                NotesSays.Nowhere -> stringResource(R.string.search_notes_nowhere_detail)
+                NotesSays.Shut -> stringResource(R.string.search_notes_shut, name)
+                NotesSays.Update -> stringResource(R.string.search_notes_update, name)
+            }
+            Say(said, Type.Small, theme.soft)
         }
-        val says = listOfNotNull(
-            stringResource(R.string.search_notes_copied).takeIf { copied },
-            when (place) {
-                is Place.Listed -> stringResource(R.string.search_notes_list_detail, place.name, name)
-                is Place.App -> stringResource(R.string.search_notes_app_detail, place.app.label)
-                null -> stringResource(R.string.search_notes_nowhere_detail).takeIf { houseSays == null && !copied }
-            },
-            houseSays,
-        )
-        for (one in says) Say(one, Type.Small, theme.soft)
     }
 }
 
@@ -367,6 +374,17 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, pla
     val bars = WindowInsets.navigationBars
     val density = LocalDensity.current
     LaunchedEffect(Unit) { search.warm() }
+    // Where the events are on and Android has no calendar to read them in, it says so under their switch: counted when the page
+    // opens and each time it is in front again, and never else. «Perché?» tells why over the page, in the Box that whoever shows
+    // the page has it in (SearchPages, and the page of the look).
+    val events = Group.Events in sources.on
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    var calendarless by remember { mutableStateOf(false) }
+    var why by remember { mutableStateOf(false) }
+    LaunchedEffect(events, lifecycle) {
+        calendarless = false
+        if (events) lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { calendarless = withContext(Dispatchers.IO) { search.calendar.calendars() } == 0 }
+    }
     Page(stringResource(R.string.search_options), close) {
         Block(stringResource(R.string.search_finds), opens = true) {
             Say(stringResource(R.string.search_finds_detail), Type.Small, theme.soft)
@@ -397,6 +415,7 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, pla
                     Column(Modifier.onSizeChanged { size = it }.bringIntoViewRequester(sight)) {
                         SwitchLine(stringResource(title), said, group in sources.on) { sources.turn(group, it) }
                         if (group == helped) Stuck { sources.details() }
+                        if (group == Group.Events && calendarless) Stuck(stringResource(R.string.events_none_title), stringResource(R.string.why)) { why = true }
                     }
                     if (group == about && !toEngine) LaunchedEffect(sight) {
                         // It is laid out first. Over Android's bar and a little more, as the music apps: the page goes on under it.
@@ -432,5 +451,9 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, pla
         } else {
             Say(stringResource(R.string.search_private), Type.Small, theme.onWallpaper, Modifier.padding(horizontal = 18.dp))
         }
+    }
+    if (why) {
+        BackHandler { why = false }
+        NoCalendar { why = false }
     }
 }

@@ -1,6 +1,7 @@
 package io.github.sirionero.myglass.search
 
 import io.github.sirionero.myglass.events.Event
+import io.github.sirionero.myglass.events.Reading
 import io.github.sirionero.myglass.events.ahead
 import io.github.sirionero.myglass.events.going
 import io.github.sirionero.myglass.events.isOn
@@ -18,6 +19,13 @@ import java.time.temporal.TemporalAdjusters
  * and what the arrow beside one with a place opens. Pure, with tests (SearchEventsTest). They are read from the calendar by
  * events/Calendar.kt, only while somebody looks for something (Planner.kt); what is typed never goes there.
  */
+
+/**
+ * The most events that the search gives, more than the rows of any other group: a day of somebody's calendar may have more than
+ * twenty, and with one more those of the evening were missing, and nothing said so. They are shown three at first, and the others
+ * for who asks for them.
+ */
+const val MOST_EVENTS = 60
 
 /** When the events are that some words ask for. */
 sealed interface When {
@@ -64,13 +72,25 @@ fun When.day(today: LocalDate): LocalDate? = when (this) {
 
 /**
  * The events as they were read for the search, from a year ago to a year ahead, with what each is found by: its title and its place.
- * Of a calendar that could not be [read] nothing is known, which is not that nothing is planned: a day typed then says nothing.
+ * Of a calendar that could not be read nothing is known, which is not that nothing is planned: a day typed then says nothing. Where
+ * there is no calendar to read, neither is planned in one: that is what is said ([reading]).
  */
-class Diary(val events: List<Event>, val read: Boolean = true) {
+class Diary(val events: List<Event>, val reading: Reading = Reading.Read) {
     internal val named: List<Named<Event>> = events.map { Named(it, it.title.orEmpty(), listOfNotNull(it.place)) }
 
-    /** Whether it says what [other] says: read as that was, or not, with the same events, each as it was. */
-    fun sameAs(other: Diary?): Boolean = other != null && read == other.read && events == other.events
+    /** Whether it says what [other] says: read as that was, with the same events, each as it was. */
+    fun sameAs(other: Diary?): Boolean = other != null && reading == other.reading && events == other.events
+}
+
+/**
+ * What a search for [typed] that finds no event says, under the [day] that it asks for, if it asks for one: that nothing is planned
+ * then, where the calendar was read; where there is no calendar to read, that, under the day or among those to come, for whoever
+ * asks for a time ([whenIn]). Nothing where it could not be read, which says nothing of any day, nor for other words.
+ */
+internal fun Diary.nothing(typed: String, day: LocalDate?): Found? = when (reading) {
+    Reading.Read -> day?.let { Found.Free(it) }
+    Reading.NoCalendar -> whenIn(typed)?.let { Found.NoCalendar(day) }
+    Reading.Unread -> null
 }
 
 /** An [event] that was found, and whether it was [byPlace] alone: then its row says that place too. */
