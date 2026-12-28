@@ -6,6 +6,8 @@ name: Try music
 # was seen and when, music-log.txt what Xonos and Android wrote, the pictures are beside them.
 #
 # ci/try-music-nine, what the user will do: the real myGlass with the real Xonos.
+# ci/try-music-servizi: the same, with the Xonos of claude/myglass-servizi (the search in all the services waits until Music
+# Assistant has loaded them), the server that starts at the touch and then a state as any other (STATES), others6 only.
 # - myGlass `signed`: the APK that goes out, as the Release signed it with the key of myGlass: the artifact «myGlass» of the run
 #   SIGNED_RUN of the workflow Release, which lasts a day. It is read with the preview-release.py of the commit of that run,
 #   which knows its screens.
@@ -40,18 +42,19 @@ env:
   SIGNED_RUN: "52306193226"
   # The Xonos that the user has (latest, or a tag), and the branch with what it does for myGlass, built here.
   XONOS_RELEASE: latest
-  XONOS_REF: "claude/myglass-ricerca"
+  XONOS_REF: "claude/myglass-servizi"
   # The 0.9.0 as it is: this branch, with that one merged in.
   NINE_REF: "try/v0.9.0-both"
   NINE_WITH: "feature/music-found"
   # How long Xonos is left alone before the state "left-alone", with nothing played: a minute, as Android freezes an app that
   # nobody uses after some seconds; frozen from the script after, if Android did not.
   IDLE_MINUTES: "1"
+  # The states of .github/try_music.py, in this order; all of them if empty.
+  STATES: "server-starting back"
   # myglass:xonos:server:api, with spaces between, in the order in which they start: Android 17 first, which the user has. At
   # most eight jobs at once for all of them, the builds included.
   TRY: >-
-    nine:nine:fast:37.0 nine:nine:others6:37.0 signed-nine:published:fast:37.0 signed-nine:published:others6:37.0
-    nine:nine:fast:35 nine:nine:others6:35
+    nine:nine:others6:37.0 nine:nine:others6:35
 
 jobs:
   plan:

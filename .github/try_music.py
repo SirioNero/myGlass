@@ -620,16 +620,28 @@ def main():
         if not (NINE and found_card()):
             turned_on("isola")
             search_closed()
-        state("never-opened", "corallo", never_opened)
-        if NINE:
-            recents("corallo")
-        state("just-opened", "lanterna", just_opened, closing=True)
-        state("left-alone", "faro", left_alone(int(os.environ.get("IDLE_MINUTES", "10"))))
-        state("unreachable", "maree", unreachable, then_play=False)
-        server("unpause")
-        time.sleep(5)
-        state("back", "sabbia", lambda: say("the server answers again"))
-        state("server-starting", "vento", stopped, at_touch=started_again, pauses=(20, 10))
+        def unreachable_then_back():
+            state("unreachable", "maree", unreachable, then_play=False)
+            server("unpause")
+            time.sleep(5)
+
+        steps = {
+            "never-opened": lambda: state("never-opened", "corallo", never_opened),
+            "recent": lambda: NINE and recents("corallo"),
+            "just-opened": lambda: state("just-opened", "lanterna", just_opened, closing=True),
+            "left-alone": lambda: state("left-alone", "faro", left_alone(int(os.environ.get("IDLE_MINUTES", "10")))),
+            "unreachable": unreachable_then_back,
+            "back": lambda: state("back", "sabbia", lambda: say("the server answers again")),
+            "server-starting": lambda: state("server-starting", "vento", stopped, at_touch=started_again, pauses=(20, 10)),
+        }
+        # STATES (names with spaces between): only those, in that order; all of them, in this order, without it. Each has a
+        # word of its own, which a state after it does not ask again.
+        only = os.environ.get("STATES", "").split()
+        unknown = [name for name in only if name not in steps]
+        if unknown:
+            raise pr.Wrong(f"STATES has {unknown}: the states are {list(steps)}")
+        for name in only or steps:
+            steps[name]()
     except (pr.Wrong, pr.Unseen) as error:
         say(f"stopped: {type(error).__name__}: {error}")
         pr.picture("music-stopped")
