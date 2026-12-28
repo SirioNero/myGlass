@@ -134,8 +134,8 @@ private fun Base.tileOn(theme: Theme, stand: Stand): Color? = when {
 
 /** Draws a widget. Everything is on one canvas, so a widget costs the same with two parts or twenty. */
 @Composable
-fun WidgetView(spec: WidgetSpec, live: Live, modifier: Modifier = Modifier, stand: Stand = Stand(), lifted: Boolean = true, round: Float = spec.base.radius) =
-    WidgetView(spec, rememberUpdatedState(live), modifier, stand, lifted, round = round)
+fun WidgetView(spec: WidgetSpec, live: Live, modifier: Modifier = Modifier, stand: Stand = Stand(), lifted: Boolean = true, round: Float = spec.base.radius, framed: Boolean = false) =
+    WidgetView(spec, rememberUpdatedState(live), modifier, stand, lifted, round = round, framed = framed)
 
 /**
  * The same for one that stays, on the Home: what it shows is read while it is drawn, and a minute that passes composes
@@ -146,10 +146,12 @@ fun WidgetView(spec: WidgetSpec, live: Live, modifier: Modifier = Modifier, stan
  * @param playing where it shows what plays: only on the Home. Anywhere else a part that does has a song that nobody has played
  * @param agenda what the calendar has, where it shows the events: only on the Home. Anywhere else there are events that nobody has
  * @param round how round the corners of its pane are, as it is where it is: whoever knows how wide that is says it ([roundIn])
+ * @param framed whether its parts are as far in as on a pane that comes, where there is none: a window of a page has moved them. The
+ * parts that lay themselves out are laid out as on that pane ([Base.playing])
  */
 @OptIn(ExperimentalAnimationApi::class)
 @Composable
-fun WidgetView(spec: WidgetSpec, live: State<Live>, modifier: Modifier = Modifier, stand: Stand = Stand(), lifted: Boolean = true, playing: Sight? = null, agenda: State<Agenda?>? = null, round: Float = spec.base.radius) {
+fun WidgetView(spec: WidgetSpec, live: State<Live>, modifier: Modifier = Modifier, stand: Stand = Stand(), lifted: Boolean = true, playing: Sight? = null, agenda: State<Agenda?>? = null, round: Float = spec.base.radius, framed: Boolean = false) {
     // Its file names the colours of the theme; what is of another on this Home is said by how it stands there.
     val theme = LocalTheme.current.own
     val painter = rememberPanePainter()
@@ -160,22 +162,22 @@ fun WidgetView(spec: WidgetSpec, live: State<Live>, modifier: Modifier = Modifie
     val pictures = rememberPictures(spec, theme.look.icons, LocalTheme.current.iconPlates, shape) { room.value }
     val measured = modifier.onSizeChanged { room.value = it }
     val plays = spec.parts.any { it.kind == PartKind.Playing }
-    if (plays && playing != null) playing.Follow { density -> spec.coverSide(room.value, stand, density) }
+    if (plays && playing != null) playing.Follow { density -> spec.coverSide(room.value, stand, density, framed) }
     val sight = if (!plays) null else playing ?: rememberSample()
     val dated = spec.parts.any { it.kind == PartKind.Agenda }
     val calendar = if (!dated) null else agenda ?: rememberAgendaSample()
     val context = LocalContext.current
     val words = if (!dated) null else remember(context, LocalConfiguration.current) { context.agendaWords() }
     updateTransition(stand, label = "stand").Crossfade(measured, tween(Motion.STAND), contentKey = { it.paned(spec.base) }) {
-        Drawn(spec, live, it, lifted, theme, measurer, pictures, shape, painter, sight, calendar, words, round)
+        Drawn(spec, live, it, lifted, theme, measurer, pictures, shape, painter, sight, calendar, words, round, framed)
     }
 }
 
 /** How many pixels the largest cover that it shows has on a side, in a widget that has so many of them. */
-private fun WidgetSpec.coverSide(size: IntSize, stand: Stand, density: Density): Int = with(density) {
+private fun WidgetSpec.coverSide(size: IntSize, stand: Stand, density: Density, framed: Boolean): Int = with(density) {
     val inset = base.inset(stand.came)
     val room = Size(size.width.toDp().value - inset * 2, size.height.toDp().value - inset * 2)
-    playing().maxOf { base.playing(parts[it], room, stand, fontScale).layout.cover.width }.dp.roundToPx()
+    playing().maxOf { base.playing(parts[it], room, stand, fontScale, framed).layout.cover.width }.dp.roundToPx()
 }
 
 /** A widget on its pane, or without one. */
@@ -194,6 +196,7 @@ private fun Drawn(
     calendar: State<Agenda?>?,
     words: AgendaWords?,
     round: Float,
+    framed: Boolean,
 ) {
     val backdrop = LocalBackdrop.current
     val light = LocalLight.current
@@ -220,7 +223,7 @@ private fun Drawn(
             }
             val now = place.live ?: return@Canvas
             val origin = place.origin + Offset(inset.toPx(), inset.toPx())
-            drawWidget(spec, stand, now, theme, measurer, pictures, shape, painter, backdrop, place.light, origin, place.playing, place.agenda, words) { key -> sight?.push(key)?.scale ?: 1f }
+            drawWidget(spec, stand, now, theme, measurer, pictures, shape, painter, backdrop, place.light, origin, place.playing, place.agenda, words, framed) { key -> sight?.push(key)?.scale ?: 1f }
         }
     }
 }
@@ -231,6 +234,7 @@ private fun Drawn(
  *
  * @param playing what plays, where it shows that: without, there is nothing in the place of it
  * @param agenda what the calendar has, where it shows the events, and the [words] they are written with: without, today alone
+ * @param framed whether a window of a page has moved its parts in, as a pane that comes does ([WidgetView])
  * @param pushed how large each key of that is, under a finger
  */
 internal fun DrawScope.drawWidget(
@@ -248,6 +252,7 @@ internal fun DrawScope.drawWidget(
     playing: Frame? = null,
     agenda: Agenda? = null,
     words: AgendaWords? = null,
+    framed: Boolean = false,
     pushed: (Key) -> Float = { 1f },
 ) {
     val layered by lazy(LazyThreadSafetyMode.NONE) { spec.parts.layered() }
@@ -273,7 +278,7 @@ internal fun DrawScope.drawWidget(
         if (part.kind == PartKind.Playing) {
             fun colour(name: String, given: Int?) = told(at, name, given).takeOrElse { theme.named(name) }.let { it.copy(alpha = it.alpha * part.alpha) }
             val inks = Inks(colour("ink", given), colour(part.colour, spec.label(at)?.let(stand.colours::getOrNull)), tile ?: icons.tile, icons, part.alpha)
-            val laid = spec.base.playing(part, Size(size.width.toDp().value, size.height.toDp().value), stand, fontScale)
+            val laid = spec.base.playing(part, Size(size.width.toDp().value, size.height.toDp().value), stand, fontScale, framed)
             if (playing != null) drawPlaying(playing, laid, inks, theme, shape, measurer, live.locale, pushed)
             return@forEachIndexed
         }
@@ -282,7 +287,7 @@ internal fun DrawScope.drawWidget(
             val ink = colour("ink", given)
             val behind = spec.agendaBehind(at, stand.paned(spec.base))?.let(stand.colours::getOrNull)
             val inks = AgendaInks(ink, colour(part.colour, spec.agendaLabel(at)?.let(stand.colours::getOrNull)), spec.base.agendaGround(stand, theme, behind, ink), part.alpha)
-            val laid = spec.base.agenda(part, Size(size.width.toDp().value, size.height.toDp().value), stand, fontScale)
+            val laid = spec.base.agenda(part, Size(size.width.toDp().value, size.height.toDp().value), stand, fontScale, framed)
             if (words != null) drawAgenda(agenda, live.now.toLocalDate(), laid, inks, words, measurer)
             return@forEachIndexed
         }

@@ -58,13 +58,14 @@ private const val BARE_LETTERS = 215f / 183f
  * behind it.
  *
  * @param phone how large the letters of the phone are: it is written as much larger as the names of the apps are
+ * @param framed whether something around the widget has moved its parts in already, as the window of a page does ([Base.playing])
  */
-fun Base.agenda(part: Part, room: Size, stand: Stand, phone: Float): AgendaLaid {
+fun Base.agenda(part: Part, room: Size, stand: Stand, phone: Float, framed: Boolean = false): AgendaLaid {
     val paned = stand.paned(this)
     // As what plays: a pane that came moves the parts in already ([inset]), but not those of a widget with a glass of its own.
-    val edge = if (inset(stand.came) > 0f) 0f else if (paned) ON_PANE else BARE
+    val edge = if (framed || inset(stand.came) > 0f) 0f else if (paned) ON_PANE else BARE
     val box = Rect(Offset(part.x * room.width, part.y * room.height), Size(part.w * room.width, part.h * room.height))
-    return agendaLaid(box, room, edge, nameScale(phone) * if (paned) 1f else BARE_LETTERS)
+    return agendaLaid(box, room, edge, nameScale(phone) * if (paned || framed) 1f else BARE_LETTERS)
 }
 
 /** The parts that show the events, by where they are among all of them. */

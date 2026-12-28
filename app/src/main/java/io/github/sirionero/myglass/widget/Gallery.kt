@@ -180,7 +180,8 @@ private fun Shown(spec: WidgetSpec, live: Live, wide: Dp, high: Dp, page: Placed
             // Flat, as all that lies on the page: beside the windows, which cast no shadow, it would seem to float.
             WidgetView(spec, live, Modifier.fillMaxSize().outlined(squircle(round.dp)), said, lifted = false, round = round)
         } else {
-            Window(high, radius = round.dp, from = box?.topLeft) { WidgetView(spec, live, Modifier.fillMaxSize().padding(inset), said) }
+            // The window has moved its parts in as a pane does: what lays itself out is laid out as there, not as far in again and larger.
+            Window(high, radius = round.dp, from = box?.topLeft) { WidgetView(spec, live, Modifier.fillMaxSize().padding(inset), said, framed = inset > 0.dp) }
         }
     }
 }
