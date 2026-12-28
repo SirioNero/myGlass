@@ -1,0 +1,7 @@
+plan-seen
+     73 s  before this script: the emulator made and started
+     56 s  before its checks, the release installs
+     17 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+    513 s  plan-themes
+      9 s  the logs, at the end
+    594 s  all of plan-seen: 606 s before the 1200 s after which no other check starts
