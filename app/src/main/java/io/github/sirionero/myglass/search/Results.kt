@@ -229,8 +229,8 @@ fun SearchResults(
     }
     // Each where it belongs among what the slow sources found in time, as the rows of the web are there. Under the card of a new
     // event the first event to come is a row, and not a second card (Past.kt). The row of a note is over the music where the
-    // words are more a note than a title.
-    val within = remember(under, inside, typed) { under.withInside(inside).underPlan().withJot(typed) }
+    // words are more a note than a title, from the first frame as the music is.
+    val within = remember(under, inside, typed, last) { under.withInside(inside).underPlan().withJot(typed, last) }
     val answered = tail.of == typed && tail.whole
     val best = firstOf(now, within.forGo, all = answered) { it.byGo }
     val sight = remember { InSight() }

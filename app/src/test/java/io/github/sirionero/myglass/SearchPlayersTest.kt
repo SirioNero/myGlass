@@ -35,6 +35,7 @@ import io.github.sirionero.myglass.search.insideRows
 import io.github.sirionero.myglass.search.keptPlayers
 import io.github.sirionero.myglass.search.mayOfferPlayers
 import io.github.sirionero.myglass.search.of
+import io.github.sirionero.myglass.search.ofNow
 import io.github.sirionero.myglass.search.offered
 import io.github.sirionero.myglass.search.ownCover
 import io.github.sirionero.myglass.search.paused
@@ -42,6 +43,7 @@ import io.github.sirionero.myglass.search.pieces
 import io.github.sirionero.myglass.search.playerLine
 import io.github.sirionero.myglass.search.playersOffered
 import io.github.sirionero.myglass.search.sendable
+import io.github.sirionero.myglass.search.then
 import io.github.sirionero.myglass.search.turnedOff
 import io.github.sirionero.myglass.search.with
 import io.github.sirionero.myglass.search.withInside
@@ -56,6 +58,9 @@ import org.junit.Test
 import java.io.File
 import java.time.ZoneId
 import java.util.Locale
+
+/** What is made of the words alone, as Search.last makes it: the rows that are always there. */
+private val WORDS_ALONE = setOf(Group.Plan, Group.Web, Group.Stores, Group.Jot, Group.FromWeb)
 
 /** What may go to a music app with a touch, which app may be asked, and where what it says goes. */
 class SearchPlayersTest {
@@ -337,34 +342,61 @@ class SearchPlayersTest {
         val found = Answers(listOf(section(Group.Files, "f"), section(Group.Downloads, "d"), section(Group.Web, "w"), section(Group.Stores, "s"), section(Group.Jot, "j"), section(Group.FromWeb, "x")))
         val inside = listOf(section(Group.Listen, "xonos"), section(Group.Watch, "youtube"))
         fun said(answers: Answers<String>) = pieces(emptyList(), answers, emptyList()).joinToString(" ") { it.said() }
+        // The rows made of the words alone, as Search.last makes them: those that are always there.
+        fun <T> Answers<T>.jotted(typed: String) = withJot(typed, all.filter { it.group in WORDS_ALONE })
         // Three words or more: under the files, over the music and video apps, the downloads, the web, the stores and what it says.
-        assertEquals("Files[f] Jot[j] Listen[xonos] Watch[youtube] Downloads[d] Web[w] Stores[s] FromWeb[x]", said(found.withInside(inside).withJot("comprare latte e pane")))
+        assertEquals("Files[f] Jot[j] Listen[xonos] Watch[youtube] Downloads[d] Web[w] Stores[s] FromWeb[x]", said(found.withInside(inside).jotted("comprare latte e pane")))
         // Two words without a time may be a song, which comes first: the row of a note stays where it was.
-        assertEquals("Files[f] Listen[xonos] Watch[youtube] Downloads[d] Web[w] Stores[s] Jot[j] FromWeb[x]", said(found.withInside(inside).withJot("bohemian rhapsody")))
-        assertTrue(found.withJot("bohemian rhapsody") === found)
+        assertEquals("Files[f] Listen[xonos] Watch[youtube] Downloads[d] Web[w] Stores[s] Jot[j] FromWeb[x]", said(found.withInside(inside).jotted("bohemian rhapsody")))
+        assertTrue(found.jotted("bohemian rhapsody") === found)
         // With the card of a new event two words are enough, and the card is over all of it.
         val plan = Answers(listOf(section(Group.Plan, "e")) + found.first).withInside(inside)
-        assertEquals("Plan[e] Files[f] Jot[j] Listen[xonos] Watch[youtube] Downloads[d] Web[w] Stores[s] FromWeb[x]", said(plan.withJot("cena sabato")))
+        assertEquals("Plan[e] Files[f] Jot[j] Listen[xonos] Watch[youtube] Downloads[d] Web[w] Stores[s] FromWeb[x]", said(plan.jotted("cena sabato")))
         // Without music apps it is over the downloads; without anything that the phone found, at the top.
-        assertEquals("Files[f] Jot[j] Downloads[d] Web[w] Stores[s] FromWeb[x]", said(found.withJot("comprare latte e pane")))
-        assertEquals("Jot[j] Web[w]", said(Answers(listOf(section(Group.Web, "w"), section(Group.Jot, "j"))).withJot("comprare latte e pane")))
+        assertEquals("Files[f] Jot[j] Downloads[d] Web[w] Stores[s] FromWeb[x]", said(found.jotted("comprare latte e pane")))
+        assertEquals("Jot[j] Web[w]", said(Answers(listOf(section(Group.Web, "w"), section(Group.Jot, "j"))).jotted("comprare latte e pane")))
         // Without the row of a note all is as it was.
         val none = Answers(listOf(section(Group.Files, "f"), section(Group.Web, "w")))
-        assertTrue(none.withJot("comprare latte e pane") === none)
+        assertTrue(none.jotted("comprare latte e pane") === none)
         // What came late stays under all of it, the files too: nothing moves under a finger.
         val late = Answers(listOf(section(Group.Downloads, "d"), section(Group.Web, "w"), section(Group.Jot, "j")), listOf(section(Group.Files, "f")))
-        assertEquals("Jot[j] Listen[xonos] Downloads[d] Web[w] Files[f]", said(late.withInside(inside.take(1)).withJot("comprare latte e pane")))
+        assertEquals("Jot[j] Listen[xonos] Downloads[d] Web[w] Files[f]", said(late.withInside(inside.take(1)).jotted("comprare latte e pane")))
         // And how many apps to download are there does not change over them: the row of a note is not something that the phone found.
         val apps = Answers(listOf(section(Group.Downloads, "d"), section(Group.Web, "w"), section(Group.Jot, "j")))
-        val over = apps.withJot("comprare latte e pane").all.map { it.group }
+        val over = apps.jotted("comprare latte e pane").all.map { it.group }
         assertEquals(listOf(Group.Jot, Group.Downloads, Group.Web), over)
         assertEquals(apps.all.map { it.group }.few(Group.Downloads), over.few(Group.Downloads))
         // Over the web, Go opens the web as before, and never the note.
         val typed = "comprare latte e pane"
         val web = Section(Group.Web, listOf(Found.Web(typed)))
-        val jotted = Answers(listOf(web, Section(Group.Jot, listOf(Found.Jot(typed))))).withJot(typed)
-        assertEquals(listOf(Group.Jot, Group.Web), jotted.first.map { it.group })
-        assertEquals(web.rows.first(), firstOf(emptyList(), jotted.forGo, all = true) { it.byGo })
+        val overWeb = Answers(listOf(web, Section(Group.Jot, listOf(Found.Jot(typed))))).jotted(typed)
+        assertEquals(listOf(Group.Jot, Group.Web), overWeb.first.map { it.group })
+        assertEquals(web.rows.first(), firstOf(emptyList(), overWeb.forGo, all = true) { it.byGo })
+    }
+
+    @Test
+    fun `three words that come all at once have the row of a note in the first frame, over the music apps as after`() {
+        // A recent search touched, a paste, the voice: the words before were none, and what the slow sources found was for none.
+        val typed = "comprare latte e pane"
+        val last = listOf(section(Group.Web, "w"), section(Group.Jot, "j"), section(Group.FromWeb, "x"))
+        val inside = listOf(section(Group.Listen, "xonos"), section(Group.Watch, "youtube"))
+        fun said(answers: Answers<String>) = pieces(emptyList(), answers, emptyList()).joinToString(" ") { it.said() }
+        // With the letter, before the slow sources answer: the note is over the music apps, made of the words alone as they are.
+        val first = Answers<String>(emptyList()).ofNow(last, emptySet()).withInside(inside).withJot(typed, last)
+        assertEquals("Jot[j] Listen[xonos] Watch[youtube]", said(first))
+        // 150 to 500 ms later what they found comes, and nothing more over the music apps: the web comes under them.
+        val shown = Answers(emptyList<Section<String>>().then(last)).ofNow(last, last.mapTo(HashSet()) { it.group }).withInside(inside).withJot(typed, last)
+        assertEquals("Jot[j] Listen[xonos] Watch[youtube] Web[w] FromWeb[x]", said(shown))
+        // And so with the files that they found: they go over both, which keep their order.
+        val files = Answers(listOf(section(Group.Files, "f")).then(last)).ofNow(last, last.mapTo(HashSet()) { it.group }).withInside(inside).withJot(typed, last)
+        assertEquals("Files[f] Jot[j] Listen[xonos] Watch[youtube] Web[w] FromWeb[x]", said(files))
+        // Two words that may be a title: there it is at the end, and comes with the web, under all that is there already.
+        val title = "bohemian rhapsody"
+        val two = Answers<String>(emptyList()).ofNow(last, emptySet()).withInside(inside).withJot(title, last)
+        assertEquals("Listen[xonos] Watch[youtube]", said(two))
+        // Without the row of a note, as where nobody chose where notes go, the first frame has the music apps alone.
+        val none = last.filter { it.group != Group.Jot }
+        assertEquals("Listen[xonos] Watch[youtube]", said(Answers<String>(emptyList()).ofNow(none, emptySet()).withInside(inside).withJot(typed, none)))
     }
 
     @Test

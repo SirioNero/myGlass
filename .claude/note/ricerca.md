@@ -533,7 +533,11 @@
     possono essere un titolo, due che non scrivono un impegno («bohemian rhapsody»): lì all'utente la musica interessa di più. Con tre parole o
     più (`threeWords`) o con la scheda «Nuovo impegno» sta subito sotto quello che il telefono trova, dopo i file e sopra «Da
     ascoltare», «Da guardare», le app da scaricare e il web (`withJot` in `Listen.kt`, accanto a `withInside`, con test in
-    `SearchPlayersTest`; i due direttori artistici e il coordinatore, 28 dicembre 2026). L'enum non cambia: Vai non la apre mai,
+    `SearchPlayersTest`; i due direttori artistici e il coordinatore, 28 dicembre 2026). È quella delle sole parole (`last`, come la
+    fa `Search.last`), e così c'è dal primo fotogramma come «Da ascoltare»: quando le parole arrivano tutte insieme (una ricerca
+    recente, un incolla, la voce) quello che le fonti lente avevano trovato era per nessuna, e aspettandole arrivava 150-500 ms dopo
+    la musica e la spingeva giù di una riga (punto 52 di `after-0.9.md`; il test «three words that come all at once…», che
+    senza `last` non passa). L'enum non cambia: Vai non la apre mai,
     anche sopra il web (`forGo` la salta, `firstOf` guarda nell'ordine di `Group`), la riga accesa resta quella del web, e le app
     da scaricare sotto di lei sono quante erano (`few`). Chi arriva tardi resta sotto a tutto. La proposta «Fanne una nota» resta
     fra le proposte. La riga c'è per due parole o più senza un'app o un

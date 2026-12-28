@@ -93,9 +93,14 @@ internal fun <T> Answers<T>.withInside(inside: List<Section<T>>): Answers<T> {
  * With two words that don't write an event, «bohemian rhapsody», it stays where the order of the groups has it, under the web: there the music
  * comes first. Only where it is drawn, among what came in time: what came late stays under all of it, and the order of the groups,
  * what Go opens ([forGo]) and how many apps to download are there (few) stay as they are.
+ *
+ * Made of the words alone, it is the one of the rows that are always there ([last], as Search.last makes them for the words of now), and
+ * it is there from the first frame, as the rows inside the music apps are: where the words come all at once, a recent search touched, a
+ * paste or the voice, what the slow sources found was for none, and if it waited for them it would come 150 to 500 ms after the music
+ * apps, and push them down a row.
  */
-internal fun <T> Answers<T>.withJot(typed: String): Answers<T> {
-    val jot = first.firstOrNull { it.group == Group.Jot } ?: return this
+internal fun <T> Answers<T>.withJot(typed: String, last: List<Section<T>>): Answers<T> {
+    val jot = last.firstOrNull { it.group == Group.Jot } ?: first.firstOrNull { it.group == Group.Jot } ?: return this
     if (!threeWords(typed) && all.none { it.group == Group.Plan }) return this
     val placed = first.filterTo(ArrayList()) { it.group != Group.Jot }
     val at = placed.indexOfFirst { it.group > Group.Files }
