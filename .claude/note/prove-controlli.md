@@ -441,7 +441,9 @@
     Friend» col tasto tondo, le canzoni che l'amica ha trovato sotto la riga, con la sua copertina, e la sua scheda nella pagina
     "Ricerca", sotto Chiaro, Scuro e Carta, e sotto Chiaro coi caratteri al 200%; sotto Chiaro anche `players_said`: la riga
     mentre l'amica è chiesta e quando non risponde in tempo (`player-silent`), quando non trova niente (`player-none`, «Niente
-    con queste parole») e con cinque canzoni (`player-many`): tre e «Mostra altri», e dopo il tocco tutte, sotto la riga).
+    con queste parole»), con cinque canzoni (`player-many`): tre e «Mostra altri», e dopo il tocco tutte, sotto la riga; e
+    mentre cerca anche negli altri servizi (`player-parts`, «Cerco anche negli altri servizi…» con tre canzoni), poi col resto
+    sotto, ognuna una volta).
   - `phone`, che comincia con un widget di un'altra app sulla Home: `system-colours` (lo sfondo di myGlass impostato
     dalla scheda di Aspetto, poi un tema, un accento e una foto: cosa riceve Android e cosa ne dice la scheda; per
     nessuno di quei colori Android rifà la Home. La scheda è aperta da sola con «1 cosa da fare», resta aperta quando è
