@@ -157,6 +157,10 @@ class PlanTest {
         assertEquals("Dentista", Written("dentista", LocalDate.of(2027, 1, 12), by = Clue.Date).heading())
         assertEquals("Ferie in Val d'Aosta", Written("Ferie in Val d'Aosta", LocalDate.of(2027, 1, 12), by = Clue.Date).heading())
         assertEquals("Èvora", Written("èvora", LocalDate.of(2027, 1, 12), by = Clue.Date).heading())
+        // A first word with a capital of its own keeps it as it is.
+        assertEquals("iPhone da riparare", written("iPhone da riparare domani alle 15")!!.heading())
+        assertEquals("eBay: vendere la bici", Written("eBay: vendere la bici", LocalDate.of(2027, 1, 12), by = Clue.Date).heading())
+        assertEquals("IKEA con Luca", Written("IKEA con Luca", LocalDate.of(2027, 1, 12), by = Clue.Date).heading())
     }
 
     @Test

@@ -53,8 +53,12 @@ val Written.shown: Boolean
         Clue.Often -> false
     }
 
-/** The title as the card says it, and as the calendar receives it: with its capital. */
-fun Written.heading(): String = title.replaceFirstChar { it.titlecase() }
+/**
+ * The title as the card says it, and as the calendar receives it: with its capital, where its first word is all small letters. One that
+ * has a capital of its own keeps it as it is: «iPhone da riparare», «eBay».
+ */
+fun Written.heading(): String =
+    if (title.takeWhile { !it.isWhitespace() }.any { it.isUpperCase() }) title else title.replaceFirstChar { it.titlecase() }
 
 /**
  * Whether it repeats. Then its card does not say that the calendar app opens it filled in, but, in ink, that the repetition is to be
