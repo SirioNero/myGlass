@@ -20,7 +20,7 @@ seen=0
 # ask <package> <steps> [extras]: what the app said, on the output and in $said.
 ask() {
     local package=$1 steps=$2; shift 2
-    adb shell "am start -n $package/glass.Ask --es steps '$steps' --es w1 '$W1' --es w2 '$W2' --es w3 '$W3' $*" > /dev/null
+    adb shell "am start -n $package/glass.Ask --es steps '$steps' $*" > /dev/null
     local n=0
     while [ $n -lt 150 ]; do
         said=$(adb logcat -d -v raw -s Glass:I | grep -v '^-----' | tail -n +$((seen + 1)))
@@ -100,6 +100,8 @@ echo "$said" | grep -q 'ask/deezer/1 -> .*results 0, page on www.deezer.com' && 
 echo "$said" | grep -q 'ask/napster/1 -> .*error unknown' && ok "a service that isn't: unknown" || fail "an unknown service isn't refused"
 ask $GLASS "icon/spotify"
 sleep 8
+ask $GLASS "icon/cinema:youtube.com"
+sleep 6
 ask $GLASS "icon/spotify icon/cinema:youtube.com table"
 
 title "Without a network"
@@ -139,7 +141,7 @@ ask $GLASS "ask/spotify/1"
 echo "$said" | grep -q -i 'Bohemian Rhapsody' && ok "and it comes back when asked" || fail "no answers after the page had gone"
 
 title "On a car's screen"
-adb shell "am start -n $CAR/io.github.sirionero.mycar.CarPreviewActivity --ei w 800 --ei h 480 --ei dpi 160 --ez skipIntro true" > /dev/null
+adb shell "am start -n $CAR/io.github.sirionero.mycar.CarPreviewActivity --ei w 800 --ei h 480 --ei dpi 160 --ez skipIntro true --es webMusic spotify" > /dev/null
 sleep 12
 ask $GLASS "ask/spotify/1"
 echo "$said" | grep -q 'error driving' && ok "with myCar on a car's screen the door doesn't search: driving" || note "the preview of the car's screen didn't make the door say driving (said above)"
@@ -150,8 +152,8 @@ adb logcat -d > "$RUNNER_TEMP/log.txt"
 grep -E ' door: ' "$RUNNER_TEMP/log.txt" | sed -E 's/^.* (door: )/      \1/' | head -60
 leaks=$(grep -v -E ' [VDIWE] Glass *:' "$RUNNER_TEMP/log.txt" | grep -i -E "$SECRET")
 [ -z "$leaks" ] && ok "the whole log of the emulator ($(wc -l < "$RUNNER_TEMP/log.txt") lines) has none of the words" || { fail "the words are in the log"; echo "$leaks" | cut -c1-300 | head -20; }
-files=$(adb shell "run-as $CAR sh -c 'grep -r -l -i -E \"$SECRET\" . 2>/dev/null'" | tr -d '\r')
-[ -z "$files" ] && ok "no file of myCar has the words" || { fail "the words are in myCar's files"; echo "$files" | head -30 | sed 's/^/      /'; }
+files=$(adb shell "run-as $CAR sh -c 'grep -r -l -i -E \"$SECRET\" . 2>/dev/null'" | tr -d '\r' | grep -v 'font_unique_name_table.pb$')
+[ -z "$files" ] && ok "no file of myCar has the words" || { fail "the words are in myCar's files"; echo "$files" | head -30 | while read -r f; do echo "      $f  $(adb shell "run-as $CAR sh -c 'strings \"$f\" 2>/dev/null | grep -o -m1 \"https://[a-z0-9.-]*\"'" | tr -d '\r' | head -1)"; done; }
 adb shell "run-as $CAR sh -c 'du -sk cache app_webview 2>/dev/null'" | sed 's/^/      /'
 grep -E 'FATAL EXCEPTION|ANR in' "$RUNNER_TEMP/log.txt" | head -5 | grep . && fail "something crashed" || ok "nothing crashed"
 

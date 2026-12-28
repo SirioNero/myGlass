@@ -34,12 +34,18 @@ import java.util.List;
  *
  * With "--ez anyway true" a door signed by somebody else is asked all the same, to see what it answers.
  *
- * The words come in the extras and are never written here: the log says "w1". What came back goes to the log (Glass)
+ * The words are in here (1, 2, 3) and are never written by it: the log says "w1". What came back goes to the log (Glass)
  * and to a file the shell reads; the last line is DONE.
  */
 public class Ask extends Activity {
     private static final String ACTION = "io.github.sirionero.myglass.MEDIA";
     private final StringBuilder said = new StringBuilder();
+    // Here and not in the command that starts this: adb writes its commands in the phone's log.
+    private static final String[] WORDS = {"bohemian rhapsody", "dancing queen", "yesterday beatles"};
+
+    private static String word(String number) {
+        return WORDS[Integer.parseInt(number) - 1];
+    }
 
     @Override
     protected void onCreate(Bundle state) {
@@ -122,20 +128,20 @@ public class Ask extends Activity {
                 break;
             }
             case "ask":
-                say(step + " -> " + search(uri, p[1], intent.getStringExtra("w" + p[2]), p.length > 3));
+                say(step + " -> " + search(uri, p[1], word(p[2]), p.length > 3));
                 break;
             case "over": {
                 final String[] first = new String[1];
                 Thread a = new Thread(() -> {
                     try {
-                        first[0] = search(uri, p[1], intent.getStringExtra("w" + p[2]), false);
+                        first[0] = search(uri, p[1], word(p[2]), false);
                     } catch (Throwable t) {
                         first[0] = t.toString();
                     }
                 });
                 a.start();
                 Thread.sleep(600);
-                String second = search(uri, p[1], intent.getStringExtra("w" + p[3]), false);
+                String second = search(uri, p[1], word(p[3]), false);
                 a.join(20000);
                 say(step + " -> the first: " + first[0]);
                 say(step + " -> the second: " + second);
@@ -150,7 +156,7 @@ public class Ask extends Activity {
                         say("stop -> " + t);
                     }
                 }).start();
-                say(step + " -> " + search(uri, p[1], intent.getStringExtra("w" + p[2]), false));
+                say(step + " -> " + search(uri, p[1], word(p[2]), false));
                 break;
             }
             case "icon": {
