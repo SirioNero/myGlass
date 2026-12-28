@@ -107,7 +107,8 @@
     foto scura
     e sotto Scuro (`agenda-menu-light-dark`, `agenda-menu-dark`), sopra foto di tono opposto, in nove misure con la
     lastra e senza (`agenda-sizes-*`), con parole lunghe, da destra, una notte e più giorni (`agenda-long`), con quindici
-    impegni oggi e sotto l'ultimo quanti non ci stanno (`agenda-full`, e al 200% `agenda-large-full`), al 200%
+    impegni oggi e sotto l'ultimo quanti non ci stanno (`agenda-full`; al 200% `agenda-large-full`, uguale ad `agenda-large`:
+    lì il 4×2 ha posto per un impegno solo e la riga non c'è, `widget.md`), al 200%
     (`agenda-large*`, e lì la spiegazione, `agenda-large-none-why*`), la domanda col permesso tolto dalla shell, quella di
     Android, il no e il sì (`agenda-question*`), la pagina
     Widget e l'editor.
@@ -172,9 +173,12 @@
   quella che il suo README dice di installare: resta com'è, con la sua firma, che è come myGlass la conosce. Sta nella cache
   come l'APK pubblicato di myGlass; se manca, `plancia.txt` dice perché e il suo controllo è `not seen`. `house-real` scrive
   prima che la scheda «Ho trovato myCar» per Plancia c'è già stata (`asked_anew`), perché non guarda quella.
-- Per il gruppo `family` `build` compila l'amica anche come myCar (`assembleCar`: `io.github.sirionero.mycar`, con la porta
-  del patto in `Door.kt`, che risponde solo alla myGlass firmata come lei), firmata con la chiave della release, come myGlass
-  crede alla vera (`car.apk`, controllato come le altre).
+- Per i gruppi `family` e `car-songs*` `build` compila l'amica anche come myCar (`assembleCar`: `io.github.sirionero.mycar`, con la porta
+  del patto in `Door.kt`, che risponde solo alla myGlass firmata come lei, e cerca secondo le parole), firmata con la chiave
+  della release, come myGlass crede alla vera (`car.apk`, controllato come le altre). Quella non è un'app di musica e non apre
+  indirizzi: lo fa l'amica di sempre (`Opened.kt`), anche come il browser, accesa da `pm enable` e fatta il browser del telefono
+  (`cmd role add-role-holder android.app.role.BROWSER`) solo per `car-open`: Android manda l'indirizzo di un sito che nessuna
+  app ha fatto suo al browser, che negli emulatori è WebView Shell, e gli altri controlli non ne vogliono un altro.
 - Finito lo script, la Preview chiude l'emulatore da sé, a forza se resta (una volta ha risposto "bye bye" ed è
   rimasto: la corsa non finiva più). Rete di sicurezza: il passo dell'emulatore si ferma dopo 35 minuti nella
   release e 25 nel debug, sotto i 45 e i 35 del job, e quello che c'è viene pubblicato. Il colore lo decide lo
@@ -271,8 +275,8 @@
   a 6 (308-356 s) e 6 e mezzo (388 s).
   Le note (corse del 28 dicembre 2026 su `feature/notes`), con Android 15 e 17: `jot` 452 e 308 s, `jot-more` 420 e 384,
   `jot-fails` 425 e 435, `jot-seen` 540 e 514, `jot-seen-more` 426 e 600, `apps-notes` 296 e 303.
-  I gruppi sono settantaquattro, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
-  volta, anche a più corse insieme: in una corsa intera almeno cinquantaquattro aspettano che altri finiscano. Il 26 dicembre con
+  I gruppi sono ottantuno, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
+  volta, anche a più corse insieme: in una corsa intera almeno sessantuno aspettano che altri finiscano. Il 26 dicembre con
   Android 15 hanno aspettato in undici, fino a 11 minuti, e la corsa è durata 29; con la 17, pronta un minuto dopo,
   hanno aspettato tutti, da 6 a 23 minuti, e la corsa è durata 38.
   Nelle corse intere della 0.7.0 (27 dicembre 2026, una con Android 15 e una con la 17, lanciate con quella del debug e
@@ -294,7 +298,7 @@
   comincia uno nuovo (`OPENED`: myGlass aperta la prima volta, Scuro scelto nel benvenuto e il benvenuto chiuso;
   `A_GUEST`: un widget di un'altra app sulla Home; `A_FRIEND`: l'amica installata, con le sue conversazioni; `TO_PLAY`: l'amica installata e basta;
   `A_HOUSE`: con la sua casa, già accesa; `A_JOT_HOUSE`: con una casa che scrive note, accesa, e dove vanno le note non scelto; `A_JOT`: lo
-  stesso, con l'elenco Note scelto per la via corta; `A_PLAYER`: l'amica app di musica, spenta per la ricerca; `A_PLAYER_ON`: accesa per la via corta):
+  stesso, con l'elenco Note scelto per la via corta; `A_PLAYER`: l'amica app di musica, spenta per la ricerca; `A_PLAYER_ON`: accesa per la via corta; `A_CAR`: l'amica come myCar; `CAR_YES`: il sì sulla sua scheda):
   costa un emulatore, non tempo. Mentre ci si lavora si lancia solo quel gruppo; tutta la corsa una volta, alla
   fine. Un controllo che apre la ricerca da «Cerca» lo fa con `search_door()`: una ricerca chiusa senza arrivare a niente
   torna per cinque minuti con le sue parole («Tieni la ricerca», `ricerca.md`), e lei la pulisce con la X.

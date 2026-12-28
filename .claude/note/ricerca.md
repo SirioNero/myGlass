@@ -14,12 +14,13 @@
 - «Ho trovato myCar» (`search/FamilyCard.kt`, regole pure in `search/Kin.kt` con `KinTest`): myCar, Plancia e Xonos, se
   ci sono, firmati come devono e aperti dall'elenco delle app, possono rispondere nella ricerca; una volta per app una scheda
   sopra la Home li offre, e il sì accende per ciascuno quello che accende il suo interruttore della pagina, e nient'altro:
-  per myCar lo dice alla sua porta (`search/KinDoor.kt`: azione `io.github.sirionero.myglass.MEDIA`, solo `hello` e
-  `allow`, da un thread suo, con un client instabile; il patto è di myCar). `hello` sveglia myCar dove dorme (1,5 s e 95 MB
+  per myCar lo dice alla sua porta (`search/KinDoor.kt`: azione `io.github.sirionero.myglass.MEDIA`, `hello` e `allow` da
+  un thread suo, con un client instabile, e solo dopo un tocco `search` e `stop`, sotto; il patto è in `docs/SOURCES.md`). `hello` sveglia myCar dove dorme (1,5 s e 95 MB
   nell'emulatore, a freddo con Android 17 fino a 4,6 s: aspetta 8 s, `DOOR_TIME`, e chi non risponde in tempo si richiede la
   volta dopo): dalla Home si bussa solo finché la scheda può venire per lei, quando la Home torna davanti o cambiano le app,
-  dalla pagina Ricerca e dopo un sì sempre (`Family.look`); mai perché si apre la ricerca. I servizi che myCar elenca si accendono nella
-  ricerca con le risposte, che sono della squadra della musica. Gli accessi restano in myCar: myGlass non riceve cookie,
+  dalla pagina Ricerca e dopo un sì sempre (`Family.look`), alla prima lettera di una ricerca se quello che ha detto ha più di
+  10 minuti (sotto); mai perché si apre la ricerca. I servizi che myCar elenca hanno le loro righe tra le app di musica e video
+  (sotto, «I servizi di myCar»). Gli accessi restano in myCar: myGlass non riceve cookie,
   token, password, nomi di account. Dove c'è myCar la scheda dice prima del sì anche come fa: legge la pagina web di ogni
   servizio, e le regole dei servizi, anche di Spotify, non lo permettono (`found_private_car`; con altre app, in breve,
   `found_private_more_car`), nella stessa riga piccola e tenue, senza avvisi. Quella e la frase di quello che fa un'app sola vanno
@@ -392,6 +393,43 @@
     col componente intero, con le parole scritte come in un indirizzo (`WebPlaces.encoded`) e la «/», che lascerebbe la pagina
     vuota, diventata uno spazio (`resultsFor`). Nella pagina non dice mai «Non si lascia cercare», e `ask` non la chiede nemmeno
     se qualcuno lo chiamasse (`browses`). Non provato su un telefono: l'amica non ha il pacchetto di Spotify né quello di YouTube.
+  - I servizi di myCar (`search/CarSongs.kt`, puro, con `CarSongsTest`; le domande in `KinDoor`, quello che si sa di myCar in
+    `Family`; il patto in `docs/SOURCES.md`): una riga per servizio, mai due (`carRows`). Quello la cui app (`app` di `hello`) è
+    sul telefono è la riga di quell'app, col suo nome e la sua icona: accesa com'era, spenta senza il tasto tondo (che
+    manderebbe le parole all'app), o un'app qualunque del telefono; senza app è una riga sua col nome del servizio, l'icona della
+    porta o l'iniziale, e la chiave `mycar <id>` (`PlayerApp.key`), firmata come myCar, che è quindi l'app delle ultime ricerche.
+    L'icona myCar la va a prendere la prima volta che gliela si chiede, e ce l'ha qualche secondo dopo: finché la riga c'è la si
+    richiede dopo 3 e altri 10 secondi (`askedAgain` con `ICON_AGAIN` di `PlayerBlock.kt`), o la prima ricerca dopo il sì avrebbe
+    solo lettere.
+    In ogni gruppo vengono prima quelli che portano qui quello che trovano, poi gli altri, ognuno per nome: conta quello che sanno
+    fare (`answers` del servizio, se no `browses` dell'app), non se hanno appena detto di no, così in una ricerca aperta niente si
+    sposta. Per nome soltanto, dei video si vedeva RaiPlay, che si apre sui risultati, e YouTube stava dietro «Mostra altri».
+    Sotto: «Le canzoni arrivano qui, con myCar» («I video…»; `answers` 1, `Manner.Answers`) o «Si apre sui risultati» (0: un
+    tocco chiede e apre la `page` che la porta dà subito). Le regole del tocco sono quelle di sempre (`sendable`, `Knock`, mai Vai),
+    una domanda alla volta: altre parole, un'altra riga o la ricerca che se ne va la fermano (`stop`, mandato solo se ce n'è una
+    alla porta, per non svegliare myCar), e la riga torna com'era. La ricerca che se ne va la ferma per la stessa strada delle app,
+    quando nessun riquadro mostra più i risultati: `MusicApps.pause` se la ricerca si tiene, se no `drop` (`Keeping.shows`); con
+    un'altra Home che li mostra la domanda resta sua. Si aspetta 15 s (`CAR_ANSWERS`), da un thread per domanda.
+    Quello che arriva è come quello di un'app di musica (tre, «Mostra altri», `Arrivals`), e per ultimo, sotto le canzoni o al
+    loro posto, «Tutti i risultati in Spotify», solo parole, che apre `page` (`allShown`: c'è se c'è la pagina, o l'app che la
+    apre da sé). Gli errori: «Spotify chiede l’accesso: si fa in myCar, in Musica», «Il telefono è senza rete», «Spotify non ha
+    risposto in tempo» (anche nessuna risposta, o myCar che muore), «myCar è in auto, e adesso non cerca»; `off` e `unknown`
+    rifanno `hello` e le righe di quella ricerca diventano quelle di adesso; `stopped` niente. Un indirizzo vale solo `https` e a
+    un host del suo servizio (`CAR_HOSTS` e `carLink` in `PlayerPages.kt`, dati); una copertina solo alla porta (`carArt`), letta
+    come quelle delle app, in 5,5 s; i testi come `told`, dieci al più. Una canzone si apre nell'app del servizio col suo pacchetto,
+    se c'è, se no come apre il telefono (`Searching.startAt`). Quello che myCar fa ha la sua ultima risposta a `hello` (id, nome,
+    tipo, `answers`, app, e se era pronta) in `no_backup/car.json` (`CarKept`), fuori dalle copie: le righe ci sono dal primo
+    fotogramma senza chiedere niente, e si prendono quando la ricerca si apre (`Family.searchOpens`), così in una ricerca aperta
+    nessuna riga cambia sotto il dito. La prima lettera chiede `hello` solo se myCar era pronta e l'ha detto più di 10 minuti
+    fa, o mai in questa vita del processo (`helloDue`). Senza porta non c'è niente e non si chiede niente. La pagina ha
+    l'interruttore di myCar in cima a "Dentro le app di musica e video" («Brani e film dai tuoi servizi»), che dice e cambia quello
+    che dice la porta (`allow`), e sotto un'app a cui risponde un servizio «Risponde qui, con myCar» (`carAnswers`). È un sì come
+    quello della scheda, e finché è spento dice sotto, in un paragrafo suo, quello che la scheda dice sopra il suo tasto
+    (`found_private_car`; `more` di `SwitchLine`, lo stesso carattere e lo stesso inchiostro): chi lo accende da lì lo legge prima, e
+    chi si fa leggere lo schermo lo sente con quello che myCar riceve. Acceso non c'è più, come la riga in cima della famiglia, che
+    torna con lui spento. Controlli `car-songs`, `car-songs-bad`, `car-songs-seen`, con l'amica che fa la porta. La myCar vera, con
+    le pagine vere dei servizi, si prova a parte, sul ramo `ci/try-mycar-songs`: a freddo le canzoni di Spotify sono sullo schermo in
+    7-8 secondi. Non provato con le app vere dei servizi (un indirizzo di Spotify aperto col pacchetto di Spotify), né con un accesso.
   - Chi non risponde in tempo, o se ne va mentre lo si chiede (il suo processo muore), non ha detto di no (`Heard.Late`,
     `after` in `Players.kt`): un'app può essere lenta una volta, quando parte a freddo o chiede a un suo server, come Xonos a
     Music Assistant. Lo dice la sua riga, «X non ha risposto in tempo», per quelle parole, e un secondo tocco la chiede di nuovo.

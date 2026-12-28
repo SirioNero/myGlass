@@ -195,13 +195,16 @@ class KinTest {
         val code = File("src/main/java/io/github/sirionero/myglass/search/Family.kt").readText()
         assertTrue(code.contains("File(context.noBackupFilesDir, \"asked.json\")"))
         assertFalse(File("src/main/java/io/github/sirionero/myglass/Backup.kt").readText().contains("asked.json"))
+        // And so what myCar answers for in the search.
+        assertTrue(code.contains("File(context.noBackupFilesDir, \"car.json\")"))
+        assertFalse(File("src/main/java/io/github/sirionero/myglass/Backup.kt").readText().contains("car.json"))
     }
 
     @Test
-    fun `the door of myCar is asked only for what the card needs, and never over the network`() {
+    fun `the door of myCar is asked only for what the card and the search need, and never over the network`() {
         val door = File("src/main/java/io/github/sirionero/myglass/search/KinDoor.kt").readText()
         val calls = Regex("""\.call\("(\w+)"""").findAll(door).map { it.groupValues[1] }.toSet()
-        assertEquals(setOf("hello", "allow"), calls)
+        assertEquals(setOf("hello", "allow", "search", "stop"), calls)
         assertTrue(door.contains("acquireUnstableContentProviderClient"))
         assertTrue(door.contains("const val MEDIA = \"io.github.sirionero.myglass.MEDIA\""))
     }

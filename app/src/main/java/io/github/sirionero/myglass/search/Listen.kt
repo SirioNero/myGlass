@@ -32,8 +32,12 @@ internal fun manner(browses: Boolean, refused: Boolean, opens: Boolean): Manner 
     else -> Manner.Refuses
 }
 
-/** How the row of this app works, with those that [refused] since myGlass started. */
-internal fun PlayerApp.manner(refused: Set<String>): Manner = manner(browses, app in refused, opens || searches != null)
+/**
+ * How the row of this app works, with those that [refused] since myGlass started. One that a service of myCar answers for is asked
+ * through its door, where the service answers; else it opens on the page of results that the door says at once.
+ */
+internal fun PlayerApp.manner(refused: Set<String>): Manner =
+    car?.let { if (it.answers) Manner.Answers else Manner.Opens } ?: manner(browses, app in refused, opens || searches != null)
 
 /** How many of the songs that an app found are under its row before somebody asks for the others. */
 internal const val FEW_SONGS = 3
@@ -42,15 +46,19 @@ internal const val FEW_SONGS = 3
 internal fun shownSongs(songs: List<Track>, all: Boolean): List<Track> = if (all) songs else songs.take(FEW_SONGS)
 
 /**
- * What is under the row of [app], each by a key of its own, for Arrivals: the songs that are shown, and the word that shows the
- * others, where there are others. As they come, all that is under them goes down.
+ * What is under the row of [app], each by a key of its own, for Arrivals: the songs that are shown, the word that shows the others,
+ * where there are others, and last the row of all the results, for a service of myCar ([results]). As they come, all that is under
+ * them goes down.
  */
-internal fun underRow(app: String, songs: List<Track>, all: Boolean): List<Any> =
-    shownSongs(songs, all).map { "song $app ${it.id}" } + listOfNotNull("songs $app".takeIf { !all && songs.size > FEW_SONGS })
+internal fun underRow(app: String, songs: List<Track>, all: Boolean, results: Boolean = false): List<Any> =
+    shownSongs(songs, all).map { "song $app ${it.id}" } + listOfNotNull("songs $app".takeIf { !all && songs.size > FEW_SONGS }, "results $app".takeIf { results })
 
 /** What [app] found for the words of these answers, under its row: only while it is one that answers. */
 internal fun List<Reply>.songsOf(app: PlayerApp, refused: Set<String>): List<Track> =
-    if (app.manner(refused) != Manner.Answers) emptyList() else (firstOrNull { it.app == app.app }?.heard as? Heard.Songs)?.songs.orEmpty()
+    if (app.manner(refused) != Manner.Answers) emptyList() else (heardOf(app) as? Heard.Songs)?.songs.orEmpty()
+
+/** What the row of [app] has heard, for the words of these answers; null before a touch. */
+internal fun List<Reply>.heardOf(app: PlayerApp): Heard? = firstOrNull { it.app == app.key }?.heard
 
 /**
  * The rows that look for [words] inside the music and video [apps] that are on and have one ([inRow]), each in the group of what
