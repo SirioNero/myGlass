@@ -275,6 +275,8 @@
   a 6 (308-356 s) e 6 e mezzo (388 s).
   Le note (corse del 28 dicembre 2026 su `feature/notes`), con Android 15 e 17: `jot` 452 e 308 s, `jot-more` 420 e 384,
   `jot-fails` 425 e 435, `jot-seen` 540 e 514, `jot-seen-more` 426 e 600, `apps-notes` 296 e 303.
+  Tutto insieme (corse del 28 dicembre 2026 su `feature/nine-together`), con Android 15 e 17: `together` 391 e 468 s,
+  `together-seen` 332 e 421, `together-page` 493 e 448, `together-new` 474 e 470.
   I gruppi sono ottantuno, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
   volta, anche a più corse insieme: in una corsa intera almeno sessantuno aspettano che altri finiscano. Il 26 dicembre con
   Android 15 hanno aspettato in undici, fino a 11 minuti, e la corsa è durata 29; con la 17, pronta un minuto dopo,
