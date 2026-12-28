@@ -11203,6 +11203,8 @@ def house_real():
     why = PLANCIA.with_suffix(".txt")
     if not PLANCIA.exists():
         raise Unseen(f"there is no Plancia to try: {why.read_text().strip() if why.exists() else 'the build says nothing of it'}")
+    # Not the card that finds the apps of the family, which a Plancia with a door would bring over the Home: that is family-once.
+    asked_anew(KNOWN)
     put_app(PLANCIA, "Plancia")
     try:
         door = f"{KNOWN}.myglass"
@@ -11230,6 +11232,145 @@ def house_real():
     finally:
         adb("uninstall", KNOWN)
     return f"{why.read_text().strip()}, {'with' if has else 'without'} a door"
+
+
+# The card that finds the apps of the family (search/FamilyCard.kt). In the emulator myCar is the friend built as myCar, with
+# its door, signed as myGlass is (tools/friend, the build type "car"), which is how myGlass believes the real one. For which of
+# them the card was shown is kept where no copy goes; what myCar was told, in its own preferences.
+CAR = Path(os.environ.get("CAR", "car.apk"))
+MYCAR = "io.github.sirionero.mycar"
+ASKED = f"/data/user/0/{APP}/no_backup/asked.json"
+CAR_SAID = f"/data/user/0/{MYCAR}/shared_prefs/door.xml"
+# "Non ora" is NOT_NOW, as for the questions of the Home.
+FOUND_CAR, ADD_FOUND = "Ho trovato myCar", "Aggiungi alla ricerca"
+FOUND_ROW = "Ho trovato myCar. Può rispondere nella ricerca"
+# It comes on a Home that has been still for 1.2 s, once the process has had the time to look (search/FamilyCard.kt): at a frame
+# a second, and with a look at the screen that takes three, this is how long it may take.
+FOUND_WITHIN = 30
+
+
+def a_car():
+    """The friend as myCar is on the phone: myGlass believes it, and its door answers."""
+    put_app(CAR, "the friend as myCar")
+
+
+def asked_anew(*apps):
+    """myGlass in a new life of its process, as if the card had been shown for these apps and for no other: with nothing of the
+    welcome, which keeps it away for the life of the process in which it was."""
+    folder, old = os.path.dirname(ASKED), running()
+    # Its folder is made by myGlass the first time it is asked for; else as its own.
+    made = f"[ -d {folder} ] || {{ mkdir {folder}; chown $(stat -c %U:%G {folder}/..) {folder}; chcon $(stat -c %C {folder}/..) {folder}; }}"
+    restart(lambda: adb("shell", f"kill -STOP {old}; {made}; cat > {ASKED}; chown $(stat -c %U:%G {folder}) {ASKED}; chcon $(stat -c %C {folder}) {ASKED}; kill -9 {old}",
+                        input=json.dumps({"apps": list(apps)})))
+    try:
+        kept = json.loads(adb("shell", f"cat {ASKED} 2>/dev/null") or "{}").get("apps")
+    except ValueError:
+        kept = None
+    if kept != list(apps):
+        raise Unseen(f"what was asked could not be written in {ASKED}")
+
+
+def no_card(within, when):
+    """For so long nothing of the card is on the screen; the Home is left alone meanwhile, as only a look at it touches nothing."""
+    global seen
+    end = time.monotonic() + within
+    while time.monotonic() < end:
+        seen = None
+        if find(FOUND_CAR):
+            picture("family-unwanted")
+            raise Wrong(f"{when}, the card of myCar came. On the screen: {words()}")
+        time.sleep(1)
+
+
+def family_welcome():
+    """In the life of the process in which the welcome was, the card never comes, though myCar is there and the Home is still."""
+    home()
+    no_card(20, "in the life of the process of the welcome")
+    if adb("shell", f"cat {ASKED} 2>/dev/null").strip():
+        raise Wrong(f"nothing was shown, and something was written as asked: {adb('shell', 'cat', ASKED)[:200]}")
+    return "20 s of a still Home, and no card"
+
+
+def family_once():
+    """In a new life of the process the card comes by itself on the still Home, once: Not now takes it away, it is written as
+    asked, and in the next life of the process it does not come again. The page of the search keeps a row for myCar, which
+    opens the card again."""
+    asked_anew()
+    if not on_screen(lambda: find(FOUND_CAR), FOUND_WITHIN):
+        raise Wrong(f"in a new life of the process, with myCar there, the card did not come. On the screen: {words()}")
+    picture("family-card")
+    tap(NOT_NOW)
+    if not on_screen(lambda: not find(FOUND_CAR), 15):
+        raise Wrong(f"Not now did not take the card away. On the screen: {words()}")
+    if not until(lambda: MYCAR in adb("shell", f"cat {ASKED} 2>/dev/null"), 10):
+        raise Wrong(f"after Not now myCar is not written as asked: {adb('shell', f'cat {ASKED} 2>/dev/null')[:200]}")
+    if "ready" in adb("shell", f"cat {CAR_SAID} 2>/dev/null"):
+        raise Wrong("after Not now myCar was told a yes")
+    old = running()
+    restart(lambda: adb("shell", f"kill -9 {old}"))
+    home()
+    no_card(20, "in the next life of the process, after Not now")
+    go(on("Cerca"), FIELD, fault=Wrong)
+    house_page()
+    bring(FOUND_ROW)
+    if not find(FOUND_ROW):
+        raise Wrong(f"the page of the search has no row for myCar, which can be added. On the screen: {words()}")
+    picture("family-page")
+    tap(FOUND_ROW)
+    if not on_screen(lambda: find(FOUND_CAR) and find(ADD_FOUND), 15):
+        raise Wrong(f"the row of myCar did not open the card again. On the screen: {words()}")
+    back()
+    if not on_screen(lambda: not find(ADD_FOUND), 15):
+        raise Wrong(f"Back did not take the card away from over the page. On the screen: {words()}")
+    home()
+    return "it came once, and Not now kept it away; the row of the page opened it again"
+
+
+def family_search():
+    """Never over the search: with the search open the card does not come, though myCar has just come to the phone; once it is
+    closed, it does, on the still Home."""
+    adb("uninstall", MYCAR)
+    asked_anew()
+    home()
+    go(on("Cerca"), FIELD, fault=Wrong)
+    a_car()
+    no_card(20, "over the search")
+    if not find(FIELD):
+        raise Unseen(f"the search did not stay open. On the screen: {words()}")
+    # The first Back may take only the keyboard away.
+    back()
+    if on_screen(lambda: find(FIELD), 3):
+        back()
+    if not on_screen(lambda: find(FOUND_CAR), FOUND_WITHIN):
+        raise Wrong(f"with the search closed and the Home still, the card did not come. On the screen: {words()}")
+    back()
+    if not on_screen(lambda: not find(FOUND_CAR), 15):
+        raise Wrong(f"Back did not take the card away. On the screen: {words()}")
+    return "none over the search, and there once it was closed"
+
+
+def family_yes():
+    """The yes turns on what the card is about, as its switch would: myCar is told, and keeps it. Then the card goes, and
+    neither it nor the row of the page comes again."""
+    asked_anew()
+    if not on_screen(lambda: find(FOUND_CAR), FOUND_WITHIN):
+        raise Wrong(f"the card did not come. On the screen: {words()}")
+    tap(ADD_FOUND)
+    if not until(lambda: "ready" in adb("shell", f"cat {CAR_SAID} 2>/dev/null"), 15):
+        raise Wrong(f"after the yes myCar keeps {adb('shell', f'cat {CAR_SAID} 2>/dev/null')[:200] or 'nothing'}")
+    if not on_screen(lambda: not find(FOUND_CAR), 15):
+        raise Wrong(f"after the yes the card stayed. On the screen: {words()}")
+    picture("family-yes-gone")
+    old = running()
+    restart(lambda: adb("shell", f"kill -9 {old}"))
+    home()
+    no_card(15, "after a yes, in the next life of the process")
+    go(on("Cerca"), FIELD, fault=Wrong)
+    house_page()
+    if find(FOUND_ROW):
+        raise Wrong(f"myCar is added, and the page still offers it. On the screen: {words()}")
+    home()
+    return "myCar was told the yes, and nothing offers it any more"
 
 
 # What house_themes looks at, as sources_themes does; and what it types there besides, where that says something more.
@@ -18279,6 +18420,7 @@ A_FRIEND = "the friend is installed, and tells Android about its conversations",
 MESSAGES_ON = "text messages come, the friend writes, and the search looks in both, allowed from the shell", messages_on
 A_PERSON = "somebody is put in the address book, with a number", a_person
 A_HOUSE = "the friend is installed with a house, which is on", a_house
+A_CAR = "the friend is installed as myCar, with its door", lambda: a_car()
 A_JOT_HOUSE = "the friend is installed with a house that writes notes, which is on", a_jot_house
 A_JOT = "the friend is installed with a house that writes notes, which is on, and notes go to its list Note", a_jot
 REAL_NOTES_IN = "the real apps of notes are installed", notes_real_in
@@ -18495,6 +18637,13 @@ STEPS = [
     ("house-people", "somebody of the house is with its things while its list is not here, and then over the contacts, with where they are and an arrow that opens the map there; their contact says the kind of its number, Go opens it, and where the house does not tell, the row says so", house_people),
     ("house-before", "with a house as the sources were before rooms and people, as the Plancia that is published, the search is as it was: a row for each thing of a room, and nobody of the house", house_before),
     ("house-people-quiet", "nor is anything of the house there after its people, nor where one of them is", house_quiet),
+    # The card that finds the apps of the family, with the friend as myCar: it begins where the welcome was, and goes on in new
+    # lives of the process, each with what the card was shown for written by hand.
+    group("family", OPENED, A_CAR),
+    ("family-welcome", "in the life of the process of the welcome the card never comes, though myCar is there and the Home is still", family_welcome),
+    ("family-once", "in a new life of the process the card comes once on the still Home; Not now takes it away, and in the next life it does not come again; the row of the page opens it again", family_once),
+    ("family-search", "never over the search: with the search open it does not come, and once the search is closed it does", family_search),
+    ("family-yes", "its yes tells myCar, which keeps it, and then neither the card nor the row of the page offers myCar again", family_yes),
     # The notes of the search: what is typed goes, with a touch, to a list of the house of the friend, or to the friend as an app of notes.
     group("jot", OPENED, A_JOT_HOUSE),
     ("jot-first", "the page of the search as somebody finds it the first time, with a house that does not allow its lists yet: nowhere is lit, the chip of a list at home opens the house, one sentence says where they are allowed, and nothing is chosen or asked", jot_first),
