@@ -104,7 +104,9 @@
     aperta. Le icone piccole (raccolte, A–Z) hanno sempre il pallino, e così una cartella chiusa, anche piccola, dove il morso di un
     numero taglierebbe le iconcine (`cartelle.md`). Nella finestra della scheda Icone di Aspetto (`IconsNow`) la seconda e la quarta icona ne hanno uno che dice
     com'è il pallino, e non cosa è arrivato: «3» e «12» col numero, come sulla Home (`Modifier.dot` con `shown`, il primo dei
-    modificatori dell'icona). Una scorciatoia conta solo le notifiche col suo id; un sito fissato da un browser niente (`dotOf`). Colore:
+    modificatori dell'icona). Una scorciatoia conta solo le notifiche col suo id; un sito fissato da un browser niente (`dotOf`): quali app sono browser
+    `DotCounts.browsers` lo richiede ad Android, lontano dal main thread, ogni volta che le app cambiano (`Apps.all`), e un browser
+    installato dopo l'avvio lo è anche lui. Colore:
     sulla Home l'accento della Home, almeno 2:1 da quanto è chiaro lo sfondo (`standingOut`); nell'elenco quello del tema; le
     cifre in `writingOn`. Mai rosso di regola.
   - TalkBack dice dopo il nome quante notifiche, anche col solo pallino (`dotSaying`, letto dove sono le semantiche; `saysDots`

@@ -216,7 +216,10 @@ class DotCounts private constructor(context: Context) {
     /** Another number each time that one is held: a screen reader that asked for one before it was there hears of it. */
     private val more = mutableIntStateOf(0)
 
-    /** The apps that open the sites of the web, whose sites on the Home have no dot; null until Android has said which they are. */
+    /**
+     * The apps that open the sites of the web, whose sites on the Home have no dot; null until Android has said which they are.
+     * Asked again each time the apps change: a browser installed since is one too, and one that has gone is no longer.
+     */
     var browsers: Set<String>? by mutableStateOf(null)
         private set
 
@@ -224,11 +227,10 @@ class DotCounts private constructor(context: Context) {
         val main = MainScope()
         main.launch { notices.counting.collect { renew() } }
         main.launch {
-            browsers = withContext(Dispatchers.IO) {
-                // The letters of the numbers too, away from the main thread, before the first is drawn.
-                Letters.load(context)
-                browsersOf(context)
-            }
+            // The letters of the numbers too, away from the main thread, before the first is drawn.
+            withContext(Dispatchers.IO) { Letters.load(context) }
+            // The same ones again are no change, and nothing is drawn again for them.
+            context.myGlass.apps.all.collect { browsers = withContext(Dispatchers.IO) { browsersOf(context) } }
         }
     }
 
