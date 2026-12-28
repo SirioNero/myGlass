@@ -1,6 +1,7 @@
 package io.github.sirionero.myglass
 
 import androidx.compose.ui.unit.dp
+import io.github.sirionero.myglass.home.LARGEST_ICON
 import io.github.sirionero.myglass.home.Shape
 import io.github.sirionero.myglass.home.fitOf
 import org.junit.Assert.assertEquals
@@ -36,6 +37,27 @@ class ShelvesTest {
             // Each of the apps is as wide as from one icon to the next in a collection: none over another, and all on the glass.
             for (at in 0 until 2 * across - 1) assertTrue(which, fit.middle(at + 1).value - fit.middle(at).value >= pitch - 0.01f)
             assertTrue(which, fit.middle(0).value - pitch / 2 >= -0.01f && fit.middle(2 * across - 1).value + pitch / 2 <= content + 0.01f)
+        }
+    }
+
+    @Test
+    fun `their icons are in their places, as large as those of the collections where those are smaller than in the list`() {
+        for (wide in listOf(320f, 360f, 411.4f, 914.3f, 1280f)) for (cols in Shape.COLS) for (drawn in listOf(36f, 48f, 60f, 66f, 80f, LARGEST_ICON)) {
+            val which = "$cols columns on $wide, icons of $drawn"
+            val across = maxOf(2, cols / 2)
+            val fit = fitOf(((wide - 2 * field - apart * (across - 1)) / across).dp, drawn.dp)
+            // With room on both sides: one wider than its place would be cut to it, and drawn narrower than it is high.
+            assertTrue("$which: an icon of ${fit.spaced} in a place of ${fit.pitch}", fit.spaced < fit.pitch)
+            // Never larger than in the list, whose picture it is.
+            assertEquals(which, minOf(fit.icon.value, drawn), fit.spaced.value, 0.001f)
+        }
+        // Three columns of the Home on a narrow phone, and the icons as large as they can be: in a place of 72 dp, or of 63, the
+        // icon of the list was 86 dp high, and as narrow as the place.
+        for ((wide, place) in listOf(360f to 71.8f, 320f to 62.7f)) {
+            val fit = fitOf(((wide - 2 * field - apart) / 2).dp, LARGEST_ICON.dp)
+            assertEquals("on $wide", place, fit.pitch.value, 0.05f)
+            assertTrue("on $wide", LARGEST_ICON > fit.pitch.value)
+            assertEquals("on $wide, as the icons of the collections", fit.icon.value, fit.spaced.value, 0f)
         }
     }
 

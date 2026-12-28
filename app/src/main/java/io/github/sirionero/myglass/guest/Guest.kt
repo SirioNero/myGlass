@@ -127,8 +127,9 @@ class CellGrid(val cellW: Float, val cellH: Float, val room: Float, val cols: In
 
 /**
  * How round the corners of a widget of another app are, in dp, where it has this much room: as those of any other pane, but
- * no more than a quarter of its shorter side. So one of a single cell is as the torch of myGlass is beside it, which has 20
- * in its file, and not a barrel. Whatever follows its edge reads it here: its pane, what it shows, its thread, arc and frame.
+ * no more than a quarter of its shorter side. So in a cell of the usual grid of 4 columns it is about 20, as the torch of
+ * myGlass beside it has in its file, and not a barrel; in a smaller cell it is less. Whatever follows its edge reads it here:
+ * its pane, what it shows, its thread, arc and frame.
  */
 fun guestRound(w: Float, h: Float): Float = minOf(ROUND, minOf(w, h) / 4)
 

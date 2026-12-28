@@ -28,10 +28,12 @@ private val EVERY = Base().radius
 
 /**
  * How round the corners of a widget are where it is so [wide], in dp: as its file says; but one that leaves them as round as
- * every other pane has no more than a quarter of its width. So one cell wide it is as round as the torch beside it, which says
- * 20 in its file, and as one of another app (`guestRound`), and not a barrel; a strip, and whatever is two cells wide or more,
- * as every pane, and the cover of what plays stays parallel to its own. One with a curve chosen in the editor, 60 too, keeps
- * it. Whatever follows the edge of a widget reads it here, with the cells it has: never at a frame.
+ * every other pane has no more than a quarter of its width. In a cell of the usual grid of 4 columns that is about 20: as round
+ * as the torch beside it, which says 20 in its file, and as one of another app (`guestRound`), and not a barrel; two cells wide
+ * or more, as every pane. With 5 or 6 columns it is less, with 3 it is more. The cover of what plays goes in a corner only where
+ * its part is 120 dp wide or more, and there the pane is as round as every pane, so the cover stays parallel to it. One with a
+ * curve chosen in the editor, 60 too, keeps it. Whatever follows the edge of a widget reads it here, with the cells it has:
+ * never at a frame.
  */
 fun Base.roundIn(wide: Float): Float = if (radius == EVERY) min(radius, wide / 4) else radius
 

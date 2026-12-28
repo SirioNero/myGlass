@@ -116,10 +116,15 @@ fun Columns.span(at: Float, least: Float, rtl: Boolean = false): ClosedFloatingP
  * Where none of that can be, as with letters so large that it is as wide as all the columns, it lies as [span] says. There,
  * and around a pane, a side of it that would be past one of what it is of by [little] or less is on that one: so near, the two
  * would be read as one side that is broken.
+ *
+ * So does the menu of nothing that is seen, as that of a Home that is locked, held where there is nothing: what it is of is
+ * only where the finger was, and has no sides to be on. From there it would begin at the finger, and near an edge of the
+ * screen come out of the margin as far as that.
  */
 fun Columns.sides(seen: ClosedFloatingPointRange<Float>, least: Float, pane: Boolean, margins: ClosedFloatingPointRange<Float>, little: Float, rtl: Boolean = false): ClosedFloatingPointRange<Float> {
     val middle = (seen.start + seen.endInclusive) / 2
     val columns = span(middle, least, rtl)
+    if (seen.endInclusive <= seen.start) return columns
     val menu = columns.endInclusive - columns.start
     // As far out as what it is of, where that is out of the margins.
     val first = minOf(margins.start, seen.start)

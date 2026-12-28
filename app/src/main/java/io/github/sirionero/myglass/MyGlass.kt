@@ -12,6 +12,7 @@ import io.github.sirionero.myglass.apps.iconLooks
 import io.github.sirionero.myglass.apps.iconPlates
 import io.github.sirionero.myglass.glass.Picture
 import io.github.sirionero.myglass.guest.Guests
+import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.Undo
 import io.github.sirionero.myglass.home.spareMinis
 import io.github.sirionero.myglass.home.spareShelves
@@ -24,6 +25,7 @@ import io.github.sirionero.myglass.widget.keptOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -41,6 +43,9 @@ class MyGlass : Application() {
     /** What a hand has done to the Home while it is being changed, for it to be undone: the same for every Home there is, as the Home is. */
     lateinit var undo: Undo
         private set
+
+    /** The Home, each time that it changes: for who keeps something for a widget there, and has nothing to write. */
+    val home: Flow<HomeLayout> get() = store.settings.map { it.home }.distinctUntilChanged()
 
     /** The themes in assets/themes: light first, then in the order of their files. */
     val builtIn: List<GlassTheme> by lazy {

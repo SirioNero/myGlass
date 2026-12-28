@@ -234,6 +234,20 @@ suspend fun <T> onceThere(group: Group, comes: suspend () -> Unit, find: suspend
     }
 }
 
+/** The slow sources are shown together: this is how long the first of them wait for the others, and for one whose long list is still to be read. */
+private const val PATIENCE = 150L
+private const val READING = 500L
+
+/**
+ * And for a place that somebody has just allowed for the words that are there, which is what they wait for: all that was found for
+ * the same words stays meanwhile. The app that has it may still have to start, as the calendar of the phone, which counts all that
+ * repeats in two years the first time that somebody asks: late, the day asked for would be under all the rest.
+ */
+private const val ALLOWED = 3_000L
+
+/** How long the slow sources are waited for: whether all of them have [read] their long lists, and if not whether one was just [allowed]. */
+fun patience(read: Boolean, allowed: Boolean): Long = if (read) PATIENCE else if (allowed) ALLOWED else READING
+
 /**
  * Asks the slow sources all at once, and shows what they found together with the [last] rows, which are always
  * there. Who has not answered within [patience] is not waited for: what it finds goes under the rest when it comes, or to

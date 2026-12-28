@@ -24,7 +24,8 @@
   release: senza `variant` sono le foto). Ognuno comincia da myGlass appena installata:
   - `themes`: il benvenuto della prima volta, con myGlass già Home (`first-run.png`); poi con un'altra Home, nei suoi tre
     temi col telefono chiaro e con quello scuro, coi caratteri e lo schermo più grandi che ci siano, in cima e in fondo, su
-    uno schermo di 360×640, e di nuovo con myGlass Home e mentre se ne va, venti volte più lento (`welcome-*.png`; in
+    uno schermo di 360×640, e di nuovo con myGlass Home, anche coi caratteri e lo schermo più grandi, dove «Comincia» è più
+    largo della scheda (`welcome-home-large`), e mentre se ne va, venti volte più lento (`welcome-*.png`; in
     `memory.txt` col benvenuto e dopo); la Home di ogni tema e, di quelli dopo i primi tre, elenco, ricerca (di Carta è
     in `library`) e Aspetto con la riga dei temi.
   - `library`: l'elenco delle app, la ricerca, il cambio di pagina, anche a metà strada sotto un dito fermo, la pagina
@@ -156,9 +157,12 @@
 - Nei risultati della release `checks.txt`, `crash.txt` (vuoto se myGlass non è mai caduta) e `timings.txt` sono di
   tutti i gruppi, con le foto accanto. In `crash.txt` c'è qualcosa anche quando un gruppo non è arrivato in fondo, o myGlass
   si è bloccata. Nella cartella di ogni gruppo ci sono i file che ogni emulatore ha per sé:
-  `log.txt`, scelto per chi scrive (`WHOLE` e `NAMING` in `preview-release.py`; nel debug lo stesso, in `preview.sh`),
+  `log.txt`, scelto per chi scrive (`WHOLE` e `NAMING` in `preview-release.py`; nel debug, in `preview.sh`, le ultime 300
+  righe scelte così, ma senza gli eventi di Android, `am_` e `wm_`, né chi dice di quello in cui la ricerca può guardare),
   perché va su un ramo pubblico e serve a capire cosa si è rotto. Tutto quello che scrivono myGlass e il runtime del
-  suo processo (etichetta `rionero.myglass`, le ultime 15 lettere del nome: lì c'è un `OutOfMemoryError`), un crash di
+  suo processo (etichetta `rionero.myglass`, le ultime 15 lettere del nome: lì c'è un `OutOfMemoryError`; non la riga che
+  Android 15 vi scrive, sempre uguale, per ogni APK di un'altra app che myGlass ha lasciato, `DONE_WITH`, tolta da un terzo
+  `grep`: un quinto delle righe della release, quasi metà delle 300 del debug), un crash di
   qualunque app, l'amica, e chi disegna per le app (etichetta `HWUI`, tranne i fotogrammi in ritardo: con Android 15
   Skia dice lì quello che non gli riesce; visto per una foto che non si legge, non per uno shader che la scheda grafica
   rifiuta. Una quarantina di righe per gruppo sono le due che ogni app dell'emulatore scrive quando parte, `Unknown
@@ -167,12 +171,14 @@
   sfondo che è e ai suoi widget, e a quello in cui la ricerca può guardare (notifiche, musica, app, domande di Android,
   ruolo della Home); e di Plancia. Nessun altro: `uiautomator` scrive ogni nodo che salta, con le sue parole
   (`AccessibilityNodeInfoDumper`, una riga su otto il 27 dicembre 2026), `adbd` i comandi dello script (con Android 17
-  ne restano due, che hanno nel comando la fine del log), e tastiera, compilatore, scorciatoie, scatti e Indietro di ogni
-  finestra erano più di metà del resto: il log è meno della metà di prima (`messages`, con Android 17, aveva 1967 righe; i
-  due gruppi che ne sono nati 470 e 442). Lo scelgono sul telefono due `grep`: prima quello di chi nomina myGlass, che ha
-  meno da provare su ogni riga, poi quello di chi scrive: nell'ordine contrario «the logs, at the end» prendeva da 13 a
-  29 s, e così da 4 a 8 (27 dicembre 2026). Chi aggiunge un'etichetta la mette lì, se dice cosa è andato storto e niente
-  di quello che si scrive o si vede;
+  ne restano quasi sempre due, che hanno nel comando la fine del log; 19 in `start`, che chiede spesso
+  `logcat -d -s myGlass:I`), e tastiera, compilatore, scorciatoie, scatti e Indietro di ogni finestra erano più di metà
+  del resto: il log è da un quarto a sette decimi di prima (in byte, nelle corse intere con la 17 della 0.7.0 e della 0.8.0:
+  `collections` 0,25, `pins` 0,63, `start`, che ha due controlli in più, 0,71; `messages`, con Android 17, aveva 1967
+  righe, i due gruppi che ne sono nati 470 e 442). Lo scelgono sul telefono due `grep`: prima quello di chi nomina
+  myGlass, che ha meno da provare su ogni riga, poi quello di chi scrive: nell'ordine contrario «the logs, at the end»
+  prendeva da 13 a 29 s, e così da 4 a 13 nella corsa intera con la 17 (27 dicembre 2026). Chi aggiunge un'etichetta la
+  mette lì, se dice cosa è andato storto e niente di quello che si scrive o si vede;
   `crash-others.txt`, quello che è caduto e non è myGlass
   (un'app o uno strumento dell'emulatore: può essere il motivo di un `not seen`); `appwidget.txt`, quello che
   Android dice dei widget (`dumpsys appwidget`): quali offre ogni app, quali tiene per myGlass. `log-first-run.txt`
@@ -195,10 +201,10 @@
   182 e 159 s). Con la stanza e le persone (corse del 26 dicembre, sera, su `feature/house-rooms`): `house` 10 e mezzo con
   Android 15 e 8 con la 17 (631 e 463 s; con `house-rooms` dentro era arrivato a 809 s su una macchina lenta, e ora quel
   controllo sta in `house-board`), `house-board` 4 (233 e 221 s), `house-people` 6 (358 e 321 s), `house-seen` 12 con
-  Android 15 su una macchina lenta (724 s) e 7 e mezzo con la 17. Con gli impegni (corse del 27 dicembre su
-  `feature/agenda`): `events` da 5 a 7 minuti con Android 15 (308-427 s) e 4 e mezzo con la 17 (273 s), `events-more` 4
-  (242-257 s, e 248 con la 17), `events-seen` da 8 a 12 con Android 15 (494-712 s, quasi tutti di `events-themes`) e 7 e
-  mezzo con la 17 (445 s). Col widget degli impegni (corse del 27 dicembre su `feature/agenda-widget`): `agenda` 4 (225-239
+  Android 15 su una macchina lenta (724 s) e 7 e mezzo con la 17. Con gli impegni (corse del 27 e 28 dicembre su
+  `feature/agenda`): `events` da 4 e mezzo a 7 minuti con Android 15 (282-427 s) e 4 e mezzo con la 17 (263-273 s), `events-more` 4
+  (242-257 s, e 248-251 con la 17), `events-seen` da 8 a 12 con Android 15 (494-712 s, quasi tutti di `events-themes`) e 7 e
+  mezzo con la 17 (445 s); con la pagina in ebraico, dal 28 dicembre, 9 con Android 15 (554 s) e 10 con la 17 (600 s). Col widget degli impegni (corse del 27 dicembre su `feature/agenda-widget`): `agenda` 4 (225-239
   s con Android 15, 255 con la 17), `agenda-more` 7 (397-419 s, e 441 con la 17). Su una macchina lenta un gruppo dura anche un quarto di
   più (una volta `look` 12 minuti e mezzo, dove ne voleva 10). Uno dopo l'altro gli stessi controlli vorrebbero quasi
   quattro ore.
@@ -211,7 +217,9 @@
   (`messages_on`); ognuno ha in fondo il suo controllo del log. `house-seen` ha le foto della casa sotto Chiaro, Scuro e Carta,
   `house-seen-more` quelle sopra una foto scura, anche coi caratteri al 200%. Lanciati da soli su `feature/last-checks`, con
   Android 15 e con la 17: `messages` 508 e 450 s, `messages-more` 429 e 439, `house-seen` 455 e 319, `house-seen-more` 340 e
-  363. `space-pin`, un gruppo suo, 483 s con Android 15 e 508 con la 17; una volta con la 17 1230, su una macchina lenta già
+  363. `space-pin`, un gruppo suo, 483 s con Android 15 e 508 con la 17, e 567 con Android 15 da quando anche
+  `space-pin-letters` spegne e riaccende il telefono (222 s suoi, erano 152; 28 dicembre 2026); una volta con la 17
+  1230, su una macchina lenta già
   al primo avvio di myGlass (42 s invece di 15): `space-pin` ci ha messo 950 s invece di 224, e `space-pin-search` non è
   partito prima dei 20 minuti. Così quelli con le app vere, che partono solo col loro nome e
   arrivavano a 1148 s (`apps-widgets`) e 1068 (`apps-sizes`): ora `apps-widgets` e `apps-sizes` hanno i widget delle prime due
