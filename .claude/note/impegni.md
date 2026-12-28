@@ -59,7 +59,9 @@
   titolo di un giorno, senza una lettera che dica da che parte si legge, in ebraico si leggevano «13:00 – 12:30». Dopo il giorno
   no: vanno come le sue parole, e tenute a parte la virgola del giorno passava dall'altra parte, «,Tomorrow», e la scheda andava
   a capo (`events-themes-right-to-left-card.png`, 28 dicembre 2026). Non quelle lette ad alta voce (`spoken`, anche di un
-  momento), che non passano da `pieces`. La scheda di un impegno nuovo (`Plan.kt`) ha le sue, che non passano di lì.
+  momento), che non passano da `pieces`. La scheda di un impegno nuovo (`Plan.kt`) ha le sue, che non passano di lì. Dove una riga
+  non ha posto il widget li dice coi nomi corti di giorni e mesi, «Fino a mer 30», «6 gen» (`dayShort`, `pieces` con `short`); la
+  ricerca no.
 - I testi sono in `values/` e `values-it/` (`events_*`) come a metà frase, «oggi», «fino alle %1$s»: dove una frase comincia
   la prima lettera diventa maiuscola (`first`). I nomi di giorni e mesi sono nella lingua di quei testi, che lo dice il loro
   file (`events_language`, letto da `eventWords` in `Calendar.kt`): mai mescolati («Domani · Monday 28 December»), qualunque
@@ -192,8 +194,8 @@
   (`stillAfter`), e quello che mostra uguale a prima non lo ridisegna (`Agenda.Known.sameAs`). Quello che ha letto resta in memoria mentre la Home non si vede, e se ne va
   quando sulla Home non c'è più un widget che lo mostra, né uno che «Annulla» può rimettere (`letGo`). Di uno che si ripete
   mostra ogni volta, non solo la prossima (`once` è della ricerca). Dice quando con le stesse `Words`, e per uno di più giorni o
-  che finisce oggi un po' diverso (`inAgenda` in `widget/Agenda.kt`). La linea passa da `line` contro lo sfondo che ha davvero
-  dietro.
+  che finisce oggi un po' diverso (`inAgenda` in `widget/Agenda.kt`); dove non c'è posto più corto (`agendaShort`, `widget.md`).
+  La linea passa da `line` contro lo sfondo che ha davvero dietro.
 
 ## Senza calendari
 
