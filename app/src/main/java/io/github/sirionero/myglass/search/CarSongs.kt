@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass.search
 
+import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
 
 /*
@@ -218,4 +219,17 @@ internal fun allShown(heard: Heard?, own: Boolean): Boolean = when (heard) {
     is Heard.Trouble -> heard.trouble.says != null && (heard.page != null || own)
     Heard.Late -> own
     Heard.Asking, Heard.Refused, null -> false
+}
+
+/**
+ * What [ask] gives, asked again after each of [waits] while it gives nothing, or nothing: myCar fetches the icon of a service the first
+ * time it is asked for it, and has it a few seconds later (CarMark in PlayerBlock).
+ */
+internal suspend fun <T : Any> askedAgain(waits: List<Long>, ask: suspend () -> T?): T? {
+    ask()?.let { return it }
+    for (wait in waits) {
+        delay(wait)
+        ask()?.let { return it }
+    }
+    return null
 }

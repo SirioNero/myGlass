@@ -399,6 +399,9 @@
     sul telefono è la riga di quell'app, col suo nome e la sua icona: accesa com'era, spenta senza il tasto tondo (che
     manderebbe le parole all'app), o un'app qualunque del telefono; senza app è una riga sua col nome del servizio, l'icona della
     porta o l'iniziale, e la chiave `mycar <id>` (`PlayerApp.key`), firmata come myCar, che è quindi l'app delle ultime ricerche.
+    L'icona myCar la va a prendere la prima volta che gliela si chiede, e ce l'ha qualche secondo dopo: finché la riga c'è la si
+    richiede dopo 3 e altri 10 secondi (`askedAgain` con `ICON_AGAIN` di `PlayerBlock.kt`), o la prima ricerca dopo il sì avrebbe
+    solo lettere.
     In ogni gruppo vengono prima quelli che portano qui quello che trovano, poi gli altri, ognuno per nome: conta quello che sanno
     fare (`answers` del servizio, se no `browses` dell'app), non se hanno appena detto di no, così in una ricerca aperta niente si
     sposta. Per nome soltanto, dei video si vedeva RaiPlay, che si apre sui risultati, e YouTube stava dietro «Mostra altri».

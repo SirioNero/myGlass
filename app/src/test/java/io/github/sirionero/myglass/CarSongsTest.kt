@@ -25,6 +25,7 @@ import io.github.sirionero.myglass.search.Reply
 import io.github.sirionero.myglass.search.Signed
 import io.github.sirionero.myglass.search.Track
 import io.github.sirionero.myglass.search.allShown
+import io.github.sirionero.myglass.search.askedAgain
 import io.github.sirionero.myglass.search.carAnswer
 import io.github.sirionero.myglass.search.carAnswers
 import io.github.sirionero.myglass.search.carArt
@@ -48,6 +49,7 @@ import io.github.sirionero.myglass.search.says
 import io.github.sirionero.myglass.search.services
 import io.github.sirionero.myglass.search.underRow
 import io.github.sirionero.myglass.search.with
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
@@ -329,5 +331,21 @@ class CarSongsTest {
         // myCar is never the app of one of its services; no service, no change.
         assertEquals(car, carRows(emptyList(), emptyList(), listOf(first.copy(app = car.app)), car) { "myCar" }.single().signed)
         assertEquals(listOf(vlc), carRows(listOf(vlc), listOf(vlc), emptyList(), car) { null })
+    }
+
+    @Test
+    fun `an icon that myCar has not yet is asked for again after each wait, and no more once it has come`() = runBlocking {
+        var asked = 0
+        // It comes the third time: asked three times, and no more.
+        assertEquals("icon", askedAgain(listOf(1L, 1L, 1L)) { asked++; if (asked == 3) "icon" else null })
+        assertEquals(3, asked)
+        // It never comes: once and after each wait, then nothing.
+        asked = 0
+        assertNull(askedAgain<String>(listOf(1L, 1L)) { asked++; null })
+        assertEquals(3, asked)
+        // There at once: asked once.
+        asked = 0
+        assertEquals("icon", askedAgain(listOf(1L, 1L)) { asked++; "icon" })
+        assertEquals(1, asked)
     }
 }
