@@ -95,6 +95,8 @@ minuti e mezzo per compilare tutta l'app e fare quattro classi di test.
   ricerca di myGlass: per altro, chiedere. Di musica usa Spotify, che gli interessa di più, e Xonos (28 dicembre).
 - Le icone delle app da scaricare dentro l'APK, ognuna con la sua licenza (26 dicembre).
 - Vuole risposte brevi, in italiano semplice: non è tecnico e usa il telefono.
+- **La pagina «Ricerca» della 1.0.0** (28 dicembre, 19:35 UTC, visto il foglio di oggi accanto al disegno nuovo: «Va bene così»): «Cosa trova» in sette righe che si
+  aprono e dicono cosa trova e cosa no, e la voce in cima. Il disegno è `.claude/compiti/design-search-page.md` su `feature/search-page`.
 
 ## Le altre sue app
 
