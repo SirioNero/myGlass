@@ -1,0 +1,32 @@
+kind docker, server slow6; Android 17 (API 37)
+myGlass: versionCode=800, versionName=0.8.0, signed with e477a4794b984927…
+freezer: freezer_cutoff_adj=900
+Xonos versionName=0.1.59 installed from xonos-branch.apk, signed with d66beb21913eed7d…
+Xonos: connected to the server from its screen in 8 s
+Xonos turned on in the page Ricerca: chosen ['it.xonos.ma'], allowed ['it.xonos.ma']
+--- never-opened
+Xonos stopped: no process
+never-opened, touch 1 for “corallo”: songs, seen 5.3 s after the touch (“Chiedo a Xonos…” seen at 3.1 s); Xonos before: no process; under “In Xonos”: ['Corallo lento', 'Banda del Faro · Isole di vetro', 'Corallo rosso', 'Coro Marea · Corallo']
+never-opened: touch on “Corallo lento”: plays 2.7 s after the touch; first state ('NONE', 0.20569997000001194); in front io.github.sirionero.myglass
+--- just-opened
+Xonos opened and left a moment ago: process 3937, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 50
+just-opened, touch 1 for “lanterna”: songs, seen 4.7 s after the touch; Xonos before: process 3937, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 50; under “In Xonos”: ['Lanterna blu', 'Banda del Faro · Isole di vetro']
+just-opened: touch on “Lanterna blu”: plays 1.0 s after the touch; first state ('BUFFERING', 0.2196230550000564); in front io.github.sirionero.myglass
+--- left-ten-minutes
+  not frozen by Android: frozen from here (Freezing process it.xonos.ma (3937) sticky=false): process 3937, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 50
+left-ten-minutes, touch 1 for “faro”: songs, seen 5.0 s after the touch (“Chiedo a Xonos…” seen at 2.9 s); Xonos before: process 3937, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 200; under “In Xonos”: ['Faro di sale', 'Banda del Faro · Isole di vetro', 'Corallo lento', 'Banda del Faro · Isole di vetro', 'Lanterna blu', 'Banda del Faro · Isole di vetro', "Sabbia d'ottone", 'Banda del Faro · Isole di vetro']
+left-ten-minutes: touch on “Faro di sale”: plays 1.5 s after the touch; first state ('PAUSED', 0.21708723999995527); in front io.github.sirionero.myglass
+--- unreachable
+the server is paused: it is there, and does not answer
+unreachable, touch 1 for “maree”: late, seen 6.8 s after the touch (“Chiedo a Xonos…” seen at 4.6 s); Xonos before: process 3937, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 200; under “In Xonos”: ['Xonos non ha risposto in tempo']
+unreachable, touch 2 for “maree”: late, seen 4.5 s after the touch (“Chiedo a Xonos…” seen at 2.5 s); Xonos before: process 3937, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 200; under “In Xonos”: ['Xonos non ha risposto in tempo']
+unreachable, touch 3 for “maree”: late, seen 4.6 s after the touch (“Chiedo a Xonos…” seen at 2.5 s); Xonos before: process 3937, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 200; under “In Xonos”: ['Xonos non ha risposto in tempo']
+--- back
+the server answers again
+back, touch 1 for “sabbia”: songs, seen 4.1 s after the touch; Xonos before: process 3937, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 200; under “In Xonos”: ["Sabbia d'ottone", 'Banda del Faro · Isole di vetro']
+back: touch on “Sabbia d'ottone”: plays 1.0 s after the touch; first state ('BUFFERING', 0.18982693599991762); in front io.github.sirionero.myglass
+--- server-starting
+the server is stopped: process 3937, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 200
+server-starting, touch 1 for “vento”: late, seen 4.8 s after the touch; Xonos before: process 3937, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 200; under “In Xonos”: ['Xonos non ha risposto in tempo']
+server-starting, touch 2 for “vento”: songs, seen 4.7 s after the touch; Xonos before: process 3937, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 200; under “In Xonos”: ['Vento di zinco', 'Coro Marea · Corallo']
+server-starting: touch on “Vento di zinco”: plays 1.0 s after the touch; first state ('BUFFERING', 0.25378211499992176); in front io.github.sirionero.myglass

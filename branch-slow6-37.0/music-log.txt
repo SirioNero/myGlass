@@ -1,0 +1,501 @@
+12-28 08:05:20.935   637   667 D ActivityManager: freezer override set to false
+12-28 08:05:39.665   637   735 D ActivityManager: freezing 1216 com.android.sdksetup
+12-28 08:05:39.671   637   735 I am_freeze: [1216,com.android.sdksetup]
+12-28 08:05:41.044   637   667 W system_server: Long monitor contention with owner android.fg (657) at void com.android.server.am.ActivityManagerService.scheduleApplicationInfoChanged(java.util.List, int)(ActivityManagerService.java:19786) waiters=0 in void com.android.server.am.ActivityManagerService.unfreezeTemporarily(com.android.server.am.ProcessRecord, int) for 343ms
+12-28 08:05:41.044   637   667 I dvm_lock_sample: [system_server,1,ActivityManager,343,ActivityManagerService.java,20790,void com.android.server.am.ActivityManagerService.unfreezeTemporarily(com.android.server.am.ProcessRecord, int),-,19786,void com.android.server.am.ActivityManagerService.scheduleApplicationInfoChanged(java.util.List, int),68]
+12-28 08:05:43.765   637   735 D ActivityManager: freezing 1551 com.android.carrierconfig
+12-28 08:05:43.776   637   735 I am_freeze: [1551,com.android.carrierconfig]
+12-28 08:05:44.502   637   694 E ActivityManager: Unable to freeze binder for 2459: -11
+12-28 08:05:44.963   637   735 D ActivityManager: freezing 1432 com.android.cellbroadcastreceiver
+12-28 08:05:44.963   637   735 I am_freeze: [1432,com.android.cellbroadcastreceiver]
+12-28 08:05:47.903   637   735 D ActivityManager: freezing 1713 com.android.printspooler
+12-28 08:05:47.903   637   735 I am_freeze: [1713,com.android.printspooler]
+12-28 08:05:48.114   637   735 D ActivityManager: freezing 1939 com.android.photopicker
+12-28 08:05:48.115   637   735 I am_freeze: [1939,com.android.photopicker]
+12-28 08:05:48.720   637   735 D ActivityManager: freezing 2040 com.android.carrierdefaultapp
+12-28 08:05:48.721   637   735 I am_freeze: [2040,com.android.carrierdefaultapp]
+12-28 08:05:52.527   637   735 D ActivityManager: freezing 1987 com.android.quicksearchbox
+12-28 08:05:52.528   637   735 I am_freeze: [1987,com.android.quicksearchbox]
+12-28 08:05:54.370   637   735 D ActivityManager: freezing 2015 com.android.externalstorage
+12-28 08:05:54.371   637   735 I am_freeze: [2015,com.android.externalstorage]
+12-28 08:05:56.945   637   735 I am_unfreeze: [1987,com.android.quicksearchbox,3]
+12-28 08:05:58.353  1516  1535 D AlphabeticIndexCompat: computeSectionName: cs: myGlass sectionName: M
+12-28 08:05:58.409  1516  1535 D AlphabeticIndexCompat: computeSectionName: cs: myGlass sectionName: M
+12-28 08:06:06.823   637   735 D ActivityManager: freezing 1756 com.android.documentsui
+12-28 08:06:06.823   637   735 I am_freeze: [1756,com.android.documentsui]
+12-28 08:06:06.955   637   735 D ActivityManager: freezing 1987 com.android.quicksearchbox
+12-28 08:06:06.956   637   735 I am_freeze: [1987,com.android.quicksearchbox]
+12-28 08:06:07.800   637   668 I am_proc_start: [0,2794,10156,io.github.sirionero.myglass,top-activity,{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}]
+12-28 08:06:07.800   637   668 I ActivityManager: Start proc 2794:io.github.sirionero.myglass/u0a156 for top-activity {io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}
+12-28 08:06:08.555   637  1163 W ActivityManager: Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10156, TargetPkg: io.github.sirionero.myglass
+12-28 08:06:08.556   637   667 W ActivityManager: Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10156, TargetPkg: io.github.sirionero.myglass
+12-28 08:06:13.116   637   735 D ActivityManager: freezing 1401 com.android.cellbroadcastreceiver.module
+12-28 08:06:13.117   637   735 I am_freeze: [1401,com.android.cellbroadcastreceiver.module]
+12-28 08:06:13.144   637   735 D ActivityManager: freezing 2061 com.android.imsserviceentitlement
+12-28 08:06:13.144   637   735 I am_freeze: [2061,com.android.imsserviceentitlement]
+12-28 08:06:13.161   637   735 D ActivityManager: freezing 2247 com.android.statementservice
+12-28 08:06:13.161   637   735 I am_freeze: [2247,com.android.statementservice]
+12-28 08:06:13.350   637   735 D ActivityManager: freezing 1860 com.android.managedprovisioning
+12-28 08:06:13.350   637   735 I am_freeze: [1860,com.android.managedprovisioning]
+12-28 08:06:13.494   637   735 D ActivityManager: freezing 2296 com.android.traceur
+12-28 08:06:13.494   637   735 I am_freeze: [2296,com.android.traceur]
+12-28 08:06:13.633   637   735 D ActivityManager: freezing 2001 com.android.providers.calendar
+12-28 08:06:13.633   637   735 I am_freeze: [2001,com.android.providers.calendar]
+12-28 08:06:13.852   637   735 D ActivityManager: freezing 2346 com.android.calendar
+12-28 08:06:13.852   637   735 I am_freeze: [2346,com.android.calendar]
+12-28 08:06:14.006   637   735 D ActivityManager: freezing 2368 .adservices
+12-28 08:06:14.011   637   735 I am_freeze: [2368,.adservices]
+12-28 08:06:14.094   637   735 D ActivityManager: freezing 2383 com.android.camera2
+12-28 08:06:14.095   637   735 I am_freeze: [2383,com.android.camera2]
+12-28 08:06:14.204   637   735 D ActivityManager: freezing 2408 com.android.devicediagnostics
+12-28 08:06:14.205   637   735 I am_freeze: [2408,com.android.devicediagnostics]
+12-28 08:06:14.303   637   735 D ActivityManager: freezing 2435 com.android.dynsystem:dynsystem
+12-28 08:06:14.304   637   735 I am_freeze: [2435,com.android.dynsystem:dynsystem]
+12-28 08:06:14.304   637   735 D ActivityManager: freezing 2422 com.android.dynsystem
+12-28 08:06:14.304   637   735 I am_freeze: [2422,com.android.dynsystem]
+12-28 08:06:14.304   637   735 D ActivityManager: freezing 2074 com.android.localtransport
+12-28 08:06:14.304   637   735 I am_freeze: [2074,com.android.localtransport]
+12-28 08:06:14.304   637   735 D ActivityManager: freezing 1907 com.android.keychain
+12-28 08:06:14.304   637   735 I am_freeze: [1907,com.android.keychain]
+12-28 08:06:14.521   637   735 D ActivityManager: freezing 2434 com.android.federatedcompute.services
+12-28 08:06:14.521   637   735 I am_freeze: [2434,com.android.federatedcompute.services]
+12-28 08:06:14.662   637   735 D ActivityManager: freezing 2471 com.android.messaging
+12-28 08:06:14.662   637   735 I am_freeze: [2471,com.android.messaging]
+12-28 08:06:14.845   637   735 D ActivityManager: freezing 2501 com.android.ondevicepersonalization.services
+12-28 08:06:14.845   637   735 I am_freeze: [2501,com.android.ondevicepersonalization.services]
+12-28 08:06:14.888   637   735 D ActivityManager: freezing 2514 com.android.packageinstaller
+12-28 08:06:14.888   637   735 I am_freeze: [2514,com.android.packageinstaller]
+12-28 08:06:14.929   637   735 D ActivityManager: freezing 2526 com.android.rkpdapp
+12-28 08:06:14.930   637   735 I am_freeze: [2526,com.android.rkpdapp]
+12-28 08:06:14.966   637   735 D ActivityManager: freezing 2541 com.android.shell
+12-28 08:06:14.967   637   735 I am_freeze: [2541,com.android.shell]
+12-28 08:06:17.266   637   735 D ActivityManager: freezing 1351 com.android.settings
+12-28 08:06:17.267   637   735 I am_freeze: [1351,com.android.settings]
+12-28 08:06:18.403   637   735 D ActivityManager: freezing 1065 com.android.permissioncontroller
+12-28 08:06:18.404   637   735 I am_freeze: [1065,com.android.permissioncontroller]
+12-28 08:06:18.659   637   735 D ActivityManager: freezing 2231 com.android.contacts
+12-28 08:06:18.659   637   735 I am_freeze: [2231,com.android.contacts]
+12-28 08:06:19.662   637   735 D ActivityManager: freezing 1585 android.process.acore
+12-28 08:06:19.662   637   735 I am_freeze: [1585,android.process.acore]
+12-28 08:06:20.714   637  1163 W ActivityManager: Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10156, TargetPkg: io.github.sirionero.myglass
+12-28 08:06:20.716   637   667 W ActivityManager: Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10156, TargetPkg: io.github.sirionero.myglass
+12-28 08:06:24.310   637   735 I am_unfreeze: [1065,com.android.permissioncontroller,3]
+12-28 08:06:24.320   637   735 I am_unfreeze: [2514,com.android.packageinstaller,3]
+12-28 08:06:24.370  1516  1535 D AlphabeticIndexCompat: computeSectionName: cs: Xonos sectionName: X
+12-28 08:06:24.372  1516  1516 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: X with appInfoTitle: Xonos
+12-28 08:06:24.372  1516  1516 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: X with appInfoTitle: Xonos
+12-28 08:06:24.563  1516  1535 D AlphabeticIndexCompat: computeSectionName: cs: Xonos sectionName: X
+12-28 08:06:24.571  1516  1516 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: X with appInfoTitle: Xonos
+12-28 08:06:24.572  1516  1516 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: X with appInfoTitle: Xonos
+12-28 08:06:24.583  2257  2257 I adbd    : adbd service requested 'shell,v2,raw:log -t trymusic "Xonos opened for the first time"'
+12-28 08:06:24.603  2955  2955 I trymusic: Xonos opened for the first time
+12-28 08:06:24.747   637   668 I am_proc_start: [0,2961,10157,it.xonos.ma,next-top-activity,{it.xonos.ma/it.xonos.ma.phone.MainActivity}]
+12-28 08:06:24.748   637   668 I ActivityManager: Start proc 2961:it.xonos.ma/u0a157 for next-top-activity {it.xonos.ma/it.xonos.ma.phone.MainActivity}
+12-28 08:06:25.230   637   708 I MediaSessionStack: addSession to bottom of stack | record: it.xonos.ma/androidx.media3.session.id./2 (userId=0)
+12-28 08:06:25.248   637  2323 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./2 (userId=0) playbackState=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=77991, actions=3145397, custom actions=[], active item id=0, error=Set up Xonos on the phone}
+12-28 08:06:25.248   637   708 D MediaSessionService: onSessionActiveStateChanged: record=it.xonos.ma/androidx.media3.session.id./2 (userId=0) active=true
+12-28 08:06:25.248   637  2323 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./2 (userId=0) playbackState=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=77992, actions=3145397, custom actions=[], active item id=0, error=Set up Xonos on the phone}
+12-28 08:06:25.249   637  1003 D MediaSessionService: setFgsIfSessionIsLinkedToNotification: record=it.xonos.ma/androidx.media3.session.id./2 (userId=0)
+12-28 08:06:25.884   637  2147 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./2 (userId=0) playbackState=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=78627, actions=3145397, custom actions=[], active item id=0, error=Set up Xonos on the phone}
+12-28 08:06:34.059   637   735 D ActivityManager: freezing 1894 android.process.media
+12-28 08:06:34.060   637   735 I am_freeze: [1894,android.process.media]
+12-28 08:06:34.320   637   735 D ActivityManager: freezing 2514 com.android.packageinstaller
+12-28 08:06:34.321   637   735 I am_freeze: [2514,com.android.packageinstaller]
+12-28 08:06:46.245   637   735 D ActivityManager: freezing 1065 com.android.permissioncontroller
+12-28 08:06:46.246   637   735 I am_freeze: [1065,com.android.permissioncontroller]
+12-28 08:06:48.858   637   735 I am_unfreeze: [1585,android.process.acore,7]
+12-28 08:07:11.237   637  1163 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./2 (userId=0) playbackState=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=123980, actions=3145397, custom actions=[], active item id=0, error=Set up Xonos on the phone}
+12-28 08:07:11.249  2961  2981 I Xonos   : Collegato a Music Assistant 2.10.8 (di casa)
+12-28 08:07:11.475  2961  3400 I Xonos   : Sendspin: server pronto, ruoli ["player@v1"]
+12-28 08:07:11.475  2961  3400 D Xonos   : Gruppo: stopped
+12-28 08:07:11.503  2961  2980 I Xonos   : Lettore pronto in Music Assistant
+12-28 08:07:24.130   637  1269 W ActivityManager: Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10156, TargetPkg: io.github.sirionero.myglass
+12-28 08:07:24.130   637   667 W ActivityManager: Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10156, TargetPkg: io.github.sirionero.myglass
+12-28 08:07:24.403   637  1266 I MediaSessionStack: removeSession | record: it.xonos.ma/androidx.media3.session.id./2 (userId=0)
+12-28 08:07:24.409   637  1266 D MediaSessionService: destroySessionLocked: record=it.xonos.ma/androidx.media3.session.id./2 (userId=0)
+12-28 08:07:24.417   637  1003 D MediaSessionService: setFgsIfNoSessionIsLinkedToNotification: record=it.xonos.ma/androidx.media3.session.id./2 (userId=0)
+12-28 08:07:24.945   637   735 D ActivityManager: freezing 1585 android.process.acore
+12-28 08:07:24.946   637   735 I am_freeze: [1585,android.process.acore]
+12-28 08:07:53.917   637   735 I am_unfreeze: [1585,android.process.acore,7]
+12-28 08:08:08.769   637  1266 I ActivityManager: Force stopping it.xonos.ma appid=10157 user=0: from pid 3802
+12-28 08:08:08.770   637  1266 I ActivityManager: Killing 2961:it.xonos.ma/u0a157 (adj 700): stop it.xonos.ma due to from pid 3802
+12-28 08:08:08.771   637  1266 I am_kill : [0,2961,it.xonos.ma,700,stop it.xonos.ma due to from pid 3802,176228]
+12-28 08:08:08.790   637   707 V ActivityManager: Got obituary of 2961:it.xonos.ma
+12-28 08:08:26.680  2257  2257 I adbd    : adbd service requested 'shell,v2,raw:log -t trymusic "never-opened 1: touch on Xonos for a word"'
+12-28 08:08:26.694  3928  3928 I trymusic: never-opened 1: touch on Xonos for a word
+12-28 08:08:26.784  2794  3934 D MediaBrowserCompat: Connecting to a MediaBrowserService.
+12-28 08:08:26.818   637   668 I am_proc_start: [0,3937,10157,it.xonos.ma,bound-service,{it.xonos.ma/it.xonos.ma.playback.PlaybackService}]
+12-28 08:08:26.818   637   668 I ActivityManager: Start proc 3937:it.xonos.ma/u0a157 for bound-service {it.xonos.ma/it.xonos.ma.playback.PlaybackService}
+12-28 08:08:27.235   637  1269 I MediaSessionStack: addSession to bottom of stack | record: it.xonos.ma/androidx.media3.session.id./3 (userId=0)
+12-28 08:08:27.247   637  1269 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=199991, actions=3145397, custom actions=[], active item id=0, error=null}
+12-28 08:08:27.247   637  1003 D MediaSessionService: setFgsIfSessionIsLinkedToNotification: record=it.xonos.ma/androidx.media3.session.id./3 (userId=0)
+12-28 08:08:27.248   637  1269 D MediaSessionService: onSessionActiveStateChanged: record=it.xonos.ma/androidx.media3.session.id./3 (userId=0) active=true
+12-28 08:08:27.249   637  1269 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=199992, actions=3145397, custom actions=[], active item id=0, error=null}
+12-28 08:08:27.365   637  1269 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=200108, actions=3145397, custom actions=[], active item id=0, error=null}
+12-28 08:08:27.507  3937  3937 I Xonos   : myGlass collegata: non conta come auto
+12-28 08:08:27.829  3937  3968 I Xonos   : Collegato a Music Assistant 2.10.8 (di casa)
+12-28 08:08:28.475  3937  3979 I Xonos   : Sendspin: server pronto, ruoli ["player@v1"]
+12-28 08:08:28.476  3937  3979 D Xonos   : Gruppo: stopped
+12-28 08:08:28.512  3937  3967 I Xonos   : Lettore pronto in Music Assistant
+12-28 08:08:29.528  3937  3937 I Xonos   : myGlass: 2 brani in 2007 ms (la libreria, il resto alla prossima)
+12-28 08:08:29.534   637   707 I MediaSessionStack: removeSession | record: it.xonos.ma/androidx.media3.session.id./3 (userId=0)
+12-28 08:08:29.534   637   707 D MediaSessionService: destroySessionLocked: record=it.xonos.ma/androidx.media3.session.id./3 (userId=0)
+12-28 08:08:29.535   637  1003 D MediaSessionService: setFgsIfNoSessionIsLinkedToNotification: record=it.xonos.ma/androidx.media3.session.id./3 (userId=0)
+12-28 08:08:29.977   637   735 D ActivityManager: freezing 1585 android.process.acore
+12-28 08:08:29.977   637   735 I am_freeze: [1585,android.process.acore]
+12-28 08:08:37.547  2257  2257 I adbd    : adbd service requested 'shell,v2,raw:log -t trymusic "never-opened: touch on a song"'
+12-28 08:08:37.562  4048  4048 I trymusic: never-opened: touch on a song
+12-28 08:08:37.662  2794  4054 D MediaBrowserCompat: Connecting to a MediaBrowserService.
+12-28 08:08:37.698   637  3805 I MediaSessionStack: addSession to bottom of stack | record: it.xonos.ma/androidx.media3.session.id./4 (userId=0)
+12-28 08:08:37.698   637  3805 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=210442, actions=3145397, custom actions=[], active item id=0, error=null}
+12-28 08:08:37.698   637  1003 D MediaSessionService: setFgsIfSessionIsLinkedToNotification: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0)
+12-28 08:08:37.702   637  3805 D MediaSessionService: onSessionActiveStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) active=true
+12-28 08:08:37.707   637  3805 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=210447, actions=3145397, custom actions=[], active item id=0, error=null}
+12-28 08:08:37.726   637  3805 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=210469, actions=3145397, custom actions=[], active item id=0, error=null}
+12-28 08:08:37.975  3937  3937 I Xonos   : myGlass collegata: non conta come auto
+12-28 08:08:37.976   637  1146 I MediaSessionService: tempAllowlistTargetPkgIfPossible callingPackage:io.github.sirionero.myglass targetPackage:it.xonos.ma reason:MediaSessionRecord:playFromMediaId [WIU] [FGS]
+12-28 08:08:37.978  3937  3937 I Xonos   : myGlass collegata: non conta come auto
+12-28 08:08:38.030   637  1146 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=210774, actions=3145397, custom actions=[], active item id=0, error=null}
+12-28 08:08:38.030   637  1146 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=0, buffered position=0, speed=0.0, updated=210774, actions=3145397, custom actions=[], active item id=0, error=null}
+12-28 08:08:38.033   637  1146 I MediaSessionStack: onPlaybackStateChanged - Pushing session to top | record: it.xonos.ma/androidx.media3.session.id./4 (userId=0)
+12-28 08:08:38.033   637  1146 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=210775, actions=3145395, custom actions=[], active item id=0, error=null}
+12-28 08:08:38.045   637  2163 I ActivityManager: Background started FGS: Allowed [callingPackage: it.xonos.ma; callingUid: 10157; uidState: BTOP; uidBFSL: [BFSL]; BFGS denied: false; intent: Intent { xflg=0x4 cmp=it.xonos.ma/.playback.PlaybackService (has extras) }; code:TEMP_ALLOWED_WHILE_IN_USE; tempAllowListReason:<MediaSessionRecord:playFromMediaId,reasonCode:MEDIA_SESSION_CALLBACK,duration:10000,callingUid:1000>; allowWiu:70; targetSdkVersion:34; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null; isBindService:false]
+12-28 08:08:38.402  3937  3967 I Xonos   : Collegato a Music Assistant 2.10.8 (di casa)
+12-28 08:08:38.677  3937  3937 I MediaBrowserService: No root for client com.android.systemui from service android.service.media.MediaBrowserService$ServiceState
+12-28 08:08:38.681  1064  1270 E MediaBrowser: onConnectFailed for ComponentInfo{it.xonos.ma/it.xonos.ma.playback.PlaybackService}
+12-28 08:08:38.681  1064  1270 D ResumeMediaBrowser: Connection failed for ComponentInfo{it.xonos.ma/it.xonos.ma.playback.PlaybackService}
+12-28 08:08:38.945  3937  3971 I Xonos   : Sendspin: server pronto, ruoli ["player@v1"]
+12-28 08:08:38.945  3937  3971 D Xonos   : Gruppo: stopped
+12-28 08:08:39.015  3937  3968 I Xonos   : Lettore pronto in Music Assistant
+12-28 08:08:39.290  3937  3971 D Xonos   : Gruppo: playing
+12-28 08:08:39.302   637  2163 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=212044, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:08:39.304   637  2163 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=212047, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:08:39.308  3937  3951 I Xonos   : Ripresa: copia salvata
+12-28 08:08:39.394  3937  3971 I Xonos   : Sendspin: stream/start (opus)
+12-28 08:08:39.397  3937  3971 I Xonos   : Sendspin: primo audio dopo stream/start, con 263 ms di anticipo
+12-28 08:08:39.546  3937  4090 I Xonos   : Stream opus 48000 Hz, 2 canali
+12-28 08:08:39.657   637   637 D MediaSessionService: Media button session is changed to it.xonos.ma/androidx.media3.session.id./4 (userId=0)
+12-28 08:08:39.667  3937  4090 I Xonos   : Uscita audio aperta in 77 ms (altoparlante)
+12-28 08:08:39.705  3937  4090 I Xonos   : Uscita audio: primo tempo vero dopo 55 ms (altoparlante), ritardo dopo il buffer 36 ms
+12-28 08:08:39.705  3937  4090 I Xonos   : Avvio a 115 ms dal momento giusto, si sente fra 71 ms
+12-28 08:08:39.705  3937  4090 I Xonos   : Inizio 115 ms dopo il momento giusto: non si salta, si recupera piano
+12-28 08:08:39.711   637  1163 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=0, buffered position=0, speed=1.0, updated=212455, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:08:39.711   637  1163 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=0, buffered position=0, speed=1.0, updated=212455, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:08:39.734   637   955 D WifiLockManager: addLock: WifiLock{Xonos:audio type=4 uid=1000 workSource=WorkSource{10157 it.xonos.ma}}
+12-28 08:08:42.715   637  1163 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=2903, buffered position=2903, speed=1.0, updated=215459, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:08:44.543   637  1269 D MediaSessionService: Sending KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_MEDIA_STOP, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=217286000000, downTime=217286000000, deviceId=-1, source=0x101, displayId=-1 } to it.xonos.ma/androidx.media3.session.id./4 (userId=0)
+12-28 08:08:44.544   637  1269 I MediaSessionService: tempAllowlistTargetPkgIfPossible callingPackage:com.android.shell targetPackage:it.xonos.ma reason:action=ACTION_DOWN;code=KEYCODE_MEDIA_STOP [WIU] [FGS]
+12-28 08:08:44.546   637  1269 D MediaSessionService: Sending KeyEvent { action=ACTION_UP, keyCode=KEYCODE_MEDIA_STOP, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=217286000000, downTime=217286000000, deviceId=-1, source=0x101, displayId=-1 } to it.xonos.ma/androidx.media3.session.id./4 (userId=0)
+12-28 08:08:44.546   637  1269 I MediaSessionService: tempAllowlistTargetPkgIfPossible callingPackage:com.android.shell targetPackage:it.xonos.ma reason:action=ACTION_UP;code=KEYCODE_MEDIA_STOP [WIU] [FGS]
+12-28 08:08:44.550   637  3805 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=NONE(0), position=4746, buffered position=4746, speed=0.0, updated=217294, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:08:44.552   637  3805 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=NONE(0), position=4748, buffered position=4748, speed=0.0, updated=217296, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:08:44.561  3937  3971 D Xonos   : Gruppo: stopped
+12-28 08:08:44.562  3937  3971 I Xonos   : Sendspin: stream/end
+12-28 08:08:44.565   637   708 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=4342, buffered position=4342, speed=0.0, updated=217308, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:08:44.566   637   708 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=4342, buffered position=4342, speed=0.0, updated=217309, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:08:44.599   637   955 D WifiLockManager: releaseLock: WifiLock{Xonos:audio type=4 uid=1000 workSource=WorkSource{10157 it.xonos.ma}}
+12-28 08:08:49.570   637  1147 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=0, buffered position=0, speed=0.0, updated=222313, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:08:58.948   637   735 I am_unfreeze: [1585,android.process.acore,7]
+12-28 08:09:03.914   637  1146 W ActivityManager: Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10156, TargetPkg: io.github.sirionero.myglass
+12-28 08:09:03.914   637   667 W ActivityManager: Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10156, TargetPkg: io.github.sirionero.myglass
+12-28 08:09:08.446  3937  3967 I Xonos   : Per te: artisti 2, con generi 0, con MBID 0
+12-28 08:09:24.489  2257  2257 I adbd    : adbd service requested 'shell,v2,raw:log -t trymusic "just-opened 1: touch on Xonos for a word"'
+12-28 08:09:24.501  4366  4366 I trymusic: just-opened 1: touch on Xonos for a word
+12-28 08:09:24.607  2794  4372 D MediaBrowserCompat: Connecting to a MediaBrowserService.
+12-28 08:09:24.615  3937  3937 I Xonos   : myGlass collegata: non conta come auto
+12-28 08:09:26.619  3937  3937 I Xonos   : myGlass: 1 brani in 2001 ms (la libreria, il resto alla prossima)
+12-28 08:09:34.757  2257  2257 I adbd    : adbd service requested 'shell,v2,raw:log -t trymusic "just-opened: touch on a song"'
+12-28 08:09:34.770  4451  4451 I trymusic: just-opened: touch on a song
+12-28 08:09:34.875  2794  4457 D MediaBrowserCompat: Connecting to a MediaBrowserService.
+12-28 08:09:34.878  3937  3937 I Xonos   : myGlass collegata: non conta come auto
+12-28 08:09:34.891   637   707 I MediaSessionService: tempAllowlistTargetPkgIfPossible callingPackage:io.github.sirionero.myglass targetPackage:it.xonos.ma reason:MediaSessionRecord:playFromMediaId [WIU] [FGS]
+12-28 08:09:34.909   637  1146 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=0, buffered position=0, speed=0.0, updated=267653, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:09:34.910   637   707 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=0, buffered position=0, speed=0.0, updated=267654, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:09:34.910   637   707 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=0, buffered position=0, speed=0.0, updated=267654, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:09:34.914   637   707 I MediaSessionStack: onPlaybackStateChanged - Pushing session to top | record: it.xonos.ma/androidx.media3.session.id./4 (userId=0)
+12-28 08:09:34.914   637   707 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=267658, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:09:35.021  3937  3971 D Xonos   : Gruppo: playing
+12-28 08:09:35.034   637   735 D ActivityManager: freezing 1585 android.process.acore
+12-28 08:09:35.035   637   735 I am_freeze: [1585,android.process.acore]
+12-28 08:09:35.096   637  1266 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=267836, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:09:35.148  3937  3951 I Xonos   : Per te: diario, ascolti scritti da quando Xonos è partito 1 (finiti 0, saltati 0)
+12-28 08:09:35.158  3937  3971 I Xonos   : Sendspin: stream/start (opus)
+12-28 08:09:35.158  3937  3971 I Xonos   : Sendspin: primo audio dopo stream/start, con 258 ms di anticipo
+12-28 08:09:35.272  3937  4090 I Xonos   : Stream opus 48000 Hz, 2 canali
+12-28 08:09:35.368  3937  4090 I Xonos   : Uscita audio aperta in 46 ms (altoparlante)
+12-28 08:09:35.368  3937  4090 I Xonos   : Avvio a -11 ms dal momento giusto, si sente fra 48 ms (stima col ritardo dell'uscita misurato prima, 36 ms)
+12-28 08:09:35.402   637  1163 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=9, buffered position=9, speed=1.0, updated=268131, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:09:35.432  3937  4090 I Xonos   : Uscita audio: primo tempo vero dopo 49 ms (altoparlante), ritardo dopo il buffer 40 ms, la musica si sente 11 ms prima della stima
+12-28 08:09:35.452   637   708 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=32, buffered position=32, speed=1.0, updated=268154, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:09:35.504   637   955 D WifiLockManager: addLock: WifiLock{Xonos:audio type=4 uid=1000 workSource=WorkSource{10157 it.xonos.ma}}
+12-28 08:09:38.500   637   708 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=3121, buffered position=3121, speed=1.0, updated=271244, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:09:41.504   637  1269 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=6125, buffered position=6125, speed=1.0, updated=274247, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:09:42.572   637  1163 D MediaSessionService: Sending KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_MEDIA_STOP, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=275316000000, downTime=275316000000, deviceId=-1, source=0x101, displayId=-1 } to it.xonos.ma/androidx.media3.session.id./4 (userId=0)
+12-28 08:09:42.572   637  1163 I MediaSessionService: tempAllowlistTargetPkgIfPossible callingPackage:com.android.shell targetPackage:it.xonos.ma reason:action=ACTION_DOWN;code=KEYCODE_MEDIA_STOP [WIU] [FGS]
+12-28 08:09:42.573   637  1163 D MediaSessionService: Sending KeyEvent { action=ACTION_UP, keyCode=KEYCODE_MEDIA_STOP, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=275316000000, downTime=275316000000, deviceId=-1, source=0x101, displayId=-1 } to it.xonos.ma/androidx.media3.session.id./4 (userId=0)
+12-28 08:09:42.573   637  1163 I MediaSessionService: tempAllowlistTargetPkgIfPossible callingPackage:com.android.shell targetPackage:it.xonos.ma reason:action=ACTION_UP;code=KEYCODE_MEDIA_STOP [WIU] [FGS]
+12-28 08:09:42.574   637  1269 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=NONE(0), position=7195, buffered position=7195, speed=0.0, updated=275317, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:09:42.575   637  1269 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=NONE(0), position=7197, buffered position=7197, speed=0.0, updated=275319, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:09:42.586  3937  3971 D Xonos   : Gruppo: stopped
+12-28 08:09:42.586  3937  3971 I Xonos   : Sendspin: stream/end
+12-28 08:09:42.595   637  1163 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=6740, buffered position=6740, speed=0.0, updated=275339, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:09:42.595   637   707 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=6740, buffered position=6740, speed=0.0, updated=275339, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:09:42.598   637   955 D WifiLockManager: releaseLock: WifiLock{Xonos:audio type=4 uid=1000 workSource=WorkSource{10157 it.xonos.ma}}
+12-28 08:09:47.589   637  1146 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=0, buffered position=0, speed=0.0, updated=280331, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:09:56.024   637  1266 D ActivityManager: quick sync unfreeze 1351 for 1
+12-28 08:09:56.040   637   735 I am_unfreeze: [1351,com.android.settings,1]
+12-28 08:09:56.512   637   735 I am_unfreeze: [1065,com.android.permissioncontroller,6]
+12-28 08:10:01.504   637  3805 W ActivityManager: Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10156, TargetPkg: io.github.sirionero.myglass
+12-28 08:10:01.504   637   667 W ActivityManager: Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10156, TargetPkg: io.github.sirionero.myglass
+12-28 08:10:02.217   637   735 D ActivityManager: freezing 3937 it.xonos.ma
+12-28 08:10:02.218   637   735 I am_freeze: [3937,it.xonos.ma]
+12-28 08:10:02.219   637  1269 D ActivityManager: sync unfroze 3937 it.xonos.ma for 1
+12-28 08:10:02.220   637   735 I am_unfreeze: [3937,it.xonos.ma,1]
+12-28 08:10:03.987   637   735 I am_unfreeze: [1585,android.process.acore,7]
+12-28 08:10:16.700  2257  2257 I adbd    : adbd service requested 'shell,v2,raw:log -t trymusic "left-ten-minutes 1: touch on Xonos for a word"'
+12-28 08:10:16.712  4707  4707 I trymusic: left-ten-minutes 1: touch on Xonos for a word
+12-28 08:10:16.825  2794  4713 D MediaBrowserCompat: Connecting to a MediaBrowserService.
+12-28 08:10:16.828  3937  3937 I Xonos   : myGlass collegata: non conta come auto
+12-28 08:10:17.728   637   735 D ActivityManager: freezing 1065 com.android.permissioncontroller
+12-28 08:10:17.729   637   735 I am_freeze: [1065,com.android.permissioncontroller]
+12-28 08:10:18.842  3937  3937 I Xonos   : myGlass: 4 brani in 2002 ms (la libreria, il resto alla prossima)
+12-28 08:10:27.271  2257  2257 I adbd    : adbd service requested 'shell,v2,raw:log -t trymusic "left-ten-minutes: touch on a song"'
+12-28 08:10:27.285  4794  4794 I trymusic: left-ten-minutes: touch on a song
+12-28 08:10:27.395  2794  4800 D MediaBrowserCompat: Connecting to a MediaBrowserService.
+12-28 08:10:27.746  3937  3937 I Xonos   : myGlass collegata: non conta come auto
+12-28 08:10:27.858   637  1269 I MediaSessionService: tempAllowlistTargetPkgIfPossible callingPackage:io.github.sirionero.myglass targetPackage:it.xonos.ma reason:MediaSessionRecord:playFromMediaId [WIU] [FGS]
+12-28 08:10:27.867   637  1269 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=0, buffered position=0, speed=0.0, updated=320610, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:10:27.867   637  1269 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=0, buffered position=0, speed=0.0, updated=320611, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:10:27.868   637  1269 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=0, buffered position=0, speed=0.0, updated=320611, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:10:27.868   637  1269 I MediaSessionStack: onPlaybackStateChanged - Pushing session to top | record: it.xonos.ma/androidx.media3.session.id./4 (userId=0)
+12-28 08:10:27.868   637  1269 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=320612, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:10:27.941  3937  3971 D Xonos   : Gruppo: playing
+12-28 08:10:27.958   637  1147 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=320695, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:10:28.131  3937  3971 I Xonos   : Sendspin: stream/start (opus)
+12-28 08:10:28.131  3937  3971 I Xonos   : Sendspin: primo audio dopo stream/start, con 252 ms di anticipo
+12-28 08:10:28.253  3937  4090 I Xonos   : Stream opus 48000 Hz, 2 canali
+12-28 08:10:28.349  3937  4090 I Xonos   : Uscita audio aperta in 58 ms (altoparlante)
+12-28 08:10:28.349  3937  4090 I Xonos   : Avvio a 6 ms dal momento giusto, si sente fra 40 ms (stima col ritardo dell'uscita misurato prima, 40 ms)
+12-28 08:10:28.349  3937  4090 I Xonos   : Inizio 6 ms dopo il momento giusto: non si salta, si recupera piano
+12-28 08:10:28.378  3937  4090 I Xonos   : Uscita audio: primo tempo vero dopo 61 ms (altoparlante), ritardo dopo il buffer 40 ms, la musica si sente 22 ms prima della stima
+12-28 08:10:28.378  3937  4090 I Xonos   : Inizio 0 ms dopo il momento giusto, non 6 come stimato
+12-28 08:10:28.405   637  1336 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=0, buffered position=0, speed=1.0, updated=321144, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:10:28.419   637  1269 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=18, buffered position=18, speed=1.0, updated=321162, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:10:28.421   637   955 D WifiLockManager: addLock: WifiLock{Xonos:audio type=4 uid=1000 workSource=WorkSource{10157 it.xonos.ma}}
+12-28 08:10:31.423   637  3805 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=3021, buffered position=3021, speed=1.0, updated=324165, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:10:33.659   637  2361 D MediaSessionService: Sending KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_MEDIA_STOP, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=326402000000, downTime=326402000000, deviceId=-1, source=0x101, displayId=-1 } to it.xonos.ma/androidx.media3.session.id./4 (userId=0)
+12-28 08:10:33.659   637  2361 I MediaSessionService: tempAllowlistTargetPkgIfPossible callingPackage:com.android.shell targetPackage:it.xonos.ma reason:action=ACTION_DOWN;code=KEYCODE_MEDIA_STOP [WIU] [FGS]
+12-28 08:10:33.660   637  2361 D MediaSessionService: Sending KeyEvent { action=ACTION_UP, keyCode=KEYCODE_MEDIA_STOP, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=326402000000, downTime=326402000000, deviceId=-1, source=0x101, displayId=-1 } to it.xonos.ma/androidx.media3.session.id./4 (userId=0)
+12-28 08:10:33.660   637  2361 I MediaSessionService: tempAllowlistTargetPkgIfPossible callingPackage:com.android.shell targetPackage:it.xonos.ma reason:action=ACTION_UP;code=KEYCODE_MEDIA_STOP [WIU] [FGS]
+12-28 08:10:33.661   637  2361 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=NONE(0), position=5261, buffered position=5261, speed=0.0, updated=326405, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:10:33.671   637  2361 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=NONE(0), position=5266, buffered position=5266, speed=0.0, updated=326410, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:10:33.674  3937  3971 D Xonos   : Gruppo: stopped
+12-28 08:10:33.674  3937  3971 I Xonos   : Sendspin: stream/end
+12-28 08:10:33.681   637  2163 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=4821, buffered position=4821, speed=0.0, updated=326424, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:10:33.681   637  1269 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=4821, buffered position=4821, speed=0.0, updated=326425, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:10:33.691   637   955 D WifiLockManager: releaseLock: WifiLock{Xonos:audio type=4 uid=1000 workSource=WorkSource{10157 it.xonos.ma}}
+12-28 08:10:38.676   637  1147 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=0, buffered position=0, speed=0.0, updated=331419, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:10:40.080   637   735 D ActivityManager: freezing 1585 android.process.acore
+12-28 08:10:40.081   637   735 I am_freeze: [1585,android.process.acore]
+12-28 08:10:54.176  2257  2257 I adbd    : adbd service requested 'shell,v2,raw:log -t trymusic "unreachable 1: touch on Xonos for a word"'
+12-28 08:10:54.192  4990  4990 I trymusic: unreachable 1: touch on Xonos for a word
+12-28 08:10:54.281  2794  4996 D MediaBrowserCompat: Connecting to a MediaBrowserService.
+12-28 08:10:55.143  3937  3937 I Xonos   : myGlass collegata: non conta come auto
+12-28 08:10:58.926  3937  3968 W Xonos   : Audio scollegato: SocketTimeoutException
+12-28 08:11:04.006   637   735 I am_unfreeze: [1585,android.process.acore,7]
+12-28 08:11:08.117  2257  2257 I adbd    : adbd service requested 'shell,v2,raw:log -t trymusic "unreachable 2: touch on Xonos for a word"'
+12-28 08:11:08.129  5093  5093 I trymusic: unreachable 2: touch on Xonos for a word
+12-28 08:11:08.219  2794  5099 D MediaBrowserCompat: Connecting to a MediaBrowserService.
+12-28 08:11:08.226  3937  3937 I Xonos   : myGlass collegata: non conta come auto
+12-28 08:11:08.827  3937  3937 W Xonos   : Coda non disponibile: NO_ANSWER
+12-28 08:11:11.997   637   735 D ActivityManager: freezing 1351 com.android.settings
+12-28 08:11:11.997   637   735 I am_freeze: [1351,com.android.settings]
+12-28 08:11:14.929  3937  3968 W Xonos   : Audio scollegato: Il server non risponde come lettore Sendspin
+12-28 08:11:18.389  3937  3937 W Xonos   : Ricerca non riuscita: NETWORK
+12-28 08:11:18.390  3937  3937 W Xonos   : Ricerca non riuscita: NETWORK
+12-28 08:11:19.028   637   735 D ActivityManager: freezing 2174 com.android.dialer
+12-28 08:11:19.029   637   735 I am_freeze: [2174,com.android.dialer]
+12-28 08:11:19.029   637   735 D ActivityManager: freezing 1585 android.process.acore
+12-28 08:11:19.029   637   735 I am_freeze: [1585,android.process.acore]
+12-28 08:11:27.748  2257  2257 I adbd    : adbd service requested 'shell,v2,raw:log -t trymusic "unreachable 3: touch on Xonos for a word"'
+12-28 08:11:27.760  5178  5178 I trymusic: unreachable 3: touch on Xonos for a word
+12-28 08:11:27.863  2794  5184 D MediaBrowserCompat: Connecting to a MediaBrowserService.
+12-28 08:11:27.877  3937  3937 I Xonos   : myGlass collegata: non conta come auto
+12-28 08:11:28.340   637   735 I am_unfreeze: [1351,com.android.settings,10]
+12-28 08:11:28.342   637   735 I am_unfreeze: [2435,com.android.dynsystem:dynsystem,10]
+12-28 08:11:28.342   637   735 I am_unfreeze: [2422,com.android.dynsystem,10]
+12-28 08:11:28.342   637   735 I am_unfreeze: [2074,com.android.localtransport,10]
+12-28 08:11:28.342   637   735 I am_unfreeze: [1907,com.android.keychain,10]
+12-28 08:11:31.932  3937  3968 W Xonos   : Audio scollegato: Il server non risponde come lettore Sendspin
+12-28 08:11:37.966  3937  5035 I Xonos   : Collegato a Music Assistant 2.10.8 (di casa)
+12-28 08:11:37.969  3937  3971 I Xonos   : Sendspin: server pronto, ruoli ["player@v1"]
+12-28 08:11:37.969  3937  3971 D Xonos   : Gruppo: stopped
+12-28 08:11:37.992  3937  5035 I Xonos   : Lettore pronto in Music Assistant
+12-28 08:11:37.999  3937  3937 I Xonos   : Riprendo dopo 39 s senza rete
+12-28 08:11:38.036   637  1147 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=25000, buffered position=25000, speed=0.0, updated=390777, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:11:38.040  3937  3971 D Xonos   : Gruppo: playing
+12-28 08:11:38.045   637  1147 I MediaSessionStack: onPlaybackStateChanged - Pushing session to top | record: it.xonos.ma/androidx.media3.session.id./4 (userId=0)
+12-28 08:11:38.045   637  1147 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=25000, buffered position=25000, speed=0.0, updated=390787, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:11:38.047   637  2147 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=25000, buffered position=25000, speed=0.0, updated=390790, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:11:38.075  3937  3971 I Xonos   : Sendspin: stream/start (opus)
+12-28 08:11:38.076  3937  3971 I Xonos   : Sendspin: primo audio dopo stream/start, con 273 ms di anticipo
+12-28 08:11:38.119  3937  4090 I Xonos   : Stream opus 48000 Hz, 2 canali
+12-28 08:11:38.146  3937  4090 I Xonos   : Uscita audio aperta in 11 ms (altoparlante)
+12-28 08:11:38.146  3937  4090 I Xonos   : Avvio a -163 ms dal momento giusto, si sente fra 203 ms (stima col ritardo dell'uscita misurato prima, 40 ms)
+12-28 08:11:38.147   637   707 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=25000, buffered position=25000, speed=1.0, updated=390891, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:11:38.148   637   707 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=25000, buffered position=25000, speed=1.0, updated=390891, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:11:38.149   637   955 D WifiLockManager: addLock: WifiLock{Xonos:audio type=4 uid=1000 workSource=WorkSource{10157 it.xonos.ma}}
+12-28 08:11:38.222  3937  4090 I Xonos   : Uscita audio: primo tempo vero dopo 80 ms (altoparlante), ritardo dopo il buffer 82 ms, la musica si sente 18 ms prima della stima
+12-28 08:11:41.150   637  1266 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=28003, buffered position=28003, speed=1.0, updated=393894, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:11:43.978  3937  3937 I Xonos   : myGlass: 1 brani in 16100 ms (tutti i servizi)
+12-28 08:11:44.152   637   707 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=31004, buffered position=31004, speed=1.0, updated=396895, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:11:47.156   637  1147 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=34009, buffered position=34009, speed=1.0, updated=399900, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:11:48.396   637   735 D ActivityManager: freezing 1351 com.android.settings
+12-28 08:11:48.397   637   735 I am_freeze: [1351,com.android.settings]
+12-28 08:11:48.398   637   735 D ActivityManager: freezing 2435 com.android.dynsystem:dynsystem
+12-28 08:11:48.398   637   735 I am_freeze: [2435,com.android.dynsystem:dynsystem]
+12-28 08:11:48.398   637   735 D ActivityManager: freezing 2422 com.android.dynsystem
+12-28 08:11:48.398   637   735 I am_freeze: [2422,com.android.dynsystem]
+12-28 08:11:48.398   637   735 D ActivityManager: freezing 2074 com.android.localtransport
+12-28 08:11:48.398   637   735 I am_freeze: [2074,com.android.localtransport]
+12-28 08:11:48.398   637   735 D ActivityManager: freezing 1907 com.android.keychain
+12-28 08:11:48.398   637   735 I am_freeze: [1907,com.android.keychain]
+12-28 08:11:50.161   637  1146 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=37010, buffered position=37010, speed=1.0, updated=402901, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:11:53.164   637  1146 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=40000, buffered position=40000, speed=1.0, updated=405907, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:11:53.368  3937  3971 D Xonos   : Gruppo: stopped
+12-28 08:11:53.368  3937  3971 I Xonos   : Sendspin: stream/end
+12-28 08:11:53.480   637  1147 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=40000, buffered position=40000, speed=0.0, updated=406218, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:11:53.480   637  1146 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=40000, buffered position=40000, speed=0.0, updated=406224, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:11:53.493   637   955 D WifiLockManager: releaseLock: WifiLock{Xonos:audio type=4 uid=1000 workSource=WorkSource{10157 it.xonos.ma}}
+12-28 08:11:54.041   637  1151 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=39383, buffered position=39383, speed=0.0, updated=406785, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:11:54.042   637  2163 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=39383, buffered position=39383, speed=0.0, updated=406786, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:11:58.759  2257  2257 I adbd    : adbd service requested 'shell,v2,raw:log -t trymusic "back 1: touch on Xonos for a word"'
+12-28 08:11:58.773  5389  5389 I trymusic: back 1: touch on Xonos for a word
+12-28 08:11:58.867  2794  5395 D MediaBrowserCompat: Connecting to a MediaBrowserService.
+12-28 08:11:58.877   637  1147 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=0, buffered position=0, speed=0.0, updated=411620, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:11:58.906  3937  3937 I Xonos   : myGlass collegata: non conta come auto
+12-28 08:12:00.916  3937  3937 I Xonos   : myGlass: 1 brani in 2003 ms (la libreria, il resto alla prossima)
+12-28 08:12:08.383  2257  2257 I adbd    : adbd service requested 'shell,v2,raw:log -t trymusic "back: touch on a song"'
+12-28 08:12:08.397  5459  5459 I trymusic: back: touch on a song
+12-28 08:12:08.491  2794  5465 D MediaBrowserCompat: Connecting to a MediaBrowserService.
+12-28 08:12:08.497  3937  3937 I Xonos   : myGlass collegata: non conta come auto
+12-28 08:12:08.511   637  1269 I MediaSessionService: tempAllowlistTargetPkgIfPossible callingPackage:io.github.sirionero.myglass targetPackage:it.xonos.ma reason:MediaSessionRecord:playFromMediaId [WIU] [FGS]
+12-28 08:12:08.529   637  1163 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=0, buffered position=0, speed=0.0, updated=421272, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:12:08.535   637  1163 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=0, buffered position=0, speed=0.0, updated=421279, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:12:08.536   637  1269 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=0, buffered position=0, speed=0.0, updated=421280, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:12:08.537   637  1269 I MediaSessionStack: onPlaybackStateChanged - Pushing session to top | record: it.xonos.ma/androidx.media3.session.id./4 (userId=0)
+12-28 08:12:08.537   637  1269 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=421280, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:12:08.617   637  3805 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=421360, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:12:08.621  3937  3971 D Xonos   : Gruppo: playing
+12-28 08:12:08.762  3937  3937 W Xonos   : Coda non disponibile: JobCancellationException
+12-28 08:12:08.790  3937  3971 I Xonos   : Sendspin: stream/start (opus)
+12-28 08:12:08.791  3937  3971 I Xonos   : Sendspin: primo audio dopo stream/start, con 255 ms di anticipo
+12-28 08:12:08.971  3937  4090 I Xonos   : Stream opus 48000 Hz, 2 canali
+12-28 08:12:09.038  3937  4090 I Xonos   : Uscita audio aperta in 44 ms (altoparlante)
+12-28 08:12:09.038  3937  4090 I Xonos   : Avvio a 74 ms dal momento giusto, si sente fra 82 ms (stima col ritardo dell'uscita misurato prima, 82 ms)
+12-28 08:12:09.038  3937  4090 I Xonos   : Inizio 74 ms dopo il momento giusto: non si salta, si recupera piano
+12-28 08:12:09.092  3937  4090 I Xonos   : Uscita audio: primo tempo vero dopo 68 ms (altoparlante), ritardo dopo il buffer 22 ms, la musica si sente 51 ms prima della stima
+12-28 08:12:09.092  3937  4090 I Xonos   : Inizio 23 ms dopo il momento giusto, non 74 come stimato
+12-28 08:12:09.160   637   707 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=64, buffered position=64, speed=1.0, updated=421900, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:12:09.169   637   707 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=72, buffered position=72, speed=1.0, updated=421908, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:12:09.203   637   955 D WifiLockManager: addLock: WifiLock{Xonos:audio type=4 uid=1000 workSource=WorkSource{10157 it.xonos.ma}}
+12-28 08:12:12.172   637  1151 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=3091, buffered position=3091, speed=1.0, updated=424915, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:12:15.174   637  3805 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=6103, buffered position=6103, speed=1.0, updated=427917, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:12:15.986   637  3805 D MediaSessionService: Sending KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_MEDIA_STOP, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=428730000000, downTime=428730000000, deviceId=-1, source=0x101, displayId=-1 } to it.xonos.ma/androidx.media3.session.id./4 (userId=0)
+12-28 08:12:15.987   637  3805 I MediaSessionService: tempAllowlistTargetPkgIfPossible callingPackage:com.android.shell targetPackage:it.xonos.ma reason:action=ACTION_DOWN;code=KEYCODE_MEDIA_STOP [WIU] [FGS]
+12-28 08:12:15.990   637  3805 D MediaSessionService: Sending KeyEvent { action=ACTION_UP, keyCode=KEYCODE_MEDIA_STOP, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=428730000000, downTime=428730000000, deviceId=-1, source=0x101, displayId=-1 } to it.xonos.ma/androidx.media3.session.id./4 (userId=0)
+12-28 08:12:15.990   637  3805 I MediaSessionService: tempAllowlistTargetPkgIfPossible callingPackage:com.android.shell targetPackage:it.xonos.ma reason:action=ACTION_UP;code=KEYCODE_MEDIA_STOP [WIU] [FGS]
+12-28 08:12:15.994   637  1269 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=NONE(0), position=6919, buffered position=6919, speed=0.0, updated=428733, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:12:15.996   637  3805 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=NONE(0), position=6926, buffered position=6926, speed=0.0, updated=428740, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:12:16.001  3937  3971 D Xonos   : Gruppo: stopped
+12-28 08:12:16.002  3937  3971 I Xonos   : Sendspin: stream/end
+12-28 08:12:16.016   637  1163 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=6696, buffered position=6696, speed=0.0, updated=428758, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:12:16.018   637  1269 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=6696, buffered position=6696, speed=0.0, updated=428761, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:12:16.019   637   955 D WifiLockManager: releaseLock: WifiLock{Xonos:audio type=4 uid=1000 workSource=WorkSource{10157 it.xonos.ma}}
+12-28 08:12:21.007   637  1269 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=0, buffered position=0, speed=0.0, updated=433750, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:12:21.143  3937  5035 W Xonos   : Audio scollegato: chiusa dal server (1000)
+12-28 08:12:21.162  3937  3937 W Xonos   : Coda non disponibile: LOST
+12-28 08:12:22.149  3937  5035 W Xonos   : Audio scollegato: ConnectException
+12-28 08:12:24.154  3937  3968 W Xonos   : Audio scollegato: ConnectException
+12-28 08:12:28.159  3937  3969 W Xonos   : Audio scollegato: ConnectException
+12-28 08:12:34.166  3937  3968 W Xonos   : Audio scollegato: ConnectException
+12-28 08:12:42.178  3937  5566 W Xonos   : Audio scollegato: ConnectException
+12-28 08:12:46.479  2257  2257 I adbd    : adbd service requested 'shell,v2,raw:log -t trymusic "server-starting 1: touch on Xonos for a word"'
+12-28 08:12:46.494  5666  5666 I trymusic: server-starting 1: touch on Xonos for a word
+12-28 08:12:46.584  2794  5672 D MediaBrowserCompat: Connecting to a MediaBrowserService.
+12-28 08:12:46.591  3937  3937 I Xonos   : myGlass collegata: non conta come auto
+12-28 08:12:52.258  3937  5220 I Xonos   : Sendspin: server pronto, ruoli ["player@v1"]
+12-28 08:12:52.258  3937  5220 D Xonos   : Gruppo: stopped
+12-28 08:12:52.262  3937  5035 I Xonos   : Collegato a Music Assistant 2.10.8 (di casa)
+12-28 08:12:52.293  3937  5566 I Xonos   : Lettore pronto in Music Assistant
+12-28 08:12:52.309   637  1269 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=6696, buffered position=6696, speed=0.0, updated=465053, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:12:52.511  3937  3937 I Xonos   : Riprendo dopo 31 s senza rete
+12-28 08:12:52.619  3937  5220 D Xonos   : Gruppo: playing
+12-28 08:12:52.631   637  3805 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=25000, buffered position=25000, speed=0.0, updated=465375, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:12:52.641   637  3805 I MediaSessionStack: onPlaybackStateChanged - Pushing session to top | record: it.xonos.ma/androidx.media3.session.id./4 (userId=0)
+12-28 08:12:52.641   637  3805 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=25000, buffered position=25000, speed=0.0, updated=465378, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:12:52.642   637  1269 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=25000, buffered position=25000, speed=0.0, updated=465386, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:12:52.690  3937  5220 I Xonos   : Sendspin: stream/start (opus)
+12-28 08:12:52.691  3937  5220 I Xonos   : Sendspin: primo audio dopo stream/start, con 250 ms di anticipo
+12-28 08:12:52.736  3937  4090 I Xonos   : Stream opus 48000 Hz, 2 canali
+12-28 08:12:52.764  3937  4090 I Xonos   : Uscita audio aperta in 17 ms (altoparlante)
+12-28 08:12:52.764  3937  4090 I Xonos   : Avvio a -154 ms dal momento giusto, si sente fra 177 ms (stima col ritardo dell'uscita misurato prima, 22 ms)
+12-28 08:12:52.767   637  3805 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=25000, buffered position=25000, speed=1.0, updated=465510, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:12:52.768   637  3805 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=25001, buffered position=25001, speed=1.0, updated=465511, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:12:52.769  3937  4090 I Xonos   : Uscita audio: primo tempo vero dopo 9 ms (altoparlante), ritardo dopo il buffer 41 ms, la musica si sente 21 ms prima della stima
+12-28 08:12:52.790   637   955 D WifiLockManager: addLock: WifiLock{Xonos:audio type=4 uid=1000 workSource=WorkSource{10157 it.xonos.ma}}
+12-28 08:12:55.778   637  2147 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=28011, buffered position=28011, speed=1.0, updated=468521, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:12:58.290  3937  3937 I Xonos   : myGlass: 1 brani in 11692 ms (tutti i servizi)
+12-28 08:12:58.780   637  1336 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=31013, buffered position=31013, speed=1.0, updated=471523, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:13:01.782   637  2147 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=34015, buffered position=34015, speed=1.0, updated=474525, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:13:04.784   637  1266 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=37017, buffered position=37017, speed=1.0, updated=477527, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:13:07.786   637  1336 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=40000, buffered position=40000, speed=1.0, updated=480529, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:13:07.835   637  1266 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=1, buffered position=1, speed=1.0, updated=480578, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:13:07.952  3937  5220 D Xonos   : Gruppo: stopped
+12-28 08:13:07.952  3937  5220 I Xonos   : Sendspin: stream/end
+12-28 08:13:07.957   637  2147 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=123, buffered position=123, speed=0.0, updated=480701, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:13:07.958   637  2147 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=123, buffered position=123, speed=0.0, updated=480701, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:13:07.958   637   955 D WifiLockManager: releaseLock: WifiLock{Xonos:audio type=4 uid=1000 workSource=WorkSource{10157 it.xonos.ma}}
+12-28 08:13:08.459   637  1336 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=0, buffered position=0, speed=0.0, updated=481202, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:13:08.460   637  1336 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=0, buffered position=0, speed=0.0, updated=481203, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:13:17.137  2257  2257 I adbd    : adbd service requested 'shell,v2,raw:log -t trymusic "server-starting 2: touch on Xonos for a word"'
+12-28 08:13:17.151  5754  5754 I trymusic: server-starting 2: touch on Xonos for a word
+12-28 08:13:17.256  2794  5760 D MediaBrowserCompat: Connecting to a MediaBrowserService.
+12-28 08:13:17.263  3937  3937 I Xonos   : myGlass collegata: non conta come auto
+12-28 08:13:17.276  3937  3937 I Xonos   : myGlass: 1 brani in 0 ms (già pronti)
+12-28 08:13:27.417  2257  2257 I adbd    : adbd service requested 'shell,v2,raw:log -t trymusic "server-starting: touch on a song"'
+12-28 08:13:27.431  5839  5839 I trymusic: server-starting: touch on a song
+12-28 08:13:27.544  2794  5845 D MediaBrowserCompat: Connecting to a MediaBrowserService.
+12-28 08:13:27.551  3937  3937 I Xonos   : myGlass collegata: non conta come auto
+12-28 08:13:27.556   637  1336 I MediaSessionService: tempAllowlistTargetPkgIfPossible callingPackage:io.github.sirionero.myglass targetPackage:it.xonos.ma reason:MediaSessionRecord:playFromMediaId [WIU] [FGS]
+12-28 08:13:27.563   637  2163 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=0, buffered position=0, speed=0.0, updated=500306, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:13:27.563   637  2163 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=0, buffered position=0, speed=0.0, updated=500307, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:13:27.563   637  1336 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=0, buffered position=0, speed=0.0, updated=500307, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:13:27.564   637  1336 I MediaSessionStack: onPlaybackStateChanged - Pushing session to top | record: it.xonos.ma/androidx.media3.session.id./4 (userId=0)
+12-28 08:13:27.564   637  1336 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=500307, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:13:27.660  3937  5220 D Xonos   : Gruppo: playing
+12-28 08:13:27.672   637  2163 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=500415, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:13:27.832  3937  5220 I Xonos   : Sendspin: stream/start (opus)
+12-28 08:13:27.833  3937  5220 I Xonos   : Sendspin: primo audio dopo stream/start, con 255 ms di anticipo
+12-28 08:13:27.908  3937  4090 I Xonos   : Stream opus 48000 Hz, 2 canali
+12-28 08:13:27.963  3937  4090 I Xonos   : Uscita audio aperta in 20 ms (altoparlante)
+12-28 08:13:27.963  3937  4090 I Xonos   : Avvio a -82 ms dal momento giusto, si sente fra 124 ms (stima col ritardo dell'uscita misurato prima, 41 ms)
+12-28 08:13:27.985   637  2147 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=18, buffered position=18, speed=1.0, updated=500728, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:13:27.985   637  2147 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=19, buffered position=19, speed=1.0, updated=500729, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:13:27.986   637   955 D WifiLockManager: addLock: WifiLock{Xonos:audio type=4 uid=1000 workSource=WorkSource{10157 it.xonos.ma}}
+12-28 08:13:28.026  3937  4090 I Xonos   : Uscita audio: primo tempo vero dopo 73 ms (altoparlante), ritardo dopo il buffer 33 ms, la musica si sente 14 ms prima della stima
+12-28 08:13:30.988   637  1336 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=3020, buffered position=3020, speed=1.0, updated=503730, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:13:33.992   637  1266 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=6025, buffered position=6025, speed=1.0, updated=506735, actions=3145651, custom actions=[], active item id=0, error=null}
+12-28 08:13:35.063   637  3805 D MediaSessionService: Sending KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_MEDIA_STOP, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=507807000000, downTime=507807000000, deviceId=-1, source=0x101, displayId=-1 } to it.xonos.ma/androidx.media3.session.id./4 (userId=0)
+12-28 08:13:35.063   637  3805 I MediaSessionService: tempAllowlistTargetPkgIfPossible callingPackage:com.android.shell targetPackage:it.xonos.ma reason:action=ACTION_DOWN;code=KEYCODE_MEDIA_STOP [WIU] [FGS]
+12-28 08:13:35.064   637  3805 D MediaSessionService: Sending KeyEvent { action=ACTION_UP, keyCode=KEYCODE_MEDIA_STOP, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=507807000000, downTime=507807000000, deviceId=-1, source=0x101, displayId=-1 } to it.xonos.ma/androidx.media3.session.id./4 (userId=0)
+12-28 08:13:35.064   637  3805 I MediaSessionService: tempAllowlistTargetPkgIfPossible callingPackage:com.android.shell targetPackage:it.xonos.ma reason:action=ACTION_UP;code=KEYCODE_MEDIA_STOP [WIU] [FGS]
+12-28 08:13:35.066   637  2147 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=NONE(0), position=7099, buffered position=7099, speed=0.0, updated=507809, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:13:35.068   637  1151 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=NONE(0), position=7101, buffered position=7102, speed=0.0, updated=507812, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:13:35.077  3937  5220 D Xonos   : Gruppo: stopped
+12-28 08:13:35.078  3937  5220 I Xonos   : Sendspin: stream/end
+12-28 08:13:35.082   637  2147 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=7034, buffered position=7034, speed=0.0, updated=507826, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:13:35.083   637  2147 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=7034, buffered position=7034, speed=0.0, updated=507826, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:13:35.090   637   955 D WifiLockManager: releaseLock: WifiLock{Xonos:audio type=4 uid=1000 workSource=WorkSource{10157 it.xonos.ma}}
+12-28 08:13:40.083   637  3805 D MediaSessionService: onSessionPlaybackStateChanged: record=it.xonos.ma/androidx.media3.session.id./4 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=0, buffered position=0, speed=0.0, updated=512826, actions=3145653, custom actions=[], active item id=0, error=null}
+12-28 08:13:40.098  2257  2257 I adbd    : adbd service requested 'shell,v2,raw:logcat -d -v threadtime -b main,system,events,crash | grep -E 'trymusic|Xonos|XonosServer|myGlass|MediaBrowser|MediaSession|MediaSessionService|ActivityManager|CachedAppOptimizer|am_freeze|am_unfreeze|am_proc_start|am_proc_died|am_kill' | grep -E 'trymusic|xonos|Xonos|myglass|myGlass|MediaBrowser|freez''
