@@ -33,11 +33,12 @@ comando che scrive tanto tieni il fondo.
   - Una corsa nuova ferma quella in corso dello stesso ramo: per due insieme servono due rami sullo stesso commit
     (`<ramo>-try`). Si aspetta controllando ogni 30-60 secondi, in sottofondo.
 - Prima della verifica finale unisci `origin/main` nel tuo ramo, con le stesse righe in fondo al messaggio.
-- **Chi ritocca un ramo della 0.9.0 dopo la rilettura** (dal 28 dicembre, 03:00 UTC): i due rami dell'impegno e della nota sono
-  già insieme in `origin/try/v0.9.0-both`, con gli scontri risolti. Per prima cosa unisci quel ramo nel tuo (`git fetch
-  --no-tags origin try/v0.9.0-both && git merge FETCH_HEAD`; dove non si unisce da sé si tiene tutto quello che fanno i due) e
-  lavora lì sopra: quello che spingi ci torna così com'è, e i tuoi gruppi provano le due cose insieme. Un punto già fatto si
-  dice, e non si rifà. La 0.8.0 è finita: `release/v0.8.0` non si tocca.
+- **Chi rilegge, guarda o ritocca la 0.9.0** (dal 28 dicembre, 10:20 UTC): tutti i pezzi sono insieme in `origin/try/v0.9.0-both`, con gli scontri
+  risolti. Per prima cosa si unisce quel ramo nel proprio (`git fetch --no-tags origin try/v0.9.0-both && git merge FETCH_HEAD`; dove non si unisce
+  da sé si tiene tutto quello che fanno i due) e si lavora lì sopra: quello che si spinge ci torna così com'è. Lavorano in più d'uno: **quello che
+  qualcuno sta già correggendo è in `now/together09/punti.md` della scratchpad** (`/tmp/claude-0/s/152947695241/scratchpad`, lo tiene il
+  coordinatore), e si guarda prima di segnalare o di correggere un punto: uno già preso si dice, e non si rifà. **Dalle 15:30 UTC entra solo quello
+  che ferma la versione**; il resto si scrive nel resoconto, per dopo.
 - **Il calendario dell'utente è Fossify Calendar**, e dal 28 dicembre si prova davvero. La sua riga per `.github/real_apps.py`,
   dall'indice firmato di F-Droid: `("org.fossify.calendar", 25, "2825816d0a972bd85eb289e556221293fadecfd3179a4a2531bde6f89c6f0238",
   "calendar: keeps its events to itself until it is told to sync"),`. Visto con Android 17 (corsa 52220439604, foto e
