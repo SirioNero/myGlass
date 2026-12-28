@@ -148,9 +148,9 @@ Cinque permessi restano spenti finché non accendi tu quello che li vuole:
 - *Accesso a tutti i file*: per trovare i file dal nome, e le canzoni anche dall'artista.
 - *Contatti*.
 - *Calendario*: solo per leggere i tuoi impegni, nella ricerca e nel widget *Agenda*.
-- *SMS*, che Android chiama "inviare e visualizzare": myGlass li legge e basta.
-- *Accesso alle notifiche*: per i messaggi che ci sono dentro, che myGlass legge e basta; per i pallini sulle icone, e
-  lì le conta soltanto; per il widget *In riproduzione*, che non ne legge nessuna.
+- *SMS*, che Android chiama "inviare e visualizzare": myGlass li legge e basta, e solo mentre cerchi.
+- *Accesso alle notifiche*: per i messaggi che ci sono dentro, che myGlass legge e basta, e solo mentre cerchi; per i
+  pallini sulle icone, e lì le conta soltanto; per il widget *In riproduzione*, che non ne legge nessuna.
 
 Senza, tutto il resto funziona uguale. Le cose di casa ad Android non chiedono niente: le permetti in Plancia. Uno in
 più, *accedi ai profili nascosti*, Android lo dà senza chiedere, e solo alla Home del telefono: serve a mostrare lo

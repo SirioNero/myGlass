@@ -149,9 +149,9 @@ Five permissions stay off until you turn on what needs them:
 - *All files access*: to find files by their name, and songs also by who made them.
 - *Contacts*.
 - *Calendar*: only to read your events, for the search and the *Agenda* widget.
-- *SMS*, which Android calls "send and view": myGlass only reads them.
-- *Notification access*: for the messages in them, which myGlass only reads; for the dots on the icons, and there it
-  only counts them; for the *Now playing* widget, which reads none of them.
+- *SMS*, which Android calls "send and view": myGlass only reads them, and only while you search.
+- *Notification access*: for the messages in them, which myGlass only reads, and only while you search; for the dots on
+  the icons, and there it only counts them; for the *Now playing* widget, which reads none of them.
 
 Everything else works without them. The things of your house ask Android for nothing: you allow them in Plancia. One
 more, *access hidden profiles*, Android gives without asking, and only to the Home of the phone: it is there to show the
