@@ -13873,6 +13873,10 @@ CAR_FAILS = (
 )
 
 
+# Who the browser of the phone is, for Android.
+BROWSER_ROLE = "android.app.role.BROWSER"
+
+
 def car_row(name, typed=WIND):
     """The row of a service of myCar, or of the app that is it, for these words: as the row of a music app."""
     return f"Cerca “{typed}” in {name}"
@@ -14038,11 +14042,21 @@ def car_open():
     risultati in SoundCloud» and the row of Deezer, which opens the page of its results without a song. The words are then among
     the recent searches, as having reached the app of the service, or else myCar."""
     friend, before = send_to(WIND)[0], door_heard()
-    # The friend as the browser too: Android gives an address of a site that no app has made its own only to one.
+    # The friend as the browser of the phone too: Android gives an address of a site that no app has made its own to that one,
+    # which in the emulators is WebView Shell.
+    holders = lambda: re.findall(r"[\w.]+", adb("shell", "cmd", "role", "get-role-holders", BROWSER_ROLE))
+    prior = holders()
     adb("shell", "pm", "enable", f"{FRIENDLY}/.Opened")
+    adb("shell", "cmd", "role", "add-role-holder", BROWSER_ROLE, FRIENDLY)
     try:
+        if not until(lambda: holders() == [FRIENDLY], 10):
+            raise Unseen(f"the friend could not be made the browser of the phone, which is {holders()}")
         return car_opens(friend, before)
     finally:
+        for one in prior:
+            adb("shell", "cmd", "role", "add-role-holder", BROWSER_ROLE, one)
+        if not prior:
+            adb("shell", "cmd", "role", "remove-role-holder", BROWSER_ROLE, FRIENDLY)
         adb("shell", "pm", "disable", f"{FRIENDLY}/.Opened")
 
 
