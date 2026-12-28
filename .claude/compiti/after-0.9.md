@@ -78,3 +78,14 @@ Ogni punto viene da chi ha riletto, guardato o provato la 0.9.0; chi lo prende g
 48. Col tema Carta l'icona che dà myCar resta a colori, accanto alle altre che non lo sono.
 49. **Xonos, da decidere con l'utente**: con il server fermo la riga resta su «Chiedo a Xonos…» per 31-33 s (va col punto 40); la ricerca di Xonos in macchina ha lo stesso difetto dei servizi non ancora caricati; nessuna corsa di Xonos lancia `MyGlassCheckKt` e `KeeperCheckKt`.
 50. Nelle prove: dove una ricerca torna dal suo tasto, il riquadro del campo si prende prima di chiudere (`found_again`), e una lista si riporta su a tratti corti: tirata oltre la cima chiude la ricerca.
+
+## Aggiunti dopo le ultime riletture (15:26)
+
+51. Con soli spazi nel campo la ricerca è una pagina vuota, con la X: né «Più usate» né le ultime ricerche. Uno spazio scritto per sbaglio dovrebbe valere come il campo vuoto.
+52. Quando tre parole o più arrivano tutte insieme (una ricerca recente, un incolla, domani la voce) la riga della nota arriva fino a 150-500 ms dopo quelle della musica e le spinge giù di una riga: nel primo fotogramma, come `inside`. Serve prima della 1.0.0.
+53. Con tre parole e niente trovato la nota è la prima riga e il web prende il titolo «Sul web» (`Results.kt`): da guardare col direttore artistico.
+54. Parole da correggere: `.claude/note/ricerca.md` e `search/Listen.kt` dicono «due parole senza un'ora», e con «cena sabato» non torna: «due parole che non scrivono un impegno».
+55. `docs/SOURCES.md` dice che basta quella pagina, ma «Controlla l'elenco in Home Assistant» è falso per una fonte che non è Home Assistant: la fonte dovrebbe poter dire dove sta il suo elenco.
+56. Nelle prove: nessun controllo guarda che sotto la scheda «Nuovo impegno» il primo impegno sia una riga (`together_new_high`), né cerca «Risponde con myCar, e ascolti subito»; `car-rows` non prova davvero che al sì le icone si chiedano di nuovo; i segni delle icone non si azzerano se myGlass viene acceso da dentro myCar.
+57. Al 200% la data di un impegno finisce col puntino («Sabato 2 ·») quando l'ora va a capo: il separatore solo dove le due stanno sulla stessa riga.
+58. **Xonos, da decidere con l'utente**: l'attesa dei servizi serve anche alla ricerca in macchina e a quella del telefono, che col server appena partito hanno lo stesso guasto.
