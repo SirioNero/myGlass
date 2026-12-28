@@ -89,12 +89,12 @@ import io.github.sirionero.myglass.widget.Agendas
 import io.github.sirionero.myglass.widget.Editor
 import io.github.sirionero.myglass.widget.Gallery
 import io.github.sirionero.myglass.widget.Live
+import io.github.sirionero.myglass.widget.PartKind
 import io.github.sirionero.myglass.widget.RENEWS
 import io.github.sirionero.myglass.widget.WidgetSpec
-import io.github.sirionero.myglass.widget.agenda
 import io.github.sirionero.myglass.widget.atFirst
+import io.github.sirionero.myglass.widget.brings
 import io.github.sirionero.myglass.widget.needsSeconds
-import io.github.sirionero.myglass.widget.playing
 import io.github.sirionero.myglass.widget.rememberLive
 import io.github.sirionero.myglass.widget.renewed
 import io.github.sirionero.myglass.widget.sampleAgenda
@@ -110,6 +110,7 @@ import java.util.UUID
 /** What Android keeps of the Home. */
 private const val SCREEN = "screen"
 private const val PRESSES = "presses"
+private const val HALF = "half"
 
 class MainActivity : ComponentActivity() {
     private val home = HomeState()
@@ -124,7 +125,7 @@ class MainActivity : ComponentActivity() {
         // Compose gives the words it draws to Android's content capture service, where the phone has one, without asking any view
         // whether they are important for it: so would go what the search finds in messages and contacts. This window gives it nothing.
         getSystemService(ContentCaptureManager::class.java)?.isContentCaptureEnabled = false
-        savedInstanceState?.let { home.again(it.getString(SCREEN), it.getInt(PRESSES)) }
+        savedInstanceState?.let { home.again(it.getString(SCREEN), it.getInt(PRESSES), if (it.containsKey(HALF)) it.getBoolean(HALF) else null) }
         // Android closed myGlass while something else was on the screen, and who comes back to it comes from there.
         away = savedInstanceState != null
         preview(intent)
@@ -159,6 +160,7 @@ class MainActivity : ComponentActivity() {
         super.onSaveInstanceState(outState)
         outState.putString(SCREEN, home.screen?.word)
         outState.putInt(PRESSES, home.opening(myGlass.store.settings.value))
+        home.half?.let { outState.putBoolean(HALF, it) }
     }
 
     /** Android's answer about a widget of another app, or the widget's own once it is set up. */
@@ -248,6 +250,9 @@ private fun Root(home: HomeState, seen: () -> Unit, bars: (Boolean, Boolean) -> 
     val phone = isSystemInDarkTheme()
     // As the phone is, or the other half of the day while Aspetto shows it: only here, and not for Android.
     val dark = home.dark(phone, settings)
+    // Forgotten once Aspetto and its pages are closed, or the phone is no longer followed, also by a copy put back.
+    val halved = home.halved(settings)
+    LaunchedEffect(halved) { if (!halved) home.half = null }
     // The first time, the theme that the first Home will have: its wallpaper is read while the apps are.
     val look = remember(settings.copy(home = HomeLayout()), dark) { settings.begun(dark) { settings.home }.current(app.themes(settings), dark) }
     val density = LocalDensity.current
@@ -407,10 +412,11 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
         val turn = remember(home) { { page: Int -> home.turn = page } }
         val scenery = scenery()
         // A widget that shows what plays was put on the Home: if Android doesn't say that to myGlass yet, the user is asked at once.
-        // The same for one that shows the events, which myGlass may not read yet.
-        fun asks(spec: WidgetSpec) {
-            if (spec.playing().isNotEmpty() && !Players.of(context).allowed) home.allowing = true
-            else if (spec.agenda().isNotEmpty() && !Agendas.of(context).allowed) home.dating = true
+        // The same for one that shows the events, which myGlass may not read yet. Only for what it brings: not again for a widget
+        // that had it [before] it was changed, whose question was answered then.
+        fun asks(spec: WidgetSpec, before: WidgetSpec? = null) {
+            if (spec.brings(PartKind.Playing, before) && !Players.of(context).allowed) home.allowing = true
+            else if (spec.brings(PartKind.Agenda, before) && !Agendas.of(context).allowed) home.dating = true
         }
         when (screen) {
             Screen.Welcome -> WelcomeScreen(settings, dark, Front(DpSize(maxWidth, maxHeight), home.page, live, home.stands.on(scenery), turn), parting, seen)
@@ -469,7 +475,8 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
                     app.byHand(home, screen.tile ?: new.id) { if (screen.tile != null) it.replace(screen.tile, spec) else it.add(new) }
                     home.show = screen.tile ?: new.id
                     home.screen = null
-                    asks(spec)
+                    // As it was when the editor opened, if it was on the Home.
+                    asks(spec, screen.spec.takeIf { screen.tile != null })
                 },
             ) { home.screen = null }
         }

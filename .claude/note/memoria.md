@@ -137,12 +137,12 @@
     (`Backdrop.part`; quanto è chiaro lo dice tutto lo sfondo, come sulla Home): 5 MB nell'emulatore, finché
     Aspetto è aperto; la finestra della Home ha tre buffer grandi quanto lo schermo, che sono di Android. I due
     sfondi della Home (quello nitido e la copia piccola) restano anche con un'altra app davanti: rifarli al ritorno
-    vorrebbe un fotogramma senza niente dietro. Mentre Aspetto mostra l'altra metà del giorno `Root` ne tiene due in più,
-    quelli della metà del telefono (`HomeState.spare`), che di solito sono quelli che erano sullo schermo e non si rifanno:
+    vorrebbe un fotogramma senza niente dietro. Mentre Aspetto, o una sua pagina, mostra l'altra metà del giorno `Root` ne
+    tiene due in più, quelli della metà del telefono (`HomeState.spare`), che di solito sono quelli che erano sullo schermo e non si rifanno:
     il tasto Home chiude Aspetto senza passare dalla pagina, e senza di loro la pagina che sbiadisce e la Home cambierebbero
     tema a metà, quando lo sfondo di quella metà è stato rifatto. Se ne vanno appena la pagina torna alla metà del telefono o
-    se ne va; la pagina Misure non li conta mai, perché Aspetto prima di aprirla rimette quella metà. Le immagini delle
-    cartelle chiuse sono al più 12, contate tra le icone.
+    se ne va. Misure, che porta la metà di Aspetto (`pagine.md`), li conta solo se Aspetto mostrava l'altra: allora ci sono.
+    Le immagini delle cartelle chiuse sono al più 12, contate tra le icone.
     Le immagini piccole della ricerca (`search/Files.kt`, `People.kt`, `Shortcuts.kt`, `DownloadIcons.kt`: fino a 80 tra
     miniature dei file e copertine, 40 facce dei contatti, 40 foto delle conversazioni e 40 icone delle app da scaricare)
     se ne vanno un minuto dopo che la si è chiusa, o quando la loro fonte si spegne, e la pagina Misure non le conta.

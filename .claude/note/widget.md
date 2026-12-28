@@ -55,7 +55,9 @@
     Home in modifica, la cornice delle misure e il buco nel menu (`Tile.roundIn`), il disegno della Home (Aspetto e
     benvenuto), la pagina Widget e l'editor, ognuno con le celle che il widget ha: mai a ogni fotogramma. Nella Preview i
     punti della cornice e gli archi si cercano con la stessa regola (`along` in `.github/preview-release.py`). Nell'editor il
-    cursore degli angoli a 30 esatti è come non averlo toccato: un widget di una cella lì si disegna come sulla Home.
+    cursore degli angoli parte da quelli che si vedono, con la larghezza che il widget ha sulla Home (20 su una cella), e quello
+    che un dito sceglie resta, anche 30: scelto a mano diventa appena più di 30 (`Base.roundedBy` in `Editor.kt`, con test in
+    `EditorTest`), se no sarebbe come non averlo toccato e su una cella tornerebbe a 20.
   - L'accento di un widget della Home è quello del tema, o quello che la Home ha di suo: preso dalla sua foto, se così è
     scelto (`Theme.litBy`, `sfondo-e-velo.md`), o quello di una Home girata (`turnedAccent`). Quello della foto, dove la Home
     non ha un velo, anche sulla lastra del vetro del tema, che lì è il vetro della Home (`lit`): non su un fondo di un colore suo.
@@ -109,7 +111,9 @@
     stessa app che non ne aveva: con un'app che non ne dà mai andrebbero e verrebbero a ogni canzone, e a ogni ritorno sulla Home.
   - Android dice cosa suona solo a chi ha l'accesso alle notifiche. È lo stesso della ricerca, e lì c'è perché questo widget non ne
     legge nessuna (`ricerca-messaggi.md`). Si chiede quando un widget così arriva sulla Home, dalla pagina Widget o dall'editor, e
-    a un tocco quando manca (`HomeState.allowing`); mai da soli, e mai all'avvio. Che manchi si dice prima di «Niente in
+    a un tocco quando manca (`HomeState.allowing`); mai da soli, e mai all'avvio. Dall'editor solo se la parte arriva con lui: un
+    widget nuovo, o uno che prima non l'aveva (`brings`, con test in `EditorTest`, contro il widget com'era quando l'editor si è
+    aperto); chi ha detto «Non ora» non se lo sente chiedere di nuovo a ogni salvataggio. Che manchi si dice prima di «Niente in
     riproduzione» (`quiet`): a chi non può saperlo Android risponde che non c'è nessuno, e lo si guarda di nuovo anche quando il
     widget dice quanto è grande la copertina. Senza, un tocco non avrebbe niente da chiedere.
   - Quando niente suona dice quale app è stata l'ultima (`getMediaKeyEventSessionPackageName`), e il suo tasto la fa ripartire come
@@ -143,6 +147,9 @@
   - Nella pagina Widget e nell'editor c'è una canzone inventata (`rememberSample`), mai quella che suona. Nel debug se ne mette una
     dalla riga di comando: `--es plays song|waits|bare|radio|nothing|silent|refused --es app <package>`, con `--es title` e
     `--es artist` (`invented`): da lì in poi Android non è più ascoltato.
+  - Aggiunta nell'editor (`newPart`, con test in `EditorTest`), come l'«Agenda», prende tutto un widget che non ha altro; in
+    uno che ha già qualcosa non gli va sopra: è una striscia in fondo (x 0, y 0,55, larga 1, alta 0,45) dove il widget ha due
+    righe o più, la metà destra (x 0,5, larga 0,5) dove ne ha una. Nasce già scelta.
   - Una versione prima della 0.8.0 che trova la parte in `settings.json` la lascia e tiene il resto; un file che la contiene, una copia
     di tutto o un widget condiviso, non lo prende, e dice che viene da una versione più nuova.
 - «Agenda» è una parte sola, `agenda`, che si impagina da sé come «In riproduzione» (il widget di serie è `11-agenda.json`, 4×2,
@@ -189,7 +196,7 @@
     prende anche il suo posto, e il segno non si disegna; dove non ci sta nemmeno così, o in una striscia, resta «Agenda» da solo
     (TalkBack la dice sempre). Dove stanno lo dice `AgendaLayout` (`refusedFrom`,
     `refusedLines`, `unsignedLines`, `refusedFirst`), puro, e `AgendaTest` lo mette accanto a `PlayingLayout`. Si chiede quando il widget
-    arriva sulla Home, dalla pagina Widget o dall'editor (`MainActivity.asks`), e
+    arriva sulla Home, dalla pagina Widget o dall'editor (`MainActivity.asks`; dall'editor solo se prima non l'aveva, come sopra), e
     a un tocco (`HomeState.dating`, `AllowCalendar`): prima la nostra domanda, poi Android. Mai da soli, mai all'avvio. **Un sì vale
     anche per la ricerca** (`Search.calendarGiven`). Dopo due no Android non chiede più: allora si apre la sua pagina per myGlass.
     Quando lo toglie chiude myGlass, che riparte con la Home com'era (`agenda-taken-back`).

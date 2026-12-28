@@ -75,6 +75,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -129,6 +130,7 @@ import io.github.sirionero.myglass.ui.pageSide
 import io.github.sirionero.myglass.ui.press
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+import kotlin.math.nextUp
 import kotlin.math.roundToInt
 
 /** What the app picker is open for. */
@@ -241,13 +243,13 @@ fun Editor(
             if (part == null) {
                 AddCard { kind ->
                     if (spec.parts.size < WidgetSpec.MAX_PARTS) {
-                        change("", spec.plus(newPart(kind)))
+                        change("", spec.plus(newPart(kind, spec)))
                         chosen = spec.parts.lastIndex
                         if (kind == PartKind.App) picking = Picking.Part
                         if (kind == PartKind.Photo) pickPhoto()
                     }
                 }
-                WidgetCard(spec) { step, to -> change(step, to) }
+                WidgetCard(spec, spec.wideIn(cell, page)) { step, to -> change(step, to) }
             } else {
                 PartCard(part, chosen, ::edit, pickApp = { picking = it }, pickPhoto = ::pickPhoto, apps = apps)
                 OrderCard(
@@ -313,7 +315,8 @@ private fun Tool(glyph: Glyph, label: String, there: Boolean = true, onClick: ()
     Alignment.Center,
 ) { GlyphIcon(glyph, LocalTheme.current.ink.copy(alpha = if (there) 1f else 0.3f)) }
 
-private fun newPart(kind: PartKind): Part = when (kind) {
+/** A new part of this [kind], for a widget that is [into] so far. */
+internal fun newPart(kind: PartKind, into: WidgetSpec): Part = when (kind) {
     PartKind.Text -> Part(kind, x = 0.12f, y = 0.38f, w = 0.76f, h = 0.24f, text = "{weekday} {day}", weight = 600)
     PartKind.Ring -> Part(kind, x = 0.25f, y = 0.25f, w = 0.5f, h = 0.5f, colour = "accent")
     PartKind.Bar -> Part(kind, x = 0.12f, y = 0.80f, w = 0.76f, h = 0.07f, colour = "accent", thick = 1f)
@@ -323,9 +326,39 @@ private fun newPart(kind: PartKind): Part = when (kind) {
     PartKind.Photo -> Part(kind, x = 0.08f, y = 0.08f, w = 0.84f, h = 0.84f, thick = 0.3f)
     PartKind.Shape -> Part(kind, x = 0.30f, y = 0.30f, w = 0.40f, h = 0.40f, colour = "accent", thick = 1f)
     PartKind.Pane -> Part(kind, x = 0.20f, y = 0.30f, w = 0.60f, h = 0.40f, thick = 0.6f)
-    PartKind.Playing -> Part(kind, x = 0f, y = 0f, w = 1f, h = 1f, colour = "accent")
-    PartKind.Agenda -> Part(kind, x = 0f, y = 0f, w = 1f, h = 1f, colour = "accent")
+    PartKind.Playing, PartKind.Agenda -> Part(kind, colour = "accent").laidIn(into)
 }
+
+/**
+ * Where a part that lays itself out comes into a widget, as what plays and the events do: all of it, if there is nothing else
+ * there. Else beside what there is, and not over it: a strip along the bottom of a widget two rows high or more, the right half
+ * of one that is one row high. Each of the two has a form of its own for that.
+ */
+private fun Part.laidIn(widget: WidgetSpec): Part = when {
+    widget.parts.isEmpty() -> copy(x = 0f, y = 0f, w = 1f, h = 1f)
+    widget.h >= 2 -> copy(x = 0f, y = 0.55f, w = 1f, h = 0.45f)
+    else -> copy(x = 0.5f, y = 0f, w = 0.5f, h = 1f)
+}
+
+/**
+ * Whether a widget saved as this brings onto the Home a part of this [kind], as what plays and the events, that it didn't have
+ * [before] the editor: then what that part wants is asked for. A new widget had nothing before. One that had it was asked for
+ * that when it came, and who said «Not now» then is not asked again each time the widget is saved.
+ */
+internal fun WidgetSpec.brings(kind: PartKind, before: WidgetSpec?): Boolean =
+    parts.any { it.kind == kind } && before?.parts?.none { it.kind == kind } != false
+
+/** The room that a cell of the Home leaves around a widget, on both sides together. */
+private val Room = 14.dp
+
+/** How wide a widget is on the Home, where a [cell] is so large and a [page] has so many: its cells, but for the room around it. */
+private fun WidgetSpec.wideIn(cell: DpSize, page: IntSize): Dp = cell.width * w.coerceAtMost(page.width) - Room
+
+/**
+ * The corners as round as a finger has chosen them, [hand], for a widget: they stay so on the Home. As round as every pane too,
+ * which a widget has where its file says nothing and goes less round with a quarter of its width ([roundIn]): chosen, it doesn't.
+ */
+internal fun Base.roundedBy(hand: Float): Base = copy(radius = if (hand == Base().radius) hand.nextUp() else hand)
 
 /** The widget at the size it has on the Home, or as large as there is room for. */
 @Composable
@@ -342,9 +375,8 @@ private fun Stage(
     modifier: Modifier,
 ) = BoxWithConstraints(modifier, Alignment.Center) {
     val theme = LocalTheme.current
-    val room = 14.dp
-    val w = cell.width * spec.w.coerceAtMost(page.width) - room
-    val h = cell.height * spec.h.coerceAtMost(page.height) - room
+    val w = spec.wideIn(cell, page)
+    val h = cell.height * spec.h.coerceAtMost(page.height) - Room
     val scale = minOf(1f, (maxWidth - 40.dp) / w, (maxHeight - 34.dp) / h)
     val now by rememberUpdatedState(spec)
     val selected by rememberUpdatedState(chosen)
@@ -485,7 +517,7 @@ private fun AddCard(add: (PartKind) -> Unit) = Block(stringResource(R.string.add
 }
 
 @Composable
-private fun WidgetCard(spec: WidgetSpec, change: (String, WidgetSpec) -> Unit) = Block(stringResource(R.string.the_widget)) {
+private fun WidgetCard(spec: WidgetSpec, wide: Dp, change: (String, WidgetSpec) -> Unit) = Block(stringResource(R.string.the_widget)) {
     val theme = LocalTheme.current
     val base = spec.base
     fun ground(step: String, to: Base) = change("base/$step", spec.copy(base = to))
@@ -504,7 +536,8 @@ private fun WidgetCard(spec: WidgetSpec, change: (String, WidgetSpec) -> Unit) =
             val clear = base.clear ?: if (base.ground == Ground.Glass) 1f - theme.look.glass.cover else 0.08f
             Slider(stringResource(R.string.transparency), clear) { ground("clear", base.copy(clear = it)) }
         }
-        Slider(stringResource(R.string.corners), base.radius, 0f, 60f) { ground("radius", base.copy(radius = it)) }
+        // As round as they are seen, on a widget as wide as it is: one cell of the usual grid, with nothing chosen, has 20.
+        Slider(stringResource(R.string.corners), base.roundIn(wide.value), 0f, 60f) { ground("radius", base.roundedBy(it)) }
         Slider(stringResource(R.string.relief), base.relief, 0f, 2f, middle = true) { ground("relief", base.copy(relief = it)) }
     }
 }
