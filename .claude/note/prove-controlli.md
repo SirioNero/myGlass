@@ -362,16 +362,17 @@
     (`A_JOT_HOUSE`): `jot-first` (la pagina come la si trova la prima volta, con l'amica che non permette gli elenchi,
     `house-notes-off`, ed è anche un'app di note: «Nessun posto» acceso, «Un elenco di casa», che apre l'amica, «Friend», e
     una frase sola, quella di dove permetterli; nessun elenco, niente scelto e nessuna riga chiesta; foto `jot-first-page`; poi
-    l'amica torna `house-notes`), `jot-choose` (nella pagina "Ricerca" «Scrivi le note in» ha «Nessun posto», scelto, «Note»,
+    l'amica torna `house-notes` e myGlass riparte da capo, con `restart()`: dopo il `kill -9` di `allow_house` Android ridarebbe
+    la pagina giù alle note), `jot-choose` (nella pagina "Ricerca" «Scrivi le note in» ha «Nessun posto», scelto, «Note»,
     «Spesa», «Spesa (2)» e «Friend»; l'amica riceve un `lists` in più e nessuna riga; scelto «Note» col dito, `granted.json` ha
     l'elenco col suo nome e le sue 30 lettere, `search.json` solo `"notes": "house"`; foto `jot-choose-first` e
     `jot-choose-list`), `jot-write` (Vai sulla tastiera non scrive niente; un tocco sulla riga ne scrive una, e la riga dice
     «Scritta in Note» con le parole e Annulla, che la toglie; due tocchi svelti una sola; con l'amica lenta, `house-notes-slow`
     (14 s, e myGlass ne aspetta 12), «Forse scritta in Note», anche dopo la risposta tarda, e un tocco lì non fa niente; le
     parole restano nel campo; foto `jot-written` e `jot-maybe`), `jot-scrolled` («giochi da tavolo», che trova venti app da
-    scaricare e nessuna del telefono: scritta la riga, «Mostra altri» sopra di lei la spinge lontano dallo schermo, e riportata
-    giù col dito dice ancora «Scritta in Note» con Annulla, senza scrivere di nuovo; foto `jot-scrolled-back`), `jot-quiet`
-    (niente di quello che si è scritto nel log di myGlass né nei suoi file).
+    scaricare e nessuna del telefono: scritta la riga, il «Mostra altri» delle app da scaricare (più giù c'è quello del web) la
+    spinge lontano dallo schermo, e riportata giù col dito dice ancora «Scritta in Note» con Annulla, senza scrivere di nuovo;
+    foto `jot-scrolled-back`), `jot-quiet` (niente di quello che si è scritto nel log di myGlass né nei suoi file).
   - `jot-more`, con l'elenco Note già scelto (`A_JOT`): `jot-app` (scelta «Friend» come app di note, la riga dice «Si apre
     Friend col testo» e due tocchi svelti la aprono una volta, con le parole, che il suo log conferma con lo SHA-256: da un
     segno scritto nel log prima dei tocchi, Android dice una sola richiesta `START … CREATE_NOTE` per l'amica e l'amica una
