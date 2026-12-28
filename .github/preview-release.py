@@ -13754,6 +13754,13 @@ def players_themes():
         raise Wrong("; ".join(missing))
 
 
+def more_under(title):
+    """The box of «Mostra altri» right under this song of the friend, before the group that comes next: not the one of the web,
+    which may be further down."""
+    last, web = find(title), find("Sul web")
+    return last and next((box for box in boxes_of("Mostra altri") if box[1] >= last[3] and (not web or box[3] <= web[1])), None)
+
+
 def players_said():
     """Pictures of the row of the friend on the theme and the photo there are: while it is asked, when it did not answer in time, when it found
     nothing, when it found more songs than a row has under it, before and after «Mostra altri», which shows all of them, and
@@ -13776,14 +13783,14 @@ def players_said():
             time.sleep(1)
             go(on(more), *MORE_SONGS, fault=Wrong, within=10)
             bring(MORE_SONGS[1])
-            if not under_row(typed, *SONGS, *MORE_SONGS) or find(more):
+            if not under_row(typed, *SONGS, *MORE_SONGS) or more_under(MORE_SONGS[1]):
                 missing.append(f"{like}: «{more}» did not show all the songs under the row")
             picture(f"players-said-{like}-all")
         elif like == "player-parts":
             # The first three at once; the rest a moment later under them, with one of the three again, which is not shown twice.
             if not under_row(typed, *SONGS) or find(MORE_SONGS[0]):
                 missing.append(f"{like}: while it looks in its other services there are not its first three songs alone under its row")
-            if not wait(ANSWERS_HERE, more, within=20):
+            if not on_screen(lambda: find(ANSWERS_HERE) and more_under(SONGS[2]), 20):
                 missing.append(f"{like}: the rest did not come under its first songs, with «{more}», and the row does not say again that its songs come here")
                 continue
             picture(f"players-said-{like}-rest")
@@ -19857,7 +19864,7 @@ STEPS = [
     ("player-stays", "a music app without a search of its own that says no keeps its row where it was, paler, saying that it can't be searched, until other words, and a touch there asks it nothing; with one letter more it has no row", player_stays),
     ("players-bad-quiet", "nor is anything of that in the log, nor in the files", players_quiet),
     group("players-seen", OPENED, A_PLAYER_ON),
-    ("players-themes", "pictures of the row of a music app with its button that plays at once, of what it found under it and of its card on the page, light, dark, on white panels and with letters twice as large; on the light one also of the row while the app is asked, when it did not answer in time, when it found nothing, and with more songs than three, before and after Mostra altri", players_themes),
+    ("players-themes", "pictures of the row of a music app with its button that plays at once, of what it found under it and of its card on the page, light over a dark photo, dark, on white panels and over the photo with letters twice as large; over the photo also of the row while the app is asked, when it did not answer in time, when it found nothing, with more songs than three, before and after Mostra altri, and while it looks in its other services too, before the rest comes under its first songs", players_themes),
     group("phone", OPENED, A_GUEST),
     # The last one that changes something: from here on myGlass is the wallpaper, and Android takes the colours of the
     # phone from it. The widget that this group begins with is on the Home all the while.
