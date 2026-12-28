@@ -215,7 +215,7 @@ class ErrandTest {
         assertEquals(null, of())
         assertEquals("com.android.deskclock", of(android))
         assertEquals("com.android.deskclock", of(android, chosen = "com.android.deskclock"))
-        // Android's own wants a permission that myGlass has not: one that it may ask goes first, the one opened more.
+        // Where the one that Android opens wants a permission that myGlass has not, one that it may ask goes first, the one opened more.
         assertEquals("com.clockyou", of(android, fossify, you, chosen = "com.android.deskclock"))
         assertEquals("org.fossify.clock", of(android, fossify, you, chosen = "org.fossify.clock"))
         assertEquals("org.fossify.clock", of(android, fossify))

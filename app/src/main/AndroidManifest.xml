@@ -20,6 +20,11 @@
          nothing, and without it all the rest is the same. Only to read them: WRITE_CALENDAR is not here. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
 
+    <!-- Only for the card of a timer or an alarm in the search, and only after a touch on it: the clock of Android sets one
+         only for an app that has this, and it is given only how long, or the hour and the minutes (search/Clocks.kt). Android
+         asks nothing, and with it myGlass can do nothing but ask a clock. -->
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+
     <!-- The private space, from Android 15: Android shows it only to the default Home that has this, and asks nothing. Of
          it nothing is kept: see apps/PrivateSpace.kt. -->
     <uses-permission android:name="android.permission.ACCESS_HIDDEN_PROFILES" />

@@ -14,12 +14,13 @@ import kotlinx.coroutines.flow.asStateFlow
 /*
  * Who sets a timer or an alarm on this phone (Group.Clock): the clock apps that answer for AlarmClock.ACTION_SET_TIMER and
  * ACTION_SET_ALARM, among those of the list of the apps. Android is asked each time the search gets ready (Search.warm), away from the
- * thread that draws, as for a new event (EventInsert.kt): no line of `<queries>`, as the clocks are seen by their icon, and no
- * permission. Which one is used is decided by a pure rule (chooseClock, in Errand.kt).
+ * thread that draws, as for a new event (EventInsert.kt): no line of `<queries>`, as the clocks are seen by their icon. Which one is
+ * used is decided by a pure rule (chooseClock, in Errand.kt).
  *
  * A clock is asked only with a touch on the card that names it, and it receives only numbers: how long, or the hour and the minutes.
- * One whose activity wants a permission that myGlass has not (the clock of Android wants SET_ALARM) is only opened, as from the list
- * of the apps, with nothing given to it; its card says so.
+ * The clock of Android wants SET_ALARM, which myGlass has for this alone and Android gives without asking: then it starts the timer,
+ * or sets the alarm, and opens on it. One whose activity wants a permission that myGlass has not is only opened, as from the list of
+ * the apps, with nothing given to it; its card says so.
  */
 
 /** The clock that sets a [timer], and the one that sets an [alarm]: null where none of the apps does. */

@@ -268,8 +268,8 @@ fun spanPieces(parts: List<Pair<TimerPart, Int>>, say: (TimerPart, Int) -> Strin
 /**
  * An app that answers for a timer or an alarm (`AlarmClock.ACTION_SET_TIMER`, `ACTION_SET_ALARM`): its package ([app]) with the
  * [activity] that does, its [name] as in the list of the apps, and whether myGlass [may] ask it: where that activity wants no
- * permission, or one that myGlass has (`ActivityInfo.permission`). The clock of Android wants `SET_ALARM`, which myGlass has not: then
- * its card only opens it.
+ * permission, or one that myGlass has (`ActivityInfo.permission`), as `SET_ALARM`, which the clock of Android wants. Where it wants
+ * another one, its card only opens it.
  */
 data class ClockApp(val app: String, val activity: String, val name: String, val may: Boolean)
 
