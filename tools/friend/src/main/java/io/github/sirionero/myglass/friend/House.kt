@@ -50,6 +50,13 @@ private const val BEFORE = "house-before"
 private const val REFUSES = "house-refuses"
 
 /**
+ * One more, only for the pictures of the page on GitHub: open, in the language of the friend (English, or Italian), with a few
+ * things that look well and a thermometer that stays as warm as it is. With [LOW] after it, its island lamp is so dim already.
+ */
+private const val SHOWN = "house-shown"
+private const val LOW = "-low"
+
+/**
  * How long a slow one takes, by what it is asked: under the five seconds that myGlass waits for a hello or a list, and the eight
  * for a look.
  */
@@ -119,7 +126,7 @@ class House : ContentProvider() {
     /** One that has just let myGlass in has nothing until this. */
     private fun refresh() = Bundle().apply {
         if (context!!.letsIn) {
-            for (one in HOME) one.look(switched = context!!.houseIs == LIVED)
+            for (one in home) one.look(switched = context!!.houseIs == LIVED, warmer = context!!.houseIs?.startsWith(SHOWN) != true)
             looked = true
             stamp = System.currentTimeMillis()
         }
@@ -127,8 +134,9 @@ class House : ContentProvider() {
     }
 
     private fun act(id: String?, verb: String?, level: Int?): Bundle {
-        val one = HOME.find { it.id == id }
-        Log.i("Friend", "The house is told: $verb")
+        val one = home.find { it.id == id }
+        // For the pictures, the level too: there is nothing true to keep quiet about.
+        Log.i("Friend", "The house is told: $verb" + if (context!!.houseIs?.startsWith(SHOWN) == true && level != null) " to $level" else "")
         if (context!!.houseIs == DIES) Process.killProcess(Process.myPid())
         val result = if (one == null || !one.takes(verb, level)) "not_allowed" else one.goes(verb!!, level)
         return Bundle().apply {
@@ -149,7 +157,7 @@ class House : ContentProvider() {
     private fun lights(room: String?, verb: String?, level: Int?): Bundle {
         Log.i("Friend", "The house is told: $verb")
         if (context!!.houseIs == DIES) Process.killProcess(Process.myPid())
-        val lights = HOME.filter { it.roomId == room && it.kind == "light" && it.verb != null }
+        val lights = home.filter { it.roomId == room && it.kind == "light" && it.verb != null }
         val result = when {
             lights.isEmpty() -> "changed"
             verb !in setOf("on", "off", "level") || (verb == "level") != (level != null) || level != null && level !in 0..100 -> "not_allowed"
@@ -173,8 +181,12 @@ class House : ContentProvider() {
                 Something("light.words", "Luce breve", "Veranda", "light", "off", words = long),
             )
         }
-        else -> HOME
+        else -> home
     }
+
+    /** What it has, all of it: that of the pictures, in its language, or else the house of the checks. */
+    private val home: List<Something>
+        get() = context!!.let { here -> if (here.houseIs?.startsWith(SHOWN) == true) shown(here, low = here.houseIs!!.endsWith(LOW)) else HOME }
 
     override fun getType(uri: Uri) = null
     override fun insert(uri: Uri, values: ContentValues?) = null
@@ -185,6 +197,47 @@ class House : ContentProvider() {
     private companion object {
         var stamp = System.currentTimeMillis()
         var looked = false
+
+        /** The house of the pictures, made the first time that it is asked for, in the language that the friend has then. */
+        private var pictured: List<Something>? = null
+
+        fun shown(context: Context, low: Boolean): List<Something> = pictured ?: run {
+            val italian = context.resources.configuration.locales[0].language == "it"
+            val bright = if (low) 20 else 60
+            if (italian) {
+                listOf(
+                    Something("light.isola", "Lampada isola", "Cucina", "light", "on", bright = bright, roomOpens = 1),
+                    Something("light.pensile", "Pensile", "Cucina", "light", "off"),
+                    Something("media.altoparlante", "Altoparlante", "Cucina", "media", "playing", volume = 30, detail = "Maree di vetro · Banda Nebbiolina"),
+                    Something("media.radiolina", "Radiolina", "Cucina", "media", "playing", volume = 45, detail = "Onde di sale · Coro Brezzamarina"),
+                    Something("sensor.cucina", "Termometro", "Cucina", "sensor", null, number = 22.0, unit = "°C"),
+                    Something("light.veranda", "Luce veranda", "Veranda", "light", "off"),
+                    Something("light.soppalco", "Luce soppalco", "Soppalco", "light", "on"),
+                    Something("switch.acquario", "Presa acquario", "Soppalco", "switch", "on"),
+                    Something("vacuum.zenzero", "Robot Zenzero", "Soppalco", "vacuum", "paused"),
+                    Something("cover.vialetto", "Cancello vialetto", "Giardino", "gate", "closed"),
+                    Something("alarm.perimetro", "Allarme perimetro", null, "alarm", "armed_night"),
+                    Something("person.ginevra", "Ginevra", null, "person", "away", value = "Palestra", ago = 2 * HOUR, lat = 45.070312, lon = 7.686856),
+                    Something("person.ottavio", "Ottavio", null, "person", "home", ago = 20 * MINUTE),
+                )
+            } else {
+                listOf(
+                    Something("light.island", "Island lamp", "Kitchen", "light", "on", bright = bright, roomOpens = 1),
+                    Something("light.cabinet", "Cabinet light", "Kitchen", "light", "off"),
+                    Something("media.speaker", "Speaker", "Kitchen", "media", "playing", volume = 30, detail = "Glass Tides · The Fog Band"),
+                    Something("media.radio", "Radio", "Kitchen", "media", "playing", volume = 45, detail = "Salt Waves · Sea Breeze Choir"),
+                    Something("sensor.kitchen", "Thermometer", "Kitchen", "sensor", null, number = 22.0, unit = "°C"),
+                    Something("light.porch", "Porch light", "Porch", "light", "off"),
+                    Something("light.loft", "Loft light", "Loft", "light", "on"),
+                    Something("switch.aquarium", "Aquarium plug", "Loft", "switch", "on"),
+                    Something("vacuum.ginger", "Ginger the robot", "Loft", "vacuum", "paused"),
+                    Something("cover.driveway", "Driveway gate", "Garden", "gate", "closed"),
+                    Something("alarm.perimeter", "Perimeter alarm", null, "alarm", "armed_night"),
+                    Something("person.ginevra", "Ginevra", null, "person", "away", value = "Gym", ago = 2 * HOUR, lat = 45.070312, lon = 7.686856),
+                    Something("person.ottavio", "Ottavio", null, "person", "home", ago = 20 * MINUTE),
+                )
+            }.also { pictured = it }
+        }
         val HOME = listOf(
             Something("light.veranda", "Luce veranda", "Veranda", "light", "off", opens = 1),
             Something("light.soppalco", "Luce soppalco", "Soppalco", "light", "on"),
@@ -308,10 +361,13 @@ private class Something(
         )
     }
 
-    /** It is looked at once more: it gets warmer all the time, for who watches that. And a lamp may have been [switched] meanwhile. */
-    fun look(switched: Boolean) {
+    /**
+     * It is looked at once more: it gets warmer all the time, for who watches that, unless it is not to be [warmer]. And a lamp
+     * may have been [switched] meanwhile.
+     */
+    fun look(switched: Boolean, warmer: Boolean = true) {
         at = System.currentTimeMillis()
-        number = number?.plus(0.5)
+        if (warmer) number = number?.plus(0.5)
         if (switched && kind == "light") state = verb ?: state
     }
 
