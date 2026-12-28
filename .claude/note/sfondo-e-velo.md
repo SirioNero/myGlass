@@ -78,9 +78,10 @@
   forte meno il più debole, da 16 livelli in su), al quadrato, così la luce di un tramonto vince sul cielo più largo e più
   spento; una tinta conta le vicine fino a 30 gradi, sempre meno, e quanta foto è: niente sotto il 3%, tutta dal 7% (un fiore
   non è il prato); e il colore è la media dei punti di quella tinta, quanto pesano. Niente passa da una cosa all'altra per un
-  soffio, così la stessa foto letta un po' diversa ha lo stesso colore: provate 36 foto (tramonti, mare, legno, città di notte,
-  neve, un viso, bianco e nero, un colore solo, la notte e il giorno della Preview), com'erano, a metà, ricompresse, con due modi
-  di arrotondare, nessuna si sposta di più di 1 su 100 in OKLab e di 4 gradi di tinta (lo scurimento non lo tocca). Non a gruppi
+  soffio, così la stessa foto letta un po' diversa ha lo stesso colore: provate 36 foto disegnate (tramonti, mare, legno, città
+  di notte, neve, un viso, bianco e nero, un colore solo, la notte e il giorno della Preview) e 10 vere, com'erano, a metà,
+  ricompresse, con due modi di arrotondare, nessuna si sposta di più di 3 su 100 in OKLab e di 4 gradi di tinta (lo scurimento
+  non lo tocca). Non a gruppi
   di colori prendendo il più vivo: dove due sono vivi quasi uguali un arrotondamento fa vincere l'altro, e la foto della Preview
   scurita di 0,3 aveva il pesco del tramonto con Android 17 e l'azzurro del cielo con il 15 (le due copie sono in
   `src/test/resources/photo`, per `PhotoColourTest`). Una foto grigia, quasi nera o bianca non ha colore, e allora la scelta non
