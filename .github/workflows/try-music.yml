@@ -35,7 +35,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # The run of Release whose artifact «myGlass» is tried as `signed`: now the 0.8.1, which the user has the link to publish.
+  # The run of Release whose artifact «myGlass» is tried as `signed`, the last of
+  # `gh api "repos/SirioNero/myGlass/actions/workflows/release.yml/runs?per_page=3"`: its versionName says what it is.
   SIGNED_RUN: "52252222762"
   # The Xonos that the user has (latest, or a tag), and the branch with what it does for myGlass, built here.
   XONOS_RELEASE: latest
