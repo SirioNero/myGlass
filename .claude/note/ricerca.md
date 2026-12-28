@@ -67,8 +67,8 @@
   `RecentPane.kt` mostra). Arriva a qualcosa un tocco, o Vai, che apre o fa qualcosa fuori dal riquadro: un'app, un contatto o
   i suoi tasti, una conversazione, una notifica, un impegno o la sua freccia, un file, una pagina, un tasto di casa, «Cerca …
   sul web», uno store, un'app da scaricare, un risultato del web, una canzone suonata, un'app di musica che si apre sui suoi
-  risultati o ▶, un impegno nuovo, una nota scritta, un conto copiato (`Searching.reached`; quello che passa da
-  `Searching.start` quando Android l'ha aperto). Non ci arrivano «Mostra altri», «Mostra risultati dal web», un'app di musica
+  risultati o ▶, un impegno nuovo, una nota scritta, un conto copiato, lo spazio privato chiesto ad Android (`Searching.reached`;
+  quello che passa da `Searching.start` quando Android l'ha aperto). Non ci arrivano «Mostra altri», «Mostra risultati dal web», un'app di musica
   che risponde qui (chiede e resta), le proposte, la X. Il menu di un'app trovata, con le sue scorciatoie, non lo dice.
   - Una ricerca sola chiusa senza arrivare a niente resta in memoria, un oggetto solo e mai su disco (`Left`, in
     `Search.keeping`), per il tempo di «Tieni la ricerca» (`Choices.keep`, di serie 5 minuti), contato da quando si è chiusa
@@ -78,7 +78,9 @@
     si vede e quanto è salita: `Scrolled`), e le risposte già arrivate dal web e dalle app di musica, che non si richiedono:
     finché c'è `Search.rest` non le butta, e dopo le butta solo se nessun riquadro le mostra (`Keeping.shows`). Le righe delle
     fonti del telefono no: si rifanno dalle parole, coi dati che restano il loro minuto (`Shelf`), così uno spazio privato
-    richiuso, un'app tolta, un messaggio cancellato o una notifica andata non tornano.
+    richiuso, un'app tolta, un messaggio cancellato o una notifica andata non tornano. Il nome dello spazio privato scritto intero
+    non resta mai, toccato o no (`leftOf`): chi aprisse la ricerca dopo leggerebbe il nome di uno spazio nascosto, con la riga che
+    lo apre (`elenco.md`).
   - Torna solo dalla porta della ricerca: l'elenco tirato su è sempre pulito, e «Cerca» sulla Home non mostra mai le parole.
     Riaperta le ha tutte scelte (`TextRange(0, n)`; il colore della scelta è quello del cursore, al 40% sotto le lettere:
     `Field`) con la tastiera su: una lettera le sostituisce, la X le toglie. Il punto lo chiede `Return` con

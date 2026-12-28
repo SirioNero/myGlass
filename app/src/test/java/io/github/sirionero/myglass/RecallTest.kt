@@ -86,6 +86,21 @@ class RecallTest {
     }
 
     @Test
+    fun `the whole name of the private space is never left to be found again, touched or not`() {
+        val space = listOf("Spazio privato", "Private space")
+        for (written in listOf("Spazio privato", "spazio  PRIVATO ", "private space")) {
+            assertNull(written, leftOf(written, spent = null, opened = emptySet(), at = null, now = 7, space = space))
+            assertNull(written, leftOf(written, spent = written, opened = emptySet(), at = null, now = 7, space = space))
+        }
+        // Words that are not its whole name say nothing of it, and are kept; and so is its name where there is no space.
+        assertNotNull(leftOf("spazio", spent = null, opened = emptySet(), at = null, now = 7, space = space))
+        assertNotNull(leftOf("spazio privato casa", spent = null, opened = emptySet(), at = null, now = 7, space = space))
+        assertNotNull(leftOf("spazio privato", spent = null, opened = emptySet(), at = null, now = 7, space = emptyList()))
+        // Asked for from its row, it has reached something, and it is never among the recent searches either.
+        assertNull(Found.Space.reached)
+    }
+
+    @Test
     fun `the age of a recent search is not fooled by a hand on the clock, and a clock put back makes nothing younger`() {
         val then = at(wall = 10 * day, since = 5 * day)
         // The same start of the phone: the clock that no hand moves, whatever the wall one says.

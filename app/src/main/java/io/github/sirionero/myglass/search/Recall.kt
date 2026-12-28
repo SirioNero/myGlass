@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass.search
 
+import io.github.sirionero.myglass.apps.asksForSpace
 import kotlinx.serialization.Serializable
 import java.text.Normalizer
 import java.util.Locale
@@ -51,10 +52,11 @@ internal fun Left.alive(now: Long, minutes: Int): Boolean = minutes > 0 && words
 
 /**
  * What closing the search alone leaves [now]: what was [written], unless it reached something with those very words ([spent]), and
- * nothing for nothing written.
+ * nothing for nothing written. Nor the whole name of the private space, as one of its names that find it says it ([space]), touched
+ * or not: whoever opened the search after that would read it, with the row that opens a space that is hidden while it is locked.
  */
-internal fun leftOf(written: String, spent: String?, opened: Set<Group>, at: Scrolled?, now: Long): Left? =
-    if (written.isBlank() || written == spent) null else Left(written, opened, at, now)
+internal fun leftOf(written: String, spent: String?, opened: Set<Group>, at: Scrolled?, now: Long, space: Collection<String> = emptyList()): Left? =
+    if (written.isBlank() || written == spent || asksForSpace(written, space)) null else Left(written, opened, at, now)
 
 /**
  * A moment, as two clocks have it: the [wall] one, in milliseconds since 1970 everywhere in the world, which a change of the hour does
