@@ -19640,6 +19640,59 @@ def together_order():
     return f"from the top {', '.join(order)}; Go sent nothing; the friend was asked once and the stranger never; the note was written once"
 
 
+def together_kept():
+    """«dentista» from its recent search, with the row of the events over opened, the stranger asked and all its songs shown with
+    «Mostra altri»: closed with Back, the search comes back from its button with all of that as it was, and the stranger is not asked
+    again (Left, Opened)."""
+    opens_empty("With two music apps, the notes and the calendar on")
+    from_recent(TOGETHER_FOUND)
+    begin_to_scroll(find(TOGETHER_FOUND) or find(CLEAR))
+    over, opened, row = past_row(4), past_row(4, open=True), f"Cerca “{TOGETHER_FOUND}” in {STRANGER_NAME}"
+    if not wait(over, within=20):
+        raise Wrong(f"«{TOGETHER_FOUND}» has not the row of the four events over. On the screen: {words()}")
+    time.sleep(1)
+    go(on(over), opened, fault=Wrong)
+    bring(row)
+    time.sleep(1)
+    go(on(row), SONGS[0], fault=Wrong, within=15)
+    bring(SONGS[2])
+    more = min((box for box in boxes_of("Mostra altri") if find(row) and box[1] > find(row)[3]), key=lambda box: box[1], default=None)
+    if not more:
+        raise Wrong(f"the stranger found five songs, and there is no «Mostra altri» under its three. On the screen: {words()}")
+    time.sleep(1)
+    touch("swipe", *centre(more) * 2, 60)
+    if not wait(MORE_SONGS[0], within=10):
+        raise Wrong(f"«Mostra altri» did not show all the songs of the stranger. On the screen: {words()}")
+    picture("together-kept-before")
+    asked = players_asked()
+    for _ in range(2):
+        back()
+        if on_screen(lambda: find("Cerca") and not find(CLEAR), 10):
+            break
+    else:
+        raise Unseen(f"Back did not close the search. On the screen: {words()}")
+    go(on("Cerca"), CLEAR, fault=Wrong)
+    if not find(TOGETHER_FOUND):
+        raise Wrong(f"the search closed with Back did not come back with its words. On the screen: {words()}")
+    begin_to_scroll(find(TOGETHER_FOUND))
+    for _ in range(4):
+        if find(MORE_SONGS[0]):
+            break
+        touch("swipe", 540, 1700, 540, 1200, 1500)
+        time.sleep(1)
+    songs = bool(find(MORE_SONGS[0]))
+    # Up a little, never to the top: a finger that pulls the list down from there takes the search away.
+    if not find(opened):
+        touch("swipe", 540, 900, 540, 1300, 1500)
+        time.sleep(1)
+    picture("together-kept-again")
+    wrong = [what for what, bad in ((f"all the songs of the stranger ({MORE_SONGS[0]})", not songs), (f"the row of those over open, as «{opened}»", not find(opened)),
+                                    (f"the stranger not asked again, which was asked {players_asked()[STRANGE] - asked[STRANGE]} times more", players_asked() != asked)) if bad]
+    if wrong:
+        raise Wrong(f"the search found again has not {'; '.join(wrong)}: see together-kept-again.png. On the screen: {words()}")
+    return f"found again with the row of those over open and the five songs of the stranger, asked {asked[STRANGE]} times in all"
+
+
 def together_themes(looks):
     """Pictures, to be looked at, under these [looks]: the search with its field empty, the apps opened more and the recent searches,
     with the keyboard; «dentista domani alle 15» written from its recent search, with the keyboard, and then from the top of its
@@ -20170,6 +20223,7 @@ STEPS = [
     ("together-order", "«dentista domani alle 15» has the two music apps, the new event, the web and the note, in the order of the design; Go sends the words to nobody; a touch on the row of a music app asks that one alone, and one on the note writes it and does nothing else", together_order),
     ("together-themes", "pictures of the search with its field empty, the apps opened more and the recent searches; of «dentista domani alle 15» with the keyboard and down to its end; of «dentista», with the events to come and over: light over a dark photo, and dark", lambda: together_themes(TOGETHER_LOOKS[:2])),
     group("together-seen", OPENED, PAST_EVENTS, TOGETHER_READY),
+    ("together-kept", "«dentista» with the row of the events over open and all the songs of a music app shown, closed with Back, comes back from its button with both as they were, and the app is not asked again", together_kept),
     ("together-themes-more", "the same pictures, light, and with letters twice as large", lambda: together_themes(TOGETHER_LOOKS[2:])),
     group("together-page", OPENED, TOGETHER_READY),
     ("together-pages", "pictures of all of the page of the search, from its top to its end, with all its blocks in use: light over a dark photo, dark, light, and with letters twice as large", lambda: together_page(TOGETHER_LOOKS)),
