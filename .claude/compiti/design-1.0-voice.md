@@ -157,14 +157,18 @@ niente; nessun permesso col ruolo.
 **Le corse**: 5 ([52249095860](https://github.com/SirioNero/myGlass/actions/runs/52249095860)) tutto, ma l'emulatore senza
 finestra non sente: il suo PulseAudio è finto (`audio/paaudio-headless-impl.c` di `external/qemu`), e Android 17 non ha finito;
 6 ([52249904467](https://github.com/SirioNero/myGlass/actions/runs/52249904467)) Home Assistant; 7 e 9 pubblicano; 8
-([52255716993](https://github.com/SirioNero/myGlass/actions/runs/52255716993)) l'emulatore con la finestra (Xvfb).
+([52255716993](https://github.com/SirioNero/myGlass/actions/runs/52255716993)) l'emulatore con la finestra (Xvfb). Con Android
+17, nella 8, system_server è caduto otto volte in 25 minuti nella grafica dell'emulatore (`GoldfishMapper::readFromHost`,
+«hasReadColorBufferDma»), e l'ho fermato: vale solo che un'app sullo schermo sente, che il servizio legato senza il segno o col
+microfono spento è silenziato come con Android 15, e che il riconoscimento scelto ascolta per `client`.
 
 **Cosa vale il tempo dell'emulatore**: poco. È un x86_64 con KVM su 4 core, senza grafica vera; Whisper passa sempre 30 s di
 audio, qualunque sia la frase, e lo stesso modello small sul runner, fuori dall'emulatore (faster-whisper, in Home Assistant),
 scrive in 2 s invece di 30. Dice cosa scrive, che le strade funzionano e cosa Android permette; quanto ci mette un telefono:
 non verificato.
 
-**Non provato**: un telefono vero, GrapheneOS, i suoi gesti e il nome delle sue pagine; Android 17; Sayboard e le parole a metà;
+**Non provato**: un telefono vero, GrapheneOS, i suoi gesti e il nome delle sue pagine; il pallino, Whisper, gli orologi e
+l'assistente con Android 17; Sayboard e le parole a metà;
 myCar come `RecognitionService` (non esiste); i timer di Home Assistant con un altoparlante; la fluidità.
 
 ## Fonti
