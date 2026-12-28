@@ -8092,6 +8092,44 @@ def recent_menu():
         raise Wrong(f"all the recent searches were removed, and {RECENT_FILE} still has some")
 
 
+def recent_cleaned():
+    """Those that are older than the time chosen go from no_backup/recent.json though nobody looks at them: as myGlass starts, one of
+    eight days ago with a week, before the search is opened; and with the page still open, as soon as 1 giorno is chosen there, one of
+    two days ago. The one of a minute ago stays."""
+    folder, now = os.path.dirname(RECENT_FILE), int(adb("shell", "date", "+%s")) * 1000
+    ages = 1, 2 * 24 * 60, 8 * 24 * 60
+    written = [{"words": typed, "at": {"wall": now - minutes * 60_000}, "reached": reached} for minutes, (typed, reached) in zip(ages, WRITTEN_RECENT)]
+    old = running()
+    put = (f"mkdir -p {folder}; cat > {RECENT_FILE}; chown $(stat -c %U:%G {folder}/..) {folder} {RECENT_FILE};"
+           f" chcon $(stat -c %C {folder}/..) {folder} {RECENT_FILE}")
+    restart(lambda: adb("shell", f"kill -STOP {old}; {put}; kill -9 {old}", input=json.dumps(written)))
+
+    def kept():
+        try:
+            return [one.get("words") for one in json.loads(adb("shell", "cat", RECENT_FILE) or "[]")]
+        except ValueError:
+            return None
+    words_of = [one["words"] for one in written]
+    if not until(lambda: kept() == words_of[:2], 20):
+        raise Wrong(f"myGlass started with 1 settimana, and {RECENT_FILE} has {kept()}, and not only {words_of[:2]}")
+    search_door()
+    where_to_look()
+    bring(RECENT_CHIPS[3])
+    try:
+        tap(RECENT_CHIPS[1], near=RECENT)
+        if not until(lambda: chosen_search().get("recent") == 1, 10):
+            raise Wrong(f"1 giorno was chosen, and search.json does not have it: {chosen_search()}")
+        if not until(lambda: kept() == words_of[:1], 10):
+            raise Wrong(f"1 giorno was chosen, and {RECENT_FILE} has {kept()}, and not only {words_of[:1]}")
+        picture("recent-cleaned-page")
+    finally:
+        if find(RECENT_CHIPS[2]):
+            tap(RECENT_CHIPS[2], near=RECENT)
+            until(lambda: chosen_search().get("recent", 7) == 7, 10)
+        page_closed()
+    return f"{words_of[2]!r}, of eight days ago, went as myGlass started; {words_of[1]!r}, of two, as soon as 1 giorno was chosen"
+
+
 def recent_chosen():
     """The page has «Ultime ricerche», 1 settimana until somebody chooses, with «Dimentica» while there are some; No takes them all
     away, and none comes while it is chosen; with 1 settimana again they come."""
@@ -19716,6 +19754,7 @@ STEPS = [
     ("recent-shown", "of eight recent searches three rows and «Mostra altri» are over the keyboard, the newest first; that shows all of them, in their order", recent_shown),
     ("recent-again", "Go with the field empty opens nothing; a touch on a recent search writes its words, with the keyboard and the caret at their end, and they find at once", recent_again),
     ("recent-menu", "held, a recent search has «Rimuovi» and «Rimuovi tutte», which take it away, and all of them with their title", recent_menu),
+    ("recent-cleaned", "those older than the time chosen go from their file though nobody looks: one of eight days ago as myGlass starts, with a week, and one of two days ago as soon as 1 giorno is chosen, with the page open; that of a minute ago stays", recent_cleaned),
     group("recent-more", OPENED),
     ("recent-chosen", "the page has «Ultime ricerche», 1 settimana until somebody chooses; No takes them all away and none comes, and with 1 settimana again they come", recent_chosen),
     ("recent-copy", "a copy of everything has none of the recent searches, nor their file, and put back it leaves those of the phone as they are", recent_copy),

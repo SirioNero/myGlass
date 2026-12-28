@@ -191,10 +191,10 @@ class RecallTest {
     fun `the age of the recent searches is counted while the search is closed, never as it opens and the spring moves it`() {
         val pane = java.io.File("src/main/java/io/github/sirionero/myglass/search/RecentPane.kt").readText()
         val counts = block(pane, "val recount =")
-        assertTrue(counts, "recents.now()" in counts && "recents.clean(" in counts)
-        // Nowhere else, but where it is made.
+        assertTrue(counts, "recents.now()" in counts && "search.cleanRecents()" in counts)
+        // Nowhere else, but where it is made; and the file only once it is known for how long they stay (Search.cleanRecents).
         val rest = pane.replace(counts, "").replace("mutableStateOf(recents.now())", "")
-        assertFalse("recents.now()" in rest || "recents.clean(" in rest)
+        assertFalse("recents.now()" in rest || "cleanRecents()" in rest || "recents.clean(" in pane)
         // Where it opens or closes, only once it is closed; and as the Home comes back on the screen, only if it is closed.
         val turns = block(pane, "snapshotFlow(open).collect")
         assertEquals(listOf("recount()"), Regex("""recount\(\)""").findAll(block(turns, "if (!now)")).map { it.value }.toList())

@@ -115,6 +115,14 @@ class Search private constructor(private val context: Context) {
     /** The words that reached something, under the apps opened more. */
     internal val recents = Recents(context, scope)
 
+    /**
+     * Those of the recent searches that are too old by now go from their file, away from the screen: once it is known how long they
+     * stay, or the week of the beginning would be the time of somebody who chose a month.
+     */
+    internal fun cleanRecents() {
+        scope.launch { recents.clean(choices.known().recent) }
+    }
+
     /** The apps of [of], as they are found. */
     private class Known(val of: List<AppEntry>, val names: List<Named<Found.App>>) {
         val packages: Set<String> by lazy { of.mapTo(HashSet()) { it.component.packageName } }
@@ -175,7 +183,12 @@ class Search private constructor(private val context: Context) {
         scope.launch { choices.now.collect { now -> for (group in Group.entries) source(group).memory?.turn(group in now) } }
         // And so what the search remembers of itself, which "No" lets go of: the recent searches that there are too.
         scope.launch { choices.now.map { it.keep }.distinctUntilChanged().collect { keeping.chosen() } }
-        scope.launch { choices.now.map { it.recent }.distinctUntilChanged().collect { if (it <= 0) recents.forget() } }
+        // Those that are too old by now go from the file at each start, and when another time is chosen: not before the file is read
+        // (cleanRecents).
+        scope.launch {
+            choices.known()
+            choices.now.map { it.recent }.distinctUntilChanged().collect { if (it <= 0) recents.forget() else recents.clean(it) }
+        }
         // Not before the file is read: Android would be told to stop bringing the notifications, and then to begin again, at each start.
         scope.launch {
             choices.known()

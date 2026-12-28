@@ -104,7 +104,7 @@ fun RecentSearches(
     var at by remember { mutableStateOf(recents.now()) }
     val recount = {
         at = recents.now()
-        recents.clean(search.choices.now.value.recent)
+        search.cleanRecents()
     }
     LaunchedEffect(searching) {
         snapshotFlow(open).collect { now ->

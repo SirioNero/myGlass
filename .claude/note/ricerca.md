@@ -93,7 +93,9 @@
     cima; otto al più, la più nuova prima, per il tempo di «Ultime ricerche» (`Choices.recent`, di serie una settimana; «No»
     cancella quelle che ci sono). L'età la dice `Moment`: nella stessa accensione (`BOOT_COUNT`) l'orologio che nessuno sposta,
     se no quello a muro, mai sotto zero. Si conta a ricerca chiusa, lontano dallo schermo: quando si chiude e ogni volta che la
-    Home torna sullo schermo, e lì si pulisce il file; mai mentre si apre, che la molla la muove (`RecentPane.kt`). Non ci vanno mai: le app della riga delle app, che sono già tra le più usate, lo spazio
+    Home torna sullo schermo, e lì si pulisce il file; mai mentre si apre, che la molla la muove (`RecentPane.kt`). Il file si
+    pulisce anche a ogni avvio di myGlass e quando si sceglie un altro tempo, sempre dopo aver letto qual è (`Search.cleanRecents`):
+    con la settimana dell'inizio se ne andrebbero quelle di chi ha scelto un mese. Controllo `recent-cleaned`. Non ci vanno mai: le app della riga delle app, che sono già tra le più usate, lo spazio
     privato (`secret`), conversazioni, SMS e notifiche, le cui parole cercano quello che altri hanno scritto, note, impegni
     nuovi, conti, e quello che `sendable` butta (numeri di telefono, mail, indirizzi, numeri di più di sei cifre, codici, meno di
     tre lettere, più di cinque parole o di 40 segni). I segni sono quelli che non sono spazi: «tv a» ne ha tre.
