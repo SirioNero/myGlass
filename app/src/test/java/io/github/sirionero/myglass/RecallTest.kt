@@ -40,6 +40,7 @@ import io.github.sirionero.myglass.search.searchedOf
 import io.github.sirionero.myglass.search.sendable
 import io.github.sirionero.myglass.search.with
 import io.github.sirionero.myglass.search.without
+import io.github.sirionero.myglass.search.writtenIn
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -49,6 +50,10 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.util.Locale
 
 /** What the search remembers of itself: the search closed without reaching anything, and the recent searches (Recall.kt). */
 class RecallTest {
@@ -99,6 +104,21 @@ class RecallTest {
         assertNull("other words close what was open", opened.of("dentist"))
         assertNull("and coming back to them does not open it again", opened.of("dentista"))
         assertNull(Opened(null).of("dentista"))
+    }
+
+    @Test
+    fun `a search found again has the moment its words were written, which a new event is read from`() {
+        val zone = ZoneId.of("Europe/Rome")
+        val typed = "dentista domani alle 15"
+        val monday = ZonedDateTime.of(2026, 12, 28, 23, 50, 0, 0, zone).toInstant().toEpochMilli()
+        val opened = Opened(leftOf(typed, spent = null, opened = emptySet(), at = null, now = 7, writtenAt = monday))
+        val afterMidnight = monday + 20 * minute
+        val at = opened.writtenAt(typed, afterMidnight)
+        assertEquals("written on Monday, it is read on Monday", monday, at)
+        assertEquals("domani is still Tuesday", LocalDate.of(2026, 12, 29), writtenIn(typed, at, zone, Locale.ITALY)?.first)
+        assertEquals("other words are written now", afterMidnight, opened.writtenAt("dentista domani alle 16", afterMidnight))
+        assertEquals("and so are those words again, once others were there", afterMidnight, opened.writtenAt(typed, afterMidnight))
+        assertEquals(afterMidnight, Opened(null).writtenAt(typed, afterMidnight))
     }
 
     @Test

@@ -50,7 +50,9 @@
   acceso e un'app che apre un impegno nuovo. Non c'è se quello che si è scritto è tutto il nome di una cosa trovata (`namedIn`:
   un'app, un'azione, una conversazione, un contatto, un impegno o il suo luogo, una cosa di casa, una canzone, un'app da
   scaricare), tra quello che c'è adesso e le risposte arrivate in tempo; una che tarda va in fondo, e la scheda resta: niente si
-  sposta sotto il dito. Le regole sono in `search/Plan.kt`, pura (`PlanTest`).
+  sposta sotto il dito. Le regole sono in `search/Plan.kt`, pura (`PlanTest`). Le parole si leggono nel momento in cui sono state
+  scritte (`writtenAt` in `SearchResults`, `Search.last(at)`), non a ogni riga che arriva: «tra due ore» non si muove, e una ricerca
+  ritrovata dopo mezzanotte (`Left.written`, `Opened.writtenAt`) ha «domani» ancora sul giorno che era, che la scheda dice «Oggi».
 - `shown`: con un'ora (`Hour`) o una data col mese (`Date`) sempre; con un giorno da solo (`Weekday`, `FromToday`, `DayNumber`)
   solo se la prima parola del titolo, tolti gli articoli, è sempre un impegno (`ALWAYS`: dentista, medico, visita, esame,
   riunione, cena, pranzo, compleanno, palestra, chiamata…, e le inglesi), e nessuna è una cosa che si cerca (meteo, orari,

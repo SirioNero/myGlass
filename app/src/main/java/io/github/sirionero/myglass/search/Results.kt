@@ -142,7 +142,6 @@ fun SearchResults(
     val jotTo by search.notes.writes.collectAsStateWithLifecycle()
     // Who opens a new event: when that changes, the card says the other one, or goes.
     val newEvents by search.newEvents.app.collectAsStateWithLifecycle()
-    val last = remember(typed, on, ready, stores, now, jotTo, newEvents) { search.last(typed, on, now, jots = jotTo != null) }
     // What the row of a note has come to, for these words toward that place: here, as the list forgets a row that scrolls out of sight.
     val jotted = remember(typed.trim(), jotTo) { Jotting(typed.trim(), jotTo, search.notes.recent, SystemClock::elapsedRealtime) }
     var tail by remember { mutableStateOf(Tail("", emptySet(), Answers(emptyList()), false)) }
@@ -155,6 +154,10 @@ fun SearchResults(
     val past = remember(typed.trim()) { PastFold(reopened.of(typed)?.past) }
     // The apps whose songs are all shown under their rows, for these words: with others they are three again.
     var unfolded by remember(typed.trim()) { mutableStateOf(reopened.of(typed)?.songs.orEmpty()) }
+    // When these words were written, which a new event is read from: «domani» stays the day it was, also in a search found again after
+    // midnight, and «tra due ore» does not move while the rows come.
+    val writtenAt = remember(typed) { reopened.writtenAt(typed, System.currentTimeMillis()) }
+    val last = remember(typed, on, ready, stores, now, jotTo, newEvents, writtenAt) { search.last(typed, on, now, jots = jotTo != null, at = writtenAt) }
     // The music apps that are on, those that refused, and what those that were asked said: all of it changes only with a touch.
     val players = search.players
     val musicApps by players.all.collectAsStateWithLifecycle()
@@ -212,9 +215,10 @@ fun SearchResults(
 
     val pastNow by rememberUpdatedState(past)
     val songsNow by rememberUpdatedState(unfolded)
+    val writtenNow by rememberUpdatedState(writtenAt)
     DisposableEffect(searching, list) {
         list.requestScrollToItem(0)
-        searching.results = { Showing(all, scrolledOf(list), pastNow.fold, songsNow) }
+        searching.results = { Showing(all, scrolledOf(list), pastNow.fold, songsNow, writtenNow) }
         onDispose {
             searching.onGo.forget()
             searching.results = null

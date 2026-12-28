@@ -38,9 +38,9 @@ internal data class Scrolled(val key: Any, val offset: Int)
  * A search alone that closed without any row reaching anything: its [words], the groups whose other rows had been asked for
  * ([opened]), where its list was ([at]), and when it closed ([closed]), on the clock that counts the time since the phone started,
  * sleep too: a change of the hour, or of the date, moves nothing of it. And what else was open: the row of the events over ([past]),
- * and the music apps that had all their songs shown ([songs]), as where the list was is in those. Nothing of what was found: that is
- * looked for again from the words, so a private space locked meanwhile, an app taken away, a message deleted or a notification gone do
- * not come back by themselves.
+ * and the music apps that had all their songs shown ([songs]), as where the list was is in those; and when the words were written, on
+ * the wall clock ([written]), which a new event is read from. Nothing of what was found: that is looked for again from the words, so a
+ * private space locked meanwhile, an app taken away, a message deleted or a notification gone do not come back by themselves.
  */
 internal class Left(
     val words: String,
@@ -49,6 +49,7 @@ internal class Left(
     val closed: Long,
     val past: Fold? = null,
     val songs: Set<String> = emptySet(),
+    val written: Long? = null,
 )
 
 /**
@@ -69,7 +70,8 @@ internal fun leftOf(
     now: Long,
     past: Fold? = null,
     songs: Set<String> = emptySet(),
-): Left? = if (written.isBlank() || written == spent) null else Left(written, opened, at, now, past, songs)
+    writtenAt: Long? = null,
+): Left? = if (written.isBlank() || written == spent) null else Left(written, opened, at, now, past, songs, writtenAt)
 
 /**
  * What a search alone that is back ([left]) had open besides its groups, for its own words and only until they change: other words
@@ -78,6 +80,9 @@ internal fun leftOf(
 internal class Opened(private var left: Left?) {
     /** What it had open, while what is typed is still its [words]. */
     fun of(words: String): Left? = left?.takeIf { it.words.trim() == words.trim() }.also { if (it == null) left = null }
+
+    /** When these [words] were written: as the search that is back had them, while they are its own; else [now]. */
+    fun writtenAt(words: String, now: Long): Long = of(words)?.written ?: now
 }
 
 /**

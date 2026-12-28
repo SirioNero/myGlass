@@ -358,13 +358,14 @@ class Search private constructor(private val context: Context) {
      * What only needs the words that were typed: a new event that they write, the web, in the browser of the phone and in the other
      * apps that look there, the stores, the row that writes them where notes go, where somebody chose a place for them ([jots]), and
      * the row that asks the web for its first results. What the phone finds at once is [now]: with an app or a sum there, nothing
-     * writes the words anywhere (writes).
+     * writes the words anywhere (writes). The event is read as at the moment the words were written ([at], on the wall clock): «domani»
+     * is the day it was then, also in a search found again after midnight.
      */
-    fun last(typed: String, on: Set<Group>, now: List<Section<Found>>, jots: Boolean = false): List<Section<Found>> {
+    fun last(typed: String, on: Set<Group>, now: List<Section<Found>>, jots: Boolean = false, at: Long = System.currentTimeMillis()): List<Section<Found>> {
         val text = typed.trim()
         if (text.isEmpty()) return emptyList()
         return listOf(
-            Section(Group.Plan, listOfNotNull(newEvent(text, on, now))),
+            Section(Group.Plan, listOfNotNull(newEvent(text, on, now, at))),
             Section(Group.Web, webs.lookingWith(SearchEngine.read(choices.now.value.engine)).mapIndexed { at, one -> Found.Web(text, one.takeIf { at > 0 }) }),
             Section(Group.Stores, stores.all.value.filter { it.asks != Asks.No }.map { Found.InStore(text, it) }),
             Section(Group.Jot, listOfNotNull(Found.Jot(text).takeIf { jots && writes(typed, now) })),
@@ -373,13 +374,13 @@ class Search private constructor(private val context: Context) {
     }
 
     /**
-     * The card of the event written in [typed], at this moment on the clock of the phone: where the words may be written somewhere,
-     * where they say enough of when (shown), and where an app opens it.
+     * The card of the event written in [typed], at that moment ([at]) on the clock of the phone: where the words may be written
+     * somewhere, where they say enough of when (shown), and where an app opens it.
      */
-    private fun newEvent(typed: String, on: Set<Group>, now: List<Section<Found>>): Found.Plan? {
+    private fun newEvent(typed: String, on: Set<Group>, now: List<Section<Found>>, at: Long): Found.Plan? {
         val to = newEvents.app.value
         if (Group.Plan !in on || to == null || !writes(typed, now)) return null
-        val written = writtenIn(typed, System.currentTimeMillis(), ZoneId.systemDefault(), Locale.getDefault()) ?: return null
+        val written = writtenIn(typed, at, ZoneId.systemDefault(), Locale.getDefault()) ?: return null
         return if (written.shown) Found.Plan(written, to) else null
     }
 
