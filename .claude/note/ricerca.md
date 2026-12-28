@@ -401,7 +401,10 @@
     nessun elenco è scelto, che la apre; le app di note. Dove la casa non permette l'elenco scelto (le note spente, o una casa di
     prima delle note) il suo chip resta acceso, ed è il solo elenco: una scelta con niente di acceso sembra rotta. Sotto i chip
     una frase sola per dove vanno: di quell'elenco, dove si accende o che la casa va aggiornata per lui, e non cosa farebbe un
-    tocco (`listChips`, `opensHouse`, `notesSays`, con test). Il blocco c'è solo se c'è qualcosa da scegliere o da dire
+    tocco (`listChips`, `opensHouse`, `notesSays`, con test). Dove la casa non lascia entrare myGlass, o non è pronta
+    (`HouseLine.Shut`, `NoteHouse.Closed`), degli elenchi non si dice niente, perché prima va accesa la casa e lo dice la sua riga:
+    niente «Un elenco di casa», niente «ripeti la scelta qui», e dell'elenco scelto solo «Plancia non lo permette ancora: per
+    scrivere in Spesa, accendi Casa qui sopra.», mai l'interruttore delle note. Il blocco c'è solo se c'è qualcosa da scegliere o da dire
     (`choosable`). La scelta è in `search.json` (`Choices.notes`: `house`, il pacchetto, o vuota per nessun posto) e va nelle
     copie; la concessione è in `no_backup/granted.json` (`NotesTo` in `Grants`): l'app con la sua firma e, di un elenco, l'id,
     il nome dato dalla fonte, quello mostrato e quante lettere prende. Da una copia torna la scelta e basta: la pagina dice

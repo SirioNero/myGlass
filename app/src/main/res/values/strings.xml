@@ -467,6 +467,7 @@
     <string name="search_notes_update">Update %1$s to write in the lists at home.</string>
     <string name="search_notes_shut_chosen">Turn on “myGlass can write in your lists” in %1$s to write in %2$s.</string>
     <string name="search_notes_update_chosen">Update %1$s to write in %2$s.</string>
+    <string name="search_notes_closed_chosen">%1$s does not allow it yet: to write in %2$s, turn on %3$s above.</string>
     <string name="search_notes_copied">In the copy, notes went to %1$s: choose again here.</string>
     <string name="search_store">Open the apps to download in</string>
     <string name="search_browser">Browser</string>

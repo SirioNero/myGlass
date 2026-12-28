@@ -358,6 +358,7 @@ private fun NotesBlock(search: Search, sources: Sources, sight: Boolean) {
                 NotesSays.List -> stringResource(R.string.search_notes_list_detail, listName, name)
                 NotesSays.ListShut -> stringResource(R.string.search_notes_shut_chosen, name, listName)
                 NotesSays.ListUpdate -> stringResource(R.string.search_notes_update_chosen, name, listName)
+                NotesSays.ListClosed -> stringResource(R.string.search_notes_closed_chosen, name, listName, stringResource(R.string.find_house))
                 NotesSays.App -> stringResource(R.string.search_notes_app_detail, (place as? Place.App)?.app?.label.orEmpty())
                 NotesSays.Nowhere -> stringResource(R.string.search_notes_nowhere_detail)
                 NotesSays.Shut -> stringResource(R.string.search_notes_shut, name)
