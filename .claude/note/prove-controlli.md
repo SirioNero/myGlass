@@ -545,7 +545,8 @@
     «Formula 1» e «meteo domani» non hanno la scheda), `plan-off` («Nuovi impegni» nella pagina della ricerca dice che Friend si
     apre già riempito; spento non c'è la scheda, riacceso sì; con la pagina dell'amica spenta nessuna app apre un impegno nuovo, e
     non c'è né la scheda né la riga), `plan-quiet` (di quello che si è scritto niente nel log di myGlass, e nei suoi file nessuno
-    dei due nomi, che nessun codice ha). Dura 9 minuti con Android 15, 8 con la 17 (28 dicembre 2026).
+    dei due nomi, che nessun codice ha). È durato da 445 a 712 s con Android 15, 414 s con la 17 (28 dicembre 2026): l'emulatore
+    da 712 s era più lento in ogni controllo, non in uno.
   - `plan-seen`: `plan-themes` (foto della scheda di un'ora con la tastiera, e senza di un'ora, tutto il giorno, più giorni e ogni
     martedì sotto Chiaro; sopra una foto scura un'ora, sotto Scuro più giorni, come nel disegno; coi caratteri al 200% sopra la
     foto un'ora e più giorni, i due più lunghi; l'app che la apre è il calendario dell'emulatore). Con otto foto è durato da 397 a
