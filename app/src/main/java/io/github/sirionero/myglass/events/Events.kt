@@ -182,9 +182,9 @@ fun reading(read: List<Event>?, calendars: () -> Int?): Reading = when {
 }
 
 /**
- * The app that is named where there is no calendar to read, as the one that may keep the events to itself: of the [apps] that open
- * a new event, by package, the one that Android opens for it ([chosen]), or else the only one. Null where more do and none of them
- * is that one, or where none does: then no app is named.
+ * The app that is named where there is no calendar to read, as the one that may keep the events to itself, and whose page the card
+ * of a new event opens: of the [apps] that open a new event, by package, the one that Android opens for it ([chosen]), or else the
+ * only one. Null where more do and none of them is that one, or where none does: then no app is named.
  */
 fun keeperOf(apps: List<String>, chosen: String?): String? = chosen?.takeIf { it in apps } ?: apps.distinct().singleOrNull()
 

@@ -16,10 +16,15 @@
   sopra la Home li offre, e il sì accende per ciascuno quello che accende il suo interruttore della pagina, e nient'altro:
   per myCar lo dice alla sua porta (`search/KinDoor.kt`: azione `io.github.sirionero.myglass.MEDIA`, solo `hello` e
   `allow`, da un thread suo, con un client instabile; il patto è di myCar). `hello` sveglia myCar dove dorme (1,5 s e 95 MB
-  nell'emulatore): dalla Home si bussa solo finché la scheda può venire per lei, dalla pagina Ricerca e dopo un sì sempre
-  (`Family.look`). I servizi che myCar elenca si accendono nella
+  nell'emulatore, a freddo con Android 17 fino a 4,6 s: aspetta 8 s, `DOOR_TIME`, e chi non risponde in tempo si richiede la
+  volta dopo): dalla Home si bussa solo finché la scheda può venire per lei, quando la Home torna davanti o cambiano le app,
+  dalla pagina Ricerca e dopo un sì sempre (`Family.look`); mai perché si apre la ricerca. I servizi che myCar elenca si accendono nella
   ricerca con le risposte, che sono della squadra della musica. Gli accessi restano in myCar: myGlass non riceve cookie,
-  token, password, nomi di account.
+  token, password, nomi di account. Dove c'è myCar la scheda dice prima del sì anche come fa: legge la pagina web di ogni
+  servizio, e le regole dei servizi, anche di Spotify, non lo prevedono (`found_private_car`; con altre app, in breve,
+  `found_private_more_car`), nella stessa riga piccola e tenue, senza avvisi. Quella e la frase di quello che fa un'app sola vanno
+  a capo a righe pari (`LineBreak.Heading`, come il titolo di «In riproduzione»): andando a capo dove finiva la riga, «risponde.» e
+  «usi in myCar.» restavano soli sotto.
 - Ci si arriva in due modi, e sono due schermate (`home/Library.kt`). Toccando "Cerca", o tirando giù la Home, è in
   focus (`Sheet.focus`): il campo col cursore e la tastiera, "Più usate" (quelle che ci sono, al più una riga), e
   dietro lo sfondo sfocato e scurito (`Veil`). Quanto lo dice `darkBehind` (`glass/Cover.kt`, pura, con test): 8% di nero
@@ -402,7 +407,10 @@
     nessun elenco è scelto, che la apre; le app di note. Dove la casa non permette l'elenco scelto (le note spente, o una casa di
     prima delle note) il suo chip resta acceso, ed è il solo elenco: una scelta con niente di acceso sembra rotta. Sotto i chip
     una frase sola per dove vanno: di quell'elenco, dove si accende o che la casa va aggiornata per lui, e non cosa farebbe un
-    tocco (`listChips`, `opensHouse`, `notesSays`, con test). Il blocco c'è solo se c'è qualcosa da scegliere o da dire
+    tocco (`listChips`, `opensHouse`, `notesSays`, con test). Dove la casa non lascia entrare myGlass, o non è pronta
+    (`HouseLine.Shut`, `NoteHouse.Closed`), degli elenchi non si dice niente, perché prima va accesa la casa e lo dice la sua riga:
+    niente «Un elenco di casa», niente «ripeti la scelta qui», e dell'elenco scelto solo «Plancia non lo permette ancora: per
+    scrivere in Spesa, accendi Casa qui sopra.», mai l'interruttore delle note. Il blocco c'è solo se c'è qualcosa da scegliere o da dire
     (`choosable`). La scelta è in `search.json` (`Choices.notes`: `house`, il pacchetto, o vuota per nessun posto) e va nelle
     copie; la concessione è in `no_backup/granted.json` (`NotesTo` in `Grants`): l'app con la sua firma e, di un elenco, l'id,
     il nome dato dalla fonte, quello mostrato e quante lettere prende. Da una copia torna la scelta e basta: la pagina dice
@@ -412,9 +420,11 @@
     (`RESUMED`), solo a una fonte che ha detto `notes`: un elenco che ha cambiato nome lo prende senza dire niente, uno che non
     c'è più non è più scelto.
   - Un'app di note è chi risponde a `CREATE_NOTE`, o chi prende un testo (`SEND`, `text/plain`) ed è tra le note dell'elenco di
-    F-Droid (`fdroid.tsv`, la categoria "Note"): nessun elenco scritto a mano. Conta quello che Android dà, cioè quello che è
+    F-Droid (`fdroid.tsv`, la categoria "Note", letto di nuovo solo quando cambiano le app che prendono un testo: `inNotes`): nessun
+    elenco scritto a mano. Conta quello che Android dà, cioè quello che è
     acceso adesso: `enabled` di un'attività dice il manifest, e un'app che la accende dopo (l'amica) sparirebbe. Si apre col
-    testo, col suo componente, solo quella scelta e firmata come allora, mai con la scelta di Android; con `SEND` se lo prende,
+    testo, col suo componente, solo quella scelta e firmata come allora, mai con la scelta di Android (andata via, o tornata con
+    un'altra firma, mentre la ricerca è aperta: il tocco lo dice con un avviso, come le altre righe, `sayNotOpened`); con `SEND` se lo prende,
     come le altre righe che aprono un'app, e la ricerca si chiude. Finché l'app non è davanti la riga resta lì e dice lo stesso:
     la apre solo il primo tocco, di un dito o di chi si fa leggere lo schermo (`Jotting.opens`), finché non cambiano le parole o
     la ricerca non si chiude: un'app come Notally fa una nota nuova ogni volta che si apre col testo.
@@ -435,7 +445,8 @@
     il titolo lascia libere di quante i due ne avevano al tocco (`linesAfter`, con `onTextLayout`), e sopra Annulla quello che va
     al posto del titolo ha lo spazio dei due meno quello di Annulla (`linesOverAnnul`): una riga del titolo è più alta di una
     sotto, e la riga non cresce. Verso un'app, due righe. Al 100% è tutto una riga. Per chi
-    si fa leggere lo schermo è una cosa sola, «titolo. riga», che si rilegge da sé quando cambia (`liveRegion`), e Annulla un
+    si fa leggere lo schermo è una cosa sola, «titolo. riga», che si rilegge da sé quando cambia dopo un tocco (`liveRegion`, come
+    le righe di casa: prima cambia a ogni lettera, con le parole, e si sarebbe riletta a ognuna), e Annulla un
     tasto suo, che dice cosa toglie e da dove: le parole si tolgono a chi legge una per una, non con la colonna, che coi
     caratteri grandi ha dentro anche Annulla.
   - Chi non ha scelto, per tre parole o più (`threeWords`), ha tra le proposte «Fanne una nota», «Scegli prima dove vanno»,

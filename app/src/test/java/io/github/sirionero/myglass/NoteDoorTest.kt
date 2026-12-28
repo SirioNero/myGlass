@@ -130,7 +130,8 @@ class NoteDoorTest {
         assertEquals("before it says, its lists are asked", NoteHouse.Lists, noteHouse(HouseLine.On, null, null))
         assertEquals(NoteHouse.Shut, noteHouse(HouseLine.On, Notes.Off, null))
         assertEquals("one that said yes and then no to the lists", NoteHouse.Shut, noteHouse(HouseLine.On, Notes.On, Lists(Outcome.NotAllowed)))
-        assertEquals("one that does not let myGlass in", NoteHouse.Shut, noteHouse(HouseLine.Shut, null, null))
+        assertEquals("one that does not let myGlass in, or is not ready", NoteHouse.Closed, noteHouse(HouseLine.Shut, null, null))
+        for (notes in listOf(Notes.On, Notes.Off, null)) assertEquals("$notes", NoteHouse.Closed, noteHouse(HouseLine.Shut, notes, some))
         assertEquals("one from before notes", NoteHouse.Update, noteHouse(HouseLine.On, Notes.None, null))
         assertEquals("a list that did not come is still a list", NoteHouse.Lists, noteHouse(HouseLine.On, Notes.On, Lists(Outcome.Silent)))
     }
@@ -142,6 +143,8 @@ class NoteDoorTest {
         assertFalse(copiedNotes("", null, NoteHouse.Lists, listOf("org.notes")))
         assertTrue(copiedNotes(HOUSE_LIST, null, NoteHouse.Lists, emptyList()))
         assertTrue(copiedNotes(HOUSE_LIST, null, NoteHouse.Shut, emptyList()))
+        assertFalse("nor while the house does not let myGlass in: its lists are not there to choose", copiedNotes(HOUSE_LIST, null, NoteHouse.Closed, emptyList()))
+        assertTrue(copiedNotes("org.notes", null, NoteHouse.Closed, listOf("org.notes")))
         assertFalse("without the lists of a house there is nothing to choose", copiedNotes(HOUSE_LIST, null, NoteHouse.None, emptyList()))
         assertFalse(copiedNotes(HOUSE_LIST, null, NoteHouse.Update, emptyList()))
         assertFalse("chosen here", copiedNotes(HOUSE_LIST, NotesTo(app, "todo.spesa", "Spesa"), NoteHouse.Lists, emptyList()))
@@ -165,7 +168,7 @@ class NoteDoorTest {
         // Where it lets them, the lists that came; where they did not come, the chosen one.
         assertEquals(listOf(note, spesa), listChips(NoteHouse.Lists, listOf(note, spesa), spesa))
         assertEquals(listOf(note), listChips(NoteHouse.Lists, listOf(note), null))
-        for (house in listOf(NoteHouse.Shut, NoteHouse.Update, NoteHouse.None)) {
+        for (house in listOf(NoteHouse.Shut, NoteHouse.Update, NoteHouse.None, NoteHouse.Closed)) {
             assertEquals("$house", listOf(spesa), listChips(house, listOf(note, spesa), spesa))
             assertEquals("$house", emptyList<Place.Listed>(), listChips(house, listOf(note, spesa), null))
             assertEquals("$house", emptyList<Place.Listed>(), listChips(house, listOf(note, spesa), app))
@@ -188,6 +191,11 @@ class NoteDoorTest {
         assertEquals(listOf(NotesSays.Nowhere), notesSays(null, NoteHouse.Lists, copied = false))
         assertEquals(listOf(NotesSays.Copied, NotesSays.Shut), notesSays(null, NoteHouse.Shut, copied = true))
         assertEquals(listOf(NotesSays.Copied), notesSays(null, NoteHouse.Lists, copied = true))
+        // The house does not let myGlass in, or is not ready: nothing of a switch for notes, which is not what is to change first.
+        assertEquals(listOf(NotesSays.ListClosed), notesSays(note, NoteHouse.Closed, copied = false))
+        assertEquals(listOf(NotesSays.App), notesSays(app, NoteHouse.Closed, copied = false))
+        assertEquals(listOf(NotesSays.Nowhere), notesSays(null, NoteHouse.Closed, copied = false))
+        assertEquals(listOf(NotesSays.Copied, NotesSays.App), notesSays(app, NoteHouse.Closed, copied = true))
     }
 
     @Test
@@ -197,5 +205,7 @@ class NoteDoorTest {
         assertTrue(choosable(1, NoteHouse.None))
         assertTrue(choosable(0, NoteHouse.Lists))
         assertTrue("where its app does not allow them yet, the page says how", choosable(0, NoteHouse.Shut))
+        assertFalse("where it does not let myGlass in, its own line says what to do", choosable(0, NoteHouse.Closed))
+        assertTrue(choosable(1, NoteHouse.Closed))
     }
 }

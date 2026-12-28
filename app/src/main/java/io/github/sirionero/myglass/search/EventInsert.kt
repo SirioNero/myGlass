@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.provider.CalendarContract
 import androidx.compose.runtime.Immutable
+import io.github.sirionero.myglass.events.keeperOf
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -61,13 +62,17 @@ class NewEvents internal constructor(private val context: Context) {
     }
 }
 
-/** The one that Android opens, or the only one; with more and none chosen, nobody in particular; null where none opens a new event. */
-private fun Context.eventApp(): EventApp? {
+/**
+ * The one that Android opens, or the only one ([keeperOf]); with more and none chosen, nobody in particular; null where none opens a
+ * new event. The same question for the card of a new event and for the app that may keep the events to itself
+ * ([io.github.sirionero.myglass.events.calendarKeeper]).
+ */
+internal fun Context.eventApp(): EventApp? {
     val ask = newEvent()
     val all = packageManager.anyFor(ask).map { it.activityInfo }
     if (all.isEmpty()) return null
-    val one = packageManager.oneFor(ask)?.activityInfo?.takeIf { chosen -> all.any { it.packageName == chosen.packageName } }
-        ?: all.distinctBy { it.packageName }.singleOrNull()
-        ?: return EventApp()
+    val chosen = packageManager.oneFor(ask)?.activityInfo
+    val app = keeperOf(all.map { it.packageName }, chosen?.packageName) ?: return EventApp()
+    val one = chosen?.takeIf { it.packageName == app } ?: all.first { it.packageName == app }
     return EventApp(one.packageName, one.name, one.applicationInfo.loadLabel(packageManager).toString())
 }

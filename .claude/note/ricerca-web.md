@@ -83,7 +83,9 @@
     Il posto di un'immagine c'è dal primo fotogramma, col filo dell'inchiostro al 12%, e una che non arriva è un foglio sulla
     tessera grigia dei segni (`Theme.hint`), senza filo, come dove non ce n'è nessuna; grande uguale e con gli stessi angoli
     (`Frame`, anche delle copertine delle app di musica, che hanno angoli di 8 dp invece di 12: `round`). La riga dice «Manda “…” a
-    Wikipedia», tutto, su quante righe le servono (`Found.saysWhatItDoes`).
+    Wikipedia», tutto, su quante righe le servono (`Found.saysWhatItDoes`). Tra «a» e «Wikipedia», come tra «sul» e «web» nella
+    riga che apre il browser («to Wikipedia», «on the web»), uno spazio che non va a capo (U+00A0): «web» restava solo sotto
+    «Cerca “dentista Brambilla doma…” sul». I controlli cercano la riga con quello spazio (`on_web`).
   - Senza rete (modalità aereo, nessuna connessione, il permesso Rete di GrapheneOS spento per myGlass) il blocco dice che
     il telefono non arriva a internet e cosa guardare, con «Riprova»: lo capisce dall'errore, senza `ACCESS_NETWORK_STATE`.
   - La rete la usa una parte sola del codice, `search/Web.kt` (`HttpsURLConnection`, nessuna dipendenza nuova), e

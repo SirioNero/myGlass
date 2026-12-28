@@ -205,7 +205,8 @@
   trova niente (sotto). Tre righe al 100% e sei al 200% con «Calendario» e senza nome (il direttore artistico: niente parola da
   sola sull'ultima); con un nome di quindici lettere o più, in italiano, quattro. Con e senza nome sono la stessa frase
   (`EventWordsTest`), e `NONE_DETAIL` nelle prove la confronta parola per parola.
-- Quale app (`calendarKeeper`, con `keeperOf` puro): quelle che prendono `ACTION_INSERT` di un impegno, che myGlass vede grazie
+- Quale app (`calendarKeeper`, con `keeperOf` puro; la domanda ad Android è una, `eventApp` in `search/EventInsert.kt`, la stessa
+  della scheda di un impegno nuovo): quelle che prendono `ACTION_INSERT` di un impegno, che myGlass vede grazie
   alle `<queries>` di `MAIN`/`LAUNCHER` (un calendario senza icona non si vede). Una, o quella scelta da Android tra più: il suo
   nome e «Apri <nome>», che la apre come la Home. Più, nessuna scelta: «un'app» e «Apri il calendario», cioè l'app di calendario
   di Android (`CATEGORY_APP_CALENDAR`). Nessuna: solo «Ho capito» (`Ask` senza il no).
@@ -225,7 +226,7 @@
   `EventsPastTest` (aperti e passati, le serie, quanto tempo fa, cosa c'è sotto «Impegni», le chiavi per `Arrivals`),
   `EventsBeforeTest` (la tabella degli impegni, `DURATION`, i due tratti che si toccano, le due letture insieme, più indietro
   chiesto dopo l'anno, la prima risposta che non lo aspetta e chi viene avvisato, le parole che lo aspettano), `PastTintTest`.
-- Nella Preview della release i gruppi `events`, `events-more` ed `events-seen` (`prove-controlli.md`): spenti non si legge
+- Nella Preview della release i gruppi `events`, `events-more`, `events-seen` ed `events-seen-more` (`prove-controlli.md`): spenti non si legge
   niente, il sì e il no di Android, la scheda, la mappa, il calendario su quel giorno, un cambio, più di 2.000 volte, un
   titolo di 10.000 lettere, il permesso tolto, il log e i file senza una parola degli impegni, e le foto in ogni tema. I passati
   in `events-past`, `events-past-more` (TalkBack, e 6.400 impegni in otto anni scritti nel database del calendario: la riga li ha
@@ -234,5 +235,5 @@
   `AgendaTest` e i gruppi `agenda` e `agenda-more`, e nel debug le foto del gruppo `agenda`. Senza calendari `events-none` ed
   `events-none-seen`: il widget, «domani», «impegni», la pagina, la spiegazione che apre il Calendario dell'emulatore, poi un
   calendario che arriva, si nasconde e torna; e le foto sopra la foto scura e al 200%. Fossify prende `ACTION_INSERT` e Android
-  lo chiama «Calendario», quindi il tasto dice «Apri Calendario»: lo ha visto la scheda di `EventApp`, che fa la stessa domanda
+  lo chiama «Calendario», quindi il tasto dice «Apri Calendario»: lo ha visto la scheda di `EventApp`, che è la stessa domanda
   (`ci/preview-try-fossify-row-17`), non una prova di questo ramo.
