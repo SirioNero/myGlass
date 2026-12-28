@@ -186,7 +186,6 @@ Prima i più in vista.
 
 ## Da decidere
 
-- Licenze e Misure, pagine di Aspetto, fanno dimenticare la metà scelta («Di giorno» o «Di notte»): oggi la dimenticano.
 - Signal e Molly tra le app di musica (hanno un servizio per i vocali): oggi ci sono.
 - Per «domani» con gli impegni spenti, «Cerca anche negli impegni» sotto il web: oggi viene per ultima.
 - La proposta della musica più in vista su un telefono appena installato: oggi al più due proposte, contatti e file prima.
