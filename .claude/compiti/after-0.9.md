@@ -104,3 +104,22 @@ Ogni punto viene da chi ha riletto, guardato o provato la 0.9.0; chi lo prende g
 65. Solo commenti: in `over` (`search/Results.kt`) dire perché «Mostra risultati dal web», che non ha titolo come la nota, resta a
     8 dp (è del web, sotto il suo «Mostra altri»); in `Listen.kt` una riga del KDoc di `withJot` è troppo lunga.
 66. In inglese «Answers through myCar; / on, you can also play at once» non l'ha fotografata nessuna prova.
+
+## Dagli ultimi due occhi sulle foto della 0.9.0 (16:41): «può uscire», e questo per dopo
+
+Le foto e le misure stanno nel resoconto; i numeri sono questi, in ordine di quanto contano.
+
+67. **Il paragrafo di myCar nella pagina «Ricerca»** (`SwitchLine` in `ui/Kit.kt`; si vede solo prima del sì): è a metà strada fra il
+    suo interruttore e la riga dopo (22,9 dp e 22,9; al 200% 27 e 24). Dove le righe si toccano `top` va da 8 a 0 dp (15 contro 23),
+    dove no resta 8: `top = if (LocalTouching.current) 0.dp else 8.dp`. Lì accanto, al 200% resta sola «permettono.»: righe pari.
+68. **Gli angoli della scheda «Ho trovato myCar»** (`ROUND` di `FoundPane.kt`, 24 dp a 12,6 dal bordo): che seguano quelli dello
+    schermo, `RoundedCorner` di Android meno `SIDE`, mai meno di 24. Un conto fatto una volta. Prima si guarda su una foto.
+69. **Le due icone della scheda** (`Signs` in `FamilyCard.kt`): che finiscano una sopra l'altra di 12 dp con un anello di 3, come le
+    disegna la riga in cima alla pagina (`Overlapped`), e non una accanto all'altra. Prima si guarda su una foto.
+70. La frase in fondo alla pagina «Ricerca» (`search_private`) sta 16 dp sotto le «Più usate», e sembra una loro riga: 32, come fra
+    un gruppo e l'altro.
+71. Le capsule sole su una riga: nella scheda i servizi vanno 3+1, in «Tieni la ricerca» al 200% «1 ora» resta sola. Righe pari
+    anche per loro (al più ⌈n/r⌉ per riga): `FlowRow` in `FamilyCard.kt`, `Chips` in `ui/Kit.kt`.
+72. Nelle prove: la scheda «Ho trovato myCar» in Chiaro sopra una foto scura (il tema dell'utente) nel gruppo `family`, dove adesso è
+    solo in Scuro; e `events-beyond` nello stesso tema.
+73. Sul telefono vero: un tocco sul paragrafo di myCar accende l'interruttore, perché la riga è una cosa sola: vedere se sorprende.
