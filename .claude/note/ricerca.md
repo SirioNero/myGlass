@@ -85,8 +85,9 @@
     privato (`secret`), conversazioni, SMS e notifiche, le cui parole cercano quello che altri hanno scritto, note, impegni
     nuovi, conti, e quello che `sendable` butta (numeri di telefono, mail, indirizzi, numeri di più di sei cifre, codici, meno di
     tre lettere, più di cinque parole o di 40 segni). I segni sono quelli che non sono spazi: «tv a» ne ha tre.
-  - Stanno a campo vuoto sotto «Più usate», sullo stesso vetro dei risultati (`AppsOverPane`), che comincia 24 dp sotto i
-    nomi; senza ultime ricerche il vetro non c'è. Il titolo come gli altri gruppi, righe di una riga sola alte 58, la figura e
+  - Stanno a campo vuoto sotto «Più usate», sullo stesso vetro dei risultati (`AppsOverPane`), che comincia 24 dp sotto le
+    lettere dei nomi (`UNDER_MOST` conta i 3,5 della loro riga sotto le lettere, e gli 8 sotto la riga); senza ultime ricerche il
+    vetro non c'è. Il titolo come gli altri gruppi, righe di una riga sola alte 58, la figura e
     le parole in `Body` che finiscono coi puntini, tre e poi «Mostra altri», fino a otto. Con la tastiera su tre righe e «Mostra
     altri» finiscono a 558,9 dp, e quella dell'emulatore comincia a 571,4: niente di più nel vetro. La figura si rifà ogni
     volta dalla chiave (`Figure`): un contatto con la sua faccia o le iniziali, senza permesso la persona; un impegno col
