@@ -11983,8 +11983,8 @@ PLAYED = "wind-1", "wind-2", "wind-3"
 MORE_SONGS = "Ostro caldo", "Levante chiaro"
 # The group of the rows that look inside the music apps, and what the row of one says under it: that its songs come here, that
 # it opens on its own results, that it can't be searched, while it is asked, that it found nothing, that it did not answer in time.
-LISTEN, ANSWERS_HERE, OPENS_HERE, REFUSES_SAID = "Da ascoltare", "Le canzoni arrivano qui", "Si apre sui risultati", "Non si lascia cercare"
-ASKING_SAID, NONE_SAID, LATE_SAID = f"Chiedo a {PLAYER_NAME}…", "Niente con queste parole", f"{PLAYER_NAME} non ha risposto in tempo"
+LISTEN, ANSWERS_HERE, OPENS_RESULTS, REFUSES_SAID = "Da ascoltare", "Le canzoni arrivano qui", "Si apre sui risultati", "Non si lascia cercare"
+ASKING_SAID, FOUND_NONE, LATE_SAID = f"Chiedo a {PLAYER_NAME}…", "Niente con queste parole", f"{PLAYER_NAME} non ha risposto in tempo"
 # While it looks in its other services too, as player-parts, which gives three songs first and the rest a moment later.
 MORE_SAID = "Cerco anche negli altri servizi…"
 # The round button at the end of its row, as the friend plays at once what it finds first: to who has the screen read.
@@ -12305,7 +12305,7 @@ def player_late(typed, row):
     there = find(row)
     ask_friend(typed, ASKING_SAID, within=10)
     picture("player-bad-player-silent-asking")
-    if not wait(LATE_SAID, within=40) or find(REFUSES_SAID) or find(OPENS_HERE) or not find(row):
+    if not wait(LATE_SAID, within=40) or find(REFUSES_SAID) or find(OPENS_RESULTS) or not find(row):
         raise Wrong(f"player-silent: the app did not answer in time, and its row does not say so, or it is said not to let itself be searched. On the screen: {words()}")
     picture("player-bad-player-silent")
     asked = len(heard_since(before)["asked"])
@@ -12343,7 +12343,7 @@ def player_bad():
         if like == "player-silent":
             said.append(player_late(typed, row))
             continue
-        ask_friend(typed, OPENS_HERE, within=20)
+        ask_friend(typed, OPENS_RESULTS, within=20)
         if find(REFUSES_SAID) or find(ANSWERS_HERE):
             raise Wrong(f"{like}: the app did not let itself be searched, and its row does not say only that it opens on its results. On the screen: {words()}")
         picture(f"player-bad-{like}")
@@ -12399,7 +12399,7 @@ def player_stays():
         if find(PLAY_NOW):
             raise Wrong("the app has no search of its own, and its row has the button that plays at once")
         ask_friend(typed, REFUSES_SAID, within=20)
-        if not wait(stays, row, within=5) or find(OPENS_HERE) or find(ANSWERS_HERE):
+        if not wait(stays, row, within=5) or find(OPENS_RESULTS) or find(ANSWERS_HERE):
             raise Wrong(f"the app said no to these words, and its row is not there saying so. On the screen: {words()}")
         if max(abs(a - b) for a, b in zip(there, find(row))) > 2:
             raise Wrong(f"the app said no, and its row has moved from {there} to {find(row)}")
@@ -12563,7 +12563,7 @@ def players_said():
     nothing, when it found more songs than a row has under it, before and after «Mostra altri», which shows all of them, and
     while it looks in its other services too, before the rest comes under its first songs. With what was not as it should be."""
     missing, more = [], "Mostra altri"
-    cases = ("player-silent", "tramontana", ASKING_SAID), ("player-none", "bonaccia", NONE_SAID), ("player-many", WIND, more), ("player-parts", "brezza", MORE_SAID)
+    cases = ("player-silent", "tramontana", ASKING_SAID), ("player-none", "bonaccia", FOUND_NONE), ("player-many", WIND, more), ("player-parts", "brezza", MORE_SAID)
     for like, typed, then in cases:
         player_is(like)
         row, _ = send_to(typed)
