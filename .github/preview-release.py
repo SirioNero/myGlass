@@ -10807,6 +10807,384 @@ def plan_themes():
     return "; ".join(said.values())
 
 
+# The head of the voice (design-1.0-head.md; ricerca-scrivere.md, ricerca-casa.md): four sentences that the search understands. A
+# timer or an alarm has a card first after a sum, which only a finger gives to the clock that it names: the friend is that clock
+# (.Clock, which asks for nothing, turned on with pm enable), and says on its screen what it was given, which is only numbers, with
+# the names of all of it. .ClockAsks wants SET_ALARM, as the clock of the emulators does, and that the card only opens. «accendi X»
+# and «dove si trova X» look for X among the things and the people of the house, the friend's, with the button of the verb in the
+# accent. Nothing typed has an accent, nor an apostrophe: `input text` can't type the first, and the second is in the unit tests.
+TIMER, ALARM, CLOCK_ROW, CLOCK_GROUP = "Nuovo timer", "Nuova sveglia", "Timer e sveglie", "Clock"
+FRIEND_CLOCK, FRIEND_ASKS = f"{FRIENDLY}/.Clock", f"{FRIENDLY}/.ClockAsks"
+CLOCK_DETAIL = "Come “timer di 10 minuti”: lo avvia Friend, solo se tocchi la riga"
+# What a clock is given, by the names that Android has: the friend writes them all after what it was given.
+LENGTH, HOUR, MINUTES, SKIP_UI = (f"android.intent.extra.alarm.{name}" for name in ("LENGTH", "HOUR", "MINUTES", "SKIP_UI"))
+# The words that are typed, none of which is to be in what myGlass writes in the log; and of a timer and an alarm, in its files.
+HEAD_WORDS = {"minuti", "sveglia", "svegliami", "giovedi", "ottavio", "ginevra", "veranda", "lampada"}
+CLOCK_KEPT = {"minuti", "sveglia", "svegliami"}
+
+
+def friend_clock():
+    """The friend is a clock that asks for nothing, beside the clock of the emulators, which asks for SET_ALARM: myGlass, which has
+    not that, may ask only the friend. The clock of the phone is that of Rome."""
+    if not re.search(rf"^package:{re.escape(FRIENDLY)}$", adb("shell", "pm", "list", "packages", FRIENDLY), re.M):
+        put_app(FRIEND, "the friend")
+    adb("shell", "pm", "enable", FRIEND_CLOCK)
+    adb("shell", "pm", "disable", FRIEND_ASKS)
+    adb("shell", "cmd", "alarm", "set-timezone", ROME)
+    clocks = adb("shell", "cmd", "package", "query-activities", "--brief", "-a", "android.intent.action.SET_TIMER")
+    if FRIENDLY not in clocks:
+        raise Unseen(f"Android does not say that the friend sets a timer: {' '.join(clocks.split())}")
+
+
+CLOCK_FRIEND = "the friend is a clock that asks for nothing, beside the clock of the emulators, and the clock is that of Rome", friend_clock
+
+
+def clock_said(title=TIMER):
+    """The card of a timer or of an alarm, as who has the screen read hears it, all in one: what it says, and where it is. None if
+    there is none."""
+    return next(((said, box) for names, box in screen() for said in names if said.startswith(f"{title}: ") and len(box) == 4), None)
+
+
+def clock_given():
+    """What the friend says that it was given as a clock, on its screen; None while it says nothing of one."""
+    return next((name for names, _ in screen() for name in names if name.startswith(("A timer of ", "An alarm at "))), None)
+
+
+def clock_tapped(typed, title, opens):
+    """These words typed in the search, where they are not there with their card already, and a touch on the card, until the app
+    [opens] is in front. What the card says to who has the screen read."""
+    if not (clock_said(title) and find(typed)):
+        look_for(typed, title, within=30)
+    if not on_screen(lambda: clock_said(title), 20):
+        raise Wrong(f"{typed} has no card of {title}. On the screen: {words()}")
+    card, box = clock_said(title)
+    # A touch counts on the card half a second after it came where it is.
+    time.sleep(1)
+    for _ in range(2):
+        touch("swipe", *centre(box) * 2, 60)
+        if until(lambda: front() == opens, 20):
+            return card
+    raise Wrong(f"a touch on the card of {typed} did not open {opens}. In front: {front()}. On the screen: {words()}")
+
+
+def back_from(app):
+    """Back from an app that a card opened, to myGlass, which nothing brings back there by itself."""
+    touch("keyevent", "KEYCODE_BACK")
+    if not until(lambda: front() == APP, 10) or until(lambda: front() == app, 6):
+        raise Wrong(f"back from {app}, it came in front again by itself, or myGlass did not: in front there is {front()}")
+
+
+def head_timer():
+    """«timer di 10 minuti» has the card of a new timer, under its title and over the web, which says it all to who has the screen
+    read: how long, and that the friend starts it. Go on the keyboard opens nothing, and leaves it. A touch gives the friend the length
+    in seconds, to show it, and nothing else."""
+    typed = "timer di 10 minuti"
+    adb("shell", "am", "force-stop", FRIENDLY)
+    look_for(typed, TIMER, within=30, read=False)
+    on_screen(clock_said, 20)
+    picture("head-timer-typed")
+    field = find(typed)
+    if not field:
+        raise Unseen(f"with the keyboard there, the field with {typed} is not on the screen: {words()}")
+    touch("keyevent", "KEYCODE_ENTER")
+    time.sleep(5)
+    opened = adb("shell", "pidof", FRIENDLY).strip()
+    if front() != APP or opened:
+        raise Wrong(f"Go on the keyboard, with a timer first, opened something. In front: {front()}. The process of the friend: {opened or 'none'}")
+    if not until(lambda: not writing(), 10):
+        raise Wrong("Go on the keyboard, with a timer first, left the keyboard there")
+    begin_to_scroll(field)
+    if not wait(typed, within=10) or not on_screen(clock_said, 15):
+        raise Wrong(f"after Go, what was typed or its card is not there any more. On the screen: {words()}")
+    picture("head-timer-found")
+    said, box = clock_said()
+    wanted = f"{TIMER}: 10 minuti. Lo avvia Friend"
+    if said != wanted:
+        raise Wrong(f"to who has the screen read the card says {said!r}, and not {wanted!r}")
+    title, web = find(TIMER), starting("Cerca “")
+    if not title or title[1] > box[1] or not web or web[1] < box[3] - 4:
+        raise Wrong(f"the card, at {box}, is not under its title, at {title}, and over the row of the web, at {web}. On the screen: {words()}")
+    clock_tapped(typed, TIMER, FRIENDLY)
+    on_screen(clock_given, 15)
+    picture("head-timer-given")
+    given, keys = clock_given(), " ".join(sorted((LENGTH, SKIP_UI)))
+    if given != f"A timer of 600 seconds, skip ui false; {keys}":
+        raise Wrong(f"the friend was to be given a timer of 600 seconds, to show it, and nothing else: it was given {given!r}")
+    back_from(FRIENDLY)
+    return f"{said!r}, {height_dp(box):.0f} dp high, over the web; Go opened nothing; the friend was given {given!r}"
+
+
+def head_alarm():
+    """«sveglia alle 7» and «svegliami alle 6:45» have the card of a new alarm, which says when, today or tomorrow on the clock of the
+    phone, and that the friend sets it; and no card of a new event. A touch gives the friend the hour and the minutes, to show them, and
+    nothing else."""
+    told = []
+    for typed, hour, minutes in (("sveglia alle 7", 7, 0), ("svegliami alle 6:45", 6, 45)):
+        now, midnight, _ = emulator_day()
+        day = "oggi" if now < midnight + hour * 3600 + minutes * 60 - 120 else "domani"
+        look_for(typed, ALARM, within=30)
+        if not on_screen(lambda: clock_said(ALARM), 20):
+            raise Wrong(f"{typed} has no card of a new alarm. On the screen: {words()}")
+        said, _ = clock_said(ALARM)
+        wanted = f"{ALARM}: {day}, alle {hour:02d}:{minutes:02d}. La mette Friend"
+        if said != wanted:
+            raise Wrong(f"to who has the screen read the card of {typed} says {said!r}, and not {wanted!r}")
+        if plan_said() or find(PLAN):
+            raise Wrong(f"{typed} has the card of a new event too: {plan_said()}. On the screen: {words()}")
+        picture(f"head-alarm-{hour}-{minutes:02d}")
+        clock_tapped(typed, ALARM, FRIENDLY)
+        given = f"An alarm at {hour}:{minutes}, skip ui false; {' '.join(sorted((HOUR, MINUTES, SKIP_UI)))}"
+        if not on_screen(lambda: clock_given() == given, 15):
+            raise Wrong(f"for {typed} the friend was to be given {given!r}, and it was given {clock_given()!r}")
+        told.append(f"{said!r}, and the friend was given {hour}:{minutes:02d}")
+        back_from(FRIENDLY)
+    return "; ".join(told)
+
+
+def head_nothing():
+    """What looks like a timer or an alarm and is not has no card of a clock: a timer at an hour, an alarm on a day that is not the
+    first with its hour, which would be the wrong one. «sveglia Ottavio alle 7» is a new event: the card of a clock could not say
+    who is to be woken."""
+    now, _, zone = emulator_day()
+    later = WEEKDAYS[(time.gmtime(now + zone).tm_wday + 3) % 7].replace("ì", "i")
+    for typed in ("timer alle 15", f"sveglia {later} alle 7"):
+        look_for(typed, on_web(typed), within=30)
+        if clock_said(TIMER) or clock_said(ALARM) or find(TIMER) or find(ALARM):
+            raise Wrong(f"{typed} has the card of a clock: {clock_said(TIMER) or clock_said(ALARM)}. On the screen: {words()}")
+    typed = "sveglia Ottavio alle 7"
+    look_for(typed, PLAN, within=30)
+    if not on_screen(plan_said, 20) or not plan_said()[0].startswith(f"{PLAN}: Sveglia Ottavio, "):
+        raise Wrong(f"{typed} is to be a new event called Sveglia Ottavio: {plan_said()}. On the screen: {words()}")
+    if clock_said(ALARM) or find(ALARM):
+        raise Wrong(f"{typed} has the card of a new alarm too. On the screen: {words()}")
+    return f"timer alle 15 and sveglia {later} alle 7 have none; {plan_said()[0]!r}"
+
+
+def head_asks():
+    """A clock that wants SET_ALARM, which myGlass has not, is only opened: the card says so, «Si apre Friend: lì lo avvii tu», and a
+    touch opens the friend as the list of the apps does, with nothing given to it. So with the clock of the emulators, the only one
+    then: its card names it, and a touch opens it."""
+    typed = "timer 10 minuti"
+    adb("shell", "pm", "disable", FRIEND_CLOCK)
+    adb("shell", "pm", "enable", FRIEND_ASKS)
+    adb("shell", "pm", "disable-user", "--user", "0", CLOCK[1])
+    try:
+        adb("shell", "am", "force-stop", FRIENDLY)
+        mark = "The check touches the card of a clock that wants SET_ALARM"
+        adb("shell", "log", "-t", "Friend", shlex.quote(mark))
+        card = clock_tapped(typed, TIMER, FRIENDLY)
+        wanted = f"{TIMER}: 10 minuti. Si apre Friend: lì lo avvii tu"
+        if card != wanted:
+            raise Wrong(f"the card of a clock that myGlass may not ask says {card!r}, and not {wanted!r}")
+        time.sleep(3)
+        picture("head-asks-friend")
+        log = adb("shell", "logcat", "-d", "-s", "Friend", "ActivityTaskManager")
+        if mark not in log:
+            raise Unseen("what Android has written since the touch is not in the log any more")
+        after = log.rpartition(mark)[2]
+        if "The friend is given" in after or clock_given():
+            raise Wrong(f"a clock that myGlass may not ask was given something: {clock_given()}")
+        if not re.search(rf"START u0 \{{act=android\.intent\.action\.MAIN cat=\[android\.intent\.category\.LAUNCHER\][^\n]*cmp={re.escape(FRIENDLY)}/", after):
+            raise Wrong(f"the friend is in front, and Android has not written that it was opened as the list of the apps does: {after[-400:]}")
+        back_from(FRIENDLY)
+        # The clock of the emulators, alone.
+        adb("shell", "pm", "disable", FRIEND_ASKS)
+        adb("shell", "pm", "enable", CLOCK[1])
+        card = clock_tapped(typed, TIMER, CLOCK[1])
+        wanted = f"{TIMER}: 10 minuti. Si apre {CLOCK[0]}: lì lo avvii tu"
+        if card != wanted:
+            raise Wrong(f"with the clock of the emulators alone the card says {card!r}, and not {wanted!r}")
+        picture("head-asks-clock")
+        leave(CLOCK[1])
+    finally:
+        adb("shell", "pm", "enable", CLOCK[1])
+        adb("shell", "pm", "disable", FRIEND_ASKS)
+        adb("shell", "pm", "enable", FRIEND_CLOCK)
+    return f"{TIMER}: «Si apre Friend: lì lo avvii tu», and the friend opened with nothing; {card!r}, and it opened"
+
+
+def head_quiet():
+    """Nothing of what was typed for a timer, an alarm, a thing or somebody of the house is in what myGlass wrote in the log; and of a
+    timer and an alarm nothing is in its files: the clock had them, with a touch, and nobody else."""
+    said, files = nothing_told(HEAD_WORDS), kept_by(APP)
+    if f"data/user/0/{APP}/files/search.json" not in files:
+        raise Unseen(f"of the files of myGlass only these were read: {sorted(files)[:20]}")
+    ways = [word.encode(way) for word in CLOCK_KEPT for way in ("utf-8", "utf-16-le")]
+    kept = [name for name, inside in files.items() if any(word in inside.lower() for word in ways)]
+    if kept:
+        raise Wrong(f"there is something of what was typed in {kept}")
+    return f"{said}; nor any of {len(CLOCK_KEPT)} of them in its {len(files)} files"
+
+
+def head_house():
+    """«accendi la luce veranda» finds the lamp of the veranda, which is off, over the web, and its button Accendi is in the accent:
+    the picture says it. A touch turns it on, and its button says Spegni, out of the accent; another one turns it off again. «spegni
+    la lampada isola» finds the lamp of the kitchen, which is on, with Spegni in the accent; Go turns nothing on or off."""
+    typed = "accendi la luce veranda"
+    look_for(typed, IN_HOUSE, LAMP, f"{VERANDA} · Spenta", f"Accendi, {LAMP}", within=30)
+    button, web = find(f"Accendi, {LAMP}"), starting("Cerca “")
+    if web and web[1] < button[3]:
+        raise Wrong(f"the lamp, at {button}, is under the row of the web, at {web}. On the screen: {words()}")
+    picture("head-house-accent")
+    time.sleep(1)
+    tap(f"Accendi, {LAMP}")
+    if not wait(f"{VERANDA} · Accesa", f"Spegni, {LAMP}", within=20):
+        raise Wrong(f"a touch on Accendi did not turn {LAMP} on. On the screen: {words()}")
+    picture("head-house-on")
+    tap(f"Spegni, {LAMP}")
+    if not wait(f"{VERANDA} · Spenta", f"Accendi, {LAMP}", within=20):
+        raise Wrong(f"a touch on Spegni did not turn {LAMP} off again. On the screen: {words()}")
+    typed = "spegni la lampada isola"
+    look_for(typed, IN_HOUSE, f"Spegni, {ISLAND}", within=30, read=False)
+    done = told_to_do()
+    touch("keyevent", "KEYCODE_ENTER")
+    time.sleep(5)
+    if told_to_do() != done or front() != APP:
+        raise Wrong(f"Go on the keyboard did something in the house, or opened {front()}: the friend was told {told_to_do() - done} times")
+    field = find(typed)
+    if field:
+        begin_to_scroll(field)
+    if not wait(f"Spegni, {ISLAND}", within=15):
+        raise Wrong(f"after Go, {ISLAND} does not say Spegni any more. On the screen: {words()}")
+    picture("head-house-off")
+    return f"{LAMP} over the web, turned on and off again with its button; Go turned nothing off"
+
+
+def head_where():
+    """«dove si trova ginevra» finds Ginevra, who lives in the house, with where she is, over the web; «where is ottavio» finds Ottavio,
+    at home. All the words find nobody: what finds them is the name alone."""
+    look_for("dove si trova ginevra", AT_GYM, within=30)
+    gym, web = find(AT_GYM), starting("Cerca “")
+    if web and web[1] < gym[3]:
+        raise Wrong(f"Ginevra, at {gym}, is under the row of the web, at {web}. On the screen: {words()}")
+    picture("head-where-ginevra")
+    look_for("where is ottavio", LIVING[1], within=30)
+    home_said = said_as(AT_HOME)
+    if not home_said:
+        raise Wrong(f"«where is ottavio» does not say that Ottavio is at home. On the screen: {words()}")
+    return f"Ginevra «{AT_GYM}» over the web; Ottavio «{home_said}»"
+
+
+def head_waits():
+    """After myGlass starts again the house is not in memory: «accendi la luce veranda», touched among the recent searches, comes all
+    at once, and waits for the house as for a place just allowed. Its lamp comes over the web, not under it."""
+    typed = "accendi la luce veranda"
+    restart()
+    home()
+    search_door(RECENT)
+    if not find(typed):
+        raise Unseen(f"{typed} is not among the recent searches. On the screen: {words()}")
+    tap(typed)
+    # Its words are in the field, with the caret, which keeps uiautomator from finding the screen at rest.
+    if on_screen(lambda: find(typed), 10):
+        begin_to_scroll(find(typed))
+    if not wait(f"Accendi, {LAMP}", within=20):
+        raise Wrong(f"the words of the recent search did not find {LAMP}. On the screen: {words()}")
+    button, web = find(f"Accendi, {LAMP}"), starting("Cerca “")
+    if web and web[1] < button[3]:
+        raise Wrong(f"with the house still to be read, the lamp, at {button}, came under the row of the web, at {web}. On the screen: {words()}")
+    picture("head-waits-lamp")
+    return f"{LAMP} at {button}, over the web at {web}"
+
+
+def head_off():
+    """Timer e sveglie on the page of the search says that the friend starts a timer, only with a touch; turned off, «timer 10 minuti»
+    has no card, and turned on again it has. With no clock on the phone there is neither the card nor that row."""
+    typed = "timer 10 minuti"
+    home()
+    search_door()
+    where_to_look()
+    bring(CLOCK_ROW)
+    if not find(CLOCK_DETAIL):
+        raise Wrong(f"under {CLOCK_ROW} the page does not say {CLOCK_DETAIL!r}. On the screen: {words()}")
+    picture("head-off-page")
+    turned(CLOCK_ROW, CLOCK_GROUP, False)
+    back_to_search()
+    found_for(typed, on_web(typed), within=30)
+    if clock_said() or find(TIMER):
+        raise Wrong(f"with {CLOCK_ROW} off, {typed} has the card of a timer. On the screen: {words()}")
+    where_to_look()
+    turned(CLOCK_ROW, CLOCK_GROUP, True)
+    back_to_search()
+    found_for(typed, TIMER, within=30)
+    adb("shell", "pm", "disable", FRIEND_CLOCK)
+    adb("shell", "pm", "disable-user", "--user", "0", CLOCK[1])
+    try:
+        look_for(typed, on_web(typed), within=30)
+        if clock_said() or find(TIMER):
+            raise Wrong(f"with no clock, {typed} has the card of a timer. On the screen: {words()}")
+        where_to_look()
+        bring("Sul web")
+        picture("head-off-no-clock")
+        if find(CLOCK_ROW) or find(CLOCK_DETAIL):
+            raise Wrong(f"with no clock, the page of the search has {CLOCK_ROW}. On the screen: {words()}")
+        back_to_search()
+    finally:
+        adb("shell", "pm", "enable", FRIEND_CLOCK)
+        adb("shell", "pm", "enable", CLOCK[1])
+    return f"{CLOCK_ROW} says «{CLOCK_DETAIL}»; off, no card, and on again the card; with no clock, neither of them"
+
+
+# Where the pictures of the head of the voice are taken, as for a new event: Chiaro, Chiaro over a dark photo, Scuro, and over that
+# photo with letters twice as large. What each kind types, and what is to be on the screen then.
+HEAD_LOOKS = (("light", "light", None, 1.0, ("timer", "alarm", "asks", "house", "where")),
+              ("light-on-a-dark-photo", "light", "night.png", 1.0, ("timer", "house")),
+              ("dark", "dark", None, 1.0, ("alarm", "house")),
+              ("letters-200", "light", "night.png", 2.0, ("timer", "alarm", "house")))
+HEAD_KINDS = {
+    "timer": ("timer 1 ora e 30", lambda: clock_said(TIMER)),
+    "alarm": ("sveglia alle 6:45", lambda: clock_said(ALARM)),
+    "asks": ("timer 10 minuti", lambda: (clock_said(TIMER) or ("",))[0].endswith("lì lo avvii tu")),
+    "house": ("accendi luce veranda", lambda: find(f"Accendi, {LAMP}")),
+    "where": ("dove ginevra", lambda: find(AT_GYM)),
+}
+
+
+def head_themes(looks):
+    """Pictures, to be looked at: the card of a timer of an hour and a half, with the keyboard under Chiaro and else without, of an
+    alarm, of one that only opens the clock, the lamp of the veranda with Accendi in the accent, and Ginevra, who lives in the house;
+    under the [looks] of HEAD_LOOKS. What the cards say to who has the screen read goes beside them."""
+    put_photos()
+    first, larger, said = settings(), "settings put system font_scale {}", []
+    try:
+        for name, id, behind, letters, kinds in looks:
+            if letters > 1:
+                adb("shell", larger.format(letters))
+                time.sleep(3)
+            start_with({**first, "theme": id, "photo": behind})
+            for kind in kinds:
+                typed, there = HEAD_KINDS[kind]
+                if kind == "asks":
+                    adb("shell", "pm", "disable", FRIEND_CLOCK)
+                    adb("shell", "pm", "enable", FRIEND_ASKS)
+                    adb("shell", "pm", "disable-user", "--user", "0", CLOCK[1])
+                try:
+                    look_for(typed, within=30, read=False)
+                    field = find(typed)
+                    if kind == "timer" and id == "light" and not behind:
+                        on_screen(there, 20)
+                        picture(f"head-themes-{name}-typed")
+                    if field:
+                        begin_to_scroll(field)
+                    if not on_screen(there, 20):
+                        raise Wrong(f"under {name}, {typed} has not what it is to have. On the screen: {words()}")
+                    picture(f"head-themes-{name}-{kind}")
+                    card = clock_said(TIMER) or clock_said(ALARM)
+                    if card:
+                        said.append(f"{name} {kind}: {card[0]!r}")
+                finally:
+                    if kind == "asks":
+                        adb("shell", "pm", "enable", CLOCK[1])
+                        adb("shell", "pm", "disable", FRIEND_ASKS)
+                        adb("shell", "pm", "enable", FRIEND_CLOCK)
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        home()
+    return "; ".join(said)
+
+
 # The real calendar apps that open the page of a new event: that of the emulators (AOSP), and Etar and Fossify Calendar of F-Droid
 # (real_apps.py, where Fossify Calendar is in NAMED, brought for this group alone), each the only one in turn.
 REAL_CALENDARS = (("emulator", CALENDAR[1]), ("etar", "ws.xsoh.etar"), ("fossify", "org.fossify.calendar"))
@@ -21264,6 +21642,25 @@ STEPS = [
     # A group of its own, as plan has no room for one more.
     group("plan-more", OPENED, NEW_EVENTS_FRIEND),
     ("plan-twice", "two quick touches on the card of a new event, before the calendar is in front, open the page of a new event once", plan_twice),
+    # The head of the voice: a timer and an alarm, which only a touch gives to the clock, the friend, with numbers alone; a thing and
+    # somebody of the house, found by the X of the sentence, with the verb asked in the accent.
+    group("head", OPENED, CLOCK_FRIEND),
+    ("head-timer", "«timer di 10 minuti» has the card of a new timer under its title and over the web, said in one sentence; Go opens nothing and leaves it; a touch gives the friend 600 seconds, to show, and nothing else", head_timer),
+    ("head-alarm", "«sveglia alle 7» and «svegliami alle 6:45» have the card of a new alarm, today or tomorrow, and no new event; a touch gives the friend the hour and the minutes, and nothing else", head_alarm),
+    ("head-nothing", "a timer at an hour and an alarm on a later day have no card of a clock; «sveglia Ottavio alle 7» is a new event", head_nothing),
+    ("head-asks", "a clock that wants SET_ALARM is only opened, with nothing given to it, and its card says so: the friend, and then the clock of the emulators", head_asks),
+    # The last one: it is about all that was typed before it.
+    ("head-quiet", "nothing of what was typed is in what myGlass wrote in the log, nor of a timer or an alarm in its files", head_quiet),
+    group("head-house", OPENED, A_HOUSE, CLOCK_FRIEND),
+    ("head-lamp", "«accendi la luce veranda» finds the lamp over the web with Accendi in the accent, which a touch turns on and off again; «spegni la lampada isola» has Spegni, and Go turns nothing off", head_house),
+    ("head-where", "«dove si trova ginevra» and «where is ottavio» find who lives in the house, with where they are, over the web", head_where),
+    ("head-waits", "after myGlass starts again, «accendi la luce veranda» from the recent searches waits for the house, and its lamp comes over the web", head_waits),
+    ("head-off", "Timer e sveglie on the page of the search says who starts a timer; off, no card, and on again the card; with no clock, neither", head_off),
+    ("head-house-quiet", "nothing of what was typed is in what myGlass wrote in the log, nor of a timer or an alarm in its files", head_quiet),
+    group("head-seen", OPENED, A_HOUSE, CLOCK_FRIEND),
+    ("head-themes", "pictures of the card of a timer with the keyboard and without, of an alarm, of one that only opens, of the lamp with Accendi in the accent and of who lives in the house: light, and light over a dark photo", lambda: head_themes(HEAD_LOOKS[:2])),
+    group("head-seen-more", OPENED, A_HOUSE, CLOCK_FRIEND),
+    ("head-themes-more", "the same pictures: dark, and with letters twice as large", lambda: head_themes(HEAD_LOOKS[2:])),
     # Everything together: the same words reach the music apps, the notes, a new event and the web, and the calendar has what they
     # find. The pictures are in more groups: in one they would take longer than a group is meant to.
     group("together", OPENED, PAST_EVENTS, TOGETHER_READY),
