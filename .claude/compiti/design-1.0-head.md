@@ -48,7 +48,7 @@ Non valgono: «timer» (le azioni dell'Orologio, come oggi) · «timer alle 15»
 (l'etichetta è per dopo) · «comprare un timer da cucina» · «timer di 25 ore».
 
 **4. Sveglia**: quello che `writtenIn` legge con un'ora (`Clue.Hour`, anche «tra 20 minuti»), senza ripetizione né fine, col titolo
-fatto solo di parole della sveglia (`SETS`, `ALARMS`, «wake», «me», «up», «presto», «early», e le parolette di `LITTLE`), e il cui momento è il primo a
+fatto solo di parole della sveglia (`SETS`, `ALARMS`, «wake», «me», «up», «presto», «molto», «prestissimo», «early», «very», e le parolette di `LITTLE`; le parole gentili ai capi non sono un nome), e il cui momento è il primo a
 venire con quell'ora e quei minuti: quando suonerà quella che l'orologio mette. «domani», «stasera», un giorno valgono solo se sono
 quello. L'ora come per un impegno, e le parole che svegliano qualcuno partono presto come «sveglia» (`EARLY_WORDS` + svegliami,
 svegliarmi, svegliaci; «wake» solo con me, us, up; «sveglie», «alarms» solo in un titolo tutto della sveglia: «funeral wake at 6»
