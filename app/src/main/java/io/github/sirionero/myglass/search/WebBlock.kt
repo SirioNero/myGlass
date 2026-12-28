@@ -174,7 +174,7 @@ private fun Shown(searching: Searching, found: WebFound, words: String, calm: Ca
     fun hair(): Boolean = (!first).also { first = false }
     found.card?.let { card ->
         key("card") {
-            WebRow(rememberKnock(calm, "card ${card.opens}"), does = open, vertical = 12.dp, top = true, run = { searching.start(page(card.opens)) }) {
+            WebRow(rememberKnock(calm, "card ${card.opens}"), does = open, vertical = 12.dp, top = true, run = { searching.start(page(card.opens), Reached(Reached.WIKI)) }) {
                 if (card.picture != null) Frame(card.picture, CARD, pictures) else MarkTile(Mark.Paper)
                 Column(Modifier.weight(1f), Arrangement.spacedBy(1.dp)) {
                     Say(card.title, Type.Head, lines = 2)
@@ -189,7 +189,7 @@ private fun Shown(searching: Searching, found: WebFound, words: String, calm: Ca
     }
     for (one in found.pages) key("page ${one.url}") {
         if (hair()) Hair()
-        WebRow(rememberKnock(calm, one.url), does = open, run = { searching.start(page(one.url)) }) {
+        WebRow(rememberKnock(calm, one.url), does = open, run = { searching.start(page(one.url), Reached(Reached.WIKI)) }) {
             if (one.picture != null) Frame(one.picture, ROW, pictures) else MarkTile(Mark.Paper)
             Column(Modifier.weight(1f), Arrangement.spacedBy(1.dp)) {
                 Say(one.title, Type.Body, lines = 2)
@@ -206,7 +206,7 @@ private fun Shown(searching: Searching, found: WebFound, words: String, calm: Ca
             rememberKnock(calm, "suggestion ${one.url}"),
             does = open,
             actions = listOf(CustomAccessibilityAction(fill) { write(); true }),
-            run = { searching.start(page(one.url)) },
+            run = { searching.start(page(one.url), Reached(Reached.WIKI)) },
         ) {
             MarkTile(Mark.Paper)
             // On two lines at the most, and on four where the screen is narrow for the letters, as the rows of the house: on one,
@@ -264,6 +264,7 @@ internal fun WebRow(
     actions: List<CustomAccessibilityAction> = emptyList(),
     vertical: Dp = 8.dp,
     top: Boolean = false,
+    high: Dp = 58.dp,
     content: @Composable RowScope.() -> Unit,
 ) {
     val theme = LocalTheme.current
@@ -299,7 +300,7 @@ internal fun WebRow(
                     }
                 }
             }
-            .heightIn(min = 58.dp)
+            .heightIn(min = high)
             .padding(horizontal = ROW_SIDE, vertical = vertical),
         Arrangement.spacedBy(ROW_GAP),
         if (top) Alignment.Top else Alignment.CenterVertically,
@@ -310,12 +311,12 @@ internal fun WebRow(
 /**
  * The place of a picture, there from the first frame: empty, with its thread, until the picture comes, and then it comes in.
  * One that did not come is its [mark] on the ground of a tile, a sheet of paper as a rule, as where there was none to come: the
- * thread is for a picture, and for its place. As large, and as round: nothing moves.
+ * thread is for a picture, and for its place. As large, and as round ([round]): nothing moves.
  */
 @Composable
-internal fun Frame(url: String, side: Dp, pictures: Map<String, ImageBitmap?>, mark: Mark = Mark.Paper) {
+internal fun Frame(url: String, side: Dp, pictures: Map<String, ImageBitmap?>, mark: Mark = Mark.Paper, round: Dp = PICTURE_ROUND) {
     val theme = LocalTheme.current
-    val shape = RoundedCornerShape(PICTURE_ROUND)
+    val shape = RoundedCornerShape(round)
     val image = pictures[url]
     val shown = remember(url) { Animatable(if (image != null) 1f else 0f) }
     LaunchedEffect(image) { if (image != null) shown.animateTo(1f, tween(Motion.STAND)) else shown.snapTo(0f) }

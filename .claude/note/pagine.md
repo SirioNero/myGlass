@@ -34,17 +34,26 @@
   - Cosa c'è sotto quello che si disegna ha tre stati (`Under`, in `LocalUnder`, `ui/Kit.kt`): lo sfondo, un piano, un
     vetro. Un tasto quieto è di vetro solo sullo sfondo. Lo dicono `Page` e `Card`; un vetro fatto con `.glass()` che
     ha dentro un tasto dice «sotto c'è un vetro» (`LocalUnder provides Under.Glass`), e `Field` ha `onGlass`, che dice
-    chi lo chiama.
+    chi lo chiama. Quello che si sceglie in un `Field` ha il colore del suo cursore, l'accento del tema: le maniglie piene, e
+    sotto le lettere al 40% (`TextSelectionColors`): la ricerca riaperta ha tutte le sue parole scelte (`ricerca.md`).
+  - Nella pagina "Ricerca" «Tieni la ricerca» e «Ultime ricerche» sono come «Scrivi le note in»: un `Block`, le `Chips` coi
+    tempi, sotto una riga di `Small` nel grigio del testo; «Dimentica» delle ultime, quando ce n'è qualcuna, è un `Chip` sotto
+    quella riga, non accanto: i tempi sono già una riga piena.
   - Un gruppo di una pagina è un `Block`: su un piano il titolo (`GroupTitle`, un'intestazione per TalkBack) e lo
     spazio, sullo sfondo la `Card` di sempre. Sopra un titolo ci sono 32 dp; 16 sopra quello del primo gruppo di una
     sezione (`opens`), o il titolo della sezione starebbe a metà tra quello che lo precede e quello che annuncia. Le
     righe di una lista sola stanno in `Rows`, con un `Hairline` tra due: lì si toccano, e ognuna tiene 8 dp sopra e
-    sotto quello che dice. Il tasto di una riga (`Line`) sta alla sua fine; chi la chiama lo può mettere sotto le parole,
-    a 8 dp, a sinistra come loro (`under`), dove accanto a lui avrebbero troppo poco posto, con la regola e la funzione
-    delle righe della casa nella ricerca (`narrowHouse`: uno schermo più stretto di 300 dp per la grandezza dei
-    caratteri). Lo fanno solo le righe della scheda "Su tutto il telefono" (`Step`), e «Apri» di Licenze e «Rimetti» di
-    «Sfondo» restano accanto. Nella scheda, coi caratteri al 200% il tasto è sotto, coi caratteri di serie, a 411 e a 360
-    dp, accanto.
+    sotto quello che dice. Quello che una riga dice sotto il titolo va a capo a righe pari (`Detail` in `ui/Kit.kt`,
+    `LineBreak.Heading`, come `Told` della griglia): andando a capo dove finiva la riga, nella pagina Ricerca «subito» restava
+    solo sotto Friend, e al 200% «servizi» sotto myCar. Il tasto di una riga (`Line`) sta alla sua fine; chi la chiama lo può
+    mettere sotto le parole, a 8 dp, a sinistra come loro (`under`), dove accanto a lui avrebbero troppo poco posto, con la regola
+    e la funzione delle righe della casa nella ricerca (`narrowHouse`: uno schermo più stretto di 300 dp per la grandezza dei
+    caratteri). Lo fanno solo le righe della scheda "Su tutto il telefono" (`Step`), e «Apri» di Licenze e «Rimetti» di «Sfondo»
+    restano accanto. Un interruttore (`SwitchLine`) mette, con `more`, un paragrafo di `Small` tenue da leggere prima di
+    accenderlo, quello di myCar nella pagina Ricerca (`ricerca.md`): sotto la riga, che resta alta come le altre col suo nome, il
+    dettaglio e l'interruttore centrati fra loro, 8 dp più giù, e fino a 64 dp dal margine, dove comincia la colonna degli
+    interruttori; tutto, paragrafo compreso, è una cosa sola da toccare e da sentire. Senza `more` la riga è un `Line` e basta.
+    Nella scheda, coi caratteri al 200% il tasto è sotto, coi caratteri di serie, a 411 e a 360 dp, accanto.
   - `Window` è un buco nel piano: lo sfondo nitido di quel punto dello schermo, per vedere com'è sulla Home quello che
     si sceglie (le icone, i widget nell'accento, il pezzo di Home del vetro, un widget nudo). Un'immagine, quella della Home
     che c'è già, e nessuno shader; non si tocca, e TalkBack non la legge (niente di quello che ha dentro, nemmeno «Cerca»).
@@ -67,6 +76,13 @@
     il centro del pallino, largo 24 dp, arriva a 12 dai suoi capi, sotto il dito come sotto gli occhi. Al minimo non si accende
     niente, o accanto al pallino resta un punto d'accento. A un capo l'ombra del pallino esce dalla linea della pagina: per
     questo un `Fold` taglia quello che ha dentro solo in alto e in basso.
+- In cima alla pagina Ricerca (`FamilyRow` in `search/FamilyCard.kt`), finché un'app della famiglia (myCar, Plancia,
+  Xonos) è trovata e non aggiunta: le loro icone da 32 dp, una sopra l'altra di 10, con un anello di 2 dp del colore della
+  pagina, «Ho trovato myCar, Plancia e Xonos», sotto «Possono rispondere nella ricerca», e la freccia; un tocco riapre la
+  stessa scheda sopra la pagina. Di una myCar senza porta dice solo che quella versione non risponde. La scheda copre la Home e non è una
+  pagina: è una lastra sola, e il suo tasto «Aggiungi alla ricerca» è l'accento pieno, la sola cosa da fare; «Non ora» è
+  alto 48 dp e senza fondo. Per TalkBack la scheda ha il suo titolo (`paneTitle`) e viene prima, le icone non si leggono,
+  la Home sotto è muta finché c'è un po' di scheda (`Quiet` di `Stage`), e Indietro è «Non ora».
 - Aspetto (`ui/LookScreen.kt`) sotto i temi: "Su tutto il telefono", poi "Personalizza" con un gruppo per ogni cosa
   che si cambia (`Block`: il titolo, com'è adesso, le scelte), in fondo "Altro". Una scelta si fa guardando, non leggendo
   (0.8): sopra c'è com'è adesso, e sotto al più una riga di `Small` che dice solo quello che non si vede; frasi lunghe solo

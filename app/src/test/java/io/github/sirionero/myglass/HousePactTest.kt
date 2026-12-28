@@ -1,7 +1,12 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.search.HomeList
 import io.github.sirionero.myglass.search.How
+import io.github.sirionero.myglass.search.LONGEST_NOTE
+import io.github.sirionero.myglass.search.MOST_LISTS
 import io.github.sirionero.myglass.search.MOST_THINGS
+import io.github.sirionero.myglass.search.Noted
+import io.github.sirionero.myglass.search.Notes
 import io.github.sirionero.myglass.search.Outcome
 import io.github.sirionero.myglass.search.PACT
 import io.github.sirionero.myglass.search.Position
@@ -10,6 +15,8 @@ import io.github.sirionero.myglass.search.Thing
 import io.github.sirionero.myglass.search.ThingKind
 import io.github.sirionero.myglass.search.Verb
 import io.github.sirionero.myglass.search.greeting
+import io.github.sirionero.myglass.search.listsOf
+import io.github.sirionero.myglass.search.notedOf
 import io.github.sirionero.myglass.search.now
 import io.github.sirionero.myglass.search.reached
 import io.github.sirionero.myglass.search.thingOf
@@ -130,9 +137,12 @@ class HousePactTest {
         assertEquals(codes("Kinds of `home`:"), ThingKind.entries.map { it.code }.toSet())
         assertEquals(codes("\nStates:"), How.entries.map { it.code }.toSet())
         assertEquals(codes("\nVerbs:"), Verb.entries.map { it.code }.toSet())
-        // The results are the first cells of a table.
-        val from = text.indexOf("| `result` | |")
-        val results = text.substring(from).lines().drop(2).takeWhile { it.startsWith("|") }.flatMap { line -> Regex("`([a-z_]+)`").findAll(line.split("|")[1]).map { it.groupValues[1] } }
+        // The results are the first cells of the tables of the actions and of the notes.
+        val tables = Regex(Regex.escape("| `result` | |")).findAll(text).map { it.range.first }.toList()
+        assertEquals(3, tables.size)
+        val results = tables.flatMap { from ->
+            text.substring(from).lines().drop(2).takeWhile { it.startsWith("|") }.flatMap { line -> Regex("`([a-z_]+)`").findAll(line.split("|")[1]).map { it.groupValues[1] } }
+        }
         assertEquals(results.toSet() + "ok", Outcome.entries.mapNotNull { it.code }.toSet())
         assertEquals("| `it.plancia.ha` |", text.lines().first { it.startsWith("| `it.") }.take(19))
     }
@@ -265,5 +275,76 @@ class HousePactTest {
     @Test
     fun `nothing stays of a source that gives nothing`() {
         assertEquals(setOf(Said.Nothing, Said.Ready, Said.Silent), Said.entries.filter { it.gives }.toSet())
+    }
+
+    @Test
+    fun `a hello says whether the source writes notes, and one that says nothing of them writes none`() {
+        fun notes(value: Any?) = greeting(mapOf("version" to 1L, "state" to "ready", "what" to "home", "count" to 3L, "notes" to value)::get)!!.notes
+        assertEquals(Notes.On, notes("on"))
+        assertEquals(Notes.Off, notes("off"))
+        for (one in listOf(null, "", "ON", "yes", " on", 1L, true, arrayOf("on"))) assertEquals("$one", Notes.None, notes(one))
+        assertEquals(Said.Off, greeting(mapOf("version" to 1L, "state" to "off", "notes" to "on")::get)!!.said)
+    }
+
+    private val lists = mapOf(
+        "result" to "ok", "ids" to arrayOf("todo.shopping", "todo.chores"), "titles" to arrayOf("Shopping", "Chores"), "keeps" to intArrayOf(0, 2), "longest" to 200,
+    )
+
+    private fun lists(vararg cells: Pair<String, Any?>) = listsOf((lists + cells)::get)
+
+    @Test
+    fun `the lists are as the source gives them, in its order, with how long a line may be`() {
+        val read = lists()
+        assertEquals(Outcome.Ok, read.outcome)
+        assertEquals(listOf(HomeList("todo.shopping", "Shopping"), HomeList("todo.chores", "Chores")), read.lists)
+        assertEquals(200, read.longest)
+        // What else a list keeps is of no use to a note, which has nothing else: whatever is there, it is not read.
+        for (keeps in listOf(null, intArrayOf(), "1", arrayOf(1, 2, 3))) assertEquals("$keeps", read.lists, lists("keeps" to keeps).lists)
+        assertEquals("not touched, as they go back to the source", HomeList(" a\tb ", " Spesa  di casa "), lists("ids" to arrayOf(" a\tb "), "titles" to arrayOf(" Spesa  di casa ")).lists.single())
+        assertEquals("no line longer than myGlass sends", LONGEST_NOTE, lists("longest" to Int.MAX_VALUE).longest)
+        assertEquals(1, lists("longest" to 1).longest)
+    }
+
+    @Test
+    fun `lists that are not as the pact has them are a failure that says nothing`() {
+        val wrong = listOf(
+            "ids" to null, "titles" to null, "longest" to null, "ids" to arrayOf("a"), "titles" to arrayOf("a", "b", "c"), "ids" to "todo.shopping",
+            "titles" to listOf("Shopping", "Chores"), "ids" to intArrayOf(1, 2), "longest" to 0, "longest" to -5, "longest" to 200L, "longest" to 2.5,
+            "longest" to "200", "longest" to intArrayOf(200),
+        )
+        for (cells in wrong) {
+            val read = lists(cells)
+            assertEquals("$cells", Outcome.Unknown, read.outcome)
+            assertEquals("$cells", emptyList<HomeList>(), read.lists)
+        }
+        assertEquals(Outcome.NotAllowed, lists("result" to "not_allowed").outcome)
+        assertEquals(emptyList<HomeList>(), lists("result" to "not_allowed").lists)
+        assertEquals(Outcome.Silent, lists("result" to null).outcome)
+        for (one in listOf("OK", 1)) assertEquals("$one", Outcome.Unknown, lists("result" to one).outcome)
+        assertEquals(emptyList<HomeList>(), lists("result" to "done").lists)
+    }
+
+    @Test
+    fun `a list that can't go back as it came is left out, and so is the second with the same id, and those after the hundredth`() {
+        val read = lists(
+            "ids" to arrayOf<Any?>("a", "", " ", "x".repeat(201), "b", "a", null, 5, "c", "y".repeat(200), "d"),
+            "titles" to arrayOf("A", "B", "C", "D", "", "A again", "E", "F", "t".repeat(101), "Long", "t".repeat(100)),
+        )
+        assertEquals(listOf(HomeList("a", "A"), HomeList("y".repeat(200), "Long"), HomeList("d", "t".repeat(100))), read.lists)
+        // Two with the same name are two lists, which the page tells apart.
+        assertEquals(2, lists("titles" to arrayOf("Shopping", "Shopping")).lists.size)
+        val many = lists("ids" to Array(MOST_LISTS + 50) { "todo.$it" }, "titles" to Array(MOST_LISTS + 50) { "List $it" })
+        assertEquals((0 until MOST_LISTS).map { "todo.$it" }, many.lists.map { it.id })
+    }
+
+    @Test
+    fun `only a line that the source has seen in the list can be taken back`() {
+        assertEquals(Noted(Outcome.Done, "u1"), notedOf(mapOf("result" to "done", "undo" to "u1")::get))
+        assertEquals(Noted(Outcome.Done), notedOf(mapOf("result" to "done")::get))
+        for (undo in listOf("", " ", "u".repeat(201), 5, arrayOf("u1"), null)) assertEquals("$undo", Noted(Outcome.Done), notedOf(mapOf("result" to "done", "undo" to undo)::get))
+        assertEquals("u".repeat(200), notedOf(mapOf("result" to "done", "undo" to "u".repeat(200))::get).undo)
+        for (result in listOf("sent", "busy", "changed", "late", null, "DONE")) assertNull("$result", notedOf(mapOf("result" to result, "undo" to "u1")::get).undo)
+        assertEquals(Outcome.Late, notedOf(mapOf("result" to "late")::get).outcome)
+        assertEquals(Outcome.Silent, notedOf(emptyMap<String, Any?>()::get).outcome)
     }
 }

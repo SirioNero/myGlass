@@ -116,9 +116,19 @@ internal class AgendaInks(val ink: Color, val label: Color, val ground: Int, val
 /**
  * The words it is written with, in the language of the texts of myGlass: those that say when an event is, with the hours of 24
  * and of 12 ([at]), and what it says when there is nothing to show, or nothing it may read; and where there is no calendar to read,
- * that ([none]), and what a touch tells ([why]).
+ * that ([none]), and what a touch tells ([why]); and how many of today's have no room ([others]).
  */
-class AgendaWords(private val of24: Words, private val of12: Words, val name: String, val refused: String, val nothing: String, val week: String, val none: String, val why: String) {
+class AgendaWords(
+    private val of24: Words,
+    private val of12: Words,
+    val name: String,
+    val refused: String,
+    val nothing: String,
+    val week: String,
+    val none: String,
+    val why: String,
+    val others: (Int) -> String,
+) {
     fun at(hours24: Boolean): Words = if (hours24) of24 else of12
     val locale: Locale get() = of24.locale
 }
@@ -245,8 +255,15 @@ internal fun DrawScope.drawAgenda(agenda: Agenda?, today: LocalDate, laid: Agend
                 )
                 pen.put(pen.lay(one.event.title ?: said.untitled, AgendaLayout.TITLE, 600, wide, step = AgendaLayout.STEP), layout.words, layout.title(line.top), inks.ink)
                 val beside = layout.dayBeside && maxOf(one.event.firstDay(known.zone), day) != day
-                pen.put(pen.lay(said.agendaHours(one.said, known.zone, beside), AgendaLayout.SMALL, 500, wide), layout.words, layout.hours(line.top), inks.ink)
+                // The hours whole or not at all: with letters twice as large «Fino alle 10:…» lost the very hour. Where they have no room
+                // they are said shorter, and only where that has none either nothing is: in the narrow widget «Fino a mercoledì 30» left
+                // the line beside its title empty. TalkBack says them whole.
+                val hours = pen.uncut(said.agendaHours(one.said, known.zone, beside), AgendaLayout.SMALL, 500, wide, 1)
+                    ?: said.agendaShort(one.event, one.said, known.zone, beside)?.let { pen.uncut(it, AgendaLayout.SMALL, 500, wide, 1) }
+                hours?.let { pen.put(it, layout.words, layout.hours(line.top), inks.ink) }
             }
+            // How many of today's have no room: as the hours are written, where a title would be, resting as the name of a day.
+            is Listed.Others -> pen.put(pen.lay(words.others(one.count), AgendaLayout.SMALL, 500, wide), layout.words, layout.dayName(line.top), inks.ink)
         }
     }
 }

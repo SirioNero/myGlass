@@ -174,6 +174,20 @@ class Theme private constructor(
     val reads = if (veil == null) Pane.READ else maxOf(veil.by.cover, look.glass.cover)
 
     /**
+     * What is found lies on, as it is seen ([readable]): the colour of what floats over the Home ([floating]), as much of it as a
+     * pane with lines to read covers. On a veil that is laid over the photo, as bright as that is on the whole: the colour of the
+     * veil alone is darker than what is seen there, or lighter. Elsewhere it is that colour, as the theme was drawn.
+     */
+    val foundOn = Color(if (veil == null || wallpaperLight == null) look.floating else seenOver(look.floating, maxOf(look.glass.cover, reads), wallpaperLight))
+
+    /**
+     * The colour of what is over, among the events that are found: the one that the file of the theme says ([GlassTheme.past]), or
+     * an orange, read by 4.6 to 1 on a capsule of itself over the card that Go opens, which has the ground that is [marked] over what
+     * is found (ui/PastTint.kt).
+     */
+    val past = Color(pastOf(look.past?.let(::hexToArgb), laidOver(ink.toArgb(), marked.alpha, foundOn.toArgb())))
+
+    /**
      * This theme as it was drawn, for what has its colours or its glass also on a veil: the icons of glass, the widgets, the thing
      * to do. And with the accent of its file, where the Home has one of its photo ([litBy]).
      */

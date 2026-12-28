@@ -29,11 +29,28 @@ internal fun trusted(app: String, self: String, own: String?, signs: (by: String
     (KNOWN.filter { it.app == app } + listOfNotNull(own?.takeIf { self == PUBLISHED }?.let { Signed(app, it) })).firstOrNull { signs(it.by) }
 
 /**
+ * The apps of the family ([Kin]) that are no source of a house, by who signs them, as their Releases are: myGlass may offer to add
+ * them to the search, and asks them nothing as a house. Code too, and only code. Xonos is signed as Plancia is.
+ */
+private val KIN = listOf(Signed("it.xonos.ma", "18ef3fc3c712aaed5748015693adad3c273af4b333c31bd511ae57e31cb2c836"))
+
+/** By which certificate [app] is trusted as one of the family: as a source ([trusted]), or as one of [KIN]; null for none. */
+internal fun kinTrusted(app: String, self: String, own: String?, signs: (by: String) -> Boolean): Signed? =
+    trusted(app, self, own, signs) ?: KIN.filter { it.app == app }.firstOrNull { signs(it.by) }
+
+/**
  * What somebody has allowed here with a finger, by who it was then: in a file that goes into no copy and into no backup. The
- * [house], and the music apps that have the words with a touch ([players]).
+ * [house], the music apps that have the words with a touch ([players]), and where [notes] go.
  */
 @Serializable
-internal data class Grants(val house: Signed? = null, val players: List<Signed> = emptyList())
+internal data class Grants(val house: Signed? = null, val players: List<Signed> = emptyList(), val notes: NotesTo? = null)
+
+/**
+ * Where notes were sent with a finger on this phone: the app that has them, [by] who it was then, and for a list of the house its id,
+ * its [title] as the source gave it, the [name] that the page showed for it, and how long a line it takes ([longest]).
+ */
+@Serializable
+internal data class NotesTo(val by: Signed, val list: String? = null, val title: String? = null, val name: String? = null, val longest: Int = 0)
 
 /** An app that can give the things of a house, as it is on the phone now: trusted, and with the name that Android gives it. */
 internal data class HouseApp(val signed: Signed, val label: String, val door: String?)

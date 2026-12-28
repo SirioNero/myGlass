@@ -21,6 +21,19 @@ data class Choices(
      * turned on with a finger, one by one. A copy carries this, and not what was allowed on the phone it was made on ([Grants]).
      */
     val players: Set<String> = emptySet(),
+    /**
+     * Where notes go, as a touch on their row sends them: null as long as nobody has chosen, empty for nowhere, [HOUSE_LIST] for a
+     * list of the house, and otherwise the package of an app of notes. Which list it is, and that it was chosen with a finger on this
+     * phone, a copy does not carry ([Grants.notes]): the name of a list is a name of the house.
+     */
+    val notes: String? = null,
+    /** For how many minutes a search alone closed without reaching anything is found again ([KEEPS]): none is "No". */
+    val keep: Int = KEEP_FIRST,
+    /**
+     * For how many days the words that reached something stay among the recent searches ([RECENT_DAYS]): none is "No". A copy carries
+     * this, and never the searches.
+     */
+    val recent: Int = RECENT_FIRST,
 ) {
     /**
      * Whether somebody wants it. One that is not written is off, but for those that are on [FROM_THE_START], and for two that
@@ -48,6 +61,12 @@ data class Choices(
 /**
  * The groups that are on before anybody says so. It is a closed list, of those that ask nothing: neither Android for a
  * permission, nor another app for what it has. The results from the web are one row that asks nothing of anybody until it is
- * touched. Any other, now or in another version, is off until it is written that it is on.
+ * touched, and so are a new event, which only a touch opens in the calendar app, the row of a note, which is there only where
+ * somebody chose with a finger where notes go ([Choices.notes]), and those that look inside the music and video apps, which are there
+ * only for each that was turned on with a finger ([Choices.players]). Any other, now or in another version, is off until it is
+ * written that it is on.
  */
-private val FROM_THE_START = setOf(Group.Sums, Group.Apps, Group.Actions, Group.Pages, Group.Downloads, Group.Web, Group.Stores, Group.FromWeb)
+private val FROM_THE_START = setOf(
+    Group.Sums, Group.Apps, Group.Actions, Group.Pages, Group.Listen, Group.Watch, Group.Downloads, Group.Plan, Group.Web, Group.Stores, Group.Jot,
+    Group.FromWeb,
+)

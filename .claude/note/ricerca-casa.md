@@ -20,7 +20,9 @@
   - Alla fonte non si dice mai cosa si cerca: dà tutto il suo elenco (se ne leggono 2.000), che sta in memoria fino a dieci
     minuti dopo l'ultima ricerca e mai su disco. Lo si chiede alla prima lettera. Come stanno le cose si chiede di nuovo
     solo mentre righe di casa sono in vista e lo dicono da più di 30 secondi. Le righe restano dove sono: tengono l'id, e
-    il resto lo leggono da `House.now`.
+    il resto lo leggono da `House.now`. Su disco restano solo le parole scritte che hanno portato a una cosa, a una stanza o a
+    chi vive in casa, tra le ultime ricerche (`no_backup/recent.json`, `ricerca.md`), col tipo della cosa (`ThingKind`), o il
+    contatto di chi ne ha uno: mai il nome, la stanza, lo stato o l'id.
   - Quale tasto ha una cosa lo dice myGlass, qualunque verbo offra la fonte (`ThingKind.verbs`): una porta, un cancello, un
     garage, una serratura, un allarme, un sensore, e quello che non si conosce, mai. Prese, clima, scene, script e pulsanti
     vogliono due tocchi (`twice`): cosa fanno non lo sa nessuno. Un interruttore può essere anche una presa (`ThingKind.Switch`
@@ -44,7 +46,9 @@
     stanza si taglia prima dello stato (`WhereAndHow`). Coi caratteri grandi il tasto è sotto e non accanto (`NARROW`), e lì
     stanza e stato che non stanno su una riga vanno su due, uno per riga, senza il puntino tra loro (`oneLine` in
     `HouseWords.kt`): «Cantina · Non disponi…» tagliava proprio lo stato.
-  - Né un nome, né una stanza, né uno stato vanno nel log o su disco.
+  - Né un nome, né una stanza, né uno stato vanno nel log o su disco. Solo dell'elenco scelto per le note l'id e il nome, quello
+    dato dalla fonte e quello mostrato, stanno su disco, in `no_backup/granted.json` (`NotesTo`, con la firma della casa): mai nel
+    log, mai in una copia, che ha solo che le note andavano in un elenco di casa.
   - Una riga che non apre niente chi si fa leggere lo schermo la trova senza il suo tasto (`opens` in `Touched`): due suoi
     tocchi su una cosa che non fa niente diventano un dito nel mezzo di lei, che coi caratteri grandi può essere il tasto.
   - Una stanza (`room` e `room_id` del patto, `HouseRooms.kt`): quando quello che si scrive è il nome di una stanza, al posto
@@ -98,3 +102,37 @@
     Plancia 0.1.38, che ha la porta di prima, senza stanze né persone, la ricerca resta com'era: una riga per ogni cosa, nessuna
     plancia, nessuno di casa (lo prova `house-before`, con l'amica fatta come lei). Una Plancia più vecchia non ha la porta, e
     la pagina "Ricerca" dice «Casa: aggiorna Plancia».
+  - Le note (`notes`, `lists`, `note`, `unnote` del patto): una fonte può avere degli elenchi, per Plancia quelli di Home
+    Assistant, e scriverci la riga che si è scritta nella ricerca. **Esce solo il testo di quella riga, solo col tocco sulla
+    riga che dice in quale elenco va, e solo verso quell'elenco**: mai mentre si scrive, mai con Vai, mai di nuovo da sé, mai
+    nel log, su disco, in una copia o a un'altra app. «Scritta» solo quando la fonte l'ha vista nell'elenco (`done`); con
+    `sent`, o un'attesa finita, non si sa, e la riga lo dice; il testo resta nel campo e decide la persona. La stessa riga
+    nello stesso elenco entro un minuto da un `done` o un `sent` la fonte non la manda (`busy`). «Annulla» c'è solo con un
+    `undo`, che la fonte dà quando può togliere quella voce e nessun'altra, e tiene un minuto: la toglie dall'elenco, non
+    dalla cronologia di Home Assistant, che la segna come ogni azione e la tiene di solito 10 giorni; myGlass dice
+    «dall'elenco», e non promette altro. Quante lettere al più lo dice `lists` (`longest`, 200 con Plancia), contate come
+    `trim().length` da tutte e due. Il `title` di `note` è il nome che `lists` ha dato, uguale, mai quello accorciato per lo
+    schermo: la fonte lo confronta col nome di adesso, e se no ogni nota tornerebbe `changed`, si richiederebbero gli
+    elenchi e si ricomincerebbe. La porta di Plancia che le fa è sul ramo `claude/myglass-note` del suo repository, e la
+    unisce l'utente: finché non c'è in una Release, con Plancia non c'è un elenco da scegliere.
+  - In myGlass (`NoteDoor.kt`, `Jot.kt`; la riga e la pagina in `ricerca.md`) un elenco si sceglie solo con Casa accesa e
+    permessa a quella stessa app: la concessione delle note (`NotesTo`) ha la firma della casa, e va via con lei. Gli elenchi
+    si chiedono solo per la pagina "Ricerca", quando si apre e quando si torna lì, e dopo una nota tornata `changed`, che
+    cambia solo quello che la pagina mostrerà: sotto il dito la riga resta com'è. Una nota solo col tocco. Le chiamate sono
+    quelle delle azioni, una alla volta (`OneCall`): `lists` aspetta 8 secondi, `note` e `unnote` 12, e una risposta che arriva
+    dopo non la sente nessuno. Si chiede solo a una fonte che ha detto `notes`: una di prima non ha la riga, e la pagina dice
+    di aggiornarla. Con `notes` spento la riga dice prima del tocco che la fonte non lo permette ancora, e il tocco apre la
+    sua app; dove lo dice solo l'`hello` chiesto per il tocco, il testo non parte e la riga dice lo stesso (`House.call`:
+    solo con `notes` acceso); una nota tornata `not_allowed` lo spegne lo stesso, finché un `hello` non dice altro, e tornando dall'app, con
+    le note spente, le si dice di nuovo `hello`. L'id e il nome di un elenco, e l'`undo`, si tengono come sono arrivati,
+    perché tornano alla fonte uguali, ma solo dentro le misure del patto: uno vuoto o troppo lungo lascia fuori quell'elenco, o
+    quell'`undo`, che c'è solo con `done`; `longest` non passa le lettere che myGlass manda al più (`listsOf`, `notedOf`, con
+    `HousePactTest`). Sullo schermo i nomi passano da `told`.
+
+- Plancia è anche della famiglia di «Ho trovato myCar» (`search/Family.kt`, regole in `search/Kin.kt`): si sa se c'è solo
+  da Android (firmata come dice `KNOWN`, aperta dall'elenco delle app, con la porta `SOURCE`), senza bussare: la casa che la
+  ricerca tiene non si guarda dalla Home, perché aprirla sveglierebbe l'app. È aggiunta quando la casa è scelta e concessa a
+  lei. Il sì della scheda fa quello che fa l'interruttore «Casa» della pagina (`Keeper.turn`), dopo che la ricerca ha
+  trovato l'app; se Plancia vuole la sua pagina, si apre quando la scheda se n'è andata. Una Plancia senza porta non ha
+  scheda: lo dice l'interruttore della casa. Xonos è firmato come Plancia, ma non è una fonte: sta in `KIN` di `Trust.kt`,
+  e non in `KNOWN`, che darebbe «Casa: aggiorna Xonos».

@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass.search
 
+import android.os.Process
 import android.os.SystemClock
 import android.text.format.DateUtils
 import androidx.compose.animation.core.tween
@@ -86,6 +87,7 @@ import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
 import io.github.sirionero.myglass.ui.finger
 import io.github.sirionero.myglass.ui.press
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 
 /** How many rows of apps there are at the most: of those there are no others to ask for. */
@@ -96,8 +98,11 @@ internal val ROW_SIDE = 16.dp
 internal val ROW_GAP = 12.dp
 internal val ROW_TEXT = ROW_SIDE + MARK + ROW_GAP
 
-/** What the slow sources that were [on] found for the words [of]; it is [whole] when all of them have answered, and everything had been read. */
-private class Tail(val of: String, val on: Set<Group>, val found: Answers<Found>, val whole: Boolean)
+/**
+ * What the slow sources that were [on] found for the words [of]; it is [whole] when all of them have answered, and everything had been
+ * read. The groups [made] of the words alone (Search.last) were shown with it.
+ */
+private class Tail(val of: String, val on: Set<Group>, val found: Answers<Found>, val whole: Boolean, val made: Set<Group> = emptySet())
 
 /** What the page showed in the frame before: what was [typed], and the group that was [first]. */
 private class Shown(var typed: String, var first: Group?)
@@ -135,9 +140,26 @@ fun SearchResults(
     val on = sources.on
     val home = remember(stores, sources.choices.store) { search.stores.home(sources.choices.store) }
     val now = remember(typed, apps, on, ready) { search.now(typed, apps, on) }
-    val last = remember(typed, on, ready, stores) { search.last(typed, on) }
+    // Where a touch on the row of a note sends what is typed, if somebody chose that: it changes only on the page of the search.
+    val jotTo by search.notes.writes.collectAsStateWithLifecycle()
+    // Who opens a new event: when that changes, the card says the other one, or goes.
+    val newEvents by search.newEvents.app.collectAsStateWithLifecycle()
+    // What the row of a note has come to, for these words toward that place: here, as the list forgets a row that scrolls out of sight.
+    val jotted = remember(typed.trim(), jotTo) { Jotting(typed.trim(), jotTo, search.notes.recent, SystemClock::elapsedRealtime) }
     var tail by remember { mutableStateOf(Tail("", emptySet(), Answers(emptyList()), false)) }
-    var all by remember { mutableStateOf(emptySet<Group>()) }
+    // A search alone that is back has the groups that were open, and its list where it was (Keeping).
+    val restored = remember { searching.restored.also { searching.restored = null } }
+    var all by remember { mutableStateOf(restored?.opened.orEmpty()) }
+    // And what else it had open, as long as its words are there.
+    val reopened = remember { Opened(restored) }
+    // Whether the row of the events that are over is open: other words close it.
+    val past = remember(typed.trim()) { PastFold(reopened.of(typed)?.past) }
+    // The apps whose songs are all shown under their rows, for these words: with others they are three again.
+    var unfolded by remember(typed.trim()) { mutableStateOf(reopened.of(typed)?.songs.orEmpty()) }
+    // When these words were written, which a new event is read from: «domani» stays the day it was, also in a search found again after
+    // midnight, and «tra due ore» does not move while the rows come.
+    val writtenAt = remember(typed) { reopened.writtenAt(typed, System.currentTimeMillis()) }
+    val last = remember(typed, on, ready, stores, now, jotTo, newEvents, writtenAt) { search.last(typed, on, now, jots = jotTo != null, at = writtenAt) }
     // The music apps that are on, those that refused, and what those that were asked said: all of it changes only with a touch.
     val players = search.players
     val musicApps by players.all.collectAsStateWithLifecycle()
@@ -145,17 +167,23 @@ fun SearchResults(
     val granted by players.granted.collectAsStateWithLifecycle()
     val refused by players.refused.collectAsStateWithLifecycle()
     val replies by players.replies.collectAsStateWithLifecycle()
+    // What myCar answers for in this search, taken when it opened: what hello changes counts from the next one.
+    val family = remember { Family.there }
+    val car by (family?.car ?: NO_CAR).collectAsStateWithLifecycle()
     LaunchedEffect(search, on) { search.begin(on) }
-    LaunchedEffect(typed, apps, on, ready) {
+    // The first letter of a search, and not one that is back with its words: myCar is asked what it has, where that is old.
+    LaunchedEffect(Unit) { if (restored == null) family?.firstLetter() }
+    LaunchedEffect(typed, apps, on, ready, jotTo) {
         // The places that somebody has just allowed with these words already there.
         val more = if (tail.of == typed) on - tail.on else emptySet()
         val patience = patience(read = search.hasRead(on, typed), allowed = !search.hasRead(more, typed))
         var whole = false
+        val made = last.mapTo(HashSet()) { it.group }
         fun found(all: Answers<Found>) {
-            tail = Tail(typed, on, all, whole)
+            tail = Tail(typed, on, all, whole, made)
         }
         gather(
-            search.slow(typed, on), last, patience, search.aside(typed, on),
+            search.slow(typed, on, patience), last, patience, search.aside(typed, on),
             // The page that says where to look covers the rows, and what is turned on there may take longer to come.
             seen = { !searching.options },
             all = {
@@ -165,50 +193,74 @@ fun SearchResults(
             show = ::found,
         )
     }
-    // Until the slow sources have answered, what they found for the letter before stays there, with the words of now.
-    val under = remember(tail, last, on) {
-        val ofNow = { old: Section<Found> -> last.firstOrNull { it.group == old.group } ?: old }
-        val found = tail.found.without(tail.on - on)
-        Answers(found.first.map(ofNow), found.late.map(ofNow))
+    // Until the slow sources have answered, what they found for the letter before stays there, with the words of now: what is made of
+    // them alone and is not there any more, as a row that writes them somewhere, goes with the letter.
+    val answers = remember(tail, last, on) { tail.found.without(tail.on - on).ofNow(last, tail.made) }
+    // What is typed whole as the name of something that came with it, a song, somebody, a place, is that: then it writes no event.
+    // Not what comes late, which goes under all the rest, and the card stays where it is.
+    val under = remember(answers, typed, now) { if (answers.first.any { it.group == Group.Plan } && namedIn(typed, now + answers.first)) answers.without(setOf(Group.Plan)) else answers }
+    val asked = replies.of(typed)
+    // The rows that look for the words inside the music and video apps that are on, made of the words alone as the web: one that has
+    // just said no to these words keeps its place until other words.
+    val saidNo = asked.filter { it.heard == Heard.Refused }.mapTo(HashSet()) { it.app }
+    val sendable = remember(typed) { search.canSend(typed) }
+    val inside = remember(typed, sendable, on, musicApps, chosen.players, granted.players, refused, saidNo, car, apps) {
+        val lit = musicApps.orEmpty().filter { playerLine(it.app, chosen.players, granted.players) == PlayerLine.On }.inRow(refused, saidNo)
+        // A row for each service of myCar, that of its app where that is on the phone: never two.
+        val rows = car.signed?.let { signed -> carRows(lit, musicApps.orEmpty(), car.services, signed) { app -> apps.firstOrNull { it.pin == null && it.component.packageName == app && it.user == Process.myUserHandle() }?.label } } ?: lit
+        insideRows(typed.trim().takeIf { sendable }, rows).filter { it.group in on }
     }
+    // Each where it belongs among what the slow sources found in time, as the rows of the web are there. Under the card of a new
+    // event the first event to come is a row, and not a second card (Past.kt). The row of a note is over the music where the
+    // words are more a note than a title.
+    val within = remember(under, inside, typed) { under.withInside(inside).underPlan().withJot(typed) }
     val answered = tail.of == typed && tail.whole
-    val best = firstOf(now, under.waited, all = answered) { it.byGo }
+    val best = firstOf(now, within.forGo, all = answered) { it.byGo }
     val sight = remember { InSight() }
     // Who lives in the house is kept up to date as its things are, also among the people.
-    val house = under.all.any { it.group == Group.House || it.rows.any { one -> one is Found.Somebody } }
+    val house = within.all.any { it.group == Group.House || it.rows.any { one -> one is Found.Somebody } }
     if (house) KeptUp(searching) { sight.within(extent) }
-    // Those that send the words to a music app.
-    val sendTo = remember(musicApps, chosen.players, granted.players, refused) {
-        musicApps.orEmpty().filter { playerLine(it.app, chosen.players, granted.players) == PlayerLine.On && (it.app !in refused || it.searches != null || it.opens) }
-    }
-    val sendable = remember(typed) { search.canSend(typed) }
-    val sends = sendTo.isNotEmpty() && sendable
-    val asked = replies.of(typed)
     // The row that asks the web counts a touch only where nothing has just changed around it, as the buttons of a house, and so do
-    // those that send the words to a music app, and play what it found.
-    if (house || under.all.any { it.group == Group.FromWeb } || sends || asked.isNotEmpty()) Around(searching, sight)
+    // those that look inside the music apps, and play what one found.
+    if (house || within.all.any { it.group == Group.FromWeb || it.group == Group.Jot || it.group in INSIDE }) Around(searching, sight)
 
+    val pastNow by rememberUpdatedState(past)
+    val songsNow by rememberUpdatedState(unfolded)
+    val writtenNow by rememberUpdatedState(writtenAt)
     DisposableEffect(searching, list) {
         list.requestScrollToItem(0)
-        onDispose { searching.onGo.forget() }
-    }
-    // With the words what came from the web goes too, and what is still asked for them is let go; and so what the music apps said.
-    DisposableEffect(search) {
+        searching.results = { Showing(all, scrolledOf(list), pastNow.fold, songsNow, writtenNow) }
         onDispose {
-            search.fromWeb.drop()
-            players.drop()
+            searching.onGo.forget()
+            searching.results = null
         }
+    }
+    // With the words what came from the web goes too, and what is still asked for them is let go; and so what the music apps said. Not
+    // for a search alone that is kept: it has them again.
+    DisposableEffect(search) {
+        search.keeping.shows(true)
+        onDispose { search.keeping.shows(false) }
     }
     val icons = now.firstOrNull { it.group == Group.Apps }?.rows.orEmpty().take(APP_ROWS * cols)
     val order = remember { Arrived() }
-    val (late, lateOrder) = arrived(under.late, asked.map { it.app }, order.was)
-    val offered = offers(tail.of) { sources.offers(it) }
+    val (late, lateOrder) = arrived(within.late, order.was)
+    // Who has never said where notes go is offered to choose, where there could be a row for them and there is somewhere to choose.
+    val notesGo by search.notes.offers.collectAsStateWithLifecycle()
+    val jotOffered = notesGo && chosen.notes == null && Group.Jot.name !in chosen.quiet && writes(tail.of, now)
+    val offered = offers(tail.of) { if (it == Group.Jot) jotOffered else sources.offers(it) }
     // And last the music apps, where one lets itself be searched, none is on, and the words may go to one.
     val wordsGo = remember(tail.of) { search.canSend(tail.of) }
-    val toPlayers = sources.offersPlayers && wordsGo && mayOfferPlayers(musicApps.orEmpty().map { it.app }, chosen.players, granted.players, refused)
-    val pane = pieces(now.filter { it.group != Group.Apps }, under, offered, sends, late, playersOffered(tail.of, offered, toPlayers))
-    val shown = (now + under.all).map { it.group }
-    fun few(section: Section<Found>) = shown.few(section.group, together = now.size + under.first.size, coming = section.rows.count { it is Found.Event && it.coming })
+    val toPlayers = sources.offersPlayers && wordsGo &&
+        mayOfferPlayers(musicApps.orEmpty().filter { it.medium == Medium.Music }.map { it.app }, chosen.players, granted.players, refused)
+    val pane = pieces(now.filter { it.group != Group.Apps }, within, offered, late, playersOffered(tail.of, offered, toPlayers))
+    val shown = (now + within.all).map { it.group }
+    fun few(section: Section<Found>) =
+        shown.few(section.group, together = now.size + within.first.size, coming = section.rows.count { it is Found.Event && it.coming }, over = section.group == Group.Events && folds(section.rows))
+
+    // What is under the title of the events, where those over are under a row of their own, or the calendar has more than those
+    // found (Past.kt); null for the other groups.
+    fun events(section: Section<Found>) =
+        if (section.group == Group.Events && (folds(section.rows) || section.left > 0)) eventsPieces(section.rows, few(section), section.group in all, past.open, past.shown, section.left) else null
     val first = (pane.firstOrNull() as? Piece.Rows)?.section?.group
     val before = remember { Shown(typed, first) }
     SideEffect {
@@ -225,12 +277,15 @@ fun SearchResults(
         players.keep(typed)
         order.was = lateOrder
     }
+    val back = remember { Return(restored?.at, SystemClock.uptimeMillis()) }
+    if (back.waits) SideEffect { back.bring(list, pane.map { it.key }, SystemClock.uptimeMillis()) }
     KeyboardLeaves(list.interactionSource)
 
     fun lit(one: Found) = searching.lights(one, one == best)
 
     // Whether there are more of its rows, for who asks for them.
-    fun others(section: Section<Found>) = section.group != Group.Stores && section.group !in all && section.rows.size > few(section)
+    fun others(section: Section<Found>) =
+        events(section)?.let { it.last() !is EventsPiece.Row } ?: (section.group != Group.Stores && section.group !in all && section.rows.size > few(section))
     val rows: LazyListScope.() -> Unit = {
         for ((at, piece) in pane.withIndex()) if (piece is Piece.Rows) item(key = piece.section.group, contentType = "group") {
             val section = piece.section
@@ -238,19 +293,21 @@ fun SearchResults(
             // The row of the web says itself where it looks, and first on the pane it needs no more. Under the rows of a group it
             // has its title, or it would look like one more of them: a page of the settings, an app to download. What comes from
             // the web has its own, with the results.
-            val title = if (section.group == Group.FromWeb || section.group == Group.Web && at == 0) null else section.group.title
+            val title = if (section.group == Group.FromWeb || section.group == Group.Jot || section.group == Group.Web && at == 0) null else section.group.title
             val over = when {
                 // From the outline of the pane a title is as far as the others from what is over them, and a row as far as at its sides.
                 at == 0 -> if (title == null) 0.dp else 20.dp - EDGE
-                // The row that shows the others is a word, with room of its own under it.
-                (pane[at - 1] as? Piece.Rows)?.let { others(it.section) } == true -> 8.dp
+                // The row that shows the others is a word, with room of its own under it. Not for the row of a note, which has no
+                // title: at that step it would look like one more row of the group over it.
+                section.group != Group.Jot && (pane[at - 1] as? Piece.Rows)?.let { others(it.section) } == true -> 8.dp
                 else -> 20.dp
             }
             // The board of a room ends with its tiles: at the end of the pane there is as much under them as at their sides.
             val below = if (at == pane.lastIndex && !others(section) && section.rows.lastOrNull() is Found.Board) 8.dp else 0.dp
             Column((if (slow) Modifier.animateItem(tween(160), null, null) else Modifier).padding(top = over, bottom = below)) {
-                val more = others(section)
-                val some = if (more) section.rows.take(few(section)) else section.rows
+                val pieces = events(section)
+                val more = pieces == null && others(section)
+                val some = if (pieces != null) emptyList() else if (more) section.rows.take(few(section)) else section.rows
                 if (section.group == Group.House) {
                     HouseHeading(searching, some.flatMap { it.houseIds }, Modifier.padding(start = ROW_SIDE, end = ROW_SIDE, bottom = 8.dp))
                 } else if (title != null) {
@@ -261,43 +318,42 @@ fun SearchResults(
                     // Under the board of a room what else was found is further down, and not one more of its rows.
                     if (number > 0 && some[number - 1] is Found.Board) Spacer(Modifier.height(20.dp))
                     else if (number > 0) Hair(seen = !lit(one) && !lit(some[number - 1]))
-                    FoundRow(searching, one, one == best, home, typed, sight, apps)
+                    FoundRow(searching, one, one == best, home, typed, sight, apps, jotted, extent, unfolded) { unfolded += it }
                 }
                 if (more) {
                     Hair(seen = !lit(some.last()))
-                    More { all += section.group }
+                    More(section.rows.size - some.size) { all += section.group }
                 }
+                if (pieces != null) EventsUnder(searching, pieces, past, ::lit, { all += section.group }) { FoundRow(searching, it, it == best, home, typed, sight, apps, jotted, extent, unfolded) { app -> unfolded += app } }
             }
         } else if (piece is Piece.Offers) item(key = "offers") {
             Column(Modifier.animateItem(tween(160), null, null).padding(top = if (at == 0) 0.dp else if (pane.underTitledWeb(at)) 20.dp else 12.dp)) {
                 for ((number, group) in piece.groups.withIndex()) key(group) {
                     if (number > 0) Hair()
-                    Offer(group, sources) { searching.show(group) }
+                    if (group == Group.Jot) JotOffer(sources) { searching.show(Group.Jot) } else Offer(group, sources) { searching.show(group) }
                 }
                 if (piece.players) key("players") {
                     if (piece.groups.isNotEmpty()) Hair()
                     PlayersOffer(sources) { searching.show(players = true) }
                 }
             }
-        } else if (piece == Piece.SendTo) item(key = "send", contentType = "send") {
-            SendRow(searching, typed, sendTo, refused, sight.calm, Modifier.animateItem(tween(160), null, null).padding(top = if (at == 0) 0.dp else 12.dp))
-        } else if (piece is Piece.Asked) item(key = "asked ${piece.app}", contentType = "asked") {
-            val reply = asked.firstOrNull { it.app == piece.app }
-            if (reply != null) {
-                val app = musicApps?.firstOrNull { it.app == piece.app }
-                AskedSection(searching, reply, app, typed, sight.calm, extent, apps, Modifier.animateItem(tween(160), null, null).padding(top = if (at == 0) 0.dp else 20.dp))
-            }
         }
-        // Only when nobody else is to answer: it would have to go again. What a music app says is an answer too.
-        if (now.isEmpty() && under.all.isEmpty() && answered && asked.isEmpty()) item(key = "none") {
+        // Only when nobody else is to answer: it would have to go again.
+        if (now.isEmpty() && within.all.isEmpty() && answered) item(key = "none") {
             Say(stringResource(R.string.find_none), modifier = Modifier.padding(horizontal = ROW_SIDE, vertical = 14.dp))
         }
     }
     // Since when each row is where it is among the others, to tell whether a finger came for it (see Touched). The word that
-    // shows the other rows of a group is one of them: what it shows comes where it was. So are what is offered, the row that sends
-    // the words to the music apps and what those said: what grows or goes there moves all that is under it.
-    val arrivals = pane.arrivals({ it.arrival }, { others(it) }, sendTo.map { it.app }) { app ->
-        (asked.firstOrNull { it.app == app }?.heard as? Heard.Songs)?.songs.orEmpty().map { it.id }
+    // shows the other rows of a group is one of them: what it shows comes where it was. Those behind it are not. So are what is
+    // offered, and the songs that a music app found under its row: what grows or goes there moves all that is under it.
+    val arrivals = pane.arrivals({ it.arrival }, { if (others(it)) few(it) else it.rows.size }, { events(it)?.arrivals { one -> one.arrival } }) { one ->
+        if (one !is Found.Listen) {
+            emptyList()
+        } else {
+            val app = one.app
+            val results = app.car != null && app.manner(refused) == Manner.Answers && allShown(asked.heardOf(app), app.search(one.typed) != null)
+            underRow(app.key, asked.songsOf(app, refused), app.key in unfolded, results)
+        }
     }
     SideEffect { searching.came.are(arrivals, SystemClock.uptimeMillis()) }
     DisposableEffect(searching) { onDispose { searching.came.are(emptyList(), SystemClock.uptimeMillis()) } }
@@ -400,12 +456,28 @@ private fun Heading(group: Group, title: String, home: Store?) =
 internal fun Hair(seen: Boolean = true) =
     Box(Modifier.padding(start = ROW_TEXT, end = ROW_SIDE).fillMaxWidth().height(1.dp).background(LocalTheme.current.ink.copy(alpha = if (seen) 0.12f else 0f)))
 
-/** The last row of a group that has others. */
+/**
+ * The last row of a group that has others, and under the first songs that a music app found, where it found more: «Mostra altri»,
+ * and at its end how many are not there ([left]) with the arrow, drawn as on the row of the events over ([Tally]). Where letters are
+ * large its words take more lines, and the number stays at the end. TalkBack says it as a button, with the number: «Mostra altri, 18».
+ */
 @Composable
-private fun More(show: () -> Unit) = Box(
-    Modifier.fillMaxWidth().press(onClick = show).heightIn(min = RowHeight).padding(start = ROW_TEXT, end = ROW_SIDE),
-    Alignment.CenterStart,
-) { Say(stringResource(R.string.find_more), Type.Small.copy(fontWeight = FontWeight.Medium), lines = 1) }
+internal fun More(left: Int, show: () -> Unit) {
+    val words = stringResource(R.string.find_more)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .semantics { contentDescription = "$words, $left" }
+            .press(onClick = show)
+            .heightIn(min = RowHeight)
+            .padding(start = ROW_TEXT, end = ROW_SIDE),
+        Arrangement.spacedBy(ROW_GAP),
+        Alignment.CenterVertically,
+    ) {
+        Say(words, Type.Small.copy(fontWeight = FontWeight.Medium), modifier = Modifier.weight(1f).padding(vertical = 8.dp))
+        Tally(left)
+    }
+}
 
 /** What is said over the rows of a group. Over the row of the web only where something is over it (see rows). */
 private val Group.title: Int
@@ -422,9 +494,13 @@ private val Group.title: Int
         Group.Sms -> R.string.find_sms
         Group.Notices -> R.string.find_notices
         Group.Files -> R.string.find_files
+        Group.Listen -> R.string.find_listen
+        Group.Watch -> R.string.find_watch
         Group.Downloads -> R.string.find_downloads
+        Group.Plan -> R.string.find_plan
         Group.Web -> R.string.find_web
         Group.Stores -> R.string.find_stores
+        Group.Jot -> R.string.search_notes
         Group.FromWeb -> R.string.find_from_web
     }
 
@@ -438,7 +514,19 @@ private fun Icons(rows: List<Found>, cols: Int, best: Found?, app: @Composable (
 }
 
 @Composable
-private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Store?, typed: String, sight: InSight, apps: List<AppEntry>) {
+private fun FoundRow(
+    searching: Searching,
+    one: Found,
+    best: Boolean,
+    home: Store?,
+    typed: String,
+    sight: InSight,
+    apps: List<AppEntry>,
+    jotted: Jotting,
+    extent: Extent,
+    unfolded: Set<String>,
+    unfold: (app: String) -> Unit,
+) {
     val search = searching.search
     val bare = searching.lights(one, best)
     when (one) {
@@ -480,8 +568,8 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
                 trailing = {
                     val number = person.number
                     if (number != null) {
-                        Do(Mark.Write, stringResource(R.string.find_write_number, person.name)) { searching.start(People.write(number)) }
-                        Do(Mark.Call, stringResource(R.string.find_call_number, person.name)) { searching.start(People.call(number)) }
+                        Do(Mark.Write, stringResource(R.string.find_write_number, person.name)) { searching.start(People.write(number), one.reached) }
+                        Do(Mark.Call, stringResource(R.string.find_call_number, person.name)) { searching.start(People.call(number), one.reached) }
                     }
                 },
             ) { ContactFace(search.people, person) }
@@ -545,10 +633,15 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
             }
         }
         is Found.FromWeb -> FromWebRow(searching, one, sight)
+        is Found.Plan -> PlanCard(searching, one, apps)
+        is Found.Jot -> JotRowView(searching, jotted, sight.calm, apps)
+        is Found.Listen -> ListenRow(searching, one, sight.calm, extent, apps, unfolded, unfold)
         is Found.InStore -> {
             val opens = stringResource(if (one.store.asks == Asks.Empty) R.string.find_in_store_empty else R.string.find_in_store_detail)
             Touched(searching, one, best, stringResource(R.string.find_in_store, one.typed.short(), one.store.name), opens, opens) { MarkTile(Mark.Bag, bare) }
         }
+        // Under the apps opened more, and never here.
+        is Found.Again -> {}
     }
 }
 
@@ -563,7 +656,7 @@ internal fun String.short(): String = if (length <= 24) this else take(23).trimE
 
 private val Filed.hasPicture: Boolean get() = type.startsWith("image/") || type.startsWith("video/") || song != null
 
-private val Filed.mark: Mark
+internal val Filed.mark: Mark
     get() = when {
         type.startsWith("image/") -> Mark.Picture
         type.startsWith("video/") -> Mark.Film
@@ -616,6 +709,9 @@ internal fun Modifier.seesDown(down: Down): Modifier = pointerInput(down) {
  * came where it is (Arrivals). Who has the screen read, or uses a keyboard, has no finger: it is now.
  */
 internal fun Searching.cameFor(one: Found, down: Down): Boolean = came.counts(one.arrival, down.at ?: SystemClock.uptimeMillis())
+
+/** The row of [one] has done what it does: for half a second a touch on it counts no more ([Arrivals.ran]). */
+internal fun Searching.ran(one: Found) = came.ran(one.arrival, SystemClock.uptimeMillis())
 
 /**
  * A row: what was found, and what touching it does, that TalkBack says too. One that [opens] nothing is only read. What a row
@@ -760,12 +856,33 @@ private fun OfferRow(mark: Mark, says: String, under: String?, ask: () -> Unit, 
         MarkTile(mark)
         Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Say(says)
-            under?.let { Say(it, Type.Small, theme.soft) }
+            under?.let { Say(offerLines(it), Type.Small, theme.soft) }
         }
     }
     val no = stringResource(R.string.find_no_offer)
     // As far as the edge of the row, so that its sign is right under the one at the end of the field.
     Box(Modifier.press(onClick = quiet).semantics { contentDescription = no }.size(48.dp), Alignment.Center) { GlyphIcon(Glyph.Close, theme.soft, size = 18.dp) }
+}
+
+/**
+ * What there is to know under an offer, on a line of its own after its colon: what Android does, and under it what myGlass does.
+ * Left to break where the row ends, the last word of it went alone on a line of its own («basta», "them"). The page of the search
+ * says it in one line with what the source finds, and TalkBack reads the same words.
+ */
+internal fun offerLines(under: String): String = under.replaceFirst(": ", ":\n")
+
+/**
+ * Where notes go, offered to who has never chosen: a touch opens the page of the search where that is chosen, and [show]s it. The
+ * words stay in the field, and go nowhere from here.
+ */
+@Composable
+private fun JotOffer(sources: Sources, show: () -> Unit) {
+    val quiet = keyboardAway()
+    val ask = {
+        quiet()
+        show()
+    }
+    OfferRow(Mark.Jot, stringResource(R.string.find_jot_offer), stringResource(R.string.find_jot_offer_where), ask) { sources.quiet(Group.Jot) }
 }
 
 /**
@@ -781,3 +898,6 @@ private fun PlayersOffer(sources: Sources, show: () -> Unit) {
     }
     OfferRow(Mark.Note, stringResource(R.string.find_also_players), stringResource(R.string.find_also_players_where), ask, sources::quietPlayers)
 }
+
+/** What myCar is for a search where nothing has looked for it yet: nothing. */
+private val NO_CAR = MutableStateFlow(CarRows())

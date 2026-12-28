@@ -61,8 +61,9 @@ import java.time.ZoneId
 
 /*
  * The events in the search (Group.Events), as the design of their card has them (pezzo 8): the first is a card, a tall row without
- * a ground of its own, that answers "when?" in its largest letters; the others are rows. The only colour is the line of the
- * calendar, beside them where the others have their sign.
+ * a ground of its own, that answers "when?" in its largest letters; the others are rows. Under the card of a new event, which says
+ * its day as large, the first to come is a row too (underPlan in Past.kt). The only colour is the line of the calendar, beside them
+ * where the others have their sign.
  */
 
 /** The line beside an event: 3 dp wide, with round ends. */
@@ -93,7 +94,7 @@ private fun List<String>.joined(after: String): String =
 
 /** The words of the events in the language of the texts, and the hours as the phone writes them. */
 @Composable
-private fun rememberWords(): Words {
+internal fun rememberWords(): Words {
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
     return remember(context, configuration) { context.eventWords() }
@@ -219,8 +220,10 @@ private fun EventGround(
 }
 
 /**
- * The first event that was found: its title; when it is, in large letters; and its place, with the arrow that shows it on the map
- * of the phone, which only a finger on it opens. Beside them the line of its calendar, as long as they are.
+ * The first event that was found, where no card of a new event is over it (underPlan in Past.kt): its title; when it is, in large
+ * letters; and its place, with the arrow that shows it on the map of the phone, which only a finger on it opens. Beside them the
+ * line of its calendar, as long as they are. One that is over says so over its title, and how long ago (PastLine), and TalkBack
+ * says that first.
  */
 @Composable
 internal fun EventCard(searching: Searching, one: Found.Event, best: Boolean) {
@@ -232,7 +235,8 @@ internal fun EventCard(searching: Searching, one: Found.Event, best: Boolean) {
     val title = event.title ?: words.untitled
     val place = remember(event, words) { words.place(event) }
     val said = remember(one, words) { words.pieces(one.said, zone, withDay).joined(",") }
-    val spoken = remember(one, words) { listOfNotNull(title, words.spoken(one.said, zone, withDay), place).joinToString(". ") }
+    val over = if (one.coming) null else pastSpoken(one.ago)
+    val spoken = remember(one, words, over) { listOfNotNull(over, title, words.spoken(one.said, zone, withDay), place).joinToString(". ") }
     val colour = rememberLine(event)
     // The room of the arrow, as wide as it is and as high, is there from the first frame, also before it is known which map opens it,
     // and stays empty where the phone has none: when it comes the place keeps its lines, and nothing under the card moves.
@@ -247,6 +251,7 @@ internal fun EventCard(searching: Searching, one: Found.Event, best: Boolean) {
                 .onPlaced { reach.column = it }
                 .drawBehind { stroke(colour, CARD_INSET.toPx(), reach.bottom(size.height) - CARD_INSET.toPx()) },
         ) {
+            if (!one.coming) PastLine(one.ago)
             Say(title, Type.Head, if (event.title == null) theme.soft else theme.ink, Modifier.clearAndSetSemantics { }, lines = 2)
             Say(
                 said, Type.Section, if (one.coming) theme.ink else theme.soft,
@@ -264,7 +269,7 @@ internal fun EventCard(searching: Searching, one: Found.Event, best: Boolean) {
                         Box(Modifier.size(ButtonHeight), Alignment.Center) {
                             way?.let { (to, app) ->
                                 val says = if (app == null) stringResource(R.string.house_way, event.place.orEmpty()) else stringResource(R.string.house_way_to, event.place.orEmpty(), app)
-                                WayButton(says) { searching.start(to.intent()) }
+                                WayButton(says) { searching.start(to.intent(), one.reached) }
                             }
                         }
                     }
@@ -274,7 +279,10 @@ internal fun EventCard(searching: Searching, one: Found.Event, best: Boolean) {
     }
 }
 
-/** One of the other events that were found: its title, and when it is; its place too where only that has the words that were typed. */
+/**
+ * One of the other events that were found, or the first to come under the card of a new event (underPlan): its title, and when it
+ * is; its place too where only that has the words that were typed.
+ */
 @Composable
 internal fun EventRow(searching: Searching, one: Found.Event, best: Boolean) {
     val theme = LocalTheme.current

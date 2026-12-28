@@ -54,6 +54,13 @@ internal interface Door {
 
     /** The same for all the lights of the [room] with that id, as one action. */
     suspend fun lights(room: String, verb: Verb, level: Int? = null): Map<String, Any?>?
+
+    /** The lists that notes may go to (docs/SOURCES.md, "Notes"); a source from before them has none. */
+    suspend fun lists(): Map<String, Any?>? = null
+
+    /** Writes [text] in the list with the id [list], whose title is [title]; and takes back the line that came with [undo]. */
+    suspend fun note(list: String, title: String, text: String): Map<String, Any?>? = null
+    suspend fun unnote(undo: String): Map<String, Any?>? = null
 }
 
 /**
@@ -107,6 +114,8 @@ internal data class Housed(
     val open: Boolean = false,
     /** Whether the source says where the people are: if not, nobody knows that of a person without a position. */
     val where: Boolean = false,
+    /** Whether the source writes notes, as it last said: null until it has said hello through this door. */
+    val notes: Notes? = null,
 ) {
     fun thing(id: String): Thing? = newer[id] ?: things?.by?.get(id)
 
@@ -171,6 +180,23 @@ internal class House(private val scope: CoroutineScope, private val time: Time) 
 
     /** The action that is running takes longer than it may: until it is over there is no other. */
     private var late = false
+
+    /** The call for a note that is out there, and who waits to hear how one ended: what goes on with this door. */
+    private var noting: Job? = null
+    private val listening = ArrayList<Ear>()
+
+    /** Who waits to hear how a call for a note ended: told once, and what comes after that nobody hears. */
+    private inner class Ear(private val heard: (Noted) -> Unit) {
+        var told = false
+            private set
+
+        fun tell(noted: Noted) {
+            if (told) return
+            told = true
+            listening -= this
+            heard(noted)
+        }
+    }
     private var turns = Turns<Turn>()
 
     /** The number of the list that is there, when it was last that of the source, and when somebody last looked through it. */
@@ -194,6 +220,9 @@ internal class House(private val scope: CoroutineScope, private val time: Time) 
         again = false
         acting = null
         late = false
+        noting = null
+        // What a note that was out there came to nobody will hear from here: it may have gone.
+        listening.toList().forEach { it.tell(Noted(Outcome.Silent)) }
         turns = Turns()
         silent.forget()
         refreshes.forget()
@@ -310,6 +339,70 @@ internal class House(private val scope: CoroutineScope, private val time: Time) 
         }
     }
 
+    /** Says hello to the source, as somebody comes back from it: what it says of itself, and of notes, may have changed there. */
+    fun greet() = ask(false) { hello(it) }
+
+    /**
+     * The lists of the source in which notes can be written, for the page where somebody chooses one, and after a note came back
+     * [Outcome.Changed]: never while somebody types. It says hello first, as the person may have just allowed notes there.
+     */
+    suspend fun lists(): Lists = here {
+        val door = door ?: return@here Lists(Outcome.Unavailable)
+        hello(door) ?: return@here Lists(Outcome.Silent)
+        if (state.value.notes != Notes.On) return@here Lists(if (state.value.notes == Notes.Off) Outcome.NotAllowed else Outcome.Unknown)
+        val lists = answer(REFRESH) { door.lists() }?.let { listsOf(it::get) } ?: return@here Lists(Outcome.Silent)
+        when (lists.outcome) {
+            Outcome.Off -> leave(Said.Off)
+            Outcome.NotSetUp -> leave(Said.NotSetUp)
+            Outcome.NotAllowed -> state.update { it.copy(notes = Notes.Off) }
+            else -> {}
+        }
+        lists
+    }
+
+    /**
+     * Has the source write [text] in [list], for one touch on its row, and tells [heard] how that ended, once: what the source
+     * answered, or [Outcome.Silent] when it has not in time ([ACT]), or gave nothing; what it answers after that nobody hears.
+     * Nothing goes while another action or note is still out there, nor to a source that has not said that it writes notes.
+     */
+    fun note(list: HomeList, text: String, heard: (Noted) -> Unit) = call(heard, notes = true) { door -> door.note(list.id, list.title, text) }
+
+    /** Has the source take back the line that came with [undo], as [note] does. */
+    fun unnote(undo: String, heard: (Noted) -> Unit) = call(heard, notes = false) { door -> door.unnote(undo) }
+
+    /** A call for a note, made once: [notes] if it is to know first that the source writes them, which a hello says. */
+    private fun call(heard: (Noted) -> Unit, notes: Boolean, what: suspend (Door) -> Map<String, Any?>?) {
+        val door = door
+        val open = open
+        when {
+            door == null || open == null -> return heard(Noted(Outcome.Unavailable))
+            // One asked before, also before the house was turned off and on again, is still out there.
+            door.busy || noting?.isActive == true -> return heard(Noted(Outcome.Busy))
+        }
+        val ear = Ear(heard).also { listening += it }
+        noting = open.launch {
+            // A touch is for the moment in which it was made: a hello that comes late sends nothing after it.
+            if (notes && state.value.notes == null && hello(door) { ear.tell(Noted(Outcome.Unavailable)) } == null) return@launch ear.tell(unheard())
+            if (ear.told) return@launch
+            // Of one from before notes, and of one with them off as the hello of this touch says: nothing goes.
+            if (notes && state.value.notes != Notes.On) return@launch ear.tell(Noted(Outcome.NotAllowed))
+            val answer = answer(ACT, { ear.tell(Noted(Outcome.Silent)) }) { what(door) }
+            val noted = answer?.let { notedOf(it::get) } ?: Noted(Outcome.Silent, refuses = state.value.said == Said.Refuses)
+            if (!ear.told && (noted.outcome == Outcome.Off || noted.outcome == Outcome.NotSetUp)) leave(if (noted.outcome == Outcome.Off) Said.Off else Said.NotSetUp)
+            // Notes were turned off there meanwhile: so it is known before the next touch, and a hello asks again who comes back from there.
+            if (notes && noted.outcome == Outcome.NotAllowed) state.update { it.copy(notes = Notes.Off) }
+            ear.tell(noted)
+        }
+    }
+
+    /** What a note comes to when the hello before it went wrong: nothing has gone. */
+    private fun unheard(): Noted = when (state.value.said) {
+        Said.Off -> Noted(Outcome.Off)
+        Said.NotSetUp -> Noted(Outcome.NotSetUp)
+        Said.Refuses -> Noted(Outcome.Unavailable, refuses = true)
+        else -> Noted(Outcome.Unavailable)
+    }
+
     /** Nobody looks for anything any more: how the last actions ended is of no use to the next search. */
     fun rest() {
         state.update { it.copy(after = emptyMap()) }
@@ -342,7 +435,7 @@ internal class House(private val scope: CoroutineScope, private val time: Time) 
     private fun forget() {
         stamp = null
         hollow = false
-        state.update { Housed(said = it.said, reading = it.reading, doing = it.doing, levels = it.levels, open = it.open) }
+        state.update { Housed(said = it.said, reading = it.reading, doing = it.doing, levels = it.levels, open = it.open, notes = it.notes) }
     }
 
     /**
@@ -406,13 +499,13 @@ internal class House(private val scope: CoroutineScope, private val time: Time) 
         state.update { it.copy(count = greeting.count) }
     }
 
-    private suspend fun hello(door: Door): Greeting? {
-        val greeting = answer(HELLO) { door.hello()?.let { greeting(it::get) } } ?: return null
+    private suspend fun hello(door: Door, none: () -> Unit = {}): Greeting? {
+        val greeting = answer(HELLO, none) { door.hello()?.let { greeting(it::get) } } ?: return null
         if (greeting.said != Said.Ready) {
             leave(greeting.said)
             return null
         }
-        state.update { it.copy(said = Said.Ready, where = greeting.where) }
+        state.update { it.copy(said = Said.Ready, where = greeting.where, notes = greeting.notes) }
         return greeting
     }
 

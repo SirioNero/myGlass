@@ -128,8 +128,8 @@ internal val Outcome.word: Int
         Outcome.NoAnswer -> R.string.house_no_answer
         Outcome.Refused -> R.string.house_refused
         Outcome.Silent -> R.string.house_silent
-        // The first is for a refresh, and with the next two there is nothing left to say it of.
-        Outcome.Ok, Outcome.NotSetUp, Outcome.Off, Outcome.Unknown -> R.string.house_failed
+        // The first is for a refresh, and with the next two there is nothing left to say it of. The last is for a note.
+        Outcome.Ok, Outcome.NotSetUp, Outcome.Off, Outcome.Unknown, Outcome.Late -> R.string.house_failed
     }
 
 /** Why the states are not of now, in as few words as there is room for, and where there is something to say of it: a source that only wants a moment has none. */

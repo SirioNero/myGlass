@@ -21,7 +21,9 @@
   qualcosa, le app vere (`apps…`) e un browser (`browser`), e `memory-collections`, che partono solo col loro nome:
   `BY_NAME` in `preview-release.py`). Un nome che non c'è ferma la corsa subito, e dice quali ci sono.
 - Le foto del debug sono in undici gruppi, che `only` prende allo stesso modo (`look`, `phone` e `web` ci sono anche nella
-  release: senza `variant` sono le foto). Ognuno comincia da myGlass appena installata:
+  release: senza `variant` sono le foto). Ognuno comincia da myGlass appena installata, con «Tieni la ricerca» su «No»
+  (`search.json` scritto dopo l'installazione): una ricerca chiusa con qualcosa scritto tornerebbe nella foto dopo, quella
+  vuota, con quello che il web ha detto per lei. Le foto di quando torna sono nella release (`keep`, `keep-seen`):
   - `themes`: il benvenuto della prima volta, con myGlass già Home (`first-run.png`); poi con un'altra Home, nei suoi tre
     temi col telefono chiaro e con quello scuro, coi caratteri e lo schermo più grandi che ci siano, in cima e in fondo, su
     uno schermo di 360×640, e di nuovo con myGlass Home, anche coi caratteri e lo schermo più grandi, dove «Comincia» è più
@@ -104,7 +106,9 @@
     che porta un tocco, in italiano e in inglese, `agenda-none-why*`), in ogni tema, tenuto col suo menu sotto Chiaro sopra la
     foto scura
     e sotto Scuro (`agenda-menu-light-dark`, `agenda-menu-dark`), sopra foto di tono opposto, in nove misure con la
-    lastra e senza (`agenda-sizes-*`), con parole lunghe, da destra, una notte e più giorni (`agenda-long`), al 200%
+    lastra e senza (`agenda-sizes-*`), con parole lunghe, da destra, una notte e più giorni (`agenda-long`), con quindici
+    impegni oggi e sotto l'ultimo quanti non ci stanno (`agenda-full`; al 200% `agenda-large-full`, uguale ad `agenda-large`:
+    lì il 4×2 ha posto per un impegno solo e la riga non c'è, `widget.md`), al 200%
     (`agenda-large*`, e lì la spiegazione, `agenda-large-none-why*`), la domanda col permesso tolto dalla shell, quella di
     Android, il no e il sì (`agenda-question*`), la pagina
     Widget e l'editor.
@@ -112,6 +116,11 @@
     di 4×6 (in due foto, `days-46-*` e `days-46-more-*`), di 5×7 e di 6×8 (`dates` le dà la griglia), senza lastra e su lastra
     (`-off`, `-on`), accanto a «In riproduzione» e all'«Agenda», inventati come nella pagina Widget: in italiano e in inglese
     (`-it`, `-en`) e coi caratteri e lo schermo più grandi (`-large`, solo 4×6). Sotto Chiaro, sul suo sfondo.
+  - `family`: «Ho trovato myCar», di una famiglia inventata (`--es found car,house,music`: nel debug myCar non è mai fidata, e
+    negli emulatori Plancia e Xonos non ci sono). myCar sola sopra la foto della Preview con Chiaro (la Home è girata), ferma a 0, 100, 200, 330 e 600
+    ms (`--el found_at`: `family-at-*`), sotto Scuro e Carta, le tre app (`family-three`), il sì detto (`family-done`, con
+    `--es found_done 1`), i caratteri al 200% (`family-200`, `family-three-200`), le animazioni di Android spente
+    (`family-still`), e la riga in cima alla pagina Ricerca con la scheda che riapre (`family-page`, `family-page-card`).
 - Nei risultati del debug le foto dei gruppi stanno tutte insieme (due con lo stesso nome fanno una corsa rossa), e i testi
   sono uno per nome, con la parte di ogni gruppo sotto il suo: `crash.txt`, vuoto se ogni gruppo è arrivato in fondo
   e myGlass non è mai caduta (un gruppo in cui è caduta finisce le sue foto, poi è rosso, e dice cosa è caduto e dove,
@@ -139,7 +148,7 @@
   Aperta per averla (`house_is`) ha
   anche una casa, che è una fonte intera (`House.kt`): con un cancello, un garage e una serratura per cui offre un verbo, una
   luce che non dice mai di essersi accesa; e sa non rispondere, lanciare errori, morire mentre fa qualcosa, avere tremila
-  cose o nomi di un milione di lettere, e conoscere un'altra myGlass e non far entrare nessuno. `Reader.kt` preme un tasto come TalkBack, senza un dito.
+  cose o nomi di un milione di lettere, e conoscere un'altra myGlass e non far entrare nessuno. `Reader.kt` preme un tasto come TalkBack, senza un dito, e dice nel log cosa TalkBack sa del nodo che si preme (quello col nome, o il suo genitore: Compose dà il nome e il ruolo a nodi che inventa dentro di lui): cos'è, coi generi dei suoi figli, e se apre o chiude qualcosa (`read_and_told`).
   La sua casa ha anche stanze, con luci, due casse che suonano e un termometro, e chi ci vive: chi in casa, chi in palestra
   con la sua posizione, e con `house-untold` nessuno dice dove si trova. Con `house-slow` risponde quasi quanto myGlass
   aspetta e non ha niente finché non le si chiede di guardare: così l'elenco arriva dopo le altre righe. Con `house-before`
@@ -150,15 +159,26 @@
   dice quale e da quando a quando: il calendario degli emulatori ci cade, e `events-open` lo spegne.
   Aperta per esserlo (`player_is`) è un'app di musica, con `androidx.media` come myGlass (`Player.kt`): per qualunque parola
   tre canzoni, una con la copertina del suo provider (`Covers.kt`), una con quella di un'altra app e una dalla rete, e un
-  album che non si suona; e una sua ricerca per `MEDIA_SEARCH`, che scrive le parole con cui si apre. Nel log dice chi si
+  album che non si suona; e una sua ricerca per `MEDIA_SEARCH`, che scrive le parole con cui si apre, e anche per
+  `MEDIA_PLAY_FROM_SEARCH` («Plays at once: …», con `EXTRA_MEDIA_FOCUS`). Nel log dice chi si
   collega e se le si chiede di non prestarle niente (`EXCLUDE_CAPABILITIES`), chi cerca, cosa le si dice di suonare e chi
   legge una copertina: mai le parole. E sa sbagliare: una canzone di una classe che nessun altro ha (`player-wrong`),
   nessuna risposta (`player-silent`), nessuno dentro (`player-refuses`), morire mentre si legge una copertina
-  (`player-dies`), copertine di 12.000 punti (`player-huge`), non suonare mai (`player-stuck`).
+  (`player-dies`), copertine di 12.000 punti (`player-huge`), non suonare mai (`player-stuck`); e trovare niente
+  (`player-none`) o cinque canzoni (`player-many`, due in più dopo l'album); o, come Xonos, a chi dice `AGAIN` le prime tre
+  canzoni con `MORE`, e il resto 8 secondi dopo a chi chiede `ALL`, con una delle tre di nuovo (`player-parts`). Di ogni ricerca
+  scrive se aveva `AGAIN` e `ALL`.
 - Per i gruppi della casa `build` la compila altre due volte, con un'altra chiave: "l'estranea", che ha un nome suo, e
   "l'impostora", che ha quello di Plancia. E scarica la Plancia pubblicata, `Plancia-debug.apk` della sua ultima Release,
   quella che il suo README dice di installare: resta com'è, con la sua firma, che è come myGlass la conosce. Sta nella cache
-  come l'APK pubblicato di myGlass; se manca, `plancia.txt` dice perché e il suo controllo è `not seen`.
+  come l'APK pubblicato di myGlass; se manca, `plancia.txt` dice perché e il suo controllo è `not seen`. `house-real` scrive
+  prima che la scheda «Ho trovato myCar» per Plancia c'è già stata (`asked_anew`), perché non guarda quella.
+- Per i gruppi `family` e `car-songs*` `build` compila l'amica anche come myCar (`assembleCar`: `io.github.sirionero.mycar`, con la porta
+  del patto in `Door.kt`, che risponde solo alla myGlass firmata come lei, e cerca secondo le parole), firmata con la chiave
+  della release, come myGlass crede alla vera (`car.apk`, controllato come le altre). Quella non è un'app di musica e non apre
+  indirizzi: lo fa l'amica di sempre (`Opened.kt`), anche come il browser, accesa da `pm enable` e fatta il browser del telefono
+  (`cmd role add-role-holder android.app.role.BROWSER`) solo per `car-open`: Android manda l'indirizzo di un sito che nessuna
+  app ha fatto suo al browser, che negli emulatori è WebView Shell, e gli altri controlli non ne vogliono un altro.
 - Finito lo script, la Preview chiude l'emulatore da sé, a forza se resta (una volta ha risposto "bye bye" ed è
   rimasto: la corsa non finiva più). Rete di sicurezza: il passo dell'emulatore si ferma dopo 35 minuti nella
   release e 25 nel debug, sotto i 45 e i 35 del job, e quello che c'è viene pubblicato. Il colore lo decide lo
@@ -193,7 +213,11 @@
   Android dice dei widget (`dumpsys appwidget`): quali offre ogni app, quali tiene per myGlass. `log-first-run.txt`
   ha ogni activity che parte, finisce o viene rifatta al primo avvio, e perché. Se va storto qualcosa prima dei
   controlli di un gruppo (l'installazione, il primo avvio) c'è una riga in più col nome del gruppo, e la foto
-  `<gruppo>-not-ready.png`.
+  `<gruppo>-not-ready.png`. Una riga così, `FAIL`, anche dopo i controlli, se nel `log.txt` del gruppo Android scrive che
+  myGlass ha tenuto un tasto o un tocco più di 4 s (`WAITED`, `kept_waiting`: le righe `InputDispatcher … spent … ms
+  processing` che le nominano, che Android scrive da 2 s in su). Con la 15 ce ne sono in ogni corsa, dove l'emulatore è più
+  carico: nelle corse intere della 0.8.0 76 e 53 (da 2002 a 3448 ms, una trentina in `house`), una con la 17 (2697 ms), 24 in
+  quella della 0.7.0 con la 15 (fino a 2567 ms). La riga dice quante, la più lunga e la sua ora in `log.txt`; il tasto no.
 - Quanto dura è in `timings.txt`: ogni controllo, ogni gruppo, tutta la corsa. Una corsa dura quanto il suo gruppo più
   lungo e altri 5-8 minuti, per compilare l'APK (il 26 dicembre 2026 da 2 minuti e mezzo a 5 e mezzo) e preparare
   l'emulatore, se nessun gruppo aspetta una macchina. Nelle corse intere di quel giorno, una con Android 15 e una con
@@ -215,7 +239,9 @@
   `feature/agenda`): `events` da 4 e mezzo a 7 minuti con Android 15 (282-427 s) e 4 e mezzo con la 17 (263-273 s), `events-more` 4
   (242-257 s, e 248-251 con la 17), `events-seen` da 8 a 12 con Android 15 (494-712 s, quasi tutti di `events-themes`) e 7 e
   mezzo con la 17 (445 s); con la pagina in ebraico, dal 28 dicembre, 9 con Android 15 (554 s) e 10 con la 17 (600 s), e una
-  volta 14 con Android 15 (858 s, 785 di `events-themes`, su `fix/own-calendars`). Col widget degli impegni (corse del 27 dicembre su `feature/agenda-widget`): `agenda` 4 (225-239
+  volta 14 con Android 15 (858 s, 785 di `events-themes`, su `fix/own-calendars`), e 762 s con la 17 nella corsa intera della 0.8.1
+  (52251311103), con le ultime foto `not seen`: da lì quelle da destra e al 200% sono in `events-seen-more`. `plan` 730 s con
+  Android 15 e 573 con la 17 (`feature/new-events`): un controllo in più va in `plan-more`. Col widget degli impegni (corse del 27 dicembre su `feature/agenda-widget`): `agenda` 4 (225-239
   s con Android 15, 255 con la 17), `agenda-more` 7 (397-419 s, e 441 con la 17). Senza calendari (corse del 28 dicembre su
   `fix/own-calendars`): `events-none` 4 con Android 15 (237-243 s) e 4 e mezzo con la 17 (280 s), `events-none-seen` da 3 a 3
   e mezzo (186-217 s) e 4 con la 17 (250 s). Su una macchina lenta un gruppo dura anche un quarto di
@@ -247,8 +273,12 @@
   Le app di musica (corse del 27 dicembre 2026 su `feature/search-players`): `players` da 6 e mezzo a 7 con Android 15
   (386-432 s) e 6 con la 17 (367 s), `players-bad` da 5 e mezzo a 6 e mezzo (322-395 s) e 6 (356 s), `players-seen` da 5
   a 6 (308-356 s) e 6 e mezzo (388 s).
-  I gruppi sono cinquantacinque, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
-  volta, anche a più corse insieme: in una corsa intera almeno trentacinque aspettano che altri finiscano. Il 26 dicembre con
+  Le note (corse del 28 dicembre 2026 su `feature/notes`), con Android 15 e 17: `jot` 452 e 308 s, `jot-more` 420 e 384,
+  `jot-fails` 425 e 435, `jot-seen` 540 e 514, `jot-seen-more` 426 e 600, `apps-notes` 296 e 303.
+  Tutto insieme (corse del 28 dicembre 2026 su `feature/nine-together`), con Android 15 e 17: `together` 391 e 468 s,
+  `together-seen` 332 e 421, `together-page` 493 e 448, `together-new` 474 e 470.
+  I gruppi sono ottantuno, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
+  volta, anche a più corse insieme: in una corsa intera almeno sessantuno aspettano che altri finiscano. Il 26 dicembre con
   Android 15 hanno aspettato in undici, fino a 11 minuti, e la corsa è durata 29; con la 17, pronta un minuto dopo,
   hanno aspettato tutti, da 6 a 23 minuti, e la corsa è durata 38.
   Nelle corse intere della 0.7.0 (27 dicembre 2026, una con Android 15 e una con la 17, lanciate con quella del debug e
@@ -259,6 +289,8 @@
   `house-board` e `house-people` poco più di 4, `web` 3 e mezzo. Con la 17 nessun altro oltre gli 11 minuti e mezzo
   (`house-seen` 693 s). Le macchine erano poche per tutte: con Android 15 i gruppi hanno aspettato fino a 67 minuti,
   compresi i 6 della build, e la corsa è durata un'ora e mezza; con la 17 fino a 35, e un'ora.
+  GitHub non serve i gruppi nell'ordine in cui arrivano: con due corse intere in coda una corsa piccola di un altro ramo aspetta
+  come le altre. Due corse intere si lanciano con `-f 'inputs[machines]=9'` ciascuna, che lascia due macchine a chi lavora.
 - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
   minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
   controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è
@@ -269,9 +301,11 @@
   lui hanno lasciato in quel gruppo, mai su un altro gruppo. Se nessuno ha posto, una riga `group("nome", OPENED)` ne
   comincia uno nuovo (`OPENED`: myGlass aperta la prima volta, Scuro scelto nel benvenuto e il benvenuto chiuso;
   `A_GUEST`: un widget di un'altra app sulla Home; `A_FRIEND`: l'amica installata, con le sue conversazioni; `TO_PLAY`: l'amica installata e basta;
-  `A_HOUSE`: con la sua casa, già accesa; `A_PLAYER`: l'amica app di musica, spenta per la ricerca; `A_PLAYER_ON`: accesa per la via corta):
+  `A_HOUSE`: con la sua casa, già accesa; `A_JOT_HOUSE`: con una casa che scrive note, accesa, e dove vanno le note non scelto; `A_JOT`: lo
+  stesso, con l'elenco Note scelto per la via corta; `A_PLAYER`: l'amica app di musica, spenta per la ricerca; `A_PLAYER_ON`: accesa per la via corta; `A_CAR`: l'amica come myCar; `CAR_YES`: il sì sulla sua scheda):
   costa un emulatore, non tempo. Mentre ci si lavora si lancia solo quel gruppo; tutta la corsa una volta, alla
-  fine.
+  fine. Un controllo che apre la ricerca da «Cerca» lo fa con `search_door()`: una ricerca chiusa senza arrivare a niente
+  torna per cinque minuti con le sue parole («Tieni la ricerca», `ricerca.md`), e lei la pulisce con la X.
 - **Un'impostazione nuova** va anche in `CHOSEN` di `preview-release.py`, con un valore diverso da quello di
   partenza, insieme alla novità che la porta: la versione pubblicata non la conosce ancora e la lascia (lo dice la
   riga di `published-home`), dalla Release dopo l'aggiornamento non la può perdere senza che si veda. Se una versione
@@ -310,7 +344,10 @@
   `cache/oat_primary/x86_64/base.art`, che scrive ART) o legge quello che c'è lì e trova quello che non c'è. Chi cade non
   trova niente: fino al 26 dicembre 2026 `messages-quiet` su Android 15 passava senza aver letto quei file, e una volta
   è caduto con una lista vuota (51997987073). I file si leggono qui (`kept_by`; `messages-quiet` li copia in un momento e
-  ne guarda i byte), e il `grep` dell'emulatore resta solo come testimone (`messages-quiet.txt`). La finestra della
+  ne guarda i byte), e il `grep` dell'emulatore resta solo come testimone (`messages-quiet.txt`). Dalla 0.9.0 un file può avere quello che è
+  stato scritto, uno solo: `no_backup/recent.json`, le ultime ricerche. Casa, impegni e app di musica lo guardano con una regola sola
+  (`kept_nowhere`): lì ci sono solo parole che qualcuno ha scritto (`all_typed`), e niente di quello che è stato trovato; per messaggi, note,
+  impegni nuovi e widget nemmeno quelle. La finestra della
   tastiera resta al suo posto da due a quattro secondi dopo che non si vede
   più: un dito che scende lì nel frattempo è suo, myGlass non lo riceve mai, e lo dice solo il log di Android
   (`Touched window was removed: … InputMethod`; `dumpsys input` dice chi ha il tocco). Nella Preview di debug la

@@ -181,9 +181,15 @@
   - Nella pagina Widget e nell'editor c'è una canzone inventata (`rememberSample`), mai quella che suona. Nel debug se ne mette una
     dalla riga di comando: `--es plays song|waits|bare|radio|nothing|silent|refused --es app <package>`, con `--es title` e
     `--es artist` (`invented`): da lì in poi Android non è più ascoltato.
-  - Aggiunta nell'editor (`newPart`, con test in `EditorTest`), come l'«Agenda» e la «Data», prende tutto un widget che non ha altro; in
-    uno che ha già qualcosa non gli va sopra: è una striscia in fondo (x 0, y 0,55, larga 1, alta 0,45) dove il widget ha due
-    righe o più, la metà destra (x 0,5, larga 0,5) dove ne ha una. Nasce già scelta.
+  - Aggiunta nell'editor (`adding` e `laidIn` in `Editor.kt`, puri, con test in `EditorTest`), come l'«Agenda» e la «Data», prende tutto
+    un widget che non ha altro. In uno che ha già qualcosa non va sopra niente, e il widget resta nelle celle che ha sulla Home (la
+    misura la cambia solo lei): in un widget di due righe o più va sotto la parte più bassa, larga tutto, se lì resta almeno 0,45;
+    in uno di una riga a destra della parte più a destra, alta tutto, se lì resta almeno metà. Se no prende y 0,55–1 (in una riga
+    x 0,5–1) e fa posto la parte più grande: finisce più su di quanto le altre entravano lì, quelle dentro di lei si stringono con
+    lei, quelle sotto salgono di altrettanto (l'orologio: l'etichetta resta, l'ora va da 0,255 a 0,55). Se così una parte esce dal
+    widget o ne tocca un'altra, tutte si stringono nella parte di sopra (y·0,55 e h·0,55; in una riga nella metà sinistra): così
+    gli Anelli, il Telefono e la Torcia. La prova è su ogni widget pronto, su quelli di `before/` e su ventimila fatti a caso:
+    nessuna parte sulla nuova, tutte nel widget, nessuna su un'altra da cui era staccata. Nasce già scelta.
   - Una versione prima della 0.8.0 che trova la parte in `settings.json` la lascia e tiene il resto; un file che la contiene, una copia
     di tutto o un widget condiviso, non lo prende, e dice che viene da una versione più nuova.
 - «Agenda» è una parte sola, `agenda`, che si impagina da sé come «In riproduzione» (il widget di serie è `11-agenda.json`, 4×2,
@@ -191,19 +197,36 @@
   dove sta ogni cosa (`AgendaLayout`, in dp); `AgendaSource.kt` (`Agendas`) è il solo che chiede al calendario, con lo stesso
   `PhoneCalendar` della ricerca (`impegni.md`); `AgendaPart.kt` lo disegna e dice dove stanno i suoi segni.
   - **Di un impegno niente va nel log, su disco, in una copia né a un'altra app.** Si tiene in memoria quello che si mostra, al
-    più 24 (`AGENDA_MOST`), finché sulla Home c'è un widget che lo mostra, o uno che «Annulla» può rimettere (`letGo`, come la
+    più 60 (`AGENDA_MOST`), finché sulla Home c'è un widget che lo mostra, o uno che «Annulla» può rimettere (`letGo`, come la
     copertina di «In riproduzione»). Lo guardano `AgendaTest` nei sorgenti e `agenda-quiet` nella Preview.
   - **Si legge solo mentre qualcuno guarda `Agendas.now`**, cioè con la Home in vista, e lontano dal main thread: alla prima
-    occhiata, quando il calendario cambia (letto una volta, dopo 400 ms di calma), al prossimo inizio o fine di quello che si
-    mostra (`nextChange`), a mezzanotte, quando cambiano ora o fuso, dopo un sì e tornando sullo schermo dove non era permesso
-    (`back`: Android non dice a nessuno che il permesso è arrivato). Mai ogni minuto. Con la Home fuori vista si stacca da tutto,
-    anche dal calendario (`agenda-still`). Quello che non si legge non cancella quello che c'era.
+    occhiata, quando il calendario cambia (quando è fermo da 2 s, il tempo che riparte a ogni cambio, ma al più ogni 10 s:
+    `stillAfter` in `events/Still.kt`, come la ricerca), al prossimo inizio o fine di quello che si mostra (`nextChange`), a
+    mezzanotte, quando cambiano ora o fuso, dopo un sì e tornando sullo schermo dove non era permesso (`back`: Android non dice a
+    nessuno che il permesso è arrivato); questi ultimi subito. Mai ogni minuto. Con la Home fuori vista si stacca da tutto, anche dal
+    calendario (`agenda-still`). Quello che non si legge non cancella quello che c'era. Quello che mostra uguale a prima (gli stessi
+    impegni, e niente è cominciato o finito nel frattempo: `Agenda.Known.sameAs`) non si dice di nuovo, e il widget non si
+    ridisegna: alla prima sincronizzazione di otto anni di Baïkal con DAVx⁵ (6.639 righe) la Home lo rileggeva e ridisegnava 200
+    volte in 121 s, dopo 400 ms di calma ognuna (corsa 52253175379).
   - Si elenca da adesso fino alla fine del settimo giorno (`AGENDA_DAYS`): quello in corso e quello che viene, per ora d'inizio, e
     di tutto il giorno prima degli altri dello stesso giorno (`byTime`), ognuno sotto il giorno in cui comincia, o sotto oggi se è
     cominciato prima (`listed`). Oggi non ha una riga, gli altri giorni sì («DOMANI», «VENERDÌ 25»). Uno che si ripete c'è ogni
     volta, non una come nella ricerca (`once`). Sotto il titolo «12:30 – 13:00», «Tutto il giorno», «Fino alle 10:15» mentre va,
     «Dalle 22:00» se finisce un altro giorno, «Fino a venerdì 25» per uno di più giorni (`inAgenda`): le parole sono quelle della
-    ricerca (`Words`), e per questo il giorno ha il suo numero anche dove il disegno non l'aveva.
+    ricerca (`Words`), e per questo il giorno ha il suo numero anche dove il disegno non l'aveva. L'ora c'è intera o non c'è
+    (`Pen.uncut`, come cosa fare senza permesso): coi caratteri al 200% la stretta scriveva «Fino alle 10:…» e «Fino a merc…», e
+    l'ora di fine spariva sotto i puntini (corsa 52253175379). Dove non ci sta intera si prova una forma corta (`agendaShort`), con
+    lo stesso Pen, le stesse lettere e la stessa base, e solo dove non ci sta nemmeno quella la riga resta vuota: giorni e mesi coi
+    nomi corti, «Fino a mer 30» / "Until Wed 30", «Sab 26 – 6 gen», «Ven 25 · 18:00 – 18:30» (`dayShort`, `pieces` con `short`), e
+    uno in corso che è tutto di oggi con le sue ore, come le altre righe, «09:45 – 10:45» (di uno cominciato o che finisce un altro
+    giorno no: sotto oggi direbbe quello che non è). Senza, nella stretta a caratteri normali «Fino a mercoledì 30» (145 dp, la
+    colonna ne ha 138) lasciava vuota la riga accanto al titolo, e nel 2×2 «Altri 4 oggi» sotto si leggeva come la sua ora (corsa
+    52290619428, il direttore artistico). Coi caratteri al 200% le scritte della parte crescono meno (`nameScale`, come i nomi
+    delle app), e nella stretta ci stanno anche «Fino a mer 30» e «15:00 – 16:00» al posto di «Fino alle 16:00» (corsa
+    52315227164, `baikal-12-sizes-200-3`). Dove la forma lunga ci sta non cambia niente. Si misura come la prima, dal misuratore che tiene le misure fatte (`rememberTextMeasurer`), non a ogni
+    fotogramma. TalkBack dice sempre la forma intera (`agendaSpoken`). Dare all'ora due righe, con meno impegni,
+    vorrebbe righe alte quanto il loro testo: misure che `AgendaLayout` non ha, e che dovrebbero avere uguali anche il dito
+    (`Hands`) e TalkBack.
   - Quattro forme (`AgendaLayout.Form`): larga, da 243 dp (oggi a sinistra in una colonna di 100, col numero grande, gli impegni a
     destra con almeno 131 dp, `TITLE_WIDE`, quanto «Cena della vigilia»: con 90 un 3×2 tagliava i titoli di tre parole), stretta
     (da due a tre celle, e un 4×2 nudo in 5×7: «MERCOLEDÌ 23» in cima e gli impegni sotto), striscia (meno di 100 dp di altezza: il primo
@@ -219,7 +242,18 @@
     (`SPILLS`), e un giorno non è mai l'ultima: il 2×2 su lastra ha posto per due impegni, un giorno e un altro (27 + 48 + 48 + 23 +
     37 = 183). Dove un titolo avrebbe meno di 90 dp resta solo oggi, e una striscia ha il numero a sinistra dove accanto un titolo ne ha 90
     (`TITLE_LEAST`, `numbered`). Senza lastra lettere, righe e passo sono più grandi di 215/183, come nelle altre parti: un 4×2 nudo ha posto
-    per tre impegni, o due e un giorno. Nella finestra della pagina Widget si
+    per tre impegni, o due e un giorno.
+    Dove degli impegni di oggi qualcuno non ci sta, nella larga e nella stretta sotto l'ultimo c'è quanti sono, «Altri 12 oggi» /
+    "12 more today" («Un altro oggi» / "1 more today", plurale `agenda_others`; `Listed.Others`, messo da `lines` con
+    `withOthers`): SMALL 500 nella tinta delle ore, da `words` come i titoli, senza linea, in una riga alta quanto un giorno (23)
+    dove comincerebbe la seguente (cima dell'ultima + 48), col testo che poggia come il nome di un giorno (`dayName`). Il 4×2 nudo
+    ha tre impegni e la riga sotto; dove non c'è posto prende quello dell'ultimo impegno, ma solo se fuori ne restano già due e ne
+    resta almeno uno: il 4×2 su lastra con 15 oggi ne ha tre e «Altri 12 oggi», il 2×2 con cinque due e «Altri 3 oggi». Si contano
+    solo quelli di oggi: quelli di domani che non ci stanno no. Non nella striscia né nel giorno solo. TalkBack la dice in fondo
+    («… Palestra, dalle 18:30 alle 19:30. Altri 12 oggi.»); un dito lì non è su un impegno, e apre il calendario come accanto.
+    Del calendario si tengono 60 impegni (`AGENDA_MOST`, quanti `MOST_EVENTS` della ricerca), così una giornata piena si conta
+    tutta: con 15 oggi la Home sembrava dire che la giornata era tutta lì (il direttore artistico, 28 dicembre 2026, corsa
+    52253175379). Nella finestra della pagina Widget si
     impagina come sulla lastra, come «In riproduzione» (`framed`): il 4×2 del disegno, tre impegni e «DOMANI». Le misure dicono le stesse cose a
     chi disegna, a chi chiede dove è un dito (`at`) e a chi guarda lo sfondo (`grounds`); `agenda_taps` in
     `.github/preview-release.py` tocca in punti presi da loro.

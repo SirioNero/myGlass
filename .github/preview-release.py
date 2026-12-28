@@ -28,6 +28,7 @@ import json
 import os
 import re
 import shlex
+import statistics
 import struct
 import subprocess
 import sys
@@ -1572,7 +1573,7 @@ def host_twice():
     if not max(top, 800) < y < bottom:
         raise Unseen(f"the widget is not where the search has nothing: on the screen {(left, top, right, bottom)}")
     # From this page, and not from the one that the Home button opens.
-    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    search_door()
     if not until(writing, 15):
         raise Unseen("the search is open, and the keyboard did not come")
     gap = two_touches((x, y))
@@ -5708,7 +5709,7 @@ def photo_used():
         """What it finds is over the dark photo too: neither its field nor the pane under it is a light sheet. Each is looked
         at where nothing is written on it, and beside it there is the photo, darker by the veil that the search has there."""
         look_for("cal", CALENDAR[0])
-        (x, y), title = centre(find("cal")), next(filter(None, map(find, ("Dentro le app", "Impostazioni di Android", "Da scaricare", on_web("cal")))), None)
+        (x, y), title = centre(find("cal")), next(filter(None, map(find, ("Azioni delle app", "Impostazioni di Android", "Da scaricare", on_web("cal")))), None)
         if not title:
             raise Unseen(f"cal found nothing that goes on the pane. On the screen: {words()}")
         # Between the name of a group and that of the store, at the end of the same line; and after the words of the web.
@@ -5743,14 +5744,17 @@ TEXT, INSIDE, PHOTO_FILE = "Calcolo bolletta.txt", "Acqua e luce di gennaio", "C
 
 
 def on_web(typed):
-    """The row that looks for these words on the web: there is one. Its title is over it only where it is not the first."""
-    return f"Cerca “{typed}” sul web"
+    """The row that looks for these words on the web: there is one. Its title is over it only where it is not the first. «web» is
+    never alone on its last line."""
+    return f"Cerca “{typed}” sul\u00a0web"
 
 
 # What no app, no page and no file is called: only the web can have it.
 NOTHING = "qwz"
 ON_WEB = on_web(NOTHING)
 MOST_OPENED = "Più usate"
+# The group under it, with the words that reached something (search/RecentPane.kt), and its file, which no copy has.
+RECENT, RECENT_FILE = "Ultime ricerche", f"/data/user/0/{APP}/no_backup/recent.json"
 # The row at the end of what is found, that turns the files on, and what it says once somebody has chosen about the music.
 MORE_FILES, FILES_TOO = "Cerca anche tra file e musica", "Cerca anche nei file"
 # The signs at the end of the field: what takes away all that is written, there when something is, and the page that says
@@ -5758,12 +5762,24 @@ MORE_FILES, FILES_TOO = "Cerca anche tra file e musica", "Cerca anche nei file"
 CLEAR, OPTIONS = "Cancella", "Impostazioni della ricerca"
 
 
+# All that was typed since the group began, one after the other: the recent searches may have this, and nothing else (kept_nowhere).
+all_typed = ""
+
+
 def type_in(text):
     """A letter for each command: all those of one command have the time of the first, and as the emulator takes some
-    two seconds for each, Android throws away the last ones, which are more than ten seconds old."""
-    global seen
+    two seconds for each, Android throws away the last ones, which are more than ten seconds old. Long words go in pieces
+    of LETTERS, each in a call of its own: one call for thirty letters lasts longer than a minute, and adb is waited for
+    no longer than that."""
+    global seen, all_typed
     seen = None
-    adb("shell", "; ".join(f"input text {shlex.quote(letter.replace(' ', '%s'))}" for letter in text))
+    all_typed += text
+    for at in range(0, len(text), LETTERS):
+        adb("shell", "; ".join(f"input text {shlex.quote(letter.replace(' ', '%s'))}" for letter in text[at:at + LETTERS]))
+
+
+# How many letters go in one call of adb: at two seconds each, well within its minute.
+LETTERS = 15
 
 
 def writing():
@@ -5775,18 +5791,40 @@ def begin_to_scroll(field):
     """What a person does to look at what was found: the finger moves the list a little, and the keyboard goes, with the
     caret. That one blinks twice a second, and with much glass on the screen the emulator takes longer than that to
     draw it again: uiautomator would never find it at rest. The finger begins under the [field], where nothing can be
-    held by mistake."""
-    y = centre(field)[1] + 40 * int(re.findall(r"\d+", adb("shell", "wm", "density"))[-1]) // 160
+    held by mistake. One that was seen while it still came up from the button is looked for again: as low as that the finger
+    would be on the keyboard, and type (three spaces in the place of the words, 28 December 2026)."""
+    down = 40 * int(re.findall(r"\d+", adb("shell", "wm", "density"))[-1]) // 160
+    y, keys = centre(field)[1] + down, keyboard_top()
+    if keys is not None and y >= keys:
+        called = next((names for names, box in seen or [] if box == field), [])
+        above = lambda: next((box for name in called for box in [find(name)] if box and centre(box)[1] + down < keys), None)
+        if on_screen(above, 12):
+            y = centre(above())[1] + down
     for _ in range(3):
         touch("swipe", 540, y, 540, y - 50, 800)
         if until(lambda: not writing(), 6):
             break
 
 
+def search_door(*texts, fault=Unseen, touch_it=None, field=FIELD, clear=CLEAR):
+    """The search from its button on the Home, with nothing in its field, and these texts. One closed without reaching anything
+    is kept for a while («Tieni la ricerca», five minutes if nobody chooses), and comes back from there with all its words
+    chosen: the X takes them away, as somebody does who looks for something else. [touch_it] is for where the button is not
+    found by its name: in English an app of the emulator is called Search too."""
+    def door():
+        if touch_it:
+            touch_it()
+        elif find("Cerca"):
+            tap("Cerca")
+        if on_screen(lambda: find(field) or find(clear), 10) and not find(field):
+            tap(clear)
+    go(door, field, *texts, fault=fault)
+
+
 def look_for(typed, *texts, within=20, read=True):
     """The search, from its button on the Home, with these words typed in its field; and what must be found."""
     home()
-    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    search_door()
     found_for(typed, *texts, within=within, read=read)
 
 
@@ -6515,7 +6553,7 @@ def search_files_rtl():
         language("he-IL")
         if not on_screen(english, 40):
             raise Unseen(f"in Hebrew the Home did not come back, in English. On the screen: {words()}")
-        go(lambda: english() and touch("swipe", *centre(button) * 2, 60), FIELD_EN)
+        search_door(touch_it=lambda: english() and touch("swipe", *centre(button) * 2, 60), field=FIELD_EN, clear=CLEAR_EN)
         field = find(FIELD_EN)
         for again in (False, True):
             if again:
@@ -6630,16 +6668,18 @@ def opened_more(count):
 
 def under(text):
     """What is under these words on the screen, by its names, from the left and row after row. Each name once: an app says
-    its own on all of its place, and has it written there too."""
-    title = find(text)
-    there = [(box[1], box[0], "/".join(sorted(names))) for names, box in screen() if title and names and len(box) == 4 and box[1] > centre(title)[1]]
+    its own on all of its place, and has it written there too. Not the recent searches, which are a group of their own under
+    the apps opened more, once something was reached with words."""
+    title, end = find(text), find(RECENT)
+    there = [(box[1], box[0], "/".join(sorted(names))) for names, box in screen()
+             if title and names and len(box) == 4 and box[1] > centre(title)[1] and not (end and box[1] >= end[1])]
     return list(dict.fromkeys(name for _, _, name in sorted(there)))
 
 
 def search_alone(*texts, fault=Wrong):
     """The search opened with a touch: its field with nothing written in it, and the keyboard."""
     home()
-    go(lambda: find("Cerca") and tap("Cerca"), FIELD, *texts, fault=fault)
+    search_door(*texts, fault=fault)
     if not until(writing, 15):
         raise fault("the search is open, and the keyboard did not come")
 
@@ -6656,6 +6696,86 @@ def search_most():
     app_list()
     if find(MOST_OPENED) or not find(CALENDAR[0]):
         raise Wrong(f"pulled up, the list has {MOST_OPENED} over it, or has not {CALENDAR[0]}. On the screen: {words()}")
+
+
+# What Android says of each frame of an app (dumpsys gfxinfo framestats), in ns of the clock of the phone: when it was meant to
+# begin, when the main thread gave it to the thread that draws, and when it was drawn.
+FRAME_COLUMNS = "IntendedVsync", "SyncQueued", "FrameCompleted"
+
+
+def frames_of(dump):
+    """The frames in a dump of gfxinfo with framestats, of every window of myGlass, each as (whole, main) in ms: from when it
+    was meant to begin to when it was drawn, and to when the main thread was done with it."""
+    frames, header, inside = [], None, False
+    for line in dump.splitlines():
+        line = line.strip()
+        if line == "---PROFILEDATA---":
+            inside, header = not inside, None
+            continue
+        if not inside or not line:
+            continue
+        cells = line.rstrip(",").split(",")
+        if header is None:
+            header = cells
+            continue
+        if any(name not in header for name in FRAME_COLUMNS) or len(cells) != len(header) or not all(c.lstrip("-").isdigit() for c in cells):
+            continue
+        row = dict(zip(header, map(int, cells)))
+        begun, given, drawn = (row[name] for name in FRAME_COLUMNS)
+        if begun > 0 and drawn > begun and given >= begun:
+            frames.append(((drawn - begun) / 1e6, (given - begun) / 1e6))
+    return frames
+
+
+def letter_frames(letter, rest=10):
+    """One letter more in the field of the search, open with its keyboard: the frames of myGlass from then until it has been
+    still for a while, as (the longest whole, the longest of the main thread, how many), in ms. Nothing is read on the screen
+    meanwhile: with the caret that blinks uiautomator finds no moment of rest, and its tries would be what is measured."""
+    adb("shell", "dumpsys", "gfxinfo", APP, "reset")
+    adb("shell", f"input text {letter}")
+    time.sleep(rest)
+    frames = frames_of(adb("shell", "dumpsys", "gfxinfo", APP, "framestats"))
+    if not frames:
+        raise Unseen(f"after the letter {letter}, Android said nothing of the frames of myGlass")
+    return round(max(whole for whole, _ in frames)), round(max(main for _, main in frames)), len(frames)
+
+
+def first_letter():
+    """The first letter typed in the search just opened, in a myGlass just started, beside the second and the third, a first one
+    again after the field was cleared, and the first in the search opened once more: how long their frames took, as Android
+    measures them, until myGlass was still. With myGlass as it is installed, which Android compiles bit by bit while it runs it,
+    and compiled whole first, as GrapheneOS has every app. A first letter has its rows in about the time of the others: its
+    longest frame is not longer than half as much again as the longest of theirs, and 200 ms (on these emulators one of 0.7.0
+    and of 0.8 took from half as long to as long). And Android never says that myGlass took more than two seconds for a key."""
+    begun, said, late = clock(), [], []
+    for compiled in (False, True):
+        if compiled:
+            subprocess.run(["adb", "shell", "cmd", "package", "compile", "-m", "speed", "-f", APP], capture_output=True, timeout=600)
+            settle(60)
+        restart()
+        search_alone()
+        field = find(FIELD)
+        times = {f"first {letter}" if at == 0 else letter: letter_frames(letter) for at, letter in enumerate("cal")}
+        begin_to_scroll(field)
+        if not wait("cal", CALENDAR[0], within=20):
+            raise Unseen(f"cal typed one letter at a time did not find {CALENDAR[0]}. On the screen: {words()}")
+        go(on(CLEAR), FIELD, fault=Unseen)
+        if not until(writing, 15):
+            raise Unseen("the field was cleared, and the keyboard did not come back")
+        times["c again"] = letter_frames("c")
+        home()
+        search_alone()
+        times["c reopened"] = letter_frames("c")
+        how = "compiled" if compiled else "as installed"
+        said.append(f"{how}: " + ", ".join(f"{name} {whole}/{main} ms in {count}" for name, (whole, main, count) in times.items()))
+        others = max(times[name][0] for name in ("a", "l", "c again"))
+        late += [f"{name} {how}" for name in ("first c", "c reopened") if times[name][0] > others * 1.5 + 200]
+    home()
+    slow = re.findall(r"spent (\d+)ms processing (\w+)", written(begun, f"InputDispatcher.*{re.escape(APP)}/"))
+    told = "; ".join(said) + f" (the longest frame / the longest on the main thread, in how many frames). Keys over 2 s: {', '.join(f'{ms} ms' for ms, _ in slow) or 'none'}"
+    if late or slow:
+        raise Wrong(f"a first letter took far longer than the others ({', '.join(late) or 'none'}), or a key more than two seconds: {told}")
+    return told
 
 
 def search_themes():
@@ -7228,6 +7348,9 @@ def focus_scrolls():
     begin_to_scroll(field)
     if not wait(CLOCK[0], OF_ANDROID, within=25):
         raise Unseen(f"{BOTH_KINDS} did not find {CLOCK[0]} and something under {OF_ANDROID}. On the screen: {words()}")
+    # Closed as it is it would open with its words, and with all that it found: what is measured then is that, and little of the finger
+    # (28 December 2026).
+    go(on(CLEAR), FIELD)
     home()
     adb("shell", "wm density 540")
     pictures, steps = [], 0
@@ -7261,18 +7384,23 @@ def focus_scrolls():
     def climbed(before, after):
         """How much higher up the second picture has something that is written in the first, between the top of the pane and
         the keyboard, in pixels. Zero if it has nothing of that: there was nothing written there yet, or it is not the
-        same, or it has not moved."""
+        same, or it has not moved. What is by an edge of the pane fades: so it is the shape that has to be the same and not the
+        light, by which a longer title at the lower edge was not found where it had gone (28 December 2026). It is over 0.96 for
+        the same line, and under 0.6 for any other."""
         def strip(raw, top):
             return [sum(point) for point in colours(raw, (120, top, 900, top + 60))]
 
+        best, where = 0, 0
         for top in range(1040, 1290, 40):
             here = strip(before, top)
             ground = sorted(here)[len(here) // 2]
             if sum(abs(light - ground) > 120 for light in here) * 30 > len(here):
-                for by in range(20, top - 860):
-                    if sum(abs(one - other) > 120 for one, other in zip(here, strip(after, top - by))) * 100 < len(here):
-                        return by
-        return 0
+                for by in range(top - 860):
+                    there = strip(after, top - by)
+                    alike = statistics.correlation(here, there) if len(set(there)) > 1 else 0
+                    if alike > best:
+                        best, where = alike, by
+        return where if best > 0.9 and where >= 20 else 0
 
     def as_it_was():
         """With all so large there is not always the room for the last lines of the page either. It keeps its numbers."""
@@ -7535,13 +7663,620 @@ def focus_unmoved():
     return said_so
 
 
+# The search that keeps itself (search/Keeping.kt, search/Recents.kt): the search alone closed without reaching anything comes back
+# from its button for a while, with all its words chosen; the words that reached something are among the recent searches, under the
+# apps opened more, in a file that no copy has.
+KEEP = "Tieni la ricerca"
+KEEP_CHIPS = "No", "5 minuti", "15 minuti", "1 ora"
+RECENT_CHIPS = "No", "1 giorno", "1 settimana", "1 mese"
+REMOVE, REMOVE_ALL = "Rimuovi", "Rimuovi tutte"
+# Words that nothing on the phone is called: only the web has them, and they reach nothing.
+LEFT_WORDS = "dentista"
+# Words that find a page of Android's settings by its name, which opens: they reach something.
+REACHED, REACHED_PAGE = "vibraz", "Suoni e vibrazione"
+
+
+def chosen_search():
+    """All that search.json says, which is nothing before anybody chose anything."""
+    try:
+        return json.loads(adb("shell", f"cat {LOOKS} 2> /dev/null") or "{}")
+    except ValueError:
+        return {}
+
+
+def page_closed():
+    """The page that says where to look closed with Chiudi: under it the search, with its field empty."""
+    go(lambda: find("Chiudi") and tap("Chiudi"), FIELD, fault=Wrong)
+
+
+def found_again(how, typed, letter=None, name=None, field=None):
+    """The search from its button, after [how]: [typed] in its field, with the X and no hint, and the keyboard; a picture of it,
+    with a [name]. With a [letter] typed, that is all there is in the field: the words had come back all chosen. [field] is where
+    the field is at rest, for the finger that goes under it: here it may be seen while it still comes up from the button, and a
+    finger as low as that is on the keyboard, where it types."""
+    home()
+    for _ in range(2):
+        if find("Cerca"):
+            tap("Cerca")
+        if on_screen(lambda: find(FIELD) or find(CLEAR), 15):
+            break
+    if find(FIELD) or not find(typed):
+        raise Wrong(f"{how}, the search from its button has not {typed} in its field. On the screen: {words()}")
+    if not until(writing, 15):
+        raise Wrong(f"{how}, the search came back with its words, and without the keyboard")
+    if name:
+        as_it_comes(name, 1)
+    if letter:
+        field = field or find(typed)
+        type_in(letter)
+        begin_to_scroll(field)
+        if not on_screen(lambda: find(letter) and not find(typed), 15):
+            raise Wrong(f"{how}, a letter typed did not take the place of all the words that came back. On the screen: {words()}")
+
+
+def opens_empty(how):
+    """The search from its button, after [how]: its field is empty, with its hint."""
+    home()
+    for _ in range(2):
+        if find("Cerca"):
+            tap("Cerca")
+        if on_screen(lambda: find(FIELD) or find(CLEAR), 15):
+            break
+    if not find(FIELD):
+        raise Wrong(f"{how}, the search from its button is not empty. On the screen: {words()}")
+
+
+def reach_page(typed=REACHED):
+    """These words typed in the search, and the page of Android's settings that they find opened from its row: they have reached
+    something. Then the Home again."""
+    look_for(typed, REACHED_PAGE)
+    for _ in range(2):
+        on(REACHED_PAGE)()
+        if until(lambda: front() == PHONE_SETTINGS[1], 20):
+            break
+    else:
+        raise Unseen(f"{REACHED_PAGE} did not open. In front: {front()}. On the screen: {words()}")
+    home()
+
+
+def recent_rows():
+    """The words of the recent searches on the screen, from the top: what is under their title, but «Mostra altri», which says how
+    many are not there to who has the screen read («Mostra altri, 5»)."""
+    title = find(RECENT)
+    if not title:
+        return []
+    there = sorted((box[1], name) for names, box in screen() for name in names if len(box) == 4 and box[1] > title[3] and not name.startswith("Mostra altri"))
+    return list(dict.fromkeys(name for _, name in there))
+
+
+# The recent searches that the checks write by the short way, the newest first: one of each kind of figure.
+WRITTEN_RECENT = [
+    ("dentista", {"kind": "event", "colour": -12616225}),
+    ("sveglia presto", {"kind": "package", "key": CLOCK[1]}),
+    ("calogero", {"kind": "person", "key": "1 nobody"}),
+    ("monte bianco", {"kind": "wiki"}),
+    ("vibrazione", {"kind": "page", "key": "Sound"}),
+    ("luce studio", {"kind": "house", "key": "light"}),
+    ("saturday in the park", {"kind": "song"}),
+    ("fattura gennaio", {"kind": "file", "key": "Paper"}),
+]
+
+
+def recent_written(count=len(WRITTEN_RECENT), again=True):
+    """The first [count] of WRITTEN_RECENT, a minute apart, in no_backup/recent.json, and myGlass started [again] to read them.
+    myGlass is held still meanwhile, or it could write its own over them."""
+    folder, now = os.path.dirname(RECENT_FILE), int(adb("shell", "date", "+%s")) * 1000
+    written = [{"words": typed, "at": {"wall": now - at * 60_000}, "reached": reached} for at, (typed, reached) in enumerate(WRITTEN_RECENT[:count])]
+    old = running()
+    put = (f"mkdir -p {folder}; cat > {RECENT_FILE}; chown $(stat -c %U:%G {folder}/..) {folder} {RECENT_FILE};"
+           f" chcon $(stat -c %C {folder}/..) {folder} {RECENT_FILE}")
+    if again:
+        restart(lambda: adb("shell", f"kill -STOP {old}; {put}; kill -9 {old}", input=json.dumps(written)))
+    else:
+        adb("shell", put, input=json.dumps(written))
+    if adb("shell", "cat", RECENT_FILE).count('"words"') != count:
+        raise Unseen(f"the recent searches could not be written in {RECENT_FILE}")
+
+
+def keep_ways():
+    """However the search alone was closed without reaching anything (Back, the Home button, a touch outside, a finger that pulls it
+    down, the screen turned off), its button brings it back with all its words chosen and the keyboard; a letter takes their place.
+    The Home never shows them, and the list pulled up has its field empty, and leaves the search that is kept as it was."""
+    adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
+    home()
+    at = find("Cerca")
+    outside = lambda: touch("swipe", *off_found() * 2, 60)
+    search_door()
+    type_in(LEFT_WORDS)
+    if not wait(LEFT_WORDS, on_web(LEFT_WORDS), within=25):
+        raise Unseen(f"{LEFT_WORDS} was typed, and there is not the row of the web. On the screen: {words()}")
+    field = find(LEFT_WORDS)
+    keyboard_gone("The first Back", back, LEFT_WORDS, on_web(LEFT_WORDS))
+    search_gone("The second Back", back, at)
+    if find(LEFT_WORDS):
+        raise Wrong(f"the search was closed, and the Home has its words. On the screen: {words()}")
+    found_again("Closed with Back", LEFT_WORDS, letter="qx", name="keep-reopened", field=field)
+    search_gone("The Home button", lambda: touch("keyevent", "KEYCODE_HOME"), at)
+    found_again("Closed with the Home button", "qx")
+    keyboard_gone("The first touch outside", outside, "qx")
+    search_gone("The second touch outside", outside, at)
+    found_again("Closed with a touch outside", "qx")
+    with no_hold():
+        field = centre(find("qx"))
+        search_gone(f"Pulled down by {TO_CLOSE} dp from its field", lambda: stroke(field, TO_CLOSE), at)
+    found_again("Pulled down", "qx")
+    touch("keyevent", "KEYCODE_SLEEP")
+    time.sleep(5)
+    adb("shell", "input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard")
+    if not on_screen(lambda: find("Cerca") and not find("qx"), 20):
+        raise Unseen(f"with the screen off and on again, the Home is not there without the search. On the screen: {words()}")
+    found_again("Closed by the screen that went off", "qx")
+    app_list()
+    if find("qx") or not find(FIELD):
+        raise Wrong(f"the list pulled up has something in its field, from the search that is kept. On the screen: {words()}")
+    back()
+    found_again("After the list was pulled up and closed", "qx")
+    return "found again after Back, the Home button, a touch outside, a finger that pulled it down, the screen off, and the list"
+
+
+def keep_ends():
+    """What ends it: the X; a row that reaches something, after which the field opens empty and the words are among the recent
+    searches; and myGlass ended, after which the field opens empty, and the recent searches are still there."""
+    look_for(LEFT_WORDS, on_web(LEFT_WORDS))
+    home()
+    found_again("Closed with its words", LEFT_WORDS)
+    go(on(CLEAR), FIELD, fault=Wrong)
+    opens_empty("Cleared with the X and closed")
+    look_for(REACHED, REACHED_PAGE)
+    home()
+    found_again("Closed without opening the page", REACHED)
+    for _ in range(2):
+        on(REACHED_PAGE)()
+        if until(lambda: front() == PHONE_SETTINGS[1], 20):
+            break
+    else:
+        raise Unseen(f"{REACHED_PAGE} did not open. In front: {front()}. On the screen: {words()}")
+    home()
+    opens_empty("After a page of Android's settings was opened from it")
+    if not wait(RECENT, REACHED, within=10):
+        raise Wrong(f"{REACHED} opened a page, and is not among the recent searches. On the screen: {words()}")
+    picture("keep-reached")
+    look_for(LEFT_WORDS, on_web(LEFT_WORDS))
+    home()
+    restart()
+    opens_empty("After myGlass was ended")
+    if not wait(RECENT, REACHED, within=10):
+        raise Wrong(f"after myGlass was ended the recent searches are gone. On the screen: {words()}")
+
+
+def keep_chosen():
+    """The page that says where to look has «Tieni la ricerca», with its four times, 5 minuti until somebody chooses. With No the
+    search closed is not kept, and the one that is kept goes at once; 5 minuti again keeps them."""
+    search_door()
+    where_to_look()
+    bring(KEEP_CHIPS[3])
+    if not all(map(find, (KEEP, *KEEP_CHIPS))):
+        raise Wrong(f"the page has not {KEEP} with {', '.join(KEEP_CHIPS)}. On the screen: {words()}")
+    picture("keep-page")
+    if "keep" in chosen_search():
+        raise Wrong(f"nobody chose, and search.json says how long to keep the search: {chosen_search()}")
+    tap(KEEP_CHIPS[0], near=KEEP)
+    if not until(lambda: chosen_search().get("keep") == 0, 10):
+        raise Wrong(f"No was chosen, and search.json does not have it: {chosen_search()}")
+    page_closed()
+    type_in(LEFT_WORDS)
+    if not wait(LEFT_WORDS, on_web(LEFT_WORDS), within=25):
+        raise Unseen(f"{LEFT_WORDS} was typed, and there is not the row of the web. On the screen: {words()}")
+    home()
+    opens_empty("With No chosen")
+    where_to_look()
+    bring(KEEP_CHIPS[3])
+    tap(KEEP_CHIPS[1], near=KEEP)
+    if not until(lambda: chosen_search().get("keep", 5) == 5, 10):
+        raise Wrong(f"5 minuti was chosen again, and search.json has another time: {chosen_search()}")
+    page_closed()
+    type_in(LEFT_WORDS)
+    if not wait(LEFT_WORDS, on_web(LEFT_WORDS), within=25):
+        raise Unseen(f"{LEFT_WORDS} was typed, and there is not the row of the web. On the screen: {words()}")
+    home()
+    found_again("With 5 minuti chosen again", LEFT_WORDS)
+
+
+def keep_quiet():
+    """Nothing of what was typed is in the log; of the words that were kept in the memory nothing is in any file of myGlass; those
+    that reached something are only in no_backup/recent.json."""
+    said, files = nothing_told({LEFT_WORDS, REACHED}), kept_by(APP)
+    ways = lambda word: [word.encode(way) for way in ("utf-8", "utf-16-le")]
+    kept = [name for name, inside in files.items() if any(word in inside.lower() for word in ways(LEFT_WORDS))]
+    if kept:
+        raise Wrong(f"the words of a search that was only kept in the memory are in {kept}")
+    reached = [name for name, inside in files.items() if any(word in inside.lower() for word in ways(REACHED))]
+    if reached != [RECENT_FILE.lstrip("/")]:
+        raise Wrong(f"the words that reached something are in {reached}, and not only in {RECENT_FILE}")
+    return f"{said}; of its {len(files)} files only {RECENT_FILE} has words"
+
+
+def keep_time():
+    """Five minutes after it was closed, as nobody chose otherwise, it is gone: the button opens the search empty."""
+    look_for(LEFT_WORDS, on_web(LEFT_WORDS))
+    home()
+    closed = time.monotonic()
+    time.sleep(max(0, 5 * 60 + 15 - (time.monotonic() - closed)))
+    opens_empty("Five minutes after it was closed")
+    picture("keep-expired")
+
+
+def keep_space():
+    """A search closed while the private space was open comes back once it is locked with its words, and without the clock of the
+    space: what the phone finds is looked for again, and of a space that is locked nothing is said."""
+    def clocks():
+        xs = sorted(centre(box)[0] for names, box in screen() if CLOCK[0] in names and len(box) == 4 and box[2] - box[0] < 540)
+        return sum(not at or x - xs[at - 1] > 60 for at, x in enumerate(xs))
+
+    look_for("orologio", CLOCK[0])
+    open_found = clocks()
+    # Where the field is at rest: once it is back it may be seen while it still comes up from the button (found_again).
+    field = field_of("orologio")
+    home()
+    lock_space()
+    found_again("With the space locked after the search was closed", "orologio")
+    begin_to_scroll(field)
+    if not wait(CLOCK[0], within=20):
+        raise Wrong(f"the search came back, and has not found {CLOCK[0]} again. On the screen: {words()}")
+    closed_found = clocks()
+    picture("keep-space-locked")
+    if open_found != closed_found + 1:
+        raise Wrong(f"with the space open the search found {open_found} clocks, and back with it locked {closed_found}")
+    return f"Clocks: {open_found} with the space open, {closed_found} in the search that came back with it locked"
+
+
+def keep_hidden():
+    """The name of the private space, written whole, is never kept, touched or not: whoever opened the search after it would read the
+    name of a space that is hidden while it is locked, with the row that opens it. Locked, and hidden where Android says so to a Home
+    (from 16), its name closed with Back; the space opened from that row, and the search closed with the Home button; open, where
+    the same words find its clock, closed with Back, and the space locked again: each time the search opens empty."""
+    sdk = int(adb("shell", "getprop", "ro.build.version.sdk").strip() or 0)
+    hidden, typed = sdk >= 36, "spazio privato"
+    try:
+        if hidden:
+            adb("shell", "settings put secure hide_privatespace_entry_point 1")
+        lock_space()
+        home()
+        at = find("Cerca")
+        # With the keyboard still there: a finger that looked at the rows would have sent it away, and the first Back would close.
+        # The field is found by its hint, before the words: a page of the settings may be called as they are.
+        search_door()
+        field = find(FIELD)
+        found_for(typed, SPACE_ROW, read=False)
+        keyboard_gone("The first Back", back, typed, SPACE_ROW, field=field)
+        search_gone("The second Back", back, at)
+        opens_empty(f"With the space locked{' and hidden' if hidden else ''}, and its name closed with Back")
+        picture("keep-hidden-empty")
+        found_for(typed, SPACE_ROW)
+        tap(SPACE_ROW)
+        if not until(lambda: not space_said()[0], 30):
+            raise Wrong(f"the row of the search did not open the space: Android says {space_said()}. On the screen: {words()}")
+        if not on_screen(lambda: find(CLOCK[0]) and not find(SPACE_ROW), 20):
+            raise Wrong(f"the space is open, and the same words do not find its clock in place of the row. On the screen: {words()}")
+        home()
+        opens_empty("After its row opened the space, and the search was closed with the Home button")
+        field = find(FIELD)
+        found_for(typed, CLOCK[0], read=False)
+        keyboard_gone("The first Back, with the space open", back, typed, CLOCK[0], field=field)
+        search_gone("The second Back, with the space open", back, at)
+        lock_space()
+        opens_empty("With the space open, its name closed with Back, and the space locked again")
+    finally:
+        adb("shell", "settings delete secure hide_privatespace_entry_point")
+        home()
+    return f"Android {sdk}, the space {'hidden and ' if hidden else ''}locked, opened from its row and open: the search opened empty each time"
+
+
+# What keep_seen and recent_seen look at: a light theme over a dark photo, a dark one, a white one, and letters twice as large.
+KEEP_SEEN = (("light-photo", "light", "night.png", 1.0), ("dark", "dark", None, 1.0), (PAPER, PAPER, None, 1.0), ("letters-200", "light", "night.png", 2.0))
+
+
+def keep_seen():
+    """Pictures, to be looked at: the search that comes back with all its words chosen, in the colour of the caret; and the page
+    with «Tieni la ricerca»."""
+    adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
+    put_photos()
+    first, larger = settings(), "settings put system font_scale {}"
+    try:
+        for name, id, behind, letters in KEEP_SEEN:
+            if letters > 1:
+                adb("shell", larger.format(letters))
+                time.sleep(3)
+            start_with({**first, "theme": id, "photo": behind})
+            look_for(LEFT_WORDS, on_web(LEFT_WORDS))
+            home()
+            tap("Cerca")
+            as_it_comes(f"keep-seen-{name}-reopened", 4)
+            if not until(writing, 10):
+                raise Unseen(f"under {name} the search came back without the keyboard")
+            go(on(CLEAR), FIELD, fault=Unseen)
+            where_to_look()
+            bring(KEEP_CHIPS[3])
+            bring(RECENT_CHIPS[3])
+            picture(f"keep-seen-{name}-page")
+            page_closed()
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        home()
+
+
+def recent_enters():
+    """A search that opens a page of Android's settings is among the recent searches, under the apps opened more, as it was written;
+    one that opens an app from the row of the apps is not, nor one of fewer than four signs. With none there is no title."""
+    adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
+    opened_more(2)
+    opens_empty("Before anything was reached")
+    if find(RECENT):
+        raise Wrong(f"nothing was reached yet, and there are recent searches. On the screen: {words()}")
+    look_for("orolog", CLOCK[0])
+    for _ in range(2):
+        touch("swipe", *centre(highest(CLOCK[0])) * 2, 60)
+        if until(lambda: front() == CLOCK[1], 20):
+            break
+    else:
+        raise Unseen(f"{CLOCK[0]} did not open from the row of the apps. In front: {front()}")
+    home()
+    try:
+        reach_page("vib")
+        short = "vib opened the page"
+    except (Wrong, Unseen) as fault:
+        short = f"vib was not tried: {str(fault)[:120]}"
+        home()
+    reach_page()
+    opens_empty("After three searches that reached something")
+    if not wait(RECENT, within=10) or recent_rows() != [REACHED]:
+        raise Wrong(f"orolog opened an app, vib and {REACHED} a page, and the recent searches are {recent_rows()}. On the screen: {words()}")
+    title, apps = find(RECENT), find(MOST_OPENED)
+    if not apps or title[1] <= apps[3]:
+        raise Wrong(f"the recent searches are not under the apps opened more: {title}, {apps}")
+    picture("recent-one")
+    return f"the recent searches: {recent_rows()}; {short}"
+
+
+def recent_shown():
+    """Eight recent searches: with the keyboard three rows and «Mostra altri», all of it over the keyboard, the newest first; that
+    shows the others, all of them, in their order."""
+    recent_written()
+    opens_empty("With eight recent searches")
+    if not until(writing, 15):
+        raise Unseen("the search is open, and the keyboard did not come")
+    if not wait(RECENT, "Mostra altri", within=10):
+        raise Wrong(f"with eight recent searches there is not their title with «Mostra altri». On the screen: {words()}")
+    rows, more, top = recent_rows(), find("Mostra altri"), keyboard_top()
+    picture("recent-three")
+    if rows != [typed for typed, _ in WRITTEN_RECENT[:3]]:
+        raise Wrong(f"the first three of the recent searches are not those written, the newest first: {rows}")
+    # The keyboard of the emulator of Android 15 begins at 571.4 dp: under it the three rows had 0.5 dp to spare. Another keyboard,
+    # higher, has the glass scroll, as with letters twice as large.
+    if top and top >= dp(571) and more[3] + dp(6) > top:
+        raise Wrong(f"with the keyboard the glass of the recent searches ends at {more[3] + dp(6)}, under the keyboard at {top}")
+    begin_to_scroll(find(FIELD))
+    tap("Mostra altri")
+    time.sleep(2)
+    seen = recent_rows()
+    picture("recent-all")
+    if seen != [typed for typed, _ in WRITTEN_RECENT]:
+        raise Wrong(f"«Mostra altri» shows {seen}, and not all the recent searches in their order")
+    return f"three over the keyboard, at {more[3]} with it at {top}; then all eight"
+
+
+def recent_again():
+    """Go with the field empty opens nothing; a touch on a recent search writes its words in the field, with the keyboard, and they
+    find at once what they find; the caret is at their end."""
+    recent_written()
+    opens_empty("With eight recent searches")
+    if not until(writing, 15):
+        raise Unseen("the search is open, and the keyboard did not come")
+    touch("keyevent", "KEYCODE_ENTER")
+    time.sleep(3)
+    if front() != APP or not wait(RECENT, FIELD, within=10):
+        raise Wrong(f"Go with the field empty did something: in front {front()}. On the screen: {words()}")
+    # The newest: with the keyboard up only three are seen, and the fourth is under «Mostra altri».
+    typed = WRITTEN_RECENT[0][0]
+    tap(typed)
+    if not on_screen(lambda: find(on_web(typed)) and not find(RECENT), 15):
+        raise Wrong(f"a touch on {typed} did not write it in the field, with what it finds. On the screen: {words()}")
+    if not writing():
+        raise Wrong(f"a touch on {typed} sent the keyboard away")
+    field = find(typed)
+    type_in("x")
+    begin_to_scroll(field)
+    if not wait(typed + "x", within=12):
+        raise Wrong(f"a letter typed after the touch did not go at the end of {typed}. On the screen: {words()}")
+
+
+def recent_menu():
+    """Held, a recent search has its menu, with «Rimuovi» and «Rimuovi tutte»: the first takes it away, the second all of them, and
+    then there is no title, nor its glass."""
+    recent_written()
+    opens_empty("With eight recent searches")
+    begin_to_scroll(find(FIELD))
+    typed = WRITTEN_RECENT[1][0]
+    row = find(typed)
+    if not row:
+        raise Unseen(f"{typed} is not among the recent searches. On the screen: {words()}")
+    go(lambda: touch("swipe", *centre(row) * 2, 4000), REMOVE, REMOVE_ALL, fault=Wrong)
+    picture("recent-menu-open")
+    tap(REMOVE)
+    if not on_screen(lambda: find(RECENT) and not find(typed), 15):
+        raise Wrong(f"{typed} was removed, and it is still there. On the screen: {words()}")
+    if not until(lambda: typed not in adb("shell", "cat", RECENT_FILE), 10):
+        raise Wrong(f"{typed} was removed, and it is still in {RECENT_FILE}")
+    row = find(WRITTEN_RECENT[0][0])
+    go(lambda: touch("swipe", *centre(row) * 2, 4000), REMOVE, REMOVE_ALL, fault=Wrong)
+    tap(REMOVE_ALL)
+    if not on_screen(lambda: not find(RECENT) and find(MOST_OPENED), 15):
+        raise Wrong(f"all the recent searches were removed, and their title is still there. On the screen: {words()}")
+    picture("recent-none")
+    if not until(lambda: '"words"' not in adb("shell", "cat", RECENT_FILE), 10):
+        raise Wrong(f"all the recent searches were removed, and {RECENT_FILE} still has some")
+
+
+def recent_cleaned():
+    """Those that are older than the time chosen go from no_backup/recent.json though nobody looks at them: as myGlass starts, one of
+    eight days ago with a week, before the search is opened; and with the page still open, as soon as 1 giorno is chosen there, one of
+    two days ago. The one of a minute ago stays."""
+    folder, now = os.path.dirname(RECENT_FILE), int(adb("shell", "date", "+%s")) * 1000
+    ages = 1, 2 * 24 * 60, 8 * 24 * 60
+    written = [{"words": typed, "at": {"wall": now - minutes * 60_000}, "reached": reached} for minutes, (typed, reached) in zip(ages, WRITTEN_RECENT)]
+    old = running()
+    put = (f"mkdir -p {folder}; cat > {RECENT_FILE}; chown $(stat -c %U:%G {folder}/..) {folder} {RECENT_FILE};"
+           f" chcon $(stat -c %C {folder}/..) {folder} {RECENT_FILE}")
+    restart(lambda: adb("shell", f"kill -STOP {old}; {put}; kill -9 {old}", input=json.dumps(written)))
+
+    def kept():
+        try:
+            return [one.get("words") for one in json.loads(adb("shell", "cat", RECENT_FILE) or "[]")]
+        except ValueError:
+            return None
+    words_of = [one["words"] for one in written]
+    if not until(lambda: kept() == words_of[:2], 20):
+        raise Wrong(f"myGlass started with 1 settimana, and {RECENT_FILE} has {kept()}, and not only {words_of[:2]}")
+    search_door()
+    where_to_look()
+    bring(RECENT_CHIPS[3])
+    try:
+        tap(RECENT_CHIPS[1], near=RECENT)
+        if not until(lambda: chosen_search().get("recent") == 1, 10):
+            raise Wrong(f"1 giorno was chosen, and search.json does not have it: {chosen_search()}")
+        if not until(lambda: kept() == words_of[:1], 10):
+            raise Wrong(f"1 giorno was chosen, and {RECENT_FILE} has {kept()}, and not only {words_of[:1]}")
+        picture("recent-cleaned-page")
+    finally:
+        if find(RECENT_CHIPS[2]):
+            tap(RECENT_CHIPS[2], near=RECENT)
+            until(lambda: chosen_search().get("recent", 7) == 7, 10)
+        page_closed()
+    return f"{words_of[2]!r}, of eight days ago, went as myGlass started; {words_of[1]!r}, of two, as soon as 1 giorno was chosen"
+
+
+def recent_chosen():
+    """The page has «Ultime ricerche», 1 settimana until somebody chooses, with «Dimentica» while there are some; No takes them all
+    away, and none comes while it is chosen; with 1 settimana again they come."""
+    recent_written(3)
+    search_door()
+    where_to_look()
+    bring(RECENT_CHIPS[3])
+    bring("Dimentica")
+    if not all(map(find, RECENT_CHIPS)):
+        raise Wrong(f"the page has not {', '.join(RECENT_CHIPS)}. On the screen: {words()}")
+    picture("recent-page")
+    tap(RECENT_CHIPS[0], near=RECENT)
+    if not until(lambda: '"words"' not in adb("shell", "cat", RECENT_FILE), 10) or chosen_search().get("recent") != 0:
+        raise Wrong(f"No was chosen, and {RECENT_FILE} still has recent searches, or search.json has not No: {chosen_search()}")
+    page_closed()
+    reach_page()
+    opens_empty("With No chosen, after a page was opened")
+    if find(RECENT) or REACHED in adb("shell", "cat", RECENT_FILE):
+        raise Wrong(f"with No chosen, a search that reached something is among the recent ones. On the screen: {words()}")
+    where_to_look()
+    bring(RECENT_CHIPS[3])
+    tap(RECENT_CHIPS[2], near=RECENT)
+    if not until(lambda: chosen_search().get("recent", 7) == 7, 10):
+        raise Wrong(f"1 settimana was chosen again, and search.json does not have it: {chosen_search()}")
+    page_closed()
+    reach_page()
+    opens_empty("With 1 settimana chosen again, after a page was opened")
+    if not wait(RECENT, REACHED, within=10):
+        raise Wrong(f"with 1 settimana chosen again, {REACHED} is not among the recent searches. On the screen: {words()}")
+
+
+def recent_copy():
+    """A copy of everything has how long the recent searches stay, and none of them, nor their file; put back, it leaves those of
+    the phone as they are."""
+    recent_written(3)
+    look()
+    unfold(COPY, "Esporta")
+    go(lambda: find("Save") or tap("Esporta"), "Save", within=25)
+    copies = lambda: adb("shell", "ls /sdcard/Download/myGlass-*.zip").split()
+    for _ in range(2):
+        if find("Save"):
+            tap("Save")
+        if until(lambda: front() == APP, 20):
+            break
+    if not wait("Il file è salvato.", within=20) or len(copies()) != 1:
+        raise Unseen(f"the copy was not made: {copies()}. On the screen: {words()}")
+    file = copies()[0]
+    copy = subprocess.run(["adb", "exec-out", "cat", file], capture_output=True, timeout=60).stdout
+    with zipfile.ZipFile(io.BytesIO(copy)) as inside:
+        has = {name: inside.read(name) for name in inside.namelist()}
+    told = [name for name, content in has.items() if any(typed.encode() in content for typed, _ in WRITTEN_RECENT[:3])]
+    if told or any("recent" in name for name in has):
+        raise Wrong(f"the copy has the recent searches: {list(has)}, words in {told}")
+    look()
+    unfold(COPY, "Importa")
+    name = file.rpartition("/")[2]
+    pick_file("Importa", name)
+    go(lambda: find(name) and tap(name), "Annulla", "Sostituisci", within=25)
+    for _ in range(2):
+        on("Sostituisci")()
+        if on_screen(lambda: not find("Sostituisci"), 15):
+            break
+    opens_empty("After the copy was put back")
+    if recent_rows()[:3] != [typed for typed, _ in WRITTEN_RECENT[:3]]:
+        raise Wrong(f"after the copy was put back the recent searches are {recent_rows()}")
+    return f"the copy has {sorted(has)}"
+
+
+def recent_quiet():
+    """Nothing of the recent searches is in the log."""
+    return nothing_told({typed.split()[0] for typed, _ in WRITTEN_RECENT} | {REACHED})
+
+
+def recent_seen():
+    """Pictures, to be looked at: three recent searches and «Mostra altri» with the keyboard, all of them, the menu of one, only one,
+    none, and the page; with a light theme over a dark photo, a dark one, a white one, and letters twice as large."""
+    adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
+    put_photos()
+    # As they are seen once some apps are opened more: the pane under them.
+    opened_more(4)
+    first, larger = settings(), "settings put system font_scale {}"
+    try:
+        for name, id, behind, letters in KEEP_SEEN:
+            if letters > 1:
+                adb("shell", larger.format(letters))
+                time.sleep(3)
+            recent_written(again=False)
+            start_with({**first, "theme": id, "photo": behind})
+            opens_empty(f"Under {name}")
+            as_it_comes(f"recent-seen-{name}-three", 4)
+            begin_to_scroll(find(FIELD))
+            if wait("Mostra altri", within=10):
+                tap("Mostra altri")
+                time.sleep(2)
+                picture(f"recent-seen-{name}-all")
+            typed = WRITTEN_RECENT[0][0]
+            if find(typed):
+                go(lambda: touch("swipe", *centre(find(typed)) * 2, 4000), REMOVE, REMOVE_ALL)
+                picture(f"recent-seen-{name}-menu")
+                back()
+            recent_written(1)
+            opens_empty(f"Under {name}, with one")
+            as_it_comes(f"recent-seen-{name}-one", 4)
+            recent_written(0)
+            opens_empty(f"Under {name}, with none")
+            as_it_comes(f"recent-seen-{name}-none", 4)
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        home()
+
+
 # What the search finds that is of other apps: the songs of the phone, and the conversations that an app tells Android
 # about. No app of the emulator has any, so there is the friend (tools/friend): the Preview compiles it, and signs it with
 # the key of the myGlass that it tries.
 
 FRIEND = Path(os.environ.get("FRIEND", "friend.apk"))
 FRIENDLY = "io.github.sirionero.myglass.friend"
-IN_APPS, IN_CHATS, IN_MUSIC, IN_FILES = "Dentro le app", "Conversazioni", "Musica", "File"
+IN_APPS, IN_CHATS, IN_MUSIC, IN_FILES = "Azioni delle app", "Conversazioni", "Musica", "File"
 # Its conversations. The first is published three times over, the second with a picture that is far too large, and the
 # third is only kept by Android, for a notification. And what it does that is no conversation.
 CHATTING = "Zoe Prova", "Olmo Prova", "Ines Prova"
@@ -7554,7 +8289,7 @@ BARE_SONG, BARE_MAKER = "Bonaccia", "Zufoli soli"
 NO_WORDS = "Pioggia in prova"
 VOICES = "Intervista in prova.mp3", "Vocale in prova.mp3"
 # What the page that says where to search says of the music, and what of the permission as long as it needs one.
-SONGS_SAID, ALLOW_THERE = "Le canzoni salvate sul telefono, per titolo, artista e album", "Lo permetti nella pagina di Android"
+SONGS_SAID, ALLOW_THERE = "Le canzoni del telefono: titolo, artista, album", "Lo permetti nella pagina di Android"
 # The folder that Android gives the friend for what its chats receive: there is the voice.
 FRIENDS_MEDIA = f"/sdcard/Android/media/{FRIENDLY}/Voice Notes"
 
@@ -7892,7 +8627,8 @@ def sources_themes():
 # anybody. In the text messages there are no digits: what looks like a code Android hides for hours from who only reads them.
 IN_TEXTS, IN_NOTICES = "SMS", "Tra le notifiche"
 MORE_TEXTS, MORE_NOTICES = "Cerca anche negli SMS", "Cerca anche tra le notifiche"
-STUCK, ALLOW_LIMITED = "Android non lo permette ancora: tocca per vedere cosa puoi fare", "Allow restricted settings"
+# Under its offer at the end of the results, what Android does is on a line, and what can be done on the next (offerLines).
+STUCK, ALLOW_LIMITED = "Android non lo permette ancora:\ntocca per vedere cosa puoi fare", "Allow restricted settings"
 TEXTED = {
     "5550101": "Al molo dopo la regata", "5550102": "Porta le vele nuove", "5550103": "La cena si fredda",
     "5550104": "Il gatto dorme sul tetto", "5550105": "Ho finito il pane", "5550106": "Passa a prendermi in stazione",
@@ -8167,7 +8903,7 @@ def messages_gone():
     the Home does not draw itself there, and what is not drawn again is held as it was."""
     texts = {RACE[1], TEXTED["5550102"], TEXTED["5550112"], OLMO[1], BANK[1], on_web("molo")}
     home()
-    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    search_door()
     # Nobody reads the screen from here on: what Compose has ready for who does is not what this is about.
     type_in("molo")
     time.sleep(4)
@@ -8815,9 +9551,23 @@ CALENDARS, EVENTS = "content://com.android.calendar/calendars", "content://com.a
 # The colours that a calendar app gives some of them, as Android keeps them; the others have that of their calendar.
 EVENT_COLOURS = {DENTIST: 0x3F51B5, COFFEE: 0xF6BF26, EVE: 0xD50000, TENNIS: 0x616161}
 # The words of the events and of what was typed for them: none of them is to be anywhere but in the calendar.
-EVENT_WORDS = {"Dentista", "Rossi", "Elena", "Centrale", "vigilia", "Mille", "Tennis", "Lame", "montagna", "Ottone", "Zanzibar", "Bislacco"}
+EVENT_WORDS = {"Dentista", "Rossi", "Elena", "Centrale", "vigilia", "Mille", "Tennis", "Lame", "montagna", "Ottone", "Zanzibar", "Bislacco",
+               "Oculista", "Commercialista", "Trasloco", "Acquagym", "Zibaldone"}
 # The midnight of the day on which they were made, and their calendar: what is tomorrow for them is so until the next midnight.
 MADE_ON = []
+# What is over among the events found: the row that opens it, which says how many, and over the card where nothing is open.
+# The row of those over, closed and open, and over the title of a card that is over (impegni.md): its words are those of the person.
+PAST_SHOW, PAST_SHOW_OTHERS = "Mostra gli impegni passati", "Mostra gli altri impegni passati"
+PAST_ROW, PAST_OTHERS, PAST_WORD = "Impegni passati", "Altri impegni passati", "Passato"
+# What Android calls a button to who reads the screen.
+BUTTON = "android.widget.Button"
+
+
+def past_row(count, others=False, open=False):
+    """The row of those over, by what who has the screen read hears: closed it shows them, open it names them; under a card that is
+    over, the others. With how many they are."""
+    words = (PAST_OTHERS if others else PAST_ROW) if open else (PAST_SHOW_OTHERS if others else PAST_SHOW)
+    return f"{words}, {count}"
 
 
 def a_calendar():
@@ -8941,7 +9691,7 @@ def events_asked():
     and after a yes the events of tomorrow are under its name, which they do not say again, and in their place: over the web."""
     same_day()
     home()
-    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    search_door()
     where_to_look()
     bring(IN_EVENTS)
     no = lambda: next((box for id in ("permission_deny_button", "permission_deny_and_dont_ask_again_button") for box in views(resource_id=f"com.android.permissioncontroller:id/{id}")), None)
@@ -8991,19 +9741,22 @@ def events_asked():
 
 def events_card():
     """The first event found for a word of it is a card, with its day, its hours and its place, as high as a card; the one of the same
-    name that is over is a row, under Mostra altri."""
+    name that is over is a row under the row of those over, which opens it."""
     same_day()
     look_for("dentista", IN_EVENTS, within=30)
-    if not on_screen(lambda: event_said(DENTIST) and find("Mostra altri"), 20):
-        raise Wrong(f"{DENTIST} is not found, with Mostra altri under it. On the screen: {words()}")
+    over = past_row(1)
+    if not on_screen(lambda: event_said(DENTIST) and find(over), 20):
+        raise Wrong(f"{DENTIST} is not found, with «{over}» under it. On the screen: {words()}")
     card = event_said(DENTIST)[0]
     if card != f"{DENTIST}. Domani, dalle 12:30 alle 13:00. {DENTIST_AT}":
         raise Wrong(f"the card is to say tomorrow from 12:30 to 13:00, at {DENTIST_AT}: it says {card!r}")
     picture("events-card-found")
-    tap("Mostra altri")
+    tap(over)
+    if not on_screen(lambda: find(past_row(1, open=True)), 15):
+        raise Wrong(f"touched, «{over}» does not say «{past_row(1, open=True)}». On the screen: {words()}")
     both = lambda: sorted(((said, box) for names, box in screen() for said in names if said.startswith(f"{DENTIST}. ") and len(box) == 4), key=lambda one: one[1][1])
     if not on_screen(lambda: len(both()) == 2, 15):
-        raise Wrong(f"Mostra altri does not show the {DENTIST} that is over. On the screen: {words()}")
+        raise Wrong(f"«{over}» does not show the {DENTIST} that is over. On the screen: {words()}")
     picture("events-card-more")
     (_, card_box), (row, row_box) = both()
     if not re.fullmatch(rf"{DENTIST}\. \d+ \w+, dalle \d\d:\d\d alle \d\d:\d\d", row) or height_dp(card_box) < 90 or not 56 <= height_dp(row_box) < height_dp(card_box):
@@ -9117,7 +9870,7 @@ def events_off():
     """Turned off on the page that says where to look, with Android that still allows them, the events are not found, and the calendar
     is not read: not when myGlass starts, not while somebody types, not when it changes."""
     home()
-    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    search_door()
     where_to_look()
     turned(IN_EVENTS, "Events", False)
     since = clock()
@@ -9136,15 +9889,12 @@ def events_off():
 
 
 def events_quiet():
-    """Nothing of the events, nor what was typed for them, is in what myGlass has written in the log, or in any of its files."""
+    """Nothing of the events, nor what was typed for them, is in what myGlass has written in the log, or in any of its files, but the
+    words among the recent searches (kept_nowhere)."""
     said, files = nothing_told(EVENT_WORDS), kept_by(APP)
     if f"data/user/0/{APP}/files/search.json" not in files:
         raise Unseen(f"of the files of myGlass only these were read: {sorted(files)[:20]}")
-    ways = [word.lower().encode(way) for word in EVENT_WORDS for way in ("utf-8", "utf-16-le")]
-    kept = [name for name, inside in files.items() if any(word in inside.lower() for word in ways)]
-    if kept:
-        raise Wrong(f"there is something of the events in {kept}")
-    return f"{said}; nor any of its {len(files)} files"
+    return f"{said}; {kept_nowhere(EVENT_WORDS, files, 'the events')}"
 
 
 def an_agenda():
@@ -9223,16 +9973,18 @@ def events_taken_back():
     return f"myGlass was {was}, then {running()}"
 
 
-# Where the pictures of the events are taken: the themes and grounds of the others, Monokai too, in a language written from the
-# right, and letters twice as large.
+# Where the pictures of the events are taken: the themes and grounds of the others, Monokai too; and, apart, in a language written
+# from the right, and letters twice as large.
 FROM_THE_RIGHT = "right-to-left"
 EVENTS_ON = (("light", "light", None, 1.0), ("dark", "dark", None, 1.0), (PAPER, PAPER, None, 1.0), ("monokai", "monokai", None, 1.0),
-             ("light-on-a-dark-photo", "light", "night.png", 1.0), (FROM_THE_RIGHT, "light", "night.png", 1.0),
-             ("letters-200", "light", "night.png", 2.0))
+             ("light-on-a-dark-photo", "light", "night.png", 1.0))
+# Over that photo, laid out from the right and with letters twice as large: a group of their own, as with the others they took up
+# to 762 s with Android 17 (52251311103), and the last pictures did not come in time.
+EVENTS_ON_MORE = ((FROM_THE_RIGHT, "light", "night.png", 1.0), ("letters-200", "light", "night.png", 2.0))
 # And what else is looked for in some of them: one that repeats, one of more days, one that is going on.
 EVENTS_TOO = {"light": ("tennis", "oggi"), "dark": ("ferie",), "monokai": ("tennis",), "light-on-a-dark-photo": ("ferie",), "letters-200": ("tennis",)}
 # What the Home, the field of the search and the arrow of a card say in English, which myGlass speaks in a language it has no words of.
-SEARCH_EN, FIELD_EN, WAY_EN = "Search", "Search apps and more", "Directions to"
+SEARCH_EN, FIELD_EN, WAY_EN, CLEAR_EN = "Search", "Search apps and more", "Directions to", "Clear"
 
 
 def events_from_the_right(saved):
@@ -9254,7 +10006,7 @@ def events_from_the_right(saved):
 
     def search(typed):
         go(lambda: touch("keyevent", "KEYCODE_HOME"), SEARCH_EN, within=20)
-        go(lambda: touch("swipe", *(at * 2), 60), FIELD_EN)
+        search_door(touch_it=lambda: touch("swipe", *(at * 2), 60), field=FIELD_EN, clear=CLEAR_EN)
         field = find(FIELD_EN)
         type_in(typed)
         return field
@@ -9288,16 +10040,16 @@ def events_from_the_right(saved):
     return f"in Hebrew the arrow of the card is on its left, at {way[1]}, with the card at {card[1]}"
 
 
-def events_themes():
+def events_themes(which=EVENTS_ON):
     """Pictures, to be looked at: the card of an event with the keyboard, which marks it for Go, and without; the events of tomorrow
     under its name, a card and a row; in some, the card of one that repeats, of one of more days, of one that is going on. On a light,
-    a dark and a white ground, in Monokai, with the light theme over a dark photo, and there in a language written from the right
-    (events_from_the_right) and with letters twice as large."""
+    a dark and a white ground, in Monokai, with the light theme over a dark photo (EVENTS_ON), and there in a language written from
+    the right (events_from_the_right) and with letters twice as large (EVENTS_ON_MORE): as [which] says."""
     put_photos()
     first, larger = settings(), "settings put system font_scale {}"
     turned = None
     try:
-        for name, id, behind, letters in EVENTS_ON:
+        for name, id, behind, letters in which:
             if letters > 1:
                 adb("shell", larger.format(letters))
                 time.sleep(3)
@@ -9327,6 +10079,840 @@ def events_themes():
     if isinstance(turned, Exception):
         raise turned
     return turned
+
+
+# What is over among the events found (impegni.md): under those open, at the end of the group, a row of its own opens it, the last
+# first; where nothing is open the last that was over is the card, with «Passato» over its title. Some are further back than the year
+# that the search reads among the times of the events: those it reads from the table of the events, up to five years back.
+EYES, ACCOUNTS, MOVE, POOL, ZIBALDONE = "Oculista", "Commercialista", "Trasloco", "Acquagym", "Zibaldone"
+# Those over that are made for these checks, by days before the midnight of today, at an hour: the dentist has one forty days ago in
+# some_events(). Of the eye doctor nothing is to come, and the last is six years ago, further back than the search looks.
+PAST_DAYS = ((DENTIST, 200, 9), (DENTIST, 400, 17), (DENTIST, 800, 8), (EYES, 10, 15), (EYES, 45, 11), (EYES, 400, 10), (EYES, 2300, 9),
+             (ACCOUNTS, 500, 10), (ACCOUNTS, 900, 16), (ACCOUNTS, 1300, 11), (POOL, 20, 7))
+# And those to come, in so many days: of the water gymnastics three.
+POOL_DAYS = (3, 5, 9)
+PAST_MADE = []
+# The long calendar of events_past_far: so many events that don't repeat, one every so many hours, from eight years ago to a year ahead.
+FAR_MANY, FAR_EVERY = 6400, 12
+
+
+def past_events():
+    """The events of some_events(), and those that the checks of what is over look for, made once (PAST_DAYS, POOL_DAYS); with a removal
+    that was all of yesterday."""
+    some_events()
+    if PAST_MADE:
+        return
+    _, midnight, zone = emulator_day()
+    said = [an_event(title, midnight - days * 86400 + hour * 3600, midnight - days * 86400 + hour * 3600 + 1800) for title, days, hour in PAST_DAYS]
+    said += [an_event(POOL, midnight + days * 86400 + 7 * 3600, midnight + days * 86400 + 8 * 3600) for days in POOL_DAYS]
+    said.append(an_event(MOVE, midnight + zone - 86400, 0, days=1))
+    have = adb("shell", f"content query --uri {EVENTS} --projection title")
+    missing = [title for title in (EYES, ACCOUNTS, MOVE, POOL) if f"title={title}" not in have]
+    if missing:
+        raise Unseen(f"the calendar of the emulator did not take {missing}: {' '.join(one for one in said if one)[:300]}")
+    PAST_MADE.append(midnight)
+
+
+def past_ready():
+    """Those events in the calendar, and the search looks there: allowed by the short way, as an_agenda does."""
+    past_events()
+    adb("shell", f"pm grant {APP} android.permission.READ_CALENDAR")
+    looks_in(groups={"Events": True})
+    home()
+
+
+def titled(title):
+    """The card and the rows of the events with this [title], from the top, as who has the screen read hears each: what it says, and
+    where it is. A card that is over begins by saying so."""
+    return sorted(((said, box) for names, box in screen() for said in names
+                   if re.match(rf"(?:{PAST_WORD}[^.]*\. )?{re.escape(title)}\. ", said) and len(box) == 4), key=lambda one: one[1][1])
+
+
+def day_said(days, hour):
+    """How a row says the day of what was that many [days] before today, at that [hour]: «18 novembre», with its year where that is more
+    than six months back; within six days the name of the day, and its number: «Lunedì 23»."""
+    _, midnight, zone = emulator_day()
+    when = time.gmtime(midnight - days * 86400 + hour * 3600 + zone)
+    if days <= 6:
+        return f"{WEEKDAYS[when.tm_wday].capitalize()} {when.tm_mday}"
+    return f"{when.tm_mday} {MONTHS[when.tm_mon - 1]}" + (f" {when.tm_year}" if days > 183 else "")
+
+
+def opened_in_order(title, days, others=False):
+    """The row of those over touched, closed: it says the words of open, where it was and as high, and under it are those of [title]
+    that were on these (days, hour), the last first, each with its day. What it says of them."""
+    over, opened = past_row(len(days), others), past_row(len(days), others, open=True)
+    box = find(over)
+    tap(over)
+    if not on_screen(lambda: len(titled(title)) == 1 + len(days) and find(opened), 15):
+        raise Wrong(f"«{over}» does not open the {len(days)} of {title} that are over, as «{opened}»: there are {[said for said, _ in titled(title)]}. On the screen: {words()}")
+    if find(opened) != box:
+        raise Wrong(f"«{over}» was at {box}, and open «{opened}» is at {find(opened)}: it moved, or it is not as high, as its words changed")
+    said = [one for one, _ in titled(title)[1:]]
+    wanted = [f"{title}. {day_said(*one)}, dalle " for one in days]
+    if any(not one.startswith(want) for one, want in zip(said, wanted)):
+        raise Wrong(f"those over are to be the last first, and to begin {wanted}: they say {said}")
+    return said
+
+
+def events_past_one():
+    """One to come and four over, two of them further back than a year: the card is the one to come, and at the end of the group the row
+    of those over says how many they are. Opened, they are under it, the last first, with their year where that is more than six months
+    back; what is over the row has not moved, and what is under it has gone down. Touched again it closes; and other words close it."""
+    same_day()
+    past_events()
+    look_for("dentista", IN_EVENTS, within=30)
+    over, opened = past_row(4), past_row(4, open=True)
+    if not on_screen(lambda: titled(DENTIST) and find(over), 20):
+        raise Wrong(f"{DENTIST} is not found with «{over}» under it. On the screen: {words()}")
+    shown = titled(DENTIST)
+    if len(shown) != 1 or not shown[0][0].startswith(f"{DENTIST}. Domani, "):
+        raise Wrong(f"with the row of those over closed, {DENTIST} is to be only the card of tomorrow: {[said for said, _ in shown]}")
+    field, card, row, web = find("dentista"), shown[0][1], find(over), find(on_web("dentista"))
+    if row[1] < card[3]:
+        raise Wrong(f"«{over}» is not under the card: it is at {row}, the card at {card}")
+    picture("events-past-one-closed")
+    said = opened_in_order(DENTIST, ((40, 18), (200, 9), (400, 17), (800, 8)))
+    picture("events-past-one-open")
+    if titled(DENTIST)[0][1] != card or find(opened) != row:
+        raise Wrong(f"what is over the row moved as it opened: the card from {card} to {titled(DENTIST)[0][1]}, the row from {row} to {find(opened)}")
+    under = find(on_web("dentista"))
+    if web and under and under[1] <= web[1]:
+        raise Wrong(f"what is under the row did not go down as it opened: the row of the web from {web} to {under}")
+    tap(opened)
+    if not on_screen(lambda: len(titled(DENTIST)) == 1 and find(over) == row, 15):
+        raise Wrong(f"touched again, «{opened}» does not close where it was, as «{over}»: {[said for said, _ in titled(DENTIST)]}, the row at {find(over)}")
+    # Opened again, a letter less closes it: those are other words.
+    tap(over)
+    on_screen(lambda: len(titled(DENTIST)) == 5, 15)
+    touch("swipe", *centre(field) * 2, 60)
+    if not until(writing, 10):
+        raise Unseen(f"the field of the search did not take the keyboard. On the screen: {words()}")
+    touch("keyevent", "KEYCODE_MOVE_END")
+    touch("keyevent", "KEYCODE_DEL")
+    time.sleep(2)
+    begin_to_scroll(field)
+    if not on_screen(lambda: find("dentist") and find(over) and len(titled(DENTIST)) == 1, 20):
+        raise Wrong(f"with a letter less, which are other words, «{over}» is still open: {[said for said, _ in titled(DENTIST)]}. On the screen: {words()}")
+    return f"closed: the card, and «{over}» under it; open: {'; '.join(said)}; the card and the row where they were, and the web further down"
+
+
+def events_past_three():
+    """Three to come and one over: all three are there, the card and two rows, with no Mostra altri, and under them the row of the one
+    over. With five to come Mostra altri is under the three, and the row of those over under it: it shows the five, and none over."""
+    same_day()
+    past_events()
+    look_for("acquagym", IN_EVENTS, within=30)
+    over = past_row(1)
+    if not on_screen(lambda: len(titled(POOL)) == 3 and find(over), 20):
+        raise Wrong(f"{POOL} is not found three times, with «{over}» under them: {[said for said, _ in titled(POOL)]}. On the screen: {words()}")
+    shown, row = titled(POOL), find(over)
+    more = lambda: [box for names, box in screen() if "Mostra altri" in names and len(box) == 4 and titled(POOL)[-1][1][3] <= box[1] <= find(over)[1]]
+    if more() or row[1] < shown[-1][1][3] or any(said.startswith(PAST_WORD) for said, _ in shown):
+        raise Wrong(f"the three to come are to be over «{over}», with nothing between: {[said for said, _ in shown]} and {row}. On the screen: {words()}")
+    picture("events-past-three-first")
+    _, midnight, _ = emulator_day()
+    for days in (12, 15):
+        an_event(POOL, midnight + days * 86400 + 7 * 3600, midnight + days * 86400 + 8 * 3600)
+    look_for("acquagym", IN_EVENTS, within=30)
+    if not on_screen(lambda: len(titled(POOL)) == 3 and find(over) and more(), 20):
+        raise Wrong(f"with five to come, Mostra altri is not between three of them and «{over}»: {[said for said, _ in titled(POOL)]}. On the screen: {words()}")
+    picture("events-past-three-more")
+    touch("swipe", *centre(more()[0]) * 2, 60)
+    if not on_screen(lambda: len(titled(POOL)) == 5 and find(over), 15):
+        raise Wrong(f"Mostra altri does not show the five to come, and only those, over «{over}»: {[said for said, _ in titled(POOL)]}")
+    return f"three, then «{over}»; with five, Mostra altri between them, and then all five: {'; '.join(said.split('. ')[1] for said, _ in titled(POOL))}"
+
+
+def events_past_none():
+    """Nothing to come: the card is the last that was over, ten days ago, with Passato over its title and «una settimana fa» beside it,
+    which who has the screen read hears first; the row under it has the others. Opened, the two that the search reads, the last first;
+    not the one of six years ago, further back than it looks."""
+    same_day()
+    past_events()
+    look_for("oculista", IN_EVENTS, within=30)
+    over = past_row(2, others=True)
+    if not on_screen(lambda: titled(EYES) and find(over), 20):
+        raise Wrong(f"{EYES} is not found with «{over}» under it. On the screen: {words()}")
+    card, want = titled(EYES)[0][0], f"{PAST_WORD}, una settimana fa. {EYES}. {day_said(10, 15)}, dalle "
+    if len(titled(EYES)) != 1 or not card.startswith(want):
+        raise Wrong(f"the card is to begin «{want}»: it says {card!r}, and {EYES} is there {len(titled(EYES))} times")
+    picture("events-past-none-closed")
+    # Exactly these two: the one of six years ago is further back than the search looks.
+    said = opened_in_order(EYES, ((45, 11), (400, 10)), others=True)
+    return f"{card}; under «{over}»: {'; '.join(said)}"
+
+
+def events_past_years():
+    """Only some over, of years ago and of three different years, all from the table of the events: the card is the last, «un anno fa»,
+    with its year; the others are under the row, with theirs."""
+    same_day()
+    past_events()
+    look_for("commercialista", IN_EVENTS, within=30)
+    over = past_row(2, others=True)
+    if not on_screen(lambda: titled(ACCOUNTS) and find(over), 20):
+        raise Wrong(f"{ACCOUNTS} is not found with «{over}» under it. On the screen: {words()}")
+    card, want = titled(ACCOUNTS)[0][0], f"{PAST_WORD}, un anno fa. {ACCOUNTS}. {day_said(500, 10)}, dalle "
+    if not card.startswith(want):
+        raise Wrong(f"the card is to begin «{want}»: it says {card!r}")
+    picture("events-past-years-closed")
+    said = opened_in_order(ACCOUNTS, ((900, 16), (1300, 11)), others=True)
+    return f"{card}; under «{over}»: {'; '.join(said)}"
+
+
+def events_past_series():
+    """Of one that repeats every week, the card is the next time, and under the row of those over there is only the last that was, five
+    days ago: by the name of its day."""
+    same_day()
+    past_events()
+    look_for("tennis", IN_EVENTS, within=30)
+    over = past_row(1)
+    if not on_screen(lambda: titled(TENNIS) and find(over), 20):
+        raise Wrong(f"{TENNIS} is not found with «{over}» under it. On the screen: {words()}")
+    card = titled(TENNIS)[0][0]
+    if card.startswith(PAST_WORD):
+        raise Wrong(f"the card of {TENNIS} is one that is over: {card!r}")
+    said = opened_in_order(TENNIS, ((5, 18),))
+    return f"{card}; under «{over}»: {said[0]}"
+
+
+def events_past_yesterday():
+    """One that was all of yesterday is over: Passato, and its day says Ieri, with nothing about how long ago; alone, with no row under it."""
+    same_day()
+    past_events()
+    look_for("trasloco", IN_EVENTS, within=30)
+    if not on_screen(lambda: titled(MOVE), 20):
+        raise Wrong(f"{MOVE} is not found. On the screen: {words()}")
+    card = titled(MOVE)[0][0]
+    if card != f"{PAST_WORD}. {MOVE}. Ieri, tutto il giorno" or said_as(rf"(?:{PAST_SHOW_OTHERS}|{PAST_SHOW}), \d+"):
+        raise Wrong(f"the card is to say «{PAST_WORD}. {MOVE}. Ieri, tutto il giorno», alone: it says {card!r}. On the screen: {words()}")
+    return card
+
+
+def read_and_told(name):
+    """What an app that reads the screen is told of what is read by this name, and can be pushed: what it is, by its kind and by those
+    of the nodes that Compose makes up inside it for its name and its role; and what can be done with it. As (kinds, ways), with
+    the ways «click,expand». It is there only for this moment, as in read_and_pushed."""
+    adb("shell", f"settings put secure enabled_accessibility_services {FRIENDLY}/{FRIENDLY}.Reader; settings put secure accessibility_enabled 1")
+    said = lambda: re.findall(r"The reader is told of it: (.+)", adb("shell", "logcat", "-d", "-s", "Friend"))
+    try:
+        before = len(said())
+        for _ in range(15):
+            time.sleep(1)
+            adb("shell", f"am broadcast -a {FRIENDLY}.TELL --es name {shlex.quote(name)}")
+            if until(lambda: len(said()) > before, 2):
+                if not said()[-1].startswith("null"):
+                    kinds, ways = said()[-1].strip().rsplit(" ", 1)
+                    return kinds.split(","), ways
+                before = len(said())
+        raise Unseen(f"the reader found nothing that is called {name}: {said()[-3:]}")
+    finally:
+        adb("shell", "settings delete secure enabled_accessibility_services; settings put secure accessibility_enabled 0")
+
+
+def events_past_talkback():
+    """Who has the screen read hears the row of those over as a button with its words and their number, closed, which opens: pushed
+    with no finger it opens, says the words of open, and then it closes. A card that is over begins by saying so, and how long ago."""
+    same_day()
+    past_events()
+    look_for("dentista", IN_EVENTS, within=30)
+    over, opened = past_row(4), past_row(4, open=True)
+    if not on_screen(lambda: find(over), 20):
+        raise Wrong(f"«{over}» is not found. On the screen: {words()}")
+    closed = read_and_told(over)
+    if BUTTON not in closed[0] or closed[1] != "click,expand":
+        raise Wrong(f"closed, «{over}» is to be a button that opens: the reader is told {closed}")
+    read_and_pushed(over)
+    if not on_screen(lambda: len(titled(DENTIST)) == 5 and find(opened), 15):
+        raise Wrong(f"pushed by the reader, «{over}» does not open as «{opened}»: {[said for said, _ in titled(DENTIST)]}. On the screen: {words()}")
+    told = read_and_told(opened)
+    if BUTTON not in told[0] or told[1] != "click,collapse":
+        raise Wrong(f"open, «{opened}» is to be a button that closes: the reader is told {told}")
+    look_for("oculista", IN_EVENTS, within=30)
+    others = past_row(2, others=True)
+    if not on_screen(lambda: titled(EYES) and find(others), 20):
+        raise Wrong(f"{EYES} is not found with «{others}» under it. On the screen: {words()}")
+    card, below = titled(EYES)[0][0], read_and_told(others)
+    if not card.startswith(f"{PAST_WORD}, una settimana fa. {EYES}. ") or BUTTON not in below[0] or below[1] != "click,expand":
+        raise Wrong(f"the card is to begin «{PAST_WORD}, una settimana fa.», and the row to be a button that opens: «{card}», {below}")
+    return f"«{over}»: {closed}, and once pushed «{opened}»: {told}; «{card}»; «{others}»: {below}"
+
+
+def far_read(since):
+    """What myGlass said of the calendar since then: of each search, how many times of the year it read and in how long, and how many
+    events from further back and in how long."""
+    read = calendar_read(since)
+    year = [tuple(map(int, found.groups())) for line in read if (found := re.search(r"^The calendar: (\d+) times read in (\d+) ms", line))]
+    back = [tuple(map(int, found.groups())) for line in read if (found := re.search(r"^The calendar further back: (\d+) events read in (\d+) ms", line))]
+    return year, back
+
+
+def events_past_far():
+    """A calendar of years, with 6,400 events that don't repeat, one every twelve hours from eight years ago to a year ahead: what is over
+    up to five years back is read from the table of the events beside the times of the year, once Android has served those. The first
+    answer does not wait for it (EventsBeforeTest): where it comes after the year, as on Android 15, which serves one at a time, the row
+    of those over has all of them a moment later. It has all of them, and no more, and opens with myGlass as it was. How long each took is
+    what myGlass writes in the log: three times, each the first search after myGlass was started again, with nothing of the calendar in
+    memory, as on the first answer of a day; not the first one after the events came, when Android works out their times."""
+    same_day()
+    past_events()
+    now, _, _ = emulator_day()
+    first = (now - 8 * 365 * 86400) * 1000
+    # Put straight in the database of the calendar, which would take an hour from the shell; the times that Android had worked out go,
+    # and it works them out again, as for a calendar that has just come. Android is not told: myGlass is started again after it.
+    data = "/data/data/com.android.providers.calendar/databases"
+    script = (f"WITH RECURSIVE n(i) AS (SELECT 0 UNION ALL SELECT i + 1 FROM n WHERE i < {FAR_MANY - 1})"
+              " INSERT INTO Events (calendar_id, title, eventLocation, dtstart, dtend, eventTimezone, lastDate, allDay, hasAlarm, deleted, dirty)"
+              f" SELECT {MADE_ON[1]}, printf('{ZIBALDONE} %02d', i % 40), 'Sala ' || (i % 7), {first} + i * {FAR_EVERY * 3600000},"
+              f" {first} + i * {FAR_EVERY * 3600000} + 1800000, 'UTC', {first} + i * {FAR_EVERY * 3600000} + 1800000, 0, 0, 0, 0 FROM n;"
+              " DELETE FROM Instances; DELETE FROM CalendarMetaData; SELECT count(*) FROM Events;")
+    adb("shell", "am force-stop com.android.providers.calendar")
+    said = adb("shell", f"sqlite3 {data}/calendar.db 2>&1; chown $(stat -c %u:%g {data}) {data}/*; restorecon -R {data}", input=script)
+    adb("shell", "am force-stop com.android.providers.calendar")
+    (OUT / "events-past-far.txt").write_text(said)
+    if not re.fullmatch(r"\d{4,}", (said.strip().splitlines() or [""])[-1].strip()):
+        raise Unseen(f"the database of the calendar did not take the events: {said[:300]}")
+    ends = [first // 1000 + i * FAR_EVERY * 3600 + 1800 for i in range(FAR_MANY)]
+    shown = lambda: [name for names, box in screen() for name in names if len(box) == 4 and re.fullmatch(rf"(?:{PAST_WORD}[^.]*\. )?{ZIBALDONE} \d\d\. .+", name)]
+    saved = settings()
+    # The first search after that makes Android work out the times of thousands of events, once, as when a calendar has just come,
+    # and then set its reminders: that is not the first answer of a day, and it is not one of the three. Then Android is let rest.
+    start_with(saved)
+    look_for("zibaldone", IN_EVENTS, within=90)
+    on_screen(lambda: shown() and said_as(rf"{PAST_SHOW}, \d+"), 30)
+    settle(60)
+    since = clock()
+    for _ in range(3):
+        start_with(saved)
+        look_for("zibaldone", IN_EVENTS, within=60)
+        if not on_screen(lambda: shown() and said_as(rf"{PAST_SHOW}, \d+"), 30):
+            raise Wrong(f"the row of those over is not found under the {ZIBALDONE}. On the screen: {words()}")
+    year, back = far_read(since)
+    if len(year) < 3 or len(back) < 3:
+        raise Wrong(f"each first search is to read the year and further back once: the log says {calendar_read(since)}")
+    # Where further back came after the year, the first answer went with the year alone, and those of further back came after it.
+    later = sum(1 for (_, ms), (_, more) in zip(year, back) if more > ms)
+    end, _, _ = emulator_day()
+    wanted = sum(1 for one in ends if end - 5 * 365 * 86400 < one <= end)
+    told = lambda: int((said_as(rf"{PAST_SHOW}, \d+") or ", 0").rsplit(", ", 1)[1])
+    on_screen(lambda: abs(told() - wanted) <= 1, 20)
+    count = told()
+    if abs(count - wanted) > 1:
+        raise Wrong(f"of the {ZIBALDONE} that ended in the last five years, {wanted}, the row of those over says {count}")
+    picture("events-past-far-closed")
+    was, closed = running(), len(shown())
+    tap(past_row(count))
+    if not on_screen(lambda: len(shown()) > closed, 20):
+        raise Wrong(f"opened, the row of those over shows none of them. On the screen: {words()}")
+    if running() != was:
+        raise Wrong(f"with {count} over, myGlass is {running()}, and it was {was}")
+    return (f"the row says {count}, as many as ended in five years; further back came after the year {later} times in {len(year)}; "
+            f"the year, (times, ms): {year}; further back, (events, ms): {back}")
+
+
+# As many events open as the search gives for some words (MOST_EVENTS in search/Days.kt); and what it says of the others.
+EVENTS_MOST, BEYOND = 60, r"Altri (\d+) nel calendario"
+
+
+def events_beyond():
+    """Where the sixty events open that the search gives leave some of them out, the group says so: under «Impegni», «Mostra altri»
+    with the number of those it would show, up to the sixty; once they are all there, under the last of them and over the row of those over, «Altri N nel
+    calendario», which nothing touches. N is as many Zibaldone of events-past-far as are not over, but the sixty. Pictures, to be
+    looked at by the art director: the group with «Mostra altri» (events-beyond-more) and its end (events-beyond-end)."""
+    data = "/data/data/com.android.providers.calendar/databases"
+    look_for("zibaldone", IN_EVENTS, within=60)
+    title = lambda: find(IN_EVENTS)
+    more = lambda: next((box for box in boxes_of("Mostra altri") if title() and box[1] > title()[3]), None)
+    rows = lambda: [box for names, box in screen() for name in names if len(box) == 4 and re.fullmatch(rf"(?:{PAST_WORD}[^.]*\. )?{ZIBALDONE} \d\d\. .+", name)]
+    if not on_screen(lambda: more() and rows(), 30):
+        raise Wrong(f"with hundreds of {ZIBALDONE} to come there is no Mostra altri under {IN_EVENTS}. On the screen: {words()}")
+    # As who has the screen read hears it: the one of the events, not that of the group of the web over them («Mostra altri, 1»).
+    shown = len(rows())
+    told = next((name for names, box in screen() for name in names if len(box) == 4 and re.fullmatch(r"Mostra altri, \d+", name) and title() and box[1] > title()[3]), None)
+    if told and told != f"Mostra altri, {EVENTS_MOST - shown}":
+        raise Wrong(f"with {shown} of the {EVENTS_MOST} that the search gives on the screen, Mostra altri says {told!r}")
+    if said_as(BEYOND):
+        raise Wrong(f"before Mostra altri there is already {said_as(BEYOND)!r}, which its number says")
+    picture("events-beyond-more")
+    touch("swipe", *centre(more()) * 2, 60)
+    if not on_screen(lambda: not more() and len(rows()) > shown, 20):
+        raise Wrong(f"Mostra altri under {IN_EVENTS} shows no more of them. On the screen: {words()}")
+    # Down to the end of the group: sixty rows are some eight screens here.
+    for _ in range(20):
+        if on_screen(lambda: said_as(BEYOND), 3):
+            break
+        before = screen()
+        touch("swipe", 540, 1700, 540, 800, 1500)
+        time.sleep(1)
+        if screen() == before:
+            break
+    beyond = said_as(BEYOND)
+    if not beyond:
+        raise Wrong(f"under the sixty {ZIBALDONE} there is nothing that says how many more are in the calendar. On the screen: {words()}")
+    # Come up from the bottom of the screen, with what is under it in sight too.
+    if find(beyond)[1] > 1300:
+        drag((540, 1700), (540, 1700 - (find(beyond)[1] - 1100)))
+        on_screen(lambda: said_as(BEYOND), 10)
+    beyond = said_as(BEYOND) or beyond
+    picture("events-beyond-end")
+    now, _, _ = emulator_day()
+    said = adb("shell", f"sqlite3 {data}/calendar.db 2>&1", input=f"SELECT count(*) FROM Events WHERE title LIKE '{ZIBALDONE} %' AND deleted = 0 AND dtend > {now * 1000};")
+    coming = int((re.findall(r"^\s*(\d+)\s*$", said, re.M) or ["-1"])[-1])
+    if coming < 0:
+        raise Unseen(f"the database of the calendar does not say how many {ZIBALDONE} are open: {said[:200]}")
+    left = int(re.fullmatch(BEYOND, beyond)[1])
+    if abs(left - (coming - EVENTS_MOST)) > 1:
+        raise Wrong(f"{coming} {ZIBALDONE} are open in the calendar, and the search gives {EVENTS_MOST}: it says {beyond!r}")
+    # Right under the last of them, and nothing between it and the row of those over.
+    box, row = find(beyond), said_as(rf"(?:{PAST_SHOW}|{PAST_ROW}), \d+")
+    under = find(row) if row else None
+    over, between = [one for one in rows() if one[3] <= box[1]], [one for one in rows() if one[1] >= box[3] and (not under or one[3] <= under[1])]
+    if not over or between or under and under[1] < box[3]:
+        raise Wrong(f"{beyond!r} is not under the last {ZIBALDONE} and over the row of those over: {len(over)} over it, {len(between)} under it, and {row} at {under}")
+    return f"«{told or 'Mostra altri'}»; then under the last {ZIBALDONE} «{beyond}», over «{row}»: {coming} are open in the calendar, and the search gives {EVENTS_MOST}"
+
+
+# The pictures of what is over: with the light theme over a dark photo, dark, on white panels, and there with letters twice as large.
+PAST_THEMES = (("light-on-a-dark-photo", "light", "night.png", 1.0), ("dark", "dark", None, 1.0), (PAPER, PAPER, None, 1.0),
+               ("letters-200", "light", "night.png", 2.0))
+
+
+def events_past_themes():
+    """Pictures, to be looked at: the row of those over closed under the card of the dentist, and opened with years apart; the card of the
+    eye doctor, over, with Passato; the next tennis and the last; the removal of yesterday. In each of PAST_THEMES."""
+    put_photos()
+    first, larger = settings(), "settings put system font_scale {}"
+    try:
+        for name, id, behind, letters in PAST_THEMES:
+            if letters > 1:
+                adb("shell", larger.format(letters))
+                time.sleep(3)
+            start_with({**first, "theme": id, "photo": behind})
+            for typed, title, over, shot in (("dentista", DENTIST, past_row(4), "open"), ("dentista", DENTIST, past_row(4), "fold"),
+                                             ("oculista", EYES, None, "past"), ("tennis", TENNIS, past_row(1), "series"), ("trasloco", MOVE, None, "yesterday")):
+                look_for(typed, IN_EVENTS, within=30)
+                on_screen(lambda: titled(title) and (not over or find(over)), 20)
+                if shot in ("fold", "series") and find(over):
+                    tap(over)
+                    on_screen(lambda: len(titled(title)) > 1, 15)
+                picture(f"events-past-{name}-{shot}")
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        home()
+    return f"{len(PAST_THEMES) * 5} pictures"
+
+
+# A new event written in the search (ricerca-scrivere.md): under what the phone finds and over the web a card says what it
+# understood, and a touch opens the page of a new event of the calendar app, filled in; the person saves it there. In plan the
+# friend is that calendar, the only one, and says on its screen all that it was given (FriendActivity.kt); in plan-seen it is the
+# calendar of the emulators, and in apps-calendars the real ones. Nothing that is typed has an accent, which `input text` can't
+# type: Written reads «martedi» as «martedì».
+PLAN, PLAN_ROW, PLAN_GROUP = "Nuovo impegno", "Nuovi impegni", "Plan"
+PLAN_DETAIL = "Come “dentista martedì alle 15”: si apre in Friend, già riempito, solo se tocchi la riga"
+# The words of what is typed, none of which is to be anywhere but in the calendar: in the log all of them, in the files the names,
+# which no code of myGlass has by chance.
+PLAN_KEPT = {"Brambilla", "Ottorino"}
+# Where the card says it opens: of what repeats, that the repetition is to be checked there, as some calendar apps open it once.
+PLAN_OPENS, PLAN_REPEATS = "Si apre in Friend, già riempito", "Si apre in Friend: controlla che si ripeta"
+PLAN_WORDS = PLAN_KEPT | {"dentista", "riunione", "compleanno", "ferie", "palestra", "cena"}
+# What Android opens the page of a new event for, as myGlass asks it (EventInsert.kt), and that of the friend.
+NEW_EVENT, NEW_EVENTS = "vnd.android.cursor.dir/event", f"{FRIENDLY}/.NewEvents"
+MONTHS = "gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"
+# The clocks that the calendars are tried with: an hour east of UTC, as that of the pictures of the debug, and five hours west.
+ROME, WEST = "Europe/Rome", "America/New_York"
+
+
+def plan_written():
+    """What is typed for each kind of new event, on the day of the emulator, and what the calendar is to be given for it: {kind: (typed,
+    title, begin, end, all day, rule)}, in milliseconds. One all day is given a moment of its first day and one of its last, which are
+    those days both in UTC and on the clock, and no midnight (given, in Plan.kt): here, with the clock as it is now."""
+    now, midnight, zone = emulator_day()
+    hour, day, ms = 3600, 86400, 1000
+    today = (now + zone) // day
+    # A day as the number of those since 1970, as myGlass gives it; and an hour of a day from today.
+    midday = lambda days: (days * day + 12 * hour - int(zone / 2)) * ms
+    at = lambda days, hours: (midnight + days * day + hours * hour) * ms
+    first, last = (time.gmtime((today + n) * day) for n in (10, 13))
+    days = (f"{first.tm_mday}-{last.tm_mday} {MONTHS[last.tm_mon - 1]}" if first.tm_mon == last.tm_mon
+            else f"{first.tm_mday} {MONTHS[first.tm_mon - 1]} - {last.tm_mday} {MONTHS[last.tm_mon - 1]}")
+    # The next Tuesday at six: today, if it is one and that is still to come.
+    tuesday = (1 - time.gmtime(now + zone).tm_wday) % 7 or (7 if (now + zone) % day >= 18 * hour else 0)
+    return {
+        "hour": ("dentista Brambilla domani alle 15", "Dentista Brambilla", at(1, 15), at(1, 16), False, None),
+        "hours": ("riunione domani dalle 9 alle 11", "Riunione", at(1, 9), at(1, 11), False, None),
+        "day": ("compleanno di Ottorino domani", "Compleanno di Ottorino", midday(today + 1), midday(today + 1), True, None),
+        "days": (f"ferie {days}", "Ferie", midday(today + 10), midday(today + 13), True, None),
+        "weekly": ("palestra ogni martedi alle 18", "Palestra", at(tuesday, 18), at(tuesday, 19), False, "FREQ=WEEKLY;BYDAY=TU"),
+    }
+
+
+def plan_day(moment):
+    """The day of the emulator that this moment, in milliseconds, is in, as a card read aloud says it: «martedì 29 dicembre»."""
+    when = time.gmtime(moment // 1000 + emulator_day()[2])
+    return f"{WEEKDAYS[when.tm_wday]} {when.tm_mday} {MONTHS[when.tm_mon - 1]}"
+
+
+def plan_said():
+    """The card of a new event, as who has the screen read hears it, all in one: what it says, and where it is. None if there is none."""
+    return next(((said, box) for names, box in screen() for said in names if said.startswith(f"{PLAN}: ") and len(box) == 4), None)
+
+
+def new_event_given():
+    """What the friend says that its page of a new event was given: (title, begin, end, all day, rule, type, the names of all that it
+    was given). None while it says nothing of one."""
+    for names, _ in screen():
+        for name in names:
+            given = re.fullmatch(r"A new event: (.*) from (-?\d+) to (-?\d+), all day (true|false), (\S+); (\S*); (.*)", name, re.S)
+            if given:
+                title, begin, end, all_day, rule, kind, keys = given.groups()
+                return title, int(begin), int(end), all_day == "true", None if rule == "once" else rule, kind, keys
+    return None
+
+
+def plan_tapped(typed, opens):
+    """These words typed in the search, where they are not there with their card already, and a touch on the card, until the app
+    [opens] is in front. What the card says to who has the screen read."""
+    if not (plan_said() and find(typed)):
+        look_for(typed, PLAN, within=30)
+    if not on_screen(plan_said, 20):
+        raise Wrong(f"{typed} has no card of a new event. On the screen: {words()}")
+    card, box = plan_said()
+    for _ in range(2):
+        touch("swipe", *centre(box) * 2, 60)
+        if until(lambda: front() == opens, 20):
+            return card
+    raise Wrong(f"a touch on the card of {typed} did not open {opens}. In front: {front()}. On the screen: {words()}")
+
+
+def plan_days_wrong(given, begin, end):
+    """What is wrong with the begin and the end that the calendar was [given] for one all day, by the moments of its first day and of
+    its last that were expected: each is to be on its day both in UTC and on the clock of the emulator, and at no midnight."""
+    zone, wrong = emulator_day()[2], []
+    for what, got, wanted in (("begin", given[0], begin), ("end", given[1], end)):
+        for clock, shift in (("UTC", 0), ("the clock", zone)):
+            at = got // 1000 + shift
+            if at // 86400 != wanted // 1000 // 86400 or at % 86400 == 0:
+                wrong.append(f"its {what}, {got}, is {'at midnight' if at % 86400 == 0 else 'on another day'} in {clock}")
+    return "; ".join(wrong)
+
+
+def friend_new_events():
+    """The friend is the only app that opens the page of a new event, and says on its screen all that it was given: its page is turned
+    on, that of the calendar of the emulators off. The clock is that of Rome, an hour from UTC: in UTC a day of the clock is a day of
+    UTC, and the days of one all day could be given wrong without it being seen."""
+    put_app(FRIEND, "the friend")
+    adb("shell", "pm", "enable", NEW_EVENTS)
+    adb("shell", "pm", "disable-user", "--user", "0", CALENDAR[1])
+    adb("shell", "cmd", "alarm", "set-timezone", ROME)
+    who = who_opens("-a", "android.intent.action.INSERT", "-t", NEW_EVENT, "-d", EVENTS)
+    if who != FRIENDLY:
+        raise Unseen(f"the page of a new event is opened by {who}, and not by the friend")
+
+
+def plan_card():
+    """Typed with a day and an hour, a new event has its card, under what the phone finds and over the web; who has the screen read
+    hears it all in one: its title, its day, its hour, and who opens it, the friend. Go on the keyboard doesn't open it: the keyboard
+    goes, and the card and what was typed stay."""
+    typed, title, begin, *_ = plan_written()["hour"]
+    adb("shell", "am", "force-stop", FRIENDLY)
+    look_for(typed, PLAN, within=30, read=False)
+    on_screen(plan_said, 20)
+    picture("plan-card-typed")
+    field = find(typed)
+    if not field:
+        raise Unseen(f"with the keyboard there, the field with {typed} is not on the screen: {words()}")
+    touch("keyevent", "KEYCODE_ENTER")
+    time.sleep(5)
+    opened = adb("shell", "pidof", FRIENDLY).strip()
+    if front() != APP or opened:
+        raise Wrong(f"Go on the keyboard, with a new event first, opened something. In front: {front()}. The process of the friend: {opened or 'none'}")
+    if not until(lambda: not writing(), 10):
+        raise Wrong("Go on the keyboard, with a new event first, left the keyboard there")
+    # The caret, which blinks, goes with a finger that moves the list.
+    begin_to_scroll(field)
+    if not wait(typed, within=10) or not on_screen(plan_said, 15):
+        raise Wrong(f"after Go, what was typed or its card is not there any more. On the screen: {words()}")
+    picture("plan-card-found")
+    said, box = plan_said()
+    wanted = f"{PLAN}: {title}, domani, {plan_day(begin)}, alle 15:00. {PLAN_OPENS}"
+    if said != wanted:
+        raise Wrong(f"to who has the screen read the card says {said!r}, and not {wanted!r}")
+    # The row of the web says the words short, where they are as long as these.
+    web = starting("Cerca “")
+    if not web or web[1] < box[3] - 4:
+        raise Wrong(f"the card, at {box}, is not over the row of the web, at {web}. On the screen: {words()}")
+    return f"{said!r}, {height_dp(box):.0f} dp high, over the row of the web; Go opened nothing"
+
+
+def plan_taps():
+    """A touch on the card opens the page of a new event of the calendar, the friend, filled in with what was written and with nothing
+    else: of one hour, of two, all day, of more days, every Tuesday. The end is always there, an hour after the begin where it is not
+    written. The card of what repeats says to check the repetition there. Back from there, nothing opens it again by itself."""
+    told = []
+    for kind, (typed, title, begin, end, all_day, rule) in plan_written().items():
+        before = plan_written()
+        card = plan_tapped(typed, FRIENDLY)
+        if not card.endswith(PLAN_REPEATS if rule else PLAN_OPENS):
+            raise Wrong(f"the card of {typed} does not end with {PLAN_REPEATS if rule else PLAN_OPENS!r}: it says {card!r}")
+        on_screen(lambda: (new_event_given() or [None])[0] == title, 15)
+        picture(f"plan-taps-{kind}")
+        given = new_event_given()
+        if plan_written() != before:
+            raise Unseen(f"the clock went to another day, or past six on a Tuesday, while {typed} was typed")
+        keys = "allDay beginTime endTime " + ("rrule title" if rule else "title")
+        if not given or (given[0], given[3], given[4], given[5], given[6]) != (title, all_day, rule, NEW_EVENT, keys):
+            raise Wrong(f"for {typed} the calendar was to be given {title!r}, all day {all_day}, {rule or 'once'}, {NEW_EVENT} and {keys};"
+                        f" it was given {given}. On the screen: {words()}")
+        wrong = plan_days_wrong(given[1:3], begin, end) if all_day else ""
+        if wrong or (not all_day and given[1:3] != (begin, end)):
+            raise Wrong(f"for {typed} the calendar was to be given from {begin} to {end}, and it was given from {given[1]} to {given[2]}: {wrong or 'other moments'}")
+        told.append(f"{kind} from {given[1]} to {given[2]}")
+        if kind == "hour":
+            touch("keyevent", "KEYCODE_BACK")
+            if not until(lambda: front() == APP, 10) or until(lambda: front() == FRIENDLY, 6):
+                raise Wrong(f"back from the calendar, it came in front again by itself, or myGlass did not: in front there is {front()}")
+    return "the calendar was given " + ", ".join(told)
+
+
+def plan_nothing():
+    """What is no new event has no card: a day with a number that is no hour, the name of a race with its number, and the weather of a
+    day, which is looked for. The row of the web is there for them, as always."""
+    for typed in ("venerdi 17", "Formula 1", "meteo domani"):
+        look_for(typed, on_web(typed), within=30)
+        if plan_said() or find(PLAN):
+            raise Wrong(f"{typed} has the card of a new event: {plan_said()}. On the screen: {words()}")
+    return "none of them has a card, and each has the row of the web"
+
+
+def plan_off():
+    """Nuovi impegni on the page of the search says who opens them, the friend; turned off, what is typed has no card, and turned on
+    again it has. Where no app opens a new event there is neither the card nor that row on the page."""
+    typed = "cena Ottorino domani"
+    home()
+    search_door()
+    where_to_look()
+    bring(PLAN_ROW)
+    if not find(PLAN_DETAIL):
+        raise Wrong(f"under {PLAN_ROW} the page does not say {PLAN_DETAIL!r}. On the screen: {words()}")
+    picture("plan-off-page")
+    turned(PLAN_ROW, PLAN_GROUP, False)
+    back_to_search()
+    found_for(typed, on_web(typed), within=30)
+    if plan_said() or find(PLAN):
+        raise Wrong(f"with {PLAN_ROW} off, {typed} has the card of a new event. On the screen: {words()}")
+    where_to_look()
+    turned(PLAN_ROW, PLAN_GROUP, True)
+    back_to_search()
+    found_for(typed, PLAN, within=30)
+    adb("shell", "pm", "disable", NEW_EVENTS)
+    try:
+        look_for(typed, on_web(typed), within=30)
+        if plan_said() or find(PLAN):
+            raise Wrong(f"with no app that opens a new event, {typed} has its card. On the screen: {words()}")
+        where_to_look()
+        bring("Sul web")
+        picture("plan-off-no-app")
+        if find(PLAN_ROW) or find(PLAN_DETAIL):
+            raise Wrong(f"with no app that opens a new event, the page of the search has {PLAN_ROW}. On the screen: {words()}")
+        back_to_search()
+    finally:
+        adb("shell", "pm", "enable", NEW_EVENTS)
+    return f"{PLAN_ROW} says «{PLAN_DETAIL}»; off, no card, and on again the card; with no app, neither of them"
+
+
+def plan_quiet():
+    """Nothing of what was typed for a new event is in what myGlass wrote in the log, nor in its files: it went to the calendar, with a
+    touch, and nowhere else."""
+    said, files = nothing_told(PLAN_WORDS), kept_by(APP)
+    if f"data/user/0/{APP}/files/search.json" not in files:
+        raise Unseen(f"of the files of myGlass only these were read: {sorted(files)[:20]}")
+    ways = [word.lower().encode(way) for word in PLAN_KEPT for way in ("utf-8", "utf-16-le")]
+    kept = [name for name, inside in files.items() if any(word in inside.lower() for word in ways)]
+    if kept:
+        raise Wrong(f"there is something of what was typed in {kept}")
+    return f"{said}; nor any of its {len(files)} files"
+
+
+def plan_twice():
+    """Two quick touches on the card of a new event, as a finger in a hurry, before the calendar is in front: Android is asked to open
+    the page of a new event once, and the person has one page to save, and not two. The calendar, the friend, starts cold."""
+    typed, title, *_ = plan_written()["hour"]
+    adb("shell", "am", "force-stop", FRIENDLY)
+    look_for(typed, PLAN, within=30, read=False)
+    if not on_screen(plan_said, 20):
+        raise Wrong(f"{typed} has no card of a new event. On the screen: {words()}")
+    _, box = plan_said()
+    # A touch counts on the card half a second after it came where it is.
+    time.sleep(1)
+    mark = "The check touches the card of a new event twice"
+    adb("shell", "log", "-t", "Friend", shlex.quote(mark))
+    gap = two_touches(centre(box))
+    if not until(lambda: front() == FRIENDLY, 30) or not on_screen(lambda: (new_event_given() or [None])[0] == title, 15):
+        raise Wrong(f"two quick touches on the card have not opened the page of a new event: in front there is {front()}. On the screen: {words()}")
+    time.sleep(3)
+    log = adb("shell", "logcat", "-d", "-s", "Friend", "ActivityTaskManager")
+    if mark not in log:
+        raise Unseen("what Android has written since the two touches is not in the log any more")
+    opened = re.findall(rf"START u0 \{{act=android\.intent\.action\.INSERT [^\n]*cmp={re.escape(FRIENDLY)}/", log.rpartition(mark)[2])
+    if not opened:
+        raise Unseen(f"the friend is in front, and Android has not written that it was asked to open it: {log[-300:]}")
+    if len(opened) > 1:
+        soon(gap)
+        raise Wrong(f"two quick touches on the card, the second {gap} ms after the first, have opened the page of a new event {len(opened)} times")
+    return f"two touches, the second {gap} ms after the first: the page of a new event opened once"
+
+
+# Where the pictures of the card of a new event are taken: Chiaro, Chiaro over a dark photo, Scuro, and over that photo with letters
+# twice as large.
+# Each kind of new event under Chiaro; over the photo one hour, and under Scuro more days, as in the design; with the large letters the
+# two longest. So the group stays in its twelve minutes, with Android 17 too: with twelve it took 903 s there.
+PLAN_LOOKS = (("light", "light", None, 1.0, ("hour", "day", "days", "weekly")),
+              ("light-on-a-dark-photo", "light", "night.png", 1.0, ("hour",)),
+              ("dark", "dark", None, 1.0, ("days",)),
+              ("letters-200", "light", "night.png", 2.0, ("hour", "days")))
+
+
+def plan_themes():
+    """Pictures, to be looked at: the card of a new event of an hour with the keyboard, and without it the card of each kind, an hour,
+    all day, more days, every Tuesday, under the looks that PLAN_LOOKS says. It opens in the calendar of the emulators. What the cards
+    say to who has the screen read goes beside them."""
+    put_photos()
+    first, larger, said = settings(), "settings put system font_scale {}", {}
+    try:
+        for name, id, behind, letters, kinds in PLAN_LOOKS:
+            if letters > 1:
+                adb("shell", larger.format(letters))
+                time.sleep(3)
+            start_with({**first, "theme": id, "photo": behind})
+            for kind in kinds:
+                typed = plan_written()[kind][0]
+                look_for(typed, PLAN, within=30, read=False)
+                field = find(typed)
+                if kind == "hour":
+                    on_screen(plan_said, 20)
+                    picture(f"plan-themes-{name}-typed")
+                if field:
+                    begin_to_scroll(field)
+                if not on_screen(plan_said, 20):
+                    raise Wrong(f"under {name}, {typed} has no card of a new event. On the screen: {words()}")
+                picture(f"plan-themes-{name}-{kind}")
+                said[kind] = plan_said()[0]
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        home()
+    return "; ".join(said.values())
+
+
+# The real calendar apps that open the page of a new event: that of the emulators (AOSP), and Etar and Fossify Calendar of F-Droid
+# (real_apps.py, where Fossify Calendar is in NAMED, brought for this group alone), each the only one in turn.
+REAL_CALENDARS = (("emulator", CALENDAR[1]), ("etar", "ws.xsoh.etar"), ("fossify", "org.fossify.calendar"))
+# Of the kinds of plan-taps, those that each real calendar opens: not the two hours, which Etar and Fossify Calendar both took right
+# (28 December 2026). With them the group took 747 s with Android 17.
+REAL_KINDS = ("hour", "day", "days", "weekly")
+
+
+def calendars_in():
+    """Of Etar and Fossify Calendar, those that the workflow brought, on the phone with what they ask of Android; the calendar of the
+    emulators allowed the calendar too; a calendar of the phone to write in, as every phone has one."""
+    for name, package in REAL_CALENDARS[1:]:
+        if (REAL / f"{package}.apk").exists():
+            put_app(REAL / f"{package}.apk", name)
+    for permission in ("READ_CALENDAR", "WRITE_CALENDAR"):
+        adb("shell", "pm", "grant", CALENDAR[1], f"android.permission.{permission}")
+    a_calendar()
+    settle(60)
+
+
+def calendar_only(package):
+    """This calendar app is the only one that opens the page of a new event, with the others turned off; and the clock is that of Rome."""
+    for _, other in REAL_CALENDARS:
+        if other != package and adb("shell", "pm", "path", other).strip():
+            adb("shell", "pm", "disable-user", "--user", "0", other)
+    adb("shell", "pm", "enable", package)
+    adb("shell", "cmd", "alarm", "set-timezone", ROME)
+    who = who_opens("-a", "android.intent.action.INSERT", "-t", NEW_EVENT, "-d", EVENTS)
+    if who != package:
+        raise Unseen(f"with the others turned off, the page of a new event is opened by {who}, and not by {package}")
+
+
+def calendar_pages(name, package):
+    """A touch on the card of each new event of REAL_KINDS opens the page of a new event of this calendar app, the only one,
+    with its title: a picture of each, and all that the page says in calendars-<name>.txt. Then one of more days twice: from a touch,
+    with the clock five hours west of UTC, and from the shell as Android writes one all day in its calendar, from the first midnight
+    in UTC of its days to the one after the last. What the app makes of the days is for who looks at them (ricerca-scrivere.md)."""
+    if not adb("shell", "pm", "path", package).strip():
+        raise Unseen(f"{package} is not on the phone: real_apps.py has no row for it, or the workflow did not bring it")
+    pages = []
+
+    def crashes():
+        return [block for block in re.split(r"(?=FATAL EXCEPTION)", adb("shell", "logcat", "-d", "-b", "crash")) if f"Process: {package}," in block]
+
+    known = len(crashes())
+
+    def stopped():
+        """Where the app stopped as it opened its page: Unseen where its APK has not the class of that page, which its manifest
+        names, as the calendar of the emulators has not; Wrong for any other reason. None where it did not stop. Android's window
+        about it goes."""
+        new = crashes()[known:]
+        if not new:
+            return None
+        for label in ("Close app", "Chiudi app"):
+            if find(label):
+                tap(label)
+        missing = re.search(r"ClassNotFoundException: Didn't find class \"([\w.$]+)\"", new[-1])
+        if missing:
+            return Unseen(f"{package} stops as it opens the page of a new event, as Android opens it for the card: its APK has not "
+                          f"{missing[1]}, which its manifest says is that page (logcat -b crash)")
+        why = next((line.split("AndroidRuntime: ", 1)[-1] for line in new[-1].splitlines() if "Exception" in line or "Error" in line), "")
+        return Wrong(f"{package} stopped as it opened the page of a new event: {why or 'see crash-others.txt'}")
+
+    def tapped(typed):
+        """A touch on the card of [typed], until the app is in front: where it stopped before it got there, as the calendar of the
+        emulators may in less than a second, what stopped() says of it."""
+        try:
+            return plan_tapped(typed, package)
+        except Wrong as wrong:
+            raise stopped() or wrong
+
+    def page(called, how):
+        """The page of a new event of the app, in front: its picture, and all that the app says on it, of nothing else."""
+        if not until(lambda: front() == package, 20):
+            raise stopped() or Wrong(f"{package} did not open the page of a new event. In front: {front()}. On the screen: {words()}")
+        time.sleep(3)
+        picture(called)
+        said = sorted({value for node in ui.dump() if node.get("package") == package for value in (node.get("text"), node.get("content-desc")) if value})
+        if front() != package or not said:
+            raise stopped() or Wrong(f"{package} did not stay on the page of a new event. In front: {front()}. On the screen: {words()}")
+        pages.append(f"{called}: {how}\n  " + " | ".join(said))
+        adb("shell", "am", "force-stop", package)
+
+    try:
+        calendar_only(package)
+        for kind in REAL_KINDS:
+            typed, title, *_ = plan_written()[kind]
+            page(f"calendars-{name}-{kind}", tapped(typed))
+            if title not in pages[-1].split("\n", 1)[1]:
+                raise Wrong(f"the page of a new event of {package} has not {title!r}: see calendars-{name}-{kind}.png and calendars-{name}.txt")
+        adb("shell", "cmd", "alarm", "set-timezone", WEST)
+        typed = plan_written()["days"][0]
+        page(f"calendars-{name}-west-days", f"{tapped(typed)}, with the clock of {WEST}")
+        adb("shell", "cmd", "alarm", "set-timezone", ROME)
+        _, title, begin, end, *_ = plan_written()["days"]
+        first, after = begin // 86400000 * 86400000, (end // 86400000 + 1) * 86400000
+        adb("shell", "am", "start", "-a", "android.intent.action.INSERT", "-t", NEW_EVENT, "-d", EVENTS, "--es", "title", "Android",
+            "--ez", "allDay", "true", "--el", "beginTime", str(first), "--el", "endTime", str(after))
+        page(f"calendars-{name}-android-days", f"all day from {first} to {after}, the midnights in UTC that Android writes, with the clock of {ROME}")
+    finally:
+        (OUT / f"calendars-{name}.txt").write_text("\n".join(pages) + "\n")
+        adb("shell", "cmd", "alarm", "set-timezone", ROME)
+        for _, other in REAL_CALENDARS:
+            if adb("shell", "pm", "path", other).strip():
+                adb("shell", "pm", "enable", other)
+    return f"{len(pages)} pages of a new event, each with its title: see calendars-{name}.txt"
 
 
 # The widget of the events, «Agenda» (impegni.md, widget.md). On a new phone nobody has let myGlass read the calendar: its question
@@ -9780,7 +11366,7 @@ def events_none_page():
     """The page that says where to look says under the events that there is no calendar to read, with Perché?, which tells why over
     the page; Non ora leaves the page as it was."""
     home()
-    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    search_door()
     where_to_look()
     try:
         bring(WHY)
@@ -9823,7 +11409,7 @@ def events_none_themes():
                 picture(f"events-none-{name}-{typed}")
             if letters > 1:
                 home()
-                go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+                search_door()
                 where_to_look()
                 bring(WHY)
                 picture(f"events-none-{name}-page")
@@ -9868,7 +11454,7 @@ def events_none_comes():
     picture("events-none-comes-tomorrow")
     calendar_seen(calendar, False)
     home()
-    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    search_door()
     where_to_look()
     try:
         bring(WHY)
@@ -9886,7 +11472,7 @@ def events_none_comes():
     if not wait("Chiudi", within=10):
         again = "opened again, as it had closed"
         home()
-        go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+        search_door()
         where_to_look()
     if not find(IN_EVENTS):
         bring(IN_EVENTS)
@@ -10550,18 +12136,35 @@ def house_refuses():
 
 def house_quiet():
     """Nothing of the house is anywhere: none of its names and rooms, of what plays there, of who lives there and where they
-    are, nor what was typed for them, is in what myGlass has written in the log, or in any of its files."""
+    are, nor what was typed for them, is in what myGlass has written in the log, or in any of its files, but the words among the
+    recent searches (kept_nowhere)."""
     house = (VERANDA, LOFT, LAMP, WARM, BLIND, SLOW_LAMP, PLUG, *OUTSIDE, "giardino", "perimetro", "zenzero")
     secret = {word for name in (*house, KITCHEN, ISLAND, SHELF, SPEAKER, THERMOMETER, TUNE, RADIO, RADIO_TUNE, *LIVING, GYM, *WHERE) for word in name.split()[-1:]}
     said, files = nothing_told(secret), kept_by(APP)
     if f"data/user/0/{APP}/files/search.json" not in files:
         raise Unseen(f"of the files of myGlass only these were read: {sorted(files)[:20]}")
+    return f"{said}; {kept_nowhere(secret, files, 'the house')}"
+
+
+def kept_nowhere(secret, files, what):
+    """None of these words, of [what], is in these files of myGlass, but where it says that some are: no_backup/recent.json has the
+    searches that took somebody somewhere (search/Recall.kt), the words as they were typed and what they reached by its kind. So
+    there are only words that were typed, and nothing of what was found with them. What there is to say of it."""
+    recent = RECENT_FILE.lstrip("/")
     # As the most of the files write them, and as Android's own way of keeping things does.
     ways = [word.lower().encode(way) for word in secret for way in ("utf-8", "utf-16-le")]
-    kept = [name for name, inside in files.items() if any(word in inside.lower() for word in ways)]
+    kept = [name for name, inside in files.items() if name != recent and any(word in inside.lower() for word in ways)]
     if kept:
-        raise Wrong(f"there is something of the house in {kept}")
-    return f"{said}; nor any of its {len(files)} files"
+        raise Wrong(f"there is something of {what} in {kept}")
+    rows = json.loads(files.get(recent) or b"[]")
+    others = [row["words"] for row in rows if row["words"].lower() not in all_typed.lower()]
+    if others:
+        raise Wrong(f"the recent searches have words that nobody typed: {others}")
+    rest = json.dumps([{**row, "words": ""} for row in rows], ensure_ascii=False).lower()
+    found = sorted(word for word in secret if word.lower() in rest)
+    if found:
+        raise Wrong(f"with the recent searches there is {found}, of {what}")
+    return f"nor any of its {len(files)} files" + (f", but {len(rows)} recent searches as they were typed" if rows else "")
 
 
 def kept_by(app):
@@ -10618,9 +12221,13 @@ def certificate_of(file):
     return None
 
 
-def allow_house(app, by):
-    """It is written by hand that the house is on, and which app was allowed to have it, and myGlass is started again."""
-    old, files = running(), {LOOKS: {"groups": {**looks(), "House": True}}, GRANTED: {"house": {"app": app, "by": by}}}
+def allow_house(app, by, notes=None, choice="house"):
+    """It is written by hand that the house is on, and which app was allowed to have it, and myGlass is started again. With [notes],
+    what was allowed for the notes too, which go to the [choice]: a list of the house, as at first, or that app of notes."""
+    kept, allowed = {"groups": {**looks(), "House": True}}, {"house": {"app": app, "by": by}}
+    if notes:
+        kept["notes"], allowed["notes"] = choice, notes
+    old, files = running(), {LOOKS: kept, GRANTED: allowed}
     lines = [f"kill -STOP {old}"]
     for file, what in files.items():
         folder = os.path.dirname(file)
@@ -10738,6 +12345,8 @@ def house_real():
     why = PLANCIA.with_suffix(".txt")
     if not PLANCIA.exists():
         raise Unseen(f"there is no Plancia to try: {why.read_text().strip() if why.exists() else 'the build says nothing of it'}")
+    # Not the card that finds the apps of the family, which a Plancia with a door would bring over the Home: that is family-once.
+    asked_anew(KNOWN)
     put_app(PLANCIA, "Plancia")
     try:
         door = f"{KNOWN}.myglass"
@@ -10767,6 +12376,144 @@ def house_real():
     return f"{why.read_text().strip()}, {'with' if has else 'without'} a door"
 
 
+# The card that finds the apps of the family (search/FamilyCard.kt). In the emulator myCar is the friend built as myCar, with
+# its door, signed as myGlass is (tools/friend, the build type "car"), which is how myGlass believes the real one. For which of
+# them the card was shown is kept where no copy goes; what myCar was told, in its own preferences.
+CAR = Path(os.environ.get("CAR", "car.apk"))
+MYCAR = "io.github.sirionero.mycar"
+ASKED = f"/data/user/0/{APP}/no_backup/asked.json"
+CAR_SAID = f"/data/user/0/{MYCAR}/shared_prefs/door.xml"
+# "Non ora" is NOT_NOW, as for the questions of the Home.
+FOUND_CAR, ADD_FOUND = "Ho trovato myCar", "Aggiungi alla ricerca"
+FOUND_ROW = "Ho trovato myCar. Può rispondere nella ricerca"
+# It comes on a Home that has been still for 1.2 s, once the process has had the time to look (search/FamilyCard.kt): at a frame
+# a second, and with a look at the screen that takes three, this is how long it may take.
+FOUND_WITHIN = 30
+
+
+def a_car():
+    """The friend as myCar is on the phone: myGlass believes it, and its door answers."""
+    put_app(CAR, "the friend as myCar")
+
+
+def asked_anew(*apps):
+    """myGlass in a new life of its process, as if the card had been shown for these apps and for no other: with nothing of the
+    welcome, which keeps it away for the life of the process in which it was."""
+    folder, old = os.path.dirname(ASKED), running()
+    # Its folder is made by myGlass the first time it is asked for; else as its own.
+    made = f"[ -d {folder} ] || {{ mkdir {folder}; chown $(stat -c %U:%G {folder}/..) {folder}; chcon $(stat -c %C {folder}/..) {folder}; }}"
+    restart(lambda: adb("shell", f"kill -STOP {old}; {made}; cat > {ASKED}; chown $(stat -c %U:%G {folder}) {ASKED}; chcon $(stat -c %C {folder}) {ASKED}; kill -9 {old}",
+                        input=json.dumps({"apps": list(apps)})))
+    try:
+        kept = json.loads(adb("shell", f"cat {ASKED} 2>/dev/null") or "{}").get("apps")
+    except ValueError:
+        kept = None
+    if kept != list(apps):
+        raise Unseen(f"what was asked could not be written in {ASKED}")
+
+
+def no_card(within, when):
+    """For so long nothing of the card is on the screen; the Home is left alone meanwhile, as only a look at it touches nothing."""
+    global seen
+    end = time.monotonic() + within
+    while time.monotonic() < end:
+        seen = None
+        if find(FOUND_CAR):
+            picture("family-unwanted")
+            raise Wrong(f"{when}, the card of myCar came. On the screen: {words()}")
+        time.sleep(1)
+
+
+def family_welcome():
+    """In the life of the process in which the welcome was, the card never comes, though myCar is there and the Home is still."""
+    home()
+    no_card(20, "in the life of the process of the welcome")
+    if adb("shell", f"cat {ASKED} 2>/dev/null").strip():
+        raise Wrong(f"nothing was shown, and something was written as asked: {adb('shell', 'cat', ASKED)[:200]}")
+    return "20 s of a still Home, and no card"
+
+
+def family_once():
+    """In a new life of the process the card comes by itself on the still Home, once: Not now takes it away, it is written as
+    asked, and in the next life of the process it does not come again. The page of the search keeps a row for myCar, which
+    opens the card again."""
+    asked_anew()
+    if not on_screen(lambda: find(FOUND_CAR), FOUND_WITHIN):
+        raise Wrong(f"in a new life of the process, with myCar there, the card did not come. On the screen: {words()}")
+    picture("family-card")
+    tap(NOT_NOW)
+    if not on_screen(lambda: not find(FOUND_CAR), 15):
+        raise Wrong(f"Not now did not take the card away. On the screen: {words()}")
+    if not until(lambda: MYCAR in adb("shell", f"cat {ASKED} 2>/dev/null"), 10):
+        raise Wrong(f"after Not now myCar is not written as asked: {adb('shell', f'cat {ASKED} 2>/dev/null')[:200]}")
+    if "ready" in adb("shell", f"cat {CAR_SAID} 2>/dev/null"):
+        raise Wrong("after Not now myCar was told a yes")
+    old = running()
+    restart(lambda: adb("shell", f"kill -9 {old}"))
+    home()
+    no_card(20, "in the next life of the process, after Not now")
+    search_door(fault=Wrong)
+    house_page()
+    bring(FOUND_ROW)
+    if not find(FOUND_ROW):
+        raise Wrong(f"the page of the search has no row for myCar, which can be added. On the screen: {words()}")
+    picture("family-page")
+    tap(FOUND_ROW)
+    if not on_screen(lambda: find(FOUND_CAR) and find(ADD_FOUND), 15):
+        raise Wrong(f"the row of myCar did not open the card again. On the screen: {words()}")
+    back()
+    if not on_screen(lambda: not find(ADD_FOUND), 15):
+        raise Wrong(f"Back did not take the card away from over the page. On the screen: {words()}")
+    home()
+    return "it came once, and Not now kept it away; the row of the page opened it again"
+
+
+def family_search():
+    """Never over the search: with the search open the card does not come, though myCar has just come to the phone; once it is
+    closed, it does, on the still Home."""
+    adb("uninstall", MYCAR)
+    asked_anew()
+    home()
+    search_door(fault=Wrong)
+    a_car()
+    no_card(20, "over the search")
+    if not find(FIELD):
+        raise Unseen(f"the search did not stay open. On the screen: {words()}")
+    # The Home button closes it at once; and only once, as a second press would take away the card that may be there by then.
+    # Under the card the Home is not read, and "Cerca" is not found: home() would press it again.
+    touch("keyevent", "KEYCODE_HOME")
+    if not on_screen(lambda: find(FOUND_CAR), FOUND_WITHIN):
+        raise Wrong(f"with the search closed and the Home still, the card did not come. On the screen: {words()}")
+    back()
+    if not on_screen(lambda: not find(FOUND_CAR), 15):
+        raise Wrong(f"Back did not take the card away. On the screen: {words()}")
+    return "none over the search, and there once it was closed"
+
+
+def family_yes():
+    """The yes turns on what the card is about, as its switch would: myCar is told, and keeps it. Then the card goes, and
+    neither it nor the row of the page comes again."""
+    asked_anew()
+    if not on_screen(lambda: find(FOUND_CAR), FOUND_WITHIN):
+        raise Wrong(f"the card did not come. On the screen: {words()}")
+    tap(ADD_FOUND)
+    if not until(lambda: "ready" in adb("shell", f"cat {CAR_SAID} 2>/dev/null"), 15):
+        raise Wrong(f"after the yes myCar keeps {adb('shell', f'cat {CAR_SAID} 2>/dev/null')[:200] or 'nothing'}")
+    if not on_screen(lambda: not find(FOUND_CAR), 15):
+        raise Wrong(f"after the yes the card stayed. On the screen: {words()}")
+    picture("family-yes-gone")
+    old = running()
+    restart(lambda: adb("shell", f"kill -9 {old}"))
+    home()
+    no_card(15, "after a yes, in the next life of the process")
+    search_door(fault=Wrong)
+    house_page()
+    if find(FOUND_ROW):
+        raise Wrong(f"myCar is added, and the page still offers it. On the screen: {words()}")
+    home()
+    return "myCar was told the yes, and nothing offers it any more"
+
+
 # What house_themes looks at, as sources_themes does; and what it types there besides, where that says something more.
 HOUSE_ON = (("light", "light", None, 1.0, ("veranda", "allarme", "cucina", "ginevra")), ("dark", "dark", None, 1.0, ("cucina", "ginevra")),
             (PAPER, PAPER, None, 1.0, ("cucina",)))
@@ -10793,7 +12540,7 @@ def house_themes(looks=HOUSE_ON):
                 time.sleep(3)
             start_with({**first, "theme": id, "photo": behind})
             home()
-            go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+            search_door()
             field = find(FIELD)
             type_in("luce")
             if not until(writing, 10):
@@ -10818,29 +12565,767 @@ def house_themes(looks=HOUSE_ON):
         raise Wrong(f"typing luce, the button of {LAMP} is not in the upper half of the screen: {hidden}")
 
 
+# The notes of the search (search/Jot.kt, JotBlock.kt, NoteDoor.kt). The friend opened as a house that writes notes has three lists,
+# Note and two called Spesa, which take lines of 30 letters, and is an app of notes too (tools/friend, House.kt): it writes in the
+# log what it is asked for and how that ended, and of a note it is given how long it is and its SHA-256, never what it says. What is
+# typed is short, as the emulator takes a moment for each letter, and has no word that finds an app: with one at the top there is no
+# row (writes), and "chiama" finds the phone (AppKind), "macchina" the camera.
+JOT = "comprare il latte"
+# Each way of failing has its own words, as each row is for its words.
+JOT_FAILS = (
+    ("house-notes-busy", "regalo per Ada", "Riprova tra poco"),
+    ("house-notes-away", "ritirare le scarpe", "L’elenco non risponde"),
+    ("house-notes-gone", "prenotare il dentista", "L’elenco non c’è più"),
+)
+# One that does not allow notes any more: the row says so before any touch, once a hello has told it.
+JOT_OFF = ("house-notes-off", "rinnovare il bollo", "Friend non lo permette ancora")
+# Longer than the 30 letters that the lists of the friend take; what is written late, taken back too late, given to the app of notes;
+# and three words, for which who has never chosen where notes go is offered to.
+JOT_LONG = "lavare bene il tappeto del salotto"
+JOT_SLOW, JOT_LATE, JOT_APP, JOT_THREE = "comprare il pane", "lavare le tende", "comprare le uova", "riparare il rubinetto"
+# So short that with letters at 130% its row has a title of one line, and what is said under it one line too (jot_seen_some).
+JOT_SHORT = "pane e latte"
+# A kind of apps that F-Droid has many of, and the phone none: twenty to download can be over the row.
+JOT_FAR = "giochi da tavolo"
+# All that is typed for notes; and of it, the words that nothing else of myGlass would write in the log.
+JOT_TYPED = (JOT, JOT_SLOW, JOT_SHORT, JOT_APP, JOT_LATE, JOT_LONG, JOT_THREE, JOT_FAR, JOT_OFF[1], *(typed for _, typed, _ in JOT_FAILS))
+JOT_SECRET = {"comprare", "latte", "uova", "regalo", "ritirare", "scarpe", "prenotare", "dentista", "rinnovare", "bollo", "lavare", "tende", "tappeto", "salotto", "riparare", "rubinetto", "tavolo"}
+WRITE_NOTES, NOWHERE, SAME = "Scrivi le note in", "Nessun posto", "Spesa (2)"
+JOT_WRITTEN, MAYBE = f"Scritta in Note. {JOT}", "Forse scritta in Note. Controlla l’elenco in\u00a0Home\u00a0Assistant"
+TOO_LONG, TOO_LATE = "Troppo lungo per Note. Al più 30 lettere", "Scritta in Note. Troppo tardi: toglila in\u00a0Home\u00a0Assistant"
+JOT_CHANGED = "Scritta in Note. Cambiata nell’elenco: non tolta"
+JOT_OFFER, JOT_COPIED = "Fanne una nota", "Nella copia le note andavano in un elenco di casa: ripeti la scelta qui."
+# What the page says under the chips: of a list, of the app, of nowhere.
+SAYS_LIST = "Quando tocchi “Scrivi … in Note”, quello che hai scritto va nell’elenco Note di Home Assistant, con Friend. Annulla lo toglie dall’elenco."
+SAYS_APP = "Quando tocchi “Scrivi … in Friend”, Friend riceve quello che hai scritto, e può mandarlo in rete ai suoi servizi."
+SAYS_NOWHERE = "Nessuna riga in più quando cerchi."
+# And of a house that does not allow notes, with the chip that opens it, where no list is chosen.
+SAYS_SHUT = "Per gli elenchi di casa, in Friend accendi “myGlass può scrivere nei tuoi elenchi”: “Un elenco di casa” ti porta lì."
+JOT_SHUT_CHIP = "Un elenco di casa"
+# Where the list Note is chosen, one sentence of it instead: where writing in it is allowed, or that the house is to be updated.
+SAYS_SHUT_CHOSEN = "In Friend accendi “myGlass può scrivere nei tuoi elenchi” per scrivere in Note."
+SAYS_UPDATE_CHOSEN = "Aggiorna Friend per scrivere in Note."
+# The list Note, as what was allowed for it has it.
+NOTE_LIST = {"list": "todo.note", "title": "Note", "name": "Note", "longest": 30}
+
+
+def jot_row(text=JOT, line="Elenco di casa, con Friend", to="Note"):
+    """The row that writes these words in that place, as who has the screen read hears it: where they go, and what is under it."""
+    return f"Scrivi “{text}” in\u00a0{to}. {line}"
+
+
+def undo_of(text):
+    """Annulla on the row that has written these words, as who has the screen read hears it."""
+    return f"Annulla: togli “{text}” da Note"
+
+
+def notes_asked():
+    """How many lines the friend was asked to write, and to take back, since the emulator is there."""
+    asked = asked_house()
+    return asked.count("note"), asked.count("unnote")
+
+
+def friend_wrote():
+    """How the friend says that its writing and taking back ended, in order."""
+    return re.findall(r"The house has (?:written|taken back): (\w+)", adb("shell", "logcat", "-d", "-s", "Friend"))
+
+
+def notes_is(like):
+    """The friend is opened to be a house that writes notes, as [like] says, and an app of notes. It is in front then: what was seen
+    on the screen before is not there any more, though nothing was touched."""
+    global seen
+    house_is(like)
+    seen = None
+    if not until(lambda: f"{FRIENDLY}.Notes" in adb("shell", "dumpsys", "package", FRIENDLY).partition("enabledComponents:")[2], 30):
+        raise Unseen(f"the friend was opened as {like}, and Android does not have it as an app of notes")
+
+
+def notes_chosen():
+    """Where notes go, as search.json has it, which a copy carries: None until somebody chooses, empty for nowhere."""
+    return chosen().get("notes")
+
+
+def notes_granted():
+    """And what was allowed for that with a finger here, in the file that goes in no copy."""
+    try:
+        return json.loads(adb("shell", "cat", GRANTED)).get("notes")
+    except ValueError:
+        return None
+
+
+def friend_key():
+    """The SHA-256 of the certificate of the friend, as what is allowed has it."""
+    signed = re.search(r"[0-9a-f]{64}", key_of(FRIENDLY) or "")
+    if not signed:
+        raise Unseen(f"Android does not say which key the friend was signed with: {key_of(FRIENDLY)}")
+    return signed[0]
+
+
+def to_note_list():
+    """Notes go to the list Note of the house of the friend, as written by hand, and myGlass is started again."""
+    by = friend_key()
+    allow_house(FRIENDLY, by, notes={"by": {"app": FRIENDLY, "by": by}, **NOTE_LIST})
+
+
+def a_jot_house():
+    """The friend is there with a house that writes notes, which is on: the short way. Where notes go nobody has chosen yet."""
+    put_app(FRIEND, "the friend")
+    notes_is("house-notes")
+    allow_house(FRIENDLY, friend_key())
+
+
+def a_jot():
+    """The same, and notes go to its list Note, chosen by the short way: how a person chooses it is for jot-choose."""
+    put_app(FRIEND, "the friend")
+    notes_is("house-notes")
+    to_note_list()
+
+
+def jot_page():
+    """The page of the search, with its block of notes in sight, from its title to what it says under the chips. Where the search is
+    not there, as after the friend or an app of notes was opened, from its button on the Home."""
+    if not find(OPTIONS) and not find(CLEAR):
+        home()
+        search_door()
+    house_page()
+    bring(WRITE_NOTES)
+    touch("swipe", 540, 1900, 540, 1100, 1500)
+    time.sleep(1)
+
+
+def jot_chip(name, wanted, fault=Wrong):
+    """That chip of the block of notes, touched until what is saved says that it is chosen, as [wanted] says."""
+    for _ in range(2):
+        tap(name)
+        if until(lambda: wanted(notes_chosen(), notes_granted() or {}), 8):
+            return
+    raise fault(f"{name} was chosen for the notes, and what is saved is {notes_chosen()}, what is allowed {notes_granted()}")
+
+
+def jot_opened(row, package, *then):
+    """A touch on this row, until that app is in front, with [then] on the screen."""
+    for _ in range(2):
+        on(row)()
+        if until(lambda: front() == package, 20) and wait(*then, within=10):
+            return
+    raise Wrong(f"{row} was touched, and in front there is {front()}. On the screen: {words()}")
+
+
+def jot_first():
+    """The page of the search as somebody finds it the first time, where the house does not allow its lists yet, as Plancia does not
+    until it is told so: nowhere is lit, "A list at home" opens the house, and one sentence says where the lists are allowed. The
+    friend is there as an app of notes too, as an app of notes may be on the phone. Nothing is chosen, and no line is asked."""
+    notes_is("house-notes-off")
+    allow_house(FRIENDLY, friend_key())
+    look_for("veranda", IN_HOUSE, LAMP)
+    jot_page()
+    if not wait(NOWHERE, JOT_SHUT_CHIP, "Friend", SAYS_SHUT, within=20):
+        raise Wrong(f"the house does not allow its lists, and the page does not say where to allow them. The friend was asked for {asked_house()[-4:]}. On the screen: {words()}")
+    if read_aloud(NOWHERE) != "on" or notes_chosen() is not None:
+        raise Wrong(f"at the start notes go nowhere, and the page is to say so: {read_aloud(NOWHERE)}, {notes_chosen()}")
+    more = [one for one in ("Note", "Spesa", SAYS_NOWHERE, SAYS_LIST, SAYS_APP, SAYS_SHUT_CHOSEN) if find(one)]
+    if more or any(name.startswith("Quando tocchi") for names, _ in screen() for name in names):
+        raise Wrong(f"the house does not allow its lists, and the page has them, or says more than where to allow them: {more}. On the screen: {words()}")
+    picture("jot-first-page")
+    jot_opened(JOT_SHUT_CHIP, FRIENDLY, "Friend")
+    back()
+    if notes_asked() != (0, 0) or notes_chosen() is not None:
+        raise Wrong(f"nobody chose where notes go, and the house was asked for a line, or something is chosen: {asked_house()[-4:]}, {notes_chosen()}")
+    # As at the start of the group, for jot-choose: with myGlass begun anew, and not where Android would give it back after its
+    # process ended, with the page scrolled down to the notes, from where "Cosa trova" is not in sight.
+    notes_is("house-notes")
+    restart()
+    return "nowhere lit, with the chip that opens the friend and one sentence"
+
+
+def jot_choose():
+    """On the page of the search there is where notes go: nowhere, as at the start, each list of the house, the two called the same
+    told apart, and the friend as an app of notes. The house is asked for its lists, and for no line. A list chosen with a finger is
+    allowed with its name where no copy goes; the choice, which a copy carries, says only that it is a list of the house."""
+    look_for("veranda", IN_HOUSE, LAMP)
+    lists = asked_house().count("lists")
+    jot_page()
+    if not wait(NOWHERE, "Note", "Spesa", SAME, "Friend", SAYS_NOWHERE, within=20):
+        raise Wrong(f"the page does not have where notes go. The friend was asked for {asked_house()[-4:]}. On the screen: {words()}")
+    if asked_house().count("lists") == lists or notes_asked() != (0, 0):
+        raise Wrong(f"the page was to ask the house for its lists, and for nothing else of notes: {asked_house()[-6:]}")
+    if read_aloud(NOWHERE) != "on" or notes_chosen() is not None:
+        raise Wrong(f"at the start notes go nowhere, and the page is to say so: {read_aloud(NOWHERE)}, {notes_chosen()}")
+    picture("jot-choose-first")
+    jot_chip("Note", lambda chosen, granted: chosen == "house" and granted.get("list") == "todo.note")
+    granted = notes_granted()
+    if granted.get("name") != "Note" or granted.get("longest") != 30 or (granted.get("by") or {}).get("app") != FRIENDLY:
+        raise Wrong(f"what is allowed is not the list as the friend has it: {granted}")
+    copied = adb("shell", "cat", LOOKS)
+    if "todo." in copied or '"Note"' in copied:
+        raise Wrong(f"which list it is, or its name, is in search.json, which goes in a copy: {copied[:300]}")
+    if not wait(SAYS_LIST, within=10) or read_aloud("Note") != "on" or read_aloud(NOWHERE) == "on":
+        raise Wrong(f"the page does not say where notes go now. On the screen: {words()}")
+    picture("jot-choose-list")
+    return f"lists asked {asked_house().count('lists')} times; allowed: {granted}"
+
+
+def jot_write():
+    """Two words or more have the row that says where they go, and nothing goes before a touch on it: not with Go on the keyboard. A
+    touch writes the line once, and the row says so with the words, and Annulla, which takes it back; two quick touches write once
+    too. A line whose answer does not come in time is maybe written, also when the answer comes after, and a touch on it does
+    nothing. The words stay in the field all the time."""
+    before = notes_asked()
+    look_for(JOT, read=False)
+    time.sleep(3)
+    touch("keyevent", "KEYCODE_ENTER")
+    time.sleep(4)
+    if notes_asked() != before:
+        raise Wrong(f"Go on the keyboard has written a line: {asked_house()[-4:]}")
+    look_for(JOT, jot_row())
+    time.sleep(1)
+    go(on(jot_row()), JOT_WRITTEN, undo_of(JOT), fault=Wrong, within=20)
+    if notes_asked() != (before[0] + 1, before[1]):
+        raise Wrong(f"one touch on the row was to write one line, and the friend was asked for {asked_house()[-4:]}")
+    if not find(JOT):
+        raise Wrong(f"the line was written, and the words are not in the field any more. On the screen: {words()}")
+    picture("jot-written")
+    # Annulla counts a touch only half a second after it came.
+    time.sleep(1)
+    taken = jot_row(line="Tolta dall’elenco")
+    go(on(undo_of(JOT)), taken, fault=Wrong, within=20)
+    if notes_asked() != (before[0] + 1, before[1] + 1) or friend_wrote()[-2:] != ["done", "done"]:
+        raise Wrong(f"Annulla was to take the line back once: {asked_house()[-4:]}, {friend_wrote()[-2:]}")
+    time.sleep(1)
+    two_touches(centre(find(taken)))
+    if not wait(JOT_WRITTEN, within=20):
+        raise Wrong(f"two quick touches on the row have not written the line. On the screen: {words()}")
+    time.sleep(3)
+    if notes_asked()[0] != before[0] + 2:
+        raise Wrong(f"two quick touches on the row have written {notes_asked()[0] - before[0] - 1} lines")
+    # One whose answer comes after myGlass has stopped waiting: maybe written, and so it stays.
+    notes_is("house-notes-slow")
+    ended = len(friend_wrote())
+    look_for(JOT_SLOW, jot_row(JOT_SLOW))
+    time.sleep(1)
+    go(on(jot_row(JOT_SLOW)), jot_row(JOT_SLOW, "Scrivo…"), fault=Wrong, within=10)
+    if not wait(MAYBE, within=25):
+        raise Wrong(f"the answer did not come in time, and the row does not say that the line is maybe written. On the screen: {words()}")
+    if not until(lambda: len(friend_wrote()) > ended, 15):
+        raise Unseen(f"the friend was to write the line late, and says {friend_wrote()[ended:]}")
+    time.sleep(2)
+    if not wait(MAYBE, within=5) or find(f"Scritta in Note. {JOT_SLOW}"):
+        raise Wrong(f"an answer that came late has changed what the row says. On the screen: {words()}")
+    tries = notes_asked()[0]
+    tap(MAYBE)
+    time.sleep(4)
+    if notes_asked()[0] != tries or not find(MAYBE) or not find(JOT_SLOW):
+        raise Wrong(f"a touch on a line that is maybe written did something: {asked_house()[-3:]}. On the screen: {words()}")
+    picture("jot-maybe")
+    notes_is("house-notes")
+    return f"the friend was asked {notes_asked()[0] - before[0]} times to write, {notes_asked()[1] - before[1]} to take back, and said {friend_wrote()}"
+
+
+def jot_scrolled():
+    """What the row has come to stays when it goes out of sight and comes back: written, it says so with Annulla also after a finger
+    has taken it far up, out of what the list draws, down the twenty apps to download under it, shown with Mostra altri, and has
+    brought it back. Nothing is written again. The words are three: the row is over the apps to download (withJot in Listen.kt)."""
+    look_for(JOT_FAR, jot_row(JOT_FAR))
+
+    def under():
+        """Mostra altri of the apps to download, the first one under their title, when that is under the row: the web may have its own."""
+        row, downloads = find(jot_row(JOT_FAR)), find("Da scaricare")
+        found = [box for names, box in screen() if len(box) == 4 and "Mostra altri" in names and row and downloads and row[3] <= downloads[1] and downloads[3] <= box[1]]
+        return min(found, key=lambda box: box[1], default=None)
+    if not on_screen(under, 15):
+        raise Unseen(f"the apps to download did not come under the row of the note, with Mostra altri. On the screen: {words()}")
+    more = under()
+    before = notes_asked()
+    written = f"Scritta in Note. {JOT_FAR}"
+    time.sleep(1)
+    go(on(jot_row(JOT_FAR)), written, undo_of(JOT_FAR), fault=Wrong, within=20)
+    if notes_asked() != (before[0] + 1, before[1]):
+        raise Wrong(f"one touch on the row was to write one line, and the friend was asked for {asked_house()[-4:]}")
+    touch("swipe", *centre(more) * 2, 60)
+    time.sleep(3)
+
+    def pull(start, by, takes):
+        """A finger that takes the list up, or down with [by] under zero. On a busy emulator, which draws a frame a second, one that
+        moves is for the app one held down until the next frame, and opens the menu of the app under it (28 December 2026): Back
+        sends that away."""
+        touch("swipe", 540, start, 540, start - by, takes)
+        time.sleep(1)
+        if find("Apri nel browser"):
+            back()
+            time.sleep(1)
+    # Down the twenty apps, slowly, until the row is out of sight, and further on: out of what the list draws.
+    there, out = lambda: find(written) or find(undo_of(JOT_FAR)) or find(jot_row(JOT_FAR)), False
+    for _ in range(12):
+        pull(1900, 1200, 1500)
+        if not there() and still_missing(there, "with a finger down the twenty apps to download"):
+            out = True
+            break
+    if not out:
+        raise Unseen(f"a finger went down the twenty apps to download, shown with Mostra altri, and the row of the note is still in sight. On the screen: {words()}")
+    for _ in range(3):
+        pull(1900, 1200, 1500)
+    # Up to it again, whichever it says when it comes, and then a little further, for all of it: by short ways, as a finger that goes
+    # on down once the list is at its top takes the search away.
+    for _ in range(30):
+        if find(written) or find(jot_row(JOT_FAR)):
+            break
+        pull(900, -300, 700)
+    pull(900, -100, 250)
+    time.sleep(1)
+    if not wait(written, undo_of(JOT_FAR), within=10) or find(jot_row(JOT_FAR)):
+        raise Wrong(f"the row went out of sight and came back, and does not say that its line is written, with Annulla. On the screen: {words()}")
+    picture("jot-scrolled-back")
+    if notes_asked() != (before[0] + 1, before[1]):
+        raise Wrong(f"the row came back in sight, and the friend was asked for {asked_house()[-4:]}")
+    return "written, taken out of sight down the twenty apps to download under it, and back with Annulla"
+
+
+def jot_fails():
+    """Where the house is busy, does not answer or has lost the list, the row says so, the words stay, and a touch does what it says:
+    once more, or the page, where a list that is gone is chosen no more. One that does not allow notes any more is said before any
+    touch, which opens the friend and writes nothing; the page keeps the list lit, and says in one sentence where writing in it is
+    allowed. A line longer than the list takes is said before any touch, and goes nowhere; one taken back too late is said so. A
+    house from before notes has no row, and the page keeps the list lit, and says to update the house for it."""
+    said = []
+    for like, typed, why in JOT_FAILS:
+        notes_is(like)
+        look_for(typed, jot_row(typed))
+        tries = notes_asked()[0]
+        time.sleep(1)
+        go(on(jot_row(typed)), jot_row(typed, why), fault=Wrong, within=25)
+        if notes_asked()[0] != tries + 1 or not find(typed):
+            raise Wrong(f"as {like} one touch was to ask once, and the friend was asked for {asked_house()[-4:]}. On the screen: {words()}")
+        picture(f"jot-fails-{like[12:]}")
+        said.append(f"{like[12:]}: {why}")
+    # The list is gone: the row opens the page, where it is chosen no more, and there is no row after that.
+    typed, why = JOT_FAILS[-1][1:]
+    time.sleep(1)
+    go(on(jot_row(typed, why)), WRITE_NOTES, fault=Wrong, within=20)
+    if not until(lambda: notes_chosen() == "" and notes_granted() is None, 20):
+        raise Wrong(f"the list is gone, and it is still chosen: {notes_chosen()}, {notes_granted()}")
+    if find("Note") or not wait(NOWHERE, SAME, SAYS_NOWHERE, within=10) or read_aloud(NOWHERE) != "on":
+        raise Wrong(f"the list is gone, and the page has it, or does not say that notes go nowhere. On the screen: {words()}")
+    picture("jot-fails-gone-page")
+    page_shut(typed, TRY_PEOPLE)
+    if find(jot_row(typed, why)) or find(jot_row(typed)):
+        raise Wrong(f"notes go nowhere, and there is still their row. On the screen: {words()}")
+    # Not allowed any more: said before the touch, once a hello has told it, and the touch opens the friend.
+    notes_is(JOT_OFF[0])
+    to_note_list()
+    typed, why = JOT_OFF[1:]
+    tries = notes_asked()[0]
+    look_for(typed, jot_row(typed, why))
+    picture("jot-fails-off")
+    time.sleep(1)
+    jot_opened(jot_row(typed, why), FRIENDLY, "Friend")
+    if notes_asked()[0] != tries:
+        raise Wrong(f"the row was to open the friend, and it was asked for {asked_house()[-3:]}")
+    back()
+    if not wait(typed, within=20):
+        raise Wrong(f"back from the friend, the words are not in the field any more. On the screen: {words()}")
+    said.append(f"off: {why}")
+    # There the list that is chosen stays lit, and one sentence says where writing in it is allowed: the chip that opens the friend
+    # is for who has chosen none (jot-first).
+    jot_page()
+    if not wait("Note", SAYS_SHUT_CHOSEN, within=20) or read_aloud("Note") != "on" or read_aloud(NOWHERE) == "on":
+        raise Wrong(f"the friend does not allow notes, and the page does not keep Note chosen, or does not say where to allow it. On the screen: {words()}")
+    more = [one for one in (JOT_SHUT_CHIP, SAYS_SHUT, SAYS_LIST, "Spesa") if find(one)]
+    if more:
+        raise Wrong(f"the friend does not allow notes, and the page has more than the list that is chosen and one sentence: {more}")
+    picture("jot-fails-off-page")
+    # Too long, before any touch; and one taken back too late.
+    notes_is("house-notes-late")
+    to_note_list()
+    tries = notes_asked()[0]
+    look_for(JOT_LONG, TOO_LONG)
+    tap(TOO_LONG)
+    time.sleep(4)
+    if notes_asked()[0] != tries:
+        raise Wrong(f"a line longer than the list takes was sent: {asked_house()[-3:]}")
+    picture("jot-fails-long")
+    look_for(JOT_LATE, jot_row(JOT_LATE))
+    time.sleep(1)
+    go(on(jot_row(JOT_LATE)), f"Scritta in Note. {JOT_LATE}", undo_of(JOT_LATE), fault=Wrong, within=20)
+    time.sleep(1)
+    go(on(undo_of(JOT_LATE)), TOO_LATE, fault=Wrong, within=20)
+    if find(undo_of(JOT_LATE)) or friend_wrote()[-1:] != ["late"]:
+        raise Wrong(f"it is too late to take the line back, and Annulla is still there, or the friend says {friend_wrote()[-2:]}. On the screen: {words()}")
+    picture("jot-fails-late")
+    # A Plancia from before notes: no row, and the page says to update it; it is not asked for lists.
+    house_is("house-open")
+    restart()
+    look_for(JOT_LATE, TRY_PEOPLE)
+    if find(jot_row(JOT_LATE)):
+        raise Wrong(f"the house writes no notes, and there is a row for them. On the screen: {words()}")
+    lists = asked_house().count("lists")
+    jot_page()
+    if not wait("Note", SAYS_UPDATE_CHOSEN, within=20) or read_aloud("Note") != "on" or find(SAYS_LIST):
+        raise Wrong(f"the house is from before notes, and the page does not keep Note chosen and say to update it for that. On the screen: {words()}")
+    time.sleep(3)
+    if asked_house().count("lists") != lists:
+        raise Wrong(f"the house is from before notes, and it was asked for its lists: {asked_house()[-4:]}")
+    picture("jot-fails-before")
+    return "; ".join(said)
+
+
+def jot_app():
+    """With the friend chosen as the app of notes, the row says that it opens with the words, and a touch opens it with them, by its
+    activity, and closes the search: nothing is asked of the house. Two quick touches open it once, with one note. With nowhere
+    chosen there is no row, and no offer."""
+    look_for("veranda", IN_HOUSE, LAMP)
+    jot_page()
+    jot_chip("Friend", lambda chosen, granted: chosen == FRIENDLY and (granted.get("by") or {}).get("app") == FRIENDLY and granted.get("list") is None)
+    if not wait(SAYS_APP, within=10) or read_aloud("Friend") != "on":
+        raise Wrong(f"the page does not say what the app of notes receives. On the screen: {words()}")
+    picture("jot-app-page")
+    before = notes_asked()
+    row = jot_row(JOT_APP, "Si apre Friend col testo", "Friend")
+    page_shut(JOT_APP, row)
+    picture("jot-app-row")
+    time.sleep(1)
+    # Two quick touches, as a finger in a hurry, before the friend is in front: Android is asked to open it once, and it is given
+    # one note. What Android and the friend write from here on.
+    mark = "The check touches the row toward the app of notes twice"
+    adb("shell", "log", "-t", "Friend", shlex.quote(mark))
+    two_touches(centre(find(row)))
+    if not until(lambda: front() == FRIENDLY, 30) or not wait(f"A note of {len(JOT_APP)} letters", within=10):
+        raise Wrong(f"two quick touches on the row have not opened the friend with the words: in front there is {front()}. On the screen: {words()}")
+    time.sleep(3)
+    log = adb("shell", "logcat", "-d", "-s", "Friend", "ActivityTaskManager")
+    if mark not in log:
+        raise Unseen("what Android and the friend have written since the two touches is not in the log any more")
+    after = log.rpartition(mark)[2]
+    given = re.findall(r"The friend is given a note of (\d+) letters: (\w+)", after)
+    opened = re.findall(rf"START u0 \{{act=android\.intent\.action\.CREATE_NOTE [^\n]*cmp={re.escape(FRIENDLY)}/", after)
+    if len(given) > 1 or len(opened) > 1:
+        raise Wrong(f"two quick touches on the row have opened the friend {len(opened)} times, and given it {len(given)} notes")
+    if not opened:
+        raise Unseen(f"the friend is in front, and Android has not written that it was asked to open it: {after[-300:]}")
+    if given != [(str(len(JOT_APP)), hashlib.sha256(JOT_APP.encode()).hexdigest())]:
+        raise Wrong(f"the friend was not given the words that were typed: {given}")
+    if notes_asked() != before:
+        raise Wrong(f"toward the app of notes the house was asked for {asked_house()[-3:]}")
+    home()
+    search_door()
+    if find(JOT_APP):
+        raise Wrong("the search was to close when the app of notes opened, and its words are still there")
+    jot_page()
+    jot_chip(NOWHERE, lambda chosen, granted: chosen == "" and not granted)
+    page_shut(JOT_APP, TRY_PEOPLE)
+    if find(row) or find(jot_row(JOT_APP)) or find(JOT_OFFER):
+        raise Wrong(f"notes go nowhere, and there is a row for them, or an offer. On the screen: {words()}")
+    return f"two touches, opened once; the friend was given {given[-1][0]} letters, with the SHA-256 of what was typed"
+
+
+def jot_copy():
+    """A copy made while notes go to a list of the house has that they go to one, and nothing of which one, nor of its name, nor of
+    what was typed. Put back where nothing was allowed for it, the page says that in the copy notes went to a list at home, and there
+    is no row until a finger chooses it."""
+    to_note_list()
+    adb("shell", "rm -f /sdcard/Download/myGlass-*.zip")
+    look()
+    unfold(COPY, "Esporta")
+    go(lambda: find("Save") or tap("Esporta"), "Save", within=25)
+    copies = lambda: adb("shell", "ls /sdcard/Download/myGlass-*.zip").split()
+    for _ in range(2):
+        if find("Save"):
+            tap("Save")
+        if until(lambda: front() == APP, 20):
+            break
+    if not wait("Il file è salvato.", within=20) or len(copies()) != 1:
+        raise Unseen(f"the copy was not made: {copies()}. On the screen: {words()}")
+    file = copies()[0]
+    copy = subprocess.run(["adb", "exec-out", "cat", file], capture_output=True, timeout=60).stdout
+    with zipfile.ZipFile(io.BytesIO(copy)) as inside:
+        has = {name: inside.read(name) for name in inside.namelist()}
+    if json.loads(has.get("search.json", b"{}")).get("notes") != "house":
+        raise Wrong(f"notes go to a list of the house, and the copy does not have that: {has.get('search.json')}")
+    told = [name for name, content in has.items() if re.search(rb'todo\.|Spesa|"Note"|' + FRIENDLY.encode(), content)]
+    if told:
+        raise Wrong(f"the copy says which list notes go to, or its name, or its app: {told}")
+    typed = [text for text in JOT_TYPED if any(text.lower().encode(way) in content.lower() for content in has.values() for way in ("utf-8", "utf-16-le"))]
+    if typed:
+        raise Wrong(f"the copy has what was typed: {typed}")
+    # As on another phone, where nothing was allowed for notes.
+    look_for("veranda", IN_HOUSE, LAMP)
+    jot_page()
+    jot_chip(NOWHERE, lambda chosen, granted: chosen == "" and not granted)
+    page_shut("veranda", IN_HOUSE)
+    before = notes_asked()
+    look()
+    unfold(COPY, "Importa")
+    name = file.rpartition("/")[2]
+    pick_file("Importa", name)
+    go(lambda: find(name) and tap(name), "Annulla", "Sostituisci", within=25)
+    for _ in range(2):
+        on("Sostituisci")()
+        if until(lambda: notes_chosen() == "house", 15):
+            break
+    else:
+        raise Unseen(f"the copy was not put back: {chosen()}. On the screen: {words()}")
+    if notes_granted():
+        raise Wrong(f"only a copy has where notes go, and it is allowed: {notes_granted()}")
+    look_for(JOT, TRY_PEOPLE)
+    if find(jot_row()):
+        raise Wrong(f"only a copy has where notes go, and there is their row. On the screen: {words()}")
+    jot_page()
+    if not wait(JOT_COPIED, within=20) or read_aloud("Note") == "on":
+        raise Wrong(f"only a copy has where notes go, and the page does not say so, or has it chosen. On the screen: {words()}")
+    picture("jot-copy-page")
+    jot_chip("Note", lambda chosen, granted: chosen == "house" and granted.get("list") == "todo.note")
+    page_shut(JOT, jot_row())
+    if notes_asked() != before:
+        raise Wrong(f"nothing was written, and the friend was asked for {asked_house()[len(before):]}")
+    return f"the copy has {has.get('search.json', b'')[:200]!r}"
+
+
+def jot_quiet():
+    """Nothing that was typed for a note is in what myGlass wrote in the log, nor in its files."""
+    said, files = nothing_told(JOT_SECRET), kept_by(APP)
+    ways = [phrase.lower().encode(way) for phrase in JOT_TYPED for way in ("utf-8", "utf-16-le")]
+    kept = [name for name, inside in files.items() if any(phrase in inside.lower() for phrase in ways)]
+    if kept:
+        raise Wrong(f"something that was typed for a note is in {kept}")
+    return f"{said}; nor in any of its {len(files)} files"
+
+
+# The pictures of the notes, as house-themes: the main ones with the light theme, the dark one, and letters twice as large; and all
+# that the row may say over a dark photo with the light theme. With letters at 130%, where under a short note one line is left, only
+# maybe written, which says where to look (JOT_SOME).
+JOT_SOME = 1.3
+JOT_ON = (("light", "light", None, 1.0), ("dark", "dark", None, 1.0), ("letters-200", "light", None, 2.0), ("letters-130", "light", None, JOT_SOME))
+JOT_OVER = (("light-on-a-dark-photo", "light", "night.png", 1.0),)
+
+
+def jot_themes(looks=JOT_ON):
+    """Pictures, to be looked at: the row of a note before the touch, written with Annulla, maybe written, and the page where notes go.
+    With letters twice as large also what is said of why on more than one line (jot_seen_large). With JOT_OVER, all that the row may
+    say, toward an app of notes too, and the offer to who has never chosen."""
+    adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
+    put_photos()
+    first, larger = settings(), "settings put system font_scale {}"
+    try:
+        for name, id, behind, letters in looks:
+            if letters > 1:
+                adb("shell", larger.format(letters))
+                time.sleep(3)
+            start_with({**first, "theme": id, "photo": behind})
+            notes_is("house-notes")
+            # myGlass begins again with each look: what may have gone before is forgotten, and the words can be the same.
+            typed, slow = JOT, JOT_SLOW
+            if letters == JOT_SOME:
+                jot_seen_some(name)
+                continue
+            look_for(typed, jot_row(typed))
+            picture(f"jot-themes-{name}-write")
+            time.sleep(1)
+            go(on(jot_row(typed)), undo_of(typed), fault=Wrong, within=20)
+            picture(f"jot-themes-{name}-written")
+            if looks == JOT_OVER:
+                jot_seen_all(name, typed)
+            elif letters > 1:
+                jot_seen_large(name, typed)
+            notes_is("house-notes-slow")
+            look_for(slow, jot_row(slow))
+            time.sleep(1)
+            go(on(jot_row(slow)), jot_row(slow, "Scrivo…"), fault=Wrong, within=10)
+            if looks == JOT_OVER:
+                picture(f"jot-themes-{name}-writing")
+            if not wait(MAYBE, within=25):
+                raise Wrong(f"the answer did not come in time, and the row does not say maybe. On the screen: {words()}")
+            picture(f"jot-themes-{name}-maybe")
+            notes_is("house-notes")
+            jot_page()
+            picture(f"jot-themes-{name}-page")
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        home()
+
+
+def jot_seen_some(name):
+    """With letters at 130%, in a picture, the row of a short note maybe written: under its title one line is left, where «Controlla
+    l’elenco in Home Assistant» is not whole, and the short words are. Who has the screen read hears the long ones."""
+    notes_is("house-notes-slow")
+    look_for(JOT_SHORT, jot_row(JOT_SHORT))
+    time.sleep(1)
+    go(on(jot_row(JOT_SHORT)), jot_row(JOT_SHORT, "Scrivo…"), fault=Wrong, within=10)
+    if not wait(MAYBE, within=25):
+        raise Wrong(f"the answer did not come in time, and the row does not say maybe. On the screen: {words()}")
+    picture(f"jot-themes-{name}-maybe")
+    notes_is("house-notes")
+
+
+def jot_seen_large(name, typed):
+    """With the largest letters, in pictures, what is said under the title of the row on more lines than one: of an Annulla that took
+    nothing out, as the line has changed in the list; of a house that does not allow notes any more; and of one too late, last, as
+    with it myGlass begins again where the house allows them."""
+    # The friend begins again, and has forgotten what it wrote: for it the line has changed.
+    adb("shell", "am", "force-stop", FRIENDLY)
+    time.sleep(1)
+    go(on(undo_of(typed)), JOT_CHANGED, fault=Wrong, within=20)
+    if find(undo_of(typed)):
+        raise Wrong(f"the line has changed in the list, and Annulla is still there. On the screen: {words()}")
+    picture(f"jot-themes-{name}-changed")
+    notes_is(JOT_OFF[0])
+    to_note_list()
+    look_for(JOT_OFF[1], jot_row(*JOT_OFF[1:]))
+    picture(f"jot-themes-{name}-off")
+    notes_is("house-notes-late")
+    to_note_list()
+    look_for(JOT_LATE, jot_row(JOT_LATE))
+    time.sleep(1)
+    go(on(jot_row(JOT_LATE)), undo_of(JOT_LATE), fault=Wrong, within=20)
+    time.sleep(1)
+    go(on(undo_of(JOT_LATE)), TOO_LATE, fault=Wrong, within=20)
+    picture(f"jot-themes-{name}-too-late")
+
+
+def jot_seen_all(name, typed):
+    """The rest of what the row may say, in pictures: taken out, each way of failing, too long, too late, toward an app of notes;
+    and the offer to who has never chosen."""
+    time.sleep(1)
+    go(on(undo_of(typed)), jot_row(typed, "Tolta dall’elenco"), fault=Wrong, within=20)
+    picture(f"jot-themes-{name}-taken-out")
+    for like, words_, why in JOT_FAILS:
+        notes_is(like)
+        look_for(words_, jot_row(words_))
+        time.sleep(1)
+        go(on(jot_row(words_)), jot_row(words_, why), fault=Wrong, within=25)
+        picture(f"jot-themes-{name}-{like[12:]}")
+    # After the list that was gone, it is there again, chosen by the short way.
+    notes_is("house-notes-late")
+    to_note_list()
+    look_for(JOT_LONG, TOO_LONG)
+    picture(f"jot-themes-{name}-long")
+    look_for(JOT_LATE, jot_row(JOT_LATE))
+    time.sleep(1)
+    go(on(jot_row(JOT_LATE)), undo_of(JOT_LATE), fault=Wrong, within=20)
+    time.sleep(1)
+    go(on(undo_of(JOT_LATE)), TOO_LATE, fault=Wrong, within=20)
+    picture(f"jot-themes-{name}-too-late")
+    notes_is(JOT_OFF[0])
+    to_note_list()
+    look_for(JOT_OFF[1], jot_row(*JOT_OFF[1:]))
+    picture(f"jot-themes-{name}-off")
+    notes_is("house-notes")
+    by = friend_key()
+    allow_house(FRIENDLY, by, notes={"by": {"app": FRIENDLY, "by": by}}, choice=FRIENDLY)
+    row = jot_row(JOT_APP, "Si apre Friend col testo", "Friend")
+    look_for(JOT_APP, row)
+    picture(f"jot-themes-{name}-app")
+    allow_house(FRIENDLY, by)
+    look_for(JOT_THREE, JOT_OFFER)
+    picture(f"jot-themes-{name}-offer")
+    to_note_list()
+
+
+# The real apps of notes (real_apps.py) that F-Droid has among its apps of notes, by their packages.
+REAL_NOTES = ("com.omgodse.notally", "it.feio.android.omninotes.foss", "org.fossify.notes", "org.billthefarmer.notes")
+
+
+def notes_real_in():
+    """Gets a group ready with the real apps of notes alone, installed as real_apps_in does."""
+    apks = [REAL / f"{package}.apk" for package in REAL_NOTES if (REAL / f"{package}.apk").exists()]
+    if not apks:
+        raise NoStart(f"the workflow brought no APK of {', '.join(REAL_NOTES)}")
+    for apk in apks:
+        one = subprocess.run(["adb", "install", "-g", "--bypass-low-target-sdk-block", str(apk)], capture_output=True, text=True, timeout=120)
+        if "Success" not in one.stdout:
+            print(f"{apk.stem}: {(one.stdout + one.stderr).strip()[-300:]}", flush=True)
+    settle(30)
+
+
+def chips_of_notes():
+    """The chips of the block of notes but Nessun posto, by their names and where they are, in the order of the page: those from its
+    line down to the first thing that the block says under them."""
+    start = find(NOWHERE)
+    under = [box for names, box in screen() if len(box) == 4 and any(name == SAYS_NOWHERE or name.startswith("Quando tocchi") for name in names)]
+    if not start or not under:
+        raise Unseen(f"the block of notes is not all in sight. On the screen: {words()}")
+    end = min(box[1] for box in under)
+    chips = [(min(names), box) for names, box in screen() if len(box) == 4 and names and start[1] - 10 <= box[1] < end and NOWHERE not in names]
+    return sorted(chips, key=lambda chip: (chip[1][1] // 40, chip[1][0]))
+
+
+def real_notes():
+    """The real apps of notes are on the page of the search, by their names. Chosen there, each in its turn, a touch on the row opens
+    it with what was typed: in a picture of each row, with the icon of its app, and of each app, to be looked at, and said of each
+    whether its screen has the words."""
+    look_for("note")
+    jot_page()
+    chips = chips_of_notes()
+    if not chips:
+        raise Wrong(f"the real apps of notes are not on the page of the search. On the screen: {words()}")
+    picture("apps-notes-page")
+    opened = {}
+    for at in range(len(chips)):
+        typed = f"nota di prova {at + 1}"
+        if at:
+            jot_page()
+        label, box = chips_of_notes()[at]
+        for _ in range(2):
+            touch("tap", *centre(box))
+            if until(lambda: notes_chosen() not in (None, "", *opened), 8):
+                break
+        else:
+            raise Wrong(f"{label} was chosen for the notes, and what is saved is {notes_chosen()}")
+        package = notes_chosen()
+        row = jot_row(typed, f"Si apre {label} col testo", label)
+        page_shut(typed, row)
+        # The row toward it, with its icon.
+        picture(f"apps-notes-row-{package}")
+        time.sleep(1)
+        for _ in range(2):
+            on(row)()
+            if until(lambda: front() == package, 20):
+                break
+        else:
+            raise Wrong(f"the row of {label} was touched, and in front there is {front()}. On the screen: {words()}")
+        time.sleep(4)
+        picture(f"apps-notes-{package}")
+        has = any(typed in name for names, _ in ui.nodes() for name in names)
+        opened[package] = f"{label} ({package}) opens {'with the words' if has else 'without them'}"
+        adb("shell", "am", "force-stop", package)
+        home()
+    return "; ".join(opened.values())
+
+
 # The music apps that let somebody look for something in them (search/MusicApps.kt): in the emulator it is the friend, once it is
 # opened to be like one (Player.kt). It writes in the log who connects to it, who asks it, what it is told to play and who asks
 # for one of its covers: never the words. Its songs are the same for any words, with names that nothing else on the phone has;
 # the third of them can't be played, and is never shown.
-PLAYERS_CARD, PLAYER_NAME = "Dentro le app di musica", "Friend"
+PLAYERS_CARD, PLAYER_NAME = "Dentro le app di musica e video", "Friend"
 SONGS, NOT_A_SONG = ("Maestrale lento", "Libeccio piano", "Grecale fermo"), "Venti di prova"
 # Their ids, as the friend writes them when it is told to play one.
 PLAYED = "wind-1", "wind-2", "wind-3"
-IN_PLAYER, REFUSES_SAID = f"In {PLAYER_NAME}", "Non si lascia cercare"
-LATE_SAID = f"{PLAYER_NAME} non ha risposto in tempo"
+# Those that it finds more of, as player-many, after the record.
+MORE_SONGS = "Ostro caldo", "Levante chiaro"
+# The group of the rows that look inside the music apps, and what the row of one says under it: that its songs come here, that
+# it opens on its own results, that it can't be searched, while it is asked, that it found nothing, that it did not answer in time.
+LISTEN, ANSWERS_HERE, OPENS_RESULTS, REFUSES_SAID = "Da ascoltare", "Le canzoni arrivano qui", "Si apre sui risultati", "Non si lascia cercare"
+ASKING_SAID, FOUND_NONE, LATE_SAID = f"Chiedo a {PLAYER_NAME}…", "Niente con queste parole", f"{PLAYER_NAME} non ha risposto in tempo"
+# While it looks in its other services too, as player-parts, which gives three songs first and the rest a moment later.
+MORE_SAID = "Cerco anche negli altri servizi…"
+# The round button at the end of its row, as the friend plays at once what it finds first: to who has the screen read.
+PLAY_NOW = f"Ascolta subito in {PLAYER_NAME}"
+# On the page, under its name, how its row works.
+ANSWERS_PAGE, OPENS_PAGE = "Risponde qui", "Si apre sui suoi risultati"
 PLAYER_COPIED = "Era accesa nella copia: riaccendila qui"
 # What a music app receives: said once, under the title of the card; and with its switch, by its name, to who has the screen read.
-PLAYER_DETAIL = "Se nella ricerca tocchi il suo nome, un’app riceve le parole che hai scritto, e può mandarle in rete ai suoi\u00a0servizi."
-PLAYER_HEARD = f"{PLAYER_NAME}, Quando tocchi “Cerca in {PLAYER_NAME}”, {PLAYER_NAME} riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi."
+PLAYER_DETAIL = "Un’app che tocchi nella ricerca riceve le parole che hai scritto, e può mandarle in rete ai suoi\u00a0servizi."
+PLAYER_HEARD = f"{PLAYER_NAME}, {ANSWERS_PAGE}. Quando tocchi “Cerca … in {PLAYER_NAME}”, {PLAYER_NAME} riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi."
 # What is typed: a word that may go to an app, and that nothing on the phone has; then those of the apps that fail, one each.
 WIND = "maestrale"
 BAD_WINDS = {"player-wrong": "scirocco", "player-silent": "tramontana", "player-refuses": "ponentino"}
 
 
 def send_to(typed):
-    """The row under the results that sends these words to the music apps that are on, by what it says; and the name of the
-    friend in it, by what that says to who has the screen read."""
-    return f"Cerca “{typed}” in:", f"Cerca “{typed}” in {PLAYER_NAME}: riceve le parole"
+    """The row of the friend under the results, that looks for these words inside it, by what it says; and what a touch on it is
+    for, which is the same: each music app that is on has a row of its own, under «Da ascoltare»."""
+    row = f"Cerca “{typed}” in\u00a0{PLAYER_NAME}"
+    return row, row
 
 
 def player_is(like):
@@ -10928,13 +13413,20 @@ def covered(title):
 
 
 def ask_friend(typed, *then, within=15):
-    """A touch on the name of the friend in the row that sends these words, which must be there, until [then] is on the screen.
-    As on the row that asks the web, the name counts a touch only once it has been still for a moment."""
-    _, chip = send_to(typed)
-    if not wait(chip, within=10):
-        raise Wrong(f"the music app is on, and the row has not its name for {typed}. On the screen: {words()}")
+    """A touch on the row of the friend for these words, which must be there, until [then] is on the screen. As on the row that
+    asks the web, it counts a touch only once it has been still for a moment."""
+    row, _ = send_to(typed)
+    if not wait(row, within=10):
+        raise Wrong(f"the music app is on, and it has no row for {typed}. On the screen: {words()}")
     time.sleep(1)
-    go(on(chip), *then, fault=Wrong, within=within)
+    go(on(row), *then, fault=Wrong, within=within)
+
+
+def under_row(typed, *titles):
+    """Whether these songs are under the row of the friend for these words, in this order, and nothing else of the friend is."""
+    row, _ = send_to(typed)
+    boxes = [find(row), *map(find, titles)]
+    return all(boxes) and all(a[3] <= b[1] for a, b in zip(boxes, boxes[1:]))
 
 
 # The row at the end of the results that offers the music apps, with what it says under it; and the X of an offer.
@@ -10993,6 +13485,8 @@ def player_off():
     picture("player-off-page")
     if not find(PLAYER_HEARD) or said_as(r"Quando tocchi .+") or find("Bluetooth"):
         raise Wrong(f"the page does not say once what a music app receives, and with its switch to who has the screen read, or has Bluetooth among them. On the screen: {words()}")
+    if not find(ANSWERS_PAGE) or find(REFUSES_SAID):
+        raise Wrong(f"under the name of the music app the page does not say that it answers here. On the screen: {words()}")
     if players_chosen() or players_granted():
         raise Wrong(f"nobody turned the music app on, and it is chosen in {players_chosen()} and allowed in {players_granted()}")
     more = heard_since(before)
@@ -11001,20 +13495,20 @@ def player_off():
 
 
 def player_ask():
-    """Turned on with a finger on that page, the music app is under the results, in a row that only sends the words; until that
-    is touched the app is asked nothing, nor connected to. A touch on its name asks it, once, and tells Android to lend it
-    nothing of myGlass: what it found comes under all the rest, the songs with their titles and the cover that is the app's own,
-    and nothing that was there moves. What can't be played is not there, and no other cover is read. A touch again asks again,
-    and what it says is in the same place; a letter more takes it away, and asks nothing."""
+    """Turned on with a finger on that page, the music app has a row of its own under the results, under «Da ascoltare», which
+    says that its songs come here; until that is touched the app is asked nothing, nor connected to. A touch asks it, once, and
+    tells Android to lend it nothing of myGlass: its songs come under the row, with their titles and the cover that is the app's
+    own, and the row and what is over it do not move. What can't be played is not there, and no other cover is read. A touch again
+    asks again, and the row is in the same place; a letter more takes the songs away, and asks nothing."""
     player_turned(True)
     before = friend_heard()
-    row, chip = send_to(WIND)
-    page_shut(WIND, row, chip)
+    row, _ = send_to(WIND)
+    page_shut(WIND, LISTEN, row, ANSWERS_HERE)
     time.sleep(4)
     if any(heard_since(before).values()):
         raise Wrong(f"the music app is on, nobody touched it, and myGlass did this with it: {heard_since(before)}")
-    there = {text: find(text) for text in (on_web(WIND), row) if find(text)}
-    ask_friend(WIND, IN_PLAYER, *SONGS)
+    there = {text: find(text) for text in (LISTEN, row) if find(text)}
+    ask_friend(WIND, *SONGS)
     on_screen(lambda: covered(SONGS[0]), 10)
     picture("player-ask-found")
     more = heard_since(before)
@@ -11028,18 +13522,20 @@ def player_ask():
         raise Wrong(f"what can't be played is among the songs: {NOT_A_SONG}")
     moved = {text: (box, find(text)) for text, box in there.items() if not find(text) or max(abs(a - b) for a, b in zip(box, find(text))) > 2}
     if moved:
-        raise Wrong(f"what the music app said came, and moved what was there: {moved}")
+        raise Wrong(f"what the music app said came, and moved what is over it: {moved}")
+    if not under_row(WIND, *SONGS):
+        raise Wrong(f"the songs are not under the row of the music app, in their order: the row at {find(row)}, the songs at {[find(title) for title in SONGS]}")
     pictures = [covered(title) for title in SONGS]
     if pictures != [True, False, False]:
         raise Wrong(f"of the three songs only the first has a cover of the app's own: pictures {pictures}")
-    heading = find(IN_PLAYER)
-    ask_friend(WIND, IN_PLAYER, *SONGS)
+    heading = find(row)
+    ask_friend(WIND, *SONGS)
     # What it said the first time may be still there when the screen is read.
     until(lambda: len(heard_since(before)["asked"]) > 1, 10)
-    wait(IN_PLAYER, *SONGS, within=10)
+    wait(*SONGS, within=10)
     again = heard_since(before)
-    if again["asked"] != ["search", "search"] or not find(IN_PLAYER) or max(abs(a - b) for a, b in zip(heading, find(IN_PLAYER))) > 2:
-        raise Wrong(f"touched again, the music app was asked {len(again['asked'])} times, and what it said is at {find(IN_PLAYER)} and was at {heading}")
+    if again["asked"] != ["search", "search"] or not find(row) or max(abs(a - b) for a, b in zip(heading, find(row))) > 2:
+        raise Wrong(f"touched again, the music app was asked {len(again['asked'])} times, and its row is at {find(row)} and was at {heading}")
     field = min(boxes_of(WIND), key=lambda box: box[1], default=None)
     if not field:
         raise Unseen(f"{WIND} is not in the field. On the screen: {words()}")
@@ -11048,8 +13544,8 @@ def player_ask():
     touch("keyevent", "KEYCODE_MOVE_END")
     type_in("e")
     begin_to_scroll(field)
-    if not on_screen(lambda: find(send_to(WIND + "e")[0]) and not find(IN_PLAYER) and not find(SONGS[0]), 15):
-        raise Wrong(f"after a letter more, what the music app said for {WIND} is still there, or the row is not. On the screen: {words()}")
+    if not on_screen(lambda: find(send_to(WIND + "e")[0]) and find(ANSWERS_HERE) and not find(SONGS[0]), 15):
+        raise Wrong(f"after a letter more, what the music app said for {WIND} is still there, or its row is not. On the screen: {words()}")
     time.sleep(3)
     if heard_since(before)["asked"] != ["search", "search"]:
         raise Wrong(f"a letter more asked the music app something: {heard_since(before)}")
@@ -11063,7 +13559,7 @@ def player_play():
     that does not play within eight seconds opens the app as the list of the apps does, while its row is there to be seen; and
     with the search closed before that nothing opens, while the app is still told to play."""
     look_for(WIND, send_to(WIND)[0])
-    ask_friend(WIND, IN_PLAYER, SONGS[0])
+    ask_friend(WIND, SONGS[0])
     before = friend_heard()
     time.sleep(1)
     on(SONGS[0])()
@@ -11075,7 +13571,7 @@ def player_play():
         raise Wrong(f"a song was touched, and the music app was told {more}; in front there is {front()}")
     player_is("player-stuck")
     look_for(WIND, send_to(WIND)[0])
-    ask_friend(WIND, IN_PLAYER, SONGS[1])
+    ask_friend(WIND, SONGS[1])
     before = friend_heard()
     time.sleep(1)
     on(SONGS[1])()
@@ -11085,7 +13581,7 @@ def player_play():
     if heard_since(before)["played"] != [PLAYED[1]]:
         raise Wrong(f"the song touched was {PLAYED[1]}, and the music app was told {heard_since(before)}")
     look_for(WIND, send_to(WIND)[0])
-    ask_friend(WIND, IN_PLAYER, SONGS[2])
+    ask_friend(WIND, SONGS[2])
     before = friend_heard()
     time.sleep(1)
     on(SONGS[2])()
@@ -11098,78 +13594,138 @@ def player_play():
     return "played, from the release; one that did not play opened its app, and with the search closed nothing opened"
 
 
-def player_late(typed, row, chip):
-    """A music app that never answers has said no no: an app may be slow once, as when its process begins cold. Its section says
-    that it did not answer in time, for these words; its name stays in the row, and a second touch there asks it again, in the
-    same place. The page says nothing of it."""
+def player_now():
+    """At the end of the row of a music app that plays at once what it finds first for some words, as the friend says to Android,
+    a round button with room for a finger, which who has the screen read hears by itself. Until it is touched the app is told
+    nothing; a touch opens it told to play the words at once, of any kind, and asks it nothing through its service."""
+    row, _ = send_to(WIND)
+    look_for(WIND, row, PLAY_NOW)
     before = friend_heard()
-    ask_friend(typed, LATE_SAID, within=40)
-    opens_own = f"Apri {PLAYER_NAME} e cerca"
-    if find(REFUSES_SAID) or find(opens_own) or not find(chip):
-        raise Wrong(f"player-silent: the app did not answer in time, and the row has not its name to ask it again, or it is said not to let itself be searched. On the screen: {words()}")
+    button, title = find(PLAY_NOW), find(row)
+    if button[0] < title[2] or button[1] > title[3] or button[3] < title[1]:
+        raise Wrong(f"the button that plays at once is not at the end of the row of the music app: the button at {button}, the row says it at {title}")
+    room = finger_room(PLAY_NOW)
+    picture("player-now-row")
+    time.sleep(1)
+    plays = f"Plays at once: {WIND}, vnd.android.cursor.item/*"
+    go(on(PLAY_NOW), plays, fault=Wrong, within=20)
+    if front() != FRIENDLY:
+        raise Wrong(f"the button that plays at once did not open the music app: in front {front()}")
+    picture("player-now-opened")
+    if heard_since(before)["asked"] or heard_since(before)["played"]:
+        raise Wrong(f"the button that plays at once also asked the music app through its service: {heard_since(before)}")
+    home()
+    return f"{room}; it opened the app on «{plays}»"
+
+
+def player_go():
+    """With a music app on, words that nothing on the phone has: its row is at the top, over the web, and Go on the keyboard
+    skips it, as it did under «Cerca … in:» in 0.8.1. It opens the row of the web, here in the browser on a search engine
+    written by the short way, and the music app is told nothing: no connection, no question, nothing to play."""
+    browsing_with = browser()
+    if not browsing_with:
+        raise Unseen("this emulator has no browser for the row of the web to open")
+    kept, folder = chosen(), os.path.dirname(LOOKS)
+    if FRIENDLY not in kept.get("players", []):
+        raise Unseen(f"the music app is not on for the search after player-ask: {kept}")
+
+    def looks(what):
+        old = running()
+        restart(lambda: adb("shell", f"kill -STOP {old}; echo {shlex.quote(json.dumps(what))} > {LOOKS}; chown $(stat -c %U:%G {folder}) {LOOKS};"
+                                     f" chcon $(stat -c %C {folder}) {LOOKS}; kill -9 {old}"))
+    looks({**kept, "engine": ENGINE_WRITTEN})
+    try:
+        row, _ = send_to(NOTHING)
+        look_for(NOTHING, row, ON_WEB, within=25, read=False)
+        mine, web = find(row), find(ON_WEB)
+        if not mine or not web or mine[1] > web[1]:
+            raise Unseen(f"the row of the music app, at {mine}, is not over the row of the web, at {web}. On the screen: {words()}")
+        picture("player-go-found")
+        before, at = friend_heard(), clock()
+        opens("Go on the keyboard, with the row of a music app at the top", "player-go-open", lambda: touch("keyevent", "KEYCODE_ENTER"), browsing_with)
+        began = written(at, rf"START u\d+ .*{re.escape(browsing_with)}")
+        if "dat=https://example.org/" not in began and "act=android.intent.action.WEB_SEARCH" not in began:
+            raise Wrong(f"Go opened the browser, and not with the words on the web: Android was asked for {began.strip() or 'nothing of it'}")
+        heard = heard_since(before)
+        if any(heard.values()):
+            raise Wrong(f"Go opened the web, and the music app was told something too: {heard}")
+    finally:
+        looks({key: value for key, value in chosen().items() if key != "engine"})
+    return f"Go opened the row of the web in {browsing_with}, under the row of the music app; the music app was told nothing"
+
+
+def player_late(typed, row):
+    """A music app that never answers has said no no: an app may be slow once, as when its process begins cold. While it is asked
+    its row says so, also while it is asked once more by itself, about 35 seconds in all; then, that it did not answer in time,
+    for these words; the row stays where it is, and a second touch asks it again. The page says nothing of it."""
+    before = friend_heard()
+    there = find(row)
+    ask_friend(typed, ASKING_SAID, within=10)
+    picture("player-bad-player-silent-asking")
+    if not wait(LATE_SAID, within=60) or find(REFUSES_SAID) or find(OPENS_RESULTS) or not find(row):
+        raise Wrong(f"player-silent: the app did not answer in time, and its row does not say so, or it is said not to let itself be searched. On the screen: {words()}")
     picture("player-bad-player-silent")
-    asked, heading = len(heard_since(before)["asked"]), find(IN_PLAYER)
+    asked = len(heard_since(before)["asked"])
     time.sleep(1)
     for _ in range(2):
-        on(chip)()
+        on(row)()
         if until(lambda: len(heard_since(before)["asked"]) > asked, 10):
             break
     else:
-        raise Wrong(f"player-silent: a second touch on its name did not ask the app again: {heard_since(before)}")
-    if not wait(LATE_SAID, within=40) or find(REFUSES_SAID) or not find(chip):
-        raise Wrong(f"player-silent: asked again, the app is not said to have not answered in time, or its name is not in the row. On the screen: {words()}")
-    if not heading or not find(IN_PLAYER) or max(abs(a - b) for a, b in zip(heading, find(IN_PLAYER))) > 2:
-        raise Wrong(f"player-silent: asked again, what it said is at {find(IN_PLAYER)} and was at {heading}")
+        raise Wrong(f"player-silent: a second touch on its row did not ask the app again: {heard_since(before)}")
+    if not wait(LATE_SAID, within=60) or find(REFUSES_SAID) or not find(row):
+        raise Wrong(f"player-silent: asked again, the app is not said to have not answered in time, or its row is not there. On the screen: {words()}")
+    if not there or max(abs(a - b) for a, b in zip(there, find(row))) > 2:
+        raise Wrong(f"player-silent: asked again, its row is at {find(row)} and was at {there}")
     where_to_look()
     bring(PLAYER_NAME)
-    if find(REFUSES_SAID):
-        raise Wrong(f"player-silent: the app only did not answer in time, and the page says {REFUSES_SAID}")
+    if find(REFUSES_SAID) or not find(ANSWERS_PAGE):
+        raise Wrong(f"player-silent: the app only did not answer in time, and the page does not say that it answers here. On the screen: {words()}")
     picture("player-bad-player-silent-page")
-    page_shut(typed, row, chip)
+    page_shut(typed, row)
     return f"player-silent ({len(heard_since(before)['asked'])} searches)"
 
 
 def player_bad():
     """The ways in which a music app fails, one after the other: it answers with a song of a class that nobody here knows, never
     answers, or lets nobody in; it dies while its cover is read, or that is far too large. myGlass is the same process all the
-    time. Of the first and the third the section says that it does not let itself be searched, and so does the page; the row has
-    then the name of the app only to open its own search with the words, which it does; turned off and on, it is asked again.
-    One that never answers has said no no (player_late). Of the last two the songs are there, without the cover."""
+    time. After the first and the third its row opens its own search, which it does with the words, and says so; and so does the
+    page, as it can't be asked; turned off and on, it is asked again. One that never answers has said no no (player_late). Of the
+    last two the songs are there, without the cover."""
     said = []
     for like, typed in BAD_WINDS.items():
         player_is(like)
-        row, chip = send_to(typed)
-        look_for(typed, row, chip)
+        row, _ = send_to(typed)
+        look_for(typed, row, ANSWERS_HERE)
         if like == "player-silent":
-            said.append(player_late(typed, row, chip))
+            said.append(player_late(typed, row))
             continue
-        ask_friend(typed, REFUSES_SAID, within=20)
-        opens_own = f"Apri {PLAYER_NAME} e cerca"
-        if not wait(opens_own, within=10) or find(chip):
-            raise Wrong(f"{like}: the app did not let itself be searched, and the row has not {opens_own}. On the screen: {words()}")
+        ask_friend(typed, OPENS_RESULTS, within=20)
+        if find(REFUSES_SAID) or find(ANSWERS_HERE):
+            raise Wrong(f"{like}: the app did not let itself be searched, and its row does not say only that it opens on its results. On the screen: {words()}")
         picture(f"player-bad-{like}")
         if like == "player-wrong":
             time.sleep(1)
-            go(on(opens_own), f"Searched: {typed}", fault=Wrong, within=20)
+            go(on(row), f"Searched: {typed}", fault=Wrong, within=20)
             if front() != FRIENDLY:
-                raise Wrong(f"{opens_own} did not open the search of the app: in front {front()}")
+                raise Wrong(f"its row did not open the search of the app: in front {front()}")
             look_for(typed, row)
         where_to_look()
         bring(PLAYER_NAME)
-        if not wait(REFUSES_SAID, within=10):
-            raise Wrong(f"{like}: the page does not say that the app does not let itself be searched. On the screen: {words()}")
+        if not wait(OPENS_PAGE, within=10) or find(REFUSES_SAID):
+            raise Wrong(f"{like}: the page does not say that the app opens on its own results. On the screen: {words()}")
         picture(f"player-bad-{like}-page")
         player_turned(False)
         player_turned(True)
-        if not on_screen(lambda: not find(REFUSES_SAID), 8):
-            raise Wrong(f"{like}: turned off and on, the page still says {REFUSES_SAID}")
+        if not on_screen(lambda: find(ANSWERS_PAGE) and not find(OPENS_PAGE), 8):
+            raise Wrong(f"{like}: turned off and on, the page does not say that it answers here again")
         page_shut(typed, row)
         said.append(like)
     for like in ("player-dies", "player-huge"):
         player_is(like)
         before = friend_heard()
         look_for(WIND, send_to(WIND)[0])
-        ask_friend(WIND, IN_PLAYER, *SONGS)
+        ask_friend(WIND, *SONGS)
         if not until(lambda: heard_since(before)["covers"], 10):
             raise Unseen(f"{like}: the cover was not asked for: {heard_since(before)}")
         time.sleep(4)
@@ -11182,6 +13738,44 @@ def player_bad():
     player_is("player")
     home()
     return f"myGlass was there all the time with {', '.join(said)}"
+
+
+def player_stays():
+    """A music app that lets nobody in and has no search of its own: touched, it says no, and its row stays where it was until
+    other words, paler, saying that it can't be searched; a touch there asks it nothing. With one letter more it has no row."""
+    typed = BAD_WINDS["player-refuses"]
+    row, _ = send_to(typed)
+    stays, own = f"{PLAYER_NAME}: non si lascia cercare", f"{FRIENDLY}/.Searches"
+    player_is("player-refuses")
+    try:
+        adb("shell", "pm", "disable", own)
+        if f"{FRIENDLY}.Searches" not in adb("shell", "dumpsys", "package", FRIENDLY).partition("disabledComponents:")[2]:
+            raise Unseen("the friend still has its own search: Android did not turn it off")
+        look_for(typed, row, ANSWERS_HERE)
+        before, there = friend_heard(), find(row)
+        if find(PLAY_NOW):
+            raise Wrong("the app has no search of its own, and its row has the button that plays at once")
+        ask_friend(typed, REFUSES_SAID, within=20)
+        if not wait(stays, row, within=5) or find(OPENS_RESULTS) or find(ANSWERS_HERE):
+            raise Wrong(f"the app said no to these words, and its row is not there saying so. On the screen: {words()}")
+        if max(abs(a - b) for a, b in zip(there, find(row))) > 2:
+            raise Wrong(f"the app said no, and its row has moved from {there} to {find(row)}")
+        picture("player-stays-row")
+        asked = len(heard_since(before)["asked"])
+        time.sleep(1)
+        on(row)()
+        time.sleep(3)
+        if len(heard_since(before)["asked"]) != asked:
+            raise Wrong(f"a touch on the row of the app that said no asked it again: {heard_since(before)}")
+        more = typed + "x"
+        type_in("x")
+        if not wait(more, within=10) or not on_screen(lambda: not find(send_to(more)[0]) and not find(stays) and not find(REFUSES_SAID), 8):
+            raise Wrong(f"with one letter more the app that said no has a row, or what it said is there. On the screen: {words()}")
+    finally:
+        adb("shell", "pm", "enable", own)
+    player_is("player")
+    home()
+    return f"its row stayed at {there}, and a touch on it asked nothing"
 
 
 def player_copy():
@@ -11244,37 +13838,38 @@ def player_copy():
 
 def players_quiet():
     """Nothing of what was typed for the music apps, nor of what they found, is in what myGlass wrote in the log, or in any of
-    its files: nothing of it goes on the disk."""
+    its files, but the words among the recent searches (kept_nowhere)."""
     secret = {WIND, *BAD_WINDS.values(), *(title.split()[0].lower() for title in SONGS), "zefiro"}
     said, files = nothing_told(secret), kept_by(APP)
     if f"data/user/0/{APP}/files/search.json" not in files:
         raise Unseen(f"of the files of myGlass only these were read: {sorted(files)[:20]}")
-    ways = [word.lower().encode(way) for word in secret for way in ("utf-8", "utf-16-le")]
-    kept = [name for name, inside in files.items() if any(word in inside.lower() for word in ways)]
-    if kept:
-        raise Wrong(f"there is something of the music apps in {kept}")
-    return f"{said}; nor any of its {len(files)} files"
+    return f"{said}; {kept_nowhere(secret, files, 'the music apps')}"
 
 
 # What players_themes looks at: as house_themes, on a light, a dark and a white ground, and there with letters twice as large.
-PLAYERS_ON = (("light", "light", 1.0), ("dark", "dark", 1.0), (PAPER, PAPER, 1.0), ("letters-200", "light", 2.0))
+# What players_themes looks at: the name of its pictures, the theme, the photo behind it, and how large the letters are.
+PLAYERS_ON = (("light-on-a-dark-photo", "light", "night.png", 1.0), ("dark", "dark", None, 1.0), (PAPER, PAPER, None, 1.0),
+              ("letters-200", "light", "night.png", 2.0))
 
 
 def players_themes():
-    """Pictures, to be looked at: what is typed, with the keyboard; the row that sends it to a music app, and what that found, with
-    its cover; its card on the page of the search. On a light, a dark and a white ground, and there with letters twice as large."""
+    """Pictures, to be looked at: what is typed, with the keyboard; the row of a music app under «Da ascoltare», with the button
+    that plays at once; what it found under it, with its cover; its card on the page of the search. With the light theme over a
+    dark photo, on a dark and a white ground, and over the photo with letters twice as large; over the photo also the other
+    things that the row may say (players_said)."""
     # As in the checks of "focus": of the keyboard the emulator of Android 17 would show only a bar.
     adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
     first, larger, missing = settings(), "settings put system font_scale {}", []
-    row, chip = send_to(WIND)
+    row, _ = send_to(WIND)
+    put_photos()
     try:
-        for name, id, letters in PLAYERS_ON:
+        for name, id, behind, letters in PLAYERS_ON:
             if letters > 1:
                 adb("shell", larger.format(letters))
                 time.sleep(3)
-            start_with({**first, "theme": id})
+            start_with({**first, "theme": id, "photo": behind})
             home()
-            go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+            search_door()
             field = find(FIELD)
             type_in(WIND)
             if not until(writing, 10):
@@ -11284,25 +13879,27 @@ def players_themes():
             begin_to_scroll(field)
             if not wait(row, within=12):
                 bring(row)
-            if not wait(row, chip, within=12):
-                missing.append(f"{name}: no row for the music app")
+            if not wait(row, ANSWERS_HERE, PLAY_NOW, within=12):
+                missing.append(f"{name}: no row for the music app, or not all of it")
                 continue
-            # With letters twice as large the row is the last one there is room for, and its name may be under the edge.
-            bring(chip)
+            # With letters twice as large the row may be the last one there is room for, and what it says under the edge.
+            bring(ANSWERS_HERE)
             picture(f"players-themes-{name}-row")
             before = friend_heard()
             ask_friend(WIND)
-            # What it found comes under the row: there, out of sight until the list is moved.
+            # What it found comes under the row: there, maybe out of sight until the list is moved.
             if not until(lambda: heard_since(before)["asked"], 15):
-                missing.append(f"{name}: a touch on the name of the music app did not ask it")
+                missing.append(f"{name}: a touch on the row of the music app did not ask it")
                 continue
             time.sleep(2)
             bring(SONGS[0])
-            if not wait(IN_PLAYER, SONGS[0], within=10):
-                missing.append(f"{name}: what the music app found is not under the row")
+            if not wait(row, SONGS[0], within=10):
+                missing.append(f"{name}: what the music app found is not under its row")
                 continue
             on_screen(lambda: covered(SONGS[0]), 8)
             picture(f"players-themes-{name}-found")
+            if name == PLAYERS_ON[0][0]:
+                missing += players_said()
             where_to_look()
             bring(PLAYERS_CARD)
             bring(PLAYER_DETAIL)
@@ -11312,9 +13909,646 @@ def players_themes():
         adb("shell", larger.format(1.0))
         time.sleep(3)
         start_with(first)
+        player_is("player")
         home()
     if missing:
         raise Wrong("; ".join(missing))
+
+
+def more_under(title):
+    """The box of «Mostra altri» right under this song of the friend, before the group that comes next: not the one of the web,
+    which may be further down."""
+    last, web = find(title), find("Sul web")
+    return last and next((box for box in boxes_of("Mostra altri") if box[1] >= last[3] and (not web or box[3] <= web[1])), None)
+
+
+def players_said():
+    """Pictures of the row of the friend on the theme and the photo there are: while it is asked, when it did not answer in time, when it found
+    nothing, when it found more songs than a row has under it, before and after «Mostra altri», which shows all of them, and
+    while it looks in its other services too, before the rest comes under its first songs. With what was not as it should be."""
+    missing, more = [], "Mostra altri"
+    cases = ("player-silent", "tramontana", ASKING_SAID), ("player-none", "bonaccia", FOUND_NONE), ("player-many", WIND, more), ("player-parts", "brezza", MORE_SAID)
+    for like, typed, then in cases:
+        player_is(like)
+        row, _ = send_to(typed)
+        look_for(typed, row, ANSWERS_HERE)
+        ask_friend(typed, then, within=10)
+        picture(f"players-said-{like}")
+        if like == "player-silent":
+            if not wait(LATE_SAID, within=60):
+                missing.append(f"{like}: its row does not say that it did not answer in time")
+            picture(f"players-said-{like}-late")
+        elif like == "player-many":
+            if not under_row(typed, *SONGS) or find(MORE_SONGS[0]):
+                missing.append(f"{like}: under its row there are not the first three songs alone")
+            time.sleep(1)
+            go(on(more), *MORE_SONGS, fault=Wrong, within=10)
+            bring(MORE_SONGS[1])
+            if not under_row(typed, *SONGS, *MORE_SONGS) or more_under(MORE_SONGS[1]):
+                missing.append(f"{like}: «{more}» did not show all the songs under the row")
+            picture(f"players-said-{like}-all")
+        elif like == "player-parts":
+            # The first three at once; the rest a moment later under them, with one of the three again, which is not shown twice.
+            if not under_row(typed, *SONGS) or find(MORE_SONGS[0]):
+                missing.append(f"{like}: while it looks in its other services there are not its first three songs alone under its row")
+            if not on_screen(lambda: find(ANSWERS_HERE) and more_under(SONGS[2]), 20):
+                missing.append(f"{like}: the rest did not come under its first songs, with «{more}», and the row does not say again that its songs come here")
+                continue
+            picture(f"players-said-{like}-rest")
+            time.sleep(1)
+            go(on(more), *MORE_SONGS, fault=Wrong, within=10)
+            bring(MORE_SONGS[1])
+            if not under_row(typed, *SONGS, *MORE_SONGS) or len(boxes_of(SONGS[1])) != 1:
+                missing.append(f"{like}: the rest is not under its first songs, each song once")
+    player_is("player")
+    # As it was found: the friend opened to be another app has its screen in front, and the search is to be there again.
+    look_for(WIND, send_to(WIND)[0])
+    return missing
+
+
+# The songs and films that myCar finds in its services, through its door (search/CarSongs.kt, the pact in docs/SOURCES.md). The
+# friend as myCar says four (tools/friend, Door.kt): Spotify, whose app is the friend as a music app, SoundCloud and RaiPlay, which
+# have none here and answer, and Deezer, which only gives the page of its results. What it answers the words say; it writes in the log
+# what it is asked, by the SHA-256 of the words, and the friend what it opens (Opened.kt), by the SHA-256 of the address.
+CAR_TITLES = "Vento di terra", "Ponte di luglio", "Isola di vetro", "Faro spento", "Onda lunga"
+# The other five, of the ten that it gives for "levante".
+CAR_MORE = "Porto vecchio", "Sale grosso", "Ultima corsa", "Notte chiara", "Molo nord"
+# What a row of one of its services says under its name, by the kind of what it finds.
+CAR_HERE, CAR_VIDEOS = "Le canzoni arrivano qui, con myCar", "I video arrivano qui, con myCar"
+WATCH, SHOW_MORE = "Da guardare", "Mostra altri"
+# What the search keeps of what myCar answers for: in no_backup, as no copy has it.
+CAR_FILE = f"/data/user/0/{APP}/no_backup/car.json"
+# On the page of the search: its switch, and what it says under it and under an app whose service answers.
+CAR_SHORT, CAR_ANSWERS_PAGE = "Brani e film dai tuoi servizi", "Risponde con myCar; accesa, ascolti anche subito"
+# What the switch says under that while it is off, as the card says it over its yes; and what who has the screen read hears of the
+# switch, on and off, with what myCar receives.
+CAR_RULES = "Gli accessi restano in myCar, che legge la pagina web di ogni servizio. Le loro regole, anche di Spotify, non lo permettono."
+CAR_RECEIVES = "Quando tocchi la riga di uno dei suoi servizi, myCar riceve le parole che hai scritto, e le cerca nella pagina web di quel servizio."
+CAR_HEARD_ON, CAR_HEARD_OFF = f"myCar, {CAR_SHORT}. {CAR_RECEIVES}", f"myCar, {CAR_SHORT}. {CAR_RULES} {CAR_RECEIVES}"
+# The words of each way of failing, and what the row says then, besides «Tutti i risultati» under it.
+CAR_FAILS = (
+    ("accesso", "SoundCloud chiede l’accesso: si fa in\u00a0myCar, in\u00a0Musica"),
+    ("senza rete", "Il telefono è senza rete"),
+    ("nessuna", "SoundCloud non ha risposto in tempo"),
+    ("in auto", "myCar è in auto, e adesso non cerca"),
+)
+
+
+# Who the browser of the phone is, for Android.
+BROWSER_ROLE = "android.app.role.BROWSER"
+
+
+def car_row(name, typed=WIND):
+    """The row of a service of myCar, or of the app that is it, for these words: as the row of a music app."""
+    return f"Cerca “{typed}” in\u00a0{name}"
+
+
+def car_all(name):
+    """The row at the end of what a service found, or in its place, that opens all its results."""
+    return f"Tutti i risultati in\u00a0{name}"
+
+
+def sha(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def door_heard():
+    """What the friend wrote of what myGlass did with the door of myCar since the emulator is there: each hello, each search by its
+    service and the SHA-256 of its words, each stop, each cover; and each address that the friend opened, by its host, the first
+    piece of its path, its SHA-256 and whether it was sent to the friend by name."""
+    log, me = adb("shell", "logcat", "-d", "-s", "Friend"), re.escape(APP)
+    return {
+        "hello": re.findall(rf"The door is asked by {me}: (hello)", log),
+        "search": re.findall(rf"The door is asked by {me}: search in (\S+), \d+ letters, ([0-9a-f]{{64}})", log),
+        "stop": re.findall(rf"The door is asked by {me}: (stop)", log),
+        "art": re.findall(rf"The door gives the art (\S+) to {me}", log),
+        "icon": re.findall(rf"The door gives the icon (\S+) to {me}", log),
+        "opened": re.findall(r"The friend opens (\S+ \S+ [0-9a-f]{64}, (?:by name|as a browser))", log),
+    }
+
+
+def door_since(before):
+    """What the friend has written of the door since [before], which door_heard said."""
+    return {kind: lines[len(before[kind]):] for kind, lines in door_heard().items()}
+
+
+def car_kept():
+    """What myGlass keeps of what myCar answers for, as its file has it; {} for nothing."""
+    try:
+        return json.loads(adb("shell", f"cat {CAR_FILE} 2>/dev/null") or "{}")
+    except ValueError:
+        return {}
+
+
+def car_yes():
+    """The card of myCar comes on the still Home, and its yes is said: myCar keeps it, and the search what it answers for."""
+    asked_anew()
+    if not on_screen(lambda: find(FOUND_CAR), FOUND_WITHIN):
+        raise Unseen(f"the card of myCar did not come. On the screen: {words()}")
+    tap(ADD_FOUND)
+    services = lambda: [one.get("id") for one in car_kept().get("services", [])]
+    if not until(lambda: "ready" in adb("shell", f"cat {CAR_SAID} 2>/dev/null") and "soundcloud" in services(), 20):
+        raise Unseen(f"after the yes myCar keeps {adb('shell', f'cat {CAR_SAID} 2>/dev/null')[:200] or 'nothing'}, and the search {car_kept()}")
+    if not on_screen(lambda: not find(FOUND_CAR), 15):
+        raise Unseen(f"after the yes the card stayed. On the screen: {words()}")
+
+
+def car_touch(row, *then, within=20):
+    """A touch on the row of a service for its words, which is there, until [then] is: once it has been still for a moment."""
+    if not wait(row, within=10):
+        raise Wrong(f"there is no row {row}. On the screen: {words()}")
+    time.sleep(1)
+    go(on(row), *then, fault=Wrong, within=within)
+
+
+def car_rows():
+    """Each service of myCar has one row, and never two: Spotify, whose app is the friend, is the row of the friend, by its name and
+    without the button that plays at once, as the friend is off for the search; SoundCloud, which has no app here, has a row by its
+    name. Both say that their songs come here, with myCar; RaiPlay is under «Da guardare», and its videos come here; Deezer, which
+    only gives its page, opens on its results, and its icon, which the door has not yet, is asked for again while its row is there,
+    in the tries after the first time, and not at the next search, as each ask sends myCar to its site. myCar is asked nothing: not
+    as the search opens, nor for a letter, nor with Go."""
+    before = door_heard()
+    rows = send_to(WIND)[0], car_row("SoundCloud"), car_row("Deezer")
+    look_for(WIND, LISTEN, *rows)
+    seen_at = time.monotonic()
+    # An icon that myCar did not give is asked for again while its row is there, as myCar fetches one when it is asked for it.
+    if not until(lambda: door_since(before)["icon"].count("deezer") >= 2, 10):
+        raise Wrong(f"the icons of the services were asked for {door_since(before)['icon']}, while the row of Deezer was there")
+    bring(car_row("RaiPlay"))
+    if not wait(WATCH, car_row("RaiPlay"), CAR_VIDEOS, within=10):
+        raise Wrong(f"RaiPlay, a service of videos of myCar, has no row under «{WATCH}» that says that its videos come here. On the screen: {words()}")
+    picture("car-rows-videos")
+    bring(LISTEN)
+    if not wait(*rows, within=10):
+        raise Wrong(f"the rows of the services of myCar are not all there. On the screen: {words()}")
+    picture("car-rows-listen")
+    said = {text: len(boxes_of(text)) for text in (CAR_HERE, OPENS_RESULTS, car_row("Spotify"), PLAY_NOW, ANSWERS_HERE)}
+    if said != {CAR_HERE: 2, OPENS_RESULTS: 1, car_row("Spotify"): 0, PLAY_NOW: 0, ANSWERS_HERE: 0}:
+        raise Wrong(f"under the rows of the services there is not what each does, once: {said}")
+    order = [find(text) for text in (LISTEN, *rows)]
+    if not all(order) or any(box[1] < order[0][3] for box in order[1:]):
+        raise Wrong(f"the rows of the services are not under «{LISTEN}»: at {order}")
+    # Go may close the search: the row stays until its third try, 13 seconds after the first, as one that stays has it. An empty
+    # answer then, with myCar given the time to fetch the icon, begins the hour in which it is not asked.
+    if not until(lambda: door_since(before)["icon"].count("deezer") >= 3, max(1.0, seen_at + 20 - time.monotonic())):
+        raise Wrong(f"the icon of Deezer was not asked for a third time while its row was there: {door_since(before)['icon']}")
+    field = min(boxes_of(WIND), key=lambda box: box[1], default=None)
+    if field:
+        touch("swipe", *centre(field) * 2, 60)
+        time.sleep(2)
+        touch("keyevent", "KEYCODE_ENTER")
+        time.sleep(4)
+    asked = door_since(before)["search"]
+    if asked:
+        raise Wrong(f"nobody touched a row of a service, and myCar was asked {asked}")
+    # Once its tries are over, the icon that never comes is not asked for an hour: the next search, 36 seconds after the first, has
+    # the letter of Deezer, and myCar is not sent to its site.
+    time.sleep(max(0.0, seen_at + 36 - time.monotonic()))
+    icons = door_since(before)["icon"].count("deezer")
+    look_for(WIND, LISTEN, *rows)
+    if until(lambda: door_since(before)["icon"].count("deezer") > icons, 15):
+        raise Wrong(f"the icon of Deezer, which the door never gives, was asked for again at the next search: {door_since(before)['icon']}")
+    home()
+    return f"one row each, Spotify in that of the friend; nothing asked, with Go too; under «{WATCH}» RaiPlay; the icon that never comes asked {icons} times, and not at the next search"
+
+
+def car_hello():
+    """In a new life of the process myCar is asked what it has at the first letter of a search, once: not as the search opens, nor
+    for the letters after it, nor at the first letter of the next search, as it said it less than ten minutes before."""
+    old = running()
+    restart(lambda: adb("shell", f"kill -9 {old}"))
+    home()
+    time.sleep(3)
+    before = door_heard()
+    search_door()
+    time.sleep(3)
+    opened = len(door_since(before)["hello"])
+    look_for(WIND, send_to(WIND)[0])
+    first = len(door_since(before)["hello"])
+    look_for("brezza", car_row("SoundCloud", "brezza"))
+    then = door_since(before)
+    if (opened, first, len(then["hello"])) != (0, 1, 1) or then["search"]:
+        raise Wrong(f"myCar was asked hello {opened} times as the search opened, {first} after the first letter and {len(then['hello'])} after a second search, and searched {then['search']}")
+    return "hello at the first letter of the first search, and at no other moment"
+
+
+def car_songs():
+    """A touch on the row of SoundCloud asks myCar once, for those words in that service: its songs come under the row, three and
+    «Mostra altri», each of them with the cover that myCar gives, and nothing over them moves; last «Tutti i risultati in
+    SoundCloud». A cover that is not at its door is not asked for. «Mostra altri» shows the other two."""
+    row = car_row("SoundCloud")
+    look_for(WIND, row, CAR_HERE)
+    there = {text: find(text) for text in (LISTEN, row) if find(text)}
+    before = door_heard()
+    car_touch(row, *CAR_TITLES[:3], SHOW_MORE)
+    on_screen(lambda: all(covered(title) for title in CAR_TITLES[:3]), 12)
+    picture("car-songs-found")
+    asked = door_since(before)
+    if asked["search"] != [("soundcloud", sha(WIND))]:
+        raise Wrong(f"one touch, and myCar was asked {asked['search']}")
+    pictures = [covered(title) for title in CAR_TITLES[:3]]
+    if pictures != [True] * 3:
+        raise Wrong(f"the three songs have their covers from myCar: pictures {pictures}")
+    if sorted(asked["art"]) != ["k0", "k1", "k2"]:
+        raise Wrong(f"of the covers only the three at the door of myCar are asked for, once each: {asked['art']}")
+    moved = {text: (box, find(text)) for text, box in there.items() if not find(text) or max(abs(a - b) for a, b in zip(box, find(text))) > 2}
+    if moved:
+        raise Wrong(f"what myCar found came, and moved what is over it: {moved}")
+    boxes = [find(text) for text in (row, *CAR_TITLES[:3], SHOW_MORE)]
+    if not all(boxes) or any(a[3] > b[1] for a, b in zip(boxes, boxes[1:])) or find(CAR_TITLES[3]):
+        raise Wrong(f"under the row there are not the first three songs and «{SHOW_MORE}», in their order: {boxes}")
+    time.sleep(1)
+    go(on(SHOW_MORE), CAR_TITLES[4], fault=Wrong, within=10)
+    bring(car_all("SoundCloud"))
+    boxes = [find(text) for text in (*CAR_TITLES, car_all("SoundCloud"))]
+    if not all(boxes) or any(a[3] > b[1] for a, b in zip(boxes, boxes[1:])):
+        raise Wrong(f"after «{SHOW_MORE}» the five songs and then «{car_all('SoundCloud')}» are not under the row: {boxes}")
+    picture("car-songs-all")
+    if door_since(before)["search"] != [("soundcloud", sha(WIND))]:
+        raise Wrong(f"«{SHOW_MORE}» asked myCar again: {door_since(before)['search']}")
+    return f"{len(CAR_TITLES)} songs with three covers from the door, and the row of all the results last"
+
+
+def car_open():
+    """A touch on a song opens its address in the app of its service, by name, where that is on the phone: the friend, for Spotify.
+    One of SoundCloud, which has no app here, opens as the phone opens it, here in the friend as the browser; so do «Tutti i
+    risultati in SoundCloud» and the row of Deezer, which opens the page of its results without a song. The words are then among
+    the recent searches, as having reached the app of the service, or else myCar."""
+    friend, before = send_to(WIND)[0], door_heard()
+    # The friend as the browser of the phone too: Android gives an address of a site that no app has made its own to that one,
+    # which in the emulators is WebView Shell.
+    holders = lambda: re.findall(r"[\w.]+", adb("shell", "cmd", "role", "get-role-holders", BROWSER_ROLE))
+    prior = holders()
+    adb("shell", "pm", "enable", f"{FRIENDLY}/.Opened")
+    adb("shell", "cmd", "role", "add-role-holder", BROWSER_ROLE, FRIENDLY)
+    try:
+        if not until(lambda: holders() == [FRIENDLY], 10):
+            raise Unseen(f"the friend could not be made the browser of the phone, which is {holders()}")
+        return car_opens(friend, before)
+    finally:
+        for one in prior:
+            adb("shell", "cmd", "role", "add-role-holder", BROWSER_ROLE, one)
+        if not prior:
+            adb("shell", "cmd", "role", "remove-role-holder", BROWSER_ROLE, FRIENDLY)
+        adb("shell", "pm", "disable", f"{FRIENDLY}/.Opened")
+
+
+def car_opens(friend, before):
+    """What car_open does, with the friend as the browser."""
+    look_for(WIND, friend)
+    car_touch(friend, CAR_TITLES[0])
+    time.sleep(1)
+    on(CAR_TITLES[0])()
+    wanted = [f"open.spotify.com track {sha('https://open.spotify.com/track/t0')}, by name"]
+    if not until(lambda: door_since(before)["opened"] == wanted, 15):
+        raise Wrong(f"a song of Spotify was touched, and the friend opened {door_since(before)['opened']}")
+    look_for(WIND, car_row("SoundCloud"))
+    car_touch(car_row("SoundCloud"), CAR_TITLES[1])
+    time.sleep(1)
+    on(CAR_TITLES[1])()
+    wanted.append(f"soundcloud.com banda-zefiro {sha('https://soundcloud.com/banda-zefiro/t1')}, as a browser")
+    if not until(lambda: door_since(before)["opened"] == wanted, 15):
+        raise Wrong(f"a song of SoundCloud was touched, and the friend opened {door_since(before)['opened']}")
+    look_for(WIND, car_row("SoundCloud"))
+    car_touch(car_row("SoundCloud"), SHOW_MORE)
+    bring(car_all("SoundCloud"))
+    time.sleep(1)
+    on(car_all("SoundCloud"))()
+    wanted.append(f"soundcloud.com search {sha('https://soundcloud.com/search?q=' + WIND)}, as a browser")
+    if not until(lambda: door_since(before)["opened"] == wanted, 15):
+        raise Wrong(f"«{car_all('SoundCloud')}» was touched, and the friend opened {door_since(before)['opened']}")
+    look_for(WIND, car_row("Deezer"))
+    time.sleep(1)
+    on(car_row("Deezer"))()
+    wanted.append(f"www.deezer.com search {sha('https://www.deezer.com/search/' + WIND)}, as a browser")
+    if not until(lambda: door_since(before)["opened"] == wanted, 15):
+        raise Wrong(f"the row of Deezer was touched, and the friend opened {door_since(before)['opened']}")
+    asked = door_since(before)["search"]
+    if [service for service, _ in asked] != ["spotify", "soundcloud", "soundcloud", "deezer"]:
+        raise Wrong(f"myCar was asked {asked}")
+    try:
+        recent = json.loads(adb("shell", "cat", RECENT_FILE) or "[]")
+    except ValueError:
+        recent = []
+    reached = {json.dumps(row.get("reached", row), sort_keys=True) for row in recent if row.get("words", "").strip() == WIND}
+    if not reached or not all(FRIENDLY in one or MYCAR in one for one in reached):
+        raise Wrong(f"the words that reached a song are not among the recent searches as having reached the friend or myCar: {recent}")
+    home()
+    return f"opened {len(wanted)} addresses, the first by name; the words among the recent searches"
+
+
+def car_back():
+    """A search closed after a service found its songs comes back with its words and those songs under the row, and myCar is not
+    asked again."""
+    row = car_row("SoundCloud")
+    look_for(WIND, row)
+    car_touch(row, CAR_TITLES[0])
+    before = door_heard()
+    touch("keyevent", "KEYCODE_HOME")
+    time.sleep(2)
+    if not on_screen(lambda: find("Cerca"), 10):
+        raise Unseen(f"the search did not close. On the screen: {words()}")
+    go(on("Cerca"), WIND, fault=Wrong)
+    field = find(WIND)
+    begin_to_scroll(field)
+    if not wait(row, CAR_TITLES[0], within=10):
+        raise Wrong(f"the search came back, and the songs of SoundCloud are not under its row. On the screen: {words()}")
+    picture("car-kept-back")
+    if door_since(before)["search"]:
+        raise Wrong(f"the search came back, and myCar was asked again: {door_since(before)['search']}")
+    home()
+    return "back with its songs, asked nothing"
+
+
+def car_page():
+    """The page of the search has myCar with the music and video apps, its switch on and what it brings under its name; under the
+    friend, which plays at once and is off for the search, «Risponde con myCar; accesa, ascolti anche subito». Turned off there, myCar is told so, and under what it brings the switch says what the card says
+    over its yes, also to who has the screen read, with what myCar receives; and the next search has no row of its services. On
+    again, they are back, and the switch says only what it brings."""
+    home()
+    search_door()
+    house_page()
+    bring(CAR_SHORT)
+    bring(CAR_ANSWERS_PAGE)
+    if not wait("myCar", CAR_SHORT, CAR_ANSWERS_PAGE, within=10):
+        raise Wrong(f"the page has not the switch of myCar, or not what it brings, or not that the friend answers with it. On the screen: {words()}")
+    if find(CAR_RULES) or not find(CAR_HEARD_ON):
+        raise Wrong(f"with myCar on, its switch says more than what it brings, or not that and what myCar receives to who has the screen read. On the screen: {words()}")
+    picture("car-page-switch")
+    first = find("myCar"), find(PLAYER_NAME)
+    if not all(first) or not first[0][1] < first[1][1]:
+        raise Wrong(f"myCar is not first among the music and video apps: {first}")
+    tap("myCar")
+    if not until(lambda: "ready" not in adb("shell", f"cat {CAR_SAID} 2>/dev/null") and not car_kept().get("ready"), 15):
+        raise Wrong(f"myCar was turned off on the page, and it keeps {adb('shell', f'cat {CAR_SAID} 2>/dev/null')[:200]}, the search {car_kept()}")
+    bring(CAR_RULES)
+    said = find("myCar"), find(CAR_SHORT), find(CAR_RULES)
+    if not all(said) or not said[0][3] <= said[1][1] < said[1][3] <= said[2][1] or said[1][0] != said[2][0] or not find(CAR_HEARD_OFF):
+        raise Wrong(f"with myCar off, its switch does not say under what it brings, where that begins, what the card says over its yes, or not to who has the screen read with what myCar receives: at {said}. On the screen: {words()}")
+    picture("car-page-off")
+    look_for(WIND, on_web(WIND))
+    time.sleep(3)
+    if find(car_row("SoundCloud")) or find(CAR_HERE):
+        raise Wrong(f"myCar was turned off, and its services have rows. On the screen: {words()}")
+    house_page()
+    bring("myCar")
+    tap("myCar")
+    if not until(lambda: "ready" in adb("shell", f"cat {CAR_SAID} 2>/dev/null") and car_kept().get("ready"), 15):
+        raise Wrong(f"myCar was turned on again, and it keeps {adb('shell', f'cat {CAR_SAID} 2>/dev/null')[:200]}, the search {car_kept()}")
+    if not on_screen(lambda: not find(CAR_RULES) and find(CAR_HEARD_ON), 10):
+        raise Wrong(f"myCar was turned on again, and its switch still says what the card says over its yes. On the screen: {words()}")
+    look_for(WIND, car_row("SoundCloud"), CAR_HERE)
+    home()
+    return "off and on from its switch, and the rows with it; off, the switch says how myCar does it"
+
+
+def car_switch(on):
+    """The switch of myCar on the page of the search, touched once, until myCar keeps that it is [on], and the search so."""
+    tap("myCar")
+    said = lambda: "ready" in adb("shell", f"cat {CAR_SAID} 2>/dev/null")
+    if not until(lambda: said() == on and bool(car_kept().get("ready")) == on, 15):
+        raise Wrong(f"the switch of myCar was touched, and it keeps {adb('shell', f'cat {CAR_SAID} 2>/dev/null')[:200]}, the search {car_kept()}")
+
+
+def car_page_seen():
+    """Pictures, to be looked at: the page of the search with the switch of myCar on, and off, when under what it brings it says how
+    myCar does it, with the light theme over a dark photo and so with letters twice as large."""
+    first, larger = settings(), "settings put system font_scale {}"
+    put_photos()
+    try:
+        for name, id, behind, letters in (CAR_ON[0], CAR_ON[-1]):
+            adb("shell", larger.format(letters))
+            time.sleep(3)
+            start_with({**first, "theme": id, "photo": behind})
+            home()
+            search_door()
+            house_page()
+            bring(CAR_SHORT)
+            picture(f"car-page-{name}-on")
+            car_switch(False)
+            bring(CAR_RULES)
+            # All of its row in sight, from its name: with letters twice as large the sentence alone is a good part of the screen.
+            if not find("myCar"):
+                touch("swipe", 540, 900, 540, 1300, 1500)
+                time.sleep(1)
+            picture(f"car-page-{name}-off")
+            car_switch(True)
+            home()
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        home()
+    return f"{len((CAR_ON[0], CAR_ON[-1]))} looks, on and off"
+
+
+def car_quiet():
+    """Nothing that was typed for myCar, nor what it found, is in what myGlass wrote in the log, nor in its files, but the words
+    among the recent searches; and what it keeps of myCar is only its services, in no_backup."""
+    secret = {WIND, "brezza", "tramontana", "scirocco", "libeccio", "grecale", "ponente", "levante", "sconosciuta", "spenta", "zefiro",
+              *(title.lower() for title in CAR_TITLES + CAR_MORE)}
+    said, files = nothing_told(secret), kept_by(APP)
+    if CAR_FILE.lstrip("/") not in files:
+        raise Unseen(f"of the files of myGlass only these were read: {sorted(files)[:20]}")
+    kept = json.loads(files[CAR_FILE.lstrip("/")])
+    keys = {key for one in kept.get("services", []) for key in one}
+    if not keys <= {"id", "name", "video", "answers", "app"} or set(kept) - {"ready", "services"}:
+        raise Wrong(f"the search keeps more of myCar than its services: {kept}")
+    return f"{said}; {kept_nowhere(secret, files, 'myCar')}"
+
+
+def car_fails():
+    """Each error of myCar has the row say what is true, for those words: to sign in in myCar, that the phone is offline, that the
+    service did not answer in time, that myCar is in the car; under it, always, «Tutti i risultati in SoundCloud»."""
+    missing = []
+    for typed, said in CAR_FAILS:
+        row = car_row("SoundCloud", typed)
+        look_for(typed, row)
+        car_touch(row, said, car_all("SoundCloud"))
+        picture(f"car-fails-{typed.replace(' ', '-')}")
+        boxes = [find(text) for text in (row, said, car_all("SoundCloud"))]
+        if not all(boxes) or any(a[3] > b[1] for a, b in zip(boxes, boxes[1:])):
+            missing.append(f"{typed}: {boxes}")
+    home()
+    if missing:
+        raise Wrong(f"the row does not say the error over «Tutti i risultati»: {missing}")
+    return f"{len(CAR_FAILS)} errors, each said"
+
+
+def car_stop():
+    """A question that waits is stopped at the door by a letter more, and by the search that goes: its row is again as before the
+    touch. One that never comes back is said not to have come in time after 15 s, and is stopped; myCar that dies while it is asked
+    is said not to have answered, and myGlass is there all the time."""
+    row = car_row("SoundCloud", "tramontana")
+    look_for("tramontana", row)
+    before = door_heard()
+    # Where the field is, before the touch: the friend answers by itself after 13 s, and each look at the screen takes some of them.
+    field = min(boxes_of("tramontana"), key=lambda box: box[1], default=None)
+    car_touch(row, "Chiedo a SoundCloud…")
+    touch("swipe", *centre(field) * 2, 60)
+    time.sleep(2)
+    touch("keyevent", "KEYCODE_MOVE_END")
+    type_in("e")
+    if not until(lambda: door_since(before)["stop"], 10):
+        # With the covers asked for, the answer had come before the letter: nothing was waiting any more (28 December 2026).
+        if door_since(before)["art"]:
+            raise Unseen(f"the emulator was so slow that myCar answered before the letter: {door_since(before)}")
+        raise Wrong(f"a letter more, and the question to myCar was not stopped: {door_since(before)}")
+    time.sleep(10)
+    if find(CAR_TITLES[0]):
+        raise Wrong(f"what myCar found for the words of before came: {words()}")
+    look_for("tramontana", row)
+    before = door_heard()
+    car_touch(row, "Chiedo a SoundCloud…")
+    touch("keyevent", "KEYCODE_HOME")
+    if not until(lambda: door_since(before)["stop"], 10):
+        raise Wrong(f"the search was closed while myCar was asked, and it was not stopped: {door_since(before)}")
+    row = car_row("SoundCloud", "scirocco")
+    look_for("scirocco", row)
+    before = door_heard()
+    car_touch(row, "Chiedo a SoundCloud…")
+    if not wait("SoundCloud non ha risposto in tempo", within=25):
+        raise Wrong(f"myCar never answered, and the row does not say that it did not in time. On the screen: {words()}")
+    if not until(lambda: door_since(before)["stop"], 10):
+        raise Wrong(f"myCar never answered, and once that was said it was not stopped: {door_since(before)}")
+    row = car_row("SoundCloud", "libeccio")
+    look_for("libeccio", row)
+    old = running()
+    car_touch(row, "SoundCloud non ha risposto in tempo", within=25)
+    if running() != old:
+        raise Wrong(f"myCar died while it was asked, and myGlass with it: {old} then {running()}")
+    home()
+    return "stopped by a letter and by the search that went; late after 15 s; myCar dead, myGlass alive"
+
+
+def car_odd():
+    """What myCar gives is worth only what the pact says: a song at another host is no song, and a page at another host is no row of
+    all the results; titles of 200 letters are cut, on their lines; of ten songs three are under the row, and «Mostra altri» shows
+    the ten; with none, the row says that nothing was found, and «Tutti i risultati» is still there."""
+    row = car_row("SoundCloud", "grecale")
+    look_for("grecale", row)
+    car_touch(row, CAR_TITLES[0], CAR_TITLES[2], CAR_TITLES[3])
+    time.sleep(2)
+    if find(CAR_TITLES[1]) or find(car_all("SoundCloud")):
+        raise Wrong(f"a song or a page at another host is there: {words()}")
+    picture("car-odd-elsewhere")
+    row = car_row("SoundCloud", "levante")
+    look_for("levante", row)
+    car_touch(row, *CAR_TITLES[:3], SHOW_MORE)
+    time.sleep(1)
+    go(on(SHOW_MORE), CAR_TITLES[4], fault=Wrong, within=10)
+    bring(CAR_MORE[-1])
+    if not find(CAR_MORE[-1]):
+        raise Wrong(f"of the ten songs «{SHOW_MORE}» did not show the last. On the screen: {words()}")
+    row = car_row("SoundCloud", "ponente")
+    look_for("ponente", row)
+    car_touch(row, SHOW_MORE)
+    picture("car-odd-long")
+    long = [names for names, box in screen() if any(name.startswith("Vento di terra Vento") for name in names)]
+    if not long or any(len(name) > 160 for names in long for name in names if name.startswith("Vento")):
+        raise Wrong(f"a title of 200 letters is not there cut to 160: {[len(name) for names in long for name in names]}")
+    row = car_row("SoundCloud", "bonaccia")
+    look_for("bonaccia", row)
+    car_touch(row, FOUND_NONE, car_all("SoundCloud"))
+    picture("car-odd-none")
+    home()
+    return "other hosts as nothing, long titles cut, ten songs, none"
+
+
+def car_off():
+    """myCar says that it is off, or that it does not know the service: it is asked again what it has, and the rows of the search
+    are what it says then; here Spotify is not among its services any more, and the friend, off for the search, has no row."""
+    before = door_heard()
+    row = car_row("SoundCloud", "spenta")
+    look_for("spenta", row, send_to("spenta")[0])
+    time.sleep(1)
+    on(row)()
+    if not until(lambda: door_since(before)["hello"], 15):
+        raise Wrong(f"myCar said off, and it was not asked again what it has: {door_since(before)}")
+    if not on_screen(lambda: not find(send_to("spenta")[0]) and find(row) and find(CAR_HERE), 15):
+        raise Wrong(f"Spotify is not a service of myCar any more, and the row of the friend is still there, or that of SoundCloud is not as before. On the screen: {words()}")
+    picture("car-off-gone")
+    before = door_heard()
+    row = car_row("SoundCloud", "sconosciuta")
+    look_for("sconosciuta", row)
+    time.sleep(1)
+    on(row)()
+    if not until(lambda: door_since(before)["hello"], 15) or not on_screen(lambda: find(row) and find(CAR_HERE), 10):
+        raise Wrong(f"myCar did not know the service, and was not asked again, or the row is not as before: {door_since(before)}, {words()}")
+    home()
+    return "asked again after off and unknown; the row of the friend went with Spotify"
+
+
+def car_away():
+    """Without the door of myCar nothing changes: its services have no row, the friend off for the search has none, and the search
+    keeps nothing of it."""
+    adb("uninstall", MYCAR)
+    old = running()
+    restart(lambda: adb("shell", f"kill -9 {old}"))
+    home()
+    time.sleep(3)
+    look_for(WIND, on_web(WIND))
+    time.sleep(3)
+    if find(car_row("SoundCloud")) or find(CAR_HERE) or find(send_to(WIND)[0]) or find(LISTEN):
+        raise Wrong(f"myCar is gone, and there are rows of its services. On the screen: {words()}")
+    if not until(lambda: not car_kept().get("services"), 10):
+        raise Wrong(f"myCar is gone, and the search keeps {car_kept()}")
+    picture("car-away-none")
+    home()
+    return "no rows, nothing kept"
+
+
+# What car_seen looks at: the name of its pictures, the theme, the photo behind it, and how large the letters are.
+CAR_ON = (("light-on-a-dark-photo", "light", "night.png", 1.0), ("dark", "dark", None, 1.0), (PAPER, PAPER, None, 1.0),
+          ("letters-200", "light", "night.png", 2.0))
+
+
+def car_seen():
+    """Pictures, to be looked at: the rows of the services of myCar, and what SoundCloud found under its row, with the covers and
+    «Tutti i risultati», with the light theme over a dark photo, on a dark and a white ground, and over the photo with letters twice
+    as large; over the photo also an error, with the letters at 200% too, and the page with the switch of myCar."""
+    first, larger, missing = settings(), "settings put system font_scale {}", []
+    row = car_row("SoundCloud")
+    put_photos()
+    try:
+        for name, id, behind, letters in CAR_ON:
+            if letters > 1:
+                adb("shell", larger.format(letters))
+                time.sleep(3)
+            start_with({**first, "theme": id, "photo": behind})
+            look_for(WIND, LISTEN)
+            bring(row)
+            picture(f"car-seen-{name}-rows")
+            try:
+                car_touch(row, CAR_TITLES[0])
+            except Wrong as e:
+                missing.append(f"{name}: {e}")
+                continue
+            on_screen(lambda: covered(CAR_TITLES[0]), 10)
+            bring(SHOW_MORE)
+            picture(f"car-seen-{name}-found")
+            # The error that says the most, also with the letters at 200%: there it wants three lines.
+            if name in (CAR_ON[0][0], CAR_ON[-1][0]):
+                typed, said = CAR_FAILS[0]
+                look_for(typed, car_row("SoundCloud", typed))
+                car_touch(car_row("SoundCloud", typed), said, car_all("SoundCloud"))
+                picture(f"car-seen-{name}-error")
+            if name == CAR_ON[0][0]:
+                home()
+                search_door()
+                house_page()
+                bring(CAR_SHORT)
+                picture(f"car-seen-{name}-page")
+            home()
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        home()
+    if missing:
+        raise Wrong(f"not all was there: {missing}")
+    return f"{len(CAR_ON)} looks"
 
 
 # What the apps ask to have on the Home, which Android calls pinned shortcuts. In the emulator the address book asks: the
@@ -14751,6 +17985,13 @@ def unread(after):
         raise Unseen(f"{after}, the screen can't be read: uiautomator finds nothing on it")
 
 
+def still_missing(there, after):
+    """Whether what [there] finds is not on the screen [after] something, by one more look: the one that then says what is on it. Those
+    before may have missed it while a caret blinked, and the check said that the list was not there with the list among what was."""
+    unread(after)
+    return not there()
+
+
 @contextmanager
 def locked_by_pin(saved):
     """The phone has a lock meanwhile, as that of whoever has a private space; then myGlass starts again with the settings
@@ -14843,10 +18084,11 @@ def ask_for_space():
 
 def write_pin():
     """The PIN, written where Android asks for it, whose field takes a while to be there: whether the space has opened. Then it is
-    a finger again, over the clock of the phone, where a touch is for nothing: see space_pin."""
+    a finger again, over the clock of the phone, where a touch is for nothing: see space_pin. For nothing to myGlass: once in a
+    while Android 17 opens its own notifications for it, over whatever is there, and they are closed at once."""
     for _ in range(4):
         time.sleep(2)
-        adb("shell", f"input text {PIN}; sleep 1; input keyevent KEYCODE_ENTER; sleep 1; input tap 540 40")
+        adb("shell", f"input text {PIN}; sleep 1; input keyevent KEYCODE_ENTER; sleep 1; input tap 540 40; sleep 1; cmd statusbar collapse")
         if until(lambda: not lock_asked(), 12):
             break
     return until(lambda: space_said()[:2] == (False, "RUNNING_UNLOCKED"), 60)
@@ -14867,13 +18109,11 @@ def space_pin():
         turned_on_again()
         pages.append(ask_for_space())
         touch("keyevent", "KEYCODE_HOME")
-        if not on_screen(there, 20):
-            unread(f"with {pages[-1]} asking for the PIN, and the Home button touched")
+        if not on_screen(there, 20) and still_missing(there, f"with {pages[-1]} asking for the PIN, and the Home button touched"):
             raise Wrong(f"with {pages[-1]} asking for the PIN, the Home button did not bring the Home. On the screen: {words()}")
         time.sleep(6)
         seen = None
-        if not there():
-            unread(f"with {pages[-1]} asking for the PIN, after the Home button")
+        if not there() and still_missing(there, f"with {pages[-1]} asking for the PIN, after the Home button"):
             raise Wrong(f"with {pages[-1]} asking for the PIN, the Home button brought the Home, and then the list opened by itself. On the screen: {words()}")
         for name in "space-pin-first", "space-pin-again":
             pages.append(ask_for_space())
@@ -14884,8 +18124,7 @@ def space_pin():
             time.sleep(4)
             seen = None
             picture(name)
-            if not shown or not find(FIELD):
-                unread(f"after the PIN, asked by {pages[-1]}")
+            if (not shown or not find(FIELD)) and still_missing(lambda: find(FIELD), f"after the PIN, asked by {pages[-1]}"):
                 raise Wrong(f"after the PIN, asked by {pages[-1]}, the list is not there any more. On the screen: {words()}")
             if letter_heads():
                 touch("keyevent", "KEYCODE_BACK")
@@ -14897,8 +18136,7 @@ def space_pin():
             # that it is open: it is waited for, or the list could be at its end before the space is open there.
             elif not on_screen(space_in_sight, 20):
                 to_the_end()
-            if not on_screen(space_in_sight, 10):
-                unread(f"after the PIN, asked by {pages[-1]}, at the end of the list")
+            if not on_screen(space_in_sight, 10) and still_missing(space_in_sight, f"after the PIN, asked by {pages[-1]}, at the end of the list"):
                 raise Wrong(f"after the PIN, asked by {pages[-1]}, at the end of the list there is not the space open, with its clock. On the screen: {words()}")
     return (f"The phone just turned on, Android asked with {pages[0]}: the Home button brought the Home, and the PIN the list, with the space open "
             f"at its end; and so it did again, with {pages[-1]}")
@@ -14966,8 +18204,7 @@ def space_pin_letters():
         ask()
         shown = on_screen(in_sight, 20)
         picture("space-letters-opened")
-        if not shown:
-            unread("the space opened from the list from A to Z")
+        if not shown and still_missing(in_sight, "the space opened from the list from A to Z"):
             raise Wrong(f"opened from the list from A to Z, the space did not come in sight under its name, with its clock. On the screen: {words()}")
     except (Wrong, Unseen):
         # Nobody else puts the settings back before there is a PIN to take away; and what went wrong first is what is said.
@@ -14998,8 +18235,7 @@ def space_pin_letters():
         touch("swipe", x, bottom, x, bottom, 60)
         shown = on_screen(in_sight, 20)
         picture("space-pin-letters-opened")
-        if not shown:
-            unread(f"after the PIN, asked by {page} from the list from A to Z")
+        if not shown and still_missing(in_sight, f"after the PIN, asked by {page} from the list from A to Z"):
             clocks = [box for names, box in screen() if len(box) == 4 and any(name.startswith(CLOCK[0]) for name in names)]
             raise Wrong(f"after the PIN, asked by {page} from the list from A to Z, the list is not there from A to Z with the clock of the space in sight under its name: "
                         f"the name at {find(SPACE_NAME)}, the clocks at {clocks}. On the screen: {words()}")
@@ -15024,10 +18260,10 @@ def space_pin_search():
 
     with locked_by_pin(first):
         page = asked_elsewhere(ask)
-        shown = on_screen(lambda: views(text="spazio privato") and find(CLOCK[0]) and not find(SPACE_ROW), 20)
+        found = lambda: views(text="spazio privato") and find(CLOCK[0]) and not find(SPACE_ROW)
+        shown = on_screen(found, 20)
         picture("space-pin-search-opened")
-        if not shown:
-            unread(f"after the PIN, asked by {page} from the search")
+        if not shown and still_missing(found, f"after the PIN, asked by {page} from the search"):
             raise Wrong(f"after the PIN, asked by {page} from the search, the search is not there with its words and the clock of the space. On the screen: {words()}")
     how = "which stopped the Home" if page == "ConfirmLockPassword" else "over the Home, which only stood still"
     return f"Asked by {page} from the search, {how}: after the PIN the search is there, with the clock of the space"
@@ -17067,6 +20303,527 @@ def space_collections_large():
     return f"With the icons at 130% the clock of the space is at {clocks[0]} under the collections, and held it has its menu"
 
 
+# Everything together (search/Results.kt, ricerca.md): what the pieces of the search are when the same words reach all of them. The
+# friend is a house whose list Note takes the notes, and a music app; the stranger is a second music app, which finds more songs than
+# a row shows; both are on for the search, and the calendar has a dentist to come and four over. The words are among the recent
+# searches, and a touch writes them with no letter typed: the emulator takes two seconds for each.
+TOGETHER, TOGETHER_FOUND, STRANGER_NAME = "dentista domani alle 15", "dentista", "Stranger"
+# The recent searches of the group, the newest first: the first reached a music app, and has its icon.
+TOGETHER_RECENT = [(TOGETHER, {"kind": "package", "key": FRIENDLY}), (TOGETHER_FOUND, {"kind": "event", "colour": -12616225}),
+                   ("monte bianco", {"kind": "wiki"}), ("luce studio", {"kind": "house", "key": "light"})]
+# What on the screen says that a group of the search is there: its title, or of the notes the start of their row.
+GROUP_TITLES = {"Conversazioni": "Chats", "Impostazioni di Android": "Pages", "Contatti": "People", "Impegni": "Events", "Casa": "House",
+                "Musica": "Music", "SMS": "Sms", "Tra le notifiche": "Notices", "File": "Files", "Da ascoltare": "Listen",
+                "Da guardare": "Watch", "Da scaricare": "Downloads", "Nuovo impegno": "Plan", "Sul web": "Web", "Negli store": "Stores",
+                "Dal web": "FromWeb"}
+TOGETHER_LOOKS = (("light-on-a-dark-photo", "light", "night.png", 1.0), ("dark", "dark", None, 1.0), ("light", "light", None, 1.0),
+                  ("letters-200", "light", "night.png", 2.0))
+# The new events of together-new, each among the recent searches: where two apps open one and nobody chose; of two hours; one
+# that is already in the calendar, by the words of its title; and one in English.
+NEW_TOGETHER = {"newday": TOGETHER, "hours": "riunione domani dalle 9 alle 11", "both": "cena sabato", "english": "dinner tomorrow at 7:30pm"}
+# Which of them each look has: all in the first, the card where two apps open it in all, and the one with the events in all but light,
+# where together-new-high has it. With more the group took longer than nine minutes with Android 17 (28 December 2026).
+NEW_LOOKS = (("light-on-a-dark-photo", "light", "night.png", 1.0, ("newday", "hours", "both", "english")), ("dark", "dark", None, 1.0, ("newday", "both")),
+             ("light", "light", None, 1.0, ("newday",)), ("letters-200", "light", "night.png", 2.0, ("newday", "both")))
+# Words that are all of the name of what is found write no event (namedIn): the titles of those in the calendar have more. Four to
+# come, on the next four Saturdays, and two of the Saturdays before: «cena sabato» has the card of a new event, and under it the first
+# of them as a row as tall as the others (not a second card with the same large day), two rows, «Mostra altri» and the row of those over.
+SUPPERS = (("Cena sabato da Elena", 0), ("Cena sabato con Ada", 7), ("Cena sabato al mare", 14), ("Cena sabato dai nonni", 21),
+           ("Cena sabato da Elena", -7), ("Cena sabato con Ada", -14))
+# How far from the top the card of a new event may end under the events found, with the keyboard, for it to stay under them (the
+# coordinator, 28 December 2026): further down, who writes a day and an hour wants to write it down, and the group Plan goes over Events.
+PLAN_HIGH = 520
+MORE_EN = "Show more"
+
+
+def player_of(app, like):
+    """This app, the friend or the stranger, is opened to be like a music app, as [like] says: from then on Android has its service,
+    its covers and its own search. Its process begins again."""
+    adb("shell", "am", "force-stop", app)
+    adb("shell", "am", "start", "-W", "-n", f"{app}/{FRIENDLY}.FriendActivity", "--es", "like", like)
+    if not until(lambda: f"{FRIENDLY}.Records" in adb("shell", "dumpsys", "package", app).partition("enabledComponents:")[2], 30):
+        raise Unseen(f"{app} was opened to be like {like}, and Android has no service of it")
+
+
+def players_asked():
+    """How many times myGlass has connected to each music app since the emulator is there, which it does only to ask it: {app: times}."""
+    told = re.findall(rf"The player of (\S+) is connected by {re.escape(APP)}", adb("shell", "logcat", "-d", "-s", "Friend"))
+    return {app: told.count(app) for app in (FRIENDLY, STRANGE)}
+
+
+def recents_are(written):
+    """These (words, what they reached) are the recent searches, the newest first and a minute apart: written by hand while myGlass is
+    held still, which then starts again to read them."""
+    folder, now, old = os.path.dirname(RECENT_FILE), int(adb("shell", "date", "+%s")) * 1000, running()
+    said = [{"words": typed, "at": {"wall": now - at * 60_000}, "reached": reached} for at, (typed, reached) in enumerate(written)]
+    put = (f"mkdir -p {folder}; cat > {RECENT_FILE}; chown $(stat -c %U:%G {folder}/..) {folder} {RECENT_FILE};"
+           f" chcon $(stat -c %C {folder}/..) {folder} {RECENT_FILE}")
+    restart(lambda: adb("shell", f"kill -STOP {old}; {put}; kill -9 {old}", input=json.dumps(said)))
+    if adb("shell", "cat", RECENT_FILE).count('"words"') != len(written):
+        raise Unseen(f"the recent searches could not be written in {RECENT_FILE}")
+
+
+def together_ready():
+    """The friend is a house that writes notes, with its list Note chosen, and a music app; the stranger is a music app that finds more
+    songs than a row shows; both are on for the search, all by the short way. The first four apps of the Home are those opened more,
+    and TOGETHER_RECENT are the recent searches."""
+    put_app(FRIEND, "the friend")
+    put_app(STRANGER, "the stranger")
+    notes_is("house-notes")
+    player_of(FRIENDLY, "player")
+    player_of(STRANGE, "player-many")
+    by, other = friend_key(), re.search(r"[0-9a-f]{64}", key_of(STRANGE) or "")
+    if not other:
+        raise Unseen(f"Android does not say which key the stranger was signed with: {key_of(STRANGE)}")
+    files = {
+        LOOKS: {**chosen(), "groups": {**looks(), "House": True}, "notes": "house", "players": [FRIENDLY, STRANGE]},
+        GRANTED: {"house": {"app": FRIENDLY, "by": by}, "notes": {"by": {"app": FRIENDLY, "by": by}, **NOTE_LIST},
+                  "players": [{"app": FRIENDLY, "by": by}, {"app": STRANGE, "by": other[0]}]},
+    }
+    old = running()
+    lines = [f"kill -STOP {old}"]
+    for file, what in files.items():
+        folder = os.path.dirname(file)
+        lines.append(f"echo {shlex.quote(json.dumps(what))} > {file}; chown $(stat -c %U:%G {folder}) {file}; chcon $(stat -c %C {folder}) {file}")
+    restart(lambda: adb("shell", "; ".join([*lines, f"kill -9 {old}"])))
+    if chosen().get("players") != [FRIENDLY, STRANGE]:
+        raise Unseen(f"the two music apps could not be turned on by hand: {chosen()}")
+    recents_are(TOGETHER_RECENT)
+    opened_more(4)
+
+
+def group_order():
+    """The groups of the search in the order of the design, as Group has them in search/Groups.kt: that of the results."""
+    found = re.search(r"enum class Group \{([^}]*)\}", Path("app/src/main/java/io/github/sirionero/myglass/search/Groups.kt").read_text())
+    if not found:
+        raise Unseen("search/Groups.kt has no enum class Group")
+    return [one.strip() for one in found[1].split(",") if one.strip()]
+
+
+def note_order(design):
+    """The order of the groups of the [design] where the words are a note more than a title, three of them or more or a new event
+    (withJot in search/Listen.kt): the row of a note (Jot) right under what the phone finds, after Files, over Listen, Watch,
+    Downloads, Web, Stores and FromWeb."""
+    rest = [one for one in design if one != "Jot"]
+    at = rest.index("Files") + 1
+    return rest[:at] + ["Jot"] + rest[at:]
+
+
+def new_events_many():
+    """The friend opens the page of a new event too, beside the calendar of the emulators: Android asks which, as nobody chose. The
+    calendar has SUPPERS, and the recent searches the words of NEW_TOGETHER."""
+    put_app(FRIEND, "the friend")
+    adb("shell", "pm", "enable", NEW_EVENTS)
+    adb("shell", "pm", "enable", CALENDAR[1])
+    said = adb("shell", "cmd", "package", "query-activities", "--brief", "-a", "android.intent.action.INSERT", "-t", NEW_EVENT, "-d", EVENTS)
+    there = {found[1] for found in re.finditer(r"^\s*([\w.]+)/", said, re.M)}
+    if not {FRIENDLY, CALENDAR[1]} <= there:
+        raise Unseen(f"the page of a new event is opened by {sorted(there)}, and not by both the friend and the calendar of the emulators")
+    now, midnight, zone = emulator_day()
+    saturday = midnight + (5 - time.gmtime(now + zone).tm_wday) % 7 * 86400
+    said = [an_event(title, saturday + days * 86400 + 20 * 3600, saturday + days * 86400 + 22 * 3600 + 1800) for title, days in SUPPERS]
+    have = adb("shell", f"content query --uri {EVENTS} --projection title")
+    if any(f"title={title}" not in have for title, _ in SUPPERS):
+        raise Unseen(f"the calendar of the emulator did not take {SUPPERS}: {' '.join(one for one in said if one)[:200]}")
+    recents_are([(typed, {"kind": "event", "colour": -12616225}) for typed in NEW_TOGETHER.values()])
+
+
+def from_recent(typed, field=FIELD, clear=CLEAR, more="Mostra altri"):
+    """These words written in the field by a touch on their recent search, with the field empty, under «Mostra altri» if they are not
+    among the first; then there is what they find, and the keyboard stays down. The keyboard goes first: uiautomator has what is under
+    it, and a touch there would be a letter."""
+    if writing():
+        begin_to_scroll(find(field))
+    if not find(typed) and find(more):
+        tap(more)
+        time.sleep(2)
+    if not find(typed):
+        bring(typed)
+    go(on(typed), clear)
+    if find(field):
+        raise Unseen(f"a touch on the recent search {typed} did not write it in the field. On the screen: {words()}")
+
+
+def field_of(typed, clear=CLEAR):
+    """The box of the field with these words, or of its X: the screen is read again while it can't be, as when the keyboard has just
+    gone and the caret blinks."""
+    if not on_screen(lambda: find(typed) or find(clear), 12):
+        raise Unseen(f"neither {typed} nor {clear} is on the screen. On the screen: {words()}")
+    return find(typed) or find(clear)
+
+
+def keyboard_up(typed):
+    """The keyboard brought by a touch on these words in the field, as for who has typed them: a touch on their recent search leaves
+    it down (from_recent). The cursor goes to their end, as after the last letter."""
+    field = find(typed)
+    if not field:
+        raise Unseen(f"{typed} is not in the field. On the screen: {words()}")
+    touch("tap", *centre(field))
+    if not until(writing, 10):
+        raise Unseen(f"a touch on {typed} in the field did not bring the keyboard")
+    touch("keyevent", "KEYCODE_MOVE_END")
+    # Android says that it is there a moment before it is drawn.
+    until(lambda: keyboard_top() is not None, 5)
+    time.sleep(1)
+
+
+def group_of(names):
+    """The group of the search that these names of a thing on the screen say is there, if they say one."""
+    for name in names:
+        if name in GROUP_TITLES:
+            return GROUP_TITLES[name]
+        if name.startswith("Scrivi “"):
+            return "Jot"
+    return None
+
+
+def groups_down(most=8):
+    """The groups that the results have, from where the list is to its end, each once, in the order in which they come down it: each
+    screen is read from its top, and a swipe moves the list by less than a screen."""
+    order = []
+    for _ in range(most):
+        for _, one in sorted((box[1], group_of(names)) for names, box in screen() if len(box) == 4 and group_of(names)):
+            if one not in order:
+                order.append(one)
+        before = screen()
+        touch("swipe", 540, 1700, 540, 1000, 1500)
+        time.sleep(1)
+        if screen() == before:
+            break
+    return order
+
+
+def pictures_down(name, most):
+    """Pictures of the list from where it is to its end, a swipe apart, at most so many: name-1, name-2… How many it took."""
+    for at in range(1, most + 1):
+        picture(f"{name}-{at}")
+        before = screen()
+        touch("swipe", 540, 1700, 540, 900, 1500)
+        time.sleep(1)
+        if screen() == before:
+            return at
+    return most
+
+
+def together_order():
+    """«dentista domani alle 15», from its recent search, has the new event, the note, the rows of the two music apps and the web, in
+    the order of the design (Group), with the note right under what the phone finds, over the music (note_order): four words and a
+    new event. Go on the keyboard sends the words to nobody: no music app is asked, no line is written, nothing opens. A touch on the row of the friend asks the friend alone, and its songs come under it; one on the note writes it once, asks
+    no music app and opens nothing."""
+    opens_empty("With two music apps, the notes and the calendar on")
+    rows = [f"Cerca “{TOGETHER}” in\u00a0{PLAYER_NAME}", f"Cerca “{TOGETHER}” in\u00a0{STRANGER_NAME}"]
+    note, written = jot_row(TOGETHER), f"Scritta in Note. {TOGETHER}"
+    from_recent(TOGETHER)
+    keyboard_up(TOGETHER)
+    if not wait(PLAN, *rows, within=20):
+        raise Wrong(f"{TOGETHER} has not the rows of the two music apps and the new event, with the keyboard. On the screen: {words()}")
+    asked, noted = players_asked(), notes_asked()
+    touch("keyevent", "KEYCODE_ENTER")
+    time.sleep(5)
+    if front() != APP or players_asked() != asked or notes_asked() != noted:
+        raise Wrong(f"Go on the keyboard, with a row that Go does not open first, did something: in front {front()}, the music apps "
+                    f"asked {players_asked()} times and before {asked}, lines written and taken back {notes_asked()} and before {noted}")
+    if not until(lambda: not writing(), 10):
+        raise Wrong("Go on the keyboard, with a row that Go does not open first, left the keyboard there")
+    begin_to_scroll(field_of(TOGETHER))
+    if not wait(note, within=20):
+        raise Wrong(f"{TOGETHER} has no row of the note, as {note!r}. On the screen: {words()}")
+    order, design = groups_down(), note_order(group_order())
+    places = [design.index(one) for one in order]
+    if places != sorted(places) or not {"Listen", "Plan", "Web", "Jot"} <= set(order):
+        raise Wrong(f"from the top the results of {TOGETHER} are {order}: with a new event the design has the groups in the order {design}, "
+                    f"the note over the music, and these words reach the music apps (Listen), a new event (Plan), the web and a note (Jot)")
+    # From the top again: the same words, from the recent search.
+    go(on(CLEAR), FIELD)
+    from_recent(TOGETHER)
+    begin_to_scroll(field_of(TOGETHER))
+    if not wait(*rows, within=15):
+        raise Wrong(f"the same words again have not the rows of the two music apps. On the screen: {words()}")
+    ask_friend(TOGETHER, SONGS[0])
+    friend = players_asked()
+    if friend != {FRIENDLY: asked[FRIENDLY] + 1, STRANGE: asked[STRANGE]} or notes_asked() != noted or front() != APP:
+        raise Wrong(f"a touch on the row of the friend was to ask the friend alone, once: the music apps were asked {friend} times, "
+                    f"and before {asked}; lines written and taken back {notes_asked()}, and before {noted}; in front {front()}")
+    songs = find(SONGS[0])
+    bring(note)
+    moved = find(SONGS[0]) != songs
+    time.sleep(1)
+    go(on(note), written, fault=Wrong, within=20)
+    time.sleep(3)
+    if notes_asked() != (noted[0] + 1, noted[1]) or players_asked() != friend or front() != APP:
+        raise Wrong(f"a touch on the note was to write it once, and nothing else: lines written and taken back {notes_asked()}, and "
+                    f"before {noted}; the music apps asked {players_asked()} times, and before {friend}; in front {front()}")
+    if not moved and not find(SONGS[0]):
+        raise Wrong(f"the note was written, and the songs of the friend went from under its row. On the screen: {words()}")
+    picture("together-order-written")
+    return f"from the top {', '.join(order)}; Go sent nothing; the friend was asked once and the stranger never; the note was written once"
+
+
+def together_kept():
+    """«dentista» from its recent search, with the row of the events over opened, the stranger asked and all its songs shown with
+    «Mostra altri»: closed with Back, the search comes back from its button with all of that as it was, and the stranger is not asked
+    again (Left, Opened)."""
+    opens_empty("With two music apps, the notes and the calendar on")
+    from_recent(TOGETHER_FOUND)
+    field = field_of(TOGETHER_FOUND)
+    begin_to_scroll(field)
+    over, opened, row = past_row(4), past_row(4, open=True), f"Cerca “{TOGETHER_FOUND}” in\u00a0{STRANGER_NAME}"
+    if not wait(over, within=20):
+        raise Wrong(f"«{TOGETHER_FOUND}» has not the row of the four events over. On the screen: {words()}")
+    time.sleep(1)
+    go(on(over), opened, fault=Wrong)
+    bring(row)
+    time.sleep(1)
+    go(on(row), SONGS[0], fault=Wrong, within=15)
+    bring(SONGS[2])
+    more = min((box for box in boxes_of("Mostra altri") if find(row) and box[1] > find(row)[3]), key=lambda box: box[1], default=None)
+    if not more:
+        raise Wrong(f"the stranger found five songs, and there is no «Mostra altri» under its three. On the screen: {words()}")
+    time.sleep(1)
+    touch("swipe", *centre(more) * 2, 60)
+    if not wait(MORE_SONGS[0], within=10):
+        raise Wrong(f"«Mostra altri» did not show all the songs of the stranger. On the screen: {words()}")
+    picture("together-kept-before")
+    asked = players_asked()
+    for _ in range(2):
+        back()
+        if on_screen(lambda: find("Cerca") and not find(CLEAR), 10):
+            break
+    else:
+        raise Unseen(f"Back did not close the search. On the screen: {words()}")
+    go(on("Cerca"), CLEAR, fault=Wrong)
+    if not find(TOGETHER_FOUND):
+        raise Wrong(f"the search closed with Back did not come back with its words. On the screen: {words()}")
+    # Where the field is at rest: this look may have caught it on its way up from the button.
+    begin_to_scroll(field)
+    for _ in range(4):
+        if find(MORE_SONGS[0]):
+            break
+        touch("swipe", 540, 1700, 540, 1200, 1500)
+        time.sleep(1)
+    songs = bool(find(MORE_SONGS[0]))
+    # Up a little, never to the top: a finger that pulls the list down from there takes the search away.
+    if not find(opened):
+        touch("swipe", 540, 900, 540, 1300, 1500)
+        time.sleep(1)
+    picture("together-kept-again")
+    wrong = [what for what, bad in ((f"all the songs of the stranger ({MORE_SONGS[0]})", not songs), (f"the row of those over open, as «{opened}»", not find(opened)),
+                                    (f"the stranger not asked again, which was asked {players_asked()[STRANGE] - asked[STRANGE]} times more", players_asked() != asked)) if bad]
+    if wrong:
+        raise Wrong(f"the search found again has not {'; '.join(wrong)}: see together-kept-again.png. On the screen: {words()}")
+    return f"found again with the row of those over open and the five songs of the stranger, asked {asked[STRANGE]} times in all"
+
+
+def together_themes(looks):
+    """Pictures, to be looked at, under these [looks]: the search with its field empty, the apps opened more and the recent searches,
+    with the keyboard; «dentista domani alle 15» written from its recent search, with the keyboard, and then from the top of its
+    results to their end: the new event, the two music apps, the web, the note; and «dentista», with the dentist to come, the row of
+    those over and the music apps: one word writes no note."""
+    adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
+    put_photos()
+    first, larger, missing = settings(), "settings put system font_scale {}", []
+    try:
+        for name, id, behind, letters in looks:
+            if letters > 1:
+                adb("shell", larger.format(letters))
+                time.sleep(3)
+            start_with({**first, "theme": id, "photo": behind})
+            opens_empty(f"Under {name}")
+            as_it_comes(f"together-{name}-empty", 4)
+            for typed, kind, wanted in ((TOGETHER, "plan", PLAN), (TOGETHER_FOUND, "events", IN_EVENTS)):
+                from_recent(typed)
+                if kind == "plan":
+                    keyboard_up(typed)
+                    # As long as the caret blinks the screen can't be read.
+                    as_it_comes(f"together-{name}-typed", 4)
+                begin_to_scroll(field_of(typed))
+                if not wait(wanted, within=20):
+                    missing.append(f"{name}: {typed} has no {wanted}")
+                pictures_down(f"together-{name}-{kind}", 3 if letters == 1 else 6)
+                go(on(CLEAR), FIELD)
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        home()
+    if missing:
+        raise Wrong("; ".join(missing))
+
+
+def together_page(looks):
+    """Pictures, to be looked at, of all of the page of the search, from its top to its end, with two music apps on, the notes in a
+    list of the house, the search kept, the recent searches and the apps opened more: under these [looks]."""
+    put_photos()
+    first, larger = settings(), "settings put system font_scale {}"
+    try:
+        for name, id, behind, letters in looks:
+            if letters > 1:
+                adb("shell", larger.format(letters))
+                time.sleep(3)
+            start_with({**first, "theme": id, "photo": behind})
+            home()
+            search_door()
+            where_to_look()
+            time.sleep(2)
+            pictures_down(f"together-page-{name}", 8 if letters == 1 else 20)
+            back_to_search()
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        home()
+
+
+def together_new_high():
+    """«cena sabato», from its recent search, with the keyboard: the events found are three rows, the first of them a row as the others
+    and not a card (the card of a new event is over it), «Mostra altri» and the row of those over, and the card of a new event is
+    where the order of the groups has it. Where it ends, from the top: under
+    the events it may end at PLAN_HIGH dp at the most; over them, as Group has it now, it is right over the events. Under the light
+    look, which together-new-themes has not for these words."""
+    adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
+    start_with({**settings(), "theme": "light", "photo": None})
+    opens_empty("With events on four Saturdays to come and two over")
+    typed = NEW_TOGETHER["both"]
+    from_recent(typed)
+    keyboard_up(typed)
+    over = past_row(2)
+    if not on_screen(lambda: find(IN_EVENTS) and find(over) and find("Mostra altri"), 20):
+        raise Unseen(f"«cena sabato» has not, with the keyboard, the events with «Mostra altri» and the row of those over, or the screen "
+                     f"could not be read. On the screen: {words()}")
+    # The card comes with the events, or right after them; under them it may be where the keyboard covers the list.
+    on_screen(plan_said, 3)
+    as_it_comes("together-new-high", 1)
+    seen, events = plan_said(), find(IN_EVENTS)
+    if not seen:
+        begin_to_scroll(field_of(typed))
+        if not on_screen(plan_said, 10):
+            raise Unseen(f"«cena sabato» has no card of a new event, also without the keyboard. On the screen: {words()}")
+        as_it_comes("together-new-high-down", 1)
+        raise Wrong(f"with the keyboard the card of a new event is not on the screen, under the events: it may end at {PLAN_HIGH} dp from "
+                    f"the top at the most, and further down the group Plan goes over Events")
+    card = seen[1]
+    density = int(re.findall(r"\d+", adb("shell", "wm", "density"))[-1])
+    end = card[3] * 160 / density
+    under = card[1] > events[1]
+    said = f"the card of a new event is {'under' if under else 'over'} the events, and ends {end:.0f} dp from the top ({card[3]} px at {density} dpi)"
+    if under and end > PLAN_HIGH:
+        raise Wrong(f"{said}: under the events it may end at {PLAN_HIGH} dp at the most, and further down the group Plan goes over Events")
+    return said
+
+
+def together_new():
+    """Pictures, to be looked at, of the card of a new event where two apps open it and nobody chose which, with the sheet of the
+    calendar and «Si apre nel calendario»: of an hour, of two hours, and «cena sabato» with the suppers of SUPPERS in the calendar,
+    found by the words of their titles, beside the card that would write another; one in English. Under the looks of NEW_LOOKS."""
+    adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
+    put_photos()
+    first, larger, missing = settings(), "settings put system font_scale {}", []
+    language = lambda which: adb("shell", f"cmd locale set-app-locales {APP} --user 0 --locales {which}")
+    try:
+        for name, id, behind, letters, kinds in NEW_LOOKS:
+            if letters > 1:
+                adb("shell", larger.format(letters))
+                time.sleep(3)
+            start_with({**first, "theme": id, "photo": behind})
+            opens_empty(f"Under {name}")
+            for kind in (one for one in kinds if one != "english"):
+                typed = NEW_TOGETHER[kind]
+                from_recent(typed)
+                begin_to_scroll(field_of(typed))
+                if not on_screen(lambda: find(PLAN) and (kind != "both" or find(IN_EVENTS)), 20):
+                    missing.append(f"{name}: {typed} has not {'the event and ' if kind == 'both' else ''}the card of a new event")
+                pictures_down(f"together-new-{name}-{kind}", 2 if letters == 1 else 4)
+                go(on(CLEAR), FIELD)
+            if "english" not in kinds:
+                continue
+            # In English: the pill is touched where it is in Italian, as «Search» is also the name of Android's own search app.
+            home()
+            pill = find("Cerca")
+            if not pill:
+                raise Unseen(f"the Home has no pill of the search. On the screen: {words()}")
+            language("en-US")
+            if not wait(SEARCH_EN, within=40):
+                raise Unseen(f"in English the Home did not come back. On the screen: {words()}")
+            search_door(touch_it=lambda: touch("swipe", *centre(pill) * 2, 60), field=FIELD_EN, clear=CLEAR_EN)
+            typed = NEW_TOGETHER["english"]
+            from_recent(typed, FIELD_EN, CLEAR_EN, MORE_EN)
+            begin_to_scroll(field_of(typed, CLEAR_EN))
+            if not on_screen(lambda: find("New event"), 20):
+                missing.append(f"{name}: in English {typed} has no card of a new event")
+            pictures_down(f"together-new-{name}-english", 2)
+            language("it-IT")
+            if not wait("Cerca", within=40):
+                raise Unseen(f"back in Italian the Home did not come back. On the screen: {words()}")
+    finally:
+        language("it-IT")
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        home()
+    if missing:
+        raise Wrong("; ".join(missing))
+
+
+# How far at the least the row of a note, which has no title, begins under the row of those over at the end of the events: as after
+# any other group (20 dp), and not as a group with a title under «Mostra altri», which has room of its own under it (8).
+NOTE_APART = 19
+
+
+def together_new_note():
+    """«cena sabato» with the notes on, to the list Note of the friend, light over a dark photo, and the keyboard gone: under the card
+    of a new event and the events, with «Mostra altri» and the row of those over, the row of the note, which has no title. From the
+    row of those over it is NOTE_APART dp at the least: at 8 it looked like one more row of the events."""
+    global seen
+    notes_is("house-notes")
+    by, kept = friend_key(), chosen()
+    try:
+        allowed = json.loads(adb("shell", "cat", GRANTED))
+    except ValueError:
+        allowed = {}
+    files = {
+        LOOKS: {**kept, "groups": {**looks(), "House": True}, "notes": "house"},
+        GRANTED: {**allowed, "house": {"app": FRIENDLY, "by": by}, "notes": {"by": {"app": FRIENDLY, "by": by}, **NOTE_LIST}},
+    }
+    old = running()
+    lines = [f"kill -STOP {old}"]
+    for file, what in files.items():
+        folder = os.path.dirname(file)
+        lines.append(f"echo {shlex.quote(json.dumps(what))} > {file}; chown $(stat -c %U:%G {folder}) {file}; chcon $(stat -c %C {folder}) {file}")
+    restart(lambda: adb("shell", "; ".join([*lines, f"kill -9 {old}"])))
+    if chosen().get("notes") != "house":
+        raise Unseen(f"the notes could not be sent to the list Note by hand: {chosen()}")
+    put_photos()
+    start_with({**settings(), "theme": "light", "photo": "night.png"})
+    opens_empty("With the notes on")
+    typed = NEW_TOGETHER["both"]
+    from_recent(typed)
+    begin_to_scroll(field_of(typed))
+    over = past_row(2)
+    note = lambda: next((box for names, box in screen() if len(box) == 4 and any(n.startswith(f"Scrivi “{typed}”") for n in names)), None)
+    if not on_screen(lambda: find(IN_EVENTS) and find(over) and note(), 20):
+        if not find(IN_EVENTS) or not find(over):
+            raise Unseen(f"«cena sabato» has not the events with the row of those over, or the screen could not be read. On the screen: {words()}")
+        raise Wrong(f"with the notes on, «cena sabato» has no row of a note under the events. On the screen: {words()}")
+    # Rows that come late move those under them: the two boxes are taken when two looks in a row have them the same.
+    boxes = None
+    for _ in range(5):
+        time.sleep(1)
+        seen = None
+        now = (find(over), note())
+        if None not in now and now == boxes:
+            break
+        boxes = now
+    past, row = boxes
+    if past is None or row is None:
+        raise Unseen(f"the row of those over or the row of the note went from the screen. On the screen: {words()}")
+    density = int(re.findall(r"\d+", adb("shell", "wm", "density"))[-1])
+    apart = (row[1] - past[3]) * 160 / density
+    said = f"the top of the row of the note is {apart:.0f} dp under the end of the row of those over ({row[1] - past[3]} px at {density} dpi)"
+    if apart < NOTE_APART:
+        raise Wrong(f"{said}: it has no title, and nearer than {NOTE_APART} dp it looks like one more row of the events")
+    return said
+
+
 def group(name, *ready):
     """Where a group begins in STEPS: its name, and what gets a newly installed myGlass ready for its checks."""
     return name, ready
@@ -17086,14 +20843,26 @@ A_FRIEND = "the friend is installed, and tells Android about its conversations",
 MESSAGES_ON = "text messages come, the friend writes, and the search looks in both, allowed from the shell", messages_on
 A_PERSON = "somebody is put in the address book, with a number", a_person
 A_HOUSE = "the friend is installed with a house, which is on", a_house
+A_CAR = "the friend is installed as myCar, with its door", lambda: a_car()
+A_JOT_HOUSE = "the friend is installed with a house that writes notes, which is on", a_jot_house
+A_JOT = "the friend is installed with a house that writes notes, which is on, and notes go to its list Note", a_jot
+REAL_NOTES_IN = "the real apps of notes are installed", notes_real_in
 TO_PLAY = "the friend is installed, to play something", lambda: put_app(FRIEND, "the friend")
 A_PLAYER = "the friend is installed, and opened to be a music app", a_player
 A_PLAYER_ON = "the friend is installed as a music app, which is on for the search", a_player_on
+CAR_YES = "the card of myCar comes on the still Home, and its yes is said", car_yes
 A_MAP = "the friend is installed, as the only map of the phone", lambda: put_app(FRIEND, "the friend")
 AN_AGENDA = "the calendar has some events, and the search is allowed to look there, and does", an_agenda
+PAST_EVENTS = "the calendar has events to come and over, some of years ago, and the search is allowed to look there, and does", past_ready
 MY_EVENTS = "the calendar has a breakfast going on, a lunch tomorrow and a birthday after it", agenda_ready
 AGENDA_ON = "myGlass may read the calendar, and the widget of the events is at the top of the first page", agenda_on
 A_CALENDAR = "the friend is installed, to be the calendar of the phone while that of the emulators is turned off", lambda: put_app(FRIEND, "the friend")
+NEW_EVENTS_FRIEND = "the friend is installed, as the only app that opens a new event, and the clock is that of Rome", friend_new_events
+NEW_EVENTS_MANY = ("the friend is installed, and opens a new event beside the calendar of the emulators: nobody chose which; the calendar has suppers on "
+                   "Saturdays, and the recent searches the words of the new events", new_events_many)
+TOGETHER_READY = ("the friend is a house that writes notes in its list Note and a music app, the stranger a music app that finds many songs, both on "
+                  "for the search, with the apps opened more and recent searches", together_ready)
+REAL_CALENDARS_IN = "Etar and Fossify Calendar are installed, those that the workflow brought, with a calendar of the phone to write in", calendars_in
 NO_CALENDAR = "the phone has no calendar that anybody sees, myGlass may read it, the search looks there, and the widget of the events is at the top of the first page", no_calendar
 A_BROWSER = "a real browser is downloaded, put on the phone, and opened on a page that this machine gives it", a_browser
 A_SPACE = "a private space is made from the shell, with the clock of the emulator in it, and started", a_space
@@ -17243,6 +21012,35 @@ STEPS = [
     ("focus-early", "a finger that comes before the search is gone has the list if it goes up and the search with its keyboard if it goes down, twice in a row", focus_early),
     ("focus-closed", "with the search closed nothing of it is drawn: the phone turns in the hand, and at each frame the glass drawn is that of the Home", focus_closed),
     ("focus-unmoved", "with Android's movements taken away there is the button or the field, and nothing between the two", focus_unmoved),
+    # On an emulator of its own: it compiles myGlass whole, which no other check is to find.
+    group("letters", OPENED),
+    ("first-letter", "the first letter typed in the search just opened has its rows in about the time of the others, with myGlass as it is installed and compiled whole, and no key takes myGlass more than two seconds", first_letter),
+    # The search that keeps itself: closed without reaching anything it comes back for a while; what reached something is among the
+    # recent searches. In six groups, as all of it would take longer than a group is meant to.
+    group("keep", OPENED),
+    ("keep-ways", "however the search alone is closed without reaching anything, its button brings it back with all its words chosen and the keyboard, and a letter takes their place; the Home never shows them, and the list pulled up has its field empty", keep_ways),
+    ("keep-ends", "the X ends it; so does a row that reaches something, whose words are then among the recent searches; myGlass ended, the search opens empty and the recent searches are still there", keep_ends),
+    # The last one: it is about all that was typed before it.
+    ("keep-quiet", "nothing that was typed is in the log; the words that were only kept are in no file, and those that reached something only in no_backup/recent.json", keep_quiet),
+    group("keep-space", OPENED, A_SPACE),
+    ("keep-locked", "a search closed with the private space open comes back once it is locked with its words, and without the clock of the space", keep_space),
+    ("keep-hidden", "the name of the private space written whole is never kept: locked, and hidden from Android 16, and closed with Back, opened from its row and closed with the Home button, open and closed with Back: each time the search opens empty", keep_hidden),
+    ("keep-expires", "five minutes after it was closed, as nobody chose otherwise, the search is gone, and its button opens it empty", keep_time),
+    group("keep-seen", OPENED),
+    ("keep-chosen", "the page has «Tieni la ricerca» with its four times, 5 minuti until somebody chooses; with No a search closed is not kept, and with 5 minuti again it is", keep_chosen),
+    ("keep-themes", "pictures of the search that comes back with its words chosen, and of the page, light over a photo, dark, on white and with letters twice as large", keep_seen),
+    group("recent", OPENED),
+    ("recent-enters", "words that opened a page of Android's settings are among the recent searches, under the apps opened more; those that opened an app of the row of the apps are not, nor three signs; with none there is no title", recent_enters),
+    ("recent-shown", "of eight recent searches three rows and «Mostra altri» are over the keyboard, the newest first; that shows all of them, in their order", recent_shown),
+    ("recent-again", "Go with the field empty opens nothing; a touch on a recent search writes its words, with the keyboard and the caret at their end, and they find at once", recent_again),
+    ("recent-menu", "held, a recent search has «Rimuovi» and «Rimuovi tutte», which take it away, and all of them with their title", recent_menu),
+    ("recent-cleaned", "those older than the time chosen go from their file though nobody looks: one of eight days ago as myGlass starts, with a week, and one of two days ago as soon as 1 giorno is chosen, with the page open; that of a minute ago stays", recent_cleaned),
+    group("recent-more", OPENED),
+    ("recent-chosen", "the page has «Ultime ricerche», 1 settimana until somebody chooses; No takes them all away and none comes, and with 1 settimana again they come", recent_chosen),
+    ("recent-copy", "a copy of everything has none of the recent searches, nor their file, and put back it leaves those of the phone as they are", recent_copy),
+    ("recent-quiet", "nothing of the recent searches is in the log", recent_quiet),
+    group("recent-seen", OPENED),
+    ("recent-themes", "pictures of three recent searches with the keyboard, of all of them, of a menu, of one and of none, light over a photo, dark, on white and with letters twice as large", recent_seen),
     group("sources", OPENED, A_FRIEND),
     ("music-files", "a song is found by who made it, and opens in the player; what only sounds is among the files; with a song at the top Go on the keyboard opens nothing", music_files),
     ("chats", "the conversations that an app tells Android about are found under their own name, each of them once; a touch opens one, and so does Go. Who has written in an app like Telegram is there too, and nobody when that has a passcode", chats),
@@ -17265,7 +21063,7 @@ STEPS = [
     ("house-over", "of two quick touches the first sends a menu away, and the second does nothing to the lamp that was under it", house_over),
     ("house-hand", "a button that says something else while a finger is on it does what it said when the finger came down", house_hand),
     # The last one: it is about all that was typed and found before it.
-    ("house-quiet", "nothing of the house is in what myGlass wrote in the log, nor in its files", house_quiet),
+    ("house-quiet", "nothing of the house is in what myGlass wrote in the log, nor in its files, but the words typed among the recent searches", house_quiet),
     # Apart, as all of it would take longer than a group is meant to.
     group("house-trust", OPENED, A_HOUSE),
     ("house-copy", "a copy made with the house on is put back: the house is off until somebody turns it on here", house_copy),
@@ -17294,21 +21092,74 @@ STEPS = [
     ("house-people", "somebody of the house is with its things while its list is not here, and then over the contacts, with where they are and an arrow that opens the map there; their contact says the kind of its number, Go opens it, and where the house does not tell, the row says so", house_people),
     ("house-before", "with a house as the sources were before rooms and people, as the Plancia that is published, the search is as it was: a row for each thing of a room, and nobody of the house", house_before),
     ("house-people-quiet", "nor is anything of the house there after its people, nor where one of them is", house_quiet),
+    # The card that finds the apps of the family, with the friend as myCar: it begins where the welcome was, and goes on in new
+    # lives of the process, each with what the card was shown for written by hand.
+    group("family", OPENED, A_CAR),
+    ("family-welcome", "in the life of the process of the welcome the card never comes, though myCar is there and the Home is still", family_welcome),
+    ("family-once", "in a new life of the process the card comes once on the still Home; Not now takes it away, and in the next life it does not come again; the row of the page opens it again", family_once),
+    ("family-search", "never over the search: with the search open it does not come, and once the search is closed it does", family_search),
+    ("family-yes", "its yes tells myCar, which keeps it, and then neither the card nor the row of the page offers myCar again", family_yes),
+    # The notes of the search: what is typed goes, with a touch, to a list of the house of the friend, or to the friend as an app of notes.
+    group("jot", OPENED, A_JOT_HOUSE),
+    ("jot-first", "the page of the search as somebody finds it the first time, with a house that does not allow its lists yet: nowhere is lit, the chip of a list at home opens the house, one sentence says where they are allowed, and nothing is chosen or asked", jot_first),
+    ("jot-choose", "the page of the search has where notes go: nowhere at first, the lists of the house, two of the same name told apart, and the friend as an app of notes; a list chosen with a finger is allowed where no copy goes, and the choice says only that it is a list", jot_choose),
+    ("jot-write", "Go on the keyboard writes nothing; a touch on the row writes the line once, and says so with Annulla, which takes it back; two quick touches write once; an answer that does not come in time is maybe, also when it comes after, and a touch then does nothing; the words stay", jot_write),
+    ("jot-scrolled", "a row that has written its line still says so with Annulla after a finger has taken it out of sight down the twenty apps to download under it, shown with Mostra altri, and has brought it back, and nothing is written again", jot_scrolled),
+    # The last one: it is about all that was typed before it.
+    ("jot-quiet", "nothing that was typed for a note is in what myGlass wrote in the log, nor in its files", jot_quiet),
+    # Apart, as all of it would take longer than a group is meant to.
+    group("jot-more", OPENED, A_JOT),
+    ("jot-app", "with the friend chosen as the app of notes a touch on the row opens it with the words, asks nothing of the house, and closes the search; two quick touches open it once, with one note; with nowhere chosen there is no row, and no offer", jot_app),
+    ("jot-copy", "a copy has that notes go to a list of the house, and nothing of which; put back where nothing was allowed, the page says that in the copy they went to a list at home, and there is no row until a finger chooses it", jot_copy),
+    ("jot-more-quiet", "nor is anything that was typed there after the app of notes and a copy", jot_quiet),
+    group("jot-fails", OPENED, A_JOT),
+    ("jot-fails", "a house that is busy, does not answer or has lost the list has the row say so, and a touch does what it says; one that does not allow notes is said before any touch, which opens it, and the page keeps the list lit and says in one sentence where to allow it; too long is said before, and goes nowhere; too late to take back is said; a house from before notes has no row, and the page keeps the list lit and says to update it for that", jot_fails),
+    ("jot-fails-quiet", "nor is anything that was typed there after all that failed", jot_quiet),
+    group("jot-seen", OPENED, A_JOT),
+    ("jot-themes", "pictures of the row of a note before the touch, written with Annulla and maybe written, and of the page where notes go, light, dark and with letters twice as large; with those also an Annulla that took nothing out, one too late and a house that does not allow notes; and maybe written with letters at 130%", jot_themes),
+    # Apart, as with the others it would take longer than a group is meant to.
+    group("jot-seen-more", OPENED, A_JOT),
+    ("jot-themes-photo", "and of all that the row may say, the offer and the row toward an app of notes, with the light theme over a dark photo", lambda: jot_themes(JOT_OVER)),
     # The music apps that let somebody look for something in them: here the friend is one, and the only one.
     group("players", OPENED, A_PLAYER),
     ("player-offer", "while none is on, the results offer the music apps last, where the places before leave room; a touch opens the page with them in sight, and the app is not turned on, asked, or even connected to; the X has them offered no more", player_offer),
     ("player-off", "a music app that lets itself be searched is on the page of the search, off, and what it would receive is said once, and with its switch to who has the screen read; Bluetooth, which can't be opened, is not there; while it is off nothing of it is under the results, and myGlass does not even connect to it", player_off),
-    ("player-ask", "turned on there with a finger, its name is in the one row that sends the words, and it is asked nothing until that is touched; a touch asks it once, and its songs come under all the rest with its own cover, moving nothing; again, and in the same place; a letter more, and they go", player_ask),
+    ("player-ask", "turned on there with a finger, it has a row of its own under «Da ascoltare», and it is asked nothing until that is touched; a touch asks it once, and its songs come under the row with its own cover, and the row and what is over it do not move; again, and in the same place; a letter more, and they go", player_ask),
     ("player-play", "a touch on a song has the app play it, from the APK of the release, and myGlass stays in front; one that does not play in eight seconds opens the app while its row is in sight, and with the search closed nothing opens", player_play),
+    ("player-now", "at the end of the row of an app that plays at once what it finds, a round button with room for a finger, heard by itself; a touch opens the app told to play the words at once, of any kind, and asks it nothing else", player_now),
+    ("player-go", "with words that the phone does not find, the row of the music app is at the top, and Go on the keyboard skips it: it opens the web in the browser, and the music app is told nothing", player_go),
     ("player-copy", "a copy made with a music app on is put back: the app is off, the page says that it was on, and it is asked nothing until somebody turns it on there", player_copy),
     # The last one: it is about all that was typed and found before it.
-    ("players-quiet", "nothing that was typed for the music apps, nor what they found, is in what myGlass wrote in the log, nor in its files", players_quiet),
+    ("players-quiet", "nothing that was typed for the music apps, nor what they found, is in what myGlass wrote in the log, nor in its files, but the words typed among the recent searches", players_quiet),
     # Apart, as with the others it would take longer than a group is meant to.
     group("players-bad", OPENED, A_PLAYER_ON),
-    ("player-bad", "a music app that answers with what nobody knows or lets nobody in is said not to let itself be searched, there and on the page, and its own search opens with the words; one that never answers is said not to have answered in time, for those words, and its name stays for a second touch, which asks it again; one that dies while its cover is read, or has one far too large, has its songs without it; myGlass is there all the time", player_bad),
+    ("player-bad", "a music app that answers with what nobody knows or lets nobody in then opens its own search with the words from its row, which says so, and the page too; one that never answers is said to be asked, then not to have answered in time, for those words, and its row stays for a second touch, which asks it again; one that dies while its cover is read, or has one far too large, has its songs without it; myGlass is there all the time", player_bad),
+    ("player-stays", "a music app without a search of its own that says no keeps its row where it was, paler, saying that it can't be searched, until other words, and a touch there asks it nothing; with one letter more it has no row", player_stays),
     ("players-bad-quiet", "nor is anything of that in the log, nor in the files", players_quiet),
     group("players-seen", OPENED, A_PLAYER_ON),
-    ("players-themes", "pictures of the row that sends the words to a music app, of what it found and of its card on the page, light, dark, on white panels and with letters twice as large", players_themes),
+    ("players-themes", "pictures of the row of a music app with its button that plays at once, of what it found under it and of its card on the page, light over a dark photo, dark, on white panels and over the photo with letters twice as large; over the photo also of the row while the app is asked, when it did not answer in time, when it found nothing, with more songs than three, before and after Mostra altri, and while it looks in its other services too, before the rest comes under its first songs", players_themes),
+    # The songs and films that myCar finds in its services, with the friend as myCar and as the app of its Spotify, off for the search.
+    group("car-songs", OPENED, A_CAR, A_PLAYER, CAR_YES),
+    ("car-rows", "each service of myCar has one row, never two: Spotify that of the friend, its app, without the button that plays at once; SoundCloud one by its name; both say that their songs come here with myCar, RaiPlay is under «Da guardare», Deezer opens on its results, and the icon that the door has not yet is asked for again while its row is there, and not at the next search; myCar is asked nothing while the search opens, for a letter, or with Go", car_rows),
+    ("car-hello", "in a new life of the process myCar is asked what it has at the first letter of a search, once: not as the search opens, nor for the letters after it, nor at the first letter of the next search", car_hello),
+    ("car-songs", "a touch on the row of a service asks myCar once: three songs and «Mostra altri» come under the row with the covers that myCar gives, nothing over them moves, and «Tutti i risultati» is last; a cover not at its door is not asked for", car_songs),
+    ("car-open", "a touch on a song opens its address in the app of its service, by name, where that is on the phone, else as the phone opens it; so do «Tutti i risultati» and the row of Deezer, which opens its page at once; the words are among the recent searches", car_open),
+    ("car-back", "a search closed after a service found its songs comes back with them under the row, and myCar is not asked again", car_back),
+    ("car-page", "the page of the search has the switch of myCar first among the music and video apps, on, with what it brings, and «Risponde con myCar; accesa, ascolti anche subito» under the friend, off for the search; off, myCar is told so, the switch says under what it brings what the card says over its yes, also aloud, and the next search has no row of its services; on, they are back, and it says that no more", car_page),
+    ("car-page-seen", "pictures of the page with the switch of myCar on and off, light over a dark photo and so with letters twice as large", car_page_seen),
+    # The last one: it is about all that was typed and found before it.
+    ("car-quiet", "nothing that was typed for myCar, nor what it found, is in what myGlass wrote in the log, nor in its files, but the words among the recent searches; of myCar only its services are kept, in no_backup", car_quiet),
+    # Apart, as with the others it would take longer than a group is meant to.
+    group("car-songs-bad", OPENED, A_CAR, A_PLAYER, CAR_YES),
+    ("car-fails", "each error of myCar has the row say what is true for those words: to sign in in myCar, that the phone is offline, that the service did not answer in time, that myCar is in the car; and under it, always, «Tutti i risultati»", car_fails),
+    ("car-stop", "a question that waits is stopped at the door by a letter more and by the search that goes; one that never comes back is said late after 15 s, and stopped; myCar dying while it is asked is said late, and myGlass is there all the time", car_stop),
+    ("car-odd", "a song or a page at another host is as nothing; titles of 200 letters are cut; of ten songs three are under the row and «Mostra altri» shows the ten; with none the row says so, over «Tutti i risultati»", car_odd),
+    ("car-off", "myCar off, or not knowing the service, is asked again what it has, and the rows are what it says then: the friend, whose Spotify is gone, has none", car_off),
+    ("car-bad-quiet", "nor is anything of that in the log, nor in the files", car_quiet),
+    # The last one: myCar goes.
+    ("car-away", "without the door of myCar nothing changes: no row of its services, none for the friend off for the search, and nothing kept of it", car_away),
+    group("car-songs-seen", OPENED, A_CAR, A_PLAYER, CAR_YES),
+    ("car-seen", "pictures of the rows of the services of myCar and of what SoundCloud found, with covers and «Tutti i risultati», light over a dark photo, dark, on white panels and over the photo with letters twice as large; over the photo also an error and the page with the switch of myCar", car_seen),
     group("phone", OPENED, A_GUEST),
     # The last one that changes something: from here on myGlass is the wallpaper, and Android takes the colours of the
     # phone from it. The widget that this group begins with is on the Home all the while.
@@ -17365,20 +21216,68 @@ STEPS = [
     group("events", OPENED, A_MAP),
     ("events-unasked", "on a new phone the events are off: nothing of the calendar is found, Android asks nothing, and myGlass does not read it, not even when it starts; for the words of a day they are offered first", events_unasked),
     ("events-asked", "turned on from the page, Android asks: after a no the page says so, nothing is read, and nothing is asked again until the row of the results is touched; after a yes the events of tomorrow are under its name", events_asked),
-    ("events-card", "the first event found is a card, with its day, its hours and its place, and the one that is over a row under Mostra altri", events_card),
+    ("events-card", "the first event found is a card, with its day, its hours and its place, and the one that is over a row under the row of those over, which opens it", events_card),
     ("events-map", "the arrow beside the place of the card opens the map of the phone there", events_map),
     ("events-open", "a touch opens one that repeats in the calendar of the phone, on the day that its card says; Go opens the first that was found", events_open),
     ("events-change", "an event that changes in the calendar while it is found changes on the screen, with nothing typed", events_change),
     ("events-off", "turned off with the calendar still allowed, nothing is found, and the calendar is not read when myGlass starts, nor while somebody types, nor when it changes", events_off),
     # The last one: it is about all that was typed and found before it.
-    ("events-quiet", "nothing of the events is in what myGlass wrote in the log, nor in its files", events_quiet),
+    ("events-quiet", "nothing of the events is in what myGlass wrote in the log, nor in its files, but the words typed among the recent searches", events_quiet),
     group("events-more", OPENED, AN_AGENDA),
     ("events-many", "with more than 2,000 times of events the apps are found for their letters, and the log says how long the calendar took", events_many),
     ("events-long", "an event of 10,000 letters is a card like the others, and one with no title says so; myGlass is the same all the time", events_long),
     ("events-taken-back", "Android takes the calendar back while events are found: myGlass is there again, finds the rest, offers to look there, and says that it is not allowed; allowed again, it finds them", events_taken_back),
     ("events-more-quiet", "nor is anything of the events there after thousands of them, a long one, and the calendar taken back", events_quiet),
     group("events-seen", OPENED, A_MAP, AN_AGENDA),
-    ("events-themes", "pictures of the card and the rows of the events, light, dark, on white panels, in Monokai and over a dark photo, there laid out from the right and with letters twice as large too", events_themes),
+    ("events-themes", "pictures of the card and the rows of the events, light, dark, on white panels, in Monokai and over a dark photo", events_themes),
+    # Apart, as with those it took longer than a group is meant to with Android 17.
+    group("events-seen-more", OPENED, A_MAP, AN_AGENDA),
+    ("events-themes-more", "and over that dark photo laid out from the right, and with letters twice as large", lambda: events_themes(EVENTS_ON_MORE)),
+    # What is over among the events found: under those open, a row of its own that opens it; where none is open, the card.
+    group("events-past", OPENED, PAST_EVENTS),
+    ("events-past-one", "one to come and four over: the card, and the row of those over with their number, which opens them under itself, the last first and with their years, moving nothing over it; touched again, and with other words, it closes", events_past_one),
+    ("events-past-three", "three to come are all there over the row of the one over, with no Mostra altri; five have Mostra altri under three, and it shows only those to come", events_past_three),
+    ("events-past-none", "with nothing to come the card is the last over, with Passato and «una settimana fa», and the row has the others; not the one of six years ago", events_past_none),
+    ("events-past-years", "only some over, of three years before this, are a card with «un anno fa» and its year, and two rows with theirs", events_past_years),
+    ("events-past-series", "of one every week the card is the next time, and under the row of those over only the last that was", events_past_series),
+    ("events-past-yesterday", "one all of yesterday is Passato, and says Ieri with nothing of how long ago", events_past_yesterday),
+    # The last one: it is about all that was typed and found before it.
+    ("events-past-quiet", "nothing of the events that are over is in what myGlass wrote in the log, nor in its files, but the words typed among the recent searches", events_quiet),
+    group("events-past-more", OPENED, A_MAP, PAST_EVENTS),
+    ("events-past-talkback", "who has the screen read hears the row of those over as a button with their number, which opens, and then closes; a card over begins with Passato and how long ago", events_past_talkback),
+    ("events-past-far", "with 6,400 events in eight years those over up to five years back are read beside the year, the row has as many as ended in five years, also where they come after the year, and it opens", events_past_far),
+    ("events-beyond", "with hundreds of events open for the same words, Mostra altri says how many more it shows, up to sixty, and once they are all there the group says how many more are in the calendar, over the row of those over; pictures of both", events_beyond),
+    ("events-past-more-quiet", "nor is anything of them there after thousands of them", events_quiet),
+    group("events-past-seen", OPENED, PAST_EVENTS),
+    ("events-past-themes", "pictures of what is over: the row closed and open with years apart, the card of one over, one every week, one of yesterday; light over a dark photo, dark, on white panels, and with letters twice as large", events_past_themes),
+    # A new event written in the search, which a touch opens in the calendar filled in: the friend is that calendar, and says what it
+    # was given.
+    group("plan", OPENED, NEW_EVENTS_FRIEND),
+    ("plan-card", "what is typed with a day and an hour has the card of a new event, under what the phone finds and over the web, which says it all to who has the screen read; Go on the keyboard opens nothing, and leaves it", plan_card),
+    ("plan-taps", "a touch on the card opens the page of a new event of the calendar, filled in with title, begin, end, all day and how it repeats, and nothing else: of one hour, of two, all day, of more days, every Tuesday", plan_taps),
+    ("plan-nothing", "venerdi 17, Formula 1 and meteo domani have no card", plan_nothing),
+    ("plan-off", "Nuovi impegni turned off on the page of the search leaves no card, and on again it is back; where no app opens a new event there is neither the card nor that row", plan_off),
+    # The last one: it is about all that was typed before it.
+    ("plan-quiet", "nothing of what was typed for a new event is in what myGlass wrote in the log, nor in its files", plan_quiet),
+    group("plan-seen", OPENED),
+    ("plan-themes", "pictures of the card of a new event, with the keyboard and without, of one hour, all day, more days and every Tuesday: light, light over a dark photo, dark, and there with letters twice as large", plan_themes),
+    # A group of its own, as plan has no room for one more.
+    group("plan-more", OPENED, NEW_EVENTS_FRIEND),
+    ("plan-twice", "two quick touches on the card of a new event, before the calendar is in front, open the page of a new event once", plan_twice),
+    # Everything together: the same words reach the music apps, the notes, a new event and the web, and the calendar has what they
+    # find. The pictures are in more groups: in one they would take longer than a group is meant to.
+    group("together", OPENED, PAST_EVENTS, TOGETHER_READY),
+    ("together-order", "«dentista domani alle 15» has the new event, the note, the two music apps and the web, in the order of the design with the note over the music; Go sends the words to nobody; a touch on the row of a music app asks that one alone, and one on the note writes it and does nothing else", together_order),
+    ("together-themes", "pictures of the search with its field empty, the apps opened more and the recent searches; of «dentista domani alle 15» with the keyboard and down to its end; of «dentista», with the events to come and over: light over a dark photo, and dark", lambda: together_themes(TOGETHER_LOOKS[:2])),
+    group("together-seen", OPENED, PAST_EVENTS, TOGETHER_READY),
+    ("together-kept", "«dentista» with the row of the events over open and all the songs of a music app shown, closed with Back, comes back from its button with both as they were, and the app is not asked again", together_kept),
+    ("together-themes-more", "the same pictures, light, and with letters twice as large", lambda: together_themes(TOGETHER_LOOKS[2:])),
+    group("together-page", OPENED, TOGETHER_READY),
+    ("together-pages", "pictures of all of the page of the search, from its top to its end, with all its blocks in use: light over a dark photo, dark, light, and with letters twice as large", lambda: together_page(TOGETHER_LOOKS)),
+    group("together-new", OPENED, PAST_EVENTS, NEW_EVENTS_MANY),
+    ("together-new-high", "«cena sabato», with events found on four Saturdays to come and two over, has the card of a new event where the order of the groups has it: under the events it ends within 520 dp from the top, with the keyboard", together_new_high),
+    ("together-new-themes", "pictures of the card of a new event where two apps open it and nobody chose: of an hour, and under the event that is already in the calendar, light over a dark photo, dark, light, and with letters twice as large; of two hours, and in English", together_new),
+    ("together-new-note", "«cena sabato» with the notes on, light over a dark photo: the row of the note, which has no title, is as far from the row of the events over, under «Mostra altri», as after any other group, at least 19 dp, and not at the step of their rows", together_new_note),
     # The widget of the events: asked for when it is put on the Home, as a new phone does; then with the calendar allowed.
     group("agenda", OPENED, MY_EVENTS, A_CALENDAR),
     ("agenda-asked", "the widget of the events asks at once whether it may read the calendar; with Non ora it says what is missing, nothing is read, and a touch asks again", agenda_asked),
@@ -17521,6 +21420,14 @@ STEPS = [
     ("apps-asks", "one of them asks for its widget on the Home, another for a shortcut", real_asks),
     group("apps-work", OPENED, REAL_APPS),
     ("apps-work", "pictures of the real apps of a profile for the work beside the same apps, on the Home, in a folder, in the dock, in the list and in the search, under four looks: under each one each has the sign of the profile at its corner, and a screen reader says it", real_work),
+    # The real apps of notes alone: those of F-Droid that take a text.
+    group("apps-notes", OPENED, REAL_NOTES_IN),
+    ("apps-notes", "the real apps of notes are on the page of the search, and a touch on the row opens each with what was typed: pictures of each row and of each app, and whether its screen has the words", real_notes),
+    # The page of a new event of the calendars that people have, filled in from the card of the search.
+    group("apps-calendars", OPENED, REAL_CALENDARS_IN),
+    ("calendars-emulator", "the calendar of the emulators, the only one: a touch on the card of each of four new events opens its page of a new event with its title, and two of more days with the clock west of UTC, and as Android writes one all day; pictures of each", lambda: calendar_pages(*REAL_CALENDARS[0])),
+    ("calendars-etar", "so does Etar", lambda: calendar_pages(*REAL_CALENDARS[1])),
+    ("calendars-fossify", "and so does Fossify Calendar", lambda: calendar_pages(*REAL_CALENDARS[2])),
     group("browser", OPENED, A_BROWSER),
     ("browser-site", "a site that a real browser adds to the Home is there with its title, its icon and the mark of the browser, and a touch opens the browser on it", browser_site),
     ("browser-app", "a web app is there with its short name, and a touch opens it with the screen for itself", browser_app),
@@ -17532,7 +21439,9 @@ STEPS = [
     ("collections-away", "and with another app in front myGlass holds no more than without", memory_away),
 ]
 # So does the one of the profile for the work, which has the real apps too.
-BY_NAME += ("apps-work",)
+BY_NAME += ("apps-work", "apps-notes")
+# And that of the real calendars.
+BY_NAME += ("apps-calendars",)
 
 
 def prepare(apk=None):
@@ -17567,6 +21476,10 @@ def health(file="crash.txt"):
     if not first.startswith("pid"):
         raise Gone
     now, lines, why = first[3:].strip(), log.splitlines(), None
+    # Android writes the name of a process again while it starts, and in that moment pidof has none of that name (28 December 2026).
+    if pid and not now:
+        time.sleep(1)
+        now = running()
     for at, line in enumerate(lines):
         if f"Process: {APP}," in line or f">>> {APP} <<<" in line:
             why = "crash: " + " | ".join(re.sub(r"^.*?(AndroidRuntime|DEBUG) *: +", "", one).strip() for one in lines[at + 1:at + 4])
@@ -17654,6 +21567,24 @@ def keep_logs():
     # What crashed and is not myGlass, an app or a tool of the emulator: it may be why a step was not seen.
     (OUT / "crash-others.txt").write_text(adb("shell", "logcat", "-d", "-b", "crash"))
     (OUT / "settings.json").write_text(adb("shell", "cat", SETTINGS))
+
+
+# Android writes how long an app took with a key or a touch when it is more than 2 s (InputDispatcher: "spent … ms
+# processing"). On these emulators, which draw about a frame a second, myGlass does so where they are most busy: in the
+# whole runs of the 0.8.0 with Android 15, 76 and 53 times (2002 to 3448 ms; 32 and 30 in house), once with the 17
+# (2697 ms); in that of the 0.7.0 with the 15, 24 times, up to 2567 ms. More than this, in any group, is a FAIL of the
+# group. At 5 s a phone says that myGlass does not respond, and health() fails the check where that happens.
+WAITED = 4000
+
+
+def kept_waiting(log):
+    """How many keys and touches myGlass took longer than WAITED with, as Android wrote it in [log], and the longest; or
+    None. Not the key: it is a letter that a check typed, and the time finds the line in log.txt."""
+    lines = re.findall(rf"^(\S+ \S+) .*InputDispatcher *:.*{re.escape(APP)}/.* spent (\d+)ms processing (\w+)", log, re.M)
+    over = sorted((int(ms), when, what) for when, ms, what in lines if int(ms) > WAITED)
+    if over:
+        ms, when, what = over[-1]
+        return f"{len(over)} times, the longest {ms} ms over a {what}, at {when} on the clock of log.txt"
 
 
 def grouped():
@@ -17839,6 +21770,9 @@ def main():
     except subprocess.TimeoutExpired:
         pass
     took(time.monotonic() - since, "the logs, at the end")
+    slow = kept_waiting((OUT / "log.txt").read_text()) if (OUT / "log.txt").exists() else None
+    if slow:
+        tell("FAIL", group, f"after its checks, myGlass took more than {WAITED} ms with a key or a touch", slow)
     whole = time.monotonic() - begun
     took(whole, f"all of {group}: {LIMIT - whole:.0f} s before the {LIMIT} s after which no other check starts"
          + (f", and more than the {ROOM} s that a group is meant to take" if whole > ROOM else ""))

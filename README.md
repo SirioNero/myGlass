@@ -32,26 +32,35 @@
 Pull down the Home, or tap **Search**, and type. One field finds your apps and the actions inside them, your chats by
 their name, Android's settings, sums and measures, your contacts with what you can do with them, your events, files,
 songs, text messages and notifications, the things of your house, apps to download and, with a tap, the web. Apps,
-sums and settings come with the letter itself; the rest right after.
+sums and settings come with the letter itself; the rest right after. And what you write can become an event in your
+calendar, or a note in a list of your house.
 
 | You type | You get |
 |---|---|
 | `cal` | Calendar among the apps, a contact whose name starts that way with buttons to text and call, the files named that way |
 | `kitchen` | That room of your Home Assistant, with Plancia: its lights, its music, everything in it |
 | `tomorrow` | Tomorrow's events: the first one with its time, its place and an arrow for the way there |
-| `dentist` | The next event with that name |
+| `dentist` | The next event with that name; a line opens the past ones, and when none is to come the last one is there, marked *Past* |
+| `dentist on Tuesday at 3pm` | A new event, already filled in: a tap opens it in your calendar, and you save it there |
+| `buy milk` | A note, for a list of your Home Assistant or for your notes app |
 | `pier` | The text messages and the notifications that say it |
 | `3.5 km in miles` | 3.5 km = 2.1748 mi |
 | `15% of 80` | 12 |
 | `headphones` | The Bluetooth page of Android's settings |
-| the title of a song | The song among your files, and the music apps that can look for it |
+| the title of a song | The song among your files, and a row for each music app you turn on: Spotify opens on its results, others answer right here, in the search |
 | an app you don't have | Apps to download, from the list of F-Droid that myGlass carries inside |
 | anything, then a tap | The first results from Wikipedia: *Show results from the web* |
 
-Contacts, events, files and messages stay out until you turn them on, each with its own permission. What you type is
-not saved, the keyboard is asked not to learn it, and it leaves myGlass only when you open a result in another app,
-with a tap or with Go on the keyboard; when you tap a music app under “Search … in:”; or when you tap *Show results
-from the web*, which sends it to Wikipedia. Looking for apps to download asks F-Droid nothing.
+Close the search by mistake and you find it as it was, for as long as you choose. Under the apps you use most are
+your recent searches.
+
+Contacts, events, files and messages stay out until you turn them on, each with its own permission. What you type
+stays on this phone, and the keyboard is asked not to learn it: the searches that took you somewhere stay under
+*Recent searches*, out of backups, for a week or for as long as you choose, even not at all. It leaves myGlass only
+when you open a result in another app, with a tap or with Go on the keyboard; when you tap *Search “…” in* a music or
+video app; when you tap the row of a new event or of a note, which hands it to your calendar, to your notes app or to
+your house; or when you tap *Show results from the web*, which sends it to Wikipedia. Looking for apps to download
+asks F-Droid nothing.
 
 ## Your house, from the search
 
@@ -74,11 +83,14 @@ knows your Home Assistant.
   map, if you allow it in Plancia.
 - **Some things never have a button**: doors, gates, garages, locks and alarms. Plugs, climate, scenes, scripts and
   buttons want a second tap, and only if you allow them in Plancia.
-- **What you type never reaches Plancia.** myGlass knows no address and no token of your house: Plancia talks to Home
-  Assistant. In myGlass the list stays in memory, at most ten minutes after your last search, never on disk, and the
+- **Write a note and tap a list**: the shopping, the things to do, any list of your Home Assistant that you allow in
+  Plancia. *Undo* takes it out again.
+- **Only then does Plancia get what you type**, with your tap on that list. myGlass knows no address and no token of
+  your house: Plancia talks to Home Assistant. In myGlass the things of the house stay in memory, at most ten minutes
+  after your last search; on disk only the id and the name of the list you choose for notes, out of backups. And the
   house asks Android for no permission.
 
-Rooms and people need Plancia 0.1.46 or newer.
+Rooms and people need Plancia 0.1.46 or newer; notes need 0.1.65 or newer.
 
 ## The look
 
@@ -144,15 +156,19 @@ will have to look for new versions yourself.
 myGlass uses the network for one thing only: when you tap “Show results from the web”, it sends what you typed to
 Wikipedia and shows its first results. *Search on the web* hands the words to your browser, which looks with its own
 search engine or with the one you write in the search settings: myGlass has none of its own. In the same way a tap on
-a music app under “Search … in:” hands the words to that app, which may send them to its services. With Plancia, a
-command for your house goes to Plancia, which sends it to your Home Assistant; what you type stays here. The arrow of a
-person or of an event hands that place to your maps app. Nothing else leaves the phone.
+*Search “…” in* a music or video app, or an app store, hands the words to that app, which may send them to its
+services; for a store that doesn't take them, they are copied, to paste there. With myCar, a tap on *Search “…” in* one
+of its services hands the words to myCar, which looks for them on the web page of that service. With Plancia, a command
+for your house, or a note that you write in one of its lists, goes to Plancia, which sends it to your Home Assistant;
+the rest of what you type stays here. A new event goes to your calendar app, and a note to your notes app, when you tap
+its row. The arrow of a person or of an event hands that place to your maps app. Nothing else leaves the phone.
 
 Five permissions stay off until you turn on what needs them:
 
 - *All files access*: to find files by their name, and songs also by who made them.
 - *Contacts*.
-- *Calendar*: only to read your events, for the search and the *Agenda* widget.
+- *Calendar*: only to read your events, for the search and the *Agenda* widget. A new event is saved by you, in your
+  calendar app.
 - *SMS*, which Android calls "send and view": myGlass only reads them, and only while you search.
 - *Notification access*: for the messages in them, which myGlass only reads, and only while you search; for the dots on
   the icons, and there it only counts them; for the *Now playing* widget, which reads none of them.

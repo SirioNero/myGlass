@@ -220,6 +220,10 @@ class HomeState {
      */
     var homePresses by mutableStateOf(0)
 
+    /** When a finger, or a key, last touched this screen, in the time of the touches: the card of the family waits for a still Home. */
+    @Volatile
+    var touched = 0L
+
     /** That number for each screen, by its word: of one that was opened twice, the last. */
     private val opened = mutableMapOf<String, Int>()
 

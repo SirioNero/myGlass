@@ -7,6 +7,7 @@ import io.github.sirionero.myglass.search.Filed
 import io.github.sirionero.myglass.search.Folder
 import io.github.sirionero.myglass.search.Go
 import io.github.sirionero.myglass.search.Group
+import io.github.sirionero.myglass.search.INSIDE
 import io.github.sirionero.myglass.search.Person
 import io.github.sirionero.myglass.search.Piece
 import io.github.sirionero.myglass.search.Section
@@ -392,8 +393,6 @@ class SearchListsTest {
     private fun Piece<String>.said() = when (this) {
         is Piece.Rows -> "${section.group}${section.rows}"
         is Piece.Offers -> "offers$groups"
-        Piece.SendTo -> "send"
-        is Piece.Asked -> "asked $app"
     }
 
     /** Who waits for one of these answers only once what is before it is on the screen, however slow the machine is. */
@@ -522,11 +521,16 @@ class SearchListsTest {
     fun `under what the phone has found there is one app to download, and three where there is nothing else`() {
         val web = listOf(Group.Downloads, Group.Web, Group.Stores)
         assertEquals("nothing else", 3, web.few(Group.Downloads))
-        for (one in Group.entries.filter { it < Group.Downloads }) assertEquals("under $one", 1, (listOf(one) + web).few(Group.Downloads))
+        for (one in Group.entries.filter { it < Group.Downloads } - INSIDE - Group.Plan) assertEquals("under $one", 1, (listOf(one) + web).few(Group.Downloads))
         assertEquals("the web is not of the phone", 3, listOf(Group.Web, Group.Downloads).few(Group.Downloads))
+        for (one in INSIDE) assertEquals("nor are the rows inside the music and video apps", 3, (listOf(one) + web).few(Group.Downloads))
+        assertEquals("nor is the card of a new event, made of the words", 3, (listOf(Group.Plan) + web).few(Group.Downloads))
+        assertEquals("over all of them", 3, (listOf(Group.Plan) + INSIDE + web).few(Group.Downloads))
+        assertEquals("under what the phone found too", 1, (listOf(Group.Files, Group.Plan) + INSIDE + web).few(Group.Downloads))
         assertEquals("who came late is under them, and moves nothing", 3, (web + Group.People).few(Group.Downloads))
-        // The others have as many whatever is there.
-        for (one in Group.entries - Group.Downloads - Group.Sms - Group.Notices - Group.Web) for (over in listOf(emptyList(), listOf(Group.Apps))) assertEquals("$one", 3, (over + one).few(one))
+        // The others have as many whatever is there, but the apps of videos, which are one as the web.
+        for (one in Group.entries - Group.Downloads - Group.Sms - Group.Notices - Group.Web - Group.Watch) for (over in listOf(emptyList(), listOf(Group.Apps))) assertEquals("$one", 3, (over + one).few(one))
+        for (over in listOf(emptyList(), listOf(Group.Apps))) assertEquals(1, (over + Group.Watch).few(Group.Watch))
     }
 
     @Test
@@ -677,7 +681,10 @@ class SearchListsTest {
 
     @Test
     fun `a source that is not written, or that nobody knows, turns nothing on`() {
-        val first = listOf(Group.Sums, Group.Apps, Group.Actions, Group.Chats, Group.Pages, Group.Downloads, Group.Web, Group.Stores, Group.FromWeb)
+        val first = listOf(
+            Group.Sums, Group.Apps, Group.Actions, Group.Chats, Group.Pages, Group.Plan, Group.Listen, Group.Watch, Group.Downloads, Group.Web, Group.Stores,
+            Group.Jot, Group.FromWeb,
+        )
         // One by one: a new group has to be in this list too, or it is off.
         assertEquals(first, on(Choices()))
         // Older versions wrote only what somebody had changed, and a newer one may have groups that are not here.

@@ -259,7 +259,9 @@
     trovato, con lo schermo più grande perché non ci stia tutto: il vetro del riquadro non si ridisegna a ogni passo;
     `focus-scrolls-1.png` e `-2.png` sono due momenti di quello scorrimento, e se nella seconda le righe della prima
     non sono più in su è `not seen`: dove non c'è niente da scorrere il dito ha in mano tutta la ricerca, e i suoi
-    vetri si ridisegnano, com'è giusto). I due tocchi vicini vengono da un comando solo, e quanto è passato lo dice
+    vetri si ridisegnano, com'è giusto. Le righe si riconoscono dalla forma e non dalla luce, perché al bordo del riquadro
+    sfumano; la ricerca si vuota con la X prima di misurare, se no si riapre con quello che aveva, e i dieci secondi vanno in
+    quello). I due tocchi vicini vengono da un comando solo, e quanto è passato lo dice
     `dumpsys input`: se è più di quello che Android dà a chi tocca due volte il controllo è `not seen`. Le strisciate
     sono a passi (`stroke`): di uno `swipe` l'emulatore ogni tanto dice all'app solo la fine. L'emulatore con Android
     17 dice di avere una tastiera fisica, e quella di Android lì è solo una striscia: questo gruppo la chiede intera
@@ -280,6 +282,51 @@
     una del minuto prima più di due foto della stessa cosa, e il 26 dicembre, con Android 17, 19 foto della Home erano state
     prese per qualcosa in mezzo). Visti cadere su un ramo di prova, ognuno per il suo difetto: il vetro del dock ridisegnato
     a ogni passo, l'elenco che si disegna anche a ricerca chiusa, la strada che c'è anche con "Rimuovi animazioni".
+  - `letters`, su un emulatore suo, perché compila myGlass tutta e nessun altro controllo deve trovarla così: `first-letter`
+    (la prima lettera nella ricerca appena aperta, in una myGlass appena partita, accanto alla seconda e alla terza, a una
+    prima di nuovo dopo la X e alla prima nella ricerca riaperta: per ognuna `dumpsys gfxinfo … framestats` dei 10 secondi
+    dopo il tasto, il fotogramma più lungo e il più lungo sul main thread. Prima com'è installata, poi compilata tutta
+    (`cmd package compile -m speed -f`), come GrapheneOS ha ogni app. La prima ha le sue righe nel tempo delle altre: è
+    `FAIL` se il suo fotogramma più lungo passa di metà e 200 ms il più lungo di quelle, o se Android scrive che myGlass ha
+    tenuto un tasto più di 2 secondi (`spent … processing`, solo le righe di myGlass). Il 28 dicembre 2026, su questi
+    emulatori, la prima ci metteva da metà a quanto le altre, nella 0.7.0 come adesso: con la 15 attorno a 1 s il fotogramma
+    e 350 ms il main thread per ogni lettera, con la 17 da 0,4 a 1 s. Le righe `spent … processing` che ci sono negli altri
+    gruppi, con la 15 (76 nella corsa della 0.8.0, 47 nei gruppi della casa; 24 in quella della 0.7.0), vengono dove
+    l'emulatore è carico, a ogni lettera di `type_in` e non alla prima: lì è `FAIL` solo una sopra i 4 s, `WAITED` in
+    `prove.md`).
+  - La ricerca che ricorda (`ricerca.md`), in sei gruppi. `keep`: `keep-ways` (una ricerca sola con «dentista», che trova solo
+    il web, chiusa con Indietro torna dal tasto con le parole, la X e la tastiera, `keep-reopened.png`; «qx» ne prende il posto,
+    e torna dopo il tasto Home, un tocco fuori, un dito che la tira giù dal campo, lo schermo spento e riacceso; la Home non ha
+    mai le parole, e l'elenco tirato su ha il campo vuoto e la lascia com'era), `keep-ends` (la X la finisce; «vibraz» chiusa
+    senza aprire niente torna, e aperta da lì «Suoni e vibrazione» la ricerca si riapre vuota con «vibraz» tra le ultime,
+    `keep-reached.png`; myGlass fermata con una ricerca tenuta si riapre vuota, e le ultime ci sono ancora), `keep-quiet`
+    (niente di quello che si è scritto nel log; «dentista» in nessun file, «vibraz» solo in `no_backup/recent.json`).
+    `keep-space` (con lo spazio privato aperto): `keep-locked` («orologio» chiusa con lo spazio aperto, due orologi; bloccato lo
+    spazio torna con le parole e un orologio solo, `keep-space-locked.png`), `keep-hidden` («spazio privato», il suo nome intero,
+    non torna mai: con lo spazio bloccato, e da Android 16 nascosto, chiusa con Indietro; dopo che la sua riga lo ha aperto, chiusa
+    col tasto Home; con lo spazio aperto, dove trova il suo orologio, chiusa con Indietro e lo spazio bloccato: ogni volta il tasto
+    apre la ricerca vuota, `keep-hidden-empty.png`), `keep-expires` (cinque minuti e un quarto dopo
+    la chiusura il tasto apre la ricerca vuota, `keep-expired.png`). `keep-seen`: `keep-chosen` («Tieni la ricerca» nella
+    pagina coi quattro tempi, `keep-page.png`; niente in `search.json` finché nessuno sceglie, `keep: 0` con «No», e allora
+    una ricerca chiusa non torna; con «5 minuti» di nuovo sì), `keep-themes` (`keep-seen-<tema>-reopened.png`, la ricerca
+    tornata con le parole scelte e la tastiera, e `keep-seen-<tema>-page.png`, i due gruppi della pagina, sotto Chiaro sopra
+    la foto scura, Scuro, Carta e coi caratteri al 200%). `recent`: `recent-enters` (prima niente titolo; «orolog» che apre
+    Orologio dalla riga delle app non entra, «vib» che apre la pagina nemmeno, se la trova, e «vibraz» sì, sotto le Più usate,
+    `recent-one.png`), `recent-shown` (otto scritte per la via corta in `no_backup/recent.json`, la più nuova prima: con la
+    tastiera le prime tre e «Mostra altri», che finisce sopra la tastiera dove questa comincia a 571 dp o più giù,
+    `recent-three.png`; senza, «Mostra altri» le mostra tutte in ordine, `recent-all.png`), `recent-again` (Vai a campo vuoto
+    non apre niente; un tocco su «dentista», la prima, la scrive e la cerca, con la tastiera, e una lettera va in fondo),
+    `recent-menu` (tenuta, «Rimuovi» e «Rimuovi tutte», `recent-menu-open.png`: la prima toglie lei anche dal file, la seconda
+    tutte, e il titolo se ne va, `recent-none.png`), `recent-cleaned` (nel file una di un minuto fa, una di due giorni e una di
+    otto: all'avvio di myGlass, con «1 settimana» e senza aprire la ricerca, quella di otto giorni non c'è più; scelto «1 giorno»,
+    con la pagina ancora aperta, nemmeno quella di due, `recent-cleaned-page.png`; poi di nuovo «1 settimana»). `recent-more`: `recent-chosen` («Ultime ricerche» nella pagina con
+    «Dimentica», `recent-page.png`; «No» svuota il file e una pagina aperta non entra; con «1 settimana» di nuovo sì),
+    `recent-copy` («Tutto in un file» non ha le ultime ricerche né il loro file; rimessa, quelle del telefono restano),
+    `recent-quiet` (niente di loro nel log). `recent-seen`: `recent-themes` (`recent-seen-<tema>-three`, `-all`, `-menu`,
+    `-one`, `-none`, negli stessi quattro temi, con quattro app tra le Più usate).
+    Tutti i controlli che aprono la ricerca da «Cerca» passano da `search_door()`, che una ricerca tenuta la pulisce con la X:
+    senza, la prima dopo una chiusa con qualcosa scritto non trovava il campo vuoto. E `under()`, che conta le Più usate, si
+    ferma al titolo delle ultime ricerche.
   - `sources`, quello che la ricerca trova delle altre app, con l'amica: `music-files` (la musica accesa da sola nella
     pagina "Ricerca", che dice del permesso solo finché manca, `music-files-page.png`, passando dalla pagina di Android: una
     canzone scritta dallo script si trova da chi l'ha fatta, con la copertina, sta sopra la riga del web, al più tardi la
@@ -287,7 +334,7 @@
     album, e di una che non dice niente di sé c'è solo il nome; accesi anche i file, una registrazione e un vocale di una
     chat sono lì, e nessuna canzone c'è due volte; il tasto Vai con una canzone in cima abbassa la tastiera, e non apre né
     lei né la riga che ha sotto), `chats` (le conversazioni dell'amica stanno sotto "Conversazioni", ognuna una volta, e non
-    in "Dentro le app"; quella che Android tiene solo per una notifica si apre con un tocco, un'altra col tasto Vai; e la
+    in «Azioni delle app»; quella che Android tiene solo per una notifica si apre con un tocco, un'altra col tasto Vai; e la
     foto data per indirizzo myGlass non la chiede: lo dice il log dell'amica, dove con Android 17 si vede che la chiede il
     launcher di serie. Poi l'amica fa come Telegram, che non pubblica nessuna conversazione: chi ha scritto c'è ancora, e
     nessuno quando lì c'è un codice), `sources-off` (spente dalla pagina, conversazioni e canzoni con le stesse parole,
@@ -317,7 +364,7 @@
     secondo, che arriva subito, alla luce non fa niente, uno che arriva dopo sì. Visto cadere su un ramo di prova, senza
     `Calm`), `house-hand` (qualcuno in casa usa l'interruttore mentre un dito è sul tasto: la parola cambia sotto il dito, e
     quello che si fa è quello che c'era scritto quando è sceso), `house-quiet` (nel log di myGlass e nei suoi file non c'è
-    nessuno di quei nomi e di quelle stanze, né quello che è stato scritto).
+    nessuno di quei nomi e di quelle stanze, né quello che è stato scritto, se non tra le ultime ricerche: `kept_nowhere`).
   - `house-trust`, che comincia con la casa già accesa: `house-copy` (una copia dice che Casa era accesa, e nient'altro di
     lei; rimessa, Casa è spenta, la pagina lo dice, e l'amica non riceve chiamate finché una mano non la riaccende),
     `house-fails` (l'amica che non risponde mai, che muore mentre accende, che lancia errori: la riga dice «Friend non
@@ -330,7 +377,43 @@
     l'impostora non sono né proposte né chiamate, nemmeno con la concessione scritta a mano, e lo dice il loro log; `adb
     shell content call` alla porta dell'amica è rifiutato), `house-real` (la Plancia pubblicata: finché non ha la porta la
     pagina dice «Casa: aggiorna Plancia»; quando l'avrà, non deve far entrare né la myGlass di un emulatore né `adb`, e la
-    pagina lo dice), `house-strangers-quiet` (come `house-quiet`, dopo tutto questo).
+    pagina lo dice; prima scrive che la scheda «Ho trovato myCar» per Plancia c'è già stata, `asked_anew`, perché una Plancia
+    con la porta la porterebbe sulla Home), `house-strangers-quiet` (come `house-quiet`, dopo tutto questo).
+  - `family`, la scheda «Ho trovato myCar» (`search/FamilyCard.kt`), con l'amica come myCar (`A_CAR`, `prove.md`). Comincia
+    nella vita del processo del benvenuto, e ogni vita nuova comincia con `asked_anew`, che scrive a mano per chi la scheda
+    c'è già stata (`no_backup/asked.json`): `family-welcome` (20 s di Home ferma e nessuna scheda, e niente scritto),
+    `family-once` (in una vita nuova viene da sola entro 30 s, `family-card`; «Non ora» la manda via, myCar è scritta e non le
+    è detto di sì; nella vita dopo non torna in 20 s; in cima alla pagina Ricerca c'è la riga di myCar, `family-page`, che
+    la riapre sopra la pagina, e Indietro la manda via), `family-search` (myCar installata con la ricerca aperta: in 20 s
+    niente sopra la ricerca; chiusa la ricerca viene, e Indietro la manda via), `family-yes` (il sì: myCar tiene `ready`
+    nelle sue preferenze, che si leggono da root, la scheda se ne va, `family-yes-gone`; nella vita dopo né la scheda né la
+    riga della pagina).
+  - `car-songs`, i servizi di myCar nella ricerca (`search/CarSongs.kt`), con l'amica come myCar e come app di musica spenta, che
+    è l'app del suo Spotify (`A_CAR`, `A_PLAYER`), e il sì detto sulla scheda (`CAR_YES`). La porta dell'amica ha quattro servizi
+    (Spotify, SoundCloud e RaiPlay che rispondono, Deezer che dà solo la pagina) e risponde secondo le parole (`WAYS` in
+    `Door.kt`); nel log scrive lo SHA-256 delle parole, e l'amica quello di ogni indirizzo che apre (`Opened.kt`, «by name» o «as
+    a browser»), letti da `door_heard`. `car-rows` (una riga per servizio: Spotify è quella di Friend, senza tasto tondo;
+    SoundCloud col suo nome, RaiPlay sotto «Da guardare», Deezer «Si apre sui risultati», e la sua icona, che la porta non ha
+    ancora, chiesta di nuovo finché la riga c'è, che resta fino al terzo tentativo, a 13 s: da lì riposa, e la seconda ricerca,
+    passati 36 s, non la richiede; niente chiesto né all'apertura, né
+    per una lettera, né con Vai; foto `car-rows-listen`, `car-rows-videos`), `car-hello` (in una vita nuova del processo un
+    `hello` alla prima lettera, nessuno all'apertura né alla ricerca dopo), `car-songs` (un tocco su SoundCloud, una domanda:
+    tre canzoni con le copertine della porta e «Mostra altri», niente si sposta, «Tutti i risultati» per ultimo; foto
+    `car-songs-found`, `car-songs-all`), `car-open` (una canzone di Spotify si apre nell'amica per nome, una di SoundCloud,
+    «Tutti i risultati» e Deezer come il browser; le parole tra le ultime ricerche), `car-back` (la ricerca tenuta torna con
+    le canzoni, senza chiedere), `car-page` (l'interruttore di myCar sopra Friend, che suona subito ed è spenta per la ricerca: «Risponde con myCar; accesa, ascolti anche subito»; spento non ci sono
+    righe, e sotto «Brani e film dai tuoi servizi», dove comincia, c'è la frase della scheda, `CAR_RULES`, che chi si fa leggere lo
+    schermo sente con quello che myCar riceve; riacceso le righe tornano e la frase no; foto `car-page-switch`, `car-page-off`),
+    `car-page-seen` (foto `car-page-<look>-on` e `-off` sotto Chiaro sopra la foto scura e coi caratteri al 200%), `car-quiet`
+    (`nothing_told` e `kept_nowhere`; di myCar solo i servizi in `no_backup/car.json`).
+  - `car-songs-bad`: `car-fails` (accesso, senza rete, nessuna risposta, in auto: ognuno la sua frase sopra «Tutti i
+    risultati»; foto `car-fails-*`), `car-stop` (una lettera in più e la ricerca chiusa fermano la domanda, che Friend tiene 13 s
+    e poi risponde da sé: se risponde prima della lettera è `not seen`; senza risposta in 15 s «non ha risposto in tempo» e
+    `stop`; myCar che muore, myGlass resta), `car-odd` (canzone e pagina di un altro host come niente, titoli di 200 lettere
+    tagliati, dieci canzoni, nessuna), `car-off` (`off` e `unknown` rifanno `hello`; senza il suo Spotify Friend non ha più la
+    riga), `car-bad-quiet`, `car-away` (senza myCar niente righe e niente tenuto).
+  - `car-songs-seen`: `car-seen` (foto `car-seen-<look>-rows` e `-found` sotto Chiaro sopra la foto scura, Scuro, Carta e coi
+    caratteri al 200%; sopra la foto anche `-error` e `-page`, e `-error` anche al 200%, dove la frase dell'accesso vuole tre righe).
   - `house-seen`: `house-themes` (foto: le luci appena scritte, con la tastiera su e il tasto già in vista, poi le altre cose e
     «Conferma», la plancia della cucina e la riga di Ginevra, sotto Chiaro, Scuro e Carta). E in `house-seen-more`, perché
     tutto in un gruppo passava i 12 minuti (771 s con Android 15, il 27 dicembre 2026), `house-themes-photo`: lo stesso sotto
@@ -356,35 +439,87 @@
     ci vive. La ricerca è com'era: la cucina è una riga per ogni cosa, col suo tasto, e niente plancia; Ginevra è solo un
     contatto, e la casa non c'è fino in fondo alla pagina (`somewhere`); mai una chiamata `lights`), `house-people-quiet` (come `house-quiet`, dopo le persone, e nemmeno dov'è una di
     loro).
+  - `jot`, le note della ricerca, con l'amica come casa che scrive note (`house-notes`: tre elenchi, Note e due Spesa, di righe
+    di 30 lettere al più; è anche un'app di note, con `CREATE_NOTE`; nel log dice cosa le si chiede e com'è finita, e di una nota
+    che riceve la lunghezza e lo SHA-256, mai il testo) e la casa già accesa, ma dove vanno le note non l'ha scelto nessuno
+    (`A_JOT_HOUSE`): `jot-first` (la pagina come la si trova la prima volta, con l'amica che non permette gli elenchi,
+    `house-notes-off`, ed è anche un'app di note: «Nessun posto» acceso, «Un elenco di casa», che apre l'amica, «Friend», e
+    una frase sola, quella di dove permetterli; nessun elenco, niente scelto e nessuna riga chiesta; foto `jot-first-page`; poi
+    l'amica torna `house-notes` e myGlass riparte da capo, con `restart()`: dopo il `kill -9` di `allow_house` Android ridarebbe
+    la pagina giù alle note), `jot-choose` (nella pagina "Ricerca" «Scrivi le note in» ha «Nessun posto», scelto, «Note»,
+    «Spesa», «Spesa (2)» e «Friend»; l'amica riceve un `lists` in più e nessuna riga; scelto «Note» col dito, `granted.json` ha
+    l'elenco col suo nome e le sue 30 lettere, `search.json` solo `"notes": "house"`; foto `jot-choose-first` e
+    `jot-choose-list`), `jot-write` (Vai sulla tastiera non scrive niente; un tocco sulla riga ne scrive una, e la riga dice
+    «Scritta in Note» con le parole e Annulla, che la toglie; due tocchi svelti una sola; con l'amica lenta, `house-notes-slow`
+    (14 s, e myGlass ne aspetta 12), «Forse scritta in Note», anche dopo la risposta tarda, e un tocco lì non fa niente; le
+    parole restano nel campo; foto `jot-written` e `jot-maybe`), `jot-scrolled` («giochi da tavolo», che trova venti app da
+    scaricare e nessuna del telefono: scritta la riga, il «Mostra altri» delle app da scaricare (più giù c'è quello del web) la
+    spinge lontano dallo schermo, e riportata giù col dito dice ancora «Scritta in Note» con Annulla, senza scrivere di nuovo;
+    foto `jot-scrolled-back`; dove l'emulatore disegna un fotogramma al secondo il dito che si muove vale per tenuto giù, e apre
+    il menu dell'app che ha sotto: Indietro lo manda via), `jot-quiet` (niente di quello che si è scritto nel log di myGlass né
+    nei suoi file).
+  - `jot-more`, con l'elenco Note già scelto (`A_JOT`): `jot-app` (scelta «Friend» come app di note, la riga dice «Si apre
+    Friend col testo» e due tocchi svelti la aprono una volta, con le parole, che il suo log conferma con lo SHA-256: da un
+    segno scritto nel log prima dei tocchi, Android dice una sola richiesta `START … CREATE_NOTE` per l'amica e l'amica una
+    nota sola; alla casa niente, e la ricerca si chiude; con «Nessun posto» né riga né proposta), `jot-copy` (una copia ha
+    `"notes": "house"` e niente dell'elenco né del suo nome; rimessa dove non c'è niente di permesso, la pagina dice «Nella
+    copia le note andavano in un elenco di casa: ripeti la scelta qui.» e la riga non c'è finché un dito non lo sceglie),
+    `jot-more-quiet` (come `jot-quiet`).
+  - `jot-fails`, anche lui con l'elenco già scelto: `jot-fails` (l'amica occupata, `house-notes-busy`: «Riprova tra poco»;
+    senza la sua casa, `house-notes-away`: «L’elenco non risponde»; senza l'elenco, `house-notes-gone`: «L’elenco non c’è più»,
+    e un tocco apre la pagina, dove l'elenco non è più scelto; che non permette più le note, `house-notes-off`: lo dice la riga
+    prima del tocco, che apre l'amica e non scrive, e la pagina tiene «Note» acceso e dice in una frase sola «In Friend accendi
+    “myGlass può scrivere nei tuoi elenchi” per scrivere in Note.», senza «Un elenco di casa» né altri elenchi; troppo lungo,
+    detto prima, e non parte; `house-notes-late`: «Troppo tardi: toglila in Home Assistant»; la Plancia di prima delle note, `house-open`:
+    nessuna riga, e la pagina tiene «Note» acceso, dice «Aggiorna Friend per scrivere in Note.» e non chiede elenchi; una foto
+    di ognuno, `jot-fails-*`), `jot-fails-quiet` (come `jot-quiet`).
+  - `jot-seen`: `jot-themes` (foto: la riga prima del tocco, scritta con Annulla, forse scritta, e la pagina, sotto Chiaro,
+    Scuro e coi caratteri al 200%; coi caratteri al 200% anche quello che sotto il titolo prende più righe: un Annulla che non
+    ha tolto niente, perché l'amica fermata con `am force-stop` ha dimenticato la riga, «Cambiata nell’elenco: non tolta»
+    (`-changed`), una casa che non permette le note (`-off`) e un Annulla troppo tardi (`-too-late`), per ultimo, che riporta
+    myGlass a una casa che le permette; coi caratteri al 130%, dove sotto una nota corta resta una riga, solo la riga forse scritta di
+    «pane e latte», `jot-themes-letters-130-maybe`, con le parole corte, «Controlla l’elenco»). E in `jot-seen-more`, per stare nei 12 minuti, `jot-themes-photo`: tutto quello che la
+    riga può dire, la proposta «Fanne una nota» e la riga verso un'app di note, sotto Chiaro sopra la foto scura.
   - `players`, con l'amica app di musica e spenta (`player_is`): `player-offer` (con tutti gli altri posti tra quelli da non
     proporre, per ultima nei risultati c'è «Cerca anche nelle app di musica», foto `player-offer-found`; un tocco apre la pagina
-    "Ricerca" con «Dentro le app di musica» e l'amica in vista senza che un dito la scorra, foto `player-offer-page`, e l'amica
-    resta spenta, senza domande né collegamenti; la X la toglie, con `Players` tra i posti da non proporre; poi `search.json`
-    torna com'era), `player-off` (la pagina "Ricerca" ha «Dentro le app di
-    musica», con l'amica spenta; cosa riceverebbe un'app è scritto una volta, sotto il titolo, e il suo interruttore lo dice
+    "Ricerca" con «Dentro le app di musica e video» e l'amica in vista senza che un dito la scorra, foto `player-offer-page`, e
+    l'amica resta spenta, senza domande né collegamenti; la X la toglie, con `Players` tra i posti da non proporre; poi
+    `search.json` torna com'era), `player-off` (la pagina "Ricerca" ha «Dentro le app di musica e video», con l'amica spenta e
+    «Risponde qui» sotto il suo nome; cosa riceverebbe un'app è scritto una volta, sotto il titolo, e il suo interruttore lo dice
     col suo nome a chi si fa leggere lo schermo (`PLAYER_HEARD`); il Bluetooth, che non si apre, non c'è; nei risultati niente
     di lei, e lei non riceve nemmeno un collegamento),
-    `player-ask` (accesa con un dito dalla pagina: scrivendo c'è la riga «Cerca “…” in:» col suo nome, e il suo log dice
-    zero collegamenti e zero domande; un tocco, e sono uno e una, coi `rootHints` che non le prestano niente: «In Friend»
-    con le sue canzoni sotto tutto il resto, senza l'album che non si suona, la prima con la copertina del suo provider,
-    l'unica letta, e niente di quello che c'era si sposta; un secondo tocco la richiede, e quello che dice sta allo stesso
-    posto; una lettera in più lo porta via, senza domande), `player-play` (un tocco su una canzone e l'amica la suona: è
-    la prova di R8 sull'APK della release, con `player-ask`; myGlass resta davanti; una che non suona in 8 secondi, con la
-    riga in vista, apre l'amica; con la ricerca chiusa subito dopo il tocco l'amica sente lo stesso, e non si apre niente),
-    `player-copy` (una copia dice quali app di musica erano accese, e niente della concessione né delle canzoni; rimessa,
-    l'amica è spenta, la pagina dice che era accesa, e lei non riceve niente finché un dito non la riaccende),
-    `players-quiet` (nel log di myGlass e nei suoi file niente di quello che è stato scritto, né delle canzoni).
+    `player-ask` (accesa con un dito dalla pagina: scrivendo c'è «Da ascoltare» con la sua riga «Cerca “…” in Friend», che dice
+    «Le canzoni arrivano qui», e il suo log dice zero collegamenti e zero domande; un tocco, e sono uno e una, coi `rootHints`
+    che non le prestano niente: le sue canzoni sotto la sua riga, in ordine (`under_row`), senza l'album che non si suona, la
+    prima con la copertina del suo provider, l'unica letta; la riga e quello che le sta sopra non si spostano; un secondo tocco
+    la richiede, con la riga allo stesso posto; una lettera in più porta via le canzoni, senza domande, e la riga resta),
+    `player-play` (un tocco su una canzone e l'amica la suona: è la prova di R8 sull'APK della release, con `player-ask`;
+    myGlass resta davanti; una che non suona in 8 secondi, con la riga in vista, apre l'amica; con la ricerca chiusa subito
+    dopo il tocco l'amica sente lo stesso, e non si apre niente), `player-now` (l'amica ha `MEDIA_PLAY_FROM_SEARCH` sulla sua
+    ricerca: in fondo alla sua riga c'è il tasto tondo «Ascolta subito in Friend», con lo spazio di un dito (`finger_room`);
+    un tocco apre l'amica con «Plays at once: maestrale, vnd.android.cursor.item/*», e il suo servizio non riceve domande; foto
+    `player-now-row` e `player-now-opened`), `player-go` (con l'amica accesa e parole che il telefono non trova la sua riga è in
+    cima, sopra il web, e Vai la salta: apre la riga del web nel browser, su un motore scritto per la via corta e poi tolto, e
+    l'amica non riceve niente, né un collegamento né una domanda; foto `player-go-found` e `player-go-open`), `player-copy` (una copia dice quali app di musica erano accese, e niente della
+    concessione né delle canzoni; rimessa, l'amica è spenta, la pagina dice che era accesa, e lei non riceve niente finché un
+    dito non la riaccende), `players-quiet` (nel log di myGlass e nei suoi file niente di quello che è stato scritto, né delle
+    canzoni, se non le parole tra le ultime ricerche: `kept_nowhere`).
   - `players-bad`, con l'amica già accesa: `player-bad` (una canzone di una classe che myGlass non ha, o nessuno dentro:
-    «Non si lascia cercare» nella sezione e nella pagina, e nella riga «Apri Friend e cerca», che la apre con le parole;
-    spenta e riaccesa la si chiede di nuovo; nessuna risposta non è un no: «Friend non ha risposto in tempo» nella sezione,
-    niente nella pagina, il nome resta nella riga e un secondo tocco la richiede, con la sezione allo stesso posto
-    (`player_late`); l'amica che muore mentre si legge la copertina, o con copertine
-    di 12.000 punti: le canzoni ci sono, senza; myGlass è sempre lo stesso processo), `players-bad-quiet` (come
-    `players-quiet`, dopo tutto questo).
-  - `players-seen`, con l'amica già accesa: `players-themes` (foto: le parole scritte, con la tastiera, la riga «Cerca … in:»,
-    quello che l'amica ha trovato con la sua copertina e la sua scheda nella pagina "Ricerca", sotto Chiaro, Scuro e Carta, e
-    sotto Chiaro coi caratteri al 200%: lì la riga è l'ultima che sta nel vetro, e quello che l'amica trova le viene sotto,
-    fuori vista, finché la lista non si sposta).
+    la riga dice «Si apre sui risultati» e la apre sulla sua ricerca con le parole, e la pagina «Si apre sui suoi risultati»;
+    spenta e riaccesa, «Risponde qui» e la si chiede di nuovo; nessuna risposta non è un no: «Chiedo a Friend…», anche mentre
+    myGlass la richiede da sé, circa 35 secondi in tutto, e poi «Friend non ha risposto in tempo» nella riga, «Risponde qui» nella pagina, e un secondo tocco la richiede, con la riga allo stesso
+    posto (`player_late`, foto `player-bad-player-silent-asking`); l'amica che muore mentre si legge la copertina, o con
+    copertine di 12.000 punti: le canzoni ci sono, senza; myGlass è sempre lo stesso processo), `player-stays` (l'amica che
+    non fa entrare nessuno, con la sua ricerca spenta da `pm disable`, e quindi senza il tasto tondo: dice di no, e la sua
+    riga resta dov'era, più chiara, con «Non si lascia cercare»; un tocco lì non le chiede niente; con una lettera in più non
+    ha una riga; foto `player-stays-row`), `players-bad-quiet` (come `players-quiet`, dopo tutto questo).
+  - `players-seen`, con l'amica già accesa: `players-themes` (foto: le parole scritte, con la tastiera, la riga «Cerca … in
+    Friend» col tasto tondo, le canzoni che l'amica ha trovato sotto la riga, con la sua copertina, e la sua scheda nella pagina
+    "Ricerca", sotto Chiaro sopra la foto scura, Scuro e Carta, e sopra la foto coi caratteri al 200%; sopra la foto anche
+    `players_said`: la riga mentre l'amica è chiesta e quando non risponde in tempo (`player-silent`), quando non trova niente
+    (`player-none`, «Niente con queste parole»), con cinque canzoni (`player-many`): tre e «Mostra altri», e dopo il tocco
+    tutte, sotto la riga; e mentre cerca anche negli altri servizi (`player-parts`, «Cerco anche negli altri servizi…» con tre
+    canzoni), poi col resto sotto, ognuna una volta).
   - `phone`, che comincia con un widget di un'altra app sulla Home: `system-colours` (lo sfondo di myGlass impostato
     dalla scheda di Aspetto, poi un tema, un accento e una foto: cosa riceve Android e cosa ne dice la scheda; per
     nessuno di quei colori Android rifà la Home. La scheda è aperta da sola con «1 cosa da fare», resta aperta quando è
@@ -480,15 +615,15 @@
     "Ricerca" Android chiede; dopo un no la pagina lo dice, sono salvati accesi e il calendario non si legge, né Android
     richiede da sé mentre si scrive; la proposta in fondo ai risultati richiede, e dopo un sì «domani» li dà sotto «Domani ·
     …», con le sole ore, e sopra la riga del web), `events-card` (il primo trovato è una scheda, letta in una frase: titolo, «Domani, dalle 12:30 alle
-    13:00», luogo; quello passato è una riga sotto "Mostra altri", con la sua data; le altezze in dp vanno accanto
-    all'esito), `events-map` (la freccia apre l'amica su `geo:0,0?q=` col solo luogo), `events-open` (il calendario
+    13:00», luogo; quello passato è una riga sotto «Mostra gli impegni passati, 1», che la apre e allora dice «Impegni passati, 1», con la sua data; le altezze in dp vanno
+    accanto all'esito), `events-map` (la freccia apre l'amica su `geo:0,0?q=` col solo luogo), `events-open` (il calendario
     dell'emulatore cade su quello che Android scrive per aprire un impegno, `events/<id>` coi due momenti, perché prende l'id
     per un numero: lì è spento, e il calendario è l'amica, che dice cosa le arriva. Un tocco le dà il tennis dalle 18 della
     prossima volta, quella della scheda, e non della prima; il tasto Vai il dentista di domani), `events-change` (il titolo
     cambiato dalla shell cambia sullo schermo senza scrivere niente),
     `events-off` (spenti dalla pagina col permesso ancora dato: niente si trova, e dal riavvio nessuna lettura, nemmeno
     quando il calendario cambia), `events-quiet` (nessuna parola degli impegni o di quello che è stato cercato nel log o nei
-    file di myGlass).
+    file di myGlass, se non quello che è stato scritto, tra le ultime ricerche: `kept_nowhere`).
   - `events-more`, cogli impegni già accesi e permessi (`an_agenda`, che poi aspetta la Home: un decimo di secondo dopo il
     riavvio `pidof` non trovava myGlass, e `health` lo prendeva per un processo finito): `events-many` (20 impegni settimanali, più di 2.000 volte in due
     anni: si trovano, e accanto all'esito ci sono quante volte e in quanti ms le ha lette, come lo dice il log; le app si
@@ -497,14 +632,114 @@
     (Android toglie il permesso coi risultati sullo schermo e chiude myGlass: torna, non trova impegni, li propone, la pagina
     dice che Android non li permette; ridato, si trovano), `events-more-quiet` (come `events-quiet`).
   - `events-seen`: `events-themes` (foto: la scheda con la tastiera, segnata per Vai, e senza; «domani», una scheda e una
-    riga; il tennis, le ferie e «oggi» in alcuni; sotto Chiaro, Scuro, Carta, Monokai, Chiaro sopra una foto scura, e lì da
-    destra a sinistra e coi caratteri al 200%). Da destra a sinistra (`events-themes-right-to-left-*`, `events_from_the_right`)
+    riga; il tennis, le ferie e «oggi» in alcuni; sotto Chiaro, Scuro, Carta, Monokai, Chiaro sopra una foto scura,
+    `EVENTS_ON`). `events-seen-more`: `events-themes-more`, le stesse foto sopra quella foto da destra a sinistra e coi
+    caratteri al 200% (`EVENTS_ON_MORE`): con le altre il gruppo con Android 17 arrivava a 762 s, e le ultime foto non
+    venivano. Da destra a sinistra (`events-themes-right-to-left-*`, `events_from_the_right`)
     myGlass è in ebraico, come in `folder-mirrored`: non ne ha le parole, e sono le inglesi, coi giorni. «Forza layout da destra a
     sinistra» (`debug.force_rtl`) le avrebbe lasciate italiane, ma con le lingue dell'app cambiate l'emulatore non ha girato
     myGlass (27 dicembre 2026). La pillola della ricerca si tocca dov'è in italiano, dall'altra parte: «Search» è anche il nome
     dell'app di ricerca di Android, sulla Home, e un tocco sul primo «Search» apriva quella. Lì la linea del calendario deve
     stare a destra del testo, dentro la riga, e la freccia della scheda a sinistra: se è a destra il controllo è `FAIL`; se
     Android non dà la lingua, `not seen`. Le foto coi caratteri al 200% si fanno lo stesso.
+  - `events-past`, quello che è finito tra gli impegni trovati (`impegni.md`), cogli impegni accesi e permessi (`past_ready`):
+    oltre a quelli di `some_events`, tre dentisti passati (200, 400 e 800 giorni fa), un oculista di 10, 45, 400 e 2.300
+    giorni fa e niente da venire, un commercialista di 500, 900 e 1.300 giorni fa, tre acquagym da venire e una di 20 giorni
+    fa, un trasloco tutto ieri (`past_events`, `PAST_DAYS`). Quelli di più di un anno fa li dà la lettura più indietro, dalla
+    tabella degli impegni. Le schede e le righe si leggono come TalkBack le dice (`titled`), il giorno come lo scrive myGlass
+    (`day_said`). `events-past-one` (il dentista di domani, e sotto «Mostra gli impegni passati, 4»; aperta, i quattro passati sotto,
+    dall'ultimo, con l'anno quando sono più di sei mesi fa; la riga dice «Impegni passati, 4» nello stesso posto e alta uguale
+    (`opened_in_order`, per tutte), la scheda resta dov'era e la riga del web scende;
+    toccata di nuovo si chiude, e una lettera tolta dal campo, altre parole, la chiude), `events-past-three` (tre acquagym da
+    venire, scheda e due righe, senza "Mostra altri", e sotto «Mostra gli impegni passati, 1»; con cinque, "Mostra altri" tra le prime tre
+    e la riga dei passati, e mostra le cinque e nessuna passata), `events-past-none` (niente da venire: la scheda è l'oculista
+    di 10 giorni fa, letta «Passato, una settimana fa. Oculista. …», e sotto «Mostra gli altri impegni passati, 2»; aperta, quello di 45
+    giorni e quello di 400, non quello di sei anni fa), `events-past-years` (il commercialista: «Passato, un anno fa.» col suo
+    anno, e sotto gli altri due, con i loro), `events-past-series` (il tennis: la scheda è la prossima volta, e sotto la riga
+    dei passati solo l'ultima, di 5 giorni fa, col nome del giorno), `events-past-yesterday` (il trasloco di ieri: «Passato.
+    Trasloco. Ieri, tutto il giorno», da solo), `events-past-quiet` (come `events-quiet`, con le parole di questi). È durato da 260
+    a 374 s con Android 15, da 296 a 323 s con la 17 (28 dicembre 2026).
+  - `events-past-more`, con l'amica installata (il suo `Reader.kt`) e gli stessi impegni: `events-past-talkback` (l'amica, come
+    TalkBack, sente «Mostra gli impegni passati, 4» come un bottone che apre: `android.widget.Button` tra i generi del nodo che si
+    preme e dei suoi figli, perché Compose mette il ruolo e il nome su due nodi che inventa dentro di lui, e `click,expand`; premuta
+    senza dito si apre, dice «Impegni passati, 4» e chiude, `click,collapse`; la scheda dell'oculista comincia con «Passato, una
+    settimana fa.» e «Mostra gli altri impegni passati, 2» è un bottone che apre: `read_and_told`. Il 28 dicembre, prima che
+    l'amica salisse al genitore, diceva `android.view.View -`: il nodo inventato col nome), `events-past-far` (6.400 impegni scritti con `sqlite3` nel database del
+    calendario, uno ogni 12 ore da otto anni fa a un anno avanti, e tolte le volte che Android aveva calcolato, che rifà alla
+    prima ricerca, che non si conta, poi `settle`: tre ricerche di «zibaldone», ognuna con myGlass appena ripartito; la riga dei
+    passati dice quanti ne sono finiti negli ultimi cinque anni, uno più o uno meno, anche dove più indietro arriva dopo l'anno
+    e la prima risposta è andata con l'anno solo; aperta, myGlass è lo stesso processo. Accanto all'esito quante volte più
+    indietro è arrivato dopo l'anno e, di ogni ricerca, quante volte in quanti ms e quanti impegni in quanti ms;
+    `events-past-far.txt` è quello che ha detto `sqlite3`. Non vuole che più indietro duri meno dell'anno: con Android 15, che
+    serve una lettura alla volta, non succede mai; che la prima risposta non lo aspetti lo prova `EventsBeforeTest`, `impegni.md`),
+    `events-beyond` (con quegli stessi impegni, «zibaldone»: sotto «Impegni» «Mostra altri», che dice quanti ne aggiunge fino ai 60
+    («Mostra altri, 57», quello degli impegni e non quello del web sopra di loro, «Mostra altri, 1»), e nessun «Altri N nel calendario»
+    prima del tocco; toccato, in fondo al gruppo, sotto l'ultimo dei 60 e sopra la riga dei passati, senza niente in mezzo, «Altri N
+    nel calendario», con N quanti Zibaldone non sono finiti nel database del calendario meno i 60, uno più o uno meno; foto
+    `events-beyond-more`, il gruppo con «Mostra altri», ed `events-beyond-end`, la sua fine, per il direttore artistico),
+    `events-past-more-quiet` (come `events-quiet`). È durato da 157 a 271 s con Android 15, da 189 a 290 s con la 17; con
+    `events-beyond` (178 e 204 s, quasi tutti per scendere in fondo ai 60) 443 s con Android 15 e 465 con la 17 (corse 52315132779
+    e 52315136450).
+  - `events-past-seen`: `events-past-themes` (foto `events-past-<tema>-<cosa>`: `open` la riga chiusa sotto il dentista di
+    domani, `fold` aperta, con anni diversi, `past` l'oculista, passato, `series` il tennis aperto, `yesterday` il trasloco; sotto
+    Chiaro sopra una foto scura, Scuro, Carta e coi caratteri al 200%). Con venti foto è durato da 494 a 679 s con Android 15, da
+    484 a 647 s con la 17: con le macchine lente è vicino ai 720 di `ROOM`, e una foto in più qui non ci sta.
+  - `plan`, un impegno nuovo scritto nella ricerca (`ricerca-scrivere.md`), con l'amica sola app che apre la pagina di un impegno
+    nuovo: la sua (`.NewEvents`, spenta finché un controllo non la accende con `pm enable`) dice sullo schermo tutto quello che le
+    arriva, e quella del calendario dell'emulatore è spenta. L'orologio è quello di Roma, a un'ora da UTC: in UTC un giorno
+    dell'orologio è un giorno di UTC, e i giorni di un impegno di tutto il giorno potrebbero essere sbagliati senza che si veda.
+    Quello che si scrive non ha accenti, che `input text` non sa scrivere: Written legge «martedi» come «martedì». `plan-card`
+    («dentista Brambilla domani alle 15»: la scheda «Nuovo impegno» sotto quello che il telefono trova e sopra il web, letta in
+    una frase, «Nuovo impegno: Dentista Brambilla, domani, martedì 29 dicembre, alle 15:00. Si apre in Friend, già riempito»; Vai
+    sulla tastiera non apre niente, abbassa la tastiera e lascia la scheda e le parole), `plan-taps` (un tocco sulla scheda apre
+    l'amica con titolo, inizio, fine, tutto il giorno, ripetizione, il tipo e i nomi di tutto quello che le arriva, e nient'altro:
+    un'ora, due ore, tutto il giorno, più giorni, ogni martedì; di uno di tutto il giorno l'inizio e la fine stanno nel loro giorno
+    sia in UTC sia sull'orologio, e a nessuna mezzanotte; la scheda dice «Si apre in Friend, già riempito», e di ogni martedì «Si
+    apre in Friend: controlla che si ripeta»; tornati indietro, niente la riapre da sé), `plan-nothing` («venerdi 17»,
+    «Formula 1» e «meteo domani» non hanno la scheda), `plan-off` («Nuovi impegni» nella pagina della ricerca dice che si apre in
+    Friend, già riempito; spento non c'è la scheda, riacceso sì; con la pagina dell'amica spenta nessuna app apre un impegno nuovo, e
+    non c'è né la scheda né la riga), `plan-quiet` (di quello che si è scritto niente nel log di myGlass, e nei suoi file nessuno
+    dei due nomi, che nessun codice ha). È durato da 445 a 730 s con Android 15, da 414 a 573 s con la 17 (28 dicembre 2026):
+    con 712 e 730 s l'emulatore era più lento in ogni controllo, non in uno (`plan-taps` 289 e 297 s, con la 17 197 e 204), ma
+    oltre i 720 di `ROOM` la corsa avvisa: un controllo in più qui non ci sta.
+  - `plan-seen`: `plan-themes` (foto della scheda di un'ora con la tastiera, e senza di un'ora, tutto il giorno, più giorni e ogni
+    martedì sotto Chiaro; sopra una foto scura un'ora, sotto Scuro più giorni, come nel disegno; coi caratteri al 200% sopra la
+    foto un'ora e più giorni, i due più lunghi; l'app che la apre è il calendario dell'emulatore). Con otto foto è durato da 392 a
+    505 s con Android 15, da 325 a 627 s con la 17; con sedici durava 725 s con la 15, con dodici 903 s con la 17.
+  - `plan-more`, come `plan` (l'amica sola app che apre un impegno nuovo, l'orologio di Roma), perché lì non c'è posto:
+    `plan-twice` (con l'amica ferma, due tocchi svelti sulla scheda di «dentista Brambilla domani alle 15», in un comando solo:
+    Android scrive di aver aperto la pagina di un impegno nuovo una volta sola, `START u0 {act=android.intent.action.INSERT …}`;
+    accanto all'esito quanti ms dopo il primo è venuto il secondo, e se due pagine sono venute da due tocchi lontani più di
+    quelli di una persona è `not seen`).
+  - `together`, tutto insieme nella ricerca: l'amica è una casa che scrive nell'elenco Note e un'app di musica, lo straniero
+    (`stranger`, che la build fa anche per questi gruppi) un'altra app di musica che trova cinque canzoni, tutte e due accese per
+    la via corta; il calendario ha il dentista di domani e quattro passati (`PAST_EVENTS`); le quattro app della Home sono le più
+    usate, e tra le ultime ricerche ci sono «dentista domani alle 15», con l'icona dell'amica (è arrivata a un'app di musica), e
+    «dentista» (`TOGETHER_READY`). Le parole si scrivono toccando la loro ricerca: una lettera alla volta costerebbero due
+    secondi l'una. `together-order` («dentista domani alle 15» ha il nuovo impegno, le due app di musica, il web e la nota
+    nell'ordine di `Group`, letto da `search/Groups.kt`; nessun impegno, perché si trovano dalle parole del titolo; Vai non
+    chiede niente alle app di musica, non scrive e non apre niente; un tocco sulla riga dell'amica chiede solo all'amica, uno
+    sulla nota la scrive una volta e non chiede né apre altro: `together-order-written`), `together-themes` (foto
+    `together-<tema>-empty`, il campo vuoto con le più usate e le ultime ricerche, `-typed` con la tastiera, `-plan-1…` da cima a
+    fondo, `-events-1…` per «dentista», col dentista di domani e la riga dei passati: Chiaro sopra una foto scura e Scuro).
+  - `together-seen`, preparato come `together`: `together-kept` («dentista» con la riga dei passati aperta e le cinque canzoni
+    dello straniero mostrate tutte, chiusa con Indietro, torna dal tasto con le due cose com'erano e lo straniero non è chiesto di
+    nuovo: `together-kept-before`, `-again`), `together-themes-more` (le foto di `together-themes` sotto Chiaro e al 200%).
+  - `together-page`: `together-pages` (la pagina della ricerca da cima a fondo, `together-page-<tema>-1…`, coi blocchi in uso
+    come in `together`, nei quattro temi).
+  - `together-new`, con l'amica che apre un impegno nuovo accanto al calendario degli emulatori e nessuna scelta, le cene di
+    quattro sabati che vengono e di due passati nel calendario e tra le ultime ricerche le parole delle schede (`NEW_EVENTS_MANY`):
+    `together-new-high` («cena sabato» trova la scheda della prima cena, due righe, «Mostra altri» e la riga dei passati; con la
+    tastiera la scheda nuova sta sopra gli impegni, e sotto di loro non potrebbe finire più giù di 520 dp dall'alto, `PLAN_HIGH`:
+    sotto finiva a 575, e il gruppo `Plan` è andato sopra `Events`; foto `together-new-high-1`), `together-new-themes` (foto
+    `together-new-<tema>-<cosa>-1…`: la scheda col segno `NewDay` e «Si apre nel calendario» di un'ora, `newday`, e quella di
+    «cena sabato» con le cene sotto, `both`, sopra la foto, in Scuro e al 200%, che in Chiaro è `together-new-high`; di due ore,
+    `hours`, e in inglese, `english`, sopra la foto), `together-new-note` (le note accese nell'elenco Note dell'amica, «cena sabato»
+    in Chiaro sopra la foto e la tastiera giù: la riga della nota, che non ha titolo, comincia almeno 19 dp sotto la fine della riga
+    dei passati, `NOTE_APART`, misurati coi riquadri di uiautomator; a 8, il passo di un gruppo col titolo sotto «Mostra altri»,
+    sembrava una riga in più degli impegni; foto `together-new-note`). Le
+    parole che sono tutto il nome di un impegno trovato non scrivono un impegno nuovo (`namedIn`): per questo le cene hanno un
+    nome più lungo di «Cena sabato».
   - `agenda`, il widget degli impegni (`widget.md`) su un telefono nuovo, dove nessuno ha permesso il calendario. La shell scrive
     nel calendario degli impegni (`agenda_ready`, con `an_event` di `events`) una colazione cominciata da venti minuti, un pranzo
     domani e un compleanno di tutto il giorno dopo. `agenda-asked` (dalla pagina Widget arriva sulla Home e myGlass chiede subito;
@@ -685,9 +920,12 @@
     text`), e a chi ne usa una Android dà il cursore al campo dell'elenco: lì la A–Z viene con lui, e Indietro la porta via.
     Dove non viene, prima di andare in fondo si aspetta di vedere lo spazio aperto (`space_in_sight`), che arriva da sé un
     momento dopo che Android lo dice a myGlass. Mentre un cursore lampeggia sopra tanto vetro uiautomator non legge lo schermo:
-    dove non trova niente i tre controlli dicono `not seen` e non `FAIL` (`unread`). Un dito sullo schermo non dà il cursore,
-    ma dove sono i suoi tasti non si vede: una foto di chi chiede il blocco viene nera. Che lo spazio venga in vista da sé lo
-    guarda `space-collections`, senza PIN. Poi lo spazio chiesto dalla sua riga in fondo alla A–Z (`space-pin-letters`): prima
+    dove non trova niente i tre controlli dicono `not seen` e non `FAIL` (`unread`). Prima di dire `FAIL` si guarda ancora una
+    volta (`still_missing`): il 28 dicembre 2026, con Android 17, ha detto che l'elenco non c'era più con l'elenco fra quello che
+    c'era. Scritto il PIN il controllo è di nuovo un dito, con un tocco sull'orologio del telefono (`write_pin`): con Android 17
+    quel tocco ha aperto, una volta, le notifiche di Android sopra l'elenco, e adesso le richiude. Un dito sullo schermo non dà
+    il cursore, ma dove sono i suoi tasti non si vede: una foto di chi chiede il blocco
+    viene nera. Che lo spazio venga in vista da sé lo guarda `space-collections`, senza PIN. Poi lo spazio chiesto dalla sua riga in fondo alla A–Z (`space-pin-letters`): prima
     senza PIN, e l'elenco va con lui finché l'orologio è in vista sotto il suo nome (`space-letters-opened.png`); poi col PIN,
     e scritto quello l'elenco è ancora dalla A alla Z, con lo spazio aperto in fondo (`space-pin-letters-opened.png`). Con
     Android 15 il telefono prima si spegne e si riaccende ancora, perché il PIN lo chieda `ConfirmLockPassword`, che ferma la
@@ -795,6 +1033,30 @@
       chi ha lo schermo letto le copie dicono anche il profilo, come Android (`getUserBadgedLabel`: «Aegis lavoro»), e le app
       del telefono il nome solo: uiautomator dà alla casella di un'icona anche un nodo senza parole, e si leggono tutti.
       Il gruppo dura 4 minuti e mezzo con Android 15, 5 con la 17 (27 dicembre 2026).
+    - `apps-notes`, anche lui solo col suo nome, con le sole app di note vere che F-Droid ha tra le note (`REAL_NOTES`:
+      Notally, Omni Notes, Fossify Notes e Notes): sono nella pagina "Ricerca", e scelta ognuna un tocco sulla riga la apre con
+      le parole. Una foto della riga verso ognuna, con la sua icona (`apps-notes-row-<pacchetto>.png`), e una di ognuna aperta
+      (`apps-notes-<pacchetto>.png`), e l'esito dice di ognuna se le parole sono sul suo
+      schermo: un'app si consiglia solo se si è vista così. Notesnook e Joplin non ci sono: prima vogliono la loro riga in
+      `real_apps.py`, con versione e SHA-256 dall'indice firmato di F-Droid. Il 28 dicembre 2026, con Android 15 e 17, uguali:
+      Notally apre una nota nuova con le parole; Fossify Notes («Note» in italiano) le prende, ma prima chiede se farne una
+      nota nuova o aggiungerle a quella generale, e l'esito dice «without them»; Omni Notes la prima volta mostra il suo
+      benvenuto, e le parole non si vedono; Notes non è nella pagina: Android non la dà tra le app che prendono un testo da
+      chiunque.
+    - `apps-calendars`, anche lui solo col suo nome: la pagina di un impegno nuovo dei calendari veri, riempita dalla scheda
+      della ricerca (`ricerca-scrivere.md`). Di Etar e Fossify Calendar mette sul telefono quelli che la corsa ha portato
+      (`real_apps.py`: Fossify Calendar è in `NAMED`, che i gruppi `apps…` non mettono con tutte le altre), dà al calendario
+      dell'emulatore il permesso del calendario e scrive un calendario del telefono dove salvare (`a_calendar`). Ognuno a sua
+      volta è la sola app che apre un impegno nuovo, con l'orologio di Roma: `calendars-emulator` (`not seen`: quello degli
+      emulatori ha nel manifest la pagina di un impegno nuovo e non la sua classe, e si ferma, a volte prima di arrivare davanti;
+      lo si legge nel crash), `calendars-etar`,
+      `calendars-fossify` (quattro di `plan-taps`, `REAL_KINDS`: un'ora, tutto il giorno, più giorni, ogni martedì, ognuno col suo
+      titolo sulla pagina; le due ore no, che tutti e due prendono giuste; poi quello di più giorni con l'orologio di
+      New York, e dalla shell come Android ne scrive uno di tutto il giorno nel suo calendario, dalla mezzanotte in UTC del primo
+      giorno a quella dopo l'ultimo). Le foto (`calendars-<app>-<tipo>.png`) e quello che dice ogni pagina
+      (`calendars-<app>.txt`, solo quello che dice l'app) vanno guardate: cosa fa ognuno coi giorni lo dice `ricerca-scrivere.md`.
+      È durato da 490 a 765 s con Android 15 e da 491 a 644 s con la 17: i 765 s su un emulatore più lento in ogni controllo (Etar
+      279 s invece di 155-212); con le due ore durava 747 s con la 17 (28 dicembre 2026).
 
     Il 26 dicembre 2026 `apps` e `apps-menus` duravano da 10 a 11 minuti e mezzo, `apps-offers` 7 al più. Il 27, con Android
     15 e 17, `apps-widgets` 410 e 521 s, `apps-widgets-more` 580 e 615, `apps-glass` 284 e 326, `apps-sizes` 428 e 476,

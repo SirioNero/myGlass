@@ -1,13 +1,21 @@
 package io.github.sirionero.myglass
 
+import androidx.compose.ui.graphics.toArgb
+import io.github.sirionero.myglass.glass.brightness
 import io.github.sirionero.myglass.search.Writer
 import io.github.sirionero.myglass.search.colourFor
 import io.github.sirionero.myglass.search.tintOf
+import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.contrast
+import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.theme.isGrey
+import io.github.sirionero.myglass.ui.Theme
+import io.github.sirionero.myglass.ui.seenOver
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 /** The colours of a face of somebody without a photo. */
 class FaceTintTest {
@@ -41,5 +49,25 @@ class FaceTintTest {
         // On white the disc is the colour at 18%, on black at 24%.
         assertEquals(0xFFD4E3F5.toInt(), tintOf(0xFF0F62C8.toInt(), 0xFFFFFFFF.toInt()).disc)
         assertEquals(0xFF041830.toInt(), tintOf(0xFF0F62C8.toInt(), 0xFF000000.toInt()).disc)
+    }
+
+    @Test
+    fun `on the veil of a Home over a photo the disc is worked out on that veil as it is seen, and not on its colour alone`() {
+        val light = Json { ignoreUnknownKeys = true }.decodeFromString<GlassTheme>(File("src/main/assets/themes/light.json").readText())
+        // As the theme was drawn, what is found lies on what floats over the Home.
+        assertEquals(Theme(light).floating, Theme(light).foundOn)
+        // Light over a night: the Home is turned, and its veil, of the colour of the text, lets a little of the photo through.
+        val home = Theme(light, 0.2f, 0.1f..0.35f).home
+        val veil = home.floating.toArgb()
+        val seen = home.foundOn.toArgb()
+        assertTrue(brightness(seen) > brightness(veil) && brightness(seen) < 0.2f)
+        for (colour in light.palette.mapNotNull(::hexToArgb)) {
+            val disc = tintOf(colour, seen).disc
+            assertTrue("%08X".format(colour), contrast(disc, seen) > contrast(tintOf(colour, veil).disc, seen))
+        }
+        // What is seen of a colour over a picture, as bright as it is on the whole.
+        assertEquals(0xFF808080.toInt(), seenOver(0xFF000000.toInt(), 0.5f, 1f))
+        assertEquals(0xFF0E1A26.toInt(), seenOver(0xFF0E1A26.toInt(), 1f, 0.6f))
+        assertEquals(0xFF333333.toInt(), seenOver(0xFF0E1A26.toInt(), 0f, 0.2f))
     }
 }

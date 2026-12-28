@@ -182,9 +182,9 @@ fun reading(read: List<Event>?, calendars: () -> Int?): Reading = when {
 }
 
 /**
- * The app that is named where there is no calendar to read, as the one that may keep the events to itself: of the [apps] that open
- * a new event, by package, the one that Android opens for it ([chosen]), or else the only one. Null where more do and none of them
- * is that one, or where none does: then no app is named.
+ * The app that is named where there is no calendar to read, as the one that may keep the events to itself, and whose page the card
+ * of a new event opens: of the [apps] that open a new event, by package, the one that Android opens for it ([chosen]), or else the
+ * only one. Null where more do and none of them is that one, or where none does: then no app is named.
  */
 fun keeperOf(apps: List<String>, chosen: String?): String? = chosen?.takeIf { it in apps } ?: apps.distinct().singleOrNull()
 
@@ -331,6 +331,34 @@ fun Words.day(word: DayWord): String = when (word) {
     is DayWord.Date -> DateTimeFormatter.ofPattern(if (word.year) "d MMMM y" else "d MMMM", locale).format(word.day)
 }
 
+/** The same with the short names of the days and of the months, where a line has no room for the others: «mer 30», «6 gen». */
+fun Words.dayShort(word: DayWord): String = when (word) {
+    is DayWord.Weekday -> "${word.day.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)} ${word.day.dayOfMonth}"
+    is DayWord.Date -> DateTimeFormatter.ofPattern(if (word.year) "d MMM y" else "d MMM", locale).format(word.day)
+    else -> day(word)
+}
+
+/**
+ * The day of a new event, where it begins a sentence: as that of an event found ([dayWord]), always with the name of the day, after
+ * «Oggi» and «Domani» and before a date. «Martedì 29», «Domani, lunedì 28», «Martedì 12 gennaio», «Venerdì 3 dicembre 2027».
+ */
+fun Words.planned(date: LocalDate, today: LocalDate): String = first(plannedPieces(date, today).joinToString(", "))
+
+/** The same in the middle of a sentence, in the pieces that a line may break between: «domani», «lunedì 28»; «sabato 16 gennaio». */
+fun Words.plannedPieces(date: LocalDate, today: LocalDate): List<String> = when (val word = dayWord(date, today)) {
+    is DayWord.Weekday -> listOf(day(word))
+    is DayWord.Date -> listOf("${date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)} ${day(word)}")
+    else -> listOf(day(word), day(DayWord.Weekday(date)))
+}
+
+/** The day of a new event, whole, as it is read aloud: «domani, venerdì 1 gennaio», «martedì 29 dicembre», «Tuesday 29 December». */
+fun Words.plannedAloud(date: LocalDate, today: LocalDate): String {
+    val word = dayWord(date, today)
+    val far = date.isAfter(today.plusMonths(6)) || date.isBefore(today.minusMonths(6))
+    val whole = DateTimeFormatter.ofPattern(if (far) "EEEE d MMMM y" else "EEEE d MMMM", locale).format(date)
+    return if (word == DayWord.Today || word == DayWord.Tomorrow || word == DayWord.Yesterday) "${day(word)}, $whole" else whole
+}
+
 /** The day as the title of what is on it: «Domani · giovedì 24 dicembre», «Lunedì 28 dicembre». */
 fun Words.dayTitle(day: LocalDate, today: LocalDate): String {
     val word = dayWord(day, today)
@@ -345,26 +373,17 @@ fun Words.hour(at: Long, zone: ZoneId): String {
     return if (hours24) clock(time) else "${clock(time)} ${half(time)}"
 }
 
-/**
- * From an hour to another of the same day: «16:30 – 17:15», «4:30 – 5:15 PM», «11:30 AM – 12:15 PM». A moment is its hour. Two
- * hours with nothing between them that has a way of its own are read from the right where all the rest is, «13:00 – 12:30»: so
- * they are set apart, and read from the left, wherever they are written ([LTR] … [ALONE]).
- */
+/** From an hour to another of the same day: «16:30 – 17:15», «4:30 – 5:15 PM», «11:30 AM – 12:15 PM». A moment is its hour. */
 fun Words.hours(begin: Long, end: Long, zone: ZoneId): String {
     if (end <= begin) return hour(begin, zone)
     val from = Instant.ofEpochMilli(begin).atZone(zone)
     val to = Instant.ofEpochMilli(end).atZone(zone)
-    val both = when {
+    return when {
         hours24 -> "${clock(from)} – ${clock(to)}"
         (from.hour < 12) == (to.hour < 12) -> "${clock(from)} – ${clock(to)} ${half(to)}"
         else -> "${clock(from)} ${half(from)} – ${clock(to)} ${half(to)}"
     }
-    return "$LTR$both$ALONE"
 }
-
-/** What sets apart words that are read from the left, wherever they are, and where that ends: neither is seen. */
-const val LTR = '\u2066'
-const val ALONE = '\u2069'
 
 private fun Words.clock(time: ZonedDateTime): String =
     if (hours24) "%02d:%02d".format(Locale.ROOT, time.hour, time.minute) else "%d:%02d".format(Locale.ROOT, (time.hour + 11) % 12 + 1, time.minute)
@@ -373,29 +392,41 @@ private fun Words.half(time: ZonedDateTime): String = DateTimeFormatter.ofPatter
 
 /**
  * When it is, in one piece or two: the day, and what is said of it, the hours. A card writes the second after a comma, and a row
- * after a dot, «Sabato 26 · 10:00 – 11:30». [withDay] false where the day is said over them already, as the title of a day.
+ * after a dot, «Sabato 26 · 10:00 – 11:30». [withDay] false where the day is said over them already, as the title of a day. The
+ * hours alone are written from the left ([fromTheLeft]); after the day they go as its words do. [short] for where those have no room:
+ * the days by their short names ([dayShort]), «Fino a mer 30».
  */
-fun Words.pieces(said: Said, zone: ZoneId, withDay: Boolean = true): List<String> = when (said) {
+fun Words.pieces(said: Said, zone: ZoneId, withDay: Boolean = true, short: Boolean = false): List<String> = when (said) {
     is Said.Now -> listOf(first(now), untilHour.format(hour(said.end, zone)))
-    is Said.AllDay -> if (withDay) listOf(first(day(said.day)), allDay) else listOf(first(allDay))
-    is Said.Hours -> if (withDay) listOf(first(day(said.day)), hours(said.begin, said.end, zone)) else listOf(hours(said.begin, said.end, zone))
-    is Said.From -> fromHour.format(hour(said.begin, zone)).let { if (withDay) listOf(first(day(said.day)), it) else listOf(first(it)) }
-    is Said.Days -> listOf(first(days.format(shortFirst(said.first, said.last), day(said.last))))
-    is Said.Until -> listOf(first(untilDay.format(day(said.last))))
+    is Said.AllDay -> if (withDay) listOf(first(day(said.day, short)), allDay) else listOf(first(allDay))
+    is Said.Hours -> hours(said.begin, said.end, zone).let { if (withDay) listOf(first(day(said.day, short)), it) else listOf(fromTheLeft(it)) }
+    is Said.From -> fromHour.format(hour(said.begin, zone)).let { if (withDay) listOf(first(day(said.day, short)), it) else listOf(first(it)) }
+    is Said.Days -> listOf(first(days.format(shortFirst(said.first, said.last, short), day(said.last, short))))
+    is Said.Until -> listOf(first(untilDay.format(day(said.last, short))))
 }
 
-/** Of two dates of the same month the first is its number: «2 – 6 gennaio». */
-private fun Words.shortFirst(first: DayWord, last: DayWord): String =
-    if (first is DayWord.Date && last is DayWord.Date && first.day.month == last.day.month && first.day.year == last.day.year) "${first.day.dayOfMonth}" else day(first)
+private fun Words.day(word: DayWord, short: Boolean): String = if (short) dayShort(word) else day(word)
 
-/** As it is read aloud: «Domani, dalle 20:30 alle 23:00». */
-fun Words.spoken(said: Said, zone: ZoneId, withDay: Boolean = true): String = when {
-    said is Said.Hours && said.end > said.begin -> {
-        val hours = hoursSpoken.format(hour(said.begin, zone), hour(said.end, zone))
+/** Of two dates of the same month the first is its number: «2 – 6 gennaio». */
+private fun Words.shortFirst(first: DayWord, last: DayWord, short: Boolean): String =
+    if (first is DayWord.Date && last is DayWord.Date && first.day.month == last.day.month && first.day.year == last.day.year) "${first.day.dayOfMonth}" else day(first, short)
+
+/** As it is read aloud: «Domani, dalle 20:30 alle 23:00», «Domani, 12:00». */
+fun Words.spoken(said: Said, zone: ZoneId, withDay: Boolean = true): String = when (said) {
+    is Said.Hours -> {
+        val hours = if (said.end > said.begin) hoursSpoken.format(hour(said.begin, zone), hour(said.end, zone)) else hour(said.begin, zone)
         if (withDay) "${first(day(said.day))}, $hours" else first(hours)
     }
     else -> pieces(said, zone, withDay).joinToString(", ")
 }
+
+/**
+ * [hours] as they are written alone on a line that may be laid out from the right: from the left, kept apart from what is around
+ * them. With no letter to say which way the line is read they would be read backwards there, «13:00 – 12:30». Not after the day:
+ * there they read as its words do, and kept apart from them the comma of the day would go to its other side, «,Tomorrow»
+ * (events-themes-right-to-left-card.png, 28 December 2026). The marks are not seen, and are not in what is read aloud.
+ */
+internal fun fromTheLeft(hours: String): String = "\u2066$hours\u2069"
 
 /** What is said under it beside the place: how often it repeats, «Ogni settimana · Circolo Tennis Lame», or the place alone. */
 fun Words.place(event: Event): String? {

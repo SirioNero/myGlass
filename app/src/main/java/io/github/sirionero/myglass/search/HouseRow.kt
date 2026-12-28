@@ -151,7 +151,7 @@ internal fun HouseRow(searching: Searching, one: Found.OfHouse, best: Boolean, t
         val verb = doing?.takeIf { it != Verb.Level } ?: known?.verb
         if (verb != null) Act(verb, thing.kind, thing.title, line.toString().takeIf { !touched }, waits = doing != null, typed = typed, sight.calm, modifier) {
             touched = true
-            house.touch(one.id, thing.kind, it)
+            searching.touch(one.id, thing.kind, it)
         }
     }
     Touched(

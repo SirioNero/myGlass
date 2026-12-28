@@ -6,6 +6,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.LauncherApps
 import android.graphics.RenderNode
+import android.net.Uri
+import android.os.SystemClock
 import android.view.View
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -26,11 +28,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.sirionero.myglass.apps.AppEntry
+import io.github.sirionero.myglass.apps.PrivateSpace
 import io.github.sirionero.myglass.apps.sayNotOpened
 import io.github.sirionero.myglass.home.activity
 import io.github.sirionero.myglass.myGlass
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import java.time.ZoneId
 
 /**
  * The search of one Home: what a touch does, what "Go" on the keyboard opens for what is [typed], and what came over the list.
@@ -40,7 +44,7 @@ import kotlinx.coroutines.flow.collectLatest
 class Searching internal constructor(
     private val context: Context,
     internal val sources: Sources,
-    typed: () -> String,
+    private val typed: () -> String,
     private val beside: () -> Any?,
     internal val write: (String) -> Unit,
     private val open: (AppEntry) -> Unit,
@@ -48,8 +52,11 @@ class Searching internal constructor(
     internal val search = context.search
     private val launcher = context.getSystemService(LauncherApps::class.java)
 
-    /** What is held, where it is in the window, and whether the [keyboard] was up then, which its menu sends away. */
-    internal class Held(val found: Found, val at: Rect, val keyboard: Boolean = false)
+    /**
+     * What is held, where it is in the window, and whether the [keyboard] was up then, which its menu sends away. The [pane] it lies on,
+     * if it is not that of the results: the recent searches have their own.
+     */
+    internal class Held(val found: Found, val at: Rect, val keyboard: Boolean = false, val pane: Extent? = null)
 
     internal var held by mutableStateOf<Held?>(null)
 
@@ -68,17 +75,17 @@ class Searching internal constructor(
     /** Whether the page that says where to look is open, over the list. */
     internal var options by mutableStateOf(false)
 
-    /** What it was opened for, that has to be in sight there; null when it is all of it. */
-    internal var about by mutableStateOf<Group?>(null)
-        private set
+    /** What it was opened for, that has to be in sight there. */
+    private var openedFor by mutableStateOf(OpenedFor())
+
+    /** The place that it was opened for; null when it is all of it. */
+    internal val about: Group? get() = openedFor.about
 
     /** Whether it was opened for the music apps, that have to be in sight there. */
-    internal var players by mutableStateOf(false)
-        private set
+    internal val players: Boolean get() = openedFor.players
 
     internal fun show(about: Group? = null, players: Boolean = false) {
-        this.about = about
-        this.players = players
+        openedFor = OpenedFor(about, players)
         options = true
     }
 
@@ -96,14 +103,14 @@ class Searching internal constructor(
 
     /**
      * What there was when a page of Android came: the words that were [typed], whether the search was there [alone] or with
-     * all the apps, and whether the page that says where to look was open.
+     * all the apps, whether the page that says where to look was open, and what is to be in sight there when it is back ([shows]).
      */
-    private class Before(val typed: String, val alone: Boolean, val page: Boolean)
+    private class Before(val typed: String, val alone: Boolean, val page: Boolean, val shows: OpenedFor)
 
     private var before: Before? = null
 
     internal fun left(typed: String, alone: Boolean) {
-        before = Before(typed, alone, options)
+        before = Before(typed, alone, options, openedFor.back(sources.asking))
     }
 
     /** The Home button was pressed, here or on that page: nothing is to come back, and nothing to open by itself. */
@@ -118,15 +125,66 @@ class Searching internal constructor(
         before = null
         sources.look()
         again(was.typed, was.alone, !was.page)
+        openedFor = was.shows
         options = was.page
     }
 
     /** Opens the best of what was found. As long as something better may still come, that is a moment later. */
     fun go() = onGo.press()
 
+    /** The words that reached something last, which the search alone, closed, does not keep: see [reached]. */
+    private var spent: String? = null
+
+    /** The row that is being run, whose [Found.reached] is what [start] opens, unless it is told otherwise. */
+    private var running: Found? = null
+
+    /**
+     * What the results show, for when the search alone is left: the groups whose other rows were asked for, and where their list is.
+     * Null while there are none.
+     */
+    internal var results: (() -> Showing)? = null
+
+    /** The search alone that was left without reaching anything and is back, for its results to be as they were, once: see [Keeping]. */
+    internal var restored: Left? = null
+
+    /**
+     * The words in the field have reached something: [what] it was, for the recent searches, or null for what is never one of them.
+     * The search alone that is closed with these same words leaves nothing to find again.
+     */
+    internal fun reached(what: Reached?) {
+        val words = typed()
+        spent = words
+        search.reached(words, recentOn(words, what, spaceNames()))
+    }
+
+    /**
+     * A line of these [words] went to a list of notes, or may have ([wrote]): the search has reached somewhere. The answer may come once
+     * the search is closed, or has other words in it: then only the search kept for these words is let go.
+     */
+    internal fun wrote(words: String) {
+        if (typed().trim() == words.trim()) reached(null) else search.keeping.spent(words)
+    }
+
+    /** The search alone goes, with [written] in its field: what it leaves to be found again, if anything ([leftOf]). */
+    internal fun leave(written: String): Left? {
+        spent = spentOn(written, spent, spaceNames())
+        val shown = results?.invoke()
+        val left = leftOf(written, spent, shown?.opened.orEmpty(), shown?.at, SystemClock.elapsedRealtime(), shown?.past, shown?.songs.orEmpty(), shown?.written)
+        spent = null
+        return left
+    }
+
+    /** The names that find the private space, written whole, open or closed; none where there is no space. */
+    private fun spaceNames(): List<String> = when (val space = context.myGlass.apps.privateSpace.value) {
+        is PrivateSpace.Open -> space.names
+        is PrivateSpace.Closed -> space.names
+        PrivateSpace.None -> emptyList()
+    }
+
     /** What touching a row does, or "Go" when it was not [touched]. */
     internal fun run(found: Found, touched: Boolean = true) {
         onGo.stop()
+        running = found
         when (found) {
             is Found.Sum -> copy(found.copied)
             is Found.App -> open(found.app)
@@ -152,11 +210,21 @@ class Searching internal constructor(
             is Found.Web -> (found.with ?: search.web)?.open(found.typed, SearchEngine.read(search.choices.now.value.engine))?.let(::start) ?: show(Group.Web)
             // Only a finger sends the words out of the phone: "Go" never comes here.
             is Found.FromWeb -> if (touched) search.fromWeb.ask(found.typed)
+            // To the calendar app that its card names, and to no other: there the person saves it, or not.
+            is Found.Plan -> if (touched) start(found.to.intent(found.written, ZoneId.systemDefault()))
+            // Its row does what a touch on it does, by where it is at: "Go" never comes here either.
+            is Found.Jot, is Found.Listen -> {}
             is Found.InStore -> {
                 if (found.store.asks == Asks.Empty) copy(found.typed)
                 start(search.stores.search(found.typed, found.store))
             }
+            // Its words, in the field: they are looked for in the same frame.
+            is Found.Again -> write(found.searched.words)
         }
+        running = null
+        // What is done here and not by a page of another app has reached something as soon as it is done; and so has the private
+        // space asked of Android, whose words are then spent, and among the recent searches never (Found.reached).
+        if (found is Found.Sum || found is Found.App || found is Found.Action || found is Found.Chat || found is Found.Notice || found == Found.Space) reached(found.reached)
     }
 
     /**
@@ -177,9 +245,25 @@ class Searching internal constructor(
         context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(null, text))
     }
 
-    internal fun start(intent: Intent) {
+    /**
+     * Opens an address that a service of myCar gave, a song or the page of its results: in the app of the service, where [app] is it
+     * and opens that address, or else as the phone opens it, in the browser as a rule. That is reaching [what].
+     */
+    internal fun startAt(page: String, app: PlayerApp, what: Reached?) {
+        val view = Intent(Intent.ACTION_VIEW, Uri.parse(page)).addCategory(Intent.CATEGORY_BROWSABLE)
+        val own = app.car?.app?.takeIf { it == app.app }
+        if (own != null && runCatching { context.startActivity(Intent(view).setPackage(own).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess) {
+            onGo.stop()
+            reached(what)
+            return
+        }
+        start(view, what)
+    }
+
+    /** Opens a page of another app, which is reaching something: [what], for the recent searches ([reached]). */
+    internal fun start(intent: Intent, what: Reached? = running?.reached) {
         onGo.stop()
-        runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure(context::sayNotOpened)
+        runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure(context::sayNotOpened).onSuccess { reached(what) }
     }
 }
 
@@ -258,4 +342,14 @@ private fun View.drawUnseen() {
     draw(nowhere.beginRecording())
     nowhere.endRecording()
     nowhere.discardDisplayList()
+}
+
+/**
+ * What the page that says where to look is opened for, to be in sight there: a place ([about]), or the music apps ([players]). It
+ * is for that opening only. Back from a page of Android where a place was being allowed, the page is brought to that place ([back]):
+ * the switches of the music apps open nothing of Android, and the page was not to come back to them.
+ */
+internal data class OpenedFor(val about: Group? = null, val players: Boolean = false) {
+    /** What is in sight once the page is back from Android, where the place [asked] was being allowed, or nothing was. */
+    fun back(asked: Group?): OpenedFor = OpenedFor(asked ?: about)
 }

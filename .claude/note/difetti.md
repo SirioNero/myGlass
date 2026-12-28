@@ -39,6 +39,12 @@
   (ActivityTaskManager). Con Android 15 e 17 ci mette solo `dat=geo:`, senza numeri, nomi né luogo (visto in `house-people` e
   `events`); con 13 e 14, che myGlass vuole ancora (minSdk 33), non è stato guardato: se lì scrive quello che segue `geo:`, ci
   sono il luogo, e di una persona i numeri e il nome (`placeWay` in `search/Days.kt`, `search/HousePeople.kt`).
+- Così la riga di un'app di musica che si apre sui suoi risultati: Spotify si apre con un tocco su `spotify:search:<parole>`, e
+  Android lo scrive nel suo log di sistema. Con Android 15 e 17 ci mette solo lo schema; con 13 e 14 non è stato guardato: se lì
+  scrive quello che segue, ci sono le parole cercate (`resultsFor` in `search/PlayerPages.kt`).
+- Con Android 17 (emulatore) WindowManager scrive nel log di sistema, a livello V, `capturedLink=` con l'indirizzo intero di una
+  pagina aperta nel browser: quindi le parole di «Cerca sul web», di «Tutti i risultati in …» e di un servizio che si apre sui
+  risultati. Non lo scrive myGlass, si legge solo con ADB; sul telefono vero non è stato guardato.
 - Sulla lastra le parti dei widget di serie entrano di 16 dp per lato (`Base.inset`). In 6×8 un widget largo una cella ha
   così 16,6 dp di contenuto, e Oggi lì è solo «23», di 15 dp. La correzione intera, sulla lastra 8 dp invece di 16 e le lettere
   di ogni parte ricalcolate, sposterebbe ogni widget, anche quelli fatti da chi lo usa: rimandata dopo la 0.8.0 (27 dicembre
@@ -46,3 +52,15 @@
 - Con le lettere grandi l'Agenda dice «Fino a venerdì 25» senza «Domani» di un impegno di più giorni interi che comincia domani.
 - Un risultato che arriva o va dietro «Mostra altri» fa perdere per mezzo secondo i tocchi su quello che viene dopo (letto).
 - Con Android 15, la prima volta dopo l'accensione, chi dà il PIN dello spazio privato dopo più di un minuto trova la Home.
+- Una ricerca tenuta («Tieni la ricerca») perde le risposte già arrivate dal web e dalle app di musica se intanto si cerca
+  qualcosa nell'elenco tirato su: le risposte stanno in memoria per un gruppo di parole solo (`MusicApps.keep`,
+  `WebAnswers.keep`), e riaperta la ricerca le righe le richiedono al tocco. Le parole, i gruppi aperti, la riga dei passati e
+  il punto restano (letto, non provato).
+- L'icona di un servizio di myCar resta l'iniziale per un'ora se la prima ricerca dopo il sì è senza rete e quella dopo, almeno 10
+  secondi più tardi, ce l'ha: la sua prima domanda fa andare myCar a prenderla, e la risposta ancora vuota comincia il riposo
+  (`iconMissed` in `search/CarSongs.kt`; letto, non provato). Rimedio: il riposo solo da una risposta vuota arrivata almeno 10
+  secondi dopo un'altra della stessa ricerca.
+- Con le lettere al 130% o al 150% la riga di una nota cresce di una riga (circa 23 dp), e quelle sotto scendono, quando il suo titolo
+  passa da due righe a una: «Scrivi “comprare il pane” in Note» sfuma e ne tiene ancora due, mentre la frase sotto «Forse scritta in
+  Note» ne prende già due (il `Crossfade` del titolo in `search/JotBlock.kt`, `linesAfter` in `Jot.kt`; visto al 130%). Al 100%, 115%,
+  180% e 200% no. Rimedio, da vedere col direttore artistico: il titolo che se ne va sfuma senza occupare righe.

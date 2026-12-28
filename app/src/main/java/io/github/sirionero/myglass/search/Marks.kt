@@ -45,12 +45,20 @@ enum class Mark(val path: String) {
 
     /** The events of the calendar: the same sign as the widget of the events has. */
     Calendar("M6.5 5.5H17.5A2 2 0 0 1 19.5 7.5V17.5A2 2 0 0 1 17.5 19.5H6.5A2 2 0 0 1 4.5 17.5V7.5A2 2 0 0 1 6.5 5.5M4.5 9.75H19.5M8.5 3.75V6.5M15.5 3.75V6.5"),
+
+    /** A new event, where Android asks which calendar opens it: a sheet of the calendar, with a plus. */
+    NewDay("M6.5 6H17.5A2 2 0 0 1 19.5 8V17.5A2 2 0 0 1 17.5 19.5H6.5A2 2 0 0 1 4.5 17.5V8A2 2 0 0 1 6.5 6M4.5 10H19.5M8.5 4V7.5M15.5 4V7.5M12 12.25V16.75M9.75 14.5H14.25"),
     Folder(Glyph.Files.path),
     Globe("M12 4A8 8 0 1 0 12 20A8 8 0 1 0 12 4M4 12H20M12 4C8.4 8 8.4 16 12 20C15.6 16 15.6 8 12 4"),
     Bag("M7.5 8.5H16.5A1.5 1.5 0 0 1 18 9.9L18.7 17.85A2 2 0 0 1 16.7 20H7.3A2 2 0 0 1 5.3 17.85L6 9.9A1.5 1.5 0 0 1 7.5 8.5M9 8.5V7.5A3 3 0 0 1 15 7.5V8.5"),
 
     /** What puts one of the suggestions of the web in the field. */
     Fill("M17.5 17.5L7 7M7 14.5V7H14.5"),
+
+    /** A note in a list of the house: lines, and the pen that writes the last one. That it is there, and that nobody knows. */
+    Jot("M4.5 6.5H17.5M4.5 11H14M4.5 15.5H10M12.5 20L13.1 17.6L18.8 11.9L20.6 13.7L14.9 19.4Z"),
+    Check(Glyph.Check.path),
+    Unsure("M8.25 8.75A3.75 3.75 0 1 1 14.41 11.62C13.1 12.7 12 13.4 12 14.75V15.25M12 18.75V18.85"),
 
     /** The house, and what is in one. */
     House(Glyph.Home.path),

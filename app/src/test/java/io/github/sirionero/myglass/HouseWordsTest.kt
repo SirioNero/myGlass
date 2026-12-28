@@ -125,8 +125,8 @@ class HouseWordsTest {
             Outcome.Sent to "Inviato, nessuna conferma", Outcome.Unavailable to "Non disponibile", Outcome.NotAllowed to "Non da qui", Outcome.Changed to "È cambiata: riprova",
             Outcome.Busy to "Un momento", Outcome.NoNetwork to "Nessuna rete per la casa", Outcome.NoAnswer to "Casa non risponde",
             Outcome.Refused to "Plancia deve ricollegarsi a Home Assistant", Outcome.Silent to "Plancia non risponde", Outcome.Unknown to "Non riuscito",
-            // These an action does not end with, or leaves nothing to say it of.
-            Outcome.Ok to "Non riuscito", Outcome.NotSetUp to "Non riuscito", Outcome.Off to "Non riuscito",
+            // These an action does not end with, or leaves nothing to say it of; nor with the one of a note taken back too late.
+            Outcome.Ok to "Non riuscito", Outcome.NotSetUp to "Non riuscito", Outcome.Off to "Non riuscito", Outcome.Late to "Non riuscito",
         )
         assertEquals(Outcome.entries.toSet() - Outcome.Done, said.keys)
         for ((outcome, text) in said) assertEquals("$outcome", text, after(outcome))

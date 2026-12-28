@@ -1,0 +1,269 @@
+# Un impegno scritto a parole nella ricerca
+
+- **Meglio niente che il giorno sbagliato.** Dove le parole non bastano si dice la cosa più comune (la si vede prima di
+  salvare, nella pagina del calendario), ma dove il giorno può essere un altro non si dice niente.
+- **Chi capisce e chi decide sono due.** `Written` capisce tutto quello che può, anche un giorno da solo («dentista giovedì»,
+  «meteo domani»), e dice con che cosa lo ha capito (`by`). Se far vedere la scheda lo decide chi la fa (`search/Plan.kt`,
+  `release-0.9.md`): qui non si toglie niente per farla contenta.
+- Quello che si scrive non esce da qui: niente log, niente disco, niente copia. Esce **solo con un tocco sulla riga** che dice
+  dove va, verso l'app calendario del telefono e nessun'altra: `Intent.ACTION_INSERT` su `CalendarContract.Events.CONTENT_URI`
+  con gli `extras`. Nessun permesso (`WRITE_CALENDAR` no: salva l'app calendario), nessuna libreria.
+- `search/Written.kt` è puro, senza Android, coi test: `WrittenTest` (le regole), `WrittenPhrasesTest` (quasi trecento frasi per
+  lingua, di impegni e no), `WrittenExtrasTest` (quello che riceve il calendario, anche quando l'ora salta), `WrittenSpeedTest`.
+  Le parole dei giorni sono quelle di `Days.kt` (`DAYS_AFTER`, `WEEKDAYS`): una sola lista per la ricerca degli impegni e per
+  questa. La scheda «Nuovo impegno», che fa vedere quello che si è capito, è più sotto.
+
+## Per chi fa la riga
+
+- `writtenIn(typed, now, zone, locale)`: a ogni lettera, anche sul main thread. Null dove non c'è un impegno. `locale` dice solo
+  l'ordine di giorno e mese in cifre; le parole sono di italiano e inglese insieme, qualunque sia la lingua del telefono, con o
+  senza accenti e maiuscole. Oltre 200 segni (`LONGEST_WRITTEN`) non legge: è un testo incollato.
+- `Written`: `title`, `first`, `last`, `begin` (null: tutto il giorno, `allDay`), `end` dove è scritta, `lasts` dove è scritto
+  quanto dura, `every` (`Repeat`, con `rule` in RRULE). Ore e date sono quelle dell'orologio del telefono; la notte in cui l'ora
+  torna indietro, `secondTime` dice se l'inizio è la seconda volta di quell'ora (`begins` e `extras` lo sanno già).
+- `by` (`Clue`), il più sicuro di quello che le parole hanno detto: `Hour` (un'ora scritta, «alle 15», «15:30», «dalle 9», «tra
+  due ore»; «stasera» no, è una parte del giorno), `Date` (una data col mese, anche in cifre: «12 gennaio», «12/1», «dal 3 al 10
+  agosto»), `Weekday` («martedì», «ogni lunedì»), `FromToday` («oggi», «domani», «stasera», «tra tre giorni»), `DayNumber` («il
+  12», «il primo del mese»), `Often` (solo quanto spesso: «ogni mese»). La regola del disegno è `Hour` o `Date`; un giorno da
+  solo, solo con una prima parola del titolo che è sempre un impegno (dentista, riunione, cena…; non meteo, orari, farmacia).
+- `Written.extras(zone)`: la mappa da dare all'Intent così com'è (`title`, `allDay`, `beginTime`, `endTime`, `rrule`, coi nomi di
+  `CalendarContract`, Long, Boolean e String). Di uno tutto il giorno, come Android li scrive (`impegni.md`): le mezzanotti UTC
+  del primo giorno e del giorno dopo l'ultimo. Una fine non scritta è un'ora dopo l'inizio, un'ora vera anche dove l'ora salta:
+  senza, qualche app calendario la mette all'ora in cui si apre. `ends` di quella resta null, perché la riga non dica una fine.
+  La scheda non la dà così com'è al calendario: le dà `given` (sotto).
+- Per dire quando nella riga: `begins(zone)` e `ends(zone)` in millisecondi, per un `Event` di `events/` e le sue parole
+  (`said`, `Words`): le stesse degli impegni che ci sono già.
+- La riga non deve comparire quando quello che si è scritto è tutto il nome di una cosa trovata (un'app, una canzone, un
+  contatto): «Saturday in the Park» è una canzone, ma qui è un impegno di sabato. Le parole della ricerca degli impegni
+  («impegni domani») qui non scrivono niente.
+
+## La scheda «Nuovo impegno»
+
+- `Group.Plan`, titolo «Nuovo impegno», tra le righe che vengono dalle sole parole (`Search.last`, come il web), ma sopra gli
+  impegni trovati, che le restano subito sotto come quello che c'è già: chi scrive un giorno e un'ora vuole segnarlo, e sotto la
+  scheda di un impegno, due righe, «Mostra altri» e la riga dei passati finiva a 575 dp dall'alto, con la tastiera su: più giù
+  dei 520 che le erano dati (`together-new-high` con Android 17, 28 dicembre 2026). Così sta anche sopra la casa, la musica, i messaggi, le notifiche e i file, che nel
+  disegno vengono dopo gli impegni, e sotto le app, le azioni, le conversazioni, le pagine e le persone. Non conta come una cosa che il telefono ha
+  trovato (`few`): sotto di lei le app da scaricare sono tre, come senza. Con lei la riga della nota sale subito sotto quello che
+  il telefono trova, dopo i file e sopra la musica, i video, le app da scaricare e il web, anche con due parole: chi scrive un
+  impegno scrive una cosa da segnare, non un titolo (`withJot` in `Listen.kt`, `ricerca.md`). Vai resta quello di prima: la
+  scheda e la nota non le apre. Cambia e se ne va con la lettera, anche se una risposta lenta non è ancora
+  arrivata (`ofNow` in `Groups.kt`). Arriva invece come ogni riga nuova, con quello che le fonti lente hanno trovato in tempo
+  (`gather`: al più 150 ms dopo la lettera, mezzo secondo dove un elenco è ancora da leggere, 3 s per un posto appena
+  permesso), e il web sotto di lei scende: entrata con la lettera, la spingerebbero giù le risposte lente che arrivano sopra di
+  lei (`WritesTest`). Un tocco che le cade sopra appena arrivata non conta (`cameFor`). Vuole quattro cose: `writes`
+  (`Writes.kt`: almeno due parole, e in cima né
+  un'app né un conto: chi cerca un'app non vede una riga in più), un impegno capito e da far vedere (`shown`), l'interruttore
+  acceso e un'app che apre un impegno nuovo. Non c'è se quello che si è scritto è tutto il nome di una cosa trovata (`namedIn`:
+  un'app, un'azione, una conversazione, un contatto, un impegno o il suo luogo, una cosa di casa, una canzone, un'app da
+  scaricare), tra quello che c'è adesso e le risposte arrivate in tempo; una che tarda va in fondo, e la scheda resta: niente si
+  sposta sotto il dito. Le regole sono in `search/Plan.kt`, pura (`PlanTest`). Le parole si leggono nel momento in cui sono state
+  scritte (`writtenAt` in `SearchResults`, `Search.last(at)`), non a ogni riga che arriva: «tra due ore» non si muove, e una ricerca
+  ritrovata dopo mezzanotte (`Left.written`, `Opened.writtenAt`) ha «domani» ancora sul giorno che era, che la scheda dice «Oggi».
+- `shown`: con un'ora (`Hour`) o una data col mese (`Date`) sempre; con un giorno da solo (`Weekday`, `FromToday`, `DayNumber`)
+  solo se la prima parola del titolo, tolti gli articoli, è sempre un impegno (`ALWAYS`: dentista, medico, visita, esame,
+  riunione, cena, pranzo, compleanno, palestra, chiamata…, e le inglesi), e nessuna è una cosa che si cerca (meteo, orari,
+  treni, cinema, farmacia); con quanto spesso da solo (`Often`) mai. «Appuntamento» non c'è: con lui Written cerca gli impegni.
+  Mai per una sveglia o un timer da mettere, come li dice una voce: «metti la sveglia alle sette», «svegliami alle 7», «imposta
+  un timer per le 8», «set an alarm for 7am», «wake me up at 7» (`ALARMS`, con prima solo gli articoli e chi li mette, `SETS`). Non
+  sono impegni, e le loro righe sono per dopo; «comprare una sveglia domani alle 15» è una cosa da fare, e ha la scheda.
+- Com'è (`PlanCard.kt`), sorella di quella di un impegno trovato (`EventCard.kt`), senza fondo: a sinistra l'icona dell'app che lo
+  apre, 40 dp, o il segno `NewDay` dove sarà Android a chiedere quale; il titolo con la maiuscola, se la sua prima parola è
+  tutta minuscola («iPhone da riparare» resta così, `heading`; al più due righe);
+  quando (`PlanWords.said`, a pezzi interi: «Martedì 29, alle 15:00», «Domani, lunedì 28, 09:00 – 10:00», «Martedì 12 – sabato
+  16 gennaio», «Ogni martedì, alle 18:00», l'anno solo oltre sei mesi), con le parole dei giorni di `events/`, in un `FlowRow`
+  che li stacca quanto lo spazio dopo una virgola nella scheda di un impegno trovato (`SPACE`; di più, si leggono a blocchi):
+  dove non stanno le ore vanno sotto, intere, e un pezzo solo più largo della riga, come coi caratteri al 200%, va a capo tra le
+  sue parole, mai dentro una, con un numero tenuto alla parola dopo («domenica» «10 gennaio», `numbersKept`); e «Si apre in
+  %1$s, già riempito», o «nel calendario», in `soft`. Di quello che si ripete (`repeats`) non dice «già riempito», ma «Si apre
+  in %1$s: controlla che si ripeta», in `ink`, come le righe delle note dicono quello che non va: Fossify Calendar la ripetizione
+  non la prende (sotto), e per chi la usa quella riga è la sola cosa che evita un impegno salvato una volta sola. Per TalkBack
+  è un nodo solo, un tasto che dice «Apri in %1$s»: «Nuovo impegno:
+  Dentista, martedì 29 dicembre, alle 15:00. Si apre in Calendario, già riempito» (`aloud`, con la data intera). Premuta come le
+  altre righe; un tocco conta mezzo secondo dopo che è arrivata (`seesDown`, `cameFor`), e mezzo secondo dopo quello che l'ha
+  aperta (`ran`): il secondo di due tocchi svelti apriva una seconda pagina dello stesso impegno, mentre veniva la prima, e chi
+  le salvava tutte e due ne aveva due.
+- Vai non la apre e non la evidenzia mai (`byGo` falso): quando è la prima Vai abbassa la tastiera e basta, e il web resta sotto.
+- Chi la apre (`EventInsert.kt`): `Intent.ACTION_INSERT` su `CalendarContract.Events.CONTENT_URI`, col tipo scritto
+  (`vnd.android.cursor.dir/event`: così non conta chi risponde a `getType`). Android si chiede a ogni apertura della ricerca, in
+  `warm`, lontano dal main thread, come per i browser: l'app che Android apre, o l'unica; con più app e nessuna scelta, nessuna,
+  e il tocco fa scegliere ad Android. Il nome è quello dell'app, l'icona quella dell'elenco. L'Intent ha il componente dell'app
+  che la scheda nomina, e di nessun'altra. Se non ce n'è nessuna non c'è la scheda, e nella pagina "Ricerca" non c'è la riga. Se
+  l'app rifiuta o non c'è più lo dice un avviso, come per le altre righe (`sayNotOpened`: nel log solo il tipo dell'errore), e la
+  ricerca resta con quello che c'è scritto; aperta, la ricerca si chiude come per ogni risultato. Nessuna voce nuova in
+  `<queries>`: le app calendario si vedono già per la loro icona (MAIN/LAUNCHER).
+- Cosa riceve (`given` in `Plan.kt`): gli `extras` di Written, col titolo della scheda. Di uno di tutto il giorno non le mezzanotti
+  in UTC: le app calendario le leggono ognuna a modo suo, in UTC o sull'orologio, e una fine a mezzanotte come il giorno prima o
+  come quello (sotto, in «Cosa sbaglia»). Gli si dà un momento del primo giorno e uno dell'ultimo che sono quel giorno sia in UTC
+  sia sull'orologio del telefono, e a nessuna mezzanotte: mezzogiorno in UTC meno metà della distanza da UTC (a Roma d'inverno le
+  11:30 in UTC, le 12:30 sull'orologio). Così ognuna ha quei giorni, comunque li legga; la fine è l'ultimo giorno, non quello
+  dopo, perché nessuna di quelle viste la toglie.
+- «Nuovi impegni» nella pagina "Ricerca", prima di "Sul web": accesa dall'inizio (`FROM_THE_START`), in `search.json` col nome
+  `Plan`, e quindi nella copia; sotto dice chi la apre, con le parole della scheda («Come “dentista martedì alle 15”: si apre in
+  Calendario, già riempito, solo se tocchi la riga»; senza un nome «nel calendario»: `PlanTest`). Spenta, la scheda non c'è.
+- Sull'APK la provano `plan` (l'amica come calendario, che dice tutto quello che le arriva), `plan-seen` (le foto), `plan-more`
+  (due tocchi svelti, una pagina) e, solo col nome, `apps-calendars` (i calendari veri): `prove-controlli.md`.
+
+## Cosa capisce
+
+- Giorni: «oggi», «domani», «dopodomani», «stasera», «stamattina», «stanotte», «domattina», «domani sera», «today», «tonight»,
+  «the day after tomorrow», «tmrw», «tonite», «dmn»; i giorni della settimana, anche corti («lun», «giov», «sab», «Sat», «Tue»:
+  solo con un numero, un mese, un'ora o una parte del giorno dopo, un'ora subito prima, «3pm tue», o «on» prima; «mar» e «mart»
+  no, «mar» è anche marzo;
+  con la maiuscola, dopo l'inizio, «Gio» e «Dom» sono un nome, «cena con Gio alle 20», «dinner with Dom at 8», e gli altri no,
+  «dentista Lun alle 15» è lunedì), con «prossimo»,
+  «questo», «della prossima settimana», «la settimana prossima», «next», «this», «Monday next week», «the following week», e
+  prima del giorno «la prossima settimana martedì», «next week on Tuesday»; «la settimana prossima», «il mese prossimo», «l'anno
+  prossimo», «next week», «next month», «next year» anche staccati dal giorno («la settimana prossima riunione venerdì», «il mese
+  prossimo dentista il 5»), «del mese prossimo», «del prossimo mese», «of next month» dopo il giorno («il 5 del mese prossimo»),
+  «dell'anno prossimo», «next year» dopo la data («12 marzo dell'anno prossimo»), e con una ripetizione «dalla settimana
+  prossima», «dal mese prossimo», «starting next month»; «il 12», «the 12th», «12 gennaio», «12 gen»,
+  «January 12», «12th of January», «primo maggio», «1° maggio», «May first», «il primo del mese», «il primo» da solo o prima di
+  un'ora («affitto il primo»; non «il primo piatto», «il primo pomeriggio»), «il giorno 15»; in cifre «12/1», «12/1/2027»,
+  «12.1.27», «2027-01-12», e accanto a un'ora «24.02», «24-02», «3.5.» («dentista 24.02 9:30»; da soli, o dopo «costa»,
+  «versione», sono un prezzo, una versione), col mese di una cifra solo col punto in fondo o con l'articolo («il 16.3 alle
+  10»; non «aggiornamento 5.1 alle 10»); «tra tre giorni», «in a week», «tra un mese».
+- Ore: «alle 15», «15:30», «15.30», «ore 15», «h 15», «alle tre», «all'una», «alle 8 e mezza», «alle 7 meno un quarto», «4 e tre
+  quarti», «9 e venti», «alle 8 di sera», «3 del pomeriggio», «mezzogiorno», «mezzanotte», «verso le», «intorno alle», «in punto»,
+  «3pm», «3 p.m.», «half past three», «quarter to five», «ten past three», «three thirty», «noon», «12 noon», «@ 3pm», «o'clock».
+- Da un'ora a un'altra: «dalle 9 alle 10», «9:00-10:00», «3-4pm», «from 9 to 5», «between 2 and 4», «alle 11 fino alle 13», e
+  subito dopo un giorno «lunedì 9-11», «sabato 22-6» (col secondo numero più piccolo, solo se il primo è un'ora sicura:
+  «partita domenica 3-1» è un risultato); «dalle 9» da solo è l'inizio. Da un giorno a un altro: «dal 3 al 10 agosto»,
+  «3-10 agosto», «3 agosto - 10 agosto», «from Dec 28 to Jan
+  3», «da lunedì a venerdì». Quanto dura: «per due ore», «per 90 minuti», «per 1h30», «for an hour and a half», «per due
+  settimane da lunedì». Da adesso: «tra due ore», «fra 10 minuti», «tra mezz'ora», «in half an hour». «tutto il giorno», «all day».
+- Ripetizioni: «ogni lunedì», «ogni lunedì e giovedì», «tutti i martedì», «tutte le domeniche», «il lunedì» e «il martedì e il
+  giovedì» (in italiano è un'abitudine, anche con un'ora: «il giovedì 16:30»; non «il lunedì 18», «il lunedì di Pasqua», «il
+  lunedì dopo»), «ogni giorno», «ogni due
+  settimane», «ogni 3 giorni», «il 5 di ogni mese», «ogni anno il 3 marzo», «ogni mattina», «every Friday», «on Mondays», «every
+  other week», «daily», «weekly», «monthly».
+
+## Le regole dove le parole non bastano
+
+- Un'ora senza giorno è la prossima che viene: alle 15 in punto «alle 15» è domani. Ma se nel titolo resta qualcosa che sembra
+  un giorno non letto, niente (meglio niente che il giorno sbagliato): un giorno o un mese, anche con una lettera sbagliata
+  («mertedi», «febbriao», «tomorow»), un giorno corto (anche «mar» e «mart», che non si leggono; «cena al Mar Nero» no, con la
+  maiuscola dopo l'inizio e senza il punto), un numero da 1 a 31 da solo o col punto («dentista 9 alle 16:30»), un giorno e un
+  mese col punto o il trattino, come si leggono accanto a un'ora («alle 15 dentista 12-04»; non «sala 3-4», «partita 3-1»,
+  «aggiornamento 5.1», «costa 12.04»), «settimana», «weekend». Una lettera sbagliata è una in più, una in meno, due
+  scambiate, o una vicina sulla tastiera o una vocale
+  per un'altra, con la prima giusta: «aprire», «salato», «saggio» non sono aprile, sabato, maggio. Non contano un nome (`NAMES`,
+  «Monday.com», una strada, una parola con la maiuscola dopo l'inizio: «Domenico», «Paolo Marzo»), un numero che conta o dice
+  quale («per 4», «room 3», «binario 9», «Apollo 13»).
+- Un'ora che si legge in due modi: da 1 a 6 del pomeriggio, da 7 a 11 della mattina, 12 a mezzogiorno. La decidono uno zero
+  davanti («06:45»), un'ora dopo le 12, «pm», «di sera», «del mattino». Da 5 a 11 la dice anche il titolo: «cena», «aperitivo»,
+  «cinema», «festa», «pizza», «serata», «dinner», «movie», «party», «date night» la sera, «colazione», «breakfast» la mattina; da 4
+  a 7, «volo», «aereo», «treno», «partenza», «sveglia», «flight», «train», «alarm» la mattina («volo domani alle 6», «aereo per
+  Napoli alle 6:50»); «aeroporto» no, perché all'aeroporto si va anche a prendere qualcuno («taxi aeroporto alle 5» è alle 17).
+- «oggi alle 9» alle 19 è alle 21: con «oggi», da 7 a 11 è anche di sera, e vale la prima che deve venire. Passate tutte e due, la
+  mattina di oggi, come è scritto. Così una parte del giorno di oggi già passata («stamattina» alle 10:30).
+- La notte: «alle 3 di notte» è alle 3 del giorno detto. Con la sera o la notte di un giorno («stasera», «sabato sera»,
+  «stanotte», «domani notte»), un'ora piccola è nella notte dopo quel giorno: con lo zero prima delle 6 (con la notte anche le 6),
+  senza da 1 a 3 con la sera e da 1 a 5 con la notte. «stanotte alle 02:00» venerdì alle 23 è sabato alle 2, «sabato sera
+  all'una» domenica all'una, «stanotte alle 3 del mattino» anche; oggi può essere ancora da venire (a mezzanotte e dieci
+  «stanotte alle 2» è fra due ore). Mezzanotte è la fine del giorno su cui è.
+- Un giorno della settimana è il prossimo che viene, oggi compreso; con l'ora già passata, quello della settimana dopo.
+  «prossimo» è il primo dopo oggi, anche se è domani: «venerdì prossimo» di giovedì è domani, di venerdì fra una settimana (lo
+  dice la Crusca; la riga dice il giorno, e chi voleva l'altro lo vede). «della prossima settimana» e, in inglese, «next» (lì
+  «this» e «next» sono due): quello della settimana dopo, che comincia di lunedì. «questo» è come niente.
+- La settimana, il mese, l'anno dopo staccati dal giorno portano lì quello che non dice di quale sono: il giorno della settimana
+  («la settimana prossima riunione venerdì» di martedì 9 marzo è il 19), il giorno senza mese («il mese prossimo dentista il
+  5» il 3 marzo è il 5 aprile), la data senza anno («l'anno prossimo compleanno 12 marzo» è nel 2028). Con «della», «del» davanti
+  possono dire di chi è una cosa e non quando («il menu della settimana prossima va fatto venerdì»): il giorno resta quello che
+  è, e se non ci cade, niente. Niente anche senza un giorno («riunione il mese prossimo alle 10», «dentist next month at 3pm»),
+  con un giorno che non ci cade («next week dentist tomorrow») e con una ripetizione che non dice da quando («palestra ogni
+  giorno la settimana prossima»); con «dalla», «dal», «starting» la ripetizione comincia lì («yoga ogni martedì dal mese
+  prossimo» è dal 6 aprile). «la prossima settimana bianca», «il prossimo anno scolastico», «la prossima settimana di ferie»
+  sono il nome di una cosa: restano nel titolo.
+- Un giorno già passato quest'anno è dell'anno dopo («12 gennaio» il 14 è nel 2028); «il 12» passato, del mese dopo; il giorno
+  di oggi con l'ora passata, il prossimo che può essere («il 14 alle 9» alle 10:30 del 14 è il 14 febbraio). Più giorni già
+  cominciati e non finiti sono quelli («ferie dal 28 dicembre al 6 gennaio» il 30 dicembre cominciano il 28).
+- Il 31 di un mese che non ce l'ha è del primo mese dopo che ce l'ha; il 29 febbraio, del primo anno che ce l'ha. «31 aprile»,
+  «30 febbraio», «29/2/2027», «13/13»: niente.
+- Un anno scritto va da quest'anno a dieci anni avanti, se no è un'altra cosa («4 marzo 1943», una nascita): niente. Una data con
+  l'anno già passata resta dov'è. Da adesso, lo stesso: «tra 10 anni» sì, «tra 99 anni» niente.
+- In cifre, l'ordine del paese del telefono (`monthFirst`, dallo schema corto di Java per quel locale: Stati Uniti, Giappone,
+  Cina, Corea il mese prima); dove in quell'ordine non può essere, l'altro («25/12» a New York).
+- Un giorno della settimana e un numero dicono lo stesso giorno, o niente («lunedì 19», che è martedì; «venerdì 17» se il 17 non
+  è venerdì). Così «domani venerdì».
+- Due giorni, due ore, due parti del giorno o due ripetizioni diverse: niente («domani o dopodomani», «alle 9 e alle 15»,
+  «stasera alle 9 di mattina», «tra due ore domani», un intervallo di giorni che si ripete). Lo stesso detto due volte va bene.
+  Così più giorni della settimana di fila, anche corti, dove si leggerebbe solo quello vicino all'ora («palestra lun mer ven alle
+  7», «gym Mon/Wed at 7am», «lun-ven»): non sono quello. «Gio» e «Dom» dopo l'inizio restano nomi («cena venerdì con Gio e Dom»).
+- Da un'ora a un'altra: l'inizio prende la metà del giorno della fine («dalle 7 alle 8 di sera» è 19–20, «from 9 to 5pm» 9–17);
+  prima di un'ora sicura (dopo le 12, o con lo zero) o di mezzogiorno, un inizio da 1 a 6 è di mattina se di pomeriggio non verrebbe
+  prima della fine: «dalle 6 alle 14», «6:00-14:00» e «dalle 6 alle 12» sono di mattina, «dalle 3 alle 17» 15–17, «festa dalle 6 alle
+  12» 18–24 (il titolo dice la sera, e le 12 sono mezzanotte). Una fine prima dell'inizio è il giorno dopo («dalle 22 alle 6», «dalle
+  6 alle 2» è 18–02). «fino alle 17» da solo non basta.
+- Quanto dura, senza quando: niente («ferie per tre giorni»). Ore e giorni interi insieme: niente.
+- Un'ora scritta che non può essere («at 25:00»): non si è capito, niente.
+- Dove l'ora salta: un'ora che quella notte non c'è è quella dopo il salto (02:30 il 28 marzo a Roma è 03:30); quanto dura è di
+  ore vere; una fine nell'ora che torna è la seconda volta, se la prima non viene dopo l'inizio. Da adesso («tra due ore») è
+  tanto tempo vero dopo adesso, anche la notte in cui l'ora torna: alle 01:50 è la seconda volta delle 02:50 (`secondTime`).
+
+## Cosa non è un impegno
+
+- Un giorno o un'ora senza titolo («domani», «alle 15», «12 gennaio»): si cerca il giorno. Il titolo deve avere una parola che
+  non sia solo di legame né della ricerca degli impegni, un numero o un'emoji.
+- Un numero è un'ora solo con una parola che lo dice («alle», «ore», «at», «@», «dalle», «verso le») o con una forma che lo dice
+  («15:30», «3pm»): senza parola «15.30» solo con l'ora di due cifre o i minuti 00, 15, 30, 45 («3.50» è un prezzo), con un
+  treno o un volo nel testo anche «7.10», dopo «costa», «prezzo», «versione» mai («costa 12.50»); «3:16» solo con minuti multipli
+  di 5 (è un versetto). Un numero è un giorno solo con «il», «the», un mese, un ordinale.
+- Non è né un giorno né un'ora un numero con soldi, conti o misure accanto («100 euro», «3×4», «50%», «il 3 per cento», «15
+  minuti di yoga», «1/2 cup», «alle 5 persone»), un telefono, il nome di una strada che è una data in lettere («via 20
+  settembre», «piazza 1° maggio»; dopo «via», «piazza», «borgo» un altro giorno è un giorno: «aperitivo in piazza domani»,
+  «festa in piazza 31/12»), un ordinale che dice quale («5th Avenue», «1° piano»), un nome con i punti («Monday.com»), una
+  versione («Windows 11», «Python 3.12»).
+- I nomi con un giorno o un'ora, canzoni, film, feste, insegne (`NAMES`: «Ruby Tuesday», «Black Friday», «martedì grasso»,
+  «Domani è un altro giorno», «Friday Night Funkin'», «La domenica sportiva», «h24», «24/7»): dentro un impegno sono il titolo
+  («Ruby Tuesday domani»). Un giorno della settimana seguito da «di», «del» è il nome di qualcosa («Domenica delle palme», «Il
+  sabato del villaggio»); mezzogiorno e mezzanotte senza «a», «at» anche («Mezzogiorno di fuoco», «Midnight City»).
+
+## Il titolo
+
+- È quello che resta, con le maiuscole e gli accenti di chi l'ha scritto. Le parole che legavano una data («alle», «il», «di»,
+  «da», «entro», «per», «at», «on», «from») vanno via con lei; le altre restano («compleanno di Marco»). Più spazi sono uno, niente
+  ai capi; i segni ai capi e quelli doppi dove si è tagliato vanno via, e le parentesi rimaste vuote («Cena (domani alle 20)» è
+  «Cena»). In fondo va via anche il punto che chiude una frase, come lo scrive una voce («Dentista martedì alle 15.» è
+  «Dentista»), ma non i puntini, né il punto di una parola accorciata («dott.», `SHORTENED`) o di un'iniziale («Marco B.»,
+  «S.p.A.»). Il possessivo inglese va col giorno («Tuesday's meeting» è «meeting»).
+
+## I tempi
+
+- Una lettura sola, dal primo pezzo all'ultimo, ognuno guardato per pochi pezzi avanti, senza espressioni regolari. Sulla
+  macchina dei test una lettera prende 0,003 ms in mezzo e 0,01 al massimo, 200 segni 0,04 ms; una trentina di testi da centomila
+  segni fatti apposta (le parole che fanno guardare avanti, ripetute) meno di 100 ms l'uno. Anche il titolo si fa in una volta:
+  «domani - - - …» lungo dieci volte prende circa dieci volte il tempo (`WrittenSpeedTest`). Sul telefono non è misurato.
+
+## Cosa sbaglia, e si sa
+
+- «Formula 1 alle 15», «Windows 11 alle 10» non danno niente: la maiuscola della prima parola la mette la tastiera, e quel numero
+  da solo può essere un giorno.
+- «alle 6» è alle 18 se il titolo non parte presto («riunione alle 6», «bus alle 6»): «06:45» o «di mattina» lo dicono.
+- Una canzone con un giorno che non è in `NAMES` è un impegno («Saturday in the Park», «3AM Eternal»): per questo la riga non
+  compare quando il testo è tutto il nome di una cosa trovata. «Ubuntu 20.10» è alle 20:10.
+- «spostare il dentista da lunedì a martedì» è un impegno da lunedì a martedì; «riunione domani 9.30-11» è domani tutto il
+  giorno, con «9.30-11» nel titolo (un'ora coi minuti e una senza, col trattino, non si leggono).
+- Due impegni in una riga con la settimana dopo staccata: «consegna venerdì, revisione la settimana prossima» è il venerdì della
+  settimana dopo. Più giorni del mese o dell'anno dopo, detto in fondo, non danno niente («ferie dal 3 al 10 del mese
+  prossimo», «ferie dal 3 al 10 agosto dell'anno prossimo»), se l'ultimo non ci cade già («ferie dal 28 dicembre al 6 gennaio
+  dell'anno prossimo» comincia quest'anno); detto prima sì («il mese prossimo ferie dal 3 al 10»).
+- Solo italiano e inglese: di un'altra lingua capisce le date in cifre, non le parole («demain» resta nel titolo).
+- Le app calendario non leggono un impegno di tutto il giorno come Android lo scrive. Quello che fa ognuna con la scheda
+  (`apps-calendars`, 28 dicembre 2026, Android 15 e 17, uguali):
+  - Etar (provato): legge inizio e fine sull'orologio, e la fine come l'ultimo giorno. Con le mezzanotti in UTC (7 e 11 gennaio,
+    la fine esclusa, come Android le scrive) la sua pagina dice dal 7 all'11: un giorno di più. Con quello che dà `given` dice dal
+    7 al 10, e con l'orologio di New York dal 6 al 9 se lì si è scritto «ferie 6-9 gennaio». Ore, tutto il giorno di un giorno e
+    «ogni martedì» (`Weekly on Tuesday`) giusti.
+  - Fossify Calendar, quella dell'utente (la 25 di F-Droid, in `NAMED` di `real_apps.py`; provata con Android 15 e 17): legge
+    `beginTime` ed `endTime` sull'orologio e la fine come l'ultimo giorno, come Etar. Con le mezzanotti in UTC dice dal 7 all'11;
+    con `given` ore, due ore, un giorno e più giorni giusti («ferie 7-10 gennaio»: dal 7 al 10, anche con l'orologio di New
+    York). La ripetizione da un Intent non la legge: «ogni martedì» si apre con «No repetition» (con la 15 la tastiera copre la
+    riga), una volta sola, e per questo la scheda di quello che si ripete dice di controllarla lì. Un impegno salvato lì resta
+    «Offline (mai sincronizzato)»: nel calendario di Android non arriva, e la ricerca non lo trova (corsa 52220439604). Con la
+    sua «Sincronizzazione CalDAV» accesa e un calendario del telefono spuntato lì (di Etar, «Aggiungi calendario offline», o di
+    un account) i nuovi ci vanno da sé e la ricerca li trova subito (52224570464); chi aveva già salvato qualcosa ha ancora
+    «Calendario locale» scelto, e lo cambia una volta nella pagina di un impegno (52227551906, 52229726349; `comune.md`).
+  - Il calendario degli emulatori ha nel manifest la pagina di un impegno nuovo (`EditEventActivity`) ma non la sua classe:
+    al tocco si ferma (`ClassNotFoundException`), e quello che fa coi giorni non si vede. Intera, su un telefono, fa
+    probabilmente come Etar, che ne viene: non provato.

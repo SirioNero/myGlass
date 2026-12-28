@@ -115,11 +115,7 @@ class Sheet(
      * How much there is to see of the Home behind it, that is gone as the list begins to be seen. The search sets off from the
      * middle of that Home and goes up over its icons: for it they give way sooner, most of them in its first steps.
      */
-    val behind: Float
-        get() {
-            val left = (1f - open / Motion.HOME_GONE).coerceIn(0f, 1f)
-            return if (focus) left * left else left
-        }
+    val behind: Float get() = if (focus) behindSearch(open) else (1f - open / Motion.HOME_GONE).coerceIn(0f, 1f)
 
     /** How much of the search there is, from 0 to 1 and never past it, when that is what is out. */
     val searched: Float get() = if (focus) open.coerceAtMost(1f) else 0f
@@ -430,4 +426,13 @@ fun Modifier.scrollsAlone(list: ScrollableState): Modifier {
 internal fun SemanticsPropertyReceiver.scrollsAlone(list: ScrollableState, scope: CoroutineScope) {
     scrollBy { _, by -> scope.launch { list.animateScrollBy(by) }; true }
     scrollByOffset { Offset(0f, list.scrollBy(it.y)) }
+}
+
+/**
+ * How much there is to see of the Home behind the search, so [open]: it sets off from the middle of that Home and goes up over its
+ * icons, which give way sooner, most of them in its first steps. The card that finds the apps of the family has the same.
+ */
+internal fun behindSearch(open: Float): Float {
+    val left = (1f - open / Motion.HOME_GONE).coerceIn(0f, 1f)
+    return left * left
 }

@@ -1,10 +1,8 @@
 package io.github.sirionero.myglass
 
-import io.github.sirionero.myglass.events.ALONE
 import io.github.sirionero.myglass.events.DAY
 import io.github.sirionero.myglass.events.Event
 import io.github.sirionero.myglass.events.Every
-import io.github.sirionero.myglass.events.LTR
 import io.github.sirionero.myglass.events.Words
 import io.github.sirionero.myglass.events.dayTitle
 import io.github.sirionero.myglass.events.pieces
@@ -12,7 +10,7 @@ import io.github.sirionero.myglass.events.place
 import io.github.sirionero.myglass.events.said
 import io.github.sirionero.myglass.events.spoken
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 import java.time.LocalDate
@@ -53,11 +51,11 @@ class EventWordsTest {
     private fun allDay(first: String, last: String = first) =
         Event(2, 2, LocalDate.parse(first).atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli(), LocalDate.parse(last).atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli() + DAY, true, "Ferie", null, null, null)
 
-    /** Two hours as they are written: set apart, and read from the left wherever they are ([LTR] … [ALONE]). */
-    private fun lr(hours: String) = "$LTR$hours$ALONE"
-
     private fun Words.card(one: Event, withDay: Boolean = true) = pieces(one.said(nine, rome), rome, withDay).joinToString(", ")
     private fun Words.row(one: Event, withDay: Boolean = true) = pieces(one.said(nine, rome), rome, withDay).joinToString(" · ")
+
+    /** Hours as they are written: from the left, kept apart from what is around them, whichever way the line is laid out. */
+    private fun left(hours: String) = "\u2066$hours\u2069"
 
     @Test
     fun `the days and the months are in the language that the file of the texts says, and not in the first one of the phone`() {
@@ -72,21 +70,21 @@ class EventWordsTest {
     @Test
     fun `the day and the hours, in a card after a comma and in a row after a dot`() {
         val dinner = timed("2026-12-24T20:30", "2026-12-24T23:00")
-        assertEquals("Domani, ${lr("20:30 – 23:00")}", italian.card(dinner))
-        assertEquals("Domani · ${lr("20:30 – 23:00")}", italian.row(dinner))
-        assertEquals("Tomorrow, ${lr("8:30 – 11:00 PM")}", english.card(dinner))
-        assertEquals("Oggi, ${lr("16:30 – 17:15")}", italian.card(timed("2026-12-23T16:30", "2026-12-23T17:15")))
-        assertEquals("Today, ${lr("4:30 – 5:15 PM")}", english.card(timed("2026-12-23T16:30", "2026-12-23T17:15")))
-        assertEquals("Today, ${lr("11:30 AM – 12:15 PM")}", english.card(timed("2026-12-23T11:30", "2026-12-23T12:15")))
-        assertEquals("Sabato 26 · ${lr("10:00 – 11:30")}", italian.row(timed("2026-12-26T10:00", "2026-12-26T11:30")))
-        assertEquals("Saturday 26 · ${lr("10:00 – 11:30 AM")}", english.row(timed("2026-12-26T10:00", "2026-12-26T11:30")))
-        assertEquals("12 gennaio, ${lr("09:00 – 10:00")}", italian.card(timed("2027-01-12T09:00", "2027-01-12T10:00")))
-        assertEquals("12 January, ${lr("9:00 – 10:00 AM")}", english.card(timed("2027-01-12T09:00", "2027-01-12T10:00")))
-        assertEquals("Ieri, ${lr("18:00 – 18:30")}", italian.card(timed("2026-12-22T18:00", "2026-12-22T18:30")))
-        assertEquals("Lunedì 21, ${lr("18:00 – 18:30")}", italian.card(timed("2026-12-21T18:00", "2026-12-21T18:30")))
-        assertEquals("15 novembre, ${lr("18:00 – 18:30")}", italian.card(timed("2026-11-15T18:00", "2026-11-15T18:30")))
+        assertEquals("Domani, 20:30 – 23:00", italian.card(dinner))
+        assertEquals("Domani · 20:30 – 23:00", italian.row(dinner))
+        assertEquals("Tomorrow, 8:30 – 11:00 PM", english.card(dinner))
+        assertEquals("Oggi, 16:30 – 17:15", italian.card(timed("2026-12-23T16:30", "2026-12-23T17:15")))
+        assertEquals("Today, 4:30 – 5:15 PM", english.card(timed("2026-12-23T16:30", "2026-12-23T17:15")))
+        assertEquals("Today, 11:30 AM – 12:15 PM", english.card(timed("2026-12-23T11:30", "2026-12-23T12:15")))
+        assertEquals("Sabato 26 · 10:00 – 11:30", italian.row(timed("2026-12-26T10:00", "2026-12-26T11:30")))
+        assertEquals("Saturday 26 · 10:00 – 11:30 AM", english.row(timed("2026-12-26T10:00", "2026-12-26T11:30")))
+        assertEquals("12 gennaio, 09:00 – 10:00", italian.card(timed("2027-01-12T09:00", "2027-01-12T10:00")))
+        assertEquals("12 January, 9:00 – 10:00 AM", english.card(timed("2027-01-12T09:00", "2027-01-12T10:00")))
+        assertEquals("Ieri, 18:00 – 18:30", italian.card(timed("2026-12-22T18:00", "2026-12-22T18:30")))
+        assertEquals("Lunedì 21, 18:00 – 18:30", italian.card(timed("2026-12-21T18:00", "2026-12-21T18:30")))
+        assertEquals("15 novembre, 18:00 – 18:30", italian.card(timed("2026-11-15T18:00", "2026-11-15T18:30")))
         // More than six months away it has its year.
-        assertEquals("24 giugno 2027, ${lr("18:00 – 18:30")}", italian.card(timed("2027-06-24T18:00", "2027-06-24T18:30")))
+        assertEquals("24 giugno 2027, 18:00 – 18:30", italian.card(timed("2027-06-24T18:00", "2027-06-24T18:30")))
         // A moment is its hour.
         assertEquals("Domani, 12:00", italian.card(timed("2026-12-24T12:00", "2026-12-24T12:00")))
     }
@@ -112,27 +110,9 @@ class EventWordsTest {
         assertEquals("31 December, from 10:00 PM", english.card(timed("2026-12-31T22:00", "2027-01-01T02:00")))
     }
 
-    /** Where the rest is read from the right, a language or a layout, two hours alone were read from there too: «13:00 – 12:30». */
-    @Test
-    fun `two hours are set apart and read from the left, and nothing else is`() {
-        for (words in listOf(italian, english)) {
-            val two = words.row(timed("2026-12-24T12:30", "2026-12-24T13:00"), withDay = false)
-            assertEquals(LTR, two.first())
-            assertEquals(ALONE, two.last())
-            assertEquals(1, two.count { it == LTR })
-            assertEquals(1, two.count { it == ALONE })
-        }
-        assertEquals("12:30 – 13:00", italian.row(timed("2026-12-24T12:30", "2026-12-24T13:00"), withDay = false).trim(LTR, ALONE))
-        // An hour alone has no other to change places with; the day beside them is read as its words are.
-        assertEquals("Dalle 22:00", italian.row(timed("2026-12-24T22:00", "2026-12-25T01:00"), withDay = false))
-        assertEquals("Domani · ${lr("20:30 – 23:00")}", italian.row(timed("2026-12-24T20:30", "2026-12-24T23:00")))
-        // Read aloud they are words, and there is nothing to set apart.
-        assertFalse(italian.spoken(timed("2026-12-24T20:30", "2026-12-24T23:00").said(nine, rome), rome).any { it == LTR || it == ALONE })
-    }
-
     @Test
     fun `under the title of a day the rows do not say it again`() {
-        assertEquals(lr("12:30 – 13:00"), italian.row(timed("2026-12-24T12:30", "2026-12-24T13:00"), withDay = false))
+        assertEquals(left("12:30 – 13:00"), italian.row(timed("2026-12-24T12:30", "2026-12-24T13:00"), withDay = false))
         assertEquals("Tutto il giorno", italian.row(allDay("2026-12-24"), withDay = false))
         assertEquals("All day", english.row(allDay("2026-12-24"), withDay = false))
         assertEquals("Dalle 22:00", italian.row(timed("2026-12-24T22:00", "2026-12-25T01:00"), withDay = false))
@@ -142,6 +122,27 @@ class EventWordsTest {
         assertEquals("Oggi · mercoledì 23 dicembre", italian.dayTitle(LocalDate.parse("2026-12-23"), LocalDate.parse("2026-12-23")))
         assertEquals("Lunedì 28 dicembre", italian.dayTitle(LocalDate.parse("2026-12-28"), LocalDate.parse("2026-12-23")))
         assertEquals("Monday 28 December", english.dayTitle(LocalDate.parse("2026-12-28"), LocalDate.parse("2026-12-23")))
+    }
+
+    @Test
+    fun `the hours alone are written from the left also on a line laid out from the right, after the day as its words are, and nothing of that is read aloud`() {
+        // Alone under the title of a day, with no letter to say which way it is read, a line from the right would read «13:00 – 12:30».
+        val lunch = timed("2026-12-24T12:30", "2026-12-24T13:00").said(nine, rome)
+        val alone = italian.pieces(lunch, rome, withDay = false).single()
+        assertEquals('\u2066', alone.first())
+        assertEquals('\u2069', alone.last())
+        assertEquals("12:30 – 13:00", alone.drop(1).dropLast(1))
+        // What is read aloud has none of it, nor has a moment.
+        for (said in listOf(lunch, timed("2026-12-24T12:00", "2026-12-24T12:00").said(nine, rome))) {
+            for (spoken in listOf(italian.spoken(said, rome), english.spoken(said, rome), italian.spoken(said, rome, withDay = false))) {
+                assertTrue(spoken, spoken.none { it == '\u2066' || it == '\u2069' })
+            }
+        }
+        assertEquals("Domani, 12:00", italian.spoken(timed("2026-12-24T12:00", "2026-12-24T12:00").said(nine, rome), rome))
+        assertEquals("12:00", italian.spoken(timed("2026-12-24T12:00", "2026-12-24T12:00").said(nine, rome), rome, withDay = false))
+        // After the day they go as its words do: kept apart from them, the comma of the day would go to its other side, «,Tomorrow».
+        assertEquals(listOf("Domani", "12:30 – 13:00"), italian.pieces(lunch, rome))
+        assertEquals(listOf("Tomorrow", "12:30 – 1:00 PM"), english.pieces(lunch, rome))
     }
 
     @Test

@@ -14,7 +14,11 @@
   da chiuso (`PRIVATE_SPACE_ENTRYPOINT_HIDDEN`, che Impostazioni chiama «Nascondi lo spazio privato») nell'elenco non c'è,
   e il suo nome scritto intero, in italiano o in inglese, trova la riga «Apri lo spazio privato», come in Launcher3; da
   aperto lo stesso nome trova tutte le sue app. Di uno spazio chiuso non si sa niente e non si tocca niente, e anche da
-  aperto le sue app non si contano (`opened.json`, quindi mai in «Più usate»), non vanno sulla Home (niente «Aggiungi alla
+  aperto le sue app non si contano (`opened.json`, quindi mai in «Più usate»), non vanno tra le ultime ricerche (`Reached` non
+  ha le loro azioni e conversazioni: `ricerca.md`), una ricerca tenuta in memoria non le tiene (rifà le sue righe, e chiuso lo
+  spazio non tornano) e non tiene mai il suo nome scritto intero, toccato o no (`spentOn`), né lo tengono le ultime ricerche, qualunque riga abbia
+  toccato (`recentOn`): chi aprisse la ricerca dopo leggerebbe
+  il nome di uno spazio nascosto, con la riga che lo apre; non vanno sulla Home (niente «Aggiungi alla
   Home», le loro azioni senza icona e senza poterle portare: `Pins.drafts`), né tra i widget (`Guests.profiles`), né in una
   copia rimessa (`BackupCard.here`, `forTheHome`); nel log non hanno nome, e chiuso lo spazio i loro disegni si buttano. Le
   sue notifiche si trovano solo mentre è aperto, finché Android le porta, come le altre: in memoria, mai in un file.

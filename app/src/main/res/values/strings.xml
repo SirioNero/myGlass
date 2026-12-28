@@ -95,7 +95,7 @@
     <!-- The search: what it finds, then its page, then the pages of Android's settings, called as Android calls them. -->
     <string name="find_sums">Result</string>
     <string name="find_apps">Apps</string>
-    <string name="find_actions">Inside your apps</string>
+    <string name="find_actions">App actions</string>
     <string name="find_chats">Conversations</string>
     <string name="find_pages">Android settings</string>
     <string name="find_people">Contacts</string>
@@ -106,10 +106,22 @@
     <string name="find_notices">Among the notifications</string>
     <string name="find_files">Files</string>
     <string name="find_downloads">To download</string>
+    <string name="find_plan">New event</string>
+    <string name="find_plan_at">at %1$s</string>
+    <string name="find_plan_every">every %1$s</string>
+    <string name="find_plan_and">%1$s and %2$s</string>
+    <string name="find_plan_opens">Opens in %1$s, filled in</string>
+    <string name="find_plan_opens_any">Opens in the calendar, filled in</string>
+    <string name="find_plan_opens_repeats">Opens in %1$s: check that it repeats</string>
+    <string name="find_plan_opens_any_repeats">Opens in the calendar: check that it repeats</string>
+    <string name="find_plan_spoken">New event: %1$s, %2$s. %3$s</string>
     <string name="find_web">On the web</string>
     <string name="find_stores">In the stores</string>
     <string name="find_most">Most used</string>
     <string name="find_more">Show more</string>
+    <string name="find_recent">Recent searches</string>
+    <string name="find_recent_again">Search again</string>
+    <string name="find_recent_remove_all">Remove all</string>
     <string name="find_none">Nothing with these words</string>
     <string name="find_copy">Tap to copy</string>
     <string name="find_action_in">In %1$s</string>
@@ -127,7 +139,7 @@
     <string name="find_open_in">Open in %1$s</string>
     <string name="find_open_browser">Open in the browser</string>
     <string name="find_opens">Opens %1$s</string>
-    <string name="find_on_web">Search “%1$s” on the web</string>
+    <string name="find_on_web">Search “%1$s” on\u00A0the\u00A0web</string>
     <string name="find_on_web_with">With %1$s</string>
     <string name="find_on_engine_with">%1$s, with %2$s</string>
     <string name="find_search_with">Search with %1$s</string>
@@ -138,25 +150,65 @@
     <string name="find_web_sources">Wikipedia</string>
     <string name="find_web_ask">Show results from the web</string>
     <string name="find_web_ask_said">Show results from the web: sends the text to Wikipedia</string>
-    <string name="find_web_sends">Sends “%1$s” to Wikipedia</string>
+    <string name="find_web_sends">Sends “%1$s” to\u00A0Wikipedia</string>
     <string name="find_web_asking">Asking Wikipedia…</string>
     <string name="find_web_nothing">Nothing from the web for “%1$s”</string>
     <string name="find_web_silent">The web isn’t answering</string>
     <string name="find_web_no_way">The phone can’t reach the internet: check airplane mode, Wi-Fi and mobile data; on GrapheneOS, also myGlass’s Network permission.</string>
     <string name="find_web_again">Try again</string>
     <string name="find_web_fill">Put in the field</string>
-    <string name="find_in_store">Search “%1$s” in %2$s</string>
+    <string name="find_in_store">Search “%1$s” in\u00A0%2$s</string>
     <string name="find_in_store_detail">Opens its search</string>
     <string name="find_in_store_empty">Its search opens empty: the words are copied, to paste there</string>
-    <string name="find_send_to">Search “%1$s” in:</string>
-    <string name="find_send_to_said">Search “%1$s” in %2$s: it receives the words</string>
-    <string name="find_player_open">Open %1$s and search</string>
-    <string name="find_player_in">In %1$s</string>
+    <!-- The row that writes what is typed where notes go: a list of the house, or an app of notes. -->
+    <string name="jot_write_in">Write “%1$s” in\u00A0%2$s</string>
+    <string name="jot_write">Write</string>
+    <string name="jot_home_list">A list at home, through %1$s</string>
+    <string name="jot_opens_app">Opens %1$s with the text</string>
+    <string name="jot_writing">Writing…</string>
+    <string name="jot_written_in">Written in %1$s</string>
+    <string name="jot_undoing">Taking it out…</string>
+    <string name="jot_taken_out">Taken out of the list</string>
+    <string name="jot_maybe_written">Maybe written in %1$s</string>
+    <string name="jot_maybe_taken_out">Maybe taken out of %1$s</string>
+    <string name="jot_check_list">Check the list in\u00A0Home\u00A0Assistant</string>
+    <string name="jot_check_list_short">Check the list</string>
+    <string name="jot_try_later">Try again shortly</string>
+    <string name="jot_not_answering">The list isn’t answering</string>
+    <string name="jot_not_allowed">%1$s doesn’t allow it yet</string>
+    <string name="jot_gone">The list is gone</string>
+    <string name="jot_changed">Changed in the list: not taken out</string>
+    <string name="jot_too_late">Too late: remove it in\u00A0Home\u00A0Assistant</string>
+    <string name="jot_too_late_short">Too late to undo</string>
+    <string name="jot_too_long">Too long for %1$s</string>
+    <plurals name="jot_at_most">
+        <item quantity="one">%1$d letter at most</item>
+        <item quantity="other">%1$d letters at most</item>
+    </plurals>
+    <string name="jot_annul_said">Undo: take “%1$s” out of %2$s</string>
+    <string name="jot_undo">Undo</string>
+    <string name="find_jot_offer">Make it a note</string>
+    <string name="find_jot_offer_where">First choose where notes go</string>
+    <string name="find_listen">To listen to</string>
+    <string name="find_watch">To watch</string>
+    <string name="find_listen_in">Search “%1$s” in\u00A0%2$s</string>
+    <string name="find_listen_asks">Ask %1$s, which gets the words</string>
+    <string name="find_player_opens">Opens on its results</string>
+    <string name="find_player_answers">Songs show up here</string>
+    <string name="find_player_more">Looking in the other services too…</string>
+    <string name="find_video_answers">Videos show up here</string>
+    <string name="find_player_now">Play now in %1$s</string>
+    <string name="find_player_refused_said">%1$s: can’t be searched</string>
     <string name="find_player_asking">Asking %1$s…</string>
-    <string name="find_player_nothing">Nothing in %1$s for “%2$s”</string>
     <string name="find_player_late">%1$s didn’t answer in time</string>
     <string name="find_player_play">Play in %1$s</string>
-    <string name="player_refused">Doesn’t let itself be searched</string>
+    <string name="find_player_answers_car">Songs show up here, through %1$s</string>
+    <string name="find_video_answers_car">Videos show up here, through %1$s</string>
+    <string name="find_car_all">All the results in\u00A0%1$s</string>
+    <string name="find_car_sign_in">%1$s asks you to sign in: do it in\u00A0%2$s, under\u00A0Music</string>
+    <string name="find_car_offline">The phone is offline</string>
+    <string name="find_car_driving">%1$s is in the car, and doesn’t search now</string>
+    <string name="player_refused">Can’t be searched</string>
     <string name="find_also_files">Search files and music too</string>
     <string name="find_also_only_files">Search the files too</string>
     <string name="find_also_people">Search the contacts too</string>
@@ -167,7 +219,7 @@
     <string name="find_also_players_where">You choose them on the Search settings page</string>
     <string name="find_allow_page">Allow it on Android’s page</string>
     <string name="find_allow_window">Android asks you first</string>
-    <string name="find_allow_sms">Android will say “send and view”: myGlass only reads them</string>
+    <string name="find_allow_sms">Android says “send”: myGlass just reads them</string>
     <string name="find_allow_notices">Allow it on Android’s page: myGlass only reads them</string>
     <string name="find_stuck">Android does not allow it yet: tap to see what you can do</string>
     <string name="find_no_offer">Don’t offer it again</string>
@@ -351,6 +403,29 @@
     <string name="events_none_detail">Android has none to show: an account or an app makes them. Then, if %1$s keeps your events to itself, turn on its sync.</string>
     <string name="events_none_detail_any">Android has none to show: an account or an app makes them. Then, if an app keeps your events to itself, turn on its sync.</string>
     <string name="events_open_any">Open the calendar</string>
+    <!-- Under the last of the events found, once all are shown, where the calendar has more than the search gives. -->
+    <plurals name="events_beyond">
+        <item quantity="one">1 more in the calendar</item>
+        <item quantity="other">%1$d more in the calendar</item>
+    </plurals>
+    <!-- What is over, among the events found: above the title of the card, and the row that opens the others under itself. -->
+    <string name="events_past">Past</string>
+    <string name="events_past_all">Past events</string>
+    <string name="events_past_others">Other past events</string>
+    <string name="events_past_show">Show past events</string>
+    <string name="events_past_show_others">Show other past events</string>
+    <plurals name="events_ago_weeks">
+        <item quantity="one">a week ago</item>
+        <item quantity="other">%1$d weeks ago</item>
+    </plurals>
+    <plurals name="events_ago_months">
+        <item quantity="one">a month ago</item>
+        <item quantity="other">%1$d months ago</item>
+    </plurals>
+    <plurals name="events_ago_years">
+        <item quantity="one">a year ago</item>
+        <item quantity="other">%1$d years ago</item>
+    </plurals>
     <string name="why">Why?</string>
     <!-- The language of these texts, in which the names of the days and of the months beside them are written: never another one. -->
     <string name="events_language">en</string>
@@ -367,28 +442,50 @@
     <string name="search_sums_detail">12*7, 15% of 80, 3.5 km in miles</string>
     <string name="search_people_detail">Name, nickname, company, number</string>
     <string name="search_events_detail">Title, place or day: “tomorrow”</string>
-    <string name="search_house_detail">The lights, blinds and sensors that %1$s has: how they are, and a button for what can be done from here</string>
+    <string name="search_house_detail">Lights, blinds and sensors of %1$s, with their buttons</string>
     <string name="search_house_shut">%1$s does not allow it yet: turn it on to go there</string>
     <string name="search_house_copied">It was on in the copy: turn it on again here</string>
     <string name="search_house_update">House: update %1$s</string>
     <string name="search_house_update_on">Update %1$s to look there</string>
     <string name="search_house_refuses">%1$s does not accept this myGlass</string>
-    <string name="search_music_detail">The songs saved on the phone, by title, artist and album</string>
-    <string name="search_sms_detail">Who wrote and what, from the third letter</string>
+    <string name="search_music_detail">The songs on the phone: title, artist, album</string>
+    <string name="search_sms_detail">Who wrote and what, from three letters on</string>
     <string name="search_notices_detail">The messages in your notifications</string>
     <string name="search_files_detail">By name and folder</string>
     <string name="search_refused">Android does not allow it yet: turn it on to ask again</string>
     <string name="search_stuck">If Android said no without asking you: on the page of the app tap the three dots at the top, then “Allow restricted settings”, and try\u00A0again.</string>
     <string name="search_downloads">Apps to download</string>
     <string name="search_downloads_detail">The F-Droid apps you don’t have</string>
-    <string name="search_web_detail">Your browser opens only when you choose that result</string>
+    <string name="search_new_events">New events</string>
+    <string name="search_new_events_detail">Like “dentist on Tuesday at 3pm”: opens in %1$s, filled in, only if you tap the row</string>
+    <string name="search_new_events_detail_any">Like “dentist on Tuesday at 3pm”: opens in the calendar, filled in, only if you tap the row</string>
+    <string name="search_web_detail">Your browser opens only if you pick that result</string>
     <string name="search_stores_detail">A row for each store that can search</string>
     <string name="search_from_web">Results from the web</string>
     <string name="search_from_web_detail">Wikipedia, only when you ask with a tap</string>
-    <string name="search_players">Inside the music apps</string>
-    <string name="search_players_detail">When you tap its name in the search, an app receives the words you typed, and can send them over the network to its services.</string>
-    <string name="search_player_detail">When you tap “Search in %1$s”, %1$s receives the words you typed, and can send them over the network to its services.</string>
+    <string name="search_players">Inside music and video apps</string>
+    <string name="search_players_detail">An app you tap in the search gets the words you typed, and can send them over the network to its services.</string>
+    <string name="search_player_detail">When you tap “Search … in %1$s”, %1$s receives the words you typed, and can send them over the network to its services.</string>
     <string name="search_player_copied">It was on in the copy: turn it on again here</string>
+    <string name="search_player_answers">Answers here</string>
+    <string name="search_player_opens">Opens on its own results</string>
+    <string name="search_player_answers_car">Answers here, through %1$s</string>
+    <string name="search_player_answers_car_on_plays">Answers through %1$s; on, you can also play at once</string>
+    <string name="search_player_answers_car_plays">Answers through %1$s, and you can play at once</string>
+    <string name="search_car_detail">When you tap a row of one of its services, %1$s receives the words you typed, and looks for them on that service’s web page.</string>
+    <string name="search_notes">Write notes in</string>
+    <string name="search_notes_nowhere">Nowhere</string>
+    <string name="search_notes_nowhere_detail">No extra row when you search.</string>
+    <string name="search_notes_list_detail">When you tap “Write … in %1$s”, what you typed goes to the %1$s list in Home Assistant, through %2$s. Undo takes it out of the list.</string>
+    <string name="search_notes_app_detail">When you tap “Write … in %1$s”, %1$s receives what you typed, and can send it over the network to its services.</string>
+    <string name="search_notes_home_list">A list at home</string>
+    <string name="search_notes_a_home_list">a list at home</string>
+    <string name="search_notes_shut">For the lists at home, turn on “myGlass can write in your lists” in %1$s: “A list at home” takes you there.</string>
+    <string name="search_notes_update">Update %1$s to write in the lists at home.</string>
+    <string name="search_notes_shut_chosen">Turn on “myGlass can write in your lists” in %1$s to write in %2$s.</string>
+    <string name="search_notes_update_chosen">Update %1$s to write in %2$s.</string>
+    <string name="search_notes_closed_chosen">%1$s does not allow it yet: to write in %2$s, turn on %3$s above.</string>
+    <string name="search_notes_copied">In the copy, notes went to %1$s: choose again here.</string>
     <string name="search_store">Open the apps to download in</string>
     <string name="search_browser">Browser</string>
     <string name="search_engine">Search engine</string>
@@ -403,7 +500,31 @@
     <string name="search_engine_no_words" formatted="false">Put %s where the words go</string>
     <string name="search_most_detail">To put them first, myGlass counts how often you open them. The count stays on this phone, outside backups.</string>
     <string name="search_forget">Forget</string>
-    <string name="search_private">What you type stays here: it is not saved, and leaves only when you open a result in another app, tap a music app under “Search … in”, which receives it, or tap “Show results from the web”, which sends it to Wikipedia. Messages and events are only read: never saved, and never sent to anybody unless you ask.</string>
+    <string name="search_keep">Keep the search</string>
+    <string name="search_keep_detail">Close it without opening anything and you find it as it was: words, results, where you were. In memory only.</string>
+    <string name="search_recent_detail">The ones that took you somewhere, under Most used. They stay on this phone, out of backups.</string>
+    <string name="search_none">No</string>
+    <plurals name="search_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="search_hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <plurals name="search_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="search_weeks">
+        <item quantity="one">%1$d week</item>
+        <item quantity="other">%1$d weeks</item>
+    </plurals>
+    <plurals name="search_months">
+        <item quantity="one">%1$d month</item>
+        <item quantity="other">%1$d months</item>
+    </plurals>
+    <string name="search_private">What you type stays on this phone, and messages, notes and new events never end up in a kept search or in Recent searches. Words leave only when you open a result in another app, or tap a row that says where it sends them: “New event” to the calendar, “Search … in” to a music or video app, “Write … in” to a list or a notes app, “Show results from the web” to Wikipedia. Messages and events are only read: they aren’t saved, and aren’t sent to anyone unless you ask.</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_bluetooth">Bluetooth</string>
     <string name="page_network">Network and internet</string>
@@ -506,6 +627,11 @@
     <!-- The events, on the Home. -->
     <string name="agenda">Agenda</string>
     <string name="agenda_week">in the next seven days</string>
+    <!-- Under the last event that has room, how many of today's have none. -->
+    <plurals name="agenda_others">
+        <item quantity="one">1 more today</item>
+        <item quantity="other">%1$d more today</item>
+    </plurals>
     <string name="agenda_ask">Show your events?</string>
     <string name="agenda_ask_detail">For your events, Android asks whether myGlass may read the calendar. They stay on the phone, and the search finds them too.</string>
     <!-- Events that nobody has, for the page of the widgets. -->
@@ -680,7 +806,7 @@
     <string name="grid_columns">Columns</string>
     <string name="grid_rows">Rows</string>
     <string name="grid_dock">Places in the dock</string>
-    <string name="grid_moved">The grid of before puts everything back.</string>
+    <string name="grid_moved">Going back to the previous grid puts everything back.</string>
     <string name="icon_size">Icon size: %1$d%%</string>
     <string name="icon_size_dock">Larger ones don’t fit in the dock.</string>
     <string name="icon_size_most">With this grid they can’t be larger.</string>
@@ -800,4 +926,22 @@
     <string name="binks_no_wallet_bitcoin">No wallet app found. The address is copied.</string>
     <string name="binks_no_wallet_lightning">No wallet app found. The offer is copied.</string>
     <string name="wallpaper_description">The theme’s wallpaper. Its colours become the phone’s.</string>
+    <!-- The card that finds the apps of the family (search/FamilyCard.kt), and its row at the top of the page of the search. -->
+    <string name="found_title">Found %1$s</string>
+    <string name="found_and">and</string>
+    <string name="found_car">Search finds songs and films in the services you use in %1$s.</string>
+    <string name="found_house">Lights, rooms and people at home, in search.</string>
+    <string name="found_music">%1$s’s songs, in search.</string>
+    <string name="found_car_short">Songs and films from your services</string>
+    <string name="found_house_short">Lights, rooms and people at home</string>
+    <string name="found_music_short">Its songs, right here</string>
+    <string name="found_private_one">Sign-ins stay in %1$s: myGlass asks, %1$s answers.</string>
+    <string name="found_private_more">Sign-ins stay in their apps: myGlass asks, they answer.</string>
+    <string name="found_private_car">Sign-ins stay in %1$s, which reads each service’s web page. Their rules, Spotify’s too, don’t allow it.</string>
+    <string name="found_private_more_car">Sign-ins stay in their apps: myGlass asks, they answer. %1$s reads each service’s web page: their rules, Spotify’s too, don’t allow it.</string>
+    <string name="found_add">Add to search</string>
+    <string name="found_done">Done</string>
+    <string name="found_answers_one">It can answer in search</string>
+    <string name="found_answers_more">They can answer in search</string>
+    <string name="found_update">%1$s is here, but this version doesn’t answer in search</string>
 </resources>

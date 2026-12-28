@@ -40,6 +40,8 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.LocalTextSelectionColors
+import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -98,6 +100,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -510,6 +513,9 @@ private val Named = Type.Small.copy(fontWeight = FontWeight.Medium)
 /** And a choice that is made. */
 private val Picked = Type.Small.copy(fontWeight = FontWeight.SemiBold)
 
+/** What a row says under its title: its lines are about as long as each other, and no word is alone on the last. */
+private val Detail = Type.Small.copy(lineBreak = LineBreak.Heading)
+
 /** One of the questions of a group that has more than one: what it is about right over its answers, and well under the one before. */
 @Composable
 fun Question(title: String, content: @Composable ColumnScope.() -> Unit) = Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -550,7 +556,7 @@ fun Line(
                 Box(Modifier.align(Alignment.CenterVertically)) { beside() }
             }
         }
-        if (detail != null) Say(detail, Type.Small, LocalTheme.current.soft)
+        if (detail != null) Say(detail, Detail, LocalTheme.current.soft)
         // 8 dp under the words, with the 2 that are between them.
         if (under != null) Box(Modifier.padding(top = 6.dp)) { under() }
     }
@@ -626,31 +632,41 @@ private fun rememberKnob(radius: Dp, spread: Dp = 8.dp, drop: Dp = 2.dp, dark: F
 
 private val SwitchHeight = 31.dp
 
-/** A row with a switch at its end. Who has the screen read hears what is [heard] in place of the title and the detail, if anything. */
+/**
+ * A row with a switch at its end. Who has the screen read hears what is [heard] in place of the title and the detail, if anything.
+ * What is to be read before it is turned on, [more], is a paragraph of its own under the row, in the same letters and ink: the switch
+ * stays by its name, in a row as high as the others, and the paragraph ends where the column of the switches begins.
+ */
 @Composable
-fun SwitchLine(title: String, detail: String?, on: Boolean, heard: String? = null, change: (Boolean) -> Unit) {
+fun SwitchLine(title: String, detail: String?, on: Boolean, heard: String? = null, more: String? = null, change: (Boolean) -> Unit) {
     val theme = LocalTheme.current
     val at by animateFloatAsState(if (on) 1f else 0f, spring(dampingRatio = 0.75f, stiffness = 500f), label = "switch")
     val haptics = LocalHapticFeedback.current
     // Its shadow stays in the capsule, which is 2 dp wider than the knob all around, and leaves the accent of one colour.
     val knob = rememberKnob(SwitchHeight / 2 - 2.dp, spread = 2.dp, drop = 0.5.dp, dark = 0.16f, half = 0.08f)
-    Line(
-        title,
-        detail,
+    // All of it is one thing to touch and to hear, the paragraph too; without one it is the row and nothing else, as high as ever.
+    Column(
         // With its state: a switch that Android knows only as a switch is never said to be on.
-        Modifier.toggleable(on, remember { MutableInteractionSource() }, indication = null, role = Role.Switch) {
+        Modifier.fillMaxWidth().toggleable(on, remember { MutableInteractionSource() }, indication = null, role = Role.Switch) {
             haptics.performHapticFeedback(if (on) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
             change(it)
         }.then(if (heard == null) Modifier else Modifier.semantics { contentDescription = heard }),
     ) {
-        Box(
-            Modifier.size(52.dp, SwitchHeight).drawBehind {
-                val round = CornerRadius(size.height / 2)
-                drawRoundRect(theme.ink.copy(alpha = 0.16f), cornerRadius = round)
-                drawRoundRect(theme.accent.copy(alpha = theme.accent.alpha * at), cornerRadius = round)
-                knob.draw(this, Offset(size.height / 2 + (size.width - size.height) * at, size.height / 2))
-            },
-        )
+        Line(title, detail) {
+            Box(
+                Modifier.size(52.dp, SwitchHeight).drawBehind {
+                    val round = CornerRadius(size.height / 2)
+                    drawRoundRect(theme.ink.copy(alpha = 0.16f), cornerRadius = round)
+                    drawRoundRect(theme.accent.copy(alpha = theme.accent.alpha * at), cornerRadius = round)
+                    knob.draw(this, Offset(size.height / 2 + (size.width - size.height) * at, size.height / 2))
+                },
+            )
+        }
+        // 8 dp under the row, and as wide as the words over it: the switch and the 12 dp before it are not over it. Where the rows touch
+        // it keeps the 8 dp under it that they keep.
+        if (more != null) {
+            Say(more, Type.Small, theme.soft, Modifier.padding(top = 8.dp, end = 52.dp + 12.dp, bottom = if (LocalTouching.current) 8.dp else 0.dp))
+        }
     }
 }
 
@@ -791,30 +807,34 @@ fun Field(
 ) {
     val theme = LocalTheme.current
     val ground = if (onGlass) Modifier else Modifier.clip(RoundedCornerShape(16.dp)).background(theme.ink.copy(alpha = QUIET))
-    BasicTextField(
-        value,
-        change,
-        modifier.fillMaxWidth().then(ground),
-        textStyle = Type.Body.copy(color = theme.ink),
-        cursorBrush = SolidColor(theme.accent),
-        singleLine = single,
-        keyboardOptions = keyboard,
-        keyboardActions = actions,
-        decorationBox = { inner ->
-            val more = if (onGlass) FIELD_ROUND else 0.dp
-            Row(Modifier.padding(start = FIELD_END + more, top = 13.dp, end = if (signs == null) FIELD_END + more else more, bottom = 13.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (glyph != null) {
-                    WordGlyph(glyph, theme.ink.copy(alpha = ON_QUIET), FIELD_SIGN, modifier = lens)
-                    Spacer(Modifier.width(FIELD_GAP))
+    // What is chosen in it has the colour of the caret, as its handles: the search chooses all its words when it opens again.
+    val chosen = remember(theme.accent) { TextSelectionColors(handleColor = theme.accent, backgroundColor = theme.accent.copy(alpha = 0.4f)) }
+    CompositionLocalProvider(LocalTextSelectionColors provides chosen) {
+        BasicTextField(
+            value,
+            change,
+            modifier.fillMaxWidth().then(ground),
+            textStyle = Type.Body.copy(color = theme.ink),
+            cursorBrush = SolidColor(theme.accent),
+            singleLine = single,
+            keyboardOptions = keyboard,
+            keyboardActions = actions,
+            decorationBox = { inner ->
+                val more = if (onGlass) FIELD_ROUND else 0.dp
+                Row(Modifier.padding(start = FIELD_END + more, top = 13.dp, end = if (signs == null) FIELD_END + more else more, bottom = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (glyph != null) {
+                        WordGlyph(glyph, theme.ink.copy(alpha = ON_QUIET), FIELD_SIGN, modifier = lens)
+                        Spacer(Modifier.width(FIELD_GAP))
+                    }
+                    Box(Modifier.weight(1f).then(words)) {
+                        if (value.text.isEmpty()) Hint(hint, brief, Modifier.padding(start = FIELD_HINT))
+                        inner()
+                    }
+                    signs?.invoke()
                 }
-                Box(Modifier.weight(1f).then(words)) {
-                    if (value.text.isEmpty()) Hint(hint, brief, Modifier.padding(start = FIELD_HINT))
-                    inner()
-                }
-                signs?.invoke()
-            }
-        },
-    )
+            },
+        )
+    }
 }
 
 /** All of a [hint], or the [brief] one where large letters leave no room for it. Whoever has the screen read hears all of it there too. */

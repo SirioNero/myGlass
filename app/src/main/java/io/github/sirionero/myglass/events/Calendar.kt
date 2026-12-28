@@ -13,8 +13,7 @@ import android.provider.CalendarContract.Instances
 import android.text.format.DateFormat
 import android.util.Log
 import io.github.sirionero.myglass.R
-import io.github.sirionero.myglass.search.anyFor
-import io.github.sirionero.myglass.search.oneFor
+import io.github.sirionero.myglass.search.eventApp
 import io.github.sirionero.myglass.search.told
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -41,6 +40,28 @@ private const val DATES = 9
 private const val STATUS = 10
 private const val ANSWER = 11
 
+/** What is read of each event from further back, from the table of the events: as few columns as tell its time (Before.kt). */
+private val ROWS = arrayOf(
+    CalendarContract.Events._ID, CalendarContract.Events.DTSTART, CalendarContract.Events.DTEND, CalendarContract.Events.DURATION,
+    CalendarContract.Events.LAST_DATE, CalendarContract.Events.ALL_DAY, CalendarContract.Events.TITLE, CalendarContract.Events.EVENT_LOCATION,
+    CalendarContract.Events.DISPLAY_COLOR, CalendarContract.Events.ORIGINAL_ID, CalendarContract.Events.RRULE, CalendarContract.Events.RDATE,
+    CalendarContract.Events.STATUS, CalendarContract.Events.SELF_ATTENDEE_STATUS,
+)
+private const val ROW_ID = 0
+private const val ROW_START = 1
+private const val ROW_END = 2
+private const val ROW_LENGTH = 3
+private const val ROW_LAST = 4
+private const val ROW_ALL_DAY = 5
+private const val ROW_TITLE = 6
+private const val ROW_PLACE = 7
+private const val ROW_COLOUR = 8
+private const val ROW_ORIGINAL = 9
+private const val ROW_RULE = 10
+private const val ROW_DATES = 11
+private const val ROW_STATUS = 12
+private const val ROW_ANSWER = 13
+
 /**
  * The calendar of the phone, which myGlass only reads: Android asks the person for READ_CALENDAR, and WRITE_CALENDAR is not in
  * the manifest. This is the one part of myGlass that speaks with Android of events; what is read of them is decided in Events.kt.
@@ -55,9 +76,10 @@ class PhoneCalendar(private val context: Context) {
      * What there is in the calendars that the person sees, from [from] to [to] on the clock of the phone ([zone]), by the time each
      * begins ([byTime]); not what was cancelled or said no to ([counts]). Null when it can't be read, as when it is not allowed:
      * then nothing is known, which is not that nothing is there. What another app wrote in it passes through [told], and may be
-     * missing, enormous or wrong: whatever goes wrong while it is read, only its kind is in the log.
+     * missing, enormous or wrong: whatever goes wrong while it is read, only its kind is in the log. Once Android has served what was
+     * asked for, [served] is told: who asks something else of the calendar after that does not hold this up (search/Planner.kt).
      */
-    fun read(from: Long, to: Long, zone: ZoneId = ZoneId.systemDefault()): List<Event>? {
+    fun read(from: Long, to: Long, zone: ZoneId = ZoneId.systemDefault(), served: () -> Unit = {}): List<Event>? {
         if (!allowed) return null
         val range = asked(from, to)
         val uri = Instances.CONTENT_URI.buildUpon().also {
@@ -67,6 +89,8 @@ class PhoneCalendar(private val context: Context) {
         val began = SystemClock.elapsedRealtime()
         return try {
             context.contentResolver.query(uri, COLUMNS, "${Instances.VISIBLE} = ?", arrayOf("1"), "${Instances.BEGIN} ASC")?.use { rows ->
+                // The query has run where the calendar is, which hands the rows over: from here on they are only read here.
+                served()
                 val all = ArrayList<Event>()
                 while (rows.moveToNext()) {
                     if (!counts(rows.intOrNull(STATUS), rows.intOrNull(ANSWER))) continue
@@ -91,6 +115,54 @@ class PhoneCalendar(private val context: Context) {
             }
         } catch (e: Exception) {
             Log.w("myGlass", "The calendar can't be read: ${e.javaClass.simpleName}")
+            null
+        }
+    }
+
+    /**
+     * What is over in the calendars that the person sees, from [from] to [to] on the clock of the phone ([zone]), where the times read
+     * by [read] do not go: from the table of the events, one row for each, and not a time for each time of one that repeats, which
+     * from years back would be thousands. Of one that does not repeat, its time; of one that repeats and is over, its last time
+     * ([time]); not what was cancelled or said no to. Null when it can't be read; in the log how many and in how long, and of an
+     * error only its kind, as for the times.
+     */
+    fun before(from: Long, to: Long, zone: ZoneId = ZoneId.systemDefault()): List<Event>? {
+        if (!allowed) return null
+        val began = SystemClock.elapsedRealtime()
+        return try {
+            // Of all day its last moment is a midnight in UTC: a day more on each side, and what is too much is cut in over().
+            val asked = "${CalendarContract.Events.VISIBLE} = ? AND ${CalendarContract.Events.DELETED} = ? AND ${CalendarContract.Events.LAST_DATE} >= ? AND ${CalendarContract.Events.LAST_DATE} < ?"
+            // In the order of the table, which costs nothing: the same each time for the same calendar (Diary.sameAs). Which comes first
+            // is said by those that look through them (apart, nextFirst), and sorting thousands here was time the first answer waited.
+            context.contentResolver.query(
+                CalendarContract.Events.CONTENT_URI, ROWS, asked, arrayOf("1", "0", "${from - DAY}", "${to + DAY}"), CalendarContract.Events._ID,
+            )?.use { rows ->
+                val all = ArrayList<Entry>()
+                while (rows.moveToNext()) {
+                    if (!counts(rows.intOrNull(ROW_STATUS), rows.intOrNull(ROW_ANSWER))) continue
+                    all += Entry(
+                        id = rows.getLong(ROW_ID),
+                        start = rows.getLong(ROW_START),
+                        end = rows.longOrNull(ROW_END),
+                        length = rows.getString(ROW_LENGTH),
+                        last = rows.longOrNull(ROW_LAST),
+                        allDay = rows.getInt(ROW_ALL_DAY) != 0,
+                        title = told(rows.getString(ROW_TITLE)),
+                        place = told(rows.getString(ROW_PLACE)),
+                        colour = rows.intOrNull(ROW_COLOUR),
+                        original = rows.longOrNull(ROW_ORIGINAL),
+                        rule = rows.getString(ROW_RULE),
+                        dates = rows.getString(ROW_DATES),
+                    )
+                }
+                val over = all.over(from, to, zone)
+                // How many and how long, all that the first answer may wait for here, which says nothing of what they are; and not
+                // «times», which the line of the times says.
+                Log.i("myGlass", "The calendar further back: ${all.size} events read in ${SystemClock.elapsedRealtime() - began} ms")
+                over
+            }
+        } catch (e: Exception) {
+            Log.w("myGlass", "The calendar further back can't be read: ${e.javaClass.simpleName}")
             null
         }
     }
@@ -146,17 +218,15 @@ class PhoneCalendar(private val context: Context) {
 class CalendarKeeper(val name: String?, val opens: Intent?)
 
 /**
- * Who opens a new event, which every calendar app does, as Android says it now. Asked only where it is to be explained that there
- * is no calendar to read, away from the thread that draws. Nothing of it goes into the log.
+ * Who opens a new event, which every calendar app does, as Android says it now: the same answer as for the card of a new event
+ * ([eventApp]). Asked only where it is to be explained that there is no calendar to read, away from the thread that draws. Nothing
+ * of it goes into the log.
  */
 fun Context.calendarKeeper(): CalendarKeeper {
-    val ask = Intent(Intent.ACTION_INSERT).setDataAndType(CalendarContract.Events.CONTENT_URI, "vnd.android.cursor.dir/event")
-    val all = packageManager.anyFor(ask).map { it.activityInfo }
-    if (all.isEmpty()) return CalendarKeeper(null, null)
-    val one = keeperOf(all.map { it.packageName }, packageManager.oneFor(ask)?.activityInfo?.packageName)?.let { app -> all.first { it.packageName == app } }
-    val opens = one?.let { packageManager.getLaunchIntentForPackage(it.packageName) }
-    if (one == null || opens == null) return CalendarKeeper(null, Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR))
-    return CalendarKeeper(one.applicationInfo.loadLabel(packageManager).toString(), opens)
+    val keeper = eventApp() ?: return CalendarKeeper(null, null)
+    val opens = keeper.app?.let { packageManager.getLaunchIntentForPackage(it) }
+        ?: return CalendarKeeper(null, Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR))
+    return CalendarKeeper(keeper.name, opens)
 }
 
 /**

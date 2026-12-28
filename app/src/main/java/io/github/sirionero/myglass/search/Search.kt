@@ -16,6 +16,8 @@ import io.github.sirionero.myglass.apps.asksForSpace
 import io.github.sirionero.myglass.apps.owner
 import io.github.sirionero.myglass.events.PhoneCalendar
 import io.github.sirionero.myglass.events.ahead
+import io.github.sirionero.myglass.events.lastDay
+import io.github.sirionero.myglass.events.monotonic
 import io.github.sirionero.myglass.events.said
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.notices.Notices
@@ -32,6 +34,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -48,8 +51,16 @@ import java.util.Locale
 internal const val RESTS = 60_000L
 
 /**
- * Looks for what is typed among everything the phone can open. What is typed stays here: it is written nowhere, not even
- * in the log.
+ * What the events leave of the time that a letter waits for the slow sources ([patience]), to be made into rows and shown with the
+ * rest: until then, those found open with none over wait for what is over further back (Planner.find). Later they would go under all
+ * the rest.
+ */
+private const val EVENTS_SPARE = 50L
+
+/**
+ * Looks for what is typed among everything the phone can open. What is typed stays on this phone, and never goes to the log. A search
+ * alone that was closed without reaching anything stays in the memory for a while ([keeping]); the words that reached something are
+ * among the recent searches ([recents]), in a file that no copy has.
  */
 class Search private constructor(private val context: Context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -63,10 +74,13 @@ class Search private constructor(private val context: Context) {
     val calendar = PhoneCalendar(context)
 
     /** Whoever has them on the screen when the calendar changes has to look again. */
-    internal val events = Planner(scope, calendar::read, { calendar.changes }, calendars = calendar::calendars) { state.update { if (it == 0) 0 else it + 1 } }
+    internal val events = Planner(scope, { from, to, served -> calendar.read(from, to, served = served) }, { calendar.changes }, calendars = calendar::calendars, before = calendar::before) { state.update { if (it == 0) 0 else it + 1 } }
     val texts = TextMessages(context, scope, people)
     val notices = Notices.of(context)
     val stores = Stores(context)
+
+    /** Who opens a new event, filled in with what is written in the search. */
+    val newEvents = NewEvents(context)
 
     /** The icons of the first apps to download, which are in the APK and go with their list. */
     val downloadIcons = DownloadIcons(context, PackedIcons(context))
@@ -83,6 +97,9 @@ class Search private constructor(private val context: Context) {
     private val grants = Remembered(File(context.noBackupFilesDir, "granted.json"), Grants.serializer(), Grants(), scope)
     internal val keeper = Keeper(context, choices, grants, house, screen)
 
+    /** Where a note goes with a touch on its row, chosen with a finger on this phone: a list of the house, or an app of notes. */
+    internal val notes = NoteDoor(context, choices, grants, house, keeper.line, screen)
+
     /** The music apps where somebody looks for what is typed, each turned on with a finger and asked only with a touch. */
     internal val players = MusicApps(context, choices, grants, scope)
 
@@ -96,6 +113,23 @@ class Search private constructor(private val context: Context) {
         clock = SystemClock::elapsedRealtime,
         said = { Log.i("myGlass", "The web: $it") },
     ) { bytes, side -> webPicture(bytes, side, context.resources.displayMetrics.density) }
+
+    /** The search alone that was closed without reaching anything, in the memory only, and with it what came for its words. */
+    internal val keeping = Keeping(scope, { choices.now.value.keep }, SystemClock::elapsedRealtime, pause = { players.pause() }) {
+        fromWeb.drop()
+        players.drop()
+    }
+
+    /** The words that reached something, under the apps opened more. */
+    internal val recents = Recents(context, scope)
+
+    /**
+     * Those of the recent searches that are too old by now go from their file, away from the screen: once it is known how long they
+     * stay, or the week of the beginning would be the time of somebody who chose a month.
+     */
+    internal fun cleanRecents() {
+        scope.launch { recents.clean(choices.known().recent) }
+    }
 
     /** The apps of [of], as they are found. */
     private class Known(val of: List<AppEntry>, val names: List<Named<Found.App>>) {
@@ -155,6 +189,14 @@ class Search private constructor(private val context: Context) {
     init {
         // What the user turns off is thrown away at once, wherever that is done.
         scope.launch { choices.now.collect { now -> for (group in Group.entries) source(group).memory?.turn(group in now) } }
+        // And so what the search remembers of itself, which "No" lets go of: the recent searches that there are too.
+        scope.launch { choices.now.map { it.keep }.distinctUntilChanged().collect { keeping.chosen() } }
+        // Those that are too old by now go from the file at each start, and when another time is chosen: not before the file is read
+        // (cleanRecents).
+        scope.launch {
+            choices.known()
+            choices.now.map { it.recent }.distinctUntilChanged().collect { if (it <= 0) recents.forget() else recents.clean(it) }
+        }
         // Not before the file is read: Android would be told to stop bringing the notifications, and then to begin again, at each start.
         scope.launch {
             choices.known()
@@ -185,7 +227,7 @@ class Search private constructor(private val context: Context) {
      * whether it is allowed now. Here a new one is written, and then where it finds something ([now] or [slow]).
      */
     internal fun source(group: Group): Source = when (group) {
-        Group.Sums, Group.Apps, Group.Pages, Group.Web, Group.Stores -> Source()
+        Group.Sums, Group.Apps, Group.Pages, Group.Plan, Group.Web, Group.Stores, Group.Jot, Group.Listen, Group.Watch -> Source()
         Group.Actions -> Source(memory = quick.actions)
         Group.Chats -> Source(memory = quick.chats)
         Group.People -> Source(Asking.Window(Manifest.permission.READ_CONTACTS), people.all) { people.allowed }
@@ -217,7 +259,9 @@ class Search private constructor(private val context: Context) {
                 coroutineScope {
                     part { quick.read(list, choices.now.value) }
                     part { webs = context.webSearches() }
+                    part { newEvents.look() }
                     launch { runCatching { players.look() }.onFailure { Log.w("myGlass", "The search does without the music apps: ${it.javaClass.simpleName}") } }
+                    launch { runCatching { notes.look() }.onFailure { Log.w("myGlass", "The search does without the apps of notes: ${it.javaClass.simpleName}") } }
                     if (now != named) {
                         part {
                             settings = context.settingsAmong(list)
@@ -230,6 +274,7 @@ class Search private constructor(private val context: Context) {
                 // Code that runs for the first time is slow: better here than under the first letter.
                 if (state.value == 0) {
                     repeat(30) { for (typed in listOf("warm up", "3,5 km in mi")) now(typed, list, Group.entries.toSet()) }
+                    repeat(30) { writtenIn("cena domani alle 20", System.currentTimeMillis(), ZoneId.systemDefault(), Locale.getDefault()) }
                     state.value = 1
                 }
                 if (now != named) part { more(list) }.join()
@@ -275,7 +320,8 @@ class Search private constructor(private val context: Context) {
         resting?.cancel()
         resting = scope.launch {
             delay(RESTS)
-            for (group in Group.entries) source(group).memory?.drop()
+            // Not what came from the web for a search that is kept: it is not asked again.
+            for (group in Group.entries) if (group != Group.FromWeb || !keeping.keeps) source(group).memory?.drop()
         }
     }
 
@@ -317,6 +363,11 @@ class Search private constructor(private val context: Context) {
     /** Whether what is [typed] may go to a music app, with a touch on its name: words that may be a song, and say nothing of anybody. */
     internal fun canSend(typed: String): Boolean = sendable(typed, sum = amount(typed) != null)
 
+    /** What is [typed] has reached [what]: among the recent searches, if it may be one ([searchedOf]). */
+    internal fun reached(typed: String, what: Reached?) {
+        if (what != null) recents.add(typed, what, canSend(typed), choices.now.value.recent)
+    }
+
     private fun amount(typed: String): Found.Sum? {
         if (typed.none { it in '0'..'9' || it == 'π' }) return null
         val write = numbers
@@ -325,22 +376,43 @@ class Search private constructor(private val context: Context) {
     }
 
     /**
-     * What only needs the words that were typed: the web, in the browser of the phone and in the other apps that look there, the
-     * stores, and the row that asks the web for its first results.
+     * What only needs the words that were typed: a new event that they write, the web, in the browser of the phone and in the other
+     * apps that look there, the stores, the row that writes them where notes go, where somebody chose a place for them ([jots]), and
+     * the row that asks the web for its first results. What the phone finds at once is [now]: with an app or a sum there, nothing
+     * writes the words anywhere (writes). The event is read as at the moment the words were written ([at], on the wall clock): «domani»
+     * is the day it was then, also in a search found again after midnight.
      */
-    fun last(typed: String, on: Set<Group>): List<Section<Found>> {
+    fun last(typed: String, on: Set<Group>, now: List<Section<Found>>, jots: Boolean = false, at: Long = System.currentTimeMillis()): List<Section<Found>> {
         val text = typed.trim()
         if (text.isEmpty()) return emptyList()
         return listOf(
+            Section(Group.Plan, listOfNotNull(newEvent(text, on, now, at))),
             Section(Group.Web, webs.lookingWith(SearchEngine.read(choices.now.value.engine)).mapIndexed { at, one -> Found.Web(text, one.takeIf { at > 0 }) }),
             Section(Group.Stores, stores.all.value.filter { it.asks != Asks.No }.map { Found.InStore(text, it) }),
+            Section(Group.Jot, listOfNotNull(Found.Jot(text).takeIf { jots && writes(typed, now) })),
             Section(Group.FromWeb, listOf(Found.FromWeb(text))),
         ).filter { it.group in on && it.rows.isNotEmpty() }
     }
 
-    /** What has to go through a long list to find [typed]. Empty when nothing has: then the rest can be shown at once. */
-    fun slow(typed: String, on: Set<Group>): List<suspend () -> Section<Found>> {
+    /**
+     * The card of the event written in [typed], at that moment ([at]) on the clock of the phone: where the words may be written
+     * somewhere, where they say enough of when (shown), and where an app opens it.
+     */
+    private fun newEvent(typed: String, on: Set<Group>, now: List<Section<Found>>, at: Long): Found.Plan? {
+        val to = newEvents.app.value
+        if (Group.Plan !in on || to == null || !writes(typed, now)) return null
+        val written = writtenIn(typed, at, ZoneId.systemDefault(), Locale.getDefault()) ?: return null
+        return if (written.shown) Found.Plan(written, to) else null
+    }
+
+    /**
+     * What has to go through a long list to find [typed]. Empty when nothing has: then the rest can be shown at once. They are waited
+     * for so long ([patience]), from now.
+     */
+    fun slow(typed: String, on: Set<Group>, patience: Long = 0): List<suspend () -> Section<Found>> {
         val wanted = Wanted(typed)
+        // Until when the events may wait for what is over further back, and still be made into rows and shown with the rest.
+        val eventsUntil = monotonic() + patience - EVENTS_SPARE
         val here = known.packages
         val call = numberIn(typed)?.let { Found.Call(it) }
         val longer = wanted.whole.length >= 2
@@ -355,7 +427,7 @@ class Search private constructor(private val context: Context) {
             } else if (call != null || home != null) {
                 add { Section(Group.People, listOfNotNull(call) + home?.let { whoLives(it, wanted, on) }.orEmpty()) }
             }
-            if (Group.Events in on && longer) add { withContext(Dispatchers.Default) { planned(wanted) } }
+            if (Group.Events in on && longer) add { withContext(Dispatchers.Default) { planned(wanted, eventsUntil) } }
             if (Group.House in on && longer && house.there) add(ofHouse(wanted, on))
             if (Group.Music in on && longer) {
                 add {
@@ -388,18 +460,27 @@ class Search private constructor(private val context: Context) {
     }
 
     /**
-     * The events that are [wanted], each as it is said now: the first is a card. Under a day that was typed and has none, what says
-     * so; but not where the calendar could not be read, which says nothing of that day; and where there is no calendar to read, that
-     * ([Diary.nothing]).
+     * The events that are [wanted], each as it is said now, and of one that is over how long ago: the first is a card. Under a day that
+     * was typed and has none, what says so; but not where the calendar could not be read, which says nothing of that day; and where
+     * there is no calendar to read, that ([Diary.nothing]). What is over further back is waited for [until] then where the row of
+     * those over is not there yet (Planner.find).
      */
-    private suspend fun planned(wanted: Wanted): Section<Found> {
+    private suspend fun planned(wanted: Wanted, until: Long): Section<Found> {
         val now = System.currentTimeMillis()
         val zone = ZoneId.systemDefault()
-        val day = dayAsked(wanted.typed, LocalDate.ofInstant(Instant.ofEpochMilli(now), zone))
-        val diary = events.now()
-        val found = diary.find(wanted, now, zone, MOST_EVENTS)
+        val today = LocalDate.ofInstant(Instant.ofEpochMilli(now), zone)
+        val day = dayAsked(wanted.typed, today)
+        val (diary, finding) = events.find(wanted, now, zone, MOST_EVENTS, until)
+        val found = finding.found
         if (found.isEmpty()) return Section(Group.Events, listOfNotNull(diary.nothing(wanted.typed, day)))
-        return Section(Group.Events, found.mapIndexed { at, one -> Found.Event(one.event, one.event.said(now, zone), one.event.ahead(now, zone), day, one.byPlace, card = at == 0) })
+        return Section(
+            Group.Events,
+            found.mapIndexed { at, one ->
+                val coming = one.event.ahead(now, zone)
+                Found.Event(one.event, one.event.said(now, zone), coming, day, one.byPlace, card = at == 0, ago = if (coming) null else agoOf(one.event.lastDay(zone), today))
+            },
+            left = finding.left,
+        )
     }
 
     /**
