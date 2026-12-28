@@ -113,7 +113,10 @@ Restano: titoli e dettagli delle fonti, `Stuck`, `HouseSwitch`, `EngineBlock`, `
 `FamilyRow`, le scelte di «Tieni la ricerca» e «Ultime ricerche», il testo della scheda. Chiude i punti di `after-0.9.md` 14, 35,
 36, 37, 39, 46, 47, 48, 60, 62, 66 (la prova), 67, 68, 69, 70, 71, 72.
 
-## 6. Due scelte da confermare con l'utente
+## 6. Le due scelte, confermate dall'utente
+
+Il 28 dicembre, alle 19:35 UTC, visto il foglio di oggi accanto alla pagina nuova: «Va bene così». Vale **A**, e la voce sta in cima.
+
 
 1. «Cosa trova» in sette righe che dicono cosa trova e cosa no, sei da aprire e Casa (A), o tutte le fonti in vista come bottoni
    accesi o spenti (B)? **A**: si legge in una schermata e dentro restano gli esempi; B fa diciassette bottoni scuri e accorcia
