@@ -2,6 +2,7 @@ package io.github.sirionero.myglass.search
 
 import io.github.sirionero.myglass.events.DAY
 import io.github.sirionero.myglass.events.Event
+import io.github.sirionero.myglass.events.reading
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -20,19 +21,22 @@ private const val SETTLES = 1_000L
  * calendar is read again, and whoever typed is told ([changed]) where that is not what was given: so that what is shown is what is
  * there, and the rest stays as it is.
  *
- * [read] reads them from [from] to [to] (null when that can't be done: then the diary is one that was not read, [Diary.read]), and
- * [changes] says when the calendar changes. As long as the source is off neither is ever called, not even when myGlass starts.
+ * [read] reads them from [from] to [to] (null when that can't be done: then the diary is one that was not read, [Diary.reading]), and
+ * [changes] says when the calendar changes. Where two years have nothing, [calendars] says how many there are to read: with none it
+ * is a diary of no calendar. As long as the source is off none of them is ever called, not even when myGlass starts.
  */
 internal class Planner(
     private val scope: CoroutineScope,
     private val read: (from: Long, to: Long) -> List<Event>?,
     private val changes: () -> Flow<Unit>,
     private val clock: () -> Long = System::currentTimeMillis,
+    private val calendars: () -> Int? = { null },
     private val changed: () -> Unit,
 ) : Memory {
     private val shelf = Shelf(scope, { Any() }, Diary(emptyList())) {
         val now = clock()
-        read(now - YEAR, now + YEAR)?.let { Diary(it) } ?: Diary(emptyList(), read = false)
+        val found = read(now - YEAR, now + YEAR)
+        Diary(found.orEmpty(), reading(found, calendars))
     }
     private var watching: Job? = null
 

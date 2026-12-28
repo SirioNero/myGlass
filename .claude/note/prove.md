@@ -98,11 +98,14 @@
     pagina Widget e l'editor.
   - `agenda`: il widget degli impegni, che nel debug legge il calendario dell'emulatore (il sì l'ha dato l'installazione,
     `-g`): la shell ci mette quelli del pezzo 4 di `design-0.8.md` (`events_are`: `birthday`, `coffee` e `long`), alle 9:41 di
-    mercoledì 23 dicembre 2026 a Roma. Com'è disegnato sopra la foto scurita (`agenda-drawn*`), «Niente in programma» e il
-    permesso che manca, che sono inventati (`agenda-says-*`), in ogni tema, tenuto col suo menu sotto Chiaro sopra la foto scura
+    mercoledì 23 dicembre 2026 a Roma. Com'è disegnato sopra la foto scurita (`agenda-drawn*`), «Niente in programma», il
+    permesso che manca e nessun calendario, che sono inventati (`agenda-says-*`; senza calendario anche sotto Chiaro e Scuro in
+    sei misure, `agenda-none-*`, e la spiegazione che porta un tocco, in italiano e in inglese, `agenda-none-why*`), in ogni
+    tema, tenuto col suo menu sotto Chiaro sopra la foto scura
     e sotto Scuro (`agenda-menu-light-dark`, `agenda-menu-dark`), sopra foto di tono opposto, in nove misure con la
     lastra e senza (`agenda-sizes-*`), con parole lunghe, da destra, una notte e più giorni (`agenda-long`), al 200%
-    (`agenda-large*`), la domanda col permesso tolto dalla shell, quella di Android, il no e il sì (`agenda-question*`), la pagina
+    (`agenda-large*`, e lì la spiegazione, `agenda-large-none-why*`), la domanda col permesso tolto dalla shell, quella di
+    Android, il no e il sì (`agenda-question*`), la pagina
     Widget e l'editor.
 - Nei risultati del debug le foto dei gruppi stanno tutte insieme (due con lo stesso nome fanno una corsa rossa), e i testi
   sono uno per nome, con la parte di ogni gruppo sotto il suo: `crash.txt`, vuoto se ogni gruppo è arrivato in fondo
@@ -210,8 +213,11 @@
   Android 15 su una macchina lenta (724 s) e 7 e mezzo con la 17. Con gli impegni (corse del 27 e 28 dicembre su
   `feature/agenda`): `events` da 4 e mezzo a 7 minuti con Android 15 (282-427 s) e 4 e mezzo con la 17 (263-273 s), `events-more` 4
   (242-257 s, e 248-251 con la 17), `events-seen` da 8 a 12 con Android 15 (494-712 s, quasi tutti di `events-themes`) e 7 e
-  mezzo con la 17 (445 s); con la pagina in ebraico, dal 28 dicembre, 9 con Android 15 (554 s) e 10 con la 17 (600 s). Col widget degli impegni (corse del 27 dicembre su `feature/agenda-widget`): `agenda` 4 (225-239
-  s con Android 15, 255 con la 17), `agenda-more` 7 (397-419 s, e 441 con la 17). Su una macchina lenta un gruppo dura anche un quarto di
+  mezzo con la 17 (445 s); con la pagina in ebraico, dal 28 dicembre, 9 con Android 15 (554 s) e 10 con la 17 (600 s), e una
+  volta 14 con Android 15 (858 s, 785 di `events-themes`, su `fix/own-calendars`). Col widget degli impegni (corse del 27 dicembre su `feature/agenda-widget`): `agenda` 4 (225-239
+  s con Android 15, 255 con la 17), `agenda-more` 7 (397-419 s, e 441 con la 17). Senza calendari (corse del 28 dicembre su
+  `fix/own-calendars`): `events-none` 4 con Android 15 (237-243 s) e 4 e mezzo con la 17 (280 s), `events-none-seen` da 3 a 3
+  e mezzo (186-217 s) e 4 con la 17 (250 s). Su una macchina lenta un gruppo dura anche un quarto di
   più (una volta `look` 12 minuti e mezzo, dove ne voleva 10). Uno dopo l'altro gli stessi controlli vorrebbero quasi
   quattro ore.
   Dal 27 dicembre 2026 `search`, `sources-seen` e `house-trust` sono divisi in due, perché passavano i 12 minuti (`search` fino
@@ -242,8 +248,8 @@
   a 6 (308-356 s) e 6 e mezzo (388 s).
   Le note (corse del 28 dicembre 2026 su `feature/notes`), con Android 15 e 17: `jot` 452 e 308 s, `jot-more` 420 e 384,
   `jot-fails` 425 e 435, `jot-seen` 540 e 514, `jot-seen-more` 426 e 600, `apps-notes` 296 e 303.
-  I gruppi sono cinquantanove, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
-  volta, anche a più corse insieme: in una corsa intera almeno trentanove aspettano che altri finiscano. Il 26 dicembre con
+  I gruppi sono sessantuno, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
+  volta, anche a più corse insieme: in una corsa intera almeno quarantuno aspettano che altri finiscano. Il 26 dicembre con
   Android 15 hanno aspettato in undici, fino a 11 minuti, e la corsa è durata 29; con la 17, pronta un minuto dopo,
   hanno aspettato tutti, da 6 a 23 minuti, e la corsa è durata 38.
   Nelle corse intere della 0.7.0 (27 dicembre 2026, una con Android 15 e una con la 17, lanciate con quella del debug e

@@ -4,10 +4,12 @@ import io.github.sirionero.myglass.events.DAY
 import io.github.sirionero.myglass.events.DayWord
 import io.github.sirionero.myglass.events.Event
 import io.github.sirionero.myglass.events.Every
+import io.github.sirionero.myglass.events.Reading
 import io.github.sirionero.myglass.events.Said
 import io.github.sirionero.myglass.events.said
 import io.github.sirionero.myglass.search.Choices
 import io.github.sirionero.myglass.search.Diary
+import io.github.sirionero.myglass.search.Found
 import io.github.sirionero.myglass.search.Group
 import io.github.sirionero.myglass.search.InDiary
 import io.github.sirionero.myglass.search.Maps
@@ -17,10 +19,12 @@ import io.github.sirionero.myglass.search.Wanted
 import io.github.sirionero.myglass.search.When
 import io.github.sirionero.myglass.search.Way
 import io.github.sirionero.myglass.search.YEAR
+import io.github.sirionero.myglass.search.byGo
 import io.github.sirionero.myglass.search.day
 import io.github.sirionero.myglass.search.dayAsked
 import io.github.sirionero.myglass.search.few
 import io.github.sirionero.myglass.search.find
+import io.github.sirionero.myglass.search.nothing
 import io.github.sirionero.myglass.search.offers
 import io.github.sirionero.myglass.search.placeWay
 import io.github.sirionero.myglass.search.whenIn
@@ -312,8 +316,10 @@ class SearchEventsTest {
             withTimeout(5_000) { while (asked.get() < 4) delay(10) }
             delay(300)
             assertEquals(1, changed.get())
-            // A calendar that could not be read and an empty one don't say the same: the second says that nothing is planned.
-            assertFalse(Diary(emptyList(), read = false).sameAs(Diary(emptyList())))
+            // A calendar that could not be read and an empty one don't say the same: the second says that nothing is planned. Nor does
+            // a phone with no calendar to read.
+            assertFalse(Diary(emptyList(), Reading.Unread).sameAs(Diary(emptyList())))
+            assertFalse(Diary(emptyList(), Reading.NoCalendar).sameAs(Diary(emptyList())))
             assertFalse(Diary(emptyList()).sameAs(null))
         } finally {
             scope.cancel()
@@ -330,14 +336,66 @@ class SearchEventsTest {
             assertTrue(unread.events.isEmpty())
             assertTrue(unread.find(Wanted("domani"), now, rome, 20).isEmpty())
             // Of a day typed it says nothing, as with the events off: «Niente in programma» is for one that was read.
-            assertFalse(unread.read)
+            assertEquals(Reading.Unread, unread.reading)
             val empty = Planner(scope, { _, _ -> emptyList() }, { MutableSharedFlow() }, clock = { now }) {}
             empty.refresh()
-            assertTrue(empty.now().read)
-            assertTrue(diary.read)
+            assertEquals(Reading.Read, empty.now().reading)
+            assertEquals(Reading.Read, diary.reading)
         } finally {
             scope.cancel()
         }
+    }
+
+    /**
+     * A phone with no calendar, as one with Fossify Calendar and no account: Android reads nothing, as from an empty calendar. Where
+     * two years have nothing the calendars are counted, and with none a day typed says that there is no calendar to read.
+     */
+    @Test(timeout = 20_000)
+    fun `where two years have nothing the calendars are counted, and a calendar that comes is told`() = runBlocking {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val counted = AtomicInteger()
+        val changed = AtomicInteger()
+        val calendar = MutableSharedFlow<Unit>()
+        var calendars = 0
+        var there = emptyList<Event>()
+        val planner = Planner(scope, { _, _ -> there }, { calendar }, clock = { now }, calendars = { counted.incrementAndGet(); calendars }) { changed.incrementAndGet() }
+        try {
+            planner.refresh()
+            assertEquals(Reading.NoCalendar, planner.now().reading)
+            assertEquals(1, counted.get())
+            withTimeout(5_000) { calendar.subscriptionCount.first { it == 1 } }
+            // A calendar comes, with nothing in it: the events are the same, and whoever typed is told, for «Niente in programma».
+            calendars = 1
+            calendar.emit(Unit)
+            withTimeout(5_000) { while (changed.get() == 0) delay(10) }
+            assertEquals(Reading.Read, planner.now().reading)
+            assertEquals(2, counted.get())
+            // With something in it they are not counted.
+            there = listOf(dentist)
+            calendar.emit(Unit)
+            withTimeout(5_000) { while (changed.get() < 2) delay(10) }
+            assertEquals(listOf(dentist), planner.now().events)
+            assertEquals(2, counted.get())
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    @Test
+    fun `with no calendar to read a day typed and those to come say so, and other words nothing`() {
+        val tomorrow = today.plusDays(1)
+        val none = Diary(emptyList(), Reading.NoCalendar)
+        assertEquals(Found.NoCalendar(tomorrow), none.nothing("domani", tomorrow))
+        for (typed in listOf("impegni", "appuntamenti", "agenda", "events", "appointments")) assertEquals(typed, Found.NoCalendar(null), none.nothing(typed, null))
+        assertNull(none.nothing("dentista", null))
+        assertFalse("its why is only for a finger", Found.NoCalendar(tomorrow).byGo)
+        // With a calendar in which nothing is planned, that, under the day; and only there: those to come say nothing, as before.
+        assertEquals(Found.Free(tomorrow), Diary(emptyList()).nothing("domani", tomorrow))
+        assertNull(Diary(emptyList()).nothing("impegni", null))
+        assertNull(Diary(emptyList()).nothing("dentista", null))
+        // Of one that could not be read nothing is known, of any day.
+        assertNull(Diary(emptyList(), Reading.Unread).nothing("domani", tomorrow))
+        assertNull(Diary(emptyList(), Reading.Unread).nothing("impegni", null))
     }
 
     @Test

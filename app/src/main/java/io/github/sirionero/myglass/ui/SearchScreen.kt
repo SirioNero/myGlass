@@ -45,6 +45,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.sirionero.myglass.R
+import io.github.sirionero.myglass.events.NoCalendar
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.search.EngineTrouble
 import io.github.sirionero.myglass.search.Group
@@ -74,8 +75,10 @@ import io.github.sirionero.myglass.search.rememberSources
 import io.github.sirionero.myglass.search.search
 import io.github.sirionero.myglass.search.stuck
 import io.github.sirionero.myglass.search.turns
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.withContext
 
 /** The sources that can be turned off, in the order the results have them. */
 private val switches = listOf(
@@ -127,14 +130,15 @@ private fun HouseSwitch(sources: Sources, name: String) {
 
 /**
  * Of what Android guards and has not allowed: the reason is not known, but one of them can be told how to be got rid of, in
- * Android's words, and where. It is there only after a no.
+ * Android's words, and where. It is there only after a no. So, under a switch, what else keeps it from finding anything: what it
+ * [says], and the [button] that [open]s more.
  */
 @Composable
-internal fun Stuck(open: () -> Unit) = Row(
+internal fun Stuck(says: String = stringResource(R.string.search_stuck), button: String = stringResource(R.string.open), open: () -> Unit) = Row(
     Modifier.fillMaxWidth().padding(bottom = 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
 ) {
-    Say(stringResource(R.string.search_stuck), Type.Small, LocalTheme.current.soft, Modifier.weight(1f))
-    Chip(stringResource(R.string.open), false, onClick = open)
+    Say(says, Type.Small, LocalTheme.current.soft, Modifier.weight(1f))
+    Chip(button, false, onClick = open)
 }
 
 /**
@@ -370,6 +374,17 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, pla
     val bars = WindowInsets.navigationBars
     val density = LocalDensity.current
     LaunchedEffect(Unit) { search.warm() }
+    // Where the events are on and Android has no calendar to read them in, it says so under their switch: counted when the page
+    // opens and each time it is in front again, and never else. «Perché?» tells why over the page, in the Box that whoever shows
+    // the page has it in (SearchPages, and the page of the look).
+    val events = Group.Events in sources.on
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    var calendarless by remember { mutableStateOf(false) }
+    var why by remember { mutableStateOf(false) }
+    LaunchedEffect(events, lifecycle) {
+        calendarless = false
+        if (events) lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { calendarless = withContext(Dispatchers.IO) { search.calendar.calendars() } == 0 }
+    }
     Page(stringResource(R.string.search_options), close) {
         Block(stringResource(R.string.search_finds), opens = true) {
             Say(stringResource(R.string.search_finds_detail), Type.Small, theme.soft)
@@ -400,6 +415,7 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, pla
                     Column(Modifier.onSizeChanged { size = it }.bringIntoViewRequester(sight)) {
                         SwitchLine(stringResource(title), said, group in sources.on) { sources.turn(group, it) }
                         if (group == helped) Stuck { sources.details() }
+                        if (group == Group.Events && calendarless) Stuck(stringResource(R.string.events_none_title), stringResource(R.string.why)) { why = true }
                     }
                     if (group == about && !toEngine) LaunchedEffect(sight) {
                         // It is laid out first. Over Android's bar and a little more, as the music apps: the page goes on under it.
@@ -435,5 +451,9 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, pla
         } else {
             Say(stringResource(R.string.search_private), Type.Small, theme.onWallpaper, Modifier.padding(horizontal = 18.dp))
         }
+    }
+    if (why) {
+        BackHandler { why = false }
+        NoCalendar { why = false }
     }
 }

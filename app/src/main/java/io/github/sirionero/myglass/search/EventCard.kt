@@ -103,6 +103,7 @@ internal fun rememberWords(): Words {
 internal fun dayOf(section: Section<Found>): LocalDate? = when (val first = section.rows.firstOrNull()) {
     is Found.Event -> first.day
     is Found.Free -> first.day
+    is Found.NoCalendar -> first.day
     else -> null
 }
 

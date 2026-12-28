@@ -56,6 +56,14 @@ sealed interface Agenda {
     data class Known(val events: List<Event>, val at: Long, val zone: ZoneId, val hours24: Boolean) : Agenda {
         val today: LocalDate get() = Instant.ofEpochMilli(at).atZone(zone).toLocalDate()
     }
+
+    /**
+     * Android has no calendar that the person sees ([io.github.sirionero.myglass.events.Reading.NoCalendar]), at the moment [at]
+     * on the clock of the phone ([zone]): nothing can be planned in one, and that is what is said, never that nothing is planned.
+     */
+    data class NoCalendar(val at: Long, val zone: ZoneId) : Agenda {
+        val today: LocalDate get() = Instant.ofEpochMilli(at).atZone(zone).toLocalDate()
+    }
 }
 
 /** When what is shown from [at] is over: as the seventh day ends, on the clock of the phone. What Android is asked for. */
@@ -155,6 +163,9 @@ fun Agenda.Known.told(shown: List<AgendaLine>, words: Words, nothing: String): S
     }
     return sentences.joinToString(". ", postfix = ".")
 }
+
+/** And where there is no calendar to read: today, that, and what a touch tells. «Lunedì 28. Nessun calendario. Tocca per sapere perché» */
+fun Agenda.NoCalendar.told(words: Words, none: String, why: String): String = "${words.first(words.day(DayWord.Weekday(today)))}. $none. $why"
 
 /** One of what is listed, where it lies in the part: its top, in dp from that of the part. */
 @Immutable
@@ -285,6 +296,24 @@ class AgendaLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
     val across: ClosedFloatingPointRange<Float> get() = (if (form == Form.Narrow || form == Form.Day) 0f else left)..wide
 
     /**
+     * Where there is no calendar to read it is said where nothing for seven days would be, and laid out as that is: a title of
+     * [titles] lines, and under it what a touch tells, its first line a [STEP] under the last of the title and each other one a
+     * [LINE] under that. How many lines that has room for, the last resting [TAIL] over the bottom as the second of nothing does: two
+     * at the most, one in a line, none where there is less than one. The drawing writes it only where all of it has room in them.
+     */
+    fun noneLines(titles: Int): Int {
+        val under = high + NOTHING_SPILLS - (if (form == Form.Strip) 0f else top) - (TITLE_BASE + STEP * (titles - 1) + STEP + TAIL) * letters
+        return if (under < 0f) 0 else (floor(under / (LINE * letters)).toInt() + 1).coerceAtMost(if (form == Form.Strip) 1 else 2)
+    }
+
+    /** And where its title rests over so many [lines] of what a touch tells: under the top, and in a line in the middle of what is written. */
+    fun noneFirst(lines: Int): Float {
+        if (form != Form.Strip) return top + TITLE_BASE * letters
+        val tall = (TITLE_BASE + TAIL + if (lines == 0) 0f else STEP + LINE * (lines - 1)) * letters
+        return (high - tall) / 2 + TITLE_BASE * letters
+    }
+
+    /**
      * The event whose row a finger [at] this point is on, of those [shown]; null beside all of them. A row has its whole step, half
      * of what is between it and the next on each side, and all the width of the column.
      */
@@ -395,6 +424,9 @@ class AgendaLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
 
         /** What a row may go beyond the part: no more than what is lost in counting. */
         private const val SPILLS = 0.5f
+
+        /** And what goes under the last line of what is said where there is nothing, as much as the drawing lets that of nothing go. */
+        private const val NOTHING_SPILLS = 2f
     }
 }
 

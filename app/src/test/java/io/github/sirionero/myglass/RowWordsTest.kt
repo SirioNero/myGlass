@@ -32,6 +32,7 @@ class RowWordsTest {
             Found.Call("333 1234567"),
             Found.Sum("12×12", "144", "144"),
             Found.Space,
+            Found.NoCalendar(null),
         )
         for (one in doing) assertTrue("$one", one.saysWhatItDoes)
         val song = Tags().song("monte.mp3", download, "Monte bianco", "Zufoli", null)
