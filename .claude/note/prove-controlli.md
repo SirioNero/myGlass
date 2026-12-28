@@ -540,14 +540,16 @@
     sulla tastiera non apre niente, abbassa la tastiera e lascia la scheda e le parole), `plan-taps` (un tocco sulla scheda apre
     l'amica con titolo, inizio, fine, tutto il giorno, ripetizione, il tipo e i nomi di tutto quello che le arriva, e nient'altro:
     un'ora, due ore, tutto il giorno, più giorni, ogni martedì; di uno di tutto il giorno l'inizio e la fine stanno nel loro giorno
-    sia in UTC sia sull'orologio, e a nessuna mezzanotte; tornati indietro, niente la riapre da sé), `plan-nothing` («venerdi 17»,
+    sia in UTC sia sull'orologio, e a nessuna mezzanotte; la scheda dice «Si apre in Friend, già riempito», e di ogni martedì «Si
+    apre in Friend: guarda lì che si ripeta»; tornati indietro, niente la riapre da sé), `plan-nothing` («venerdi 17»,
     «Formula 1» e «meteo domani» non hanno la scheda), `plan-off` («Nuovi impegni» nella pagina della ricerca dice che Friend si
     apre già riempito; spento non c'è la scheda, riacceso sì; con la pagina dell'amica spenta nessuna app apre un impegno nuovo, e
     non c'è né la scheda né la riga), `plan-quiet` (di quello che si è scritto niente nel log di myGlass, e nei suoi file nessuno
-    dei due nomi, che nessun codice ha).
+    dei due nomi, che nessun codice ha). Dura 9 minuti con Android 15, 8 con la 17 (28 dicembre 2026).
   - `plan-seen`: `plan-themes` (foto della scheda di un'ora con la tastiera, e senza di un'ora, tutto il giorno, più giorni e ogni
-    martedì, sotto Chiaro, Chiaro sopra una foto scura, Scuro, e lì coi caratteri al 200%; l'app che la apre è il calendario
-    dell'emulatore).
+    martedì sotto Chiaro; sopra una foto scura un'ora, sotto Scuro più giorni, come nel disegno; coi caratteri al 200% sopra la
+    foto un'ora e più giorni, i due più lunghi; l'app che la apre è il calendario dell'emulatore). Con otto foto dura 397 s con
+    Android 15 e 325 s con la 17; con sedici durava 725 s con la 15, con dodici 903 s con la 17.
   - `agenda`, il widget degli impegni (`widget.md`) su un telefono nuovo, dove nessuno ha permesso il calendario. La shell scrive
     nel calendario degli impegni (`agenda_ready`, con `an_event` di `events`) una colazione cominciata da venti minuti, un pranzo
     domani e un compleanno di tutto il giorno dopo. `agenda-asked` (dalla pagina Widget arriva sulla Home e myGlass chiede subito;
@@ -834,13 +836,15 @@
       chiunque.
     - `apps-calendars`, anche lui solo col suo nome: la pagina di un impegno nuovo dei calendari veri, riempita dalla scheda
       della ricerca (`ricerca-scrivere.md`). Di Etar e Fossify Calendar mette sul telefono quelli che la corsa ha portato
-      (`real_apps.py`: Fossify Calendar non ha ancora la sua riga, e `calendars-fossify` è `not seen`), dà al calendario
+      (`real_apps.py`: Fossify Calendar è in `NAMED`, che i gruppi `apps…` non mettono con tutte le altre), dà al calendario
       dell'emulatore il permesso del calendario e scrive un calendario del telefono dove salvare (`a_calendar`). Ognuno a sua
-      volta è la sola app che apre un impegno nuovo, con l'orologio di Roma: `calendars-emulator`, `calendars-etar`,
+      volta è la sola app che apre un impegno nuovo, con l'orologio di Roma: `calendars-emulator` (`not seen`: quello degli
+      emulatori ha nel manifest la pagina di un impegno nuovo e non la sua classe, e si ferma; lo si legge nel crash), `calendars-etar`,
       `calendars-fossify` (i cinque di `plan-taps`, ognuno col suo titolo sulla pagina; poi quello di più giorni con l'orologio di
       New York, e dalla shell come Android ne scrive uno di tutto il giorno nel suo calendario, dalla mezzanotte in UTC del primo
       giorno a quella dopo l'ultimo). Le foto (`calendars-<app>-<tipo>.png`) e quello che dice ogni pagina
-      (`calendars-<app>.txt`) vanno guardate: cosa fa ognuno coi giorni lo dice `ricerca-scrivere.md`.
+      (`calendars-<app>.txt`, solo quello che dice l'app) vanno guardate: cosa fa ognuno coi giorni lo dice `ricerca-scrivere.md`.
+      Il gruppo dura 6 minuti con Android 15, 5 con la 17 (28 dicembre 2026).
 
     Il 26 dicembre 2026 `apps` e `apps-menus` duravano da 10 a 11 minuti e mezzo, `apps-offers` 7 al più. Il 27, con Android
     15 e 17, `apps-widgets` 410 e 521 s, `apps-widgets-more` 580 e 615, `apps-glass` 284 e 326, `apps-sizes` 428 e 476,

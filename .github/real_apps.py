@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""real_apps.py <folder>: puts there the apps that the groups `apps…` of preview-release.py try the Home with, those that
-are not there yet. They are real ones, of F-Droid, and there is none of them in this repository: each is known by its version
+"""real_apps.py <folder>: puts there the apps that the groups `apps…` of preview-release.py try the Home with, and those that
+only a group that names them puts on the phone (NAMED), those that are not there yet. They are real ones, of F-Droid, and there is none of them in this repository: each is known by its version
 and its SHA-256, which come from the signed index of F-Droid, and whoever sends it, it is kept only if it is that one. They
 are for the emulator of the run and for nothing else, and the job that asks for them has no secrets.
 
@@ -53,6 +53,12 @@ NEW = [
     ("io.homeassistant.companion.android.minimal", 25506, "61d96f4bcfb1f890aa10dd66dbeba55ffcdea8d98be56989360dbbffd0e81f49", "the house: six widgets that ask what to show"),
 ]
 APPS = OLD + NEW
+# Those that only the groups that name them put on the phone, and not with all the others: the calendar of the user, for the page of
+# a new event (apps-calendars).
+NAMED = [
+    ("org.fossify.calendar", 25, "2825816d0a972bd85eb289e556221293fadecfd3179a4a2531bde6f89c6f0238", "calendar: keeps its events to itself until it is told to sync"),
+]
+BROUGHT = APPS + NAMED
 # F-Droid, the mirrors that make_list.py knows too, and where it keeps the versions that are no longer the newest.
 FROM = ("https://f-droid.org/repo", "https://plug-mirror.rcac.purdue.edu/fdroid/repo", "https://mirror.fcix.net/fdroid/repo",
         "https://ftp.fau.de/fdroid/repo", "https://f-droid.org/archive")
@@ -93,21 +99,21 @@ def main():
     folder.mkdir(parents=True, exist_ok=True)
     for apk in folder.iterdir():
         # Of a list that was here before this one.
-        if apk.suffix == ".apk" and apk.stem not in {package for package, *_ in APPS}:
+        if apk.suffix == ".apk" and apk.stem not in {package for package, *_ in BROUGHT}:
             apk.unlink()
     begun = time.monotonic()
-    had = sum(right(folder / f"{package}.apk", sha256) for package, _, sha256, _ in APPS)
+    had = sum(right(folder / f"{package}.apk", sha256) for package, _, sha256, _ in BROUGHT)
     with ThreadPoolExecutor(4) as few:
-        wrong = [why for why in few.map(lambda app: get(folder, *app[:3]), APPS) if why]
+        wrong = [why for why in few.map(lambda app: get(folder, *app[:3]), BROUGHT) if why]
     size = sum(apk.stat().st_size for apk in folder.glob("*.apk")) / 1e6
-    print(f"{len(APPS) - len(wrong)} of {len(APPS)} apps, {size:.0f} MB: {had} were here, the others took {time.monotonic() - begun:.0f} s")
+    print(f"{len(BROUGHT) - len(wrong)} of {len(BROUGHT)} apps, {size:.0f} MB: {had} were here, the others took {time.monotonic() - begun:.0f} s")
     for why in wrong:
         # Not red: the groups that want them say it of their checks.
         print("::warning title=real apps::" + re.sub(r"[%\r\n]+", " ", why))
     if "GITHUB_OUTPUT" in os.environ:
         # Only a cache with all of them is kept: one of a name is never written again.
         with open(os.environ["GITHUB_OUTPUT"], "a") as file:
-            file.write(f"fetched={'yes' if had < len(APPS) and not wrong else 'no'}\n")
+            file.write(f"fetched={'yes' if had < len(BROUGHT) and not wrong else 'no'}\n")
 
 
 if __name__ == "__main__":
