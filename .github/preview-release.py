@@ -10982,8 +10982,11 @@ def friend_wrote():
 
 
 def notes_is(like):
-    """The friend is opened to be a house that writes notes, as [like] says, and an app of notes."""
+    """The friend is opened to be a house that writes notes, as [like] says, and an app of notes. It is in front then: what was seen
+    on the screen before is not there any more, though nothing was touched."""
+    global seen
     house_is(like)
+    seen = None
     if not until(lambda: f"{FRIENDLY}.Notes" in adb("shell", "dumpsys", "package", FRIENDLY).partition("enabledComponents:")[2], 30):
         raise Unseen(f"the friend was opened as {like}, and Android does not have it as an app of notes")
 
@@ -11030,7 +11033,11 @@ def a_jot():
 
 
 def jot_page():
-    """The page of the search, with its block of notes in sight, from its title to what it says under the chips."""
+    """The page of the search, with its block of notes in sight, from its title to what it says under the chips. Where the search is
+    not there, as after the friend or an app of notes was opened, from its button on the Home."""
+    if not find(OPTIONS) and not find(CLEAR):
+        home()
+        go(lambda: find("Cerca") and tap("Cerca"), FIELD)
     house_page()
     bring(WRITE_NOTES)
     touch("swipe", 540, 1900, 540, 1100, 1500)

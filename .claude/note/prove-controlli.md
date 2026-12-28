@@ -487,7 +487,8 @@
     forma, e con più di 99; Chiaro sopra una foto scura, dove il pallino ha il colore della Home girata, Scuro sopra una
     chiara, e coi caratteri al 200%; sotto Chiaro anche l'amica tenuta, sopra il suo menu, e la Home in modifica, che li tiene tutti),
     `dots-window` (foto: la finestra della scheda Icone di Aspetto, con la seconda e la quarta icona che hanno «3» e «12» col
-    numero, sotto Chiaro e Scuro, col solo pallino e di vetro esagonali; e senza pallini quando non sono scelti).
+    numero, sotto Chiaro e Scuro, col solo pallino, e di vetro con l'esagono scelto, che di vetro è rotondo; e senza pallini
+    quando non sono scelti).
   - `dots-space`: `dots-space` (l'amica messa anche nello spazio privato, `pm install-existing`, e scritta lì, `am broadcast --user`:
     nel vetro dello spazio dice quante ne ha, e nient'altro ne dice; bloccato, niente dice una notifica, né in fondo all'elenco né
     sulla Home; riaperto, di quello che Android ha tolto non è rimasto niente. Se Android le tiene, la riga lo dice),
@@ -826,7 +827,11 @@
       Notally, Omni Notes, Fossify Notes e Notes): sono nella pagina "Ricerca", e scelta ognuna un tocco sulla riga la apre con
       le parole. Una foto di ognuna aperta (`apps-notes-<pacchetto>.png`), e l'esito dice di ognuna se le parole sono sul suo
       schermo: un'app si consiglia solo se si è vista così. Notesnook e Joplin non ci sono: prima vogliono la loro riga in
-      `real_apps.py`, con versione e SHA-256 dall'indice firmato di F-Droid.
+      `real_apps.py`, con versione e SHA-256 dall'indice firmato di F-Droid. Il 28 dicembre 2026, con Android 15 e 17, uguali:
+      Notally apre una nota nuova con le parole; Fossify Notes («Note» in italiano) le prende, ma prima chiede se farne una
+      nota nuova o aggiungerle a quella generale, e l'esito dice «without them»; Omni Notes la prima volta mostra il suo
+      benvenuto, e le parole non si vedono; Notes non è nella pagina: Android non la dà tra le app che prendono un testo da
+      chiunque.
     - `apps-calendars`, anche lui solo col suo nome: la pagina di un impegno nuovo dei calendari veri, riempita dalla scheda
       della ricerca (`ricerca-scrivere.md`). Di Etar e Fossify Calendar mette sul telefono quelli che la corsa ha portato
       (`real_apps.py`: Fossify Calendar non ha ancora la sua riga, e `calendars-fossify` è `not seen`), dà al calendario
