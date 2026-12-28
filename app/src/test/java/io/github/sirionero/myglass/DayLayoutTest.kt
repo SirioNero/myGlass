@@ -286,8 +286,8 @@ class DayLayoutTest {
                 val size = "$columns×$rows $w×$h at $large, ${if (month) "month" else "day"}"
                 val bare = layout(columns, rows, w, h, false, italian, month, large = large)
                 val paned = layout(columns, rows, w, h, true, italian, month, large = large)
-                // In a line the month is beside the number, on its line, with a pane or without.
                 if (paned.form == Form.Named) paned.under?.let { assertEquals(size, paned.high - AgendaLayout.TAIL * paned.letters, it.base, 0.001f) }
+                // In a line the number is beside them, and they are on its line.
                 if (bare.form != Form.Named) continue
                 val under = bare.under ?: continue
                 val number = checkNotNull(bare.number)

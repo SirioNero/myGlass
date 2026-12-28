@@ -12,12 +12,15 @@ import android.os.Process
 import android.support.v4.media.MediaBrowserCompat
 import android.util.Log
 
-/** How long a music app has to let myGlass in, and then to answer what it is asked. */
-private const val LETS_IN = 2_000L
-private const val ANSWERS = 3_000L
+/**
+ * How long a music app has to let myGlass in, and then to answer what it is asked. One may have to ask a server of its own first:
+ * Xonos connects again to Music Assistant, which then looks in all of its services.
+ */
+private const val LETS_IN = 5_000L
+private const val ANSWERS = 15_000L
 
 /** How long a song has to begin to play, from the touch: the connection stays that long at the most. */
-internal const val PLAYS = 4_000L
+internal const val PLAYS = 8_000L
 
 /**
  * What Android 17 is told so that it doesn't lend the music app what myGlass may do while it is on the screen, as the place, the
