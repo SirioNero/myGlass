@@ -7979,7 +7979,8 @@ def sources_themes():
 # anybody. In the text messages there are no digits: what looks like a code Android hides for hours from who only reads them.
 IN_TEXTS, IN_NOTICES = "SMS", "Tra le notifiche"
 MORE_TEXTS, MORE_NOTICES = "Cerca anche negli SMS", "Cerca anche tra le notifiche"
-STUCK, ALLOW_LIMITED = "Android non lo permette ancora: tocca per vedere cosa puoi fare", "Allow restricted settings"
+# Under its offer at the end of the results, what Android does is on a line, and what can be done on the next (offerLines).
+STUCK, ALLOW_LIMITED = "Android non lo permette ancora:\ntocca per vedere cosa puoi fare", "Allow restricted settings"
 TEXTED = {
     "5550101": "Al molo dopo la regata", "5550102": "Porta le vele nuove", "5550103": "La cena si fredda",
     "5550104": "Il gatto dorme sul tetto", "5550105": "Ho finito il pane", "5550106": "Passa a prendermi in stazione",
