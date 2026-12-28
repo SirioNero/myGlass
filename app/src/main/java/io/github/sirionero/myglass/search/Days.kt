@@ -71,7 +71,8 @@ fun When.day(today: LocalDate): LocalDate? = when (this) {
 }
 
 /**
- * The events as they were read for the search, from a year ago to a year ahead, with what each is found by: its title and its place.
+ * The events as they were read for the search, from a year ago to a year ahead, and what is over from further back, up to five years
+ * ([io.github.sirionero.myglass.events.BACK]), with what each is found by: its title and its place.
  * Of a calendar that could not be read nothing is known, which is not that nothing is planned: a day typed then says nothing. Where
  * there is no calendar to read, neither is planned in one: that is what is said ([reading]).
  */
@@ -98,21 +99,24 @@ data class InDiary(val event: Event, val byPlace: Boolean)
 
 /**
  * The events that are [wanted], at [now] on the clock of the phone ([zone]): by the words of their title or of their place, as
- * everything else is found ([find]), and never by what else is written in them. The words of [whenIn] ask for a time instead: all
- * those to come, or all those of a day ([isOn]), and today what goes on too: at one in the night the party of the evening before.
- * Of one that repeats only one time ([once]), and in the order of [nextFirst]: what goes on and what comes, by date, then what is
- * over, the last first. At most [most].
+ * everything else is found ([find]), and never by what else is written in them; those open first, by date, at most [most] of them,
+ * then all those over, the last first ([apart]): of one that repeats the next time and the last one. The words of [whenIn] ask for a
+ * time instead: all those to come, or all those of a day ([isOn]), and today what goes on too: at one in the night the party of the
+ * evening before. Of one that repeats there only one time ([once]), and in the order of [nextFirst]: what goes on and what comes, by
+ * date, then what is over, the last first. At most [most].
  */
 fun Diary.find(wanted: Wanted, now: Long, zone: ZoneId, most: Int): List<InDiary> {
     if (wanted.isEmpty) return emptyList()
     val today = LocalDate.ofInstant(Instant.ofEpochMilli(now), zone)
-    val found = when (val said = whenIn(wanted.typed)) {
-        null -> named.find(wanted)
+    val said = whenIn(wanted.typed)
+    val found = when (said) {
+        null -> named.find(wanted).apart(now, zone).let { it.open.take(most) + it.over }
         When.Coming -> events.filter { it.ahead(now, zone) }
         else -> said.day(today)?.let { day -> events.filter { it.isOn(day, zone) || day == today && it.going(now, zone) } }.orEmpty()
     }
-    return found.once(now, zone).nextFirst(now, zone).take(most).map { one ->
-        InDiary(one, byPlace = one.place != null && listOf(Named(one, one.title.orEmpty())).find(wanted).isEmpty() && whenIn(wanted.typed) == null)
+    val chosen = if (said == null) found else found.once(now, zone).nextFirst(now, zone).take(most)
+    return chosen.map { one ->
+        InDiary(one, byPlace = one.place != null && listOf(Named(one, one.title.orEmpty())).find(wanted).isEmpty() && said == null)
     }
 }
 

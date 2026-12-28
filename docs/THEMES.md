@@ -31,6 +31,7 @@ somebody: **Look > Swap themes** opens it from a file or the clipboard, no build
 | `plane` | What the pages lie on, such as Look, and what the glass of the Home is over a photo it isn't read on. Without it, the colour of the glass (see below) |
 | `palette` | Up to nine colours, for glass icons and for widgets (`p1`, `p2`, ...) |
 | `lamp` | The colour of a light that is on, among the things of a house that the search finds: its gold. Without it, the colour of `palette` or `accent` whose hue is nearest to gold. Either way it is made lighter or darker, of its hue, until it stands out by 1.8 to 1 from the ground of a bar (`ink` at 9%) on the glass of what is found, or on the veil of a Home over a photo; what is written over it is `ink` or the colour of that glass, the one that stands out more (`ui/Lamp.kt`) |
+| `past` | The colour of what is over, among the events that the search finds: the capsule "Past" over the title of the card, with its word in this colour on this colour at 16%. Without it, an orange of hue 28° (`#FF871F`). Either way it is made lighter or darker, of its hue, until that word is read by 4.5 to 1 on the card that Go opens (`ink` over the glass of what is found, or over the veil of a Home over a photo) (`ui/PastTint.kt`) |
 | `system` | Up to three colours for the rest of the phone: Android builds its palette from the first (see below) |
 | `icons` | `colour` (the app's own icon) or `glass` (its drawing on a pane) |
 | `iconInk` | What glass icons are drawn with: `ink`, `accent` or `palette` |
