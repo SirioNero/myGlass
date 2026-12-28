@@ -1,0 +1,29 @@
+focus
+     78 s  before this script: the emulator made and started
+     54 s  before its checks, the release installs
+     17 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     68 s  focus-open
+    149 s  focus-close
+    102 s  focus-stays
+     25 s  focus-keyboards
+     67 s  focus-list
+     38 s  focus-forgets
+     50 s  focus-still
+     84 s  focus-scrolls
+     13 s  the logs, at the end
+    667 s  all of focus: 533 s before the 1200 s after which no other check starts
+
+jot
+     74 s  before this script: the emulator made and started
+     52 s  before its checks, the release installs
+     14 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      3 s  before its checks, the friend is installed with a house that writes notes, which is on
+     56 s  jot-first
+     51 s  jot-choose
+    114 s  jot-write
+    123 s  jot-scrolled
+      3 s  jot-quiet
+      5 s  the logs, at the end
+    420 s  all of jot: 780 s before the 1200 s after which no other check starts
+
+   1160 s  the whole run, from the start of the build to the publishing of this
