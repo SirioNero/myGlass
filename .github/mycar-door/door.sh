@@ -19,12 +19,15 @@ note() { echo "      $*"; }
 title() { echo; echo "=== $*"; }
 
 seen=0
-# ask <package> <steps> [extras]: what the app said, on the output and in $said.
-ask() {
+# ask <package> <steps> [extras]: what the app said, on the output and in $said. In two halves for what has to
+# happen while it asks.
+asking() {
     local package=$1 steps=$2; shift 2
     adb shell "am start -n $package/glass.Ask --es steps '$steps' $*" > /dev/null
+}
+asked() {
     local n=0
-    while [ $n -lt 150 ]; do
+    while [ $n -lt ${1:-150} ]; do
         said=$(adb logcat -d -v raw -s Glass:I | grep -v '^-----' | tail -n +$((seen + 1)))
         if echo "$said" | grep -q '^DONE$'; then break; fi
         sleep 0.4; n=$((n + 1))
@@ -32,6 +35,7 @@ ask() {
     seen=$((seen + $(echo "$said" | wc -l)))
     echo "$said" | grep -v '^DONE$' | sed 's/^/    /'
 }
+ask() { asking "$@"; asked; }
 memory() { # <what>: how much myCar and its web engine hold
     local car web
     car=$(adb shell dumpsys meminfo $CAR 2>/dev/null | awk '/TOTAL PSS:/ {print $3; exit} /^ *TOTAL / {print $2; exit}')
@@ -145,11 +149,29 @@ memory "20 seconds later"
 ask $GLASS "ask/spotify/1"
 echo "$said" | grep -q -i 'Bohemian Rhapsody' && ok "and it comes back when asked" || fail "no answers after the page had gone"
 
-title "On a car's screen"
+title "A car comes while the door searches"
+# One search after the other, so that one is under way, or its page is kept, whenever the car's screen comes.
+asking $GLASS "many/spotify/40"
+sleep 1
 adb shell "am start -n $CAR/io.github.sirionero.mycar.CarPreviewActivity --ei w 800 --ei h 480 --ei dpi 160 --ez skipIntro true --es webMusic spotify" > /dev/null
-sleep 12
+asked 200
+first=$(echo "$said" | grep -n 'error driving' | head -1 | cut -d: -f1)
+[ -n "$first" ] && ok "the car came at search $first: driving ($(echo "$said" | grep -m1 'error driving' | grep -o -- '-> [0-9]* ms'))" || fail "a car came while the door searched, and no search said driving"
+[ -n "$first" ] && [ "$first" -gt 1 ] && note "before the car, $((first - 1)) searches answered" || note "no search had answered before the car came"
+[ -n "$first" ] && echo "$said" | grep -v '^DONE$' | tail -n +"$first" | grep -q -v 'error driving' && fail "after the car came a search still answered something else"
+for i in $(seq 30); do adb logcat -d > "$RUNNER_TEMP/car.txt"; grep -q 'music: opening Spotify' "$RUNNER_TEMP/car.txt" && break; sleep 1; done
+gone=$(grep -n "door: the search's page is gone (myCar is on a car's screen)" "$RUNNER_TEMP/car.txt" | head -1 | cut -d: -f1)
+opening=$(grep -n 'music: opening Spotify' "$RUNNER_TEMP/car.txt" | head -1 | cut -d: -f1)
+[ -n "$opening" ] && ok "the car's own page of Spotify was made" || fail "the car's page of Spotify was never made: this proves nothing"
+[ -n "$gone" ] && [ -n "$opening" ] && [ "$gone" -lt "$opening" ] && ok "the door's page was gone before the car's own was made (lines $gone and $opening of the log)" || fail "the door's page was not gone before the car's (gone at line ${gone:-none}, the car's at ${opening:-none})"
+after=$(tail -n +"${opening:-1}" "$RUNNER_TEMP/car.txt" | grep -c "door: a page for myGlass's searches")
+[ "$after" = 0 ] && ok "no page of the door was made beside the car's" || fail "the door made $after pages with the car's screen up"
+memory "with the car's page, the door's gone"
+
+title "On a car's screen"
+sleep 6
 ask $GLASS "ask/spotify/1"
-echo "$said" | grep -q 'error driving' && ok "with myCar on a car's screen the door doesn't search: driving" || note "the preview of the car's screen didn't make the door say driving (said above)"
+echo "$said" | grep -q 'error driving' && ok "with myCar on a car's screen the door doesn't search: driving" || fail "with myCar on a car's screen the door didn't say driving (said above)"
 adb shell am force-stop $CAR
 
 title "What myCar wrote"
@@ -157,8 +179,20 @@ adb logcat -d > "$RUNNER_TEMP/log.txt"
 grep -E ' door: ' "$RUNNER_TEMP/log.txt" | sed -E 's/^.* (door: )/      \1/' | head -60
 leaks=$(grep -v -E ' [VDIWE] Glass *:' "$RUNNER_TEMP/log.txt" | grep -i -E "$SECRET")
 [ -z "$leaks" ] && ok "the whole log of the emulator ($(wc -l < "$RUNNER_TEMP/log.txt") lines) has none of the words" || { fail "the words are in the log"; echo "$leaks" | cut -c1-300 | head -20; }
-files=$(adb shell "run-as $CAR sh -c 'grep -r -l -i -E \"$SECRET\" . 2>/dev/null'" | tr -d '\r')
-[ -z "$files" ] && ok "no file of myCar has the words" || { fail "the words are in myCar's files"; echo "$files" | head -30 | while read -r f; do echo "      $f  $(adb shell "run-as $CAR sh -c 'strings \"$f\" 2>/dev/null | grep -o -m1 \"https://[a-z0-9.-]*\"'" | tr -d '\r' | head -1)"; adb shell "run-as $CAR sh -c 'strings \"$f\" 2>/dev/null | grep -i -E -B2 \"$SECRET\" | cut -c1-220 | head -12'" | tr -d '\r' | sed 's/^/          /'; done; }
+# The files are looked through here: the grep of the emulator falls over bytes above 127 with Android 15, and what has
+# fallen has found nothing. Two files put there first, one in each coding, say that this looks.
+printf 'zebra crossing \351\n' | adb exec-in "run-as $CAR sh -c 'mkdir -p files; cat > files/door-canary-8'"
+printf 'zebra crossing' | iconv -f UTF-8 -t UTF-16LE | adb exec-in "run-as $CAR sh -c 'cat > files/door-canary-16'"
+adb exec-out "run-as $CAR sh -c 'tar -cf - . 2> /dev/null'" > "$RUNNER_TEMP/kept.tar"
+kept=$(python3 -I "$(dirname "$0")/kept.py" "$RUNNER_TEMP/kept.tar" --must 'zebra crossing' "$W1" "$W2" "$W3"); status=$?
+echo "$kept" | grep -v '^FOUND' | sed 's/^/      /'
+case $status in
+    0) ok "no file of myCar has the words, as UTF-8 or as UTF-16-LE (read on this machine)";;
+    1) fail "the words are in myCar's files"; echo "$kept" | grep '^FOUND' | cut -c1-400 | head -30 | sed 's/^/      /';;
+    *) fail "myCar's files were not looked through";;
+esac
+witness=$(adb shell "run-as $CAR sh -c 'grep -r -l -i -E \"$SECRET\" . 2>&1'" | tr -d '\r' | head -5)
+note "the emulator's own grep, a witness only: ${witness:-nothing}"
 adb shell "run-as $CAR sh -c 'du -sk cache app_webview 2>/dev/null'" | sed 's/^/      /'
 grep -E 'FATAL EXCEPTION|ANR in' "$RUNNER_TEMP/log.txt" | head -5 | grep . && fail "something crashed" || ok "nothing crashed"
 

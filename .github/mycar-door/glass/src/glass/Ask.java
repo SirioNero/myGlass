@@ -28,6 +28,7 @@ import java.util.List;
  *   allow / forget   the yes, and taking it back
  *   ask/id/n         the words number n (--es w<n>) asked of the service id; with "/covers" each cover is opened too
  *   over/id/a/b      the words a, and the words b 600 ms later from another thread
+ *   many/id/s        one search after the other, the words in turn, for s seconds or until two in a row say "driving"
  *   stop/id/n        the words n, stopped 700 ms later
  *   icon/id          the icon of a service
  *   table            a query, as of a table
@@ -145,6 +146,18 @@ public class Ask extends Activity {
                 a.join(20000);
                 say(step + " -> the first: " + first[0]);
                 say(step + " -> the second: " + second);
+                break;
+            }
+            case "many": {
+                long until = from + Long.parseLong(p[2]) * 1000;
+                int driving = 0;
+                for (int n = 0; SystemClock.uptimeMillis() < until && driving < 2; n++) {
+                    String answer = search(uri, p[1], WORDS[n % WORDS.length], false);
+                    // Only how it went: the titles are said by the other steps.
+                    say("many " + (n + 1) + " at " + (SystemClock.uptimeMillis() - from) + " ms -> " + answer.split("\n")[0]);
+                    driving = answer.contains("error driving") ? driving + 1 : 0;
+                    Thread.sleep(answer.contains("error null") ? 100 : 400);
+                }
                 break;
             }
             case "stop": {
