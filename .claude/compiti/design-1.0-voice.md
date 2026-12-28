@@ -122,7 +122,16 @@ niente, come la ricerca.
 
 ## 5. «Assistente digitale» di Android
 
-(in scrittura)
+Basta un'attività che risponde ad `ACTION_ASSIST`: Android la mette tra gli assistenti digitali (il ruolo
+`android.app.role.ASSISTANT`), e chi la sceglie (Impostazioni › App › App predefinite › App assistente digitale) la apre col
+gesto dell'assistente: il tasto dell'assistente, un angolo in basso trascinato verso il centro con la navigazione a gesti,
+Home tenuto premuto coi tre tasti, o il tasto di accensione tenuto premuto, se lo si sceglie. Provato (corsa 5): `bare`, con
+solo quell'attività, prende il ruolo, e il tasto dell'assistente la apre, con l'app che c'era sotto (`ASSIST_PACKAGE`) e il
+momento; Home tenuto premuto con la navigazione a gesti non fa niente. Il ruolo non dà nessun permesso.
+
+Per myGlass sarebbe: il gesto da qualunque app apre la ricerca, che ascolta subito. Un `VoiceInteractionService` darebbe in
+più il contenuto dello schermo e una finestra sopra l'app aperta: non serve, e una parola per svegliarlo resta delle app di
+sistema. Si fa dopo la voce nella ricerca, con un'attività in più (una riga di `apk_guard.txt`).
 
 ## 6. I permessi
 
