@@ -346,10 +346,10 @@ class AgendaLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
         /** Today written over what comes. */
         const val HEADER = 27f
 
-        /** A row, and from one to the next; that of a day. */
+        /** A row, and from one to the next; that of a day, whose name is nearer to its first event than to what is over it. */
         const val ROW = 37f
         const val PITCH = 48f
-        const val DAY = 26f
+        const val DAY = 23f
 
         /** The line of colour: so wide and so long, so far under the top of its row. */
         const val STROKE = 3f

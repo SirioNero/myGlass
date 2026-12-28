@@ -229,6 +229,18 @@ class AgendaTest {
         assertEquals(Form.Wide, AgendaLayout(235f, 183f).form)
     }
 
+    /** Two events, a day and one more: 27 + 48 + 48 + 23 + 37 is what 2×2 on a pane has, where with a day of 26 the last one wasn't there. */
+    @Test
+    fun `the name of a day is nearer to its event than to the one over it`() {
+        val narrow = AgendaLayout(141.7f, 183f)
+        assertEquals(Form.Narrow, narrow.form)
+        val all = listOf(planned("a"), planned("b"), dayRow("2026-12-24"), planned("c"))
+        assertEquals(listOf(27f, 75f, 123f, 146f), narrow.lines(all).map { it.top })
+        // From where the name of the day rests to where the title after it does, and from the hours over it.
+        assertEquals(22.5f, narrow.title(146f) - narrow.dayName(123f), 0.01f)
+        assertTrue(narrow.dayName(123f) - narrow.hours(75f) > narrow.title(146f) - narrow.dayName(123f))
+    }
+
     /** «Android non lo permette ancora» is said as what plays says it, and the wide one wrote it at the top of the column of the events. */
     @Test
     fun `where the calendar may not be read it is said under the sign as what plays says it, and in a line beside it`() {
@@ -340,22 +352,22 @@ class AgendaTest {
         assertEquals(listOf(0f, 48f, 96f, 144f), wide.lines(five).map { it.top })
         val withDay = listOf(planned("a"), planned("b"), dayRow("2026-12-24"), planned("c"), planned("d"))
         assertEquals(3 to 1, count(wide, withDay))
-        assertEquals(listOf(0f, 48f, 96f, 122f), wide.lines(withDay).map { it.top })
-        // 2×2: three, or two and a day.
+        assertEquals(listOf(0f, 48f, 96f, 119f), wide.lines(withDay).map { it.top })
+        // 2×2: three, also with a day among them.
         val narrow = AgendaLayout(142f, 183f)
         assertEquals(3 to 0, count(narrow, five))
         assertEquals(27f, narrow.lines(five).first().top)
-        assertEquals(2 to 1, count(narrow, listOf(planned("a"), dayRow("2026-12-24"), planned("b"), planned("c"))))
+        assertEquals(3 to 1, count(narrow, listOf(planned("a"), dayRow("2026-12-24"), planned("b"), planned("c"))))
         // A day with no room for its first event under it isn't there.
         val dayLast = listOf(planned("a"), planned("b"), planned("c"), dayRow("2026-12-24"), planned("d"))
         assertEquals(3 to 0, count(wide, dayLast))
         assertTrue(wide.lines(dayLast).last().listed is Listed.Planned)
-        // Taller: as many as (H + 11 − 26 × days) / 48.
+        // Taller: as many as (H + 11 − 23 × days) / 48.
         for (high in listOf(183f, 250f, 322f, 400f, 474f)) {
             val today = List(30) { planned("$it") }
             assertEquals("$high", 0 to ((high + 11) / 48).toInt(), count(AgendaLayout(329f, high), today).let { it.second to it.first })
             val tomorrow = listOf(planned("a"), dayRow("2026-12-24")) + today
-            assertEquals("$high", 1 to ((high + 11 - 26) / 48).toInt(), count(AgendaLayout(329f, high), tomorrow).let { it.second to it.first })
+            assertEquals("$high", 1 to ((high + 11 - 23) / 48).toInt(), count(AgendaLayout(329f, high), tomorrow).let { it.second to it.first })
         }
         // With larger letters rows and steps grow, and fewer have room.
         assertEquals(3 to 0, count(AgendaLayout(329f, 183f, letters = 1.3f), five))
@@ -364,7 +376,7 @@ class AgendaTest {
         // A line has one, the next, with its day over it where there is room, and beside its hours where there isn't.
         val line = AgendaLayout(329f, 69f)
         val tomorrow = listOf(dayRow("2026-12-24"), planned("a"), planned("b"))
-        assertEquals(listOf(3f, 29f), line.lines(tomorrow).map { it.top })
+        assertEquals(listOf(4.5f, 27.5f), line.lines(tomorrow).map { it.top })
         assertFalse(line.dayBeside)
         val larger = AgendaLayout(329f, 69f, letters = 1.3f)
         assertTrue(larger.dayBeside)
