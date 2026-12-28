@@ -1,0 +1,109 @@
+package io.github.sirionero.myglass
+
+import io.github.sirionero.myglass.search.CREATE_NOTE
+import io.github.sirionero.myglass.search.Choices
+import io.github.sirionero.myglass.search.Grants
+import io.github.sirionero.myglass.search.Group
+import io.github.sirionero.myglass.search.HOUSE_LIST
+import io.github.sirionero.myglass.search.HomeList
+import io.github.sirionero.myglass.search.NotesApp
+import io.github.sirionero.myglass.search.NotesTo
+import io.github.sirionero.myglass.search.Place
+import io.github.sirionero.myglass.search.Signed
+import io.github.sirionero.myglass.search.Taker
+import io.github.sirionero.myglass.search.keptNotes
+import io.github.sirionero.myglass.search.namesOf
+import io.github.sirionero.myglass.search.notesApps
+import io.github.sirionero.myglass.search.placeOf
+import kotlinx.serialization.json.Json
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+/** Where a note goes: which apps are apps of notes, what a copy brings and what it does not, and the names of the lists. */
+class NoteDoorTest {
+    private val send = "android.intent.action.SEND"
+    private val me = "io.github.sirionero.myglass"
+
+    @Test
+    fun `an app of notes is one that makes notes, or one that F-Droid has among them and takes a text, and never myGlass`() {
+        val created = listOf(Taker("org.keep", "Make", CREATE_NOTE), Taker("org.both", "Make", CREATE_NOTE), Taker(me, "Note", CREATE_NOTE))
+        val sent = listOf(
+            Taker("org.messages", "Share", send), Taker("org.fossify.notes", "Share", send), Taker("org.fossify.notes", "Other", send),
+            Taker("org.both", "Share", send), Taker(me, "Share", send),
+        )
+        val notes = setOf("org.fossify.notes", me)
+        assertEquals(
+            listOf(Taker("org.fossify.notes", "Share", send), Taker("org.both", "Share", send), Taker("org.keep", "Make", CREATE_NOTE)),
+            notesApps(created, sent, notes::contains, me),
+        )
+        // An app that only takes a text, as one of messages, is not one; nor is any where F-Droid's list is not there.
+        assertEquals(emptyList<Taker>(), notesApps(emptyList(), sent, { false }, me))
+    }
+
+    private val house = Signed("it.plancia.ha", "c1")
+    private val notesApp = NotesApp(Signed("org.fossify.notes", "c2"), "Notes", "Share", send)
+    private val list = NotesTo(house, "todo.shopping", "Shopping", "Shopping", 200)
+    private val onHouse = Choices(groups = mapOf(Group.House.name to true), notes = HOUSE_LIST)
+
+    @Test
+    fun `notes go where they were chosen with a finger here, and only while that is there as it was`() {
+        assertEquals(Place.Listed(HomeList("todo.shopping", "Shopping"), "Shopping", 200), placeOf(onHouse, Grants(house, notes = list), null))
+        // The house off, or allowed for another app, has no list.
+        assertNull(placeOf(onHouse.with(Group.House, false), Grants(house, notes = list), null))
+        assertNull(placeOf(onHouse, Grants(Signed("it.plancia.ha", "other"), notes = list), null))
+        assertNull(placeOf(onHouse, Grants(null, notes = list), null))
+        // As a copy brings it: chosen, and nothing allowed.
+        assertNull(placeOf(onHouse, Grants(house), null))
+        assertNull(placeOf(Choices(notes = "org.fossify.notes"), Grants(), listOf(notesApp)))
+        val app = Choices(notes = "org.fossify.notes")
+        val toApp = Grants(notes = NotesTo(notesApp.signed))
+        assertEquals(Place.App(notesApp), placeOf(app, toApp, listOf(notesApp)))
+        assertNull("the apps are not known yet", placeOf(app, toApp, null))
+        assertNull("signed by somebody else", placeOf(app, toApp, listOf(notesApp.copy(signed = Signed("org.fossify.notes", "c3")))))
+        assertNull(placeOf(app.copy(notes = ""), toApp, listOf(notesApp)))
+        assertNull(placeOf(app.copy(notes = null), toApp, listOf(notesApp)))
+        // A line is never longer than myGlass sends, nor shorter than a letter, whatever was kept.
+        assertEquals(1000, (placeOf(onHouse, Grants(house, notes = list.copy(longest = 5000)), null) as Place.Listed).longest)
+        assertEquals(1, (placeOf(onHouse, Grants(house, notes = list.copy(longest = 0)), null) as Place.Listed).longest)
+    }
+
+    @Test
+    fun `what is left of a choice is what still holds, and a copy brings the choice alone`() {
+        val apps = listOf(notesApp.signed)
+        val toApp = NotesTo(notesApp.signed)
+        assertEquals(HOUSE_LIST to list, keptNotes(HOUSE_LIST, list, house = true, apps))
+        // The house was turned off, or its app is gone: nothing is left of either.
+        assertEquals("" to null, keptNotes(HOUSE_LIST, list, house = false, apps))
+        // Another choice came, by a copy: what was allowed goes, and the choice of the copy stays, to be made again here.
+        assertEquals("org.fossify.notes" to null, keptNotes("org.fossify.notes", list, house = true, apps))
+        assertEquals(HOUSE_LIST to null, keptNotes(HOUSE_LIST, toApp, house = true, apps))
+        assertEquals(HOUSE_LIST to null, keptNotes(HOUSE_LIST, null, house = false, apps))
+        assertEquals(null to null, keptNotes(null, null, house = false, null))
+        assertEquals("org.fossify.notes" to toApp, keptNotes("org.fossify.notes", toApp, house = false, apps))
+        assertEquals("org.fossify.notes" to toApp, keptNotes("org.fossify.notes", toApp, house = false, null))
+        // The app is gone, or came back signed by somebody else.
+        assertEquals("" to null, keptNotes("org.fossify.notes", toApp, house = true, emptyList()))
+        assertEquals("" to null, keptNotes("org.fossify.notes", toApp, house = true, listOf(Signed("org.fossify.notes", "c3"))))
+        assertEquals("" to null, keptNotes("", toApp, house = true, apps))
+    }
+
+    @Test
+    fun `a copy has where notes go, and nothing of the list nor of who was allowed`() {
+        val copy = Json.encodeToString(Choices.serializer(), onHouse)
+        assertEquals("""{"groups":{"House":true},"notes":"house"}""", copy)
+        assertEquals(onHouse, Json.decodeFromString(Choices.serializer(), copy))
+        // Before notes there was nothing of them: that is nobody has chosen.
+        assertNull(Json.decodeFromString(Choices.serializer(), """{"groups":{"House":true}}""").notes)
+        val granted = Grants(house, notes = list)
+        assertEquals(granted, Json.decodeFromString(Grants.serializer(), Json.encodeToString(Grants.serializer(), granted)))
+        assertEquals(Grants(house), Json.decodeFromString(Grants.serializer(), """{"house":{"app":"it.plancia.ha","by":"c1"}}"""))
+    }
+
+    @Test
+    fun `two lists called the same are told apart by a number, in their order`() {
+        val lists = listOf(HomeList("a", "Spesa"), HomeList("b", "Casa"), HomeList("c", "spesa"), HomeList("d", " Spesa \n"), HomeList("e", "Spesa (2)"))
+        assertEquals(listOf("Spesa", "Casa", "spesa (2)", "Spesa (3)", "Spesa (2) (2)"), namesOf(lists))
+        assertEquals(listOf("x".repeat(40)), namesOf(listOf(HomeList("a", "x".repeat(100)))))
+    }
+}

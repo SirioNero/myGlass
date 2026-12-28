@@ -21,6 +21,12 @@ data class Choices(
      * turned on with a finger, one by one. A copy carries this, and not what was allowed on the phone it was made on ([Grants]).
      */
     val players: Set<String> = emptySet(),
+    /**
+     * Where notes go, as a touch on their row sends them: null as long as nobody has chosen, empty for nowhere, [HOUSE_LIST] for a
+     * list of the house, and otherwise the package of an app of notes. Which list it is, and that it was chosen with a finger on this
+     * phone, a copy does not carry ([Grants.notes]): the name of a list is a name of the house.
+     */
+    val notes: String? = null,
 ) {
     /**
      * Whether somebody wants it. One that is not written is off, but for those that are on [FROM_THE_START], and for two that

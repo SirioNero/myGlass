@@ -83,6 +83,9 @@ class Search private constructor(private val context: Context) {
     private val grants = Remembered(File(context.noBackupFilesDir, "granted.json"), Grants.serializer(), Grants(), scope)
     internal val keeper = Keeper(context, choices, grants, house, screen)
 
+    /** Where a note goes with a touch on its row, chosen with a finger on this phone: a list of the house, or an app of notes. */
+    internal val notes = NoteDoor(context, choices, grants, house, screen)
+
     /** The music apps where somebody looks for what is typed, each turned on with a finger and asked only with a touch. */
     internal val players = MusicApps(context, choices, grants, scope)
 
@@ -218,6 +221,7 @@ class Search private constructor(private val context: Context) {
                     part { quick.read(list, choices.now.value) }
                     part { webs = context.webSearches() }
                     launch { runCatching { players.look() }.onFailure { Log.w("myGlass", "The search does without the music apps: ${it.javaClass.simpleName}") } }
+                    launch { runCatching { notes.look() }.onFailure { Log.w("myGlass", "The search does without the apps of notes: ${it.javaClass.simpleName}") } }
                     if (now != named) {
                         part {
                             settings = context.settingsAmong(list)
