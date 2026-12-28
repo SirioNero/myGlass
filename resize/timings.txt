@@ -1,0 +1,14 @@
+resize
+     89 s  before this script: the emulator made and started
+     55 s  before its checks, the release installs
+     18 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     62 s  edit-minus
+     47 s  resize-left
+     71 s  resize-arc
+     70 s  resize-leave
+     55 s  resize-cancel
+     29 s  resize-keys
+     28 s  resize-locked
+    117 s  resize-moves
+      7 s  the logs, at the end
+    560 s  all of resize: 640 s before the 1200 s after which no other check starts

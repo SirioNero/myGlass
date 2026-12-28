@@ -1,0 +1,121 @@
+start
+     99 s  before this script: the emulator made and started
+     25 s  install
+     57 s  first-run
+     35 s  welcome-panes
+     73 s  first-run-home
+     86 s  first-run-ask
+    139 s  search-themes
+     31 s  added-widget
+     28 s  added-icon
+    162 s  chosen-later
+     14 s  the logs, at the end
+    651 s  all of start: 549 s before the 1200 s after which no other check starts
+
+home
+     92 s  before this script: the emulator made and started
+     57 s  before its checks, the release installs
+     17 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     27 s  own-entry
+     27 s  own-entry-home
+     16 s  theme-light
+     14 s  theme-dark
+     15 s  theme-monokai
+     22 s  widget-ready
+     21 s  widget-made
+     19 s  restart
+     23 s  update
+     28 s  widget-edge
+     41 s  theme-import
+     40 s  theme-delete
+     36 s  licenses
+     48 s  measures
+     47 s  menu-moves
+     79 s  widget-bare
+     46 s  widget-glass
+     46 s  widget-ground
+      8 s  the logs, at the end
+    676 s  all of home: 524 s before the 1200 s after which no other check starts
+
+look
+     96 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     44 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     27 s  before its checks, a widget of another app is put on the Home
+     37 s  look-shape
+     87 s  look-wallpaper
+     71 s  look-search
+     30 s  look-grid
+    184 s  look-copy
+     83 s  look-moved
+     11 s  the logs, at the end
+    602 s  all of look: 598 s before the 1200 s after which no other check starts
+
+playing
+     73 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     15 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      0 s  before its checks, the friend is installed, to play something
+     50 s  playing-asked
+     28 s  playing-allowed
+     45 s  playing-keys
+     42 s  playing-alone
+     20 s  playing-last
+     46 s  playing-spoiled
+     26 s  playing-still
+     46 s  playing-measures
+      6 s  playing-keeps
+      4 s  playing-quiet
+      6 s  the logs, at the end
+    358 s  all of playing: 842 s before the 1200 s after which no other check starts
+
+agenda
+     93 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     43 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     11 s  before its checks, the calendar has a breakfast going on, a lunch tomorrow and a birthday after it
+      0 s  before its checks, the friend is installed, to be the calendar of the phone while that of the emulators is turned off
+     50 s  agenda-asked
+     42 s  agenda-no
+     17 s  agenda-yes
+     25 s  agenda-taps
+     48 s  agenda-measures
+      4 s  agenda-quiet
+      8 s  the logs, at the end
+    273 s  all of agenda: 927 s before the 1200 s after which no other check starts
+
+resize
+     89 s  before this script: the emulator made and started
+     55 s  before its checks, the release installs
+     18 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     62 s  edit-minus
+     47 s  resize-left
+     71 s  resize-arc
+     70 s  resize-leave
+     55 s  resize-cancel
+     29 s  resize-keys
+     28 s  resize-locked
+    117 s  resize-moves
+      7 s  the logs, at the end
+    560 s  all of resize: 640 s before the 1200 s after which no other check starts
+
+published
+     85 s  before this script: the emulator made and started
+    100 s  before its checks, the version that is published is installed, used, and made the Home and the wallpaper of the phone
+     38 s  published-home
+      7 s  published-settings
+     31 s  published-wallpaper
+     20 s  published-new
+      5 s  the logs, at the end
+    200 s  all of published: 1000 s before the 1200 s after which no other check starts
+
+published-photo
+     93 s  before this script: the emulator made and started
+    102 s  before its checks, the version that is published is installed, made the Home of the phone, and used with a dark photo behind its light theme
+     46 s  photo-home
+      8 s  photo-settings
+    128 s  photo-used
+      5 s  the logs, at the end
+    289 s  all of published-photo: 911 s before the 1200 s after which no other check starts
+
+   1251 s  the whole run, from the start of the build to the publishing of this

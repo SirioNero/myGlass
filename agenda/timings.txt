@@ -1,0 +1,14 @@
+agenda
+     93 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     43 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     11 s  before its checks, the calendar has a breakfast going on, a lunch tomorrow and a birthday after it
+      0 s  before its checks, the friend is installed, to be the calendar of the phone while that of the emulators is turned off
+     50 s  agenda-asked
+     42 s  agenda-no
+     17 s  agenda-yes
+     25 s  agenda-taps
+     48 s  agenda-measures
+      4 s  agenda-quiet
+      8 s  the logs, at the end
+    273 s  all of agenda: 927 s before the 1200 s after which no other check starts

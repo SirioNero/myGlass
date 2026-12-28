@@ -1,0 +1,13 @@
+look
+     96 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     44 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     27 s  before its checks, a widget of another app is put on the Home
+     37 s  look-shape
+     87 s  look-wallpaper
+     71 s  look-search
+     30 s  look-grid
+    184 s  look-copy
+     83 s  look-moved
+     11 s  the logs, at the end
+    602 s  all of look: 598 s before the 1200 s after which no other check starts
