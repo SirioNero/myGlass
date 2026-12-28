@@ -1,0 +1,16 @@
+kind docker, server others6; Android 15 (API 35)
+the screens of myGlass read as the 0.9.0 has them, a row for each music app (signed-src/.github/preview-release.py)
+myGlass: versionCode=900, versionName=0.9.0, signed with e477a4794b984927…
+freezer: use_freezer=true |   freeze_statsd_sample_rate=0.1 |   freeze_debounce_timeout=10000 |   freeze_exempt_inst_pkg=false
+Xonos versionName=0.1.60 installed from xonos-branch.apk, signed with 6d60d314ec9e77ca…
+Xonos: connected to the server from its screen in 8 s
+the card «Ho trovato Xonos» did not come on the still Home in 40 s (Xonos signed with 6d60d314ec9e77ca…): Xonos is turned on in the page. On the screen: Batteria, Calendario, Calendario, Cerca, Contatti, Contatti, File, File, Fotocamera, Galleria, Galleria, Impostazioni, Impostazioni, Messaggi, Oggi, Orologio, Orologio, Orologio grande, Search, Search, TMoble, TMoble, Telefono, WebView Browser Tester
+Xonos turned on in the page Ricerca: chosen ['it.xonos.ma'], allowed ['it.xonos.ma']
+--- server-starting
+the server is stopped: process 2791, cgroup.freeze 1, isFrozen true, procState 15, oom_score_adj 900
+server-starting, touch 1 for “vento”: songs, seen 12.1 s after the touch; seen at: asking 2.6 s, songs 12.1 s, more 12.1 s, rest 18.1 s, all 18.1 s (a look at the screen took 2.6 s, 7 looks); the first songs did not move; the rest under them; ▶ at the end of the row: none; Xonos before: process 2791, cgroup.freeze 1, isFrozen true, procState 15, oom_score_adj 900; under the row: ['Le canzoni arrivano qui', 'Vento di zinco', 'Coro Marea · Corallo', 'Vento lontano', 'Servizio lontano · Lontano', "Vento d'altrove", 'Servizio lontano · Lontano']; Xonos wrote, from the touch: ['+0.7 s myGlass collegata: non conta come auto', '+6.8 s myGlass: 1 brani in 6079 ms (la libreria, gli altri servizi cercano ancora; con AGAIN, segnati MORE)', '+10.3 s myGlass: Music Assistant ha caricato i servizi, aspettato 3506 ms prima di cercare in tutti', '+16.4 s myGlass: 3 brani in 9541 ms (tutti i servizi; con ALL)']
+server-starting: touch on “Vento di zinco”: plays 2.3 s after the touch; first state ('NONE', 0.16056448899996667); in front io.github.sirionero.myglass
+--- back
+the server answers again
+back, touch 1 for “sabbia”: songs, seen 4.4 s after the touch; seen at: asking 2.3 s, songs 4.4 s, more 4.4 s, rest 8.5 s, all 8.5 s (a look at the screen took 2.1 s, 4 looks); the first songs did not move; the rest under them; ▶ at the end of the row: none; Xonos before: process 2791, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 200; under the row: ['Le canzoni arrivano qui', "Sabbia d'ottone", 'Banda del Faro · Isole di vetro', 'Sabbia lontano', 'Servizio lontano · Lontano', "Sabbia d'altrove", 'Servizio lontano · Lontano']; Xonos wrote, from the touch: ['+0.1 s myGlass collegata: non conta come auto', '+2.1 s myGlass: 1 brani in 2000 ms (la libreria, gli altri servizi cercano ancora; con AGAIN, segnati MORE)', '+6.1 s myGlass: 3 brani in 4033 ms (tutti i servizi; con ALL)']
+back: touch on “Sabbia d'ottone”: plays 1.0 s after the touch; first state ('BUFFERING', 0.2095640129999765); in front io.github.sirionero.myglass

@@ -1,0 +1,13 @@
+Music Assistant 2.10.8
+services: airplay, ambient_sounds, builtin, chromecast, coverartarchive, dlna, fanarttv, filesystem_local, itunes_artwork, lastfm_recommendations, loudness_analysis, lrclib, musicbrainz, party, playlist_metadata, radio_playlist, recommendations, sendspin, sendspin_source, smart_fades, sync_group, theaudiodb, universal_player, wikipedia
+music/search everywhere    for a word of its own:      9 ms, {'tracks': 1}
+music/search library alone for a word of its own:      4 ms, {'tracks': 1}
+music/search everywhere    for a word of its own:      3 ms, {'tracks': 1}
+music/search library alone for a word of its own:      3 ms, {'tracks': 1}
+with a service that answers a search after 6 s, with two songs of its own:
+music/search everywhere    for a word of its own:   6041 ms, {'tracks': 2, 'albums': 1}
+music/search everywhere    for a word of its own:      1 ms, {'tracks': 2, 'albums': 1}
+music/search library alone for a word of its own:      3 ms, {'albums': 1}
+music/search everywhere    for a word of its own:   6006 ms, {'tracks': 2, 'albums': 1}
+music/search everywhere    for a word of its own:      1 ms, {'tracks': 2, 'albums': 1}
+music/search library alone for a word of its own:      3 ms, {'albums': 1}
