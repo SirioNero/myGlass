@@ -12299,13 +12299,13 @@ def player_now():
 
 def player_late(typed, row):
     """A music app that never answers has said no no: an app may be slow once, as when its process begins cold. While it is asked
-    its row says so; then, that it did not answer in time, for these words; the row stays where it is, and a second touch asks it
-    again. The page says nothing of it."""
+    its row says so, also while it is asked once more by itself, about 35 seconds in all; then, that it did not answer in time,
+    for these words; the row stays where it is, and a second touch asks it again. The page says nothing of it."""
     before = friend_heard()
     there = find(row)
     ask_friend(typed, ASKING_SAID, within=10)
     picture("player-bad-player-silent-asking")
-    if not wait(LATE_SAID, within=40) or find(REFUSES_SAID) or find(OPENS_RESULTS) or not find(row):
+    if not wait(LATE_SAID, within=60) or find(REFUSES_SAID) or find(OPENS_RESULTS) or not find(row):
         raise Wrong(f"player-silent: the app did not answer in time, and its row does not say so, or it is said not to let itself be searched. On the screen: {words()}")
     picture("player-bad-player-silent")
     asked = len(heard_since(before)["asked"])
@@ -12316,7 +12316,7 @@ def player_late(typed, row):
             break
     else:
         raise Wrong(f"player-silent: a second touch on its row did not ask the app again: {heard_since(before)}")
-    if not wait(LATE_SAID, within=40) or find(REFUSES_SAID) or not find(row):
+    if not wait(LATE_SAID, within=60) or find(REFUSES_SAID) or not find(row):
         raise Wrong(f"player-silent: asked again, the app is not said to have not answered in time, or its row is not there. On the screen: {words()}")
     if not there or max(abs(a - b) for a, b in zip(there, find(row))) > 2:
         raise Wrong(f"player-silent: asked again, its row is at {find(row)} and was at {there}")
@@ -12575,7 +12575,7 @@ def players_said():
         ask_friend(typed, then, within=10)
         picture(f"players-said-{like}")
         if like == "player-silent":
-            if not wait(LATE_SAID, within=40):
+            if not wait(LATE_SAID, within=60):
                 missing.append(f"{like}: its row does not say that it did not answer in time")
             picture(f"players-said-{like}-late")
         elif like == "player-many":

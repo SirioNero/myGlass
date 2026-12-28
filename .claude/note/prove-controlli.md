@@ -430,8 +430,8 @@
     canzoni).
   - `players-bad`, con l'amica già accesa: `player-bad` (una canzone di una classe che myGlass non ha, o nessuno dentro:
     la riga dice «Si apre sui risultati» e la apre sulla sua ricerca con le parole, e la pagina «Si apre sui suoi risultati»;
-    spenta e riaccesa, «Risponde qui» e la si chiede di nuovo; nessuna risposta non è un no: «Chiedo a Friend…» e poi «Friend
-    non ha risposto in tempo» nella riga, «Risponde qui» nella pagina, e un secondo tocco la richiede, con la riga allo stesso
+    spenta e riaccesa, «Risponde qui» e la si chiede di nuovo; nessuna risposta non è un no: «Chiedo a Friend…», anche mentre
+    myGlass la richiede da sé, circa 35 secondi in tutto, e poi «Friend non ha risposto in tempo» nella riga, «Risponde qui» nella pagina, e un secondo tocco la richiede, con la riga allo stesso
     posto (`player_late`, foto `player-bad-player-silent-asking`); l'amica che muore mentre si legge la copertina, o con
     copertine di 12.000 punti: le canzoni ci sono, senza; myGlass è sempre lo stesso processo), `player-stays` (l'amica che
     non fa entrare nessuno, con la sua ricerca spenta da `pm disable`, e quindi senza il tasto tondo: dice di no, e la sua
