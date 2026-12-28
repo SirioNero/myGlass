@@ -6,14 +6,18 @@ import io.github.sirionero.myglass.events.Event
 import io.github.sirionero.myglass.events.Every
 import io.github.sirionero.myglass.events.Reading
 import io.github.sirionero.myglass.events.Said
+import io.github.sirionero.myglass.events.ahead
+import io.github.sirionero.myglass.events.monotonic
 import io.github.sirionero.myglass.events.said
 import io.github.sirionero.myglass.search.Choices
 import io.github.sirionero.myglass.search.Diary
+import io.github.sirionero.myglass.search.EventsPiece
 import io.github.sirionero.myglass.search.Found
 import io.github.sirionero.myglass.search.Group
 import io.github.sirionero.myglass.search.InDiary
 import io.github.sirionero.myglass.search.Maps
 import io.github.sirionero.myglass.search.MOST_EVENTS
+import io.github.sirionero.myglass.search.PAST_FEW
 import io.github.sirionero.myglass.search.Planner
 import io.github.sirionero.myglass.search.SHOW
 import io.github.sirionero.myglass.search.Wanted
@@ -23,6 +27,7 @@ import io.github.sirionero.myglass.search.YEAR
 import io.github.sirionero.myglass.search.byGo
 import io.github.sirionero.myglass.search.day
 import io.github.sirionero.myglass.search.dayAsked
+import io.github.sirionero.myglass.search.eventsPieces
 import io.github.sirionero.myglass.search.few
 import io.github.sirionero.myglass.search.find
 import io.github.sirionero.myglass.search.finding
@@ -50,6 +55,8 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 /** The events in the search: the words that ask for a time, what is found and in what order, who turns them on, and when the calendar is read. */
@@ -446,6 +453,73 @@ class SearchEventsTest {
             withTimeout(5_000) { while (changed.get() < 2) delay(10) }
             assertEquals(listOf(dentist), planner.now().events)
             assertEquals(2, counted.get())
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    private fun rows(found: List<InDiary>) =
+        found.mapIndexed { at, one -> Found.Event(one.event, one.event.said(now, rome), one.event.ahead(now, rome), null, one.byPlace, card = at == 0) }
+
+    /**
+     * Words that find some open events in the year and none over (or none open and only the one over that is the card), and that have
+     * some over from one to five years back: what is further back is waited for in the time of the letter, so the row of those over is
+     * in the first answer, and does not come under the card a moment after it, pushing all that is under it down. Later than that, the
+     * year goes alone, as before, and whoever had it is told once.
+     */
+    @Test(timeout = 20_000)
+    fun `the row of those over comes with the first answer where further back is read in the time of the letter`() = runBlocking {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        try {
+            val next = event("Dentista", "2027-01-12T15:00", "2027-01-12T15:30")
+            val last = event("Dentista", "2026-11-15T18:00", "2026-11-15T18:30")
+            val long = event("Dentista", "2023-11-10T17:30", "2023-11-10T18:00")
+            // Further back comes 100 ms after Android has served the year, as on Android 15, which serves one at a time.
+            val told = AtomicInteger()
+            val planner = Planner(scope, { _, _, said -> said(); listOf(next) }, { MutableSharedFlow() }, clock = { now }, before = { _, _ -> Thread.sleep(100); listOf(long) }) { told.incrementAndGet() }
+            planner.refresh()
+            val (diary, found) = planner.find(Wanted("dentista"), now, rome, MOST_EVENTS, until = monotonic() + 500)
+            assertEquals(listOf(next, long), found.found.map { it.event })
+            assertEquals(listOf(next, long), diary.events)
+            val first = rows(found.found)
+            assertEquals(listOf(EventsPiece.Row(first[0]), EventsPiece.Past(1, open = false, others = false)), eventsPieces(first, 3, all = false, open = false, past = PAST_FEW))
+            // Whoever had it has all of it: nobody is told to look again.
+            delay(200)
+            assertEquals(0, told.get())
+            // None open, and only the one over that is the card: the row of the others comes in time as well.
+            val card = Planner(scope, { _, _, said -> said(); listOf(last) }, { MutableSharedFlow() }, clock = { now }, before = { _, _ -> Thread.sleep(100); listOf(long) }) {}
+            card.refresh()
+            val over = rows(card.find(Wanted("dentista"), now, rome, MOST_EVENTS, until = monotonic() + 500).second.found)
+            assertEquals(listOf(last, long), over.map { it.event })
+            assertEquals(listOf(EventsPiece.Row(over[0]), EventsPiece.Past(1, open = false, others = true)), eventsPieces(over, 3, all = false, open = false, past = PAST_FEW))
+            // Where the year has that row already nothing is waited for, however long the letter may wait.
+            val held = CountDownLatch(1)
+            val both = Planner(scope, { _, _, said -> said(); listOf(last, next) }, { MutableSharedFlow() }, clock = { now }, before = { _, _ -> held.await(10, TimeUnit.SECONDS); listOf(long) }) {}
+            both.refresh()
+            assertEquals(listOf(next, last), withTimeout(1_000) { both.find(Wanted("dentista"), now, rome, MOST_EVENTS, until = monotonic() + 5_000) }.second.found.map { it.event })
+            held.countDown()
+            // Further back that comes after the time of the letter: the year goes alone, at that time and not later, and whoever had it
+            // is told once, when it comes; then it has all of it.
+            val late = CountDownLatch(1)
+            val after = AtomicInteger()
+            val slow = Planner(scope, { _, _, said -> said(); listOf(next) }, { MutableSharedFlow() }, clock = { now }, before = { _, _ -> late.await(10, TimeUnit.SECONDS); listOf(long) }) { after.incrementAndGet() }
+            slow.refresh()
+            val asked = monotonic()
+            val alone = slow.find(Wanted("dentista"), now, rome, MOST_EVENTS, until = asked + 150).second
+            val took = monotonic() - asked
+            assertEquals(listOf(next), alone.found.map { it.event })
+            assertTrue("$took ms", took in 140L..1_000L)
+            late.countDown()
+            withTimeout(5_000) { while (after.get() == 0) delay(10) }
+            delay(100)
+            assertEquals(1, after.get())
+            assertEquals(listOf(next, long), slow.find(Wanted("dentista"), now, rome, MOST_EVENTS, until = monotonic() + 150).second.found.map { it.event })
+            // Without a time, as before: the year at once.
+            val none = CountDownLatch(1)
+            val untimed = Planner(scope, { _, _, said -> said(); listOf(next) }, { MutableSharedFlow() }, clock = { now }, before = { _, _ -> none.await(10, TimeUnit.SECONDS); listOf(long) }) {}
+            untimed.refresh()
+            assertEquals(listOf(next), withTimeout(1_000) { untimed.find(Wanted("dentista"), now, rome, MOST_EVENTS) }.second.found.map { it.event })
+            none.countDown()
         } finally {
             scope.cancel()
         }

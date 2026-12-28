@@ -17,6 +17,7 @@ import io.github.sirionero.myglass.apps.owner
 import io.github.sirionero.myglass.events.PhoneCalendar
 import io.github.sirionero.myglass.events.ahead
 import io.github.sirionero.myglass.events.lastDay
+import io.github.sirionero.myglass.events.monotonic
 import io.github.sirionero.myglass.events.said
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.notices.Notices
@@ -48,6 +49,13 @@ import java.util.Locale
 
 /** What was read for a search stays in the memory this long after it, for the next one. */
 internal const val RESTS = 60_000L
+
+/**
+ * What the events leave of the time that a letter waits for the slow sources ([patience]), to be made into rows and shown with the
+ * rest: until then, those found open with none over wait for what is over further back (Planner.find). Later they would go under all
+ * the rest.
+ */
+private const val EVENTS_SPARE = 50L
 
 /**
  * Looks for what is typed among everything the phone can open. What is typed stays on this phone, and never goes to the log. A search
@@ -397,9 +405,14 @@ class Search private constructor(private val context: Context) {
         return if (written.shown) Found.Plan(written, to) else null
     }
 
-    /** What has to go through a long list to find [typed]. Empty when nothing has: then the rest can be shown at once. */
-    fun slow(typed: String, on: Set<Group>): List<suspend () -> Section<Found>> {
+    /**
+     * What has to go through a long list to find [typed]. Empty when nothing has: then the rest can be shown at once. They are waited
+     * for so long ([patience]), from now.
+     */
+    fun slow(typed: String, on: Set<Group>, patience: Long = 0): List<suspend () -> Section<Found>> {
         val wanted = Wanted(typed)
+        // Until when the events may wait for what is over further back, and still be made into rows and shown with the rest.
+        val eventsUntil = monotonic() + patience - EVENTS_SPARE
         val here = known.packages
         val call = numberIn(typed)?.let { Found.Call(it) }
         val longer = wanted.whole.length >= 2
@@ -414,7 +427,7 @@ class Search private constructor(private val context: Context) {
             } else if (call != null || home != null) {
                 add { Section(Group.People, listOfNotNull(call) + home?.let { whoLives(it, wanted, on) }.orEmpty()) }
             }
-            if (Group.Events in on && longer) add { withContext(Dispatchers.Default) { planned(wanted) } }
+            if (Group.Events in on && longer) add { withContext(Dispatchers.Default) { planned(wanted, eventsUntil) } }
             if (Group.House in on && longer && house.there) add(ofHouse(wanted, on))
             if (Group.Music in on && longer) {
                 add {
@@ -449,14 +462,15 @@ class Search private constructor(private val context: Context) {
     /**
      * The events that are [wanted], each as it is said now, and of one that is over how long ago: the first is a card. Under a day that
      * was typed and has none, what says so; but not where the calendar could not be read, which says nothing of that day; and where
-     * there is no calendar to read, that ([Diary.nothing]).
+     * there is no calendar to read, that ([Diary.nothing]). What is over further back is waited for [until] then where the row of
+     * those over is not there yet (Planner.find).
      */
-    private suspend fun planned(wanted: Wanted): Section<Found> {
+    private suspend fun planned(wanted: Wanted, until: Long): Section<Found> {
         val now = System.currentTimeMillis()
         val zone = ZoneId.systemDefault()
         val today = LocalDate.ofInstant(Instant.ofEpochMilli(now), zone)
         val day = dayAsked(wanted.typed, today)
-        val (diary, finding) = events.find(wanted, now, zone, MOST_EVENTS)
+        val (diary, finding) = events.find(wanted, now, zone, MOST_EVENTS, until)
         val found = finding.found
         if (found.isEmpty()) return Section(Group.Events, listOfNotNull(diary.nothing(wanted.typed, day)))
         return Section(

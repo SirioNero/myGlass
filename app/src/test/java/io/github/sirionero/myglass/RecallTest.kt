@@ -34,6 +34,7 @@ import io.github.sirionero.myglass.search.alive
 import io.github.sirionero.myglass.search.byGo
 import io.github.sirionero.myglass.search.fresh
 import io.github.sirionero.myglass.search.leftOf
+import io.github.sirionero.myglass.search.plain
 import io.github.sirionero.myglass.search.reached
 import io.github.sirionero.myglass.search.recentOn
 import io.github.sirionero.myglass.search.sameWords
@@ -276,11 +277,11 @@ class RecallTest {
     fun `what a row reaches is told by its kind and its key, and never by its title`() {
         val download = Folder("external_primary", "Download/")
         val person = Person(3, "lookup", "Bianca Monti", null, null, listOf("333 1234567"), null)
-        assertEquals(Reached(Reached.PERSON, "3 lookup"), Found.Human(person).reached)
+        assertEquals(Reached(Reached.PERSON, "3"), Found.Human(person).reached)
         val event = Event(1, 1, 0, 1, false, "Dentista", "Via Roma 1", 0x3366CC, null)
         assertEquals(Reached(Reached.EVENT, colour = 0x3366CC), Found.Event(event, Said.Now(1), true, null, false, true).reached)
         assertEquals(Reached(Reached.HOUSE, "light"), Found.OfHouse(Thing("light.a", "Luce studio", ThingKind.Light)).reached)
-        assertEquals(Reached(Reached.PERSON, "3 lookup"), Found.Somebody(Thing("person.b", "Bianca", ThingKind.Person), person).reached)
+        assertEquals(Reached(Reached.PERSON, "3"), Found.Somebody(Thing("person.b", "Bianca", ThingKind.Person), person).reached)
         assertEquals(Reached(Reached.HOUSE, "person"), Found.Somebody(Thing("person.b", "Bianca", ThingKind.Person), null).reached)
         val song = Song(Tag("Saturday in the Park"), null, null)
         assertEquals(Reached(Reached.SONG), Found.Tune(Filed(1, "park.mp3", download, "audio/mpeg", 0), song).reached)
@@ -291,6 +292,31 @@ class RecallTest {
         assertEquals(Reached(Reached.WEB, "org.mozilla.firefox"), Found.Web("monte bianco", WebSearch("org.mozilla.firefox", "Firefox", asks = true)).reached)
         assertEquals(Reached(Reached.PACKAGE, "org.fdroid.fdroid"), Found.InStore("monte bianco", Store("org.fdroid.fdroid", "F-Droid", Asks.Yes, pages = true)).reached)
         assertEquals(Reached(Reached.DOWNLOAD, "org.example.app"), Found.Download(Listed("org.example.app", "Esempio", "", emptyList())).reached)
+    }
+
+    @Test
+    fun `of somebody only the number of the contact is kept, and what an older file kept beside it goes as the file is read`() {
+        // A contact of no account: Android makes its lookup key of the letters of the whole name, which could be read back from it.
+        val person = Person(3, "0r3-2F45513F2D3F4D4B2D3D", "Maria Bianchi", null, null, listOf("333 1234567"), null)
+        val json = Json { ignoreUnknownKeys = true }
+        for (found in listOf(Found.Human(person), Found.Somebody(Thing("person.m", "Maria", ThingKind.Person), person))) {
+            assertEquals(Reached(Reached.PERSON, "3"), found.reached)
+            val written = json.encodeToString(ListSerializer(Searched.serializer()), listOfNotNull(searchedOf("mari", found.reached, true, Moment(1))))
+            assertFalse(written, person.key in written || "2F45" in written)
+        }
+        // A file that kept it: read, only the number stays, and the rest is as it was.
+        val older = """[{"words":"mari","at":{"wall":1},"reached":{"kind":"person","key":"3 0r3-2F45513F2D3F4D4B2D3D"}},""" +
+            """{"words":"luce studio","at":{"wall":2},"reached":{"kind":"house","key":"light"}},{"words":"Rossi","at":{"wall":3},"reached":{"kind":"person","key":"8"}}]"""
+        val read = json.decodeFromString(ListSerializer(Searched.serializer()), older).plain()
+        val now = listOf(Searched("mari", Moment(1), Reached(Reached.PERSON, "3")), Searched("luce studio", Moment(2), Reached(Reached.HOUSE, "light")), Searched("Rossi", Moment(3), Reached(Reached.PERSON, "8")))
+        assertEquals(now, read)
+        assertFalse("2F45" in json.encodeToString(ListSerializer(Searched.serializer()), read))
+        // Where there is nothing to take away it is the same: the file is not written again for it.
+        assertEquals(now, now.plain())
+        // And the file is read that way, as soon as myGlass starts: the first change that Recents asks of it.
+        val recents = java.io.File("src/main/java/io/github/sirionero/myglass/search/Recents.kt").readText()
+        val first = recents.substringAfter("private val kept = Remembered(").substringBefore("/** All that the file has")
+        assertTrue(first, "init {" in first && "kept.change { it.plain() }" in first)
     }
 
     @Test
