@@ -12,6 +12,7 @@ name: Try music
 # - myGlass `nine`: the 0.9.0 as it is now, NINE_REF with NINE_WITH merged in, built here as the Preview builds it (the APK of
 #   the release, made smaller by R8) and signed with a key made here. When the signed one is a 0.9.0 or newer, it is tried in its
 #   place, with the Xonos of the branch: the same, signed.
+# - myGlass `signed-nine`: the signed one where it is a 0.9.0 or newer; nothing while it is older, which was tried already.
 # - Xonos `published`: the APK of its Release XONOS_RELEASE (`latest`: the last one, as the user has it), with its own signature,
 #   which myGlass trusts as one of the family.
 #   `branch`: built from XONOS_REF, which knows myGlass by the certificate of its key, signed with a key made here. `nine`: the
@@ -48,8 +49,8 @@ env:
   # myglass:xonos:server:api, with spaces between, in the order in which they start: Android 17 first, which the user has. At
   # most eight jobs at once for all of them, the builds included.
   TRY: >-
-    nine:nine:fast:37.0 nine:nine:others6:37.0 signed:branch:fast:37.0 signed:branch:others6:37.0
-    signed:published:fast:37.0 signed:published:others6:37.0 nine:nine:fast:35 nine:nine:others6:35
+    nine:nine:fast:37.0 nine:nine:others6:37.0 signed-nine:published:fast:37.0 signed-nine:published:others6:37.0
+    nine:nine:fast:35 nine:nine:others6:35
 
 jobs:
   plan:
@@ -106,6 +107,11 @@ jobs:
           jobs = []
           for one in os.environ["TRY"].split():
               myglass, xonos, server, api = one.split(":")
+              if myglass == "signed-nine":
+                  if not signed_nine:
+                      print(f"the signed one is {os.environ['VERSION']}, older than the 0.9.0: {one} waits for a 0.9.0")
+                      continue
+                  myglass = "signed"
               if signed_nine and "nine" in (myglass, xonos):
                   myglass, xonos = "signed", "branch" if xonos == "nine" else xonos
                   print(f"the signed one is {os.environ['VERSION']}: {one} is tried as {myglass}:{xonos}:{server}:{api}")
