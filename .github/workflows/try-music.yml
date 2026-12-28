@@ -46,8 +46,7 @@ env:
   IDLE_MINUTES: "0"
   # myglass:xonos:server:api, with spaces between. At most eight jobs at once for all of them, the builds included.
   TRY: >-
-    signed:published:fast:37.0 signed:published:others6:37.0 signed:branch:fast:37.0 signed:branch:others6:37.0
-    nine:nine:fast:37.0 nine:nine:others6:37.0
+    nine:nine:fast:37.0 nine:nine:others6:37.0 nine:nine:fast:35 nine:nine:others6:35
 
 jobs:
   plan:
