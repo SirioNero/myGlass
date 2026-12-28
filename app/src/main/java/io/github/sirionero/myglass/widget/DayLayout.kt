@@ -48,8 +48,9 @@ class DayGrounds(val words: Rect?, val body: Float, val label: Rect?)
 /**
  * Where everything is in a part of a widget that shows today, or its month, so [wide] and [high]: the one place that says so, for
  * who draws it and for who looks at the wallpaper behind it. All in dp, from its top left corner. It lays itself out as the events
- * do, on their lines: the name of the day over its number, as large as there is room for, and the month and the year at the bottom
- * where the number keeps most of its size with them; in a line the number beside both. A month has its days where they have room;
+ * do, on their lines: the name of the day over its number, as large as there is room for, and the month and the year under it
+ * where the number keeps most of its size with them, at the bottom of a pane, right under the number where there is none; in a
+ * line the number beside both. A month has its days where they have room;
  * where they don't it is today, with the name of the month over it and the year under it. What has no room is not there, and
  * nothing is smaller than it is read: what a name has room for is what the longest of its kind has room for ([DayNames]), so it
  * is the same on every day, and changes only with the size.
@@ -58,8 +59,11 @@ class DayGrounds(val words: Rect?, val body: Float, val label: Rect?)
  * @param month whether it shows the month, or today
  * @param weeks how many weeks the month takes, from 4 to 6: its days are as large as they have room for in so many, but whether
  * they are there at all is as for the months that take the most, and the form doesn't change from one month to the next
+ * @param paned whether its box is seen, as a pane, or the window of a page around it, is: what is under the number rests on the
+ * bottom of it then, on the line of the last of what plays beside it. Right on the wallpaper nothing says where that is, and the
+ * month hung halfway between the number and the icons under the widget, as if it were their label
  */
-class DayLayout(val wide: Float, val high: Float, val letters: Float = 1f, private val names: DayNames, val month: Boolean = false, val weeks: Int = WEEKS) {
+class DayLayout(val wide: Float, val high: Float, val letters: Float = 1f, private val names: DayNames, val month: Boolean = false, val weeks: Int = WEEKS, val paned: Boolean = true) {
     /** Today in a line, its name over the number, the number alone; the days of the month, or those of this week in a line. */
     enum class Form { Strip, Named, Alone, Grid, Week }
 
@@ -166,8 +170,9 @@ class DayLayout(val wide: Float, val high: Float, val letters: Float = 1f, priva
                 return Laid(Form.Strip, name, Rests(large, beside, top + CAP_HIGH * large), Rests(size, -NUMBER_IN * size, base), foot, Rests(SMALL * l, beside, base))
             }
         }
-        // Its name over it, as the events have today; and the rest at the bottom, on the line of the last of what plays, where the
-        // number keeps two thirds of the size that it has without.
+        // Its name over it, as the events have today; and the rest under it where the number keeps two thirds of the size that it has
+        // without: on a pane at the bottom, on the line of the last of what plays, and right on the wallpaper as far under the number
+        // as the name is over it, from the top of its capitals, or nearer the bottom where that is higher.
         val named = nameIn(wide, shrinks = true)
         val top = (TODAY_BASE + NUMBER_GAP) * l
         val whole = min(MOST * l, wide / DIGITS_WIDE)
@@ -180,7 +185,9 @@ class DayLayout(val wide: Float, val high: Float, val letters: Float = 1f, priva
             return Laid(Form.Alone, number = Rests(alone, -NUMBER_IN * alone, alone * DIGITS_HIGH))
         }
         val (name, large) = named
-        return Laid(Form.Named, name, Rests(large, 0f, TODAY_BASE * l), Rests(size, -NUMBER_IN * size, top + size * DIGITS_HIGH), foot, foot?.let { Rests(SMALL * l, 0f, bottom) })
+        val base = top + size * DIGITS_HIGH
+        val under = if (paned) bottom else min(bottom, base + (CAP_HIGH * SMALL + NUMBER_GAP) * l)
+        return Laid(Form.Named, name, Rests(large, 0f, TODAY_BASE * l), Rests(size, -NUMBER_IN * size, base), foot, foot?.let { Rests(SMALL * l, 0f, under) })
     }
 
     /**

@@ -22,14 +22,17 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * A [part] that shows today, or its month, laid out in a widget whose parts have so much [room], in dp, as it [stand]s there: where
- * the events would be, and as large ([agenda]), for the two are laid out alike, on the same lines. The one place that says so, for
- * who draws it and for who looks at the wallpaper behind it.
+ * the events would be, and as large ([agenda]), for the two are laid out alike, on the same lines. What is under the number rests
+ * on the bottom where the box of the widget is seen, on a pane or in the window of a page, and right under the number where it
+ * isn't ([DayLayout.paned]). The one place that says so, for who draws it and for who looks at the wallpaper behind it.
  *
  * @param names how wide its names are ([dayNames])
  * @param weeks how many weeks the month of today takes, where it shows that
  */
 fun Base.day(part: Part, room: Size, stand: Stand, phone: Float, names: DayNames, framed: Boolean = false, weeks: Int = DayLayout.WEEKS): DayLaid =
-    agenda(part, room, stand, phone, framed).let { DayLaid(it.at, DayLayout(it.layout.wide, it.layout.high, it.layout.letters, names, part.measure == Measure.Month, weeks)) }
+    agenda(part, room, stand, phone, framed).let {
+        DayLaid(it.at, DayLayout(it.layout.wide, it.layout.high, it.layout.letters, names, part.measure == Measure.Month, weeks, paned = stand.paned(this) || framed))
+    }
 
 /** The parts that show the date, by where they are among all of them. */
 fun WidgetSpec.days(): List<Int> = parts.indices.filter { parts[it].kind == PartKind.Date }
