@@ -194,7 +194,7 @@
   giorno, con «10-12» nel titolo.
 - Solo italiano e inglese: di un'altra lingua capisce le date in cifre, non le parole («demain» resta nel titolo).
 - Le app calendario non leggono un impegno di tutto il giorno come Android lo scrive. Quello che fa ognuna con la scheda
-  (`apps-calendars`, 28 dicembre 2026, Android 15):
+  (`apps-calendars`, 28 dicembre 2026, Android 15 e 17, uguali):
   - Etar (provato): legge inizio e fine sull'orologio, e la fine come l'ultimo giorno. Con le mezzanotti in UTC (7 e 11 gennaio,
     la fine esclusa, come Android le scrive) la sua pagina dice dal 7 all'11: un giorno di più. Con quello che dà `given` dice dal
     7 al 10, e con l'orologio di New York dal 6 al 9 se lì si è scritto «ferie 6-9 gennaio». Ore, tutto il giorno di un giorno e
