@@ -29,6 +29,7 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -166,20 +167,22 @@ private fun DrawScope.drawSquare(picture: ImageBitmap, box: Rect, seen: Float, f
 private fun DrawScope.drawWords(words: Words, layout: PlayingLayout, inks: Inks, seen: Float, measurer: TextMeasurer, locale: Locale, draw: Boolean = true): Boolean {
     val across = layout.across(words.which) ?: return true
     val room = Constraints(maxWidth = (across.endInclusive - across.start).dp.roundToPx())
-    fun lay(text: String, large: Float, weight: Int, step: Float, lines: Int): TextLayoutResult = measurer.measure(
-        text,
-        TextStyle(
-            fontFamily = TextFont,
-            fontWeight = FontWeight(weight),
-            fontSize = (large * layout.letters).dp.toSp(),
-            lineHeight = (step * layout.letters).dp.toSp(),
-            // All of it begins on one line, in whatever way it is read.
-            textAlign = TextAlign.Left,
-        ),
-        TextOverflow.Ellipsis,
-        maxLines = lines,
-        constraints = room,
-    )
+    fun lay(text: String, large: Float, weight: Int, step: Float, lines: Int): TextLayoutResult = evenly { even ->
+        measurer.measure(
+            text,
+            TextStyle(
+                fontFamily = TextFont,
+                fontWeight = FontWeight(weight),
+                fontSize = (large * layout.letters).dp.toSp(),
+                lineHeight = (step * layout.letters).dp.toSp(),
+                // All of it begins on one line, in whatever way it is read.
+                textAlign = TextAlign.Left,
+            ).let { if (even) it.copy(lineBreak = LineBreak.Heading) else it },
+            TextOverflow.Ellipsis,
+            maxLines = lines,
+            constraints = room,
+        )
+    }
 
     fun title(lines: Int) = lay(words.title, PlayingLayout.TITLE, 600, PlayingLayout.STEP, lines)
     fun under(lines: Int) = words.under?.let { lay(it, PlayingLayout.SMALL, 500, PlayingLayout.LINE, lines) }
@@ -192,6 +195,18 @@ private fun DrawScope.drawWords(words: Words, layout: PlayingLayout, inks: Inks,
     if (at.titles > 0) put(title(at.titles), at.title, inks.ink)
     if (at.unders > 0) under(at.unders)?.let { put(it, at.under, inks.ink) }
     return at.noted
+}
+
+/**
+ * A text as [lay] lays it out, with lines as alike as they can be where it is all there on more than one: «Una luce accesa fino a /
+ * tardi» left a word alone on the second. Where that takes more lines, or cuts it, it is as it was. The measurer keeps both: a text
+ * that has the same room is laid out once, and not again at every frame.
+ */
+internal inline fun evenly(lay: (even: Boolean) -> TextLayoutResult): TextLayoutResult {
+    val plain = lay(false)
+    if (plain.lineCount < 2 || plain.didOverflowHeight || plain.isLineEllipsized(plain.lineCount - 1)) return plain
+    val even = lay(true)
+    return if (even.lineCount == plain.lineCount && !even.didOverflowHeight && !even.isLineEllipsized(even.lineCount - 1)) even else plain
 }
 
 private fun DrawScope.drawKeys(keys: Lit, layout: PlayingLayout, ink: Color, seen: Float, pushed: (Key) -> Float) = drawIntoCanvas { canvas ->

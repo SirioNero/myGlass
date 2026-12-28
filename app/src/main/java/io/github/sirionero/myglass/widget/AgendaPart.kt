@@ -18,6 +18,7 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
@@ -31,6 +32,7 @@ import io.github.sirionero.myglass.events.first
 import io.github.sirionero.myglass.events.firstDay
 import io.github.sirionero.myglass.events.line
 import io.github.sirionero.myglass.home.nameScale
+import io.github.sirionero.myglass.playing.evenly
 import io.github.sirionero.myglass.search.Mark
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.ui.DisplayFont
@@ -136,25 +138,30 @@ private val SIGN_LINE = 2.dp
 
 /** Writes on a canvas, in dp from the top left corner of the part, as large as it is written there ([letters]). */
 private class Pen(private val scope: DrawScope, private val measurer: TextMeasurer, private val letters: Float) {
-    /** Laid out in as many [lines] as it needs and has, no wider than [wide]; what is left over ends with dots, or is [overflow]. */
+    /**
+     * Laid out in as many [lines] as it needs and has, no wider than [wide]; what is left over ends with dots, or is [overflow]. On
+     * more than one, they are as alike as they can be where it is all there ([evenly]).
+     */
     private fun laid(text: String, large: Float, weight: Int, wide: Float, lines: Int, step: Float, overflow: TextOverflow): TextLayoutResult = with(scope) {
-        measurer.measure(
-            text,
-            TextStyle(
-                fontFamily = TextFont,
-                fontWeight = FontWeight(weight),
-                fontSize = (large * letters).dp.toSp(),
-                lineHeight = (step * letters).dp.toSp(),
-                // All of it begins on one line, in whatever way it is read; and it is read in its own way, which Compose would
-                // take from the screen: the dots after a title read from the right would go after its first word.
-                textAlign = TextAlign.Left,
-                textDirection = TextDirection.Content,
-            ),
-            overflow,
-            softWrap = lines > 1,
-            maxLines = lines,
-            constraints = Constraints(maxWidth = wide.coerceAtLeast(1f).dp.roundToPx()),
-        )
+        evenly { even ->
+            measurer.measure(
+                text,
+                TextStyle(
+                    fontFamily = TextFont,
+                    fontWeight = FontWeight(weight),
+                    fontSize = (large * letters).dp.toSp(),
+                    lineHeight = (step * letters).dp.toSp(),
+                    // All of it begins on one line, in whatever way it is read; and it is read in its own way, which Compose would
+                    // take from the screen: the dots after a title read from the right would go after its first word.
+                    textAlign = TextAlign.Left,
+                    textDirection = TextDirection.Content,
+                ).let { if (even) it.copy(lineBreak = LineBreak.Heading) else it },
+                overflow,
+                softWrap = lines > 1,
+                maxLines = lines,
+                constraints = Constraints(maxWidth = wide.coerceAtLeast(1f).dp.roundToPx()),
+            )
+        }
     }
 
     /** Whether all of it has room on a line no wider than [wide]. */
