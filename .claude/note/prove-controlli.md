@@ -357,7 +357,7 @@
     secondo, che arriva subito, alla luce non fa niente, uno che arriva dopo sì. Visto cadere su un ramo di prova, senza
     `Calm`), `house-hand` (qualcuno in casa usa l'interruttore mentre un dito è sul tasto: la parola cambia sotto il dito, e
     quello che si fa è quello che c'era scritto quando è sceso), `house-quiet` (nel log di myGlass e nei suoi file non c'è
-    nessuno di quei nomi e di quelle stanze, né quello che è stato scritto).
+    nessuno di quei nomi e di quelle stanze, né quello che è stato scritto, se non tra le ultime ricerche: `kept_nowhere`).
   - `house-trust`, che comincia con la casa già accesa: `house-copy` (una copia dice che Casa era accesa, e nient'altro di
     lei; rimessa, Casa è spenta, la pagina lo dice, e l'amica non riceve chiamate finché una mano non la riaccende),
     `house-fails` (l'amica che non risponde mai, che muore mentre accende, che lancia errori: la riga dice «Friend non
@@ -465,7 +465,7 @@
     `player-now-row` e `player-now-opened`), `player-copy` (una copia dice quali app di musica erano accese, e niente della
     concessione né delle canzoni; rimessa, l'amica è spenta, la pagina dice che era accesa, e lei non riceve niente finché un
     dito non la riaccende), `players-quiet` (nel log di myGlass e nei suoi file niente di quello che è stato scritto, né delle
-    canzoni).
+    canzoni, se non le parole tra le ultime ricerche: `kept_nowhere`).
   - `players-bad`, con l'amica già accesa: `player-bad` (una canzone di una classe che myGlass non ha, o nessuno dentro:
     la riga dice «Si apre sui risultati» e la apre sulla sua ricerca con le parole, e la pagina «Si apre sui suoi risultati»;
     spenta e riaccesa, «Risponde qui» e la si chiede di nuovo; nessuna risposta non è un no: «Chiedo a Friend…», anche mentre
@@ -585,7 +585,7 @@
     cambiato dalla shell cambia sullo schermo senza scrivere niente),
     `events-off` (spenti dalla pagina col permesso ancora dato: niente si trova, e dal riavvio nessuna lettura, nemmeno
     quando il calendario cambia), `events-quiet` (nessuna parola degli impegni o di quello che è stato cercato nel log o nei
-    file di myGlass).
+    file di myGlass, se non quello che è stato scritto, tra le ultime ricerche: `kept_nowhere`).
   - `events-more`, cogli impegni già accesi e permessi (`an_agenda`, che poi aspetta la Home: un decimo di secondo dopo il
     riavvio `pidof` non trovava myGlass, e `health` lo prendeva per un processo finito): `events-many` (20 impegni settimanali, più di 2.000 volte in due
     anni: si trovano, e accanto all'esito ci sono quante volte e in quanti ms le ha lette, come lo dice il log; le app si
