@@ -156,7 +156,8 @@
 - Nei risultati della release `checks.txt`, `crash.txt` (vuoto se myGlass non è mai caduta) e `timings.txt` sono di
   tutti i gruppi, con le foto accanto. In `crash.txt` c'è qualcosa anche quando un gruppo non è arrivato in fondo, o myGlass
   si è bloccata. Nella cartella di ogni gruppo ci sono i file che ogni emulatore ha per sé:
-  `log.txt`, scelto per chi scrive (`WHOLE` e `NAMING` in `preview-release.py`; nel debug lo stesso, in `preview.sh`),
+  `log.txt`, scelto per chi scrive (`WHOLE` e `NAMING` in `preview-release.py`; nel debug, in `preview.sh`, le ultime 300
+  righe scelte così, ma senza gli eventi di Android, `am_` e `wm_`, né chi dice di quello in cui la ricerca può guardare),
   perché va su un ramo pubblico e serve a capire cosa si è rotto. Tutto quello che scrivono myGlass e il runtime del
   suo processo (etichetta `rionero.myglass`, le ultime 15 lettere del nome: lì c'è un `OutOfMemoryError`; non la riga che
   Android 15 vi scrive, sempre uguale, per ogni APK di un'altra app che myGlass ha lasciato, `DONE_WITH`, tolta da un terzo
@@ -169,12 +170,14 @@
   sfondo che è e ai suoi widget, e a quello in cui la ricerca può guardare (notifiche, musica, app, domande di Android,
   ruolo della Home); e di Plancia. Nessun altro: `uiautomator` scrive ogni nodo che salta, con le sue parole
   (`AccessibilityNodeInfoDumper`, una riga su otto il 27 dicembre 2026), `adbd` i comandi dello script (con Android 17
-  ne restano due, che hanno nel comando la fine del log), e tastiera, compilatore, scorciatoie, scatti e Indietro di ogni
-  finestra erano più di metà del resto: il log è meno della metà di prima (`messages`, con Android 17, aveva 1967 righe; i
-  due gruppi che ne sono nati 470 e 442). Lo scelgono sul telefono due `grep`: prima quello di chi nomina myGlass, che ha
-  meno da provare su ogni riga, poi quello di chi scrive: nell'ordine contrario «the logs, at the end» prendeva da 13 a
-  29 s, e così da 4 a 8 (27 dicembre 2026). Chi aggiunge un'etichetta la mette lì, se dice cosa è andato storto e niente
-  di quello che si scrive o si vede;
+  ne restano quasi sempre due, che hanno nel comando la fine del log; 19 in `start`, che chiede spesso
+  `logcat -d -s myGlass:I`), e tastiera, compilatore, scorciatoie, scatti e Indietro di ogni finestra erano più di metà
+  del resto: il log è da un quarto a sette decimi di prima (in byte, nelle corse intere con la 17 della 0.7.0 e della 0.8.0:
+  `collections` 0,25, `pins` 0,63, `start`, che ha due controlli in più, 0,71; `messages`, con Android 17, aveva 1967
+  righe, i due gruppi che ne sono nati 470 e 442). Lo scelgono sul telefono due `grep`: prima quello di chi nomina
+  myGlass, che ha meno da provare su ogni riga, poi quello di chi scrive: nell'ordine contrario «the logs, at the end»
+  prendeva da 13 a 29 s, e così da 4 a 13 nella corsa intera con la 17 (27 dicembre 2026). Chi aggiunge un'etichetta la
+  mette lì, se dice cosa è andato storto e niente di quello che si scrive o si vede;
   `crash-others.txt`, quello che è caduto e non è myGlass
   (un'app o uno strumento dell'emulatore: può essere il motivo di un `not seen`); `appwidget.txt`, quello che
   Android dice dei widget (`dumpsys appwidget`): quali offre ogni app, quali tiene per myGlass. `log-first-run.txt`
@@ -213,7 +216,8 @@
   (`messages_on`); ognuno ha in fondo il suo controllo del log. `house-seen` ha le foto della casa sotto Chiaro, Scuro e Carta,
   `house-seen-more` quelle sopra una foto scura, anche coi caratteri al 200%. Lanciati da soli su `feature/last-checks`, con
   Android 15 e con la 17: `messages` 508 e 450 s, `messages-more` 429 e 439, `house-seen` 455 e 319, `house-seen-more` 340 e
-  363. `space-pin`, un gruppo suo, 483 s con Android 15 e 508 con la 17; una volta con la 17 1230, su una macchina lenta già
+  363. `space-pin`, un gruppo suo, 567 s con Android 15, che riaccende il telefono anche per `space-pin-letters` (su
+  `feature/polish-apps`), e 508 con la 17; una volta con la 17 1230, su una macchina lenta già
   al primo avvio di myGlass (42 s invece di 15): `space-pin` ci ha messo 950 s invece di 224, e `space-pin-search` non è
   partito prima dei 20 minuti. Così quelli con le app vere, che partono solo col loro nome e
   arrivavano a 1148 s (`apps-widgets`) e 1068 (`apps-sizes`): ora `apps-widgets` e `apps-sizes` hanno i widget delle prime due
