@@ -9778,17 +9778,45 @@ def own_calendar():
     time.sleep(5)
     provider("after the old one was taken to the calendar of the phone")
     step("tomorrow", lambda: asks("domani", "own-76-tomorrow"))
-    # And a new one after that: which calendar has its page by itself?
-    step("new", lambda: (note(f"card: {plan_tapped(hour, OWN_CALENDAR)}"), page("own-77-new")))
-    if box_with("Calendario locale", exact=True):
-        step("its calendar", lambda: press("Calendario locale", exact=True, name="own-78-calendars"))
-        step("that of the phone", lambda: press(f"{theirs} (", name="own-79-calendar-chosen"))
-    step("save", lambda: save("own-80-saved"))
-    time.sleep(5)
-    provider("after a new one")
-    step("tomorrow again", lambda: asks("domani", "own-81-tomorrow"))
-    step("and one more", lambda: (note(f"card: {plan_tapped(plan_written()['day'][0], OWN_CALENDAR)}"), page("own-82-new")))
     step("agenda", lambda: agenda("own-83-agenda"))
+
+    # The app that made the calendar is taken off, and the phone goes off and on again: is the calendar still there, and what is in it?
+    def without_etar():
+        adb("shell", "pm", "enable", ETAR)
+        note("Etar taken off: " + adb("uninstall", ETAR).strip())
+        time.sleep(5)
+        provider("without the app that made it")
+
+    def again():
+        global seen
+
+        def started():
+            with suppress(subprocess.TimeoutExpired):
+                return adb("shell", "getprop", "sys.boot_completed").strip() == "1"
+
+        adb("reboot")
+        time.sleep(25)
+        note(f"the phone goes off and on again: {'started' if until(started, 240) else 'it did not start'}")
+        time.sleep(10)
+        adb("root")
+        time.sleep(5)
+        adb("wait-for-device")
+        settle(90)
+        adb("shell", "logcat -G 16M; input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard")
+        seen = None
+        time.sleep(20)
+        provider("after the phone went off and on again")
+
+    step("without Etar", without_etar)
+    step("tomorrow without Etar", lambda: asks("domani", "own-84-tomorrow"))
+    step("off and on again", again)
+    step("tomorrow after that", lambda: asks("domani", "own-85-tomorrow"))
+    # And is one more still kept there by itself?
+    step("one after that", lambda: (note(f"card: {plan_tapped(plan_written()['day'][0], OWN_CALENDAR)}"), page("own-86-new")))
+    step("save it", lambda: save("own-87-saved"))
+    time.sleep(5)
+    provider("after one more, without Etar, on a phone that went off and on")
+    step("tomorrow at the end", lambda: asks("domani", "own-88-tomorrow"))
     return f"{len(said)} lines: see own.txt"
 
 
