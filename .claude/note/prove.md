@@ -30,8 +30,10 @@
   telefono spento e senza rete; `apps-baikal-look`: Fossify e il widget di ogni misura; sulla 0.9.0 anche `apps-baikal-new`
   (un impegno nuovo scritto a parole) e `apps-baikal-notes` (una nota a jtx Board). DAVx5 comincia a sincronizzare appena un
   calendario è spuntato, e di suo porta solo gli impegni finiti da meno di 90 giorni. Chiesto con `requestsync` (anche `-m -F`)
-  non ha portato niente in due minuti e mezzo: porta quello che è cambiato sul server dopo un cambio sul telefono, come fa
-  Android quando ci si scrive (`davx5_sync_now`).
+  non comincia mai: porta quello che è cambiato sul server dopo un cambio sul telefono, come fa Android quando ci si scrive, e
+  Android lo fa partire una cinquantina di secondi dopo (`davx5_sync_now` aspetta 150 s); il suo tasto «Sincronizza adesso» lo
+  porta davanti, e la ricerca di myGlass si chiude. Quello che cambia sullo schermo da solo si aspetta con `on_screen`, che
+  guarda di nuovo ogni volta: `until` rilegge lo schermo di prima.
 - Le foto del debug sono in dieci gruppi, che `only` prende allo stesso modo (`look`, `phone` e `web` ci sono anche nella
   release: senza `variant` sono le foto). Ognuno comincia da myGlass appena installata:
   - `themes`: il benvenuto della prima volta, con myGlass già Home (`first-run.png`); poi con un'altra Home, nei suoi tre

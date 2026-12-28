@@ -18014,41 +18014,30 @@ def provider_has(part):
     return provider_count(where=f"deleted = 0 AND title LIKE '%{part}%'") > 0
 
 
-SYNC_WAYS = []
-
-
-def davx5_sync_now(done, within=60):
-    """DAVx5 brings what changed on the server, with myGlass in front, and [done] is waited for. First as Android asks it by hand
-    (requestsync); where that brings nothing, as Android asks it after a change on the phone, which is what took the events written in
-    Fossify to the server: a birthday written again as it is, and DAVx5, which takes it to the server, brings back what changed
-    there; last with DAVx5's button «Sincronizza adesso», which puts it in front. (how, seconds), or (how, None) if nothing came."""
-    account = davx5_account()
+def davx5_sync_now(done, within=150):
+    """DAVx5 brings what changed on the server, with myGlass in front, and [done] is waited for. As Android asks it after a change on
+    the phone, which is what took the events written in Fossify to the server: a birthday written again as it is, and DAVx5, which
+    Android lets take it to the server some fifty seconds later, brings back what changed there. Asked by hand (requestsync, even
+    with -m -F) it never began. Last, where nothing came, with DAVx5's button «Sincronizza adesso», which puts it in front and so
+    shuts the search. (how, seconds), or (how, None) if nothing came."""
     begun = time.monotonic()
-    # The second time it begins from the way that brought something the first time.
-    asked = not SYNC_WAYS or SYNC_WAYS[0] == "requestsync"
-    if asked:
-        adb("shell", f"requestsync -m -F -n {shlex.quote(account or '')} -t {DAVX5_TYPE} -a com.android.calendar")
-        if until(done, within):
-            SYNC_WAYS[:] = ["requestsync"]
-            return "requestsync", round(time.monotonic() - begun)
-    history = re.sub(r"\s+", " ", adb("shell", "dumpsys content | grep -A 6 'Recent Sync History'"))[:400]
+    history = lambda: re.sub(r"\s+", " ", adb("shell", "dumpsys content | grep -A 4 'Recent Sync History'"))[:300]
     row = re.search(r"_id=(\d+), title=([^\n]+)", adb("shell", f"content query --uri {EVENTS} --projection _id:title --where "
                                                        f"{shlex.quote('deleted=0 AND original_id IS NULL AND title LIKE ' + repr('Compleanno di %'))}"))
     if row:
         adb("shell", f"content update --uri {EVENTS}/{row[1]} --bind title:s:{shlex.quote(row[2].strip())}")
         if until(done, within):
-            SYNC_WAYS[:] = ["birthday"]
-            first = f"requestsync had brought nothing in {within} s" if asked else "as the first time"
-            return f"a birthday written again on the phone ({first}; the history of the syncs: {history})", round(time.monotonic() - begun)
+            return f"a birthday written again on the phone (the syncs Android began: {history()})", round(time.monotonic() - begun)
+    account = davx5_account()
     adb("shell", "am", "start", "-n", f"{DAVX5}/.ui.AccountsActivity")
     time.sleep(3)
     baikal_press(account or "", package=DAVX5)
     baikal_press("Sincronizza adesso", "Synchronize now", package=DAVX5, wait=1)
-    came = until(done, within)
+    came = until(done, 60)
     touch("keyevent", "KEYCODE_BACK")
     time.sleep(1)
     touch("keyevent", "KEYCODE_BACK")
-    return f"DAVx5's button, which put it in front, after requestsync and a change on the phone brought nothing (the history of the syncs: {history})", round(time.monotonic() - begun) if came else None
+    return f"DAVx5's button, which put it in front, after a change on the phone brought nothing in {within} s (the syncs Android began: {history()})", round(time.monotonic() - begun) if came else None
 
 
 def agenda_titles():
