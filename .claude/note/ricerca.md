@@ -147,7 +147,7 @@
 - Campo e riquadro sono lo stesso vetro, quello su cui si legge (`readable`): del tema, o il velo della Home. Sono
   larghi quanto il dock (`FIELD_SIDE`), e quello che hanno dentro comincia dove cominciano le icone. Dentro non c'è altro
   vetro: l'icona di un'app, nella riga di una sua azione, lì è piatta. Quello che sta su una tessera (i segni, i tasti di
-  una riga, i nomi di «Cerca … in:», che sotto il dito hanno l'inchiostro al 14%) ce l'ha del grigio del tema,
+  una riga, che sotto il dito hanno l'inchiostro al 14%) ce l'ha del grigio del tema,
   `Theme.hint`; le iniziali di chi non ha una foto, persona o conversazione, un colore suo (`FaceTint.kt`), il disco calcolato
   sul vetro com'è visto (`Theme.foundOn`): sul velo di una Home, il velo sopra la foto chiara quanto è in tutto (`seenOver`), non
   il solo colore del velo, che su Chiaro girato è più scuro di quello che si vede e il disco non staccava (`FaceTintTest`).
@@ -218,7 +218,7 @@
   riga che se ne va e torna, o che c'era prima che la ricerca si chiudesse, è nuova. Le righe vengono tutte dall'elenco di
   `SearchResults` (`pane`), che le conta: una che `Touched` disegnasse da un'altra parte non si aprirebbe mai. Conta anche quello
   che sta tra loro e può crescere o andarsene (`arrivals` in `Groups.kt`, dove un pezzo di un tipo nuovo deve dire le sue righe,
-  o sposta quelle sotto di lui senza che si sappia): le proposte, la riga «Cerca … in:» coi suoi nomi, e
+  o sposta quelle sotto di lui senza che si sappia): le proposte, le righe di «Da ascoltare» e «Da guardare», e
   quello che un'app di musica ha detto, con le sue canzoni, che arrivano sopra quello che è venuto dopo di lei. Gli impegni, che
   hanno un fondo loro (`EventGround`), chiedono allo stesso modo (`seesDown` e `cameFor`, accanto a `Touched`). Un gruppo che
   dice da sé cosa mostra ha le sue chiavi (`own` in `arrivals`): gli impegni, con la riga dei passati, che conta come una riga

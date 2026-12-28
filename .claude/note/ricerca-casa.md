@@ -20,7 +20,9 @@
   - Alla fonte non si dice mai cosa si cerca: dà tutto il suo elenco (se ne leggono 2.000), che sta in memoria fino a dieci
     minuti dopo l'ultima ricerca e mai su disco. Lo si chiede alla prima lettera. Come stanno le cose si chiede di nuovo
     solo mentre righe di casa sono in vista e lo dicono da più di 30 secondi. Le righe restano dove sono: tengono l'id, e
-    il resto lo leggono da `House.now`.
+    il resto lo leggono da `House.now`. Su disco restano solo le parole scritte che hanno portato a una cosa, a una stanza o a
+    chi vive in casa, tra le ultime ricerche (`no_backup/recent.json`, `ricerca.md`), col tipo della cosa (`ThingKind`), o il
+    contatto di chi ne ha uno: mai il nome, la stanza, lo stato o l'id.
   - Quale tasto ha una cosa lo dice myGlass, qualunque verbo offra la fonte (`ThingKind.verbs`): una porta, un cancello, un
     garage, una serratura, un allarme, un sensore, e quello che non si conosce, mai. Prese, clima, scene, script e pulsanti
     vogliono due tocchi (`twice`): cosa fanno non lo sa nessuno. Un interruttore può essere anche una presa (`ThingKind.Switch`
