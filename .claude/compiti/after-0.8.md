@@ -51,10 +51,14 @@ Prima i più in vista.
 9. **Da destra a sinistra le ore da sole si leggono al contrario**: «13:00 – 12:30» (`events-themes-right-to-left-domani`).
    Isolarle da sinistra a destra (U+2066…U+2069) dove `Words` le scrive (`events/`, anche per il widget), o
    `TextDirection.ContentOrLtr` dove si disegnano. Visto in foto.
-10. **La prima lettera nella ricerca appena aperta**: nel debug di 198dc034 Android ha scritto nove volte «InputDispatcher …
-    spent 2–3 s processing KeyEvent» (passi `library` e `web`), mai con be98b521; nella release i controlli durano come nella
-    0.7.0, e nessuno lo misura. Ci vuole un controllo: una lettera appena aperta, e il tempo fino al fotogramma con le righe.
-    Occhio, sui log.
+10. **Una lettera nella ricerca può aspettare 2–3 s**, e nessun controllo lo guarda: Android scrive «InputDispatcher: …
+    MainActivity (server) spent … ms processing KeyEvent» otto volte nel debug di 198dc034 (passi `library` e `web`, 2088–3166
+    ms, anche a metà parola), mai in quello di be98b521. Nella release c'è già nella 0.7.0 con Android 15 (24 righe, in
+    `messages`, `house` e `collections`), e nelle corse intere della 0.8.0 ce ne sono 53 con Android 15 (`house` 30,
+    `events-more` 9, `house-seen` 8, `players-bad` 3, `players-seen` 2, `events-seen` 1; 2002–3448 ms) e una con la 17
+    (`players-seen`). Il tempo fino al fotogramma con le righe misurerebbe soprattutto l'emulatore, che ne disegna uno al
+    secondo: meglio un controllo che bocci una riga così di myGlass nel log della release (`InputDispatcher` è già in `NAMING`)
+    sopra una soglia presa da queste corse. Occhio, sui log.
 11. **Il primo avvio aspetta fino a 2 s** (`holdFirst`, `FIRST_HELD` in `ui/Welcome.kt`): nell'emulatore «Displayed +2s443ms»
     (0.7.0: +832 ms), e le schede arrivano dopo comunque. Da misurare sul telefono: se è così, i 2 s non servono. Rilettura.
 
