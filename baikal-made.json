@@ -1,0 +1,612 @@
+{
+ "today": "2026-12-28",
+ "objects": 6673,
+ "events": 6608,
+ "by_collection": {
+  "casa": 4062,
+  "lavoro": 2089,
+  "compleanni": 40,
+  "bici": 417,
+  "cose": 40,
+  "note": 25
+ },
+ "times": 12728,
+ "times_shown_in_the_year_before_and_after": 3509,
+ "times_in_the_year_before_and_after": 3568,
+ "events_ending_in_the_last_90_days_or_later": 1335,
+ "first_day": "2018-12-02",
+ "last_day": "2029-12-26",
+ "tomorrow": [
+  [
+   "Compleanno di Matteo",
+   1798502400,
+   1798588800,
+   true,
+   null,
+   "compleanni"
+  ],
+  [
+   "Giornata ecologica",
+   1798502400,
+   1798588800,
+   true,
+   null,
+   "casa"
+  ],
+  [
+   "Passeggiata col cane",
+   1798524900,
+   1798526700,
+   false,
+   "Parco della Montagnola",
+   "casa"
+  ],
+  [
+   "Colazione con Marta",
+   1798527600,
+   1798530300,
+   false,
+   "Bar Pasticceria Gallo",
+   "casa"
+  ],
+  [
+   "Riunione con il cliente di Tokyo",
+   1798531200,
+   1798534800,
+   false,
+   null,
+   "lavoro"
+  ],
+  [
+   "Seminario a Bologna Fiere",
+   1798531200,
+   1798650000,
+   false,
+   "BolognaFiere, padiglione 30",
+   "lavoro"
+  ],
+  [
+   "Dentista",
+   1798533000,
+   1798535700,
+   false,
+   "Studio dentistico Ferri",
+   "casa"
+  ],
+  [
+   "Consegna progetto 📦",
+   1798538400,
+   1798540200,
+   false,
+   null,
+   "lavoro"
+  ],
+  [
+   "Perché no? Serata giochi",
+   1798542000,
+   1798545600,
+   false,
+   null,
+   "casa"
+  ],
+  [
+   "Pranzo con i colleghi",
+   1798543800,
+   1798547400,
+   false,
+   "Trattoria Da Bruno",
+   "lavoro"
+  ],
+  [
+   null,
+   1798548300,
+   1798549200,
+   false,
+   null,
+   "casa"
+  ],
+  [
+   "Chiamata con l'assicurazione",
+   1798549200,
+   1798550400,
+   false,
+   null,
+   "casa"
+  ],
+  [
+   "Festa di quartiere 🎉",
+   1798553700,
+   1798555500,
+   false,
+   null,
+   "casa"
+  ],
+  [
+   "Ritiro pacco in posta",
+   1798554600,
+   1798555500,
+   false,
+   "Ufficio postale di via Mazzini",
+   "casa"
+  ],
+  [
+   "Call con New York",
+   1798556400,
+   1798560000,
+   false,
+   null,
+   "lavoro"
+  ],
+  [
+   "Prova dell'abito 👔",
+   1798556400,
+   1798560000,
+   false,
+   "Sartoria Bassi",
+   "casa"
+  ],
+  [
+   "Ricordarsi di portare in banca i documenti firmati dal notaio, la copia del contratto, le ultime tre buste paga e il modulo per la richiesta del mutuo, che va consegnato entro le diciassette 📄",
+   1798561800,
+   1798562700,
+   false,
+   null,
+   "casa"
+  ],
+  [
+   "Allenamento",
+   1798565400,
+   1798570800,
+   false,
+   "Palestra Virtus, via Emilia 12",
+   "casa"
+  ],
+  [
+   "Aperitivo di fine anno 🥂",
+   1798567200,
+   1798572600,
+   false,
+   "Enoteca Italiana",
+   "casa"
+  ],
+  [
+   "Concerto al Teatro Comunale",
+   1798574400,
+   1798583400,
+   false,
+   "Teatro Comunale",
+   "casa"
+  ],
+  [
+   "Festa da Giulia 🎉",
+   1798579800,
+   1798592400,
+   false,
+   "Via del Pratello 40",
+   "casa"
+  ]
+ ],
+ "today_shown": [
+  [
+   "Compleanno di Giulia",
+   1798416000,
+   1798502400,
+   true,
+   null,
+   "compleanni"
+  ],
+  [
+   "Passeggiata col cane",
+   1798438500,
+   1798440300,
+   false,
+   "Parco della Montagnola",
+   "casa"
+  ],
+  [
+   "Convegno a Milano",
+   1798444800,
+   1798650000,
+   false,
+   "Fiera Milano City",
+   "lavoro"
+  ],
+  [
+   "Analisi dei requisiti",
+   1798445700,
+   1798451100,
+   false,
+   "Stazione Centrale",
+   "lavoro"
+  ],
+  [
+   "Spesa al mercato",
+   1798452000,
+   1798454700,
+   false,
+   "Mercato delle Erbe",
+   "casa"
+  ],
+  [
+   "Riunione di reparto",
+   1798466400,
+   1798470000,
+   false,
+   "Sala Rossa",
+   "lavoro"
+  ],
+  [
+   "Piscina",
+   1798470900,
+   1798473600,
+   false,
+   null,
+   "casa"
+  ],
+  [
+   "Telefonata alla nonna",
+   1798477200,
+   1798479000,
+   false,
+   null,
+   "casa"
+  ],
+  [
+   "Cena con Paolo",
+   1798486200,
+   1798493400,
+   false,
+   "Osteria dell'Orsa",
+   "casa"
+  ]
+ ],
+ "weekday": {
+  "word": "mercoledì",
+  "shown": [
+   [
+    "Passeggiata col cane",
+    1798611300,
+    1798613100,
+    false,
+    "Parco della Montagnola",
+    "casa"
+   ],
+   [
+    "Revisione della caldaia",
+    1798617600,
+    1798621200,
+    false,
+    "Via Indipendenza 21, Bologna",
+    "casa"
+   ],
+   [
+    "Pulizie scale",
+    1798653600,
+    1798655400,
+    false,
+    null,
+    "casa"
+   ],
+   [
+    "Cinema con Sara",
+    1798660800,
+    1798668000,
+    false,
+    "Cinema Lumière",
+    "casa"
+   ]
+  ]
+ },
+ "probes": {
+  "once": [
+   {
+    "title": "Rinnovo carta d'identità",
+    "place": "Anagrafe di via Larga",
+    "begin": 1801904400,
+    "end": 1801906200,
+    "shown": true,
+    "collection": "casa",
+    "uid": "prova-casa-06604@baikal.example"
+   }
+  ],
+  "place": [
+   {
+    "title": "Cena con Paolo",
+    "place": "Osteria dell'Orsa",
+    "begin": 1798486200,
+    "end": 1798493400,
+    "shown": true,
+    "collection": "casa",
+    "uid": "prova-casa-06601@baikal.example"
+   }
+  ],
+  "accent": [
+   {
+    "title": "Visita all'Università di Padova",
+    "place": "Palazzo del Bo",
+    "begin": 1799312400,
+    "end": 1799323200,
+    "shown": true,
+    "collection": "casa",
+    "uid": "prova-casa-06605@baikal.example"
+   }
+  ],
+  "months-ago": [
+   {
+    "title": "Visita oculistica",
+    "place": "Ospedale Maggiore",
+    "begin": 1781186400,
+    "end": 1781188200,
+    "shown": true,
+    "collection": "casa",
+    "uid": "prova-casa-06606@baikal.example"
+   }
+  ],
+  "two-years-ago": [
+   {
+    "title": "Tagliando della Panda",
+    "place": "Officina Bertoni",
+    "begin": 1735371000,
+    "end": 1735374600,
+    "shown": true,
+    "collection": "casa",
+    "uid": "prova-casa-06607@baikal.example"
+   }
+  ],
+  "three-years-ago": [
+   {
+    "title": "Tagliando della Panda",
+    "place": "Officina Bertoni",
+    "begin": 1703403000,
+    "end": 1703406600,
+    "shown": true,
+    "collection": "casa",
+    "uid": "prova-casa-06608@baikal.example"
+   }
+  ],
+  "tomorrow": [
+   {
+    "title": "Colazione con Marta",
+    "place": "Bar Pasticceria Gallo",
+    "begin": 1798527600,
+    "end": 1798530300,
+    "shown": true,
+    "collection": "casa",
+    "uid": "prova-casa-06582@baikal.example"
+   },
+   {
+    "title": "Dentista",
+    "place": "Studio dentistico Ferri",
+    "begin": 1798533000,
+    "end": 1798535700,
+    "shown": true,
+    "collection": "casa",
+    "uid": "prova-casa-06583@baikal.example"
+   },
+   {
+    "title": "Consegna progetto 📦",
+    "place": null,
+    "begin": 1798538400,
+    "end": 1798540200,
+    "shown": true,
+    "collection": "lavoro",
+    "uid": "prova-lavoro-06584@baikal.example"
+   },
+   {
+    "title": "Pranzo con i colleghi",
+    "place": "Trattoria Da Bruno",
+    "begin": 1798543800,
+    "end": 1798547400,
+    "shown": true,
+    "collection": "lavoro",
+    "uid": "prova-lavoro-06585@baikal.example"
+   },
+   {
+    "title": "Chiamata con l'assicurazione",
+    "place": null,
+    "begin": 1798549200,
+    "end": 1798550400,
+    "shown": true,
+    "collection": "casa",
+    "uid": "prova-casa-06586@baikal.example"
+   },
+   {
+    "title": "Ritiro pacco in posta",
+    "place": "Ufficio postale di via Mazzini",
+    "begin": 1798554600,
+    "end": 1798555500,
+    "shown": true,
+    "collection": "casa",
+    "uid": "prova-casa-06587@baikal.example"
+   },
+   {
+    "title": "Prova dell'abito 👔",
+    "place": "Sartoria Bassi",
+    "begin": 1798556400,
+    "end": 1798560000,
+    "shown": true,
+    "collection": "casa",
+    "uid": "prova-casa-06588@baikal.example"
+   },
+   {
+    "title": "Aperitivo di fine anno 🥂",
+    "place": "Enoteca Italiana",
+    "begin": 1798567200,
+    "end": 1798572600,
+    "shown": true,
+    "collection": "casa",
+    "uid": "prova-casa-06589@baikal.example"
+   },
+   {
+    "title": "Concerto al Teatro Comunale",
+    "place": "Teatro Comunale",
+    "begin": 1798574400,
+    "end": 1798583400,
+    "shown": true,
+    "collection": "casa",
+    "uid": "prova-casa-06590@baikal.example"
+   },
+   {
+    "title": "Riunione con il cliente di Tokyo",
+    "place": null,
+    "begin": 1798531200,
+    "end": 1798534800,
+    "shown": true,
+    "collection": "lavoro",
+    "uid": "prova-lavoro-06591@baikal.example"
+   },
+   {
+    "title": "Festa da Giulia 🎉",
+    "place": "Via del Pratello 40",
+    "begin": 1798579800,
+    "end": 1798592400,
+    "shown": true,
+    "collection": "casa",
+    "uid": "prova-casa-06592@baikal.example"
+   },
+   {
+    "title": "Giornata ecologica",
+    "place": null,
+    "begin": 1798502400,
+    "end": 1798588800,
+    "shown": true,
+    "collection": "casa",
+    "uid": "prova-casa-06593@baikal.example"
+   },
+   {
+    "title": "Seminario a Bologna Fiere",
+    "place": "BolognaFiere, padiglione 30",
+    "begin": 1798531200,
+    "end": 1798650000,
+    "shown": true,
+    "collection": "lavoro",
+    "uid": "prova-lavoro-06594@baikal.example"
+   },
+   {
+    "title": null,
+    "place": null,
+    "begin": 1798548300,
+    "end": 1798549200,
+    "shown": true,
+    "collection": "casa",
+    "uid": "prova-casa-06595@baikal.example"
+   },
+   {
+    "title": "Ricordarsi di portare in banca i documenti firmati dal notaio, la copia del contratto, le ultime tre buste paga e il modulo per la richiesta del mutuo, che va consegnato entro le diciassette 📄",
+    "place": null,
+    "begin": 1798561800,
+    "end": 1798562700,
+    "shown": true,
+    "collection": "casa",
+    "uid": "prova-casa-06596@baikal.example"
+   }
+  ],
+  "tomorrow-hidden": [
+   {
+    "title": "Riunione annullata",
+    "place": null,
+    "begin": 1798534800,
+    "end": 1798538400,
+    "shown": false,
+    "collection": "lavoro",
+    "uid": "prova-lavoro-06597@baikal.example"
+   },
+   {
+    "title": "Webinar sulle vendite",
+    "place": null,
+    "begin": 1798552800,
+    "end": 1798556400,
+    "shown": false,
+    "collection": "lavoro",
+    "uid": "prova-lavoro-06598@baikal.example"
+   }
+  ],
+  "birthday-tomorrow": [
+   {
+    "title": "Compleanno di Matteo",
+    "place": null,
+    "begin": 1546041600,
+    "end": 1546128000,
+    "shown": true,
+    "collection": "compleanni",
+    "uid": "prova-compleanno-06542@baikal.example"
+   }
+  ],
+  "gym": [
+   {
+    "title": "Allenamento",
+    "place": "Palestra Virtus, via Emilia 12",
+    "begin": 1640712600,
+    "end": 1640718000,
+    "shown": true,
+    "collection": "casa",
+    "uid": "prova-gym-06529@baikal.example"
+   }
+  ],
+  "standup": [
+   {
+    "title": "Standup",
+    "place": "Ufficio, sala riunioni 2",
+    "begin": 1673253000,
+    "end": 1673253900,
+    "shown": true,
+    "collection": "lavoro",
+    "uid": "prova-standup-06528@baikal.example"
+   }
+  ],
+  "walk": [
+   {
+    "title": "Passeggiata col cane",
+    "place": "Parco della Montagnola",
+    "begin": 1735366500,
+    "end": 1735368300,
+    "shown": true,
+    "collection": "casa",
+    "uid": "prova-cane-06532@baikal.example"
+   }
+  ]
+ },
+ "training_events": 293,
+ "training_times_in_the_year_before_and_after": 289,
+ "put": {
+  "answers": {
+   "201": 6673
+  },
+  "seconds": 103,
+  "wrong": []
+ },
+ "server": [
+  "bici|417|418",
+  "casa|4062|4063",
+  "compleanni|40|41",
+  "cose|40|41",
+  "lavoro|2089|2090",
+  "note|25|26"
+ ],
+ "server_tomorrow": {
+  "casa": {
+   "status": 207,
+   "times": 15,
+   "cancelled": 0,
+   "declined": 0
+  },
+  "lavoro": {
+   "status": 207,
+   "times": 8,
+   "cancelled": 1,
+   "declined": 1
+  },
+  "compleanni": {
+   "status": 207,
+   "times": 2,
+   "cancelled": 0,
+   "declined": 0
+  },
+  "bici": {
+   "status": 207,
+   "times": 0,
+   "cancelled": 0,
+   "declined": 0
+  }
+ }
+}
