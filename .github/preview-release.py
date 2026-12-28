@@ -12797,19 +12797,19 @@ def jot_write():
 
 
 def jot_scrolled():
-    """What the row has come to stays when it goes out of sight and comes back: written, it says so with Annulla also after the
-    twenty apps to download over it, shown with Mostra altri, have pushed it far down, out of what the list draws, and a finger has
-    brought it back. Nothing is written again."""
+    """What the row has come to stays when it goes out of sight and comes back: written, it says so with Annulla also after a finger
+    has taken it far up, out of what the list draws, down the twenty apps to download under it, shown with Mostra altri, and has
+    brought it back. Nothing is written again. The words are three: the row is over the apps to download (withJot in Listen.kt)."""
     look_for(JOT_FAR, jot_row(JOT_FAR))
 
-    def over():
-        """Mostra altri of the apps to download, the first one under their title, when that is over the row: the web may have its own."""
+    def under():
+        """Mostra altri of the apps to download, the first one under their title, when that is under the row: the web may have its own."""
         row, downloads = find(jot_row(JOT_FAR)), find("Da scaricare")
-        under = [box for names, box in screen() if len(box) == 4 and "Mostra altri" in names and row and downloads and downloads[3] <= box[1] and box[3] <= row[1]]
-        return min(under, key=lambda box: box[1], default=None)
-    if not on_screen(over, 15):
-        raise Unseen(f"the apps to download did not come over the row of the note, with Mostra altri. On the screen: {words()}")
-    more = over()
+        found = [box for names, box in screen() if len(box) == 4 and "Mostra altri" in names and row and downloads and row[3] <= downloads[1] and downloads[3] <= box[1]]
+        return min(found, key=lambda box: box[1], default=None)
+    if not on_screen(under, 15):
+        raise Unseen(f"the apps to download did not come under the row of the note, with Mostra altri. On the screen: {words()}")
+    more = under()
     before = notes_asked()
     written = f"Scritta in Note. {JOT_FAR}"
     time.sleep(1)
@@ -12817,15 +12817,28 @@ def jot_scrolled():
     if notes_asked() != (before[0] + 1, before[1]):
         raise Wrong(f"one touch on the row was to write one line, and the friend was asked for {asked_house()[-4:]}")
     touch("swipe", *centre(more) * 2, 60)
-    gone = lambda: not find(written) and not find(undo_of(JOT_FAR)) and not find(jot_row(JOT_FAR))
-    if not on_screen(gone, 15):
-        raise Unseen(f"Mostra altri was touched, and the row of the note is still in sight. On the screen: {words()}")
-    # Down to it, slowly and away from the bar at the bottom, as bring does: whichever it says when it comes.
+    time.sleep(3)
+    # Down the twenty apps, slowly, until the row is out of sight, and further on: out of what the list draws.
+    there, out = lambda: find(written) or find(undo_of(JOT_FAR)) or find(jot_row(JOT_FAR)), False
     for _ in range(12):
-        box = find(written) or find(jot_row(JOT_FAR))
-        if box and centre(box)[1] < 2200:
-            break
         touch("swipe", 540, 1900, 540, 700, 1500)
+        time.sleep(1)
+        if not there() and still_missing(there, "with a finger down the twenty apps to download"):
+            out = True
+            break
+    if not out:
+        raise Unseen(f"a finger went down the twenty apps to download, shown with Mostra altri, and the row of the note is still in sight. On the screen: {words()}")
+    for _ in range(3):
+        touch("swipe", 540, 1900, 540, 700, 1500)
+        time.sleep(1)
+    # Up to it again, slowly, to the top of the list: whichever it says when it comes.
+    for _ in range(16):
+        if find(written) or find(jot_row(JOT_FAR)):
+            break
+        touch("swipe", 540, 700, 540, 1900, 1500)
+        time.sleep(1)
+    for _ in range(2):
+        touch("swipe", 540, 700, 540, 1900, 1500)
         time.sleep(1)
     time.sleep(2)
     if not wait(written, undo_of(JOT_FAR), within=10) or find(jot_row(JOT_FAR)):
@@ -12833,7 +12846,7 @@ def jot_scrolled():
     picture("jot-scrolled-back")
     if notes_asked() != (before[0] + 1, before[1]):
         raise Wrong(f"the row came back in sight, and the friend was asked for {asked_house()[-4:]}")
-    return "written, pushed out of sight by Mostra altri of the apps to download, and back with Annulla"
+    return "written, taken out of sight down the twenty apps to download under it, and back with Annulla"
 
 
 def jot_fails():
@@ -20245,8 +20258,8 @@ NEW_TOGETHER = {"newday": TOGETHER, "hours": "riunione domani dalle 9 alle 11", 
 NEW_LOOKS = (("light-on-a-dark-photo", "light", "night.png", 1.0, ("newday", "hours", "both", "english")), ("dark", "dark", None, 1.0, ("newday", "both")),
              ("light", "light", None, 1.0, ("newday",)), ("letters-200", "light", "night.png", 2.0, ("newday", "both")))
 # Words that are all of the name of what is found write no event (namedIn): the titles of those in the calendar have more. Four to
-# come, on the next four Saturdays, and two of the Saturdays before: «cena sabato» has the card of the first, two rows, «Mostra altri»
-# and the row of those over, and under them the card of a new event.
+# come, on the next four Saturdays, and two of the Saturdays before: «cena sabato» has the card of a new event, and under it the first
+# of them as a row as tall as the others (not a second card with the same large day), two rows, «Mostra altri» and the row of those over.
 SUPPERS = (("Cena sabato da Elena", 0), ("Cena sabato con Ada", 7), ("Cena sabato al mare", 14), ("Cena sabato dai nonni", 21),
            ("Cena sabato da Elena", -7), ("Cena sabato con Ada", -14))
 # How far from the top the card of a new event may end under the events found, with the keyboard, for it to stay under them (the
@@ -20317,6 +20330,15 @@ def group_order():
     if not found:
         raise Unseen("search/Groups.kt has no enum class Group")
     return [one.strip() for one in found[1].split(",") if one.strip()]
+
+
+def note_order(design):
+    """The order of the groups of the [design] where the words are a note more than a title, three of them or more or a new event
+    (withJot in search/Listen.kt): the row of a note (Jot) right under what the phone finds, after Files, over Listen, Watch,
+    Downloads, Web, Stores and FromWeb."""
+    rest = [one for one in design if one != "Jot"]
+    at = rest.index("Files") + 1
+    return rest[:at] + ["Jot"] + rest[at:]
 
 
 def new_events_many():
@@ -20416,9 +20438,9 @@ def pictures_down(name, most):
 
 
 def together_order():
-    """«dentista domani alle 15», from its recent search, has the new event, the rows of the two music apps, the web and the note, in
-    the order of the design (Group). Go on the keyboard sends the words to nobody: no music app is asked, no line is written, nothing
-    opens. A touch on the row of the friend asks the friend alone, and its songs come under it; one on the note writes it once, asks
+    """«dentista domani alle 15», from its recent search, has the new event, the note, the rows of the two music apps and the web, in
+    the order of the design (Group), with the note right under what the phone finds, over the music (note_order): four words and a
+    new event. Go on the keyboard sends the words to nobody: no music app is asked, no line is written, nothing opens. A touch on the row of the friend asks the friend alone, and its songs come under it; one on the note writes it once, asks
     no music app and opens nothing."""
     opens_empty("With two music apps, the notes and the calendar on")
     rows = [f"Cerca “{TOGETHER}” in\u00a0{PLAYER_NAME}", f"Cerca “{TOGETHER}” in\u00a0{STRANGER_NAME}"]
@@ -20438,11 +20460,11 @@ def together_order():
     begin_to_scroll(field_of(TOGETHER))
     if not wait(note, within=20):
         raise Wrong(f"{TOGETHER} has no row of the note, as {note!r}. On the screen: {words()}")
-    order, design = groups_down(), group_order()
+    order, design = groups_down(), note_order(group_order())
     places = [design.index(one) for one in order]
     if places != sorted(places) or not {"Listen", "Plan", "Web", "Jot"} <= set(order):
-        raise Wrong(f"from the top the results of {TOGETHER} are {order}: the design has the groups in the order {design}, and these "
-                    f"words reach the music apps (Listen), a new event (Plan), the web and a note (Jot)")
+        raise Wrong(f"from the top the results of {TOGETHER} are {order}: with a new event the design has the groups in the order {design}, "
+                    f"the note over the music, and these words reach the music apps (Listen), a new event (Plan), the web and a note (Jot)")
     # From the top again: the same words, from the recent search.
     go(on(CLEAR), FIELD)
     from_recent(TOGETHER)
@@ -20583,8 +20605,9 @@ def together_page(looks):
 
 
 def together_new_high():
-    """«cena sabato», from its recent search, with the keyboard: the events found are the card of the first, two rows, «Mostra altri»
-    and the row of those over, and the card of a new event is where the order of the groups has it. Where it ends, from the top: under
+    """«cena sabato», from its recent search, with the keyboard: the events found are three rows, the first of them a row as the others
+    and not a card (the card of a new event is over it), «Mostra altri» and the row of those over, and the card of a new event is
+    where the order of the groups has it. Where it ends, from the top: under
     the events it may end at PLAN_HIGH dp at the most; over them, as Group has it now, it is right over the events. Under the light
     look, which together-new-themes has not for these words."""
     adb("shell", "settings put secure show_ime_with_hard_keyboard 1")

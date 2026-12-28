@@ -44,7 +44,10 @@
   scheda di un impegno, due righe, «Mostra altri» e la riga dei passati finiva a 575 dp dall'alto, con la tastiera su: più giù
   dei 520 che le erano dati (`together-new-high` con Android 17, 28 dicembre 2026). Così sta anche sopra la casa, la musica, i messaggi, le notifiche e i file, che nel
   disegno vengono dopo gli impegni, e sotto le app, le azioni, le conversazioni, le pagine e le persone. Non conta come una cosa che il telefono ha
-  trovato (`few`): sotto di lei le app da scaricare sono tre, come senza. Cambia e se ne va con la lettera, anche se una risposta lenta non è ancora
+  trovato (`few`): sotto di lei le app da scaricare sono tre, come senza. Con lei la riga della nota sale subito sotto quello che
+  il telefono trova, dopo i file e sopra la musica, i video, le app da scaricare e il web, anche con due parole: chi scrive un
+  impegno scrive una cosa da segnare, non un titolo (`withJot` in `Listen.kt`, `ricerca.md`). Vai resta quello di prima: la
+  scheda e la nota non le apre. Cambia e se ne va con la lettera, anche se una risposta lenta non è ancora
   arrivata (`ofNow` in `Groups.kt`). Arriva invece come ogni riga nuova, con quello che le fonti lente hanno trovato in tempo
   (`gather`: al più 150 ms dopo la lettera, mezzo secondo dove un elenco è ancora da leggere, 3 s per un posto appena
   permesso), e il web sotto di lei scende: entrata con la lettera, la spingerebbero giù le risposte lente che arrivano sopra di

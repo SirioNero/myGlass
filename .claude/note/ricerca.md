@@ -330,7 +330,8 @@
     più o ha un'altra firma non resta niente (`keptPlayers`).
   - Ogni app accesa ha una riga sua (`Found.Listen`, `ListenRow` in `PlayerBlock.kt`), nel gruppo di quello che suona
     (`VIDEOS` in `PlayerPages.kt`): «Da ascoltare» e «Da guardare» (`INSIDE` in `Groups.kt`), sotto la scheda «Nuovo impegno»
-    dove c'è, subito prima di «Da scaricare», e senza app da scaricare prima di «Sul web». Fatta delle sole parole, come il web, c'è dal primo fotogramma e non si sposta
+    dove c'è, subito prima di «Da scaricare», e senza app da scaricare prima di «Sul web»; con tre parole o più, o con la scheda
+    «Nuovo impegno», sopra di loro c'è la riga della nota (`withJot`, sotto). Fatta delle sole parole, come il web, c'è dal primo fotogramma e non si sposta
     (`insideRows` e `withInside` in `Listen.kt`, con test: con altre parole sono quelle delle parole di adesso, il resto resta
     com'era); sopra «Da scaricare» non conta come qualcosa che il telefono ha trovato (`few`); dei video ce n'è una, poi «Mostra
     altri». La riga: l'icona vera dell'app (o la nota, o il film), «Cerca “maestrale” in Spotify» in Body, con le parole tagliate
@@ -493,7 +494,14 @@
     come le altre righe che aprono un'app, e la ricerca si chiude. Finché l'app non è davanti la riga resta lì e dice lo stesso:
     la apre solo il primo tocco, di un dito o di chi si fa leggere lo schermo (`Jotting.opens`), finché non cambiano le parole o
     la ricerca non si chiude: un'app come Notally fa una nota nuova ogni volta che si apre col testo.
-  - La riga (`Group.Jot`, dopo le app da scaricare e prima del web; `Found.Jot`) c'è per due parole o più senza un'app o un
+  - La riga (`Group.Jot`, nell'ordine di `Group` dopo il web e i negozi; `Found.Jot`) sta in fondo, sotto il web, solo dove le parole
+    possono essere un titolo, due senza un'ora («bohemian rhapsody»): lì all'utente la musica interessa di più. Con tre parole o
+    più (`threeWords`) o con la scheda «Nuovo impegno» sta subito sotto quello che il telefono trova, dopo i file e sopra «Da
+    ascoltare», «Da guardare», le app da scaricare e il web (`withJot` in `Listen.kt`, accanto a `withInside`, con test in
+    `SearchPlayersTest`; i due direttori artistici e il coordinatore, 28 dicembre 2026). L'enum non cambia: Vai non la apre mai,
+    anche sopra il web (`forGo` la salta, `firstOf` guarda nell'ordine di `Group`), la riga accesa resta quella del web, e le app
+    da scaricare sotto di lei sono quante erano (`few`). Chi arriva tardi resta sotto a tutto. La proposta «Fanne una nota» resta
+    fra le proposte. La riga c'è per due parole o più senza un'app o un
     conto in cima (`writes`), e solo con un posto scelto; per un elenco, solo se la fonte non ha detto di non avere le note
     (`Gate`). Le sue parole sono gli stati di `JotRow`, un `when` senza `else` per ogni risposta: «Scrivo…», «Scritta in Note»
     con le parole e «Annulla», «Tolgo…», «Tolta dall’elenco», e «Forse scritta» (o tolta) dove non si sa, col segno del forse:
