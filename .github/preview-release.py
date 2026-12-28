@@ -14782,7 +14782,8 @@ def space_kept():
 def space_collections():
     """With the list in collections the private space is after them, open with its clock, and when it is opened there the list
     goes on with it; and in the list from A to Z, which the field brings, it is at the end under its name, with its clock there
-    too. Then the list is as it was."""
+    too, whose menu there has no Aggiungi alla Home, and whose copy over the slab has the badge, as its row (to be looked at in
+    space-letters-menu-held.png). Then the list is as it was."""
     first = settings()
     start_with({**first, "collections": True})
     try:
@@ -14808,9 +14809,22 @@ def space_collections():
         picture("space-collections-letters")
         if not heading or not under:
             raise Wrong(f"at the end of the list from A to Z there is not the private space with its clock. On the screen: {words()}")
+        # Held there it has the menu of the list, with no Aggiungi alla Home; and the copy lifted over the slab has the badge,
+        # as the row has: only on the glass of the space is it without (Menu.bare). That is to be looked at in the picture.
+        for _ in range(3):
+            touch("swipe", *centre(under[0]) * 2, 900)
+            if wait("Informazioni app", within=10):
+                break
+        else:
+            raise Wrong(f"held in the list from A to Z, the clock of the space did not open a menu with Informazioni app. On the screen: {words()}")
+        picture("space-letters-menu-held")
+        added = find("Aggiungi alla Home")
+        back()
+        if added:
+            raise Wrong("held in the list from A to Z, the clock of the space has a menu with Aggiungi alla Home")
     finally:
         start_with(first)
-    return f"After the collections, and at the end of the list from A to Z: {SPACE_NAME}, with {CLOCK[0]}"
+    return f"After the collections, and at the end of the list from A to Z: {SPACE_NAME}, with {CLOCK[0]}, whose menu there has no Aggiungi alla Home"
 
 
 # The list of the apps in collections, which Aspetto turns on (Settings.collections). Those of the calls and of the tools are
@@ -17106,7 +17120,7 @@ STEPS = [
     ("space-menu", "held on its glass, its clock has a menu with no Aggiungi alla Home, and is lifted over the slab as it is there, flat and with no badge", space_menu),
     ("space-lock", "Blocca locks it: Android has it quiet, its clock leaves the list, and Sblocca is in its place", space_lock),
     ("space-unlock", "Sblocca opens it, on a phone with no lock at once, and its clock is back", space_unlock),
-    ("space-collections", "with the list in collections it is after them, open with its clock, which comes in sight by itself when it is opened, and at the end of the list from A to Z", space_collections),
+    ("space-collections", "with the list in collections it is after them, open with its clock, which comes in sight by itself when it is opened, and at the end of the list from A to Z, where the menu of its clock has no Aggiungi alla Home", space_collections),
     ("space-search", "the search finds its clock only while it is open, and its whole name a row that opens it", space_search),
     ("space-hidden", "from Android 16, hidden by Android while locked it is not in the list, and the search opens it", space_hidden),
     ("space-kept", "nothing of it in opened.json, settings.json, search.json, the copy of everything or the log", space_kept),
