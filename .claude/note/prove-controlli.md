@@ -462,7 +462,8 @@
     forma, e con più di 99; Chiaro sopra una foto scura, dove il pallino ha il colore della Home girata, Scuro sopra una
     chiara, e coi caratteri al 200%; sotto Chiaro anche l'amica tenuta, sopra il suo menu, e la Home in modifica, che li tiene tutti),
     `dots-window` (foto: la finestra della scheda Icone di Aspetto, con la seconda e la quarta icona che hanno «3» e «12» col
-    numero, sotto Chiaro e Scuro, col solo pallino e di vetro esagonali; e senza pallini quando non sono scelti).
+    numero, sotto Chiaro e Scuro, col solo pallino, e di vetro con l'esagono scelto, che di vetro è rotondo; e senza pallini
+    quando non sono scelti).
   - `dots-space`: `dots-space` (l'amica messa anche nello spazio privato, `pm install-existing`, e scritta lì, `am broadcast --user`:
     nel vetro dello spazio dice quante ne ha, e nient'altro ne dice; bloccato, niente dice una notifica, né in fondo all'elenco né
     sulla Home; riaperto, di quello che Android ha tolto non è rimasto niente. Se Android le tiene, la riga lo dice),

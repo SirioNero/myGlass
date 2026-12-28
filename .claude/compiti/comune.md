@@ -33,11 +33,34 @@ comando che scrive tanto tieni il fondo.
   - Una corsa nuova ferma quella in corso dello stesso ramo: per due insieme servono due rami sullo stesso commit
     (`<ramo>-try`). Si aspetta controllando ogni 30-60 secondi, in sottofondo.
 - Prima della verifica finale unisci `origin/main` nel tuo ramo, con le stesse righe in fondo al messaggio.
-- **Chi ritocca un ramo della 0.8.0 dopo la rilettura** (dal 27 dicembre, 22:05 UTC): i rami sono già tutti insieme in
-  `origin/try/v0.8.0-next`, con l'ultimo giro di correzioni (`feature/last-…`), e qualcuno dei punti che ti hanno dato può
-  esserci già. Per prima cosa unisci quel ramo nel tuo (`git fetch --no-tags origin try/v0.8.0-next && git merge FETCH_HEAD`;
-  dove non si unisce da sé vale quello che c'è lì) e lavora lì sopra: quello che spingi ci torna così com'è. Un punto già
-  fatto si dice, e non si rifà.
+- **Chi ritocca un ramo della 0.9.0 dopo la rilettura** (dal 28 dicembre, 03:00 UTC): i due rami dell'impegno e della nota sono
+  già insieme in `origin/try/v0.9.0-both`, con gli scontri risolti. Per prima cosa unisci quel ramo nel tuo (`git fetch
+  --no-tags origin try/v0.9.0-both && git merge FETCH_HEAD`; dove non si unisce da sé si tiene tutto quello che fanno i due) e
+  lavora lì sopra: quello che spingi ci torna così com'è, e i tuoi gruppi provano le due cose insieme. Un punto già fatto si
+  dice, e non si rifà. La 0.8.0 è finita: `release/v0.8.0` non si tocca.
+- **Il calendario dell'utente è Fossify Calendar**, e dal 28 dicembre si prova davvero. La sua riga per `.github/real_apps.py`,
+  dall'indice firmato di F-Droid: `("org.fossify.calendar", 25, "2825816d0a972bd85eb289e556221293fadecfd3179a4a2531bde6f89c6f0238",
+  "calendar: keeps its events to itself until it is told to sync"),`. Visto con Android 17 (corsa 52220439604, foto e
+  `calendars-fossify.txt` su `ci/preview-try-fossify-row-17`):
+  - la pagina di un impegno nuovo arriva giusta con le ore, con un giorno intero e con più giorni («ferie 7-10 gennaio»: dal 7 al
+    10). **«Ogni martedì» no**: si apre con «Non ripetere», una volta sola (Etar la prende, «Weekly on Tuesday»). Così la scheda che
+    dice «Ogni martedì, alle 18:00 · Si apre in Calendario, già riempito» promette quello che lì non succede, e chi salva senza
+    guardare ha una palestra sola: per quello che si ripete la scheda dice che la ripetizione si guarda lì (chi ritocca
+    `feature/new-events`, con le parole del direttore artistico).
+  - un impegno salvato lì resta «Offline (mai sincronizzato)»: nel calendario di Android non arriva, e myGlass non lo vede. La
+    0.8.0 diceva «Niente in programma»: lo corregge `fix/own-calendars`, prima che esca.
+  - su un telefono senza calendari la sua «Sincronizzazione CalDAV» risponde «Non é stato trovato nessun calendario
+    sincronizzabile» (corsa 52222479638). Con un calendario sul telefono, spuntato lì, un impegno nuovo ci va da sé, e myGlass lo
+    trova subito, nella ricerca e nell'Agenda (corsa 52224570464). Un calendario solo del telefono lo fa Etar («Aggiungi calendario
+    offline»); uno in rete, un account.
+  - **chi in Fossify ha già salvato qualcosa** (l'utente, quasi di certo) trova ancora «Calendario locale» scelto anche dopo aver acceso
+    la sincronizzazione, e gli impegni nuovi restano lì finché nella pagina dell'impegno non tocca «Calendario locale» e sceglie
+    l'altro; quelli vecchi restano dov'erano (corsa 52227551906). myGlass in quel caso ha un calendario da leggere, vuoto, e dice
+    «Niente in programma»: di più non può sapere.
+- **Per chi ritocca la nota** (`feature/notes`), dal direttore artistico, oltre a quello che c'è nel compito: in inglese, sotto «Make it
+  a note», «Choose first where they go» diventa «First choose where notes go»; e due foto che mancano: la pagina «Ricerca» come la
+  vedrà l'utente la prima volta (la casa con le note spente e niente scelto: «Nessun posto» acceso, «Un elenco di casa» e una frase
+  sola), e la riga verso Notally con la sua icona (`apps-notes`).
 - L'emulatore disegna circa un fotogramma al secondo, con le animazioni delle app spente: fluidità e movimenti NON si
   giudicano lì. Quello che non hai potuto vedere dillo ("non provato").
 - Un controllo che non passa va capito, non allentato. Le foto si GUARDANO con Read, non basta `checks.txt`.

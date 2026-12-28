@@ -199,9 +199,10 @@
   `shape-seen` e `focus-seen` fino a 6 e mezzo, `sources` fino a 6, `shape-pages` fino a 5 e mezzo, `published-photo`
   5, `published` 3 (4 se la versione pubblicata conosce i widget delle altre app); `browser`, lanciato a parte, 7 e
   mezzo; `space`, lanciato da solo, 5 con Android 15 e 7 con la 17; `web`, lanciato da solo, 3 con Android 15 e 2 e mezzo
-  con la 17; `playing` (27 dicembre 2026) 6 con tutti e due (fino a 358 e 370 s); `dots`, `dots-seen` e
-  `dots-space`, lanciati da soli lo stesso giorno, 6 e mezzo, 4 e 3 con Android 15 (378, 235 e 170 s), 7, 3 e 3 con la 17 (402,
-  182 e 159 s). Con la stanza e le persone (corse del 26 dicembre, sera, su `feature/house-rooms`): `house` 10 e mezzo con
+  con la 17; `playing` (27 dicembre 2026) 6 con tutti e due (fino a 358 e 370 s); `dots` e `dots-space`, lanciati da
+  soli lo stesso giorno, 6 e mezzo e 3 con Android 15 (378 e 170 s), 7 e 3 con la 17 (402 e 159 s); `dots-seen`, con le
+  Home sopra le foto e `dots-window`, 7 con Android 15 e 7 e mezzo con la 17 nelle corse intere della 0.8.0 (428 e 461 s).
+  Con la stanza e le persone (corse del 26 dicembre, sera, su `feature/house-rooms`): `house` 10 e mezzo con
   Android 15 e 8 con la 17 (631 e 463 s; con `house-rooms` dentro era arrivato a 809 s su una macchina lenta, e ora quel
   controllo sta in `house-board`), `house-board` 4 (233 e 221 s), `house-people` 6 (358 e 321 s), `house-seen` 12 con
   Android 15 su una macchina lenta (724 s) e 7 e mezzo con la 17. Con gli impegni (corse del 27 e 28 dicembre su
