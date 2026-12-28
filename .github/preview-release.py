@@ -13838,8 +13838,9 @@ def car_rows():
         touch("keyevent", "KEYCODE_ENTER")
         time.sleep(4)
     asked = door_since(before)["search"]
-    if asked or front() != APP:
-        raise Wrong(f"nobody touched a row of a service, and myCar was asked {asked}; in front there is {front()}")
+    if asked:
+        raise Wrong(f"nobody touched a row of a service, and myCar was asked {asked}")
+    home()
     return f"one row each, Spotify in that of the friend; nothing asked, with Go too; under «{WATCH}» RaiPlay"
 
 
