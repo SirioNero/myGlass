@@ -183,7 +183,7 @@
     <string name="jot_annul_said">Undo: take “%1$s” out of %2$s</string>
     <string name="jot_undo">Undo</string>
     <string name="find_jot_offer">Make it a note</string>
-    <string name="find_jot_offer_where">Choose first where they go</string>
+    <string name="find_jot_offer_where">First choose where notes go</string>
     <string name="find_send_to">Search “%1$s” in:</string>
     <string name="find_send_to_said">Search “%1$s” in %2$s: it receives the words</string>
     <string name="find_player_open">Open %1$s and search</string>
