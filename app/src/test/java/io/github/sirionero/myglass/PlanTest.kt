@@ -1,0 +1,280 @@
+package io.github.sirionero.myglass
+
+import io.github.sirionero.myglass.events.Event
+import io.github.sirionero.myglass.events.Every
+import io.github.sirionero.myglass.events.Said
+import io.github.sirionero.myglass.events.Words
+import io.github.sirionero.myglass.events.planned
+import io.github.sirionero.myglass.search.Clue
+import io.github.sirionero.myglass.search.EVENT_ALL_DAY
+import io.github.sirionero.myglass.search.EVENT_BEGIN
+import io.github.sirionero.myglass.search.EVENT_END
+import io.github.sirionero.myglass.search.EVENT_RULE
+import io.github.sirionero.myglass.search.EVENT_TITLE
+import io.github.sirionero.myglass.search.Filed
+import io.github.sirionero.myglass.search.Folder
+import io.github.sirionero.myglass.search.Found
+import io.github.sirionero.myglass.search.Group
+import io.github.sirionero.myglass.search.Person
+import io.github.sirionero.myglass.search.PlanWords
+import io.github.sirionero.myglass.search.Repeat
+import io.github.sirionero.myglass.search.Section
+import io.github.sirionero.myglass.search.Song
+import io.github.sirionero.myglass.search.Tag
+import io.github.sirionero.myglass.search.Written
+import io.github.sirionero.myglass.search.aloud
+import io.github.sirionero.myglass.search.extras
+import io.github.sirionero.myglass.search.given
+import io.github.sirionero.myglass.search.heading
+import io.github.sirionero.myglass.search.namedIn
+import io.github.sirionero.myglass.search.said
+import io.github.sirionero.myglass.search.shown
+import io.github.sirionero.myglass.search.wholeName
+import io.github.sirionero.myglass.search.writtenIn
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+import java.time.DayOfWeek
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.time.temporal.ChronoUnit
+import java.util.Locale
+
+/**
+ * A new event written in the search (search/Plan.kt): whether it has its card, and what that says of when it is, with the texts of
+ * both languages, as the design writes them (pezzo 9). Written on Sunday 27 December 2026, at 9:41 in the morning in Rome.
+ */
+class PlanTest {
+    private fun texts(folder: String) = Regex("""<string name="(\w+)">(.*?)</string>""").findAll(File("src/main/res/$folder/strings.xml").readText())
+        .associate { it.groupValues[1] to it.groupValues[2] }
+
+    /** As events/Calendar.kt makes them from the strings, with the words of a new event beside them. */
+    private fun words(folder: String, hours24: Boolean): PlanWords {
+        val texts = texts(folder)
+        fun of(name: String) = texts.getValue("events_$name")
+        val words = Words(
+            of("today"), of("tomorrow"), of("yesterday"), of("now"), of("until_hour"), of("all_day"), of("from_hour"), of("days"),
+            of("until_day"), of("hours_spoken"),
+            mapOf(Every.Day to of("every_day"), Every.Week to of("every_week"), Every.Month to of("every_month"), Every.Year to of("every_year"), Every.Other to of("repeats")),
+            of("untitled"), Locale.forLanguageTag(of("language")), hours24,
+        )
+        return PlanWords(words, texts.getValue("find_plan_at"), texts.getValue("find_plan_every"), texts.getValue("find_plan_and"))
+    }
+
+    private val italian = words("values-it", hours24 = true)
+    private val english = words("values", hours24 = false)
+    private val rome = ZoneId.of("Europe/Rome")
+    private val sunday = "2026-12-27T09:41"
+
+    private fun written(typed: String, at: String = sunday): Written? =
+        writtenIn(typed, LocalDateTime.parse(at).atZone(rome).toInstant().toEpochMilli(), rome, Locale.ITALY)
+
+    /** The large letters of its card, the pieces one after the other as a line has them. */
+    private fun PlanWords.card(typed: String, at: String = sunday): String {
+        val one = written(typed, at)
+        assertNotNull(typed, one)
+        return said(one!!, LocalDate.parse(at.take(10)), rome).joinToString(" ")
+    }
+
+    private fun PlanWords.spoken(typed: String, at: String = sunday) = aloud(written(typed, at)!!, LocalDate.parse(at.take(10)), rome)
+
+    @Test
+    fun `an hour with its sign or a date with its month makes a card, and so does a day alone for what is always an event`() {
+        for (typed in listOf(
+            "dentista martedì alle 15", "riunione domani dalle 9 alle 10", "compleanno di Luca il 12 gennaio", "ferie dal 12 al 16 gennaio",
+            "chiamare il commercialista alle 11", "palestra ogni martedì alle 18", "cena il 3 dicembre alle 20", "dentist on Tuesday at 3pm",
+            "cena sabato 20:30", "12 gennaio ferie", "meeting tomorrow 9-10am",
+            // A day alone, where the first word is always an event: an article before it does not count.
+            "dentista giovedì", "cena domani", "dentista il 12", "la riunione domani", "dinner tomorrow", "l'esame lunedì",
+            "Visita medica venerdì",
+        )) assertTrue(typed, written(typed)?.shown == true)
+    }
+
+    @Test
+    fun `what is looked for has none, as the column of the design says`() {
+        for (typed in listOf(
+            "venerdì 17", "Formula 1", "meteo domani", "farmacia aperta domenica", "ricetta pollo alle mandorle", "10:30",
+            "orari treni domani", "treni per Milano domani", "cinema sabato", "festa domani", "Saturday in the Park",
+            // How often alone says no day: «ogni mese» is not when.
+            "riunione ogni mese", "bolletta il 5 di ogni mese",
+        )) assertFalse(typed, written(typed)?.shown == true)
+    }
+
+    @Test
+    fun `the clue decides, and of a day alone the first word of the title`() {
+        val day = LocalDate.of(2027, 1, 12)
+        assertTrue(Written("meteo", day, by = Clue.Hour, begin = LocalTime.of(9, 0)).shown)
+        assertTrue(Written("meteo", day, by = Clue.Date).shown)
+        for (by in listOf(Clue.Weekday, Clue.FromToday, Clue.DayNumber)) {
+            assertFalse("$by", Written("meteo", day, by = by).shown)
+            assertTrue("$by", Written("Dentista Rossi", day, by = by).shown)
+            assertTrue("$by", Written("il Dentista", day, by = by).shown)
+            assertFalse("$by", Written("il", day, by = by).shown)
+        }
+        assertFalse(Written("dentista", day, by = Clue.Often).shown)
+    }
+
+    @Test
+    fun `the title has its capital`() {
+        assertEquals("Dentista", Written("dentista", LocalDate.of(2027, 1, 12), by = Clue.Date).heading())
+        assertEquals("Ferie in Val d'Aosta", Written("Ferie in Val d'Aosta", LocalDate.of(2027, 1, 12), by = Clue.Date).heading())
+        assertEquals("Èvora", Written("èvora", LocalDate.of(2027, 1, 12), by = Clue.Date).heading())
+    }
+
+    @Test
+    fun `when it is, as the table of the design writes it`() {
+        assertEquals("Martedì 29, alle 15:00", italian.card("dentista martedì alle 15"))
+        assertEquals("Tuesday 29, at 3:00 PM", english.card("dentista martedì alle 15"))
+        assertEquals("Domani, lunedì 28, 09:00 – 10:00", italian.card("riunione domani dalle 9 alle 10"))
+        assertEquals("Tomorrow, Monday 28, 9:00 – 10:00 AM", english.card("riunione domani dalle 9 alle 10"))
+        assertEquals("Martedì 12 gennaio, tutto il giorno", italian.card("compleanno di Luca il 12 gennaio"))
+        assertEquals("Tuesday 12 January, all day", english.card("compleanno di Luca il 12 gennaio"))
+        assertEquals("Martedì 12 – sabato 16 gennaio", italian.card("ferie dal 12 al 16 gennaio"))
+        assertEquals("Tuesday 12 – Saturday 16 January", english.card("ferie dal 12 al 16 gennaio"))
+        assertEquals("Oggi, domenica 27, alle 11:00", italian.card("chiamare il commercialista alle 11"))
+        assertEquals("Domani, lunedì 28, alle 11:00", italian.card("chiamare il commercialista alle 11", at = "2026-12-27T12:00"))
+        assertEquals("Ogni martedì, alle 18:00", italian.card("palestra ogni martedì alle 18"))
+        assertEquals("Every Tuesday, at 6:00 PM", english.card("palestra ogni martedì alle 18"))
+        assertEquals("Venerdì 3 dicembre 2027, alle 20:00", italian.card("cena il 3 dicembre alle 20"))
+    }
+
+    @Test
+    fun `next friday, written on three days`() {
+        assertEquals("Domani, venerdì 1, alle 15:00", italian.card("dentista venerdì prossimo alle 15", at = "2026-12-31T10:00"))
+        assertEquals("Venerdì 1, alle 15:00", italian.card("dentista venerdì prossimo alle 15", at = "2026-12-30T10:00"))
+        assertEquals("Venerdì 8 gennaio, alle 15:00", italian.card("dentista venerdì prossimo alle 15", at = "2027-01-01T10:00"))
+    }
+
+    @Test
+    fun `more days, which may begin tomorrow and end in another month`() {
+        assertEquals("Domani, lunedì 28 – mercoledì 6 gennaio", italian.card("ferie dal 28 dicembre al 6 gennaio"))
+        assertEquals("Lunedì 4 – mercoledì 6 gennaio", italian.card("ferie dal 4 al 6 gennaio"))
+        assertEquals("Domenica 31 gennaio – martedì 2 febbraio", italian.card("ferie dal 31 gennaio al 2 febbraio"))
+        // Further than six months, with the year, once.
+        assertEquals("Martedì 3 – giovedì 5 agosto 2027", italian.card("ferie dal 3 al 5 agosto", at = "2027-01-14T10:30"))
+    }
+
+    @Test
+    fun `how often it repeats, where it is not every week or every day, comes last`() {
+        val day = LocalDate.of(2027, 1, 12)
+        val today = LocalDate.of(2026, 12, 27)
+        fun card(every: Repeat, begin: LocalTime? = null) = italian.said(Written("x", day, begin = begin, every = every, by = Clue.Date), today, rome).joinToString(" ")
+        assertEquals("Martedì 12 gennaio, tutto il giorno, ogni mese", card(Repeat(ChronoUnit.MONTHS)))
+        assertEquals("Martedì 12 gennaio, alle 09:00, ogni anno", card(Repeat(ChronoUnit.YEARS), LocalTime.of(9, 0)))
+        assertEquals("Martedì 12 gennaio, alle 09:00, si ripete", card(Repeat(ChronoUnit.WEEKS, times = 2), LocalTime.of(9, 0)))
+        assertEquals("Ogni giorno, alle 07:00", card(Repeat(ChronoUnit.DAYS), LocalTime.of(7, 0)))
+        assertEquals("Ogni lunedì e giovedì, alle 07:00", card(Repeat(ChronoUnit.WEEKS, days = setOf(DayOfWeek.THURSDAY, DayOfWeek.MONDAY)), LocalTime.of(7, 0)))
+        assertEquals("Ogni lunedì, mercoledì e venerdì, tutto il giorno", card(Repeat(ChronoUnit.WEEKS, days = setOf(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY))))
+        assertEquals("Ogni martedì, tutto il giorno", card(Repeat(ChronoUnit.WEEKS)))
+        assertEquals("Every Monday and Thursday, at 7:00 AM", english.said(Written("x", day, begin = LocalTime.of(7, 0), every = Repeat(ChronoUnit.WEEKS, days = setOf(DayOfWeek.MONDAY, DayOfWeek.THURSDAY)), by = Clue.Hour), today, rome).joinToString(" "))
+    }
+
+    @Test
+    fun `the pieces break only between them, and each keeps what goes after it`() {
+        val today = LocalDate.of(2026, 12, 27)
+        assertEquals(listOf("Domani,", "lunedì 28,", "09:00 – 10:00"), italian.said(written("riunione domani dalle 9 alle 10")!!, today, rome))
+        assertEquals(listOf("Martedì 12 –", "sabato 16 gennaio"), italian.said(written("ferie dal 12 al 16 gennaio")!!, today, rome))
+        assertEquals(listOf("Ogni martedì,", "alle 18:00"), italian.said(written("palestra ogni martedì alle 18")!!, today, rome))
+        // Into the night, with the hours of both days; and a day later than that with its day.
+        assertEquals("Oggi, domenica 27, 20:30 – 02:00", italian.card("cenone dalle 20:30 alle 2"))
+        val long = Written("x", LocalDate.of(2026, 12, 29), LocalDate.of(2026, 12, 31), LocalTime.of(9, 0), LocalTime.of(18, 0), by = Clue.Hour)
+        assertEquals(listOf("Martedì 29,", "09:00 –", "giovedì 31,", "18:00"), italian.said(long, today, rome))
+    }
+
+    @Test
+    fun `read aloud the date is whole, also where it is written short`() {
+        assertEquals("martedì 29 dicembre, alle 15:00", italian.spoken("dentista martedì alle 15"))
+        assertEquals("domani, venerdì 1 gennaio, alle 15:00", italian.spoken("dentista venerdì prossimo alle 15", at = "2026-12-31T10:00"))
+        assertEquals("domani, lunedì 28 dicembre, dalle 09:00 alle 10:00", italian.spoken("riunione domani dalle 9 alle 10"))
+        assertEquals("martedì 12 gennaio – sabato 16 gennaio", italian.spoken("ferie dal 12 al 16 gennaio"))
+        assertEquals("martedì 12 gennaio, tutto il giorno", italian.spoken("compleanno di Luca il 12 gennaio"))
+        assertEquals("ogni martedì, alle 18:00", italian.spoken("palestra ogni martedì alle 18"))
+        assertEquals("venerdì 3 dicembre 2027, alle 20:00", italian.spoken("cena il 3 dicembre alle 20"))
+        assertEquals("Tuesday 29 December, at 3:00 PM", english.spoken("dentista martedì alle 15"))
+    }
+
+    @Test
+    fun `the day of a new event always has the name of the day`() {
+        val today = LocalDate.of(2026, 12, 27)
+        val words = italian.words
+        assertEquals("Oggi, domenica 27", words.planned(today, today))
+        assertEquals("Domani, lunedì 28", words.planned(today.plusDays(1), today))
+        assertEquals("Venerdì 1", words.planned(LocalDate.of(2027, 1, 1), today))
+        assertEquals("Lunedì 4 gennaio", words.planned(LocalDate.of(2027, 1, 4), today))
+        assertEquals("Venerdì 3 dicembre 2027", words.planned(LocalDate.of(2027, 12, 3), today))
+        assertEquals("Tomorrow, Monday 28", english.words.planned(today.plusDays(1), today))
+    }
+
+    @Test
+    fun `what is typed whole as the name of something found is that, and no event`() {
+        assertTrue(wholeName("Saturday in the Park", "Saturday In The Park"))
+        assertTrue(wholeName("saturday in the park ", "Saturday in the Park"))
+        assertTrue(wholeName("Caffè martedì", "caffe martedi"))
+        assertTrue(wholeName("Mario Rossi", "Mario  Rossi"))
+        assertFalse(wholeName("Saturday in the Park at 5", "Saturday in the Park"))
+        assertFalse(wholeName("cena con Mario Rossi domani", "Mario Rossi"))
+        assertFalse(wholeName("dentista", null))
+        assertFalse(wholeName("  ", ""))
+    }
+
+    @Test
+    fun `a song, somebody or a place that is typed whole leaves no card, and one that has only some of the words does`() {
+        val song = Section<Found>(Group.Music, listOf(Found.Tune(Filed(1, "park.mp3", Folder("", "Music"), "audio/mpeg", 0), Song(Tag("Saturday in the Park"), null, null))))
+        val person = Section<Found>(Group.People, listOf(Found.Human(Person(3, "key", "Cena Martedì", "Lunedì Sera", null, emptyList(), null))))
+        val place = Section<Found>(Group.Events, listOf(Found.Event(Event(1, 1, 0, 1, false, "Prove", "Teatro domani alle 9", null, null), Said.Now(1), true, null, true, true)))
+        assertTrue(namedIn("saturday in the park", listOf(song)))
+        assertTrue(namedIn("cena martedi", listOf(place, person)))
+        assertTrue(namedIn("lunedì sera", listOf(person)))
+        assertTrue(namedIn("Teatro domani alle 9", listOf(place)))
+        assertFalse(namedIn("Saturday in the Park alle 17", listOf(song, person, place)))
+        assertFalse(namedIn("cena martedì alle 20", listOf(song, person, place)))
+        assertFalse(namedIn("cena martedì", emptyList()))
+    }
+
+    @Test
+    fun `the calendar is given the days of one all day as they are both in UTC and on the clock of the phone, at no midnight`() {
+        val holiday = written("ferie dal 12 al 16 gennaio")!!
+        val zones = listOf("Europe/Rome", "UTC", "America/New_York", "Pacific/Kiritimati", "Etc/GMT+12", "Asia/Kathmandu", "Pacific/Chatham")
+        for (zone in zones.map(ZoneId::of)) {
+            val given = holiday.given(zone)
+            for ((key, day) in listOf(EVENT_BEGIN to "2027-01-12", EVENT_END to "2027-01-16")) {
+                val at = Instant.ofEpochMilli(given.getValue(key) as Long)
+                for (clock in listOf(ZoneOffset.UTC, zone)) {
+                    assertEquals("$zone, $key in $clock", LocalDate.parse(day), at.atZone(clock).toLocalDate())
+                    assertNotEquals("$zone, $key in $clock", LocalTime.MIDNIGHT, at.atZone(clock).toLocalTime())
+                }
+            }
+            assertEquals(true, given[EVENT_ALL_DAY])
+            assertEquals("Ferie", given[EVENT_TITLE])
+        }
+        // In Rome in winter, half an hour before noon in UTC and half an hour after it on the clock.
+        assertEquals(Instant.parse("2027-01-12T11:30:00Z").toEpochMilli(), holiday.given(rome)[EVENT_BEGIN])
+        assertEquals(Instant.parse("2027-01-16T11:30:00Z").toEpochMilli(), holiday.given(rome)[EVENT_END])
+        // One of a day begins and ends on that day.
+        val birthday = written("compleanno di Marco il 12 gennaio")!!.given(rome)
+        assertEquals(Instant.parse("2027-01-12T11:30:00Z").toEpochMilli(), birthday[EVENT_BEGIN])
+        assertEquals(birthday[EVENT_BEGIN], birthday[EVENT_END])
+    }
+
+    @Test
+    fun `of one with its hours the calendar is given what was written, with the title of the card`() {
+        for (typed in listOf("dentista martedì alle 15", "riunione domani dalle 9 alle 10", "palestra ogni martedì alle 18")) {
+            val one = written(typed)!!
+            assertEquals(typed, one.extras(rome) + (EVENT_TITLE to one.heading()), one.given(rome))
+        }
+        val dentist = written("dentista martedì alle 15")!!.given(rome)
+        assertEquals("Dentista", dentist[EVENT_TITLE])
+        assertEquals(false, dentist[EVENT_ALL_DAY])
+        // The end that is not written is an hour after the begin.
+        assertEquals(dentist.getValue(EVENT_BEGIN) as Long + 3_600_000L, dentist[EVENT_END])
+        assertEquals("FREQ=WEEKLY;BYDAY=TU", written("palestra ogni martedì alle 18")!!.given(rome)[EVENT_RULE])
+    }
+}

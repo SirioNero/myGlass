@@ -54,7 +54,10 @@ data class Choices(
 /**
  * The groups that are on before anybody says so. It is a closed list, of those that ask nothing: neither Android for a
  * permission, nor another app for what it has. The results from the web are one row that asks nothing of anybody until it is
- * touched, and so is the row of a note, which is there only where somebody chose with a finger where notes go ([Choices.notes]).
- * Any other, now or in another version, is off until it is written that it is on.
+ * touched, and so are a new event, which only a touch opens in the calendar app, and the row of a note, which is there only where
+ * somebody chose with a finger where notes go ([Choices.notes]). Any other, now or in another version, is off until it is written
+ * that it is on.
  */
-private val FROM_THE_START = setOf(Group.Sums, Group.Apps, Group.Actions, Group.Pages, Group.Downloads, Group.Web, Group.Stores, Group.Jot, Group.FromWeb)
+private val FROM_THE_START = setOf(
+    Group.Sums, Group.Apps, Group.Actions, Group.Pages, Group.Downloads, Group.Plan, Group.Web, Group.Stores, Group.Jot, Group.FromWeb,
+)

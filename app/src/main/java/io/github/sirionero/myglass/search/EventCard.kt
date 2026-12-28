@@ -88,12 +88,12 @@ private const val LARGE = 1.15f
 private const val DOT = "\u00A0·"
 
 /** The pieces of when it is in one text, that breaks only between them: the hours go under the day whole, or stay beside it. */
-private fun List<String>.joined(after: String): String =
+internal fun List<String>.joined(after: String): String =
     mapIndexed { at, piece -> piece.replace(' ', '\u00A0') + if (at < lastIndex) after else "" }.joinToString(" ")
 
 /** The words of the events in the language of the texts, and the hours as the phone writes them. */
 @Composable
-private fun rememberWords(): Words {
+internal fun rememberWords(): Words {
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
     return remember(context, configuration) { context.eventWords() }

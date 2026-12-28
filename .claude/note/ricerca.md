@@ -3,11 +3,12 @@
 - Ricerca (`search/`; la pagina "Ricerca", dal segno in fondo al campo e da Aspetto, è `ui/SearchScreen.kt`): un campo
   solo trova app, azioni dentro le app, conversazioni, pagine delle Impostazioni, conti e misure, contatti, impegni del
   calendario (`impegni.md`), le cose di casa, musica, file, app da scaricare, e per il resto apre web e negozi; con un
-  tocco anche i primi risultati del web, e quello che hanno le app di musica. Quello che si scrive non va nel log, non si
+  tocco anche i primi risultati del web, quello che hanno le app di musica, e un impegno nuovo scritto a parole, che si apre
+  già riempito nel calendario (`ricerca-scrivere.md`). Quello che si scrive non va nel log, non si
   salva, alla tastiera si chiede di non impararlo, ed esce da myGlass solo aprendo un risultato in un'altra app, con un tocco
-  o col tasto Vai, toccando un'app di musica sotto «Cerca … in», che lo riceve, toccando «Scrivi “…” in», che lo scrive
-  nell'elenco scelto, attraverso l'app della casa, o lo passa all'app di note scelta, o toccando «Mostra risultati dal web»,
-  che lo manda a Wikipedia.
+  o col tasto Vai, toccando un'app di musica sotto «Cerca … in», che lo riceve, la scheda di un impegno nuovo, che lo dà al
+  calendario, «Scrivi “…” in», che lo scrive nell'elenco scelto, attraverso l'app della casa, o lo passa all'app di note
+  scelta, o «Mostra risultati dal web», che lo manda a Wikipedia.
 
 - Ci si arriva in due modi, e sono due schermate (`home/Library.kt`). Toccando "Cerca", o tirando giù la Home, è in
   focus (`Sheet.focus`): il campo col cursore e la tastiera, "Più usate" (quelle che ci sono, al più una riga), e
@@ -137,7 +138,7 @@
   abbiano risposto tutti (`firstOf` e `Go`), o al nome di un contatto risponderebbe la riga del web, che c'è sempre. Una
   riga che suona, una canzone o una registrazione, non la apre e non la evidenzia mai: se è la prima Vai abbassa la
   tastiera e basta, e non apre quella che ha sotto, che nessuno ha chiesto. Così una cosa di casa che la sua app non mostra;
-  e non ne comanda nessuna. Una riga di un tipo nuovo lo deve dire in `Found.byGo`, che è un `when` senza `else`.
+  e non ne comanda nessuna. E la scheda di un impegno nuovo: quello che si è scritto va al calendario solo col tocco. Una riga di un tipo nuovo lo deve dire in `Found.byGo`, che è un `when` senza `else`.
   `SearchSpeedTest` guarda quanto ci mette una lettera.
 - Una riga vale un tocco solo mezzo secondo dopo che è arrivata dov'è tra le altre, come un tasto di casa (`Arrivals` in
   `Press.kt`, con `LateRowTest`; la guarda `Touched`): chi tarda va in fondo, ma può arrivare dove andava un dito, e le

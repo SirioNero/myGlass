@@ -10,7 +10,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** What is found, by what it is: in this order on the screen. */
-enum class Group { Sums, Apps, Actions, Chats, Pages, People, Events, House, Music, Sms, Notices, Files, Downloads, Web, Stores, Jot, FromWeb }
+enum class Group { Sums, Apps, Actions, Chats, Pages, People, Events, House, Music, Sms, Notices, Files, Downloads, Plan, Web, Stores, Jot, FromWeb }
 
 /**
  * The rows of a [group], the best first. A source that is not there yet has none, and what it finds [later], once it is: nobody

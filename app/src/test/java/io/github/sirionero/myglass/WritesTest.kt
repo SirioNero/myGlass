@@ -62,14 +62,14 @@ class WritesTest {
 
     @Test
     fun `one that is not there any more goes with the letter, and what the slow sources found stays`() {
-        val found = Answers(listOf(section(Group.People, "p"), section(Group.Events, "e"), section(Group.Web, "w"), section(Group.FromWeb, "f")), listOf(section(Group.Files, "late")))
-        // A row that writes was there with the letter before: Group.Events stands for it here, as one that is made of the words alone.
-        val made = setOf(Group.Events, Group.Web, Group.FromWeb)
+        val found = Answers(listOf(section(Group.People, "p"), section(Group.Plan, "e"), section(Group.Web, "w"), section(Group.FromWeb, "f")), listOf(section(Group.Files, "late")))
+        // The card of a new event was there with the letter before.
+        val made = setOf(Group.Plan, Group.Web, Group.FromWeb)
         assertEquals("People[p] Web[w2] FromWeb[f2] | Files[late]", found.ofNow(listOf(section(Group.Web, "w2"), section(Group.FromWeb, "f2")), made).said())
         // Back with the next letter, it has its rows of now.
-        assertEquals("People[p] Events[e2] Web[w2] FromWeb[f2] | Files[late]", found.ofNow(listOf(section(Group.Events, "e2"), section(Group.Web, "w2"), section(Group.FromWeb, "f2")), made).said())
+        assertEquals("People[p] Plan[e2] Web[w2] FromWeb[f2] | Files[late]", found.ofNow(listOf(section(Group.Plan, "e2"), section(Group.Web, "w2"), section(Group.FromWeb, "f2")), made).said())
         // What was not made so waits for its source, even where the words alone have nothing.
-        assertEquals("People[p] Events[e] Web[w] FromWeb[f] | Files[late]", found.ofNow(emptyList(), emptySet()).said())
+        assertEquals("People[p] Plan[e] Web[w] FromWeb[f] | Files[late]", found.ofNow(emptyList(), emptySet()).said())
         assertEquals("People[p] | Files[late]", found.ofNow(emptyList(), made).said())
     }
 

@@ -45,6 +45,9 @@ enum class Mark(val path: String) {
 
     /** The events of the calendar: the same sign as the widget of the events has. */
     Calendar("M6.5 5.5H17.5A2 2 0 0 1 19.5 7.5V17.5A2 2 0 0 1 17.5 19.5H6.5A2 2 0 0 1 4.5 17.5V7.5A2 2 0 0 1 6.5 5.5M4.5 9.75H19.5M8.5 3.75V6.5M15.5 3.75V6.5"),
+
+    /** A new event, where Android asks which calendar opens it: a sheet of the calendar, with a plus. */
+    NewDay("M6.5 6H17.5A2 2 0 0 1 19.5 8V17.5A2 2 0 0 1 17.5 19.5H6.5A2 2 0 0 1 4.5 17.5V8A2 2 0 0 1 6.5 6M4.5 10H19.5M8.5 4V7.5M15.5 4V7.5M12 12.25V16.75M9.75 14.5H14.25"),
     Folder(Glyph.Files.path),
     Globe("M12 4A8 8 0 1 0 12 20A8 8 0 1 0 12 4M4 12H20M12 4C8.4 8 8.4 16 12 20C15.6 16 15.6 8 12 4"),
     Bag("M7.5 8.5H16.5A1.5 1.5 0 0 1 18 9.9L18.7 17.85A2 2 0 0 1 16.7 20H7.3A2 2 0 0 1 5.3 17.85L6 9.9A1.5 1.5 0 0 1 7.5 8.5M9 8.5V7.5A3 3 0 0 1 15 7.5V8.5"),
