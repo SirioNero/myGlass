@@ -529,12 +529,8 @@ def killed():
         raise Wrong(f"myGlass's process was {process}, and is {pr.running() or 'none'}")
     if asking("Spotify") in after:
         raise Wrong(f"20 s after myCar was killed the row still says «{asking('Spotify')}»")
-    # Again: myCar wakes for the next touch.
-    seen = ask(WORDS, "Spotify", "16-after-killed")
-    note(f"after it was killed, again: {timeline(seen)}")
-    if seen["answers"] is None:
-        raise Wrong(f"after myCar was killed, a new touch brought nothing: {timeline(seen)}")
-    return f"the row said {after or 'nothing'} 20 s after; a new touch: {timeline(seen)}"
+    # That a new touch wakes it again is seen by the switch, further on: one page less asked of Spotify.
+    return f"the row said {after or 'nothing'} within 20 s, and myGlass is the same process"
 
 
 def page_switch(want):
@@ -681,7 +677,7 @@ STEPS = [
     ("all", "«Tutti i risultati in Spotify» opens Spotify's page of results", all_results, False),
     ("videos", "YouTube among the videos: its row, the videos, one that opens", videos, False),
     ("offline", "no network: the row says so, with «Tutti i risultati in Spotify»", offline, False),
-    ("killed", "myCar killed while it searches: myGlass stays, the row says something true, and a new touch works", killed, False),
+    ("killed", "myCar killed while it searches: myGlass stays, and the row says something true", killed, False),
     ("switch", "the switch «myCar» of the page, off and on again", switch, False),
     ("kept", "the search closed and found again keeps its songs, and asks nobody", kept, False),
     ("quiet", "nothing of the words or of the songs in the log, nor in the files of the two apps", quiet, False),
