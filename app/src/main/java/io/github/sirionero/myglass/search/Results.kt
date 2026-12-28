@@ -147,6 +147,8 @@ fun SearchResults(
     val jotted = remember(typed.trim(), jotTo) { Jotting(typed.trim(), jotTo, search.notes.recent, SystemClock::elapsedRealtime) }
     var tail by remember { mutableStateOf(Tail("", emptySet(), Answers(emptyList()), false)) }
     var all by remember { mutableStateOf(emptySet<Group>()) }
+    // Whether the row of the events that are over is open: other words close it.
+    val past = remember(typed.trim()) { PastFold() }
     // The music apps that are on, those that refused, and what those that were asked said: all of it changes only with a touch.
     val players = search.players
     val musicApps by players.all.collectAsStateWithLifecycle()
@@ -222,7 +224,12 @@ fun SearchResults(
     val toPlayers = sources.offersPlayers && wordsGo && mayOfferPlayers(musicApps.orEmpty().map { it.app }, chosen.players, granted.players, refused)
     val pane = pieces(now.filter { it.group != Group.Apps }, under, offered, sends, late, playersOffered(tail.of, offered, toPlayers))
     val shown = (now + under.all).map { it.group }
-    fun few(section: Section<Found>) = shown.few(section.group, together = now.size + under.first.size, coming = section.rows.count { it is Found.Event && it.coming })
+    fun few(section: Section<Found>) =
+        shown.few(section.group, together = now.size + under.first.size, coming = section.rows.count { it is Found.Event && it.coming }, over = section.group == Group.Events && folds(section.rows))
+
+    // What is under the title of the events, where those over are under a row of their own (Past.kt); null for the other groups.
+    fun events(section: Section<Found>) =
+        if (section.group == Group.Events && folds(section.rows)) eventsPieces(section.rows, few(section), section.group in all, past.open, past.shown) else null
     val first = (pane.firstOrNull() as? Piece.Rows)?.section?.group
     val before = remember { Shown(typed, first) }
     SideEffect {
@@ -244,7 +251,8 @@ fun SearchResults(
     fun lit(one: Found) = searching.lights(one, one == best)
 
     // Whether there are more of its rows, for who asks for them.
-    fun others(section: Section<Found>) = section.group != Group.Stores && section.group !in all && section.rows.size > few(section)
+    fun others(section: Section<Found>) =
+        events(section)?.let { it.last() !is EventsPiece.Row } ?: (section.group != Group.Stores && section.group !in all && section.rows.size > few(section))
     val rows: LazyListScope.() -> Unit = {
         for ((at, piece) in pane.withIndex()) if (piece is Piece.Rows) item(key = piece.section.group, contentType = "group") {
             val section = piece.section
@@ -263,8 +271,9 @@ fun SearchResults(
             // The board of a room ends with its tiles: at the end of the pane there is as much under them as at their sides.
             val below = if (at == pane.lastIndex && !others(section) && section.rows.lastOrNull() is Found.Board) 8.dp else 0.dp
             Column((if (slow) Modifier.animateItem(tween(160), null, null) else Modifier).padding(top = over, bottom = below)) {
-                val more = others(section)
-                val some = if (more) section.rows.take(few(section)) else section.rows
+                val pieces = events(section)
+                val more = pieces == null && others(section)
+                val some = if (pieces != null) emptyList() else if (more) section.rows.take(few(section)) else section.rows
                 if (section.group == Group.House) {
                     HouseHeading(searching, some.flatMap { it.houseIds }, Modifier.padding(start = ROW_SIDE, end = ROW_SIDE, bottom = 8.dp))
                 } else if (title != null) {
@@ -281,6 +290,7 @@ fun SearchResults(
                     Hair(seen = !lit(some.last()))
                     More { all += section.group }
                 }
+                if (pieces != null) EventsUnder(searching, pieces, past, ::lit, { all += section.group }) { FoundRow(searching, it, it == best, home, typed, sight, apps, jotted) }
             }
         } else if (piece is Piece.Offers) item(key = "offers") {
             Column(Modifier.animateItem(tween(160), null, null).padding(top = if (at == 0) 0.dp else if (pane.underTitledWeb(at)) 20.dp else 12.dp)) {
@@ -311,7 +321,7 @@ fun SearchResults(
     // shows the other rows of a group is one of them: what it shows comes where it was. Those behind it are not. So are what is
     // offered, the row that sends the words to the music apps and what those said: what grows or goes there moves all that is
     // under it.
-    val arrivals = pane.arrivals({ it.arrival }, { if (others(it)) few(it) else it.rows.size }, sendTo.map { it.app }) { app ->
+    val arrivals = pane.arrivals({ it.arrival }, { if (others(it)) few(it) else it.rows.size }, sendTo.map { it.app }, { events(it)?.arrivals { one -> one.arrival } }) { app ->
         (asked.firstOrNull { it.app == app }?.heard as? Heard.Songs)?.songs.orEmpty().map { it.id }
     }
     SideEffect { searching.came.are(arrivals, SystemClock.uptimeMillis()) }
@@ -417,7 +427,7 @@ internal fun Hair(seen: Boolean = true) =
 
 /** The last row of a group that has others. */
 @Composable
-private fun More(show: () -> Unit) = Box(
+internal fun More(show: () -> Unit) = Box(
     Modifier.fillMaxWidth().press(onClick = show).heightIn(min = RowHeight).padding(start = ROW_TEXT, end = ROW_SIDE),
     Alignment.CenterStart,
 ) { Say(stringResource(R.string.find_more), Type.Small.copy(fontWeight = FontWeight.Medium), lines = 1) }

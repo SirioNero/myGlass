@@ -220,7 +220,8 @@ private fun EventGround(
 
 /**
  * The first event that was found: its title; when it is, in large letters; and its place, with the arrow that shows it on the map
- * of the phone, which only a finger on it opens. Beside them the line of its calendar, as long as they are.
+ * of the phone, which only a finger on it opens. Beside them the line of its calendar, as long as they are. One that is over says so
+ * over its title, and how long ago (PastLine), and TalkBack says that first.
  */
 @Composable
 internal fun EventCard(searching: Searching, one: Found.Event, best: Boolean) {
@@ -232,7 +233,8 @@ internal fun EventCard(searching: Searching, one: Found.Event, best: Boolean) {
     val title = event.title ?: words.untitled
     val place = remember(event, words) { words.place(event) }
     val said = remember(one, words) { words.pieces(one.said, zone, withDay).joined(",") }
-    val spoken = remember(one, words) { listOfNotNull(title, words.spoken(one.said, zone, withDay), place).joinToString(". ") }
+    val over = if (one.coming) null else pastSpoken(one.ago)
+    val spoken = remember(one, words, over) { listOfNotNull(over, title, words.spoken(one.said, zone, withDay), place).joinToString(". ") }
     val colour = rememberLine(event)
     // The room of the arrow, as wide as it is and as high, is there from the first frame, also before it is known which map opens it,
     // and stays empty where the phone has none: when it comes the place keeps its lines, and nothing under the card moves.
@@ -247,6 +249,7 @@ internal fun EventCard(searching: Searching, one: Found.Event, best: Boolean) {
                 .onPlaced { reach.column = it }
                 .drawBehind { stroke(colour, CARD_INSET.toPx(), reach.bottom(size.height) - CARD_INSET.toPx()) },
         ) {
+            if (!one.coming) PastLine(one.ago)
             Say(title, Type.Head, if (event.title == null) theme.soft else theme.ink, Modifier.clearAndSetSemantics { }, lines = 2)
             Say(
                 said, Type.Section, if (one.coming) theme.ink else theme.soft,

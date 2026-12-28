@@ -390,6 +390,22 @@
     <string name="events_none_detail">Android non ha calendari: li crea un account o un’app. Se %1$s tiene gli impegni per sé, accendi la sua sincronizzazione.</string>
     <string name="events_none_detail_any">Android non ha calendari: li crea un account o un’app. Se un’app tiene gli impegni per sé, accendi la sua sincronizzazione.</string>
     <string name="events_open_any">Apri il calendario</string>
+    <!-- What is over, among the events found: above the title of the card, and the row that opens the others under itself. -->
+    <string name="events_past">Passato</string>
+    <string name="events_past_all">Impegni passati</string>
+    <string name="events_past_others">Altri impegni passati</string>
+    <plurals name="events_ago_weeks">
+        <item quantity="one">una settimana fa</item>
+        <item quantity="other">%1$d settimane fa</item>
+    </plurals>
+    <plurals name="events_ago_months">
+        <item quantity="one">un mese fa</item>
+        <item quantity="other">%1$d mesi fa</item>
+    </plurals>
+    <plurals name="events_ago_years">
+        <item quantity="one">un anno fa</item>
+        <item quantity="other">%1$d anni fa</item>
+    </plurals>
     <string name="why">Perché?</string>
     <!-- The language of these texts, in which the names of the days and of the months beside them are written: never another one. -->
     <string name="events_language">it</string>
