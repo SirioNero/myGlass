@@ -216,7 +216,8 @@
     "Dentro le app di musica" in vista, sopra la barra (`Searching.show(players = true)`): a nessuna app arriva niente, e la
     scelta resta a un dito, lì. Il blocco finisce 12 dp sopra la barra di Android, come in `Fold`: la pagina continua sotto di
     lei, e da sola Compose ne porta il fondo al fondo dello schermo, con l'interruttore dell'ultima app dove comincia il gesto
-    Home. Tutta la barra anche con la tastiera su, che il tocco ha mandato via: mentre il blocco arriva la pagina cresce. La X
+    Home. Lo stesso fa la riga di una fonte da cui si apre la pagina («Cerca anche nei file»). Tutta la barra anche con la
+    tastiera su, che il tocco ha mandato via: mentre il blocco arriva la pagina cresce. La X
     non la propone più: tra i posti da non proporre (`Choices.quiet`) c'è `Players`, che non è il nome di nessun gruppo.
   - Il tocco apre un collegamento su un thread suo, con un `Looper` suo: lì `androidx.media` legge quello che l'app manda, e
     con quella di una ricerca non si ripara da niente (una classe che non conosce, una lista d'altro). Un'eccezione finisce
