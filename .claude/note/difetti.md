@@ -56,3 +56,7 @@
   qualcosa nell'elenco tirato su: le risposte stanno in memoria per un gruppo di parole solo (`MusicApps.keep`,
   `WebAnswers.keep`), e riaperta la ricerca le righe le richiedono al tocco. Le parole, i gruppi aperti, la riga dei passati e
   il punto restano (letto, non provato).
+- L'icona di un servizio di myCar resta l'iniziale per un'ora se la prima ricerca dopo il sì è senza rete e quella dopo, almeno 10
+  secondi più tardi, ce l'ha: la sua prima domanda fa andare myCar a prenderla, e la risposta ancora vuota comincia il riposo
+  (`iconMissed` in `search/CarSongs.kt`; letto, non provato). Rimedio: il riposo solo da una risposta vuota arrivata almeno 10
+  secondi dopo un'altra della stessa ricerca.
