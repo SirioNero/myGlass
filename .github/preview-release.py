@@ -12574,10 +12574,12 @@ JOT_OFF = ("house-notes-off", "rinnovare il bollo", "Friend non lo permette anco
 # and three words, for which who has never chosen where notes go is offered to.
 JOT_LONG = "lavare bene il tappeto del salotto"
 JOT_SLOW, JOT_LATE, JOT_APP, JOT_THREE = "comprare il pane", "lavare le tende", "comprare le uova", "riparare il rubinetto"
+# So short that with letters at 130% its row has a title of one line, and what is said under it one line too (jot_seen_some).
+JOT_SHORT = "pane e latte"
 # A kind of apps that F-Droid has many of, and the phone none: twenty to download can be over the row.
 JOT_FAR = "giochi da tavolo"
 # All that is typed for notes; and of it, the words that nothing else of myGlass would write in the log.
-JOT_TYPED = (JOT, JOT_SLOW, JOT_APP, JOT_LATE, JOT_LONG, JOT_THREE, JOT_FAR, JOT_OFF[1], *(typed for _, typed, _ in JOT_FAILS))
+JOT_TYPED = (JOT, JOT_SLOW, JOT_SHORT, JOT_APP, JOT_LATE, JOT_LONG, JOT_THREE, JOT_FAR, JOT_OFF[1], *(typed for _, typed, _ in JOT_FAILS))
 JOT_SECRET = {"comprare", "latte", "uova", "regalo", "ritirare", "scarpe", "prenotare", "dentista", "rinnovare", "bollo", "lavare", "tende", "tappeto", "salotto", "riparare", "rubinetto", "tavolo"}
 WRITE_NOTES, NOWHERE, SAME = "Scrivi le note in", "Nessun posto", "Spesa (2)"
 JOT_WRITTEN, MAYBE = f"Scritta in Note. {JOT}", "Forse scritta in Note. Controlla l’elenco in\u00a0Home\u00a0Assistant"
@@ -12845,15 +12847,21 @@ def jot_scrolled():
     for _ in range(3):
         touch("swipe", 540, 1900, 540, 700, 1500)
         time.sleep(1)
-    # Up to it again, slowly, whichever it says when it comes, and then a little further, for all of it: by short ways, as a finger
-    # that goes on down once the list is at its top takes the search away (28 December 2026).
+    # Up to it again, whichever it says when it comes, and then a little further, for all of it: by short ways, as a finger that goes
+    # on down once the list is at its top takes the search away, and none too slow: on a busy emulator a finger that hardly moves is
+    # one held down, which opens the menu of the app under it (28 December 2026). Back sends that away.
+    def up(by, takes):
+        touch("swipe", 540, 900, 540, 900 + by, takes)
+        time.sleep(1)
+        if find("Apri nel browser"):
+            back()
+            time.sleep(1)
     for _ in range(30):
         if find(written) or find(jot_row(JOT_FAR)):
             break
-        touch("swipe", 540, 900, 540, 1200, 1500)
-        time.sleep(1)
-    touch("swipe", 540, 900, 540, 1000, 1500)
-    time.sleep(2)
+        up(300, 700)
+    up(100, 250)
+    time.sleep(1)
     if not wait(written, undo_of(JOT_FAR), within=10) or find(jot_row(JOT_FAR)):
         raise Wrong(f"the row went out of sight and came back, and does not say that its line is written, with Annulla. On the screen: {words()}")
     picture("jot-scrolled-back")
@@ -13096,7 +13104,7 @@ def jot_themes(looks=JOT_ON):
             # myGlass begins again with each look: what may have gone before is forgotten, and the words can be the same.
             typed, slow = JOT, JOT_SLOW
             if letters == JOT_SOME:
-                jot_seen_some(name, slow)
+                jot_seen_some(name)
                 continue
             look_for(typed, jot_row(typed))
             picture(f"jot-themes-{name}-write")
@@ -13126,13 +13134,13 @@ def jot_themes(looks=JOT_ON):
         home()
 
 
-def jot_seen_some(name, slow):
-    """With letters at 130%, in a picture, the row maybe written: under a short note one line is left, and what says where to look is
-    whole in it, in the words of before if those of now are not."""
+def jot_seen_some(name):
+    """With letters at 130%, in a picture, the row of a short note maybe written: under its title one line is left, where «Controlla
+    l’elenco in Home Assistant» is not whole, and the short words are. Who has the screen read hears the long ones."""
     notes_is("house-notes-slow")
-    look_for(slow, jot_row(slow))
+    look_for(JOT_SHORT, jot_row(JOT_SHORT))
     time.sleep(1)
-    go(on(jot_row(slow)), jot_row(slow, "Scrivo…"), fault=Wrong, within=10)
+    go(on(jot_row(JOT_SHORT)), jot_row(JOT_SHORT, "Scrivo…"), fault=Wrong, within=10)
     if not wait(MAYBE, within=25):
         raise Wrong(f"the answer did not come in time, and the row does not say maybe. On the screen: {words()}")
     picture(f"jot-themes-{name}-maybe")

@@ -60,3 +60,7 @@
   secondi più tardi, ce l'ha: la sua prima domanda fa andare myCar a prenderla, e la risposta ancora vuota comincia il riposo
   (`iconMissed` in `search/CarSongs.kt`; letto, non provato). Rimedio: il riposo solo da una risposta vuota arrivata almeno 10
   secondi dopo un'altra della stessa ricerca.
+- Con le lettere al 130% o al 150% la riga di una nota cresce di una riga (circa 23 dp), e quelle sotto scendono, quando il suo titolo
+  passa da due righe a una: «Scrivi “comprare il pane” in Note» sfuma e ne tiene ancora due, mentre la frase sotto «Forse scritta in
+  Note» ne prende già due (il `Crossfade` del titolo in `search/JotBlock.kt`, `linesAfter` in `Jot.kt`; visto al 130%). Al 100%, 115%,
+  180% e 200% no. Rimedio, da vedere col direttore artistico: il titolo che se ne va sfuma senza occupare righe.
