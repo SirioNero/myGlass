@@ -6503,12 +6503,15 @@ def search_files_rtl():
     from the left, it was mostly out of it, on the right. myGlass has no words of that language: they are the English ones."""
     language = lambda which: adb("shell", f"cmd locale set-app-locales {APP} --user 0 --locales {which}")
     folder, share = "Show its folder", "Share"
+    # An app of the emulator is called Search in every language, and is on this Home before the button of the search, which is
+    # the one wider than high.
+    button = lambda: next((box for names, box in screen() if len(box) == 4 and SEARCH_EN.lower() in map(str.lower, names) and box[2] - box[0] > 1.5 * (box[3] - box[1])), None)
     home()
     try:
         language("he-IL")
-        if not wait(SEARCH_EN, within=40):
+        if not on_screen(button, 40):
             raise Unseen(f"in Hebrew the Home did not come back, in English. On the screen: {words()}")
-        go(lambda: find(SEARCH_EN) and tap(SEARCH_EN), FIELD_EN)
+        go(lambda: button() and touch("swipe", *centre(button()) * 2, 60), FIELD_EN)
         field = find(FIELD_EN)
         for again in (False, True):
             if again:

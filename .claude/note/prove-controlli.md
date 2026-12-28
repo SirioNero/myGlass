@@ -209,7 +209,7 @@
     attraverso la lastra, e nessuna riga del menu le sta sopra; col tasto Vai si apre anche una foto in una cartella con
     `.nomedia`, come quelle mandate in una chat, che per Android è un file e non un'immagine), `search-files-rtl` (myGlass
     in ebraico, che Android dispone da destra, con le parole inglesi: il menu del file tenuto comincia a destra, dove comincia
-    la sua riga, ed è tutto nello schermo; messo da destra finiva quasi tutto fuori, `search-files-rtl-menu.png`), `search-options` (una
+    la sua riga, ed è tutto nello schermo; messo da destra finirebbe quasi tutto fuori, `search-files-rtl-menu.png`), `search-options` (una
     fonte spenta e riaccesa dalla pagina "Ricerca"; con qualcosa di scritto in fondo al campo c'è solo la X; il web spento
     toglie la sua riga, e resta quella che chiede i risultati del web, che è una fonte a sé),
     `search-taken-back` (Android toglie i due permessi mentre quello che hanno trovato è sullo schermo, e per farlo chiude
@@ -469,7 +469,7 @@
     `space-collections-large` (foto: l'elenco in raccolte con le icone al 130%, dove le raccolte hanno le loro più piccole di
     quelle dell'elenco, e le app dello spazio sotto di loro grandi come quelle, ognuna nel suo posto,
     `space-collections-large-end.png`; l'orologio dello spazio tenuto, con la copia sollevata dal suo posto e grande così,
-    `space-collections-large-held.png`. Con l'icona dell'elenco era più larga del suo posto, e stretta a lui).
+    `space-collections-large-held.png`. Con l'icona dell'elenco sarebbe più larga del suo posto, e stretta a lui).
   - `events`, gli impegni del calendario (`impegni.md`), con l'amica come mappa del telefono. Gli impegni li scrive la shell
     in un calendario solo del telefono (`some_events`): un caffè in corso, che finisce entro mezzanotte anche se è fatto la
     sera tardi, un dentista e una cena domani, un dentista di 40 giorni fa, il tennis ogni settimana, tre giorni di ferie.
