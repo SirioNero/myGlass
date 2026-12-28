@@ -466,16 +466,18 @@ class Search private constructor(private val context: Context) {
             else -> null
         }
         return buildList {
+            // The people all at once, away from the thread that draws: each way back to it waits for its turn there, and on a phone
+            // that draws slowly the three of who lives in the house took longer than the patience, and they came under the web.
             if (Group.People in on && longer) {
                 add {
-                    val lives = living?.invoke().orEmpty()
                     withContext(Dispatchers.Default) {
+                        val lives = living?.invoke().orEmpty()
                         val contacts = (who?.let { people.find(it, MOST) }.orEmpty() + people.find(wanted, MOST)).distinctBy { it.id }.take(MOST)
                         Section(Group.People, listOfNotNull(call) + lives + contacts.map { Found.Human(it) })
                     }
                 }
             } else if (call != null || living != null) {
-                add { Section(Group.People, listOfNotNull(call) + living?.invoke().orEmpty()) }
+                add { withContext(Dispatchers.Default) { Section(Group.People, listOfNotNull(call) + living?.invoke().orEmpty()) } }
             }
             if (Group.Events in on && longer) add { withContext(Dispatchers.Default) { planned(wanted, eventsUntil) } }
             if (Group.House in on && longer && (house.there || waited)) add(ofHouse(wanted, on, also = what))
