@@ -10,7 +10,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** What is found, by what it is: in this order on the screen. */
-enum class Group { Sums, Apps, Actions, Chats, Pages, People, Events, House, Music, Sms, Notices, Files, Downloads, Web, Stores, FromWeb }
+enum class Group { Sums, Apps, Actions, Chats, Pages, People, Events, House, Music, Sms, Notices, Files, Downloads, Web, Stores, Jot, FromWeb }
 
 /**
  * The rows of a [group], the best first. A source that is not there yet has none, and what it finds [later], once it is: nobody
@@ -144,17 +144,18 @@ fun <T> List<Piece<T>>.arrivals(key: (T) -> Any, more: (Section<T>) -> Boolean, 
     }
 
 /** The places that are offered, in this order, and how many of them at the same time. */
-private val OFFERED = listOf(Group.House, Group.People, Group.Files, Group.Sms, Group.Notices, Group.Events)
+private val OFFERED = listOf(Group.House, Group.People, Group.Jot, Group.Files, Group.Sms, Group.Notices, Group.Events)
 private const val OFFERS = 2
 
 /**
  * What is offered at the end of what was found for [typed], of what [may] still be: nothing before there are three letters. Who
- * asks for a day, or for what is to come ([whenIn]), is offered the events first.
+ * asks for a day, or for what is to come ([whenIn]), is offered the events first. A place for notes is offered for three words at
+ * least ([threeWords]): fewer are seldom one.
  */
 fun offers(typed: String, may: (Group) -> Boolean): List<Group> {
     if (typed.trim().length < 3) return emptyList()
     val asked = if (whenIn(typed) != null) listOf(Group.Events) else emptyList()
-    return (asked + OFFERED).distinct().filter(may).take(OFFERS)
+    return (asked + OFFERED).distinct().filter { (it != Group.Jot || threeWords(typed)) && may(it) }.take(OFFERS)
 }
 
 /**

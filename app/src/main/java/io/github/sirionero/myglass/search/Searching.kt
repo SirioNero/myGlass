@@ -148,6 +148,8 @@ class Searching internal constructor(
             is Found.Web -> (found.with ?: search.web)?.open(found.typed, SearchEngine.read(search.choices.now.value.engine))?.let(::start) ?: show(Group.Web)
             // Only a finger sends the words out of the phone: "Go" never comes here.
             is Found.FromWeb -> if (touched) search.fromWeb.ask(found.typed)
+            // Its row does what a touch on it does, by where it is at: "Go" never comes here either.
+            is Found.Jot -> {}
             is Found.InStore -> {
                 if (found.store.asks == Asks.Empty) copy(found.typed)
                 start(search.stores.search(found.typed, found.store))

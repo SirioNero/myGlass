@@ -2,6 +2,9 @@ package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.search.Annul
 import io.github.sirionero.myglass.search.Before
+import io.github.sirionero.myglass.search.Gate
+import io.github.sirionero.myglass.search.Group
+import io.github.sirionero.myglass.search.Housed
 import io.github.sirionero.myglass.search.JotDoes
 import io.github.sirionero.myglass.search.JotLine
 import io.github.sirionero.myglass.search.JotLook
@@ -11,12 +14,17 @@ import io.github.sirionero.myglass.search.JotTitle
 import io.github.sirionero.myglass.search.JotTouch
 import io.github.sirionero.myglass.search.Jotted
 import io.github.sirionero.myglass.search.Noted
+import io.github.sirionero.myglass.search.Notes
 import io.github.sirionero.myglass.search.Outcome
 import io.github.sirionero.myglass.search.RECENT
 import io.github.sirionero.myglass.search.Recent
+import io.github.sirionero.myglass.search.Said
 import io.github.sirionero.myglass.search.Why
 import io.github.sirionero.myglass.search.before
+import io.github.sirionero.myglass.search.gateOf
 import io.github.sirionero.myglass.search.look
+import io.github.sirionero.myglass.search.offers
+import io.github.sirionero.myglass.search.threeWords
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -281,5 +289,32 @@ class JotTest {
             }
             assertTrue("search $search: $sent notes for $touches touches", sent <= touches)
         }
+    }
+
+    @Test
+    fun `a place for notes is offered after the people, for three words`() {
+        assertTrue(threeWords("comprare il latte"))
+        assertTrue(threeWords("  comprare\til   latte  "))
+        assertFalse(threeWords("comprare latte"))
+        assertFalse(threeWords("comprare  latte  "))
+        assertEquals(listOf(Group.House, Group.People), offers("comprare il latte") { true })
+        assertEquals(listOf(Group.People, Group.Jot), offers("comprare il latte") { it != Group.House })
+        assertEquals(listOf(Group.Jot, Group.Files), offers("comprare il latte") { it != Group.House && it != Group.People })
+        assertEquals("two words are seldom a note", listOf(Group.People, Group.Files), offers("comprare latte") { it != Group.House })
+        assertEquals(emptyList<Group>(), offers("comprare latte") { it == Group.Jot })
+        assertEquals("who asks for a day is offered the events first", listOf(Group.Events, Group.Jot), offers("the day after tomorrow") { it == Group.Events || it == Group.Jot })
+    }
+
+    @Test
+    fun `the row of a note knows of its source what the source said of itself`() {
+        assertEquals("until it says, it may write them", Gate(), gateOf(Housed()))
+        assertEquals(Gate(), gateOf(Housed(said = Said.Ready, notes = Notes.On)))
+        assertEquals("one that says nothing of notes is from before them", Gate(writes = false), gateOf(Housed(said = Said.Ready, notes = Notes.None)))
+        assertEquals(Gate(allows = false), gateOf(Housed(said = Said.Ready, notes = Notes.Off)))
+        assertEquals(Gate(allows = false), gateOf(Housed(said = Said.Off)))
+        assertEquals(Gate(allows = false), gateOf(Housed(said = Said.NotSetUp)))
+        assertEquals(Gate(refuses = true), gateOf(Housed(said = Said.Refuses)))
+        assertEquals(Gate(writes = false), gateOf(Housed(said = Said.Older)))
+        assertEquals(Gate(writes = false), gateOf(Housed(said = Said.Newer)))
     }
 }

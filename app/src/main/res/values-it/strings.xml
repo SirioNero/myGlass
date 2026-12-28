@@ -149,6 +149,34 @@
     <string name="find_in_store">Cerca “%1$s” in %2$s</string>
     <string name="find_in_store_detail">Apre la sua ricerca</string>
     <string name="find_in_store_empty">La sua ricerca si apre vuota: le parole sono copiate, da incollare lì</string>
+    <!-- La riga che scrive quello che è scritto dove vanno le note: un elenco di casa, o un'app di note. -->
+    <string name="jot_write_in">Scrivi “%1$s” in %2$s</string>
+    <string name="jot_write">Scrivi</string>
+    <string name="jot_home_list">Elenco di casa, con %1$s</string>
+    <string name="jot_opens_app">Si apre %1$s col testo</string>
+    <string name="jot_writing">Scrivo…</string>
+    <string name="jot_written_in">Scritta in %1$s</string>
+    <string name="jot_undoing">Tolgo…</string>
+    <string name="jot_taken_out">Tolta dall’elenco</string>
+    <string name="jot_maybe_written">Forse scritta in %1$s</string>
+    <string name="jot_maybe_taken_out">Forse tolta da %1$s</string>
+    <string name="jot_check_list">Controlla l’elenco</string>
+    <string name="jot_try_later">Riprova tra poco</string>
+    <string name="jot_not_answering">L’elenco non risponde</string>
+    <string name="jot_not_allowed">%1$s non lo permette ancora</string>
+    <string name="jot_gone">L’elenco non c’è più</string>
+    <string name="jot_changed">Cambiata nell’elenco: non tolta</string>
+    <string name="jot_too_late">Troppo tardi per annullare</string>
+    <string name="jot_too_long">Troppo lungo per %1$s</string>
+    <plurals name="jot_at_most">
+        <item quantity="one">Al più %1$d lettera</item>
+        <item quantity="many">Al più %1$d lettere</item>
+        <item quantity="other">Al più %1$d lettere</item>
+    </plurals>
+    <string name="jot_annul_said">Annulla: togli “%1$s” da %2$s</string>
+    <string name="jot_undo">Annulla</string>
+    <string name="find_jot_offer">Fanne una nota</string>
+    <string name="find_jot_offer_where">Scegli prima dove vanno</string>
     <string name="find_send_to">Cerca “%1$s” in:</string>
     <string name="find_send_to_said">Cerca “%1$s” in %2$s: riceve le parole</string>
     <string name="find_player_open">Apri %1$s e cerca</string>
@@ -382,6 +410,7 @@
     <string name="search_players_detail">Se nella ricerca tocchi il suo nome, un’app riceve le parole che hai scritto, e può mandarle in rete ai suoi\u00A0servizi.</string>
     <string name="search_player_detail">Quando tocchi “Cerca in %1$s”, %1$s riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi.</string>
     <string name="search_player_copied">Era accesa nella copia: riaccendila qui</string>
+    <string name="search_notes">Scrivi le note in</string>
     <string name="search_store">Apri le app da scaricare in</string>
     <string name="search_browser">Browser</string>
     <string name="search_engine">Motore di ricerca</string>

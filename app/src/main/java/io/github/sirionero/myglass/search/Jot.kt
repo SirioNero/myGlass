@@ -8,6 +8,9 @@ import java.security.MessageDigest
  * waits, nor tries again by itself, and nothing here takes the words out of the field. Pure, with tests (JotTest).
  */
 
+/** Whether [typed] has three words at least, as what the row of a note is offered for to who has never chosen where notes go. */
+internal fun threeWords(typed: String): Boolean = typed.split(' ', '\t', '\n').count { it.isNotBlank() } >= 3
+
 /** How long myGlass keeps in mind a line that may have gone to a list, and does not send it again: as long as the source does. */
 internal const val RECENT = 60_000L
 

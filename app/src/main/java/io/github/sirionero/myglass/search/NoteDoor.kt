@@ -7,8 +7,12 @@ import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -99,6 +103,19 @@ internal fun keptNotes(chosen: String?, granted: NotesTo?, house: Boolean, apps:
     }
 }
 
+/**
+ * What the source of the lists says of itself that a note has to know before any touch: that it [refuses] this myGlass, that it
+ * does not let it in or does not [allows] notes yet, and whether it [writes] them at all, as one from before them does not.
+ */
+internal data class Gate(val refuses: Boolean = false, val allows: Boolean = true, val writes: Boolean = true)
+
+/** The same, from what is known of the house: until its source has said whether it writes notes, it may. */
+internal fun gateOf(house: Housed): Gate = Gate(
+    refuses = house.said == Said.Refuses,
+    allows = house.said != Said.Off && house.said != Said.NotSetUp && house.notes != Notes.Off,
+    writes = house.notes != Notes.None && house.said != Said.Older && house.said != Said.Newer,
+)
+
 /** The names that the page shows for [lists], in their order: as they are called, and one called as one before it with a number. */
 internal fun namesOf(lists: List<HomeList>): List<String> {
     val used = HashSet<String>()
@@ -143,6 +160,14 @@ internal class NoteDoor(
 
     /** What was allowed with a finger on this phone. */
     val granted: StateFlow<Grants> get() = grants.now
+
+    /** What the source of the lists says of itself, for the row of a note. */
+    val gate: StateFlow<Gate> = house.now.map(::gateOf).distinctUntilChanged().stateIn(screen, SharingStarted.Eagerly, Gate())
+
+    /** Where a touch on the row of a note sends what is typed; null where there is no such row: see [placeOf]. */
+    val writes: StateFlow<Place?> = combine(choices.now, grants.now, found, gate) { chosen, granted, apps, gate ->
+        placeOf(chosen, granted, apps)?.takeIf { it is Place.App || gate.writes }
+    }.stateIn(screen, SharingStarted.Eagerly, null)
 
     init {
         screen.launch {
@@ -215,9 +240,6 @@ internal class NoteDoor(
             }
         }
     }
-
-    /** Where notes go now: see [placeOf]. */
-    fun place(chosen: Choices, granted: Grants, apps: List<NotesApp>?): Place? = placeOf(chosen, granted, apps)
 
     /** The house writes [text] in the list of [place], for one touch on its row, and [heard] is told how that ended. */
     fun note(place: Place.Listed, text: String, heard: (Noted) -> Unit) = house.note(place.list, text) { noted ->

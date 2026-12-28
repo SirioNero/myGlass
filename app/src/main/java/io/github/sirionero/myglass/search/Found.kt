@@ -118,6 +118,11 @@ sealed interface Found {
         override val id get() = store.id
     }
 
+    /** The row that writes what is [typed] where notes go, which the search says: nothing goes before somebody touches it. */
+    data class Jot(val typed: String) : Found {
+        override val id get() = "jot"
+    }
+
     /** What opens the private space while it is closed: found only by its name, written whole, as in Android's own Home. */
     data object Space : Found {
         override val id get() = "private space"
@@ -144,8 +149,8 @@ internal val Found.byGo: Boolean
     get() = when (this) {
         is Found.Document -> !file.plays
         is Found.Tune -> false
-        // What it does sends the words out of the phone: only a finger on it.
-        is Found.FromWeb -> false
+        // What it does sends the words out of the phone, or to another app: only a finger on it.
+        is Found.FromWeb, is Found.Jot -> false
         is Found.OfHouse -> thing.opens
         // A room opens where its source shows it, and is never marked. Somebody opens only as a contact: in the source a finger does.
         is Found.Board -> rooms.first().opens
