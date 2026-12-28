@@ -285,10 +285,18 @@ class WrittenTest {
         assertEquals("-", writtenLine("costa 24.02"))
         assertEquals("dinner | 2027-01-15 20:00", writtenLine("dinner tmrw at 8"))
         assertEquals("party | 2027-01-14 20:00", writtenLine("party tonite"))
-        // An Italian day cut short with a capital, after the start, is a name.
+        // «Gio» and «Dom» with a capital, after the start, are names; the other days cut short are days with a capital too.
         assertEquals("cena con Gio | 2027-01-14 20:00", writtenLine("cena con Gio alle 20"))
         assertEquals("dinner with Dom | 2027-01-14 20:00", writtenLine("dinner with Dom at 8"))
         assertEquals("cena | 2027-01-14 20:00", writtenLine("Gio alle 20 cena"))
+        // On Tuesday 9 March at noon.
+        val tuesday = "2027-03-09T12:00"
+        assertEquals("dentista | 2027-03-15 15:00", writtenLine("dentista Lun alle 15", at = tuesday))
+        assertEquals("cena | 2027-03-13 20:30", writtenLine("cena Sab 20:30", at = tuesday))
+        assertEquals("Riunione | 2027-03-10 09:30", writtenLine("Riunione Mer 9:30", at = tuesday))
+        assertEquals("dentista | 2027-03-12 15:00", writtenLine("dentista Ven alle 15", at = tuesday))
+        assertEquals("dentista | 2027-03-10 15:00", writtenLine("dentista Merc alle 15", at = tuesday))
+        assertEquals("dentista | 2027-03-11 15:00", writtenLine("dentista Giov alle 15", at = tuesday))
     }
 
     @Test

@@ -41,7 +41,8 @@
 - Giorni: «oggi», «domani», «dopodomani», «stasera», «stamattina», «stanotte», «domattina», «domani sera», «today», «tonight»,
   «the day after tomorrow», «tmrw», «tonite»; i giorni della settimana, anche corti («lun», «giov», «sab», «Sat», «Tue»: solo
   con un numero, un mese, un'ora o una parte del giorno dopo, un'ora subito prima, «3pm tue», o «on» prima; «mar» no, è marzo;
-  uno italiano con la maiuscola, dopo l'inizio, è un nome: «cena con Gio alle 20», «dinner with Dom at 8»), con «prossimo»,
+  con la maiuscola, dopo l'inizio, «Gio» e «Dom» sono un nome, «cena con Gio alle 20», «dinner with Dom at 8», e gli altri no,
+  «dentista Lun alle 15» è lunedì), con «prossimo»,
   «questo», «della prossima settimana», «la settimana prossima», «next», «this», «Monday next week», «the following week», e
   prima del giorno «la prossima settimana martedì», «next week on Tuesday»; «il 12», «the 12th», «12 gennaio», «12 gen»,
   «January 12», «12th of January», «primo maggio», «1° maggio», «May first», «il primo del mese», «il primo» da solo o prima di

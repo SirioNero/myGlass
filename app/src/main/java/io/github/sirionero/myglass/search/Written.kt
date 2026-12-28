@@ -242,8 +242,11 @@ private val SHORT_WEEKDAYS = mapOf(
 /** Tomorrow, as it is written in a hurry: «dinner tmrw at 8». */
 private val TOMORROW = mapOf("tmrw" to 1, "tmr" to 1)
 
-/** Of the days cut short, those of Italian: one with a capital is a name, not at the start of what is typed («cena con Gio alle 20»). */
-private val ITALIAN_SHORT = setOf("lun", "mer", "merc", "gio", "giov", "ven", "sab", "dom")
+/**
+ * Of the days cut short, those that are names too: with a capital, not at the start of what is typed, a name («cena con Gio alle 20»,
+ * «dinner with Dom at 8»). «Lun», «Mer», «Ven», «Sab» are no names: with a capital they are days («dentista Lun alle 15»).
+ */
+private val NAMED_SHORT = setOf("gio", "dom")
 
 /** The days of the week in more than one, that say how one repeats: «tutte le domeniche», «on Mondays». */
 private val PLURAL_WEEKDAYS = mapOf(
@@ -1305,7 +1308,7 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
         var k = j + 1
         val dow = WEEKDAYS[word(j)] ?: SHORT_WEEKDAYS[word(j)]?.also { if (sign(k) == "." && joined(k)) k++ }?.takeIf {
             number(k) != null || monthAt(k) != null || wordIn(k, PARTS) || cue(k) != null || wordIn(j - 1, setOf("on", "di", "il")) || j == hourEnd
-        }?.takeIf { !(word(j) in ITALIAN_SHORT && t[j].cased && j > 0) } ?: return null
+        }?.takeIf { !(word(j) in NAMED_SHORT && t[j].cased && j > 0) } ?: return null
         if (j == i && wordIn(i - 1, INDEFINITE)) return null
         // «venerdì prossimo» is the first Friday after today; «next Friday», as English has it, that of next week
         var after = nextSaid != null && nextSaid != "next"
@@ -1443,8 +1446,8 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
     private fun dayWord(i: Int): Boolean {
         val w = t[i].plain
         if (w in WEEK_WORDS || w == "weekend") return true
-        // «sun», «sat» are words, and days only with a capital; an Italian one with a capital is a name
-        if (w in SHORT_WEEKDAYS) return if (w in ITALIAN_SHORT) !(t[i].cased && i > 0) else w !in SHORT_WORDS || t[i].cased
+        // «sun», «sat» are words, and days only with a capital; «Gio», «Dom» with a capital are names
+        if (w in SHORT_WEEKDAYS) return if (w in NAMED_SHORT) !(t[i].cased && i > 0) else w !in SHORT_WORDS || t[i].cased
         if (w in NOT_DAYS) return false
         val name = t[i].cased && i > 0
         for (day in DAY_WORDS) {
