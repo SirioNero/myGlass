@@ -93,7 +93,9 @@
     si trova, senza freccia. Con l'elenco della casa in memoria queste righe sono le prime tra le persone; senza, arrivano dopo,
     in fondo, con le cose di casa (`Search.aside`), e non spostano quello che c'è. Le persone si cercano tutte insieme fuori dal
     main thread (`slow`): ogni ritorno lì aspetta il suo turno, e sull'emulatore i tre di chi vive in casa passavano la pazienza
-    (150 ms), e Ginevra arrivava sotto il web, coi contatti accesi e spenti (`head-where`, `house-people`, 28 dicembre 2026).
+    (150 ms), e Ginevra arrivava sotto il web, coi contatti accesi e spenti (`head-where`, `house-people`, 28 dicembre 2026). Così
+    le cose di casa (`ofHouse`): i due ritorni di «accendi la luce veranda» una volta su quattro la passavano, e la luce finiva
+    sotto il web (`head-lamp` su Android 17, `head-themes-more` su Android 15).
   - Un contatto ha un volto del suo colore (`Faces.kt`, `FaceTint.kt`: lo stesso nome ha sempre lo stesso colore) e, sotto, il
     tipo del numero come lo scrive Android («Cellulare · 055 123456», `People.kt`).
   - Due frasi della testa della voce sono per la casa (`search/Errand.kt`, le regole in `ricerca-scrivere.md`, il disegno in

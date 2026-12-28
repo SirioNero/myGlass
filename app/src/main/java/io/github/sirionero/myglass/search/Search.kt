@@ -564,13 +564,17 @@ class Search private constructor(private val context: Context) {
      */
     private fun ofHouse(wanted: Wanted, on: Set<Group>, andPeople: Boolean = false, also: Wanted? = null): suspend () -> Section<Found> = {
         val all = house.things()
-        val found = all?.let { withContext(Dispatchers.Default) { it.inHouse(wanted, MOST) } }
-        // «accendi la luce in cucina»: what the sentence names first, then what all the words find, each once.
-        val named = if (also != null && all != null) withContext(Dispatchers.Default) { all.inHouse(also, MOST) } else null
-        val rooms = named?.rooms?.ifEmpty { null } ?: found?.rooms
-        val things = (named?.things.orEmpty() + found?.things.orEmpty()).distinctBy { it.id }.take(MOST)
-        val living = if (andPeople && all != null) whoLives(all, wanted, on) else emptyList()
-        Section(Group.House, listOfNotNull(rooms?.ifEmpty { null }?.let { Found.Board(it) }) + living + things.map { Found.OfHouse(it) })
+        // The rest all at once away from the thread that draws, as the people ([slow]): «accendi la luce veranda» went back to it
+        // twice, and once that took longer than the patience on the emulator, and the lamp came under the web.
+        withContext(Dispatchers.Default) {
+            val found = all?.inHouse(wanted, MOST)
+            // «accendi la luce in cucina»: what the sentence names first, then what all the words find, each once.
+            val named = if (also != null && all != null) all.inHouse(also, MOST) else null
+            val rooms = named?.rooms?.ifEmpty { null } ?: found?.rooms
+            val things = (named?.things.orEmpty() + found?.things.orEmpty()).distinctBy { it.id }.take(MOST)
+            val living = if (andPeople && all != null) whoLives(all, wanted, on) else emptyList()
+            Section(Group.House, listOfNotNull(rooms?.ifEmpty { null }?.let { Found.Board(it) }) + living + things.map { Found.OfHouse(it) })
+        }
     }
 
     /** Who lives in the house of these [things]: those that [who] finds first («dov'è Anna»), then those of all the words, each once. */
