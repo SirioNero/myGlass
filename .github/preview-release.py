@@ -9652,17 +9652,18 @@ def own_calendar():
         picture(name)
         note(f"{name}: in front {front()}\n  " + " | ".join(texts()))
 
-    def box_with(*parts, exact=False):
+    def box_with(*parts, exact=False, last=False):
+        found = []
         for node in ui.dump():
             for value in (node.get("text", ""), node.get("content-desc", "")):
                 if value and any(value.lower() == part.lower() if exact else part.lower() in value.lower() for part in parts):
                     box = list(map(int, re.findall(r"\d+", node.get("bounds", ""))))
                     if len(box) == 4:
-                        return box
-        return None
+                        found.append(box)
+        return (found[-1] if last else found[0]) if found else None
 
-    def press(*parts, exact=False, name=None):
-        box = box_with(*parts, exact=exact)
+    def press(*parts, exact=False, name=None, last=False):
+        box = box_with(*parts, exact=exact, last=last)
         note(f"touch {parts}: {box}")
         if box:
             touch("swipe", *centre(box) * 2, 60)
@@ -9721,33 +9722,61 @@ def own_calendar():
         home()
         page(name)
 
-    # With no calendar on the phone, as for who has none: what the app says when its sync is turned on.
-    step("no calendar", lambda: settings_of_it("own-21-sync-with-none"))
-    for part in ("OK", "Annulla"):
-        step(part, lambda: press(part, exact=True, name=f"own-22-none-{part.lower()}"))
-    provider("after the sync was turned on with none")
-    adb("shell", "am", "force-stop", OWN_CALENDAR)
-    a_calendar()
+    # A calendar on the phone for who has no account: does Etar make one, by hand, and which words lead there?
+    ETAR = "ws.xsoh.etar"
+
+    def by_etar():
+        put_app(REAL / f"{ETAR}.apk", "Etar")
+        adb("shell", "cmd", "locale", "set-app-locales", ETAR, "--user", "0", "--locales", "it-IT")
+        for one in ("READ_CALENDAR", "WRITE_CALENDAR", "POST_NOTIFICATIONS"):
+            adb("shell", f"pm grant {ETAR} android.permission.{one}")
+        note(adb("shell", "am", "start", "-n", f"{ETAR}/com.android.calendar.settings.SettingsActivity").strip())
+        time.sleep(5)
+        page("own-41-etar-settings")
+        if not box_with("offline"):
+            press("Aggiungi calendario", "Add calendar", "Aggiungi account", "Add account", "Altre opzioni", "More options", name="own-42-etar-add")
+        press("offline", name="own-43-etar-offline")
+        focused = [node for node in ui.dump() if node.get("class", "").endswith("EditText")]
+        note(f"fields: {[(node.get('text'), node.get('hint'), node.get('bounds')) for node in focused]}")
+        if focused:
+            touch("swipe", *centre(list(map(int, re.findall(r"\d+", focused[0].get("bounds", ""))))) * 2, 60)
+            time.sleep(1)
+            adb("shell", "input", "text", "Casa")
+            time.sleep(1)
+            page("own-44-etar-named")
+        press("OK", "Crea", "Create", "Aggiungi", "Add", "Salva", "Save", "Fatto", "Done", exact=True, name="own-45-etar-made")
+        provider("after a calendar made in Etar")
+
+    step("etar", by_etar)
+    adb("shell", "am", "force-stop", ETAR)
+    adb("shell", "pm", "disable-user", "--user", "0", ETAR)
+    if "No result found" in adb("shell", f"content query --uri {CALENDARS} --projection _id"):
+        a_calendar()
     provider("with a calendar of the phone")
-    step("sync", lambda: settings_of_it("own-23-sync"))
-    if not box_with("Prova", exact=True):
-        # It was on already: off and on again.
-        step("sync again", lambda: settings_of_it("own-24-sync-again"))
-    step("choose", lambda: press("Prova", exact=True, name="own-25-chosen"))
-    step("ok", lambda: press("OK", exact=True, name="own-26-synced"))
+    theirs = re.findall(r"calendar_displayName=([^,\n]+)", adb("shell", f"content query --uri {CALENDARS} --projection calendar_displayName:account_type"))
+    theirs = theirs[-1].strip() if theirs else "Prova"
+    note(f"the calendar to tick: {theirs}")
+    step("sync", lambda: settings_of_it("own-51-sync"))
+    step("choose", lambda: press(theirs, exact=True, last=True, name="own-52-chosen"))
+    step("ok", lambda: press("OK", exact=True, name="own-53-synced"))
     hour, hours = plan_written()["hour"][0], plan_written()["hours"][0]
-    step("new", lambda: (note(f"card: {plan_tapped(hour, OWN_CALENDAR)}"), page("own-27-new")))
-    step("save", lambda: save("own-28-saved"))
+    step("new", lambda: (note(f"card: {plan_tapped(hour, OWN_CALENDAR)}"), page("own-54-new")))
+    step("save", lambda: save("own-55-saved"))
+    time.sleep(5)
     provider("after an event saved with the sync on, as the page comes")
-    step("tomorrow", lambda: asks("domani", "own-29-tomorrow"))
-    step("new again", lambda: (note(f"card: {plan_tapped(hours, OWN_CALENDAR)}"), page("own-30-new")))
-    step("its calendar", lambda: press("Calendario locale", exact=True, name="own-31-calendars"))
-    step("that of the phone", lambda: press("Prova", exact=True, name="own-32-calendar-chosen"))
-    step("save again", lambda: save("own-33-saved"))
+    step("tomorrow", lambda: asks("domani", "own-56-tomorrow"))
+    step("new again", lambda: (note(f"card: {plan_tapped(hours, OWN_CALENDAR)}"), page("own-57-new")))
+    if box_with(theirs, exact=True):
+        note("the page of a new event has the calendar of the phone already")
+    else:
+        step("its calendar", lambda: press("Calendario locale", exact=True, name="own-58-calendars"))
+        step("that of the phone", lambda: press(theirs, exact=True, last=True, name="own-59-calendar-chosen"))
+    step("save again", lambda: save("own-60-saved"))
     time.sleep(5)
     provider("after another one saved in the calendar of the phone")
-    step("tomorrow again", lambda: asks("domani", "own-34-tomorrow"))
-    step("agenda", lambda: agenda("own-35-agenda"))
+    step("tomorrow again", lambda: asks("domani", "own-61-tomorrow"))
+    step("by its name", lambda: asks("riunione", "own-62-by-name"))
+    step("agenda", lambda: agenda("own-63-agenda"))
     return f"{len(said)} lines: see own.txt"
 
 
