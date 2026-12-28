@@ -42,8 +42,9 @@ env:
   # The 0.9.0 as it is: this branch, with that one merged in.
   NINE_REF: "try/v0.9.0-both"
   NINE_WITH: "feature/music-found"
-  # How long Xonos is left alone before the state "left-ten-minutes"; frozen from the script after, if Android did not.
-  IDLE_MINUTES: "0"
+  # How long Xonos is left alone before the state "left-alone", with nothing played: a minute, as Android freezes an app that
+  # nobody uses after some seconds; frozen from the script after, if Android did not.
+  IDLE_MINUTES: "1"
   # myglass:xonos:server:api, with spaces between. At most eight jobs at once for all of them, the builds included.
   TRY: >-
     nine:nine:fast:37.0 nine:nine:others6:37.0 nine:nine:fast:35 nine:nine:others6:35
