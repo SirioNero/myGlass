@@ -7,7 +7,8 @@ import java.security.MessageDigest
 
 /**
  * An address that myCar found, opened: as the app of its service does, where myGlass names it, or as the browser, where it does
- * not, as Android sends an address of a site that no app has made its own only to a browser. Off until a check turns it on. It
+ * not, as Android sends an address of a site that no app has made its own only to the browser. Off until a check turns it on and
+ * makes it the browser of the phone. It
  * writes in the log its host, the first piece of its path and its SHA-256, whether it was sent to the friend by name, and goes: the
  * words of a search, which may be in the address, are never in the log.
  */
