@@ -1,0 +1,530 @@
+--------- beginning of system
+12-28 08:30:56.910 D/ActivityManager( 3005): freezing 4346 com.android.managedprovisioning
+--------- beginning of main
+12-28 08:30:56.911 D/InetDiagMessage( 3005): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-28 08:30:56.912 D/InetDiagMessage( 3005): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-28 08:30:56.912 D/InetDiagMessage( 3005): Destroyed live tcp sockets for uids={10080} in 2ms
+12-28 08:30:56.954 I/adbd    (  512): adbd service requested 'shell,v2,raw:am start -S -W -n voicetry.bare/voicetry.Main --es run a2-bound-nocaps --es do bind --ez caps false'
+12-28 08:30:56.969 I/ActivityManager( 3005): Force stopping voicetry.bare appid=10158 user=0: from pid 4856
+12-28 08:30:56.972 I/AppWidgetServiceImpl( 3005): Received broadcast: android.intent.action.PACKAGE_RESTARTED on user 0
+12-28 08:30:56.972 I/AppWidgetServiceImpl( 3005): Updating package stopped masked state for uid 10158 package voicetry.bare isStopped true
+12-28 08:30:56.974 D/CarrierSvcBindHelper( 3454): onHandleForceStop: [voicetry.bare]
+12-28 08:30:56.974 D/CarrierSvcBindHelper( 3454): No carrier app for: 0
+12-28 08:30:57.222 W/ActivityTaskManager( 3005): callingPackage for (uid=2000, pid=4856) has no WPC
+12-28 08:30:57.223 I/incfs-mounts( 3005): [incfs] Loaded incremental-fs mount info: 3 instances, 6 mount points
+12-28 08:30:57.224 V/GrammaticalInflectionUtils( 3005): AttributionSource: AttributionSource { uid = 10158, packageName = null, attributionTag = null, token = android.os.Binder@b7fa482, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-28 08:30:57.225 D/RecentsView( 3565): onTaskDisplayChanged: 16, new displayId = 0
+12-28 08:30:57.228 D/CorePackageUpdate( 3005): onRecentTaskRemoved Removing task: 14
+12-28 08:30:57.228 D/CorePackageUpdate( 3005): Couldn't find a persistent state for task= 14
+12-28 08:30:57.229 I/incfs   ( 3335): Initial API level of the device: 37
+12-28 08:30:57.229 V/ActivityTaskManager( 3005): TaskLaunchParamsModifier: phase=3 task=Task{afce48b #16 type=standard A=10158:voicetry.bare} activity=ActivityRecord{175925850 u0 voicetry.bare/voicetry.Main t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@180038191 inherit-from-task=fullscreen non-freeform-task-display-area display-area=DefaultTaskDisplayArea@180038191 skip-bounds-fullscreen
+12-28 08:30:57.229 I/ActivityTaskManager( 3005): START u0 {flg=0x10000000 xflg=0x5 cmp=voicetry.bare/voicetry.Main (has extras)} with LAUNCH_SINGLE_TASK from uid 2000 (com.android.shell) (BAL_ALLOW_PERMISSION) result code=0
+12-28 08:30:57.229 W/libc    ( 3335): Access denied finding property "ro.incremental.enable"
+12-28 08:30:57.229 I/incfs   ( 3335): ro.incremental.enable: on
+12-28 08:30:57.229 I/incfs   ( 3335): IncFs_Features: v2
+12-28 08:30:57.229 V/WindowManagerShell( 3335): Transition requested (#7): android.os.BinderProxy@ad45705 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=16 effectiveUid=10158 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=voicetry.bare/voicetry.Main } baseActivity=ComponentInfo{voicetry.bare/voicetry.Main} topActivity=ComponentInfo{voicetry.bare/voicetry.Main} origActivity=null realActivity=ComponentInfo{voicetry.bare/voicetry.Main} realActivityIsAppLockEnabled=false numActivities=1 lastActiveTime=117754 supportsMultiWindow=true supportsMultiWindowWithoutConstraints=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.os.BinderProxy@1cac35a} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=ActivityInfo{c76c98b voicetry.Main} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isInteractive=false isVisible=false isVisibleRequested=false isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=null leafTaskBoundsFromOptions= false capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=503 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false isLeafTask= true eligibleForLetterboxEducation= false isLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 2400) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null topNonResizableActivityAspectRatio=-1.0} topActivityMainWindowFrame=null isAppBubble=false}, pipChange = null, remoteTransitionInfo = null, displayChanges = null, requestedLocation = null, userChange = null, windowingLayerChange = null, fullscreenRequestChange = null, flags = 0, debugId = 7 }
+12-28 08:30:57.229 W/DisconnectHandler( 3335): No disconnect change found in the transition, not handling request.
+12-28 08:30:57.229 V/ShellDesktopMode( 3335): DesktopTasksController: skipping handleRequest reason=triggerTask's display doesn't support desktop mode
+12-28 08:30:57.229 D/ShellSplitScreen( 3335): logExit: no-op, mLoggerSessionId is null
+12-28 08:30:57.229 D/BaseActivity( 3565): Launcher flags updated: [state_started|state_resumed|state_deferred_resumed|state_window_focused|state_user_active] -[]
+12-28 08:30:57.230 I/incfs-mounts( 3335): [incfs] Loaded incremental-fs mount info: 3 instances, 6 mount points
+12-28 08:30:57.230 V/GrammaticalInflectionUtils( 3005): AttributionSource: AttributionSource { uid = 10158, packageName = null, attributionTag = null, token = android.os.Binder@b7fa482, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-28 08:30:57.236 D/BaseActivity( 3565): Launcher flags updated: [state_started|state_resumed|state_deferred_resumed|state_window_focused] -[state_user_active]
+12-28 08:30:57.236 D/BaseActivity( 3565): Launcher flags updated: [state_started|state_window_focused] -[state_resumed|state_deferred_resumed]
+12-28 08:30:57.236 W/SplitSelectStateCtor( 3565): Missing session instanceIds
+12-28 08:30:57.236 D/StatsLog( 3565): LAUNCHER_SPLIT_SELECTION_EXIT_INTERRUPTED
+12-28 08:30:57.237 D/ActivityManager( 3005): freezing 4364 com.android.messaging
+12-28 08:30:57.237 V/RecentTasksController( 3335): Notify recent tasks changed
+12-28 08:30:57.238 D/ShellDesktopMode( 3335): DesktopRepository(0): Removes freeform task: taskId=14
+12-28 08:30:57.238 W/ShellDesktopMode( 3335): DesktopRepository(0): No display id found for task: taskId=14
+12-28 08:30:57.238 V/RecentTasksController( 3335): Notify recent tasks changed
+12-28 08:30:57.238 D/WindowManagerShell( 3335): setLauncherKeepClearAreaHeight: visible=false, height=427
+12-28 08:30:57.224 W/ll.splashscreen( 3335): type=1400 audit(0.0:170): avc:  denied  { read } for  name="u:object_r:incremental_prop:s0" dev="tmpfs" ino=243 scontext=u:r:platform_app:s0:c512,c768 tcontext=u:object_r:incremental_prop:s0 tclass=file permissive=0 app=com.android.systemui
+12-28 08:30:57.240 D/Zygote  ( 2943): Forked child process 4859
+12-28 08:30:57.242 D/RecentTasksList( 3565): invalidateLoadedTasks - previous requestLoadId: -1
+12-28 08:30:57.242 D/RecentTasksList( 3565): invalidateLoadedTasks - previous requestLoadId: -1
+12-28 08:30:57.245 W/InputChannel-JNI( 3005): Channel already disposed.
+12-28 08:30:57.224 W/ll.splashscreen( 3335): type=1400 audit(0.0:171): avc:  denied  { read } for  name="filesystems" dev="proc" ino=4026532078 scontext=u:r:platform_app:s0:c512,c768 tcontext=u:object_r:proc_filesystems:s0 tclass=file permissive=0 app=com.android.systemui
+12-28 08:30:57.253 I/libprocessgroup( 4859): Created cgroup /sys/fs/cgroup/apps/uid_10158/pid_4859
+12-28 08:30:57.254 I/ActivityManager( 3005): Start proc 4859:voicetry.bare/u0a158 for next-top-activity {voicetry.bare/voicetry.Main}
+12-28 08:30:57.257 W/System  ( 3335): ClassLoader referenced unknown path: 
+12-28 08:30:57.257 D/nativeloader( 3335): Configuring clns-10 for other apk . target_sdk_version=37, uses_libraries=, library_path=/data/app/~~3CsvTaYXsCL9jTqxsesymg==/voicetry.bare-qb5d-EFQNQT_Ug-wL0ewLw==/lib/x86_64, permitted_path=/data:/mnt/expand
+12-28 08:30:57.257 D/SplashScreenView( 3335): Build android.window.SplashScreenView{4cd342d V.E...... ......ID 0,0-0,0}
+12-28 08:30:57.257 D/SplashScreenView( 3335): Icon: view: android.widget.ImageView{9131d62 V.ED..... ......I. 0,0-0,0 #1020575 android:id/splashscreen_icon_view} drawable: com.android.wm.shell.startingsurface.SplashscreenIconDrawableFactory$ImmobileIconDrawable@be38ef3 size: 420
+12-28 08:30:57.257 D/SplashScreenView( 3335): Branding: view: android.view.View{86417b0 G.ED..... ......I. 0,0-0,0 #1020574 android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-28 08:30:57.262 D/InetDiagMessage( 3005): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-28 08:30:57.263 I/Zygote  ( 4859): Process 4859 created for voicetry.bare
+12-28 08:30:57.263 I/voicetry.bare( 4859): Using generational CollectorTypeCMC GC.
+12-28 08:30:57.264 D/InetDiagMessage( 3005): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-28 08:30:57.264 D/InetDiagMessage( 3005): Destroyed live tcp sockets for uids={10107} in 3ms
+12-28 08:30:57.264 I/AppWidgetServiceImpl( 3005): Received broadcast: android.intent.action.PACKAGE_UNSTOPPED on user 0
+12-28 08:30:57.264 I/AppWidgetServiceImpl( 3005): Updating package stopped masked state for uid 10158 package voicetry.bare isStopped false
+12-28 08:30:57.264 W/voicetry.bare( 4859): Unexpected CPU variant for x86: x86_64.
+12-28 08:30:57.264 W/voicetry.bare( 4859): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, pantherlake, default
+12-28 08:30:57.271 D/nativeloader( 4859): Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-28 08:30:57.271 I/netd    ( 2947): tetherGetStats() -> {[]} <32.46ms>
+12-28 08:30:57.276 D/WindowManager( 3005): setClientSurface Surface(name=VRI-Splash Screen voicetry.bare#278)/@0x9a80ddc for b128f57 Splash Screen voicetry.bare
+12-28 08:30:57.281 I/Surface ( 3335): Creating surface for consumer unnamed-3335-4 with slotExpansion=1 for 64 slots
+12-28 08:30:57.281 I/Surface ( 3335): Creating surface for consumer VRI[bare]#4(BLAST Consumer)4 with slotExpansion=1 for 64 slots
+12-28 08:30:57.310 D/CompatChangeReporter( 4859): Compat change id reported: 333566037; UID 10158; state: ENABLED
+12-28 08:30:57.312 D/nativeloader( 4859): Configuring clns-9 for other apk /data/app/~~3CsvTaYXsCL9jTqxsesymg==/voicetry.bare-qb5d-EFQNQT_Ug-wL0ewLw==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~3CsvTaYXsCL9jTqxsesymg==/voicetry.bare-qb5d-EFQNQT_Ug-wL0ewLw==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/voicetry.bare
+12-28 08:30:57.314 V/GraphicsEnvironment( 4859): Currently set values for:
+12-28 08:30:57.314 V/GraphicsEnvironment( 4859):   angle_gl_driver_selection_pkgs=[]
+12-28 08:30:57.314 V/GraphicsEnvironment( 4859):   angle_gl_driver_selection_values=[]
+12-28 08:30:57.314 V/GraphicsEnvironment( 4859): voicetry.bare is not listed in per-application setting
+12-28 08:30:57.315 V/GraphicsEnvironment( 4859): No special selections for ANGLE, returning default driver choice
+12-28 08:30:57.316 V/GraphicsEnvironment( 4859): Neither updatable production driver nor prerelease driver is supported.
+12-28 08:30:57.318 D/CompatChangeReporter( 4859): Compat change id reported: 407952621; UID 10158; state: ENABLED
+12-28 08:30:57.318 D/CompatChangeReporter( 4859): Compat change id reported: 419020719; UID 10158; state: ENABLED
+12-28 08:30:57.320 D/CorePackageUpdate( 3005): Couldn't find a persistent state for task= 16
+12-28 08:30:57.323 D/CompatChangeReporter( 4859): Compat change id reported: 458413887; UID 10158; state: ENABLED
+12-28 08:30:57.346 V/RecentTasksController( 3335): generateList(getRecentTasks)
+12-28 08:30:57.347 V/RecentTasksController( 3335): initializeDesksMap - allDeskIds: []
+12-28 08:30:57.347 V/RecentTasksController( 3335): Task 16 is not an active desktop task
+12-28 08:30:57.348 V/RecentTasksController( 3335): Added fullscreen task: 16
+12-28 08:30:57.348 V/RecentTasksController( 3335): Task 9 is not an active desktop task
+12-28 08:30:57.348 V/RecentTasksController( 3335): Added fullscreen task: 9
+12-28 08:30:57.349 V/RecentTasksController( 3335): generateList - complete
+12-28 08:30:57.350 D/PreloadThumbnailUseCase( 3565): Preloading thumbnails for task ids: [[id=9 windowingMode=0 user=0 lastActiveTime=81933] null, [id=16 windowingMode=1 user=0 lastActiveTime=117846] null]
+12-28 08:30:57.351 V/RecentTasksController( 3335): Notify recent tasks changed
+12-28 08:30:57.356 I/VoiceTry( 4859): voicetry.bare [a2-bound-nocaps] do=bind sdk=37 mic=false
+12-28 08:30:57.356 I/DisplayManager( 4859): Choreographer implicitly registered for the refresh rate.
+12-28 08:30:57.381 V/GrammaticalInflectionUtils( 3005): AttributionSource: AttributionSource { uid = 10156, packageName = null, attributionTag = null, token = android.os.Binder@b7fa482, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-28 08:30:57.384 D/RecentTasksList( 3565): invalidateLoadedTasks - previous requestLoadId: -1
+12-28 08:30:57.392 I/VoiceTry( 4859): voicetry.bare [a2-bound-nocaps] bindService=true
+12-28 08:30:57.419 D/Zygote  ( 2943): Forked child process 4874
+12-28 08:30:57.422 I/GFXSTREAM( 4859): [eglDisplay.cpp(297)] Opening libGLESv1_CM_emulation.so
+12-28 08:30:57.423 I/GFXSTREAM( 4859): [eglDisplay.cpp(297)] Opening libGLESv2_emulation.so
+12-28 08:30:57.423 I/ActivityManager( 3005): Start proc 4874:voicetry.ears/u0a156 for bound-service {voicetry.ears/voicetry.EarsService}
+12-28 08:30:57.424 W/libc    ( 4859): Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-28 08:30:57.432 D/CompatChangeReporter( 4859): Compat change id reported: 418924588; UID 10158; state: ENABLED
+12-28 08:30:57.436 W/HWUI    ( 4859): Unknown dataspace 0
+12-28 08:30:57.437 D/BaseActivity( 3565): Launcher flags updated: [state_started] -[state_window_focused]
+12-28 08:30:57.437 I/libprocessgroup( 4874): Created cgroup /sys/fs/cgroup/apps/uid_10156/pid_4874
+--------- beginning of kernel
+12-28 08:30:57.598 I/servicemanager(    0): Caller(pid=4859,uid=10158,sid=u:r:untrusted_app:s0:c158,c256,c512,c768) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+12-28 08:30:57.605 I/servicemanager(    0): Caller(pid=4859,uid=10158,sid=u:r:untrusted_app:s0:c158,c256,c512,c768) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+12-28 08:30:57.611 I/servicemanager(    0): Caller(pid=4859,uid=10158,sid=u:r:untrusted_app:s0:c158,c256,c512,c768) Found mapper/ranchu in device VINTF manifest.
+12-28 08:30:57.458 I/Zygote  ( 4874): Process 4874 created for voicetry.ears
+12-28 08:30:57.458 I/voicetry.ears( 4874): Using generational CollectorTypeCMC GC.
+12-28 08:30:57.459 W/voicetry.ears( 4874): Unexpected CPU variant for x86: x86_64.
+12-28 08:30:57.459 W/voicetry.ears( 4874): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, pantherlake, default
+12-28 08:30:57.462 D/nativeloader( 4874): Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-28 08:30:57.473 W/libc    ( 4859): Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-28 08:30:57.495 D/CompatChangeReporter( 4874): Compat change id reported: 333566037; UID 10156; state: ENABLED
+12-28 08:30:57.497 D/nativeloader( 4874): Configuring clns-9 for other apk /data/app/~~eh6vGe7CoL7asHqbLA8dSA==/voicetry.ears-Cj7HP0FUDwh5c8da4y_KKQ==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~eh6vGe7CoL7asHqbLA8dSA==/voicetry.ears-Cj7HP0FUDwh5c8da4y_KKQ==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/voicetry.ears
+12-28 08:30:57.503 V/GraphicsEnvironment( 4874): Currently set values for:
+12-28 08:30:57.503 V/GraphicsEnvironment( 4874):   angle_gl_driver_selection_pkgs=[]
+12-28 08:30:57.503 V/GraphicsEnvironment( 4874):   angle_gl_driver_selection_values=[]
+12-28 08:30:57.503 V/GraphicsEnvironment( 4874): voicetry.ears is not listed in per-application setting
+12-28 08:30:57.503 V/GraphicsEnvironment( 4874): No special selections for ANGLE, returning default driver choice
+12-28 08:30:57.504 V/GraphicsEnvironment( 4874): Neither updatable production driver nor prerelease driver is supported.
+12-28 08:30:57.505 D/CompatChangeReporter( 4874): Compat change id reported: 407952621; UID 10156; state: ENABLED
+12-28 08:30:57.505 D/CompatChangeReporter( 4874): Compat change id reported: 419020719; UID 10156; state: ENABLED
+12-28 08:30:57.507 D/CompatChangeReporter( 4874): Compat change id reported: 458413887; UID 10156; state: ENABLED
+12-28 08:30:57.508 I/VoiceTry( 4874): voicetry.ears bound
+12-28 08:30:57.541 W/HWUI    ( 4859): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 08:30:57.544 V/WindowManager( 3005): Sent Transition (#7) createdAt=12-28 08:30:57.224 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=16 effectiveUid=10158 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=voicetry.bare/voicetry.Main } baseActivity=ComponentInfo{voicetry.bare/voicetry.Main} topActivity=ComponentInfo{voicetry.bare/voicetry.Main} origActivity=null realActivity=ComponentInfo{voicetry.bare/voicetry.Main} realActivityIsAppLockEnabled=false numActivities=1 lastActiveTime=117754 supportsMultiWindow=true supportsMultiWindowWithoutConstraints=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{890dabe Task{afce48b #16 type=standard A=10158:voicetry.bare}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=ActivityInfo{547371f voicetry.Main} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isInteractive=false isVisible=false isVisibleRequested=false isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=null leafTaskBoundsFromOptions= false capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=503 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false isLeafTask= true eligibleForLetterboxEducation= false isLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 2400) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null topNonResizableActivityAspectRatio=-1.0} topActivityMainWindowFrame=null isAppBubble=false}, pipChange = null, remoteTransitionInfo = null, displayChanges = null, requestedLocation = null, userChange = null, windowingLayerChange = null, fullscreenRequestChange = null, flags = 0, debugId = 7 }
+12-28 08:30:57.544 V/WindowManager( 3005):     startWCT=WindowContainerTransaction { changes= {} hops= [] flags= 0 errorCallbackToken=null taskFragmentOrganizer=null }
+12-28 08:30:57.546 V/WindowManager( 3005):     info={id=7 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[
+12-28 08:30:57.546 V/WindowManager( 3005):         {WCT{RemoteToken{890dabe Task{afce48b #16 type=standard A=10158:voicetry.bare}}} m=OPEN f=MOVE_TO_TOP|FLAG_CHANGED_INTERACTIVE leash=Surface(name=Task=16#275)/@0xe739a40 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0},
+12-28 08:30:57.546 V/WindowManager( 3005):         {WCT{RemoteToken{3181a6c Task{94f8563 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER|FLAG_CHANGED_INTERACTIVE leash=Surface(name=Task=1#214)/@0x6ec41c3 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0},
+12-28 08:30:57.546 V/WindowManager( 3005):         {m=TO_BACK f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{2ebed35}#221)/@0x7f69972 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0}
+12-28 08:30:57.546 V/WindowManager( 3005):     ]}
+12-28 08:30:57.548 V/WindowManagerShell( 3335): onTransitionReady(transaction=12906376725098)
+12-28 08:30:57.549 V/WindowManagerShell( 3335): onTransitionReady (#7) android.os.BinderProxy@ad45705: {id=7 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[
+12-28 08:30:57.549 V/WindowManagerShell( 3335):         {m=OPEN f=MOVE_TO_TOP|FLAG_CHANGED_INTERACTIVE leash=Surface(name=Task=16#275)/@0x910829d sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0},
+12-28 08:30:57.549 V/WindowManagerShell( 3335):         {m=TO_BACK f=SHOW_WALLPAPER|FLAG_CHANGED_INTERACTIVE leash=Surface(name=Task=1#214)/@0x641a312 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0},
+12-28 08:30:57.549 V/WindowManagerShell( 3335):         {m=TO_BACK f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{2ebed35}#221)/@0xb8e1ae3 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0}
+12-28 08:30:57.549 V/WindowManagerShell( 3335):     ]}
+12-28 08:30:57.549 V/WindowManagerShell( 3335): Playing animation for (#7) android.os.BinderProxy@ad45705@0
+12-28 08:30:57.550 D/ShellSplitScreen( 3335): startAnimation: transition=7 isSplitActive=false
+12-28 08:30:57.550 V/ShellRecents( 3335): RecentsTransitionHandler.startAnimation: no controller found
+12-28 08:30:57.550 V/ShellDesktopMode( 3335): DesktopMixedTransitionHandler: No pending desktop transition
+12-28 08:30:57.550 V/WindowManagerShell( 3335): Transition doesn't have explicit remote, search filters for match for {id=7 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{m=OPEN f=MOVE_TO_TOP|FLAG_CHANGED_INTERACTIVE leash=Surface(name=Task=16#275)/@0x910829d sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0},{m=TO_BACK f=SHOW_WALLPAPER|FLAG_CHANGED_INTERACTIVE leash=Surface(name=Task=1#214)/@0x641a312 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0},{m=TO_BACK f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{2ebed35}#221)/@0xb8e1ae3 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0}]}
+12-28 08:30:57.550 V/WindowManagerShell( 3335):  Checking filter Pair{{types=[OPEN,TO_FRONT] flags=0x0 notFlags=0x0 checks=[{atype=standard independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=true order=ANY topActivity=null launchCookie=null windowingMode=freeform isCrossDisplayMove=false}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@6f7ab99, appThread = null, debugName = DesktopWindowLimitUnminimize, filter = {types=[OPEN,TO_FRONT] flags=0x0 notFlags=0x0 checks=[{atype=standard independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=true order=ANY topActivity=null launchCookie=null windowingMode=freeform isCrossDisplayMove=false}]} }}
+12-28 08:30:57.551 V/WindowManagerShell( 3335):  Checking filter Pair{{types=[] flags=0x0 notFlags=0x0 checks=[{atype=standard independent=false modes=[CHANGE] flags=NONE mustBeTask=true order=ANY topActivity=null launchCookie=null windowingMode=undefined isCrossDisplayMove=true}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@f12de5e, appThread = android.app.IApplicationThread$Stub$Proxy@57d823f, debugName = QuickstepDisplayMove, filter = {types=[] flags=0x0 notFlags=0x0 checks=[{atype=standard independent=false modes=[CHANGE] flags=NONE mustBeTask=true order=ANY topActivity=null launchCookie=null windowingMode=undefined isCrossDisplayMove=true}]} }}
+12-28 08:30:57.551 V/WindowManagerShell( 3335):  Checking filter Pair{{types=[] flags=0x0 notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher} launchCookie=null windowingMode=undefined isCrossDisplayMove=false},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null windowingMode=undefined isCrossDisplayMove=false},{NOT atype=undefined independent=true modes=[] flags=NONE mustBeTask=true order=ANY topActivity=null launchCookie=null customAnim=true windowingMode=undefined isCrossDisplayMove=false}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@fd9d70c, appThread = android.app.IApplicationThread$Stub$Proxy@e8e6855, debugName = QuickstepLaunchHome, filter = {types=[] flags=0x0 notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher} launchCookie=null windowingMode=undefined isCrossDisplayMove=false},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null windowingMode=undefined isCrossDisplayMove=false},{NOT atype=undefined independent=true modes=[] flags=NONE mustBeTask=true order=ANY topActivity=null launchCookie=null customAnim=true windowingMode=undefined isCrossDisplayMove=false}]} }}
+12-28 08:30:57.551 V/WindowManagerShell( 3335):  Checking filter Pair{{types=[] flags=0x0 notFlags=0x0 checks=[{atype=standard independent=false modes=[CHANGE] flags=NONE mustBeTask=true order=ANY topActivity=null launchCookie=null windowingMode=undefined isCrossDisplayMove=true}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@d2a826a, appThread = android.app.IApplicationThread$Stub$Proxy@6d2035b, debugName = QuickstepDisplayMove, filter = {types=[] flags=0x0 notFlags=0x0 checks=[{atype=standard independent=false modes=[CHANGE] flags=NONE mustBeTask=true order=ANY topActivity=null launchCookie=null windowingMode=undefined isCrossDisplayMove=true}]} }}
+12-28 08:30:57.551 V/WindowManagerShell( 3335):  Checking filter Pair{{types=[] flags=0x0 notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher} launchCookie=null windowingMode=undefined isCrossDisplayMove=false},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null windowingMode=undefined isCrossDisplayMove=false},{NOT atype=undefined independent=true modes=[] flags=NONE mustBeTask=true order=ANY topActivity=null launchCookie=null customAnim=true windowingMode=undefined isCrossDisplayMove=false}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@7d357f8, appThread = android.app.IApplicationThread$Stub$Proxy@b9a34d1, debugName = QuickstepLaunchHome, filter = {types=[] flags=0x0 notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher} launchCookie=null windowingMode=undefined isCrossDisplayMove=false},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null windowingMode=undefined isCrossDisplayMove=false},{NOT atype=undefined independent=true modes=[] flags=NONE mustBeTask=true order=ANY topActivity=null launchCookie=null customAnim=true windowingMode=undefined isCrossDisplayMove=false}]} }}
+12-28 08:30:57.551 V/WindowManagerShell( 3335):  Checking filter Pair{{types=[OPEN,TO_FRONT] flags=0x0 notFlags=0x0 checks=[{atype=standard independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=true order=ANY topActivity=null launchCookie=null windowingMode=freeform isCrossDisplayMove=false}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@7665b36, appThread = null, debugName = DesktopWindowLimitUnminimize, filter = {types=[OPEN,TO_FRONT] flags=0x0 notFlags=0x0 checks=[{atype=standard independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=true order=ANY topActivity=null launchCookie=null windowingMode=freeform isCrossDisplayMove=false}]} }}
+12-28 08:30:57.551 V/WindowManagerShell( 3335):  Delegate animation for (#7) to null
+12-28 08:30:57.552 V/WindowManagerShell( 3335): start default transition animation, info = {id=7 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{m=OPEN f=MOVE_TO_TOP|FLAG_CHANGED_INTERACTIVE leash=Surface(name=Task=16#275)/@0x910829d sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0},{m=TO_BACK f=SHOW_WALLPAPER|FLAG_CHANGED_INTERACTIVE leash=Surface(name=Task=1#214)/@0x641a312 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0},{m=TO_BACK f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{2ebed35}#221)/@0xb8e1ae3 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0}]}
+12-28 08:30:57.552 V/WindowManagerShell( 3335): loadAnimation: anim=android.view.animation.AnimationSet@3e1fba4 animAttr=0x13 type=OPEN isEntrance=false
+12-28 08:30:57.552 V/WindowManagerShell( 3335): loadAnimation: anim=android.view.animation.AnimationSet@2152e10 animAttr=0x12 type=OPEN isEntrance=true
+12-28 08:30:57.554 V/WindowManagerShell( 3335):  animated by com.android.wm.shell.transition.DefaultTransitionHandler@f3bb517
+12-28 08:30:57.561 V/WindowManagerShell( 3335): Transition animation finished (aborted=false), notifying core (#7) android.os.BinderProxy@ad45705@0
+12-28 08:30:57.565 V/WindowManager( 3005): Finish Transition (#7): created at 12-28 08:30:57.224 collect-started=0.04ms request-sent=4.377ms started=12.679ms ready=97.652ms sent=318.887ms finished=340.154ms
+12-28 08:30:57.565 D/VRI[QuickstepLauncher]( 3565): visibilityChanged oldVisibility=true newVisibility=false
+12-28 08:30:57.567 V/WindowManagerShell( 3335): Track 0 became idle
+12-28 08:30:57.567 V/WindowManagerShell( 3335): All active transition animations finished
+12-28 08:30:57.567 V/ShellTaskOrganizer( 3335): Task appeared taskId=16 listener=FullscreenTaskListener
+12-28 08:30:57.567 V/ShellTaskOrganizer( 3335): Fullscreen Task Appeared: #16
+12-28 08:30:57.567 D/ShellPackageUpdate( 3335): PackageUpdateController: Setting handlePackageUpdate for task: 16
+12-28 08:30:57.567 D/WallpaperService( 3335): onVisibilityChanged(false): com.android.systemui.wallpapers.ImageWallpaper$CanvasEngine@f182a31
+12-28 08:30:57.568 E/TransitionChain( 3005): Can't collect into a chain with no transition
+12-28 08:30:57.568 V/RecentTasksController( 3335): Notify recent tasks changed
+12-28 08:30:57.645 D/RecentTasksList( 3565): invalidateLoadedTasks - previous requestLoadId: -1
+12-28 08:30:57.662 D/WifiClientModeImpl[77754:wlan0]( 3005): updateLinkLayerStatsRssiSpeedFrequencyCapabilities rssi=-50 TxLinkspeed=2 freq=2437 RxLinkSpeed=2
+12-28 08:30:57.663 D/WifiDataStall( 3005): tx tput in kbps: 37000
+12-28 08:30:57.663 D/WifiDataStall( 3005): rx tput in kbps: 37000
+12-28 08:30:57.663 V/WifiConfigManager( 3005): Updating scan detail cache freq=5825 BSSID=02:15:b2:00:00:01 RSSI=-50 for "AndroidWifi"NONE
+12-28 08:30:57.663 D/WifiThroughputPredictor( 3005):  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-28 08:30:57.663 D/WifiThroughputPredictor( 3005):  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-28 08:30:57.663 D/WifiThroughputPredictor( 3005):  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-28 08:30:57.663 D/WifiThroughputPredictor( 3005):  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-28 08:30:57.663 D/WifiThroughputPredictor( 3005):  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-28 08:30:57.663 D/WifiThroughputPredictor( 3005):  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-28 08:30:57.663 D/WifiThroughputPredictor( 3005):  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-28 08:30:57.663 D/WifiThroughputPredictor( 3005):  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-28 08:30:57.665 I/HalDevMgr( 3005): bestIfaceCreationProposal is null, requestIface=STA, existingIface=[name=wlan0 type=STA]
+12-28 08:30:57.665 D/WifiScoreCard( 3005): BSSID update SIGNAL_POLL ID: 108475924 SSID: "AndroidWifi", BSSID: 02:15:b2:00:00:01, MAC: 02:00:00:00:00:00, IP: /10.0.2.16, Security type: 0, Supplicant state: COMPLETED, Wi-Fi standard: legacy, RSSI: -50, Link speed: 2Mbps, Tx Link speed: 2Mbps, Max Supported Tx Link speed: 54Mbps, Calculated Tx : 0Mbps, Rx Link speed: 2Mbps, Max Supported Rx Link speed: 54Mbps, Calculated Rx : 0Mbps, Frequency: 2437MHz, Net ID: 0, Metered hint: false, score: 100, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none>"AndroidWifi"openMLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>
+12-28 08:30:57.666 I/netd    ( 2947): setProcSysNet(4, 2, wlan0, retrans_time_ms, 750) <0.23ms>
+12-28 08:30:57.667 D/WifiScoreCard( 3005): txRate: 2 txSpeed: 2
+12-28 08:30:57.667 D/WifiScoreCard( 3005): network update SIGNAL_POLL "AndroidWifi" ID: 1320482363 RSSI -50 txSpeed -1
+12-28 08:30:57.667 D/WifiClientModeImpl[77754:wlan0]( 3005):  ClientModeImpl$L2ConnectedState screen=on 1 0 "AndroidWifi" 02:15:b2:00:00:01 rssi=-50 f=2437 sc=100 link=2 tx=1.3, 0.0, 0.0 rx=0.9 bcn=0 [on:0 tx:0 rx:0 period:3007] from screen [on:0 period:-1144639357] score=100
+12-28 08:30:57.667 I/netd    ( 2947): setProcSysNet(4, 2, wlan0, ucast_solicit, 5) <0.03ms>
+12-28 08:30:57.668 I/netd    ( 2947): setProcSysNet(6, 2, wlan0, retrans_time_ms, 750) <0.07ms>
+12-28 08:30:57.668 I/netd    ( 2947): setProcSysNet(6, 2, wlan0, ucast_solicit, 5) <0.02ms>
+12-28 08:30:57.680 D/IpClient/wlan0( 3423): interfaceLinkStateChanged: ifindex 14 up
+12-28 08:30:57.686 D/ActivityManager( 3005): freezing 4391 com.android.ondevicepersonalization.services
+12-28 08:30:57.688 D/InetDiagMessage( 3005): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-28 08:30:57.698 D/InetDiagMessage( 3005): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-28 08:30:57.699 D/InetDiagMessage( 3005): Destroyed live tcp sockets for uids={10133} in 11ms
+12-28 08:30:57.866 I/netd    ( 2947): setProcSysNet(4, 2, wlan0, retrans_time_ms, 750) <0.04ms>
+12-28 08:30:57.867 I/netd    ( 2947): setProcSysNet(4, 2, wlan0, ucast_solicit, 10) <0.03ms>
+12-28 08:30:57.867 I/netd    ( 2947): setProcSysNet(6, 2, wlan0, retrans_time_ms, 750) <0.04ms>
+12-28 08:30:57.868 I/netd    ( 2947): setProcSysNet(6, 2, wlan0, ucast_solicit, 10) <0.02ms>
+12-28 08:30:57.868 D/IpClient/wlan0( 3423): interfaceLinkStateChanged: ifindex 14 up
+12-28 08:30:57.879 W/InputChannel-JNI( 3005): Channel already disposed.
+12-28 08:30:57.880 I/VoiceTry( 4859): voicetry.bare [a2-bound-nocaps] bound with caps=false at 525 ms
+12-28 08:30:57.880 I/VoiceTry( 4859): voicetry.bare [a2-bound-nocaps] asked the ears at 525 ms
+12-28 08:30:57.881 D/AudioSystem( 4874): onNewServiceWithAdapter: media.audio_flinger service obtained 0x7dd467232090
+12-28 08:30:57.883 D/AudioFlinger( 2944): onStateChanged: pid:4874  uid:10156  state:unfrozen - no freeze activity
+12-28 08:30:57.883 D/AudioSystem( 4874): getService: IAudioFlingerService retrieved: 0x7dd577214560  IAudioFlinger cached: 0x7dd467232090
+12-28 08:30:57.883 D/AudioSystem( 4874): getClient: checking for service: 0x7dd467232090
+12-28 08:30:57.890 D/WindowOnBackDispatcher( 4859): setTopOnBackInvokedCallback (unwrapped): android.app.Activity$$ExternalSyntheticLambda0@46f0d40
+12-28 08:30:57.891 D/VRI[Main]( 4859): WindowInsets changed: 1080x2400 statusBars:[0,63,0,0] navigationBars:[0,0,0,126] mandatorySystemGestures:[0,63,0,126] 
+12-28 08:30:57.891 I/HWUI    ( 4859): Using FreeType backend (prop=Auto)
+12-28 08:30:57.893 I/AudioFlinger( 2944): AudioFlinger's thread 0x791b9f011a38 tid=4891 ready to run
+12-28 08:30:57.893 I/audioserver( 2944): App op 27 missing, silencing record AttributionSourceState{pid: 4874, uid: 10156, deviceId: 0, packageName: voicetry.ears, attributionTag: (null), token: binder:0x7919bca0b730, renouncedPermissions: [], next: []}
+12-28 08:30:57.896 D/CoreBackPreview( 3005): Window{5794b04 u0 voicetry.bare/voicetry.Main}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@865dda3, mPriority=-1, mIsAnimationCallback=false, mOverrideBehavior=0}
+12-28 08:30:57.904 D/AF::RecordTrack( 2944): setSilenced: track with port id: 16, (silenced)
+12-28 08:30:57.904 E/android.hardware.audio@7.1-impl.ranchu( 2948): updateSinkMetadata:387 failure: Result::NOT_SUPPORTED
+12-28 08:30:57.905 W/ForegroundServiceTypeLoggerModule( 3005): API event end called before start!
+12-28 08:30:57.905 E/android.hardware.audio@7.1-impl.ranchu( 2948): updateSinkMetadata:387 failure: Result::NOT_SUPPORTED
+12-28 08:30:57.907 D/WindowManager( 3005): setClientSurface Surface(name=VRI-voicetry.bare/voicetry.Main#284)/@0x345902a for 5794b04 voicetry.bare/voicetry.Main
+12-28 08:30:57.914 I/VoiceTry( 4874): voicetry.ears service listening (recording)
+12-28 08:30:57.915 W/libprocessgroup( 2948): A JoinCgroup action in the SystemMemoryProcess profile is used for controller memory in the cgroup v2 hierarchy and will be ignored
+12-28 08:30:57.925 I/Surface ( 4859): Creating surface for consumer unnamed-4859-0 with slotExpansion=1 for 64 slots
+12-28 08:30:57.928 I/Surface ( 4859): Creating surface for consumer VRI[Main]#0(BLAST Consumer)0 with slotExpansion=1 for 64 slots
+12-28 08:30:57.933 D/nativeloader( 4859): Load libstats_jni.so using APEX ns com_android_os_statsd for caller /apex/com.android.os.statsd/javalib/framework-statsd.jar: ok
+12-28 08:30:58.107 W/android.hardware.audio@7.1-impl.ranchu( 2948): producerThread: timeout waiting for tinyalsa, error: ''
+12-28 08:30:58.138 D/ActivityManager( 3005): freezing 4446 com.android.packageinstaller
+12-28 08:30:58.140 D/InetDiagMessage( 3005): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-28 08:30:58.141 D/InetDiagMessage( 3005): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-28 08:30:58.142 D/InetDiagMessage( 3005): Destroyed live tcp sockets for uids={10069} in 2ms
+12-28 08:30:58.318 D/ActivityManager( 3005): freezing 4460 com.android.providers.calendar
+12-28 08:30:58.320 D/InetDiagMessage( 3005): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-28 08:30:58.321 D/InetDiagMessage( 3005): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-28 08:30:58.321 D/InetDiagMessage( 3005): Destroyed live tcp sockets for uids={10063} in 1ms
+12-28 08:30:58.504 W/libbinder.ServiceManagerCppClient( 3005): Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10158 pid=0
+12-28 08:30:58.504 D/libbinder.PermissionCache( 3005): checking android.permission.ACCESS_SURFACE_FLINGER for uid=10158 => denied (107 us)
+12-28 08:30:58.504 W/libbinder.ServiceManagerCppClient( 3005): Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10158 pid=0
+12-28 08:30:58.504 D/libbinder.PermissionCache( 3005): checking android.permission.ROTATE_SURFACE_FLINGER for uid=10158 => denied (43 us)
+12-28 08:30:58.504 W/libbinder.ServiceManagerCppClient( 3005): Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10158 pid=0
+12-28 08:30:58.504 D/libbinder.PermissionCache( 3005): checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10158 => denied (36 us)
+12-28 08:30:58.504 W/libbinder.ServiceManagerCppClient( 3005): Permission failure: android.permission.READ_FRAME_BUFFER from uid=10158 pid=0
+12-28 08:30:58.504 D/libbinder.PermissionCache( 3005): checking android.permission.READ_FRAME_BUFFER for uid=10158 => denied (37 us)
+12-28 08:30:58.511 W/libbinder.Binder( 3005): Binder transaction to android.app.IActivityManager, function: UNKNOWN_FUNCTION_NAME, code: 1598246212, took 1543ms. Data bytes: 400 Reply bytes: 4 Flags: 16
+12-28 08:30:58.515 I/ActivityTaskManager( 3005): Displayed voicetry.bare/voicetry.Main for user 0: +1s288ms
+12-28 08:30:58.519 D/OomAdjuster( 3005): Not killing cached processes
+12-28 08:30:58.522 D/BaseActivity( 3565): Launcher flags updated: [] -[state_started]
+12-28 08:30:58.522 D/BaseDepthController( 3565): setSurface:
+12-28 08:30:58.522 D/BaseDepthController( 3565): 	mWaitingOnSurfaceValidity: false
+12-28 08:30:58.522 D/BaseDepthController( 3565): 	mBaseSurface: null
+12-28 08:30:58.522 D/BaseDepthController( 3565): mSurface is null and mCurrentBlur is: 0
+12-28 08:30:58.523 D/LauncherStateManager( 3565): StateManager.goToState: fromState: Normal, toState: Normal, partial trace:
+12-28 08:30:58.523 D/LauncherStateManager( 3565): 	at com.android.launcher3.statemanager.StateManager.moveToRestState(StateManager.java:469)
+12-28 08:30:58.523 D/LauncherStateManager( 3565): 	at com.android.launcher3.statemanager.StateManager.moveToRestState(StateManager.java:460)
+12-28 08:30:58.523 D/LauncherStateManager( 3565): 	at com.android.launcher3.statemanager.StatefulActivity.onStop(StatefulActivity.java:120)
+12-28 08:30:58.523 D/LauncherStateManager( 3565): StateManager.onRepeatStateSetAborted: state: Normal
+12-28 08:30:58.526 D/KeyboardStateManager( 3565): hideKeyboard
+12-28 08:30:58.526 D/KeyboardStateManager( 3565): isImeShown: false
+12-28 08:30:58.527 D/StatsLog( 3565): LAUNCHER_ONSTOP
+12-28 08:30:58.578 D/ActivityManager( 3005): freezing 4476 com.android.rkpdapp
+12-28 08:30:58.587 D/InetDiagMessage( 3005): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-28 08:30:58.589 D/InetDiagMessage( 3005): Destroyed 1 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-28 08:30:58.590 D/InetDiagMessage( 3005): Destroyed live tcp sockets for uids={10155} in 10ms
+12-28 08:30:58.606 W/android.hardware.audio@7.1-impl.ranchu( 2948): producerThread: timeout waiting for tinyalsa, error: ''
+12-28 08:30:58.613 I/adbd    (  512): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-v' 'time''
+12-28 08:30:58.802 I/logd    (    0): logdr: UID=2000 GID=2000 PID=4898 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:30:58.702 I/ImeTracker( 3005): voicetry.bare:9b02be31: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false userId 0 displayId 0
+12-28 08:30:58.707 D/InsetsController( 4859): hide(ime())
+12-28 08:30:58.708 I/ImeTracker( 4859): voicetry.bare:9b02be31: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-28 08:30:58.712 W/InputChannel-JNI( 3005): Channel already disposed.
+12-28 08:30:58.714 I/ImeTracker( 3005): system_server:e1d25f5a: onRequestHide at ORIGIN_SERVER reason IME_REQUESTED_CHANGED_LISTENER fromUser false displayId 0
+12-28 08:30:58.714 I/ImeTracker( 3005): system_server:e1d25f5a: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-28 08:30:58.723 W/android.hardware.audio@7.1-impl.ranchu( 2948): producerThread: timeout waiting for tinyalsa, error: ''
+12-28 08:30:58.828 W/android.hardware.audio@7.1-impl.ranchu( 2948): producerThread: timeout waiting for tinyalsa, error: ''
+12-28 08:30:58.906 D/ActivityManager( 3005): freezing 4494 com.android.shell
+12-28 08:30:58.906 D/ActivityManager( 3005): freezing 4507 com.android.statementservice
+12-28 08:30:58.908 D/InetDiagMessage( 3005): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-28 08:30:58.910 D/InetDiagMessage( 3005): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-28 08:30:58.910 D/InetDiagMessage( 3005): Destroyed live tcp sockets for uids={2000} in 4ms
+12-28 08:30:58.931 D/InetDiagMessage( 3005): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-28 08:30:58.933 D/InetDiagMessage( 3005): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-28 08:30:58.933 D/InetDiagMessage( 3005): Destroyed live tcp sockets for uids={10102} in 3ms
+12-28 08:30:59.004 W/android.hardware.audio@7.1-impl.ranchu( 2948): producerThread: timeout waiting for tinyalsa, error: ''
+12-28 08:30:59.974 D/WifiNetworkSelector( 3005): Current connected network: 0
+12-28 08:30:59.974 V/WifiConnectivityManager( 3005): No full band scan because current network is sufficient
+12-28 08:30:59.975 V/WifiConnectivityManager( 3005): addChannelFromWifiScoreCardWithLimitPerNetwork: size limit reached for network:"AndroidWifi"
+12-28 08:30:59.975 V/WifiConnectivityManager( 3005): schedulePeriodicScanTimer intervalMs 40000
+12-28 08:30:59.975 I/WifiScanningService( 3005): Registering listener= com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@21c0832 uid=1000 packageName=null workSource=WorkSource{1000}
+12-28 08:30:59.975 I/WifiScanningService( 3005): start scan: ClientInfo[uid=1000, package=null, attributionTag=null, com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@21c0832] package null AttributionTag null
+12-28 08:30:59.975 I/WifiScanningService( 3005): addSingleScanRequest: ClientInfo[uid=1000, package=null, attributionTag=null, com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@21c0832],WorkSource{1010}, ScanSettings {  type:HIGH ACCURACY band:unspecified ignoreLocationSettings:false period:0 reportEvents:3 numBssidsPerScan:0 maxScansToCache:0 rnrSetting:2 6GhzPscOnlyEnabled:false channels:[ 5825 5745 2437 5765 5785 5805  ]  } 
+12-28 08:30:59.975 D/WifiScanningService( 3005): replySucceeded onSuccess
+12-28 08:30:59.975 E/Nl80211Native( 3005): getChannelsMhzForBand: Wiphy index not recorded for band 8
+12-28 08:30:59.975 E/Nl80211Native( 3005): getChannelsMhzForBand: Wiphy index not recorded for band 16
+12-28 08:30:59.975 D/Nl80211Native( 3005): Ignoring unsupported scan type 2
+12-28 08:30:59.975 I/Nl80211Proxy( 3005): Sending Nl80211 message: GenericNetlinkMsg{ nlHeader{StructNlMsgHdr{ nlmsg_len{96}, nlmsg_type{30()}, nlmsg_flags{5(NLM_F_REQUEST|NLM_F_ACK)}, nlmsg_seq{18}, nlmsg_pid{0} }}, genNlHeader{StructGenNlMsgHdr{ command{33}, version{1}, reserved{0} }}, attributes{[StructNlAttr{ nla_len{8}, nla_type{-32723}, nla_value{04000000}, }, StructNlAttr{ nla_len{8}, nla_type{3}, nla_value{0E000000}, }, StructNlAttr{ nla_len{52}, nla_type{-32724}, nla_value{080000008509000008000100711600000800020085160000080003009916000008000400AD16000008000500C1160000}, }, StructNlAttr{ nla_len{8}, nla_type{158}, nla_value{00000000}, }]} }
+12-28 08:30:59.975 I/Nl80211Proxy( 3005): Received NLMSG_ERROR with error 0 for message GenericNetlinkMsg{ nlHeader{StructNlMsgHdr{ nlmsg_len{96}, nlmsg_type{30()}, nlmsg_flags{5(NLM_F_REQUEST|NLM_F_ACK)}, nlmsg_seq{18}, nlmsg_pid{0} }}, genNlHeader{StructGenNlMsgHdr{ command{33}, version{1}, reserved{0} }}, attributes{[StructNlAttr{ nla_len{8}, nla_type{-32723}, nla_value{04000000}, }, StructNlAttr{ nla_len{8}, nla_type{3}, nla_value{0E000000}, }, StructNlAttr{ nla_len{52}, nla_type{-32724}, nla_value{080000008509000008000100711600000800020085160000080003009916000008000400AD16000008000500C1160000}, }, StructNlAttr{ nla_len{8}, nla_type{158}, nla_value{00000000}, }]} }
+12-28 08:30:59.975 D/wpa_supplicant( 3315): nl80211: Drv Event 33 (NL80211_CMD_TRIGGER_SCAN) received for wlan0
+12-28 08:30:59.975 D/wpa_supplicant( 3315): wlan0: nl80211: Scan trigger
+12-28 08:30:59.975 D/wpa_supplicant( 3315): wlan0: Event SCAN_STARTED (47) received
+12-28 08:30:59.975 D/wpa_supplicant( 3315): wlan0: External program started a scan
+12-28 08:31:00.159 I/adbd    (  512): adbd service requested 'exec:screencap '-p''
+12-28 08:31:00.169 W/android.hardware.audio@7.1-impl.ranchu( 2948): producerThread: timeout waiting for tinyalsa, error: ''
+12-28 08:31:00.230 W/libbinder.BackendUnifiedServiceManager( 4905): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL
+12-28 08:31:00.230 W/libbinder.BpBinder( 4905): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-28 08:31:00.230 W/libbinder.ProcessState( 4905): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-28 08:31:00.233 W/skia    (  503): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 08:31:00.233 W/skia    (  503): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 08:31:00.233 W/skia    (  503): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 08:31:00.398 I/servicemanager(    0): Caller(pid=4905,uid=2000,sid=u:r:shell:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+12-28 08:31:00.404 I/servicemanager(    0): Caller(pid=4905,uid=2000,sid=u:r:shell:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+12-28 08:31:00.407 I/servicemanager(    0): Caller(pid=4905,uid=2000,sid=u:r:shell:s0) Found mapper/ranchu in device VINTF manifest.
+12-28 08:31:00.255 W/libc    ( 4905): Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-28 08:31:00.265 F/mapper.ranchu( 4905): Assertion failed: !rcEnc->featureInfo()->hasReadColorBufferDma
+--------- beginning of crash
+12-28 08:31:00.265 F/libc    ( 4905): Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 4905 (screencap), pid 4905 (screencap)
+12-28 08:31:00.284 I/crash_dump64( 4909): obtaining output fd from tombstoned, type: kDebuggerdTombstoneProto
+12-28 08:31:00.285 I/tombstoned(  350): received crash request for pid 4905
+12-28 08:31:00.285 I/crash_dump64( 4909): performing dump of process 4905 (target tid = 4905)
+12-28 08:31:00.345 F/DEBUG   ( 4909): *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-28 08:31:00.345 F/DEBUG   ( 4909): Build fingerprint: 'Android/sdk_phone64_x86_64/emu64x:17/CE2A.260420.051.A3/16571990:userdebug/test-keys'
+12-28 08:31:00.345 F/DEBUG   ( 4909): Kernel Release: '6.12.81-android16-6-g4f69fc7b210c-ab16167562'
+12-28 08:31:00.345 F/DEBUG   ( 4909): Revision: '0'
+12-28 08:31:00.345 F/DEBUG   ( 4909): ABI: 'x86_64'
+12-28 08:31:00.345 F/DEBUG   ( 4909): Timestamp: 2026-12-28 08:31:00.303095195+0000
+12-28 08:31:00.345 F/DEBUG   ( 4909): Process uptime: 1s
+12-28 08:31:00.345 F/DEBUG   ( 4909): Executable: /system/bin/screencap
+12-28 08:31:00.345 F/DEBUG   ( 4909): Cmdline: screencap -p
+12-28 08:31:00.345 F/DEBUG   ( 4909): pid: 4905, ppid: 4903, tid: 4905, name: screencap  >>> screencap <<<
+12-28 08:31:00.345 F/DEBUG   ( 4909): uid: 2000
+12-28 08:31:00.345 F/DEBUG   ( 4909): signal 6 (SIGABRT), code -1 (SI_QUEUE), fault addr --------
+12-28 08:31:00.345 F/DEBUG   ( 4909): Abort message: 'Assertion failed: !rcEnc->featureInfo()->hasReadColorBufferDma'
+12-28 08:31:00.345 F/DEBUG   ( 4909):     rax 0000000000000000  rbx 0000000000001329  rcx 000073a16691dadd  rdx 0000000000000006
+12-28 08:31:00.345 F/DEBUG   ( 4909):     r8  00007ffd9451ff50  r9  00007ffd9451ff50  r10 00007ffd9451fef0  r11 0000000000000217
+12-28 08:31:00.345 F/DEBUG   ( 4909):     r12 0000000000000000  r13 0000739e96e35010  r14 0000000000001329  r15 00007ffd9451fef0
+12-28 08:31:00.345 F/DEBUG   ( 4909):     rdi 0000000000001329  rsi 0000000000001329
+12-28 08:31:00.345 F/DEBUG   ( 4909):     rbp 00007ffd9451ffa0  rsp 00007ffd9451fef0  rip 000073a16691dadd  err 0000000000000000
+12-28 08:31:00.345 F/DEBUG   ( 4909): 11 total frames
+12-28 08:31:00.345 F/DEBUG   ( 4909): backtrace:
+12-28 08:31:00.345 F/DEBUG   ( 4909):       #00 pc 0000000000059add  /apex/com.android.runtime/lib64/bionic/libc.so (abort+189) (BuildId: aa76614279c09bc4bbbbbec6ba4a811e)
+12-28 08:31:00.345 F/DEBUG   ( 4909):       #01 pc 000000000000cb7d  /system/lib64/liblog.so (__android_log_default_aborter+13) (BuildId: 90d6577c9d21ddf3d77ab53737981c66)
+12-28 08:31:00.345 F/DEBUG   ( 4909):       #02 pc 000000000000ce8b  /system/lib64/liblog.so (__android_log_assert+315) (BuildId: 90d6577c9d21ddf3d77ab53737981c66)
+12-28 08:31:00.345 F/DEBUG   ( 4909):       #03 pc 0000000000005adf  /vendor/lib64/hw/mapper.ranchu.so ((anonymous namespace)::GoldfishMapper::readFromHost(cb_handle_t const&) const+543) (BuildId: 7b353e53a651ae1223cbe45b0946e22b)
+12-28 08:31:00.345 F/DEBUG   ( 4909):       #04 pc 00000000000055b0  /vendor/lib64/hw/mapper.ranchu.so ((anonymous namespace)::GoldfishMapper::GoldfishMapper()::'lambda'(native_handle const*, unsigned long, ARect, int, void**)::__invoke(native_handle const*, unsigned long, ARect, int, void**)+704) (BuildId: 7b353e53a651ae1223cbe45b0946e22b)
+12-28 08:31:00.345 F/DEBUG   ( 4909):       #05 pc 00000000000498cf  /system/lib64/libui.so (android::Gralloc5Mapper::lock(native_handle const*, unsigned long, android::Rect const&, int, void**, int*, int*) const+63) (BuildId: b1f5ff732233939b9394d7d0e4dfca13)
+12-28 08:31:00.345 F/DEBUG   ( 4909):       #06 pc 00000000000338d6  /system/lib64/libui.so (android::GraphicBufferMapper::lock(native_handle const*, long, android::Rect const&, android::base::unique_fd_impl<android::base::DefaultCloser>&&)+198) (BuildId: b1f5ff732233939b9394d7d0e4dfca13)
+12-28 08:31:00.345 F/DEBUG   ( 4909):       #07 pc 000000000002a751  /system/lib64/libui.so (android::GraphicBuffer::lockAsync(unsigned long, unsigned long, android::Rect const&, void**, int, int*, int*)+545) (BuildId: b1f5ff732233939b9394d7d0e4dfca13)
+12-28 08:31:00.345 F/DEBUG   ( 4909):       #08 pc 00000000000339a3  /system/lib64/libui.so (android::GraphicBuffer::lock(unsigned int, void**, int*, int*)+67) (BuildId: b1f5ff732233939b9394d7d0e4dfca13)
+12-28 08:31:00.346 F/DEBUG   ( 4909):       #09 pc 0000000000004f56  /system/bin/screencap (main+2662) (BuildId: 0e7410c5c3311270e0ba64ddce88d8f8)
+12-28 08:31:00.346 F/DEBUG   ( 4909):       #10 pc 00000000000cbca7  /apex/com.android.runtime/lib64/bionic/libc.so (__libc_init+103) (BuildId: aa76614279c09bc4bbbbbec6ba4a811e)
+12-28 08:31:00.346 F/DEBUG   ( 4909): Note: To display stack pointer information, use the pbtombstone tool:
+12-28 08:31:00.346 F/DEBUG   ( 4909):         pbtombstone --display-sp tombstone_XX.pb
+12-28 08:31:00.498 I/logd    (    0): logdr: UID=2000 GID=2000 PID=4909 n tail=500 logMask=8 pid=4905 start=0ns deadline=0ns
+12-28 08:31:00.501 I/logd    (    0): logdr: UID=2000 GID=2000 PID=4909 n tail=500 logMask=1 pid=4905 start=0ns deadline=0ns
+12-28 08:31:00.353 W/NativeCrashListener( 3005): Couldn't find ProcessRecord for pid 4905
+12-28 08:31:00.354 E/tombstoned(  350): Tombstone written to: tombstone_03
+12-28 08:31:00.355 E/NativeTombstoneManager( 3005): Tombstone's UID (2000) not an app, ignoring
+12-28 08:31:00.356 I/BootReceiver( 3005): Filtering tombstone file: tombstone_03.pb
+12-28 08:31:00.357 I/BootReceiver( 3005): Generated tombstone file: tombstone_03.pb388540804243481188.pb.tmp
+12-28 08:31:00.357 I/BootReceiver( 3005): Adding tombstone tombstone_03.pb388540804243481188.pb.tmp to dropbox
+12-28 08:31:00.358 I/DropBoxManagerService( 3005): add tag=SYSTEM_TOMBSTONE_PROTO_WITH_HEADERS isTagEnabled=true flags=0x0
+12-28 08:31:00.359 I/BootReceiver( 3005): Adding text tombstone version of tombstone_03.pb388540804243481188.pb.tmp to dropbox
+12-28 08:31:00.515 I/init    (    0): Untracked process (pid: 4909 name: (crash_dump64) ppid: 1 pgrp: 4908 state: Z) exited with status 0
+12-28 08:31:00.519 I/init    (    0): Untracked process (pid: 4909 name: (crash_dump64) ppid: 1 pgrp: 4908 state: Z) did not have an associated service entry and will not be reaped
+12-28 08:31:00.523 I/init    (    0): Untracked process (pid: 4911 name: (screencap) ppid: 1 pgrp: 4911 state: Z) exited with status 0
+12-28 08:31:00.527 I/init    (    0): Untracked process (pid: 4911 name: (screencap) ppid: 1 pgrp: 4911 state: Z) did not have an associated service entry and will not be reaped
+12-28 08:31:00.533 I/init    (    0): Untracked process (pid: 4916 name: (pbtombstone) ppid: 1 pgrp: 2943 state: Z) exited with status 1
+12-28 08:31:00.535 I/init    (    0): Untracked process (pid: 4916 name: (pbtombstone) ppid: 1 pgrp: 2943 state: Z) did not have an associated service entry and will not be reaped
+12-28 08:31:00.470 I/BootReceiver( 3005): Copying /data/tombstones/tombstone_03.pb388540804243481188.pb.tmp8313409083676842590.pb.txt.tmp to DropBox (SYSTEM_TOMBSTONE)
+12-28 08:31:00.470 I/DropBoxManagerService( 3005): add tag=SYSTEM_TOMBSTONE isTagEnabled=true flags=0x6
+12-28 08:31:00.669 D/WifiClientModeImpl[77754:wlan0]( 3005): updateLinkLayerStatsRssiSpeedFrequencyCapabilities rssi=-50 TxLinkspeed=2 freq=2437 RxLinkSpeed=2
+12-28 08:31:00.670 D/WifiDataStall( 3005): tx tput in kbps: 37000
+12-28 08:31:00.670 D/WifiDataStall( 3005): rx tput in kbps: 37000
+12-28 08:31:00.670 V/WifiConfigManager( 3005): Updating scan detail cache freq=5825 BSSID=02:15:b2:00:00:01 RSSI=-50 for "AndroidWifi"NONE
+12-28 08:31:00.670 D/WifiThroughputPredictor( 3005):  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-28 08:31:00.670 D/WifiThroughputPredictor( 3005):  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-28 08:31:00.670 D/WifiThroughputPredictor( 3005):  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-28 08:31:00.670 D/WifiThroughputPredictor( 3005):  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-28 08:31:00.670 D/WifiThroughputPredictor( 3005):  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-28 08:31:00.670 D/WifiThroughputPredictor( 3005):  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-28 08:31:00.670 D/WifiThroughputPredictor( 3005):  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-28 08:31:00.670 D/WifiThroughputPredictor( 3005):  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-28 08:31:00.672 I/HalDevMgr( 3005): bestIfaceCreationProposal is null, requestIface=STA, existingIface=[name=wlan0 type=STA]
+12-28 08:31:00.672 D/WifiScoreCard( 3005): BSSID update SIGNAL_POLL ID: 108475924 SSID: "AndroidWifi", BSSID: 02:15:b2:00:00:01, MAC: 02:00:00:00:00:00, IP: /10.0.2.16, Security type: 0, Supplicant state: COMPLETED, Wi-Fi standard: legacy, RSSI: -50, Link speed: 2Mbps, Tx Link speed: 2Mbps, Max Supported Tx Link speed: 54Mbps, Calculated Tx : 0Mbps, Rx Link speed: 2Mbps, Max Supported Rx Link speed: 54Mbps, Calculated Rx : 0Mbps, Frequency: 2437MHz, Net ID: 0, Metered hint: false, score: 100, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none>"AndroidWifi"openMLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>
+12-28 08:31:00.672 D/WifiScoreCard( 3005): txRate: 1 txSpeed: 2
+12-28 08:31:00.672 D/WifiScoreCard( 3005): network update SIGNAL_POLL "AndroidWifi" ID: 1320482363 RSSI -50 txSpeed -1
+12-28 08:31:00.672 D/WifiClientModeImpl[77754:wlan0]( 3005):  ClientModeImpl$L2ConnectedState screen=on 1 0 "AndroidWifi" 02:15:b2:00:00:01 rssi=-50 f=2437 sc=100 link=2 tx=0.8, 0.0, 0.0 rx=0.5 bcn=0 [on:0 tx:0 rx:0 period:3003] from screen [on:0 period:-1144636352] score=100
+12-28 08:31:00.787 D/wpa_supplicant( 3315): nl80211: Drv Event 34 (NL80211_CMD_NEW_SCAN_RESULTS) received for wlan0
+12-28 08:31:00.787 D/wpa_supplicant( 3315): wlan0: nl80211: New scan results available
+12-28 08:31:00.787 D/wpa_supplicant( 3315): nl80211: Scan probed for SSID ''
+12-28 08:31:00.787 D/wpa_supplicant( 3315): nl80211: Scan included frequencies: 2437 5745 5765 5785 5805 5825
+12-28 08:31:00.787 D/wpa_supplicant( 3315): wlan0: Event SCAN_RESULTS (3) received
+12-28 08:31:00.787 D/wpa_supplicant( 3315): nl80211: Received scan results (23 BSSes)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): nl80211: Scan results indicate BSS status with 02:15:b2:00:00:01 as associated
+12-28 08:31:00.787 D/wpa_supplicant( 3315): wlan0: BSS: Start scan result update 4
+12-28 08:31:00.787 D/wpa_supplicant( 3315): BSS: 02:15:b2:00:00:01 changed freq 2437 --> 5520
+12-28 08:31:00.787 D/wpa_supplicant( 3315): BSS: 02:15:b2:00:00:01 has multiple entries in the scan results - select the most current one
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Previous last_update: 91.820185 (freq 5520)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): New last_update: 121.210185 (freq 5805)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Accept this BSS entry since it looks more current than the previous update
+12-28 08:31:00.787 D/wpa_supplicant( 3315): BSS: 02:15:b2:00:00:01 changed freq 5520 --> 5805
+12-28 08:31:00.787 D/wpa_supplicant( 3315): BSS: 02:15:b2:00:00:01 has multiple entries in the scan results - select the most current one
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Previous last_update: 121.210185 (freq 5805)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): New last_update: 89.722185 (freq 5220)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Ignore this BSS entry since the previous update looks more current
+12-28 08:31:00.787 D/wpa_supplicant( 3315): BSS: 02:15:b2:00:00:01 has multiple entries in the scan results - select the most current one
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Previous last_update: 121.210185 (freq 5805)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): New last_update: 90.021185 (freq 5240)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Ignore this BSS entry since the previous update looks more current
+12-28 08:31:00.787 D/wpa_supplicant( 3315): BSS: 02:15:b2:00:00:01 has multiple entries in the scan results - select the most current one
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Previous last_update: 121.210185 (freq 5805)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): New last_update: 90.328185 (freq 5260)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Ignore this BSS entry since the previous update looks more current
+12-28 08:31:00.787 D/wpa_supplicant( 3315): BSS: 02:15:b2:00:00:01 has multiple entries in the scan results - select the most current one
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Previous last_update: 121.210185 (freq 5805)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): New last_update: 90.621185 (freq 5280)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Ignore this BSS entry since the previous update looks more current
+12-28 08:31:00.787 D/wpa_supplicant( 3315): BSS: 02:15:b2:00:00:01 has multiple entries in the scan results - select the most current one
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Previous last_update: 121.210185 (freq 5805)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): New last_update: 90.920185 (freq 5300)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Ignore this BSS entry since the previous update looks more current
+12-28 08:31:00.787 D/wpa_supplicant( 3315): BSS: 02:15:b2:00:00:01 has multiple entries in the scan results - select the most current one
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Previous last_update: 121.210185 (freq 5805)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): New last_update: 91.220185 (freq 5320)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Ignore this BSS entry since the previous update looks more current
+12-28 08:31:00.787 D/wpa_supplicant( 3315): BSS: 02:15:b2:00:00:01 has multiple entries in the scan results - select the most current one
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Previous last_update: 121.210185 (freq 5805)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): New last_update: 91.520185 (freq 5500)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Ignore this BSS entry since the previous update looks more current
+12-28 08:31:00.787 D/wpa_supplicant( 3315): BSS: 02:15:b2:00:00:01 has multiple entries in the scan results - select the most current one
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Previous last_update: 121.210185 (freq 5805)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): New last_update: 92.120185 (freq 5540)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Ignore this BSS entry since the previous update looks more current
+12-28 08:31:00.787 D/wpa_supplicant( 3315): BSS: 02:15:b2:00:00:01 has multiple entries in the scan results - select the most current one
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Previous last_update: 121.210185 (freq 5805)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): New last_update: 92.420185 (freq 5560)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Ignore this BSS entry since the previous update looks more current
+12-28 08:31:00.787 D/wpa_supplicant( 3315): BSS: 02:15:b2:00:00:01 has multiple entries in the scan results - select the most current one
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Previous last_update: 121.210185 (freq 5805)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): New last_update: 92.720185 (freq 5580)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Ignore this BSS entry since the previous update looks more current
+12-28 08:31:00.787 D/wpa_supplicant( 3315): BSS: 02:15:b2:00:00:01 has multiple entries in the scan results - select the most current one
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Previous last_update: 121.210185 (freq 5805)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): New last_update: 93.020185 (freq 5600)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Ignore this BSS entry since the previous update looks more current
+12-28 08:31:00.787 D/wpa_supplicant( 3315): BSS: 02:15:b2:00:00:01 has multiple entries in the scan results - select the most current one
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Previous last_update: 121.210185 (freq 5805)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): New last_update: 93.320185 (freq 5620)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Ignore this BSS entry since the previous update looks more current
+12-28 08:31:00.787 D/wpa_supplicant( 3315): BSS: 02:15:b2:00:00:01 has multiple entries in the scan results - select the most current one
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Previous last_update: 121.210185 (freq 5805)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): New last_update: 93.620185 (freq 5640)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Ignore this BSS entry since the previous update looks more current
+12-28 08:31:00.787 D/wpa_supplicant( 3315): BSS: 02:15:b2:00:00:01 has multiple entries in the scan results - select the most current one
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Previous last_update: 121.210185 (freq 5805)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): New last_update: 93.922185 (freq 5660)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Ignore this BSS entry since the previous update looks more current
+12-28 08:31:00.787 D/wpa_supplicant( 3315): BSS: 02:15:b2:00:00:01 has multiple entries in the scan results - select the most current one
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Previous last_update: 121.210185 (freq 5805)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): New last_update: 94.221185 (freq 5680)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Ignore this BSS entry since the previous update looks more current
+12-28 08:31:00.787 D/wpa_supplicant( 3315): BSS: 02:15:b2:00:00:01 has multiple entries in the scan results - select the most current one
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Previous last_update: 121.210185 (freq 5805)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): New last_update: 94.520185 (freq 5700)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Ignore this BSS entry since the previous update looks more current
+12-28 08:31:00.787 D/wpa_supplicant( 3315): BSS: 02:15:b2:00:00:01 has multiple entries in the scan results - select the most current one
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Previous last_update: 121.210185 (freq 5805)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): New last_update: 120.601185 (freq 5745)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Ignore this BSS entry since the previous update looks more current
+12-28 08:31:00.787 D/wpa_supplicant( 3315): BSS: 02:15:b2:00:00:01 has multiple entries in the scan results - select the most current one
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Previous last_update: 121.210185 (freq 5805)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): New last_update: 120.877185 (freq 5765)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Ignore this BSS entry since the previous update looks more current
+12-28 08:31:00.787 D/wpa_supplicant( 3315): BSS: 02:15:b2:00:00:01 has multiple entries in the scan results - select the most current one
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Previous last_update: 121.210185 (freq 5805)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): New last_update: 120.941185 (freq 5785)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Ignore this BSS entry since the previous update looks more current
+12-28 08:31:00.787 D/wpa_supplicant( 3315): BSS: 02:15:b2:00:00:01 has multiple entries in the scan results - select the most current one
+12-28 08:31:00.787 D/Nl80211Native( 3005): Received NL80211 broadcast: GenericNetlinkMsg{ nlHeader{StructNlMsgHdr{ nlmsg_len{108}, nlmsg_type{30()}, nlmsg_flags{0()}, nlmsg_seq{0}, nlmsg_pid{0} }}, genNlHeader{StructGenNlMsgHdr{ command{34}, version{1}, reserved{0} }}, attributes{[StructNlAttr{ nla_len{8}, nla_type{1}, nla_value{00000000}, }, StructNlAttr{ nla_len{8}, nla_type{3}, nla_value{0E000000}, }, StructNlAttr{ nla_len{12}, nla_type{153}, nla_value{0100000000000000}, }, StructNlAttr{ nla_len{52}, nla_type{44}, nla_value{080000008509000008000100711600000800020085160000080003009916000008000400AD16000008000500C1160000}, }, StructNlAttr{ nla_len{8}, nla_type{45}, nla_value{04000000}, }]} }
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Previous last_update: 121.210185 (freq 5805)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): New last_update: 121.274185 (freq 5825)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Accept this BSS entry since it looks more current than the previous update
+12-28 08:31:00.787 D/wpa_supplicant( 3315): BSS: 02:15:b2:00:00:01 changed freq 5805 --> 5825
+12-28 08:31:00.787 D/wpa_supplicant( 3315): BSS: 02:15:b2:00:00:01 has multiple entries in the scan results - select the most current one
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Previous last_update: 121.274185 (freq 5825)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): New last_update: 120.533185 (freq 2437 assoc)
+12-28 08:31:00.787 D/WifiNative( 3005): Scan result ready event
+12-28 08:31:00.787 D/wpa_supplicant( 3315): Accept this BSS entry since it looks more current than the previous update
+12-28 08:31:00.787 D/wpa_supplicant( 3315): BSS: 02:15:b2:00:00:01 changed freq 5825 --> 2437
+12-28 08:31:00.787 D/wpa_supplicant( 3315): BSS: last_scan_res_used=1/32
+12-28 08:31:00.787 D/wpa_supplicant( 3315): wlan0: New scan results available (own=0 ext=1)
+12-28 08:31:00.787 D/wpa_supplicant( 3315): wlan0: Do not use results from externally requested scan operation for network selection
+12-28 08:31:00.787 I/Nl80211Proxy( 3005): Sending Nl80211 message: GenericNetlinkMsg{ nlHeader{StructNlMsgHdr{ nlmsg_len{20}, nlmsg_type{30()}, nlmsg_flags{769(NLM_F_REQUEST|NLM_F_DUMP)}, nlmsg_seq{19}, nlmsg_pid{0} }}, genNlHeader{StructGenNlMsgHdr{ command{5}, version{1}, reserved{0} }}, attributes{[]} }
+12-28 08:31:00.788 I/Nl80211Proxy( 3005): Received NLMSG_DONE for message GenericNetlinkMsg{ nlHeader{StructNlMsgHdr{ nlmsg_len{20}, nlmsg_type{30()}, nlmsg_flags{769(NLM_F_REQUEST|NLM_F_DUMP)}, nlmsg_seq{19}, nlmsg_pid{0} }}, genNlHeader{StructGenNlMsgHdr{ command{5}, version{1}, reserved{0} }}, attributes{[]} }
+12-28 08:31:00.788 W/Nl80211Utils( 3005): Malformed NEW_INTERFACE response: missing attributes
+12-28 08:31:00.788 I/Nl80211Proxy( 3005): Sending Nl80211 message: GenericNetlinkMsg{ nlHeader{StructNlMsgHdr{ nlmsg_len{28}, nlmsg_type{30()}, nlmsg_flags{769(NLM_F_REQUEST|NLM_F_DUMP)}, nlmsg_seq{20}, nlmsg_pid{0} }}, genNlHeader{StructGenNlMsgHdr{ command{32}, version{1}, reserved{0} }}, attributes{[StructNlAttr{ nla_len{8}, nla_type{3}, nla_value{0E000000}, }]} }
+12-28 08:31:00.788 I/Nl80211Proxy( 3005): Received NLMSG_DONE for message GenericNetlinkMsg{ nlHeader{StructNlMsgHdr{ nlmsg_len{28}, nlmsg_type{30()}, nlmsg_flags{769(NLM_F_REQUEST|NLM_F_DUMP)}, nlmsg_seq{20}, nlmsg_pid{0} }}, genNlHeader{StructGenNlMsgHdr{ command{32}, version{1}, reserved{0} }}, attributes{[StructNlAttr{ nla_len{8}, nla_type{3}, nla_value{0E000000}, }]} }
+12-28 08:31:00.789 D/WifiNative( 3005): get 23 scan results from nl80211
+12-28 08:31:00.789 D/WificondScannerImpl( 3005): Filtering out 17 scan results.
+12-28 08:31:00.789 I/WifiScanningService( 3005): singleScanResults: ClientInfo[uid=1000, package=null, attributionTag=null, com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@21c0832],results=6
+12-28 08:31:00.789 I/WifiScanningService( 3005): singleScanResults listener: ClientInfo[uid=1000, package=android, attributionTag=null, com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@842172f],results=6
+12-28 08:31:00.789 I/WifiScanningService( 3005): singleScanResults listener: ClientInfo[uid=1000, package=android, attributionTag=null, com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@9aca241],results=6
+12-28 08:31:00.789 I/WifiScanningService( 3005): singleScanResults listener: ClientInfo[uid=1000, package=android, attributionTag=null, com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@d06d56b],results=6
+12-28 08:31:00.789 I/WifiScanningService( 3005): Unregistering listener= com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@21c0832 uid=1000 packageName=null workSource=WorkSource{1000}
+12-28 08:31:00.790 D/WifiScanRequestProxy( 3005): Scan results received
+12-28 08:31:00.790 D/WifiScanRequestProxy( 3005): Received 6 scan results
+12-28 08:31:00.792 I/HalDevMgr( 3005): bestIfaceCreationProposal is null, requestIface=STA, existingIface=[name=wlan0 type=STA]
+12-28 08:31:00.792 V/WifiConnectivityManager( 3005): AllSingleScanListener onResults: start network selection
+12-28 08:31:00.792 V/WifiConfigManager( 3005): getSavedNetworkFromScanResult Found "AndroidWifi"NONE for AndroidWifi[[ESS]]
+12-28 08:31:00.792 V/WifiConfigManager( 3005): getSavedNetworkFromScanResult Found "AndroidWifi"NONE for AndroidWifi[[ESS]]
+12-28 08:31:00.792 V/WifiConfigManager( 3005): getSavedNetworkFromScanResult Found "AndroidWifi"NONE for AndroidWifi[[ESS]]
+12-28 08:31:00.792 V/WifiConfigManager( 3005): getSavedNetworkFromScanResult Found "AndroidWifi"NONE for AndroidWifi[[ESS]]
+12-28 08:31:00.792 V/WifiConfigManager( 3005): getSavedNetworkFromScanResult Found "AndroidWifi"NONE for AndroidWifi[[ESS]]
+12-28 08:31:00.793 V/WifiConfigManager( 3005): getSavedNetworkFromScanResult Found "AndroidWifi"NONE for AndroidWifi[[ESS]]
+12-28 08:31:00.793 D/WifiNetworkSelector( 3005): Current connected network: 0
+12-28 08:31:00.793 D/WifiNetworkSelector( 3005): wlan0: Current connected network already sufficient. Skip network selection.
+12-28 08:31:00.793 V/WifiLastResortWatchdog( 3005): updateAvailableNetworks: size = 0
+12-28 08:31:00.793 V/WifiLastResortWatchdog( 3005): mWatchdogFeatureEnabled: true
+12-28 08:31:00.793 V/WifiLastResortWatchdog( 3005): mWatchdogAllowedToTrigger: true
+12-28 08:31:00.793 V/WifiLastResortWatchdog( 3005): mRecentAvailableNetworks: 1
+12-28 08:31:00.793 V/WifiLastResortWatchdog( 3005):  02:15:b2:00:00:01: "AndroidWifi" HasEverConnected: true, Failures: {Assoc: 0, Auth: 0, Dhcp: 0}, Age: 3
+12-28 08:31:00.793 V/WifiLastResortWatchdog( 3005): mSsidFailureCount:
+12-28 08:31:00.793 V/WifiLastResortWatchdog( 3005): "AndroidWifi": 1, HasEverConnected: true, Failures: {Assoc: 0, Auth: 0, Dhcp: 0}
+12-28 08:31:00.793 V/WifiConnectivityManager( 3005): AllSingleScanListener:  No candidates
+12-28 08:31:01.232 E/TaskPersister( 3005): File error accessing recents directory (directory doesn't exist?).
+12-28 08:31:01.940 E/android.hardware.audio@7.1-impl.ranchu( 2948): updateSinkMetadata:387 failure: Result::NOT_SUPPORTED
+12-28 08:31:01.940 D/android.hardware.audio@7.1-impl.ranchu( 2948): threadLoop: entering standby
+12-28 08:31:01.940 D/android.hardware.audio@7.1-impl.ranchu( 2948): ~TinyalsaSource: joining producerThread
+12-28 08:31:01.940 D/android.hardware.audio@7.1-impl.ranchu( 2948): producerThread: exiting
+12-28 08:31:01.944 E/android.hardware.audio@7.1-impl.ranchu( 2948): updateSinkMetadata:387 failure: Result::NOT_SUPPORTED
+12-28 08:31:01.944 I/VoiceTry( 4874): voicetry.ears service heard recording samples=64000 nonzero=0 peak=0 rms=0.0 silenced=true reads=40
+12-28 08:31:01.944 I/VoiceTry( 4859): voicetry.bare [a2-bound-nocaps] ears answered at 4589 ms: recording samples=64000 nonzero=0 peak=0 rms=0.0 silenced=true reads=40
+12-28 08:31:01.951 I/adbd    (  512): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-v' 'time''
+12-28 08:31:02.122 I/logd    (    0): logdr: UID=2000 GID=2000 PID=4918 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 08:31:02.003 I/adbd    (  512): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-v' 'time''
+12-28 08:31:02.173 I/logd    (    0): logdr: UID=2000 GID=2000 PID=4921 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns

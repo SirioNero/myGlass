@@ -1,0 +1,239 @@
+== Android 17 (API 37), Android/sdk_phone64_x86_64/emu64x:17/CE2A.260420.051.A3/16571990:userdebug/test-keys
+   emulator microphone: OK 
+   install voicetry-ears: Install command complete in 1889 ms
+   install voicetry-client: Install command complete in 1031 ms
+   install voicetry-bare: Install command complete in 2320 ms
+   (the runner played p3-piper)
+   the monitor of the sink, on the runner: 79968 samples, rms 3241.0
+-- a0-mine: voicetry.ears (microphone) on the screen listens by itself while the runner plays a phrase
+   (PulseAudio is recorded by: 0	0	3	protocol-native.c	s16le 2ch 44100Hz)
+   (the runner played p3-piper)
+   08:30:06.897 D/AlphabeticalAppsList( 1635): addAppsWithSections: adding sectionName: V with appInfoTitle: VoiceTry bare
+   08:30:06.897 D/AlphabeticalAppsList( 1635): addAppsWithSections: adding sectionName: V with appInfoTitle: VoiceTry bare
+   . 08:30:06.692 W/RecognitionServiceInfo(  636): Parse error in getAvailableServices: No android.speech meta-data for voicetry.ears
+   . 08:30:06.804 W/RecognitionServiceInfo(  636): Parse error in getAvailableServices: No android.speech meta-data for voicetry.ears
+   . 08:30:06.999 I/VoiceTry( 2600): voicetry.ears itself heard recording samples=64000 nonzero=25340 peak=32768 rms=6947.5 silenced=false reads=40
+   . 08:30:06.999 I/VoiceTry( 2600): voicetry.ears [a0-mine] myself: recording samples=64000 nonzero=25340 peak=32768 rms=6947.5 silenced=false reads=40
+-- a1-bound: voicetry.bare (no microphone) on the screen binds voicetry.ears with BIND_INCLUDE_CAPABILITIES
+   (the runner played p3-piper)
+   (waited 25 s for /ears answered|ears gone/: it did not come)
+   08:30:28.387 D/AlphabeticIndexCompat( 3565): computeSectionName: cs: VoiceTry bare sectionName: V
+   08:30:28.387 D/AlphabeticIndexCompat( 3565): computeSectionName: cs: VoiceTry client sectionName: V
+   08:30:28.387 D/AlphabeticIndexCompat( 3565): computeSectionName: cs: VoiceTry ears sectionName: V
+   08:30:28.392 D/AlphabeticalAppsList( 3565): addAppsWithSections: adding sectionName: V with appInfoTitle: VoiceTry bare
+   08:30:28.392 D/AlphabeticalAppsList( 3565): addAppsWithSections: adding sectionName: V with appInfoTitle: VoiceTry bare
+   . 08:30:15.832 D/AppOps  ( 3005): AppOpsService published
+   . 08:30:16.331 D/SystemServerTiming( 3005): StartSensorPrivacyService
+   . 08:30:16.336 V/SystemServerTiming( 3005): StartSensorPrivacyService took to complete: 5ms
+   . 08:30:16.499 D/SystemServerTiming( 3005): OnBootPhase_200_com.android.server.sensorprivacy.SensorPrivacyService
+   . 08:30:16.499 V/SystemServerTiming( 3005): OnBootPhase_200_com.android.server.sensorprivacy.SensorPrivacyService took to complete: 0ms
+   . 08:30:16.644 D/SystemServerTiming( 3005): StartSpeechRecognitionManagerService
+   . 08:30:16.644 I/SystemServiceManager( 3005): Starting com.android.server.speech.SpeechRecognitionManagerService
+   . 08:30:16.644 V/SystemServerTiming( 3005): StartSpeechRecognitionManagerService took to complete: 1ms
+   . 08:30:16.953 D/SystemServerTiming( 3005): OnBootPhase_480_com.android.server.sensorprivacy.SensorPrivacyService
+   . 08:30:16.953 V/SystemServerTiming( 3005): OnBootPhase_480_com.android.server.sensorprivacy.SensorPrivacyService took to complete: 0ms
+   . 08:30:16.955 D/SystemServerTiming( 3005): OnBootPhase_480_com.android.server.speech.SpeechRecognitionManagerService
+   . 08:30:16.955 V/SystemServerTiming( 3005): OnBootPhase_480_com.android.server.speech.SpeechRecognitionManagerService took to complete: 0ms
+-- a2-bound-nocaps: the same, without BIND_INCLUDE_CAPABILITIES
+   (the runner played p3-piper)
+   . 08:30:57.893 I/audioserver( 2944): App op 27 missing, silencing record AttributionSourceState{pid: 4874, uid: 10156, deviceId: 0, packageName: voicetry.ears, attributionTag: (null), token: binder:0x7919bca0b730, renouncedPermissions: [], next: []}
+   . 08:30:57.904 D/AF::RecordTrack( 2944): setSilenced: track with port id: 16, (silenced)
+   . 08:31:01.944 I/VoiceTry( 4874): voicetry.ears service heard recording samples=64000 nonzero=0 peak=0 rms=0.0 silenced=true reads=40
+   . 08:31:01.944 I/VoiceTry( 4859): voicetry.bare [a2-bound-nocaps] ears answered at 4589 ms: recording samples=64000 nonzero=0 peak=0 rms=0.0 silenced=true reads=40
+-- a3-bound-behind: with BIND_INCLUDE_CAPABILITIES, but voicetry.bare goes behind (Home) before asking
+   (waited 25 s for /ears service listening/: it did not come)
+   (waited 25 s for /ears answered|ears gone/: it did not come)
+   08:31:17.653 D/AlphabeticIndexCompat( 5675): computeSectionName: cs: VoiceTry bare sectionName: V
+   08:31:17.654 D/AlphabeticIndexCompat( 5675): computeSectionName: cs: VoiceTry client sectionName: V
+   08:31:17.654 D/AlphabeticIndexCompat( 5675): computeSectionName: cs: VoiceTry ears sectionName: V
+   08:31:17.661 D/AlphabeticalAppsList( 5675): addAppsWithSections: adding sectionName: V with appInfoTitle: VoiceTry bare
+   08:31:17.670 D/AlphabeticalAppsList( 5675): addAppsWithSections: adding sectionName: V with appInfoTitle: VoiceTry bare
+   . 08:31:05.563 D/AppOps  ( 5058): AppOpsService published
+   . 08:31:06.024 D/SystemServerTiming( 5058): StartSensorPrivacyService
+   . 08:31:06.029 V/SystemServerTiming( 5058): StartSensorPrivacyService took to complete: 4ms
+   . 08:31:06.208 D/SystemServerTiming( 5058): OnBootPhase_200_com.android.server.sensorprivacy.SensorPrivacyService
+   . 08:31:06.208 V/SystemServerTiming( 5058): OnBootPhase_200_com.android.server.sensorprivacy.SensorPrivacyService took to complete: 0ms
+   . 08:31:06.361 D/SystemServerTiming( 5058): StartSpeechRecognitionManagerService
+   . 08:31:06.361 I/SystemServiceManager( 5058): Starting com.android.server.speech.SpeechRecognitionManagerService
+   . 08:31:06.361 V/SystemServerTiming( 5058): StartSpeechRecognitionManagerService took to complete: 1ms
+   . 08:31:06.669 D/SystemServerTiming( 5058): OnBootPhase_480_com.android.server.sensorprivacy.SensorPrivacyService
+   . 08:31:06.669 V/SystemServerTiming( 5058): OnBootPhase_480_com.android.server.sensorprivacy.SensorPrivacyService took to complete: 0ms
+   . 08:31:06.673 D/SystemServerTiming( 5058): OnBootPhase_480_com.android.server.speech.SpeechRecognitionManagerService
+   . 08:31:06.673 V/SystemServerTiming( 5058): OnBootPhase_480_com.android.server.speech.SpeechRecognitionManagerService took to complete: 0ms
+   microphone off in quick settings: 
+-- a4-toggle-bound: microphone off: voicetry.bare on the screen binds voicetry.ears with BIND_INCLUDE_CAPABILITIES
+   (the runner played p3-piper)
+   . 08:32:21.964 I/audioserver( 4996): App op 27 missing, silencing record AttributionSourceState{pid: 7230, uid: 10156, deviceId: 0, packageName: voicetry.ears, attributionTag: (null), token: binder:0x79c6e2413b00, renouncedPermissions: [], next: []}
+   . 08:32:21.970 D/AF::RecordTrack( 4996): setSilenced: track with port id: 16, (silenced)
+   . 08:32:21.974 I/SensorPrivacyService( 5058): voicetry.ears/10156 started using sensor 1 but no activity or foreground service was running. The user will not be informed. System components should check if sensor privacy is enabled for the sensor before accessing it.
+   . 08:32:26.008 I/VoiceTry( 7230): voicetry.ears service heard recording samples=64000 nonzero=0 peak=0 rms=0.0 silenced=true reads=40
+   . 08:32:26.008 I/VoiceTry( 7213): voicetry.bare [a4-toggle-bound] ears answered at 4514 ms: recording samples=64000 nonzero=0 peak=0 rms=0.0 silenced=true reads=40
+-- a5-toggle-mine: microphone off: voicetry.ears on the screen listens by itself
+   (waited 20 s for /ears itself listening/: it did not come)
+   (waited 20 s for /ears itself heard/: it did not come)
+   08:32:41.688 D/AlphabeticIndexCompat( 7964): computeSectionName: cs: VoiceTry bare sectionName: V
+   08:32:41.689 D/AlphabeticIndexCompat( 7964): computeSectionName: cs: VoiceTry client sectionName: V
+   08:32:41.689 D/AlphabeticIndexCompat( 7964): computeSectionName: cs: VoiceTry ears sectionName: V
+   08:32:41.857 D/AlphabeticIndexCompat( 7964): computeSectionName: cs: VoiceTry bare sectionName: V
+   08:32:41.857 D/AlphabeticIndexCompat( 7964): computeSectionName: cs: VoiceTry client sectionName: V
+   08:32:41.857 D/AlphabeticIndexCompat( 7964): computeSectionName: cs: VoiceTry ears sectionName: V
+   08:32:42.173 D/AlphabeticIndexCompat( 7964): computeSectionName: cs: VoiceTry bare sectionName: V
+   08:32:42.174 D/AlphabeticIndexCompat( 7964): computeSectionName: cs: VoiceTry client sectionName: V
+   08:32:42.175 D/AlphabeticIndexCompat( 7964): computeSectionName: cs: VoiceTry ears sectionName: V
+   08:32:42.329 D/AlphabeticalAppsList( 7964): addAppsWithSections: adding sectionName: V with appInfoTitle: VoiceTry bare
+   08:32:42.329 D/AlphabeticalAppsList( 7964): addAppsWithSections: adding sectionName: V with appInfoTitle: VoiceTry bare
+   . 08:32:29.878 D/AppOps  ( 7406): AppOpsService published
+   . 08:32:30.360 D/SystemServerTiming( 7406): StartSensorPrivacyService
+   . 08:32:30.365 V/SystemServerTiming( 7406): StartSensorPrivacyService took to complete: 5ms
+   . 08:32:30.537 D/SystemServerTiming( 7406): OnBootPhase_200_com.android.server.sensorprivacy.SensorPrivacyService
+   . 08:32:30.537 V/SystemServerTiming( 7406): OnBootPhase_200_com.android.server.sensorprivacy.SensorPrivacyService took to complete: 0ms
+   . 08:32:30.662 D/SystemServerTiming( 7406): StartSpeechRecognitionManagerService
+   . 08:32:30.662 I/SystemServiceManager( 7406): Starting com.android.server.speech.SpeechRecognitionManagerService
+   . 08:32:30.663 V/SystemServerTiming( 7406): StartSpeechRecognitionManagerService took to complete: 1ms
+   . 08:32:30.988 D/SystemServerTiming( 7406): OnBootPhase_480_com.android.server.sensorprivacy.SensorPrivacyService
+   . 08:32:30.988 V/SystemServerTiming( 7406): OnBootPhase_480_com.android.server.sensorprivacy.SensorPrivacyService took to complete: 0ms
+   . 08:32:30.993 D/SystemServerTiming( 7406): OnBootPhase_480_com.android.server.speech.SpeechRecognitionManagerService
+   . 08:32:30.993 V/SystemServerTiming( 7406): OnBootPhase_480_com.android.server.speech.SpeechRecognitionManagerService took to complete: 0ms
+-- b0-who: who takes what, seen from voicetry.bare
+   voice_recognition_service=null assistant= voice_interaction_service=
+   ASSISTANT role holders: 
+   SET_ALARM: + permission:com.android.alarm.permission.SET_ALARM   package:android   label:set an alarm   description:Allows the app to set an alarm in an installed alarm clock app. Some alarm clock apps may not implement this feature.   protectionLevel:normal 
+-- b1-named: voicetry.client (microphone) asks TryRecognizer by its name, not chosen in Settings
+   . 08:33:33.380 I/SpeechRecognitionManagerServiceImpl( 7406): Client 10157 has opened 1 sessions
+   . 08:33:33.765 I/audioserver( 7340): App op 27 missing, silencing record AttributionSourceState{pid: 9513, uid: 10156, deviceId: 0, packageName: voicetry.ears, attributionTag: (null), token: binder:0x7431ffe10130, renouncedPermissions: [], next: []}
+   . 08:33:33.770 I/RecognitionService( 9513): #startListening received from a caller without permission android.permission.RECORD_AUDIO.
+   . 08:33:33.775 D/AF::RecordTrack( 7340): setSilenced: track with port id: 16, (silenced)
+   . 08:33:34.978 I/AppOpsManager( 7340): Waiting for app ops service
+-- b2-named-bare: voicetry.bare (no microphone) asks TryRecognizer by its name
+   (waited 90 s for /\] (ready at|error )/: it did not come)
+   (waited 30 s for /\] (final at|error )/: it did not come)
+   08:33:49.453 D/AlphabeticIndexCompat(10251): computeSectionName: cs: VoiceTry bare sectionName: V
+   08:33:49.453 D/AlphabeticIndexCompat(10251): computeSectionName: cs: VoiceTry client sectionName: V
+   08:33:49.454 D/AlphabeticIndexCompat(10251): computeSectionName: cs: VoiceTry ears sectionName: V
+   08:33:49.459 D/AlphabeticalAppsList(10251): addAppsWithSections: adding sectionName: V with appInfoTitle: VoiceTry bare
+   08:33:49.459 D/AlphabeticalAppsList(10251): addAppsWithSections: adding sectionName: V with appInfoTitle: VoiceTry bare
+   . 08:33:36.639 D/AppOps  ( 9657): AppOpsService published
+   . 08:33:37.097 D/SystemServerTiming( 9657): StartSensorPrivacyService
+   . 08:33:37.100 V/SystemServerTiming( 9657): StartSensorPrivacyService took to complete: 4ms
+   . 08:33:37.267 D/SystemServerTiming( 9657): OnBootPhase_200_com.android.server.sensorprivacy.SensorPrivacyService
+   . 08:33:37.267 V/SystemServerTiming( 9657): OnBootPhase_200_com.android.server.sensorprivacy.SensorPrivacyService took to complete: 0ms
+   . 08:33:37.409 D/SystemServerTiming( 9657): StartSpeechRecognitionManagerService
+   . 08:33:37.409 I/SystemServiceManager( 9657): Starting com.android.server.speech.SpeechRecognitionManagerService
+   . 08:33:37.409 V/SystemServerTiming( 9657): StartSpeechRecognitionManagerService took to complete: 1ms
+   . 08:33:37.687 D/SystemServerTiming( 9657): OnBootPhase_480_com.android.server.sensorprivacy.SensorPrivacyService
+   . 08:33:37.687 V/SystemServerTiming( 9657): OnBootPhase_480_com.android.server.sensorprivacy.SensorPrivacyService took to complete: 0ms
+   . 08:33:37.689 D/SystemServerTiming( 9657): OnBootPhase_480_com.android.server.speech.SpeechRecognitionManagerService
+   . 08:33:37.689 V/SystemServerTiming( 9657): OnBootPhase_480_com.android.server.speech.SpeechRecognitionManagerService took to complete: 0ms
+-- b3-default: voicetry.client asks the service chosen in Settings, now TryRecognizer
+   (the runner played p1-piper)
+   . 08:36:31.768 I/SpeechRecognitionManagerServiceImpl( 9657): Client 10157 has opened 1 sessions
+   . 08:36:36.180 I/VoiceTry(12643): voicetry.ears recognizer heard recording samples=64000 nonzero=32540 peak=32768 rms=7385.5 silenced=false reads=40
+   . 08:36:36.185 I/VoiceTry(12624): voicetry.client [b3-default] final at 4430 ms: [heard recording samples=64000 nonzero=32540 peak=32768 rms=7385.5 silenced=false reads=40]
+-- b4-default-bare: voicetry.bare asks the service chosen in Settings, TryRecognizer
+   (waited 90 s for /\] (ready at|error )/: it did not come)
+   (waited 30 s for /\] (final at|error )/: it did not come)
+   08:36:51.083 D/AlphabeticIndexCompat(13403): computeSectionName: cs: VoiceTry bare sectionName: V
+   08:36:51.083 D/AlphabeticIndexCompat(13403): computeSectionName: cs: VoiceTry client sectionName: V
+   08:36:51.084 D/AlphabeticIndexCompat(13403): computeSectionName: cs: VoiceTry ears sectionName: V
+   08:36:51.221 D/AlphabeticIndexCompat(13403): computeSectionName: cs: VoiceTry bare sectionName: V
+   08:36:51.222 D/AlphabeticIndexCompat(13403): computeSectionName: cs: VoiceTry client sectionName: V
+   08:36:51.224 D/AlphabeticIndexCompat(13403): computeSectionName: cs: VoiceTry ears sectionName: V
+   08:36:52.124 D/AlphabeticalAppsList(13403): addAppsWithSections: adding sectionName: V with appInfoTitle: VoiceTry bare
+   08:36:52.124 D/AlphabeticalAppsList(13403): addAppsWithSections: adding sectionName: V with appInfoTitle: VoiceTry bare
+   . 08:36:40.467 D/AppOps  (12827): AppOpsService published
+   . 08:36:40.938 D/SystemServerTiming(12827): StartSensorPrivacyService
+   . 08:36:40.943 V/SystemServerTiming(12827): StartSensorPrivacyService took to complete: 4ms
+   . 08:36:41.118 D/SystemServerTiming(12827): OnBootPhase_200_com.android.server.sensorprivacy.SensorPrivacyService
+   . 08:36:41.118 V/SystemServerTiming(12827): OnBootPhase_200_com.android.server.sensorprivacy.SensorPrivacyService took to complete: 0ms
+   . 08:36:41.261 D/SystemServerTiming(12827): StartSpeechRecognitionManagerService
+   . 08:36:41.261 I/SystemServiceManager(12827): Starting com.android.server.speech.SpeechRecognitionManagerService
+   . 08:36:41.261 V/SystemServerTiming(12827): StartSpeechRecognitionManagerService took to complete: 1ms
+   . 08:36:41.561 D/SystemServerTiming(12827): OnBootPhase_480_com.android.server.sensorprivacy.SensorPrivacyService
+   . 08:36:41.561 V/SystemServerTiming(12827): OnBootPhase_480_com.android.server.sensorprivacy.SensorPrivacyService took to complete: 0ms
+   . 08:36:41.565 D/SystemServerTiming(12827): OnBootPhase_480_com.android.server.speech.SpeechRecognitionManagerService
+   . 08:36:41.565 V/SystemServerTiming(12827): OnBootPhase_480_com.android.server.speech.SpeechRecognitionManagerService took to complete: 0ms
+-- b5-default-bare-own: voicetry.bare gives its own sound (EXTRA_AUDIO_SOURCE) to TryRecognizer
+   . 08:39:36.209 I/SpeechRecognitionManagerServiceImpl(12827): Client 10158 has opened 1 sessions
+   . 08:39:36.619 E/AppOps  (12827): Operation not found: uid=10156 pkg=voicetry.ears(null) op=RECORD_AUDIO
+   . 08:39:36.620 E/AppOps  (12827): Operation not found: uid=10158 pkg=voicetry.bare(null) op=RECORD_AUDIO
+   . 08:39:36.620 I/RecognitionService(15840): #startListening received from a caller without permission android.permission.RECORD_AUDIO.
+   install Whisper: Success
+   Whisper's files:  denied 
+   voice_recognition_service=
+-- c0-bare: voicetry.bare asks Whisper (chosen in Settings)
+   (waited 90 s for /\] (ready at|error )/: it did not come)
+   (waited 180 s for /\] (final at|error )/: it did not come)
+   08:39:54.690 D/AlphabeticIndexCompat(16593): computeSectionName: cs: VoiceTry bare sectionName: V
+   08:39:54.691 D/AlphabeticIndexCompat(16593): computeSectionName: cs: VoiceTry client sectionName: V
+   08:39:54.691 D/AlphabeticIndexCompat(16593): computeSectionName: cs: VoiceTry ears sectionName: V
+   08:39:54.832 D/AlphabeticalAppsList(16593): addAppsWithSections: adding sectionName: V with appInfoTitle: VoiceTry bare
+   08:39:54.832 D/AlphabeticalAppsList(16593): addAppsWithSections: adding sectionName: V with appInfoTitle: VoiceTry bare
+   . 08:39:42.503 D/AppOps  (16031): AppOpsService published
+   . 08:39:42.948 D/SystemServerTiming(16031): StartSensorPrivacyService
+   . 08:39:42.953 V/SystemServerTiming(16031): StartSensorPrivacyService took to complete: 4ms
+   . 08:39:43.076 D/SystemServerTiming(16031): OnBootPhase_200_com.android.server.sensorprivacy.SensorPrivacyService
+   . 08:39:43.076 V/SystemServerTiming(16031): OnBootPhase_200_com.android.server.sensorprivacy.SensorPrivacyService took to complete: 0ms
+   . 08:39:43.228 D/SystemServerTiming(16031): StartSpeechRecognitionManagerService
+   . 08:39:43.228 I/SystemServiceManager(16031): Starting com.android.server.speech.SpeechRecognitionManagerService
+   . 08:39:43.229 V/SystemServerTiming(16031): StartSpeechRecognitionManagerService took to complete: 0ms
+   . 08:39:43.484 D/SystemServerTiming(16031): OnBootPhase_480_com.android.server.sensorprivacy.SensorPrivacyService
+   . 08:39:43.484 V/SystemServerTiming(16031): OnBootPhase_480_com.android.server.sensorprivacy.SensorPrivacyService took to complete: 0ms
+   . 08:39:43.485 D/SystemServerTiming(16031): OnBootPhase_480_com.android.server.speech.SpeechRecognitionManagerService
+   . 08:39:43.485 V/SystemServerTiming(16031): OnBootPhase_480_com.android.server.speech.SpeechRecognitionManagerService took to complete: 0ms
+-- c0-own: voicetry.client gives its own sound to Whisper (EXTRA_AUDIO_SOURCE)
+   (the runner played p2-piper)
+   . 08:46:14.818 I/SpeechRecognitionManagerServiceImpl(16031): Client 10157 has opened 1 sessions
+   . 08:46:19.269 I/VoiceTry(20777): voicetry.ears recognizer heard recording samples=64000 nonzero=23065 peak=32768 rms=5762.6 silenced=false reads=40
+   . 08:46:19.275 I/VoiceTry(20758): voicetry.client [c0-own] final at 4460 ms: [heard recording samples=64000 nonzero=23065 peak=32768 rms=5762.6 silenced=false reads=40]
+-- c-small-p1: voicetry.client asks Whisper small (chosen in Settings), Piper's voice
+   (waited 90 s for /\] (ready at|error )/: it did not come)
+   (waited 180 s for /\] (final at|error )/: it did not come)
+   08:46:35.657 D/AlphabeticIndexCompat(21538): computeSectionName: cs: VoiceTry bare sectionName: V
+   08:46:35.657 D/AlphabeticIndexCompat(21538): computeSectionName: cs: VoiceTry client sectionName: V
+   08:46:35.658 D/AlphabeticIndexCompat(21538): computeSectionName: cs: VoiceTry ears sectionName: V
+   08:46:35.665 D/AlphabeticalAppsList(21538): addAppsWithSections: adding sectionName: V with appInfoTitle: VoiceTry bare
+   08:46:35.665 D/AlphabeticalAppsList(21538): addAppsWithSections: adding sectionName: V with appInfoTitle: VoiceTry bare
+   . 08:46:21.045 I/RemoteSpeechRecognitionService(16031): Connection to speech recognition service lost, but no #startListening has been invoked yet.
+   . 08:46:21.046 W/RemoteSpeechRecognitionService(16031): mayInterruptIfRunning not supported - ignoring
+   . 08:46:21.134 W/RecognitionService(20777): #cancel received for a listener which has not started a session - ignoring this call.
+   . 08:46:23.163 D/AppOps  (20969): AppOpsService published
+   . 08:46:23.623 D/SystemServerTiming(20969): StartSensorPrivacyService
+   . 08:46:23.627 V/SystemServerTiming(20969): StartSensorPrivacyService took to complete: 4ms
+   . 08:46:23.802 D/SystemServerTiming(20969): OnBootPhase_200_com.android.server.sensorprivacy.SensorPrivacyService
+   . 08:46:23.802 V/SystemServerTiming(20969): OnBootPhase_200_com.android.server.sensorprivacy.SensorPrivacyService took to complete: 0ms
+   . 08:46:23.930 D/SystemServerTiming(20969): StartSpeechRecognitionManagerService
+   . 08:46:23.930 I/SystemServiceManager(20969): Starting com.android.server.speech.SpeechRecognitionManagerService
+   . 08:46:23.931 V/SystemServerTiming(20969): StartSpeechRecognitionManagerService took to complete: 1ms
+   . 08:46:24.190 D/SystemServerTiming(20969): OnBootPhase_480_com.android.server.sensorprivacy.SensorPrivacyService
+-- c-small-p2: voicetry.client asks Whisper small (chosen in Settings), Piper's voice
+   (the runner played p2-piper)
+   . 08:53:03.334 I/SpeechRecognitionManagerServiceImpl(20969): Client 10157 has opened 1 sessions
+   . 08:53:07.747 I/VoiceTry(25711): voicetry.ears recognizer heard recording samples=64000 nonzero=14422 peak=32768 rms=4342.7 silenced=false reads=40
+   . 08:53:07.751 I/VoiceTry(25695): voicetry.client [c-small-p2] final at 4425 ms: [heard recording samples=64000 nonzero=14422 peak=32768 rms=4342.7 silenced=false reads=40]
+-- c-small-p3: voicetry.client asks Whisper small (chosen in Settings), Piper's voice
+   (waited 90 s for /\] (ready at|error )/: it did not come)
+   (waited 180 s for /\] (final at|error )/: it did not come)
+   08:53:24.683 D/AlphabeticIndexCompat(26479): computeSectionName: cs: VoiceTry bare sectionName: V
+   08:53:24.684 D/AlphabeticIndexCompat(26479): computeSectionName: cs: VoiceTry client sectionName: V
+   08:53:24.686 D/AlphabeticIndexCompat(26479): computeSectionName: cs: VoiceTry ears sectionName: V
+   08:53:24.689 D/AlphabeticalAppsList(26479): addAppsWithSections: adding sectionName: V with appInfoTitle: VoiceTry bare
+   08:53:24.690 D/AlphabeticalAppsList(26479): addAppsWithSections: adding sectionName: V with appInfoTitle: VoiceTry bare
+   . 08:53:09.314 W/RecognitionService(25711): #cancel received for a listener which has not started a session - ignoring this call.
+   . 08:53:09.320 I/RemoteSpeechRecognitionService(20969): Connection to speech recognition service lost, but no #startListening has been invoked yet.
+   . 08:53:09.320 W/RemoteSpeechRecognitionService(20969): mayInterruptIfRunning not supported - ignoring
+   . 08:53:09.726 I/SpeechRecognitionManagerServiceImpl(20969): Client 10157 has opened 1 sessions
+   . 08:53:11.827 D/AppOps  (25906): AppOpsService published
+   . 08:53:12.293 D/SystemServerTiming(25906): StartSensorPrivacyService
+   . 08:53:12.298 V/SystemServerTiming(25906): StartSensorPrivacyService took to complete: 6ms
+   . 08:53:12.460 D/SystemServerTiming(25906): OnBootPhase_200_com.android.server.sensorprivacy.SensorPrivacyService
+   . 08:53:12.460 V/SystemServerTiming(25906): OnBootPhase_200_com.android.server.sensorprivacy.SensorPrivacyService took to complete: 0ms
+   . 08:53:12.593 D/SystemServerTiming(25906): StartSpeechRecognitionManagerService
+   . 08:53:12.593 I/SystemServiceManager(25906): Starting com.android.server.speech.SpeechRecognitionManagerService
+   . 08:53:12.594 V/SystemServerTiming(25906): StartSpeechRecognitionManagerService took to complete: 0ms
+-- c-small-p4: voicetry.client asks Whisper small (chosen in Settings), Piper's voice
+   (the runner played p4-piper)
+   . 08:59:47.515 I/SpeechRecognitionManagerServiceImpl(25906): Client 10157 has opened 1 sessions
+   . 08:59:51.941 I/VoiceTry(30680): voicetry.ears recognizer heard recording samples=64000 nonzero=32903 peak=32768 rms=7987.8 silenced=false reads=40
+   . 08:59:51.947 I/VoiceTry(30662): voicetry.client [c-small-p4] final at 4447 ms: [heard recording samples=64000 nonzero=32903 peak=32768 rms=7987.8 silenced=false reads=40]
+-- c-small-p5: voicetry.client asks Whisper small (chosen in Settings), Piper's voice
+   (waited 90 s for /\] (ready at|error )/: it did not come)
