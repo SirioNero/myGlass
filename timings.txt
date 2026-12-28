@@ -1,0 +1,32 @@
+jot
+     71 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     14 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      2 s  before its checks, the friend is installed with a house that writes notes, which is on
+     54 s  jot-first
+     53 s  jot-choose
+    131 s  jot-write
+    112 s  jot-scrolled
+      3 s  jot-quiet
+      3 s  the logs, at the end
+    398 s  all of jot: 802 s before the 1200 s after which no other check starts
+
+jot-seen
+     76 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     18 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      3 s  before its checks, the friend is installed with a house that writes notes, which is on, and notes go to its list Note
+    643 s  jot-themes
+      6 s  the logs, at the end
+    695 s  all of jot-seen: 505 s before the 1200 s after which no other check starts
+
+together-page
+     70 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     16 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      5 s  before its checks, the friend is a house that writes notes in its list Note and a music app, the stranger a music app that finds many songs, both on for the search, with the apps opened more and recent searches
+    419 s  together-pages
+      4 s  the logs, at the end
+    497 s  all of together-page: 703 s before the 1200 s after which no other check starts
+
+   1463 s  the whole run, from the start of the build to the publishing of this
