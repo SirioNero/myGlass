@@ -261,8 +261,16 @@
     tempo, che si stava forse svegliando, la si chiede di nuovo da sola, una volta, e la riga intanto dice ancora che la chiede
     (`askAgain` in `Players.kt`, con test): Xonos tiene la domanda, e alla seconda ha la risposta pronta. Nei `rootHints`
     `EXCLUDE_CAPABILITIES`, scritta col suo testo, perché Android 17 non le presti quello che può fare chi è in primo piano.
-    Al più 12 canzoni, solo quelle che si suonano, come testo (`told`); mai `extras` né `iconBitmap`. Quello che dice viene sotto
-    la sua riga: tre canzoni (copertina di 40, angoli di 8), poi «Mostra altri», che le mostra tutte per quelle parole; vale per
+  - Il patto con Xonos, per i servizi lenti (in `PlayerLink`, solo valori `Boolean`): ogni ricerca dice negli `extras`
+    `io.github.sirionero.myglass.AGAIN`, «so chiedere il resto»; un'app che risponde prima di aver sentito tutti i suoi servizi
+    segna ogni canzone con `…MORE` (negli `extras` della sua descrizione). Allora quelle si vedono subito, la riga dice «Cerco
+    anche negli altri servizi…», e sullo stesso collegamento si rifà la domanda con `…ALL`: quello che arriva va sotto, mai in
+    mezzo, senza doppioni per id, 12 al più (`withRest` in `Players.kt`, con test), e la riga torna a «Le canzoni arrivano qui».
+    Se il resto non arriva in 15 secondi, o va storto, restano le prime: non è un no. Chi non conosce il patto non lo vede.
+    Controllo: `players_said` con `player-parts`.
+  - Al più 12 canzoni, solo quelle che si suonano, come testo (`told`); degli `extras` solo il sì di `MORE`, in un punto solo,
+    mai `iconBitmap` (lo guarda `SearchPlayersTest`).
+    Quello che dice viene sotto la sua riga: tre canzoni (copertina di 40, angoli di 8), poi «Mostra altri», che le mostra tutte per quelle parole; vale per
     le parole con cui è stato chiesto, e con altre se ne va. Quello che sta sotto scende, e un dito che ci arriva in quel momento
     non conta: le canzoni sono nelle chiavi di `Arrivals` (`underRow` in `Listen.kt`, `LateRowTest`). La riga e quello che le sta
     sopra non si muovono. Un secondo tocco lo rifà al suo posto. Di una risposta che il suo posto non l'ha più

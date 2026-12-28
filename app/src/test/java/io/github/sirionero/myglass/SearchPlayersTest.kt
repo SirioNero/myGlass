@@ -448,8 +448,11 @@ class SearchPlayersTest {
     @Test
     fun `what a music app sends is read only as text and an address`() {
         val code = listOf("PlayerLink.kt", "MusicApps.kt", "PlayerCovers.kt").map { File("src/main/java/io/github/sirionero/myglass/search/$it") }
+        // Of the extras of a song one yes alone is read, the MORE of the pact with Xonos: in one place, and nothing else of them.
+        val yes = "item.description.extras?.getBoolean(MORE) == true"
+        assertEquals(1, code.first().readText().split(yes).size - 1)
         for (file in code) {
-            val text = file.readText()
+            val text = file.readText().let { if (file == code.first()) it.replace(yes, "") else it }
             for (never in listOf(".extras", "getExtras", "iconBitmap", "IconBitmap", "sessionActivity", "playbackState", "getPlaybackState", "metadata")) {
                 assertFalse("${file.name}: $never", never in text)
             }

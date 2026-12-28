@@ -10,6 +10,7 @@ import io.github.sirionero.myglass.search.OwnResults
 import io.github.sirionero.myglass.search.PlayerApp
 import io.github.sirionero.myglass.search.RESULTS_AT
 import io.github.sirionero.myglass.search.Reply
+import io.github.sirionero.myglass.search.SONGS
 import io.github.sirionero.myglass.search.Signed
 import io.github.sirionero.myglass.search.Track
 import io.github.sirionero.myglass.search.VIDEOS
@@ -24,6 +25,7 @@ import io.github.sirionero.myglass.search.saysWhatItDoes
 import io.github.sirionero.myglass.search.shownSongs
 import io.github.sirionero.myglass.search.songsOf
 import io.github.sirionero.myglass.search.underRow
+import io.github.sirionero.myglass.search.withRest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -136,5 +138,17 @@ class SearchListenTest {
         assertFalse(askAgain(Heard.Songs(listOf(Track("1", "song", null, null)))))
         assertFalse(askAgain(Heard.Refused))
         assertFalse(askAgain(Heard.Asking))
+    }
+
+    @Test
+    fun `the rest of what an app finds goes under its first songs, none twice, and twelve at the most`() {
+        fun song(id: String) = Track(id, "song $id", null, null)
+        val first = listOf(song("a"), song("b"), song("c"))
+        assertEquals(listOf("a", "b", "c", "d", "e"), first.withRest(listOf(song("b"), song("d"), song("a"), song("e"), song("d"))).map { it.id })
+        assertEquals(first, first.withRest(emptyList()))
+        assertEquals(listOf("x"), emptyList<Track>().withRest(listOf(song("x"))).map { it.id })
+        val many = first.withRest((1..20).map { song("$it") })
+        assertEquals(SONGS, many.size)
+        assertEquals(first, many.take(3))
     }
 }

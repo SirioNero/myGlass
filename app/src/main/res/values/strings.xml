@@ -190,6 +190,7 @@
     <string name="find_listen_asks">Ask %1$s, which gets the words</string>
     <string name="find_player_opens">Opens on its results</string>
     <string name="find_player_answers">Songs come back here</string>
+    <string name="find_player_more">Looking in the other services too…</string>
     <string name="find_video_answers">Videos come back here</string>
     <string name="find_player_now">Play now in %1$s</string>
     <string name="find_player_refused_said">%1$s: can’t be searched</string>

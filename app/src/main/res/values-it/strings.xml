@@ -192,6 +192,7 @@
     <string name="find_listen_asks">Chiedi a %1$s, che riceve le parole</string>
     <string name="find_player_opens">Si apre sui risultati</string>
     <string name="find_player_answers">Le canzoni arrivano qui</string>
+    <string name="find_player_more">Cerco anche negli altri servizi…</string>
     <string name="find_video_answers">I video arrivano qui</string>
     <string name="find_player_now">Ascolta subito in %1$s</string>
     <string name="find_player_refused_said">%1$s: non si lascia cercare</string>
