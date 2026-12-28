@@ -1,0 +1,7 @@
+letters
+     81 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     42 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+    179 s  first-letter
+      5 s  the logs, at the end
+    252 s  all of letters: 948 s before the 1200 s after which no other check starts
