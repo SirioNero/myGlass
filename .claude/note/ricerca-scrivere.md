@@ -59,8 +59,9 @@
   quarti», «9 e venti», «alle 8 di sera», «3 del pomeriggio», «mezzogiorno», «mezzanotte», «verso le», «intorno alle», «in punto»,
   «3pm», «3 p.m.», «half past three», «quarter to five», «ten past three», «three thirty», «noon», «12 noon», «@ 3pm», «o'clock».
 - Da un'ora a un'altra: «dalle 9 alle 10», «9:00-10:00», «3-4pm», «from 9 to 5», «between 2 and 4», «alle 11 fino alle 13», e
-  subito dopo un giorno «lunedì 9-11», «sabato 22-6» (non «partita domenica 3-1», dove la seconda prima della prima non è
-  un'ora); «dalle 9» da solo è l'inizio. Da un giorno a un altro: «dal 3 al 10 agosto», «3-10 agosto», «3 agosto - 10 agosto», «from Dec 28 to Jan
+  subito dopo un giorno «lunedì 9-11», «sabato 22-6» (col secondo numero più piccolo, solo se il primo è un'ora sicura:
+  «partita domenica 3-1» è un risultato); «dalle 9» da solo è l'inizio. Da un giorno a un altro: «dal 3 al 10 agosto»,
+  «3-10 agosto», «3 agosto - 10 agosto», «from Dec 28 to Jan
   3», «da lunedì a venerdì». Quanto dura: «per due ore», «per 90 minuti», «per 1h30», «for an hour and a half», «per due
   settimane da lunedì». Da adesso: «tra due ore», «fra 10 minuti», «tra mezz'ora», «in half an hour». «tutto il giorno», «all day».
 - Ripetizioni: «ogni lunedì», «ogni lunedì e giovedì», «tutti i martedì», «tutte le domeniche», «il lunedì» e «il martedì e il
