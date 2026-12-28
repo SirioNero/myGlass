@@ -65,6 +65,9 @@ l'orologio** (`ACTION_SET_TIMER`, `ACTION_SET_ALARM`) con un tocco sulla riga: q
   fa da solo: è quello che chiedi.
 - Mentre ascolta, il segno prende l'accento e respira con la voce (solo nel disegno, niente si sposta), il campo vuoto dice «Ti
   ascolto», e Android mostra il pallino verde. Finita la frase, le parole sono nel campo come scritte e la ricerca risponde.
+- Il segno e la scelta dicono dove va la voce: «Ascolta con Whisper». Va a quell'app solo dopo il tocco sul segno, o con la
+  scelta accesa. Il nome si sa senza permessi: l'elenco dei riconoscimenti lo legge anche `bare`, quello scelto sta in
+  `voice_recognition_service`, che Android lascia leggere (`@Readable` in `Settings.java`; non provato in un'app).
 - Se scrivi, smette e vale quello che scrivi. Nel silenzio smette dopo qualche secondo, senza dire niente. Il rumore diventa
   testo come un altro, si cancella con la ×. Uscendo dalla ricerca smette.
 - Dopo una frase non parte niente da solo: la riga giusta è la prima, la fa un tocco o Vai. Una parola capita male non fa danni.
