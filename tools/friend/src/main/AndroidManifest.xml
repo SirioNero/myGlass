@@ -58,6 +58,33 @@
             </intent-filter>
         </activity-alias>
 
+        <!-- A clock, for the card of a timer or an alarm in the search: what sets one, as AlarmClock documents it. There is none until a
+             check turns it on (pm enable), and then it says on its screen what it was given, which is only numbers. .Clock wants
+             nothing; .ClockAsks wants SET_ALARM, as the clock of Android does, which myGlass has not: that one the card only opens. -->
+        <activity-alias
+            android:name=".Clock"
+            android:enabled="false"
+            android:exported="true"
+            android:targetActivity=".FriendActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.SET_TIMER" />
+                <action android:name="android.intent.action.SET_ALARM" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".ClockAsks"
+            android:enabled="false"
+            android:exported="true"
+            android:permission="com.android.alarm.permission.SET_ALARM"
+            android:targetActivity=".FriendActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.SET_TIMER" />
+                <action android:name="android.intent.action.SET_ALARM" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity-alias>
+
         <!-- What has people write to it, or takes away what they wrote, while something else is on the screen. -->
         <receiver
             android:name=".Writer"
