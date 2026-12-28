@@ -297,8 +297,9 @@ fun SearchResults(
             val over = when {
                 // From the outline of the pane a title is as far as the others from what is over them, and a row as far as at its sides.
                 at == 0 -> if (title == null) 0.dp else 20.dp - EDGE
-                // The row that shows the others is a word, with room of its own under it.
-                (pane[at - 1] as? Piece.Rows)?.let { others(it.section) } == true -> 8.dp
+                // The row that shows the others is a word, with room of its own under it. Not for the row of a note, which has no
+                // title: at that step it would look like one more row of the group over it.
+                section.group != Group.Jot && (pane[at - 1] as? Piece.Rows)?.let { others(it.section) } == true -> 8.dp
                 else -> 20.dp
             }
             // The board of a room ends with its tiles: at the end of the pane there is as much under them as at their sides.
