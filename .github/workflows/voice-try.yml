@@ -37,7 +37,7 @@ jobs:
           path: ${{ runner.temp }}/in
 
   whisper:
-    if: ${{ !contains(github.event.head_commit.message, '(host only)') && !contains(github.event.head_commit.message, '(publish only') }}
+    if: ${{ !contains(github.event.head_commit.message, '(host only)') && !contains(github.event.head_commit.message, '(publish only') && !contains(github.event.head_commit.message, '(whisper from') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -74,9 +74,12 @@ jobs:
 
   emulator:
     needs: [prep, whisper]
-    if: ${{ !contains(github.event.head_commit.message, '(host only)') && !contains(github.event.head_commit.message, '(publish only') }}
+    if: ${{ !cancelled() && needs.prep.result == 'success' && needs.whisper.result != 'failure' && !contains(github.event.head_commit.message, '(host only)') && !contains(github.event.head_commit.message, '(publish only') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 80
+    permissions:
+      contents: read
+      actions: read
     strategy:
       fail-fast: false
       matrix:
@@ -87,10 +90,20 @@ jobs:
         with:
           name: in
           path: ${{ runner.temp }}/in
+      # "(whisper from <run id>)" in the message: Whisper and its models as an earlier run built and checked them.
+      - name: Which Whisper
+        id: whisper
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          from=$(printf '%s' "$MESSAGE" | grep -o -E '\(whisper from [0-9]+\)' | grep -o -E '[0-9]+' || true)
+          echo "id=${from:-$GITHUB_RUN_ID}" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           name: whisper
           path: ${{ runner.temp }}/whisper
+          run-id: ${{ steps.whisper.outputs.id }}
+          github-token: ${{ github.token }}
       - name: Where the script wants them
         run: |
           mkdir -p "$RUNNER_TEMP/in/whisper" "$RUNNER_TEMP/in/models"
@@ -98,10 +111,13 @@ jobs:
           mv "$RUNNER_TEMP"/whisper/*.tflite "$RUNNER_TEMP"/whisper/*.bin "$RUNNER_TEMP/in/models/"
           ls -lR "$RUNNER_TEMP/in" | head -40
       # The emulator takes its microphone from the default source of PulseAudio: the monitor of a sink of nothing, where
-      # paplay puts the phrases.
+      # paplay puts the phrases. Only the emulator with a window has PulseAudio: the one of -no-window is built with stubs
+      # that always fail (audio/paaudio-headless-impl.c of external/qemu), so it gets a screen of nothing, Xvfb.
       - name: A microphone for the emulator
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq pulseaudio pulseaudio-utils > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq pulseaudio pulseaudio-utils xvfb > /dev/null
+          nohup Xvfb :99 -screen 0 1280x800x24 -nolisten tcp > "$RUNNER_TEMP/xvfb.log" 2>&1 &
+          echo "DISPLAY=:99" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/pulse"
           export PULSE_RUNTIME_PATH="$RUNNER_TEMP/pulse"
           pulseaudio --daemonize=yes --exit-idle-time=-1 --log-target=file:"$RUNNER_TEMP/pulse.log" -n \
@@ -136,7 +152,7 @@ jobs:
           profile: pixel_7
           cores: 4
           ram-size: 6144M
-          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none -allow-host-audio
+          emulator-options: -gpu swiftshader_indirect -no-boot-anim -camera-back none -allow-host-audio
           script: |
             bash voice/emu.sh "$RUNNER_TEMP/in" "$RUNNER_TEMP/out"; echo $? > "$RUNNER_TEMP/script.status"
             echo "The script ended with $(cat "$RUNNER_TEMP/script.status"). Closing the emulator:"; pgrep -l "$EMULATOR_NAMES"; timeout 10 adb emu kill || true
@@ -158,7 +174,7 @@ jobs:
 
   host:
     needs: prep
-    if: ${{ !contains(github.event.head_commit.message, '(publish only') }}
+    if: ${{ !contains(github.event.head_commit.message, '(publish only') && !contains(github.event.head_commit.message, '(emulator only)') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -205,7 +221,7 @@ jobs:
           path: ${{ runner.temp }}/up
 
   today:
-    if: ${{ !contains(github.event.head_commit.message, '(host only)') && !contains(github.event.head_commit.message, '(publish only') }}
+    if: ${{ !contains(github.event.head_commit.message, '(host only)') && !contains(github.event.head_commit.message, '(publish only') && !contains(github.event.head_commit.message, '(emulator only)') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
