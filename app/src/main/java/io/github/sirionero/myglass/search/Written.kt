@@ -324,8 +324,8 @@ private val MORNING_WORDS = setOf("colazione", "breakfast")
 /** What says that the number after it is a price or a version, and no hour: «costa 12.50», «versione 2.15». */
 private val PRICED = setOf("costa", "costano", "costo", "prezzo", "price", "cost", "costs", "versione", "version", "ver", "release")
 
-/** What leaves early: of these, an hour from 4 to 7 with nothing else is of the morning («volo alle 6», «alarm at 5»). */
-private val EARLY_WORDS = setOf("volo", "treno", "partenza", "sveglia", "flight", "train", "alarm")
+/** What leaves early: of these, an hour from 4 to 7 with nothing else is of the morning («volo alle 6», «aereo alle 6», «alarm at 5»). */
+private val EARLY_WORDS = setOf("volo", "aereo", "treno", "partenza", "sveglia", "flight", "train", "alarm")
 
 /** The words of the search for the events: «impegni domani» looks for them, and writes none. */
 private val SEARCH_WORDS = setOf(

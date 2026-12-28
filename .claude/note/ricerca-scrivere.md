@@ -74,7 +74,8 @@
 - Un'ora che si legge in due modi: da 1 a 6 del pomeriggio, da 7 a 11 della mattina, 12 a mezzogiorno. La decidono uno zero
   davanti («06:45»), un'ora dopo le 12, «pm», «di sera», «del mattino». Da 5 a 11 la dice anche il titolo: «cena», «aperitivo»,
   «cinema», «festa», «pizza», «serata», «dinner», «movie», «party», «date night» la sera, «colazione», «breakfast» la mattina; da 4
-  a 7, «volo», «treno», «partenza», «sveglia», «flight», «train», «alarm» la mattina («volo domani alle 6»).
+  a 7, «volo», «aereo», «treno», «partenza», «sveglia», «flight», «train», «alarm» la mattina («volo domani alle 6», «aereo per
+  Napoli alle 6:50»); «aeroporto» no, perché all'aeroporto si va anche a prendere qualcuno («taxi aeroporto alle 5» è alle 17).
 - «oggi alle 9» alle 19 è alle 21: con «oggi», da 7 a 11 è anche di sera, e vale la prima che deve venire. Passate tutte e due, la
   mattina di oggi, come è scritto. Così una parte del giorno di oggi già passata («stamattina» alle 10:30).
 - La notte: «alle 3 di notte» è alle 3 del giorno detto. Con la sera o la notte di un giorno («stasera», «sabato sera»,
