@@ -9423,7 +9423,7 @@ def events_themes():
 # calendar of the emulators, and in apps-calendars the real ones. Nothing that is typed has an accent, which `input text` can't
 # type: Written reads «martedi» as «martedì».
 PLAN, PLAN_ROW, PLAN_GROUP = "Nuovo impegno", "Nuovi impegni", "Plan"
-PLAN_DETAIL = "Come “dentista martedì alle 15”: Friend si apre già riempito, solo se tocchi la riga"
+PLAN_DETAIL = "Come “dentista martedì alle 15”: si apre in Friend, già riempito, solo se tocchi la riga"
 # The words of what is typed, none of which is to be anywhere but in the calendar: in the log all of them, in the files the names,
 # which no code of myGlass has by chance.
 PLAN_KEPT = {"Brambilla", "Ottorino"}
