@@ -231,12 +231,15 @@
     la fine esclusa, come Android le scrive) la sua pagina dice dal 7 all'11: un giorno di più. Con quello che dà `given` dice dal
     7 al 10, e con l'orologio di New York dal 6 al 9 se lì si è scritto «ferie 6-9 gennaio». Ore, tutto il giorno di un giorno e
     «ogni martedì» (`Weekly on Tuesday`) giusti.
-  - Fossify Calendar, quella dell'utente (la 25 di F-Droid, in `NAMED` di `real_apps.py`; provata con Android 17): legge
+  - Fossify Calendar, quella dell'utente (la 25 di F-Droid, in `NAMED` di `real_apps.py`; provata con Android 15 e 17): legge
     `beginTime` ed `endTime` sull'orologio e la fine come l'ultimo giorno, come Etar. Con le mezzanotti in UTC dice dal 7 all'11;
     con `given` ore, due ore, un giorno e più giorni giusti («ferie 7-10 gennaio»: dal 7 al 10, anche con l'orologio di New
-    York). La ripetizione da un Intent non la legge: «ogni martedì» si apre con «No repetition», una volta sola, e per questo la
-    scheda di quello che si ripete dice di guardarla lì. Un impegno salvato lì resta «Offline (mai
-    sincronizzato)»: nel calendario di Android non arriva, e la ricerca non lo trova (`comune.md`, corsa 52220439604).
+    York). La ripetizione da un Intent non la legge: «ogni martedì» si apre con «No repetition» (con la 15 la tastiera copre la
+    riga), una volta sola, e per questo la scheda di quello che si ripete dice di guardarla lì. Un impegno salvato lì resta
+    «Offline (mai sincronizzato)»: nel calendario di Android non arriva, e la ricerca non lo trova (corsa 52220439604). Con la
+    sua «Sincronizzazione CalDAV» accesa e un calendario del telefono spuntato lì (di Etar, «Aggiungi calendario offline», o di
+    un account) i nuovi ci vanno da sé e la ricerca li trova subito (52224570464); chi aveva già salvato qualcosa ha ancora
+    «Calendario locale» scelto, e lo cambia una volta nella pagina di un impegno (52227551906, 52229726349; `comune.md`).
   - Il calendario degli emulatori ha nel manifest la pagina di un impegno nuovo (`EditEventActivity`) ma non la sua classe:
     al tocco si ferma (`ClassNotFoundException`), e quello che fa coi giorni non si vede. Intera, su un telefono, fa
     probabilmente come Etar, che ne viene: non provato.
