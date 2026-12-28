@@ -3,6 +3,7 @@ package io.github.sirionero.myglass
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import io.github.sirionero.myglass.ui.answersAt
+import io.github.sirionero.myglass.ui.stacked
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -36,5 +37,17 @@ class AskTest {
         assertEquals(IntSize(320, 278), all)
         assertEquals(IntOffset(20, 0), yesAt)
         assertEquals(IntOffset(0, 152), noAt)
+    }
+
+    @Test
+    fun `one under the other they are both as wide as all of it, and one is right over the other`() {
+        assertEquals(listOf(false, false, true, true), listOf(1000, 546, 545, 300).map { stacked(no.width, yes.width, 26, it) })
+        // So they are measured where they have no room side by side: as wide as that room.
+        for (room in listOf(545, 400)) {
+            val (all, noAt, yesAt) = answersAt(IntSize(room, 126), IntSize(room, 126), 26, room)
+            assertEquals("$room", IntSize(room, 278), all)
+            assertEquals("$room", IntOffset(0, 0), yesAt)
+            assertEquals("$room", IntOffset(0, 152), noAt)
+        }
     }
 }

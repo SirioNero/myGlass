@@ -56,13 +56,16 @@ fun Ask(title: String, words: String, no: String, yes: String, close: () -> Unit
                 Say(words, Type.Small, theme.soft)
                 more()
             }
-            // With large letters one is under the other.
+            // With large letters one is under the other, both as wide as all of it: their words are one under the other too.
             Layout({
                 PillButton(no, onClick = close)
                 PillButton(yes, main = true, onClick = go)
             }, Modifier.align(Alignment.End)) { both, room ->
-                val (first, second) = both.map { it.measure(room.copy(minWidth = 0, minHeight = 0)) }
-                val (all, noAt, yesAt) = answersAt(IntSize(first.width, first.height), IntSize(second.width, second.height), 10.dp.roundToPx(), room.maxWidth)
+                val gap = 10.dp.roundToPx()
+                val asked = both.map { it.maxIntrinsicWidth(room.maxHeight) }
+                val least = if (stacked(asked[0], asked[1], gap, room.maxWidth)) room.maxWidth else 0
+                val (first, second) = both.map { it.measure(room.copy(minWidth = least, minHeight = 0)) }
+                val (all, noAt, yesAt) = answersAt(IntSize(first.width, first.height), IntSize(second.width, second.height), gap, room.maxWidth)
                 val wide = all.width.coerceIn(room.minWidth, room.maxWidth)
                 layout(wide, all.height.coerceIn(room.minHeight, room.maxHeight)) {
                     first.placeRelative(noAt.x + wide - all.width, noAt.y)
@@ -73,13 +76,16 @@ fun Ask(title: String, words: String, no: String, yes: String, close: () -> Unit
     }
 }
 
+/** Whether two answers [no] and [yes] wide have no room side by side, [gap] apart, in so much [room]: then one is under the other. */
+internal fun stacked(no: Int, yes: Int, gap: Int, room: Int): Boolean = no + gap + yes > room
+
 /**
  * Where the two answers go, [no] and [yes] so large, with [room] across: side by side where both have it, [gap] apart, the no
  * first; else one under the other, the one that isn't a no on top, as a hand looks for it. On the right, both ways; a screen
  * reader says them as the eye meets them. How large all of it is, and the top left corner of each.
  */
 internal fun answersAt(no: IntSize, yes: IntSize, gap: Int, room: Int): Triple<IntSize, IntOffset, IntOffset> {
-    if (no.width + gap + yes.width <= room) {
+    if (!stacked(no.width, yes.width, gap, room)) {
         val high = maxOf(no.height, yes.height)
         return Triple(IntSize(no.width + gap + yes.width, high), IntOffset(0, (high - no.height) / 2), IntOffset(no.width + gap, (high - yes.height) / 2))
     }
