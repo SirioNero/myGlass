@@ -1,0 +1,285 @@
+package io.github.sirionero.myglass
+
+import io.github.sirionero.myglass.search.Annul
+import io.github.sirionero.myglass.search.Before
+import io.github.sirionero.myglass.search.JotDoes
+import io.github.sirionero.myglass.search.JotLine
+import io.github.sirionero.myglass.search.JotLook
+import io.github.sirionero.myglass.search.JotMark
+import io.github.sirionero.myglass.search.JotRow
+import io.github.sirionero.myglass.search.JotTitle
+import io.github.sirionero.myglass.search.JotTouch
+import io.github.sirionero.myglass.search.Jotted
+import io.github.sirionero.myglass.search.Noted
+import io.github.sirionero.myglass.search.Outcome
+import io.github.sirionero.myglass.search.RECENT
+import io.github.sirionero.myglass.search.Recent
+import io.github.sirionero.myglass.search.Why
+import io.github.sirionero.myglass.search.before
+import io.github.sirionero.myglass.search.look
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.random.Random
+
+/** The row that writes a note in a list of the house: what it says, what a touch does, and what each answer makes of it. */
+class JotTest {
+    private var now = 1_000_000L
+    private val recent = Recent()
+
+    private fun row(text: String = "milk and bread", list: String = "todo.shopping") = JotRow(text, list, recent) { now }
+
+    /** The row, written, with this undo. */
+    private fun written(undo: String? = "u1") = row().apply {
+        touch(null)
+        noted(Noted(Outcome.Done, undo))
+    }
+
+    @Test
+    fun `before a touch it says where the words go, and a touch sends them once, trimmed`() {
+        val row = row("  milk and bread \n")
+        assertEquals(JotLook(JotMark.Jot, JotTitle.Write, JotLine.Where, soft = true, JotTouch.Note), row.state.look(null))
+        assertEquals(JotDoes.Note("milk and bread"), row.touch(null))
+        assertEquals(Jotted.Writing, row.state)
+        assertEquals(JotLook(JotMark.Jot, JotTitle.Write, JotLine.Writing, soft = true, JotTouch.Nothing), row.state.look(null))
+        // One touch at a time: a second one while it is out sends nothing.
+        repeat(3) { assertEquals(JotDoes.Nothing, row.touch(null)) }
+        assertEquals(JotDoes.Nothing, row.annul())
+    }
+
+    @Test
+    fun `written, it says so with what was written, and Annulla takes it out once`() {
+        val row = written()
+        assertEquals(JotLook(JotMark.Check, JotTitle.Written, JotLine.Text, soft = true, JotTouch.Nothing, Annul.Ready), row.state.look(null))
+        assertEquals(JotDoes.Nothing, row.touch(null))
+        assertEquals(JotDoes.Unnote("u1"), row.annul())
+        assertEquals(JotLook(JotMark.Check, JotTitle.Written, JotLine.Undoing, soft = true, JotTouch.Nothing, Annul.Waiting), row.state.look(null))
+        assertEquals(JotDoes.Nothing, row.annul())
+        row.unnoted(Noted(Outcome.Done))
+        assertEquals(JotLook(JotMark.Jot, JotTitle.Write, JotLine.TakenOut, soft = true, JotTouch.Note), row.state.look(null))
+        // Taken out, a touch writes it again.
+        assertEquals(JotDoes.Note("milk and bread"), row.touch(null))
+        // Without an undo there is no Annulla.
+        assertEquals(Annul.None, written(undo = null).state.look(null).annul)
+        assertEquals(JotDoes.Nothing, written(undo = null).annul())
+    }
+
+    @Test
+    fun `each answer to a note is said as the pact has it, and only those that sent nothing let a touch try again`() {
+        val said = mapOf(
+            Outcome.Busy to JotLine.TryLater, Outcome.Unavailable to JotLine.NotAnswering, Outcome.NoAnswer to JotLine.NotAnswering,
+            Outcome.NoNetwork to JotLine.NoNetwork, Outcome.Refused to JotLine.Reconnect, Outcome.NotAllowed to JotLine.NotAllowed,
+            Outcome.Off to JotLine.NotAllowed, Outcome.NotSetUp to JotLine.NotAllowed, Outcome.Changed to JotLine.Gone,
+        )
+        val touch = mapOf(Outcome.Refused to JotTouch.OpenSource, Outcome.NotAllowed to JotTouch.OpenSource, Outcome.Off to JotTouch.OpenSource,
+            Outcome.NotSetUp to JotTouch.OpenSource, Outcome.Changed to JotTouch.OpenPage)
+        for (outcome in Outcome.entries) {
+            val row = row(text = "words for ${outcome.name}")
+            row.touch(null)
+            row.noted(Noted(outcome, "u1"))
+            val look = row.state.look(null)
+            when (outcome) {
+                Outcome.Done -> assertEquals(JotMark.Check, look.mark)
+                Outcome.Sent, Outcome.Silent, Outcome.Unknown, Outcome.Ok, Outcome.Late -> {
+                    assertEquals("$outcome", JotLook(JotMark.Unsure, JotTitle.MaybeWritten, JotLine.CheckList, soft = false, JotTouch.Nothing), look)
+                    assertEquals("$outcome", JotDoes.Nothing, row.touch(null))
+                }
+                else -> {
+                    // A touch that sent nothing changes the line under the title only.
+                    assertEquals("$outcome", JotLook(JotMark.Jot, JotTitle.Write, said.getValue(outcome), soft = false, touch[outcome] ?: JotTouch.Note), look)
+                    assertEquals("$outcome", Annul.None, look.annul)
+                }
+            }
+        }
+        val refuses = row()
+        refuses.touch(null)
+        refuses.noted(Noted(Outcome.Silent, refuses = true))
+        assertEquals(JotLook(JotMark.Jot, JotTitle.Write, JotLine.Refuses, soft = false, JotTouch.Nothing), refuses.state.look(null))
+        assertEquals(JotDoes.Nothing, refuses.touch(null))
+    }
+
+    @Test
+    fun `a touch that opens the source or the page sends nothing`() {
+        for ((outcome, does) in listOf(Outcome.NotAllowed to JotDoes.OpenSource, Outcome.Refused to JotDoes.OpenSource, Outcome.Changed to JotDoes.OpenPage)) {
+            val row = row()
+            row.touch(null)
+            row.noted(Noted(outcome))
+            assertEquals("$outcome", does, row.touch(null))
+        }
+        // Back from the source, the row is asked again: what it said was for before.
+        val row = row()
+        row.touch(null)
+        row.noted(Noted(Outcome.NotAllowed))
+        row.touch(null)
+        assertEquals(JotDoes.Note("milk and bread"), row.touch(null))
+        // The page is opened for the list that is gone as often as it is touched.
+        val gone = row()
+        gone.touch(null)
+        gone.noted(Noted(Outcome.Changed))
+        repeat(2) { assertEquals(JotDoes.OpenPage, gone.touch(null)) }
+    }
+
+    @Test
+    fun `what holds before any touch is said in place of what it would, and a row too long is no button`() {
+        assertEquals(Before.TooLong, before("x".repeat(201), 200, refuses = true, allows = false))
+        assertEquals(null, before("  " + "x".repeat(200) + "  ", 200, refuses = false, allows = true))
+        assertEquals(Before.Refuses, before("milk", 200, refuses = true, allows = false))
+        assertEquals(Before.NotAllowed, before("milk", 200, refuses = false, allows = false))
+        val row = row()
+        assertEquals(JotLook(JotMark.Jot, JotTitle.TooLong, JotLine.AtMost, soft = true, JotTouch.Nothing), row.state.look(Before.TooLong))
+        assertEquals(JotDoes.Nothing, row.touch(Before.TooLong))
+        assertEquals(JotDoes.Nothing, row.touch(Before.Refuses))
+        assertEquals(JotLook(JotMark.Jot, JotTitle.Write, JotLine.NotAllowed, soft = false, JotTouch.OpenSource), row.state.look(Before.NotAllowed))
+        assertEquals(JotDoes.OpenSource, row.touch(Before.NotAllowed))
+        assertEquals(Jotted.Ready(), row.state)
+        // Once something has gone, what holds before is of no account.
+        val written = written()
+        assertEquals(JotMark.Check, written.state.look(Before.NotAllowed).mark)
+    }
+
+    @Test
+    fun `each answer to Annulla is said as the pact has it, and Annulla stays only where nothing was taken out`() {
+        for (outcome in Outcome.entries) {
+            val row = written()
+            row.annul()
+            row.unnoted(Noted(outcome))
+            val look = row.state.look(null)
+            val expected = when (outcome) {
+                Outcome.Done -> JotLook(JotMark.Jot, JotTitle.Write, JotLine.TakenOut, soft = true, JotTouch.Note)
+                Outcome.Sent, Outcome.Silent, Outcome.Unknown, Outcome.Ok -> JotLook(JotMark.Unsure, JotTitle.MaybeTakenOut, JotLine.CheckList, soft = false, JotTouch.Nothing)
+                Outcome.Changed -> JotLook(JotMark.Check, JotTitle.Written, JotLine.Changed, soft = false, JotTouch.Nothing)
+                Outcome.Late -> JotLook(JotMark.Check, JotTitle.Written, JotLine.TooLate, soft = false, JotTouch.Nothing)
+                Outcome.Busy -> failed(JotLine.TryLater)
+                Outcome.Unavailable, Outcome.NoAnswer -> failed(JotLine.NotAnswering)
+                Outcome.NoNetwork -> failed(JotLine.NoNetwork)
+                Outcome.Refused -> failed(JotLine.Reconnect)
+                Outcome.NotAllowed, Outcome.Off, Outcome.NotSetUp -> failed(JotLine.NotAllowed)
+            }
+            assertEquals("$outcome", expected, look)
+            // Where Annulla stays it is touched again, and asks for the same line.
+            if (look.annul == Annul.Ready) assertEquals("$outcome", JotDoes.Unnote("u1"), row.annul()) else assertEquals("$outcome", JotDoes.Nothing, row.annul())
+        }
+        val row = written()
+        row.annul()
+        row.unnoted(Noted(Outcome.Silent, refuses = true))
+        assertEquals(failed(JotLine.Refuses), row.state.look(null))
+    }
+
+    private fun failed(line: JotLine) = JotLook(JotMark.Check, JotTitle.Written, line, soft = false, JotTouch.Nothing, Annul.Ready, failed = true)
+
+    @Test
+    fun `an answer that nobody waits for any more changes nothing`() {
+        val row = row()
+        row.noted(Noted(Outcome.Done, "u1"))
+        assertEquals(Jotted.Ready(), row.state)
+        row.unnoted(Noted(Outcome.Done))
+        assertEquals(Jotted.Ready(), row.state)
+        val written = written()
+        written.noted(Noted(Outcome.Changed))
+        written.unnoted(Noted(Outcome.Done))
+        assertEquals(Jotted.Written("u1"), written.state)
+    }
+
+    @Test
+    fun `a line that may have gone is not sent again for a minute, from any row of the same words toward the same list`() {
+        val first = row()
+        first.touch(null)
+        first.noted(Noted(Outcome.Silent))
+        // One letter more, and back: another row, which says Scrivi, and does not send it.
+        val again = row()
+        assertEquals(JotLine.Where, again.state.look(null).line)
+        assertEquals(JotDoes.Nothing, again.touch(null))
+        assertEquals(JotLook(JotMark.Jot, JotTitle.Write, JotLine.TryLater, soft = false, JotTouch.Note), again.state.look(null))
+        // With other words, or toward another list, it goes; and spaces at the ends are no other words.
+        assertTrue(row(text = "milk and bread!").touch(null) is JotDoes.Note)
+        assertTrue(row(list = "todo.chores").touch(null) is JotDoes.Note)
+        assertEquals(JotDoes.Nothing, row(text = " milk and bread ").touch(null))
+        now += RECENT - 1
+        assertEquals(JotDoes.Nothing, row().touch(null))
+        now += 1
+        assertEquals(JotDoes.Note("milk and bread"), row().touch(null))
+        // What has gone for sure is the source's to stop, for its minute: myGlass knows it was written, and keeps nothing of it.
+        val done = row(text = "eggs")
+        done.touch(null)
+        done.noted(Noted(Outcome.Done, "u1"))
+        assertTrue(row(text = "eggs").touch(null) is JotDoes.Note)
+    }
+
+    /**
+     * Thousands of searches, each with what somebody may do in any order: type a letter or take it back, touch the row twice, touch
+     * Annulla, close the search and open it again, while the source answers late, never, or after the wait is over, with anything.
+     * Never two notes for a touch, never one without a touch, never "Written" where the source has not said done, and never are the
+     * words taken from the field.
+     */
+    @Test
+    fun `whatever is done and answered, a touch sends one note at the most, and only what is so is said`() {
+        val random = Random(28)
+        val words = listOf("milk and bread", "milk and bread ", "call the plumber", "milk and breadx", "buy  stamps")
+        repeat(3000) { search ->
+            val recent = Recent()
+            var typed = words.random(random)
+            var row = JotRow(typed, "todo.shopping", recent) { now }
+            // The calls that are out there: each is for the row that made it, and is heard once at the most.
+            class Out(val row: JotRow, val note: Boolean, val text: String?)
+            val out = ArrayList<Out>()
+            var touches = 0
+            var sent = 0
+            val done = HashSet<JotRow>()
+            // When a line may have gone, as who looks at the rows has seen it.
+            val maybe = HashMap<String, Long>()
+            fun heard(call: Out, answer: Noted) {
+                val was = call.row.state
+                if (call.note) call.row.noted(answer) else call.row.unnoted(answer)
+                val state = call.row.state
+                if (call.note && was == Jotted.Writing && state is Jotted.Written) {
+                    assertEquals("search $search", Outcome.Done, answer.outcome)
+                    done += call.row
+                }
+                if (call.note && was == Jotted.Writing && state is Jotted.Maybe) maybe[call.text!!] = now
+            }
+            repeat(random.nextInt(1, 40)) {
+                when (random.nextInt(9)) {
+                    0, 1 -> {
+                        touches++
+                        when (val does = row.touch(listOf(null, null, null, Before.NotAllowed, Before.TooLong).random(random))) {
+                            is JotDoes.Note -> {
+                                sent++
+                                assertEquals("search $search", typed.trim(), does.text)
+                                assertFalse("search $search: a line that may have gone went again", maybe[does.text]?.let { now - it < RECENT } == true)
+                                val call = Out(row, note = true, text = does.text)
+                                // Another call is out there: the source is not even asked, and the row hears that at once.
+                                if (out.isNotEmpty()) heard(call, Noted(Outcome.Busy)) else out += call
+                            }
+                            is JotDoes.Unnote -> error("a touch on the row took something back")
+                            else -> {}
+                        }
+                    }
+                    2 -> when (val does = row.annul()) {
+                        is JotDoes.Unnote -> Out(row, note = false, text = null).let { if (out.isNotEmpty()) heard(it, Noted(Outcome.Busy)) else out += it }
+                        JotDoes.Nothing -> {}
+                        else -> error("Annulla did $does")
+                    }
+                    // A letter more, or one less: another row, as the field says.
+                    3 -> {
+                        typed = words.random(random)
+                        row = JotRow(typed, "todo.shopping", recent) { now }
+                    }
+                    // The search is closed, and opened again with the same words: the row begins again, and what is out there is heard by nobody.
+                    4 -> row = JotRow(typed, "todo.shopping", recent) { now }
+                    5, 6 -> if (out.isNotEmpty()) {
+                        val call = out.removeAt(random.nextInt(out.size))
+                        heard(call, Noted(Outcome.entries.random(random), if (random.nextBoolean()) "u1" else null, refuses = random.nextInt(20) == 0))
+                    }
+                    7 -> now += random.nextLong(1, 20_000)
+                    // The wait is over: the source has not answered in time.
+                    8 -> if (out.isNotEmpty()) heard(out.removeAt(0), Noted(Outcome.Silent))
+                }
+                val state = row.state
+                if (state is Jotted.Written || state is Jotted.Undoing || state is Jotted.Kept) assertTrue("search $search: written without a done", row in done)
+                assertEquals("search $search: the words are those of the field", typed, row.text)
+            }
+            assertTrue("search $search: $sent notes for $touches touches", sent <= touches)
+        }
+    }
+}
