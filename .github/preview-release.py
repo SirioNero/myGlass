@@ -672,6 +672,8 @@ def first_run_home():
 NO_HOME, YES_HOME = "Cancel", "Set as default"
 NEVER_AGAIN = re.compile(r"don.t ask again", re.I)
 UNASKED = int(re.search(r"ANSWERED_UNASKED = (\d+)L", Path("app/src/main/java/io/github/sirionero/myglass/ui/Welcome.kt").read_text())[1])
+# Android 17 asks once more on its page of the Home apps, before the one chosen there is the Home: its two buttons. 15 doesn't.
+CHANGE_HOME, KEEP_HOME = "Change", "Keep current"
 
 
 def home_answers():
@@ -685,8 +687,8 @@ def asked_home():
     puts its question, a person says no, and the welcome is there as it was; the second time Android offers not to ask again,
     and that is ticked: first with its Cancel, then with its other button, which says no for good once it is ticked. From
     then on Android says no by itself, at once: the welcome opens Android's page where the Home is chosen, myGlass is chosen
-    there, and once that page has gone, by itself or with Back, the welcome goes into the Home by itself. How long each
-    answer took is what myGlass writes in the log."""
+    there (Android 17 asks once more, and is told yes), and once that page has gone, by itself or with Back, the welcome goes
+    into the Home by itself. How long each answer took is what myGlass writes in the log."""
     said = adb("shell", "cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME")
     another = [package for package in re.findall(r"^\s*([\w.]+)/\S+\s*$", said, re.M) if package not in (APP, PHONE_SETTINGS[1])]
     if not another:
@@ -750,6 +752,9 @@ def asked_home():
         if alone[1] != "no" or alone[0] >= UNASKED:
             raise Wrong(f"the page of the Home apps opened after Android said {alone[1]} in {alone[0]} ms")
         tap(OWN)
+        if on_screen(lambda: holds() or (find(CHANGE_HOME) and find(KEEP_HOME)), 20) and not holds():
+            picture("first-run-ask-change")
+            tap(CHANGE_HOME)
         if not until(holds, 20):
             raise Wrong(f"myGlass was chosen on Android's page of the Home apps, and is not the Home. On the screen: {words()}")
         # The page may go by itself once a Home is chosen there; if it stays, Back leaves it.
