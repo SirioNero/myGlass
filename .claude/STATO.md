@@ -1,6 +1,6 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 28 dicembre 2026, 01:35 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
+Riscritto il 28 dicembre 2026, 02:08 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
 fino alla 0.7 è in questo file a e151306c).
 
 ## Da dove si riparte
@@ -29,8 +29,9 @@ altri agenti con opus 5.5 Max». Undici squadre (sviluppatore, poi revisore e di
 sull'unione come un'app sola, e un ultimo giro di correzioni in quattro rami (`feature/last-…`).
 
 **`try/v0.8.0-next` è l'unione**, e `versionName` è già 0.8.0: quello che si prova è quello che esce. Ha tutti i rami fin dove sono arrivati, coi conflitti
-risolti; a 198dc034 compila e i suoi test sono verdi nel banco (1364). Il coordinatore ha riletto tutto il codice dell'app cambiato dalla 0.7.0. Dopo entra
-`fix/just-allowed`: un posto appena permesso (il calendario, dalla riga dei risultati) si aspetta fino a 3 s, o la giornata chiesta finiva sotto a tutto.
+risolti; a 5f4b05ec la Build è verde e nel banco anche i test (1366). Il coordinatore ha riletto tutto il codice dell'app cambiato dalla 0.7.0. Le ultime cose
+entrate: un posto appena permesso (il calendario, dalla riga dei risultati) si aspetta fino a 3 s, o la giornata chiesta finiva sotto a tutto (`patience` in
+`search/Groups.kt`); nel benvenuto i nomi delle app sono scritti e «Comincia» si legge intero su ogni schermo, anche coi caratteri più grandi.
 
 Le scelte fatte nelle unioni: la mezza giornata che Aspetto mostra vale solo in Aspetto, il benvenuto ha quella del telefono; l'accento di un tema acceso
 dalla foto vince su quello girato (`home/Stands.kt`); una cosa della Home dice le notifiche o cosa suona, mai tutte e due; nell'app amica il lettore da cui si
@@ -39,22 +40,25 @@ tastiera (`write_pin`), come in `main`; quello che sta fra le righe della ricerc
 una cartella chiusa ha sempre il pallino e mai il numero, come le raccolte (direttore artistico). `feature/last-home-menu` non si unisce: nell'unione c'è già
 in un altro modo.
 
-**Ancora al lavoro**, all'01:30: il benvenuto (in rilettura; il direttore artistico chiede una riga, `WIDE` da 180 a 160 dp in `home/HomeSketch.kt`),
-`last-home` (in rilettura), e le ultime corse dei controlli per gli impegni, il widget Agenda e i menu. Tutti gli altri hanno finito, riletture comprese.
+**Ancora al lavoro**, alle 02:08: tre direttori artistici sulle foto finali (`eight-final.js`, parte `eyes`), e le ultime corse di chi ha ritoccato il benvenuto e i
+menu. Tutti gli altri hanno finito, riletture comprese.
 
 **Le corse intere.**
 - Release con Android 15 (52195145381, a e72fcb48): finita, 259 controlli giusti su 261, nessuna app caduta, e nessun numero peggiore di quelli della 0.7.0.
   I due che mancano: `events-themes`, sbagliato in sé e corretto dopo, e `space-hidden`, che Android 15 non può fare.
+- Release con Android 17 (52199418196, a 66b5947a): finita, 260 su 263, nessuna app caduta. I tre `not seen`: `search-files-rtl`, sbagliato in sé e corretto dopo
+  (con Android 15 ora è verde); `space-pin`, le raccolte tornate un attimo dopo i 20 s che il controllo aspettava (ora 45); `messages-themes`, l'emulatore fermo prima
+  delle foto coi caratteri al 200%. Una corsa di prima (52187957976, a d31f0ca7) aveva dato cinque rossi, tutti spiegati e corretti.
 - I gruppi con le app vere, Android 17 (52194391477): 21 su 21.
-- Release con Android 17 (52199418196, a 66b5947a, `try/v0.8.0-whole-17`): in corso. `search-files-rtl` lì è sbagliato in sé, corretto dopo: si rifà il gruppo
-  `search-allowed`. Una corsa di prima (52187957976, a d31f0ca7) aveva dato cinque rossi, tutti spiegati e corretti.
-- Le foto del debug (52200950830, a 198dc034, `try/v0.8.0-eyes`): in corso.
+- Le foto del debug (52200950830, a 198dc034): finite, 569. Quelle del README rifatte da lì: cambiavano solo la cucina e la ricerca, e sono nell'unione.
+- In corso, sul codice finale (5f4b05ec): tutti i controlli con Android 15 (52206067631, `try/v0.8.0-whole`), i gruppi toccati con Android 17 (52206069856,
+  `try/v0.8.0-mend-17`), `messages-seen space-pin` con Android 17 (52206835828, `try/v0.8.0-whole-17`), e le foto del benvenuto (52205910599, `try/v0.8.0-mend-debug`).
 - `memory-welcome` è verde (all'utente era stato detto che la 0.8.0 non esce finché non lo è): 27,5 MB sulla scheda grafica col benvenuto aperto, erano 40,
   e il limite è 33.
+- L'elenco di F-Droid, richiesto alle 01:39: identico a quello che c'è già.
 
-**Per chiudere**: gli ultimi ritocchi nell'unione; rifatti con Android 15 e 17 solo i gruppi toccati dopo quelle corse; il direttore artistico su tutte le foto
-finali (`eight-final.js`, parte `eyes`), quelle del README comprese; quel commit in `main` con un'unione sola (quello che si è provato è quello che entra);
-l'elenco di F-Droid chiesto un'ultima volta (il 27 alle 20:34 era lo stesso che c'è già); `release/v0.8.0` da quel commit; Release a mano; il link all'utente.
+**Per chiudere**: quelle corse verdi; quello che dicono i tre direttori artistici corretto, e rifatti solo i gruppi toccati; quel commit in `main` con un'unione sola
+(quello che si è provato è quello che entra); `release/v0.8.0` da quel commit; Release a mano; il link all'utente.
 La prova della Release sull'unione è già riuscita (52188535331, a 3c37333c: stessa chiave, si installa sopra la 0.7.0, un permesso nuovo solo, il calendario;
 non pubblica niente). Vicino alla mezzanotte degli emulatori gli impegni finti cambiano giorno a metà delle prove: le corse partono dopo. Quello che i lettori
 hanno lasciato per dopo si raccoglie in `compiti/after-0.8.md` quando la 0.8.0 è fuori.
