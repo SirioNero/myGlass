@@ -27,6 +27,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -97,8 +98,9 @@ internal class Jotting(val text: String, val place: Place?, recent: Recent, time
     /** How high it was laid out last, in pixels. */
     var high = 0
 
-    /** The lines of its title, as they were laid out until the touch. */
+    /** The lines of its title, and of what is under it, as they were laid out until the touch. */
     var titleAt = 2
+    var lineAt = 1
 
     /** Toward an app of notes, whether it was opened with these words. */
     private var opened = false
@@ -138,7 +140,7 @@ private fun AppJot(searching: Searching, kept: Jotting, app: NotesApp, calm: Cal
         NotesAppMark(app, apps)
         Column(Modifier.weight(1f).clearAndSetSemantics { }, Arrangement.spacedBy(1.dp)) {
             Say(title, Type.Body, lines = titleLines(narrowHouse()))
-            Say(detail, Type.Small, theme.soft, lines = 1)
+            Say(detail, Type.Small, theme.soft, lines = LINES_BEFORE)
         }
     }
 }
@@ -168,9 +170,9 @@ private fun ListJot(searching: Searching, kept: Jotting, row: JotRow, to: Place.
     val before = before(text, to.longest, refuses = gate.refuses, allows = gate.allows)
     val look = kept.state.look(before)
     val source = search.keeper.label
-    // Whether it was touched, and how high it was then and has been since: from then on it is never lower than that.
     val density = LocalDensity.current
     val run by rememberUpdatedState {
+        // How high it was when it was first touched: from then on it is never lower than that, nor than it has been since.
         if (!kept.touched) {
             kept.touched = true
             kept.least = with(density) { kept.high.toDp() }
@@ -234,9 +236,12 @@ private fun ListJot(searching: Searching, kept: Jotting, row: JotRow, to: Place.
     // out, what is to be known of it takes its place, under the same mark.
     val alone = narrow && look.annul != Annul.None
     val shownTitle = if (alone && look.failed) line else title
-    // The lines that "Scrivi" took (titleAt): no title after it has more, and none makes the row higher.
+    // The lines that "Scrivi" took (titleAt): no title after it has more, and none makes the row higher. What is under it has those that
+    // the title leaves free, by how many it has now.
+    var titleNow by remember(kept) { mutableIntStateOf(kept.titleAt) }
     val measurer = rememberTextMeasurer(cacheSize = 0)
     val titleLine = remember(measurer, density) { with(density) { measurer.measure("Ag", Type.Body, maxLines = 1).size.height.toDp() } }
+    val lineLine = remember(measurer, density) { with(density) { measurer.measure("Ag", Type.Small, maxLines = 1).size.height.toDp() } }
     // With the largest letters it is as high as with Annulla under its title from the start: Annulla does not make it grow.
     val atNarrow = if (narrow) 16.dp + titleLine + 8.dp + ButtonHeight else 0.dp
     val annulSaid = stringResource(R.string.jot_annul_said, text.short(), to.name)
@@ -267,19 +272,34 @@ private fun ListJot(searching: Searching, kept: Jotting, row: JotRow, to: Place.
         // Its words are in what the row says; Annulla, under the title with the largest letters, stays a button of its own.
         Column(Modifier.weight(1f), Arrangement.spacedBy(1.dp)) {
             Crossfade(shownTitle, Modifier.clearAndSetSemantics { }, label = "jot title", animationSpec = tween(Motion.STAND)) { now ->
-                // Before the touch "Scrivi" says how many lines a title may have after it.
+                // Before the touch "Scrivi" says how many lines a title may have after it. Over Annulla the title is one line, and what
+                // is to be known of an Annulla that took nothing out has the room that title and line had at the touch, less Annulla.
                 val first = look.title == JotTitle.Write && !kept.touched
                 BasicText(
                     now,
                     style = Type.Body.copy(color = theme.ink),
-                    maxLines = if (alone) 1 else if (first) titleLines(narrow) else kept.titleAt,
+                    maxLines = when {
+                        alone && look.failed -> linesOverAnnul(kept.titleAt, kept.lineAt, titleLine.value, lineLine.value, (8.dp + ButtonHeight).value)
+                        alone -> 1
+                        first -> titleLines(narrow)
+                        else -> kept.titleAt
+                    },
                     overflow = TextOverflow.Ellipsis,
-                    onTextLayout = { if (first) kept.titleAt = it.lineCount.coerceIn(1, titleLines(narrow)) },
+                    onTextLayout = {
+                        if (first) kept.titleAt = it.lineCount.coerceIn(1, titleLines(narrow))
+                        if (now == shownTitle) titleNow = it.lineCount
+                    },
                 )
             }
             if (!alone) {
                 Crossfade(line to look.soft, Modifier.clearAndSetSemantics { }, label = "jot line", animationSpec = tween(Motion.STAND)) { (now, soft) ->
-                    Say(now, Type.Small, if (soft) theme.soft else theme.ink, lines = 1)
+                    BasicText(
+                        now,
+                        style = Type.Small.copy(color = if (soft) theme.soft else theme.ink),
+                        maxLines = if (kept.touched) linesAfter(kept.titleAt, kept.lineAt, titleNow) else LINES_BEFORE,
+                        overflow = TextOverflow.Ellipsis,
+                        onTextLayout = { if (!kept.touched && now == line) kept.lineAt = it.lineCount },
+                    )
                 }
             } else {
                 // 8 dp under the title, with the one that is between them already.

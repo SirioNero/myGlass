@@ -181,6 +181,27 @@ internal fun Jotted.look(before: Before?): JotLook = when (this) {
     is Jotted.Kept -> JotLook(JotMark.Check, JotTitle.Written, why.line, soft = false, JotTouch.Nothing)
 }
 
+/**
+ * How many lines what is under the title may have before the touch: no finger is on the row yet, and it may grow. With the largest
+ * letters "A list at home, through Plancia" or "Plancia doesn't allow it yet" are longer than one.
+ */
+internal const val LINES_BEFORE = 2
+
+/**
+ * How many lines what is under the title may have after the touch: of those that the title and the line under it had then ([titleAt],
+ * [lineAt]), the ones that the title leaves free as it is [now], and one at least. A line of the title is higher than one under it,
+ * and no title after the touch has more lines than at the touch: the row does not grow.
+ */
+internal fun linesAfter(titleAt: Int, lineAt: Int, now: Int): Int = maxOf(1, titleAt + lineAt - now)
+
+/**
+ * Over Annulla, where what is to be known of it takes the place of the title, how many lines of the title that may have: as many as
+ * there was room for at the touch, in [titleAt] lines of the title, each [titleLine] high, and [lineAt] under it, each [lineLine], less
+ * what Annulla takes under it ([annul]); and one at least, for which the row always has room.
+ */
+internal fun linesOverAnnul(titleAt: Int, lineAt: Int, titleLine: Float, lineLine: Float, annul: Float): Int =
+    maxOf(1, ((titleAt * titleLine + lineAt * lineLine - annul) / titleLine).toInt())
+
 /** What [Before] holds, for [text] toward a list that takes lines of [longest] letters at most, from a source that is so. */
 internal fun before(text: String, longest: Int, refuses: Boolean, allows: Boolean): Before? = when {
     text.trim().length > longest -> Before.TooLong
