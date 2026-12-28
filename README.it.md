@@ -64,7 +64,7 @@ scaricare non chiede niente a F-Droid.
 
 ## La casa, dalla ricerca
 
-Con [Plancia](https://github.com/SirioNero/Home-Assistant-on-Gearslip) sul telefono, accesa la casa nelle due app, la ricerca conosce il tuo
+Con [Plancia](https://github.com/SirioNero/Plancia) sul telefono, accesa la casa nelle due app, la ricerca conosce il tuo
 Home Assistant.
 
 <p align="center">
