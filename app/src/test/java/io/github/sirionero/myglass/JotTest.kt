@@ -33,6 +33,7 @@ import io.github.sirionero.myglass.search.linesAfter
 import io.github.sirionero.myglass.search.linesOverAnnul
 import io.github.sirionero.myglass.search.look
 import io.github.sirionero.myglass.search.offers
+import io.github.sirionero.myglass.search.saysShort
 import io.github.sirionero.myglass.search.threeWords
 import io.github.sirionero.myglass.search.wrote
 import org.junit.Assert.assertEquals
@@ -366,6 +367,20 @@ class JotTest {
             val over = linesOverAnnul(titleAt, lineAt, 35f, 33f, 48f)
             if (over > 1) assertTrue("$titleAt, $lineAt over Annulla", over * 35f + 48f <= titleAt * 35f + lineAt * 33f)
         }
+    }
+
+    @Test
+    fun `where to look is never cut: where it is not whole in the lines left the words of before take its place`() {
+        // At 100% «Controlla l’elenco in Home Assistant» is one line, and so is the one left under «Forse scritta in Note».
+        assertFalse(saysShort(whole = 1, room = 1))
+        // At 130% and 150%, with a short note, it takes two where one is left: «Controlla l’elenco».
+        assertTrue(saysShort(whole = 2, room = 1))
+        // At 200% it is the second of two lines, and two are left.
+        assertFalse(saysShort(whole = 2, room = 2))
+        assertTrue(saysShort(whole = 3, room = 2))
+        // The lines it has to be whole in are those the title leaves after the touch: the row does not grow for it.
+        assertTrue(saysShort(whole = 2, room = linesAfter(titleAt = 1, lineAt = 1, now = 1)))
+        assertFalse(saysShort(whole = 2, room = linesAfter(titleAt = 3, lineAt = 2, now = 2)))
     }
 
     @Test

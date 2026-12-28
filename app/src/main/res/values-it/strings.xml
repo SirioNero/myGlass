@@ -173,12 +173,14 @@
     <string name="jot_maybe_written">Forse scritta in %1$s</string>
     <string name="jot_maybe_taken_out">Forse tolta da %1$s</string>
     <string name="jot_check_list">Controlla l’elenco in\u00A0Home\u00A0Assistant</string>
+    <string name="jot_check_list_short">Controlla l’elenco</string>
     <string name="jot_try_later">Riprova tra poco</string>
     <string name="jot_not_answering">L’elenco non risponde</string>
     <string name="jot_not_allowed">%1$s non lo permette ancora</string>
     <string name="jot_gone">L’elenco non c’è più</string>
     <string name="jot_changed">Cambiata nell’elenco: non tolta</string>
     <string name="jot_too_late">Troppo tardi: toglila in\u00A0Home\u00A0Assistant</string>
+    <string name="jot_too_late_short">Troppo tardi per annullare</string>
     <string name="jot_too_long">Troppo lungo per %1$s</string>
     <plurals name="jot_at_most">
         <item quantity="one">Al più %1$d lettera</item>

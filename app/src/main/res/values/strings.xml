@@ -172,12 +172,14 @@
     <string name="jot_maybe_written">Maybe written in %1$s</string>
     <string name="jot_maybe_taken_out">Maybe taken out of %1$s</string>
     <string name="jot_check_list">Check the list in\u00A0Home\u00A0Assistant</string>
+    <string name="jot_check_list_short">Check the list</string>
     <string name="jot_try_later">Try again shortly</string>
     <string name="jot_not_answering">The list isn’t answering</string>
     <string name="jot_not_allowed">%1$s doesn’t allow it yet</string>
     <string name="jot_gone">The list is gone</string>
     <string name="jot_changed">Changed in the list: not taken out</string>
     <string name="jot_too_late">Too late: remove it in\u00A0Home\u00A0Assistant</string>
+    <string name="jot_too_late_short">Too late to undo</string>
     <string name="jot_too_long">Too long for %1$s</string>
     <plurals name="jot_at_most">
         <item quantity="one">%1$d letter at most</item>

@@ -15,6 +15,7 @@ import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -55,6 +56,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -235,6 +237,12 @@ private fun ListJot(searching: Searching, kept: Jotting, row: JotRow, to: Place.
         JotLine.TooLate -> stringResource(R.string.jot_too_late)
         JotLine.AtMost -> pluralStringResource(R.plurals.jot_at_most, to.longest, to.longest)
     }
+    // What says where to look has the words of before, shorter, for where it is not whole in the lines left: who hears it hears it whole.
+    val short = when (look.line) {
+        JotLine.CheckList -> stringResource(R.string.jot_check_list_short)
+        JotLine.TooLate -> stringResource(R.string.jot_too_late_short)
+        else -> null
+    }
     val does = when (look.touch) {
         JotTouch.Note -> stringResource(R.string.jot_write)
         JotTouch.OpenSource -> stringResource(R.string.open_app, source)
@@ -303,14 +311,32 @@ private fun ListJot(searching: Searching, kept: Jotting, row: JotRow, to: Place.
                 )
             }
             if (!alone) {
-                Crossfade(line to look.soft, Modifier.clearAndSetSemantics { }, label = "jot line", animationSpec = tween(Motion.STAND)) { (now, soft) ->
-                    BasicText(
-                        now,
-                        style = Type.Small.copy(color = if (soft) theme.soft else theme.ink),
-                        maxLines = if (kept.touched) linesAfter(kept.titleAt, kept.lineAt, titleNow) else LINES_BEFORE,
-                        overflow = TextOverflow.Ellipsis,
-                        onTextLayout = { if (!kept.touched && now == line) kept.lineAt = it.lineCount },
-                    )
+                Crossfade(Triple(line, short, look.soft), Modifier.clearAndSetSemantics { }, label = "jot line", animationSpec = tween(Motion.STAND)) { (now, shorter, soft) ->
+                    if (shorter == null) {
+                        BasicText(
+                            now,
+                            style = Type.Small.copy(color = if (soft) theme.soft else theme.ink),
+                            maxLines = if (kept.touched) linesAfter(kept.titleAt, kept.lineAt, titleNow) else LINES_BEFORE,
+                            overflow = TextOverflow.Ellipsis,
+                            onTextLayout = { if (!kept.touched && now == line) kept.lineAt = it.lineCount },
+                        )
+                    } else {
+                        // Measured at the width it has, and with the lines the title leaves as it is laid out now, before it is shown: no
+                        // frame has the words cut, and none changes them for the others.
+                        BoxWithConstraints {
+                            val room = if (kept.touched) linesAfter(kept.titleAt, kept.lineAt, titleNow) else LINES_BEFORE
+                            val whole = remember(now, measurer, constraints.maxWidth) {
+                                measurer.measure(now, Type.Small, constraints = Constraints(maxWidth = constraints.maxWidth)).lineCount
+                            }
+                            BasicText(
+                                if (saysShort(whole, room)) shorter else now,
+                                style = Type.Small.copy(color = if (soft) theme.soft else theme.ink),
+                                maxLines = room,
+                                overflow = TextOverflow.Ellipsis,
+                                onTextLayout = { if (!kept.touched && now == line) kept.lineAt = it.lineCount },
+                            )
+                        }
+                    }
                 }
             } else {
                 // 8 dp under the title, with the one that is between them already.

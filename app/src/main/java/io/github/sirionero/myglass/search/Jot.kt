@@ -201,6 +201,14 @@ internal const val LINES_BEFORE = 2
 internal fun linesAfter(titleAt: Int, lineAt: Int, now: Int): Int = maxOf(1, titleAt + lineAt - now)
 
 /**
+ * Whether a line that has shorter words, one that says where to look ("Check the list in Home Assistant", "Too late: remove it in
+ * Home Assistant"), says those of before instead ("Check the list", "Too late to undo"): when the whole ones take more lines at the
+ * width of the row ([whole]) than there are under the title ([room]), as with a short note at 130% and 150%. Cut, they would lose
+ * the place where to look.
+ */
+internal fun saysShort(whole: Int, room: Int): Boolean = whole > room
+
+/**
  * Over Annulla, where what is to be known of it takes the place of the title, how many lines of the title that may have: as many as
  * there was room for at the touch, in [titleAt] lines of the title, each [titleLine] high, and [lineAt] under it, each [lineLine], less
  * what Annulla takes under it ([annul]); and one at least, for which the row always has room.
