@@ -110,6 +110,23 @@ fun writtenIn(typed: String, now: Long, zone: ZoneId, locale: Locale, longest: I
 }
 
 /**
+ * How long all of [text] says that a timer is to run, in seconds: «10 minuti», «dieci minuti», «1 ora e 20», «mezz'ora», «un quarto
+ * d'ora», «2 minutes and 30 seconds», «1h30», «1,5 ore»; from one second to a day ([LONGEST_TIMER]). Null where it says anything else
+ * too, or no whole second: «10 minuti per la pasta», «alle 15», «25 ore». Signs at its end don't count. For Errand.kt.
+ */
+internal fun lengthOf(text: String): Long? {
+    if (text.length > LONGEST_WRITTEN) return null
+    val all = tokens(text)
+    val end = all.indexOfLast { it.kind != Shape.Sign || it.plain !in CLOSING } + 1
+    if (end == 0) return null
+    val t = all.subList(0, end)
+    val read = Reading(t, monthFirst = false).span(0) ?: return null
+    if (read.next != t.size) return null
+    val whole = Math.round(read.value)
+    return whole.takeIf { kotlin.math.abs(read.value - whole) < 1e-6 && whole in 1..LONGEST_TIMER }
+}
+
+/**
  * What the page of a new event in the calendar of the phone is given (`Intent.ACTION_INSERT` on `CalendarContract.Events`), by the
  * names that Android reads: the title; whether it is all day; the begin and the end in milliseconds, on the clock of the phone
  * ([zone]), and of one all day the midnights in UTC of its first day and of the day after its last one, as Android has them; how it
@@ -325,6 +342,12 @@ private val LITTLE = (
         "negli nelle dell ne fino until till"
     ).split(' ').toHashSet()
 
+/**
+ * The same, for who reads a title: after the word of an alarm they make no name («sveglia per la palestra»), where another word is who
+ * is to be woken («sveglia Anna»), and that is an event (Plan.kt); an alarm that the clock sets has nothing else (Errand.kt).
+ */
+internal val LITTLE_WORDS: Set<String> = LITTLE
+
 /** What is done in the evening, and in the morning: they say the half of the day of an hour that can be read two ways. */
 private val EVENING_WORDS = (
     "cena cenetta cenone apericena aperitivo aperitivi dinner supper drink drinks cocktail cocktails birra birre beer beers cinema " +
@@ -336,8 +359,25 @@ private val MORNING_WORDS = setOf("colazione", "breakfast")
 /** What says that the number after it is a price or a version, and no hour: «costa 12.50», «versione 2.15». */
 private val PRICED = setOf("costa", "costano", "costo", "prezzo", "price", "cost", "costs", "versione", "version", "ver", "release")
 
-/** What leaves early: of these, an hour from 4 to 7 with nothing else is of the morning («volo alle 6», «aereo alle 6», «alarm at 5»). */
-private val EARLY_WORDS = setOf("volo", "aereo", "treno", "partenza", "sveglia", "flight", "train", "alarm")
+/** The seconds, that only a timer has: «90 secondi», «30 sec». */
+private val SECOND_WORDS = setOf("secondi", "secondo", "sec", "secs", "seconds", "second")
+
+/** The quarters of an hour of a timer: «un quarto d'ora», «tre quarti d'ora», «a quarter of an hour». */
+private val QUARTERS = setOf("quarto", "quarti", "quarter", "quarters")
+
+/** The numbers that a timer says as words beyond those of [NUMBER_WORDS]: «novanta secondi», «sixty seconds». */
+private val TIMER_NUMBERS = mapOf("sessanta" to 60, "novanta" to 90, "sixty" to 60, "ninety" to 90)
+
+/** The longest that a timer runs, as the clocks take it (`AlarmClock.EXTRA_LENGTH`): a day. */
+const val LONGEST_TIMER = 86_400L
+
+/**
+ * What leaves early: of these, an hour from 4 to 7 with nothing else is of the morning («volo alle 6», «aereo alle 6», «alarm at 5»),
+ * and so it is with all the words of an alarm («svegliami alle 6», «wake me up at 6:30»).
+ */
+private val EARLY_WORDS = setOf(
+    "volo", "aereo", "treno", "partenza", "sveglia", "sveglie", "svegliami", "svegliarmi", "svegliaci", "flight", "train", "alarm", "alarms", "wake",
+)
 
 /** The words of the search for the events: «impegni domani» looks for them, and writes none. */
 private val SEARCH_WORDS = setOf(
@@ -814,6 +854,80 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
             }
         }
         return Read(unit to n, next)
+    }
+
+    /**
+     * How long a timer is to run, from [j]: one amount or more, each of a smaller unit than the one before it, with «e», «and», a comma
+     * or nothing between them («1 ora e 20 minuti», «2 minutes 30 seconds»), of which the last may be a number alone, of the unit that
+     * comes after the one before it («1 ora e 20», «2 minuti e 30»); «mezz'ora», «un quarto d'ora», «un'ora e mezza», «half an hour»,
+     * «an hour and a half», «1h30», «1,5 ore», «a 10-minute timer». In seconds, and where it ends. Only a timer has seconds: an event
+     * knows none ([quantity]).
+     */
+    fun span(j: Int): Read<Double>? {
+        var k = j
+        var seconds = 0.0
+        var smallest = Long.MAX_VALUE
+        while (k < t.size) {
+            val apart = k > j && (wordIn(k, AND) || sign(k) == ",")
+            val at = if (apart) k + 1 else k
+            val amount = stint(at) ?: bare(at, smallest)?.takeIf { it.next == t.size } ?: break
+            val (much, unit) = amount.value
+            if (unit >= smallest) return null
+            seconds += much * unit
+            smallest = unit
+            k = amount.next
+        }
+        return if (k == j) null else Read(seconds, k)
+    }
+
+    /** One amount of a timer from [k]: how many, and the seconds of its unit. */
+    private fun stint(k: Int): Read<Pair<Double, Long>>? {
+        quarters(k)?.let { return it }
+        much(k)?.let { n ->
+            var u = n.next
+            // «a 10-minute timer»
+            if (sign(u) in DASHES && joined(u) && joined(u + 1) && word(u + 1) != null) u++
+            if (wordIn(u, SECOND_WORDS)) return Read(n.value to 1L, u + 1)
+            // What [quantity] does not read: «a 10-minute timer», «novanta minuti».
+            if (u != n.next || count(k) == null) (UNITS_EN[word(u)] ?: UNITS_IT[word(u)])?.let { stretch -> secondsOf(stretch)?.let { return Read(n.value to it, u + 1) } }
+        }
+        val amount = quantity(k, english = null) ?: return null
+        val unit = secondsOf(amount.value.first) ?: return null
+        return Read(amount.value.second to unit, amount.next)
+    }
+
+    /** «un quarto d'ora», «tre quarti d'ora», «a quarter of an hour», «a quarter hour». */
+    private fun quarters(k: Int): Read<Pair<Double, Long>>? {
+        val n = count(k)
+        val at = if (n != null && wordIn(n.next, QUARTERS)) n.next else if (wordIn(k, QUARTERS)) k else return null
+        val many = if (at == k) 1.0 else n!!.value
+        val next = when {
+            (isWord(at + 1, "d") || isWord(at + 1, "di")) && isWord(at + 2, "ora") -> at + 3
+            isWord(at + 1, "of") && wordIn(at + 2, ONE) && isWord(at + 3, "hour") -> at + 4
+            isWord(at + 1, "hour") -> at + 2
+            else -> return null
+        }
+        return Read(many * 15 to 60L, next)
+    }
+
+    /** «1 ora e 20», «2 minuti e 30»: a number alone, of the unit that comes [after] the one before it. */
+    private fun bare(k: Int, after: Long): Read<Pair<Double, Long>>? {
+        val unit = when (after) {
+            3600L -> 60L
+            60L -> 1L
+            else -> return null
+        }
+        val n = much(k) ?: return null
+        return Read(n.value to unit, n.next)
+    }
+
+    /** A count, for a timer: also «sessanta», «novanta», «sixty», «ninety», which an event does not read. */
+    private fun much(k: Int): Read<Double>? = count(k) ?: TIMER_NUMBERS[word(k)]?.let { Read(it.toDouble(), k + 1) }
+
+    private fun secondsOf(stretch: Stretch): Long? = when (stretch) {
+        Stretch.Minute -> 60L
+        Stretch.Hour -> 3600L
+        else -> null
     }
 
     /** A count: «2», «1,5», «due», «un», «an», «twenty-five». */
