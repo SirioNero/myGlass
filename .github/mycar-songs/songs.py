@@ -781,6 +781,8 @@ def quiet():
     if leaks:
         problems.append(f"the words are in myCar's files: {leaks[:8]}")
     says.append(f"{len(car_files)} files of myCar, {len(leaks)} with the words (as UTF-8 or UTF-16-LE)")
+    for said in says:
+        note(said)
     if problems:
         raise Wrong("; ".join(problems))
     return "; ".join(says)
