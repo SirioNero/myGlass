@@ -40,8 +40,12 @@
 ## La scheda «Nuovo impegno»
 
 - `Group.Plan`, titolo «Nuovo impegno», tra le righe che vengono dalle sole parole (`Search.last`, come il web) e subito prima
-  del web: sotto tutto quello che il telefono trova. C'è con la lettera e se ne va con la lettera, anche se una risposta lenta
-  non è ancora arrivata (`ofNow` in `Groups.kt`). Vuole quattro cose: `writes` (`Writes.kt`: almeno due parole, e in cima né
+  del web: sotto tutto quello che il telefono trova. Cambia e se ne va con la lettera, anche se una risposta lenta non è ancora
+  arrivata (`ofNow` in `Groups.kt`). Arriva invece come ogni riga nuova, con quello che le fonti lente hanno trovato in tempo
+  (`gather`: al più 150 ms dopo la lettera, mezzo secondo dove un elenco è ancora da leggere, 3 s per un posto appena
+  permesso), e il web sotto di lei scende: entrata con la lettera, la spingerebbero giù le risposte lente che arrivano sopra di
+  lei (`WritesTest`). Un tocco che le cade sopra appena arrivata non conta (`cameFor`). Vuole quattro cose: `writes`
+  (`Writes.kt`: almeno due parole, e in cima né
   un'app né un conto: chi cerca un'app non vede una riga in più), un impegno capito e da far vedere (`shown`), l'interruttore
   acceso e un'app che apre un impegno nuovo. Non c'è se quello che si è scritto è tutto il nome di una cosa trovata (`namedIn`:
   un'app, un'azione, una conversazione, un contatto, un impegno o il suo luogo, una cosa di casa, una canzone, un'app da
