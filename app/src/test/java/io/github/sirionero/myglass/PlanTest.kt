@@ -226,12 +226,14 @@ class PlanTest {
 
     @Test
     fun `the page of the search makes the promise of the card, with its words`() {
-        // «Si apre in Calendario, già riempito» on the card is «Come …: si apre in Calendario, già riempito, solo se tocchi la riga» there.
+        // «Si apre in Calendario, già riempito» on the card is «Come …: si apre in Calendario, già riempito, solo se tocchi la riga» there;
+        // a space that does not break the line is a space.
+        fun spaced(text: String) = text.replace("\\u00A0", " ").replace('\u00A0', ' ')
         for (folder in listOf("values", "values-it")) {
             val texts = texts(folder)
             for ((card, page) in listOf("find_plan_opens" to "search_new_events_detail", "find_plan_opens_any" to "search_new_events_detail_any")) {
-                val promise = texts.getValue(card).replaceFirstChar { it.lowercase() }
-                assertTrue("$folder: ${texts.getValue(page)}", ": $promise, " in texts.getValue(page))
+                val promise = spaced(texts.getValue(card)).replaceFirstChar { it.lowercase() }
+                assertTrue("$folder: ${texts.getValue(page)}", ": $promise, " in spaced(texts.getValue(page)))
             }
         }
     }

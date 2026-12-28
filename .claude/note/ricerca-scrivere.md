@@ -68,8 +68,8 @@
   un timer per le 8», «set an alarm for 7am», «wake me up at 7» (`ALARMS`, con prima solo gli articoli e chi li mette, `SETS`). Non
   sono impegni: quelli che l'orologio mette hanno una scheda loro (sotto, «Timer e sveglie»). Dopo la parola della sveglia,
   saltati gli articoli, un nome è chi va svegliato, ed è un impegno («sveglia Anna alle 7», «sveglia la nonna»: la scheda
-  dell'orologio non potrebbe dirlo, e vince quella che porta tutte le parole); una parolina («sveglia per la palestra») o niente
-  è una sveglia. «comprare una sveglia domani alle 15» è una cosa da fare, e ha la scheda.
+  dell'orologio non potrebbe dirlo, e vince quella che porta tutte le parole); una parolina («sveglia per la palestra»),
+  «presto», «early» (`EARLY_ALARM`: «sveglia presto domani alle 6») o niente è una sveglia. «comprare una sveglia domani alle 15» è una cosa da fare, e ha la scheda.
 - Com'è (`PlanCard.kt`), sorella di quella di un impegno trovato (`EventCard.kt`), senza fondo: a sinistra l'icona dell'app che lo
   apre, 40 dp, o il segno `NewDay` dove sarà Android a chiedere quale; il titolo con la maiuscola, se la sua prima parola è
   tutta minuscola («iPhone da riparare» resta così, `heading`; al più due righe);
@@ -129,18 +129,29 @@
   «timer alle 15» (un'ora) e «timer di 10 minuti per la pasta» (l'etichetta, per dopo) non sono niente.
 - **Sveglia**: una parola che sveglia (sveglia, sveglie, svegliami, svegliarmi, svegliaci, alarm, alarms, wake) e quello che
   `writtenIn` legge con un'ora (`Clue.Hour`, anche «tra 20 minuti»), senza ripetizione, fine o durata, di un giorno solo, col
-  titolo fatto solo delle parole della sveglia, di `SETS` («metti», «punta», «imposta», «set»…), di «me», «up», «us» e delle
-  parolette, e che `Written.alarm` dice sveglia. Il suo giorno è quello in cui l'orologio la suonerà la prima volta (`ringsOn`:
-  oggi se l'ora deve ancora venire, se no domani), o non è niente: «sveglia giovedì alle 7» di lunedì, meglio niente che il
-  giorno sbagliato. «domani», «stasera» valgono solo se sono quel giorno. Mai un timer: «timer alle 15» non è una sveglia.
+  titolo fatto solo delle parole della sveglia, di `SETS` («metti», «punta», «imposta», «set»…), di «me», «up», «us», di
+  «presto», «early» e delle parolette, e che `Written.alarm` dice sveglia. Il suo giorno è quello in cui l'orologio la suonerà
+  la prima volta (`ringsOn`: oggi se l'ora deve ancora venire, se no domani), o non è niente: «sveglia giovedì alle 7» di
+  lunedì, meglio niente che il giorno sbagliato. «domani», «stasera» valgono solo se sono quel giorno. Mai un timer: «timer alle
+  15» non è una sveglia. Niente anche la seconda volta di un'ora che viene due volte, la notte in cui l'ora torna indietro
+  (`secondTime`: «svegliami tra 2 ore» alle 01:30 del 31 ottobre 2027 è la seconda 02:30): all'orologio va solo l'ora, e
+  suonerebbe alla prima, un'ora prima. Mentre si scrive l'unità, «minu», «minut», «seco», «secon» sono già i minuti e i secondi
+  (`UNITS_IT`, `UNITS_EN`, `SECOND_WORDS`): la scheda arriva a «min» o a «sec» e resta, senza andare e tornare a ogni lettera
+  con le righe sotto che saltano della sua altezza.
 - **La scheda** (`Group.Clock`, `Found.Clock`, `ClockCard.kt`): in `Search.now`, nello stesso fotogramma della lettera, prima
   di tutto dopo i conti; così Vai (`firstOf`) la vede prima delle app, e non la apre mai (`byGo` falso): abbassa la tastiera.
   Titolo «Nuovo timer» o «Nuova sveglia»; sorella di quella dell'impegno: l'icona vera dell'orologio (`AppMark`, 40 dp), quanto o
-  quando in `Type.Section` a pezzi che vanno a capo interi («1 ora» «e 30 minuti», «Domani,» «alle 07:00»), sotto chi lo fa in
-  `Small` tenue («Lo avvia Orologio», «La mette Orologio»). Chi si fa leggere lo schermo la sente in una frase, un tasto («Nuovo
-  timer: 10 minuti. Lo avvia Orologio»). Sotto non c'è niente che scriva le parole (`writes`), né «Cerca … in» (`canSend`), né le
-  app da scaricare; non va tra le ultime ricerche (`reached` null). Quella della sveglia se ne va quando la sveglia suona. Il
-  tocco conta come su quella dell'impegno (`cameFor`, `ran`).
+  quando in `Type.Section` a pezzi che vanno a capo interi («1 ora» «e 30 minuti», «Domani,» «alle 07:00»), sotto con chi farlo
+  in `Small` tenue, col verbo di quello che resta da fare («Avvialo con Orologio», «Mettila con Orologio»: «Lo avvia Orologio»
+  si leggeva come fatto, e chi posava il telefono restava senza timer). «Oggi» e «Domani» cambiano a mezzanotte, anche con la
+  scheda sullo schermo (`rememberToday`). Chi si fa leggere lo schermo la sente in una frase, un tasto («Nuovo timer: 10 minuti.
+  Avvialo con Orologio»), il cui doppio tocco dice «Avvia in Orologio», «Metti in Orologio» (dove si apre e basta, «Apri in
+  Orologio»). Sotto la scheda non c'è niente che scriva le parole (`writes`), né «Cerca … in» (`canSend`), né le app da
+  scaricare: lo decide la scheda (`clockCard`, puro, in `ErrandTest`), non la frase. Senza scheda («Timer e sveglie» spento,
+  nessun orologio, una sveglia che ha già suonato) le parole sono quelle di sempre, con tutto quello che hanno sotto. Tra le
+  ultime ricerche non va mai, scheda o no (`reached`, con la frase). Quella della sveglia se ne va quando la sveglia suona, e le
+  righe che salgono al suo posto non prendono un tocco per mezzo secondo (`Arrivals`, `cameFor`, come quando arrivano). Il tocco
+  conta come su quella dell'impegno (`cameFor`, `ran`).
 - **Quale orologio** (`Clocks.kt`, chiesto in `Search.warm`, lontano dal main thread, come `EventInsert`; la scelta è pura,
   `chooseClock`): chi risponde a `ACTION_SET_TIMER` (`ACTION_SET_ALARM`), esportato, nell'elenco delle app. Nessuna riga in
   `<queries>`. **Può** chi non vuole permessi (`ActivityInfo.permission` nullo) o ne vuole uno che myGlass ha.
@@ -152,7 +163,7 @@
   (`com.android.alarm.permission.SET_ALARM`, nel manifest e in `apk_guard.txt`; il sì dell'utente è del 28 dicembre 2026): è un
   permesso normale, Android lo dà senza chiedere niente, e con lui myGlass non può fare altro che chiedere a un orologio. Così
   quello di Android avvia il timer e si apre lì (`head-asks`), e mette la sveglia (nella prova della voce, `design-1.0-voice.md`,
-  dove senza il permesso rispondeva «Permission Denial»): la scheda dice «Lo avvia Orologio», «La mette Orologio». Un orologio che vuole
+  dove senza il permesso rispondeva «Permission Denial»): la scheda dice «Avvialo con Orologio», «Mettila con Orologio». Un orologio che vuole
   un permesso che myGlass non ha: la scheda lo dice in inchiostro, «Si apre X: lì lo avvii tu» («lì la metti tu»), e il tocco lo
   apre come l'elenco delle app, senza passargli niente. «Annulla» non c'è: Android non ha una richiesta per togliere
   il timer o la sveglia di un'altra app, e myGlass non sa cosa l'orologio ha fatto.
@@ -160,7 +171,10 @@
   `search.json`), dice chi avvia un timer, o che si apre e lo si avvia lì. Lo dice anche `search_private`.
 - Con «apri X» la X si cerca anche tra le app, senza indovinare (un'app a caso aprirebbe quello che nessuno ha chiesto), e tra le
   pagine di Android, prima di quello che trovano tutte le parole.
-- Non capisce, e si sa: «set an alarm for 7» senza am o pm (`Written` non legge «for 7» come un'ora; «at 7» sì); la X tiene
+- Non capisce, e si sa: «set an alarm for 7» senza am o pm (`Written` non legge «for 7» come un'ora; «at 7» sì); «timer di
+  un'ora e un quarto», «mezzo minuto», «2h 30m», «10m» (per dopo, non in questo ramo); una sveglia «alle 1», «alle 2», «alle 3»
+  scritta di notte è del pomeriggio dopo, come un impegno (23:00, «svegliami alle 3»: domani alle 15:00; da decidere con
+  l'utente); la X tiene
   quello che viene dopo («dov'è Anna adesso» cerca «Anna adesso»); «accendi la luce alle 8» è una frase di casa con X «luce alle
   8», che tra le cose non trova niente, e la scheda «Nuovo impegno» resta.
 - Sull'APK la provano `head` (l'amica come orologio che non chiede permessi, e che dice tutto quello che le arriva; come uno che
@@ -217,9 +231,12 @@
 - Un'ora che si legge in due modi: da 1 a 6 del pomeriggio, da 7 a 11 della mattina, 12 a mezzogiorno. La decidono uno zero
   davanti («06:45»), un'ora dopo le 12, «pm», «di sera», «del mattino». Da 5 a 11 la dice anche il titolo: «cena», «aperitivo»,
   «cinema», «festa», «pizza», «serata», «dinner», «movie», «party», «date night» la sera, «colazione», «breakfast» la mattina; da 4
-  a 7, «volo», «aereo», «treno», «partenza», tutte le parole della sveglia («sveglia», «sveglie», «svegliami», «svegliarmi»,
-  «svegliaci», «alarm», «alarms», «wake»), «flight», «train» la mattina («volo domani alle 6», «aereo per
-  Napoli alle 6:50»); «aeroporto» no, perché all'aeroporto si va anche a prendere qualcuno («taxi aeroporto alle 5» è alle 17).
+  a 7, «volo», «aereo», «treno», «partenza», le parole che svegliano qualcuno («sveglia», «svegliami», «svegliarmi»,
+  «svegliaci», «alarm»), «flight», «train» la mattina («volo domani alle 6», «aereo per Napoli alle 6:50»); «wake» solo se
+  sveglia qualcuno («wake me up at 6:30», «wake us at 5», `WOKEN`), «sveglie» e «alarms» solo se il titolo è tutto della sveglia
+  («metti le sveglie alle 6», «alarms at 5», `ALARMS_EARLY`). «funeral wake at 6» è alle 18, «wake for grandpa at 5», «check
+  alarms at 5», «comprare sveglie alle 5» alle 17. «aeroporto» no, perché all'aeroporto si va anche a prendere qualcuno («taxi
+  aeroporto alle 5» è alle 17).
 - «oggi alle 9» alle 19 è alle 21: con «oggi», da 7 a 11 è anche di sera, e vale la prima che deve venire. Passate tutte e due, la
   mattina di oggi, come è scritto. Così una parte del giorno di oggi già passata («stamattina» alle 10:30).
 - La notte: «alle 3 di notte» è alle 3 del giorno detto. Con la sera o la notte di un giorno («stasera», «sabato sera»,

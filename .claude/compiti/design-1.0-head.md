@@ -48,10 +48,12 @@ Non valgono: «timer» (le azioni dell'Orologio, come oggi) · «timer alle 15»
 (l'etichetta è per dopo) · «comprare un timer da cucina» · «timer di 25 ore».
 
 **4. Sveglia**: quello che `writtenIn` legge con un'ora (`Clue.Hour`, anche «tra 20 minuti»), senza ripetizione né fine, col titolo
-fatto solo di parole della sveglia (`SETS`, `ALARMS`, «wake», «me», «up», e le parolette di `LITTLE`), e il cui momento è il primo a
+fatto solo di parole della sveglia (`SETS`, `ALARMS`, «wake», «me», «up», «presto», «early», e le parolette di `LITTLE`), e il cui momento è il primo a
 venire con quell'ora e quei minuti: quando suonerà quella che l'orologio mette. «domani», «stasera», un giorno valgono solo se sono
-quello. L'ora come per un impegno, e tutte le parole della sveglia partono presto come «sveglia» (`EARLY_WORDS` + svegliami,
-svegliarmi, svegliaci, sveglie, alarms, wake): da 4 a 11 è mattina, da 1 a 3 pomeriggio, «pm», «di sera» e 13-23 come scritto.
+quello. L'ora come per un impegno, e le parole che svegliano qualcuno partono presto come «sveglia» (`EARLY_WORDS` + svegliami,
+svegliarmi, svegliaci; «wake» solo con me, us, up; «sveglie», «alarms» solo in un titolo tutto della sveglia: «funeral wake at 6»
+e «check alarms at 5» restano del pomeriggio): da 4 a 11 è mattina, da 1 a 3 pomeriggio, «pm», «di sera» e 13-23 come scritto.
+La seconda volta di un'ora che viene due volte, la notte in cui l'ora torna indietro, non vale: l'orologio suonerebbe alla prima.
 Valgono (lunedì 28 alle 22): «sveglia alle 7» · «svegliami alle 7» · «metti la sveglia alle sette e mezza» · «Metti la sveglia alle
 sette.» · «sveglia domani alle 6:45» · «punta la sveglia alle 5» · «sveglia alle 23» (oggi) · «svegliami tra 20 minuti» (22:20) · «set
 an alarm for 7am» · «wake me up at 6:30».
@@ -78,11 +80,14 @@ Luce cucina», stanza e stato).
   (`PRESSED`), angoli `ROUND - EDGE`; mai accesa, mai accento.
 - Quanto, in cifre: «10 minuti», «30 minuti» (anche per «mezz'ora»), «1 ora e 30 minuti», «1 minuto e 30 secondi» / «10 minutes»,
   «1 hour and 30 minutes». Quando: «Domani, alle 07:00», «Oggi, alle 23:00» / «Tomorrow, at 7:00 AM», con le ore del telefono
-  (`Words`). Sotto: «Lo avvia Orologio» / «Clock starts it», «La mette Orologio» / «Clock sets it», col nome dell'app.
+  (`Words`). Sotto, col verbo di quello che resta da fare: «Avvialo con Orologio» / «Start it with Clock», «Mettila con
+  Orologio» / «Set it with Clock», col nome dell'app («Lo avvia Orologio» si leggeva come fatto: correzione del 28 dicembre).
 - Al 200% va a capo a pezzi interi («1 ora» | «e 30 minuti», «Domani,» | «alle 07:00»); niente si taglia.
-- TalkBack, un nodo e un tasto: «Nuovo timer: 10 minuti. Lo avvia Orologio», «Nuova sveglia: domani, alle 07:00. La mette Orologio»;
-  il doppio tocco «Apri in Orologio» (`find_open_in`).
-- Sotto, il web col suo titolo; niente «Scrivi … in», «Nuovo impegno», «Cerca … in», come sotto un conto (`writes`, `canSend`). Vai
+- TalkBack, un nodo e un tasto: «Nuovo timer: 10 minuti. Avvialo con Orologio», «Nuova sveglia: domani, alle 07:00. Mettila con
+  Orologio»; il doppio tocco «Avvia in Orologio» / «Start in Clock», «Metti in Orologio» / «Set in Clock» (`find_clock_start_in`,
+  `find_clock_set_in`); dove si apre e basta, «Apri in Orologio» (`find_open_in`).
+- Sotto, il web col suo titolo; niente «Scrivi … in», «Nuovo impegno», «Cerca … in», come sotto un conto (`writes`, `canSend`):
+  dove c'è la scheda (`clockCard`); senza, la ricerca di sempre. Vai
   non la apre mai (`byGo` falso): abbassa la tastiera. Il tocco conta come sulla scheda dell'impegno (`cameFor`, `ran`). Quando il
   momento della sveglia passa, la scheda se ne va.
 - **Quale orologio**: chi risponde a `ACTION_SET_TIMER` (`ACTION_SET_ALARM`), esportato, nell'elenco delle app. **Può** se la sua
@@ -94,7 +99,8 @@ Luce cucina», stanza e stato).
   ripeta», «Si apre [app]: lì lo avvii tu» / «Opens [app]: start it there» («lì la metti tu» / «set it there»), e il tocco apre
   l'orologio come l'elenco delle app, senza passargli niente. Nessun orologio nell'elenco: né scheda né riga nella pagina.
 - Pagina Ricerca, dopo «Nuovi impegni»: «Timer e sveglie» / «Timers and alarms», acceso dall'inizio (`FROM_THE_START`; `Clock` in
-  `search.json`), con «Come “timer di 10 minuti”: lo avvia Orologio, solo se tocchi la riga» / «Like “10 minute timer”: Clock starts
+  `search.json`), con «Come “timer di 10 minuti”: lo avvia Orologio, solo se tocchi la riga» («lo» e «avvia» uniti, che «lo» non resti
+  solo in fondo a una riga) / «Like “10 minute timer”: Clock starts
   it, only if you tap the row», o «… si apre [app], e lo avvii lì» / «… opens [app], and you start it there» (l'orologio del timer).
   `search_private` dice «messaggi, note, impegni, timer e sveglie nuovi» / «messages, notes, new events, timers and alarms», e dopo il
   calendario «“Nuovo timer” e “Nuova sveglia” all’orologio, solo quanto e a che ora» / «“New timer” and “New alarm” to the clock,

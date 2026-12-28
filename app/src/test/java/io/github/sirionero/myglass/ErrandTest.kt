@@ -247,10 +247,10 @@ class ErrandTest {
         val now = LocalDateTime.parse(ERRAND_AT).atZone(ERRAND_ZONE).toInstant().toEpochMilli()
         val all = Group.entries.toSet()
         val timer = errandAt("timer di 10 minuti")
-        val alarm = errandAt("sveglia alle 7")
+        val alarm = errandAt("sveglia alle 7") as Errand.Alarm
         fun card(errand: Errand?, on: Set<Group> = all, of: ClockApps = clocks, at: Long = now) = clockCard(errand, on, of, at, ERRAND_ZONE)
         assertEquals(Found.Clock(Errand.Timer(600), clock), card(timer))
-        assertEquals(Found.Clock(alarm!!, clock), card(alarm))
+        assertEquals(Found.Clock(alarm, clock), card(alarm))
         // «Timer e sveglie» off, or no clock that sets it: no card.
         assertNull(card(timer, on = all - Group.Clock))
         assertNull(card(alarm, on = all - Group.Clock))
@@ -264,7 +264,7 @@ class ErrandTest {
         assertNull(card(null))
         // Without the card the words are those of always: they may go to a music app, as the search under them has «Cerca … in» and
         // the apps to download. Only under the card are they as sure as a sum.
-        for (typed in listOf("timer di 10 minuti", "sveglia alle 7", "set a timer for 5 minutes")) {
+        for (typed in listOf("timer di 10 minuti", "sveglia alle 7", "wake me at 6")) {
             assertTrue(typed, sendable(typed, sum = card(errandAt(typed), on = all - Group.Clock) != null))
             assertTrue(typed, sendable(typed, sum = card(errandAt(typed), of = ClockApps()) != null))
             assertFalse(typed, sendable(typed, sum = card(errandAt(typed)) != null))

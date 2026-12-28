@@ -10510,7 +10510,7 @@ def events_past_themes():
 # calendar of the emulators, and in apps-calendars the real ones. Nothing that is typed has an accent, which `input text` can't
 # type: Written reads «martedi» as «martedì».
 PLAN, PLAN_ROW, PLAN_GROUP = "Nuovo impegno", "Nuovi impegni", "Plan"
-PLAN_DETAIL = "Come “dentista martedì alle 15”: si apre in Friend, già riempito, solo se tocchi la riga"
+PLAN_DETAIL = "Come “dentista martedì alle 15”: si apre in\u00a0Friend, già riempito, solo se tocchi la riga"
 # The words of what is typed, none of which is to be anywhere but in the calendar: in the log all of them, in the files the names,
 # which no code of myGlass has by chance.
 PLAN_KEPT = {"Brambilla", "Ottorino"}
@@ -10816,7 +10816,7 @@ def plan_themes():
 # accent. Nothing typed has an accent, nor an apostrophe: `input text` can't type the first, and the second is in the unit tests.
 TIMER, ALARM, CLOCK_ROW, CLOCK_GROUP = "Nuovo timer", "Nuova sveglia", "Timer e sveglie", "Clock"
 FRIEND_CLOCK, FRIEND_ASKS = f"{FRIENDLY}/.Clock", f"{FRIENDLY}/.ClockAsks"
-CLOCK_DETAIL = "Come “timer di 10 minuti”: lo avvia Friend, solo se tocchi la riga"
+CLOCK_DETAIL = "Come “timer di 10 minuti”: lo\u00a0avvia Friend, solo se tocchi la riga"
 # What a clock is given, by the names that Android has: the friend writes them all after what it was given.
 LENGTH, HOUR, MINUTES, SKIP_UI = (f"android.intent.extra.alarm.{name}" for name in ("LENGTH", "HOUR", "MINUTES", "SKIP_UI"))
 # The words that are typed, none of which is to be in what myGlass writes in the log; and of a timer and an alarm, in its files.
@@ -10900,7 +10900,7 @@ def head_timer():
         raise Wrong(f"after Go, what was typed or its card is not there any more. On the screen: {words()}")
     picture("head-timer-found")
     said, box = clock_said()
-    wanted = f"{TIMER}: 10 minuti. Lo avvia Friend"
+    wanted = f"{TIMER}: 10 minuti. Avvialo con Friend"
     if said != wanted:
         raise Wrong(f"to who has the screen read the card says {said!r}, and not {wanted!r}")
     title, web = find(TIMER), starting("Cerca “")
@@ -10928,7 +10928,7 @@ def head_alarm():
         if not on_screen(lambda: clock_said(ALARM), 20):
             raise Wrong(f"{typed} has no card of a new alarm. On the screen: {words()}")
         said, _ = clock_said(ALARM)
-        wanted = f"{ALARM}: {day}, alle {hour:02d}:{minutes:02d}. La mette Friend"
+        wanted = f"{ALARM}: {day}, alle {hour:02d}:{minutes:02d}. Mettila con Friend"
         if said != wanted:
             raise Wrong(f"to who has the screen read the card of {typed} says {said!r}, and not {wanted!r}")
         if plan_said() or find(PLAN):
@@ -11000,7 +11000,7 @@ def head_asks():
         mark = "The check touches the card of the clock of the emulators"
         adb("shell", "log", "-t", "Friend", shlex.quote(mark))
         card = clock_tapped(typed, TIMER, CLOCK[1])
-        wanted = f"{TIMER}: 10 minuti. Lo avvia {CLOCK[0]}"
+        wanted = f"{TIMER}: 10 minuti. Avvialo con {CLOCK[0]}"
         if card != wanted:
             raise Wrong(f"with the clock of the emulators alone the card says {card!r}, and not {wanted!r}")
         # It starts the timer, which is to ring in ten minutes: Android keeps that for it, as an alarm of its own.
@@ -11155,12 +11155,14 @@ def head_off():
     return f"{CLOCK_ROW} says «{CLOCK_DETAIL}»; off, no card, and on again the card; with no clock, neither of them"
 
 
-# Where the pictures of the head of the voice are taken, as for a new event: Chiaro, Chiaro over a dark photo, Scuro, and over that
-# photo with letters twice as large. What each kind types, and what is to be on the screen then.
+# Where the pictures of the head of the voice are taken, as for a new event: Chiaro, Chiaro over a dark photo, Scuro, over that photo
+# with letters twice as large, and Carta, whose accent is red: there Accendi is not to read as the Conferma of the 0.9.0. What each
+# kind types, and what is to be on the screen then.
 HEAD_LOOKS = (("light", "light", None, 1.0, ("timer", "alarm", "asks", "house", "where")),
               ("light-on-a-dark-photo", "light", "night.png", 1.0, ("timer", "house")),
               ("dark", "dark", None, 1.0, ("alarm", "house")),
-              ("letters-200", "light", "night.png", 2.0, ("timer", "alarm", "house")))
+              ("letters-200", "light", "night.png", 2.0, ("timer", "alarm", "house")),
+              (PAPER, PAPER, None, 1.0, ("house", "timer")))
 HEAD_KINDS = {
     "timer": ("timer 1 ora e 30", lambda: clock_said(TIMER)),
     "alarm": ("sveglia alle 6:45", lambda: clock_said(ALARM)),
@@ -21690,7 +21692,7 @@ STEPS = [
     group("head-seen", OPENED, A_HOUSE, CLOCK_FRIEND),
     ("head-themes", "pictures of the card of a timer with the keyboard and without, of an alarm, of one that only opens, of the lamp with Accendi in the accent and of who lives in the house: light, and light over a dark photo", lambda: head_themes(HEAD_LOOKS[:2])),
     group("head-seen-more", OPENED, A_HOUSE, CLOCK_FRIEND),
-    ("head-themes-more", "the same pictures: dark, and with letters twice as large", lambda: head_themes(HEAD_LOOKS[2:])),
+    ("head-themes-more", "the same pictures: dark, with letters twice as large, and on Carta", lambda: head_themes(HEAD_LOOKS[2:])),
     # Everything together: the same words reach the music apps, the notes, a new event and the web, and the calendar has what they
     # find. The pictures are in more groups: in one they would take longer than a group is meant to.
     group("together", OPENED, PAST_EVENTS, TOGETHER_READY),
