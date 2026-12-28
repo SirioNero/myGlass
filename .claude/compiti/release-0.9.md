@@ -96,6 +96,21 @@ cambiano così, e le altre sette lingue si rifanno con la frase nuova:
 - Il README di Plancia nelle due lingue non promette «da nessun’altra parte»: Plancia non ne tiene una copia, la cronologia di Home Assistant sì.
 - Nel patto (`docs/SOURCES.md` su `docs/notes-pact`) la colonna «What myGlass says» è quella delle due tabelle di `design-0.9.md`.
 
+## Da vedere quando le due cose sono insieme (detto da chi ha riletto e guardato la nota, 28 dicembre)
+
+Piccole, vere nel codice di `feature/notes` a e1d914fb, non passate a chi l'ha ritoccata: chi mette insieme le guarda e fa quelle che contano.
+
+- `search/House.kt`, `call`: se le note risultano spente solo nell'`hello` fatto al momento del tocco, il testo parte lo stesso verso Plancia, che dice di no. La nota
+  dice che non si manda niente: si controlla `!= Notes.On`, non solo `Notes.None`.
+- `JotBox` si fa rileggere da TalkBack a ogni lettera (`liveRegion` sempre): le righe di casa lo chiedono solo dopo un tocco.
+- L'app di note scelta tolta mentre la ricerca è aperta: la riga resta, e il tocco non fa niente senza dirlo.
+- La pagina Ricerca: con la casa spenta o Plancia non pronta la frase dice di accendere l'interruttore delle note; e «sceglilo qui» compare dove non c'è niente da scegliere.
+- `inNotes` rilegge `fdroid.tsv` (251 KB) a ogni apertura della ricerca: lontano dal main thread, ma si può tenere.
+- `ricerca-casa.md` dice che su disco non va nessun nome: l'id e il nome dell'elenco scelto stanno in `no_backup/granted.json`, e nelle copie no. Va scritto.
+- Mentre si scrive, alla seconda parola la riga arriva e «Mostra risultati dal web» scende di 78 dp: che non sembri un salto, e che non capiti sotto un dito.
+- Prima dell'unione i gruppi `search` e `house-board` con la riga nuova non sono corsi.
+- App di note vere provate: Notally apre una nota nuova con le parole; Fossify Notes chiede prima dove; Omni Notes fa vedere prima il suo benvenuto. Notesnook e Joplin no.
+
 ## Da vedere anche per la 0.9
 
 Quello che la 0.8.0 lascia: in fondo a `release-0.8.md` e in `difetti.md`.
