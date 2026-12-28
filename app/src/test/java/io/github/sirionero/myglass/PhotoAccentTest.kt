@@ -83,6 +83,10 @@ class PhotoAccentTest {
             // Its hue, lighter or darker as the glass of that Home asks.
             assertTrue("$said: ${hue(accent)} is not the hue of the photo", abs(hue(accent) - hue(orange)) < 8f)
             assertTrue("$said: it stands out by ${contrast(accent, pane(home, light))}", contrast(accent, pane(home, light)) >= 4.49)
+            // And a ring in it is seen wherever it is on the photo, where that is brightest and where it is darkest.
+            for (behind in listOf(picture.start, picture.endInclusive)) {
+                assertTrue("$said: where the photo is $behind it stands out by ${contrast(accent, pane(home, behind))}", contrast(accent, pane(home, behind)) >= 2.99)
+            }
             // The theme stays as it is, for the pages, the menus and the questions over the Home.
             assertEquals(said, Color(hexToArgb(theme.accent)!!), drawn.accent)
             assertSame(said, drawn, home.own)
