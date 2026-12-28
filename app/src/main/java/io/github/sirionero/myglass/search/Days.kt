@@ -64,7 +64,8 @@ fun When.day(today: LocalDate): LocalDate? = when (this) {
 }
 
 /**
- * The events as they were read for the search, from a year ago to a year ahead, with what each is found by: its title and its place.
+ * The events as they were read for the search, from a year ago to a year ahead, and what is over from further back, up to five years
+ * ([io.github.sirionero.myglass.events.BACK]), with what each is found by: its title and its place.
  * Of a calendar that could not be read nothing is known, which is not that nothing is planned: a day typed then says nothing. Where
  * there is no calendar to read, neither is planned in one: that is what is said ([reading]).
  */

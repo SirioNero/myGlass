@@ -41,6 +41,28 @@ private const val DATES = 9
 private const val STATUS = 10
 private const val ANSWER = 11
 
+/** What is read of each event from further back, from the table of the events: as few columns as tell its time (Before.kt). */
+private val ROWS = arrayOf(
+    CalendarContract.Events._ID, CalendarContract.Events.DTSTART, CalendarContract.Events.DTEND, CalendarContract.Events.DURATION,
+    CalendarContract.Events.LAST_DATE, CalendarContract.Events.ALL_DAY, CalendarContract.Events.TITLE, CalendarContract.Events.EVENT_LOCATION,
+    CalendarContract.Events.DISPLAY_COLOR, CalendarContract.Events.ORIGINAL_ID, CalendarContract.Events.RRULE, CalendarContract.Events.RDATE,
+    CalendarContract.Events.STATUS, CalendarContract.Events.SELF_ATTENDEE_STATUS,
+)
+private const val ROW_ID = 0
+private const val ROW_START = 1
+private const val ROW_END = 2
+private const val ROW_LENGTH = 3
+private const val ROW_LAST = 4
+private const val ROW_ALL_DAY = 5
+private const val ROW_TITLE = 6
+private const val ROW_PLACE = 7
+private const val ROW_COLOUR = 8
+private const val ROW_ORIGINAL = 9
+private const val ROW_RULE = 10
+private const val ROW_DATES = 11
+private const val ROW_STATUS = 12
+private const val ROW_ANSWER = 13
+
 /**
  * The calendar of the phone, which myGlass only reads: Android asks the person for READ_CALENDAR, and WRITE_CALENDAR is not in
  * the manifest. This is the one part of myGlass that speaks with Android of events; what is read of them is decided in Events.kt.
@@ -91,6 +113,50 @@ class PhoneCalendar(private val context: Context) {
             }
         } catch (e: Exception) {
             Log.w("myGlass", "The calendar can't be read: ${e.javaClass.simpleName}")
+            null
+        }
+    }
+
+    /**
+     * What is over in the calendars that the person sees, from [from] to [to] on the clock of the phone ([zone]), where the times read
+     * by [read] do not go: from the table of the events, one row for each, and not a time for each time of one that repeats, which
+     * from years back would be thousands. Of one that does not repeat, its time; of one that repeats and is over, its last time
+     * ([time]); not what was cancelled or said no to. Null when it can't be read; in the log how many and in how long, and of an
+     * error only its kind, as for the times.
+     */
+    fun before(from: Long, to: Long, zone: ZoneId = ZoneId.systemDefault()): List<Event>? {
+        if (!allowed) return null
+        val began = SystemClock.elapsedRealtime()
+        return try {
+            // Of all day its last moment is a midnight in UTC: a day more on each side, and what is too much is cut in over().
+            val asked = "${CalendarContract.Events.VISIBLE} = ? AND ${CalendarContract.Events.DELETED} = ? AND ${CalendarContract.Events.LAST_DATE} >= ? AND ${CalendarContract.Events.LAST_DATE} < ?"
+            context.contentResolver.query(
+                CalendarContract.Events.CONTENT_URI, ROWS, asked, arrayOf("1", "0", "${from - DAY}", "${to + DAY}"), null,
+            )?.use { rows ->
+                val all = ArrayList<Entry>()
+                while (rows.moveToNext()) {
+                    if (!counts(rows.intOrNull(ROW_STATUS), rows.intOrNull(ROW_ANSWER))) continue
+                    all += Entry(
+                        id = rows.getLong(ROW_ID),
+                        start = rows.getLong(ROW_START),
+                        end = rows.longOrNull(ROW_END),
+                        length = rows.getString(ROW_LENGTH),
+                        last = rows.longOrNull(ROW_LAST),
+                        allDay = rows.getInt(ROW_ALL_DAY) != 0,
+                        title = told(rows.getString(ROW_TITLE)),
+                        place = told(rows.getString(ROW_PLACE)),
+                        colour = rows.intOrNull(ROW_COLOUR),
+                        original = rows.longOrNull(ROW_ORIGINAL),
+                        rule = rows.getString(ROW_RULE),
+                        dates = rows.getString(ROW_DATES),
+                    )
+                }
+                // How many and how long, which says nothing of what they are; and not «times», which the line of the times says.
+                Log.i("myGlass", "The calendar further back: ${all.size} events read in ${SystemClock.elapsedRealtime() - began} ms")
+                all.over(from, to, zone).byTime(zone)
+            }
+        } catch (e: Exception) {
+            Log.w("myGlass", "The calendar further back can't be read: ${e.javaClass.simpleName}")
             null
         }
     }

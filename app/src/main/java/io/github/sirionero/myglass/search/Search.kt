@@ -63,7 +63,7 @@ class Search private constructor(private val context: Context) {
     val calendar = PhoneCalendar(context)
 
     /** Whoever has them on the screen when the calendar changes has to look again. */
-    internal val events = Planner(scope, calendar::read, { calendar.changes }, calendars = calendar::calendars) { state.update { if (it == 0) 0 else it + 1 } }
+    internal val events = Planner(scope, calendar::read, { calendar.changes }, calendars = calendar::calendars, before = calendar::before) { state.update { if (it == 0) 0 else it + 1 } }
     val texts = TextMessages(context, scope, people)
     val notices = Notices.of(context)
     val stores = Stores(context)
