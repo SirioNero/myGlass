@@ -104,6 +104,7 @@ class SearchPlayersTest {
             Heard.Refused -> "Refused"
             Heard.Late -> "Late"
             is Heard.Songs -> one.songs.map { it.id }.toString()
+            is Heard.Trouble -> one.trouble.name
         }
         "${reply.words} ${reply.app} $heard"
     }

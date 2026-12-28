@@ -1,0 +1,272 @@
+package io.github.sirionero.myglass
+
+import io.github.sirionero.myglass.search.CAR_FRESH
+import io.github.sirionero.myglass.search.CAR_HOSTS
+import io.github.sirionero.myglass.search.CAR_PACT
+import io.github.sirionero.myglass.search.CAR_ROW
+import io.github.sirionero.myglass.search.CAR_SONGS
+import io.github.sirionero.myglass.search.CarAnswer
+import io.github.sirionero.myglass.search.CarHello
+import io.github.sirionero.myglass.search.CarKept
+import io.github.sirionero.myglass.search.CarSaid
+import io.github.sirionero.myglass.search.CarSays
+import io.github.sirionero.myglass.search.CarService
+import io.github.sirionero.myglass.search.CarState
+import io.github.sirionero.myglass.search.CarTrouble
+import io.github.sirionero.myglass.search.Group
+import io.github.sirionero.myglass.search.Heard
+import io.github.sirionero.myglass.search.KeptService
+import io.github.sirionero.myglass.search.Manner
+import io.github.sirionero.myglass.search.Medium
+import io.github.sirionero.myglass.search.OwnResults
+import io.github.sirionero.myglass.search.PlayerApp
+import io.github.sirionero.myglass.search.Signed
+import io.github.sirionero.myglass.search.Track
+import io.github.sirionero.myglass.search.allShown
+import io.github.sirionero.myglass.search.carAnswer
+import io.github.sirionero.myglass.search.carAnswers
+import io.github.sirionero.myglass.search.carArt
+import io.github.sirionero.myglass.search.carHeard
+import io.github.sirionero.myglass.search.carHosts
+import io.github.sirionero.myglass.search.carLink
+import io.github.sirionero.myglass.search.carRows
+import io.github.sirionero.myglass.search.carService
+import io.github.sirionero.myglass.search.carTrack
+import io.github.sirionero.myglass.search.carTrouble
+import io.github.sirionero.myglass.search.doorPage
+import io.github.sirionero.myglass.search.hellosAgain
+import io.github.sirionero.myglass.search.helloDue
+import io.github.sirionero.myglass.search.insideRows
+import io.github.sirionero.myglass.search.keptOf
+import io.github.sirionero.myglass.search.manner
+import io.github.sirionero.myglass.search.says
+import io.github.sirionero.myglass.search.services
+import io.github.sirionero.myglass.search.underRow
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** The songs and films that myCar finds in its services, through its door: the rules of the search for them (search/CarSongs.kt). */
+class CarSongsTest {
+    private val door = "io.github.sirionero.mycar.myglass"
+    private val car = Signed("io.github.sirionero.mycar", "c0".repeat(32))
+    private val spotify = CarService("spotify", "Spotify", false, null, answers = true, app = "com.spotify.music")
+    private val deezer = CarService("deezer", "Deezer", false, null, answers = false, app = "deezer.android.app")
+    private val sound = CarService("soundcloud", "SoundCloud", false, null, answers = true)
+    private val tube = CarService("cinema:youtube.com", "YouTube", true, null, answers = true, app = "com.google.android.youtube")
+
+    private fun app(pack: String, label: String, plays: String? = null, results: OwnResults? = null, medium: Medium = Medium.Music) =
+        PlayerApp(Signed(pack, "a1".repeat(32)), "$pack.Service", label, null, results, plays, medium)
+
+    @Test
+    fun `an address opens only with https, at a host of its service, and as nothing else`() {
+        for ((service, address) in listOf(
+            "spotify" to "https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC",
+            "spotify" to "https://open.spotify.com/search/maestrale/tracks",
+            "youtube-music" to "https://music.youtube.com/watch?v=abc",
+            "amazon-music" to "https://music.amazon.it/search/x",
+            "amazon-music" to "https://music.amazon.co.uk/search/x",
+            "tidal" to "https://tidal.com/browse/track/1",
+            "tidal" to "https://listen.tidal.com/search?q=a",
+            "qobuz" to "https://open.qobuz.com/track/1",
+            "cinema:youtube.com" to "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+            "cinema:raiplay.it" to "https://raiplay.it/ricerca.html?q=a",
+            "spotify" to "https://OPEN.spotify.com/track/1",
+        )) {
+            assertEquals("$service $address", address, carLink(address, service))
+        }
+        for ((service, address) in listOf(
+            "spotify" to "http://open.spotify.com/track/1",
+            "spotify" to "https://open.spotify.com.example.org/track/1",
+            "spotify" to "https://open.spotify.com@example.org/track/1",
+            "spotify" to "https://open.spotify.com:8443/track/1",
+            "spotify" to "https://example.org/open.spotify.com",
+            "spotify" to "https://music.youtube.com/watch?v=a",
+            "spotify" to "https://open.spotify.com/track/1 2",
+            "spotify" to "https://open.spotify.com\\@example.org",
+            "spotify" to "spotify:track:1",
+            "spotify" to "javascript:alert(1)",
+            "spotify" to "content://io.github.sirionero.mycar.myglass/art/1",
+            "spotify" to "https://open.spotify.com/" + "a".repeat(1000),
+            "amazon-music" to "https://music.amazon.example.org/x",
+            "amazon-music" to "https://music.amazon.co.uk.example/x",
+            "cinema:youtube.com" to "https://m.youtube.com/watch?v=a",
+            "deezer" to "https://deezer.com/search/a",
+            "nobody" to "https://open.spotify.com/track/1",
+            "cinema:" to "https://www./",
+        )) {
+            assertNull("$service $address", carLink(address, service))
+        }
+        assertNull(carLink(null, "spotify"))
+        // The hosts are those of the pact, as data: one service more is one line.
+        assertEquals(listOf("open.spotify.com"), CAR_HOSTS["spotify"])
+        assertEquals(listOf("raiplay.it", "www.raiplay.it"), carHosts("cinema:raiplay.it"))
+        assertEquals(emptyList<String>(), carHosts("cinema:raiplay"))
+    }
+
+    @Test
+    fun `what hello says of a service is whether it answers and its app, by a name that a package can have`() {
+        val one = carService("spotify", "Spotify", "music", null, door, answers = 1, app = "com.spotify.music")
+        assertEquals(CarService("spotify", "Spotify", false, null, true, "com.spotify.music"), one)
+        assertFalse(carService("deezer", "Deezer", "music", null, door, answers = 0)!!.answers)
+        assertFalse(carService("deezer", "Deezer", "music", null, door, answers = 2)!!.answers)
+        for (bad in listOf("com spotify", "../x", "com.spotify.music;rm", "single", ".spotify", "x".repeat(201) + ".a")) {
+            assertNull(bad, carService("spotify", "Spotify", "music", null, door, answers = 1, app = bad)!!.app)
+        }
+    }
+
+    @Test
+    fun `an answer of the door is only text and addresses of its service, cleaned, once each and ten at the most`() {
+        val good = CarSaid("Maestrale lento", "Banda Zefiro, Coro", "content://$door/art/k1", "https://open.spotify.com/track/1")
+        assertEquals(
+            Track("https://open.spotify.com/track/1", "Maestrale lento", "Banda Zefiro, Coro", "content://$door/art/k1", "https://open.spotify.com/track/1"),
+            carTrack(good, "spotify", door),
+        )
+        // Two hundred letters are a line, of no more than a line of what another app says; and on one line.
+        val long = carTrack(good.copy(title = "a".repeat(200), by = "b\nc\u0000d"), "spotify", door)!!
+        assertEquals(160, long.title.length)
+        assertEquals("b c d", long.about)
+        // A cover only at that door, as art; an address of another host is no song.
+        assertNull(carTrack(good.copy(art = "content://other.door/art/k1"), "spotify", door)!!.cover)
+        assertNull(carTrack(good.copy(art = "content://$door/icon/spotify"), "spotify", door)!!.cover)
+        assertNull(carTrack(good.copy(art = "content://$door/art/../x y"), "spotify", door)!!.cover)
+        assertNull(carTrack(good.copy(art = "https://i.scdn.co/image/1"), "spotify", door)!!.cover)
+        assertNull(carTrack(good.copy(open = "https://example.org/track/1"), "spotify", door))
+        assertNull(carTrack(good.copy(title = " \n "), "spotify", door))
+        assertTrue(carArt("content://$door/art/a_b-c.d~e%3A", door))
+        val many = (1..25).map { good.copy(open = "https://open.spotify.com/track/${it / 2}") }
+        val answer = carAnswer(null, many + good.copy(open = "https://example.org/x"), "https://open.spotify.com/search/maestrale", "spotify", door)
+        assertEquals(CAR_SONGS, answer.songs.size)
+        assertEquals(answer.songs.map { it.id }.distinct(), answer.songs.map { it.id })
+        assertEquals("https://open.spotify.com/search/maestrale", answer.page)
+        assertNull(answer.trouble)
+        // With an error, no songs, and the page where it is one of the service; without results and without error, no answer.
+        assertEquals(CarAnswer(CarTrouble.SignIn, emptyList(), "https://open.spotify.com/search/a"), carAnswer("sign_in", listOf(good), "https://open.spotify.com/search/a", "spotify", door))
+        assertEquals(CarAnswer(CarTrouble.Driving, emptyList(), null), carAnswer("driving", null, "https://example.org/search/a", "spotify", door))
+        assertEquals(CarAnswer(CarTrouble.NoAnswer, emptyList(), null), carAnswer(null, null, null, "spotify", door))
+        assertEquals(CarAnswer(null, emptyList(), null), carAnswer(null, emptyList(), null, "spotify", door))
+    }
+
+    @Test
+    fun `each error of the door says what is true, and some ask hello again`() {
+        val words = mapOf(
+            "sign_in" to CarTrouble.SignIn, "offline" to CarTrouble.Offline, "no_answer" to CarTrouble.NoAnswer, "driving" to CarTrouble.Driving,
+            "off" to CarTrouble.Off, "unknown" to CarTrouble.Unknown, "stopped" to CarTrouble.Stopped, "busy" to CarTrouble.NoAnswer, "" to CarTrouble.NoAnswer,
+        )
+        for ((word, trouble) in words) assertEquals(word, trouble, carTrouble(word))
+        assertEquals(CarSays.SignIn, CarTrouble.SignIn.says)
+        assertEquals(CarSays.Offline, CarTrouble.Offline.says)
+        // Late, as any app that did not answer in time.
+        assertEquals(CarSays.Late, CarTrouble.NoAnswer.says)
+        assertEquals(CarSays.Driving, CarTrouble.Driving.says)
+        for (none in listOf(CarTrouble.Off, CarTrouble.Unknown, CarTrouble.Stopped)) assertNull(none.says)
+        assertEquals(setOf(CarTrouble.Off, CarTrouble.Unknown), CarTrouble.entries.filter { it.hellosAgain }.toSet())
+        // Nothing in time is late; an error is the error, with its page.
+        assertEquals(Heard.Late, carHeard(null))
+        val trouble = carHeard(CarAnswer(CarTrouble.Offline, emptyList(), "https://open.spotify.com/search/a")) as Heard.Trouble
+        assertEquals(CarTrouble.Offline, trouble.trouble)
+        assertEquals("https://open.spotify.com/search/a", trouble.doorPage)
+        assertEquals("https://open.spotify.com/search/b", carHeard(CarAnswer(null, emptyList(), "https://open.spotify.com/search/b")).doorPage)
+    }
+
+    @Test
+    fun `all the results are under the songs or in their place, once something came, and never after a stop or an off`() {
+        val page = "https://open.spotify.com/search/a"
+        assertTrue(allShown(Heard.Songs(emptyList(), page = page), own = false))
+        assertTrue(allShown(Heard.Songs(listOf(Track("a", "A", null, null, "a")), page = null), own = true))
+        assertFalse(allShown(Heard.Songs(emptyList(), page = null), own = false))
+        assertTrue(allShown(Heard.Trouble(CarTrouble.SignIn, page), own = false))
+        assertTrue(allShown(Heard.Trouble(CarTrouble.Offline, null), own = true))
+        assertFalse(allShown(Heard.Trouble(CarTrouble.Driving, null), own = false))
+        for (none in listOf(CarTrouble.Off, CarTrouble.Unknown, CarTrouble.Stopped)) assertFalse(allShown(Heard.Trouble(none, page), own = true))
+        // Nothing in time: in its app, where it has its own.
+        assertTrue(allShown(Heard.Late, own = true))
+        assertFalse(allShown(Heard.Late, own = false))
+        assertFalse(allShown(Heard.Asking, own = true))
+        assertFalse(allShown(null, own = true))
+        // It is one of what is under the row, last, for Arrivals.
+        assertEquals(listOf("song mycar spotify a", "results mycar spotify"), underRow("mycar spotify", listOf(Track("a", "A", null, null)), all = false, results = true))
+    }
+
+    @Test
+    fun `hello is asked at the first letter only where myCar answered for something, and ten minutes after the last time`() {
+        val at = 1_000_000L
+        assertTrue(helloDue(listed = true, heard = null, now = at))
+        assertFalse(helloDue(listed = false, heard = null, now = at))
+        assertFalse(helloDue(listed = true, heard = at, now = at + CAR_FRESH - 1))
+        assertTrue(helloDue(listed = true, heard = at, now = at + CAR_FRESH))
+        assertFalse(helloDue(listed = false, heard = at, now = at + CAR_FRESH * 3))
+        assertEquals(10 * 60_000L, CAR_FRESH)
+    }
+
+    @Test
+    fun `what is kept of myCar is its services where it is ready, and of each five things, never its icon`() {
+        val hello = CarHello(CAR_PACT, CarState.Ready, listOf(spotify.copy(icon = "content://$door/icon/spotify"), tube))
+        val kept = keptOf(hello)
+        assertTrue(kept.ready)
+        assertEquals(listOf(KeptService("spotify", "Spotify", false, true, "com.spotify.music"), KeptService("cinema:youtube.com", "YouTube", true, true, "com.google.android.youtube")), kept.services)
+        assertEquals(listOf(spotify, tube), kept.services())
+        for (state in listOf(CarState.Ask, CarState.Off)) assertEquals(CarKept(), keptOf(hello.copy(state = state)))
+        assertEquals(CarKept(), keptOf(hello.copy(version = CAR_PACT - 1)))
+        val json = Json.encodeToString(CarKept.serializer(), kept)
+        val keys = (Json.parseToJsonElement(json).jsonObject["services"] as kotlinx.serialization.json.JsonArray).flatMap { it.jsonObject.keys }.toSet()
+        assertEquals(setOf("id", "name", "video", "answers", "app"), keys)
+        assertFalse("content://" in json)
+        assertEquals(kept, Json.decodeFromString(CarKept.serializer(), json))
+        assertEquals(setOf("com.spotify.music", "com.google.android.youtube"), carAnswers(kept))
+        assertEquals(emptySet<String>(), carAnswers(keptOf(CarHello(CAR_PACT, CarState.Ready, listOf(deezer, sound)))))
+        // Ready with no service on yet is ready: the first letter of a search asks it again, ten minutes later.
+        assertEquals(CarKept(ready = true), keptOf(CarHello(CAR_PACT, CarState.Ready, emptyList())))
+    }
+
+    @Test
+    fun `each service of myCar has one row, that of its app where it is on the phone, and never two`() {
+        val spotifyApp = app("com.spotify.music", "Spotify", plays = "com.spotify.music.Play", results = OwnResults("spotify:search:%s", "com.spotify.music.Main"))
+        val xonos = app("it.xonos.ma", "Xonos")
+        val vlc = app("org.videolan.vlc", "VLC", plays = "org.videolan.vlc.Play")
+        val labels = mapOf("deezer.android.app" to "Deezer Music")
+        // Spotify and Xonos are on, VLC is a music app that is not.
+        val rows = carRows(listOf(spotifyApp, xonos), listOf(spotifyApp, xonos, vlc), listOf(spotify, deezer, sound, tube), car) { labels[it] }
+        assertEquals(listOf("Deezer Music", "SoundCloud", "Spotify", "Xonos", "YouTube"), rows.map { it.label })
+        val byLabel = rows.associateBy { it.label }
+        // The row of the app, as it is, with the service: its button that plays at once stays, and its key is its package.
+        assertEquals(spotifyApp.copy(car = spotify), byLabel.getValue("Spotify"))
+        assertEquals("com.spotify.music", byLabel.getValue("Spotify").key)
+        assertEquals(Manner.Answers, byLabel.getValue("Spotify").manner(emptySet()))
+        // Xonos, which no service answers for, is as it was.
+        assertEquals(xonos, byLabel.getValue("Xonos"))
+        // An app of the phone that is no music app: its row, by the name Android gives it; the service only says its page.
+        val deezerRow = byLabel.getValue("Deezer Music")
+        assertEquals("deezer.android.app", deezerRow.app)
+        assertEquals(Manner.Opens, deezerRow.manner(emptySet()))
+        assertNull(deezerRow.playsFrom)
+        // Without its app the row is myCar's, by the name of the service, and known by the service.
+        val soundRow = byLabel.getValue("SoundCloud")
+        assertEquals(car, soundRow.signed)
+        assertEquals("${CAR_ROW}soundcloud", soundRow.key)
+        // YouTube is not on the phone: a row of its own, among the videos.
+        assertEquals(Medium.Video, byLabel.getValue("YouTube").medium)
+        assertEquals("${CAR_ROW}cinema:youtube.com", byLabel.getValue("YouTube").key)
+        assertEquals(listOf(Group.Listen, Group.Watch), insideRows("maestrale", rows).map { it.group })
+        assertEquals(listOf("YouTube"), insideRows("maestrale", rows).last().rows.map { (it as io.github.sirionero.myglass.search.Found.Listen).app.label })
+        assertEquals(rows.size, rows.map { it.key }.distinct().size)
+    }
+
+    @Test
+    fun `an app that is not on has its row through myCar without the button that sends it the words, and one app goes to one service`() {
+        val vlc = app("org.videolan.vlc", "VLC", plays = "org.videolan.vlc.Play")
+        val first = CarService("one", "One", false, null, true, "org.videolan.vlc")
+        val second = CarService("two", "Two", false, null, true, "org.videolan.vlc")
+        val rows = carRows(emptyList(), listOf(vlc), listOf(first, second, first), car) { null }
+        assertEquals(listOf("Two", "VLC"), rows.map { it.label })
+        assertEquals(vlc.copy(playsFrom = null, car = first), rows.last())
+        assertEquals(car, rows.first().signed)
+        // myCar is never the app of one of its services; no service, no change.
+        assertEquals(car, carRows(emptyList(), emptyList(), listOf(first.copy(app = car.app)), car) { "myCar" }.single().signed)
+        assertEquals(listOf(vlc), carRows(listOf(vlc), listOf(vlc), emptyList(), car) { null })
+    }
+}
