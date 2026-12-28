@@ -36,8 +36,8 @@ Resta quello che l'utente dice di Spotify: se non si apre sui risultati, si camb
 Richiesta dell'utente (28 dicembre, 06:29): «la presentazione su github, mettendo in risalto sì l'aspetto ma soprattutto la potenza della funzione di ricerca e l'ottima integrazione con HA»; Plancia «come il ponte
 per HA», «mostrando gli esempi di MyCar e MyGlass», «in primis mycar piuttosto che gearslip», e il suo repository si chiamerà **Plancia**. Workflow `pages.js` dalle 06:34, tutto con Opus 5.5. **myGlass: finita e in `main`** dalle 11:26 (80a10ebd): `README.md` in inglese e
 `README.it.md` in italiano, con quattordici foto nuove dalla Preview su `try/page-shots`, un ramo da tenere (lo nomina `rilascio.md`). Il link a Plancia ha il nome nuovo del repository.
-**Plancia: finita, unita dall'utente alle 13:18 UTC** (d61ebcc4: la pagina nuova e la porta che scrive negli elenchi), pubblicata come **0.1.65** (stesso certificato e stessi permessi della 0.1.46), e il repository rinominato da lui **`SirioNero/Plancia`**: GitHub manda il nome vecchio al nuovo.
-Ogni push sul suo `main` pubblica una versione, quindi a unire resta sempre l'utente; da una sessione di Claude le impostazioni non si scrivono (403), e «About» dei due repository li mette lui. Le righe della 0.9.0 sono già nella pagina dell'unione, nelle due lingue: le note vogliono Plancia 0.1.65 o più nuova.
+**Plancia: finita, unita dall'utente alle 13:18 UTC** (d61ebcc4: la pagina nuova e la porta che scrive negli elenchi), pubblicata come **0.1.65** (stesso certificato e stessi permessi della 0.1.46), e il repository rinominato dall'utente **`SirioNero/Plancia`**: GitHub manda il nome vecchio al nuovo. Alle 17:15 UTC è uscita la **0.1.68** (081e7966), fatta in un'altra sessione: la licenza AGPL-3.0 e l'APK consigliato, `Plancia-release.apk`; il codice è quello della 0.1.65.
+Ogni push sul suo `main` pubblica una versione, quindi a unire resta sempre l'utente; da una sessione di Claude le impostazioni non si scrivono (403), e «About» dei due repository li mette l'utente. Le righe della 0.9.0 sono già nella pagina dell'unione, nelle due lingue: le note vogliono Plancia 0.1.65 o più nuova.
 
 ### La 0.9.0
 
@@ -106,7 +106,7 @@ Il testo è nella scratchpad, `now/final09/stasera.md`: myGlass, poi Xonos, poi 
   occupa.**
 - Gesto verso il basso sulla Home: resta la ricerca. Niente `EXPAND_STATUS_BAR`, non richiederlo.
 - **Permessi**: sì a file e contatti (0.3.0), SMS e accesso alle notifiche (24 dicembre), tutti facoltativi e spenti finché non li
-  accende; `ACCESS_HIDDEN_PROFILES`, che viene con lo spazio privato chiesto da lui; `INTERNET` solo per i risultati del web chiesti con
+  accende; `ACCESS_HIDDEN_PROFILES`, che viene con lo spazio privato chiesto dall'utente; `INTERNET` solo per i risultati del web chiesti con
   un tocco (26 dicembre: «Sì, procedi»; poi «Togli duck duck go … o semplicemente fai mettere a mano all'utente quale motore di
   ricerca»); `READ_CALENDAR`, solo in lettura, per la ricerca e il widget Agenda (27 dicembre: «Sì fai chiedere permise di del calendario,
   così se cerco un impegno mi propone la scheda»). Nessun altro senza chiedere; mai chiavi nel repository o in chat.
@@ -140,7 +140,7 @@ Il testo è nella scratchpad, `now/final09/stasera.md`: myGlass, poi Xonos, poi 
 - In Plancia l'indirizzo di casa è `https` o `http`? Con `http` la casa nella ricerca resta spenta finché non accende un interruttore
   in Plancia che spiega il rischio.
 - Pacchetti di icone; installare gli APK trovati dalla ricerca (`REQUEST_INSTALL_PACKAGES`).
-- Una cosa della firma di Plancia, già detta: solo lui la può sistemare. Qui, in un file pubblico, non si scrive quale.
+- Una cosa della firma di Plancia, già detta: solo l'utente la può sistemare. Qui, in un file pubblico, non si scrive quale.
 
 ## Per dopo
 
