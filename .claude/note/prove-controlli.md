@@ -371,7 +371,8 @@
   - `jot-fails`, anche lui con l'elenco già scelto: `jot-fails` (l'amica occupata, `house-notes-busy`: «Riprova tra poco»;
     senza la sua casa, `house-notes-away`: «L’elenco non risponde»; senza l'elenco, `house-notes-gone`: «L’elenco non c’è più»,
     e un tocco apre la pagina, dove l'elenco non è più scelto; che non permette più le note, `house-notes-off`: lo dice la riga
-    prima del tocco, che apre l'amica e non scrive; troppo lungo, detto prima, e non parte; `house-notes-late`: «Troppo tardi
+    prima del tocco, che apre l'amica e non scrive, e la pagina dice dove permetterle, con «Un elenco di casa» che apre l'amica e
+    nessun elenco; troppo lungo, detto prima, e non parte; `house-notes-late`: «Troppo tardi
     per annullare»; la Plancia di prima delle note, `house-open`: nessuna riga, e la pagina dice di aggiornarla e non chiede
     elenchi; una foto di ognuno, `jot-fails-*`), `jot-fails-quiet` (come `jot-quiet`).
   - `jot-seen`: `jot-themes` (foto: la riga prima del tocco, scritta con Annulla, forse scritta, e la pagina, sotto Chiaro,

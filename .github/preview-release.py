@@ -10550,6 +10550,9 @@ JOT_OFFER, JOT_COPIED = "Fanne una nota", "Era scelto nella copia: sceglilo qui"
 SAYS_LIST = "Quando tocchi “Scrivi in Note”, quello che hai scritto va nell’elenco Note di Home Assistant, con Friend. Annulla lo toglie dall’elenco."
 SAYS_APP = "Quando tocchi “Scrivi in Friend”, Friend riceve quello che hai scritto, e può mandarlo in rete ai suoi servizi."
 SAYS_NOWHERE, SAYS_UPDATE = "Nessuna riga in più quando cerchi.", "Aggiorna Friend per scrivere negli elenchi di casa."
+# And of a house that does not allow notes, with the chip that opens it.
+SAYS_SHUT = "Per gli elenchi di casa, in Friend accendi “myGlass può scrivere nei tuoi elenchi”: “Un elenco di casa” ti porta lì."
+JOT_SHUT_CHIP = "Un elenco di casa"
 # The list Note, as what was allowed for it has it.
 NOTE_LIST = {"list": "todo.note", "title": "Note", "name": "Note", "longest": 30}
 
@@ -10734,7 +10737,7 @@ def jot_write():
 def jot_fails():
     """Where the house is busy, does not answer or has lost the list, the row says so, the words stay, and a touch does what it says:
     once more, or the page, where a list that is gone is chosen no more. One that does not allow notes any more is said before any
-    touch, which opens the friend and writes nothing. A line longer than the list takes is said before any touch, and goes nowhere;
+    touch, which opens the friend and writes nothing; the page says where to allow them, with a chip that opens it. A line longer than the list takes is said before any touch, and goes nowhere;
     one taken back too late is said so. A house from before notes has no row, and the page says to update it."""
     said = []
     for like, typed, why in JOT_FAILS:
@@ -10774,6 +10777,13 @@ def jot_fails():
     if not wait(typed, within=20):
         raise Wrong(f"back from the friend, the words are not in the field any more. On the screen: {words()}")
     said.append(f"off: {why}")
+    # There the page says where the lists are allowed, and has no list but a chip that opens the friend.
+    jot_page()
+    if not wait(JOT_SHUT_CHIP, SAYS_SHUT, within=20) or find("Note"):
+        raise Wrong(f"the friend does not allow notes, and the page does not say where to allow them, or has its lists. On the screen: {words()}")
+    picture("jot-fails-off-page")
+    jot_opened(JOT_SHUT_CHIP, FRIENDLY, "Friend")
+    back()
     # Too long, before any touch; and one taken back too late.
     notes_is("house-notes-late")
     to_note_list()
