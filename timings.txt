@@ -1,0 +1,78 @@
+events
+     64 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     14 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      0 s  before its checks, the friend is installed, as the only map of the phone
+     41 s  events-unasked
+     50 s  events-asked
+     28 s  events-card
+      9 s  events-map
+     46 s  events-open
+     25 s  events-change
+     39 s  events-off
+      3 s  events-quiet
+      2 s  the logs, at the end
+    312 s  all of events: 888 s before the 1200 s after which no other check starts
+
+events-more
+     79 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     17 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     14 s  before its checks, the calendar has some events, and the search is allowed to look there, and does
+     59 s  events-many
+     46 s  events-long
+     70 s  events-taken-back
+      5 s  events-more-quiet
+      3 s  the logs, at the end
+    239 s  all of events-more: 961 s before the 1200 s after which no other check starts
+
+events-past
+     81 s  before this script: the emulator made and started
+     24 s  before its checks, the release installs
+     43 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     31 s  before its checks, the calendar has events to come and over, some of years ago, and the search is allowed to look there, and does
+     62 s  events-past-one
+     60 s  events-past-three
+     34 s  events-past-none
+     46 s  events-past-years
+     27 s  events-past-series
+     29 s  events-past-yesterday
+      4 s  events-past-quiet
+      4 s  the logs, at the end
+    363 s  all of events-past: 837 s before the 1200 s after which no other check starts
+
+events-past-more
+     73 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     15 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      0 s  before its checks, the friend is installed, as the only map of the phone
+     29 s  before its checks, the calendar has events to come and over, some of years ago, and the search is allowed to look there, and does
+     45 s  events-past-talkback
+    111 s  events-past-far
+      3 s  events-past-more-quiet
+      4 s  the logs, at the end
+    233 s  all of events-past-more: 967 s before the 1200 s after which no other check starts
+
+events-past-seen
+     79 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     18 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     31 s  before its checks, the calendar has events to come and over, some of years ago, and the search is allowed to look there, and does
+    599 s  events-past-themes
+      5 s  the logs, at the end
+    679 s  all of events-past-seen: 521 s before the 1200 s after which no other check starts
+
+events-none
+     77 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     41 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      7 s  before its checks, the phone has no calendar that anybody sees, myGlass may read it, the search looks there, and the widget of the events is at the top of the first page
+     17 s  events-none-widget
+     65 s  events-none-search
+     25 s  events-none-page
+     85 s  events-none-comes
+      3 s  events-none-quiet
+      4 s  the logs, at the end
+    273 s  all of events-none: 927 s before the 1200 s after which no other check starts
+
+   2259 s  the whole run, from the start of the build to the publishing of this
