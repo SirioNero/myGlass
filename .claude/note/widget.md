@@ -229,7 +229,18 @@
     (`SPILLS`), e un giorno non è mai l'ultima: il 2×2 su lastra ha posto per due impegni, un giorno e un altro (27 + 48 + 48 + 23 +
     37 = 183). Dove un titolo avrebbe meno di 90 dp resta solo oggi, e una striscia ha il numero a sinistra dove accanto un titolo ne ha 90
     (`TITLE_LEAST`, `numbered`). Senza lastra lettere, righe e passo sono più grandi di 215/183, come nelle altre parti: un 4×2 nudo ha posto
-    per tre impegni, o due e un giorno. Nella finestra della pagina Widget si
+    per tre impegni, o due e un giorno.
+    Dove degli impegni di oggi qualcuno non ci sta, nella larga e nella stretta sotto l'ultimo c'è quanti sono, «Altri 12 oggi» /
+    "12 more today" («Un altro oggi» / "1 more today", plurale `agenda_others`; `Listed.Others`, messo da `lines` con
+    `withOthers`): SMALL 500 nella tinta delle ore, da `words` come i titoli, senza linea, in una riga alta quanto un giorno (23)
+    dove comincerebbe la seguente (cima dell'ultima + 48), col testo che poggia come il nome di un giorno (`dayName`). Il 4×2 nudo
+    ha tre impegni e la riga sotto; dove non c'è posto prende quello dell'ultimo impegno, ma solo se fuori ne restano già due e ne
+    resta almeno uno: il 4×2 su lastra con 15 oggi ne ha tre e «Altri 12 oggi», il 2×2 con cinque due e «Altri 3 oggi». Si contano
+    solo quelli di oggi: quelli di domani che non ci stanno no. Non nella striscia né nel giorno solo. TalkBack la dice in fondo
+    («… Palestra, dalle 18:30 alle 19:30. Altri 12 oggi.»); un dito lì non è su un impegno, e apre il calendario come accanto.
+    Del calendario si tengono 60 impegni (`AGENDA_MOST`, quanti `MOST_EVENTS` della ricerca), così una giornata piena si conta
+    tutta: con 15 oggi la Home sembrava dire che la giornata era tutta lì (il direttore artistico, 28 dicembre 2026, corsa
+    52253175379). Nella finestra della pagina Widget si
     impagina come sulla lastra, come «In riproduzione» (`framed`): il 4×2 del disegno, tre impegni e «DOMANI». Le misure dicono le stesse cose a
     chi disegna, a chi chiede dove è un dito (`at`) e a chi guarda lo sfondo (`grounds`); `agenda_taps` in
     `.github/preview-release.py` tocca in punti presi da loro.

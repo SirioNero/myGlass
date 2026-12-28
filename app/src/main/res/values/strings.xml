@@ -614,6 +614,11 @@
     <!-- The events, on the Home. -->
     <string name="agenda">Agenda</string>
     <string name="agenda_week">in the next seven days</string>
+    <!-- Under the last event that has room, how many of today's have none. -->
+    <plurals name="agenda_others">
+        <item quantity="one">%1$d more today</item>
+        <item quantity="other">%1$d more today</item>
+    </plurals>
     <string name="agenda_ask">Show your events?</string>
     <string name="agenda_ask_detail">For your events, Android asks whether myGlass may read the calendar. They stay on the phone, and the search finds them too.</string>
     <!-- Events that nobody has, for the page of the widgets. -->

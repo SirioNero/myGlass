@@ -250,7 +250,7 @@ fun Context.agendaWords(): AgendaWords {
         getString(R.string.agenda_week),
         getString(R.string.events_none),
         getString(R.string.events_none_why),
-    )
+    ) { resources.getQuantityString(R.plurals.agenda_others, it, it) }
 }
 
 /** The same words, with the hours of 24 or of 12. */
@@ -281,7 +281,7 @@ internal fun agendaTold(spec: WidgetSpec, shows: State<Agenda?>, room: () -> Siz
                 when (val now = shows.value) {
                     null -> context.getString(R.string.agenda)
                     Agenda.Refused -> "${context.getString(R.string.agenda)}. ${context.getString(R.string.playing_refused)}"
-                    is Agenda.Known -> now.told(shown(now), words.at(now.hours24), "${words.nothing} ${words.week}")
+                    is Agenda.Known -> now.told(shown(now), words.at(now.hours24), "${words.nothing} ${words.week}", words.others)
                     is Agenda.NoCalendar -> now.told(words.at(true), words.none, words.why)
                 }
             },
