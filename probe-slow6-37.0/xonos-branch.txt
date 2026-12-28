@@ -1,0 +1,1 @@
+d3c0b81 CLAUDE.md, note della 0.1.60 e tools/README.md: quando nessuno ci riesce, e solo finché vive il servizio

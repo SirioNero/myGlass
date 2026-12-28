@@ -1,0 +1,40 @@
+probe, server slow6; Android 17 (API 37)
+Xonos versionName=0.1.60 installed from xonos-probe.apk, signed with c0922524e25afaf3…
+probe installed from probe-801.apk: versionCode 801, signed with 434a3677224498a4…
+Xonos: connected to the server from its screen in 8 s
+--- patto, Xonos never opened, the slow server
+Xonos stopped: no process
+probe 1, patto for “lento”: asks in the way patto || connected in 506 ms || AGAIN: 1 songs in 2014 ms, MORE on 1 of 1, playable 1 || ALL: 1 songs in 4479 ms, MORE on 0 of 1, playable 1 || done
+  as agreed: AGAIN: the library in about 2 s, every song with MORE ((1, 2014, 1))
+  as agreed: then ALL on the same connection: when all the services answered, no MORE ((1, 4479, 0))
+  Xonos: myGlass: 1 brani in 2006 ms (la libreria, gli altri servizi cercano ancora; con AGAIN, segnati MORE) || myGlass: 1 brani in 4477 ms (tutti i servizi; con ALL)
+--- the same words again, 10 s later, Xonos closed meanwhile
+Xonos stopped: no process
+probe 2, patto for “lento”: asks in the way patto || connected in 609 ms || AGAIN: 1 songs in 464 ms, MORE on 0 of 1, playable 1 || done
+  as agreed: all of it at once, no MORE, no second question ({'AGAIN': (1, 464, 0)})
+  Xonos: myGlass: 1 brani in 460 ms (tutti i servizi; con AGAIN) (a new search, if it says «tutti i servizi»: what was ready went with the service)
+--- the server stopped, Xonos closed: patto
+Xonos stopped: no process
+probe 3, patto for “maree”: asks in the way patto || connected in 555 ms || AGAIN: 0 songs in 20009 ms, MORE on 0 of 0, playable 0 || done
+  Xonos: myGlass: 0 brani in 20006 ms (nessuno ci è riuscito, non si risponde; con AGAIN) || myGlass: chiusa senza brani una domanda senza risposta, 16 s dopo
+  as agreed: stopped, AGAIN: nothing while myGlass waits, then the question closed with an empty list ({'AGAIN': (0, 20009, 0)})
+  as agreed: stopped, AGAIN: Xonos says that nobody could look, and that it closed the question later (['myGlass: 0 brani in 20006 ms (nessuno ci è riuscito, non si risponde; con AGAIN)', 'myGlass: chiusa senza brani una domanda senza risposta, 16 s dopo'])
+--- the server stopped: niente, versionCode 801 (as myGlass 0.8.1)
+Xonos stopped: no process
+probe 4, niente for “faro”: asks in the way niente || connected in 615 ms || NONE: 0 songs in 20008 ms, MORE on 0 of 0, playable 0 || done
+  Xonos: myGlass: 0 brani in 20003 ms (nessuno ci è riuscito, non si risponde; senza segni, dalla 0.8.1) || myGlass: chiusa senza brani una domanda senza risposta, 16 s dopo
+  as agreed: stopped, no sign: nothing while myGlass waits, then the question closed with an empty list ({'NONE': (0, 20008, 0)})
+  as agreed: stopped, no sign: Xonos says that nobody could look, and that it closed the question later (['myGlass: 0 brani in 20003 ms (nessuno ci è riuscito, non si risponde; senza segni, dalla 0.8.1)', 'myGlass: chiusa senza brani una domanda senza risposta, 16 s dopo'])
+--- the server started again: the same words as when it was stopped
+  Music Assistant answers again after 3 s
+Xonos stopped: no process
+probe 5, patto for “maree”: asks in the way patto || connected in 673 ms || AGAIN: 1 songs in 2018 ms, MORE on 1 of 1, playable 1 || ALL: 1 songs in 4467 ms, MORE on 0 of 1, playable 1 || done
+  as agreed: the songs, not the empty list of before: the library in about 2 s with MORE, then ALL ({'AGAIN': (1, 2018, 1), 'ALL': (1, 4467, 0)})
+  Xonos: myGlass: 1 brani in 2009 ms (la libreria, gli altri servizi cercano ancora; con AGAIN, segnati MORE) || myGlass: 1 brani in 4463 ms (tutti i servizi; con ALL)
+--- the server paused (there, and not answering), Xonos closed: patto
+Xonos stopped: no process
+probe 6, patto for “vento”: asks in the way patto || connected in 676 ms || AGAIN: 0 songs in 20023 ms, MORE on 0 of 0, playable 0 || done
+  Xonos: myGlass: 0 brani in 20017 ms (nessuno ci è riuscito, non si risponde; con AGAIN) || myGlass: chiusa senza brani una domanda senza risposta, 16 s dopo
+  as agreed: paused, AGAIN: nothing while myGlass waits, then the question closed with an empty list ({'AGAIN': (0, 20023, 0)})
+  as agreed: paused, AGAIN: Xonos says that nobody could look, and that it closed the question later (['myGlass: 0 brani in 20017 ms (nessuno ci è riuscito, non si risponde; con AGAIN)', 'myGlass: chiusa senza brani una domanda senza risposta, 16 s dopo'])
+=== all as agreed
