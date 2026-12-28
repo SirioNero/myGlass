@@ -10985,6 +10985,7 @@ JOT_SECRET = {"comprare", "latte", "uova", "regalo", "ritirare", "scarpe", "pren
 WRITE_NOTES, NOWHERE, SAME = "Scrivi le note in", "Nessun posto", "Spesa (2)"
 JOT_WRITTEN, MAYBE = f"Scritta in Note. {JOT}", "Forse scritta in Note. Controlla l’elenco"
 TOO_LONG, TOO_LATE = "Troppo lungo per Note. Al più 30 lettere", "Scritta in Note. Troppo tardi per annullare"
+JOT_CHANGED = "Scritta in Note. Cambiata nell’elenco: non tolta"
 JOT_OFFER, JOT_COPIED = "Fanne una nota", "Nella copia le note andavano in un elenco di casa: ripeti la scelta qui."
 # What the page says under the chips: of a list, of the app, of nowhere.
 SAYS_LIST = "Quando tocchi “Scrivi in Note”, quello che hai scritto va nell’elenco Note di Home Assistant, con Friend. Annulla lo toglie dall’elenco."
@@ -11463,7 +11464,8 @@ JOT_OVER = (("light-on-a-dark-photo", "light", "night.png", 1.0),)
 
 def jot_themes(looks=JOT_ON):
     """Pictures, to be looked at: the row of a note before the touch, written with Annulla, maybe written, and the page where notes go.
-    With JOT_OVER, all that the row may say, toward an app of notes too, and the offer to who has never chosen."""
+    With letters twice as large also what is said of why on more than one line (jot_seen_large). With JOT_OVER, all that the row may
+    say, toward an app of notes too, and the offer to who has never chosen."""
     adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
     put_photos()
     first, larger = settings(), "settings put system font_scale {}"
@@ -11483,6 +11485,8 @@ def jot_themes(looks=JOT_ON):
             picture(f"jot-themes-{name}-written")
             if looks == JOT_OVER:
                 jot_seen_all(name, typed)
+            elif letters > 1:
+                jot_seen_large(name, typed)
             notes_is("house-notes-slow")
             look_for(slow, jot_row(slow))
             time.sleep(1)
@@ -11500,6 +11504,31 @@ def jot_themes(looks=JOT_ON):
         time.sleep(3)
         start_with(first)
         home()
+
+
+def jot_seen_large(name, typed):
+    """With the largest letters, in pictures, what is said under the title of the row on more lines than one: of an Annulla that took
+    nothing out, as the line has changed in the list; of a house that does not allow notes any more; and of one too late, last, as
+    with it myGlass begins again where the house allows them."""
+    # The friend begins again, and has forgotten what it wrote: for it the line has changed.
+    adb("shell", "am", "force-stop", FRIENDLY)
+    time.sleep(1)
+    go(on(undo_of(typed)), JOT_CHANGED, fault=Wrong, within=20)
+    if find(undo_of(typed)):
+        raise Wrong(f"the line has changed in the list, and Annulla is still there. On the screen: {words()}")
+    picture(f"jot-themes-{name}-changed")
+    notes_is(JOT_OFF[0])
+    to_note_list()
+    look_for(JOT_OFF[1], jot_row(*JOT_OFF[1:]))
+    picture(f"jot-themes-{name}-off")
+    notes_is("house-notes-late")
+    to_note_list()
+    look_for(JOT_LATE, jot_row(JOT_LATE))
+    time.sleep(1)
+    go(on(jot_row(JOT_LATE)), undo_of(JOT_LATE), fault=Wrong, within=20)
+    time.sleep(1)
+    go(on(undo_of(JOT_LATE)), TOO_LATE, fault=Wrong, within=20)
+    picture(f"jot-themes-{name}-too-late")
 
 
 def jot_seen_all(name, typed):
@@ -18106,7 +18135,7 @@ STEPS = [
     ("jot-fails", "a house that is busy, does not answer or has lost the list has the row say so, and a touch does what it says; one that does not allow notes is said before any touch, which opens it, and the page keeps the list lit and says in one sentence where to allow it; too long is said before, and goes nowhere; too late to take back is said; a house from before notes has no row, and the page keeps the list lit and says to update it for that", jot_fails),
     ("jot-fails-quiet", "nor is anything that was typed there after all that failed", jot_quiet),
     group("jot-seen", OPENED, A_JOT),
-    ("jot-themes", "pictures of the row of a note before the touch, written with Annulla and maybe written, and of the page where notes go, light, dark and with letters twice as large", jot_themes),
+    ("jot-themes", "pictures of the row of a note before the touch, written with Annulla and maybe written, and of the page where notes go, light, dark and with letters twice as large; with those also an Annulla that took nothing out, one too late and a house that does not allow notes", jot_themes),
     # Apart, as with the others it would take longer than a group is meant to.
     group("jot-seen-more", OPENED, A_JOT),
     ("jot-themes-photo", "and of all that the row may say, the offer and the row toward an app of notes, with the light theme over a dark photo", lambda: jot_themes(JOT_OVER)),
