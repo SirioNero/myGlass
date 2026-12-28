@@ -162,6 +162,18 @@ class EventsPastTest {
         // It says how many are not there, as the row of those over does: of sixty to come, a full day, 57.
         val sixty = (0 until MOST_EVENTS).map { found(event("Turno", "2026-12-24T%02d:%d0".format(8 + it / 6, it % 6), "2026-12-24T%02d:%d5".format(8 + it / 6, it % 6)), card = it == 0) }
         assertEquals(EventsPiece.More(57), eventsPieces(sixty + past, 3, all = false, open = false, past = PAST_FEW)[3])
+        // Where the calendar has more than those sixty, once all of them are there, how many: under the last of the open ones, over
+        // the row of those over. Not before: «Mostra altri» is there.
+        val beyond = eventsPieces(sixty + past, 3, all = true, open = false, past = PAST_FEW, left = 140)
+        assertEquals(sixty.map { EventsPiece.Row(it) } + EventsPiece.Beyond(140) + EventsPiece.Past(1, false, false), beyond)
+        assertEquals(eventsPieces(sixty + past, 3, all = false, open = false, past = PAST_FEW), eventsPieces(sixty + past, 3, all = false, open = false, past = PAST_FEW, left = 140))
+        assertFalse(eventsPieces(sixty + past, 3, all = true, open = false, past = PAST_FEW).any { it is EventsPiece.Beyond })
+        // Under a day that was typed, with none over, too: at the end of the group.
+        val day = sixty.map { found(it.event, card = it.card, day = LocalDate.of(2026, 12, 24)) }
+        assertFalse(folds(day))
+        assertEquals(EventsPiece.Beyond(15), eventsPieces(day, 3, all = true, open = false, past = PAST_FEW, left = 15).last())
+        assertEquals(EventsPiece.More(57), eventsPieces(day, 3, all = false, open = false, past = PAST_FEW, left = 15).last())
+        assertEquals(Group.Events to "beyond", beyond.arrivals { it.id }[MOST_EVENTS])
     }
 
     @Test

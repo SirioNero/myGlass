@@ -236,9 +236,10 @@ fun SearchResults(
     fun few(section: Section<Found>) =
         shown.few(section.group, together = now.size + within.first.size, coming = section.rows.count { it is Found.Event && it.coming }, over = section.group == Group.Events && folds(section.rows))
 
-    // What is under the title of the events, where those over are under a row of their own (Past.kt); null for the other groups.
+    // What is under the title of the events, where those over are under a row of their own, or the calendar has more than those
+    // found (Past.kt); null for the other groups.
     fun events(section: Section<Found>) =
-        if (section.group == Group.Events && folds(section.rows)) eventsPieces(section.rows, few(section), section.group in all, past.open, past.shown) else null
+        if (section.group == Group.Events && (folds(section.rows) || section.left > 0)) eventsPieces(section.rows, few(section), section.group in all, past.open, past.shown, section.left) else null
     // The apps whose songs are all shown under their rows, for these words: with others they are three again.
     var unfolded by remember(typed.trim()) { mutableStateOf(emptySet<String>()) }
     val first = (pane.firstOrNull() as? Piece.Rows)?.section?.group

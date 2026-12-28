@@ -145,8 +145,21 @@ internal fun EventsUnder(searching: Searching, pieces: List<EventsPiece>, fold: 
                 Hair(seen)
                 More(piece.left, fold::more)
             }
+            is EventsPiece.Beyond -> {
+                Hair(seen)
+                Beyond(piece.left)
+            }
         }
     }
+}
+
+/**
+ * Under the last of the events open, once all those found are there, where the calendar has more ([left]) than the search gives
+ * (MOST_EVENTS): how many, «Altri 140 nel calendario». As high as «Mostra altri», with its words, in the soft ink: nothing touches it.
+ */
+@Composable
+private fun Beyond(left: Int) = Box(Modifier.fillMaxWidth().heightIn(min = RowHeight).padding(start = ROW_TEXT, end = ROW_SIDE), Alignment.CenterStart) {
+    Say(pluralStringResource(R.plurals.events_beyond, left, left), Type.Small.copy(fontWeight = FontWeight.Medium), LocalTheme.current.soft, Modifier.padding(vertical = 8.dp))
 }
 
 private val EventsPiece.key: Any
@@ -155,6 +168,7 @@ private val EventsPiece.key: Any
         is EventsPiece.More -> "more"
         is EventsPiece.Past -> "past"
         is EventsPiece.MorePast -> "more past"
+        is EventsPiece.Beyond -> "beyond"
     }
 
 /**

@@ -25,6 +25,7 @@ import io.github.sirionero.myglass.search.day
 import io.github.sirionero.myglass.search.dayAsked
 import io.github.sirionero.myglass.search.few
 import io.github.sirionero.myglass.search.find
+import io.github.sirionero.myglass.search.finding
 import io.github.sirionero.myglass.search.nothing
 import io.github.sirionero.myglass.search.offers
 import io.github.sirionero.myglass.search.placeWay
@@ -168,6 +169,25 @@ class SearchEventsTest {
         val crowded = (0 until 70).map { n -> event("Turno $n", "2026-12-24T%02d:%02d".format(n / 6 + 7, n % 6 * 10), "2026-12-24T%02d:%02d".format(n / 6 + 7, n % 6 * 10 + 5)) }
         assertEquals(crowded.take(60), Diary(crowded.reversed()).find(Wanted("domani"), now, rome, MOST_EVENTS).map { it.event })
         assertEquals(60, Diary(crowded).find(Wanted("turno"), now, rome, MOST_EVENTS).size)
+    }
+
+    @Test
+    fun `how many the sixty leave out is said, of a day, of those to come, and of the open ones for some words`() {
+        val crowded = (0 until 75).map { n -> event("Turno $n", "2026-12-24T%02d:%02d".format(n / 6 + 7, n % 6 * 10), "2026-12-24T%02d:%02d".format(n / 6 + 7, n % 6 * 10 + 5)) }
+        val over = (0 until 30).map { n -> event("Turno di ieri $n", "2026-12-22T%02d:00".format(n % 12 + 8), "2026-12-22T%02d:30".format(n % 12 + 8)) }
+        val diary = Diary(crowded.shuffled(java.util.Random(3)) + over)
+        fun left(typed: String) = diary.finding(Wanted(typed), now, rome, MOST_EVENTS).let { it.found.size to it.left }
+        assertEquals(60 to 15, left("domani"))
+        assertEquals(60 to 15, left("impegni"))
+        // For words, those over are all there, under their row: only the open ones are counted.
+        assertEquals(60 + 30 to 15, left("turno"))
+        assertEquals(crowded.take(60), diary.finding(Wanted("turno"), now, rome, MOST_EVENTS).found.take(60).map { it.event })
+        // Where all are there, nothing is left out.
+        assertEquals(5 to 0, Diary(crowded.take(5)).finding(Wanted("turno"), now, rome, MOST_EVENTS).let { it.found.size to it.left })
+        assertEquals(60 to 0, Diary(crowded.take(60)).finding(Wanted("domani"), now, rome, MOST_EVENTS).let { it.found.size to it.left })
+        assertEquals(0 to 0, left("lunedì"))
+        assertEquals(0 to 0, left(""))
+        assertEquals(diary.find(Wanted("domani"), now, rome, MOST_EVENTS), diary.finding(Wanted("domani"), now, rome, MOST_EVENTS).found)
     }
 
     /** All day, as Android writes it: from the midnight in UTC of the first day to that after the last one. */

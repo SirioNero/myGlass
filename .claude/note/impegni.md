@@ -117,6 +117,11 @@
   loro, `arrivals` con `own`). Ritoccata si chiude; altre parole la chiudono (`PastFold`, ricordato con `typed.trim()`). Con le
   parole del tempo («impegni», «oggi», «domani»…) non c'è: lì tre righe, poi «Mostra altri», al più 60, e i passati solo se di
   prossimi non ce n'è (`few`, con `coming`; `folds`).
+- Dove i 60 lasciano fuori qualcosa lo si dice: `Diary.finding` conta quanti ne restano nel calendario (degli aperti per le
+  parole, di tutti per le parole del tempo: «impegni» con un calendario pieno, un giorno di più di 60), e `Section.left` lo porta
+  fin sotto «Impegni». Quando gli aperti ci sono tutti (dopo «Mostra altri»), sotto l'ultimo c'è «Altri 140 nel calendario» /
+  "140 more in the calendar" (plurale `events_beyond`; `EventsPiece.Beyond`), sopra la riga dei passati: una riga di parole
+  come «Mostra altri», Small Medium in `soft`, che non si tocca. Prima di «Mostra altri» no: c'è già il numero di «Mostra altri».
 - Quanto tempo fa (`agoOf`, accanto a «Passato» solo da 7 giorni): 7–13 «una settimana fa», 14–29 «N settimane fa», 30–364
   mesi di 30 giorni, da 365 anni (plurali `events_ago_*`). Uno di tutto il giorno finito ieri è «Passato», col giorno «Ieri» e
   niente «fa». I giorni sono quelli di `dayWord`: «Ieri», «lunedì 23», «12 novembre», con l'anno oltre sei mesi.

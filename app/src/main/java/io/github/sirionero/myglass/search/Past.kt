@@ -84,6 +84,9 @@ sealed interface EventsPiece {
 
     /** The word that shows more of those over, with how many of them are not there ([left]). */
     data class MorePast(val left: Int) : EventsPiece
+
+    /** Under the last of those open, once all are there: how many more the calendar has, which the search does not give ([left]). */
+    data class Beyond(val left: Int) : EventsPiece
 }
 
 /**
@@ -115,13 +118,15 @@ internal fun folds(rows: List<Found>): Boolean = rows.any { it is Found.Event &&
  * the card and the open ones, as many as [few] says unless somebody asked for [all], with the word that shows the others; then the
  * row of those over, at the end of the group, [open] or closed, and when it is open the first [past] of them, the last first, with the
  * word that shows more. Where nothing is open the card is the last that was over, and the row has the others, if there are any.
- * Where they don't [folds], what is shown is what [few] says, as in every group.
+ * Where they don't [folds], what is shown is what [few] says, as in every group. Where the search gave the most that it gives and the
+ * calendar has more ([left]), under the last of the open ones, once all of them are there, how many: so a full day doesn't look
+ * like all of it.
  */
-internal fun eventsPieces(rows: List<Found>, few: Int, all: Boolean, open: Boolean, past: Int): List<EventsPiece> = buildList {
+internal fun eventsPieces(rows: List<Found>, few: Int, all: Boolean, open: Boolean, past: Int, left: Int = 0): List<EventsPiece> = buildList {
     fun heads(those: List<Found>) {
         val some = if (all) those else those.take(few)
         some.mapTo(this) { EventsPiece.Row(it) }
-        if (some.size < those.size) add(EventsPiece.More(those.size - some.size))
+        if (some.size < those.size) add(EventsPiece.More(those.size - some.size)) else if (left > 0) add(EventsPiece.Beyond(left))
     }
     if (!folds(rows)) return@buildList heads(rows)
     val (over, going) = rows.partition { it is Found.Event && !it.coming }
@@ -145,5 +150,6 @@ internal fun List<EventsPiece>.arrivals(key: (Found) -> Any): List<Any> = map { 
         is EventsPiece.More -> Group.Events
         is EventsPiece.Past -> piece.arrival
         is EventsPiece.MorePast -> piece.arrival
+        is EventsPiece.Beyond -> Group.Events to "beyond"
     }
 }

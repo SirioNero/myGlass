@@ -97,6 +97,9 @@ internal fun Diary.nothing(typed: String, day: LocalDate?): Found? = when (readi
 /** An [event] that was found, and whether it was [byPlace] alone: then its row says that place too. */
 data class InDiary(val event: Event, val byPlace: Boolean)
 
+/** The events [found] for some words ([finding]), and how many more of them the most that are given [left] out: they are only in the calendar. */
+class Finding(val found: List<InDiary>, val left: Int)
+
 /**
  * The events that are [wanted], at [now] on the clock of the phone ([zone]): by the words of their title or of their place, as
  * everything else is found ([find]), and never by what else is written in them; those open first, by date, at most [most] of them,
@@ -105,19 +108,27 @@ data class InDiary(val event: Event, val byPlace: Boolean)
  * evening before. Of one that repeats there only one time ([once]), and in the order of [nextFirst]: what goes on and what comes, by
  * date, then what is over, the last first. At most [most].
  */
-fun Diary.find(wanted: Wanted, now: Long, zone: ZoneId, most: Int): List<InDiary> {
-    if (wanted.isEmpty) return emptyList()
+fun Diary.find(wanted: Wanted, now: Long, zone: ZoneId, most: Int): List<InDiary> = finding(wanted, now, zone, most).found
+
+/**
+ * The events that [find] gives, and how many it left out ([Finding.left]): of those open beyond the [most], where words ask, and of
+ * all beyond them where a time does. Who looks for «impegni» with a full calendar, or for a day with more than sixty, is told so.
+ */
+fun Diary.finding(wanted: Wanted, now: Long, zone: ZoneId, most: Int): Finding {
+    if (wanted.isEmpty) return Finding(emptyList(), left = 0)
     val today = LocalDate.ofInstant(Instant.ofEpochMilli(now), zone)
     val said = whenIn(wanted.typed)
+    var left = 0
     val found = when (said) {
-        null -> named.find(wanted).apart(now, zone).let { it.open.take(most) + it.over }
+        null -> named.find(wanted).apart(now, zone).let { left = it.open.size - most; it.open.take(most) + it.over }
         When.Coming -> events.filter { it.ahead(now, zone) }
         else -> said.day(today)?.let { day -> events.filter { it.isOn(day, zone) || day == today && it.going(now, zone) } }.orEmpty()
     }
-    val chosen = if (said == null) found else found.once(now, zone).nextFirst(now, zone).take(most)
-    return chosen.map { one ->
+    val chosen = if (said == null) found else found.once(now, zone).nextFirst(now, zone).also { left = it.size - most }.take(most)
+    val rows = chosen.map { one ->
         InDiary(one, byPlace = one.place != null && listOf(Named(one, one.title.orEmpty())).find(wanted).isEmpty() && said == null)
     }
+    return Finding(rows, left.coerceAtLeast(0))
 }
 
 /** The day that [typed] asks for, if it asks for one, [today]: then its events are under its name, and their rows don't say it. */

@@ -395,6 +395,11 @@
     <string name="events_none_detail">Android has none to show: an account or an app makes them. Then, if %1$s keeps your events to itself, turn on its sync.</string>
     <string name="events_none_detail_any">Android has none to show: an account or an app makes them. Then, if an app keeps your events to itself, turn on its sync.</string>
     <string name="events_open_any">Open the calendar</string>
+    <!-- Under the last of the events found, once all are shown, where the calendar has more than the search gives. -->
+    <plurals name="events_beyond">
+        <item quantity="one">%1$d more in the calendar</item>
+        <item quantity="other">%1$d more in the calendar</item>
+    </plurals>
     <!-- What is over, among the events found: above the title of the card, and the row that opens the others under itself. -->
     <string name="events_past">Past</string>
     <string name="events_past_all">Past events</string>
