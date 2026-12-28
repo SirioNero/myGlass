@@ -58,8 +58,9 @@
 - Ore: «alle 15», «15:30», «15.30», «ore 15», «h 15», «alle tre», «all'una», «alle 8 e mezza», «alle 7 meno un quarto», «4 e tre
   quarti», «9 e venti», «alle 8 di sera», «3 del pomeriggio», «mezzogiorno», «mezzanotte», «verso le», «intorno alle», «in punto»,
   «3pm», «3 p.m.», «half past three», «quarter to five», «ten past three», «three thirty», «noon», «12 noon», «@ 3pm», «o'clock».
-- Da un'ora a un'altra: «dalle 9 alle 10», «9:00-10:00», «3-4pm», «from 9 to 5», «between 2 and 4», «alle 11 fino alle 13»; «dalle
-  9» da solo è l'inizio. Da un giorno a un altro: «dal 3 al 10 agosto», «3-10 agosto», «3 agosto - 10 agosto», «from Dec 28 to Jan
+- Da un'ora a un'altra: «dalle 9 alle 10», «9:00-10:00», «3-4pm», «from 9 to 5», «between 2 and 4», «alle 11 fino alle 13», e
+  subito dopo un giorno «lunedì 9-11», «sabato 22-6» (non «partita domenica 3-1», dove la seconda prima della prima non è
+  un'ora); «dalle 9» da solo è l'inizio. Da un giorno a un altro: «dal 3 al 10 agosto», «3-10 agosto», «3 agosto - 10 agosto», «from Dec 28 to Jan
   3», «da lunedì a venerdì». Quanto dura: «per due ore», «per 90 minuti», «per 1h30», «for an hour and a half», «per due
   settimane da lunedì». Da adesso: «tra due ore», «fra 10 minuti», «tra mezz'ora», «in half an hour». «tutto il giorno», «all day».
 - Ripetizioni: «ogni lunedì», «ogni lunedì e giovedì», «tutti i martedì», «tutte le domeniche», «il lunedì» e «il martedì e il
@@ -170,8 +171,8 @@
 - «alle 6» è alle 18 se il titolo non parte presto («riunione alle 6», «bus alle 6»): «06:45» o «di mattina» lo dicono.
 - Una canzone con un giorno che non è in `NAMES` è un impegno («Saturday in the Park», «3AM Eternal»): per questo la riga non
   compare quando il testo è tutto il nome di una cosa trovata. «Ubuntu 20.10» è alle 20:10.
-- «spostare il dentista da lunedì a martedì» è un impegno da lunedì a martedì; «riunione venerdì 10-12» è venerdì tutto il
-  giorno, con «10-12» nel titolo.
+- «spostare il dentista da lunedì a martedì» è un impegno da lunedì a martedì; «riunione domani 9.30-11» è domani tutto il
+  giorno, con «9.30-11» nel titolo (un'ora coi minuti e una senza, col trattino, non si leggono).
 - Due impegni in una riga con la settimana dopo staccata: «consegna venerdì, revisione la settimana prossima» è il venerdì della
   settimana dopo. Più giorni del mese o dell'anno dopo, detto in fondo, non danno niente («ferie dal 3 al 10 del mese
   prossimo», «ferie dal 3 al 10 agosto dell'anno prossimo»), se l'ultimo non ci cade già («ferie dal 28 dicembre al 6 gennaio

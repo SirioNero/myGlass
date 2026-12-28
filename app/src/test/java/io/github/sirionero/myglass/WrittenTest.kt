@@ -414,6 +414,14 @@ class WrittenTest {
         assertEquals("festa | 2027-01-14..2027-01-15 18:00-02:00", writtenLine("festa dalle 6 alle 2"))
         assertEquals("festa | 2027-01-14..2027-01-15 18:00-02:00", writtenLine("festa dalle 6 alle 02:00"))
         assertEquals("cena | 2027-01-14..2027-01-15 20:00-00:00", writtenLine("cena dalle 20 a mezzanotte"))
+        // Two numbers and a dash right after a day are hours too; not where the second before the first is no hour («3-1» is a score).
+        assertEquals("riunione | 2027-01-18 09:00-11:00", writtenLine("riunione lunedì 9-11"))
+        assertEquals("riunione | 2027-01-15 09:00-11:00", writtenLine("riunione domani 9-11"))
+        assertEquals("lezione | 2027-01-14 14:00-16:00", writtenLine("lezione giovedì 14-16"))
+        assertEquals("visita | 2027-01-18 15:00-16:00", writtenLine("visita lunedì 3-4"))
+        assertEquals("turno | 2027-01-16..2027-01-17 22:00-06:00", writtenLine("turno sabato 22-6"))
+        assertEquals("partita 3-1 | 2027-01-17", writtenLine("partita domenica 3-1"))
+        assertEquals("-", writtenLine("palestra 10-12"))
         // From an hour alone: the begin.
         assertEquals("riunione | 2027-01-15 09:00", writtenLine("riunione dalle 9"))
         // Up to an hour alone is not enough.
