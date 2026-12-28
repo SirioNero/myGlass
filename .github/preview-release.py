@@ -11336,7 +11336,8 @@ def jot_fails():
 
 def jot_app():
     """With the friend chosen as the app of notes, the row says that it opens with the words, and a touch opens it with them, by its
-    activity, and closes the search: nothing is asked of the house. With nowhere chosen there is no row, and no offer."""
+    activity, and closes the search: nothing is asked of the house. Two quick touches open it once, with one note. With nowhere
+    chosen there is no row, and no offer."""
     look_for("veranda", IN_HOUSE, LAMP)
     jot_page()
     jot_chip("Friend", lambda chosen, granted: chosen == FRIENDLY and (granted.get("by") or {}).get("app") == FRIENDLY and granted.get("list") is None)
@@ -11348,10 +11349,26 @@ def jot_app():
     page_shut(JOT_APP, row)
     picture("jot-app-row")
     time.sleep(1)
-    jot_opened(row, FRIENDLY, f"A note of {len(JOT_APP)} letters")
-    given = re.findall(r"The friend is given a note of (\d+) letters: (\w+)", adb("shell", "logcat", "-d", "-s", "Friend"))
-    if given[-1:] != [(str(len(JOT_APP)), hashlib.sha256(JOT_APP.encode()).hexdigest())]:
-        raise Wrong(f"the friend was not given the words that were typed: {given[-1:]}")
+    # Two quick touches, as a finger in a hurry, before the friend is in front: Android is asked to open it once, and it is given
+    # one note. What Android and the friend write from here on.
+    mark = "The check touches the row toward the app of notes twice"
+    adb("shell", "log", "-t", "Friend", shlex.quote(mark))
+    two_touches(centre(find(row)))
+    if not until(lambda: front() == FRIENDLY, 30) or not wait(f"A note of {len(JOT_APP)} letters", within=10):
+        raise Wrong(f"two quick touches on the row have not opened the friend with the words: in front there is {front()}. On the screen: {words()}")
+    time.sleep(3)
+    log = adb("shell", "logcat", "-d", "-s", "Friend", "ActivityTaskManager")
+    if mark not in log:
+        raise Unseen("what Android and the friend have written since the two touches is not in the log any more")
+    after = log.rpartition(mark)[2]
+    given = re.findall(r"The friend is given a note of (\d+) letters: (\w+)", after)
+    opened = re.findall(rf"START u0 \{{act=android\.intent\.action\.CREATE_NOTE [^\n]*cmp={re.escape(FRIENDLY)}/", after)
+    if len(given) > 1 or len(opened) > 1:
+        raise Wrong(f"two quick touches on the row have opened the friend {len(opened)} times, and given it {len(given)} notes")
+    if not opened:
+        raise Unseen(f"the friend is in front, and Android has not written that it was asked to open it: {after[-300:]}")
+    if given != [(str(len(JOT_APP)), hashlib.sha256(JOT_APP.encode()).hexdigest())]:
+        raise Wrong(f"the friend was not given the words that were typed: {given}")
     if notes_asked() != before:
         raise Wrong(f"toward the app of notes the house was asked for {asked_house()[-3:]}")
     home()
@@ -11363,7 +11380,7 @@ def jot_app():
     page_shut(JOT_APP, TRY_PEOPLE)
     if find(row) or find(jot_row(JOT_APP)) or find(JOT_OFFER):
         raise Wrong(f"notes go nowhere, and there is a row for them, or an offer. On the screen: {words()}")
-    return f"the friend was given {given[-1][0]} letters, with the SHA-256 of what was typed"
+    return f"two touches, opened once; the friend was given {given[-1][0]} letters, with the SHA-256 of what was typed"
 
 
 def jot_copy():
@@ -18082,7 +18099,7 @@ STEPS = [
     ("jot-quiet", "nothing that was typed for a note is in what myGlass wrote in the log, nor in its files", jot_quiet),
     # Apart, as all of it would take longer than a group is meant to.
     group("jot-more", OPENED, A_JOT),
-    ("jot-app", "with the friend chosen as the app of notes a touch on the row opens it with the words, asks nothing of the house, and closes the search; with nowhere chosen there is no row, and no offer", jot_app),
+    ("jot-app", "with the friend chosen as the app of notes a touch on the row opens it with the words, asks nothing of the house, and closes the search; two quick touches open it once, with one note; with nowhere chosen there is no row, and no offer", jot_app),
     ("jot-copy", "a copy has that notes go to a list of the house, and nothing of which; put back where nothing was allowed, the page says that in the copy they went to a list at home, and there is no row until a finger chooses it", jot_copy),
     ("jot-more-quiet", "nor is anything that was typed there after the app of notes and a copy", jot_quiet),
     group("jot-fails", OPENED, A_JOT),
