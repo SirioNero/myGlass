@@ -6,8 +6,9 @@
 - **Di un impegno niente va nel log, su disco, in una copia o a un'altra app**: titolo, luogo, ore. Il solo luogo va alla
   mappa del telefono, con un dito sulla sua freccia (`placeWay`), e Android scrive nel suo log di sistema che si apre una
   mappa: con Android 15 e 17 solo `dat=geo:`, senza il luogo (con 13 e 14 non è stato guardato). Nel log c'è quanti ne ha
-  letti e in quanti ms (`The calendar: N times read in M ms`), e di un errore solo il tipo. Quello che si scrive nel campo
-  non va al calendario: si legge tutto qui e si confronta qui. Si tengono in memoria come i contatti, mai su disco.
+  letti e in quanti ms (`The calendar: N times read in M ms`, e per quelli più indietro `The calendar further back: N events
+  read in M ms`, che non dice «times»: le prove contano le volte da quella), e di un errore solo il tipo. Quello che si scrive
+  nel campo non va al calendario: si legge tutto qui e si confronta qui. Si tengono in memoria come i contatti, mai su disco.
 
 ## Il pacchetto `events/`
 
@@ -18,11 +19,20 @@
   si ripete), lontano dal main thread, con le sole colonne che servono. Solo calendari visibili (`visible = 1`); niente di
   annullato (`STATUS`) né di rifiutato da chi ha il telefono (`SELF_ATTENDEE_STATUS`): quei due si scartano in Kotlin
   (`counts`), non nella query, perché un `NULL` non è un valore. Senza permesso, o con un errore, dà null e non lancia.
+- `PhoneCalendar.before(from, to)` legge quello che è finito più indietro dalla tabella degli impegni (`CalendarContract.Events`,
+  una riga per impegno, non per volta): `visible = 1`, `deleted = 0` e `LAST_DATE` nel tratto, un giorno in più per parte, poi
+  tagliato in Kotlin (`over` in `Before.kt`, puro, con `EventsBeforeTest`). Di uno che non si ripete la riga è la sua volta; una
+  volta cambiata di una serie (`ORIGINAL_ID`) è di quella serie; di una serie finita l'ultima volta, che finisce a `LAST_DATE`
+  (Android lo calcola) e dura `DURATION` (`lengthOf`, RFC 5545). Una che si ripete per sempre non ha `LAST_DATE`: le sue volte
+  sono nell'anno. `counts` e `told` come per le volte. Da `Instances` cinque anni di un allenamento settimanale sarebbero 260
+  righe, e Android dovrebbe prima calcolarle; da qui è una. I due tratti si toccano senza sovrapporsi: questo fino a quello che
+  finisce entro un anno fa, `between` da lì (il test con 3.000 impegni a caso).
 - «Tutto il giorno» Android lo scrive in UTC, da mezzanotte del primo giorno a quella dopo l'ultimo: si legge come date
   (`firstDay`, `lastDay`), se no a Roma un compleanno sfora nel giorno dopo e a New York comincia in quello prima. Per
   questo si chiede un giorno in più per parte (`asked`) e si taglia dopo (`between`). Il cambio dell'ora è nei test.
 - Titolo e luogo passano da `told` (una riga, 160 segni): un'altra app può scriverci qualsiasi cosa, anche niente.
-- Di uno che si ripete si mostra una volta (`once`): quella in corso o la prossima, se no l'ultima passata. `every` dice
+- Di uno che si ripete si mostra una volta (`once`): quella in corso o la prossima, se no l'ultima passata. Nella ricerca per
+  parole una tra gli aperti e una tra i passati (`apart`, sotto). `every` dice
   quanto spesso, dove la sua regola lo dice chiaro (`everyOf`: `FREQ` con `INTERVAL` 1); una volta cambiata di una serie,
   che non ha regola sua, si ripete e basta.
 - L'ordine (`nextFirst`): quello in corso e i prossimi, per data, quelli di tutto il giorno prima degli altri dello stesso
@@ -63,8 +73,10 @@
 ## Nella ricerca
 
 - `Group.Events`, titolo «Impegni», tra le persone e la casa; in `slow`, da due lettere. Lo tiene `Planner.kt` (una
-  `Memory` come i contatti): si legge quando qualcuno scrive e la fonte è accesa, da un anno fa a un anno avanti, e se ne va
-  un minuto dopo la ricerca. Mentre lo tiene ascolta il calendario: un secondo dopo un cambio rilegge, e chi ha i risultati
+  `Memory` come i contatti): si legge quando qualcuno scrive e la fonte è accesa, da un anno fa a un anno avanti (`YEAR`, da
+  `Instances`), e nello stesso momento, su un filo suo, quello che è finito fino a cinque anni fa (`BACK`, `before`): la prima
+  risposta aspetta la più lunga delle due, non tutte e due una dopo l'altra. Se quella più indietro non si legge, c'è l'anno.
+  Se ne va un minuto dopo la ricerca. Mentre lo tiene ascolta il calendario: un secondo dopo un cambio rilegge, e chi ha i risultati
   sullo schermo li rifà (`ready`), solo se quello che ha letto non è quello che aveva dato (`Diary.sameAs`): Android avvisa
   per ogni sua scrittura, anche per un promemoria che suona o il colore di un calendario, e ogni volta ripartirebbero tutte
   le fonti lente, con quella che tarda in fondo. **Spenta, o senza permesso, del calendario non si chiede niente, nemmeno all'avvio**
@@ -86,7 +98,25 @@
   scaricare, come per un conto (`dayAsked` in `Search.slow`): «domani» trovava «Domain Blocker», sotto la scheda o, con gli
   impegni spenti, come prima riga, quella di Vai. Per «impegni», «agenda», «appuntamenti» sì: lì un'app di calendari può servire.
   Le parole dei giorni (`DAYS_AFTER`, `WEEKDAYS`) sono anche quelle di un impegno scritto a parole (`ricerca-scrivere.md`).
-- Tre righe, poi «Mostra altri», ma i passati solo se di prossimi non ce n'è (`few`, con `coming`).
+- **Aperto è quello che non è finito** (in corso o da venire), **passato quello che è finito**, e non si mescolano mai
+  (`search/Past.kt`, puro, con `EventsPastTest`). Per le parole di un titolo o di un luogo `Diary.find` dà gli aperti, per data,
+  al più 20 (`MOST`), poi tutti i passati, dall'ultimo (`apart`); di una serie la prossima volta e l'ultima passata, non le
+  cinquanta di un anno. Sotto «Impegni» (`eventsPieces`): la scheda e gli aperti, tre righe e «Mostra altri» come in ogni gruppo
+  (`few`, con `coming` e `over`); in fondo al gruppo la riga «Impegni passati» col loro numero. Senza aperti la scheda è l'ultimo
+  passato, e la riga, se ce ne sono altri, dice «Altri impegni passati». Toccata apre sotto di sé i passati, dall'ultimo: 5, poi
+  «Mostra altri» ne aggiunge 50 alla volta (`PAST_MORE`: migliaia in una colonna sola fermerebbero lo schermo). Quello che sta
+  sopra non si muove; quello sotto scende, e vale un tocco mezzo secondo dopo (`Arrivals`: le righe che si aprono hanno chiavi
+  loro, `arrivals` con `own`). Ritoccata si chiude; altre parole la chiudono (`PastFold`, ricordato con `typed.trim()`). Con le
+  parole del tempo («impegni», «oggi», «domani»…) non c'è: lì è come prima, i passati solo se di prossimi non ce n'è (`folds`).
+- Quanto tempo fa (`agoOf`, accanto a «Passato» solo da 7 giorni): 7–13 «una settimana fa», 14–29 «N settimane fa», 30–364
+  mesi di 30 giorni, da 365 anni (plurali `events_ago_*`). Uno di tutto il giorno finito ieri è «Passato», col giorno «Ieri» e
+  niente «fa». I giorni sono quelli di `dayWord`: «Ieri», «lunedì 23», «12 novembre», con l'anno oltre sei mesi.
+- Le misure con Baïkal e DAVx⁵ veri (`try/baikal-08`, corsa 52243445512, Android 17, sulla 0.8.0): 6.608 impegni in 8 anni sul
+  server, 3.509 volte nell'anno prima e dopo; ogni ricerca le legge una volta, 2.814 volte in 146–643 ms (una volta 1.478). DAVx⁵
+  di serie porta sul telefono solo gli impegni finiti negli ultimi 90 giorni, più le serie (1.366 righe di `Events`): il dentista
+  di tre anni fa c'è solo se in DAVx⁵ si allunga quel limite (il limite degli impegni passati, nelle impostazioni dell'account), o
+  con un calendario che li tiene tutti. Quanto costa la lettura più indietro con migliaia di impegni lo misura `events-past-far`
+  (sotto, e accanto al suo esito).
 - Il primo è una scheda (`EventCard.kt`, il pezzo 8 del design): titolo, quando in grande (in `soft` se è passato), il luogo
   con la freccia che lo apre sulla mappa del telefono (`placeWay`: `geo:0,0?q=` con le sole parole del calendario), in una
   riga alta 40 dp (`PLACE_ROW`). Di uno che si ripete senza luogo, come un compleanno, «Ogni anno» sta nella stessa riga, e
@@ -98,6 +128,19 @@
   destra dove si scrive da destra (arabo, ebraico, «Forza layout da destra a sinistra»), perché la riga si gira da sé e quello
   che si disegna no (`stroke`). Vai apre il primo nel calendario (`Found.byGo`), mai la
   freccia: quella la apre solo un dito. TalkBack legge la scheda in una frase, con l'azione «Apri nel calendario».
+- Una scheda passata ha sopra il titolo la capsula «Passato» (`PastLine` in `search/PastRows.kt`): alta 22 dp, che crescono con
+  la riga, 8 dp ai lati, raggio metà altezza, Small SemiBold 13 sp nel colore dei passati sullo stesso colore al 16% sopra la
+  scheda; a 8 dp «3 settimane fa», Small Medium `soft`; 6 dp sotto il titolo; coi caratteri grandi va a capo (`FlowRow`). La
+  linea del calendario comincia dalla capsula. È una tinta, non un vetro né un tasto. Il colore (`Theme.past`, `ui/PastTint.kt`)
+  parte da un arancio di tinta 28° (`#FF871F`), o da quello del campo `past` del file del tema (`docs/THEMES.md`), e si schiarisce
+  o si scurisce a passi di 0.005 finché la parola si legge 4.5:1 sulla capsula, sopra la scheda di Vai (`marked` su `foundOn`):
+  una volta per tema (`PastTintTest`). Sul vetro di Chiaro, che lascia passare un po' di sfondo, la scheda vera è un poco più scura
+  di quella che il tema calcola. TalkBack comincia la scheda con «Passato, 3 settimane fa.».
+- La riga dei passati è come «Mostra altri» (48 dp, Small Medium a `ROW_TEXT`), con in fondo il numero (Small Medium `soft`) e la
+  freccia `Glyph.Fold` di 18 dp, che gira aprendosi con `Motion.Unfold`, letta dove si disegna (niente si ricompone mentre gira).
+  Coi caratteri grandi il testo va a capo e il numero resta in fondo. Nessuna riga sottile tra lei e il primo passato. Per TalkBack
+  è un bottone col numero («Impegni passati, 7») e lo stato aperto o chiuso (`expand`, `collapse`). Le righe dei passati sono le
+  `EventRow` di sempre.
   Scheda e righe valgono un tocco come le altre righe, mezzo secondo dopo che sono arrivate dove sono (`Arrivals`, `ricerca.md`):
   sono una fonte lenta, e arrivando tardi, o spinte giù da chi arriva in tempo dopo un cambio del calendario, possono finire
   sotto un dito che andava altrove. La freccia no, come i tasti in fondo alle altre righe.
@@ -154,10 +197,15 @@
 - Test puri: `EventsTest` (giorni, UTC a Roma, New York e ai due capi del mondo, il cambio dell'ora, più giorni, una sera
   che va nella notte, ordine, ripetuti, migliaia a caso), `EventWordsTest` (le frasi delle due lingue, coi testi veri),
   `EventLineTest` (la linea su ogni vetro), `SearchEventsTest` (le parole del tempo, cosa si trova, l'ordine, la notte di San
-  Silvestro, le proposte, chi accende cosa, quando si legge e quando no, quando si contano i calendari e cosa dice senza).
+  Silvestro, le proposte, chi accende cosa, quando si legge e quando no, quando si contano i calendari e cosa dice senza),
+  `EventsPastTest` (aperti e passati, le serie, quanto tempo fa, cosa c'è sotto «Impegni», le chiavi per `Arrivals`),
+  `EventsBeforeTest` (la tabella degli impegni, `DURATION`, i due tratti che si toccano, le due letture insieme), `PastTintTest`.
 - Nella Preview della release i gruppi `events`, `events-more` ed `events-seen` (`prove-controlli.md`): spenti non si legge
   niente, il sì e il no di Android, la scheda, la mappa, il calendario su quel giorno, un cambio, più di 2.000 volte, un
-  titolo di 10.000 lettere, il permesso tolto, il log e i file senza una parola degli impegni, e le foto in ogni tema. Del widget
+  titolo di 10.000 lettere, il permesso tolto, il log e i file senza una parola degli impegni, e le foto in ogni tema. I passati
+  in `events-past`, `events-past-more` (TalkBack, e 6.400 impegni in otto anni scritti nel database del calendario: la lettura più
+  indietro deve durare meno di quella dell'anno) ed `events-past-seen` (le foto `past`, `open`, `fold`, `series`, `yesterday`
+  sotto Chiaro su una foto scura, Scuro, Carta e al 200%). Del widget
   `AgendaTest` e i gruppi `agenda` e `agenda-more`, e nel debug le foto del gruppo `agenda`. Senza calendari `events-none` ed
   `events-none-seen`: il widget, «domani», «impegni», la pagina, la spiegazione che apre il Calendario dell'emulatore, poi un
   calendario che arriva, si nasconde e torna; e le foto sopra la foto scura e al 200%. Con Fossify vero no: che prenda
