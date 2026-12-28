@@ -86,7 +86,10 @@
   scaricare, come per un conto (`dayAsked` in `Search.slow`): «domani» trovava «Domain Blocker», sotto la scheda o, con gli
   impegni spenti, come prima riga, quella di Vai. Per «impegni», «agenda», «appuntamenti» sì: lì un'app di calendari può servire.
   Le parole dei giorni (`DAYS_AFTER`, `WEEKDAYS`) sono anche quelle di un impegno scritto a parole (`ricerca-scrivere.md`).
-- Tre righe, poi «Mostra altri», ma i passati solo se di prossimi non ce n'è (`few`, con `coming`).
+- Tre righe, poi «Mostra altri», ma i passati solo se di prossimi non ce n'è (`few`, con `coming`). Al più 60 (`MOST_EVENTS` in
+  `Days.kt`), dove le altre fonti ne danno 20 (`Search.MOST`): un giorno di un calendario vero (Baïkal, 28 dicembre 2026) ne aveva
+  22, e i due della sera mancavano senza che niente lo dicesse. «Mostra altri» le compone tutte insieme, nella voce della sezione
+  come per le altre fonti: sono righe leggere, due testi e la linea, e la prima risposta ne compone tre.
 - Il primo è una scheda (`EventCard.kt`, il pezzo 8 del design): titolo, quando in grande (in `soft` se è passato), il luogo
   con la freccia che lo apre sulla mappa del telefono (`placeWay`: `geo:0,0?q=` con le sole parole del calendario), in una
   riga alta 40 dp (`PLACE_ROW`). Di uno che si ripete senza luogo, come un compleanno, «Ogni anno» sta nella stessa riga, e
@@ -138,6 +141,11 @@
   Vai salta: `ricerca.md`); nella pagina «Ricerca», sotto l'interruttore degli impegni, una riga con «Perché?» (`Stuck`), solo con
   gli impegni accesi, il permesso dato e zero calendari. Ognuno porta la stessa spiegazione, un `Ask` (`events/NoCalendar.kt`):
   «Nessun calendario da leggere», cosa li crea e cosa fare, col nome dell'app di calendario se ce n'è una sola.
+- Le sue parole: Android «non ne ha da mostrare», perché si contano solo i visibili, e chi li ha nascosti tutti, o li ha in un
+  profilo di lavoro o in uno spazio privato, ne ha. La sincronizzazione viene dopo il calendario («Poi, se…»), perché da sola non
+  trova niente (sotto). Tre righe al 100% e sei al 200% con «Calendario» e senza nome (il direttore artistico: niente parola da
+  sola sull'ultima); con un nome di quindici lettere o più, in italiano, quattro. Con e senza nome sono la stessa frase
+  (`EventWordsTest`), e `NONE_DETAIL` nelle prove la confronta parola per parola.
 - Quale app (`calendarKeeper`, con `keeperOf` puro): quelle che prendono `ACTION_INSERT` di un impegno, che myGlass vede grazie
   alle `<queries>` di `MAIN`/`LAUNCHER` (un calendario senza icona non si vede). Una, o quella scelta da Android tra più: il suo
   nome e «Apri <nome>», che la apre come la Home. Più, nessuna scelta: «un'app» e «Apri il calendario», cioè l'app di calendario
@@ -146,8 +154,8 @@
   telefono senza calendari non basta, risponde «Non é stato trovato nessun calendario sincronizzabile» (52222479638). Prima
   serve un calendario di Android: lo fa un account, o Etar («Aggiungi calendario offline»); spuntato in Fossify, un impegno nuovo
   ci va da sé e myGlass lo trova subito (52224570464). Chi in Fossify aveva già salvato qualcosa ha ancora «Calendario locale»
-  scelto, e lo cambia in ogni impegno; quelli vecchi restano dov'erano (52227551906). Lì myGlass ha un calendario da leggere,
-  vuoto, e dice «Niente in programma»: di più non può sapere.
+  scelto: lo cambia una volta, e i nuovi ci vanno da sé (52229726349); quelli vecchi restano dov'erano (52227551906). Lì myGlass
+  ha un calendario da leggere, vuoto, e dice «Niente in programma»: di più non può sapere.
 
 ## Prove
 
@@ -160,5 +168,6 @@
   titolo di 10.000 lettere, il permesso tolto, il log e i file senza una parola degli impegni, e le foto in ogni tema. Del widget
   `AgendaTest` e i gruppi `agenda` e `agenda-more`, e nel debug le foto del gruppo `agenda`. Senza calendari `events-none` ed
   `events-none-seen`: il widget, «domani», «impegni», la pagina, la spiegazione che apre il Calendario dell'emulatore, poi un
-  calendario che arriva, si nasconde e torna; e le foto sopra la foto scura e al 200%. Con Fossify vero no: che prenda
-  `ACTION_INSERT` di un impegno, e che il tasto dica «Apri Fossify Calendar», non l'ha visto nessuna prova.
+  calendario che arriva, si nasconde e torna; e le foto sopra la foto scura e al 200%. Fossify prende `ACTION_INSERT` e Android
+  lo chiama «Calendario», quindi il tasto dice «Apri Calendario»: lo ha visto la scheda di `EventApp`, che fa la stessa domanda
+  (`ci/preview-try-fossify-row-17`), non una prova di questo ramo.
