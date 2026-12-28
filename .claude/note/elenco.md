@@ -73,7 +73,8 @@
   e mai più grande (`ShelfFit.spaced`): con l'icona dell'elenco, su un telefono stretto con tre colonne e le icone più grandi,
   era più larga del suo posto, e `size` la stringeva a un ovale. È la stessa immagine dell'elenco disegnata più piccola, come
   fa una raccolta (`requiredSize` e `graphicsLayer` in `ListedApp`, nessuna immagine nuova), e il suo menu solleva la copia
-  dal suo posto e grande così, non grande come sulla Home. `ShelvesTest` guarda che l'icona stia nel suo posto.
+  dal suo posto e grande così, non grande come sulla Home. `ShelvesTest` guarda che l'icona stia nel suo posto; la foto con le
+  icone al 130% è `space-collections-large` (`prove-controlli.md`).
 - Mentre una raccolta è aperta (`Opening` e `Scrolled` in `home/OpenCollection.kt`, con test):
   - Due tocchi svelti sono uno. Aprirla dalle icone piccole, o chiuderla toccando fuori, mette altro sotto il dito, e un secondo
     tocco che scende entro 300 ms non fa niente (`Sheet.gaveWay`, che `strayTouches` in `home/Stage.kt` già guarda). Indietro
