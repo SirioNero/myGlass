@@ -36,8 +36,10 @@ Prima i più in vista.
    quello che c'è (`newPart` in `widget/Editor.kt`). Dove ci sono altre parti, una striscia in basso: x 0, y 0,55, larga 1, alta
    0,45 (da provare). Occhio, sulle foto (`playing-editor`).
 6. **Salvare di nuovo un widget rifà la domanda** dopo un «Non ora»: basta cambiare il colore dell'Agenda o di «In riproduzione»
-   (`asks(spec)` in `MainActivity.kt` anche con `screen.tile != null`). Chiedere solo quando il widget arriva sulla Home, come
-   dice `widget.md`. Rilettura, letto.
+   (`asks(spec)` in `MainActivity.kt` anche con `screen.tile != null`). Chiedere quando sulla Home arriva una parte che vuole un
+   permesso: con un widget nuovo, o in uno che c'era e non l'aveva (`screen.spec`, com'era all'apertura dell'editor). Solo
+   all'arrivo del widget, «In riproduzione» o un'Agenda aggiunti a uno già sulla Home non chiederebbero niente fino a un tocco.
+   Rilettura, letto.
 7. **«Dalla foto» tra due colori quasi pari** (un cielo azzurro e un tramonto pesca): la foto delle prove scurita di 0,3 dà
    #CA9F88 con Android 17 e #94A5C7 con 15. Strade: i pari entro 10 livelli verso il più chiaro, solo tra i gruppi di almeno 16
    livelli (se no un grigio toglie il colore a una foto che ce l'ha); o il colore cercato prima dello scurimento
