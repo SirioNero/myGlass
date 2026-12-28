@@ -5,8 +5,8 @@ cambia si cambia, e la storia sta in git (la 0.7 fino a e151306c, la 0.8 a 68e93
 
 ## Da dove si riparte
 
-**Un coordinatore alla volta.** Quello di prima (commit firmati `session_01DJSPDvKbqeokE6uhtcXkHa`) ha fermato le sue squadre alle 18:10 UTC e non
-scrive più: il lavoro è tutto sui rami. Chi riprende guarda prima chi ha scritto gli ultimi commit, poi va in quest'ordine:
+**Un coordinatore alla volta.** Dalle 18:30 UTC del 28 dicembre è quello dei commit firmati `session_01SncfSqiDYyCw5s3UwnTBm3`. Quello di prima
+(`session_01DJSPDvKbqeokE6uhtcXkHa`) ha fermato le sue squadre alle 18:10 UTC e non scrive più: il lavoro è tutto sui rami. Chi riprende guarda prima chi ha scritto gli ultimi commit, poi va in quest'ordine:
 
 1. **Chiudere la 0.9.0** (qui sotto): leggere le due corse dell'aggiornamento, `saved.sh`, unire `feature/saved-0.9`.
 2. **Quello che l'utente dice della 0.9.0** appena la usa: viene prima di tutto. Un guasto esce con una 0.9.1, da `release/v0.9.0`.
