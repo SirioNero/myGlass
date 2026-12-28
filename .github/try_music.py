@@ -99,9 +99,31 @@ def by_id(tag, within=20, scroll=True):
         if box and box[3] < 2250:
             return box
         if scroll:
-            pr.touch("swipe", 540, 1800, 540, 1000, 800)
+            # From the right edge, where no field is: a finger that begins on a field of Xonos does not move the page.
+            pr.touch("swipe", 1060, 1800, 1060, 1000, 800)
         time.sleep(1)
     raise pr.Unseen(f"{tag} is not on the screen of Xonos. On the screen: {pr.words()}")
+
+
+def settled(tag, within=20):
+    """Waits until what has this tag stays where it is: the Music Assistant that Xonos finds on the network (that of this
+    machine) comes on the screen a few seconds after it opens, above the address, and moves it down under a finger that was
+    going to touch it."""
+    end, before = time.monotonic() + within, None
+    while time.monotonic() < end:
+        box = ids().get(tag)
+        if box and box == before:
+            return
+        before = box
+        time.sleep(3)
+
+
+def written(tag):
+    """What uiautomator reads in the field with this tag: "" if nothing, or if it is not on the screen."""
+    for node in pr.ui.dump():
+        if node.get("resource-id", "") == tag:
+            return node.get("text", "")
+    return ""
 
 
 def keyboard_away():
@@ -135,8 +157,21 @@ def xonos_connected():
     mark("Xonos opened for the first time")
     adb("shell", "am", "start", "-W", "-n", f"{XONOS}/.phone.MainActivity")
     time.sleep(5)
+    settled("field_home")
     pr.picture("xonos-first")
-    write_in("field_home", SERVER)
+    for attempt in range(3):
+        if attempt:
+            # What is there goes first: to the end of the field, and back over it.
+            box = by_id("field_home")
+            pr.touch("swipe", *pr.centre(box) * 2, 60)
+            time.sleep(1.5)
+            adb("shell", "input keyevent 123 " + " ".join(["67"] * 40))
+            keyboard_away()
+        write_in("field_home", SERVER)
+        said = written("field_home")
+        if SERVER.split("//")[-1] in said:
+            break
+        say(f"  the address did not go into Xonos (it reads “{said}”)" + (": written again" if attempt < 2 else ""))
     write_in("field_username", USER)
     write_in("field_password", PASSWORD)
     pr.picture("xonos-written")
