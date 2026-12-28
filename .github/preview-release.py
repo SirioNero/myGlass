@@ -18854,7 +18854,7 @@ def baikal_ready():
     if (BAIKAL / "failed").exists():
         raise NoStart(f"Baïkal did not start: {(BAIKAL / 'failed').read_text().strip()}; {log[-300:]}")
     adb("reverse", f"tcp:{BAIKAL_PORT}", f"tcp:{BAIKAL_PORT}")
-    said = adb("shell", f"echo | nc -w 3 127.0.0.1 {BAIKAL_PORT} > /dev/null && echo open || echo shut").strip()
+    said = adb("shell", f"echo | nc -w 3 127.0.0.1 {BAIKAL_PORT} > /dev/null && echo open || echo shut; command -v requestsync || echo no requestsync").strip().replace("\n", "; ")
     made = baikal_made()
     kept = {key: value for key, value in made.items() if key not in ("per_day", "every_time")}
     (OUT / "baikal-made.json").write_text(json.dumps(kept, ensure_ascii=False, indent=1))
@@ -18898,13 +18898,12 @@ def top_now():
     head = next((at for at, line in enumerate(lines) if "%CPU" in line and "PID" in line), None)
     if head is None:
         return {}
-    column = lines[head].split().index(next(word for word in lines[head].split() if "%CPU" in word))
     busy = {}
     for line in lines[head + 1:]:
-        parts = line.split()
-        if len(parts) > column and any(w in parts[-1] for w in ("myglass", "davdroid", "calendar", "fossify", "system_server", "systemui")):
-            with suppress(ValueError):
-                busy[parts[-1][-28:]] = float(parts[column].rstrip("%"))
+        # PID USER PR NI VIRT RES SHR S %CPU %MEM TIME+ ARGS: the head says «S[%CPU]», one word, where a row has two.
+        row = re.match(r"\s*\d+\s+\S+\s+\S+\s+\S+\s+\S+\s+\S+\s+\S+\s+[A-Z]\s+([\d.]+)\s+[\d.]+\s+\S+\s+(\S+)", line)
+        if row and any(w in row[2] for w in ("myglass", "davdroid", "calendar", "fossify", "system_server", "systemui", "acore")):
+            busy[row[2][-28:]] = float(row[1])
     return busy
 
 
@@ -19002,22 +19001,16 @@ def davx5_ticked():
         baikal_page("baikal-4-no-calendars")
         raise Wrong(f"DAVx5 does not list the calendars of the server. On the screen: {words()}")
     baikal_page("baikal-4-calendars")
-    for _ in range(3):
-        switches = davx5_switches()
-        for name, (where, ticked) in switches.items():
-            if not ticked:
-                touch("swipe", *centre(where) * 2, 60)
-                time.sleep(2)
-        switches = davx5_switches()
-        if len(switches) == len(BAIKAL_CALENDARS) and all(ticked for _, ticked in switches.values()):
-            break
-        # Some of them further down.
-        touch("swipe", 540, 1700, 540, 1100, 1000)
-        time.sleep(2)
+    switches = davx5_switches()
+    if len(switches) < len(BAIKAL_CALENDARS):
+        raise Wrong(f"DAVx5 has the switches of {sorted(switches)} only. On the screen: {words()}")
+    for name, (where, ticked) in switches.items():
+        if not ticked:
+            touch("swipe", *centre(where) * 2, 60)
+            time.sleep(0.5)
+    touch("keyevent", "KEYCODE_HOME")
     seen = None
-    baikal_page("baikal-4-ticked")
-    baikal_note(f"the switches: {davx5_switches()}")
-    time.sleep(3)
+    BAIKAL_SAID.append(f"the four ticked, and the Home: {provider_count()} events in the calendar of Android then")
     return provider_calendars()
 
 
@@ -19068,15 +19061,13 @@ def sync_sampled(phases, expected, most=900):
 
 
 def baikal_sync():
-    """The first big sync, as it comes: «Sincronizza ora» in DAVx5, and then myGlass on the Home with the widget of the events for a minute
+    """The first big sync, as it comes once the calendars are ticked: myGlass on the Home with the widget of the events for a minute
     and a half, and then the search open on «impegni» until the calendar of Android stops growing. How many times myGlass read it, in how
     long, how it drew, who took the processor; and at the end, whether what it shows is what there is."""
     made = baikal_made()
     expected = made["events_ending_in_the_last_90_days_or_later"]
     before = provider_count()
     (OUT / "baikal-cpuinfo-before.txt").write_text(adb("shell", "dumpsys", "cpuinfo"))
-    if not baikal_press("Sincronizza ora", "Sincronizza", "Synchronize now", package=DAVX5, wait=1):
-        baikal_note("no «Sincronizza ora»: the sync is left to what ticking the calendars started")
 
     def search():
         go(lambda: find("Cerca") and tap("Cerca"), FIELD)
@@ -19099,7 +19090,11 @@ def baikal_sync():
                 f"{expected} on the server since 90 days ago; it got there in {took} s. " + " | ".join(lines) + "; cpuinfo: " + " ; ".join(ours[:8]))
     home()
     picture("baikal-5-home-after")
-    baikal_note(f"the widget after the sync says: {[said_ for said_, _ in agenda_said()][:3]}")
+    now = emulator_day()[0]
+    coming = [title for title, begin, end, *_ in made["today_shown"] + made["tomorrow"] if end > now][:3]
+    widget = " ".join(said_ for said_, _ in agenda_said())
+    baikal_note(f"the widget after the sync says: «{widget[:400]}»; of the first three still to come, {coming}, it has "
+                f"{[title for title in coming if title and title in widget]}")
     return " | ".join(lines)[:600]
 
 
@@ -19110,37 +19105,41 @@ def found_titles():
 
 
 def gathered(field):
-    """All the events that the search shows for what was typed: «Mostra altri» touched, and the list scrolled to its end. In the order
-    in which they come."""
-    titles, still = [], 0
+    """All the events that the search shows for what was typed: «Mostra altri» touched, and the list scrolled until the web, which is
+    under them. In the order in which they come."""
+    titles = []
     begin_to_scroll(field)
-    for _ in range(14):
-        time.sleep(1)
+    for _ in range(9):
         now = found_titles()
-        new = [title for title in now if title not in titles]
-        titles += new
-        if find("Mostra altri"):
+        titles += [title for title in now if title not in titles]
+        more = find("Mostra altri")
+        web = find("Sul web")
+        if more and (not web or more[1] < web[1]):
             tap("Mostra altri")
-            time.sleep(3)
+            time.sleep(2)
             continue
-        still = still + 1 if not new else 0
-        if still >= 2:
+        if web and centre(web)[1] < 2000:
             break
-        touch("swipe", 540, 1800, 540, 900, 1500)
-        time.sleep(2)
+        touch("swipe", 540, 1900, 540, 700, 1200)
+        time.sleep(1)
     return titles
 
 
-def baikal_words(typed, expected, picture_as, hidden=()):
-    """What the search finds for [typed]: all of it, and of [expected] (titles) which it has; none of [hidden]."""
+def baikal_words(typed, expected, picture_as, hidden=(), whole=True):
+    """What the search finds for [typed], with no accent, as adb types: all of it where [whole], else what the first screen has; and of
+    [expected] (titles) which it has; none of [hidden]."""
     since = clock()
-    look_for(typed, within=30, read=False)
-    field = find(typed)
+    home()
+    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    type_in(typed)
     on_screen(lambda: find(IN_EVENTS) or found_titles(), 25)
+    time.sleep(2)
     picture(f"baikal-6-{picture_as}")
     first = found_titles()
-    titles = gathered(field or [540, 400, 540, 400])
-    picture(f"baikal-6-{picture_as}-end")
+    field = find(typed) or [540, 230, 540, 230]
+    titles = gathered(field) if whole else first
+    if whole:
+        picture(f"baikal-6-{picture_as}-end")
     short = lambda title: (title or "Senza titolo")[:40]
     missing = [title for title in expected if not any(short(one).startswith(short(title)[:30]) or short(title).startswith(short(one)[:30]) for one in titles)]
     shown_hidden = [title for title in hidden if any(one.startswith(title) for one in titles)]
@@ -19162,19 +19161,20 @@ def baikal_found():
     training = [one[3] for one in sorted(shown, key=lambda one: one[0]) if one[1] > now and (one[3] or "").startswith("Allenamento")][:3]
     probe = lambda kind: [one["title"] for one in made["probes"][kind]]
     results, wrong = [], []
-    for typed, expected, name, hidden in (
-            ("domani", tomorrow, "domani", [title for title in probe("tomorrow-hidden")]),
-            ("oggi", today, "oggi", ()),
-            ("impegni", coming, "impegni", ()),
-            (made["weekday"]["word"], [one[0] for one in made["weekday"]["shown"]], "weekday", ()),
-            ("allenamento", training, "allenamento", ()),
-            ("rinnovo", probe("once"), "once", ()),
-            ("orsa", probe("place"), "place", ()),
-            ("universita", probe("accent"), "accent", ()),
-            ("tagliando", (), "two-years-ago", probe("two-years-ago")),
-            ("oculistica", (), "months-ago", ())):
+    plain = lambda word: word.translate(str.maketrans("àèéìòù", "aeeiou"))
+    for typed, expected, name, hidden, whole in (
+            ("domani", tomorrow, "domani", [title for title in probe("tomorrow-hidden")], True),
+            ("oggi", today, "oggi", (), True),
+            ("impegni", coming, "impegni", (), True),
+            (plain(made["weekday"]["word"]), [one[0] for one in made["weekday"]["shown"]], "weekday", (), True),
+            ("allenamento", training, "allenamento", (), True),
+            ("rinnovo", probe("once"), "once", (), False),
+            ("orsa", probe("place"), "place", (), False),
+            ("universita", probe("accent"), "accent", (), False),
+            ("tagliando", (), "two-years-ago", probe("two-years-ago"), False),
+            ("oculistica", (), "months-ago", (), False)):
         try:
-            titles, missing, shown_hidden = baikal_words(typed, expected, name, hidden)
+            titles, missing, shown_hidden = baikal_words(typed, expected, name, hidden, whole)
         except (Wrong, Unseen) as error:
             wrong.append(f"«{typed}»: {error}")
             continue
@@ -19335,8 +19335,6 @@ def baikal_account(all_events=False):
 def baikal_quick():
     """The same, as it comes, and the first sync waited for."""
     said = baikal_account()
-    adb("shell", "logcat -c")
-    baikal_press("Sincronizza ora", "Synchronize now", package=DAVX5, wait=1)
     count, seconds = provider_filled()
     home()
     picture("baikal-quick-home")
@@ -19347,12 +19345,10 @@ def baikal_quick():
 
 
 def baikal_all_sync():
-    """All the events of the server come, with myGlass on the Home with the widget: how long, how many times myGlass reads the
-    calendar meanwhile, how it draws, who takes the processor."""
+    """All the events of the server come, as the four calendars ticked with no limit to the past bring them, with myGlass on the Home
+    with the widget: how long, how many times myGlass reads the calendar meanwhile, how it draws, who takes the processor."""
     made = baikal_made()
     (OUT / "baikal-cpuinfo-before.txt").write_text(adb("shell", "dumpsys", "cpuinfo"))
-    adb("shell", "logcat -c")
-    baikal_press("Sincronizza ora", "Synchronize now", package=DAVX5, wait=1)
     samples, said = sync_sampled([("all-home", lambda: touch("keyevent", "KEYCODE_HOME"), None)], made["events"], most=840)
     (OUT / "baikal-sync-all.txt").write_text("\n".join(f"{at:4d} s  {count:5d} events  {busy}" for at, count, busy in samples) + "\n")
     (OUT / "baikal-cpuinfo-all.txt").write_text(adb("shell", "dumpsys", "cpuinfo"))
@@ -19482,7 +19478,7 @@ def davx5_sync_now():
     adb("shell", "am", "start", "-n", f"{DAVX5}/.ui.AccountsActivity")
     time.sleep(3)
     baikal_press(account or "", package=DAVX5)
-    baikal_press("Sincronizza ora", "Synchronize now", package=DAVX5, wait=1)
+    baikal_press("Sincronizza adesso", "Synchronize now", package=DAVX5, wait=1)
     return f"its button (requestsync said {said[-200:]})"
 
 
