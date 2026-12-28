@@ -93,6 +93,9 @@ enum class Glyph(val path: String) {
 
     /** And the way with Lightning. */
     Bolt("M13.25 3.75L6.75 13H11.75L10.75 20.25L17.25 11H12.25Z"),
+
+    /** What a music app plays at once: its middle is that of the square, as the eye sees a triangle. */
+    Play("M8.9 6.3V17.7L18.3 12Z"),
 }
 
 /**

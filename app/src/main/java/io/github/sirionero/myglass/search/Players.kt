@@ -58,8 +58,11 @@ internal sealed interface Heard {
     /** It is asked, and has not answered yet. */
     data object Asking : Heard
 
-    /** Its [songs], the best first. None when it has nothing for those words. */
-    class Songs(val songs: List<Track>) : Heard
+    /**
+     * Its [songs], the best first. None when it has nothing for those words. With [more] while it looks in its other services too,
+     * of which the songs come under these.
+     */
+    class Songs(val songs: List<Track>, val more: Boolean = false) : Heard
 
     /** It doesn't let myGlass look in it, or can't look for anything. */
     data object Refused : Heard
@@ -70,6 +73,19 @@ internal sealed interface Heard {
      */
     data object Late : Heard
 }
+
+/**
+ * Whether an app that was asked is asked once more, by itself, while its row still says that it is asked: one that has not answered
+ * in time, which may have been waking. As Xonos, while it connects again to its server: it keeps the question, and has the answer
+ * ready for the second. Once: the second answer is the answer.
+ */
+internal fun askAgain(heard: Heard): Boolean = heard == Heard.Late
+
+/**
+ * The songs of a first answer and, under them, those of the [rest], which the app found looking in its other services too: none
+ * among them, and none twice, by their ids. [SONGS] at the most.
+ */
+internal fun List<Track>.withRest(rest: List<Track>): List<Track> = (this + rest).distinctBy { it.id }.take(SONGS)
 
 /**
  * The music apps that would not let themselves be searched, by their packages, once [app] has [heard] what it said: one that said
@@ -83,14 +99,13 @@ internal fun Set<String>.after(app: String, heard: Heard): Set<String> = when (h
 }
 
 /**
- * The music apps whose names are in the row that sends the words, of these that are on: not one that would not let itself be
- * searched ([refused]), unless it opens on its own results ([PlayerApp.opens]) or has a search of its own ([PlayerApp.searches]),
- * which its name opens; or unless it said so for the words that are typed now ([saidNo]), with its name in the row already. That
- * one keeps its place until other words, and nobody asks it anything: the row does not go from under a finger, nor does what is
- * under it come up.
+ * The music and video apps that have a row of their own under what is typed, of these that are on: not one that can't be searched
+ * ([Manner.Refuses]: it would not let itself be searched since myGlass started, [refused], and it opens on no results of its own),
+ * unless it said so for the words that are typed now ([saidNo]), with its row there already. That one keeps its place until other
+ * words, and nobody asks it anything: the row does not go from under a finger, nor does what is under it come up.
  */
 internal fun List<PlayerApp>.inRow(refused: Set<String>, saidNo: Set<String>): List<PlayerApp> =
-    filter { it.opens || it.app !in refused || it.searches != null || it.app in saidNo }
+    filter { it.manner(refused) != Manner.Refuses || it.app in saidNo }
 
 /** What the music app [app] has said for [words], when it was [asked]: each time that it is asked is another. */
 internal class Reply(val words: String, val app: String, val heard: Heard, val asked: Long)
@@ -133,15 +148,13 @@ internal fun ownCover(scheme: String?, authority: String?, app: String, owner: (
 private val AUTHORITY = Regex("""[A-Za-z0-9._-]+""")
 
 /**
- * What came late, in the order it came: the slow sources that answered when the rest was on the screen already ([found]), and what
- * the music apps that were asked answered, by their packages ([asked]). [before] is the order of the last time: what is still there
- * keeps its place, and what is new goes under it. So nothing on the screen moves, whoever answers first. With the pieces, their
- * order, for the next time.
+ * What came late, in the order it came: the slow sources that answered when the rest was on the screen already ([found]). [before]
+ * is the order of the last time: what is still there keeps its place, and what is new goes under it. So nothing on the screen moves,
+ * whoever answers first. With the pieces, their order, for the next time.
  */
-internal fun <T> arrived(found: List<Section<T>>, asked: List<String>, before: List<String>): Pair<List<Piece<T>>, List<String>> {
+internal fun <T> arrived(found: List<Section<T>>, before: List<String>): Pair<List<Piece<T>>, List<String>> {
     val pieces = LinkedHashMap<String, Piece<T>>()
     for (section in found) pieces["group ${section.group.name}"] = Piece.Rows(section)
-    for (app in asked) pieces["app $app"] = Piece.Asked(app)
     val order = before.filter { it in pieces } + pieces.keys.filter { it !in before }
     return order.map { pieces.getValue(it) } to order
 }

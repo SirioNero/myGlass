@@ -193,6 +193,7 @@ internal val Found.reached: Reached?
         is Found.Web -> Reached(Reached.WEB, with?.app.orEmpty())
         is Found.InStore -> Reached(Reached.PACKAGE, store.id)
         is Found.Download -> Reached(Reached.DOWNLOAD, app.id)
+        is Found.Listen -> Reached(Reached.PACKAGE, app.app)
         is Found.App, is Found.Sum, is Found.Call, is Found.Chat, is Found.Text, is Found.Notice, is Found.Plan, is Found.Jot, Found.Space,
         is Found.Free, is Found.NoCalendar, is Found.FromWeb, is Found.Again -> null
     }

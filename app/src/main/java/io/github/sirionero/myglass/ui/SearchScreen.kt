@@ -53,6 +53,7 @@ import io.github.sirionero.myglass.search.FamilyRow
 import io.github.sirionero.myglass.search.Group
 import io.github.sirionero.myglass.search.HouseLine
 import io.github.sirionero.myglass.search.KEEPS
+import io.github.sirionero.myglass.search.Manner
 import io.github.sirionero.myglass.search.NotLearned
 import io.github.sirionero.myglass.search.NoteHouse
 import io.github.sirionero.myglass.search.Notes
@@ -70,6 +71,7 @@ import io.github.sirionero.myglass.search.copiedTo
 import io.github.sirionero.myglass.search.fresh
 import io.github.sirionero.myglass.search.listChips
 import io.github.sirionero.myglass.search.looks
+import io.github.sirionero.myglass.search.manner
 import io.github.sirionero.myglass.search.namesOf
 import io.github.sirionero.myglass.search.noteHouse
 import io.github.sirionero.myglass.search.notesSays
@@ -231,10 +233,11 @@ private fun EngineBlock(search: Search, sight: Boolean) = Block(stringResource(R
 }
 
 /**
- * The music apps of the phone that let somebody look for something in them, if there is one. Under the title, once for all of them,
- * what a touch on the name of one under the results sends, and to whom; then each with its switch, off until it is turned on here,
- * with a finger, and under its name only what is its own: that it was on in a copy, which brings no grant with it, or that it would
- * not let itself be searched. Who has the screen read hears with each switch what that app receives, by its name.
+ * The music and video apps of the phone that somebody may look for something in, if there is one. Under the title, once for all of
+ * them, what a touch on the row of one under the results sends, and to whom; then each with its switch, off until it is turned on
+ * here, with a finger, and under its name only what is its own: that it was on in a copy, which brings no grant with it, or how its
+ * row works ([manner]): it answers here, it opens on its own results, or it can't be searched. Who has the screen read hears with
+ * each switch what that app receives, by its name.
  */
 @Composable
 private fun PlayersBlock(search: Search, sight: Boolean) {
@@ -264,10 +267,14 @@ private fun PlayersBlock(search: Search, sight: Boolean) {
             for ((at, app) in apps.withIndex()) key(app.app) {
                 if (at > 0) Hairline()
                 val line = playerLine(app.app, chosen.players, granted.players)
-                val own = when {
-                    line == PlayerLine.On && app.app in refused && !app.opens -> stringResource(R.string.player_refused)
-                    line == PlayerLine.Copied -> stringResource(R.string.search_player_copied)
-                    else -> null
+                val own = if (line == PlayerLine.Copied) {
+                    stringResource(R.string.search_player_copied)
+                } else {
+                    when (app.manner(refused)) {
+                        Manner.Answers -> stringResource(R.string.search_player_answers)
+                        Manner.Opens -> stringResource(R.string.search_player_opens)
+                        Manner.Refuses -> stringResource(R.string.player_refused)
+                    }
                 }
                 val receives = stringResource(R.string.search_player_detail, app.label)
                 SwitchLine(app.label, own, line == PlayerLine.On, heard = "${app.label}, ${listOfNotNull(own, receives).joinToString(". ")}") {
