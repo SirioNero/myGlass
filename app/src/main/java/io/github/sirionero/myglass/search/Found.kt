@@ -61,8 +61,9 @@ sealed interface Found {
 
     /**
      * A time of an event of the calendar, and when it is as it was [said] at the moment it was found, and whether it was still
-     * [coming] then, or going on. Under the title of the [day] that was typed its row does not say that day again. One found by its
-     * place alone says it in its row ([byPlace]). The first is a [card], the others are rows.
+     * [coming] then, or going on: else it is over, and was so for so long ([ago], from a week on). Under the title of the [day] that
+     * was typed its row does not say that day again. One found by its place alone says it in its row ([byPlace]). The first is a
+     * [card], the others are rows.
      */
     data class Event(
         val event: io.github.sirionero.myglass.events.Event,
@@ -71,6 +72,7 @@ sealed interface Found {
         val day: LocalDate?,
         val byPlace: Boolean,
         val card: Boolean,
+        val ago: Ago? = null,
     ) : Found {
         override val id get() = "event ${event.id} ${event.begin}"
     }

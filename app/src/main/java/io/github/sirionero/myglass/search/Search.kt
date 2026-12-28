@@ -16,6 +16,7 @@ import io.github.sirionero.myglass.apps.asksForSpace
 import io.github.sirionero.myglass.apps.owner
 import io.github.sirionero.myglass.events.PhoneCalendar
 import io.github.sirionero.myglass.events.ahead
+import io.github.sirionero.myglass.events.lastDay
 import io.github.sirionero.myglass.events.said
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.notices.Notices
@@ -412,18 +413,25 @@ class Search private constructor(private val context: Context) {
     }
 
     /**
-     * The events that are [wanted], each as it is said now: the first is a card. Under a day that was typed and has none, what says
-     * so; but not where the calendar could not be read, which says nothing of that day; and where there is no calendar to read, that
-     * ([Diary.nothing]).
+     * The events that are [wanted], each as it is said now, and of one that is over how long ago: the first is a card. Under a day that
+     * was typed and has none, what says so; but not where the calendar could not be read, which says nothing of that day; and where
+     * there is no calendar to read, that ([Diary.nothing]).
      */
     private suspend fun planned(wanted: Wanted): Section<Found> {
         val now = System.currentTimeMillis()
         val zone = ZoneId.systemDefault()
-        val day = dayAsked(wanted.typed, LocalDate.ofInstant(Instant.ofEpochMilli(now), zone))
+        val today = LocalDate.ofInstant(Instant.ofEpochMilli(now), zone)
+        val day = dayAsked(wanted.typed, today)
         val diary = events.now()
         val found = diary.find(wanted, now, zone, MOST)
         if (found.isEmpty()) return Section(Group.Events, listOfNotNull(diary.nothing(wanted.typed, day)))
-        return Section(Group.Events, found.mapIndexed { at, one -> Found.Event(one.event, one.event.said(now, zone), one.event.ahead(now, zone), day, one.byPlace, card = at == 0) })
+        return Section(
+            Group.Events,
+            found.mapIndexed { at, one ->
+                val coming = one.event.ahead(now, zone)
+                Found.Event(one.event, one.event.said(now, zone), coming, day, one.byPlace, card = at == 0, ago = if (coming) null else agoOf(one.event.lastDay(zone), today))
+            },
+        )
     }
 
     /**

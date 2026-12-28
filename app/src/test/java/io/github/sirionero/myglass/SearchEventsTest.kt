@@ -130,13 +130,14 @@ class SearchEventsTest {
         assertTrue(found("studio rossi").isNotEmpty())
         assertTrue(found("zebra").isEmpty())
         assertTrue(found("").isEmpty())
-        assertEquals(1, found("dentista", most = 1).size)
+        // At most so many of those to come, and all those over, which are under a row of their own.
+        assertEquals(listOf(dentist, lastDentist), found("dentista", most = 1).map { it.event })
     }
 
     @Test
-    fun `of one that repeats, the next time`() {
-        assertEquals(listOf(tennis[1]), found("tennis").map { it.event })
-        assertEquals(listOf(tennis[1]), found("circolo").map { it.event })
+    fun `of one that repeats, the next time, and among those over the last one`() {
+        assertEquals(listOf(tennis[1], tennis[0]), found("tennis").map { it.event })
+        assertEquals(listOf(tennis[1], tennis[0]), found("circolo").map { it.event })
     }
 
     @Test
@@ -206,11 +207,16 @@ class SearchEventsTest {
     }
 
     @Test
-    fun `of the events, what is over is there only where nothing is to come`() {
+    fun `of the events, what is over never mixes with what is to come`() {
         val shown = listOf(Group.Apps, Group.Events)
+        // Under its own row: where nothing is to come, the last of it is the card, alone.
+        assertEquals(1, shown.few(Group.Events, coming = 0, over = true))
+        assertEquals(1, shown.few(Group.Events, coming = 1, over = true))
+        assertEquals(2, shown.few(Group.Events, coming = 2, over = true))
+        assertEquals(3, shown.few(Group.Events, coming = 7, over = true))
+        // Under the title of a day there is no such row: what is over is there only where nothing is to come.
         assertEquals(3, shown.few(Group.Events, coming = 0))
         assertEquals(1, shown.few(Group.Events, coming = 1))
-        assertEquals(2, shown.few(Group.Events, coming = 2))
         assertEquals(3, shown.few(Group.Events, coming = 7))
     }
 
