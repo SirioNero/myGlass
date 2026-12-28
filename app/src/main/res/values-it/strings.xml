@@ -189,13 +189,17 @@
     <string name="jot_undo">Annulla</string>
     <string name="find_jot_offer">Fanne una nota</string>
     <string name="find_jot_offer_where">Scegli prima dove vanno</string>
-    <string name="find_send_to">Cerca “%1$s” in:</string>
-    <string name="find_send_to_said">Cerca “%1$s” in %2$s: riceve le parole</string>
-    <string name="find_player_open">Apri %1$s e cerca</string>
+    <string name="find_listen">Da ascoltare</string>
+    <string name="find_watch">Da guardare</string>
+    <string name="find_listen_in">Cerca “%1$s” in %2$s</string>
+    <string name="find_listen_asks">Chiedi a %1$s, che riceve le parole</string>
+    <string name="find_player_opens">Si apre sui risultati</string>
+    <string name="find_player_answers">Le canzoni arrivano qui</string>
+    <string name="find_player_more">Cerco anche negli altri servizi…</string>
+    <string name="find_video_answers">I video arrivano qui</string>
+    <string name="find_player_now">Ascolta subito in %1$s</string>
     <string name="find_player_refused_said">%1$s: non si lascia cercare</string>
-    <string name="find_player_in">In %1$s</string>
     <string name="find_player_asking">Chiedo a %1$s…</string>
-    <string name="find_player_nothing">Niente in %1$s per “%2$s”</string>
     <string name="find_player_late">%1$s non ha risposto in tempo</string>
     <string name="find_player_play">Ascolta in %1$s</string>
     <string name="player_refused">Non si lascia cercare</string>
@@ -393,6 +397,24 @@
     <string name="events_none_detail">Android non ne ha da mostrare: li crea un account o un’app. Poi, se %1$s tiene gli impegni per sé, accendi la sincronizzazione.</string>
     <string name="events_none_detail_any">Android non ne ha da mostrare: li crea un account o un’app. Poi, se un’app tiene gli impegni per sé, accendi la sincronizzazione.</string>
     <string name="events_open_any">Apri il calendario</string>
+    <!-- What is over, among the events found: above the title of the card, and the row that opens the others under itself. -->
+    <string name="events_past">Passato</string>
+    <string name="events_past_all">Impegni passati</string>
+    <string name="events_past_others">Altri impegni passati</string>
+    <string name="events_past_show">Mostra gli impegni passati</string>
+    <string name="events_past_show_others">Mostra gli altri impegni passati</string>
+    <plurals name="events_ago_weeks">
+        <item quantity="one">una settimana fa</item>
+        <item quantity="other">%1$d settimane fa</item>
+    </plurals>
+    <plurals name="events_ago_months">
+        <item quantity="one">un mese fa</item>
+        <item quantity="other">%1$d mesi fa</item>
+    </plurals>
+    <plurals name="events_ago_years">
+        <item quantity="one">un anno fa</item>
+        <item quantity="other">%1$d anni fa</item>
+    </plurals>
     <string name="why">Perché?</string>
     <!-- The language of these texts, in which the names of the days and of the months beside them are written: never another one. -->
     <string name="events_language">it</string>
@@ -430,10 +452,12 @@
     <string name="search_stores_detail">Una riga per ogni store che sa cercare</string>
     <string name="search_from_web">Risultati dal web</string>
     <string name="search_from_web_detail">Wikipedia, solo se la chiedi con un tocco</string>
-    <string name="search_players">Dentro le app di musica</string>
+    <string name="search_players">Dentro le app di musica e video</string>
     <string name="search_players_detail">Un’app che tocchi nella ricerca riceve le parole che hai scritto, e può mandarle in rete ai suoi\u00A0servizi.</string>
-    <string name="search_player_detail">Quando tocchi “Cerca in %1$s”, %1$s riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi.</string>
+    <string name="search_player_detail">Quando tocchi “Cerca … in %1$s”, %1$s riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi.</string>
     <string name="search_player_copied">Era accesa nella copia: riaccendila qui</string>
+    <string name="search_player_answers">Risponde qui</string>
+    <string name="search_player_opens">Si apre sui suoi risultati</string>
     <string name="search_notes">Scrivi le note in</string>
     <string name="search_notes_nowhere">Nessun posto</string>
     <string name="search_notes_nowhere_detail">Nessuna riga in più quando cerchi.</string>
@@ -898,5 +922,5 @@
     <string name="found_done">Fatto</string>
     <string name="found_answers_one">Può rispondere nella ricerca</string>
     <string name="found_answers_more">Possono rispondere nella ricerca</string>
-    <string name="found_update">%1$s c’è, ma va aggiornata per rispondere nella ricerca</string>
+    <string name="found_update">%1$s c’è, ma questa versione non risponde nella ricerca</string>
 </resources>

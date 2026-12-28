@@ -10,7 +10,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** What is found, by what it is: in this order on the screen. */
-enum class Group { Sums, Apps, Actions, Chats, Pages, People, Events, House, Music, Sms, Notices, Files, Downloads, Plan, Web, Stores, Jot, FromWeb }
+enum class Group { Sums, Apps, Actions, Chats, Pages, People, Events, House, Music, Sms, Notices, Files, Listen, Watch, Downloads, Plan, Web, Stores, Jot, FromWeb }
+
+/** The rows that look for the words inside the music and video apps that are on: made of the words alone, as the web, and found by none. */
+internal val INSIDE = setOf(Group.Listen, Group.Watch)
 
 /**
  * The rows of a [group], the best first. A source that is not there yet has none, and what it finds [later], once it is: nobody
@@ -36,16 +39,18 @@ private const val FEW_MESSAGES = 2
  * How many rows [of] a group are there before somebody asks for the others, with these groups on the screen from the top down,
  * of which the first came [together].
  * What the phone has comes before what could be installed: under something that it has found itself, an app or a page or a
- * file, there is one app to download, and there are three only where nothing like that is. A group that came in late, under
- * them, doesn't count: with fewer rows here it would move, maybe under a finger. Of the web there is the browser of the phone,
- * and the others are for who asks for them. Of the events, which are [coming] first, what is over is there only where nothing
- * is to come.
+ * file, there is one app to download, and there are three only where nothing like that is: the rows that look inside the music
+ * and video apps have found nothing. A group that came in late, under them, doesn't count: with fewer rows here it would move,
+ * maybe under a finger. Of the web there is the browser of the phone, and the others are for who asks for them; of the apps of
+ * videos, one. Of the events, which are [coming] first, what is [over] never mixes with them: it is under a row of its own, and
+ * where nothing is to come the last of it is the card, alone over that row (Past.kt). Under the title of a day, which has no such
+ * row, what is over is there only where nothing is to come.
  */
-fun List<Group>.few(of: Group, together: Int = size, coming: Int = 0): Int = when (of) {
-    Group.Downloads -> if (takeWhile { it != of }.any { it < of }) 1 else FEW
-    Group.Web -> 1
+fun List<Group>.few(of: Group, together: Int = size, coming: Int = 0, over: Boolean = false): Int = when (of) {
+    Group.Downloads -> if (takeWhile { it != of }.any { it < of && it !in INSIDE }) 1 else FEW
+    Group.Web, Group.Watch -> 1
     in MESSAGES -> if (first() != of || take(together).any { it != of }) FEW_MESSAGES else FEW
-    Group.Events -> if (coming == 0) FEW else minOf(coming, FEW)
+    Group.Events -> if (coming > 0) minOf(coming, FEW) else if (over) 1 else FEW
     else -> FEW
 }
 
@@ -92,32 +97,23 @@ sealed interface Piece<out T> {
 
     /** The places where the search does not look yet, and could; and after them the music apps, where they are offered ([players]). */
     class Offers(val groups: List<Group>, val players: Boolean = false) : Piece<Nothing>
-
-    /** The row that sends what was typed to one of the music apps that are on, with a touch on its name: nothing goes before. */
-    data object SendTo : Piece<Nothing>
-
-    /** What the music app [app] said, by its package, once somebody has asked it. */
-    class Asked(val app: String) : Piece<Nothing>
 }
 
 /**
  * All that is on the pane, from its top: what there is [now], in the same frame as the letter, what the slow sources
- * [found] in time, what is offered at the end of it, and after that the music apps where they are offered ([players]), the row
- * that [sends] the words to a music app, and only then what came [late], in the order it came: by itself, what the slow sources
- * found, and with a touch what the music apps said ([late]). So nothing that is on the screen moves, however long a source takes
- * to answer.
+ * [found] in time, with the rows made of the words alone, what is offered at the end of it, and after that the music apps where
+ * they are offered ([players]), and only then what came [late], in the order it came. So nothing that is on the screen moves,
+ * however long a source takes to answer.
  */
 fun <T> pieces(
     now: List<Section<T>>,
     found: Answers<T>,
     offers: List<Group>,
-    sends: Boolean = false,
     late: List<Piece<T>> = found.late.map { Piece.Rows(it) },
     players: Boolean = false,
 ): List<Piece<T>> = buildList {
     for (section in now + found.first) add(Piece.Rows(section))
     if (offers.isNotEmpty() || players) add(Piece.Offers(offers, players))
-    if (sends) add(Piece.SendTo)
     addAll(late)
 }
 
@@ -129,23 +125,27 @@ fun <T> List<Piece<T>>.underTitledWeb(at: Int): Boolean = (1 until at.coerceAtMo
 
 /**
  * All that is on the pane, from its top, each by a key of its own, for [Arrivals]: a row is where it is among all of these, so that
- * one that something over it pushed down, or let come up, has moved. The rows of a group that it [shows], by their [key], and under
+ * one that something over it pushed down, or let come up, has moved. The rows of a group that it [shows], by their [key], each with
+ * what is [under] it (the songs that a music app found, under its row: as they come, all that is under them goes down), and under
  * them the word that shows the others, where there are others: those behind it are on no screen, and one that comes or goes there
- * moves nothing, nor does the word that comes under the rows that were there; what is offered; the row that sends the words to the
- * music apps, with each name it has ([sendTo]); and what each of those said, with its [songs]: as they come, all that is under them
- * goes down.
+ * moves nothing, nor does the word that comes under the rows that were there; and what is offered. A group that says itself what it
+ * shows, with a row of its own that opens more under it, has its [own] keys.
  */
-fun <T> List<Piece<T>>.arrivals(key: (T) -> Any, shows: (Section<T>) -> Int, sendTo: List<String>, songs: (app: String) -> List<String>): List<Any> =
+fun <T> List<Piece<T>>.arrivals(
+    key: (T) -> Any,
+    shows: (Section<T>) -> Int,
+    own: (Section<T>) -> List<Any>? = { null },
+    under: (T) -> List<Any> = { emptyList() },
+): List<Any> =
     flatMap { piece ->
         when (piece) {
-            is Piece.Rows -> {
+            // A group that says itself what it shows, as the events do with the row of those over (Past.kt).
+            is Piece.Rows -> own(piece.section) ?: run {
                 val rows = piece.section.rows
                 val some = shows(piece.section).coerceIn(0, rows.size)
-                rows.take(some).map(key) + listOfNotNull<Any>(piece.section.group.takeIf { some < rows.size })
+                rows.take(some).flatMap { listOf(key(it)) + under(it) } + listOfNotNull<Any>(piece.section.group.takeIf { some < rows.size })
             }
             is Piece.Offers -> piece.groups.map { "offer $it" } + listOfNotNull("offer players".takeIf { piece.players })
-            Piece.SendTo -> listOf("send") + sendTo.map { "send $it" }
-            is Piece.Asked -> listOf("asked ${piece.app}") + songs(piece.app).map { "song ${piece.app} $it" }
         }
     }
 

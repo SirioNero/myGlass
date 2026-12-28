@@ -310,12 +310,12 @@ internal fun WebRow(
 /**
  * The place of a picture, there from the first frame: empty, with its thread, until the picture comes, and then it comes in.
  * One that did not come is its [mark] on the ground of a tile, a sheet of paper as a rule, as where there was none to come: the
- * thread is for a picture, and for its place. As large, and as round: nothing moves.
+ * thread is for a picture, and for its place. As large, and as round ([round]): nothing moves.
  */
 @Composable
-internal fun Frame(url: String, side: Dp, pictures: Map<String, ImageBitmap?>, mark: Mark = Mark.Paper) {
+internal fun Frame(url: String, side: Dp, pictures: Map<String, ImageBitmap?>, mark: Mark = Mark.Paper, round: Dp = PICTURE_ROUND) {
     val theme = LocalTheme.current
-    val shape = RoundedCornerShape(PICTURE_ROUND)
+    val shape = RoundedCornerShape(round)
     val image = pictures[url]
     val shown = remember(url) { Animatable(if (image != null) 1f else 0f) }
     LaunchedEffect(image) { if (image != null) shown.animateTo(1f, tween(Motion.STAND)) else shown.snapTo(0f) }

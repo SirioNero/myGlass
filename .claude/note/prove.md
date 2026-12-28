@@ -146,7 +146,7 @@
   Aperta per averla (`house_is`) ha
   anche una casa, che è una fonte intera (`House.kt`): con un cancello, un garage e una serratura per cui offre un verbo, una
   luce che non dice mai di essersi accesa; e sa non rispondere, lanciare errori, morire mentre fa qualcosa, avere tremila
-  cose o nomi di un milione di lettere, e conoscere un'altra myGlass e non far entrare nessuno. `Reader.kt` preme un tasto come TalkBack, senza un dito.
+  cose o nomi di un milione di lettere, e conoscere un'altra myGlass e non far entrare nessuno. `Reader.kt` preme un tasto come TalkBack, senza un dito, e dice nel log cosa TalkBack sa del nodo che si preme (quello col nome, o il suo genitore: Compose dà il nome e il ruolo a nodi che inventa dentro di lui): cos'è, coi generi dei suoi figli, e se apre o chiude qualcosa (`read_and_told`).
   La sua casa ha anche stanze, con luci, due casse che suonano e un termometro, e chi ci vive: chi in casa, chi in palestra
   con la sua posizione, e con `house-untold` nessuno dice dove si trova. Con `house-slow` risponde quasi quanto myGlass
   aspetta e non ha niente finché non le si chiede di guardare: così l'elenco arriva dopo le altre righe. Con `house-before`
@@ -157,11 +157,15 @@
   dice quale e da quando a quando: il calendario degli emulatori ci cade, e `events-open` lo spegne.
   Aperta per esserlo (`player_is`) è un'app di musica, con `androidx.media` come myGlass (`Player.kt`): per qualunque parola
   tre canzoni, una con la copertina del suo provider (`Covers.kt`), una con quella di un'altra app e una dalla rete, e un
-  album che non si suona; e una sua ricerca per `MEDIA_SEARCH`, che scrive le parole con cui si apre. Nel log dice chi si
+  album che non si suona; e una sua ricerca per `MEDIA_SEARCH`, che scrive le parole con cui si apre, e anche per
+  `MEDIA_PLAY_FROM_SEARCH` («Plays at once: …», con `EXTRA_MEDIA_FOCUS`). Nel log dice chi si
   collega e se le si chiede di non prestarle niente (`EXCLUDE_CAPABILITIES`), chi cerca, cosa le si dice di suonare e chi
   legge una copertina: mai le parole. E sa sbagliare: una canzone di una classe che nessun altro ha (`player-wrong`),
   nessuna risposta (`player-silent`), nessuno dentro (`player-refuses`), morire mentre si legge una copertina
-  (`player-dies`), copertine di 12.000 punti (`player-huge`), non suonare mai (`player-stuck`).
+  (`player-dies`), copertine di 12.000 punti (`player-huge`), non suonare mai (`player-stuck`); e trovare niente
+  (`player-none`) o cinque canzoni (`player-many`, due in più dopo l'album); o, come Xonos, a chi dice `AGAIN` le prime tre
+  canzoni con `MORE`, e il resto 8 secondi dopo a chi chiede `ALL`, con una delle tre di nuovo (`player-parts`). Di ogni ricerca
+  scrive se aveva `AGAIN` e `ALL`.
 - Per i gruppi della casa `build` la compila altre due volte, con un'altra chiave: "l'estranea", che ha un nome suo, e
   "l'impostora", che ha quello di Plancia. E scarica la Plancia pubblicata, `Plancia-debug.apk` della sua ultima Release,
   quella che il suo README dice di installare: resta com'è, con la sua firma, che è come myGlass la conosce. Sta nella cache
@@ -329,7 +333,10 @@
   `cache/oat_primary/x86_64/base.art`, che scrive ART) o legge quello che c'è lì e trova quello che non c'è. Chi cade non
   trova niente: fino al 26 dicembre 2026 `messages-quiet` su Android 15 passava senza aver letto quei file, e una volta
   è caduto con una lista vuota (51997987073). I file si leggono qui (`kept_by`; `messages-quiet` li copia in un momento e
-  ne guarda i byte), e il `grep` dell'emulatore resta solo come testimone (`messages-quiet.txt`). La finestra della
+  ne guarda i byte), e il `grep` dell'emulatore resta solo come testimone (`messages-quiet.txt`). Dalla 0.9.0 un file può avere quello che è
+  stato scritto, uno solo: `no_backup/recent.json`, le ultime ricerche. Casa, impegni e app di musica lo guardano con una regola sola
+  (`kept_nowhere`): lì ci sono solo parole che qualcuno ha scritto (`all_typed`), e niente di quello che è stato trovato; per messaggi, note,
+  impegni nuovi e widget nemmeno quelle. La finestra della
   tastiera resta al suo posto da due a quattro secondi dopo che non si vede
   più: un dito che scende lì nel frattempo è suo, myGlass non lo riceve mai, e lo dice solo il log di Android
   (`Touched window was removed: … InputMethod`; `dumpsys input` dice chi ha il tocco). Nella Preview di debug la
