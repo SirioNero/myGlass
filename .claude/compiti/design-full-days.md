@@ -1,10 +1,13 @@
 # Le giornate piene: il disegno (direttore artistico, 28 dicembre 2026)
 
-Bozza in corso: il disegno a grandezza vera si sta facendo (ricerca chiusa e aperta, «impegni» per giorno, l'Agenda 1×2, 2×1,
-2×2, 4×2 e 4×4 al 100% e al 200%, sopra la foto scura col tema Chiaro). Le regole arrivano qui appena scelte le due strade:
+Bozza in corso, scelte già fatte sui disegni a grandezza vera (Chiaro sopra la foto scura):
 
-- chi è il primo: la prossima cosa con un'ora non ancora finita, o quella in corso;
-- la riga «Tutto il giorno · …» (prima o dopo la scheda: si sceglie sui disegni);
-- le righe di una linea da 48 dp con l'ora in colonna (cifre tabellari);
-- «impegni» diviso per giorno, coi nomi dei giorni del widget;
-- l'Agenda: dove va la riga in ogni misura, l'ora che non si taglia mai, la 1×2 piena.
+- **Il primo** è il primo impegno con un'ora di quel giorno che non è ancora finito: quello in corso, o il prossimo.
+- **La riga «Tutto il giorno»** raccoglie quello che dura tutto il giorno e quello di più giorni già cominciato. Nella ricerca sta
+  sotto il nome del giorno, sopra la scheda; nell'Agenda è la prima riga di quello che viene, sulla linea di «LUNEDÌ».
+- **I nomi**: interi quanti ce ne stanno, poi «+N»; «Tutto il giorno · » solo dove dopo c'entra il primo nome intero.
+- **Le righe** della giornata aperta: una linea, 48 dp, l'ora in una colonna di cifre tabellari (Small Medium, `theme.soft`).
+- **Agenda**: nella 4×2 e 4×4 «Altri N oggi» va sotto il numero quando sotto l'ultimo non c'è posto; un'ora non si taglia mai
+  («Fino alle 10:45» → «Fino 10:45»); la 1×2 ha sotto il numero l'ora del primo con la sua linea di colore.
+
+Il testo intero, con misure, parole e regole da provare, arriva al prossimo salvataggio.
