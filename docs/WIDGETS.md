@@ -108,8 +108,10 @@ part in what it has saved leaves it out, and keeps the rest of the widget and of
 
 **Today and its month** (`date`) lay themselves out in their box as the events do, on the same lines, and never smaller than
 they are read. Today has its name at the top, the day of the month as large as there is room for under it, and the month and
-the year at the bottom where the number keeps most of its size with them; in one row the number, with its name and the month
-beside it where they have room; in one cell the number, and its name over it where that has room, short if it must be («WED»).
+the year under that where the number keeps most of its size with them: on a pane at the bottom, on the line of the last line of
+what plays beside it, and right on the wallpaper just under the number, as far from it as the name is over it; in one row the
+number, with its name and the month beside it where they have room; in one cell the number, and its name over it where that has
+room, short if it must be («WED»).
 With `measure` `month` there is the name of the month, the initials of the days of the week and the days, today on a disc in
 the accent; in one row the week of today; where the days have no room, today with the name of the month over it and the year
 under it. A name has the room that the longest of its kind has, so the part is the same on every day of the year. Its `colour`
