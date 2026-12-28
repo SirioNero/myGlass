@@ -164,19 +164,23 @@ internal class KinCard(private val far: Float) {
     /** Where it is laid out, before it is moved: its glass is drawn there. */
     internal var at by mutableStateOf(Rect.Zero)
 
+    /** In the debug, stopped at [frozen] from when it comes until it goes: then it goes as always, and the Home comes back. */
+    private var held by mutableStateOf(false)
+
     /** From 0, gone, to 1: the same steps as the search that opens has, with its spring. */
-    val open: Float get() = frozen?.let { along(Motion.SearchSettle, it) } ?: (coming.value - pulled / far).coerceIn(0f, 1f)
+    val open: Float get() = frozen?.takeIf { held }?.let { along(Motion.SearchSettle, it) } ?: (coming.value - pulled / far).coerceIn(0f, 1f)
 
     /** How far under its place it is, in pixels. */
     val down: Float get() = (1f - open) * far
 
     /** From 0, each sign far from where it ends, to 1, where they touch. */
-    val signs: Float get() = frozen?.let { along(Motion.Arrive, it - Motion.FOUND_SIGNS) } ?: meeting.value
+    val signs: Float get() = frozen?.takeIf { held }?.let { along(Motion.Arrive, it - Motion.FOUND_SIGNS) } ?: meeting.value
 
     /** The card comes, and the signs meet; the phone ticks when they touch, by the time, and with "Remove animations" all is there at once. */
     suspend fun come(still: Boolean, tick: () -> Unit) = coroutineScope {
         pulled = 0f
-        if (still || frozen != null) {
+        held = frozen != null
+        if (still || held) {
             coming.snapTo(1f)
             meeting.snapTo(1f)
             return@coroutineScope
@@ -197,8 +201,9 @@ internal class KinCard(private val far: Float) {
     /** It goes back down, from where a finger has it and at the [speed] that the finger had, in pixels a second. */
     suspend fun go(speed: Float = 0f) {
         val from = open
-        pulled = 0f
         coming.snapTo(from)
+        held = false
+        pulled = 0f
         coming.animateTo(0f, Motion.Settle, initialVelocity = -speed / far)
     }
 
