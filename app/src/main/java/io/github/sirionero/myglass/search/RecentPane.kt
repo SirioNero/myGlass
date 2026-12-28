@@ -63,8 +63,11 @@ import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
 import io.github.sirionero.myglass.ui.standingOut
 
-/** From the apps opened more to the pane of the recent searches: 24 dp from their names, which have 8 under them already. */
-private val UNDER_MOST = 16.dp
+/**
+ * From the apps opened more to the pane of the recent searches: 24 dp from the letters of their names, whose line goes on for 3.5
+ * under them, with 8 more under it already.
+ */
+private val UNDER_MOST = 12.5.dp
 
 /** A colour as it is, and not seen through. */
 private const val OPAQUE = 0xFF000000.toInt()
