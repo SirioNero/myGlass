@@ -57,6 +57,13 @@ apps to download asks F-Droid nothing.
 
 With [Plancia](https://github.com/SirioNero/Plancia) on the phone, the search knows your Home Assistant.
 
+<p align="center">
+  <img src="docs/screenshots/house-en.webp" width="400" alt="The word kitchen brings the room: a bar for its lights, one for its music playing, a tile for each thing, and the island lamp, held, with its own bar at 20%"><br>
+  <img src="docs/screenshots/people-en.webp" width="400" alt="Ginevra among the people: at the gym for 2 hours, with an arrow for the way there">
+</p>
+
+<p align="center"><i>The kitchen, with a light going down; and who is out. The house is invented.</i></p>
+
 - **Type the name of a room** and the room comes: a bar for its lights, which a tap turns on or off and a finger
   sideways makes brighter or dimmer; a bar for its music, with the volume and the pause; a tile for everything else.
 - **Hold a light that dims**, and it gets a bar of its own.
@@ -69,13 +76,6 @@ With [Plancia](https://github.com/SirioNero/Plancia) on the phone, the search kn
   Android for no permission.
 
 Rooms and people need Plancia 0.1.46 or newer.
-
-<p align="center">
-  <img src="docs/screenshots/house-en.webp" width="400" alt="The word kitchen brings the room: a bar for its lights, one for its music playing, a tile for each thing, and the island lamp, held, with its own bar at 20%"><br>
-  <img src="docs/screenshots/people-en.webp" width="400" alt="Ginevra among the people: at the gym for 2 hours, with an arrow for the way there">
-</p>
-
-<p align="center"><i>The kitchen, with a light going down; and who is out. The house is invented.</i></p>
 
 ## The look
 

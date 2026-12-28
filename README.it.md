@@ -57,6 +57,13 @@ Cercare app da scaricare non chiede niente a F-Droid.
 
 Con [Plancia](https://github.com/SirioNero/Plancia) sul telefono, la ricerca conosce il tuo Home Assistant.
 
+<p align="center">
+  <img src="docs/screenshots/house-it.webp" width="400" alt="La parola cucina porta la stanza: una barra per le luci, una per la musica che suona, una tessera per ogni cosa, e la lampada dell'isola, tenuta premuta, con una barra sua al 20%"><br>
+  <img src="docs/screenshots/people-it.webp" width="400" alt="Ginevra tra le persone: in palestra da 2 ore, con una freccia per la strada">
+</p>
+
+<p align="center"><i>La cucina, con una luce che si abbassa; e chi è fuori. La casa è inventata.</i></p>
+
 - **Scrivi il nome di una stanza** e la stanza arriva: una barra per le luci, che un tocco accende o spegne e un dito di
   lato fa più forti o più deboli; una barra per la musica, col volume e la pausa; una tessera per tutto il resto.
 - **Tieni premuta una luce che si può abbassare**, e ha una barra tutta sua.
@@ -69,13 +76,6 @@ Con [Plancia](https://github.com/SirioNero/Plancia) sul telefono, la ricerca con
   chiede permessi ad Android.
 
 Stanze e persone vogliono Plancia 0.1.46 o successiva.
-
-<p align="center">
-  <img src="docs/screenshots/house-it.webp" width="400" alt="La parola cucina porta la stanza: una barra per le luci, una per la musica che suona, una tessera per ogni cosa, e la lampada dell'isola, tenuta premuta, con una barra sua al 20%"><br>
-  <img src="docs/screenshots/people-it.webp" width="400" alt="Ginevra tra le persone: in palestra da 2 ore, con una freccia per la strada">
-</p>
-
-<p align="center"><i>La cucina, con una luce che si abbassa; e chi è fuori. La casa è inventata.</i></p>
 
 ## L'aspetto
 
