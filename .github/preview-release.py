@@ -7347,6 +7347,9 @@ def focus_scrolls():
     begin_to_scroll(field)
     if not wait(CLOCK[0], OF_ANDROID, within=25):
         raise Unseen(f"{BOTH_KINDS} did not find {CLOCK[0]} and something under {OF_ANDROID}. On the screen: {words()}")
+    # Closed as it is it would open with its words, and with all that it found: what is measured then is that, and little of the finger
+    # (28 December 2026).
+    go(on(CLEAR), FIELD)
     home()
     adb("shell", "wm density 540")
     pictures, steps = [], 0
