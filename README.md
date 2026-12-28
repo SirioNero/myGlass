@@ -44,13 +44,16 @@ ask for with a tap.**
   screen to itself. What you type is not saved, and the messages are read only while you search. Type *tomorrow* and
   you have tomorrow's events. Tap *Show results from the web* and the first ones from Wikipedia come there too, with
   their pictures; tap the name of a music app, and it answers with its songs. *Search on the web* opens your browser
-  with its own search engine, or with the one you write in the search settings.
+  with its own search engine, or with the one you write in the search settings. Tap *Write “…” in*, and what you typed
+  becomes a note: in a list of Home Assistant, which *Undo* takes it out of, or in your notes app. Where it goes you
+  choose in the search settings, and until then it goes nowhere.
 - **The things of your house**, with [Plancia](https://github.com/SirioNero/Home-Assistant-on-Gearslip) for Home
   Assistant: the search finds lights, blinds and sensors by their name, says how they are, and has a button for what can
   be done from there. Type the name of a room and its board comes: a bar for its lights, one for its music, a tile for
   everything else. Who lives there is found among the contacts and, if you allow it in Plancia, with where they are and an
   arrow that opens your map. Plugs and scenes want a second tap; doors, gates, garages, locks and alarms never have a
-  button. What you type never reaches Plancia.
+  button. What you type reaches Plancia only when you tap *Write “…” in* one of your lists, and then only to go in that
+  list; otherwise never.
 - **The whole phone**: lock screen, quick settings, Settings and apps with dynamic colours follow the theme.
 - **Everything in one file**: the Home, your widgets, themes, photos and choices, to keep or to take to another phone.
 
@@ -110,7 +113,8 @@ will have to look for new versions yourself.
 myGlass uses the network for one thing only: when you tap “Show results from the web”, it sends what you typed to
 Wikipedia and shows its first results. *Search on the web* hands the words to your browser, which looks with its own
 search engine or with the one you write in the search settings: myGlass has none of its own. In the same way a tap on
-a music app under “Search … in:” hands the words to that app, which may send them to its services. Nothing else leaves
+a music app under “Search … in:” hands the words to that app, which may send them to its services, and a tap on *Write
+“…” in* sends what you typed to the list you chose, through Plancia, or hands it to your notes app. Nothing else leaves
 the phone. Five permissions stay off until you turn on what needs them: *all files access*, to find files by their name
 and songs also by who made them; *contacts*; *calendar*, only to read your events, for the search and the *Agenda*
 widget; *SMS*, which Android calls "send and view", while myGlass only reads them; and *notification access*, for the
@@ -201,13 +205,16 @@ risultati del web che chiedi con un tocco.**
   Quello che scrivi non viene salvato, e i messaggi si leggono solo mentre cerchi. Scrivi *domani* e hai gli impegni di
   domani. Tocca *Mostra risultati dal web*, e arrivano anche i primi di Wikipedia, con le loro immagini; tocca il nome di
   un'app di musica, e ti risponde con le sue canzoni. *Cerca sul web* apre il browser col suo motore di ricerca, o con
-  quello che scrivi nelle impostazioni della ricerca.
+  quello che scrivi nelle impostazioni della ricerca. Tocca *Scrivi “…” in*, e quello che hai scritto diventa una nota: in
+  un elenco di Home Assistant, da cui *Annulla* la toglie, o nella tua app di note. Dove va lo scegli nelle impostazioni
+  della ricerca, e finché non lo scegli non va da nessuna parte.
 - **Le cose di casa**, con [Plancia](https://github.com/SirioNero/Home-Assistant-on-Gearslip) per Home Assistant: la
   ricerca trova luci, tapparelle e sensori per nome, dice come sono, e ha un tasto per quello che si comanda da lì.
   Scrivi il nome di una stanza e arriva la sua plancia: una barra per le luci, una per la musica, una tessera per tutto il
   resto. Chi ci vive si trova tra i contatti e, se lo permetti in Plancia, con dove si trova e una freccia che apre la tua
   mappa. Prese e scene vogliono un secondo tocco; porte, cancelli, garage, serrature e allarmi un tasto non ce l'hanno
-  mai. Quello che scrivi a Plancia non arriva.
+  mai. Quello che scrivi arriva a Plancia solo quando tocchi *Scrivi “…” in* uno dei tuoi elenchi, e solo per andare in
+  quell'elenco; se no mai.
 - **Tutto il telefono**: blocco schermo, impostazioni rapide, Impostazioni e app con colori dinamici seguono il tema.
 - **Tutto in un file**: la Home, i tuoi widget, i temi, le foto e le scelte, da conservare o da portare su un altro
   telefono.
@@ -239,8 +246,9 @@ nuove dovrai cercarle tu.
 myGlass usa la rete per una cosa sola: quando tocchi “Mostra risultati dal web”, manda quello che hai scritto a
 Wikipedia e mostra i suoi primi risultati. *Cerca sul web* passa le parole al browser, che cerca col suo motore di
 ricerca o con quello che scrivi nelle impostazioni della ricerca: myGlass non ne ha uno suo. Allo stesso modo un tocco
-su un'app di musica sotto “Cerca … in:” passa le parole a quell'app, che può mandarle ai suoi servizi. Nient’altro esce
-dal telefono. Cinque permessi restano spenti finché non accendi tu quello che li vuole: *accesso a tutti i file*, per
+su un'app di musica sotto “Cerca … in:” passa le parole a quell'app, che può mandarle ai suoi servizi, e un tocco su
+*Scrivi “…” in* manda quello che hai scritto all'elenco che hai scelto, attraverso Plancia, o lo passa alla tua app di note.
+Nient’altro esce dal telefono. Cinque permessi restano spenti finché non accendi tu quello che li vuole: *accesso a tutti i file*, per
 trovare i file dal nome e le canzoni anche dall'artista; *contatti*; *calendario*, solo per leggere i tuoi impegni, nella
 ricerca e nel widget *Agenda*; *SMS*, che Android chiama "inviare e visualizzare", mentre myGlass li legge e basta; e
 *accesso alle notifiche*, per i messaggi che ci sono dentro, che myGlass legge e basta, per i pallini sulle icone, per
