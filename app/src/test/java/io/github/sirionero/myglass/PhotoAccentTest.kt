@@ -83,11 +83,20 @@ class PhotoAccentTest {
             // Its hue, lighter or darker as the glass of that Home asks.
             assertTrue("$said: ${hue(accent)} is not the hue of the photo", abs(hue(accent) - hue(orange)) < 8f)
             assertTrue("$said: it stands out by ${contrast(accent, pane(home, light))}", contrast(accent, pane(home, light)) >= 4.49)
+            // And a ring in it is seen wherever it is on the photo, where that is brightest and where it is darkest.
+            for (behind in listOf(picture.start, picture.endInclusive)) {
+                assertTrue("$said: where the photo is $behind it stands out by ${contrast(accent, pane(home, behind))}", contrast(accent, pane(home, behind)) >= 2.99)
+            }
             // The theme stays as it is, for the pages, the menus and the questions over the Home.
             assertEquals(said, Color(hexToArgb(theme.accent)!!), drawn.accent)
             assertSame(said, drawn, home.own)
             assertSame(said, home, home.home)
             assertEquals(said, Color(hexToArgb(theme.accent)!!), home.own.accent)
+            // The one thing to do on the Home, «Fine» on its bar, is in that accent too: on a page, the theme's.
+            assertEquals(said, home.accent, home.main)
+            assertEquals(said, home.onAccent, home.onMain)
+            assertEquals(said, drawn.accent, drawn.main)
+            assertEquals(said, drawn.onAccent, drawn.onMain)
         }
     }
 
@@ -101,6 +110,9 @@ class PhotoAccentTest {
             assertNull(said, drawn.litBy)
             assertEquals(said, before.home.accent, drawn.home.accent)
             assertEquals(said, before.home.look, drawn.home.look)
+            // «Fine» too, in the accent of the theme as it was drawn, on a turned Home as well.
+            assertEquals(said, Color(hexToArgb(theme.accent)!!), drawn.home.main)
+            assertEquals(said, before.home.onMain, drawn.home.onMain)
             // Where the Home has the glass of the theme it is drawn with the very same theme: not a pixel more.
             if (before.home === before) assertSame(said, drawn, drawn.home)
         }

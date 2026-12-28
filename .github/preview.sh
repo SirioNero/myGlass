@@ -387,12 +387,15 @@ two = [{"id": "dial", "widget": dial, "w": 2, "h": 2}, {"id": "month", "widget":
 print(json.dumps({"home": home | {"tiles": two + [tile for tile in home["tiles"] if tile.get("app")]}, "photos": {"light": "one.png"}}))' "$before")"
   show --es theme light; shot turned-accent 4
   # The same Home with the accent taken from its photo, as the drawing of the 0.8.0 has it (7-colore-della-foto.png): that is all its
-  # accent then, and of nothing that covers it. Being changed, where «Fine» is beside it in the accent of the theme; and over the photo
-  # darkened, where the colour has back the light that the darkening took.
+  # accent then, and of nothing that covers it. Being changed, where «Fine» is of that accent too; in Regola, over the photo, where
+  # its «Fine» is; and over the photo darkened, where the colour is the same: it is looked for before the darkening.
   chosen '{"tunings": {"light": {"accent": "photo"}}}'
   show --es theme light; shot turned-photo 4
   show --es theme light --es screen edit; shot turned-photo-edit 3
   adb shell input keyevent KEYCODE_HOME; sleep 1
+  show --es theme light --es screen look; sleep 2
+  reach Regola; shot turned-photo-adjust 4
+  ui tap Fine; sleep 2; adb shell input keyevent KEYCODE_HOME; sleep 1
   chosen '{"lays": {"one.png": {"dark": 0.3}}}'
   show --es theme light; shot turned-photo-dark 4
   chosen "$(python3 -c 'import json, sys; saved = json.loads(sys.argv[1]); print(json.dumps({"home": saved["home"], "photos": {}, "lays": saved.get("lays", {}), "tunings": saved.get("tunings", {})}))' "$before")"
