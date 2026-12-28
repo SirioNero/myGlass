@@ -133,8 +133,8 @@ class AgendaTest {
     @Test
     fun `when it is goes with the hours under the day, and with the days for one that lasts more`() {
         fun said(event: Event, at: Long = now) = italian.agendaHours(event.inAgenda(at, rome), rome)
-        assertEquals("12:30 – 13:00", said(timed("2026-12-23T12:30", "2026-12-23T13:00")))
-        assertEquals("12:30 – 1:00 PM", english.agendaHours(timed("2026-12-23T12:30", "2026-12-23T13:00").inAgenda(now, rome), rome))
+        assertEquals("\u206612:30 – 13:00\u2069", said(timed("2026-12-23T12:30", "2026-12-23T13:00")))
+        assertEquals("\u206612:30 – 1:00 PM\u2069", english.agendaHours(timed("2026-12-23T12:30", "2026-12-23T13:00").inAgenda(now, rome), rome))
         assertEquals("Tutto il giorno", said(allDay("2026-12-25")))
         // Going on, it says until when, and once it is over it isn't there.
         val coffee = timed("2026-12-23T09:00", "2026-12-23T10:15")
@@ -152,7 +152,7 @@ class AgendaTest {
         assertEquals("Dalle 10:00", said(timed("2026-12-25T10:00", "2026-12-28T12:00")))
         assertEquals("Fino a martedì 29", said(allDay("2026-12-27", "2026-12-29")))
         // A day that has no row of its own is said beside the hours.
-        assertEquals("Domani · 20:00 – 23:00", italian.agendaHours(timed("2026-12-24T20:00", "2026-12-24T23:00").inAgenda(now, rome), rome, withDay = true))
+        assertEquals("Domani · \u206620:00 – 23:00\u2069", italian.agendaHours(timed("2026-12-24T20:00", "2026-12-24T23:00").inAgenda(now, rome), rome, withDay = true))
     }
 
     @Test
@@ -162,7 +162,7 @@ class AgendaTest {
         val gap = timed("2026-03-29T01:30", "2026-03-29T03:30", "Notte")
         val sunday = allDay("2026-03-29", title = "Domenica")
         assertEquals(listOf("2026-03-29", "Domenica", "Notte"), known(spring, gap, sunday).titles())
-        assertEquals("01:30 – 03:30", italian.agendaHours(gap.inAgenda(spring, rome), rome))
+        assertEquals("\u206601:30 – 03:30\u2069", italian.agendaHours(gap.inAgenda(spring, rome), rome))
         assertEquals(at("2026-04-04T00:00"), agendaEnd(spring, rome))
         assertEquals(at("2026-03-29T00:00"), emptyList<Event>().nextChange(spring, rome))
         val autumn = at("2026-10-25T23:30")
@@ -182,7 +182,7 @@ class AgendaTest {
         val trip = known(now, dinner, allDay("2026-12-25", title = "Natale"), zone = newYork)
         assertEquals(day("2026-12-23"), trip.today)
         assertEquals(listOf("2026-12-24", "Cena", "2026-12-25", "Natale"), trip.titles())
-        assertEquals("2:00 – 5:00 PM", english.agendaHours((trip.listed()[1] as Listed.Planned).said, newYork))
+        assertEquals("\u20662:00 – 5:00 PM\u2069", english.agendaHours((trip.listed()[1] as Listed.Planned).said, newYork))
     }
 
     @Test

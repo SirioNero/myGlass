@@ -41,7 +41,11 @@
   avanti o indietro «Sabato 26»; poi «12 gennaio», con l'anno se è a più di sei mesi. Quando è un impegno (`said`, `Said`):
   «Adesso, fino alle 10:15»; «Venerdì 25, tutto il giorno»; di più giorni «Venerdì 25 – domenica 27», «2 – 6 gennaio», e già
   cominciato «Fino a domenica 27» se l'ultimo giorno è entro sei, se no tutto il tratto; uno che finisce il giorno dopo
-  «31 dicembre, dalle 22:00». Ore come il telefono, 24 o 12 («4:30 – 5:15 PM»).
+  «31 dicembre, dalle 22:00». Ore come il telefono, 24 o 12 («4:30 – 5:15 PM»). Le ore si scrivono da sinistra anche su una
+  riga che si gira da destra (`fromTheLeft` in `pieces`, tra U+2066 e U+2069, per la ricerca e per il widget): da sole sotto il
+  titolo di un giorno, senza una lettera che dica da che parte si legge, in ebraico si leggevano «13:00 – 12:30». Non quelle
+  lette ad alta voce (`spoken`, anche di un momento), che non passano da `pieces`. La scheda di un impegno nuovo (`Plan.kt`)
+  ha le sue, che non passano di lì.
 - I testi sono in `values/` e `values-it/` (`events_*`) come a metà frase, «oggi», «fino alle %1$s»: dove una frase comincia
   la prima lettera diventa maiuscola (`first`). I nomi di giorni e mesi sono nella lingua di quei testi, che lo dice il loro
   file (`events_language`, letto da `eventWords` in `Calendar.kt`): mai mescolati («Domani · Monday 28 December»), qualunque
