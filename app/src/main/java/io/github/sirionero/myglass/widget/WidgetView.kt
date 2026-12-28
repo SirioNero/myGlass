@@ -228,7 +228,7 @@ private fun Drawn(
             }
             val now = place.live ?: return@Canvas
             val origin = place.origin + Offset(inset.toPx(), inset.toPx())
-            drawWidget(spec, stand, now, theme, measurer, pictures, shape, painter, backdrop, place.light, origin, place.playing, place.agenda, words, framed) { key -> sight?.push(key)?.scale ?: 1f }
+            drawWidget(spec, stand, now, theme, measurer, pictures, shape, painter, backdrop, place.light, origin, place.playing, place.agenda, words, framed, round) { key -> sight?.push(key)?.scale ?: 1f }
         }
     }
 }
@@ -240,6 +240,7 @@ private fun Drawn(
  * @param playing what plays, where it shows that: without, there is nothing in the place of it
  * @param agenda what the calendar has, where it shows the events, and the [words] they are written with: without, today alone
  * @param framed whether a window of a page has moved its parts in, as a pane that comes does ([WidgetView])
+ * @param round how round the corners of its pane are, as it is where it is: as wide as the canvas and the parts are in from it ([roundIn])
  * @param pushed how large each key of that is, under a finger
  */
 internal fun DrawScope.drawWidget(
@@ -258,6 +259,7 @@ internal fun DrawScope.drawWidget(
     agenda: Agenda? = null,
     words: AgendaWords? = null,
     framed: Boolean = false,
+    round: Float = spec.base.roundIn(size.width.toDp().value + spec.base.inset(stand.came) * 2),
     pushed: (Key) -> Float = { 1f },
 ) {
     val layered by lazy(LazyThreadSafetyMode.NONE) { spec.parts.layered() }
@@ -284,7 +286,7 @@ internal fun DrawScope.drawWidget(
             fun colour(name: String, given: Int?) = told(at, name, given).takeOrElse { theme.named(name) }.let { it.copy(alpha = it.alpha * part.alpha) }
             val inks = Inks(colour("ink", given), colour(part.colour, spec.label(at)?.let(stand.colours::getOrNull)), tile ?: icons.tile, icons, part.alpha)
             val laid = spec.base.playing(part, Size(size.width.toDp().value, size.height.toDp().value), stand, fontScale, framed)
-            if (playing != null) drawPlaying(playing, laid, inks, theme, shape, measurer, live.locale, pushed)
+            if (playing != null) drawPlaying(playing, laid, inks, theme, shape, measurer, live.locale, pushed, coverRound(laid.layout.cover.width, stand.paned(spec.base) || framed, round))
             return@forEachIndexed
         }
         if (part.kind == PartKind.Agenda) {

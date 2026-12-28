@@ -17,7 +17,9 @@ import io.github.sirionero.myglass.widget.Ground
 import io.github.sirionero.myglass.widget.Part
 import io.github.sirionero.myglass.widget.PartKind
 import io.github.sirionero.myglass.widget.Stand
+import io.github.sirionero.myglass.widget.coverRound
 import io.github.sirionero.myglass.widget.playing
+import io.github.sirionero.myglass.widget.roundIn
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -490,5 +492,22 @@ class PlayingLayoutTest {
         }
         // A box with nothing in it is no reason to fall.
         assertEquals(Form.Cover, base.playing(Part(PartKind.Playing, 0.99f, 0.99f, 0.01f, 0.01f), Size(20f, 10f), Stand(), phone = 1f).layout.form)
+    }
+
+    @Test
+    fun `a cover has a curve beside that of its pane, and right on the wallpaper that of an icon as large`() {
+        val base = Base(ground = Ground.Auto)
+        // On a pane it is sixteen further in than that: two cells and more, of a pane of 30; and one cell of the usual grid, of 20.
+        assertEquals(14f, coverRound(183f, paned = true, round = base.roundIn(329f)), 0f)
+        assertEquals(4f, coverRound(48f, paned = true, round = base.roundIn(80f)), 0f)
+        // With six columns that would be less than nothing: it is a little round all the same.
+        assertEquals(4f, coverRound(29f, paned = true, round = base.roundIn(48.4f)), 0f)
+        // One that has a curve of its own chosen, as round as that.
+        assertEquals(44f, coverRound(183f, paned = true, round = 60f), 0f)
+        // Right on the wallpaper, as round as an icon so large, and never rounder than on the pane of two cells.
+        assertEquals(14f, coverRound(183f, paned = false, round = 30f), 0f)
+        assertEquals(14f, coverRound(49.5f, paned = false, round = 30f), 0f)
+        assertEquals(12.8f, coverRound(45.2f, paned = false, round = 30f), 0.01f)
+        assertEquals(9.2f, coverRound(32.5f, paned = false, round = 30f), 0.01f)
     }
 }
