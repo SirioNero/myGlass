@@ -98,7 +98,11 @@ internal fun ListenRow(
         Manner.Answers -> when (heard) {
             Heard.Asking -> stringResource(R.string.find_player_asking, app.label)
             Heard.Late -> stringResource(R.string.find_player_late, app.label)
-            is Heard.Songs -> if (heard.songs.isEmpty()) stringResource(R.string.find_none) else here
+            is Heard.Songs -> when {
+                heard.more -> stringResource(R.string.find_player_more)
+                heard.songs.isEmpty() -> stringResource(R.string.find_none)
+                else -> here
+            }
             Heard.Refused, null -> here
         }
     }

@@ -23,6 +23,15 @@ private const val ANSWERS = 15_000L
 internal const val PLAYS = 8_000L
 
 /**
+ * What myGlass tells a music app with each search: that it knows how to ask for the rest. An app that answers before it has looked
+ * in all its services may mark each of its songs with [MORE] (in the extras of what it says of them, the only thing read there),
+ * and then it is asked once more, on the same connection, with [ALL]: for all that it finds, when all of its services have answered.
+ */
+private const val AGAIN = "io.github.sirionero.myglass.AGAIN"
+private const val MORE = "io.github.sirionero.myglass.MORE"
+private const val ALL = "io.github.sirionero.myglass.ALL"
+
+/**
  * What Android 17 is told so that it doesn't lend the music app what myGlass may do while it is on the screen, as the place, the
  * microphone or the camera of who allowed them "while the app is in use". The name is hidden in Android: its text is written.
  * Where Android doesn't know it, it changes nothing.
@@ -139,20 +148,38 @@ private abstract class Link(protected val context: Context, protected val app: P
 
 /**
  * A search in a music app, for [words], with [heard] told what it said: its songs, those that can be played, as text; that it
- * refused or can't look for anything; or that it has not answered in time. Of what it sends nothing else is read, and no picture
- * that it sends whole is kept.
+ * refused or can't look for anything; or that it has not answered in time. One whose songs say that it has looked only in some
+ * of its services ([MORE]) has [heard] told those at once, as [Heard.Songs.more], and is asked on the same connection for all
+ * the rest ([ALL]), which goes under them, for [ANSWERS] more at the most: whatever happens to that, those songs are its answer.
+ * Of what it sends nothing else is read, and no picture that it sends whole is kept.
  */
-private class Seek(context: Context, app: PlayerApp, private val words: String, private val heard: (Heard?) -> Unit) : Link(context, app, LETS_IN + ANSWERS) {
+private class Seek(context: Context, app: PlayerApp, private val words: String, private val heard: (Heard?) -> Unit) : Link(context, app, LETS_IN + ANSWERS + ANSWERS) {
     private var songs: List<Track>? = null
 
     override fun connected(browser: MediaBrowserCompat, handler: Handler) {
-        handler.postDelayed({ end(Ended.Late) }, ANSWERS)
+        val late = Runnable { end(Ended.Late) }
+        handler.postDelayed(late, ANSWERS)
         browser.search(
-            words, null,
+            words, Bundle().apply { putBoolean(AGAIN, true) },
             object : MediaBrowserCompat.SearchCallback() {
                 override fun onSearchResult(query: String, extras: Bundle?, items: List<MediaBrowserCompat.MediaItem>) {
-                    songs = items.asSequence().filter { it.isPlayable }.mapNotNull(::track).distinctBy { it.id }.take(SONGS).toList()
-                    end(Ended.Done)
+                    val first = songsIn(items)
+                    songs = first
+                    if (items.none { it.isPlayable && more(it) }) return end(Ended.Done)
+                    handler.removeCallbacks(late)
+                    handler.postDelayed({ end(Ended.Done) }, ANSWERS)
+                    heard(Heard.Songs(first, more = true))
+                    browser.search(
+                        words, Bundle().apply { putBoolean(ALL, true) },
+                        object : MediaBrowserCompat.SearchCallback() {
+                            override fun onSearchResult(query: String, extras: Bundle?, items: List<MediaBrowserCompat.MediaItem>) {
+                                songs = first.withRest(songsIn(items))
+                                end(Ended.Done)
+                            }
+
+                            override fun onError(query: String, extras: Bundle?) = end(Ended.Done)
+                        },
+                    )
                 }
 
                 override fun onError(query: String, extras: Bundle?) = end(Ended.Refused)
@@ -163,12 +190,18 @@ private class Seek(context: Context, app: PlayerApp, private val words: String, 
     override fun ended(how: Ended?) = heard(
         when (how) {
             null -> null
-            Ended.Done -> songs?.let { Heard.Songs(it) } ?: Heard.Refused
-            Ended.Refused -> Heard.Refused
-            Ended.Late -> Heard.Late
+            // Once it has given some songs, they are its answer: what goes wrong with the rest is no no.
+            else -> songs?.let { Heard.Songs(it) } ?: if (how == Ended.Late) Heard.Late else Heard.Refused
         },
     )
 }
+
+/** The songs of an answer, those that can be played, as text: each once, and [SONGS] at the most. */
+private fun songsIn(items: List<MediaBrowserCompat.MediaItem>): List<Track> =
+    items.asSequence().filter { it.isPlayable }.mapNotNull(::track).distinctBy { it.id }.take(SONGS).toList()
+
+/** Whether a song says that its app has looked only in some of its services: of its extras that yes alone is read. */
+private fun more(item: MediaBrowserCompat.MediaItem): Boolean = runCatching { item.description.extras?.getBoolean(MORE) == true }.getOrDefault(false)
 
 /** What is shown of a song that an app gives: its id as it is, to play it; the rest as one line of text each. */
 private fun track(item: MediaBrowserCompat.MediaItem): Track? {
@@ -215,12 +248,15 @@ internal class PlayerLinks(private val context: Context) {
     private val seeking = OnItsWay<String, Link> { it.stop() }
     private val playing = OnItsWay<Unit, Link> { it.stop() }
 
-    /** Asks [app] for [words]; what it was asked before is let go. [heard] is told on the thread of the connection. */
+    /**
+     * Asks [app] for [words]; what it was asked before is let go. [heard] is told on the thread of the connection: twice for an app
+     * that gives some songs first ([Heard.Songs.more]).
+     */
     @Synchronized
     fun seek(app: PlayerApp, words: String, heard: (Heard?) -> Unit) {
         lateinit var link: Link
         link = Seek(context, app, words) { said ->
-            seeking.ended(app.app, link)
+            if (said !is Heard.Songs || !said.more) seeking.ended(app.app, link)
             heard(said)
         }
         seeking.start(app.app, link)

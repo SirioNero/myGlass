@@ -11985,6 +11985,8 @@ MORE_SONGS = "Ostro caldo", "Levante chiaro"
 # it opens on its own results, that it can't be searched, while it is asked, that it found nothing, that it did not answer in time.
 LISTEN, ANSWERS_HERE, OPENS_HERE, REFUSES_SAID = "Da ascoltare", "Le canzoni arrivano qui", "Si apre sui risultati", "Non si lascia cercare"
 ASKING_SAID, NONE_SAID, LATE_SAID = f"Chiedo a {PLAYER_NAME}…", "Niente con queste parole", f"{PLAYER_NAME} non ha risposto in tempo"
+# While it looks in its other services too, as player-parts, which gives three songs first and the rest a moment later.
+MORE_SAID = "Cerco anche negli altri servizi…"
 # The round button at the end of its row, as the friend plays at once what it finds first: to who has the screen read.
 PLAY_NOW = f"Ascolta subito in {PLAYER_NAME}"
 # On the page, under its name, how its row works.
@@ -12558,10 +12560,11 @@ def players_themes():
 
 def players_said():
     """Pictures of the row of the friend on the theme there is: while it is asked, when it did not answer in time, when it found
-    nothing, and when it found more songs than a row has under it, before and after «Mostra altri», which shows all of them. With
-    what was not as it should be."""
+    nothing, when it found more songs than a row has under it, before and after «Mostra altri», which shows all of them, and
+    while it looks in its other services too, before the rest comes under its first songs. With what was not as it should be."""
     missing, more = [], "Mostra altri"
-    for like, typed, then in (("player-silent", "tramontana", ASKING_SAID), ("player-none", "bonaccia", NONE_SAID), ("player-many", WIND, more)):
+    cases = ("player-silent", "tramontana", ASKING_SAID), ("player-none", "bonaccia", NONE_SAID), ("player-many", WIND, more), ("player-parts", "brezza", MORE_SAID)
+    for like, typed, then in cases:
         player_is(like)
         row, _ = send_to(typed)
         look_for(typed, row, ANSWERS_HERE)
@@ -12580,6 +12583,19 @@ def players_said():
             if not under_row(typed, *SONGS, *MORE_SONGS) or find(more):
                 missing.append(f"{like}: «{more}» did not show all the songs under the row")
             picture(f"players-said-{like}-all")
+        elif like == "player-parts":
+            # The first three at once; the rest a moment later under them, with one of the three again, which is not shown twice.
+            if not under_row(typed, *SONGS) or find(MORE_SONGS[0]):
+                missing.append(f"{like}: while it looks in its other services there are not its first three songs alone under its row")
+            if not wait(ANSWERS_HERE, more, within=20):
+                missing.append(f"{like}: the rest did not come under its first songs, with «{more}», and the row does not say again that its songs come here")
+                continue
+            picture(f"players-said-{like}-rest")
+            time.sleep(1)
+            go(on(more), *MORE_SONGS, fault=Wrong, within=10)
+            bring(MORE_SONGS[1])
+            if not under_row(typed, *SONGS, *MORE_SONGS) or len(boxes_of(SONGS[1])) != 1:
+                missing.append(f"{like}: the rest is not under its first songs, each song once")
     player_is("player")
     return missing
 

@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.support.v4.media.MediaBrowserCompat.MediaItem
 import android.support.v4.media.MediaDescriptionCompat
 import android.support.v4.media.session.MediaSessionCompat
@@ -38,6 +40,20 @@ private const val PLAYS_NONE = "player-none"
 
 /** finds more songs than a row has under it, */
 private const val PLAYS_MANY = "player-many"
+
+/**
+ * gives three songs at once to who says that it can ask for the rest, as if it had looked only in some of its services, and the
+ * others to who asks for all, a moment later, with one of the three again: as Xonos does for myGlass,
+ */
+private const val PLAYS_PARTS = "player-parts"
+
+/** What myGlass says when it asks, and what the friend says of the songs that have more after them, as PLAYS_PARTS. */
+private const val AGAIN = "io.github.sirionero.myglass.AGAIN"
+private const val MORE = "io.github.sirionero.myglass.MORE"
+private const val ALL = "io.github.sirionero.myglass.ALL"
+
+/** How long PLAYS_PARTS takes to find the rest: a picture may be taken in the meantime. */
+private const val REST_AFTER = 8_000L
 
 /** or lets nobody in. */
 private const val PLAYS_CLOSED = "player-refuses"
@@ -82,12 +98,22 @@ class Records : MediaBrowserServiceCompat() {
     override fun onLoadChildren(parentId: String, result: Result<MutableList<MediaItem>>) = result.sendResult(mutableListOf())
 
     override fun onSearch(query: String, extras: Bundle?, result: Result<MutableList<MediaItem>>) {
-        Log.i("Friend", "The player is asked by ${currentBrowserInfo.packageName}: search")
+        val again = extras?.getBoolean(AGAIN) == true
+        val all = extras?.getBoolean(ALL) == true
+        Log.i("Friend", "The player is asked by ${currentBrowserInfo.packageName}: search, again: $again, all: $all")
         when (playerIs) {
             PLAYS_DEAF -> result.detach()
             PLAYS_ODD -> result.sendResult(mutableListOf(Odd(song("odd", "Scirocco strano", "Banda Zefiro", null))))
             PLAYS_NONE -> result.sendResult(mutableListOf())
             PLAYS_MANY -> result.sendResult((songs() + more()).toMutableList())
+            PLAYS_PARTS -> when {
+                all -> {
+                    result.detach()
+                    Handler(Looper.getMainLooper()).postDelayed({ result.sendResult((songs().drop(1).take(1) + more()).toMutableList()) }, REST_AFTER)
+                }
+                again -> result.sendResult(songs(more = true))
+                else -> result.sendResult((songs() + more()).toMutableList())
+            }
             else -> result.sendResult(songs())
         }
     }
@@ -96,10 +122,10 @@ class Records : MediaBrowserServiceCompat() {
      * Three songs, whatever the words: one with its cover, one with a cover of another app, and one with a cover from the network,
      * which nobody may read; and a record, which can't be played. Their names are no word that anything else on the phone has.
      */
-    private fun songs(): MutableList<MediaItem> = mutableListOf(
-        MediaItem(song("wind-1", "Maestrale lento", "Banda Zefiro · Venti di prova", Covers.of(this, 1)), MediaItem.FLAG_PLAYABLE),
-        MediaItem(song("wind-2", "Libeccio piano", "Banda Zefiro", Uri.parse("content://media/external/audio/albumart/1")), MediaItem.FLAG_PLAYABLE),
-        MediaItem(song("wind-3", "Grecale fermo", null, Uri.parse("https://example.org/cover.png")), MediaItem.FLAG_PLAYABLE),
+    private fun songs(more: Boolean = false): MutableList<MediaItem> = mutableListOf(
+        MediaItem(song("wind-1", "Maestrale lento", "Banda Zefiro · Venti di prova", Covers.of(this, 1), more), MediaItem.FLAG_PLAYABLE),
+        MediaItem(song("wind-2", "Libeccio piano", "Banda Zefiro", Uri.parse("content://media/external/audio/albumart/1"), more), MediaItem.FLAG_PLAYABLE),
+        MediaItem(song("wind-3", "Grecale fermo", null, Uri.parse("https://example.org/cover.png"), more), MediaItem.FLAG_PLAYABLE),
         MediaItem(song("record", "Venti di prova", "Banda Zefiro", Covers.of(this, 2)), MediaItem.FLAG_BROWSABLE),
     )
 
@@ -109,8 +135,9 @@ class Records : MediaBrowserServiceCompat() {
         MediaItem(song("wind-5", "Levante chiaro", "Banda Zefiro", null), MediaItem.FLAG_PLAYABLE),
     )
 
-    private fun song(id: String, title: String, about: String?, cover: Uri?) =
-        MediaDescriptionCompat.Builder().setMediaId(id).setTitle(title).setSubtitle(about).setIconUri(cover).build()
+    private fun song(id: String, title: String, about: String?, cover: Uri?, more: Boolean = false) =
+        MediaDescriptionCompat.Builder().setMediaId(id).setTitle(title).setSubtitle(about).setIconUri(cover)
+            .apply { if (more) setExtras(Bundle().apply { putBoolean(MORE, true) }) }.build()
 
     private fun state(state: Int) = PlaybackStateCompat.Builder()
         .setActions(PlaybackStateCompat.ACTION_PLAY_FROM_MEDIA_ID or PlaybackStateCompat.ACTION_PAUSE)

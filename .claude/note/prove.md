@@ -156,7 +156,9 @@
   legge una copertina: mai le parole. E sa sbagliare: una canzone di una classe che nessun altro ha (`player-wrong`),
   nessuna risposta (`player-silent`), nessuno dentro (`player-refuses`), morire mentre si legge una copertina
   (`player-dies`), copertine di 12.000 punti (`player-huge`), non suonare mai (`player-stuck`); e trovare niente
-  (`player-none`) o cinque canzoni (`player-many`, due in più dopo l'album).
+  (`player-none`) o cinque canzoni (`player-many`, due in più dopo l'album); o, come Xonos, a chi dice `AGAIN` le prime tre
+  canzoni con `MORE`, e il resto 8 secondi dopo a chi chiede `ALL`, con una delle tre di nuovo (`player-parts`). Di ogni ricerca
+  scrive se aveva `AGAIN` e `ALL`.
 - Per i gruppi della casa `build` la compila altre due volte, con un'altra chiave: "l'estranea", che ha un nome suo, e
   "l'impostora", che ha quello di Plancia. E scarica la Plancia pubblicata, `Plancia-debug.apk` della sua ultima Release,
   quella che il suo README dice di installare: resta com'è, con la sua firma, che è come myGlass la conosce. Sta nella cache

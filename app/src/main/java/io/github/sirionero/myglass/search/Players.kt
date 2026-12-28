@@ -58,8 +58,11 @@ internal sealed interface Heard {
     /** It is asked, and has not answered yet. */
     data object Asking : Heard
 
-    /** Its [songs], the best first. None when it has nothing for those words. */
-    class Songs(val songs: List<Track>) : Heard
+    /**
+     * Its [songs], the best first. None when it has nothing for those words. With [more] while it looks in its other services too,
+     * of which the songs come under these.
+     */
+    class Songs(val songs: List<Track>, val more: Boolean = false) : Heard
 
     /** It doesn't let myGlass look in it, or can't look for anything. */
     data object Refused : Heard
@@ -77,6 +80,12 @@ internal sealed interface Heard {
  * ready for the second. Once: the second answer is the answer.
  */
 internal fun askAgain(heard: Heard): Boolean = heard == Heard.Late
+
+/**
+ * The songs of a first answer and, under them, those of the [rest], which the app found looking in its other services too: none
+ * among them, and none twice, by their ids. [SONGS] at the most.
+ */
+internal fun List<Track>.withRest(rest: List<Track>): List<Track> = (this + rest).distinctBy { it.id }.take(SONGS)
 
 /**
  * The music apps that would not let themselves be searched, by their packages, once [app] has [heard] what it said: one that said
