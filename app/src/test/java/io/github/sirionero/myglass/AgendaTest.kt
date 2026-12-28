@@ -29,6 +29,8 @@ import io.github.sirionero.myglass.widget.agenda
 import io.github.sirionero.myglass.widget.agendaEnd
 import io.github.sirionero.myglass.widget.agendaHours
 import io.github.sirionero.myglass.widget.agendaLaid
+import io.github.sirionero.myglass.widget.agendaShort
+import io.github.sirionero.myglass.widget.agendaSpoken
 import io.github.sirionero.myglass.widget.inAgenda
 import io.github.sirionero.myglass.widget.listed
 import io.github.sirionero.myglass.widget.readFromTheRight
@@ -162,6 +164,52 @@ class AgendaTest {
         assertEquals("Fino a martedì 29", said(allDay("2026-12-27", "2026-12-29")))
         // A day that has no row of its own is said beside the hours.
         assertEquals("Domani · 20:00 – 23:00", italian.agendaHours(timed("2026-12-24T20:00", "2026-12-24T23:00").inAgenda(now, rome), rome, withDay = true))
+    }
+
+    @Test
+    fun `where the hours have no room they are said shorter, with the short names of the days, and else not at all`() {
+        fun short(event: Event, at: Long = now, words: Words = italian, withDay: Boolean = false) = words.agendaShort(event, event.inAgenda(at, rome), rome, withDay)
+        fun long(event: Event, at: Long = now, words: Words = italian, withDay: Boolean = false) = words.agendaHours(event.inAgenda(at, rome), rome, withDay)
+        // Monday 28: the convention in Milan goes on until Wednesday, which the narrow widget had no room for (baikal-12-sizes-1.png).
+        val monday = at("2026-12-28T09:41")
+        val convention = timed("2026-12-27T09:00", "2026-12-30T18:00", "Convegno a Milano")
+        assertEquals("Fino a mercoledì 30", long(convention, monday))
+        assertEquals("Fino a mer 30", short(convention, monday))
+        assertEquals("Until Wednesday 30", long(convention, monday, english))
+        assertEquals("Until Wed 30", short(convention, monday, english))
+        // TalkBack says it whole.
+        assertEquals("fino a mercoledì 30", italian.agendaSpoken(convention.inAgenda(monday, rome), rome))
+        // All day, still to come: until when it lasts.
+        val holidays = allDay("2026-12-29", "2026-12-31", "Ferie")
+        assertEquals("Fino a giovedì 31", long(holidays, monday))
+        assertEquals("Fino a gio 31", short(holidays, monday))
+        assertEquals("Until Thu 31", short(holidays, monday, english))
+        // Going on until further than six days: the days and the months by their short names.
+        val away = allDay("2026-12-26", "2027-01-06", "Vacanze")
+        assertEquals("Sabato 26 – 6 gennaio", long(away, monday))
+        assertEquals("Sab 26 – 6 gen", short(away, monday))
+        assertEquals("Sat 26 – 6 Jan", short(away, monday, english))
+        assertEquals("14 – 31 dic", short(allDay("2026-12-14", "2026-12-31")))
+        // In a line, the day beside the hours.
+        val call = timed("2026-12-25T18:00", "2026-12-25T18:30", "Telefonata")
+        assertEquals("Venerdì 25 · 18:00 – 18:30", long(call, withDay = true))
+        assertEquals("Ven 25 · 18:00 – 18:30", short(call, withDay = true))
+        assertEquals("Fri 25 · 6:00 – 6:30 PM", short(call, words = english, withDay = true))
+        // What goes on today, by its hours as the others are written: «Fino alle 10:15» lost its hour with letters twice as large.
+        val coffee = timed("2026-12-23T09:00", "2026-12-23T10:15", "Caffè")
+        assertEquals("Fino alle 10:15", long(coffee))
+        assertEquals("\u206609:00 – 10:15\u2069", short(coffee))
+        assertEquals("\u20669:00 – 10:15 AM\u2069", short(coffee, words = english))
+        // Not of one that began on another day: under today «22:00 – 02:00» or «09:00 – 18:00» would say what isn't.
+        assertNull(short(timed("2026-12-22T22:00", "2026-12-23T02:00", "Festa"), at("2026-12-23T01:00")))
+        assertNull(short(timed("2026-12-20T09:00", "2026-12-23T18:00", "Convegno")))
+        // Where nothing is shorter there is nothing else to try.
+        assertNull(short(timed("2026-12-23T12:30", "2026-12-23T13:00")))
+        assertNull(short(allDay("2026-12-23")))
+        assertNull(short(timed("2026-12-26T22:00", "2026-12-27T02:00")))
+        assertNull(short(timed("2026-12-24T20:00", "2026-12-24T23:00"), withDay = true))
+        assertEquals("Fino a domani", long(allDay("2026-12-22", "2026-12-24")))
+        assertNull(short(allDay("2026-12-22", "2026-12-24")))
     }
 
     @Test
