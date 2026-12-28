@@ -26,9 +26,12 @@ class Reader : AccessibilityService() {
 
     private val asked = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            val node = rootInActiveWindow?.let { named(it, intent.getStringExtra("name")) }
+            // What TalkBack reads is the node that can be pushed. Compose gives the name, and what it is (its role), to nodes of
+            // their own inside it, which it makes up for that: what it is, is the kind of the node or of one of those.
+            val node = rootInActiveWindow?.let { named(it, intent.getStringExtra("name")) }?.let { if (it.isClickable) it else it.parent }
+            val kinds = node?.let { listOf(it.className) + (0 until it.childCount).map { at -> it.getChild(at)?.className } }
             val ways = node?.actionList.orEmpty().mapNotNull { WAYS[it.id] }.sorted()
-            Log.i("Friend", "The reader is told of it: ${node?.className} ${ways.joinToString(",").ifEmpty { "-" }}")
+            Log.i("Friend", "The reader is told of it: ${kinds?.filterNotNull()?.distinct()?.joinToString(",")} ${ways.joinToString(",").ifEmpty { "-" }}")
         }
     }
 
