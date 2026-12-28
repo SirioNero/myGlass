@@ -143,6 +143,8 @@ fun SearchResults(
     // Who opens a new event: when that changes, the card says the other one, or goes.
     val newEvents by search.newEvents.app.collectAsStateWithLifecycle()
     val last = remember(typed, on, ready, stores, now, jotTo, newEvents) { search.last(typed, on, now, jots = jotTo != null) }
+    // What the row of a note has come to, for these words toward that place: here, as the list forgets a row that scrolls out of sight.
+    val jotted = remember(typed.trim(), jotTo) { Jotting(typed.trim(), jotTo, search.notes.recent, SystemClock::elapsedRealtime) }
     var tail by remember { mutableStateOf(Tail("", emptySet(), Answers(emptyList()), false)) }
     var all by remember { mutableStateOf(emptySet<Group>()) }
     // The music apps that are on, those that refused, and what those that were asked said: all of it changes only with a touch.
@@ -272,7 +274,7 @@ fun SearchResults(
                     // Under the board of a room what else was found is further down, and not one more of its rows.
                     if (number > 0 && some[number - 1] is Found.Board) Spacer(Modifier.height(20.dp))
                     else if (number > 0) Hair(seen = !lit(one) && !lit(some[number - 1]))
-                    FoundRow(searching, one, one == best, home, typed, sight, apps)
+                    FoundRow(searching, one, one == best, home, typed, sight, apps, jotted)
                 }
                 if (more) {
                     Hair(seen = !lit(some.last()))
@@ -451,7 +453,7 @@ private fun Icons(rows: List<Found>, cols: Int, best: Found?, app: @Composable (
 }
 
 @Composable
-private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Store?, typed: String, sight: InSight, apps: List<AppEntry>) {
+private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Store?, typed: String, sight: InSight, apps: List<AppEntry>, jotted: Jotting) {
     val search = searching.search
     val bare = searching.lights(one, best)
     when (one) {
@@ -555,7 +557,7 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
         }
         is Found.FromWeb -> FromWebRow(searching, one, sight)
         is Found.Plan -> PlanCard(searching, one, apps)
-        is Found.Jot -> JotRowView(searching, one, sight.calm, apps)
+        is Found.Jot -> JotRowView(searching, jotted, sight.calm, apps)
         is Found.InStore -> {
             val opens = stringResource(if (one.store.asks == Asks.Empty) R.string.find_in_store_empty else R.string.find_in_store_detail)
             Touched(searching, one, best, stringResource(R.string.find_in_store, one.typed.short(), one.store.name), opens, opens) { MarkTile(Mark.Bag, bare) }
