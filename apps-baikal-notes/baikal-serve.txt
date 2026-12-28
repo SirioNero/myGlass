@@ -1,0 +1,20 @@
+[    5 s] docker pull: docker.io/ckulka/baikal:0.10.1-nginx@sha256:434bdd162247cc6aa6f878c9b4dce6216e39e79526b980453b13812d5f8ebf4b
+[    9 s] Baïkal answers; it is not set up yet
+[    9 s] the user is there: PROPFIND of the principal 207
+[    9 s] MKCALENDAR casa: 201
+[    9 s] MKCALENDAR lavoro: 201
+[    9 s] MKCALENDAR compleanni: 201
+[    9 s] MKCALENDAR bici: 201
+[    9 s] MKCALENDAR cose: 201
+[    9 s] MKCALENDAR note: 201
+[   10 s] made for 2026-12-28: 6673 files, 6608 of events, 12728 times; in the year before and after 3509 to be seen; tomorrow 21
+[   19 s] 1000 files put
+[   31 s] 2000 files put
+[   47 s] 3000 files put
+[   65 s] 4000 files put
+[   89 s] 5000 files put
+[  110 s] 6000 files put
+[  121 s] all put in 111 s: {201: 6673}; wrong 0
+[  121 s] what the server keeps: ['bici|417|418', 'casa|4062|4063', 'compleanni|40|41', 'cose|40|41', 'lavoro|2089|2090', 'note|25|26']
+[  122 s] what the server expands for tomorrow: {'casa': {'status': 207, 'times': 15, 'cancelled': 0, 'declined': 0}, 'lavoro': {'status': 207, 'times': 8, 'cancelled': 1, 'declined': 1}, 'compleanni': {'status': 207, 'times': 2, 'cancelled': 0, 'declined': 0}, 'bici': {'status': 207, 'times': 0, 'cancelled': 0, 'declined': 0}}
+[  122 s] ready

@@ -1,0 +1,57 @@
+the server: 6608 events in 6673 files, 3509 times to be seen in the year before and after 2026-12-28, 21 tomorrow; put in 111 s, {'201': 6673}; the server keeps ['bici|417|418', 'casa|4062|4063', 'compleanni|40|41', 'cose|40|41', 'lavoro|2089|2090', 'note|25|26']; localhost:8800 from the emulator: open; /system/bin/requestsync
+baikal-1-login: in front at.bitfire.davdroid
+  Accedi con URL e nome utente | La URL base viene controllata direttamente, ma i servizi sono individuati anche usando record DNS records e le URL well-known. | If you're unsure what to choose, consult your provider's documentation and our tested services page. | http://localhost:8800/dav.php/ | Base URL | lucia | Nome utente | ••• | Password | Mostra password | You may prefer to use an app password. | Login | Torna su | Aggiungi account
+touch ('Accedi', 'Login', 'ACCEDI'): [95, 2149, 186, 2202]
+baikal-2-account: in front at.bitfire.davdroid
+  lucia@example.org | Nome account | Inserisci il tuo indirizzo email come nome dell'account in quanto Android userà il nome dell'account nel campo ORGANIZER degli eventi creati. Non è possibile avere due account con nome uguale. | Metodo del contact group: | I gruppi sono vCards separate | I gruppi sono categorie per ogni contatto | Fatto | Torna su | Aggiungi account
+touch ('Crea account', 'Fine', 'Termina', 'Fatto', 'Finish', 'Create account', 'Concludi', 'Crea', 'Completa', 'Avanti'): [95, 2212, 180, 2265]
+baikal-3-made: in front at.bitfire.davdroid
+  CalDAV | CalDAV | CardDAV | CardDAV | Bici | Sincronizza questa raccolta | calendario | calendario | Casa | Sincronizza questa raccolta | calendario | calendario | Compleanni | Sincronizza questa raccolta | calendario | calendario | Cose da fare | Sincronizza questa raccolta | attività | attività | Lavoro | Sincronizza questa raccolta | calendario | calendario | Note | Sincronizza questa raccolta | diario | diario | Torna su | lucia@example.org | Impostazioni account | Menu opzioni | Aggiorna lista | Sincronizza adesso
+the accounts of Android: [('lucia@example.org', 'bitfire.at.davdroid'), ('lucia@example.org', 'bitfire.at.davdroid')]
+touch ('CalDAV',): [208, 431, 332, 484]
+baikal-4-collections: in front at.bitfire.davdroid
+  CalDAV | CalDAV | CardDAV | CardDAV | Bici | Sincronizza questa raccolta | calendario | calendario | Casa | Sincronizza questa raccolta | calendario | calendario | Compleanni | Sincronizza questa raccolta | calendario | calendario | Cose da fare | Sincronizza questa raccolta | attività | attività | Lavoro | Sincronizza questa raccolta | calendario | calendario | Note | Sincronizza questa raccolta | diario | diario | Torna su | lucia@example.org | Impostazioni account | Menu opzioni | Aggiorna lista | Sincronizza adesso
+baikal-4-collections-ticked: in front at.bitfire.davdroid
+  CalDAV | CalDAV | CardDAV | CardDAV | Bici | Sincronizza questa raccolta | calendario | calendario | Casa | Sincronizza questa raccolta | calendario | calendario | Compleanni | Sincronizza questa raccolta | calendario | calendario | Cose da fare | Sincronizza questa raccolta | attività | attività | Lavoro | Sincronizza questa raccolta | calendario | calendario | Note | Sincronizza questa raccolta | diario | diario | Torna su | lucia@example.org | Impostazioni account | Menu opzioni | Aggiorna lista | Sincronizza adesso
+touch ('Sincronizza adesso', 'Synchronize now'): [573, 2190, 636, 2253]
+baikal-14-jtx: in front at.techbee.jtx
+  Journals | Notes | Tasks | 13/13 | Collection | Locale | Category | #FirstSteps | 28 | Mon | Dec | 2026 | Congratulations, this is your first journal entry :-) | Journals can be used to keep your notes for a specific date. Use this functionality for example for protocols, meeting minutes, diary entries and so on. If you edit this entry, you will see the options to add categories, attendees, attachments, … Feel free to delete this entry whenever you want! | Collection | Note | 16 | Tue | Jun | 2026 | Idee per il giardino | Lavanda vicino al muro, e un limone in vaso | Collection | Note | 24 | Sat | Oct | 2026 | Idee per il giardino | Lavanda vicino al muro, e un limone in vaso | Collection | Note | 30 | Mon | Mar | 2026 | Libri da leggere | Il nome della rosa; La storia | Collection | Note | Close navigation drawer | Search journals | More | select multiple | Filter | Quick Journal | Add Journal
+touch ('OK', 'Consenti', 'Allow', 'Avanti', 'Chiudi', 'Salta'): None
+the notes: ticked ['Bici', 'Casa', 'Compleanni', 'Cose da fare', 'Lavoro', 'Note']; 1366 events in 55 s
+baikal-15-notes-jtx: the chips of the notes ['jtx Board']
+baikal-15-notes-all: the chips of the notes ['jtx Board']
+at.techbee.jtx takes a text: 1 activities found:
+  Activity #0:
+    priority=0 preferredOrder=0 match=0x608000 specificIndex=-1 isDefault=true
+    at.techbee.jtx/.MainActivity2; makes a note: No activities found
+org.tasks takes a text: 1 activities found:
+  Activity #0:
+    priority=0 preferredOrder=0 match=0x608000 specificIndex=-1 isDefault=true
+    org.tasks/com.todoroo.astrid.activity.ShareLinkActivity; makes a note: No activities found
+org.dmfs.tasks takes a text: 1 activities found:
+  Activity #0:
+    priority=0 preferredOrder=0 match=0x608000 specificIndex=-1 isDefault=true
+    org.dmfs.tasks/.EditTaskActivity; makes a note: No activities found
+baikal-16-jtx: the row «Scrivi “lampadine nuove” in jtx Board. Si apre jtx Board col testo»
+baikal-16-jtx-opened: in front at.techbee.jtx
+  Journal | Note | Task | Collection | Locale | Locale | lampadine nuove | Summary/Description | The first line is interpreted as summary, the rest as description. Hashtags are interpreted as categories (eg #category). | Record | Record audio attachment | Save & edit | Save & new | Save & close | Close
+touch ('Salva & chiudi', 'Save & close'): [597, 1578, 806, 1631]
+baikal-16-jtx-saved: in front at.techbee.jtx
+  Journals | Notes | Tasks | 14/14 | Collection | Locale | 28 | Mon | Dec | 2026 | lampadine nuove | Collection | Note | 30 | Mon | Mar | 2026 | Libri da leggere | Il nome della rosa; La storia | Collection | Note | 07 | Fri | Aug | 2026 | Libri da leggere | Il nome della rosa; La storia | Collection | Note | 15 | Tue | Dec | 2026 | Libri da leggere | Il nome della rosa; La storia | Collection | Note | 25 | Regali di Natale | Scroll to top | Close navigation drawer | Search journals | More | select multiple | Filter | Quick Journal | Add Journal
+baikal-16-jtx-note: the row «Scrivi “geometra per il box” in jtx Board. Si apre jtx Board col testo»
+baikal-16-jtx-note-opened: in front at.techbee.jtx
+  Journal | Note | Task | Collection | Locale | Locale | geometra per il box | Summary/Description | The first line is interpreted as summary, the rest as description. Hashtags are interpreted as categories (eg #category). | Record | Record audio attachment | Save & edit | Save & new | Save & close | Close
+baikal-16-jtx-note-collections: in front at.techbee.jtx
+  Note | lucia@example.org | localhost
+touch ('Note',): [116, 969, 195, 1022]
+baikal-16-jtx-note-collection: in front at.techbee.jtx
+  Journal | Note | Task | Collection | Note | lucia@example.org | localhost | geometra per il box | Summary/Description | The first line is interpreted as summary, the rest as description. Hashtags are interpreted as categories (eg #category). | Record | Record audio attachment | Save & edit | Save & new | Save & close | Close
+touch ('Salva & chiudi', 'Save & close'): [597, 1583, 806, 1636]
+baikal-16-jtx-note-saved: in front at.techbee.jtx
+  Journals | Notes | Tasks | 15/15 | Collection | Note | Upload pending | 28 | Mon | Dec | 2026 | geometra per il box | Collection | Note | 16 | Tue | Jun | 2026 | Idee per il giardino | Lavanda vicino al muro, e un limone in vaso | Collection | Note | 24 | Sat | Oct | 2026 | Idee per il giardino | Lavanda vicino al muro, e un limone in vaso | Collection | Locale | 28 | Mon | Dec | 2026 | lampadine nuove | Collection | Note | 30 | Libri da leggere | Scroll to top | Close navigation drawer | Search journals | More | select multiple | Filter | Quick Journal | Add Journal
+point 9, jtx Board: «lampadine nuove»: opened at.techbee.jtx, with the words; the kinds [('Journal', 'false'), ('Note', 'false'), ('Task', 'false')], chosen [] || «geometra per il box»: opened at.techbee.jtx, with the words; the kinds [('Journal', 'false'), ('Note', 'false'), ('Task', 'false')], chosen [] || synced (.davdroid)
+  Authority: at.techbee.jtx.provider
+  Extras:
+    force: true
+exit 0); the server has now: {'note': ["['VJOURNAL'] PRODID:DAVx5/4.5.24.1-ose ical4j/4.5.0 (at.techbee.jtx); STATUS:FINAL; SUMMARY:geometra per il box; DTSTART;VALUE=DATE:20261228"]}
+point 9, the others: Tasks.org: Tasks.org is not among the apps of notes: ['jtx Board'] || OpenTasks: OpenTasks is not among the apps of notes: ['jtx Board']

@@ -1,0 +1,28 @@
+apps-baikal-new
+     84 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+      0 s  before its checks, the phone is in Rome
+     17 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      0 s  before its checks, the Baïkal of this machine is filled, and the emulator reaches it at localhost
+      1 s  before its checks, DAVx5 and Fossify Calendar are installed, in Italian, and the calendar of the emulators is turned off
+    223 s  baikal-new-ready
+    209 s  baikal-new-event
+     13 s  the logs, at the end
+    489 s  all of apps-baikal-new: 711 s before the 1200 s after which no other check starts
+
+apps-baikal-notes
+    103 s  before this script: the emulator made and started
+     29 s  before its checks, the release installs
+      0 s  before its checks, the phone is in Rome
+     24 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      0 s  before its checks, the Baïkal of this machine is filled, and the emulator reaches it at localhost
+      1 s  before its checks, jtx Board is on the phone before DAVx5
+      2 s  before its checks, DAVx5 and Fossify Calendar are installed, in Italian, and the calendar of the emulators is turned off
+    189 s  baikal-notes-account
+     64 s  baikal-notes-offered
+    314 s  baikal-notes-jtx
+     52 s  baikal-notes-others
+     22 s  the logs, at the end
+    697 s  all of apps-baikal-notes: 503 s before the 1200 s after which no other check starts
+
+   1617 s  the whole run, from the start of the build to the publishing of this

@@ -1,0 +1,8 @@
+ok        baikal-notes-account: only to look: DAVx5 with the four calendars, the things to do and the notes of the server, and what jtx Board has. ticked ['Bici', 'Casa', 'Compleanni', 'Cose da fare', 'Lavoro', 'Note']
+ok        baikal-notes-offered: only to look: the apps that the page of the search offers for the notes, with jtx Board, Tasks.org and OpenTasks. with jtx Board ['jtx Board']; with all ['jtx Board']
+ok        baikal-notes-jtx: only to look: a note given to jtx Board from the search, what it opens, where it saves it, and what reaches the server. «lampadine nuove»: opened at.techbee.jtx, with the words; the kinds [('Journal', 'false'), ('Note', 'false'), ('Task', 'false')], chosen [] || «geometra per il box»: opened at.techbee.jtx, with the words; the kinds [('Journal', 'false'), ('Note', 'false'), ('Task', 'false')], chosen [] || synced (.davdroid)
+  Authority: at.techbee.jtx.provider
+  Extras:
+    force: true
+exit 0); the server has now: {'note': ["['VJOURNAL'] PRODID:DAVx5/4.5.24.1-ose ical4j/4.5.0 (at.techbee.jtx); STATUS:FINAL; SUMMARY:geometra per il box; DTSTART;VALUE=DATE:20261228"]}
+ok        baikal-notes-others: only to look: the same with Tasks.org and OpenTasks, where they are offered. Tasks.org: Tasks.org is not among the apps of notes: ['jtx Board'] || OpenTasks: OpenTasks is not among the apps of notes: ['jtx Board']
