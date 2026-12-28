@@ -65,13 +65,21 @@ private val COVER_ROUND = 8.dp
 /**
  * The row that looks for what was typed inside a music or video app that is on ([Found.Listen]): its icon, «Search “…” in Spotify»,
  * and under it what a touch does, or what the app is doing. One that opens on its own results opens there with the words; one that
- * answers is asked, and its songs come under the row, three and then the word that shows the others ([unfolded] are those whose
- * songs are all shown, for these words). One that does neither says so, and takes no touch. Until a touch nothing reaches the app,
+ * answers is asked, and its songs come under the row, three and then the word that shows the others, which [unfold]s them
+ * ([unfolded] are the apps whose songs are all shown, for these words). One that does neither says so, and takes no touch. Until a touch nothing reaches the app,
  * and a touch counts only on a row that has been there, as it is, for a moment ([Knock]), as on the row that asks the web; so does
  * the button that has it play at once what it finds first, for an app that takes that. "Go" never comes here.
  */
 @Composable
-internal fun ListenRow(searching: Searching, one: Found.Listen, calm: Calm, extent: Extent, apps: List<AppEntry>, unfolded: MutableSet<String>) = Column {
+internal fun ListenRow(
+    searching: Searching,
+    one: Found.Listen,
+    calm: Calm,
+    extent: Extent,
+    apps: List<AppEntry>,
+    unfolded: Set<String>,
+    unfold: (app: String) -> Unit,
+) = Column {
     val theme = LocalTheme.current
     val players = searching.search.players
     val replies by players.replies.collectAsStateWithLifecycle()
@@ -134,7 +142,7 @@ internal fun ListenRow(searching: Searching, one: Found.Listen, calm: Calm, exte
     }
     if (!all && songs.size > FEW_SONGS) {
         Hair()
-        More { unfolded += app.app }
+        More { unfold(app.app) }
     }
 }
 
@@ -191,7 +199,7 @@ private class Here {
 
 /**
  * A song that a music app found: its cover, its title and what it says of it. A touch has the app play it; while the app is asked
- * the row says so. If it does not play within four seconds, and the row is still there to be seen, the app opens as from the list
+ * the row says so. If it does not play within eight seconds, and the row is still there to be seen, the app opens as from the list
  * of the apps: there somebody can see why.
  */
 @Composable

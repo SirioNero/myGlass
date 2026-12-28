@@ -139,7 +139,7 @@ sealed interface Found {
      * The row that looks for what is [typed] inside a music or video [app] that is on: a touch opens it on its own results, or asks it,
      * and what it finds comes under the row. Nothing reaches it before somebody touches the row.
      */
-    data class Listen(val typed: String, val app: PlayerApp) : Found {
+    internal data class Listen(val typed: String, val app: PlayerApp) : Found {
         override val id get() = "listen ${app.app}"
     }
 

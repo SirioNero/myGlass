@@ -92,8 +92,12 @@
   - Oggi: il nome in cima, con la base a 10,5 dp come oggi dell'«Agenda» (da nudo 2,1 dp sotto la cima della copertina accanto,
     su lastra 1,8), intero a 12 dp o corto («MER»), e su una cella sola corto fino a 11 (`LABEL_LEAST`); il numero sotto, Display
     300, grande quanto ci sta (al più 92, e largo al più la parte/1,1: 108 da nudo a 2×2, 92 su lastra), un ventesimo più a
-    sinistra come nell'«Agenda»; in fondo «settembre 2026», o «settembre», sulla base dell'ultima riga di «In riproduzione»
-    (3,6 dal fondo), dove il numero tiene almeno due terzi di quello che avrebbe senza (`KEEPS`). Dove il nome non ci sta, o il
+    sinistra come nell'«Agenda»; sotto «settembre 2026», o «settembre», dove il numero tiene almeno due terzi di quello che
+    avrebbe senza (`KEEPS`): su una lastra, e nella finestra della pagina Widget, in fondo, sulla base dell'ultima riga di «In
+    riproduzione» (3,6 dal fondo), dove il riquadro si vede; senza lastra subito sotto il numero, con la cima delle maiuscole a
+    16·l dp dalle cifre come il nome sopra (`DayLayout.paned`, deciso da `Base.day`), o in fondo dove questo sta più su (dove il
+    mese già stringe il numero). In fondo, lì dove nessun bordo dice che il widget finisce, il mese stava 71,6 dp sotto il numero
+    e 26,3 sopra le icone della fila dopo, e sembrava il loro nome. Dove il nome non ci sta, o il
     numero verrebbe sotto 24 (`NAMED`), il numero è solo, in cima (`Alone`). Sotto 100 dp di altezza (`Strip`) il numero è a
     sinistra, al più 44, col nome accanto in alto e il mese sulla sua base, se ci stanno interi e fra le due basi c'è una riga.
   - Mese: da 100 dp di altezza il nome del mese in cima, le iniziali dei giorni (base a 31) e le settimane, con le cifre al più

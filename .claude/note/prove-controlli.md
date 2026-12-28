@@ -419,7 +419,7 @@
     con le sue canzoni sotto tutto il resto, senza l'album che non si suona, la prima con la copertina del suo provider,
     l'unica letta, e niente di quello che c'era si sposta; un secondo tocco la richiede, e quello che dice sta allo stesso
     posto; una lettera in più lo porta via, senza domande), `player-play` (un tocco su una canzone e l'amica la suona: è
-    la prova di R8 sull'APK della release, con `player-ask`; myGlass resta davanti; una che non suona in 4 secondi, con la
+    la prova di R8 sull'APK della release, con `player-ask`; myGlass resta davanti; una che non suona in 8 secondi, con la
     riga in vista, apre l'amica; con la ricerca chiusa subito dopo il tocco l'amica sente lo stesso, e non si apre niente),
     `player-copy` (una copia dice quali app di musica erano accese, e niente della concessione né delle canzoni; rimessa,
     l'amica è spenta, la pagina dice che era accesa, e lei non riceve niente finché un dito non la riaccende),

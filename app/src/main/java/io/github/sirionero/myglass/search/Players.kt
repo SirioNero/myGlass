@@ -84,7 +84,7 @@ internal fun Set<String>.after(app: String, heard: Heard): Set<String> = when (h
 
 /**
  * The music and video apps that have a row of their own under what is typed, of these that are on: not one that can't be searched
- * ([Manner.Refuses], as it would not let itself be searched since myGlass started, [refused], and opens on no results of its own),
+ * ([Manner.Refuses]: it would not let itself be searched since myGlass started, [refused], and it opens on no results of its own),
  * unless it said so for the words that are typed now ([saidNo]), with its row there already. That one keeps its place until other
  * words, and nobody asks it anything: the row does not go from under a finger, nor does what is under it come up.
  */

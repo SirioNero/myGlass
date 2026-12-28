@@ -40,7 +40,6 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -229,7 +228,7 @@ fun SearchResults(
     val shown = (now + within.all).map { it.group }
     fun few(section: Section<Found>) = shown.few(section.group, together = now.size + within.first.size, coming = section.rows.count { it is Found.Event && it.coming })
     // The apps whose songs are all shown under their rows, for these words: with others they are three again.
-    val unfolded = remember(typed.trim()) { mutableStateSetOf<String>() }
+    var unfolded by remember(typed.trim()) { mutableStateOf(emptySet<String>()) }
     val first = (pane.firstOrNull() as? Piece.Rows)?.section?.group
     val before = remember { Shown(typed, first) }
     SideEffect {
@@ -282,7 +281,7 @@ fun SearchResults(
                     // Under the board of a room what else was found is further down, and not one more of its rows.
                     if (number > 0 && some[number - 1] is Found.Board) Spacer(Modifier.height(20.dp))
                     else if (number > 0) Hair(seen = !lit(one) && !lit(some[number - 1]))
-                    FoundRow(searching, one, one == best, home, typed, sight, apps, jotted, extent, unfolded)
+                    FoundRow(searching, one, one == best, home, typed, sight, apps, jotted, extent, unfolded) { unfolded += it }
                 }
                 if (more) {
                     Hair(seen = !lit(some.last()))
@@ -465,7 +464,8 @@ private fun FoundRow(
     apps: List<AppEntry>,
     jotted: Jotting,
     extent: Extent,
-    unfolded: MutableSet<String>,
+    unfolded: Set<String>,
+    unfold: (app: String) -> Unit,
 ) {
     val search = searching.search
     val bare = searching.lights(one, best)
@@ -575,7 +575,7 @@ private fun FoundRow(
         is Found.FromWeb -> FromWebRow(searching, one, sight)
         is Found.Plan -> PlanCard(searching, one, apps)
         is Found.Jot -> JotRowView(searching, jotted, sight.calm, apps)
-        is Found.Listen -> ListenRow(searching, one, sight.calm, extent, apps, unfolded)
+        is Found.Listen -> ListenRow(searching, one, sight.calm, extent, apps, unfolded, unfold)
         is Found.InStore -> {
             val opens = stringResource(if (one.store.asks == Asks.Empty) R.string.find_in_store_empty else R.string.find_in_store_detail)
             Touched(searching, one, best, stringResource(R.string.find_in_store, one.typed.short(), one.store.name), opens, opens) { MarkTile(Mark.Bag, bare) }

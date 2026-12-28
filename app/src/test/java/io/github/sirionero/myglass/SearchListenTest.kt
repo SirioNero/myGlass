@@ -6,38 +6,36 @@ import io.github.sirionero.myglass.search.Heard
 import io.github.sirionero.myglass.search.INSIDE
 import io.github.sirionero.myglass.search.Manner
 import io.github.sirionero.myglass.search.Medium
-import io.github.sirionero.myglass.search.Opening
+import io.github.sirionero.myglass.search.OwnResults
 import io.github.sirionero.myglass.search.PlayerApp
+import io.github.sirionero.myglass.search.RESULTS_AT
 import io.github.sirionero.myglass.search.Reply
-import io.github.sirionero.myglass.search.SEARCHABLE
 import io.github.sirionero.myglass.search.Signed
 import io.github.sirionero.myglass.search.Track
-import io.github.sirionero.myglass.search.WORDS
+import io.github.sirionero.myglass.search.VIDEOS
 import io.github.sirionero.myglass.search.byGo
 import io.github.sirionero.myglass.search.few
 import io.github.sirionero.myglass.search.inRow
 import io.github.sirionero.myglass.search.insideRows
 import io.github.sirionero.myglass.search.manner
+import io.github.sirionero.myglass.search.resultsFor
 import io.github.sirionero.myglass.search.saysWhatItDoes
-import io.github.sirionero.myglass.search.searchable
 import io.github.sirionero.myglass.search.shownSongs
 import io.github.sirionero.myglass.search.songsOf
 import io.github.sirionero.myglass.search.underRow
-import io.github.sirionero.myglass.search.withWords
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The rows that look for the words inside the music and video apps: which apps open on their own results, and how each row works. */
+/** The rows that look for the words inside the music and video apps: how each works, where they are, and what is under them. */
 class SearchListenTest {
     private fun signed(app: String) = Signed(app, "c3".repeat(32))
 
-    /** As Android shows Spotify: a service that lets in only the apps it knows, its address of a search, and what plays at once. */
+    /** As Android shows Spotify: a service that lets in only the apps it knows, its own results, and what plays at once. */
     private val spotify = PlayerApp(
         signed("com.spotify.music"), "com.spotify.Browse", "Spotify", searches = null,
-        opens = Opening("spotify:search:$WORDS", "com.spotify.Main"), playsFrom = "com.spotify.Main", answers = false,
+        results = OwnResults("spotify:search:%s", "com.spotify.Main"), playsFrom = "com.spotify.Main",
     )
 
     /** As Xonos: a service that answers, and nothing else. */
@@ -49,35 +47,17 @@ class SearchListenTest {
     /** An app of videos, without a service, that opens on its results. */
     private val videos = PlayerApp(
         signed("org.example.videos"), null, "Videos", searches = null,
-        opens = Opening("https://videos.example.org/results?q=$WORDS", "org.example.Main"), medium = Medium.Video,
+        results = OwnResults("https://videos.example.org/results?q=%s", "org.example.Main"), medium = Medium.Video,
     )
 
     @Test
-    fun `the words go in an address as words go there, and a slash is a space`() {
-        assertEquals("spotify:search:maestrale", withWords("spotify:search:$WORDS", "maestrale"))
-        assertEquals("spotify:search:lucio%20battisti", withWords("spotify:search:$WORDS", "  lucio battisti "))
-        assertEquals("https://open.spotify.com/search/AC%20DC", withWords("https://open.spotify.com/search/$WORDS", "AC/DC"))
-        assertEquals("spotify:search:citt%C3%A0%20%26%20mare", withWords("spotify:search:$WORDS", "città & mare"))
-        assertEquals("x?q=a%2Bb%3Dc%23d%3Fe~f%2A", withWords("x?q=$WORDS", "a+b=c#d?e~f*"))
-        // Nothing of the words is left as it is that an address would read as its own: no space, nor a sign of its parts.
-        for (typed in listOf("Mr. Brightside", "will.i.am", "99 Luftballons", "Sigur Rós", "@mario", "a:b", "uno/due tre")) {
-            val placed = withWords("spotify:search:$WORDS", typed).removePrefix("spotify:search:")
-            assertTrue(placed, placed.none { it in " /?#&=+:@" })
-        }
-    }
-
-    @Test
-    fun `the apps whose results open from outside are written once, each with its addresses, and Spotify is asked nothing`() {
-        assertEquals(SEARCHABLE.size, SEARCHABLE.map { it.app }.toSet().size)
-        for (one in SEARCHABLE) {
-            assertTrue(one.app, one.opens.isNotEmpty() && one.opens.all { it.length > WORDS.length && it.contains(WORDS) })
-            assertTrue(one.app, one.opens.all { it.startsWith("https://") || !it.contains("://") })
-        }
-        val known = searchable("com.spotify.music")
-        assertEquals(Medium.Music, known?.medium)
-        assertFalse("its service lets in only the apps of cars and watches that it knows", known!!.answers)
-        assertEquals("spotify:search:$WORDS", known.opens.first())
-        assertNull(searchable("org.example.xonos"))
+    fun `the apps of videos open on the page of their results too, and all of them are in the table`() {
+        val youtube = RESULTS_AT["com.google.android.youtube"]
+        assertEquals(listOf("https://www.youtube.com/results?search_query=%s"), youtube)
+        assertEquals(youtube, RESULTS_AT["com.github.libretube"])
+        assertEquals("https://www.youtube.com/results?search_query=Lucio%20Dalla%20live", resultsFor(youtube!!.first(), "Lucio Dalla live"))
+        assertTrue(VIDEOS.isNotEmpty() && VIDEOS.all { it in RESULTS_AT })
+        assertFalse("com.spotify.music" in VIDEOS)
     }
 
     @Test

@@ -10,6 +10,7 @@ import io.github.sirionero.myglass.search.Heard
 import io.github.sirionero.myglass.search.Knock
 import io.github.sirionero.myglass.search.OnItsWay
 import io.github.sirionero.myglass.search.Piece
+import io.github.sirionero.myglass.search.OwnResults
 import io.github.sirionero.myglass.search.PlayerApp
 import io.github.sirionero.myglass.search.PlayerLine
 import io.github.sirionero.myglass.search.Reply
@@ -298,6 +299,9 @@ class SearchPlayersTest {
         // With other words it is not there any more, and alone it takes the row with it; one that opens its own search is there.
         assertEquals(listOf(friend), both.inRow(setOf(shy.app, friend.app), emptySet()))
         assertEquals(emptyList<PlayerApp>(), listOf(shy).inRow(setOf(shy.app), emptySet()))
+        // One that opens on its own results is there whatever it said before: it is never asked.
+        val opens = shy.copy(results = OwnResults("spotify:search:%s", "org.example.Main"))
+        assertEquals(listOf(opens), listOf(opens).inRow(setOf(opens.app), emptySet()))
     }
 
     @Test
