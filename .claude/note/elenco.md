@@ -71,7 +71,7 @@
   più lo spazio tra due (`ShelfFit.pitch`), dove ha il suo nome. Con le colonne dell'elenco la seconda e la terza stavano
   14 dp fuori riga (`ShelvesTest`). L'icona è grande come quelle delle raccolte dove quelle sono più piccole che nell'elenco,
   e mai più grande (`ShelfFit.spaced`): con l'icona dell'elenco, su un telefono stretto con tre colonne e le icone più grandi,
-  era più larga del suo posto, e `size` la stringeva a un ovale. È la stessa immagine dell'elenco disegnata più piccola, come
+  sarebbe più larga del suo posto, e `size` la stringerebbe a un ovale. È la stessa immagine dell'elenco disegnata più piccola, come
   fa una raccolta (`requiredSize` e `graphicsLayer` in `ListedApp`, nessuna immagine nuova), e il suo menu solleva la copia
   dal suo posto e grande così, non grande come sulla Home. `ShelvesTest` guarda che l'icona stia nel suo posto; la foto con le
   icone al 130% è `space-collections-large` (`prove-controlli.md`).
