@@ -1,6 +1,6 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 28 dicembre 2026, 13:53 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
+Riscritto il 28 dicembre 2026, 15:12 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
 fino alla 0.7 è in questo file a e151306c, quella della 0.8 a 68e93e6f).
 
 ## Da dove si riparte
@@ -41,53 +41,29 @@ Ogni push sul suo `main` pubblica una versione, quindi a unire resta sempre l'ut
 
 ### La 0.9.0
 
-**Le richieste nuove dell'utente** (28 dicembre, 06:45–06:53 UTC, dopo aver usato la 0.8.0), nel workflow `nine-user.js` dalle 06:55, tutto con Opus 5.5:
-1. **La ricerca che ricorda**: chiusa per errore si ritrova com'era, e uno sceglie per quanto; sotto le app più usate, le ultime ricerche, «ben rappresentate, non brutte» (`feature/search-keeps`).
-2. **Gli impegni**: quelli ancora da fare per primi, sotto una riga «Mostra gli appuntamenti passati» che apre l'elenco; se non ce n'è da fare, l'ultimo passato con «passato» in arancione, in evidenza (`feature/events-past`).
-3. **La musica che si trova**: «non funziona (provato Spotify e Xonos)», e poi «in Spotify mi interessa di più» (`feature/music-found`). Spotify non lascia cercare dentro di sé alle altre app: si apre sui suoi risultati, e
-   dentro myGlass rispondono i servizi che l'utente ha già aperto in **myCar**. **Xonos, trovata la causa**: aspettava il servizio più lento (fino a 8 s) e myGlass smetteva dopo 3 s; poi mandava anche album e cartelle. Corretto in
-   `claude/myglass-ricerca` di quel repository: la **0.1.60** (241fa5f), provata col vero Music Assistant 2.10.8 (2 s, solo canzoni; quelle dei servizi lenti arrivano dopo da sole, con gli extra `AGAIN`, `MORE`, `ALL`) e riletta da un altro alle 10:43: «il ramo si può unire». Dalle 10:47 `xonos-last.js` fa tre punti
-   decisi dal coordinatore, e accanto la prova vera delle due app insieme (`ci/try-music-nine`: la 0.8.1 firmata e la 0.9 con Xonos e Music Assistant veri). Poi il link all'utente, che la unisce lui: ogni push sul suo `main` pubblica. La metà di myGlass è in `feature/music-found`.
-4. **«Ho rilevato myCar, vuoi che includa gli account registrati su myCar anche su myGlass?»**: brani e film cercati coi servizi di myCar, e una scheda in sovraimpressione, a fuoco, «nel modo più figo possibile»
-   (`feature/found-app`, **finita**, 8f64dcbf, nell'unione). Deciso: gli accessi restano in myCar, che risponde solo a myGlass (stessa firma); a myGlass non arrivano cookie, token o password, né un permesso di rete in più. La porta di myCar sta
-   sul ramo `claude/porta-myglass` di quel repository (workflow `mycar-door.js`, dalle 07:02; la sessione ci può scrivere dal 28 dicembre), e la unisce l'utente. **Lì le modifiche le scrive solo Fable 5.2**: è la regola dell'utente nel suo `CLAUDE.md`. Il patto fra le due app nasce in `now/mycar/patto.md` della scratchpad, poi va in `docs/SOURCES.md`.
-   **Spotify dentro myGlass: due strade, chiesto all'utente alle 07:14** (hai Premium? quale preferisci?): leggere la pagina web col suo accesso in myCar, che le regole di Spotify non permettono a un programma, o la strada ufficiale (Web API, Client ID
-   personale, Premium, una configurazione fatta una volta). **Richiesto alle 10:05 e alle 10:21, ancora senza risposta.** La porta di myCar è finita, riletta e corretta (5e21328, 38 controlli su 38 con Android 15 e 17). **Nasce da `main`, che è più vecchia della 0.8.4 sperimentale che l'utente può avere**: per questo dalle 10:58 Fable 5.2 ha fatto `release/v0.8.5-alpha` di quel repository, **finita alle 12:08** (cf86fed1: la 0.8.4-alpha uscita, `main` e la porta; versionCode 61; Build 52290084729, porta e aggiornamento verdi; riletta da un altro, due testi corretti). Le sue novità dicono «una myGlass con questa ricerca, che non è ancora uscita»: se `feature/car-songs` entra nella 0.9.0, prima di dare il link Fable 5.2 ci rimette «myGlass 0.9.0 o più nuova» (solo testi, e una Build). La pubblica l'utente, se sceglie la prima strada: `https://github.com/SirioNero/MyCar/releases/new?tag=v0.8.5-alpha&target=release/v0.8.5-alpha&title=myCar%200.8.5-alpha&prerelease=1`, dicendogli che le regole di Spotify non la prevedono. Una terza c'è già: se Spotify è collegato al suo Music Assistant, le canzoni arrivano nella ricerca con Xonos (suonano sulle casse di Music Assistant). **La metà di myGlass che chiede le canzoni a myCar mancava** (la scheda le prometteva): la costruisce `car-songs.js` dalle 10:51, su `feature/car-songs`, con accanto la prova con la myCar vera (`ci/try-mycar-songs`). Se alle 15:30 UTC non è pronta, la 0.9.0 esce senza, e la scheda lascia fuori myCar. Senza una scelta la 0.9.0 esce lo stesso, e la scheda di myCar non compare. Il coordinatore consiglia la seconda; stanno tutte e due dietro lo stesso patto, e la pagina non si legge mai senza un suo sì. Aprire Spotify sui risultati non chiede niente, e sta nella 0.9.0 comunque.
-5. **Per la 1.0.0**: la voce nella ricerca («attiva un timer», «dove è [nome]»), la strada più pulita. **Studiata e provata** (09:03): `compiti/design-1.0-voice.md`, prove su `ci/try-voice-out`. In breve: ascolta il riconoscimento vocale scelto nel telefono
-   (`SpeechRecognizer`), non myGlass; oggi su GrapheneOS è Whisper, lento; quello di myCar capisce cinque frasi su cinque in un terzo di secondo, e va offerto da myCar a tutto il telefono come `RecognitionService` (legarsi a lui direttamente funziona, ma Android non accende il pallino
-   verde: scartato). La testa è la ricerca com'è, più quattro regole senza permessi (dove è qualcuno, accendi/spegni, timer, sveglia); una frase detta non fa partire niente da sola. I permessi da chiedere all'utente quando si comincia: microfono (`RECORD_AUDIO`) e sveglie (`SET_ALARM`).
+(Com'è nata, ramo per ramo e corsa per corsa, è in questo file a 7f684094.)
 
-L'utente, il 27 dicembre alle 19:12 UTC: quello che scrive diventa una nota o un impegno. Il piano e la strada consigliata (le note in Home Assistant con Plancia, gli
-impegni nell'app calendario) sono in `compiti/release-0.9.md`; il disegno, fatto, in `compiti/design-0.9.md` (mandato all'utente alle 20:46 UTC: quello che ne dice vale più di quello che c'è scritto). Le fondamenta:
-la porta di Plancia che scrive (`claude/myglass-note` in quel repository, 319b6f5, da unire dall'utente, perché pubblica una versione; il patto in `docs/notes-pact` qui, 8de34ec1) è finita, riletta e corretta; il giorno e l'ora scritti a parole
-(`feature/written-dates`, df903a7c) sono finiti, riletti due volte e corretti; il disegno ha anche gli stati di una nota («forse scritta» e gli altri). La base è `try/v0.9.0-next` (1a203b3e): la 0.8.0 com'è uscita più quei due. Le due squadre delle righe nella ricerca (l'impegno, `feature/new-events`; la nota,
-`feature/notes`) sono partite alle 00:18, con un secondo lettore delle date, e dalle 02:33 provano negli emulatori.
+**Le richieste dell'utente**: il 27 dicembre alle 19:12 UTC, quello che scrive diventa una nota o un impegno (piano `compiti/release-0.9.md`, disegno `compiti/design-0.9.md`); il 28 dalle 06:45, dopo aver usato la 0.8.0, le cinque cose qui sotto. Tutto fatto con Opus 5.5 e
+tutto nell'unione **`try/v0.9.0-both`**, che ha già `versionName` 0.9.0 e `docs/releases/v0.9.0.md`:
+1. **La ricerca che ricorda**: chiusa per errore si ritrova com'era, e uno sceglie per quanto; sotto le app più usate, le ultime ricerche.
+2. **Gli impegni**: quelli da fare per primi, sotto la riga «Mostra gli appuntamenti passati»; se non ce n'è da fare, l'ultimo passato con «Passato» in arancione.
+3. **La musica che si trova**: «in Spotify mi interessa di più» (di Xonos). Spotify non lascia cercare dentro di sé alle altre app: si apre sui suoi risultati, e dentro myGlass rispondono i servizi che l'utente ha già aperto in myCar.
+4. **«Ho rilevato myCar…»**: la scheda in sovraimpressione, a fuoco (`search/Kin.kt`, `Family.kt`, `FamilyCard.kt`), e le canzoni chieste alla porta di myCar (`CarSongs.kt`). Gli accessi restano in myCar, che risponde solo a myGlass (stessa firma).
+5. **Per la 1.0.0**: la voce nella ricerca. Studiata e provata: `compiti/design-1.0-voice.md`. Si comincia dopo la 0.9.0, chiedendo prima i due permessi (microfono, sveglie).
 
-- **La nota** (`feature/notes`, 947b8c15) è finita, riletta, guardata e ritoccata (Build 52241092388; i sei gruppi verdi con Android 15 e 17). Quello che resta per l'unione è in `release-0.9.md`. **Provata con Home Assistant e Baïkal veri**
-  (`ci/try-baikal-house`, 52245421884): una nota arriva sul server una volta sola e si toglie; la porta di Plancia l'aspetta di più (915fc04). I passi per l'utente sono in `release-0.9.md`.
-- **L'impegno** (`feature/new-events`, 327de47e) è finito, riletto, guardato e ritoccato, e nell'unione.
-- **Migliaia di impegni** (workflow `baikal.js`): **provati, e va** (10:38): Baïkal 0.10.1, DAVx⁵, Fossify e jtx Board veri sul telefono, con 6.608 impegni, Android 17 e 15 (`try/baikal-08` sulla 0.8.0, `try/baikal-09` sull'unione): tutto si trova, i cambi fatti sul server arrivano da soli 2-3 s dopo che DAVx⁵ sincronizza, le note
-  arrivano al server. Resta: durante una sincronizzazione grande il widget e la ricerca rileggono a ogni scrittura (dopo il direttore artistico, `feature/nine-many`). DAVx⁵ porta solo gli ultimi 90 giorni di passato se non gli si toglie il limite: detto all'utente alle 10:42.
-- **Chi non ha nessun calendario sul telefono** (`fix/own-calendars`, workflow `own-calendars.js`: riletto e guardato, ai ritocchi) non legge più «Niente in programma». All'unione `calendarKeeper` e `EventApp` diventano una cosa sola.
-- **Tutti i pezzi sono insieme in `try/v0.9.0-both`**, dalle 13:00 **anche le canzoni di myCar**: adesso **73f1be28**, col numero 0.9.0 e le sue novità (1620 prove, con le sole tre mancanze note del banco): la nota, l'impegno, le rifiniture, la 0.8.1, la scheda «Ho trovato myCar», la pagina nuova con le righe della 0.9.0, `search-keeps`, `events-past`, `music-found`,
-  `nine-together`, `nine-small`, `nine-read`, `nine-many`, `car-songs` e `car-last`, con quello che avevano a quell'ora. Una prima corsa intera gira dalle 13:43 su 8a247923 (`try/v0.9.0-early` e `-17`: 52306108229 e 52306112036); quelle che contano sono le finali, sull'unione che esce. La Release a mano (52306193226) è verde: firma di sempre, versionCode 900, sopra la 0.8.1.
-  Prima, la corsa intera con Android 17 sul codice delle 10 (52274633990, 2b65a583): 311 controlli giusti, 9 rossi tutti spiegati e già corretti (otto controlli che non sapevano delle ultime ricerche; il PIN, dove il controllo apriva da sé le notifiche di Android), nessun arresto. L'aggiornamento dalla 0.8.0 pubblicata è giusto con Android 15 e 17 (sette casi su sette).
-  **Le canzoni di myCar** provate con la myCar vera e le pagine vere dei servizi (`ci/try-mycar-songs`): a freddo quelle di Spotify sono sullo schermo in 7-8 secondi. Gli ultimi punti su `feature/car-last` (`car-last.js`).
-  **La rilettura finale** (`nine-last-read.js`): due estranei hanno letto tutto quello che è cambiato e ogni promessa della versione: «può uscire», con le note della versione da rifare (rifatte dal coordinatore) e poche cose piccole, su `feature/nine-last`.
-- **L'ultimo giro** (dalle 10:20, `nine-all-2.js`): uno cerca dove un pezzo rovina l'altro e fa le foto di tutto insieme (`feature/nine-together`), uno fa le cose piccole rimaste (`feature/nine-small`; l'elenco è nella scratchpad, `now/together09/da-fare.md`), due hanno riletto tutta la differenza dalla 0.8.1 (finiti alle 10:49; i loro punti in `feature/nine-read`), il direttore
-  artistico e «chi ha appena aggiornato» guardano le foto (poi `feature/nine-seen`). Il coordinatore unisce ogni ramo man mano che finisce.
-- **Quello che le due riletture hanno trovato e che ferma la versione**: con un'app di musica accesa Vai non apriva più il web (si corregge: le righe delle app non contano per Vai, come nella 0.8.1); una ricerca tenuta ridava il nome dello spazio privato nascosto; e la pagina del progetto dice ancora «quello che scrivi
-  non viene salvato», nelle due lingue e anche in `docs/page-08`: le frasi nuove le mette il coordinatore quando la versione esce. Deciso anche: la scheda «Nuovo impegno» sta sopra le righe della musica.
+**Le prove vere, tutte buone**: Baïkal, DAVx⁵ e Fossify con 6.608 impegni; Home Assistant e Baïkal con le note (`ci/try-baikal-house`); la myCar vera con le pagine vere dei servizi (`ci/try-mycar-songs`, 17 su 17 con Android 15 e 17: a freddo le canzoni in 7-13 secondi); Xonos e Music Assistant veri con la myGlass firmata (`ci/try-music-nine`).
+L'aggiornamento dalla 0.8.1 pubblicata è giusto; la Release a mano (52306193226) pure: firma di sempre, versionCode 900. Le riletture di tutta la differenza dicono «può uscire»; i due direttori artistici anche, dopo i ritocchi qui sotto.
 
-**Le rifiniture** (dalle 03:30, `nine-finish.js`): dall'elenco di quello che i lettori della 0.8.0 hanno lasciato (`compiti/after-0.8.md`: 426 punti letti, 122 ancora veri) quattro squadre piccole prendono i più in vista, dopo che il direttore artistico ha deciso le misure:
-`feature/nine-edit` (il meno che copre la prima lettera, l'editor), `feature/nine-sizes` («Oggi» e «Mese» a ogni misura), `feature/nine-words` (i testi della pagina Ricerca, la prima lettera appena aperta; nasce da `try/v0.9.0-both`), `feature/nine-colour` (il colore della foto, uguale su ogni telefono). Poi un revisore e il direttore artistico su tutto,
-e un ramo solo, `feature/nine-finish`, che le mette insieme (il revisore non ha trovato niente da correggere, 07:16; il direttore artistico guarda ancora). Quello che resta si guarda dopo la 0.9.0. Il disegno delle misure è finito alle 04:27: «Oggi» e «Mese»
-diventano una parte che si impagina da sé, come l'Agenda (un foglio dei bozzetti è stato mandato all'utente alle 04:30); da lì sono partite `nine-edit` e `nine-sizes`.
-`nine-colour` ha finito alle 05:15 (20229576, 45 su 45 con Android 15 e con 17): una foto dà lo stesso colore su ogni telefono, e i temi scuri girati hanno un accento loro.
-`nine-words` ha finito alle 06:01 (56a0b8a8, 49 su 49 con tutte e due): la pagina Ricerca su una riga o due per voce; un'app di musica che dice di no resta al suo posto, più
-chiara (è la strada scelta, il commit è a sé: 361f7740); in ogni gruppo un tasto o un tocco tenuto oltre 4 secondi è un errore.
+**Cosa manca** (alle 15:12 UTC): l'unione è a **90e62f43**, con dentro i ritocchi di quello che hanno visto i due occhi (`feature/nine-seen`, `feature/nine-seen-page`, `feature/car-songs`, `feature/car-icons`); compilazione e test passano. Dalle 15:09 girano su quel commit
+**le due corse intere finali**: 52322562103 (`try/v0.9.0-final`, Android 15) e 52322565729 (`try/v0.9.0-final-17`), nove macchine per una (`inputs[machines]`, `prove.md`). Chi rilegge e chi guarda gli ultimi ritocchi (`seen.js`, `car-icons.js`) può ancora far correggere qualcosa: si unisce nell'unione e si riprovano i soli gruppi toccati.
+Poi `release/v0.9.0` dall'unione, la Release a mano, e i link all'utente **stasera fra le 18 e le 20 UTC** (promesso). Il testo è nella scratchpad, `now/final09/stasera.md`: myGlass, poi Xonos, poi (se vuole) myCar.
+Tre rossi visti nelle corse dei rami, tutti con Android 15: `keep-locked` e `jot-scrolled` erano i controlli, corretti (6c6f2def, 90e62f43); `together` prima dei suoi controlli, «the process went from 3452 to none» senza niente nel registro degli errori: da leggere in `log.txt` su `ci/preview-feature-nine-seen`.
 
-**Per farla uscire** (promessa all'utente per il 28 sera, fra le 18 e le 20 UTC): quando le squadre hanno finito, tutto in `try/v0.9.0-both`; l'elenco di F-Droid è rifatto (13:00) ed è identico a quello che c'è; `versionName` 0.9.0 e `docs/releases/v0.9.0.md` (il testo nuovo è nella scratchpad, `now/together09/v0.9.0.md`); le corse intere con Android 15 e 17; `release/v0.9.0`, la Release a mano, il link.
+**Le altre due app, da pubblicare dall'utente**:
+- **Xonos 0.1.60** (`claude/myglass-ricerca`, 19d678d): le canzoni al primo tocco e solo canzoni. **Va insieme alla 0.9.0** (serve anche alla 0.8.1). Riletta due volte: si può unire. In più, da `claude/myglass-servizi` (`xonos-ready.js`): appena acceso, Music Assistant risponde prima di aver caricato Spotify, e la prima ricerca ne resta senza; Xonos lo aspetta. Se è pronta e riletta in tempo entra nella 0.1.60, se no è la 0.1.61.
+- **myCar 0.8.5-alpha** (`release/v0.8.5-alpha`, a5fbab94, riletta): la porta per myGlass. **Lì le modifiche le scrive solo Fable 5.2**, regola dell'utente nel suo `CLAUDE.md`. Le canzoni di Spotify vengono dalla sua pagina web, col suo accesso: cosa ne dicono le regole di Spotify si dice all'utente, e sceglie lui.
+  La strada ufficiale (Web API, Premium, un Client ID suo) sta dietro lo stesso patto, dopo. Spotify è già collegato al suo Music Assistant, sul telefono (lo dice il `CLAUDE.md` di Xonos): non si chiede più.
+- Quello che la 0.9.0 lascia per dopo è in `compiti/after-0.9.md`; quello della 0.8.0 in `after-0.8.md`.
 
 ## Come si lavora
 
@@ -142,11 +118,11 @@ chiara (è la strada scelta, il commit è a sé: 361f7740); in ogni gruppo un ta
   lavori: non si toccano. Da dire all'utente se capita: una luce chiamata solo «Cancello» o «Garage» si comanda; se è il relè che apre,
   va chiamata «Relè cancello».
 - **Xonos** è `SirioNero/MusicAssistantServer-on_Android` (`it.xonos.ma`; ha un CLAUDE.md lungo, che si legge per primo): ha un
-  `MediaLibraryService` che sa cercare. Il ramo `claude/myglass-ricerca` (d3ae203) gli fa riconoscere myGlass, e aspetta la parte 4
-  della ricerca: si unisce allora, alzando prima la sua versione, dal link `compare/main...claude/myglass-ricerca`. Da chiedergli
-  allora: se chiude Xonos o myCar e sale in auto molto più tardi, il menu aspetta che il server si fermi e riparta.
+  `MediaLibraryService` che sa cercare. Il ramo di myGlass lì è `claude/myglass-ricerca`; ogni push sul suo `main` pubblica, quindi a unire è
+  l'utente, dal link `compare/main...claude/myglass-ricerca`, e la versione si alza prima a mano. Da chiedergli allora: se chiude Xonos
+  o myCar e sale in auto molto più tardi, il menu aspetta che il server si fermi e riparta.
 - **myCar** (`SirioNero/MyCar`, pubblico, AGPL-3.0; il suo `CLAUDE.md` si legge per primo): le modifiche le scrive solo **Fable 5.2**, regola dell'utente per quel progetto; si lavora su un ramo `claude/…`, e a unire è lui.
-  Adesso `claude/porta-myglass`, la porta per la ricerca di myGlass.
+  La porta per la ricerca di myGlass è in `release/v0.8.5-alpha`.
 
 ## Da chiedere all'utente, quando capita (niente ferma i lavori)
 

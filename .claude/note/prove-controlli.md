@@ -665,11 +665,14 @@
     indietro è arrivato dopo l'anno e, di ogni ricerca, quante volte in quanti ms e quanti impegni in quanti ms;
     `events-past-far.txt` è quello che ha detto `sqlite3`. Non vuole che più indietro duri meno dell'anno: con Android 15, che
     serve una lettura alla volta, non succede mai; che la prima risposta non lo aspetti lo prova `EventsBeforeTest`, `impegni.md`),
-    `events-beyond` (con quegli stessi impegni, «zibaldone»: sotto «Impegni» «Mostra altri», e nessun «Altri N nel calendario»
+    `events-beyond` (con quegli stessi impegni, «zibaldone»: sotto «Impegni» «Mostra altri», che dice quanti ne aggiunge fino ai 60
+    («Mostra altri, 57», quello degli impegni e non quello del web sopra di loro, «Mostra altri, 1»), e nessun «Altri N nel calendario»
     prima del tocco; toccato, in fondo al gruppo, sotto l'ultimo dei 60 e sopra la riga dei passati, senza niente in mezzo, «Altri N
     nel calendario», con N quanti Zibaldone non sono finiti nel database del calendario meno i 60, uno più o uno meno; foto
     `events-beyond-more`, il gruppo con «Mostra altri», ed `events-beyond-end`, la sua fine, per il direttore artistico),
-    `events-past-more-quiet` (come `events-quiet`). È durato da 157 a 271 s con Android 15, da 189 a 290 s con la 17.
+    `events-past-more-quiet` (come `events-quiet`). È durato da 157 a 271 s con Android 15, da 189 a 290 s con la 17; con
+    `events-beyond` (178 e 204 s, quasi tutti per scendere in fondo ai 60) 443 s con Android 15 e 465 con la 17 (corse 52315132779
+    e 52315136450).
   - `events-past-seen`: `events-past-themes` (foto `events-past-<tema>-<cosa>`: `open` la riga chiusa sotto il dentista di
     domani, `fold` aperta, con anni diversi, `past` l'oculista, passato, `series` il tennis aperto, `yesterday` il trasloco; sotto
     Chiaro sopra una foto scura, Scuro, Carta e coi caratteri al 200%). Con venti foto è durato da 494 a 679 s con Android 15, da

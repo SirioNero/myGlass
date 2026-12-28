@@ -10407,7 +10407,7 @@ EVENTS_MOST, BEYOND = 60, r"Altri (\d+) nel calendario"
 
 def events_beyond():
     """Where the sixty events open that the search gives leave some of them out, the group says so: under «Impegni», «Mostra altri»
-    with the number of those it shows; once they are all there, under the last of them and over the row of those over, «Altri N nel
+    with the number of those it would show, up to the sixty; once they are all there, under the last of them and over the row of those over, «Altri N nel
     calendario», which nothing touches. N is as many Zibaldone of events-past-far as are not over, but the sixty. Pictures, to be
     looked at by the art director: the group with «Mostra altri» (events-beyond-more) and its end (events-beyond-end)."""
     data = "/data/data/com.android.providers.calendar/databases"
@@ -10417,11 +10417,14 @@ def events_beyond():
     rows = lambda: [box for names, box in screen() for name in names if len(box) == 4 and re.fullmatch(rf"(?:{PAST_WORD}[^.]*\. )?{ZIBALDONE} \d\d\. .+", name)]
     if not on_screen(lambda: more() and rows(), 30):
         raise Wrong(f"with hundreds of {ZIBALDONE} to come there is no Mostra altri under {IN_EVENTS}. On the screen: {words()}")
-    told = said_as(r"Mostra altri, \d+") or "Mostra altri"
+    # As who has the screen read hears it: the one of the events, not that of the group of the web over them («Mostra altri, 1»).
+    shown = len(rows())
+    told = next((name for names, box in screen() for name in names if len(box) == 4 and re.fullmatch(r"Mostra altri, \d+", name) and title() and box[1] > title()[3]), None)
+    if told and told != f"Mostra altri, {EVENTS_MOST - shown}":
+        raise Wrong(f"with {shown} of the {EVENTS_MOST} that the search gives on the screen, Mostra altri says {told!r}")
     if said_as(BEYOND):
         raise Wrong(f"before Mostra altri there is already {said_as(BEYOND)!r}, which its number says")
     picture("events-beyond-more")
-    shown = len(rows())
     touch("swipe", *centre(more()) * 2, 60)
     if not on_screen(lambda: not more() and len(rows()) > shown, 20):
         raise Wrong(f"Mostra altri under {IN_EVENTS} shows no more of them. On the screen: {words()}")
@@ -10457,7 +10460,7 @@ def events_beyond():
     over, between = [one for one in rows() if one[3] <= box[1]], [one for one in rows() if one[1] >= box[3] and (not under or one[3] <= under[1])]
     if not over or between or under and under[1] < box[3]:
         raise Wrong(f"{beyond!r} is not under the last {ZIBALDONE} and over the row of those over: {len(over)} over it, {len(between)} under it, and {row} at {under}")
-    return f"«{told}»; then under the last {ZIBALDONE} «{beyond}», over «{row}»: {coming} are open in the calendar, and the search gives {EVENTS_MOST}"
+    return f"«{told or 'Mostra altri'}»; then under the last {ZIBALDONE} «{beyond}», over «{row}»: {coming} are open in the calendar, and the search gives {EVENTS_MOST}"
 
 
 # The pictures of what is over: with the light theme over a dark photo, dark, on white panels, and there with letters twice as large.
@@ -21139,7 +21142,7 @@ STEPS = [
     group("events-past-more", OPENED, A_MAP, PAST_EVENTS),
     ("events-past-talkback", "who has the screen read hears the row of those over as a button with their number, which opens, and then closes; a card over begins with Passato and how long ago", events_past_talkback),
     ("events-past-far", "with 6,400 events in eight years those over up to five years back are read beside the year, the row has as many as ended in five years, also where they come after the year, and it opens", events_past_far),
-    ("events-beyond", "with hundreds of events open for the same words, Mostra altri says how many it shows, and once they are all there the group says how many more are in the calendar, over the row of those over; pictures of both", events_beyond),
+    ("events-beyond", "with hundreds of events open for the same words, Mostra altri says how many more it shows, up to sixty, and once they are all there the group says how many more are in the calendar, over the row of those over; pictures of both", events_beyond),
     ("events-past-more-quiet", "nor is anything of them there after thousands of them", events_quiet),
     group("events-past-seen", OPENED, PAST_EVENTS),
     ("events-past-themes", "pictures of what is over: the row closed and open with years apart, the card of one over, one every week, one of yesterday; light over a dark photo, dark, on white panels, and with letters twice as large", events_past_themes),
