@@ -10538,7 +10538,8 @@ JOT_OFF = ("house-notes-off", "paga bollo", "Friend non lo permette ancora")
 # and three words, for which who has never chosen where notes go is offered to.
 JOT_LONG = "porta la macchina dal meccanico"
 JOT_SLOW, JOT_LATE, JOT_APP, JOT_THREE = "compra pane", "lava auto", "compra uova", "chiama il fabbro"
-# Of what is typed, the words that nothing else of myGlass would write in the log.
+# All that is typed for notes; and of it, the words that nothing else of myGlass would write in the log.
+JOT_TYPED = (JOT, JOT_SLOW, JOT_APP, JOT_LATE, JOT_LONG, JOT_THREE, JOT_OFF[1], *(typed for _, typed, _ in JOT_FAILS))
 JOT_SECRET = {"comprare", "latte", "compra", "uova", "chiama", "ritira", "pacco", "cambia", "gomme", "paga", "bollo", "macchina", "meccanico", "fabbro", "lava"}
 WRITE_NOTES, NOWHERE, SAME = "Scrivi le note in", "Nessun posto", "Spesa (2)"
 JOT_WRITTEN, MAYBE = f"Scritta in Note. {JOT}", "Forse scritta in Note. Controlla l’elenco"
@@ -10840,8 +10841,9 @@ def jot_app():
 
 
 def jot_copy():
-    """A copy made while notes go to a list of the house has that they go to one, and nothing of which one, nor of its name. Put back
-    where nothing was allowed for it, the page says that it was chosen in the copy, and there is no row until a finger chooses it."""
+    """A copy made while notes go to a list of the house has that they go to one, and nothing of which one, nor of its name, nor of
+    what was typed. Put back where nothing was allowed for it, the page says that it was chosen in the copy, and there is no row
+    until a finger chooses it."""
     to_note_list()
     adb("shell", "rm -f /sdcard/Download/myGlass-*.zip")
     look()
@@ -10864,6 +10866,9 @@ def jot_copy():
     told = [name for name, content in has.items() if re.search(rb'todo\.|Spesa|"Note"|' + FRIENDLY.encode(), content)]
     if told:
         raise Wrong(f"the copy says which list notes go to, or its name, or its app: {told}")
+    typed = [text for text in JOT_TYPED if any(text.lower().encode(way) in content.lower() for content in has.values() for way in ("utf-8", "utf-16-le"))]
+    if typed:
+        raise Wrong(f"the copy has what was typed: {typed}")
     # As on another phone, where nothing was allowed for notes.
     look_for("veranda", IN_HOUSE, LAMP)
     jot_page()
@@ -10899,9 +10904,8 @@ def jot_copy():
 
 def jot_quiet():
     """Nothing that was typed for a note is in what myGlass wrote in the log, nor in its files."""
-    typed = [JOT, JOT_SLOW, JOT_APP, JOT_LATE, JOT_LONG, JOT_THREE, JOT_OFF[1], *(typed for _, typed, _ in JOT_FAILS)]
     said, files = nothing_told(JOT_SECRET), kept_by(APP)
-    ways = [phrase.lower().encode(way) for phrase in typed for way in ("utf-8", "utf-16-le")]
+    ways = [phrase.lower().encode(way) for phrase in JOT_TYPED for way in ("utf-8", "utf-16-le")]
     kept = [name for name, inside in files.items() if any(phrase in inside.lower() for phrase in ways)]
     if kept:
         raise Wrong(f"something that was typed for a note is in {kept}")
