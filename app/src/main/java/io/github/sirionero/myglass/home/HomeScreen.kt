@@ -97,6 +97,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -270,12 +271,16 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
     hands.shown = shown
     hands.called = { tile -> looks[tile.id]?.name ?: byKey[tile.app]?.said ?: tile.widget?.label(language) ?: tile.guest?.let(guests::label) }
     frame.measured(settings.home, settings.locked, grid, cells, density.density, LocalTheme.current.look.glass.corner)
+    val scenery = scenery()
     frame.minuses = {
         val folder = unfold.folder.takeIf { unfold.wanted }
         val open = hands.opened
         when {
             state.carried != null -> emptyList()
-            folder == null -> grid.minusesOn(pager.currentPage.takeUnless { pager.isScrollInProgress }, shown, density)
+            folder == null -> {
+                val stands = state.stands.on(scenery)
+                grid.minusesOn(pager.currentPage.takeUnless { pager.isScrollInProgress }, shown, density) { it.nude(stands, guests) }
+            }
             open == null -> emptyList()
             else -> grid.minusesIn(folder, open, looks[folder]?.apps.orEmpty().map { it.key }, hands.scrolled(), density)
         }
@@ -844,10 +849,18 @@ internal fun TileBox(
         // The names of the dock are on its glass, as those in a folder are on the glass of that.
         TileLook(tile, entry, look, size, iconSize, names, state, live, icon, onGlass = inside || from == Origin.Dock, seen, framed, sight, calendar)
         if (arc != null && !framed) Arc(tile.roundIn(size.width.value - WIDGET_ROOM.value * 2, size.height.value - WIDGET_ROOM.value * 2), arc)
-        // One in the frame has a dot of it where the button is on the others.
-        if (state.editing && !framed) {
-            val at = minusOf(tile, size, iconSize, names)
-            MinusButton(look?.name ?: label, Modifier.offset(at.x, at.y), seen) { hands.remove(tile, from) }
+        // While a frame is up no tile has one: the dots of the frame were where the button of the one beside it is. It goes as the
+        // frame comes, and is back as it goes. Of a widget with nothing behind it, on the corner of its box: there begins its first
+        // letter.
+        if (state.editing) {
+            val scenery = scenery()
+            val frame = hands.frame
+            // How it stands, and whether a frame is up, are asked where the button is placed and in it: neither makes the tile again.
+            val at = Modifier.offset {
+                val nude = tile.widget?.let { spec -> state.stands.on(scenery)[tile.id]?.paned(spec.base) == false } == true
+                minusOf(tile, size, iconSize, names, nude).run { IntOffset(x.roundToPx(), y.roundToPx()) }
+            }
+            MinusButton(look?.name ?: label, at, { (seen?.invoke() ?: 1f) * frame.buttons }, hidden = { state.sizing != null }) { hands.remove(tile, from) }
         }
     }
 }

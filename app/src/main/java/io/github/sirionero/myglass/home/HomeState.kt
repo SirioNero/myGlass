@@ -241,20 +241,24 @@ class HomeState {
 
     /**
      * The half of the day that Aspetto is dressed in while somebody chooses its theme: true for the night, false for the
-     * day, null for the one the phone is in. A state of the page and not a setting: nothing of it reaches Android, and once
-     * Aspetto is closed the half that is true now is back ([dark]).
+     * day, null for the one the phone is in. A state of the page and not a setting: nothing of it reaches Android. Its pages,
+     * Licenze and Misure, wear it too, and Aspetto has it again when it is back from them. Once they are all closed, or the
+     * phone is no longer followed, the half that is true now is back ([dark]), and this one is forgotten ([halved]).
      */
     var half by mutableStateOf<Boolean?>(null)
 
+    /** Whether what covers the Home wears the [half] that Aspetto shows: Aspetto or one of its pages, on a phone that it follows. */
+    fun halved(settings: Settings): Boolean = settings.follow && over(settings).let { it == Screen.Look || it == Screen.Licenses || it == Screen.Measures }
+
     /**
-     * Whether the theme of the night is the one on the screen: as the phone is ([phone]), or as Aspetto shows it, while it is
-     * open on a phone that it follows.
+     * Whether the theme of the night is the one on the screen: as the phone is ([phone]), or as Aspetto shows it, while it or
+     * one of its pages is open on a phone that it follows.
      */
-    fun dark(phone: Boolean, settings: Settings): Boolean = half?.takeIf { settings.follow && over(settings) == Screen.Look } ?: phone
+    fun dark(phone: Boolean, settings: Settings): Boolean = half?.takeIf { halved(settings) } ?: phone
 
     /**
      * The half of the day whose wallpaper is kept ready besides the one on the screen: the phone's own ([phone]), while
-     * Aspetto shows the other; null while it doesn't. The Home button closes Aspetto without asking it, and the Home is back in
+     * Aspetto or one of its pages shows the other; null while it doesn't. The Home button closes Aspetto without asking it, and the Home is back in
      * the theme of the phone in the next frame, and not when that wallpaper has been made again.
      */
     fun spare(phone: Boolean, settings: Settings): Boolean? = phone.takeIf { dark(phone, settings) != phone }
@@ -283,13 +287,15 @@ class HomeState {
     fun opening(settings: Settings): Int = over(settings)?.let { opened[it.word] } ?: homePresses
 
     /**
-     * As it was when Android ended myGlass, by the word of the screen that was open and the [presses] it was known by. It
-     * does it to have its memory, also while a selector of files that was opened from here is in front; then it makes the
-     * Home again to give it what was chosen, and only the button that asked for it can take it.
+     * As it was when Android ended myGlass, by the word of the screen that was open, the [presses] it was known by and the
+     * [half] of the day that Aspetto showed. It does it to have its memory, also while a selector of files that was opened
+     * from here is in front; then it makes the Home again to give it what was chosen, and only the button that asked for it
+     * can take it: a photo chosen for the night goes to the theme of the night.
      */
-    fun again(word: String?, presses: Int) {
+    fun again(word: String?, presses: Int, half: Boolean? = null) {
         screen = Screen.of(word)
         homePresses = presses
+        this.half = half
     }
 
     /** What covers the Home now. With nothing opened, the welcome of the first time until it is closed. */
@@ -305,6 +311,7 @@ class HomeState {
         dating = false
         carried = null
         screen = null
+        half = null
         unframe()
         follow = null
         homePresses++

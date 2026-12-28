@@ -91,12 +91,16 @@
   dp, sarebbe una capsula). I cursori dicono ai due vetri un altro vetro, e non nasce nessuno shader. Con «Segui il
   telefono» acceso sotto c'è `Segments` «Di giorno · Di notte»: tutta la pagina si veste del tema di quella metà, che è
   quello che si sceglie. È uno stato della pagina (`HomeState.half`, letto da `HomeState.dark` in `Root` al posto della
-  modalità del telefono, con test), non un'impostazione, e `LookScreen` lo dimentica quando se ne va. Andandosene con
-  «Chiudi», con Indietro, verso Licenze o Misure, la pagina rimette prima la metà del telefono e se ne va quando quel tema è
+  modalità del telefono, con test in `HalfTest`), non un'impostazione. Licenze e Misure, pagine di Aspetto, la portano anche
+  loro, e Aspetto la ritrova quando torna da lì: verso di loro va subito, e nessun tema cambia. Si dimentica quando nessuna
+  delle tre è aperta, o il telefono non si segue più, anche per una copia rimessa (`HomeState.halved`, guardato da `Root`), e
+  col tasto Home; una registrazione di Misure passa dalla Home, e la dimentica. Se Android chiude myGlass mentre un selettore
+  aperto da lì è davanti, la ridà con la schermata (`again`, `attivita.md`): una foto scelta su «Di notte» va al tema della
+  notte. Andandosene con «Chiudi» o con Indietro, la pagina rimette prima la metà del telefono e se ne va quando quel tema è
   sullo schermo, al più dopo 300 ms (`leave` in `LookScreen`): andata nell'altra, pagina e Home cambierebbero tema a metà
   della dissolvenza, quando `Root` ha lo sfondo di questa. Il tasto Home non passa dalla pagina: per lui `Root` tiene pronto
-  lo sfondo della metà del telefono finché Aspetto mostra l'altra (`HomeState.spare`, con test; il perché dell'immagine in
-  più in `memoria.md`), e il tema torna nel fotogramma dopo. I due temi scelti hanno accanto al nome un sole e una luna
+  lo sfondo della metà del telefono finché Aspetto o una sua pagina mostra l'altra (`HomeState.spare`, con test; il perché
+  dell'immagine in più in `memoria.md`), e il tema torna nel fotogramma dopo. I due temi scelti hanno accanto al nome un sole e una luna
   (`Glyph.Sun`, `Glyph.Moon`, 14 dp), con la linea del nome che hanno accanto: 1,8 per il tema in uso, che è semigrassetto,
   1,6 per gli altri. Il sole ha i raggi lunghi, da 8 a 10,4 dal centro attorno a un disco di 4,2: corti, a 14 dp, con la
   linea e le punte tonde sono punti attorno a un anello, e accanto al nome sembra una rotella. TalkBack li dice; la scheda "Su
