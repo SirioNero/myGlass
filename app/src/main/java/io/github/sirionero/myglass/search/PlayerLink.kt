@@ -78,11 +78,13 @@ private abstract class Link(protected val context: Context, protected val app: P
         Looper.prepare()
         val here = Handler(Looper.myLooper()!!)
         handler = here
+        val service = app.service
         try {
             when {
                 stopped -> end(null)
-                // An app that has changed its signature since it was turned on is another one: it is not asked.
-                !context.packageManager.signs(app.signed) -> end(Ended.Refused)
+                // An app that has changed its signature since it was turned on is another one: it is not asked. Nor is one with
+                // no service to ask.
+                !context.packageManager.signs(app.signed) || service == null -> end(Ended.Refused)
                 else -> {
                     val callback = object : MediaBrowserCompat.ConnectionCallback() {
                         override fun onConnected() {
@@ -97,7 +99,7 @@ private abstract class Link(protected val context: Context, protected val app: P
                     here.postDelayed({ if (browser?.isConnected != true) end(Ended.Late) }, LETS_IN)
                     here.postDelayed({ end(Ended.Late) }, within)
                     val hints = Bundle().apply { putBoolean(NO_CAPABILITIES, true) }
-                    browser = MediaBrowserCompat(context, ComponentName(app.app, app.service), callback, hints).also { it.connect() }
+                    browser = MediaBrowserCompat(context, ComponentName(app.app, service), callback, hints).also { it.connect() }
                 }
             }
         } catch (e: Exception) {

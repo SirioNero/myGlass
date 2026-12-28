@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.net.Uri
 import android.os.Process
 import android.provider.MediaStore
 import android.util.Log
@@ -29,18 +30,50 @@ internal const val BROWSED = "android.media.browse.MediaBrowserService"
 private const val LABEL = 40
 
 /**
- * A music app of the phone that lets other apps look for something in it: who it is, by the certificate it is signed with ([signed]),
- * the class of its service ([service]), its name, and the activity that it opens to look for words itself, if it has one
- * ([searches]). Nothing of it is asked of the app: all of it Android says.
+ * A music or video app of the phone that somebody may look for something in: who it is, by the certificate it is signed with
+ * ([signed]), the class of the service through which other apps look in it, if it has one ([service]), its name, the activity that
+ * it opens to look for words itself, if it has one ([searches]), the address of its results that it opens, if [SEARCHABLE] knows
+ * one ([opens]), and the activity that plays what it finds first for some words ([playsFrom]). Of what it plays ([medium]) and
+ * whether its service [answers] other apps at all, [SEARCHABLE] says; of the rest, all of it Android says. Nothing is asked of
+ * the app.
  */
-internal data class PlayerApp(val signed: Signed, val service: String, val label: String, val searches: String?) {
+internal data class PlayerApp(
+    val signed: Signed,
+    val service: String?,
+    val label: String,
+    val searches: String?,
+    val opens: Opening? = null,
+    val playsFrom: String? = null,
+    val medium: Medium = Medium.Music,
+    val answers: Boolean = true,
+) {
     val app: String get() = signed.app
 
-    /** The app, open on its own search of [words]: that is the app's own, as it is when somebody looks there. */
-    fun search(words: String): Intent? = searches?.let {
-        Intent(MediaStore.INTENT_ACTION_MEDIA_SEARCH).setComponent(ComponentName(app, it)).putExtra(SearchManager.QUERY, words)
+    /** Whether it may be asked, and say what it found: it has a service for that, and its makers do not say that it lets nobody in. */
+    val browses: Boolean get() = service != null && answers
+
+    /**
+     * The app, open on its own results for [words]: at the address of them that [SEARCHABLE] knows, or else with its own search,
+     * as it is when somebody looks there. Null where it has neither.
+     */
+    fun search(words: String): Intent? = when {
+        opens != null -> Intent(Intent.ACTION_VIEW, Uri.parse(withWords(opens.address, words))).setClassName(app, opens.activity)
+        searches != null -> Intent(MediaStore.INTENT_ACTION_MEDIA_SEARCH).setComponent(ComponentName(app, searches)).putExtra(SearchManager.QUERY, words)
+        else -> null
+    }
+
+    /**
+     * The app, told to play at once what it finds first for [words], as Android says that a music app is (any kind of thing:
+     * a song, a record, who made it). Null where it does not take that.
+     */
+    fun play(words: String): Intent? = playsFrom?.let {
+        Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH).setComponent(ComponentName(app, it))
+            .putExtra(SearchManager.QUERY, words).putExtra(MediaStore.EXTRA_MEDIA_FOCUS, ANY_MEDIA)
     }
 }
+
+/** What is looked for when it is not known whether it is a song, a record or who made them, as Android says it. */
+private const val ANY_MEDIA = "vnd.android.cursor.item/*"
 
 /**
  * The music apps that let somebody look for something in them, those that are on, and what they said: in the memory only, and
@@ -155,7 +188,7 @@ internal class MusicApps(
      * and with other words it goes.
      */
     fun ask(app: PlayerApp, typed: String) {
-        if (!isOn(app)) return
+        if (!isOn(app) || !app.browses) return
         val words = askedFor(typed)
         val asked = times.incrementAndGet()
         synchronized(answering) { said.update { it.with(words, app.app, Heard.Asking, asked) } }
@@ -177,7 +210,7 @@ internal class MusicApps(
      * told, on the thread of the connection, whether it plays, or null when another song was asked for in the meantime.
      */
     fun play(app: PlayerApp, track: Track, after: (played: Boolean?) -> Unit) {
-        if (!isOn(app)) return
+        if (!isOn(app) || app.service == null) return
         val one = Playing(app.app, track.id)
         asking.value = one
         links.play(app, track.id) { played ->
@@ -210,18 +243,43 @@ internal class MusicApps(
     private fun shownCovers(): Set<String> =
         said.value.flatMap { reply -> (reply.heard as? Heard.Songs)?.songs.orEmpty().mapNotNull { it.cover } }.toSet()
 
-    /** The apps of this phone that let others look in them, and can be opened ([offered]): Android says which, and what each is. */
+    /**
+     * The apps of this phone that let others look in them, and can be opened ([offered]), and those that [SEARCHABLE] knows and open
+     * on their own results, as Android says: which, and what each is. The music first, then the videos, each by name.
+     */
     private fun musicApps(): List<PlayerApp> {
         val packages = context.packageManager
         val services = packages.queryIntentServices(Intent(BROWSED), PackageManager.ResolveInfoFlags.of(0)).mapNotNull { it.serviceInfo }
         val browsed = services.map { Browsed(it.packageName, it.name, it.open, opens(it.packageName)) }
-        return offered(browsed, context.packageName).mapNotNull { one ->
-            val service = services.first { it.packageName == one.app && it.name == one.service }
-            val by = packages.signer(one.app) ?: return@mapNotNull null
-            val label = told(service.applicationInfo.loadLabel(packages), LABEL) ?: one.app
-            PlayerApp(Signed(one.app, by), one.service, label, packages.searchIn(one.app))
-        }.sortedBy { it.label.lowercase() }
+        val offered = offered(browsed, context.packageName)
+        // Those without a service that may answer are there for their results alone, if they can be opened.
+        val known = SEARCHABLE.map { it.app }.filter { app -> offered.none { it.app == app } && app != context.packageName && opens(app) }
+        val all: List<Pair<String, String?>> = offered.map { it.app to it.service } + known.map { it to null }
+        return all.mapNotNull { (app, service) ->
+            val by = packages.signer(app) ?: return@mapNotNull null
+            val info = services.firstOrNull { it.packageName == app && it.name == service }?.applicationInfo ?: packages.infoOf(app) ?: return@mapNotNull null
+            val table = searchable(app)
+            val opening = table?.let { packages.openingIn(it) }
+            if (service == null && opening == null) return@mapNotNull null
+            val label = told(info.loadLabel(packages), LABEL) ?: app
+            PlayerApp(Signed(app, by), service, label, packages.searchIn(app), opening, packages.playsIn(app), table?.medium ?: Medium.Music, table?.answers ?: true)
+        }.sortedWith(compareBy<PlayerApp>({ it.medium }, { it.label.lowercase() }))
     }
+
+    private fun PackageManager.infoOf(app: String) = runCatching { getApplicationInfo(app, PackageManager.ApplicationInfoFlags.of(0)) }.getOrNull()
+
+    /** The first address of its results that [known] says, which Android says that app opens, and the activity that does. */
+    private fun PackageManager.openingIn(known: Searchable): Opening? = known.opens.firstNotNullOfOrNull { address ->
+        oneIn(known.app, Intent(Intent.ACTION_VIEW, Uri.parse(withWords(address, "a"))))?.let { Opening(address, it) }
+    }
+
+    /** The activity of [app] that plays at once what it finds for some words, as Android says: one that does that is a music app. */
+    private fun PackageManager.playsIn(app: String): String? = oneIn(app, Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH))
+
+    /** The first activity of [app] for [ask] that anybody may open, as Android would find it for it alone. */
+    private fun PackageManager.oneIn(app: String, ask: Intent): String? = runCatching {
+        queryIntentActivities(ask.setPackage(app), PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_DEFAULT_ONLY.toLong()))
+    }.getOrDefault(emptyList()).mapNotNull { it.activityInfo }.firstOrNull { it.exported && it.permission == null }?.name
 
     /**
      * Whether [app] has a screen to be opened from, as the list of the apps looks for one: in this profile, where its service is
