@@ -1,0 +1,1 @@
+ok        events-themes: pictures of the card and the rows of the events, light, dark, on white panels, in Monokai and over a dark photo, there laid out from the right and with letters twice as large too. in Hebrew the arrow of the card is on its left, at [80, 576, 206, 702], with the card at [48, 430, 1032, 712]
