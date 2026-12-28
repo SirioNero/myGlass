@@ -31,7 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -233,7 +232,9 @@ private fun InsideMark(app: PlayerApp, apps: List<AppEntry>) {
 /**
  * A service of myCar without its app: the icon that the door gives of it, away from the screen, or until then its first letter. myCar
  * fetches it the first time it is asked for it, and has it a few seconds later: so in the first search after the yes the rows had
- * their letters only. While the row is there it is asked again, after [ICON_AGAIN].
+ * their letters only. While the row is there it is asked again, after [ICON_AGAIN]. Either way on the grey tile of the theme, as the
+ * marks of the other rows: an icon with transparent edges, as the heart of Deezer, floated bare on the veil, the only sticker in a
+ * column of tiles; a full one covers it all.
  */
 @Composable
 private fun CarMark(service: CarService) {
@@ -243,7 +244,7 @@ private fun CarMark(service: CarService) {
         value = askedAgain(ICON_AGAIN) { withContext(Dispatchers.IO) { Family.there?.icon(service, side)?.held(Keeps.Icons)?.asImageBitmap() } }
     }
     val shape = RoundedCornerShape(12.dp)
-    Box(Modifier.size(MARK).clip(shape).background(if (icon == null) theme.hint else Color.Transparent), Alignment.Center) {
+    Box(Modifier.size(MARK).clip(shape).background(theme.hint), Alignment.Center) {
         val drawn = icon
         if (drawn != null) {
             Canvas(Modifier.fillMaxSize()) { drawImage(drawn, dstSize = IntSize(size.width.toInt(), size.height.toInt()), filterQuality = FilterQuality.Medium) }

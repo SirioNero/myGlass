@@ -409,7 +409,9 @@
     `Family`; il patto in `docs/SOURCES.md`): una riga per servizio, mai due (`carRows`). Quello la cui app (`app` di `hello`) è
     sul telefono è la riga di quell'app, col suo nome e la sua icona: accesa com'era, spenta senza il tasto tondo (che
     manderebbe le parole all'app), o un'app qualunque del telefono; senza app è una riga sua col nome del servizio, l'icona della
-    porta o l'iniziale, e la chiave `mycar <id>` (`PlayerApp.key`), firmata come myCar, che è quindi l'app delle ultime ricerche.
+    porta o l'iniziale, sempre sulla tessera grigia del tema (`Theme.hint`, come la nota e il film): un'icona coi bordi trasparenti,
+    come il cuore di Deezer, sul velo galleggiava sola in una colonna di tessere. La chiave è `mycar <id>` (`PlayerApp.key`), firmata
+    come myCar, che è quindi l'app delle ultime ricerche.
     L'icona myCar la va a prendere la prima volta che gliela si chiede, e ce l'ha qualche secondo dopo: finché la riga c'è la si
     richiede dopo 3 e altri 10 secondi (`askedAgain` con `ICON_AGAIN` di `PlayerBlock.kt`), o la prima ricerca dopo il sì avrebbe
     solo lettere.
