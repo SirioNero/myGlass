@@ -1,6 +1,6 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 28 dicembre 2026, 06:06 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
+Riscritto il 28 dicembre 2026, 06:25 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
 fino alla 0.7 è in questo file a e151306c).
 
 ## Da dove si riparte
@@ -24,20 +24,18 @@ sulla tastiera del telefono nessuna prova l'ha visto (nell'emulatore i tasti di 
 
 ### La 0.8.0
 
-**Prima di pubblicarla c'è una correzione** (l'utente lo sa dalle 04:00 UTC: aspetta il link nuovo). Il suo calendario è Fossify Calendar, che
-di serie tiene gli impegni per sé («Calendario locale · Offline (mai sincronizzato)»): nel calendario di Android non arriva niente, e myGlass diceva
-«Niente in programma» col dentista segnato per domani (visto con l'app vera, Android 17, corsa 52220439604; `own.txt` e le foto `own-*` su
-`ci/preview-try-fossify-row-17`). Dove non c'è nessun calendario da leggere myGlass non deve più dire che non c'è niente: ramo
-`fix/own-calendars` da `release/v0.8.0` (workflow `own-calendars.js`: disegno, sviluppo, due riletture, ritocchi). Poi i gruppi toccati con Android 15 e 17,
-l'unione in `release/v0.8.0` (se non è ancora pubblicata; se no nella 0.9.0), Release a mano, `main`, e il link all'utente. Accendere in Fossify
-la «Sincronizzazione CalDAV» su un telefono senza account non basta: «Non é stato trovato nessun calendario sincronizzabile» (corsa 52222479638).
-Con un calendario sul telefono spuntato lì myGlass trova gli impegni nuovi (52224570464), ma chi in Fossify aveva già salvato qualcosa ha ancora
-«Calendario locale» scelto (52227551906): lo cambia in un impegno, e da lì i nuovi vanno da sé nell'altro, e quello spostato si trova subito (52229726349). Si sta
-provato che il calendario resta senza Etar e dopo un riavvio (52233210178, `try/fossify-sync-17`): all'utente i passi sono andati con le foto alle 06:08.
-Il codice è scritto (d373529b, riletto dal coordinatore), i gruppi nuovi `events-none` ed `events-none-seen` sono verdi con Android 15 (52232614621); girano gli altri gruppi
-toccati con Android 15 e 17, poi la rilettura e il direttore artistico.
+**Il link è dato all'utente (06:22 e 06:24 UTC del 28 dicembre): la sta pubblicando com'è, a29a53ea, e `release/v0.8.0` non si tocca più.** Doveva
+aspettare una correzione, ma ha detto che i suoi impegni sono «tantissimi, sincronizzati con baikal»: un server suo, che un'app come DAVx⁵ porta nel
+calendario di Android, dove myGlass legge già. Il caso «nessun calendario» non è il suo.
+- **`fix/own-calendars`** (workflow `own-calendars.js`; d373529b, riletto dal coordinatore) esce con la **0.9.0**: chi ha un'app che tiene gli impegni per sé (Fossify Calendar,
+  di serie) e nessun altro calendario non legge più «Niente in programma». Restano la rilettura, il direttore artistico e i ritocchi. All'unione: la frase
+  aggiunta a `docs/releases/v0.8.0.md` va in `v0.9.0.md`; in `impegni.md` la frase su «Calendario locale» si corregge (cambiato una volta, i nuovi ci vanno da sé:
+  52229726349; tolta Etar e riavviato il telefono il calendario resta: 52233210178); `calendarKeeper` e `EventApp` diventano una cosa sola.
+- **La prova coi programmi veri** (dalle 06:25, workflow `baikal.js`): Baïkal, DAVx⁵, Fossify e jtx Board sul telefono, con almeno 6.000 impegni
+  (`try/baikal-08` sulla 0.8.0, `try/baikal-09` sull'unione); Home Assistant vero collegato a Baïkal, con la porta di Plancia (`ci/try-baikal-house`). Poi il direttore artistico
+  sui giorni pieni, le correzioni in `feature/nine-many`, una rilettura. Se la 0.8.0 per lui sbaglia qualcosa: una 0.8.1 da `release/v0.8.0`.
 
-Per il resto è pronta, dal ramo `release/v0.8.0` (a29a53ea), che è in `main` com'è, con un'unione sola (dee8b766):
+Il ramo è `release/v0.8.0` (a29a53ea), che è in `main` com'è, con un'unione sola (dee8b766):
 `https://github.com/SirioNero/myGlass/releases/new?tag=v0.8.0&target=release%2Fv0.8.0&title=myGlass%200.8.0`. Il disegno è `compiti/design-0.8.md`, il piano e le domande
 all'utente `compiti/release-0.8.md`. Se l'utente chiede una correzione prima di pubblicarla, il ramo va avanti (mai riscritto) e si rifanno solo i gruppi toccati.
 
