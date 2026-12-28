@@ -1,0 +1,149 @@
+start
+     78 s  before this script: the emulator made and started
+     53 s  install
+     41 s  first-run
+     32 s  welcome-panes
+     80 s  first-run-home
+     82 s  first-run-ask
+    124 s  search-themes
+     31 s  added-widget
+     27 s  added-icon
+    156 s  chosen-later
+      8 s  the logs, at the end
+    633 s  all of start: 567 s before the 1200 s after which no other check starts
+
+search-allowed
+     68 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     15 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     72 s  search-people
+    111 s  search-files
+     27 s  search-files-rtl
+     52 s  search-options
+     33 s  search-taken-back
+     27 s  search-most
+      6 s  the logs, at the end
+    395 s  all of search-allowed: 805 s before the 1200 s after which no other check starts
+
+letters
+     80 s  before this script: the emulator made and started
+     24 s  before its checks, the release installs
+     18 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+    155 s  first-letter
+      3 s  the logs, at the end
+    200 s  all of letters: 1000 s before the 1200 s after which no other check starts
+
+sources
+     72 s  before this script: the emulator made and started
+     50 s  before its checks, the release installs
+     15 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      4 s  before its checks, the friend is installed, and tells Android about its conversations
+    127 s  music-files
+     99 s  chats
+     61 s  sources-off
+     19 s  chats-home
+      3 s  quiet-log
+      5 s  the logs, at the end
+    382 s  all of sources: 818 s before the 1200 s after which no other check starts
+
+sources-seen
+     79 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     19 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      4 s  before its checks, the friend is installed, and tells Android about its conversations
+    198 s  sources-themes
+      4 s  the logs, at the end
+    250 s  all of sources-seen: 950 s before the 1200 s after which no other check starts
+
+messages-seen
+     84 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     16 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      4 s  before its checks, the friend is installed, and tells Android about its conversations
+      4 s  before its checks, somebody is put in the address book, with a number
+    209 s  messages-themes
+     79 s  limited
+      6 s  the logs, at the end
+    343 s  all of messages-seen: 857 s before the 1200 s after which no other check starts
+
+house-board
+     70 s  before this script: the emulator made and started
+     52 s  before its checks, the release installs
+     15 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      3 s  before its checks, the friend is installed with a house, which is on
+     90 s  house-rooms
+    112 s  house-board
+      4 s  house-board-quiet
+      4 s  the logs, at the end
+    279 s  all of house-board: 921 s before the 1200 s after which no other check starts
+
+players
+     92 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     24 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      2 s  before its checks, the friend is installed, and opened to be a music app
+     45 s  player-offer
+     43 s  player-off
+     63 s  player-ask
+    109 s  player-play
+    171 s  player-copy
+      4 s  players-quiet
+     10 s  the logs, at the end
+    497 s  all of players: 703 s before the 1200 s after which no other check starts
+
+players-bad
+     80 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     19 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      3 s  before its checks, the friend is installed as a music app, which is on for the search
+    236 s  player-bad
+     38 s  player-stays
+      3 s  players-bad-quiet
+      4 s  the logs, at the end
+    328 s  all of players-bad: 872 s before the 1200 s after which no other check starts
+
+players-seen
+     88 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     16 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      4 s  before its checks, the friend is installed as a music app, which is on for the search
+    323 s  players-themes
+      8 s  the logs, at the end
+    405 s  all of players-seen: 795 s before the 1200 s after which no other check starts
+
+events
+     95 s  before this script: the emulator made and started
+     54 s  before its checks, the release installs
+     17 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      0 s  before its checks, the friend is installed, as the only map of the phone
+     45 s  events-unasked
+     54 s  events-asked
+     30 s  events-card
+     10 s  events-map
+     50 s  events-open
+     29 s  events-change
+     43 s  events-off
+      4 s  events-quiet
+      6 s  the logs, at the end
+    342 s  all of events: 858 s before the 1200 s after which no other check starts
+
+events-seen
+     85 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     17 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      0 s  before its checks, the friend is installed, as the only map of the phone
+     15 s  before its checks, the calendar has some events, and the search is allowed to look there, and does
+    481 s  events-themes
+      6 s  the logs, at the end
+    573 s  all of events-seen: 627 s before the 1200 s after which no other check starts
+
+published-photo
+     88 s  before this script: the emulator made and started
+     99 s  before its checks, the version that is published is installed, made the Home of the phone, and used with a dark photo behind its light theme
+     46 s  photo-home
+      8 s  photo-settings
+    127 s  photo-used
+      5 s  the logs, at the end
+    284 s  all of published-photo: 916 s before the 1200 s after which no other check starts
+
+   2138 s  the whole run, from the start of the build to the publishing of this
