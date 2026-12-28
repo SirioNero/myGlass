@@ -31,8 +31,8 @@ certificato di sempre, i permessi attesi, il testo nella pagina; l'aggiornamento
 **Le pagine su GitHub si rifanno** (richiesta dell'utente, 28 dicembre 06:29: «la presentazione su github, mettendo in risalto sì l'aspetto ma soprattutto la potenza della funzione di
 ricerca e l'ottima integrazione con HA»; Plancia «come il ponte per HA», «mostrando gli esempi di MyCar e MyGlass», «in primis mycar piuttosto che gearslip», e il suo repository si
 chiamerà **Plancia**). Workflow `pages.js` dalle 06:34, tutto con Opus 5.5: un direttore artistico per tutte e due, poi `docs/page-08` (myGlass) e `claude/pagina-ponte` (Plancia), riletture, ritocchi.
-Poi: `docs/page-08` in `main` lo unisce il coordinatore; il nome del repository e «About» si cambiano quando le pagine sono pronte (chi ha quel repository in una sessione aperta potrebbe
-non raggiungerlo più col nome vecchio: per questo alla fine); la pagina di Plancia la unisce l'utente, perché ogni push sul suo `main` pubblica una versione. La 0.9.0 cambia la pagina di myGlass: all'unione
+Poi: `docs/page-08` in `main` lo unisce il coordinatore; il nome del repository e «About» (testo e `topics`, di tutti e due) **li cambia l'utente** quando le pagine sono pronte, da GitHub nel browser
+(Settings, «Repository name», Rename): da una sessione di Claude le impostazioni non si scrivono (403, provato il 28 dicembre). Dopo, una sessione lo riaggiunge col nome nuovo; la pagina di Plancia la unisce l'utente, perché ogni push sul suo `main` pubblica una versione. La 0.9.0 cambia la pagina di myGlass: all'unione
 le sue righe vanno nel posto nuovo, nelle due lingue.
 
 - **`fix/own-calendars`** (workflow `own-calendars.js`; d373529b, riletto dal coordinatore) esce con la **0.9.0**: chi ha un'app che tiene gli impegni per sé (Fossify Calendar,
