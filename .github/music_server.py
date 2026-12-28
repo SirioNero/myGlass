@@ -6,6 +6,7 @@
   music_server.py ready <folder>     its first user, the songs as a service, all of them read; how long it takes to search
   music_server.py slow <folder> <s>  a service more, that answers each search only after so many seconds: as one far away, or
                                      slow (Music Assistant waits for each service up to 8 s); it has nothing, it only takes time
+  music_server.py others <folder> <s> as slow, but with songs of its own: two for each word asked, which the library has not
   music_server.py pause | unpause    the server there and not answering, as one that the network no longer reaches
   music_server.py stop | start-again the server stopped, and started again (it takes its time to answer), as Xonos does with
                                      its server on the phone
@@ -18,6 +19,7 @@ import json
 import subprocess
 import sys
 import time
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -44,6 +46,12 @@ OWN_WORDS_SLOW = ("nuova", "carta")
 # The slow service: the search of podcasts of Music Assistant (itunes_podcasts), sent here instead of to Apple, as the tests of
 # Xonos do (tools/ma-test/podcasts.py there). Nothing comes from Apple, and nothing goes there.
 SLOW_PORT = 8770
+# The slow service with songs of its own (others): an OpenSubsonic server made up here, which Music Assistant asks with its
+# provider opensubsonic. Each search with words gets, after so many seconds, two songs whose titles begin with the word, from
+# "Servizio lontano"; one with no words, as when Music Assistant reads what the service has for the library, gets nothing at
+# once. OWN_WORDS_OTHERS: those that this script looks for.
+OTHERS_PORT = 8771
+OWN_WORDS_OTHERS = ("vetro", "isole")
 
 
 def run(*args, check=True, **more):
@@ -211,6 +219,87 @@ class Slow(http.server.BaseHTTPRequestHandler):
         pass
 
 
+class Others(http.server.BaseHTTPRequestHandler):
+    """What the slow service with songs answers, as an OpenSubsonic server: only what Music Assistant asks of it."""
+    delay = 0.0
+
+    def do_GET(self):
+        url = urllib.parse.urlparse(self.path)
+        method = url.path.rstrip("/").rpartition("/")[2].removesuffix(".view")
+        asked = urllib.parse.parse_qs(url.query)
+        body = {"status": "ok", "version": "1.16.1", "type": "try-music", "serverVersion": "1", "openSubsonic": True}
+        if method == "getOpenSubsonicExtensions":
+            body["openSubsonicExtensions"] = []
+        elif method == "search3":
+            query = (asked.get("query") or [""])[0].strip().strip('"').strip()
+            offset = int((asked.get("songOffset") or ["0"])[0] or 0)
+            count = int((asked.get("songCount") or ["20"])[0] or 0)
+            songs = []
+            if query and count > 0 and offset == 0:
+                time.sleep(self.delay)
+                word = query.split()[0].capitalize()
+                songs = [{"id": f"far-{n}-{abs(hash(query)) % 100000}", "isDir": False, "title": f"{word} {where}", "album": "Lontano",
+                          "albumId": "far-album", "artist": "Servizio lontano", "artistId": "far-artist", "duration": 180, "track": n,
+                          "contentType": "audio/mpeg", "suffix": "mp3", "type": "music", "mediaType": "song"}
+                         for n, where in enumerate(("lontano", "d'altrove"), 1)]
+            body["searchResult3"] = {"song": songs} if songs else {}
+        elif method == "getArtists":
+            body["artists"] = {"ignoredArticles": "", "index": []}
+        elif method == "getAlbumList2":
+            body["albumList2"] = {"album": []}
+        elif method == "getPlaylists":
+            body["playlists"] = {"playlist": []}
+        elif method == "getInternetRadioStations":
+            body["internetRadioStations"] = {"internetRadioStation": []}
+        elif method == "getPodcasts":
+            body["podcasts"] = {"channel": []}
+        elif method == "getNewestPodcasts":
+            body["newestPodcasts"] = {"episode": []}
+        elif method == "getStarred2":
+            body["starred2"] = {}
+        elif method == "getBookmarks":
+            body["bookmarks"] = {"bookmark": []}
+        print("asked:", method, flush=True)
+        data = json.dumps({"subsonic-response": body}).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def log_message(self, *args):
+        pass
+
+
+def serve_others(seconds):
+    Others.delay = float(seconds)
+    http.server.ThreadingHTTPServer(("127.0.0.1", OTHERS_PORT), Others).serve_forever()
+
+
+async def others_async(folder, seconds):
+    token = (Path(folder) / "token").read_text().strip()
+    ma = MA()
+    await ma.connect(token)
+    await add(ma, "opensubsonic", {"baseURL": "http://127.0.0.1", "username": USER, "password": PASSWORD, "port": OTHERS_PORT, "path": ""})
+    await asyncio.sleep(5)
+    providers = [p.get("domain") for p in await ma.cmd("config/providers")]
+    print("services:", ", ".join(sorted(set(providers))), flush=True)
+    if "opensubsonic" not in providers:
+        raise SystemExit("the slow service with songs is not among the services")
+    lines = await searches(ma, OWN_WORDS_OTHERS, twice=True)
+    print(*lines, sep="\n", flush=True)
+    with (Path(folder) / "server.txt").open("a") as file:
+        file.write(f"with a service that answers a search after {seconds} s, with two songs of its own:\n" + "\n".join(lines) + "\n")
+
+
+def others(folder, seconds):
+    here = Path(__file__).resolve()
+    run("docker", "run", "-d", "--name", "others", "--network", "host", "-v", f"{here}:/m.py:ro", "--entrypoint", "python3",
+        IMAGE, "/m.py", "serve-others", str(seconds))
+    time.sleep(2)
+    asyncio.run(others_async(folder, seconds))
+
+
 def serve_slow(seconds):
     Slow.delay = float(seconds)
     http.server.ThreadingHTTPServer(("127.0.0.1", SLOW_PORT), Slow).serve_forever()
@@ -263,6 +352,10 @@ def main():
         slow(rest[0], rest[1])
     elif how == "serve-slow":
         serve_slow(rest[0])
+    elif how == "others":
+        others(rest[0], rest[1])
+    elif how == "serve-others":
+        serve_others(rest[0])
     elif how == "stop":
         run("docker", "stop", NAME)
     elif how == "start-again":

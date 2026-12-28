@@ -15,7 +15,8 @@ found), in the ways of Probe.java:
 What the probe heard, and after how long (its own clock: no screen is read), goes to previews/music.txt, with a line that says
 whether it is what was agreed; what Xonos wrote ("myGlass: N brani in M ms (…)") to music-log.txt. The words are those of the
 made-up songs (music_server.py), each new to Music Assistant, and none of those that music_server.py itself looks for: nothing
-of a person. The slow service has no songs of its own: what ALL brings more than AGAIN here is the same songs, later."""
+of a person. With slow6 the slow service has no songs of its own, and ALL brings the same songs, later; with others6 it has two
+for each word, and ALL brings them too."""
 import os
 import re
 import subprocess
@@ -31,7 +32,9 @@ pr, adb, say = tm.pr, tm.adb, tm.say
 APP = "io.github.sirionero.myglass"
 PROBE = os.environ.get("PROBE", "probe-801.apk")
 PROBE_OLD = os.environ.get("PROBE_OLD", "probe-800.apk")
-SLOW = os.environ.get("SERVER", "fast").startswith("slow")
+# slow6: a service that takes 6 s and has nothing; others6: one that takes 6 s and has two songs of its own for each word.
+OTHERS = os.environ.get("SERVER", "fast").startswith("others")
+SLOW = os.environ.get("SERVER", "fast").startswith("slow") or OTHERS
 runs = iter(range(1, 1000))
 wrong = []
 
@@ -131,6 +134,8 @@ def main():
         if SLOW:
             agreed("AGAIN: the library in about 2 s, every song with MORE", all_more(got.get("AGAIN")) and 1500 <= got["AGAIN"][1] <= 4000, got.get("AGAIN"))
             agreed("then ALL on the same connection: when all the services answered, no MORE", no_more(got.get("ALL")) and got["ALL"][1] >= 2500, got.get("ALL"))
+            if OTHERS:
+                agreed("ALL brings the others: more songs than AGAIN", songs(got.get("ALL")) and songs(got.get("AGAIN")) and got["ALL"][0] > got["AGAIN"][0], got)
         else:
             agreed("AGAIN: all at once, no MORE, and no ALL", no_more(got.get("AGAIN")) and got["AGAIN"][1] < 2000 and "ALL" not in got, got)
 
@@ -139,6 +144,8 @@ def main():
         if SLOW:
             agreed("AGAIN: the library in about 2 s, with MORE", all_more(got.get("AGAIN")) and 1500 <= got["AGAIN"][1] <= 4000, got.get("AGAIN"))
             agreed("ALL: not the answer of AGAIN, but all the services, later, no MORE", no_more(got.get("ALL")) and got["ALL"][1] >= 4000, got.get("ALL"))
+            if OTHERS:
+                agreed("ALL brings the others: more songs than AGAIN", songs(got.get("ALL")) and songs(got.get("AGAIN")) and got["ALL"][0] > got["AGAIN"][0], got)
         else:
             agreed("both at once, no MORE", no_more(got.get("AGAIN")) and no_more(got.get("ALL")), got)
 

@@ -275,8 +275,9 @@ jobs:
       fail-fast: false
       matrix:
         api: ["35", "37.0"]
-        # The server: fast (the songs only), or slow6 (a service more that takes 6 s to answer each search).
-        server: ["fast", "slow6"]
+        # The server: fast (the songs only), slow6 (a service more that takes 6 s to answer each search, with nothing), or
+        # others6 (one that takes 6 s and has two songs of its own for each word: those that ALL brings more than AGAIN).
+        server: ["fast", "slow6", "others6"]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -299,7 +300,10 @@ jobs:
           python3 .github/music_server.py songs "$RUNNER_TEMP/ma"
           python3 .github/music_server.py start "$RUNNER_TEMP/ma"
           python3 .github/music_server.py ready "$RUNNER_TEMP/ma"
-          case "$SERVER" in slow*) python3 .github/music_server.py slow "$RUNNER_TEMP/ma" "${SERVER#slow}" ;; esac
+          case "$SERVER" in
+            slow*) python3 .github/music_server.py slow "$RUNNER_TEMP/ma" "${SERVER#slow}" ;;
+            others*) python3 .github/music_server.py others "$RUNNER_TEMP/ma" "${SERVER#others}" ;;
+          esac
         env:
           SERVER: ${{ matrix.server }}
 
@@ -345,6 +349,7 @@ jobs:
           cp "$RUNNER_TEMP/ma/server.txt" previews/ || true
           docker logs ma > previews/musicassistant.log 2>&1 || true
           docker logs slow > previews/slow.log 2>&1 || true
+          docker logs others > previews/others.log 2>&1 || true
           cp "$RUNNER_TEMP"/apks/*.txt previews/ || true
           mv previews/* "$RUNNER_TEMP/up/$NAME/" || true
 
