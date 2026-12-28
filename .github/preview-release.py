@@ -9490,23 +9490,27 @@ def plan_quiet():
 
 # Where the pictures of the card of a new event are taken: Chiaro, Chiaro over a dark photo, Scuro, and over that photo with letters
 # twice as large.
-PLAN_LOOKS = (("light", "light", None, 1.0), ("light-on-a-dark-photo", "light", "night.png", 1.0), ("dark", "dark", None, 1.0),
-              ("letters-200", "light", "night.png", 2.0))
+# Each kind of new event under Chiaro and with the large letters; over the photo and under Scuro two, as in the design: so the group
+# stays in its twelve minutes.
+PLAN_LOOKS = (("light", "light", None, 1.0, ("hour", "day", "days", "weekly")),
+              ("light-on-a-dark-photo", "light", "night.png", 1.0, ("hour", "weekly")),
+              ("dark", "dark", None, 1.0, ("hour", "days")),
+              ("letters-200", "light", "night.png", 2.0, ("hour", "day", "days", "weekly")))
 
 
 def plan_themes():
     """Pictures, to be looked at: the card of a new event of an hour with the keyboard, and without it the card of each kind, an hour,
-    all day, more days, every Tuesday, under each look. It opens in the calendar of the emulators. What the cards say to who has the
-    screen read goes beside them."""
+    all day, more days, every Tuesday, under the looks that PLAN_LOOKS says. It opens in the calendar of the emulators. What the cards
+    say to who has the screen read goes beside them."""
     put_photos()
     first, larger, said = settings(), "settings put system font_scale {}", {}
     try:
-        for name, id, behind, letters in PLAN_LOOKS:
+        for name, id, behind, letters, kinds in PLAN_LOOKS:
             if letters > 1:
                 adb("shell", larger.format(letters))
                 time.sleep(3)
             start_with({**first, "theme": id, "photo": behind})
-            for kind in ("hour", "day", "days", "weekly"):
+            for kind in kinds:
                 typed = plan_written()[kind][0]
                 look_for(typed, PLAN, within=30, read=False)
                 field = find(typed)
@@ -9565,12 +9569,38 @@ def calendar_pages(name, package):
         raise Unseen(f"{package} is not on the phone: real_apps.py has no row for it, or the workflow did not bring it")
     pages = []
 
+    def crashes():
+        return [block for block in re.split(r"(?=FATAL EXCEPTION)", adb("shell", "logcat", "-d", "-b", "crash")) if f"Process: {package}," in block]
+
+    known = len(crashes())
+
+    def stopped():
+        """Where the app stopped as it opened its page: Unseen where its APK has not the class of that page, which its manifest
+        names, as the calendar of the emulators has not; Wrong for any other reason. None where it did not stop. Android's window
+        about it goes."""
+        new = crashes()[known:]
+        if not new:
+            return None
+        for label in ("Close app", "Chiudi app"):
+            if find(label):
+                tap(label)
+        missing = re.search(r"ClassNotFoundException: Didn't find class \"([\w.$]+)\"", new[-1])
+        if missing:
+            return Unseen(f"{package} stops as it opens the page of a new event, as Android opens it for the card: its APK has not "
+                          f"{missing[1]}, which its manifest says is that page (logcat -b crash)")
+        why = next((line.split("AndroidRuntime: ", 1)[-1] for line in new[-1].splitlines() if "Exception" in line or "Error" in line), "")
+        return Wrong(f"{package} stopped as it opened the page of a new event: {why or 'see crash-others.txt'}")
+
     def page(called, how):
+        """The page of a new event of the app, in front: its picture, and all that the app says on it, of nothing else."""
         if not until(lambda: front() == package, 20):
-            raise Wrong(f"{package} did not open the page of a new event. In front: {front()}. On the screen: {words()}")
+            raise stopped() or Wrong(f"{package} did not open the page of a new event. In front: {front()}. On the screen: {words()}")
         time.sleep(3)
         picture(called)
-        pages.append(f"{called}: {how}\n  " + " | ".join(sorted({said for names, _ in screen() for said in names})))
+        said = sorted({value for node in ui.dump() if node.get("package") == package for value in (node.get("text"), node.get("content-desc")) if value})
+        if front() != package or not said:
+            raise stopped() or Wrong(f"{package} did not stay on the page of a new event. In front: {front()}. On the screen: {words()}")
+        pages.append(f"{called}: {how}\n  " + " | ".join(said))
         adb("shell", "am", "force-stop", package)
 
     try:
