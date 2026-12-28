@@ -13,5 +13,5 @@ javac -nowarn -source 17 -target 17 -cp "$jar" -d "$work/classes" "$here"/src/gl
 "$tools/d8" --release --min-api 31 --lib "$jar" --output "$work" $(find "$work/classes" -name '*.class')
 (cd "$work" && zip -q -j base.apk classes.dex)
 "$tools/zipalign" -f 4 "$work/base.apk" "$work/aligned.apk"
-"$tools/apksigner" sign --ks "$store" --ks-pass "file:$pass" --key-pass "file:$pass" --out "$out" "$work/aligned.apk"
+"$tools/apksigner" sign --ks "$store" --ks-pass "file:$pass" --out "$out" "$work/aligned.apk"
 echo "$(basename "$out"): $package, $(stat -c %s "$out") bytes"
