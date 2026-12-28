@@ -659,6 +659,9 @@ def switch():
     shown = [name for name in texts_of(nodes) if name in (SWITCH, SWITCH_SAYS, ANSWERS_CAR)]
     state = pr.read_aloud(SWITCH_SAYS)
     note(f"the page: {shown}, the switch says {state}, myCar's door is {door_state()}")
+    # What the card said before the yes, as the page has to show it where the switch is too.
+    rules = [name for name in texts_of(nodes) if name.startswith("Gli accessi restano in myCar")]
+    note(f"the page {'says «' + rules[0] + '»' if rules else 'does not say what the card said («Gli accessi restano in myCar…»)'}")
     if SWITCH_SAYS not in shown:
         raise Wrong(f"the page has no «{SWITCH_SAYS}». On the screen: {pr.words()}")
     if state != "on" or door_state() != "ready":
