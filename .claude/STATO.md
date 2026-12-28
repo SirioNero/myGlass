@@ -1,6 +1,6 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 28 dicembre 2026, 16:38 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
+Riscritto il 28 dicembre 2026, 16:45 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
 fino alla 0.7 è in questo file a e151306c, quella della 0.8 a 68e93e6f).
 
 ## Da dove si riparte
@@ -49,7 +49,7 @@ tutto nell'unione **`try/v0.9.0-both`**, che ha già `versionName` 0.9.0 e `docs
 2. **Gli impegni**: quelli da fare per primi, sotto la riga «Mostra gli appuntamenti passati»; se non ce n'è da fare, l'ultimo passato con «Passato» in arancione.
 3. **La musica che si trova**: «in Spotify mi interessa di più» (di Xonos). Spotify non lascia cercare dentro di sé alle altre app: si apre sui suoi risultati, e dentro myGlass rispondono i servizi che l'utente ha già aperto in myCar.
 4. **«Ho rilevato myCar…»**: la scheda in sovraimpressione, a fuoco (`search/Kin.kt`, `Family.kt`, `FamilyCard.kt`), e le canzoni chieste alla porta di myCar (`CarSongs.kt`). Gli accessi restano in myCar, che risponde solo a myGlass (stessa firma).
-5. **Per la 1.0.0**: la voce nella ricerca. Studiata e provata: `compiti/design-1.0-voice.md`. Si comincia dopo la 0.9.0, chiedendo prima i due permessi (microfono, sveglie).
+5. **Per la 1.0.0**: la voce nella ricerca. Studiata e provata: `compiti/design-1.0-voice.md`. **Il primo pezzo, «la testa», che non vuole permessi, è cominciato alle 16:45** su `feature/voice-words`, da `release/v0.9.0` (`voice-head.js`): «dov'è …», «accendi …», «timer di 10 minuti», «sveglia alle 7», scritti o detti. Le orecchie dopo, chiedendo prima i due permessi (microfono, sveglie).
 
 **Le prove vere, tutte buone**: Baïkal, DAVx⁵ e Fossify con 6.608 impegni; Home Assistant e Baïkal con le note (`ci/try-baikal-house`); la myCar vera con le pagine vere dei servizi (`ci/try-mycar-songs`, 17 su 17 con Android 15 e 17: a freddo le canzoni in 7-13 secondi); Xonos e Music Assistant veri con la myGlass firmata (`ci/try-music-nine`).
 L'aggiornamento dalla 0.8.1 pubblicata è giusto; la Release a mano (52306193226) pure: firma di sempre, versionCode 900. Le riletture di tutta la differenza dicono «può uscire»; i due direttori artistici anche, dopo i ritocchi qui sotto.
@@ -61,7 +61,7 @@ L'aggiornamento dalla 0.8.1 pubblicata è giusto; la Release a mano (52306193226
 - **i controlli corretti**: `jot jot-seen focus` su 86b2b2b2, verdi con Android 15 (52332163046) e, tranne `focus-scrolls`, con Android 17 (52332166638); `car-songs-bad` su ab25f845 (52336472801, `try/v0.9.0-car`); `focus jot` su bf1ee64c, 52338101461 (`try/v0.9.0-focus`, Android 15) e 52338105086 (`try/v0.9.0-jot-17`);
 - `look shape-seen` con Android 17 (52333911175, `try/v0.9.0-look-17`): verdi, per guardare le altre pagine con le righe pari.
 
-**Rossi già spiegati, tutti della prova e corretti nell'unione**: `jot-scrolled` (su un emulatore lento il dito che si muove vale per tenuto giù, e apriva il menu di un'app), `focus-scrolls` «not seen» (la ricerca si riapriva con le sue parole, e la misura non riconosceva una riga sfumata al bordo), `car-stop` con Android 15 (l'app amica rispondeva da sé dopo 9 s, prima della lettera). Quando il resto è verde, e due direttori artistici hanno guardato le foto di a709a397 (`last-look.js`): `release/v0.9.0` dall'unione, la Release a mano, e i link all'utente **stasera fra le 18 e le 20 UTC** (promesso).
+**Rossi già spiegati, tutti della prova e corretti nell'unione**: `jot-scrolled` (su un emulatore lento il dito che si muove vale per tenuto giù, e apriva il menu di un'app), `focus-scrolls` «not seen» (la ricerca si riapriva con le sue parole, e la misura non riconosceva una riga sfumata al bordo), `car-stop` con Android 15 (l'app amica rispondeva da sé dopo 9 s, prima della lettera). I due ultimi direttori artistici, sulle foto di a709a397: **«può uscire»**, niente da correggere (quello che lasciano è nei punti 67-73 di `after-0.9.md`). **`release/v0.9.0` = bf1ee64c** dalle 16:43, e la Release a mano è la corsa **52339738469** (firma e controlla, non pubblica). Quando è verde con le due corse intere: i link all'utente **stasera fra le 18 e le 20 UTC** (promesso).
 Il testo è nella scratchpad, `now/final09/stasera.md`: myGlass, poi Xonos, poi (se vuole) myCar.
 
 **Le altre due app, da pubblicare dall'utente**:
