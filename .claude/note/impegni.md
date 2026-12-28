@@ -140,7 +140,9 @@
   713, 188 e 312 ms, più indietro 789, 232 e 386: corsa 52272744592), o finiva prima e l'anno dopo di lui (505 contro 433 ms, corsa
   52265979281). Con Android 17 vanno davvero insieme, e più indietro finisce prima cinque volte su sei (l'anno 85, 218 e 76 ms, più
   indietro 59, 177 e 83: corsa 52272747507). Per questo più indietro si chiede dopo che Android ha servito l'anno, e la prima
-  risposta non lo aspetta (sopra). Si legge nell'ordine della tabella, che non costa niente, e non si mette in ordine qui (lo
+  risposta non lo aspetta (sopra). Chiesto così, con Android 15 ha messo 141, 57 e 48 ms, e l'anno 370, 400 e 141: è arrivato
+  ogni volta prima che l'anno fosse letto tutto, e la prima risposta li aveva già (corsa 52282655607); con la 17 una volta su tre
+  è arrivato dopo (110 contro 107 ms), e la riga li ha avuti tutti un momento dopo (corsa 52282658829). Si legge nell'ordine della tabella, che non costa niente, e non si mette in ordine qui (lo
   fanno `apart` e `nextFirst`); la sua riga del log dice anche quel tempo.
 - Il primo è una scheda (`EventCard.kt`, il pezzo 8 del design): titolo, quando in grande (in `soft` se è passato), il luogo
   con la freccia che lo apre sulla mappa del telefono (`placeWay`: `geo:0,0?q=` con le sole parole del calendario), in una
