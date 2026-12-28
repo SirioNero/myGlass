@@ -61,11 +61,13 @@ WATCH = "Da guardare"
 
 
 def row(words, service):
-    return f"Cerca “{words}” in {service}"
+    """The row of a service for these words, as the release checks of the same commit write it: from the 0.9.0 with a space
+    that does not break after «in»."""
+    return pr.car_row(service, words) if hasattr(pr, "car_row") else f"Cerca “{words}” in {service}"
 
 
 def all_in(service):
-    return f"Tutti i risultati in {service}"
+    return pr.car_all(service) if hasattr(pr, "car_all") else f"Tutti i risultati in {service}"
 
 
 def asking(service):
@@ -541,7 +543,7 @@ def videos():
     to_search(WORDS)
     pr.bring(WATCH)
     time.sleep(1)
-    shown = [node["text"] for node in look() if node["text"].startswith("Cerca “") and " in " in node["text"]]
+    shown = [node["text"] for node in look() if node["text"].startswith("Cerca “") and re.search(r" in\s", node["text"])]
     pr.picture("11-watch")
     if not pr.find(row(WORDS, "YouTube")):
         more = watch_more()
