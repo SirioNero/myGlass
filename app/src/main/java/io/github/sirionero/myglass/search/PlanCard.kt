@@ -42,8 +42,11 @@ import java.time.ZoneId
  * (Arrivals), and then it opens the page of a new event of that app, filled in, and nothing else.
  */
 
-/** Between two pieces of when on a line, a space of their letters: a quarter of their size. */
-private const val SPACE = 0.25f
+/**
+ * Between two pieces of when on a line, a space that looks as wide as one of their letters after a comma, as in the card of an event
+ * found: with what each piece keeps at its sides, 0.16 of their size. Wider, the line reads as blocks.
+ */
+private const val SPACE = 0.16f
 
 /** The words of a new event in the language of the texts, beside those of the events. */
 @Composable
