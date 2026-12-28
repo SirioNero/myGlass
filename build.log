@@ -1,0 +1,87 @@
+=== Attempt 1 of 3
+Starting a Gradle Daemon (subsequent builds will be faster)
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:mergeReleaseJniLibFolders
+> Task :app:mergeReleaseNativeLibs
+> Task :app:checkReleaseDuplicateClasses
+> Task :app:generateReleaseBuildConfig
+
+> Task :app:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :app:generateReleaseResources
+> Task :app:extractReleaseNativeSymbolTables
+> Task :app:packageReleaseResources
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:processReleaseNavigationResources
+> Task :app:javaPreCompileRelease FROM-CACHE
+> Task :app:mergeReleaseArtProfile
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:compileReleaseNavigationResources FROM-CACHE
+> Task :app:checkReleaseAarMetadata
+> Task :app:parseReleaseLocalResources
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease
+> Task :app:generateReleaseRFile
+> Task :app:processReleaseMainManifest
+> Task :app:mergeReleaseResources
+> Task :app:processReleaseManifest
+> Task :app:extractProguardFiles
+> Task :app:processReleaseManifestForPackage
+> Task :app:mergeReleaseStartupProfile
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseAssets
+> Task :app:extractReleaseVersionControlInfo
+> Task :app:writeReleaseAppMetadata
+> Task :app:writeReleaseSigningConfigVersions
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:processReleaseResources
+> Task :app:generateDebugBuildConfig
+> Task :app:generateDebugResources FROM-CACHE
+> Task :app:compressReleaseAssets
+> Task :app:packageDebugResources
+> Task :app:processDebugNavigationResources
+> Task :app:parseDebugLocalResources FROM-CACHE
+> Task :app:generateDebugRFile FROM-CACHE
+> Task :app:javaPreCompileDebug FROM-CACHE
+> Task :app:checkDebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
+> Task :app:compileDebugNavigationResources FROM-CACHE
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug FROM-CACHE
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :app:mergeDebugResources
+> Task :app:processDebugResources
+> Task :app:compileReleaseKotlin
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/myGlass/myGlass/app/src/main/java/io/github/sirionero/myglass/MainActivity.kt:129:62 'var isContentCaptureEnabled: Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/myGlass/myGlass/app/src/main/java/io/github/sirionero/myglass/ui/MeasuresScreen.kt:90:35 Elvis operator (?:) always returns the left operand of non-nullable type 'Display'.
+w: file:///home/runner/work/myGlass/myGlass/app/src/main/java/io/github/sirionero/myglass/ui/MeasuresScreen.kt:232:65 Unnecessary safe call on a non-null receiver of type 'Display'.
+w: file:///home/runner/work/myGlass/myGlass/app/src/main/java/io/github/sirionero/myglass/ui/Rates.kt:76:24 Unnecessary safe call on a non-null receiver of type 'Display'.
+
+> Task :app:compileReleaseKotlin
+w: file:///home/runner/work/myGlass/myGlass/app/src/main/java/io/github/sirionero/myglass/MainActivity.kt:129:62 'var isContentCaptureEnabled: Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/myGlass/myGlass/app/src/main/java/io/github/sirionero/myglass/ui/MeasuresScreen.kt:90:35 Elvis operator (?:) always returns the left operand of non-nullable type 'Display'.
+w: file:///home/runner/work/myGlass/myGlass/app/src/main/java/io/github/sirionero/myglass/ui/MeasuresScreen.kt:232:65 Unnecessary safe call on a non-null receiver of type 'Display'.
+w: file:///home/runner/work/myGlass/myGlass/app/src/main/java/io/github/sirionero/myglass/ui/Rates.kt:76:24 Unnecessary safe call on a non-null receiver of type 'Display'.
+
+> Task :app:compileReleaseJavaWithJavac
+> Task :app:mergeReleaseGeneratedProguardFiles
+> Task :app:processReleaseJavaRes
+> Task :app:mergeReleaseJavaResource
+> Task :app:generateReleaseLintVitalReportModel
+> Task :app:expandReleaseArtProfileWildcards
+> Task :app:compileDebugJavaWithJavac
+> Task :app:produceReleaseComposeMapping
+> Task :app:reportReleaseComposeMappingErrors
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:processDebugJavaRes
+> Task :app:lintVitalAnalyzeRelease
+> Task :app:minifyReleaseWithR8
+> Task :app:compileDebugUnitTestKotlin
