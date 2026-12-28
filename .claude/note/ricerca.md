@@ -134,7 +134,12 @@
   metà parola: sfumano in una striscia di 44 dp, quasi una riga, mai più di un terzo del riquadro, e mai più alta di
   quanto c'è di nascosto (`Extent.fades`), così arrivati in fondo se n'è andata da sé.
 - Di ogni gruppo si vedono tre righe, poi "Mostra altri"; di app da scaricare una sola, se il telefono ha trovato
-  qualcosa di suo (`few` in `Groups.kt`, con test): quello che uno ha viene prima di quello che potrebbe installare. Gli
+  qualcosa di suo (`few` in `Groups.kt`, con test): quello che uno ha viene prima di quello che potrebbe installare.
+  «Mostra altri» (`More` in `Results.kt`) dice in fondo quante righe del gruppo non si vedono, col numero e la freccia ⌄ della
+  riga dei passati, disegnati dallo stesso pezzo (`Tally` in `PastRows.kt`, Small Medium `soft`, 6 dp, la freccia di 18 dp): chi
+  cerca «domani» con 21 impegni vedeva due righe e «Mostra altri», e non sapeva se dietro ce n'era uno o diciotto (il direttore
+  artistico, 28 dicembre 2026). Così sotto le ultime ricerche, sotto le canzoni di un'app di musica e sotto i passati aperti.
+  TalkBack: «Mostra altri, 18»; la parola resta un testo suo (`find_more`), che le prove cercano. Gli
   impegni passati non si mescolano a quelli aperti: stanno sotto una riga loro in fondo al gruppo, «Mostra gli impegni passati», che li
   apre sotto di sé, e dove non c'è niente di aperto la scheda è l'ultimo passato (`search/Past.kt`, `impegni.md`). Il
   negozio in cui si aprono è in fondo alla riga del loro titolo. Il web ha il titolo solo dove non è il primo sul vetro: lì

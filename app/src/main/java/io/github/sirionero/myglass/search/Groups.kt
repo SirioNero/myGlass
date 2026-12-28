@@ -21,9 +21,10 @@ internal val INSIDE = setOf(Group.Listen, Group.Watch)
 
 /**
  * The rows of a [group], the best first. A source that is not there yet has none, and what it finds [later], once it is: nobody
- * waits for that. See [onceThere].
+ * waits for that. See [onceThere]. How many more it found that are not among its rows at all, [left] out by the most that it gives:
+ * of the events, those beyond the sixty (MOST_EVENTS), which the group says under the last of them.
  */
-class Section<out T>(val group: Group, val rows: List<T>, val later: (suspend () -> List<T>)? = null)
+class Section<out T>(val group: Group, val rows: List<T>, val left: Int = 0, val later: (suspend () -> List<T>)? = null)
 
 /**
  * What arrived goes under what is there already, in the order of the groups: nothing that somebody may be about to
@@ -305,7 +306,7 @@ suspend fun <T> gather(
         val one = answer.await()
         val later = one?.later ?: return@launch
         // It still says that nobody has waited for it: see [Answers.waited].
-        add(ask { Section(one.group, later(), later) })
+        add(ask { Section(one.group, later(), later = later) })
     }
     for (answer in waited) coming[answer]?.join()
     all()

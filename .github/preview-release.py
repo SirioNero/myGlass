@@ -7722,11 +7722,12 @@ def reach_page(typed=REACHED):
 
 
 def recent_rows():
-    """The words of the recent searches on the screen, from the top: what is under their title, but «Mostra altri»."""
+    """The words of the recent searches on the screen, from the top: what is under their title, but «Mostra altri», which says how
+    many are not there to who has the screen read («Mostra altri, 5»)."""
     title = find(RECENT)
     if not title:
         return []
-    there = sorted((box[1], name) for names, box in screen() for name in names if len(box) == 4 and box[1] > title[3] and name != "Mostra altri")
+    there = sorted((box[1], name) for names, box in screen() for name in names if len(box) == 4 and box[1] > title[3] and not name.startswith("Mostra altri"))
     return list(dict.fromkeys(name for _, name in there))
 
 

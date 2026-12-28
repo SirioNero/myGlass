@@ -81,10 +81,13 @@
   se no la risposta va con l'anno solo, e chi l'ha avuta è avvisato una volta (`ready`) quando c'è tutto, e da lì ha tutto
   (`Planner.find`, `whole`). Le parole che nell'anno non trovano niente lo aspettano: prima non avevano niente da dire; le parole
   del tempo no, che i passati non li cercano. Se quella più indietro non si legge, c'è l'anno.
-  Se ne va un minuto dopo la ricerca. Mentre lo tiene ascolta il calendario: un secondo dopo un cambio rilegge, e chi ha i risultati
-  sullo schermo li rifà (`ready`), solo se quello che ha letto non è quello che aveva dato (`Diary.sameAs`): Android avvisa
-  per ogni sua scrittura, anche per un promemoria che suona o il colore di un calendario, e ogni volta ripartirebbero tutte
-  le fonti lente, con quella che tarda in fondo. **Spenta, o senza permesso, del calendario non si chiede niente, nemmeno all'avvio**
+  Se ne va un minuto dopo la ricerca. Mentre lo tiene ascolta il calendario: rilegge quando è fermo da 2 s, e il tempo riparte a
+  ogni cambio, ma mentre continua a cambiare al più ogni 10 s (`stillAfter` e `readAgainAt` in `events/Still.kt`, puro, con
+  `CalendarStillTest`; lo stesso per il widget). Chi ha i risultati sullo schermo li rifà (`ready`) solo se quello che ha letto non è
+  quello che aveva dato (`Diary.sameAs`): Android avvisa per ogni sua scrittura, anche per un promemoria che suona o il colore di un
+  calendario, e ogni volta ripartirebbero tutte le fonti lente, con quella che tarda in fondo. DAVx⁵ scrive una riga alla volta:
+  alla prima sincronizzazione di otto anni di Baïkal (6.639 righe, corsa 52264912201) la ricerca aperta su «impegni», che rileggeva
+  un secondo dopo ogni cambio, ha letto 209 volte in 103 s, 11,5 s passati a leggere, con myGlass fino al 100% di un core. **Spenta, o senza permesso, del calendario non si chiede niente, nemmeno all'avvio**
   (`SearchEventsTest`).
 - Si trovano per le parole del titolo e del luogo (`Diary.find` in `Days.kt`, puro, con le regole di `Names.kt` e
   `Find.kt`), mai per la descrizione né per gli invitati, che non si leggono nemmeno. Solo alcune parole chiedono un tempo
@@ -119,6 +122,11 @@
   loro, `arrivals` con `own`). Ritoccata si chiude; altre parole la chiudono (`PastFold`, ricordato con `typed.trim()`). Con le
   parole del tempo («impegni», «oggi», «domani»…) non c'è: lì tre righe, poi «Mostra altri», al più 60, e i passati solo se di
   prossimi non ce n'è (`few`, con `coming`; `folds`).
+- Dove i 60 lasciano fuori qualcosa lo si dice: `Diary.finding` conta quanti ne restano nel calendario (degli aperti per le
+  parole, di tutti per le parole del tempo: «impegni» con un calendario pieno, un giorno di più di 60), e `Section.left` lo porta
+  fin sotto «Impegni». Quando gli aperti ci sono tutti (dopo «Mostra altri»), sotto l'ultimo c'è «Altri 140 nel calendario» /
+  "140 more in the calendar" (plurale `events_beyond`; `EventsPiece.Beyond`), sopra la riga dei passati: una riga di parole
+  come «Mostra altri», Small Medium in `soft`, che non si tocca. Prima di «Mostra altri» no: c'è già il numero di «Mostra altri».
 - Quanto tempo fa (`agoOf`, accanto a «Passato» solo da 7 giorni): 7–13 «una settimana fa», 14–29 «N settimane fa», 30–364
   mesi di 30 giorni, da 365 anni (plurali `events_ago_*`). Uno di tutto il giorno finito ieri è «Passato», col giorno «Ieri» e
   niente «fa». I giorni sono quelli di `dayWord`: «Ieri», «lunedì 23», «12 novembre», con l'anno oltre sei mesi.
@@ -155,6 +163,8 @@
   di quella che il tema calcola. TalkBack comincia la scheda con «Passato, 3 settimane fa.».
 - La riga dei passati è come «Mostra altri» (48 dp, Small Medium a `ROW_TEXT`), con in fondo il numero (Small Medium `soft`) e la
   freccia `Glyph.Fold` di 18 dp, che gira aprendosi con `Motion.Unfold`, letta dove si disegna (niente si ricompone mentre gira).
+  Numero e freccia sono un pezzo solo, `Tally`, che ha anche «Mostra altri», col numero di quelli che non si vedono (`EventsPiece.More`
+  e `MorePast` con `left`: degli aperti fino a 60, dei passati quelli che restano dietro).
   Coi caratteri grandi il testo va a capo e il numero resta in fondo. È alta quanto la più alta delle sue due parole, chiusa e
   aperta (`AsHighAsBoth`: misura tutte e due, disegna una): al 200% «Mostra gli impegni passati» va su due righe e «Impegni
   passati» su una, e la riga cambiando parole non si accorcia, né sposta quello che c'è sotto. Il numero e la freccia restano
@@ -175,7 +185,8 @@
 ## Nel widget
 
 - «Agenda» (`widget.md`) legge con lo stesso `PhoneCalendar`, da adesso alla fine del settimo giorno, solo con la Home in vista, e
-  si rilegge da sé a `nextChange`: niente ogni minuto. Quello che ha letto resta in memoria mentre la Home non si vede, e se ne va
+  si rilegge da sé a `nextChange`: niente ogni minuto. Dopo un cambio del calendario rilegge come la ricerca, quando è fermo
+  (`stillAfter`), e quello che mostra uguale a prima non lo ridisegna (`Agenda.Known.sameAs`). Quello che ha letto resta in memoria mentre la Home non si vede, e se ne va
   quando sulla Home non c'è più un widget che lo mostra, né uno che «Annulla» può rimettere (`letGo`). Di uno che si ripete
   mostra ogni volta, non solo la prossima (`once` è della ricerca). Dice quando con le stesse `Words`, e per uno di più giorni o
   che finisce oggi un po' diverso (`inAgenda` in `widget/Agenda.kt`). La linea passa da `line` contro lo sfondo che ha davvero

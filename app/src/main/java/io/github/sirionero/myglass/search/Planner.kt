@@ -3,12 +3,14 @@ package io.github.sirionero.myglass.search
 import io.github.sirionero.myglass.events.BACK
 import io.github.sirionero.myglass.events.DAY
 import io.github.sirionero.myglass.events.Event
+import io.github.sirionero.myglass.events.monotonic
 import io.github.sirionero.myglass.events.reading
+import io.github.sirionero.myglass.events.stillAfter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.asExecutor
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
@@ -18,14 +20,12 @@ import java.util.concurrent.CompletableFuture
 /** How far ahead the search looks among the events, and back among their times: a year. Further back only what is over ([BACK]). */
 internal const val YEAR = 365 * DAY
 
-/** A moment after the calendar says that it changed: an app that writes an event writes it in more steps. */
-private const val SETTLES = 1_000L
-
 /**
  * The events of the search, as the contacts are: read when somebody begins to type and the source is on, kept in the memory for
  * the letters after that, never on disk, and let go a minute after the search ([Memory]). While they are kept, what changes in the
- * calendar is read again, and whoever typed is told ([changed]) where that is not what was given: so that what is shown is what is
- * there, and the rest stays as it is.
+ * calendar is read again once it is still ([stillAfter]: an app that syncs writes thousands of rows, and Android says so of each),
+ * and whoever typed is told ([changed]) where that is not what was given: so that what is shown is what is there, and the rest
+ * stays as it is.
  *
  * [read] reads them from [from] to [to] (null when that can't be done: then the diary is one that was not read, [Diary.reading]), and
  * says when Android has served what it asked for ([io.github.sirionero.myglass.events.PhoneCalendar.read]); [changes] says when the
@@ -111,24 +111,28 @@ internal class Planner(
     }
 
     /**
-     * What [wanted] finds among the events at [at], and in which of them: those that are there as soon as the year is ([now]). Where
-     * the year has none for these words, what is over further back may have some: then they wait for it ([whole]). Not the words of
-     * a time, which never ask for what is over.
+     * What [wanted] finds among the events at [at], with how many the [most] left out ([Diary.finding]), and in which of them: those
+     * that are there as soon as the year is ([now]). Where the year has none for these words, what is over further back may have
+     * some: then they wait for it ([whole]). Not the words of a time, which never ask for what is over.
      */
-    suspend fun find(wanted: Wanted, at: Long, zone: ZoneId, most: Int): Pair<Diary, List<InDiary>> {
+    suspend fun find(wanted: Wanted, at: Long, zone: ZoneId, most: Int): Pair<Diary, Finding> {
         val first = now()
-        val found = first.find(wanted, at, zone, most)
-        if (found.isNotEmpty() || wanted.isEmpty || whenIn(wanted.typed) != null) return first to found
+        val found = first.finding(wanted, at, zone, most)
+        if (found.found.isNotEmpty() || wanted.isEmpty || whenIn(wanted.typed) != null) return first to found
         val all = whole()
-        return if (all === first) first to found else all to all.find(wanted, at, zone, most)
+        return if (all === first) first to found else all to all.finding(wanted, at, zone, most)
     }
 
     @Synchronized
     private fun watch() {
         if (watching?.isActive == true) return
         watching = scope.launch {
-            changes().collect {
-                delay(SETTLES)
+            val again = Channel<Unit>(Channel.CONFLATED)
+            launch { changes().collect { again.trySend(Unit) } }
+            while (true) {
+                again.receive()
+                // Read once, when the calendar is still: a year back and a year ahead, and five years further back, cost up to a second.
+                again.stillAfter(monotonic())
                 // Android says so of any of its writes, also of a reminder that rings or of the colour of a calendar. Each time all
                 // the slow sources would be asked again, and one that is late that time would go under all the rest.
                 val fresh = shelf.fresh()

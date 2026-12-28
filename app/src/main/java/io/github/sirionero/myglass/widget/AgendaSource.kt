@@ -30,8 +30,10 @@ import io.github.sirionero.myglass.events.PhoneCalendar
 import io.github.sirionero.myglass.events.Reading
 import io.github.sirionero.myglass.events.Words
 import io.github.sirionero.myglass.events.eventWords
+import io.github.sirionero.myglass.events.monotonic
 import io.github.sirionero.myglass.events.nextChange
 import io.github.sirionero.myglass.events.reading
+import io.github.sirionero.myglass.events.stillAfter
 import io.github.sirionero.myglass.home.shows
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.playing.Told
@@ -45,7 +47,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -54,6 +55,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.time.LocalDate
@@ -65,10 +67,12 @@ import java.time.ZoneId
  * [PhoneCalendar] as the search. What is in it is decided in Agenda.kt.
  *
  * It reads as long as somebody looks at [now], and not a moment longer: away from the thread that draws, once when somebody begins
- * to look, again when something changes in the calendar, when the next of what it shows begins or ends, at midnight, and when the
- * clock or the time zone of the phone are changed. Never every minute. While nobody looks it listens to nothing, and what it said
- * last stays, only in memory: who comes back sees that until it is read again, a moment later. Once no widget of the events is on
- * the Home, nor can be put back there, it goes ([letGo]). Nothing of an event goes into the log, on disk or anywhere else.
+ * to look, again when something changes in the calendar and it is still ([stillAfter]), when the next of what it shows begins or
+ * ends, at midnight, and when the clock or the time zone of the phone are changed. Never every minute. What it read is said only
+ * where it shows something else than what was said ([Agenda.Known.sameAs]): nothing is drawn again for nothing. While nobody looks
+ * it listens to nothing, and what it said last stays, only in memory: who comes back sees that until it is read again, a moment
+ * later. Once no widget of the events is on the Home, nor can be put back there, it goes ([letGo]). Nothing of an event goes into
+ * the log, on disk or anywhere else.
  */
 class Agendas private constructor(private val context: Context) {
     private val calendar = PhoneCalendar(context)
@@ -132,7 +136,9 @@ class Agendas private constructor(private val context: Context) {
     /** All that is listened to while somebody looks, until nobody does: then this is cancelled, and lets go of all of it. */
     private suspend fun follow() = coroutineScope {
         if (invented) return@coroutineScope
+        // What is read at once (the clock, the zone, the day, a yes), and the calendar that changed, which is read once it is still.
         val again = Channel<Unit>(Channel.CONFLATED)
+        val changed = Channel<Unit>(Channel.CONFLATED)
         val changes = object : BroadcastReceiver() {
             override fun onReceive(from: Context, intent: Intent) {
                 again.trySend(Unit)
@@ -148,7 +154,7 @@ class Agendas private constructor(private val context: Context) {
         var watch: Job? = null
         try {
             while (true) {
-                if (watch?.isActive != true && calendar.allowed) watch = launch { calendar.changes.collect { again.trySend(Unit) } }
+                if (watch?.isActive != true && calendar.allowed) watch = launch { calendar.changes.collect { changed.trySend(Unit) } }
                 val at = System.currentTimeMillis()
                 val zone = ZoneId.systemDefault()
                 // Where nothing is read, Android is asked in the same moment whether there is a calendar to read nothing in.
@@ -162,13 +168,16 @@ class Agendas private constructor(private val context: Context) {
                     !calendar.allowed -> Agenda.Refused
                     else -> said.value
                 }
-                if (!shows(known)) return@coroutineScope
+                // What shows the same as before is not said again, or the widget would be drawn again for nothing.
+                val was = said.value
+                if (!shows(if (was is Agenda.Known && known is Agenda.Known && was.sameAs(known)) was else known)) return@coroutineScope
                 val next = read.orEmpty().nextChange(at, zone)
                 withTimeoutOrNull((next - System.currentTimeMillis()).coerceAtLeast(0L) + LATE) {
-                    again.receive()
-                    // A calendar that syncs says many times that it changed: it is read once, when it has done.
-                    delay(SETTLES)
-                    again.tryReceive()
+                    select {
+                        again.onReceive { }
+                        // A calendar that syncs says many times that it changed: it is read once it is still, or every so often.
+                        changed.onReceive { changed.stillAfter(monotonic()) }
+                    }
                 }
             }
         } finally {
@@ -182,9 +191,6 @@ class Agendas private constructor(private val context: Context) {
     companion object {
         /** It is read a little after an event begins or ends, so that it is surely over by then. */
         private const val LATE = 50L
-
-        /** How long it waits after the calendar says it changed: what comes with it in that time is read together. */
-        private const val SETTLES = 400L
 
         @Volatile private var only: Agendas? = null
 
@@ -244,7 +250,7 @@ fun Context.agendaWords(): AgendaWords {
         getString(R.string.agenda_week),
         getString(R.string.events_none),
         getString(R.string.events_none_why),
-    )
+    ) { resources.getQuantityString(R.plurals.agenda_others, it, it) }
 }
 
 /** The same words, with the hours of 24 or of 12. */
@@ -275,7 +281,7 @@ internal fun agendaTold(spec: WidgetSpec, shows: State<Agenda?>, room: () -> Siz
                 when (val now = shows.value) {
                     null -> context.getString(R.string.agenda)
                     Agenda.Refused -> "${context.getString(R.string.agenda)}. ${context.getString(R.string.playing_refused)}"
-                    is Agenda.Known -> now.told(shown(now), words.at(now.hours24), "${words.nothing} ${words.week}")
+                    is Agenda.Known -> now.told(shown(now), words.at(now.hours24), "${words.nothing} ${words.week}", words.others)
                     is Agenda.NoCalendar -> now.told(words.at(true), words.none, words.why)
                 }
             },

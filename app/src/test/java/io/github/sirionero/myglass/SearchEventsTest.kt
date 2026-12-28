@@ -25,6 +25,7 @@ import io.github.sirionero.myglass.search.day
 import io.github.sirionero.myglass.search.dayAsked
 import io.github.sirionero.myglass.search.few
 import io.github.sirionero.myglass.search.find
+import io.github.sirionero.myglass.search.finding
 import io.github.sirionero.myglass.search.nothing
 import io.github.sirionero.myglass.search.offers
 import io.github.sirionero.myglass.search.placeWay
@@ -168,6 +169,25 @@ class SearchEventsTest {
         val crowded = (0 until 70).map { n -> event("Turno $n", "2026-12-24T%02d:%02d".format(n / 6 + 7, n % 6 * 10), "2026-12-24T%02d:%02d".format(n / 6 + 7, n % 6 * 10 + 5)) }
         assertEquals(crowded.take(60), Diary(crowded.reversed()).find(Wanted("domani"), now, rome, MOST_EVENTS).map { it.event })
         assertEquals(60, Diary(crowded).find(Wanted("turno"), now, rome, MOST_EVENTS).size)
+    }
+
+    @Test
+    fun `how many the sixty leave out is said, of a day, of those to come, and of the open ones for some words`() {
+        val crowded = (0 until 75).map { n -> event("Turno $n", "2026-12-24T%02d:%02d".format(n / 6 + 7, n % 6 * 10), "2026-12-24T%02d:%02d".format(n / 6 + 7, n % 6 * 10 + 5)) }
+        val over = (0 until 30).map { n -> event("Turno di ieri $n", "2026-12-22T%02d:00".format(n % 12 + 8), "2026-12-22T%02d:30".format(n % 12 + 8)) }
+        val diary = Diary(crowded.shuffled(java.util.Random(3)) + over)
+        fun left(typed: String) = diary.finding(Wanted(typed), now, rome, MOST_EVENTS).let { it.found.size to it.left }
+        assertEquals(60 to 15, left("domani"))
+        assertEquals(60 to 15, left("impegni"))
+        // For words, those over are all there, under their row: only the open ones are counted.
+        assertEquals(60 + 30 to 15, left("turno"))
+        assertEquals(crowded.take(60), diary.finding(Wanted("turno"), now, rome, MOST_EVENTS).found.take(60).map { it.event })
+        // Where all are there, nothing is left out.
+        assertEquals(5 to 0, Diary(crowded.take(5)).finding(Wanted("turno"), now, rome, MOST_EVENTS).let { it.found.size to it.left })
+        assertEquals(60 to 0, Diary(crowded.take(60)).finding(Wanted("domani"), now, rome, MOST_EVENTS).let { it.found.size to it.left })
+        assertEquals(0 to 0, left("lunedì"))
+        assertEquals(0 to 0, left(""))
+        assertEquals(diary.find(Wanted("domani"), now, rome, MOST_EVENTS), diary.finding(Wanted("domani"), now, rome, MOST_EVENTS).found)
     }
 
     /** All day, as Android writes it: from the midnight in UTC of the first day to that after the last one. */
@@ -344,6 +364,33 @@ class SearchEventsTest {
             assertFalse(Diary(emptyList(), Reading.Unread).sameAs(Diary(emptyList())))
             assertFalse(Diary(emptyList(), Reading.NoCalendar).sameAs(Diary(emptyList())))
             assertFalse(Diary(emptyList()).sameAs(null))
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    /** An app that syncs, as DAVx5 does, writes its rows one after the other, and Android says that the calendar changed for each. */
+    @Test(timeout = 30_000)
+    fun `a calendar that changes many times in a row is read again once, when it is still`() = runBlocking {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val asked = AtomicInteger()
+        val changed = AtomicInteger()
+        val calendar = MutableSharedFlow<Unit>()
+        var there = listOf(dentist)
+        val planner = Planner(scope, { _, _, _ -> asked.incrementAndGet(); there }, { calendar }, clock = { now }) { changed.incrementAndGet() }
+        try {
+            planner.refresh()
+            assertEquals(listOf(dentist), planner.now().events)
+            withTimeout(5_000) { calendar.subscriptionCount.first { it == 1 } }
+            // Twenty writes a tenth of a second apart, the last of which brings the dinner: read once more, and not twenty times.
+            repeat(20) {
+                if (it == 19) there = listOf(dentist, dinner)
+                calendar.emit(Unit)
+                delay(100)
+            }
+            withTimeout(10_000) { while (changed.get() == 0) delay(10) }
+            assertEquals(2, asked.get())
+            assertEquals(listOf(dentist, dinner), planner.now().events)
         } finally {
             scope.cancel()
         }

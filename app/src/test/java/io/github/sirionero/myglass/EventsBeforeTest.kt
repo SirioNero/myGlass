@@ -226,17 +226,17 @@ class EventsBeforeTest {
             planner.refresh()
             // Words that the year has: at once, with what is there.
             val (_, dentist) = withTimeout(2_000) { planner.find(Wanted("dentista"), now, rome, 60) }
-            assertEquals(year, dentist.map { it.event })
+            assertEquals(year, dentist.found.map { it.event })
             // The words of a time never look further back, nor do no words: what they find is there at once, also nothing.
-            assertTrue(withTimeout(2_000) { planner.find(Wanted("domani"), now, rome, 60) }.second.isEmpty())
-            assertTrue(withTimeout(2_000) { planner.find(Wanted(" "), now, rome, 60) }.second.isEmpty())
+            assertTrue(withTimeout(2_000) { planner.find(Wanted("domani"), now, rome, 60) }.second.found.isEmpty())
+            assertTrue(withTimeout(2_000) { planner.find(Wanted(" "), now, rome, 60) }.second.found.isEmpty())
             // Words that only what is over further back has: they wait for it, and find it.
             val accounts = async { planner.find(Wanted("commercialista"), now, rome, 60) }
             delay(200)
             assertFalse(accounts.isCompleted)
             late.countDown()
             val (diary, found) = accounts.await()
-            assertEquals(accountant, found.map { it.event })
+            assertEquals(accountant, found.found.map { it.event })
             assertEquals(year + back + accountant, diary.events)
         } finally {
             scope.cancel()
