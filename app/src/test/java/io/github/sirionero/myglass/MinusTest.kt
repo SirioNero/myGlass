@@ -182,6 +182,8 @@ class MinusTest {
             val at = arc.value + (minus.at - arc.value) * (part / 20f)
             val taken = frame.take(at)
             if (taken) frame.giveUp()
+            // Before the next finger the Home is composed again: without the frame that this one brought, and gave up.
+            frame.around(null, home)
             assertEquals("$part of 20", if (part <= 10) null else "two", gone(at))
             assertEquals("$part of 20: never both", part <= 10, taken)
         }
