@@ -141,8 +141,9 @@ will have to look for new versions yourself.
 myGlass uses the network for one thing only: when you tap “Show results from the web”, it sends what you typed to
 Wikipedia and shows its first results. *Search on the web* hands the words to your browser, which looks with its own
 search engine or with the one you write in the search settings: myGlass has none of its own. In the same way a tap on
-a music app under “Search … in:” hands the words to that app, which may send them to its services. Nothing else leaves
-the phone.
+a music app under “Search … in:” hands the words to that app, which may send them to its services. With Plancia, a
+command for your house goes to Plancia, which sends it to your Home Assistant; what you type stays here. The arrow of a
+person or of an event hands that place to your maps app. Nothing else leaves the phone.
 
 Five permissions stay off until you turn on what needs them:
 

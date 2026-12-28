@@ -140,8 +140,9 @@ nuove dovrai cercarle tu.
 myGlass usa la rete per una cosa sola: quando tocchi “Mostra risultati dal web”, manda quello che hai scritto a
 Wikipedia e mostra i suoi primi risultati. *Cerca sul web* passa le parole al browser, che cerca col suo motore di
 ricerca o con quello che scrivi nelle impostazioni della ricerca: myGlass non ne ha uno suo. Allo stesso modo un tocco
-su un'app di musica sotto “Cerca … in:” passa le parole a quell'app, che può mandarle ai suoi servizi. Nient’altro esce
-dal telefono.
+su un'app di musica sotto “Cerca … in:” passa le parole a quell'app, che può mandarle ai suoi servizi. Con Plancia, un
+comando per la casa va a Plancia, che lo manda al tuo Home Assistant; quello che scrivi resta qui. La freccia di una
+persona o di un impegno passa quel luogo all'app delle mappe. Nient’altro esce dal telefono.
 
 Cinque permessi restano spenti finché non accendi tu quello che li vuole:
 
