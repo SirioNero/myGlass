@@ -544,6 +544,9 @@ private fun Sign(app: AppEntry?, label: String, size: androidx.compose.ui.unit.D
 private fun Service(family: Family, service: CarService) {
     val theme = LocalTheme.current
     val side = with(LocalDensity.current) { CHIP_ICON.roundToPx() }
+    // The letter is as large as the icon that comes in its place, which doesn't grow with the letters of the phone: at 200% one of
+    // 24 sp went down, and the tile cut it in half. The name beside it grows, and it is what TalkBack reads.
+    val letter = with(LocalDensity.current) { 12.dp.toSp() }
     val icon by produceState<ImageBitmap?>(null, service, side) { value = withContext(Dispatchers.IO) { family.icon(service, side)?.held(Keeps.Icons)?.asImageBitmap() } }
     Row(
         Modifier.height(CHIP_HIGH).clip(CircleShape).background(theme.hint).padding(start = 6.dp, end = 12.dp),
@@ -556,7 +559,7 @@ private fun Service(family: Family, service: CarService) {
             if (drawn != null) {
                 Canvas(Modifier.fillMaxSize()) { drawImage(drawn, dstSize = IntSize(size.width.toInt(), size.height.toInt()), filterQuality = FilterQuality.Medium) }
             } else {
-                Say(service.name.take(1).uppercase(), Type.Label, theme.ink, lines = 1)
+                Say(service.name.take(1).uppercase(), Type.Label.copy(fontSize = letter), theme.ink, lines = 1)
             }
         }
         Say(service.name, Type.Small.copy(fontWeight = FontWeight.Medium), theme.ink, lines = 1)

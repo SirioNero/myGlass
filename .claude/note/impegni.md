@@ -79,10 +79,16 @@
 - `Group.Events`, titolo «Impegni», tra le persone e la casa; in `slow`, da due lettere. Lo tiene `Planner.kt` (una
   `Memory` come i contatti): si legge quando qualcuno scrive e la fonte è accesa, da un anno fa a un anno avanti (`YEAR`, da
   `Instances`), e accanto, su un filo suo, quello che è finito fino a cinque anni fa (`BACK`, `before`), chiesto appena Android
-  ha servito l'anno (`read` lo dice, `served`). **La prima risposta non lo aspetta**: se c'è già quando c'è l'anno viene con lui;
-  se no la risposta va con l'anno solo, e chi l'ha avuta è avvisato una volta (`ready`) quando c'è tutto, e da lì ha tutto
-  (`Planner.find`, `whole`). Le parole che nell'anno non trovano niente lo aspettano: prima non avevano niente da dire; le parole
-  del tempo no, che i passati non li cercano. Se quella più indietro non si legge, c'è l'anno.
+  ha servito l'anno (`read` lo dice, `served`). **La prima risposta non lo aspetta oltre il tempo della lettera**: se c'è già
+  quando c'è l'anno viene con lui; se no la risposta va con l'anno solo, e chi l'ha avuta è avvisato una volta (`ready`) quando c'è
+  tutto, e da lì ha tutto (`Planner.find`, `whole`). Le parole che nell'anno non trovano niente lo aspettano: prima non avevano
+  niente da dire; le parole del tempo no, che i passati non li cercano. Quelle che nell'anno trovano qualcosa, ma non ancora la riga
+  dei passati (nessun passato, o nessun aperto e il solo passato della scheda), lo aspettano entro il tempo della lettera (150 ms,
+  500 alla prima ricerca, `patience`), meno 50 ms per farne le righe (`EVENTS_SPARE` in `Search.kt`), e oltre vanno con l'anno:
+  arrivato dopo la prima risposta, la riga dei passati compariva sotto la scheda un momento dopo, 48 dp che spingevano giù tutto
+  quello che c'era sotto, e per mezzo secondo un tocco lì non faceva niente (il revisore, 28 dicembre 2026). Chi aspetta intanto non
+  è avvisato di quello che sta per avere (`given` vuoto), o tutte le fonti lente ripartirebbero per niente. Se quella più indietro
+  non si legge, c'è l'anno.
   Se ne va un minuto dopo la ricerca. Mentre lo tiene ascolta il calendario: rilegge quando è fermo da 2 s, e il tempo riparte a
   ogni cambio, ma mentre continua a cambiare al più ogni 10 s (`stillAfter` e `readAgainAt` in `events/Still.kt`, puro, con
   `CalendarStillTest`; lo stesso per il widget). Chi ha i risultati sullo schermo li rifà (`ready`) solo se quello che ha letto non è
@@ -164,9 +170,9 @@
   scheda; a 8 dp «3 settimane fa», Small Medium `soft`; 6 dp sotto il titolo; coi caratteri grandi va a capo (`FlowRow`). La
   linea del calendario comincia dalla capsula. È una tinta, non un vetro né un tasto. Il colore (`Theme.past`, `ui/PastTint.kt`)
   parte da un arancio di tinta 28° (`#FF871F`), o da quello del campo `past` del file del tema (`docs/THEMES.md`), e si schiarisce
-  o si scurisce a passi di 0.005 finché la parola si legge 4.5:1 sulla capsula, sopra la scheda di Vai (`marked` su `foundOn`):
-  una volta per tema (`PastTintTest`). Sul vetro di Chiaro, che lascia passare un po' di sfondo, la scheda vera è un poco più scura
-  di quella che il tema calcola. TalkBack comincia la scheda con «Passato, 3 settimane fa.».
+  o si scurisce a passi di 0.005 finché la parola si legge 4,6:1 sulla capsula, sopra la scheda di Vai (`marked` su `foundOn`):
+  una volta per tema (`PastTintTest`). 4,6 e non 4,5 perché sul vetro vero resti sopra 4,5: sul vetro di Chiaro, che lascia
+  passare un po' di sfondo, la scheda vera è un poco più scura di quella che il tema calcola. TalkBack comincia la scheda con «Passato, 3 settimane fa.».
 - La riga dei passati è come «Mostra altri» (48 dp, Small Medium a `ROW_TEXT`), con in fondo il numero (Small Medium `soft`) e la
   freccia `Glyph.Fold` di 18 dp, che gira aprendosi con `Motion.Unfold`, letta dove si disegna (niente si ricompone mentre gira).
   Numero e freccia sono un pezzo solo, `Tally`, che ha anche «Mostra altri», col numero di quelli che non si vedono (`EventsPiece.More`
@@ -241,7 +247,8 @@
 - Test puri: `EventsTest` (giorni, UTC a Roma, New York e ai due capi del mondo, il cambio dell'ora, più giorni, una sera
   che va nella notte, ordine, ripetuti, migliaia a caso), `EventWordsTest` (le frasi delle due lingue, coi testi veri),
   `EventLineTest` (la linea su ogni vetro), `SearchEventsTest` (le parole del tempo, cosa si trova, l'ordine, la notte di San
-  Silvestro, le proposte, chi accende cosa, quando si legge e quando no, quando si contano i calendari e cosa dice senza),
+  Silvestro, le proposte, chi accende cosa, quando si legge e quando no, quando si contano i calendari e cosa dice senza, la riga
+  dei passati nella prima risposta quando più indietro arriva nel tempo della lettera),
   `EventsPastTest` (aperti e passati, le serie, quanto tempo fa, cosa c'è sotto «Impegni», le chiavi per `Arrivals`),
   `EventsBeforeTest` (la tabella degli impegni, `DURATION`, i due tratti che si toccano, le due letture insieme, più indietro
   chiesto dopo l'anno, la prima risposta che non lo aspetta e chi viene avvisato, le parole che lo aspettano), `PastTintTest`.

@@ -30,9 +30,9 @@ class PastTintTest {
     private fun read(colour: Int, ground: Int) = contrast(colour, laidOver(colour, PAST_GROUND, ground))
 
     @Test
-    fun `an orange, lighter on a dark card and darker on a light one, until its word is read by 4 and a half to 1`() {
+    fun `an orange, lighter on a dark card and darker on a light one, until its word is read by a little more than 4 and a half to 1`() {
         // The cards that Go opens, as they were measured on the themes: Chiaro on a photo, Chiaro, Scuro, Carta.
-        val measured = mapOf("#3A3B3E" to "#FFB16E", "#E9ECF0" to "#944500", "#3A414B" to "#FFBE85", "#EFEFEE" to "#964600")
+        val measured = mapOf("#3A3B3E" to "#FFB473", "#E9ECF0" to "#8F4200", "#3A414B" to "#FFC28D", "#EFEFEE" to "#944500")
         for ((ground, orange) in measured) {
             val past = pastOf(null, hex(ground))
             assertTrue("$ground: ${argbToHex(past)}", read(past, hex(ground)) >= 4.5)
@@ -45,7 +45,7 @@ class PastTintTest {
 
     @Test
     fun `the colour that the file of a theme says, of its hue, as light or dark as it has to be`() {
-        assertEquals("#FFC266", argbToHex(Theme(themes.getValue("dark").copy(past = "#FFC266")).past.toArgb()))
+        assertEquals("#FFCC66", argbToHex(Theme(themes.getValue("dark").copy(past = "#FFCC66")).past.toArgb()))
         // Too dark to be read there: the same hue, lighter.
         val gold = Theme(themes.getValue("dark").copy(past = "#FFAA00")).past.toArgb()
         assertTrue(argbToHex(gold), (gold shr 8 and 0xFF) > 0xAA)

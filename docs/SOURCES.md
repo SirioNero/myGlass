@@ -650,7 +650,10 @@ certificate it is signed with, which must be that of myGlass.
 
 **Declaring it.** An exported `ContentProvider` with the action `io.github.sirionero.myglass.MEDIA` (not that of a source: a myGlass
 of before would take it for a house). It answers only `io.github.sirionero.myglass` signed with the release certificate of
-myGlass, as a source does ("Who may call whom"), and it never sends anything over the network unless `search` asks it to.
+myGlass, as a source does ("Who may call whom"), and it never sends anything over the network unless `search` asks it to, or,
+once it is `ready`, myGlass asks for the icon of a service that myCar doesn't have yet: then myCar fetches it from the site of that
+service, and has it a few seconds later. The rows of myGlass's search ask for it again after 3 and then 10 seconds while they are on
+the screen, never more.
 
 **`call("hello", extras = { "version": 1 })`**, answered at once: `version` (1), `state` (`ask` until its user says yes to myGlass,
 `ready`, `off` where they turned myGlass off in myCar), `name`, and while it is not `off`, `services`, a list of Bundles: `id`

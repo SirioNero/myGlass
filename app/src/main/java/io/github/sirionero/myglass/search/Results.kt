@@ -183,7 +183,7 @@ fun SearchResults(
             tail = Tail(typed, on, all, whole, made)
         }
         gather(
-            search.slow(typed, on), last, patience, search.aside(typed, on),
+            search.slow(typed, on, patience), last, patience, search.aside(typed, on),
             // The page that says where to look covers the rows, and what is turned on there may take longer to come.
             seen = { !searching.options },
             all = {
