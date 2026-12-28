@@ -6,6 +6,11 @@ import io.github.sirionero.myglass.events.Said
 import io.github.sirionero.myglass.events.Words
 import io.github.sirionero.myglass.events.planned
 import io.github.sirionero.myglass.search.Clue
+import io.github.sirionero.myglass.search.EVENT_ALL_DAY
+import io.github.sirionero.myglass.search.EVENT_BEGIN
+import io.github.sirionero.myglass.search.EVENT_END
+import io.github.sirionero.myglass.search.EVENT_RULE
+import io.github.sirionero.myglass.search.EVENT_TITLE
 import io.github.sirionero.myglass.search.Filed
 import io.github.sirionero.myglass.search.Folder
 import io.github.sirionero.myglass.search.Found
@@ -18,6 +23,8 @@ import io.github.sirionero.myglass.search.Song
 import io.github.sirionero.myglass.search.Tag
 import io.github.sirionero.myglass.search.Written
 import io.github.sirionero.myglass.search.aloud
+import io.github.sirionero.myglass.search.extras
+import io.github.sirionero.myglass.search.given
 import io.github.sirionero.myglass.search.heading
 import io.github.sirionero.myglass.search.namedIn
 import io.github.sirionero.myglass.search.said
@@ -26,15 +33,18 @@ import io.github.sirionero.myglass.search.wholeName
 import io.github.sirionero.myglass.search.writtenIn
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 import java.time.DayOfWeek
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
@@ -227,5 +237,44 @@ class PlanTest {
         assertFalse(namedIn("Saturday in the Park alle 17", listOf(song, person, place)))
         assertFalse(namedIn("cena martedì alle 20", listOf(song, person, place)))
         assertFalse(namedIn("cena martedì", emptyList()))
+    }
+
+    @Test
+    fun `the calendar is given the days of one all day as they are both in UTC and on the clock of the phone, at no midnight`() {
+        val holiday = written("ferie dal 12 al 16 gennaio")!!
+        val zones = listOf("Europe/Rome", "UTC", "America/New_York", "Pacific/Kiritimati", "Etc/GMT+12", "Asia/Kathmandu", "Pacific/Chatham")
+        for (zone in zones.map(ZoneId::of)) {
+            val given = holiday.given(zone)
+            for ((key, day) in listOf(EVENT_BEGIN to "2027-01-12", EVENT_END to "2027-01-16")) {
+                val at = Instant.ofEpochMilli(given.getValue(key) as Long)
+                for (clock in listOf(ZoneOffset.UTC, zone)) {
+                    assertEquals("$zone, $key in $clock", LocalDate.parse(day), at.atZone(clock).toLocalDate())
+                    assertNotEquals("$zone, $key in $clock", LocalTime.MIDNIGHT, at.atZone(clock).toLocalTime())
+                }
+            }
+            assertEquals(true, given[EVENT_ALL_DAY])
+            assertEquals("Ferie", given[EVENT_TITLE])
+        }
+        // In Rome in winter, half an hour before noon in UTC and half an hour after it on the clock.
+        assertEquals(Instant.parse("2027-01-12T11:30:00Z").toEpochMilli(), holiday.given(rome)[EVENT_BEGIN])
+        assertEquals(Instant.parse("2027-01-16T11:30:00Z").toEpochMilli(), holiday.given(rome)[EVENT_END])
+        // One of a day begins and ends on that day.
+        val birthday = written("compleanno di Marco il 12 gennaio")!!.given(rome)
+        assertEquals(Instant.parse("2027-01-12T11:30:00Z").toEpochMilli(), birthday[EVENT_BEGIN])
+        assertEquals(birthday[EVENT_BEGIN], birthday[EVENT_END])
+    }
+
+    @Test
+    fun `of one with its hours the calendar is given what was written, with the title of the card`() {
+        for (typed in listOf("dentista martedì alle 15", "riunione domani dalle 9 alle 10", "palestra ogni martedì alle 18")) {
+            val one = written(typed)!!
+            assertEquals(typed, one.extras(rome) + (EVENT_TITLE to one.heading()), one.given(rome))
+        }
+        val dentist = written("dentista martedì alle 15")!!.given(rome)
+        assertEquals("Dentista", dentist[EVENT_TITLE])
+        assertEquals(false, dentist[EVENT_ALL_DAY])
+        // The end that is not written is an hour after the begin.
+        assertEquals(dentist.getValue(EVENT_BEGIN) as Long + 3_600_000L, dentist[EVENT_END])
+        assertEquals("FREQ=WEEKLY;BYDAY=TU", written("palestra ogni martedì alle 18")!!.given(rome)[EVENT_RULE])
     }
 }

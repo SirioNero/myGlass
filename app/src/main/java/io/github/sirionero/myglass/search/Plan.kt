@@ -14,6 +14,7 @@ import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
 import java.util.Locale
@@ -54,6 +55,24 @@ val Written.shown: Boolean
 
 /** The title as the card says it, and as the calendar receives it: with its capital. */
 fun Written.heading(): String = title.replaceFirstChar { it.titlecase() }
+
+/**
+ * What the page of a new event of the calendar app receives: what was written ([Written.extras]), with the title of the card; but of
+ * one all day not the midnights in UTC that Android writes in its calendar, which the calendar apps read each in its own way. Of its
+ * first day and of its last a moment that is that day both in UTC and on the clock of the phone ([zone]), and no midnight, which some
+ * apps take for the day before and some do not: whichever way an app reads them, its page has those days (ricerca-scrivere.md says
+ * what each app does).
+ */
+fun Written.given(zone: ZoneId): Map<String, Any> {
+    val extras = extras(zone) + (EVENT_TITLE to heading())
+    return if (!allDay) extras else extras + mapOf(EVENT_BEGIN to midday(first, zone), EVENT_END to midday(last, zone))
+}
+
+/** The middle of the hours that are [day] both in UTC and on the clock of [zone]: as far from either midnight as can be. */
+private fun midday(day: LocalDate, zone: ZoneId): Long {
+    val noon = day.atTime(12, 0).toInstant(ZoneOffset.UTC)
+    return noon.minusSeconds(zone.rules.getOffset(noon).totalSeconds / 2L).toEpochMilli()
+}
 
 /**
  * Whether what is [typed] is all the [name] of something that was found, an app, a song, somebody, a place: then it is that, and no

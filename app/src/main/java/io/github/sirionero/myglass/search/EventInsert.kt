@@ -31,19 +31,18 @@ private fun newEvent(): Intent = Intent(Intent.ACTION_INSERT).setDataAndType(Cal
 @Immutable
 data class EventApp(val app: String? = null, val activity: String? = null, val name: String? = null) {
     /**
-     * Its page of a new event, filled in with [written] on the clock of the phone ([zone]): the title as its card writes it, with its
-     * capital. Of the one app that the card names, and of no other.
+     * Its page of a new event, filled in with [written] on the clock of the phone ([zone]), as [given] has it: the title as its card
+     * writes it, with its capital. Of the one app that the card names, and of no other.
      */
     fun intent(written: Written, zone: ZoneId): Intent {
         val intent = newEvent()
-        for ((key, value) in written.extras(zone)) {
+        for ((key, value) in written.given(zone)) {
             when (value) {
                 is Long -> intent.putExtra(key, value)
                 is Boolean -> intent.putExtra(key, value)
                 else -> intent.putExtra(key, value.toString())
             }
         }
-        intent.putExtra(EVENT_TITLE, written.heading())
         if (app != null && activity != null) intent.setClassName(app, activity)
         return intent
     }
