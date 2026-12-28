@@ -53,6 +53,10 @@ comando che scrive tanto tieni il fondo.
     sincronizzabile» (corsa 52222479638). Con un calendario sul telefono, spuntato lì, un impegno nuovo ci va da sé, e myGlass lo
     trova subito, nella ricerca e nell'Agenda (corsa 52224570464). Un calendario solo del telefono lo fa Etar («Aggiungi calendario
     offline»); uno in rete, un account.
+- **Per chi ritocca la nota** (`feature/notes`), dal direttore artistico, oltre a quello che c'è nel compito: in inglese, sotto «Make it
+  a note», «Choose first where they go» diventa «First choose where notes go»; e due foto che mancano: la pagina «Ricerca» come la
+  vedrà l'utente la prima volta (la casa con le note spente e niente scelto: «Nessun posto» acceso, «Un elenco di casa» e una frase
+  sola), e la riga verso Notally con la sua icona (`apps-notes`).
 - L'emulatore disegna circa un fotogramma al secondo, con le animazioni delle app spente: fluidità e movimenti NON si
   giudicano lì. Quello che non hai potuto vedere dillo ("non provato").
 - Un controllo che non passa va capito, non allentato. Le foto si GUARDANO con Read, non basta `checks.txt`.
