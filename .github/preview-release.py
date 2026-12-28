@@ -19629,7 +19629,7 @@ def pictures_down(name, most):
 
 
 def together_order():
-    """«dentista domani alle 15», from its recent search, has the rows of the two music apps, the new event, the web and the note, in
+    """«dentista domani alle 15», from its recent search, has the new event, the rows of the two music apps, the web and the note, in
     the order of the design (Group). Go on the keyboard sends the words to nobody: no music app is asked, no line is written, nothing
     opens. A touch on the row of the friend asks the friend alone, and its songs come under it; one on the note writes it once, asks
     no music app and opens nothing."""
@@ -19738,8 +19738,8 @@ def together_kept():
 def together_themes(looks):
     """Pictures, to be looked at, under these [looks]: the search with its field empty, the apps opened more and the recent searches,
     with the keyboard; «dentista domani alle 15» written from its recent search, with the keyboard, and then from the top of its
-    results to their end: the two music apps, the new event, the web, the note; and «dentista», with the dentist to come, the row of
-    those over, the music apps and the note."""
+    results to their end: the new event, the two music apps, the web, the note; and «dentista», with the dentist to come, the row of
+    those over and the music apps: one word writes no note."""
     adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
     put_photos()
     first, larger, missing = settings(), "settings put system font_scale {}", []
@@ -20294,7 +20294,7 @@ STEPS = [
     # Everything together: the same words reach the music apps, the notes, a new event and the web, and the calendar has what they
     # find. The pictures are in more groups: in one they would take longer than a group is meant to.
     group("together", OPENED, PAST_EVENTS, TOGETHER_READY),
-    ("together-order", "«dentista domani alle 15» has the two music apps, the new event, the web and the note, in the order of the design; Go sends the words to nobody; a touch on the row of a music app asks that one alone, and one on the note writes it and does nothing else", together_order),
+    ("together-order", "«dentista domani alle 15» has the new event, the two music apps, the web and the note, in the order of the design; Go sends the words to nobody; a touch on the row of a music app asks that one alone, and one on the note writes it and does nothing else", together_order),
     ("together-themes", "pictures of the search with its field empty, the apps opened more and the recent searches; of «dentista domani alle 15» with the keyboard and down to its end; of «dentista», with the events to come and over: light over a dark photo, and dark", lambda: together_themes(TOGETHER_LOOKS[:2])),
     group("together-seen", OPENED, PAST_EVENTS, TOGETHER_READY),
     ("together-kept", "«dentista» with the row of the events over open and all the songs of a music app shown, closed with Back, comes back from its button with both as they were, and the app is not asked again", together_kept),
