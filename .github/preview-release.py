@@ -19438,6 +19438,326 @@ def space_collections_large():
     return f"With the icons at 130% the clock of the space is at {clocks[0]} under the collections, and held it has its menu"
 
 
+# Everything together (search/Results.kt, ricerca.md): what the pieces of the search are when the same words reach all of them. The
+# friend is a house whose list Note takes the notes, and a music app; the stranger is a second music app, which finds more songs than
+# a row shows; both are on for the search, and the calendar has a dentist to come and four over. The words are among the recent
+# searches, and a touch writes them with no letter typed: the emulator takes two seconds for each.
+TOGETHER, TOGETHER_FOUND, STRANGER_NAME = "dentista domani alle 15", "dentista", "Stranger"
+# The recent searches of the group, the newest first: the first reached a music app, and has its icon.
+TOGETHER_RECENT = [(TOGETHER, {"kind": "package", "key": FRIENDLY}), (TOGETHER_FOUND, {"kind": "event", "colour": -12616225}),
+                   ("monte bianco", {"kind": "wiki"}), ("luce studio", {"kind": "house", "key": "light"})]
+# The groups of the search in the order of the design (Group, in search/Groups.kt), and what on the screen says that one is there:
+# its title, or of the notes the start of their row.
+GROUP_ORDER = ("Sums", "Apps", "Actions", "Chats", "Pages", "People", "Events", "House", "Music", "Sms", "Notices", "Files", "Listen",
+               "Watch", "Downloads", "Plan", "Web", "Stores", "Jot", "FromWeb")
+GROUP_TITLES = {"Conversazioni": "Chats", "Impostazioni di Android": "Pages", "Contatti": "People", "Impegni": "Events", "Casa": "House",
+                "Musica": "Music", "SMS": "Sms", "Tra le notifiche": "Notices", "File": "Files", "Da ascoltare": "Listen",
+                "Da guardare": "Watch", "Da scaricare": "Downloads", "Nuovo impegno": "Plan", "Sul web": "Web", "Negli store": "Stores",
+                "Dal web": "FromWeb"}
+TOGETHER_LOOKS = (("light-on-a-dark-photo", "light", "night.png", 1.0), ("dark", "dark", None, 1.0), ("light", "light", None, 1.0),
+                  ("letters-200", "light", "night.png", 2.0))
+# The new events of together-new, each among the recent searches: where two apps open one and nobody chose; of two hours; one
+# that is already in the calendar, by the words of its title; and one in English.
+NEW_TOGETHER = {"newday": TOGETHER, "hours": "riunione domani dalle 9 alle 11", "both": "cena sabato", "english": "dinner tomorrow at 7:30pm"}
+# Which of them each look has: all in the first, the card where two apps open it and the one under the event in all.
+NEW_LOOKS = (("light-on-a-dark-photo", "light", "night.png", 1.0, ("newday", "hours", "both", "english")), ("dark", "dark", None, 1.0, ("newday", "both")),
+             ("light", "light", None, 1.0, ("newday", "both", "hours")), ("letters-200", "light", "night.png", 2.0, ("newday", "both")))
+SUPPER = "Cena sabato"
+RECENT_EN, MORE_EN = "Recent searches", "Show more"
+
+
+def player_of(app, like):
+    """This app, the friend or the stranger, is opened to be like a music app, as [like] says: from then on Android has its service,
+    its covers and its own search. Its process begins again."""
+    adb("shell", "am", "force-stop", app)
+    adb("shell", "am", "start", "-W", "-n", f"{app}/{FRIENDLY}.FriendActivity", "--es", "like", like)
+    if not until(lambda: f"{FRIENDLY}.Records" in adb("shell", "dumpsys", "package", app).partition("enabledComponents:")[2], 30):
+        raise Unseen(f"{app} was opened to be like {like}, and Android has no service of it")
+
+
+def players_asked():
+    """How many times myGlass has connected to each music app since the emulator is there, which it does only to ask it: {app: times}."""
+    told = re.findall(rf"The player of (\S+) is connected by {re.escape(APP)}", adb("shell", "logcat", "-d", "-s", "Friend"))
+    return {app: told.count(app) for app in (FRIENDLY, STRANGE)}
+
+
+def recents_are(written):
+    """These (words, what they reached) are the recent searches, the newest first and a minute apart: written by hand while myGlass is
+    held still, which then starts again to read them."""
+    folder, now, old = os.path.dirname(RECENT_FILE), int(adb("shell", "date", "+%s")) * 1000, running()
+    said = [{"words": typed, "at": {"wall": now - at * 60_000}, "reached": reached} for at, (typed, reached) in enumerate(written)]
+    put = (f"mkdir -p {folder}; cat > {RECENT_FILE}; chown $(stat -c %U:%G {folder}/..) {folder} {RECENT_FILE};"
+           f" chcon $(stat -c %C {folder}/..) {folder} {RECENT_FILE}")
+    restart(lambda: adb("shell", f"kill -STOP {old}; {put}; kill -9 {old}", input=json.dumps(said)))
+    if adb("shell", "cat", RECENT_FILE).count('"words"') != len(written):
+        raise Unseen(f"the recent searches could not be written in {RECENT_FILE}")
+
+
+def together_ready():
+    """The friend is a house that writes notes, with its list Note chosen, and a music app; the stranger is a music app that finds more
+    songs than a row shows; both are on for the search, all by the short way. The first four apps of the Home are those opened more,
+    and TOGETHER_RECENT are the recent searches."""
+    put_app(FRIEND, "the friend")
+    put_app(STRANGER, "the stranger")
+    notes_is("house-notes")
+    player_of(FRIENDLY, "player")
+    player_of(STRANGE, "player-many")
+    by, other = friend_key(), re.search(r"[0-9a-f]{64}", key_of(STRANGE) or "")
+    if not other:
+        raise Unseen(f"Android does not say which key the stranger was signed with: {key_of(STRANGE)}")
+    files = {
+        LOOKS: {**chosen(), "groups": {**looks(), "House": True}, "notes": "house", "players": [FRIENDLY, STRANGE]},
+        GRANTED: {"house": {"app": FRIENDLY, "by": by}, "notes": {"by": {"app": FRIENDLY, "by": by}, **NOTE_LIST},
+                  "players": [{"app": FRIENDLY, "by": by}, {"app": STRANGE, "by": other[0]}]},
+    }
+    old = running()
+    lines = [f"kill -STOP {old}"]
+    for file, what in files.items():
+        folder = os.path.dirname(file)
+        lines.append(f"echo {shlex.quote(json.dumps(what))} > {file}; chown $(stat -c %U:%G {folder}) {file}; chcon $(stat -c %C {folder}) {file}")
+    restart(lambda: adb("shell", "; ".join([*lines, f"kill -9 {old}"])))
+    if chosen().get("players") != [FRIENDLY, STRANGE]:
+        raise Unseen(f"the two music apps could not be turned on by hand: {chosen()}")
+    recents_are(TOGETHER_RECENT)
+    opened_more(4)
+
+
+def new_events_many():
+    """The friend opens the page of a new event too, beside the calendar of the emulators: Android asks which, as nobody chose."""
+    put_app(FRIEND, "the friend")
+    adb("shell", "pm", "enable", NEW_EVENTS)
+    adb("shell", "pm", "enable", CALENDAR[1])
+    said = adb("shell", "cmd", "package", "query-activities", "--brief", "-a", "android.intent.action.INSERT", "-t", NEW_EVENT, "-d", EVENTS)
+    there = {found[1] for found in re.finditer(r"^\s*([\w.]+)/", said, re.M)}
+    if not {FRIENDLY, CALENDAR[1]} <= there:
+        raise Unseen(f"the page of a new event is opened by {sorted(there)}, and not by both the friend and the calendar of the emulators")
+
+
+def from_recent(typed, field=FIELD, clear=CLEAR, more="Mostra altri"):
+    """These words written in the field by a touch on their recent search, with the field empty, under «Mostra altri» if they are not
+    among the first; then there is the keyboard, and what they find. The keyboard goes first: uiautomator has what is under it, and a
+    touch there would be a letter."""
+    if writing():
+        begin_to_scroll(find(field))
+    if not find(typed) and find(more):
+        tap(more)
+        time.sleep(2)
+    if not find(typed):
+        bring(typed)
+    go(on(typed), clear)
+    if find(field):
+        raise Unseen(f"a touch on the recent search {typed} did not write it in the field. On the screen: {words()}")
+
+
+def group_of(names):
+    """The group of the search that these names of a thing on the screen say is there, if they say one."""
+    for name in names:
+        if name in GROUP_TITLES:
+            return GROUP_TITLES[name]
+        if name.startswith("Scrivi “"):
+            return "Jot"
+    return None
+
+
+def groups_down(most=8):
+    """The groups that the results have, from where the list is to its end, each once, in the order in which they come down it: each
+    screen is read from its top, and a swipe moves the list by less than a screen."""
+    order = []
+    for _ in range(most):
+        for _, one in sorted((box[1], group_of(names)) for names, box in screen() if len(box) == 4 and group_of(names)):
+            if one not in order:
+                order.append(one)
+        before = screen()
+        touch("swipe", 540, 1700, 540, 1000, 1500)
+        time.sleep(1)
+        if screen() == before:
+            break
+    return order
+
+
+def pictures_down(name, most):
+    """Pictures of the list from where it is to its end, a swipe apart, at most so many: name-1, name-2… How many it took."""
+    for at in range(1, most + 1):
+        picture(f"{name}-{at}")
+        before = screen()
+        touch("swipe", 540, 1700, 540, 900, 1500)
+        time.sleep(1)
+        if screen() == before:
+            return at
+    return most
+
+
+def together_order():
+    """«dentista domani alle 15», from its recent search, has the rows of the two music apps, the new event, the web and the note, in
+    the order of the design (Group). Go on the keyboard sends the words to nobody: no music app is asked, no line is written, nothing
+    opens. A touch on the row of the friend asks the friend alone, and its songs come under it; one on the note writes it once, asks
+    no music app and opens nothing."""
+    opens_empty("With two music apps, the notes and the calendar on")
+    rows = [f"Cerca “{TOGETHER}” in {PLAYER_NAME}", f"Cerca “{TOGETHER}” in {STRANGER_NAME}"]
+    note, written = jot_row(TOGETHER), f"Scritta in Note. {TOGETHER}"
+    from_recent(TOGETHER)
+    if not wait(PLAN, *rows, within=20):
+        raise Wrong(f"{TOGETHER} has not the rows of the two music apps and the new event, with the keyboard. On the screen: {words()}")
+    asked, noted = players_asked(), notes_asked()
+    touch("keyevent", "KEYCODE_ENTER")
+    time.sleep(5)
+    if front() != APP or players_asked() != asked or notes_asked() != noted:
+        raise Wrong(f"Go on the keyboard, with a music app first, did something: in front {front()}, the music apps asked "
+                    f"{players_asked()} times and before {asked}, lines written and taken back {notes_asked()} and before {noted}")
+    if not until(lambda: not writing(), 10):
+        raise Wrong("Go on the keyboard, with a music app first, left the keyboard there")
+    begin_to_scroll(find(TOGETHER) or find(CLEAR))
+    if not wait(note, within=20):
+        raise Wrong(f"{TOGETHER} has no row of the note, as {note!r}. On the screen: {words()}")
+    order = groups_down()
+    places = [GROUP_ORDER.index(one) for one in order]
+    if places != sorted(places) or not {"Listen", "Plan", "Web", "Jot"} <= set(order):
+        raise Wrong(f"from the top the results of {TOGETHER} are {order}: the design has the groups in the order {GROUP_ORDER}, and these "
+                    f"words reach the music apps (Listen), a new event (Plan), the web and a note (Jot)")
+    # From the top again: the same words, from the recent search.
+    go(on(CLEAR), FIELD)
+    from_recent(TOGETHER)
+    begin_to_scroll(find(TOGETHER) or find(CLEAR))
+    if not wait(*rows, within=15):
+        raise Wrong(f"the same words again have not the rows of the two music apps. On the screen: {words()}")
+    ask_friend(TOGETHER, SONGS[0])
+    friend = players_asked()
+    if friend != {FRIENDLY: asked[FRIENDLY] + 1, STRANGE: asked[STRANGE]} or notes_asked() != noted or front() != APP:
+        raise Wrong(f"a touch on the row of the friend was to ask the friend alone, once: the music apps were asked {friend} times, "
+                    f"and before {asked}; lines written and taken back {notes_asked()}, and before {noted}; in front {front()}")
+    songs = find(SONGS[0])
+    bring(note)
+    moved = find(SONGS[0]) != songs
+    time.sleep(1)
+    go(on(note), written, fault=Wrong, within=20)
+    time.sleep(3)
+    if notes_asked() != (noted[0] + 1, noted[1]) or players_asked() != friend or front() != APP:
+        raise Wrong(f"a touch on the note was to write it once, and nothing else: lines written and taken back {notes_asked()}, and "
+                    f"before {noted}; the music apps asked {players_asked()} times, and before {friend}; in front {front()}")
+    if not moved and not find(SONGS[0]):
+        raise Wrong(f"the note was written, and the songs of the friend went from under its row. On the screen: {words()}")
+    picture("together-order-written")
+    return f"from the top {', '.join(order)}; Go sent nothing; the friend was asked once and the stranger never; the note was written once"
+
+
+def together_themes(looks):
+    """Pictures, to be looked at, under these [looks]: the search with its field empty, the apps opened more and the recent searches,
+    with the keyboard; «dentista domani alle 15» written from its recent search, with the keyboard, and then from the top of its
+    results to their end: the two music apps, the new event, the web, the note; and «dentista», with the dentist to come, the row of
+    those over, the music apps and the note."""
+    adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
+    put_photos()
+    first, larger, missing = settings(), "settings put system font_scale {}", []
+    try:
+        for name, id, behind, letters in looks:
+            if letters > 1:
+                adb("shell", larger.format(letters))
+                time.sleep(3)
+            start_with({**first, "theme": id, "photo": behind})
+            opens_empty(f"Under {name}")
+            as_it_comes(f"together-{name}-empty", 4)
+            for typed, kind, wanted in ((TOGETHER, "plan", PLAN), (TOGETHER_FOUND, "events", IN_EVENTS)):
+                from_recent(typed)
+                if kind == "plan":
+                    # As long as the caret blinks the screen can't be read.
+                    as_it_comes(f"together-{name}-typed", 4)
+                begin_to_scroll(find(typed) or find(CLEAR))
+                if not wait(wanted, within=20):
+                    missing.append(f"{name}: {typed} has no {wanted}")
+                pictures_down(f"together-{name}-{kind}", 3 if letters == 1 else 6)
+                go(on(CLEAR), FIELD)
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        home()
+    if missing:
+        raise Wrong("; ".join(missing))
+
+
+def together_page(looks):
+    """Pictures, to be looked at, of all of the page of the search, from its top to its end, with two music apps on, the notes in a
+    list of the house, the search kept, the recent searches and the apps opened more: under these [looks]."""
+    put_photos()
+    first, larger = settings(), "settings put system font_scale {}"
+    try:
+        for name, id, behind, letters in looks:
+            if letters > 1:
+                adb("shell", larger.format(letters))
+                time.sleep(3)
+            start_with({**first, "theme": id, "photo": behind})
+            home()
+            search_door()
+            where_to_look()
+            time.sleep(2)
+            pictures_down(f"together-page-{name}", 14)
+            back_to_search()
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        home()
+
+
+def together_new():
+    """Pictures, to be looked at, of the card of a new event where two apps open it and nobody chose which, with the sheet of the
+    calendar and «Si apre nel calendario»: of an hour, of two hours, and «cena sabato» with «Cena sabato» in the calendar, found by
+    the words of its title over the card that would write it again; one in English. Under the looks of NEW_LOOKS."""
+    now, midnight, zone = emulator_day()
+    day = midnight + (5 - time.gmtime(now + zone).tm_wday) % 7 * 86400
+    said = an_event(SUPPER, day + 20 * 3600, day + 22 * 3600 + 1800)
+    if f"title={SUPPER}" not in adb("shell", f"content query --uri {EVENTS} --projection title"):
+        raise Unseen(f"the calendar of the emulator did not take {SUPPER}: {said[:200]}")
+    recents_are([(typed, {"kind": "event", "colour": -12616225}) for typed in NEW_TOGETHER.values()])
+    adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
+    put_photos()
+    first, larger, missing = settings(), "settings put system font_scale {}", []
+    language = lambda which: adb("shell", f"cmd locale set-app-locales {APP} --user 0 --locales {which}")
+    try:
+        for name, id, behind, letters, kinds in NEW_LOOKS:
+            if letters > 1:
+                adb("shell", larger.format(letters))
+                time.sleep(3)
+            start_with({**first, "theme": id, "photo": behind})
+            opens_empty(f"Under {name}")
+            for kind in (one for one in kinds if one != "english"):
+                typed = NEW_TOGETHER[kind]
+                from_recent(typed)
+                begin_to_scroll(find(typed) or find(CLEAR))
+                if not on_screen(lambda: find(PLAN) and (kind != "both" or find(IN_EVENTS)), 20):
+                    missing.append(f"{name}: {typed} has not {'the event and ' if kind == 'both' else ''}the card of a new event")
+                pictures_down(f"together-new-{name}-{kind}", 2 if letters == 1 else 4)
+                go(on(CLEAR), FIELD)
+            if "english" not in kinds:
+                continue
+            # In English: the pill is touched where it is in Italian, as «Search» is also the name of Android's own search app.
+            home()
+            pill = find("Cerca")
+            if not pill:
+                raise Unseen(f"the Home has no pill of the search. On the screen: {words()}")
+            language("en-US")
+            if not wait(SEARCH_EN, within=40):
+                raise Unseen(f"in English the Home did not come back. On the screen: {words()}")
+            search_door(touch_it=lambda: touch("swipe", *centre(pill) * 2, 60), field=FIELD_EN, clear=CLEAR_EN)
+            typed = NEW_TOGETHER["english"]
+            from_recent(typed, FIELD_EN, CLEAR_EN, MORE_EN)
+            begin_to_scroll(find(typed) or find(CLEAR_EN))
+            if not on_screen(lambda: find("New event"), 20):
+                missing.append(f"{name}: in English {typed} has no card of a new event")
+            pictures_down(f"together-new-{name}-english", 2)
+            language("it-IT")
+            if not wait("Cerca", within=40):
+                raise Unseen(f"back in Italian the Home did not come back. On the screen: {words()}")
+    finally:
+        language("it-IT")
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        home()
+    if missing:
+        raise Wrong("; ".join(missing))
+
+
 def group(name, *ready):
     """Where a group begins in STEPS: its name, and what gets a newly installed myGlass ready for its checks."""
     return name, ready
@@ -19471,6 +19791,9 @@ MY_EVENTS = "the calendar has a breakfast going on, a lunch tomorrow and a birth
 AGENDA_ON = "myGlass may read the calendar, and the widget of the events is at the top of the first page", agenda_on
 A_CALENDAR = "the friend is installed, to be the calendar of the phone while that of the emulators is turned off", lambda: put_app(FRIEND, "the friend")
 NEW_EVENTS_FRIEND = "the friend is installed, as the only app that opens a new event, and the clock is that of Rome", friend_new_events
+NEW_EVENTS_MANY = "the friend is installed, and opens a new event beside the calendar of the emulators: nobody chose which", new_events_many
+TOGETHER_READY = ("the friend is a house that writes notes in its list Note and a music app, the stranger a music app that finds many songs, both on "
+                  "for the search, with the apps opened more and recent searches", together_ready)
 REAL_CALENDARS_IN = "Etar and Fossify Calendar are installed, those that the workflow brought, with a calendar of the phone to write in", calendars_in
 NO_CALENDAR = "the phone has no calendar that anybody sees, myGlass may read it, the search looks there, and the widget of the events is at the top of the first page", no_calendar
 A_BROWSER = "a real browser is downloaded, put on the phone, and opened on a page that this machine gives it", a_browser
@@ -19841,6 +20164,17 @@ STEPS = [
     ("plan-quiet", "nothing of what was typed for a new event is in what myGlass wrote in the log, nor in its files", plan_quiet),
     group("plan-seen", OPENED),
     ("plan-themes", "pictures of the card of a new event, with the keyboard and without, of one hour, all day, more days and every Tuesday: light, light over a dark photo, dark, and there with letters twice as large", plan_themes),
+    # Everything together: the same words reach the music apps, the notes, a new event and the web, and the calendar has what they
+    # find. The pictures are in more groups: in one they would take longer than a group is meant to.
+    group("together", OPENED, PAST_EVENTS, TOGETHER_READY),
+    ("together-order", "«dentista domani alle 15» has the two music apps, the new event, the web and the note, in the order of the design; Go sends the words to nobody; a touch on the row of a music app asks that one alone, and one on the note writes it and does nothing else", together_order),
+    ("together-themes", "pictures of the search with its field empty, the apps opened more and the recent searches; of «dentista domani alle 15» with the keyboard and down to its end; of «dentista», with the events to come and over: light over a dark photo, and dark", lambda: together_themes(TOGETHER_LOOKS[:2])),
+    group("together-seen", OPENED, PAST_EVENTS, TOGETHER_READY),
+    ("together-themes-more", "the same pictures, light, and with letters twice as large", lambda: together_themes(TOGETHER_LOOKS[2:])),
+    group("together-page", OPENED, TOGETHER_READY),
+    ("together-pages", "pictures of all of the page of the search, from its top to its end, with all its blocks in use: light over a dark photo, dark, light, and with letters twice as large", lambda: together_page(TOGETHER_LOOKS)),
+    group("together-new", OPENED, PAST_EVENTS, NEW_EVENTS_MANY),
+    ("together-new-themes", "pictures of the card of a new event where two apps open it and nobody chose: of an hour, and under the event that is already in the calendar, light over a dark photo, dark, light, and with letters twice as large; of two hours, and in English", together_new),
     # The widget of the events: asked for when it is put on the Home, as a new phone does; then with the calendar allowed.
     group("agenda", OPENED, MY_EVENTS, A_CALENDAR),
     ("agenda-asked", "the widget of the events asks at once whether it may read the calendar; with Non ora it says what is missing, nothing is read, and a touch asks again", agenda_asked),
