@@ -74,6 +74,9 @@ class Sources internal constructor(private val context: Context, private val sea
     /** What is being asked for now, and has no answer yet. */
     private var waits by mutableStateOf<Group?>(null)
 
+    /** The place that is being allowed now, on a page of Android or in a window of it; null when none is. */
+    internal val asking: Group? get() = waits
+
     val on: Set<Group> by derivedStateOf { Group.entries.filterTo(LinkedHashSet()) { it in choices && allows(it) } }
 
     private fun allowedNow(): Set<Group> = Group.entries.filterTo(HashSet()) { search.source(it).allowed() }
