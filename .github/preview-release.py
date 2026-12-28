@@ -8907,7 +8907,18 @@ EVENT_WORDS = {"Dentista", "Rossi", "Elena", "Centrale", "vigilia", "Mille", "Te
 # The midnight of the day on which they were made, and their calendar: what is tomorrow for them is so until the next midnight.
 MADE_ON = []
 # What is over among the events found: the row that opens it, which says how many, and over the card where nothing is open.
+# The row of those over, closed and open, and over the title of a card that is over (impegni.md): its words are those of the person.
+PAST_SHOW, PAST_SHOW_OTHERS = "Mostra gli impegni passati", "Mostra gli altri impegni passati"
 PAST_ROW, PAST_OTHERS, PAST_WORD = "Impegni passati", "Altri impegni passati", "Passato"
+# What Android calls a button to who reads the screen.
+BUTTON = "android.widget.Button"
+
+
+def past_row(count, others=False, open=False):
+    """The row of those over, by what who has the screen read hears: closed it shows them, open it names them; under a card that is
+    over, the others. With how many they are."""
+    words = (PAST_OTHERS if others else PAST_ROW) if open else (PAST_SHOW_OTHERS if others else PAST_SHOW)
+    return f"{words}, {count}"
 
 
 def a_calendar():
@@ -9084,7 +9095,7 @@ def events_card():
     name that is over is a row under the row of those over, which opens it."""
     same_day()
     look_for("dentista", IN_EVENTS, within=30)
-    over = f"{PAST_ROW}, 1"
+    over = past_row(1)
     if not on_screen(lambda: event_said(DENTIST) and find(over), 20):
         raise Wrong(f"{DENTIST} is not found, with «{over}» under it. On the screen: {words()}")
     card = event_said(DENTIST)[0]
@@ -9092,6 +9103,8 @@ def events_card():
         raise Wrong(f"the card is to say tomorrow from 12:30 to 13:00, at {DENTIST_AT}: it says {card!r}")
     picture("events-card-found")
     tap(over)
+    if not on_screen(lambda: find(past_row(1, open=True)), 15):
+        raise Wrong(f"touched, «{over}» does not say «{past_row(1, open=True)}». On the screen: {words()}")
     both = lambda: sorted(((said, box) for names, box in screen() for said in names if said.startswith(f"{DENTIST}. ") and len(box) == 4), key=lambda one: one[1][1])
     if not on_screen(lambda: len(both()) == 2, 15):
         raise Wrong(f"«{over}» does not show the {DENTIST} that is over. On the screen: {words()}")
@@ -9477,12 +9490,16 @@ def day_said(days, hour):
     return f"{when.tm_mday} {MONTHS[when.tm_mon - 1]}" + (f" {when.tm_year}" if days > 183 else "")
 
 
-def opened_in_order(title, over, days):
-    """The row of those over, [over], touched: under it those of [title] that were on these (days, hour), the last first, each with its
-    day. What it says of them."""
+def opened_in_order(title, days, others=False):
+    """The row of those over touched, closed: it says the words of open, where it was and as high, and under it are those of [title]
+    that were on these (days, hour), the last first, each with its day. What it says of them."""
+    over, opened = past_row(len(days), others), past_row(len(days), others, open=True)
+    box = find(over)
     tap(over)
-    if not on_screen(lambda: len(titled(title)) == 1 + len(days), 15):
-        raise Wrong(f"«{over}» does not open the {len(days)} of {title} that are over: there are {[said for said, _ in titled(title)]}")
+    if not on_screen(lambda: len(titled(title)) == 1 + len(days) and find(opened), 15):
+        raise Wrong(f"«{over}» does not open the {len(days)} of {title} that are over, as «{opened}»: there are {[said for said, _ in titled(title)]}. On the screen: {words()}")
+    if find(opened) != box:
+        raise Wrong(f"«{over}» was at {box}, and open «{opened}» is at {find(opened)}: it moved, or it is not as high, as its words changed")
     said = [one for one, _ in titled(title)[1:]]
     wanted = [f"{title}. {day_said(*one)}, dalle " for one in days]
     if any(not one.startswith(want) for one, want in zip(said, wanted)):
@@ -9497,7 +9514,7 @@ def events_past_one():
     same_day()
     past_events()
     look_for("dentista", IN_EVENTS, within=30)
-    over = f"{PAST_ROW}, 4"
+    over, opened = past_row(4), past_row(4, open=True)
     if not on_screen(lambda: titled(DENTIST) and find(over), 20):
         raise Wrong(f"{DENTIST} is not found with «{over}» under it. On the screen: {words()}")
     shown = titled(DENTIST)
@@ -9507,16 +9524,16 @@ def events_past_one():
     if row[1] < card[3]:
         raise Wrong(f"«{over}» is not under the card: it is at {row}, the card at {card}")
     picture("events-past-one-closed")
-    said = opened_in_order(DENTIST, over, ((40, 18), (200, 9), (400, 17), (800, 8)))
+    said = opened_in_order(DENTIST, ((40, 18), (200, 9), (400, 17), (800, 8)))
     picture("events-past-one-open")
-    if titled(DENTIST)[0][1] != card or find(over) != row:
-        raise Wrong(f"what is over the row moved as it opened: the card from {card} to {titled(DENTIST)[0][1]}, the row from {row} to {find(over)}")
+    if titled(DENTIST)[0][1] != card or find(opened) != row:
+        raise Wrong(f"what is over the row moved as it opened: the card from {card} to {titled(DENTIST)[0][1]}, the row from {row} to {find(opened)}")
     under = find(on_web("dentista"))
     if web and under and under[1] <= web[1]:
         raise Wrong(f"what is under the row did not go down as it opened: the row of the web from {web} to {under}")
-    tap(over)
-    if not on_screen(lambda: len(titled(DENTIST)) == 1, 15):
-        raise Wrong(f"touched again, «{over}» does not close: {[said for said, _ in titled(DENTIST)]}")
+    tap(opened)
+    if not on_screen(lambda: len(titled(DENTIST)) == 1 and find(over) == row, 15):
+        raise Wrong(f"touched again, «{opened}» does not close where it was, as «{over}»: {[said for said, _ in titled(DENTIST)]}, the row at {find(over)}")
     # Opened again, a letter less closes it: those are other words.
     tap(over)
     on_screen(lambda: len(titled(DENTIST)) == 5, 15)
@@ -9538,7 +9555,7 @@ def events_past_three():
     same_day()
     past_events()
     look_for("acquagym", IN_EVENTS, within=30)
-    over = f"{PAST_ROW}, 1"
+    over = past_row(1)
     if not on_screen(lambda: len(titled(POOL)) == 3 and find(over), 20):
         raise Wrong(f"{POOL} is not found three times, with «{over}» under them: {[said for said, _ in titled(POOL)]}. On the screen: {words()}")
     shown, row = titled(POOL), find(over)
@@ -9566,7 +9583,7 @@ def events_past_none():
     same_day()
     past_events()
     look_for("oculista", IN_EVENTS, within=30)
-    over = f"{PAST_OTHERS}, 2"
+    over = past_row(2, others=True)
     if not on_screen(lambda: titled(EYES) and find(over), 20):
         raise Wrong(f"{EYES} is not found with «{over}» under it. On the screen: {words()}")
     card, want = titled(EYES)[0][0], f"{PAST_WORD}, una settimana fa. {EYES}. {day_said(10, 15)}, dalle "
@@ -9574,7 +9591,7 @@ def events_past_none():
         raise Wrong(f"the card is to begin «{want}»: it says {card!r}, and {EYES} is there {len(titled(EYES))} times")
     picture("events-past-none-closed")
     # Exactly these two: the one of six years ago is further back than the search looks.
-    said = opened_in_order(EYES, over, ((45, 11), (400, 10)))
+    said = opened_in_order(EYES, ((45, 11), (400, 10)), others=True)
     return f"{card}; under «{over}»: {'; '.join(said)}"
 
 
@@ -9584,14 +9601,14 @@ def events_past_years():
     same_day()
     past_events()
     look_for("commercialista", IN_EVENTS, within=30)
-    over = f"{PAST_OTHERS}, 2"
+    over = past_row(2, others=True)
     if not on_screen(lambda: titled(ACCOUNTS) and find(over), 20):
         raise Wrong(f"{ACCOUNTS} is not found with «{over}» under it. On the screen: {words()}")
     card, want = titled(ACCOUNTS)[0][0], f"{PAST_WORD}, un anno fa. {ACCOUNTS}. {day_said(500, 10)}, dalle "
     if not card.startswith(want):
         raise Wrong(f"the card is to begin «{want}»: it says {card!r}")
     picture("events-past-years-closed")
-    said = opened_in_order(ACCOUNTS, over, ((900, 16), (1300, 11)))
+    said = opened_in_order(ACCOUNTS, ((900, 16), (1300, 11)), others=True)
     return f"{card}; under «{over}»: {'; '.join(said)}"
 
 
@@ -9601,13 +9618,13 @@ def events_past_series():
     same_day()
     past_events()
     look_for("tennis", IN_EVENTS, within=30)
-    over = f"{PAST_ROW}, 1"
+    over = past_row(1)
     if not on_screen(lambda: titled(TENNIS) and find(over), 20):
         raise Wrong(f"{TENNIS} is not found with «{over}» under it. On the screen: {words()}")
     card = titled(TENNIS)[0][0]
     if card.startswith(PAST_WORD):
         raise Wrong(f"the card of {TENNIS} is one that is over: {card!r}")
-    said = opened_in_order(TENNIS, over, ((5, 18),))
+    said = opened_in_order(TENNIS, ((5, 18),))
     return f"{card}; under «{over}»: {said[0]}"
 
 
@@ -9619,14 +9636,15 @@ def events_past_yesterday():
     if not on_screen(lambda: titled(MOVE), 20):
         raise Wrong(f"{MOVE} is not found. On the screen: {words()}")
     card = titled(MOVE)[0][0]
-    if card != f"{PAST_WORD}. {MOVE}. Ieri, tutto il giorno" or find(f"{PAST_OTHERS}, 1"):
+    if card != f"{PAST_WORD}. {MOVE}. Ieri, tutto il giorno" or said_as(rf"(?:{PAST_SHOW_OTHERS}|{PAST_SHOW}), \d+"):
         raise Wrong(f"the card is to say «{PAST_WORD}. {MOVE}. Ieri, tutto il giorno», alone: it says {card!r}. On the screen: {words()}")
     return card
 
 
 def read_and_told(name):
-    """What an app that reads the screen is told of what is read by this name: what it is, and what can be done with it, «click,expand».
-    It is there only for this moment, as in read_and_pushed."""
+    """What an app that reads the screen is told of what is read by this name, and can be pushed: what it is, by its kind and by those
+    of the nodes that Compose makes up inside it for its name and its role; and what can be done with it. As (kinds, ways), with
+    the ways «click,expand». It is there only for this moment, as in read_and_pushed."""
     adb("shell", f"settings put secure enabled_accessibility_services {FRIENDLY}/{FRIENDLY}.Reader; settings put secure accessibility_enabled 1")
     said = lambda: re.findall(r"The reader is told of it: (.+)", adb("shell", "logcat", "-d", "-s", "Friend"))
     try:
@@ -9636,7 +9654,8 @@ def read_and_told(name):
             adb("shell", f"am broadcast -a {FRIENDLY}.TELL --es name {shlex.quote(name)}")
             if until(lambda: len(said()) > before, 2):
                 if not said()[-1].startswith("null"):
-                    return said()[-1].strip()
+                    kinds, ways = said()[-1].strip().rsplit(" ", 1)
+                    return kinds.split(","), ways
                 before = len(said())
         raise Unseen(f"the reader found nothing that is called {name}: {said()[-3:]}")
     finally:
@@ -9644,30 +9663,31 @@ def read_and_told(name):
 
 
 def events_past_talkback():
-    """Who has the screen read hears the row of those over as a button with their number, closed, which opens: pushed with no finger it
-    opens, and then it closes. A card that is over begins by saying so, and how long ago."""
+    """Who has the screen read hears the row of those over as a button with its words and their number, closed, which opens: pushed
+    with no finger it opens, says the words of open, and then it closes. A card that is over begins by saying so, and how long ago."""
     same_day()
     past_events()
     look_for("dentista", IN_EVENTS, within=30)
-    over = f"{PAST_ROW}, 4"
+    over, opened = past_row(4), past_row(4, open=True)
     if not on_screen(lambda: find(over), 20):
         raise Wrong(f"«{over}» is not found. On the screen: {words()}")
     closed = read_and_told(over)
-    if closed != "android.widget.Button click,expand":
-        raise Wrong(f"closed, «{over}» is to be a button that opens: the reader is told «{closed}»")
+    if BUTTON not in closed[0] or closed[1] != "click,expand":
+        raise Wrong(f"closed, «{over}» is to be a button that opens: the reader is told {closed}")
     read_and_pushed(over)
-    if not on_screen(lambda: len(titled(DENTIST)) == 5, 15):
-        raise Wrong(f"pushed by the reader, «{over}» does not open: {[said for said, _ in titled(DENTIST)]}")
-    opened = read_and_told(over)
-    if opened != "android.widget.Button click,collapse":
-        raise Wrong(f"open, «{over}» is to be a button that closes: the reader is told «{opened}»")
+    if not on_screen(lambda: len(titled(DENTIST)) == 5 and find(opened), 15):
+        raise Wrong(f"pushed by the reader, «{over}» does not open as «{opened}»: {[said for said, _ in titled(DENTIST)]}. On the screen: {words()}")
+    told = read_and_told(opened)
+    if BUTTON not in told[0] or told[1] != "click,collapse":
+        raise Wrong(f"open, «{opened}» is to be a button that closes: the reader is told {told}")
     look_for("oculista", IN_EVENTS, within=30)
-    if not on_screen(lambda: titled(EYES) and find(f"{PAST_OTHERS}, 2"), 20):
-        raise Wrong(f"{EYES} is not found with «{PAST_OTHERS}, 2» under it. On the screen: {words()}")
-    card, others = titled(EYES)[0][0], read_and_told(f"{PAST_OTHERS}, 2")
-    if not card.startswith(f"{PAST_WORD}, una settimana fa. {EYES}. ") or others != "android.widget.Button click,expand":
-        raise Wrong(f"the card is to begin «{PAST_WORD}, una settimana fa.», and the row to be a button that opens: «{card}», «{others}»")
-    return f"«{over}»: {closed}, and once pushed {opened}; «{card}»; «{PAST_OTHERS}, 2»: {others}"
+    others = past_row(2, others=True)
+    if not on_screen(lambda: titled(EYES) and find(others), 20):
+        raise Wrong(f"{EYES} is not found with «{others}» under it. On the screen: {words()}")
+    card, below = titled(EYES)[0][0], read_and_told(others)
+    if not card.startswith(f"{PAST_WORD}, una settimana fa. {EYES}. ") or BUTTON not in below[0] or below[1] != "click,expand":
+        raise Wrong(f"the card is to begin «{PAST_WORD}, una settimana fa.», and the row to be a button that opens: «{card}», {below}")
+    return f"«{over}»: {closed}, and once pushed «{opened}»: {told}; «{card}»; «{others}»: {below}"
 
 
 def far_read(since):
@@ -9684,7 +9704,7 @@ def events_past_far():
     up to five years back is read from the table of the events at the same time as the times of the year, and takes less, so that the
     first answer waits no longer; the row of those over has all of them, and no more, and opens with myGlass as it was. How long each took
     is what myGlass writes in the log: three times, each the first search after myGlass was started again, with nothing of the calendar
-    in memory, as on the first answer of a day."""
+    in memory, as on the first answer of a day; not the first one after the events came, when Android works out their times."""
     same_day()
     past_events()
     now, _, _ = emulator_day()
@@ -9705,11 +9725,18 @@ def events_past_far():
         raise Unseen(f"the database of the calendar did not take the events: {said[:300]}")
     ends = [first // 1000 + i * FAR_EVERY * 3600 + 1800 for i in range(FAR_MANY)]
     shown = lambda: [name for names, box in screen() for name in names if len(box) == 4 and re.fullmatch(rf"(?:{PAST_WORD}[^.]*\. )?{ZIBALDONE} \d\d\. .+", name)]
-    saved, since = settings(), clock()
+    saved = settings()
+    # The first search after that makes Android work out the times of thousands of events, once, as when a calendar has just come,
+    # and then set its reminders: that is not the first answer of a day, and it is not one of the three. Then Android is let rest.
+    start_with(saved)
+    look_for("zibaldone", IN_EVENTS, within=90)
+    on_screen(lambda: shown() and said_as(rf"{PAST_SHOW}, \d+"), 30)
+    settle(60)
+    since = clock()
     for _ in range(3):
         start_with(saved)
         look_for("zibaldone", IN_EVENTS, within=60)
-        if not on_screen(lambda: shown() and said_as(rf"{PAST_ROW}, \d+"), 30):
+        if not on_screen(lambda: shown() and said_as(rf"{PAST_SHOW}, \d+"), 30):
             raise Wrong(f"the row of those over is not found under the {ZIBALDONE}. On the screen: {words()}")
     year, back = far_read(since)
     if len(year) < 3 or len(back) < 3:
@@ -9720,12 +9747,12 @@ def events_past_far():
         raise Wrong(f"further back took longer than the year, and the first answer waited for it: the year, (times, ms), {year}; further back, (events, ms), {back}")
     end, _, _ = emulator_day()
     wanted = sum(1 for one in ends if end - 5 * 365 * 86400 < one <= end)
-    count = int(said_as(rf"{PAST_ROW}, \d+").rsplit(", ", 1)[1])
+    count = int(said_as(rf"{PAST_SHOW}, \d+").rsplit(", ", 1)[1])
     if abs(count - wanted) > 1:
         raise Wrong(f"of the {ZIBALDONE} that ended in the last five years, {wanted}, the row of those over says {count}")
     picture("events-past-far-closed")
     was, closed = running(), len(shown())
-    tap(f"{PAST_ROW}, {count}")
+    tap(past_row(count))
     if not on_screen(lambda: len(shown()) > closed, 20):
         raise Wrong(f"opened, the row of those over shows none of them. On the screen: {words()}")
     if running() != was:
@@ -9749,8 +9776,8 @@ def events_past_themes():
                 adb("shell", larger.format(letters))
                 time.sleep(3)
             start_with({**first, "theme": id, "photo": behind})
-            for typed, title, over, shot in (("dentista", DENTIST, f"{PAST_ROW}, 4", "open"), ("dentista", DENTIST, f"{PAST_ROW}, 4", "fold"),
-                                             ("oculista", EYES, None, "past"), ("tennis", TENNIS, f"{PAST_ROW}, 1", "series"), ("trasloco", MOVE, None, "yesterday")):
+            for typed, title, over, shot in (("dentista", DENTIST, past_row(4), "open"), ("dentista", DENTIST, past_row(4), "fold"),
+                                             ("oculista", EYES, None, "past"), ("tennis", TENNIS, past_row(1), "series"), ("trasloco", MOVE, None, "yesterday")):
                 look_for(typed, IN_EVENTS, within=30)
                 on_screen(lambda: titled(title) and (not over or find(over)), 20)
                 if shot in ("fold", "series") and find(over):
