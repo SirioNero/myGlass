@@ -111,7 +111,8 @@
         </provider>
 
         <!-- The music app that it may be (Records.kt): what other apps look for something in, its covers, and its own search, which
-             opens with the words. There is none of them until the friend is opened to be one. -->
+             opens with the words, as it does when it is told to play at once what it finds for them. There is none of them until
+             the friend is opened to be one. -->
         <service
             android:name=".Records"
             android:enabled="false"
@@ -134,6 +135,10 @@
             android:targetActivity=".FriendActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MEDIA_SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity-alias>

@@ -137,6 +137,19 @@ sealed interface Found {
         override val id get() = store.id
     }
 
+    /**
+     * The row that looks for what is [typed] inside a music or video [app] that is on: a touch opens it on its own results, or asks it,
+     * and what it finds comes under the row. Nothing reaches it before somebody touches the row. The same row for the same words and
+     * the same app, as a data class would be: what an app is stays inside the search.
+     */
+    class Listen internal constructor(val typed: String, internal val app: PlayerApp) : Found {
+        override val id get() = "listen ${app.app}"
+
+        override fun equals(other: Any?) = other is Listen && other.typed == typed && other.app == app
+
+        override fun hashCode() = 31 * typed.hashCode() + app.hashCode()
+    }
+
     /** The row that writes what is [typed] where notes go, which the search says: nothing goes before somebody touches it. */
     data class Jot(val typed: String) : Found {
         override val id get() = "jot"
@@ -154,13 +167,13 @@ sealed interface Found {
 }
 
 /**
- * Whether its row says what a touch on it does: an action of an app, or one of myGlass, to look for what was typed somewhere,
- * call it, copy what it makes, open the private space. Those words are never cut, also with the largest letters, where half of
+ * Whether its row says what a touch on it does: an action of an app, or one of myGlass, to look for what was typed somewhere
+ * (also inside a music app), call it, copy what it makes, open the private space. Those words are never cut, also with the largest letters, where half of
  * them said nothing («Cerca “monte bianco” sul …»): the row grows. Names are cut, of people, files and pages.
  */
 internal val Found.saysWhatItDoes: Boolean
     get() = this is Found.Action || this is Found.Sum || this is Found.Call || this is Found.Web || this is Found.InStore ||
-        this is Found.FromWeb || this == Found.Space || this is Found.NoCalendar
+        this is Found.FromWeb || this == Found.Space || this is Found.NoCalendar || this is Found.Listen
 
 /**
  * Whether "Go" on the keyboard may open it, and so mark it before. Not what plays, a song or a recording: who types a word and
@@ -173,8 +186,9 @@ internal val Found.byGo: Boolean
     get() = when (this) {
         is Found.Document -> !file.plays
         is Found.Tune -> false
-        // What it does sends the words out of the phone, or gives them to another app, of the calendar or of notes: only a finger on it.
-        is Found.FromWeb, is Found.Plan, is Found.Jot -> false
+        // What it does sends the words out of the phone, or gives them to another app, of the calendar, of notes, of music or of
+        // videos: only a finger on it.
+        is Found.FromWeb, is Found.Plan, is Found.Jot, is Found.Listen -> false
         is Found.OfHouse -> thing.opens
         // A room opens where its source shows it, and is never marked. Somebody opens only as a contact: in the source a finger does.
         is Found.Board -> rooms.first().opens

@@ -218,7 +218,7 @@ class EventsPastTest {
         assertEquals(keys.take(2), eventsPieces(rows, 1, all = false, open = false, past = PAST_FEW).arrivals { it.id })
         // On the pane the events have those keys, and the groups under them theirs, as they had.
         val pane = listOf(Piece.Rows(Section(Group.Events, rows)), Piece.Rows(Section(Group.Files, listOf(pastFound[0]))))
-        val all = pane.arrivals({ it.id }, { 1 }, emptyList(), own = { section -> if (section.group == Group.Events) keys else null }) { emptyList() }
+        val all = pane.arrivals({ it.id }, { 1 }, own = { section -> if (section.group == Group.Events) keys else null })
         assertEquals(keys + pastFound[0].id, all)
     }
 }

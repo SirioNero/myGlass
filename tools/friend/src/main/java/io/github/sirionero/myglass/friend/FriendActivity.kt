@@ -61,13 +61,15 @@ class FriendActivity : Activity() {
     /**
      * What it was opened for: by one of its shortcuts, as the source of a thing or a room that myGlass has found, as the map
      * of the phone, on a place, as its calendar, on an event, from when to when, or on a new event, with all that it was given
-     * for it, or as a music app, to look for some words.
+     * for it, or as a music app, to look for some words, or to play at once what it finds for them, of any kind.
      */
     private val opened: String?
         get() = intent.getStringExtra(OPENS) ?: intent.getStringExtra("id")?.let { "In the house: $it" } ?: intent.getStringExtra("room")?.let { "In the room: $it" }
             ?: intent.takeIf { it.action == NOTE }?.let { "A note of ${it.getStringExtra(Intent.EXTRA_TEXT)?.length ?: 0} letters" }
             ?: intent.data?.takeIf { it.scheme == "geo" }?.let { "A place: $it" }
             ?: intent.takeIf { it.action == MediaStore.INTENT_ACTION_MEDIA_SEARCH }?.let { "Searched: ${it.getStringExtra(SearchManager.QUERY)}" }
+            ?: intent.takeIf { it.action == MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH }
+                ?.let { "Plays at once: ${it.getStringExtra(SearchManager.QUERY)}, ${it.getStringExtra(MediaStore.EXTRA_MEDIA_FOCUS)}" }
             ?: intent.takeIf { it.action == Intent.ACTION_INSERT }?.let(::newEvent)
             ?: intent.data?.takeIf { it.authority == CalendarContract.AUTHORITY }
                 ?.let { "An event: $it from ${intent.getLongExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, 0)} to ${intent.getLongExtra(CalendarContract.EXTRA_EVENT_END_TIME, 0)}" }

@@ -206,7 +206,7 @@ class Search private constructor(private val context: Context) {
      * whether it is allowed now. Here a new one is written, and then where it finds something ([now] or [slow]).
      */
     internal fun source(group: Group): Source = when (group) {
-        Group.Sums, Group.Apps, Group.Pages, Group.Plan, Group.Web, Group.Stores, Group.Jot -> Source()
+        Group.Sums, Group.Apps, Group.Pages, Group.Plan, Group.Web, Group.Stores, Group.Jot, Group.Listen, Group.Watch -> Source()
         Group.Actions -> Source(memory = quick.actions)
         Group.Chats -> Source(memory = quick.chats)
         Group.People -> Source(Asking.Window(Manifest.permission.READ_CONTACTS), people.all) { people.allowed }

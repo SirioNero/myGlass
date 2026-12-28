@@ -129,8 +129,6 @@ internal val Piece<*>.key: Any
     get() = when (this) {
         is Piece.Rows -> section.group
         is Piece.Offers -> "offers"
-        Piece.SendTo -> "send"
-        is Piece.Asked -> "asked $app"
     }
 
 /** A finger on a button of a thing of the house, or on its bar: it does what that says, and so the words have reached something. */

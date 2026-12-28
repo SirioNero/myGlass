@@ -34,6 +34,7 @@ import io.github.sirionero.myglass.search.playersOffered
 import io.github.sirionero.myglass.search.sendable
 import io.github.sirionero.myglass.search.turnedOff
 import io.github.sirionero.myglass.search.with
+import io.github.sirionero.myglass.search.withInside
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -248,41 +249,42 @@ class SearchPlayersTest {
     private fun Piece<String>.said() = when (this) {
         is Piece.Rows -> "${section.group}${section.rows}"
         is Piece.Offers -> "offers$groups"
-        Piece.SendTo -> "send"
-        is Piece.Asked -> "asked $app"
     }
 
     @Test
-    fun `what the music apps say comes late, in the order it comes, and nothing that is there moves`() {
+    fun `what the slow sources find late comes in the order it comes, and nothing that is there moves`() {
         val files = section(Group.Files, "f")
         val people = section(Group.People, "p")
+        val notices = section(Group.Notices, "n")
         var order = emptyList<String>()
-        fun now(found: List<Section<String>>, asked: List<String>): String {
-            val (late, next) = arrived(found, asked, order)
+        fun now(found: List<Section<String>>): String {
+            val (late, next) = arrived(found, order)
             order = next
             return late.joinToString(" ") { it.said() }
         }
-        assertEquals("Files[f]", now(listOf(files), emptyList()))
-        assertEquals("Files[f] asked $app", now(listOf(files), listOf(app)))
-        // The slow source that comes after the app goes under it, whatever its group, and so does a second app.
-        assertEquals("Files[f] asked $app People[p]", now(listOf(people, files), listOf(app)))
-        assertEquals("Files[f] asked $app People[p] asked ${other.app}", now(listOf(people, files), listOf(app, other.app)))
+        assertEquals("Files[f]", now(listOf(files)))
+        // The slow source that comes after another goes under it, whatever its group, and so does a third.
+        assertEquals("Files[f] People[p]", now(listOf(people, files)))
+        assertEquals("Files[f] People[p] Notices[n]", now(listOf(notices, people, files)))
         // What is not there any more leaves its place to those under it.
-        assertEquals("Files[f] People[p] asked ${other.app}", now(listOf(people, files), listOf(other.app)))
-        assertEquals("", now(emptyList(), emptyList()))
+        assertEquals("Files[f] Notices[n]", now(listOf(notices, files)))
+        assertEquals("", now(emptyList()))
     }
 
     @Test
-    fun `the row that sends the words is under what was found in time and what is offered, and over what comes late`() {
-        val found = Answers(listOf(section(Group.Web, "w")), listOf(section(Group.Files, "f")))
+    fun `the rows inside the music and video apps are where their groups belong among what came in time, and over what comes late`() {
+        val found = Answers(listOf(section(Group.People, "p"), section(Group.Downloads, "d"), section(Group.Web, "w")), listOf(section(Group.Files, "f")))
         val now = listOf(section(Group.Pages, "s"))
+        val inside = listOf(section(Group.Listen, "spotify", "xonos"), section(Group.Watch, "youtube"))
         assertEquals(
-            "Pages[s] Web[w] offers[People] send Files[f]",
-            pieces(now, found, listOf(Group.People), sends = true).joinToString(" ") { it.said() },
+            "Pages[s] People[p] Listen[spotify, xonos] Watch[youtube] Downloads[d] Web[w] offers[People] Files[f]",
+            pieces(now, found.withInside(inside), listOf(Group.People)).joinToString(" ") { it.said() },
         )
-        assertEquals("Pages[s] Web[w] Files[f]", pieces(now, found, emptyList()).joinToString(" ") { it.said() })
-        val late = listOf(Piece.Rows(section(Group.Files, "f")), Piece.Asked(app))
-        assertEquals("Pages[s] Web[w] send Files[f] asked $app", pieces(now, found, emptyList(), sends = true, late = late).joinToString(" ") { it.said() })
+        // With other words they are those of the words now, and without any they go: the rest stays as it was.
+        val then = found.withInside(inside).withInside(listOf(section(Group.Listen, "xonos")))
+        assertEquals("Pages[s] People[p] Listen[xonos] Downloads[d] Web[w] Files[f]", pieces(now, then, emptyList()).joinToString(" ") { it.said() })
+        assertEquals("Pages[s] People[p] Downloads[d] Web[w] Files[f]", pieces(now, then.withInside(emptyList()), emptyList()).joinToString(" ") { it.said() })
+        assertTrue(found.withInside(emptyList()) === found)
     }
 
     @Test
@@ -317,15 +319,15 @@ class SearchPlayersTest {
         assertTrue(playersOffered("maestrale", emptyList(), may = true))
         assertFalse(playersOffered("maestrale", emptyList(), may = false))
         assertFalse("nothing is offered before three letters", playersOffered("ma ", emptyList(), may = true))
-        // After the places, over the row that sends the words and what came late; and alone too.
+        // After the places, over what came late; and alone too.
         val found = Answers(listOf(section(Group.Web, "w")), listOf(section(Group.Files, "f")))
-        val pane = pieces(emptyList(), found, listOf(Group.People), sends = true, players = true)
-        assertEquals("Web[w] offers[People] send Files[f]", pane.joinToString(" ") { it.said() })
+        val pane = pieces(emptyList(), found, listOf(Group.People), players = true)
+        assertEquals("Web[w] offers[People] Files[f]", pane.joinToString(" ") { it.said() })
         assertEquals(listOf(true), pane.filterIsInstance<Piece.Offers>().map { it.players })
         assertEquals("Web[w] offers[] Files[f]", pieces(emptyList(), found, emptyList(), players = true).joinToString(" ") { it.said() })
         assertEquals("Web[w] Files[f]", pieces(emptyList(), found, emptyList()).joinToString(" ") { it.said() })
         // A row more there moves what is under it.
-        assertEquals(listOf("w", "offer People", "offer players", "send", "f"), pane.arrivals({ it }, { it.rows.size }, emptyList()) { emptyList() })
+        assertEquals(listOf("w", "offer People", "offer players", "f"), pane.arrivals({ it }, { it.rows.size }))
     }
 
     @Test
@@ -446,8 +448,11 @@ class SearchPlayersTest {
     @Test
     fun `what a music app sends is read only as text and an address`() {
         val code = listOf("PlayerLink.kt", "MusicApps.kt", "PlayerCovers.kt").map { File("src/main/java/io/github/sirionero/myglass/search/$it") }
+        // Of the extras of a song one yes alone is read, the MORE of the pact with Xonos: in one place, and nothing else of them.
+        val yes = "item.description.extras?.getBoolean(MORE) == true"
+        assertEquals(1, code.first().readText().split(yes).size - 1)
         for (file in code) {
-            val text = file.readText()
+            val text = file.readText().let { if (file == code.first()) it.replace(yes, "") else it }
             for (never in listOf(".extras", "getExtras", "iconBitmap", "IconBitmap", "sessionActivity", "playbackState", "getPlaybackState", "metadata")) {
                 assertFalse("${file.name}: $never", never in text)
             }

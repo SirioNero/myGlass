@@ -157,11 +157,15 @@
   dice quale e da quando a quando: il calendario degli emulatori ci cade, e `events-open` lo spegne.
   Aperta per esserlo (`player_is`) è un'app di musica, con `androidx.media` come myGlass (`Player.kt`): per qualunque parola
   tre canzoni, una con la copertina del suo provider (`Covers.kt`), una con quella di un'altra app e una dalla rete, e un
-  album che non si suona; e una sua ricerca per `MEDIA_SEARCH`, che scrive le parole con cui si apre. Nel log dice chi si
+  album che non si suona; e una sua ricerca per `MEDIA_SEARCH`, che scrive le parole con cui si apre, e anche per
+  `MEDIA_PLAY_FROM_SEARCH` («Plays at once: …», con `EXTRA_MEDIA_FOCUS`). Nel log dice chi si
   collega e se le si chiede di non prestarle niente (`EXCLUDE_CAPABILITIES`), chi cerca, cosa le si dice di suonare e chi
   legge una copertina: mai le parole. E sa sbagliare: una canzone di una classe che nessun altro ha (`player-wrong`),
   nessuna risposta (`player-silent`), nessuno dentro (`player-refuses`), morire mentre si legge una copertina
-  (`player-dies`), copertine di 12.000 punti (`player-huge`), non suonare mai (`player-stuck`).
+  (`player-dies`), copertine di 12.000 punti (`player-huge`), non suonare mai (`player-stuck`); e trovare niente
+  (`player-none`) o cinque canzoni (`player-many`, due in più dopo l'album); o, come Xonos, a chi dice `AGAIN` le prime tre
+  canzoni con `MORE`, e il resto 8 secondi dopo a chi chiede `ALL`, con una delle tre di nuovo (`player-parts`). Di ogni ricerca
+  scrive se aveva `AGAIN` e `ALL`.
 - Per i gruppi della casa `build` la compila altre due volte, con un'altra chiave: "l'estranea", che ha un nome suo, e
   "l'impostora", che ha quello di Plancia. E scarica la Plancia pubblicata, `Plancia-debug.apk` della sua ultima Release,
   quella che il suo README dice di installare: resta com'è, con la sua firma, che è come myGlass la conosce. Sta nella cache

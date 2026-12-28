@@ -82,7 +82,7 @@
     quattro suggerimenti erano otto forme grigie che pesavano più della scheda). Un tocco apre la pagina nel browser.
     Il posto di un'immagine c'è dal primo fotogramma, col filo dell'inchiostro al 12%, e una che non arriva è un foglio sulla
     tessera grigia dei segni (`Theme.hint`), senza filo, come dove non ce n'è nessuna; grande uguale e con gli stessi angoli
-    (`Frame`, anche delle copertine delle app di musica). La riga dice «Manda “…” a
+    (`Frame`, anche delle copertine delle app di musica, che hanno angoli di 8 dp invece di 12: `round`). La riga dice «Manda “…” a
     Wikipedia», tutto, su quante righe le servono (`Found.saysWhatItDoes`).
   - Senza rete (modalità aereo, nessuna connessione, il permesso Rete di GrapheneOS spento per myGlass) il blocco dice che
     il telefono non arriva a internet e cosa guardare, con «Riprova»: lo capisce dall'errore, senza `ACCESS_NETWORK_STATE`.
