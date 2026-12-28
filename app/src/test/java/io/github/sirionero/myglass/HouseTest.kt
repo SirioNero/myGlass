@@ -1279,6 +1279,20 @@ class HouseTest {
     }
 
     @Test
+    fun `a note goes nowhere where the hello of its touch says that notes are off there`() = test {
+        source.notes = "off"
+        var sent = false
+        source.note = { _, _, _ -> sent = true; mapOf("result" to "not_allowed") }
+        val heard = Heard()
+        house.note(shopping, "milk", heard.tell)
+        settle()
+        assertEquals("hello", source.took())
+        assertFalse("the text went to the source", sent)
+        assertEquals(listOf(Noted(Outcome.NotAllowed)), heard.all)
+        assertEquals(Notes.Off, now.notes)
+    }
+
+    @Test
     fun `a source from before notes is never sent one, nor asked for its lists`() = test {
         val heard = Heard()
         house.note(shopping, "milk", heard.tell)
