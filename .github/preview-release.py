@@ -16874,6 +16874,9 @@ PAGE_MOST = "com.android.dialer", "com.android.messaging", "com.android.calendar
 # The other seven themes, each on the same Home.
 PAGE_THEMES = "monokai", "amber", "dune", "lagoon", "paper", "sunrise", "velvet"
 PAGE_DEMO = "am broadcast -a com.android.systemui.demo -e command"
+# Apps of the emulator that never come into the pictures: its browser, whose robot would be in the dock and in the rows of the web; its
+# Search, which takes the words for the web without a browser, and is called as the button of myGlass in English; its SIM, TMoble.
+PAGE_GONE = "org.chromium.webview_shell", "com.android.quicksearchbox", "com.android.stk"
 
 
 def page_still():
@@ -16882,6 +16885,12 @@ def page_still():
     adb("shell", f"date 122809412026.00; {PAGE_DEMO} clock -e hhmm 0941; {PAGE_DEMO} battery -e level 100 -e plugged false; "
                  f"{PAGE_DEMO} network -e wifi show -e level 4 -e fully true; {PAGE_DEMO} network -e mobile hide; "
                  f"{PAGE_DEMO} notifications -e visible false")
+
+
+def page_version():
+    """Which myGlass is on the phone, as Android says it: the pictures are of that one."""
+    said = adb("shell", "dumpsys", "package", APP)
+    return ", ".join(re.findall(r"(?:versionName|versionCode)=\S+", said)[:2]) or "no version"
 
 
 def page_png(raw):
@@ -16955,7 +16964,8 @@ def page_ready(lang, house=False, things=False, home_too=False):
     said = PAGE_SAYS[lang]
     for line in ("settings put global auto_time 0", "cmd alarm set-timezone Europe/Rome", "settings put system time_12_24 24",
                  "settings put global sysui_demo_allowed 1", f"{PAGE_DEMO} enter", "dumpsys battery unplug", "dumpsys battery set level 100",
-                 "pm disable-user --user 0 org.chromium.webview_shell", f"cmd locale set-app-locales {APP} --user 0 --locales {said['locale']}"):
+                 *(f"pm disable-user --user 0 {package}" for package in PAGE_GONE),
+                 f"cmd locale set-app-locales {APP} --user 0 --locales {said['locale']}"):
         adb("shell", line)
     page_still()
     page_home(said)
@@ -16973,7 +16983,6 @@ def page_ready(lang, house=False, things=False, home_too=False):
         a_person()
         page_files(said)
         page_events(said)
-        texted(said["texts"])
         adb("shell", f"pm grant {APP} android.permission.READ_CONTACTS; pm grant {APP} android.permission.READ_CALENDAR; "
                      f"pm grant {APP} android.permission.READ_SMS; appops set --uid {APP} MANAGE_EXTERNAL_STORAGE allow")
         groups |= {"People": True, "Files": True, "Events": True, "Sms": True}
@@ -16981,7 +16990,7 @@ def page_ready(lang, house=False, things=False, home_too=False):
         adb("shell", f"cat > {COUNTED}; chown $(stat -c %U:%G {folder}) {COUNTED}; chcon $(stat -c %C {folder}) {COUNTED}",
             input=json.dumps({key: {"score": 9.0 - at, "at": now} for at, key in enumerate(filter(None, map(page_key, PAGE_MOST)))}))
     if groups:
-        looks_in(groups=groups)
+        looks_in(groups=groups, quiet=["Notices"])
     if home_too:
         saved = settings()
         widgets = [tile for tile in saved.get("home", {}).get("tiles", []) if tile.get("widget") and not tile.get("page")]
@@ -17073,8 +17082,11 @@ def page_search(lang):
             raise Unseen(f"{whole} did not find {found}. On the screen: {words()}")
         page_boxes(f"{name}-3")
         done.append(whole)
+        if at == 1:
+            # Not before: the message of Calogero would be among what cal finds, by his name, and the files under the picture.
+            texted(said["texts"])
     page_home(said)
-    return f"Pictures of {', '.join(done)}"
+    return f"Pictures of {', '.join(done)}, {page_version()}"
 
 
 def page_house(lang):
@@ -17125,7 +17137,7 @@ def page_house(lang):
     page_snap(f"readme-people-{lang}", least=2)
     page_boxes(f"readme-people-{lang}")
     page_home(said)
-    return f"The lamp was told {level}%"
+    return f"The lamp was told {level}%, {page_version()}"
 
 
 def page_homes(lang):
@@ -17136,7 +17148,7 @@ def page_homes(lang):
         page_still()
         time.sleep(3)
         page_snap(f"readme-home-{id}-{lang}", least=2)
-    return f"The Home in {len(PAGE_THEMES) + 2} themes"
+    return f"The Home in {len(PAGE_THEMES) + 2} themes, {page_version()}"
 
 
 def group(name, *ready):
