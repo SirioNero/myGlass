@@ -47,7 +47,7 @@ calendar, or a note in a list of your house.
 | `3.5 km in miles` | 3.5 km = 2.1748 mi |
 | `15% of 80` | 12 |
 | `headphones` | The Bluetooth page of Android's settings |
-| the title of a song | The song among your files, and a row for each of your music apps: Spotify opens on its results, others answer right there |
+| the title of a song | The song among your files, and a row for each music app you turn on: Spotify opens on its results, others answer right there |
 | an app you don't have | Apps to download, from the list of F-Droid that myGlass carries inside |
 | anything, then a tap | The first results from Wikipedia: *Show results from the web* |
 
