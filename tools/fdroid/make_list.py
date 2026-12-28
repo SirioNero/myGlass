@@ -245,6 +245,17 @@ def main():
     folder = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
     out, packed, whose = (folder or ASSETS) / "fdroid.tsv", (folder or ASSETS) / "fdroid-icons.pack", (folder or LICENSES) / "F-Droid-icons.tsv"
     data = json.loads(pathlib.Path(sys.argv[2]).read_bytes()) if len(sys.argv) > 2 else index()
+    if os.environ.get("ICONS"):
+        # Only on this branch: what real_apps.py needs of an app, as the signed index says it.
+        for package in ("org.fossify.calendar", "ws.xsoh.etar", "org.sufficientlysecure.localcalendar", "com.simplemobiletools.calendar.pro"):
+            app = data["packages"].get(package) or {}
+            for version in sorted((app.get("versions") or {}).values(), key=lambda one: -one["manifest"]["versionCode"])[:4]:
+                m = version["manifest"]
+                print("ROW", package, m["versionCode"], m["versionName"], version["file"]["sha256"], version["file"]["name"], version["file"]["size"], m.get("usesSdk"), m.get("nativecode"),
+                      [one["name"] for one in m.get("usesPermission") or [] if "CALENDAR" in one["name"]], flush=True)
+        for name in (out, packed, whose):
+            name.write_bytes(b"")
+        return
     day = datetime.datetime.fromtimestamp(data["repo"]["timestamp"] / 1000, datetime.timezone.utc).date()
 
     names = {id: said((of or {}).get("name") or {"en-US": id}, 40) for id, of in data["repo"].get("categories", {}).items()}
