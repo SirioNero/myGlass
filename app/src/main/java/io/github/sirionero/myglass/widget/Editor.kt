@@ -243,7 +243,7 @@ fun Editor(
             if (part == null) {
                 AddCard { kind ->
                     if (spec.parts.size < WidgetSpec.MAX_PARTS) {
-                        change("", spec.plus(newPart(kind, spec)))
+                        change("", spec.adding(kind))
                         chosen = spec.parts.lastIndex
                         if (kind == PartKind.App) picking = Picking.Part
                         if (kind == PartKind.Photo) pickPhoto()
@@ -315,31 +315,89 @@ private fun Tool(glyph: Glyph, label: String, there: Boolean = true, onClick: ()
     Alignment.Center,
 ) { GlyphIcon(glyph, LocalTheme.current.ink.copy(alpha = if (there) 1f else 0.3f)) }
 
-/** A new part of this [kind], for a widget that is [into] so far. */
-internal fun newPart(kind: PartKind, into: WidgetSpec): Part = when (kind) {
-    PartKind.Text -> Part(kind, x = 0.12f, y = 0.38f, w = 0.76f, h = 0.24f, text = "{weekday} {day}", weight = 600)
-    PartKind.Ring -> Part(kind, x = 0.25f, y = 0.25f, w = 0.5f, h = 0.5f, colour = "accent")
-    PartKind.Bar -> Part(kind, x = 0.12f, y = 0.80f, w = 0.76f, h = 0.07f, colour = "accent", thick = 1f)
-    PartKind.Dial -> Part(kind, x = 0.12f, y = 0.12f, w = 0.76f, h = 0.76f, tap = "alarms")
-    PartKind.Month -> Part(kind, x = 0.08f, y = 0.10f, w = 0.84f, h = 0.80f, tap = "calendar")
-    PartKind.Date -> Part(kind, measure = Measure.Day, colour = "accent", tap = "calendar").laidIn(into)
-    PartKind.App -> Part(kind, x = 0.33f, y = 0.33f, w = 0.34f, h = 0.34f)
-    PartKind.Photo -> Part(kind, x = 0.08f, y = 0.08f, w = 0.84f, h = 0.84f, thick = 0.3f)
-    PartKind.Shape -> Part(kind, x = 0.30f, y = 0.30f, w = 0.40f, h = 0.40f, colour = "accent", thick = 1f)
-    PartKind.Pane -> Part(kind, x = 0.20f, y = 0.30f, w = 0.60f, h = 0.40f, thick = 0.6f)
-    PartKind.Playing, PartKind.Agenda -> Part(kind, colour = "accent").laidIn(into)
+/** A new part of this [kind], as it comes into a widget that is [into] so far ([adding]). */
+internal fun newPart(kind: PartKind, into: WidgetSpec): Part = into.adding(kind).parts.last()
+
+/**
+ * This widget with a new part of this [kind] over all the others. One that lays itself out, as what plays, the events and the day
+ * do, comes where there is room for it, and the others make room ([laidIn]); the rest come where they always did. The editor
+ * leaves the widget in the cells that it has on the Home: only the Home changes how large it is.
+ */
+internal fun WidgetSpec.adding(kind: PartKind): WidgetSpec = when (kind) {
+    PartKind.Text -> plus(Part(kind, x = 0.12f, y = 0.38f, w = 0.76f, h = 0.24f, text = "{weekday} {day}", weight = 600))
+    PartKind.Ring -> plus(Part(kind, x = 0.25f, y = 0.25f, w = 0.5f, h = 0.5f, colour = "accent"))
+    PartKind.Bar -> plus(Part(kind, x = 0.12f, y = 0.80f, w = 0.76f, h = 0.07f, colour = "accent", thick = 1f))
+    PartKind.Dial -> plus(Part(kind, x = 0.12f, y = 0.12f, w = 0.76f, h = 0.76f, tap = "alarms"))
+    PartKind.Month -> plus(Part(kind, x = 0.08f, y = 0.10f, w = 0.84f, h = 0.80f, tap = "calendar"))
+    PartKind.Date -> Part(kind, measure = Measure.Day, colour = "accent", tap = "calendar").laidIn(this)
+    PartKind.App -> plus(Part(kind, x = 0.33f, y = 0.33f, w = 0.34f, h = 0.34f))
+    PartKind.Photo -> plus(Part(kind, x = 0.08f, y = 0.08f, w = 0.84f, h = 0.84f, thick = 0.3f))
+    PartKind.Shape -> plus(Part(kind, x = 0.30f, y = 0.30f, w = 0.40f, h = 0.40f, colour = "accent", thick = 1f))
+    PartKind.Pane -> plus(Part(kind, x = 0.20f, y = 0.30f, w = 0.60f, h = 0.40f, thick = 0.6f))
+    PartKind.Playing, PartKind.Agenda -> Part(kind, colour = "accent").laidIn(this)
 }
 
 /**
- * Where a part that lays itself out comes into a widget, as what plays, the events and the day do: all of it, if there is nothing
- * else there. Else beside what there is, and not over it: a strip along the bottom of a widget two rows high or more, the right
- * half of one that is one row high. Each of them has a form of its own for that.
+ * The [widget] with this part, that lays itself out as what plays, the events and the day do, over all the others: all of it, if
+ * there is nothing else there. Else beside what there is, and never over it, each of them has a form of its own for that: under
+ * the lowest of the others, in a widget two rows high or more, where that leaves [UNDER] of it, and on the right of the rightmost,
+ * in one that is a row high, where that leaves half of it. Where it doesn't, it takes so much at the bottom, or the right half, and
+ * the largest of the others makes room: it ends as much higher as the others went into that, what is in it shrinks with it, and
+ * what is under it goes up as much. Where that has one out of the widget, or on another, all of them go into the top instead, or
+ * the left half, smaller as they are. Across, a widget a row high is one that is high, turned.
  */
-private fun Part.laidIn(widget: WidgetSpec): Part = when {
-    widget.parts.isEmpty() -> copy(x = 0f, y = 0f, w = 1f, h = 1f)
-    widget.h >= 2 -> copy(x = 0f, y = 0.55f, w = 1f, h = 0.45f)
-    else -> copy(x = 0.5f, y = 0f, w = 0.5f, h = 1f)
+private fun Part.laidIn(widget: WidgetSpec): WidgetSpec {
+    if (widget.parts.isEmpty()) return widget.copy(parts = listOf(copy(x = 0f, y = 0f, w = 1f, h = 1f)))
+    val row = widget.h < 2
+    fun Part.turned(): Part = if (row) copy(x = y, y = x, w = h, h = w) else this
+    val (others, from) = madeRoom(widget.parts.map { it.turned() }, if (row) 0.5f else UNDER)
+    return widget.copy(parts = others.map { it.turned() } + copy(x = 0f, y = from, w = 1f, h = 1f - from).turned().inside())
 }
+
+/** How much of a widget two rows high or more a part that comes under the others takes at the least. */
+private const val UNDER = 0.45f
+
+/** What is not worth telling apart, in fractions of a widget and of its area: what is not counted in counting, and an overlap that is not seen. */
+private const val HAIR = 0.0001f
+
+/**
+ * Where these [parts] go to leave [room] at the bottom of a widget for one more, as wide as it, and from where down that one is:
+ * under them where they leave so much, else the bottom [room] ([laidIn]).
+ */
+private fun madeRoom(parts: List<Part>, room: Float): Pair<List<Part>, Float> {
+    val end = parts.maxOf { it.y + it.h }
+    if (1f - end >= room - HAIR) return parts to end
+    val from = 1f - room
+    val over = end - from
+    val largest = parts.indices.maxBy { parts[it].w * parts[it].h }
+    val big = parts[largest]
+    val high = big.h - over
+    val moved = parts.mapIndexed { at, part ->
+        when {
+            at == largest -> part.copy(h = high)
+            part.within(big) -> part.copy(y = big.y + (part.y - big.y) * high / big.h, h = part.h * high / big.h)
+            part.y >= big.y + big.h - HAIR -> part.copy(y = part.y - over)
+            else -> part
+        }
+    }
+    // Whether a part that moved has gone out of the widget, whether one is where the new one goes, and whether two that were apart are not.
+    fun out(part: Part) = part.x < -HAIR || part.y < -HAIR || part.x + part.w > 1f + HAIR || part.y + part.h > 1f + HAIR
+    fun under(part: Part) = part.w * (part.y + part.h - maxOf(part.y, from)).coerceAtLeast(0f)
+    val fits = high >= Part.MIN && moved.indices.none { at ->
+        val part = moved[at]
+        part != parts[at] && out(part) || under(part) > HAIR ||
+            moved.indices.any { other -> other != at && part.over(moved[other]) > HAIR && parts[at].over(parts[other]) <= HAIR }
+    }
+    return if (fits) moved to from else parts.map { it.copy(y = it.y * from, h = it.h * from) } to from
+}
+
+/** Whether this part is all in that one, [big]. */
+private fun Part.within(big: Part): Boolean =
+    x >= big.x - HAIR && y >= big.y - HAIR && x + w <= big.x + big.w + HAIR && y + h <= big.y + big.h + HAIR
+
+/** How much of the widget this part and that one, [other], are both on. */
+private fun Part.over(other: Part): Float =
+    (minOf(x + w, other.x + other.w) - maxOf(x, other.x)).coerceAtLeast(0f) * (minOf(y + h, other.y + other.h) - maxOf(y, other.y)).coerceAtLeast(0f)
 
 /**
  * Whether a widget saved as this brings onto the Home a part of this [kind], as what plays and the events, that it didn't have

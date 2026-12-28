@@ -177,7 +177,11 @@
   si dice: lo dice una volta sola l'ultima frase della pagina
   (`search_private`), di messaggi e impegni insieme, che non vanno a nessuno «se non lo chiedi tu» (il luogo di un impegno,
   con un dito sulla sua freccia, va alla mappa: `impegni.md`). Del permesso lì non si scrive: finché manca lo dice
-  `Sources.asks`, nella pagina e nelle proposte in fondo ai risultati.
+  `Sources.asks`, nella pagina e nelle proposte in fondo ai risultati. Lì va a capo dopo i due punti (`offerLines` in
+  `Results.kt`, con test): su una riga quello che fa Android, sotto quello che fa myGlass, o cosa si può fare
+  (`find_stuck`). Lasciata andare a capo dov'è finita la riga, che ne tiene dai 251 ai 270 dp, l'ultima parola degli SMS
+  restava da sola sotto le altre («basta», "them"). La pagina la dice in una riga con quello che la fonte trova, e TalkBack
+  legge le stesse parole.
   Senza che nessuno l'abbia scritto sono accese solo quelle di una lista chiusa (`FROM_THE_START` in `Choices.kt`), che
   non chiedono niente a nessuno, e due che vanno con un'altra finché non le si tocca: la musica coi file, e le
   conversazioni con «Azioni delle app», dove stavano fino alla 0.5.0. Una che manca in `search.json`, o che questa versione non
