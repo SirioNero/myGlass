@@ -729,7 +729,10 @@
     sotto finiva a 575, e il gruppo `Plan` è andato sopra `Events`; foto `together-new-high-1`), `together-new-themes` (foto
     `together-new-<tema>-<cosa>-1…`: la scheda col segno `NewDay` e «Si apre nel calendario» di un'ora, `newday`, e quella di
     «cena sabato» con le cene sotto, `both`, sopra la foto, in Scuro e al 200%, che in Chiaro è `together-new-high`; di due ore,
-    `hours`, e in inglese, `english`, sopra la foto). Le
+    `hours`, e in inglese, `english`, sopra la foto), `together-new-note` (le note accese nell'elenco Note dell'amica, «cena sabato»
+    in Chiaro sopra la foto e la tastiera giù: la riga della nota, che non ha titolo, comincia almeno 19 dp sotto la fine della riga
+    dei passati, `NOTE_APART`, misurati coi riquadri di uiautomator; a 8, il passo di un gruppo col titolo sotto «Mostra altri»,
+    sembrava una riga in più degli impegni; foto `together-new-note`). Le
     parole che sono tutto il nome di un impegno trovato non scrivono un impegno nuovo (`namedIn`): per questo le cene hanno un
     nome più lungo di «Cena sabato».
   - `agenda`, il widget degli impegni (`widget.md`) su un telefono nuovo, dove nessuno ha permesso il calendario. La shell scrive

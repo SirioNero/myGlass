@@ -90,7 +90,7 @@ internal fun <T> Answers<T>.withInside(inside: List<Section<T>>): Answers<T> {
  * These answers with the row that writes the words where notes go (Group.Jot) right under what the phone found, after its files
  * and over the rows that look inside the music and video apps, the apps to download, the web and the stores, where the words are
  * a note more than a title: three of them or more ([threeWords]), or a new event that they write, whose card is there (Group.Plan).
- * With two words and no time, «bohemian rhapsody», it stays where the order of the groups has it, under the web: there the music
+ * With two words that don't write an event, «bohemian rhapsody», it stays where the order of the groups has it, under the web: there the music
  * comes first. Only where it is drawn, among what came in time: what came late stays under all of it, and the order of the groups,
  * what Go opens ([forGo]) and how many apps to download are there (few) stay as they are.
  */

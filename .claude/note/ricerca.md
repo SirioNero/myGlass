@@ -160,6 +160,10 @@
   la sua riga dice già dove cerca, ma sotto le righe di un gruppo sembrava una di loro (sotto "Impostazioni di Android"
   un'altra pagina, sotto "Mostra altri" un'app da scaricare). Quando ha il titolo le proposte che vengono dopo di lui («Cerca
   anche nei contatti»…) ne stanno lontane quanto un gruppo, 20 dp e non 12, o sembrerebbero anche loro del web.
+  Un gruppo sta 20 dp sotto quello di prima. Sotto «Mostra altri» (o la riga dei passati), che ha già posto sotto di sé, un gruppo
+  col titolo sta a 8, e così «Mostra risultati dal web»; la riga di una nota no, che il titolo non ce l'ha: a 8 restava al passo
+  delle righe sopra e sembrava una riga in più degli impegni o del web. Sta a 20, come dopo ogni altro gruppo (`over` in
+  `Results.kt`; il direttore artistico, 28 dicembre 2026; `together-new-note`).
 - I segni all'inizio delle righe sono nel colore del testo e di nessun altro, e così la lettera di un'app da scaricare,
   senza un segno sopra: che si scarica lo dice già il nome del gruppo. Una pagina delle Impostazioni ha l'icona di quell'app
   (`Search.settings`), e un ingranaggio nostro dove non c'è: i due cursori sono il segno in fondo al campo.
@@ -520,7 +524,7 @@
     la apre solo il primo tocco, di un dito o di chi si fa leggere lo schermo (`Jotting.opens`), finché non cambiano le parole o
     la ricerca non si chiude: un'app come Notally fa una nota nuova ogni volta che si apre col testo.
   - La riga (`Group.Jot`, nell'ordine di `Group` dopo il web e i negozi; `Found.Jot`) sta in fondo, sotto il web, solo dove le parole
-    possono essere un titolo, due senza un'ora («bohemian rhapsody»): lì all'utente la musica interessa di più. Con tre parole o
+    possono essere un titolo, due che non scrivono un impegno («bohemian rhapsody»): lì all'utente la musica interessa di più. Con tre parole o
     più (`threeWords`) o con la scheda «Nuovo impegno» sta subito sotto quello che il telefono trova, dopo i file e sopra «Da
     ascoltare», «Da guardare», le app da scaricare e il web (`withJot` in `Listen.kt`, accanto a `withInside`, con test in
     `SearchPlayersTest`; i due direttori artistici e il coordinatore, 28 dicembre 2026). L'enum non cambia: Vai non la apre mai,

@@ -20742,6 +20742,66 @@ def together_new():
         raise Wrong("; ".join(missing))
 
 
+# How far at the least the row of a note, which has no title, begins under the row of those over at the end of the events: as after
+# any other group (20 dp), and not as a group with a title under «Mostra altri», which has room of its own under it (8).
+NOTE_APART = 19
+
+
+def together_new_note():
+    """«cena sabato» with the notes on, to the list Note of the friend, light over a dark photo, and the keyboard gone: under the card
+    of a new event and the events, with «Mostra altri» and the row of those over, the row of the note, which has no title. From the
+    row of those over it is NOTE_APART dp at the least: at 8 it looked like one more row of the events."""
+    global seen
+    notes_is("house-notes")
+    by, kept = friend_key(), chosen()
+    try:
+        allowed = json.loads(adb("shell", "cat", GRANTED))
+    except ValueError:
+        allowed = {}
+    files = {
+        LOOKS: {**kept, "groups": {**looks(), "House": True}, "notes": "house"},
+        GRANTED: {**allowed, "house": {"app": FRIENDLY, "by": by}, "notes": {"by": {"app": FRIENDLY, "by": by}, **NOTE_LIST}},
+    }
+    old = running()
+    lines = [f"kill -STOP {old}"]
+    for file, what in files.items():
+        folder = os.path.dirname(file)
+        lines.append(f"echo {shlex.quote(json.dumps(what))} > {file}; chown $(stat -c %U:%G {folder}) {file}; chcon $(stat -c %C {folder}) {file}")
+    restart(lambda: adb("shell", "; ".join([*lines, f"kill -9 {old}"])))
+    if chosen().get("notes") != "house":
+        raise Unseen(f"the notes could not be sent to the list Note by hand: {chosen()}")
+    put_photos()
+    start_with({**settings(), "theme": "light", "photo": "night.png"})
+    opens_empty("With the notes on")
+    typed = NEW_TOGETHER["both"]
+    from_recent(typed)
+    begin_to_scroll(field_of(typed))
+    over = past_row(2)
+    note = lambda: next((box for names, box in screen() if len(box) == 4 and any(n.startswith(f"Scrivi “{typed}”") for n in names)), None)
+    if not on_screen(lambda: find(IN_EVENTS) and find(over) and note(), 20):
+        if not find(IN_EVENTS) or not find(over):
+            raise Unseen(f"«cena sabato» has not the events with the row of those over, or the screen could not be read. On the screen: {words()}")
+        raise Wrong(f"with the notes on, «cena sabato» has no row of a note under the events. On the screen: {words()}")
+    # Rows that come late move those under them: the two boxes are taken when two looks in a row have them the same.
+    boxes = None
+    for _ in range(5):
+        time.sleep(1)
+        seen = None
+        now = (find(over), note())
+        if None not in now and now == boxes:
+            break
+        boxes = now
+    past, row = boxes
+    if past is None or row is None:
+        raise Unseen(f"the row of those over or the row of the note went from the screen. On the screen: {words()}")
+    density = int(re.findall(r"\d+", adb("shell", "wm", "density"))[-1])
+    apart = (row[1] - past[3]) * 160 / density
+    said = f"the top of the row of the note is {apart:.0f} dp under the end of the row of those over ({row[1] - past[3]} px at {density} dpi)"
+    if apart < NOTE_APART:
+        raise Wrong(f"{said}: it has no title, and nearer than {NOTE_APART} dp it looks like one more row of the events")
+    return said
+
+
 def group(name, *ready):
     """Where a group begins in STEPS: its name, and what gets a newly installed myGlass ready for its checks."""
     return name, ready
@@ -21195,6 +21255,7 @@ STEPS = [
     group("together-new", OPENED, PAST_EVENTS, NEW_EVENTS_MANY),
     ("together-new-high", "«cena sabato», with events found on four Saturdays to come and two over, has the card of a new event where the order of the groups has it: under the events it ends within 520 dp from the top, with the keyboard", together_new_high),
     ("together-new-themes", "pictures of the card of a new event where two apps open it and nobody chose: of an hour, and under the event that is already in the calendar, light over a dark photo, dark, light, and with letters twice as large; of two hours, and in English", together_new),
+    ("together-new-note", "«cena sabato» with the notes on, light over a dark photo: the row of the note, which has no title, is as far from the row of the events over, under «Mostra altri», as after any other group, at least 19 dp, and not at the step of their rows", together_new_note),
     # The widget of the events: asked for when it is put on the Home, as a new phone does; then with the calendar allowed.
     group("agenda", OPENED, MY_EVENTS, A_CALENDAR),
     ("agenda-asked", "the widget of the events asks at once whether it may read the calendar; with Non ora it says what is missing, nothing is read, and a touch asks again", agenda_asked),
