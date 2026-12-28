@@ -133,7 +133,7 @@ jobs:
           retention-days: 1
 
   emulator:
-    name: ${{ matrix.xonos }} on ${{ matrix.api }}
+    name: ${{ matrix.xonos }} ${{ matrix.server }} on ${{ matrix.api }}
     needs: apks
     runs-on: ubuntu-latest
     timeout-minutes: 75
@@ -143,7 +143,10 @@ jobs:
       fail-fast: false
       matrix:
         api: ["35", "37.0"]
+        # Which Xonos: that of its Release, or that built from XONOS_REF.
         xonos: ["published"]
+        # The server: fast (the songs only), or slow6 (a service more that takes 6 s to answer each search).
+        server: ["slow6"]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -166,6 +169,9 @@ jobs:
           python3 .github/music_server.py songs "$RUNNER_TEMP/ma"
           python3 .github/music_server.py start "$RUNNER_TEMP/ma"
           python3 .github/music_server.py ready "$RUNNER_TEMP/ma"
+          case "$SERVER" in slow*) python3 .github/music_server.py slow "$RUNNER_TEMP/ma" "${SERVER#slow}" ;; esac
+        env:
+          SERVER: ${{ matrix.server }}
 
       - name: Enable KVM
         run: |
@@ -181,6 +187,7 @@ jobs:
         env:
           MYGLASS: ${{ runner.temp }}/apks/myGlass.apk
           XONOS: ${{ runner.temp }}/apks/xonos-${{ matrix.xonos }}.apk
+          SERVER: ${{ matrix.server }}
           EMULATOR_NAMES: qemu-system|crashpad_handl|netsimd
         with:
           api-level: ${{ matrix.api }}
@@ -200,18 +207,19 @@ jobs:
       - name: In a folder of the name of the job
         if: always()
         env:
-          NAME: ${{ matrix.xonos }}-${{ matrix.api }}
+          NAME: ${{ matrix.xonos }}-${{ matrix.server }}-${{ matrix.api }}
         run: |
           mkdir -p "$RUNNER_TEMP/up/$NAME" previews
           cp "$RUNNER_TEMP/ma/server.txt" previews/ || true
           docker logs ma > previews/musicassistant.log 2>&1 || true
+          docker logs slow > previews/slow.log 2>&1 || true
           cp "$RUNNER_TEMP"/apks/*.txt previews/ || true
           mv previews/* "$RUNNER_TEMP/up/$NAME/" || true
 
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:
-          name: results-${{ matrix.xonos }}-${{ matrix.api }}
+          name: results-${{ matrix.xonos }}-${{ matrix.server }}-${{ matrix.api }}
           path: ${{ runner.temp }}/up
           retention-days: 3
 
