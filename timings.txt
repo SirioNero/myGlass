@@ -1,0 +1,28 @@
+space
+     77 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     40 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     13 s  before its checks, a private space is made from the shell, with the clock of the emulator in it, and started
+     34 s  space-list
+     33 s  space-menu
+     38 s  space-lock
+     33 s  space-unlock
+    126 s  space-collections
+    105 s  space-search
+      3 s  space-hidden
+     50 s  space-kept
+      6 s  the logs, at the end
+    506 s  all of space: 694 s before the 1200 s after which no other check starts
+
+space-pin
+     83 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     15 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     13 s  before its checks, a private space is made from the shell, with the clock of the emulator in it, and started
+    210 s  space-pin
+    222 s  space-pin-letters
+     78 s  space-pin-search
+      3 s  the logs, at the end
+    567 s  all of space-pin: 633 s before the 1200 s after which no other check starts
+
+   1243 s  the whole run, from the start of the build to the publishing of this
