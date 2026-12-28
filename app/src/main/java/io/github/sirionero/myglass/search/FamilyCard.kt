@@ -312,7 +312,8 @@ private fun FamilyCard(family: Family, kin: KinCard, state: HomeState, about: Li
     }
     LaunchedEffect(about) {
         leaving = false
-        kin.come(still = !ValueAnimator.areAnimatorsEnabled()) { view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK) }
+        // Only where it is seen: the other MainActivity may have it too, behind.
+        kin.come(still = !ValueAnimator.areAnimatorsEnabled()) { if (view.hasWindowFocus()) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK) }
     }
     LaunchedEffect(family.added) {
         if (family.added && KinCard.frozen == null) {

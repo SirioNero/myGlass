@@ -64,9 +64,10 @@ fun Stage(
             ) { sheet.drag(it) }
         },
     ) {
-        Quiet({ covered() || sheet.wanted }) {
+        // Under the card that finds the apps of the family too, which is there as long as some of it is ([found]).
+        Quiet({ covered() || sheet.wanted || found() > 0f }) {
             // The list pushes it back, and the finger that brings the search has it in hand and takes it down.
-            // And so does the card that finds the apps of the family, with the same steps ([found]).
+            // And so does the card, with the same steps.
             Box(Modifier.fillMaxSize().stepsBack({ if (sheet.focus) cover() else maxOf(cover(), sheet.open) }, { maxOf(sheet.searched, found()) * sheet.down }, { minOf(sheet.behind, behindSearch(found())) }, cover)) {
                 OnHome { home() }
             }

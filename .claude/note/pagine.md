@@ -72,7 +72,8 @@
   pagina, «Ho trovato myCar, Plancia e Xonos», sotto «Possono rispondere nella ricerca», e la freccia; un tocco riapre la
   stessa scheda sopra la pagina. Di una myCar senza porta dice solo che va aggiornata. La scheda copre la Home e non è una
   pagina: è una lastra sola, e il suo tasto «Aggiungi alla ricerca» è l'accento pieno, la sola cosa da fare; «Non ora» è
-  alto 48 dp e senza fondo.
+  alto 48 dp e senza fondo. Per TalkBack la scheda ha il suo titolo (`paneTitle`) e viene prima, le icone non si leggono,
+  la Home sotto è muta finché c'è un po' di scheda (`Quiet` di `Stage`), e Indietro è «Non ora».
 - Aspetto (`ui/LookScreen.kt`) sotto i temi: "Su tutto il telefono", poi "Personalizza" con un gruppo per ogni cosa
   che si cambia (`Block`: il titolo, com'è adesso, le scelte), in fondo "Altro". Una scelta si fa guardando, non leggendo
   (0.8): sopra c'è com'è adesso, e sotto al più una riga di `Small` che dice solo quello che non si vede; frasi lunghe solo
