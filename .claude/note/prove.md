@@ -158,7 +158,11 @@
 - Per i gruppi della casa `build` la compila altre due volte, con un'altra chiave: "l'estranea", che ha un nome suo, e
   "l'impostora", che ha quello di Plancia. E scarica la Plancia pubblicata, `Plancia-debug.apk` della sua ultima Release,
   quella che il suo README dice di installare: resta com'è, con la sua firma, che è come myGlass la conosce. Sta nella cache
-  come l'APK pubblicato di myGlass; se manca, `plancia.txt` dice perché e il suo controllo è `not seen`.
+  come l'APK pubblicato di myGlass; se manca, `plancia.txt` dice perché e il suo controllo è `not seen`. `house-real` scrive
+  prima che la scheda «Ho trovato myCar» per Plancia c'è già stata (`asked_anew`), perché non guarda quella.
+- Per il gruppo `family` `build` compila l'amica anche come myCar (`assembleCar`: `io.github.sirionero.mycar`, con la porta
+  del patto in `Door.kt`, che risponde solo alla myGlass firmata come lei), firmata con la chiave della release, come myGlass
+  crede alla vera (`car.apk`, controllato come le altre).
 - Finito lo script, la Preview chiude l'emulatore da sé, a forza se resta (una volta ha risposto "bye bye" ed è
   rimasto: la corsa non finiva più). Rete di sicurezza: il passo dell'emulatore si ferma dopo 35 minuti nella
   release e 25 nel debug, sotto i 45 e i 35 del job, e quello che c'è viene pubblicato. Il colore lo decide lo
