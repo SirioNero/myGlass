@@ -724,7 +724,10 @@ def quiet():
             parts = line.split()
             uid, tag = (parts[2], re.sub(r":$", "", parts[6])) if len(parts) > 6 else ("?", "?")
             number = re.match(r"u(\d+)_a(\d+)$", uid)
-            owner = apps.get(int(number.group(1)) * 100000 + 10000 + int(number.group(2)), uid) if number else apps.get(int(uid), uid) if uid.isdigit() else uid
+            if uid.isdigit() and int(uid) < 10000:
+                owner = f"uid {uid}, of Android itself"
+            else:
+                owner = apps.get(int(number.group(1)) * 100000 + 10000 + int(number.group(2)), uid) if number else apps.get(int(uid), uid) if uid.isdigit() else uid
             return f"{tag} ({owner})"
         writers = sorted({who(line) for line in told})
         note(f"the words in the log, written by: {', '.join(writers)}")
