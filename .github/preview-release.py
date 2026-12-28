@@ -10524,23 +10524,24 @@ def house_themes(looks=HOUSE_ON):
 # The notes of the search (search/Jot.kt, JotBlock.kt, NoteDoor.kt). The friend opened as a house that writes notes has three lists,
 # Note and two called Spesa, which take lines of 30 letters, and is an app of notes too (tools/friend, House.kt): it writes in the
 # log what it is asked for and how that ended, and of a note it is given how long it is and its SHA-256, never what it says. What is
-# typed is short: the emulator takes a moment for each letter.
+# typed is short, as the emulator takes a moment for each letter, and has no word that finds an app: with one at the top there is no
+# row (writes), and "chiama" finds the phone (AppKind), "macchina" the camera.
 JOT = "comprare il latte"
 # Each way of failing has its own words, as each row is for its words.
 JOT_FAILS = (
-    ("house-notes-busy", "chiama Ada", "Riprova tra poco"),
-    ("house-notes-away", "ritira pacco", "L’elenco non risponde"),
-    ("house-notes-gone", "cambia gomme", "L’elenco non c’è più"),
+    ("house-notes-busy", "regalo per Ada", "Riprova tra poco"),
+    ("house-notes-away", "ritirare le scarpe", "L’elenco non risponde"),
+    ("house-notes-gone", "prenotare il dentista", "L’elenco non c’è più"),
 )
 # One that does not allow notes any more: the row says so before any touch, once a hello has told it.
-JOT_OFF = ("house-notes-off", "paga bollo", "Friend non lo permette ancora")
+JOT_OFF = ("house-notes-off", "rinnovare il bollo", "Friend non lo permette ancora")
 # Longer than the 30 letters that the lists of the friend take; what is written late, taken back too late, given to the app of notes;
 # and three words, for which who has never chosen where notes go is offered to.
-JOT_LONG = "porta la macchina dal meccanico"
-JOT_SLOW, JOT_LATE, JOT_APP, JOT_THREE = "compra pane", "lava auto", "compra uova", "chiama il fabbro"
+JOT_LONG = "lavare bene il tappeto del salotto"
+JOT_SLOW, JOT_LATE, JOT_APP, JOT_THREE = "comprare il pane", "lavare le tende", "comprare le uova", "riparare il rubinetto"
 # All that is typed for notes; and of it, the words that nothing else of myGlass would write in the log.
 JOT_TYPED = (JOT, JOT_SLOW, JOT_APP, JOT_LATE, JOT_LONG, JOT_THREE, JOT_OFF[1], *(typed for _, typed, _ in JOT_FAILS))
-JOT_SECRET = {"comprare", "latte", "compra", "uova", "chiama", "ritira", "pacco", "cambia", "gomme", "paga", "bollo", "macchina", "meccanico", "fabbro", "lava"}
+JOT_SECRET = {"comprare", "latte", "uova", "regalo", "ritirare", "scarpe", "prenotare", "dentista", "rinnovare", "bollo", "lavare", "tende", "tappeto", "salotto", "riparare", "rubinetto"}
 WRITE_NOTES, NOWHERE, SAME = "Scrivi le note in", "Nessun posto", "Spesa (2)"
 JOT_WRITTEN, MAYBE = f"Scritta in Note. {JOT}", "Forse scritta in Note. Controlla l’elenco"
 TOO_LONG, TOO_LATE = "Troppo lungo per Note. Al più 30 lettere", "Scritta in Note. Troppo tardi per annullare"
