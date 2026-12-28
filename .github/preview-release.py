@@ -19459,11 +19459,13 @@ TOGETHER_LOOKS = (("light-on-a-dark-photo", "light", "night.png", 1.0), ("dark",
 # The new events of together-new, each among the recent searches: where two apps open one and nobody chose; of two hours; one
 # that is already in the calendar, by the words of its title; and one in English.
 NEW_TOGETHER = {"newday": TOGETHER, "hours": "riunione domani dalle 9 alle 11", "both": "cena sabato", "english": "dinner tomorrow at 7:30pm"}
-# Which of them each look has: all in the first, the card where two apps open it and the one under the event in all.
+# Which of them each look has: all in the first, the card where two apps open it and the one under the event in all. With more the
+# group took longer than nine minutes with Android 17 (28 December 2026).
 NEW_LOOKS = (("light-on-a-dark-photo", "light", "night.png", 1.0, ("newday", "hours", "both", "english")), ("dark", "dark", None, 1.0, ("newday", "both")),
-             ("light", "light", None, 1.0, ("newday", "both", "hours")), ("letters-200", "light", "night.png", 2.0, ("newday", "both")))
-SUPPER = "Cena sabato"
-RECENT_EN, MORE_EN = "Recent searches", "Show more"
+             ("light", "light", None, 1.0, ("newday", "both")), ("letters-200", "light", "night.png", 2.0, ("newday", "both")))
+# Words that are all of the name of what is found write no event (namedIn): the title of the one in the calendar has more.
+SUPPER = "Cena sabato da Elena"
+MORE_EN = "Show more"
 
 
 def player_of(app, like):
@@ -19743,7 +19745,7 @@ def together_page(looks):
             search_door()
             where_to_look()
             time.sleep(2)
-            pictures_down(f"together-page-{name}", 14)
+            pictures_down(f"together-page-{name}", 8 if letters == 1 else 20)
             back_to_search()
     finally:
         adb("shell", larger.format(1.0))
@@ -19754,8 +19756,8 @@ def together_page(looks):
 
 def together_new():
     """Pictures, to be looked at, of the card of a new event where two apps open it and nobody chose which, with the sheet of the
-    calendar and «Si apre nel calendario»: of an hour, of two hours, and «cena sabato» with «Cena sabato» in the calendar, found by
-    the words of its title over the card that would write it again; one in English. Under the looks of NEW_LOOKS."""
+    calendar and «Si apre nel calendario»: of an hour, of two hours, and «cena sabato» with «Cena sabato da Elena» in the calendar,
+    found by the words of its title over the card that would write another; one in English. Under the looks of NEW_LOOKS."""
     now, midnight, zone = emulator_day()
     day = midnight + (5 - time.gmtime(now + zone).tm_wday) % 7 * 86400
     said = an_event(SUPPER, day + 20 * 3600, day + 22 * 3600 + 1800)
