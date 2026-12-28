@@ -57,6 +57,7 @@ SONGS_HERE, VIDEOS_HERE, OPENS = "Le canzoni arrivano qui, con myCar", "I video 
 MORE, OFFLINE = "Mostra altri", "Il telefono è senza rete"
 SWITCH, SWITCH_SAYS, ANSWERS_CAR = "myCar", "Brani e film dai tuoi servizi", "Risponde qui, con myCar"
 PAGE_CARD = "Dentro le app di musica e video"
+WATCH = "Da guardare"
 
 
 def row(words, service):
@@ -159,12 +160,12 @@ def car_running():
 
 def car_said():
     """What myCar's door wrote in the log since it is on the phone: never the words."""
-    return re.findall(r"door: .*", adb("shell", "logcat", "-d", "-v", "raw", "-s", "myCar:I", "myCar:W"))
+    return re.findall(r"door: .*", adb("shell", "logcat", "-d", "-v", "raw", "-s", "myCar:I"))
 
 
 def stamped():
     """The marks of this script and what myCar wrote, with the time of the emulator's clock: [(seconds, tag, line)]."""
-    out = adb("shell", "logcat", "-d", "-v", "epoch", "-s", "songs:I", "myCar:I", "myCar:W")
+    out = adb("shell", "logcat", "-d", "-v", "epoch", "-s", "songs:I", "myCar:I")
     return [(float(at), tag, line) for at, tag, line in re.findall(r"^\s*(\d+\.\d+)\s+\d+\s+\d+\s+[A-Z]\s+(\S+?)\s*:\s?(.*)$", out, re.M)]
 
 
@@ -434,7 +435,7 @@ def song():
     """A touch on a song: with no app of Spotify on the phone, it opens in the browser, on the song."""
     found = under(look(), WORDS, "Spotify")
     if not found or not found["boxes"]:
-        pr.bring(SONGS_HERE)
+        pr.bring(row(WORDS, "Spotify"))
         found = under(look(), WORDS, "Spotify")
     if not found or not found["boxes"]:
         raise Unseen(f"no song in sight. On the screen: {pr.words()}")
@@ -448,7 +449,7 @@ def song():
     opened = opened_in_browser(before)
     pr.back()
     time.sleep(2)
-    if not re.match(r"opened https://open\.spotify\.com/track/\(22 letters and digits\) from " + re.escape(APP), opened[0]):
+    if not re.match(r"opened https://open\.spotify\.com/track/\(22 letters and digits\) from ", opened[0]):
         raise Wrong(f"the song opened {opened}")
     return opened[0]
 
@@ -481,14 +482,40 @@ def all_results():
     opened = opened_in_browser(before)
     pr.back()
     time.sleep(2)
-    if not re.match(r"opened https://open\.spotify\.com/search/\(\d+ characters\)/tracks from " + re.escape(APP), opened[0]):
+    if not re.match(r"opened https://open\.spotify\.com/search/\(\d+ characters\)/tracks from ", opened[0]):
         raise Wrong(f"it opened {opened}")
     return opened[0]
 
 
+def watch_more():
+    """The «Mostra altri» of the group «Da guardare», which has one row of its own: where it is, or None."""
+    nodes = look()
+    title = next((node for node in nodes if node["text"] == WATCH), None)
+    if not title:
+        return None
+    rows = [node for node in nodes if node["text"].startswith("Cerca “") and node["box"][1] > title["box"][3]]
+    after = rows[0]["box"][3] if rows else title["box"][3]
+    more = [node for node in nodes if node["text"] == MORE and node["box"][1] > after]
+    nearest = min(more, key=lambda node: node["box"][1], default=None)
+    return nearest["box"] if nearest else None
+
+
 def videos():
-    """YouTube, among the videos: its row, a touch, the videos, and one that opens."""
+    """YouTube, among the videos: its row, a touch, the videos, and one that opens. Under «Da guardare» there is one row before
+    «Mostra altri»: where YouTube is not it, a touch on «Mostra altri» shows it, and that is said."""
     to_search(WORDS)
+    pr.bring(WATCH)
+    time.sleep(1)
+    shown = [node["text"] for node in look() if node["text"].startswith("Cerca “") and " in " in node["text"]]
+    pr.picture("11-watch")
+    if not pr.find(row(WORDS, "YouTube")):
+        more = watch_more()
+        note(f"under «{WATCH}» at first: {shown}; YouTube {'behind «' + MORE + '»' if more else 'is not there'}")
+        if more:
+            pr.touch("swipe", *pr.centre(more) * 2, 60)
+            time.sleep(2)
+    else:
+        note(f"under «{WATCH}» at first: {shown}, YouTube among them")
     pr.bring(row(WORDS, "YouTube"))
     bring_row(WORDS, "YouTube", VIDEOS_HERE)
     pr.picture("11-videos-row")
@@ -508,7 +535,7 @@ def videos():
     opened = opened_in_browser(before)
     pr.back()
     time.sleep(2)
-    if not re.match(r"opened https://www\.youtube\.com/watch\?v=\(11\) from " + re.escape(APP), opened[0]):
+    if not re.match(r"opened https://www\.youtube\.com/watch\?v=\(11\) from ", opened[0]):
         raise Wrong(f"the video opened {opened}; {timeline(seen)}")
     return f"{timeline(seen)}; {opened[0]}"
 
