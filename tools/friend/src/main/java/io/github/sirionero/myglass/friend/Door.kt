@@ -138,7 +138,7 @@ class Door : ContentProvider() {
             return false
         }
         when (way) {
-            "slow" -> if (!waits(9_000)) return error("stopped", withPage = false)
+            "slow" -> if (!waits(13_000)) return error("stopped", withPage = false)
             "mute" -> if (!waits(60_000)) return error("stopped", withPage = false) else return error("no_answer")
             "dies" -> {
                 Log.i("Friend", "The door dies while it is asked")

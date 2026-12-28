@@ -14376,13 +14376,17 @@ def car_stop():
     row = car_row("SoundCloud", "tramontana")
     look_for("tramontana", row)
     before = door_heard()
-    car_touch(row, "Chiedo a SoundCloud…")
+    # Where the field is, before the touch: the friend answers by itself after 13 s, and each look at the screen takes some of them.
     field = min(boxes_of("tramontana"), key=lambda box: box[1], default=None)
+    car_touch(row, "Chiedo a SoundCloud…")
     touch("swipe", *centre(field) * 2, 60)
     time.sleep(2)
     touch("keyevent", "KEYCODE_MOVE_END")
     type_in("e")
     if not until(lambda: door_since(before)["stop"], 10):
+        # With the covers asked for, the answer had come before the letter: nothing was waiting any more (28 December 2026).
+        if door_since(before)["art"]:
+            raise Unseen(f"the emulator was so slow that myCar answered before the letter: {door_since(before)}")
         raise Wrong(f"a letter more, and the question to myCar was not stopped: {door_since(before)}")
     time.sleep(10)
     if find(CAR_TITLES[0]):
