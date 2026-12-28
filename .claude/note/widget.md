@@ -181,9 +181,15 @@
   - Nella pagina Widget e nell'editor c'è una canzone inventata (`rememberSample`), mai quella che suona. Nel debug se ne mette una
     dalla riga di comando: `--es plays song|waits|bare|radio|nothing|silent|refused --es app <package>`, con `--es title` e
     `--es artist` (`invented`): da lì in poi Android non è più ascoltato.
-  - Aggiunta nell'editor (`newPart`, con test in `EditorTest`), come l'«Agenda» e la «Data», prende tutto un widget che non ha altro; in
-    uno che ha già qualcosa non gli va sopra: è una striscia in fondo (x 0, y 0,55, larga 1, alta 0,45) dove il widget ha due
-    righe o più, la metà destra (x 0,5, larga 0,5) dove ne ha una. Nasce già scelta.
+  - Aggiunta nell'editor (`adding` e `laidIn` in `Editor.kt`, puri, con test in `EditorTest`), come l'«Agenda» e la «Data», prende tutto
+    un widget che non ha altro. In uno che ha già qualcosa non va sopra niente, e il widget resta nelle celle che ha sulla Home (la
+    misura la cambia solo lei): in un widget di due righe o più va sotto la parte più bassa, larga tutto, se lì resta almeno 0,45;
+    in uno di una riga a destra della parte più a destra, alta tutto, se lì resta almeno metà. Se no prende y 0,55–1 (in una riga
+    x 0,5–1) e fa posto la parte più grande: finisce più su di quanto le altre entravano lì, quelle dentro di lei si stringono con
+    lei, quelle sotto salgono di altrettanto (l'orologio: l'etichetta resta, l'ora va da 0,255 a 0,55). Se così una parte esce dal
+    widget o ne tocca un'altra, tutte si stringono nella parte di sopra (y·0,55 e h·0,55; in una riga nella metà sinistra): così
+    gli Anelli, il Telefono e la Torcia. La prova è su ogni widget pronto, su quelli di `before/` e su ventimila fatti a caso:
+    nessuna parte sulla nuova, tutte nel widget, nessuna su un'altra da cui era staccata. Nasce già scelta.
   - Una versione prima della 0.8.0 che trova la parte in `settings.json` la lascia e tiene il resto; un file che la contiene, una copia
     di tutto o un widget condiviso, non lo prende, e dice che viene da una versione più nuova.
 - «Agenda» è una parte sola, `agenda`, che si impagina da sé come «In riproduzione» (il widget di serie è `11-agenda.json`, 4×2,
