@@ -18000,17 +18000,36 @@ def dt_utc(moment):
     return time.strftime("%Y%m%dT%H%M%SZ", time.gmtime(moment))
 
 
-def davx5_sync_now():
-    """DAVx5 is asked to sync, with myGlass in front: as Android asks it, by the account and the calendar; else with its button."""
+def provider_has(part):
+    return provider_count(where=f"deleted = 0 AND title LIKE '%{part}%'") > 0
+
+
+def davx5_sync_now(done, within=60):
+    """DAVx5 brings what changed on the server, with myGlass in front, and [done] is waited for. First as Android asks it by hand
+    (requestsync); where that brings nothing, as Android asks it after a change on the phone, which is what took the events written in
+    Fossify to the server: a birthday written again as it is, and DAVx5, which takes it to the server, brings back what changed
+    there; last with DAVx5's button «Sincronizza adesso», which puts it in front. (how, seconds), or (how, None) if nothing came."""
     account = davx5_account()
-    said = adb("shell", f"requestsync -m -F -n {shlex.quote(account or '')} -t {DAVX5_TYPE} -a com.android.calendar 2>&1; echo exit $?").strip()
-    if account and said.endswith("exit 0"):
-        return f"requestsync: {said[-200:]}"
+    begun = time.monotonic()
+    adb("shell", f"requestsync -m -F -n {shlex.quote(account or '')} -t {DAVX5_TYPE} -a com.android.calendar")
+    if until(done, within):
+        return "requestsync", round(time.monotonic() - begun)
+    history = re.sub(r"\s+", " ", adb("shell", "dumpsys content | grep -A 6 'Recent Sync History'"))[:400]
+    row = re.search(r"_id=(\d+), title=([^\n]+)", adb("shell", f"content query --uri {EVENTS} --projection _id:title --where "
+                                                       f"{shlex.quote('deleted=0 AND original_id IS NULL AND title LIKE ' + repr('Compleanno di %'))}"))
+    if row:
+        adb("shell", f"content update --uri {EVENTS}/{row[1]} --bind title:s:{shlex.quote(row[2].strip())}")
+        if until(done, within):
+            return f"a birthday written again on the phone, after requestsync brought nothing in {within} s (the history of the syncs: {history})", round(time.monotonic() - begun)
     adb("shell", "am", "start", "-n", f"{DAVX5}/.ui.AccountsActivity")
     time.sleep(3)
     baikal_press(account or "", package=DAVX5)
     baikal_press("Sincronizza adesso", "Synchronize now", package=DAVX5, wait=1)
-    return f"its button (requestsync said {said[-200:]})"
+    came = until(done, within)
+    touch("keyevent", "KEYCODE_BACK")
+    time.sleep(1)
+    touch("keyevent", "KEYCODE_BACK")
+    return f"DAVx5's button, which put it in front, after requestsync and a change on the phone brought nothing (the history of the syncs: {history})", round(time.monotonic() - begun) if came else None
 
 
 def agenda_titles():
@@ -18030,11 +18049,10 @@ def baikal_changes():
     changes = baikal_changed()
     baikal_note(f"point 4, on the server: {changes}")
     since, at = clock(), time.monotonic()
-    how = davx5_sync_now()
+    how, came_at = davx5_sync_now(lambda: provider_has("Bianchi"))
+    came = came_at is not None
+    came_at = came_at or round(time.monotonic() - at)
     title_of = lambda what: changes[what][0]
-    there = lambda: "Bianchi" in adb("shell", f"content query --uri {EVENTS} --projection title --where {shlex.quote('deleted=0')}")
-    came = until(there, 150)
-    came_at = round(time.monotonic() - at)
     # The breakfast was at the top of tomorrow, under the birthday and the days: it goes with nothing touched.
     in_search = until(lambda: title_of("removed") not in found_titles() and found_titles(), 30) if title_of("removed") in before else None
     shown_at = round(time.monotonic() - at)
@@ -18046,6 +18064,26 @@ def baikal_changes():
     in_widget = until(lambda: "idraulico" in agenda_titles(), 30)
     picture("baikal-8-widget-after")
     widget_after = agenda_titles()
+    # And with the Home in front, the widget alone: the call removed on the server and the bike to fetch made before it.
+    import datetime
+    import baikal
+    dav = baikal.client(BAIKAL)
+    now = emulator_day()[0]
+    bike = "prova-nuova-00003@baikal.example"
+    begin = datetime.datetime.fromtimestamp((now // 900 + 3) * 900, baikal.HOME)
+    text = baikal.Made(begin.date())
+    text.add("bici", bike, baikal.vevent(bike, begin, begin + datetime.timedelta(minutes=30), "Ritiro della bici", "Ciclofficina Raggi"))
+    put, _ = dav.request("PUT", baikal.path_of("bici", bike), text.objects[0][2], {"Content-Type": "text/calendar; charset=utf-8", "If-None-Match": "*"})
+    gone, _ = dav.request("DELETE", baikal.path_of("casa", "prova-nuova-00002@baikal.example"))
+    home_at = time.monotonic()
+    home_how, home_came = davx5_sync_now(lambda: provider_has("Ritiro della bici") and not provider_has("idraulico"))
+    widget_alone = until(lambda: "Ritiro della bici" in agenda_titles() and "idraulico" not in agenda_titles(), 30)
+    widget_alone_at = round(time.monotonic() - home_at)
+    picture("baikal-8-widget-alone")
+    widget_last = agenda_titles()
+    baikal_note(f"point 4, the Home in front: on the server the bike made ({put}) and the call removed ({gone}); synced by {home_how}, Android "
+                f"had it after {home_came} s; the widget {'had it' if widget_alone else 'had not'} after {widget_alone_at} s, with nothing "
+                f"touched: «{widget_last[:300]}»")
     read = calendar_read(since)
     gone_still = title_of("removed") in after
     new_there = title_of("made") in after
@@ -18055,10 +18093,12 @@ def baikal_changes():
                 f"«{widget_before[:300]}», after «{widget_after[:400]}» (the call {in_widget}); read {read}")
     if not came:
         raise Unseen(f"DAVx5 did not bring the new event in two minutes and a half ({how})")
-    if in_search is False or gone_still or not new_there or not in_widget or not (dentist and "16:45" in dentist[0]):
+    if in_search is False or gone_still or not new_there or not in_widget or not (dentist and "16:45" in dentist[0]) or (home_came and not widget_alone):
         raise Wrong(f"after the sync the open search lost the breakfast {in_search}, has the new one {new_there}, still the removed one "
-                    f"{gone_still}, the Dentista as «{dentist[0] if dentist else None}»; the widget the new call {in_widget}")
-    return f"in the open search {shown_at - came_at} s after Android had it; read {len(read)} times"
+                    f"{gone_still}, the Dentista as «{dentist[0] if dentist else None}»; the widget the new call {in_widget}, and alone "
+                    f"the bike {widget_alone}")
+    return (f"synced by {how}; in the open search {shown_at - came_at} s after Android had it; the widget alone {widget_alone_at} s after "
+            f"the sync was asked; read {len(read)} times")
 
 
 BEFORE_OFF = []
