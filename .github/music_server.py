@@ -7,6 +7,8 @@
   music_server.py slow <folder> <s>  a service more, that answers each search only after so many seconds: as one far away, or
                                      slow (Music Assistant waits for each service up to 8 s); it has nothing, it only takes time
   music_server.py pause | unpause    the server there and not answering, as one that the network no longer reaches
+  music_server.py stop | start-again the server stopped, and started again (it takes its time to answer), as Xonos does with
+                                     its server on the phone
 
 The user and the password are made up here, and go with the machine. Nothing of the person is in any of it."""
 import asyncio
@@ -261,6 +263,13 @@ def main():
         slow(rest[0], rest[1])
     elif how == "serve-slow":
         serve_slow(rest[0])
+    elif how == "stop":
+        run("docker", "stop", NAME)
+    elif how == "start-again":
+        begun = time.monotonic()
+        run("docker", "start", NAME)
+        up()
+        print(f"Music Assistant answers again {time.monotonic() - begun:.0f} s after it was started", flush=True)
     elif how == "pause":
         pause()
     elif how == "unpause":
