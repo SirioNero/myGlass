@@ -16839,13 +16839,16 @@ def space_collections_large():
 # in Light and in Dark, and in the other seven themes. Each group in one language, with a house, a contact, two files, two events
 # and two text messages that say nothing true; the phone at 09:41 with its battery full, and without the browser of the emulator,
 # whose icon is Android's robot. Only made, never judged: they run only when they are named.
+# The contact that cal finds, who wrote the first of the messages: a name of nobody, and not that of the checks, whose surname is
+# a word of Italian (it reads as "Test").
+PAGE_PERSON = "Calogero Riva"
 PAGE_SAYS = {
     "en": {
         "locale": "en-US", "search": "Search", "field": "Search apps and more",
         # Each search, with what is typed first and then; and what has to be there before its last picture.
         "searches": (("cal", "c", "ca"), ("kitchen", "k", "kit"), ("tomorrow", "t", "tom"), ("pier", "p", "pi"),
                      ("3.5 km in miles", "3", "3.5"), ("headphones", "h", "hea")),
-        "found": (("Calogero Prova", "Calendar 2027.png", "Call notes.txt"), ("Kitchen",), ("Dentist",),
+        "found": ((PAGE_PERSON, "Calendar 2027.png", "Call notes.txt"), ("Kitchen",), ("Dentist",),
                   ("Waiting at the pier with dinner", "regatta"), ("2.1748",), ("Bluetooth",)),
         "files": (("Pictures", "Calendar 2027.png"), ("Documents", "Call notes.txt")),
         "events": (("Dentist", "Rossi Dental", 12.5, 13), ("Dinner with friends", None, 20.5, 23)),
@@ -16858,7 +16861,7 @@ PAGE_SAYS = {
         "locale": "it-IT", "search": "Cerca", "field": FIELD,
         "searches": (("cal", "c", "ca"), ("cucina", "c", "cuc"), ("domani", "d", "dom"), ("molo", "m", "mo"),
                      ("3,5 km in miglia", "3", "3,5"), ("cuffie", "c", "cuf")),
-        "found": (("Calogero Prova", "Calendario 2027.png", "Calcolo bolletta.txt"), ("Cucina",), ("Dentista",),
+        "found": ((PAGE_PERSON, "Calendario 2027.png", "Calcolo bolletta.txt"), ("Cucina",), ("Dentista",),
                   ("Ti aspetto al molo", "regata"), ("2,1748",), ("Bluetooth",)),
         "files": (("Pictures", "Calendario 2027.png"), ("Documents", "Calcolo bolletta.txt")),
         "events": (("Dentista", "Studio Rossi", 12.5, 13), ("Cena con gli amici", None, 20.5, 23)),
@@ -16981,7 +16984,7 @@ def page_ready(lang, house=False, things=False, home_too=False):
         allow_house(FRIENDLY, signed[0])
         groups["House"] = True
     if things:
-        a_person()
+        a_person(PAGE_PERSON)
         page_files(said)
         page_events(said)
         adb("shell", f"pm grant {APP} android.permission.READ_CONTACTS; pm grant {APP} android.permission.READ_CALENDAR; "
