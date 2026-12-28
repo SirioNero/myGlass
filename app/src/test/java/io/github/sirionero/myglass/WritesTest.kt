@@ -49,6 +49,9 @@ class WritesTest {
         val typed = "dentista martedì alle 15"
         assertFalse(writes(typed, listOf(section(Group.Apps, "a"))))
         assertFalse(writes(typed, listOf(section(Group.Sums, "="), section(Group.Pages, "p"))))
+        // Nor who sets a clock: the card of a timer or an alarm is as sure as a sum.
+        assertFalse(writes("timer di 10 minuti", listOf(section(Group.Clock, "t"), section(Group.Pages, "p"))))
+        assertTrue(writes("timer di 10 minuti", listOf(section(Group.Clock), section(Group.Pages, "p"))))
         assertFalse(writes(typed, listOf(section(Group.Pages, "p"), section(Group.Apps, "a"))))
         // What the phone finds besides the apps leaves room for them, under it.
         assertTrue(writes(typed, listOf(section(Group.Actions, "n"), section(Group.Chats, "c"), section(Group.Pages, "p"))))

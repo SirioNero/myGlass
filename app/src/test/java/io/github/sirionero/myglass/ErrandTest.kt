@@ -1,0 +1,340 @@
+package io.github.sirionero.myglass
+
+import io.github.sirionero.myglass.search.Accent
+import io.github.sirionero.myglass.search.ClockApp
+import io.github.sirionero.myglass.search.ClockApps
+import io.github.sirionero.myglass.search.Errand
+import io.github.sirionero.myglass.search.Found
+import io.github.sirionero.myglass.search.Group
+import io.github.sirionero.myglass.search.LONGEST_WRITTEN
+import io.github.sirionero.myglass.search.TimerPart
+import io.github.sirionero.myglass.search.Verb
+import io.github.sirionero.myglass.search.accentOf
+import io.github.sirionero.myglass.search.chooseClock
+import io.github.sirionero.myglass.search.clock
+import io.github.sirionero.myglass.search.clockCard
+import io.github.sirionero.myglass.search.errandIn
+import io.github.sirionero.myglass.search.lengthOf
+import io.github.sirionero.myglass.search.rings
+import io.github.sirionero.myglass.search.ringsOn
+import io.github.sirionero.myglass.search.sendable
+import io.github.sirionero.myglass.search.spanOf
+import io.github.sirionero.myglass.search.spanPieces
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZoneId
+import java.util.Locale
+import kotlin.random.Random
+
+/** Monday 28 December 2026, at ten in the evening in Rome: the moment of the examples of the design (design-1.0-head.md). */
+internal const val ERRAND_AT = "2026-12-28T22:00"
+internal val ERRAND_ZONE: ZoneId = ZoneId.of("Europe/Rome")
+
+internal fun errandAt(typed: String, at: String = ERRAND_AT, locale: Locale = Locale.ITALY): Errand? =
+    errandIn(typed, LocalDateTime.parse(at).atZone(ERRAND_ZONE).toInstant().toEpochMilli(), ERRAND_ZONE, locale)
+
+/** What a sentence asks, short: «where Anna», «On luce in cucina», «timer 600», «alarm 2026-12-29 07:00»; «-» for nothing. */
+internal fun Errand?.said(): String = when (this) {
+    null -> "-"
+    is Errand.Where -> "where $who"
+    is Errand.Turn -> "$verb $what"
+    is Errand.Timer -> "timer $seconds"
+    is Errand.Alarm -> "alarm $day $time"
+}
+
+/**
+ * The head of the voice (search/Errand.kt): the four sentences, as the design writes them, what is not one of them, and the rules of
+ * the card that sets a timer or an alarm. The phrases as a voice writes them are in ErrandPhrasesTest.
+ */
+class ErrandTest {
+    private fun said(typed: String, at: String = ERRAND_AT) = errandAt(typed, at).said()
+
+    private fun check(vararg pairs: Pair<String, String>) {
+        for ((typed, wanted) in pairs) assertEquals(typed, wanted, said(typed))
+    }
+
+    @Test
+    fun `where X, as the design writes it, looks for X among the people`() {
+        check(
+            "dov'è Anna" to "where Anna", "Dov'è Anna?" to "where Anna", "dov’è Anna Rossi" to "where Anna Rossi", "dove è Luca" to "where Luca",
+            "Dove Anna?" to "where Anna", "dove si trova Luca" to "where Luca", "dove sta la nonna" to "where nonna", "where is Anna" to "where Anna",
+            "Where's Luca?" to "where Luca", "where is grandma" to "where grandma",
+        )
+        // Not alone, not where the sentence does not open with it, nor a word that only begins so.
+        check("dove" to "-", "dov'è" to "-", "Dove?" to "-", "where is" to "-", "di dov'è Anna" to "-", "dovete chiamare Anna" to "-", "where to eat" to "-")
+        // A sentence taken wrong only adds a search for X, which finds nobody: the song is still found by the search of always.
+        check("Dov'è l'amore" to "where amore")
+    }
+
+    @Test
+    fun `a verb of the house looks for X among the things, with that verb`() {
+        check(
+            "accendi la luce in cucina" to "On luce in cucina", "Accendi la luce in cucina." to "On luce in cucina", "spegni la plafoniera" to "Off plafoniera",
+            "spegni le luci del soggiorno" to "Off luci del soggiorno", "apri le tapparelle in sala" to "Open tapparelle in sala", "chiudi la tenda" to "Close tenda",
+            "apri Spotify" to "Open Spotify", "apri il wifi" to "Open wifi", "turn on the kitchen light" to "On kitchen light",
+            "turn the porch light off" to "Off porch light", "accendere la luce" to "On luce", "switch off the TV" to "Off TV", "close the blinds" to "Close blinds",
+        )
+        check("accendi" to "-", "apri" to "-", "spegnimento automatico" to "-", "turn on" to "-", "accendi la" to "-", "turn the off" to "-")
+        // An hour makes it no thing: X finds none, and the card of a new event stays as it was.
+        check("accendi la luce alle 8" to "On luce alle 8")
+        // The gate is found and shown, with no button: that is for HouseRow, not for the sentence.
+        check("apri il cancello" to "Open cancello")
+    }
+
+    @Test
+    fun `a timer says how long, from a second to a day`() {
+        check(
+            "timer di 10 minuti" to "timer 600", "attiva un timer di dieci minuti" to "timer 600", "Attiva un timer di 10 minuti." to "timer 600",
+            "imposta un timer da 5 min" to "timer 300", "metti il timer a mezz'ora" to "timer 1800", "timer 1 ora e 20" to "timer 4800",
+            "timer di 90 secondi" to "timer 90", "set a timer for 10 minutes" to "timer 600", "set a 5 minute timer" to "timer 300",
+            "timer for half an hour" to "timer 1800",
+        )
+        check(
+            "timer" to "-", "timer alle 15" to "-", "timer di 10 minuti per la pasta" to "-", "comprare un timer da cucina" to "-", "timer di 25 ore" to "-",
+            "timer di 0 minuti" to "-", "timer di 10" to "-", "attiva un timer" to "-", "set a timer" to "-",
+        )
+    }
+
+    @Test
+    fun `how long a timer runs is read whole, or not at all`() {
+        for ((text, seconds) in listOf(
+            "10 minuti" to 600L, "dieci minuti" to 600L, "un minuto" to 60L, "1 secondo" to 1L, "mezz'ora" to 1800L, "un quarto d'ora" to 900L,
+            "tre quarti d'ora" to 2700L, "un'ora e mezza" to 5400L, "half an hour" to 1800L, "an hour and a half" to 5400L, "1h30" to 5400L,
+            "1,5 ore" to 5400L, "1 ora e 20" to 4800L, "1 ora e 20 minuti" to 4800L, "2 minuti e 30 secondi" to 150L, "2 minuti e 30" to 150L,
+            "90 secondi" to 90L, "sessanta secondi" to 60L, "novanta minuti" to 5400L, "ninety seconds" to 90L, "sixty minutes" to 3600L,
+            "24 ore" to 86_400L, "10 min" to 600L, "5 mins" to 300L, "2 hrs" to 7200L, "1 hr" to 3600L, "10 sec" to 10L, "45 secs" to 45L,
+            "1 ora, 20 minuti e 30 secondi" to 4830L, "2 minutes 30 seconds" to 150L, "a quarter of an hour" to 900L, "a quarter hour" to 900L,
+            "10 minuti." to 600L, "1 hour and 15 minutes" to 4500L,
+        )) assertEquals(text, seconds, lengthOf(text))
+        for (text in listOf(
+            "", "10", "alle 15", "10 minuti per la pasta", "25 ore", "0 minuti", "minuti", "20 minuti e 2 ore", "1 ora e", "10 minuti e 20 minuti",
+            "un secondo e mezzo", "domani", "10 giorni", "1,25 secondi", "dieci", "10:00", "quarto", "-5 minuti",
+        )) assertNull(text, lengthOf(text))
+    }
+
+    @Test
+    fun `an alarm is the first moment to come with its hour, and no other`() {
+        check(
+            "sveglia alle 7" to "alarm 2026-12-29 07:00", "svegliami alle 7" to "alarm 2026-12-29 07:00",
+            "metti la sveglia alle sette e mezza" to "alarm 2026-12-29 07:30", "Metti la sveglia alle sette." to "alarm 2026-12-29 07:00",
+            "sveglia domani alle 6:45" to "alarm 2026-12-29 06:45", "punta la sveglia alle 5" to "alarm 2026-12-29 05:00",
+            "sveglia alle 23" to "alarm 2026-12-28 23:00", "svegliami tra 20 minuti" to "alarm 2026-12-28 22:20",
+            "set an alarm for 7am" to "alarm 2026-12-29 07:00", "wake me up at 6:30" to "alarm 2026-12-29 06:30",
+        )
+        // Not the first time that hour comes: better nothing than the wrong day. Nor what repeats, nor what is something to do.
+        check(
+            "sveglia" to "-", "sveglia giovedì alle 7" to "-", "sveglia ogni giorno alle 7" to "-", "comprare una sveglia domani alle 15" to "-",
+            "sveglia Anna alle 7" to "-", "sveglia per la palestra alle 7" to "-", "svegliami" to "-", "set an alarm" to "-",
+            "sveglia dalle 7 alle 8" to "-", "sveglia il 12 gennaio alle 7" to "-",
+        )
+        // Earlier in the day the same hour is today.
+        assertEquals("alarm 2026-12-28 07:00", said("sveglia alle 7", "2026-12-28T05:30"))
+        assertEquals("alarm 2026-12-28 23:00", said("sveglia stasera alle 23"))
+        assertEquals("-", said("sveglia domani alle 23"))
+        // «presto» is nobody to wake.
+        check("sveglia presto domani alle 6" to "alarm 2026-12-29 06:00", "svegliami presto domani alle 6" to "alarm 2026-12-29 06:00")
+    }
+
+    @Test
+    fun `the second time of an hour, the night the clock goes back, is no alarm`() {
+        // On 31 October 2027 in Rome 02:30 comes twice: two hours after 01:30 is the second one, an hour after the first. The clock is
+        // told only the hour, and would ring at the first one.
+        assertEquals("-", said("svegliami tra 2 ore", "2027-10-31T01:30"))
+        assertEquals("-", said("wake me up in 2 hours", "2027-10-31T01:30"))
+        // The first time that hour comes, and an hour that comes once, are alarms.
+        assertEquals("alarm 2027-10-31 02:30", said("svegliami tra un'ora", "2027-10-31T01:30"))
+        assertEquals("alarm 2027-10-31 03:30", said("svegliami tra 3 ore", "2027-10-31T01:30"))
+    }
+
+    @Test
+    fun `while the unit is being typed the card stays`() {
+        // «min» is the minutes already, and so is all that comes after it: the card does not go and come back at each letter.
+        fun from(typed: String, first: String, wanted: String) {
+            for (end in typed.indexOf(first) + first.length..typed.length) assertEquals(typed.take(end), wanted, said(typed.take(end)))
+        }
+        from("timer di 10 minuti", "10 min", "timer 600")
+        from("set a timer for 10 minutes", "10 min", "timer 600")
+        from("timer di 30 secondi", "30 sec", "timer 30")
+        from("set a timer for 30 seconds", "30 sec", "timer 30")
+        from("timer di 1 minuto", "1 min", "timer 60")
+        from("svegliami tra 20 minuti", "20 min", "alarm 2026-12-28 22:20")
+        from("wake me up in 20 minutes", "20 min", "alarm 2026-12-28 22:20")
+        // A piece that can be another word is nothing, as it was.
+        check("timer di 10 m" to "-", "timer di 10 mi" to "-", "timer di 30 se" to "-")
+    }
+
+    @Test
+    fun `capitals, accents, the signs at the end and kind words at the two ends don't count`() {
+        check(
+            "DOV'È ANNA" to "where ANNA", "dov e Anna" to "where Anna", "dov'é Anna!" to "where Anna", "«Dov'è Anna?»" to "where Anna",
+            "per favore accendi la luce" to "On luce", "accendi la luce, per favore." to "On luce", "spegni la luce, grazie" to "Off luce",
+            "Spegni la luce. Grazie mille!" to "Off luce", "please turn on the light" to "On light", "turn off the light please" to "Off light",
+            "set a timer for 5 minutes, thanks" to "timer 300", "svegliami alle 7, thank you" to "alarm 2026-12-29 07:00",
+        )
+        // Kind words alone are nothing.
+        check("per favore" to "-", "grazie" to "-", "please" to "-", "grazie mille" to "-", "thank you" to "-")
+    }
+
+    @Test
+    fun `two orders ask nothing, nor a text longer than an event`() {
+        check(
+            "accendi la luce e spegni la tv" to "-", "accendi la luce, spegni la tv" to "-", "dov'è Anna? Accendi la luce" to "-",
+            "turn on the light and open the door" to "-", "set a timer for 5 minutes and start it" to "-", "apri la porta e poi chiudi la finestra" to "-",
+        )
+        // «e» alone is no second order.
+        check("accendi la luce e la tv" to "On luce e la tv", "metti la sveglia alle sette e mezza" to "alarm 2026-12-29 07:30")
+        val long = "accendi la luce " + "in cucina ".repeat(30)
+        assertTrue(long.length > LONGEST_WRITTEN)
+        assertEquals("-", said(long))
+    }
+
+    @Test
+    fun `X is what was typed, without the article before it`() {
+        check(
+            "dov'è la Giulia" to "where Giulia", "dov'è l'Anna" to "where Anna", "accendi l'abat-jour" to "On abat-jour", "spegni gli altoparlanti" to "Off altoparlanti",
+            "turn on the lamp" to "On lamp", "open a window" to "Open window", "where is my phone" to "where my phone", "spegni lo stereo" to "Off stereo",
+        )
+        // An article alone, or a little word, is no X.
+        check("dov'è il" to "-", "accendi le" to "-", "turn on the" to "-", "dove per" to "-", "where in" to "-")
+    }
+
+    @Test
+    fun `only a timer and an alarm have the card of a clock`() {
+        assertTrue(Errand.Timer(600).clock)
+        assertTrue(Errand.Alarm(LocalDate.of(2026, 12, 29), LocalTime.of(7, 0)).clock)
+        assertFalse(Errand.Where("Anna").clock)
+        assertFalse(Errand.Turn(Verb.On, "luce").clock)
+    }
+
+    @Test
+    fun `an alarm rings today if its hour is still to come, else tomorrow`() {
+        fun on(time: String, at: String) = ringsOn(LocalTime.parse(time), LocalDateTime.parse(at).atZone(ERRAND_ZONE).toInstant().toEpochMilli(), ERRAND_ZONE).toString()
+        assertEquals("2026-12-28", on("23:00", ERRAND_AT))
+        assertEquals("2026-12-29", on("22:00", ERRAND_AT))
+        assertEquals("2026-12-29", on("07:00", ERRAND_AT))
+        assertEquals("2026-12-28", on("22:01", ERRAND_AT))
+        assertEquals("2026-12-29", on("00:00", "2026-12-28T23:59"))
+        val alarm = Errand.Alarm(LocalDate.of(2026, 12, 29), LocalTime.of(7, 0))
+        assertEquals(LocalDateTime.parse("2026-12-29T07:00").atZone(ERRAND_ZONE).toInstant().toEpochMilli(), alarm.rings(ERRAND_ZONE))
+    }
+
+    @Test
+    fun `how long a timer is goes in pieces that stay whole`() {
+        val say = { part: TimerPart, n: Int -> "$n ${part.name.lowercase()}" }
+        fun pieces(seconds: Long) = spanPieces(spanOf(seconds), say, "e %1\$s").joinToString(" | ")
+        assertEquals("10 minutes", pieces(600))
+        assertEquals("30 minutes", pieces(1800))
+        assertEquals("1 hours | e 30 minutes", pieces(5400))
+        assertEquals("1 minutes | e 30 seconds", pieces(90))
+        assertEquals("1 hours, | 20 minutes | e 30 seconds", pieces(4830))
+        assertEquals("24 hours", pieces(86_400))
+        assertEquals("1 hours | e 1 seconds", pieces(3601))
+        assertEquals(listOf(TimerPart.Seconds to 1), spanOf(1))
+    }
+
+    private fun clock(app: String, name: String = app, may: Boolean = true, activity: String = "$app.Set") = ClockApp(app, activity, name, may)
+
+    @Test
+    fun `the card is there only with its source on, a clock that sets it, and an alarm still to ring`() {
+        val clock = clock("org.clock", "Clock")
+        val clocks = ClockApps(timer = clock, alarm = clock)
+        val now = LocalDateTime.parse(ERRAND_AT).atZone(ERRAND_ZONE).toInstant().toEpochMilli()
+        val all = Group.entries.toSet()
+        val timer = errandAt("timer di 10 minuti")
+        val alarm = errandAt("sveglia alle 7") as Errand.Alarm
+        fun card(errand: Errand?, on: Set<Group> = all, of: ClockApps = clocks, at: Long = now) = clockCard(errand, on, of, at, ERRAND_ZONE)
+        assertEquals(Found.Clock(Errand.Timer(600), clock), card(timer))
+        assertEquals(Found.Clock(alarm, clock), card(alarm))
+        // «Timer e sveglie» off, or no clock that sets it: no card.
+        assertNull(card(timer, on = all - Group.Clock))
+        assertNull(card(alarm, on = all - Group.Clock))
+        assertNull(card(timer, of = ClockApps(alarm = clock)))
+        assertNull(card(alarm, of = ClockApps(timer = clock)))
+        assertNull(card(timer, of = ClockApps()))
+        // An alarm that has rung has none, and nor have the other errands.
+        assertNull(card(alarm, at = alarm.rings(ERRAND_ZONE)))
+        assertNull(card(errandAt("dov'è Anna")))
+        assertNull(card(errandAt("accendi la luce")))
+        assertNull(card(null))
+        // Without the card the words are those of always: they may go to a music app, as the search under them has «Cerca … in» and
+        // the apps to download. Only under the card are they as sure as a sum.
+        for (typed in listOf("timer di 10 minuti", "sveglia alle 7", "wake me at 6")) {
+            assertTrue(typed, sendable(typed, sum = card(errandAt(typed), on = all - Group.Clock) != null))
+            assertTrue(typed, sendable(typed, sum = card(errandAt(typed), of = ClockApps()) != null))
+            assertFalse(typed, sendable(typed, sum = card(errandAt(typed)) != null))
+        }
+    }
+
+    @Test
+    fun `the clock that Android opens, if myGlass may ask it, else the one opened more, then by name`() {
+        val android = clock("com.android.deskclock", "Orologio", may = false)
+        val fossify = clock("org.fossify.clock", "Clock")
+        val you = clock("com.clockyou", "Clock You")
+        val opened = mapOf("org.fossify.clock" to 2.0, "com.clockyou" to 5.0)
+        fun of(vararg all: ClockApp, chosen: String? = null) = chooseClock(all.toList(), chosen) { opened[it] ?: 0.0 }?.app
+        assertEquals(null, of())
+        assertEquals("com.android.deskclock", of(android))
+        assertEquals("com.android.deskclock", of(android, chosen = "com.android.deskclock"))
+        // Where the one that Android opens wants a permission that myGlass has not, one that it may ask goes first, the one opened more.
+        assertEquals("com.clockyou", of(android, fossify, you, chosen = "com.android.deskclock"))
+        assertEquals("org.fossify.clock", of(android, fossify, you, chosen = "org.fossify.clock"))
+        assertEquals("org.fossify.clock", of(android, fossify))
+        // Opened as much: by name, then by app.
+        assertEquals("org.fossify.clock", chooseClock(listOf(you, fossify), null) { 0.0 }?.app)
+        assertEquals("a", chooseClock(listOf(clock("b", "Clock"), clock("a", "Clock")), null) { 0.0 }?.app)
+        // None that it may ask: among all, the one Android opens, else the same order.
+        val other = clock("com.other", "Altro", may = false)
+        assertEquals("com.other", of(android, other, chosen = "com.other"))
+        assertEquals("com.other", of(other, android))
+    }
+
+    @Test
+    fun `the accent is on the first row whose button says the verb, as long as it says it, and passes to no other`() {
+        val says = mutableMapOf("a" to Verb.Off, "b" to Verb.On, "c" to Verb.On)
+        assertEquals("b", accentOf(listOf("a", "b", "c"), says::get, Verb.On, null))
+        assertEquals(null, accentOf(listOf("a", "b", "c"), says::get, Verb.Close, null))
+        assertEquals("b", accentOf(listOf("a", "b", "c"), says::get, Verb.On, "b"))
+        says["b"] = Verb.Off
+        assertEquals("touched, it says the other verb: no other row has it", null, accentOf(listOf("a", "b", "c"), says::get, Verb.On, "b"))
+        val accent = Accent(Verb.On)
+        assertEquals("c", accent.of(listOf("a", "b", "c"), says::get))
+        accent.drawn("c")
+        // A row that comes before it later does not take it.
+        says["a"] = Verb.On
+        assertEquals("c", accent.of(listOf("a", "b", "c"), says::get))
+        accent.drawn("a")
+        assertEquals("c", accent.held)
+        assertEquals(null, Accent(null).of(listOf("a"), says::get))
+    }
+
+    @Test
+    fun `random words never fail, and never take long`() {
+        val words = (
+            "dov'è dove è si trova sta where is where's accendi spegni apri chiudi turn on off switch open close timer di da per a for of " +
+                "attiva imposta metti avvia fai partire set start sveglia svegliami alarm wake me up alle at tra 7 10 1h30 1,5 mezz'ora quarto " +
+                "un una il la le the e and , . ? ! ' - « » minuti ore secondi min h hours minutes seconds domani oggi stasera giovedì ogni " +
+                "per favore grazie please thanks Anna luce cucina 23:59 6:45 7am pm novanta sixty mezza mezzo meno 🎂 \u200D ْ e̊"
+            ).split(' ')
+        val random = Random(28)
+        val typed = List(20_000) { List(random.nextInt(1, 12)) { words[random.nextInt(words.size)] }.joinToString(if (random.nextBoolean()) " " else "") } +
+            List(2_000) { String(CharArray(random.nextInt(0, 60)) { random.nextInt(0, 0x3000).toChar() }) }
+        fun time(text: String): Double {
+            val start = System.nanoTime()
+            errandAt(text)
+            lengthOf(text)
+            return (System.nanoTime() - start) / 1e6
+        }
+        // Once through all of them, which is where one would fail; then the slowest again, the best of a few: the rest of the machine
+        // is not what is measured.
+        val slow = typed.map { it to time(it) }.sortedByDescending { it.second }.take(20).map { it.first }
+        val slowest = slow.maxOf { text -> List(5) { time(text) }.min() }
+        println("errand: ${typed.size} random sentences, the slowest in %.2f ms".format(Locale.ROOT, slowest))
+        assertTrue("$slowest", slowest < 10)
+    }
+}

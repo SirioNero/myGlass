@@ -149,6 +149,15 @@ class PlanTest {
             assertFalse(title, Written(title, day, by = Clue.Hour, begin = LocalTime.of(7, 0)).shown)
         for (typed in listOf("comprare una sveglia domani alle 15", "riparare il timer del forno domani alle 10", "dentista alle 7"))
             assertTrue(typed, written(typed)?.shown == true)
+        // Who is to be woken is an event: the card of a clock could not say that name. A little word after the alarm is no name.
+        for (typed in listOf("sveglia Anna alle 7", "sveglia la nonna alle 7", "svegliami Luca alle 6", "set an alarm Anna at 7", "timer forno alle 8"))
+            assertTrue(typed, written(typed)?.shown == true)
+        for (typed in listOf("sveglia per la palestra alle 7", "metti la sveglia per le 7", "svegliami alle 7 per favore", "set an alarm for the gym at 7"))
+            assertFalse(typed, written(typed)?.shown == true)
+        // «presto» is nobody to wake: an alarm, with the card of the clock, and no new event.
+        for (typed in listOf("sveglia presto domani alle 6", "svegliami presto domani alle 6", "set an alarm early tomorrow at 6"))
+            assertFalse(typed, written(typed)?.shown == true)
+        assertEquals("Sveglia Anna", written("sveglia Anna alle 7")!!.heading())
         for (title in listOf("comprare una sveglia", "riparare il timer", "wake for grandpa", "set up the meeting"))
             assertTrue(title, Written(title, day, by = Clue.Hour, begin = LocalTime.of(15, 0)).shown)
     }
@@ -217,12 +226,14 @@ class PlanTest {
 
     @Test
     fun `the page of the search makes the promise of the card, with its words`() {
-        // «Si apre in Calendario, già riempito» on the card is «Come …: si apre in Calendario, già riempito, solo se tocchi la riga» there.
+        // «Si apre in Calendario, già riempito» on the card is «Come …: si apre in Calendario, già riempito, solo se tocchi la riga» there;
+        // a space that does not break the line is a space.
+        fun spaced(text: String) = text.replace("\\u00A0", " ").replace('\u00A0', ' ')
         for (folder in listOf("values", "values-it")) {
             val texts = texts(folder)
             for ((card, page) in listOf("find_plan_opens" to "search_new_events_detail", "find_plan_opens_any" to "search_new_events_detail_any")) {
-                val promise = texts.getValue(card).replaceFirstChar { it.lowercase() }
-                assertTrue("$folder: ${texts.getValue(page)}", ": $promise, " in texts.getValue(page))
+                val promise = spaced(texts.getValue(card)).replaceFirstChar { it.lowercase() }
+                assertTrue("$folder: ${texts.getValue(page)}", ": $promise, " in spaced(texts.getValue(page)))
             }
         }
     }

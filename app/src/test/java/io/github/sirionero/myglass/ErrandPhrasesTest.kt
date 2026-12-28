@@ -1,0 +1,160 @@
+package io.github.sirionero.myglass
+
+import io.github.sirionero.myglass.search.shown
+import io.github.sirionero.myglass.search.writtenIn
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.LocalDateTime
+import java.util.Locale
+
+/**
+ * The four sentences of the head of the voice (search/Errand.kt) as people say them, and as a voice writes them: Whisper, myCar and
+ * Home Assistant in the trials of design-1.0-voice.md, with their capitals, their final signs and their mistakes; and as a hand types
+ * them, without accents or apostrophes. Fifty and more for each, then what looks like one and is not. On Monday 28 December 2026, at
+ * ten in the evening in Rome; the names are made up.
+ */
+class ErrandPhrasesTest {
+    private fun check(phrases: List<Pair<String, String>>, least: Int = 50) {
+        assertTrue("${phrases.size}", phrases.size >= least)
+        val wrong = phrases.mapNotNull { (typed, wanted) -> errandAt(typed).said().takeIf { it != wanted }?.let { "«$typed»: $it, not $wanted" } }
+        assertEquals(wrong.joinToString("\n"), 0, wrong.size)
+    }
+
+    @Test
+    fun `where X, fifty ways`() = check(
+        listOf(
+            "dov'è Anna" to "where Anna", "Dov'è Anna?" to "where Anna", "dov’è Anna Rossi" to "where Anna Rossi", "dove è Luca" to "where Luca",
+            "Dove Anna?" to "where Anna", "dove si trova Luca" to "where Luca", "dove sta la nonna" to "where nonna", "where is Anna" to "where Anna",
+            "Where's Luca?" to "where Luca", "where is grandma" to "where grandma", "Dov'è il nonno?" to "where nonno", "dov'è mamma" to "where mamma",
+            "Dov'è papà?" to "where papà", "Dov'è Marco Bianchi?" to "where Marco Bianchi", "dove sta il gatto" to "where gatto",
+            "dove si trova la mamma" to "where mamma", "where is Mom" to "where Mom", "where's dad" to "where dad", "Where is Sara?" to "where Sara",
+            "where is the kid" to "where kid", "Dov'è Chiara." to "where Chiara", "DOV'È ANNA" to "where ANNA", "dov e Anna" to "where Anna",
+            "dove e Luca" to "where Luca", "dov'e Luca" to "where Luca", "dove Luca" to "where Luca", "Dove si trova Paolo?" to "where Paolo",
+            "dove sta Francesca" to "where Francesca", "where's Anna Rossi" to "where Anna Rossi", "per favore dov'è Anna" to "where Anna",
+            "dov'è Anna per favore" to "where Anna", "Dov'è Luca, grazie." to "where Luca", "where is Anna please" to "where Anna",
+            "please where is Luca" to "where Luca", "Dove sta Giorgio?" to "where Giorgio", "dove si trova la zia" to "where zia",
+            "dov'è lo zio" to "where zio", "Where is Grandpa?" to "where Grandpa", "dov'è la Giulia" to "where Giulia", "dov'è il Marco" to "where Marco",
+            "Dov'è Anna!?" to "where Anna", "«Dov'è Anna?»" to "where Anna", "dov'è Anna..." to "where Anna", "Dov è Anna" to "where Anna",
+            "dov'é Anna" to "where Anna", "Where s Luca" to "where Luca", "dove sta Martina" to "where Martina", "dove si trova Lorenzo" to "where Lorenzo",
+            "dov'è Elena?" to "where Elena", "Dove Elena." to "where Elena", "where's Mum" to "where Mum", "Dov'è la nonna Maria?" to "where nonna Maria",
+            "dove sta lo zio Pino" to "where zio Pino", "Dove si trova Anna adesso?" to "where Anna adesso",
+            // As Whisper and myCar wrote it, with a made-up name.
+            "Dov'è Ada?" to "where Ada", "Dove Ada?" to "where Ada", "Dove Adda?" to "where Adda",
+        ),
+    )
+
+    @Test
+    fun `a verb of the house, fifty ways`() = check(
+        listOf(
+            "accendi la luce in cucina" to "On luce in cucina", "Accendi la luce in cucina." to "On luce in cucina", "spegni la plafoniera" to "Off plafoniera",
+            "spegni le luci del soggiorno" to "Off luci del soggiorno", "apri le tapparelle in sala" to "Open tapparelle in sala", "chiudi la tenda" to "Close tenda",
+            "apri Spotify" to "Open Spotify", "apri il wifi" to "Open wifi", "turn on the kitchen light" to "On kitchen light", "turn the porch light off" to "Off porch light",
+            "accendere la luce" to "On luce", "spegnere il condizionatore" to "Off condizionatore", "aprire il garage" to "Open garage", "chiudere le persiane" to "Close persiane",
+            "switch on the lamp" to "On lamp", "switch off the TV" to "Off TV", "turn off the lights" to "Off lights", "open the blinds" to "Open blinds",
+            "close the curtains" to "Close curtains", "switch the fan on" to "On fan", "turn the heating on" to "On heating", "Accendi la TV." to "On TV",
+            "spegni tutto" to "Off tutto", "accendi la lampada del salotto" to "On lampada del salotto", "Spegni la luce della camera." to "Off luce della camera",
+            "apri la porta" to "Open porta", "chiudi il cancello" to "Close cancello", "apri le impostazioni" to "Open impostazioni", "apri WhatsApp" to "Open WhatsApp",
+            "Apri Telegram." to "Open Telegram", "open Settings" to "Open Settings", "open Firefox" to "Open Firefox", "accendi il ventilatore" to "On ventilatore",
+            "spegni la presa" to "Off presa", "accendi la stufa" to "On stufa", "spegni il riscaldamento" to "Off riscaldamento", "per favore accendi la luce" to "On luce",
+            "accendi la luce per favore" to "On luce", "spegni la luce, grazie" to "Off luce", "please turn on the light" to "On light",
+            "turn off the light please" to "Off light", "ACCENDI LA LUCE" to "On LUCE", "accendi luce cucina" to "On luce cucina", "spegni luci" to "Off luci",
+            "Apri la finestra della cucina." to "Open finestra della cucina", "chiudi la serranda" to "Close serranda", "apri il bluetooth" to "Open bluetooth",
+            "apri la fotocamera" to "Open fotocamera", "close the garage door" to "Close garage door", "open the front door" to "Open front door",
+            "turn on the living room lights" to "On living room lights", "switch off the kitchen light" to "Off kitchen light", "accendi l'abat-jour" to "On abat-jour",
+            "spegni l'albero di Natale" to "Off albero di Natale", "Accendi la luce in cucina!" to "On luce in cucina", "Spegni la luce in camera da letto" to "Off luce in camera da letto",
+            // As Whisper and myCar wrote it; espeak's «A gente a ucce in cucchia.» is nothing.
+            "Accendi la luce in cucina?" to "On luce in cucina",
+        ),
+    )
+
+    @Test
+    fun `a timer, fifty ways`() = check(
+        listOf(
+            "timer di 10 minuti" to "timer 600", "attiva un timer di dieci minuti" to "timer 600", "Attiva un timer di 10 minuti." to "timer 600",
+            "imposta un timer da 5 min" to "timer 300", "metti il timer a mezz'ora" to "timer 1800", "timer 1 ora e 20" to "timer 4800", "timer di 90 secondi" to "timer 90",
+            "set a timer for 10 minutes" to "timer 600", "set a 5 minute timer" to "timer 300", "timer for half an hour" to "timer 1800",
+            "Attiva un timer di dieci minuti." to "timer 600", "avvia un timer di 3 minuti" to "timer 180", "fai partire un timer di 15 minuti" to "timer 900",
+            "timer 10 minuti" to "timer 600", "timer da 20 minuti" to "timer 1200", "timer per 25 minuti" to "timer 1500", "metti un timer di un quarto d'ora" to "timer 900",
+            "imposta il timer a 45 minuti" to "timer 2700", "timer di un'ora" to "timer 3600", "timer di un'ora e mezza" to "timer 5400", "timer di 2 ore" to "timer 7200",
+            "timer 1h30" to "timer 5400", "timer di 1,5 ore" to "timer 5400", "timer di 2 minuti e 30 secondi" to "timer 150", "timer di 30 secondi" to "timer 30",
+            "timer di un minuto" to "timer 60", "timer di sessanta secondi" to "timer 60", "timer di novanta minuti" to "timer 5400",
+            "timer di tre quarti d'ora" to "timer 2700", "metti un timer di 8 minuti per favore" to "timer 480", "timer di 12 minuti, grazie" to "timer 720",
+            "set a timer for 30 seconds" to "timer 30", "set timer for 15 minutes" to "timer 900", "start a timer for 20 minutes" to "timer 1200",
+            "start a 10 minute timer" to "timer 600", "set a 2 hour timer" to "timer 7200", "timer for 45 minutes" to "timer 2700",
+            "set a timer for an hour and a half" to "timer 5400", "set a timer for ninety seconds" to "timer 90", "timer for 1 hour 30 minutes" to "timer 5400",
+            "set a timer for 1 hour and 15 minutes" to "timer 4500", "timer 5 min" to "timer 300", "timer 10 mins" to "timer 600", "timer 2 hrs" to "timer 7200",
+            "timer 1 hr" to "timer 3600", "timer 45 secs" to "timer 45", "timer 10 sec" to "timer 10", "TIMER DI 10 MINUTI" to "timer 600", "timer di 24 ore" to "timer 86400",
+            "set a timer for a quarter of an hour" to "timer 900", "please set a timer for 5 minutes" to "timer 300", "set a timer for 5 minutes please" to "timer 300",
+            "timer di 1 ora, 20 minuti e 30 secondi" to "timer 4830", "timer di cinque minuti" to "timer 300", "timer di venti minuti" to "timer 1200",
+            "timer di quaranta minuti" to "timer 2400", "set a timer for ten minutes" to "timer 600", "timer di 10 minuti." to "timer 600", "10 minute timer" to "timer 600",
+            "a 10-minute timer" to "timer 600", "imposta un timer di 2 minuti e 30" to "timer 150",
+            // As Whisper, myCar and Home Assistant wrote it.
+            "Attiva un timer di 10 minuti." to "timer 600", "attiva un timer di 10 minuti" to "timer 600",
+        ),
+    )
+
+    @Test
+    fun `an alarm, fifty ways`() = check(
+        listOf(
+            "sveglia alle 7" to "alarm 2026-12-29 07:00", "svegliami alle 7" to "alarm 2026-12-29 07:00", "metti la sveglia alle sette e mezza" to "alarm 2026-12-29 07:30",
+            "Metti la sveglia alle sette." to "alarm 2026-12-29 07:00", "sveglia domani alle 6:45" to "alarm 2026-12-29 06:45", "punta la sveglia alle 5" to "alarm 2026-12-29 05:00",
+            "sveglia alle 23" to "alarm 2026-12-28 23:00", "svegliami tra 20 minuti" to "alarm 2026-12-28 22:20", "set an alarm for 7am" to "alarm 2026-12-29 07:00",
+            "wake me up at 6:30" to "alarm 2026-12-29 06:30", "sveglia alle 6" to "alarm 2026-12-29 06:00", "svegliami alle 6" to "alarm 2026-12-29 06:00",
+            "sveglia alle 6:30" to "alarm 2026-12-29 06:30", "sveglia alle 6.30" to "alarm 2026-12-29 06:30", "sveglia alle 7 e un quarto" to "alarm 2026-12-29 07:15",
+            "sveglia alle 8 meno un quarto" to "alarm 2026-12-29 07:45", "metti la sveglia alle 6" to "alarm 2026-12-29 06:00", "imposta la sveglia alle 7:15" to "alarm 2026-12-29 07:15",
+            "imposta una sveglia per le 6" to "alarm 2026-12-29 06:00", "metti una sveglia alle 5:30" to "alarm 2026-12-29 05:30", "svegliami domani alle 7" to "alarm 2026-12-29 07:00",
+            "svegliami alle sei e mezza" to "alarm 2026-12-29 06:30", "sveglia alle sei" to "alarm 2026-12-29 06:00", "Sveglia alle 7, per favore." to "alarm 2026-12-29 07:00",
+            "per favore svegliami alle 7" to "alarm 2026-12-29 07:00", "svegliami alle 7 grazie" to "alarm 2026-12-29 07:00", "set an alarm for 6:30 am" to "alarm 2026-12-29 06:30",
+            "set alarm at 7" to "alarm 2026-12-29 07:00", "set an alarm at 5am" to "alarm 2026-12-29 05:00", "alarm at 6:30" to "alarm 2026-12-29 06:30",
+            "alarm for 7am" to "alarm 2026-12-29 07:00", "wake me up at 7" to "alarm 2026-12-29 07:00", "wake me at 6" to "alarm 2026-12-29 06:00",
+            "Wake me up at 7:30." to "alarm 2026-12-29 07:30", "set an alarm for 11pm" to "alarm 2026-12-28 23:00", "set an alarm for tomorrow at 8" to "alarm 2026-12-29 08:00",
+            "sveglia domani alle 8" to "alarm 2026-12-29 08:00", "metti la sveglia domani alle 6 e mezza" to "alarm 2026-12-29 06:30", "svegliami alle 5 e 40" to "alarm 2026-12-29 05:40",
+            "sveglia alle 22:30" to "alarm 2026-12-28 22:30", "sveglia alle 23:59" to "alarm 2026-12-28 23:59", "svegliami alle 9" to "alarm 2026-12-29 09:00",
+            "sveglia alle 10" to "alarm 2026-12-29 10:00", "sveglia alle 11" to "alarm 2026-12-29 11:00", "sveglia alle 13" to "alarm 2026-12-29 13:00",
+            "svegliami tra un'ora" to "alarm 2026-12-28 23:00", "svegliami tra mezz'ora" to "alarm 2026-12-28 22:30", "sveglia tra 10 minuti" to "alarm 2026-12-28 22:10",
+            "svegliami tra 2 ore" to "alarm 2026-12-29 00:00", "metti la sveglia alle 7 di mattina" to "alarm 2026-12-29 07:00", "sveglia alle 7:00" to "alarm 2026-12-29 07:00",
+            "sveglia 7:00" to "alarm 2026-12-29 07:00", "SVEGLIA ALLE 7" to "alarm 2026-12-29 07:00", "Svegliami alle 6:15." to "alarm 2026-12-29 06:15",
+            "metti la sveglia per le 7" to "alarm 2026-12-29 07:00", "Puntami la sveglia alle 6." to "alarm 2026-12-29 06:00",
+            "sveglia presto domani alle 6" to "alarm 2026-12-29 06:00", "svegliami presto domani alle 6" to "alarm 2026-12-29 06:00",
+            "set an alarm early tomorrow at 6" to "alarm 2026-12-29 06:00",
+            // As myCar wrote it; Whisper's «Mettilas Vialesete» is nothing.
+            "Metti la sveglia alle sette." to "alarm 2026-12-29 07:00",
+        ),
+    )
+
+    @Test
+    fun `what looks like one of them and is not, asks nothing`() = check(
+        listOf(
+            // Alone: the search of always, the actions of the clock among them.
+            "dove" to "-", "dov'è" to "-", "where" to "-", "accendi" to "-", "apri" to "-", "spegni" to "-", "timer" to "-", "sveglia" to "-", "alarm" to "-",
+            // Not where the sentence opens with it, or a longer word.
+            "di dov'è Anna" to "-", "dovete chiamare Anna" to "-", "where to eat" to "-", "spegnimento automatico" to "-", "accensione auto" to "-",
+            "aperitivo stasera" to "-", "chiusura negozi" to "-", "timeriffic" to "-", "svegliarsi presto" to "-",
+            // A timer with an hour, a label, something to buy, more than a day.
+            "timer alle 15" to "-", "timer di 10 minuti per la pasta" to "-", "comprare un timer da cucina" to "-", "timer di 25 ore" to "-",
+            // An alarm on another day, that repeats, something to do, who is to be woken, with a label.
+            "sveglia giovedì alle 7" to "-", "sveglia ogni giorno alle 7" to "-", "comprare una sveglia domani alle 15" to "-", "sveglia Anna alle 7" to "-",
+            "sveglia la nonna alle 7" to "-", "sveglia per la palestra alle 7" to "-",
+            // Two orders.
+            "accendi la luce e spegni la tv" to "-", "dov'è Anna e accendi la luce" to "-",
+            // What Whisper and espeak made of the words: nothing.
+            "Mettilas Vialesete" to "-", "Mettilas vi alle sete." to "-", "A gente a ucce in cucchia." to "-", "Dentista martedielle 15" to "-",
+            "Dentista Marte di alle 15" to "-", "Dentista martedì alle quindici?" to "-", "Dentista martedì alle 15." to "-",
+        ),
+        least = 30,
+    )
+
+    private fun written(typed: String) =
+        writtenIn(typed, LocalDateTime.parse(ERRAND_AT).atZone(ERRAND_ZONE).toInstant().toEpochMilli(), ERRAND_ZONE, Locale.ITALY)
+
+    @Test
+    fun `an alarm that the clock sets has no card of an event, and one that it cannot say has one`() {
+        for (typed in listOf("sveglia alle 7", "svegliami alle 7", "Metti la sveglia alle sette.", "set an alarm for 7am", "wake me up at 6:30", "sveglia per la palestra alle 7"))
+            assertFalse(typed, written(typed)?.shown == true)
+        for (typed in listOf("sveglia Anna alle 7", "sveglia la nonna alle 7", "comprare una sveglia domani alle 15", "accendi la luce alle 8", "Dentista martedì alle 15."))
+            assertTrue(typed, written(typed)?.shown == true)
+        assertEquals("sveglia Anna", written("sveglia Anna alle 7")?.title)
+    }
+}

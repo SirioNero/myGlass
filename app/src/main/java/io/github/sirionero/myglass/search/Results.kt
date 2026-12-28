@@ -87,11 +87,16 @@ import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
 import io.github.sirionero.myglass.ui.finger
 import io.github.sirionero.myglass.ui.press
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import java.time.ZoneId
 
 /** How many rows of apps there are at the most: of those there are no others to ask for. */
 private const val APP_ROWS = 2
+
+/** A little after an alarm rings its card goes: by then the clock has rung it, and the words say another day. */
+private const val RINGS_AFTER = 50L
 
 /** In a row of the pane: what is before the first thing in it, and where its text begins, which is where the lines between two rows do. */
 internal val ROW_SIDE = 16.dp
@@ -139,7 +144,6 @@ fun SearchResults(
     val stores by search.stores.all.collectAsStateWithLifecycle()
     val on = sources.on
     val home = remember(stores, sources.choices.store) { search.stores.home(sources.choices.store) }
-    val now = remember(typed, apps, on, ready) { search.now(typed, apps, on) }
     // Where a touch on the row of a note sends what is typed, if somebody chose that: it changes only on the page of the search.
     val jotTo by search.notes.writes.collectAsStateWithLifecycle()
     // Who opens a new event: when that changes, the card says the other one, or goes.
@@ -159,6 +163,19 @@ fun SearchResults(
     // When these words were written, which a new event is read from: «domani» stays the day it was, also in a search found again after
     // midnight, and «tra due ore» does not move while the rows come.
     val writtenAt = remember(typed) { reopened.writtenAt(typed, System.currentTimeMillis()) }
+    // What the words ask, read as they were written: «dov'è Anna», «accendi la luce», «timer di 10 minuti», «sveglia alle 7».
+    val errand = remember(typed, writtenAt) { search.errand(typed, writtenAt) }
+    // Who sets a timer or an alarm: when that changes, the card says the other one, or goes. And so it goes when its alarm rings.
+    val clocks by search.clocks.apps.collectAsStateWithLifecycle()
+    var rang by remember(errand) { mutableStateOf(false) }
+    LaunchedEffect(errand) {
+        val alarm = errand as? Errand.Alarm ?: return@LaunchedEffect
+        delay((alarm.rings(ZoneId.systemDefault()) - System.currentTimeMillis()).coerceAtLeast(0) + RINGS_AFTER)
+        rang = true
+    }
+    val now = remember(typed, apps, on, ready, errand, clocks, rang) { search.now(typed, apps, on, errand) }
+    // The button of the verb that the words asked, «accendi la luce»: in the accent on one row of the house alone.
+    val accent = remember(typed, errand) { (errand as? Errand.Turn)?.let { Accent(it.verb) } }
     val last = remember(typed, on, ready, stores, now, jotTo, newEvents, writtenAt) { search.last(typed, on, now, jots = jotTo != null, at = writtenAt) }
     // The music apps that are on, those that refused, and what those that were asked said: all of it changes only with a touch.
     val players = search.players
@@ -176,14 +193,14 @@ fun SearchResults(
     LaunchedEffect(typed, apps, on, ready, jotTo) {
         // The places that somebody has just allowed with these words already there.
         val more = if (tail.of == typed) on - tail.on else emptySet()
-        val patience = patience(read = search.hasRead(on, typed), allowed = !search.hasRead(more, typed))
+        val patience = patience(read = search.hasRead(on, typed), allowed = !search.hasRead(more, typed), house = Group.House in on && search.waitsForHouse(errand))
         var whole = false
         val made = last.mapTo(HashSet()) { it.group }
         fun found(all: Answers<Found>) {
             tail = Tail(typed, on, all, whole, made)
         }
         gather(
-            search.slow(typed, on, patience), last, patience, search.aside(typed, on),
+            search.slow(typed, on, patience, errand), last, patience, search.aside(typed, on, errand),
             // The page that says where to look covers the rows, and what is turned on there may take longer to come.
             seen = { !searching.options },
             all = {
@@ -203,7 +220,7 @@ fun SearchResults(
     // The rows that look for the words inside the music and video apps that are on, made of the words alone as the web: one that has
     // just said no to these words keeps its place until other words.
     val saidNo = asked.filter { it.heard == Heard.Refused }.mapTo(HashSet()) { it.app }
-    val sendable = remember(typed) { search.canSend(typed) }
+    val sendable = remember(typed, on, clocks, rang) { search.canSend(typed, on, writtenAt) }
     val inside = remember(typed, sendable, on, musicApps, chosen.players, granted.players, refused, saidNo, car, apps) {
         val lit = musicApps.orEmpty().filter { playerLine(it.app, chosen.players, granted.players) == PlayerLine.On }.inRow(refused, saidNo)
         // A row for each service of myCar, that of its app where that is on the phone: never two.
@@ -249,7 +266,7 @@ fun SearchResults(
     val jotOffered = notesGo && chosen.notes == null && Group.Jot.name !in chosen.quiet && writes(tail.of, now)
     val offered = offers(tail.of) { if (it == Group.Jot) jotOffered else sources.offers(it) }
     // And last the music apps, where one lets itself be searched, none is on, and the words may go to one.
-    val wordsGo = remember(tail.of) { search.canSend(tail.of) }
+    val wordsGo = remember(tail.of, on, clocks, rang) { search.canSend(tail.of, on, writtenAt) }
     val toPlayers = sources.offersPlayers && wordsGo &&
         mayOfferPlayers(musicApps.orEmpty().filter { it.medium == Medium.Music }.map { it.app }, chosen.players, granted.players, refused)
     val pane = pieces(now.filter { it.group != Group.Apps }, within, offered, late, playersOffered(tail.of, offered, toPlayers))
@@ -309,16 +326,18 @@ fun SearchResults(
                 val more = pieces == null && others(section)
                 val some = if (pieces != null) emptyList() else if (more) section.rows.take(few(section)) else section.rows
                 if (section.group == Group.House) {
+                    accent?.rows = some.filterIsInstance<Found.OfHouse>().map { it.id }
                     HouseHeading(searching, some.flatMap { it.houseIds }, Modifier.padding(start = ROW_SIDE, end = ROW_SIDE, bottom = 8.dp))
                 } else if (title != null) {
-                    // The events of a day that was typed are under its name.
-                    Heading(section.group, dayOf(section)?.let { dayTitle(it) } ?: stringResource(title), home)
+                    // The events of a day that was typed are under its name; a new alarm under its own.
+                    val alarm = (section.rows.firstOrNull() as? Found.Clock)?.errand is Errand.Alarm
+                    Heading(section.group, dayOf(section)?.let { dayTitle(it) } ?: stringResource(if (alarm) R.string.find_clock_alarm else title), home)
                 }
                 for ((number, one) in some.withIndex()) key(one.id) {
                     // Under the board of a room what else was found is further down, and not one more of its rows.
                     if (number > 0 && some[number - 1] is Found.Board) Spacer(Modifier.height(20.dp))
                     else if (number > 0) Hair(seen = !lit(one) && !lit(some[number - 1]))
-                    FoundRow(searching, one, one == best, home, typed, sight, apps, jotted, extent, unfolded) { unfolded += it }
+                    FoundRow(searching, one, one == best, home, typed, sight, apps, jotted, extent, unfolded, accent) { unfolded += it }
                 }
                 if (more) {
                     Hair(seen = !lit(some.last()))
@@ -483,6 +502,7 @@ internal fun More(left: Int, show: () -> Unit) {
 private val Group.title: Int
     get() = when (this) {
         Group.Sums -> R.string.find_sums
+        Group.Clock -> R.string.find_clock_timer
         Group.Apps -> R.string.find_apps
         Group.Actions -> R.string.find_actions
         Group.Chats -> R.string.find_chats
@@ -525,6 +545,7 @@ private fun FoundRow(
     jotted: Jotting,
     extent: Extent,
     unfolded: Set<String>,
+    accent: Accent? = null,
     unfold: (app: String) -> Unit,
 ) {
     val search = searching.search
@@ -589,7 +610,7 @@ private fun FoundRow(
             // Not every app says who wrote.
             MessageRow(searching, one, best, one.found.said, does, one.found.said.who.ifEmpty { one.app.label }) { AppMark(one.app, bare) }
         }
-        is Found.OfHouse -> HouseRow(searching, one, best, typed, sight)
+        is Found.OfHouse -> HouseRow(searching, one, best, typed, sight, accent)
         is Found.Board -> RoomBoard(searching, one.rooms, typed, sight)
         is Found.Somebody -> PersonRow(searching, one, best, one.thing, one.contact, sight)
         is Found.Document -> {
@@ -634,6 +655,7 @@ private fun FoundRow(
         }
         is Found.FromWeb -> FromWebRow(searching, one, sight)
         is Found.Plan -> PlanCard(searching, one, apps)
+        is Found.Clock -> ClockCard(searching, one, apps)
         is Found.Jot -> JotRowView(searching, jotted, sight.calm, apps)
         is Found.Listen -> ListenRow(searching, one, sight.calm, extent, apps, unfolded, unfold)
         is Found.InStore -> {

@@ -116,6 +116,31 @@
     <string name="find_plan_opens_repeats">Si apre in %1$s: controlla che si ripeta</string>
     <string name="find_plan_opens_any_repeats">Si apre nel calendario: controlla che si ripeta</string>
     <string name="find_plan_spoken">Nuovo impegno: %1$s, %2$s. %3$s</string>
+    <string name="find_clock_timer">Nuovo timer</string>
+    <string name="find_clock_alarm">Nuova sveglia</string>
+    <plurals name="find_clock_hours">
+        <item quantity="one">%1$d ora</item>
+        <item quantity="many">%1$d ore</item>
+        <item quantity="other">%1$d ore</item>
+    </plurals>
+    <plurals name="find_clock_minutes">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="many">%1$d minuti</item>
+        <item quantity="other">%1$d minuti</item>
+    </plurals>
+    <plurals name="find_clock_seconds">
+        <item quantity="one">%1$d secondo</item>
+        <item quantity="many">%1$d secondi</item>
+        <item quantity="other">%1$d secondi</item>
+    </plurals>
+    <string name="find_clock_then">e %1$s</string>
+    <string name="find_clock_starts">Avvialo con %1$s</string>
+    <string name="find_clock_sets">Mettila con %1$s</string>
+    <string name="find_clock_opens_timer">Si apre %1$s: lì lo avvii tu</string>
+    <string name="find_clock_opens_alarm">Si apre %1$s: lì la metti tu</string>
+    <string name="find_clock_start_in">Avvia in %1$s</string>
+    <string name="find_clock_set_in">Metti in %1$s</string>
+    <string name="find_clock_spoken">%1$s: %2$s. %3$s</string>
     <string name="find_web">Sul web</string>
     <string name="find_stores">Negli store</string>
     <string name="find_most">Più usate</string>
@@ -460,8 +485,11 @@
     <string name="search_downloads">App da scaricare</string>
     <string name="search_downloads_detail">Le app di F-Droid che non hai</string>
     <string name="search_new_events">Nuovi impegni</string>
-    <string name="search_new_events_detail">Come “dentista martedì alle 15”: si apre in %1$s, già riempito, solo se tocchi la riga</string>
+    <string name="search_new_events_detail">Come “dentista martedì alle 15”: si apre in\u00A0%1$s, già riempito, solo se tocchi la riga</string>
     <string name="search_new_events_detail_any">Come “dentista martedì alle 15”: si apre nel calendario, già riempito, solo se tocchi la riga</string>
+    <string name="search_clocks">Timer e sveglie</string>
+    <string name="search_clocks_detail">Come “timer di 10 minuti”: lo\u00A0avvia %1$s, solo se tocchi la riga</string>
+    <string name="search_clocks_detail_opens">Come “timer di 10 minuti”: si apre %1$s, e lo avvii lì</string>
     <string name="search_web_detail">Il browser si apre solo se scegli quel risultato</string>
     <string name="search_stores_detail">Una riga per ogni store che sa cercare</string>
     <string name="search_from_web">Risultati dal web</string>
@@ -527,7 +555,7 @@
         <item quantity="one">%1$d mese</item>
         <item quantity="other">%1$d mesi</item>
     </plurals>
-    <string name="search_private">Quello che scrivi resta su questo telefono, e messaggi, note e impegni nuovi non finiscono mai né in una ricerca tenuta né tra le Ultime ricerche. Le parole escono solo quando apri un risultato in un’altra app, o tocchi una riga che dice dove le manda: “Nuovo impegno” al calendario, “Cerca … in” a un’app di musica o di video, “Scrivi … in” a un elenco o a un’app di note, “Mostra risultati dal web” a Wikipedia. Messaggi e impegni li legge e basta: non li salva, e non li manda a nessuno se non lo chiedi tu.</string>
+    <string name="search_private">Quello che scrivi resta su questo telefono, e messaggi, note, impegni, timer e sveglie nuovi non finiscono mai né in una ricerca tenuta né tra le Ultime ricerche. Le parole escono solo quando apri un risultato in un’altra app, o tocchi una riga che dice dove le manda: “Nuovo impegno” al calendario, “Nuovo timer” e “Nuova sveglia” all’orologio, solo quanto e a che ora, “Cerca … in” a un’app di musica o di video, “Scrivi … in” a un elenco o a un’app di note, “Mostra risultati dal web” a Wikipedia. Messaggi e impegni li legge e basta: non li salva, e non li manda a nessuno se non lo chiedi tu.</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_bluetooth">Bluetooth</string>
     <string name="page_network">Rete e internet</string>

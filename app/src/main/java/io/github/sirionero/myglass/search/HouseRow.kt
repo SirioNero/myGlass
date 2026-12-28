@@ -129,10 +129,11 @@ internal fun Around(searching: Searching, sight: InSight) {
 /**
  * A thing of the house: what it is, where it is and how, and the button for what can be done with it from here. All of that is
  * as its app has it now, wherever the row is. The thing may be gone from there meanwhile: then it stays as it was found, until
- * another letter, but there is nothing to do with it.
+ * another letter, but there is nothing to do with it. Where the words asked a verb, «accendi la luce», the button that says it is in
+ * the accent on one row alone ([accent]): the first that says it, for as long as it says it.
  */
 @Composable
-internal fun HouseRow(searching: Searching, one: Found.OfHouse, best: Boolean, typed: String, sight: InSight) {
+internal fun HouseRow(searching: Searching, one: Found.OfHouse, best: Boolean, typed: String, sight: InSight, accent: Accent? = null) {
     val house = searching.search.house
     val now by house.now.collectAsStateWithLifecycle()
     val source = searching.search.keeper.label
@@ -146,10 +147,13 @@ internal fun HouseRow(searching: Searching, one: Found.OfHouse, best: Boolean, t
     // Only what comes of a touch is read aloud by itself, and not every state that changes somewhere in the house.
     var touched by remember(one.id) { mutableStateOf(false) }
     DisposableEffect(sight, one.id) { onDispose { sight.gone(one.id) } }
+    // A level that is on its way is a bar's: meanwhile the button is the one that the thing has, and waits.
+    fun says(id: String): Verb? = now.doing[id]?.takeIf { it != Verb.Level } ?: now.thing(id)?.verb
+    val marked = accent != null && accent.of(accent.rows, ::says) == one.id
+    if (marked) SideEffect { accent?.drawn(one.id) }
     val act: @Composable (Modifier) -> Unit = { modifier ->
-        // A level that is on its way is a bar's: meanwhile the button is the one that the thing has, and waits.
         val verb = doing?.takeIf { it != Verb.Level } ?: known?.verb
-        if (verb != null) Act(verb, thing.kind, thing.title, line.toString().takeIf { !touched }, waits = doing != null, typed = typed, sight.calm, modifier) {
+        if (verb != null) Act(verb, thing.kind, thing.title, line.toString().takeIf { !touched }, waits = doing != null, typed = typed, sight.calm, modifier, marked) {
             touched = true
             searching.touch(one.id, thing.kind, it)
         }
@@ -243,7 +247,7 @@ internal fun Parts(parts: List<String>, colour: Color, modifier: Modifier = Modi
  * when it changes there. Null if the row itself says what changes.
  */
 @Composable
-private fun Act(verb: Verb, kind: ThingKind, title: String, under: String?, waits: Boolean, typed: String, calm: Calm, modifier: Modifier, run: (Verb) -> Unit) {
+private fun Act(verb: Verb, kind: ThingKind, title: String, under: String?, waits: Boolean, typed: String, calm: Calm, modifier: Modifier, marked: Boolean, run: (Verb) -> Unit) {
     val theme = LocalTheme.current
     val press = remember(typed, calm) { Press(calm) }
     var asks by remember(press) { mutableStateOf(false) }
@@ -308,11 +312,12 @@ private fun Act(verb: Verb, kind: ThingKind, title: String, under: String?, wait
             )
             .size(wide + WORD_SIDE * 2, ButtonHeight)
             .clip(CircleShape)
-            .background(if (asks) theme.own.accent else theme.hint),
+            .background(if (asks || marked) theme.own.accent else theme.hint),
         Alignment.Center,
     ) {
         // The name of the button has this word too: who has the screen read would hear it twice.
-        Say(word, WORD, if (asks) theme.own.onAccent else if (waits) theme.ink.copy(alpha = WAITS) else theme.ink, Modifier.clearAndSetSemantics { }, lines = 1)
+        val ink = if (asks || marked) theme.own.onAccent else theme.ink
+        Say(word, WORD, if (waits) ink.copy(alpha = WAITS) else ink, Modifier.clearAndSetSemantics { }, lines = 1)
     }
 }
 

@@ -91,9 +91,31 @@
     (`whoLives` in `Search.kt`); senza, un tocco la apre nella sua app, se lei la mostra. Vai apre solo il contatto, mai la
     sua app né la mappa. Con l'interruttore «dove» della fonte spento la riga ha solo il nome e dice che la fonte non dice dove
     si trova, senza freccia. Con l'elenco della casa in memoria queste righe sono le prime tra le persone; senza, arrivano dopo,
-    in fondo, con le cose di casa (`Search.aside`), e non spostano quello che c'è.
+    in fondo, con le cose di casa (`Search.aside`), e non spostano quello che c'è. Le persone si cercano tutte insieme fuori dal
+    main thread (`slow`): ogni ritorno lì aspetta il suo turno, e sull'emulatore i tre di chi vive in casa passavano la pazienza
+    (150 ms), e Ginevra arrivava sotto il web, coi contatti accesi e spenti (`head-where`, `house-people`, 28 dicembre 2026). Così
+    le cose di casa (`ofHouse`): i due ritorni di «accendi la luce veranda» una volta su quattro la passavano, e la luce finiva
+    sotto il web (`head-lamp` su Android 17, `head-themes-more` su Android 15).
   - Un contatto ha un volto del suo colore (`Faces.kt`, `FaceTint.kt`: lo stesso nome ha sempre lo stesso colore) e, sotto, il
     tipo del numero come lo scrive Android («Cellulare · 055 123456», `People.kt`).
+  - Due frasi della testa della voce sono per la casa (`search/Errand.kt`, le regole in `ricerca-scrivere.md`, il disegno in
+    `.claude/compiti/design-1.0-head.md`). «accendi | spegni | apri | chiudi X» (e «accendere», «spegnere», «aprire»,
+    «chiudere»; «turn on | switch on | turn off | switch off | open | close X», «turn | switch X on | off») cerca X tra le cose
+    come se fosse scritta da sola, prima, e poi quello che trovano tutte le parole, senza doppi (`ofHouse(…, also)`); della
+    stanza vince quella di X. «dov'è | dove è | dove si trova | dove sta | dove X», «where is | where's | where X» cerca X tra
+    chi vive in casa e tra i contatti, prima di quello che trovano tutte le parole (`livesFor`). Aggiungono, non tolgono: una
+    frase presa male («Dov'è l'amore», una canzone) trova quello di sempre.
+  - **Una sola riga ha il tasto del verbo chiesto nell'accento** (`theme.own.accent`, la parola in `onAccent`, come «Conferma»):
+    la prima, nell'ordine in cui le righe sono, il cui tasto dice quel verbo adesso; ce l'ha finché lo dice, e non passa a
+    un'altra, nemmeno a una che arriva prima di lei (`accentOf` e `Accent` in `Errand.kt`, che `HouseRow` segna in un
+    `SideEffect` quando lo disegna). Toccato, il tasto dice l'altro verbo, e l'accento se ne va. Una luce già accesa ha
+    «Spegni» grigio; una stanza dà la sua plancia, senza accento; un cancello si vede, senza tasto. Prese e clima: «Accendi»
+    nell'accento, poi «Conferma». Il tasto lo preme solo un dito: Vai su una cosa fa quello di sempre (apre la sua pagina
+    nell'app, se lei la mostra), mai il verbo.
+  - **La casa si aspetta.** Con una di quelle frasi, Casa accesa e l'elenco fuori memoria, la casa va tra le fonti lente
+    (`slow`, non `aside`) con la pazienza di un posto appena permesso (3 s: `waitsForHouse`, `patience(house = true)`): se no
+    arriverebbe sotto il web, e Vai aprirebbe quello. Non finché la sua porta non è aperta (`Housed.open`): lì arriva da parte,
+    come senza la frase. Le righe che spinge giù valgono un tocco mezzo secondo dopo (`Arrivals`); oltre i 3 s va in fondo.
   - Da Plancia, dalla prima versione dopo la 0.1.38 (la seconda della porta), passano le stanze (le aree di Home Assistant,
     o quella del dispositivo), la luminosità e il volume di quello che myGlass può comandare, brano e artista di un lettore, e
     delle persone il nome; solo col suo interruttore «dove» anche se sono a casa o fuori, la zona, da quando e dove si trovano.

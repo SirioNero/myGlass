@@ -82,6 +82,9 @@ class Search private constructor(private val context: Context) {
     /** Who opens a new event, filled in with what is written in the search. */
     val newEvents = NewEvents(context)
 
+    /** Who sets a timer or an alarm that is asked in the search. */
+    val clocks = Clocks(context)
+
     /** The icons of the first apps to download, which are in the APK and go with their list. */
     val downloadIcons = DownloadIcons(context, PackedIcons(context))
     private val downloads = Shelf(scope, { Locale.getDefault().language }, emptyList(), downloadIcons::forget) { listed() }
@@ -227,7 +230,7 @@ class Search private constructor(private val context: Context) {
      * whether it is allowed now. Here a new one is written, and then where it finds something ([now] or [slow]).
      */
     internal fun source(group: Group): Source = when (group) {
-        Group.Sums, Group.Apps, Group.Pages, Group.Plan, Group.Web, Group.Stores, Group.Jot, Group.Listen, Group.Watch -> Source()
+        Group.Sums, Group.Clock, Group.Apps, Group.Pages, Group.Plan, Group.Web, Group.Stores, Group.Jot, Group.Listen, Group.Watch -> Source()
         Group.Actions -> Source(memory = quick.actions)
         Group.Chats -> Source(memory = quick.chats)
         Group.People -> Source(Asking.Window(Manifest.permission.READ_CONTACTS), people.all) { people.allowed }
@@ -260,6 +263,7 @@ class Search private constructor(private val context: Context) {
                     part { quick.read(list, choices.now.value) }
                     part { webs = context.webSearches() }
                     part { newEvents.look() }
+                    part { clocks.look(list) { app -> apps.opened.now.value[app.key]?.now(System.currentTimeMillis()) ?: 0.0 } }
                     launch { runCatching { players.look() }.onFailure { Log.w("myGlass", "The search does without the music apps: ${it.javaClass.simpleName}") } }
                     launch { runCatching { notes.look() }.onFailure { Log.w("myGlass", "The search does without the apps of notes: ${it.javaClass.simpleName}") } }
                     if (now != named) {
@@ -275,6 +279,7 @@ class Search private constructor(private val context: Context) {
                 if (state.value == 0) {
                     repeat(30) { for (typed in listOf("warm up", "3,5 km in mi")) now(typed, list, Group.entries.toSet()) }
                     repeat(30) { writtenIn("cena domani alle 20", System.currentTimeMillis(), ZoneId.systemDefault(), Locale.getDefault()) }
+                    repeat(30) { for (typed in listOf("timer di 10 minuti", "sveglia alle 7", "dov'è Anna")) errand(typed) }
                     state.value = 1
                 }
                 if (now != named) part { more(list) }.join()
@@ -325,9 +330,20 @@ class Search private constructor(private val context: Context) {
         }
     }
 
-    /** What is found at once, in the same frame as the letter, in the sources that are [on]. */
-    fun now(typed: String, list: List<AppEntry>, on: Set<Group>): List<Section<Found>> {
+    /**
+     * What [typed] asks, as it was written [at] (on the wall clock): «dov'è Anna», «accendi la luce», «timer di 10 minuti», «sveglia
+     * alle 7». Null where it asks none of them. What is typed goes nowhere from here.
+     */
+    fun errand(typed: String, at: Long = System.currentTimeMillis()): Errand? = errandIn(typed, at, ZoneId.systemDefault(), Locale.getDefault())
+
+    /**
+     * What is found at once, in the same frame as the letter, in the sources that are [on]. What the words ask ([errand]) adds: the card
+     * of a timer or an alarm, first after a sum, and the X of «apri X» among the apps and the pages, before what the whole words find.
+     */
+    fun now(typed: String, list: List<AppEntry>, on: Set<Group>, errand: Errand? = null): List<Section<Found>> {
         val wanted = Wanted(typed)
+        // «apri Spotify», «apri il wifi»: what is to be opened, as if it alone was typed.
+        val opening = (errand as? Errand.Turn)?.takeIf { it.verb == Verb.Open }?.what?.let(::Wanted)
         // An app installed a moment ago has its own name, and the rest from the next time.
         val names = known.takeIf { it.of == list } ?: Known(list, list.map { Named(Found.App(it), it.label) }).also { known = it }
         val opened = apps.opened.now.value
@@ -349,23 +365,42 @@ class Search private constructor(private val context: Context) {
         }
         return buildList {
             if (Group.Sums in on) add(Section(Group.Sums, listOfNotNull(amount(typed))))
+            if (Group.Clock in on) add(Section(Group.Clock, listOfNotNull(clockFor(errand, on))))
             val found = (if (home.isEmpty()) names.names else names.names + shortcuts.names) + secrets.names
             val all = if (asked) secrets.names.map { it.it } else emptyList()
-            add(Section(Group.Apps, (found.find(wanted, guess = true) { much(it.app) } + all).distinct()))
+            // Without guessing: of a word or two that are no app, a guess would open something that nobody asked for.
+            val named = opening?.let { found.find(it) { one -> much(one.app) } }.orEmpty()
+            add(Section(Group.Apps, (named + found.find(wanted, guess = true) { much(it.app) } + all).distinct()))
             if (Group.Actions in on && longer) add(Section(Group.Actions, quick.actions.all.find(wanted) { much(it.app) }.take(MOST)))
             if (Group.Chats in on && longer) add(Section(Group.Chats, quick.chats.all.find(wanted) { much(it.app) }.take(MOST)))
             // Among Android's settings, whose name it is: first, and there also where those are not looked for.
             val door = if (asked && space is PrivateSpace.Closed) listOf(Found.Space) else emptyList()
-            add(Section(Group.Pages, door + if (Group.Pages in on && longer) pages.find(wanted).take(MOST) else emptyList()))
+            val asPages = if (Group.Pages in on && longer) (opening?.let { pages.find(it) }.orEmpty() + pages.find(wanted)).distinct().take(MOST) else emptyList()
+            add(Section(Group.Pages, door + asPages))
         }.filter { it.rows.isNotEmpty() }
     }
 
-    /** Whether what is [typed] may go to a music app, with a touch on its name: words that may be a song, and say nothing of anybody. */
-    internal fun canSend(typed: String): Boolean = sendable(typed, sum = amount(typed) != null)
+    /**
+     * The card of a timer or an alarm that the [errand] asks for, with the sources that are [on], where a clock of the phone sets it; of
+     * an alarm only until it rings (clockCard). Which clock, Android said in [warm].
+     */
+    private fun clockFor(errand: Errand?, on: Set<Group>): Found.Clock? =
+        clockCard(errand, on, clocks.apps.value, System.currentTimeMillis(), ZoneId.systemDefault())
 
-    /** What is [typed] has reached [what]: among the recent searches, if it may be one ([searchedOf]). */
+    /**
+     * Whether what is [typed], as it was written [at], may go to a music app, with a touch on its name, with the sources that are [on]:
+     * words that may be a song, and say nothing of anybody. Not those of a sum, nor those under the card of a timer or an alarm, which
+     * are as sure as a sum; where there is no card («Timer e sveglie» off, no clock) they are words of always (clockCard).
+     */
+    internal fun canSend(typed: String, on: Set<Group>, at: Long = System.currentTimeMillis()): Boolean =
+        sendable(typed, sum = amount(typed) != null || clockFor(errand(typed, at), on) != null)
+
+    /**
+     * What is [typed] has reached [what]: among the recent searches, if it may be one ([searchedOf]). Never the words of a timer or an
+     * alarm, card or not.
+     */
     internal fun reached(typed: String, what: Reached?) {
-        if (what != null) recents.add(typed, what, canSend(typed), choices.now.value.recent)
+        if (what != null) recents.add(typed, what, sendable(typed, sum = amount(typed) != null || errand(typed)?.clock == true), choices.now.value.recent)
     }
 
     private fun amount(typed: String): Found.Sum? {
@@ -409,8 +444,13 @@ class Search private constructor(private val context: Context) {
      * What has to go through a long list to find [typed]. Empty when nothing has: then the rest can be shown at once. They are waited
      * for so long ([patience]), from now.
      */
-    fun slow(typed: String, on: Set<Group>, patience: Long = 0): List<suspend () -> Section<Found>> {
+    fun slow(typed: String, on: Set<Group>, patience: Long = 0, errand: Errand? = null): List<suspend () -> Section<Found>> {
         val wanted = Wanted(typed)
+        // «dov'è Anna», «accendi la luce»: who and what, as if they alone were typed, among the people and the things of the house. The
+        // house is waited for then, also where its source has to be woken ([waitsForHouse]).
+        val who = (errand as? Errand.Where)?.who?.let(::Wanted)
+        val what = (errand as? Errand.Turn)?.what?.let(::Wanted)
+        val waited = Group.House in on && waitsForHouse(errand)
         // Until when the events may wait for what is over further back, and still be made into rows and shown with the rest.
         val eventsUntil = monotonic() + patience - EVENTS_SPARE
         val here = known.packages
@@ -418,17 +458,28 @@ class Search private constructor(private val context: Context) {
         val longer = wanted.whole.length >= 2
         // Who lives in the house is first among the people, when its list is here; else under all the rest, with its things (aside).
         val home = if (Group.House in on && longer && house.there) house.now.value.things else null
+        // Who lives in the house, for «dov'è Anna» also where its list is still to come: they are first among the people.
+        val living: (suspend () -> List<Found.Somebody>)? = when {
+            home != null -> suspend { livesFor(home, wanted, who, on) }
+            waited && who != null && longer -> suspend { house.things()?.let { livesFor(it, wanted, who, on) }.orEmpty() }
+            else -> null
+        }
         return buildList {
+            // The people all at once, away from the thread that draws: each way back to it waits for its turn there, and on a phone
+            // that draws slowly the three of who lives in the house took longer than the patience, and they came under the web.
             if (Group.People in on && longer) {
                 add {
-                    val living = home?.let { whoLives(it, wanted, on) }.orEmpty()
-                    withContext(Dispatchers.Default) { Section(Group.People, listOfNotNull(call) + living + people.find(wanted, MOST).map { Found.Human(it) }) }
+                    withContext(Dispatchers.Default) {
+                        val lives = living?.invoke().orEmpty()
+                        val contacts = (who?.let { people.find(it, MOST) }.orEmpty() + people.find(wanted, MOST)).distinctBy { it.id }.take(MOST)
+                        Section(Group.People, listOfNotNull(call) + lives + contacts.map { Found.Human(it) })
+                    }
                 }
-            } else if (call != null || home != null) {
-                add { Section(Group.People, listOfNotNull(call) + home?.let { whoLives(it, wanted, on) }.orEmpty()) }
+            } else if (call != null || living != null) {
+                add { withContext(Dispatchers.Default) { Section(Group.People, listOfNotNull(call) + living?.invoke().orEmpty()) } }
             }
             if (Group.Events in on && longer) add { withContext(Dispatchers.Default) { planned(wanted, eventsUntil) } }
-            if (Group.House in on && longer && house.there) add(ofHouse(wanted, on))
+            if (Group.House in on && longer && (house.there || waited)) add(ofHouse(wanted, on, also = what))
             if (Group.Music in on && longer) {
                 add {
                     withContext(Dispatchers.Default) {
@@ -452,8 +503,9 @@ class Search private constructor(private val context: Context) {
                     }
                 }
             }
-            // Who types a sum is not after an app, nor who types a day: «domani» found a «Domain Blocker», over the events.
-            if (Group.Downloads in on && wanted.tells && amount(typed) == null && dayAsked(typed, LocalDate.now()) == null) {
+            // Who types a sum is not after an app, nor who types a day: «domani» found a «Domain Blocker», over the events. Nor who
+            // asks for a timer or an alarm, where that has its card.
+            if (Group.Downloads in on && wanted.tells && amount(typed) == null && dayAsked(typed, LocalDate.now()) == null && clockFor(errand, on) == null) {
                 add { withContext(Dispatchers.Default) { Section(Group.Downloads, downloads.now().downloads(wanted, MOST) { it in here }.map { Found.Download(it) }) } }
             }
         }
@@ -493,21 +545,40 @@ class Search private constructor(private val context: Context) {
      * What nobody waits for, however short: the things of a house, as long as another app has to be asked for them first. Once
      * its list is here they are found as all the rest is ([slow]).
      */
-    fun aside(typed: String, on: Set<Group>): List<suspend () -> Section<Found>> {
+    fun aside(typed: String, on: Set<Group>, errand: Errand? = null): List<suspend () -> Section<Found>> {
         val wanted = Wanted(typed)
-        return if (Group.House in on && wanted.whole.length >= 2 && !house.there) listOf(ofHouse(wanted, on, andPeople = true)) else emptyList()
+        return if (Group.House in on && wanted.whole.length >= 2 && !house.there && !waitsForHouse(errand)) listOf(ofHouse(wanted, on, andPeople = true)) else emptyList()
     }
+
+    /**
+     * Whether the house is waited for, as a place that has just been allowed is ([patience]), where its source has still to be woken:
+     * for «dov'è Anna» and «accendi la luce», which are for it. Else it would come under the web, and "Go" would open that. Not while
+     * what allowed it is still being written: then it comes when it comes, aside, as it would without these words.
+     */
+    fun waitsForHouse(errand: Errand?): Boolean = (errand is Errand.Where || errand is Errand.Turn) && !house.there && house.now.value.open
 
     /**
      * The rows of the house: the board of the room that was typed, if one was, in place of the rows of what is in it; and who lives
      * there, when their rows are to be among those of the house too ([andPeople]).
      */
-    private fun ofHouse(wanted: Wanted, on: Set<Group>, andPeople: Boolean = false): suspend () -> Section<Found> = {
+    private fun ofHouse(wanted: Wanted, on: Set<Group>, andPeople: Boolean = false, also: Wanted? = null): suspend () -> Section<Found> = {
         val all = house.things()
-        val found = all?.let { withContext(Dispatchers.Default) { it.inHouse(wanted, MOST) } }
-        val living = if (andPeople && all != null) whoLives(all, wanted, on) else emptyList()
-        Section(Group.House, listOfNotNull(found?.rooms?.ifEmpty { null }?.let { Found.Board(it) }) + living + found?.things.orEmpty().map { Found.OfHouse(it) })
+        // The rest all at once away from the thread that draws, as the people ([slow]): «accendi la luce veranda» went back to it
+        // twice, and once that took longer than the patience on the emulator, and the lamp came under the web.
+        withContext(Dispatchers.Default) {
+            val found = all?.inHouse(wanted, MOST)
+            // «accendi la luce in cucina»: what the sentence names first, then what all the words find, each once.
+            val named = if (also != null && all != null) all.inHouse(also, MOST) else null
+            val rooms = named?.rooms?.ifEmpty { null } ?: found?.rooms
+            val things = (named?.things.orEmpty() + found?.things.orEmpty()).distinctBy { it.id }.take(MOST)
+            val living = if (andPeople && all != null) whoLives(all, wanted, on) else emptyList()
+            Section(Group.House, listOfNotNull(rooms?.ifEmpty { null }?.let { Found.Board(it) }) + living + things.map { Found.OfHouse(it) })
+        }
     }
+
+    /** Who lives in the house of these [things]: those that [who] finds first («dov'è Anna»), then those of all the words, each once. */
+    private suspend fun livesFor(things: Things, wanted: Wanted, who: Wanted?, on: Set<Group>): List<Found.Somebody> =
+        ((who?.let { whoLives(things, it, on) }.orEmpty()) + whoLives(things, wanted, on)).distinctBy { it.thing.id }.take(MOST)
 
     /**
      * Who lives in the house of these [things] and was typed, each with the contact that is them: the only one whose name has all
