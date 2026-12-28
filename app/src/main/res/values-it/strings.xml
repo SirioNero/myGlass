@@ -158,11 +158,11 @@
     <string name="find_web_no_way">Il telefono non arriva a internet: guarda la modalità aereo, il Wi-Fi e i dati; su GrapheneOS anche il permesso Rete di myGlass.</string>
     <string name="find_web_again">Riprova</string>
     <string name="find_web_fill">Scrivi nel campo</string>
-    <string name="find_in_store">Cerca “%1$s” in %2$s</string>
+    <string name="find_in_store">Cerca “%1$s” in\u00A0%2$s</string>
     <string name="find_in_store_detail">Apre la sua ricerca</string>
     <string name="find_in_store_empty">La sua ricerca si apre vuota: le parole sono copiate, da incollare lì</string>
     <!-- La riga che scrive quello che è scritto dove vanno le note: un elenco di casa, o un'app di note. -->
-    <string name="jot_write_in">Scrivi “%1$s” in %2$s</string>
+    <string name="jot_write_in">Scrivi “%1$s” in\u00A0%2$s</string>
     <string name="jot_write">Scrivi</string>
     <string name="jot_home_list">Elenco di casa, con %1$s</string>
     <string name="jot_opens_app">Si apre %1$s col testo</string>
@@ -191,7 +191,7 @@
     <string name="find_jot_offer_where">Scegli prima dove vanno</string>
     <string name="find_listen">Da ascoltare</string>
     <string name="find_watch">Da guardare</string>
-    <string name="find_listen_in">Cerca “%1$s” in %2$s</string>
+    <string name="find_listen_in">Cerca “%1$s” in\u00A0%2$s</string>
     <string name="find_listen_asks">Chiedi a %1$s, che riceve le parole</string>
     <string name="find_player_opens">Si apre sui risultati</string>
     <string name="find_player_answers">Le canzoni arrivano qui</string>

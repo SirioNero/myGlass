@@ -12527,7 +12527,7 @@ NOTE_LIST = {"list": "todo.note", "title": "Note", "name": "Note", "longest": 30
 
 def jot_row(text=JOT, line="Elenco di casa, con Friend", to="Note"):
     """The row that writes these words in that place, as who has the screen read hears it: where they go, and what is under it."""
-    return f"Scrivi “{text}” in {to}. {line}"
+    return f"Scrivi “{text}” in\u00a0{to}. {line}"
 
 
 def undo_of(text):
@@ -13203,7 +13203,7 @@ BAD_WINDS = {"player-wrong": "scirocco", "player-silent": "tramontana", "player-
 def send_to(typed):
     """The row of the friend under the results, that looks for these words inside it, by what it says; and what a touch on it is
     for, which is the same: each music app that is on has a row of its own, under «Da ascoltare»."""
-    row = f"Cerca “{typed}” in {PLAYER_NAME}"
+    row = f"Cerca “{typed}” in\u00a0{PLAYER_NAME}"
     return row, row
 
 
@@ -13879,7 +13879,7 @@ BROWSER_ROLE = "android.app.role.BROWSER"
 
 def car_row(name, typed=WIND):
     """The row of a service of myCar, or of the app that is it, for these words: as the row of a music app."""
-    return f"Cerca “{typed}” in {name}"
+    return f"Cerca “{typed}” in\u00a0{name}"
 
 
 def car_all(name):
@@ -20354,7 +20354,7 @@ def together_order():
     opens. A touch on the row of the friend asks the friend alone, and its songs come under it; one on the note writes it once, asks
     no music app and opens nothing."""
     opens_empty("With two music apps, the notes and the calendar on")
-    rows = [f"Cerca “{TOGETHER}” in {PLAYER_NAME}", f"Cerca “{TOGETHER}” in {STRANGER_NAME}"]
+    rows = [f"Cerca “{TOGETHER}” in\u00a0{PLAYER_NAME}", f"Cerca “{TOGETHER}” in\u00a0{STRANGER_NAME}"]
     note, written = jot_row(TOGETHER), f"Scritta in Note. {TOGETHER}"
     from_recent(TOGETHER)
     keyboard_up(TOGETHER)
@@ -20409,7 +20409,7 @@ def together_kept():
     opens_empty("With two music apps, the notes and the calendar on")
     from_recent(TOGETHER_FOUND)
     begin_to_scroll(find(TOGETHER_FOUND) or find(CLEAR))
-    over, opened, row = past_row(4), past_row(4, open=True), f"Cerca “{TOGETHER_FOUND}” in {STRANGER_NAME}"
+    over, opened, row = past_row(4), past_row(4, open=True), f"Cerca “{TOGETHER_FOUND}” in\u00a0{STRANGER_NAME}"
     if not wait(over, within=20):
         raise Wrong(f"«{TOGETHER_FOUND}» has not the row of the four events over. On the screen: {words()}")
     time.sleep(1)
