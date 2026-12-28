@@ -113,7 +113,7 @@
     (`-off`, `-on`), accanto a «In riproduzione» e all'«Agenda», inventati come nella pagina Widget: in italiano e in inglese
     (`-it`, `-en`) e coi caratteri e lo schermo più grandi (`-large`, solo 4×6). Sotto Chiaro, sul suo sfondo.
   - `family`: «Ho trovato myCar», di una famiglia inventata (`--es found car,house,music`: nel debug myCar non è mai fidata, e
-    negli emulatori Plancia e Xonos non ci sono). myCar sola sopra una foto scura con Chiaro, ferma a 0, 100, 200, 330 e 600
+    negli emulatori Plancia e Xonos non ci sono). myCar sola sopra la foto della Preview con Chiaro (la Home è girata), ferma a 0, 100, 200, 330 e 600
     ms (`--el found_at`: `family-at-*`), sotto Scuro e Carta, le tre app (`family-three`), il sì detto (`family-done`, con
     `--es found_done 1`), i caratteri al 200% (`family-200`, `family-three-200`), le animazioni di Android spente
     (`family-still`), e la riga in cima alla pagina Ricerca con la scheda che riapre (`family-page`, `family-page-card`).

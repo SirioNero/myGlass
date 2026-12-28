@@ -1371,7 +1371,7 @@ SIZES
 }
 
 # The card that finds the apps of the family (search/FamilyCard.kt), about apps that MainActivity.preview invents: in the debug
-# myCar is never trusted, and the emulators have neither Plancia nor Xonos. myCar alone over a dark photo with the light theme,
+# myCar is never trusted, and the emulators have neither Plancia nor Xonos. myCar alone over the photo with the light theme,
 # stopped at five moments of its way (the frames of the drawing, design-0.9 point 5); in the dark and the white theme; the three
 # of them; its yes said; letters at 200%, alone and the three; Android's animations off; and the row at the top of the page of
 # the search, which opens it again. Back takes it away each time.
