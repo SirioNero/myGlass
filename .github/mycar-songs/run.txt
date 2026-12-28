@@ -2,4 +2,4 @@
 # Android of the emulators (37.0 is Android 17, 35 is Android 15), more than one with spaces between.
 GLASS_REF=feature/car-songs
 CAR_REF=claude/porta-myglass
-APIS=37.0
+APIS="37.0 35"
