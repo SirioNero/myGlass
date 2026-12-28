@@ -36,7 +36,9 @@ import os
 import re
 import subprocess
 import sys
+import threading
 import time
+import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -584,8 +586,50 @@ def stopped():
     say(f"the server is stopped: {xonos_state()}")
 
 
+# With the service with songs (others…): how long after Xonos has connected to the server that starts again at the touch Music
+# Assistant has loaded it, as Spotify on a phone where the server has just started (Xonos waits for the services up to 10 s
+# with the 0.9.0, 5 before). 0: as Music Assistant does it.
+LOADED_AFTER = float(os.environ.get("LOADED_AFTER", "0"))
+
+
+def others_say(what):
+    with urllib.request.urlopen(f"http://127.0.0.1:8771/try/{what}", timeout=5) as answer:
+        answer.read()
+
+
+def last_connected():
+    """The last line where Xonos says that it has connected to Music Assistant, with its time; None while there is none."""
+    lines = [line for line in adb("shell", "logcat -d -v threadtime -s Xonos:I").splitlines() if "Collegato a Music Assistant" in line]
+    return lines[-1] if lines else None
+
+
+def loaded_after_connected(before):
+    """Lets Music Assistant load the service with songs [LOADED_AFTER] s after Xonos has connected again (a line newer than
+    [before]); after a minute with no connection, at once (and the service lets itself go after HOLD_MAX anyway)."""
+    begun = time.monotonic()
+    seen = None
+    try:
+        while time.monotonic() - begun < 60:
+            now = last_connected()
+            if now and now != before:
+                seen = time.monotonic() - begun
+                break
+            time.sleep(0.2)
+        if seen is not None:
+            time.sleep(LOADED_AFTER)
+    finally:
+        others_say("release")
+    say(f"  the service with songs let load: {f'{LOADED_AFTER:.1f} s after Xonos connected, {seen:.1f} s after the touch' if seen is not None else 'Xonos did not connect in a minute'}")
+
+
 def started_again():
+    held = OTHERS and LOADED_AFTER > 0
+    if held:
+        before = last_connected()
+        others_say("hold")
     subprocess.Popen(["python3", str(HERE / "music_server.py"), "start-again"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if held:
+        threading.Thread(target=loaded_after_connected, args=(before,), daemon=True).start()
 
 
 def unreachable():
