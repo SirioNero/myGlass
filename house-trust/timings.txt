@@ -1,0 +1,5 @@
+house-trust
+     86 s  before this script: the emulator made and started
+     24 s  before its checks, the release installs
+     43 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      4 s  before its checks, the friend is installed with a house, which is on

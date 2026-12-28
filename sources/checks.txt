@@ -1,0 +1,1 @@
+ok        music-files: a song is found by who made it, and opens in the player; what only sounds is among the files; with a song at the top Go on the keyboard opens nothing. A song opens in com.android.music

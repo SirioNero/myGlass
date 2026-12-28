@@ -1,0 +1,9 @@
+shape-panes
+     82 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     17 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     70 s  shape-wide
+    270 s  shape-panes
+    112 s  edit-panes
+      9 s  the logs, at the end
+    530 s  all of shape-panes: 670 s before the 1200 s after which no other check starts
