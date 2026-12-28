@@ -931,8 +931,8 @@
     <string name="found_music_short">Le sue canzoni, qui</string>
     <string name="found_private_one">Gli accessi restano in %1$s: myGlass chiede, %1$s risponde.</string>
     <string name="found_private_more">Gli accessi restano nelle loro app: myGlass chiede, loro rispondono.</string>
-    <string name="found_private_car">Gli accessi restano in %1$s, che legge la pagina web di ogni servizio. Le loro regole, anche di Spotify, non lo prevedono.</string>
-    <string name="found_private_more_car">Gli accessi restano nelle loro app: myGlass chiede, loro rispondono. %1$s legge la pagina web di ogni servizio: le loro regole, anche di Spotify, non lo prevedono.</string>
+    <string name="found_private_car">Gli accessi restano in %1$s, che legge la pagina web di ogni servizio. Le loro regole, anche di Spotify, non lo permettono.</string>
+    <string name="found_private_more_car">Gli accessi restano nelle loro app: myGlass chiede, loro rispondono. %1$s legge la pagina web di ogni servizio: le loro regole, anche di Spotify, non lo permettono.</string>
     <string name="found_add">Aggiungi alla ricerca</string>
     <string name="found_done">Fatto</string>
     <string name="found_answers_one">Può rispondere nella ricerca</string>

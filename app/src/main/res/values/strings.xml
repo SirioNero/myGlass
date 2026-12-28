@@ -925,8 +925,8 @@
     <string name="found_music_short">Its songs, right here</string>
     <string name="found_private_one">Sign-ins stay in %1$s: myGlass asks, %1$s answers.</string>
     <string name="found_private_more">Sign-ins stay in their apps: myGlass asks, they answer.</string>
-    <string name="found_private_car">Sign-ins stay in %1$s, which reads each service’s web page. Their rules, Spotify’s too, don’t provide for it.</string>
-    <string name="found_private_more_car">Sign-ins stay in their apps: myGlass asks, they answer. %1$s reads each service’s web page: their rules, Spotify’s too, don’t provide for it.</string>
+    <string name="found_private_car">Sign-ins stay in %1$s, which reads each service’s web page. Their rules, Spotify’s too, don’t allow it.</string>
+    <string name="found_private_more_car">Sign-ins stay in their apps: myGlass asks, they answer. %1$s reads each service’s web page: their rules, Spotify’s too, don’t allow it.</string>
     <string name="found_add">Add to search</string>
     <string name="found_done">Done</string>
     <string name="found_answers_one">It can answer in search</string>

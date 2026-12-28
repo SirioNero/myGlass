@@ -21,7 +21,7 @@
   dalla pagina Ricerca e dopo un sì sempre (`Family.look`); mai perché si apre la ricerca. I servizi che myCar elenca si accendono nella
   ricerca con le risposte, che sono della squadra della musica. Gli accessi restano in myCar: myGlass non riceve cookie,
   token, password, nomi di account. Dove c'è myCar la scheda dice prima del sì anche come fa: legge la pagina web di ogni
-  servizio, e le regole dei servizi, anche di Spotify, non lo prevedono (`found_private_car`; con altre app, in breve,
+  servizio, e le regole dei servizi, anche di Spotify, non lo permettono (`found_private_car`; con altre app, in breve,
   `found_private_more_car`), nella stessa riga piccola e tenue, senza avvisi. Quella e la frase di quello che fa un'app sola vanno
   a capo a righe pari (`LineBreak.Heading`, come il titolo di «In riproduzione»): andando a capo dove finiva la riga, «risponde.» e
   «usi in myCar.» restavano soli sotto.
