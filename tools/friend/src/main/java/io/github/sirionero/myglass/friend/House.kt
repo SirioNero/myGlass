@@ -50,6 +50,36 @@ private const val BEFORE = "house-before"
 private const val REFUSES = "house-refuses"
 
 /**
+ * One that writes notes in its lists, as docs/SOURCES.md has it, and is an app of notes too: all of those that begin so. The others
+ * are as a Plancia from before notes, which says nothing of them and gives nothing for them. Of those that write notes, one
+ */
+private const val NOTES = "house-notes"
+
+/** has them turned off, */
+private const val NOTES_OFF = "house-notes-off"
+
+/** no longer has the list that a note is for, nor any list but one, */
+private const val NOTES_GONE = "house-notes-gone"
+
+/** is busy with another one, */
+private const val NOTES_BUSY = "house-notes-busy"
+
+/** has a house that does not answer it, */
+private const val NOTES_AWAY = "house-notes-away"
+
+/** writes a note after myGlass has stopped waiting for it, */
+private const val NOTES_SLOW = "house-notes-slow"
+
+/** or has forgotten the lines that it wrote, and takes none back. */
+private const val NOTES_LATE = "house-notes-late"
+
+/** The longest line that its lists take: short, so that a check can type a longer one. */
+private const val LONGEST = 60
+
+/** How long one that writes late takes: more than the twelve seconds that myGlass waits for a note. */
+private const val LATE = 14_000L
+
+/**
  * How long a slow one takes, by what it is asked: under the five seconds that myGlass waits for a hello or a list, and the eight
  * for a look.
  */
@@ -73,6 +103,10 @@ class House : ContentProvider() {
             "refresh" -> refresh()
             "act" -> act(arg, extras?.getString("verb"), extras?.level)
             "lights" -> if (context!!.houseIs == BEFORE) Bundle() else lights(arg, extras?.getString("verb"), extras?.level)
+            // A Plancia from before notes knows none of these, and gives nothing for them.
+            "lists" -> if (writesNotes) lists() else Bundle()
+            "note" -> if (writesNotes) note(arg, extras?.getString("title"), extras?.getString("text")) else Bundle()
+            "unnote" -> if (writesNotes) unnote(arg) else Bundle()
             else -> Bundle()
         }
     }
@@ -114,6 +148,52 @@ class House : ContentProvider() {
         putLong("stamp", stamp)
         // Its switch for where the people are is on, unless it is one that does not tell, or one of before people.
         if (here.houseIs != BEFORE) putInt("where", if (here.houseIs == UNTOLD) 0 else 1)
+        if (writesNotes) putString("notes", if (here.houseIs == NOTES_OFF) "off" else "on")
+    }
+
+    /** Whether it is one that writes notes, which says so in its hello. */
+    private val writesNotes: Boolean get() = context!!.houseIs?.startsWith(NOTES) == true
+
+    /** Its lists: two of them called the same, as Home Assistant lets them be. */
+    private fun lists() = Bundle().apply {
+        if (context!!.houseIs == NOTES_OFF) return@apply putString("result", "not_allowed")
+        val lists = if (context!!.houseIs == NOTES_GONE) LISTS.drop(1) else LISTS
+        putString("result", "ok")
+        putStringArray("ids", lists.map { it.first }.toTypedArray())
+        putStringArray("titles", lists.map { it.second }.toTypedArray())
+        putBooleanArray("keeps", BooleanArray(lists.size))
+        putInt("longest", LONGEST)
+    }
+
+    /** It writes a line in a list, by its id and its title, and says how that went: what is written is never in the log, only how long. */
+    private fun note(list: String?, title: String?, text: String?): Bundle {
+        Log.i("Friend", "The house is told to write a line of ${text?.length ?: 0} letters")
+        if (context!!.houseIs == NOTES_SLOW) Thread.sleep(LATE)
+        val result = when {
+            context!!.houseIs == NOTES_OFF -> "not_allowed"
+            context!!.houseIs == NOTES_BUSY -> "busy"
+            context!!.houseIs == NOTES_AWAY -> "unavailable"
+            context!!.houseIs == NOTES_GONE || LISTS.none { it.first == list && it.second == title } -> "changed"
+            text.isNullOrBlank() || text.length > LONGEST || text != text.trim() -> "not_allowed"
+            else -> "done"
+        }
+        Log.i("Friend", "The house has written: $result")
+        return Bundle().apply {
+            putString("result", result)
+            if (result == "done") putString("undo", "line.${++lines}".also { written += it })
+        }
+    }
+
+    /** It takes back a line that it wrote: within a minute, as Plancia does, but this one forgets only if it is one that is late. */
+    private fun unnote(undo: String?): Bundle {
+        val result = when {
+            context!!.houseIs == NOTES_LATE -> "late"
+            context!!.houseIs == NOTES_BUSY -> "busy"
+            undo != null && written.remove(undo) -> "done"
+            else -> "changed"
+        }
+        Log.i("Friend", "The house has taken back: $result")
+        return Bundle().apply { putString("result", result) }
     }
 
     /** One that has just let myGlass in has nothing until this. */
@@ -185,6 +265,13 @@ class House : ContentProvider() {
     private companion object {
         var stamp = System.currentTimeMillis()
         var looked = false
+
+        /** The lines that it has written, which it may take back, and how many there have been. */
+        val written = mutableSetOf<String>()
+        var lines = 0
+
+        /** Its lists, by id and title. */
+        val LISTS = listOf("todo.note" to "Note", "todo.spesa" to "Spesa", "todo.spesa_casa" to "Spesa")
         val HOME = listOf(
             Something("light.veranda", "Luce veranda", "Veranda", "light", "off", opens = 1),
             Something("light.soppalco", "Luce soppalco", "Soppalco", "light", "on"),
@@ -213,6 +300,9 @@ class House : ContentProvider() {
         )
     }
 }
+
+/** What makes a note, in the manifest: by the name of its class, which is the same in every app like the friend. */
+private const val MAKES_NOTES = "io.github.sirionero.myglass.friend.Notes"
 
 private const val MY_GLASS = "io.github.sirionero.myglass"
 private const val FRIEND = "io.github.sirionero.myglass.friend"
@@ -357,5 +447,8 @@ internal fun Context.hasHouse(like: String?): Boolean {
     if (like?.startsWith(HOUSE) != true) return false
     kept.edit().putString(LIKE, like).putBoolean("in", false).commit()
     packageManager.setComponentEnabledSetting(ComponentName(this, House::class.java), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
+    // One that writes notes in its lists is an app of notes too: it makes one with what it is given.
+    val notes = if (like?.startsWith(NOTES) == true) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
+    packageManager.setComponentEnabledSetting(ComponentName(packageName, MAKES_NOTES), notes, PackageManager.DONT_KILL_APP)
     return true
 }
