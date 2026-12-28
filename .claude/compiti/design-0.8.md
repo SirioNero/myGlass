@@ -52,8 +52,8 @@ aggiorna ha già `ready`, e `begun` non fa niente: non lo vede mai. Nemmeno chi 
   telefono scuro, Chiaro · **Scuro** · Laguna. Per questo `begun` scrive `theme = "light"` se il telefono è in modalità chiara: oggi parte
   sempre Scuro, e la prima cosa che si legge è «Tema scuro, telefono in modalità chiara».
 - Ogni scheda è `HomeSketch` con la prima Home già fatta da `firstHome`: le app, l'ora, la batteria e il giorno di quel telefono, col
-  vetro di quel tema (`LocalTheme` di quel tema attorno, `stands` da `standing` come fa `ThemeCard`). Due cose cambiano dove il disegno
-  è largo almeno 160 dp (così anche coi caratteri al 200% e su uno schermo di 360): i nomi e «Cerca» sono scritti (`Type.Label` alla scala del disegno) e non tratti, e le icone si chiedono a 40 dp
+  vetro di quel tema (`LocalTheme` di quel tema attorno, `stands` da `standing` come fa `ThemeCard`). Due cose cambiano nel disegno
+  del benvenuto (a ogni misura, anche coi caratteri al 200% e su uno schermo di 360): i nomi e «Cerca» sono scritti (`Type.Label` alla scala del disegno) e non tratti, e le icone si chiedono a 40 dp
   (`PICTURE` è 30, per disegni più piccoli).
 - Memoria: tre sfondi da 660×1470, 3,9 MB l'uno, 11,6 in tutto, liberati con la pagina; uno schermo intero ne prende 10,4.
   Se `gfx.txt` sale troppo si leggono a metà misura per i due lati. Il vetro delle schede ha la luce ferma: sfogliando si sposta un

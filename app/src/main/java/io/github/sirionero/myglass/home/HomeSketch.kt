@@ -103,20 +103,13 @@ import kotlin.math.roundToInt
 
 /**
  * The pictures of the apps are asked this large for a small drawing of the Home, whatever size the Home has them in; and
- * for one at least [WIDE] wide on the screen, as a phone among three that the welcome shows, [PICTURE_WIDE]. That is a
+ * for one whose names are written, as a phone among three that the welcome shows, [PICTURE_WIDE]. That is a
  * size that the Home does not keep for something else, as it keeps those of the search
  * ([io.github.sirionero.myglass.search.MARK]) and of the widgets ([io.github.sirionero.myglass.widget.WIDGET_ICON]): what
  * the welcome asked for goes with it.
  */
 private val PICTURE = 30.dp
 internal val PICTURE_WIDE = 42.dp
-
-/**
- * From so wide on the screen a drawing of the Home has the names of the apps and the word of the search written, and not as lines.
- * The phone in the middle of the welcome is: 254 dp, 175 with letters twice as large, 172 on a screen of 360 by 640. The other
- * drawings are 132 wide at the most, and lines are read better there.
- */
-private val WIDE = 160.dp
 
 /**
  * How round the round rectangle is that holds the outline of a phone ([Squircle]) the closest, against the radius of that
@@ -169,9 +162,11 @@ fun rememberSmall(settings: Settings, screen: DpSize, width: Dp, look: GlassThem
  * the Home say. What one of another app shows nobody else can draw: it is two lines, in the room it takes. How large the
  * icons are is read while it is drawn: under a finger that chooses it, nothing is composed again.
  *
- * One that is at least [WIDE] wide on the screen is a phone to look at, and not a map of where things are: the names
- * and the word of the search are written, as small as the rest, and the icons are asked larger.
+ * One that is [written] is a phone to look at, and not a map of where things are: the names and the word of the search are
+ * written, as small as the rest, and the icons are asked larger.
  *
+ * @param written the names and the word of the search are words, and not lines: for those of the welcome, which are never lower
+ *   than 300 dp, whatever the screen and the letters. The others are 132 dp wide at the most, and lines are read better there
  * @param framed it has the corners and the edge of a phone; one that isn't has them from who shows it, which may change them
  * @param corners where it isn't [framed], how round the corners of its wallpaper are, in pixels: read as it is drawn. Who shows
  *   it then needs no cut of that shape, which on the graphics card is a picture of the cut, made again whenever the drawing
@@ -187,6 +182,7 @@ fun HomeSketch(
     live: State<Live>,
     iconSize: () -> Float,
     modifier: Modifier = Modifier,
+    written: Boolean = false,
     framed: Boolean = true,
     corners: () -> Float = { 0f },
     whole: () -> Unit = {},
@@ -206,7 +202,6 @@ fun HomeSketch(
     val cut = Shaped.shape(context, look)
     val on = remember(home, page) { home.tiles.filter { it.page == page } }
     val docked = remember(home, byKey) { home.docked.filter { tile -> tile.folder?.apps?.any { it in byKey } ?: (tile.app in byKey) } }
-    val written = small.screen.width * (small.density.density / density.density) >= WIDE
     val side = with(density) { (if (written) PICTURE_WIDE else PICTURE).roundToPx() }
     val wanted = remember(on, docked) { (on + docked).flatMap { it.folder?.apps?.take(PEEK) ?: it.widget?.parts?.map(Part::app) ?: listOfNotNull(it.app) }.distinct() }
     // Whether the icons there are now are those of the apps as they are, and not of none, before the apps are read.

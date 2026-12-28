@@ -514,6 +514,7 @@ private fun WelcomeCard(
                     front.live,
                     { settings.iconSize },
                     Modifier.clearAndSetSemantics { },
+                    written = true,
                     framed = false,
                     corners = { if (leaving.card == index) 0f else rounding },
                 ) { drawnWhole = true }

@@ -130,9 +130,10 @@
   quella in mezzo, il tasto pieno e «Non ora» quieto. Le schede sono Laguna · Chiaro · Scuro su un telefono chiaro e
   Chiaro · Scuro · Laguna su uno scuro (`welcomeThemes`), e si apre su quella del tema in uso, che `begun` fa Chiaro su un
   telefono chiaro. Ognuna è `HomeSketch` della prima Home sotto quel tema, con `stands` da `standing` come la scheda di un
-  tema (`sketchStands`); largo almeno 160 dp (`WIDE`: la scheda ne ha 254, 175 coi caratteri al 200% e 172 su 360×640), il
-  disegno scrive i nomi e «Cerca» e chiede le icone da 42 dp: sotto, le strisce scure al posto dei nomi sembravano una
-  schermata che sta ancora caricando. Le misure sono di `WelcomeLayout`: la scheda ha la forma dello schermo, non più di 0,66 della sua larghezza e mai meno di 300 dp di
+  tema (`sketchStands`), coi nomi e «Cerca» scritti (`written`) e le icone chieste da 42 dp: le strisce scure al posto dei
+  nomi, giuste nei disegni piccoli di Aspetto, qui sembravano una schermata che sta ancora caricando. Scritti sempre, e non
+  da una certa larghezza in su: la scheda ha 254 dp, 172 su 360×640 e 135 coi caratteri e lo schermo più grandi che ci
+  siano, dove però un dp è più grande. Le misure sono di `WelcomeLayout`: la scheda ha la forma dello schermo, non più di 0,66 della sua larghezza e mai meno di 300 dp di
   altezza; dove non basta la pagina scorre, i tasti restano fermi in basso e sopra di loro c'è la sfumatura di 24 dp. Sopra
   il titolo ci sono 26 dp e fra la riga e la scheda 24, come nel bozzetto: il titolo sta vicino a quello che presenta. Il
   tasto è largo quanto la scheda e dice «Usa myGlass come Home», «Usa come Home» dove non ci sta (`pillWide`), «Comincia» se
