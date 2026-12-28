@@ -1,0 +1,2 @@
+ok        keep-chosen: the page has «Tieni la ricerca» with its four times, 5 minuti until somebody chooses; with No a search closed is not kept, and with 5 minuti again it is
+ok        keep-themes: pictures of the search that comes back with its words chosen, and of the page, light over a photo, dark, on white and with letters twice as large

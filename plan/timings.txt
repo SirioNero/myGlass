@@ -1,0 +1,12 @@
+plan
+     77 s  before this script: the emulator made and started
+     51 s  before its checks, the release installs
+     17 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      1 s  before its checks, the friend is installed, as the only app that opens a new event, and the clock is that of Rome
+    119 s  plan-card
+    274 s  plan-taps
+     89 s  plan-nothing
+    179 s  plan-off
+      4 s  plan-quiet
+      7 s  the logs, at the end
+    740 s  all of plan: 460 s before the 1200 s after which no other check starts, and more than the 720 s that a group is meant to take

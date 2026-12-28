@@ -1,0 +1,2 @@
+ok        keep-locked: a search closed with the private space open comes back once it is locked with its words, and without the clock of the space. Clocks: 3 with the space open, 2 in the search that came back with it locked
+ok        keep-expires: five minutes after it was closed, as nobody chose otherwise, the search is gone, and its button opens it empty
