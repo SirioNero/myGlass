@@ -9375,6 +9375,9 @@ def plan_card():
     look_for(typed, PLAN, within=30, read=False)
     on_screen(plan_said, 20)
     picture("plan-card-typed")
+    field = find(typed)
+    if not field:
+        raise Unseen(f"with the keyboard there, the field with {typed} is not on the screen: {words()}")
     touch("keyevent", "KEYCODE_ENTER")
     time.sleep(5)
     opened = adb("shell", "pidof", FRIENDLY).strip()
@@ -9382,6 +9385,8 @@ def plan_card():
         raise Wrong(f"Go on the keyboard, with a new event first, opened something. In front: {front()}. The process of the friend: {opened or 'none'}")
     if not until(lambda: not writing(), 10):
         raise Wrong("Go on the keyboard, with a new event first, left the keyboard there")
+    # The caret, which blinks, goes with a finger that moves the list.
+    begin_to_scroll(field)
     if not wait(typed, within=10) or not on_screen(plan_said, 15):
         raise Wrong(f"after Go, what was typed or its card is not there any more. On the screen: {words()}")
     picture("plan-card-found")
