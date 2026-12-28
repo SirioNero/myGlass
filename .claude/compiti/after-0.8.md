@@ -200,3 +200,6 @@ Prima i più in vista.
   Oggi è così, come scrive `ricerca.md`. Nessun controllo ci passa: l'amica ha sempre `.Searches`.
 - L'Agenda 4×1 senza permesso: oggi il segno e «Agenda»; forse la frase che dice cosa fare (`estetica`).
 - Il pallino da destra a sinistra: oggi resta in alto a destra, come il segno del profilo in basso a destra (`estetica`).
+- Un calendario c'è ma è vuoto, perché l'app li tiene per sé (Fossify Calendar dopo aver acceso la sincronizzazione, con «Calendario
+  locale» ancora scelto: corsa 52227551906): myGlass dice «Niente in programma», ed è vero solo per Android. La pagina Ricerca
+  potrebbe dire quali calendari legge, coi loro nomi, sotto «Impegni»: chi ne vede uno solo, e non il suo, capisce.
