@@ -107,7 +107,7 @@ class PhoneCalendar(private val context: Context) {
                 CalendarContract.Calendars.CONTENT_URI, arrayOf(CalendarContract.Calendars._ID), "${CalendarContract.Calendars.VISIBLE} = ?", arrayOf("1"), null,
             )?.use { it.count }?.also { Log.i("myGlass", "Calendars that can be read: $it") }
         } catch (e: Exception) {
-            Log.w("myGlass", "The calendars can't be counted: ${e.javaClass.simpleName}")
+            Log.w("myGlass", "Calendars can't be counted: ${e.javaClass.simpleName}")
             null
         }
     }
