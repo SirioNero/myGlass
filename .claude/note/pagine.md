@@ -51,6 +51,8 @@
     o brillerebbe più del tasto da premere; lo guarda `PlaneTest`). L'accento pieno è della cosa
     da fare (`PillButton(main = true)`), una alla volta: nella scheda "Su tutto il telefono" il primo passo non ancora
     fatto, nell'editor «Salva»; e di quello che è acceso: un interruttore, la parte piena di un cursore, il tema in uso.
+    È l'accento del tema (`Theme.main`), e sulla Home, quando la Home ha quello della sua foto, quello: «Fine» di "Modifica
+    Home" e di "Regola", «Salva» dell'editor. Il «sì» di una domanda resta del tema anche sopra la Home (`Ask`).
   - Quello che si preme, colori compresi (`Swatches`), è disegnato alto 40 dp e si tocca da 48 (`finger`): chi prende i
     tocchi è più grande del disegno, e chi impagina vede solo il disegno, così niente si sposta. Da solo Compose dà a un
     tasto piccolo un tocco vicino solo dove sotto non c'è altro che prende tocchi (letto nei sorgenti).

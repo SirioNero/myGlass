@@ -33,12 +33,13 @@
   (pura, con test; `Veil`, e `veiled` per il tema che se ne fa). I casi sono due:
   - La foto è dell'altra parte (scura sotto un tema chiaro, o chiara sotto uno scuro): la Home è girata. I nomi hanno l'altra
     tinta, e il vetro del tema con le sue scritte sarebbe un foglio, la cosa più chiara di una Home scura. Il velo è del colore
-    del testo del tema. Lì l'accento di un tema chiaro si perde, e tutto sarebbe bianco: un tema può averne un altro per quella
-    Home (`turnedAccent`), che prendono l'anello della batteria e, dove stacca 4,5 a 1 in tutta la Home, il giorno e la data; e
-    il centro di un quadrante, con la lancetta dei secondi, e il disco di oggi in un mese, che lo hanno senza che il file lo dica
-    (`accents` in `widget/WidgetView.kt`).
-    L'hanno i quattro chiari di serie: la tinta del loro accento (in Chiaro un azzurro) schiarita quanto basta perché sul velo
-    stacchi 3 a 1 sopra qualunque foto. Un accento scelto dall'utente resta il suo.
+    del testo del tema. Lì l'accento si perde, chiaro sul velo scuro di un tema chiaro o scuro su quello chiaro di uno scuro, e
+    tutto sarebbe del colore dei nomi: un tema può averne un altro per quella Home (`turnedAccent`), che prendono l'anello della
+    batteria e, dove stacca 4,5 a 1 in tutta la Home, il giorno e la data; e il centro di un quadrante, con la lancetta dei
+    secondi, e il disco di oggi in un mese, che lo hanno senza che il file lo dica (`accents` in `widget/WidgetView.kt`).
+    L'hanno tutti e nove quelli di serie: la tinta del loro accento, piena, schiarita nei quattro chiari (in Chiaro un azzurro,
+    luminosità 0,703) e scurita nei cinque scuri (in Scuro una ruggine, `#782E00`, 0,272), quanto basta perché sul velo stacchi 3
+    a 1 sopra qualunque foto, con un margine: il verde di Monokai si perde da 0,279. Un accento scelto dall'utente resta il suo.
   - È della stessa parte, ma il vetro del tema non ci si legge dappertutto: Scuro sopra un tramonto. Il velo è del colore
     delle pagine del tema (`GlassTheme.page`), tra quelli che ha il più lontano dalle sue scritte, e quindi quello che copre
     meno: il 45% di `#12161C` dove prima c'erano fogli di ardesia al 92%. È lo stesso allo specchio, con un tema chiaro sopra
@@ -52,7 +53,8 @@
   restava a 2,2:1. Sopra una luce più piccola di quel centesimo si legge ancora un po' meno di quanto dovrebbe. Quello che
   lascia passare è tutto sfocato (`frost` 1, da cui parte il cursore "Sfocatura"), o le linee della foto passerebbero sotto le
   scritte.
-  Menu, domande, schede che galleggiano e pagine restano del tema; «Fine» e «Salva» restano nell'accento. Un'icona di vetro va
+  Menu, domande, schede che galleggiano e pagine restano del tema; «Fine» e «Salva» restano nell'accento pieno (`Theme.main`:
+  quello del tema, o della foto dove la Home ha il suo, qui sotto). Un'icona di vetro va
   con la Home, vetro e disegno (`Theme.icons`; dentro un widget, `Stand.ofHome`): col vetro del tema sarebbe la cosa più
   accesa dello schermo. Solo su una Home girata una nell'accento o nei colori della tavolozza tiene il vetro del tema, per cui
   quei colori sono scelti (sul velo, `Theme.tile`). Su una Home chiara col velo le ombre sono ancora più leggere
@@ -69,25 +71,35 @@
   colori è «Dalla foto», col segno di una foto, solo quando sulla Home c'è una foto dell'utente che ha un colore; scelto, la
   scelta del tema è la parola `photo` al posto del colore (`FROM_PHOTO` in `Tuning.accent`). Il colore lo cerca `photoColour`
   (`theme/PhotoColour.kt`, pura, con test) una volta, quando `makeBackdrop` fa lo sfondo di una foto (`Backdrop.colour`), lontano
-  dal main thread, su una copia larga 48 px della copia piccola che il vetro ha già, che è la foto come si vede: sei gruppi di
-  colori, che cominciano dal più scuro al più chiaro a passi uguali (la stessa foto ha sempre lo stesso colore), e il più vivo
-  (il canale più forte più lontano dal più debole) di quelli che sono almeno un ventesimo della foto; nessuno sotto 16 livelli
-  (una foto grigia, quasi nera, bianca), e allora la scelta non c'è. Al colore trovato torna la luce che lo scurimento di
-  "Regola" gli ha tolto (`darkened`, cioè `shade`), fino a 255, e ai punti no: un colore chiaro scurito è più spento, e schiarito
-  per leggersi sulla Home restava un beige quasi grigio. I gruppi si fanno sulla copia scurita, come prima: lo scurimento toglie a
-  ogni parte di ogni punto in proporzione, ma la copia si arrotonda a ogni passo (lo scurimento, la copia piccola, la sfocatura), e
-  dove due gruppi sono vivi quasi uguali uno scurimento, o un altro Android, può far vincere l'altro. La foto della Preview è così:
-  com'è e scurita di 0,55 ha il pesco del tramonto; scurita di 0,3 con Android 17 lo stesso pesco, `#CA9F88` come com'è, e con
-  Android 15 l'azzurro del cielo (`turned-photo`, `laid-home-dark-photo`, `turned-photo-dark`).
+  dal main thread: sulla parte della foto che sta sullo schermo appena letta, prima della sfocatura e dello scurimento di
+  "Regola", che così non lo cambiano; dimezzata finché è larga 96 px o più, ogni punto la media di quattro, e poi portata a 48
+  (`colourOf`): rimpicciolita in un colpo solo ogni punto sarebbe di pochi pixel, e un altro Android, o la stessa foto un po' più
+  piccola, ne prende altri. È il colore della tinta che pesa di più: ogni punto pesa quanto è vivo oltre un grigio (il canale più
+  forte meno il più debole, da 16 livelli in su), al quadrato, così la luce di un tramonto vince sul cielo più largo e più
+  spento; una tinta conta le vicine fino a 30 gradi, sempre meno, e quanta foto è: niente sotto il 3%, tutta dal 7% (un fiore
+  non è il prato); e il colore è la media dei punti di quella tinta, quanto pesano. Niente passa da una cosa all'altra per un
+  soffio, così la stessa foto letta un po' diversa ha lo stesso colore: provate 36 foto (tramonti, mare, legno, città di notte,
+  neve, un viso, bianco e nero, un colore solo, la notte e il giorno della Preview), com'erano, a metà, ricompresse, con due modi
+  di arrotondare, nessuna si sposta di più di 1 su 100 in OKLab e di 4 gradi di tinta (lo scurimento non lo tocca). Non a gruppi
+  di colori prendendo il più vivo: dove due sono vivi quasi uguali un arrotondamento fa vincere l'altro, e la foto della Preview
+  scurita di 0,3 aveva il pesco del tramonto con Android 17 e l'azzurro del cielo con il 15 (le due copie sono in
+  `src/test/resources/photo`, per `PhotoColourTest`). Una foto grigia, quasi nera o bianca non ha colore, e allora la scelta non
+  c'è; un punto trasparente non è della foto (non pesa e non conta), e una foto che non si legge nemmeno: al suo posto c'è lo
+  sfondo del tema (`Picture.on` lo dice), e quello non dà colore.
   `Theme.photoAccent` lo fa più chiaro o più scuro, con la
   sua tinta, da `standingOut` fino a 4,5:1 sul vetro di quella Home (il velo, o il vetro del tema) dove sta sulla foto, chiara
-  quanto è in media. Scelto è l'accento di `Theme.home` e di nient'altro (`Theme.litBy`): l'anello e le scritte nell'accento
+  quanto è in media; e oltre, per la stessa strada, finché stacca 3 a 1 dove la foto è più difficile, come `veiled` chiede a
+  ogni accento di un velo: uno chiaro dove la foto è più chiara, uno scuro dove è più scura (gli estremi di `Backdrop.gleams`).
+  La strada si sceglie una volta, dal vetro sulla media. Scelto è l'accento di `Theme.home` e di nient'altro (`Theme.litBy`): l'anello e le scritte nell'accento
   dei widget (`stands` lo prende come l'accento di una Home girata, e dove non si legge è del colore del testo), il centro di
   un quadrante e il disco di oggi, le icone di vetro disegnate nell'accento (non su una Home girata, dove tengono i colori del
   tema: `Theme.icons`). Anche sulla lastra del vetro del tema di un widget (la Torcia, una che arriva, una messa dal menu), dove
   la Home non ha un velo: lì quel vetro è il suo, e il colore è contato proprio su di lui (`lit` in `stands` e in
   `drawWidget`); l'inchiostro sulla lastra resta del tema. Dove la Home ha un velo il colore è contato sul velo, e il vetro del
-  tema rimasto (gli anelli, un vetro con la trasparenza del suo file) tiene l'accento del tema. Pagine, menu, domande e «Fine» restano del tema
-  (`own`), e ad Android vanno i colori di prima. Tolta la foto la scelta resta e l'accento è quello del tema; tornata una
+  tema rimasto (gli anelli, un vetro con la trasparenza del suo file) tiene l'accento del tema. Pagine, menu e domande restano del
+  tema (`own`), anche una domanda fatta sopra la Home (`Ask`: la copre). Le cose da fare che stanno sulla Home, «Fine» nella barra
+  di "Modifica Home" e «Salva» in quella dell'editor, hanno il colore della foto (`Theme.main`, `PillButton`): con quello del tema
+  erano l'unica cosa di un altro colore. Così "Regola", sopra la foto, per il suo «Fine» e per le app che mostra: il suo tema ha
+  l'accento della Home. Ad Android vanno i colori di prima. Tolta la foto la scelta resta e l'accento è quello del tema; tornata una
   foto, torna il suo colore. Sta in `settings.json`, quindi anche nella copia; una versione di prima legge `photo` come
   nessun colore, cioè l'accento del tema. La scheda del tema in Aspetto (`ThemeCard`) non lo cerca e resta con l'accento del tema.
