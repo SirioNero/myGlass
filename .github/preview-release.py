@@ -28,6 +28,7 @@ import json
 import os
 import re
 import shlex
+import statistics
 import struct
 import subprocess
 import sys
@@ -7383,18 +7384,23 @@ def focus_scrolls():
     def climbed(before, after):
         """How much higher up the second picture has something that is written in the first, between the top of the pane and
         the keyboard, in pixels. Zero if it has nothing of that: there was nothing written there yet, or it is not the
-        same, or it has not moved."""
+        same, or it has not moved. What is by an edge of the pane fades: so it is the shape that has to be the same and not the
+        light, by which a longer title at the lower edge was not found where it had gone (28 December 2026). It is over 0.96 for
+        the same line, and under 0.6 for any other."""
         def strip(raw, top):
             return [sum(point) for point in colours(raw, (120, top, 900, top + 60))]
 
+        best, where = 0, 0
         for top in range(1040, 1290, 40):
             here = strip(before, top)
             ground = sorted(here)[len(here) // 2]
             if sum(abs(light - ground) > 120 for light in here) * 30 > len(here):
-                for by in range(20, top - 860):
-                    if sum(abs(one - other) > 120 for one, other in zip(here, strip(after, top - by))) * 100 < len(here):
-                        return by
-        return 0
+                for by in range(top - 860):
+                    there = strip(after, top - by)
+                    alike = statistics.correlation(here, there) if len(set(there)) > 1 else 0
+                    if alike > best:
+                        best, where = alike, by
+        return where if best > 0.9 and where >= 20 else 0
 
     def as_it_was():
         """With all so large there is not always the room for the last lines of the page either. It keeps its numbers."""

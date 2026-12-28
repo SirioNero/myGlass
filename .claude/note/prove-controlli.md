@@ -259,7 +259,9 @@
     trovato, con lo schermo più grande perché non ci stia tutto: il vetro del riquadro non si ridisegna a ogni passo;
     `focus-scrolls-1.png` e `-2.png` sono due momenti di quello scorrimento, e se nella seconda le righe della prima
     non sono più in su è `not seen`: dove non c'è niente da scorrere il dito ha in mano tutta la ricerca, e i suoi
-    vetri si ridisegnano, com'è giusto). I due tocchi vicini vengono da un comando solo, e quanto è passato lo dice
+    vetri si ridisegnano, com'è giusto. Le righe si riconoscono dalla forma e non dalla luce, perché al bordo del riquadro
+    sfumano; la ricerca si vuota con la X prima di misurare, se no si riapre con quello che aveva, e i dieci secondi vanno in
+    quello). I due tocchi vicini vengono da un comando solo, e quanto è passato lo dice
     `dumpsys input`: se è più di quello che Android dà a chi tocca due volte il controllo è `not seen`. Le strisciate
     sono a passi (`stroke`): di uno `swipe` l'emulatore ogni tanto dice all'app solo la fine. L'emulatore con Android
     17 dice di avere una tastiera fisica, e quella di Android lì è solo una striscia: questo gruppo la chiede intera
@@ -405,10 +407,11 @@
     `car-page-seen` (foto `car-page-<look>-on` e `-off` sotto Chiaro sopra la foto scura e coi caratteri al 200%), `car-quiet`
     (`nothing_told` e `kept_nowhere`; di myCar solo i servizi in `no_backup/car.json`).
   - `car-songs-bad`: `car-fails` (accesso, senza rete, nessuna risposta, in auto: ognuno la sua frase sopra «Tutti i
-    risultati»; foto `car-fails-*`), `car-stop` (una lettera in più e la ricerca chiusa fermano la domanda; senza risposta in
-    15 s «non ha risposto in tempo» e `stop`; myCar che muore, myGlass resta), `car-odd` (canzone e pagina di un altro host come
-    niente, titoli di 200 lettere tagliati, dieci canzoni, nessuna), `car-off` (`off` e `unknown` rifanno `hello`; senza il suo
-    Spotify Friend non ha più la riga), `car-bad-quiet`, `car-away` (senza myCar niente righe e niente tenuto).
+    risultati»; foto `car-fails-*`), `car-stop` (una lettera in più e la ricerca chiusa fermano la domanda, che Friend tiene 13 s
+    e poi risponde da sé: se risponde prima della lettera è `not seen`; senza risposta in 15 s «non ha risposto in tempo» e
+    `stop`; myCar che muore, myGlass resta), `car-odd` (canzone e pagina di un altro host come niente, titoli di 200 lettere
+    tagliati, dieci canzoni, nessuna), `car-off` (`off` e `unknown` rifanno `hello`; senza il suo Spotify Friend non ha più la
+    riga), `car-bad-quiet`, `car-away` (senza myCar niente righe e niente tenuto).
   - `car-songs-seen`: `car-seen` (foto `car-seen-<look>-rows` e `-found` sotto Chiaro sopra la foto scura, Scuro, Carta e coi
     caratteri al 200%; sopra la foto anche `-error` e `-page`, e `-error` anche al 200%, dove la frase dell'accesso vuole tre righe).
   - `house-seen`: `house-themes` (foto: le luci appena scritte, con la tastiera su e il tasto già in vista, poi le altre cose e
@@ -452,7 +455,9 @@
     parole restano nel campo; foto `jot-written` e `jot-maybe`), `jot-scrolled` («giochi da tavolo», che trova venti app da
     scaricare e nessuna del telefono: scritta la riga, il «Mostra altri» delle app da scaricare (più giù c'è quello del web) la
     spinge lontano dallo schermo, e riportata giù col dito dice ancora «Scritta in Note» con Annulla, senza scrivere di nuovo;
-    foto `jot-scrolled-back`), `jot-quiet` (niente di quello che si è scritto nel log di myGlass né nei suoi file).
+    foto `jot-scrolled-back`; dove l'emulatore disegna un fotogramma al secondo il dito che si muove vale per tenuto giù, e apre
+    il menu dell'app che ha sotto: Indietro lo manda via), `jot-quiet` (niente di quello che si è scritto nel log di myGlass né
+    nei suoi file).
   - `jot-more`, con l'elenco Note già scelto (`A_JOT`): `jot-app` (scelta «Friend» come app di note, la riga dice «Si apre
     Friend col testo» e due tocchi svelti la aprono una volta, con le parole, che il suo log conferma con lo SHA-256: da un
     segno scritto nel log prima dei tocchi, Android dice una sola richiesta `START … CREATE_NOTE` per l'amica e l'amica una
