@@ -298,9 +298,11 @@ class PlayingLayoutTest {
                 keys.zipWithNext { a, b -> sure(b.centre.x - a.centre.x >= 44f) { "${where()}: $a and $b" } }
                 val across = layout.across(which) ?: continue
                 sure(across.endInclusive <= w + 0.01f && across.endInclusive - across.start >= 72f) { "${where()}: $across" }
-                for (art in arts) for (title in 1..4) for (under in 0..5) {
-                    val said = layout.write(art, which, label = which.song, takes(title), takes(under))
+                // What there is to do where it isn't allowed is whole, or not there.
+                for (art in arts) for (title in 1..4) for (under in 0..5) for (whole in listOf(false, which == Keys.None).distinct()) {
+                    val said = layout.write(art, which, label = which.song, takes(title), takes(under), whole)
                     sure(said.titles in 1..title && said.unders in 0..under) { "${where()}: $said" }
+                    sure(!whole || said.unders == under || said.unders == 0) { "${where()}: $said is cut" }
                     val lines = said.lines(times)
                     val box = when (art) {
                         Art.Cover -> layout.cover
@@ -310,7 +312,8 @@ class PlayingLayoutTest {
                     val spills = if (layout.form == Form.Strip) 6f else 0.1f
                     for (line in lines) {
                         sure(line.start >= -spills && line.endInclusive <= h + spills) { "${where()}: $said goes out" }
-                        sure(across.start >= box.right || line.start >= box.bottom + 7.9f) { "${where()}: $said is on what is over it, ${box.bottom}" }
+                        // Where the words have the place of the note, it isn't there.
+                        sure(!said.noted || across.start >= box.right || line.start >= box.bottom + 7.9f) { "${where()}: $said is on what is over it, ${box.bottom}" }
                         for (key in keys) if (across.endInclusive > key.centre.x - key.side / 2 && across.start < key.centre.x + key.side / 2) {
                             sure(!(line over key.centre.y - key.side / 2 + 5f..key.centre.y + key.side / 2 - 5f)) { "${where()}: $said is on ${key.key}" }
                         }
@@ -339,6 +342,34 @@ class PlayingLayoutTest {
         assertEquals(1 to 4, large.titles to large.unders)
     }
 
+    /** What there is to do where it isn't allowed: cut, it lost the very thing to do, «tocca per chied…». */
+    @Test
+    fun `what there is to do is whole or not there, and has the place of the note where it has no room under it`() {
+        // Four cells by two right on the wallpaper of a screen 320 wide, at 200%: «Android non lo permette / ancora: tocca per /
+        // chiederlo.» has room for two lines under the note, and for all three in its place.
+        val large = PlayingLayout(253f, 132f, 1.3f * 215f / 183f)
+        val times = large.letters
+        assertEquals(Form.Tall, large.form)
+        assertEquals("cut, as what isn't to be whole", 1 to 2, large.write(Art.Note, Keys.None, label = false, takes(1), takes(3)).run { titles to unders })
+        val whole = large.write(Art.Note, Keys.None, label = false, takes(1), takes(3), whole = true)
+        assertEquals(1 to 3, whole.titles to whole.unders)
+        assertFalse("the note isn't there", whole.noted)
+        close("the last line rests where it does under the note", 132f - 3.6f * times, whole.under + 2 * PlayingLayout.LINE * times)
+        assertTrue("and the title is under the top", whole.title - 11.6f * times >= 0f)
+        // Where it has room under the note, the note is there; where it has none even in its place, the title is alone under it.
+        assertTrue(tall.write(Art.Note, Keys.None, label = false, takes(1), takes(3), whole = true).run { noted && unders == 3 })
+        val alone = large.write(Art.Note, Keys.None, label = false, takes(1), takes(5), whole = true)
+        assertEquals(1 to 0, alone.titles to alone.unders)
+        assertTrue(alone.noted)
+        // In a strip the note is beside the words: all the lines, or none.
+        val strip = PlayingLayout(329f, 69f, 1.3f)
+        for (lines in 1..4) {
+            val said = strip.write(Art.Note, Keys.None, label = false, takes(1), takes(lines), whole = true)
+            assertTrue("$lines: $said", said.noted && (said.unders == lines || said.unders == 0))
+        }
+        assertEquals("three of them have no room there", 0, strip.write(Art.Note, Keys.None, label = false, takes(1), takes(3), whole = true).unders)
+    }
+
     @Test
     fun `the wallpaper that is looked at is the one behind any song`() {
         val three = listOf(PlayingLayout(235.6f, 69f), PlayingLayout(251.6f, 85f, 1.17f))
@@ -362,8 +393,8 @@ class PlayingLayoutTest {
             // And what there is without a song, which in some is somewhere else: what is not allowed, the name of an app, its key and a note.
             val room = checkNotNull(layout.across(Keys.None)).run { endInclusive - start }
             val (one, four) = if (room >= 208f * times) 1 to 2 else 2 to 4
-            for (title in 1..one) for (under in 0..four) for (which in listOf(Keys.None, Keys.Play)) {
-                val said = layout.write(Art.Note, which, label = false, takes(title), takes(under))
+            for (title in 1..one) for (under in 0..four) for (which in listOf(Keys.None, Keys.Play)) for (whole in listOf(false, which == Keys.None).distinct()) {
+                val said = layout.write(Art.Note, which, label = false, takes(title), takes(under), whole)
                 val across = checkNotNull(layout.across(which))
                 assertTrue(across.start >= silent.left && across.endInclusive <= silent.right)
                 for (line in said.lines(times)) assertTrue("${layout.form}: $line of $silent", line.start >= silent.top - 0.1f && line.endInclusive <= silent.bottom + 0.1f)
@@ -383,8 +414,8 @@ class PlayingLayoutTest {
                 val across = layout.across(which) ?: continue
                 val roomy = checkNotNull(layout.across(Keys.None)).run { endInclusive - start } >= 208f * times
                 val (one, four) = if (which.song) 3 to 1 else if (roomy) 1 to 2 else 2 to 4
-                for (title in 1..one) for (under in 0..four) {
-                    val said = layout.write(if (which == Keys.All) Art.Cover else Art.Note, which, label = which.song, takes(title), takes(under)).copy(label = null)
+                for (title in 1..one) for (under in 0..four) for (whole in listOf(false, which == Keys.None).distinct()) {
+                    val said = layout.write(if (which == Keys.All) Art.Cover else Art.Note, which, label = which.song, takes(title), takes(under), whole).copy(label = null)
                     val lines = said.lines(times)
                     val box = Rect(across.start, lines.minOf { it.start }, across.endInclusive, lines.maxOf { it.endInclusive })
                     sure(looked.any { it.left <= box.left && it.top <= box.top + 0.1f && it.right >= box.right && it.bottom >= box.bottom - 0.1f }) {
