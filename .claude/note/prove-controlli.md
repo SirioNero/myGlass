@@ -881,7 +881,9 @@
     momento dopo che Android lo dice a myGlass. Mentre un cursore lampeggia sopra tanto vetro uiautomator non legge lo schermo:
     dove non trova niente i tre controlli dicono `not seen` e non `FAIL` (`unread`). Prima di dire `FAIL` si guarda ancora una
     volta (`still_missing`): il 28 dicembre 2026, con Android 17, ha detto che l'elenco non c'era più con l'elenco fra quello che
-    c'era. Un dito sullo schermo non dà il cursore, ma dove sono i suoi tasti non si vede: una foto di chi chiede il blocco
+    c'era. Scritto il PIN il controllo è di nuovo un dito, con un tocco sull'orologio del telefono (`write_pin`): con Android 17
+    quel tocco ha aperto, una volta, le notifiche di Android sopra l'elenco, e adesso le richiude. Un dito sullo schermo non dà
+    il cursore, ma dove sono i suoi tasti non si vede: una foto di chi chiede il blocco
     viene nera. Che lo spazio venga in vista da sé lo guarda `space-collections`, senza PIN. Poi lo spazio chiesto dalla sua riga in fondo alla A–Z (`space-pin-letters`): prima
     senza PIN, e l'elenco va con lui finché l'orologio è in vista sotto il suo nome (`space-letters-opened.png`); poi col PIN,
     e scritto quello l'elenco è ancora dalla A alla Z, con lo spazio aperto in fondo (`space-pin-letters-opened.png`). Con
