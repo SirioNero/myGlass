@@ -1,0 +1,36 @@
+kind docker, server fast; Android 17 (API 37)
+myGlass: versionCode=800, versionName=0.8.0, signed with e477a4794b984927…
+freezer: freezer_cutoff_adj=900
+Xonos versionName=0.1.59 installed from xonos-branch.apk, signed with cc1bf2f16ac713af…
+Xonos: connected to the server from its screen in 8 s
+Xonos turned on in the page Ricerca: chosen ['it.xonos.ma'], allowed ['it.xonos.ma']
+--- never-opened
+Xonos stopped: no process
+never-opened, touch 1 for “corallo”: songs, seen 3.0 s after the touch; Xonos before: no process; under “In Xonos”: ['Corallo lento', 'Banda del Faro · Isole di vetro', 'Corallo rosso', 'Coro Marea · Corallo']
+never-opened: touch on “Corallo lento”: plays 2.0 s after the touch; first state ('NONE', 0.1673114499999997); in front io.github.sirionero.myglass
+--- just-opened
+Xonos opened and left a moment ago: process 3990, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 50
+just-opened, touch 1 for “lanterna”: songs, seen 4.4 s after the touch; Xonos before: process 3990, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 50; under “In Xonos”: ['Lanterna blu', 'Banda del Faro · Isole di vetro']
+just-opened: touch on “Lanterna blu”: plays 0.9 s after the touch; first state ('BUFFERING', 0.20653416499999366); in front io.github.sirionero.myglass
+--- left-ten-minutes
+  1 min after Xonos was left: process 3990, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 200
+  2 min after Xonos was left: process 3990, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 200
+  3 min after Xonos was left: process 3990, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 200
+  4 min after Xonos was left: process 3990, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 200
+  5 min after Xonos was left: process 3990, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 200
+  6 min after Xonos was left: process 3990, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 200
+  7 min after Xonos was left: process 3990, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 200
+  8 min after Xonos was left: process 3990, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 200
+  9 min after Xonos was left: process 3990, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 200
+  10 min after Xonos was left: process 3990, cgroup.freeze 1, isFrozen true, procState 10, oom_score_adj 905
+left-ten-minutes, touch 1 for “faro”: songs, seen 3.6 s after the touch; Xonos before: process 3990, cgroup.freeze 1, isFrozen true, procState 10, oom_score_adj 905; under “In Xonos”: ['Faro di sale', 'Banda del Faro · Isole di vetro', 'Corallo lento', 'Banda del Faro · Isole di vetro', 'Lanterna blu', 'Banda del Faro · Isole di vetro', "Sabbia d'ottone", 'Banda del Faro · Isole di vetro']
+left-ten-minutes: touch on “Faro di sale”: plays 0.9 s after the touch; first state ('BUFFERING', 0.1817948539999179); in front io.github.sirionero.myglass
+--- unreachable
+the server is paused: it is there, and does not answer
+unreachable, touch 1 for “maree”: late, seen 5.4 s after the touch (“Chiedo a Xonos…” seen at 3.2 s); Xonos before: process 3990, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 200; under “In Xonos”: ['Xonos non ha risposto in tempo']
+unreachable, touch 2 for “maree”: late, seen 4.3 s after the touch (“Chiedo a Xonos…” seen at 2.4 s); Xonos before: process 3990, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 200; under “In Xonos”: ['Xonos non ha risposto in tempo']
+unreachable, touch 3 for “maree”: late, seen 4.4 s after the touch (“Chiedo a Xonos…” seen at 2.4 s); Xonos before: process 3990, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 200; under “In Xonos”: ['Xonos non ha risposto in tempo']
+--- back
+the server answers again
+back, touch 1 for “sabbia”: songs, seen 3.0 s after the touch; Xonos before: process 3990, cgroup.freeze 0, isFrozen false, procState 4, oom_score_adj 200; under “In Xonos”: ["Sabbia d'ottone", 'Banda del Faro · Isole di vetro']
+back: touch on “Sabbia d'ottone”: plays 1.5 s after the touch; first state ('BUFFERING', 0.15134735199990246); in front io.github.sirionero.myglass

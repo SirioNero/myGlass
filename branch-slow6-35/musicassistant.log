@@ -1,0 +1,175 @@
+[32m2026-12-28 07:59:39.234 INFO (MainThread) [music_assistant] Starting Music Assistant Server (57984a5df5a348f389576806cea80d78) version 2.10.8 - HA add-on: False - Safe mode: False[0m
+[32m2026-12-28 07:59:39.254 INFO (MainThread) [music_assistant.cache] Initializing cache controller...[0m
+[32m2026-12-28 07:59:39.281 INFO (MainThread) [ffmpeg] Detected ffmpeg version 7.1.2 with libsoxr support[0m
+[33m2026-12-28 07:59:39.284 WARNING (MainThread) [music_assistant.streams] 
+
+################################################################################
+Started streamserver on 10.1.0.44:8097
+This is the IP address that is communicated to players.
+If this is incorrect, audio will not play!
+See the documentation for how to configure the publish IP for the Streamserver
+in Settings --> System --> Streams
+################################################################################
+[0m
+[32m2026-12-28 07:59:39.376 INFO (MainThread) [music_assistant.auth] Generated new JWT secret key[0m
+[32m2026-12-28 07:59:39.376 INFO (MainThread) [music_assistant.auth] Authentication manager initialized (providers=1)[0m
+[33m2026-12-28 07:59:39.378 WARNING (MainThread) [music_assistant.webserver] 
+
+################################################################################
+###                           SETUP REQUIRED                                 ###
+################################################################################
+
+Music Assistant is running in setup mode.
+Please complete the setup by visiting:
+
+    http://10.1.0.44:8095/setup
+
+################################################################################
+[0m
+[32m2026-12-28 07:59:40.603 INFO (MainThread) [music_assistant] Loaded metadata provider The Audio DB[0m
+[32m2026-12-28 07:59:40.604 INFO (MainThread) [music_assistant] Loaded player provider Sync Group Player[0m
+[32m2026-12-28 07:59:40.605 INFO (MainThread) [music_assistant] Loaded metadata provider Cover Art Archive[0m
+[32m2026-12-28 07:59:40.607 INFO (MainThread) [music_assistant] Loaded player provider Universal Player[0m
+[32m2026-12-28 07:59:40.609 INFO (MainThread) [music_assistant] Loaded music provider Music Assistant[0m
+[32m2026-12-28 07:59:40.637 INFO (MainThread) [music_assistant] Loaded metadata provider Playlist Metadata[0m
+[32m2026-12-28 07:59:40.638 INFO (MainThread) [music_assistant] Loaded metadata provider Wikipedia[0m
+[32m2026-12-28 07:59:40.639 INFO (MainThread) [music_assistant] Loaded metadata provider fanart.tv[0m
+[32m2026-12-28 07:59:40.640 INFO (MainThread) [music_assistant] Loaded metadata provider LRCLIB[0m
+[32m2026-12-28 07:59:40.641 INFO (MainThread) [music_assistant] Loaded metadata provider iTunes Artwork[0m
+[32m2026-12-28 07:59:40.676 INFO (MainThread) [music_assistant] Loaded metadata provider MusicBrainz[0m
+[32m2026-12-28 07:59:40.676 INFO (MainThread) [music_assistant.musicbrainz] MusicBrainz recommendations: scanning 3 days before/after today[0m
+[32m2026-12-28 07:59:40.679 INFO (MainThread) [music_assistant] Loaded audio_analysis provider Loudness Analysis[0m
+[32m2026-12-28 07:59:40.680 INFO (MainThread) [music_assistant] Loaded plugin provider Endless Mix Playlists[0m
+[32m2026-12-28 07:59:40.680 INFO (MainThread) [music_assistant] Loaded plugin provider Library Recommendations[0m
+[32m2026-12-28 07:59:41.268 INFO (MainThread) [music_assistant.auth] Migrated existing playlog entries to first user: CHNNBL0jM_kRLbhOG_DNcOXa4msR865tEu-uNI5SwGQ[0m
+[32m2026-12-28 07:59:41.375 INFO (MainThread) [music_assistant.webserver] First admin user created: prova[0m
+[32m2026-12-28 07:59:41.415 INFO (MainThread) [music_assistant.webserver] WebSocket client authenticated as prova[0m
+[32m2026-12-28 07:59:41.418 INFO (MainThread) [music_assistant.auth] Created long-lived token 'try-music' for user 'prova'[0m
+[32m2026-12-28 07:59:41.421 INFO (MainThread) [music_assistant.controllers.config.controller] Onboarding completed[0m
+[32m2026-12-28 07:59:41.762 INFO (MainThread) [music_assistant] Loaded player provider Sendspin[0m
+[32m2026-12-28 07:59:41.780 INFO (MainThread) [music_assistant] Loaded plugin provider Sendspin Source[0m
+[32m2026-12-28 07:59:41.793 INFO (MainThread) [music_assistant] Loaded metadata provider Last.fm[0m
+[32m2026-12-28 07:59:41.795 INFO (MainThread) [music_assistant] Loaded music provider Ambient Sounds[0m
+[32m2026-12-28 07:59:41.812 INFO (MainThread) [music_assistant] Loaded plugin provider Party[0m
+[32m2026-12-28 07:59:42.061 INFO (MainThread) [music_assistant] Loaded player provider Chromecast[0m
+[32m2026-12-28 07:59:42.585 INFO (MainThread) [music_assistant] Loaded music provider Filesystem (local disk)[0m
+[32m2026-12-28 07:59:42.607 INFO (MainThread) [music_assistant.Filesystem (local disk)] Found 8 changed/new items to process for Filesystem (local disk)[0m
+[32m2026-12-28 07:59:42.738 INFO (MainThread) [music_assistant] Loaded player provider DLNA[0m
+[32m2026-12-28 07:59:42.855 INFO (MainThread) [music_assistant.Filesystem (local disk)] Found 0 changed/new items to process for Filesystem (local disk)[0m
+[32m2026-12-28 07:59:42.879 INFO (MainThread) [music_assistant.music.genre] Genre mapping scan completed: 0 items mapped (0.0s)[0m
+[32m2026-12-28 07:59:43.849 INFO (MainThread) [music_assistant] Loaded player provider AirPlay[0m
+[32m2026-12-28 07:59:48.351 INFO (MainThread) [music_assistant.audio_analysis] AudioAnalysis runtime: torch intra=1 interop=1, blas<=1, analysis concurrency<=2 (1 while a player streams), nnpack=on[0m
+Downloading: "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/small0.ckpt" to /data/.cache/torch/hub/checkpoints/beat_this-small0.ckpt
+  0%|          | 0.00/8.06M [00:00<?, ?B/s]  2%|▏         | 128k/8.06M [00:00<00:23, 351kB/s]  3%|▎         | 256k/8.06M [00:00<00:15, 533kB/s]  6%|▌         | 512k/8.06M [00:00<00:08, 931kB/s] 12%|█▏        | 1.00M/8.06M [00:00<00:04, 1.73MB/s] 25%|██▍       | 2.00M/8.06M [00:01<00:01, 3.33MB/s] 50%|████▉     | 4.00M/8.06M [00:01<00:00, 6.49MB/s] 87%|████████▋ | 7.00M/8.06M [00:01<00:00, 10.6MB/s]100%|██████████| 8.06M/8.06M [00:01<00:00, 6.36MB/s]
+[33m2026-12-28 07:59:51.041 WARNING (ThreadPoolExecutor-0_24) [py.warnings] /app/venv/lib/python3.14/site-packages/torch/ao/nn/quantized/modules/utils.py:72: UserWarning: torch.quantize_per_tensor, torch.quantize_per_channel and other quantized tensor creation functions that produce tensors with dtype torch.quint8, torch.qint8, and torch.qint32 are deprecated and will be removed in a future PyTorch release. Please see https://github.com/pytorch/pytorch/issues/184982 for more information. (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/quantized/Quantizer.cpp:111.)
+  qweight = torch.quantize_per_tensor(
+[0m
+[32m2026-12-28 07:59:51.108 INFO (MainThread) [music_assistant] Loaded audio_analysis provider Smart Fades[0m
+[32m2026-12-28 07:59:51.109 INFO (MainThread) [root] shutdown requested![0m
+[32m2026-12-28 07:59:51.109 INFO (MainThread) [music_assistant] Stop called, cleaning up...[0m
+[32m2026-12-28 07:59:53.321 INFO (MainThread) [music_assistant] Starting Music Assistant Server (57984a5df5a348f389576806cea80d78) version 2.10.8 - HA add-on: False - Safe mode: False[0m
+[32m2026-12-28 07:59:53.341 INFO (MainThread) [music_assistant.cache] Initializing cache controller...[0m
+[32m2026-12-28 07:59:53.370 INFO (MainThread) [ffmpeg] Detected ffmpeg version 7.1.2 with libsoxr support[0m
+[32m2026-12-28 07:59:53.372 INFO (MainThread) [music_assistant.streams] 
+
+################################################################################
+Started streamserver on 10.1.0.44:8097
+This is the IP address that is communicated to players.
+If this is incorrect, audio will not play!
+See the documentation for how to configure the publish IP for the Streamserver
+in Settings --> System --> Streams
+################################################################################
+[0m
+[32m2026-12-28 07:59:53.395 INFO (MainThread) [music_assistant.auth] Authentication manager initialized (providers=1)[0m
+[32m2026-12-28 07:59:53.397 INFO (MainThread) [music_assistant.webserver] 
+################################################################################
+
+Webserver available on: http://10.1.0.44:8095
+
+If this address is incorrect, see the documentation on how to configure
+the Webserver in Settings --> System --> Webserver
+
+################################################################################
+[0m
+[32m2026-12-28 07:59:54.081 INFO (MainThread) [music_assistant.webserver] WebSocket client authenticated as prova[0m
+[32m2026-12-28 07:59:54.107 INFO (MainThread) [music_assistant] Loaded music provider iTunes Podcast Search[0m
+[32m2026-12-28 07:59:54.647 INFO (MainThread) [music_assistant] Loaded metadata provider The Audio DB[0m
+[32m2026-12-28 07:59:54.647 INFO (MainThread) [music_assistant] Loaded player provider Sync Group Player[0m
+[32m2026-12-28 07:59:54.649 INFO (MainThread) [music_assistant] Loaded metadata provider Cover Art Archive[0m
+[32m2026-12-28 07:59:54.651 INFO (MainThread) [music_assistant] Loaded player provider Universal Player[0m
+[32m2026-12-28 07:59:54.654 INFO (MainThread) [music_assistant] Loaded music provider Music Assistant[0m
+[32m2026-12-28 07:59:54.660 INFO (MainThread) [music_assistant] Loaded metadata provider Playlist Metadata[0m
+[32m2026-12-28 07:59:54.661 INFO (MainThread) [music_assistant] Loaded metadata provider Wikipedia[0m
+[32m2026-12-28 07:59:54.663 INFO (MainThread) [music_assistant] Loaded metadata provider fanart.tv[0m
+[32m2026-12-28 07:59:54.664 INFO (MainThread) [music_assistant] Loaded metadata provider LRCLIB[0m
+[32m2026-12-28 07:59:54.665 INFO (MainThread) [music_assistant] Loaded metadata provider iTunes Artwork[0m
+[32m2026-12-28 07:59:54.700 INFO (MainThread) [music_assistant] Loaded metadata provider MusicBrainz[0m
+[32m2026-12-28 07:59:54.700 INFO (MainThread) [music_assistant.musicbrainz] MusicBrainz recommendations: scanning 3 days before/after today[0m
+[32m2026-12-28 07:59:54.703 INFO (MainThread) [music_assistant] Loaded audio_analysis provider Loudness Analysis[0m
+[32m2026-12-28 07:59:54.704 INFO (MainThread) [music_assistant] Loaded plugin provider Endless Mix Playlists[0m
+[32m2026-12-28 07:59:54.704 INFO (MainThread) [music_assistant] Loaded plugin provider Library Recommendations[0m
+[32m2026-12-28 07:59:55.434 INFO (MainThread) [music_assistant] Loaded player provider Sendspin[0m
+[32m2026-12-28 07:59:55.439 INFO (MainThread) [music_assistant] Loaded plugin provider Sendspin Source[0m
+[32m2026-12-28 07:59:55.451 INFO (MainThread) [music_assistant] Loaded metadata provider Last.fm[0m
+[32m2026-12-28 07:59:55.455 INFO (MainThread) [music_assistant] Loaded music provider Ambient Sounds[0m
+[32m2026-12-28 07:59:55.468 INFO (MainThread) [music_assistant] Loaded plugin provider Party[0m
+[32m2026-12-28 07:59:55.479 INFO (MainThread) [music_assistant] Loaded music provider Filesystem (local disk)[0m
+[32m2026-12-28 07:59:55.705 INFO (MainThread) [music_assistant] Loaded player provider Chromecast[0m
+[32m2026-12-28 07:59:55.732 INFO (MainThread) [music_assistant] Loaded player provider DLNA[0m
+[32m2026-12-28 07:59:55.736 INFO (MainThread) [music_assistant] Loaded music provider iTunes Podcast Search[0m
+[32m2026-12-28 07:59:58.337 INFO (MainThread) [music_assistant.audio_analysis] AudioAnalysis runtime: torch intra=1 interop=1, blas<=1, analysis concurrency<=2 (1 while a player streams), nnpack=on[0m
+[32m2026-12-28 07:59:58.342 INFO (MainThread) [music_assistant] Loaded player provider AirPlay[0m
+[33m2026-12-28 07:59:58.398 WARNING (ThreadPoolExecutor-0_4) [py.warnings] /app/venv/lib/python3.14/site-packages/torch/ao/nn/quantized/modules/utils.py:72: UserWarning: torch.quantize_per_tensor, torch.quantize_per_channel and other quantized tensor creation functions that produce tensors with dtype torch.quint8, torch.qint8, and torch.qint32 are deprecated and will be removed in a future PyTorch release. Please see https://github.com/pytorch/pytorch/issues/184982 for more information. (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/quantized/Quantizer.cpp:111.)
+  qweight = torch.quantize_per_tensor(
+[0m
+[32m2026-12-28 07:59:58.461 INFO (MainThread) [music_assistant] Loaded audio_analysis provider Smart Fades[0m
+[32m2026-12-28 08:00:05.752 INFO (MainThread) [music_assistant.music.genre] Genre mapping scan completed: 0 items mapped (0.0s)[0m
+[32m2026-12-28 08:00:15.453 INFO (MainThread) [music_assistant.Last.fm] Building Last.fm recommendations[0m
+[32m2026-12-28 08:00:15.453 INFO (MainThread) [music_assistant.Last.fm] Last.fm recommendations built (0 folders)[0m
+[32m2026-12-28 08:00:54.656 INFO (MainThread) [music_assistant.Music Assistant] Playlist migration completed with 0 errors[0m
+[32m2026-12-28 08:03:18.694 INFO (MainThread) [music_assistant.auth] User 'prova' logged in via provider 'builtin'[0m
+[32m2026-12-28 08:03:18.697 INFO (MainThread) [music_assistant.webserver] WebSocket client authenticated as prova[0m
+[32m2026-12-28 08:03:18.701 INFO (MainThread) [music_assistant.auth] Created long-lived token 'Xonos (Android SDK built for x86_64)' for user 'prova'[0m
+[33m2026-12-28 08:03:18.703 WARNING (MainThread) [music_assistant.webserver] Disconnecting WebSocket client due to token revocation: prova[0m
+[32m2026-12-28 08:03:18.703 INFO (MainThread) [music_assistant.auth] User 'prova' logged out[0m
+[32m2026-12-28 08:03:18.717 INFO (MainThread) [music_assistant.webserver] WebSocket client authenticated as prova[0m
+[32m2026-12-28 08:03:18.717 INFO (MainThread) [music_assistant.webserver] WebSocket client authenticated as prova[0m
+[33m2026-12-28 08:03:18.819 WARNING (MainThread) [aiosendspin.server.connection.unknown-127.0.0.1] non-compliant client Xonos (Unknown Mobile Application, software Xonos 0.1.59): connected unencrypted (transition mode)[0m
+[32m2026-12-28 08:03:18.950 INFO (MainThread) [music_assistant.players] Player (type player) registered: xonos-6790f70c204a/Xonos[0m
+[32m2026-12-28 08:03:31.448 INFO (MainThread) [music_assistant.players] Player unavailable: Xonos[0m
+[32m2026-12-28 08:04:34.934 INFO (MainThread) [music_assistant.webserver] WebSocket client authenticated as prova[0m
+[33m2026-12-28 08:04:35.125 WARNING (MainThread) [aiosendspin.server.connection.unknown-127.0.0.1] non-compliant client Xonos (Unknown Mobile Application, software Xonos 0.1.59): connected unencrypted (transition mode)[0m
+[32m2026-12-28 08:04:35.211 INFO (MainThread) [music_assistant.players] Player (type player) registered: xonos-6790f70c204a/Xonos[0m
+[32m2026-12-28 08:04:45.682 INFO (MainThread) [music_assistant.webserver] WebSocket client authenticated as prova[0m
+[33m2026-12-28 08:04:46.257 WARNING (MainThread) [aiosendspin.server.connection.unknown-127.0.0.1] non-compliant client Xonos (Unknown Mobile Application, software Xonos 0.1.59): connected unencrypted (transition mode)[0m
+[32m2026-12-28 08:04:46.339 INFO (MainThread) [music_assistant.player_queues] User prova requested playback.[0m
+[32m2026-12-28 08:04:46.403 INFO (MainThread) [music_assistant.Sendspin.xonos-6790f70c204a] Setting active output protocol on Xonos to Native[0m
+[32m2026-12-28 08:04:46.429 INFO (MainThread) [music_assistant.streams.audio] Start Queue Flow stream for Queue Xonos - crossfade: disabled [0m
+[32m2026-12-28 08:04:51.058 INFO (MainThread) [music_assistant.streams.audio] Finished Queue Flow stream for Queue Xonos[0m
+[32m2026-12-28 08:04:52.290 INFO (MainThread) [music_assistant.Sendspin.xonos-6790f70c204a] Clearing active output protocol on Xonos[0m
+[32m2026-12-28 08:04:57.297 INFO (MainThread) [music_assistant.player_queues] End of queue reached for Xonos, marking it as ended[0m
+[32m2026-12-28 08:05:39.951 INFO (MainThread) [music_assistant.player_queues] User prova requested playback.[0m
+[32m2026-12-28 08:05:40.013 INFO (MainThread) [music_assistant.Sendspin.xonos-6790f70c204a] Setting active output protocol on Xonos to Native[0m
+[32m2026-12-28 08:05:40.017 INFO (MainThread) [music_assistant.streams.audio] Start Queue Flow stream for Queue Xonos - crossfade: disabled [0m
+[32m2026-12-28 08:05:45.094 INFO (MainThread) [music_assistant.streams.audio] Finished Queue Flow stream for Queue Xonos[0m
+[32m2026-12-28 08:05:47.267 INFO (MainThread) [music_assistant.Sendspin.xonos-6790f70c204a] Clearing active output protocol on Xonos[0m
+[32m2026-12-28 08:05:52.273 INFO (MainThread) [music_assistant.player_queues] End of queue reached for Xonos, marking it as ended[0m
+[32m2026-12-28 08:16:20.679 INFO (MainThread) [music_assistant.webserver] WebSocket client authenticated as prova[0m
+[33m2026-12-28 08:16:20.684 WARNING (MainThread) [aiosendspin.server.connection.unknown-127.0.0.1] non-compliant client Xonos (Unknown Mobile Application, software Xonos 0.1.59): connected unencrypted (transition mode)[0m
+[33m2026-12-28 08:16:20.684 WARNING (MainThread) [aiosendspin.server.connection.xonos-6790f70c204a] non-compliant client Xonos (Unknown Mobile Application, software Xonos 0.1.59): client/hello declared player supported_commands, superseded by client/state[0m
+[33m2026-12-28 08:16:20.741 WARNING (MainThread) [aiosendspin.server.client.xonos-6790f70c204a] non-compliant client Xonos (Unknown Mobile Application, software Xonos 0.1.59): client/state used the legacy top-level 'state' field[0m
+[32m2026-12-28 08:16:29.259 INFO (MainThread) [music_assistant.player_queues] User prova requested playback.[0m
+[32m2026-12-28 08:16:29.333 INFO (MainThread) [music_assistant.Sendspin.xonos-6790f70c204a] Setting active output protocol on Xonos to Native[0m
+[32m2026-12-28 08:16:29.352 INFO (MainThread) [music_assistant.streams.audio] Start Queue Flow stream for Queue Xonos - crossfade: disabled [0m
+[32m2026-12-28 08:16:34.453 INFO (MainThread) [music_assistant.streams.audio] Finished Queue Flow stream for Queue Xonos[0m
+[32m2026-12-28 08:16:36.492 INFO (MainThread) [music_assistant.Sendspin.xonos-6790f70c204a] Clearing active output protocol on Xonos[0m
+[32m2026-12-28 08:16:41.496 INFO (MainThread) [music_assistant.player_queues] End of queue reached for Xonos, marking it as ended[0m
+[32m2026-12-28 08:17:39.193 INFO (MainThread) [music_assistant.webserver] WebSocket client authenticated as prova[0m
+[33m2026-12-28 08:17:39.195 WARNING (MainThread) [aiosendspin.server.connection.unknown-127.0.0.1] non-compliant client Xonos (Unknown Mobile Application, software Xonos 0.1.59): connected unencrypted (transition mode)[0m
+[33m2026-12-28 08:17:39.195 WARNING (MainThread) [aiosendspin.server.connection.xonos-6790f70c204a] non-compliant client Xonos (Unknown Mobile Application, software Xonos 0.1.59): client/hello declared player supported_commands, superseded by client/state[0m
+[32m2026-12-28 08:18:11.301 INFO (MainThread) [music_assistant.player_queues] User prova requested playback.[0m
+[32m2026-12-28 08:18:11.401 INFO (MainThread) [music_assistant.Sendspin.xonos-6790f70c204a] Setting active output protocol on Xonos to Native[0m
+[32m2026-12-28 08:18:11.405 INFO (MainThread) [music_assistant.streams.audio] Start Queue Flow stream for Queue Xonos - crossfade: disabled [0m
+[32m2026-12-28 08:18:16.436 INFO (MainThread) [music_assistant.streams.audio] Finished Queue Flow stream for Queue Xonos[0m
+[32m2026-12-28 08:18:18.102 INFO (MainThread) [music_assistant.Sendspin.xonos-6790f70c204a] Clearing active output protocol on Xonos[0m
+[32m2026-12-28 08:18:23.109 INFO (MainThread) [music_assistant.player_queues] End of queue reached for Xonos, marking it as ended[0m
