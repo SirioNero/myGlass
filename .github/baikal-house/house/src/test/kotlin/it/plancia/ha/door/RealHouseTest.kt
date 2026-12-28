@@ -275,10 +275,10 @@ class RealHouseTest {
     fun d1_slow() {
         report.say("5. Baïkal lento (ogni risposta arriva tanto dopo, quando Baïkal ha già fatto)")
         seenToo = true
-        listOf(3_000, 6_000, 12_000).forEach { slowNote(it) }
+        listOf(2_000, 3_000, 6_000, 12_000).forEach { slowNote(it) }
         slowNote(4_000, "REPORT")
         seenToo = false
-        listOf(3_000, 6_000, 12_000).forEach { slowUnnote(it) }
+        listOf(2_000, 3_000, 6_000, 12_000).forEach { slowUnnote(it) }
     }
 
     @Test
