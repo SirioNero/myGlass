@@ -55,7 +55,8 @@ risultati dal web*, che lo manda a Wikipedia. Cercare app da scaricare non chied
 
 ## La casa, dalla ricerca
 
-Con [Plancia](https://github.com/SirioNero/Plancia) sul telefono, la ricerca conosce il tuo Home Assistant.
+Con [Plancia](https://github.com/SirioNero/Plancia) sul telefono, accesa la casa nelle due app, la ricerca conosce il tuo
+Home Assistant.
 
 <p align="center">
   <img src="docs/screenshots/house-it.webp" width="400" alt="La parola cucina porta la stanza: una barra per le luci, una per la musica che suona, una tessera per ogni cosa, e la lampada dell'isola, tenuta premuta, con una barra sua al 20%"><br>
@@ -64,6 +65,8 @@ Con [Plancia](https://github.com/SirioNero/Plancia) sul telefono, la ricerca con
 
 <p align="center"><i>La cucina, con una luce che si abbassa; e chi è fuori. La casa è inventata.</i></p>
 
+- **Scrivi il nome di una cosa**, una luce, una tapparella o un sensore: arriva con com'è adesso, e un tasto per quello
+  che si comanda da lì.
 - **Scrivi il nome di una stanza** e la stanza arriva: una barra per le luci, che un tocco accende o spegne e un dito di
   lato fa più forti o più deboli; una barra per la musica, col volume e la pausa; una tessera per tutto il resto.
 - **Tieni premuta una luce che si può abbassare**, e ha una barra tutta sua.

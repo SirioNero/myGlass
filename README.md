@@ -55,7 +55,8 @@ from the web*, which sends it to Wikipedia. Looking for apps to download asks F-
 
 ## Your house, from the search
 
-With [Plancia](https://github.com/SirioNero/Plancia) on the phone, the search knows your Home Assistant.
+With [Plancia](https://github.com/SirioNero/Plancia) on the phone, once you turn the house on in both apps, the search
+knows your Home Assistant.
 
 <p align="center">
   <img src="docs/screenshots/house-en.webp" width="400" alt="The word kitchen brings the room: a bar for its lights, one for its music playing, a tile for each thing, and the island lamp, held, with its own bar at 20%"><br>
@@ -64,6 +65,8 @@ With [Plancia](https://github.com/SirioNero/Plancia) on the phone, the search kn
 
 <p align="center"><i>The kitchen, with a light going down; and who is out. The house is invented.</i></p>
 
+- **Type the name of a thing**, a light, a blind or a sensor: it comes with how it is, and a button for what can be done
+  from there.
 - **Type the name of a room** and the room comes: a bar for its lights, which a tap turns on or off and a finger
   sideways makes brighter or dimmer; a bar for its music, with the volume and the pause; a tile for everything else.
 - **Hold a light that dims**, and it gets a bar of its own.
