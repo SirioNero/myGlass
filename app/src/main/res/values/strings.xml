@@ -397,7 +397,7 @@
     <string name="events_open_any">Open the calendar</string>
     <!-- Under the last of the events found, once all are shown, where the calendar has more than the search gives. -->
     <plurals name="events_beyond">
-        <item quantity="one">%1$d more in the calendar</item>
+        <item quantity="one">1 more in the calendar</item>
         <item quantity="other">%1$d more in the calendar</item>
     </plurals>
     <!-- What is over, among the events found: above the title of the card, and the row that opens the others under itself. -->
@@ -616,7 +616,7 @@
     <string name="agenda_week">in the next seven days</string>
     <!-- Under the last event that has room, how many of today's have none. -->
     <plurals name="agenda_others">
-        <item quantity="one">%1$d more today</item>
+        <item quantity="one">1 more today</item>
         <item quantity="other">%1$d more today</item>
     </plurals>
     <string name="agenda_ask">Show your events?</string>
