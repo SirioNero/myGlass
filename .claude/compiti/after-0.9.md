@@ -93,7 +93,9 @@ Ogni punto viene da chi ha riletto, guardato o provato la 0.9.0; chi lo prende g
 ## Aggiunti nelle ultime ore prima della firma (16:05)
 
 59. Con le lettere al 130% o al 150% la riga della nota in dubbio cresce di una riga mentre il suo titolo si accorcia (`difetti.md`): il titolo che se ne va dovrebbe sfumare senza occupare righe. Col direttore artistico.
-60. Anche nelle righe della ricerca, dal 130% in su, una parola resta sola («Lo permetti nella pagina di / Android»): righe pari anche lì, come adesso in `Line` di `ui/Kit.kt`.
+60. Anche nelle righe della ricerca una parola resta sola, dal 130% in su («Lo permetti nella pagina di / Android») e in una riga di
+    myCar già al 100% («SoundCloud chiede l'accesso: si fa in myCar, / in Musica»): righe pari anche lì, sul titolo e sul dettaglio
+    (`ListenRow`, le righe di myCar, le proposte), come adesso in `Line` di `ui/Kit.kt`.
 61. Nelle prove: `car-rows` aspetta 36 s e ne basterebbero meno; la striscia dell'Agenda 2×1 con un impegno di un altro giorno resta vuota, e i mesi corti di un periodo di più giorni non li ha visti nessuno schermo.
 62. In inglese la stessa cosa è detta «outside backups» e «out of backups»: una sola.
 63. «Mostra altri 57» potrebbe dire che ce ne sono anche oltre quelli letti, ora che sotto c'è «Altri 500 nel calendario».

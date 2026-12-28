@@ -67,7 +67,7 @@ Il testo è nella scratchpad, `now/final09/stasera.md`: myGlass, poi Xonos, poi 
 **Le altre due app, da pubblicare dall'utente**:
 - **Xonos 0.1.60** (`claude/myglass-ricerca`, 952c255, le sue tre corse verdi): le canzoni al primo tocco e solo canzoni. **Va insieme alla 0.9.0** (serve anche alla 0.8.1). Riletta due volte: si può unire. In più **`claude/myglass-servizi`** (af5f8b4, verde e riletta: «può entrare stasera»): appena acceso, Music Assistant risponde prima di aver caricato Spotify, e la prima ricerca ne restava senza; Xonos adesso lo aspetta, al più 5 s. Il punto trovato nella rilettura (una connessione che cade contava come «servizi caricati») si corregge adesso (`xonos-ready.js`).
   E **`claude/myglass-attesa`** (`xonos-ten.js`), da lì: 10 s per chi chiede come la 0.9.0, perché il server dell'utente sta sul telefono, più lento. Quello che è verde e riletto entro le 17:45 UTC si porta in `claude/myglass-ricerca` (stesso link, sempre 0.1.60; poi le sue tre corse a mano); il resto è la 0.1.61.
-- **myCar 0.8.5-alpha** (`release/v0.8.5-alpha`, a5fbab94, riletta): la porta per myGlass. **Lì le modifiche le scrive solo Fable 5.2**, regola dell'utente nel suo `CLAUDE.md`. Le canzoni di Spotify vengono dalla sua pagina web, col suo accesso: cosa ne dicono le regole di Spotify si dice all'utente, e sceglie lui.
+- **myCar**: la porta per myGlass sta in **`release/v0.8.5-alpha2`** (versionCode 61), dove **un altro coordinatore**, quello di myCar, unisce `release/v0.8.4-alpha` (anteprime delle notifiche e Roger) sopra `release/v0.8.5-alpha` (a5fbab94, riletta). Detto dall'utente il 28 dicembre alle 16:40 UTC: **da qui non si prepara un'altra 0.8.5-alpha2, si parte da quel ramo**, e il link lo dà chi la prepara. A 03cd063d il codice della porta è identico a quello provato (guardato file per file). **Lì le modifiche le scrive solo Fable 5.2**, regola dell'utente nel suo `CLAUDE.md`. Le canzoni di Spotify vengono dalla sua pagina web, col suo accesso: cosa ne dicono le regole di Spotify si dice all'utente, e sceglie lui.
   La strada ufficiale (Web API, Premium, un Client ID suo) sta dietro lo stesso patto, dopo. Spotify è già collegato al suo Music Assistant, sul telefono (lo dice il `CLAUDE.md` di Xonos): non si chiede più.
 - Quello che la 0.9.0 lascia per dopo è in `compiti/after-0.9.md`; quello della 0.8.0 in `after-0.8.md`.
 
@@ -128,7 +128,7 @@ Il testo è nella scratchpad, `now/final09/stasera.md`: myGlass, poi Xonos, poi 
   l'utente, dal link `compare/main...claude/myglass-ricerca`, e la versione si alza prima a mano. Da chiedergli allora: se chiude Xonos
   o myCar e sale in auto molto più tardi, il menu aspetta che il server si fermi e riparta.
 - **myCar** (`SirioNero/MyCar`, pubblico, AGPL-3.0; il suo `CLAUDE.md` si legge per primo): le modifiche le scrive solo **Fable 5.2**, regola dell'utente per quel progetto; si lavora su un ramo `claude/…`, e a unire è lui.
-  La porta per la ricerca di myGlass è in `release/v0.8.5-alpha`.
+  La porta per la ricerca di myGlass è in `release/v0.8.5-alpha2`, preparata dal coordinatore di myCar.
 
 ## Da chiedere all'utente, quando capita (niente ferma i lavori)
 
