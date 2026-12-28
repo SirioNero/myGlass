@@ -1,6 +1,6 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 28 dicembre 2026, 03:35 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
+Riscritto il 28 dicembre 2026, 04:31 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
 fino alla 0.7 è in questo file a e151306c).
 
 ## Da dove si riparte
@@ -24,7 +24,15 @@ sulla tastiera del telefono nessuna prova l'ha visto (nell'emulatore i tasti di 
 
 ### La 0.8.0
 
-**Pronta: aspetta che l'utente la pubblichi** dal ramo `release/v0.8.0` (a29a53ea), che è in `main` com'è, con un'unione sola (dee8b766):
+**Prima di pubblicarla c'è una correzione** (l'utente lo sa dalle 04:00 UTC: aspetta il link nuovo). Il suo calendario è Fossify Calendar, che
+di serie tiene gli impegni per sé («Calendario locale · Offline (mai sincronizzato)»): nel calendario di Android non arriva niente, e myGlass diceva
+«Niente in programma» col dentista segnato per domani (visto con l'app vera, Android 17, corsa 52220439604; `own.txt` e le foto `own-*` su
+`ci/preview-try-fossify-row-17`). Dove non c'è nessun calendario da leggere myGlass non deve più dire che non c'è niente: ramo
+`fix/own-calendars` da `release/v0.8.0` (workflow `own-calendars.js`: disegno, sviluppo, due riletture, ritocchi). Poi i gruppi toccati con Android 15 e 17,
+l'unione in `release/v0.8.0` (se non è ancora pubblicata; se no nella 0.9.0), Release a mano, `main`, e il link all'utente. Accendere in Fossify
+la «Sincronizzazione CalDAV» su un telefono senza account non basta: «Non é stato trovato nessun calendario sincronizzabile» (corsa 52222479638).
+
+Per il resto è pronta, dal ramo `release/v0.8.0` (a29a53ea), che è in `main` com'è, con un'unione sola (dee8b766):
 `https://github.com/SirioNero/myGlass/releases/new?tag=v0.8.0&target=release%2Fv0.8.0&title=myGlass%200.8.0`. Il disegno è `compiti/design-0.8.md`, il piano e le domande
 all'utente `compiti/release-0.8.md`. Se l'utente chiede una correzione prima di pubblicarla, il ramo va avanti (mai riscritto) e si rifanno solo i gruppi toccati.
 
@@ -38,7 +46,7 @@ all'utente `compiti/release-0.8.md`. Se l'utente chiede una correzione prima di 
 - Tre direttori artistici sulle 569 foto finali e su quelle della release: può uscire, niente da correggere prima. Quello che resta per dopo (il meno che copre la prima lettera di
   «Oggi» mentre si modifica la Home, e altre piccolezze) si raccoglie in `compiti/after-0.8.md` con `eight-after.js`.
 
-`main` con dentro la 0.8.0 compila (Build 52211941135). **Dopo la pubblicazione**: `compiti/check-release.sh v0.8.0`, `published published-photo` su `main`, `compiti/saved.sh v0.8.0`. L'elenco di quello che resta (`compiti/after-0.8.md`) si vaglia dalle 02:48 sul ramo `docs/after-0.8`.
+`main` con dentro la 0.8.0 compila (Build 52211941135). **Dopo la pubblicazione**: `compiti/check-release.sh v0.8.0`, `published published-photo` su `main`, `compiti/saved.sh v0.8.0`. L'elenco di quello che resta è `compiti/after-0.8.md`, vagliato.
 
 Le scelte fatte nelle unioni: la mezza giornata che Aspetto mostra vale solo in Aspetto, il benvenuto ha quella del telefono; l'accento di un tema acceso
 dalla foto vince su quello girato (`home/Stands.kt`); una cosa della Home dice le notifiche o cosa suona, mai tutte e due; nell'app amica il lettore da cui si
@@ -54,9 +62,10 @@ la porta di Plancia che scrive (`claude/myglass-note` in quel repository, 319b6f
 (`feature/written-dates`, df903a7c) sono finiti, riletti due volte e corretti; il disegno ha anche gli stati di una nota («forse scritta» e gli altri). La base è `try/v0.9.0-next` (1a203b3e): la 0.8.0 com'è uscita più quei due. Le due squadre delle righe nella ricerca (l'impegno, `feature/new-events`; la nota,
 `feature/notes`) sono partite alle 00:18, con un secondo lettore delle date, e dalle 02:33 provano negli emulatori. **I due rami sono già insieme in `try/v0.9.0-both`** (4f07e306, 1466 test nel banco), con gli scontri risolti: aggiungono righe negli stessi elenchi. Nell'unione il controllo `apps-work` torna nel suo gruppo (in `feature/notes` era finito in `apps-notes`), e la pagina Ricerca dice in una frase sola dove va quello che si scrive (`search_private`). Dopo la rilettura di ognuno si guardano le due cose una accanto all'altra (Android 17, gruppi della ricerca, sull'unione: 36 su 36, corsa 52213027908).
 
-**Le rifiniture** (dalle 03:30, `nine-finish.js`): dall'elenco di quello che i lettori della 0.8.0 hanno lasciato (`compiti/after-0.8.md`, vagliato sul ramo `docs/after-0.8`: 426 punti letti, 122 ancora veri) quattro squadre piccole prendono i più in vista, dopo che il direttore artistico ha deciso le misure:
+**Le rifiniture** (dalle 03:30, `nine-finish.js`): dall'elenco di quello che i lettori della 0.8.0 hanno lasciato (`compiti/after-0.8.md`: 426 punti letti, 122 ancora veri) quattro squadre piccole prendono i più in vista, dopo che il direttore artistico ha deciso le misure:
 `feature/nine-edit` (il meno che copre la prima lettera, l'editor), `feature/nine-sizes` («Oggi» e «Mese» a ogni misura), `feature/nine-words` (i testi della pagina Ricerca, la prima lettera appena aperta; nasce da `try/v0.9.0-both`), `feature/nine-colour` (il colore della foto, uguale su ogni telefono). Poi un revisore e il direttore artistico su tutto,
-e un ramo solo, `feature/nine-finish`, che le mette insieme. Quello che resta si guarda dopo la 0.9.0.
+e un ramo solo, `feature/nine-finish`, che le mette insieme. Quello che resta si guarda dopo la 0.9.0. Il disegno delle misure è finito alle 04:27: «Oggi» e «Mese»
+diventano una parte che si impagina da sé, come l'Agenda (un foglio dei bozzetti è stato mandato all'utente alle 04:30); da lì sono partite `nine-edit` e `nine-sizes`.
 
 **Per farla uscire**: quando le squadre hanno finito, tutto in `try/v0.9.0-both`; le foto delle novità una accanto all'altra (`nine-together.js`); `versionName` 0.9.0 e `docs/releases/v0.9.0.md`; le corse intere con Android 15 e 17; `release/v0.9.0`, la Release a mano, il link.
 
