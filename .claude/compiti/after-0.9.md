@@ -47,9 +47,34 @@ Ogni punto viene da chi ha riletto, guardato o provato la 0.9.0; chi lo prende g
 23. **«dentista domani alle 15» non dice che quel giorno c'è già il dentista**: sotto la scheda «Nuovo impegno» si potrebbero mostrare gli impegni di quel giorno che hanno le altre parole («dentista»), contro i doppioni. Oggi un'ora fra le parole non trova niente.
 24. La riga «Altri N nel calendario» (`Beyond`, `search/PastRows.kt`) dice quanti ce ne sono e toccata non fa niente: potrebbe aprire il calendario su quel giorno. E prima di «Mostra altri 57» niente dice che dietro ce ne sono di più.
 25. L'Agenda 4×2 al 200% con un impegno solo non dice quanti altri ce ne sono; se ne resta fuori uno solo e sotto non c'è posto, non dice niente. Con più di 60 impegni in un giorno «Altri N oggi» dice meno del vero (`AGENDA_MOST`).
-26. Al 200% le parole sotto «Più usate» stanno strette accanto a «Dimentica».
+26. (Fatto nella 0.9.0, `feature/nine-seen-page`: «Dimentica» sta sotto la frase.)
 27. `SongRow` dopo 8 s segna come arrivate le parole di una ricerca scritta dopo.
 28. `Planner.watch()`: se `changes()` finisce subito (calendario di Android assente) il ciclo resta fermo e non si rimette in ascolto fino a `unwatch()`. Oggi non ci si arriva (`Sources.on` lo chiama solo col permesso).
 29. L'icona di YouTube non arriva dalla porta di myCar nelle prove su GitHub (la riga resta «Y» finché l'app non è sul telefono): `SiteIcons` la chiede a `www.youtube.com`, che lì dà forse la pagina del consenso. Da guardare in Italia, col telefono.
 30. Nelle prove: `baikal-found` legge lo schermo mentre il cursore lampeggia (si legge con `on_screen`; in `try/baikal-09` la ricerca si apre con `search_door()`), e ogni parola lì legge il calendario due volte a 7 s di distanza; nessuna prova che possa fallire guarda come il widget usa `stillAfter` e `sameAs`; la ricerca durante una sincronizzazione vera non è provata, solo il suo test; `CalendarStillTest` usa il tempo vero con finestre strette.
 31. `preview.yml`: il lavoro `publish` ha `if: always()`, e una corsa fermata riscrive i risultati di quella di prima con «not seen»: `if: ${{ !cancelled() }}`.
+
+## Aggiunti dopo i due occhi e la prova vera della musica
+
+32. **Il blocco della musica è alto**: ogni riga ripete le parole già scritte nel campo e va su due righe (74 dp). Da pesare una riga di una linea sola, «Cerca in Spotify» (circa 58 dp), che dice ancora dove vanno le parole. Cambierebbero anche `search_private` e i controlli che cercano «Cerca “…” in».
+33. **Da chiedere all'utente**: quando le parole hanno un'ora («dentista domani alle 15»), le app di musica in una riga sola, o nessuna?
+34. **Da chiedere all'utente**: con un giorno senza ora («dentista martedì») la scheda «Nuovo impegno» esce in cima anche quando quel giorno il dentista c'è già. Va con il punto 23.
+35. Con Plancia accesa e Home Assistant senza elenchi la pagina dice solo «Nessuna riga in più quando cerchi» (`NotesSays.Nowhere`, `NoteDoor.kt`; `SAYS_NOWHERE` nei controlli): meglio «Home Assistant non ha ancora un elenco: fanne uno lì.» / “Home Assistant has no list yet: make one there.”
+36. Una cosa con due nomi: le ultime ricerche si tolgono con «Rimuovi tutte» nel menu e «Dimentica» nella pagina, dove «Dimentica» c'è due volte: TalkBack deve dire di quale blocco è ognuno.
+37. «Tieni la ricerca» e «Ultime ricerche» stanno alla quinta schermata della pagina Ricerca: chi non vuole che resti niente deve scorrere sedici interruttori.
+38. In fondo alla lista le righe senza titolo («Scrivi … in Note», «Mostra risultati dal web», le proposte) stanno a 39, 44 e 48 dp l'una dall'altra: 40 per tutte.
+39. Al 200% «Le canzoni arrivano / qui» lascia una parola sola: `LineBreak.Heading` sul dettaglio di `ListenRow`, e su «Scegli un motore di ricerca».
+40. **Il patto della musica**: con il server fermo «Xonos non ha risposto in tempo» arriva dopo 31-33 s (due domande da 15 s), e Xonos lo sa subito. Un segno `io.github.sirionero.myglass.LATE` negli extra, come `MORE`, che myGlass legge come `Heard.Late` senza richiedere.
+41. Quando la libreria ha già tre canzoni o più, quelle degli altri servizi stanno dietro «Mostra altri N» (`withRest` in `search/Players.kt`): per chi ha Spotify in Music Assistant conta. Da guardare col direttore artistico.
+42. Il ▶ in fondo alla riga di Xonos vuole lì un'attività o un MediaSession con `MEDIA_PLAY_FROM_SEARCH`.
+43. myCar, dalla rilettura: «Tutti i risultati» manca quando myCar muore o tace e il servizio non ha la sua app (`allShown`, `CarSongs.kt`); `doorFound` e `helloAgain` toccano variabili del main thread da un altro (`Family.kt`); `COUNTRY` (`PlayerPages.kt`) accetta `music.amazon.` più qualunque dominio di due o tre lettere; `KinDoor.icon` decodifica intera un'immagine con un lato lunghissimo; `carService` (`Kin.kt`) non rifiuta un servizio la cui app è myCar.
+44. In Plancia la spiegazione di «myGlass può scrivere nei tuoi elenchi» è di circa 110 parole: a chi arriva da myGlass basta la prima frase.
+45. **Solo sul telefono vero**: la scheda «Ho trovato myCar» e la ricerca ritrovata a 120 Hz; le tre ultime ricerche sopra la sua tastiera (nell'emulatore restano 35 dp); «Passato» al sole; TalkBack sulla scheda nuova con gli impegni sotto; in quale calendario Fossify salva l'impegno nuovo; quanto ci mettono le canzoni di myCar e di Xonos.
+
+## Aggiunti dopo gli ultimi ritocchi (15:10)
+
+46. Un segno «si esce» (disegno nostro, 16 dp, in `ui/Glyphs.kt`) in fondo a «Tutti i risultati in …»: oggi niente dice che si apre un'altra app.
+47. Al 200% la freccia di «Mostra altri N» (`Tally`, `PastRows.kt`) non cresce con le lettere, come quelle di `Kit.kt` e `Fold.kt`.
+48. Col tema Carta l'icona che dà myCar resta a colori, accanto alle altre che non lo sono.
+49. **Xonos, da decidere con l'utente**: con il server fermo la riga resta su «Chiedo a Xonos…» per 31-33 s (va col punto 40); la ricerca di Xonos in macchina ha lo stesso difetto dei servizi non ancora caricati; nessuna corsa di Xonos lancia `MyGlassCheckKt` e `KeeperCheckKt`.
+50. Nelle prove: dove una ricerca torna dal suo tasto, il riquadro del campo si prende prima di chiudere (`found_again`), e una lista si riporta su a tratti corti: tirata oltre la cima chiude la ricerca.
