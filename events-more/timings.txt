@@ -1,0 +1,11 @@
+events-more
+    122 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     24 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     16 s  before its checks, the calendar has some events, and the search is allowed to look there, and does
+     59 s  events-many
+     50 s  events-long
+     67 s  events-taken-back
+      4 s  events-more-quiet
+      6 s  the logs, at the end
+    251 s  all of events-more: 949 s before the 1200 s after which no other check starts
