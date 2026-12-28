@@ -270,7 +270,7 @@ jobs:
             --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false \
             --out "$RUNNER_TEMP/nine/myGlass-nine.apk" "$RUNNER_TEMP/aligned.apk"
           cp -r .github "$RUNNER_TEMP/nine/github"
-          cp app/build/outputs/mapping/release/mapping.txt "$RUNNER_TEMP/nine/" || true
+          cp app/build/outputs/mapping/release/mapping.txt "$RUNNER_TEMP/nine/mapping-nine.map" || true
           echo "SHA-256 $(sha256sum < "$RUNNER_TEMP/nine/myGlass-nine.apk" | cut -d ' ' -f 1)" | tee -a "$RUNNER_TEMP/nine/nine.txt"
 
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
