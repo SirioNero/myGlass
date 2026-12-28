@@ -108,7 +108,10 @@ internal fun Moment.age(now: Moment): Long =
 @Serializable
 data class Reached(val kind: String, val key: String = "", val colour: Int? = null) {
     companion object {
-        /** Somebody of the address book, by "id lookup". */
+        /**
+         * Somebody of the address book, by the number of the contact alone: never its lookup key, which for a contact of no account
+         * Android makes of the letters of the name ([plain]).
+         */
         const val PERSON = "person"
         const val EVENT = "event"
 
@@ -204,6 +207,17 @@ internal fun List<Searched>.without(words: String): List<Searched> {
 }
 
 /**
+ * Those that a file has, as they are kept now: of somebody only the number of the contact ([Reached.PERSON]). Where its lookup key was
+ * kept beside it, that goes as the file is read, and from the file with the writing that follows: for a contact of no account, as most
+ * are on GrapheneOS, Android makes that key of the letters of the whole name (ContactLookupKey, in AOSP), and the name could be read
+ * back from it, without capitals and accents.
+ */
+internal fun List<Searched>.plain(): List<Searched> = map { one ->
+    val key = one.reached.key
+    if (one.reached.kind == Reached.PERSON && ' ' in key) one.copy(reached = one.reached.copy(key = key.substringBefore(' '))) else one
+}
+
+/**
  * What a row reaches, for the recent searches; null for what is never one of them. Not an app of the row of the apps, which is among
  * those opened more already; nothing of the private space, which is not told even there; nor what somebody wrote, a conversation, a
  * text message or a notification, whose words were typed to find what people say; nor a note, a new event, a sum or a number to call,
@@ -211,11 +225,11 @@ internal fun List<Searched>.without(words: String): List<Searched> {
  */
 internal val Found.reached: Reached?
     get() = when (this) {
-        is Found.Human -> Reached(Reached.PERSON, "${person.id} ${person.key}")
+        is Found.Human -> Reached(Reached.PERSON, "${person.id}")
         is Found.Event -> Reached(Reached.EVENT, colour = event.colour)
         is Found.OfHouse -> Reached(Reached.HOUSE, thing.kind.code)
         is Found.Board -> Reached(Reached.ROOM)
-        is Found.Somebody -> contact?.let { Reached(Reached.PERSON, "${it.id} ${it.key}") } ?: Reached(Reached.HOUSE, thing.kind.code)
+        is Found.Somebody -> contact?.let { Reached(Reached.PERSON, "${it.id}") } ?: Reached(Reached.HOUSE, thing.kind.code)
         is Found.Tune -> Reached(Reached.SONG)
         is Found.Document -> Reached(Reached.FILE, file.mark.name)
         is Found.Page -> Reached(Reached.PAGE, page.name)

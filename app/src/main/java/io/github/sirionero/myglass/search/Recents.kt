@@ -15,6 +15,11 @@ import java.io.File
 internal class Recents(private val context: Context, scope: CoroutineScope) {
     private val kept = Remembered(File(context.noBackupFilesDir, "recent.json"), ListSerializer(Searched.serializer()), emptyList(), scope)
 
+    init {
+        // What was kept of somebody beyond the number of the contact goes as soon as the file is read, and from it too ([plain]).
+        kept.change { it.plain() }
+    }
+
     /** All that the file has, also those that are too old by now: [fresh] says which are still there. */
     val all: StateFlow<List<Searched>> get() = kept.now
 

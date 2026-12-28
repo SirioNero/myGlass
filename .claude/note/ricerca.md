@@ -102,7 +102,10 @@
     tempo, con la X o con «No», quando una riga arriva a qualcosa (il campo si riapre pulito) o con parole nuove.
   - Le ultime ricerche (`Recents`, in `no_backup/recent.json`: mai in una copia, mai nel log) sono quelle arrivate a qualcosa
     con quattro segni o più (`searchedOf`): le parole come scritte, senza gli spazi ai capi, il momento, e il tipo e la chiave di
-    quello a cui sono arrivate (`Reached`), mai un titolo o quello che c'è dentro. Uguali senza maiuscole e accenti sono una, in
+    quello a cui sono arrivate (`Reached`), mai un titolo o quello che c'è dentro. Di una persona solo il numero del contatto, mai la
+    sua `LOOKUP_KEY`: di un contatto senza account (quasi tutti, su GrapheneOS) Android la fa con le lettere del nome intero, che da
+    lì si rileggono senza maiuscole e accenti. Quella che un file di prima ha ancora se ne va appena il file si legge, e dal file con
+    la scrittura che segue subito (`plain`, in `Recents`). Uguali senza maiuscole e accenti sono una, in
     cima; otto al più, la più nuova prima, per il tempo di «Ultime ricerche» (`Choices.recent`, di serie una settimana; «No»
     cancella quelle che ci sono). L'età la dice `Moment`: nella stessa accensione (`BOOT_COUNT`) l'orologio che nessuno sposta,
     se no quello a muro, mai sotto zero. Si conta a ricerca chiusa, lontano dallo schermo: quando si chiude e ogni volta che la
@@ -117,7 +120,7 @@
     vetro non c'è. Il titolo come gli altri gruppi, righe di una riga sola alte 58, la figura e
     le parole in `Body` che finiscono coi puntini, tre e poi «Mostra altri», fino a otto. Con la tastiera su tre righe e «Mostra
     altri» finiscono a 558,9 dp, e quella dell'emulatore comincia a 571,4: niente di più nel vetro. La figura si rifà ogni
-    volta dalla chiave (`Figure`): un contatto con la sua faccia o le iniziali, senza permesso la persona; un impegno col
+    volta dalla chiave (`Figure`): un contatto con la sua faccia o le iniziali, senza permesso la persona sul colore del suo numero; un impegno col
     calendario sulla tessera, nel colore del suo calendario reso leggibile come la linea della scheda; una cosa di casa col
     suo segno; una canzone del telefono con la nota; un'app, un'azione, uno store con l'icona dell'app; il web con quella del
     browser; Wikipedia col mondo sul tondo; pagine e file come le loro righe; quello che non si trova più con la lente. Un tocco
