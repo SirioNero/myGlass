@@ -9744,7 +9744,9 @@ def own_calendar():
             adb("shell", "input", "text", "Casa")
             time.sleep(1)
             page("own-44-etar-named")
-        press("OK", "Crea", "Create", "Aggiungi", "Add", "Salva", "Save", "Fatto", "Done", exact=True, name="own-45-etar-made")
+        press("Aggiungi calendario", "Add calendar", "OK", exact=True, name="own-45-etar-made")
+        time.sleep(3)
+        page("own-46-etar-after")
         provider("after a calendar made in Etar")
 
     step("etar", by_etar)
