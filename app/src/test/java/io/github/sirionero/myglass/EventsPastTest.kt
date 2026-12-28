@@ -133,7 +133,7 @@ class EventsPastTest {
     private val pastFound = listOf(november, may, lastYear).map { found(it) }
 
     @Test
-    fun `with one open, the card and the row of those over at the end; open, those over under it`() {
+    fun `with one open, the card and the row of those over at the end, and open those over under it`() {
         val rows = listOf(tomorrowFound) + pastFound
         assertTrue(folds(rows))
         assertEquals(
@@ -184,7 +184,7 @@ class EventsPastTest {
     }
 
     @Test
-    fun `under the title of a day there is no row of those over: the rows are as in every group`() {
+    fun `under the title of a day there is no row of those over, and the rows are as in every group`() {
         val coffee = event("Caffè", "2026-12-23T07:30", "2026-12-23T08:15")
         val lunch = event("Pranzo", "2026-12-23T13:00", "2026-12-23T14:00")
         val rows = listOf(found(lunch, card = true, day = today), found(coffee, day = today))
