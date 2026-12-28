@@ -89,12 +89,12 @@ import io.github.sirionero.myglass.widget.Agendas
 import io.github.sirionero.myglass.widget.Editor
 import io.github.sirionero.myglass.widget.Gallery
 import io.github.sirionero.myglass.widget.Live
+import io.github.sirionero.myglass.widget.PartKind
 import io.github.sirionero.myglass.widget.RENEWS
 import io.github.sirionero.myglass.widget.WidgetSpec
-import io.github.sirionero.myglass.widget.agenda
 import io.github.sirionero.myglass.widget.atFirst
+import io.github.sirionero.myglass.widget.brings
 import io.github.sirionero.myglass.widget.needsSeconds
-import io.github.sirionero.myglass.widget.playing
 import io.github.sirionero.myglass.widget.rememberLive
 import io.github.sirionero.myglass.widget.renewed
 import io.github.sirionero.myglass.widget.sampleAgenda
@@ -407,10 +407,11 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
         val turn = remember(home) { { page: Int -> home.turn = page } }
         val scenery = scenery()
         // A widget that shows what plays was put on the Home: if Android doesn't say that to myGlass yet, the user is asked at once.
-        // The same for one that shows the events, which myGlass may not read yet.
-        fun asks(spec: WidgetSpec) {
-            if (spec.playing().isNotEmpty() && !Players.of(context).allowed) home.allowing = true
-            else if (spec.agenda().isNotEmpty() && !Agendas.of(context).allowed) home.dating = true
+        // The same for one that shows the events, which myGlass may not read yet. Only for what it brings: not again for a widget
+        // that had it [before] it was changed, whose question was answered then.
+        fun asks(spec: WidgetSpec, before: WidgetSpec? = null) {
+            if (spec.brings(PartKind.Playing, before) && !Players.of(context).allowed) home.allowing = true
+            else if (spec.brings(PartKind.Agenda, before) && !Agendas.of(context).allowed) home.dating = true
         }
         when (screen) {
             Screen.Welcome -> WelcomeScreen(settings, dark, Front(DpSize(maxWidth, maxHeight), home.page, live, home.stands.on(scenery), turn), parting, seen)
@@ -469,7 +470,8 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
                     app.byHand(home, screen.tile ?: new.id) { if (screen.tile != null) it.replace(screen.tile, spec) else it.add(new) }
                     home.show = screen.tile ?: new.id
                     home.screen = null
-                    asks(spec)
+                    // As it was when the editor opened, if it was on the Home.
+                    asks(spec, screen.spec.takeIf { screen.tile != null })
                 },
             ) { home.screen = null }
         }

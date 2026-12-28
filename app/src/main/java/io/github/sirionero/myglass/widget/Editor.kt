@@ -338,6 +338,14 @@ private fun Part.laidIn(widget: WidgetSpec): Part = when {
     else -> copy(x = 0.5f, y = 0f, w = 0.5f, h = 1f)
 }
 
+/**
+ * Whether a widget saved as this brings onto the Home a part of this [kind], as what plays and the events, that it didn't have
+ * [before] the editor: then what that part wants is asked for. A new widget had nothing before. One that had it was asked for
+ * that when it came, and who said «Not now» then is not asked again each time the widget is saved.
+ */
+internal fun WidgetSpec.brings(kind: PartKind, before: WidgetSpec?): Boolean =
+    parts.any { it.kind == kind } && before?.parts?.none { it.kind == kind } != false
+
 /** The widget at the size it has on the Home, or as large as there is room for. */
 @Composable
 private fun Stage(

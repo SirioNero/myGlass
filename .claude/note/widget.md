@@ -109,7 +109,9 @@
     stessa app che non ne aveva: con un'app che non ne dà mai andrebbero e verrebbero a ogni canzone, e a ogni ritorno sulla Home.
   - Android dice cosa suona solo a chi ha l'accesso alle notifiche. È lo stesso della ricerca, e lì c'è perché questo widget non ne
     legge nessuna (`ricerca-messaggi.md`). Si chiede quando un widget così arriva sulla Home, dalla pagina Widget o dall'editor, e
-    a un tocco quando manca (`HomeState.allowing`); mai da soli, e mai all'avvio. Che manchi si dice prima di «Niente in
+    a un tocco quando manca (`HomeState.allowing`); mai da soli, e mai all'avvio. Dall'editor solo se la parte arriva con lui: un
+    widget nuovo, o uno che prima non l'aveva (`brings`, con test in `EditorTest`, contro il widget com'era quando l'editor si è
+    aperto); chi ha detto «Non ora» non se lo sente chiedere di nuovo a ogni salvataggio. Che manchi si dice prima di «Niente in
     riproduzione» (`quiet`): a chi non può saperlo Android risponde che non c'è nessuno, e lo si guarda di nuovo anche quando il
     widget dice quanto è grande la copertina. Senza, un tocco non avrebbe niente da chiedere.
   - Quando niente suona dice quale app è stata l'ultima (`getMediaKeyEventSessionPackageName`), e il suo tasto la fa ripartire come
@@ -192,7 +194,7 @@
     prende anche il suo posto, e il segno non si disegna; dove non ci sta nemmeno così, o in una striscia, resta «Agenda» da solo
     (TalkBack la dice sempre). Dove stanno lo dice `AgendaLayout` (`refusedFrom`,
     `refusedLines`, `unsignedLines`, `refusedFirst`), puro, e `AgendaTest` lo mette accanto a `PlayingLayout`. Si chiede quando il widget
-    arriva sulla Home, dalla pagina Widget o dall'editor (`MainActivity.asks`), e
+    arriva sulla Home, dalla pagina Widget o dall'editor (`MainActivity.asks`; dall'editor solo se prima non l'aveva, come sopra), e
     a un tocco (`HomeState.dating`, `AllowCalendar`): prima la nostra domanda, poi Android. Mai da soli, mai all'avvio. **Un sì vale
     anche per la ricerca** (`Search.calendarGiven`). Dopo due no Android non chiede più: allora si apre la sua pagina per myGlass.
     Quando lo toglie chiude myGlass, che riparte con la Home com'era (`agenda-taken-back`).
