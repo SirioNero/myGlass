@@ -29,8 +29,8 @@ import kotlin.math.roundToInt
  * more and not a blur of its own.
  *
  * @param part what there is of the sharp one, of [width] by [height] pixels: all of it on a Home, less where less is shown
- * @param colour the most vivid colour of a photo of the user's, for an accent of the Home taken from it ([photoColour]): null
- *   for any other wallpaper, and for a photo that has no colour
+ * @param colour the colour of a photo of the user's, for an accent of the Home taken from it ([photoColour]): null for any other
+ *   wallpaper, for a photo that has no colour, and for one whose file can't be read
  */
 class Backdrop(sharp: Bitmap, soft: Bitmap, val width: Int, val height: Int, val part: IntRect = IntRect(0, 0, width, height), val colour: Int? = null) {
     /** The wallpaper of the Home. One the user blurred has fewer pixels than the screen: it is stretched over it. */
@@ -109,11 +109,14 @@ val LocalBackdrop = staticCompositionLocalOf<Backdrop?> { null }
  * @param instead what is shown when the file can't be read
  */
 class Picture(val lay: Lay, private val instead: Picture? = null, private val open: () -> InputStream) {
-    /** What of it is on a screen, on [width] by [height] pixels: the Home, the lock screen, the card of a theme. */
-    fun on(width: Int, height: Int): Bitmap {
+    /**
+     * What of it is on a screen, on [width] by [height] pixels: the Home, the lock screen, the card of a theme. And whether that
+     * is this picture, and not the one shown [instead] because its file can't be read.
+     */
+    fun on(width: Int, height: Int): Pair<Bitmap, Boolean> {
         val screen = Size(width.toFloat(), height.toFloat())
         val read = read { whole -> lay.part(whole, screen).let { sampleFor(it.width.toInt(), it.height.toInt(), width, height) } }
-            ?: return checkNotNull(instead) { "A wallpaper can't be read" }.on(width, height)
+            ?: return checkNotNull(instead) { "A wallpaper can't be read" }.on(width, height).first to false
         val part = lay.part(Size(read.width.toFloat(), read.height.toFloat()), screen)
         val out = createBitmap(width, height)
         val lie = Matrix().apply {
@@ -122,7 +125,7 @@ class Picture(val lay: Lay, private val instead: Picture? = null, private val op
         }
         Canvas(out).drawBitmap(read, lie, Paint(Paint.FILTER_BITMAP_FLAG))
         read.recycle()
-        return out
+        return out to true
     }
 
     /** All of it, as large as it must be to cover a screen when it isn't enlarged: to be moved about. */
@@ -153,18 +156,20 @@ private const val SHRINK = 8
  *
  * @param only what is shown of that screen, if not all of it: no more of the wallpaper is kept than that. How light it is
  *   all of it says
- * @param photo whether it is a photo of the user's: then its most vivid colour is looked for too, once ([Backdrop.colour])
+ * @param photo whether it is a photo of the user's: then its colour is looked for too, once ([Backdrop.colour]), if its file
+ *   can be read: the wallpaper of the theme shown in its place is not that photo
  */
 fun makeBackdrop(picture: Picture, width: Int, height: Int, blur: Float, only: IntRect? = null, photo: Boolean = false): Backdrop {
     val lay = picture.lay
     val haze = haze(spread(lay.blur, width.toFloat()))
     fun part(of: Int, by: Float) = (of * by).roundToInt().coerceAtLeast(1)
-    val sharp = picture.on(part(width, haze?.scale ?: 1f), part(height, haze?.scale ?: 1f))
+    val (sharp, read) = picture.on(part(width, haze?.scale ?: 1f), part(height, haze?.scale ?: 1f))
+    // Of the part of the photo that is on the screen, before it is blurred and darkened: the same however the user wants it.
+    val colour = if (photo && read) colourOf(sharp) else null
     if (haze != null) soften(sharp, haze.radius)
     if (lay.dark > 0f) Canvas(sharp).drawColor(Color.argb((shade(lay.dark) * 255).roundToInt(), 0, 0, 0))
     val small = cover(sharp, max(width / SHRINK, 1), max(height / SHRINK, 1))
     soften(small, max((blur / SHRINK * 0.95f).roundToInt(), 1))
-    val colour = if (photo) colourOf(small, shade(lay.dark)) else null
     // One that the user blurred is much smaller than the screen already.
     if (only == null || haze != null) return Backdrop(sharp.held(Keeps.Wallpaper), small.held(Keeps.Wallpaper), width, height, colour = colour)
     val shown = Bitmap.createBitmap(sharp, only.left, only.top, only.width, only.height)
@@ -173,17 +178,25 @@ fun makeBackdrop(picture: Picture, width: Int, height: Int, blur: Float, only: I
 }
 
 /**
- * The most vivid colour of a picture ([photoColour]), looked for on a copy of it [PHOTO_WIDE] pixels wide, which goes at once:
- * of the small one that the glass has, which is in memory already and is the picture as it is seen; with the light given back
- * that it was [darkened] by, or a light colour would be a dull one on the Home.
+ * The colour of a picture ([photoColour]), looked for on a copy of it [PHOTO_WIDE] pixels wide, which goes at once. It is
+ * halved as long as it is twice as wide as that or more, each point of a half the mean of four: drawn smaller at once, each
+ * point would be of the few that it falls on, which another Android, or the same photo a little smaller, has others of. The
+ * halves go as soon as the next one is made: the first is a quarter of the screen.
  */
-private fun colourOf(picture: Bitmap, darkened: Float): Int? {
-    val high = (picture.height * PHOTO_WIDE / picture.width.toFloat()).roundToInt().coerceAtLeast(1)
-    val copy = Bitmap.createScaledBitmap(picture, PHOTO_WIDE, high, true)
+private fun colourOf(picture: Bitmap): Int? {
+    var half = picture
+    while (half.width / 2 >= PHOTO_WIDE && half.height >= 2) {
+        val next = Bitmap.createScaledBitmap(half, half.width / 2, half.height / 2, true)
+        if (half !== picture) half.recycle()
+        half = next
+    }
+    val high = (half.height * PHOTO_WIDE / half.width.toFloat()).roundToInt().coerceAtLeast(1)
+    val copy = Bitmap.createScaledBitmap(half, PHOTO_WIDE, high, true)
+    if (half !== picture && half !== copy) half.recycle()
     val pixels = IntArray(PHOTO_WIDE * high)
     copy.getPixels(pixels, 0, PHOTO_WIDE, 0, 0, PHOTO_WIDE, high)
     if (copy !== picture) copy.recycle()
-    return photoColour(pixels, darkened)
+    return photoColour(pixels)
 }
 
 private fun soften(bitmap: Bitmap, radius: Int) {

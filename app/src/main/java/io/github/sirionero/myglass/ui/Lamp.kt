@@ -62,12 +62,11 @@ internal fun goldOf(colours: List<Int>): Int {
 }
 
 /**
- * [colour], or the nearest one of the same hue that stands out by [ratio] from [ground]: darker on a light ground, lighter on a
- * dark one. Where none does, the one that stands out the most.
+ * [colour], or the nearest one of the same hue that stands out by [ratio] from [ground]: darker on a light ground and lighter on
+ * a dark one, or the way that [darker] says. Where none does, the one that stands out the most.
  */
-internal fun standingOut(colour: Int, ground: Int, ratio: Double): Int {
+internal fun standingOut(colour: Int, ground: Int, ratio: Double, darker: Boolean = luminance(ground) > 0.5f): Int {
     if (contrast(colour, ground) >= ratio) return colour
-    val darker = luminance(ground) > 0.5f
     var light = lightness(colour)
     var best = colour
     while (if (darker) light > 0f else light < 1f) {

@@ -64,7 +64,7 @@ class Theme private constructor(
      * @param frost and that of the blur
      * @param cover how much the glass covers in the file of the theme, whatever it does in [look]
      * @param darkest how dark the wallpaper is where it is darkest, but for a tenth of it, for whoever writes the names of the apps on it
-     * @param photo the most vivid colour of the photo that the wallpaper is, if it has one ([io.github.sirionero.myglass.theme.photoColour]),
+     * @param photo the colour of the photo that the wallpaper is, if it has one ([io.github.sirionero.myglass.theme.photoColour]),
      * @param fromPhoto and whether the accent of the Home is to be taken from it ([io.github.sirionero.myglass.theme.FROM_PHOTO])
      */
     constructor(
@@ -196,13 +196,19 @@ class Theme private constructor(
     private val veiledLook: GlassTheme? = if (homeVeil == null || picture == null) null else look.veiled(picture, onWallpaper.toArgb(), homeVeil).tuned(sliders)
 
     /**
-     * The accent that the Home can take from its photo: the most vivid of its colours ([photo]), lighter or darker, with its hue,
-     * until it stands out by 4.5 to 1 from the glass of that Home, the veil or the glass of the theme, where it lies on the photo
-     * as bright as that is on the whole. Worked out once for a theme and its wallpaper. Null without a photo, or with one that has
-     * no colour; and the accent of the Home only where it is chosen ([litBy]).
+     * The accent that the Home can take from its photo: the colour of the photo ([photo]), lighter or darker, with its hue, until
+     * it stands out by 4.5 to 1 from the glass of that Home, the veil or the glass of the theme, where it lies on the photo as
+     * bright as that is on the whole; and further the same way, until a ring in it is seen on that glass wherever it is, as
+     * [veiled] asks of the accent of a veil: a light one where the photo is brightest, a dark one where it is darkest. Worked
+     * out once for a theme and its wallpaper. Null without a photo, or with one that has no colour; and the accent of the Home
+     * only where it is chosen ([litBy]).
      */
     val photoAccent: Color? = if (photo == null || wallpaperLight == null || veil != null || of != null) null else {
-        Color(standingOut(photo, (veiledLook ?: look).paneOver(wallpaperLight), PHOTO_READ))
+        val onHome = veiledLook ?: look
+        val darker = luminance(onHome.paneOver(wallpaperLight)) > 0.5f
+        val read = standingOut(photo, onHome.paneOver(wallpaperLight), PHOTO_READ, darker)
+        val hardest = picture?.let { if (darker) it.start else it.endInclusive } ?: wallpaperLight
+        Color(standingOut(read, onHome.paneOver(hardest), PHOTO_SEEN, darker))
     }
 
     /**
@@ -229,6 +235,15 @@ class Theme private constructor(
 
     /** The veil of that Home, covering as much as the user wants it to, or null for one that has the glass of the theme. */
     val veils: Veil? = home.veil?.by?.copy(cover = home.look.glass.cover)
+
+    /**
+     * What the one thing to do is filled with, and written in ([onMain]): the accent of the theme as it was drawn, on the bar of
+     * a turned Home too. But on a Home whose accent is the colour of its photo ([litBy]) that one, which is all the accent there
+     * is on it: «Fine» would be the only thing of another colour, a cold blue on a sunset. Pages and what covers the Home keep
+     * the theme's.
+     */
+    val main: Color get() = if (litBy != null && home === this) accent else own.accent
+    val onMain: Color get() = if (litBy != null && home === this) onAccent else own.onAccent
 
     /** The glass of a pane that is under a widget: that of the Home, if what is on it is in the ink of the Home ([inked]), and else that of the theme. */
     fun under(inked: Boolean): GlassLook = (if (inked) home else own).look.glass
@@ -279,8 +294,11 @@ class Theme private constructor(
     private fun Color.marks(light: Boolean) = copy(alpha = if (light) 0.06f else 0.1f)
 }
 
-/** How much an accent taken from a photo stands out from the glass of the Home that it is on: as much as small writing. */
+/** How much an accent taken from a photo stands out from the glass of the Home that it is on: as much as small writing, */
 private const val PHOTO_READ = 4.5
+
+/** and where that is hardest as much as a ring, as [veiled] asks of the accent of a veil. */
+private const val PHOTO_SEEN = 3.0
 
 /** As a grey, how bright the glass of this theme is where it lies on a wallpaper as bright as [behind]: what an accent on it stands out from. */
 private fun GlassTheme.paneOver(behind: Float): Int {

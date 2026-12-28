@@ -740,15 +740,19 @@ class CoverTest {
     @Test
     fun `the accent that a theme has for a turned Home is seen on its veil, whatever the photo, and is only of that Home`() {
         val some = themes.filter { it.turnedAccent != null }
-        assertEquals("every light theme of myGlass has one", themes.filter { !it.dark }.map { it.id }, some.map { it.id })
+        assertEquals("every theme of myGlass has one", themes.map { it.id }, some.map { it.id })
+        // A light one for the dark veil of a light theme, a dark one for the light veil of a dark theme: as light as the others,
+        // or as dark.
         val azure = brightness(hexToArgb(theme("light").turnedAccent!!)!!)
-        for (theme in some) assertEquals("${theme.id}: as light as that of the others", azure, brightness(hexToArgb(theme.turnedAccent!!)!!), 0.005f)
+        val rust = brightness(hexToArgb(theme("dark").turnedAccent!!)!!)
+        for (theme in some) assertEquals("${theme.id}: as light as that of the others", if (theme.dark) rust else azure, brightness(hexToArgb(theme.turnedAccent!!)!!), 0.005f)
         for (theme in some) for (picture in pictures) {
             val names = theme.turned()
             val veil = theme.veilOver(picture, names)!!
             assertEquals("${theme.id}, $picture", theme.turnedAccent, theme.veiled(picture, names, veil).accent)
-            // Where the user has the glass much clearer it is judged as any accent.
-            if (picture.endInclusive > 0.7f) assertEquals("${theme.id}, $picture", argbToHex(names), theme.veiled(picture, names, veil.copy(cover = 0.1f)).accent)
+            // Where the user has the glass much clearer it is judged as any accent: lost where the photo is bright, or dark.
+            val lost = if (theme.dark) picture.start < 0.3f else picture.endInclusive > 0.7f
+            if (lost) assertEquals("${theme.id}, $picture", argbToHex(names), theme.veiled(picture, names, veil.copy(cover = 0.1f)).accent)
             val straight = Veil(theme.page, 0.5f, turned = false)
             assertTrue("${theme.id}, $picture", theme.veiled(picture, theme.straight(), straight).accent != theme.turnedAccent)
         }

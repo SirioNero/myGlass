@@ -140,7 +140,7 @@ class GlassWallpaper : WallpaperService() {
     /** The wallpaper as large as the surface it is drawn on, and no larger: a photo can have twice the pixels of the screen. */
     private fun fitted(width: Int, height: Int): Bitmap? = runCatching {
         val settings = myGlass.store.settings.value
-        myGlass.wallpaper(settings.current(myGlass.themes(settings), dark.value), settings).on(width, height)
+        myGlass.wallpaper(settings.current(myGlass.themes(settings), dark.value), settings).on(width, height).first
     }.getOrNull()
 
     private inner class GlassEngine : Engine() {
