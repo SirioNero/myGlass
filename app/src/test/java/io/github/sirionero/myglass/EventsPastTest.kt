@@ -9,7 +9,9 @@ import io.github.sirionero.myglass.events.lastDay
 import io.github.sirionero.myglass.events.said
 import io.github.sirionero.myglass.events.until
 import io.github.sirionero.myglass.search.Ago
+import io.github.sirionero.myglass.search.Answers
 import io.github.sirionero.myglass.search.Diary
+import io.github.sirionero.myglass.search.EventApp
 import io.github.sirionero.myglass.search.EventsPiece
 import io.github.sirionero.myglass.search.Found
 import io.github.sirionero.myglass.search.Group
@@ -29,6 +31,8 @@ import io.github.sirionero.myglass.search.find
 import io.github.sirionero.myglass.search.folds
 import io.github.sirionero.myglass.search.morePast
 import io.github.sirionero.myglass.search.pastWords
+import io.github.sirionero.myglass.search.underPlan
+import io.github.sirionero.myglass.search.writtenIn
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -38,6 +42,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
+import java.util.Locale
 import kotlin.random.Random
 
 /**
@@ -236,5 +241,30 @@ class EventsPastTest {
         val pane = listOf(Piece.Rows(Section(Group.Events, rows)), Piece.Rows(Section(Group.Files, listOf(pastFound[0]))))
         val all = pane.arrivals({ it.id }, { 1 }, own = { section -> if (section.group == Group.Events) keys else null })
         assertEquals(keys + pastFound[0].id, all)
+    }
+
+    @Test
+    fun `with the card of a new event over them, the first event to come is a row`() {
+        val plan = Section(Group.Plan, listOf(Found.Plan(writtenIn("cena sabato alle 20", now, rome, Locale.ITALY)!!, EventApp())))
+        val events = Section(Group.Events, listOf(tomorrowFound) + pastFound, left = 4)
+        fun Answers<Found>.events() = all.first { it.group == Group.Events }
+        val under = Answers(listOf(plan, events)).underPlan().events()
+        assertEquals(listOf(tomorrowFound.copy(card = false)) + pastFound, under.rows)
+        // Each where it was, by the same key, with how many more the calendar has.
+        assertEquals((listOf(tomorrowFound) + pastFound).map { it.id }, under.rows.map { it.id })
+        assertEquals(4, under.left)
+        // And so where the events came late, under the rest.
+        assertFalse((Answers(listOf(plan), listOf(events)).underPlan().events().rows.first() as Found.Event).card)
+        // Without the card of a new event all is as it was: the first to come is the card.
+        assertEquals(listOf(tomorrowFound) + pastFound, Answers(listOf(events)).underPlan().events().rows)
+        // Where nothing is to come the card is the last that was over, and it stays a card under that of a new event.
+        val over = Section(Group.Events, listOf(found(november, card = true)) + pastFound.drop(1))
+        assertEquals(over.rows, Answers(listOf(plan, over)).underPlan().events().rows)
+        // Under the title of a day that was typed, the first of that day is a row too.
+        val saturday = LocalDate.parse("2026-12-26")
+        val day = Section(Group.Events, listOf(found(training[2], card = true, day = saturday)))
+        assertEquals(listOf(found(training[2], day = saturday)), Answers(listOf(plan, day)).underPlan().events().rows)
+        // The others are untouched.
+        assertEquals(listOf(plan), Answers(listOf(plan, events)).underPlan().first.filter { it.group == Group.Plan })
     }
 }

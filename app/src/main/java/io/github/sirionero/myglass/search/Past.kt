@@ -13,8 +13,9 @@ import java.time.temporal.ChronoUnit
 /*
  * The events found for some words (Group.Events), open and over. Open is what is not over: going on, or to come. Over is what has
  * ended. What is over never mixes with what is open: under the open ones it has a row of its own, which opens it under itself; and
- * where nothing is open the last that was over is the card, with the others under that row. Which time of one that repeats is
- * among each, how long ago one was over, and what is under the title of the events: here, pure, with tests (EventsPastTest).
+ * where nothing is open the last that was over is the card, with the others under that row. Under the card of a new event the
+ * first of those open is a row (underPlan). Which time of one that repeats is among each, how long ago one was over, and what is
+ * under the title of the events: here, pure, with tests (EventsPastTest).
  */
 
 /** The events of some words: those [open], by when they begin, and those [over], the last first. */
@@ -138,6 +139,22 @@ internal fun eventsPieces(rows: List<Found>, few: Int, all: Boolean, open: Boole
     val some = under.take(past.coerceAtLeast(PAST_FEW))
     some.mapTo(this) { EventsPiece.Row(it) }
     if (some.size < under.size) add(EventsPiece.MorePast(under.size - some.size))
+}
+
+/**
+ * These answers as their events are drawn under the card of a new event (Group.Plan), which is over them: there the first of those
+ * found that is to come is a row, as tall as the others, or it would be a second card with the same large day right under the
+ * first. The card of the last that was over, where nothing is to come, stays a card; and without the card of a new event all is as
+ * it was. Decided with the rows, where that card comes or goes: the first event has the words and the place of a row from the
+ * first frame, under the same key.
+ */
+internal fun Answers<Found>.underPlan(): Answers<Found> {
+    if (all.none { it.group == Group.Plan }) return this
+    fun Section<Found>.rowed(): Section<Found> {
+        if (group != Group.Events || rows.none { it is Found.Event && it.card && it.coming }) return this
+        return Section(group, rows.map { if (it is Found.Event && it.card && it.coming) it.copy(card = false) else it }, left, later)
+    }
+    return Answers(first.map { it.rowed() }, late.map { it.rowed() })
 }
 
 /** How many of those over a row shows after one more touch on the word that shows more: all of them, if not too many at a time. */

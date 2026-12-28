@@ -20245,8 +20245,8 @@ NEW_TOGETHER = {"newday": TOGETHER, "hours": "riunione domani dalle 9 alle 11", 
 NEW_LOOKS = (("light-on-a-dark-photo", "light", "night.png", 1.0, ("newday", "hours", "both", "english")), ("dark", "dark", None, 1.0, ("newday", "both")),
              ("light", "light", None, 1.0, ("newday",)), ("letters-200", "light", "night.png", 2.0, ("newday", "both")))
 # Words that are all of the name of what is found write no event (namedIn): the titles of those in the calendar have more. Four to
-# come, on the next four Saturdays, and two of the Saturdays before: «cena sabato» has the card of the first, two rows, «Mostra altri»
-# and the row of those over, and under them the card of a new event.
+# come, on the next four Saturdays, and two of the Saturdays before: «cena sabato» has the card of a new event, and under it the first
+# of them as a row as tall as the others (not a second card with the same large day), two rows, «Mostra altri» and the row of those over.
 SUPPERS = (("Cena sabato da Elena", 0), ("Cena sabato con Ada", 7), ("Cena sabato al mare", 14), ("Cena sabato dai nonni", 21),
            ("Cena sabato da Elena", -7), ("Cena sabato con Ada", -14))
 # How far from the top the card of a new event may end under the events found, with the keyboard, for it to stay under them (the
@@ -20583,8 +20583,9 @@ def together_page(looks):
 
 
 def together_new_high():
-    """«cena sabato», from its recent search, with the keyboard: the events found are the card of the first, two rows, «Mostra altri»
-    and the row of those over, and the card of a new event is where the order of the groups has it. Where it ends, from the top: under
+    """«cena sabato», from its recent search, with the keyboard: the events found are three rows, the first of them a row as the others
+    and not a card (the card of a new event is over it), «Mostra altri» and the row of those over, and the card of a new event is
+    where the order of the groups has it. Where it ends, from the top: under
     the events it may end at PLAN_HIGH dp at the most; over them, as Group has it now, it is right over the events. Under the light
     look, which together-new-themes has not for these words."""
     adb("shell", "settings put secure show_ime_with_hard_keyboard 1")

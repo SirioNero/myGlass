@@ -210,8 +210,9 @@ fun SearchResults(
         val rows = car.signed?.let { signed -> carRows(lit, musicApps.orEmpty(), car.services, signed) { app -> apps.firstOrNull { it.pin == null && it.component.packageName == app && it.user == Process.myUserHandle() }?.label } } ?: lit
         insideRows(typed.trim().takeIf { sendable }, rows).filter { it.group in on }
     }
-    // Each where it belongs among what the slow sources found in time, as the rows of the web are there.
-    val within = remember(under, inside) { under.withInside(inside) }
+    // Each where it belongs among what the slow sources found in time, as the rows of the web are there. Under the card of a new
+    // event the first event to come is a row, and not a second card (Past.kt).
+    val within = remember(under, inside) { under.withInside(inside).underPlan() }
     val answered = tail.of == typed && tail.whole
     val best = firstOf(now, within.forGo, all = answered) { it.byGo }
     val sight = remember { InSight() }

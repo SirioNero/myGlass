@@ -61,8 +61,9 @@ import java.time.ZoneId
 
 /*
  * The events in the search (Group.Events), as the design of their card has them (pezzo 8): the first is a card, a tall row without
- * a ground of its own, that answers "when?" in its largest letters; the others are rows. The only colour is the line of the
- * calendar, beside them where the others have their sign.
+ * a ground of its own, that answers "when?" in its largest letters; the others are rows. Under the card of a new event, which says
+ * its day as large, the first to come is a row too (underPlan in Past.kt). The only colour is the line of the calendar, beside them
+ * where the others have their sign.
  */
 
 /** The line beside an event: 3 dp wide, with round ends. */
