@@ -143,6 +143,9 @@
   - Nella pagina Widget e nell'editor c'è una canzone inventata (`rememberSample`), mai quella che suona. Nel debug se ne mette una
     dalla riga di comando: `--es plays song|waits|bare|radio|nothing|silent|refused --es app <package>`, con `--es title` e
     `--es artist` (`invented`): da lì in poi Android non è più ascoltato.
+  - Aggiunta nell'editor (`newPart`, con test in `EditorTest`), come l'«Agenda», prende tutto un widget che non ha altro; in
+    uno che ha già qualcosa non gli va sopra: è una striscia in fondo (x 0, y 0,55, larga 1, alta 0,45) dove il widget ha due
+    righe o più, la metà destra (x 0,5, larga 0,5) dove ne ha una. Nasce già scelta.
   - Una versione prima della 0.8.0 che trova la parte in `settings.json` la lascia e tiene il resto; un file che la contiene, una copia
     di tutto o un widget condiviso, non lo prende, e dice che viene da una versione più nuova.
 - «Agenda» è una parte sola, `agenda`, che si impagina da sé come «In riproduzione» (il widget di serie è `11-agenda.json`, 4×2,

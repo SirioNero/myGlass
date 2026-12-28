@@ -241,7 +241,7 @@ fun Editor(
             if (part == null) {
                 AddCard { kind ->
                     if (spec.parts.size < WidgetSpec.MAX_PARTS) {
-                        change("", spec.plus(newPart(kind)))
+                        change("", spec.plus(newPart(kind, spec)))
                         chosen = spec.parts.lastIndex
                         if (kind == PartKind.App) picking = Picking.Part
                         if (kind == PartKind.Photo) pickPhoto()
@@ -313,7 +313,8 @@ private fun Tool(glyph: Glyph, label: String, there: Boolean = true, onClick: ()
     Alignment.Center,
 ) { GlyphIcon(glyph, LocalTheme.current.ink.copy(alpha = if (there) 1f else 0.3f)) }
 
-private fun newPart(kind: PartKind): Part = when (kind) {
+/** A new part of this [kind], for a widget that is [into] so far. */
+internal fun newPart(kind: PartKind, into: WidgetSpec): Part = when (kind) {
     PartKind.Text -> Part(kind, x = 0.12f, y = 0.38f, w = 0.76f, h = 0.24f, text = "{weekday} {day}", weight = 600)
     PartKind.Ring -> Part(kind, x = 0.25f, y = 0.25f, w = 0.5f, h = 0.5f, colour = "accent")
     PartKind.Bar -> Part(kind, x = 0.12f, y = 0.80f, w = 0.76f, h = 0.07f, colour = "accent", thick = 1f)
@@ -323,8 +324,18 @@ private fun newPart(kind: PartKind): Part = when (kind) {
     PartKind.Photo -> Part(kind, x = 0.08f, y = 0.08f, w = 0.84f, h = 0.84f, thick = 0.3f)
     PartKind.Shape -> Part(kind, x = 0.30f, y = 0.30f, w = 0.40f, h = 0.40f, colour = "accent", thick = 1f)
     PartKind.Pane -> Part(kind, x = 0.20f, y = 0.30f, w = 0.60f, h = 0.40f, thick = 0.6f)
-    PartKind.Playing -> Part(kind, x = 0f, y = 0f, w = 1f, h = 1f, colour = "accent")
-    PartKind.Agenda -> Part(kind, x = 0f, y = 0f, w = 1f, h = 1f, colour = "accent")
+    PartKind.Playing, PartKind.Agenda -> Part(kind, colour = "accent").laidIn(into)
+}
+
+/**
+ * Where a part that lays itself out comes into a widget, as what plays and the events do: all of it, if there is nothing else
+ * there. Else beside what there is, and not over it: a strip along the bottom of a widget two rows high or more, the right half
+ * of one that is one row high. Each of the two has a form of its own for that.
+ */
+private fun Part.laidIn(widget: WidgetSpec): Part = when {
+    widget.parts.isEmpty() -> copy(x = 0f, y = 0f, w = 1f, h = 1f)
+    widget.h >= 2 -> copy(x = 0f, y = 0.55f, w = 1f, h = 0.45f)
+    else -> copy(x = 0.5f, y = 0f, w = 0.5f, h = 1f)
 }
 
 /** The widget at the size it has on the Home, or as large as there is room for. */
