@@ -9490,12 +9490,12 @@ def plan_quiet():
 
 # Where the pictures of the card of a new event are taken: Chiaro, Chiaro over a dark photo, Scuro, and over that photo with letters
 # twice as large.
-# Each kind of new event under Chiaro and with the large letters; over the photo and under Scuro two, as in the design: so the group
-# stays in its twelve minutes.
+# Each kind of new event under Chiaro; over the photo one hour, and under Scuro more days, as in the design; with the large letters the
+# two longest. So the group stays in its twelve minutes, with Android 17 too: with twelve it took 903 s there.
 PLAN_LOOKS = (("light", "light", None, 1.0, ("hour", "day", "days", "weekly")),
-              ("light-on-a-dark-photo", "light", "night.png", 1.0, ("hour", "weekly")),
-              ("dark", "dark", None, 1.0, ("hour", "days")),
-              ("letters-200", "light", "night.png", 2.0, ("hour", "day", "days", "weekly")))
+              ("light-on-a-dark-photo", "light", "night.png", 1.0, ("hour",)),
+              ("dark", "dark", None, 1.0, ("days",)),
+              ("letters-200", "light", "night.png", 2.0, ("hour", "days")))
 
 
 def plan_themes():

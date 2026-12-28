@@ -511,8 +511,9 @@
     non c'è né la scheda né la riga), `plan-quiet` (di quello che si è scritto niente nel log di myGlass, e nei suoi file nessuno
     dei due nomi, che nessun codice ha).
   - `plan-seen`: `plan-themes` (foto della scheda di un'ora con la tastiera, e senza di un'ora, tutto il giorno, più giorni e ogni
-    martedì sotto Chiaro e coi caratteri al 200% sopra una foto scura; sopra la foto un'ora e ogni martedì, sotto Scuro un'ora e
-    più giorni; l'app che la apre è il calendario dell'emulatore). Con tutti e quattro ovunque durava 725 s.
+    martedì sotto Chiaro; sopra una foto scura un'ora, sotto Scuro più giorni, come nel disegno; coi caratteri al 200% sopra la
+    foto un'ora e più giorni, i due più lunghi; l'app che la apre è il calendario dell'emulatore). Con sedici foto durava 725 s
+    con Android 15, con dodici 903 s con la 17.
   - `agenda`, il widget degli impegni (`widget.md`) su un telefono nuovo, dove nessuno ha permesso il calendario. La shell scrive
     nel calendario degli impegni (`agenda_ready`, con `an_event` di `events`) una colazione cominciata da venti minuti, un pranzo
     domani e un compleanno di tutto il giorno dopo. `agenda-asked` (dalla pagina Widget arriva sulla Home e myGlass chiede subito;
