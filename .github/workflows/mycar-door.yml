@@ -23,5 +23,11 @@ jobs:
           persist-credentials: false
           sparse-checkout: .github/mycar-door
 
-      - name: Le pagine di ricerca, senza account
-        run: python3 -I .github/mycar-door/probe.py
+      # Public, and read only.
+      - name: myCar, il ramo della porta
+        run: |
+          git clone -q --depth 1 --branch claude/porta-myglass https://github.com/SirioNero/MyCar "$RUNNER_TEMP/mycar"
+          git -C "$RUNNER_TEMP/mycar" log -1 --format='myCar: %H %s'
+
+      - name: Il lettore della porta sulle pagine vere, senza account
+        run: python3 -I .github/mycar-door/pages.py "$RUNNER_TEMP/mycar/app/src/main/assets/door/read.js"
