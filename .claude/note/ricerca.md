@@ -16,8 +16,9 @@
   sopra la Home li offre, e il sì accende per ciascuno quello che accende il suo interruttore della pagina, e nient'altro:
   per myCar lo dice alla sua porta (`search/KinDoor.kt`: azione `io.github.sirionero.myglass.MEDIA`, solo `hello` e
   `allow`, da un thread suo, con un client instabile; il patto è di myCar). `hello` sveglia myCar dove dorme (1,5 s e 95 MB
-  nell'emulatore): dalla Home si bussa solo finché la scheda può venire per lei, dalla pagina Ricerca e dopo un sì sempre
-  (`Family.look`). I servizi che myCar elenca si accendono nella
+  nell'emulatore, a freddo con Android 17 fino a 4,6 s: aspetta 8 s, `DOOR_TIME`, e chi non risponde in tempo si richiede la
+  volta dopo): dalla Home si bussa solo finché la scheda può venire per lei, quando la Home torna davanti o cambiano le app,
+  dalla pagina Ricerca e dopo un sì sempre (`Family.look`); mai perché si apre la ricerca. I servizi che myCar elenca si accendono nella
   ricerca con le risposte, che sono della squadra della musica. Gli accessi restano in myCar: myGlass non riceve cookie,
   token, password, nomi di account. Dove c'è myCar la scheda dice prima del sì anche come fa: legge la pagina web di ogni
   servizio, e le regole dei servizi, anche di Spotify, non lo prevedono (`found_private_car`; con altre app, in breve,
