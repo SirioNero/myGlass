@@ -153,7 +153,8 @@ internal fun ListenRow(
             // (Found.saysWhatItDoes).
             Say(title, Type.Body, if (manner == Manner.Refuses) theme.soft else theme.ink)
             // Read aloud also when it changes by itself: while it asks, and when it has its answer.
-            Say(state, Type.Small, theme.soft, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, lines = 2)
+            // Three lines: at 200% «Spotify chiede | l’accesso: si fa | in myCar, in Musica», where with two where to do it was cut.
+            Say(state, Type.Small, theme.soft, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, lines = 3)
         }
         if (manner != Manner.Refuses && app.playsFrom != null) {
             PlayNow(rememberKnock(calm, "play ${app.app} $words"), stringResource(R.string.find_player_now, app.label)) { app.play(words)?.let { searching.start(it, one.reached) } }

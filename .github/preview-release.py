@@ -14428,7 +14428,7 @@ CAR_ON = (("light-on-a-dark-photo", "light", "night.png", 1.0), ("dark", "dark",
 def car_seen():
     """Pictures, to be looked at: the rows of the services of myCar, and what SoundCloud found under its row, with the covers and
     «Tutti i risultati», with the light theme over a dark photo, on a dark and a white ground, and over the photo with letters twice
-    as large; over the photo also an error, and the page with the switch of myCar."""
+    as large; over the photo also an error, with the letters at 200% too, and the page with the switch of myCar."""
     first, larger, missing = settings(), "settings put system font_scale {}", []
     row = car_row("SoundCloud")
     put_photos()
@@ -14449,11 +14449,13 @@ def car_seen():
             on_screen(lambda: covered(CAR_TITLES[0]), 10)
             bring(SHOW_MORE)
             picture(f"car-seen-{name}-found")
-            if name == CAR_ON[0][0]:
+            # The error that says the most, also with the letters at 200%: there it wants three lines.
+            if name in (CAR_ON[0][0], CAR_ON[-1][0]):
                 typed, said = CAR_FAILS[0]
                 look_for(typed, car_row("SoundCloud", typed))
                 car_touch(car_row("SoundCloud", typed), said, car_all("SoundCloud"))
                 picture(f"car-seen-{name}-error")
+            if name == CAR_ON[0][0]:
                 home()
                 search_door()
                 house_page()
