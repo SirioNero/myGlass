@@ -388,6 +388,8 @@ internal class House(private val scope: CoroutineScope, private val time: Time) 
             val answer = answer(ACT, { ear.tell(Noted(Outcome.Silent)) }) { what(door) }
             val noted = answer?.let { notedOf(it::get) } ?: Noted(Outcome.Silent, refuses = state.value.said == Said.Refuses)
             if (!ear.told && (noted.outcome == Outcome.Off || noted.outcome == Outcome.NotSetUp)) leave(if (noted.outcome == Outcome.Off) Said.Off else Said.NotSetUp)
+            // Notes were turned off there meanwhile: so it is known before the next touch, and a hello asks again who comes back from there.
+            if (notes && noted.outcome == Outcome.NotAllowed) state.update { it.copy(notes = Notes.Off) }
             ear.tell(noted)
         }
     }

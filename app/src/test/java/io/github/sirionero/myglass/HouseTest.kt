@@ -1262,6 +1262,23 @@ class HouseTest {
     }
 
     @Test
+    fun `a note that the source does not allow any more has notes off there, until a hello says otherwise`() = test {
+        source.notes = "on"
+        source.note = { _, _, _ -> mapOf("result" to "not_allowed") }
+        val heard = Heard()
+        house.note(shopping, "milk", heard.tell)
+        settle()
+        assertEquals("hello, note todo.shopping", source.took())
+        assertEquals(listOf(Noted(Outcome.NotAllowed)), heard.all)
+        assertEquals(Notes.Off, now.notes)
+        // Who comes back from there may have allowed them again.
+        house.greet()
+        settle()
+        assertEquals("hello", source.took())
+        assertEquals(Notes.On, now.notes)
+    }
+
+    @Test
     fun `a source from before notes is never sent one, nor asked for its lists`() = test {
         val heard = Heard()
         house.note(shopping, "milk", heard.tell)
