@@ -90,7 +90,7 @@ Home Assistant.
   dopo l'ultima ricerca; su disco solo l'id e il nome dell'elenco che scegli per le note, fuori dai backup. E la casa
   non chiede permessi ad Android.
 
-Stanze e persone vogliono Plancia 0.1.46 o successiva; le note, la versione che viene dopo.
+Stanze e persone vogliono Plancia 0.1.46 o successiva; le note, la 0.1.65 o successiva.
 
 ## L'aspetto
 

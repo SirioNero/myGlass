@@ -90,7 +90,7 @@ knows your Home Assistant.
   after your last search; on disk only the id and the name of the list you choose for notes, out of backups. And the
   house asks Android for no permission.
 
-Rooms and people need Plancia 0.1.46 or newer; notes need the version that comes after it.
+Rooms and people need Plancia 0.1.46 or newer; notes need 0.1.65 or newer.
 
 ## The look
 
