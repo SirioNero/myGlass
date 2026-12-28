@@ -22,6 +22,8 @@ env:
   # The Xonos that the user has, and that of the branch with the fix, built here.
   XONOS_RELEASE: v0.1.59
   XONOS_REF: ""
+  # How long Xonos is left alone before the state "left-ten-minutes"; frozen from the script after, if Android did not.
+  IDLE_MINUTES: "10"
 
 jobs:
   apks:
@@ -188,6 +190,7 @@ jobs:
           MYGLASS: ${{ runner.temp }}/apks/myGlass.apk
           XONOS: ${{ runner.temp }}/apks/xonos-${{ matrix.xonos }}.apk
           SERVER: ${{ matrix.server }}
+          IDLE_MINUTES: ${{ env.IDLE_MINUTES }}
           EMULATOR_NAMES: qemu-system|crashpad_handl|netsimd
         with:
           api-level: ${{ matrix.api }}

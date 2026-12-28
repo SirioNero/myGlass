@@ -194,7 +194,7 @@ def shown():
     return [name for _, _, name in below]
 
 
-def ask(state, word, n, within=25):
+def ask(state, word, n, within=25, at_touch=None):
     """A touch on Xonos in the row: what comes, and when. Read on the screen again and again, which takes some seconds each."""
     _, chip = pr.send_to(word)
     if not pr.wait(chip, within=10):
@@ -205,6 +205,8 @@ def ask(state, word, n, within=25):
     mark(f"{state} {n}: touch on Xonos for a word")
     at = time.monotonic()
     pr.on(chip)()
+    if at_touch:
+        at_touch()
     outcome, when, asking = None, None, None
     titles = WORDS[word]
     while time.monotonic() - at < within:
@@ -301,19 +303,20 @@ def search_open_plain(word):
     pr.look_for(word, pr.on_web(word), within=25)
 
 
-def state(name, word, prepare=None, again=True, then_play=True):
-    """One state: made as [prepare] says, then the search with [word], a touch on Xonos, a second touch, and a song touched."""
+def state(name, word, prepare=None, again=True, then_play=True, at_touch=None, pauses=(2, 10)):
+    """One state: made as [prepare] says, then the search with [word], a touch on Xonos ([at_touch] then), a second touch and a
+    third, [pauses] seconds after the one before, while there are no songs; and a song touched."""
     say(f"--- {name}")
     if prepare:
         prepare()
     search_open(word)
-    outcome, _ = ask(name, word, 1)
+    outcome, _ = ask(name, word, 1, at_touch=at_touch)
     if again and outcome != "songs":
-        time.sleep(2)
+        time.sleep(pauses[0])
         outcome, _ = ask(name, word, 2)
     if again and outcome != "songs":
         # As a person who waits a little, and touches once more.
-        time.sleep(10)
+        time.sleep(pauses[1])
         outcome, _ = ask(name, word, 3)
     if then_play and outcome == "songs":
         play(name, WORDS[word][0])
@@ -361,6 +364,18 @@ def server(how):
     time.sleep(1)
 
 
+def stopped():
+    """The server stopped, and Xonos told by its connection: as the server on the phone, that Xonos stops when nobody needs
+    it, and starts again at the first question; the server here starts at the touch (in_background), and takes its time."""
+    server("stop")
+    time.sleep(10)
+    say(f"the server is stopped: {xonos_state()}")
+
+
+def started_again():
+    subprocess.Popen(["python3", str(HERE / "music_server.py"), "start-again"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
 def unreachable():
     server("pause")
     say("the server is paused: it is there, and does not answer")
@@ -398,6 +413,7 @@ def main():
         server("unpause")
         time.sleep(5)
         state("back", "sabbia", lambda: say("the server answers again"))
+        state("server-starting", "vento", stopped, at_touch=started_again, pauses=(20, 10))
     except (pr.Wrong, pr.Unseen) as error:
         say(f"stopped: {type(error).__name__}: {error}")
         pr.picture("music-stopped")
