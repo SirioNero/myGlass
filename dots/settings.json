@@ -1,0 +1,148 @@
+{
+    "dots": "dot",
+    "home": {
+        "tiles": [
+            {
+                "id": "dea76598-2295-4ba1-83b4-f5a0515758d5",
+                "widget": {
+                    "name": {
+                        "en": "Big clock",
+                        "it": "Orologio grande"
+                    },
+                    "w": 4,
+                    "base": {
+                        "ground": "auto"
+                    },
+                    "parts": [
+                        {
+                            "kind": "text",
+                            "x": 0.022,
+                            "y": 0.13,
+                            "w": 0.87,
+                            "h": 0.1,
+                            "text": "{WEEKDAY} {DATE}",
+                            "colour": "accent",
+                            "weight": 600,
+                            "tap": "calendar"
+                        },
+                        {
+                            "kind": "text",
+                            "x": 0.008,
+                            "y": 0.255,
+                            "w": 0.89,
+                            "h": 0.68,
+                            "text": "{time}",
+                            "weight": 300,
+                            "tap": "alarms"
+                        }
+                    ]
+                },
+                "w": 4,
+                "h": 2
+            },
+            {
+                "id": "ed130b31-7340-4fe7-8569-ab27203da9ef",
+                "widget": {
+                    "name": {
+                        "en": "Battery",
+                        "it": "Batteria"
+                    },
+                    "base": {
+                        "ground": "auto"
+                    },
+                    "parts": [
+                        {
+                            "kind": "ring",
+                            "x": 0.15,
+                            "y": 0.15,
+                            "w": 0.7,
+                            "h": 0.7,
+                            "colour": "accent",
+                            "thick": 0.2
+                        },
+                        {
+                            "kind": "text",
+                            "x": 0.27,
+                            "y": 0.4225,
+                            "w": 0.46,
+                            "h": 0.155,
+                            "text": "{battery}",
+                            "weight": 400,
+                            "align": "centre"
+                        }
+                    ]
+                },
+                "row": 2,
+                "w": 2,
+                "h": 2
+            },
+            {
+                "id": "dots-large",
+                "folder": {
+                    "apps": [
+                        "com.android.calendar/com.android.calendar.AllInOneActivity#0",
+                        "com.android.contacts/com.android.contacts.activities.PeopleActivity#0",
+                        "com.android.documentsui/com.android.documentsui.LauncherActivity#0",
+                        "com.android.gallery3d/com.android.gallery3d.app.GalleryActivity#0",
+                        "com.android.settings/com.android.settings.Settings#0",
+                        "com.android.deskclock/com.android.deskclock.DeskClock#0",
+                        "com.android.quicksearchbox/com.android.quicksearchbox.SearchActivity#0",
+                        "com.android.stk/com.android.stk.StkMain#0",
+                        "com.android.dialer/com.android.dialer.main.impl.MainActivity#0",
+                        "io.github.sirionero.myglass.friend/io.github.sirionero.myglass.friend.FriendActivity#0"
+                    ],
+                    "name": "Grande"
+                },
+                "col": 2,
+                "row": 2,
+                "w": 2,
+                "h": 2
+            },
+            {
+                "id": "dots-small",
+                "folder": {
+                    "apps": [
+                        "com.android.calendar/com.android.calendar.AllInOneActivity#0",
+                        "io.github.sirionero.myglass.friend/io.github.sirionero.myglass.friend.FriendActivity#0",
+                        "com.android.contacts/com.android.contacts.activities.PeopleActivity#0"
+                    ],
+                    "name": "Insieme"
+                },
+                "row": 4
+            },
+            {
+                "id": "dots-app",
+                "app": "io.github.sirionero.myglass.friend/io.github.sirionero.myglass.friend.FriendActivity#0",
+                "col": 1,
+                "row": 4
+            },
+            {
+                "id": "dots-chat",
+                "app": "io.github.sirionero.myglass.friend/shortcut:olmo#0",
+                "col": 2,
+                "row": 4
+            },
+            {
+                "id": "dots-other",
+                "app": "com.android.documentsui/com.android.documentsui.LauncherActivity#0",
+                "col": 3,
+                "row": 4
+            }
+        ],
+        "dock": [
+            "io.github.sirionero.myglass.friend/io.github.sirionero.myglass.friend.FriendActivity#0",
+            "com.android.gallery3d/com.android.gallery3d.app.GalleryActivity#0",
+            "folder:dots-docked"
+        ],
+        "dockFolders": {
+            "dots-docked": {
+                "apps": [
+                    "com.android.settings/com.android.settings.Settings#0",
+                    "io.github.sirionero.myglass.friend/io.github.sirionero.myglass.friend.FriendActivity#0"
+                ],
+                "name": "Nel dock"
+            }
+        }
+    },
+    "ready": true
+}

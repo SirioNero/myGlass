@@ -1,0 +1,16 @@
+guests
+     78 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     15 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     53 s  host-add
+     46 s  host-glass
+     29 s  host-restart
+     42 s  host-resize
+      9 s  host-hold
+     27 s  host-gone
+     39 s  host-touch
+     21 s  host-twice
+    118 s  host-scroll
+     50 s  apps-open
+      6 s  the logs, at the end
+    508 s  all of guests: 692 s before the 1200 s after which no other check starts

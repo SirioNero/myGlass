@@ -1,0 +1,10 @@
+focus-seen
+     85 s  before this script: the emulator made and started
+     57 s  before its checks, the release installs
+     17 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+    157 s  focus-moves
+    101 s  focus-early
+     49 s  focus-closed
+     57 s  focus-unmoved
+      6 s  the logs, at the end
+    444 s  all of focus-seen: 756 s before the 1200 s after which no other check starts

@@ -1,0 +1,4 @@
+ok        house-refuses: of an app that lets nobody in the page says so, and its switch turns the house off: nothing is allowed, and the app is not asked any more
+ok        house-strangers: two apps of somebody else that say they have a house, one with the name of a known one, are never offered nor asked; and the friend answers to nobody but myGlass
+ok        house-real: the Plancia that is published is known by its signature, and the page says what is with it. v0.1.46, with a door
+ok        house-strangers-quiet: nor after an app that lets nobody in and two that nobody trusts. 786 lines of myGlass, and none has any of 24 words; nor any of its 7 files
