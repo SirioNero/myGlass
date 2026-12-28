@@ -118,7 +118,8 @@
     quelle delle azioni, una alla volta (`OneCall`): `lists` aspetta 8 secondi, `note` e `unnote` 12, e una risposta che arriva
     dopo non la sente nessuno. Si chiede solo a una fonte che ha detto `notes`: una di prima non ha la riga, e la pagina dice
     di aggiornarla. Con `notes` spento la riga dice prima del tocco che la fonte non lo permette ancora, e il tocco apre la
-    sua app; una nota tornata `not_allowed` lo spegne lo stesso, finché un `hello` non dice altro, e tornando dall'app, con
+    sua app; dove lo dice solo l'`hello` chiesto per il tocco, il testo non parte e la riga dice lo stesso (`House.call`:
+    solo con `notes` acceso); una nota tornata `not_allowed` lo spegne lo stesso, finché un `hello` non dice altro, e tornando dall'app, con
     le note spente, le si dice di nuovo `hello`. L'id e il nome di un elenco, e l'`undo`, si tengono come sono arrivati,
     perché tornano alla fonte uguali, ma solo dentro le misure del patto: uno vuoto o troppo lungo lascia fuori quell'elenco, o
     quell'`undo`, che c'è solo con `done`; `longest` non passa le lettere che myGlass manda al più (`listsOf`, `notedOf`, con

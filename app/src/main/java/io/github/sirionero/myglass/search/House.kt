@@ -384,7 +384,8 @@ internal class House(private val scope: CoroutineScope, private val time: Time) 
             // A touch is for the moment in which it was made: a hello that comes late sends nothing after it.
             if (notes && state.value.notes == null && hello(door) { ear.tell(Noted(Outcome.Unavailable)) } == null) return@launch ear.tell(unheard())
             if (ear.told) return@launch
-            if (notes && state.value.notes == Notes.None) return@launch ear.tell(Noted(Outcome.NotAllowed))
+            // Of one from before notes, and of one with them off as the hello of this touch says: nothing goes.
+            if (notes && state.value.notes != Notes.On) return@launch ear.tell(Noted(Outcome.NotAllowed))
             val answer = answer(ACT, { ear.tell(Noted(Outcome.Silent)) }) { what(door) }
             val noted = answer?.let { notedOf(it::get) } ?: Noted(Outcome.Silent, refuses = state.value.said == Said.Refuses)
             if (!ear.told && (noted.outcome == Outcome.Off || noted.outcome == Outcome.NotSetUp)) leave(if (noted.outcome == Outcome.Off) Said.Off else Said.NotSetUp)
