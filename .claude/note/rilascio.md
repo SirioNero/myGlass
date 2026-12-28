@@ -53,3 +53,6 @@
   Impostazioni. Android del primo colore `system` tiene solo la tonalità e la schiarisce: arancione, rosso e rosa
   lì si somigliano, e si vede solo in quelle foto (`system-quick-<id>.png`).
 - Caratteri: Inter (OFL, `licenses/Inter-OFL.txt`), ridotti a latino, greco e cirillico con `pyftsubset`.
+- **La pagina su GitHub**: `README.md` in inglese e `README.it.md` in italiano, uguali in quello che dicono (`BinksTest` legge i due). Le
+  novità di una versione vanno nella sua Release (`docs/releases/`); sulla pagina si cambia solo quello che non è più vero, nelle due lingue.
+  Le foto: Preview della release coi gruppi `readme-…` di `try/page-shots`, unito a un ramo nato dal tag, Android 17; poi `readme-photos.py`.

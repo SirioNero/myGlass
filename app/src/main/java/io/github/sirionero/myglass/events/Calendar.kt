@@ -77,9 +77,10 @@ class PhoneCalendar(private val context: Context) {
      * What there is in the calendars that the person sees, from [from] to [to] on the clock of the phone ([zone]), by the time each
      * begins ([byTime]); not what was cancelled or said no to ([counts]). Null when it can't be read, as when it is not allowed:
      * then nothing is known, which is not that nothing is there. What another app wrote in it passes through [told], and may be
-     * missing, enormous or wrong: whatever goes wrong while it is read, only its kind is in the log.
+     * missing, enormous or wrong: whatever goes wrong while it is read, only its kind is in the log. Once Android has served what was
+     * asked for, [served] is told: who asks something else of the calendar after that does not hold this up (search/Planner.kt).
      */
-    fun read(from: Long, to: Long, zone: ZoneId = ZoneId.systemDefault()): List<Event>? {
+    fun read(from: Long, to: Long, zone: ZoneId = ZoneId.systemDefault(), served: () -> Unit = {}): List<Event>? {
         if (!allowed) return null
         val range = asked(from, to)
         val uri = Instances.CONTENT_URI.buildUpon().also {
@@ -89,6 +90,8 @@ class PhoneCalendar(private val context: Context) {
         val began = SystemClock.elapsedRealtime()
         return try {
             context.contentResolver.query(uri, COLUMNS, "${Instances.VISIBLE} = ?", arrayOf("1"), "${Instances.BEGIN} ASC")?.use { rows ->
+                // The query has run where the calendar is, which hands the rows over: from here on they are only read here.
+                served()
                 val all = ArrayList<Event>()
                 while (rows.moveToNext()) {
                     if (!counts(rows.intOrNull(STATUS), rows.intOrNull(ANSWER))) continue

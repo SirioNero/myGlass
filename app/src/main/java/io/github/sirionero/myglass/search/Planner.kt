@@ -13,6 +13,8 @@ import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runInterruptible
+import java.time.ZoneId
 import java.util.concurrent.CompletableFuture
 
 /** How far ahead the search looks among the events, and back among their times: a year. Further back only what is over ([BACK]). */
@@ -26,26 +28,51 @@ internal const val YEAR = 365 * DAY
  * stays as it is.
  *
  * [read] reads them from [from] to [to] (null when that can't be done: then the diary is one that was not read, [Diary.reading]), and
- * [changes] says when the calendar changes. Where two years have nothing, [calendars] says how many there are to read: with none it
- * is a diary of no calendar. What is over from further back, up to [BACK], [before] reads at the same time, on a thread of its own:
- * the first answer waits for the longer of the two, and not for both one after the other. Where that can't be read, the year is all
- * there is. As long as the source is off none of them is ever called, not even when myGlass starts.
+ * says when Android has served what it asked for ([io.github.sirionero.myglass.events.PhoneCalendar.read]); [changes] says when the
+ * calendar changes. Where two years have nothing, [calendars] says how many there are to read: with none it is a diary of no
+ * calendar.
+ *
+ * What is over from further back, up to [BACK], [before] reads beside the year, on a thread of its own, and the first answer does not
+ * wait for it: where it is there when the year is, it comes with it; where not, the year goes alone, and whoever was given it is told
+ * once all is there. Android 15 serves one at a time what is asked of the calendar: with 2,930 events further back these came 44 to
+ * 76 ms after the year, and asked with it they were served first now and then, and the year waited for them (impegni.md). So they are
+ * asked once Android has served what the year asked for. Words that the year has none of wait for them ([find]): they had nothing to
+ * say before. Where they can't be read, the year is all there is. As long as the source is off none of them is ever called, not even
+ * when myGlass starts.
  */
 internal class Planner(
     private val scope: CoroutineScope,
-    private val read: (from: Long, to: Long) -> List<Event>?,
+    private val read: (from: Long, to: Long, served: () -> Unit) -> List<Event>?,
     private val changes: () -> Flow<Unit>,
     private val clock: () -> Long = System::currentTimeMillis,
     private val calendars: () -> Int? = { null },
     private val before: (from: Long, to: Long) -> List<Event>? = { _, _ -> emptyList() },
     private val changed: () -> Unit,
 ) : Memory {
-    private val shelf = Shelf(scope, { Any() }, Diary(emptyList())) {
+    /** What was read: the [year], and [all] of it with what is over further back, once that is read too. */
+    private class Kept(val year: Diary, val all: CompletableFuture<Diary> = CompletableFuture.completedFuture(year))
+
+    private val shelf = Shelf(scope, { Any() }, Kept(Diary(emptyList()))) {
         val now = clock()
-        val further = CompletableFuture.supplyAsync({ before(now - BACK, now - YEAR) }, Dispatchers.IO.asExecutor())
-        val year = read(now - YEAR, now + YEAR)
-        val found = year?.let { it + runCatching { further.get() }.getOrNull().orEmpty() }
-        Diary(found.orEmpty(), reading(found, calendars))
+        var further: CompletableFuture<List<Event>?>? = null
+        fun ask() = further ?: CompletableFuture.supplyAsync({ before(now - BACK, now - YEAR) }, Dispatchers.IO.asExecutor())
+            .also { further = it }
+        // Further back is asked as soon as the year has been served ([read] says when), and is read beside it: asked with it,
+        // Android 15 served it first now and then, and the year waited for it.
+        val year = read(now - YEAR, now + YEAR) { ask() }
+        fun diary(found: List<Event>?) = Diary(found.orEmpty(), reading(found, calendars))
+        val back = year?.let { ask() }
+        when {
+            year == null || back == null -> Kept(diary(null))
+            back.isDone -> Kept(diary(year + runCatching { back.get() }.getOrNull().orEmpty()))
+            else -> {
+                val first = diary(year)
+                val all = back.handle { more, _ -> if (more.isNullOrEmpty()) first else diary(year + more) }
+                // Whoever was given the year alone is told, once: what they ask then has all of it.
+                all.thenAccept { whole -> if (whole !== first && synchronized(this@Planner) { given === first }) changed() }
+                Kept(first, all)
+            }
+        }
     }
     private var watching: Job? = null
 
@@ -70,8 +97,31 @@ internal class Planner(
         shelf.turn(on)
     }
 
-    /** The events, as soon as they are read. */
-    suspend fun now(): Diary = shelf.now().also { given = it }
+    /** The events, as soon as the year is read: with what is over further back where that is there already. */
+    suspend fun now(): Diary {
+        val kept = shelf.now()
+        return synchronized(this) { (kept.all.getNow(null) ?: kept.year).also { given = it } }
+    }
+
+    /** The events with what is over further back, once that is read too. */
+    suspend fun whole(): Diary {
+        val kept = shelf.now()
+        val all = runInterruptible(Dispatchers.IO) { kept.all.get() }
+        return synchronized(this) { all.also { given = it } }
+    }
+
+    /**
+     * What [wanted] finds among the events at [at], with how many the [most] left out ([Diary.finding]), and in which of them: those
+     * that are there as soon as the year is ([now]). Where the year has none for these words, what is over further back may have
+     * some: then they wait for it ([whole]). Not the words of a time, which never ask for what is over.
+     */
+    suspend fun find(wanted: Wanted, at: Long, zone: ZoneId, most: Int): Pair<Diary, Finding> {
+        val first = now()
+        val found = first.finding(wanted, at, zone, most)
+        if (found.found.isNotEmpty() || wanted.isEmpty || whenIn(wanted.typed) != null) return first to found
+        val all = whole()
+        return if (all === first) first to found else all to all.finding(wanted, at, zone, most)
+    }
 
     @Synchronized
     private fun watch() {
@@ -85,7 +135,8 @@ internal class Planner(
                 again.stillAfter(monotonic())
                 // Android says so of any of its writes, also of a reminder that rings or of the colour of a calendar. Each time all
                 // the slow sources would be asked again, and one that is late that time would go under all the rest.
-                if (!shelf.fresh().sameAs(given)) changed()
+                val fresh = shelf.fresh()
+                if (!runInterruptible(Dispatchers.IO) { fresh.all.get() }.sameAs(given)) changed()
             }
         }
     }
