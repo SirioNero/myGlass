@@ -8,7 +8,7 @@
 <h1 align="center"><img src="docs/readme/icon.svg" alt="" width="44" height="44" align="top"> myGlass</h1>
 
 <p align="center">
-  <b>Una ricerca sola per le tue app, le persone, gli impegni e la casa.</b><br>
+  <b>Una ricerca sola per le tue app, le persone, gli&nbsp;impegni e la casa.</b><br>
   Una Home di vetro per GrapheneOS.
 </p>
 

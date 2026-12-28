@@ -8,7 +8,7 @@
 <h1 align="center"><img src="docs/readme/icon.svg" alt="" width="44" height="44" align="top"> myGlass</h1>
 
 <p align="center">
-  <b>One search for your apps, your people, your events and your house.</b><br>
+  <b>One search for your apps, your people, your&nbsp;events and your house.</b><br>
   A glass Home screen for GrapheneOS.
 </p>
 
