@@ -1,0 +1,17 @@
+asked: ping
+asked: getOpenSubsonicExtensions
+asked: getArtists
+asked: getAlbumList2
+asked: search3
+asked: getPlaylists
+asked: getInternetRadioStations
+asked: getPodcasts
+asked: search3
+asked: search3
+/try/hold
+asked: ping
+/try/release
+loading held 5.6 s, released
+asked: getOpenSubsonicExtensions
+asked: search3
+asked: search3
