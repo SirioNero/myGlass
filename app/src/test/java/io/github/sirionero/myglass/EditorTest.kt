@@ -18,9 +18,12 @@ import org.junit.Test
 class EditorTest {
     private fun place(part: Part) = listOf(part.x, part.y, part.w, part.h)
 
+    /** The parts that lay themselves out in the room they have. */
+    private val laid = listOf(PartKind.Playing, PartKind.Agenda, PartKind.Date)
+
     @Test
-    fun `what plays and the events take all of a widget that has nothing else`() {
-        for (kind in listOf(PartKind.Playing, PartKind.Agenda)) for ((w, h) in listOf(2 to 2, 4 to 1, 1 to 1, 4 to 2)) {
+    fun `what plays, the events and the day take all of a widget that has nothing else`() {
+        for (kind in laid) for ((w, h) in listOf(2 to 2, 4 to 1, 1 to 1, 4 to 2)) {
             assertEquals("$kind in $w by $h", listOf(0f, 0f, 1f, 1f), place(newPart(kind, WidgetSpec(w = w, h = h))))
         }
     }
@@ -28,7 +31,7 @@ class EditorTest {
     @Test
     fun `beside what there is they come under it, or on its right where it is one row high, and never over all of it`() {
         val clock = Part(PartKind.Text, text = "{time}")
-        for (kind in listOf(PartKind.Playing, PartKind.Agenda)) {
+        for (kind in laid) {
             for ((w, h) in listOf(2 to 2, 4 to 2, 2 to 3, 4 to 4)) {
                 val part = newPart(kind, WidgetSpec(w = w, h = h, parts = listOf(clock)))
                 assertEquals("$kind in $w by $h", listOf(0f, 0.55f, 1f, 0.45f), place(part))
@@ -46,7 +49,7 @@ class EditorTest {
 
     @Test
     fun `the other parts come where they always did, whatever is there`() {
-        for (kind in PartKind.entries - PartKind.Playing - PartKind.Agenda) {
+        for (kind in PartKind.entries - laid) {
             val alone = newPart(kind, WidgetSpec())
             assertEquals("$kind", alone, newPart(kind, WidgetSpec(w = 4, h = 1, parts = listOf(Part(PartKind.Ring)))))
             assertTrue("$kind", place(alone) != listOf(0f, 0f, 1f, 1f))

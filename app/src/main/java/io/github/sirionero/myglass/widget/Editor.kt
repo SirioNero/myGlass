@@ -322,7 +322,7 @@ internal fun newPart(kind: PartKind, into: WidgetSpec): Part = when (kind) {
     PartKind.Bar -> Part(kind, x = 0.12f, y = 0.80f, w = 0.76f, h = 0.07f, colour = "accent", thick = 1f)
     PartKind.Dial -> Part(kind, x = 0.12f, y = 0.12f, w = 0.76f, h = 0.76f, tap = "alarms")
     PartKind.Month -> Part(kind, x = 0.08f, y = 0.10f, w = 0.84f, h = 0.80f, tap = "calendar")
-    PartKind.Date -> Part(kind, x = 0f, y = 0f, w = 1f, h = 1f, measure = Measure.Day, colour = "accent", tap = "calendar")
+    PartKind.Date -> Part(kind, measure = Measure.Day, colour = "accent", tap = "calendar").laidIn(into)
     PartKind.App -> Part(kind, x = 0.33f, y = 0.33f, w = 0.34f, h = 0.34f)
     PartKind.Photo -> Part(kind, x = 0.08f, y = 0.08f, w = 0.84f, h = 0.84f, thick = 0.3f)
     PartKind.Shape -> Part(kind, x = 0.30f, y = 0.30f, w = 0.40f, h = 0.40f, colour = "accent", thick = 1f)
@@ -331,9 +331,9 @@ internal fun newPart(kind: PartKind, into: WidgetSpec): Part = when (kind) {
 }
 
 /**
- * Where a part that lays itself out comes into a widget, as what plays and the events do: all of it, if there is nothing else
- * there. Else beside what there is, and not over it: a strip along the bottom of a widget two rows high or more, the right half
- * of one that is one row high. Each of the two has a form of its own for that.
+ * Where a part that lays itself out comes into a widget, as what plays, the events and the day do: all of it, if there is nothing
+ * else there. Else beside what there is, and not over it: a strip along the bottom of a widget two rows high or more, the right
+ * half of one that is one row high. Each of them has a form of its own for that.
  */
 private fun Part.laidIn(widget: WidgetSpec): Part = when {
     widget.parts.isEmpty() -> copy(x = 0f, y = 0f, w = 1f, h = 1f)
