@@ -42,8 +42,11 @@ import java.time.ZoneId
  * (Arrivals), and then it opens the page of a new event of that app, filled in, and nothing else.
  */
 
-/** Between two pieces of when on a line, a space of their letters: a quarter of their size. */
-private const val SPACE = 0.25f
+/**
+ * Between two pieces of when on a line, a space that looks as wide as one of their letters after a comma, as in the card of an event
+ * found: with what each piece keeps at its sides, 0.16 of their size. Wider, the line reads as blocks.
+ */
+private const val SPACE = 0.16f
 
 /** The words of a new event in the language of the texts, beside those of the events. */
 @Composable
@@ -69,7 +72,7 @@ internal fun PlanCard(searching: Searching, one: Found.Plan, apps: List<AppEntry
     val to = one.to
     // Its icon as in the list of the apps, where it has one there; its name as Android says it.
     val entry = remember(to.app, apps) { to.app?.let { app -> apps.firstOrNull { it.pin == null && it.component.packageName == app && it.user == Process.myUserHandle() } } }
-    // Of what repeats, that the repetition is to be looked at there: some calendar apps don't take it.
+    // Of what repeats, that the repetition is to be checked there: some calendar apps don't take it.
     val opens = when {
         written.repeats && to.name != null -> stringResource(R.string.find_plan_opens_repeats, to.name)
         written.repeats -> stringResource(R.string.find_plan_opens_any_repeats)
@@ -107,7 +110,8 @@ internal fun PlanCard(searching: Searching, one: Found.Plan, apps: List<AppEntry
             FlowRow(Modifier.padding(top = 1.dp), horizontalArrangement = Arrangement.spacedBy(space)) {
                 for (piece in said) Say(piece, Type.Section, theme.ink)
             }
-            Say(opens, Type.Small, theme.soft, Modifier.padding(top = 3.dp))
+            // What is to be done there in ink, as a row of a note says what is not all right; that it is filled in, soft.
+            Say(opens, Type.Small, if (written.repeats) theme.ink else theme.soft, Modifier.padding(top = 3.dp))
         }
     }
 }

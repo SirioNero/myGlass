@@ -1,0 +1,624 @@
+package io.github.sirionero.myglass.search
+
+import android.animation.ValueAnimator
+import android.os.SystemClock
+import android.view.HapticFeedbackConstants
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LifecycleStartEffect
+import io.github.sirionero.myglass.R
+import io.github.sirionero.myglass.Settings
+import io.github.sirionero.myglass.apps.AppEntry
+import io.github.sirionero.myglass.apps.AppIcon
+import io.github.sirionero.myglass.glass.LocalBackdrop
+import io.github.sirionero.myglass.glass.LocalLight
+import io.github.sirionero.myglass.glass.Pane
+import io.github.sirionero.myglass.glass.held
+import io.github.sirionero.myglass.glass.rememberPanePainter
+import io.github.sirionero.myglass.home.HomeState
+import io.github.sirionero.myglass.home.Veil
+import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.ui.Glyph
+import io.github.sirionero.myglass.ui.GlyphIcon
+import io.github.sirionero.myglass.ui.Keeps
+import io.github.sirionero.myglass.ui.LocalTheme
+import io.github.sirionero.myglass.ui.LocalUnder
+import io.github.sirionero.myglass.ui.Motion
+import io.github.sirionero.myglass.ui.OnHome
+import io.github.sirionero.myglass.ui.OverHome
+import io.github.sirionero.myglass.ui.Say
+import io.github.sirionero.myglass.ui.Type
+import io.github.sirionero.myglass.ui.Under
+import io.github.sirionero.myglass.ui.along
+import io.github.sirionero.myglass.ui.press
+import io.github.sirionero.myglass.ui.readable
+import io.github.sirionero.myglass.ui.reaches
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+// The card as the drawing has it (design-0.9, point 5): where it is, and how large what is in it.
+private val SIDE = 12.6.dp
+private val OVER_BAR = 12.dp
+private val UNDER_STATUS = 24.dp
+private val MOST_WIDE = 480.dp
+private val PAD_TOP = 28.dp
+private val PAD_SIDE = 24.dp
+private val PAD_BOTTOM = 12.dp
+private val SIGN_ONE = 72.dp
+private val SIGN_MORE = 56.dp
+private val SIGN_GAP = 6.dp
+private val CHIP_HIGH = 32.dp
+private val CHIP_ICON = 20.dp
+private val CHIP_ROUND = 5.dp
+private val ROW_HIGH = 56.dp
+private val ROW_ICON = 40.dp
+private val BUTTON_HIGH = 48.dp
+
+// And the row at the top of the page of the search, which opens it again.
+private val ROW_SIGN = 32.dp
+private val ROW_OVER = 10.dp
+private val ROW_RING = 2.dp
+
+/** How far a finger pulls the card down for it to go when it lets go, as a part of the way it comes. */
+private const val PULLED_AWAY = 0.2f
+
+/**
+ * How the card is on this screen: how much of it there is ([open]), which the veil, the Home that goes back and the card read
+ * where they draw, and the two signs that meet ([signs]). Each MainActivity has its own; what the card is about is the
+ * [Family]'s.
+ */
+@Stable
+internal class KinCard(private val far: Float) {
+    private val coming = Animatable(0f)
+    private val meeting = Animatable(0f)
+
+    /** How far a finger has pulled it down, in pixels: the card follows it, and there is that much less of it. */
+    var pulled by mutableFloatStateOf(0f)
+
+    /** Where it is laid out, before it is moved: its glass is drawn there. */
+    internal var at by mutableStateOf(Rect.Zero)
+
+    /** In the debug, stopped at [frozen] from when it comes until it goes: then it goes as always, and the Home comes back. */
+    private var held by mutableStateOf(false)
+
+    /** From 0, gone, to 1: the same steps as the search that opens has, with its spring. */
+    val open: Float get() = frozen?.takeIf { held }?.let { along(Motion.SearchSettle, it) } ?: (coming.value - pulled / far).coerceIn(0f, 1f)
+
+    /** How far under its place it is, in pixels. */
+    val down: Float get() = (1f - open) * far
+
+    /** From 0, each sign far from where it ends, to 1, where they touch. */
+    val signs: Float get() = frozen?.takeIf { held }?.let { along(Motion.Arrive, it - Motion.FOUND_SIGNS) } ?: meeting.value
+
+    /** The card comes, and the signs meet; the phone ticks when they touch, by the time, and with "Remove animations" all is there at once. */
+    suspend fun come(still: Boolean, tick: () -> Unit) = coroutineScope {
+        pulled = 0f
+        held = frozen != null
+        if (still || held) {
+            coming.snapTo(1f)
+            meeting.snapTo(1f)
+            return@coroutineScope
+        }
+        coming.snapTo(0f)
+        meeting.snapTo(0f)
+        launch { coming.animateTo(1f, Motion.SearchSettle) }
+        launch {
+            delay(Motion.FOUND_SIGNS)
+            meeting.animateTo(1f, Motion.Arrive)
+        }
+        launch {
+            delay(Motion.FOUND_SIGNS + TOUCH)
+            tick()
+        }
+    }
+
+    /** It goes back down, from where a finger has it and at the [speed] that the finger had, in pixels a second. */
+    suspend fun go(speed: Float = 0f) {
+        val from = open
+        coming.snapTo(from)
+        held = false
+        pulled = 0f
+        coming.animateTo(0f, Motion.Settle, initialVelocity = -speed / far)
+    }
+
+    /** A finger let it go near its place: it goes back there. */
+    suspend fun stay(speed: Float) {
+        val from = open
+        pulled = 0f
+        coming.snapTo(from)
+        coming.animateTo(1f, Motion.Settle, initialVelocity = -speed / far)
+    }
+
+    companion object {
+        /** When the signs touch, after they set off: known before, from their spring. */
+        private val TOUCH = reaches(Motion.Arrive)
+
+        /** In the debug, the millisecond of its way that the card is stopped at, for a picture; null while it moves. */
+        var frozen by mutableStateOf<Long?>(null)
+    }
+}
+
+@Composable
+internal fun rememberKinCard(): KinCard {
+    val far = with(LocalDensity.current) { Motion.FoundFrom.toPx() }
+    return remember(far) { KinCard(far) }
+}
+
+/** What the Home is for the card, from the Home: it may come where nothing is open on it ([bare]). */
+@Composable
+internal fun FamilyOverHome(kin: KinCard, state: HomeState, settings: Settings, apps: List<AppEntry>, way: LayoutDirection, bare: () -> Boolean) {
+    val context = LocalContext.current
+    // Who has just met myGlass is not asked more in this life of the process.
+    LaunchedEffect(settings.welcome) { if (settings.welcome) Family.welcomed = true }
+    var family by remember { mutableStateOf(Family.there) }
+    LaunchedEffect(context) {
+        // Not while the Home is drawn for the first time: the family has the search with it, which the Home makes only after that.
+        if (family == null) delay(Motion.FOUND_STILL)
+        family = Family.of(context)
+    }
+    val found = family ?: return
+    FamilyWatch(found, state, apps, bare)
+    val about = found.card ?: return
+    FamilyCard(found, kin, state, about, apps, way)
+}
+
+/**
+ * When the card comes: on the Home that is in front again, still for [Motion.FOUND_STILL] without a touch, with nothing open,
+ * never in the life of the process in which the welcome was; once for each app (see [toAsk]). Whatever was installed or taken
+ * away meanwhile is looked at when the Home is back, and when the list of the apps changes, which is a moment for it as well.
+ */
+@Composable
+private fun FamilyWatch(family: Family, state: HomeState, apps: List<AppEntry>, bare: () -> Boolean) {
+    var back by remember { mutableStateOf(true) }
+    LifecycleStartEffect(family) {
+        back = true
+        family.look(always = false)
+        onStopOrDispose { }
+    }
+    // An app that comes while the Home is in front is a moment too: as when the Home comes back after the app that installed it.
+    LaunchedEffect(apps) {
+        back = true
+        family.look(always = false)
+    }
+    val window = LocalWindowInfo.current
+    var resumed by remember { mutableStateOf(false) }
+    LifecycleResumeEffect(family) {
+        resumed = true
+        onPauseOrDispose { resumed = false }
+    }
+    val quiet by rememberUpdatedState(bare)
+    LaunchedEffect(family) {
+        snapshotFlow {
+            HomeNow(
+                front = resumed && window.isWindowFocused,
+                bare = quiet() && family.card == null,
+                welcomed = Family.welcomed,
+                back = back,
+            ).mayCome()
+        }.collectLatest { may ->
+            if (!may) return@collectLatest
+            // From when the Home is bare and in front; and a touch begins the count again.
+            val since = SystemClock.uptimeMillis()
+            while (true) {
+                val left = Motion.FOUND_STILL - (SystemClock.uptimeMillis() - maxOf(since, state.touched))
+                if (left <= 0) break
+                delay(left)
+            }
+            family.show(family.toAsk())
+            back = false
+        }
+    }
+}
+
+/**
+ * The card: one pane, the glass of the pane of what is found, over a veil and a Home that goes back as for the search, coming up
+ * from below. Back, the Home button, a touch on the veil, "Not now" and a finger that pulls it down take it away; the yes turns
+ * on what it is about, says so for a moment, and goes.
+ */
+@Composable
+private fun FamilyCard(family: Family, kin: KinCard, state: HomeState, about: List<KinApp>, apps: List<AppEntry>, way: LayoutDirection) {
+    val scope = rememberCoroutineScope()
+    val view = LocalView.current
+    var leaving by remember { mutableStateOf(false) }
+    val leave by rememberUpdatedState<(Float) -> Unit> { speed ->
+        if (!leaving) {
+            leaving = true
+            scope.launch {
+                kin.go(speed)
+                family.leave()
+            }
+        }
+    }
+    LaunchedEffect(about) {
+        leaving = false
+        // Only where it is seen: the other MainActivity may have it too, behind.
+        kin.come(still = !ValueAnimator.areAnimatorsEnabled()) { if (view.hasWindowFocus()) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK) }
+    }
+    LaunchedEffect(family.added) {
+        if (family.added && KinCard.frozen == null) {
+            delay(Motion.FOUND_DONE)
+            leave(0f)
+        }
+    }
+    BackHandler(!leaving) { leave(0f) }
+    LaunchedEffect(state) { snapshotFlow { state.homePresses }.drop(1).collect { leave(0f) } }
+
+    // Under it, the veil of the search, as much as there is of the card; a touch on it is a no, and nothing under it is touched.
+    Box(
+        Modifier.fillMaxSize().pointerInput(Unit) {
+            awaitEachGesture {
+                awaitFirstDown().consume()
+                if (waitForUpOrCancellation()?.also { it.consume() } != null) leave(0f)
+            }
+        },
+    ) { OnHome { Veil { kin.open } } }
+    OverHome { CardGlass(kin) }
+    val density = LocalDensity.current
+    val flick = with(density) { Motion.Flick.toPx() }
+    val far = with(density) { Motion.FoundFrom.toPx() }
+    val pull = remember(kin) {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                // Up while it is pulled: the card goes back first, and only then what is in it scrolls.
+                if (source != NestedScrollSource.UserInput || kin.pulled <= 0f || available.y >= 0f) return Offset.Zero
+                val used = maxOf(available.y, -kin.pulled)
+                kin.pulled += used
+                return Offset(0f, used)
+            }
+
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                if (source != NestedScrollSource.UserInput || available.y <= 0f || leaving) return Offset.Zero
+                kin.pulled += available.y
+                return Offset(0f, available.y)
+            }
+
+            override suspend fun onPreFling(available: Velocity): Velocity {
+                if (kin.pulled <= 0f) return Velocity.Zero
+                if (available.y > flick || kin.pulled > PULLED_AWAY * far) leave(available.y) else scope.launch { kin.stay(available.y) }
+                return available
+            }
+        }
+    }
+    CardPlace(kin) {
+        OnCard(way) {
+            CardContent(family, kin, about, apps, Modifier.nestedScroll(pull), done = family.added, add = { if (!leaving && !family.added) family.yes() }) { leave(0f) }
+        }
+    }
+}
+
+/** What is on the card: in the way that the language reads, on glass, and in the colours of the theme, as it covers the Home. */
+@Composable
+private fun OnCard(way: LayoutDirection, content: @Composable () -> Unit) = OverHome {
+    CompositionLocalProvider(LocalLayoutDirection provides way, LocalUnder provides Under.Glass, content = content)
+}
+
+/**
+ * The glass of the card: drawn where the card is at each frame, in the same way as the field of the search, and only while there
+ * is some of it. No pane of its own is laid out, nor moved, nor made.
+ */
+@Composable
+private fun CardGlass(kin: KinCard) {
+    val backdrop = LocalBackdrop.current
+    val light = LocalLight.current
+    val painter = rememberPanePainter()
+    val theme = LocalTheme.current
+    val glass = theme.look.glass
+    val pane = readable(Pane.Card.copy(radius = ROUND))
+    val ground = theme.floating
+    Canvas(Modifier.fillMaxSize()) {
+        val at = kin.at
+        if (kin.open <= 0f || at.width < 1f) return@Canvas
+        val top = Offset(at.left, at.top + kin.down)
+        if (backdrop == null) {
+            drawRoundRect(ground, top, at.size, CornerRadius(ROUND.toPx()))
+        } else {
+            drawIntoCanvas { painter.draw(it.nativeCanvas, this, backdrop, glass, light.value, pane, top, top, at.size) }
+        }
+    }
+}
+
+/** Where the card is: at the bottom, over the bar of the navigation; as high as what is in it, and never higher than the screen. */
+@Composable
+private fun CardPlace(kin: KinCard, content: @Composable () -> Unit) {
+    val density = LocalDensity.current
+    val status = WindowInsets.statusBars.getTop(density)
+    val bar = WindowInsets.navigationBars.getBottom(density)
+    Layout(content, Modifier.fillMaxSize()) { all, constraints ->
+        val side = SIDE.roundToPx()
+        val below = bar + OVER_BAR.roundToPx()
+        val above = status + UNDER_STATUS.roundToPx()
+        val wide = minOf(constraints.maxWidth - side * 2, MOST_WIDE.roundToPx()).coerceAtLeast(0)
+        val high = (constraints.maxHeight - below - above).coerceAtLeast(0)
+        val card = all.first().measure(Constraints(wide, wide, 0, high))
+        val x = (constraints.maxWidth - wide) / 2
+        val y = constraints.maxHeight - below - card.height
+        kin.at = Rect(Offset(x.toFloat(), y.toFloat()), Size(wide.toFloat(), card.height.toFloat()))
+        layout(constraints.maxWidth, constraints.maxHeight) { card.placeWithLayer(x, y) { translationY = kin.down } }
+    }
+}
+
+/** What is in the card, from the top: the signs, the title, what it does, the services or the apps, whose the sign-ins are, the yes and the no. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CardContent(family: Family, kin: KinCard?, about: List<KinApp>, apps: List<AppEntry>, modifier: Modifier, done: Boolean, add: () -> Unit, no: () -> Unit) {
+    val theme = LocalTheme.current
+    val context = LocalContext.current
+    val one = about.singleOrNull()
+    val title = title(about)
+    val scroll = rememberScrollState()
+    Column(
+        modifier
+            .fillMaxWidth()
+            .semantics {
+                paneTitle = title
+                isTraversalGroup = true
+                traversalIndex = -1f
+            }
+            .verticalScroll(scroll)
+            .padding(start = PAD_SIDE, top = PAD_TOP, end = PAD_SIDE, bottom = PAD_BOTTOM),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Signs(kin, about, apps, context.packageName)
+        Spacer(Modifier.height(20.dp))
+        Say(title, Type.Section, theme.ink, Modifier.semantics { heading() }, align = TextAlign.Center)
+        if (one != null) {
+            Spacer(Modifier.height(6.dp))
+            Say(said(one), Type.Body, theme.soft, align = TextAlign.Center)
+            if (one.kin == Kin.Car && family.services.isNotEmpty()) {
+                Spacer(Modifier.height(16.dp))
+                FlowRow(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) { for (service in family.services) Service(family, service) }
+            }
+        } else {
+            Spacer(Modifier.height(14.dp))
+            for (app in about) KinRow(app, apps)
+        }
+        Spacer(Modifier.height(16.dp))
+        val stays = if (one != null) stringResource(R.string.found_private_one, one.label) else stringResource(R.string.found_private_more)
+        Say(stays, Type.Small, theme.soft, align = TextAlign.Center)
+        Spacer(Modifier.height(20.dp))
+        AddButton(done, add)
+        Spacer(Modifier.height(4.dp))
+        Box(
+            Modifier.fillMaxWidth().height(BUTTON_HIGH).press(onClick = no),
+            Alignment.Center,
+        ) { Say(stringResource(R.string.not_now), Type.Body.copy(fontWeight = FontWeight.Medium), theme.ink, lines = 1) }
+    }
+}
+
+/** "Found myCar", "Found myCar and Xonos", "Found myCar, Plancia and Xonos". */
+@Composable
+private fun title(about: List<KinApp>): String = stringResource(R.string.found_title, named(about.map { it.label }, stringResource(R.string.found_and)))
+
+/** What the search gets from the one app found. */
+@Composable
+private fun said(app: KinApp): String = when (app.kin) {
+    Kin.Car -> stringResource(R.string.found_car, app.label)
+    Kin.House -> stringResource(R.string.found_house)
+    Kin.Music -> stringResource(R.string.found_music, app.label)
+}
+
+/** And from each of more than one. */
+@Composable
+private fun saidShort(app: KinApp): String = when (app.kin) {
+    Kin.Car -> stringResource(R.string.found_car_short)
+    Kin.House -> stringResource(R.string.found_house_short)
+    Kin.Music -> stringResource(R.string.found_music_short)
+}
+
+/**
+ * myGlass and the apps found, side by side, set off from far apart and meeting in the middle: two large ones for one app, and
+ * smaller ones in a row for more. Only a picture: a screen reader has the title.
+ */
+@Composable
+private fun Signs(kin: KinCard?, about: List<KinApp>, apps: List<AppEntry>, self: String) {
+    val size = if (about.size == 1) SIGN_ONE else SIGN_MORE
+    val apart = with(LocalDensity.current) { Motion.FoundApart.toPx() }
+    Row(Modifier.clearAndSetSemantics { }, horizontalArrangement = Arrangement.spacedBy(SIGN_GAP)) {
+        Sign(apps.own(self), "myGlass", size, Modifier.graphicsLayer { translationX = -(1f - (kin?.signs ?: 1f)) * apart })
+        for (app in about) Sign(apps.own(app.kin.app), app.label, size, Modifier.graphicsLayer { translationX = (1f - (kin?.signs ?: 1f)) * apart })
+    }
+}
+
+/** The app of this profile with that package, as the list of the apps has it. */
+private fun List<AppEntry>.own(app: String): AppEntry? = firstOrNull { it.component.packageName == app && it.user == android.os.Process.myUserHandle() && !it.secret }
+
+/** An app as the theme draws its icon; one that the list doesn't have, as the Preview invents them, by the first letter of its name. */
+@Composable
+private fun Sign(app: AppEntry?, label: String, size: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier) {
+    if (app != null) return AppIcon(app, size, modifier, flat = true)
+    val theme = LocalTheme.current
+    Box(modifier.size(size).clip(RoundedCornerShape(size * 0.24f)).background(theme.hint), Alignment.Center) {
+        Say(label.take(1).uppercase(), Type.Section, theme.ink, lines = 1)
+    }
+}
+
+/** A service of myCar: its icon, as myCar has it, or its first letter, and its name. */
+@Composable
+private fun Service(family: Family, service: CarService) {
+    val theme = LocalTheme.current
+    val side = with(LocalDensity.current) { CHIP_ICON.roundToPx() }
+    val icon by produceState<ImageBitmap?>(null, service, side) { value = withContext(Dispatchers.IO) { family.icon(service, side)?.held(Keeps.Icons)?.asImageBitmap() } }
+    Row(
+        Modifier.height(CHIP_HIGH).clip(CircleShape).background(theme.hint).padding(start = 6.dp, end = 12.dp),
+        Arrangement.spacedBy(8.dp),
+        Alignment.CenterVertically,
+    ) {
+        val shape = RoundedCornerShape(CHIP_ROUND)
+        Box(Modifier.size(CHIP_ICON).clip(shape).background(if (icon == null) theme.hint else Color.Transparent).clearAndSetSemantics { }, Alignment.Center) {
+            val drawn = icon
+            if (drawn != null) {
+                Canvas(Modifier.fillMaxSize()) { drawImage(drawn, dstSize = IntSize(size.width.toInt(), size.height.toInt()), filterQuality = FilterQuality.Medium) }
+            } else {
+                Say(service.name.take(1).uppercase(), Type.Label, theme.ink, lines = 1)
+            }
+        }
+        Say(service.name, Type.Small.copy(fontWeight = FontWeight.Medium), theme.ink, lines = 1)
+    }
+}
+
+/** One of more apps found: its icon, its name and what it gives. */
+@Composable
+private fun KinRow(app: KinApp, apps: List<AppEntry>) {
+    val theme = LocalTheme.current
+    Row(Modifier.fillMaxWidth().heightIn(min = ROW_HIGH).padding(vertical = 6.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+        Box(Modifier.clearAndSetSemantics { }) { Sign(apps.own(app.kin.app), app.label, ROW_ICON) }
+        Column(Modifier.weight(1f)) {
+            Say(app.label, Type.Body.copy(fontWeight = FontWeight.Medium), theme.ink)
+            Say(saidShort(app), Type.Small, theme.soft)
+        }
+    }
+}
+
+/** The yes, in the accent of the theme, as wide as the card; once said, it says that it is done. */
+@Composable
+private fun AddButton(done: Boolean, add: () -> Unit) {
+    val theme = LocalTheme.current
+    Row(
+        Modifier.fillMaxWidth().height(BUTTON_HIGH).clip(CircleShape).background(theme.main).press(enabled = !done, onClick = add),
+        Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        Alignment.CenterVertically,
+    ) {
+        if (done) GlyphIcon(Glyph.Check, theme.onMain, size = 20.dp)
+        Say(stringResource(if (done) R.string.found_done else R.string.found_add), Type.Head, theme.onMain, lines = 1)
+    }
+}
+
+/**
+ * The row at the top of the page of the search, while one of the family is there and not added: their icons one over the other,
+ * who they are and that they can answer; a touch opens the card about them again. Where myCar is there without its door, the
+ * page says that this version of it doesn't answer, and nothing else does.
+ */
+@Composable
+internal fun FamilyRow() {
+    val context = LocalContext.current
+    val family = remember(context) { Family.of(context) }
+    LaunchedEffect(family) { family.look() }
+    val all by family.apps.collectAsState()
+    val about = toAdd(all)
+    val theme = LocalTheme.current
+    if (about.isEmpty()) {
+        val older = toUpdate(all) ?: return
+        Say(stringResource(R.string.found_update, older.label), Type.Small, theme.soft, Modifier.fillMaxWidth().padding(bottom = 8.dp))
+        return
+    }
+    val installed by context.myGlass.apps.all.collectAsState()
+    val title = title(about)
+    val under = stringResource(if (about.size == 1) R.string.found_answers_one else R.string.found_answers_more)
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = ROW_HIGH).semantics { contentDescription = "$title. $under" }.press { family.show(about) }.padding(vertical = 8.dp),
+        Arrangement.spacedBy(12.dp),
+        Alignment.CenterVertically,
+    ) {
+        Box(Modifier.clearAndSetSemantics { }) { Overlapped(about, installed.orEmpty()) }
+        Column(Modifier.weight(1f).clearAndSetSemantics { }) {
+            Say(title, Type.Body, theme.ink, lines = 2)
+            Say(under, Type.Small, theme.soft)
+        }
+        val turn = if (LocalLayoutDirection.current == LayoutDirection.Rtl) 90f else -90f
+        GlyphIcon(Glyph.Fold, theme.soft, Modifier.graphicsLayer { rotationZ = turn })
+    }
+}
+
+/** The icons of the apps of the row, each over the one before it by [ROW_OVER], with a ring of the colour of the page. */
+@Composable
+private fun Overlapped(about: List<KinApp>, apps: List<AppEntry>) {
+    val ring = LocalTheme.current.plane.copy(alpha = 1f)
+    val step = ROW_SIGN - ROW_OVER
+    Box(Modifier.width(ROW_SIGN + ROW_RING * 2 + step * (about.size - 1)).height(ROW_SIGN + ROW_RING * 2)) {
+        for ((i, app) in about.withIndex()) {
+            Box(Modifier.padding(start = step * i).size(ROW_SIGN + ROW_RING * 2).clip(RoundedCornerShape(ROW_SIGN * 0.3f)).background(ring), Alignment.Center) {
+                Sign(apps.own(app.kin.app), app.label, ROW_SIGN)
+            }
+        }
+    }
+}

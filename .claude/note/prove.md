@@ -21,7 +21,9 @@
   qualcosa, le app vere (`apps…`) e un browser (`browser`), e `memory-collections`, che partono solo col loro nome:
   `BY_NAME` in `preview-release.py`). Un nome che non c'è ferma la corsa subito, e dice quali ci sono.
 - Le foto del debug sono in undici gruppi, che `only` prende allo stesso modo (`look`, `phone` e `web` ci sono anche nella
-  release: senza `variant` sono le foto). Ognuno comincia da myGlass appena installata:
+  release: senza `variant` sono le foto). Ognuno comincia da myGlass appena installata, con «Tieni la ricerca» su «No»
+  (`search.json` scritto dopo l'installazione): una ricerca chiusa con qualcosa scritto tornerebbe nella foto dopo, quella
+  vuota, con quello che il web ha detto per lei. Le foto di quando torna sono nella release (`keep`, `keep-seen`):
   - `themes`: il benvenuto della prima volta, con myGlass già Home (`first-run.png`); poi con un'altra Home, nei suoi tre
     temi col telefono chiaro e con quello scuro, coi caratteri e lo schermo più grandi che ci siano, in cima e in fondo, su
     uno schermo di 360×640, e di nuovo con myGlass Home, anche coi caratteri e lo schermo più grandi, dove «Comincia» è più
@@ -112,6 +114,11 @@
     di 4×6 (in due foto, `days-46-*` e `days-46-more-*`), di 5×7 e di 6×8 (`dates` le dà la griglia), senza lastra e su lastra
     (`-off`, `-on`), accanto a «In riproduzione» e all'«Agenda», inventati come nella pagina Widget: in italiano e in inglese
     (`-it`, `-en`) e coi caratteri e lo schermo più grandi (`-large`, solo 4×6). Sotto Chiaro, sul suo sfondo.
+  - `family`: «Ho trovato myCar», di una famiglia inventata (`--es found car,house,music`: nel debug myCar non è mai fidata, e
+    negli emulatori Plancia e Xonos non ci sono). myCar sola sopra la foto della Preview con Chiaro (la Home è girata), ferma a 0, 100, 200, 330 e 600
+    ms (`--el found_at`: `family-at-*`), sotto Scuro e Carta, le tre app (`family-three`), il sì detto (`family-done`, con
+    `--es found_done 1`), i caratteri al 200% (`family-200`, `family-three-200`), le animazioni di Android spente
+    (`family-still`), e la riga in cima alla pagina Ricerca con la scheda che riapre (`family-page`, `family-page-card`).
 - Nei risultati del debug le foto dei gruppi stanno tutte insieme (due con lo stesso nome fanno una corsa rossa), e i testi
   sono uno per nome, con la parte di ogni gruppo sotto il suo: `crash.txt`, vuoto se ogni gruppo è arrivato in fondo
   e myGlass non è mai caduta (un gruppo in cui è caduta finisce le sue foto, poi è rosso, e dice cosa è caduto e dove,
@@ -139,7 +146,7 @@
   Aperta per averla (`house_is`) ha
   anche una casa, che è una fonte intera (`House.kt`): con un cancello, un garage e una serratura per cui offre un verbo, una
   luce che non dice mai di essersi accesa; e sa non rispondere, lanciare errori, morire mentre fa qualcosa, avere tremila
-  cose o nomi di un milione di lettere, e conoscere un'altra myGlass e non far entrare nessuno. `Reader.kt` preme un tasto come TalkBack, senza un dito.
+  cose o nomi di un milione di lettere, e conoscere un'altra myGlass e non far entrare nessuno. `Reader.kt` preme un tasto come TalkBack, senza un dito, e dice nel log cosa TalkBack sa del nodo che si preme (quello col nome, o il suo genitore: Compose dà il nome e il ruolo a nodi che inventa dentro di lui): cos'è, coi generi dei suoi figli, e se apre o chiude qualcosa (`read_and_told`).
   La sua casa ha anche stanze, con luci, due casse che suonano e un termometro, e chi ci vive: chi in casa, chi in palestra
   con la sua posizione, e con `house-untold` nessuno dice dove si trova. Con `house-slow` risponde quasi quanto myGlass
   aspetta e non ha niente finché non le si chiede di guardare: così l'elenco arriva dopo le altre righe. Con `house-before`
@@ -162,7 +169,11 @@
 - Per i gruppi della casa `build` la compila altre due volte, con un'altra chiave: "l'estranea", che ha un nome suo, e
   "l'impostora", che ha quello di Plancia. E scarica la Plancia pubblicata, `Plancia-debug.apk` della sua ultima Release,
   quella che il suo README dice di installare: resta com'è, con la sua firma, che è come myGlass la conosce. Sta nella cache
-  come l'APK pubblicato di myGlass; se manca, `plancia.txt` dice perché e il suo controllo è `not seen`.
+  come l'APK pubblicato di myGlass; se manca, `plancia.txt` dice perché e il suo controllo è `not seen`. `house-real` scrive
+  prima che la scheda «Ho trovato myCar» per Plancia c'è già stata (`asked_anew`), perché non guarda quella.
+- Per il gruppo `family` `build` compila l'amica anche come myCar (`assembleCar`: `io.github.sirionero.mycar`, con la porta
+  del patto in `Door.kt`, che risponde solo alla myGlass firmata come lei), firmata con la chiave della release, come myGlass
+  crede alla vera (`car.apk`, controllato come le altre).
 - Finito lo script, la Preview chiude l'emulatore da sé, a forza se resta (una volta ha risposto "bye bye" ed è
   rimasto: la corsa non finiva più). Rete di sicurezza: il passo dell'emulatore si ferma dopo 35 minuti nella
   release e 25 nel debug, sotto i 45 e i 35 del job, e quello che c'è viene pubblicato. Il colore lo decide lo
@@ -257,7 +268,7 @@
   a 6 (308-356 s) e 6 e mezzo (388 s).
   Le note (corse del 28 dicembre 2026 su `feature/notes`), con Android 15 e 17: `jot` 452 e 308 s, `jot-more` 420 e 384,
   `jot-fails` 425 e 435, `jot-seen` 540 e 514, `jot-seen-more` 426 e 600, `apps-notes` 296 e 303.
-  I gruppi sono sessantadue, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
+  I gruppi sono sessantotto, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
   volta, anche a più corse insieme: in una corsa intera almeno quarantadue aspettano che altri finiscano. Il 26 dicembre con
   Android 15 hanno aspettato in undici, fino a 11 minuti, e la corsa è durata 29; con la 17, pronta un minuto dopo,
   hanno aspettato tutti, da 6 a 23 minuti, e la corsa è durata 38.
@@ -282,7 +293,8 @@
   `A_HOUSE`: con la sua casa, già accesa; `A_JOT_HOUSE`: con una casa che scrive note, accesa, e dove vanno le note non scelto; `A_JOT`: lo
   stesso, con l'elenco Note scelto per la via corta; `A_PLAYER`: l'amica app di musica, spenta per la ricerca; `A_PLAYER_ON`: accesa per la via corta):
   costa un emulatore, non tempo. Mentre ci si lavora si lancia solo quel gruppo; tutta la corsa una volta, alla
-  fine.
+  fine. Un controllo che apre la ricerca da «Cerca» lo fa con `search_door()`: una ricerca chiusa senza arrivare a niente
+  torna per cinque minuti con le sue parole («Tieni la ricerca», `ricerca.md`), e lei la pulisce con la X.
 - **Un'impostazione nuova** va anche in `CHOSEN` di `preview-release.py`, con un valore diverso da quello di
   partenza, insieme alla novità che la porta: la versione pubblicata non la conosce ancora e la lascia (lo dice la
   riga di `published-home`), dalla Release dopo l'aggiornamento non la può perdere senza che si veda. Se una versione
@@ -321,7 +333,10 @@
   `cache/oat_primary/x86_64/base.art`, che scrive ART) o legge quello che c'è lì e trova quello che non c'è. Chi cade non
   trova niente: fino al 26 dicembre 2026 `messages-quiet` su Android 15 passava senza aver letto quei file, e una volta
   è caduto con una lista vuota (51997987073). I file si leggono qui (`kept_by`; `messages-quiet` li copia in un momento e
-  ne guarda i byte), e il `grep` dell'emulatore resta solo come testimone (`messages-quiet.txt`). La finestra della
+  ne guarda i byte), e il `grep` dell'emulatore resta solo come testimone (`messages-quiet.txt`). Dalla 0.9.0 un file può avere quello che è
+  stato scritto, uno solo: `no_backup/recent.json`, le ultime ricerche. Casa, impegni e app di musica lo guardano con una regola sola
+  (`kept_nowhere`): lì ci sono solo parole che qualcuno ha scritto (`all_typed`), e niente di quello che è stato trovato; per messaggi, note,
+  impegni nuovi e widget nemmeno quelle. La finestra della
   tastiera resta al suo posto da due a quattro secondi dopo che non si vede
   più: un dito che scende lì nel frattempo è suo, myGlass non lo riceve mai, e lo dice solo il log di Android
   (`Touched window was removed: … InputMethod`; `dumpsys input` dice chi ha il tocco). Nella Preview di debug la

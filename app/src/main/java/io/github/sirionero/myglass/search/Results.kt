@@ -146,7 +146,11 @@ fun SearchResults(
     // What the row of a note has come to, for these words toward that place: here, as the list forgets a row that scrolls out of sight.
     val jotted = remember(typed.trim(), jotTo) { Jotting(typed.trim(), jotTo, search.notes.recent, SystemClock::elapsedRealtime) }
     var tail by remember { mutableStateOf(Tail("", emptySet(), Answers(emptyList()), false)) }
-    var all by remember { mutableStateOf(emptySet<Group>()) }
+    // A search alone that is back has the groups that were open, and its list where it was (Keeping).
+    val restored = remember { searching.restored.also { searching.restored = null } }
+    var all by remember { mutableStateOf(restored?.opened.orEmpty()) }
+    // Whether the row of the events that are over is open: other words close it.
+    val past = remember(typed.trim()) { PastFold() }
     // The music apps that are on, those that refused, and what those that were asked said: all of it changes only with a touch.
     val players = search.players
     val musicApps by players.all.collectAsStateWithLifecycle()
@@ -204,14 +208,17 @@ fun SearchResults(
 
     DisposableEffect(searching, list) {
         list.requestScrollToItem(0)
-        onDispose { searching.onGo.forget() }
-    }
-    // With the words what came from the web goes too, and what is still asked for them is let go; and so what the music apps said.
-    DisposableEffect(search) {
+        searching.results = { Showing(all, scrolledOf(list)) }
         onDispose {
-            search.fromWeb.drop()
-            players.drop()
+            searching.onGo.forget()
+            searching.results = null
         }
+    }
+    // With the words what came from the web goes too, and what is still asked for them is let go; and so what the music apps said. Not
+    // for a search alone that is kept: it has them again.
+    DisposableEffect(search) {
+        search.keeping.shows(true)
+        onDispose { search.keeping.shows(false) }
     }
     val icons = now.firstOrNull { it.group == Group.Apps }?.rows.orEmpty().take(APP_ROWS * cols)
     val order = remember { Arrived() }
@@ -226,7 +233,12 @@ fun SearchResults(
         mayOfferPlayers(musicApps.orEmpty().filter { it.medium == Medium.Music }.map { it.app }, chosen.players, granted.players, refused)
     val pane = pieces(now.filter { it.group != Group.Apps }, within, offered, late, playersOffered(tail.of, offered, toPlayers))
     val shown = (now + within.all).map { it.group }
-    fun few(section: Section<Found>) = shown.few(section.group, together = now.size + within.first.size, coming = section.rows.count { it is Found.Event && it.coming })
+    fun few(section: Section<Found>) =
+        shown.few(section.group, together = now.size + within.first.size, coming = section.rows.count { it is Found.Event && it.coming }, over = section.group == Group.Events && folds(section.rows))
+
+    // What is under the title of the events, where those over are under a row of their own (Past.kt); null for the other groups.
+    fun events(section: Section<Found>) =
+        if (section.group == Group.Events && folds(section.rows)) eventsPieces(section.rows, few(section), section.group in all, past.open, past.shown) else null
     // The apps whose songs are all shown under their rows, for these words: with others they are three again.
     var unfolded by remember(typed.trim()) { mutableStateOf(emptySet<String>()) }
     val first = (pane.firstOrNull() as? Piece.Rows)?.section?.group
@@ -245,12 +257,15 @@ fun SearchResults(
         players.keep(typed)
         order.was = lateOrder
     }
+    val back = remember { Return(restored?.at, SystemClock.uptimeMillis()) }
+    if (back.waits) SideEffect { back.bring(list, pane.map { it.key }, SystemClock.uptimeMillis()) }
     KeyboardLeaves(list.interactionSource)
 
     fun lit(one: Found) = searching.lights(one, one == best)
 
     // Whether there are more of its rows, for who asks for them.
-    fun others(section: Section<Found>) = section.group != Group.Stores && section.group !in all && section.rows.size > few(section)
+    fun others(section: Section<Found>) =
+        events(section)?.let { it.last() !is EventsPiece.Row } ?: (section.group != Group.Stores && section.group !in all && section.rows.size > few(section))
     val rows: LazyListScope.() -> Unit = {
         for ((at, piece) in pane.withIndex()) if (piece is Piece.Rows) item(key = piece.section.group, contentType = "group") {
             val section = piece.section
@@ -269,8 +284,9 @@ fun SearchResults(
             // The board of a room ends with its tiles: at the end of the pane there is as much under them as at their sides.
             val below = if (at == pane.lastIndex && !others(section) && section.rows.lastOrNull() is Found.Board) 8.dp else 0.dp
             Column((if (slow) Modifier.animateItem(tween(160), null, null) else Modifier).padding(top = over, bottom = below)) {
-                val more = others(section)
-                val some = if (more) section.rows.take(few(section)) else section.rows
+                val pieces = events(section)
+                val more = pieces == null && others(section)
+                val some = if (pieces != null) emptyList() else if (more) section.rows.take(few(section)) else section.rows
                 if (section.group == Group.House) {
                     HouseHeading(searching, some.flatMap { it.houseIds }, Modifier.padding(start = ROW_SIDE, end = ROW_SIDE, bottom = 8.dp))
                 } else if (title != null) {
@@ -287,6 +303,7 @@ fun SearchResults(
                     Hair(seen = !lit(some.last()))
                     More { all += section.group }
                 }
+                if (pieces != null) EventsUnder(searching, pieces, past, ::lit, { all += section.group }) { FoundRow(searching, it, it == best, home, typed, sight, apps, jotted, extent, unfolded) { app -> unfolded += app } }
             }
         } else if (piece is Piece.Offers) item(key = "offers") {
             Column(Modifier.animateItem(tween(160), null, null).padding(top = if (at == 0) 0.dp else if (pane.underTitledWeb(at)) 20.dp else 12.dp)) {
@@ -308,7 +325,7 @@ fun SearchResults(
     // Since when each row is where it is among the others, to tell whether a finger came for it (see Touched). The word that
     // shows the other rows of a group is one of them: what it shows comes where it was. Those behind it are not. So are what is
     // offered, and the songs that a music app found under its row: what grows or goes there moves all that is under it.
-    val arrivals = pane.arrivals({ it.arrival }, { if (others(it)) few(it) else it.rows.size }) { one ->
+    val arrivals = pane.arrivals({ it.arrival }, { if (others(it)) few(it) else it.rows.size }, { events(it)?.arrivals { one -> one.arrival } }) { one ->
         if (one !is Found.Listen) emptyList() else underRow(one.app.app, asked.songsOf(one.app, refused), one.app.app in unfolded)
     }
     SideEffect { searching.came.are(arrivals, SystemClock.uptimeMillis()) }
@@ -508,8 +525,8 @@ private fun FoundRow(
                 trailing = {
                     val number = person.number
                     if (number != null) {
-                        Do(Mark.Write, stringResource(R.string.find_write_number, person.name)) { searching.start(People.write(number)) }
-                        Do(Mark.Call, stringResource(R.string.find_call_number, person.name)) { searching.start(People.call(number)) }
+                        Do(Mark.Write, stringResource(R.string.find_write_number, person.name)) { searching.start(People.write(number), one.reached) }
+                        Do(Mark.Call, stringResource(R.string.find_call_number, person.name)) { searching.start(People.call(number), one.reached) }
                     }
                 },
             ) { ContactFace(search.people, person) }
@@ -580,6 +597,8 @@ private fun FoundRow(
             val opens = stringResource(if (one.store.asks == Asks.Empty) R.string.find_in_store_empty else R.string.find_in_store_detail)
             Touched(searching, one, best, stringResource(R.string.find_in_store, one.typed.short(), one.store.name), opens, opens) { MarkTile(Mark.Bag, bare) }
         }
+        // Under the apps opened more, and never here.
+        is Found.Again -> {}
     }
 }
 
@@ -594,7 +613,7 @@ internal fun String.short(): String = if (length <= 24) this else take(23).trimE
 
 private val Filed.hasPicture: Boolean get() = type.startsWith("image/") || type.startsWith("video/") || song != null
 
-private val Filed.mark: Mark
+internal val Filed.mark: Mark
     get() = when {
         type.startsWith("image/") -> Mark.Picture
         type.startsWith("video/") -> Mark.Film
@@ -791,13 +810,20 @@ private fun OfferRow(mark: Mark, says: String, under: String?, ask: () -> Unit, 
         MarkTile(mark)
         Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Say(says)
-            under?.let { Say(it, Type.Small, theme.soft) }
+            under?.let { Say(offerLines(it), Type.Small, theme.soft) }
         }
     }
     val no = stringResource(R.string.find_no_offer)
     // As far as the edge of the row, so that its sign is right under the one at the end of the field.
     Box(Modifier.press(onClick = quiet).semantics { contentDescription = no }.size(48.dp), Alignment.Center) { GlyphIcon(Glyph.Close, theme.soft, size = 18.dp) }
 }
+
+/**
+ * What there is to know under an offer, on a line of its own after its colon: what Android does, and under it what myGlass does.
+ * Left to break where the row ends, the last word of it went alone on a line of its own («basta», "them"). The page of the search
+ * says it in one line with what the source finds, and TalkBack reads the same words.
+ */
+internal fun offerLines(under: String): String = under.replaceFirst(": ", ":\n")
 
 /**
  * Where notes go, offered to who has never chosen: a touch opens the page of the search where that is chosen, and [show]s it. The

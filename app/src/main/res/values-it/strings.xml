@@ -113,13 +113,16 @@
     <string name="find_plan_and">%1$s e %2$s</string>
     <string name="find_plan_opens">Si apre in %1$s, già riempito</string>
     <string name="find_plan_opens_any">Si apre nel calendario, già riempito</string>
-    <string name="find_plan_opens_repeats">Si apre in %1$s: guarda lì che si ripeta</string>
-    <string name="find_plan_opens_any_repeats">Si apre nel calendario: guarda lì che si ripeta</string>
+    <string name="find_plan_opens_repeats">Si apre in %1$s: controlla che si ripeta</string>
+    <string name="find_plan_opens_any_repeats">Si apre nel calendario: controlla che si ripeta</string>
     <string name="find_plan_spoken">Nuovo impegno: %1$s, %2$s. %3$s</string>
     <string name="find_web">Sul web</string>
     <string name="find_stores">Negli store</string>
     <string name="find_most">Più usate</string>
     <string name="find_more">Mostra altri</string>
+    <string name="find_recent">Ultime ricerche</string>
+    <string name="find_recent_again">Cerca di nuovo</string>
+    <string name="find_recent_remove_all">Rimuovi tutte</string>
     <string name="find_none">Niente con queste parole</string>
     <string name="find_copy">Tocca per copiare</string>
     <string name="find_action_in">In %1$s</string>
@@ -394,6 +397,24 @@
     <string name="events_none_detail">Android non ne ha da mostrare: li crea un account o un’app. Poi, se %1$s tiene gli impegni per sé, accendi la sincronizzazione.</string>
     <string name="events_none_detail_any">Android non ne ha da mostrare: li crea un account o un’app. Poi, se un’app tiene gli impegni per sé, accendi la sincronizzazione.</string>
     <string name="events_open_any">Apri il calendario</string>
+    <!-- What is over, among the events found: above the title of the card, and the row that opens the others under itself. -->
+    <string name="events_past">Passato</string>
+    <string name="events_past_all">Impegni passati</string>
+    <string name="events_past_others">Altri impegni passati</string>
+    <string name="events_past_show">Mostra gli impegni passati</string>
+    <string name="events_past_show_others">Mostra gli altri impegni passati</string>
+    <plurals name="events_ago_weeks">
+        <item quantity="one">una settimana fa</item>
+        <item quantity="other">%1$d settimane fa</item>
+    </plurals>
+    <plurals name="events_ago_months">
+        <item quantity="one">un mese fa</item>
+        <item quantity="other">%1$d mesi fa</item>
+    </plurals>
+    <plurals name="events_ago_years">
+        <item quantity="one">un anno fa</item>
+        <item quantity="other">%1$d anni fa</item>
+    </plurals>
     <string name="why">Perché?</string>
     <!-- The language of these texts, in which the names of the days and of the months beside them are written: never another one. -->
     <string name="events_language">it</string>
@@ -425,8 +446,8 @@
     <string name="search_downloads">App da scaricare</string>
     <string name="search_downloads_detail">Le app di F-Droid che non hai</string>
     <string name="search_new_events">Nuovi impegni</string>
-    <string name="search_new_events_detail">Come “dentista martedì alle 15”: %1$s si apre già riempito, solo se tocchi la riga</string>
-    <string name="search_new_events_detail_any">Come “dentista martedì alle 15”: il calendario si apre già riempito, solo se tocchi la riga</string>
+    <string name="search_new_events_detail">Come “dentista martedì alle 15”: si apre in %1$s, già riempito, solo se tocchi la riga</string>
+    <string name="search_new_events_detail_any">Come “dentista martedì alle 15”: si apre nel calendario, già riempito, solo se tocchi la riga</string>
     <string name="search_web_detail">Il browser si apre solo se scegli quel risultato</string>
     <string name="search_stores_detail">Una riga per ogni store che sa cercare</string>
     <string name="search_from_web">Risultati dal web</string>
@@ -463,7 +484,31 @@
     <string name="search_engine_no_words" formatted="false">Metti %s dove vanno le parole</string>
     <string name="search_most_detail">Per metterle prima, myGlass conta quanto spesso le apri. Il conteggio resta su questo telefono, fuori dai backup.</string>
     <string name="search_forget">Dimentica</string>
-    <string name="search_private">Quello che scrivi resta qui: non viene salvato, ed esce solo quando apri un risultato in un’altra app, o tocchi una riga che dice dove lo manda: “Nuovo impegno” al calendario, “Cerca … in” a un’app di musica, “Scrivi … in” a un elenco o a un’app di note, “Mostra risultati dal web” a Wikipedia. Messaggi e impegni li legge e basta: non li salva, e non li manda a nessuno se non lo chiedi tu.</string>
+    <string name="search_keep">Tieni la ricerca</string>
+    <string name="search_keep_detail">Se la chiudi senza aprire niente, la ritrovi com’era: parole, risultati, il punto dove eri. Solo in memoria.</string>
+    <string name="search_recent_detail">Quelle che ti hanno portato a qualcosa, sotto le Più usate. Restano su questo telefono, fuori dai backup.</string>
+    <string name="search_none">No</string>
+    <plurals name="search_minutes">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="other">%1$d minuti</item>
+    </plurals>
+    <plurals name="search_hours">
+        <item quantity="one">%1$d ora</item>
+        <item quantity="other">%1$d ore</item>
+    </plurals>
+    <plurals name="search_days">
+        <item quantity="one">%1$d giorno</item>
+        <item quantity="other">%1$d giorni</item>
+    </plurals>
+    <plurals name="search_weeks">
+        <item quantity="one">%1$d settimana</item>
+        <item quantity="other">%1$d settimane</item>
+    </plurals>
+    <plurals name="search_months">
+        <item quantity="one">%1$d mese</item>
+        <item quantity="other">%1$d mesi</item>
+    </plurals>
+    <string name="search_private">Quello che scrivi resta su questo telefono. Una ricerca chiusa senza aprire niente resta in memoria per il tempo scelto in “Tieni la ricerca”; le parole che ti hanno portato a qualcosa restano tra le Ultime ricerche, fuori dai backup, per il tempo scelto lì. Messaggi, note e impegni nuovi non ci finiscono mai. Le parole escono solo quando apri un risultato in un’altra app, o tocchi una riga che dice dove le manda: “Nuovo impegno” al calendario, “Cerca … in” a un’app di musica o di video, “Scrivi … in” a un elenco o a un’app di note, “Mostra risultati dal web” a Wikipedia. Messaggi e impegni li legge e basta: non li salva, e non li manda a nessuno se non lo chiedi tu.</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_bluetooth">Bluetooth</string>
     <string name="page_network">Rete e internet</string>
@@ -862,4 +907,20 @@
     <string name="binks_no_wallet_bitcoin">Nessuna app di portafoglio trovata. L’indirizzo è copiato.</string>
     <string name="binks_no_wallet_lightning">Nessuna app di portafoglio trovata. L’offerta è copiata.</string>
     <string name="wallpaper_description">Lo sfondo del tema. I suoi colori diventano quelli del telefono.</string>
+    <!-- The card that finds the apps of the family (search/FamilyCard.kt), and its row at the top of the page of the search. -->
+    <string name="found_title">Ho trovato %1$s</string>
+    <string name="found_and">e</string>
+    <string name="found_car">La ricerca trova brani e film nei servizi che usi in %1$s.</string>
+    <string name="found_house">Luci, stanze e persone di casa, nella ricerca.</string>
+    <string name="found_music">Le canzoni di %1$s, nella ricerca.</string>
+    <string name="found_car_short">Brani e film dai tuoi servizi</string>
+    <string name="found_house_short">Luci, stanze e persone di casa</string>
+    <string name="found_music_short">Le sue canzoni, qui</string>
+    <string name="found_private_one">Gli accessi restano in %1$s: myGlass chiede, %1$s risponde.</string>
+    <string name="found_private_more">Gli accessi restano nelle loro app: myGlass chiede, loro rispondono.</string>
+    <string name="found_add">Aggiungi alla ricerca</string>
+    <string name="found_done">Fatto</string>
+    <string name="found_answers_one">Può rispondere nella ricerca</string>
+    <string name="found_answers_more">Possono rispondere nella ricerca</string>
+    <string name="found_update">%1$s c’è, ma questa versione non risponde nella ricerca</string>
 </resources>

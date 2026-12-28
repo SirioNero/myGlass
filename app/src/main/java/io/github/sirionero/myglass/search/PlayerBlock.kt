@@ -118,7 +118,7 @@ internal fun ListenRow(
         enabled = manner != Manner.Refuses,
         run = {
             when (manner) {
-                Manner.Opens -> app.search(words)?.let(searching::start)
+                Manner.Opens -> app.search(words)?.let { searching.start(it, one.reached) }
                 Manner.Answers -> {
                     quiet()
                     players.ask(app, words)
@@ -136,7 +136,7 @@ internal fun ListenRow(
             Say(state, Type.Small, theme.soft, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, lines = 2)
         }
         if (manner != Manner.Refuses && app.playsFrom != null) {
-            PlayNow(rememberKnock(calm, "play ${app.app} $words"), stringResource(R.string.find_player_now, app.label)) { app.play(words)?.let(searching::start) }
+            PlayNow(rememberKnock(calm, "play ${app.app} $words"), stringResource(R.string.find_player_now, app.label)) { app.play(words)?.let { searching.start(it, one.reached) } }
         }
     }
     val songs = replies.of(words).songsOf(app, refused)
@@ -235,7 +235,10 @@ private fun SongRow(searching: Searching, track: Track, app: PlayerApp?, label: 
             state = asking.takeIf { waits },
             enabled = app != null && !waits,
             run = {
-                if (app != null) players.play(app, track) { played -> if (played == false) main.execute { if (seen()) open() } }
+                if (app != null) {
+                    players.play(app, track) { played -> if (played == false) main.execute { if (seen()) open() } }
+                    searching.reached(Reached(Reached.PACKAGE, app.app))
+                }
             },
         ) {
             if (track.cover != null) Frame(track.cover, ROW_PICTURE.dp, covers, Mark.Note, COVER_ROUND) else MarkTile(Mark.Note)

@@ -15,6 +15,7 @@ android {
         versionCode = 1
         versionName = "1"
         manifestPlaceholders["label"] = "Friend"
+        manifestPlaceholders["door"] = "false"
     }
 
     // The same app as two that myGlass must not believe, which the Preview signs with a key of their own: one that nobody
@@ -28,6 +29,12 @@ android {
         create("impostor") {
             initWith(getByName("release"))
             manifestPlaceholders["label"] = "Impostor"
+        }
+        // And as myCar, signed as myGlass is, with its door: for the card that finds the apps of the family.
+        create("car") {
+            initWith(getByName("release"))
+            manifestPlaceholders["label"] = "myCar"
+            manifestPlaceholders["door"] = "true"
         }
     }
 
@@ -43,6 +50,7 @@ android {
 
 androidComponents {
     onVariants(selector().withBuildType("impostor")) { it.applicationId = "it.plancia.ha" }
+    onVariants(selector().withBuildType("car")) { it.applicationId = "io.github.sirionero.mycar" }
 }
 
 dependencies {

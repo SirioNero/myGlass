@@ -40,8 +40,12 @@
 ## La scheda «Nuovo impegno»
 
 - `Group.Plan`, titolo «Nuovo impegno», tra le righe che vengono dalle sole parole (`Search.last`, come il web) e subito prima
-  del web: sotto tutto quello che il telefono trova. C'è con la lettera e se ne va con la lettera, anche se una risposta lenta
-  non è ancora arrivata (`ofNow` in `Groups.kt`). Vuole quattro cose: `writes` (`Writes.kt`: almeno due parole, e in cima né
+  del web: sotto tutto quello che il telefono trova. Cambia e se ne va con la lettera, anche se una risposta lenta non è ancora
+  arrivata (`ofNow` in `Groups.kt`). Arriva invece come ogni riga nuova, con quello che le fonti lente hanno trovato in tempo
+  (`gather`: al più 150 ms dopo la lettera, mezzo secondo dove un elenco è ancora da leggere, 3 s per un posto appena
+  permesso), e il web sotto di lei scende: entrata con la lettera, la spingerebbero giù le risposte lente che arrivano sopra di
+  lei (`WritesTest`). Un tocco che le cade sopra appena arrivata non conta (`cameFor`). Vuole quattro cose: `writes`
+  (`Writes.kt`: almeno due parole, e in cima né
   un'app né un conto: chi cerca un'app non vede una riga in più), un impegno capito e da far vedere (`shown`), l'interruttore
   acceso e un'app che apre un impegno nuovo. Non c'è se quello che si è scritto è tutto il nome di una cosa trovata (`namedIn`:
   un'app, un'azione, una conversazione, un contatto, un impegno o il suo luogo, una cosa di casa, una canzone, un'app da
@@ -54,11 +58,14 @@
 - Com'è (`PlanCard.kt`), sorella di quella di un impegno trovato (`EventCard.kt`), senza fondo: a sinistra l'icona dell'app che lo
   apre, 40 dp, o il segno `NewDay` dove sarà Android a chiedere quale; il titolo con la maiuscola (`heading`, al più due righe);
   quando (`PlanWords.said`, a pezzi interi: «Martedì 29, alle 15:00», «Domani, lunedì 28, 09:00 – 10:00», «Martedì 12 – sabato
-  16 gennaio», «Ogni martedì, alle 18:00», l'anno solo oltre sei mesi), con le parole dei giorni di `events/`, in un `FlowRow`:
+  16 gennaio», «Ogni martedì, alle 18:00», l'anno solo oltre sei mesi), con le parole dei giorni di `events/`, in un `FlowRow`
+  che li stacca quanto lo spazio dopo una virgola nella scheda di un impegno trovato (`SPACE`; di più, si leggono a blocchi):
   dove non stanno le ore vanno sotto, intere, e un pezzo solo più largo della riga, come coi caratteri al 200%, va a capo tra le
   sue parole, mai dentro una, con un numero tenuto alla parola dopo («domenica» «10 gennaio», `numbersKept`); e «Si apre in
-  %1$s, già riempito», o «nel calendario». Di quello che si ripete (`repeats`) non dice «già riempito», ma «Si apre in %1$s:
-  guarda lì che si ripeta»: Fossify Calendar la ripetizione non la prende (sotto). Per TalkBack è un nodo solo, un tasto che dice «Apri in %1$s»: «Nuovo impegno:
+  %1$s, già riempito», o «nel calendario», in `soft`. Di quello che si ripete (`repeats`) non dice «già riempito», ma «Si apre
+  in %1$s: controlla che si ripeta», in `ink`, come le righe delle note dicono quello che non va: Fossify Calendar la ripetizione
+  non la prende (sotto), e per chi la usa quella riga è la sola cosa che evita un impegno salvato una volta sola. Per TalkBack
+  è un nodo solo, un tasto che dice «Apri in %1$s»: «Nuovo impegno:
   Dentista, martedì 29 dicembre, alle 15:00. Si apre in Calendario, già riempito» (`aloud`, con la data intera). Premuta come le
   altre righe; un tocco conta mezzo secondo dopo che è arrivata (`seesDown`, `cameFor`).
 - Vai non la apre e non la evidenzia mai (`byGo` falso): quando è la prima Vai abbassa la tastiera e basta, e il web resta sotto.
@@ -77,8 +84,8 @@
   11:30 in UTC, le 12:30 sull'orologio). Così ognuna ha quei giorni, comunque li legga; la fine è l'ultimo giorno, non quello
   dopo, perché nessuna di quelle viste la toglie.
 - «Nuovi impegni» nella pagina "Ricerca", prima di "Sul web": accesa dall'inizio (`FROM_THE_START`), in `search.json` col nome
-  `Plan`, e quindi nella copia; sotto dice chi la apre («Come “dentista martedì alle 15”: Calendario si apre già riempito, solo
-  se tocchi la riga»). Spenta, la scheda non c'è.
+  `Plan`, e quindi nella copia; sotto dice chi la apre, con le parole della scheda («Come “dentista martedì alle 15”: si apre in
+  Calendario, già riempito, solo se tocchi la riga»; senza un nome «nel calendario»: `PlanTest`). Spenta, la scheda non c'è.
 - Sull'APK la provano `plan` (l'amica come calendario, che dice tutto quello che le arriva), `plan-seen` (le foto) e, solo col
   nome, `apps-calendars` (i calendari veri): `prove-controlli.md`.
 
@@ -235,7 +242,7 @@
     `beginTime` ed `endTime` sull'orologio e la fine come l'ultimo giorno, come Etar. Con le mezzanotti in UTC dice dal 7 all'11;
     con `given` ore, due ore, un giorno e più giorni giusti («ferie 7-10 gennaio»: dal 7 al 10, anche con l'orologio di New
     York). La ripetizione da un Intent non la legge: «ogni martedì» si apre con «No repetition» (con la 15 la tastiera copre la
-    riga), una volta sola, e per questo la scheda di quello che si ripete dice di guardarla lì. Un impegno salvato lì resta
+    riga), una volta sola, e per questo la scheda di quello che si ripete dice di controllarla lì. Un impegno salvato lì resta
     «Offline (mai sincronizzato)»: nel calendario di Android non arriva, e la ricerca non lo trova (corsa 52220439604). Con la
     sua «Sincronizzazione CalDAV» accesa e un calendario del telefono spuntato lì (di Etar, «Aggiungi calendario offline», o di
     un account) i nuovi ci vanno da sé e la ricerca li trova subito (52224570464); chi aveva già salvato qualcosa ha ancora

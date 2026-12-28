@@ -29,6 +29,16 @@ internal fun trusted(app: String, self: String, own: String?, signs: (by: String
     (KNOWN.filter { it.app == app } + listOfNotNull(own?.takeIf { self == PUBLISHED }?.let { Signed(app, it) })).firstOrNull { signs(it.by) }
 
 /**
+ * The apps of the family ([Kin]) that are no source of a house, by who signs them, as their Releases are: myGlass may offer to add
+ * them to the search, and asks them nothing as a house. Code too, and only code. Xonos is signed as Plancia is.
+ */
+private val KIN = listOf(Signed("it.xonos.ma", "18ef3fc3c712aaed5748015693adad3c273af4b333c31bd511ae57e31cb2c836"))
+
+/** By which certificate [app] is trusted as one of the family: as a source ([trusted]), or as one of [KIN]; null for none. */
+internal fun kinTrusted(app: String, self: String, own: String?, signs: (by: String) -> Boolean): Signed? =
+    trusted(app, self, own, signs) ?: KIN.filter { it.app == app }.firstOrNull { signs(it.by) }
+
+/**
  * What somebody has allowed here with a finger, by who it was then: in a file that goes into no copy and into no backup. The
  * [house], the music apps that have the words with a touch ([players]), and where [notes] go.
  */

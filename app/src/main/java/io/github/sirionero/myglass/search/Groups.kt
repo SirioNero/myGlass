@@ -42,13 +42,15 @@ private const val FEW_MESSAGES = 2
  * file, there is one app to download, and there are three only where nothing like that is: the rows that look inside the music
  * and video apps have found nothing. A group that came in late, under them, doesn't count: with fewer rows here it would move,
  * maybe under a finger. Of the web there is the browser of the phone, and the others are for who asks for them; of the apps of
- * videos, one. Of the events, which are [coming] first, what is over is there only where nothing is to come.
+ * videos, one. Of the events, which are [coming] first, what is [over] never mixes with them: it is under a row of its own, and
+ * where nothing is to come the last of it is the card, alone over that row (Past.kt). Under the title of a day, which has no such
+ * row, what is over is there only where nothing is to come.
  */
-fun List<Group>.few(of: Group, together: Int = size, coming: Int = 0): Int = when (of) {
+fun List<Group>.few(of: Group, together: Int = size, coming: Int = 0, over: Boolean = false): Int = when (of) {
     Group.Downloads -> if (takeWhile { it != of }.any { it < of && it !in INSIDE }) 1 else FEW
     Group.Web, Group.Watch -> 1
     in MESSAGES -> if (first() != of || take(together).any { it != of }) FEW_MESSAGES else FEW
-    Group.Events -> if (coming == 0) FEW else minOf(coming, FEW)
+    Group.Events -> if (coming > 0) minOf(coming, FEW) else if (over) 1 else FEW
     else -> FEW
 }
 
@@ -126,12 +128,19 @@ fun <T> List<Piece<T>>.underTitledWeb(at: Int): Boolean = (1 until at.coerceAtMo
  * one that something over it pushed down, or let come up, has moved. The rows of a group that it [shows], by their [key], each with
  * what is [under] it (the songs that a music app found, under its row: as they come, all that is under them goes down), and under
  * them the word that shows the others, where there are others: those behind it are on no screen, and one that comes or goes there
- * moves nothing, nor does the word that comes under the rows that were there; and what is offered.
+ * moves nothing, nor does the word that comes under the rows that were there; and what is offered. A group that says itself what it
+ * shows, with a row of its own that opens more under it, has its [own] keys.
  */
-fun <T> List<Piece<T>>.arrivals(key: (T) -> Any, shows: (Section<T>) -> Int, under: (T) -> List<Any> = { emptyList() }): List<Any> =
+fun <T> List<Piece<T>>.arrivals(
+    key: (T) -> Any,
+    shows: (Section<T>) -> Int,
+    own: (Section<T>) -> List<Any>? = { null },
+    under: (T) -> List<Any> = { emptyList() },
+): List<Any> =
     flatMap { piece ->
         when (piece) {
-            is Piece.Rows -> {
+            // A group that says itself what it shows, as the events do with the row of those over (Past.kt).
+            is Piece.Rows -> own(piece.section) ?: run {
                 val rows = piece.section.rows
                 val some = shows(piece.section).coerceIn(0, rows.size)
                 rows.take(some).flatMap { listOf(key(it)) + under(it) } + listOfNotNull<Any>(piece.section.group.takeIf { some < rows.size })

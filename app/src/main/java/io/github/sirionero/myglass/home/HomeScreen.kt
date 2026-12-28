@@ -128,7 +128,9 @@ import io.github.sirionero.myglass.playing.Allow
 import io.github.sirionero.myglass.playing.Sight
 import io.github.sirionero.myglass.playing.rememberSight
 import io.github.sirionero.myglass.playing.told
+import io.github.sirionero.myglass.search.FamilyOverHome
 import io.github.sirionero.myglass.search.MARK
+import io.github.sirionero.myglass.search.rememberKinCard
 import io.github.sirionero.myglass.ui.BOLD_LINE
 import io.github.sirionero.myglass.ui.ButtonHeight
 import io.github.sirionero.myglass.ui.Count
@@ -305,6 +307,8 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
     }
     val front = rememberGraphicsLayer()
     val travel = remember(sheet, way, front) { Travel(sheet, mirrored = way == LayoutDirection.Rtl, front) }
+    // The card that finds the apps of the family: under it the Home goes back as for the search.
+    val kin = rememberKinCard()
     // How far down the search has its button from where it is a field.
     val away = with(density) { plan.searchTop.roundToPx() - FIELD_TOP.roundToPx() - WindowInsets.statusBars.getTop(this) }.toFloat()
     SideEffect { sheet.away = maxOf(away, sheet.down) }
@@ -458,7 +462,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
         ready = true
     }
 
-    Wallpaper { maxOf(cover.value, sheet.open, unfold.open) }
+    Wallpaper { maxOf(cover.value, sheet.open, unfold.open, kin.open) }
     val edges = WindowInsets.mandatorySystemGestures
     val bars = WindowInsets.systemBars
     val free = remember(density, constraints, bars.getTop(density), bars.getBottom(density)) {
@@ -483,6 +487,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
             list = {
                 if (ready) CompositionLocalProvider(LocalLayoutDirection provides way) { Library(apps, sheet, travel, pager, home.pages, plan.icon, shape.cols, hands) { state.listed != null } }
             },
+            found = { kin.open },
         ) {
             UnderMenu(state)
             Pages(home, settings.names, language, byKey, looks, plan, grid, framed?.id, arcs, pager, state, hands, painter, live)
@@ -518,6 +523,11 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
     if (state.dating) AllowCalendar { state.dating = false }
     if (state.calendarless) NoCalendar { state.calendarless = false }
     if (hosts) GuestsOnScreen()
+    FamilyOverHome(kin, state, settings, apps, way) {
+        !covered && !unfold.away && !unfold.wanted && !sheet.wanted && !sheet.out && state.menu == null && state.listed == null && state.filing == null &&
+            state.leaving == null && !state.allowing && !state.dating && !state.calendarless && !state.editing && state.carried == null && state.trial == null &&
+            state.sizing == null
+    }
 }
 
 /**

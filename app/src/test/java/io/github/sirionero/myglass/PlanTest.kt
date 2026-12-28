@@ -123,6 +123,9 @@ class PlanTest {
         }
         assertEquals("Martedì 29, alle 15:00", italian.card("dentista martedì alle 15"))
         assertEquals("Tuesday 29, at 3:00 PM", english.card("dentist on Tuesday at 3pm"))
+        // A day with no hour is enough for what is always an event; the weather stays a search.
+        for (typed in listOf("cena domani", "dinner tomorrow")) assertTrue(typed, written(typed)?.shown == true)
+        for (typed in listOf("meteo domani", "weather tomorrow")) assertFalse(typed, written(typed)?.shown == true)
     }
 
     @Test
@@ -191,6 +194,18 @@ class PlanTest {
         assertTrue(Written("riunione", LocalDate.of(2027, 1, 12), begin = LocalTime.of(9, 0), every = Repeat(ChronoUnit.MONTHS), by = Clue.Date).repeats)
         assertFalse(written("dentista martedì alle 15")!!.repeats)
         assertFalse(written("ferie dal 12 al 16 gennaio")!!.repeats)
+    }
+
+    @Test
+    fun `the page of the search makes the promise of the card, with its words`() {
+        // «Si apre in Calendario, già riempito» on the card is «Come …: si apre in Calendario, già riempito, solo se tocchi la riga» there.
+        for (folder in listOf("values", "values-it")) {
+            val texts = texts(folder)
+            for ((card, page) in listOf("find_plan_opens" to "search_new_events_detail", "find_plan_opens_any" to "search_new_events_detail_any")) {
+                val promise = texts.getValue(card).replaceFirstChar { it.lowercase() }
+                assertTrue("$folder: ${texts.getValue(page)}", ": $promise, " in texts.getValue(page))
+            }
+        }
     }
 
     @Test

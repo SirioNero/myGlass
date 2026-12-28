@@ -123,3 +123,11 @@
     perché tornano alla fonte uguali, ma solo dentro le misure del patto: uno vuoto o troppo lungo lascia fuori quell'elenco, o
     quell'`undo`, che c'è solo con `done`; `longest` non passa le lettere che myGlass manda al più (`listsOf`, `notedOf`, con
     `HousePactTest`). Sullo schermo i nomi passano da `told`.
+
+- Plancia è anche della famiglia di «Ho trovato myCar» (`search/Family.kt`, regole in `search/Kin.kt`): si sa se c'è solo
+  da Android (firmata come dice `KNOWN`, aperta dall'elenco delle app, con la porta `SOURCE`), senza bussare: la casa che la
+  ricerca tiene non si guarda dalla Home, perché aprirla sveglierebbe l'app. È aggiunta quando la casa è scelta e concessa a
+  lei. Il sì della scheda fa quello che fa l'interruttore «Casa» della pagina (`Keeper.turn`), dopo che la ricerca ha
+  trovato l'app; se Plancia vuole la sua pagina, si apre quando la scheda se n'è andata. Una Plancia senza porta non ha
+  scheda: lo dice l'interruttore della casa. Xonos è firmato come Plancia, ma non è una fonte: sta in `KIN` di `Trust.kt`,
+  e non in `KNOWN`, che darebbe «Casa: aggiorna Xonos».
