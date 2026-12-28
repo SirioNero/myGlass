@@ -1,0 +1,4 @@
+ok        events-many: with more than 2,000 times of events the apps are found for their letters, and the log says how long the calendar took. The calendar: 2160 times read in 884 ms; Calendario was found for its letters 12 s after the search was opened
+ok        events-long: an event of 10,000 letters is a card like the others, and one with no title says so; myGlass is the same all the time. the card says 357 letters of it, and is 127 dp high; Senza titolo. Dalle 09:00 alle 10:00
+ok        events-taken-back: Android takes the calendar back while events are found: myGlass is there again, finds the rest, offers to look there, and says that it is not allowed; allowed again, it finds them. myGlass was 2792, then 4179
+ok        events-more-quiet: nor is anything of the events there after thousands of them, a long one, and the calendar taken back. 981 lines of myGlass, and none has any of 12 words; nor any of its 5 files
