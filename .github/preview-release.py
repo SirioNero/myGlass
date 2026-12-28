@@ -9794,7 +9794,7 @@ def events_none_page():
     none_explained(lambda: tap(WHY), "from the page")
     picture("events-none-page-why")
     none_closed("on the page")
-    if not wait(WHY, "Cosa trova", within=10):
+    if not wait(WHY, NONE_TITLE, "Chiudi", within=10):
         raise Wrong(f"once the explanation is closed the page is not as it was. On the screen: {words()}")
     back_to_search()
     return f"{NONE_TITLE} at {row}, under the switch at {switch}, and {WHY} at {chip}"
@@ -9844,7 +9844,7 @@ def events_none_comes():
     _, box = none_said("with no calendar on the phone,")
     none_explained(lambda: touch("swipe", *centre(box) * 2, 60), "from the widget")
     for _ in range(2):
-        tap(NONE_OPEN)
+        on(NONE_OPEN)()
         if until(lambda: front() == CALENDAR[1], 15):
             break
     else:
@@ -9881,12 +9881,16 @@ def events_none_comes():
     back()
     if not until(lambda: front() == APP, 20):
         raise Unseen(f"Back from Android's settings did not bring myGlass in front: {front()}")
+    # The page may still be there, as it was left; or the search may have closed with the Home left, and then it is opened again.
     again = "in front again"
-    if not wait("Cosa trova", within=10):
-        again = "opened again, as the search was closed"
+    if not wait("Chiudi", within=10):
+        again = "opened again, as it had closed"
+        home()
+        go(lambda: find("Cerca") and tap("Cerca"), FIELD)
         where_to_look()
-    bring(IN_EVENTS)
-    if not on_screen(lambda: not find(WHY) and not find(NONE_TITLE), 20):
+    if not find(IN_EVENTS):
+        bring(IN_EVENTS)
+    if not on_screen(lambda: find(IN_EVENTS) and not find(WHY) and not find(NONE_TITLE), 20):
         raise Wrong(f"a calendar came while the page was open, and {again} it still says {NONE_TITLE}. On the screen: {words()}")
     picture("events-none-comes-page")
     back_to_search()
