@@ -1,0 +1,28 @@
+Name: sherpa_onnx
+Version: 2.0.4
+642M	sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8
+cores: 4
+4 threads: loaded in 1.7 s, memory 34 → 656 MB
+  p1-espeak.wav: «Attiva un timer di 10 minuti.» in 0.35 s for 4.2 s of audio
+  p1-piper.wav: «Attiva un timer di dieci minuti.» in 0.38 s for 3.5 s of audio
+  p2-espeak.wav: «Dome cateria.» in 0.37 s for 3.1 s of audio
+  p2-piper.wav: «Dov'è Caterina?» in 0.32 s for 2.8 s of audio
+  p3-espeak.wav: «I can be a lukarian to Tia.» in 0.40 s for 3.9 s of audio
+  p3-piper.wav: «Accendi la luce in cucina.» in 0.34 s for 3.3 s of audio
+  p4-espeak.wav: «Ventista martedì alle 15.» in 0.41 s for 4.2 s of audio
+  p4-piper.wav: «Dentista martedì alle quindici?» in 0.39 s for 3.6 s of audio
+  p5-espeak.wav: «Metti la sveglia alle 7.» in 0.37 s for 3.9 s of audio
+  p5-piper.wav: «Metti la sveglia alle sette.» in 0.35 s for 3.3 s of audio
+  peak memory 771 MB
+2 threads: loaded in 1.6 s, memory 225 → 663 MB
+  p1-espeak.wav: «Attiva un timer di 10 minuti.» in 0.35 s for 4.2 s of audio
+  p1-piper.wav: «Attiva un timer di dieci minuti.» in 0.29 s for 3.5 s of audio
+  p2-espeak.wav: «Dome cateria.» in 0.26 s for 3.1 s of audio
+  p2-piper.wav: «Dov'è Caterina?» in 0.23 s for 2.8 s of audio
+  p3-espeak.wav: «I can be a lukarian to Tia.» in 0.32 s for 3.9 s of audio
+  p3-piper.wav: «Accendi la luce in cucina.» in 0.27 s for 3.3 s of audio
+  p4-espeak.wav: «Ventista martedì alle 15.» in 0.34 s for 4.2 s of audio
+  p4-piper.wav: «Dentista martedì alle quindici?» in 0.29 s for 3.6 s of audio
+  p5-espeak.wav: «Metti la sveglia alle 7.» in 0.31 s for 3.9 s of audio
+  p5-piper.wav: «Metti la sveglia alle sette.» in 0.27 s for 3.3 s of audio
+  peak memory 776 MB

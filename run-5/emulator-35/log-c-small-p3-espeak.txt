@@ -1,0 +1,259 @@
+--------- beginning of system
+12-28 07:43:17.308 I/ActivityManager(  566): Force stopping voicetry.client appid=10149 user=0: from pid 5117
+12-28 07:43:17.309 D/DisplayManagerService(  566): Drop pending events for gone uid 10149
+12-28 07:43:17.309 I/ActivityManager(  566): Killing 4771:voicetry.client/u0a149 (adj 700): stop voicetry.client due to from pid 5117
+12-28 07:43:17.310 W/ActivityTaskManager(  566): Force removing ActivityRecord{363e586 u0 voicetry.client/voicetry.Main t26 f}}: app died, no saved state
+12-28 07:43:17.310 W/UsageStatsService(  566): Unexpected activity event reported! (voicetry.client/voicetry.Main event : 23 instanceId : 179558004)
+--------- beginning of main
+12-28 07:43:17.314 W/InputManager-JNI(  566): Input channel object '453f46c voicetry.client/voicetry.Main (client)' was disposed without first being removed with the input manager!
+12-28 07:43:17.316 I/Zygote  (  372): Process 4771 exited due to signal 9 (Killed)
+12-28 07:43:17.317 I/TopTaskTracker( 1383): onTaskRemoved: taskId=26
+12-28 07:43:17.317 I/TopTaskTracker( 1383): onTaskRemoved: taskId=26
+12-28 07:43:17.317 V/ActivityManager(  566): Got obituary of 4771:voicetry.client
+12-28 07:43:17.317 W/ActivityManager(  566): setHasOverlayUi called on unknown pid: 4771
+12-28 07:43:17.319 D/CarrierSvcBindHelper( 1131): onHandleForceStop: [voicetry.client]
+12-28 07:43:17.319 D/CarrierSvcBindHelper( 1131): No carrier app for: 0
+12-28 07:43:17.319 I/AppWidgetServiceImpl(  566): Received broadcast: android.intent.action.PACKAGE_RESTARTED on user 0
+12-28 07:43:17.319 I/AppWidgetServiceImpl(  566): Updating package stopped masked state for uid 10149 package voicetry.client isStopped true
+12-28 07:43:17.331 I/netd    (  371): tetherGetStats() -> {[]} <0.34ms>
+12-28 07:43:17.332 I/libprocessgroup(  566): Removed cgroup /sys/fs/cgroup/uid_10149/pid_4771
+12-28 07:43:17.568 W/ActivityTaskManager(  566): callingPackage for (uid=2000, pid=5117) has no WPC
+12-28 07:43:17.569 W/OptProp (  566): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_ORIENTATION_OVERRIDE
+12-28 07:43:17.569 V/GrammaticalInflectionUtils(  566): AttributionSource: AttributionSource { uid = 10149, packageName = null, attributionTag = null, token = android.os.Binder@4f50c0e, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-28 07:43:17.569 W/OptProp (  566): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_RESIZEABLE_ACTIVITY_OVERRIDES
+12-28 07:43:17.570 W/OptProp (  566): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_MIN_ASPECT_RATIO_OVERRIDE
+12-28 07:43:17.574 I/ActivityTaskManager(  566): START u0 {flg=0x10000000 cmp=voicetry.client/voicetry.Main (has extras)} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-28 07:43:17.574 V/WindowManagerShell(  956): Transition requested (#49): android.os.BinderProxy@8dfc90c TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=27 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=voicetry.client/voicetry.Main } baseActivity=ComponentInfo{voicetry.client/voicetry.Main} topActivity=ComponentInfo{voicetry.client/voicetry.Main} origActivity=null realActivity=ComponentInfo{voicetry.client/voicetry.Main} numActivities=1 lastActiveTime=256134 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@1d27255} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{82ec46a voicetry.Main} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 49 }
+12-28 07:43:17.574 V/GrammaticalInflectionUtils(  566): AttributionSource: AttributionSource { uid = 10149, packageName = null, attributionTag = null, token = android.os.Binder@4f50c0e, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-28 07:43:17.574 D/SplashScreenView(  956): Build android.window.SplashScreenView{fbe1d5b V.E...... ......ID 0,0-0,0}
+12-28 07:43:17.574 D/SplashScreenView(  956): Icon: view: android.widget.ImageView{4669f8 V.ED..... ......I. 0,0-0,0 #1020504 android:id/splashscreen_icon_view} drawable: com.android.wm.shell.startingsurface.SplashscreenIconDrawableFactory$ImmobileIconDrawable@14ded1 size: 420
+12-28 07:43:17.574 D/SplashScreenView(  956): Branding: view: android.view.View{b6cbd36 G.ED..... ......I. 0,0-0,0 #1020503 android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-28 07:43:17.575 D/WindowManagerShell(  956): setLauncherKeepClearAreaHeight: visible=false, height=294
+12-28 07:43:17.575 W/SplitSelectStateCtor( 1383): Missing session instanceIds
+12-28 07:43:17.575 D/StatsLog( 1383): LAUNCHER_SPLIT_SELECTION_EXIT_INTERRUPTED
+12-28 07:43:17.577 I/AppWidgetServiceImpl(  566): Received broadcast: android.intent.action.PACKAGE_UNSTOPPED on user 0
+12-28 07:43:17.577 I/AppWidgetServiceImpl(  566): Updating package stopped masked state for uid 10149 package voicetry.client isStopped false
+12-28 07:43:17.578 I/TopTaskTracker( 1383): onTaskMovedToFront: (moved taskInfo to front) taskId=27, baseIntent=Intent { flg=0x10000000 cmp=voicetry.client/voicetry.Main }
+12-28 07:43:17.582 D/Zygote  (  372): Forked child process 5120
+12-28 07:43:17.583 I/ActivityManager(  566): Start proc 5120:voicetry.client/u0a149 for next-top-activity {voicetry.client/voicetry.Main}
+12-28 07:43:17.586 I/BpBinder(  443): onLastStrongRef automatically unlinking death recipients: 
+12-28 07:43:17.586 D/CoreBackPreview(  566): Window{cd805eb u0 Splash Screen voicetry.client}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@2fd4763, mPriority=0, mIsAnimationCallback=false}
+12-28 07:43:17.600 I/voicetry.client( 5120): Using CollectorTypeCMC GC.
+12-28 07:43:17.600 W/voicetry.client( 5120): Unexpected CPU variant for x86: x86_64.
+12-28 07:43:17.600 W/voicetry.client( 5120): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-28 07:43:17.602 E/voicetry.client( 5120): Not starting debugger since process cannot load the jdwp agent.
+12-28 07:43:17.607 D/nativeloader( 5120): Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-28 07:43:17.634 W/ziparchive( 5120): Unable to open '/data/app/~~X9fOUCJ3aa4oOS6iiXDWpg==/voicetry.client-ba8XBg1yL-m_i-L_ZEgjLw==/base.dm': No such file or directory
+12-28 07:43:17.634 W/ziparchive( 5120): Unable to open '/data/app/~~X9fOUCJ3aa4oOS6iiXDWpg==/voicetry.client-ba8XBg1yL-m_i-L_ZEgjLw==/base.dm': No such file or directory
+12-28 07:43:17.635 D/nativeloader( 5120): Configuring clns-7 for other apk /data/app/~~X9fOUCJ3aa4oOS6iiXDWpg==/voicetry.client-ba8XBg1yL-m_i-L_ZEgjLw==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~X9fOUCJ3aa4oOS6iiXDWpg==/voicetry.client-ba8XBg1yL-m_i-L_ZEgjLw==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/voicetry.client
+12-28 07:43:17.638 V/GraphicsEnvironment( 5120): Currently set values for:
+12-28 07:43:17.638 V/GraphicsEnvironment( 5120):   angle_gl_driver_selection_pkgs=[]
+12-28 07:43:17.638 V/GraphicsEnvironment( 5120):   angle_gl_driver_selection_values=[]
+12-28 07:43:17.638 V/GraphicsEnvironment( 5120): Global.Settings values are invalid: number of packages: 0, number of values: 0
+12-28 07:43:17.638 V/GraphicsEnvironment( 5120): Neither updatable production driver nor prerelease driver is supported.
+12-28 07:43:17.651 D/EGL_emulation( 1383): app_time_stats: avg=339.25ms min=71.72ms max=973.27ms count=4
+12-28 07:43:17.676 V/WindowManager(  566): Sent Transition (#49) createdAt=12-28 07:43:17.570 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=27 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=voicetry.client/voicetry.Main } baseActivity=ComponentInfo{voicetry.client/voicetry.Main} topActivity=ComponentInfo{voicetry.client/voicetry.Main} origActivity=null realActivity=ComponentInfo{voicetry.client/voicetry.Main} numActivities=1 lastActiveTime=256134 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{1141a78 Task{6ef842e #27 type=standard A=10149:voicetry.client}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{6700551 voicetry.Main} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 49 }
+12-28 07:43:17.676 V/WindowManager(  566):     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-28 07:43:17.676 V/WindowManager(  566):     info={id=49 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[
+12-28 07:43:17.676 V/WindowManager(  566):         {WCT{RemoteToken{1141a78 Task{6ef842e #27 type=standard A=10149:voicetry.client}}} m=OPEN f=NONE leash=Surface(name=Task=27)/@0x443e0ea sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},
+12-28 07:43:17.676 V/WindowManager(  566):         {WCT{RemoteToken{ff94224 Task{5dcc20f #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x4363b9f sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1}
+12-28 07:43:17.676 V/WindowManager(  566):     ]}
+12-28 07:43:17.681 V/WindowManagerShell(  956): onTransitionReady(transaction=2430951491127)
+12-28 07:43:17.683 V/WindowManagerShell(  956): onTransitionReady (#49) android.os.BinderProxy@8dfc90c: {id=49 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@5244128} m=OPEN f=NONE leash=Surface(name=Task=27)/@0x76d8d3c sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@93a1e41} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x3159ac5 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1}]}
+12-28 07:43:17.683 V/WindowManagerShell(  956): Playing animation for (#49) android.os.BinderProxy@8dfc90c@0
+12-28 07:43:17.683 V/WindowManagerShell(  956):  try handler com.android.wm.shell.transition.DefaultMixedHandler@3a0b6e5
+12-28 07:43:17.683 V/WindowManagerShell(  956):  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@d45d5ba
+12-28 07:43:17.683 V/WindowManagerShell(  956):  try handler com.android.wm.shell.pip.PipTransition@5b6dc6b
+12-28 07:43:17.683 V/WindowManagerShell(  956):  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@bc6a3c8
+12-28 07:43:17.683 V/WindowManagerShell(  956):  try handler com.android.wm.shell.recents.RecentsTransitionHandler@e2adc61
+12-28 07:43:17.683 V/ShellRecents(  956): RecentsTransitionHandler.startAnimation: no controller found
+12-28 07:43:17.683 V/WindowManagerShell(  956):  try handler com.android.wm.shell.splitscreen.StageCoordinator@b6b9386
+12-28 07:43:17.683 V/WindowManagerShell(  956):  try handler com.android.wm.shell.transition.RemoteTransitionHandler@364d447
+12-28 07:43:17.683 V/WindowManagerShell(  956): Transition doesn't have explicit remote, search filters for match for {id=49 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@5244128} m=OPEN f=NONE leash=Surface(name=Task=27)/@0x76d8d3c sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@93a1e41} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x3159ac5 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1}]}
+12-28 07:43:17.683 V/WindowManagerShell(  956):  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher} launchCookie=null},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@98f0291, appThread = android.app.IApplicationThread$Stub$Proxy@1d275f6, debugName = QuickstepLaunchHome }}
+12-28 07:43:17.683 V/WindowManagerShell(  956):  Delegate animation for (#49) to null
+12-28 07:43:17.683 V/WindowManagerShell(  956):  try handler com.android.wm.shell.transition.DefaultTransitionHandler@fdd6212
+12-28 07:43:17.683 V/WindowManagerShell(  956): start default transition animation, info = {id=49 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@5244128} m=OPEN f=NONE leash=Surface(name=Task=27)/@0x76d8d3c sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@93a1e41} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x3159ac5 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1}]}
+12-28 07:43:17.683 V/WindowManagerShell(  956): loadAnimation: anim=android.view.animation.AnimationSet@a3cdfe6 animAttr=0x13 type=OPEN isEntrance=false
+12-28 07:43:17.683 V/WindowManagerShell(  956): loadAnimation: anim=android.view.animation.AnimationSet@a079927 animAttr=0x12 type=OPEN isEntrance=true
+12-28 07:43:17.687 V/WindowManagerShell(  956):  animated by com.android.wm.shell.transition.DefaultTransitionHandler@fdd6212
+12-28 07:43:17.689 W/UserManagerService(  566): Requested status bar icon for non-badged user 0
+12-28 07:43:17.715 V/WindowManagerShell(  956): Transition animation finished (aborted=false), notifying core (#49) android.os.BinderProxy@8dfc90c@0
+12-28 07:43:17.715 V/WindowManager(  566): Finish Transition (#49): created at 12-28 07:43:17.570 collect-started=0.041ms request-sent=3.481ms started=4.054ms ready=73.342ms sent=105.319ms finished=145.31ms
+12-28 07:43:17.720 I/VoiceTry( 5120): voicetry.client [c-small-p3-espeak] do=sr sdk=35 mic=true
+12-28 07:43:17.723 I/VoiceTry( 5120): voicetry.client [c-small-p3-espeak] asked to listen at 3 ms (the default service)
+12-28 07:43:17.724 I/SpeechRecognitionManagerServiceImpl(  566): Client 10149 has opened 1 sessions
+12-28 07:43:17.728 W/HWUI    ( 5120): Unknown dataspace 0
+12-28 07:43:17.728 V/WindowManagerShell(  956): Track 0 became idle
+12-28 07:43:17.728 V/WindowManagerShell(  956): All active transition animations finished
+12-28 07:43:17.731 W/UserManagerService(  566): Requested status bar icon for non-badged user 0
+12-28 07:43:17.732 W/UserManagerService(  566): Requested status bar icon for non-badged user 0
+12-28 07:43:17.739 D/CoreBackPreview(  566): Window{6b6d5cb u0 voicetry.client/voicetry.Main}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@107a054, mPriority=0, mIsAnimationCallback=false}
+12-28 07:43:17.742 D/WhisperRecognitionService( 3339): default langToken -1
+12-28 07:43:17.742 D/WhisperRecognitionService( 3339): StartListening in it-IT
+12-28 07:43:17.759 D/EGL_emulation( 1383): app_time_stats: avg=729.32ms min=75.15ms max=1383.48ms count=2
+12-28 07:43:17.763 I/EGL_emulation( 5120): Opening libGLESv1_CM_emulation.so
+12-28 07:43:17.764 I/EGL_emulation( 5120): Opening libGLESv2_emulation.so
+12-28 07:43:17.802 D/VRI[QuickstepLauncher]( 1383): visibilityChanged oldVisibility=true newVisibility=false
+12-28 07:43:17.901 D/EGL_emulation(  956): app_time_stats: avg=9222.11ms min=550.70ms max=17893.52ms count=2
+12-28 07:43:17.908 W/HWUI    ( 5120): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 07:43:17.935 W/FrameTracker( 1383): Missed App frame:UNKNOWN: 10, 14325, 72987713, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME_FALLBACK>
+12-28 07:43:17.935 W/FrameTracker( 1383): Missed SF frame:UNKNOWN: 10, 14325, 72987713, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME_FALLBACK>
+12-28 07:43:17.935 W/FrameTracker( 1383): Missed App frame:UNKNOWN: 10, 14418, 47831446, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME_FALLBACK>
+12-28 07:43:17.935 W/FrameTracker( 1383): Missed SF frame:UNKNOWN: 10, 14418, 47831446, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME_FALLBACK>
+12-28 07:43:17.935 W/FrameTracker( 1383): Missed App frame:UNKNOWN: 264, 14457, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME_FALLBACK>
+12-28 07:43:17.935 W/FrameTracker( 1383): Missing HWUI jank callback for vsyncId: 14457, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME_FALLBACK>
+12-28 07:43:17.935 V/PerfettoTrigger( 1383): Not triggering com.android.telemetry.interaction-jank-monitor-78 - not enough time since last trigger
+12-28 07:43:18.002 D/WhisperEngineJava( 3339): Model is loaded.../storage/emulated/0/Android/data/org.woheller69.whisper/files/whisper-small.TOP_WORLD.tflite
+12-28 07:43:18.004 I/hwservicemanager(  166): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-28 07:43:18.005 I/Gralloc4( 5120): mapper 4.x is not supported
+12-28 07:43:18.005 D/WhisperUtil( 3339): Vocab file size: 572421
+12-28 07:43:18.005 D/WhisperUtil( 3339): Magic number: 1431520590
+12-28 07:43:18.005 D/WhisperUtil( 3339): n_mel:80, n_fft:201
+12-28 07:43:18.006 D/WhisperUtil( 3339): nVocab: 50257
+--------- beginning of kernel
+12-28 07:43:18.218 I/servicemanager(    0): Caller(pid=5120,uid=10149,sid=u:r:untrusted_app:s0:c149,c256,c512,c768) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+12-28 07:43:18.045 D/WhisperEngineJava( 3339): Filters and Vocab are loaded.../storage/emulated/0/Android/data/org.woheller69.whisper/files/filters_vocab_multilingual.bin
+12-28 07:43:18.046 D/WhisperRecognitionService( 3339): Initialized: whisper-small.TOP_WORLD.tflite
+12-28 07:43:18.046 D/WhisperRecognitionService( 3339): Language token 50274
+12-28 07:43:18.054 D/Recorder( 3339): VAD initialized
+12-28 07:43:18.054 D/Recorder( 3339): Recording starts now
+12-28 07:43:18.055 I/AS.AudioDeviceBroker(  566): setCommunicationRouteForClient for uid: 10151 device: AudioDeviceAttributes: role:output type:bt_sco addr: name: profiles:[] descriptors:[] isPrivileged: false from API: startBluetoothSco()) from u/pid:10151/3339
+12-28 07:43:18.055 W/AS.BtHelper(  566): requestScoState: no active device while connecting, mScoAudioMode=0
+12-28 07:43:18.055 W/AS.AudioDeviceBroker(  566): setCommunicationRouteForClient: failure to start BT SCO for uid: 10151
+12-28 07:43:18.056 E/AS.AudioDeviceBroker(  566): mCommunicationDeviceUpdateCount already 0 in MSG_L_SET_COMMUNICATION_DEVICE_FOR_CLIENT
+12-28 07:43:18.059 I/AudioFlinger(  432): AudioFlinger's thread 0x704548f59b88 tid=5145 ready to run
+12-28 07:43:18.062 D/audioserver(  432): logFgsApiEnd: FGS Logger Transaction failed, -129
+12-28 07:43:18.062 D/audioserver(  432): logFgsApiBegin: FGS Logger Transaction failed, -129
+12-28 07:43:18.062 E/android.hardware.audio@7.1-impl.ranchu(  380): updateSinkMetadata:364 failure: Result::NOT_SUPPORTED
+12-28 07:43:18.063 D/audioserver(  432): logFgsApiBegin: FGS Logger Transaction failed, -129
+12-28 07:43:18.215 D/android.hardware.audio@7.1-impl.ranchu(  380): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 07:43:18.249 W/ziparchive(  566): Unable to open '/data/app/~~X9fOUCJ3aa4oOS6iiXDWpg==/voicetry.client-ba8XBg1yL-m_i-L_ZEgjLw==/base.dm': No such file or directory
+12-28 07:43:18.249 I/VoiceTry( 5120): voicetry.client [c-small-p3-espeak] ready at 529 ms
+12-28 07:43:18.249 I/ActivityTaskManager(  566): Displayed voicetry.client/voicetry.Main for user 0: +680ms
+12-28 07:43:18.263 W/WindowOnBackDispatcher(  956): sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$ExternalSyntheticLambda11@cc0dcd3
+12-28 07:43:18.269 W/InputManager-JNI(  566): Input channel object 'cd805eb Splash Screen voicetry.client (client)' was disposed without first being removed with the input manager!
+12-28 07:43:18.269 D/BaseDepthController( 1383): setSurface:
+12-28 07:43:18.269 D/BaseDepthController( 1383): 	mWaitingOnSurfaceValidity: false
+12-28 07:43:18.269 D/BaseDepthController( 1383): 	mSurface: null
+12-28 07:43:18.272 D/CoreBackPreview(  566): Window{cd805eb u0 Splash Screen voicetry.client EXITING}: Setting back callback null
+12-28 07:43:18.283 D/BaseDepthController( 1383): mSurface is null and mCurrentBlur is: 0
+12-28 07:43:18.284 D/StateManager( 1383): goToState - fromState: Normal, toState: Normal, partial trace:
+12-28 07:43:18.284 D/StateManager( 1383): 	at com.android.launcher3.statemanager.StateManager.moveToRestState(StateManager.java:453)
+12-28 07:43:18.284 D/StateManager( 1383): 	at com.android.launcher3.statemanager.StateManager.moveToRestState(StateManager.java:444)
+12-28 07:43:18.284 D/StateManager( 1383): 	at com.android.launcher3.statemanager.StatefulActivity.onStop(StatefulActivity.java:119)
+12-28 07:43:18.284 D/StatsLog( 1383): LAUNCHER_ONSTOP
+12-28 07:43:18.288 I/AppWidgetServiceImpl(  566): setAppWidgetHidden() 0
+12-28 07:43:18.292 D/EGL_emulation(  956): app_time_stats: avg=2105.00ms min=2105.00ms max=2105.00ms count=1
+12-28 07:43:18.299 I/ImeTracker(  566): voicetry.client:b132b421: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-28 07:43:18.301 I/ImeTracker(  566): voicetry.client:b132b421: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-28 07:43:18.534 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5148 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:18.562 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5152 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:18.358 D/android.hardware.audio@7.1-impl.ranchu(  380): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-28 07:43:19.923 W/BpBinder( 5157): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-28 07:43:19.923 W/ProcessState( 5157): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-28 07:43:19.939 I/hwservicemanager(  166): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-28 07:43:19.939 I/Gralloc4( 5157): mapper 4.x is not supported
+12-28 07:43:20.155 I/servicemanager(    0): Caller(pid=5157,uid=2000,sid=u:r:shell:s0) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+12-28 07:43:21.319 E/TaskPersister(  566): File error accessing recents directory (directory doesn't exist?).
+12-28 07:43:23.947 W/System  ( 3339): A resource failed to call close. 
+12-28 07:43:24.488 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5159 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:24.754 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5162 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:25.020 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5165 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:25.286 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5168 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:25.552 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5171 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:25.819 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5174 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:26.085 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5177 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:26.351 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5180 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:26.617 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5183 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:26.883 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5186 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:27.149 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5189 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:27.415 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5192 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:27.681 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5195 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:27.947 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5198 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:28.213 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5201 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:28.480 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5204 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:28.746 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5207 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:29.012 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5210 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:29.277 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5213 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:29.544 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5216 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:29.810 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5219 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:30.076 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5222 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:30.343 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5225 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:30.608 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5228 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:30.875 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5231 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:31.141 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5234 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:31.406 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5237 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:31.672 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5240 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:31.939 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5243 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:32.204 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5246 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:32.470 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5249 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:32.736 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5252 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:33.002 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5255 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:33.268 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5258 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:33.535 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5261 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:33.801 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5264 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:34.068 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5267 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:34.335 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5270 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:34.602 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5273 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:34.868 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5276 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:35.134 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5279 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:35.400 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5282 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:35.666 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5285 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:35.933 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5288 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:36.199 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5291 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:36.465 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5294 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:36.731 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5297 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:36.997 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5300 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:37.263 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5303 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:37.529 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5306 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:37.795 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5309 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:38.061 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5312 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:38.327 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5315 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:38.593 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5318 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:38.859 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5321 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:39.126 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5324 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:39.395 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5327 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:39.662 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5330 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:39.934 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5333 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:40.200 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5336 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:40.467 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5339 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:40.733 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5342 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:41.000 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5345 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:41.266 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5348 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:41.532 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5351 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:41.799 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5354 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:42.065 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5357 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:42.331 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5360 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:42.598 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5363 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:42.864 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5366 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:43.131 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5369 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:43.397 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5372 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:43.663 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5375 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:43.929 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5378 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:44.195 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5381 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:44.462 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5384 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:44.730 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5387 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:44.997 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5390 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:45.263 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5393 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:45.529 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5396 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:45.796 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5399 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:46.062 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5402 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:46.329 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5405 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:46.595 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5408 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:46.861 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5411 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:47.128 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5414 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:47.394 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5417 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:47.661 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5420 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:47.927 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5423 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:48.194 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5426 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:43:48.084 D/Recorder( 3339): Total bytes recorded: 960000
+12-28 07:43:48.084 D/Recorder( 3339): Closing VAD
+12-28 07:43:48.100 D/audioserver(  432): logFgsApiEnd: FGS Logger Transaction failed, -129
+12-28 07:43:48.100 E/android.hardware.audio@7.1-impl.ranchu(  380): updateSinkMetadata:364 failure: Result::NOT_SUPPORTED
+12-28 07:43:48.103 E/AS.AudioDeviceBroker(  566): mCommunicationDeviceUpdateCount already 0 in MSG_L_SET_COMMUNICATION_DEVICE_FOR_CLIENT
+12-28 07:43:48.106 I/VoiceTry( 5120): voicetry.client [c-small-p3-espeak] error 6 (speech timeout) at 30386 ms
+12-28 07:43:48.117 D/audioserver(  432): logFgsApiEnd: FGS Logger Transaction failed, -129
+12-28 07:43:48.127 D/EGL_emulation( 5120): app_time_stats: avg=14942.16ms min=32.88ms max=29851.44ms count=2
+12-28 07:43:48.221 D/EGL_emulation(  956): app_time_stats: avg=29928.51ms min=29928.51ms max=29928.51ms count=1
+12-28 07:43:48.463 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5431 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
