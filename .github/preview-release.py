@@ -10579,8 +10579,11 @@ def friend_wrote():
 
 
 def notes_is(like):
-    """The friend is opened to be a house that writes notes, as [like] says, and an app of notes."""
+    """The friend is opened to be a house that writes notes, as [like] says, and an app of notes. It is in front then: what was seen
+    on the screen before is not there any more, though nothing was touched."""
+    global seen
     house_is(like)
+    seen = None
     if not until(lambda: f"{FRIENDLY}.Notes" in adb("shell", "dumpsys", "package", FRIENDLY).partition("enabledComponents:")[2], 30):
         raise Unseen(f"the friend was opened as {like}, and Android does not have it as an app of notes")
 
