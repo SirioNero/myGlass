@@ -1,0 +1,118 @@
+Load: 0.99 / 1.22 / 0.64
+CPU usage from 387605ms to 77194ms ago (2026-12-28 10:34:45.027 to 2026-12-28 10:39:55.438):
+  6.6% 562/system_server: 3.5% user + 3% kernel / faults: 107796 minor 356 major
+  6.1% 393/android.hardware.graphics.composer3-service.ranchu: 0% user + 6.1% kernel / faults: 35 minor
+  5.3% 435/surfaceflinger: 0.3% user + 5% kernel / faults: 4543 minor
+  1.4% 382/android.hardware.sensors-service.multihal: 0.4% user + 1% kernel / faults: 6 minor
+  1.3% 464/logcat: 0% user + 1.2% kernel / faults: 14 minor
+  0.6% 172/kworker/1:2-slub_flushwq: 0% user + 0.6% kernel
+  0.5% 377/android.hardware.graphics.allocator@3.0-service.ranchu: 0% user + 0.5% kernel
+  0.5% 155/logd: 0.1% user + 0.4% kernel / faults: 2558 minor
+  0.3% 56/kworker/1:1-kdmflush/254:43: 0% user + 0.3% kernel
+  0.2% 219/jbd2/dm-43-8: 0% user + 0.2% kernel
+  0.2% 73/kworker/3:1-events: 0% user + 0.2% kernel
+  0.2% 157/servicemanager: 0% user + 0.2% kernel / faults: 16 minor
+  0.2% 476/mediaserver: 0% user + 0.2% kernel / faults: 1963 minor 69 major
+  0.2% 284/kworker/u8:3-ext4-rsv-conversion: 0% user + 0.2% kernel
+  0.2% 568/kworker/3:3H+kverityd: 0% user + 0.2% kernel
+  0.2% 1/init: 0% user + 0.1% kernel / faults: 1147 minor
+  0.1% 74/kworker/u8:2-loop24: 0% user + 0.1% kernel
+  0.1% 75/kworker/1:1H-kblockd: 0% user + 0.1% kernel
+  0.1% 472/media.extractor: 0% user + 0% kernel / faults: 1124 minor 1 major
+  0.1% 11/kworker/u8:1-loop7: 0% user + 0.1% kernel
+  0.1% 50/kworker/2:1-virtio_vsock: 0% user + 0.1% kernel
+  0.1% 16/rcu_preempt: 0% user + 0.1% kernel
+  0.1% 365/zygote64: 0% user + 0% kernel / faults: 2590 minor
+  0% 104/kworker/0:2: 0% user + 0% kernel
+  0% 363/statsd: 0% user + 0% kernel / faults: 114 minor
+  0% 431/audioserver: 0% user + 0% kernel / faults: 63 minor 2 major
+  0% 38/ksoftirqd/3: 0% user + 0% kernel
+  0% 373/android.hardware.audio.service: 0% user + 0% kernel / faults: 87 minor 1 major
+  0% 471/installd: 0% user + 0% kernel / faults: 10 minor
+  0% 69/kworker/2:1H-kverityd: 0% user + 0% kernel
+  0% 486/media.swcodec: 0% user + 0% kernel / faults: 1106 minor 42 major
+  0% 32/ksoftirqd/2: 0% user + 0% kernel
+  0% 54/kworker/0:1H-kblockd: 0% user + 0% kernel
+  0% 364/netd: 0% user + 0% kernel / faults: 356 minor 4 major
+  0% 15/ksoftirqd/0: 0% user + 0% kernel
+  0% 26/ksoftirqd/1: 0% user + 0% kernel
+  0% 483/libgoldfish-rild: 0% user + 0% kernel / faults: 44 minor 1 major
+  0% 899/android.hardware.biometrics.fingerprint-service.ranchu: 0% user + 0% kernel
+  0% 18/rcu_exp_gp_kthread_worker: 0% user + 0% kernel
+  0% 156/lmkd: 0% user + 0% kernel / faults: 6 minor
+  0% 397/android.hardware.power-service.example: 0% user + 0% kernel / faults: 9 minor
+  0% 473/media.metrics: 0% user + 0% kernel / faults: 249 minor 1 major
+  0% 479/wificond: 0% user + 0% kernel / faults: 70 minor
+  0% 158/hwservicemanager: 0% user + 0% kernel / faults: 1 minor
+  0% 20/migration/0: 0% user + 0% kernel
+  0% 37/migration/3: 0% user + 0% kernel
+  0% 46/kcompactd0: 0% user + 0% kernel
+  0% 97/ueventd: 0% user + 0% kernel
+  0% 177/vold: 0% user + 0% kernel / faults: 118 minor
+  0% 188/keystore2: 0% user + 0% kernel / faults: 72 minor
+  0% 387/iptables-restore: 0% user + 0% kernel / faults: 13 minor
+  0% 388/ip6tables-restore: 0% user + 0% kernel / faults: 14 minor
+  0% 454/mdnsd: 0% user + 0% kernel / faults: 12 minor
+  0% 465/bt_vhci_forwarder: 0% user + 0% kernel
+  0% 8/kworker/0:1-rcu_gp: 0% user + 0% kernel
+  0% 25/migration/1: 0% user + 0% kernel
+  0% 31/migration/2: 0% user + 0% kernel
+  0% 153/prng_seeder: 0% user + 0% kernel
+  0% 187/android.system.suspend-service: 0% user + 0% kernel / faults: 2 minor
+  0% 215/kworker/u9:1-hci0: 0% user + 0% kernel
+  0% 222/kworker/u9:2-blk_crypto_wq: 0% user + 0% kernel
+  0% 378/android.hardware.health-service.example: 0% user + 0% kernel
+  0% 380/android.hardware.media.c2@1.0-service-goldfish: 0% user + 0% kernel / faults: 42 minor
+  0% 385/android.hardware.wifi-service: 0% user + 0% kernel / faults: 40 minor
+  0% 386/android.hardware.bluetooth-service.default: 0% user + 0% kernel / faults: 46 minor
+ +0% 937/com.android.systemui: 0% user + 0% kernel
+ +0% 954/com.android.permissioncontroller: 0% user + 0% kernel
+ +0% 989/android.hardware.gnss-service.ranchu: 0% user + 0% kernel
+ +0% 997/webview_zygote: 0% user + 0% kernel
+ +0% 1040/com.android.networkstack.process: 0% user + 0% kernel
+ +0% 1080/com.android.se: 0% user + 0% kernel
+ +0% 1091/com.android.phone: 0% user + 0% kernel
+ +0% 1094/com.android.bluetooth: 0% user + 0% kernel
+ +0% 1114/com.android.settings: 0% user + 0% kernel
+ +0% 1245/com.android.cellbroadcastreceiver.module: 0% user + 0% kernel
+ +0% 1266/com.android.cellbroadcastreceiver: 0% user + 0% kernel
+ +0% 1312/com.android.carrierconfig: 0% user + 0% kernel
+ +0% 1335/android.process.acore: 0% user + 0% kernel
+ +0% 1357/com.android.carrierdefaultapp: 0% user + 0% kernel
+ +0% 1395/com.android.launcher3: 0% user + 0% kernel
+ +0% 1467/com.android.providers.media.module: 0% user + 0% kernel
+ +0% 1485/com.android.emulator.multidisplay: 0% user + 0% kernel
+ +0% 1514/com.android.documentsui: 0% user + 0% kernel
+ +0% 1515/com.android.printspooler: 0% user + 0% kernel
+ +0% 1538/com.android.music: 0% user + 0% kernel
+ +0% 1542/com.android.sdksetup: 0% user + 0% kernel
+ +0% 1590/com.android.externalstorage: 0% user + 0% kernel
+ +0% 1605/com.android.managedprovisioning: 0% user + 0% kernel
+ +0% 1629/android.process.media: 0% user + 0% kernel
+ +0% 1652/com.android.keychain: 0% user + 0% kernel
+ +0% 1666/wpa_supplicant: 0% user + 0% kernel
+ +0% 1671/com.android.providers.calendar: 0% user + 0% kernel
+ +0% 1691/com.android.contacts: 0% user + 0% kernel
+ +0% 1724/com.android.inputmethod.latin: 0% user + 0% kernel
+ +0% 1782/com.android.imsserviceentitlement: 0% user + 0% kernel
+ +0% 1829/com.android.statementservice: 0% user + 0% kernel
+ +0% 1853/com.android.traceur: 0% user + 0% kernel
+ +0% 1920/.adservices: 0% user + 0% kernel
+ +0% 1952/com.android.camera2: 0% user + 0% kernel
+ +0% 1956/com.android.localtransport: 0% user + 0% kernel
+ +0% 1998/com.android.quicksearchbox: 0% user + 0% kernel
+ +0% 2005/android.ext.services: 0% user + 0% kernel
+ +0% 2016/kworker/1:3-virtio_vsock: 0% user + 0% kernel
+ +0% 2091/com.android.dynsystem: 0% user + 0% kernel
+ +0% 2107/com.android.dynsystem:dynsystem: 0% user + 0% kernel
+ +0% 2108/com.android.federatedcompute.services: 0% user + 0% kernel
+ +0% 2163/com.android.messaging: 0% user + 0% kernel
+ +0% 2212/com.android.ondevicepersonalization.services: 0% user + 0% kernel
+ +0% 2235/com.android.packageinstaller: 0% user + 0% kernel
+ +0% 2257/com.android.rkpdapp: 0% user + 0% kernel
+ +0% 2306/com.android.shell: 0% user + 0% kernel
+ +0% 2336/adbd: 0% user + 0% kernel
+ +0% 2466/abb: 0% user + 0% kernel
+ +0% 2786/io.github.sirionero.myglass: 0% user + 0% kernel
+ +0% 3255/at.bitfire.davdroid: 0% user + 0% kernel
+17% TOTAL: 5.5% user + 11% kernel + 0.7% iowait + 0.2% softirq

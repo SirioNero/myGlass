@@ -1,0 +1,23 @@
+   0 s     54 events  {'io.github.sirionero.myglass': 70.3, 'at.bitfire.davdroid': 40.7, 'm.android.providers.calendar': 11.1, 'system_server': 7.4}
+   5 s    237 events  {'io.github.sirionero.myglass': 51.8, 'at.bitfire.davdroid': 44.4, 'm.android.providers.calendar': 14.8, 'system_server': 7.4}
+  11 s     -1 events  {'at.bitfire.davdroid': 46.1, 'io.github.sirionero.myglass': 42.3, 'm.android.providers.calendar': 23.0, 'system_server': 15.3}
+  16 s    845 events  {'at.bitfire.davdroid': 53.8, 'io.github.sirionero.myglass': 34.6, 'm.android.providers.calendar': 19.2, 'system_server': 19.2, 'com.android.systemui': 3.8}
+  21 s     -1 events  {'at.bitfire.davdroid': 73.0, 'm.android.providers.calendar': 26.9, 'io.github.sirionero.myglass': 15.3, 'system_server': 15.3}
+  27 s   1366 events  {'at.bitfire.davdroid': 0.0, 'io.github.sirionero.myglass': 0.0}
+  32 s   1366 events  {'at.bitfire.davdroid': 0.0, 'io.github.sirionero.myglass': 0.0}
+  37 s   1366 events  {'at.bitfire.davdroid': 0.0, 'io.github.sirionero.myglass': 0.0}
+  43 s   1366 events  {'system_server': 3.8, 'at.bitfire.davdroid': 0.0, 'io.github.sirionero.myglass': 0.0}
+  48 s   1366 events  {'at.bitfire.davdroid': 0.0, 'io.github.sirionero.myglass': 0.0}
+  53 s   1366 events  {'at.bitfire.davdroid': 15.3, 'io.github.sirionero.myglass': 0.0}
+  59 s   1366 events  {'at.bitfire.davdroid': 0.0, 'io.github.sirionero.myglass': 0.0}
+  64 s   1366 events  {'io.github.sirionero.myglass': 3.8, 'system_server': 3.8, 'at.bitfire.davdroid': 0.0}
+  69 s   1366 events  {'at.bitfire.davdroid': 0.0, 'io.github.sirionero.myglass': 0.0}
+  75 s   1366 events  {'at.bitfire.davdroid': 0.0, 'io.github.sirionero.myglass': 0.0}
+  80 s   1366 events  {'system_server': 3.8, 'at.bitfire.davdroid': 0.0, 'io.github.sirionero.myglass': 0.0}
+  85 s   1366 events  {'at.bitfire.davdroid': 0.0, 'io.github.sirionero.myglass': 0.0}
+  90 s   1366 events  {'at.bitfire.davdroid': 0.0, 'io.github.sirionero.myglass': 0.0}
+  96 s   1366 events  {'io.github.sirionero.myglass': 53.8, 'system_server': 3.8, 'at.bitfire.davdroid': 0.0}
+ 101 s   1366 events  {'io.github.sirionero.myglass': 85.7, 'at.bitfire.davdroid': 0.0}
+ 107 s   1366 events  {'io.github.sirionero.myglass': 41.3, 'at.bitfire.davdroid': 0.0}
+ 112 s   1366 events  {'io.github.sirionero.myglass': 69.2, 'system_server': 3.8, 'at.bitfire.davdroid': 0.0}
+ 120 s   1366 events  {'at.bitfire.davdroid': 0.0, 'io.github.sirionero.myglass': 0.0}

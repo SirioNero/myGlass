@@ -1,0 +1,4 @@
+ok        baikal-quick: only to look: the same phone by the short way, the events on, and DAVx5 with its account and the four calendars, as it comes, after its first sync. 1366 events in 65 s
+FAIL      baikal-changes: only to look: an event made, one moved, one removed and one made longer on the server; after the sync the search open and the widget have them, with nothing touched. after the sync the open search lost the breakfast None, has the new one False, still the removed one False, the Dentista as «None»; the widget alone the bike False
+ok        baikal-off-on: only to look: after the phone went off and on again the widget and the search have all of it. «domani» 20 found, as before
+ok        baikal-offline: only to look: with no network at all the widget and the search have all of it. «domani» 20 found, as before
