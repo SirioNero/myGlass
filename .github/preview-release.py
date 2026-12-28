@@ -18028,6 +18028,11 @@ def provider_has(part):
     return provider_count(where=f"deleted = 0 AND title LIKE '%{part}%'") > 0
 
 
+def provider_lacks(part):
+    """None has [part] in its title. While DAVx5 writes, the database may not answer (-1): that is not known, and is not none."""
+    return provider_count(where=f"deleted = 0 AND title LIKE '%{part}%'") == 0
+
+
 def davx5_sync_now(done, within=150):
     """DAVx5 brings what changed on the server, with myGlass in front, and [done] is waited for. As Android asks it after a change on
     the phone, which is what took the events written in Fossify to the server: a birthday written again as it is, and DAVx5, which
@@ -18103,7 +18108,7 @@ def baikal_changes():
     put, _ = dav.request("PUT", baikal.path_of("bici", bike), text.objects[0][2], {"Content-Type": "text/calendar; charset=utf-8", "If-None-Match": "*"})
     gone, _ = dav.request("DELETE", baikal.path_of("casa", "prova-nuova-00002@baikal.example"))
     home_at = time.monotonic()
-    home_how, home_came = davx5_sync_now(lambda: provider_has("Ritiro della bici") and not provider_has("idraulico"))
+    home_how, home_came = davx5_sync_now(lambda: provider_has("Ritiro della bici") and provider_lacks("idraulico"))
     widget_alone = on_screen(lambda: "Ritiro della bici" in agenda_titles() and "idraulico" not in agenda_titles(), 60)
     widget_alone_at = round(time.monotonic() - home_at)
     picture("baikal-8-widget-alone")

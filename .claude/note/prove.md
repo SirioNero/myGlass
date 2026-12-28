@@ -33,7 +33,8 @@
   non comincia mai: porta quello che è cambiato sul server dopo un cambio sul telefono, come fa Android quando ci si scrive, e
   Android lo fa partire una cinquantina di secondi dopo (`davx5_sync_now` aspetta 150 s); il suo tasto «Sincronizza adesso» lo
   porta davanti, e la ricerca di myGlass si chiude. Quello che cambia sullo schermo da solo si aspetta con `on_screen`, che
-  guarda di nuovo ogni volta: `until` rilegge lo schermo di prima.
+  guarda di nuovo ogni volta: `until` rilegge lo schermo di prima. Mentre DAVx5 scrive, il database del calendario può non
+  rispondere (`provider_count` dà -1): che un impegno non ci sia più si chiede con `provider_lacks`, che non lo prende per zero.
 - Le foto del debug sono in dieci gruppi, che `only` prende allo stesso modo (`look`, `phone` e `web` ci sono anche nella
   release: senza `variant` sono le foto). Ognuno comincia da myGlass appena installata:
   - `themes`: il benvenuto della prima volta, con myGlass già Home (`first-run.png`); poi con un'altra Home, nei suoi tre
