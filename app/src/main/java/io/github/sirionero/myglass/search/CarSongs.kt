@@ -81,10 +81,11 @@ internal fun carLine(plays: Boolean, on: Boolean): CarLine = when {
 internal fun helloDue(listed: Boolean, heard: Long?, now: Long): Boolean = listed && (heard == null || now - heard >= CAR_FRESH || now < heard)
 
 /**
- * How long after the door first had no icon of a service it is still asked for it: myCar begins to fetch one the first time it is
- * asked, and the rows ask again after 3 and then 10 seconds (ICON_AGAIN in PlayerBlock), each ask waiting up to 8 seconds for the door.
+ * How long after the door first had no icon of a service an empty answer says that myCar could not fetch it: it begins to fetch one
+ * the first time it is asked for it, and has it a few seconds later, while a search closed sooner, or a slow door, says nothing yet.
+ * The rows ask again after 3 and then 10 seconds (ICON_AGAIN in PlayerBlock), so a row that stays has its third try past this.
  */
-internal const val ICON_TRIES = 30_000L
+internal const val ICON_FETCH = 10_000L
 
 /**
  * How long, after those tries, an icon that never came is not asked again: each ask wakes myCar, which goes to the site of that
@@ -93,14 +94,31 @@ internal const val ICON_TRIES = 30_000L
 internal const val ICON_REST = 60 * 60_000L
 
 /**
- * Whether the icon of a service is asked of the door [now]: where it has had none yet ([missed] null), in the tries that follow the
- * first time it had none ([ICON_TRIES]), and after that only once [ICON_REST] has gone by, or where the clock went back, as the one
- * that runs since the phone is on does when the phone restarts.
+ * When the door had no icon of a service, on the clock that runs since the phone is on: the [first] empty answer, and the one at
+ * least [ICON_FETCH] later, which begins the [rest] of [ICON_REST], if it came.
  */
-internal fun iconDue(missed: Long?, now: Long): Boolean = missed == null || now < missed || now - missed < ICON_TRIES || now - missed >= ICON_REST
+internal data class IconMissed(val first: Long, val rest: Long? = null)
 
-/** The first time that the door had no icon of a service in these tries, once it has none again [now]: [missed] while they last. */
-internal fun iconMissed(missed: Long?, now: Long): Long = if (missed != null && now >= missed && now - missed < ICON_TRIES) missed else now
+/**
+ * Whether the icon of a service is asked of the door [now]: where it has had none yet ([missed] null), at each try and each search
+ * until the rest begins, and after that only once [ICON_REST] has gone by, or where the clock went back, as the one that runs since the
+ * phone is on does when the phone restarts.
+ */
+internal fun iconDue(missed: IconMissed?, now: Long): Boolean {
+    val rest = missed?.rest ?: return true
+    return now < rest || now - rest >= ICON_REST
+}
+
+/**
+ * What is marked once the door has no icon of a service again [now]: the rest begins where myCar had the time to fetch it since the
+ * first empty answer; where it is over, or the clock went back, all begins again from this answer.
+ */
+internal fun iconMissed(missed: IconMissed?, now: Long): IconMissed = when {
+    missed == null || now < missed.first -> IconMissed(now)
+    missed.rest != null -> if (iconDue(missed, now)) IconMissed(now) else missed
+    now - missed.first >= ICON_FETCH -> missed.copy(rest = now)
+    else -> missed
+}
 
 /**
  * What myCar is for the search that is open: the [services] that it answers for, who it is by its certificate ([signed]), and the
