@@ -100,14 +100,17 @@
   Le parole dei giorni (`DAYS_AFTER`, `WEEKDAYS`) sono anche quelle di un impegno scritto a parole (`ricerca-scrivere.md`).
 - **Aperto è quello che non è finito** (in corso o da venire), **passato quello che è finito**, e non si mescolano mai
   (`search/Past.kt`, puro, con `EventsPastTest`). Per le parole di un titolo o di un luogo `Diary.find` dà gli aperti, per data,
-  al più 20 (`MOST`), poi tutti i passati, dall'ultimo (`apart`); di una serie la prossima volta e l'ultima passata, non le
-  cinquanta di un anno. Sotto «Impegni» (`eventsPieces`): la scheda e gli aperti, tre righe e «Mostra altri» come in ogni gruppo
-  (`few`, con `coming` e `over`); in fondo al gruppo la riga «Impegni passati» col loro numero. Senza aperti la scheda è l'ultimo
+  al più 60 (`MOST_EVENTS` in `Days.kt`, dove le altre fonti ne danno 20, `Search.MOST`: un giorno di un calendario vero, Baïkal,
+  28 dicembre 2026, ne aveva 22, e i due della sera mancavano senza che niente lo dicesse), poi tutti i passati, dall'ultimo
+  (`apart`); di una serie la prossima volta e l'ultima passata, non le cinquanta di un anno. Sotto «Impegni» (`eventsPieces`): la scheda e gli aperti, tre righe e «Mostra altri» come in ogni gruppo
+  (`few`, con `coming` e `over`: «Mostra altri» le compone tutte insieme, nella voce della sezione come per le altre fonti, righe
+  leggere, due testi e la linea); in fondo al gruppo la riga «Impegni passati» col loro numero. Senza aperti la scheda è l'ultimo
   passato, e la riga, se ce ne sono altri, dice «Altri impegni passati». Toccata apre sotto di sé i passati, dall'ultimo: 5, poi
   «Mostra altri» ne aggiunge 50 alla volta (`PAST_MORE`: migliaia in una colonna sola fermerebbero lo schermo). Quello che sta
   sopra non si muove; quello sotto scende, e vale un tocco mezzo secondo dopo (`Arrivals`: le righe che si aprono hanno chiavi
   loro, `arrivals` con `own`). Ritoccata si chiude; altre parole la chiudono (`PastFold`, ricordato con `typed.trim()`). Con le
-  parole del tempo («impegni», «oggi», «domani»…) non c'è: lì è come prima, i passati solo se di prossimi non ce n'è (`folds`).
+  parole del tempo («impegni», «oggi», «domani»…) non c'è: lì tre righe, poi «Mostra altri», al più 60, e i passati solo se di
+  prossimi non ce n'è (`few`, con `coming`; `folds`).
 - Quanto tempo fa (`agoOf`, accanto a «Passato» solo da 7 giorni): 7–13 «una settimana fa», 14–29 «N settimane fa», 30–364
   mesi di 30 giorni, da 365 anni (plurali `events_ago_*`). Uno di tutto il giorno finito ieri è «Passato», col giorno «Ieri» e
   niente «fa». I giorni sono quelli di `dayWord`: «Ieri», «lunedì 23», «12 novembre», con l'anno oltre sei mesi.
@@ -181,6 +184,11 @@
   Vai salta: `ricerca.md`); nella pagina «Ricerca», sotto l'interruttore degli impegni, una riga con «Perché?» (`Stuck`), solo con
   gli impegni accesi, il permesso dato e zero calendari. Ognuno porta la stessa spiegazione, un `Ask` (`events/NoCalendar.kt`):
   «Nessun calendario da leggere», cosa li crea e cosa fare, col nome dell'app di calendario se ce n'è una sola.
+- Le sue parole: Android «non ne ha da mostrare», perché si contano solo i visibili, e chi li ha nascosti tutti, o li ha in un
+  profilo di lavoro o in uno spazio privato, ne ha. La sincronizzazione viene dopo il calendario («Poi, se…»), perché da sola non
+  trova niente (sotto). Tre righe al 100% e sei al 200% con «Calendario» e senza nome (il direttore artistico: niente parola da
+  sola sull'ultima); con un nome di quindici lettere o più, in italiano, quattro. Con e senza nome sono la stessa frase
+  (`EventWordsTest`), e `NONE_DETAIL` nelle prove la confronta parola per parola.
 - Quale app (`calendarKeeper`, con `keeperOf` puro): quelle che prendono `ACTION_INSERT` di un impegno, che myGlass vede grazie
   alle `<queries>` di `MAIN`/`LAUNCHER` (un calendario senza icona non si vede). Una, o quella scelta da Android tra più: il suo
   nome e «Apri <nome>», che la apre come la Home. Più, nessuna scelta: «un'app» e «Apri il calendario», cioè l'app di calendario
@@ -189,8 +197,8 @@
   telefono senza calendari non basta, risponde «Non é stato trovato nessun calendario sincronizzabile» (52222479638). Prima
   serve un calendario di Android: lo fa un account, o Etar («Aggiungi calendario offline»); spuntato in Fossify, un impegno nuovo
   ci va da sé e myGlass lo trova subito (52224570464). Chi in Fossify aveva già salvato qualcosa ha ancora «Calendario locale»
-  scelto, e lo cambia in ogni impegno; quelli vecchi restano dov'erano (52227551906). Lì myGlass ha un calendario da leggere,
-  vuoto, e dice «Niente in programma»: di più non può sapere.
+  scelto: lo cambia una volta, e i nuovi ci vanno da sé (52229726349); quelli vecchi restano dov'erano (52227551906). Lì myGlass
+  ha un calendario da leggere, vuoto, e dice «Niente in programma»: di più non può sapere.
 
 ## Prove
 
@@ -208,5 +216,6 @@
   sotto Chiaro su una foto scura, Scuro, Carta e al 200%). Del widget
   `AgendaTest` e i gruppi `agenda` e `agenda-more`, e nel debug le foto del gruppo `agenda`. Senza calendari `events-none` ed
   `events-none-seen`: il widget, «domani», «impegni», la pagina, la spiegazione che apre il Calendario dell'emulatore, poi un
-  calendario che arriva, si nasconde e torna; e le foto sopra la foto scura e al 200%. Con Fossify vero no: che prenda
-  `ACTION_INSERT` di un impegno, e che il tasto dica «Apri Fossify Calendar», non l'ha visto nessuna prova.
+  calendario che arriva, si nasconde e torna; e le foto sopra la foto scura e al 200%. Fossify prende `ACTION_INSERT` e Android
+  lo chiama «Calendario», quindi il tasto dice «Apri Calendario»: lo ha visto la scheda di `EventApp`, che fa la stessa domanda
+  (`ci/preview-try-fossify-row-17`), non una prova di questo ramo.

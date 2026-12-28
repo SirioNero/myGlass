@@ -20,6 +20,13 @@ import java.time.temporal.TemporalAdjusters
  * events/Calendar.kt, only while somebody looks for something (Planner.kt); what is typed never goes there.
  */
 
+/**
+ * The most events that the search gives, more than the rows of any other group: a day of somebody's calendar may have more than
+ * twenty, and with one more those of the evening were missing, and nothing said so. They are shown three at first, and the others
+ * for who asks for them.
+ */
+const val MOST_EVENTS = 60
+
 /** When the events are that some words ask for. */
 sealed interface When {
     /** Those that go on or are to come. */

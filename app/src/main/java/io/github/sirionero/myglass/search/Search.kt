@@ -423,7 +423,7 @@ class Search private constructor(private val context: Context) {
         val today = LocalDate.ofInstant(Instant.ofEpochMilli(now), zone)
         val day = dayAsked(wanted.typed, today)
         val diary = events.now()
-        val found = diary.find(wanted, now, zone, MOST)
+        val found = diary.find(wanted, now, zone, MOST_EVENTS)
         if (found.isEmpty()) return Section(Group.Events, listOfNotNull(diary.nothing(wanted.typed, day)))
         return Section(
             Group.Events,

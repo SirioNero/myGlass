@@ -13,6 +13,7 @@ import io.github.sirionero.myglass.search.Found
 import io.github.sirionero.myglass.search.Group
 import io.github.sirionero.myglass.search.InDiary
 import io.github.sirionero.myglass.search.Maps
+import io.github.sirionero.myglass.search.MOST_EVENTS
 import io.github.sirionero.myglass.search.Planner
 import io.github.sirionero.myglass.search.SHOW
 import io.github.sirionero.myglass.search.Wanted
@@ -151,6 +152,22 @@ class SearchEventsTest {
         assertEquals(listOf(coffee), found("oggi").map { it.event })
         assertEquals(listOf(monday), found("lunedì").map { it.event })
         assertTrue(found("martedì").isEmpty())
+    }
+
+    @Test
+    fun `a full day is said whole, as many as sixty, the last of the evening too`() {
+        // As on a real server: 21 events tomorrow, from eight in the morning to the party at half past ten, under a congress of
+        // three days that is on tomorrow too.
+        val congress = event("Convegno", "2026-12-23T09:00", "2026-12-25T18:00", "Fiera")
+        val day = (0 until 21).map { n -> event("Impegno $n", "2026-12-24T%02d:%02d".format(8 + n * 2 / 3, n * 2 % 3 * 20), "2026-12-24T%02d:%02d".format(8 + n * 2 / 3, n * 2 % 3 * 20 + 15)) }
+        val full = Diary(day.shuffled(java.util.Random(7)) + congress).find(Wanted("domani"), now, rome, MOST_EVENTS).map { it.event }
+        assertEquals(22, full.size)
+        assertEquals(day.last(), full.last())
+        assertTrue(congress in full)
+        // More than sixty: the first sixty, by time.
+        val crowded = (0 until 70).map { n -> event("Turno $n", "2026-12-24T%02d:%02d".format(n / 6 + 7, n % 6 * 10), "2026-12-24T%02d:%02d".format(n / 6 + 7, n % 6 * 10 + 5)) }
+        assertEquals(crowded.take(60), Diary(crowded.reversed()).find(Wanted("domani"), now, rome, MOST_EVENTS).map { it.event })
+        assertEquals(60, Diary(crowded).find(Wanted("turno"), now, rome, MOST_EVENTS).size)
     }
 
     /** All day, as Android writes it: from the midnight in UTC of the first day to that after the last one. */

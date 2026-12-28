@@ -387,8 +387,8 @@
     <string name="events_none">Nessun calendario</string>
     <string name="events_none_why">Tocca per sapere\u00A0perché</string>
     <string name="events_none_title">Nessun calendario da\u00A0leggere</string>
-    <string name="events_none_detail">Android non ha calendari: li crea un account o un’app. Se %1$s tiene gli impegni per sé, accendi la sua sincronizzazione.</string>
-    <string name="events_none_detail_any">Android non ha calendari: li crea un account o un’app. Se un’app tiene gli impegni per sé, accendi la sua sincronizzazione.</string>
+    <string name="events_none_detail">Android non ne ha da mostrare: li crea un account o un’app. Poi, se %1$s tiene gli impegni per sé, accendi la sincronizzazione.</string>
+    <string name="events_none_detail_any">Android non ne ha da mostrare: li crea un account o un’app. Poi, se un’app tiene gli impegni per sé, accendi la sincronizzazione.</string>
     <string name="events_open_any">Apri il calendario</string>
     <!-- What is over, among the events found: above the title of the card, and the row that opens the others under itself. -->
     <string name="events_past">Passato</string>
