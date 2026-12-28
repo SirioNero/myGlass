@@ -250,6 +250,47 @@ class WrittenTest {
     }
 
     @Test
+    fun `next week, next month and next year apart from the day move it there, and with no day are nothing`() {
+        // On Tuesday 9 March: the day of the week of next week, before it or after it, with words between.
+        val tuesday = "2027-03-09T12:00"
+        assertEquals("riunione | 2027-03-19 10:00", writtenLine("la settimana prossima riunione venerdì alle 10", at = tuesday))
+        assertEquals("riunione | 2027-03-19 10:00", writtenLine("la prossima settimana riunione venerdì alle 10", at = tuesday))
+        assertEquals("cena | 2027-03-19", writtenLine("settimana prossima cena venerdì", at = tuesday))
+        assertEquals("dentista | 2027-03-19 10:00", writtenLine("dentista venerdì alle 10 la settimana prossima", at = tuesday))
+        assertEquals("dentist | 2027-03-16 15:00", writtenLine("next week dentist tuesday 3pm", at = tuesday, locale = Locale.US))
+        assertEquals("ferie | 2027-03-15..2027-03-19", writtenLine("la settimana prossima ferie da lunedì a venerdì", at = tuesday))
+        assertEquals("dentista | 2027-03-16 10:00", writtenLine("la settimana prossima dentista il 16 alle 10", at = tuesday))
+        // On 3 March, «il mese prossimo» and «il 5» are 5 April; «l'anno prossimo» and «12 marzo» are of 2028.
+        val third = "2027-03-03T10:00"
+        assertEquals("dentista | 2027-04-05 10:00", writtenLine("il mese prossimo dentista il 5 alle 10", at = third))
+        assertEquals("ferie | 2027-04-03..2027-04-10", writtenLine("il mese prossimo ferie dal 3 al 10", at = third))
+        assertEquals("compleanno | 2028-03-12", writtenLine("l'anno prossimo compleanno 12 marzo", at = tuesday))
+        // Right after the day.
+        assertEquals("dentista | 2027-04-05 10:00", writtenLine("dentista il 5 del mese prossimo alle 10", at = third))
+        assertEquals("dentista | 2027-04-05 10:00", writtenLine("dentista il 5 del prossimo mese alle 10", at = third))
+        assertEquals("dentist | 2027-04-05", writtenLine("dentist on the 5th of next month", at = third, locale = Locale.US))
+        assertEquals("affitto | 2027-04-01", writtenLine("affitto il primo del mese prossimo", at = third))
+        assertEquals("compleanno | 2028-03-12", writtenLine("compleanno il 12 marzo dell'anno prossimo", at = tuesday))
+        assertEquals("matrimonio | 2028-06-12", writtenLine("matrimonio il 12 giugno del prossimo anno", at = tuesday))
+        assertEquals("wedding | 2028-06-12", writtenLine("wedding June 12 next year", at = tuesday, locale = Locale.US))
+        // Where it says that something begins then, from the first day of it.
+        assertEquals("palestra | 2027-03-15 FREQ=WEEKLY;BYDAY=MO", writtenLine("palestra ogni lunedì dalla settimana prossima", at = "2027-03-08T08:00"))
+        assertEquals("yoga | 2027-04-06 FREQ=WEEKLY;BYDAY=TU", writtenLine("yoga ogni martedì dal mese prossimo", at = tuesday))
+        assertEquals("yoga | 2027-04-06 FREQ=WEEKLY;BYDAY=TU", writtenLine("yoga every tuesday starting next month", at = tuesday, locale = Locale.US))
+        // The name of something, not a time: what is around it is read as ever.
+        assertEquals("la prossima settimana bianca | 2028-02-03..2028-02-10", writtenLine("la prossima settimana bianca dal 3 al 10 febbraio", at = tuesday))
+        assertEquals("la prossima settimana di ferie | 2027-08-03..2027-08-10", writtenLine("la prossima settimana di ferie dal 3 al 10 agosto", at = tuesday))
+        // With no day, with a day that is not in it, with a day «of» it that may be before it: nothing, not a day that is wrong.
+        val nothing = listOf(
+            "riunione il mese prossimo alle 10", "dentist next month at 3pm", "riunione l'anno prossimo alle 10", "la settimana prossima riunione",
+            "next week dentist tomorrow", "la settimana prossima dentista il 26 alle 10", "dentista il 31 del mese prossimo",
+            "il menu della settimana prossima va fatto venerdì alle 10", "riunione sul budget del mese prossimo venerdì alle 10",
+            "palestra ogni giorno la settimana prossima",
+        )
+        for (one in nothing) assertEquals(one, "-", writtenLine(one, at = tuesday))
+    }
+
+    @Test
     fun `a day alone is read too, and the event says what it was understood by`() {
         val now = LocalDateTime.parse(WRITTEN_AT).atZone(WRITTEN_ZONE).toInstant().toEpochMilli()
         fun by(typed: String) = writtenIn(typed, now, WRITTEN_ZONE, Locale.ITALY)?.by

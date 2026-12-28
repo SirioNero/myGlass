@@ -45,12 +45,16 @@
   con la maiuscola, dopo l'inizio, «Gio» e «Dom» sono un nome, «cena con Gio alle 20», «dinner with Dom at 8», e gli altri no,
   «dentista Lun alle 15» è lunedì), con «prossimo»,
   «questo», «della prossima settimana», «la settimana prossima», «next», «this», «Monday next week», «the following week», e
-  prima del giorno «la prossima settimana martedì», «next week on Tuesday»; «il 12», «the 12th», «12 gennaio», «12 gen»,
+  prima del giorno «la prossima settimana martedì», «next week on Tuesday»; «la settimana prossima», «il mese prossimo», «l'anno
+  prossimo», «next week», «next month», «next year» anche staccati dal giorno («la settimana prossima riunione venerdì», «il mese
+  prossimo dentista il 5»), «del mese prossimo», «del prossimo mese», «of next month» dopo il giorno («il 5 del mese prossimo»),
+  «dell'anno prossimo», «next year» dopo la data («12 marzo dell'anno prossimo»), e con una ripetizione «dalla settimana
+  prossima», «dal mese prossimo», «starting next month»; «il 12», «the 12th», «12 gennaio», «12 gen»,
   «January 12», «12th of January», «primo maggio», «1° maggio», «May first», «il primo del mese», «il primo» da solo o prima di
   un'ora («affitto il primo»; non «il primo piatto», «il primo pomeriggio»), «il giorno 15»; in cifre «12/1», «12/1/2027»,
   «12.1.27», «2027-01-12», e accanto a un'ora «24.02», «24-02», «3.5.» («dentista 24.02 9:30»; da soli, o dopo «costa»,
-  «versione», sono un prezzo, una versione), col mese di una cifra solo col punto in fondo o con l'articolo («il 16.3 alle 10»; non «aggiornamento 5.1 alle
-  10»); «tra tre giorni», «in a week», «tra un mese».
+  «versione», sono un prezzo, una versione), col mese di una cifra solo col punto in fondo o con l'articolo («il 16.3 alle
+  10»; non «aggiornamento 5.1 alle 10»); «tra tre giorni», «in a week», «tra un mese».
 - Ore: «alle 15», «15:30», «15.30», «ore 15», «h 15», «alle tre», «all'una», «alle 8 e mezza», «alle 7 meno un quarto», «4 e tre
   quarti», «9 e venti», «alle 8 di sera», «3 del pomeriggio», «mezzogiorno», «mezzanotte», «verso le», «intorno alle», «in punto»,
   «3pm», «3 p.m.», «half past three», «quarter to five», «ten past three», «three thirty», «noon», «12 noon», «@ 3pm», «o'clock».
@@ -71,7 +75,8 @@
   («mertedi», «febbriao», «tomorow»), un giorno corto (anche «mar» e «mart», che non si leggono; «cena al Mar Nero» no, con la
   maiuscola dopo l'inizio e senza il punto), un numero da 1 a 31 da solo o col punto («dentista 9 alle 16:30»), un giorno e un
   mese col punto o il trattino, come si leggono accanto a un'ora («alle 15 dentista 12-04»; non «sala 3-4», «partita 3-1»,
-  «aggiornamento 5.1», «costa 12.04»), «settimana», «weekend». Una lettera sbagliata è una in più, una in meno, due scambiate, o una vicina sulla tastiera o una vocale
+  «aggiornamento 5.1», «costa 12.04»), «settimana», «weekend». Una lettera sbagliata è una in più, una in meno, due
+  scambiate, o una vicina sulla tastiera o una vocale
   per un'altra, con la prima giusta: «aprire», «salato», «saggio» non sono aprile, sabato, maggio. Non contano un nome (`NAMES`,
   «Monday.com», una strada, una parola con la maiuscola dopo l'inizio: «Domenico», «Paolo Marzo»), un numero che conta o dice
   quale («per 4», «room 3», «binario 9», «Apollo 13»).
@@ -91,6 +96,15 @@
   «prossimo» è il primo dopo oggi, anche se è domani: «venerdì prossimo» di giovedì è domani, di venerdì fra una settimana (lo
   dice la Crusca; la riga dice il giorno, e chi voleva l'altro lo vede). «della prossima settimana» e, in inglese, «next» (lì
   «this» e «next» sono due): quello della settimana dopo, che comincia di lunedì. «questo» è come niente.
+- La settimana, il mese, l'anno dopo staccati dal giorno portano lì quello che non dice di quale sono: il giorno della settimana
+  («la settimana prossima riunione venerdì» di martedì 9 marzo è il 19), il giorno senza mese («il mese prossimo dentista il
+  5» il 3 marzo è il 5 aprile), la data senza anno («l'anno prossimo compleanno 12 marzo» è nel 2028). Con «della», «del» davanti
+  possono dire di chi è una cosa e non quando («il menu della settimana prossima va fatto venerdì»): il giorno resta quello che
+  è, e se non ci cade, niente. Niente anche senza un giorno («riunione il mese prossimo alle 10», «dentist next month at 3pm»),
+  con un giorno che non ci cade («next week dentist tomorrow») e con una ripetizione che non dice da quando («palestra ogni
+  giorno la settimana prossima»); con «dalla», «dal», «starting» la ripetizione comincia lì («yoga ogni martedì dal mese
+  prossimo» è dal 6 aprile). «la prossima settimana bianca», «il prossimo anno scolastico», «la prossima settimana di ferie»
+  sono il nome di una cosa: restano nel titolo.
 - Un giorno già passato quest'anno è dell'anno dopo («12 gennaio» il 14 è nel 2028); «il 12» passato, del mese dopo; il giorno
   di oggi con l'ora passata, il prossimo che può essere («il 14 alle 9» alle 10:30 del 14 è il 14 febbraio). Più giorni già
   cominciati e non finiti sono quelli («ferie dal 28 dicembre al 6 gennaio» il 30 dicembre cominciano il 28).
@@ -156,6 +170,10 @@
   compare quando il testo è tutto il nome di una cosa trovata. «Ubuntu 20.10» è alle 20:10.
 - «spostare il dentista da lunedì a martedì» è un impegno da lunedì a martedì; «riunione venerdì 10-12» è venerdì tutto il
   giorno, con «10-12» nel titolo.
+- Due impegni in una riga con la settimana dopo staccata: «consegna venerdì, revisione la settimana prossima» è il venerdì della
+  settimana dopo. Più giorni del mese o dell'anno dopo, detto in fondo, non danno niente («ferie dal 3 al 10 del mese
+  prossimo», «ferie dal 3 al 10 agosto dell'anno prossimo»), se l'ultimo non ci cade già («ferie dal 28 dicembre al 6 gennaio
+  dell'anno prossimo» comincia quest'anno); detto prima sì («il mese prossimo ferie dal 3 al 10»).
 - Solo italiano e inglese: di un'altra lingua capisce le date in cifre, non le parole («demain» resta nel titolo).
 - Che il calendario del telefono legga un impegno di tutto il giorno dalle mezzanotti UTC è quello che fa Android quando li
   scrive; con l'app calendario vera non è provato.
