@@ -1,6 +1,6 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 28 dicembre 2026, 12:36 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
+Riscritto il 28 dicembre 2026, 13:36 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
 fino alla 0.7 è in questo file a e151306c, quella della 0.8 a 68e93e6f).
 
 ## Da dove si riparte
@@ -24,22 +24,19 @@ caso raro è in `difetti.md`). Le scelte fatte nelle unioni: l'accento di un tem
 nell'app amica il lettore da cui si cerca è `Records` e quello che suona è `Player`; quello che sta fra le righe della ricerca lo conta `arrivals` (`Groups.kt`); una cartella chiusa ha sempre il pallino e mai il
 numero, come le raccolte. `feature/last-home-menu` non si unisce: c'è già in un altro modo.
 
-### La 0.8.1, pronta: aspetta l'utente
+### La 0.8.1
 
-L'utente, il 28 dicembre alle 07:30: «Se hai già qualcosa di pronto rilascia la 0.8.1». **Il link è in mano sua dalle 09:53 UTC**; alle 12:10 il tag non c'era ancora.
-`release/v0.8.1` = **1853e6c1** (`docs/releases/v0.8.1.md` dice cosa c'è): Spotify si apre sui suoi risultati, un'app di musica lenta è aspettata, un giorno pieno detto tutto, «Nessun calendario», «Oggi» e «Mese» a ogni misura, il meno,
-il colore della foto. Build 52251306121 e Release a mano 52252222762 verdi (firmata, niente pubblicato). Le corse intere: Android 15 52251308269 (268 giusti, `space-hidden` non visto), Android 17 52251311103 (267 giusti; `space-pin` rosso; `events-themes` non finito nel tempo della macchina); nessun arresto; le foto guardate.
-`space-pin` con Android 17 era cieco il controllo, non l'app: col cursore che lampeggia uiautomator non trova mai lo schermo fermo, e quello che non trova non vuol dire che manchi. Corretto (`still_missing` in `preview-release.py`, già nell'unione della 0.9.0) e riprovato sul codice della 0.8.1 nella corsa 52270661561 (`try/v0.8.1-pin-2`, da non unire): **tre controlli su tre giusti**, 10:18 UTC.
-Dopo la pubblicazione: `check-release.sh v0.8.1`, `saved.sh`, e in `main`. L'unione della 0.9.0 ce l'ha già dentro.
+**Pubblicata dall'utente il 28 dicembre alle 13:17 UTC** (`release/v0.8.1` = tag `v0.8.1` = 1853e6c1, Release 52303119915, l'APK sulla pagina alle 13:33): `check-release.sh` senza sorprese (certificato di sempre, i permessi della 0.8.0), in `main`.
+`docs/releases/v0.8.1.md` dice cosa c'è: Spotify si apre sui suoi risultati, un'app di musica lenta è aspettata, un giorno pieno detto tutto, «Nessun calendario», «Oggi» e «Mese» a ogni misura, il meno, il colore della foto. Com'è stata provata, corsa per corsa, è in questo file a cf396092.
+Restano l'aggiornamento dalla 0.8.1 pubblicata e quello che salva (`saved.sh v0.8.1`); poi quello che l'utente dice di Spotify: se non si apre sui risultati, si cambia una riga sola di `RESULTS_AT`.
 
 ### Le pagine su GitHub
 
 Richiesta dell'utente (28 dicembre, 06:29): «la presentazione su github, mettendo in risalto sì l'aspetto ma soprattutto la potenza della funzione di ricerca e l'ottima integrazione con HA»; Plancia «come il ponte
 per HA», «mostrando gli esempi di MyCar e MyGlass», «in primis mycar piuttosto che gearslip», e il suo repository si chiamerà **Plancia**. Workflow `pages.js` dalle 06:34, tutto con Opus 5.5. **myGlass: finita e in `main`** dalle 11:26 (80a10ebd): `README.md` in inglese e
 `README.it.md` in italiano, con quattordici foto nuove dalla Preview su `try/page-shots`, un ramo da tenere (lo nomina `rilascio.md`). Il link a Plancia ha ancora il nome vecchio del repository, che GitHub manda al nuovo: si cambia quando l'utente lo ha rinominato.
-**Plancia: finita, la unisce l'utente**, perché ogni push sul suo `main` pubblica una versione: la pagina e la porta che scrive negli elenchi sono insieme in **`claude/ponte-insieme`** (2cd6781), per un solo link
-(`https://github.com/SirioNero/home-assistant-on-gearslip/compare/main...claude/ponte-insieme`), e poi cambia lui il nome del repository (Settings, «Repository name», Rename) e «About» di tutti e due: da una sessione di Claude le impostazioni non si scrivono (403).
-Dopo, una sessione lo riaggiunge col nome nuovo. Le righe della 0.9.0 sono già nella pagina dell'unione (42357ea2, nelle due lingue): manca il numero della versione di Plancia che scrive le note, che si sa quando l'utente la unisce.
+**Plancia: finita, unita dall'utente alle 13:18 UTC** (d61ebcc4: la pagina nuova e la porta che scrive negli elenchi), pubblicata come **0.1.65** (stesso certificato e stessi permessi della 0.1.46), e il repository rinominato da lui **`SirioNero/Plancia`**: GitHub manda il nome vecchio al nuovo.
+Ogni push sul suo `main` pubblica una versione, quindi a unire resta sempre l'utente; da una sessione di Claude le impostazioni non si scrivono (403), e «About» dei due repository li mette lui. Le righe della 0.9.0 sono già nella pagina dell'unione, nelle due lingue: le note vogliono Plancia 0.1.65 o più nuova.
 
 ### La 0.9.0
 
@@ -71,8 +68,8 @@ la porta di Plancia che scrive (`claude/myglass-note` in quel repository, 319b6f
 - **Migliaia di impegni** (workflow `baikal.js`): **provati, e va** (10:38): Baïkal 0.10.1, DAVx⁵, Fossify e jtx Board veri sul telefono, con 6.608 impegni, Android 17 e 15 (`try/baikal-08` sulla 0.8.0, `try/baikal-09` sull'unione): tutto si trova, i cambi fatti sul server arrivano da soli 2-3 s dopo che DAVx⁵ sincronizza, le note
   arrivano al server. Resta: durante una sincronizzazione grande il widget e la ricerca rileggono a ogni scrittura (dopo il direttore artistico, `feature/nine-many`). DAVx⁵ porta solo gli ultimi 90 giorni di passato se non gli si toglie il limite: detto all'utente alle 10:42.
 - **Chi non ha nessun calendario sul telefono** (`fix/own-calendars`, workflow `own-calendars.js`: riletto e guardato, ai ritocchi) non legge più «Niente in programma». All'unione `calendarKeeper` e `EventApp` diventano una cosa sola.
-- **Tutti i pezzi sono insieme in `try/v0.9.0-both`**, dalle 13:00 **anche le canzoni di myCar**: adesso **bc2fe338** (1618 prove, con le sole tre mancanze note del banco): la nota, l'impegno, le rifiniture, la 0.8.1, la scheda «Ho trovato myCar», la pagina nuova con le righe della 0.9.0, `search-keeps`, `events-past`, `music-found`,
-  `nine-together`, `nine-small`, `nine-read`, `nine-many`, `car-songs` e `car-last`, con quello che avevano a quell'ora. Ci girano le **due corse intere**, Android 15 (52300199434, `try/v0.9.0-early`) e 17 (52300203230, `try/v0.9.0-early-17`): sono lo stesso codice con al più otto macchine l'una, e quei due rami non si uniscono mai.
+- **Tutti i pezzi sono insieme in `try/v0.9.0-both`**, dalle 13:00 **anche le canzoni di myCar**: adesso **2a8292e8**, col numero 0.9.0 e le sue novità (1619 prove, con le sole tre mancanze note del banco): la nota, l'impegno, le rifiniture, la 0.8.1, la scheda «Ho trovato myCar», la pagina nuova con le righe della 0.9.0, `search-keeps`, `events-past`, `music-found`,
+  `nine-together`, `nine-small`, `nine-read`, `nine-many`, `car-songs` e `car-last`, con quello che avevano a quell'ora. Le due corse intere su bc2fe338 si sono fermate alle 13:18, quasi all'inizio, per dare le macchine alla pubblicazione della 0.8.1 e di Plancia: quelle che contano sono le finali, sull'unione che esce.
   Prima, la corsa intera con Android 17 sul codice delle 10 (52274633990, 2b65a583): 311 controlli giusti, 9 rossi tutti spiegati e già corretti (otto controlli che non sapevano delle ultime ricerche; il PIN, dove il controllo apriva da sé le notifiche di Android), nessun arresto. L'aggiornamento dalla 0.8.0 pubblicata è giusto con Android 15 e 17 (sette casi su sette).
   **Le canzoni di myCar** provate con la myCar vera e le pagine vere dei servizi (`ci/try-mycar-songs`): a freddo quelle di Spotify sono sullo schermo in 7-8 secondi. Gli ultimi punti su `feature/car-last` (`car-last.js`).
   **La rilettura finale** (`nine-last-read.js`): due estranei hanno letto tutto quello che è cambiato e ogni promessa della versione: «può uscire», con le note della versione da rifare (rifatte dal coordinatore) e poche cose piccole, su `feature/nine-last`.
@@ -137,7 +134,7 @@ chiara (è la strada scelta, il commit è a sé: 361f7740); in ogni gruppo un ta
 
 ## Le altre sue app
 
-- **Plancia** è `SirioNero/Home-Assistant-on-Gearslip` (pacchetto `it.plancia.ha`; non ha un CLAUDE.md): Home Assistant sullo schermo
+- **Plancia** è `SirioNero/Plancia` (fino al 28 dicembre 2026 `Home-Assistant-on-Gearslip`; pacchetto `it.plancia.ha`; non ha un CLAUDE.md): Home Assistant sullo schermo
   dell'auto; sul telefono ha le impostazioni e la porta per myGlass (`docs/SOURCES.md`). **Ogni push sul suo `main` pubblica subito una
   Release**: si lavora su un ramo, e a unire è l'utente. Ha una chiave sua (certificato `18ef3fc3…c836`); myGlass e myCar un'altra
   (`e477a479…cc31`): ognuna controlla pacchetto e certificato dell'altra nel codice. I rami che non sono di myGlass sono di altri

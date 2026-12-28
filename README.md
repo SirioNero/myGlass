@@ -55,7 +55,7 @@ from the web*, which sends it to Wikipedia. Looking for apps to download asks F-
 
 ## Your house, from the search
 
-With [Plancia](https://github.com/SirioNero/Home-Assistant-on-Gearslip) on the phone, once you turn the house on in both apps, the search
+With [Plancia](https://github.com/SirioNero/Plancia) on the phone, once you turn the house on in both apps, the search
 knows your Home Assistant.
 
 <p align="center">
