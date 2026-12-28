@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -80,9 +81,12 @@ fun Modifier.underPages(searching: Searching, away: State<Float>): Modifier = th
     }
     .then(if (searching.options) Modifier.clearAndSetSemantics { } else Modifier)
 
-/** What comes over the list, as long as the list is [there]: the page that says where to look, and the menu of what is held. */
+/**
+ * What comes over the list, as long as the list is [there]: the page that says where to look, and the menu of what is held, on
+ * the pane that [extent] says where it is.
+ */
 @Composable
-fun SearchPages(searching: Searching, there: () -> Boolean) = OverHome {
+fun SearchPages(searching: Searching, extent: Extent, there: () -> Boolean) = OverHome {
     // The ground of that page, which is one to read: it fades as the page does, and doesn't slide with it.
     Plane(searching.options && there(), coming = 220, going = 160)
     AnimatedVisibility(
@@ -94,11 +98,12 @@ fun SearchPages(searching: Searching, there: () -> Boolean) = OverHome {
     if (held != null && there()) {
         BackHandler { searching.held = null }
         // The row is seen, lit, through the slab, and the menu begins where it does: in the middle it would leave half of the
-        // words beside it.
+        // words beside it. As much of it as the pane shows: through the rest the field would be seen, or the apps found.
+        val at = remember(held) { extent.shows(held.at, held.keyboard) }
         val screen = LocalWindowInfo.current.containerSize.toSize()
-        val side = (if (LocalLayoutDirection.current == LayoutDirection.Rtl) screen.width - held.at.right else held.at.left).roundToInt()
+        val side = (if (LocalLayoutDirection.current == LayoutDirection.Rtl) screen.width - at.right else at.left).roundToInt()
         Box(Modifier.fillMaxSize().keepsDrags()) {
-            MenuCard(held.at, choices(searching, held.found), screen, side, ROUND - EDGE) { searching.held = null }
+            MenuCard(at, choices(searching, held.found), screen, side, ROUND - EDGE) { searching.held = null }
         }
     }
 }

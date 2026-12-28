@@ -387,7 +387,7 @@ fun Library(
     if (collections) OpenCollection(opening, hands, iconSize, travel::end, menu)
     KeyboardLeaves(grid.interactionSource)
     // They leave with the list, and not once it is gone: by then the Home is back, and they would be over it.
-    SearchPages(searching, there = { sheet.wanted })
+    SearchPages(searching, extent, there = { sheet.wanted })
 }
 
 /**
