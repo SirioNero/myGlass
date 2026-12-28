@@ -213,7 +213,11 @@
     cominciato prima (`listed`). Oggi non ha una riga, gli altri giorni sì («DOMANI», «VENERDÌ 25»). Uno che si ripete c'è ogni
     volta, non una come nella ricerca (`once`). Sotto il titolo «12:30 – 13:00», «Tutto il giorno», «Fino alle 10:15» mentre va,
     «Dalle 22:00» se finisce un altro giorno, «Fino a venerdì 25» per uno di più giorni (`inAgenda`): le parole sono quelle della
-    ricerca (`Words`), e per questo il giorno ha il suo numero anche dove il disegno non l'aveva.
+    ricerca (`Words`), e per questo il giorno ha il suo numero anche dove il disegno non l'aveva. L'ora c'è intera o non c'è
+    (`Pen.uncut`, come cosa fare senza permesso): coi caratteri al 200% la stretta scriveva «Fino alle 10:…» e «Fino a merc…», e
+    l'ora di fine spariva sotto i puntini (corsa 52253175379). TalkBack la dice comunque. Dare all'ora due righe, con meno impegni,
+    vorrebbe righe alte quanto il loro testo: misure che `AgendaLayout` non ha, e che dovrebbero avere uguali anche il dito
+    (`Hands`) e TalkBack.
   - Quattro forme (`AgendaLayout.Form`): larga, da 243 dp (oggi a sinistra in una colonna di 100, col numero grande, gli impegni a
     destra con almeno 131 dp, `TITLE_WIDE`, quanto «Cena della vigilia»: con 90 un 3×2 tagliava i titoli di tre parole), stretta
     (da due a tre celle, e un 4×2 nudo in 5×7: «MERCOLEDÌ 23» in cima e gli impegni sotto), striscia (meno di 100 dp di altezza: il primo

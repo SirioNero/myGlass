@@ -255,7 +255,8 @@ internal fun DrawScope.drawAgenda(agenda: Agenda?, today: LocalDate, laid: Agend
                 )
                 pen.put(pen.lay(one.event.title ?: said.untitled, AgendaLayout.TITLE, 600, wide, step = AgendaLayout.STEP), layout.words, layout.title(line.top), inks.ink)
                 val beside = layout.dayBeside && maxOf(one.event.firstDay(known.zone), day) != day
-                pen.put(pen.lay(said.agendaHours(one.said, known.zone, beside), AgendaLayout.SMALL, 500, wide), layout.words, layout.hours(line.top), inks.ink)
+                // The hours whole or not at all: with letters twice as large «Fino alle 10:…» lost the very hour. TalkBack says them.
+                pen.uncut(said.agendaHours(one.said, known.zone, beside), AgendaLayout.SMALL, 500, wide, 1)?.let { pen.put(it, layout.words, layout.hours(line.top), inks.ink) }
             }
             // How many of today's have no room: as the hours are written, where a title would be, resting as the name of a day.
             is Listed.Others -> pen.put(pen.lay(words.others(one.count), AgendaLayout.SMALL, 500, wide), layout.words, layout.dayName(line.top), inks.ink)
