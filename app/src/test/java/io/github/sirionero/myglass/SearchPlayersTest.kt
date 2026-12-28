@@ -10,6 +10,7 @@ import io.github.sirionero.myglass.search.Heard
 import io.github.sirionero.myglass.search.Knock
 import io.github.sirionero.myglass.search.OnItsWay
 import io.github.sirionero.myglass.search.Piece
+import io.github.sirionero.myglass.search.PlayerApp
 import io.github.sirionero.myglass.search.PlayerLine
 import io.github.sirionero.myglass.search.Reply
 import io.github.sirionero.myglass.search.Section
@@ -20,6 +21,7 @@ import io.github.sirionero.myglass.search.answered
 import io.github.sirionero.myglass.search.arrivals
 import io.github.sirionero.myglass.search.arrived
 import io.github.sirionero.myglass.search.awaits
+import io.github.sirionero.myglass.search.inRow
 import io.github.sirionero.myglass.search.keptPlayers
 import io.github.sirionero.myglass.search.mayOfferPlayers
 import io.github.sirionero.myglass.search.of
@@ -280,6 +282,20 @@ class SearchPlayersTest {
         assertEquals("Pages[s] Web[w] Files[f]", pieces(now, found, emptyList()).joinToString(" ") { it.said() })
         val late = listOf(Piece.Rows(section(Group.Files, "f")), Piece.Asked(app))
         assertEquals("Pages[s] Web[w] send Files[f] asked $app", pieces(now, found, emptyList(), sends = true, late = late).joinToString(" ") { it.said() })
+    }
+
+    @Test
+    fun `one that says no to the words keeps its place in the row until other words, and one with a search of its own stays there`() {
+        val friend = PlayerApp(mine, "org.example.Browse", "Friend", searches = "org.example.Search")
+        val shy = PlayerApp(other, "org.example.Browse", "Shy", searches = null)
+        val both = listOf(friend, shy)
+        assertEquals(both, both.inRow(emptySet(), emptySet()))
+        // It has just said no to these words, with its name there: it stays where it was, and what is under the row stays too.
+        assertEquals(both, both.inRow(setOf(shy.app), setOf(shy.app)))
+        assertEquals(listOf(shy), listOf(shy).inRow(setOf(shy.app), setOf(shy.app)))
+        // With other words it is not there any more, and alone it takes the row with it; one that opens its own search is there.
+        assertEquals(listOf(friend), both.inRow(setOf(shy.app, friend.app), emptySet()))
+        assertEquals(emptyList<PlayerApp>(), listOf(shy).inRow(setOf(shy.app), emptySet()))
     }
 
     @Test

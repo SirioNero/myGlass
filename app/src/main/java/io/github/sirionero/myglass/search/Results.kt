@@ -185,13 +185,14 @@ fun SearchResults(
     // Who lives in the house is kept up to date as its things are, also among the people.
     val house = under.all.any { it.group == Group.House || it.rows.any { one -> one is Found.Somebody } }
     if (house) KeptUp(searching) { sight.within(extent) }
-    // Those that send the words to a music app.
-    val sendTo = remember(musicApps, chosen.players, granted.players, refused) {
-        musicApps.orEmpty().filter { playerLine(it.app, chosen.players, granted.players) == PlayerLine.On && (it.app !in refused || it.searches != null) }
+    val asked = replies.of(typed)
+    // Those that send the words to a music app: one that has just said no to these words keeps its place there until other words.
+    val saidNo = asked.filter { it.heard == Heard.Refused }.mapTo(HashSet()) { it.app }
+    val sendTo = remember(musicApps, chosen.players, granted.players, refused, saidNo) {
+        musicApps.orEmpty().filter { playerLine(it.app, chosen.players, granted.players) == PlayerLine.On }.inRow(refused, saidNo)
     }
     val sendable = remember(typed) { search.canSend(typed) }
     val sends = sendTo.isNotEmpty() && sendable
-    val asked = replies.of(typed)
     // The row that asks the web counts a touch only where nothing has just changed around it, as the buttons of a house, and so do
     // those that send the words to a music app, and play what it found.
     if (house || under.all.any { it.group == Group.FromWeb || it.group == Group.Jot } || sends || asked.isNotEmpty()) Around(searching, sight)

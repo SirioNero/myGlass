@@ -187,6 +187,7 @@
     <string name="find_send_to">Cerca “%1$s” in:</string>
     <string name="find_send_to_said">Cerca “%1$s” in %2$s: riceve le parole</string>
     <string name="find_player_open">Apri %1$s e cerca</string>
+    <string name="find_player_refused_said">%1$s: non si lascia cercare</string>
     <string name="find_player_in">In %1$s</string>
     <string name="find_player_asking">Chiedo a %1$s…</string>
     <string name="find_player_nothing">Niente in %1$s per “%2$s”</string>

@@ -246,7 +246,10 @@
   - Chi rifiuta o non sa cercare (non fa entrare, risponde con un errore o con quello che non si legge, ha un'altra firma):
     «Non si lascia cercare», lì e nella pagina, finché non lo si spegne e riaccende, e intanto nessuno gli chiede niente. Non
     lo si dimentica con la ricerca: `drop` viene anche col campo svuotato, che è la strada per la pagina. Nella riga resta solo
-    se ha un'activity per `MEDIA_SEARCH`: «Apri X e cerca» la apre con le parole, col componente intero.
+    se ha un'activity per `MEDIA_SEARCH`: «Apri X e cerca» la apre con le parole, col componente intero. Senza, per le parole a
+    cui ha detto di no il suo nome resta dov'era, più chiaro, e un tocco lì non fa niente (TalkBack: «X: non si lascia
+    cercare»): andando via avrebbe portato con sé la riga, se era la sola, e quello che c'è sotto sarebbe salito sotto il dito
+    (`inRow` in `Players.kt`, con test; controllo `player-stays`). Con altre parole non c'è più.
   - Chi non risponde in tempo, o se ne va mentre lo si chiede (il suo processo muore), non ha detto di no (`Heard.Late`,
     `after` in `Players.kt`): un'app può essere lenta una volta, quando parte a freddo o chiede a un suo server, come Xonos a
     Music Assistant. Lo dice la sua sezione, «X non ha risposto in tempo», per quelle parole; il nome resta nella riga, e un

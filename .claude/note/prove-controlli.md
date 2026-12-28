@@ -404,8 +404,10 @@
     spenta e riaccesa la si chiede di nuovo; nessuna risposta non è un no: «Friend non ha risposto in tempo» nella sezione,
     niente nella pagina, il nome resta nella riga e un secondo tocco la richiede, con la sezione allo stesso posto
     (`player_late`); l'amica che muore mentre si legge la copertina, o con copertine
-    di 12.000 punti: le canzoni ci sono, senza; myGlass è sempre lo stesso processo), `players-bad-quiet` (come
-    `players-quiet`, dopo tutto questo).
+    di 12.000 punti: le canzoni ci sono, senza; myGlass è sempre lo stesso processo), `player-stays` (l'amica che non fa
+    entrare nessuno, con la sua ricerca spenta da `pm disable`, sola nella riga: dice di no, e il suo nome resta dov'era,
+    più chiaro, con quello che ha detto fermo sotto la riga; un tocco lì non le chiede niente; una lettera in più porta via
+    riga e risposta; foto `player-stays-row`), `players-bad-quiet` (come `players-quiet`, dopo tutto questo).
   - `players-seen`, con l'amica già accesa: `players-themes` (foto: le parole scritte, con la tastiera, la riga «Cerca … in:»,
     quello che l'amica ha trovato con la sua copertina e la sua scheda nella pagina "Ricerca", sotto Chiaro, Scuro e Carta, e
     sotto Chiaro coi caratteri al 200%: lì la riga è l'ultima che sta nel vetro, e quello che l'amica trova le viene sotto,

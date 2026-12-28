@@ -11919,6 +11919,46 @@ def player_bad():
     return f"myGlass was there all the time with {', '.join(said)}"
 
 
+def player_stays():
+    """A music app that lets nobody in and has no search of its own, the only one in the row that sends the words: touched there,
+    it says no, and its name stays where it was until other words, paler, with what it said under the row where it came; a touch
+    on its name asks it nothing. With one letter more the row has gone, and so has what it said."""
+    typed = BAD_WINDS["player-refuses"]
+    row, chip = send_to(typed)
+    stays, own = f"{PLAYER_NAME}: non si lascia cercare", f"{FRIENDLY}/.Searches"
+    player_is("player-refuses")
+    try:
+        adb("shell", "pm", "disable", own)
+        if f"{FRIENDLY}.Searches" not in adb("shell", "dumpsys", "package", FRIENDLY).partition("disabledComponents:")[2]:
+            raise Unseen("the friend still has its own search: Android did not turn it off")
+        look_for(typed, row, chip)
+        before, there = friend_heard(), find(chip)
+        ask_friend(typed, REFUSES_SAID, within=20)
+        said = find(IN_PLAYER)
+        if not wait(stays, within=5) or not find(row) or find(f"Apri {PLAYER_NAME} e cerca"):
+            raise Wrong(f"the app said no to these words, and its name is not in the row where it was. On the screen: {words()}")
+        if max(abs(a - b) for a, b in zip(there, find(stays))) > 2:
+            raise Wrong(f"the app said no, and its name has moved from {there} to {find(stays)}")
+        picture("player-stays-row")
+        asked = len(heard_since(before)["asked"])
+        time.sleep(1)
+        on(stays)()
+        time.sleep(3)
+        if len(heard_since(before)["asked"]) != asked:
+            raise Wrong(f"a touch on the name of the app that said no asked it again: {heard_since(before)}")
+        if not said or not find(IN_PLAYER) or max(abs(a - b) for a, b in zip(said, find(IN_PLAYER))) > 2:
+            raise Wrong(f"what the app said was at {said}, and is at {find(IN_PLAYER)}")
+        more = typed + "x"
+        type_in("x")
+        if not wait(more, within=10) or not on_screen(lambda: not find(send_to(more)[0]) and not find(stays) and not find(REFUSES_SAID), 8):
+            raise Wrong(f"with one letter more the row still has the app that said no, or what it said is there. On the screen: {words()}")
+    finally:
+        adb("shell", "pm", "enable", own)
+    player_is("player")
+    home()
+    return f"its name stayed at {there}, and a touch on it asked nothing"
+
+
 def player_copy():
     """A copy made while a music app is on has that it was chosen, and nothing of what was allowed. Where that was not allowed it
     is put back: the app is off, the page says that it was on, and it is asked nothing, not even connected to, until somebody
@@ -18067,6 +18107,7 @@ STEPS = [
     # Apart, as with the others it would take longer than a group is meant to.
     group("players-bad", OPENED, A_PLAYER_ON),
     ("player-bad", "a music app that answers with what nobody knows or lets nobody in is said not to let itself be searched, there and on the page, and its own search opens with the words; one that never answers is said not to have answered in time, for those words, and its name stays for a second touch, which asks it again; one that dies while its cover is read, or has one far too large, has its songs without it; myGlass is there all the time", player_bad),
+    ("player-stays", "a music app without a search of its own that says no keeps its name in the row where it was, paler, until other words, and a touch there asks it nothing; with one letter more the row goes, as it was the only one", player_stays),
     ("players-bad-quiet", "nor is anything of that in the log, nor in the files", players_quiet),
     group("players-seen", OPENED, A_PLAYER_ON),
     ("players-themes", "pictures of the row that sends the words to a music app, of what it found and of its card on the page, light, dark, on white panels and with letters twice as large", players_themes),
