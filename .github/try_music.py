@@ -470,8 +470,11 @@ def reopened(state, word):
     pr.picture(f"music-{state}-reopened-keyboard")
     with_keyboard = [title for title in (*WORDS[word], *others(word)) if pr.find(title)]
     say(f"{state}: opened again, with the keyboard {'up' if pr.writing() else 'down'}: songs to be seen {with_keyboard or 'none'}")
-    # The keyboard may cover the songs: as somebody who looks, it goes.
-    keyboard_away()
+    # The keyboard may cover the songs: as somebody who looks, the finger moves the list a little, and it goes. Not the Back
+    # button, which closed the search where the keyboard was not quite there.
+    field = pr.find(word)
+    if field and pr.writing():
+        pr.begin_to_scroll(field)
     pr.seen = None
     seen = pr.screen()
     rows = shown(word, seen)
