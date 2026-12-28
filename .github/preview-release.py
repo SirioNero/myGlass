@@ -9611,7 +9611,7 @@ def plan_themes():
 
 
 # The real calendar apps that open the page of a new event: that of the emulators (AOSP), and Etar and Fossify Calendar of F-Droid
-# (real_apps.py), each the only one in turn. Fossify Calendar is there once real_apps.py has its row.
+# (real_apps.py, where Fossify Calendar is in NAMED, brought for this group alone), each the only one in turn.
 REAL_CALENDARS = (("emulator", CALENDAR[1]), ("etar", "ws.xsoh.etar"), ("fossify", "org.fossify.calendar"))
 # Of the kinds of plan-taps, those that each real calendar opens: not the two hours, which Etar and Fossify Calendar both took right
 # (28 December 2026). With them the group took 747 s with Android 17.
