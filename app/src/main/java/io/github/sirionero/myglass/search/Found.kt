@@ -137,10 +137,15 @@ sealed interface Found {
 
     /**
      * The row that looks for what is [typed] inside a music or video [app] that is on: a touch opens it on its own results, or asks it,
-     * and what it finds comes under the row. Nothing reaches it before somebody touches the row.
+     * and what it finds comes under the row. Nothing reaches it before somebody touches the row. The same row for the same words and
+     * the same app, as a data class would be: what an app is stays inside the search.
      */
-    internal data class Listen(val typed: String, val app: PlayerApp) : Found {
+    class Listen internal constructor(val typed: String, internal val app: PlayerApp) : Found {
         override val id get() = "listen ${app.app}"
+
+        override fun equals(other: Any?) = other is Listen && other.typed == typed && other.app == app
+
+        override fun hashCode() = 31 * typed.hashCode() + app.hashCode()
     }
 
     /** The row that writes what is [typed] where notes go, which the search says: nothing goes before somebody touches it. */
