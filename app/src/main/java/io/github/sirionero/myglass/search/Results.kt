@@ -788,13 +788,20 @@ private fun OfferRow(mark: Mark, says: String, under: String?, ask: () -> Unit, 
         MarkTile(mark)
         Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Say(says)
-            under?.let { Say(it, Type.Small, theme.soft) }
+            under?.let { Say(offerLines(it), Type.Small, theme.soft) }
         }
     }
     val no = stringResource(R.string.find_no_offer)
     // As far as the edge of the row, so that its sign is right under the one at the end of the field.
     Box(Modifier.press(onClick = quiet).semantics { contentDescription = no }.size(48.dp), Alignment.Center) { GlyphIcon(Glyph.Close, theme.soft, size = 18.dp) }
 }
+
+/**
+ * What there is to know under an offer, on a line of its own after its colon: what Android does, and under it what myGlass does.
+ * Left to break where the row ends, the last word of it went alone on a line of its own («basta», "them"). The page of the search
+ * says it in one line with what the source finds, and TalkBack reads the same words.
+ */
+internal fun offerLines(under: String): String = under.replaceFirst(": ", ":\n")
 
 /**
  * Where notes go, offered to who has never chosen: a touch opens the page of the search where that is chosen, and [show]s it. The

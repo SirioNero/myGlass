@@ -388,8 +388,8 @@
     <string name="events_none">No calendar</string>
     <string name="events_none_why">Tap to see\u00A0why</string>
     <string name="events_none_title">No calendar to\u00A0read</string>
-    <string name="events_none_detail">Android has no calendars: an account or an app makes them. If %1$s keeps your events to itself, turn on its sync.</string>
-    <string name="events_none_detail_any">Android has no calendars: an account or an app makes them. If an app keeps your events to itself, turn on its sync.</string>
+    <string name="events_none_detail">Android has none to show: an account or an app makes them. Then, if %1$s keeps your events to itself, turn on its sync.</string>
+    <string name="events_none_detail_any">Android has none to show: an account or an app makes them. Then, if an app keeps your events to itself, turn on its sync.</string>
     <string name="events_open_any">Open the calendar</string>
     <string name="why">Why?</string>
     <!-- The language of these texts, in which the names of the days and of the months beside them are written: never another one. -->

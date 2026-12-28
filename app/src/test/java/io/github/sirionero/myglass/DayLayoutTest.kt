@@ -46,13 +46,14 @@ class DayLayoutTest {
 
     /**
      * Where a widget so many [w] and [h] cells large lays its parts out on a screen 411 dp wide, in a grid of so many [columns] and
-     * [rows]: as in the drawing, 16 in from the edge of a pane, and right on the wallpaper 8, with letters a sixth larger.
+     * [rows]: as in the drawing, 16 in from the edge of a pane, and right on the wallpaper 8, with letters a sixth larger; and
+     * [large] times larger, as with the largest letters of the phone.
      */
-    private fun layout(columns: Int, rows: Int, w: Int, h: Int, paned: Boolean, names: DayNames, month: Boolean = false, weeks: Int = 5): DayLayout {
+    private fun layout(columns: Int, rows: Int, w: Int, h: Int, paned: Boolean, names: DayNames, month: Boolean = false, weeks: Int = 5, large: Float = 1f): DayLayout {
         val cell = (411.43f - 36f) / columns
         val high = (758.3f - 6f - 61.1f) / rows
         val edge = if (paned) 16f else 8f
-        return DayLayout(w * cell - 14f - 2 * edge, h * high - 14f - 2 * edge, if (paned) 1f else bare, names, month, weeks)
+        return DayLayout(w * cell - 14f - 2 * edge, h * high - 14f - 2 * edge, large * if (paned) 1f else bare, names, month, weeks, paned)
     }
 
     private fun DayLayout.said(): String {
@@ -242,7 +243,7 @@ class DayLayoutTest {
         }
     }
 
-    /** Beside what plays and the events, on the same rows, it is written on their lines. */
+    /** Beside what plays and the events, on the same rows, it is written on their lines: the month on a pane, where its box is seen. */
     @Test
     fun `the name rests on the line of today in the events, and the month on that of the last line of what plays`() {
         for ((w, h) in listOf(141.7f to 183f, 329.4f to 183f, 157.7f to 199f)) for (letters in listOf(1f, bare)) {
@@ -250,6 +251,10 @@ class DayLayoutTest {
             assertEquals(Form.Named, oggi.form)
             assertEquals(AgendaLayout(w, h, letters).today, oggi.label!!.base, 0.001f)
             assertEquals(h - AgendaLayout.TAIL * letters, oggi.under!!.base, 0.001f)
+            // Right on the wallpaper the name is on the same line, and the number as large as on a pane.
+            val bare = DayLayout(w, h, letters, italian, paned = false)
+            assertEquals(oggi.label!!.base, bare.label!!.base, 0f)
+            assertEquals(oggi.number!!.size, bare.number!!.size, 0f)
             // The number a little to the left, as that of the events: its digits begin in line with the name.
             assertEquals(-AgendaLayout.NUMBER_IN * oggi.number!!.size, oggi.number!!.x, 0.001f)
             val mese = DayLayout(w, h, letters, italian, month = true)
@@ -264,6 +269,64 @@ class DayLayoutTest {
             assertEquals(number.base - number.size * AgendaLayout.DIGITS_HIGH, label!!.base - DayLayout.CAP_HIGH * label!!.size, 0.001f)
             assertEquals(number.base, under!!.base, 0.001f)
             assertEquals(69f / 2, number.base - number.size * AgendaLayout.DIGITS_HIGH / 2, 0.001f)
+        }
+    }
+
+    /**
+     * Right on the wallpaper nothing says where the bottom of the widget is: there the month is under the number, its capitals as far
+     * from its digits as the name is over them, and not halfway to the icons under the widget, as if it were their label. Where the
+     * month already makes the number smaller it is where it was, at the bottom. On a pane it rests on the bottom, where the box ends.
+     */
+    @Test
+    fun `right on the wallpaper the month is right under the number, and on a pane on the bottom`() {
+        val gap = DayLayout.CAP_HIGH * AgendaLayout.SMALL + AgendaLayout.NUMBER_GAP
+        assertEquals(25.8f, gap, 0.05f)
+        for ((columns, rows) in listOf(4 to 6, 5 to 7, 6 to 8)) for (large in listOf(1f, 1.3f)) for ((w, h) in listOf(1 to 2, 2 to 2, 3 to 2, 4 to 2, 2 to 3, 4 to 4)) {
+            for (month in listOf(false, true)) {
+                val size = "$columns×$rows $w×$h at $large, ${if (month) "month" else "day"}"
+                val bare = layout(columns, rows, w, h, false, italian, month, large = large)
+                val paned = layout(columns, rows, w, h, true, italian, month, large = large)
+                if (paned.form == Form.Named) paned.under?.let { assertEquals(size, paned.high - AgendaLayout.TAIL * paned.letters, it.base, 0.001f) }
+                // In a line the number is beside them, and they are on its line.
+                if (bare.form != Form.Named) continue
+                val under = bare.under ?: continue
+                val number = checkNotNull(bare.number)
+                val bottom = bare.high - AgendaLayout.TAIL * bare.letters
+                assertEquals(size, minOf(bottom, number.base + gap * bare.letters), under.base, 0.001f)
+                // Nothing else moves: in the same box on a pane the form, the number and what is under it are the same.
+                val same = DayLayout(bare.wide, bare.high, bare.letters, italian, month, 5, paned = true)
+                assertEquals(size, same.form, bare.form)
+                assertEquals(size, same.foot, bare.foot)
+                assertEquals(size, same.number!!.size, number.size, 0f)
+                assertEquals(size, same.number!!.base, number.base, 0f)
+                // Between the digits and the capitals of the month there is at least the air over them.
+                assertTrue(size, under.base - DayLayout.CAP_HIGH * under.size - number.base >= AgendaLayout.NUMBER_GAP * bare.letters - 0.001f)
+            }
+        }
+        // Today two cells large right on the wallpaper, in the grids of the phone and with the largest letters: under the number, well
+        // over the bottom.
+        for ((columns, rows, large) in listOf(Triple(4, 6, 1f), Triple(5, 7, 1f), Triple(6, 8, 1f), Triple(4, 6, 1.3f))) {
+            val oggi = layout(columns, rows, 2, 2, false, italian, large = large)
+            val size = "$columns×$rows at $large"
+            assertEquals(size, Form.Named, oggi.form)
+            assertEquals(size, oggi.number!!.base + gap * oggi.letters, oggi.under!!.base, 0.001f)
+            assertTrue(size, oggi.under!!.base < oggi.high - AgendaLayout.TAIL * oggi.letters - 10f)
+        }
+        // Two cells in 4 by 6: the digits end 111.1 from the top of the part, and the month rests 30.3 under them, not 54.7 lower.
+        layout(4, 6, 2, 2, false, italian).run {
+            assertEquals(111.1f, number!!.base, 0.1f)
+            assertEquals(141.5f, under!!.base, 0.1f)
+            assertEquals(18.8f, under!!.base - DayLayout.CAP_HIGH * under!!.size - number!!.base, 0.05f)
+        }
+        // The narrow Month that has no room for its days has its year under the number too.
+        layout(4, 6, 1, 2, false, italian, month = true).run {
+            assertEquals("SET 23 2026", said())
+            assertEquals(number!!.base + gap * letters, under!!.base, 0.001f)
+        }
+        // Where the number is as large as the month and the year let it be they are where they were, at the bottom.
+        DayLayout(141.7f, 120f, 1f, italian, paned = false).run {
+            assertNotNull(foot)
+            assertEquals(120f - AgendaLayout.TAIL, under!!.base, 0.001f)
         }
     }
 

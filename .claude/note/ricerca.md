@@ -218,7 +218,11 @@
   si dice: lo dice una volta sola l'ultima frase della pagina
   (`search_private`), di messaggi e impegni insieme, che non vanno a nessuno «se non lo chiedi tu» (il luogo di un impegno,
   con un dito sulla sua freccia, va alla mappa: `impegni.md`). Del permesso lì non si scrive: finché manca lo dice
-  `Sources.asks`, nella pagina e nelle proposte in fondo ai risultati.
+  `Sources.asks`, nella pagina e nelle proposte in fondo ai risultati. Lì va a capo dopo i due punti (`offerLines` in
+  `Results.kt`, con test): su una riga quello che fa Android, sotto quello che fa myGlass, o cosa si può fare
+  (`find_stuck`). Lasciata andare a capo dov'è finita la riga, che ne tiene dai 251 ai 270 dp, l'ultima parola degli SMS
+  restava da sola sotto le altre («basta», "them"). La pagina la dice in una riga con quello che la fonte trova, e TalkBack
+  legge le stesse parole.
   Senza che nessuno l'abbia scritto sono accese solo quelle di una lista chiusa (`FROM_THE_START` in `Choices.kt`), che
   non chiedono niente a nessuno, e due che vanno con un'altra finché non le si tocca: la musica coi file, e le
   conversazioni con «Azioni delle app», dove stavano fino alla 0.5.0. Una che manca in `search.json`, o che questa versione non
@@ -252,11 +256,12 @@
   una lettera (`initials` in `Names.kt`): chi si chiama come un numero di telefono ha un segno. Sono disegnate come quelle di
   un contatto, su un colore suo (`TintedInitials`, `FaceTint.kt`), e così il segno: la chiave è l'app con l'id della
   scorciatoia, che restano se il nome cambia.
-- Dentro le app di musica (`MusicApps.kt`, `PlayerLink.kt`, `PlayerCovers.kt`, `PlayerBlock.kt`; le regole in `Players.kt`,
-  pura, con test): sono quelle che per Android hanno il servizio `android.media.browse.MediaBrowserService`, aperto a tutti,
+- Dentro le app di musica (`MusicApps.kt`, `PlayerLink.kt`, `PlayerCovers.kt`, `PlayerBlock.kt`; le regole in `Players.kt` e
+  `PlayerPages.kt`, pure, con test): sono quelle che per Android hanno il servizio `android.media.browse.MediaBrowserService`, aperto a tutti,
   firmate da un certificato solo e che si possono aprire, con la schermata che cerca l'elenco delle app (`offered`): Android
   ha servizi suoi che nessuno chiama app di musica, come quello del Bluetooth, senza icona. Una accesa che non si apre più è
-  come una tolta dal telefono (`keptPlayers`). Nessun pacchetto è speciale. È l'unica azione di `<queries>` (`.github/apk_guard.txt`),
+  come una tolta dal telefono (`keptPlayers`). Nessun pacchetto è speciale, tranne quelli che aprono i loro risultati (sotto). È
+  l'unica azione di `<queries>` (`.github/apk_guard.txt`),
   e la libreria è `androidx.media`, quella con `MediaBrowserCompat.search`: niente media3. Finché nessuno tocca, a quelle app
   non arriva niente e non ci si collega: `look()`, in `warm` e nella pagina, chiede solo ad Android.
   - La pagina "Ricerca" ha "Dentro le app di musica" solo se ce n'è una, dopo quello che si sceglie delle fonti accese sopra
@@ -287,7 +292,8 @@
     non la propone più: tra i posti da non proporre (`Choices.quiet`) c'è `Players`, che non è il nome di nessun gruppo.
   - Il tocco apre un collegamento su un thread suo, con un `Looper` suo: lì `androidx.media` legge quello che l'app manda, e
     con quella di una ricerca non si ripara da niente (una classe che non conosce, una lista d'altro). Un'eccezione finisce
-    il collegamento, mai la Home. 2 secondi per entrare e 3 per rispondere, poi si lascia l'app; nei `rootHints`
+    il collegamento, mai la Home. 5 secondi per entrare e 15 per rispondere, poi si lascia l'app: Xonos deve prima ricollegarsi
+    a Music Assistant, che poi cerca in tutti i suoi servizi, e intanto la riga dice «Chiedo a Xonos…». Nei `rootHints`
     `EXCLUDE_CAPABILITIES`, scritta col suo testo, perché Android 17 non le presti quello che può fare chi è in primo piano.
     Al più 12 canzoni, solo quelle che si suonano, come testo (`told`); mai `extras` né `iconBitmap`. Quello che dice va in
     fondo a tutto, nell'ordine in cui arriva, e lì resta (`arrived`, anche per le fonti lente); vale per le parole con cui è
@@ -304,13 +310,22 @@
     cui ha detto di no il suo nome resta dov'era, più chiaro, e un tocco lì non fa niente (TalkBack: «X: non si lascia
     cercare»): andando via avrebbe portato con sé la riga, se era la sola, e quello che c'è sotto sarebbe salito sotto il dito
     (`inRow` in `Players.kt`, con test; controllo `player-stays`). Con altre parole non c'è più.
+  - Chi apre da fuori una pagina dei suoi risultati non si chiede mai (`RESULTS_AT` in `PlayerPages.kt`, una tabella di dati: per
+    ora Spotify, che col suo `MediaBrowserService` fa entrare solo chi è nella sua lista, con `spotify:search:` e in riserva
+    `https://open.spotify.com/search/`, il «content linking» della sua documentazione). Vale solo se Android dice che un'attività
+    sua, esportata e senza permesso, apre quell'indirizzo, chiesto col suo pacchetto in `look()` con parole di nessuno
+    (`resultsIn`; il pacchetto si vede per la `<queries>` del servizio). Allora dal primo momento il suo nome nella riga è «Apri
+    Spotify e cerca» (`PlayerApp.opens`), e non cambia sotto il dito; un tocco la apre lì col componente intero, con le parole
+    scritte come in un indirizzo (`WebPlaces.encoded`) e la «/», che lascerebbe la pagina vuota, diventata uno spazio
+    (`resultsFor`). Nella pagina non dice mai «Non si lascia cercare», e `ask` non la chiede nemmeno se qualcuno lo chiamasse.
+    Non provato su un telefono: l'amica non ha un servizio che rifiuta col pacchetto di Spotify.
   - Chi non risponde in tempo, o se ne va mentre lo si chiede (il suo processo muore), non ha detto di no (`Heard.Late`,
     `after` in `Players.kt`): un'app può essere lenta una volta, quando parte a freddo o chiede a un suo server, come Xonos a
     Music Assistant. Lo dice la sua sezione, «X non ha risposto in tempo», per quelle parole; il nome resta nella riga, e un
     secondo tocco la chiede di nuovo.
   - Un tocco su una canzone apre un altro collegamento: il `MediaController` di Android dal token della sessione, e
     `playFromMediaId`. Si ascoltano solo i suoi avvisi, sul thread del collegamento: un `get…` entrerebbe nell'altra app e
-    aspetterebbe. Resta finché lo stato dice che suona, o per 4 secondi, anche a ricerca chiusa; poi non lo tiene più nessuno,
+    aspetterebbe. Resta finché lo stato dice che suona, o per 8 secondi, anche a ricerca chiusa; poi non lo tiene più nessuno,
     come quello di una ricerca (`OnItsWay` in `Players.kt`, con test): quello che deve dire alla riga tiene la schermata che
     l'ha chiesto, che intanto può essere chiusa. Se non suona e la riga è ancora sullo schermo (nel riquadro, myGlass
     davanti, niente sopra) si apre l'app come dall'elenco, mai il suo `sessionActivity`.

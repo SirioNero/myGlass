@@ -92,8 +92,12 @@
   - Oggi: il nome in cima, con la base a 10,5 dp come oggi dell'«Agenda» (da nudo 2,1 dp sotto la cima della copertina accanto,
     su lastra 1,8), intero a 12 dp o corto («MER»), e su una cella sola corto fino a 11 (`LABEL_LEAST`); il numero sotto, Display
     300, grande quanto ci sta (al più 92, e largo al più la parte/1,1: 108 da nudo a 2×2, 92 su lastra), un ventesimo più a
-    sinistra come nell'«Agenda»; in fondo «settembre 2026», o «settembre», sulla base dell'ultima riga di «In riproduzione»
-    (3,6 dal fondo), dove il numero tiene almeno due terzi di quello che avrebbe senza (`KEEPS`). Dove il nome non ci sta, o il
+    sinistra come nell'«Agenda»; sotto «settembre 2026», o «settembre», dove il numero tiene almeno due terzi di quello che
+    avrebbe senza (`KEEPS`): su una lastra, e nella finestra della pagina Widget, in fondo, sulla base dell'ultima riga di «In
+    riproduzione» (3,6 dal fondo), dove il riquadro si vede; senza lastra subito sotto il numero, con la cima delle maiuscole a
+    16·l dp dalle cifre come il nome sopra (`DayLayout.paned`, deciso da `Base.day`), o in fondo dove questo sta più su (dove il
+    mese già stringe il numero). In fondo, lì dove nessun bordo dice che il widget finisce, il mese stava 71,6 dp sotto il numero
+    e 26,3 sopra le icone della fila dopo, e sembrava il loro nome. Dove il nome non ci sta, o il
     numero verrebbe sotto 24 (`NAMED`), il numero è solo, in cima (`Alone`). Sotto 100 dp di altezza (`Strip`) il numero è a
     sinistra, al più 44, col nome accanto in alto e il mese sulla sua base, se ci stanno interi e fra le due basi c'è una riga.
   - Mese: da 100 dp di altezza il nome del mese in cima, le iniziali dei giorni (base a 31) e le settimane, con le cifre al più
@@ -177,9 +181,15 @@
   - Nella pagina Widget e nell'editor c'è una canzone inventata (`rememberSample`), mai quella che suona. Nel debug se ne mette una
     dalla riga di comando: `--es plays song|waits|bare|radio|nothing|silent|refused --es app <package>`, con `--es title` e
     `--es artist` (`invented`): da lì in poi Android non è più ascoltato.
-  - Aggiunta nell'editor (`newPart`, con test in `EditorTest`), come l'«Agenda» e la «Data», prende tutto un widget che non ha altro; in
-    uno che ha già qualcosa non gli va sopra: è una striscia in fondo (x 0, y 0,55, larga 1, alta 0,45) dove il widget ha due
-    righe o più, la metà destra (x 0,5, larga 0,5) dove ne ha una. Nasce già scelta.
+  - Aggiunta nell'editor (`adding` e `laidIn` in `Editor.kt`, puri, con test in `EditorTest`), come l'«Agenda» e la «Data», prende tutto
+    un widget che non ha altro. In uno che ha già qualcosa non va sopra niente, e il widget resta nelle celle che ha sulla Home (la
+    misura la cambia solo lei): in un widget di due righe o più va sotto la parte più bassa, larga tutto, se lì resta almeno 0,45;
+    in uno di una riga a destra della parte più a destra, alta tutto, se lì resta almeno metà. Se no prende y 0,55–1 (in una riga
+    x 0,5–1) e fa posto la parte più grande: finisce più su di quanto le altre entravano lì, quelle dentro di lei si stringono con
+    lei, quelle sotto salgono di altrettanto (l'orologio: l'etichetta resta, l'ora va da 0,255 a 0,55). Se così una parte esce dal
+    widget o ne tocca un'altra, tutte si stringono nella parte di sopra (y·0,55 e h·0,55; in una riga nella metà sinistra): così
+    gli Anelli, il Telefono e la Torcia. La prova è su ogni widget pronto, su quelli di `before/` e su ventimila fatti a caso:
+    nessuna parte sulla nuova, tutte nel widget, nessuna su un'altra da cui era staccata. Nasce già scelta.
   - Una versione prima della 0.8.0 che trova la parte in `settings.json` la lascia e tiene il resto; un file che la contiene, una copia
     di tutto o un widget condiviso, non lo prende, e dice che viene da una versione più nuova.
 - «Agenda» è una parte sola, `agenda`, che si impagina da sé come «In riproduzione» (il widget di serie è `11-agenda.json`, 4×2,

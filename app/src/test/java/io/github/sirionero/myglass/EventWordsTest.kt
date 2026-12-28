@@ -164,4 +164,14 @@ class EventWordsTest {
         assertEquals("Palestra", italian.place(timed("2026-12-26T10:00", "2026-12-26T11:30", "Palestra")))
         assertEquals(null, italian.place(timed("2026-12-26T10:00", "2026-12-26T11:30")))
     }
+
+    @Test
+    fun `why there is no calendar is the same with the name of the calendar app and without`() {
+        // events/NoCalendar.kt names the app that may keep the events to itself where it can tell which one, and says «an app» where
+        // it can't: one explanation, which no change of its words is to leave true in one of the two and not in the other.
+        for ((folder, any) in listOf("values-it" to "un’app", "values" to "an app")) {
+            val texts = texts(folder)
+            assertEquals(folder, texts.getValue("events_none_detail_any"), texts.getValue("events_none_detail").replace("%1\$s", any))
+        }
+    }
 }

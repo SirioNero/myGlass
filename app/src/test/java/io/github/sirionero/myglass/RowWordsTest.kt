@@ -12,7 +12,10 @@ import io.github.sirionero.myglass.search.Tags
 import io.github.sirionero.myglass.search.Thing
 import io.github.sirionero.myglass.search.ThingKind
 import io.github.sirionero.myglass.search.WebSearch
+import io.github.sirionero.myglass.search.offerLines
 import io.github.sirionero.myglass.search.saysWhatItDoes
+import java.io.File
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -45,5 +48,32 @@ class RowWordsTest {
             Found.Somebody(Thing("person.bianca", "Bianca", ThingKind.Person, how = How.Home), null),
         )
         for (one in named) assertFalse("$one", one.saysWhatItDoes)
+    }
+
+    private fun texts(folder: String) = Regex("""<string name="(\w+)">(.*?)</string>""").findAll(File("src/main/res/$folder/strings.xml").readText())
+        .associate { it.groupValues[1] to it.groupValues[2].replace("\\'", "'") }
+
+    @Test
+    fun `under an offer what Android does is on a line, and what myGlass does on the next`() {
+        val english = texts("values")
+        val italian = texts("values-it")
+        // Left to break where the row ends, the last word of the first one was alone under the others.
+        assertEquals("Android dice “inviare”:\nmyGlass li legge e basta", offerLines(italian.getValue("find_allow_sms")))
+        assertEquals("Android says “send”:\nmyGlass just reads them", offerLines(english.getValue("find_allow_sms")))
+        assertEquals("Lo permetti nella pagina di Android:\nmyGlass le legge e basta", offerLines(italian.getValue("find_allow_notices")))
+        assertEquals("Allow it on Android’s page:\nmyGlass only reads them", offerLines(english.getValue("find_allow_notices")))
+        assertEquals("Android non lo permette ancora:\ntocca per vedere cosa puoi fare", offerLines(italian.getValue("find_stuck")))
+        assertEquals("Android does not allow it yet:\ntap to see what you can do", offerLines(english.getValue("find_stuck")))
+        // All that goes under an offer: what has no colon is left as it is, and in two lines the words are the same ones.
+        val under = listOf(
+            "find_allow_sms", "find_allow_window", "find_allow_page", "find_allow_notices", "find_allow_app", "find_stuck",
+            "find_jot_offer_where", "find_also_players_where",
+        )
+        for (said in under.flatMap { listOf(english.getValue(it), italian.getValue(it)) }) {
+            val lines = offerLines(said)
+            assertTrue(lines, lines.lines().size <= 2)
+            assertEquals(said, lines.replace("\n", " "))
+            if (": " !in said) assertEquals(said, lines)
+        }
     }
 }
