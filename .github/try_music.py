@@ -205,10 +205,23 @@ def is_frozen():
     return "cgroup.freeze 1" in state or "isFrozen true" in state
 
 
-def xonos_said():
-    """What Xonos wrote of myGlass so far: the lines of its tag that name it. A pattern with no set of letters, for Android 15."""
-    lines = adb("shell", "logcat -d -s Xonos:V | grep myGlass").splitlines()
-    return [re.sub(r"^\S+ \S+\s+\d+\s+\d+ \w Xonos\s*:\s*", "", line).strip() for line in lines if "myGlass" in line]
+LOGGED = re.compile(r"^\s*(\d+\.\d+)\s+\d+\s+\d+\s+\w\s+(\S+)\s*:\s?(.*)$")
+
+
+def said_since(marked):
+    """What Xonos wrote of myGlass after the mark [marked] of this script, each with its seconds after it, by the clock of
+    the emulator: [(seconds, line)]. So the time of Xonos is told apart from the time that myGlass takes to show it, and from
+    that of uiautomator, which reads the screen in one to three seconds."""
+    lines = [LOGGED.match(line) for line in adb("shell", "logcat -d -v epoch -s trymusic:V Xonos:V").splitlines()]
+    lines = [(float(one[1]), one[2], one[3].strip()) for one in lines if one]
+    at = next((when for when, tag, text in reversed(lines) if tag == "trymusic" and text == marked), None)
+    if at is None:
+        return []
+    return [(when - at, text) for when, tag, text in lines if tag == "Xonos" and "myGlass" in text and when >= at]
+
+
+def told(said):
+    return [f"+{seconds:.1f} s {text}" for seconds, text in said] or ["nothing of myGlass"]
 
 
 def search_open(word):
@@ -270,18 +283,21 @@ def ask(state, word, n, within=None, at_touch=None):
         raise pr.Unseen(f"the search has not Xonos for {word}. On the screen: {pr.words()}")
     # Its name counts a touch only once it has been still for a moment.
     time.sleep(1.5)
-    before, said_before = xonos_state(), len(xonos_said())
-    mark(f"{state} {n}: touch on Xonos for a word")
+    before = xonos_state()
+    marked = f"{state} {n}: touch on Xonos for a word"
+    mark(marked)
     at = time.monotonic()
     pr.on(chip)()
     if at_touch:
         at_touch()
-    seen_at, first, then = {}, None, None
+    seen_at, first, then, looks = {}, None, None, []
     outcome, names, last = None, set(), []
     library, more = WORDS[word], others(word)
     while time.monotonic() - at < within:
         pr.seen = None
+        looked = time.monotonic()
         last = pr.screen()
+        looks.append(time.monotonic() - looked)
         names = {name for names, _ in last for name in names}
         now = time.monotonic() - at
         for key, there in (("asking", ASKING in names), ("songs", any(title in names for title in library)),
@@ -309,6 +325,15 @@ def ask(state, word, n, within=None, at_touch=None):
         outcome = outcome_in(names, word)
         if outcome:
             seen_at.setdefault(outcome, time.monotonic() - at)
+    if NINE and "more" in seen_at and "rest" not in seen_at and outcome == "songs":
+        # The line that said it looked in the other services has gone: what they brought may come a frame after it.
+        time.sleep(1.5)
+        pr.seen = None
+        last = pr.screen()
+        names = {name for names, _ in last for name in names}
+        if any(title in names for title in more):
+            seen_at["rest"] = time.monotonic() - at
+            then = {title: box_of(last, title) for title in (*library, *more) if box_of(last, title)}
     hidden = None
     if NINE and "more" in seen_at and "rest" not in seen_at and SHOW_MORE in shown(word, last):
         # Three songs, and the rest after «Mostra altri», which shows all of them: those that came are there.
@@ -327,6 +352,8 @@ def ask(state, word, n, within=None, at_touch=None):
     line = (f"{state}, touch {n} for “{word}”: {outcome or 'nothing came'}"
             + (f", seen {when:.1f} s after the touch" if when is not None else f" in {within} s"))
     line += "; seen at: " + (", ".join(f"{key} {value:.1f} s" for key, value in seen_at.items()) or "nothing")
+    if looks:
+        line += f" (a look at the screen took {sum(looks) / len(looks):.1f} s, {len(looks)} looks)"
     if NINE:
         if "more" in seen_at:
             came = [title for title in more if title in (then or {})]
@@ -341,8 +368,7 @@ def ask(state, word, n, within=None, at_touch=None):
             else:
                 line += "; the rest did not come"
         line += f"; ▶ at the end of the row: {'there' if pr.find(PLAY_NOW) else 'none'}"
-    new = xonos_said()[said_before:]
-    line += f"; Xonos before: {before}; under the row: {rows[:14]}; Xonos wrote: {new[-6:] or 'nothing of myGlass'}"
+    line += f"; Xonos before: {before}; under the row: {rows[:14]}; Xonos wrote, from the touch: {told(said_since(marked))[-6:]}"
     say(line)
     return outcome, rows
 
@@ -437,18 +463,21 @@ def found_card():
 def reopened(state, word):
     """The 0.9.0: the search closed with the Home button without reaching anything, and opened again from its button: it comes
     back as it was, with the words and the songs under the row of Xonos, which is not asked again."""
-    said_before = len(xonos_said())
+    marked = f"{state}: closed and opened again"
+    mark(marked)
     search_closed()
     pr.go(pr.on("Cerca"), pr.send_to(word)[0], fault=pr.Wrong, within=20)
     pr.picture(f"music-{state}-reopened-keyboard")
-    # It comes back with the keyboard up, which may cover the songs: as somebody who looks, it goes.
+    with_keyboard = [title for title in (*WORDS[word], *others(word)) if pr.find(title)]
+    say(f"{state}: opened again, with the keyboard {'up' if pr.writing() else 'down'}: songs to be seen {with_keyboard or 'none'}")
+    # The keyboard may cover the songs: as somebody who looks, it goes.
     keyboard_away()
     pr.seen = None
     seen = pr.screen()
     rows = shown(word, seen)
     names = {name for names, _ in seen for name in names}
     pr.picture(f"music-{state}-reopened")
-    again = xonos_said()[said_before:]
+    again = [text for _, text in said_since(marked)]
     found = [title for title in (*WORDS[word], *others(word)) if title in names]
     say(f"{state}: the search closed and opened again: {'the words are there' if pr.find(word) else 'the words are NOT there'}; "
         f"songs under the row: {found or 'NONE'}; under the row: {rows[:10]}; Xonos asked again: {again or 'no'}")
@@ -463,14 +492,13 @@ def recents(word):
     if not pr.on_screen(lambda: pr.find(RECENT) and pr.find(word), 15):
         pr.picture("music-recent-none")
         say(f"recent searches: «{word}» is not among them. On the screen: {pr.words()}")
-        return
-    keyboard_away()
-    pr.picture("music-recent")
+        return None
     heading, words_box = pr.find(RECENT), pr.find(word)
+    # As it comes, with the keyboard: what the user sees.
+    pr.picture("music-recent")
     say(f"recent searches: «{word}» is there, {'under' if words_box[1] > heading[1] else 'NOT under'} «{RECENT}» (the icon is in music-recent.png)")
     row = pr.send_to(word)[0]
-    pr.go(pr.on(word), row, fault=pr.Wrong, within=20)
-    keyboard_away()
+    pr.go(lambda: pr.touch("swipe", *pr.centre(words_box) * 2, 60), row, fault=pr.Wrong, within=20)
     pr.picture("music-recent-again")
     outcome, _ = ask("recent", word, 1)
     search_closed()
