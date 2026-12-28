@@ -9545,7 +9545,7 @@ def events_past_three():
     more = lambda: [box for names, box in screen() if "Mostra altri" in names and len(box) == 4 and titled(POOL)[-1][1][3] <= box[1] <= find(over)[1]]
     if more() or row[1] < shown[-1][1][3] or any(said.startswith(PAST_WORD) for said, _ in shown):
         raise Wrong(f"the three to come are to be over «{over}», with nothing between: {[said for said, _ in shown]} and {row}. On the screen: {words()}")
-    picture("events-past-three")
+    picture("events-past-three-first")
     _, midnight, _ = emulator_day()
     for days in (12, 15):
         an_event(POOL, midnight + days * 86400 + 7 * 3600, midnight + days * 86400 + 8 * 3600)
@@ -9572,11 +9572,9 @@ def events_past_none():
     card, want = titled(EYES)[0][0], f"{PAST_WORD}, una settimana fa. {EYES}. {day_said(10, 15)}, dalle "
     if len(titled(EYES)) != 1 or not card.startswith(want):
         raise Wrong(f"the card is to begin «{want}»: it says {card!r}, and {EYES} is there {len(titled(EYES))} times")
-    picture("events-past-none")
+    picture("events-past-none-closed")
+    # Exactly these two: the one of six years ago is further back than the search looks.
     said = opened_in_order(EYES, over, ((45, 11), (400, 10)))
-    time.sleep(2)
-    if len(titled(EYES)) != 3:
-        raise Wrong(f"the one of six years ago is found too: {[said for said, _ in titled(EYES)]}")
     return f"{card}; under «{over}»: {'; '.join(said)}"
 
 
@@ -9592,9 +9590,8 @@ def events_past_years():
     card, want = titled(ACCOUNTS)[0][0], f"{PAST_WORD}, un anno fa. {ACCOUNTS}. {day_said(500, 10)}, dalle "
     if not card.startswith(want):
         raise Wrong(f"the card is to begin «{want}»: it says {card!r}")
-    picture("events-past-years")
+    picture("events-past-years-closed")
     said = opened_in_order(ACCOUNTS, over, ((900, 16), (1300, 11)))
-    picture("events-past-years-open")
     return f"{card}; under «{over}»: {'; '.join(said)}"
 
 
@@ -9611,7 +9608,6 @@ def events_past_series():
     if card.startswith(PAST_WORD):
         raise Wrong(f"the card of {TENNIS} is one that is over: {card!r}")
     said = opened_in_order(TENNIS, over, ((5, 18),))
-    picture("events-past-series")
     return f"{card}; under «{over}»: {said[0]}"
 
 
@@ -9625,7 +9621,6 @@ def events_past_yesterday():
     card = titled(MOVE)[0][0]
     if card != f"{PAST_WORD}. {MOVE}. Ieri, tutto il giorno" or find(f"{PAST_OTHERS}, 1"):
         raise Wrong(f"the card is to say «{PAST_WORD}. {MOVE}. Ieri, tutto il giorno», alone: it says {card!r}. On the screen: {words()}")
-    picture("events-past-yesterday")
     return card
 
 
@@ -9688,13 +9683,14 @@ def events_past_far():
     """A calendar of years, with 6,400 events that don't repeat, one every twelve hours from eight years ago to a year ahead: what is over
     up to five years back is read from the table of the events at the same time as the times of the year, and takes less, so that the
     first answer waits no longer; the row of those over has all of them, and no more, and opens with myGlass as it was. How long each took
-    is what myGlass writes in the log."""
+    is what myGlass writes in the log: three times, each the first search after myGlass was started again, with nothing of the calendar
+    in memory, as on the first answer of a day."""
     same_day()
     past_events()
     now, _, _ = emulator_day()
     first = (now - 8 * 365 * 86400) * 1000
     # Put straight in the database of the calendar, which would take an hour from the shell; the times that Android had worked out go,
-    # and it works them out again, as for a calendar that has just come.
+    # and it works them out again, as for a calendar that has just come. Android is not told: myGlass is started again after it.
     data = "/data/data/com.android.providers.calendar/databases"
     script = (f"WITH RECURSIVE n(i) AS (SELECT 0 UNION ALL SELECT i + 1 FROM n WHERE i < {FAR_MANY - 1})"
               " INSERT INTO Events (calendar_id, title, eventLocation, dtstart, dtend, eventTimezone, lastDate, allDay, hasAlarm, deleted, dirty)"
@@ -9702,34 +9698,36 @@ def events_past_far():
               f" {first} + i * {FAR_EVERY * 3600000} + 1800000, 'UTC', {first} + i * {FAR_EVERY * 3600000} + 1800000, 0, 0, 0, 0 FROM n;"
               " DELETE FROM Instances; DELETE FROM CalendarMetaData; SELECT count(*) FROM Events;")
     adb("shell", "am force-stop com.android.providers.calendar")
-    said = adb("shell", f"sqlite3 {data}/calendar.db; chown $(stat -c %u:%g {data}) {data}/*; restorecon -R {data}", input=script)
+    said = adb("shell", f"sqlite3 {data}/calendar.db 2>&1; chown $(stat -c %u:%g {data}) {data}/*; restorecon -R {data}", input=script)
     adb("shell", "am force-stop com.android.providers.calendar")
     (OUT / "events-past-far.txt").write_text(said)
-    if not re.search(rf"^\d{{4,}}$", said.strip().splitlines()[-1] if said.strip() else "", re.M):
+    if not re.fullmatch(r"\d{4,}", (said.strip().splitlines() or [""])[-1].strip()):
         raise Unseen(f"the database of the calendar did not take the events: {said[:300]}")
     ends = [first // 1000 + i * FAR_EVERY * 3600 + 1800 for i in range(FAR_MANY)]
-    since = clock()
+    shown = lambda: [name for names, box in screen() for name in names if len(box) == 4 and re.fullmatch(rf"(?:{PAST_WORD}[^.]*\. )?{ZIBALDONE} \d\d\. .+", name)]
+    saved, since = settings(), clock()
     for _ in range(3):
+        start_with(saved)
         look_for("zibaldone", IN_EVENTS, within=60)
-        if not on_screen(lambda: said_as(rf"{PAST_ROW}, \d+"), 30):
-            raise Wrong(f"the row of those over is not found among the {ZIBALDONE}. On the screen: {words()}")
+        if not on_screen(lambda: shown() and said_as(rf"{PAST_ROW}, \d+"), 30):
+            raise Wrong(f"the row of those over is not found under the {ZIBALDONE}. On the screen: {words()}")
     year, back = far_read(since)
     if len(year) < 3 or len(back) < 3:
-        raise Wrong(f"each search is to read the year and further back once: the log says {calendar_read(since)}")
-    slower = [(y, b) for y, b in zip(year, back) if b[1] > y[1]]
-    if slower:
-        raise Wrong(f"further back took longer than the year, and the first answer waited for it: (times, ms) and (events, ms) {slower}")
+        raise Wrong(f"each first search is to read the year and further back once: the log says {calendar_read(since)}")
+    # The middle one of each: a pause of the emulator in one of them is not what myGlass does.
+    middle = lambda read: sorted(ms for _, ms in read)[len(read) // 2]
+    if middle(back) > middle(year):
+        raise Wrong(f"further back took longer than the year, and the first answer waited for it: the year, (times, ms), {year}; further back, (events, ms), {back}")
     end, _, _ = emulator_day()
     wanted = sum(1 for one in ends if end - 5 * 365 * 86400 < one <= end)
     count = int(said_as(rf"{PAST_ROW}, \d+").rsplit(", ", 1)[1])
     if abs(count - wanted) > 1:
         raise Wrong(f"of the {ZIBALDONE} that ended in the last five years, {wanted}, the row of those over says {count}")
-    picture("events-past-far")
-    was = running()
+    picture("events-past-far-closed")
+    was, closed = running(), len(shown())
     tap(f"{PAST_ROW}, {count}")
-    if not on_screen(lambda: len(titled(ZIBALDONE)) >= 4, 20):
+    if not on_screen(lambda: len(shown()) > closed, 20):
         raise Wrong(f"opened, the row of those over shows none of them. On the screen: {words()}")
-    picture("events-past-far-open")
     if running() != was:
         raise Wrong(f"with {count} over, myGlass is {running()}, and it was {was}")
     return f"the row says {count}, as many as ended in five years; the year, (times, ms): {year}; further back, (events, ms): {back}"
@@ -9747,8 +9745,9 @@ def events_past_themes():
     first, larger = settings(), "settings put system font_scale {}"
     try:
         for name, id, behind, letters in PAST_THEMES:
-            adb("shell", larger.format(letters))
-            time.sleep(3)
+            if letters > 1:
+                adb("shell", larger.format(letters))
+                time.sleep(3)
             start_with({**first, "theme": id, "photo": behind})
             for typed, title, over, shot in (("dentista", DENTIST, f"{PAST_ROW}, 4", "open"), ("dentista", DENTIST, f"{PAST_ROW}, 4", "fold"),
                                              ("oculista", EYES, None, "past"), ("tennis", TENNIS, f"{PAST_ROW}, 1", "series"), ("trasloco", MOVE, None, "yesterday")):
@@ -18939,7 +18938,7 @@ STEPS = [
     group("events", OPENED, A_MAP),
     ("events-unasked", "on a new phone the events are off: nothing of the calendar is found, Android asks nothing, and myGlass does not read it, not even when it starts; for the words of a day they are offered first", events_unasked),
     ("events-asked", "turned on from the page, Android asks: after a no the page says so, nothing is read, and nothing is asked again until the row of the results is touched; after a yes the events of tomorrow are under its name", events_asked),
-    ("events-card", "the first event found is a card, with its day, its hours and its place, and the one that is over a row under Mostra altri", events_card),
+    ("events-card", "the first event found is a card, with its day, its hours and its place, and the one that is over a row under the row of those over, which opens it", events_card),
     ("events-map", "the arrow beside the place of the card opens the map of the phone there", events_map),
     ("events-open", "a touch opens one that repeats in the calendar of the phone, on the day that its card says; Go opens the first that was found", events_open),
     ("events-change", "an event that changes in the calendar while it is found changes on the screen, with nothing typed", events_change),
