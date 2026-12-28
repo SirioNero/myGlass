@@ -1,0 +1,18 @@
+    63 s  space_pin begins: 4 dumps in 12 s, 0 empty, the longest 4 s
+    72 s  turned on again: 0 dumps in 0 s, 0 empty
+    19 s  asked for the space: 4 dumps in 9 s, 0 empty, the longest 2 s
+    11 s  the Home button, and six seconds: 2 dumps in 5 s, 0 empty, the longest 3 s
+    19 s  space-pin-first: asked for the space: 4 dumps in 9 s, 0 empty, the longest 2 s
+     5 s  space-pin-first: the PIN written: 0 dumps in 0 s, 0 empty
+     4 s  space-pin-first: the field looked for, True: 1 dumps in 4 s, 0 empty, the longest 4 s
+    16 s  space-pin-first: the picture, and the field again: 1 dumps in 2 s, 0 empty, the longest 2 s
+     3 s  space-pin-first: the way back, and the collections: 1 dumps in 3 s, 0 empty, the longest 3 s
+    10 s  space-pin-first: to the end: 2 dumps in 4 s, 0 empty, the longest 2 s
+     0 s  space-pin-first: the space in sight, True: 0 dumps in 0 s, 0 empty
+    28 s  space-pin-again: asked for the space: 6 dumps in 14 s, 0 empty, the longest 3 s
+     5 s  space-pin-again: the PIN written: 0 dumps in 0 s, 0 empty
+     5 s  space-pin-again: the field looked for, True: 1 dumps in 5 s, 0 empty, the longest 5 s
+     8 s  space-pin-again: the picture, and the field again: 1 dumps in 2 s, 0 empty, the longest 2 s
+     3 s  space-pin-again: the way back, and the collections: 1 dumps in 3 s, 0 empty, the longest 3 s
+     9 s  space-pin-again: to the end: 2 dumps in 4 s, 0 empty, the longest 2 s
+     0 s  space-pin-again: the space in sight, True: 0 dumps in 0 s, 0 empty
