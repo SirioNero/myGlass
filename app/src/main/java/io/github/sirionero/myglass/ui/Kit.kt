@@ -630,7 +630,8 @@ private val SwitchHeight = 31.dp
 
 /**
  * A row with a switch at its end. Who has the screen read hears what is [heard] in place of the title and the detail, if anything.
- * What is to be read before it is turned on, [more], is a paragraph of its own under the detail, in the same letters and ink.
+ * What is to be read before it is turned on, [more], is a paragraph of its own under the row, in the same letters and ink: the switch
+ * stays by its name, in a row as high as the others, and the paragraph ends where the column of the switches begins.
  */
 @Composable
 fun SwitchLine(title: String, detail: String?, on: Boolean, heard: String? = null, more: String? = null, change: (Boolean) -> Unit) {
@@ -639,24 +640,29 @@ fun SwitchLine(title: String, detail: String?, on: Boolean, heard: String? = nul
     val haptics = LocalHapticFeedback.current
     // Its shadow stays in the capsule, which is 2 dp wider than the knob all around, and leaves the accent of one colour.
     val knob = rememberKnob(SwitchHeight / 2 - 2.dp, spread = 2.dp, drop = 0.5.dp, dark = 0.16f, half = 0.08f)
-    Line(
-        title,
-        detail,
+    // All of it is one thing to touch and to hear, the paragraph too; without one it is the row and nothing else, as high as ever.
+    Column(
         // With its state: a switch that Android knows only as a switch is never said to be on.
-        Modifier.toggleable(on, remember { MutableInteractionSource() }, indication = null, role = Role.Switch) {
+        Modifier.fillMaxWidth().toggleable(on, remember { MutableInteractionSource() }, indication = null, role = Role.Switch) {
             haptics.performHapticFeedback(if (on) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
             change(it)
         }.then(if (heard == null) Modifier else Modifier.semantics { contentDescription = heard }),
-        under = more?.let { words -> @Composable { Say(words, Type.Small, theme.soft) } },
     ) {
-        Box(
-            Modifier.size(52.dp, SwitchHeight).drawBehind {
-                val round = CornerRadius(size.height / 2)
-                drawRoundRect(theme.ink.copy(alpha = 0.16f), cornerRadius = round)
-                drawRoundRect(theme.accent.copy(alpha = theme.accent.alpha * at), cornerRadius = round)
-                knob.draw(this, Offset(size.height / 2 + (size.width - size.height) * at, size.height / 2))
-            },
-        )
+        Line(title, detail) {
+            Box(
+                Modifier.size(52.dp, SwitchHeight).drawBehind {
+                    val round = CornerRadius(size.height / 2)
+                    drawRoundRect(theme.ink.copy(alpha = 0.16f), cornerRadius = round)
+                    drawRoundRect(theme.accent.copy(alpha = theme.accent.alpha * at), cornerRadius = round)
+                    knob.draw(this, Offset(size.height / 2 + (size.width - size.height) * at, size.height / 2))
+                },
+            )
+        }
+        // 8 dp under the row, and as wide as the words over it: the switch and the 12 dp before it are not over it. Where the rows touch
+        // it keeps the 8 dp under it that they keep.
+        if (more != null) {
+            Say(more, Type.Small, theme.soft, Modifier.padding(top = 8.dp, end = 52.dp + 12.dp, bottom = if (LocalTouching.current) 8.dp else 0.dp))
+        }
     }
 }
 
