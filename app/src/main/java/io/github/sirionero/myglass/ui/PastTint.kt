@@ -16,7 +16,7 @@ private const val ORANGE = 0xFFFF871F.toInt()
 const val PAST_GROUND = 0.16f
 
 /** How much its word stands out from the capsule: as much as small writing has to. */
-private const val READ = 4.5
+private const val READ = 4.6
 
 private const val WHITE = 0xFFFFFFFF.toInt()
 private const val BLACK = 0xFF000000.toInt()

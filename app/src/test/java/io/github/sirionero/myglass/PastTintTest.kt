@@ -30,6 +30,18 @@ class PastTintTest {
     private fun read(colour: Int, ground: Int) = contrast(colour, laidOver(colour, PAST_GROUND, ground))
 
     @Test
+    fun `zz print`() {
+        val grounds = listOf("#3A3B3E", "#E9ECF0", "#3A414B", "#EFEFEE", "#000000", "#F1F1F2")
+        val out = grounds.joinToString(" ") { g -> val p = pastOf(null, hex(g)); "$g->${argbToHex(p)}(${"%.3f".format(read(p, hex(g)))})" }
+        val themesOut = themes.entries.sortedBy { it.key }.joinToString(" ") { (name, theme) ->
+            val drawn = Theme(theme)
+            val card = laidOver(drawn.ink.toArgb(), drawn.marked.alpha, drawn.foundOn.toArgb())
+            "$name:${argbToHex(drawn.past.toArgb())}@${argbToHex(card)}(${"%.3f".format(read(drawn.past.toArgb(), card))})"
+        }
+        assertEquals("", "$out || $themesOut")
+    }
+
+    @Test
     fun `an orange, lighter on a dark card and darker on a light one, until its word is read by 4 and a half to 1`() {
         // The cards that Go opens, as they were measured on the themes: Chiaro on a photo, Chiaro, Scuro, Carta.
         val measured = mapOf("#3A3B3E" to "#FFB16E", "#E9ECF0" to "#944500", "#3A414B" to "#FFBE85", "#EFEFEE" to "#964600")
