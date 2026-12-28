@@ -1,0 +1,278 @@
+name: Le canzoni da myCar
+
+# The search of myGlass asking myCar for songs and films, as the user would: the release of myGlass from one of its branches,
+# and the release of myCar from the branch of its door, in the emulator, with the real pages of the services. Only on this
+# branch, which no Build and no Preview follow. Which branches and which Android: .github/mycar-songs/run.txt.
+#
+# One key, made here and then kept in the cache of this branch only, signs both apps, as one key signs the real two; its
+# certificate goes in place of myGlass's in the copy of myCar, and nowhere else. myGlass is not changed at all: it believes an
+# app signed as itself (search/Trust.kt). A browser of the test (.github/mycar-songs/browser) is the browser of the phone: it
+# says which address it was given, never the words. The results go to ci/preview-ci-try-mycar-songs, a folder for each Android:
+# songs.txt says what was seen and when, the pictures are beside it.
+on:
+  push:
+    branches: [ci/try-mycar-songs]
+
+permissions: {}
+
+concurrency:
+  group: mycar-songs-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  apks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    outputs:
+      apis: ${{ steps.run.outputs.apis }}
+      glass: ${{ steps.glass.outputs.sha }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/mycar-songs
+
+      - name: What this run tries
+        id: run
+        run: |
+          set -a; . .github/mycar-songs/run.txt; set +a
+          car=$(git ls-remote https://github.com/SirioNero/MyCar "refs/heads/$CAR_REF" | cut -f1)
+          [ ${#car} = 40 ] || { echo "::error::myCar has no branch $CAR_REF"; exit 1; }
+          {
+            echo "glass_ref=$GLASS_REF"
+            echo "car_ref=$CAR_REF"
+            echo "car=$car"
+            echo "apis=$(printf '%s\n' $APIS | jq -R . | jq -cs .)"
+          } | tee -a "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ steps.run.outputs.glass_ref }}
+          path: glass
+          persist-credentials: false
+
+      - name: Which myGlass
+        id: glass
+        run: |
+          git -C glass log -1 --format='sha=%H' >> "$GITHUB_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/apks"
+          git -C glass log -1 --format="myGlass: $GLASS_REF %H %s" | tee "$RUNNER_TEMP/apks/myGlass.txt"
+        env:
+          GLASS_REF: ${{ steps.run.outputs.glass_ref }}
+
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
+        with:
+          cache-read-only: true
+
+      # The key: made here the first time, then kept in the cache of this branch, which only its runs read. It signs nothing
+      # but what this branch tries, and only the copy of myCar built here believes it.
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ${{ runner.temp }}/keys
+          key: mycar-songs-keys-1
+
+      - name: The key of the test, and its certificate
+        id: key
+        run: |
+          K="$RUNNER_TEMP/keys"; mkdir -p "$K"
+          if [ ! -f "$K/test.p12" ]; then
+            (umask 077; openssl rand -hex 16 > "$K/test.pass"; openssl rand -hex 16 > "$K/other.pass")
+            for name in test other; do
+              keytool -genkeypair -keystore "$K/$name.p12" -storetype PKCS12 -storepass:file "$K/$name.pass" -alias key \
+                -keyalg RSA -keysize 2048 -validity 30 -dname "CN=songs $name" 2> /dev/null
+            done
+            echo "The keys are made now."
+          fi
+          # As Android has it (hasSigningCertificate, CERT_INPUT_SHA256): the SHA-256 of the certificate's DER bytes.
+          cert=$(keytool -exportcert -keystore "$K/test.p12" -storetype PKCS12 -storepass:file "$K/test.pass" -alias key 2> /dev/null | sha256sum | cut -d' ' -f1)
+          [ ${#cert} = 64 ]
+          echo "cert=$cert" | tee -a "$GITHUB_OUTPUT"
+
+      # The myCar of a commit, built with this certificate, is the same in every run: it is built once.
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        id: car
+        with:
+          path: ${{ runner.temp }}/car
+          key: mycar-songs-car-${{ steps.run.outputs.car }}-${{ steps.key.outputs.cert }}
+
+      # Public, and read only; with mGBA, which myCar compiles into itself. The release, R8 included, with its own package:
+      # the copy differs only in the certificate it believes, and in the processor (the emulator's, in place of a phone's).
+      - name: myCar, the release of its door's branch
+        if: steps.car.outputs.cache-hit != 'true'
+        env:
+          CAR_REF: ${{ steps.run.outputs.car_ref }}
+          CAR_SHA: ${{ steps.run.outputs.car }}
+          CERT: ${{ steps.key.outputs.cert }}
+        run: |
+          set -o pipefail
+          K="$RUNNER_TEMP/keys"
+          git clone -q --depth 1 --branch "$CAR_REF" --recurse-submodules --shallow-submodules https://github.com/SirioNero/MyCar "$RUNNER_TEMP/mycar"
+          cd "$RUNNER_TEMP/mycar"
+          [ "$(git rev-parse HEAD)" = "$CAR_SHA" ] || { echo "::error::myCar moved while this run began"; exit 1; }
+          pact=app/src/main/java/io/github/sirionero/mycar/door/DoorPact.kt
+          grep -q 'MYGLASS_CERT = "e477a4794b984927360e9ae4a31e87cb08a26c54e0e27e4334116d1c7cdccc31"' "$pact"
+          sed -i "s/MYGLASS_CERT = \"[0-9a-f]*\"/MYGLASS_CERT = \"$CERT\"/" "$pact"
+          grep -q "MYGLASS_CERT = \"$CERT\"" "$pact"
+          grep -q 'ndk { abiFilters += "arm64-v8a" }' app/build.gradle.kts
+          sed -i 's/ndk { abiFilters += "arm64-v8a" }/ndk { abiFilters += "x86_64" }/' app/build.gradle.kts
+          git diff --stat
+          ./gradlew :app:assembleRelease --no-daemon --stacktrace 2>&1 | grep -v -E '^(w: |warning:|Note: )' | tail -n 40
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -name '[0-9]*' ! -name '*-*' | sort -V | tail -n 1)
+          "$tools/zipalign" -f -P 16 4 build/myCar-release.apk "$RUNNER_TEMP/car-aligned.apk"
+          mkdir -p "$RUNNER_TEMP/car"
+          "$tools/apksigner" sign --ks "$K/test.p12" --ks-pass "file:$K/test.pass" --out "$RUNNER_TEMP/car/mycar.apk" "$RUNNER_TEMP/car-aligned.apk"
+          git log -1 --format="myCar: $CAR_REF %H %s" > "$RUNNER_TEMP/car/mycar.txt"
+          ./gradlew --stop > /dev/null 2>&1 || true; pkill -f KotlinCompileDaemon || true
+
+      - name: myGlass, the release of its branch
+        working-directory: glass
+        run: |
+          set -o pipefail
+          K="$RUNNER_TEMP/keys"
+          chmod +x gradlew
+          ./gradlew :app:assembleRelease --stacktrace 2>&1 | grep -v -E '^(w: |warning:|Note: )' | tail -n 40
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -name '[0-9]*' ! -name '*-*' | sort -V | tail -n 1)
+          "$tools/zipalign" -f -P 16 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/glass-aligned.apk"
+          # As the Preview signs the release.
+          "$tools/apksigner" sign --ks "$K/test.p12" --ks-pass "file:$K/test.pass" --min-sdk-version 33 \
+            --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false \
+            --out "$RUNNER_TEMP/apks/myGlass.apk" "$RUNNER_TEMP/glass-aligned.apk"
+          cp app/build/outputs/mapping/release/mapping.txt "$RUNNER_TEMP/apks/mapping.txt" || true
+
+      - name: The browser of the test, and the three together
+        run: |
+          K="$RUNNER_TEMP/keys"; A="$RUNNER_TEMP/apks"
+          bash .github/mycar-songs/browser/build.sh "$A/browser.apk" "$K/other.p12" "$(cat "$K/other.pass")"
+          cp "$RUNNER_TEMP/car/mycar.apk" "$RUNNER_TEMP/car/mycar.txt" "$A/"
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -name '[0-9]*' ! -name '*-*' | sort -V | tail -n 1)
+          for apk in myGlass mycar browser; do
+            echo "$apk.apk: $(stat -c %s "$A/$apk.apk") bytes, $("$tools/apksigner" verify --print-certs "$A/$apk.apk" | grep -m1 'SHA-256')"
+          done
+          cat "$A"/*.txt
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: apks
+          path: ${{ runner.temp }}/apks
+          retention-days: 1
+
+  emulator:
+    name: Android ${{ matrix.api }}
+    needs: apks
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        api: ${{ fromJSON(needs.apks.outputs.apis) }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/mycar-songs
+
+      # The checks of myGlass's own Preview, of the same commit, are what touches it here: the same words, the same ways.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ needs.apks.outputs.glass }}
+          path: glass
+          persist-credentials: false
+
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: apks
+          path: ${{ runner.temp }}/apks
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: The songs of myCar, in the search
+        id: emulator
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        timeout-minutes: 45
+        continue-on-error: true
+        env:
+          EMULATOR_NAMES: qemu-system|crashpad_handl|netsimd
+          BEGUN_AT: ${{ github.run_id }}
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: default
+          profile: pixel_7
+          cores: 4
+          ram-size: 6144M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            python3 -u .github/mycar-songs/songs.py glass "$RUNNER_TEMP/apks" "$RUNNER_TEMP/out"; echo $? > "$RUNNER_TEMP/script.status"
+            timeout 10 adb emu kill || true
+            n=0; while pgrep "$EMULATOR_NAMES" > /dev/null && [ $n -lt 30 ]; do sleep 1; n=$((n + 1)); done
+            pkill -e -KILL "$EMULATOR_NAMES" || true
+            exit "$(cat "$RUNNER_TEMP/script.status")"
+
+      - name: In a folder of the name of the Android
+        if: always()
+        env:
+          API: ${{ matrix.api }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/up/android-$API" "$RUNNER_TEMP/out"
+          cp "$RUNNER_TEMP"/apks/*.txt "$RUNNER_TEMP/out/" || true
+          mv "$RUNNER_TEMP"/out/* "$RUNNER_TEMP/up/android-$API/" || true
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: results-${{ matrix.api }}
+          path: ${{ runner.temp }}/up
+          retention-days: 3
+
+      - name: As it should be
+        if: ${{ !cancelled() }}
+        run: |
+          status=$(cat "$RUNNER_TEMP/script.status" 2> /dev/null || true)
+          [ "$status" = 0 ] || { echo "::error::not as it should be, or not to the end (${status:-no status}): see songs.txt in the results"; exit 1; }
+
+  publish:
+    needs: [apks, emulator]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        continue-on-error: true
+        with:
+          pattern: results-*
+          path: ${{ runner.temp }}/results
+          merge-multiple: true
+
+      - name: Publish to ci/preview-<branch>
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GLASS: ${{ needs.apks.outputs.glass }}
+        run: |
+          cd "$RUNNER_TEMP/results" 2> /dev/null || { echo "::warning::Nothing to publish"; exit 0; }
+          branch="ci/preview-${GITHUB_REF_NAME//[^A-Za-z0-9.-]/-}"
+          git init -q -b "$branch"
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "The songs of myCar: myGlass ${GLASS::8}, bench ${GITHUB_SHA::7} ($GITHUB_REF_NAME)"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
+          echo "Published to $branch"

@@ -1,0 +1,745 @@
+#!/usr/bin/env python3
+"""The songs of myCar in the search of myGlass, in the emulator, as the user would find them: the release of myGlass and the
+release of myCar, signed by the same key; the card «Ho trovato myCar» and its yes; Spotify's row, a touch, the songs with their
+titles, who sings them and their covers, and after how long, cold and warm; «Mostra altri»; «Tutti i risultati in Spotify»; a
+song that opens; YouTube among the videos; no network; myCar closed, and killed while it searches; the switch of the page off
+and on again; the search kept and found again; and nothing of the words in the log, or in the files of the two apps.
+
+    songs.py <checkout of myGlass> <folder with myGlass.apk, mycar.apk, browser.apk> <folder for the results>
+
+It touches myGlass with the helpers of myGlass's own Preview, of the same commit (.github/preview-release.py there): the same
+words, the same ways. The services' real pages are asked as a person would, a few times: never twice for a table. What was seen
+is in songs.txt, a line for each step (ok, FAIL, not seen), with its times; the pictures are beside it, by the step's number.
+"""
+import importlib.util
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import traceback
+from pathlib import Path
+
+GLASS, APKS, OUT = (Path(arg).resolve() for arg in sys.argv[1:4])
+OUT.mkdir(parents=True, exist_ok=True)
+os.environ["APK"] = str(APKS / "myGlass.apk")
+os.chdir(GLASS)
+sys.path.insert(0, str(GLASS / ".github"))
+spec = importlib.util.spec_from_file_location("preview_release", GLASS / ".github" / "preview-release.py")
+pr = importlib.util.module_from_spec(spec)
+sys.modules["preview_release"] = pr
+spec.loader.exec_module(pr)
+pr.OUT = OUT
+import ui  # noqa: E402  (from myGlass's .github, as the line above put it on the path)
+from ui import adb  # noqa: E402
+
+Wrong, Unseen = pr.Wrong, pr.Unseen
+APP, CAR, BROWSER = pr.APP, "io.github.sirionero.mycar", "org.example.browser"
+CAR_PREFS = f"/data/user/0/{CAR}/shared_prefs/mycar_settings.xml"
+# What the user turned on in myCar > Music: Spotify, which answers, and Deezer, which only has a page of results. Cinema has its
+# sites of every new myCar: YouTube, which answers, RaiPlay and Twitch, which don't.
+CAR_SETTINGS = """<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="web_music_on">spotify,deezer</string>
+    <string name="web_music_added">deezer</string>
+</map>
+"""
+SERVICES = "Spotify", "Deezer", "YouTube", "RaiPlay", "Twitch"
+# What is typed: the words of the coordinator, then others for a search with myCar awake.
+WORDS, AGAIN = "bohemian rhapsody", "dancing queen"
+# The words as a file or a line of a log could write them, whatever is between the two.
+PHRASES = r"bohemian.{0,6}rhapsody|dancing.{0,6}queen"
+# What the rows say (values-it of myGlass, and the decisions of the coordinator for the words that are new).
+SONGS_HERE, VIDEOS_HERE, OPENS = "Le canzoni arrivano qui, con myCar", "I video arrivano qui, con myCar", "Si apre sui risultati"
+MORE, OFFLINE = "Mostra altri", "Il telefono è senza rete"
+SWITCH, SWITCH_SAYS, ANSWERS_CAR = "myCar", "Brani e film dai tuoi servizi", "Risponde qui, con myCar"
+PAGE_CARD = "Dentro le app di musica e video"
+
+
+def row(words, service):
+    return f"Cerca “{words}” in {service}"
+
+
+def all_in(service):
+    return f"Tutti i risultati in {service}"
+
+
+def asking(service):
+    return f"Chiedo a {service}…"
+
+
+def late(service):
+    return f"{service} non ha risposto in tempo"
+
+
+said_lines = []
+times = {}
+# What the services answered, line by line: quiet looks for it where it must not be.
+all_lines = []
+
+
+def note(line):
+    print(f"      {line}", flush=True)
+    said_lines.append(f"      {line}")
+
+
+# The screen, read once for all that a step wants of it.
+
+def look():
+    """What uiautomator says is on the screen: each thing with its words, its box and whether a finger can push it."""
+    pr.seen = None
+    found = []
+    for node in ui.dump():
+        box = list(map(int, re.findall(r"\d+", node.get("bounds", ""))))
+        if len(box) != 4:
+            continue
+        names = list(dict.fromkeys(name for name in (node.get("text", ""), node.get("content-desc", "")) if name))
+        found.append({"names": names, "text": node.get("text", ""), "box": box, "push": node.get("clickable") == "true"})
+    return found
+
+
+def has(nodes, text):
+    return next((node["box"] for node in nodes if any(text.lower() == name.lower() for name in node["names"])), None)
+
+
+def texts_of(nodes):
+    return sorted({name for node in nodes for name in node["names"]})
+
+
+def under(nodes, words, service):
+    """What is under the row of [service] for [words], to the next thing that is not one of its answers: the lines of the
+    answers from the top, how many rows a finger can push there, whether «Mostra altri» and «Tutti i risultati in …» are there."""
+    top = has(nodes, row(words, service))
+    if not top:
+        return None
+    ends = [node["box"][1] for node in nodes if node["box"][1] > top[3] + 10 and any(
+        name.startswith("Cerca “") or name in ("Da ascoltare", "Da guardare", "Da scaricare", "Sul web") for name in node["names"])]
+    end = min(ends, default=10 ** 6)
+    inside = [node for node in nodes if top[3] - 4 <= node["box"][1] and node["box"][3] <= end + 4]
+    ordered = sorted(inside, key=lambda node: (node["box"][1], node["box"][0]))
+    lines = list(dict.fromkeys(name for node in ordered for name in node["names"]))
+    ours = (MORE, all_in(service), SONGS_HERE, VIDEOS_HERE, asking(service), late(service), OFFLINE, "Niente con queste parole")
+
+    def within(box, node):
+        x, y = pr.centre(node["box"])
+        return box[0] <= x <= box[2] and box[1] <= y <= box[3]
+
+    # A row of an answer is one that a finger pushes, as wide as the list, with words in it that are none of the row's own.
+    rows = []
+    for node in inside:
+        if not node["push"] or node["box"][2] - node["box"][0] < 700:
+            continue
+        said = node["names"] + [name for other in inside if other is not node and within(node["box"], other) for name in other["names"]]
+        if said and not any(name in ours for name in said):
+            rows.append(node)
+    rows = [one for one in rows if not any(other is not one and other["box"] != one["box"] and other["box"][1] <= one["box"][1]
+                                           and one["box"][3] <= other["box"][3] for other in rows)]
+    more = next((node["box"] for node in inside if MORE in node["names"]), None)
+    every = next((node["box"] for node in inside if all_in(service) in node["names"]), None)
+    said = [line for line in lines if line not in ours]
+    return {"lines": said, "rows": len(rows), "more": more, "all": every, "boxes": [node["box"] for node in rows]}
+
+
+def answers(nodes, words, service):
+    """The answers under the row, as their lines say them; none while there are none."""
+    found = under(nodes, words, service)
+    if not found or not found["rows"]:
+        return []
+    return found["lines"]
+
+
+# The apps.
+
+def car_running():
+    return adb("shell", "pidof", CAR).strip()
+
+
+def car_said():
+    """What myCar's door wrote in the log since it is on the phone: never the words."""
+    return re.findall(r"door: .*", adb("shell", "logcat", "-d", "-v", "raw", "-s", "myCar:I", "myCar:W"))
+
+
+def door_state():
+    found = re.search(r'name="myglass_door">(\w+)<', adb("shell", f"cat {CAR_PREFS} 2>/dev/null"))
+    return found[1] if found else "none"
+
+
+def opened_in_browser(before):
+    """What the browser of the test was given since [before] lines of its log, by its shape: never the words."""
+    lines = re.findall(r"opened .*", adb("shell", "logcat", "-d", "-v", "raw", "-s", "Browser:I"))
+    return lines[before:]
+
+
+def browser_lines():
+    return len(re.findall(r"opened .*", adb("shell", "logcat", "-d", "-v", "raw", "-s", "Browser:I")))
+
+
+def online():
+    return pr.until(lambda: re.search(r"Active default network: \d", adb("shell", "dumpsys", "connectivity")), 40)
+
+
+def to_search(words):
+    """The search from its button on the Home, these words typed in its field (or touched among the recent searches, where they
+    are), and the keyboard put away."""
+    pr.home()
+    pr.search_door()
+    field = pr.find(pr.FIELD)
+    if pr.find(pr.RECENT) and pr.find(words):
+        pr.tap(words)
+        note(f"«{words}» touched among the recent searches")
+        time.sleep(2)
+    else:
+        pr.type_in(words)
+    if not pr.wait(words, within=12):
+        raise Unseen(f"{words} is not in the field. On the screen: {pr.words()}")
+    pr.begin_to_scroll(field)
+
+
+def bring_row(words, service, *also, within=15):
+    wanted = row(words, service)
+    if not pr.wait(wanted, *also, within=within):
+        pr.bring(wanted)
+    if not pr.wait(wanted, *also, within=5):
+        nodes = look()
+        rows = [name for name in texts_of(nodes) if name.startswith("Cerca “")]
+        raise Wrong(f"there is no row «{wanted}»{' with ' + ', '.join(also) if also else ''}: the rows are {rows or 'none'}. On the screen: {pr.words()}")
+
+
+def ask(words, service, picture, within=25):
+    """A touch on the row of [service] for [words] (still for a moment first, as a person's finger, and as Arrivals wants), and
+    what comes under it, when: {'asking': s, 'answers': s, 'lines': [...], 'said': what the row says instead, 'door': ms}."""
+    target = row(words, service)
+    time.sleep(1)
+    box = pr.find(target)
+    if not box:
+        raise Unseen(f"«{target}» is not on the screen. On the screen: {pr.words()}")
+    door_before = len(car_said())
+    begun = time.monotonic()
+    pr.touch("swipe", *pr.centre(box) * 2, 60)
+    seen = {"asking": None, "answers": None, "lines": [], "said": None}
+    while time.monotonic() - begun < within:
+        nodes = look()
+        now = time.monotonic() - begun
+        if seen["asking"] is None and has(nodes, asking(service)):
+            seen["asking"] = now
+        for other in (late(service), OFFLINE, "Niente con queste parole"):
+            if has(nodes, other):
+                seen["said"] = other
+        found = answers(nodes, words, service)
+        if found:
+            seen["answers"], seen["lines"] = now, found
+            all_lines.extend(found)
+            break
+        if seen["said"]:
+            break
+    door = car_said()[door_before:]
+    seen["door"] = [line for line in door if line.startswith(f"door: {service.lower()}") or "door: cinema" in line or "page" in line]
+    if seen["answers"] is not None:
+        # The covers come a moment after the lines.
+        first = next((line for line in seen["lines"] if pr.find(line)), None)
+        if first:
+            pr.on_screen(lambda: pr.covered(first), 8)
+    pr.picture(picture)
+    return seen
+
+
+def timeline(seen):
+    parts = []
+    if seen["asking"] is not None:
+        parts.append(f"«Chiedo a …» seen at {seen['asking']:.1f} s")
+    if seen["answers"] is not None:
+        parts.append(f"answers seen at {seen['answers']:.1f} s (a look at the screen takes 1-3 s)")
+    if seen["said"]:
+        parts.append(f"the row says «{seen['said']}»")
+    if seen["door"]:
+        parts.append("myCar: " + "; ".join(seen["door"]))
+    return ", ".join(parts) or "nothing came"
+
+
+# The steps.
+
+def install():
+    said = pr.prepare()
+    pr.opened()
+    return said
+
+
+def light_photo():
+    """The user's Home: the light theme over a dark photo, still."""
+    pr.put_photos()
+    pr.start_with({**pr.settings(), "theme": "light", "photo": "night.png"})
+    pr.home()
+    time.sleep(2)
+    pr.picture("01-home")
+    if pr.theme_of(pr.settings()) != "light":
+        raise Wrong(f"the theme is {pr.theme_of(pr.settings())}")
+    return "Chiaro over the dark photo"
+
+
+def mycar_in():
+    """myCar installed as from its Release, with Spotify and Deezer on in its Music, as the user has them; never opened. And
+    the browser of the test, made the browser of the phone."""
+    done = subprocess.run(["adb", "install", "-r", str(APKS / "mycar.apk")], capture_output=True, text=True, timeout=180)
+    if "Success" not in done.stdout:
+        raise Wrong(f"Android refused myCar: {(done.stdout + done.stderr).strip()[-300:]}")
+    folder = f"/data/user/0/{CAR}/shared_prefs"
+    made = f"[ -d {folder} ] || {{ mkdir {folder}; chown $(stat -c %U:%G {folder}/..) {folder}; chcon $(stat -c %C {folder}/..) {folder}; }}"
+    adb("shell", f"{made}; cat > {CAR_PREFS}; chown $(stat -c %U:%G {folder}) {CAR_PREFS}; chmod 660 {CAR_PREFS}; chcon $(stat -c %C {folder}) {CAR_PREFS}",
+        input=CAR_SETTINGS)
+    if "web_music_on" not in adb("shell", f"cat {CAR_PREFS}"):
+        raise Unseen("myCar's settings could not be written")
+    done = subprocess.run(["adb", "install", "-r", str(APKS / "browser.apk")], capture_output=True, text=True, timeout=120)
+    if "Success" not in done.stdout:
+        raise Unseen(f"Android refused the browser of the test: {(done.stdout + done.stderr).strip()[-300:]}")
+    adb("shell", f"cmd role add-role-holder android.app.role.BROWSER {BROWSER} 0")
+    opens = pr.browser()
+    if opens != BROWSER:
+        raise Unseen(f"an address opens in {opens}, and not in the browser of the test")
+    version = re.findall(r"versionName=\S+", adb("shell", "dumpsys", "package", CAR))[:1]
+    return f"myCar {version[0] if version else '?'}, {'running' if car_running() else 'not running'}; addresses open in the browser of the test"
+
+
+def card():
+    """In a new life of myGlass's process, on the still Home, the card comes by itself: myCar, and the services it has on."""
+    begun = time.monotonic()
+    pr.asked_anew()
+    restarted = time.monotonic() - begun
+    if not pr.on_screen(lambda: pr.find(pr.FOUND_CAR), pr.FOUND_WITHIN):
+        raise Wrong(f"no card «{pr.FOUND_CAR}» in {pr.FOUND_WITHIN} s. myCar is {'running' if car_running() else 'not running'}. On the screen: {pr.words()}")
+    came = time.monotonic() - begun
+    times["card"] = came
+    pr.picture("02-card")
+    nodes = look()
+    missing = [name for name in SERVICES if not has(nodes, name)]
+    told = [name for name in texts_of(nodes) if "myCar" in name]
+    note(f"the card says: {told}")
+    if missing:
+        raise Wrong(f"the card came after {came:.1f} s, without {missing}: it has {texts_of(nodes)}")
+    return f"after {came:.1f} s ({restarted:.1f} of them to start myGlass again), with {', '.join(SERVICES)}; myCar is {'running' if car_running() else 'not running'}"
+
+
+def yes():
+    begun = time.monotonic()
+    pr.tap(pr.ADD_FOUND)
+    if not pr.until(lambda: door_state() == "ready", 15):
+        raise Wrong(f"after the yes myCar's door is {door_state()}")
+    ready = time.monotonic() - begun
+    if not pr.on_screen(lambda: not pr.find(pr.FOUND_CAR), 15):
+        raise Wrong(f"after the yes the card stayed. On the screen: {pr.words()}")
+    pr.picture("03-yes")
+    return f"myCar's door is ready after {ready:.1f} s, and the card is gone"
+
+
+def the_row():
+    """The words typed, and Spotify's row with what it says: songs from myCar."""
+    to_search(WORDS)
+    bring_row(WORDS, "Spotify", SONGS_HERE)
+    pr.picture("04-row")
+    nodes = look()
+    rows = [node["text"] for node in nodes if node["text"].startswith("Cerca “")]
+    listed = [node["text"] for node in nodes if node["text"] in (SONGS_HERE, VIDEOS_HERE, OPENS)]
+    note(f"the rows: {rows}; under them: {listed}")
+    twice = sorted({name for name in rows if rows.count(name) > 1})
+    if twice:
+        raise Wrong(f"two rows for one service: {twice}")
+    return f"«{row(WORDS, 'Spotify')}» with «{SONGS_HERE}»; rows {rows}"
+
+
+def cold():
+    """myCar closed first, as after a swipe from the recent apps: the touch wakes it, and its web engine, cold."""
+    adb("shell", f"am force-stop {CAR}")
+    time.sleep(2)
+    if car_running():
+        raise Unseen("myCar could not be closed")
+    bring_row(WORDS, "Spotify", SONGS_HERE)
+    seen = ask(WORDS, "Spotify", "05-songs-cold")
+    times["cold"] = seen["answers"]
+    note(f"cold: {timeline(seen)}")
+    note(f"cold, the answers: {seen['lines'][:12]}")
+    if seen["answers"] is None:
+        raise Wrong(f"no songs under Spotify's row in 25 s: {timeline(seen)}. On the screen: {pr.words()}")
+    found = under(look(), WORDS, "Spotify")
+    if not any("Bohemian Rhapsody" in line for line in seen["lines"]) or not any("Queen" in line for line in seen["lines"]):
+        raise Wrong(f"the songs are not those of the words: {seen['lines'][:8]}")
+    covers = [line for line in seen["lines"][:6] if pr.find(line) and pr.covered(line)]
+    problems = []
+    if found and found["rows"] != 3:
+        problems.append(f"{found['rows']} songs before «Mostra altri», not 3")
+    if found and not found["more"]:
+        problems.append("no «Mostra altri» under them")
+    if not covers:
+        problems.append("no cover in the frame of any song")
+    if problems:
+        raise Wrong(f"{timeline(seen)}; " + "; ".join(problems))
+    return f"{timeline(seen)}; {found['rows'] if found else '?'} songs, then «Mostra altri»; covers on {len(covers)} lines"
+
+
+def more():
+    nodes = look()
+    found = under(nodes, WORDS, "Spotify")
+    if not found or not found["more"]:
+        raise Unseen(f"no «Mostra altri» under Spotify's songs. On the screen: {pr.words()}")
+    before = found["rows"]
+    pr.touch("swipe", *pr.centre(found["more"]) * 2, 60)
+    time.sleep(3)
+    pr.picture("06-more")
+    after = under(look(), WORDS, "Spotify")
+    pr.bring(all_in("Spotify"))
+    pr.picture("07-all-row")
+    last = under(look(), WORDS, "Spotify") or {}
+    note(f"after «Mostra altri»: {after['lines'] if after else '?'}")
+    if not after or after["rows"] <= before:
+        raise Wrong(f"«Mostra altri» showed no more songs: {before} before, {after['rows'] if after else '?'} after")
+    if not pr.find(all_in("Spotify")):
+        raise Wrong(f"there is no «{all_in('Spotify')}» at the end. On the screen: {pr.words()}")
+    return f"{before} songs, then {after['rows']} in sight; «{all_in('Spotify')}» at the end{' (with the songs above it)' if last.get('rows') else ''}"
+
+
+def song():
+    """A touch on a song: with no app of Spotify on the phone, it opens in the browser, on the song."""
+    found = under(look(), WORDS, "Spotify")
+    if not found or not found["boxes"]:
+        pr.bring(SONGS_HERE)
+        found = under(look(), WORDS, "Spotify")
+    if not found or not found["boxes"]:
+        raise Unseen(f"no song in sight. On the screen: {pr.words()}")
+    before = browser_lines()
+    box = found["boxes"][0]
+    pr.touch("swipe", *pr.centre(box) * 2, 60)
+    if not pr.until(lambda: opened_in_browser(before), 15):
+        raise Wrong(f"a touch on a song opened nothing in the browser. In front: {pr.front()}")
+    time.sleep(2)
+    pr.picture("08-song-opened")
+    opened = opened_in_browser(before)
+    pr.back()
+    time.sleep(2)
+    if not re.match(r"opened https://open\.spotify\.com/track/\(22 letters and digits\) from " + re.escape(APP), opened[0]):
+        raise Wrong(f"the song opened {opened}")
+    return opened[0]
+
+
+def warm():
+    """Other words, with myCar awake: what a second search takes."""
+    to_search(AGAIN)
+    bring_row(AGAIN, "Spotify", SONGS_HERE)
+    awake = bool(car_running())
+    seen = ask(AGAIN, "Spotify", "09-songs-warm")
+    times["warm"] = seen["answers"]
+    note(f"warm ({'myCar awake' if awake else 'myCar was not running'}): {timeline(seen)}")
+    note(f"warm, the answers: {seen['lines'][:12]}")
+    if seen["answers"] is None:
+        raise Wrong(f"no songs: {timeline(seen)}. On the screen: {pr.words()}")
+    if not any("ABBA" in line for line in seen["lines"]):
+        raise Wrong(f"the songs are not those of the words: {seen['lines'][:8]}")
+    return f"{'myCar awake' if awake else 'myCar asleep'}: {timeline(seen)}"
+
+
+def all_results():
+    """«Tutti i risultati in Spotify», at the end of the songs: the page of Spotify's results, in the browser."""
+    pr.bring(all_in("Spotify"))
+    before = browser_lines()
+    pr.tap(all_in("Spotify"))
+    if not pr.until(lambda: opened_in_browser(before), 15):
+        raise Wrong(f"«{all_in('Spotify')}» opened nothing in the browser. In front: {pr.front()}")
+    time.sleep(2)
+    pr.picture("10-all-opened")
+    opened = opened_in_browser(before)
+    pr.back()
+    time.sleep(2)
+    if not re.match(r"opened https://open\.spotify\.com/search/\(\d+ characters\)/tracks from " + re.escape(APP), opened[0]):
+        raise Wrong(f"it opened {opened}")
+    return opened[0]
+
+
+def videos():
+    """YouTube, among the videos: its row, a touch, the videos, and one that opens."""
+    to_search(WORDS)
+    pr.bring(row(WORDS, "YouTube"))
+    bring_row(WORDS, "YouTube", VIDEOS_HERE)
+    pr.picture("11-videos-row")
+    seen = ask(WORDS, "YouTube", "12-videos")
+    times["videos"] = seen["answers"]
+    note(f"YouTube: {timeline(seen)}")
+    note(f"YouTube, the answers: {seen['lines'][:12]}")
+    if seen["answers"] is None:
+        raise Wrong(f"no videos under YouTube's row: {timeline(seen)}. On the screen: {pr.words()}")
+    found = under(look(), WORDS, "YouTube")
+    before = browser_lines()
+    pr.touch("swipe", *pr.centre(found["boxes"][0]) * 2, 60)
+    if not pr.until(lambda: opened_in_browser(before), 15):
+        raise Wrong(f"a touch on a video opened nothing in the browser. In front: {pr.front()}")
+    time.sleep(2)
+    pr.picture("13-video-opened")
+    opened = opened_in_browser(before)
+    pr.back()
+    time.sleep(2)
+    if not re.match(r"opened https://www\.youtube\.com/watch\?v=\(11\) from " + re.escape(APP), opened[0]):
+        raise Wrong(f"the video opened {opened}; {timeline(seen)}")
+    return f"{timeline(seen)}; {opened[0]}"
+
+
+def offline():
+    """No network: the row says so, and offers the page."""
+    adb("shell", "cmd connectivity airplane-mode enable")
+    time.sleep(4)
+    try:
+        to_search(WORDS)
+        bring_row(WORDS, "Spotify", SONGS_HERE)
+        seen = ask(WORDS, "Spotify", "14-offline", within=20)
+        time.sleep(2)
+        pr.picture("14-offline")
+        nodes = look()
+        note(f"no network: {timeline(seen)}")
+        if not has(nodes, OFFLINE):
+            raise Wrong(f"no network, and the row does not say «{OFFLINE}»: {timeline(seen)}. On the screen: {pr.words()}")
+        if not has(nodes, all_in("Spotify")):
+            raise Wrong(f"no network, and there is no «{all_in('Spotify')}» under the row. On the screen: {pr.words()}")
+        return f"{timeline(seen)}, with «{all_in('Spotify')}»"
+    finally:
+        adb("shell", "cmd connectivity airplane-mode disable")
+        online()
+        pr.back()
+
+
+def killed():
+    """myCar killed while it searches, as Android kills an app it needs the memory of: myGlass stays, and says something true."""
+    to_search(WORDS)
+    bring_row(WORDS, "Spotify", SONGS_HERE)
+    time.sleep(1)
+    process = pr.running()
+    box = pr.find(row(WORDS, "Spotify"))
+    pr.touch("swipe", *pr.centre(box) * 2, 60)
+    if not pr.until(lambda: car_running(), 8):
+        raise Unseen("myCar did not start for the search")
+    time.sleep(1.5)
+    adb("shell", f"kill -9 {car_running()}")
+    begun = time.monotonic()
+    lines = []
+    while time.monotonic() - begun < 20:
+        nodes = look()
+        found = under(nodes, WORDS, "Spotify") or {}
+        lines = found.get("lines", [])
+        if any(has(nodes, text) for text in (late("Spotify"), OFFLINE)) or found.get("rows"):
+            break
+    pr.picture("15-killed")
+    after = [name for name in texts_of(look()) if name in (late("Spotify"), asking("Spotify"), OFFLINE, all_in("Spotify"))]
+    note(f"myCar killed 1.5 s into the search: under the row {lines[:6]}; {after}")
+    if pr.running() != process:
+        raise Wrong(f"myGlass's process was {process}, and is {pr.running() or 'none'}")
+    if asking("Spotify") in after:
+        raise Wrong(f"20 s after myCar was killed the row still says «{asking('Spotify')}»")
+    # Again: myCar wakes for the next touch.
+    seen = ask(WORDS, "Spotify", "16-after-killed")
+    note(f"after it was killed, again: {timeline(seen)}")
+    if seen["answers"] is None:
+        raise Wrong(f"after myCar was killed, a new touch brought nothing: {timeline(seen)}")
+    return f"the row said {after or 'nothing'} 20 s after; a new touch: {timeline(seen)}"
+
+
+def page_switch(want):
+    """The switch of myCar on the page of the search, touched until myCar's door is as [want] (ready, or not)."""
+    if not pr.find(SWITCH_SAYS):
+        pr.where_to_look()
+        pr.bring(PAGE_CARD)
+        pr.bring(SWITCH_SAYS)
+    state = pr.read_aloud(SWITCH_SAYS)
+    for target in (SWITCH_SAYS, SWITCH):
+        if (door_state() == "ready") == want:
+            break
+        if pr.find(target):
+            pr.tap(target)
+            pr.until(lambda: (door_state() == "ready") == want, 8)
+    return state
+
+
+def switch():
+    """The switch «myCar» of the page, off and on again, as it says and as myCar keeps it."""
+    pr.home()
+    pr.search_door()
+    pr.where_to_look()
+    pr.bring(PAGE_CARD)
+    pr.bring(SWITCH_SAYS)
+    pr.picture("17-page")
+    nodes = look()
+    shown = [name for name in texts_of(nodes) if name in (SWITCH, SWITCH_SAYS, ANSWERS_CAR)]
+    state = pr.read_aloud(SWITCH_SAYS)
+    note(f"the page: {shown}, the switch says {state}, myCar's door is {door_state()}")
+    if SWITCH_SAYS not in shown:
+        raise Wrong(f"the page has no «{SWITCH_SAYS}». On the screen: {pr.words()}")
+    if state != "on" or door_state() != "ready":
+        raise Wrong(f"with myCar added the switch says {state}, and the door is {door_state()}")
+    page_switch(False)
+    if door_state() == "ready":
+        raise Wrong(f"the switch was touched, and myCar's door is still {door_state()}")
+    off = pr.read_aloud(SWITCH_SAYS)
+    pr.picture("18-page-off")
+    pr.back_to_search()
+    to_search(WORDS)
+    time.sleep(2)
+    nodes = look()
+    rows = [name for name in texts_of(nodes) if name.startswith("Cerca “")]
+    pr.picture("19-search-off")
+    door_off = door_state()
+    note(f"switched off ({off}, door {door_off}): the rows {rows}")
+    if any(name in (row(WORDS, "Spotify"), row(WORDS, "YouTube")) for name in rows):
+        raise Wrong(f"myCar is off, and its rows are there: {rows}")
+    page_switch(True)
+    on = pr.read_aloud(SWITCH_SAYS)
+    if door_state() != "ready":
+        raise Wrong(f"the switch was touched again, and myCar's door is {door_state()}")
+    pr.back_to_search()
+    to_search(WORDS)
+    bring_row(WORDS, "Spotify", SONGS_HERE)
+    seen = ask(WORDS, "Spotify", "20-search-on")
+    note(f"switched on again ({on}): {timeline(seen)}")
+    if seen["answers"] is None:
+        raise Wrong(f"switched on again, the touch brought nothing: {timeline(seen)}")
+    return f"off: the switch says {off}, the door is {door_off}, no rows of myCar; on again: {on}, {timeline(seen)}"
+
+
+def kept():
+    """Closed without opening anything, and found again from its button: the songs that were there, with nobody asked again."""
+    before = len(car_said())
+    found = answers(look(), WORDS, "Spotify")
+    if not found:
+        raise Unseen(f"no songs to keep. On the screen: {pr.words()}")
+    pr.back()
+    pr.home()
+    pr.go(pr.on("Cerca"), WORDS, within=15)
+    time.sleep(3)
+    pr.begin_to_scroll(pr.find(WORDS))
+    pr.bring(row(WORDS, "Spotify"))
+    again = answers(look(), WORDS, "Spotify")
+    pr.picture("21-kept")
+    asked = len(car_said()) - before
+    note(f"found again: {again[:6]}; myCar asked {asked} more times")
+    if not again:
+        raise Wrong(f"the search found again has no songs under Spotify's row. On the screen: {pr.words()}")
+    if asked:
+        raise Wrong(f"the search found again asked myCar {asked} times more")
+    return f"{len(again)} lines of songs, with nobody asked"
+
+
+def sixteen(phrase):
+    """[phrase] as UTF-16-LE writes it, small letters, with up to six characters of any kind between its words."""
+    first, second = (re.escape(word.encode("utf-16-le")) for word in phrase.split())
+    return first + rb".{0,12}" + second
+
+
+def quiet():
+    """Nothing of the words, or of what was found, in the log, nor in the files of myGlass (but the words among the recent
+    searches) and of myCar."""
+    problems, says = [], []
+    titled = {word.lower() for line in all_lines for word in re.findall(r"[A-Za-zÀ-ÿ]{5,}", line)} - {
+        "bohemian", "rhapsody", "dancing", "spotify", "youtube", "deezer", "raiplay", "twitch"}
+    secret = {"bohemian", "rhapsody", "dancing", "queen", *sorted(titled)[:30]}
+    note(f"what is looked for: {len(secret)} words, those typed and those of {len(all_lines)} lines that were found")
+    try:
+        says.append(pr.nothing_told(secret))
+    except Wrong as wrong:
+        problems.append(str(wrong))
+    whole = subprocess.run(["adb", "exec-out", "logcat -d -b main,system,events,crash"], capture_output=True, timeout=300).stdout.decode("utf-8", "replace")
+    told = [line for line in whole.splitlines() if re.search(PHRASES, line, re.I) and "AccessibilityNodeInfoDumper" not in line]
+    if told:
+        (OUT / "log-told.txt").write_text("\n".join(line[:300] for line in told))
+        problems.append(f"{len(told)} lines of the whole log have the words: log-told.txt")
+    says.append(f"{len(whole.splitlines())} lines of the whole log, {len(told)} with the words (uiautomator's own left out)")
+    files = pr.kept_by(APP)
+    try:
+        says.append(pr.kept_nowhere(secret, files, "the songs"))
+    except Wrong as wrong:
+        problems.append(str(wrong))
+    jpegs = [name for name, inside in files.items() if inside[:3] == b"\xff\xd8\xff"]
+    if jpegs:
+        problems.append(f"myGlass keeps JPEG pictures, which covers are: {jpegs[:5]}")
+    car_list = {name: inside for name, inside in files.items() if b"spotify" in inside.lower() and "/no_backup/" in name}
+    for name, inside in car_list.items():
+        note(f"{name}: {inside[:600].decode('utf-8', 'replace')}")
+    car_files = pr.kept_by(CAR)
+    leaks = sorted(name for name, inside in car_files.items() if re.search(PHRASES.encode(), inside, re.I)
+                   or any(re.search(sixteen(phrase), inside.lower(), re.S) for phrase in (WORDS, AGAIN)))
+    if leaks:
+        problems.append(f"the words are in myCar's files: {leaks[:8]}")
+    says.append(f"{len(car_files)} files of myCar, {len(leaks)} with the words (as UTF-8 or UTF-16-LE)")
+    if problems:
+        raise Wrong("; ".join(problems))
+    return "; ".join(says)
+
+
+STEPS = [
+    ("install", "the release of myGlass, opened the first time", install, True),
+    ("home", "the light theme over a dark photo, the Home still", light_photo, True),
+    ("mycar", "myCar's release installed, with Spotify and Deezer on in its Music; the browser of the test", mycar_in, True),
+    ("card", "the card «Ho trovato myCar» by itself, on the still Home of a new life of myGlass", card, True),
+    ("yes", "«Aggiungi alla ricerca»: myCar's door is ready", yes, True),
+    ("row", f"«{WORDS}»: Spotify's row says that songs come here, with myCar", the_row, True),
+    ("cold", "myCar closed, a touch on Spotify's row: songs, with who sings them and covers, and when", cold, False),
+    ("more", "«Mostra altri» shows more songs, and «Tutti i risultati in Spotify» is at the end", more, False),
+    ("song", "a touch on a song opens open.spotify.com/track/… in the browser", song, False),
+    ("warm", f"«{AGAIN}» with myCar awake: when the songs come", warm, False),
+    ("all", "«Tutti i risultati in Spotify» opens Spotify's page of results", all_results, False),
+    ("videos", "YouTube among the videos: its row, the videos, one that opens", videos, False),
+    ("offline", "no network: the row says so, with «Tutti i risultati in Spotify»", offline, False),
+    ("killed", "myCar killed while it searches: myGlass stays, the row says something true, and a new touch works", killed, False),
+    ("switch", "the switch «myCar» of the page, off and on again", switch, False),
+    ("kept", "the search closed and found again keeps its songs, and asks nobody", kept, False),
+    ("quiet", "nothing of the words or of the songs in the log, nor in the files of the two apps", quiet, False),
+]
+
+
+def main():
+    begun = time.monotonic()
+    verdicts, over = [], ""
+    report = OUT / "songs.txt"
+    report.write_text(f"The songs of myCar in the search of myGlass, Android {adb('shell', 'getprop', 'ro.build.version.release').strip()}\n")
+    for name, what, run, needed in STEPS:
+        global said_lines
+        said_lines = []
+        if over:
+            verdict, why, took = "not seen", over, 0.0
+        else:
+            since = time.monotonic()
+            verdict, why = "ok", ""
+            try:
+                why = run() or ""
+            except Unseen as error:
+                verdict, why = "not seen", str(error)
+            except Wrong as error:
+                verdict, why = "FAIL", str(error)
+            except (pr.Gone, subprocess.TimeoutExpired):
+                verdict, why, over = "FAIL", "the emulator does not answer any more", "the emulator does not answer any more"
+            except Exception as error:
+                traceback.print_exc()
+                verdict, why = "FAIL", f"this script broke: {type(error).__name__}: {error}"
+            took = time.monotonic() - since
+            if verdict != "ok":
+                pr.picture(f"{name}-not-as-it-should")
+            try:
+                ended = pr.health()
+            except pr.Gone:
+                ended, over = "the emulator does not answer any more", "the emulator does not answer any more"
+            if ended:
+                verdict, why = "FAIL", f"{why}; {ended}" if why else ended
+            if needed and verdict != "ok":
+                over = f"{name} is not as it should be, and what comes after needs it"
+        line = f"{verdict:<10}{name}: {what}. {why} [{took:.0f} s]"
+        print(f"[{time.monotonic() - begun:5.0f} s] {line}", flush=True)
+        verdicts.append(verdict)
+        with report.open("a") as out:
+            out.write(line + "\n" + "".join(said + "\n" for said in said_lines))
+    with report.open("a") as out:
+        out.write("\nmyCar's door, in the log (never the words):\n" + "".join(f"  {line}\n" for line in car_said()[-40:]))
+        out.write("The browser of the test, in the log:\n" + "".join(f"  {line}\n" for line in opened_in_browser(0)))
+        out.write("Times: " + ", ".join(f"{what} {took:.1f} s" if took is not None else f"{what} none" for what, took in times.items()) + "\n")
+        out.write(f"\n{verdicts.count('ok')} ok, {verdicts.count('FAIL')} FAIL, {verdicts.count('not seen')} not seen, in {time.monotonic() - begun:.0f} s\n")
+    try:
+        pr.keep_logs()
+    except Exception:
+        traceback.print_exc()
+    print(report.read_text(), flush=True)
+    sys.exit(1 if "FAIL" in verdicts or "not seen" in verdicts else 0)
+
+
+if __name__ == "__main__":
+    main()

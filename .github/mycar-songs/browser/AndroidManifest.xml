@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The browser of the emulators of this branch, and of nobody else: it opens nothing, it only says which address it was
+     given, by its shape and never with the words in it, in the log and on its screen. Made the browser of the phone, it is
+     where myGlass sends a song whose app is not there. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.example.browser">
+    <uses-sdk android:minSdkVersion="31" android:targetSdkVersion="35" />
+    <application android:label="Browser of the test" android:hasCode="true">
+        <activity android:name="browser.Open" android:exported="true" android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
