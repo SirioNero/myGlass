@@ -353,6 +353,30 @@
     ci vive. La ricerca è com'era: la cucina è una riga per ogni cosa, col suo tasto, e niente plancia; Ginevra è solo un
     contatto, e la casa non c'è fino in fondo alla pagina (`somewhere`); mai una chiamata `lights`), `house-people-quiet` (come `house-quiet`, dopo le persone, e nemmeno dov'è una di
     loro).
+  - `jot`, le note della ricerca, con l'amica come casa che scrive note (`house-notes`: tre elenchi, Note e due Spesa, di righe
+    di 30 lettere al più; è anche un'app di note, con `CREATE_NOTE`; nel log dice cosa le si chiede e com'è finita, e di una nota
+    che riceve la lunghezza e lo SHA-256, mai il testo) e la casa già accesa, ma dove vanno le note non l'ha scelto nessuno
+    (`A_JOT_HOUSE`): `jot-choose` (nella pagina "Ricerca" «Scrivi le note in» ha «Nessun posto», scelto, «Note», «Spesa»,
+    «Spesa (2)» e «Friend»; l'amica riceve `lists` e nessuna riga; scelto «Note» col dito, `granted.json` ha l'elenco col suo
+    nome e le sue 30 lettere, `search.json` solo `"notes": "house"`; foto `jot-choose-first` e `jot-choose-list`), `jot-write`
+    (Vai sulla tastiera non scrive niente; un tocco sulla riga ne scrive una, e la riga dice «Scritta in Note» con le parole e
+    Annulla, che la toglie; due tocchi svelti una sola; con l'amica lenta, `house-notes-slow` (14 s, e myGlass ne aspetta 12),
+    «Forse scritta in Note», anche dopo la risposta tarda, e un tocco lì non fa niente; le parole restano nel campo; foto
+    `jot-written` e `jot-maybe`), `jot-quiet` (niente di quello che si è scritto nel log di myGlass né nei suoi file).
+  - `jot-more`, con l'elenco Note già scelto (`A_JOT`): `jot-app` (scelta «Friend» come app di note, la riga dice «Si apre
+    Friend col testo» e un tocco la apre con le parole, che il suo log conferma con lo SHA-256; alla casa niente, e la ricerca
+    si chiude; con «Nessun posto» né riga né proposta), `jot-copy` (una copia ha `"notes": "house"` e niente dell'elenco né del
+    suo nome; rimessa dove non c'è niente di permesso, la pagina dice «Era scelto nella copia: sceglilo qui» e la riga non c'è
+    finché un dito non lo sceglie), `jot-more-quiet` (come `jot-quiet`).
+  - `jot-fails`, anche lui con l'elenco già scelto: `jot-fails` (l'amica occupata, `house-notes-busy`: «Riprova tra poco»;
+    senza la sua casa, `house-notes-away`: «L’elenco non risponde»; senza l'elenco, `house-notes-gone`: «L’elenco non c’è più»,
+    e un tocco apre la pagina, dove l'elenco non è più scelto; che non permette più le note, `house-notes-off`: lo dice la riga
+    prima del tocco, che apre l'amica e non scrive; troppo lungo, detto prima, e non parte; `house-notes-late`: «Troppo tardi
+    per annullare»; la Plancia di prima delle note, `house-open`: nessuna riga, e la pagina dice di aggiornarla e non chiede
+    elenchi; una foto di ognuno, `jot-fails-*`), `jot-fails-quiet` (come `jot-quiet`).
+  - `jot-seen`: `jot-themes` (foto: la riga prima del tocco, scritta con Annulla, forse scritta, e la pagina, sotto Chiaro,
+    Scuro e coi caratteri al 200%). E in `jot-seen-more`, per stare nei 12 minuti, `jot-themes-photo`: tutto quello che la
+    riga può dire, la proposta «Fanne una nota» e la riga verso un'app di note, sotto Chiaro sopra la foto scura.
   - `players`, con l'amica app di musica e spenta (`player_is`): `player-offer` (con tutti gli altri posti tra quelli da non
     proporre, per ultima nei risultati c'è «Cerca anche nelle app di musica», foto `player-offer-found`; un tocco apre la pagina
     "Ricerca" con «Dentro le app di musica» e l'amica in vista senza che un dito la scorra, foto `player-offer-page`, e l'amica
@@ -770,6 +794,11 @@
       chi ha lo schermo letto le copie dicono anche il profilo, come Android (`getUserBadgedLabel`: «Aegis lavoro»), e le app
       del telefono il nome solo: uiautomator dà alla casella di un'icona anche un nodo senza parole, e si leggono tutti.
       Il gruppo dura 4 minuti e mezzo con Android 15, 5 con la 17 (27 dicembre 2026).
+    - `apps-notes`, anche lui solo col suo nome, con le sole app di note vere che F-Droid ha tra le note (`REAL_NOTES`:
+      Notally, Omni Notes, Fossify Notes e Notes): sono nella pagina "Ricerca", e scelta ognuna un tocco sulla riga la apre con
+      le parole. Una foto di ognuna aperta (`apps-notes-<pacchetto>.png`), e l'esito dice di ognuna se le parole sono sul suo
+      schermo: un'app si consiglia solo se si è vista così. Notesnook e Joplin non ci sono: prima vogliono la loro riga in
+      `real_apps.py`, con versione e SHA-256 dall'indice firmato di F-Droid.
 
     Il 26 dicembre 2026 `apps` e `apps-menus` duravano da 10 a 11 minuti e mezzo, `apps-offers` 7 al più. Il 27, con Android
     15 e 17, `apps-widgets` 410 e 521 s, `apps-widgets-more` 580 e 615, `apps-glass` 284 e 326, `apps-sizes` 428 e 476,
