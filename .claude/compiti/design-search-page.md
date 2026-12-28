@@ -7,3 +7,5 @@ riscrive tutto quando la strada è scelta e la scheda è disegnata.
   poi il paragrafo su cosa resta sul telefono, 32 dp sotto.
 - Strada A: «Cosa trova» come elenco di gruppi chiusi (`Fold` in `Rows`), ognuno dice sotto il titolo cosa trova e cosa no.
 - Strada B: le fonti come capsule che si accendono e si spengono, il resto in gruppi chiusi.
+- Scheda: angoli concentrici con quelli dello schermo, icone sovrapposte con l'anello del colore della scheda, capsule in
+  righe pari (2+2), «Aggiungi alla ricerca» e «Non ora» fermi in fondo alla scheda. Disegnata con una, due e tre app.
