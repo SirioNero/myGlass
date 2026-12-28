@@ -19831,12 +19831,13 @@ def fossify_new(typed, name, choose=None):
 
 
 def baikal_new_event():
-    """Point 8: «dentista martedì alle 15» from the card of the search to the page of Fossify Calendar, as it comes, the first time;
+    """Point 8: «dentista martedi alle 15» from the card of the search to the page of Fossify Calendar, as it comes, the first time;
     then another, with Lavoro chosen on the page if it is not; then a third, as it comes. Where Android has them, and, after DAVx5 has
     synced, what the server has."""
     said = []
-    for typed, name, choose in (("dentista martedì alle 15", "baikal-13-dentist", None), ("riunione giovedì alle 10", "baikal-13-meeting", "Lavoro"),
-                                ("cena venerdì alle 20", "baikal-13-dinner", None)):
+    # adb types no accented letter: the days as many type them, with none.
+    for typed, name, choose in (("dentista martedi alle 15", "baikal-13-dentist", None), ("riunione giovedi alle 10", "baikal-13-meeting", "Lavoro"),
+                                ("cena venerdi alle 20", "baikal-13-dinner", None)):
         card, first, last = fossify_new(typed, name, choose)
         said.append(f"«{typed}»: the card «{card[:120]}»; Fossify chose «{first}», saved in «{last}»")
     rows = adb("shell", f"content query --uri {EVENTS} --projection _id:title:calendar_id:dtstart:dtend:dirty:_sync_id --where "
@@ -19871,7 +19872,7 @@ def baikal_notes_account():
     baikal_look()
     davx5_login()
     ticked = davx5_tick(BAIKAL_EVERY)
-    baikal_press("Sincronizza ora", "Synchronize now", package=DAVX5, wait=1)
+    baikal_press("Sincronizza adesso", "Synchronize now", package=DAVX5, wait=1)
     count, seconds = provider_filled()
     time.sleep(20)
     adb("shell", "monkey", "-p", JTX, "-c", "android.intent.category.LAUNCHER", "1")
