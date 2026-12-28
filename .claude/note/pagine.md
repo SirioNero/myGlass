@@ -52,6 +52,9 @@
     o brillerebbe più del tasto da premere; lo guarda `PlaneTest`). L'accento pieno è della cosa
     da fare (`PillButton(main = true)`), una alla volta: nella scheda "Su tutto il telefono" il primo passo non ancora
     fatto, nell'editor «Salva»; e di quello che è acceso: un interruttore, la parte piena di un cursore, il tema in uso.
+    In una domanda (`Ask` in `ui/Ask.kt`) le due risposte stanno a destra, una accanto all'altra col no prima; dove non ci
+    stanno, coi caratteri grandi, sono una sotto l'altra, a 10 dp, quella che non è un no sopra, tutte e due larghe quanto la
+    colonna (`stacked`, `answersAt`, con `AskTest`).
   - Quello che si preme, colori compresi (`Swatches`), è disegnato alto 40 dp e si tocca da 48 (`finger`): chi prende i
     tocchi è più grande del disegno, e chi impagina vede solo il disegno, così niente si sposta. Da solo Compose dà a un
     tasto piccolo un tocco vicino solo dove sotto non c'è altro che prende tocchi (letto nei sorgenti).
@@ -122,7 +125,9 @@
     c'è il velo (sotto). In mezzo ci sono l'ora, l'anello della batteria e il giorno, di quando la pagina si è aperta. È un
     disegno, più fitto della Home; ma come stanno i suoi tre widget, la lastra e le tinte, non lo decide lei: lo sfondo è steso
     come su questo schermo, in piccolo (la scheda ne ha il mezzo), e lì si chiede a `standing`, la regola della Home, coi widget
-    nei loro posti veri (`FirstHome` in `ui/FirstHome.kt`, pura, con test). È anche sfocato quanto lei: di più, i nastri di
+    nei loro posti veri (`FirstHome` in `ui/FirstHome.kt`, pura, con test). Del giorno, che sulla Home è una parte sola che si
+    impagina da sé (`widget.md`), la scheda disegna il nome col colore del suo segno, quello dopo tutte le parti, e il numero con
+    quello della parte (`Shown.mark`). È anche sfocato quanto lei: di più, i nastri di
     Monokai dietro al giorno sbiadivano, e la sua data era verde dove la Home la scrive bianca. Torna con la Home in otto temi
     su nove, a ogni larghezza di una scheda; in Laguna la cresta chiara dell'onda in piccolo si perde, e su certi schermi la data
     è nell'accento dove la Home la scrive nel colore del testo.
