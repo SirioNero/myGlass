@@ -51,8 +51,8 @@ calendar, or a note in a list of your house.
 | an app you don't have | Apps to download, from the list of F-Droid that myGlass carries inside |
 | anything, then a tap | The first results from Wikipedia: *Show results from the web* |
 
-Close the search by mistake and it opens again as it was, for as long as you choose. Under the apps you use most are
-your last searches.
+Close the search by mistake and you find it as it was, for as long as you choose. Under the apps you use most are
+your recent searches.
 
 Contacts, events, files and messages stay out until you turn them on, each with its own permission. What you type
 stays on this phone, and the keyboard is asked not to learn it: the searches that took you somewhere stay under
