@@ -17454,10 +17454,19 @@ def baikal_allow():
     return f"events {looks().get('Events')}; Android {calendar_asked()}"
 
 
+def myglass_memory():
+    """What myGlass holds, in kB, as Android says it: all of it, and its parts."""
+    info = adb("shell", "dumpsys", "meminfo", APP)
+    return {key: int(found[1]) for key in ("TOTAL PSS", "Java Heap", "Native Heap", "Graphics") if (found := re.search(rf"{key}:\s+(\d+)", info))}
+
+
 def baikal_myglass():
     """myGlass as the user has it, before the calendars come: Chiaro over the dark photo, the widget of the events on the Home, the
-    events turned on from the search. The calendar of Android has nothing yet."""
+    events turned on from the search. The calendar of Android has nothing yet. What it holds with the events off, a minute after it
+    started, is the memory without them."""
     baikal_look()
+    time.sleep(60)
+    baikal_note(f"memory in kB on the Home, the events off: {myglass_memory()}")
     picture("baikal-0-home")
     said = baikal_allow()
     home()
@@ -17704,7 +17713,7 @@ def baikal_letters():
     """Point 2: the search opened, a word typed a letter at a time: when myGlass reads the calendar and how long it takes, and how many
     frames it draws after each letter; then the list scrolled. Its memory with the events, and a minute after the search, when they go."""
     home()
-    memory = lambda: {key: re.search(rf"{key}:\s+(\d+)", info)[1] for info in [adb("shell", "dumpsys", "meminfo", APP)] for key in ("TOTAL PSS", "Java Heap", "Native Heap", "Graphics") if re.search(rf"{key}:\s+(\d+)", info)}
+    memory = myglass_memory
     # What the searches before kept goes a minute after them: the first read is the one of somebody who searches now.
     time.sleep(65)
     before = memory()
