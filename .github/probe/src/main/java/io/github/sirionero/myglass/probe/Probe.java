@@ -16,7 +16,9 @@ import java.util.List;
  * (tag "probe", each line after the [run] it was given) what came back, after how long, how many songs carried MORE and how
  * many can be played. Not the words, nor the titles.
  *
- * <pre>am start -n io.github.sirionero.myglass/.probe.Probe --es run 3 --es words banda --es way patto</pre>
+ * <pre>am start -n io.github.sirionero.myglass/.probe.Probe --es run 3 --es words banda --es way patto [--el within 60000]</pre>
+ *
+ * [within]: how long it waits for all the answers, 40 s if not said (myGlass waits 15).
  *
  * The ways, with the signs of the agreement between myGlass and Xonos (io.github.sirionero.myglass.AGAIN, ALL, MORE):
  * patto     AGAIN; then, if the songs carry MORE, ALL on the same connection (what myGlass 0.9.0 does);
@@ -46,6 +48,7 @@ public class Probe extends Activity {
         run = String.valueOf(getIntent().getStringExtra("run"));
         words = String.valueOf(getIntent().getStringExtra("words"));
         way = String.valueOf(getIntent().getStringExtra("way"));
+        long within = getIntent().getLongExtra("within", WITHIN);
         begun = SystemClock.elapsedRealtime();
         say("asks in the way " + way);
         browser = new MediaBrowserCompat(this, new ComponentName("it.xonos.ma", "it.xonos.ma.playback.PlaybackService"),
@@ -70,9 +73,9 @@ public class Probe extends Activity {
                 }, null);
         browser.connect();
         main.postDelayed(() -> {
-            say("no answer in " + WITHIN + " ms");
+            say("no answer in " + within + " ms");
             end();
-        }, WITHIN);
+        }, within);
     }
 
     private void go() {

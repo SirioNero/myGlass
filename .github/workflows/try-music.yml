@@ -17,6 +17,10 @@ name: Try music
 # and writes what came back and when (.github/try_patto.py). Xonos takes it for myGlass because the Xonos of that job is built
 # from XONOS_REF with the certificate of the probe in place of myGlass's: here only, never in Xonos. Its results are in the
 # folders probe-<server>-<api>.
+#
+# This run (28 December): only the probe, on Android 17, with the slow server, and only the cases of CASES=quiet in
+# try_patto.py (Xonos closed between one question and the other; the server stopped, started again, paused). The emulators of
+# the published myGlass are not run (`if: false`); the matrices of before are written beside the ones of now.
 on:
   push:
     branches: ["ci/try-music", "ci/try-music-*"]
@@ -177,6 +181,8 @@ jobs:
   emulator:
     name: ${{ matrix.xonos }} ${{ matrix.server }} on ${{ matrix.api }}
     needs: apks
+    # Not in this run: only the probe (see the top).
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 75
     permissions:
@@ -276,10 +282,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: ["35", "37.0"]
+        # Before: ["35", "37.0"]; this run, Android 17 only.
+        api: ["37.0"]
         # The server: fast (the songs only), slow6 (a service more that takes 6 s to answer each search, with nothing), or
         # others6 (one that takes 6 s and has two songs of its own for each word: those that ALL brings more than AGAIN).
-        server: ["fast", "slow6", "others6"]
+        # Before: ["fast", "slow6", "others6"]; this run, the slow one only.
+        server: ["slow6"]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -326,6 +334,8 @@ jobs:
           XONOS: ${{ runner.temp }}/apks/xonos-probe.apk
           SERVER: ${{ matrix.server }}
           IDLE_MINUTES: ${{ env.IDLE_MINUTES }}
+          # all: the cases of before; quiet: those of this run (try_patto.py).
+          CASES: quiet
           EMULATOR_NAMES: qemu-system|crashpad_handl|netsimd
         with:
           api-level: ${{ matrix.api }}
