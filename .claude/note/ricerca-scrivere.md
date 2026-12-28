@@ -54,7 +54,9 @@
 - Com'è (`PlanCard.kt`), sorella di quella di un impegno trovato (`EventCard.kt`), senza fondo: a sinistra l'icona dell'app che lo
   apre, 40 dp, o il segno `NewDay` dove sarà Android a chiedere quale; il titolo con la maiuscola (`heading`, al più due righe);
   quando (`PlanWords.said`, a pezzi interi: «Martedì 29, alle 15:00», «Domani, lunedì 28, 09:00 – 10:00», «Martedì 12 – sabato
-  16 gennaio», «Ogni martedì, alle 18:00», l'anno solo oltre sei mesi), con le parole dei giorni di `events/`; e «Si apre in
+  16 gennaio», «Ogni martedì, alle 18:00», l'anno solo oltre sei mesi), con le parole dei giorni di `events/`, in un `FlowRow`:
+  dove non stanno le ore vanno sotto, intere, e un pezzo solo più largo della riga, come coi caratteri al 200%, va a capo tra le
+  sue parole, mai dentro una, con un numero tenuto alla parola dopo («domenica» «10 gennaio», `numbersKept`); e «Si apre in
   %1$s, già riempito», o «nel calendario». Per TalkBack è un nodo solo, un tasto che dice «Apri in %1$s»: «Nuovo impegno:
   Dentista, martedì 29 dicembre, alle 15:00. Si apre in Calendario, già riempito» (`aloud`, con la data intera). Premuta come le
   altre righe; un tocco conta mezzo secondo dopo che è arrivata (`seesDown`, `cameFor`).
@@ -71,7 +73,8 @@
   in UTC: le app calendario le leggono ognuna a modo suo, in UTC o sull'orologio, e una fine a mezzanotte come il giorno prima o
   come quello (sotto, in «Cosa sbaglia»). Gli si dà un momento del primo giorno e uno dell'ultimo che sono quel giorno sia in UTC
   sia sull'orologio del telefono, e a nessuna mezzanotte: mezzogiorno in UTC meno metà della distanza da UTC (a Roma d'inverno le
-  11:30 in UTC, le 12:30 sull'orologio). Così ognuna ha quei giorni, comunque li legga.
+  11:30 in UTC, le 12:30 sull'orologio). Così ognuna ha quei giorni, comunque li legga; la fine è l'ultimo giorno, non quello
+  dopo, perché nessuna di quelle viste la toglie.
 - «Nuovi impegni» nella pagina "Ricerca", prima di "Sul web": accesa dall'inizio (`FROM_THE_START`), in `search.json` col nome
   `Plan`, e quindi nella copia; sotto dice chi la apre («Come “dentista martedì alle 15”: Calendario si apre già riempito, solo
   se tocchi la riga»). Spenta, la scheda non c'è.
@@ -190,5 +193,15 @@
 - «spostare il dentista da lunedì a martedì» è un impegno da lunedì a martedì; «riunione venerdì 10-12» è venerdì tutto il
   giorno, con «10-12» nel titolo.
 - Solo italiano e inglese: di un'altra lingua capisce le date in cifre, non le parole («demain» resta nel titolo).
-- Che il calendario del telefono legga un impegno di tutto il giorno dalle mezzanotti UTC è quello che fa Android quando li
-  scrive; con l'app calendario vera non è provato.
+- Le app calendario non leggono un impegno di tutto il giorno come Android lo scrive. Quello che fa ognuna con la scheda
+  (`apps-calendars`, 28 dicembre 2026, Android 15):
+  - Etar (provato): legge inizio e fine sull'orologio, e la fine come l'ultimo giorno. Con le mezzanotti in UTC (7 e 11 gennaio,
+    la fine esclusa, come Android le scrive) la sua pagina dice dal 7 all'11: un giorno di più. Con quello che dà `given` dice dal
+    7 al 10, e con l'orologio di New York dal 6 al 9 se lì si è scritto «ferie 6-9 gennaio». Ore, tutto il giorno di un giorno e
+    «ogni martedì» (`Weekly on Tuesday`) giusti.
+  - Fossify Calendar, quella dell'utente (dal codice, non provata: `real_apps.py` non ha la sua riga, e da qui l'indice di F-Droid
+    non si legge): legge `beginTime` ed `endTime` sull'orologio (`Formatter.getDateTimeFromTS`) e la fine come l'ultimo giorno,
+    come Etar; la ripetizione da un Intent non la legge, e «ogni martedì» si apre una volta sola: la si sceglie lì.
+  - Il calendario degli emulatori ha nel manifest la pagina di un impegno nuovo (`EditEventActivity`) ma non la sua classe:
+    al tocco si ferma (`ClassNotFoundException`), e quello che fa coi giorni non si vede. Intera, su un telefono, fa
+    probabilmente come Etar, che ne viene: non provato.
