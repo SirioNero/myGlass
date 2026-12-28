@@ -1,12 +1,15 @@
-"""readme-photos.py debug release [--sheet sheet.png]: makes every picture of the README again, all of docs/screenshots.
+"""readme-photos.py run [--sheet sheet.png]: makes every picture of the two pages of the README again, all of docs/screenshots.
 
-[debug] and [release] are folders with what a whole Preview leaves on its branch: that of the debug, and that with `variant`
-release. To have one, where git does not look for files to commit:
-  mkdir -p previews/debug && git fetch origin ci/preview-<branch> && git archive FETCH_HEAD | tar -x -C previews/debug
+[run] is a folder with what a run of the Preview leaves on its branch, with variant release and the six groups of the pictures
+of the page, on a branch that has them (try/page-shots for 0.8.0), with Android 17:
+  only=readme-search-en readme-search-it readme-house-en readme-house-it readme-home-en readme-home-it, api=37.0
+To have it, where git does not look for files to commit:
+  mkdir -p previews/release && git fetch origin ci/preview-<branch> && git archive FETCH_HEAD | tar -x -C previews/release
 Where a picture is not there, or its size or its clock is not the right one, this says which it is and writes nothing. [sheet]
 has them all as they are written, with their names: to be looked at together, before they go to the page. Wants Pillow."""
 import argparse
 import io
+import json
 import sys
 from pathlib import Path
 from statistics import StatisticsError, correlation
@@ -15,44 +18,33 @@ from PIL import Image, ImageDraw, ImageFont
 
 OUT = Path(__file__).resolve().parents[2] / "docs" / "screenshots"
 SCREEN, ON_PAGE = (1080, 2400), (720, 1600)
+# The screen of the emulator: so many pixels a dp.
+DP = 2.625
+LANGUAGES = "en", "it"
 
-# For each picture of the page the run it is from, and its name there, which .github/preview.sh gives in the debug and
-# .github/preview-release.py in the release. After that, for one that is not a whole screen, the box to cut out of it: left,
-# top, right and bottom, 9 wide for every 20 high. None needs it now.
-PHOTOS = {
-    "home-light": ("debug", "home-light"),
-    "home-dark": ("debug", "home-dark"),
-    "home-monokai": ("debug", "home-monokai"),
-    "photo": ("debug", "turned-light-dark"),
-    # The same name before and after the search has the screen for itself: it is the one with contacts and files in it.
-    "search": ("release", "search-themes-light"),
-    "lock-screen": ("debug", "system-lock-lagoon"),
-    "widgets": ("debug", "gallery-more"),
-    "editor": ("debug", "editor"),
-    "resize": ("release", "resize-left-held"),
-    "collections": ("debug", "collections-light"),
-    "house": ("release", "house-rooms-kitchen"),
-    "private-space": ("debug", "space-locked-light"),
-    # What 0.8 brings: what plays, in three sizes, in the light theme; the events over the dark photo that the drawing of the
-    # widget had; and the card of an event, found by a word of its title, without the keyboard.
-    "playing": ("debug", "playing-theme-light"),
-    "agenda": ("debug", "agenda-drawn"),
-    "event": ("release", "events-themes-light-card"),
-}
-# The other six themes, in one picture: as large as this each, with so much between two.
-THEMES = "amber", "dune", "lagoon", "paper", "sunrise", "velvet"
-SMALL, BETWEEN = (340, 756), 20
+# One search after the other, letter by letter, as it comes: for each, the field with nothing in it for so long, after its first
+# letter, after two or three, and all of it, in milliseconds. It begins with all of the first one, which a page that shows only one
+# picture has whole, and ends with its first letters.
+SEARCHES, EMPTY, FIRST, THEN, WHOLE = 6, 400, 300, 300, 2200
+# What is cut out of the screen for it: all its width, from 22 dp over the field to under what is found with the keyboard there.
+SEARCH_BOX = 0, 110, 1080, 1340
+# The board of the room from the same height, down to so far under its last tiles; who is out, from the title of the contacts to the
+# end of her row, with so much over and under it.
+UNDER_TILES, AROUND_ROW = 16, 14
+# The other seven themes, four and three, each as large as this, with so much between them.
+THEMES = "monokai", "amber", "dune", "lagoon", "paper", "sunrise", "velvet"
+SMALL, BETWEEN = (300, 667), 16
 
-# Each is seen as a phone: with corners as round as this on a whole screen, and along its edge a thread of grey, so wide in what
-# is written. Without it a dark one has no end on GitHub's page by night, nor has a light one by day.
-ROUND, THREAD, GREY = 97, 2, (128, 128, 128, 90)
+# Each is seen as a phone: with corners as round as this on a whole screen, and as this on what is cut out of one, in what is
+# written; and along its edge a thread of grey, so wide. Without it a dark one has no end on GitHub's page by night, nor has a
+# light one by day.
+ROUND, ROUND_CUT, THREAD, GREY = 97, 28, 2, (128, 128, 128, 90)
 
 # How much one may weigh, in KB, for the page to be there at once.
-MOST = dict.fromkeys(PHOTOS, 90) | {"themes": 200}
+MOST = {"search": 700, "search-still": 90, "house": 90, "people": 40, "home-light": 90, "home-dark": 90, "themes": 200}
 
-# In every picture of the debug it is 09:41. This is how it is written there: where, and how much of it is in each part. In the
-# release the clock is that of the emulator, and there is nothing to compare it with. Nor is there on the lock screen, which has
-# the name of the network there: its own clock is the largest thing in the picture.
+# The whole screens are at 09:41 with the status bar of System UI's demo mode. This is how it is written there: where, and how much
+# of it is in each part.
 CLOCK = 79, 54, 169, 82
 WRITTEN = """
 .-+#+-..-+#+-........+#...-++.
@@ -76,11 +68,12 @@ def right_time(screen):
         return False  # All of one colour.
 
 
-def phone(screen, size):
-    """The [screen] in this [size], with the corners and the edge of a phone. Out of them there is nothing: the page is seen."""
+def phone(screen, size, curve=ROUND, of=SCREEN[0]):
+    """The [screen] in this [size], with round corners and a thread along the edge: as round as [curve] would be on [of] pixels
+    across. Out of them there is nothing: the page is seen."""
     # Drawn four times as large, and made small as the screen is: a curve without steps.
     large = size[0] * 4, size[1] * 4
-    edge, curve = (0, 0, large[0] - 1, large[1] - 1), ROUND * large[0] // SCREEN[0]
+    edge, curve = (0, 0, large[0] - 1, large[1] - 1), curve * large[0] // of
     inside, thread = Image.new("L", large), Image.new("RGBA", large, (*GREY[:3], 0))
     ImageDraw.Draw(inside).rounded_rectangle(edge, curve, 255)
     ImageDraw.Draw(thread).rounded_rectangle(edge, curve, None, GREY, THREAD * 4)
@@ -90,65 +83,120 @@ def phone(screen, size):
     return picture
 
 
-def side_by_side(screens):
-    """The themes in a row, with nothing between them."""
-    row = Image.new("RGBA", ((SMALL[0] + BETWEEN) * len(screens) - BETWEEN, SMALL[1]))
-    for place, screen in enumerate(screens):
-        row.paste(phone(screen, SMALL), (place * (SMALL[0] + BETWEEN), 0))
-    return row
+def cut(screen, box):
+    """A piece of the [screen], made two thirds as large as it is, as the whole screen is on the page, with the corners of a piece."""
+    piece = screen.crop(box)
+    size = round(piece.width * ON_PAGE[0] / SCREEN[0]), round(piece.height * ON_PAGE[0] / SCREEN[0])
+    return phone(piece, size, ROUND_CUT, size[0])
+
+
+def boxes(file):
+    """What was on the screen of that picture, as its group wrote it: [(its names, its box)]."""
+    return [(set(names), box) for names, box in json.loads(file.read_text())]
+
+
+def house_box(said):
+    """From over the field down to under the last tiles of the board: those of the radio and of the thermometer, which are in its
+    last row."""
+    last = [box[3] for names, box in said if any(name.endswith((", Radio", ", Radiolina")) or name in ("Thermometer", "Termometro") or
+                                                 name.startswith(("Thermometer", "Termometro")) for name in names)]
+    return SEARCH_BOX[0], SEARCH_BOX[1], SEARCH_BOX[2], max(last) + round(UNDER_TILES * DP) if last else None
+
+
+def people_box(said):
+    """From the title of the contacts down to the end of the row of the one who is out, as wide as the screen."""
+    title = [box for names, box in said if names & {"Contacts", "Contatti"}]
+    where = [box for names, box in said if any(name.startswith(("Gym · ", "Palestra · ")) for name in names)]
+    if not title or not where:
+        return None
+    middle = (where[0][1] + where[0][3]) // 2
+    row = [box for _, box in said if box[1] <= middle <= box[3] and box[3] - box[1] < 300]
+    return 0, title[0][1] - round(AROUND_ROW * DP), SCREEN[0], max(box[3] for box in row) + round(AROUND_ROW * DP)
 
 
 def sheet(made):
-    """Those that were [made], five in a row and the themes under them, on white as the page is by day."""
-    rows = -(-(len(made) - 1) // 5)
-    whole, name = Image.new("RGB", (1920, 860 * rows + 744), "white"), ImageFont.load_default(28)
-    x = y = BETWEEN
-    for file, data in made.items():
-        picture = Image.open(io.BytesIO(data)).convert("RGBA")
-        picture.thumbnail((1880, 800))
-        if x + picture.width > whole.width:
-            x, y = BETWEEN, y + 860
+    """Those that were [made], each in a row with the other language, on white as the page is by day."""
+    shown = [Image.open(io.BytesIO(data)).convert("RGBA") for data in made.values()]
+    for picture in shown:
+        picture.thumbnail((900, 900))
+    rows = -(-len(shown) // 4)
+    whole, name = Image.new("RGB", (4 * 940 + 20, rows * 960 + 20), "white"), ImageFont.load_default(24)
+    for at, (file, picture) in enumerate(zip(made, shown)):
+        x, y = 20 + at % 4 * 940, 20 + at // 4 * 960
         whole.paste(picture, (x, y), picture)
-        ImageDraw.Draw(whole).text((x + picture.width / 2, y + picture.height + 10), file, "black", name, "ma")
-        x += picture.width + BETWEEN
+        ImageDraw.Draw(whole).text((x + picture.width / 2, y + picture.height + 8), file, "black", name, "ma")
     return whole
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("debug", type=Path)
-    parser.add_argument("release", type=Path)
+    parser.add_argument("run", type=Path)
     parser.add_argument("--sheet", type=Path)
     asked = parser.parse_args()
     wrong = []
 
-    def screen(run, name, box=None):
-        """The picture of a run. What is wrong with it goes among the [wrong], and there is an empty one in its place."""
-        file = getattr(asked, run) / f"{name}.png"
+    def screen(name, clock=False):
+        """A picture of the run. What is wrong with it goes among the [wrong], and there is an empty one in its place."""
+        file = asked.run / f"{name}.png"
         if not file.is_file():
             wrong.append(f"{file}: it is not there")
             return Image.new("RGB", SCREEN)
         picture = Image.open(file).convert("RGB")
         if picture.size != SCREEN:
             wrong.append(f"{file}: it is {picture.width} x {picture.height}, and not {SCREEN[0]} x {SCREEN[1]}")
-        elif run == "debug" and not name.startswith("system-lock") and not right_time(picture):
+        elif clock and not right_time(picture):
             wrong.append(f"{file}: it doesn't say 09:41 where the others do")
-        return picture.crop(box) if box else picture
+        return picture
 
-    pictures = {file: phone(screen(*where), ON_PAGE) for file, where in PHOTOS.items()}
-    pictures["themes"] = side_by_side([screen("debug", f"home-{theme}") for theme in THEMES])
+    def told(name, box_of):
+        """Where to cut the picture of that name, from what its group wrote of its screen."""
+        file = asked.run / f"{name}.json"
+        box = box_of(boxes(file)) if file.is_file() else None
+        if not box:
+            wrong.append(f"{file}: it does not say where to cut")
+            return SEARCH_BOX
+        return box
+
+    pictures, frames = {}, {}
+    for language in LANGUAGES:
+        search = f"readme-search-{language}"
+        # Each search with its four moments; the field with nothing in it is the same for all of them.
+        moments = [[cut(screen(f"{search}-{at}-{step}"), SEARCH_BOX) for step in (1, 2, 3)] for at in range(1, SEARCHES + 1)]
+        empty = cut(screen(f"{search}-empty"), SEARCH_BOX)
+        order = [(moments[0][2], WHOLE)]
+        for begins, then, whole in moments[1:] + moments[:1]:
+            order += [(empty, EMPTY), (begins, FIRST), (then, THEN)] + ([(whole, WHOLE)] if whole is not moments[0][2] else [])
+        frames[f"search-{language}"] = order
+        pictures[f"search-{language}-still"] = moments[0][2]
+        house = f"readme-house-{language}"
+        pictures[f"house-{language}"] = cut(screen(house), told(house, house_box))
+        people = f"readme-people-{language}"
+        pictures[f"people-{language}"] = cut(screen(people), told(people, people_box))
+        for theme in "light", "dark":
+            pictures[f"home-{theme}-{language}"] = phone(screen(f"readme-home-{theme}-{language}", clock=True), ON_PAGE)
+        themes = Image.new("RGBA", (4 * SMALL[0] + 3 * BETWEEN, 2 * SMALL[1] + BETWEEN))
+        for at, theme in enumerate(THEMES):
+            row, place = divmod(at, 4)
+            left = (themes.width - (3 if row else 4) * (SMALL[0] + BETWEEN) + BETWEEN) // 2 + place * (SMALL[0] + BETWEEN)
+            themes.paste(phone(screen(f"readme-home-{theme}-{language}", clock=True), SMALL), (left, row * (SMALL[1] + BETWEEN)))
+        pictures[f"themes-{language}"] = themes
     if wrong:
         sys.exit("\n".join(wrong + ["Nothing was written."]))
 
     made = {}
+    for file, order in frames.items():
+        data = io.BytesIO()
+        first, *rest = [picture for picture, _ in order]
+        first.save(data, "WEBP", save_all=True, append_images=rest, duration=[time for _, time in order], loop=0, quality=80, method=6)
+        made[file] = data.getvalue()
     for file, picture in pictures.items():
         data = io.BytesIO()
         picture.save(data, "WEBP", quality=86, method=6)
         made[file] = data.getvalue()
     for file, data in made.items():
         (OUT / f"{file}.webp").write_bytes(data)
-        size = len(data) / 1000
-        print(f"{file}.webp: {size:.1f} KB" + (f", MORE THAN {MOST[file]}" if size > MOST[file] else ""))
+        size, most = len(data) / 1000, MOST["-".join(part for part in file.split("-") if part not in LANGUAGES)]
+        print(f"{file}.webp: {size:.1f} KB" + (f", MORE THAN {most}" if size > most else ""))
     if asked.sheet:
         sheet(made).save(asked.sheet)
 
