@@ -66,7 +66,6 @@ import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
 import io.github.sirionero.myglass.ui.finger
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 /** What moves less than this has not moved under the finger, as for the rows of the web. */
@@ -240,11 +239,7 @@ private fun CarMark(service: CarService) {
     val theme = LocalTheme.current
     val side = with(LocalDensity.current) { MARK.roundToPx() }
     val icon by produceState<ImageBitmap?>(null, service.id, side) {
-        for (wait in listOf(0L) + ICON_AGAIN) {
-            delay(wait)
-            value = withContext(Dispatchers.IO) { Family.there?.icon(service, side)?.held(Keeps.Icons)?.asImageBitmap() } ?: continue
-            break
-        }
+        value = askedAgain(ICON_AGAIN) { withContext(Dispatchers.IO) { Family.there?.icon(service, side)?.held(Keeps.Icons)?.asImageBitmap() } }
     }
     val shape = RoundedCornerShape(12.dp)
     Box(Modifier.size(MARK).clip(shape).background(if (icon == null) theme.hint else Color.Transparent), Alignment.Center) {
