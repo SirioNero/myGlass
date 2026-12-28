@@ -10627,7 +10627,11 @@ def a_jot():
 
 
 def jot_page():
-    """The page of the search, with its block of notes in sight, from its title to what it says under the chips."""
+    """The page of the search, with its block of notes in sight, from its title to what it says under the chips. Where the search is
+    not there, as after the friend or an app of notes was opened, from its button on the Home."""
+    if not find(OPTIONS) and not find(CLEAR):
+        home()
+        go(lambda: find("Cerca") and tap("Cerca"), FIELD)
     house_page()
     bring(WRITE_NOTES)
     touch("swipe", 540, 1900, 540, 1100, 1500)
@@ -17759,10 +17763,10 @@ STEPS = [
     ("apps-offers", "pictures of the page of the widgets with all that they offer", real_offers),
     ("apps-asks", "one of them asks for its widget on the Home, another for a shortcut", real_asks),
     group("apps-work", OPENED, REAL_APPS),
+    ("apps-work", "pictures of the real apps of a profile for the work beside the same apps, on the Home, in a folder, in the dock, in the list and in the search, under four looks: under each one each has the sign of the profile at its corner, and a screen reader says it", real_work),
     # The real apps of notes alone: those of F-Droid that take a text.
     group("apps-notes", OPENED, REAL_NOTES_IN),
     ("apps-notes", "the real apps of notes are on the page of the search, and a touch on the row opens each with what was typed: pictures of each, and whether its screen has the words", real_notes),
-    ("apps-work", "pictures of the real apps of a profile for the work beside the same apps, on the Home, in a folder, in the dock, in the list and in the search, under four looks: under each one each has the sign of the profile at its corner, and a screen reader says it", real_work),
     group("browser", OPENED, A_BROWSER),
     ("browser-site", "a site that a real browser adds to the Home is there with its title, its icon and the mark of the browser, and a touch opens the browser on it", browser_site),
     ("browser-app", "a web app is there with its short name, and a touch opens it with the screen for itself", browser_app),
