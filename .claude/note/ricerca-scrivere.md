@@ -84,8 +84,8 @@
   11:30 in UTC, le 12:30 sull'orologio). Così ognuna ha quei giorni, comunque li legga; la fine è l'ultimo giorno, non quello
   dopo, perché nessuna di quelle viste la toglie.
 - «Nuovi impegni» nella pagina "Ricerca", prima di "Sul web": accesa dall'inizio (`FROM_THE_START`), in `search.json` col nome
-  `Plan`, e quindi nella copia; sotto dice chi la apre («Come “dentista martedì alle 15”: Calendario si apre già riempito, solo
-  se tocchi la riga»). Spenta, la scheda non c'è.
+  `Plan`, e quindi nella copia; sotto dice chi la apre, con le parole della scheda («Come “dentista martedì alle 15”: si apre in
+  Calendario, già riempito, solo se tocchi la riga»; senza un nome «nel calendario»: `PlanTest`). Spenta, la scheda non c'è.
 - Sull'APK la provano `plan` (l'amica come calendario, che dice tutto quello che le arriva), `plan-seen` (le foto) e, solo col
   nome, `apps-calendars` (i calendari veri): `prove-controlli.md`.
 

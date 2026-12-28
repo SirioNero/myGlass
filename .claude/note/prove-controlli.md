@@ -569,8 +569,8 @@
     un'ora, due ore, tutto il giorno, più giorni, ogni martedì; di uno di tutto il giorno l'inizio e la fine stanno nel loro giorno
     sia in UTC sia sull'orologio, e a nessuna mezzanotte; la scheda dice «Si apre in Friend, già riempito», e di ogni martedì «Si
     apre in Friend: controlla che si ripeta»; tornati indietro, niente la riapre da sé), `plan-nothing` («venerdi 17»,
-    «Formula 1» e «meteo domani» non hanno la scheda), `plan-off` («Nuovi impegni» nella pagina della ricerca dice che Friend si
-    apre già riempito; spento non c'è la scheda, riacceso sì; con la pagina dell'amica spenta nessuna app apre un impegno nuovo, e
+    «Formula 1» e «meteo domani» non hanno la scheda), `plan-off` («Nuovi impegni» nella pagina della ricerca dice che si apre in
+    Friend, già riempito; spento non c'è la scheda, riacceso sì; con la pagina dell'amica spenta nessuna app apre un impegno nuovo, e
     non c'è né la scheda né la riga), `plan-quiet` (di quello che si è scritto niente nel log di myGlass, e nei suoi file nessuno
     dei due nomi, che nessun codice ha). È durato da 445 a 712 s con Android 15, 414 s con la 17 (28 dicembre 2026): l'emulatore
     da 712 s era più lento in ogni controllo, non in uno.
