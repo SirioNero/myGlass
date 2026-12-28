@@ -1194,6 +1194,11 @@ DAYS = {
     "long": [("Concerto di Natale dell'orchestra e del coro della scuola media, con la lotteria e il rinfresco nella palestra", "23 17:00", "23 19:00", ORANGE),
              ("اجتماع العائلة في بيت الجدة", "23 20:00", "23 21:30", BLUE), ("Veglione", "23 22:00", "24 2:00", GREEN),
              ("Ferie in montagna", "26", "29", PINK)],
+    # A full day: fifteen today, more than any of them has room for.
+    "full": [("Caffè con Elena", "23 9:00", "23 10:15", ORANGE)] + [(title, f"23 {10 + at // 2}:{at % 2 * 30:02d}", f"23 {10 + at // 2}:{at % 2 * 30 + 20:02d}", BLUE if at % 3 else GREEN) for at, title in enumerate((
+        "Riunione di reparto", "Chiamata con Bianchi", "Revisione del bilancio", "Pranzo con Luca", "Dentista", "Ritiro della bici",
+        "Colloquio", "Spesa", "Palestra", "Corso di inglese", "Ripetizioni di Marta", "Farmacia", "Aperitivo", "Concerto"))]
+             + [("Cena della vigilia", "24 20:00", "24 23:00", GREEN)],
 }
 for title, begin, end, colour in DAYS[sys.argv[1]]:
     def ms(when):
@@ -1298,11 +1303,14 @@ PHOTOS
   events_are long
   chosen "$(agendas "$first" 0,0,4,2 0,2,2,2 2,2,2,2 0,4,4,2)"; chosen "$drawn"
   show --es theme light; shot agenda-long 4
+  # A full day: under the last that has room, how many of today's have none.
+  events_are full; show --es theme light; shot agenda-full 4
   events_are coffee
   # Letters and display as large as Android makes them.
   chosen "$(agendas "$first" 0,0,4,2 0,2,2,2 2,2,2,2 0,4,4,1 0,5,2,1 2,5,1,1)"
   adb shell "settings put system font_scale 2.0; wm density 540"; sleep 3
   show --es theme dark; shot agenda-large 4
+  events_are full; show --es theme dark; shot agenda-large-full 4; events_are coffee
   for state in nothing refused none; do show --es theme dark --es agenda $state; shot agenda-large-$state 4; done
   no_calendar_why agenda-large-none-why
   adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
