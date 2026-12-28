@@ -9872,12 +9872,14 @@ def events_taken_back():
     return f"myGlass was {was}, then {running()}"
 
 
-# Where the pictures of the events are taken: the themes and grounds of the others, Monokai too, in a language written from the
-# right, and letters twice as large.
+# Where the pictures of the events are taken: the themes and grounds of the others, Monokai too; and, apart, in a language written
+# from the right, and letters twice as large.
 FROM_THE_RIGHT = "right-to-left"
 EVENTS_ON = (("light", "light", None, 1.0), ("dark", "dark", None, 1.0), (PAPER, PAPER, None, 1.0), ("monokai", "monokai", None, 1.0),
-             ("light-on-a-dark-photo", "light", "night.png", 1.0), (FROM_THE_RIGHT, "light", "night.png", 1.0),
-             ("letters-200", "light", "night.png", 2.0))
+             ("light-on-a-dark-photo", "light", "night.png", 1.0))
+# Over that photo, laid out from the right and with letters twice as large: a group of their own, as with the others they took up
+# to 762 s with Android 17 (52251311103), and the last pictures did not come in time.
+EVENTS_ON_MORE = ((FROM_THE_RIGHT, "light", "night.png", 1.0), ("letters-200", "light", "night.png", 2.0))
 # And what else is looked for in some of them: one that repeats, one of more days, one that is going on.
 EVENTS_TOO = {"light": ("tennis", "oggi"), "dark": ("ferie",), "monokai": ("tennis",), "light-on-a-dark-photo": ("ferie",), "letters-200": ("tennis",)}
 # What the Home, the field of the search and the arrow of a card say in English, which myGlass speaks in a language it has no words of.
@@ -9937,16 +9939,16 @@ def events_from_the_right(saved):
     return f"in Hebrew the arrow of the card is on its left, at {way[1]}, with the card at {card[1]}"
 
 
-def events_themes():
+def events_themes(which=EVENTS_ON):
     """Pictures, to be looked at: the card of an event with the keyboard, which marks it for Go, and without; the events of tomorrow
     under its name, a card and a row; in some, the card of one that repeats, of one of more days, of one that is going on. On a light,
-    a dark and a white ground, in Monokai, with the light theme over a dark photo, and there in a language written from the right
-    (events_from_the_right) and with letters twice as large."""
+    a dark and a white ground, in Monokai, with the light theme over a dark photo (EVENTS_ON), and there in a language written from
+    the right (events_from_the_right) and with letters twice as large (EVENTS_ON_MORE): as [which] says."""
     put_photos()
     first, larger = settings(), "settings put system font_scale {}"
     turned = None
     try:
-        for name, id, behind, letters in EVENTS_ON:
+        for name, id, behind, letters in which:
             if letters > 1:
                 adb("shell", larger.format(letters))
                 time.sleep(3)
@@ -19843,7 +19845,10 @@ STEPS = [
     ("events-taken-back", "Android takes the calendar back while events are found: myGlass is there again, finds the rest, offers to look there, and says that it is not allowed; allowed again, it finds them", events_taken_back),
     ("events-more-quiet", "nor is anything of the events there after thousands of them, a long one, and the calendar taken back", events_quiet),
     group("events-seen", OPENED, A_MAP, AN_AGENDA),
-    ("events-themes", "pictures of the card and the rows of the events, light, dark, on white panels, in Monokai and over a dark photo, there laid out from the right and with letters twice as large too", events_themes),
+    ("events-themes", "pictures of the card and the rows of the events, light, dark, on white panels, in Monokai and over a dark photo", events_themes),
+    # Apart, as with those it took longer than a group is meant to with Android 17.
+    group("events-seen-more", OPENED, A_MAP, AN_AGENDA),
+    ("events-themes-more", "and over that dark photo laid out from the right, and with letters twice as large", lambda: events_themes(EVENTS_ON_MORE)),
     # What is over among the events found: under those open, a row of its own that opens it; where none is open, the card.
     group("events-past", OPENED, PAST_EVENTS),
     ("events-past-one", "one to come and four over: the card, and the row of those over with their number, which opens them under itself, the last first and with their years, moving nothing over it; touched again, and with other words, it closes", events_past_one),

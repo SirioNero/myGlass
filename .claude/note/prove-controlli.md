@@ -594,8 +594,10 @@
     (Android toglie il permesso coi risultati sullo schermo e chiude myGlass: torna, non trova impegni, li propone, la pagina
     dice che Android non li permette; ridato, si trovano), `events-more-quiet` (come `events-quiet`).
   - `events-seen`: `events-themes` (foto: la scheda con la tastiera, segnata per Vai, e senza; «domani», una scheda e una
-    riga; il tennis, le ferie e «oggi» in alcuni; sotto Chiaro, Scuro, Carta, Monokai, Chiaro sopra una foto scura, e lì da
-    destra a sinistra e coi caratteri al 200%). Da destra a sinistra (`events-themes-right-to-left-*`, `events_from_the_right`)
+    riga; il tennis, le ferie e «oggi» in alcuni; sotto Chiaro, Scuro, Carta, Monokai, Chiaro sopra una foto scura,
+    `EVENTS_ON`). `events-seen-more`: `events-themes-more`, le stesse foto sopra quella foto da destra a sinistra e coi
+    caratteri al 200% (`EVENTS_ON_MORE`): con le altre il gruppo con Android 17 arrivava a 762 s, e le ultime foto non
+    venivano. Da destra a sinistra (`events-themes-right-to-left-*`, `events_from_the_right`)
     myGlass è in ebraico, come in `folder-mirrored`: non ne ha le parole, e sono le inglesi, coi giorni. «Forza layout da destra a
     sinistra» (`debug.force_rtl`) le avrebbe lasciate italiane, ma con le lingue dell'app cambiate l'emulatore non ha girato
     myGlass (27 dicembre 2026). La pillola della ricerca si tocca dov'è in italiano, dall'altra parte: «Search» è anche il nome

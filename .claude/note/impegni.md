@@ -220,7 +220,7 @@
   Silvestro, le proposte, chi accende cosa, quando si legge e quando no, quando si contano i calendari e cosa dice senza),
   `EventsPastTest` (aperti e passati, le serie, quanto tempo fa, cosa c'è sotto «Impegni», le chiavi per `Arrivals`),
   `EventsBeforeTest` (la tabella degli impegni, `DURATION`, i due tratti che si toccano, le due letture insieme), `PastTintTest`.
-- Nella Preview della release i gruppi `events`, `events-more` ed `events-seen` (`prove-controlli.md`): spenti non si legge
+- Nella Preview della release i gruppi `events`, `events-more`, `events-seen` ed `events-seen-more` (`prove-controlli.md`): spenti non si legge
   niente, il sì e il no di Android, la scheda, la mappa, il calendario su quel giorno, un cambio, più di 2.000 volte, un
   titolo di 10.000 lettere, il permesso tolto, il log e i file senza una parola degli impegni, e le foto in ogni tema. I passati
   in `events-past`, `events-past-more` (TalkBack, e 6.400 impegni in otto anni scritti nel database del calendario: la lettura più
