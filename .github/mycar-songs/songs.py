@@ -562,7 +562,7 @@ def page_switch(want):
         pr.bring(PAGE_CARD)
         pr.bring(SWITCH_SAYS)
     state = pr.read_aloud(SWITCH_SAYS)
-    for target in (SWITCH_SAYS, SWITCH):
+    for target in (SWITCH, SWITCH_SAYS):
         if (door_state() == "ready") == want:
             break
         if pr.find(target):
@@ -668,6 +668,13 @@ def quiet():
         says.append(pr.kept_nowhere(secret, files, "the songs"))
     except Wrong as wrong:
         problems.append(str(wrong))
+    kept_of_car = files.get(f"data/user/0/{APP}/no_backup/car.json")
+    if kept_of_car is not None:
+        kept = json.loads(kept_of_car or b"{}")
+        keys = {key for one in kept.get("services", []) for key in one}
+        note(f"no_backup/car.json: {sorted(set(kept))}, each service with {sorted(keys)}")
+        if not keys <= {"id", "name", "video", "answers", "app"} or set(kept) - {"ready", "services"}:
+            problems.append(f"myGlass keeps more of myCar than its services: {kept}")
     jpegs = [name for name, inside in files.items() if inside[:3] == b"\xff\xd8\xff"]
     if jpegs:
         problems.append(f"myGlass keeps JPEG pictures, which covers are: {jpegs[:5]}")
