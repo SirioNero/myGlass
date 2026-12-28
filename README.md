@@ -111,13 +111,20 @@ myGlass uses the network for one thing only: when you tap “Show results from t
 Wikipedia and shows its first results. *Search on the web* hands the words to your browser, which looks with its own
 search engine or with the one you write in the search settings: myGlass has none of its own. In the same way a tap on
 a music app under “Search … in:” hands the words to that app, which may send them to its services. Nothing else leaves
-the phone. Five permissions stay off until you turn on what needs them: *all files access*, to find files by their name
-and songs also by who made them; *contacts*; *calendar*, only to read your events, for the search and the *Agenda*
-widget; *SMS*, which Android calls "send and view", while myGlass only reads them; and *notification access*, for the
-messages in the notifications, which myGlass only reads, for the dots on the icons, for which it only counts them, and
-for the *Now playing* widget, which reads none of them. Everything else works without them. The things of your house
-ask Android for nothing: you allow them in Plancia. One more, *access hidden profiles*, Android gives without asking,
-and only to the Home of the phone: it is there to show the private space.
+the phone.
+
+Five permissions stay off until you turn on what needs them:
+
+- *All files access*: to find files by their name, and songs also by who made them.
+- *Contacts*.
+- *Calendar*: only to read your events, for the search and the *Agenda* widget.
+- *SMS*, which Android calls "send and view": myGlass only reads them.
+- *Notification access*: for the messages in them, which myGlass only reads; for the dots on the icons, and there it
+  only counts them; for the *Now playing* widget, which reads none of them.
+
+Everything else works without them. The things of your house ask Android for nothing: you allow them in Plancia. One
+more, *access hidden profiles*, Android gives without asking, and only to the Home of the phone: it is there to show the
+private space.
 
 ### What Android does not allow
 
@@ -240,14 +247,20 @@ myGlass usa la rete per una cosa sola: quando tocchi “Mostra risultati dal web
 Wikipedia e mostra i suoi primi risultati. *Cerca sul web* passa le parole al browser, che cerca col suo motore di
 ricerca o con quello che scrivi nelle impostazioni della ricerca: myGlass non ne ha uno suo. Allo stesso modo un tocco
 su un'app di musica sotto “Cerca … in:” passa le parole a quell'app, che può mandarle ai suoi servizi. Nient’altro esce
-dal telefono. Cinque permessi restano spenti finché non accendi tu quello che li vuole: *accesso a tutti i file*, per
-trovare i file dal nome e le canzoni anche dall'artista; *contatti*; *calendario*, solo per leggere i tuoi impegni, nella
-ricerca e nel widget *Agenda*; *SMS*, che Android chiama "inviare e visualizzare", mentre myGlass li legge e basta; e
-*accesso alle notifiche*, per i messaggi che ci sono dentro, che myGlass legge e basta, per i pallini sulle icone, per
-cui le conta soltanto, e per il widget *In riproduzione*, che non ne legge nessuna. Senza, tutto il resto funziona
-uguale. Le cose di casa ad Android non chiedono niente: le permetti in Plancia. Uno in più,
-*accedi ai profili nascosti*, Android lo dà senza chiedere, e solo alla Home del telefono: serve a mostrare lo spazio
-privato.
+dal telefono.
+
+Cinque permessi restano spenti finché non accendi tu quello che li vuole:
+
+- *Accesso a tutti i file*: per trovare i file dal nome, e le canzoni anche dall'artista.
+- *Contatti*.
+- *Calendario*: solo per leggere i tuoi impegni, nella ricerca e nel widget *Agenda*.
+- *SMS*, che Android chiama "inviare e visualizzare": myGlass li legge e basta.
+- *Accesso alle notifiche*: per i messaggi che ci sono dentro, che myGlass legge e basta; per i pallini sulle icone, e
+  lì le conta soltanto; per il widget *In riproduzione*, che non ne legge nessuna.
+
+Senza, tutto il resto funziona uguale. Le cose di casa ad Android non chiedono niente: le permetti in Plancia. Uno in
+più, *accedi ai profili nascosti*, Android lo dà senza chiedere, e solo alla Home del telefono: serve a mostrare lo
+spazio privato.
 
 ### Cosa Android non permette
 
