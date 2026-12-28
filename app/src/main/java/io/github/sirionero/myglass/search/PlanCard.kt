@@ -69,7 +69,7 @@ internal fun PlanCard(searching: Searching, one: Found.Plan, apps: List<AppEntry
     val to = one.to
     // Its icon as in the list of the apps, where it has one there; its name as Android says it.
     val entry = remember(to.app, apps) { to.app?.let { app -> apps.firstOrNull { it.pin == null && it.component.packageName == app && it.user == Process.myUserHandle() } } }
-    // Of what repeats, that the repetition is to be looked at there: some calendar apps don't take it.
+    // Of what repeats, that the repetition is to be checked there: some calendar apps don't take it.
     val opens = when {
         written.repeats && to.name != null -> stringResource(R.string.find_plan_opens_repeats, to.name)
         written.repeats -> stringResource(R.string.find_plan_opens_any_repeats)
@@ -107,7 +107,8 @@ internal fun PlanCard(searching: Searching, one: Found.Plan, apps: List<AppEntry
             FlowRow(Modifier.padding(top = 1.dp), horizontalArrangement = Arrangement.spacedBy(space)) {
                 for (piece in said) Say(piece, Type.Section, theme.ink)
             }
-            Say(opens, Type.Small, theme.soft, Modifier.padding(top = 3.dp))
+            // What is to be done there in ink, as a row of a note says what is not all right; that it is filled in, soft.
+            Say(opens, Type.Small, if (written.repeats) theme.ink else theme.soft, Modifier.padding(top = 3.dp))
         }
     }
 }
