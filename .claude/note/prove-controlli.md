@@ -836,11 +836,12 @@
       dell'emulatore il permesso del calendario e scrive un calendario del telefono dove salvare (`a_calendar`). Ognuno a sua
       volta è la sola app che apre un impegno nuovo, con l'orologio di Roma: `calendars-emulator` (`not seen`: quello degli
       emulatori ha nel manifest la pagina di un impegno nuovo e non la sua classe, e si ferma; lo si legge nel crash), `calendars-etar`,
-      `calendars-fossify` (i cinque di `plan-taps`, ognuno col suo titolo sulla pagina; poi quello di più giorni con l'orologio di
+      `calendars-fossify` (quattro di `plan-taps`, `REAL_KINDS`: un'ora, tutto il giorno, più giorni, ogni martedì, ognuno col suo
+      titolo sulla pagina; le due ore no, che tutti e due prendono giuste; poi quello di più giorni con l'orologio di
       New York, e dalla shell come Android ne scrive uno di tutto il giorno nel suo calendario, dalla mezzanotte in UTC del primo
       giorno a quella dopo l'ultimo). Le foto (`calendars-<app>-<tipo>.png`) e quello che dice ogni pagina
       (`calendars-<app>.txt`, solo quello che dice l'app) vanno guardate: cosa fa ognuno coi giorni lo dice `ricerca-scrivere.md`.
-      Il gruppo dura 6 minuti con Android 15, 5 con la 17 (28 dicembre 2026).
+      Con le due ore e Fossify Calendar durava 747 s con Android 17 (28 dicembre 2026).
 
     Il 26 dicembre 2026 `apps` e `apps-menus` duravano da 10 a 11 minuti e mezzo, `apps-offers` 7 al più. Il 27, con Android
     15 e 17, `apps-widgets` 410 e 521 s, `apps-widgets-more` 580 e 615, `apps-glass` 284 e 326, `apps-sizes` 428 e 476,

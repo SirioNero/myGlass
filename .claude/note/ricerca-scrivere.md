@@ -231,10 +231,11 @@
     la fine esclusa, come Android le scrive) la sua pagina dice dal 7 all'11: un giorno di più. Con quello che dà `given` dice dal
     7 al 10, e con l'orologio di New York dal 6 al 9 se lì si è scritto «ferie 6-9 gennaio». Ore, tutto il giorno di un giorno e
     «ogni martedì» (`Weekly on Tuesday`) giusti.
-  - Fossify Calendar, quella dell'utente (la 25 di F-Droid, in `NAMED` di `real_apps.py`): legge `beginTime` ed `endTime`
-    sull'orologio (`Formatter.getDateTimeFromTS`) e la fine come l'ultimo giorno, come Etar: ore, un giorno e più giorni giusti
-    («ferie 7-10 gennaio»: dal 7 al 10). La ripetizione da un Intent non la legge: «ogni martedì» si apre con «Non ripetere», una
-    volta sola, e per questo la scheda di quello che si ripete dice di guardarla lì. Un impegno salvato lì resta «Offline (mai
+  - Fossify Calendar, quella dell'utente (la 25 di F-Droid, in `NAMED` di `real_apps.py`; provata con Android 17): legge
+    `beginTime` ed `endTime` sull'orologio e la fine come l'ultimo giorno, come Etar. Con le mezzanotti in UTC dice dal 7 all'11;
+    con `given` ore, due ore, un giorno e più giorni giusti («ferie 7-10 gennaio»: dal 7 al 10, anche con l'orologio di New
+    York). La ripetizione da un Intent non la legge: «ogni martedì» si apre con «No repetition», una volta sola, e per questo la
+    scheda di quello che si ripete dice di guardarla lì. Un impegno salvato lì resta «Offline (mai
     sincronizzato)»: nel calendario di Android non arriva, e la ricerca non lo trova (`comune.md`, corsa 52220439604).
   - Il calendario degli emulatori ha nel manifest la pagina di un impegno nuovo (`EditEventActivity`) ma non la sua classe:
     al tocco si ferma (`ClassNotFoundException`), e quello che fa coi giorni non si vede. Intera, su un telefono, fa
