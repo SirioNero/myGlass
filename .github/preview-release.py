@@ -6309,6 +6309,79 @@ def search_most():
         raise Wrong(f"pulled up, the list has {MOST_OPENED} over it, or has not {CALENDAR[0]}. On the screen: {words()}")
 
 
+# What Android says of each frame of an app (dumpsys gfxinfo framestats), in ns of the clock of the phone: when it was meant to
+# begin, when the main thread gave it to the thread that draws, and when it was drawn.
+FRAME_COLUMNS = "IntendedVsync", "SyncQueued", "FrameCompleted"
+
+
+def frames_of(dump):
+    """The frames in a dump of gfxinfo with framestats, of every window of myGlass, each as (whole, main) in ms: from when it
+    was meant to begin to when it was drawn, and to when the main thread was done with it."""
+    frames, header, inside = [], None, False
+    for line in dump.splitlines():
+        line = line.strip()
+        if line == "---PROFILEDATA---":
+            inside, header = not inside, None
+            continue
+        if not inside or not line:
+            continue
+        cells = line.rstrip(",").split(",")
+        if header is None:
+            header = cells
+            continue
+        if any(name not in header for name in FRAME_COLUMNS) or len(cells) != len(header) or not all(c.lstrip("-").isdigit() for c in cells):
+            continue
+        row = dict(zip(header, map(int, cells)))
+        begun, given, drawn = (row[name] for name in FRAME_COLUMNS)
+        if begun > 0 and drawn > begun and given >= begun:
+            frames.append(((drawn - begun) / 1e6, (given - begun) / 1e6))
+    return frames
+
+
+def letter_frames(letter, rest=10):
+    """One letter more in the field of the search, open with its keyboard: the frames of myGlass from then until it has been
+    still for a while, as (the longest whole, the longest of the main thread, how many), in ms. Nothing is read on the screen
+    meanwhile: with the caret that blinks uiautomator finds no moment of rest, and its tries would be what is measured."""
+    adb("shell", "dumpsys", "gfxinfo", APP, "reset")
+    adb("shell", f"input text {letter}")
+    time.sleep(rest)
+    frames = frames_of(adb("shell", "dumpsys", "gfxinfo", APP, "framestats"))
+    if not frames:
+        raise Unseen(f"after the letter {letter}, Android said nothing of the frames of myGlass")
+    return round(max(whole for whole, _ in frames)), round(max(main for _, main in frames)), len(frames)
+
+
+def first_letter():
+    """The first letter typed in the search just opened, in a myGlass just started, beside the second and the third, a first one
+    again after the field was cleared, and the first in the search opened once more: how long their frames took, as Android
+    measures them, until myGlass was still. With myGlass as it is installed, which Android compiles bit by bit while it runs it,
+    and compiled whole first, as GrapheneOS has every app. And the lines of Android that say that myGlass took more than two
+    seconds for a key. Measured and said, to be read: what is too long is not decided yet."""
+    begun, said = clock(), []
+    for compiled in (False, True):
+        if compiled:
+            subprocess.run(["adb", "shell", "cmd", "package", "compile", "-m", "speed", "-f", APP], capture_output=True, timeout=600)
+            settle(60)
+        restart()
+        search_alone()
+        field = find(FIELD)
+        times = {f"first {letter}" if at == 0 else letter: letter_frames(letter) for at, letter in enumerate("cal")}
+        begin_to_scroll(field)
+        if not wait("cal", CALENDAR[0], within=20):
+            raise Unseen(f"cal typed one letter at a time did not find {CALENDAR[0]}. On the screen: {words()}")
+        go(on(CLEAR), FIELD, fault=Unseen)
+        if not until(writing, 15):
+            raise Unseen("the field was cleared, and the keyboard did not come back")
+        times["c again"] = letter_frames("c")
+        home()
+        search_alone()
+        times["c reopened"] = letter_frames("c")
+        said.append(f"{'compiled' if compiled else 'as installed'}: " + ", ".join(f"{name} {whole}/{main} ms in {count}" for name, (whole, main, count) in times.items()))
+    home()
+    slow = re.findall(r"spent (\d+)ms processing (\w+)", written(begun, f"InputDispatcher.*{re.escape(APP)}/"))
+    return "; ".join(said) + f" (the longest frame / the longest on the main thread, in how many frames). Keys over 2 s: {', '.join(f'{ms} ms' for ms, _ in slow) or 'none'}"
+
+
 def search_themes():
     """Pictures, to be looked at: all that is found for some letters, and the page that says where, on a light, a dark
     and a white ground. What it looks in is allowed here by the short way: how a person does it is for other steps."""
@@ -14097,6 +14170,9 @@ STEPS = [
     ("focus-early", "a finger that comes before the search is gone has the list if it goes up and the search with its keyboard if it goes down, twice in a row", focus_early),
     ("focus-closed", "with the search closed nothing of it is drawn: the phone turns in the hand, and at each frame the glass drawn is that of the Home", focus_closed),
     ("focus-unmoved", "with Android's movements taken away there is the button or the field, and nothing between the two", focus_unmoved),
+    # On an emulator of its own: it compiles myGlass whole, which no other check is to find.
+    group("letters", OPENED),
+    ("first-letter", "how long the first letter typed in the search just opened takes to be drawn, beside the others, with myGlass as it is installed and compiled whole", first_letter),
     group("sources", OPENED, A_FRIEND),
     ("music-files", "a song is found by who made it, and opens in the player; what only sounds is among the files; with a song at the top Go on the keyboard opens nothing", music_files),
     ("chats", "the conversations that an app tells Android about are found under their own name, each of them once; a touch opens one, and so does Go. Who has written in an app like Telegram is there too, and nobody when that has a passcode", chats),
