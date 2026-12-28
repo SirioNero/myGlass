@@ -129,6 +129,7 @@
   fin sotto «Impegni». Quando gli aperti ci sono tutti (dopo «Mostra altri»), sotto l'ultimo c'è «Altri 140 nel calendario» /
   "140 more in the calendar" (plurale `events_beyond`; `EventsPiece.Beyond`), sopra la riga dei passati: una riga di parole
   come «Mostra altri», Small Medium in `soft`, che non si tocca. Prima di «Mostra altri» no: c'è già il numero di «Mostra altri».
+  La provano `SearchEventsTest`, `EventsPastTest` e, coi 6.400 impegni di `events-past-far`, `events-beyond`, con le sue foto.
 - Quanto tempo fa (`agoOf`, accanto a «Passato» solo da 7 giorni): 7–13 «una settimana fa», 14–29 «N settimane fa», 30–364
   mesi di 30 giorni, da 365 anni (plurali `events_ago_*`). Uno di tutto il giorno finito ieri è «Passato», col giorno «Ieri» e
   niente «fa». I giorni sono quelli di `dayWord`: «Ieri», «lunedì 23», «12 novembre», con l'anno oltre sei mesi.

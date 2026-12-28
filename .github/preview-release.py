@@ -10390,6 +10390,65 @@ def events_past_far():
             f"the year, (times, ms): {year}; further back, (events, ms): {back}")
 
 
+# As many events open as the search gives for some words (MOST_EVENTS in search/Days.kt); and what it says of the others.
+EVENTS_MOST, BEYOND = 60, r"Altri (\d+) nel calendario"
+
+
+def events_beyond():
+    """Where the sixty events open that the search gives leave some of them out, the group says so: under «Impegni», «Mostra altri»
+    with the number of those it shows; once they are all there, under the last of them and over the row of those over, «Altri N nel
+    calendario», which nothing touches. N is as many Zibaldone of events-past-far as are not over, but the sixty. Pictures, to be
+    looked at by the art director: the group with «Mostra altri» (events-beyond-more) and its end (events-beyond-end)."""
+    data = "/data/data/com.android.providers.calendar/databases"
+    look_for("zibaldone", IN_EVENTS, within=60)
+    title = lambda: find(IN_EVENTS)
+    more = lambda: next((box for box in boxes_of("Mostra altri") if title() and box[1] > title()[3]), None)
+    rows = lambda: [box for names, box in screen() for name in names if len(box) == 4 and re.fullmatch(rf"(?:{PAST_WORD}[^.]*\. )?{ZIBALDONE} \d\d\. .+", name)]
+    if not on_screen(lambda: more() and rows(), 30):
+        raise Wrong(f"with hundreds of {ZIBALDONE} to come there is no Mostra altri under {IN_EVENTS}. On the screen: {words()}")
+    told = said_as(r"Mostra altri, \d+") or "Mostra altri"
+    if said_as(BEYOND):
+        raise Wrong(f"before Mostra altri there is already {said_as(BEYOND)!r}, which its number says")
+    picture("events-beyond-more")
+    shown = len(rows())
+    touch("swipe", *centre(more()) * 2, 60)
+    if not on_screen(lambda: not more() and len(rows()) > shown, 20):
+        raise Wrong(f"Mostra altri under {IN_EVENTS} shows no more of them. On the screen: {words()}")
+    # Down to the end of the group: sixty rows are some eight screens here.
+    for _ in range(20):
+        if on_screen(lambda: said_as(BEYOND), 3):
+            break
+        before = screen()
+        touch("swipe", 540, 1700, 540, 800, 1500)
+        time.sleep(1)
+        if screen() == before:
+            break
+    beyond = said_as(BEYOND)
+    if not beyond:
+        raise Wrong(f"under the sixty {ZIBALDONE} there is nothing that says how many more are in the calendar. On the screen: {words()}")
+    # Come up from the bottom of the screen, with what is under it in sight too.
+    if find(beyond)[1] > 1300:
+        drag((540, 1700), (540, 1700 - (find(beyond)[1] - 1100)))
+        on_screen(lambda: said_as(BEYOND), 10)
+    beyond = said_as(BEYOND) or beyond
+    picture("events-beyond-end")
+    now, _, _ = emulator_day()
+    said = adb("shell", f"sqlite3 {data}/calendar.db 2>&1", input=f"SELECT count(*) FROM Events WHERE title LIKE '{ZIBALDONE} %' AND deleted = 0 AND dtend > {now * 1000};")
+    coming = int((re.findall(r"^\s*(\d+)\s*$", said, re.M) or ["-1"])[-1])
+    if coming < 0:
+        raise Unseen(f"the database of the calendar does not say how many {ZIBALDONE} are open: {said[:200]}")
+    left = int(re.fullmatch(BEYOND, beyond)[1])
+    if abs(left - (coming - EVENTS_MOST)) > 1:
+        raise Wrong(f"{coming} {ZIBALDONE} are open in the calendar, and the search gives {EVENTS_MOST}: it says {beyond!r}")
+    # Right under the last of them, and nothing between it and the row of those over.
+    box, row = find(beyond), said_as(rf"(?:{PAST_SHOW}|{PAST_ROW}), \d+")
+    under = find(row) if row else None
+    over, between = [one for one in rows() if one[3] <= box[1]], [one for one in rows() if one[1] >= box[3] and (not under or one[3] <= under[1])]
+    if not over or between or under and under[1] < box[3]:
+        raise Wrong(f"{beyond!r} is not under the last {ZIBALDONE} and over the row of those over: {len(over)} over it, {len(between)} under it, and {row} at {under}")
+    return f"«{told}»; then under the last {ZIBALDONE} «{beyond}», over «{row}»: {coming} are open in the calendar, and the search gives {EVENTS_MOST}"
+
+
 # The pictures of what is over: with the light theme over a dark photo, dark, on white panels, and there with letters twice as large.
 PAST_THEMES = (("light-on-a-dark-photo", "light", "night.png", 1.0), ("dark", "dark", None, 1.0), (PAPER, PAPER, None, 1.0),
                ("letters-200", "light", "night.png", 2.0))
@@ -21034,6 +21093,7 @@ STEPS = [
     group("events-past-more", OPENED, A_MAP, PAST_EVENTS),
     ("events-past-talkback", "who has the screen read hears the row of those over as a button with their number, which opens, and then closes; a card over begins with Passato and how long ago", events_past_talkback),
     ("events-past-far", "with 6,400 events in eight years those over up to five years back are read beside the year, the row has as many as ended in five years, also where they come after the year, and it opens", events_past_far),
+    ("events-beyond", "with hundreds of events open for the same words, Mostra altri says how many it shows, and once they are all there the group says how many more are in the calendar, over the row of those over; pictures of both", events_beyond),
     ("events-past-more-quiet", "nor is anything of them there after thousands of them", events_quiet),
     group("events-past-seen", OPENED, PAST_EVENTS),
     ("events-past-themes", "pictures of what is over: the row closed and open with years apart, the card of one over, one every week, one of yesterday; light over a dark photo, dark, on white panels, and with letters twice as large", events_past_themes),
