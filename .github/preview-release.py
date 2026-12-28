@@ -9679,7 +9679,7 @@ def agenda_taken_back():
 # emulators. Then a calendar comes, and what is said is true by itself.
 NONE_SAID = "Nessun calendario. Tocca per sapere\u00a0perché"
 NONE_TITLE, NONE_WHY, WHY = "Nessun calendario da\u00a0leggere", "Tocca per sapere\u00a0perché", "Perché?"
-NONE_DETAIL = f"Android non ha calendari: li crea un account o un’app. Poi, se {CALENDAR[0]} tiene gli impegni per sé, accendi la sincronizzazione."
+NONE_DETAIL = f"Android non ne ha da mostrare: li crea un account o un’app. Poi, se {CALENDAR[0]} tiene gli impegni per sé, accendi la sincronizzazione."
 NONE_OPEN, NOTHING_PLANNED = f"Apri {CALENDAR[0]}", "Niente in programma"
 NOTHING_SAID = f"{NOTHING_PLANNED} nei prossimi sette giorni"
 # Where the pictures are taken besides the dark theme: as those of the events, over a dark photo, and there with letters twice as large.
