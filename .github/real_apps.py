@@ -59,6 +59,9 @@ NAMED = [
     ("org.fossify.calendar", 25, "2825816d0a972bd85eb289e556221293fadecfd3179a4a2531bde6f89c6f0238", "calendar: keeps its events to itself until it is told to sync"),
     # Only to try (apps-baikal…): what brings the events of a CalDAV server into the calendar of Android.
     ("at.bitfire.davdroid", 405240100, "613c687e3e69a07509aac20daabc3a30bb6cf5bdc40cdddb77ae310f10ae7b8c", "sync: the calendars of a CalDAV server, in the calendar of Android"),
+    # And the apps of notes and tasks that DAVx5 syncs with the same server (apps-baikal-notes).
+    ("at.techbee.jtx", 217040013, "97c5b70c3873a02e5fd56f3ca19d49b5b8524302ba2860eeccff620ddb09d2d9", "journals, notes and tasks, synced by DAVx5"),
+    ("org.tasks", 151504, "58d911ef0020e336fd9b8d5ca09f0f3fd3e4ef0e25b5cf754a4187e6f255a6db", "tasks, synced by DAVx5"),
 ]
 BROUGHT = APPS + NAMED
 # F-Droid, the mirrors that make_list.py knows too, and where it keeps the versions that are no longer the newest.
