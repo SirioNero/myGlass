@@ -1,6 +1,6 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 28 dicembre 2026, 14:44 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
+Riscritto il 28 dicembre 2026, 15:12 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
 fino alla 0.7 è in questo file a e151306c, quella della 0.8 a 68e93e6f).
 
 ## Da dove si riparte
@@ -54,14 +54,15 @@ tutto nell'unione **`try/v0.9.0-both`**, che ha già `versionName` 0.9.0 e `docs
 **Le prove vere, tutte buone**: Baïkal, DAVx⁵ e Fossify con 6.608 impegni; Home Assistant e Baïkal con le note (`ci/try-baikal-house`); la myCar vera con le pagine vere dei servizi (`ci/try-mycar-songs`, 17 su 17 con Android 15 e 17: a freddo le canzoni in 7-13 secondi); Xonos e Music Assistant veri con la myGlass firmata (`ci/try-music-nine`).
 L'aggiornamento dalla 0.8.1 pubblicata è giusto; la Release a mano (52306193226) pure: firma di sempre, versionCode 900. Le riletture di tutta la differenza dicono «può uscire»; i due direttori artistici anche, dopo i ritocchi qui sotto.
 
-**Cosa manca** (alle 14:44 UTC): i ritocchi di quello che hanno visto i due occhi, in due (`seen.js`): `feature/nine-seen` (sotto la scheda «Nuovo impegno» il primo impegno trovato è una riga; la nota sopra la musica, da tre parole in su) e `feature/nine-seen-page` (la pagina Ricerca, le parole, l'icona dei servizi sulla scheda);
-`feature/car-icons` (un'icona di myCar che non arriva non si richiede a ogni ricerca). Il coordinatore le unisce nell'unione man mano, poi le due corse intere (`try/v0.9.0-final` con Android 15 e `try/v0.9.0-final-17`), `release/v0.9.0`, la Release a mano, e i link all'utente **stasera fra le 18 e le 20 UTC** (promesso). Il testo è nella scratchpad,
-`now/final09/stasera.md`: myGlass, poi Xonos, poi (se vuole) myCar.
+**Cosa manca** (alle 15:12 UTC): l'unione è a **90e62f43**, con dentro i ritocchi di quello che hanno visto i due occhi (`feature/nine-seen`, `feature/nine-seen-page`, `feature/car-songs`, `feature/car-icons`); compilazione e test passano. Dalle 15:09 girano su quel commit
+**le due corse intere finali**: 52322562103 (`try/v0.9.0-final`, Android 15) e 52322565729 (`try/v0.9.0-final-17`), nove macchine per una (`inputs[machines]`, `prove.md`). Chi rilegge e chi guarda gli ultimi ritocchi (`seen.js`, `car-icons.js`) può ancora far correggere qualcosa: si unisce nell'unione e si riprovano i soli gruppi toccati.
+Poi `release/v0.9.0` dall'unione, la Release a mano, e i link all'utente **stasera fra le 18 e le 20 UTC** (promesso). Il testo è nella scratchpad, `now/final09/stasera.md`: myGlass, poi Xonos, poi (se vuole) myCar.
+Tre rossi visti nelle corse dei rami, tutti con Android 15: `keep-locked` e `jot-scrolled` erano i controlli, corretti (6c6f2def, 90e62f43); `together` prima dei suoi controlli, «the process went from 3452 to none» senza niente nel registro degli errori: da leggere in `log.txt` su `ci/preview-feature-nine-seen`.
 
 **Le altre due app, da pubblicare dall'utente**:
-- **Xonos 0.1.60** (`claude/myglass-ricerca`, 19d678d): le canzoni al primo tocco e solo canzoni. **Va insieme alla 0.9.0** (serve anche alla 0.8.1). Una seconda rilettura è in corso (`xonos-last.js`).
+- **Xonos 0.1.60** (`claude/myglass-ricerca`, 19d678d): le canzoni al primo tocco e solo canzoni. **Va insieme alla 0.9.0** (serve anche alla 0.8.1). Riletta due volte: si può unire. In più, da `claude/myglass-servizi` (`xonos-ready.js`): appena acceso, Music Assistant risponde prima di aver caricato Spotify, e la prima ricerca ne resta senza; Xonos lo aspetta. Se è pronta e riletta in tempo entra nella 0.1.60, se no è la 0.1.61.
 - **myCar 0.8.5-alpha** (`release/v0.8.5-alpha`, a5fbab94, riletta): la porta per myGlass. **Lì le modifiche le scrive solo Fable 5.2**, regola dell'utente nel suo `CLAUDE.md`. Le canzoni di Spotify vengono dalla sua pagina web, col suo accesso: cosa ne dicono le regole di Spotify si dice all'utente, e sceglie lui.
-  La strada ufficiale (Web API, Premium, un Client ID suo) sta dietro lo stesso patto, dopo. Chiesto alle 07:14, alle 10:05 e alle 10:21, ancora senza risposta: ha Premium? Spotify è collegato al suo Music Assistant?
+  La strada ufficiale (Web API, Premium, un Client ID suo) sta dietro lo stesso patto, dopo. Spotify è già collegato al suo Music Assistant, sul telefono (lo dice il `CLAUDE.md` di Xonos): non si chiede più.
 - Quello che la 0.9.0 lascia per dopo è in `compiti/after-0.9.md`; quello della 0.8.0 in `after-0.8.md`.
 
 ## Come si lavora

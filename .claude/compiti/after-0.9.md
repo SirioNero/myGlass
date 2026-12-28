@@ -70,3 +70,11 @@ Ogni punto viene da chi ha riletto, guardato o provato la 0.9.0; chi lo prende g
 43. myCar, dalla rilettura: «Tutti i risultati» manca quando myCar muore o tace e il servizio non ha la sua app (`allShown`, `CarSongs.kt`); `doorFound` e `helloAgain` toccano variabili del main thread da un altro (`Family.kt`); `COUNTRY` (`PlayerPages.kt`) accetta `music.amazon.` più qualunque dominio di due o tre lettere; `KinDoor.icon` decodifica intera un'immagine con un lato lunghissimo; `carService` (`Kin.kt`) non rifiuta un servizio la cui app è myCar.
 44. In Plancia la spiegazione di «myGlass può scrivere nei tuoi elenchi» è di circa 110 parole: a chi arriva da myGlass basta la prima frase.
 45. **Solo sul telefono vero**: la scheda «Ho trovato myCar» e la ricerca ritrovata a 120 Hz; le tre ultime ricerche sopra la sua tastiera (nell'emulatore restano 35 dp); «Passato» al sole; TalkBack sulla scheda nuova con gli impegni sotto; in quale calendario Fossify salva l'impegno nuovo; quanto ci mettono le canzoni di myCar e di Xonos.
+
+## Aggiunti dopo gli ultimi ritocchi (15:10)
+
+46. Un segno «si esce» (disegno nostro, 16 dp, in `ui/Glyphs.kt`) in fondo a «Tutti i risultati in …»: oggi niente dice che si apre un'altra app.
+47. Al 200% la freccia di «Mostra altri N» (`Tally`, `PastRows.kt`) non cresce con le lettere, come quelle di `Kit.kt` e `Fold.kt`.
+48. Col tema Carta l'icona che dà myCar resta a colori, accanto alle altre che non lo sono.
+49. **Xonos, da decidere con l'utente**: con il server fermo la riga resta su «Chiedo a Xonos…» per 31-33 s (va col punto 40); la ricerca di Xonos in macchina ha lo stesso difetto dei servizi non ancora caricati; nessuna corsa di Xonos lancia `MyGlassCheckKt` e `KeeperCheckKt`.
+50. Nelle prove: dove una ricerca torna dal suo tasto, il riquadro del campo si prende prima di chiudere (`found_again`), e una lista si riporta su a tratti corti: tirata oltre la cima chiude la ricerca.
