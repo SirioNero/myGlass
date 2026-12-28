@@ -1,0 +1,33 @@
+INFO:httpx2:HTTP Request: GET https://huggingface.co/api/agent-harnesses "HTTP/1.1 200 OK"
+INFO:httpx2:HTTP Request: GET https://huggingface.co/api/models/rhasspy/faster-whisper-small-int8/revision/main "HTTP/1.1 200 OK"
+INFO:httpx2:HTTP Request: GET https://huggingface.co/api/models/rhasspy/faster-whisper-small-int8/tree/a94e151d8147ce851767640f24b3e854cf60def7?recursive=true&expand=false "HTTP/1.1 200 OK"
+INFO:httpx2:HTTP Request: HEAD https://huggingface.co/rhasspy/faster-whisper-small-int8/resolve/a94e151d8147ce851767640f24b3e854cf60def7/config.json "HTTP/1.1 307 Temporary Redirect"
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+INFO:httpx2:HTTP Request: GET https://huggingface.co/api/resolve-cache/models/rhasspy/faster-whisper-small-int8/a94e151d8147ce851767640f24b3e854cf60def7/config.json?%2Frhasspy%2Ffaster-whisper-small-int8%2Fresolve%2Fa94e151d8147ce851767640f24b3e854cf60def7%2Fconfig.json=&etag=%22e86f0ed3287af742920a8ef37577c347a1a8153b%22 "HTTP/1.1 200 OK"
+INFO:httpx2:HTTP Request: HEAD https://huggingface.co/rhasspy/faster-whisper-small-int8/resolve/a94e151d8147ce851767640f24b3e854cf60def7/vocabulary.txt "HTTP/1.1 307 Temporary Redirect"
+INFO:httpx2:HTTP Request: GET https://huggingface.co/api/models/rhasspy/faster-whisper-small-int8/xet-read-token/a94e151d8147ce851767640f24b3e854cf60def7 "HTTP/1.1 200 OK"
+INFO:httpx2:HTTP Request: GET https://huggingface.co/api/resolve-cache/models/rhasspy/faster-whisper-small-int8/a94e151d8147ce851767640f24b3e854cf60def7/vocabulary.txt?%2Frhasspy%2Ffaster-whisper-small-int8%2Fresolve%2Fa94e151d8147ce851767640f24b3e854cf60def7%2Fvocabulary.txt=&etag=%22c9074644d9d1205686f16d411564729461324b75%22 "HTTP/1.1 200 OK"
+INFO:httpx2:HTTP Request: HEAD https://huggingface.co/openai/whisper-tiny/resolve/main/tokenizer.json "HTTP/1.1 307 Temporary Redirect"
+INFO:httpx2:HTTP Request: GET https://huggingface.co/api/resolve-cache/models/openai/whisper-tiny/169d4a4341b33bc18d8881c4b69c2e104e1cc0af/tokenizer.json?%2Fopenai%2Fwhisper-tiny%2Fresolve%2Fmain%2Ftokenizer.json=&etag=%221e95340ff836fad1b5932e800fb7b8c5e6d78a74%22 "HTTP/1.1 200 OK"
+INFO:__main__:Ready
+INFO:faster_whisper:Processing audio with duration 00:03.170
+INFO:wyoming_faster_whisper.dispatch_handler: Attiva un timer di 10 minuti.
+INFO:faster_whisper:Processing audio with duration 00:03.710
+INFO:wyoming_faster_whisper.dispatch_handler: attiva un timer di 10 minuti
+INFO:faster_whisper:Processing audio with duration 00:02.450
+INFO:wyoming_faster_whisper.dispatch_handler: Dove Caterina?
+INFO:faster_whisper:Processing audio with duration 00:02.610
+INFO:wyoming_faster_whisper.dispatch_handler: Come catteria?
+INFO:faster_whisper:Processing audio with duration 00:03.060
+INFO:wyoming_faster_whisper.dispatch_handler: Accendi la luce in cucina.
+INFO:faster_whisper:Processing audio with duration 00:03.370
+INFO:wyoming_faster_whisper.dispatch_handler: Accendi la luce in cucchia.
+INFO:faster_whisper:Processing audio with duration 00:03.150
+INFO:wyoming_faster_whisper.dispatch_handler: Dentista martedì alle 15.
+INFO:faster_whisper:Processing audio with duration 00:03.700
+INFO:wyoming_faster_whisper.dispatch_handler: Ventista Martedale Quindici
+INFO:faster_whisper:Processing audio with duration 00:02.800
+INFO:wyoming_faster_whisper.dispatch_handler: Mettilas vi alle sete.
+INFO:faster_whisper:Processing audio with duration 00:03.390
+INFO:wyoming_faster_whisper.dispatch_handler: metti la sveglia alle 7

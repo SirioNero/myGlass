@@ -1,0 +1,29 @@
+Home Assistant 2026.12.3, language it
+Wyoming: create_entry faster-whisper 
+Areas: ['Soggiorno', 'Cucina', 'Camera da letto']
+
+Written, with conversation/process (language it), as Plancia would send what is in the field:
+  p1 «attiva un timer di dieci minuti» → error failed_to_handle: «Mi dispiace, i timer non sono supportati su questo dispositivo» (0.15 s)
+  p2 «dov'è Caterina» → query_answer: «Caterina è in unknown» (0.01 s)
+  p3 «accendi la luce in cucina» → action_done: «Ho acceso le luci in cucina» (0.01 s); the kitchen light went from off to on by itself
+  p4 «dentista martedì alle quindici» → error no_intent_match: «Mi dispiace, non ho capito» (0.02 s)
+  p5 «metti la sveglia alle sette» → error no_valid_targets: «Mi dispiace, non conosco nessun dispositivo chiamato sette» (0.02 s)
+  p1b «imposta un timer di dieci minuti» → error failed_to_handle: «Mi dispiace, i timer non sono supportati su questo dispositivo» (0.01 s)
+  p5b «svegliami alle sette» → error no_intent_match: «Mi dispiace, non ho capito» (0.01 s)
+  timers in Home Assistant after the phrases: none
+
+Voice assistants: [('Home Assistant', 'it', None)]
+  assist_pipeline/run from the intent, «dov'è Caterina»: ['answered after 0.0 s: query_answer: «Caterina è in unknown»']
+
+Speech to text engines: ['stt.faster_whisper']
+  p1-piper: ['audio sent (3.6 s) in 3.6 s', 'heard after 2.0 s: « Attiva un timer di 10 minuti.»', 'answered after 2.0 s: error failed_to_handle: «Mi dispiace, i timer non sono supportati su questo dispositivo»']
+  p1-espeak: ['audio sent (4.2 s) in 4.3 s', 'heard after 1.8 s: « attiva un timer di 10 minuti»', 'answered after 1.8 s: error failed_to_handle: «Mi dispiace, i timer non sono supportati su questo dispositivo»']
+  p2-piper: ['audio sent (2.9 s) in 2.9 s', 'heard after 1.9 s: « Dove Caterina?»', 'answered after 1.9 s: error no_intent_match: «Mi dispiace, non ho capito»']
+  p2-espeak: ['audio sent (3.1 s) in 3.2 s', 'heard after 1.8 s: « Come catteria?»', 'answered after 1.8 s: error no_intent_match: «Mi dispiace, non ho capito»']
+  p3-piper: ['audio sent (3.3 s) in 3.4 s', 'heard after 2.1 s: « Accendi la luce in cucina.»', 'answered after 2.1 s: action_done: «Ho acceso le luci in cucina»']
+  p3-espeak: ['audio sent (3.9 s) in 3.9 s', 'heard after 1.9 s: « Accendi la luce in cucchia.»', 'answered after 1.9 s: error no_valid_targets: «Mi dispiace, non conosco nessuna area chiamata cucchia»']
+    (the kitchen light is on: Home Assistant turned it on by itself)
+  p4-piper: ['audio sent (3.6 s) in 3.6 s', 'heard after 1.8 s: « Dentista martedì alle 15.»', 'answered after 1.8 s: error no_intent_match: «Mi dispiace, non ho capito»']
+  p4-espeak: ['audio sent (4.2 s) in 4.3 s', 'heard after 1.8 s: « Ventista Martedale Quindici»', 'answered after 1.8 s: error no_intent_match: «Mi dispiace, non ho capito»']
+  p5-piper: ['audio sent (3.3 s) in 3.4 s', 'heard after 1.7 s: « Mettilas vi alle sete.»', 'answered after 1.7 s: error no_intent_match: «Mi dispiace, non ho capito»']
+  p5-espeak: ['audio sent (3.9 s) in 4.0 s', 'heard after 1.7 s: « metti la sveglia alle 7»', 'answered after 1.7 s: error no_valid_targets: «Mi dispiace, non conosco nessun dispositivo chiamato 7»']
