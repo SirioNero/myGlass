@@ -47,7 +47,7 @@ un elenco di casa.
 | `3,5 km in miglia` | 3,5 km = 2,1748 mi |
 | `15% di 80` | 12 |
 | `cuffie` | La pagina Bluetooth delle impostazioni di Android |
-| il titolo di una canzone | La canzone tra i tuoi file, e una riga per ogni app di musica che accendi: Spotify si apre sui suoi risultati, altre rispondono lì |
+| il titolo di una canzone | La canzone tra i tuoi file, e una riga per ogni app di musica che accendi: Spotify si apre sui suoi risultati, altre rispondono qui, nella ricerca |
 | un'app che non hai | App da scaricare, dall'elenco di F-Droid che myGlass ha dentro di sé |
 | qualunque cosa, poi un tocco | I primi risultati di Wikipedia: *Mostra risultati dal web* |
 

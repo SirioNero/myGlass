@@ -172,13 +172,13 @@
     <string name="jot_taken_out">Tolta dall’elenco</string>
     <string name="jot_maybe_written">Forse scritta in %1$s</string>
     <string name="jot_maybe_taken_out">Forse tolta da %1$s</string>
-    <string name="jot_check_list">Controlla l’elenco</string>
+    <string name="jot_check_list">Controlla l’elenco in\u00A0Home\u00A0Assistant</string>
     <string name="jot_try_later">Riprova tra poco</string>
     <string name="jot_not_answering">L’elenco non risponde</string>
     <string name="jot_not_allowed">%1$s non lo permette ancora</string>
     <string name="jot_gone">L’elenco non c’è più</string>
     <string name="jot_changed">Cambiata nell’elenco: non tolta</string>
-    <string name="jot_too_late">Troppo tardi per annullare</string>
+    <string name="jot_too_late">Troppo tardi: toglila in\u00A0Home\u00A0Assistant</string>
     <string name="jot_too_long">Troppo lungo per %1$s</string>
     <plurals name="jot_at_most">
         <item quantity="one">Al più %1$d lettera</item>
@@ -204,8 +204,8 @@
     <string name="find_player_play">Ascolta in %1$s</string>
     <string name="find_player_answers_car">Le canzoni arrivano qui, con %1$s</string>
     <string name="find_video_answers_car">I video arrivano qui, con %1$s</string>
-    <string name="find_car_all">Tutti i risultati in %1$s</string>
-    <string name="find_car_sign_in">%1$s chiede l’accesso: si fa in %2$s, in Musica</string>
+    <string name="find_car_all">Tutti i risultati in\u00A0%1$s</string>
+    <string name="find_car_sign_in">%1$s chiede l’accesso: si fa in\u00A0%2$s, in\u00A0Musica</string>
     <string name="find_car_offline">Il telefono è senza rete</string>
     <string name="find_car_driving">%1$s è in auto, e adesso non cerca</string>
     <string name="player_refused">Non si lascia cercare</string>
@@ -471,6 +471,8 @@
     <string name="search_player_answers">Risponde qui</string>
     <string name="search_player_opens">Si apre sui suoi risultati</string>
     <string name="search_player_answers_car">Risponde qui, con %1$s</string>
+    <string name="search_player_answers_car_on_plays">Risponde con %1$s; accesa, ascolti anche subito</string>
+    <string name="search_player_answers_car_plays">Risponde con %1$s, e ascolti subito</string>
     <string name="search_car_detail">Quando tocchi la riga di uno dei suoi servizi, %1$s riceve le parole che hai scritto, e le cerca nella pagina web di quel servizio.</string>
     <string name="search_notes">Scrivi le note in</string>
     <string name="search_notes_nowhere">Nessun posto</string>
@@ -523,7 +525,7 @@
         <item quantity="one">%1$d mese</item>
         <item quantity="other">%1$d mesi</item>
     </plurals>
-    <string name="search_private">Quello che scrivi resta su questo telefono. Una ricerca chiusa senza aprire niente resta in memoria per il tempo scelto in “Tieni la ricerca”; le parole che ti hanno portato a qualcosa restano tra le Ultime ricerche, fuori dai backup, per il tempo scelto lì. Messaggi, note e impegni nuovi non ci finiscono mai. Le parole escono solo quando apri un risultato in un’altra app, o tocchi una riga che dice dove le manda: “Nuovo impegno” al calendario, “Cerca … in” a un’app di musica o di video, “Scrivi … in” a un elenco o a un’app di note, “Mostra risultati dal web” a Wikipedia. Messaggi e impegni li legge e basta: non li salva, e non li manda a nessuno se non lo chiedi tu.</string>
+    <string name="search_private">Quello che scrivi resta su questo telefono, e messaggi, note e impegni nuovi non finiscono mai né in una ricerca tenuta né tra le Ultime ricerche. Le parole escono solo quando apri un risultato in un’altra app, o tocchi una riga che dice dove le manda: “Nuovo impegno” al calendario, “Cerca … in” a un’app di musica o di video, “Scrivi … in” a un elenco o a un’app di note, “Mostra risultati dal web” a Wikipedia. Messaggi e impegni li legge e basta: non li salva, e non li manda a nessuno se non lo chiedi tu.</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_bluetooth">Bluetooth</string>
     <string name="page_network">Rete e internet</string>

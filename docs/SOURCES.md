@@ -394,7 +394,7 @@ Out: `result`, and `undo` (String) when that line can be taken back (see `unnote
 | `result` | | What myGlass says |
 |---|---|---|
 | `done` | the source saw the line in the list | "Written in <list>", and "Undo" when there is an `undo` |
-| `sent` | the line went, and the source did not see it in the list in time, lost the way to it, or the list answered with an error after it went: it may be there or not | "Maybe written in <list>" and "Check the list", without "Undo"; a touch does nothing |
+| `sent` | the line went, and the source did not see it in the list in time, lost the way to it, or the list answered with an error after it went: it may be there or not | "Maybe written in <list>" and "Check the list in Home Assistant", without "Undo"; a touch does nothing |
 | `changed` | the list is not there any more, or not with that name. Nothing was sent | "The list is gone", and asks for the lists again; a touch opens "Write notes in" on the Search page |
 | `unavailable` | the list cannot be reached now. Nothing was sent | "The list isn't answering" |
 | `not_allowed` | as above. Nothing was sent | "<source> doesn't allow it yet", and a touch opens the source |
@@ -425,9 +425,9 @@ answer in which nothing was sent, "Undo" may be touched again while the minute l
 | `result` | | What myGlass says |
 |---|---|---|
 | `done` | the line is no longer in the list | "Taken out of the list", under "Write “…” in <list>" again: a touch writes it again |
-| `sent` | the source asked for it to go, and did not see it go in time, or lost the way to it | "Maybe taken out of <list>" and "Check the list" |
+| `sent` | the source asked for it to go, and did not see it go in time, or lost the way to it | "Maybe taken out of <list>" and "Check the list in Home Assistant" |
 | `changed` | the line is not as it was written. Nothing was removed | "Changed in the list: not taken out" |
-| `late` | the source no longer knows that line: a minute has gone, or the source was closed. Nothing was removed | "Too late to undo" |
+| `late` | the source no longer knows that line: a minute has gone, or the source was closed. Nothing was removed | "Too late: remove it in Home Assistant" |
 | `unavailable`, `not_allowed`, `busy`, `no_network`, `no_answer`, `refused`, `not_set_up`, `off` | as for `note`. Nothing was removed | as for `note`, under "Written in <list>"; "Undo" stays |
 
 "Undo" goes away after `done`, `sent`, `changed` and `late`, and nothing comes in its place. As for `note`, a wait that runs
@@ -653,7 +653,8 @@ of before would take it for a house). It answers only `io.github.sirionero.mygla
 myGlass, as a source does ("Who may call whom"), and it never sends anything over the network unless `search` asks it to, or,
 once it is `ready`, myGlass asks for the icon of a service that myCar doesn't have yet: then myCar fetches it from the site of that
 service, and has it a few seconds later. The rows of myGlass's search ask for it again after 3 and then 10 seconds while they are on
-the screen, never more.
+the screen; one that has not come in the 30 seconds after the first time myCar had none, myGlass doesn't ask for again for an hour,
+as each ask sends myCar to that site. After a yes to myGlass, on its card or with the switch of myCar turned on again, they are asked anew.
 
 **`call("hello", extras = { "version": 1 })`**, answered at once: `version` (1), `state` (`ask` until its user says yes to myGlass,
 `ready`, `off` where they turned myGlass off in myCar), `name`, and while it is not `off`, `services`, a list of Bundles: `id`

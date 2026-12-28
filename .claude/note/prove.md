@@ -289,6 +289,8 @@
   `house-board` e `house-people` poco più di 4, `web` 3 e mezzo. Con la 17 nessun altro oltre gli 11 minuti e mezzo
   (`house-seen` 693 s). Le macchine erano poche per tutte: con Android 15 i gruppi hanno aspettato fino a 67 minuti,
   compresi i 6 della build, e la corsa è durata un'ora e mezza; con la 17 fino a 35, e un'ora.
+  GitHub non serve i gruppi nell'ordine in cui arrivano: con due corse intere in coda una corsa piccola di un altro ramo aspetta
+  come le altre. Due corse intere si lanciano con `-f 'inputs[machines]=9'` ciascuna, che lascia due macchine a chi lavora.
 - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
   minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
   controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è

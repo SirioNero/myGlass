@@ -49,6 +49,7 @@ import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.events.NoCalendar
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.search.Can
+import io.github.sirionero.myglass.search.CarLine
 import io.github.sirionero.myglass.search.EngineTrouble
 import io.github.sirionero.myglass.search.Family
 import io.github.sirionero.myglass.search.FamilyRow
@@ -69,6 +70,7 @@ import io.github.sirionero.myglass.search.Search
 import io.github.sirionero.myglass.search.SearchEngine
 import io.github.sirionero.myglass.search.Sources
 import io.github.sirionero.myglass.search.carAnswers
+import io.github.sirionero.myglass.search.carLine
 import io.github.sirionero.myglass.search.choosable
 import io.github.sirionero.myglass.search.copiedNotes
 import io.github.sirionero.myglass.search.copiedTo
@@ -292,7 +294,11 @@ private fun PlayersBlock(search: Search, sight: Boolean) {
                 val own = if (line == PlayerLine.Copied) {
                     stringResource(R.string.search_player_copied)
                 } else if (car != null && app.app in viaCar) {
-                    stringResource(R.string.search_player_answers_car, car.label)
+                    when (carLine(app.playsFrom != null, line == PlayerLine.On)) {
+                        CarLine.Answers -> stringResource(R.string.search_player_answers_car, car.label)
+                        CarLine.PlaysOnceOn -> stringResource(R.string.search_player_answers_car_on_plays, car.label)
+                        CarLine.Plays -> stringResource(R.string.search_player_answers_car_plays, car.label)
+                    }
                 } else {
                     when (app.manner(refused)) {
                         Manner.Answers -> stringResource(R.string.search_player_answers)
@@ -480,11 +486,10 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, pla
         RecentBlock(search)
         val opened = context.myGlass.apps.opened
         val some by opened.now.collectAsStateWithLifecycle()
+        // As in "Recent searches": the line all across, and "Forget" under it, on the start, only while there are some.
         Block(stringResource(R.string.find_most)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Say(stringResource(R.string.search_most_detail), Type.Small, theme.soft, Modifier.weight(1f))
-                if (some.isNotEmpty()) Chip(stringResource(R.string.search_forget), false) { opened.forget() }
-            }
+            Say(stringResource(R.string.search_most_detail), Type.Small, theme.soft)
+            if (some.isNotEmpty()) Chip(stringResource(R.string.search_forget), false) { opened.forget() }
         }
         // On a plane it says less than the rest, on the line of the page; written on the wallpaper it needs all its colour.
         if (LocalUnder.current == Under.Plane) {

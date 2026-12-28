@@ -50,6 +50,28 @@ internal fun CarKept.services(): List<CarService> = services.map { CarService(it
 /** The apps of the phone, by package, that a service of myCar answers for with what it finds, as it was [kept]: the page says so of them. */
 internal fun carAnswers(kept: CarKept): Set<String> = kept.services.filter { it.answers }.mapNotNullTo(HashSet()) { it.app }
 
+/** What the page says under an app that a service of myCar answers for. */
+internal enum class CarLine {
+    /** That it answers here, through myCar. */
+    Answers,
+
+    /** That it answers through myCar, and that turned on it also plays at once what it finds. */
+    PlaysOnceOn,
+
+    /** That it answers through myCar, and plays at once what it finds. */
+    Plays,
+}
+
+/**
+ * For an app that [plays] at once what it finds for some words, by its own switch [on]: the row of its service has the button that
+ * plays at once only while the app is on for the search ([carRows]). One that doesn't play at once only answers.
+ */
+internal fun carLine(plays: Boolean, on: Boolean): CarLine = when {
+    !plays -> CarLine.Answers
+    on -> CarLine.Plays
+    else -> CarLine.PlaysOnceOn
+}
+
 /**
  * Whether the first letter of a search asks myCar what it has now: only where it was ready for myGlass the last time it was asked
  * ([listed]), as one that has said no yet is woken by nothing of the search, and that was longer ago than [CAR_FRESH], or not in this
@@ -57,6 +79,28 @@ internal fun carAnswers(kept: CarKept): Set<String> = kept.services.filter { it.
  * moment, and what it changes counts from the next search.
  */
 internal fun helloDue(listed: Boolean, heard: Long?, now: Long): Boolean = listed && (heard == null || now - heard >= CAR_FRESH || now < heard)
+
+/**
+ * How long after the door first had no icon of a service it is still asked for it: myCar begins to fetch one the first time it is
+ * asked, and the rows ask again after 3 and then 10 seconds (ICON_AGAIN in PlayerBlock), each ask waiting up to 8 seconds for the door.
+ */
+internal const val ICON_TRIES = 30_000L
+
+/**
+ * How long, after those tries, an icon that never came is not asked again: each ask wakes myCar, which goes to the site of that
+ * service for it, and at each search, with nobody touching anything, the site would see the moment.
+ */
+internal const val ICON_REST = 60 * 60_000L
+
+/**
+ * Whether the icon of a service is asked of the door [now]: where it has had none yet ([missed] null), in the tries that follow the
+ * first time it had none ([ICON_TRIES]), and after that only once [ICON_REST] has gone by, or where the clock went back, as the one
+ * that runs since the phone is on does when the phone restarts.
+ */
+internal fun iconDue(missed: Long?, now: Long): Boolean = missed == null || now < missed || now - missed < ICON_TRIES || now - missed >= ICON_REST
+
+/** The first time that the door had no icon of a service in these tries, once it has none again [now]: [missed] while they last. */
+internal fun iconMissed(missed: Long?, now: Long): Long = if (missed != null && now >= missed && now - missed < ICON_TRIES) missed else now
 
 /**
  * What myCar is for the search that is open: the [services] that it answers for, who it is by its certificate ([signed]), and the

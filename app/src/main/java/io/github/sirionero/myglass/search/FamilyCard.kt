@@ -457,7 +457,7 @@ private fun CardContent(family: Family, kin: KinCard?, about: List<KinApp>, apps
                     Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) { for (service in family.services) Service(family, service) }
+                ) { for (service in family.services) Service(family, service, apps) }
             }
         } else {
             Spacer(Modifier.height(14.dp))
@@ -539,27 +539,31 @@ private fun Sign(app: AppEntry?, label: String, size: androidx.compose.ui.unit.D
     }
 }
 
-/** A service of myCar: its icon, as myCar has it, or its first letter, and its name. */
+/** A service of myCar: the icon of its app where the phone has it, or the one myCar has, or its first letter; and its name. */
 @Composable
-private fun Service(family: Family, service: CarService) {
+private fun Service(family: Family, service: CarService, apps: List<AppEntry>) {
     val theme = LocalTheme.current
     val side = with(LocalDensity.current) { CHIP_ICON.roundToPx() }
     // The letter is as large as the icon that comes in its place, which doesn't grow with the letters of the phone: at 200% one of
     // 24 sp went down, and the tile cut it in half. The name beside it grows, and it is what TalkBack reads.
     val letter = with(LocalDensity.current) { 12.dp.toSp() }
-    val icon by produceState<ImageBitmap?>(null, service, side) { value = withContext(Dispatchers.IO) { family.icon(service, side)?.held(Keeps.Icons)?.asImageBitmap() } }
+    val own = service.app?.let { apps.own(it) }
+    val icon by produceState<ImageBitmap?>(null, service, side, own == null) {
+        value = if (own != null) null else withContext(Dispatchers.IO) { family.icon(service, side)?.held(Keeps.Icons)?.asImageBitmap() }
+    }
     Row(
         Modifier.height(CHIP_HIGH).clip(CircleShape).background(theme.hint).padding(start = 6.dp, end = 12.dp),
         Arrangement.spacedBy(8.dp),
         Alignment.CenterVertically,
     ) {
         val shape = RoundedCornerShape(CHIP_ROUND)
-        Box(Modifier.size(CHIP_ICON).clip(shape).background(if (icon == null) theme.hint else Color.Transparent).clearAndSetSemantics { }, Alignment.Center) {
-            val drawn = icon
-            if (drawn != null) {
-                Canvas(Modifier.fillMaxSize()) { drawImage(drawn, dstSize = IntSize(size.width.toInt(), size.height.toInt()), filterQuality = FilterQuality.Medium) }
-            } else {
-                Say(service.name.take(1).uppercase(), Type.Label.copy(fontSize = letter), theme.ink, lines = 1)
+        val drawn = icon
+        val mark = serviceMark(own != null, drawn != null)
+        Box(Modifier.size(CHIP_ICON).clip(shape).background(if (mark == ServiceMark.Letter) theme.hint else Color.Transparent).clearAndSetSemantics { }, Alignment.Center) {
+            when (mark) {
+                ServiceMark.App -> own?.let { AppIcon(it, CHIP_ICON, flat = true) }
+                ServiceMark.Door -> drawn?.let { Canvas(Modifier.fillMaxSize()) { drawImage(it, dstSize = IntSize(size.width.toInt(), size.height.toInt()), filterQuality = FilterQuality.Medium) } }
+                ServiceMark.Letter -> Say(service.name.take(1).uppercase(), Type.Label.copy(fontSize = letter), theme.ink, lines = 1)
             }
         }
         Say(service.name, Type.Small.copy(fontWeight = FontWeight.Medium), theme.ink, lines = 1)
@@ -621,7 +625,7 @@ internal fun FamilyRow() {
     ) {
         Box(Modifier.clearAndSetSemantics { }) { Overlapped(about, installed.orEmpty()) }
         Column(Modifier.weight(1f).clearAndSetSemantics { }) {
-            Say(title, Type.Body, theme.ink, lines = 2)
+            Say(title, Even.Body, theme.ink, lines = 2)
             Say(under, Type.Small, theme.soft)
         }
         val turn = if (LocalLayoutDirection.current == LayoutDirection.Rtl) 90f else -90f

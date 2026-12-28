@@ -171,13 +171,13 @@
     <string name="jot_taken_out">Taken out of the list</string>
     <string name="jot_maybe_written">Maybe written in %1$s</string>
     <string name="jot_maybe_taken_out">Maybe taken out of %1$s</string>
-    <string name="jot_check_list">Check the list</string>
+    <string name="jot_check_list">Check the list in\u00A0Home\u00A0Assistant</string>
     <string name="jot_try_later">Try again shortly</string>
     <string name="jot_not_answering">The list isn’t answering</string>
     <string name="jot_not_allowed">%1$s doesn’t allow it yet</string>
     <string name="jot_gone">The list is gone</string>
     <string name="jot_changed">Changed in the list: not taken out</string>
-    <string name="jot_too_late">Too late to undo</string>
+    <string name="jot_too_late">Too late: remove it in\u00A0Home\u00A0Assistant</string>
     <string name="jot_too_long">Too long for %1$s</string>
     <plurals name="jot_at_most">
         <item quantity="one">%1$d letter at most</item>
@@ -202,8 +202,8 @@
     <string name="find_player_play">Play in %1$s</string>
     <string name="find_player_answers_car">Songs show up here, through %1$s</string>
     <string name="find_video_answers_car">Videos show up here, through %1$s</string>
-    <string name="find_car_all">All the results in %1$s</string>
-    <string name="find_car_sign_in">%1$s asks you to sign in: do it in %2$s, under Music</string>
+    <string name="find_car_all">All the results in\u00A0%1$s</string>
+    <string name="find_car_sign_in">%1$s asks you to sign in: do it in\u00A0%2$s, under\u00A0Music</string>
     <string name="find_car_offline">The phone is offline</string>
     <string name="find_car_driving">%1$s is in the car, and doesn’t search now</string>
     <string name="player_refused">Can’t be searched</string>
@@ -468,6 +468,8 @@
     <string name="search_player_answers">Answers here</string>
     <string name="search_player_opens">Opens on its own results</string>
     <string name="search_player_answers_car">Answers here, through %1$s</string>
+    <string name="search_player_answers_car_on_plays">Answers through %1$s; on, you can also play at once</string>
+    <string name="search_player_answers_car_plays">Answers through %1$s, and you can play at once</string>
     <string name="search_car_detail">When you tap a row of one of its services, %1$s receives the words you typed, and looks for them on that service’s web page.</string>
     <string name="search_notes">Write notes in</string>
     <string name="search_notes_nowhere">Nowhere</string>
@@ -520,7 +522,7 @@
         <item quantity="one">%1$d month</item>
         <item quantity="other">%1$d months</item>
     </plurals>
-    <string name="search_private">What you type stays on this phone. A search closed without opening anything stays in memory for the time chosen in “Keep the search”; the words that took you somewhere stay in Recent searches, out of backups, for the time chosen there. Messages, notes and new events never end up there. Words leave only when you open a result in another app, or tap a row that says where it sends them: “New event” to the calendar, “Search … in” to a music or video app, “Write … in” to a list or a notes app, “Show results from the web” to Wikipedia. Messages and events are only read: they aren’t saved, and aren’t sent to anyone unless you ask.</string>
+    <string name="search_private">What you type stays on this phone, and messages, notes and new events never end up in a kept search or in Recent searches. Words leave only when you open a result in another app, or tap a row that says where it sends them: “New event” to the calendar, “Search … in” to a music or video app, “Write … in” to a list or a notes app, “Show results from the web” to Wikipedia. Messages and events are only read: they aren’t saved, and aren’t sent to anyone unless you ask.</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_bluetooth">Bluetooth</string>
     <string name="page_network">Network and internet</string>
