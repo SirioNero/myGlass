@@ -739,6 +739,14 @@ def quiet():
         problems.append(str(wrong))
     whole = subprocess.run(["adb", "exec-out", "logcat -d -v threadtime -v uid -b main,system,events,crash"], capture_output=True, timeout=300).stdout.decode("utf-8", "replace")
     told = [line for line in whole.splitlines() if re.search(PHRASES, line, re.I) and "AccessibilityNodeInfoDumper" not in line]
+    # Android 17 keeps in the TaskInfo of a browser the address it was opened on (capturedLink), and its window manager writes it
+    # in its verbose lines of the transitions: the address of a page of results has the words, as with «Cerca sul web». Said, and
+    # apart: neither myGlass nor myCar writes it.
+    android = [line for line in told if re.search(r"capturedLink=https://\S*(" + PHRASES + ")", line, re.I)]
+    if android:
+        (OUT / "log-android.txt").write_text("\n".join(line[:200] + " … " + line[line.find("capturedLink="):][:160] for line in android))
+        note(f"{len(android)} verbose lines of Android's window manager have the address of a page that was opened (capturedLink), words and all: log-android.txt")
+    told = [line for line in told if line not in android]
     if told:
         # The start of each line, and where the words are in it, which may be far along: what wrote them and what says them.
         def around(line):
