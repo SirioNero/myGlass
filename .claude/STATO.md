@@ -1,6 +1,6 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 28 dicembre 2026, 16:45 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
+Riscritto il 28 dicembre 2026, 17:05 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
 fino alla 0.7 è in questo file a e151306c, quella della 0.8 a 68e93e6f).
 
 ## Da dove si riparte
@@ -61,7 +61,7 @@ L'aggiornamento dalla 0.8.1 pubblicata è giusto; la Release a mano (52306193226
 - **i controlli corretti**: `jot jot-seen focus` su 86b2b2b2, verdi con Android 15 (52332163046) e, tranne `focus-scrolls`, con Android 17 (52332166638); `car-songs-bad` su ab25f845 (52336472801, `try/v0.9.0-car`); `focus jot` su bf1ee64c, 52338101461 (`try/v0.9.0-focus`, Android 15) e 52338105086 (`try/v0.9.0-jot-17`);
 - `look shape-seen` con Android 17 (52333911175, `try/v0.9.0-look-17`): verdi, per guardare le altre pagine con le righe pari.
 
-**Rossi già spiegati, tutti della prova e corretti nell'unione**: `jot-scrolled` (su un emulatore lento il dito che si muove vale per tenuto giù, e apriva il menu di un'app), `focus-scrolls` «not seen» (la ricerca si riapriva con le sue parole, e la misura non riconosceva una riga sfumata al bordo), `car-stop` con Android 15 (l'app amica rispondeva da sé dopo 9 s, prima della lettera). I due ultimi direttori artistici, sulle foto di a709a397: **«può uscire»**, niente da correggere (quello che lasciano è nei punti 67-73 di `after-0.9.md`). **`release/v0.9.0` = bf1ee64c** dalle 16:43, e la Release a mano è la corsa **52339738469** (firma e controlla, non pubblica). Quando è verde con le due corse intere: i link all'utente **stasera fra le 18 e le 20 UTC** (promesso).
+**Rossi già spiegati, tutti della prova e corretti nell'unione**: `jot-scrolled` (su un emulatore lento il dito che si muove vale per tenuto giù, e apriva il menu di un'app), `focus-scrolls` «not seen» (la ricerca si riapriva con le sue parole, e la misura non riconosceva una riga sfumata al bordo), `car-stop` con Android 15 (l'app amica rispondeva da sé dopo 9 s, prima della lettera). I due ultimi direttori artistici, sulle foto di a709a397: **«può uscire»**, niente da correggere (quello che lasciano è nei punti 67-73 di `after-0.9.md`). **`release/v0.9.0` = bf1ee64c** dalle 16:43, e la Release a mano **52339738469** è riuscita (versionCode 900, certificato di sempre, permessi uguali a `apk_guard.txt`, non pubblica niente). I tre controlli corretti sono verdi: `car-songs-bad` 52336472801, `focus jot` 52338101461 (15) e 52338105086 (17). Mancano solo le due corse intere; poi i link all'utente **stasera fra le 18 e le 20 UTC** (promesso).
 Il testo è nella scratchpad, `now/final09/stasera.md`: myGlass, poi Xonos, poi (se vuole) myCar.
 
 **Le altre due app, da pubblicare dall'utente**:
