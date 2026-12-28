@@ -55,7 +55,9 @@
     Home in modifica, la cornice delle misure e il buco nel menu (`Tile.roundIn`), il disegno della Home (Aspetto e
     benvenuto), la pagina Widget e l'editor, ognuno con le celle che il widget ha: mai a ogni fotogramma. Nella Preview i
     punti della cornice e gli archi si cercano con la stessa regola (`along` in `.github/preview-release.py`). Nell'editor il
-    cursore degli angoli a 30 esatti è come non averlo toccato: un widget di una cella lì si disegna come sulla Home.
+    cursore degli angoli parte da quelli che si vedono, con la larghezza che il widget ha sulla Home (20 su una cella), e quello
+    che un dito sceglie resta, anche 30: scelto a mano diventa appena più di 30 (`Base.roundedBy` in `Editor.kt`, con test in
+    `EditorTest`), se no sarebbe come non averlo toccato e su una cella tornerebbe a 20.
   - L'accento di un widget della Home è quello del tema, o quello che la Home ha di suo: preso dalla sua foto, se così è
     scelto (`Theme.litBy`, `sfondo-e-velo.md`), o quello di una Home girata (`turnedAccent`). Quello della foto, dove la Home
     non ha un velo, anche sulla lastra del vetro del tema, che lì è il vetro della Home (`lit`): non su un fondo di un colore suo.

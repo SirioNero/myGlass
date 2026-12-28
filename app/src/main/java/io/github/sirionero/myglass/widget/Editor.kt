@@ -75,6 +75,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -129,6 +130,7 @@ import io.github.sirionero.myglass.ui.pageSide
 import io.github.sirionero.myglass.ui.press
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+import kotlin.math.nextUp
 import kotlin.math.roundToInt
 
 /** What the app picker is open for. */
@@ -247,7 +249,7 @@ fun Editor(
                         if (kind == PartKind.Photo) pickPhoto()
                     }
                 }
-                WidgetCard(spec) { step, to -> change(step, to) }
+                WidgetCard(spec, spec.wideIn(cell, page)) { step, to -> change(step, to) }
             } else {
                 PartCard(part, chosen, ::edit, pickApp = { picking = it }, pickPhoto = ::pickPhoto, apps = apps)
                 OrderCard(
@@ -346,6 +348,18 @@ private fun Part.laidIn(widget: WidgetSpec): Part = when {
 internal fun WidgetSpec.brings(kind: PartKind, before: WidgetSpec?): Boolean =
     parts.any { it.kind == kind } && before?.parts?.none { it.kind == kind } != false
 
+/** The room that a cell of the Home leaves around a widget, on both sides together. */
+private val Room = 14.dp
+
+/** How wide a widget is on the Home, where a [cell] is so large and a [page] has so many: its cells, but for the room around it. */
+private fun WidgetSpec.wideIn(cell: DpSize, page: IntSize): Dp = cell.width * w.coerceAtMost(page.width) - Room
+
+/**
+ * The corners as round as a finger has chosen them, [hand], for a widget: they stay so on the Home. As round as every pane too,
+ * which a widget has where its file says nothing and goes less round with a quarter of its width ([roundIn]): chosen, it doesn't.
+ */
+internal fun Base.roundedBy(hand: Float): Base = copy(radius = if (hand == Base().radius) hand.nextUp() else hand)
+
 /** The widget at the size it has on the Home, or as large as there is room for. */
 @Composable
 private fun Stage(
@@ -361,9 +375,8 @@ private fun Stage(
     modifier: Modifier,
 ) = BoxWithConstraints(modifier, Alignment.Center) {
     val theme = LocalTheme.current
-    val room = 14.dp
-    val w = cell.width * spec.w.coerceAtMost(page.width) - room
-    val h = cell.height * spec.h.coerceAtMost(page.height) - room
+    val w = spec.wideIn(cell, page)
+    val h = cell.height * spec.h.coerceAtMost(page.height) - Room
     val scale = minOf(1f, (maxWidth - 40.dp) / w, (maxHeight - 34.dp) / h)
     val now by rememberUpdatedState(spec)
     val selected by rememberUpdatedState(chosen)
@@ -504,7 +517,7 @@ private fun AddCard(add: (PartKind) -> Unit) = Block(stringResource(R.string.add
 }
 
 @Composable
-private fun WidgetCard(spec: WidgetSpec, change: (String, WidgetSpec) -> Unit) = Block(stringResource(R.string.the_widget)) {
+private fun WidgetCard(spec: WidgetSpec, wide: Dp, change: (String, WidgetSpec) -> Unit) = Block(stringResource(R.string.the_widget)) {
     val theme = LocalTheme.current
     val base = spec.base
     fun ground(step: String, to: Base) = change("base/$step", spec.copy(base = to))
@@ -523,7 +536,8 @@ private fun WidgetCard(spec: WidgetSpec, change: (String, WidgetSpec) -> Unit) =
             val clear = base.clear ?: if (base.ground == Ground.Glass) 1f - theme.look.glass.cover else 0.08f
             Slider(stringResource(R.string.transparency), clear) { ground("clear", base.copy(clear = it)) }
         }
-        Slider(stringResource(R.string.corners), base.radius, 0f, 60f) { ground("radius", base.copy(radius = it)) }
+        // As round as they are seen, on a widget as wide as it is: one cell of the usual grid, with nothing chosen, has 20.
+        Slider(stringResource(R.string.corners), base.roundIn(wide.value), 0f, 60f) { ground("radius", base.roundedBy(it)) }
         Slider(stringResource(R.string.relief), base.relief, 0f, 2f, middle = true) { ground("relief", base.copy(relief = it)) }
     }
 }

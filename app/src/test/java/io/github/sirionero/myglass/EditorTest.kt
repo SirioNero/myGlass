@@ -1,16 +1,20 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.theme.GlassJson
+import io.github.sirionero.myglass.widget.Base
 import io.github.sirionero.myglass.widget.Part
 import io.github.sirionero.myglass.widget.PartKind
 import io.github.sirionero.myglass.widget.WidgetSpec
 import io.github.sirionero.myglass.widget.brings
 import io.github.sirionero.myglass.widget.newPart
+import io.github.sirionero.myglass.widget.roundIn
+import io.github.sirionero.myglass.widget.roundedBy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** What the editor of a widget does with it: where a part comes, and what is asked for when it is saved. */
+/** What the editor of a widget does with it: where a part comes, how round it is, and what is asked for when it is saved. */
 class EditorTest {
     private fun place(part: Part) = listOf(part.x, part.y, part.w, part.h)
 
@@ -68,5 +72,25 @@ class EditorTest {
         val both = WidgetSpec(parts = playing.parts + newPart(PartKind.Agenda, playing))
         assertTrue(both.brings(PartKind.Agenda, playing))
         assertFalse(both.brings(PartKind.Playing, playing))
+    }
+
+    @Test
+    fun `the corners are shown as round as they are seen, and stay as a finger chose them`() {
+        // A cell of the usual grid, and two.
+        val one = 72f
+        val two = 158f
+        val plain = Base()
+        assertEquals("seen on one cell", 18f, plain.roundIn(one), 0f)
+        assertEquals("seen on two", 30f, plain.roundIn(two), 0f)
+        for (hand in listOf(0f, 12f, 18f, 29.5f, 30f, 45f, 60f)) {
+            val chosen = plain.roundedBy(hand)
+            assertEquals("$hand, as it is said", hand, chosen.radius, 0.0001f)
+            for (wide in listOf(one, two, 48f)) assertEquals("$hand on $wide", hand, chosen.roundIn(wide), 0.0001f)
+            // And so it is in the file, and once it is read again.
+            val again = GlassJson.decodeFromString(Base.serializer(), GlassJson.encodeToString(Base.serializer(), chosen))
+            assertEquals("$hand read again", hand, again.roundIn(one), 0.0001f)
+        }
+        // Chosen again where they are, they are what is seen.
+        assertEquals(plain.roundIn(one), plain.roundedBy(plain.roundIn(one)).roundIn(one), 0f)
     }
 }
