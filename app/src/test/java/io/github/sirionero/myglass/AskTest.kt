@@ -15,7 +15,7 @@ class AskTest {
     /** Where the answers go that are [no] and [yes] wide by themselves, as the question measures them: so wide at the least. */
     private fun laid(no: IntSize, yes: IntSize, gap: Int, room: Int): Triple<IntSize, IntOffset, IntOffset> {
         val least = answersWide(no.width, yes.width, gap, room)
-        return answersAt(no.copy(width = maxOf(no.width, least).coerceAtMost(room)), yes.copy(width = maxOf(yes.width, least).coerceAtMost(room)), gap, room)
+        return answersAt(IntSize(maxOf(no.width, least).coerceAtMost(room), no.height), IntSize(maxOf(yes.width, least).coerceAtMost(room), yes.height), gap, room)
     }
 
     @Test
