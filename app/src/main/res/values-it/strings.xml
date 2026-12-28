@@ -411,6 +411,14 @@
     <string name="search_player_detail">Quando tocchi “Cerca in %1$s”, %1$s riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi.</string>
     <string name="search_player_copied">Era accesa nella copia: riaccendila qui</string>
     <string name="search_notes">Scrivi le note in</string>
+    <string name="search_notes_nowhere">Nessun posto</string>
+    <string name="search_notes_nowhere_detail">Nessuna riga in più quando cerchi.</string>
+    <string name="search_notes_list_detail">Quando tocchi “Scrivi in %1$s”, quello che hai scritto va nell’elenco %1$s di Home Assistant, con %2$s. Annulla lo toglie dall’elenco.</string>
+    <string name="search_notes_app_detail">Quando tocchi “Scrivi in %1$s”, %1$s riceve quello che hai scritto, e può mandarlo in rete ai suoi servizi.</string>
+    <string name="search_notes_home_list">Un elenco di casa</string>
+    <string name="search_notes_shut">Per gli elenchi di casa, in %1$s accendi “myGlass può scrivere nei tuoi elenchi”: “Un elenco di casa” ti porta lì.</string>
+    <string name="search_notes_update">Aggiorna %1$s per scrivere negli elenchi di casa.</string>
+    <string name="search_notes_copied">Era scelto nella copia: sceglilo qui</string>
     <string name="search_store">Apri le app da scaricare in</string>
     <string name="search_browser">Browser</string>
     <string name="search_engine">Motore di ricerca</string>
@@ -425,7 +433,7 @@
     <string name="search_engine_no_words" formatted="false">Metti %s dove vanno le parole</string>
     <string name="search_most_detail">Per metterle prima, myGlass conta quanto spesso le apri. Il conteggio resta su questo telefono, fuori dai backup.</string>
     <string name="search_forget">Dimentica</string>
-    <string name="search_private">Quello che scrivi resta qui: non viene salvato, ed esce solo quando apri un risultato in un’altra app, tocchi un’app di musica sotto “Cerca … in”, che lo riceve, o tocchi “Mostra risultati dal web”, che lo manda a Wikipedia. Messaggi e impegni li legge e basta: non li salva, e non li manda a nessuno se non lo chiedi tu.</string>
+    <string name="search_private">Quello che scrivi resta qui: non viene salvato, ed esce solo quando apri un risultato in un’altra app, o tocchi una riga che dice dove lo manda: “Cerca … in” un’app di musica, “Scrivi … in” un elenco o un’app di note, o “Mostra risultati dal web”, che lo manda a Wikipedia. Messaggi e impegni li legge e basta: non li salva, e non li manda a nessuno se non lo chiedi tu.</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_bluetooth">Bluetooth</string>
     <string name="page_network">Rete e internet</string>

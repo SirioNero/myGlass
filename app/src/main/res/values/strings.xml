@@ -409,6 +409,14 @@
     <string name="search_player_detail">When you tap “Search in %1$s”, %1$s receives the words you typed, and can send them over the network to its services.</string>
     <string name="search_player_copied">It was on in the copy: turn it on again here</string>
     <string name="search_notes">Write notes in</string>
+    <string name="search_notes_nowhere">Nowhere</string>
+    <string name="search_notes_nowhere_detail">No extra row when you search.</string>
+    <string name="search_notes_list_detail">When you tap “Write in %1$s”, what you typed goes to the %1$s list in Home Assistant, through %2$s. Undo takes it out of the list.</string>
+    <string name="search_notes_app_detail">When you tap “Write in %1$s”, %1$s receives what you typed, and can send it over the network to its services.</string>
+    <string name="search_notes_home_list">A list at home</string>
+    <string name="search_notes_shut">For the lists at home, turn on “myGlass can write in your lists” in %1$s: “A list at home” takes you there.</string>
+    <string name="search_notes_update">Update %1$s to write in the lists at home.</string>
+    <string name="search_notes_copied">It was chosen in the copy: choose it here</string>
     <string name="search_store">Open the apps to download in</string>
     <string name="search_browser">Browser</string>
     <string name="search_engine">Search engine</string>
@@ -423,7 +431,7 @@
     <string name="search_engine_no_words" formatted="false">Put %s where the words go</string>
     <string name="search_most_detail">To put them first, myGlass counts how often you open them. The count stays on this phone, outside backups.</string>
     <string name="search_forget">Forget</string>
-    <string name="search_private">What you type stays here: it is not saved, and leaves only when you open a result in another app, tap a music app under “Search … in”, which receives it, or tap “Show results from the web”, which sends it to Wikipedia. Messages and events are only read: never saved, and never sent to anybody unless you ask.</string>
+    <string name="search_private">What you type stays here: it is not saved, and leaves only when you open a result in another app, or tap a row that says where it sends it: “Search … in” a music app, “Write … in” a list or a notes app, or “Show results from the web”, which sends it to Wikipedia. Messages and events are only read: never saved, and never sent to anybody unless you ask.</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_bluetooth">Bluetooth</string>
     <string name="page_network">Network and internet</string>

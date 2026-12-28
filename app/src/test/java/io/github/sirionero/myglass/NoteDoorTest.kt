@@ -6,18 +6,27 @@ import io.github.sirionero.myglass.search.Grants
 import io.github.sirionero.myglass.search.Group
 import io.github.sirionero.myglass.search.HOUSE_LIST
 import io.github.sirionero.myglass.search.HomeList
+import io.github.sirionero.myglass.search.HouseLine
+import io.github.sirionero.myglass.search.Lists
+import io.github.sirionero.myglass.search.NoteHouse
+import io.github.sirionero.myglass.search.Notes
 import io.github.sirionero.myglass.search.NotesApp
 import io.github.sirionero.myglass.search.NotesTo
+import io.github.sirionero.myglass.search.Outcome
 import io.github.sirionero.myglass.search.Place
 import io.github.sirionero.myglass.search.Signed
 import io.github.sirionero.myglass.search.Taker
+import io.github.sirionero.myglass.search.copiedNotes
 import io.github.sirionero.myglass.search.keptNotes
 import io.github.sirionero.myglass.search.namesOf
+import io.github.sirionero.myglass.search.noteHouse
 import io.github.sirionero.myglass.search.notesApps
 import io.github.sirionero.myglass.search.placeOf
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Where a note goes: which apps are apps of notes, what a copy brings and what it does not, and the names of the lists. */
@@ -105,5 +114,34 @@ class NoteDoorTest {
         val lists = listOf(HomeList("a", "Spesa"), HomeList("b", "Casa"), HomeList("c", "spesa"), HomeList("d", " Spesa \n"), HomeList("e", "Spesa (2)"))
         assertEquals(listOf("Spesa", "Casa", "spesa (2)", "Spesa (3)", "Spesa (2) (2)"), namesOf(lists))
         assertEquals(listOf("x".repeat(40)), namesOf(listOf(HomeList("a", "x".repeat(100)))))
+    }
+
+    @Test
+    fun `the page says of the lists of the house only while the house is on`() {
+        val some = Lists(Outcome.Ok, listOf(HomeList("todo.spesa", "Spesa")), 120)
+        for (line in HouseLine.entries - HouseLine.On - HouseLine.Shut) assertEquals("$line", NoteHouse.None, noteHouse(line, Notes.On, some))
+        assertEquals(NoteHouse.Lists, noteHouse(HouseLine.On, Notes.On, some))
+        assertEquals("before it says, its lists are asked", NoteHouse.Lists, noteHouse(HouseLine.On, null, null))
+        assertEquals(NoteHouse.Shut, noteHouse(HouseLine.On, Notes.Off, null))
+        assertEquals("one that said yes and then no to the lists", NoteHouse.Shut, noteHouse(HouseLine.On, Notes.On, Lists(Outcome.NotAllowed)))
+        assertEquals("one that does not let myGlass in", NoteHouse.Shut, noteHouse(HouseLine.Shut, null, null))
+        assertEquals("one from before notes", NoteHouse.Update, noteHouse(HouseLine.On, Notes.None, null))
+        assertEquals("a list that did not come is still a list", NoteHouse.Lists, noteHouse(HouseLine.On, Notes.On, Lists(Outcome.Silent)))
+    }
+
+    @Test
+    fun `a choice that only a copy brought is said where it can be made here`() {
+        val app = Signed("org.notes", "b0")
+        assertFalse(copiedNotes(null, null, NoteHouse.Lists, listOf("org.notes")))
+        assertFalse(copiedNotes("", null, NoteHouse.Lists, listOf("org.notes")))
+        assertTrue(copiedNotes(HOUSE_LIST, null, NoteHouse.Lists, emptyList()))
+        assertTrue(copiedNotes(HOUSE_LIST, null, NoteHouse.Shut, emptyList()))
+        assertFalse("without the lists of a house there is nothing to choose", copiedNotes(HOUSE_LIST, null, NoteHouse.None, emptyList()))
+        assertFalse(copiedNotes(HOUSE_LIST, null, NoteHouse.Update, emptyList()))
+        assertFalse("chosen here", copiedNotes(HOUSE_LIST, NotesTo(app, "todo.spesa", "Spesa"), NoteHouse.Lists, emptyList()))
+        assertTrue(copiedNotes("org.notes", null, NoteHouse.None, listOf("org.notes")))
+        assertFalse("an app that is not here", copiedNotes("org.notes", null, NoteHouse.None, listOf("org.other")))
+        assertFalse("nor while the apps are not known", copiedNotes("org.notes", null, NoteHouse.None, null))
+        assertFalse(copiedNotes("org.notes", NotesTo(app), NoteHouse.None, listOf("org.notes")))
     }
 }

@@ -116,6 +116,33 @@ internal fun gateOf(house: Housed): Gate = Gate(
     writes = house.notes != Notes.None && house.said != Said.Older && house.said != Said.Newer,
 )
 
+/** What the page says of the lists of the house: nothing, the lists, that its app does not allow them yet, or that it is from before them. */
+internal enum class NoteHouse { None, Lists, Shut, Update }
+
+/**
+ * The same, by the [line] of the house, what its source said of [notes], and the [lists] it gave last: only while the house is on, as
+ * a list is for the same app that has the house. Before the source has said anything of notes there may be lists, which are asked.
+ */
+internal fun noteHouse(line: HouseLine, notes: Notes?, lists: Lists?): NoteHouse = when (line) {
+    HouseLine.Shut -> NoteHouse.Shut
+    HouseLine.On -> when (notes) {
+        Notes.None -> NoteHouse.Update
+        Notes.Off -> NoteHouse.Shut
+        Notes.On, null -> if (lists?.outcome == Outcome.NotAllowed) NoteHouse.Shut else NoteHouse.Lists
+    }
+    HouseLine.Absent, HouseLine.UpdateIt, HouseLine.Free, HouseLine.Copied, HouseLine.Silent, HouseLine.Outdated, HouseLine.UpdateMe, HouseLine.Refuses -> NoteHouse.None
+}
+
+/**
+ * Whether the page is to say that where notes go was [chosen] in a copy, which brings no grant: only where nothing was [granted] here
+ * for it, and it can be chosen here, as the [house] and the [apps] of notes are now.
+ */
+internal fun copiedNotes(chosen: String?, granted: NotesTo?, house: NoteHouse, apps: List<String>?): Boolean = when (chosen) {
+    null, "" -> false
+    HOUSE_LIST -> granted == null && (house == NoteHouse.Lists || house == NoteHouse.Shut)
+    else -> granted == null && apps?.contains(chosen) == true
+}
+
 /** The names that the page shows for [lists], in their order: as they are called, and one called as one before it with a number. */
 internal fun namesOf(lists: List<HomeList>): List<String> {
     val used = HashSet<String>()

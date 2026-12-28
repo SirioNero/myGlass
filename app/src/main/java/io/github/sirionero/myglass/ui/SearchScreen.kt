@@ -40,18 +40,28 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.search.EngineTrouble
 import io.github.sirionero.myglass.search.Group
 import io.github.sirionero.myglass.search.HouseLine
 import io.github.sirionero.myglass.search.NotLearned
+import io.github.sirionero.myglass.search.NoteHouse
+import io.github.sirionero.myglass.search.Outcome
+import io.github.sirionero.myglass.search.Place
 import io.github.sirionero.myglass.search.PlayerLine
 import io.github.sirionero.myglass.search.Search
 import io.github.sirionero.myglass.search.SearchEngine
 import io.github.sirionero.myglass.search.Sources
+import io.github.sirionero.myglass.search.copiedNotes
 import io.github.sirionero.myglass.search.looks
+import io.github.sirionero.myglass.search.namesOf
+import io.github.sirionero.myglass.search.noteHouse
+import io.github.sirionero.myglass.search.placeOf
 import io.github.sirionero.myglass.search.playerLine
 import io.github.sirionero.myglass.search.rememberSources
 import io.github.sirionero.myglass.search.search
@@ -251,6 +261,87 @@ private fun PlayersBlock(search: Search, sight: Boolean) {
     }
 }
 
+/**
+ * Where what is typed goes with a touch on the row that says so: nowhere, as at the start, a list of the house, through the app that has
+ * it, or an app of notes. Only a finger here chooses: a copy brings what was chosen, and this page says so, but not what was allowed,
+ * nor which list it was, whose name is of the house. The page asks the house for its lists when it opens and whenever somebody comes back
+ * to it, maybe from the app of the house, where they may have just been allowed. Opened from the row that offers to choose, it is in
+ * [sight], as the music apps are.
+ */
+@Composable
+private fun NotesBlock(search: Search, sources: Sources, sight: Boolean) {
+    val context = LocalContext.current
+    val theme = LocalTheme.current
+    val notes = search.notes
+    val chosen by search.choices.now.collectAsStateWithLifecycle()
+    val granted by notes.granted.collectAsStateWithLifecycle()
+    val apps by notes.apps.collectAsStateWithLifecycle()
+    val lists by notes.lists.collectAsStateWithLifecycle()
+    val housed by search.house.now.collectAsStateWithLifecycle()
+    val name = search.keeper.label
+    val house = noteHouse(sources.house, housed.notes, lists)
+    val place = placeOf(chosen, granted, apps)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val asks = sources.house == HouseLine.On || sources.house == HouseLine.Shut
+    LaunchedEffect(notes, lifecycle, asks) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            notes.look()
+            if (asks) notes.ask()
+        }
+    }
+    // The lists as they came, with the names the page gives them; where they did not come, the one that is chosen, as it was called.
+    val shown = remember(lists, place) {
+        val came = lists?.takeIf { it.outcome == Outcome.Ok }
+        if (came != null) {
+            came.lists.zip(namesOf(came.lists)).map { (list, called) -> Place.Listed(list, called, came.longest) }
+        } else {
+            listOfNotNull(place as? Place.Listed)
+        }
+    }
+    val there = remember { BringIntoViewRequester() }
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    val bars = WindowInsets.navigationBars
+    val density = LocalDensity.current
+    if (sight) LaunchedEffect(there) {
+        // It is laid out first.
+        withFrameNanos { }
+        there.bringIntoView(Rect(0f, 0f, size.width.toFloat(), size.height + bars.getBottom(density) + with(density) { 12.dp.toPx() }))
+    }
+    Block(stringResource(R.string.search_notes), Modifier.onSizeChanged { size = it }.bringIntoViewRequester(there)) {
+        Chips {
+            Chip(stringResource(R.string.search_notes_nowhere), place == null, choice = true) { notes.choose(null) }
+            if (house == NoteHouse.Lists) {
+                for (list in shown) key(list.list.id) {
+                    Chip(list.name, (place as? Place.Listed)?.list?.id == list.list.id, glyph = Glyph.Home, choice = true) { notes.choose(list) }
+                }
+            }
+            // Not a choice: it opens the app of the house, where the lists are allowed, and the page is here again when somebody is back.
+            if (house == NoteHouse.Shut) Chip(stringResource(R.string.search_notes_home_list), false, glyph = Glyph.Home) {
+                search.keeper.app()?.let { app -> runCatching { context.startActivity(app) }.onSuccess { sources.leaving() } }
+            }
+            for (app in apps.orEmpty()) key(app.app) {
+                Chip(app.label, (place as? Place.App)?.app?.app == app.app, choice = true) { notes.choose(Place.App(app)) }
+            }
+        }
+        val houseSays = when (house) {
+            NoteHouse.Shut -> stringResource(R.string.search_notes_shut, name)
+            NoteHouse.Update -> stringResource(R.string.search_notes_update, name)
+            NoteHouse.None, NoteHouse.Lists -> null
+        }
+        val copied = copiedNotes(chosen.notes, granted.notes, house, apps?.map { it.app })
+        val says = listOfNotNull(
+            stringResource(R.string.search_notes_copied).takeIf { copied },
+            when (place) {
+                is Place.Listed -> stringResource(R.string.search_notes_list_detail, place.name, name)
+                is Place.App -> stringResource(R.string.search_notes_app_detail, place.app.label)
+                null -> stringResource(R.string.search_notes_nowhere_detail).takeIf { houseSays == null && !copied }
+            },
+            houseSays,
+        )
+        for (one in says) Say(one, Type.Small, theme.soft)
+    }
+}
+
 /** How long the keyboard is still before what is under the field of the search engine is brought in sight. */
 private const val KEYBOARD_STILL_MS = 150L
 
@@ -312,6 +403,7 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, pla
         // Under what the switches have to be told: who has just turned the web on finds where to choose its engine right under
         // them. In the results too the music apps come under all the rest.
         PlayersBlock(search, sight = players)
+        NotesBlock(search, sources, sight = about == Group.Jot)
         val opened = context.myGlass.apps.opened
         val some by opened.now.collectAsStateWithLifecycle()
         Block(stringResource(R.string.find_most)) {
