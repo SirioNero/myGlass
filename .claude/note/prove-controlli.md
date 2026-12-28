@@ -788,6 +788,15 @@
       chi ha lo schermo letto le copie dicono anche il profilo, come Android (`getUserBadgedLabel`: «Aegis lavoro»), e le app
       del telefono il nome solo: uiautomator dà alla casella di un'icona anche un nodo senza parole, e si leggono tutti.
       Il gruppo dura 4 minuti e mezzo con Android 15, 5 con la 17 (27 dicembre 2026).
+    - `apps-calendars`, anche lui solo col suo nome: la pagina di un impegno nuovo dei calendari veri, riempita dalla scheda
+      della ricerca (`ricerca-scrivere.md`). Di Etar e Fossify Calendar mette sul telefono quelli che la corsa ha portato
+      (`real_apps.py`: Fossify Calendar non ha ancora la sua riga, e `calendars-fossify` è `not seen`), dà al calendario
+      dell'emulatore il permesso del calendario e scrive un calendario del telefono dove salvare (`a_calendar`). Ognuno a sua
+      volta è la sola app che apre un impegno nuovo, con l'orologio di Roma: `calendars-emulator`, `calendars-etar`,
+      `calendars-fossify` (i cinque di `plan-taps`, ognuno col suo titolo sulla pagina; poi quello di più giorni con l'orologio di
+      New York, e dalla shell come Android ne scrive uno di tutto il giorno nel suo calendario, dalla mezzanotte in UTC del primo
+      giorno a quella dopo l'ultimo). Le foto (`calendars-<app>-<tipo>.png`) e quello che dice ogni pagina
+      (`calendars-<app>.txt`) vanno guardate: cosa fa ognuno coi giorni lo dice `ricerca-scrivere.md`.
 
     Il 26 dicembre 2026 `apps` e `apps-menus` duravano da 10 a 11 minuti e mezzo, `apps-offers` 7 al più. Il 27, con Android
     15 e 17, `apps-widgets` 410 e 521 s, `apps-widgets-more` 580 e 615, `apps-glass` 284 e 326, `apps-sizes` 428 e 476,

@@ -9521,6 +9521,76 @@ def plan_themes():
     return "; ".join(said.values())
 
 
+# The real calendar apps that open the page of a new event: that of the emulators (AOSP), and Etar and Fossify Calendar of F-Droid
+# (real_apps.py), each the only one in turn. Fossify Calendar is there once real_apps.py has its row.
+REAL_CALENDARS = (("emulator", CALENDAR[1]), ("etar", "ws.xsoh.etar"), ("fossify", "org.fossify.calendar"))
+
+
+def calendars_in():
+    """Of Etar and Fossify Calendar, those that the workflow brought, on the phone with what they ask of Android; the calendar of the
+    emulators allowed the calendar too; a calendar of the phone to write in, as every phone has one."""
+    for name, package in REAL_CALENDARS[1:]:
+        if (REAL / f"{package}.apk").exists():
+            put_app(REAL / f"{package}.apk", name)
+    for permission in ("READ_CALENDAR", "WRITE_CALENDAR"):
+        adb("shell", "pm", "grant", CALENDAR[1], f"android.permission.{permission}")
+    a_calendar()
+    settle(60)
+
+
+def calendar_only(package):
+    """This calendar app is the only one that opens the page of a new event, with the others turned off; and the clock is that of Rome."""
+    for _, other in REAL_CALENDARS:
+        if other != package and adb("shell", "pm", "path", other).strip():
+            adb("shell", "pm", "disable-user", "--user", "0", other)
+    adb("shell", "pm", "enable", package)
+    adb("shell", "cmd", "alarm", "set-timezone", ROME)
+    who = who_opens("-a", "android.intent.action.INSERT", "-t", NEW_EVENT, "-d", EVENTS)
+    if who != package:
+        raise Unseen(f"with the others turned off, the page of a new event is opened by {who}, and not by {package}")
+
+
+def calendar_pages(name, package):
+    """A touch on the card of each of the five new events of plan-taps opens the page of a new event of this calendar app, the only one,
+    with its title: a picture of each, and all that the page says in calendars-<name>.txt. Then one of more days twice: from a touch,
+    with the clock five hours west of UTC, and from the shell as Android writes one all day in its calendar, from the first midnight
+    in UTC of its days to the one after the last. What the app makes of the days is for who looks at them (ricerca-scrivere.md)."""
+    if not adb("shell", "pm", "path", package).strip():
+        raise Unseen(f"{package} is not on the phone: real_apps.py has no row for it, or the workflow did not bring it")
+    pages = []
+
+    def page(called, how):
+        if not until(lambda: front() == package, 20):
+            raise Wrong(f"{package} did not open the page of a new event. In front: {front()}. On the screen: {words()}")
+        time.sleep(3)
+        picture(called)
+        pages.append(f"{called}: {how}\n  " + " | ".join(sorted({said for names, _ in screen() for said in names})))
+        adb("shell", "am", "force-stop", package)
+
+    try:
+        calendar_only(package)
+        for kind, (typed, title, *_) in plan_written().items():
+            page(f"calendars-{name}-{kind}", plan_tapped(typed, package))
+            if title not in pages[-1].split("\n", 1)[1]:
+                raise Wrong(f"the page of a new event of {package} has not {title!r}: see calendars-{name}-{kind}.png and calendars-{name}.txt")
+        adb("shell", "cmd", "alarm", "set-timezone", WEST)
+        typed = plan_written()["days"][0]
+        page(f"calendars-{name}-west-days", f"{plan_tapped(typed, package)}, with the clock of {WEST}")
+        adb("shell", "cmd", "alarm", "set-timezone", ROME)
+        _, title, begin, end, *_ = plan_written()["days"]
+        first, after = begin // 86400000 * 86400000, (end // 86400000 + 1) * 86400000
+        adb("shell", "am", "start", "-a", "android.intent.action.INSERT", "-t", NEW_EVENT, "-d", EVENTS, "--es", "title", "Android",
+            "--ez", "allDay", "true", "--el", "beginTime", str(first), "--el", "endTime", str(after))
+        page(f"calendars-{name}-android-days", f"all day from {first} to {after}, the midnights in UTC that Android writes, with the clock of {ROME}")
+    finally:
+        (OUT / f"calendars-{name}.txt").write_text("\n".join(pages) + "\n")
+        adb("shell", "cmd", "alarm", "set-timezone", ROME)
+        for _, other in REAL_CALENDARS:
+            if adb("shell", "pm", "path", other).strip():
+                adb("shell", "pm", "enable", other)
+    return f"{len(pages)} pages of a new event, each with its title: see calendars-{name}.txt"
+
+
 # The widget of the events, «Agenda» (impegni.md, widget.md). On a new phone nobody has let myGlass read the calendar: its question
 # comes when the widget is put on the Home. Its events are made up, in the calendar of the events (a_calendar), at hours of the
 # emulator's own day: a breakfast that is going on, a lunch tomorrow, a birthday all day the day after; and while a check looks,
@@ -17024,6 +17094,7 @@ MY_EVENTS = "the calendar has a breakfast going on, a lunch tomorrow and a birth
 AGENDA_ON = "myGlass may read the calendar, and the widget of the events is at the top of the first page", agenda_on
 A_CALENDAR = "the friend is installed, to be the calendar of the phone while that of the emulators is turned off", lambda: put_app(FRIEND, "the friend")
 NEW_EVENTS_FRIEND = "the friend is installed, as the only app that opens a new event, and the clock is that of Rome", friend_new_events
+REAL_CALENDARS_IN = "Etar and Fossify Calendar are installed, those that the workflow brought, with a calendar of the phone to write in", calendars_in
 A_BROWSER = "a real browser is downloaded, put on the phone, and opened on a page that this machine gives it", a_browser
 A_SPACE = "a private space is made from the shell, with the clock of the emulator in it, and started", a_space
 COLLECTED = "the list of the apps is in collections, with the four apps opened more in the first", collected
@@ -17450,6 +17521,11 @@ STEPS = [
     ("apps-asks", "one of them asks for its widget on the Home, another for a shortcut", real_asks),
     group("apps-work", OPENED, REAL_APPS),
     ("apps-work", "pictures of the real apps of a profile for the work beside the same apps, on the Home, in a folder, in the dock, in the list and in the search, under four looks: under each one each has the sign of the profile at its corner, and a screen reader says it", real_work),
+    # The page of a new event of the calendars that people have, filled in from the card of the search.
+    group("apps-calendars", OPENED, REAL_CALENDARS_IN),
+    ("calendars-emulator", "the calendar of the emulators, the only one: a touch on the card of each of five new events opens its page of a new event with its title, and two of more days with the clock west of UTC, and as Android writes one all day; pictures of each", lambda: calendar_pages(*REAL_CALENDARS[0])),
+    ("calendars-etar", "so does Etar", lambda: calendar_pages(*REAL_CALENDARS[1])),
+    ("calendars-fossify", "and so does Fossify Calendar", lambda: calendar_pages(*REAL_CALENDARS[2])),
     group("browser", OPENED, A_BROWSER),
     ("browser-site", "a site that a real browser adds to the Home is there with its title, its icon and the mark of the browser, and a touch opens the browser on it", browser_site),
     ("browser-app", "a web app is there with its short name, and a touch opens it with the screen for itself", browser_app),
@@ -17462,6 +17538,8 @@ STEPS = [
 ]
 # So does the one of the profile for the work, which has the real apps too.
 BY_NAME += ("apps-work",)
+# And that of the real calendars.
+BY_NAME += ("apps-calendars",)
 
 
 def prepare(apk=None):
