@@ -370,7 +370,17 @@
     l'impostora non sono né proposte né chiamate, nemmeno con la concessione scritta a mano, e lo dice il loro log; `adb
     shell content call` alla porta dell'amica è rifiutato), `house-real` (la Plancia pubblicata: finché non ha la porta la
     pagina dice «Casa: aggiorna Plancia»; quando l'avrà, non deve far entrare né la myGlass di un emulatore né `adb`, e la
-    pagina lo dice), `house-strangers-quiet` (come `house-quiet`, dopo tutto questo).
+    pagina lo dice; prima scrive che la scheda «Ho trovato myCar» per Plancia c'è già stata, `asked_anew`, perché una Plancia
+    con la porta la porterebbe sulla Home), `house-strangers-quiet` (come `house-quiet`, dopo tutto questo).
+  - `family`, la scheda «Ho trovato myCar» (`search/FamilyCard.kt`), con l'amica come myCar (`A_CAR`, `prove.md`). Comincia
+    nella vita del processo del benvenuto, e ogni vita nuova comincia con `asked_anew`, che scrive a mano per chi la scheda
+    c'è già stata (`no_backup/asked.json`): `family-welcome` (20 s di Home ferma e nessuna scheda, e niente scritto),
+    `family-once` (in una vita nuova viene da sola entro 30 s, `family-card`; «Non ora» la manda via, myCar è scritta e non le
+    è detto di sì; nella vita dopo non torna in 20 s; in cima alla pagina Ricerca c'è la riga di myCar, `family-page`, che
+    la riapre sopra la pagina, e Indietro la manda via), `family-search` (myCar installata con la ricerca aperta: in 20 s
+    niente sopra la ricerca; chiusa la ricerca viene, e Indietro la manda via), `family-yes` (il sì: myCar tiene `ready`
+    nelle sue preferenze, che si leggono da root, la scheda se ne va, `family-yes-gone`; nella vita dopo né la scheda né la
+    riga della pagina).
   - `house-seen`: `house-themes` (foto: le luci appena scritte, con la tastiera su e il tasto già in vista, poi le altre cose e
     «Conferma», la plancia della cucina e la riga di Ginevra, sotto Chiaro, Scuro e Carta). E in `house-seen-more`, perché
     tutto in un gruppo passava i 12 minuti (771 s con Android 15, il 27 dicembre 2026), `house-themes-photo`: lo stesso sotto
@@ -596,15 +606,16 @@
     l'amica con titolo, inizio, fine, tutto il giorno, ripetizione, il tipo e i nomi di tutto quello che le arriva, e nient'altro:
     un'ora, due ore, tutto il giorno, più giorni, ogni martedì; di uno di tutto il giorno l'inizio e la fine stanno nel loro giorno
     sia in UTC sia sull'orologio, e a nessuna mezzanotte; la scheda dice «Si apre in Friend, già riempito», e di ogni martedì «Si
-    apre in Friend: guarda lì che si ripeta»; tornati indietro, niente la riapre da sé), `plan-nothing` («venerdi 17»,
-    «Formula 1» e «meteo domani» non hanno la scheda), `plan-off` («Nuovi impegni» nella pagina della ricerca dice che Friend si
-    apre già riempito; spento non c'è la scheda, riacceso sì; con la pagina dell'amica spenta nessuna app apre un impegno nuovo, e
+    apre in Friend: controlla che si ripeta»; tornati indietro, niente la riapre da sé), `plan-nothing` («venerdi 17»,
+    «Formula 1» e «meteo domani» non hanno la scheda), `plan-off` («Nuovi impegni» nella pagina della ricerca dice che si apre in
+    Friend, già riempito; spento non c'è la scheda, riacceso sì; con la pagina dell'amica spenta nessuna app apre un impegno nuovo, e
     non c'è né la scheda né la riga), `plan-quiet` (di quello che si è scritto niente nel log di myGlass, e nei suoi file nessuno
-    dei due nomi, che nessun codice ha). È durato da 445 a 712 s con Android 15, 414 s con la 17 (28 dicembre 2026): l'emulatore
-    da 712 s era più lento in ogni controllo, non in uno.
+    dei due nomi, che nessun codice ha). È durato da 445 a 730 s con Android 15, da 414 a 573 s con la 17 (28 dicembre 2026):
+    con 712 e 730 s l'emulatore era più lento in ogni controllo, non in uno (`plan-taps` 289 e 297 s, con la 17 197 e 204), ma
+    oltre i 720 di `ROOM` la corsa avvisa: un controllo in più qui non ci sta.
   - `plan-seen`: `plan-themes` (foto della scheda di un'ora con la tastiera, e senza di un'ora, tutto il giorno, più giorni e ogni
     martedì sotto Chiaro; sopra una foto scura un'ora, sotto Scuro più giorni, come nel disegno; coi caratteri al 200% sopra la
-    foto un'ora e più giorni, i due più lunghi; l'app che la apre è il calendario dell'emulatore). Con otto foto è durato da 397 a
+    foto un'ora e più giorni, i due più lunghi; l'app che la apre è il calendario dell'emulatore). Con otto foto è durato da 392 a
     505 s con Android 15, da 325 a 627 s con la 17; con sedici durava 725 s con la 15, con dodici 903 s con la 17.
   - `agenda`, il widget degli impegni (`widget.md`) su un telefono nuovo, dove nessuno ha permesso il calendario. La shell scrive
     nel calendario degli impegni (`agenda_ready`, con `an_event` di `events`) una colazione cominciata da venti minuti, un pranzo
@@ -786,9 +797,10 @@
     text`), e a chi ne usa una Android dà il cursore al campo dell'elenco: lì la A–Z viene con lui, e Indietro la porta via.
     Dove non viene, prima di andare in fondo si aspetta di vedere lo spazio aperto (`space_in_sight`), che arriva da sé un
     momento dopo che Android lo dice a myGlass. Mentre un cursore lampeggia sopra tanto vetro uiautomator non legge lo schermo:
-    dove non trova niente i tre controlli dicono `not seen` e non `FAIL` (`unread`). Un dito sullo schermo non dà il cursore,
-    ma dove sono i suoi tasti non si vede: una foto di chi chiede il blocco viene nera. Che lo spazio venga in vista da sé lo
-    guarda `space-collections`, senza PIN. Poi lo spazio chiesto dalla sua riga in fondo alla A–Z (`space-pin-letters`): prima
+    dove non trova niente i tre controlli dicono `not seen` e non `FAIL` (`unread`). Prima di dire `FAIL` si guarda ancora una
+    volta (`still_missing`): il 28 dicembre 2026, con Android 17, ha detto che l'elenco non c'era più con l'elenco fra quello che
+    c'era. Un dito sullo schermo non dà il cursore, ma dove sono i suoi tasti non si vede: una foto di chi chiede il blocco
+    viene nera. Che lo spazio venga in vista da sé lo guarda `space-collections`, senza PIN. Poi lo spazio chiesto dalla sua riga in fondo alla A–Z (`space-pin-letters`): prima
     senza PIN, e l'elenco va con lui finché l'orologio è in vista sotto il suo nome (`space-letters-opened.png`); poi col PIN,
     e scritto quello l'elenco è ancora dalla A alla Z, con lo spazio aperto in fondo (`space-pin-letters-opened.png`). Con
     Android 15 il telefono prima si spegne e si riaccende ancora, perché il PIN lo chieda `ConfirmLockPassword`, che ferma la
@@ -911,13 +923,15 @@
       (`real_apps.py`: Fossify Calendar è in `NAMED`, che i gruppi `apps…` non mettono con tutte le altre), dà al calendario
       dell'emulatore il permesso del calendario e scrive un calendario del telefono dove salvare (`a_calendar`). Ognuno a sua
       volta è la sola app che apre un impegno nuovo, con l'orologio di Roma: `calendars-emulator` (`not seen`: quello degli
-      emulatori ha nel manifest la pagina di un impegno nuovo e non la sua classe, e si ferma; lo si legge nel crash), `calendars-etar`,
+      emulatori ha nel manifest la pagina di un impegno nuovo e non la sua classe, e si ferma, a volte prima di arrivare davanti;
+      lo si legge nel crash), `calendars-etar`,
       `calendars-fossify` (quattro di `plan-taps`, `REAL_KINDS`: un'ora, tutto il giorno, più giorni, ogni martedì, ognuno col suo
       titolo sulla pagina; le due ore no, che tutti e due prendono giuste; poi quello di più giorni con l'orologio di
       New York, e dalla shell come Android ne scrive uno di tutto il giorno nel suo calendario, dalla mezzanotte in UTC del primo
       giorno a quella dopo l'ultimo). Le foto (`calendars-<app>-<tipo>.png`) e quello che dice ogni pagina
       (`calendars-<app>.txt`, solo quello che dice l'app) vanno guardate: cosa fa ognuno coi giorni lo dice `ricerca-scrivere.md`.
-      Dura 490 s con Android 15 e 644 s con la 17; con le due ore durava 747 s con la 17 (28 dicembre 2026).
+      È durato da 490 a 765 s con Android 15 e da 491 a 644 s con la 17: i 765 s su un emulatore più lento in ogni controllo (Etar
+      279 s invece di 155-212); con le due ore durava 747 s con la 17 (28 dicembre 2026).
 
     Il 26 dicembre 2026 `apps` e `apps-menus` duravano da 10 a 11 minuti e mezzo, `apps-offers` 7 al più. Il 27, con Android
     15 e 17, `apps-widgets` 410 e 521 s, `apps-widgets-more` 580 e 615, `apps-glass` 284 e 326, `apps-sizes` 428 e 476,

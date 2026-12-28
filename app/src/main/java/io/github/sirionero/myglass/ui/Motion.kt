@@ -4,6 +4,8 @@ import androidx.compose.animation.core.AnimationScope
 import androidx.compose.animation.core.AnimationState
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.SpringSpec
+import androidx.compose.animation.core.TargetBasedAnimation
+import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.animateTo
 import androidx.compose.animation.core.spring
 import androidx.compose.ui.unit.dp
@@ -146,6 +148,34 @@ object Motion {
 
     /** What makes room for something else: the apps of an open folder for one that is carried among them. */
     fun <T> makeRoom(near: T): SpringSpec<T> = spring(dampingRatio = 0.8f, stiffness = 480f, visibilityThreshold = near)
+
+    /**
+     * "Found myCar" (search/FamilyCard.kt) comes over a Home that has been still for so long, in milliseconds, without a touch.
+     * The veil comes and the Home goes back as for the search, with [SearchSettle], and the card with them, from so far under its
+     * place; it goes with [Settle].
+     */
+    const val FOUND_STILL = 1200L
+    val FoundFrom = 640.dp
+
+    /** Its two signs set off so long after it, each so far from where it ends, and meet with [Arrive]: the phone ticks then. */
+    const val FOUND_SIGNS = 120L
+    val FoundApart = 96.dp
+
+    /** How long its button says that it is done, before it goes. */
+    const val FOUND_DONE = 600L
+}
+
+/** Where a [spring] from 0 to 1 is [ms] milliseconds after it set off, as Compose moves it: for a frame that is stopped there. */
+fun along(spring: SpringSpec<Float>, ms: Long): Float =
+    if (ms <= 0L) 0f else TargetBasedAnimation(spring, Float.VectorConverter, 0f, 1f).getValueFromNanos(ms * 1_000_000L)
+
+/**
+ * When a [spring] from 0 to 1 gets there for the first time, in milliseconds: the signs of the card touch then, and that is
+ * known before they set off. One that never does says so with the longest a spring here takes.
+ */
+fun reaches(spring: SpringSpec<Float>): Long {
+    val moves = TargetBasedAnimation(spring, Float.VectorConverter, 0f, 1f)
+    return (1L..moves.durationNanos / 1_000_000L).firstOrNull { moves.getValueFromNanos(it * 1_000_000L) >= 1f } ?: (moves.durationNanos / 1_000_000L)
 }
 
 /**

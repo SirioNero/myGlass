@@ -9964,12 +9964,12 @@ def events_themes():
 # calendar of the emulators, and in apps-calendars the real ones. Nothing that is typed has an accent, which `input text` can't
 # type: Written reads «martedi» as «martedì».
 PLAN, PLAN_ROW, PLAN_GROUP = "Nuovo impegno", "Nuovi impegni", "Plan"
-PLAN_DETAIL = "Come “dentista martedì alle 15”: Friend si apre già riempito, solo se tocchi la riga"
+PLAN_DETAIL = "Come “dentista martedì alle 15”: si apre in Friend, già riempito, solo se tocchi la riga"
 # The words of what is typed, none of which is to be anywhere but in the calendar: in the log all of them, in the files the names,
 # which no code of myGlass has by chance.
 PLAN_KEPT = {"Brambilla", "Ottorino"}
-# Where the card says it opens: of what repeats, that the repetition is to be looked at there, as some calendar apps open it once.
-PLAN_OPENS, PLAN_REPEATS = "Si apre in Friend, già riempito", "Si apre in Friend: guarda lì che si ripeta"
+# Where the card says it opens: of what repeats, that the repetition is to be checked there, as some calendar apps open it once.
+PLAN_OPENS, PLAN_REPEATS = "Si apre in Friend, già riempito", "Si apre in Friend: controlla che si ripeta"
 PLAN_WORDS = PLAN_KEPT | {"dentista", "riunione", "compleanno", "ferie", "palestra", "cena"}
 # What Android opens the page of a new event for, as myGlass asks it (EventInsert.kt), and that of the friend.
 NEW_EVENT, NEW_EVENTS = "vnd.android.cursor.dir/event", f"{FRIENDLY}/.NewEvents"
@@ -10103,7 +10103,7 @@ def plan_card():
 def plan_taps():
     """A touch on the card opens the page of a new event of the calendar, the friend, filled in with what was written and with nothing
     else: of one hour, of two, all day, of more days, every Tuesday. The end is always there, an hour after the begin where it is not
-    written. The card of what repeats says to look at the repetition there. Back from there, nothing opens it again by itself."""
+    written. The card of what repeats says to check the repetition there. Back from there, nothing opens it again by itself."""
     told = []
     for kind, (typed, title, begin, end, all_day, rule) in plan_written().items():
         before = plan_written()
@@ -10295,6 +10295,14 @@ def calendar_pages(name, package):
         why = next((line.split("AndroidRuntime: ", 1)[-1] for line in new[-1].splitlines() if "Exception" in line or "Error" in line), "")
         return Wrong(f"{package} stopped as it opened the page of a new event: {why or 'see crash-others.txt'}")
 
+    def tapped(typed):
+        """A touch on the card of [typed], until the app is in front: where it stopped before it got there, as the calendar of the
+        emulators may in less than a second, what stopped() says of it."""
+        try:
+            return plan_tapped(typed, package)
+        except Wrong as wrong:
+            raise stopped() or wrong
+
     def page(called, how):
         """The page of a new event of the app, in front: its picture, and all that the app says on it, of nothing else."""
         if not until(lambda: front() == package, 20):
@@ -10311,12 +10319,12 @@ def calendar_pages(name, package):
         calendar_only(package)
         for kind in REAL_KINDS:
             typed, title, *_ = plan_written()[kind]
-            page(f"calendars-{name}-{kind}", plan_tapped(typed, package))
+            page(f"calendars-{name}-{kind}", tapped(typed))
             if title not in pages[-1].split("\n", 1)[1]:
                 raise Wrong(f"the page of a new event of {package} has not {title!r}: see calendars-{name}-{kind}.png and calendars-{name}.txt")
         adb("shell", "cmd", "alarm", "set-timezone", WEST)
         typed = plan_written()["days"][0]
-        page(f"calendars-{name}-west-days", f"{plan_tapped(typed, package)}, with the clock of {WEST}")
+        page(f"calendars-{name}-west-days", f"{tapped(typed)}, with the clock of {WEST}")
         adb("shell", "cmd", "alarm", "set-timezone", ROME)
         _, title, begin, end, *_ = plan_written()["days"]
         first, after = begin // 86400000 * 86400000, (end // 86400000 + 1) * 86400000
@@ -11745,6 +11753,8 @@ def house_real():
     why = PLANCIA.with_suffix(".txt")
     if not PLANCIA.exists():
         raise Unseen(f"there is no Plancia to try: {why.read_text().strip() if why.exists() else 'the build says nothing of it'}")
+    # Not the card that finds the apps of the family, which a Plancia with a door would bring over the Home: that is family-once.
+    asked_anew(KNOWN)
     put_app(PLANCIA, "Plancia")
     try:
         door = f"{KNOWN}.myglass"
@@ -11772,6 +11782,144 @@ def house_real():
     finally:
         adb("uninstall", KNOWN)
     return f"{why.read_text().strip()}, {'with' if has else 'without'} a door"
+
+
+# The card that finds the apps of the family (search/FamilyCard.kt). In the emulator myCar is the friend built as myCar, with
+# its door, signed as myGlass is (tools/friend, the build type "car"), which is how myGlass believes the real one. For which of
+# them the card was shown is kept where no copy goes; what myCar was told, in its own preferences.
+CAR = Path(os.environ.get("CAR", "car.apk"))
+MYCAR = "io.github.sirionero.mycar"
+ASKED = f"/data/user/0/{APP}/no_backup/asked.json"
+CAR_SAID = f"/data/user/0/{MYCAR}/shared_prefs/door.xml"
+# "Non ora" is NOT_NOW, as for the questions of the Home.
+FOUND_CAR, ADD_FOUND = "Ho trovato myCar", "Aggiungi alla ricerca"
+FOUND_ROW = "Ho trovato myCar. Può rispondere nella ricerca"
+# It comes on a Home that has been still for 1.2 s, once the process has had the time to look (search/FamilyCard.kt): at a frame
+# a second, and with a look at the screen that takes three, this is how long it may take.
+FOUND_WITHIN = 30
+
+
+def a_car():
+    """The friend as myCar is on the phone: myGlass believes it, and its door answers."""
+    put_app(CAR, "the friend as myCar")
+
+
+def asked_anew(*apps):
+    """myGlass in a new life of its process, as if the card had been shown for these apps and for no other: with nothing of the
+    welcome, which keeps it away for the life of the process in which it was."""
+    folder, old = os.path.dirname(ASKED), running()
+    # Its folder is made by myGlass the first time it is asked for; else as its own.
+    made = f"[ -d {folder} ] || {{ mkdir {folder}; chown $(stat -c %U:%G {folder}/..) {folder}; chcon $(stat -c %C {folder}/..) {folder}; }}"
+    restart(lambda: adb("shell", f"kill -STOP {old}; {made}; cat > {ASKED}; chown $(stat -c %U:%G {folder}) {ASKED}; chcon $(stat -c %C {folder}) {ASKED}; kill -9 {old}",
+                        input=json.dumps({"apps": list(apps)})))
+    try:
+        kept = json.loads(adb("shell", f"cat {ASKED} 2>/dev/null") or "{}").get("apps")
+    except ValueError:
+        kept = None
+    if kept != list(apps):
+        raise Unseen(f"what was asked could not be written in {ASKED}")
+
+
+def no_card(within, when):
+    """For so long nothing of the card is on the screen; the Home is left alone meanwhile, as only a look at it touches nothing."""
+    global seen
+    end = time.monotonic() + within
+    while time.monotonic() < end:
+        seen = None
+        if find(FOUND_CAR):
+            picture("family-unwanted")
+            raise Wrong(f"{when}, the card of myCar came. On the screen: {words()}")
+        time.sleep(1)
+
+
+def family_welcome():
+    """In the life of the process in which the welcome was, the card never comes, though myCar is there and the Home is still."""
+    home()
+    no_card(20, "in the life of the process of the welcome")
+    if adb("shell", f"cat {ASKED} 2>/dev/null").strip():
+        raise Wrong(f"nothing was shown, and something was written as asked: {adb('shell', 'cat', ASKED)[:200]}")
+    return "20 s of a still Home, and no card"
+
+
+def family_once():
+    """In a new life of the process the card comes by itself on the still Home, once: Not now takes it away, it is written as
+    asked, and in the next life of the process it does not come again. The page of the search keeps a row for myCar, which
+    opens the card again."""
+    asked_anew()
+    if not on_screen(lambda: find(FOUND_CAR), FOUND_WITHIN):
+        raise Wrong(f"in a new life of the process, with myCar there, the card did not come. On the screen: {words()}")
+    picture("family-card")
+    tap(NOT_NOW)
+    if not on_screen(lambda: not find(FOUND_CAR), 15):
+        raise Wrong(f"Not now did not take the card away. On the screen: {words()}")
+    if not until(lambda: MYCAR in adb("shell", f"cat {ASKED} 2>/dev/null"), 10):
+        raise Wrong(f"after Not now myCar is not written as asked: {adb('shell', f'cat {ASKED} 2>/dev/null')[:200]}")
+    if "ready" in adb("shell", f"cat {CAR_SAID} 2>/dev/null"):
+        raise Wrong("after Not now myCar was told a yes")
+    old = running()
+    restart(lambda: adb("shell", f"kill -9 {old}"))
+    home()
+    no_card(20, "in the next life of the process, after Not now")
+    go(on("Cerca"), FIELD, fault=Wrong)
+    house_page()
+    bring(FOUND_ROW)
+    if not find(FOUND_ROW):
+        raise Wrong(f"the page of the search has no row for myCar, which can be added. On the screen: {words()}")
+    picture("family-page")
+    tap(FOUND_ROW)
+    if not on_screen(lambda: find(FOUND_CAR) and find(ADD_FOUND), 15):
+        raise Wrong(f"the row of myCar did not open the card again. On the screen: {words()}")
+    back()
+    if not on_screen(lambda: not find(ADD_FOUND), 15):
+        raise Wrong(f"Back did not take the card away from over the page. On the screen: {words()}")
+    home()
+    return "it came once, and Not now kept it away; the row of the page opened it again"
+
+
+def family_search():
+    """Never over the search: with the search open the card does not come, though myCar has just come to the phone; once it is
+    closed, it does, on the still Home."""
+    adb("uninstall", MYCAR)
+    asked_anew()
+    home()
+    go(on("Cerca"), FIELD, fault=Wrong)
+    a_car()
+    no_card(20, "over the search")
+    if not find(FIELD):
+        raise Unseen(f"the search did not stay open. On the screen: {words()}")
+    # The Home button closes it at once; and only once, as a second press would take away the card that may be there by then.
+    # Under the card the Home is not read, and "Cerca" is not found: home() would press it again.
+    touch("keyevent", "KEYCODE_HOME")
+    if not on_screen(lambda: find(FOUND_CAR), FOUND_WITHIN):
+        raise Wrong(f"with the search closed and the Home still, the card did not come. On the screen: {words()}")
+    back()
+    if not on_screen(lambda: not find(FOUND_CAR), 15):
+        raise Wrong(f"Back did not take the card away. On the screen: {words()}")
+    return "none over the search, and there once it was closed"
+
+
+def family_yes():
+    """The yes turns on what the card is about, as its switch would: myCar is told, and keeps it. Then the card goes, and
+    neither it nor the row of the page comes again."""
+    asked_anew()
+    if not on_screen(lambda: find(FOUND_CAR), FOUND_WITHIN):
+        raise Wrong(f"the card did not come. On the screen: {words()}")
+    tap(ADD_FOUND)
+    if not until(lambda: "ready" in adb("shell", f"cat {CAR_SAID} 2>/dev/null"), 15):
+        raise Wrong(f"after the yes myCar keeps {adb('shell', f'cat {CAR_SAID} 2>/dev/null')[:200] or 'nothing'}")
+    if not on_screen(lambda: not find(FOUND_CAR), 15):
+        raise Wrong(f"after the yes the card stayed. On the screen: {words()}")
+    picture("family-yes-gone")
+    old = running()
+    restart(lambda: adb("shell", f"kill -9 {old}"))
+    home()
+    no_card(15, "after a yes, in the next life of the process")
+    go(on("Cerca"), FIELD, fault=Wrong)
+    house_page()
+    if find(FOUND_ROW):
+        raise Wrong(f"myCar is added, and the page still offers it. On the screen: {words()}")
+    home()
+    return "myCar was told the yes, and nothing offers it any more"
 
 
 # What house_themes looks at, as sources_themes does; and what it types there besides, where that says something more.
@@ -16486,6 +16634,13 @@ def unread(after):
         raise Unseen(f"{after}, the screen can't be read: uiautomator finds nothing on it")
 
 
+def still_missing(there, after):
+    """Whether what [there] finds is not on the screen [after] something, by one more look: the one that then says what is on it. Those
+    before may have missed it while a caret blinked, and the check said that the list was not there with the list among what was."""
+    unread(after)
+    return not there()
+
+
 @contextmanager
 def locked_by_pin(saved):
     """The phone has a lock meanwhile, as that of whoever has a private space; then myGlass starts again with the settings
@@ -16602,13 +16757,11 @@ def space_pin():
         turned_on_again()
         pages.append(ask_for_space())
         touch("keyevent", "KEYCODE_HOME")
-        if not on_screen(there, 20):
-            unread(f"with {pages[-1]} asking for the PIN, and the Home button touched")
+        if not on_screen(there, 20) and still_missing(there, f"with {pages[-1]} asking for the PIN, and the Home button touched"):
             raise Wrong(f"with {pages[-1]} asking for the PIN, the Home button did not bring the Home. On the screen: {words()}")
         time.sleep(6)
         seen = None
-        if not there():
-            unread(f"with {pages[-1]} asking for the PIN, after the Home button")
+        if not there() and still_missing(there, f"with {pages[-1]} asking for the PIN, after the Home button"):
             raise Wrong(f"with {pages[-1]} asking for the PIN, the Home button brought the Home, and then the list opened by itself. On the screen: {words()}")
         for name in "space-pin-first", "space-pin-again":
             pages.append(ask_for_space())
@@ -16619,8 +16772,7 @@ def space_pin():
             time.sleep(4)
             seen = None
             picture(name)
-            if not shown or not find(FIELD):
-                unread(f"after the PIN, asked by {pages[-1]}")
+            if (not shown or not find(FIELD)) and still_missing(lambda: find(FIELD), f"after the PIN, asked by {pages[-1]}"):
                 raise Wrong(f"after the PIN, asked by {pages[-1]}, the list is not there any more. On the screen: {words()}")
             if letter_heads():
                 touch("keyevent", "KEYCODE_BACK")
@@ -16632,8 +16784,7 @@ def space_pin():
             # that it is open: it is waited for, or the list could be at its end before the space is open there.
             elif not on_screen(space_in_sight, 20):
                 to_the_end()
-            if not on_screen(space_in_sight, 10):
-                unread(f"after the PIN, asked by {pages[-1]}, at the end of the list")
+            if not on_screen(space_in_sight, 10) and still_missing(space_in_sight, f"after the PIN, asked by {pages[-1]}, at the end of the list"):
                 raise Wrong(f"after the PIN, asked by {pages[-1]}, at the end of the list there is not the space open, with its clock. On the screen: {words()}")
     return (f"The phone just turned on, Android asked with {pages[0]}: the Home button brought the Home, and the PIN the list, with the space open "
             f"at its end; and so it did again, with {pages[-1]}")
@@ -16701,8 +16852,7 @@ def space_pin_letters():
         ask()
         shown = on_screen(in_sight, 20)
         picture("space-letters-opened")
-        if not shown:
-            unread("the space opened from the list from A to Z")
+        if not shown and still_missing(in_sight, "the space opened from the list from A to Z"):
             raise Wrong(f"opened from the list from A to Z, the space did not come in sight under its name, with its clock. On the screen: {words()}")
     except (Wrong, Unseen):
         # Nobody else puts the settings back before there is a PIN to take away; and what went wrong first is what is said.
@@ -16733,8 +16883,7 @@ def space_pin_letters():
         touch("swipe", x, bottom, x, bottom, 60)
         shown = on_screen(in_sight, 20)
         picture("space-pin-letters-opened")
-        if not shown:
-            unread(f"after the PIN, asked by {page} from the list from A to Z")
+        if not shown and still_missing(in_sight, f"after the PIN, asked by {page} from the list from A to Z"):
             clocks = [box for names, box in screen() if len(box) == 4 and any(name.startswith(CLOCK[0]) for name in names)]
             raise Wrong(f"after the PIN, asked by {page} from the list from A to Z, the list is not there from A to Z with the clock of the space in sight under its name: "
                         f"the name at {find(SPACE_NAME)}, the clocks at {clocks}. On the screen: {words()}")
@@ -16759,10 +16908,10 @@ def space_pin_search():
 
     with locked_by_pin(first):
         page = asked_elsewhere(ask)
-        shown = on_screen(lambda: views(text="spazio privato") and find(CLOCK[0]) and not find(SPACE_ROW), 20)
+        found = lambda: views(text="spazio privato") and find(CLOCK[0]) and not find(SPACE_ROW)
+        shown = on_screen(found, 20)
         picture("space-pin-search-opened")
-        if not shown:
-            unread(f"after the PIN, asked by {page} from the search")
+        if not shown and still_missing(found, f"after the PIN, asked by {page} from the search"):
             raise Wrong(f"after the PIN, asked by {page} from the search, the search is not there with its words and the clock of the space. On the screen: {words()}")
     how = "which stopped the Home" if page == "ConfirmLockPassword" else "over the Home, which only stood still"
     return f"Asked by {page} from the search, {how}: after the PIN the search is there, with the clock of the space"
@@ -18821,6 +18970,7 @@ A_FRIEND = "the friend is installed, and tells Android about its conversations",
 MESSAGES_ON = "text messages come, the friend writes, and the search looks in both, allowed from the shell", messages_on
 A_PERSON = "somebody is put in the address book, with a number", a_person
 A_HOUSE = "the friend is installed with a house, which is on", a_house
+A_CAR = "the friend is installed as myCar, with its door", lambda: a_car()
 A_JOT_HOUSE = "the friend is installed with a house that writes notes, which is on", a_jot_house
 A_JOT = "the friend is installed with a house that writes notes, which is on, and notes go to its list Note", a_jot
 REAL_NOTES_IN = "the real apps of notes are installed", notes_real_in
@@ -19061,6 +19211,13 @@ STEPS = [
     ("house-people", "somebody of the house is with its things while its list is not here, and then over the contacts, with where they are and an arrow that opens the map there; their contact says the kind of its number, Go opens it, and where the house does not tell, the row says so", house_people),
     ("house-before", "with a house as the sources were before rooms and people, as the Plancia that is published, the search is as it was: a row for each thing of a room, and nobody of the house", house_before),
     ("house-people-quiet", "nor is anything of the house there after its people, nor where one of them is", house_quiet),
+    # The card that finds the apps of the family, with the friend as myCar: it begins where the welcome was, and goes on in new
+    # lives of the process, each with what the card was shown for written by hand.
+    group("family", OPENED, A_CAR),
+    ("family-welcome", "in the life of the process of the welcome the card never comes, though myCar is there and the Home is still", family_welcome),
+    ("family-once", "in a new life of the process the card comes once on the still Home; Not now takes it away, and in the next life it does not come again; the row of the page opens it again", family_once),
+    ("family-search", "never over the search: with the search open it does not come, and once the search is closed it does", family_search),
+    ("family-yes", "its yes tells myCar, which keeps it, and then neither the card nor the row of the page offers myCar again", family_yes),
     # The notes of the search: what is typed goes, with a touch, to a list of the house of the friend, or to the friend as an app of notes.
     group("jot", OPENED, A_JOT_HOUSE),
     ("jot-first", "the page of the search as somebody finds it the first time, with a house that does not allow its lists yet: nowhere is lit, the chip of a list at home opens the house, one sentence says where they are allowed, and nothing is chosen or asked", jot_first),

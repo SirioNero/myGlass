@@ -57,8 +57,8 @@ val Written.shown: Boolean
 fun Written.heading(): String = title.replaceFirstChar { it.titlecase() }
 
 /**
- * Whether it repeats. Then its card does not say that the calendar app opens it filled in, but that the repetition is to be looked at
- * there: Etar takes the rule, Fossify Calendar opens it once (ricerca-scrivere.md).
+ * Whether it repeats. Then its card does not say that the calendar app opens it filled in, but, in ink, that the repetition is to be
+ * checked there: Etar takes the rule, Fossify Calendar opens it once (ricerca-scrivere.md).
  */
 val Written.repeats: Boolean get() = every != null
 

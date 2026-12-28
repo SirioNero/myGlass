@@ -113,8 +113,8 @@
     <string name="find_plan_and">%1$s e %2$s</string>
     <string name="find_plan_opens">Si apre in %1$s, già riempito</string>
     <string name="find_plan_opens_any">Si apre nel calendario, già riempito</string>
-    <string name="find_plan_opens_repeats">Si apre in %1$s: guarda lì che si ripeta</string>
-    <string name="find_plan_opens_any_repeats">Si apre nel calendario: guarda lì che si ripeta</string>
+    <string name="find_plan_opens_repeats">Si apre in %1$s: controlla che si ripeta</string>
+    <string name="find_plan_opens_any_repeats">Si apre nel calendario: controlla che si ripeta</string>
     <string name="find_plan_spoken">Nuovo impegno: %1$s, %2$s. %3$s</string>
     <string name="find_web">Sul web</string>
     <string name="find_stores">Negli store</string>
@@ -424,8 +424,8 @@
     <string name="search_downloads">App da scaricare</string>
     <string name="search_downloads_detail">Le app di F-Droid che non hai</string>
     <string name="search_new_events">Nuovi impegni</string>
-    <string name="search_new_events_detail">Come “dentista martedì alle 15”: %1$s si apre già riempito, solo se tocchi la riga</string>
-    <string name="search_new_events_detail_any">Come “dentista martedì alle 15”: il calendario si apre già riempito, solo se tocchi la riga</string>
+    <string name="search_new_events_detail">Come “dentista martedì alle 15”: si apre in %1$s, già riempito, solo se tocchi la riga</string>
+    <string name="search_new_events_detail_any">Come “dentista martedì alle 15”: si apre nel calendario, già riempito, solo se tocchi la riga</string>
     <string name="search_web_detail">Il browser si apre solo se scegli quel risultato</string>
     <string name="search_stores_detail">Una riga per ogni store che sa cercare</string>
     <string name="search_from_web">Risultati dal web</string>
@@ -883,4 +883,20 @@
     <string name="binks_no_wallet_bitcoin">Nessuna app di portafoglio trovata. L’indirizzo è copiato.</string>
     <string name="binks_no_wallet_lightning">Nessuna app di portafoglio trovata. L’offerta è copiata.</string>
     <string name="wallpaper_description">Lo sfondo del tema. I suoi colori diventano quelli del telefono.</string>
+    <!-- The card that finds the apps of the family (search/FamilyCard.kt), and its row at the top of the page of the search. -->
+    <string name="found_title">Ho trovato %1$s</string>
+    <string name="found_and">e</string>
+    <string name="found_car">La ricerca trova brani e film nei servizi che usi in %1$s.</string>
+    <string name="found_house">Luci, stanze e persone di casa, nella ricerca.</string>
+    <string name="found_music">Le canzoni di %1$s, nella ricerca.</string>
+    <string name="found_car_short">Brani e film dai tuoi servizi</string>
+    <string name="found_house_short">Luci, stanze e persone di casa</string>
+    <string name="found_music_short">Le sue canzoni, qui</string>
+    <string name="found_private_one">Gli accessi restano in %1$s: myGlass chiede, %1$s risponde.</string>
+    <string name="found_private_more">Gli accessi restano nelle loro app: myGlass chiede, loro rispondono.</string>
+    <string name="found_add">Aggiungi alla ricerca</string>
+    <string name="found_done">Fatto</string>
+    <string name="found_answers_one">Può rispondere nella ricerca</string>
+    <string name="found_answers_more">Possono rispondere nella ricerca</string>
+    <string name="found_update">%1$s c’è, ma va aggiornata per rispondere nella ricerca</string>
 </resources>
