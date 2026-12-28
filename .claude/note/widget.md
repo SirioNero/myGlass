@@ -163,8 +163,9 @@
     volta, non una come nella ricerca (`once`). Sotto il titolo «12:30 – 13:00», «Tutto il giorno», «Fino alle 10:15» mentre va,
     «Dalle 22:00» se finisce un altro giorno, «Fino a venerdì 25» per uno di più giorni (`inAgenda`): le parole sono quelle della
     ricerca (`Words`), e per questo il giorno ha il suo numero anche dove il disegno non l'aveva.
-  - Quattro forme (`AgendaLayout.Form`): larga, da 202 dp (oggi a sinistra in una colonna di 100, col numero grande, gli impegni a
-    destra), stretta (due celle: «MERCOLEDÌ 23» in cima e gli impegni sotto), striscia (meno di 100 dp di altezza: il primo
+  - Quattro forme (`AgendaLayout.Form`): larga, da 243 dp (oggi a sinistra in una colonna di 100, col numero grande, gli impegni a
+    destra con almeno 131 dp, `TITLE_WIDE`, quanto «Cena della vigilia»: con 90 un 3×2 tagliava i titoli di tre parole), stretta
+    (da due a tre celle, e un 4×2 nudo in 5×7: «MERCOLEDÌ 23» in cima e gli impegni sotto), striscia (meno di 100 dp di altezza: il primo
     impegno, col giorno accanto se non è oggi), giorno (una cella di larghezza: solo oggi, il numero grande quanto ci sta; dove
     il nome sopra lo lascerebbe più piccolo del doppio del nome, o il nome non ci sta, il numero è solo, `named`). Il numero è
     scritto un ventesimo della sua grandezza più a sinistra del resto (`numberX`): così il suo inchiostro sta in linea col nome
@@ -172,9 +173,12 @@
     la taglia myGlass, dopo il più lungo inizio che ci sta coi puntini, e niente ne resta nascosto (`Pen.lay`): coi puntini di
     Compose perdeva la prima lettera (`agenda-long`). E ogni scritta va nel suo verso (`TextDirection.Content`): Compose le dà
     quello dello schermo, e i puntini di un titolo arabo andavano dopo la sua prima parola.
-    Righe di 37 dp ogni 48, la riga di un giorno 26, la linea 3×33 dp a 2 dalla cima della riga. Ci stanno le righe che stanno,
-    con mezzo dp di tolleranza (`SPILLS`), e un giorno non è mai l'ultima. Senza lastra lettere, righe e passo sono più grandi di
-    215/183, come nelle altre parti: un 4×2 nudo ha posto per tre impegni, o due e un giorno. Nella finestra della pagina Widget si
+    Righe di 37 dp ogni 48, la riga di un giorno 23 (il suo nome sta più vicino ai suoi impegni che a quello sopra: 22,5 dp dalla sua
+    base al titolo dopo), la linea 3×33 dp a 2 dalla cima della riga. Ci stanno le righe che stanno, con mezzo dp di tolleranza
+    (`SPILLS`), e un giorno non è mai l'ultima: il 2×2 su lastra ha posto per due impegni, un giorno e un altro (27 + 48 + 48 + 23 +
+    37 = 183). Dove un titolo avrebbe meno di 90 dp resta solo oggi, e una striscia ha il numero a sinistra dove accanto un titolo ne ha 90
+    (`TITLE_LEAST`, `numbered`). Senza lastra lettere, righe e passo sono più grandi di 215/183, come nelle altre parti: un 4×2 nudo ha posto
+    per tre impegni, o due e un giorno. Nella finestra della pagina Widget si
     impagina come sulla lastra, come «In riproduzione» (`framed`): il 4×2 del disegno, tre impegni e «DOMANI». Le misure dicono le stesse cose a
     chi disegna, a chi chiede dove è un dito (`at`) e a chi guarda lo sfondo (`grounds`); `agenda_taps` in
     `.github/preview-release.py` tocca in punti presi da loro.
@@ -184,11 +188,15 @@
     Titoli, ore e giorni sono nella tinta del testo; oggi nel colore della parte, l'accento, come l'etichetta di «In riproduzione».
   - Senza permesso: il segno del calendario (lo stesso della ricerca, `Mark.Calendar`), «Agenda» e «Android non lo permette ancora:
     tocca per chiederlo.», detto come «In riproduzione» senza una canzone: il segno dove sta oggi, le parole da sinistra in fondo,
-    sotto il segno, con l'ultima riga alla stessa distanza dal fondo; in una striscia accanto al segno, a metà altezza. La frase
+    sotto il segno, con l'ultima riga alla stessa distanza dal fondo; in una striscia accanto al segno, tutte insieme a metà altezza
+    dalla cima delle maiuscole del nome alla base dell'ultima riga, che possono uscire di 4,5 dp in tutto (`STRIP_SPILLS`), come
+    `write` di `PlayingLayout`. Sopra il nome c'è quanto prendono le sue maiuscole (`CAPS`, 11,6), come sopra le parole di «In
+    riproduzione»: due widget accanto, alti uguali, lo dicono nello stesso modo, con le stesse righe (`AgendaTest`). La frase
     c'è intera o non c'è (`Pen.uncut`): tagliata perdeva proprio cosa fare («…tocca per chied…»). Dove sotto il segno non ci sta
-    prende anche il suo posto, e il segno non si disegna; dove non ci sta nemmeno così, o in una striscia, resta «Agenda» da solo
-    (TalkBack la dice sempre). Dove stanno lo dice `AgendaLayout` (`refusedFrom`,
-    `refusedLines`, `unsignedLines`, `refusedFirst`), puro, e `AgendaTest` lo mette accanto a `PlayingLayout`. Si chiede quando il widget
+    prende anche il suo posto, e il segno non si disegna; dove non ci sta nemmeno così resta «Agenda» da solo (TalkBack la dice
+    sempre). Il 4×1 nudo in 4×6 ha due righe accanto al segno (62,5 dp su 85); in 6×8, alto 56, solo il nome. Dove stanno lo dice
+    `AgendaLayout` (`refusedFrom`, `refusedLines`, `unsignedLines`, `refusedFirst`), puro, e `AgendaTest` lo mette accanto a
+    `PlayingLayout`. Si chiede quando il widget
     arriva sulla Home, dalla pagina Widget o dall'editor (`MainActivity.asks`), e
     a un tocco (`HomeState.dating`, `AllowCalendar`): prima la nostra domanda, poi Android. Mai da soli, mai all'avvio. **Un sì vale
     anche per la ricerca** (`Search.calendarGiven`). Dopo due no Android non chiede più: allora si apre la sua pagina per myGlass.
