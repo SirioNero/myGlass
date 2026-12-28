@@ -174,8 +174,9 @@
 - Per i gruppi `family` e `car-songs*` `build` compila l'amica anche come myCar (`assembleCar`: `io.github.sirionero.mycar`, con la porta
   del patto in `Door.kt`, che risponde solo alla myGlass firmata come lei, e cerca secondo le parole), firmata con la chiave
   della release, come myGlass crede alla vera (`car.apk`, controllato come le altre). Quella non è un'app di musica e non apre
-  indirizzi: lo fa l'amica di sempre (`Opened.kt`), anche come il browser, accesa da `pm enable` solo per `car-open`: Android
-  manda l'indirizzo di un sito che nessuna app ha fatto suo solo a un browser, e gli altri controlli non ne vogliono.
+  indirizzi: lo fa l'amica di sempre (`Opened.kt`), anche come il browser, accesa da `pm enable` e fatta il browser del telefono
+  (`cmd role add-role-holder android.app.role.BROWSER`) solo per `car-open`: Android manda l'indirizzo di un sito che nessuna
+  app ha fatto suo al browser, che negli emulatori è WebView Shell, e gli altri controlli non ne vogliono un altro.
 - Finito lo script, la Preview chiude l'emulatore da sé, a forza se resta (una volta ha risposto "bye bye" ed è
   rimasto: la corsa non finiva più). Rete di sicurezza: il passo dell'emulatore si ferma dopo 35 minuti nella
   release e 25 nel debug, sotto i 45 e i 35 del job, e quello che c'è viene pubblicato. Il colore lo decide lo
