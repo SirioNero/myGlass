@@ -2,9 +2,15 @@
 
 In corso: le prove nell'emulatore girano sul ramo `ci/try-voice` (risultati su `ci/try-voice-out`); qui arrivano man mano.
 
-## La risposta, in breve
+## 1. Chi ascolta (in scrittura)
 
-(da scrivere quando le prove sono finite)
+**myCar** (Parakeet TDT 0.6B v3 int8, 640 MB, CC BY 4.0, sherpa-onnx 2.0.4), provato sul computer delle prove (4 core x86,
+corsa 5, job `host`): caricato in 1,7 s, memoria da 34 a 656 MB (picco 771 MB); ogni frase scritta in 0,23-0,41 s, a frase
+finita. Con la voce di Piper le cinque frasi giuste, con la punteggiatura: «Attiva un timer di dieci minuti.», «Dov'è
+Caterina?», «Accendi la luce in cucina.», «Dentista martedì alle quindici?», «Metti la sveglia alle sette.». Con la voce di
+espeak (robotica) due su cinque. Sul telefono myCar dice di sé: niente parole a metà in italiano (solo la frase finita),
+modelli caricati in 8-13 s da zero, i margini di memoria di `SpeechRoom`, il modello grande tolto appena finisce il viaggio, e
+la build di F-Droid senza voce.
 
 ## 3. Chi capisce: la ricerca di oggi e quello che le manca
 
@@ -21,46 +27,25 @@ azioni «Nuova sveglia» e «Avvia timer» (nomi d'esempio), lunedì 28 dicembre
 | «dentista martedì alle quindici» | la scheda «Nuovo impegno»: dentista, martedì 29, 15:00 | — |
 | «metti la sveglia alle sette» | **sbagliato**: la scheda «Nuovo impegno» «metti la sveglia», martedì 29 alle 7:00 | «sveglia»: l'azione «Nuova sveglia» |
 
-E con la punteggiatura che Whisper mette: «Dentista martedì alle 15.» dà un impegno che si chiama «Dentista.», col punto.
+E con la punteggiatura che i riconoscitori mettono: «Dentista martedì alle 15.» dà un impegno che si chiama «Dentista.».
 
-Una parola che non è in un nome fa sparire la riga (`Wanted.missing`: in una frase di più parole ognuna deve esserci). Per questo
-la testa che serve è piccola, pura, con test, come `Written.kt`, e vale anche per chi scrive:
+**Home Assistant** 2026.12.3 in Docker (corsa 6, job `host`), con le frasi scritte (`conversation/process`, come le
+manderebbe Plancia): «dov'è Caterina» → «Caterina è in unknown» (la persona non aveva un telefono che la segue); «accendi la
+luce in cucina» → «Ho acceso le luci in cucina», **e la luce si è accesa da sola**; «attiva / imposta un timer di dieci
+minuti» → «Mi dispiace, i timer non sono supportati su questo dispositivo»; «metti la sveglia alle sette» → «non conosco
+nessun dispositivo chiamato sette»; «svegliami alle sette» e «dentista martedì alle quindici» → «non ho capito». Con la voce
+(pipeline da `stt`, faster-whisper small int8 in Wyoming, sullo stesso computer): la frase scritta 1,7-2,1 s dopo la fine
+dell'audio, giuste tre su cinque con Piper («Dove Caterina?», «Mettilas vi alle sete.» sbagliate).
 
-- toglie la punteggiatura finale e le parole di chi chiede, e cerca il resto con le regole di sempre: «dov'è / dove si trova /
-  dove sta X» → X tra le persone; «accendi / spegni / apri / chiudi X» → X tra le cose di casa, col tasto di quel verbo in
-  evidenza, che resta da toccare (la regola della casa non cambia);
-- capisce due cose nuove: «timer di 10 minuti» (con «attiva / metti / imposta / avvia», «per», «da») e «sveglia alle 7»
-  («metti / imposta la sveglia», «svegliami»), con le parole dei numeri che `Written.kt` ha già; davanti a queste la scheda
-  «Nuovo impegno» non viene;
-- il resto resta com'è: la scheda del calendario, il web con un tocco.
-
-## 4. Cosa vede l'utente
-
-(in scrittura)
-
-## 5. «Assistente digitale» di Android
-
-(in prova: e-role)
-
-## 6. I permessi
-
-(in scrittura)
-
-## 7. I passi della 1.0.0
-
-(in scrittura)
-
-## Fatti letti nel codice (da provare nell'emulatore)
+## Fatti letti nel codice
 
 - `SpeechRecognizer` di un'altra app: Android controlla che chi chiede abbia `RECORD_AUDIO` anche lui, sempre, anche con
-  `EXTRA_AUDIO_SOURCE` (`RecognitionService.dispatchStartListening` → `checkPermissionAndStartDataDelivery` sulla catena di
-  attribuzione).
-- Il servizio scelto in Impostazioni è legato da Android con `BIND_INCLUDE_CAPABILITIES`; uno chiesto col suo nome no
-  (`RemoteSpeechRecognitionService`, `checkPrivilege`).
-- Whisper di woheller69 (4.0, MIT, F-Droid): il servizio vuole `RECORD_AUDIO` da chi lo chiama, non legge `EXTRA_AUDIO_SOURCE`,
-  dà solo la frase finita, carica il modello a ogni frase (multilingue small 307 MB, base 108 MB, da Hugging Face). La sua
-  finestrella (`RECOGNIZE_SPEECH`) e la sua tastiera (sottotipo «voice», modo automatico: ascolta appena si apre, scrive, ridà la
-  tastiera di prima) non chiedono niente all'app del campo.
-- `BIND_INCLUDE_CAPABILITIES` da un'app in primo piano passa il microfono al servizio legato (`OomAdjuster`).
+  `EXTRA_AUDIO_SOURCE` (`RecognitionService.dispatchStartListening` → `checkPermissionAndStartDataDelivery`).
+- Il servizio scelto in Impostazioni, quello on-device e uno preinstallato sono legati da Android con
+  `BIND_INCLUDE_CAPABILITIES | BIND_FOREGROUND_SERVICE`; uno chiesto col suo nome no (`SpeechRecognitionManagerServiceImpl.checkPrivilege`).
+- Whisper di woheller69 (4.0 su GitHub, 3.9 su F-Droid, MIT): il servizio vuole `RECORD_AUDIO` da chi lo chiama, non legge
+  `EXTRA_AUDIO_SOURCE`, dà solo la frase finita, carica il modello a ogni frase. La finestrella (`RECOGNIZE_SPEECH`) e la
+  tastiera (sottotipo «voice», modo automatico) non chiedono niente all'app del campo.
 - Orologi: Fossify Clock e Clock You prendono `SET_TIMER` e `SET_ALARM` senza permesso; l'orologio di GrapheneOS (DeskClock)
-  vuole `com.android.alarm.permission.SET_ALARM`. Fossify avvia il timer senza aprirsi solo con `EXTRA_SKIP_UI`.
+  vuole `com.android.alarm.permission.SET_ALARM` (normale: dato all'installazione, senza domanda).
+- Sayboard (Vosk, GPL-3): il suo servizio dà le parole a metà (`partialResults`); non provato.
