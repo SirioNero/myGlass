@@ -195,10 +195,10 @@
   182 e 159 s). Con la stanza e le persone (corse del 26 dicembre, sera, su `feature/house-rooms`): `house` 10 e mezzo con
   Android 15 e 8 con la 17 (631 e 463 s; con `house-rooms` dentro era arrivato a 809 s su una macchina lenta, e ora quel
   controllo sta in `house-board`), `house-board` 4 (233 e 221 s), `house-people` 6 (358 e 321 s), `house-seen` 12 con
-  Android 15 su una macchina lenta (724 s) e 7 e mezzo con la 17. Con gli impegni (corse del 27 dicembre su
-  `feature/agenda`): `events` da 5 a 7 minuti con Android 15 (308-427 s) e 4 e mezzo con la 17 (273 s), `events-more` 4
-  (242-257 s, e 248 con la 17), `events-seen` da 8 a 12 con Android 15 (494-712 s, quasi tutti di `events-themes`) e 7 e
-  mezzo con la 17 (445 s). Col widget degli impegni (corse del 27 dicembre su `feature/agenda-widget`): `agenda` 4 (225-239
+  Android 15 su una macchina lenta (724 s) e 7 e mezzo con la 17. Con gli impegni (corse del 27 e 28 dicembre su
+  `feature/agenda`): `events` da 4 e mezzo a 7 minuti con Android 15 (282-427 s) e 4 e mezzo con la 17 (263-273 s), `events-more` 4
+  (242-257 s, e 248-251 con la 17), `events-seen` da 8 a 12 con Android 15 (494-712 s, quasi tutti di `events-themes`) e 7 e
+  mezzo con la 17 (445 s); con la pagina in ebraico, dal 28 dicembre, 9 con Android 15 (554 s) e 10 con la 17 (600 s). Col widget degli impegni (corse del 27 dicembre su `feature/agenda-widget`): `agenda` 4 (225-239
   s con Android 15, 255 con la 17), `agenda-more` 7 (397-419 s, e 441 con la 17). Su una macchina lenta un gruppo dura anche un quarto di
   più (una volta `look` 12 minuti e mezzo, dove ne voleva 10). Uno dopo l'altro gli stessi controlli vorrebbero quasi
   quattro ore.
