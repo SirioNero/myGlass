@@ -102,6 +102,11 @@ def look():
     return found
 
 
+def is_more(name):
+    """«Mostra altri», as it is said with how many are left too («Mostra altri, 7») or without."""
+    return name == MORE or name.startswith(MORE + ",") or name.startswith(MORE + " ")
+
+
 def has(nodes, text):
     return next((node["box"] for node in nodes if any(text.lower() == name.lower() for name in node["names"])), None)
 
@@ -124,6 +129,10 @@ def under(nodes, words, service):
     lines = list(dict.fromkeys(name for node in ordered for name in node["names"]))
     ours = (MORE, all_in(service), SONGS_HERE, VIDEOS_HERE, asking(service), late(service), OFFLINE, "Niente con queste parole")
 
+    def own(name):
+        # The row's own words, and the number that «Mostra altri» has at its end.
+        return name in ours or is_more(name) or name.isdigit()
+
     def within(box, node):
         x, y = pr.centre(node["box"])
         return box[0] <= x <= box[2] and box[1] <= y <= box[3]
@@ -134,13 +143,13 @@ def under(nodes, words, service):
         if not node["push"] or node["box"][2] - node["box"][0] < 700:
             continue
         said = node["names"] + [name for other in inside if other is not node and within(node["box"], other) for name in other["names"]]
-        if said and not any(name in ours for name in said):
+        if said and not any(own(name) for name in said):
             rows.append(node)
     rows = [one for one in rows if not any(other is not one and other["box"] != one["box"] and other["box"][1] <= one["box"][1]
                                            and one["box"][3] <= other["box"][3] for other in rows)]
-    more = next((node["box"] for node in inside if MORE in node["names"]), None)
+    more = next((node["box"] for node in inside if any(is_more(name) for name in node["names"])), None)
     every = next((node["box"] for node in inside if all_in(service) in node["names"]), None)
-    said = [line for line in lines if line not in ours]
+    said = [line for line in lines if not own(line)]
     return {"lines": said, "rows": len(rows), "more": more, "all": every, "boxes": [node["box"] for node in rows]}
 
 
@@ -521,7 +530,7 @@ def watch_more():
         return None
     rows = [node for node in nodes if node["text"].startswith("Cerca “") and node["box"][1] > title["box"][3]]
     after = rows[0]["box"][3] if rows else title["box"][3]
-    more = [node for node in nodes if node["text"] == MORE and node["box"][1] > after]
+    more = [node for node in nodes if any(is_more(name) for name in node["names"]) and node["box"][1] > after]
     nearest = min(more, key=lambda node: node["box"][1], default=None)
     return nearest["box"] if nearest else None
 
