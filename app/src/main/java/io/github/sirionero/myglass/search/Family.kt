@@ -160,6 +160,8 @@ internal class Family private constructor(private val context: Context) {
     suspend fun helloAgain(): KinDoor? {
         look()
         looking?.join()
+        // What it said is in the file a moment later, after what was asked of it before.
+        kept.known()
         searchOpens()
         return door
     }
