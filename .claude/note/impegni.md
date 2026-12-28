@@ -167,9 +167,9 @@
   scheda; a 8 dp «3 settimane fa», Small Medium `soft`; 6 dp sotto il titolo; coi caratteri grandi va a capo (`FlowRow`). La
   linea del calendario comincia dalla capsula. È una tinta, non un vetro né un tasto. Il colore (`Theme.past`, `ui/PastTint.kt`)
   parte da un arancio di tinta 28° (`#FF871F`), o da quello del campo `past` del file del tema (`docs/THEMES.md`), e si schiarisce
-  o si scurisce a passi di 0.005 finché la parola si legge 4.5:1 sulla capsula, sopra la scheda di Vai (`marked` su `foundOn`):
-  una volta per tema (`PastTintTest`). Sul vetro di Chiaro, che lascia passare un po' di sfondo, la scheda vera è un poco più scura
-  di quella che il tema calcola. TalkBack comincia la scheda con «Passato, 3 settimane fa.».
+  o si scurisce a passi di 0.005 finché la parola si legge 4,6:1 sulla capsula, sopra la scheda di Vai (`marked` su `foundOn`):
+  una volta per tema (`PastTintTest`). 4,6 e non 4,5 perché sul vetro vero resti sopra 4,5: sul vetro di Chiaro, che lascia
+  passare un po' di sfondo, la scheda vera è un poco più scura di quella che il tema calcola. TalkBack comincia la scheda con «Passato, 3 settimane fa.».
 - La riga dei passati è come «Mostra altri» (48 dp, Small Medium a `ROW_TEXT`), con in fondo il numero (Small Medium `soft`) e la
   freccia `Glyph.Fold` di 18 dp, che gira aprendosi con `Motion.Unfold`, letta dove si disegna (niente si ricompone mentre gira).
   Numero e freccia sono un pezzo solo, `Tally`, che ha anche «Mostra altri», col numero di quelli che non si vedono (`EventsPiece.More`
